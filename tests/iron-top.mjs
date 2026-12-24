@@ -1101,8 +1101,8 @@ async function narrowRule({ fails, open, shot }) {
   const p = o.page;
   if (!o.up || !(await wait(p, (go) => document.querySelectorAll('.it-heroes .is-ally').length === 3 && !!document.querySelector(go), GO, 8000))) { fails.push('IT-24 no party in the top bar'); await o.ctx.close(); return; }
   await p.evaluate(() => document.fonts.ready);
-  const bar = () => p.evaluate(() => { const q = (s) => document.querySelector(s), box = (s) => q(s).getBoundingClientRect(), place = box('.char-place'), row = box('.it-heroes'), right = box('.hs-launchers'), go = q('.it-go');
-    return { icons: q('.char-strip').classList.contains('is-icons'), order: row.right <= place.left && place.right <= right.left && right.right <= innerWidth, says: [...document.querySelectorAll('.world-scene:not([hidden])')].map((b) => b.title === b.textContent).join(), go: go.offsetWidth <= 44 && !!go.getAttribute('aria-label') }; });
+  const BAR = () => { const q = (s) => document.querySelector(s), box = (s) => q(s).getBoundingClientRect(), place = box('.char-place'), row = box('.it-heroes'), right = box('.hs-launchers'), go = q('.it-go');
+    return { icons: q('.char-strip').classList.contains('is-icons'), order: row.right <= place.left && place.right <= right.left && right.right <= innerWidth, says: [...document.querySelectorAll('.world-scene:not([hidden])')].map((b) => b.title === b.textContent).join(), go: go.offsetWidth <= 44 && !!go.getAttribute('aria-label') }; }, bar = () => p.evaluate(BAR);
   for (const size of NARROW) {
     const at = ' at ' + size.width;
     await p.setViewportSize(size);
@@ -1120,28 +1120,39 @@ async function narrowRule({ fails, open, shot }) {
       await wait(p, (i) => !document.querySelector('[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
     }
   }
-  /* a friend's hero beside the player's four on half a screen: every time and every name of the player's stands whole, "11 h 59 min" in Polish is the long one (T168) */
+  /* a friend's hero beside the player's four on half a screen: every time and every name of the player's stands whole, "11 h 59 min" in Polish is the long one (T168). The bar repaints
+     its own heroes whenever an answer lands, which put a 20-letter name back among the staged ones (GitHub 51560036644), so it is staged and read in one step */
   await p.setViewportSize({ width: 955, height: 936 });
+  await p.evaluate(`window.__words = ${WORDS_AT}; window.__bar = ${BAR};`);
   const five = await p.evaluate(async () => {
-    const host = document.querySelector('.char-strip'), lis = [...host.querySelectorAll('.char-tab-row')], own = lis.find((li) => li.querySelector('.it-face')), allies = lis.filter((li) => li.classList.contains('is-ally'));
+    const host = document.querySelector('.char-strip'), lis = [...host.querySelectorAll('.char-tab-row')], own = lis.find((li) => li.querySelector('.it-face'));
     const say = (li, name) => { const n = li.querySelector('.char-tab-name'), stam = li.querySelector('.it-stam > b'); n.textContent = name; n.classList.remove('is-long'); if (stam) stam.textContent = '11 h 59 min'; };
-    allies.slice(1).forEach((li) => li.remove());
-    say(allies[0], 'Bartholomew Ashgrove');
-    say(own, 'Vera Holt');
-    for (const name of ['Ivo', 'Edda', 'Nell']) { const li = own.cloneNode(true); say(li, name); li.dataset.extra = '1'; own.parentElement.append(li); }
+    const more = ['Ivo', 'Edda', 'Nell'].map((name) => { const li = own.cloneNode(true); say(li, name); own.parentElement.append(li); return li; });
     document.querySelector('.hs-launchers').style.minWidth = '200px';   // Tasks and six digits of gold
-    host.style.width = host.offsetWidth - 1 + 'px';   // another size, so the row is fitted again
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
-    window.__five = () => { say(allies[0], 'Dinah'); host.querySelectorAll('[data-extra]').forEach((li) => li.remove()); host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; };
-    return host.className;
+    window.__five = () => { host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; more.forEach((li) => li.remove()); };
+    const wide = host.offsetWidth, staged = (mine, friend) => { const now = [...host.querySelectorAll('.char-tab-row')]; return now.length === 5 && [friend, mine, 'Ivo', 'Edda', 'Nell'].every((n) => now.some((li) => li.querySelector('.char-tab-name').textContent === n)) && [...host.querySelectorAll('.it-stam > b')].every((b) => b.textContent === '11 h 59 min'); };
+    /* the friend's own name, twenty letters too: in two lines over its Level, all inside the bar */
+    const whole = () => { const li = host.querySelector('.it-heroes .is-ally'), row = host.querySelector('.it-heroes').getBoundingClientRect(), of = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, n = li.querySelector('.char-tab-name'), a = of(n), b = of(li.querySelector('.it-level'));
+      return n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1 && a.top >= row.top - 1 && a.bottom <= b.top + 2 && b.bottom <= row.bottom ? '' : [n.scrollHeight, n.clientHeight, n.scrollWidth, n.clientWidth, a.top, a.bottom, b.top, b.bottom, row.top, row.bottom].map(Math.round).join(); };
+    const fit = async (mine, from, friend = 'Nell') => { for (let k = from; k < from + 20; k++) {
+      [...host.querySelectorAll('.char-tab-row.is-ally')].slice(1).forEach((li) => li.remove());
+      say(host.querySelector('.char-tab-row.is-ally'), friend);
+      say(own, mine);
+      own.querySelector('.char-tab-name').classList.toggle('is-long', mine.length > 12);
+      own.parentElement.append(...more);
+      host.style.width = wide - 1 - k % 3 + 'px';   // another size each time, so the row is fitted again, and never far under a real half screen
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+      if (staged(mine, friend)) return { cut: window.__words('.char-strip'), stand: window.__bar(), cls: host.className, whole: whole() };
+    }
+    return { cut: ['CONTROL: the five heroes were never on the bar together'], stand: {}, cls: host.className, whole: 'never staged' }; };
+    return { ...await fit('Vera Holt', 1), long: (await fit('Bartholomew Ashgrove', 22)).cut, friend: await fit('Vera Holt', 45, 'Bartholomew Ashgrove') };
   });
-  const cut = await p.evaluate(WORDS_AT, '.char-strip'), stand = await bar();
-  /* ...and the friend's own name, twenty letters too, in two lines over its Level, all inside the bar */
-  const friend = await p.evaluate(() => { const li = document.querySelector('.it-heroes .is-ally'), row = document.querySelector('.it-heroes').getBoundingClientRect(), of = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, n = li.querySelector('.char-tab-name'), a = of(n), b = of(li.querySelector('.it-level'));
-    return n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1 && a.top >= row.top - 1 && a.bottom <= b.top + 2 && b.bottom <= row.bottom ? '' : [n.scrollHeight, n.clientHeight, n.scrollWidth, n.clientWidth, a.top, a.bottom, b.top, b.bottom, row.top, row.bottom].map(Math.round).join(); });
-  if (friend) fails.push('IT-24 a friend\'s name of twenty letters beside four heroes is cut: ' + friend);
   await shot(p, 'narrow-five');
-  if (cut.length || !stand.order) fails.push('IT-24 five heroes in the top bar on half a screen: ' + cut.join(' | ') + ' ' + JSON.stringify(stand) + ' ' + five);
+  if (five.cut.length || !five.stand.order) fails.push('IT-24 five heroes in the top bar on half a screen: ' + five.cut.join(' | ') + ' ' + JSON.stringify(five.stand) + ' ' + five.cls);
+  if (five.friend.whole || five.friend.cut.length) fails.push('IT-24 a friend\'s name of twenty letters beside four heroes is cut: ' + five.friend.whole + ' ' + five.friend.cut.join(' | '));
+  /* a 20-letter name does not fit there: it alone gives way, never a time or another hero */
+  const pushed = five.long.filter((x) => !/^(cut|wider than its press): "Bartholomew Ashgrove"$|^"Bartholomew Ashgrove" under /.test(x));
+  if (pushed.length) fails.push('IT-24 a 20-letter name among five heroes on half a screen pushes the others: ' + pushed.join(' | '));
   await p.evaluate(() => window.__five());
   const out = await p.evaluate(async () => { const { BED, fieldPlan } = await import('/src/shell/windows/town-iron/field.js');
     return [441, 508, 640, 830].map((w) => { const f = fieldPlan(w, 720, 12, 8), n = 12 + f.lots; return [w, f.cols, Array.from({ length: n }, (_, i) => f.at(i)).filter(([x, y]) => x < 0 || x + BED.w > f.w || y + BED.h > f.h).length].join(':'); }).join(); });
@@ -1190,6 +1201,7 @@ const MUTANTS = [
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],
   ['IT-24 five heroes cut each other\'s time on half a screen (T168)', 'src/shell/widgets/iron-top.js', 'bare = small.over;', 'bare = false;'],
   ['IT-24 a friend\'s name is cut beside four heroes (T168)', 'src/styles/iron-top.css', 'white-space: normal; overflow-wrap: anywhere; }', '}'],
+  ['IT-24 a 20-letter name pushes the others\' times on half a screen', 'src/styles/iron-top.css', '.char-tab-row:not(.is-ally) { min-width: min-content; }', '.char-tab-row:not(.is-ally) { min-width: 76px; }'],
   ['IT-29 a notice lies under the menu\'s row (T166)', 'src/shell/hud-room.js', "      way.push(...dockBars(worldHud.ownerDocument, rel));", '      '],
   ['IT-29 a long name runs under the gold on half a screen (T167)', 'src/styles/iron-hud.css', '@container hud (max-width: 1060px)', '@container hud (max-width: 106px)'],
   ['IT-29 the longest name runs under the gold on a laptop (T169)', 'src/shell/widgets/hunt-topbar.js', 'name.textContent.length > 20', 'name.textContent.length > 200'],

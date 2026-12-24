@@ -99,6 +99,9 @@
 :root[data-ui="iron"] .char-strip.is-bare .char-ally { padding: 0 2px 0 6px; }
 :root[data-ui="iron"] .char-strip.is-bare .is-ally .char-tab-main { gap: 1px; }
 :root[data-ui="iron"] .char-strip.is-bare .is-ally .char-tab-name { font-family: var(--f-ui); line-height: 1; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
+/* still short with a 20-letter name among five: the long name alone gives way, whole on its hover, and every second line stands (IT-24) */
+:root[data-ui="iron"] .is-bare .it-heroes .char-tab-row:not(.is-ally) { min-width: min-content; }
+:root[data-ui="iron"] .is-bare .it-heroes .char-tab-row:not(.is-ally) .char-tab-name { width: 0; min-width: 100%; }
 
 /* ── Tasks, Heroes and the gold ── */
 :root[data-ui="iron"] .hs-widget.is-launchers:has(.it-go) { top: 8px; right: 14px; left: auto; }

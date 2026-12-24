@@ -3370,6 +3370,12 @@ jobs:
         run: |
           node tests/world-type.mjs
           node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      # tools/before-release.local.mjs
+      - name: Before a release - the touched checks of a joined branch, quickest first, each slot in its own clone
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/before-release.local.mjs --selftest
       # tools/deploy-edge.local.mjs
       - name: Edge deploy - every live copy of the engine rides every deploy, and an unread one stops it
         if: ${{ !cancelled() }}

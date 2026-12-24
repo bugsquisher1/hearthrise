@@ -92,6 +92,8 @@ async function checks(overrides, shots, opts) {
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
         await waitWin(page, 'hunt-summary', 3000);
+        /* the ring is drawn on the card's own tick, which a busy machine runs late */
+        await page.waitForFunction(() => document.querySelector('[data-coach-ring]'), null, { timeout: 5000 }).catch(() => {});
         await page.waitForTimeout(300);
         const look = () => page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');

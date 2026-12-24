@@ -43,11 +43,11 @@ export const GMBUGS_TEXT = Object.freeze({
   kind_unclear: 'Unclear',
   reports: 'Reports: {n}',
   first: 'New',
-  again: 'Repeat: {total} since {date}',
+  again: 'Total Reports: {total} since {date}',
   show: 'Show Reports',
   phone: 'Phone',
   computer: 'Computer',
   unsorted: 'Not Sorted: {n}',
-  unsorted_note: 'Reports the summary did not place',
+  unsorted_note: 'Reports not assigned to a group in the summary',
   earlier: 'All Summaries',
 });

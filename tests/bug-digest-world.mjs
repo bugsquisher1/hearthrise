@@ -104,7 +104,7 @@ async function main() {
     await shot(gm.page, 'bugs-repeat-no-key');
     await gm.page.click(WIN + ' [data-hs-act="gb-day"] >> nth=2');
     const back = await words(gm.page, '.gb-group');
-    step('BW-4 a repeat reads as one, a missing key is named and its report waits, and an earlier summary opens', /Repeat: 5 since/.test(repeat) && why && (await words(gm.page, '.gb-waiting'))[0] === '1' && back.length === 3, { repeat, why, back: back.length });
+    step('BW-4 a repeat reads as one, a missing key is named and its report waits, and an earlier summary opens', /Total Reports: 5 since/.test(repeat) && why && (await words(gm.page, '.gb-waiting'))[0] === '1' && back.length === 3, { repeat, why, back: back.length });
 
     const ph = await world.play({ account: 'warden', viewport: { width: 922, height: 423 }, touch: true });
     await ph.page.waitForSelector('.char-row, .hs-launchers');

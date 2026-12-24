@@ -37,11 +37,11 @@ export const GMBUGS = {
   kind_unclear: 'Niejasne',
   reports: 'Zgłoszenia: {n}',
   first: 'Nowe',
-  again: 'Powtórzone: {total} od {date}',
+  again: 'Łącznie zgłoszeń: {total} od {date}',
   show: 'Pokaż zgłoszenia',
   phone: 'Telefon',
   computer: 'Komputer',
   unsorted: 'Nieposortowane: {n}',
-  unsorted_note: 'Zgłoszenia, których podsumowanie nie przypisało',
+  unsorted_note: 'Zgłoszenia nieprzypisane do żadnej grupy w podsumowaniu',
   earlier: 'Wszystkie podsumowania',
 };

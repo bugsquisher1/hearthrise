@@ -34,24 +34,25 @@ import { ratioAt, ammoStepsOf } from '../core/hunt/amount.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { plusOf } from './iron-stats.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
 import { traitUse, traitSeat, itemTraits, traitSlots, slotTraits } from '../render/source-names.js';
 import { equipOps, roleOfSet } from './bag-model.js';
 import { huntGear, huntBase } from './gear-gate.js';
 
 /** The catalogue numbers a comparison reads, in reading order. */
-export const STAT_KEYS = Object.freeze(['defB', 'atkB', 'strB', 'rangeAtkB', 'rangeStrB', 'magicAtkB', 'magicStrB', 'critB', 'steadyPm', 'meleePlus', 'rangedPlus', 'magicPlus', 'defensePlus']);
+export const STAT_KEYS = Object.freeze(['defB', 'atkB', 'strB', 'rangeAtkB', 'rangeStrB', 'magicAtkB', 'magicStrB', 'critB', 'mightPm', 'steadyPm', 'meleePlus', 'rangedPlus', 'magicPlus', 'defensePlus']);
 /* the numbers each role fights with, the ones that decide first */
-const CASTER = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'critB', 'defB', 'steadyPm', 'mana', 'hp']);
+const CASTER = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'critB', 'defB', 'steadyPm', 'mana', 'hp']);
 export const ROLE_KEYS = Object.freeze({
-  tank: Object.freeze(['defB', 'hp', 'steadyPm', 'defensePlus', 'strB', 'atkB', 'meleePlus', 'critB']),
-  melee_dps: Object.freeze(['atkB', 'strB', 'meleePlus', 'defB', 'critB', 'steadyPm', 'hp']),
-  ranger: Object.freeze(['rangeAtkB', 'rangeStrB', 'rangedPlus', 'defB', 'critB', 'steadyPm', 'hp']),
+  tank: Object.freeze(['defB', 'hp', 'steadyPm', 'mightPm', 'defensePlus', 'strB', 'atkB', 'meleePlus', 'critB']),
+  melee_dps: Object.freeze(['atkB', 'strB', 'meleePlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
+  ranger: Object.freeze(['rangeAtkB', 'rangeStrB', 'rangedPlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
   mage: CASTER,
-  healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'defB', 'steadyPm', 'mana', 'hp']),
+  healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'steadyPm', 'mana', 'hp']),
 });
 /* one point of each on one scale, to tell the best of several upgrades; a Trait of the hero's own seat outweighs a Tier of numbers */
-const WEIGH = Object.freeze({ hp: 1 / 40, mana: 1 / 40, critB: 200, steadyPm: 1 / 10, resist: 1 / 20, bane: 50 });
+const WEIGH = Object.freeze({ hp: 1 / 40, mana: 1 / 40, critB: 200, mightPm: 1, steadyPm: 1 / 10, resist: 1 / 20, bane: 50 });
 const SEAT_TRAIT = 24, USED_TRAIT = 4;
 
 const num = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
@@ -60,7 +61,7 @@ const round = (v) => Math.round(v * 1e4) / 1e4;
 /** An item as this file reads one: a catalogue id, or one of the account's Rares (piece-sections.js). `worn`: where it is worn, or null. */
 export function itemOf(x, worn = null) {
   const p = x && typeof x === 'object' ? x : null, id = p ? p.base : x;
-  return { id, piece: p ? p.id : null, traits: p ? p.traits : itemTraits(id), signature: p ? p.signature : null, il: p && p.il > 0 ? p.il : itemLevelOf(ITEMS[id]) || 0, worn };
+  return { id, piece: p ? p.id : null, plus: plusOf(id, p), traits: p ? p.traits : itemTraits(id), signature: p ? p.signature : null, il: (p && p.il > 0 ? p.il : itemLevelOf(ITEMS[id]) || 0) + plusOf(id, p), worn };
 }
 
 /** The hero as this file reads one, over the server's sections (in a hunt: the worn set with the pieces already on their way), or null. */
@@ -169,7 +170,7 @@ export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0)
 
 export function verdictFor(item, hero) {
   const slot = slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
-  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
+  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
   if (item.worn && item.worn.hero === hero.slot) { row.verdict = 'worn'; return row; }
   row.need = unmetOf(item.id, hero);
   if (!slot || row.need) return row;
@@ -186,6 +187,8 @@ export function verdictFor(item, hero) {
   /* a bow counts for both hands (gear check G13: a crossbow of its Tier in its place read as a fair trade, and an iron sword over a maul as an Upgrade) */
   row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
   row.changes = changesOf(item, hero, slot);
+  /* a rarity's item Levels stand in no attribute: where the two pieces' differ, the whole step in item Level is said and weighed beside them */
+  if (item.plus !== (worn ? worn.plus : 0)) row.levels = item.il - (worn ? worn.il : 0);
   const stays = Object.keys(after.eq).filter((k) => k !== slot).flatMap((k) => traitsOf(wornIn(hero, k)));
   const mine = traitsOf(item), theirs = traitsOf(worn).concat(traitsOf(row.off));
   /* what is gained is read in the set it comes to, what is lost in the set it leaves */
@@ -198,8 +201,8 @@ export function verdictFor(item, hero) {
 
 /* `row` with its verdict and score, from the role's own numbers and the Traits the hero can use */
 function judge(row) {
-  const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.lost.some((tr) => tr.used) || row.freed;
-  row.score = main.reduce((n, c) => n + c.delta * (WEIGH[c.key.split('.')[0].replace('resistPm', 'resist')] || 1), 0)
+  const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.levels > 0 || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.levels < 0 || row.lost.some((tr) => tr.used) || row.freed;
+  row.score = row.levels + main.reduce((n, c) => n + c.delta * (WEIGH[c.key.split('.')[0].replace('resistPm', 'resist')] || 1), 0)
     + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === row.hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
   row.verdict = up && down ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
   return row;

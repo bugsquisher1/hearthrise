@@ -103,7 +103,7 @@ async function four(db, M, uid, { level = 40, levels = [], heroes = 4 } = {}) {
         await db.query('insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, $2, $3, $4) on conflict (user_id, slot, skill_id) do update set xp = excluded.xp', [uid, s, k, M.XP.skillXpForLevel(k, lv)]);
       }
     }
-    await db.query("update public.player_state set level_xp = $3, talent_auto = 'party', active_kind = 'idle', active_id = null where user_id = $1 and slot = $2", [uid, s, M.XP.charXpForLevel(lv)]);
+    await db.query("update public.player_state set level_xp = $3, talent_auto = true, active_kind = 'idle', active_id = null where user_id = $1 and slot = $2", [uid, s, M.XP.charXpForLevel(lv)]);
     for (const [slot, item] of Object.entries(FOUR[s])) {
       await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, $2, $3, $4) on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id', [uid, s, slot, item]);
     }

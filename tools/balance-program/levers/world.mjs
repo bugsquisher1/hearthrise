@@ -295,7 +295,7 @@ export const WORLD = [
     ev: 'MEASURED (V1, V1.1: 12 seeds x 12 h x 4 cells)' }),
   L('danger.stances', 'monster-stats', 'archetype', 'Risk stance thresholds', {
     at: [at(DZ, "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),"), at(DZ, "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),"),
-      at(DZ, "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),")],
+      at(DZ, "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),")],
     def: 'a stance is its fall back trigger and its climb threshold, permille of max HP read on the lowest HP any hero reached in a pull; a death settles it one notch safer. Bold (breakOff false) fights a pull on past its trigger and breaks it off only under its last line, lastPm (src/core/hunt/danger.js breakLineOf)',
     range: 'fallPm < cleanPm <= 1000; Bold\'s lastPm under its fallPm (tools/gen-danger.mjs refuses one that is not). RD-Q3 a: Careful and Steady never die, Bold is the only stance that can. C-4: Bold dies 0.3 to 1.5 times a party-day',
     touches: 'where a company holds and how often it dies: Steady 250/450 and Careful 0 deaths in 48 seed-days, Bold 120/300 0.4 to 1.1 deaths a day; Bold 80/300 since lane/tuning-pass (2026-11-23: on Muster Barrows formula monsters Bold at 120 died 0 to 0.17 a day and won every day; at 80 0.25 on Muster and 1.0 on Hask Ford, 8 seeds x 10 h; tools/balance-program/redesign/tuning/r2)', out: SURVIVE, f: ['C-TIER'],
@@ -319,6 +319,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'pay: one kill at the reference step pays the hours table, a step deeper (1 + payStepXp) more, held at gapMax']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'played by the V1 probe only; the server bounds it (hr_danger_level_xp_max, 1055)'),
     ev: 'MEASURED (refKillsHead: v1-climb.mjs base:steady 481 kills an hour), STATED (gapMax)' }),
+  L('danger.deep', 'monster-rewards', 'global', 'Depths past 20, on Bold alone', {
+    at: [at(DZ, 'export const DEEP = Object.freeze({')],
+    def: 'a Bold hunt climbs past its ground\'s topStep, stepsPerDepth steps a Depth, to the hunt\'s Depth Limit (start for a player who set none, at most the last row\'s `to`); a step there pays (1 + the row\'s payStepXp) over PAY.gapMax, coin and loot their own step. SQL twin deep_pay_ppm, hr_danger_level_xp_max (1820)',
+    range: 'to 25 at 0.7% a step; 35 at 0.45% past 25 once the new Talents are in (combat plan, release 2)',
+    touches: 'what the best-geared party earns on Bold over Steady, and how often it dies', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22'],
+    tests: [['tests/hunt-core/danger.mjs', 'the Depth Limit: the deepest step a stance and a limit allow, and its pay']], testReads: ['DEEP', 'DEPTH_LIMIT'],
+    perturb: NP('not-in-runs', 'the matrix cells play Steady'),
+    ev: 'MEASURED (the decision audit\'s combined run, 2026-12-23: Bold to Depth 25 best-geared, a death every 64 h)' }),
   L('danger.coin-level', 'monster-rewards', 'global', 'The scale\'s coin level', {
     at: [at(DZ, 'floor: 0.575, coinPm: 6100,')],
     def: 'a scale kill\'s coin is its row\'s roll x coinPm / 1000, before the pull\'s share and the depth ratio (src/core/hunt/danger.js dangerDial)',

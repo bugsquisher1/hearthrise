@@ -7,7 +7,7 @@
 //   node tests/live-events-window.mjs            the rules
 //   node tests/live-events-window.mjs --mutate   every planted defect must turn a rule RED (--mutant=<part of a name>)
 //
-// mutant-anchors: src/session/boss-quote.js src/session/boss-intents.js src/shell/live-events-view.js src/shell/widgets/event-plate.js src/shell/windows/boss-call-pane.js src/shell/hud.js src/data/settings.js src/session/world-boss.js src/shell/windows/world-boss-pane.js src/shell/windows/hunt-detail.js src/styles/windows.css
+// mutant-anchors: src/session/live-event-sections.js src/session/boss-quote.js src/session/boss-intents.js src/shell/live-events-view.js src/shell/widgets/event-plate.js src/shell/windows/boss-call-pane.js src/shell/hud.js src/data/settings.js src/session/world-boss.js src/shell/windows/world-boss-pane.js src/shell/windows/hunt-detail.js src/styles/windows.css
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs), in UTC and en-US so the times read one way.
 // The stub server states `now` (2026-11-18 18:00 UTC, a Wednesday) and the `live_events` section hr_live_events_view would
@@ -27,6 +27,8 @@
 //   LW-GROUND A GROUND WEEKEND (MM-42) names its ground on the plate as a gain, writes one Hunts line, on its own ground, and says so on that
 //             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives; the day before, the
 //             plate says what it gives and when, and from a week before so does its own ground's page
+//   LW-JOIN   ONE EVENT IN TWO ROWS THAT MEET (the Christmas event) is one plate that ends when the last row does, on the ground's page and the
+//             Character sheet's bonuses too; after the join the last row reads the same; an event this version has no words for shows nothing at all
 //   LW-CLOCK  THE SERVER'S CLOCK: an event starting within a day is a quiet "starts" plate and nothing in Hunts; in its last hour it
 //             counts down ("ends in 42m"); when the window closes on the server's clock the plate goes at once
 //
@@ -258,6 +260,22 @@ async function checks(overrides) {
       if (r.none !== 'bad_intent' || r.counts.includes(0)) fails.push('LW-FREE callOut sends a count under one fight: ' + JSON.stringify(r));
       await ctx.close();
     }
+    /* LW-JOIN: the Christmas event as the server lists it before its join, after it, and an event a later version named */
+    {
+      const first = XP({ id: 'christmas', pm: 1250, sized: null, lit: false, starts: iso(NOW - 6 * H), ends: iso(NOW + 60 * H) });
+      const rest = (o) => XP({ id: 'christmas_rest', pm: 1250, sized: null, lit: false, starts: iso(NOW + 60 * H), ends: iso(NOW + 156 * H), live: false, ...o });
+      for (const [when, events, ends] of [['before the join', [first, rest()], '6d 12h'], ['after it', [rest({ starts: iso(NOW - 6 * H), ends: iso(NOW + 60 * H), live: true })], '2d 12h'],
+        ['with an event it has no words for', [XP({ id: 'zz_later_event', pm: 1250, sized: null, lit: false })], null]]) {
+        const { ctx, page, errors } = await open(events, QUOTE({}), 10);
+        const p = (await read(page)).plates;
+        await hunts(page);
+        const pages = (await read(page)).page;
+        if (ends === null ? p.length || pages.length : p.length !== 1 || p[0].head !== '+25% Level XP' || p[0].when !== 'ends in ' + ends || !p[0].gain || p[0].title !== '+25% Level XP on every hunt. Ends in ' + ends + '.'
+          || JSON.stringify(pages) !== JSON.stringify([{ text: '+25% Level XP Ends in ' + ends, plain: false }])) fails.push('LW-JOIN ' + when + ' the game reads ' + JSON.stringify([p, pages]));
+        if (errors.length) fails.push('LW-JOIN ' + when + ' console errors: ' + errors.join(' | ').slice(0, 300));
+        await ctx.close();
+      }
+    }
     /* LW-NEXT: a quiet weekend still says what comes next (D-7: the banner always does), and nothing else */
     {
       const { ctx, page, errors } = await open([XP({ starts: iso(NOW + 6 * 24 * H - 6 * H), ends: iso(NOW + 9 * 24 * H - 6 * H), live: false, lit: false, pm: 1100 })], QUOTE({}), 10);
@@ -468,6 +486,7 @@ const MUTANTS = [
   { name: 'an event not on yet reads as on', file: 'src/shell/live-events-view.js', from: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'soon' : 'later';", to: "return e.startsMs - now <= LIVE_EVENT_SHOWN.soonMs ? 'on' : 'later';", want: /LW-CLOCK/ },
   { name: 'a closed window stays until the next envelope', file: 'src/shell/live-events-view.js', from: '  if (now >= e.endsMs) return null;\n', to: '', want: /LW-CLOCK/ },
   { name: 'a world XP event writes on every Hunts line', file: 'src/shell/live-events-view.js', from: "if (ON.has(x.state) && gains(x.e) && x.e.scope.includes(hunt))", to: "if (ON.has(x.state) && x.e.dial === 'xpPm' && reaches(x.e, hunt))", want: /LW-PLAY/ },
+  { name: 'the first of two rows that meet ends at the join', file: 'src/session/live-event-sections.js', from: 'head.endsMs = e.endsMs; ', to: '', want: /LW-JOIN/ },
   { name: 'a quiet weekend says nothing', file: 'src/shell/live-events-view.js', from: '  if (out.length) return out;\n', to: '  return out;\n', want: /LW-NEXT/ },
   { name: 'a world boss reads as an XP gain', file: 'src/shell/live-events-view.js', from: "soon, gain: gains(e), ending: ending(x),", to: 'soon, gain: true, ending: ending(x),', want: /LW-BOSS/ },
   { name: 'the day before, the sign says only when', file: 'src/shell/live-events-view.js', from: "e.dial === 'findPm' ? 'events.plate_starts_finds' : 'events.plate_starts'", to: "'events.plate_starts'", want: /LW-GROUND the day before/ },

@@ -53,9 +53,9 @@ const STANDS = ACTION_SET_LIMITS.presets;
 const TALL = Object.freeze([56, 45, 45, 45]);
 /* which weapons a combat role takes, for the role's tooltip */
 /** @type {ReadonlyArray<[string, () => string]>} */
-const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_ranged')], ['mage', () => t('annex.ld_arm_destruction')],
+const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_shoots')], ['mage', () => t('annex.ld_arm_destruction')],
   ['healer', () => t('annex.ld_arm_restoration')]]);
-const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'ranged', 'destruction', 'restoration']);
+const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'ranged', 'crossbow', 'destruction', 'restoration']);
 const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: () => t('annex.ld_rd_weapon'), ammo: () => t('annex.ld_rd_ammo'), stamina: () => t('annex.ld_rd_stamina'),
   food_weak: () => t('annex.ld_rd_food_weak') });
 
@@ -287,7 +287,7 @@ function tipFor(ctx, sc, s, el, key) {
     const cs = ctx.peers().find((c) => String(c.slot) === id), r = cs && readinessOf(cs), lv = cs && levelOf(cs);
     return r ? () => IK.tip({ name: r.name, sub: lv ? t('annex.ld_level', { n: lv.level }) : '' }, r.checks.map(checkRow).join('')) : null;
   }
-  if (kind === 'style') return HUNT_STANCES[id] ? () => tip(HUNT_STANCES[id].label, t('prep.stance'), [[t('estate.damage_dealt'), moved(HUNT_STANCES[id].dealt)], [t('roads.damage_taken'), moved(HUNT_STANCES[id].taken)]]) : null;
+  if (kind === 'style') return HUNT_STANCES[id] ? () => tip(HUNT_STANCES[id].label, t('prep.stance'), [[t('estate.damage_dealt'), moved(HUNT_STANCES[id].dealt)], [t('roads.fx_taken'), moved(HUNT_STANCES[id].taken)]]) : null;
   if (kind === 'role') return () => tip(t('annex.ld_role'), t('annex.ld_role_sub'), WAYS.map(([r, w]) => [roleName(r), w()]));
   if (kind === 'new') return () => tip(t('annex.ld_new'), '', [saves, [t('annex.ld_cost'), t('annex.ld_free')], [t('annex.ld_limit'), whole(s.count)]].concat(only));
   if (kind === 'overwrite') return () => tip(t('annex.ld_overwrite'), s.on ? s.on.name : '', [saves].concat(only));

@@ -61,10 +61,8 @@
 //   MN-1  THE MENU lists the data rows its providers allow, in row order: Trade
 //         never (hidden until its lane); no Message or Block on yourself; a
 //         blocked player gets Unblock; a monster gets Look
-//   MN-2  LOOK SAYS ONLY WHAT THE ENGINE DOES: while no engine file (src/core,
-//         supabase/functions) reads `weaponResist`, no monster's Look text claims a
-//         resistance; the day one does, this rule turns red and names it, and
-//         lookText (src/shell/menu-providers.js) may show the engine's real number
+//   MN-2  LOOK SAYS ONLY WHAT THE ENGINE DOES: a monster's Look names exactly the
+//         weapon types its row resists (weaponResist, which src/core/combat.js reads)
 //   FR-1  FRIENDS read as the server said: online, and what they are doing; a
 //         person keeps the server's slot (the hero its name is), a bad slot is null
 //   FR-NUDGE  A FRIEND'S ASK REACHES THIS SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
@@ -175,7 +173,7 @@
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
-import { mkdtempSync, cpSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -624,20 +622,26 @@ async function pureRules(M) {
     if (mon !== 'look') fail('MN-1 a monster gets ' + mon);
     soc.destroy();
   }
-  // MN-2: a resistance the engine never applies is never claimed
+  // MN-2: a monster's Look names the weapon types its row resists, and no others
   {
     const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href);
-    const readers = ['src/core', 'supabase/functions'].flatMap((d) => readdirSync(join(ROOT, d), { recursive: true })
-      .map((f) => d + '/' + String(f).replace(/\\/g, '/')).filter((f) => /\.(m?js|ts)$/.test(f) && readFileSync(join(ROOT, f), 'utf8').includes('weaponResist')));
-    if (readers.length) fail('MN-2 the engine now reads weaponResist (' + readers.join(', ') + '): show its real number in lookText (src/shell/menu-providers.js), then make this rule check those words instead');
+    const { WEAPON_WORDS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-hud.js')).href);
     const look = M.prov.menuProvidersOf({ account: null, character: null }).look.look;
     const ids = Object.keys(MONSTERS);
     const said = ids.map((id) => [id, look.run({ kind: 'monster', id }).say]);
     const blank = said.filter(([, t]) => typeof t !== 'string' || !t);
     if (blank.length) fail('MN-2 Look says nothing for ' + blank.slice(0, 3).map(([id]) => id).join(', '));
-    const claims = said.filter(([, t]) => /\b(shrugs?|resists?|resistant|resistance|immune)\b/i.test(t || ''));
-    if (claims.length) fail('MN-2 Look claims a resistance the engine never applies on ' + claims.length + ' of ' + ids.length + ' monsters, e.g. '
-      + JSON.stringify(claims[0][1]) + ' (' + ids.filter((id) => (MONSTERS[id].weaponResist || []).length).length + ' rows carry weaponResist)');
+    /* the longest words first, each taken out once read: "bow or crossbow" is one row's words, not three */
+    const longest = Object.keys(WEAPON_WORDS).sort((a, b) => WEAPON_WORDS[b].length - WEAPON_WORDS[a].length);
+    const listed = (t) => {
+      const m = /\b(?:resists?|shrugs? off|immune to)\b([^.]*)/i.exec(t || '');
+      let rest = m ? m[1] : '';
+      return longest.filter((w) => { const cut = rest.replace(new RegExp('\\b' + WEAPON_WORDS[w] + '\\b', 'i'), ''), hit = cut !== rest; rest = cut; return hit; }).sort().join();
+    };
+    const rowOf = (id) => (MONSTERS[id].weaponResist || []).filter((w) => WEAPON_WORDS[w]).sort().join();
+    const wrong = said.filter(([id, t]) => listed(t) !== rowOf(id));
+    if (wrong.length) fail('MN-2 Look and the row disagree on ' + wrong.length + ' of ' + ids.length + ' monsters, e.g. ' + JSON.stringify(wrong[0][1]) + ', whose row resists ' + (rowOf(wrong[0][0]) || 'nothing'));
+    if (!ids.some(rowOf)) fail('MN-2 no monster resists a weapon type, so this rule reads nothing');
   }
   // RT-1: the realtime joins per client stay under the data value, across chat and whispers (the inbox counts once): Global, System, the inbox
   // RT-2: every join is a PRIVATE broadcast topic the server sends on (2026-12-26-chat-broadcast.sql): chat:<channel>
@@ -2557,8 +2561,8 @@ const PURE_MUTANTS = [
   ['the poll drops the lines (ON-1)', 'src/social/social-session.js', 'this.online.take(read ? ans.body : null);', "this.online.take(read ? Object.assign({}, ans.body, { online_by: null }) : null);"],
   ['the online ask names only the viewed character', 'src/social/social-session.js',
     "o.account.characters().map((cs) => cs.slot)", '[o.account.viewed]'],
-  ['the look claims a resistance the engine never applies (MN-2)', 'src/shell/menu-providers.js', '  return s;\n}',
-    "  const r = (m.weaponResist || []).filter((w) => WEAPON_WORDS[w]).map((w) => WEAPON_WORDS[w].toLowerCase());\n  if (r.length) s += ' Shrugs off ' + r.join(' and ') + '.';\n  return s;\n}"],
+  ['the look drops what a monster resists (MN-2)', 'src/shell/menu-providers.js', 'if (resists.length) s +=', 'if (resists.length > 99) s +='],
+  ['the look claims a resistance the row has not (MN-2)', 'src/shell/menu-providers.js', '(m.weaponResist || []).filter(', "(m.weaponResist || ['crossbow']).filter("],
   ['the ground opens a menu', 'src/shell/menu-providers.js', "    if (MONSTERS[mon]) return { kind: 'monster', id: mon, title: monsterName(mon) };", "    return { kind: 'monster', id: mon, title: String(mon) };"],
   /* FR-NUDGE (1091-social-nudge.sql; audit 2026-11-29 P-09): the bug itself (an ask waits for the poll), then each half of the read */
   ['a friend\'s ask waits for the poll: the inbox nudge is unheard (FR-NUDGE, P-09)', 'src/social/social-session.js',

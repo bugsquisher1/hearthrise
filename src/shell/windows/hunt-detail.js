@@ -47,6 +47,7 @@ import { afterHtml } from './hunt-after-pane.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { DEPTHS } from '../../data/danger.js';
 import { planHtml } from './company-pane.js';
+import { holdsHtml } from '../stop-jobs.js';
 
 const PREP_LABEL = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep').label;
 /* How many loot rows a ground's page lists before "+N more" (one more row than this shows them all: a press to open one row is a wasted press). */
@@ -362,10 +363,9 @@ export function patchGround(det, ctx, r, o) {
 
 /* The page's foot: the presses that go, or say why not, and (`stance`) the Risk beside them. The new interface keeps the Risk on its Overview. */
 export const footHtml = (stance) => '<div class="hw-hd-foot">' + stance + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
-  + '<p class="hw-enter-why"></p>' + planHtml() + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + t('controls.leave_party') + '</button>'
+  + holdsHtml() + planHtml() + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + t('controls.leave_party') + '</button>'
   /* the leader's one press for the whole party (party-home.js), shown while an own hero of it is out */
   + '<button type="button" class="hh-tool" data-hs-act="party-home" hidden>' + t('hunts.party_home') + '</button>'
-  + '<button type="button" class="hh-tool" data-hs-act="stop-jobs" hidden></button>'
   /* Wait: the leader's other answer to "Corwenna is away" (go-ask.js), shown only while that ask stands */
   + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button><button type="button" class="hh-tool hw-hunt-alone" data-hs-act="enter-alone" hidden>' + t('hunts.enter_alone') + '</button>'
   + '<button type="button" class="hw-primary is-on hw-hunt-enter" data-hs-act="enter">' + t('controls.enter') + '</button></div>';

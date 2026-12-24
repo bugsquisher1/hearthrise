@@ -28,7 +28,7 @@ import { TO_HIT, toHitRatio, heldToHit } from '../data/to-hit.js';
    demolition safety review item 9: trophies stay as claims and display; the
    ladders no longer price a fight). A monster's drops are its own row's. */
 
-export const WEAKNESS_BONUS = { damage: 1.20, accuracy: 1.15 };
+export const WEAKNESS_BONUS = { damage: 1.25, accuracy: 1.15, resist: 0.80 };
 
 /* TO-HIT IS A RATIO OF TWO RATINGS (src/data/to-hit.js, the one source of its rule and constants; balance program 21-combat.md B2,
    Tyler 2026-11-20): a hero's blow is TO_HIT.base + its weapon skill + worn accuracy against the monster's `evasion`; a monster's is its
@@ -290,8 +290,9 @@ export function armorSetBonus(equipment, items) {
  * THREE concerns, merged in b356 from two workstreams that each rewrote this
  * function. Read all three before touching it.
  *
- * 1. WEAPON WEAKNESS — the live +20%/+15% for bringing the class's weak
- *    weapon type.
+ * 1. THE WEAPON TYPE — +25% damage (and +15% accuracy on a basic) for the type
+ *    the monster is weak to, -20% for one it resists, on EVERY hit: a hunt lands
+ *    it on abilities and ticks too (src/core/hunt/amount.js weaponSteps).
  * 2. BANE — a class multiplier carried by an ITEM (`item.bane`), clamped by
  *    `MAX_BANE_MULT` inside src/core/bane.js. It lives here rather than in
  *    `getBonus` precisely so that away accrual sees it; read that file's
@@ -316,7 +317,8 @@ export function armorSetBonus(equipment, items) {
 export function weaknessInfo(monster, eq) {
   const weak = (monster && monster.weaponWeak) || null;
   const matched = !!(weak && eq && eq.weaponType === weak);
-  const weaponMult = matched ? WEAKNESS_BONUS.damage : 1;
+  const resisted = !matched && !!(eq && eq.weaponType && monster && Array.isArray(monster.weaponResist) && monster.weaponResist.includes(eq.weaponType));
+  const weaponMult = matched ? WEAKNESS_BONUS.damage : resisted ? WEAKNESS_BONUS.resist : 1;
 
   const baneClass = classOfMonster(monster);
   const baneMult = baneMultFor(baneClass, eq && eq.bane);
@@ -344,7 +346,11 @@ export function weaknessInfo(monster, eq) {
   return {
     weak,
     matched,
+    resisted,
+    weaponMult,
     damageMult,
+    /* what the weapon itself carries (its bane and its enchant), without its type: a hunt lands the type on every hit by itself (typePmOf) */
+    itemMult: Math.min(baneMult * elementMult, MAX_TOTAL_DAMAGE_MULT),
     accuracyMult: matched ? WEAKNESS_BONUS.accuracy : 1,
     dropMult: monsterDrop,
     /* Bane readout — 1 and null when no bane gear applies. */
@@ -358,6 +364,9 @@ export function weaknessInfo(monster, eq) {
     elementMult,
   };
 }
+
+/** What a hit of weapon type `type` lands on `monster` for its type alone, permille: 1250 weak, 800 resisted, else 1000 (weaknessInfo's rule). */
+export const typePmOf = (monster, type) => Math.round(weaknessInfo(monster, { weaponType: type }).weaponMult * 1000);
 
 // ── The rolls ────────────────────────────────────────────────────────────
 

@@ -514,6 +514,10 @@ function selfCheckOff(file = FILE) {
   return [m[1] + '\n' + m[2], m[1] + '\ncreate or replace function pg_temp.ld_selfcheck_off() returns void language plpgsql as $' + m[3] + '$'];
 }
 
+/* LD-IDEM lays the older files again as a retry of the tail would. The Talents of today (1809, 1810) dropped the tables and the presses those files
+   write, so it runs on the chain as it stood before them; what 1810 itself moves is its own guard's (tests/talent-roads.mjs, tests/schema-drift.mjs). */
+const BEFORE = Object.freeze({ 'LD-IDEM': '1939-weapon-abilities-purse-plan-cache.sql' });
+
 async function runArms(db, ctx, only) {
   const out = [];
   for (const [name, fn] of Object.entries(ARMS)) {
@@ -533,7 +537,13 @@ async function main() {
     let db;
     try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 400)); process.exit(1); }
     await ctx.H.pinDice(db);
-    const res = await runArms(db, ctx);
+    const res = await runArms(db, ctx, Object.keys(ARMS).filter((name) => !BEFORE[name]));
+    await db.close().catch(() => {});
+    for (const [name, upTo] of Object.entries(BEFORE)) {
+      const old = (await bootReplay({ upTo })).db;
+      res.push(...await runArms(old, ctx, [name]));
+      await old.close().catch(() => {});
+    }
     let bad = 0;
     for (const r of res) {
       if (r.problems.length) { bad++; for (const x of r.problems) console.error(`✗ ${r.name}: ${x}`); }

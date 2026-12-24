@@ -20,8 +20,8 @@
 //   RW5 a verb's own line wins over the code's (an equip mid-hunt); another verb keeps the code's
 //   RW9 a bag at its cap says the bag, never Storage (played 2026-12-23: Unequip and the Shop said "Storage full" over an empty Storage: the
 //       engine's `bank` is the hero's bag, hr_apply bank_full); a deposit Storage has no room for says Storage, through the real session
-//   RW6 a Talents pick refused not_offered (hr_talent_spend) reads as the Talents' words, through the real
-//       press and on the card's own reader, while the shop's not_offered keeps the shop's line (lane/borrow-price-card)
+//   RW6 a Reset, a switched Talent and a saved build refused hunt_open each say what waits for town, through the real presses, while the
+//       same code with no verb keeps the hunt's own line
 //   RW7 a boss's call and a keyed hall the server refuses `not_ready` name each seat and why (QA pass 11 B: "Party not ready, not charged" named
 //       nobody), through the real presses and the Hunts page's own words, the ground by its name; a seat with no name is still a member
 //   RW8 every refusal that asks for a home (a property tier by name, or a bigger home) says where to get it: "in the House window"
@@ -60,7 +60,7 @@ export function clientCodes(root) {
     for (const m of b.matchAll(/(?<!>)'error',\s*'([a-z0-9_]+)'/g)) add(m[1], from + ' (' + n + ')');
     for (const m of b.matchAll(/hr_reject\('([a-z0-9_]+)'/g)) add(m[1], from + ' (' + n + ')');
     /* A refusal reason worked out by a helper and answered through a variable (`'error', v_why`): a `returns text` function
-       named *_problem (hr_talent_spend_problem, hr_base_colors_problem) answers its codes as `return '<code>'`. */
+       named *_problem (hr_talent_problem, hr_base_colors_problem) answers its codes as `return '<code>'`. */
     if (/_problem$/.test(n) && /\)\s*returns\s+text\b/i.test(b)) for (const m of b.matchAll(/\breturn\s+'([a-z0-9_]+)'/g)) add(m[1], from + ' (' + n + ')');
     for (const m of b.matchAll(/\b(hr_[a-z0-9_]+)\s*\(/g)) walk(m[1], from);
   };
@@ -79,7 +79,7 @@ async function load(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   return { IW: await import(u('src/shell/intent-words.js')), RW: await import(u('src/data/refusal-words.js')), IL: await import(u('src/shell/item-lore.js')),
     CS: await import(u('src/session/character-session.js')), TI: await import(u('src/session/talent-intents.js')),
-    RP: await import(u('src/shell/windows/talents/road-plan.js')), XP: await import(u('src/core/xp.js')), ITEMS: (await import(u('src/data/items.js'))).ITEMS, root,
+    XP: await import(u('src/core/xp.js')), ITEMS: (await import(u('src/data/items.js'))).ITEMS, root,
     HT: await import(u('src/data/homestead-tiers.js')), BI: await import(u('src/session/boss-intents.js')), BC: await import(u('src/data/boss-calls.js')), BH: await import(u('src/data/boss-halls.js')), HU: await import(u('src/shell/windows/hunts.js')),
     CP: await import(u('src/shell/windows/boss-call-pane.js')), HP: await import(u('src/shell/windows/boss-hall-pane.js')) };
 }
@@ -168,15 +168,17 @@ const CLAIMS = {
     return out;
   },
   RW6: async (M) => {
-    /* a pick the server refuses not_offered (hr_talent_spend_problem): the press hands its verb on, so the line is the
-       Talents' own; the card's spend-problem line reads the same; the shop's not_offered (no verb) is still the shop's */
+    /* a reset the server refuses in a hunt (hr_talent_reset): the press hands its verb on, so the line names what waits for town; a switched
+       Talent and a saved build each say their own; the same code with no verb is still the hunt's line */
     const out = [];
-    const account = { server: { rpc: async () => ({ ok: true, body: { ok: false, error: 'not_offered' } }) } };
-    const r = await M.TI.spendTalent(account, { slot: 0, status: 'open' }, 'challenge.x1', 'long_hold');
-    const said = M.IW.refusalText(r), card = M.RP.talentWords('not_offered'), shop = M.IW.refusalText({ ok: false, error: 'not_offered' });
-    if (said !== 'Not offered here') out.push('RW6 a Talents pick refused not_offered reads ' + JSON.stringify(said) + ' (' + JSON.stringify(r) + ')');
-    if (card !== 'Not offered here') out.push('RW6 the Talents card says a not_offered pick as ' + JSON.stringify(card));
-    if (shop !== 'Shop doesn\'t sell that') out.push('RW6 the shop\'s not_offered reads ' + JSON.stringify(shop));
+    const account = { server: { rpc: async () => ({ ok: true, body: { ok: false, error: 'hunt_open' } }) } }, cs = { slot: 0, status: 'open' };
+    const said = async (ask) => M.IW.refusalText(await ask());
+    const lines = { 'a reset': [await said(() => M.TI.resetTalents(account, cs, 0)), 'Talents can only be reset in town.'],
+      'a switched Talent': [await said(() => M.TI.learnTalents(account, cs, 'shield', { steps: {}, picks: {}, both: [], bonus: {} }, {}, null)), 'Talents can only be switched in town.'],
+      'a saved build': [await said(() => M.TI.useBuild(account, cs, 2, 0)), 'Builds can only be changed in town.'] };
+    for (const [what, [line, want]] of Object.entries(lines)) if (line !== want) out.push('RW6 ' + what + ' refused in a hunt reads ' + JSON.stringify(line) + ', want ' + JSON.stringify(want));
+    const bare = M.IW.refusalText({ ok: false, error: 'hunt_open' });
+    if (!bare || Object.values(lines).some(([, w]) => w === bare)) out.push('RW6 hunt_open with no verb reads ' + JSON.stringify(bare));
     return out;
   },
   RW7: async (M) => {
@@ -223,7 +225,7 @@ const MUTANTS = [
   ['RW7', 'any refusal names seats', 'src/shell/intent-words.js', "const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];", 'const seats = r && Array.isArray(r.seats) ? r.seats : [];'],
   ['RW1', 'the Iron Platelegs code loses its line and its family', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],
   ['RW1', 'the bad_* family is gone', 'src/data/refusal-words.js', "  [/^(bad|missing)_[a-z0-9_]+$|_shape$|^unknown_(verb|op|delta_key|rpc)$/, 'The action could not be completed. Nothing changed.'],\n", ''],
-  ['RW1', 'a Talents spend problem loses its line (a code only hr_talent_spend_problem returns)', 'src/data/refusal-words.js', "  vow_slots: 'No Vow Slot available',\n", ''],
+  ['RW1', 'a Talents problem loses its line (a code only hr_talent_problem returns)', 'src/data/refusal-words.js', "  needs_reset: 'Requires a Reset. Learned Talents stay learned until then.',\n", ''],
   ['RW1', 'the old one-word fallback for every unlisted code','src/shell/intent-words.js', '  return (typeof code === \'string\' && familyWords(code)) || say(REFUSAL_FALLBACK);', '  return say(REFUSAL_FALLBACK);'],
   ['RW2', 'the fallback says nothing about what changed', 'src/data/refusal-words.js', "export const REFUSAL_FALLBACK = 'The action failed. Nothing changed.';", "export const REFUSAL_FALLBACK = 'Not done: the server refused it.';"],
   ['RW3', 'the requirement is not said with its numbers', 'src/shell/intent-words.js', '    const w = requirementWords(r.item, cs, r.counts);', '    const w = null;'],
@@ -235,8 +237,7 @@ const MUTANTS = [
   ['RW5', 'an equip mid-hunt reads as the generic hunt line', 'src/shell/intent-words.js', '  return refusalWords(r && r.error, r && r.verb, serverNowOf(cs));', '  return refusalWords(r && r.error, undefined, serverNowOf(cs));'],
   ['RW5', 'the session drops the verb', 'src/session/refusal.js', "    verb: typeof b.verb === 'string' && /^[a-z_]{1,32}$/.test(b.verb) ? b.verb : null,\n", ''],
   ['RW6', 'the Talents press drops its verb', 'src/session/talent-intents.js', "|| 'refused', verb };", "|| 'refused' };"],
-  ['RW6', 'the Talents card reads the code\'s line only', 'src/shell/windows/talents/road-plan.js', "refusalWords(code, 'talent_spend')", 'refusalWords(code)'],
-  ['RW6', 'the Talents words written over the shop\'s', 'src/data/refusal-words.js', "  not_offered: 'Shop doesn\\'t sell that',", "  not_offered: 'Not offered here',"],
+  ['RW6', 'the reset loses its own line', 'src/data/refusal-words.js', "hunt_open: 'Talents can only be reset in town.' }", '}'],
   ['RW4', 'the session drops the item', 'src/session/refusal.js', '    field: typeof b.field === \'string\' ? b.field.slice(0, 32) : null, item,\n', '    field: typeof b.field === \'string\' ? b.field.slice(0, 32) : null,\n'],
 ];
 

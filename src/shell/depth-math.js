@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/depth-math.js — WHAT EACH OF A GROUND'S 20 DEPTHS PAYS THIS PARTY, FROM THE ENGINE'S OWN RULES (?ui=iron: the Hunts window's
+// src/shell/depth-math.js — WHAT EACH OF A GROUND'S DEPTHS PAYS THIS PARTY, FROM THE ENGINE'S OWN RULES (?ui=iron: the Hunts window's
 // Hunting Depth section and the Depth Guide).
 //
-//   factorsOf(hunt, levels)  { pack, xp, gold, loot, rare }: twenty numbers each, a kill at that Depth over a kill at Depth 1. pack is a whole
+//   factorsOf(hunt, levels)  { pack, xp, gold, loot, rare }: a number a Depth each, 1 to the deepest Depth Limit, a kill at that Depth over a kill at Depth 1. pack is a whole
 //                            pack's Health and its blows (one ratio for both); xp and gold are summed over the heroes, each at its own Level
 //   stepAt(hunt, depth)      the engine's step a Depth is read at
 //   packsOf(hunt, heroes)    { min, max, respawnS }: the creatures in a pack for that many heroes, Depth 1 to 20, and a pack's respawn
@@ -18,13 +18,14 @@
 //                            or this engine judges a low Level by Level alone (judgesByKit)
 //
 // Reading only: the server pays and moves a party by the same functions (src/core/hunt/danger.js, src/core/bands.js, src/core/drop-rate.js).
-// Depth 1 is where a new party opens, Depth 20 the ground's top, the rest the middle of the Depth. Pure, and kept per ground and party.
+// Depth 1 is where a new party opens, Depth 20 the ground's top and each past it its own last step (Bold's), the rest the middle of the Depth. Pure, and kept per ground and party.
 // ════════════════════════════════════════════════════════════════════════
-import { DANGER, DANGER_GROUNDS, DEPTHS, CLIMB, HOLDER, POWER, RISKS, openStepOf, payRefOf } from '../data/danger.js';
+import { DANGER, DANGER_GROUNDS, DEPTHS, CLIMB, HOLDER, POWER, RISKS, DEEP, DEPTH_LIMIT, openStepOf, payRefOf } from '../data/danger.js';
 import { HUNT_GROUNDS } from '../data/hunt-grounds.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { depthAt } from '../core/bands.js';
 import * as BANDS from '../core/bands.js';   // read by name below: an older engine has no entryReadyPm
+import { depthOf } from '../session/danger-sections.js';
 import { depthRarePm } from '../core/drop-rate.js';
 import { dangerDial, wholePullPay, levelShareXp, levelShareAt, coinLevelRatio, refKillsOf } from '../core/hunt/danger.js';
 
@@ -37,7 +38,9 @@ function stepsOf(hunt) {
   if (!STEPS.has(hunt)) {
     const g = DANGER_GROUNDS[hunt], open = openStepOf(g), by = Array.from({ length: DEPTHS }, () => []);
     for (let s = open; s <= g.topStep; s++) by[depthAt(hunt, s) - 1].push(s);
-    STEPS.set(hunt, { open, by, at: by.map((l, i) => (i === 0 || !l.length ? open : i === DEPTHS - 1 ? g.topStep : l[l.length >> 1])) });
+    const at = by.map((l, i) => (i === 0 || !l.length ? open : i === DEPTHS - 1 ? g.topStep : l[l.length >> 1]));
+    for (let d = DEPTHS + 1; d <= DEPTH_LIMIT.max; d++) { at.push(g.topStep + (d - DEPTHS) * DEEP.stepsPerDepth); by.push([at[d - 1]]); }
+    STEPS.set(hunt, { open, by, at });
   }
   return STEPS.get(hunt);
 }
@@ -70,9 +73,10 @@ export function packsOf(hunt, heroes) {
   return { at: one, min: Math.min(...ends), max: Math.max(...ends), respawnS: DANGER.respawnMs / 1000 };
 }
 
-const down = (hunt, s, by) => depthAt(hunt, Math.max(stepsOf(hunt).open, s - by));
+const down = (hunt, s, by) => depthOf(hunt, Math.max(stepsOf(hunt).open, s - by)).depth;
 
-export const startOf = (hunt, step) => down(hunt, step, DANGER.startMargin);
+/** @param {string} hunt @param {number} step @param {number} [of] how deep the next hunt may stand on its Risk (danger-sections.js depthsOn). */
+export const startOf = (hunt, step, of = DEPTH_LIMIT.max) => down(hunt, Math.min(step, stepAt(hunt, of)), DANGER.startMargin);
 
 export function landing(hunt, depth) {
   const steps = stepsOf(hunt).by[depth - 1], span = (by) => { const to = steps.map((s) => down(hunt, s, by)); return [Math.min(...to), Math.max(...to)]; };
@@ -80,7 +84,7 @@ export function landing(hunt, depth) {
 }
 
 /** The most Depths a death on Bold takes on this ground, from any Depth. */
-export const deathLoss = (hunt) => Math.max(...Array.from({ length: DEPTHS }, (_, i) => i + 1 - landing(hunt, i + 1).dead[0]));
+export const deathLoss = (hunt) => Math.max(...stepsOf(hunt).by.map((_, i) => i + 1 - landing(hunt, i + 1).dead[0]));
 
 /** The Depth the bar stands at and the one it reads: the party's own (Depth 1 on a first visit) until another is selected (owner 2026-12-22). */
 export const readingAt = (f, sel) => { const own = f.live && f.last !== null ? f.last : f.start; return { own, read: sel || own }; };

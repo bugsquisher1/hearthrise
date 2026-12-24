@@ -3,6 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/1995-full-party-start.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name; before 1996-full-party-start-gold-estimate.generated.sql, which reads §2.
+--   After 1929-depth-limit.sql and 1947-depth-at-the-end.sql, whose three bodies §3 restates.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-295.
 --
 -- WHY. A hunt opens a margin (hr_danger_rules.start_margin) under the LOWEST step any of its heroes last held on the ground. A hero died at step 171, the
@@ -26,7 +27,7 @@
 -- COST. The start: one read, once a hunt. The section and the gold estimate, in a party only: the seats' kept hunts (at most 20 a hero, hunt_sessions_char_recent),
 --   read once and joined to themselves: 3 to 5 ms on a state read of a four with 20 kept hunts each (PGlite, the security review's run). One count an end.
 -- EDGE: none, the engine plays the step it is handed. CLIENT: either order; without the key the window reads its own hero's step, as today.
--- REVERSIBLE, IN THIS ORDER: re-apply 1910-open-quickthorn-maze-gold-estimate.generated.sql first (1996's gold estimate reads hr_danger_opens, and a state read throws
+-- REVERSIBLE, IN THIS ORDER: re-apply 1944-weapon-abilities-gold-estimate.generated.sql first (1996's gold estimate reads hr_danger_opens, and a state read throws
 --   without it), then restate the three images §0 names, then drop the two functions and the column.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -35,9 +36,9 @@ do $mig$
 declare r record; v_src text;
 begin
   for r in select * from (values
-    ('public.hr_danger_freeze()', '0b6d562da2e562da51d9ea2b2588f8f8'),
-    ('public.hr_danger_view(uuid,integer)', 'ee85fbe98f3a5419553a79761138602e'),
-    ('public.hr_danger_end_stamp()', '24b6606b78d90295c0c08f8a910ce80b')) p(sig, pre) loop
+    ('public.hr_danger_freeze()', '7456169b967aa14a6427c5d494a34172'),
+    ('public.hr_danger_view(uuid,integer)', 'c834b644aaf1cb0c2d92fac7e18d13be'),
+    ('public.hr_danger_end_stamp()', '97d5ebec7e097f91d8b5bca84049252b')) p(sig, pre) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.sig));
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
     if md5(v_src) is distinct from r.pre and position('FULL-PARTY-START (1995-full-party-start.sql)' in v_src) = 0 then
@@ -94,7 +95,7 @@ declare v_margin int;
 begin
   -- FULL-PARTY-START (1995-full-party-start.sql): the step hr_danger_freeze opens this company at on each scale ground: the least over its heroes of the held step
   -- less the margin (the floor for a hero who never held one), or a margin under the step the whole party last held, whichever is deeper. `whole` is that
-  -- step where it decides, else null.
+  -- step where it decides, else null. The Risk and Depth Limit (1929) hold it where the hunt starts, and the page reads both the same way.
   select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
   return query
   select b.hunt_id, greatest(b.low, w.step - coalesce(v_margin, 0)), case when w.step - coalesce(v_margin, 0) > b.low then w.step end
@@ -110,7 +111,7 @@ end $fn$;
 -- ── §3 THE THREE BODIES, restated whole ──
 create or replace function public.hr_danger_freeze()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_i public.hunt_instances%rowtype; v_lu uuid; v_ls int; v_room text; v_risk text; v_start int; v_margin int; v_floor int;
+declare v_i public.hunt_instances%rowtype; v_lu uuid; v_ls int; v_room text; v_risk text; v_start int; v_margin int; v_floor int; v_limit int;
 begin
   -- DANGER-SCALE (1056-danger-scale.sql): the instance's first session (density still null: hr_hunt_density_freeze fires after this one,
   -- by name) freezes the leader's stance and the start step; nothing writes them again until a restart nulls density.
@@ -124,7 +125,9 @@ begin
        and not exists (select 1 from public.hunt_sessions h where h.instance_id = new.instance_id and h.ended_at is null and h.entered_at <> new.entered_at)
        and not exists (select 1 from public.hunt_party_members m where m.party_id = new.instance_id
                           and not exists (select 1 from public.hunt_sessions h where h.instance_id = new.instance_id and h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)) then
-      select w.step - coalesce((select r.start_margin from public.hr_danger_rules r where r.id), 0) into v_start from public.hr_danger_whole(new.instance_id, v_i.hunt_id) w;
+      -- (DEPTH-LIMIT, 1929: never past what the Risk and limit this hunt froze allow. Held inside the read: least() skips a null, and no shared step must stay null)
+      select least(w.step - coalesce((select r.start_margin from public.hr_danger_rules r where r.id), 0), public.hr_danger_deepest(v_i.hunt_id, v_i.risk, v_i.depth_limit))
+        into v_start from public.hr_danger_whole(new.instance_id, v_i.hunt_id) w;
       if v_start > v_i.danger then update public.hunt_instances set danger = v_start, danger_top = v_start where id = new.instance_id; end if;
     end if;
     return null;
@@ -136,7 +139,7 @@ begin
   -- ground's Risk and a room's never stand together (hunt_instances_room_risk_ck). Everything is read first, then written at once: a room or a
   -- ground off the scale by the first update, a ground on it by the last. Neither leaves the last hunt's behind for a second write to clear.
   v_room := public.hr_room_risk_of(coalesce(v_lu, new.user_id), coalesce(v_ls, new.slot), v_i.hunt_id);
-  select hp.risk into v_risk from public.hero_plans hp where hp.user_id = coalesce(v_lu, new.user_id) and hp.slot = coalesce(v_ls, new.slot);
+  select hp.risk, hp.depth_limit into v_risk, v_limit from public.hero_plans hp where hp.user_id = coalesce(v_lu, new.user_id) and hp.slot = coalesce(v_ls, new.slot);
   -- DANGER-FALLS (1057-danger-falls.sql): on a ground the scale opens on, a plan that names no stance plays the catalogue's default
   -- (hr_danger_rules.default_risk, src/data/danger.js DEFAULT_RISK: 02 package 8, the first party ground runs on Steady); no verb first
   if v_risk is null and exists (select 1 from public.hr_danger_grounds g where g.hunt_id = v_i.hunt_id) then
@@ -145,7 +148,7 @@ begin
   if v_room is not null or v_risk is null or not exists (select 1 from public.hr_danger_stances s where s.risk = v_risk)
      or not exists (select 1 from public.hr_danger_grounds g where g.hunt_id = v_i.hunt_id) then
     if v_i.risk is not null or v_i.room_risk is distinct from v_room then
-      update public.hunt_instances set risk = null, danger = null, danger_top = null, room_risk = v_room where id = new.instance_id; end if;
+      update public.hunt_instances set risk = null, danger = null, danger_top = null, depth_limit = null, room_risk = v_room where id = new.instance_id; end if;
     return null;
   end if;
   select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
@@ -164,29 +167,51 @@ begin
                  from (select m.user_id, m.slot from public.hunt_party_members m where m.party_id = new.instance_id
                        union select new.user_id, new.slot) s), 0) - coalesce(v_margin, 0));
   end if;
-  update public.hunt_instances set risk = v_risk, danger = v_start, danger_top = v_start, room_risk = null where id = new.instance_id;
+  -- DEPTH-LIMIT (1929-depth-limit.sql): frozen with the Risk, and a start held from past the ground's top opens there on Bold alone
+  v_limit := coalesce(v_limit, (select r.depth_limit_start from public.hr_danger_rules r where r.id));
+  v_start := least(v_start, public.hr_danger_deepest(v_i.hunt_id, v_risk, v_limit));
+  update public.hunt_instances set risk = v_risk, danger = v_start, danger_top = v_start, depth_limit = v_limit, room_risk = null where id = new.instance_id;
   return null;
 end $fn$;
 
 create or replace function public.hr_danger_end_stamp()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_i public.hunt_instances%rowtype; v_w jsonb; v_step int;
+declare v_i public.hunt_instances%rowtype; v_w jsonb; v_p jsonb; v_e jsonb; v_step int; v_risk text; v_rep jsonb; v_held int; v_died bigint;
 begin
   -- DANGER-SCALE (1056-danger-scale.sql): a session on the scale ends with the stance and step its hunt stood at, and the hero's held step there.
   select * into v_i from public.hunt_instances where id = new.instance_id;
   if not found or v_i.risk is null then return new; end if;
   v_w := public.hr_danger_world(v_i.world);
   v_step := coalesce(case when jsonb_typeof(v_w->'step') = 'number' then (v_w->>'step')::int end, v_i.danger, 0);
-  new.risk_end := coalesce(nullif(v_w->>'risk', ''), v_i.risk);
+  v_risk := coalesce(nullif(v_w->>'risk', ''), v_i.risk);
+  -- DEPTH-AT-END (1947-depth-at-the-end.sql): the stored world is the save before's. A hunt that ends inside a settle ends at the step and Risk this hero left at
+  --   (hr.danger_window `ends`, this settle's own), held to the highest step the settle proved, to the deepest that Risk may stand at, and to the Risk it froze.
+  v_p := nullif(current_setting('hr.danger_window', true), '')::jsonb;
+  if v_p->>'instance' = new.instance_id::text then v_e := v_p->'ends'->(new.id::text); end if;
+  if jsonb_typeof(v_e->'step') = 'number' and jsonb_typeof(v_p->'hi') = 'number'
+     and exists (select 1 from public.hr_danger_stances s join public.hr_danger_stances f on f.risk = v_i.risk where s.risk = v_e->>'risk' and s.rank <= f.rank) then
+    v_risk := v_e->>'risk';
+    v_step := least(floor((v_e->>'step')::numeric), (v_p->>'hi')::int, public.hr_danger_deepest(v_i.hunt_id, v_risk, v_i.depth_limit))::int;
+  end if;
+  new.risk_end := v_risk;
   new.danger_end := greatest(0, v_step);
   -- DEPTH-RECORDS (1643-hunt-depth-records.sql): the Risk it was entered on, which a death never changes
   new.risk_from := v_i.risk;
   -- FULL-PARTY-START (1995-full-party-start.sql): how many heroes stood in the hunt as this one left it, itself among them
   new.party_end := 1 + (select count(*) from public.hunt_sessions h where h.instance_id = new.instance_id and h.hunt_id = new.hunt_id and h.id <> new.id
                            and h.entered_at < new.ended_at and coalesce(h.ended_at, 'infinity'::timestamptz) >= new.ended_at);
-  insert into public.hunt_density as d (user_id, slot, hunt_id, density, danger_held, updated_at)
-    values (new.user_id, new.slot, v_i.hunt_id, 0, greatest(0, v_step), now())
-    on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held;
+  -- DEPTH-LIMIT (1929-depth-limit.sql): the hero's records on this ground, off the hunt's own report (hr_hunt_report_ok bounded both): the deepest
+  -- step held, only ever raised, and the last death's step and instant, only ever a later one. The window that ends it is not in the tally yet: folded here.
+  select t.report into v_rep from public.hunt_session_tally t where t.session_id = new.id;
+  if v_e is not null then v_rep := public.hr_hunt_report_add(v_rep, v_e->'report'); end if;
+  v_held := case when jsonb_typeof(v_rep->'held') = 'number' then (v_rep->>'held')::int end;
+  v_died := case when jsonb_typeof(v_rep->'died') = 'object' then (v_rep->'died'->>'at')::bigint end;
+  insert into public.hunt_density as d (user_id, slot, hunt_id, density, danger_held, deepest_held, died_step, died_at, updated_at)
+    values (new.user_id, new.slot, v_i.hunt_id, 0, greatest(0, v_step), v_held, case when v_died is not null then (v_rep->'died'->>'from')::int end,
+            to_timestamp(v_died / 1000.0), now())
+    on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held, deepest_held = greatest(d.deepest_held, excluded.deepest_held),
+      died_step = case when excluded.died_at > coalesce(d.died_at, '-infinity') then excluded.died_step else d.died_step end,
+      died_at = greatest(d.died_at, excluded.died_at);
   return new;
 end $fn$;
 
@@ -200,7 +225,7 @@ begin
    where h.user_id = p_user and h.slot = p_slot and h.ended_at is null limit 1;
   if found and v_i.risk is not null then
     v_w := public.hr_danger_world(v_i.world);
-    v_play := jsonb_build_object('hunt', v_i.hunt_id, 'from', v_i.risk, 'start', v_i.danger,
+    v_play := jsonb_build_object('hunt', v_i.hunt_id, 'from', v_i.risk, 'start', v_i.danger, 'limit', coalesce(v_i.depth_limit, (select r.depth_limit_start from public.hr_danger_rules r where r.id)),
       'risk', coalesce(nullif(v_w->>'risk', ''), v_i.risk),
       'step', coalesce(case when jsonb_typeof(v_w->'step') = 'number' then (v_w->>'step')::int end, v_i.danger),
       'cool', coalesce(case when jsonb_typeof(v_w->'cool') = 'number' then (v_w->>'cool')::int end, 0));
@@ -218,6 +243,12 @@ begin
   end if;
   return jsonb_build_object(
     'risk', (select hp.risk from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot),
+    -- DEPTH-LIMIT (1929-depth-limit.sql): the plan's limit on Bold, and each ground's records: the deepest step held, the last death's step and instant
+    'limit', coalesce((select hp.depth_limit from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot), (select r.depth_limit_start from public.hr_danger_rules r where r.id)),
+    'deepest', coalesce((select jsonb_object_agg(d.hunt_id, d.deepest_held order by d.hunt_id) from public.hunt_density d
+                          where d.user_id = p_user and d.slot = p_slot and d.deepest_held is not null), '{}'::jsonb),
+    'deaths', coalesce((select jsonb_object_agg(d.hunt_id, jsonb_build_array(d.died_step, (extract(epoch from d.died_at) * 1000)::bigint) order by d.hunt_id)
+                          from public.hunt_density d where d.user_id = p_user and d.slot = p_slot and d.died_at is not null), '{}'::jsonb),
     -- BOSS-ROOM-RISK (1117-boss-room-risk.sql): the pick remembered for each boss room ({ room's hunt: stance }); none, the room plays `risk`'s
     'rooms', coalesce((select hp.room_risk from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot), '{}'::jsonb),
     'held', coalesce((select jsonb_object_agg(d.hunt_id, d.danger_held order by d.hunt_id) from public.hunt_density d
@@ -236,7 +267,7 @@ begin
     end loop;
   end loop;
 end $grants$;
-update public.hr_state_sections set note = '1995-full-party-start.sql: this hero''s Danger scale, { risk: the plan''s stance | null, rooms, held: { <hunt_id>: step }, playing: null | { hunt, from, risk, start, step, cool }, party?: { <hunt_id>: { open, held? } } }'
+update public.hr_state_sections set note = '1995-full-party-start.sql: this hero''s Danger scale, { risk: the plan''s stance | null, limit, deepest, deaths, rooms, held: { <hunt_id>: step }, playing: null | { hunt, from, risk, start, step, cool, limit }, party?: { <hunt_id>: { open, held? } } }'
  where key = 'danger';
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), executed and rolled back ──
@@ -342,11 +373,12 @@ begin
 end $chk$;
 
 -- the security review's cases (S-295), each said by its letter: (i) a newer hunt with a guest in it decides, (j) a hero seated in the very press never stood there,
--- (k) seats that go in one by one, (l) a seat still home, (m) own steps deeper than the shared one, (n) a party of one
+-- (k) seats that go in one by one, (l) a seat still home, (m) own steps deeper than the shared one, (n) a party of one,
+-- (o) a party on Steady that stood past the ground's top together on Bold opens at the top
 do $chk$
 declare
   c_u constant uuid[] := array['000000c0-0000-4000-a000-000000019951', '000000c0-0000-4000-a000-000000019952', '000000c0-0000-4000-a000-000000019953', '000000c0-0000-4000-a000-000000019954']::uuid[];
-  v jsonb; v_g text := 'coppercap_warrens'; v_pid uuid; v_old uuid := gen_random_uuid(); v_new uuid := gen_random_uuid(); v_margin int; i int; v_at int; v_red text[] := '{}';
+  v jsonb; v_g text := 'coppercap_warrens'; v_pid uuid; v_old uuid := gen_random_uuid(); v_new uuid := gen_random_uuid(); v_margin int; i int; v_at int; v_top int; v_red text[] := '{}';
 begin
   select x.start_margin into v_margin from public.hr_danger_rules x where x.id;
   begin
@@ -432,10 +464,10 @@ begin
 
     -- (m) their own steps are deeper than the one they last held together: never opened shallower than today
     begin
-      update public.hunt_density set danger_held = 400 where user_id = any (c_u[1:3]) and hunt_id = v_g;
+      update public.hunt_density set danger_held = 180 where user_id = any (c_u[1:3]) and hunt_id = v_g;
       v := public.hr_hunt_party_start(0, v_g, gen_random_uuid());
       select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
-      if v_at is distinct from 400 - v_margin then v_red := v_red || format('(m) three whose own steps are 400 opened at %s', v_at); end if;
+      if v_at is distinct from 180 - v_margin then v_red := v_red || format('(m) three whose own steps are 180 opened at %s', v_at); end if;
       raise exception using errcode = 'HR951', message = 'back';
     exception when sqlstate 'HR951' then null; end;
 
@@ -445,6 +477,16 @@ begin
       delete from public.hunt_party_members where party_id = v_pid and user_id in (c_u[2], c_u[3]);
       select w.step into v_at from public.hr_danger_whole(v_pid, v_g) w;
       if v_at is not null then v_red := v_red || format('(n) a party of one opens under %s', v_at); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+    -- (o) the shared step stands past the top: the Risk this hunt froze holds the start (1929)
+    begin
+      select g.top_step into v_top from public.hr_danger_grounds g where g.hunt_id = v_g;
+      update public.hunt_sessions set danger_end = v_top + v_margin + 40 where user_id = c_u[1] and instance_id = v_old;
+      insert into public.hero_plans (user_id, slot, risk) values (c_u[1], 0, 'steady') on conflict (user_id, slot) do update set risk = 'steady';
+      v := public.hr_hunt_party_start(0, v_g, gen_random_uuid());
+      select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
+      if v_at is distinct from v_top then v_red := v_red || format('(o) a Steady party opened at %s, the top is %s', v_at, v_top); end if;
       raise exception using errcode = 'HR951', message = 'back';
     exception when sqlstate 'HR951' then null; end;
     raise exception using errcode = 'HR950', message = 'back';

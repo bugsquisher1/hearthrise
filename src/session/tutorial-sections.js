@@ -45,8 +45,8 @@ import { flameOf } from './flame-sections.js';
 import { recruitsOf } from './recruit-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { TRADES } from '../data/trades.js';
-import { talentsOf } from './talent-sections.js';
-import { dangerOf, depthOf, onScale } from './danger-sections.js';
+import { leftOf, talentsOf } from './talent-sections.js';
+import { dangerOf, depthNow, onScale } from './danger-sections.js';
 import { huntReportOf } from './report-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -134,18 +134,17 @@ function recruitFact(cs) {
   return o ? { ready: o.ready, count: o.slots.length, level: o.level } : null;
 }
 
-/* The Roads as the coach reads them: { points, left }, or null while the server sends no `talents` section (the switch off). */
+/* The Roads as the coach reads them: { left }, or null while the server sends no `talents` section (the switch off). */
 function talentFacts(cs) {
-  const tl = talentsOf(cs, null);
-  /* `auto`: the standing rule is on (the server's setting), so the point was spent for the hero (the card says so) */
-  return tl ? { points: tl.points, left: tl.left, auto: tl.auto !== null } : null;
+  const tl = talentsOf(cs);
+  return tl ? { left: leftOf(tl) } : null;
 }
 
 /* The open hunt's depth ({ depth, of }) when the `danger` section says it plays the scale, else null. */
 function depthFact(cs, open) {
   const d = dangerOf(cs);
   const p = d && d.playing;
-  return p && open && p.hunt === open.huntId ? depthOf(p.hunt, p.step) : null;
+  return p && open && p.hunt === open.huntId ? depthNow(p) : null;
 }
 
 /* The newest hunt's fall backs, 0 once anybody died in it (a death is the Blessing card's lesson: QA pass 11 A12, "Backed off a depth to stay alive"

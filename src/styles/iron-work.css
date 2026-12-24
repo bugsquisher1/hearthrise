@@ -314,7 +314,7 @@
 :root[data-ui="iron"] .wk-bn-req { color: var(--k-label); }
 /* the Workstations page scrolls when its rows outgrow the window (1366x768 with an Upgrade on offer): a visible bar and a fade at its foot say there
    is more below (town review T54: the Gathering row went missing with no sign) */
-:root[data-ui="iron"] .wk-tiers { scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; padding-bottom: 28px; }
+:root[data-ui="iron"] .wk-tiers { padding-bottom: 28px; }
 :root[data-ui="iron"] .wk-tiers::after { content: ''; position: sticky; bottom: -28px; flex: none; height: 28px; margin-top: -28px; background: linear-gradient(transparent, var(--k-body)); pointer-events: none; }
 /* A SQUEEZED BOARD (town review T88: in a hunt or while a hero trains at 1366x768 the window stays above the action bar, and the order was cut in half
    with Amount out of view): the work surface closes up to one line, its station's name and the goods' use step aside, the art keeps its scale */
@@ -326,7 +326,7 @@
 }
 /* A LOWER WINDOW STILL (1366x641; in a hunt at 1366x768): the jobs showed one row, and the Level and the workstation under them were cut with no bar.
    The left column scrolls as one, its jobs whole at the top; in a hunt the four heroes stand without their bars */
-:root[data-ui="iron"] .wk-left { container: wk-left / size; scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; }
+:root[data-ui="iron"] .wk-left { container: wk-left / size; }
 @container wk-left (max-height: 300px) {
   :root[data-ui="iron"] .wk-jobs { flex: none; overflow: visible; }
 }
@@ -360,6 +360,6 @@
    after it stand in the trades' and the order's place, three to a line, and the press to every job in the note's */
 :root[data-ui="iron"] .wk.is-after :is(.wk-rack, .wk-main), :root[data-ui="iron"] .wk-foot:has(> .wk-after-go:not([hidden])) > .wk-goes { display: none; }
 :root[data-ui="iron"] .wk-after { grid-row: 2 / 4; grid-column: 1; display: flex; flex-direction: column; min-height: 0; margin-top: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-ready { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-height: 0; margin: calc(3 * var(--m-ap)) 0 0; padding: 0; list-style: none; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; }
+:root[data-ui="iron"] .wk-ready { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-height: 0; margin: calc(3 * var(--m-ap)) 0 0; padding: 0; list-style: none; overflow: hidden auto; }
 :root[data-ui="iron"] .wk-ready .wk-job { padding-right: 0; }
 :root[data-ui="iron"] .wk-ready-none { padding: calc(3 * var(--m-ap)) 0; color: var(--k-label); }

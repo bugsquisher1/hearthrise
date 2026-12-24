@@ -327,7 +327,8 @@ into the bag): lane C order, like a drop row.
 
 - **A ground on the Danger scale** → author the pack (`tools/pack.mjs new` / `propose` / `check`), then `node tools/new-ground.mjs <id> --entry L --top L`. That runs the three Lab cells, cuts the band and prints the verdict. Paste the printed row (gear base, drop home and Trait pool are design calls), then run with `--write` to pin it. Then `node tools/gen-danger.mjs` for the server catalogue (lane C). Changing that ground's monsters later turns CC-2 red until it's measured again.
 - **A move or a weapon** → `node tools/content-checklist.mjs move <id>` or `weapon <discipline>` prints every step, ticked from the data.
-- **Roads nodes and Signatures** → build `src/data/talents.js` and `src/data/signatures.js` to the contract in 24 section 4, so the guard binds them the day they land.
+- **Talents** → rows in `src/data/roads.js` (`ROADS`: three Roads a weapon type, two choices of two Talents and a Vow each; `HEARTH`: six attributes; `FAVORED`), words in `src/data/text/late/roads.js` and its two languages, a picture row in `src/shell/windows/talents/iron-art.js` `LOOK`; then `node tools/gen-roads.mjs` for the server's catalogue. Rules: `src/core/roads.js`; server verbs: `1946-talent-roads.sql`. Tests: `tests/hunt-core/roads.mjs`, `tests/talent-roads.mjs`, `tests/talents-iron.mjs`.
+- **Signatures** → `src/data/signatures.js`, to the contract in 24 section 4.
 
 ---
 

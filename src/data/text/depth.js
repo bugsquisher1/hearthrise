@@ -25,7 +25,6 @@ export const DEPTH_TEXT = Object.freeze({
   of: '{n}/{of}',
   times: '{n}×',
   enemy: 'Enemy Strength',
-  enemy_damage: 'Enemy Damage',
   rare: 'Rare Loot Chance',
   xp_kill: 'XP per Kill',
   gold_kill: 'Gold per Kill',
@@ -72,6 +71,8 @@ export const DEPTH_TEXT = Object.freeze({
   pen_skill: 'Skill Progress Lost',
   pen_depths: 'Depths Lost',
   pen_rule: 'A death can cost a Level, but never more than {hours} hours of hunting XP. Blessings reduce the loss.',
+
+  /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
 
   /* THE CREATURES TAB */
   spawns: 'Spawns',
@@ -178,7 +179,6 @@ export const DEPTH_TEXT = Object.freeze({
   short_steady: 'Balanced progression',
   short_bold: 'Push deeper',
   no_deaths: 'No Deaths',
-  death_possible: 'Death Possible',
   about_careful: 'Prioritizes survival and retreats early.',
   about_steady: 'Balances progression and safety. Heroes cannot die.',
   about_bold: 'Pushes deeper at the risk of death.',
@@ -201,7 +201,7 @@ export const DEPTH_TEXT = Object.freeze({
   tab_rewards: 'Depth & Rewards',
   tab_moves: 'Progression & Risk',
   tab_records: 'Strategy & Records',
-  about: 'Every hunting ground has {of} Depths. Deeper monsters are stronger and give greater rewards.',
+  about: 'Every hunting ground has {of} Depths, and a party on Bold Risk can go past them. Deeper monsters are stronger and give greater rewards.',
   for_one: 'For one hero at Level {lo}. Depth 1 is 1.00×. Rare Loot Chance covers Rare and Very Rare equipment.',
   for_same: 'For your party of {n} at Level {lo}. Depth 1 is 1.00×. Rare Loot Chance covers Rare and Very Rare equipment.',
   for_party: 'For your party of {n}, Levels {lo}–{hi}. Depth 1 is 1.00×. Rare Loot Chance covers Rare and Very Rare equipment.',

@@ -105,14 +105,14 @@ const cases = {
     const wr = M.ST.STATUSES[(M.EL.ELEMENT_ON_HERO.necrotic || {}).withers];
     if (!wr || !wr.healCutPm || wr.healCutPm.hero !== 300 || wr.healCutPm.monster !== 500 || wr.durationMs !== 6000 || wr.maxStacks !== 1 || wr.guard !== 'necrotic') return 'a necrotic hit does not Wither as B1 says: ' + JSON.stringify(wr);
     if ((M.EL.ELEMENT_ON_HERO.storm || {}).manaBurnPm !== 500) return 'a storm hit does not burn half its damage in mana';
-    const want = { brand: [['shield', 'sword'], 25, 'storm', 'chalked_storm_rune'], reave: [['shield', 'sword'], 40, 'necrotic', 'chalked_bone_rune'],
+    const want = { brand: [['shield'], 25, 'storm', 'chalked_storm_rune'], reave: [['shield'], 40, 'necrotic', 'chalked_bone_rune'],
       updraft: [['destruction'], 25, 'storm', 'chalked_storm_rune'], blight: [['destruction'], 40, 'necrotic', 'chalked_bone_rune'] };
     for (const [id, [d, unlock, el, rune]] of Object.entries(want)) {
       const r = M.AD.ABILITIES[id];
       if (!r || r.disciplines.join() !== d.join() || r.unlock !== unlock || r.element !== el || r.rune !== rune) return id + ' is not ' + JSON.stringify([d, unlock, el, rune]) + ': ' + JSON.stringify(r && [r.disciplines, r.unlock, r.element, r.rune]);
     }
     const tanks = M.AD.disciplineAbilities('shield').filter((id) => SAMPLE.includes(id));
-    if (tanks.join() !== 'brand,reave') return 'the tank\'s list takes ' + JSON.stringify(tanks) + ' of the sample (want the sword\'s pair, party only: tank-party-only)';
+    if (tanks.join() !== 'brand,reave') return 'the tank\'s list takes ' + JSON.stringify(tanks) + ' of the sample (want the pair, party only: tank-party-only)';
     if (M.AD.ABILITIES.reave.leechPm !== 300 || M.AD.ABILITIES.brand.manaPerKill !== 4 || M.AD.ABILITIES.updraft.manaPerHit !== 3 || M.AD.ABILITIES.blight.status !== 'withered') return 'a spell lost what it returns or lands';
     for (const f of ['storm', 'bone']) {
       if (!M.SC.CRAFTED_RUNE_FAMILIES.includes(f)) return f + ' runes are not crafted';
@@ -154,17 +154,17 @@ const cases = {
     };
     const ate = eat(false), ateW = eat(true);
     if (!(ate > 10) || ateW !== ate - Math.floor((ate * 300) / 1000)) return 'food: ' + ate + ' whole, ' + ateW + ' Withered (want ' + (ate - Math.floor((ate * 300) / 1000)) + ')';
-    /* A SPELL'S HEAL: Mend on the same dice, Withered and not */
-    const mend = (withered) => {
-      const x = oneHero(M, { hp: 10, maxHp: 1000 }, { bar: ['mend'] });
+    /* A SPELL'S HEAL: Stand Fast on the same dice, Withered and not */
+    const patch = (withered) => {
+      const x = oneHero(M, { hp: 10, maxHp: 1000 }, { bar: ['stand_fast'] });
       x.sc.rng = rngOf(M, 5);
       if (withered) wither(M, x.inst, x.h);
       M.abilities.castAbilities(x.inst, x.sc);
       const e = of(x.sc, 'heal')[0];
       return e ? e.amount : -1;
     };
-    const healed = mend(false), healedW = mend(true);
-    if (!(healed > 10) || healedW !== healed - Math.floor((healed * 300) / 1000)) return 'Mend: ' + healed + ' whole, ' + healedW + ' Withered';
+    const healed = patch(false), healedW = patch(true);
+    if (!(healed > 10) || healedW !== healed - Math.floor((healed * 300) / 1000)) return 'Stand Fast: ' + healed + ' whole, ' + healedW + ' Withered';
     /* A SPELL'S LEECH: Reave's 30% back, then cut on a Withered caster (Melee 60, its own Etched Bone Runes) */
     const reave = (withered) => {
       /* (a Melee-60 sword's blow: Reave is a share of it, the spell rule) */
@@ -180,7 +180,7 @@ const cases = {
     const lee = Math.floor((took * 300) / 1000);
     if (!(took > 10) || back !== lee) return 'Reave took ' + took + ' and healed ' + back + ', want ' + lee;
     if (tookW !== took || backW !== lee - Math.floor((lee * 300) / 1000)) return 'Reave on a Withered caster healed ' + backW + ', want ' + (lee - Math.floor((lee * 300) / 1000));
-    /* A WORN LIFE LEECH (src/core/hunt/imbue-leech.js, 21 D-18; lane/imbue-engine): 20 permille of a 5,000 HP blow is 100 back, 70 Withered
+    /* A WORN LIFE LEECH (src/core/hunt/imbue-leech.js, 21 D-18; lane/imbue-engine): 40 permille (doubled, owner 2026-12-23) of a 5,000 HP blow is 200 back, 140 Withered
        (a hero at its band's own Level, so the contest curve leaves it whole: 21 D-21) */
     const worn = (withered) => {
       const x = oneHero(M, { hp: 10, maxHp: 1000 }, {}, [{ x: 13, y: 3, hp: 50000, maxHp: 50000 }]);
@@ -190,7 +190,7 @@ const cases = {
       const h = of(x.sc, 'heal').find((e) => e.ability === 'life_leech');
       return h ? h.amount : 0;
     };
-    if (worn(false) !== 100 || worn(true) !== 70) return 'a worn Life Leech healed ' + worn(false) + ' off a 5,000 HP blow and ' + worn(true) + ' Withered, want 100 and 70';
+    if (worn(false) !== 200 || worn(true) !== 140) return 'a worn Life Leech healed ' + worn(false) + ' off a 5,000 HP blow and ' + worn(true) + ' Withered, want 200 and 140';
     /* THE WRAPS' OWN HEAL (pull-cycle.js tickHeroes): one second at 8 permille/s, Withered and not; regeneration alone is never cut */
     const second = (own, withered) => {
       const h = H(M, 1, 2, 8, 'tank', { hp: 1000, maxHp: 2000 });
@@ -309,7 +309,7 @@ const cases = {
     if (lone !== '["power_strike"]') return 'a tank alone cast ' + lone + ' (want only Power Strike: with a shield worn Brand and Reave are party only)';
     if (beside !== '["brand","reave"]') return 'a tank beside a living ally cast ' + beside + ' (want Brand, then Reave)';
     if (fallen !== '["power_strike"]') return 'a tank beside a fallen ally cast ' + fallen;
-    if (sword !== '["brand","reave"]') return 'a sword alone cast ' + sword + ' (want Brand, then Reave: a sword without a shield gets both alone)';
+    if (sword !== '["brand","reave"]') return 'the same bar on another role cast ' + sword + ' (want Brand, then Reave: the party rule names the tank alone)';
     /* THE BAR'S WORDS, the engine's rule by the hero's role (the server's hunt_settings role) */
     const F = M.shell && M.shell.facts;
     if (!F || !M.SW) return 'no shell in the planted tree';
@@ -354,27 +354,27 @@ const cases = {
   'both-paths': (X) => {
     const P = X.P, M = X.M;
     const own = { etched_storm_rune: { loaded: 2000 }, etched_bone_rune: { loaded: 2000 } };
-    const swordBar = [slot('reave'), slot('brand'), slot('power_strike'), { ...slot('mend'), conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }] }];
+    const tankBar = [slot('challenge'), slot('reave'), slot('brand'), slot('power_strike'), { ...slot('stand_fast'), conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }] }];
     const mageBar = [slot('blight'), slot('updraft'), slot('frost_lance')];
     const play = (roles, windowMs) => {
       const events = [];
       const r = P.run(WARRENS, L, roles, { spanMs: HOUR / 4, windowMs, xpFrac: true,
-        equipment: (role, seat) => (role === 'melee_dps' ? { ...P.kitFor(L, role), weapon: 'steel_sword' } : P.kitFor(L, role)),
+        equipment: (role) => P.kitFor(L, role),
         bag: (role) => (role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : { ...own }),
-        bar: (role) => P.refBar(WARRENS).concat(JSON.parse(JSON.stringify(role === 'melee_dps' ? swordBar : role === 'mage' ? mageBar : []))),
+        bar: (role) => P.refBar(WARRENS).concat(JSON.parse(JSON.stringify(role === 'tank' ? tankBar : role === 'mage' ? mageBar : []))),
         onWindow: (out) => { for (const e of out.events || []) events.push(e); } });
       return { r, events, whole: JSON.stringify(sorted([r.totals, r.members, r.items, r.heroXp])) + JSON.stringify(events) };
     };
-    for (const roles of [['melee_dps'], ['mage'], ['tank', 'healer', 'mage', 'melee_dps']]) {
+    for (const roles of [['tank', 'healer'], ['mage'], ['tank', 'healer', 'mage', 'ranger']]) {
       const viewed = play(roles, 10000), closed = play(roles, 600000);
       if (viewed.whole !== closed.whole) return roles.join('+') + ': a watched hunt and a closed browser disagree';
       const casts = (id) => closed.events.filter((e) => e.type === 'cast' && e.ability === id).length;
-      const mine = roles.includes('melee_dps') ? ['brand', 'reave'] : [];
+      const mine = roles.includes('tank') ? ['brand', 'reave'] : [];
       if (roles.includes('mage')) mine.push('updraft', 'blight');
       if (process.argv.includes('--verbose')) console.log('  ' + roles.join('+') + ': kills ' + closed.r.totals.kills + ', casts ' + mine.map((id) => id + ' ' + casts(id)).join(', '));
       for (const id of mine) if (casts(id) < 5) return roles.join('+') + ': ' + id + ' cast ' + casts(id) + ' times in a quarter hour';
       if (roles.includes('mage') && !closed.events.some((e) => e.type === 'status_on' && e.status === 'withered')) return roles.join('+') + ': Blight Withered nothing';
-      if (roles.includes('melee_dps') && !closed.events.some((e) => e.type === 'heal' && e.ability === 'reave')) return roles.join('+') + ': Reave drained nothing';
+      if (roles.includes('tank') && !closed.events.some((e) => e.type === 'heal' && e.ability === 'reave')) return roles.join('+') + ': Reave drained nothing';
       if (!closed.events.some((e) => e.type === 'cast' && e.back > 0)) return roles.join('+') + ': no storm spell gave mana back';
     }
     return M ? null : 'no engine';
@@ -388,12 +388,12 @@ const mutants = [
     edits: [['src/data/elements.js', "...(NECROTIC_STORM.live ? ['necrotic', 'storm'] : [])", "'necrotic', 'storm'"]] },
   { name: 'the class layer runs with the switch off', case: 'dark', shipped: true,
     edits: [['src/data/monster-classes.js', '  if (!NECROTIC_STORM.live) return profile;\n', ''], ['src/data/monster-classes.js', 'const NEW_ELEMENT_CLASSES = Object.freeze(NECROTIC_STORM.live ? {', 'const NEW_ELEMENT_CLASSES = Object.freeze(true ? {']] },
-  { name: 'the tank\'s list loses the sword\'s pair', case: 'sample-rows',
-    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', disciplines: ['shield', 'sword'],", "ab({ id: 'brand', n: 'Brand', disciplines: ['sword'],"]] },
+  { name: 'the tank\'s list loses one of the pair', case: 'sample-rows',
+    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield'],", "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['sword'],"]] },
   { name: 'a party list names a role no discipline of the row plays', case: 'sample-rows',
-    edits: [['src/data/abilities.js', "ab({ id: 'reave', n: 'Reave', disciplines: ['shield', 'sword'], party: ['tank'],", "ab({ id: 'reave', n: 'Reave', disciplines: ['shield', 'sword'], party: ['healer'],"]] },
+    edits: [['src/data/abilities.js', "ab({ id: 'reave', n: 'Reave', type: 'rune', disciplines: ['shield'], party: ['tank'],", "ab({ id: 'reave', n: 'Reave', type: 'rune', disciplines: ['shield'], party: ['healer'],"]] },
   { name: 'Brand is no longer party only for the tank', case: 'tank-party-only',
-    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', disciplines: ['shield', 'sword'], party: ['tank'],", "ab({ id: 'brand', n: 'Brand', disciplines: ['shield', 'sword'],"]] },
+    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield'], party: ['tank'],", "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield'],"]] },
   { name: 'the engine reads no role, so a lone tank casts Brand', case: 'tank-party-only',
     edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], null))\n']] },
   { name: 'a party list binds every caster, so a lone sword waits', case: 'tank-party-only',
@@ -417,7 +417,7 @@ const mutants = [
   { name: 'a spell heals a Withered target whole', case: 'withered-cuts',
     edits: [['src/core/hunt/heal-rules.js', '    const cut = healIn(inst, t, n);\n', '    const cut = n;\n']] },
   { name: 'the leech is never cut', case: 'withered-cuts',
-    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm) / 1000)), int(u.maxHp)', 'Math.min(Math.floor((took * row.leechPm) / 1000), int(u.maxHp)']] },
+    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * ', 'Math.min(((_u, n) => n)(u, Math.floor((took * row.leechPm * ']] },
   { name: 'a worn Life Leech is never cut', case: 'withered-cuts',
     edits: [['src/core/hunt/imbue-leech.js', 'Math.min(healTaken(u, pay.back), int(u.maxHp)', 'Math.min(pay.back, int(u.maxHp)']] },
   { name: 'the own heal is never cut', case: 'withered-cuts',
@@ -447,7 +447,7 @@ const mutants = [
   { name: 'mana back fills past the pool', case: 'returns',
     edits: [['src/core/hunt/abilities.js', '  const got = Math.max(0, Math.min(want, int(u.maxMana) - int(u.mana)));', '  const got = Math.max(0, want);']] },
   { name: 'the leech rolls on the wall clock\'s dice, so two cuts disagree', case: 'both-paths',
-    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm) / 1000)), int(u.maxHp)', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * (1 + Math.random())) / 1000)), int(u.maxHp)']] },
+    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * ', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * (1 + Math.random()) * ']] },
 ];
 
 const R = makeReport('hunt-core/necrotic-storm');

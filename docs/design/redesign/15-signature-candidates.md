@@ -138,9 +138,11 @@ MEASURED on `lane/signatures-batch-2` snapshots 319850652 to e72bc4412 (the hunt
 | #13 Hall Fire Wand (mage) | as built | Krell's Hold | 67.0 | -0.9 (2.1) | +2.1% | Muster Barrows | -0.1 (2.4) | Under (damage) |
 | #15 Catacomb Shroud (mage) | as built | Bone Wing | 588.2 | +0.5 (1.8) | +0.5% | Krell's Hold | -4.3 (2.7) | Under |
 | #16 Lamplighter's Robe (mage) | as built | Pyre Field (the mage takes 12% of the blows) | 77.0 | -1.7 (2.5) | +0.5% | Muster Barrows (0.1%) | +1.4 (2.7) | Under (damage) |
-| #17 Bargeman's Pole (healer) | **Reshaped and cut:** a Greater Mend on a target under half, -15% taken 4 s | Muster Barrows | 623.9 | +10.5 (2.4) | +2.7% | The Slake (at -20%) | +3.0 (2.3) | **In band**, spread holds |
+| #17 Bargeman's Pole (healer) | a Greater Mend on a target below 45% health, -10% taken 2 s (measured with the weapon types' own abilities, 2026-12-23, 12 seeds x 8 h: below 60% +20.4, below 50% +15.9, below 40% +5.4) | Muster Barrows | 655.5 | +8.3 (2.2) | | | | **In band** |
 | #21 Drover's Hat (healer) | as built | Ox Road | 166.7 | +0.5 (1.9) | +8.8% | Muster Barrows | -5.3 (1.1) | Under (damage) |
 | #23 Ferry Pennies (tank) | **Reshaped:** a Mend under 45%, every monster next to you has its next blow at half | Muster Barrows | 676.2 | +12.3 (2.3) | +3.7% | the tank's others pinned or unsettled | | **In band** (Chill under 20% +0.3 (0.7)) |
+
+Read in party XP on the weapon types' own abilities, 2026-12-23 (Muster Barrows, Level 60, Steady, 12 seeds x 8 h; one Signature is about +2.1%, 1.5 to 2.8% is right, se 0.6 to 0.8): Bargeman's Pole +1.9%, Night Carter's Boots +0.9%, Ferry Pennies +0.7%, The Cellar Key +0.6%. The three small ones wait for the pace step measured again after release 1.
 
 Every shape tried on a row that missed (`sum.mjs --batch 2`, the shapes table):
 
@@ -446,8 +448,8 @@ Every shape read (`sum.mjs --batch 4` prints both tables; a kept row reads from 
 | #42 Night Carter's Boots | When a stalker hits an ally below 45% health, its next blow lands at half | P9 | Fight, pace | The same: in band on Muster (10.9) and Pyre Field (12.0), so the spread fails. Stalkers are the monsters that go for the weak, the Night Carter's own kind |
 | #34 Sergeant's Sash | Party aura: allies within 8 tiles regenerate 20% more mana | P1: an aura a Signature wears | Coin bar | As written. Fewer drinks for the whole party |
 | #35 Gatekeeper's Plate | Aura: you and allies within 2 tiles take 8% less damage | P1 | Fight, pace | Re-worded from "monsters within 2 tiles deal 8% less", the same on the blows that matter, on the aura ledger the support's fires use. A standing cut reads small (Weakened -8% on the pack read -2.0). If it reads under, it becomes "while you're below half health" (P1's `belowPm`) |
-| #45 Convoy Bell | With Lead Rein in your party: your heals on its wearer heal 30% more while it is below half health | P1, its partner check | Fight, pace | Reshaped by rule A: "+25% healing on its wearer" is a top-up |
-| #46 Lead Rein | With Convoy Bell in your party: below half health, you take 7.5% less damage | P1, its partner check | Fight, pace | Reshaped by rule E: a standing -10% is a cut the healer already covers |
+| #45 Convoy Bell | Your heals are 20% stronger on an ally who wears the Lead Rein and is below half health | P1, its partner check | Fight, pace | Reshaped by rule A: "+25% healing on its wearer" is a top-up |
+| #46 Lead Rein | When an ally wears the Convoy Bell, you take 5% less damage while you are below half health | P1, its partner check | Fight, pace | Reshaped by rule E: a standing -10% is a cut the healer already covers |
 | #32 Ledger Ring | Every fifth spell you cast costs no mana | P2: a cast's cost | Coin bar | Reshaped: spells don't crit, so "on crit" had no moment. A ledger counts |
 | #37 Lychgate Leggings | Below 30% mana: your heals cost no mana for 5 s (90 s cooldown) | P2 | Coin bar | As written |
 | #44 Pyre Priest's Hood | Above 70% health: your spells cost health instead of mana (1 health a mana) | P2 | Coin bar, and pace (it costs health) | As written. The Lab reads it with Full Wick |
@@ -568,7 +570,7 @@ MEASURED on `lane/signatures-batch-4` snapshots dbd5f3138 (the rows; the plain f
 | # | Signature (seat) | Rule | Best cell | Held delta (se) | Pace or coin steps (se) | Second ground | Its pace steps (se) | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | 35 | Gatekeeper's Plate (tank) | **CUT to 4%:** you and allies within 2 tiles take 4% less | Muster Barrows | +8.3 (2.2) | **+8.5 (2.6)** | (the tank's others pinned) | | **In band.** As written (8%) it read 22.0 (2.9). Set at 4% (`b4w-muster-plate4`; REPLAY=1 plays its first two seeds by its real id, equal) |
-| 45, 46 | Convoy Bell + Lead Rein (healer + tank), the pair | **The Rein CUT to 7.5%:** each with the other in the party, +30% heals on the Rein's wearer under half, and it takes 7.5% less under half | Muster Barrows | +22.1 (2.4) | **+23.7 (3.0)**, the pair; each half alone **+9.1 (2.7)** (the Bell) and **+10.0 (1.7)** (the Rein) | | | **Each piece in band on its own half.** As written the pair read 32.5 and the Rein's half alone 19.0. Two heroes spend a Signature each on it, so the pair reads about two |
+| 45, 46 | Convoy Bell + Lead Rein (healer + tank), the pair | **The Rein CUT to 7.5%:** each with the other in the party, +30% heals on the Rein's wearer under half, and it takes 7.5% less under half | Muster Barrows | +22.1 (2.4) | **+23.7 (3.0)**, the pair; each half alone **+9.1 (2.7)** (the Bell) and **+10.0 (1.7)** (the Rein) | | | **Each piece in band on its own half.** As written the pair read 32.5 and the Rein's half alone 19.0. Two heroes spend a Signature each on it, so the pair reads about two. **Cut again 2026-12-23 to +20% heals and 5% less damage taken:** with the weapon types' own abilities the pair read +7.7% party XP (se 1.0) and now reads +5.7% (se 0.7), against about 4% for two Signatures (12 seeds x 8 h) |
 | 34 | Sergeant's Sash (healer, coin) | Allies within 8 tiles regenerate 20% more mana | Muster Barrows, 4 seeds | -0.3 (0.9) | **17.6 coin steps** | | | **In band (coin bar)** |
 | 44 | Pyre Priest's Hood (mage, coin and fight) | Over 70% health, spells cost health, 1 a mana | Muster Barrows, 12 seeds | +1.2 (2.3) | **19.8 coin steps**, fight +0.8 (2.0) | | | **In band (coin bar)**, the fight flat. The mage drinks nothing and the healer drinks more (the probe: 98 to 128 an hour), the four's bill lower |
 | 32 | Ledger Ring (mage, coin) | Every fifth spell costs no mana | Muster Barrows, 4 seeds | -0.5 (6.1) | **13.7 coin steps** | | | **Under the coin bar by 0.3** |
@@ -809,7 +811,7 @@ One Signature for each of the five new grounds (the Tanyards, Lime Kilns, Sallow
 | 49 | Flesher's Strop (ranger, belt) | dragonhide_belt | Precision Shot hits again for 70%, half a second later | +10.7 (3.0, 12) |
 | 50 | Burnmaster's Tally (mage, necklace) | ember_necklace | Fireball on a Chilled monster hits again for 100%, and the party takes 10% less for 10 s (Guarded) | +6.2 (1.6, 24): **just under**, the best legal shape of 12 |
 | 51 | Sallow's Wreath (healer, helmet) | duskweave_helmet | Green Sickness heals every hero of the party 3.5% of max health | +11.1 (2.8, 12) |
-| 52 | Kobold Idol (sword, necklace) | cobalt_necklace | Flame Strike: the party deals 10% more for 4 s (Emboldened) | +7.5 (2.9, 24) |
+| 52 | Kobold Idol (sword, necklace) | cobalt_necklace | Flame Strike: the party deals 7% more for 4 s (Emboldened's 10%, held to 20 steps) | +7.5 (2.9, 24) |
 | 53 | Grave Lantern (tank, shield) | wolfram_shield | A pull shields the tank 10% of max health for each monster of the pack, at most 50% | +8.9 (2.1, 24) |
 
 **Shapes tried and dropped** (all in `sum.mjs --batch 6`):
@@ -1018,7 +1020,7 @@ Best for: Healer
 Note: Green Sickness is the only Poison rune spell that gives Sickness. The support's Lye spends one too, but it gives Weakened. Best with Single Dose. (Batch 3, 2026-11-27: -1.3 (3.4) pace steps on Muster. Dark.) (Batch 4 ruling, 2026-11-28, "Batch 3's under rows, ruled": cut and replaced. A Sickness that moves on a death pays as the pull thins. The new rule puts it on the threat to the weakest ally, batch 4's P6.)
 
 **29. Fledgling Claw** · Necklace · Drops from: Wyvern Roost, Wyvern Fledgling
-Rupture rune spells: Bleed on the target can stack to 6 instead of 5
+Rupture rune spells: 1 more Bleed stack
 Best for: Melee, axes
 Note: Rend spends a Rupture rune, and Gash will too (wave 3). The cap counts for both. (Batch 3, 2026-11-27: the wearer's own Bleeds land a sixth stack, any other source stops at five. The axe four on Muster played the identical hunt, 0.0 (0.0): its Bleed never stands at five stacks on one monster, so the rule has no moment. Re-read once Gash lays Bleed too. Dark.) (Batch 4 ruling, 2026-11-28, "Batch 3's under rows, ruled": kept, re-read with Gash in batch 5. A second Bleed stack on each Rend read 4.4.)
 
@@ -1073,7 +1075,7 @@ Best for: Healer
 Note: Lets a healer run low on purpose.
 
 **38. Drowned Signet** · Ring · Drops from: Captain Hask
-Target boss below 25% health: +15% damage for you and your party for 10s (once per boss)
+Hitting a target below 50% health increases your party's damage by 7% for 4 s
 Best for: Melee, Ranger
 Note: Hask hits harder below a quarter. This ends him first. (Batch 3, 2026-11-27: Emboldened at 1.5 times its row, on every hero of the party, once a boss. Captain Hask is Muster's boss, about 7 kills an hour for the reference four, so the boon runs about 70 s an hour: 2.6 (3.4) pace steps. Its cell is the Captain's own fight, which the harness does not play. Dark.) (Batch 4 ruling, 2026-11-28, "Batch 3's under rows, ruled": kept. A boss Signature is sized on its boss's own fight, rule D, once the harness plays it, batch 4's P8.)
 
@@ -1122,11 +1124,11 @@ Note: Was Undertow's. Undertow is cut and its job is now the alone rule on every
 ## Pair
 
 **45. Convoy Bell** · Necklace · Drops from: Ox Road, Wagonmaster
-With Lead Rein in your party: your heals on its wearer heal 30% more while it is below half health
+Your heals are 20% stronger on an ally who wears the Lead Rein and is below half health
 Best for: Healer
 
 **46. Lead Rein** · Belt · Drops from: Ox Road, Wagonmaster
-With Convoy Bell in your party: below half health, you take 15% less damage
+When an ally wears the Convoy Bell, you take 5% less damage while you are below half health
 Best for: Tank
 Note: A healer and a tank who hunt together. Each piece also trades alone. (Batch 4 ruling, 2026-11-28: both reshaped to the danger line, rules A and E. Batch 4's P1.)
 

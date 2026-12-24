@@ -97,6 +97,7 @@ export const DETAILS = {
   hp: 'Maks. zdrowie',
   mana: 'Maks. mana',
   crit_chance: 'Szansa na trafienie krytyczne',
+  damage_healing: 'Obrażenia i leczenie',
   damage_reduction: 'Redukcja obrażeń',
   strength_tip: 'Zwiększa obrażenia tylko w Salach, Płonącej Wieży i Katakumbach.',
   equip_on: 'Załóż na postać {hero}',

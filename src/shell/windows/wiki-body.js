@@ -130,7 +130,7 @@ function formulaWords(f) {
       words: t('wiki.hit_words', { base: T.base, weak: extra(T.weak), min: pc(T.min), max: pc(T.max) }),
       example: t('wiki.hit_example', { level: I.level, monster: I.monster, evasion: whole(I.evasion), result: pc(r) }) };
     case 'blow': return { name: t('wiki.blow_name'),
-      words: t('wiki.blow_words', { ...Object.fromEntries(Object.entries(T.swings).map(([k, v]) => [k, pc(v)])), hp: T.hp, per: T.per, step: T.step, weak: T.weak, lo: pc(1 - T.spread), hi: pc(1 + T.spread) }),
+      words: t('wiki.blow_words', { ...Object.fromEntries(Object.entries(T.swings).map(([k, v]) => [k, pc(v)])), hp: T.hp, per: T.per, step: T.step, weak: T.weak, resist: T.resist, lo: pc(1 - T.spread), hi: pc(1 + T.spread) }),
       example: t('wiki.blow_example', { mine: tenth(I.rating), ground: I.name, theirs: tenth(I.ground), level: I.level, result: whole(r) }) };
     case 'rating': return { name: t('wiki.rating_name'),
       words: t('wiki.rating_words', { over: T.over, under: T.under, skill: T.skill }),
@@ -139,7 +139,7 @@ function formulaWords(f) {
       words: t('wiki.mon_blow_words', { share: pc(T.share), hp: T.hp, per: T.per, step: T.step }),
       example: t('wiki.mon_blow_example', { monster: I.monster, base: whole(I.base), ground: I.name, theirs: tenth(I.ground), me: I.me, mine: tenth(I.rating), result: whole(r) }) };
     case 'max': return { name: t('wiki.max_name'),
-      words: t('wiki.max_words', { lvl: T.lvl, str: T.str, flat: T.flat, cut: T.cut, weak: extra(T.weak) }),
+      words: t('wiki.max_words', { lvl: T.lvl, str: T.str, flat: T.flat, cut: T.cut, weak: extra(T.weak), resist: Math.round((1 - T.resist) * 100) }),
       example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };
     case 'mon_hit': return { name: t('wiki.mon_hit_name'),
       words: t('wiki.mon_hit_words', { base: T.base, min: pc(T.min), max: pc(T.max) }),

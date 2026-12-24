@@ -285,6 +285,8 @@ async function mintArm(db, M) {
         /* the leave lands at its close time on the test clock (40 min on), so the windows settle through it, not one span on: a climber
            still standing at the span's end was never left before lane/ring-dance (the base engine's climber fell first, at floor 57) */
         const lands = Number(await one(db, 'select ceil(extract(epoch from leave_at) * 1000)::bigint from public.hunt_sessions where id = $1', [h.sid])) || 0;
+        /* a settle never plays past the server's own clock, so that clock stands past the leave too (with its Talents this climber is still up) */
+        if (lands) await db.query("select set_config('hr.test_now', to_timestamp($1::bigint / 1000.0)::text, true)", [lands + 2000]);
         try { await C.drive(db, M, door, { ...h, from: Math.max(h.from + C.SPAN, lands + 1000 - C.SPAN) }); } catch (e) { return { err: 'leaving the first climb: ' + String(e.message).slice(0, 400) }; }
       }
       /* a second climb the same week, from checkpoint 30 again, through the same landings */

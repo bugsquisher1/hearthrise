@@ -108,10 +108,21 @@ function scene(M, id) {
     target_is_boss: (on) => { s.mon = monU(on ? 'captain_hask' : 'barrow_pikeman'); },
     /* the hero's own target (conditions.js foeTarget): the monster in the scene, fresh or worn down (12-targets 8.4: First Rank, Early Start) */
     target_hp_pct: (on) => { s.w.target = s.mon.id; pctHp(s.mon, sides(c.op, c.value)[on ? 0 : 1]); },
-    /* a move still winding up on the hero's own target (conditions.js): Ash Walker */
+    /* a move still winding up on the hero's own target (conditions.js): no Trait since Ash Walker's 2026-12-23, kept for the next one */
     target_winding_up: (on) => { s.w.target = s.mon.id; s.mon.cast = on ? { left: 500 } : null; },
+    /* the hero's last ability, on any lane, or another one: Liquor Soak */
+    last_move: (on) => { s.w.lastMove = { any: on ? c.value : 'power_strike' }; },
     /* a ranger's mark still running on the hero's own target: Hayloft */
     target_marked: (on) => { s.w.target = s.mon.id; s.mon.markPm = on ? 100 : 0; s.mon.markUntil = on ? 1000 : 0; },
+    target_stacks: (on) => { s.mon.statuses = Array.from({ length: on ? c.value : c.value - 1 }, () => ({ s: c.subject })); },
+    attackers: (on) => { for (let i = 0; i < (on ? c.value : c.value - 1); i++) s.extra.push(monU('barrow_pikeman', { target: w.id })); },
+    shielded: (on) => { w.shield = on ? 40 : 0; w.shieldBy = tank.id; },
+    /* (failing: a shell another hero cast) */
+    own_shield: (on) => { w.shield = 40; w.shieldBy = on ? w.id : healer.id; },
+    on_fire: (on) => { s.mon.statuses = on ? [{ s: 'burning' }] : []; },
+    /* (failing: an ally on it too) */
+    own_alone: (on) => { w.target = s.mon.id; tank.target = on ? null : s.mon.id; },
+    in_fight: (on) => { s.phase = on ? 'fight' : 'walk'; s.mon.target = tank.id; },
     effect_missing: (on) => { s.mon.statuses = on ? [{ s: c.value }] : []; },
     item_qty: (on) => { s.h = { hs: { bag: { bronze_arrows: { loaded: 2 * c.value, left: on ? c.value : c.value + 20 } } }, ammo: 'bronze_arrows' }; },
   };
@@ -124,7 +135,7 @@ function scene(M, id) {
 function condOf(M, s, channel, worn, tag) {
   M.TRR.syncTraits(s.w, worn.length ? { wornTraits: worn } : {});
   for (const u of s.party) if (u !== s.w) M.TRR.syncTraits(u, {});
-  const inst = { world: { risk: 'steady', units: [...s.party, s.mon, ...s.extra] }, ground: { id: G }, monsters: s.rows || M.MONSTERS, tier: null,
+  const inst = { world: { risk: 'steady', phase: s.phase, units: [...s.party, s.mon, ...s.extra] }, ground: { id: G }, monsters: s.rows || M.MONSTERS, tier: null,
     heroes: { [s.w.id]: s.h }, atMs: 0 };
   const tr = {};
   if (channel === 'offense') M.A.blowAmount(inst, { source: s.w, target: s.mon, mean: 1000, el: s.el, rng: LOW, critMult: 1.5, tag: tag || s.tag, trace: tr });
@@ -140,11 +151,13 @@ const cases = {
     if (W([]) !== null || W(null) !== null || W([{ id: 'nope', rank: 1 }]) !== null) return 'an empty or unknown list was not none';
     if (W([{ id: 'last_file', rank: 0 }]) || W([{ id: 'last_file', rank: 4 }]) || W([{ id: 'last_file', rank: 1.5 }])) return 'a rank outside 1 to 3 was kept';
     const key = W([{ id: 'full_wick', rank: 2 }, { id: 'banked_coals', rank: 3 }]);
-    if (!key || key.length !== 1 || key[0].id !== 'banked_coals') return 'the key rule kept ' + JSON.stringify(key) + ', not the higher rank';
+    if (!key || key.length !== 1 || key[0].id !== 'full_wick') return 'the key rule kept ' + JSON.stringify(key) + ', not the larger';
+    const plain = W([{ id: 'early_start', rank: 2 }, { id: 'first_blast', rank: 3 }]);
+    if (!plain || plain.length !== 1 || plain[0].id !== 'first_blast') return 'the key rule kept ' + JSON.stringify(plain) + ', not the higher rank';
     const tie = W([{ id: 'captains_due', rank: 3 }, { id: 'raised_colors', rank: 3 }]);
     if (!tie || tie.length !== 1 || tie[0].id !== 'raised_colors') return 'a tie of one key kept ' + JSON.stringify(tie) + ', not the party-wide one';
-    const lower = W([{ id: 'ledge_footing', rank: 2 }, { id: 'slack_water', rank: 2 }]);
-    if (!lower || lower[0].id !== 'slack_water') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
+    const lower = W([{ id: 'first_blast', rank: 2 }, { id: 'scatter_the_pack', rank: 2 }]);
+    if (!lower || lower[0].id !== 'scatter_the_pack') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
     /* ring Traits: two rings, two a piece = 4; a fifth is past the pieces */
     const rings = Object.keys(T).filter((id) => T[id].slot === 'ring').map((id) => ({ id, rank: 1 }));
     if (rings.length < 5) return 'CONTROL: ' + rings.length + ' ring Traits';
@@ -162,7 +175,7 @@ const cases = {
       const s = scene(M, id);
       if (s.err) return s.err;
       const t = s.t, worn = [{ id, rank: RANK }];
-      const want = t.trade ? { offense: S.tradeSteps[RANK - 1], defense: -S.traitSteps[RANK - 1] } : { [t.raises]: S.traitSteps[RANK - 1] };
+      const want = t.trade ? { offense: S.tradeSteps[RANK - 1], [t.trade === 'heal' ? 'heal' : 'defense']: -S.traitSteps[RANK - 1] } : { [t.raises]: M.GS.traitSizeOf(t).steps[RANK - 1] };
       for (const [ch, steps] of Object.entries(want)) {
         s.set(true);
         const on = condOf(M, s, ch, worn) - condOf(M, s, ch, []);
@@ -237,6 +250,22 @@ const cases = {
     const three = [{ id: 'early_start', rank: 3 }, { id: 'worrier', rank: 3 }, { id: 'slack_water', rank: 3 }];
     const capped = condOf(M, f, 'offense', three) - condOf(M, f, 'offense', []);
     if (capped !== S.conditionalStepsMax) return 'three rank 3 Traits that hold made ' + capped + ' steps, not the cap ' + S.conditionalStepsMax;
+    /* THE SECOND LIMIT (owner 2026-12-24): Traits that wait on a party member or an ability have 19 of their own beside those 20 */
+    f.mon = { ...f.mon, statuses: [{ s: 'bleed' }, { s: 'sickness' }, { s: 'chill' }] };
+    f.party.find((u) => u.role === 'tank').hp = Math.floor(f.party.find((u) => u.role === 'tank').maxHp * 0.65);
+    const SYN = [{ id: 'spore_dust', rank: 3 }, { id: 'covering_shot', rank: 3 }], BIG = [{ id: 'early_start', rank: 3 }, { id: 'worrier', rank: 3 }];
+    const only = condOf(M, f, 'offense', SYN) - condOf(M, f, 'offense', []), both = condOf(M, f, 'offense', [...SYN, ...BIG]) - condOf(M, f, 'offense', []);
+    if (only !== 19) return 'two rank 3 synergy Traits that hold made ' + only + ' steps, not their limit of 19';
+    if (both !== 19 + S.conditionalStepsMax) return 'synergy and ordinary Traits together made ' + both + ' steps, not both limits, ' + (19 + S.conditionalStepsMax);
+    /* one key across the two limits (Banded Oath lent by the tank, a healer's own Barred Door): the larger alone */
+    const o = scene(M, 'banded_oath');
+    o.set(true);
+    const mate = o.party.find((u) => u.role === 'healer');
+    const held = (own) => { for (const u of o.party) M.TRR.syncTraits(u, u === o.w ? { wornTraits: [{ id: 'banded_oath', rank: 3 }] } : u === mate && own ? { wornTraits: own } : {});
+      for (const u of o.party) u.hp = Math.floor(u.maxHp * 0.6);
+      return M.TRR.withTraits([], { world: { units: [...o.party, o.mon] }, heroes: {}, atMs: 0 }, mate, 'defense', { source: o.mon, tag: null }).map((r) => r.slice + r.steps).join(); };
+    if (held(null) !== 'synergy13') return 'Banded Oath gave an ally ' + held(null);
+    if (held([{ id: 'barred_door', rank: 3 }]) !== 'synergy13') return 'two Traits of one key counted together across the two limits: ' + held([{ id: 'barred_door', rank: 3 }]);
     const hb = scene(M, 'hasks_bargain');
     hb.set(true);
     const cost = condOf(M, hb, 'defense', [{ id: 'hasks_bargain', rank: 3 }, { id: 'first_rank', rank: 3 }]) - condOf(M, hb, 'defense', [{ id: 'first_rank', rank: 3 }]);
@@ -375,7 +404,7 @@ const cases = {
      Steady cell read a state the reference company meets. Each holds where the old rule failed and fails just past the new line; every
      Trait's tooltip says the number its `when` reads */
   'wider-whens': (M) => {
-    const T = M.GS.TRAITS, R3 = M.GS.GEAR_STEPS.traitSteps[2];
+    const T = M.GS.TRAITS;
     /* [id, channel, put the world in the state (on: true = the new line holds, the old one failed; false = just past the new line)] */
     const PIN = [
       ['last_file', 'defense', (s, on) => pctHp(s.w, on ? 60 : 75)],
@@ -388,6 +417,7 @@ const cases = {
       const s = scene(M, id);
       if (s.err) return s.err;
       if (T[id].raises !== ch) return 'CONTROL: ' + id + ' raises ' + T[id].raises;
+      const R3 = M.GS.traitSizeOf(T[id]).steps[2];
       for (const on of [true, false]) {
         s.set(false);
         put(s, on);
@@ -457,16 +487,32 @@ const cases = {
      hits taken or heals. MEASURED on two seeds of an hour: 9% (Damped Down) to 25%.
      Drowned Oath's line is 65% since v0.3.39: the v0.3.38 fight settings keep a four healthier. MEASURED (8 seeds, 20 min each, Sallow Moss at its
      own Level, Steady, rank 3): a 60% line 5.2% pooled (3.4-7.4%), 63% 10.3%, 65% 13.1% (8.7-17.9%), 67% 20.3%. */
-  /* THE ITEM POWERS THAT ALMOST NEVER FIRED (counted over 2,600 test hunts, 2026-12-23): eight more lines moved so each holds at home, and three whose
-     home monsters never strike the healer or cast two at once are read on Hask's Ford, where theirs do (their homes read 4.0% Liquor Soak, 2.9% Den
-     Watch, 0.5% Covering Shot at any line: nobody there is hurt or casting, which no line can mend). Keeper's Carry is read there too: a Level 3
-     healer in the Mill Cellar has hardly a heal to count. */
+  'poison-counts': (M) => {
+    /* A "poisoned" Trait (Lime Pit, Sour Vault, Spore Dust) reads the Poison a Signature lays as it reads Green Sickness's mark, and no other
+       status (2026-12-23, statuses.js `countsAs`). The Traits are found by their condition, so a new one is held to it as well */
+    const ids = Object.keys(M.GS.TRAITS).filter((id) => M.GS.TRAITS[id].when.metric === 'effect_missing' && M.GS.TRAITS[id].when.value === 'sickness');
+    if (ids.length < 3) return 'CONTROL: ' + ids.length + ' Traits read a poisoned monster';
+    for (const id of ids) {
+      const s = scene(M, id), ch = s.t.raises, steps = M.GS.traitSizeOf(M.GS.TRAITS[id]).steps[RANK - 1], worn = [{ id, rank: RANK }];
+      for (const [status, want] of [['poison', steps], ['sickness', steps], ['chill', 0]]) {
+        s.set(false);
+        s.mon.statuses = [{ s: status }];
+        const got = condOf(M, s, ch, worn) - condOf(M, s, ch, []);
+        if (Math.abs(got - want) > 1e-9) return id + ' moved ' + ch + ' by ' + got + ' on a monster with ' + status + ' (want ' + want + ')';
+      }
+    }
+    return null;
+  },
+  /* THE ITEM POWERS THAT ALMOST NEVER FIRED (counted over 2,600 test hunts, 2026-12-23): thirteen more, each at home. Liquor Soak, Den Watch and
+     Covering Shot waited for a cast or a hurt healer on grounds with neither, so they wait for Challenge, for two hurt heroes and for a hurt
+     tank; Ash Walker's wind-ups were 3% of the blows; Floodmark was the ranger's, whom nothing casts at, and Tarred Through took its place there.
+     Keeper's Carry alone is read on Hask's Ford: a Level 3 healer in the Mill Cellar has hardly a heal to count. */
   home: async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
     for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down',
-      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door']) {
-      const t = M.GS.TRAITS[id], home = ['keepers_carry', 'liquor_soak', 'den_watch', 'covering_shot'].includes(id) ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
+      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through', 'soft_scale']) {
+      const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
       P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
@@ -489,6 +535,8 @@ const TD = 'src/data/traits.js';
 /* (every client tree: the log reads the shell's widgets, which read the DOM helpers) */
 const VIEW_TREES = readdirSync(join(ROOT, 'src')).filter((d) => !['core', 'data', 'render'].includes(d) && statSync(join(ROOT, 'src', d)).isDirectory()).map((d) => 'src/' + d);
 const mutants = [
+  { name: 'synergy Traits fill the ordinary limit', case: 'families', edits: [[TR, 'raises, steps: n, slice: traitSizeOf(t).slice })', "raises, steps: n, slice: 'gear' })"]] },
+  { name: 'one key counts in both limits', case: 'families', edits: [[TR, 'if (was >= 0 && rows[was].steps >= e.steps) return;', ''], [TR, 'if (was >= 0) rows.splice(was, 1);', '']] },
   { name: 'the key rule keeps the first, not the larger', case: 'worn-list', edits: [[TR, '    if (!was || better(w, was)) byKey.set(t.key, w);', '    if (!was) byKey.set(t.key, w);']] },
   { name: 'a slot holds any number of Traits', case: 'worn-list', edits: [[TR, '    if (n >= roomOf(t.slot)) continue;\n', '']] },
   { name: 'heroSetup drops the worn list', case: 'worn-list', edits: [['src/core/hunt-spawn.js', '    ...(worn ? { wornTraits: worn } : {}),\n', '']] },
@@ -497,14 +545,14 @@ const mutants = [
   { name: 'a heal Trait never counts', case: 'every-trait', edits: [['src/core/hunt/amount.js', "withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)", "heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u))"]] },
   { name: 'a Trait counts whatever its condition', case: 'every-trait', edits: [[TR, '  return whenHolds(cx, t.when);\n}', '  return true;\n}']] },
   { name: 'a narrowed Trait counts on any move', case: 'every-trait', edits: [[TR, '  if (t.move && !moveIs(t.move, cx)) return false;\n', '']] },
-  { name: 'a trade has no cost', case: 'every-trait', edits: [[TR, " put('defense', -steps); }", ' }']] },
+  { name: 'a trade has no cost', case: 'every-trait', edits: [[TR, " put(t.trade === 'heal' ? 'heal' : 'defense', -steps); }", ' }']] },
   { name: 'a boss Trait reads the hero\'s own target, not the blow', case: 'every-trait', edits: [[TR, "    case 'target_is_boss':", "    case 'target_is_boss_x':"]] },
-  { name: 'a weakness is an element\'s only, never the weapon type\'s', case: 'weapon-weak', edits: [[TR, 'bool(cx.channel === \'offense\' && cx.el !== null ? (cx.el > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w)', 'bool(cx.channel === \'offense\' && cx.el !== null ? cx.el > 1000 : null, w)']] },
+  { name: 'a weakness is an element\'s only, never the weapon type\'s', case: 'weapon-weak', edits: [[TR, 'bool(cx.channel === \'offense\' && cx.el !== null ? (cx.el > 1000 || cx.weaponPm > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w)', 'bool(cx.channel === \'offense\' && cx.el !== null ? cx.el > 1000 : null, w)']] },
   { name: 'any weapon type counts as the weak one', case: 'weapon-weak', edits: [[TR, 'cx.tag.answerPm > 1000', 'cx.tag.answerPm >= 1000']] },
   { name: 'the area count is never put on the cast', case: 'real-settle', edits: [['src/core/hunt/abilities.js', '      hitTag.area = reached.length;\n', '']] },
   { name: 'a party Trait reaches its wearer only', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w.alive !== true || w !== u) continue;']] },
   { name: 'a party Trait counts on every ally while its wearer is down', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w !== u && !isAlly(w, u)) continue;']] },
-  { name: 'Traits are not held to the gear slice', case: 'families', edits: [[TR, "take(e, { slice: 'gear', raises: channel, steps: e.steps, key: e.t.key });", "take(e, { slice: 'build', raises: channel, steps: e.steps, key: e.t.key });"]] },
+  { name: 'Traits are not held to the gear slice', case: 'families', edits: [[TR, "take(e, { slice: e.slice, raises: channel, steps: e.steps, key: e.t.key });", "take(e, { slice: 'build', raises: channel, steps: e.steps, key: e.t.key });"]] },
   { name: 'running low ignores the start floor', case: 'families', edits: [[TR, '  if (t.startMin && !startedWith(cx, t.startMin)) return false;\n', '']] },
   { name: 'a heal Trait reads the bar\'s ally, not its target', case: 'families', edits: [[TR, "      if (cx.channel !== 'heal' || w.subject === 'self') break;", '      break;']] },
   { name: 'the settle never syncs the Traits', case: 'real-settle', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  void syncTraits;']] },
@@ -516,17 +564,20 @@ const mutants = [
   { name: 'a Lab kit ignores a slot\'s room', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', "      if (keys.has(t.key) || (used[t.slot] || 0) >= (room[t.slot] || 0)) continue;", '      if (keys.has(t.key)) continue;']] },
   { name: 'a Lab theory wears a party-wide key twice', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', " || (isParty(id) && partyKeys.has(t.key))", '']] },
   { name: 'Last File back on 40%', case: 'wider-whens', edits: [[TD, "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 70)", "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 40)"]] },
-  { name: 'Tarred Through needs two casters', case: 'wider-whens', edits: [[TD, "source: 'millrace_sewer', seat: 'tank',\n    when: W('enemy_casting', 'gte', 1, 'any')", "source: 'millrace_sewer', seat: 'tank',\n    when: W('enemy_casting', 'gte', 2, 'any')"]] },
+  { name: 'Tarred Through needs two casters', case: 'wider-whens', edits: [[TD, "source: 'millrace_sewer', seat: 'melee_dps',\n    when: W('enemy_casting', 'gte', 1, 'any')", "source: 'millrace_sewer', seat: 'melee_dps',\n    when: W('enemy_casting', 'gte', 2, 'any')"]] },
   { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
   { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party\\'s total health is below 80%'", "tip: '+{pct}% healing while the party\\'s total health is below 50%'"]] },
   { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 70)", "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 40)"]] },
   { name: 'Drowned Oath waits for half health again', case: 'home', edits: [[TD, "when: W('allies_below', 'gte', 1, 'under_65'), tip: '+{pct}% damage while any party member is below 65% health'", "when: W('allies_below', 'gte', 1, 'under_50'), tip: '+{pct}% damage while any party member is below 50% health'"]] },
-  { name: 'Kiln Watch waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party\\'s total health is below 85%'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party\\'s total health is below 50%'"]] },
+  { name: 'Kiln Watch waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 87), tip: '+{pct}% healing while the party\\'s total health is below 87%'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party\\'s total health is below 50%'"]] },
   { name: 'Bolting Team waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% damage while the party\\'s total health is below 85%'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party\\'s total health is below 50%'"]] },
   { name: 'Banded Oath waits for two heroes under half again', case: 'home', edits: [[TD, "when: W('allies_below', 'gte', 1, 'under_70'), tip: 'Party: −{pct}% damage taken while any party member is below 70% health'", "when: W('allies_below', 'gte', 2, 'under_50'), tip: 'Party: −{pct}% damage taken while 2+ party members are below 50% health'"]] },
+  { name: 'Ash Walker, Liquor Soak and Covering Shot wait for what their homes never have again', case: 'home', edits: [[TD, "when: W('target_hp_pct', 'lt', 20)", "when: W('target_winding_up', 'eq', true)"], [TD, "when: W('last_move', 'eq', 'challenge')", "when: W('enemy_casting', 'gte', 1, 'any')"], [TD, "when: W('ally_hp_pct', 'lt', 75, 'tank')", "when: W('ally_hp_pct', 'lt', 85, 'healer')"]] },
   { name: 'a Trait reads the catalogue\'s boss flag, never the room\'s Keeper', case: 'keepers', edits: [[TR, 'isBossRow(rowIn(cx.inst, cx.other.kind))', 'isBossRow(MONSTERS[cx.other.kind])']] },
   { name: 'only a flagged row is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row && row.boss === true;']] },
   { name: 'every monster of a run is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row;']] },
+  { name: 'Poison no longer counts as poisoned', case: 'poison-counts', edits: [[TR, 'STATUSES[st.s].countsAs === id', 'STATUSES[st.s].countsAs === null']] },
+  { name: 'Hangman\'s Knot waits for half health again', case: 'home', edits: [[TD, "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health'", "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_50'), tip: '−{pct}% damage taken while any party member is below 50% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
   { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },

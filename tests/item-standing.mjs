@@ -29,8 +29,9 @@
 //         card is named for its Signature, not its base, and every Signature's card says one plays a hero (lane/cloud-signatures-drop);
 //         a Tower weapon's pocket is framed Rare and named with its Trait and rank, its kind line and worn slot say Rare, and the compare
 //         against it names its Trait (lane/tower-trait-reads)
-//   IS-6  WHAT ITS RULE NEEDS (2026-12-23): a Signature whose rule starts from an ability has a Requires row naming it and the weapon that
-//         plays it, red when this hero's weapon can't or its bar lacks it, and never red before the server has said either
+//   IS-6  WHAT ITS RULE NEEDS (2026-12-23): a Signature whose rule starts from an ability has a Requires row naming the hero's own weapon
+//         type's (every weapon type's with no hero), red when its weapon has none or its bar lacks it, and never red before the server has
+//         said either; one table holds every Signature on every weapon type
 //   IS-3  EVERY SURFACE GOES THROUGH IT: the bag and Storage pocket, the worn slots, the picked item and loot rows, the hunt summary's
 //         drop lines, the return card and the Tower chest's haul each call itemIconHtml; no other src/shell file writes an item's art
 //         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung;
@@ -84,6 +85,7 @@ const OWN_ART = Object.freeze({
   'src/shell/tower-end-card.js': [1, 'the keys a climb ended with'],
   'src/shell/windows/book-iron/bits.js': [1, 'the new Book\'s inked plate: an item drawn on paper, its rarity the plate\'s own gem (r-rare, r-signature)'],
   'src/shell/windows/book-iron/pictures.js': [2, 'the new Book\'s studies: an item\'s picture drawn into a canvas, and asked for ahead of the page'],
+  'src/shell/widgets/iron-effects.js': [1, 'an effect a Signature gives (?ui=iron): its picture inside the effect\'s own rim, whose color says good or bad'],
 });
 
 const filesUnder = (dir, ext) => readdirSync(dir).flatMap((n) => {
@@ -160,25 +162,76 @@ async function pure(base) {
     for (const [what, tip] of [['the Signature piece', belt], ...sigIds.map((id) => ['the Signature ' + id, TIP.tipHtml(id, {})])]) if (!tip.includes(one)) out.push('IS-2 ' + what + '\'s card never says one plays a hero');
     if ([TIP.tipHtml('iron_sword', { piece: RARE }), TIP.tipHtml('steel_sword', {})].some((tip) => tip.includes(one))) out.push('IS-2 a Rare or a plain piece says one Signature plays a hero');
   }
-  /* IS-6 THE REQUIRES ROW */
+  /* IS-6 THE REQUIRES ROW: every Signature on every weapon type, out of one table of what plays its rule. */
   {
+    const AB = await imp('src/data/abilities.js');
     const piece = (sig, base) => ({ base, slot: 'x', rarity: 'signature', signature: sig, traits: [] });
-    const row = (sig, base, hero) => (TIP.tipHtml(base, { piece: piece(sig, base), ...hero }).match(/<p class="hw-tip-line hw-tip-needs( is-short)?"><small>Requires<\/small>([^<]*)<\/p>/) || []).slice(1).join('|');
-    const sword = { weapon: 'mithril_sword' }, shield = { weapon: 'mithril_sword', shield: 'practice_shield' }, hammer = { weapon: 'mithril_warhammer' }, staff = { weapon: 'maple_staff' };
-    for (const [what, got, want] of [
-      ['Kobold Idol in a shop, no hero', row('kobold_idol', 'cobalt_necklace', {}), '|Flame Strike (Sword)'],
-      ['Kobold Idol on a sword with Flame Strike on the bar', row('kobold_idol', 'cobalt_necklace', { equipment: sword, bar: ['mend', 'flame_strike'] }), '|Flame Strike (Sword)'],
-      ['Kobold Idol on a sword without it', row('kobold_idol', 'cobalt_necklace', { equipment: sword, bar: ['mend'] }), ' is-short|Flame Strike (Sword). Missing from the action bar'],
-      ['Kobold Idol before the server said the bar', row('kobold_idol', 'cobalt_necklace', { equipment: sword, bar: null }), '|Flame Strike (Sword)'],
-      ['Kobold Idol on a hammer', row('kobold_idol', 'cobalt_necklace', { equipment: hammer, bar: ['stagger'] }), ' is-short|Flame Strike (Sword)'],
-      ['Barrow Knight\'s Blade beside a shield', row('barrow_knights_blade', 'mithril_sword', { equipment: shield, bar: ['challenge'] }), ' is-short|Turning Blow, no shield equipped'],
-      ['Barrow Knight\'s Blade for a hammer hero', row('barrow_knights_blade', 'mithril_sword', { equipment: hammer, bar: ['stagger'] }), '|Turning Blow, no shield equipped'],
-      ['Grave Guard\'s Mail on a healer\'s ward', row('grave_guards_mail', 'mithril_platebody', { equipment: staff, bar: ['protective_ward'] }), '|Any ability that casts a shield'],
-      ['Grave Guard\'s Mail on a hammer', row('grave_guards_mail', 'mithril_platebody', { equipment: hammer, bar: ['stagger'] }), ' is-short|Any ability that casts a shield'],
-      ['Ferry Pennies without Mend', row('ferry_pennies', 'mithril_earrings', { equipment: shield, bar: ['challenge'] }), ' is-short|Mend. Missing from the action bar'],
-      ['Cairn Belt, whose rule starts from no ability', row('cairn_belt', 'mithril_belt', { equipment: shield, bar: [] }), ''],
-    ]) if (got !== want) out.push('IS-6 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
+    const row = (sig, base, hero) => (TIP.tipHtml(base, { piece: piece(sig, base), ...hero }).match(/<p class="hw-tip-line hw-tip-needs( is-short)?"><small>Requires<\/small>([^<]*)<\/p>/) || []).slice(1).join('|').replace(/&#39;/g, '\'');
+    const HAND = { shield: { weapon: 'mithril_sword', shield: 'practice_shield' }, sword: { weapon: 'mithril_sword' }, dual_axe: { weapon: 'practice_hatchets' }, club: { weapon: 'mithril_warhammer' },
+      ranged: { weapon: 'maple_bow' }, crossbow: { weapon: 'maple_crossbow' }, destruction: { weapon: 'maple_wand' }, restoration: { weapon: 'maple_staff' } };
+    const WORD = { shield: 'Sword and Shield', sword: 'Sword', dual_axe: 'Hatchets', club: 'Hammer', ranged: 'Bow', crossbow: 'Crossbow', destruction: 'Wand', restoration: 'Staff' };
+    const ANY = 'Any ability that casts a shield', shells = { shield: ['shelter'], crossbow: ['take_cover'], destruction: ['arcane_barrier'], restoration: ['protective_ward'] };
+    const mend = { shield: ['stand_fast'], sword: ['reprisal'], dual_axe: ['red_harvest'], club: ['dig_in'], ranged: ['bind_wounds'], crossbow: ['take_cover'], restoration: ['clear_spring'] };
+    const flame = { shield: ['flame_strike'], sword: ['kindled_edge'] };
+    /* sid: [the base its piece is, { weapon type: the abilities that start its rule }] */
+    const STARTS = {
+      lurchers_collar: ['cobalt_necklace', { ranged: ['hunters_mark'] }], bannermans_pavise: ['mithril_shield', { shield: ['challenge'] }],
+      bargemans_pole: ['maple_staff', { restoration: ['greater_mend'] }], barrow_knights_blade: ['mithril_sword', { shield: ['power_strike'], sword: ['cross_cut'] }],
+      burnmasters_tally: ['cobalt_necklace', { destruction: ['fireball'] }], charred_sabre: ['mithril_sword', flame], ferry_pennies: ['mithril_earrings', mend],
+      fleshers_strop: ['mithril_belt', { ranged: ['precision_shot'], crossbow: ['siege_bolt'] }], grave_guards_mail: ['mithril_platebody', shells],
+      greened_bracers: ['mithril_gauntlets', { restoration: ['green_sickness'] }], hall_fire_wand: ['maple_wand', { destruction: ['fireball'] }], kobold_idol: ['cobalt_necklace', flame],
+      lamplighters_robe: ['mithril_platebody', { destruction: ['arcane_barrier'] }], lock_keepers_chain: ['cobalt_necklace', { restoration: ['spring_tide'] }],
+      pikemans_gauntlets: ['mithril_gauntlets', flame], provosts_longbow: ['maple_bow', { ranged: ['precision_shot'] }], sallows_wreath: ['mithril_helm', { restoration: ['green_sickness'] }],
+      brewers_apron: ['mithril_platebody', { restoration: ['circle_of_renewal', 'clear_spring'] }], catacomb_shroud: ['mithril_platebody', { destruction: ['hoarfrost'] }],
+      coal_runners_bow: ['maple_bow', { ranged: ['flame_volley'] }], drovers_hat: ['mithril_helm', shells], floodwater_hatchets: ['practice_hatchets', { dual_axe: ['rend'] }],
+      ledgehide_breeches: ['mithril_platelegs', { sword: ['parry'] }], ossuary_helm: ['mithril_helm', { shield: ['frost_slam'] }], stable_trolls_maul: ['mithril_warhammer', { club: ['stagger'] }],
+      teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike'], sword: ['lunge'], club: ['crack_plate'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance'] }],
+      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer'] }],
+    };
+    const named = Object.values(SG.SIGNATURES).filter((s) => s.move).map((s) => s.id).sort().join();
+    if (named !== Object.keys(STARTS).sort().join()) out.push('IS-6 the table and the Signatures that name an ability differ: ' + named);
+    for (const [sid, [base, at]] of Object.entries(STARTS)) {
+      const s = SG.SIGNATURES[sid], any = at === shells, held = s.slot === 'weapon', bare = s.slot === 'shield' || (held && Object.keys(at).length === 1);
+      if (!L.signatureNeedOf(base, piece(sid, base), {})) { out.push('IS-6 ' + sid + ' names nothing'); continue; }
+      const says = (d) => at[d].map((x) => AB.ABILITIES[x].n).join(' or ') + (bare ? '' : ' (' + WORD[d] + ')');
+      const all = any ? ANY : Object.keys(HAND).filter((d) => at[d]).map(says).join(', ');
+      const want = (what, got, w) => { if (got !== w) out.push('IS-6 ' + sid + ' ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w)); };
+      want('with no hero', row(sid, base, {}), '|' + all);
+      for (const [d, equipment] of Object.entries(HAND)) {
+        /* a weapon is read as if in the hand: beside a shield only a sword makes another weapon type */
+        const then = !held ? d : at.sword ? (equipment.shield ? 'shield' : 'sword') : Object.keys(at)[0], mine = at[then], one = any ? ANY : mine ? says(then) : all;
+        want('on a ' + WORD[d] + ' before the server said the bar', row(sid, base, { equipment, bar: null }), (mine ? '' : ' is-short') + '|' + one);
+        want('on a ' + WORD[d] + ' without it on the bar', row(sid, base, { equipment, bar: [] }), !mine ? ' is-short|' + all : then === d ? ' is-short|' + one + '. Missing from the action bar' : '|' + one);
+        for (const x of mine && then === d ? mine : []) {
+          want('on a ' + WORD[d] + ' with ' + x, row(sid, base, { equipment, bar: ['challenge', x] }), '|' + one);
+          /* a bar saved with another weapon in hand holds the old move's name (abilities.js moveOf) */
+          const old = AB.ABILITIES[x].takes; if (old) want('on a ' + WORD[d] + ' with a bar saved as ' + old, row(sid, base, { equipment, bar: [old] }), '|' + one);
+        }
+      }
+    }
+    if (row('barrow_knights_blade', 'mithril_sword', { equipment: HAND.sword, bar: ['lunge'] }) !== ' is-short|Cross Cut (Sword). Missing from the action bar') out.push('IS-6 Lunge passes for the Power Strike of Barrow Knight\'s Blade');
+    /* the six that wait for a kind of rune ability, or save the runes of one */
+    const FIRE = '|Any Ice rune spell, then any Fire rune spell';
+    for (const [what, got, w] of [
+      ['Riverstone Earrings in a shop, no hero', row('riverstone_earrings', 'mithril_earrings', {}), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer with Spring Tide alone', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['spring_tide'] }), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer with Clear Spring alone', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['clear_spring'] }), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer who heals with no Water rune', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['green_sickness'] }), ' is-short|Any Water rune heal (Staff). Missing from the action bar'],
+      ['Riverstone Earrings on a hammer, whose Dig In needs no rune', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.club, bar: ['dig_in'] }), ' is-short|Any Water rune heal (Staff)'],
+      ['Stoker\'s Ring on a wand with both halves', row('stokers_ring', 'mithril_ring', { equipment: HAND.destruction, bar: ['fireball', 'frost_lance'] }), FIRE],
+      ['Stoker\'s Ring on a wand with the Ice half alone', row('stokers_ring', 'mithril_ring', { equipment: HAND.destruction, bar: ['frost_lance'] }), ' is-short' + FIRE + '. Missing from the action bar'],
+      ['Stoker\'s Ring on a sword and shield', row('stokers_ring', 'mithril_ring', { equipment: HAND.shield, bar: ['frost_slam', 'flame_strike'] }), FIRE],
+      ['Stoker\'s Ring on a bow', row('stokers_ring', 'mithril_ring', { equipment: HAND.ranged, bar: ['flame_volley'] }), ' is-short' + FIRE],
+      ['Stoker\'s Ring on a staff', row('stokers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['greater_mend'] }), ' is-short' + FIRE],
+      ['Thrower\'s Ring on a healer\'s ward', row('throwers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['protective_ward'] }), '|Any shield spell with an Earth rune'],
+      ['Fledgling Claw on a sword', row('fledgling_claw', 'cobalt_necklace', { equipment: HAND.sword, bar: ['reprisal'] }), ' is-short|Any Rupture rune spell (Hatchets)'],
+      ['Vault Leech Ring on a healer with Green Sickness', row('vault_leech_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['green_sickness'] }), '|Any Poison rune spell (Staff)'],
+      ['The Cold Candle, which names its one spell', row('the_cold_candle', 'cobalt_necklace', { equipment: HAND.destruction, bar: ['fireball'] }), ' is-short|Frost Lance (Wand). Missing from the action bar'],
+    ]) if (got !== w) out.push('IS-6 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w));
+    if (row('cairn_belt', 'mithril_belt', { equipment: HAND.shield, bar: [] }) !== '') out.push('IS-6 Cairn Belt, whose rule starts from no ability, has a Requires row');
     if (/hw-tip-needs/.test(TIP.tipHtml('iron_sword', { piece: RARE }))) out.push('IS-6 a Rare carries a Requires row');
+    /* every Signature that names an ability or a rune's family says what it needs, in words of its own (a new family or kind has its row) */
+    for (const [sid, s] of Object.entries(SG.SIGNATURES)) if ((s.move || s.family) && !/^[A-Z]/.test((L.signatureNeedOf(sid, null, null) || {}).text || '')) out.push('IS-6 ' + sid + ' names no need: ' + JSON.stringify(L.signatureNeedOf(sid, null, null)));
   }
   const pieceRule = L.signatureRuleOf('iron_sword', { base: 'iron_sword', signature: sig });
   if (pieceRule !== SG.SIGNATURES[sig].tip) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));
@@ -290,7 +343,7 @@ const MUTANTS = [
   /* (lane/tower-trait-reads) a Tower weapon read plain again: its standing, its name's Trait, its compare, its picked line, its worn slot */
   ['a Tower weapon stands plain', 'src/shell/item-standing.js', 'const n = itemTraits(item).length;', 'const n = 0;'],
   ['a named piece is named without its Trait', 'src/shell/piece-words.js', "return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');", "return typeof p === 'string' ? itemName(p) : pieceName(p);"],
-  ['the compare names a worn Tower weapon bare', 'src/shell/windows/item-tip.js', "t('panes.vs', { worn: esc(nameWithTraits(opt.worn)) })", "t('panes.vs', { worn: esc(itemName(opt.worn)) })"],
+  ['the compare names a worn Tower weapon bare', 'src/shell/windows/item-tip.js', " : nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')", " : itemName(opt.worn)) }) : t('panes.vs_empty_slot')"],
   ['the picked line names a Tower weapon bare', 'src/shell/windows/inventory/grid.js', "const traitLead = cur ? traitWords(cur) : '';", "const traitLead = '';"],
   ['the Market\'s rows name a Tower weapon bare', 'src/shell/windows/market/browse.js', 'const lead = traitWords(s.id);', "const lead = '';"],
   ['a worn Tower weapon\'s slot says no step', 'src/shell/piece-words.js', "const std = typeof p === 'string' ? standingOf(p) :", "const std = typeof p === 'string' ? null :"],
@@ -318,9 +371,12 @@ const MUTANTS = [
   ['a Signature\'s card never says what it requires', 'src/shell/windows/item-tip.js', "  if (starts) h +=", "  if (false) h +="],
   ['the Requires row is never red', 'src/shell/windows/item-tip.js', "(starts.short ? ' is-short' : '')", "''"],
   ['the bar is never read', 'src/shell/item-lore.js', "|| !Array.isArray(hero.bar) ||", "|| true ||"],
-  ['the weapon is never read', 'src/shell/item-lore.js', "return { text: needs, short: true };", "return { text: needs, short: false };"],
+  ['the weapon is never read', 'src/shell/item-lore.js', "return { text: said(seats), short: true };", "return { text: said(seats), short: false };"],
   ['Grave Guard\'s Mail asks for Shelter alone', 'src/data/signatures.js', "move: 'shelter', needs: 'any_shield',", "move: 'shelter',"],
-  ['a blade a shield silences says nothing of it', 'src/shell/item-lore.js', "s.weapon === 'sword' && !a.disciplines.includes('shield')", 'false'],
+  ['only the move\'s own name counts', 'src/shell/item-lore.js', "!own.includes(of) && isMove(a.id, of)", "!own.includes(of) && a.id === of"],
+  ['Lunge passes for a blade that names Power Strike alone', 'src/shell/item-lore.js', "s.reacts.filter((r) => r.itself === true)", "s.reacts.filter(() => false)"],
+  ['the second ability a rule names is left out', 'src/shell/item-lore.js', "[s.move, ...s.reacts.map((r) => r.of)]", "[s.move]"],
+  ['a saved bar is read by its old names', 'src/shell/item-lore.js', "ABILITIES[moveOf(now, x)]", "ABILITIES[x]"],
   ['a Signature\'s tooltip names no rule', 'src/shell/windows/item-tip.js', '  if (rule) h += \'<p class="hw-tip-line hw-tip-rule">', '  if (false) h += \'<p class="hw-tip-line hw-tip-rule">'],
   ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of []) h +="],
   ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of traitRules(opt.piece)) h +="],

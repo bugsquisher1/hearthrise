@@ -38,8 +38,9 @@ function lookText(id) {
   const kind = String(m.className || m.family || t('shell.creature')).toLowerCase();
   let s = t(m.boss ? 'shell.a_tier_boss' : 'shell.a_tier', { monster: monsterName(id), tier: Number.isInteger(m.tier) ? m.tier : '?', kind });
   if (m.weaponWeak && WEAPON_WORDS[m.weaponWeak]) s += ' ' + t('shell.weak_to', { weaponwords: WEAPON_WORDS[m.weaponWeak].toLowerCase() });
-  /* Never a weapon resistance: no engine code reads `weaponResist`, so a claim
-     here would be false (tests/chat-social.mjs MN-2 holds this). */
+  /* a weapon type it resists takes a fifth off every hit (combat.js WEAKNESS_BONUS.resist; tests/chat-social.mjs MN-2 holds the words to the row) */
+  const resists = (m.weaponResist || []).filter((w) => WEAPON_WORDS[w]).map((w) => WEAPON_WORDS[w].toLowerCase());
+  if (resists.length) s += ' ' + t('shell.resists', { weaponwords: andWords(resists) });
   return s;
 }
 

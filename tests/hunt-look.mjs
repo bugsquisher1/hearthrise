@@ -268,7 +268,8 @@ async function boss(db, M, { arm, rewind, inPlace }) {
         if (way === 'kills') deaths = deaths.concat((v.body.hunt_events || []).filter((e) => e.type === 'kill' && (MONSTERS[(v.body.hunt_units[e.t] || [])[0]] || {}).boss === true).map((e) => e.atMs - start));
         if (now >= last) break;
       }
-      if (way === 'kills' && deaths.length) k = Math.ceil((deaths[0] - OFF_MS) / POLL_MS);
+      /* (a save lands on the swing after the ask: a death in the up to 2 s between the two is that poll's, not the next one's) */
+      if (way === 'kills' && deaths.length) for (k = 1; Math.ceil((k * POLL_MS + OFF_MS) / 2000) * 2000 < deaths[0];) k++;
       if (way === 'closed') out.closed = { holdings: await holdings(db, fx) };
     });
   }

@@ -1564,7 +1564,9 @@ async function nodeRules(M) {
     const hunt = 'coppercap_warrens', kind = 'chief_coppercap', LOST_MS = 9000;
     for (const [tag, near, lost] of [['the last save past the floor', false, 0], ['a mate saved inside the floor', true, 0], ['no answer for 9 s after his death', false, LOST_MS]]) {
       const KEEP_MS = 14000 + lost * 2;
-      const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 90), { huntId: hunt }));
+      /* (Level 80 since 2026-12-23: at 90, with each weapon type's own abilities, an ordinary poll's save took the kill in 600 ms before it was on
+         screen, so none of the three waited on his death's own ask) */
+      const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 80), { huntId: hunt }));
       const asks = [];
       let boss, now = 0, killAt = null, hurt = false, mateAt = null, savedAt = null, told = null, last = null;
       await playLive(M, LM, book, mis, 420000, ({ s, cs, T0 }) => {

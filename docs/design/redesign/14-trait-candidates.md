@@ -46,7 +46,7 @@ Note: Doesn't stack with another copy in the party.
 ## Shield
 
 **6. Last File ✓** · Bellstone Cut
-−1.5 / 2.5 / 3.5% damage taken below 40% health
+−3 / 4 / 5% damage taken below 40% health
 Best for: Tank
 Note: The tank holding the Challenge falls back at 15% on Steady, so it sits under 40% often. Re-measure once the holder line lands. Rarely triggers for other seats on Steady.
 
@@ -62,8 +62,8 @@ Best for: Tank
 ## Body
 
 **9. Tarred Through** · Millrace Sewer
-−1.5 / 2.5 / 3.5% damage taken while an enemy is casting at anyone in the party
-Best for: Any
+−3 / 4 / 5% damage taken while an enemy is casting at anyone in the party
+Best for: Ranger (was Tank until 2026-12-23)
 Note: Was "2+ enemies casting", which almost never happens. Works on Krell's Hold (Hot Pitch, Shield Slam, Mend the Dead). Does nothing on Muster Barrows or Hask's Ford until a Caster body exists there. Similar to #18.
 
 **10. First Rank** · Wickstead
@@ -100,7 +100,7 @@ Best for: Healer
 Note: Similar to #38.
 
 **16. Full Wick** · Mill Cellar
-+1.5 / 2.5 / 3.5% spell damage above 80% mana
++3 / 4 / 5% spell damage above 80% mana
 Best for: Mage
 Note: Could be always on. Needs testing. Doesn't stack with #24.
 
@@ -112,12 +112,12 @@ Note: Does nothing without a healer.
 ## Boots
 
 **18. Floodmark ✓** · Millrace Sewer
-−1.5 / 2.5 / 3.5% damage taken while an enemy is casting on you
-Best for: Ranger, Mage
+−3 / 4 / 5% damage taken while an enemy is casting on you
+Best for: Tank (was Ranger until 2026-12-23: monsters cast at the hero they are fighting)
 Note: Works on its home (Keeper Dunn's Snuff the Candles, the Bone Wall's Bone Slide). Does nothing where enemies don't cast, so it's dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
 **19. Ledge Footing** · Meadowbrook Thicket
-+1.5 / 2.5 / 3.5% damage while no party member is below 70% health
++3 / 4 / 5% damage while no party member is below 70% health
 Best for: Ranger
 Note: Similar to #13.
 
@@ -129,7 +129,7 @@ Note: Rarely triggers on Steady. Good on Bold.
 ## Gloves
 
 **21. Scorched Grip** · Meadowbrook Thicket
-+1.5 / 2.5 / 3.5% damage below 50% health
++3 / 4 / 5% damage below 50% health
 Best for: Melee
 Note: Works better on Bold.
 
@@ -139,7 +139,7 @@ Best for: Ranger
 Note: Good for killing casters first. Works on its home (the Troll Brewer's Boiling Mash, the Stable Troll's Trough Swing). Dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
 **23. Behind the Bar** · Mosslight Glade
-+1.5 / 2.5 / 3.5% healing while you're below 50% health
++3 / 4 / 5% healing while you're below 50% health
 Best for: Healer
 
 ## Belt
@@ -195,7 +195,7 @@ Note: Rangers rarely get hit, so it may be always on. Needs testing.
 ## Ring
 
 **33. Banded Oath** · Bellstone Cut
-Party: −1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
+Party: −2.5 / 3.5 / 4.5% damage taken while any party member is below 70% health
 Best for: Any
 Note: Doesn't stack with #8 or another copy in the party.
 
@@ -277,8 +277,9 @@ Best for: Ranger
 ## Boots
 
 **46. Liquor Soak** · The Tanyards
-−1.5 / 2.5 / 3.5% damage taken while an enemy is casting
+−1.5 / 2.5 / 3.5% damage taken between Challenge and your next ability
 Best for: Tank
+Note: Works on every ground, because Challenge is on every tank's starting bar. A short action bar holds it longer.
 
 ## Gloves
 
@@ -340,8 +341,9 @@ Best for: Healer
 ## Boots
 
 **56. Ash Walker** · Charwood
-−1.5 / 2.5 / 3.5% damage taken while your target is winding up
+−1.5 / 2.5 / 3.5% damage taken while your target is below 20% health
 Best for: Tank
+Note: The same share of every fight on every ground.
 
 Added 2026-12-15 (the designer, the Charwood, next-grounds-2026-12-15.md): its two new Traits. Damped Down is the first weapon Trait that raises healing; Smolder's Poker carries it fixed. Staged with the
 Charwood.
@@ -363,16 +365,16 @@ Note: Finishes the rat before the next one lands.
 ## Helmet
 
 **59. Held Stair** · Mill Cellar
-+1.5 / 2.5 / 3.5% damage while your tank is below 70% health
++4 / 5.5 / 7% damage while your tank is below 70% health
 Best for: Ranger
 Note: Needs a tank. Similar to #34.
 
 ## Body
 
 **60. Den Watch** · Meadowbrook Thicket
-−1.5 / 2.5 / 3.5% damage taken while your healer is below 85% health
+−4 / 5.5 / 7% damage taken while 2+ party members are below 80% health
 Best for: Tank
-Note: The pack goes round the tank. Needs a healer.
+Note: The pack goes round the tank. Similar to #8.
 
 ## Helmet
 
@@ -384,14 +386,14 @@ Note: Opens on fresh wolves. Similar to #32.
 ## Legs
 
 **62. Briar Salve** · Meadowbrook Thicket
-+1.5 / 2.5 / 3.5% healing on your tank below 60% health
++1.5 / 2.5 / 3.5% healing on your tank below 70% health
 Best for: Healer
 Note: Needs a tank. Similar to #15 and #38.
 
 ## Legs
 
 **63. Sluice Rush** · Millrace Sewer
-+1.5 / 2.5 / 3.5% damage while the party is below 80% health
++1.5 / 2.5 / 3.5% damage while the party is below 90% health
 Best for: Melee
 Note: Similar to #14 and #39.
 
@@ -412,14 +414,14 @@ Note: Similar to #12.
 ## Boots
 
 **66. Hue and Cry** · Wickstead
-+1.5 / 2.5 / 3.5% damage while any party member is below 70% health
++4 / 5.5 / 7% damage while any party member is below 70% health
 Best for: Melee
 Note: One villager hurt brings the rest running. Similar to #14 and #39.
 
 ## Helmet
 
 **67. Hayloft** · Wickstead
-+1.5 / 2.5 / 3.5% damage vs marked targets
++4 / 5.5 / 7% damage vs marked targets
 Best for: Ranger
 Note: Hunter's Mark opens at skill 1, so a ranger brings its own.
 
@@ -433,7 +435,7 @@ Note: Similar to #16 and #24.
 ## Shield
 
 **69. Stand Between** · Mosslight Glade
-−1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
+−4 / 5.5 / 7% damage taken while any party member is below 70% health
 Best for: Tank
 Note: Similar to #8 and #33.
 
@@ -447,16 +449,16 @@ Note: Needs a healer. Finish it before the mana does.
 ## Helmet
 
 **71. Spore Dust** · Mosslight Glade
-+1.5 / 2.5 / 3.5% damage vs poisoned targets
++4 / 5.5 / 7% damage vs poisoned targets
 Best for: Mage
 Note: Needs Green Sickness, a healer move from skill 1. Similar to #30.
 
 ## Body
 
 **72. Covering Shot** · Bellstone Cut
-+1.5 / 2.5 / 3.5% damage while your healer is below 85% health
++4 / 5.5 / 7% damage while your tank is below 75% health
 Best for: Ranger
-Note: Needs a healer. Similar to #34.
+Note: Needs a tank. Similar to #34.
 
 ## Helmet
 
@@ -468,7 +470,7 @@ Note: Similar to #32 and #45.
 ## Legs
 
 **74. Field Dressing** · Bellstone Cut
-+1.5 / 2.5 / 3.5% healing while 2+ party members are below 70% health
++4 / 5.5 / 7% healing on your tank below 65% health
 Best for: Healer
 Note: Similar to #11 and #26.
 
@@ -485,9 +487,9 @@ Note: Held on 14 to 19% of a Ranger's hits at home when its line was 75%. The li
 ## Necklace
 
 **76. Evergreen** · Quickthorn Maze
-+1.5 / 2.5 / 3.5% healing while 2+ party members are below 80% health
++4 / 5.5 / 7% healing while 2+ party members are below 80% health
 Best for: Healer
-Note: 10 to 29% of heals. Similar to #74.
+Note: 10 to 29% of heals. Similar to #11.
 
 ## Gloves
 
@@ -548,17 +550,76 @@ Note: 20 to 25% of heals.
 Added 2026-12-23 (the designer, the second-choice grounds beside the Mosslight Glade and Coppercap Warrens): one Trait a seat on each. The shares are measured at
 home with a party of four on Steady, with and without a Mage. Both grounds are staged.
 
+## Gloves
+
+**85. Red Vein** · Coppercap Warrens
++6 / 6.5 / 7% damage vs targets with 2+ Bleed stacks
+Best for: Melee
+Note: Hatchets that Bleed. Similar to #4.
+
+## Boots
+
+**86. Cracked Ore** · Coppercap Warrens
++7% damage vs targets with Armor Break
+Best for: Ranger
+Note: Needs a hammer in the party. No rank adds more.
+
+## Legs
+
+**87. Pit Prop** · Coppercap Warrens
+Party: +2.5 / 3.5 / 4.5% damage while Shielded
+Best for: Healer
+Note: Needs Protective Ward. Similar to #89.
+
+## Shield
+
+**88. Crowded Ford** · Hask's Ford
++5.5 / 7 / 7% damage while attacked by 6+ enemies
+Best for: Tank
+Note: Needs Challenge.
+
+## Necklace
+
+**89. Pike Wall** · Hask's Ford
++5.5 / 7 / 7% damage while protected by your own shield spell
+Best for: Mage
+Note: Needs Arcane Barrier. Similar to #87.
+
+## Legs
+
+**90. Thaw** · The Icehouse
++5 / 6 / 7% damage vs burning targets
+Best for: Melee
+Note: Kindled Edge, or a crossbow's Firepot.
+
+## Body
+
+**91. Clean Break** · The Icehouse
++4 / 5 / 6% damage vs your target while no ally attacks it
+Best for: Ranger
+Note: For a shooter that picks its own targets.
+
+## Body
+
+**92. Thin Ice** · The Icehouse
++2.5 / 4.5 / 6.5% damage, but −1.5 / 2.5 / 3.5% healing
+Best for: Healer
+Note: A trade, for a staff built for damage.
+
+Added 2026-12-24 (the owner agreed the eight on 2026-12-23): each needs one build. A Trait that waits on a party member or an ability has a size of its own
+(src/data/gear-steps.js traitSizes) and a 7% limit of its own beside the 7.2% every other Trait shares.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head
 - #8 Barred Door / #33 Banded Oath / #53 Hangman's Knot / #69 Stand Between
 - #9 Tarred Through / #18 Floodmark
 - #10 First Rank / #32 Early Start / #45 Long Draw / #61 Scatter the Pack / #73 First Blast
-- #11 Pyre Tender / #26 Long Rite / #48 Kiln Watch / #74 Field Dressing
+- #11 Pyre Tender / #26 Long Rite / #48 Kiln Watch
 - #12 Empty Wagon / #65 High and Dry
 - #13 Slack Water / #19 Ledge Footing
 - #14 Goaded / #39 Bolting Team / #50 Drowned Oath / #63 Sluice Rush / #66 Hue and Cry
-- #15 Keeper's Carry / #38 Stair Bearer / #51 Candle Stub / #62 Briar Salve
+- #15 Keeper's Carry / #38 Stair Bearer / #51 Candle Stub / #62 Briar Salve / #74 Field Dressing
 - #16 Full Wick / #24 Banked Coals / #35 Full Cellar / #68 Low Lamp
 - #25 Numbed / #40 Sour Vault
 - #27 Captain's Due / #28 Raised Colors
@@ -579,6 +640,8 @@ Re-homed as Bellstone Cut opened in v0.3.21 (the designer, 2026-12-13; one-hunt-
 To be re-homed when Hobb's Fell opens (the designer, 2026-12-14): the new mithril ground at 62-70 takes 32 Early Start from the Slake (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Slake keeps 13 Slack Water and 25 Numbed, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
 
 Eleven lines moved 2026-12-23 (counted over 2,600 test hunts of four, `/mnt/project-files/fires-check/`): healers hold a party above 60% health on every Risk, so a line at 50% held on under 3% of blows. 15 Keeper's Carry 65% (was 50%), 34 Lookout's Promise, 49 Bog Footing and 69 Stand Between 70% (were 50%), 39 Bolting Team 85% (was 50%), 60 Den Watch and 72 Covering Shot 85% (were 70%), 46 Liquor Soak one caster (was two), 33 Banded Oath any hero below 70% (was two below 50%: at the Cut, its home, no line reaches two). With Stand Between at 70%, 53 Hangman's Knot (any hero below 60%) and 8 Barred Door (two below 70%) lost to it on every tank measured, so they moved with it, to 70% and to two below 80%: each of the three is now the best shield for about a third of tanks. No rank's size moved and the 20-step stop stays. Den Watch, Covering Shot and Liquor Soak still hold on under 5% of blows at home, where nothing strikes the healer or casts often; they pay on Hask's Ford, the Slake, Pyre Field and the Ash Gardens. A Keeper of the Tower or the Catacombs is a boss to every item power (`src/data/bosses.js` isBossRow).
+
+Second pass 2026-12-23 (404 more test hunts, twenty grounds): four lines that their own ground still never called for have a condition of their own, and two Traits swapped the hero they are made for. Share of blows the line now holds for, at home: 46 Liquor Soak after Challenge until the next ability 25% (was an enemy casting, 4%; it shared Floodmark's rule and did all of it and more), 60 Den Watch two below 80% 24%, 72 Covering Shot the tank below 75% 38% (both were the healer below 85%, who is never struck there), 56 Ash Walker the target below 20% 22% (was the target winding up, 4%), 18 Floodmark on the tank 15% (0.4% on a ranger, whom nothing on the Sewer casts at), 9 Tarred Through on the ranger 9%. Liquor Soak, Ash Walker and Den Watch no longer share a rule with another Trait, so each can stand beside any other. The tank's boots are three choices: Floodmark on the caster grounds, Liquor Soak on a short action bar, Ash Walker on a full one. No size, rank, name or home moved. Still under 5% at home and left alone: 74 Field Dressing, 26 Long Rite, 51 Candle Stub, 50 Drowned Oath, 63 Sluice Rush, 19 Ledge Footing, 5 Snuffed, 53 Hangman's Knot, 3 Ram's Head and 62 Briar Salve; they pay on other grounds.
 
 Re-homed 2026-12-23, as capes and jewelry began to drop from monsters (the owner; 09-crafting.md 4.21): no open ground was home to a necklace or earrings, so 32 Early Start rolls at the Slake until Hobb's Fell opens and 39 Bolting Team at the Icehouse until the Ox Road opens, where it goes back beside 24 Banked Coals. Each brings its ground a third seat.
 
@@ -611,3 +674,7 @@ Re-homed 2026-11-23 (the designer, lane/designer-reads-1123; 29-tuning-pass.md 7
 - #4 Worrier: Gash (wave 3) bleeds more of the pull.
 - #34 Lookout's Promise: fires more with the tank's lower line.
 - #40 Sour Vault: Green Sickness is the only Sickness left (Breaking Blow and Lye Hands are cut).
+- #4 Worrier / #85 Red Vein
+- #87 Pit Prop / #89 Pike Wall
+
+Moved 2026-12-24, with the weapon types' own abilities, the new Talents and the stronger tank armor in: parties take less damage, so two healer Traits fell under 5% of their heals at home. #48 Kiln Watch reads 87% (was 85%): 5% to 31% of the heals on the Lime Kilns. #51 Candle Stub reads 65% (was 60%): 4.5% to 29% on Cobalt Delvings (one 20-minute hunt of four each, Steady, `tests/hunt-core/trait-rules.mjs` home).

@@ -1,0 +1,26 @@
+import {V} from './v5.mjs';import {kit} from './kit.mjs';
+const wrap=(v)=>({g,L,j})=>({kit:kit(j.down||0),...v});
+export const VAR=Object.fromEntries(Object.entries(V).map(([k,v])=>[k,wrap(v)]));
+const SL=['weapon','shield','helmet','body','pants','boots','gloves','belt','ring1','ring2','earrings','necklace','cape'];const RN={10:'rare',20:'very_rare',30:'signature'};
+const il=n=>({extra:{wornRarity:Object.fromEntries(SL.map(s=>[s,RN[n]]))}});
+const im_=(L)=>L<40?V['imbued early'].extra:V['imbued late'].extra;
+const TS={weapon:'soft_scale',body:'first_rank',pants:'slack_water',boots:'ledge_footing',helmet:'full_wick',gloves:'slaked_lime'};
+VAR.imbued=({L,j})=>({kit:kit(0),extra:im_(L)});
+VAR.vr=()=>({kit:kit(0),...il(20)});
+VAR.rare=()=>({kit:kit(0),...il(10)});
+VAR.great=({L})=>({kit:kit(0),...V['runes: best store tier'],extra:{...im_(L),...il(20)},traits:()=>Object.values(TS).map(id=>({id,rank:L>=85?3:L>=40?2:1}))});
+VAR.weak=()=>({kit:kit(1),tal:'none'});
+VAR.il40=()=>({kit:kit(0),...il(40)});VAR.il60=()=>({kit:kit(0),...il(60)});
+const OFF=['pruning_cut','first_rank','early_start','seam_sense','soft_scale','long_draw'],DEF=['scorched_grip','last_file','floodmark','bog_footing','hangmans_knot','barred_door'],HEAL=['full_wick','keepers_carry','candle_stub','lookouts_promise','full_cellar','stair_bearer'];
+VAR.vrT=({L})=>({kit:kit(0),...il(20),traits:(role)=>(role==='tank'?[...DEF.slice(0,4),...OFF.slice(0,2)]:role==='healer'?[...HEAL.slice(0,4),...DEF.slice(0,2)]:OFF).map(id=>({id,rank:L>=85?3:2}))});
+VAR.max=({L})=>({...VAR.great({L}),extra:{...VAR.great({L}).extra,...il(L>=40?40:20)}});
+
+const {ABILITIES:AB_}=await import((process.env.TREE||(process.env.TREE||'/home/user/wt-lab4'))+'/src/data/abilities.js'+(await import('./lib.mjs')).V),{P:P_,ROLE_RULES:RR_,J:J_}=await import('./lib.mjs');
+const ADD={tank:['shelter','flame_strike','mend'],melee_dps:['stagger','mend'],ranger:['mend'],mage:['mend'],healer:['spring_tide']};
+const sl_=(id)=>({action:{type:'ability',id},conditions:J_(AB_[id].trigger||[]),join:'and'});
+export const prepBar=(role,seat,g,L)=>{const base=V['eat at 80%'].bar(role,seat,g,L),n=J_(RR_[role]).length,T=['','scored_','etched_','carved_','graven_'];
+ const top=V['runes: best store tier'].bar(role,seat,g,L).slice(0,n);const have=new Set(top.map(x=>x.action.id));
+ return [...top,...ADD[role].filter(id=>AB_[id]&&!have.has(id)).map(sl_),...base.slice(n)]};
+VAR.prep=(a)=>({...VAR.great(a),bar:prepBar});
+const DEFT=(L)=>DEF.concat(HEAL).map(x=>x);
+VAR.safe=(a)=>({...VAR.prep(a),...V['armor: Reinforced']});

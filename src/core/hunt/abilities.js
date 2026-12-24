@@ -21,7 +21,7 @@
 //   waits and the next one is tried; it never ends the hunt by itself.
 // Firing spends the mana, the rune and the shots, sets the cooldown and the
 // lane (AB-07), and applies the effect (AB-08): taunt, mark, hit (with a status
-// per hit, H3), area (or a shape that lands only its status), shield, ally
+// per hit, H3), area, shield, ally
 // heal, party heal, party shield. Every number a cast lands is a share of its caster's
 // own blow (THE SPELL RULE, src/data/abilities.js castAmount), Mend's of its max HP. A shell records who cast it (`shieldBy`), so a
 // recast refunds only the caster's own (shieldRefund).
@@ -45,7 +45,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove } from '../../data/abilities.js';
 import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
@@ -54,6 +54,7 @@ import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
+import { roadShare } from './road-rows.js';
 import { challengeable, challengeFrom, holderTank } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
@@ -72,6 +73,7 @@ import { auraPm } from './signature-auras.js';
 import { isRune } from '../../data/supplies.js';
 import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, runeSupplyOf, shapedAim } from './conditions.js';
 import { place, covers } from './shapes.js';
+import { castsCovering } from './marks.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
@@ -81,7 +83,7 @@ import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
-    ['shield', 'int'], ['shieldBy', 'int?'], ['markPm', 'int'], ['markUntil', 'int'], ['lastMove', 'json']]),
+    ['shield', 'int'], ['shieldBy', 'int?'], ['markPm', 'int'], ['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int']]),
   world: Object.freeze([]),
   pack: Object.freeze([]),
 });
@@ -159,8 +161,9 @@ function targetFor(inst, hero, h, row, sc, cx) {
     }
     /* A self-heal (Mend) and a self-shield (Arcane Barrier) need missing HP; a self-shield's standing shell must
        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
-       what is left of it (shieldRefund). */
-    case 'self': return pct(hero) < 100 ? hero : null;
+       what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
+       blow that covers the hero: that blow is what the stance is for. */
+    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
@@ -330,7 +333,8 @@ const landsShield = (u, row, pm, inst) => {
   const a = castAmount(row, unitOf(inst, u), u && u.maxHp, pm);
   if (!a || !a.shield) return 0;
   /* on the scale the shell's mean, no roll (src/core/hunt/amount.js healAmount) */
-  return stepsOn(inst) ? healAmount(inst, u, a.shield, {}) : chainHeal(inst, u, a.shield, {});
+  const c = { shell: true, recovery: row.type === 'recovery' };
+  return stepsOn(inst) ? healAmount(inst, u, a.shield, c) : chainHeal(inst, u, a.shield, c);
 };
 
 /**
@@ -445,7 +449,7 @@ export function castNow(inst, sc, u, move, o) {
   const t = o && o.target ? o.target : null;
   for (const r of slotsFor(h, 'ability')) {
     const row = R[r.slot.action.id];
-    if (!row || row.target === 'aura' || !(move === '*heal' ? heals(row) : row.id === move)) continue;
+    if (!row || row.target === 'aura' || !(move === '*heal' ? heals(row) : isMove(row.id, move))) continue;
     if (!castsNow(row, u.role, solo)) continue;
     if (t && row.target === 'self' && t !== u) continue;
     if (t && row.target === 'party' && !(t === u || dist2(t, u) <= row.radius * row.radius)) continue;
@@ -463,12 +467,21 @@ export function castNow(inst, sc, u, move, o) {
    the target receives and the pieces of the row's `fx`. */
 const roll = (sc, r) => sc.rng.int(r[0], r[1]);
 
+/* WHAT A HIT OF `row` LANDS ON MONSTER `m` NOW, permille of its number: the situations the row reads (src/data/abilities.js `few`,
+   `vsStatus`), multiplied. 1000 with none. Pure. */
+function situationPm(inst, u, row, m) {
+  let pm = 1000;
+  if (row.few && engaged(inst, u).length <= row.few.n) pm = row.few.pm;
+  if (row.vsStatus && holds(m, row.vsStatus.status)) pm = Math.floor((pm * row.vsStatus.pm) / 1000);
+  return pm;
+}
+
 /* A SPELL'S LEECH (abilities.js `leechPm`, Reave): leechPm permille of the HP one of its hits took comes back to the caster, cut on a
    Withered caster (heal-cut.js) and capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
    comes from already was. Draws nothing. A wiki formula: back = floor(hpTaken x leechPm / 1000). */
 function leechBack(u, row, took, sc) {
   if (!(took > 0) || !u.alive) return;
-  const got = Math.max(0, Math.min(healTaken(u, Math.floor((took * row.leechPm) / 1000)), int(u.maxHp) - int(u.hp)));
+  const got = Math.max(0, Math.min(healTaken(u, Math.floor((took * row.leechPm * (u.roads && row.type === 'recovery' ? roadShare(u, 'recov') : 1)) / 1000)), int(u.maxHp) - int(u.hp)));
   if (!got) return;
   u.hp = int(u.hp) + got;
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: row.id }));
@@ -490,11 +503,11 @@ function effect(inst, u, row, t, sc, v) {
   let to = null;
   const amount = (o) => {
     const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ (castAmount(row, blow, u.maxHp, pm) || {});
-    /** @type {{ hp?: boolean, rng: any, to: any, traits?: string[] }} */
-    const hc = { hp: !Number.isInteger(row.healPm) && Number.isInteger(row.healHpPm), rng: sc.rng, to: o || to };
+    /** @type {{ hp?: boolean, rng: any, to: any, recovery?: boolean, traits?: string[] }} */
+    const hc = { hp: !Number.isInteger(row.healPm) && Number.isInteger(row.healHpPm), rng: sc.rng, to: o || to, recovery: row.type === 'recovery' };
     if (a.heal) a.heal = piped ? healAmount(inst, u, a.heal, hc) : chainHeal(inst, u, a.heal, hc);
-    /** @type {{ rng: any, to: any, traits?: string[] }} */
-    const sh = { rng: sc.rng, to: hc.to };
+    /** @type {{ rng: any, to: any, shell: boolean, recovery?: boolean, traits?: string[] }} */
+    const sh = { rng: sc.rng, to: hc.to, shell: true, recovery: hc.recovery };
     if (a.shield) a.shield = piped ? healAmount(inst, u, a.shield, sh) : chainHeal(inst, u, a.shield, sh);
     if (hc.traits || cast.tr) cast.tr = hc.traits;
     return a;
@@ -515,8 +528,12 @@ function effect(inst, u, row, t, sc, v) {
   /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on) */
   const tally = v && v.tally ? v.tally : null;
   const strike = (m) => {
+    const here = situationPm(inst, u, row, m);
+    const tag = here === 1000 ? hitTag : Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * here) / 1000) });
+    /* A MONSTER OPENED UP (`opens`, Lunge): the row's own target, from this hit on, until the row lands on another (damage.js openPmOn) */
+    if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
-    const r = landHit(inst, sc, u, m, dmg(), el, hitTag, sg);
+    const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
     if (row.leechPm) leechBack(u, row, r.dmg, sc);
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
@@ -560,7 +577,7 @@ function effect(inst, u, row, t, sc, v) {
       t.markPm = row.bonusPct * 10; t.markUntil = sc.atMs + row.durMs;
       sc.emit(makeEvent('mark', sc.atMs, { u: u.id, t: t.id }));
       break;
-    /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP, as a status-only shape) */
+    /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP) */
     case 'enemy':
       for (let i = 0; i < (row.hits || 1); i++) {
         if (landsBlow(row)) strike(t);
@@ -573,17 +590,16 @@ function effect(inst, u, row, t, sc, v) {
     case 'area': case 'line': case 'ring': {
       const s = place(areaSpec(row), u, t);
       const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
-      /* A shape that lands only its status (Frost Slam: landsBlow false) strikes no blow: no dmg event, no kill, no weapon XP. */
-      const blows = landsBlow(row);
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
       for (const m of reached) {
-        if (!blows) { afflict(m); continue; }
         strike(m);
         afflict(m);
       }
       for (const m of reached) answer(m);
+      /* A PATCH THE ROW ITSELF LEAVES (`patch`, Firepot): its tick a share of the caster's blow at the version's rune tier */
+      if (row.patch) applyStatus(inst, u, statusRow(row.patch), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1, at: row.target === 'ring' ? [u.x, u.y] : [t.x, t.y] }, sc);
       /* A PATCH LEFT BEHIND (fx.ground, Cold Ground): a ground status held by the caster on the shape's middle (the hero's tile for a ring) */
       if (fx && fx.ground) applyStatus(inst, u, statusRow(fx.ground), { u: u.id, maxHit: 1, runeTier: 1, at: row.target === 'ring' ? [u.x, u.y] : [t.x, t.y] }, sc);
       break;
@@ -592,6 +608,8 @@ function effect(inst, u, row, t, sc, v) {
        (firstUsable: a self shell recasts only to land more, an ally shield takes a hero holding none) mean every cast here is bigger. */
     case 'self':
       to = u;
+      /* (a stance beside its heal: `selfStatus`, Stand Fast) */
+      if (row.selfStatus) applyStatus(inst, u, statusRow(row.selfStatus), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
       if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }
       offerShield(sc, u, u, amount().shield);
       break;
@@ -629,7 +647,7 @@ function runeSaveOf(u, pick) {
   const s = Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature] : null;
   const rune = pick && pick.row && pick.row.rune ? ITEMS[pick.row.rune] : null;
   /* (a rune spell's first line is its rune, own or bought: suppliesFor) */
-  if (!s || !s.saves || !rune || rune.family !== s.saves.family || !pick.lines.length || (s.saves.of && s.saves.of !== pick.row.id)) return null;
+  if (!s || !s.saves || !rune || rune.family !== s.saves.family || !pick.lines.length || (s.saves.of && !isMove(pick.row.id, s.saves.of))) return null;
   const key = '~n:' + s.id, count = (readyAt(u.cds, key) + 1) % s.saves.every;
   return { key, count, drop: count === 0 };
 }
@@ -679,8 +697,6 @@ export function fire(inst, u, pick, sc) {
   u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + row.cdMs }, took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});
   /* (a FREE cast, a reaction's: Lifeline, takes no lane: the bar's next cast waits for nothing) */
   if (!pick.free) u.lanes = Object.assign({}, u.lanes || {}, { [row.lane]: sc.atMs + ABILITY_LANES[row.lane] });
-  /* STILL MIND (a unit rule stillMs, regenMana): the time of the hero's last cast, kept with its cooldowns (persisted) */
-  if (u.stillMs > 0) u.cds['~cast'] = sc.atMs;
   /* THE LAST MOVE (condition-metrics.js last_move: a rotation, "after Stagger"): the row cast last on its lane and on any lane,
      persisted with the world so a settle cut between two casts reads the same. */
   u.lastMove = Object.assign({}, u.lastMove && typeof u.lastMove === 'object' ? u.lastMove : {}, { [row.lane]: row.id, any: row.id });
@@ -699,7 +715,7 @@ export function fire(inst, u, pick, sc) {
   if (cast) v.cast = cast;
   /* THE CAST'S OWN MOMENT (a reaction's `cast`, react-queue.js: Ossuary Helm, Floodwater Hatchets): what it landed, tallied only for a
      hero that reacts to one */
-  const tally = reactsOn(u, 'cast') ? { n: new Set(), dmg: 0, healed: [] } : null;
+  const tally = reactsOn(u, 'cast') ? { n: new Set(), dmg: 0, healed: [], was: Math.floor(Number(u.hp) || 0) } : null;
   if (tally) v.tally = tally;
   /* A CAST THAT GIVES MANA BACK (abilities.js manaPerHit / manaPerKill, the Storm spells): its effect runs first with its events held,
      so the cast event, written once, carries the mana the cast KEPT (`back` came back: Magic XP is paid on the rest, as on a shell's
@@ -729,7 +745,7 @@ export function fire(inst, u, pick, sc) {
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);
   castReturns(u, row, cast);
-  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed });
+  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed, was: tally.was });
   return true;
 }
 
@@ -755,8 +771,6 @@ function surged(u, row, sc) {
 function regenMana(u, dtMs, atMs, inst) {
   if (!(int(u.maxMana) > 0)) return;
   let pm = int(u.regenPm) > 0 ? int(u.regenPm) : 1000;
-  /* STILL MIND (a unit rule: stillMs without a cast, stillRegenPm more): the last cast's time is fire's '~cast' */
-  if (u.stillMs > 0 && u.stillRegenPm > 0 && atMs - readyAt(u.cds, '~cast') >= u.stillMs) pm = Math.floor((pm * (1000 + u.stillRegenPm)) / 1000);
   /* (lane/signatures-batch-4) A WORN SIGNATURE'S AURA (signature-auras.js, Sergeant's Sash): the party's within its reach regenerate more */
   const aura = auraPm(inst, u, 'regenPm');
   if (aura) pm = Math.floor((pm * (1000 + aura)) / 1000);

@@ -23,7 +23,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { factionOf } from '../../../session/faction-sections.js';
 import { nameOf, goldOf, equipmentOf, imbuesOf, skillLevelsOf, temperStepsOf } from '../../../session/item-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
-import { talentsOf } from '../../../session/talent-sections.js';
+import { leftOf as pointsLeft, talentsOf } from '../../../session/talent-sections.js';
 import { roleIdOf } from '../../../session/party-sections.js';
 import { roleName } from '../../role-name.js';
 import { paintFace } from '../../face-socket.js';
@@ -66,7 +66,7 @@ export function ironHtml() {
     + '<button type="button" class="hh-tool ic-talents" data-hs-open="talents" hidden>' + esc(t('sheet.view_talents')) + '</button></div>';
 }
 
-const leftOf = (cs) => { const tl = talentsOf(cs, null, 'party'); return tl ? Math.max(0, tl.left) : null; };
+const leftOf = (cs) => { const tl = talentsOf(cs); return tl ? pointsLeft(tl) : null; };
 
 function patchParty(root, ctx, book) {
   const all = (ctx.peers ? ctx.peers() : []).filter(Boolean).sort((a, b) => a.slot - b.slot), list = all.length > 1 ? all : [];

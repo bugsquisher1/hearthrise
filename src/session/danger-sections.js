@@ -1,9 +1,11 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/danger-sections.js — THE DANGER SCALE AS THE SERVER PROJECTS IT (the `danger` section; 1056-danger-scale.sql hr_danger_view).
 //
-//   dangerOf(cs)          { risk, held: { hunt: step }, playing: null | { hunt, from, risk, start, step, cool } }, or null when the server
+//   dangerOf(cs)          { risk, limit, held: { hunt: step }, deepest: { hunt: step }, deaths: { hunt: { step, at } }, playing: null | { hunt, from, risk,
+//                         start, step, cool, limit } }, or null when the server
 //                         sent none. `risk` is the plan's stance (null: none, the tier path); `playing.from` the stance the open hunt froze,
-//                         `playing.risk` the stance it stands at now (a death settles it one notch safer).
+//                         `playing.risk` the stance it stands at now (a death settles it one notch safer). `limit` the plan's Depth Limit and
+//                         `playing.limit` the one the open hunt froze; `deepest` the deepest step ever held on a ground, `deaths` its last death.
 //                         `party` { hunt: { open, held } }, in a party only: the step the whole party opens at there, and the step it last held
 //                         with every seat there where that decides it, else null (1995-full-party-start.sql)
 //   nextOpen(d, hunt)     { open, held } of the next hunt there with every seat, the server's; null outside a party
@@ -11,13 +13,16 @@
 //   onScale(hunt)         the ground plays the scale (src/data/danger.js DANGER_GROUNDS); everywhere else the tier path is unchanged
 //   depthOf(hunt, step)   { depth, of }: the step as "Depth N of 20" on the ground's band (src/core/bands.js depthAt: cut evenly in absolute steps, 12-targets.md 3.1), never the raw step (Tyler 2026-11-22: "is it going
 //                         to be easy for players to understand?"); null off the scale or for a step that is not a number
+//   depthNow(playing)     the open hunt's { depth, of }: on Bold `of` is the Depth Limit it froze (owner 2026-12-23: past Depth 20 on Bold alone)
+//   depthsOn(risk, limit)  how many Depths a hunt may reach on that Risk
+//   recordsOf(heroes, hunt)       { best, death }: the deepest Depth the party has held (the lowest of its own heroes' deepest) and its latest death { depth, at }
 //   heldAtTop(d, hunt)    the server's held step on that ground is its band's top (12-targets.md 3.2: outgrown)
 //   nextScaleGround(hunt) { hunt, name } of the next open ground on the scale (the lowest band start over this one's), or null
 //
 // A read of the envelope only, REPLACED by each envelope (CLAUDE.md §6): nothing here is a gate the server trusts, and a missing section
 // reads as unknown (null), never a default.
 // ════════════════════════════════════════════════════════════════════════
-import { DANGER_GROUNDS, RISKS, DEPTHS, DEFAULT_RISK } from '../data/danger.js';
+import { DANGER_GROUNDS, RISKS, DEPTHS, DEFAULT_RISK, DEEP, DEPTH_LIMIT, depthLimitOk } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { depthAt } from '../core/bands.js';
 
@@ -39,8 +44,30 @@ export function onScale(hunt) {
     absolute steps (src/core/bands.js depthAt, lane/foundations-block: the one home the edge's drop-rate.js reads too). */
 export function depthOf(hunt, s) {
   if (!onScale(hunt) || step(s) === null) return null;
-  const depth = depthAt(hunt, s);
-  return depth === null ? null : { depth, of: DEPTHS };
+  const depth = depthAt(hunt, s), past = s - DANGER_GROUNDS[hunt].topStep, half = DEEP.stepsPerDepth;
+  if (depth === null) return null;
+  /* past the ground's top a Depth is DEEP.stepsPerDepth steps, half up as depthAt cuts the ones before it */
+  const deep = past > 0 ? Math.min(DEPTH_LIMIT.max, DEPTHS + Math.floor((2 * past + half) / (2 * half))) : depth;
+  return { depth: deep, of: deep > DEPTHS ? DEPTH_LIMIT.max : DEPTHS };
+}
+
+/** The Depths a hunt on a scale ground may reach on `risk` under Depth Limit `limit` (src/core/hunt/danger.js deepestStep, read as a Depth; tests/danger-client.mjs
+    holds the two as one). */
+export const depthsOn = (risk, limit) => (stance(risk) && RISKS[risk].breakOff === false ? Math.max(DEPTHS, depthLimitOk(limit) ? limit : DEPTH_LIMIT.start) : DEPTHS);
+
+/** Where the open hunt stands: { depth, of }, or null. */
+export function depthNow(playing) {
+  const at = playing ? depthOf(playing.hunt, playing.step) : null;
+  return at && { depth: at.depth, of: Math.max(at.depth, depthsOn(playing.risk, playing.limit)) };
+}
+
+/** THE PARTY'S RECORD ON A GROUND, over the heroes of this account that would go: the deepest held is the lowest of their deepest (null while one has none), the
+    last death the latest of theirs. */
+export function recordsOf(heroes, hunt) {
+  const all = heroes.map((cs) => dangerOf(cs)).filter(Boolean);
+  if (!all.length || !onScale(hunt)) return { best: null, death: null };
+  const deep = all.map((d) => depthOf(hunt, d.deepest[hunt])), died = all.map((d) => d.deaths[hunt]).filter(Boolean).sort((a, b) => b.at - a.at)[0];
+  return { best: deep.every(Boolean) ? Math.min(...deep.map((x) => x.depth)) : null, death: died ? { depth: depthOf(hunt, died.step).depth, at: died.at } : null };
 }
 
 /** THE TOP OF THE GROUND (12-targets.md 3.2; lane/r10-more-grounds): the hero's held step on `hunt` (the server's, `held`) stands at the
@@ -86,15 +113,17 @@ export function parseDanger(raw) {
   if (!isObj(raw)) return null;
   const had = SEEN.get(raw);
   if (had) return had;
-  const held = {};
-  if (isObj(raw.held)) for (const [k, v] of Object.entries(raw.held)) if (ID.test(k) && step(v) !== null) held[k] = v;
+  const steps = (o) => Object.freeze(Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([k, v]) => ID.test(k) && step(v) !== null)));
+  const deaths = Object.fromEntries(Object.entries(isObj(raw.deaths) ? raw.deaths : {}).filter(([k, v]) => ID.test(k) && Array.isArray(v) && step(v[0]) !== null && step(v[1]) !== null)
+    .map(([k, v]) => [k, Object.freeze({ step: v[0], at: v[1] })]));
+  const limit = (v) => (depthLimitOk(v) ? v : DEPTH_LIMIT.start);
   const party = {};
   if (isObj(raw.party)) for (const [k, v] of Object.entries(raw.party)) if (ID.test(k) && isObj(v) && step(v.open) !== null) party[k] = Object.freeze({ open: v.open, held: step(v.held) });
   const p = raw.playing;
   const playing = isObj(p) && ID.test(String(p.hunt)) && stance(p.from) && step(p.step) !== null
-    ? Object.freeze({ hunt: p.hunt, from: p.from, risk: stance(p.risk) || p.from, start: step(p.start), step: p.step, cool: step(p.cool) || 0 })
+    ? Object.freeze({ hunt: p.hunt, from: p.from, risk: stance(p.risk) || p.from, start: step(p.start), step: p.step, cool: step(p.cool) || 0, limit: limit(p.limit) })
     : null;
-  const out = Object.freeze({ risk: stance(raw.risk), held: Object.freeze(held), party: Object.freeze(party), playing });
+  const out = Object.freeze({ risk: stance(raw.risk), limit: limit(raw.limit), held: steps(raw.held), deepest: steps(raw.deepest), deaths: Object.freeze(deaths), party: Object.freeze(party), playing });
   SEEN.set(raw, out);
   return out;
 }

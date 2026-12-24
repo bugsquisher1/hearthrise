@@ -23,6 +23,7 @@ import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { deathXpPreview, shareSeats } from '../hunt-list.js';
 import { stanceName } from './company-pane.js';
+import { limitHtml } from './depth-limit.js';
 import { linesOf, deathLoss, judgesByKit } from '../depth-math.js';
 import { threatOf, kitOf } from '../ground-danger.js';
 import { stripSeats } from './hunt-strip.js';
@@ -89,17 +90,16 @@ export const penaltyHtml = (room = false) => '<div class="hf-pen' + (room ? ' is
 
 /** THE HUNTING RISK, in the page's fixed foot on every tab: three plates, each with the Health it retreats at and whether a hero can die (company-pane.js
     patchStance: which is on, off or why). The tank's lines and what a death takes are in the tooltip (riskTip). */
-export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div class="hf-risk-head">' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
-  + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
+export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div class="hf-risk-head">' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } }) + '</div>'
   /* what Bold costs and the note stand over the plates: they come and go, and the plates stay where the pointer is (review 2026-12-23 H35) */
   + penaltyHtml()
-  + '<p class="hw-stance-note"></p>'
+  + limitHtml() + '<p class="hw-stance-note"></p>'
   + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.risk')) + '">'
   + STANCE_IDS.map((id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="stance" data-risk="' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
     + esc(t('depth.short_' + id)) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
   + '</div></section>';
 
-/* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow on the Hunting Risk head says so and goes there
+/* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow at the page's cut edge says so and goes there
    (a scrollbar a system hides says nothing). A block is read row by row, a grid or a flex line is one row, and a heading never ends the page. */
 const HEADING = '.ik-sec, .hd-head, .hw-hd-h, .hl-sec, .hp-heads, .dg-h', FULL = 0.6;
 /* a boss's drops (./boss-iron.js) are a grid of cells: its rows end the page one by one */
@@ -153,7 +153,7 @@ const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for th
 export function riskTip(id, det) {
   const l = linesOf(id), at = (pct) => t('depth.health', { pct: dec(pct) });
   const r = RISKS[id], more = (words, pm) => (pm ? tipRow(t(words), t('depth.plus', { pct: dec((pm - 1000) / 10) })) : '');
-  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm) + more('depth.enemy_damage', r.foeBlowPm)   // what it gives before what it costs (H90)
+  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm)   // what it gives before what it costs (H90)
     + tipRow(t('depth.retreats_below'), at(l.retreat)) + tipRow(t('depth.tank_retreats'), at(l.tankRetreat)) + tipRow(t('depth.advances_above'), at(l.advance)) + tipRow(t('depth.tank_advances'), at(l.tankAdvance));
   if (safe(id)) return tipCard(stanceName(id), t('depth.risk'), lines + tipRow(t('depth.deaths'), t('depth.none')));
   return tipCard(stanceName(id), t('depth.risk'), lines + lossRows(det) + tipLine(t('depth.bold_ends', { pct: dec(l.ends) })));

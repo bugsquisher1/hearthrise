@@ -37,7 +37,7 @@
 //             and Steady never die). At step 580 a Wight's largest blow is 386 against a Level 60 back-row hero's 740 HP; at 500 permille
 //             one death was left in 32 days, so a stalker lands 400 (MEASURED: tools/balance-program/redesign/w2/summary.txt). The rule
 //             under it: a single blow at the back row must stay under the Steady line's 25%.
-//   targets, answer  the tooltip labels ('Targets: front row', "Countered by: shields, armor"): short genre labels, never sentences
+//   targets, answer  the tooltip labels ("Targets: front row", "Recommended: shields, armor"): short genre labels, never sentences
 //             (Tyler's voice rule for text outside lore). The engine never reads them.
 // tests/hunt-core/monster-roles.mjs `data` holds every row to these rules (a reach the engine plays, a range inside MONSTER_RANGE, a
 // splash of r >= 1 and pm 1..1000, both labels) and every monster row's `role` to a row here.
@@ -89,18 +89,18 @@ const windup = (row) => Object.freeze({ ...row, element: row.element === undefin
 
 export const MONSTER_ROLES = Object.freeze({
   /* SPLASH 800 (designer, lane/movement-dials 12-06, 12-targets 8.9.1 V4-3): a back row that stands bunched with no front takes the brute's swing together */
-  brute: Object.freeze({ name: 'Brute', reach: 'front', range: 0, pins: true, splash: Object.freeze({ r: 1, pm: 800 }), targets: 'Targets: front row', answer: 'Countered by: shields, armor',
+  brute: Object.freeze({ name: 'Brute', reach: 'front', range: 0, pins: true, splash: Object.freeze({ r: 1, pm: 800 }), targets: 'Targets: front row', answer: 'Recommended: shields, armor',
     armor: 0.5, secondsToKill: 6, pressure: 0.03, windupShare: 0.28, windupSize: 0.13,
     windup: windup({ n: 'Heavy Blow', shape: 'cone', len: 2, range: 1, windupMs: 1600 }) }),
-  shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Countered by: Challenge, back-row armor',
+  shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Recommended: Challenge, back-row armor',
     armor: 0.05, secondsToKill: 3.5, pressure: 0.012, windupShare: 0, windupSize: 0 }),
   caster: Object.freeze({ name: 'Caster', reach: 'back', range: 4, splash: Object.freeze({ r: 1, pm: 500 }),
-    targets: 'Targets: back row (ranged, area)', answer: 'Countered by: focus fire, healing',
+    targets: 'Targets: back row (ranged, area)', answer: 'Recommended: focus fire, healing',
     armor: 0.05, secondsToKill: 3.5, pressure: 0.02, windupShare: 0.6, windupSize: 0.11,
     windup: windup({ n: 'Hex', shape: 'group', range: 6, windupMs: 2000 }) }),
-  swarm: Object.freeze({ name: 'Swarm', reach: 'spread', range: 0, pins: true, targets: 'Targets: front row (spreads out)', answer: 'Countered by: area damage, armor',
+  swarm: Object.freeze({ name: 'Swarm', reach: 'spread', range: 0, pins: true, targets: 'Targets: front row (spreads out)', answer: 'Recommended: area damage, armor',
     armor: 0.1, secondsToKill: 2.5, pressure: 0.024, windupShare: 0, windupSize: 0 }),
-  stalker: Object.freeze({ name: 'Stalker', reach: 'weakest', range: 0, heldPm: 500, maxHitPm: 400, targets: 'Targets: lowest max health', answer: 'Countered by: Challenge, healing',
+  stalker: Object.freeze({ name: 'Stalker', reach: 'weakest', range: 0, heldPm: 500, maxHitPm: 400, targets: 'Targets: lowest max health', answer: 'Recommended: Challenge, healing',
     armor: 0.05, secondsToKill: 3.5, pressure: 0.011, windupShare: 0, windupSize: 0 }),
   /* its shield or its heal is its own spell row (monster-spells.js `mend`); the role says only whom it fights. On a formula ground its heal is
      the formula's (`mend`).
@@ -108,7 +108,7 @@ export const MONSTER_ROLES = Object.freeze({
      in a pull, so at 1.2 s each undid 15% of the company's damage and a Grave Guard took 69 s to drop. Its reference four killed 93 a head
      an hour against the pay's 120 and earned 0.73x the hours table. At 0.6 s it kills 114 and earns 0.96x (MEASURED, held-four, 3 seeds x 2 h).
      A mend slows a kill and still says "kill him first". It never sets a ground's pace a quarter under the table */
-  warder: Object.freeze({ name: 'Warder', reach: 'front', range: 0, pins: true, targets: 'Targets: front row', answer: 'Countered by: focus fire',
+  warder: Object.freeze({ name: 'Warder', reach: 'front', range: 0, pins: true, targets: 'Targets: front row', answer: 'Recommended: focus fire',
     armor: 0.35, secondsToKill: 5, pressure: 0.014, windupShare: 0, windupSize: 0,
     mend: Object.freeze({ seconds: 0.6, everyS: 8, spell: windup({ n: 'Rally', shape: 'mend', range: 4, windupMs: 1600 }) }) }),
 });

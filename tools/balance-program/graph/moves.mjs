@@ -50,6 +50,7 @@ export const KNOB_MOVES = Object.freeze({
 export const LEVER_MOVES = Object.freeze({
   // ── the hero's blow ──
   'blow.weakness-accuracy': ['+hero.hitChance'],
+  'blow.weapon-resist': ['+hero.weakFactor'],
   'damage.element-cap': ['+hero.weakFactor'],
   'damage.total-cap': ['+hero.weakFactor'],
   'damage.bane-cap': ['+hero.weakFactor'],
@@ -76,6 +77,8 @@ export const LEVER_MOVES = Object.freeze({
   'spell.bleed': ['+status.tick'],
   'spell.chill': ['+unit.slow'],
   'spell.statuses-hidden': ['~status.tick', '~status.mark'],
+  'spell.weapon-statuses': ['~status.tick', '~status.mark'],
+  'armor.hero-cut-cap': [['-mon.vuln', 'takenPmOf holds a hero\'s own cuts at this cap: raised, a hero with several of them takes less']],
   'spell.status-keys': ['~status.mark'],
   'heal.shares': ['+hero.healCast', '+hero.shell'],
   'leech.on-kill-perks': ['+hero.leech'],
@@ -148,6 +151,7 @@ export const LEVER_MOVES = Object.freeze({
   'spell.answers': [['-tier.dmg', 'a Parried monster\'s next blow lands nothing, and a Staggered one loses its wind-up and swings pushMs later (abilities.js answer, damage.js resolveAttacks, monster-spells.js land)']],
   /* THE OPENING GAP (lane/regen-throw EP-6): a start ground pays its XP gap from openStep + PAY.openGap, not its band's refStep (danger.js payRefOf) */
   'danger.open-gap': [['~kill.xp', 'the start ground XP gap is read from openStep + openGap (danger.js payRefOf, hunt/danger.js gapOf)']],
+  'danger.deep': [['+kill.xp', 'on Bold a hunt climbs past its ground\'s top to its Depth Limit and each step there pays 1 + payStepXp more (danger.js DEEP)']],
   'danger.pay': [['+kill.xp', 'on a stance a kill pays a share of the killer\'s own Level from the hours table (danger.js levelShareXp, read by xp-share.js), x the depth ratio'],
     ['+kill.coin', 'on a stance a kill\'s coin is the roll x the pull\'s share x the depth ratio at the wage\'s coin ratio (dangerDial coinPm, read by hunt-rewards.js payKill)']],
   /* THE POWER STEP ON GEAR (lane/r9; declared by lane/econ-levers on the merge, the base's graph --check named it) */
@@ -159,7 +163,7 @@ export const LEVER_MOVES = Object.freeze({
   /* the amount pipeline (lane/stage3-pipeline, src/core/hunt/amount.js): on the scale a monster's blow lands its row's x pressurePm, and armor and ward are steps on the hero's two defense ratings */
   'amount.ammo-steps': [['-tier.hp', 'the ammo a hero carries adds its steps to every blow at a monster (amount.js ammoSteps): the same as less health to take']],
   'amount.pressure': [['+tier.dmg', 'on the scale every monster blow is its row blow x pressurePm / 1000 before the step contest (amount.js blowAmount)']],
-  'amount.defense-split': [['-tier.dmg', 'a heavy piece adds armorSteps to the armor rating: a smaller blow at its wearer from a plain blow (amount.js defenseGearPm)']],
+  'amount.defense-split': [['-tier.dmg', 'a heavy piece adds armorSteps (shieldArmorSteps beside a shield) to the armor rating: a smaller blow at its wearer from a plain blow (amount.js defenseGearPm)']],
   'amount.cut-steps': [['-tier.dmg', 'a Reinforced piece adds its steps to both defense ratings: a smaller blow at its wearer (amount.js defenseGearPm)'],
     ['-tier.hp', 'and a Heavy weapon adds them to the blow it lands, the same as less health to take (danger.js gearPartPm)']],
   'danger.loot-step': [['+pull.rows', 'deeper than the reference a kill rolls its own table at dropPm over 1000 (danger.js dangerDial dropPm, drops.js effectiveDropChance): more rows of the pull drop']],
@@ -214,11 +218,13 @@ export const LEVER_MOVES = Object.freeze({
   'econ.offline-cap': [['+stamina', 'the cap on the hours a hunt runs unwatched, and no formula in the register writes it']],
   /* GEAR IN STEPS (src/data/gear-steps.js, lane/g-gear-steps): no formula in the register writes the step model yet */
   'gear.step-tier': [['~gear.tier', 'tierSteps is the item Levels a base tier spans and wearAhead how early a piece is worn (gear-steps.js tierLevel), so it moves the Level a tier is worn at']],
+  'gear.rarity-levels': [['+gear.weapon', 'a worn piece counts as an item of its Level plus its rarity\'s, in every slot (src/core/gear-level.js)']],
   'gear.slot-weights': [['~gear.weapon', 'the weights split a kit\'s item Level between slots, summing to 1000 (GS-1): a raised slot takes share from the others'],
     ['~gear.armor', 'the same split, the armor slots\' side']],
   'gear.named-piece': [['+gear.weapon', 'a named Scarce piece keeps its own item Level, up to 5 over the ground base, and the power step reads it as it is (danger.js named)']],
   'gear.trait-budget': [['+gear.special', 'a Trait of rank r adds traitSteps[r] to the gear part while its condition holds (gear-steps.js)']],
   'gear.trait-trade': [['+gear.special', 'a trade Trait adds tradeSteps to offense and takes traitSteps from defense while its condition holds (traits.js trade)']],
+  'gear.trait-sizes': [['+gear.special', 'a Trait with a size adds that size\'s steps while its condition holds, in its own slice (gear-steps.js traitSizeOf)']],
   'gear.traits': [['~gear.special','each Trait\'s condition and source decide when its steps count and on which ground it rolls']],
   'gear.signatures': [['~gear.special', 'each Signature\'s moment, size and clock decide what its one rule buys the hero wearing it (signature-rules.js)']],
   'gear.rarity-hours': [['+gear.special', 'fewer hours a rung (or deeper, or a taller flame) find Trait pieces sooner, so the special gear a kit carries rises (drop-hours.js, trait-roll.js)']],
@@ -231,10 +237,11 @@ export const LEVER_MOVES = Object.freeze({
   'gear.trait-rank-gate': [['+gear.special', 'a later entry Level opens a higher Trait rank on the ground (gear-steps.js maxRankAt), so more steps a found Trait can carry']],
   'ledger.aura': [['+gear.special', 'an aura is a party ledger row on every ally in reach (src/core/hunt/auras.js auraRowsOn), counted by clampLedger as the slices are']],
   'ledger.ramp-slices': [['+gear.special', 'a higher slice cap or an earlier ramp lets more conditional steps count on a hero at once (power-ledger.js clampLedger)']],
-  /* lane/roads-sample (17-talent-tree.md v3): dark behind TALENT_RULES.live; a build is ledger rows and move modifiers (src/core/talents.js grantsOf) */
-  'roads.rules': [['+gear.special', 'a dearer idle point (pointSharePm) takes more steps off a hero who leaves points unspent, as a ledger cost (talents.js grantsOf, the ranks slice)']],
-  'roads.nodes': [['+gear.special', 'a bigger node number is more steps or a stronger move modifier on the hero that owns it, inside the build slice (talents.js grantsOf)']],
-  'roads.near-fall': [['+gear.special', 'a wider near-fall band holds a near-fall row (Last Stand) more of the time (talent-rows.js holds)']],
+  /* the Talents (src/data/roads.js): each multiplies the hero's own number (src/core/hunt/road-rows.js) */
+  'roads.rules': [['+gear.special', 'more points, an earlier second Road or a dearer Bonus Rank curve put more Talents on the hero at a Level (core/roads.js pointsAt, bonusWorth)']],
+  'roads.nodes': [['+gear.special', 'a bigger Talent number is a stronger bonus on the hero that learned it (core/roads.js grantsOf, hunt/road-rows.js)']],
+  'roads.limits': [['+gear.special', 'a higher limit lets a stack of protection or party bonuses reach further (core/roads.js heldAt, hunt/heal-cut.js)']],
+  'signature.near-fall': [['+gear.special', 'a wider near-fall band fires a near-fall reaction more of the time (talent-rows.js nearFall)']],
   /* lane/flame-temper-build (21-flame-temper-imbue-loot.md): all dark behind hr_flags; the roller and the bench read them later */
   'flame.levers': [['+drop.base', 'a taller fire multiplies the Rare and Very Rare chance by (1 + luck) (inner-flame.js luckPm), read by the roller (wave 4)'],
     ['+sink.other', 'Remains burned on the fire are taken off the market (hr_flame_burn)']],

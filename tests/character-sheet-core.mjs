@@ -219,7 +219,7 @@ const MUTANTS = [
   ['the sheet drops the ward', SHEET, "    ward: mit.ward,", "    ward: 0,"],
   ['the hit chance is priced against a foe with no evasion (every hero reads the rail)', SHEET, "const levelFoe = Object.freeze({ evasion: evasionFor(STAT_FORMULA.heroHit, vit.level) });", "const levelFoe = Object.freeze({});"],
   ['the Damage is the old formula again', SHEET, "    damage: blow.ground,", "    damage: { min: 1, max: snap.maxHit },"],
-  ['the sheet leaves Temper out', SHEET, ", temperSteps: (perkState && perkState.temperSteps) || null });", " });"],
+  ['the sheet leaves Temper out', SHEET, " temperSteps: (perkState && perkState.temperSteps) || null,", ""],
   ['the Damage forgets the critical chance', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "(u.ammoSt || 0) + might;"],
   ['the Damage forgets the ammo', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "strikeSteps(u, { critMult }) + might;"],
   ['the Damage forgets the meal', AMOUNT, "clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult })", "strikeSteps(u, { critMult })"],

@@ -26,7 +26,7 @@ import { pieceName } from '../../piece-words.js';
 import { actionIconHtml, itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
 import { KIND_NAME, foodTipHtml } from '../../widgets/iron-supplies.js';
 import { emptyTipHtml, whenRows } from '../../widgets/iron-waits.js';
-import { slotNumbers } from '../../widgets/iron-slots.js';
+import { abilitySays, slotNumbers } from '../../widgets/iron-slots.js';
 import { gem } from '../character/iron-parts.js';
 import { showHtml, showTip, tipHtml } from '../item-tip.js';
 
@@ -96,7 +96,7 @@ export function gearTip(ctx, el, gear, slot, changed = [], away = {}) {
   if (!g) return () => IK.tip({ name: slotLabel(slot), sub: t('ironhud.slot_empty') }, off ? IK.row(t('annex.ld_takes_off'), nameOfGear(off)) : '');
   if (g.gone) return () => IK.tip({ name: itemName(g.id), sub: slotLabel(slot) }, IK.row(t('annex.ld_sold'), t('annex.ld_sold_v'), { tone: 'loss' }));
   const lv = levelOf(cs), eq = equipmentOf(cs) || {};
-  const o = { worn: eq[slot] || null, equipment: eq, skills: skillLevelsOf(cs), level: lv ? lv.level : null, ...(g.piece ? { piece: g.piece } : {}) }, at = away[slot];
+  const o = { worn: eq[slot] || null, wornPiece: wornPieceOf(cs, slot), equipment: eq, skills: skillLevelsOf(cs), level: lv ? lv.level : null, ...(g.piece ? { piece: g.piece } : {}) }, at = away[slot];
   if (at) showHtml(ctx.doc, el, 'away|' + slot + '|' + g.id + '|' + at.where, () => tipHtml(g.id, o) + '<p class="hw-tip-line is-row"><small>' + esc(t('annex.ld_at')) + '</small>' + esc(at.where) + '</p>');
   else showTip(ctx.doc, el, g.id, o);
   return null;
@@ -171,7 +171,7 @@ export function slotTip(ctx, b, i) {
     if (!k) return IK.tip({ name: actionName(a) }, off, whenRows(sl));
     const f = factsOf(a, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set, role: b.role });
     return IK.tip({ icon: ABILITY_ART.includes(a.id) ? ABILITY_DIR + a.id + '.png' : null, name: actionName(a), sub: t('ironhud.ability', { skill: skillName(k.skill) }) },
-      off + p(f.type) + f.effect.filter((x) => !f.numbers.includes(x)).map(p).join('') + slotNumbers(k, null, b.store), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
+      off + p(abilitySays(a.id)) + f.effect.filter((x) => !f.numbers.includes(x)).map(p).join('') + slotNumbers(k, null, b.store), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
   }
   const c = CONSUMABLES[a.id], n = b.counts.get(keyOfAction(a)) || 0;
   if (c) { const row = c.source === 'store' ? b.store.find((r) => r.id === a.id) : null; return foodTipHtml(ctx, { kind: c.kind === 'drink' ? 'drink' : 'food', id: a.id, n, price: row ? row.price : null }, (_, amount) => amount, sl); }

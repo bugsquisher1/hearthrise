@@ -94,7 +94,7 @@ import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
 import { baneKindName } from './bag-model.js';
-import { ironStat } from './iron-stats.js';
+import { ironStat, plusOf } from './iron-stats.js';
 import { dec, joinWords } from '../data/lang.js';
 
 export { meets, offWeight, weightFits, preferredWeight, dressWeight, threatsAt } from '../core/upgrade-pick.js';
@@ -169,12 +169,13 @@ export function upgradePlan(o) {
   const p = pickUpgrades(o);
   /* a free Rare the pick puts on (its `piece`): named as itself, "Rare Oak Staff", its Traits the gain at its base's numbers */
   const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);
+  const plusGain = (id, pc, slot, was) => { const n = plusOf(id, pc) - (was ? plusOf(was, (o && o.pieces && o.pieces[slot]) || null) : 0); return n > 0 ? [{ label: 'rarity', text: t('item.rarity_bonus_of', { n }) }] : []; };
   const pieceGains = (pc) => (traitWords(pc) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: traitWords(pc) }) }] : []);
   return {
     ops: p.ops,
     picks: p.picks.map((k) => {
       const pc = k.piece ? freeOf(k.piece) : null;
-      return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces)),
+      return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces), plusGain(k.id, pc, k.slot, k.replaces)),
         ...(k.piece ? { piece: k.piece, name: pc ? (standingWord(pc) + ' ' + pieceName(pc)).trim() : itemName(k.id) } : {}),
         ...(k.moved ? { costs: gainsOf(k.before, k.after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
     }),

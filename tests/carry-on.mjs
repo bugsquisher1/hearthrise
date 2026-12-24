@@ -807,6 +807,9 @@ const SUPERSEDED = Object.freeze({
   /* 1684-invites-closed.sql restates hr_party_invite_core whole, and 1707 splices that image; laid whole, 1238 would put its own older one back
      under 1707. 1238's watched body (hr_party_seat_own) is still its own */
   '1238-party-join-with.sql': '1684-invites-closed.sql',
+  /* 1946-talent-roads.sql restates hr_talent_spent for the new Talents and drops the plan's own table, which 1152 pins and reads; 1152's watched
+     body (hr_hero_ground_of) is still its own */
+  '1152-talents-plan-cache.sql': '1946-talent-roads.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).

@@ -20,12 +20,12 @@
 //   tallyPaidOf(list, heroOf)  Tamsin's pay while the player was away, once for the party: the tasks she paid and the gold summed (each hero's
 //                              `tally` section's own pays, after its line's stamp)
 //   bossLineOf(list, heroOf)   the world boss's Event Points, where a line's hunt was in his room
-//   awayTalentOf(list, heroOf) ONE Talent line for the party: the heroes whose Spend as suggested placed the Levels they gained, and the
+//   awayTalentOf(list, heroOf) ONE Talent line for the party: the heroes whose Auto-Allocate placed the Levels they gained, and the
 //                              points still to spend (each hero's `talents` section: its points and spent)
 // ════════════════════════════════════════════════════════════════════════
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
-import { talentsSectionOf } from '../session/talent-sections.js';
+import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { huntOf, serverNowOf, staminaOf } from '../session/hunt-sections.js';
 import { runFallWords } from '../hunt-view/summary-model.js';
 import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
@@ -365,18 +365,17 @@ export function storeBillOf(list) {
 
 /**
  * ONE TALENT LINE FOR THE PARTY (8b.4: "A party Level gives one Talent line for the party, not one toast a hero"). Two parts, each shown only
- * when true: the heroes whose standing rule (Spend as suggested) was on while they gained Levels, and the points still to spend over the
- * heroes (points less spent, the server's). Answers { text, slot } (slot: the first hero it names, whose Talents the press opens) or null.
+ * when true: the heroes whose Auto-Allocate was on while they gained Levels, and the points still to spend over the heroes (the server's). Answers { text, slot } (slot: the first hero it names, whose Talents the press opens) or null.
  */
 export function awayTalentOf(list, heroOf) {
   const auto = [], left = [];
   for (const a of toldLines(list)) {
-    const cs = heroOf(a), tl = cs && typeof cs.read === 'function' ? talentsSectionOf(cs.read('talents')) : null;
+    const cs = heroOf(a), tl = cs ? talentsOf(cs) : null, n = tl ? leftOf(tl) : 0;
     if (!tl) continue;
     const gained = Number.isSafeInteger(a.facts.lvFrom) && Number.isSafeInteger(a.facts.lvTo) && a.facts.lvTo > a.facts.lvFrom;
-    /* a route that ran out of picks leaves its points: they are the second part's alone */
-    if (gained && tl.auto && tl.points - tl.spent < a.facts.lvTo - a.facts.lvFrom) auto.push(a);
-    if (tl.points > tl.spent) left.push({ a, n: tl.points - tl.spent });
+    /* Auto-Allocate leaves one point for a Vow: it is the second part's alone */
+    if (gained && tl.auto && n < a.facts.lvTo - a.facts.lvFrom) auto.push(a);
+    if (n) left.push({ a, n });
   }
   if (!auto.length && !left.length) return null;
   const points = left.reduce((n, x) => n + x.n, 0);

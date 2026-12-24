@@ -310,6 +310,9 @@ function meleePos(inst, h, mons) {
  * (targeting.js zeroes aiMs). Before 2026-10-21 it walked to the nearest free tile
  * by straight-line distance, reachable or not, and a hero whose tile sat behind the
  * pack (a diagonal past a corner, the far side after a kill) stood still all pull.
+ * A way more than SURROUND.wayRound tiles longer than the straight one is no way (2026-12-23): with a monster
+ * in the Catacombs' corridor for a moment a hero set out on a lap of 120 tiles, turned back when it moved on,
+ * and went to and fro without a blow.
  */
 function closeIn(inst, h, tgt) {
   if (!tgt) return;
@@ -319,9 +322,9 @@ function closeIn(inst, h, tgt) {
   if (h.aiMs > 0) return;
   h.aiMs = AI_REPATH_MS.melee;
   const beside = (list) => (x, y) => list.some((m) => cheb(m, { x, y }) <= 1 && (m.x !== x || m.y !== y) && standable(inst, h, m.pocket, x, y));
-  if (goToNearest(inst, h, beside([tgt]))) return;
+  if (goToNearest(inst, h, beside([tgt]), null, SURROUND.wayRound)) return;
   const others = pickTargets(inst, h).filter((m) => m !== tgt);
-  const at = others.length ? goToNearest(inst, h, beside(others)) : null;
+  const at = others.length ? goToNearest(inst, h, beside(others), null, SURROUND.wayRound) : null;
   if (at) {
     const m = others.find((o) => cheb(o, { x: at[0], y: at[1] }) <= 1);
     if (m) h.target = m.id;

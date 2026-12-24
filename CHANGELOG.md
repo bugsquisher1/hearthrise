@@ -5,6 +5,12 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.43 — 2026-12-24 (Christmas Event)
+
+**The Christmas Event gives +25% Level XP on every hunt.** It starts December 25 at 06:00 UTC and ends January 2 at 06:00 UTC, which is midnight to midnight in US Central time.
+
+**Snow lies on the ground in Havora.** It stays as long as the Christmas tree does, through January 1.
+
 ## v0.3.42 — 2026-12-24 (A Christmas Tree in Havora)
 
 **A Christmas tree stands in Hearth Square.** It is on the left side of the Hearth, with presents under it, through January 1.

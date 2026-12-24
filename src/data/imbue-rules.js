@@ -17,9 +17,9 @@
 // THE RECIPE is the row plus the levers below: `parts` of its one named part, `remains` of Remains, workPm of an Artificing hero's hour
 // (src/core/imbue.js imbueRecipe). No row holds a count or a price.
 //
-// SIZE (21 D-16, D-17, lane/designer-imbue-calls 2026-11-27). Every row is RATED imbueSteps (2) averaged over its best cell, whole at every
+// SIZE (21 D-16, D-17, lane/designer-imbue-calls 2026-11-27). Every row is RATED imbueSteps (4 since 2026-12-23, 2 when measured) averaged over its best cell, whole at every
 // Level (the consumable slice takes no ramp: src/data/power-ledger.js). A conditional row FIRES at `fire` steps on a blow its condition holds
-// on: 2 over the MEASURED share of its best cell that the condition touches, a whole number, at most IMBUE.fireMax (one tier), and that is
+// on: 2 over the MEASURED share of its best cell that the condition touches, a whole number, at most IMBUE.fireMax, and that is
 // the number its card shows. THE ROOM RULE (21 D-11): a worn imbuement takes its RATED 2 steps of the slice's room on every blow, firing
 // or not, so three fill the cap of 6 and a draught or a damage meal adds nothing on top (21 D-1's no dead buy); a firing row counts its
 // `fire` steps over its own room (src/core/imbue.js imbueRows, the clamp's room field in src/core/power-ledger.js; lane/imbue-engine).
@@ -29,6 +29,9 @@
 // stepsOf(1 + share x (that percent / the blow's - 1)) steps, a gain on a target weak to it, a whole cost on one that resists it, and on a
 // blow it does not change it waits on its room (D-22). Both read the band's contest curve like every row (D-21). Both in the engine:
 // src/core/hunt/imbue-leech.js, src/core/imbue.js leechOf, imbueRows and convertMult.
+// TWICE THE SIZE, NO FEE (owner 2026-12-23, "Build all four"). Every size below is the measured one doubled: 4 rated steps, 8 to 22 fired, 40
+// permille of Life Leech, 20 of Mana Leech, a tenth of a blow as Fire. The counts in this header and beside the rows are the measured shares, and
+// the slice's cap doubled with them (src/data/power-ledger.js consumableStepsMax 12), so three still fill it.
 // LIFE. Quality sets life, not strength (D-7): plain 20, fine 25, master 30 hunted hours (lifeRungPm 250 a rung over plain).
 //
 // v0.3.0 (21 D-12). Every row's part and best ground is on a ground v0.3.0 opens (a pack with status 'open'), so a company can make an
@@ -48,19 +51,20 @@ import { ELEMENTS } from './elements.js';
 
 export const IMBUE = Object.freeze({
   hours: 20,
-  steps: 2,
+  steps: 4,
   /* THE FIRST IMBUEMENTS (lane/hunt-drops-2, 2026-12-20; the hunt-drops design, approved by Tyler: "imbuements open from Level 15 at half
      size"): no made imbuement stands under openBand, and one under fullBand is smallPm of its size. fullBand is 40 and not 45, because the
      Fire Ward players wear today is made from a Level 40 ground's weed and keeps its whole size */
   openBand: 15,
   fullBand: 40,
   smallPm: 500,
-  /* the most a conditional row fires at on one blow: one tier of steps (04 guard 3, GEAR_STEPS.conditionalStepsMax) */
-  fireMax: 20,
+  /* the most a conditional row fires at on one blow: two tiers of steps (one until 2026-12-23, when every size doubled) */
+  fireMax: 40,
   lifeRungPm: 250,
   parts: 5,
   remains: 4,
-  feeHoursPm: 400,
+  /* the apply fee in milli-hours of wage: none (owner 2026-12-23: no fee, twice the effect). The parts and the Artificing work are the price */
+  feeHoursPm: 0,
   /* work-hours of an Artificing hero a make, in permille (09 4.3: 0.53 work-hours each for 20 hunted hours) */
   workPm: 530,
   qualities: Object.freeze(['plain', 'fine', 'master']),
@@ -79,29 +83,29 @@ const row = (r) => Object.freeze({ convert: null, leech: null, fire: null, ...r,
    Ward is the back row's and fires at 11 (2 / 0.175). Life Leech's 20 permille returns 2 steps of the front's damage taken there (it takes
    272,800 HP an hour and deals 101,300). */
 export const IMBUE_RULES = Object.freeze({
-  fire_ward: row({ name: 'Fire Ward', kind: 'ward', raises: 'defense', when: { metric: 'hit_element', eq: 'ember' }, key: 'ward_fire', fire: 11,
+  fire_ward: row({ name: 'Fire Ward', kind: 'ward', raises: 'defense', when: { metric: 'hit_element', eq: 'ember' }, key: 'ward_fire', fire: 22,
     part: 'ford_weed', best: { ground: 'krells_hold', seat: 'back' }, tip: '−{pct}% Fire damage taken' }),
-  fire_edge: row({ name: 'Fire Edge', kind: 'edge', raises: 'offense', when: null, key: 'edge_fire', convert: { element: 'ember', sharePm: 50 },
+  fire_edge: row({ name: 'Fire Edge', kind: 'edge', raises: 'offense', when: null, key: 'edge_fire', convert: { element: 'ember', sharePm: 100 },
     part: 'rake_tine', best: { ground: 'muster_barrows', seat: 'any' }, tip: '{pct}% of damage dealt as Fire' }),
-  brute_edge: row({ name: 'Brute Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'brute' }, key: 'edge_brute', fire: 5,
+  brute_edge: row({ name: 'Brute Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'brute' }, key: 'edge_brute', fire: 10,
     part: 'pike_ferrule', best: { ground: 'muster_barrows', seat: 'melee' }, tip: '+{pct}% damage vs Brutes' }),
-  life_leech: row({ name: 'Life Leech', kind: 'leech', raises: 'heal', when: null, key: 'leech_life', leech: { of: 'hp', pm: 20 },
+  life_leech: row({ name: 'Life Leech', kind: 'leech', raises: 'heal', when: null, key: 'leech_life', leech: { of: 'hp', pm: 40 },
     part: 'mudlark_hook', best: { ground: 'krells_hold', seat: 'melee' }, tip: 'Life Leech {pct}%' }),
-  mana_leech: row({ name: 'Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana', leech: { of: 'mana', pm: 10 },
+  mana_leech: row({ name: 'Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana', leech: { of: 'mana', pm: 20 },
     part: 'urn_shard', best: { ground: 'pyre_field', seat: 'mage' }, tip: 'Mana Leech {pct}%' }),
   /* THE FIRST FIVE (lane/hunt-drops-2, 2026-12-20), made on the first four grounds, each from one ground's part and best on another. MEASURED
      the same way (Lab: the played four, 6 seeds x 4 h): Wickstead's swarm takes 55% of the hammer's damage, the Glade's brutes 54% of it and
      deal 40% of what the front takes there. No early ground deals an element worth a Ward, so the first Ward answers a role. The two leeches
      are the big ones' sizes, halved by their band (imbueStepsAt) */
-  swarm_edge: row({ name: 'Swarm Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'swarm' }, key: 'edge_swarm', fire: 4,
+  swarm_edge: row({ name: 'Swarm Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'swarm' }, key: 'edge_swarm', fire: 8,
     part: 'briar_burr', best: { ground: 'wickstead', seat: 'melee' }, tip: '+{pct}% damage vs Swarms' }),
-  small_brute_edge: row({ name: 'Lesser Brute Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'brute' }, key: 'edge_brute_small', fire: 4,
+  small_brute_edge: row({ name: 'Lesser Brute Edge', kind: 'edge', raises: 'offense', when: { metric: 'target_role', eq: 'brute' }, key: 'edge_brute_small', fire: 8,
     part: 'kobold_scale', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: '+{pct}% damage vs Brutes' }),
-  brute_ward: row({ name: 'Brute Ward', kind: 'ward', raises: 'defense', when: { metric: 'target_role', eq: 'brute' }, key: 'ward_brute', fire: 5,
+  brute_ward: row({ name: 'Brute Ward', kind: 'ward', raises: 'defense', when: { metric: 'target_role', eq: 'brute' }, key: 'ward_brute', fire: 10,
     part: 'barn_wasp_sting', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: '−{pct}% damage from Brutes' }),
-  small_life_leech: row({ name: 'Lesser Life Leech', kind: 'leech', raises: 'heal', when: null, key: 'leech_life_small', leech: { of: 'hp', pm: 20 },
+  small_life_leech: row({ name: 'Lesser Life Leech', kind: 'leech', raises: 'heal', when: null, key: 'leech_life_small', leech: { of: 'hp', pm: 40 },
     part: 'culvert_bat_fang', best: { ground: 'mosslight_glade', seat: 'melee' }, tip: 'Life Leech {pct}%' }),
-  small_mana_leech: row({ name: 'Lesser Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana_small', leech: { of: 'mana', pm: 10 },
+  small_mana_leech: row({ name: 'Lesser Mana Leech', kind: 'leech', raises: 'mana', when: null, key: 'leech_mana_small', leech: { of: 'mana', pm: 20 },
     part: 'mosslight_tendril', best: { ground: 'millrace_sewer', seat: 'mage' }, tip: 'Mana Leech {pct}%' }),
 });
 

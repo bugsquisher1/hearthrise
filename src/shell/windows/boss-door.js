@@ -44,7 +44,7 @@ function drawn(det, ctx, host, on, door, html) {
 const SIDES = new WeakMap();
 const sidesOf = (cs) => { let m = SIDES.get(cs); if (!m) { m = {}; SIDES.set(cs, m); } return m; };
 
-/** Both panels for ground `v.hunt`, or under the new interface its boss's page. `v`: { hunt, party, now, pending, other, tab, out, job }. */
+/** Both panels for ground `v.hunt`, or under the new interface its boss's page. `v`: { hunt, party, now, pending, other, tab, out, job, yard }. */
 export function patchBoss(det, ctx, v) {
   const calls = !!callFromGround(v.hunt), halls = !!hallFromGround(v.hunt);
   if (uiIron(ctx.doc)) {

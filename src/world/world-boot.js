@@ -390,7 +390,7 @@ export async function bootWorld(panel, opts) {
       if (crops.length) f.props = (f.props || []).concat(crops);
       /* THE SEASON'S DECORATION (town-season.js): the Christmas tree by the Hearth, between its dates */
       const tree = opened ? season.frame(map, f.hero, now) : [];
-      if (tree.length) f.props = (f.props || []).concat(tree);
+      if (tree.length) { f.props = (f.props || []).concat(tree); f.snow = season.snow(now); }
       /* A ROUND'S FIREWORKS over Hearth Square (town-shows.js), from the server's answer */
       const round = showsView.frame(town.round(), now);
       if (round.length) f.fx = (f.fx || []).concat(round);

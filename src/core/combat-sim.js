@@ -50,7 +50,7 @@ import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { stepSwing } from './hunt/world-step.js';
 import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
-import { pullLeader } from './hunt/pull-cycle.js';
+import { pullLeader, holdPick } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
 import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
@@ -60,10 +60,10 @@ import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
-import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
+import { dangerOn, dangerDial, openDanger, riskOf, heroCount, deepestStep } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
-import { syncTalents } from './hunt/talent-rows.js';
+import { syncParty } from './hunt/road-rows.js';
 import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
 import { syncSignature } from './hunt/signature-rules.js';
@@ -100,8 +100,11 @@ const picker = (ms) => partyPick(ms.map((x) => ({ density: x.hero.density, lead:
 function planOf(ground, heroes) {
   if (trainOf(ground) || towerOf(ground) || roomOf(ground)) return null;
   const lead = heroes.find((h) => !!h && h.lead === true) || heroes[0];
-  return riskOf(lead);
+  const plan = riskOf(lead);
+  return plan && { ...plan, step: Math.min(plan.step, deepestStep(ground, plan.risk, plan.limit)) };   // a hold from past the top opens there only on Bold
 }
+/* The Depth Limit the instance froze (one number on every member: hr_hunt_instance_read `depth_limit`), read at every settle, so no world stores it. */
+const limitOf = (members) => { const m = members.find((x) => !x.left && Number.isInteger(x.hero.depthLimit)); return m ? m.hero.depthLimit : null; };
 const onPlan = (ground, members) => !!planOf(ground, (members || []).slice().sort((a, b) => (a.key < b.key ? -1 : 1)).map((m) => (m.frozen ? m.frozen.hero : m.hero) || {}));
 
 /**
@@ -115,16 +118,6 @@ const onPlan = (ground, members) => !!planOf(ground, (members || []).slice().sor
  */
 export const fightItems = (items, ground, members) => (items && ground && onPlan(ground, members) ? scaleItems(items, ground) : items);
 export const fightRows = (ground, members) => (ground ? swingRows(ground.id, huntPlayOf(ground.id), onPlan(ground, members)) : null);
-
-/* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat the party leader's hero names (hunt-spawn.js heroSetup `hold`,
-   the server's hunt_parties.hold_seat) as that member's unit, or null (the tanks take turns; that seat is not in
-   the hunt). The SAME call on the server's settle and the browser's live view (a peer's `hero` carries `hold`). */
-function holdPick(ms) {
-  const lead = ms.find((x) => x.hero.lead === true);
-  const seat = lead && Number.isInteger(lead.hero.hold) ? lead.hero.hold : null;
-  const m = seat === null ? null : ms.find((x) => x.seat === seat && Number.isInteger(x.unitId));
-  return m ? m.unitId : null;
-}
 
 /* A member's hero, as world-state wants it, from the member's server state. */
 function heroOf(m) {
@@ -161,7 +154,7 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   /* THE GEAR PART and THE SKILL PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
   u.gearPm = pipeOf(snap, 'gearPm'); u.skillGapPm = pipeOf(snap, 'skillGapPm');
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
-  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
+  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral'; u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
   if (snap.ammoSt) u.ammoSt = snap.ammoSt; else if (u.ammoSt) delete u.ammoSt;
   if (snap.temperPm) u.temperPm = snap.temperPm; else if (u.temperPm) delete u.temperPm;   // (the ammo's steps and Temper's part, off the scale)
   if (roundPm > 0) u.roundPm = roundPm; else if (u.roundPm) delete u.roundPm;   // a Tavern round's (roundPmAt), never persisted, absent with none
@@ -177,12 +170,11 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
   if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) delete u.mightPm;   // damage and healing on worn gear, the same (amount.js mightSteps)
-  syncTalents(u, m.hero, snap.level);   // THE ROADS' grants at the Level now, the same (talent-rows.js syncTalents): none with no build
   syncTraits(u, m.hero);                // THE TRAITS it wears, the same (trait-rules.js syncTraits): none while Traits are dark
   /* THE IMBUEMENTS it wears, the same (imbue.js imbuesAt: each to its run-out instant; amount.js consumable rows): none while dark */
   const imb = imbuesAt(m.hero.wornImbues, atMs);
   if (imb) u.imbues = imb; else if (u.imbues !== undefined) delete u.imbues;
-  syncSignature(u, m.hero);             // THE SIGNATURE it plays, after the Roads' reactions (signature-rules.js): none while dark
+  syncSignature(u, m.hero);             // THE SIGNATURE it plays, its reactions (signature-rules.js): none while dark
   /* A WORN SHIELD, the same (its brace takes a share off a marked monster spell: monster-spells.js, data SHIELD_BRACE). */
   if (m.shield === true) u.shieldWorn = true; else if (u.shieldWorn) delete u.shieldWorn;
   u.maxHp = Math.max(u.maxHp, m.state.playerMaxHp);
@@ -247,14 +239,13 @@ function readLevels(members, endsAt) {
   for (const m of members) Object.assign(m.hs, { endsAtLevel: endsAt, levelNow: lowest });
 }
 
-function endMember(m, why, atMs, world, out) {
-  const hs = m.hs;
-  hs.endedReason = why;
-  hs.endedAtMs = atMs;
+/* THE DEPTH A HERO LEAVES AT (1947-depth-at-the-end.sql): the world's as it ends. A death's own drop is for the hunt that goes on: the fallen, and those it sent home, leave from `stood`, the last swing's. */
+function endMember(m, why, atMs, world, out, stood) {
+  const hs = Object.assign(m.hs, { endedReason: why, endedAtMs: atMs });
+  if (dangerOn(world)) hs.leftAt = (hs.died || why === 'party_member_died') && stood ? stood : { step: world.danger, risk: world.risk };
   out.events.push(makeEvent('ended', atMs, { reason: why, ...(why === 'rule' ? { rule: hs.ruleStop } : {}), ...(why === 'runes_out' ? { ability: hs.runesOut } : {}) }));
-  /* EVERY END SENDS THE HERO HOME WHOLE (designer 2026-10-29, extending Tyler 2026-10-19's death rule): town is
-     safe and the next hunt starts fresh, so whatever ended it (a death, a leave, stamina, supplies, gold, a stop
-     rule, a party end) the hero is back with full HP. Mana is never stored: a hero enters every hunt full
+  /* EVERY END SENDS THE HERO HOME WHOLE (designer 2026-10-29, extending Tyler 2026-10-19's death rule): town is safe and the next hunt starts fresh, so whatever ended
+     it (a death, a leave, stamina, supplies, gold, a stop rule, a party end) the hero is back with full HP. Mana is never stored: a hero enters every hunt full
      (hunt-spawn.js). The settle stores this HP (accrual.js delta.hp, hr_apply clamps it to the derived max). */
   m.state.playerHp = m.state.playerMaxHp;
   if (world && m.unitId !== null) leaveHero(world, m.unitId);
@@ -381,7 +372,7 @@ export function simulateHuntInstance(inst, ctx) {
      tile, so a unit that never moves inside a window is still placed by it (the track is moves). */
   const anchor = (at) => { if (world) for (const u of world.units) if (u.alive) track.push(trackStep(u.id, u.x, u.y, at)); };
   anchor(atMs);
-  let swings = 0;
+  let swings = 0, stood = null;
   for (const m of members) {
     m.left = !!m.hs.endedReason;
     m.hs._events = out.get(m.key).events;
@@ -391,6 +382,7 @@ export function simulateHuntInstance(inst, ctx) {
     const u = world && m.unitId !== null ? world.units.find((x) => x.id === m.unitId) : null;
     if (u) syncUnit(u, m, roles0, atMs, round0);
   }
+  if (world) syncParty(world, members);
   /* A HERO WITH NO MEMBER walks out first: a session the database closed between
      settles (a kick, a leave at once — hr_hunt_close clears unit_id, not the world)
      left its unit standing, and an unowned hero would earn kills nobody is paid for. */
@@ -439,7 +431,7 @@ export function simulateHuntInstance(inst, ctx) {
     for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs);
     for (const m of members) {
       if (m.left || !(stamped.has(m) || m.hs.partyEnd)) continue;
-      if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key));
+      if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key), stood);
     }
   };
   while (atMs < toMs && members.some((m) => !m.left)) {
@@ -460,7 +452,7 @@ export function simulateHuntInstance(inst, ctx) {
     for (const m of members) {
       if (m.left || m.hs.nextSwingAtMs > atMs) continue;
       const why = endReasonAt(m.hs, atMs);
-      if (why) { endMember(m, why, atMs, world, out.get(m.key)); continue; }
+      if (why) { endMember(m, why, atMs, world, out.get(m.key), stood); continue; }
       m.hs.swingIndex += 1;
       m.hs.nextSwingAtMs = atMs + tick;
       if (m.unitId === null) {
@@ -471,7 +463,7 @@ export function simulateHuntInstance(inst, ctx) {
           /* ...and on the Danger scale at the step its plan starts at (src/core/hunt/danger.js; never on a yard, a room or the Tower), the dial
              every respawn reads below (its health is the packs' from the first); off the scale none: the ground's rows as written. */
           const plan = planOf(ctx.ground, standing.map((x) => x.hero));
-          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length, plan.risk) : null;
+          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
             { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
@@ -515,6 +507,7 @@ export function simulateHuntInstance(inst, ctx) {
       if (u) syncUnit(u, m, roles, atMs, round);
       byUnit.set(m.unitId, m);
     }
+    if (world) syncParty(world, members);
     // (2) ONE world swing for the whole instance, then what it paid each member.
     if (world) {
       const sw = world.swing;
@@ -531,8 +524,8 @@ export function simulateHuntInstance(inst, ctx) {
       world.density = densityFor(ctx.ground, world.units.filter((u) => isHero(u)).length,
         pickOf(members.filter((m) => !m.left && m.unitId !== null)));
       /* ON THE DANGER SCALE (src/core/hunt/danger.js dangerDial): the step's own pull, and its dial in place of the tier's */
-      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world), world.risk) : null;
-      if (scale) world.density = scale.pull[0];
+      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world)) : null;
+      if (scale) { world.density = scale.pull[0]; stood = { step: world.danger, risk: world.risk }; }
       /* THE LEADER'S HOLD PICK, read every swing; it takes force at the next lap boundary (pull-cycle.js), or at once
          in a world just made (every member that enters with it has joined by now). */
       world.holdNext = holdPick(members.filter((m) => !m.left && m.unitId !== null));
@@ -541,7 +534,7 @@ export function simulateHuntInstance(inst, ctx) {
       /* the floor standing's table on the Tower (read before the swing: a room cleared in it stands again only after the stair) */
       if (tw) play.monsters = towerMonsters(world.towerFloor, tw);
       const r = stepSwing(world, { atMs, swingMs: tick, rng: createRng(seedOf(ctx, 's', sw)),
-        ground, grid: ctx.grid, heroes, tier: scale, accountOf: accountHook(byUnit), ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
+        ground, grid: ctx.grid, heroes, tier: scale, accountOf: accountHook(byUnit), ...(scale ? { depthLimit: limitOf(members) } : {}), ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
         ...(typeof ctx.xpMultOf === 'function' ? { xpMultOf: ctx.xpMultOf } : {}), ...(fullPay ? {} : { xpPm: pay.xpPm }), ...(roomFall ? { room: roomFall } : {}) });
       if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;
       seen(r.events); for (const t of r.track) track.push(t);

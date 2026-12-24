@@ -119,6 +119,7 @@ export const SHELL_TEXT = Object.freeze({
   dispatching_loot: 'Applying loot rules…',
   a_tier: '{monster}, a tier {tier} {kind}.',
   weak_to: 'Weak to {weaponwords}.',
+  resists: 'Resists {weaponwords}.',
   party_full: 'Party full',
   joined_the_party: '{name} joined the party.',
   invite_sent_to: 'Invite sent to {name}.',

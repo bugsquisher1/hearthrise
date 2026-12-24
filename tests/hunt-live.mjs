@@ -100,11 +100,11 @@
 //         slime that mends its pull, and two Melee heroes that name a kind first. Browser closed: the server's commits show each (most wasp
 //         blows from range, mends landed, the wasp-first hero on a wasp). Viewed: every commit matches, every mend and wasp blow is the
 //         browser's, and a peer's kind first reaches the browser in its frozen row. Each rule's mutants: tests/hunt-core/monster-kinds.mjs.
-//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a sword alone with Turning Blow beside a tank, watched by
+//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a hammer with Turning Blow beside a tank, watched by
 //         the TANK, so the caster is the browser's frozen peer. Browser closed: the server's commits cast it and it strikes for a share of
 //         the caster's own blow; a hero under its unlock level never casts it. Viewed: every commit matches the prediction both ways (the
-//         peer's level and its largest blow reach the browser in its frozen row). Every melee weapon without a shield casts it (Tyler
-//         2026-11-16): a club at its unlock in the Thicket's full box casts it on its own rule, each cast on 3 or more, and the tank's sword
+//         peer's level and its largest blow reach the browser in its frozen row). The hammer's alone (owner
+//         2026-12-23): a club at its unlock in the Thicket's full box casts it on its own rule, each cast on 3 or more, and the tank's sword
 //         and shield with the same slot never does, both paths.
 //   LV-TANK THE TANK RUNE SPELLS, BOTH PATHS (Tyler 2026-11-19, lane/b-tank-runes): a sword and shield with Frost Slam and Shelter on the
 //         store's Plain runes in the Thicket's full box, watched by its partner (the tank is the frozen peer). Browser closed: Frost Slam
@@ -878,6 +878,9 @@ function rules(M) {
       return mi;
     });
     const boxes = [];
+    /* a monster out of his reach at two commits running (2 s apart) is queued there; one seen once is still walking round to its place (2026-12-24, the new
+       abilities: the first commit caught the eighth between two steps, and every later one found all eight beside him) */
+    let far = []; const queued = [];
     /* the holder's tiles while pocket 2's pull is on him (lane/sweep-reds-1211): since the way round (movement.js wayRound, 12-07) a
        ring pulled from its short side re-gathers while the holder re-plants, so the beside/on boxes read full either way (full sweep
        48671811780: the walled-pull mutant ESCAPED). Pulled from the roomy side he holds one tile for the whole pull; the mutant
@@ -892,10 +895,12 @@ function rules(M) {
       const on = k ? w.units.filter((u) => u.side === 'mon' && u.alive && u.target === k.id) : [];
       if (k && w.packs.indexOf(pk) === 1) stands.add(k.x + ',' + k.y);
       if (w.packs.indexOf(pk) !== 1 || on.length < 5 || on.some((u) => u.path.length)) return;
-      boxes.push(on.filter((u) => Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) <= 1).length + '/' + on.length);
+      const out = on.filter((u) => Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) > 1).map((u) => u.id);
+      queued.push(...out.filter((id) => far.includes(id))); far = out;
+      boxes.push((on.length - out.length) + '/' + on.length);
     } });
     console.log(`  LV-RING Warrens pocket 2 (index 1), a tank and a healer at density 8: the server's commits with the pull at rest on the holder held ${JSON.stringify(boxes)} beside him; ${r.verdicts.filter((x) => x.v === 'match').length} of ${r.verdicts.length} commits matched the prediction`);
-    ok('LV-RING', boxes.length >= 3 && boxes.every((b) => b.split('/')[0] === b.split('/')[1]), `browser closed: the server's commits held ${JSON.stringify(boxes)} (beside / on him) of the pull at rest on the holder, want every one beside him (none queued out of reach; at least 3 commits with 5 or more on him)`);
+    ok('LV-RING', boxes.length >= 3 && !far.length && !queued.length, `browser closed: the server's commits held ${JSON.stringify(boxes)} (beside / on him) of the pull at rest on the holder, want every one beside him (none queued out of reach at two commits running, or at the last; at least 3 commits with 5 or more on him)`);
     ok('LV-RING', stands.size === 1, `browser closed: the holder stood on ${JSON.stringify([...stands])} while pocket 2's pull was on him, want one tile (pulled from the ring's roomy side, never re-planted)`);
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     ok('LV-RING', r.verdicts.length >= 30 && bad.length === 0, `viewed: the browser's prediction of the ring's pull diverged at ${bad.length} of ${r.verdicts.length} commits`);
@@ -1867,23 +1872,23 @@ function rules(M) {
        the range castView gave, and asking on every tick never moves the prediction */
     const mi = memberOf(M, 'a', 0, 'melee', 1);
     mi.huntSession = Object.assign({}, mi.huntSession, { bag: { cooked_shrimp: { loaded: 30, left: 30, essential: true } } });
-    mi.hero = M.SPAWN.heroSetup({ weaponType: 'club', options: {}, partyRoles: ['melee'], bar: [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }] });
+    mi.hero = M.SPAWN.heroSetup({ weaponType: 'club', options: {}, partyRoles: ['melee'], bar: [{ action: { type: 'ability', id: 'crack_plate' }, conditions: [], join: 'and' }] });
     const views = [], reads = [], half = { conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 100 }, { metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and', action: { type: 'ability', id: 'turning_cut' } };
     const r = run(M, [mi], 96000, { onTick: ({ E }) => {
       const p = E.peek(), me = p && p.st.world.units.find((x) => x.id === E.selfUnit()), c = M.CV.conditionsNow(E, E.selfUnit(), half);
       if (me && c) reads.push({ pct: 100 * me.hp / me.maxHp, hp: c[0], foes: c[1] });
-      const v = M.CV.castView(E, E.selfUnit(), 'power_strike', null, 1000); if (v) views.push({ ...v, cool: M.CV.cooldownOf(E, E.selfUnit(), 'power_strike') }); } });
+      const v = M.CV.castView(E, E.selfUnit(), 'crack_plate', null, 1000); if (v) views.push({ ...v, cool: M.CV.cooldownOf(E, E.selfUnit(), 'crack_plate') }); } });
     /* the tooltip's "Current Health 86%" and "Targets in Range 1" are what the engine's own test reads */
     ok('LV-CAST', reads.length > 20 && reads.some((x) => x.pct < 95) && reads.every((x) => Math.abs(x.hp.now - x.pct) <= 1 && x.hp.held === (x.pct < 100)), 'a slot\'s condition reads another Health than the hero\'s: ' + JSON.stringify(reads.find((x) => Math.abs(x.hp.now - x.pct) > 1 || x.hp.held !== (x.pct < 100)) || reads.length));
     ok('LV-CAST', reads.every((x) => Number.isInteger(x.foes.now) && x.foes.held === (x.foes.now >= 2)), 'the targets in range do not agree with their condition: ' + JSON.stringify(reads.find((x) => x.foes.held !== (x.foes.now >= 2))));
     const felled = new Set(r.fed.events.filter((e) => e.type === 'kill').map((e) => e.t + ':' + e.atMs));
-    const all = r.fed.events.filter((e) => e.type === 'dmg' && e.ability === 'power_strike' && !e.crit);
+    const all = r.fed.events.filter((e) => e.type === 'dmg' && e.ability === 'crack_plate' && !e.crit);
     /* (a killing blow takes only the HP that was left, so it is held to the top alone) */
     const blows = all.map((e) => e.amount), whole = all.filter((e) => !felled.has(e.t + ':' + e.atMs)).map((e) => e.amount);
     const foe = views.map((v) => v.lands.foe).filter(Boolean), lo = Math.min(...foe.map((x) => x[0])), hi = Math.max(...foe.map((x) => x[1])), bad = r.verdicts.filter((x) => x.v !== 'match');
-    console.log('  LV-CAST: Power Strike says ' + lo + ' to ' + hi + ' on the monster it fights (' + (views[0] && views[0].lands.span) + ' before its armor), and landed ' + blows.join() + '; ' + bad.length + ' of ' + r.verdicts.length + ' commits off');
+    console.log('  LV-CAST: Crack Plate says ' + lo + ' to ' + hi + ' on the monster it fights (' + (views[0] && views[0].lands.span) + ' before its armor), and landed ' + blows.join() + '; ' + bad.length + ' of ' + r.verdicts.length + ' commits off');
     ok('LV-CAST', blows.length > 2 && whole.length > 0 && foe.length > 0, 'CONTROL: ' + blows.length + ' blows landed, ' + whole.length + ' of them not a kill, and ' + foe.length + ' ticks had a monster to read');
-    ok('LV-CAST', blows.every((n) => n <= hi) && whole.every((n) => n >= lo), 'a Power Strike landed outside the range the bar says, ' + lo + ' to ' + hi + ': ' + blows.join());
+    ok('LV-CAST', blows.every((n) => n <= hi) && whole.every((n) => n >= lo), 'a Crack Plate landed outside the range the bar says, ' + lo + ' to ' + hi + ': ' + blows.join());
     ok('LV-CAST', views.every((v) => v.cdMs === 6000 && v.cool === 6000 && v.mana > 0 && v.lands.span[0] < v.lands.span[1]), 'the cooldown, mana or range is not the move\'s: ' + JSON.stringify(views[0]));
     ok('LV-CAST', r.verdicts.length > 0 && bad.length === 0, bad.length + ' commit(s) did not match with the cast asked every tick: asking moved the prediction');
   }
@@ -2004,7 +2009,8 @@ function rules(M) {
        comes back to finish it, so it kills (on the stall it killed nothing in 3 h). Browser closed: the server's 16 s commits see fall backs
        that hold the wounds (a pack_reset naming `until`) and kills, and one long commit kills the same. Viewed: every commit matches the
        prediction, each held window crossing several commits. The closed-path cases and the acceptance lines are tests/hunt-core/fall-back-wounds.mjs. */
-    const SPAN = 12 * 60000;
+    /* (20 min since 2026-12-23, 12 before: the sword and shield's Stand Fast spares it some of its fall backs) */
+    const SPAN = 20 * 60000;
     const HUNT = 'wyvern_roost';
     const lone = () => {
       const mi = memberOf(M, 'a', 0, 'tank', M.DG[HUNT].entryLevel);
@@ -2378,7 +2384,7 @@ function rules(M) {
     }
   }
 
-  { // LV-AREA: A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08: "our heros some more aoe spells"; lane/b-area-set). A sword alone
+  { // LV-AREA: A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08: "our heros some more aoe spells"; lane/b-area-set). A hammer
     // with Turning Blow on its bar (a ring round the hero: each monster struck for a share of the hero's own largest blow, unlocked at a
     // level in its skill) beside a tank, WATCHED BY THE TANK: the caster is the browser's frozen peer, so its level (the unlock) and its
     // largest blow (the share) reach the prediction only through its frozen row (member.js frozenOf: lv, snap.maxHit).
@@ -2386,8 +2392,8 @@ function rules(M) {
     const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and' };
     const pair = (level) => {
       const a = memberOf(M, 'a', 0, 'tank', level), b = memberOf(M, 'b', 1, 'melee_dps', level);
-      b.equipment = { weapon: 'bronze_sword' };
-      b.hero = M.SPAWN.heroSetup({ weaponType: 'sword', options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
+      b.equipment = { weapon: 'practice_club' };
+      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_club), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       return [a, b];
     };
     ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Turning Blow is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
@@ -2404,7 +2410,7 @@ function rules(M) {
       else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Turning Blow ${cast.length} time(s) under its unlock ${row.unlock}`);
       ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `${name}: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
     }
-    // THE CLUB AND THE TANK (Tyler 2026-11-16, from Andy: "Give it to all melee that doesn't have a shield on"): a Practice Club at Melee 10,
+    // THE CLUB AND THE TANK (Turning Blow is the hammer's alone, owner 2026-12-23): a Practice Club at Melee 10,
     // its unlock, with Turning Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
     // slot, in the Thicket's full box (8 a pull), watched by the TANK (the club is the browser's frozen peer). Browser closed: the club casts
     // it and every cast strikes 2 or more; the tank never casts it. Viewed: every commit matches the prediction.
@@ -2430,14 +2436,14 @@ function rules(M) {
   }
 
   { // LV-TANK: THE TANK RUNE SPELLS, BOTH PATHS (Tyler 2026-11-19: "tanks should have rune spells that are tank spells", "Tank spells should be
-    // party only I think"; lane/b-tank-runes). A sword and shield at Melee 20 with Frost Slam (a ring that only chills) and Shelter (a shell on
+    // party only I think"; lane/b-tank-runes). A sword and shield at Melee 20 with Frost Slam (a ring that strikes and chills) and Shelter (a shell on
     // every hero near it) on the store's Plain runes, in the Thicket's full box (8 a pull), WATCHED BY ITS PARTNER: the tank is the browser's
     // frozen peer, so its level (both unlocks, the rune versions) and its runes reach the prediction only through its frozen row. Browser
-    // closed: both spells cast, every Frost Slam chills with no blow, Shelter shells both heroes. Viewed: every commit matches the prediction.
+    // closed: both spells cast, every Frost Slam strikes and chills, Shelter shells both heroes. Viewed: every commit matches the prediction.
     // ALONE (party only): the same tank, viewed by itself, casts neither on the server's commits, and every commit matches.
     const slam = M.ENGINE_ABILITIES.frost_slam, shell = M.ENGINE_ABILITIES.shelter;
-    ok('LV-TANK', slam && shell && slam.party === true && shell.party === true && slam.target === 'ring' && !slam.hitPm && shell.target === 'party' && shell.shieldPm > 0,
-      'the tank rune spells are no longer a party-only chill ring and party shell: ' + JSON.stringify([slam, shell]));
+    ok('LV-TANK', slam && shell && slam.party === true && shell.party === true && slam.target === 'ring' && slam.hitPm > 0 && shell.target === 'party' && shell.shieldPm > 0,
+      'the tank rune spells are no longer a party-only striking chill ring and party shell: ' + JSON.stringify([slam, shell]));
     const bar = [{ action: { type: 'ability', id: 'frost_slam', store: 'plain_ice_rune' }, conditions: slam.trigger || [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and' },
       { action: { type: 'ability', id: 'shelter', store: 'plain_earth_rune' }, conditions: [], join: 'and' }];
     const tankOf = (seat, partyRoles) => {
@@ -2458,7 +2464,7 @@ function rules(M) {
     const rp = run(M, pair, 96000, { viewer: { user: 'a', slot: 0 } });
     const t = look(rp, pair[1].unitId);
     console.log(`  LV-TANK beside a partner (Melee ${shell.unlock}): ${t.slams} Frost Slams, ${t.chills} chills, ${t.blows} blows; ${t.shelters} Shelters, shells on ${t.shelled} hero(es); ${rp.verdicts.length - t.off.length} of ${rp.verdicts.length} commits matched`);
-    ok('LV-TANK', t.slams >= 3 && t.chills >= t.slams && t.blows === 0, `a tank beside a partner: browser closed: ${t.slams} Frost Slams landing ${t.chills} chills and ${t.blows} blows in 96 s (want some, each chilling, none striking)`);
+    ok('LV-TANK', t.slams >= 3 && t.chills >= t.slams && t.blows >= t.slams, `a tank beside a partner: browser closed: ${t.slams} Frost Slams landing ${t.chills} chills and ${t.blows} blows in 96 s (want some, each striking and chilling)`);
     ok('LV-TANK', t.shelters >= 1 && t.shelled === 2, `a tank beside a partner: browser closed: ${t.shelters} Shelters shelled ${t.shelled} hero(es), want both`);
     ok('LV-TANK', rp.verdicts.length >= 5 && t.off.length === 0, `a tank beside a partner: viewed: ${t.off.length} of ${rp.verdicts.length} commits did not match the prediction (first at +${t.off.length ? t.off[0].t - T0 : 0} ms)`);
     const lone = into([tankOf(0, [])]);
@@ -2497,7 +2503,7 @@ const MUTANTS = [
      viewed peer is a named follow-up (HANDOFFS lane/retire-tier-chain) */
   ['a spawn reads the catalogue row (LV-ROWS)', 'src/core/hunt/pull-cycle.js', 'const row = (inst.monsters || MONSTERS)[s.monster];', 'const row = MONSTERS[s.monster];', /^LV-ROWS: \d+ monster/],
   ['the prediction never answers why a slot waits (LV-WAITS)', 'src/hunt-view/live-engine.js', 'return side ? slotTesterOf(st.world, st.where.grid, side.member, st.items, st.next) : null;', 'return null;', /^LV-WAITS: CONTROL: the prediction never read/],
-  ['the tooltip forgets the monster\'s armor and the hero\'s stance (LV-CAST)', 'src/hunt-view/cast-view.js', '  return r.dmg + (r.absorbed || 0);', '  return 3 * r.dmg;', /^LV-CAST: a Power Strike landed outside/],
+  ['the tooltip forgets the monster\'s armor and the hero\'s stance (LV-CAST)', 'src/hunt-view/cast-view.js', '  return r.dmg + (r.absorbed || 0);', '  return 3 * r.dmg;', /^LV-CAST: a Crack Plate landed outside/],
   ['the tooltip\'s blow lands on the real monster (LV-CAST)', 'src/hunt-view/cast-view.js', 'b = Object.assign(structuredClone(foe), { hp: 1e9, maxHp: 1e9 });', 'b = foe;', /^LV-CAST/],
   ['the tooltip\'s current value is a step off (LV-CAST)', 'src/hunt-view/cast-view.js', '  let [lo, hi] = range;', '  let [lo, hi] = [range[0], range[1] / 2];', /^LV-CAST: a slot's condition reads/],
   ['asking why a slot waits moves the prediction (LV-WAITS)', 'src/hunt-view/live-engine.js', '    const t = testSlot(inst, u, h, slot, atMs);\n', '    const t = testSlot(inst, u, h, slot, atMs);\n    u.mana -= 1;\n', /^LV-WAITS: \d+ commit/],
@@ -2555,8 +2561,8 @@ const MUTANTS = [
   ['a pack opens with every cast at once (LV-STAGGER)', 'src/core/hunt/monster-spells.js', '    if (!u.spellCds) u.spellCds = firstCasts(sc, list, mrow);', '    if (!u.spellCds) u.spellCds = {};', /^LV-STAGGER: browser closed: \d+ casters/],
   ['every caster waits the same, the wait is not drawn (LV-STAGGER)', 'src/core/hunt/monster-spells.js', 'const wait = steps > 0 ? sc.rng.int(0, steps) * sc.dtMs : 0;', 'const wait = steps > 0 ? Math.floor(steps / 2) * sc.dtMs : 0;', /^LV-STAGGER: browser closed: \d+ casters/],
   ['a frozen peer row drops the levels its abilities read (LV-AREA)', 'src/core/member.js', '  for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);\n', '', /^LV-AREA: at its unlock: viewed/],
-  ["Turning Blow a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a club at Melee \d+: browser closed/],
-  ["Turning Blow the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a sword and shield: browser closed/],
+  ["Turning Blow a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a club at Melee \d+: browser closed/],
+  ["Turning Blow the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a sword and shield: browser closed/],
   ['an ability casts under its unlock (LV-AREA)', 'src/core/hunt/abilities.js', "    if (row.unlock && h.skills && skillLevel(h, row) < row.unlock) return { why: 'level' };\n", '', /^LV-AREA: under its unlock: browser closed/],
   ['a frozen peer row drops its kind first (LV-KINDS)', 'src/core/member.js', '    shield: m.shield === true, hero: m.hero, session, lv, shots };',
     '    shield: m.shield === true, hero: Object.assign({}, m.hero, { settings: m.hero.settings && Object.assign({}, m.hero.settings, { tkind: undefined }) }), session, lv, shots };', /^LV-KINDS: viewed/],

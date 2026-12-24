@@ -562,7 +562,7 @@ async function footRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
-/* EI-9 A RARE OPEN ON THE REPORT DURING A HUNT (review 2026-12-23 H76, H78): a tank in a bronze helm finds a hat, then the same hat is on its way to a bare head */
+/* EI-9 A RARE OPEN ON THE REPORT DURING A HUNT (review 2026-12-23 H76, H78): a tank in an iron helm (a bronze one is under the hat's Rare item Levels) finds a hat, then the same hat is on its way to a bare head */
 const HAT = '66666666-6666-4666-8666-666666666666';
 const hatFound = (helmet) => (e) => {
   e.equipment = Object.assign({ weapon: 'bronze_sword', shield: 'bronze_shield' }, helmet ? { helmet } : null);
@@ -570,7 +570,7 @@ const hatFound = (helmet) => (e) => {
     session: e.hunt.session_id, at_ms: Date.now(), worn: null, escrow: null, sell: 10, give: null, given: null }] };
 };
 async function findRule({ fails, open, shot }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: hatFound('bronze_helm') }), say = (q) => text(o.page, HS + q);
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: hatFound('iron_helm') }), say = (q) => text(o.page, HS + q);
   const box = (q, words) => o.page.$eval(HS + q, (e, inner) => { let b = e.getBoundingClientRect(); if (inner) { const r = document.createRange(); r.selectNodeContents(e); b = r.getBoundingClientRect(); } return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }, !!words);
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const s = document.querySelector(w + '.rp-shelf [data-hs-act="rare-show"]'); if (s) s.click(); const b = document.querySelector(w + '.rr-wear'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) fails.push('EI-9 a Rare found in a hunt offers no Equip on its report');
   else {
@@ -943,10 +943,11 @@ async function askRule({ fails, open }) {
 }
 
 /* EI-24 UPGRADES WITHOUT LEAVING THE HUNT (played 2026-12-23): Welcome Back is this report, so the return card's press stands in its foot. It puts on what the hunt
-   allows and nobody leaves; what the hunt refuses is named; the press that leaves for it comes only once the rest is on, and asks first at a Depth to lose */
+   allows and nobody leaves; what the hunt refuses is named; the press that leaves for it comes only once the rest is on, and asks first at a Depth to lose. An archer: a role is dressed in its own
+   armor weight, so only a bow wants the Leather Body over the plate */
 async function gearRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => {
-    Object.assign(e, { equipment: { weapon: 'bronze_sword', body: 'bronze_platebody' }, inventory: { copper_ring: 1, leather_body: 1 }, tally: { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] },
+    Object.assign(e, { equipment: { weapon: 'practice_bow', body: 'bronze_platebody' }, inventory: { copper_ring: 1, leather_body: 1 }, tally: { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] },
       danger: { risk: 'steady', held: { mill_cellar: 150 }, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 0, step: 150, cool: 0 } } });
     delete e.party;
   }, residue: { awaySeen: { s: '5d1c0f2e-0000-4000-8000-000000000001', at: 1760702400000 - 7200000, lv: 7, xp: 0 } } });
@@ -964,7 +965,7 @@ async function gearRule({ fails, open, shot }) {
     await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute.');
     const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
     if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-24 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
-    Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'bronze_sword', body: 'bronze_platebody', ring1: 'copper_ring' } });
+    Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'practice_bow', body: 'bronze_platebody', ring1: 'copper_ring' } });
     await pushEnvelope(o.page, o.s);
     await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute.');
     await o.page.waitForTimeout(500);
@@ -1130,7 +1131,7 @@ const MUTANTS = [
   ['EI-20 a worn piece\'s name is cut at two lines', 'src/styles/report.css', '.rr-worn b { display: block;', '.rr-worn b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;'],
   ['EI-20 one long name drops its own hero\'s verdict', 'src/styles/report.css', 'grid-template: subgrid / minmax(0, 1fr); }', 'grid-template: auto auto 1fr / minmax(0, 1fr); }'],
   ['EI-20 the label keeps its line beside a long name', 'src/styles/report.css', '.rr-facts.is-tall .rr-worn small { display: none; }', '.rr-facts.is-tall .rr-worn small { }'],
-  ['EI-20 the changes give up no line for a long name', 'src/shell/windows/report-stage.js', 'TALL_PX ? 1 : 0] - tall, cut', 'TALL_PX ? 1 : 0], cut'],
+  ['EI-20 the changes give up no line for a long name', 'src/shell/windows/report-stage.js', 'most - tall); else', 'most); else'],
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 the next Cache is looked for in one bag', 'src/shell/windows/cache.js', 'all = slotFor(shell) === null ? [cs] : heroes', 'all = [cs]'],
   ['EI-10 every Cache is opened for the hero on screen', 'src/shell/windows/cache.js', '? { ...ctx, character: o } : ctx;', '? ctx : ctx;'],

@@ -39,7 +39,7 @@
 //        On a desktop (1440x900, the same audit): on every tab no head or cell wraps or runs past its column ("1 Fire
 //        rune" stood on two lines); every locked row names what it needs under its name and an open one names nothing,
 //        from the server's discipline and skills: a Shield hero's Hunter's Mark needs its weapons, a Sword hero at
-//        Melee 9 sees Turning Blow need "Melee 10", and at the server's Melee 10 it opens
+//        Melee 9 sees Cross Cut need "Melee 10", and at the server's Melee 10 it opens
 //   PH-2 HUNT DETAILS IS A TOGGLE, THE ANALYZER CLOSES, AND NEITHER TRAPS THE HUNT BAR (844x390, 667x375):
 //        Hunt details shows the analyzer (pressed) and a second press hides it; the analyzer has its own close;
 //        open, it never crosses the hunt bar or the action bar; closed stays closed after a reload, open comes
@@ -205,6 +205,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB, tradeJobsFixture, quotesAnswer, waitWin } from './_client-harness.mjs';
 import { RING_WORDS, RING_WORDS_WIDEST } from './_bar-probes.mjs';
+import { talentsAt } from './_talents.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
@@ -1230,7 +1231,7 @@ async function groundPage(page, tag, fails, floor) {
   if (f.over) fails.push('PH-25 [' + tag + '] the card takes room in the ground\'s sheet');
   if (!f.enter || !f.back) fails.push('PH-25 [' + tag + '] on a ground\'s page Enter ' + f.enter + ', the way back ' + f.back);
   /* The line beside Enter gets the foot's width, on its own row, as a refusal does (a tier's words stood a word or two a line in 100 px, 2026-11-05). */
-  const why = await page.evaluate(() => { const p = document.querySelector('.hw-enter-why'), foot = document.querySelector('.hw-hd-foot'), was = p.textContent; p.textContent = 'Dangerous: more monsters at once, and they hit harder.'; const out = { w: p.getBoundingClientRect().width, foot: foot.clientWidth }; p.textContent = was; return out; });
+  const why = await page.evaluate(() => { const p = document.querySelector('.hw-enter-why'), foot = document.querySelector('.hw-hd-foot'), was = p.textContent, up = [p.parentElement, p.closest('.hw-enter-holds')], shut = up.map((e) => e.hidden); up.forEach((e) => { e.hidden = false; }); p.textContent = 'Dangerous: more monsters at once, and they hit harder.'; const out = { w: p.getBoundingClientRect().width, foot: foot.clientWidth }; p.textContent = was; up.forEach((e, i) => { e.hidden = shut[i]; }); return out; });
   if (why.w < why.foot * 0.8) fails.push('PH-25 [' + tag + '] the line beside Enter has ' + Math.round(why.w) + ' px of the foot\'s ' + why.foot);
   if (!(f.end > 0)) { fails.push('PH-25 [' + tag + '] CONTROL: the page does not scroll'); return; }
   await page.evaluate(() => { const s = document.querySelector('.hw-hd-page'); s.scrollTop = s.scrollHeight; });
@@ -2713,20 +2714,20 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       else { await configureTownFits(o.page, tag, fails); await shot(o.page, 'configure-town-' + tag); }
       await done(o, tag + ' in town');
     }
-    if (run('configure')) { // PH-1 on a desktop: the fixture's Shield hero, then a Sword hero at the server's Melee one under Turning Blow's level and at it
+    if (run('configure')) { // PH-1 on a desktop: the fixture's Shield hero, then a Sword hero at the server's Melee one under Cross Cut's level and at it
       const desk = { width: 1440, height: 900 }, tag = tagOf(desk);
       const o = await open(desk, HUNT);
       if (!o.up) fails.push('PH-1 [' + tag + '] the hunt did not mount');
       else { await configureDesk(o.page, tag, fails, HUNT.hunt_settings.discipline); await shot(o.page, 'configure-spells-' + tag); }
       await done(o, tag);
-      const lvl = ABILITIES.turning_cut.unlock;
+      const lvl = ABILITIES.cross_cut.unlock;
       for (const [lv, need] of [[lvl - 1, 'Melee ' + lvl], [lvl, '']]) {
         const sword = await open(desk, HUNT, (env) => { env.hunt_settings.discipline = 'sword'; env.hunt_settings.role = 'melee_dps'; env.skills = Object.assign({}, env.skills, { melee: { xp: 0, level: lv } }); });
         const at = tag + ' Melee ' + lv;
         if (!sword.up) { fails.push('PH-1 [' + at + '] the hunt did not mount'); await sword.ctx.close(); continue; }
         const rows = await configureDesk(sword.page, at, fails, 'sword');
-        const cut = (rows || []).find((r) => r.id === 'turning_cut');
-        if (!cut || cut.locked !== !!need || cut.need !== need) fails.push('PH-1 [' + at + '] a Sword hero at the server\'s Melee ' + lv + ' sees Turning Blow ' + JSON.stringify(cut) + ' (want ' + (need ? 'locked, needing "' + need + '"' : 'open') + ')');
+        const cut = (rows || []).find((r) => r.id === 'cross_cut');
+        if (!cut || cut.locked !== !!need || cut.need !== need) fails.push('PH-1 [' + at + '] a Sword hero at the server\'s Melee ' + lv + ' sees Cross Cut ' + JSON.stringify(cut) + ' (want ' + (need ? 'locked, needing "' + need + '"' : 'open') + ')');
         await done(sword, at);
       }
     }
@@ -3080,7 +3081,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     /* PH-46..48 in town: a long bag, the Shop's gear and tools, and the server offering the Faction and Talents tabs */
     const townFull = (env) => { longBag(env); env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: null, active_id: null });
-      env.factions = { standing: {}, pieces: [], can_join: true }; env.talents = { live: true, nodes: {} }; };
+      env.factions = { standing: {}, pieces: [], can_join: true }; env.talents = talentsAt(env.level && env.level.level || 20, 'sword'); };
     for (const vp of run('phonefix') ? [{ width: 750, height: 342 }, { width: 667, height: 375 }, { width: 844, height: 390 }] : []) {
       const tag = tagOf(vp);
       for (const [step, name] of [[townPick, 'town-pick'], [shopAnswer, 'shop-answer'], [characterTabs, 'character-tabs']]) {
@@ -3560,7 +3561,7 @@ const MUTANTS = [
      over the World, the row pushes every sheet in town 50 px down */
   ['PH-25 the place\'s row is back over the World', 'src/app/world-pane.js', '  if (placeSlot) placeSlot.replaceChildren(chrome);\n', ''],
   ['PH-25 a ground\'s page has no way back in the sheet\'s head','src/shell/windows/hunts.js', "renderHunts.inner = (ctx, body) => (ctx.isPhone() && body.querySelector('.is-paged') ? 'back' : null);", 'renderHunts.inner = () => null;'],
-  ['PH-25 the line beside Enter stands in a column', 'src/styles/windows.css', ".hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }", ".hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; order: -1; }"],
+  ['PH-25 the line beside Enter stands in a column', 'src/styles/windows.css', ".hw-enter-holds:not([hidden]) { flex: 1 0 100%;", ".hw-enter-holds:not([hidden]) { flex: 0 0 120px;"],
   ['PH-25 mid-hunt the way back is off', 'src/shell/window-head.js', "  attr(back, 'hidden', !(inner || to));", "  attr(back, 'hidden', true);"],
   ['PH-26 the switch\'s span widens the fold and the close', 'src/styles/hunt.css', '  .ha-analyzer .ha-scope { grid-area: 2 / 1 / 3 / -1; justify-self: end; margin-bottom: 0; }\n', '  .ha-analyzer .ha-scope { grid-area: 2 / 2 / 3 / 4; justify-self: end; margin-bottom: 0; }\n'],
   ['PH-26 the panel is too narrow for its tabs', 'src/styles/hunt.css', 'column-gap: 2px; width: min(376px, calc(100vw - 232px));', 'column-gap: 2px; width: 300px;'],

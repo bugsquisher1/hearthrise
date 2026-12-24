@@ -46,7 +46,7 @@ import { BLESSING } from './blessings.js';
 import { BOSS_CALLS } from './boss-calls.js';
 import { RECRUITS } from './recruits.js';
 import { TALENT_RESET } from './talent-reset.js';
-import { TALENT_RULES } from './talents.js';
+import { ROAD_RULES } from './roads.js';
 import { TEMPER_STEPS } from './temper.js';
 import { TOWER_RULES } from './tower.js';
 import { TRAINING_RULES } from './training.js';
@@ -95,8 +95,8 @@ export const TOWN_CRIERS = Object.freeze([
     tip('familiar', 12),
     /* the hero */
     tip('swap', 2, { win: 'inventory' }),
-    tip('auto_talents', TALENT_RULES.opensAt, { win: 'talents' }),
-    tip('free_talents', TALENT_RULES.opensAt, { below: TALENT_RESET.freeUntilLevel, win: 'talents' }),
+    tip('auto_talents', ROAD_RULES.opensAt, { win: 'talents' }),
+    tip('free_talents', ROAD_RULES.opensAt, { below: TALENT_RESET.freeUntilLevel, win: 'talents' }),
     /* loot and the town */
     tip('no_rare', RECRUITS.atLevel),
     tip('remains', 2, { at: 'hearth' }),

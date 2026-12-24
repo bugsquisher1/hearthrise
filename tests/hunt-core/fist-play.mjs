@@ -38,7 +38,7 @@ const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'obj
 function play(X, roles, o) {
   const P = X.P, ids = new Set(), events = [];
   const slot = (id, conds) => ({ id: 'd_' + id, action: { type: 'ability', id }, conditions: conds || [], join: 'and' });
-  const fistBar = () => [slot('ice_hands'), slot('power_strike'), slot('mend', [{ metric: 'self_hp_pct', op: 'lt', value: 50 }])];
+  const fistBar = () => [slot('ice_hands'), slot('power_strike')];
   const r = P.run(GLADE, L, roles, { spanMs: o.spanMs || HOUR / 4, secret: o.secret || '-4611686018427387904', windowMs: o.windowMs || 600000,
     equipment: (role, seat) => (seat === o.fistSeat ? { ...FIST_SET } : P.kitFor(L, role)),
     ...(o.start ? { start: o.start } : {}), xpFrac: true,
@@ -68,8 +68,8 @@ const cases = {
     const bad = AD.validate().concat(HR.validate());
     if (bad.length) return 'with the sample live the tables refuse it: ' + bad.join('; ');
     const list = AD.disciplineAbilities('fists');
-    for (const want of ['power_strike', 'fire_hands', 'ice_hands', 'poison_hands', 'fire_palm', 'ice_palm', 'poison_palm', 'mend']) if (!list.includes(want)) return 'the fist list lacks ' + want + ': ' + list;
-    if (list.some((id) => AD.ABILITIES[id].target !== 'enemy' && id !== 'mend')) return 'a fist ability strikes more than one target: ' + list;
+    for (const want of ['power_strike', 'fire_hands', 'ice_hands', 'poison_hands', 'fire_palm', 'ice_palm', 'poison_palm']) if (!list.includes(want)) return 'the fist list lacks ' + want + ': ' + list;
+    if (list.some((id) => AD.ABILITIES[id].target !== 'enemy')) return 'a fist ability strikes more than one target: ' + list;
     for (const id of ['practice_wraps', 'sluicers_knuckles']) {
       const it = ITEMS[id];
       if (!it || HR.wornRoleKey({ weapon: id }, ITEMS) !== 'fists' || HR.roleForWeapon('fists') !== 'melee_dps' || it.twoHanded !== true) return id + ' does not play the fist list as a Melee seat';
@@ -78,7 +78,7 @@ const cases = {
       const r = AD.ABILITIES[id];
       if (AD.abilitySkill(r) !== 'magic' || AD.ownHitSkill(r) !== null || r.weakPm !== 500) return id + ' does not name Magic as its own skill with half a weakness';
     }
-    return AD.ownHitSkill(AD.ABILITIES.power_strike) === undefined && AD.ownHitSkill(AD.ABILITIES.mend) === undefined ? null : 'a row with no own skill reads one';
+    return AD.ownHitSkill(AD.ABILITIES.power_strike) === undefined ? null : 'a row with no own skill reads one';
   },
   'both-paths': (X) => {
     for (const [roles, fistSeat] of [[['melee_dps'], 0], [['tank', 'healer', 'mage', 'melee_dps'], 3]]) {

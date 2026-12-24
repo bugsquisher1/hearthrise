@@ -1,0 +1,31 @@
+// analyze A.jsonl: Traits by weapon type; Talents; imbuements
+import {readFileSync,writeFileSync} from 'fs';
+const R='/tmp/w/m40/src/';const {TRAITS}=await import(R+'data/gear-steps.js');const TD=await import(R+'data/talents.js');const G=await import(R+'data/hunt-grounds.js');const T=await import(R+'core/talents.js');
+const rows=((process.argv[2]||'./A.jsonl').split(',').map(f=>readFileSync(f,'utf8').trim()).join('\n')).split('\n').filter(Boolean).map(l=>JSON.parse(l)).filter(o=>!o.err&&o.F&&o.F.length===4);
+const mode=process.argv[3]||'traits';const W=['tank','sword','hammer','axes','bow','crossbow','mage','healer'];
+const DISC={tank:'shield',sword:'sword',hammer:'club',axes:'dual_axe',bow:'ranged',crossbow:'ranged',mage:'destruction',healer:'restoration'};
+const acc={};const add=(k,n,h,g)=>{const a=acc[k]||(acc[k]={n:0,h:0,by:{}});a.n+=n;a.h+=h;const b=a.by[g]||(a.by[g]=[0,0]);b[0]+=n;b[1]+=h;};
+const pct=(x)=>x===null||x===undefined?'  - ':(x*100).toFixed(x<0.0995?1:0).padStart(4);
+if(mode==='traits'){for(const o of rows)o.F.forEach((f,i)=>{for(const [k,v] of Object.entries(f))if(k.startsWith('T:')){add(k.slice(2)+'|'+o.seats[i]+'|'+o.risk+'|'+o.bar,v[2],v[3],o.g);}});
+ const get=(t,w,r,b)=>{let n=0,h=0;const by={};for(const rr of r?[r]:['steady','bold'])for(const bb of b?[b]:['def','full']){const a=acc[`${t}|${w}|${rr}|${bb}`];if(!a)continue;for(const [g,[x,y]] of Object.entries(a.by)){const q=by[g]||(by[g]=[0,0]);q[0]+=x;q[1]+=y;}}
+   const s=Object.values(by).filter(q=>q[0]>0).map(q=>q[1]/q[0]);return s.length?s.reduce((a,b)=>a+b,0)/s.length:null;};
+ const out=[];for(const [id,t] of Object.entries(TRAITS)){const open=!!G.OPEN_GROUNDS[t.source];const r={id,open,slot:t.slot,raises:t.raises,seat:t.best.seat,tip:t.tip,steady:{},bold:{},def:{},all:{}};for(const w of W){r.steady[w]=get(id,w,'steady','def');r.bold[w]=get(id,w,'bold','def');r.all[w]=get(id,w,null,null);}out.push(r);}
+ writeFileSync('./traits.json',JSON.stringify(out));
+ console.log('share of the hero\'s own damage/healing/damage taken, default bars, Steady/Bold');console.log(''.padEnd(24)+W.map(w=>w.padStart(10)).join(''));
+ for(const r of out.sort((a,b)=>a.seat<b.seat?-1:1))console.log((r.id+(r.open?'':'*')).padEnd(24)+W.map(w=>(r.steady[w]===null?'-':(pct(r.steady[w]).trim()+'/'+pct(r.bold[w]).trim())).padStart(10)).join('')+'  '+r.seat+' '+r.slot);}
+if(mode==='talents'){const hrs={};
+ // nodes
+ const list=[];for(const [id,n] of Object.entries(TD.NODE_INDEX)){if(n.kind==='waystone')list.push({id,n:n.n,tip:n.tip,country:n.country,fx:n.effects,b:null});if(n.kind==='vow'){const vs=Object.keys(TD.NODE_INDEX).filter(k=>TD.NODE_INDEX[k].kind==='vow'&&TD.NODE_INDEX[k].country===n.country);list.push({id,n:n.n,tip:n.tip,country:n.country,fx:n.effects,vk:vs.indexOf(id),vn:vs.length});}
+  if(n.kind==='crossroads')n.options.forEach((o,i)=>list.push({id:id+':'+o.id,n:o.n,tip:o.tip,country:n.country,fx:o.effects,ok:i,on:n.options.length}));}
+ const keyOf=(e)=>{if(e.kind==='react')return ['R:'+e.id+':'+e.do+(e.move?'.'+e.move:'')];if(e.kind==='step')return e.when?['W:'+e.key]:null;if(e.kind==='heal_in')return ['H:'+(e.scope==='warded'?'warded':e.when||'always')];
+  if(e.kind==='unit')return [e.noSwitch?'U:noSwitch':e.guardPm?'U:guard':'U:still'];
+  if(e.kind==='mod'){const o=[];const M=e.move;for(const [f,k] of Object.entries({nearFallPm:'nearFallPm',notNearFallPm:'notNearFallPm',onWindupPm:'onWindupPm',backPm:'backPm',frontPm:'frontPm',selfPm:'selfPm',othersPm:'othersPm',tankPm:'tankPm',alsoPm:'also',cleanse:'cleanse',manaToHealedPm:'manaToHealed',overShieldPm:'overShield',manaOnCastPm:'manaOnCast',manaBackNearPm:'manaBackNear',refund:'refund',extra:'extra',range:'range'}))if(e[f]!==undefined)o.push('O:'+M+'.'+k);if(e.also)o.push('O:'+M+'.also.'+e.also);if(e.maxHits>0)o.push('A:'+M+'.overBaseMax');if(e.maxHits<0)o.push('cast:'+M);if(e.r||e.side||e.radius>0)o.push('A:'+M+'.beyondBase');if(e.holdAll)o.push('U:tauntFull');if(e.pick)o.push('A:'+M+'.oneOfMany');if(e.solo)o.push('solo');if(!o.length)o.push('cast:'+M);return o;}return null;};
+ const res=[];for(const L of list){const r={id:L.id,n:L.n,tip:L.tip,country:L.country,w:{}};for(const w of W){if(L.country!=='hearth'&&L.country!==DISC[w])continue;for(const bar of ['def','full'])for(const risk of ['steady','bold','hall','tower','catacomb']){let h=0;const c={};for(const o of rows){if(o.bar!==bar||o.risk!==risk)continue;const i=o.seats.indexOf(w);if(i<0)continue;if(L.ok!==undefined&&o.build%L.on!==L.ok)continue;if(L.vk!==undefined&&o.build%L.vn!==L.vk)continue;h+=o.playedMs&&o.place?o.playedMs/3600000:o.h;
+    for(const e of L.fx){const ks=keyOf(e);for(const k of ks||[]){const d=c[k]||(c[k]={n:0,h:0,hw:0,w:0});if(k==='solo')continue;if(k.startsWith('R:')){d.n+=o.F[i][k]?o.F[i][k][0]:0;d.h+=o.F[i][k+'=did']?o.F[i][k+'=did'][0]:0;}else{const kk=k.startsWith('cast:*')?Object.keys(o.F[i]).filter(q=>q.startsWith('cast:')):k.startsWith('O:*')?Object.keys(o.F[i]).filter(q=>q.startsWith('O:')&&q.endsWith('.'+k.split('.')[1])):(/^A:(shelter|protective_ward)\.oneOfMany$/.test(k))?['cast:'+k.slice(2).split('.')[0]]:[k];for(const q of kk){const v=o.F[i][q];if(v){d.n+=v[0];d.h+=v[1];d.w+=v[2];d.hw+=v[3];}}}}}}
+   r.w[w+'|'+bar+'|'+risk]={h,c};}}res.push(r);}
+ writeFileSync('./talents.json',JSON.stringify(res));
+ const f=(x)=>x>=10?Math.round(x):x.toFixed(1);
+ for(const r of res){const s=[];for(const [k,{h,c}] of Object.entries(r.w)){const q=Object.entries(c).map(([kk,d])=>kk.startsWith('W:')||kk.startsWith('O:')&&!kk.includes('also.')?`${pct(d.w?d.hw/d.w:d.n?d.h/d.n:0).trim()}%of${f(d.n/h)}`:kk==='solo'?'solo':`${f(d.h/h)}/h`).join(',');if(!h){s.push(k+':?');continue;}s.push(k.replace('|steady',' S').replace('|bold',' B').replace('|def',' d').replace('|full',' f')+':'+(q||'always'));}
+  console.log(r.id,'|',r.n,'|',r.tip,'\n     ',s.join('  '));}}
+if(mode==='imbues'){for(const o of rows)o.F.forEach((f,i)=>{for(const [k,v] of Object.entries(f))if(k.startsWith('I:')&&!k.endsWith(':back'))add(k.slice(2)+'|'+o.seats[i],v[2],v[3],o.g);});
+ const ks=[...new Set(Object.keys(acc).map(k=>k.split('|')[0]))].filter(k=>Object.entries(acc).some(([q,a])=>q.startsWith(k+'|')&&a.h>0));for(const k of ks)console.log(k.padEnd(28)+W.map(w=>{const a=acc[k+'|'+w];return (a?pct(a.h/a.n):'-').padStart(9)}).join(''));}

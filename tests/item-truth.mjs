@@ -69,6 +69,10 @@ const kit = (M, seat, level, over) => ({
   bag: (role, s) => (s === seat && over.ammo ? { [over.ammo]: { loaded: 500000 } } : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {}),
 });
 
+/* A HERO THAT CASTS NOTHING (2026-12-23: each weapon type has its own abilities, and the sword's Lunge and the hammer's Crack Plate raise its
+   plain blows too). A bar with no ability plays the weapon's own, so seat 1 holds `own`, waiting for 1% health */
+const plainBar = (M, hunt, own) => (role, s) => M.P.refBar(hunt).concat(s === 1 ? [{ id: 't_never', action: { type: 'ability', id: own }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and' }] : []);
+
 const RULES = {
   /* a weapon's damage number moves no blow on an open ground (its item Level does), so its row names the old arenas where it counts */
   'IT-6': (M) => {
@@ -98,7 +102,7 @@ const RULES = {
   },
   'IT-2': (M) => {
     const line = M.BM.statLines('bramble_blade').find((s) => s.key === 'bane.plant');
-    const at = (weapon) => hits(M, 'mosslight_glade', 25, 1, kit(M, 1, 25, { weapon }));
+    const at = (weapon) => hits(M, 'mosslight_glade', 25, 1, { ...kit(M, 1, 25, { weapon }), bar: plainBar(M, 'mosslight_glade', 'reprisal'), spanMs: 10800000 });
     const plain = at('iron_sword'), bane = at('bramble_blade'), plant = (k) => M.MONSTERS[k].class === 'plant' || M.MONSTERS[k].family === 'plant' || /vine/.test(k);
     const on = more(plain, bane, plant), off = more(plain, bane, (k) => !plant(k));
     if (!line || on === null || off === null) return 'CONTROL: no bane line, or too few hits on plants (' + pct(on) + ') and on others (' + pct(off) + ')';
@@ -106,20 +110,23 @@ const RULES = {
     return Math.abs(on - off - line.value) > NEAR ? 'the Bramble Blade\'s card says ' + line.text + ' and it lands ' + pct(on - off) + ' more on a plant' : null;
   },
   'IT-3': (M) => {
-    const hunt = 'mosslight_glade', at = (weapon) => hits(M, hunt, 25, 1, kit(M, 1, 25, { weapon }));
-    const sword = at('iron_sword'), hammer = at('iron_warhammer'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
+    const hunt = 'mosslight_glade';
+    const at = (weapon, own) => hits(M, hunt, 25, 1, { ...kit(M, 1, 25, { weapon }), bar: plainBar(M, hunt, own), spanMs: 10800000 });
+    const sword = at('iron_sword', 'reprisal'), hammer = at('iron_warhammer', 'dig_in'), axe = at('iron_hatchets', 'red_harvest'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
     const bad = [];
     let read = 0;
-    const same = more(sword, hammer, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer'); });
-    for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword]]) {
+    for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword], ['axe', sword, axe]]) {
+      const same = more(lo, hi, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer' && w.weapon !== 'axe'); });
       const kinds = Object.keys(lo).filter((k) => said(k) && said(k).weapon === weapon);
-      const got = more(lo, hi, (k) => kinds.includes(k));
-      if (got === null) continue;
+      const lands = more(lo, hi, (k) => kinds.includes(k));
+      if (lands === null || same === null) continue;
       read += 1;
-      const want = said(kinds[0]).damagePct / 100;
-      if (Math.abs(got - want) > NEAR + Math.abs(same || 0)) bad.push('the page says ' + weapon + 's land ' + pct(want) + ' more, they land ' + pct(got));
+      /* against what the same two weapons do to a monster weak to neither (the two weapon types' plain blows are not the same size), over three
+         hours: a hit rolls from 1 to its top, so 7% needs the count, and 5% is what is left of the dice */
+      const got = (1 + lands) / (1 + same) - 1, want = said(kinds[0]).damagePct / 100;
+      if (Math.abs(got - want) > NEAR + 0.05) bad.push('the page says ' + weapon + 's land ' + pct(want) + ' more, they land ' + pct(got));
     }
-    return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword or a hammer');
+    return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword, a hammer or an axe');
   },
   'IT-4': (M) => {
     /* a basic hit there rolls 1 to its top, so a mean needs too many: the same 700 fights with and without the thing, every hero wearing it, and
@@ -187,7 +194,7 @@ const MUTANTS = [
   { name: 'the scale reads no ammo again', rule: 'IT-1', edits: [[A, '+ (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);', '+ mightSteps(source);']] },
   { name: 'the card says the old bane', rule: 'IT-2', edits: [['src/core/upgrade-pick.js', 'export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));', 'export const banePctOf = (mult) => Math.round((mult - 1) * 100);']] },
   { name: 'bane adds nothing', rule: 'IT-2', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
-  { name: 'the page says the old weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;']] },
+  { name: 'the page says three times the weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage)', 'damagePct: 3 * pctOf(WEAKNESS_BONUS.damage)']] },
   { name: 'the Hall reads no Trait or Temper again', rule: 'IT-4', edits: [[D, '  if (by) { const at', '  if (false) { const at']] },
   { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
   { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(level) / refHealth(scaleRow(g).refLevel))', '1']] },

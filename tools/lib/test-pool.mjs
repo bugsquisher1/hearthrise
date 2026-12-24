@@ -127,8 +127,8 @@ export function killTree(child) {
 const TAIL = 256 * 1024;
 const live = new Set();
 let hooked = false;
-/** Runs `node <argv>` in `cwd` with `env`; resolves { status (null on a timeout), timedOut, ms, out (stdout then stderr, their tails) }. */
-export function runNode(argv, { cwd, env, timeoutMs = 15 * 60000 } = {}) {
+/** Runs `node <argv>` (or another `file`) in `cwd` with `env`; resolves { status (null on a timeout), timedOut, ms, out (stdout then stderr, their tails) }. */
+export function runNode(argv, { cwd, env, timeoutMs = 15 * 60000, file = process.execPath } = {}) {
   if (!hooked) {
     hooked = true;
     /* Ctrl-C or a kill of guards-for takes its tests down with it, Chromium included */
@@ -138,7 +138,7 @@ export function runNode(argv, { cwd, env, timeoutMs = 15 * 60000 } = {}) {
   }
   return new Promise((done) => {
     const t0 = Date.now();
-    const child = spawn(process.execPath, argv, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, detached: process.platform !== 'win32' });
+    const child = spawn(file, argv, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, detached: process.platform !== 'win32' });
     live.add(child);
     let out = '', err = '', timedOut = false;
     child.stdout.on('data', (d) => { out = (out + d).slice(-TAIL); });

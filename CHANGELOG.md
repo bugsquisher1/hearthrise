@@ -5,7 +5,7 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.44 — 2026-12-24 (New Abilities and Talents)
+## v0.3.44 — 2026-12-24 (Christmas Update)
 
 **Every weapon type has its own abilities.** Swords, shields with a one-handed weapon, hammers, axes, bows, crossbows, wands and staves now each have their own set, with a recovery ability for every type but wands. An action bar saved earlier keeps its slots. An ability your weapon no longer has is replaced by the one that took its place. Every ability now says in a sentence or two what it does.
 

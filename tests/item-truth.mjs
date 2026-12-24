@@ -69,7 +69,7 @@ const kit = (M, seat, level, over) => ({
   bag: (role, s) => (s === seat && over.ammo ? { [over.ammo]: { loaded: 500000 } } : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {}),
 });
 
-/* A HERO THAT CASTS NOTHING (2026-12-23: each weapon type has its own abilities, and the sword's Lunge and the hammer's Crack Plate raise its
+/* A HERO THAT CASTS NOTHING (2026-12-23: each weapon type has its own abilities, and the sword's Lunge and the hammer's Sunder Armor raise its
    plain blows too). A bar with no ability plays the weapon's own, so seat 1 holds `own`, waiting for 1% health */
 const plainBar = (M, hunt, own) => (role, s) => M.P.refBar(hunt).concat(s === 1 ? [{ id: 't_never', action: { type: 'ability', id: own }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and' }] : []);
 

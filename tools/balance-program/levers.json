@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b1233a6fac3332cc",
+ "authored": "c3d8f2500564b902",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -2741,7 +2741,7 @@
    "category": "spells",
    "name": "The alone rule: a strike lands harder alone",
    "sites": [],
-   "definition": "a row's hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Green Sickness 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast's power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)",
+   "definition": "a row's hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Pestilence 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast's power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)",
    "range": "whole permille 1001..4000 on a non-party row that lands blows (abilities.js validate)",
    "touches": "a lone hero's kill speed on the moves that carry it; no party moves",
    "outcomes": [
@@ -3983,7 +3983,7 @@
    "category": "spells",
    "name": "Effects typed on a row itself (fx)",
    "sites": [],
-   "definition": "the keys a Talent can add, on the row from the start: Dig In gives its heal over 8 s (hotAll, hotMs), Clear Spring takes every harmful effect off each hero it heals (cleanse 9)",
+   "definition": "the keys a Talent can add, on the row from the start: Endure gives its heal over 8 s (hotAll, hotMs), Purifying Spring takes every harmful effect off each hero it heals (cleanse 9)",
    "range": "as src/core/hunt/heal-rules.js and the ally kit read the key",
    "touches": "how even a heal is, and which boss effects a party can clear",
    "outcomes": [
@@ -4207,7 +4207,7 @@
    "category": "healing-shielding",
    "name": "A weapon type's own heal is a share of max HP",
    "sites": [],
-   "definition": "floor(maxHp x healHpPm / 1000) x power on the caster alone: Stand Fast 80 (Sword and Shield, below 60% Health), Bind Wounds 220 (Bow, below 50%), Dig In 240 given over fx.hotMs (Hammer). They took the place of Mend, which every weapon type shared (owner, 2026-12-23: no weapons share skills)",
+   "definition": "floor(maxHp x healHpPm / 1000) x power on the caster alone: Stand Fast 80 (Sword and Shield, below 60% Health), Bind Wounds 220 (Bow, below 50%), Endure 240 given over fx.hotMs (Hammer). They took the place of Mend, which every weapon type shared (owner, 2026-12-23: no weapons share skills)",
    "range": "permille 1..1000 (abilities.js validate). Mend was ruled ~11% of max HP every 6 s (Tyler 32-4, 2026-11-21); these are slower and larger",
    "touches": "how long the hero who casts it stands, so falls on Bold and food bought",
    "outcomes": [

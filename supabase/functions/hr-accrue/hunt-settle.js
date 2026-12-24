@@ -554,7 +554,7 @@ export function huntSessionFromRead(h, instanceId) {
 const refusal = (status, error, extra) => ({ status, body: { ok: false, error, ...(extra || {}) } });
 
 /** The hero a member input plays as (hunt-spawn.js heroSetup), the settle's and the talent build test's (./talent-test.js): null with no role. */
-export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether,
+export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether, fallTogether: m._fallTogether,
   wornTraits: m._wornTraits, wornSignature: m._wornSignature, wornImbues: m._wornImbues, readAtMs: m._readAtMs,
   talents: m._talents, talentAuto: m._talentAuto, talentWalk: m._talentWalk, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
 
@@ -1139,6 +1139,8 @@ export function memberInput(m, inst, perks) {
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line (hr_hunt_instance_read `leave_together`,
        one value a party). A read without it (an older server) is off. */
     _leaveTogether: m.leave_together === true,
+    /* ...and its answer for a death or a full bag (1823-party-fall-together.sql); a server without the key sends nobody home for one */
+    _fallTogether: m.fall_together === true,
     /* A LIVE EVENT (2027-03-22-live-events.sql hr_live_xp_windows, through hr_hunt_instance_read `live_xp`): this member's own Level XP
        windows [[fromMs, toMs, pm], ...] over the span, already switched per account, summed and capped by the server; none, null. */
     liveXp: Array.isArray(m.live_xp) && m.live_xp.length ? m.live_xp : null,

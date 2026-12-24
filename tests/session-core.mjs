@@ -305,7 +305,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/mount-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
-  'src/session/party-intents.js': { rule: 13 },
+  'src/session/party-intents.js': { rule: 14 },
   /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
@@ -470,6 +470,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'invitePlayer', 'hr_hunt_party_invite_player', ['11111111-0000-4000-8000-00000000000a', null]],
   ['src/session/party-intents.js', 'setHoldSeat', 'hr_party_hold_set', [null]],
   ['src/session/party-intents.js', 'setLeaveTogether', 'hr_party_leave_together_set', [true]],
+  ['src/session/party-intents.js', 'setFallTogether', 'hr_party_fall_together_set', [true]],
   /* lane/friends (1207-party-lead-give.sql): the leader hands the lead to a seat */
   ['src/session/party-intents.js', 'giveLead', 'hr_party_lead_give', [2]],
   /* afterLeave wraps the hero's own Leave party (CharacterSession._settled holds the rule): its arguments are made from the hero */

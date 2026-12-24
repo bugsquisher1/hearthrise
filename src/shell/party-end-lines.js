@@ -186,10 +186,11 @@ export function onCard(cs, account, iron = uiIron(globalThis.document)) {
   if (!v || v === cs) return v ? 'own' : '';
   const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);
   if (!h || !k || !p || !q || p.id !== q.id || h.huntId !== k.huntId) return '';
-  /* ...never for an end that sends only its own hero home (a full bag, a death: hunt-sessions.js ENDS_ALONE), outside a boss room */
+  /* ...for a full bag or a death (hunt-sessions.js ENDS_ALONE) only as the party's own line for those says, never on a run; a boss room always */
+  const all = ENDS_ALONE.includes(h.endReason) ? p.fallTogether === true && !runRulesOf(h.huntId) : p.leaveTogether === true;
   const left = iron && k.endReason === 'left' && (h.endReason === 'left' || h.endBy === nameOf(v)) && Math.abs(k.endedAtMs - h.endedAtMs) <= LEFT_MS;
   const fell = iron && !!runRulesOf(h.huntId) && k.endReason === 'died' && h.endReason === 'died';
-  return k.ended ? (k.endedAtMs === h.endedAtMs || left || fell ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
+  return k.ended ? (k.endedAtMs === h.endedAtMs || left || fell ? 'same' : '') : all || roomOfHunt(h.huntId) ? 'soon' : '';
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */

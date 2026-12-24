@@ -60,7 +60,7 @@ const MOVED_AFTER_MS = 10 * 60 * 1000;
    that switch: the gathering tip under it was stale advice (post-140 audit C1). Every other automatic end (a death, a
    stop rule ...) points at the hunt page's When the hunt ends, which picks the job or the yard the server goes on to (Tyler 2026-11-15). */
 const NEXT = Object.freeze({ hours: 'away.next_longer', heals_out: 'away.next_food', ammo_out: 'away.next_ammo', runes_out: 'away.next_runes', gold_out: 'away.next_gold',
-  stamina: 'away.next_stamina', party_member_left: 'away.next_party', party_member_died: 'away.next_party',
+  stamina: 'away.next_stamina', party_member_left: 'away.next_party',
   /* a ground outgrown (src/data/hunt-grounds.js endsAtLevel): the way on is a harder ground, which the summary names and Hunts tags */
   outgrown: 'away.next_outgrown',
   /* a full bag (played 2026-12-23: it named When the hunt ends, which never runs after one) */
@@ -149,6 +149,8 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   const idleMs = Math.max(0, nowMs - home);
   if (roomOfHunt(h.huntId)) return { kind: 'waited', idleMs, next: null };
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
+  /* a death or a full bag brings a party home only because its leader chose Everyone Returns (1823-party-fall-together.sql): no tip undoes a choice just made */
+  if (h.endReason === 'party_member_died' || (h.endReason === 'party_member_left' && h.endWhy === 'bag_full')) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
   /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */

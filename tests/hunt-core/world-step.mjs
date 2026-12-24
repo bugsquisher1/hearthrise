@@ -174,7 +174,7 @@ const mutants = [
     edits: [['src/data/hunt-sessions.js', "export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);", "export const ENDS_ALONE = Object.freeze(['bag_full']);"]] },
   /* the cascade as it was before lane/bag-full-party: a full bag was a trigger like a Leave */
   { name: 'a full bag sends the party home', case: 'party-bag-full-hunts-on',
-    edits: [['src/core/combat-sim.js', ' || (!room && ENDS_ALONE.includes(why))) return;', ') return;']] },
+    edits: [['src/core/combat-sim.js', "const rule = ENDS_ALONE.includes(why) ? 'fallTogether' : 'leaveTogether';", "const rule = 'leaveTogether';"]] },
   { name: 'the swing seed is indexed per window', case: 'split-parity',
     edits: [['src/core/combat-sim.js', "rng: createRng(seedOf(ctx, 's', sw))", "rng: createRng(seedOf(ctx, 's', swings))"]] },
   { name: 'the world steps once more after its last member ended', case: 'death-split-parity',

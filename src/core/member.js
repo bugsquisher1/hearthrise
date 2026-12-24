@@ -434,6 +434,7 @@ export function memberSide(mi, ctx) {
         ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0 } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
+        fallTogether: h.fallTogether === true,
         /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the build the settle grants at every boundary (combat-sim.js
            syncUnit), only on a hero that has one */
         ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),

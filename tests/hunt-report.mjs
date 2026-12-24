@@ -368,7 +368,7 @@ const ARMS = {
     if (live[1] !== "Bran's lowest health 90% (Giant Rat)") out.push('a live party card reads ' + JSON.stringify(live.slice(0, 2)));
     /* ...and the card hands its report the hero's name and whether its party table stands */
     const win = readFileSync(join(X.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
-    if (!win.includes("x.report) || null, nameOf(cs) || '', crew.length > 1);") || !win.includes('ctx.doc, crew, partySpotHead(cur.hunt));')) out.push('the end card does not name its hero on a party\'s report');
+    if (!win.includes("x.report) || null, nameOf(cs) || '', crew.length > 1);") || !win.includes('ctx.doc, crew, partySpotHead(cur.hunt), partyTimes(cs, cur, ctx.peers(), summariesOf));')) out.push('the end card does not name its hero on a party\'s report');
     const blocks = readFileSync(join(X.ROOT, 'src/shell/hunt-report.js'), 'utf8');
     if (!blocks.includes('cur ? cur.xpH : null, cur, partyScopeName(r, name, party))')) out.push('the report block does not scope its risk lines by partyScopeName');
     return out;
@@ -443,6 +443,13 @@ const ARMS = {
     /* a hero alone has no table of heroes' XP and no name over its abilities; a slot changed since the last hunt here says what it was */
     const was = rep({ rules: [['old', 'power_strike', 0, 9, '', 'd', 200]] }), solo = read({ party: [party[0]], prev: was });
     if (solo.xp || !/; Slot 1 Changed To = Power Strike$/.test(solo.use || '')) out.push('a hero alone reads ' + JSON.stringify([solo.xp, solo.use]));
+    /* WHO LEFT, WHEN AND WHY (owner 2026-12-23: one hero of four hunted on alone all night and no report said so): in the order they went, the ones still out
+       last; a companion known only by another card's `ends`; nothing at all for a party that went home as one */
+    const HT = await u('src/shell/hunt-times.js'), H1 = 3600000, end = (n, o) => ({ name: n, card: card(n, Object.assign({ at: 9 * H1, ms: 3 * H1 }, o)) }), says = (party, out) => HT.timesOf({ cur: party[0].card, party, out }).map((r) => r.join(': ')).join(' | ');
+    const died = end('Una', { at: 2 * H1, ms: 1.5 * H1, reason: 'died' }), bag = end('Ivo', { reason: 'bag_full', ends: [['Rook', 'left', H1, 1.5 * H1], ['Una', 'died', 1.5 * H1, 2 * H1 + 400]] });
+    for (const [what, is, wants] of [['a death, a full bag, a friend who left and one still out', says([bag, died], ['Shoota']), 'Rook: 1h · Left the hunt | Una: 1h 30m · Died | Ivo: 3h · Bag full | Shoota: Hunting'],
+      ['one death that brought everyone back', says([end('Ivo', { reason: 'party_member_died' }), end('Una', { reason: 'died' })]), 'Una: 3h · Died | Ivo: 3h · Returned with party'],
+      ['a party that went home as one', says([end('Ivo', { reason: 'stamina' }), end('Una', { reason: 'stamina' })]), ''], ['a hero alone', says([end('Ivo', { reason: 'died' })]), '']]) if (is !== wants) out.push('Time in Hunt for ' + what + ' reads ' + JSON.stringify(is) + ', want ' + JSON.stringify(wants));
     if (Object.keys(read({ party: [{ slot: 0, name: 'Ivo', card: card('n', {}) }], d: null })).length) out.push('a hunt with nothing counted has Details');
     return out;
   },
@@ -591,6 +598,9 @@ const MUTANTS = [
   ['the report block takes the name unscoped', 'HR-PARTY', 'src/shell/hunt-report.js', 'cur ? cur.xpH : null, cur, partyScopeName(r, name, party))', 'cur ? cur.xpH : null, cur, name)'],
   ['the report\'s column stays the stage\'s height (f06)', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(row)'],
   ['only the hero on screen is told under Details (H48)', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'const told = party.filter((x) => reported(x.card));', 'const told = party.slice(0, 1).filter((x) => reported(x.card));'],
+  ['a friend who went home first is left out of Time in Hunt', 'HR-DETAILS', 'src/shell/hunt-times.js', 'of c.ends || []) {', 'of []) {'],
+  ['one end read on two cards stands twice', 'HR-DETAILS', 'src/shell/hunt-times.js', 'Math.abs(r.at - at) < SAME_MS)) gone', 'r.at === at)) gone'],
+  ['a hero still out is not told', 'HR-DETAILS', 'src/shell/hunt-times.js', '    ...on.map((r)', '    ...[].map((r)'],
   ['the session a hero fell in is left out of its lowest health', 'HR-DETAILS', 'src/shell/windows/report-details.js', '(b[0] < a[0] ? b : a)', '(b[0] > a[0] ? b : a)'],
   ['an ability never used gives no reason', 'HR-DETAILS', 'src/shell/windows/report-details.js', "WHY.includes(why) ? t('early.rd_why_' + why) : ", ''],
   ['what ran out names no hero', 'HR-DETAILS', 'src/shell/windows/report-details.js', "t('early.rd_dry_at', { name, time: shortTime(ms) })", 'shortTime(ms)'],

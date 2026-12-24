@@ -261,6 +261,8 @@ export function endedSessionOf(cs) {
     by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,
     /* What ended that member (hr_hunt_view `end_by_why`), or null. */
     why: typeof s.end_by_why === 'string' ? s.end_by_why : null,
+    /* WHO ELSE HAD GONE HOME BY THEN (1823-party-fall-together.sql hr_hunt_view `party_ends`): [name, why, ms hunted, when], in order; none from an older server */
+    ends: Array.isArray(s.party_ends) ? s.party_ends.filter(isObj).map((e) => [e.name, e.why, e.ms, e.at]) : [],
     /* A LEAVE ITS PARTY'S LEADER MADE (1124-removed-by.sql): that leader's hero, the hunt section's `removed_by`, else null. */
     removedBy: typeof h.removed_by === 'string' && h.removed_by.trim() ? h.removed_by.trim().slice(0, 40) : null,
     preset: int(s.preset), hoursLimit: int(s.hours_limit),
@@ -408,7 +410,7 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     : countPairs(tl.supplies).map(([item, n]) => [item, 'own', n]);
   return sanitizeSummary({
     /* `by`: who ended it, the member whose end sent this hero home or, on a `left` end, the leader's hero that removed it */
-    id: s.id, hunt: s.hunt, at: s.endedMs, reason: s.reason, forfeit: s.forfeit === true, by: s.by || (s.reason === 'left' && s.removedBy) || null, why: s.why || null, ms: dur,
+    id: s.id, hunt: s.hunt, at: s.endedMs, reason: s.reason, forfeit: s.forfeit === true, by: s.by || (s.reason === 'left' && s.removedBy) || null, why: s.why || null, ends: s.ends, ms: dur,
     /* `xp` is LEVEL XP only (the tally's `level` key), never Level plus training (Tyler 2026-10-22). */
     kills: hero ? hero.kills : int(tl.kills), xp: hero ? hero.levelXp : isObj(tl.xp) ? num(tl.xp.level) : num(tl.xp), gold: hero ? hero.gold : num(tl.coins),
     /* `gold` is coin received (the server's coins); the loot's shop price is its own line (Brannoc 10-22). */

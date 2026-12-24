@@ -10,6 +10,9 @@
 // who picks it. The company card's line (../carry-on.js) writes the same line for
 // every hero of the account, under the same words.
 //
+// A SECOND LINE of the same shape (1823-party-fall-together.sql; owner 2026-12-23, one of four hunted on alone all night): what a death or a full bag
+// does, which the first never answers. Unsaid, the others keep hunting. LINES holds the two; each has its own presses, words and intent.
+//
 // The switch shows the SERVER's value (party-sections.js partyMembershipOf
 // `leaveTogether`), never the press: ONE intent per press (party-intents.js
 // setLeaveTogether), off while it is in flight; the re-read envelopes replace it;
@@ -25,13 +28,20 @@
 // account's own heroes hunt this party's hunt. The first press arms it ("Press again to confirm"), a second inside LEAVE_OWN_ARMED_MS sends
 // each own hero's own Leave (../../session/party-home.js bringPartyHome). Another account's seat is never touched: its player leaves it.
 // ════════════════════════════════════════════════════════════════════════
-import { setLeaveTogether } from '../../session/party-intents.js';
+import { setLeaveTogether, setFallTogether } from '../../session/party-intents.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { runIntent } from '../intent-words.js';
 import { text, attr, prop, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runFallWords } from '../../hunt-view/summary-model.js';
 import { EVENT_OVER } from '../../session/world-boss-sections.js';
+
+/* The party's two lines: the roster's field (party-panel.js rosterOf), the parts' class, the two presses, the words and the intent. */
+const LINES = Object.freeze({
+  leave: Object.freeze({ of: 'together', css: 'rule', on: 'rule-hunt-on', home: 'rule-all-home', label: 'away.line_falls', read: 'party.rule_read', tip: 'party.rule_tip', set: setLeaveTogether }),
+  fall: Object.freeze({ of: 'fall', css: 'fall', on: 'fall-hunt-on', home: 'fall-all-home', label: 'away.line_down', read: 'party.down_read', tip: 'party.down_tip', set: setFallTogether }),
+});
+const LINE_IDS = Object.freeze(Object.keys(LINES));
 
 const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out']);
 /** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...), on its party's ground `hunt`: a
@@ -49,22 +59,23 @@ export function seatEndWords(why, hunt, by = null) {
 }
 
 /**
- * The switch's part of a roster (party-panel.js rosterOf): { show, isLeader, together, leader }. `show` only in a real party whose
- * section says the rule. Pure; exported for tests/party-ui.mjs.
+ * A switch's part of a roster (party-panel.js rosterOf): { id, show, isLeader, together, leader }, `id` 'leave' or 'fall' (LINES). `show` only
+ * in a real party whose section says the rule. Pure; exported for tests/party-ui.mjs.
  */
-export function ruleView(r) {
-  const lead = r.members.find((m) => m.seat === r.leaderSeat);
-  return { show: r.inParty === true && typeof r.together === 'boolean', isLeader: r.isLeader === true, together: r.together === true,
+export function ruleView(r, id = 'leave') {
+  const lead = r.members.find((m) => m.seat === r.leaderSeat), said = r[LINES[id].of];
+  return { id, show: r.inParty === true && typeof said === 'boolean', isLeader: r.isLeader === true, together: said === true,
     leader: lead ? lead.name : null };
 }
 
-/** The switch's skeleton (built once, inside the board or the Party window's tab). */
+const partClass = (css, part) => 'hp-rule' + part + (css === 'rule' ? '' : ' hp-' + css + part);
+const lineHtml = ({ css, on, home }) => '<div class="' + partClass(css, '') + '" hidden><p class="hs-note ' + partClass(css, '-label') + '"></p>'
+  + '<span class="hh-segs ' + partClass(css, '-picks') + '" role="group"><small class="' + partClass(css, '-by') + '" hidden></small>'
+  + '<button type="button" class="hh-seg" data-hs-act="' + on + '" aria-pressed="false">' + t('away.line_hunt_on') + '</button>'
+  + '<button type="button" class="hh-seg" data-hs-act="' + home + '" aria-pressed="false">' + t('away.line_all_home') + '</button></span></div>';
+/** The switches' skeleton (built once, inside the board or the Party window's tab). */
 export function ruleHtml() {
-  return '<div class="hp-rule" hidden><p class="hs-note hp-rule-label"></p>'
-    + '<span class="hh-segs hp-rule-picks" role="group"><small class="hp-rule-by" hidden></small>'
-    + '<button type="button" class="hh-seg" data-hs-act="rule-hunt-on" aria-pressed="false">' + t('away.line_hunt_on') + '</button>'
-    + '<button type="button" class="hh-seg" data-hs-act="rule-all-home" aria-pressed="false">' + t('away.line_all_home') + '</button></span></div>'
-    + '<button type="button" class="hh-tool hp-leave-own" data-hs-act="leave-own" hidden></button>';
+  return LINE_IDS.map((id) => lineHtml(LINES[id])).join('') + '<button type="button" class="hh-tool hp-leave-own" data-hs-act="leave-own" hidden></button>';
 }
 
 /* The press's word by how many of the account's own heroes are out in this party; none under two. */
@@ -107,20 +118,20 @@ export function leaveOwnAct(ctx, cs, sc, repaint, action) {
  *  press stands in for it (`covered`), an empty gap over Leave Party (hunting review H67). Pure. */
 export const keepsRow = (iron, covered, hunting, own) => !(iron && covered) && hunting && own > 1;
 
-/** Patch the switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party
+/** Patch one switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party
     intent is in flight; `says`: the new HUD's own words for it, `by`: who set it, for a reader who can't (its one answer then stands without presses). */
 export function patchRule(el, v, pending, says = null, by = '') {
-  const box = el.querySelector('.hp-rule');
+  const line = LINES[v.id], q = (part) => el.querySelector('.hp-' + line.css + part), box = q('');
   prop(box, 'hidden', !v.show);
-  const label = says || (v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader }));
-  text(el.querySelector('.hp-rule-label'), label);
-  attr(box, 'title', t('party.rule_tip'));
+  const label = says || (v.isLeader || !v.leader ? t(line.label) : t(line.read, { name: v.leader }));
+  text(q('-label'), label);
+  attr(box, 'title', t(line.tip));
   cls(box, 'is-read', !!by);
-  prop(el.querySelector('.hp-rule-by'), 'hidden', !by);
-  text(el.querySelector('.hp-rule-by'), by);
-  attr(el.querySelector('.hp-rule-picks'), 'aria-label', label);
+  prop(q('-by'), 'hidden', !by);
+  text(q('-by'), by);
+  attr(q('-picks'), 'aria-label', label);
   const off = !v.show || !v.isLeader || pending;
-  for (const [act, on] of [['rule-hunt-on', v.show && !v.together], ['rule-all-home', v.show && v.together]]) {
+  for (const [act, on] of [[line.on, v.show && !v.together], [line.home, v.show && v.together]]) {
     const b = el.querySelector('[data-hs-act="' + act + '"]');
     attr(b, 'aria-pressed', String(on));
     prop(b, 'disabled', off);
@@ -128,14 +139,15 @@ export function patchRule(el, v, pending, says = null, by = '') {
 }
 
 /**
- * A press on the switch (the leader's): ONE intent asks for the other pick; its first repaint (runIntent) keeps the server's,
+ * A press on either switch of the roster `r` (the leader's): ONE intent asks for the other pick; its first repaint (runIntent) keeps the server's,
  * off while in flight, and the re-read envelopes replace it. A press on what the server holds sends nothing.
- * Answers true when `action` was the switch's.
+ * Answers true when `action` was a switch's.
  */
-export function ruleAct(ctx, cs, sc, repaint, action, v) {
-  if (action !== 'rule-hunt-on' && action !== 'rule-all-home') return false;
-  const want = action === 'rule-all-home';
+export function ruleAct(ctx, cs, sc, repaint, action, r) {
+  const id = LINE_IDS.find((k) => LINES[k].on === action || LINES[k].home === action);
+  if (!id) return false;
+  const v = ruleView(r, id), want = action === LINES[id].home;
   if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;
-  runIntent(sc, repaint, () => setLeaveTogether(ctx.account, cs, want), t('heroes.sending'), () => '', cs);
+  runIntent(sc, repaint, () => LINES[id].set(ctx.account, cs, want), t('heroes.sending'), () => '', cs);
   return true;
 }

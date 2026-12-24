@@ -195,11 +195,11 @@ export function rosterOf(cs) {
       });
     });
     return { members, leaderSeat: p.leader, selfSeat: p.me, isLeader: p.isLeader, inParty: true, anyHunting: p.anyHunting, holdSeat: p.holdSeat, pullSeat,
-      together: p.leaveTogether, invited: p.invited };
+      together: p.leaveTogether, fall: p.fallTogether, invited: p.invited };
   }
-  if (!h) return { members: [], leaderSeat: null, selfSeat: null, isLeader: false, inParty: false, anyHunting: false, holdSeat: null, pullSeat: null, together: null, invited: null };
+  if (!h) return { members: [], leaderSeat: null, selfSeat: null, isLeader: false, inParty: false, anyHunting: false, holdSeat: null, pullSeat: null, together: null, fall: null, invited: null };
   const members = h.members.map((m) => Object.assign({}, m, { hunting: true, away: false, seatMs: null }));
-  return { members, leaderSeat: h.leaderSeat, selfSeat: h.selfSeat, isLeader: false, inParty: false, anyHunting: true, holdSeat: null, pullSeat, together: null, invited: null };
+  return { members, leaderSeat: h.leaderSeat, selfSeat: h.selfSeat, isLeader: false, inParty: false, anyHunting: true, holdSeat: null, pullSeat, together: null, fall: null, invited: null };
 }
 
 /** The roster with each hunting member's HP as the live timeline plays it (hunt-sections.js liveHpOf: the
@@ -417,7 +417,9 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   const rule = ruleView(r);
-  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '');
+  const setBy = iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '';
+  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, setBy);
+  patchRule(el, ruleView(r, 'fall'), sc.pending, iron ? t('hud.ir_goes_down') : null, setBy);
   /* SAID ONCE (iron play-test P2-17): where the hunt bar's Leave Hunt already takes every own hero (hunt-topbar.js, ownPartyOut), the board
      does not print the same press again; beside a friend's seats, or on "The rest hunt on", the board's press is the only one */
   const own = leaveOwnView(ctx.account, ctx.character);
@@ -447,7 +449,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   const repaint = () => renderPartyPanel.patch(el, ctx);
   if (action !== 'fallen-back') sc.fellAt = null;
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
-  if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
+  if (ruleAct(ctx, cs, sc, repaint, action, rosterOf(cs))) return;
   if (leaveOwnAct(ctx, cs, sc, repaint, action)) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
   if (action === 'fallen-back') backAct(ctx, sc, repaint, btn);

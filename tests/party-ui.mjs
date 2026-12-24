@@ -1665,6 +1665,51 @@ async function pureRules(M, base) {
     return want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, '', 'the next hunt');
   });
 
+  /* PR-8b WHEN A HERO DIES OR A BAG FILLS (1823-party-fall-together.sql; owner 2026-12-23: one of four hunted on alone all night): the second line under the
+     first, its own pick, its own intent. The answer carries every own seat's envelope, so nothing is asked for again; the first line never moves with it. */
+  await t('PR-8b', async () => {
+    const srv = fakeServer(), base = srv.rpc, SET = 'hr_party_fall_together_set';
+    srv.env[0].party = Object.assign(andyParty({ hunting: false }), { leave_together: true, fall_together: false });
+    srv.env[1].party = Object.assign(andyParty({ hunting: false, self: 3 }), { leave_together: true, fall_together: false });
+    srv.rpc = async (name, args) => {
+      if (!/_together_set$/.test(name)) return base(name, args);
+      srv.calls.push([name, args]);
+      if (srv.reply.ok === false) return { ok: true, status: 200, body: clone(srv.reply) };
+      for (const e of Object.values(srv.env)) { if (name === SET) e.party.fall_together = args.p_on; else e.party.leave_together = args.p_on; e.version = ++srv.version; }
+      return { ok: true, status: 200, body: { ok: true, fall_together: args.p_on, envelopes: clone(srv.env) } };
+    };
+    const acc = account(M, srv), cs = (await acc.open(0)).session, other = (await acc.open(1)).session;
+    const dom = fakeDom(), dom3 = fakeDom(), ctx = { character: cs, account: acc, doc: dom.doc, glyphs: {} }, ctx3 = { character: other, account: acc, doc: dom3.doc, glyphs: {} };
+    /* the second line as shown: hidden "-", else its label, each pick on (+) or off (.), enabled (e) or not (x); then the first line's picks */
+    const at = (d, act) => { const x = d.el.querySelector('[data-hs-act="' + act + '"]'); return (x.getAttribute('aria-pressed') === 'true' ? '+' : '.') + (x.disabled ? 'x' : 'e'); };
+    const lines = (d, c) => { panelShown(M, d, c); return (d.el.querySelector('.hp-fall').hidden ? '-' : d.el.querySelector('.hp-fall-label').textContent + ':' + at(d, 'fall-hunt-on') + at(d, 'fall-all-home')) + '/' + at(d, 'rule-hunt-on') + at(d, 'rule-all-home'); };
+    const press = async (act) => {
+      srv.calls.length = 0;
+      M.PP.renderPartyPanel.act(ctx, dom.el, act, { type: 'click' }, dom.el.querySelector('[data-hs-act="' + act + '"]'));
+      const during = lines(dom, ctx);
+      for (let i = 0; i < 40 && dom.el.querySelector('.hp-msg').textContent === M.PT.t('heroes.sending'); i++) await new Promise((res) => setTimeout(res, 5));
+      return during;
+    };
+    const LABEL = 'When a Hero Dies or a Bag Fills', READ = LABEL + ' (Set by Eddie)';
+    if (lines(dom, ctx) !== LABEL + ':+e.e/.e+e' || lines(dom3, ctx3) !== READ + ':+x.x/.x+x') return 'the seats read ' + JSON.stringify([lines(dom, ctx), lines(dom3, ctx3)]);
+    if (!/^Everyone Returns ends the hunt for the whole party/.test(dom.el.querySelector('.hp-fall').getAttribute('title') || '')) return 'the second line\'s tip reads ' + dom.el.querySelector('.hp-fall').getAttribute('title');
+    const during = await press('fall-all-home'), sent = srv.calls.map((c) => c[0]).join();
+    if (during !== LABEL + ':+x.x/.x+x') return 'in flight the lines read ' + during;
+    if (sent !== SET || srv.calls[0][1].p_on !== true || Object.keys(srv.calls[0][1]).sort().join() !== 'p_idem,p_on,p_slot') return 'the press sent ' + JSON.stringify(srv.calls) + ' (want the one verb, its answer holding both seats)';
+    if (lines(dom, ctx) !== LABEL + ':.e+e/.e+e' || lines(dom3, ctx3) !== READ + ':.x+x/.x+x') return 'after the answer the seats read ' + JSON.stringify([lines(dom, ctx), lines(dom3, ctx3)]);
+    /* the first line's press leaves the second where it is; a press on what the server holds, or on a seat that does not lead, sends nothing */
+    await press('rule-hunt-on');
+    if (lines(dom, ctx) !== LABEL + ':.e+e/+e.e') return 'the first line\'s press left ' + lines(dom, ctx);
+    await press('fall-all-home');
+    M.PP.renderPartyPanel.act(ctx3, dom3.el, 'fall-hunt-on', { type: 'click' }, dom3.el.querySelector('[data-hs-act="fall-hunt-on"]'));
+    await new Promise((res) => setTimeout(res, 10));
+    if (srv.calls.length) return 'a press that asks for nothing sent ' + JSON.stringify(srv.calls);
+    /* a server that does not say the line yet (the page is live before its file) shows no second switch, and the first as before */
+    delete srv.env[0].party.fall_together;
+    await cs.load();
+    return lines(dom, ctx).startsWith('-/') ? true : 'a section with no second line reads ' + lines(dom, ctx);
+  });
+
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "Out of stamina or supplies", the leader's line, the same on
      every seat. The leader's board carries the switch "The rest hunt on | All come home" as the SERVER says (the party section's
      leave_together); every other seat sees the same switch read-only and who picks it; a section that does not say shows none. A
@@ -1692,10 +1737,10 @@ async function pureRules(M, base) {
     const cs = (await acc.open(0)).session;
     if (!cs) return 'the fixture character did not open';
     const LABEL = M.PT.t('away.line_falls');
-    if (LABEL !== 'When Stamina or Supplies Run Out' || M.PT.t('away.line_hunt_on') !== 'Continue Hunting' || M.PT.t('away.line_all_home') !== 'Return Together') return 'the switch reads ' + LABEL;
+    if (LABEL !== 'When Stamina or Supplies Run Out' || M.PT.t('away.line_hunt_on') !== 'Keep Hunting' || M.PT.t('away.line_all_home') !== 'Everyone Returns') return 'the switch reads ' + LABEL;
     /* (lane/d-tower-dials 2026-12-11) the plan code's row names the switch by the same label, and the switch's tip names the rule's other
        ends and the ones that send only that hero home (party-leave.js title; hunt-sessions.js END_ORDER, LEAVES_ALONE, ENDS_ALONE) */
-    const TIP = 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.';
+    const TIP = 'The same choice applies when a hero reaches the Gold Reserve, meets a stop rule or outgrows the hunting ground. A hero told to leave the hunt always returns alone.';
     if (M.PT.t('share.part_if_one_falls') !== LABEL || M.PT.t('party.rule_tip') !== TIP) return 'the plan row and the tip read ' + JSON.stringify([M.PT.t('share.part_if_one_falls'), M.PT.t('party.rule_tip')]);
     /* the switch as shown: hidden "-", else the label, then each pick on (+) or off (.) and enabled (e) or not (x) */
     const ruleOf = (dom, ctx) => {
@@ -2375,13 +2420,18 @@ async function pureRules(M, base) {
        All come home is no "soon": the one on screen is not coming home with it, so its line is a toast, not the System tab's alone */
     {
       const PID = '11111111-0000-4000-8000-00000000000b';
-      const sec = (slot, hunt) => ({ slot, read: (k) => (k === 'party' ? { id: PID, hunt: 'meadowbrook_thicket', max: 4, open: true, self_seat: slot, leader_seat: 0, leave_together: true,
+      const sec = (slot, hunt, fall = false) => ({ slot, read: (k) => (k === 'party' ? { id: PID, hunt: hunt.hunt_id, max: 4, open: true, self_seat: slot, leader_seat: 0, leave_together: true, fall_together: fall,
         members: [{ seat: 0, name: 'Bramwell', level: 6, weapon: 'shield', hunting: true }, { seat: 1, name: 'Wrenna', level: 6, weapon: 'staff', hunting: !hunt.ended }] } : k === 'hunt' ? hunt : undefined) });
       const viewed = sec(0, { session_id: 's0', hunt_id: 'meadowbrook_thicket', ended: false });
       const home = (reason) => sec(1, { session_id: 's1', hunt_id: 'meadowbrook_thicket', ended: true, session: { end_reason: reason, ended_at: '2026-10-17T12:30:00Z' } });
       const account = { viewed: 0, character: (n) => (n === 0 ? viewed : null) };
       const got = ['stamina', 'bag_full', 'died'].map((r) => M.PEL.onCard(home(r), account));
       if (got.join() !== 'soon,,') return 'with All come home the card is said to tell ' + JSON.stringify(got) + ' (stamina, a full bag, a death)';
+      /* ...and under Everyone Returns for a death or a full bag (1823) each is as soon; a run's knock-out never is */
+      const down = (hunt, reason) => { const over = sec(1, { session_id: 's1', hunt_id: hunt, ended: true, session: { end_reason: reason, ended_at: '2026-10-17T12:30:00Z' } }, true), on = sec(0, { session_id: 's0', hunt_id: hunt, ended: false }, true);
+        return M.PEL.onCard(over, { viewed: 0, character: (n) => (n === 0 ? on : null) }); };
+      const both = [down('meadowbrook_thicket', 'bag_full'), down('meadowbrook_thicket', 'died'), down('the_burning_tower', 'died')];
+      if (both.join() !== 'soon,soon,') return 'under Everyone Returns the card is said to tell ' + JSON.stringify(both) + ' (a full bag, a death, a climb\'s knock-out)';
     }
     if (M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna') !== 'Your party returned to town. Bramwell ran out of stamina.') return 'the summary reads ' + M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna');
     if (M.SM.endedSessionOf({ read: (k) => (k === 'hunt' ? { session_id: 's', ended: true, session: { id: 's', end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'stamina', ended_at: '2026-10-17T12:30:00Z' } } : null) }).why !== 'stamina') return 'the ended session drops end_by_why';
@@ -3500,13 +3550,17 @@ const PURE_MUTANTS = [
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
   ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);\n', ''],
+  /* PR-8b THE SECOND LINE (1823-party-fall-together.sql) */
+  ['a press on the second line sets the first', 'src/shell/widgets/party-leave.js', "tip: 'party.down_tip', set: setFallTogether", "tip: 'party.down_tip', set: setLeaveTogether"],
+  ['the second line shows the first one\'s pick', 'src/shell/widgets/party-leave.js', "fall: Object.freeze({ of: 'fall'", "fall: Object.freeze({ of: 'together'"],
+  ['a server without the second line shows it as Keep Hunting', 'src/session/party-sections.js', "typeof p.fall_together === 'boolean' ? p.fall_together : null", 'p.fall_together === true'],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
   ['a press on what the server holds is sent', 'src/shell/widgets/party-leave.js', ' || want === v.together || sc.pending) return true;', ' || sc.pending) return true;'],
-  ['a seat that does not lead reads the switch as its own', 'src/shell/widgets/party-leave.js', "  const label = says || (v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader }));", "  const label = says || t('away.line_falls');"],
-  ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
-  ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
+  ['a seat that does not lead reads the switch as its own', 'src/shell/widgets/party-leave.js', "  const label = says || (v.isLeader || !v.leader ? t(line.label) : t(line.read, { name: v.leader }));", '  const label = says || t(line.label);'],
+  ['the rule set names a user', 'src/session/party-intents.js', "'hr_party_leave_together_set', { p_slot: cs.slot, p_on: on, p_idem: newIdem() }", "'hr_party_leave_together_set', { p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }"],
+  ['the rule set re-reads only the asker', 'src/session/party-intents.js', "'hr_party_leave_together_set', { p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));", "'hr_party_leave_together_set', { p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));"],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
   ['a full bag\'s seat reads only Back in town (lane/bag-full-party)', 'src/shell/widgets/party-leave.js', "  if (why === 'bag_full') return t('party.seat_bag');\n", ''],
   ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);\n', ''],
@@ -3538,7 +3592,8 @@ const PURE_MUTANTS = [
   ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')", "'. ' + say('{name} can die there.')"],
   /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
   ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Your party returned to town. {member}’s bag is full.',\n", ''],
-  ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', '(p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason))', 'p.leaveTogether === true'],
+  ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', "ENDS_ALONE.includes(h.endReason) ? p.fallTogether === true && !runRulesOf(h.huntId) : p.leaveTogether === true", 'p.leaveTogether === true'],
+  ['a knock-out in the Tower is said to bring the climb home (1823)', 'src/shell/party-end-lines.js', 'p.fallTogether === true && !runRulesOf(h.huntId)', 'p.fallTogether === true'],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
   ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', '|| cameHomeWords(reason, by, why, hero);', '|| cameHomeWords(reason, by, null, hero);'],
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],

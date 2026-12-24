@@ -184,7 +184,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
-  next_party: 'Set "When Stamina or Supplies Run Out" to "Continue Hunting" in the Party window.',
+  next_party: 'Set "When Stamina or Supplies Run Out" to "Keep Hunting" in the Party window.',
   next_bag: 'Sell or deposit items to make room.',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',
@@ -298,8 +298,10 @@ export const AWAY_TEXT = Object.freeze({
      what the rule answers, the two ends a company meets every day (game designer, lane/d-tower-dials 2026-12-11: "If one comes home" read as
      if a Leave sent all home, and "runs out" said of a hero reads as one running off); party.rule_tip names the rest */
   line_falls: 'When Stamina or Supplies Run Out',
-  line_hunt_on: 'Continue Hunting',
-  line_all_home: 'Return Together',
+  /* the party's second line, for the two ends that are one hero's own (1823-party-fall-together.sql, hunt-sessions.js ENDS_ALONE) */
+  line_down: 'When a Hero Dies or a Bag Fills',
+  line_hunt_on: 'Keep Hunting',
+  line_all_home: 'Everyone Returns',
   line_mixed: 'Set per Hero',
   carry_wore: 'Equipped {items}.',
   carry_wear_refused: 'Gear unchanged.',

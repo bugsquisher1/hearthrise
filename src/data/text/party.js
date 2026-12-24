@@ -62,7 +62,10 @@ export const PARTY_TEXT = Object.freeze({
   rule_read: 'When Stamina or Supplies Run Out (Set by {name})',
   /* the rule's other ends, in the seat and summary words (gold_out, rule, outgrown: hunt-sessions.js "All come home answers"), then the
      ends that send only that hero home under either line (LEAVES_ALONE, ENDS_ALONE) */
-  rule_tip: 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.',
+  rule_tip: 'The same choice applies when a hero reaches the Gold Reserve, meets a stop rule or outgrows the hunting ground. A hero told to leave the hunt always returns alone.',
+  /* ...and the second line (1823-party-fall-together.sql): a death or a full bag */
+  down_read: 'When a Hero Dies or a Bag Fills (Set by {name})',
+  down_tip: 'Everyone Returns ends the hunt for the whole party at the first death or full bag. This always applies in boss rooms and never in the Burning Tower or the Catacombs.',
   /* ONE PRESS BRINGS THE ACCOUNT'S OWN HEROES HOME (src/shell/widgets/party-leave.js, PRIORITY_BOARD 2026-12-11 item 4): under the switch,
      by how many of this account's heroes hunt the party's hunt; the first press arms it */
   /* one word per action (iron play-test P2-17): the top bar's Leave Hunt, with how many own heroes go */

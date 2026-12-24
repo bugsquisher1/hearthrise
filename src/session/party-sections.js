@@ -119,6 +119,8 @@ export function partyMembershipOf(cs) {
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): its leader's line "If one comes home", the same on every seat (true: all come
        home; false: the rest hunt on); null when the server did not say (the switch stays off). */
     leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,
+    /* ...and its answer when a hero dies or fills its bag (1823-party-fall-together.sql), read the same way */
+    fallTogether: typeof p.fall_together === 'boolean' ? p.fall_together : null,
     /* who this party has asked and not heard from (names, oldest first); null when the server did not say */
     invited: Array.isArray(p.invited) ? p.invited.slice(0, 8).filter((n) => typeof n === 'string' && n.trim()).map(name) : null,
     /* ...the same ones by id: `can`, whether this account may take the invitation back (1706-party-invite-cancel.sql); none from an older server */

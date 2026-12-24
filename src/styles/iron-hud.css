@@ -372,6 +372,7 @@
 :root[data-ui="iron"] .hp-manage > .hp-out { order: 2; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--k-groove); }
 :root[data-ui="iron"] .hp-manage .hp-acts { margin: 0; gap: 8px; }
 :root[data-ui="iron"] .hp-manage .hp-acts > .hh-tool { flex: 1 1 0; }
+:root[data-ui="iron"] .hp-manage > .hp-fall { margin-top: 10px; }
 :root[data-ui="iron"] .hp-manage > .hp-leave-own { order: 3; margin-top: 8px; }
 :root[data-ui="iron"] .hp-manage > .hp-leave-own[hidden] { display: none; }
 :root[data-ui="iron"] .hp-manage > .hp-msg { order: 4; }

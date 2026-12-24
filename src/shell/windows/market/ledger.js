@@ -19,7 +19,7 @@ import { goldWords } from '../../market-model.js';
 import { pieceLeftWords } from '../../market-pieces.js';
 import { withNeed } from '../../gear-gate.js';
 import { bankOf, nameOf } from '../../../session/item-sections.js';
-import { listingWords, historyWords } from '../../market-model.js';
+import { listingWords, historyWords, twinKeys } from '../../market-model.js';
 import { sellStack, readItem, setView, cancelWord } from './state.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelListing } from './browse.js';
@@ -85,7 +85,7 @@ export function patchLedger(v) {
   /* a piece back in the account's Rares lists again from its own sheet; a piece bought is one of a kind, so it has no Buy again */
   const free = new Set(freePiecesOf(v.cs).map((p) => p.id));
   rows(root.querySelector('.hw-mk-hist'), hist, {
-    key: (h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
+    key: twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':')),
     build: (h) => {
       const back = !h.isWanted && (h.what === 'returned' || h.what === 'cancelled');   // a Wanted sends gold home, not goods to list
       const again = h.piece ? (back && h.piece.id && free.has(h.piece.id) ? ['mk-list-again', t('controls.list_again')] : null)

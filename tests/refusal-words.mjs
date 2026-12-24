@@ -24,6 +24,8 @@
 //       same code with no verb keeps the hunt's own line
 //   RW7 a boss's call and a keyed hall the server refuses `not_ready` name each seat and why (QA pass 11 B: "Party not ready, not charged" named
 //       nobody), through the real presses and the Hunts page's own words, the ground by its name; a seat with no name is still a member
+//   RW10 every reason the server can hold a party's seat back with (hr_party_seat_ready and what it asks) says that reason, not "is not ready"
+//       (a friend's hero at a job did); the codes no real seat meets are named here (SEAT_NEVER)
 //   RW8 every refusal that asks for a home (a property tier by name, or a bigger home) says where to get it: "in the House window"
 //       (Tyler 12-06: "wtf is the Hearthside Homestead"; the ladder is plain genre words, src/data/homestead-tiers.js)
 //
@@ -88,6 +90,11 @@ async function load(root) {
    block). `levelXp` is the Level XP beside it: the words read the server's Level, never a Level worked out of the XP. */
 const csWith = (skills, level, levelXp = 0) => ({ read: (k) => (k === 'skills' ? skills : level === undefined ? undefined
   : k === 'state' ? { level_xp: levelXp } : k === 'level' ? { xp: levelXp, level, into: 0, need: 100 } : undefined) });
+
+/* Seat refusals no real seat meets at a Start: a malformed ask or set (the server builds a seat's ask itself), or a ground no party's own
+   Start opens (it has its own door, or no row). */
+const SEAT_NEVER = Object.freeze(['bad_slot', 'bad_preset', 'bad_hours', 'bad_bag', 'too_many_lines', 'unknown_supply', 'duplicate_line', 'bad_qty', 'no_character', 'unknown_preset',
+  'unknown_hunt', 'no_ground', 'party_hunt_mismatch', 'call_only', 'hall_only', 'training_only', 'tower_only', 'world_boss_only']);
 
 const CLAIMS = {
   RW1: (M) => {
@@ -199,6 +206,19 @@ const CLAIMS = {
     if (full !== 'Hunt not started. Gil has a full bag.') out.push('RW7 a full bag holding the start back reads ' + JSON.stringify(full));
     return out;
   },
+  RW10: (M) => {
+    const out = [], bodies = latestBodies(M.root), codes = new Set();
+    for (const f of ['hr_party_seat_ready', 'hr_hunt_enter_check', 'hr_hunt_admit', 'hr_play_refusal']) {
+      if (!bodies.has(f)) out.push('RW10 the walk no longer finds ' + f);
+      for (const m of (bodies.get(f) || '').matchAll(/(?<!>)'error',\s*'([a-z0-9_]+)'/g)) codes.add(m[1]);
+    }
+    const says = (error) => M.IW.seatsWhy({ error: 'not_ready', seats: [{ seat: 1, name: 'Oren', error }] });
+    if (says('zz_never_a_code') !== 'Oren is not ready') out.push('RW10 CONTROL: an unknown reason reads ' + JSON.stringify(says('zz_never_a_code')));
+    for (const c of codes) if (!SEAT_NEVER.includes(c) && says(c) === 'Oren is not ready') out.push('RW10 a seat held back by ' + c + ' reads only "is not ready"');
+    for (const c of ['away', 'trade_job_open', 'bag_full', 'too_many_playing']) if (!codes.has(c)) out.push('RW10 the walk no longer finds ' + c + ': the extraction lost a source');
+    if (says('trade_job_open') !== 'Oren is busy in town') out.push('RW10 a hero at a job reads ' + JSON.stringify(says('trade_job_open')));
+    return out;
+  },
   RW8: (M) => {
     const out = [], names = M.HT.PROPERTY_TIERS.map((t) => t.name);
     const asks = (w) => /^(Requires|Needs|You need)\b/.test(w) && (names.some((n) => new RegExp('\\b' + n + '\\b').test(w)) || /\b(?:home|house)\b/i.test(w));
@@ -218,6 +238,7 @@ async function run(root) {
 }
 
 const MUTANTS = [
+  ['RW10', 'a hero at a job is only "not ready"', 'src/shell/intent-words.js', " trade_job_open: t('shell.is_busy_in_town'),", ''],
   ['RW8', 'the dummy asks for a home by name only (Tyler 12-06)', 'src/data/refusal-words.js', "no_home: 'Requires a House. Buy one in the House window.'", "no_home: 'Requires the House'"],
   ['RW8', 'a deed refusal drops its source', 'src/data/refusal-words.js', "prereq_property_tier: 'Requires a larger house. Upgrade it in the House window.'", "prereq_property_tier: 'Requires the next home'"],
   ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "return why ? said + ' ' + why + '.' : said;", 'return said;'],

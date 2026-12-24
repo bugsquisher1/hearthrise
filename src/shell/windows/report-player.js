@@ -22,14 +22,18 @@ const IRON = smallDoor(new URL('./small-iron/report.js', import.meta.url).href +
 const noteIn = (body) => body.querySelector('.rpp-note, .sm-rp-note');
 const blockIn = (body) => body.querySelector('.rpp-block-on, .sm-rp-block-on');
 
-/* The form, per account and report: a new target starts it over. */
+/* The form, per account and report. A new player or line starts it over, and so does Report pressed again on a player whose report was
+   sent; a chat line once sent stays sent (the server files a line once). `n` numbers the forms: a new one empties the note and the Block box. */
 const FORMS = new WeakMap();
+let made = 0;
 const keyOf = (r) => (r ? r.id + ':' + (r.slot === null ? '' : r.slot) + ':' + (r.line ? r.line.id : '') : '');
 function formOf(ctx) {
   const social = ctx.account && ctx.account.social;
   const r = social ? social.reporting : null;
   let f = social ? FORMS.get(social) : null;
-  if (!f || f.key !== keyOf(r)) { f = { key: keyOf(r), reason: null, state: 'edit', said: '' }; if (social) FORMS.set(social, f); }
+  const again = !!f && f.of !== r && f.state === 'sent' && !!r && !r.line;
+  if (!f || f.key !== keyOf(r) || again) { f = { key: keyOf(r), n: ++made, of: r, reason: null, state: 'edit', said: '' }; if (social) FORMS.set(social, f); }
+  f.of = r;
   return { social, r, f };
 }
 
@@ -54,6 +58,7 @@ renderReportPlayer.patch = function patchReportPlayer(body, ctx) {
   if (!root) return;
   const { social, r, f } = formOf(ctx);
   attr(root, 'data-state', f.state);
+  if (root.getAttribute('data-of') !== String(f.n)) { attr(root, 'data-of', f.n); prop(noteIn(root), 'value', ''); prop(blockIn(root), 'checked', false); }
   /* once sent, the form folds to its answer line: the reasons and the note are done with */
   const open = r && f.state !== 'sent';
   for (const el of root.querySelectorAll('.rp-foot, .rpp-what')) attr(el, 'hidden', r ? null : '');
@@ -89,7 +94,7 @@ async function send(ctx, body) {
   f.state = res.ok ? 'sent' : 'failed';
   const said = res.ok ? t('moderation.report_sent') : refusalText(res, ctx.character);
   f.said = blockedNow ? t('moderation.said_blocked', { said, name: r.name }) : said;
-  if (res.ok) prop(noteIn(body), 'value', '');
+  if (res.ok && FORMS.get(social) === f) prop(noteIn(body), 'value', '');   // another player's note stays
   if (body.isConnected) renderReportPlayer.patch(body, ctx);
 }
 

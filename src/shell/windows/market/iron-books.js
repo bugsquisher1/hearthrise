@@ -12,6 +12,7 @@ import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
+import { twinKeys } from '../../market-model.js';
 import { critShort, critName } from '../../market-wanted.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
@@ -85,7 +86,7 @@ export function patchHistory(v) {
   part.back = all.filter((h) => h.what !== 'sold' && h.gold >= 0);
   for (const k of ['spent', 'got', 'back']) {
     rows(root.querySelector('[data-l="' + k + '"]'), part[k], {
-      key: (h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
+      key: twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':')),
       build: (h) => {
         const a = again(h, free);
         return rowEl(ctx, 'hist', h.piece || h.item || h.crit.slot, {}, [['at', 'r'], ['do', 'r', a ? '<button type="button" class="mk-ink" data-hs-act="' + a + '" data-item="' + esc(h.item) + '" data-qty="' + h.qty + '"' + (h.piece && h.piece.id ? ' data-piece="' + esc(h.piece.id) + '"' : '') + '>' + esc(t(a === 'mk-buy-again' ? 'market.mi_buy_again' : 'market.mi_list_again')) + '</button>' : ''], ['gold', 'r g is-acct']], { two: true, plain: true, rarity: h.piece ? h.piece.rarity : h.crit ? h.crit.rarity : '' });

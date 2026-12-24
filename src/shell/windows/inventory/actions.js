@@ -44,7 +44,7 @@ import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { orderOf, pickCount, pickedRares, pickWords, planStands, putAway, rarePlan, sellPicked } from './rare-picks.js';
+import { orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { lockItems, giveItem } from '../../../session/storage-intents.js';
 import { storeAwayWords } from '../../storage-model.js';
@@ -66,7 +66,7 @@ import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
-import { unlockRing } from './key-ring.js';
+import { unlockRing, pickRingKey, depositRingKey } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
 import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
@@ -300,7 +300,7 @@ function doDeposit(st, repaint, only) {
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
   bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),
-    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, r.pieces) }) + (r.stopped ? '. ' + refusalText(r.stopped, st.cs) : '') : 'bag.put_away');
+    pieces.length ? (r) => putWords(r, st.cs) : 'bag.put_away');
 }
 
 /* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */
@@ -401,6 +401,7 @@ function onKey(ctx, body, st, ev, el, repaint) {
     if (k === ' ' && st.group) { toggleSelect(sc, 'rare:' + el.getAttribute('data-piece')); sc.piece = null; repaint(); el.focus(); } else el.click();
     return true;
   }   // a free Rare's cell (?ui=iron)
+  if (el.getAttribute('data-hs-act') === 'ring-key') { if (/^(Enter| )$/.test(k)) { ev.preventDefault(); el.click(); return true; } return false; }
   if (selectKey(sc, k, mods, st.shown)) { repaint(); return true; }   // Escape: none; Ctrl+A: all shown, or none
   if (ev.ctrlKey || ev.metaKey || ev.altKey || sc.menu) return false;
   /* an arrow moves the cursor; with Shift it also takes the range from the anchor (or the cursor it left) to there */
@@ -567,6 +568,8 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade, st.account); return true;
     case 'choose-upgrade': { const l = st.upgrade.choices, n = l[(l.findIndex((c) => c.slot === sc.slot) + 1) % l.length]; Object.assign(sc, { slot: n.slot, menu: null, msg: '', msgAt: null }); repaint(); return true; }
     case 'ring-unlock': unlockRing(st, repaint); return true;
+    case 'ring-key': pickRingKey(st, el.getAttribute('data-item'), repaint); return true;
+    case 'ring-store': depositRingKey(st, repaint); return true;
     case 'inv': closeMenu(ctx, st); return false;
     default: break;
   }

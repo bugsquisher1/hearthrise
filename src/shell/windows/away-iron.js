@@ -92,6 +92,10 @@ function heroesFor(ctx, list) {
 /** The window's name under the new interface ("Hunt Summary", the prototype's); null keeps the row's. */
 export const ironAwayTitle = (ctx) => (ironOn(ctx) ? t('away.ir_title') : null);
 
+/** The heroes' sentence rows (../away-party.js heroesOf) this card draws: under the switch the party's table tells every plain hunt, so a sentence stays only for
+    what its columns cannot say: a job (what it made), a climb (its floors, reward and keys) and a training session (the skill). */
+export const rowsShown = (ctx, list, told) => (ironOn(ctx) && resultsOf(list).rows.length ? told.filter((r) => r.more) : told);
+
 /** The moment and the next hunt, under the switch; with it off whatever this added is hidden. `best`: the card's best find (../away-party.js bestOf). */
 export function patchIronAway(root, ctx, { list, best }) {
   const on = ironOn(ctx);
@@ -123,8 +127,6 @@ export function patchIronAway(root, ctx, { list, best }) {
       text(tr.children[3], r.gold === null ? '–' : goldWords(r.gold));
     },
   });
-  /* the sentence rows stay only for a hero at a job (what it made, its trade XP) */
-  prop(root.querySelector('.haway-rows'), 'hidden', res.length > 0 && !list.some((a) => a.work));
   /* THE MOMENT */
   const find = m.querySelector('.ir-find:not(.ir-seal)'), seal = m.querySelector('.ir-seal'), waits = unopenedOf(ctx.character), wait = waits.length, told = !wait && !!best;
   /* what waits under its seal leads: the square, how many, and the press to it in the Hunt Report */

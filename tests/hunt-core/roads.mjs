@@ -5,6 +5,7 @@
 // mutant-anchors: src/data/roads.js src/core/roads.js src/core/hunt/road-rows.js src/core/hunt/amount.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/combat-sim.js src/core/hunt/talent-rows.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch, casesDone } from './fixtures/h1.js';
 import { H, E, inst2, world } from './fixtures/h2.js';
 import { loadPlay } from './fixtures/play-ground.mjs';
@@ -128,10 +129,22 @@ const cases = {
         const left = P.road - M.R.spentRoad(b);
         if (left !== (L >= M.D.ROAD_RULES.vowLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
         if (M.R.spentHearth(b) !== P.hearth) return r.id + ' at Level ' + L + ' leaves ' + (P.hearth - M.R.spentHearth(b)) + ' Hearth Points';
+        /* the followed Road first, then the others: a second Road goes past its seventh step only from Level 100, a third never */
+        const main = b.steps[r.id] || 0, others = M.D.roadsOf(r.weapon).filter((x) => x.id !== r.id).map((x) => b.steps[x.id] || 0), deep = others.filter((n) => n > M.D.ROAD_RULES.half).length;
+        if (others.some(Boolean) && main !== M.D.STEPS.length - 1) return r.id + ' at Level ' + L + ' spends on another Road from its step ' + main;
+        if (deep !== (L >= M.D.ROAD_RULES.secondRoadLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' has ' + deep + ' other Roads past the seventh step';
         if (was && Object.keys(was.steps).some((id) => was.steps[id] > (b.steps[id] || 0))) return r.id + ' at Level ' + L + ' unlearned a step';
         was = b;
       }
     }
+    /* ...and every line about it says so: the other Roads are named wherever a language says where the points go */
+    for (const [lang, others] of [['', /other Roads/], ['pt-BR/', /outros/], ['pl-PL/', /pozostał/]]) {
+      for (const [file, line] of [['roads.js', /^ *auto_tip: .*$/m], ['setguide.js', /^ *top_talents_2: .*$/m], ['early.js', /^ *gs_auto: .*$/m]]) {
+        const said = (line.exec(readFileSync(join(ROOT, 'src/data/text', lang, file), 'utf8')) || [''])[0];
+        if (!others.test(said)) return lang + file + ' says Auto-Allocate keeps to one Road: ' + said.trim();
+      }
+    }
+    if (!/Auto-Allocate spends [^.]*other Roads/.test(readFileSync(join(ROOT, 'src/data/how-to-play.js'), 'utf8'))) return 'how-to-play.js says Auto-Allocate keeps to one Road';
     const sworn = M.R.autoSpend(M.R.cleanBuild({ weapon: 'shield', follow: 'gatehouse', steps: { gatehouse: 12 } }), 60);
     if (M.R.pointsAt(60).road !== M.R.spentRoad(sworn)) return 'a hero with its Vow keeps a point back';
     const own = M.R.autoSpend(M.R.cleanBuild({ weapon: 'shield', follow: 'gatehouse', steps: { gatehouse: 4 }, picks: { 'gatehouse.c1': 'deep_breath' } }), 30);
@@ -307,6 +320,7 @@ const mutants = [
   { name: 'the guides promise a point every Level to 61', case: 'the-points', edits: [[D, '  steadyTo: 53,', '  steadyTo: 61,']] },
   { name: 'a second Road before Level 100', case: 'what-may-be-learned', edits: [[C, "if (L < R.secondRoadLevel) return { why: 'level', level: R.secondRoadLevel };", '']] },
   { name: 'auto-spend swears the Vow', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'count(out.steps[r.id]) < VOW && !stepBlock', 'count(out.steps[r.id]) < FULL && !stepBlock']] },
+  { name: 'auto-spend fills the other Roads first', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {', 'for (const r of [...roadsOf(b.weapon).filter((x) => x !== main), main]) {']] },
   { name: 'a wounded hero is read at any Health', case: 'each-share-holds-on-its-condition', edits: [[RR, '  mid: (inst, u) => under(u, LINES.wounded),', '  mid: () => true,']] },
   { name: 'a burn is nobody\'s', case: 'each-share-holds-on-its-condition', edits: [[D, "burning: 'rune', ", '']] },
   { name: 'conditional cuts with no limit', case: 'cuts-and-their-limits', edits: [[RR, 'BP + Math.max(-LIMITS.lowTaken, when)', 'BP + when']] },

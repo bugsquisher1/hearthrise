@@ -308,15 +308,16 @@ const paysWithoutMana = (u, row, mana, atMs) => {
   return !!c && c.mana === 0;
 };
 
-/** Why `row` cannot fire for `hero` now, or null when it can (AB-01, 02, 11, 12). Pure. */
-export function gateOf(hero, h, row, atMs) {
+/** Why `row` cannot fire for `hero` now, or null when it can (AB-01, 02, 11, 12). `inst`: the fight, for the mana it really pays. Pure. */
+export function gateOf(hero, h, row, atMs, inst) {
   if (!row || !row.active) return 'inactive';
   const skip = ACTION_SET_SKIPS[h.actionSet] || ACTION_SET_SKIPS.hunt;
   if ((skip.rune && row.rune) || (skip.area && AREA_TARGETS.includes(row.target))) return 'action_set';
   if (readyAt(hero.cds, row.id) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';
   if (readyAt(hero.lanes, row.lane) > atMs) return 'lane';
   /* (lane/signatures-batch-4) a cast its worn Signature pays another way waits on no mana (signature-costs.js castCostOf) */
-  if (int(hero.mana) < row.mana && !paysWithoutMana(hero, row, row.mana, atMs)) return 'mana';
+  const mana = inst ? manaOn(inst, hero, row.mana, row.manaFull) : row.mana;
+  if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, atMs)) return 'mana';
   return null;
 }
 
@@ -373,7 +374,7 @@ const mends = (row) => !!row && MEND_TARGETS.includes(row.target);
    supplies, its version and mana. Answers { row, target, lines, version, mana, pm }, a wait ({ why }) or null (not tested). `react`, a
    reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. */
 function tryCast(inst, hero, h, row, slot, cx, sc, react) {
-    const gate = gateOf(hero, h, row, sc.atMs);
+    const gate = gateOf(hero, h, row, sc.atMs, inst);
     const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : false;
     if (!lifted && (gate === 'cooldown' || gate === 'mana')) return { why: gate };
     if (gate && !lifted) return null;

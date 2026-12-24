@@ -29,6 +29,7 @@
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
+import { CROPS } from '../src/data/gathering.js';
 
 const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -125,6 +126,13 @@ async function farmRules(open, fails) {
     await page.click(w('farm') + '.ti-bed[data-plot="0"]');
     await page.waitForTimeout(250);
     if (farm().length) fails.push('TI-2 picking a plot sent ' + JSON.stringify(farm()));
+    await page.click(w('farm') + '.ti-bed[data-plot="4"]');
+    await page.waitForTimeout(250);
+    const sow = await page.$$eval(w('farm') + '.ti-line[data-crop]', (l) => l.map((e) => [e.getAttribute('data-crop'), e.innerText.replace(/\s+/g, ' ')]));
+    const bad = sow.filter(([c, says]) => 'retired' in CROPS[c] || /Soil Grade 0/i.test(says));
+    if (!sow.some(([c]) => c === 'turnip') || !sow.some(([c]) => c === 'pumpkin') || bad.length) fails.push('TI-2 the seeds of an empty plot read ' + JSON.stringify(bad.length ? bad : sow));
+    await page.click(w('farm') + '.ti-bed[data-plot="4"]');
+    await page.waitForTimeout(250);
     await act(page, 'farm', 'soil-ask');
     const q = await foot(page, 'farm');
     if (!/25,000 gp/.test(q) || farm().length) fails.push('TI-2 better soil asked ' + JSON.stringify(q) + ' and sent ' + farm().length);
@@ -387,6 +395,7 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-2 a retired crop stands locked for good', 'src/shell/windows/farm-iron.js', "Object.keys(CROPS).filter((id) => !('retired' in CROPS[id]))", 'Object.keys(CROPS)'],
   ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
   ['TI-2 a field never planted picks nothing', 'src/shell/windows/farm-iron.js', 'if (!sc.tendCrop) sc.tendCrop = (firstCrop(', 'if (false) sc.tendCrop = (firstCrop('],

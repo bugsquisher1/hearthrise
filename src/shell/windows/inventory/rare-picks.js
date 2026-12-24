@@ -13,6 +13,7 @@
 // Only the server's answer moves anything on screen, and it judges each ask again.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../../render/player-text.js';
+import { refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
@@ -90,6 +91,9 @@ export async function putAway(st, ids, pieces, chest) {
   }
   return { ok: true, count, pieces: put };
 }
+
+/** The line after a deposit with Rares in it: what moved, and why the rest didn't. */
+export const putWords = (r, cs) => t('bag.put_away_all', { what: pickWords(r.count, r.pieces) }) + (r.stopped ? '. ' + refusalText(r.stopped, cs) : '');
 
 /** `lines`: the stacks' sale. Answers { ok, paid } with `stopped`, the refusal that ended it after something was sold; a refusal of the first ask is the answer. */
 export async function sellPicked(st, lines, rares) {

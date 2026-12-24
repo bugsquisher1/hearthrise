@@ -24,6 +24,8 @@
 //              away / receipt and none of the deleted-outright names; an
 //              instance window is byte-identical under every presence- and
 //              away-era input.
+//   VERB-SAVE  a purchase during a hunt that another door saves between the verb's read and its settle commits at the version and on
+//              the character that settle read (it was refused version_conflict, "Your hero changed").
 //   SEED       HMAC-SHA256 keyed by the instance secret, distinct per swing /
 //              domain / instance / secret, FNV-collision-proof; an unseeded
 //              instance swing is refused.
@@ -637,6 +639,38 @@ function rareRollRules(M) {
 }
 
 const ENGINE_ARMS = {
+  'VERB-SAVE': async (M) => {
+    const problems = [];
+    const u = (f) => import(pathToFileURL(join(M.root, FN, f)).href);
+    const { runShopBuy } = await u('shop-buy.js'), { GOLD_OFFERS } = await u('catalogue.js'), { settleBeforeMutate } = await u('settle-first.js');
+    const offer = Object.keys(GOLD_OFFERS)[0], sid = '33333333-3333-4333-8333-333333333333';
+    /* the database as the statements see it; `saved`: the world tick saves the hunt as the verb asks for the open session (version 11, 90 gold less) */
+    const world = (saved) => {
+      const w = { version: 10, gold: 1e9, applied: [], settledTo: Date.now() - 1000 };
+      const state = () => ({ ok: true, version: w.version, state: { active_kind: 'combat', active_id: 'x', gold: w.gold, accrued_to: new Date().toISOString(), hp: 10 }, inventory: {}, now: new Date().toISOString() });
+      w.state = state;
+      w.exec = async (sql, a) => {
+        if (sql === M.HS.HUNT_OPEN_SQL) { if (saved) { w.version = 11; w.gold = 1e9 - 90; } return [{ session: sid }]; }
+        if (sql === M.HS.HUNT_READ_SQL) return [{ allowed: true, now: new Date().toISOString(), perks: {}, inst: { open: true, instance: { id: 'i', hunt: 'h', settled_to_ms: w.settledTo, enabled: true, world_shape: null, session_mode: 'hunt' },
+          members: [{ user: UID, slot: 0, session: { id: sid }, state: { ok: true, version: w.version } }] } }];
+        if (/hr_apply\(/.test(sql)) { w.applied.push(Number(a[2])); return [{ res: Number(a[2]) === w.version ? { ...state(), version: w.version + 1 } : { ok: false, error: 'version_conflict' } }]; }
+        if (/hr_state_of/.test(sql)) return [{ allowed: true, state: state(), cap_ms: 36e6, now: new Date().toISOString() }];
+        if (/hr_press_decided/.test(sql)) return [{ said: null }];
+        return [{}];
+      };
+      return w;
+    };
+    for (const saved of [false, true]) {
+      const w = world(saved), what = saved ? 'saved between the reads' : 'CONTROL, nothing between';
+      const r = await runShopBuy({ exec: w.exec, user: UID, slot: 0, intentId: '22222222-2222-4222-8222-222222222222', offer, qty: 1, shown: GOLD_OFFERS[offer].gold });
+      if (r.status !== 200 || w.applied.join() !== String(saved ? 11 : 10)) problems.push(`a purchase during a hunt (${what}) answered ${r.status} ${r.body && r.body.error}, committed at ${w.applied.join()} with the row at ${w.version}`);
+    }
+    /* version and character move together: a fresh version over the old character would pass the stale-read check it exists for */
+    const w = world(true), before = w.state();
+    const s = await settleBeforeMutate({ exec: w.exec, user: UID, slot: 0, verb: 'shop_buy', env: before, nowMs: Date.now(), capMs: 36e6 });
+    if (!s.proceed || s.version !== 11 || !s.env.state || s.env.version !== 11 || s.env.state.gold !== 1e9 - 90) problems.push(`the verb goes on at version ${s.version} with the character of version ${s.env && s.env.version}`);
+    return problems;
+  },
   'TICK-2': async (M) => {
     const problems = [];
     const dir = join(M.root, FN);
@@ -7086,6 +7120,10 @@ const MUTANTS = [
     from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
   { arm: 'SPAN', name: '[tick-span] the engine budget leaves no room for one slice under the edge CPU', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_ENGINE_BUDGET_MS = 800;', to: 'export const HUNT_ENGINE_BUDGET_MS = 1600;' },
+  { arm: 'VERB-SAVE', name: 'a verb commits at the version it read before its own settle', file: join(FN, 'set-activity.js'),
+    from: 'version: b?.version ?? env.version, env: b,', to: 'version: env.version, env: b,' },
+  { arm: 'VERB-SAVE', name: 'a verb prices the character it read before its own settle', file: join(FN, 'settle-first.js'),
+    from: 'env: collect.env || env,', to: "env: (collect.outcome === 'paid' && collect.env) || env," },
   { arm: 'TICK-2', name: '[C2 away ctx] the instance span runs with ctx.away again', file: join(FN, 'accrue-hunt.js'),
     from: '    { toMs, tickMs, seed, ground: inp.ground,', to: '    { away: true, toMs, tickMs, seed, ground: inp.ground,' },
   { arm: 'TICK-2', name: '[C2 absence watermark] the window starts at a presence watermark', file: join(FN, 'accrue-hunt.js'),

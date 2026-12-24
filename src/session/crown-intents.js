@@ -8,7 +8,7 @@
 //   keepLook(account, cs, offer)   hr_crown_store_buy at offer.crowns   offer: { item, crowns } (crownsOf's store row)
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 
 const ITEM = /^[a-z0-9_]{1,40}$/;
@@ -23,7 +23,11 @@ export function keepLook(account, cs, offer) {
     const ans = await account.server.rpc('hr_crown_store_buy',
       { p_slot: cs.slot, p_item: offer.item, p_price_seen: offer.crowns, p_idem: globalThis.crypto.randomUUID() });
     const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
-    if (ans && ans.ok && b.ok === true) { if (cs.status !== 'closed' && typeof cs.load === 'function') await cs.load(b); return { ok: true }; }
+    if (ans && ans.ok && b.ok === true) {
+      if (cs.status !== 'closed' && typeof cs.load === 'function') await cs.load(b);
+      await rereadOthers(account, cs);   // the look and the balance are the account's
+      return { ok: true };
+    }
     const r = Object.assign(refusalOf(ans), { verb: 'crown_store_buy' });
     await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)
     return r;

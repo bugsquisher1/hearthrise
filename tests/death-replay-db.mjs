@@ -12,7 +12,8 @@
 //   DR-EARLY   ★ a death the look-ahead already knows and no save has told is not told by the replay either
 //   DR-WORTH   ★ a save is never held up: with the replay's door failing, or a database without 2560, the hunt holds every row it holds with it
 //   DR-MINE    ★ another account is told no_death, and a page can neither read the table nor write a replay
-//   DR-GONE    ★ a week later the next death's save deletes it, and an old one is not told
+//   DR-MATE    ★ in a party of two accounts, a mate that dies 25 s later: each is told the clip of its own death and nothing of the other's
+//   DR-GONE    ★ a week later the daily prune deletes it, and an old one is not told
 //
 // mutant-anchors: supabase/functions/hr-accrue/hunt-settle.js supabase/functions/hr-accrue/death-replay.js supabase/migrations/2560-death-replay.sql src/core/hunt/death-clip.js
 // ci-step: db-replay-14 | Death replay - the half minute before a hero dies is kept with the game open or closed, told to its own player only, never early
@@ -31,6 +32,7 @@ import { readClips } from '../src/hunt-view/death-playback.js';
 
 const { ROOT, loadEdge, pinDice, one, q, makeExec, groundsOf } = HARNESS;
 const UID = '00000000-0000-4000-8000-00000000d1e0', OTHER = '00000000-0000-4000-8000-00000000d1e1';
+const js = JSON.stringify;
 const POLL_MS = 16000, FLUSH_MS = 90000, SPAN_MS = 15 * 60000;
 /* per-player-cost's Level 50 four on a ground too deep for it */
 const SHAPE = { ...OWN_FOUR, hunt: 'krells_hold', level: 70 };
@@ -149,12 +151,25 @@ export async function suite(M, db, { quick = false } = {}) {
           arm('DR-EARLY closed', !r.ok ? 'its own replay went: ' + r.error : r.clips.some((c) => c.at === next) ? 'the death to come is told' : null, 'the next death waits for its save');
         });
 
+        /* another account's hero in the party, dead 25 s after this one: both clips are the engine's own save */
+        await inPlace('mate', async () => {
+          const d = deaths[deaths.length - 1], at = Number(d.ms), next = at + 25000, mate = h.sids.find((s) => !deaths.some((x) => x.sid === s));
+          await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [OTHER]);
+          await db.query("update public.hunt_sessions set user_id = $2, ended_at = to_timestamp($3::numeric / 1000), end_reason = 'died' where id = $1", [mate, OTHER, next]);
+          await db.query("insert into public.hunt_session_events (session_id, user_id, slot, type, at, data) select id, user_id, slot, 'death', to_timestamp($2::numeric / 1000), '{}' from public.hunt_sessions where id = $1", [mate, next]);
+          const clip = (await one(db, "select encode(clip, 'base64') from public.death_replays limit 1")).replace(/\n/g, '');
+          await db.query('select public.hr_death_replay_put($1::uuid, $2::jsonb)', [d.inst, JSON.stringify([{ from: next - 30000, to: next + 2000, at: next, clip }])]);
+          const told = [];
+          for (const [uid, s, own] of [[UID, d.sid, at], [OTHER, mate, next]]) { const r = await ask(db, uid, s); told.push(r.ok && r.clips.length === 1 && r.clips[0].at === own && r.clips[0].to <= own + 2000 ? null : js(r.ok ? r.clips.map((c) => [c.at - own, c.to - own]) : r)); }
+          arm('DR-MATE', told[0] || told[1] ? `the first to die is told ${told[0]}, the second ${told[1]}` : null, 'two deaths 25 s apart, one clip each');
+        });
+
         await inPlace('week', async () => {
           await db.query("update public.death_replays set kept_at = now() - interval '8 days'");
           const old = await ask(db, UID, sid);
-          await db.query('select public.hr_death_replay_put($1::uuid, $2::jsonb)', [deaths[0].inst, JSON.stringify([{ from: 1000, to: 32000, at: 31000, clip: 'H4sIAAAAAAAAA6uuBQBDv6ajAgAAAA==' }])]);
+          await db.query('select public.hr_hunt_tally_prune()');
           const left = await replaysOf(db);
-          arm('DR-GONE', old.error !== 'no_replay' ? 'a replay eight days old is told: ' + JSON.stringify(old).slice(0, 80) : left.length !== 1 || left[0].ms !== '31000' ? 'left: ' + JSON.stringify(left) : null, 'old ones go with the next');
+          arm('DR-GONE', old.error !== 'no_replay' ? 'a replay eight days old is told: ' + JSON.stringify(old).slice(0, 80) : left.length ? 'left: ' + JSON.stringify(left) : null, 'the daily prune took them');
         });
       });
     }
@@ -178,7 +193,8 @@ const MUTANTS = [
   ['a watched hunt keeps none', EDGE + 'hunt-settle.js', '    await keepDeaths(o.exec, plan, p.out);   // that save', '    // that save'],
   ['a failed replay fails the save', EDGE + 'death-replay.js', '  } catch (e) {', '  } catch (e) { throw e;'],
   ['the death is cut off the clip', 'src/core/hunt/death-clip.js', 'to = Math.max(at + 1, Math.min(out.settledTo, at + CLIP_TAIL_MS))', 'to = at - 1'],
-  ['a death still to come is told', 'sql', "             and exists (select 1 from public.hunt_sessions o join public.hunt_session_events e on e.session_id = o.id and e.type = 'death'\n                          where o.instance_id = r.instance_id and round(extract(epoch from e.at) * 1000)::bigint = r.died_ms)\n", ''],
+  ['a death still to come is told', 'sql', 'and r.died_ms = v_ms', 'and r.died_ms >= v_ms'],
+  ["a mate's later death is told", 'sql', 'and r.died_ms = v_ms', 'and r.died_ms between v_ms and v_ms + 30000'],
   ["another account's death is told", 'sql', 'where s.id = p_session and s.user_id = v_uid', 'where s.id = p_session'],
   ['an old one is told', 'sql', " and r.kept_at > now() - interval '7 days'", ''],
 ];

@@ -6,7 +6,7 @@
 //   node tests/death-replay.mjs             the guard (pure Node; the answer is a real one, death-replay.fixture.json, from death-replay-db.mjs --fixture)
 //   node tests/death-replay.mjs --mutate    every planted defect must turn its arm red
 //
-//   RP-HOLDS   a clip holds the fight and nothing a stranger should learn: no gold, loot, XP, rule or stock; deaths under 30 s apart share one
+//   RP-HOLDS   a clip holds the fight and nothing a stranger should learn: no gold, loot, XP, rule or stock; each death has its own, which ends two seconds after it
 //   RP-PLAYS   the replay opens standing, ends with the hero that fell at 0 HP and the rest as they were, and draws no monster before it came
 //   RP-CLOCK   it pauses, slows and stops at its end, a page that slept skips nothing, and moved back it shows what it showed there the first time
 //   RP-PRESS   the press stands on a report with a replay, off the Danger scale too; one ask a report; none for a hunt nobody died in, a death with no
@@ -47,8 +47,11 @@ async function pure(base) {
 
   /* ── RP-HOLDS ── */
   const one = C.clipsOf(saved(60000), MEMBERS), two = C.clipsOf(saved(80000), MEMBERS);
-  say(one.length === 1 && one[0].from === 10000 && one[0].at === 60000 && one[0].to === 62000 && one[0].data.deaths.length === 2, 'RP-HOLDS: deaths 20 s apart share one clip from 30 s before the first, got ' + js(one.map((c) => [c.from, c.at, c.to])));
-  say(two.length === 2 && two[0].at === 40000 && two[1].from === 50000, 'RP-HOLDS: deaths 40 s apart have one each, got ' + js(two.map((c) => [c.from, c.at, c.to])));
+  const lastOf = (c) => Math.max(...c.data.events.map((e) => c.from + e[1]), ...c.data.steps.filter((_, i) => i % 4 === 3).map((at) => c.from + at));
+  say(js(one.map((c) => [c.from, c.at, c.to, c.data.deaths.length])) === js([[10000, 40000, 42000, 1], [30000, 60000, 62000, 1]]) && one.every((c) => lastOf(c) <= c.to),
+    'RP-HOLDS: deaths 20 s apart have a clip each, none past two seconds after its own, got ' + js(one.map((c) => [c.from, c.at, c.to, lastOf(c)])));
+  const both = C.clipsOf(saved(40000), MEMBERS);
+  say(both.length === 1 && both[0].data.deaths.length === 2, 'RP-HOLDS: two heroes that fall in one instant share one clip, got ' + js(both.map((c) => [c.at, c.data.deaths])));
   const text = js(one[0].data);
   say(!/loot|xp|gold|bag|rule|scythe/.test(text) && text.includes('"amount":7'), 'RP-HOLDS: a clip holds the blows and no loot, XP, gold, stock or rule: ' + text.slice(0, 300));
   say(one[0].data.units[1][2] === 50, 'RP-HOLDS: a hero wounded before the clip opens at the HP it had, 50, got ' + js(one[0].data.units[1]));
@@ -107,7 +110,7 @@ async function pure(base) {
 const MUTANTS = [
   ['a climb keeps its knockout', 'supabase/functions/hr-accrue/death-replay.js', 'if (Number.isInteger(plan.inst.tower_floor)) return;', ''],
   ['every field of a blow is kept', 'src/core/hunt/death-clip.js', 'Object.fromEntries(keep.filter((k) => e[k] !== undefined && e[k] !== null).map((k) => [k, e[k]]))', '{ ...e }'],
-  ['every death has a clip of its own', 'src/core/hunt/death-clip.js', 'if (g && d.at - g[g.length - 1].at <= CLIP_LEAD_MS) g.push(d); else groups.push([d]);', 'groups.push([d]);'],
+  ['a clip runs to the end of the save', 'src/core/hunt/death-clip.js', 'Math.min(out.settledTo, at + CLIP_TAIL_MS)', 'out.settledTo'],
   ['a wounded hero opens whole', 'src/core/hunt/death-clip.js', 'if (t < at) hp += d;', ''],
   ['every monster stands from the start', 'src/hunt-view/death-playback.js', 'steps[si].atMs <= t)', 'true)'],
   ['moving back keeps the last run', 'src/hunt-view/death-playback.js', 'if (ms < at) begin(ms); else {', '{'],

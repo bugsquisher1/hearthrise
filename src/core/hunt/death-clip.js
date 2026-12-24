@@ -15,7 +15,7 @@
 // ============================================================================
 import { FIELDS } from './world-state.js';
 
-/** How much is kept before a death, and after it (the fall itself). Deaths closer than the first share one clip. */
+/** How much is kept before a death, and after it (the fall itself). Every death has a clip of its own, so nobody is sent the fight past their own. */
 export const CLIP_LEAD_MS = 30000;
 export const CLIP_TAIL_MS = 2000;
 export const CLIP_VERSION = 1;
@@ -82,16 +82,11 @@ function endsOf(out) {
 export function clipsOf(out, members) {
   const deaths = deathsIn(out);
   if (!deaths.length) return [];
-  const groups = [];
-  for (const d of deaths) {
-    const g = groups[groups.length - 1];
-    if (g && d.at - g[g.length - 1].at <= CLIP_LEAD_MS) g.push(d); else groups.push([d]);
-  }
   const track = out.track || [], events = out.events || [], start = track.length ? track[0].atMs : deaths[0].at, health = healthOf(out, endsOf(out));
   const heroes = {};
   for (const m of out.members) { const u = m.summary && m.summary.unitIdEver, who = members.find((x) => x.key === m.key); if (Number.isInteger(u) && who) heroes[u] = [who.seat, who._weaponType || null, (who.hero && who.hero.role) || null]; }
-  return groups.map((g) => {
-    const at = g[g.length - 1].at, from = Math.max(start, g[0].at - CLIP_LEAD_MS), to = Math.max(at + 1, Math.min(out.settledTo, at + CLIP_TAIL_MS));
+  return [...new Set(deaths.map((d) => d.at))].map((at) => {   // two that fall in one instant are one death here
+    const from = Math.max(start, at - CLIP_LEAD_MS), to = Math.max(at + 1, Math.min(out.settledTo, at + CLIP_TAIL_MS));
     /* where each unit stood as the clip opens: its last step before it, unless it was dead by then */
     const stood = new Map(), steps = [], dead = new Set(), seen = new Set();
     for (const e of events) if (e.type === 'kill' && e.atMs < from) dead.add(e.t);
@@ -106,7 +101,7 @@ export function clipsOf(out, members) {
       const keep = e.atMs >= from && e.atMs <= to ? KEPT[e.type] : null;
       if (keep) evs.push([e.type, e.atMs - from, Object.fromEntries(keep.filter((k) => e[k] !== undefined && e[k] !== null).map((k) => [k, e[k]]))]);
     }
-    return { from, to, at, data: { v: CLIP_VERSION, deaths: g.map((d) => [d.u, d.at - from]), heroes, units, steps: [...open, ...steps], events: evs } };
+    return { from, to, at, data: { v: CLIP_VERSION, deaths: deaths.filter((d) => d.at === at).map((d) => [d.u, at - from]), heroes, units, steps: [...open, ...steps], events: evs } };
   });
 }
 

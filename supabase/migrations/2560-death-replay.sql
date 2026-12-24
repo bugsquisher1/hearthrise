@@ -8,10 +8,10 @@
 -- ── WHAT ────────────────────────────────────────────────────────────────────
 -- When a save holds a death, the hunt engine hands over the thirty seconds before it: who stood where, each blow, heal and status. The hunt report's
 -- Watch button plays it back with the same drawing the live hunt uses.
--- §1 death_replays: one gzipped clip a death (deaths within 30 s of each other share one), about 5 KB for four heroes and 1.3 KB for one. UNLOGGED:
+-- §1 death_replays: one gzipped clip a death, about 5 KB for four heroes and 1.3 KB for one. UNLOGGED:
 --    a crash of the database loses replays and nothing a player owns.
--- §2 hr_death_replay_put(instance, clips): the engine's, one statement after a save that holds a death, never part of the save. It also clears what is
---    over a week old, a few rows a call, and keeps an instance's newest 24.
+-- §2 hr_death_replay_put(instance, clips): the engine's, one statement after a save that holds a death, never part of the save. It keeps an
+--    instance's newest 24. The daily prune (hr_hunt_tally_prune, 2261) clears what is over a week old.
 -- §3 hr_death_replay(session): the player's read, for a hunt of its own account. The death told is hr_death_facts' (2200): its own first, else the
 --    last one its party had while it was there.
 -- §4 hr_assert_grant_hygiene: link 33 of its derivation (tools/derive-grant-hygiene.mjs), the one engine door on its allowlist.
@@ -23,7 +23,7 @@
 -- today's, the ones a party member already sees. No client role reaches the table or the engine's door. MOVES NO PLAYER VALUE.
 -- COST: nothing for a hunt without a death. A death: one small write. A report with a death in it: a few indexed reads.
 -- EDGE: hr-accrue redeploys with this file (death-replay.js). Either order is safe: an old edge never calls it, a new edge on a chain without it
---   reads 42883 and saves as before. REVERSIBLE: drop the two functions, the table and its two baseline rows.
+--   reads 42883 and saves as before. REVERSIBLE: drop the two functions, the table, its two baseline rows and the prune's line.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 THE PIN ──
@@ -82,9 +82,6 @@ begin
   get diagnostics v_n = row_count;
   delete from public.death_replays r where r.instance_id = p_instance
      and r.died_ms in (select d.died_ms from public.death_replays d where d.instance_id = p_instance order by d.died_ms desc offset 24);
-  -- more than one death writes, so the week's end is never a sweep of its own
-  delete from public.death_replays r where (r.instance_id, r.died_ms) in
-    (select d.instance_id, d.died_ms from public.death_replays d where d.kept_at < now() - interval '7 days' order by d.kept_at limit 20 for update skip locked);
   return v_n;
 end $fn$;
 
@@ -107,16 +104,10 @@ begin
    order by (o.id = v_s.id) desc, e.at desc, e.id desc limit 1;
   if not found then return jsonb_build_object('ok', false, 'error', 'no_death'); end if;
   v_ms := round(extract(epoch from v_d.at) * 1000)::bigint;
-  -- every clip that touches this death's half minute, each only once its own death is on record at its own millisecond (a look-ahead stores one early)
-  select jsonb_agg(jsonb_build_object('from', c.from_ms, 'to', c.to_ms, 'at', c.died_ms, 'clip', translate(encode(c.clip, 'base64'), E'\n', '')) order by c.from_ms)
-    into v_clips
-    from (select r.* from public.death_replays r
-           where r.instance_id = v_s.instance_id and r.to_ms > v_ms - 30000 and r.from_ms < v_ms + 2000 and r.kept_at > now() - interval '7 days'
-             and exists (select 1 from public.hunt_sessions o join public.hunt_session_events e on e.session_id = o.id and e.type = 'death'
-                          where o.instance_id = r.instance_id and round(extract(epoch from e.at) * 1000)::bigint = r.died_ms)
-           order by r.from_ms desc limit 8) c;
-  if v_clips is null or not exists (select 1 from jsonb_array_elements(v_clips) c where (c->>'from')::bigint < v_ms and (c->>'to')::bigint >= v_ms) then
-    return jsonb_build_object('ok', false, 'error', 'no_replay'); end if;
+  -- the clip of that death alone: a mate's later one runs past what this hero saw. v_d is on record, so a clip stored ahead of its save is not told.
+  select jsonb_agg(jsonb_build_object('from', r.from_ms, 'to', r.to_ms, 'at', r.died_ms, 'clip', translate(encode(r.clip, 'base64'), E'\n', '')))
+    into v_clips from public.death_replays r where r.instance_id = v_s.instance_id and r.died_ms = v_ms and r.kept_at > now() - interval '7 days';
+  if v_clips is null then return jsonb_build_object('ok', false, 'error', 'no_replay'); end if;
   select jsonb_agg(jsonb_build_object('seat', q.seat, 'name', q.name, 'mine', q.user_id = v_uid, 'viewed', q.id = v_s.id, 'died', q.id = v_d.session_id,
                      'outfit', q.outfit, 'colors', q.colors, 'glow', q.glow) order by q.seat)
     into v_seats
@@ -130,6 +121,26 @@ begin
            order by o.seat, (o.id = v_d.session_id) desc, o.entered_at desc) q;
   return jsonb_build_object('ok', true, 'hunt', v_s.hunt_id, 'died_ms', v_ms, 'clips', v_clips, 'seats', coalesce(v_seats, '[]'::jsonb));
 end $fn$;
+
+-- ── §3b THE WEEK'S END: the daily prune clears them (spliced, pinned before and after as 2261 did) ──
+-- splices: public.hr_hunt_tally_prune(integer)
+do $mig$
+declare
+  v_def text := replace(pg_get_functiondef('public.hr_hunt_tally_prune(integer)'::regprocedure), chr(13), '');
+  v_md5 text := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_tally_prune(integer)'::regprocedure);
+  c_was constant text := $o$  perform public.hr_hunt_rooms_prune(p_limit);   -- HUNTS-KEPT (2261-hunts-nobody-keeps.sql)
+$o$;
+  c_now constant text := $n$  perform public.hr_hunt_rooms_prune(p_limit);   -- HUNTS-KEPT (2261-hunts-nobody-keeps.sql)
+  delete from public.death_replays r where r.kept_at < now() - interval '7 days';   -- DEATH-REPLAY (2560-death-replay.sql)
+$n$;
+begin
+  if v_md5 = '83402d8fd3f2107be4b73b0a00af9e21' then return; end if;   -- a second apply changes nothing
+  if v_md5 is distinct from '130afbbac5f13703177f9d3b92036873' then raise exception 'DEATH-REPLAY: hr_hunt_tally_prune is not the body this file edits (md5 %); re-derive', v_md5; end if;
+  if length(v_def) - length(replace(v_def, c_was, '')) <> length(c_was) then raise exception 'DEATH-REPLAY: hr_hunt_tally_prune does not hold the edited line exactly once'; end if;
+  execute replace(v_def, c_was, c_now);
+  select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = 'public.hr_hunt_tally_prune(integer)'::regprocedure;
+  if v_md5 is distinct from '83402d8fd3f2107be4b73b0a00af9e21' then raise exception 'DEATH-REPLAY: hr_hunt_tally_prune came out as %, not the body reviewed', v_md5; end if;
+end $mig$;
 
 revoke all on function public.hr_death_replay_put(uuid, jsonb) from public, anon, authenticated, service_role;
 revoke all on function public.hr_death_replay(uuid) from public, anon, authenticated, service_role;
@@ -1163,7 +1174,7 @@ end $$;
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ─────────
 -- (a) a stored clip is answered to the hero that died and to its mate, byte for byte, with both heroes' names and no account id. (b) a clip whose death is
 -- not on record is never answered, alone or beside one that is; a stranger, a hunt with no death and a death with no clip are refused. (c) a clip over a
--- week old is gone at the next put. (d) no role reaches the table; the put is hr_engine's alone, the read `authenticated`'s alone.
+-- week old is not answered, and the daily prune holds its delete. (d) no role reaches the table; the put is hr_engine's alone, the read `authenticated`'s alone.
 do $chk$
 declare
   v_u constant uuid := '000000c0-0000-4000-a000-000000256001'; v_o constant uuid := '000000c0-0000-4000-a000-000000256002'; v_x constant uuid := '000000c0-0000-4000-a000-000000256003';
@@ -1213,8 +1224,6 @@ begin
     update public.death_replays set kept_at = now() - interval '8 days' where instance_id = v_inst and died_ms = v_ms;
     perform set_config('request.jwt.claim.sub', v_u::text, true);
     if public.hr_death_replay(v_dead)->>'error' <> 'no_replay' then raise exception 'death-replay §5(c): a clip over a week old was answered'; end if;
-    perform public.hr_death_replay_put(v_inst, '[]'::jsonb);
-    if exists (select 1 from public.death_replays where instance_id = v_inst and died_ms = v_ms) then raise exception 'death-replay §5(c): a clip over a week old was kept'; end if;
     raise exception using errcode = 'HR256', message = 'death-replay self-check complete - rolling back';
   exception when sqlstate 'HR256' then null;
   end;
@@ -1227,6 +1236,8 @@ begin
        or has_function_privilege(r.rolname, 'public.hr_death_replay_put(uuid,jsonb)', 'execute') is distinct from (r.rolname = 'hr_engine') then
       raise exception 'death-replay §5(d): % on the replay''s functions is wrong', r.rolname; end if;
   end loop;
+  if position('delete from public.death_replays' in (select prosrc from pg_proc where oid = 'public.hr_hunt_tally_prune(integer)'::regprocedure)) = 0 then
+    raise exception 'death-replay §5(c): the daily prune does not clear them'; end if;
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'death-replay: a death plays back to the players who were in it, once it has happened, for a week; all green';
 end $chk$;

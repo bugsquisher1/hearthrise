@@ -142,6 +142,7 @@ export const DETAILS_TEXT = Object.freeze({
   why_ammo: 'Ammunition Change',
   why_pending: 'Change Pending',
   why_hunting: '{hero} Is Hunting',
+  why_hero_training: '{hero} Is Training',
   why_no_sale: 'No Shop Price',
   why_day: 'Shop Limit Reached',
   why_market: 'Market Closed',

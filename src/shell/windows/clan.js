@@ -21,6 +21,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
+import { trainingPhrase } from '../../session/training-sections.js';
 import { skillName } from '../widgets/bits.js';
 import { CLAN_RULES } from '../../data/clans.js';
 import { CHAT_LIMITS } from '../../data/chat-channels.js';
@@ -57,7 +58,8 @@ function sureWord(b, armed, word) {
 export function memberLine(m) {
   const parts = [m.level ? t('clan.level', { level: m.level }) : '', t(RANK_WORDS[m.role])];
   const d = m.doing;
-  const at = d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt] ? t('clan.hunting', { ground: HUNT_INDEX[d.hunt].name })
+  const yard = d && d.kind === 'hunting' ? trainingPhrase(d.hunt) : null;   // a hero at the Training Yard trains (Tyler 2026-12-24)
+  const at = yard ? yard.doing + ' ' + yard.at : d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt] ? t('clan.hunting', { ground: HUNT_INDEX[d.hunt].name })
     : d && d.kind === 'working' && d.trade ? skillName(d.trade) : '';
   const busy = at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at;   // another of the account's heroes is at it (1586-friend-main-hero.sql)
   const where = busy || (d ? t('clan.in_town') : '');
@@ -246,9 +248,9 @@ function patchMine(body, ctx, st, r) {
   cls(body.querySelector('.hcl-alone'), 'is-on', r.members.length <= 1);
   cls(body.querySelector('.hcl-admin'), 'is-on', admin);
   rows(body.querySelector('.hcl-list.is-invited'), admin ? r.invited : [], {
-    key: (p) => p.id,
+    key: (p) => p.at,
     build: (p) => element(ctx.doc, '<li class="hcl-row"><b class="hcl-who-name"></b><span class="hcl-acts">'
-      + '<button type="button" class="hh-tool" data-hs-act="revoke" data-id="' + esc(p.id) + '">' + esc(t('clan.withdraw')) + '</button></span></li>'),
+      + '<button type="button" class="hh-tool" data-hs-act="revoke" data-id="' + esc(p.at) + '">' + esc(t('clan.withdraw')) + '</button></span></li>'),
     patch: (el, p) => { text(el.querySelector('.hcl-who-name'), p.name); prop(el.querySelector('button'), 'disabled', st.pending); },
   });
   cls(body.querySelector('.hcl-out-head'), 'is-on', admin && r.invited.length > 0);

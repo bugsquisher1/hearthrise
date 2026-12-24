@@ -42,6 +42,13 @@ export function goodsHtml(rows) {
 
 const askWords = (trade, next) => t(Object.keys(next.goods).length ? 'work.bench_ask_goods' : 'work.bench_ask', { name: benchName(trade, next.tier), gold: gold(next.price) });
 
+/** What happens to a trade's tool once it wears, for its line's hover: from the server's life and price; null while the workstations are dark. Pure. */
+export function toolTip(work, trade) {
+  const tool = work && work.tool, own = (work && work.trades && work.trades[trade]) || {};
+  if (!tool || !tool.lifeMs || tool.price === null) return null;
+  return tool.wearsFrom ? t('work.tool_later', { level: whole(tool.wearsFrom), time: hoursWords(own.lifeMs || tool.lifeMs), gold: gold(tool.price) }) : t('work.tool_next', { gold: gold(tool.price) });
+}
+
 /** THE TOOL'S LINE: what this start takes to replace it, by where each comes from, else the work it has left; '' while the benches are dark. Pure. */
 export function toolWords(work, r) {
   const own = work && work.trades[r.trade], item = TRADES[r.trade] ? toolItemOf(r.trade) : null, w = r.quote && r.quote.work;
@@ -95,6 +102,7 @@ export function patchBench(li, cs, r, sc, job, glyphs) {
   const work = jobListOf(cs).work, b = benchOf(work, r.trade), next = b && b.next, purse = goldOf(cs);
   const tool = li.querySelector('.hw-job-tool'), box = li.querySelector('.hw-bench');
   text(tool, job ? '' : toolWords(work, r));
+  attr(tool, 'title', toolTip(work, r.trade));
   cls(tool, 'is-due', !!r.quote && !!r.quote.work && r.quote.work.tools > 0);
   patchFit(li.querySelector('.hw-job-fit'), work, r, sc, job, glyphs, rateOf(cs, r));
   attr(box, 'hidden', b ? null : '');

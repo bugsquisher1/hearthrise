@@ -14,6 +14,7 @@ import { gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { goldOf, nameOf, renameOf } from '../../../session/item-sections.js';
+import { trainsNow } from '../../training-words.js';
 import { runIntent } from '../../intent-words.js';
 
 const ROWS = Object.freeze([['available', 'roster.row_available'], ['price', 'roster.row_price', 'gold'], ['next', 'roster.row_next', 'gold'], ['needed', 'roster.row_needed', 'loss'], ['limit', 'roster.row_limit'], ['length', 'roster.row_length']]);
@@ -38,7 +39,7 @@ export function patchRenamePanel(root, cs, sc) {
   cls(box, 'is-on', !!sc.ren);
   if (!sc.ren || !q) return;
   const { pending } = r, hunting = q.why === 'hunt_open', purse = goldOf(cs), short = purse !== null && purse < q.price;
-  const say = { available: hunting ? t('roster.after_hunt') : '', price: q.free ? t('roster.price_free') : gold(q.price), next: q.free ? gold(q.fullPrice) : '', needed: short && !hunting ? gold(q.price - purse) : '', limit: t('roster.row_limit_v'), length: hunting ? '' : t('heroes.create_name_hint') };
+  const say = { available: hunting ? t(trainsNow(cs) ? 'roster.after_training' : 'roster.after_hunt') : '', price: q.free ? t('roster.price_free') : gold(q.price), next: q.free ? gold(q.fullPrice) : '', needed: short && !hunting ? gold(q.price - purse) : '', limit: t('roster.row_limit_v'), length: hunting ? '' : t('heroes.create_name_hint') };
   for (const [k] of ROWS) { const el = box.querySelector('[data-row="' + k + '"]'); prop(el, 'hidden', !say[k]); text(el.lastElementChild, say[k]); }
   const field = box.querySelector('.ic-ask-in'), note = box.querySelector('.ic-ask-note'), go = box.querySelector('[data-hs-act="ic-rename-go"]');
   for (const el of [field, note, go]) prop(el, 'hidden', hunting);

@@ -31,7 +31,7 @@ import { needOf } from '../../item-lore.js';
 import { gearLocked, huntGear, huntWearWhy, wearBlock } from '../../gear-gate.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
-import { busyWords } from '../../training-words.js';
+import { busyWords, trainsNow } from '../../training-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -399,10 +399,10 @@ export function pieceFitLines(p, need, o) {
 /** WHO A FREE RARE SUITS, ON ITS ROW (../../piece-suits.js; blind playthrough 2026-12-13: a healer's Rare was sold off the archer's screen): `line`
     "Suits Wenna" before where it was found; `press` "Equip on Wenna", only when that is another hero, off while her hunt's rules refuse it;
     `ask` the Sell press's second words, her name first. `suit`: pieceGoesOn's answer or null; `away`: that hero's hunt refuses it. Pure. */
-export function pieceSuitWords(suit, sellGold, away) {
+export function pieceSuitWords(suit, sellGold, away, trains = false) {
   if (!suit || !suit.name) return { line: '', press: '', off: null, ask: t('bag.piece_sell_ask', { gold: sellGold }) };
   return { line: t('bag.piece_suits', { name: suit.name }), press: suit.mine ? '' : t('bag.piece_wear_on', { name: suit.name }),
-    off: !suit.mine && away ? t('bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
+    off: !suit.mine && away ? t(trains ? 'bag.piece_suit_training' : 'bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
 }
 
 /** The hero a free Rare's row names and its "Equip on" press dresses, or null: under the new screens the one Item Details calls Recommended, so the two never
@@ -436,7 +436,7 @@ function patchPieceFits(line, st, ctx, o) {
       const suit = suitOf(st, p);
       /* in a hunt it goes on her by the hunt's rules: off only when they refuse it, the hover saying which */
       const onWhy = suit && !suit.mine && huntGear(suit.cs) ? wearBlock(suit.cs, p.base, suit.slot || pieceSlotOf(p), p.id) : '';
-      const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy);
+      const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy, !!suit && trainsNow(suit.cs));
       text(li.querySelector('.hw-fit-from'), [p.stored ? t('bag.store_in_storage') : '', sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
       prop(onB, 'hidden', !sw.press);

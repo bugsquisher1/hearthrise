@@ -158,6 +158,7 @@ export const HUNTS = {
   stay_town: '{names} fica na cidade',
   stay_town_many: '{names} ficam na cidade',
   wait: 'Esperar',
+  stay_room: '{names}: para entrar na sala de um chefe depois de uma morte, é preciso sair do grupo e entrar de novo.',
   party_left: 'Ficou na cidade, ainda no grupo: {names}.',
   setting_off: 'Partindo para {ground}…',
   on_way: 'A Caminho de {ground}',

@@ -64,7 +64,7 @@
 :root[data-ui="iron"] .hz-tag:empty { display: none; }
 
 /* ── THE FOOT: the account's counts, label then value ── */
-:root[data-ui="iron"] .hz-foot { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+:root[data-ui="iron"] .hz-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(4 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 :root[data-ui="iron"] .hz-foot > [data-foot="gold"] { margin-left: auto; }
 :root[data-ui="iron"] .hz-foot > :has(+ [data-foot="gold"]) { display: none; }
 :root[data-ui="iron"] .hz-foot > div { display: flex; gap: calc(3 * var(--m-ap)); }
@@ -133,6 +133,10 @@
   :root[data-ui="iron"] .hz.is-hunting .hz-acts { gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }
   /* the row's three bars already say these three, and the page keeps its press in view */
   :root[data-ui="iron"] .hz.is-hunting .hz-pane :is([data-row="hp"], [data-row="mana"], [data-row="stamina"], :has(+ [data-row="hp"])) { display: none; }
+  /* the five counts fill the foot's one line, and the purse above the window says the gold: a second line pushed the fourth hero out of view */
+  :root[data-ui="iron"] .hz.is-hunting .hz-foot > [data-foot="gold"] { display: none; }
+  :root[data-ui="iron"] .hz.is-hunting .hz-foot { column-gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .hz.is-hunting .hz-foot > div { gap: calc(2 * var(--m-ap)); }
   /* a row is two lines and one press; its windows are the menu's, once the hero is shown */
   :root[data-ui="iron"] .hz.is-hunting :is(.hz-doors, .hz-row .hz-party) { display: none; }
   /* the bars stand as tall as their figures (16 px): they close up to the face's 48, so four rows still stand whole */
@@ -154,5 +158,4 @@
   :root[data-ui="iron"] .hz { grid-template-columns: minmax(0, 1fr) 312px; column-gap: calc(6 * var(--m-ap)); }
   :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .hz .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 114px auto; column-gap: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .hz-doors { display: none; }
-  :root[data-ui="iron"] .hz-foot { flex-wrap: wrap; row-gap: 0; }
 }

@@ -138,7 +138,7 @@ function mutate() {
     ['the Shop sells the Fang Studs a second way', 'JS4 fang_studs: the Shop sells it 2', offer('fang_studs', 90)],
     ['a Shop jewel sold off its price', 'JS4 wolfbone_torc', with_({ price: { ...JEWEL_SHOP_PRICE, wolfbone_torc: 1 } })],
     ['a cloak priced as a Shop jewel', 'JS4 warband_bulwark is priced', with_({ price: { ...JEWEL_SHOP_PRICE, warband_bulwark: 12000 } })],
-    ['the Shop sells the Warband Bulwark', 'JS4 the Shop sells warband_bulwark', offer('warband_bulwark', 12000)],
+    ['the Shop sells the Warband Cloak', 'JS4 the Shop sells warband_bulwark', offer('warband_bulwark', 12000)],
     ['the gem gains a second home', 'JS4 tier 2\'s gem', drop(other, { id: 'road_carnelian', ch: 0.001, band: 'rare' })],
     ['the gem loses its one home', 'JS4 tier 3\'s gem', () => { const m = MONSTERS.goblin_digger, was = m.drops; m.drops = was.filter((d) => d.id !== 'seam_jasper'); return () => { m.drops = was; }; }],
     ['Fang Studs crit again', 'JS5 fang_studs carries a crit', item('fang_studs', { critB: 0.01 })],

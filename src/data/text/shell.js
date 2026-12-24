@@ -78,6 +78,7 @@ export const SHELL_TEXT = Object.freeze({
   is_away: 'is away',
   has_no_stamina_left: 'has no stamina left',
   is_still_hunting: 'is still hunting',
+  is_still_training: 'is still training',
   is_busy_in_town: 'is busy in town',
   is_short_of_supplies: 'is short of supplies',
   is_too_low_a_level_for_that_hunt: 'is too low a Level for that hunt',

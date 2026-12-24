@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b783c5623ad8ab27",
+ "authored": "de96cac5d5a81dc4",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,8 +118,8 @@
  },
  "census": {
   "bindings": 973,
-  "typed": 43172,
-  "files": 397,
+  "typed": 43344,
+  "files": 398,
   "lever": 345,
   "notLever": 628,
   "unclaimed": 0
@@ -4806,7 +4806,7 @@
    "sites": [
     {
      "file": "src/data/monster-classes.js",
-     "line": 63,
+     "line": 60,
      "text": "export const MONSTER_CLASSES = Object.freeze({",
      "binding": "MONSTER_CLASSES"
     }
@@ -6699,7 +6699,7 @@
     }
    ],
    "definition": "every row carries hp, atk, aim, evasion, def, level. Rostered rows are the formula's (two named exceptions: the Rat King's attack 6 where the formula says 8, Hask's Lookout 88 where it says 113); hand rows are typed",
-   "range": "TIER_BANDS (monster-classes.js) bound the hand rows by art tier (auditRoster)",
+   "range": "TIER_BANDS (monster-audit.js) bound the hand rows by art tier (auditRoster)",
    "touches": "every fight on every ground",
    "outcomes": [
     "dps",
@@ -8664,7 +8664,7 @@
     {
      "file": "src/data/danger.js",
      "line": 279,
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 8300, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 9900, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
    ],
@@ -8739,7 +8739,7 @@
     {
      "file": "src/data/danger.js",
      "line": 279,
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 8300, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 9900, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8853,7 +8853,7 @@
     {
      "file": "src/data/danger.js",
      "line": 440,
-     "text": "lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refKillsHead: 131, refHeld: 145, coinPm: 4100, fadeSteps: 5, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),",
+     "text": "lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refKillsHead: 131, refHeld: 145, coinPm: 4100, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8877,7 +8877,7 @@
     {
      "file": "src/data/danger.js",
      "line": 449,
-     "text": "sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 137, refHeld: 145, coinPm: 3450, fadeSteps: 5, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),",
+     "text": "sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 137, refHeld: 145, coinPm: 3450, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -12039,7 +12039,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 106,
+    "mentionCount": 107,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13778,7 +13778,7 @@
     {
      "file": "src/data/danger.js",
      "line": 279,
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 8300, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 9900, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
    ],
@@ -13928,7 +13928,7 @@
     {
      "file": "src/data/danger.js",
      "line": 279,
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 8300, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 9900, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -16407,7 +16407,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 106,
+    "mentionCount": 107,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -19885,19 +19885,19 @@
    "why": "a validator: its bounds are the valid range (field 3) of the lever it checks"
   },
   {
-   "at": "src/data/monster-classes.js#TIER_BANDS",
+   "at": "src/data/monster-audit.js#TIER_BANDS",
    "why": "audit bands every hand monster row must land inside (auditRoster): the valid range of mon.rows"
   },
   {
-   "at": "src/data/monster-classes.js#FORMATION_BANDS",
+   "at": "src/data/monster-audit.js#FORMATION_BANDS",
    "why": "audit bands of the formation rows: the valid range of mon.rows"
   },
   {
-   "at": "src/data/monster-classes.js#TIERS",
+   "at": "src/data/monster-audit.js#TIERS",
    "why": "the art tiers 1..6: a shape"
   },
   {
-   "at": "src/data/monster-classes.js#MIN_CLASSES_PER_TIER",
+   "at": "src/data/monster-audit.js#MIN_CLASSES_PER_TIER",
    "why": "a coverage rule of the class roster (eight classes a tier)"
   },
   {

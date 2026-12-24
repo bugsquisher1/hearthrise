@@ -222,9 +222,12 @@ export const WORK_TEXT = Object.freeze({
   bench_buying: 'Buying…',
   bench_bought: '{name} bought',
   job_bench: 'Requires {name}',
-  tool_left: '{name}, {time} of work left',
+  tool_left: '{name}, breaks after {time} of work',
   /* a new company's tools: no job wears them until a hero is there */
-  tool_new: '{name}, no wear until hero Level {level}',
+  tool_new: '{name}, unbreakable until hero Level {level}',
+  /* on hover: what happens once a tool wears (1800, 1523): the next start replaces it */
+  tool_later: 'From hero Level {level}, this tool breaks after {time} of work. The next job then takes a new one from Storage or buys one for about {gold}.',
+  tool_next: 'When this tool breaks, the next job takes a new one from Storage or buys one for {gold}.',
   tool_replaced: '{name} replaced at start for {gold}',
   tool_replaced_n: '{n} {name} replaced at start for {gold}',
   tool_stored: '{name} taken from Storage at start',

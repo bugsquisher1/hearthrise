@@ -497,7 +497,7 @@
   "cerecloth_cloak": "b48-cerecloth c59 (cluster of 0, fallback: the typical of its 9 asked slots, asked for it; 28px, fill 93%)",
   "cerecloth_gloves": "b48-cerecloth c46 (cluster of 9, 9 asked for it; 28px, fill 93%)",
   "cerecloth_helmet": "b48-cerecloth c29 (cluster of 9, 7 asked for it; 28px, fill 100%)",
-  "cerecloth_pants": "b48-cerecloth c38 (cluster of 17, 9 asked for it; 28px, fill 96%)",
+  "cerecloth_pants": "b48-cerecloth c48 since 2026-12-24 (was c38, a cloak)",
   "eelskin_belt": "b48-eelskin c60 (cluster of 12, 9 asked for it; 28px, fill 100%)",
   "eelskin_body": "b48-eelskin c07 (cluster of 14, 10 asked for it; 28px, fill 96%)",
   "eelskin_boots": "b48-eelskin c32 (cluster of 11, 10 asked for it; 28px, fill 93%)",

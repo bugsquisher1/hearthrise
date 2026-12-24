@@ -308,8 +308,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '', ironOn(ctx) ? cs.slot : null);
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf); the big finds at the card's head */
-    const all = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen), rares = all.filter((x) => !isBigFind(x.p));
-    rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));
+    const all = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen), big = all.filter((x) => isBigFind(x.p)), rares = all.filter((x) => !isBigFind(x.p));
+    rareLines(root.querySelector('.hsum-finds'), ctx, big);
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
@@ -352,8 +352,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const town = ironTown(ctx, cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
     if (blessAsked(sc) && !/^(leave$|regear:)/.test(sc.asked.key) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
-    /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
-    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
+    /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off. Its shelf holds the big finds too,
+       first (playtest 2026-12-24: a hunt that found 3 Signatures and 8 Rares read "Found This Hunt 11", then 8 once it ended) */
+    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares: big.concat(rares), mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (root.classList.contains('is-full') || (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job))) cls(go, 'is-primary', false);

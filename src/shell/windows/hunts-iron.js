@@ -46,15 +46,18 @@ const plaqueHtml = (r) => '<li class="hw-hunt ik-panel" role="option" data-hs-ac
 
 /* A HEADING SAYS A GROUP'S STANDING ONCE, so a line under it is a name, its Levels and the hero's own record: [the group, its words] */
 const HEADS = Object.freeze({ rec: 'hunts.tag_right_level', in: 'hunts.fit_in', above: 'hunts.fit_under', past: 'hunts.fit_outgrown' });
+/* the word a ground's line carries: hunted now, the plan's next, or never hunted (hunt-list.js freshGround) */
+const TAGS = Object.freeze({ now: 'depth.hunting_now', next: 'hunts.next_mark', fresh: 'hunts.key_not_hunted' });
 const head = (k) => ({ hunt: '~' + k, head: k });
 
 /* This region's grounds in reading order: in range, above, then the outgrown. */
 const inRegion = (list, region) => list.filter((r) => regionOf(r.hunt) === region);
 
-/** THE GROUND A REGION'S TAB PICKS: the recommended one where it is there, else the first in range, else the first above, else its last. Pure over the sections. */
+/** THE GROUND A REGION'S TAB PICKS: the recommended one where it is there (the one never hunted first), else the first in range, else the first above, else its last. Pure over the sections. */
 export function regionPick(cs, list, region) {
   const here = inRegion(list, region), rec = adviceOf(cs, list), lv = levelOf(cs), low = partyLevel(cs, lv ? lv.level : null);
   if (!here.length) return null;
+  if (rec && rec.fresh && here.some((r) => r.hunt === rec.fresh.hunt)) return rec.fresh.hunt;
   if (rec && rec.row && here.some((r) => r.hunt === rec.row.hunt)) return rec.row.hunt;
   const at = (tone) => here.find((r) => { const f = fitWords(r, low); return !f || tone.includes(f.tone); });
   return (at(['in']) || at(['above', 'far']) || here[here.length - 1]).hunt;
@@ -67,15 +70,15 @@ export function partyLevel(cs, level) {
 }
 
 /**
- * THE LIST'S LINES: headings, grounds and the fold's press, in order. The recommended ground leads, from any region; then this region's: in range,
+ * THE LIST'S LINES: headings, grounds and the fold's press, in order. The recommended grounds lead, from any region (the one never hunted, then the usual pick); then this region's: in range,
  * above, and last the outgrown, nearest first, which wait behind the fold but for those in `stay` (hunt-fold.js lowRows). Pure.
  */
 export function ledgerLines(list, region, level, rec, stay, open) {
-  const best = rec.said ? rec.row : null, here = inRegion(list, region).filter((r) => !best || r.hunt !== best.hunt);
+  const best = rec.said ? [rec.fresh, rec.row].filter(Boolean) : [], here = inRegion(list, region).filter((r) => !best.some((b) => b.hunt === r.hunt));
   const tone = (r) => { const f = fitWords(r, level); return !f || f.tone === 'in' ? 'in' : f.tone === 'below' ? 'past' : 'above'; };
   const by = (k) => here.filter((r) => tone(r) === k), past = by('past').reverse(), low = lowRows(past, stay), shown = open ? past : past.filter((r) => !low.includes(r));
   const group = (k, l) => (l.length ? [head(k), ...l.map((r) => ({ ...r, group: k }))] : []);
-  return { lines: [...group('rec', best ? [best] : []), ...group('in', by('in')), ...group('above', by('above')), ...group('past', shown), ...(low.length ? [PAST] : [])], low };
+  return { lines: [...group('rec', best), ...group('in', by('in')), ...group('above', by('above')), ...group('past', shown), ...(low.length ? [PAST] : [])], low };
 }
 
 /* one ground's tooltip: how it suits the party, and the hero's own record there */
@@ -122,8 +125,8 @@ export function patchGrounds(root, ctx, sc, v) {
       text(pay.firstElementChild, xp ? whole(best.xpH) : '');
       text(pay.lastElementChild, xp ? ' ' + t('depth.per_hour') : '');
       prop(pay, 'hidden', !xp);
-      const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : null;
-      text(tag, said ? t(said === 'now' ? 'depth.hunting_now' : 'hunts.next_mark') : '');
+      const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
+      text(tag, said ? t(TAGS[said]) : '');
       attr(tag, 'data-tag', said);
       patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(v.tally, r.hunt).map(tallyLine)));
       rows(li.querySelector('.hw-hunt-events'), rowLines(cs, r.hunt), {

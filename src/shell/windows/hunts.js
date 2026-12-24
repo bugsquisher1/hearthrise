@@ -266,7 +266,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* This hero's personal bests, the server's (hunt_bests); null = the server sent none, the lines stay empty. */
   const bests = huntBestsOf(cs);
   /* THE ONE RECOMMENDATION (hunt-list.js): the server's levels, and the pay it sends for this company on every ground */
-  const rec = adviceOf(cs, list) || { ...recommendation([], list), levels: [] };
+  const rec = adviceOf(cs, list) || { ...recommendation([], list), levels: [], fresh: null };
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
@@ -293,7 +293,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
   cls(nowEl, 'is-hint', !now && !rejoin);
   /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
-  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? rec.row.hunt : null);
+  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? (rec.fresh || rec.row).hunt : null);
   /* WHAT STAYS OUT OF THE FOLD: the advice and the gear step, the ground the window opened on, the plan's, where the hero or its party is or was,
      every ground it holds a record on, and a held tally's. A line pressed here never moves: the pick alone is no reason, it only stays shown */
   const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
@@ -302,7 +302,7 @@ renderHunts.patch = function patchHunts(body, shown) {
     IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead: trains ? '' : rejoin && !rejoinOff(rejoin) ? t('hunts.party_at', { ground: huntName(rejoin) }) : lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt,
       stay: new Set([sc.pick, sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt]) });
   } else {
-    const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, step && step.hunt])), shut = !sc.farOpen;
+    const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
     rows(root.querySelector('.hw-hunt-list'), [...near, ...past, ...(far.length ? [FOLD, ...far] : [])], {
       key: (r) => r.hunt,
       build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),

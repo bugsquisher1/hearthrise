@@ -284,8 +284,8 @@ async function playOne({ world, who, seed, days, map, clock, waitTo }) {
     const vs = hs.map((h) => viewOf(h.env)), stamina = Math.min(...vs.map((v) => v.staminaMin));
     if (stamina < 15) return 'no_stamina';
     if (H.risk) for (const h of hs) if (!h.env.danger || h.env.danger.risk !== H.risk) await rpc('hr_hunt_risk_set', { p_slot: h.slot, p_risk: H.risk, p_idem: idem() });
-    const adv = adviceOf(hs[0]), hunt = adv && adv.row ? adv.row.hunt : 'mill_cellar';
-    advice.push({ min: clock.min, levels: adv ? adv.levels : null, hunt, said: !!(adv && adv.said), pays: adv ? adv.pays : null });   // every ground's pay as the server estimates it for these heroes, and the one named
+    const adv = adviceOf(hs[0]), hunt = adv && adv.row ? (adv.fresh || adv.row).hunt : 'mill_cellar';
+    advice.push({ min: clock.min, levels: adv ? adv.levels : null, hunt, said: !!(adv && adv.said), fresh: !!(adv && adv.fresh), pays: adv ? adv.pays : null });   // every ground's pay as the server estimates it for these heroes, and the one named
     await poll();
     let r;
     if (hs.length > 1) { await partyUp(); r = await rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: hunt, p_idem: idem() }); }

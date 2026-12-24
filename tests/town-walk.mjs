@@ -559,6 +559,25 @@ async function pureRules(M) {
     if (heres().length < 2 || heres().some((c) => c.args.p_away !== false)) fail('TW-34 shown again, the beat did not come back to keepaliveMs, shown: ' + JSON.stringify(heres().map((c) => c.args)));
     for (const t of heroes) t.destroy();
   }
+  // TW-34, through the page's own door (AccountSession.setPageHidden): shown again, the beat is the shown one and says so.
+  {
+    const sent = [], due = [];
+    const base = fakeWorld(M).link(TYLER);
+    const a = new M.acct.AccountSession({ auth: { userId: () => TYLER, token: () => 'jwt', signOut: async () => {} },
+      server: { ...base, rpc: (name, args) => { if (name === 'hr_town_here') sent.push(args); return base.rpc(name, args); } },
+      timers: { setTimer: (fn, ms) => { due.push({ fn, ms }); return due.length; }, clearTimer: () => {}, setInterval: () => 1, clearInterval: () => {} } });
+    if (!(await a.open(0)).ok) fail('TW-34 the account did not open');
+    await settle();
+    const beat = async () => { sent.length = 0; const p = a.townOf(0); p._hereAt = -Infinity; p.here(); await settle(); return sent.map((s) => s.p_away).join(); };
+    a.setPageHidden(true);
+    for (const d of due.splice(0)) if (d.ms === a.config.awayAfterMs) d.fn();
+    await settle();
+    const hid = await beat();
+    a.setPageHidden(false); await settle();
+    const shown = await beat();
+    if (hid !== 'true') fail('TW-34 the case no longer builds its situation: hidden, the keepalive said p_away ' + (hid || 'nothing'));
+    if (shown !== 'false' || a._here.pace() !== L.keepaliveMs) fail('TW-34 the page shown again still keeps the hidden beat: p_away ' + (shown || 'nothing') + ', every ' + a._here.pace() + ' ms');
+  }
   // TW-31 (old-laptop player 10-31: 30 reads a minute standing in a town where nothing moves, 90 with company): a town at
   // rest reads every idlePollMs, never staler than staleMs; anyone moving, or the hero's own step, brings back pollMs at once
   {

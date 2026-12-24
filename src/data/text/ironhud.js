@@ -104,7 +104,7 @@ export const IRONHUD_TEXT = Object.freeze({
   /* what a weapon's own ability does besides its number (abilities.js few, vsStatus, opens, selfStatus, cleanse, patch) */
   few: '{n} or Fewer Enemies',
   versus: 'Enemies with {status}',
-  same_target: 'Until Target Changes',
+  same_target: 'Primary Target',
   more_damage: '+{pct}% Damage',
   taken: 'Damage Taken',
   taken_less: '−{pct}% for {secs}s',
@@ -190,7 +190,6 @@ export const IRONHUD_TEXT = Object.freeze({
   when_area: '{n}+ targets in range',
   party_only: 'Party Only',
   yes: 'Yes',
-  ability: '{skill} Ability',
   stamina: 'Stamina',
   food_used: 'Food Used',
   drink_used: 'Drink Used',

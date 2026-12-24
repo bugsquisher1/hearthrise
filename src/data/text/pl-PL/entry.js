@@ -130,7 +130,6 @@ export const ENTRY = {
   enter: 'Wejdź do Hearthrise',
   entering_short: 'Wchodzenie…',
   back: 'Wstecz',
-  level_1_ability: 'Zdolność z Poziomu 1',
   mana: 'Mana',
   rune: 'Runa',
   cooldown: 'Odnowienie',

@@ -17,7 +17,9 @@ Rules and numbers: `src/data/imbue-rules.js`. Server: migrations 2040 to 2045. O
 - Live on 2026-12-24: none worn, about 34 made ones in three stacks.
 
 ## Order
-1. 2040, 2041, 2042, 2043, 2044, 2045, then the hr-accrue deploy, then the site. 2045 must be in before the engine: an older report check refuses the key `imb`.
+1. 2040, 2041, 2042, 2043, 2044, 2045, then the hr-accrue deploy, then the live baseline (`node tests/live-hash-drift.mjs --live --write`, Coordinator only), then the site. 2045 must be in before the engine: an older report check refuses the key `imb`.
+   `edge-payload` and `live-hash-drift` are red on this branch until those steps are done, and must be green before the push.
+   Shipped together with the eight Traits: 2040 to 2045, the deploy, 2046 to 2049, the baseline, the site.
 2. The report's `imb` counts are thousandths; the client rounds once. (Rounded a window at a time, a watched and a closed hunt told two totals.)
 3. The four catalogue files (2040 to 2044) are generated: run their generators again after the last merge.
 
@@ -39,4 +41,4 @@ The whole suite ran on GitHub at 5d9b643d67 (run 51591216842): 68 parts green, 8
 a dead export, the edge's size (raised by 4,712 bytes with its reason), `graph.json`, `cut-places` for `company_imbue_hours`, the room in `work-benches`, and four mutants
 (`tp-im-server`, `imbue-apply`, two in `worn-imbues-db`: a hunt's begin is now checked before the first window; the Hunt Report's `dry` came from the timeline's rows already, so 2045 no longer writes it twice).
 RED UNTIL THE RELEASE, by design: `live-hash-drift` (the baseline is the Coordinator's, after 2040-2045 are applied) and `edge-payload` (green once hr-accrue is deployed).
-Owed: a second whole run after v0.3.45's, the test hunts with the new weapons, the phone, Portuguese and Polish in the browser.
+Owed: a second whole run on the tree that holds the new weapons, the test hunts with the new weapons, the phone, Portuguese and Polish in the browser.

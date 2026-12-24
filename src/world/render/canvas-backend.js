@@ -634,7 +634,6 @@ export function createCanvasBackend(o) {
     if (map && !ground.bake(ring, win.performance.now() + AHEAD_MS, true)) aheadId = later(bakeAhead);
   }
 
-  /* The ground of this view against the last frame's. */
   function floorChanged(decals, view) {
     const s = floorSig;
     s.begin();

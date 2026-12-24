@@ -177,7 +177,7 @@
    "floorStep": 25,
    "topStep": 190,
    "refHeld": 140,
-   "coinPm": 3500,
+   "coinPm": 3150,
    "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "f1f434304c6ceaf6",
    "verdict": "OPEN",
@@ -197,7 +197,7 @@
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 4100 -> 4150, the sale of the Commons that left its drop tables; the band steps stand as measured",
    "coinByDepth": "coin-by-depth 2026-12-23: coinPm 4150 -> 3650, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured.",
    "refKillsHead": 125,
-   "hand": "2026-12-24 (the new Talents, the heavier plate beside a shield, v0.3.42): refKillsHead 120 (the default) -> 125, by hand: the C7 four at Level 41 read 1.20x the hours, 1.16x now (3 seeds x 2 h). The steps and coinPm stand. coinPm 3650 -> 3500: the abilities clear it faster, and its gold an hour stays where it was (econ-levers EL-STAGE read 1.09 idle days at Level 40)."
+   "hand": "2026-12-24 (the new Talents, the heavier plate beside a shield, v0.3.42): refKillsHead 120 (the default) -> 125, by hand: the C7 four at Level 41 read 1.20x the hours, 1.16x now (3 seeds x 2 h). The steps and coinPm stand. coinPm 3650 -> 3150: the abilities clear it faster, and a company passing Level 40 sat on 1.02 days of pay with nothing to buy (econ-levers EL-STAGE, at most 1; at 3500, pay averaged over 3 dice sets). Green at 3150, measured on the same 3 sets."
   },
   "the_slake": {
    "refStep": 100,

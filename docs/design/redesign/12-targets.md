@@ -2311,7 +2311,7 @@ Measured with the weapon types' own abilities, the new Talents' instrument (none
 | Gallowgate | floor 40 to 55, hold 120 to 130, coin 2990 to 2800 | Depth 6, now 2; first 2 h paid 1.08 |
 | Cobalt Delvings, Charwood | coin 3260 to 3750, 2330 to 2800 | first 2 h paid 0.90 and 0.87 of the wage |
 | Lime Kilns, Sallow Moss | coin 4400 to 4100, 3700 to 3450 | first 2 h paid 1.11 and 1.10 |
-| Coppercap Warrens | kills a head 120 to 125, coin 3650 to 3500 | a hammer four read 1.20x the hours; its gold an hour stays |
+| Coppercap Warrens | kills a head 120 to 125, coin 3650 to 3150 | a hammer four read 1.20x the hours; at 3500 a four passing Level 40 held 1.02 days of pay with nothing to buy (at most 1) |
 | Pyre Field, Ash Gardens | kills a head 150 to 156, 140 to 155 | 1.21x the hours; a lone tank earned more on the Gardens than on the Tanyards |
 | Mosslight Glade | floor 0 to 10 | as its evidence cuts it |
 

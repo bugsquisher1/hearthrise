@@ -143,7 +143,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('bellstone_cut', 85, 80, 1062, 25661, 1000, 1000, 190, 8),
   ('charwood', 90, 50, 1062, 4118, 1000, 7400, 145, 8),
   ('cobalt_delvings', 150, 105, 1062, 7168, 1000, 1000, 240, 8),
-  ('coppercap_warrens', 80, 25, 1062, 10758, 1000, 8400, 190, 8),
+  ('coppercap_warrens', 80, 25, 1062, 9683, 1000, 8400, 190, 8),
   ('gallowgate', 90, 55, 1062, 4608, 1000, 1000, 160, 8),
   ('greenfire_smelter', 145, 130, 1062, 19876, 1000, 1000, 265, 8),
   ('hasks_ford', 590, 555, 1426, 12975, 1000, 1000, 710, 8),

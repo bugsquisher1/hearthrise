@@ -432,8 +432,8 @@
 :root[data-ui="iron"] .ht-facts > :not([hidden]) ~ :not([hidden]), :root[data-ui="iron"] .ht-tools > :not([hidden]) { box-shadow: inset 1px 0 0 var(--k-vdiv), inset 2px 0 0 var(--k-vdiv-lo); }
 :root[data-ui="iron"] .ht-fact { display: inline-flex; align-items: baseline; gap: 7px; }
 /* Depth opens the guide, and lights for an account's first advance and first retreat (widgets/depth-glow.js) */
-:root[data-ui="iron"] .ht-fact.is-depth { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-:root[data-ui="iron"] .ht-fact.is-depth:hover > b { color: var(--k-gold); }
+:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-risk) { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-risk):hover > b { color: var(--k-gold); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow] { animation: ht-depth-glow 1.6s steps(8) 8 alternate; --ht-glow: var(--k-gold); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow="retreat"] { --ht-glow: var(--k-ember-2); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow] > * { color: var(--ht-glow); }

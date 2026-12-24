@@ -137,7 +137,7 @@ const ARMS = {
     for (const [name, uid, o] of who.concat([['a visitor', null, { role: 'anon' }]])) for (const [what, r] of [['the event', await make(db, sent, { uid, ...o })], ['the moved end', await end(db, first.event.id, sent.from + 90 * MIN, { idem: kEnd, uid, ...o })]])
       if (o.role === 'anon' ? !r || r.code !== '42501' : js(r) !== REFUSED) bad.push(name + ' sending a copy of ' + what + ' was answered ' + js(r).slice(0, 200));
     const again = await make(db, sent);
-    const other = await end(db, id, null, { idem: kEnd });   // a key that answered for one event, sent for another
+    const other = await end(db, id, sent.from + 90 * MIN, { idem: kEnd });   // a key that answered for one event, sent for another
     if (!other || other.ok !== false || other.error !== 'bad_idem') bad.push('a used key sent for another event was answered ' + js(other).slice(0, 200));
     if (!again || again.ok !== true || again.event.id !== first.event.id) bad.push('the Game Master\'s own repeat was answered ' + js(again).slice(0, 200));
     if (js(await q(db, 'select * from public.hr_gm_events order by id')) !== after) bad.push('a copied request changed an event');

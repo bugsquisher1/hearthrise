@@ -62,6 +62,16 @@ import { isMain } from './_is-main.mjs';
 /* THE ACCEPTED COLUMNS: settle-read columns client verbs write mid-hunt, neither refused nor held, each with the reason it is not a dodge
    of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. */
 export const ACCEPTED = Object.freeze([
+  { col: 'hr_gm_events.*', verbs: ['hr_gm_event_make', 'hr_gm_event_end'],
+    why: 'a live event the Game Master schedules (2060-gm-events.sql): a start or an end is only ever set to an instant that has not come (hr_gm_event_lead, past every kill a settle has paid), and hr_gm_event_lock holds it by trigger, so a paid kill never moves (tests/gm-events.mjs GE-VIEWED, GE-CLOSED). A bonus of XP or drops: it moves no fight and no end' },
+  { col: 'trait_pieces.*', verbs: ['hr_gm_return', 'hr_gm_return_undo'],
+    why: 'a settle reads only worn pieces: a returned piece lands in Storage, unworn (2073-gm-return.sql), and an undo takes back only one that lies there still (stored, worn_slot and escrow null), so no window plays either' },
+  { col: 'player_progress.*', verbs: ['hr_gm_return'],
+    why: 'the lifetime counter life:rares (hr_life_rare, S-158) and the one taken back off it: a settle reads only the deaths stat rows (kind stat, key deaths)' },
+  { col: 'trait_piece_seats.*', side: 'apply', verbs: ['hr_gm_return'],
+    why: 'who may receive a Rare: the seats trigger as the returned piece lands, as for a Chest\'s (hr_chest_open below), on a new piece\'s own key' },
+  { col: 'hr_flags.enabled', verbs: ['hr_gm_switch'],
+    why: 'the Game Master\'s Switches (2074-gm-switches.sql): only a flag on hr_gm_switch_list moves, and no flag of money, of the running hunts or of the envelope is on it (2074 §4, tests/gm-switches.mjs)' },
   { col: 'player_state.version', why: 'the hero\'s concurrency token: a settle reads it to key its CAS and its intent; a bump moves no fight' },
   { col: 'player_ledger.*', why: 'the journal: a settle reads only rows stamped with its own session (hr.hunt_session), which no client verb writes; a client row is another session\'s or none' },
   { col: 'account_wallet.*', why: 'OPEN (13-security-list.md S-58 R1, raised by lane/sec-fix-c): the account purse, read as the window\'s store budget. Every economy verb of every hero of the account moves it, so it cannot wait for town; a purse drained mid-window ends a store-fed hunt gold_out (a safe end) from the window start, before a death the seeds showed. For the Security review to rule (hold the purse a settle reads to the horizon, or accept)' },

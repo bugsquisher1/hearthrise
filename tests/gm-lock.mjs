@@ -384,7 +384,7 @@ const MUTANTS = [
   ['GL-OFF', 'the switch is not read', FN.open, "then 'gm_off'", 'then null'],
   ['GL-OFF', 'shut off, sessions stay open', FN.flip, 'set until_at = least(until_at, clock_timestamp())', 'set until_at = until_at'],
   ['GL-OFF', 'a lost row opens the door', FN.open, 'where k.id), false) then', 'where k.id), true) then'],
-  ['GL-TOLD', 'nobody hears of an unlock', FN.unlock, 'perform hr_ops.gm_tell(', 'perform length('],
+  ['GL-TOLD', 'nobody hears of an unlock', FN.unlock, 'perform public.hr_gm_tell(', 'perform length('],
   ['GL-TOLD', 'nobody hears of a mute', FN.close, "'mute', 'unmute', ", ''], ['GL-TOLD', 'nobody hears of a grant', FN.close, ", 'grant_gold', 'grant_item', 'grant_level'", ''],
   ['GL-TOLD', 'nobody hears a report is closed', FN.close, ", 'report_close'", ''], ['GL-TOLD', 'nobody hears of the daily summary', FN.close, ", 'bug_digest_set', 'bug_digest_run'", ''],
   ['GL-TOLD', 'the list is told by its number alone', FN.flip, "|| coalesce(' ' || nullif(public.hr_gm_factor_words(new.factors), '') || '.', '')", ''],

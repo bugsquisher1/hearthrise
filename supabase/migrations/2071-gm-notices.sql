@@ -109,21 +109,22 @@ do $view$
 declare v_md5 text;
 begin
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
-  if v_md5 = 'ac48cce1bfab90065371402b2f4edf89' then return; end if;
-  if v_md5 is not null and v_md5 <> '2471a99fdfb07d171475dcac289379a7' then
+  if v_md5 = '44ebb83afd9c71e91bbaf1b44b39211d' then return; end if;
+  if v_md5 is not null and v_md5 <> '85203c9d90da7329098daa749970ff2f' then
     raise exception 'PIN: hr_notices_view is neither this file''s body nor 2073''s (md5 %): another file moved it', v_md5; end if;
   execute $body$
 create or replace function public.hr_notices_view(p_user uuid, p_slot int)
-returns jsonb language sql stable security definer set search_path = public, pg_catalog as $fn$
-  select jsonb_agg(jsonb_build_object('id', n.id, 'kind', n.kind, 'state', n.state, 'words', n.words, 'starts', n.starts_at,
+returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  return (select jsonb_agg(jsonb_build_object('id', n.id, 'kind', n.kind, 'state', n.state, 'words', n.words, 'starts', n.starts_at,
                                       'until', n.starts_at + make_interval(mins => n.minutes), 'changed', n.changed_at) order by n.kind desc, n.id desc)
     from (select * from public.hr_gm_notices x
            where x.in_game and x.changed_at > now() - interval '16 days'
              and case when x.state = 'on' and x.kind = 'notice' then x.starts_at + make_interval(mins => x.minutes) > now()
                       when x.state = 'on' then x.starts_at < now() + interval '7 days' and x.starts_at + make_interval(mins => x.minutes) > now() - interval '6 hours'
                       else x.kind = 'shutdown' and x.changed_at > now() - interval '10 minutes' end
-           order by x.id desc limit 4) n
-$fn$
+           order by x.id desc limit 4) n);
+end $fn$
   $body$;
 end $view$;
 insert into public.hr_state_sections (key, fn, note) values
@@ -223,8 +224,8 @@ declare r record; v_n int := 0;
 begin
   for r in select f.id from auth.mfa_factors f join public.hr_gm_accounts g on g.user_id = f.user_id join public.hr_gm_lock k on k.id
             where f.status::text = 'verified' and not f.id = any (k.told) order by f.created_at, f.id limit 5 loop
-    if hr_ops.gm_tell('a new authenticator is on the account: ' || public.hr_gm_factor_words(array[r.id])
-                      || '. If that was not you, shut the tools off, remove it in the Supabase dashboard, then change the password.') is not null then
+    if public.hr_gm_tell('a new authenticator is on the account: ' || public.hr_gm_factor_words(array[r.id])
+                      || '. If that was not you, shut the tools off, remove it in the Supabase dashboard, then change the password.') then
       update public.hr_gm_lock set told = told || r.id where id;
       v_n := v_n + 1; end if;
   end loop;
@@ -270,12 +271,18 @@ begin
   on conflict (ref) do nothing;
   return true;
 end $fn$;
--- Post a text of a notice as it now reads. Nothing when it was never for Discord.
+-- Is there a channel to post notices to. Yes or no, never its address.
+create or replace function public.hr_gm_notice_ready()
+returns boolean language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  return hr_ops.notice_url() is not null;
+end $fn$;
+-- Post a text of a notice as it now reads; with no text, take down what is up. Nothing when it was never for Discord.
 create or replace function public.hr_gm_notice_post(n public.hr_gm_notices, p_text text)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
-  if n.discord is null or p_text is null then return; end if;
-  insert into public.hr_gm_notice_posts (notice_id, content) values (n.id, public.hr_gm_notice_post_text(p_text, n.starts_at, n.minutes));
+  if n.discord is null then return; end if;
+  if p_text is not null then insert into public.hr_gm_notice_posts (notice_id, content) values (n.id, public.hr_gm_notice_post_text(p_text, n.starts_at, n.minutes)); end if;
   perform hr_ops.notice_relay();
 end $fn$;
 
@@ -286,7 +293,7 @@ begin
   v_no := public.hr_gm_open(v_uid, 'notices', null, null, null, null);
   if v_no is not null then return v_no; end if;
   if not public.hr_rate_ok(v_uid, 'gm:read', 120, interval '1 minute') then return public.hr_gm_close(v_uid, 'notices', null, null, null, null, jsonb_build_object('ok', false, 'error', 'rate_limited')); end if;
-  return public.hr_gm_close(v_uid, 'notices', null, null, null, null, jsonb_build_object('ok', true, 'now', clock_timestamp(), 'discord_ready', hr_ops.notice_url() is not null,
+  return public.hr_gm_close(v_uid, 'notices', null, null, null, null, jsonb_build_object('ok', true, 'now', clock_timestamp(), 'discord_ready', public.hr_gm_notice_ready(),
     'up', (select coalesce(jsonb_agg(public.hr_gm_notice_row(n) order by n.id desc), '[]'::jsonb) from public.hr_gm_notices n
             where n.state = 'on' and (n.kind = 'shutdown' or n.starts_at + make_interval(mins => n.minutes) > clock_timestamp())),
     'past', (select coalesce(jsonb_agg(public.hr_gm_notice_row(n) order by n.id desc), '[]'::jsonb) from (select * from public.hr_gm_notices x
@@ -315,7 +322,7 @@ begin
     when v_at > v_now + interval '14 days' then '{"error":"notice_far"}'
     when p_game and v_words ? 'error' then v_words
     when p_game and p_kind = 'notice' and not coalesce(v_words->'words' ? 'en', false) then '{"error":"words_short","lang":"en","min":3}'
-    when v_text is not null and hr_ops.notice_url() is null then '{"error":"no_webhook"}'
+    when v_text is not null and not public.hr_gm_notice_ready() then '{"error":"no_webhook"}'
     when length(v_text) > 1500 or length(public.hr_gm_notice_post_text(v_text, v_at, p_minutes)) > 1850 then '{"error":"post_long","max":1500}'
     when v_text ~ '[@<>]' or v_text ~* '(https?:|www\.|discord\.gg)' then '{"error":"post_marks"}'
     when v_text is not null and p_kind = 'shutdown' and position('{time}' in v_text) = 0 then '{"error":"post_no_time"}'
@@ -374,7 +381,7 @@ begin
     if v_row.in_game then perform public.hr_gm_event_say(case v_row.state when 'canceled' then 'server shutdown canceled' else 'server online' end); end if;
     -- the owner's own voice (Tyler 2026-12-24: "stop using AI voice in the discord")
     perform public.hr_gm_notice_post(v_row, case v_row.state when 'canceled' then 'Never mind, I''m not taking the server down after all. Carry on.' else 'Server''s back up. If anything looks weird, yell at me.' end);
-  else perform hr_ops.notice_relay();
+  else perform public.hr_gm_notice_post(v_row, null);
   end if;
   return public.hr_gm_close(v_uid, 'notice_end', null, null, 'Server shutdown', p_idem, jsonb_build_object('ok', true, 'notice', public.hr_gm_notice_row(v_row)));
 end $fn$;
@@ -384,7 +391,7 @@ do $grants$
 declare r record; f text;
 begin
   foreach f in array array['public.hr_notices_view(uuid,integer)', 'public.hr_gm_notice_post_text(text,timestamptz,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()',
-                           'public.hr_gm_notice_when(timestamptz)', 'public.hr_gm_notice_mark(interval)', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_factors_tell()', 'public.hr_gm_notice_row(public.hr_gm_notices)',
+                           'public.hr_gm_notice_when(timestamptz)', 'public.hr_gm_notice_mark(interval)', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_factors_tell()', 'public.hr_gm_notice_ready()', 'public.hr_gm_notice_row(public.hr_gm_notices)',
                            'public.hr_gm_notice_day_full(uuid)', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_list()',
                            'public.hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,boolean,uuid)', 'public.hr_gm_notice_move(bigint,timestamptz,integer,uuid)', 'public.hr_gm_notice_end(bigint,uuid)'] loop
     execute 'revoke execute on function ' || f || ' from public';
@@ -434,7 +441,7 @@ begin
     foreach f in array array['hr_gm_notices', 'hr_gm_notice_posts'] loop
       if has_table_privilege(v_role, 'public.' || f, 'select,insert,update,delete,truncate,references,trigger') then raise exception '2071 §7(a): % holds a privilege on %', v_role, f; end if;
     end loop;
-    foreach f in array array['public.hr_notices_view(uuid,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_factors_tell()', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_row(public.hr_gm_notices)'] loop
+    foreach f in array array['public.hr_notices_view(uuid,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_factors_tell()', 'public.hr_gm_notice_ready()', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_row(public.hr_gm_notices)'] loop
       if has_function_privilege(v_role, f, 'execute') then raise exception '2071 §7(a): % may call %', v_role, f; end if;
     end loop;
     foreach f in array array['hr_gm_notice_list()', 'hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,boolean,uuid)', 'hr_gm_notice_move(bigint,timestamptz,integer,uuid)', 'hr_gm_notice_end(bigint,uuid)'] loop

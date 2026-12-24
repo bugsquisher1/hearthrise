@@ -8582,6 +8582,16 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/gm-lock-world.mjs
+      - name: The Game Master's lock, played - set up, a code, a used code, a second device, shut off
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-lock-world.mjs
+      # tests/gm-pages-world.mjs
+      - name: The Game Master's pages, played - a player looked up, an item returned, a feature off, a round won
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-pages-world.mjs
       # tests/hero-colors-world.mjs
       - name: A hero's colors, played (play.html, two accounts on the replayed chain)
         if: ${{ !cancelled() }}

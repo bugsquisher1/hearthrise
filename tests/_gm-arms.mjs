@@ -53,7 +53,7 @@ export async function reach(db, fns, tables, open) {
 }
 
 /** Runs the arms, or with --mutate each [arm, name, function, find, put] of `mutants`: every planted defect must turn its arm red. */
-export async function play(name, arms, mutants, setup) {
+export async function play(name, arms, mutants, setup, mutate = false) {
   const { bootReplay } = await import('./schema-replay.mjs');
   let db;
   try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 900)); process.exit(2); }
@@ -69,7 +69,7 @@ export async function play(name, arms, mutants, setup) {
     } catch (e) { return ['threw: ' + String(e && e.message).slice(0, 400)]; } finally { await db.query('rollback'); }
   };
   let red = 0;
-  if (process.argv.includes('--mutate')) {
+  if (mutate) {
     for (const [arm, what, fn, find, put] of mutants.filter((m) => !pick.length || pick.includes(m[0]))) {
       const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn])).replace(/\r/g, '');
       if (!def.includes(find)) { console.error('✗ mutant "' + what + '": anchor not found in ' + fn); red++; continue; }

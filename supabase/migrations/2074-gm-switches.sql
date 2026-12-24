@@ -76,7 +76,7 @@ begin
   v_reason := left(p_key || coalesce(': ' || v_reason, ''), 200);
   if v_err is not null then return public.hr_gm_close(v_uid, v_verb, null, null, v_reason, p_idem, jsonb_build_object('ok', false, 'error', v_err)); end if;
   update public.hr_flags set enabled = p_on, updated_at = clock_timestamp() where key = p_key;
-  if not p_on then perform hr_ops.gm_tell('switched off ' || v_reason || '. If that was not you, shut the tools off.'); end if;   -- an on is told by hr_gm_close
+  if not p_on then perform public.hr_gm_tell('switched off ' || v_reason || '. If that was not you, shut the tools off.'); end if;   -- an on is told by hr_gm_close
   return public.hr_gm_close(v_uid, v_verb, null, null, v_reason, p_idem, jsonb_build_object('ok', true, 'key', p_key, 'on', p_on, 'switches', public.hr_gm_switch_rows()));
 end $fn$;
 

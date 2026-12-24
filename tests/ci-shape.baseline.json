@@ -1392,6 +1392,8 @@
     "node tools/mutant-gate.mjs node tests/return-load.mjs --mutate": "in-page-60",
     "node tools/beta-load.mjs --accounts=12 --heroes=4 --minutes=3 --warm=60 --workers=2 --json=beta-load.json": "pg17-load",
     "node tools/beta-load.mjs --shape=krell4 --accounts=40 --online=0.5 --minutes=3 --warm=60 --workers=2 --json=beta-load-krell4.json": "pg17-load",
+    "node tests/gm-lock-world.mjs": "in-page-63",
+    "node tests/gm-pages-world.mjs": "in-page-63",
     "node tests/hero-colors-world.mjs": "in-page-63",
     "node tests/iron-entry-world.mjs": "in-page-63",
     "node tests/market-pieces-window.mjs": "in-page-63",

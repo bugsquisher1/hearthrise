@@ -139,4 +139,4 @@ const MUTANTS = [
   ['GF-PRIZE', 'the title goes to the first hero', N, "values (p_viewer, v_slot, 'keen_eyed', 0)", "values (p_viewer, 0, 'keen_eyed', 0)"],
   ['GF-INSPECT', 'a fault fails Inspect', N, 'exception when others then return null;', "exception when sqlstate 'HR000' then return null;"],
 ];
-play('gm-find', ARMS, MUTANTS, setup).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });
+play('gm-find', ARMS, MUTANTS, setup, process.argv.includes('--mutate')).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

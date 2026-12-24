@@ -1,9 +1,11 @@
 #!/usr/bin/env node
+// ci-step: in-page-63 | The Game Master's lock, played - set up, a code, a used code, a second device, shut off
+// ci-run: node tests/gm-lock-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/gm-lock-world.mjs — THE GAME MASTER'S LOCK, PLAYED: a real page against the local world's own auth server (tools/qa/local-world.mjs). The rules
 // themselves are tests/gm-lock.mjs's.
 //
-//   node tests/gm-lock-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness. A manual guard, as tests/gm-tools-world.mjs is.
+//   node tests/gm-lock-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness.
 //
 //   LW-1  an account with no authenticator sees the set-up and no tool, the tools off as the file leaves them; a wrong code is said; its first code turns codes on;
 //         turned on in the dashboard, which takes that authenticator, a code opens them

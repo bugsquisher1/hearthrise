@@ -43,7 +43,7 @@ begin
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trait_pieces' and column_name = 'chest_id') then
     raise exception '2073: apply 2072-gm-record.sql and 1540-storage-chests-apart.sql first'; end if;
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
-  if v_md5 is null or v_md5 not in ('2471a99fdfb07d171475dcac289379a7', 'ac48cce1bfab90065371402b2f4edf89') then
+  if v_md5 is null or v_md5 not in ('85203c9d90da7329098daa749970ff2f', '44ebb83afd9c71e91bbaf1b44b39211d') then
     raise exception 'PIN: hr_notices_view is neither 2071''s body nor this file''s (md5 %): another file moved it', v_md5; end if;
 end $pre$;
 
@@ -78,8 +78,9 @@ on conflict (power) do update set verbs = excluded.verbs, per_day = excluded.per
 
 -- WHAT A PLAYER READS. RESTATED WHOLE from 2071: the same notices for everyone, and this account's own returns until it closes them.
 create or replace function public.hr_notices_view(p_user uuid, p_slot int)
-returns jsonb language sql stable security definer set search_path = public, pg_catalog as $fn$
-  select jsonb_agg(y.j order by y.kind desc, y.id desc) from (
+returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  return (select jsonb_agg(y.j order by y.kind desc, y.id desc) from (
     (select n.kind, n.id, jsonb_build_object('id', n.id, 'kind', n.kind, 'state', n.state, 'words', n.words, 'starts', n.starts_at,
                                       'until', n.starts_at + make_interval(mins => n.minutes), 'changed', n.changed_at) as j
       from (select * from public.hr_gm_notices x
@@ -92,8 +93,8 @@ returns jsonb language sql stable security definer set search_path = public, pg_
     -- GM-RETURN (2073-gm-return.sql)
     (select 'returned', r.id, jsonb_build_object('id', r.id, 'kind', 'returned', 'state', case when r.undone_at is null then 'on' else 'canceled' end, 'item', r.item_id, 'qty', r.qty,
                                       'gold', r.gold, 'changed', coalesce(r.undone_at, r.at))
-      from public.hr_gm_returns r where r.user_id = p_user and r.seen_at is null order by r.id desc limit 3)) y
-$fn$;
+      from public.hr_gm_returns r where r.user_id = p_user and r.seen_at is null order by r.id desc limit 3)) y);
+end $fn$;
 
 -- ── §2 THE JOURNAL, ITEM BY ITEM ─────────────────────────────────────────────
 -- One ledger row as the things that left or came by it. A sale of many is a line an item: its count and the gold it brought.
@@ -229,7 +230,7 @@ begin
   if x.piece is not null then
     -- the same piece: its own id, and where it was found if the journal still holds it
     select t.meta->>'step' as step, t.meta->>'kill' as kill into v_found from public.player_ledger t
-     where t.user_id = p_target and t.kind = 'trait' and t.item_id = p_item and t.meta->>'piece' = x.piece::text order by t.at limit 1;
+     where t.user_id = p_target and t.kind = 'trait' and t.item_id = p_item and t.meta->>'piece' = x.piece::text and t.at > now() - interval '90 days' order by t.at limit 1;
     insert into public.trait_pieces (id, user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms, stored)
       values (x.piece, p_target, coalesce((l.meta->>'found_by')::int, l.slot), p_item, l.meta->>'slot', (l.meta->>'il')::int, x.rarity, x.traits, l.meta->>'signature', l.meta->>'ground',
               coalesce(v_found.step::int, 0), greatest(1, (l.meta->>'depth')::int), gen_random_uuid(), coalesce(v_found.kill::int, 0), greatest(1, (l.meta->>'at_ms')::bigint), true);

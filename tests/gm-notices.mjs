@@ -306,7 +306,7 @@ const MUTANTS = [
   ['GN-SIGNIN', 'nobody hears of a sign-in', T, 'perform public.hr_gm_signins_tell(p_at);', ''], ['GN-SIGNIN', "a player's sign-in is told", 'public.hr_gm_signins_tell(timestamptz)', 'on g.user_id = s.user_id', 'on true'],
   ['GN-SIGNIN', 'an unread auth server stops the minute', 'public.hr_gm_signins_tell(timestamptz)', 'exception when others then return 0;', ''],
   ['GN-DEVICE', 'nobody hears of an authenticator', T, 'perform public.hr_gm_factors_tell();', ''], ['GN-DEVICE', "a player's authenticator is told", F, 'on g.user_id = f.user_id', 'on true'],
-  ['GN-DEVICE', 'told every minute', F, 'and not f.id = any (k.told)', ''], ['GN-DEVICE', 'heard of with no channel', F, "is not null then\n", 'is null or true then\n'],
+  ['GN-DEVICE', 'told every minute', F, 'and not f.id = any (k.told)', ''], ['GN-DEVICE', 'heard of with no channel', F, "then change the password.') then", "then change the password.') is not null then"],
   ['GN-DEVICE', 'one half set up is told', F, "f.status::text = 'verified' and", ''], ['GN-DEVICE', 'an unread auth server stops the minute', F, 'exception when others then return 0;', ''],
   ['GN-LOG', 'no bound on a day', 'public.hr_gm_notice_day_full(uuid)', '< c_day then return false', '< 1000000 then return false'],
 ];

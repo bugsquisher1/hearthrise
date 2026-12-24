@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-24",
- "digest": "2e88e24d549038af636aeaf73f48e9dfc4b71c16392e276ecdaa9f4b78c77b85",
+ "digest": "82349f550400fd7d30ca72bd0be3bb236ac86e1669a5c4c32b675f2d32a15b55",
  "counts": {
   "relations": 499,
-  "functions": 1438,
+  "functions": 1440,
   "policies": 127,
   "indexes": 730,
   "triggers": 182,
@@ -973,6 +973,7 @@
    "hr_gm_notice_move(p_id bigint, p_starts timestamp with time zone, p_minutes integer, p_idem uuid)",
    "hr_gm_notice_post(n hr_gm_notices, p_text text)",
    "hr_gm_notice_post_text(p_text text, p_starts timestamp with time zone, p_minutes integer)",
+   "hr_gm_notice_ready()",
    "hr_gm_notice_row(n hr_gm_notices)",
    "hr_gm_notice_send(p_kind text, p_words jsonb, p_starts timestamp with time zone, p_minutes integer, p_game boolean, p_discord text, p_check boolean, p_idem uuid)",
    "hr_gm_notice_when(p_at timestamp with time zone)",
@@ -1000,6 +1001,7 @@
    "hr_gm_switch(p_key text, p_on boolean, p_reason text, p_idem uuid)",
    "hr_gm_switch_rows()",
    "hr_gm_switches()",
+   "hr_gm_tell(p_text text)",
    "hr_gm_unban(p_target uuid, p_reason text, p_idem uuid)",
    "hr_gm_unlock()",
    "hr_gm_unmute(p_target uuid, p_reason text, p_idem uuid)",

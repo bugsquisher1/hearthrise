@@ -78,7 +78,7 @@ begin
     raise exception '2070: auth.sessions or auth.mfa_factors is not as this file reads it'; end if;
   for r in select * from (values
     ('public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', '0c5bfb659fcb6df18e16ef06f66ae511', '08899940fe41adebd00089b3016545c9'),
-    ('public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', '8803d6b54b40a3d1c67c35561f7ed8de', '52fa4a3313efc954ec18af2d210042e5')) t(fn, pre, own) loop
+    ('public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', '8803d6b54b40a3d1c67c35561f7ed8de', '0a6877bf8df810aa0dc8547001cd3124')) t(fn, pre, own) loop
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure(r.fn);
     if v_md5 is null or v_md5 not in (r.pre, r.own) then
       raise exception 'PIN: % is neither the body this file was written over nor its own (md5 %): another file moved it', r.fn, v_md5; end if;
@@ -180,6 +180,12 @@ begin
   return hr_ops.alert_send(v_url || '?wait=true', 'Game Master: ' || hr_ops.alert_scrub(p_text));
 exception when others then return null;
 end $fn$;
+-- The one door from the public schema to it: no request role may call this, and every Game Master call that tells goes through here.
+create or replace function public.hr_gm_tell(p_text text)
+returns boolean language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
+begin
+  return hr_ops.gm_tell(p_text) is not null;
+end $fn$;
 
 -- ── §3 THE DOOR AND THE WAY OUT ──────────────────────────────────────────────
 -- Everyone but the Game Master: the one refusal, journalled at most 10 a minute an account. NULL: this is the Game Master account.
@@ -196,7 +202,7 @@ begin
     if pg_try_advisory_xact_lock(hashtextextended('hr:gm:refused', 0)) then
       if not exists (select 1 from public.hr_gm_log l where l.outcome = 'refused' and l.at > now() - interval '10 minutes' and l.id > (select coalesce(max(m.id), 0) - 500 from public.hr_gm_log m)
                        and not exists (select 1 from public.hr_gm_accounts g where g.user_id = l.actor)) then
-        perform hr_ops.gm_tell('an account that is not yours tried a tool (' || left(coalesce(p_verb, '?'), 32) || ') and was refused. Nothing happened.');
+        perform public.hr_gm_tell('an account that is not yours tried a tool (' || left(coalesce(p_verb, '?'), 32) || ') and was refused. Nothing happened.');
       end if;
     end if;
     insert into public.hr_gm_log (actor, verb, target_user, target_slot, reason, outcome)
@@ -287,7 +293,7 @@ begin
     update public.hr_gm_unlocks set spent_at = greatest(spent_at, coalesce(public.hr_gm_code_at(p_actor), 0))
      where user_id = p_actor and session_id = public.hr_gm_session(p_actor); end if;
   if p_answer->>'ok' = 'true' and (v_risky or p_verb in ('mute', 'unmute', 'stop', 'event_end', 'notice_end', 'find_end', 'report_close', 'grant_gold', 'grant_item', 'grant_level', 'bug_digest_set', 'bug_digest_run')) then
-    perform hr_ops.gm_tell(p_verb || case when p_target is null then '' else coalesce(' on ' || public.hr_character_name(p_target, coalesce(p_slot, 0)), '') end || coalesce(': ' || p_reason, '')
+    perform public.hr_gm_tell(p_verb || case when p_target is null then '' else coalesce(' on ' || public.hr_character_name(p_target, coalesce(p_slot, 0)), '') end || coalesce(': ' || p_reason, '')
                            || '. If that was not you, shut the tools off.');
   end if;
   return p_answer;
@@ -317,7 +323,7 @@ begin
   if new.tools_on is distinct from old.tools_on or new.factors is distinct from old.factors then
     new.changed_at := clock_timestamp();
     update public.hr_gm_unlocks set until_at = least(until_at, clock_timestamp()) where until_at > clock_timestamp();
-    perform hr_ops.gm_tell(case when not new.tools_on then 'every tool is shut off.' else 'the tools are on. Authenticators that open them: '
+    perform public.hr_gm_tell(case when not new.tools_on then 'every tool is shut off.' else 'the tools are on. Authenticators that open them: '
                            || cardinality(new.factors) || '.' || coalesce(' ' || nullif(public.hr_gm_factor_words(new.factors), '') || '.', '')
                            || ' If that was not you, or one is not yours, shut the tools off.' end);
   end if;
@@ -368,7 +374,7 @@ begin
     on conflict (user_id, session_id) do update set opened_at = excluded.opened_at, until_at = excluded.until_at, spent_at = excluded.spent_at;
   -- closed long ago: gone, but never the row that holds the last code spent
   delete from public.hr_gm_unlocks u where u.user_id = v_uid and u.until_at < now() - interval '1 day';
-  perform hr_ops.gm_tell('the tools were unlocked until <t:' || floor(extract(epoch from v_until))::bigint || ':t>. If that was not you, shut the tools off.');
+  perform public.hr_gm_tell('the tools were unlocked until <t:' || floor(extract(epoch from v_until))::bigint || ':t>. If that was not you, shut the tools off.');
   return public.hr_gm_close(v_uid, 'unlock', null, null, null, null, jsonb_build_object('ok', true, 'until', v_until, 'now', clock_timestamp()));
 end $fn$;
 
@@ -410,7 +416,7 @@ begin
       if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke all on public.%I from %I', v, v_role); end if;
     end loop;
   end loop;
-  foreach v in array array['public.hr_gm_claims()', 'public.hr_gm_code_at(uuid)', 'public.hr_gm_session(uuid)', 'public.hr_gm_code_fresh(uuid)', 'hr_ops.gm_tell(text)',
+  foreach v in array array['public.hr_gm_claims()', 'public.hr_gm_code_at(uuid)', 'public.hr_gm_session(uuid)', 'public.hr_gm_code_fresh(uuid)', 'hr_ops.gm_tell(text)', 'public.hr_gm_tell(text)',
                            'public.hr_gm_known(uuid,text,uuid,integer,text)', 'public.hr_gm_open(uuid,text,uuid,integer,text,uuid)',
                            'public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', 'public.hr_gm_factor_words(uuid[])', 'public.hr_gm_lock_flip()',
                            'public.hr_gm_lock_state()', 'public.hr_gm_unlock()', 'public.hr_gm_relock()', 'public.hr_gm_shut_off()'] loop
@@ -455,7 +461,7 @@ begin
     foreach f in array array['hr_gm_lock', 'hr_gm_unlocks', 'hr_gm_risky_verbs'] loop
       if has_table_privilege(v_role, 'public.' || f, 'select,insert,update,delete,truncate,references,trigger') then raise exception '2070 §6(a): % holds a privilege on %', v_role, f; end if;
     end loop;
-    foreach f in array array['hr_gm_session(uuid)', 'hr_gm_code_fresh(uuid)', 'hr_gm_factor_words(uuid[])', 'hr_gm_known(uuid,text,uuid,integer,text)', 'hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', 'hr_gm_lock_flip()'] loop
+    foreach f in array array['hr_gm_session(uuid)', 'hr_gm_code_fresh(uuid)', 'hr_gm_factor_words(uuid[])', 'hr_gm_tell(text)', 'hr_gm_known(uuid,text,uuid,integer,text)', 'hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', 'hr_gm_lock_flip()'] loop
       if has_function_privilege(v_role, 'public.' || f, 'execute') then raise exception '2070 §6(a): % may call %', v_role, f; end if;
     end loop;
     foreach f in array array['hr_gm_lock_state()', 'hr_gm_unlock()', 'hr_gm_relock()', 'hr_gm_shut_off()'] loop

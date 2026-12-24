@@ -266,4 +266,4 @@ const MUTANTS = [
   ['GR-TOLD', "everyone reads it", 'public.hr_notices_view(uuid,integer)', 'r.user_id = p_user and', ''],
   ['GR-LEDGER', 'the parts leave no row', R, "p_target, l.slot, 'admin', 'item_parts:' || l.id, k.part, -k.n", "p_target, l.slot, 'admin', 'item_parts:' || l.id, k.part, 0"],
 ];
-play('gm-return', ARMS, MUTANTS, setup).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });
+play('gm-return', ARMS, MUTANTS, setup, process.argv.includes('--mutate')).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

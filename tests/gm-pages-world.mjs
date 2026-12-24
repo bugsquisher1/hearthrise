@@ -1,9 +1,11 @@
 #!/usr/bin/env node
+// ci-step: in-page-63 | The Game Master's pages, played - a player looked up, an item returned, a feature off, a round won
+// ci-run: node tests/gm-pages-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/gm-pages-world.mjs — THE GAME MASTER WINDOW'S PAGES, PLAYED: Return Item, Switches, Find the Game Master and the Record, with a player's own page
 // open beside them (tools/qa/local-world.mjs). The server's rules are tests/gm-return.mjs's, gm-switches.mjs's, gm-find.mjs's and gm-record.mjs's.
 //
-//   node tests/gm-pages-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness. A manual guard, as tests/gm-tools-world.mjs is.
+//   node tests/gm-pages-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness.
 //
 //   GP-1  Players lists who is playing; one picked shows its hunt and its account, and no email
 //   GP-2  a sold item is picked: what comes back and what is taken back are said before anything moves; Return Item asks for a new code, then the item is

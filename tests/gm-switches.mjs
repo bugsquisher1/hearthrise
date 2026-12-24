@@ -81,4 +81,4 @@ const MUTANTS = [
   ['GS-DAY', 'no bound a day', S, '>= c_day then', '>= 1000 then'],
   ['GS-DAY', 'the bound holds an off too', S, 'when p_on and (select count(*)', 'when (select count(*)'],
 ];
-play('gm-switches', ARMS, MUTANTS, setup).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });
+play('gm-switches', ARMS, MUTANTS, setup, process.argv.includes('--mutate')).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

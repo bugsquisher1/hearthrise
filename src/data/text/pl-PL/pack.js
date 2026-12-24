@@ -76,6 +76,7 @@ import { HEARTHCHEST } from './hearthchest.js';
 import { ESTATE } from './estate.js';
 import { ANNEX } from './annex.js';
 import { CONFIGURE } from './configure.js';
+import { ABILITY } from './ability.js';
 import { BENCH } from './bench.js';
 import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
@@ -193,6 +194,7 @@ const SURFACES = {
   estate: ESTATE,
   annex: ANNEX,
   configure: CONFIGURE,
+  ability: ABILITY,
   bench: BENCH,
   chests: CHESTS,
   mounts: MOUNTS,

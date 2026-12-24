@@ -6,6 +6,7 @@
 //   createScreen(win, stage, o)   a stage screen; o: { slot, unnamed, create(name, colors, key, set), done(), back() }
 // It opens on the Club, the recommended first weapon. Everything it lists is read from the rows the server grants from (src/data/start-kit.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ability.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/entry.js';
 import { ABILITIES, DISCIPLINES } from '../../data/abilities.js';
@@ -54,7 +55,7 @@ const itemIcon = (id) => PIXEL_DIR + id + '.png';
 const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
 const itemTip = (id, q) => IK.tip({ icon: itemIcon(id), name: itemName(id) }, q ? IK.row(t('entry.quantity'), whole(q)) : '', ITEMS[id] && ITEMS[id].reqLv ? IK.row(t('entry.required_level'), whole(ITEMS[id].reqLv)) : '');
 function abilityTip(a) {
-  return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('entry.ability_' + a.id, { pct: a.bonusPct || Math.round((a.healHpPm || 0) / 10), sec: (a.durMs || 0) / 1000 })) + '</p>'
+  return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('ability.does_' + a.id)) + '</p>'
     + IK.row(t('entry.mana'), a.mana ? whole(a.mana) : t('early.rc_none')) + (a.rune ? IK.row(t('entry.rune'), itemName(a.rune)) : '') + IK.row(t('entry.cooldown'), secondsWords(a.cdMs / 1000)));
 }
 

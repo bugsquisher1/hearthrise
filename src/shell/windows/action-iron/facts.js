@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/action-iron/facts.js — WHAT AN ACTION DOES, AS LABELS AND VALUES (Configure Action, ?ui=iron; the owner's leftover screens, 2026-12-22).
 //
-// The row under the pointer, else the pick: an ability's targets, what a cast lands for this hero (../../cast-facts.js castOf, the engine's version of
+// The row under the pointer, else the pick: what an ability does in words, its targets, what a cast lands for this hero (../../cast-facts.js castOf, the engine's version of
 // its rune), its cost and what it needs; a food or drink against the pick, and what is wasted at the slot's own share; ammunition and where it comes from.
 // A spell's runes stand under it: which carried tiers it uses, and what follows when they run out (../../rune-supply.js, the engine's rule).
 // Every number is a catalogue row's or the server's; nothing here gates or sends.
@@ -26,7 +26,7 @@ import { tickPct, weaponsFor } from '../../action-facts.js';
 import { storeChoices } from '../../bar-draft.js';
 import { castOf } from '../../cast-facts.js';
 import { runeTiers, withSupply } from '../../rune-supply.js';
-import { effectRows, landsWords } from '../../widgets/iron-slots.js';
+import { abilitySays, effectRows, landsWords } from '../../widgets/iron-slots.js';
 import { splitOf } from '../../widgets/iron-supplies.js';
 import { elementName, itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
 
@@ -119,7 +119,7 @@ export function factsHtml(q, r, pick) {
   if (r.kind === 'spells') {
     const a = ABILITIES[id];
     return { name: r.name, sub: t('ironhud.ability', { skill: skillName(abilitySkill(a)) }), glow: GLOWS[a.element] || GLOWS[a.status] || (a.lane === 'heal' ? 'leaf' : shells(a) ? 'frost' : ''),
-      html: abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '' }) };
+      html: '<p class="cfa-says">' + esc(abilitySays(id)) + '</p>' + abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '' }) };
   }
   if (r.kind === 'ammo') return { name: Object.hasOwn(ATTACK_KINDS, id) ? t('configure.equipped_ammo') : r.name, sub: t('ironhud.ammo_used'), glow: '', html: ammoRows(r, q.facts) };
   return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };

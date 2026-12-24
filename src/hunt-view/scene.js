@@ -51,7 +51,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { showsOnGround } from './ground-loot.js';
 import { createLootFall, dropsOf } from './loot-fall.js';
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, STATUS_FX, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
@@ -197,7 +197,7 @@ export function createHuntScene(o) {
     if (flies && a && b) addFx(bolt, start, { x: a.x + (mz ? mz[0] : 0), y: a.y, tx: b.x, ty: b.y }, mz ? mz[1] : PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
     /* a skill blow with no row of its own plays its role's signature trail (HIT_FX.skill), a basic swing the plain one */
     const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
-    const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
+    const id = (ev.dot && HIT_FX.once.has(ev.ability) ? null : HIT_FX.ability[ev.ability]) || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
       || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
     /* the viewed hero's target: a ring under the monster its blow lands on, once, when the hero turns to a NEW monster (TARGET_FX). It was set
@@ -294,7 +294,7 @@ export function createHuntScene(o) {
       case 'boss_phase': { const p = fixed(ev.u, start); if (p) floats.push({ text: BOSS_CALL_WORDS.shout[ev.phase], kind: 'hurt', unit: ev.u, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life: SCENE_TIMING.levelMs, big: true }); break; }
       case 'eat': case 'drink': addFloat(ev.u, 'supply', itemName(ev.item), 'supply', start); break;
       case 'rare_drop': { const who = Number.isInteger(ev.u) ? ev.u : read.viewed; if (who !== null) addFloat(who, 'loot', itemName(ev.item), 'loot', start, true); break; }
-      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); break;
+      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); else if (STATUS_FX[ev.status]) addFx(STATUS_FX[ev.status].fx, start, at(ev.t), STATUS_FX[ev.status].lift, undefined, undefined, Number.isInteger(ev.u) ? ev.u : read.viewed); break;
       case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); break;
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
       case 'spell': marks.open(ev, start, read.huntId); break;

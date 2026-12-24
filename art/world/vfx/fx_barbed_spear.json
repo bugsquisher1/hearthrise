@@ -1,0 +1,32 @@
+{
+  "id": "fx_barbed_spear",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_barbed_spear.png",
+  "frame": [
+    25,
+    35
+  ],
+  "anchor_px": [
+    12,
+    17
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Barbed Spear: hooks and blood. PixelLab, art/world-src/gen-2026-12-24-fx/raw/barbed_spear-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

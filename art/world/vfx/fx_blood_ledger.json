@@ -1,0 +1,32 @@
+{
+  "id": "fx_blood_ledger",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_blood_ledger.png",
+  "frame": [
+    28,
+    34
+  ],
+  "anchor_px": [
+    14,
+    33
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Blood Ledger: blood runs into an open book. PixelLab, art/world-src/gen-2026-12-24-fx/raw/blood_ledger-t1, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

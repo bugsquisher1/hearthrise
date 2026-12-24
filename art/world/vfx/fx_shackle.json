@@ -1,0 +1,32 @@
+{
+  "id": "fx_shackle",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_shackle.png",
+  "frame": [
+    32,
+    30
+  ],
+  "anchor_px": [
+    16,
+    15
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Shackle: chains pull tight and lock. PixelLab, art/world-src/gen-2026-12-24-fx/raw/shackle-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

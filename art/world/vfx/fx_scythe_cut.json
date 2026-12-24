@@ -1,0 +1,32 @@
+{
+  "id": "fx_scythe_cut",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_scythe_cut.png",
+  "frame": [
+    27,
+    36
+  ],
+  "anchor_px": [
+    13,
+    18
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 5
+      }
+    }
+  ],
+  "notes": "The Chain Scythe's cut: a steel crescent. PixelLab, art/world-src/gen-2026-12-24-fx/raw/scythe_cut-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

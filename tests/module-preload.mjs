@@ -87,6 +87,7 @@ export const ON_NEED = Object.freeze({
   'src/styles/heroes.css': 'the Heroes window\'s stylesheet under ?ui=iron, loaded with the window',
   'src/styles/roads.css': 'the Talents window\'s stylesheet, loaded with the window',
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
+  'src/styles/game-master.css': 'the Game Master window\'s stylesheet, loaded with the window',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
   'src/shell/windows/work.js': 'the Work window: src/shell/windows/work-door.js loads it on the window\'s first open',
   'src/styles/carry.css': 'the Carry over page\'s stylesheet, loaded with the page',

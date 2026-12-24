@@ -34,8 +34,8 @@ export const SAID = Object.freeze({
   end: '{event} ended.',
 });
 /* The languages an event is written in: its code, and the pack its sentences are read from (English is the source). */
-export const EVENT_LANGS = Object.freeze([['en', null], ['pt-BR', './text/pt-BR/pack.js'], ['pl-PL', './text/pl-PL/pack.js']]
-  .map(([code, pack]) => Object.freeze([code, pack && new URL(pack, import.meta.url).href])));
+export const EVENT_LANGS = Object.freeze([Object.freeze(['en', null]),
+  Object.freeze(['pt-BR', new URL('./text/pt-BR/pack.js', import.meta.url).href]), Object.freeze(['pl-PL', new URL('./text/pl-PL/pack.js', import.meta.url).href])]);
 /* The kinds of event the page makes, and its sizes: the server's own bounds (hr_gm_event_list `rules`) win. */
 export const EVENT_KINDS = Object.freeze(['xp_bonus', 'ground_finds']);
 export const EVENT_SIZES = Object.freeze([10, 15, 20, 25]);

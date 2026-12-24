@@ -4959,6 +4959,12 @@ jobs:
         run: |
           node tests/gm-events.mjs
           node tools/mutant-gate.mjs node tests/gm-events.mjs --mutate
+      # tests/gm-find.mjs
+      - name: Find the Game Master - Game Master only, three finders, a title and no value
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-find.mjs
+          node tools/mutant-gate.mjs node tests/gm-find.mjs --mutate
       # tests/gm-lock.mjs
       - name: The Game Master's lock - a player, a visitor, a copied request and a stolen password are refused by every tool
         if: ${{ !cancelled() }}
@@ -4971,6 +4977,24 @@ jobs:
         run: |
           node tests/gm-notices.mjs
           node tools/mutant-gate.mjs node tests/gm-notices.mjs --mutate
+      # tests/gm-record.mjs
+      - name: The Game Master's record - his alone, nothing private in it, the day's bounds are the real ones
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-record.mjs
+          node tools/mutant-gate.mjs node tests/gm-record.mjs --mutate
+      # tests/gm-return.mjs
+      - name: Return Item - Game Master only, from the player's own ledger row, once, its price taken back
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-return.mjs
+          node tools/mutant-gate.mjs node tests/gm-return.mjs --mutate
+      # tests/gm-switches.mjs
+      - name: Switches - Game Master only, off at once, on with a new code, never a flag of money
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-switches.mjs
+          node tools/mutant-gate.mjs node tests/gm-switches.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-55: the Character window's mutants, shard 1 of 2 (lane/ci-inpage-shard, 2026-11-28; tests/character-window.mjs --shard). The 47

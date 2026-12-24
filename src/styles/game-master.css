@@ -3,6 +3,65 @@
    Loaded by the window's door for the Game Master's account alone (src/shell/windows/game-master.js), so no player's page fetches it. The kit's pieces
    (iron-kit.js) are dressed by iron.css on a computer; a phone keeps today's look, so the rows are laid out here for it.
    ════════════════════════════════════════════════════════════════════════ */
+/* Players and Events */
+.gm-part { margin-bottom: 12px; }
+.gm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.gm-field { flex: 1 1 8em; min-width: 0; width: auto; box-sizing: border-box; }
+.gm-why, .gm-grant-why { display: block; width: 100%; margin: 4px 0; }
+.gm-list, .gm-more, .gm-reports { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
+.gm-pick { width: 100%; text-align: left; }
+.gm-facts, .gm-rfacts { margin: 4px 0; color: var(--ink); }
+.gm-more, .gm-rnote { color: var(--ink-2); font-size: var(--t-micro); }
+.gm-confirm { margin-top: 6px; }
+.gm-ask, .gm-rown { margin: 4px 0; color: var(--gold-2); }
+.gm-said { min-height: 1.4em; margin: 0; color: var(--gold-2); }
+.gm-none.is-on, .gm-rnone.is-on { display: block; }
+/* The Events page (windows/game-master-events.js): label over box, one event a row, the preview as label and value. */
+.ge-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.ge-label { flex: 0 0 11em; margin: 0; color: var(--ink-3); font-size: var(--t-micro); font-weight: 600; }
+.ge-check { display: inline-flex; align-items: center; gap: 6px; margin: 2px 12px 2px 0; }
+.ge-zone, .ge-facts-is, .ge-fact { margin: 4px 0; color: var(--ink-2); font-size: var(--t-micro); }
+.ge-list, .ge-past, .ge-calendar { margin: 4px 0; padding: 0; list-style: none; }
+.ge-past, .ge-calendar { max-height: 12em; overflow-y: auto; }
+.ge-event { padding: 6px 0; border-top: 2px solid var(--steel-sep); }
+.ge-title { margin: 0; color: var(--ink); }
+.ge-state { margin-left: 6px; color: var(--ink-3); font-size: var(--t-micro); }
+.ge-state.is-on, .ge-ask-words, .ge-said, .ge-facts { color: var(--gold-2); }
+.ge-ask-words, .ge-facts { margin: 6px 0; }
+.ge-stack { display: grid; gap: 4px; }
+/* the last answer stays in sight wherever the page is scrolled */
+.ge-said { position: sticky; bottom: 0; margin: 0; padding: 6px 8px; background: var(--bg-1); }
+.ge-said:empty { display: none; }
+.ge-none.is-on, .ge-past-none.is-on { display: block; }
+.ge-view { margin: 0 0 10px; }
+.ge-view > h5 { margin: 6px 0 2px; color: var(--ink); }
+.ge-row { display: flex; gap: 8px; padding: 2px 0; font-size: var(--t-small); }
+.ge-row dt { flex: 0 0 9em; color: var(--ink-3); }
+.ge-row dd { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.gm [hidden] { display: none; }
+/* A report's line and its context (1326-player-reports.sql): the reported line in gold, the reported player's others in ink. */
+.gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
+.gm-lines .is-subject { color: var(--ink); }
+.gm-lines .is-reported { color: var(--gold-2); }
+.gm-rown:empty { display: none; }
+/* The Bug Reports page (windows/game-master-bugs.js): one problem a row, its reports folded under it. */
+.gb-facts, .gb-title, .gb-words { margin: 0; }
+.gb-daily.is-on, .gb-urgent { color: var(--gold-2); }
+.gb-text { margin: 6px 0 10px; color: var(--ink); max-width: 70ch; }
+.gb-groups, .gb-list, .gb-loose, .gb-days { margin: 0; padding: 0; list-style: none; }
+.gb-group { padding: 8px 0; border-top: 2px solid var(--steel-sep); }
+.gb-name { color: var(--ink); }
+.gb-urgent { margin-left: 6px; font-size: var(--t-micro); font-weight: 600; }
+.gb-meta, .gb-source { margin: 2px 0; color: var(--ink-3); font-size: var(--t-micro); }
+.gb-what { margin: 4px 0; color: var(--ink-2); max-width: 70ch; }
+.gb-more > summary { color: var(--ink-2); font-size: var(--t-small); cursor: pointer; }
+.gb-report { margin: 6px 0; padding-left: 10px; border-left: 2px solid var(--steel-sep); }
+.gb-words { color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.gb-rest-title { margin: 10px 0 0; color: var(--ink); font-size: inherit; }
+.gb-days { max-height: 12em; overflow-y: auto; }
+.gb-none.is-on { display: block; }
+.gb-said { position: static; margin-bottom: 8px; }
+/* The lock */
 .gl-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0 0 6px; color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .gl-door, .gl-fresh { width: min(100%, 420px); margin: 12px auto; }
 .gl-title { margin: 0 0 12px; color: var(--ink); text-align: center; }

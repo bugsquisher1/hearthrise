@@ -59,8 +59,8 @@ export const AS_IS = Object.freeze({
 export const RUNTIME_MODULES = Object.freeze({
   'src/app/iron/entry.js': 'src/app/iron/entry-door.js imports the new interface\'s first screens by URL beside the game half while the switch is on (?ui=iron)',
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
-  'src/data/text/pt-BR/pack.js': 'src/shell/windows/game-master-events.js reads the Portuguese by URL on the Events page\'s first Preview (src/app/in-language.js imports it by name)',
-  'src/data/text/pl-PL/pack.js': 'src/shell/windows/game-master-events.js reads the Polish by URL on the Events page\'s first Preview (src/app/in-polish.js imports it by name)',
+  'src/data/text/pt-BR/pack.js': 'src/data/gm-events.js names the Portuguese by URL, for game-master-events.js, read on the Events page\'s first Preview (src/app/in-language.js imports it by name)',
+  'src/data/text/pl-PL/pack.js': 'src/data/gm-events.js names the Polish by URL, for game-master-events.js, read on the Events page\'s first Preview (src/app/in-polish.js imports it by name)',
   'src/shell/windows/account.js': 'src/shell/windows/account-door.js imports Your account (data copy, Delete account) by URL on its first open (lane/privacy-deletion)',
   'src/shell/windows/talents/iron.js': 'src/shell/windows/talents.js imports the new interface\'s Talents window by URL on its first open while the switch is on',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Talents window of a phone by URL on its first open',

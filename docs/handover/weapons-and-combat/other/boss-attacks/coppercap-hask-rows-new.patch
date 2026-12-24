@@ -1,0 +1,36 @@
+--- /tmp/hb/old/src/data/foe-attacks.js	2026-12-23 05:57:30.000000000 +0000
++++ bosslab/src/data/foe-attacks.js	2026-12-23 05:49:49.469072563 +0000
+@@ -40,6 +40,12 @@
+   sewer_fever: row({ n: 'Sewer Fever', shape: 'group', range: 6, windupMs: 1200, cdMs: 25000, lays: 'sewer_fever', tickPm: 340, element: 'poison', counter: 'clear_spring' }),
+   /* (it stands in for his role's own wind-up, monster-formula.js derivedRow: the Rat King's Hall keeps `tail_lash`) */
+   crushing_lash: row({ n: 'Tail Lash', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, bracePm: 250, counter: 'stand_fast' }),
++  /* LAB: Coppercap (without the element shell) and Hask, as the lab measured them */
++  cc_shell: row({ n: 'Slag Crust', shape: 'self', range: 6, windupMs: 1200, cdMs: 25000, lays: 'cc_shell', counter: 'crack_plate' }),
++  cc_charge: row({ n: 'Slag Pour', shape: 'group', range: 8, windupMs: 4000, cdMs: 25000, hitPm: 8500, element: 'fire', counter: 'siege_bolt' }),
++  hk_hide: row({ n: 'Behind the File', shape: 'strike', aim: 'back', range: 6, windupMs: 8000, cdMs: 25000, hitPm: 1500, hides: true, counter: 'hunters_mark' }),
++  hk_curse: row({ n: 'Hasks Price', shape: 'group', range: 8, windupMs: 1200, cdMs: 25000, lays: 'hk_curse', tickPm: 250, counter: 'clear_spring' }),
++  hk_blow: row({ n: 'Officers Cut', shape: 'strike', aim: 'back', range: 8, windupMs: 2000, cdMs: 14000, hitPm: 2000, counter: 'parry' }),
+   /* ── The Sewer's pulls ── */
+   roost: row({ n: 'Roost', shape: 'strike', aim: 'back', range: 6, windupMs: 4000, cdMs: 16000, hitPm: 2500, hides: true, turns: true, counter: 'hunters_mark' }),
+   feed: row({ n: 'Feed', shape: 'self', range: 6, windupMs: 1200, cdMs: 20000, belowPm: 600, lays: 'feed', healPm: 20, turns: true, counter: 'rend' }),
+@@ -56,6 +62,8 @@
+     attack('sewer_fever', 'Poisons the whole party', { risk: 'steady' }),
+     attack('crushing_lash', 'Heavy damage to one hero', { risk: 'bold' }),
+   ]),
++  chief_coppercap: Object.freeze([attack('cc_shell', 'x', { risk: 'careful' }), attack('cc_charge', 'x', { risk: 'bold' })]),
++  captain_hask: Object.freeze([attack('hk_hide', 'x', { risk: 'careful' }), attack('hk_curse', 'x', { risk: 'steady' }), attack('hk_blow', 'x', { risk: 'bold' })]),
+   culvert_bat: Object.freeze([attack('roost', 'Cannot be hit, then bites from behind', { kills: 1000 })]),
+   drain_rat: Object.freeze([attack('feed', 'Restores Health', { kills: 1000 })]),
+   sump_slime: Object.freeze([attack('thick_skin', 'Reduces damage taken', { kills: 1000 })]),
+--- /tmp/hb/old/src/data/statuses.js	2026-12-23 05:57:30.000000000 +0000
++++ bosslab/src/data/statuses.js	2026-12-23 05:50:05.244948816 +0000
+@@ -233,6 +233,9 @@
+     tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 12000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, damageType: 'poison' }),
+   venom: Object.freeze({ id: 'venom', name: 'Venom', key: 'foe_poison', hidden: true, counter: 'clear_spring',
+     tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, damageType: 'poison' }),
++  cc_shell: Object.freeze({ id: 'cc_shell', name: 'x', key: 'hard_shell', hidden: true, counter: 'crack_plate', durationMs: 8000, maxStacks: 1, keepPm: 550 }),
++  hk_curse: Object.freeze({ id: 'hk_curse', name: 'x', key: 'foe_poison', hidden: true, counter: 'clear_spring',
++    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 12000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, damageType: 'poison' }),
+   thick_skin: Object.freeze({ id: 'thick_skin', name: 'Thick Skin', key: 'hard_shell', hidden: true, counter: 'crack_plate', durationMs: 6000, maxStacks: 1, keepPm: 600 }),
+   feed: Object.freeze({ id: 'feed', name: 'Feed', key: 'feed', hidden: true, counter: 'rend',
+     tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, heals: true }),

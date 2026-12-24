@@ -17,7 +17,7 @@
 //             gone, the first store food is bought with 20 of its own in Storage
 //   RS-LEAVE  (SEC-S81, the Security review of S-81) BOTH PATHS: a hunt of 20 own shrimp, its line spent and under the low mark; a job
 //             lands 200 in Storage and the player presses Leave (the real verb): the saves to its end (one 1 s into the exit window) top up nothing, Storage keeps all
-//             200 and gains its own less what it ate (1960: leftovers go to Storage). The unfixed body carried all 200 home to the leaving hero's bag
+//             200 and gains its own less what it ate (1970: leftovers go to Storage). The unfixed body carried all 200 home to the leaving hero's bag
 //   RS-TWO   two heroes of one account, two hunts, one Storage stack: each top-up takes only what Storage holds when it runs (the
 //             first to its fill mark, the second the rest; a Withdraw between is honoured; a line whose top-up is on its way is in
 //             hand); every unit is counted once, every pair matched

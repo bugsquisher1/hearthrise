@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1960-supplies-home-to-storage.sql — SUPPLIES ARE SHARED: LEFTOVERS GO TO STORAGE, AND A RUNNING HUNT PICKS UP FOOD
+-- supabase/migrations/1970-supplies-home-to-storage.sql — SUPPLIES ARE SHARED: LEFTOVERS GO TO STORAGE, AND A RUNNING HUNT PICKS UP FOOD
 --   IT SET OUT WITHOUT (feat/shared-supplies, 2026-12-23; the owner's yes to building it for his review, 22:52Z).
 --
--- STATUS: supabase/migration-notes/1960-supplies-home-to-storage.sql.json (STAGED: the owner reviews it first).
+-- STATUS: supabase/migration-notes/1970-supplies-home-to-storage.sql.json (STAGED: the owner reviews it first).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md S-290 (it moves an account's own supplies by itself).
 -- ORDER: after 1176-hunt-restock-storage.sql (hr_hunt_depot_restock, RESTATED WHOLE, pinned in §0) and 1670-own-version-first.sql (a slot's
 --   `own`). One transaction by the apply tool; never begin/commit.
@@ -37,13 +37,13 @@ do $mig$
 declare v_src text;
 begin
   select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure('public.hr_hunt_depot_restock(uuid)');
-  if v_src is null or (md5(v_src) <> 'bd6b4a693067f88c40693a9addbf8c90' and strpos(v_src, '1960-supplies-home-to-storage.sql') = 0) then
-    raise exception '1960 PIN: hr_hunt_depot_restock is neither 1176''s image (bd6b4a693067f88c40693a9addbf8c90) nor this file''s own: md5 % - another file moved it; re-derive', md5(v_src); end if;
+  if v_src is null or (md5(v_src) <> 'bd6b4a693067f88c40693a9addbf8c90' and strpos(v_src, '1970-supplies-home-to-storage.sql') = 0) then
+    raise exception '1970 PIN: hr_hunt_depot_restock is neither 1176''s image (bd6b4a693067f88c40693a9addbf8c90) nor this file''s own: md5 % - another file moved it; re-derive', md5(v_src); end if;
   if strpos((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)')),
             'perform public.hr_hunt_depot_restock((v_m->>''session'')::uuid);') = 0 then
-    raise exception '1960 PRECONDITION: the settle no longer calls hr_hunt_depot_restock once a member'; end if;
+    raise exception '1970 PRECONDITION: the settle no longer calls hr_hunt_depot_restock once a member'; end if;
   if strpos((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_settings_view(uuid,integer)')), '1670-own-version-first.sql') = 0 then
-    raise exception '1960 PRECONDITION: a slot says no own version (1670-own-version-first.sql)'; end if;
+    raise exception '1970 PRECONDITION: a slot says no own version (1670-own-version-first.sql)'; end if;
 end $mig$;
 
 -- ── §1 WHAT AN ENDED HUNT BROUGHT HOME GOES TO STORAGE (internal; the settle calls it, under every lock it takes) ──
@@ -52,7 +52,7 @@ returns int
 language plpgsql
 set search_path = public, pg_catalog
 as $fn$
--- SHARED-SUPPLIES (1960-supplies-home-to-storage.sql): the food and drink session p_session's end put in its hero's bag IN THIS
+-- SHARED-SUPPLIES (1970-supplies-home-to-storage.sql): the food and drink session p_session's end put in its hero's bag IN THIS
 -- TRANSACTION (the close's and the carry's hunt_return rows, stamped now() by the journal's default), moved on to the account's Storage by hr_bank_move_stack (one bank_deposit row a
 -- kind). Never more than the bag still holds. Left in the bag: ammo and runes, a locked kind, a
 -- new kind Storage has no room for, a Storage row held right now, and everything when the Storage key is busy (TRIED,
@@ -105,7 +105,7 @@ as $fn$
 -- under its low mark (hr_hunt_restock_need) is topped up to its fill mark from the account's Storage, on a pending line landing at the
 -- seed horizon (hr_hunt_lever_at; hr_hunt_carry_land lands it, or brings it home at an end). The Storage key is TRIED and each Storage row
 -- taken SKIP LOCKED: a busy one skips this top-up. One matched pair a top-up (depot_restock). Answers the number of lines topped up.
--- SHARED-SUPPLIES (1960-supplies-home-to-storage.sql): (0) a hunt this settle ended sends what it brought home to Storage
+-- SHARED-SUPPLIES (1970-supplies-home-to-storage.sql): (0) a hunt this settle ended sends what it brought home to Storage
 -- (hr_hunt_supplies_home); (2b) a running hunt also opens a line for a supply its bar names and it set out without, once Storage has gained
 -- some since it left: to the fill mark, as any top-up, by the same key, landing and journal. The number answered counts those lines too.
 declare
@@ -242,39 +242,39 @@ begin
   foreach v_f in array array['public.hr_hunt_supplies_home(uuid)', 'public.hr_hunt_depot_restock(uuid)'] loop
     foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_r) and has_function_privilege(v_r, v_f, 'execute') then
-        raise exception '1960 §3(a): % is executable by %', v_f, v_r; end if;
+        raise exception '1970 §3(a): % is executable by %', v_f, v_r; end if;
     end loop;
     v_src := (select p.prosrc from pg_proc p where p.oid = v_f::regprocedure);
     if strpos(v_src, 'pg_try_advisory_xact_lock(') = 0 or strpos(v_src, 'for update skip locked') = 0 or strpos(v_src, ' pg_advisory_xact_lock(') > 0 then
-      raise exception '1960 §3(a): % may wait on a lock', v_f; end if;
+      raise exception '1970 §3(a): % may wait on a lock', v_f; end if;
   end loop;
   perform public.hr_assert_grant_hygiene(true);
 
   begin
     update public.hr_hunt_config set enabled = true where id;
     insert into auth.users (id) values (c_a) on conflict (id) do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_a, '1960 §3 probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_a, '1970 §3 probe') on conflict (user_id) do nothing;
     perform set_config('request.jwt.claim.sub', c_a::text, true);
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', v->>'created', '') <> 'true' then raise exception '1960 §3-harness: the hero was refused: %', v; end if;
+    if coalesce(v->>'ok', v->>'created', '') <> 'true' then raise exception '1970 §3-harness: the hero was refused: %', v; end if;
     update public.player_state set active_kind = 'idle', active_id = null where user_id = c_a;
     delete from public.account_bank where user_id = c_a;
     delete from public.player_inventory where user_id = c_a;
     insert into public.player_inventory (user_id, slot, item_id, qty) values (c_a, 0, 'iron_arrows', 40);
     v := public.hr_hunt_enter(0, 'mill_cellar', '[{"item": "iron_arrows", "qty": 40}]'::jsonb, 0, null, (k || '00001960')::uuid);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1960 §3-harness: the enter answered %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1970 §3-harness: the enter answered %', v; end if;
     select id into v_s from public.hunt_sessions where user_id = c_a and slot = 0 and ended_at is null;
 
     -- (b) FRESH COOKING REACHES A HUNT THAT LEFT WITH NONE: nothing before Storage gains some, then one line, once
-    if exists (select 1 from public.hunt_bag where session_id = v_s and item_id = 'cooked_shrimp') then raise exception '1960 §3-harness: the hunt left with food'; end if;
-    if public.hr_hunt_depot_restock(v_s) <> 0 then raise exception '1960 §3(b): a top-up from an empty Storage'; end if;
+    if exists (select 1 from public.hunt_bag where session_id = v_s and item_id = 'cooked_shrimp') then raise exception '1970 §3-harness: the hunt left with food'; end if;
+    if public.hr_hunt_depot_restock(v_s) <> 0 then raise exception '1970 §3(b): a top-up from an empty Storage'; end if;
     insert into public.account_bank (user_id, item_id, qty, updated_at) values (c_a, 'cooked_shrimp', 1000, now() + interval '1 second'), (c_a, 'cooked_trout', 1000, now() + interval '1 second');
-    if public.hr_hunt_depot_restock(v_s) <> 1 or public.hr_hunt_depot_restock(v_s) <> 0 then raise exception '1960 §3(b): the hunt did not take its bar''s food exactly once'; end if;
+    if public.hr_hunt_depot_restock(v_s) <> 1 or public.hr_hunt_depot_restock(v_s) <> 0 then raise exception '1970 §3(b): the hunt did not take its bar''s food exactly once'; end if;
     v_n := (select sum(qty)::int from public.hunt_bag_pending where session_id = v_s and item_id = 'cooked_shrimp');
     if v_n is distinct from (public.hr_hunt_restock_need(c_a, 0, v_s, 'cooked_shrimp', null)->>'fill')::int
        or (select qty from public.account_bank where user_id = c_a and item_id = 'cooked_shrimp') is distinct from (1000 - v_n)::bigint
        or (select qty from public.account_bank where user_id = c_a and item_id = 'cooked_trout') is distinct from 1000::bigint then
-      raise exception '1960 §3(b): it took % (want the fill mark), Storage %', v_n, (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = c_a); end if;
+      raise exception '1970 §3(b): it took % (want the fill mark), Storage %', v_n, (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = c_a); end if;
 
     -- (c) THE END: the food goes to Storage, a locked kind and the arrows stay with the hero
     insert into public.hunt_bag (session_id, user_id, slot, item_id, qty_loaded, qty_left, essential)
@@ -282,16 +282,16 @@ begin
     insert into public.player_item_rules (user_id, slot, item_id, locked) values (c_a, 0, 'turnip_juice', true);
     perform public.hr_hunt_close(v_s, 'left', now(), true);
     if (select qty from public.player_inventory where user_id = c_a and slot = 0 and item_id = 'cooked_shrimp') is distinct from v_n::bigint then
-      raise exception '1960 §3-harness: the close did not bring the food home'; end if;
+      raise exception '1970 §3-harness: the close did not bring the food home'; end if;
     v_n := public.hr_hunt_depot_restock(v_s);
     if (select jsonb_object_agg(item_id, qty) from public.player_inventory where user_id = c_a and slot = 0) is distinct from '{"iron_arrows": 40, "turnip_juice": 30}'::jsonb
        or (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = c_a) is distinct from '{"cooked_shrimp": 1000, "cooked_trout": 1000}'::jsonb
        or (select count(*) from public.player_ledger where user_id = c_a and intent = 'bank_deposit') <> 1 then
-      raise exception '1960 §3(c): the bag holds %, Storage %', (select jsonb_object_agg(item_id, qty) from public.player_inventory where user_id = c_a and slot = 0),
+      raise exception '1970 §3(c): the bag holds %, Storage %', (select jsonb_object_agg(item_id, qty) from public.player_inventory where user_id = c_a and slot = 0),
         (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = c_a); end if;
-    raise exception 'hr_1960_rollback';
+    raise exception 'hr_1970_rollback';
   exception when others then
-    if sqlerrm <> 'hr_1960_rollback' then raise; end if;
+    if sqlerrm <> 'hr_1970_rollback' then raise; end if;
   end;
-  if exists (select 1 from public.player_state where user_id = c_a) then raise exception '1960 §3: a probe row was left behind'; end if;
+  if exists (select 1 from public.player_state where user_id = c_a) then raise exception '1970 §3: a probe row was left behind'; end if;
 end $mig$;

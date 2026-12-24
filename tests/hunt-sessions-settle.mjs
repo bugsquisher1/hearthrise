@@ -1871,7 +1871,7 @@ async function hunter(db, M, o) {
   return { sid: sids[0], sids, inst, from, party };
 }
 
-/* Lock these kinds in the hero's bag: what a hunt brings home of them stays there (1960-supplies-home-to-storage.sql). */
+/* Lock these kinds in the hero's bag: what a hunt brings home of them stays there (1970-supplies-home-to-storage.sql). */
 const keepHome = (db, uid, items) => db.query('insert into public.player_item_rules (user_id, slot, item_id, locked) select $1, 0, x, true from unnest($2::text[]) x on conflict (user_id, slot, item_id) do update set locked = true', [uid, items]);
 
 /* ONE settle of the instance, ending at `toMs`, through hunt-settle.js's three pieces (tamper between). */
@@ -2895,7 +2895,7 @@ const DB_ARMS = {
       const s = await snapshot(db, h.sid);
       if (s.session.end_reason !== 'stamina') problems.push(`end race: CONTROL: the window did not end the hunt on stamina (${s.session.end_reason})`);
       const l = await line(h.sid);
-      if (l || await pend(h.sid) !== 0 || await held() + await stored() !== 100 || await stored() < 25) problems.push(`end race: the close left the line ${JSON.stringify(l)}, ${await pend(h.sid)} on their way and the bag ${await held()} with ${await stored()} in Storage, want the 25 back home, in Storage (1960), 100 in all`);
+      if (l || await pend(h.sid) !== 0 || await held() + await stored() !== 100 || await stored() < 25) problems.push(`end race: the close left the line ${JSON.stringify(l)}, ${await pend(h.sid)} on their way and the bag ${await held()} with ${await stored()} in Storage, want the 25 back home, in Storage (1970), 100 in all`);
       if (Number(await one(db, `select coalesce(sum(qty), 0)::int from public.player_ledger where session_id = $1 and kind = 'hunt' and meta->>'side' = 'bag'`, [h.sid])) !== 0) {
         problems.push('end race: the ended hunt\'s bag journal does not balance to 0');
       }
@@ -3399,7 +3399,7 @@ const DB_ARMS = {
       return { death: death == null ? null : Number(death) - h.from, end: e.end_reason, carried,
         landsAt: carried && carried.lands_at ? Date.parse(carried.lands_at) - h.from : null,
         eaten: Number(await one(db, `select coalesce(sum((meta->'items'->>'cooked_shark')::int), 0)::int from public.player_ledger where session_id = $1 and intent = 'supply_own'`, [h.sid])),
-        /* the bag's and what the end sent on to Storage (1960) */
+        /* the bag's and what the end sent on to Storage (1970) */
         home: Number(await one(db, `select (coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'cooked_shark'), 0)
           + coalesce((select qty from public.account_bank where user_id = $1 and item_id = 'cooked_shark'), 0))::int`, [UID])),
         pending: Number(await one(db, 'select count(*)::int from public.hunt_bag_pending where session_id = $1', [h.sid])) };
@@ -4019,7 +4019,7 @@ const DB_ARMS = {
       const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
       const drops = ['rat', 'wolf'].flatMap((k) => M.MONSTERS[k].drops.map((d) => d.id));
       const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [h.sid])).map((r) => r.item_id);
-      await keepHome(db, UID, lines);   // locked, so a line that comes home takes its space (1960 sends the rest to Storage)
+      await keepHome(db, UID, lines);   // locked, so a line that comes home takes its space (1970 sends the rest to Storage)
       /* the bag one space under its cap: its kinds (none the ground drops, none a hunt-bag line holds) and the lines that come home */
       await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
       await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
@@ -4089,7 +4089,7 @@ const DB_ARMS = {
       if (!handed.includes(FIRE) || handed.includes(KEPT)) return problems.push(`${path}: CONTROL: the read hands the fire ${JSON.stringify(handed)}, want ${FIRE} and not ${KEPT}`);
       const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
       const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [h.sid])).map((r) => r.item_id);
-      await keepHome(db, UID, lines);   // locked, so a line that comes home takes its space (1960 sends the rest to Storage)
+      await keepHome(db, UID, lines);   // locked, so a line that comes home takes its space (1970 sends the rest to Storage)
       /* the bag one space under its cap: Bones (the ground's kept drop, so it takes no new space), kinds the ground never drops, the lines */
       await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
       await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1)', [UID, KEPT]);
@@ -5859,7 +5859,7 @@ const DB_ARMS = {
     if (await one(db, 'select count(*)::int from public.hunt_party_members where party_id = $1', [h.party]) !== 4) problems.push('the party did not stay together');
     for (let i = 0; i < 4; i++) {
       await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [UIDS[i]]);
-      /* its leftovers went to Storage (1960); this Enter packs from the bag, so it holds the pack again */
+      /* its leftovers went to Storage (1970); this Enter packs from the bag, so it holds the pack again */
       for (const l of STRONG.bag) await db.query('insert into public.player_inventory as p (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = greatest(p.qty, excluded.qty)', [UIDS[i], l.item, l.qty]);
       await asUser(db, UIDS[i]);
       const e = await one(db, `select public.hr_hunt_enter(0, 'mill_cellar', $1::jsonb, 0, null, $2::uuid)`, [JSON.stringify(STRONG.bag), idem()]);

@@ -82,7 +82,7 @@ export function spanWords(ms) {
 }
 
 /**
- * Food or drink in the hero's bag or the account's Storage (a hunt's leftovers go there: 1960) of a kind the bar eats, that no slot of the
+ * Food or drink in the hero's bag or the account's Storage (a hunt's leftovers go there: 1970) of a kind the bar eats, that no slot of the
  * bar names: the one to put on the bar after a purse ran dry, or null. The bag's order, then Storage's. Pure.
  */
 export function spareSupplyOf(cs) {

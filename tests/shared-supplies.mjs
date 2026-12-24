@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/shared-supplies.mjs — AN ACCOUNT'S HEROES SHARE THEIR FOOD AND DRINK
-//   (feat/shared-supplies, 2026-12-23; supabase/migrations/1960-supplies-home-to-storage.sql, 1961-bag-supplies-to-storage.sql).
+//   (feat/shared-supplies, 2026-12-23; supabase/migrations/1970-supplies-home-to-storage.sql, 1971-bag-supplies-to-storage.sql).
 //
 // THE REPORT (a player, 2026-12-23): "if all items is shared across account, why not share all supplies/food across all?" What a hunt brought
 // home stayed in that hero's bag, and a hero that left without food bought the Shop's all hunt beside fresh cooking in Storage.
@@ -11,14 +11,14 @@
 //   SS-KEEP   what stays in the bag: a locked kind, arrows and runes, the stack the hunt never packed, a new kind with Storage full
 //   SS-FRESH  ★ BOTH PATHS: a hunt that left with no food; at minute 4 a job lands 60 in Storage: the hunt takes them, eats
 //             them and buys none from minute 8 on (CONTROL, nothing lands: it buys to the end). Food the bar doesn't name is never taken; at bag_lines none is
-//   SS-ONCE   1961: unlocked food and drink of every hero go to Storage, the locked, the ammo and the runes stay, a second apply moves nothing
+//   SS-ONCE   1971: unlocked food and drink of every hero go to Storage, the locked, the ammo and the runes stay, a second apply moves nothing
 //
 //   node tests/shared-supplies.mjs            the guard
 //   node tests/shared-supplies.mjs --mutate   planted SQL bodies must each turn their own arm red
 // ci-step: in-page-9 | Shared supplies - a hunt's leftovers go to Storage and a running hunt picks up food it left without, both paths
 // ci-run: node tests/shared-supplies.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shared-supplies.mjs --mutate
-// mutant-anchors: supabase/migrations/1960-supplies-home-to-storage.sql
+// mutant-anchors: supabase/migrations/1970-supplies-home-to-storage.sql
 //   (every mutant patches a live SQL body on a booted replay, never a file, but each anchor is text that file writes into the body)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
@@ -32,7 +32,7 @@ const MIN = 60000, T0 = Date.UTC(2026, 11, 1, 12, 0, 0);
 const FOOD = 'cooked_shrimp', DRINK = 'turnip_juice', SHOT = 'iron_arrows', OTHER = 'cooked_shark';
 const PATHS = Object.freeze({ viewed: 16000, closed: 120000 });
 const HOME = 'public.hr_hunt_supplies_home(uuid)', REST = 'public.hr_hunt_depot_restock(uuid)';
-const ONCE = readFileSync(new URL('../supabase/migrations/1961-bag-supplies-to-storage.sql', import.meta.url), 'utf8');
+const ONCE = readFileSync(new URL('../supabase/migrations/1971-bag-supplies-to-storage.sql', import.meta.url), 'utf8');
 const harness = (m) => Object.assign(new Error(m), { harness: true });
 const one = async (db, q, v = []) => Object.values((await db.query(q, v)).rows[0] || {})[0];
 const clockOf = (db) => (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);

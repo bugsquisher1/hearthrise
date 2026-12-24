@@ -1,13 +1,13 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1961-bag-supplies-to-storage.sql — THE FOOD AND DRINK ALREADY IN BAGS GO TO STORAGE, ONCE
+-- supabase/migrations/1971-bag-supplies-to-storage.sql — THE FOOD AND DRINK ALREADY IN BAGS GO TO STORAGE, ONCE
 --   (feat/shared-supplies, 2026-12-23; the third part of what the owner approved for his review, 22:52Z).
 --
--- STATUS: supabase/migration-notes/1961-bag-supplies-to-storage.sql.json (STAGED: the owner reviews it first).
+-- STATUS: supabase/migration-notes/1971-bag-supplies-to-storage.sql.json (STAGED: the owner reviews it first).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md S-290.
--- ORDER: after 1960-supplies-home-to-storage.sql (its rule, for what earlier hunts brought home). One transaction; never begin/commit.
+-- ORDER: after 1970-supplies-home-to-storage.sql (its rule, for what earlier hunts brought home). One transaction; never begin/commit.
 --
 -- WHAT MOVES: every stack of a hero's own food or drink (hr_hunt_supplies, heal and mana) in a bag, to that account's Storage, by hr_bank_move_stack (one
---   bank_deposit row a stack). WHAT STAYS, as in 1960: a locked stack; arrows, bolts, whetstones and runes; a new kind Storage
+--   bank_deposit row a stack). WHAT STAYS, as in 1970: a locked stack; arrows, bolts, whetstones and runes; a new kind Storage
 --   has no room for. A hunt's own bag is not touched: a hero that is out keeps what it carries. Nothing is made, lost or priced.
 -- ONCE: hr_hunt_supplies_home's comment records that this ran, so a second apply moves nothing (a stack a player put in a bag since is theirs).
 -- LOCKS: an account at a time in id order, its heroes in slot order (the settle's order), then its Storage key: character before Storage, as
@@ -24,9 +24,9 @@ declare
   v_is    numeric;
 begin
   if to_regprocedure('public.hr_hunt_supplies_home(uuid)') is null then
-    raise exception '1961 PRECONDITION: 1960-supplies-home-to-storage.sql has not run'; end if;
-  if coalesce(obj_description('public.hr_hunt_supplies_home(uuid)'::regprocedure, 'pg_proc'), '') like '%1961-bag-supplies-to-storage.sql ran%' then
-    raise notice '1961: already ran, nothing moved'; return; end if;
+    raise exception '1971 PRECONDITION: 1970-supplies-home-to-storage.sql has not run'; end if;
+  if coalesce(obj_description('public.hr_hunt_supplies_home(uuid)'::regprocedure, 'pg_proc'), '') like '%1971-bag-supplies-to-storage.sql ran%' then
+    raise notice '1971: already ran, nothing moved'; return; end if;
   for v_u in select distinct i.user_id from public.player_inventory i join public.hr_hunt_supplies q on q.item_id = i.item_id
               where i.qty > 0 and q.kind in ('heal', 'mana') order by i.user_id loop
     for v_r in select ps.slot from public.player_state ps where ps.user_id = v_u.user_id order by ps.slot loop
@@ -43,13 +43,13 @@ begin
     end loop;
     v_is := (select coalesce(sum(x.qty), 0) from (select i.qty from public.player_inventory i where i.user_id = v_u.user_id
                                                   union all select a.qty from public.account_bank a where a.user_id = v_u.user_id) x);
-    if v_is is distinct from v_was then raise exception '1961: an account held % items and holds % after the move', v_was, v_is; end if;
+    if v_is is distinct from v_was then raise exception '1971: an account held % items and holds % after the move', v_was, v_is; end if;
   end loop;
   -- SELF-CHECK (CLAUDE.md §4): what is left in a bag is locked, or its Storage has no room for the kind
   if exists (select 1 from public.player_inventory i join public.hr_hunt_supplies q on q.item_id = i.item_id
               where i.qty > 0 and q.kind in ('heal', 'mana') and not public.hr_item_locked(i.user_id, i.slot, i.item_id)
                 and public.hr_storage_room_fits(i.user_id, i.item_id)) then
-    raise exception '1961: food or drink Storage has room for is still in a bag'; end if;
-  comment on function public.hr_hunt_supplies_home(uuid) is '1960-supplies-home-to-storage.sql. 1961-bag-supplies-to-storage.sql ran: the food and drink already in bags went to Storage once.';
-  raise notice '1961: % stacks moved to Storage, % left in bags for want of room', v_moved, v_left;
+    raise exception '1971: food or drink Storage has room for is still in a bag'; end if;
+  comment on function public.hr_hunt_supplies_home(uuid) is '1970-supplies-home-to-storage.sql. 1971-bag-supplies-to-storage.sql ran: the food and drink already in bags went to Storage once.';
+  raise notice '1971: % stacks moved to Storage, % left in bags for want of room', v_moved, v_left;
 end $mig$;

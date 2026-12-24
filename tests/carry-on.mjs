@@ -253,7 +253,7 @@ async function fourPlans(db, M) {
 async function homeHungry(db, M) {
   const f = await fourPlans(db, M);
   await tickUntilHome(db, M, A);
-  /* the close sent what was left to Storage (1960-supplies-home-to-storage.sql): the fixture's stock is 5 in each bag and none there */
+  /* the close sent what was left to Storage (1970-supplies-home-to-storage.sql): the fixture's stock is 5 in each bag and none there */
   await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [A, FOOD]);
   await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [A, FOOD]);
   await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) select $1, g, $2, 5 from generate_series(0, 3) g', [A, FOOD]);
@@ -1435,7 +1435,7 @@ async function pendingArm(db, M) {
         await db.query('select public.hr_hunt_party_sweep(200)');
         if (await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A])) return b.concat('CO-PENDING HARNESS: the sweep kept Bryn\'s party of one');
         const last = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 order by entered_at desc, id limit 1', [A]);
-        /* what her hunt brought home is in Storage (1960); this Enter packs from her bag, so she holds the pack again */
+        /* what her hunt brought home is in Storage (1970); this Enter packs from her bag, so she holds the pack again */
         if (door === 'enter') await db.query(`insert into public.player_inventory as p (user_id, slot, item_id, qty) select $1, 1, l->>'item', (l->>'qty')::bigint from jsonb_array_elements($2::jsonb) l
           on conflict (user_id, slot, item_id) do update set qty = greatest(p.qty, excluded.qty)`, [A, PACK]);
         r = door === 'enter' ? await as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()])
@@ -1502,7 +1502,7 @@ async function recruitsSeated(db, M) {
   await tickUntilHome(db, M, A);
   await ageEnded(db, A);
   await db.query('delete from public.player_inventory where user_id = $1 and slot in (1, 2, 3)', [A]);
-  await db.query('delete from public.account_bank where user_id = $1', [A]);   // Wren's leftovers went there (1960); here every hero packs its bag alone
+  await db.query('delete from public.account_bank where user_id = $1', [A]);   // Wren's leftovers went there (1970); here every hero packs its bag alone
   for (const [s, item, n] of [[1, FOOD, 150], [2, ARROWS, 49], [2, FOOD, 30], [3, FOOD, 12]]) {
     await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, $4)', [A, s, item, n]);
   }

@@ -38,6 +38,8 @@ Goes into CHANGELOG.md under the set's version when it ships. Every line needs o
 
 **Stronger Shop runes cost more.** A stack of two casts costs 1, 3, 5, 8 or 12 gold, from Chalked to Graven.
 
+**Extra hunting hours cost 7.5% more gold.** Imbuements used to take that gold as a fee.
+
 **Pay.** The Sewer pays more than before to a hero over Level 9. Coppercap Warrens pays more gold.
 
 **A calmer view.** The view no longer jerks when a hero moves back and forth in a fight.

@@ -1503,6 +1503,11 @@
         "bytes": 4253522,
         "on": "2026-12-23",
         "why": "Quickthorn Maze and Greenfire Smelter open (S-241b)"
+      },
+      {
+        "bytes": 4254189,
+        "on": "2026-12-23",
+        "why": "the store runes' price ladder by grade (supply-basics.js STORE_RUNE_FLOOR, lane/rune-prices) and what v0.3.41 left at the ceiling"
       }
     ]
   }

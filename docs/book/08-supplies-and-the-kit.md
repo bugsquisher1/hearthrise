@@ -119,7 +119,7 @@ A seventh family, **Storm**, is hidden. Its moves aren't live.
 - Store food and drink are plain versions: **Salted Shrimp**, **Thin Turnip Juice**, and so on up the ladder.
 - **In 0.3 the store sells only the floor.** Its basics are a tier behind what players make and cost 1.5 times as much. Crafted goods are better and cheaper, and they run out.
 
-**Today the store is wider.** It sells cooked fish, every juice, every arrow tier, and every rune grade from Chalked (1 gold) to Graven (5 gold). Its basics work at 75% of the real thing for twice the price.
+**Today the store is wider.** It sells cooked fish, every juice, every arrow tier, and every rune grade from Chalked (1 gold for two casts) to Graven (12 gold). Its basics work at 75% of the real thing for twice the price.
 
 Not final: the switch to "basics only, a tier behind, 1.5×" is lane K1. See the contradictions list for the two store rules in the data.
 

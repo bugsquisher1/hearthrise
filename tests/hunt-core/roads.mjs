@@ -23,6 +23,7 @@ async function load(root) {
   M.RO = await imp('src/data/monster-roles.js');
   M.TR = await imp('src/core/hunt/talent-rows.js');
   M.ST = await imp('src/data/statuses.js');
+  M.WS = await imp('src/core/hunt/world-state.js');
   return M;
 }
 
@@ -259,6 +260,20 @@ const cases = {
     return u.roads === undefined ? null : 'a hero whose Talents are gone keeps them';
   },
 
+  /* WHERE A HUNT STARTS: a whole hero stands at the maximum its Talents give from the first swing; one that enters hurt is healed by nothing */
+  'a-whole-hero-enters-whole': async (M) => {
+    const P = await loadPlay(M.root);
+    const enter = (hp) => {
+      let u = null;
+      P.run('coppercap_warrens', 40, ['tank'], { spanMs: 2000, windowMs: 2000, plan: { risk: 'steady', danger: 0 }, learned: () => ({ weapons: {}, hearth: { health: 10 } }), start: () => (hp ? { hp } : {}),
+        onWindow: (o) => { u = M.WS.decode(JSON.parse(o.world)).units.find((x) => x.side !== 'mon'); } });
+      return u;
+    };
+    const whole = enter(null), hurt = enter(200);
+    if (whole.hp !== whole.maxHp) return 'a whole hero stands at ' + whole.hp + ' of ' + whole.maxHp + ' after the first swing';
+    return hurt.hp < hurt.maxHp ? null : 'a hero that entered on 200 Health stands at ' + hurt.hp + ' of ' + hurt.maxHp;
+  },
+
   /* THE OLDER CHAIN (the Tower, Krell's Hall, the Catacombs): the same shares land there */
   'the-older-chain-lands-them': (M) => {
     const u = hero(M, { maxHit: 1e6 }), m = foe(M, 9, 'swarm'), inst = inst2(M, world(M, [u, m], { phase: 'fight' }));
@@ -304,7 +319,8 @@ const mutants = [
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, '.filter((a) => a.counter)', '']] },
   { name: 'a Vow never costs its Health', case: 'counters-and-health', edits: [[RR, 'r.hp < 0 ? top : Math.max(u.maxHp, top)', 'Math.max(u.maxHp, top)']] },
   { name: 'the older chain reads no Talent', case: 'the-older-chain-lands-them', edits: [[DM, 'const k = roadsOff(inst, source, target, cc);', 'const k = 1;']] },
-  { name: 'the party is read once a window', case: 'a-real-hunt-both-ways', edits: [[SIM, '    if (world) syncParty(world, members);\n    // (2)', '    // (2)']] },
+  { name: 'the party is read once a window', case: 'a-real-hunt-both-ways', edits: [[SIM, '    if (world) syncParty(world, members);\n    /* A hero that enters whole', '    /* A hero that enters whole']] },
+  { name: 'a hurt hero enters whole', case: 'a-whole-hero-enters-whole', edits: [[SIM, 'if (m.state.playerHp >= m.state.playerMaxHp) whole', 'whole']] },
 ];
 
 const R = makeReport('hunt-core/roads');

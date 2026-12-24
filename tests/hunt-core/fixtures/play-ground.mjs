@@ -27,7 +27,7 @@ const COMBAT = ['melee', 'ranged', 'magic', 'defense'];
     windowMs (the settle's cut, default ten minutes: any cut walks the same swings, TICK-1, tests/hunt-core/engine-parity.mjs window-cut; a short one
     lets onWindow read HP often. Two options are this fixture's own and move with the cut: holdLevel, whose every window starts the company
     again at its first Level and skills, and a hero settled on after its hunt ended (dropEnded off). Compare cuts with neither),
-    start ((role, seat, L) -> { levelXp?, skills? }: a hero's own Level XP and skill XP instead of "every combat skill at L",
+    start ((role, seat, L) -> { levelXp?, skills?, hp? }: a hero's own Level XP, skill XP and Health instead of "every combat skill at L", whole,
     tools/balance-sim's career runs), leaveTogether (true: every hero's "Leave if anyone leaves the hunt or dies" box ticked,
     the server's default), dropEnded (true: a hero whose hunt ended is settled no more, as on the server), gold (the purse each hero starts
     with, default 50,000: a smaller one binds, the store buys stop at the floor), ground (a ground row played instead of the hunt's own: a what-if copy with other numbers), buffs (the server's buff rows),
@@ -144,7 +144,7 @@ export async function loadPlay(root) {
       huntSession: { id: 's-' + role + i, instanceId: IID, huntFromMs: T0, nextSwingAtMs: T0, swingIndex: 0,
         bag: typeof bag === 'function' ? bag(role, i, L) : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {},
         staminaMs: 12 * 3600000, staminaMaxMs: 12 * 3600000, basics, goldFloor: 0, supplySource: 'mine', onEmpty: 'switch', cover: {}, ...(typeof session === 'function' ? session(role, i, L) : session || {}) },
-      skills, levelXp: Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L), xpFrac: null, hp: 1e9, gold: Number.isInteger(gold) ? gold : 50000, equipment,
+      skills, levelXp: Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L), xpFrac: null, hp: Number.isInteger(st.hp) ? st.hp : 1e9, gold: Number.isInteger(gold) ? gold : 50000, equipment,
       inventory: {}, deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
       hero: heroAt(level0), heroAt, heroLevel: level0,
     };

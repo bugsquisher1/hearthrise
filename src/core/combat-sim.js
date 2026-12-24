@@ -440,7 +440,7 @@ export function simulateHuntInstance(inst, ctx) {
     //     it, here (they meet the flag in the end checks below), however the members are ordered.
     if (members.some((m) => !m.left && m.hs.nextSwingAtMs <= atMs && (endCertain(m.hs) || m.hs.partyEnd))) stampCertain(atMs);
     boundaryReads();
-    const own = new Map();
+    const own = new Map(), whole = [];   // (`whole`: who enters the world at this boundary on full Health, before its Talents)
     for (const m of members) {
       if (m.left || m.hs.nextSwingAtMs > atMs) continue;
       const why = endReasonAt(m.hs, atMs);
@@ -480,6 +480,7 @@ export function simulateHuntInstance(inst, ctx) {
           if (j) track.push(trackStep(j.id, j.x, j.y, atMs));
         }
         out.get(m.key).unitEver = m.unitId;
+        if (m.state.playerHp >= m.state.playerMaxHp) whole.push(m.unitId);
       }
       here.push(m);
     }
@@ -508,6 +509,8 @@ export function simulateHuntInstance(inst, ctx) {
       byUnit.set(m.unitId, m);
     }
     if (world) syncParty(world, members);
+    /* A hero that enters whole starts at the maximum its Talents give; one that enters hurt (a world made again mid-hunt) keeps its Health. */
+    for (const id of whole) { const u = world.units.find((x) => x.id === id); if (u) u.hp = u.maxHp; }
     // (2) ONE world swing for the whole instance, then what it paid each member.
     if (world) {
       const sw = world.swing;

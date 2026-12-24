@@ -5,6 +5,7 @@
 // mutant-anchors: src/data/roads.js src/core/roads.js src/core/hunt/road-rows.js src/core/hunt/amount.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/combat-sim.js src/core/hunt/talent-rows.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch, casesDone } from './fixtures/h1.js';
 import { H, E, inst2, world } from './fixtures/h2.js';
 import { loadPlay } from './fixtures/play-ground.mjs';
@@ -23,6 +24,7 @@ async function load(root) {
   M.RO = await imp('src/data/monster-roles.js');
   M.TR = await imp('src/core/hunt/talent-rows.js');
   M.ST = await imp('src/data/statuses.js');
+  M.WS = await imp('src/core/hunt/world-state.js');
   return M;
 }
 
@@ -128,10 +130,22 @@ const cases = {
         const left = P.road - M.R.spentRoad(b);
         if (left !== (L >= M.D.ROAD_RULES.vowLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
         if (M.R.spentHearth(b) !== P.hearth) return r.id + ' at Level ' + L + ' leaves ' + (P.hearth - M.R.spentHearth(b)) + ' Hearth Points';
+        /* the followed Road first, then the others: a second Road goes past its seventh step only from Level 100, a third never */
+        const main = b.steps[r.id] || 0, others = M.D.roadsOf(r.weapon).filter((x) => x.id !== r.id).map((x) => b.steps[x.id] || 0), deep = others.filter((n) => n > M.D.ROAD_RULES.half).length;
+        if (others.some(Boolean) && main !== M.D.STEPS.length - 1) return r.id + ' at Level ' + L + ' spends on another Road from its step ' + main;
+        if (deep !== (L >= M.D.ROAD_RULES.secondRoadLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' has ' + deep + ' other Roads past the seventh step';
         if (was && Object.keys(was.steps).some((id) => was.steps[id] > (b.steps[id] || 0))) return r.id + ' at Level ' + L + ' unlearned a step';
         was = b;
       }
     }
+    /* ...and every line about it says so: the other Roads are named wherever a language says where the points go */
+    for (const [lang, others] of [['', /other Roads/], ['pt-BR/', /outros/], ['pl-PL/', /pozostał/]]) {
+      for (const [file, line] of [['roads.js', /^ *auto_tip: .*$/m], ['setguide.js', /^ *top_talents_2: .*$/m], ['early.js', /^ *gs_auto: .*$/m]]) {
+        const said = (line.exec(readFileSync(join(ROOT, 'src/data/text', lang, file), 'utf8')) || [''])[0];
+        if (!others.test(said)) return lang + file + ' says Auto-Allocate keeps to one Road: ' + said.trim();
+      }
+    }
+    if (!/Auto-Allocate spends [^.]*other Roads/.test(readFileSync(join(ROOT, 'src/data/how-to-play.js'), 'utf8'))) return 'how-to-play.js says Auto-Allocate keeps to one Road';
     const sworn = M.R.autoSpend(M.R.cleanBuild({ weapon: 'shield', follow: 'gatehouse', steps: { gatehouse: 12 } }), 60);
     if (M.R.pointsAt(60).road !== M.R.spentRoad(sworn)) return 'a hero with its Vow keeps a point back';
     const own = M.R.autoSpend(M.R.cleanBuild({ weapon: 'shield', follow: 'gatehouse', steps: { gatehouse: 4 }, picks: { 'gatehouse.c1': 'deep_breath' } }), 30);
@@ -250,8 +264,27 @@ const cases = {
     if (M.TR.rowFor(u, 'stand_fast').cdMs !== Math.round(M.AD.ABILITIES.stand_fast.cdMs * 0.8)) return 'Stand Fast waits ' + M.TR.rowFor(u, 'stand_fast').cdMs;
     if (M.TR.rowFor(u, 'power_strike').cdMs !== M.AD.ABILITIES.power_strike.cdMs) return 'an ability that is no Counter waits less';
     if (u.maxHp !== 1100) return 'Thick Oak makes 1000 Health ' + u.maxHp;
+    /* LIGHT HARNESS costs 15% of maximum Health: twice over, as every boundary writes it again, and the Health above it goes */
+    const v = hero(M), low = hero(M, { hp: 300 }), cost = rows(M, [build(M, 'sword', { crosswind: 12 })])[0];
+    for (const x of [v, v, low]) M.RR.syncRoads(x, cost, 1000);
+    if (v.maxHp !== 850 || v.hp !== 850) return 'Light Harness leaves 1000 Health at ' + v.hp + ' of ' + v.maxHp + ', not 850 of 850';
+    if (low.maxHp !== 850 || low.hp !== 300) return 'Light Harness leaves a hero on 300 Health at ' + low.hp + ' of ' + low.maxHp;
     M.RR.syncRoads(u, null, 1000);
     return u.roads === undefined ? null : 'a hero whose Talents are gone keeps them';
+  },
+
+  /* WHERE A HUNT STARTS: a whole hero stands at the maximum its Talents give from the first swing; one that enters hurt is healed by nothing */
+  'a-whole-hero-enters-whole': async (M) => {
+    const P = await loadPlay(M.root);
+    const enter = (hp) => {
+      let u = null;
+      P.run('coppercap_warrens', 40, ['tank'], { spanMs: 2000, windowMs: 2000, plan: { risk: 'steady', danger: 0 }, learned: () => ({ weapons: {}, hearth: { health: 10 } }), start: () => (hp ? { hp } : {}),
+        onWindow: (o) => { u = M.WS.decode(JSON.parse(o.world)).units.find((x) => x.side !== 'mon'); } });
+      return u;
+    };
+    const whole = enter(null), hurt = enter(200);
+    if (whole.hp !== whole.maxHp) return 'a whole hero stands at ' + whole.hp + ' of ' + whole.maxHp + ' after the first swing';
+    return hurt.hp < hurt.maxHp ? null : 'a hero that entered on 200 Health stands at ' + hurt.hp + ' of ' + hurt.maxHp;
   },
 
   /* THE OLDER CHAIN (the Tower, Krell's Hall, the Catacombs): the same shares land there */
@@ -289,6 +322,7 @@ const mutants = [
   { name: 'the guides promise a point every Level to 61', case: 'the-points', edits: [[D, '  steadyTo: 53,', '  steadyTo: 61,']] },
   { name: 'a second Road before Level 100', case: 'what-may-be-learned', edits: [[C, "if (L < R.secondRoadLevel) return { why: 'level', level: R.secondRoadLevel };", '']] },
   { name: 'auto-spend swears the Vow', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'count(out.steps[r.id]) < VOW && !stepBlock', 'count(out.steps[r.id]) < FULL && !stepBlock']] },
+  { name: 'auto-spend fills the other Roads first', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {', 'for (const r of [...roadsOf(b.weapon).filter((x) => x !== main), main]) {']] },
   { name: 'a wounded hero is read at any Health', case: 'each-share-holds-on-its-condition', edits: [[RR, '  mid: (inst, u) => under(u, LINES.wounded),', '  mid: () => true,']] },
   { name: 'a burn is nobody\'s', case: 'each-share-holds-on-its-condition', edits: [[D, "burning: 'rune', ", '']] },
   { name: 'conditional cuts with no limit', case: 'cuts-and-their-limits', edits: [[RR, 'BP + Math.max(-LIMITS.lowTaken, when)', 'BP + when']] },
@@ -297,8 +331,10 @@ const mutants = [
   { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: heldMult(int(c.guardedPm))', 'party: 1']] },
   { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, '.filter((a) => a.counter)', '']] },
+  { name: 'a Vow never costs its Health', case: 'counters-and-health', edits: [[RR, 'r.hp < 0 ? top : Math.max(u.maxHp, top)', 'Math.max(u.maxHp, top)']] },
   { name: 'the older chain reads no Talent', case: 'the-older-chain-lands-them', edits: [[DM, 'const k = roadsOff(inst, source, target, cc);', 'const k = 1;']] },
-  { name: 'the party is read once a window', case: 'a-real-hunt-both-ways', edits: [[SIM, '    if (world) syncParty(world, members);\n    // (2)', '    // (2)']] },
+  { name: 'the party is read once a window', case: 'a-real-hunt-both-ways', edits: [[SIM, '    if (world) syncParty(world, members);\n    /* A hero that enters whole', '    /* A hero that enters whole']] },
+  { name: 'a hurt hero enters whole', case: 'a-whole-hero-enters-whole', edits: [[SIM, 'if (m.state.playerHp >= m.state.playerMaxHp) whole', 'whole']] },
 ];
 
 const R = makeReport('hunt-core/roads');

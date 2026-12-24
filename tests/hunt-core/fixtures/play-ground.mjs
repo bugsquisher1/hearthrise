@@ -27,10 +27,11 @@ const COMBAT = ['melee', 'ranged', 'magic', 'defense'];
     windowMs (the settle's cut, default ten minutes: any cut walks the same swings, TICK-1, tests/hunt-core/engine-parity.mjs window-cut; a short one
     lets onWindow read HP often. Two options are this fixture's own and move with the cut: holdLevel, whose every window starts the company
     again at its first Level and skills, and a hero settled on after its hunt ended (dropEnded off). Compare cuts with neither),
-    start ((role, seat, L) -> { levelXp?, skills? }: a hero's own Level XP and skill XP instead of "every combat skill at L",
+    start ((role, seat, L) -> { levelXp?, skills?, hp? }: a hero's own Level XP, skill XP and Health instead of "every combat skill at L", whole,
     tools/balance-sim's career runs), leaveTogether (true: every hero's "Leave if anyone leaves the hunt or dies" box ticked,
     the server's default), dropEnded (true: a hero whose hunt ended is settled no more, as on the server), gold (the purse each hero starts
-    with, default 50,000: a smaller one binds, the store buys stop at the floor), ground (a ground row played instead of the hunt's own: a what-if copy with other numbers), buffs (the server's buff rows),
+    with; its store bill leaves it after each window, as the database charges `hunt.buys`, so a small one runs dry at the same instant at any cut.
+    Absent: 50,000 that no bill is taken from, for a hunt whose subject is not the purse), ground (a ground row played instead of the hunt's own: a what-if copy with other numbers), buffs (the server's buff rows),
     xpFrac (true: every hero carries the remainder map window to window as the server does, player_skills.xp_frac; absent: the
     pre-carry per-grant floor, max(1, floor) a grant, which over-pays small grants: a training hour of 100 ms slices reads 36,000).
     The answer's `members` is each hero's state at the end (levelXp, skills, gold, hp, ended). */
@@ -144,7 +145,7 @@ export async function loadPlay(root) {
       huntSession: { id: 's-' + role + i, instanceId: IID, huntFromMs: T0, nextSwingAtMs: T0, swingIndex: 0,
         bag: typeof bag === 'function' ? bag(role, i, L) : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {},
         staminaMs: 12 * 3600000, staminaMaxMs: 12 * 3600000, basics, goldFloor: 0, supplySource: 'mine', onEmpty: 'switch', cover: {}, ...(typeof session === 'function' ? session(role, i, L) : session || {}) },
-      skills, levelXp: Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L), xpFrac: null, hp: 1e9, gold: Number.isInteger(gold) ? gold : 50000, equipment,
+      skills, levelXp: Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L), xpFrac: null, hp: Number.isInteger(st.hp) ? st.hp : 1e9, gold: Number.isInteger(gold) ? gold : 50000, equipment,
       inventory: {}, deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
       hero: heroAt(level0), heroAt, heroLevel: level0,
     };
@@ -253,8 +254,11 @@ export async function loadPlay(root) {
           const hi = heroItems[p.key] = heroItems[p.key] || {};
           hi[id] = (hi[id] || 0) + n;
         }
+        let spent = 0;
         for (const [id, n] of Object.entries(h.buys || {})) {
-          T.store += n * ((SB.BASIC_INDEX[id] || {}).price || 0);
+          const bill = n * ((SB.BASIC_INDEX[id] || {}).price || 0);
+          T.store += bill;
+          if (Number.isInteger(opts.gold)) spent += bill;
           const bk = T.buys[p.key] = T.buys[p.key] || {};
           bk[id] = (bk[id] || 0) + n;
         }
@@ -267,7 +271,7 @@ export async function loadPlay(root) {
           bag: Object.fromEntries(Object.entries(m.huntSession.bag).map(([id, l]) => [id, { ...l, left: (l.left ?? l.loaded) - (h.uses[id] || 0) }])),
           /* a training item's hours, spent as the server spends them (the window's claim, journal meta.boost_ms) */
           ...(m.huntSession.trainBoostMs ? { trainBoostMs: Math.max(0, m.huntSession.trainBoostMs - (p.delta.journal.meta.boost_ms || 0)) } : {}) });
-        m.unitId = h.unit_id; m.hp = p.delta.hp; m.gold += p.delta.gold || 0;
+        m.unitId = h.unit_id; m.hp = p.delta.hp; m.gold += (p.delta.gold || 0) - spent;
         /* opts.holdLevel (lane/scale-early-grounds): the company stays at the Level and skills it started at, every window paid as the
            settle pays it but never carried (a Danger band's three companies are each AT a Level; a Level 1 to 15 company grows several
            Levels in a measuring day, and a Mill Cellar hero is outgrown at 5 within the hour). Off by default. NOT A PATH: inside a window

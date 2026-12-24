@@ -1935,10 +1935,10 @@ async function playtestRules(base) {
   const { talentsOf } = await imp('src/session/talent-sections.js');
   const sec = (o) => ({ live: true, level: 20, hand: 'destruction', weapons: {}, hearth: {}, auto: false, ...o });
   /* 'level': every reset under the free Level (1473-talent-reset-free.sql); a label the server never sends reads as none */
-  const rq = [sec({ reset: { available: true, price: 1200, free: null } }), sec({ reset: { available: true, price: 0, free: 'first' } }), sec({ reset: { available: false, why: 'reset_limit', price: null } }),
+  const rq = [sec({ reset: { available: true, price: 1200, free: null, paid_today: 2 } }), sec({ reset: { available: true, price: 0, free: 'first' } }), sec({ reset: { available: false, why: 'reset_limit', price: null } }),
     sec({ reset: { available: true, price: 0, free: 'level' } }), sec({ reset: { available: true, price: 0, free: 'gift' } })]
     .map((s) => JSON.stringify(talentsOf({ read: () => s }).reset));
-  if (rq.join('|') !== '{"price":1200,"free":null}|{"price":0,"free":"first"}|null|{"price":0,"free":"level"}|{"price":0,"free":null}') fails.push('AW-85 the reset quote reads ' + rq.join(' | '));
+  if (rq.join('|') !== '{"price":1200,"free":null,"paid":2}|{"price":0,"free":"first","paid":0}|null|{"price":0,"free":"level","paid":0}|{"price":0,"free":null,"paid":0}') fails.push('AW-85 the reset quote reads ' + rq.join(' | '));
   const { resetTalents } = await imp('src/session/talent-intents.js');
   let call = null;
   const acct = { server: { rpc: async (fn, args) => { call = [fn, args.p_slot, args.p_price, typeof args.p_idem]; return { ok: true, body: { ok: true } }; } } };

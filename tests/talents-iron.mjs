@@ -15,6 +15,8 @@
 //         sideways or lies over its neighbour, every picture is in, and in town the map shows whole; at 1366×768 the three languages fit
 //   TI-2  the numbers are the server's: points left, steps, the reset's price; a hero never asked how its points are spent is asked in the
 //         window, once an opening, and one with points given back reads how many it has; Decide by hand sends auto-spend off
+//   TI-10 the price after this reset is the server's rule at the day's count, on the foot's card and in the reset's panel, and no row when the day has
+//         no reset left (no browser: `--pure`)
 //   TI-3  Learn sends ONE hr_talent_learn with the build as it should stand, and the window changes only from the answer; a refused one changes
 //         nothing and says why; the first step past the seventh asks first, with what it closes
 //   TI-4  Auto-Allocate asks for a Road, then sends one hr_talent_auto_set; the reset asks first and sends the server's price, and neither it
@@ -35,13 +37,17 @@
 // mutant-anchors: src/shell/windows/talents.js src/shell/windows/talents/iron.js src/shell/windows/talents/iron-map.js src/shell/windows/talents/iron-side.js src/shell/windows/talents/iron-art.js src/shell/windows/talents/index.js
 // mutant-anchors: src/shell/windows/talents/panel.js src/shell/windows/talents/pops.js src/shell/windows/talents/presses.js src/shell/windows/talents/reading.js src/styles/iron-talents.css
 // ════════════════════════════════════════════════════════════════════════
-import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { wait, sent, pageRun, plain, mutate, tickerMutant } from './_alpha-windows.mjs';
 import { autoBuild, handBuild, roadsOf, stored, talentsAt } from './_talents.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
+import { resetPrice } from '../src/core/wage.js';
 import { pointsAt, spentHearth, spentRoad } from '../src/core/roads.js';
 import { FIRST_ROAD } from '../src/data/roads.js';
 import { gold } from '../src/render/format.js';
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const W = '[data-hs-win="talents"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
 const PRICE = 8315, GOLD = 48210;
@@ -148,7 +154,7 @@ const EVERYTHING = async ([sections, hold]) => {
 };
 
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot, runs }) => {
     const start = (o = {}) => open(Object.assign({ viewport: { width: 1366, height: 768 }, before: iron(o.lang), residue: COACH }, o));
     /* a server that answers a verb with `change` made to the hero's section */
     const says = (s, change) => (b) => { const got = change(s.env.talents, b); if (got && got.ok === false) return got; s.env.talents = { ...s.env.talents, ...got }; return Object.assign(s.next(), { ok: true, spent: (got && got.n) || 0 }); };
@@ -488,6 +494,24 @@ async function checks(overrides, shots, opts) {
   });
 }
 
+/* TI-10: [level, today's paid resets, the quote's price, why it is free] */
+async function pure(base = ROOT) {
+  const imp = (f) => import(pathToFileURL(join(base, f)).href), fails = [];
+  const { viewOf } = await imp('src/shell/windows/talents/reading.js'), { footOf, popOf } = await imp('src/shell/windows/talents/pops.js'), { TALENT_RESET } = await imp('src/data/talent-reset.js');
+  const last = TALENT_RESET.perDay - 1, at = [];
+  for (const L of [40, 41, 57, 64, 100, 150]) for (const n of [0, 1, 2, 3, last]) at.push([L, n, resetPrice(L, n), null, n + 1]);
+  at.push([64, 0, 0, 'first', 0], [64, 2, 0, 'premium', 2]);
+  for (const [level, paid, price, free, then] of at) {
+    const sec = talentsAt(level, 'sword', [autoBuild('sword', level)], { reset: { available: true, price, free, paid_today: paid, per_day: TALENT_RESET.perDay, level } });
+    const v = viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, { view: 'sword', weapon: 'sword', sel: null, pick: null, side: 'talent', plan: null, pop: null });
+    const next = resetPrice(level, then), want = next === null ? undefined : gold(next);
+    const card = (footOf(v, {}).priceCard.rows.find(([k]) => k === 'Next Reset') || [])[1], panel = (popOf(v, { pop: 'reset' }, Date.now()).parts.find((p) => p.label === 'Next Reset') || {}).value;
+    if (card !== want || panel !== want) fails.push('TI-10 at Level ' + level + ' with ' + paid + ' paid today' + (free ? ' and a free one (' + free + ')' : '') + ' the next reset reads ' + card + ' and ' + panel + ', the server charges ' + want);
+  }
+  return fails;
+}
+const planted = (over) => tickerMutant(over, pure);
+
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
   ['TI-0 a Talent has no mark of its own', DIR + 'iron-art.js', "thresher: ['harrow', 'area', 'area+echo',", "thresher: ['harrow', 'area', 'area+ecko',"],
@@ -497,6 +521,8 @@ const MUTANTS = [
   ['TI-2 the points are counted here', DIR + 'iron.js', "' <b>' + whole(v.left[left]) + '</b>'", "' <b>' + whole(v.left[left] + 1) + '</b>'"],
   ['TI-2 the points given back are not said', DIR + 'pops.js', 'back = v.tl.refunded > 0 && v.tl.asks', 'back = false'],
   ['TI-2 Escape shuts the window under the question', DIR + 'iron.js', "if (asked) over.querySelector", "if (false) over.querySelector"],
+  ['TI-10 the next price forgets the reset being bought', DIR + 'pops.js', 'q.paid + (q.price ? 1 : 0)', 'q.paid'],
+  ['TI-10 the day\'s paid resets are dropped', 'src/session/talent-sections.js', 'paid: count(q.paid_today, 0)', 'paid: 0'],
   ['TI-3 Learn sends the Talent twice', DIR + 'presses.js', "commit: p.id }); else { learn(ctx, sc, v, p, repaint, o);", "commit: p.id }); else { learn(ctx, {}, v, p, repaint, o); learn(ctx, sc, v, p, repaint, o);"],
   ['TI-3 the eighth step is sent before it asks', DIR + 'presses.js', "if (p.kind === 'step' && commits(v, p.id, p.k))", 'if (false)'],
   ['TI-4 Auto-Allocate places the points before it asks', DIR + 'presses.js', "sc.pop = id && id !== was ? id : null;", "sc.pop = id && id !== was ? id : null; if (id === 'auto') setTalentAuto(who, cs, v.tl.hand, followed(v, sc));"],
@@ -519,6 +545,6 @@ const MUTANTS = [
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
-  pure: null, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: {} };
+  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-10': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

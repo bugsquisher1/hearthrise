@@ -8454,7 +8454,7 @@
    "sites": [
     {
      "file": "tools/lib/ground-rates.mjs",
-     "text": "export const RATE_RULE = Object.freeze({ gold: 1.1, goldBand: 0.1, xp: 1.17, xpBand: 0.2, hours: 2, seeds: 4,",
+     "text": "export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xpBand: 0.2, hours: 2, seeds: 4,",
      "binding": null
     }
    ],
@@ -8501,8 +8501,8 @@
     ]
    },
    "flags": [],
-   "evidence": "MEASURED (2026-12-24, 29 grounds, two fours, 2 seeds x 2 h: the open grounds paid 1.10 of the wage on average and 0.87 to 1.31 each, 1.18 of the hours table and 1.03 to 1.37)",
-   "authored": "7d79a3ed2d59d561"
+   "evidence": "MEASURED (2026-12-24, 29 grounds, two fours, 4 seeds x 2 h, heroes at live skills: the open grounds paid 1.33 of the wage on average and 0.93 to 1.67 each, 1.37 of the hours table and 1.16 to 1.54)",
+   "authored": "6235d68d6e9d18bc"
   },
   {
    "id": "danger.formula-step",

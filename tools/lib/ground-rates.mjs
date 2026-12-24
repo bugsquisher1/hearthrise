@@ -8,10 +8,11 @@
 // They live in src/data/ground-rates.js (tools/ground-rates.mjs writes it), beside the readings they came from (tools/balance-program/ground-pay-rates.json).
 // Coin a kill is linear in coinPm, a kill's Level XP and its drop chances in 1 / refKillsHead, and no fight reads either, so one play solves both.
 //
-//   gold      1.10 of the wage, a head an hour, coin and sold loot. It is what the open grounds paid these two parties on average on 2026-12-24
-//             (1.102; each ground by hand, 0.87 to 1.31), so the rule moves gold between grounds and not in the game as a whole
+//   gold      1.33 of the wage, a head an hour, coin and sold loot. It is what the open grounds paid these two parties on average on 2026-12-24 by
+//             v0.3.46's hand numbers (1.327; 0.93 to 1.67 each), so the rule moves gold between grounds and not in the game as a whole. (It first read
+//             1.10, on test heroes with far lower combat skills than live ones: tools/balance-sim/skill-lines.mjs asLived)
 //   goldBand  a ground whose play strays further than this from the rule is solved again; inside it nothing moves (a number in its band is done)
-//   xp        1.17 of the hours table (the same reading, 1.176). PAY.partyPay is 1.15 of it
+//   xp        1.37 of the hours table (the same reading, 1.372). PAY.partyPay is 1.15 of it
 //   xpBand    tests/level-curve.mjs C7's: a kill rate moves only past it, because every drop chance on the ground moves with it
 // THE START GROUND (a row with openStep) is hunted in minutes and has its own clock (Tyler 2026-12-19, "3-5 minutes ish"): a kill there pays the most a
 // kill may (PAY.refKillsHead) and its gold keeps pace with its Level XP.
@@ -19,7 +20,7 @@
 // at 10, x1.6 from 40 on), so they change what a Level pays and not which ground pays it.
 // Pure: no I/O, no engine.
 // ════════════════════════════════════════════════════════════════════════
-export const RATE_RULE = Object.freeze({ gold: 1.1, goldBand: 0.1, xp: 1.17, xpBand: 0.2, hours: 2, seeds: 4,
+export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xpBand: 0.2, hours: 2, seeds: 4,
   parties: Object.freeze([Object.freeze(['tank', 'bow', 'mage', 'healer']), Object.freeze(['hammer', 'bow', 'mage', 'healer'])]) });
 
 const COIN_TO = 10;

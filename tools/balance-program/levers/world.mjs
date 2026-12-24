@@ -347,14 +347,14 @@ export const WORLD = [
     ev: 'MEASURED (the Steady four at Level 60 held 589.5 +- 14, 2 seeds x 6 h)' }),
   /* (2026-12-24) what a ground pays: one rule, solved from played hunts, never typed on a row */
   L('danger.ground-rates', 'monster-rewards', 'global', 'What every hunting ground pays, by one rule', {
-    at: [at('tools/lib/ground-rates.mjs', 'export const RATE_RULE = Object.freeze({ gold: 1.1, goldBand: 0.1, xp: 1.17, xpBand: 0.2,')],
+    at: [at('tools/lib/ground-rates.mjs', 'export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xpBand: 0.2,')],
     rows: rows('each ground\'s refKillsHead and coinPm, written by tools/ground-rates.mjs and never by hand', [home('src/data/ground-rates.js#GROUND_RATES', 'keys')]),
     def: 'two ordinary fours hunt each ground on Steady at its reference Level; its coin level is solved so their hour, coin and sold loot, is `gold` of the wage, and its kill rate so their Level XP is `xp` of the hours table once it strays past xpBand. The start ground pays the most a kill may, its gold with its Level XP',
     range: 'gold and xp move every ground together; goldBand and xpBand say when one is solved again',
     touches: 'coin and Level XP an hour on every ground (EL-PAY, C7), and through the kill rate its drop chances', out: GOLD, f: ['C-TIER', 'P22'],
     tests: [['tests/ground-rates.mjs', 'GR-1 to GR-5: no row types a pay number, the numbers are what the played hunts give, and each ground pays the rule when played']], testReads: ['RATE_RULE', 'GROUND_RATES'],
     perturb: NP('not-in-runs', 'solved by tools/ground-rates.mjs --write, which plays every ground'),
-    ev: 'MEASURED (2026-12-24, 29 grounds, two fours, 2 seeds x 2 h: the open grounds paid 1.10 of the wage on average and 0.87 to 1.31 each, 1.18 of the hours table and 1.03 to 1.37)' }),
+    ev: 'MEASURED (2026-12-24, 29 grounds, two fours, 4 seeds x 2 h, heroes at live skills: the open grounds paid 1.33 of the wage on average and 0.93 to 1.67 each, 1.37 of the hours table and 1.16 to 1.54)' }),
   /* (lane/monster-roles-ford-wings, 2026-11-23) two bridges a formula ground can need beside its band */
   L('danger.formula-step', 'monster-stats', 'exception-intentional', 'Where a formula ground\'s reference monsters stand', {
     at: [at(DZ, 'formulaStep: 520', { count: 29 })],

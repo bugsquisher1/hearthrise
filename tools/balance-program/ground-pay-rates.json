@@ -1,9 +1,9 @@
 {
  "_why": "What two parties made on each ground, and the numbers they were paid by while they played (tools/ground-rates.mjs --write). Never edited by hand.",
  "rule": {
-  "gold": 1.1,
+  "gold": 1.33,
   "goldBand": 0.1,
-  "xp": 1.17,
+  "xp": 1.37,
   "xpBand": 0.2,
   "hours": 2,
   "seeds": 4,
@@ -24,639 +24,639 @@
  },
  "grounds": {
   "muster_barrows": {
-   "xp": 1.2369,
-   "coinH": 18104,
-   "lootH": 1731,
+   "xp": 1.4594,
+   "coinH": 20127,
+   "lootH": 2125,
    "played": {
     "refKillsHead": 120,
-    "coinPm": 8300
+    "coinPm": 7460
    },
-   "killsHead": 114,
+   "killsHead": 106,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.288,
-     "goldH": 21477
+     "xp": 1.468,
+     "goldH": 22703
     },
     "hammer": {
-     "xp": 1.186,
-     "goldH": 18195
+     "xp": 1.451,
+     "goldH": 21800
     }
    },
    "print": "06453719f7056c77"
   },
   "hasks_ford": {
-   "xp": 1.1486,
-   "coinH": 14684,
-   "lootH": 1614,
+   "xp": 1.329,
+   "coinH": 18176,
+   "lootH": 1977,
    "played": {
     "refKillsHead": 150,
-    "coinPm": 11750
-   },
-   "killsHead": 120,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.153,
-     "goldH": 16851
-    },
-    "hammer": {
-     "xp": 1.144,
-     "goldH": 15744
-    }
-   },
-   "print": "385e265606cb6549"
-  },
-  "catacomb_bone_wing": {
-   "xp": 1.1268,
-   "coinH": 23464,
-   "lootH": 4355,
-   "played": {
-    "refKillsHead": 180,
-    "coinPm": 4200
-   },
-   "killsHead": 142,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.13,
-     "goldH": 28194
-    },
-    "hammer": {
-     "xp": 1.123,
-     "goldH": 27444
-    }
-   },
-   "print": "add23be43d8ea656"
-  },
-  "meadowbrook_thicket": {
-   "xp": 1.3602,
-   "coinH": 15838,
-   "lootH": 537,
-   "played": {
-    "refKillsHead": 125,
-    "coinPm": 30500
-   },
-   "killsHead": 111,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.486,
-     "goldH": 18301
-    },
-    "hammer": {
-     "xp": 1.234,
-     "goldH": 14449
-    }
-   },
-   "print": "31bf3e2c4298cc1c"
-  },
-  "wickstead": {
-   "xp": 1.3691,
-   "coinH": 17290,
-   "lootH": 541,
-   "played": {
-    "refKillsHead": 155,
-    "coinPm": 12700
-   },
-   "killsHead": 131,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.431,
-     "goldH": 18962
-    },
-    "hammer": {
-     "xp": 1.307,
-     "goldH": 16699
-    }
-   },
-   "print": "170d8c1739b96546"
-  },
-  "millrace_sewer": {
-   "xp": 1.0107,
-   "coinH": 12134,
-   "lootH": 525,
-   "played": {
-    "refKillsHead": 120,
-    "coinPm": 5900
-   },
-   "killsHead": 87,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.098,
-     "goldH": 14235
-    },
-    "hammer": {
-     "xp": 0.923,
-     "goldH": 11083
-    }
-   },
-   "print": "6e03b31c1d2e4dea"
-  },
-  "mill_cellar": {
-   "xp": 2.6303,
-   "coinH": 33337,
-   "lootH": 790,
-   "played": {
-    "refKillsHead": 120,
-    "coinPm": 136370
-   },
-   "killsHead": 239,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 2.76,
-     "goldH": 36621
-    },
-    "hammer": {
-     "xp": 2.501,
-     "goldH": 31632
-    }
-   },
-   "print": "fc1c09eab1dc8185"
-  },
-  "mosslight_glade": {
-   "xp": 1.1112,
-   "coinH": 15805,
-   "lootH": 644,
-   "played": {
-    "refKillsHead": 151,
-    "coinPm": 8300
-   },
-   "killsHead": 129,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.133,
-     "goldH": 17300
-    },
-    "hammer": {
-     "xp": 1.089,
-     "goldH": 15599
-    }
-   },
-   "print": "22c7c96340711dcf"
-  },
-  "quickthorn_maze": {
-   "xp": 1.1717,
-   "coinH": 14029,
-   "lootH": 898,
-   "played": {
-    "refKillsHead": 120,
-    "coinPm": 17500
-   },
-   "killsHead": 103,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.283,
-     "goldH": 16913
-    },
-    "hammer": {
-     "xp": 1.06,
-     "goldH": 12942
-    }
-   },
-   "print": "ed1a07f392250ca4"
-  },
-  "bellstone_cut": {
-   "xp": 1.2025,
-   "coinH": 15573,
-   "lootH": 878,
-   "played": {
-    "refKillsHead": 126,
-    "coinPm": 12000
-   },
-   "killsHead": 90,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.25,
-     "goldH": 17293
-    },
-    "hammer": {
-     "xp": 1.155,
-     "goldH": 15611
-    }
-   },
-   "print": "dd36421399087c38"
-  },
-  "hobbs_fell": {
-   "xp": 1.0437,
-   "coinH": 17718,
-   "lootH": 803,
-   "played": {
-    "refKillsHead": 120,
-    "coinPm": 18500
-   },
-   "killsHead": 101,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.117,
-     "goldH": 20734
-    },
-    "hammer": {
-     "xp": 0.97,
-     "goldH": 16308
-    }
-   },
-   "print": "57e9015d6e0a034c"
-  },
-  "coppercap_warrens": {
-   "xp": 1.1273,
-   "coinH": 11728,
-   "lootH": 1150,
-   "played": {
-    "refKillsHead": 125,
-    "coinPm": 3150
+    "coinPm": 12330
    },
    "killsHead": 113,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.097,
-     "goldH": 12610
+     "xp": 1.261,
+     "goldH": 19300
     },
     "hammer": {
-     "xp": 1.158,
-     "goldH": 13147
+     "xp": 1.397,
+     "goldH": 21006
     }
    },
-   "print": "f1f434304c6ceaf6"
+   "print": "385e265606cb6549"
   },
-  "greenfire_smelter": {
-   "xp": 1.2075,
-   "coinH": 15656,
-   "lootH": 1016,
+  "catacomb_bone_wing": {
+   "xp": 1.3947,
+   "coinH": 30526,
+   "lootH": 5621,
    "played": {
-    "refKillsHead": 129,
-    "coinPm": 9000
+    "refKillsHead": 180,
+    "coinPm": 4320
    },
-   "killsHead": 107,
+   "killsHead": 131,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.262,
-     "goldH": 17864
+     "xp": 1.305,
+     "goldH": 33836
     },
     "hammer": {
-     "xp": 1.153,
-     "goldH": 15480
+     "xp": 1.484,
+     "goldH": 38457
     }
    },
-   "print": "c1c837451c1f1f8b"
+   "print": "add23be43d8ea656"
   },
-  "the_slake": {
-   "xp": 1.2162,
-   "coinH": 18020,
-   "lootH": 1094,
+  "meadowbrook_thicket": {
+   "xp": 1.4253,
+   "coinH": 15021,
+   "lootH": 622,
    "played": {
-    "refKillsHead": 120,
-    "coinPm": 5420
-   },
-   "killsHead": 120,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.257,
-     "goldH": 20241
-    },
-    "hammer": {
-     "xp": 1.175,
-     "goldH": 17987
-    }
-   },
-   "print": "fd5f34ef46e65df6"
-  },
-  "the_saltings": {
-   "xp": 1.1721,
-   "coinH": 22089,
-   "lootH": 1465,
-   "played": {
-    "refKillsHead": 156,
-    "coinPm": 5200
-   },
-   "killsHead": 128,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.203,
-     "goldH": 24599
-    },
-    "hammer": {
-     "xp": 1.141,
-     "goldH": 22509
-    }
-   },
-   "print": "82b905e5ce11c12e"
-  },
-  "pyre_field": {
-   "xp": 1.1613,
-   "coinH": 18172,
-   "lootH": 2383,
-   "played": {
-    "refKillsHead": 156,
-    "coinPm": 3100
-   },
-   "killsHead": 133,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.155,
-     "goldH": 20624
-    },
-    "hammer": {
-     "xp": 1.167,
-     "goldH": 20486
-    }
-   },
-   "print": "13fb7306dd123d43"
-  },
-  "the_icehouse": {
-   "xp": 1.3312,
-   "coinH": 19194,
-   "lootH": 970,
-   "played": {
-    "refKillsHead": 120,
-    "coinPm": 8500
-   },
-   "killsHead": 105,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.38,
-     "goldH": 21238
-    },
-    "hammer": {
-     "xp": 1.283,
-     "goldH": 19089
-    }
-   },
-   "print": "5116e6ee52452d03"
-  },
-  "krells_hold": {
-   "xp": 1.1515,
-   "coinH": 21540,
-   "lootH": 1563,
-   "played": {
-    "refKillsHead": 146,
-    "coinPm": 3000
-   },
-   "killsHead": 107,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.158,
-     "goldH": 23561
-    },
-    "hammer": {
-     "xp": 1.145,
-     "goldH": 22644
-    }
-   },
-   "print": "5328ed4a63d55163"
-  },
-  "ash_gardens": {
-   "xp": 1.115,
-   "coinH": 20693,
-   "lootH": 1735,
-   "played": {
-    "refKillsHead": 155,
-    "coinPm": 3000
-   },
-   "killsHead": 132,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.154,
-     "goldH": 23671
-    },
-    "hammer": {
-     "xp": 1.076,
-     "goldH": 21184
-    }
-   },
-   "print": "a42f0ff9911cf6be"
-  },
-  "the_tanyards": {
-   "xp": 1.1078,
-   "coinH": 18239,
-   "lootH": 2043,
-   "played": {
-    "refKillsHead": 120,
-    "coinPm": 5220
-   },
-   "killsHead": 109,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.143,
-     "goldH": 21885
-    },
-    "hammer": {
-     "xp": 1.072,
-     "goldH": 18679
-    }
-   },
-   "print": "3435f10f31dea689"
-  },
-  "lime_kilns": {
-   "xp": 1.166,
-   "coinH": 18182,
-   "lootH": 2374,
-   "played": {
-    "refKillsHead": 131,
-    "coinPm": 4100
-   },
-   "killsHead": 118,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.217,
-     "goldH": 22054
-    },
-    "hammer": {
-     "xp": 1.115,
-     "goldH": 19056
-    }
-   },
-   "print": "d1d20f2227be5763"
-  },
-  "carters_rest": {
-   "xp": 1.2184,
-   "coinH": 18232,
-   "lootH": 2261,
-   "played": {
-    "refKillsHead": 122,
-    "coinPm": 4120
-   },
-   "killsHead": 127,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.306,
-     "goldH": 23479
-    },
-    "hammer": {
-     "xp": 1.131,
-     "goldH": 17507
-    }
-   },
-   "print": "ddcaabb95b97356c"
-  },
-  "ox_road": {
-   "xp": 1.1059,
-   "coinH": 18438,
-   "lootH": 2534,
-   "played": {
-    "refKillsHead": 135,
-    "coinPm": 2600
-   },
-   "killsHead": 120,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.111,
-     "goldH": 21753
-    },
-    "hammer": {
-     "xp": 1.101,
-     "goldH": 20191
-    }
-   },
-   "print": "e0b1f3a4304c6432"
-  },
-  "wyvern_roost": {
-   "xp": 1.1649,
-   "coinH": 23535,
-   "lootH": 3939,
-   "played": {
-    "refKillsHead": 150,
-    "coinPm": 2550
-   },
-   "killsHead": 134,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.177,
-     "goldH": 28373
-    },
-    "hammer": {
-     "xp": 1.152,
-     "goldH": 26576
-    }
-   },
-   "print": "9f748da1481b6d3e"
-  },
-  "sallow_moss": {
-   "xp": 1.1926,
-   "coinH": 18786,
-   "lootH": 3332,
-   "played": {
-    "refKillsHead": 137,
-    "coinPm": 3450
-   },
-   "killsHead": 124,
-   "deaths": 0,
-   "byParty": {
-    "tank": {
-     "xp": 1.23,
-     "goldH": 23330
-    },
-    "hammer": {
-     "xp": 1.155,
-     "goldH": 20907
-    }
-   },
-   "print": "380986fc515b40c3"
-  },
-  "cobalt_delvings": {
-   "xp": 1.1075,
-   "coinH": 18103,
-   "lootH": 3263,
-   "played": {
-    "refKillsHead": 120,
-    "coinPm": 3750
+    "refKillsHead": 125,
+    "coinPm": 27360
    },
    "killsHead": 108,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.187,
-     "goldH": 23734
+     "xp": 1.5,
+     "goldH": 16734
     },
     "hammer": {
-     "xp": 1.028,
-     "goldH": 18998
+     "xp": 1.351,
+     "goldH": 14551
     }
    },
-   "print": "a81a74b0aaf50bc9"
+   "print": "31bf3e2c4298cc1c"
   },
-  "charwood": {
-   "xp": 1.0736,
-   "coinH": 16522,
-   "lootH": 2996,
+  "wickstead": {
+   "xp": 1.4609,
+   "coinH": 15410,
+   "lootH": 635,
+   "played": {
+    "refKillsHead": 155,
+    "coinPm": 10560
+   },
+   "killsHead": 125,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.478,
+     "goldH": 16341
+    },
+    "hammer": {
+     "xp": 1.443,
+     "goldH": 15749
+    }
+   },
+   "print": "170d8c1739b96546"
+  },
+  "millrace_sewer": {
+   "xp": 1.1645,
+   "coinH": 16419,
+   "lootH": 681,
+   "played": {
+    "refKillsHead": 120,
+    "coinPm": 6830
+   },
+   "killsHead": 91,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.148,
+     "goldH": 17082
+    },
+    "hammer": {
+     "xp": 1.181,
+     "goldH": 17116
+    }
+   },
+   "print": "6e03b31c1d2e4dea"
+  },
+  "mill_cellar": {
+   "xp": 2.6705,
+   "coinH": 32125,
+   "lootH": 852,
+   "played": {
+    "refKillsHead": 120,
+    "coinPm": 128630
+   },
+   "killsHead": 236,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 2.762,
+     "goldH": 34659
+    },
+    "hammer": {
+     "xp": 2.579,
+     "goldH": 31295
+    }
+   },
+   "print": "fc1c09eab1dc8185"
+  },
+  "mosslight_glade": {
+   "xp": 1.1726,
+   "coinH": 15997,
+   "lootH": 654,
+   "played": {
+    "refKillsHead": 151,
+    "coinPm": 7820
+   },
+   "killsHead": 125,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.152,
+     "goldH": 16476
+    },
+    "hammer": {
+     "xp": 1.194,
+     "goldH": 16827
+    }
+   },
+   "print": "22c7c96340711dcf"
+  },
+  "quickthorn_maze": {
+   "xp": 1.3116,
+   "coinH": 16980,
+   "lootH": 1121,
+   "played": {
+    "refKillsHead": 120,
+    "coinPm": 18180
+   },
+   "killsHead": 94,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.411,
+     "goldH": 19909
+    },
+    "hammer": {
+     "xp": 1.212,
+     "goldH": 16293
+    }
+   },
+   "print": "ed1a07f392250ca4"
+  },
+  "bellstone_cut": {
+   "xp": 1.312,
+   "coinH": 16654,
+   "lootH": 977,
+   "played": {
+    "refKillsHead": 126,
+    "coinPm": 11580
+   },
+   "killsHead": 84,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.291,
+     "goldH": 17546
+    },
+    "hammer": {
+     "xp": 1.333,
+     "goldH": 17716
+    }
+   },
+   "print": "dd36421399087c38"
+  },
+  "hobbs_fell": {
+   "xp": 1.2082,
+   "coinH": 21516,
+   "lootH": 967,
+   "played": {
+    "refKillsHead": 120,
+    "coinPm": 18490
+   },
+   "killsHead": 93,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.242,
+     "goldH": 23127
+    },
+    "hammer": {
+     "xp": 1.174,
+     "goldH": 21840
+    }
+   },
+   "print": "57e9015d6e0a034c"
+  },
+  "coppercap_warrens": {
+   "xp": 1.2547,
+   "coinH": 17735,
+   "lootH": 1268,
    "played": {
     "refKillsHead": 125,
-    "coinPm": 3030
+    "coinPm": 4170
    },
-   "killsHead": 120,
+   "killsHead": 110,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.013,
-     "goldH": 18047
+     "xp": 1.162,
+     "goldH": 17587
     },
     "hammer": {
-     "xp": 1.134,
-     "goldH": 20989
+     "xp": 1.347,
+     "goldH": 20420
     }
    },
-   "print": "343ac84687e56909"
+   "print": "f1f434304c6ceaf6"
   },
-  "catacomb_flooded_wing": {
-   "xp": 1.0721,
-   "coinH": 17046,
-   "lootH": 4298,
+  "greenfire_smelter": {
+   "xp": 1.4518,
+   "coinH": 19334,
+   "lootH": 1304,
    "played": {
-    "refKillsHead": 145,
-    "coinPm": 3800
+    "refKillsHead": 129,
+    "coinPm": 9010
    },
-   "killsHead": 133,
+   "killsHead": 98,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.177,
-     "goldH": 23668
+     "xp": 1.427,
+     "goldH": 20531
     },
     "hammer": {
-     "xp": 0.967,
-     "goldH": 19020
+     "xp": 1.477,
+     "goldH": 20744
     }
    },
-   "print": "d47fe2de68d076f9"
+   "print": "c1c837451c1f1f8b"
   },
-  "gallowgate": {
-   "xp": 1.1249,
-   "coinH": 19819,
-   "lootH": 3917,
+  "the_slake": {
+   "xp": 1.3941,
+   "coinH": 19897,
+   "lootH": 1134,
    "played": {
-    "refKillsHead": 142,
-    "coinPm": 2800
+    "refKillsHead": 120,
+    "coinPm": 5020
+   },
+   "killsHead": 117,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.338,
+     "goldH": 20013
+    },
+    "hammer": {
+     "xp": 1.451,
+     "goldH": 22049
+    }
+   },
+   "print": "fd5f34ef46e65df6"
+  },
+  "the_saltings": {
+   "xp": 1.4825,
+   "coinH": 23771,
+   "lootH": 1940,
+   "played": {
+    "refKillsHead": 156,
+    "coinPm": 4280
+   },
+   "killsHead": 115,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.456,
+     "goldH": 25384
+    },
+    "hammer": {
+     "xp": 1.509,
+     "goldH": 26038
+    }
+   },
+   "print": "82b905e5ce11c12e"
+  },
+  "pyre_field": {
+   "xp": 1.3612,
+   "coinH": 20458,
+   "lootH": 2589,
+   "played": {
+    "refKillsHead": 156,
+    "coinPm": 2920
+   },
+   "killsHead": 127,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.304,
+     "goldH": 22199
+    },
+    "hammer": {
+     "xp": 1.418,
+     "goldH": 23894
+    }
+   },
+   "print": "13fb7306dd123d43"
+  },
+  "the_icehouse": {
+   "xp": 1.5414,
+   "coinH": 19156,
+   "lootH": 1097,
+   "played": {
+    "refKillsHead": 120,
+    "coinPm": 7230
+   },
+   "killsHead": 100,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.483,
+     "goldH": 19464
+    },
+    "hammer": {
+     "xp": 1.6,
+     "goldH": 21042
+    }
+   },
+   "print": "5116e6ee52452d03"
+  },
+  "krells_hold": {
+   "xp": 1.4373,
+   "coinH": 24609,
+   "lootH": 2021,
+   "played": {
+    "refKillsHead": 146,
+    "coinPm": 2690
+   },
+   "killsHead": 99,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.321,
+     "goldH": 24436
+    },
+    "hammer": {
+     "xp": 1.554,
+     "goldH": 28824
+    }
+   },
+   "print": "5328ed4a63d55163"
+  },
+  "ash_gardens": {
+   "xp": 1.2917,
+   "coinH": 22387,
+   "lootH": 1784,
+   "played": {
+    "refKillsHead": 155,
+    "coinPm": 2750
+   },
+   "killsHead": 130,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.265,
+     "goldH": 23781
+    },
+    "hammer": {
+     "xp": 1.318,
+     "goldH": 24560
+    }
+   },
+   "print": "a42f0ff9911cf6be"
+  },
+  "the_tanyards": {
+   "xp": 1.3595,
+   "coinH": 24787,
+   "lootH": 2674,
+   "played": {
+    "refKillsHead": 120,
+    "coinPm": 5460
+   },
+   "killsHead": 101,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.331,
+     "goldH": 26910
+    },
+    "hammer": {
+     "xp": 1.388,
+     "goldH": 28013
+    }
+   },
+   "print": "3435f10f31dea689"
+  },
+  "lime_kilns": {
+   "xp": 1.46,
+   "coinH": 25408,
+   "lootH": 3122,
+   "played": {
+    "refKillsHead": 131,
+    "coinPm": 4380
+   },
+   "killsHead": 110,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.411,
+     "goldH": 27777
+    },
+    "hammer": {
+     "xp": 1.509,
+     "goldH": 29284
+    }
+   },
+   "print": "d1d20f2227be5763"
+  },
+  "carters_rest": {
+   "xp": 1.4677,
+   "coinH": 26673,
+   "lootH": 3041,
+   "played": {
+    "refKillsHead": 122,
+    "coinPm": 4600
    },
    "killsHead": 122,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.137,
-     "goldH": 24158
+     "xp": 1.537,
+     "goldH": 31404
     },
     "hammer": {
-     "xp": 1.113,
-     "goldH": 23314
+     "xp": 1.399,
+     "goldH": 28026
+    }
+   },
+   "print": "ddcaabb95b97356c"
+  },
+  "ox_road": {
+   "xp": 1.4871,
+   "coinH": 29243,
+   "lootH": 3757,
+   "played": {
+    "refKillsHead": 135,
+    "coinPm": 2870
+   },
+   "killsHead": 101,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.416,
+     "goldH": 31260
+    },
+    "hammer": {
+     "xp": 1.558,
+     "goldH": 34741
+    }
+   },
+   "print": "e0b1f3a4304c6432"
+  },
+  "wyvern_roost": {
+   "xp": 1.5769,
+   "coinH": 29244,
+   "lootH": 5245,
+   "played": {
+    "refKillsHead": 150,
+    "coinPm": 2260
+   },
+   "killsHead": 116,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.478,
+     "goldH": 32229
+    },
+    "hammer": {
+     "xp": 1.676,
+     "goldH": 36749
+    }
+   },
+   "print": "9f748da1481b6d3e"
+  },
+  "sallow_moss": {
+   "xp": 1.5137,
+   "coinH": 25913,
+   "lootH": 4460,
+   "played": {
+    "refKillsHead": 137,
+    "coinPm": 3640
+   },
+   "killsHead": 114,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.469,
+     "goldH": 29317
+    },
+    "hammer": {
+     "xp": 1.559,
+     "goldH": 31430
+    }
+   },
+   "print": "380986fc515b40c3"
+  },
+  "cobalt_delvings": {
+   "xp": 1.3926,
+   "coinH": 29130,
+   "lootH": 4320,
+   "played": {
+    "refKillsHead": 120,
+    "coinPm": 4500
+   },
+   "killsHead": 99,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.406,
+     "goldH": 33659
+    },
+    "hammer": {
+     "xp": 1.379,
+     "goldH": 33240
+    }
+   },
+   "print": "a81a74b0aaf50bc9"
+  },
+  "charwood": {
+   "xp": 1.349,
+   "coinH": 29445,
+   "lootH": 4119,
+   "played": {
+    "refKillsHead": 125,
+    "coinPm": 4030
+   },
+   "killsHead": 110,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.305,
+     "goldH": 32774
+    },
+    "hammer": {
+     "xp": 1.393,
+     "goldH": 34354
+    }
+   },
+   "print": "343ac84687e56909"
+  },
+  "catacomb_flooded_wing": {
+   "xp": 1.4069,
+   "coinH": 30280,
+   "lootH": 5659,
+   "played": {
+    "refKillsHead": 145,
+    "coinPm": 5020
+   },
+   "killsHead": 132,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.457,
+     "goldH": 37440
+    },
+    "hammer": {
+     "xp": 1.357,
+     "goldH": 34438
+    }
+   },
+   "print": "d47fe2de68d076f9"
+  },
+  "gallowgate": {
+   "xp": 1.3713,
+   "coinH": 28793,
+   "lootH": 5056,
+   "played": {
+    "refKillsHead": 142,
+    "coinPm": 3270
+   },
+   "killsHead": 114,
+   "deaths": 0,
+   "byParty": {
+    "tank": {
+     "xp": 1.334,
+     "goldH": 32843
+    },
+    "hammer": {
+     "xp": 1.409,
+     "goldH": 34856
     }
    },
    "print": "b1c405ee61a99505"

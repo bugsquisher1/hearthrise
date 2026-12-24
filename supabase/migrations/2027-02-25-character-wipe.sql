@@ -293,8 +293,8 @@ declare
     'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds',
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */
     'hr_role_weights',
-    /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql) */
-    'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms',
+    /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql, 2030-flat-rerolls-group-sinks-catalogue.generated.sql) */
+    'hr_reroll_terms', 'hr_reroll_rules', 'hr_reroll_prices', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms',
     /* each ground's sealed cache, what it may offer, its Traits, the open plans and the terms (1437-ground-caches-catalogue.generated.sql) */
     'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans', 'hr_cache_terms'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';

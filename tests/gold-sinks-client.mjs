@@ -71,7 +71,7 @@ async function pure(base) {
   const env = { ok: true, version: 10, reroll: OFFER };
   answers.push(ok(env));
   const paid = await RR.rerollTrait(account, cs, P, 'first_rank'), a1 = (sent[0] || [])[1] || {};
-  if (!paid.ok || sent[0][0] !== 'hr_trait_reroll' || !same(Object.keys(a1).sort(), ['p_fee', 'p_idem', 'p_piece', 'p_slot', 'p_trait']) || a1.p_fee !== 60000 || a1.p_trait !== 'first_rank' || !/^[0-9a-f-]{36}$/.test(String(a1.p_idem))) out.push('GC-2 the paid press sent ' + JSON.stringify(sent[0]));
+  if (!paid.ok || sent[0][0] !== 'hr_trait_reroll' || !same(Object.keys(a1).sort(), ['p_fee', 'p_idem', 'p_piece', 'p_slot', 'p_times', 'p_trait']) || a1.p_times !== 0 || a1.p_fee !== 60000 || a1.p_trait !== 'first_rank' || !/^[0-9a-f-]{36}$/.test(String(a1.p_idem))) out.push('GC-2 the paid press sent ' + JSON.stringify(sent[0]));
   if (loaded !== env) out.push('GC-2 an ok press did not take its answer as the character');
   late(ok({ ...QUOTE, version: 99 })); await settle();
   const held = RR.rerollOf(cs, P);
@@ -139,7 +139,8 @@ const MUTANTS = [
   ['a crossed read takes the press\'s quote back', HQ, 'q && seq > h.took &&', 'q &&'],
   ['a refused read reads on', HQ, 'h.off = true; h.why = whyOf(ans);', 'h.why = whyOf(ans);'],
   ['the press sends its own fee', TR, 'p_fee: row.fee,', 'p_fee: row.fee + 1,'],
-  ['the press names no Trait', TR, ', p_trait: trait }', ' }'],
+  ['the press names no Trait', TR, ', p_trait: trait, ', ', '],
+  ['the press hides how old its quote is', TR, ', p_times: q.times }', ' }'],
   ['a Trait the piece lacks is sent', TR, 'q.traits.find((x) => x.trait === trait) : null', '(q.traits.find((x) => x.trait === trait) || q.traits[0]) : null'],
   ['an ok answer is read again', TR, 'await cs.load(b);', 'await cs.load();'],
   ['the answer\'s quote is dropped', TR, "HOLD.take(cs, piece, b.reroll, '');", ''],

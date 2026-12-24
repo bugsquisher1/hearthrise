@@ -17,7 +17,9 @@
 --   ONE OFFER  a piece holds one open offer: a paid press on either Trait replaces it, and the press says so.
 --   GONE       hr_reroll_terms, hr_reroll_fee with a count, hr_reroll_pool of a piece alone, hr_trait_reroll with four arguments.
 -- THE CONTRACT. hr_reroll_quote: 1368's, with `traits` [{ trait, rank, fee, pool, shows }] and `offer_for`. hr_trait_reroll(p_slot, p_piece,
---   p_fee, p_idem, p_trait default null) and hr_reroll_pick: 1368's, and trait_gone. very_rare is no longer answered; no_trait is.
+--   p_fee, p_idem, p_trait default null, p_times default null) and hr_reroll_pick: 1368's, and trait_gone, piece_sealed. p_times is the count the
+--   player's quote showed: a press from a quote older than another paid press is quote_changed (the price no longer moves, so it cannot say so). very_rare is no longer answered; no_trait is.
+--   A sealed Rare (1511) names no Trait: piece_sealed on all three. A pick must still be in the pool of the Trait it replaces.
 -- TO WATCH: each paid press is a player_ledger row (kind shop, intent trait_reroll:<piece>[:<trait>], gold, meta il, rarity, rank, from,
 --   offer, times, fee), each pick another (reroll_pick, meta from, to).
 --
@@ -25,7 +27,8 @@
 --   Traits; the server prices and draws; gold only leaves. A Very Rare's rarity, base, item Level and Store price never move. LOCK ORDER,
 --   KEYS and SWITCHES: 1368's, unchanged.
 -- COST: off the settle path. EDGE: none. CLIENT: src/session/trait-reroll.js, src/shell/windows/inventory/reroll.js.
--- REVERSIBLE: re-apply 1934, then 1368 and 1512's hr_reroll_refusal, and drop the five-argument verb and the two-argument pool.
+-- REVERSIBLE: drop the six-argument verb and the two-argument pool FIRST (1368 re-checks the grants), then re-apply 1934, 1368 and 1512's
+--   hr_reroll_refusal.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND PINS ────────────────────────────────────────────────
@@ -45,6 +48,9 @@ begin
     if md5(v_src) is distinct from r.pre and position('FLAT-REROLLS (2031-flat-rerolls.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
   end loop;
+  -- the verb this file drops and rewrites: gone on a second apply
+  v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure('public.hr_trait_reroll(integer,uuid,bigint,uuid)'));
+  if v_src is not null and md5(v_src) <> '901e8d1b91959bd2a62d2d1e70a02002' then raise exception 'PIN: hr_trait_reroll is not 1368''s image: md5 %', md5(v_src); end if;
 end $mig$;
 
 -- ── §1 THE RULE (internal) ───────────────────────────────────────────────────
@@ -79,6 +85,8 @@ begin
   if p_piece.rarity not in ('rare', 'very_rare') or jsonb_array_length(p_piece.traits) = 0 then return jsonb_build_object('ok', false, 'error', 'no_trait'); end if;
   if p_piece.worn_slot is not null and p_piece.worn_slot is distinct from p_slot then
     return jsonb_build_object('ok', false, 'error', 'piece_worn', 'worn', jsonb_build_object('slot', p_piece.worn_slot, 'equip_slot', p_piece.worn_equip_slot)); end if;
+  -- a sealed one names no Trait before its seal is broken (1511-loot-by-role.sql)
+  if p_piece.unopened then return jsonb_build_object('ok', false, 'error', 'piece_sealed'); end if;
   -- RARE-STORAGE (1512-rare-storage.sql): what is in Storage is kept: it comes out first
   if p_piece.stored then return jsonb_build_object('ok', false, 'error', 'piece_stored'); end if;
   if p_piece.escrow is not null then return jsonb_build_object('ok', false, 'error', 'piece_escrowed'); end if;
@@ -97,6 +105,7 @@ begin
   -- for, else the first Trait's (the browser before this file reads those).
   select * into v_p from public.trait_pieces p where p.id = p_piece and p.user_id = p_user;
   if v_p.id is null then return jsonb_build_object('ok', false, 'error', 'unknown_piece'); end if;
+  if v_p.unopened then return jsonb_build_object('ok', false, 'error', 'piece_sealed'); end if;
   select * into v_o from public.trait_rerolls o where o.piece_id = v_p.id;
   select * into t from public.hr_reroll_rules where id;
   select coalesce(jsonb_agg(jsonb_build_object('trait', x.v->>'id', 'rank', (x.v->>'rank')::int, 'fee', public.hr_reroll_fee(v_p.item_level, (x.v->>'rank')::int),
@@ -112,7 +121,7 @@ end $fn$;
 
 -- ── §2 THE TWO PRESSES ───────────────────────────────────────────────────────
 drop function if exists public.hr_trait_reroll(integer, uuid, bigint, uuid);
-create or replace function public.hr_trait_reroll(p_slot int, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text default null)
+create or replace function public.hr_trait_reroll(p_slot int, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text default null, p_times int default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
   c_verb constant text := 'trait_reroll';
@@ -120,7 +129,7 @@ declare
   v_offer text[]; v_a jsonb; v_at jsonb; v_trait text;
 begin
   -- TRAIT-REROLL (1368-trait-reroll.sql §4): THE PAID PRESS. Contract and error taxonomy: that file's header.
-  -- FLAT-REROLLS (2031-flat-rerolls.sql): p_trait is the Trait of the piece to reroll; null means its first (the browser before this file names none).
+  -- FLAT-REROLLS (2031-flat-rerolls.sql): p_trait is the Trait of the piece to reroll; null means the one the quote is for (the browser before this file names none).
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
   if not public.hr_flag_on('trait_reroll') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
@@ -159,12 +168,12 @@ begin
   -- THE PRICE IS THE SERVER'S, HERE, under the piece's lock: what the player saw is compared and never used. FAIL CLOSED on a fee the
   -- server cannot state, or of nothing (the day fuse counts rerolls by the gold they burned).
   v_q := public.hr_reroll_quote_of(v_uid, p_slot, v_p.id);
-  v_trait := coalesce(p_trait, v_p.traits->0->>'id');
+  v_trait := coalesce(p_trait, v_q->>'trait');
   v_at := (select r from jsonb_array_elements(v_q->'traits') r where r->>'trait' = v_trait);
   if v_at is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'trait_gone', 'quote', v_q)); end if;
   v_fee := (v_at->>'fee')::bigint;
   if v_fee is null or v_fee < 1 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
-  if v_fee is distinct from p_fee then
+  if v_fee is distinct from p_fee or p_times is distinct from coalesce((v_q->>'times')::int, 0) and p_times is not null then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'fee', v_fee, 'quote', v_q)); end if;
   if (v_q->'day'->>'max') is null or (v_q->'day'->>'done')::int >= (v_q->'day'->>'max')::int then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'reroll_day_cap') || (v_q->'day')); end if;
@@ -238,7 +247,7 @@ begin
   v_rank := (select (x->>'rank')::int from jsonb_array_elements(v_p.traits) x where x->>'id' = v_own);
   if v_o.offer is null or v_o.user_id is distinct from v_uid or v_rank is null then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_offer', 'quote', public.hr_reroll_quote_of(v_uid, p_slot, v_p.id))); end if;
-  if p_trait is not null and not (p_trait = any (v_o.offer)) then
+  if p_trait is not null and not (p_trait = any (v_o.offer) and p_trait = any (public.hr_reroll_pool(v_p, v_own))) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_offered', 'quote', public.hr_reroll_quote_of(v_uid, p_slot, v_p.id))); end if;
   v_to := coalesce(p_trait, v_own);
   begin
@@ -269,16 +278,16 @@ do $mig$
 declare v_role text;
 begin
   revoke all on function public.hr_reroll_pool(public.trait_pieces, text) from public, anon, authenticated, service_role;
-  revoke execute on function public.hr_trait_reroll(integer, uuid, bigint, uuid, text) from public, anon, service_role;
-  grant execute on function public.hr_trait_reroll(integer, uuid, bigint, uuid, text) to authenticated;
+  revoke execute on function public.hr_trait_reroll(integer, uuid, bigint, uuid, text, integer) from public, anon, service_role;
+  grant execute on function public.hr_trait_reroll(integer, uuid, bigint, uuid, text, integer) to authenticated;
   foreach v_role in array array['hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_role) then
-      execute format('revoke all on function public.hr_trait_reroll(integer, uuid, bigint, uuid, text) from %I', v_role); end if;
+      execute format('revoke all on function public.hr_trait_reroll(integer, uuid, bigint, uuid, text, integer) from %I', v_role); end if;
   end loop;
 end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_trait_reroll';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_trait_reroll', 'p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text', 'authenticated',
+  ('hr_trait_reroll', 'p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text, p_times integer', 'authenticated',
    '2031-flat-rerolls.sql (S-131): MONEY - burns the server''s fee for one of the piece''s own Traits and draws others of its slot; refuses quote_changed, trait_gone, a day fuse an account');
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
@@ -326,6 +335,8 @@ begin
     v := public.hr_trait_reroll(0, v_p, v_f2, gen_random_uuid(), v_b);
     if coalesce(v->>'ok', 'false') <> 'true' or v->'reroll'->>'offer_for' is distinct from v_b or (v->'reroll'->>'fee')::bigint is distinct from v_f2
        or public.hr_purse_of(v_u) <> 5000000 - v_f2 then raise exception 'VERIFY(b): the paid press answered % (%)', v->'reroll', v->>'error'; end if;
+    if public.hr_trait_reroll(0, v_p, v_f2, gen_random_uuid(), v_b, 0)->>'error' is distinct from 'quote_changed' or public.hr_purse_of(v_u) <> 5000000 - v_f2 then
+      raise exception 'VERIFY(b): a press from a quote older than the paid one was taken'; end if;
     v_x := v->'reroll'->'offer'->>0;
     v := public.hr_reroll_pick(0, v_p, v_x, gen_random_uuid());
     if coalesce(v->>'ok', 'false') <> 'true' or (select traits from public.trait_pieces where id = v_p) is distinct from
@@ -349,7 +360,7 @@ begin
   if to_regprocedure('public.hr_reroll_fee(integer,integer,integer)') is not null or to_regprocedure('public.hr_reroll_pool(public.trait_pieces)') is not null
      or to_regprocedure('public.hr_trait_reroll(integer,uuid,bigint,uuid)') is not null or to_regclass('public.hr_reroll_terms') is not null then
     raise exception 'VERIFY(d): an old form still stands'; end if;
-  if has_function_privilege('anon', 'public.hr_trait_reroll(integer,uuid,bigint,uuid,text)', 'execute') or not has_function_privilege('authenticated', 'public.hr_trait_reroll(integer,uuid,bigint,uuid,text)', 'execute')
+  if has_function_privilege('anon', 'public.hr_trait_reroll(integer,uuid,bigint,uuid,text,integer)', 'execute') or not has_function_privilege('authenticated', 'public.hr_trait_reroll(integer,uuid,bigint,uuid,text,integer)', 'execute')
      or exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['public.hr_reroll_pool(public.trait_pieces,text)', 'public.hr_reroll_refusal(public.trait_pieces,integer)', 'public.hr_reroll_quote_of(uuid,integer,uuid)']) f(s)
                  where has_function_privilege(g.r, f.s, 'execute')) then raise exception 'VERIFY(d): a verb or a helper is reachable by the wrong role'; end if;
   perform public.hr_assert_grant_hygiene(true);

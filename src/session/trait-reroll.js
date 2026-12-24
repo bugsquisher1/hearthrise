@@ -3,7 +3,7 @@
 //   (lane/trait-reroll, 2026-12-19; supabase/migrations/1368-trait-reroll.sql, 2031-flat-rerolls.sql).
 //
 //   askReroll(account, cs, piece, opened, done)   reads hr_reroll_quote when one is owed (./held-quote.js)
-//   rerollOf(cs, piece)   { loading, off, why, q }, q { why, traits: [{ trait, rank, fee, shows }], offer: [trait id] or null, offerFor, day: { done, max } }:
+//   rerollOf(cs, piece)   { loading, off, why, q }, q { why, traits: [{ trait, rank, fee, shows }], times, offer: [trait id] or null, offerFor, day: { done, max } }:
 //                         `why` the server's word on the piece itself (or null); `traits` each Trait of the piece with its own price;
 //                         `offer` the Traits it drew for `offerFor` and the player has not answered
 //   rerollTrait(account, cs, piece, trait) ONE hr_trait_reroll of that Trait at the fee the held quote shows, nothing else of the client's
@@ -30,7 +30,7 @@ function parse(b) {
   const offer = Array.isArray(b.offer) ? b.offer.filter((x) => id(x) !== null) : [], d = isObj(b.day) ? b.day : {};
   const open = offer.length > 0 && traits.some((x) => x.trait === b.offer_for);
   return Object.freeze({ why: typeof b.why === 'string' ? b.why : null, traits: Object.freeze(traits), offer: open ? Object.freeze(offer) : null,
-    offerFor: open ? b.offer_for : null, day: Object.freeze({ done: count(d.done) ?? 0, max: count(d.max) }) });
+    offerFor: open ? b.offer_for : null, times: count(b.times) ?? 0, day: Object.freeze({ done: count(d.done) ?? 0, max: count(d.max) }) });
 }
 const HOLD = heldQuote((server, args) => server.rpc('hr_reroll_quote', args), parse, { every: 5000, wait: 30000 });
 
@@ -59,7 +59,7 @@ const usable = (account, cs, piece) => !!account && !!account.server && !!cs && 
 export function rerollTrait(account, cs, piece, trait) {
   const q = rerollOf(cs, piece).q, row = q ? q.traits.find((x) => x.trait === trait) : null;
   if (!usable(account, cs, piece) || !row || q.why !== null || row.fee === null) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return press(cs, piece, 'trait_reroll', (key) => account.server.rpc('hr_trait_reroll', { p_slot: cs.slot, p_piece: piece, p_fee: row.fee, p_idem: key, p_trait: trait }));
+  return press(cs, piece, 'trait_reroll', (key) => account.server.rpc('hr_trait_reroll', { p_slot: cs.slot, p_piece: piece, p_fee: row.fee, p_idem: key, p_trait: trait, p_times: q.times }));
 }
 
 /** Take `trait` of the held offer, or null to keep the piece's own. */

@@ -48,7 +48,7 @@ async function asClient(db, uid, sql, params) {
   finally { await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub', $1, false)", [was]); }
 }
 const quote = (db, uid, p, slot = 0) => asClient(db, uid, 'select public.hr_reroll_quote($1, $2::uuid)', [slot, p]);
-const pay = (db, uid, p, fee, key = idem(), slot = 0, trait = null) => asClient(db, uid, 'select public.hr_trait_reroll($1, $2::uuid, $3::bigint, $4::uuid, $5)', [slot, p, fee, key, trait]);
+const pay = (db, uid, p, fee, key = idem(), slot = 0, trait = null, times = null) => asClient(db, uid, 'select public.hr_trait_reroll($1, $2::uuid, $3::bigint, $4::uuid, $5, $6::int)', [slot, p, fee, key, trait, times]);
 const pick = (db, uid, p, trait, key = idem()) => asClient(db, uid, 'select public.hr_reroll_pick(0, $1::uuid, $2, $3::uuid)', [p, trait, key]);
 const wear = (db, uid, p) => asClient(db, uid, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [p, idem()]);
 const ON = "update public.hr_flags set enabled = true where key in ('trait_pieces', 'trait_reroll', 'signatures')";
@@ -85,12 +85,15 @@ async function played(boot) {
   const s = await snapshot(db, a), again = await pay(db, a, p, fee, key), q2 = await quote(db, a, p);
   if (!again || again.replayed !== true || JSON.stringify(again.reroll.offer) !== JSON.stringify(offer) || await snapshot(db, a) !== s) problems.push('TR-1 a replayed key answered ' + brief(again && again.reroll));
   if (JSON.stringify(q2.offer) !== JSON.stringify(offer) || q2.fee !== fee || q2.times !== 1 || q2.day.done !== 1) problems.push('TR-1 a second read shows ' + brief(q2));
+  /* a second screen still on the quote from before the paid press: the price is the same, so the count is what says it is old */
+  const s1 = await snapshot(db, a), old = await pay(db, a, p, fee, idem(), 0, null, 0);
+  if (!old || old.error !== 'quote_changed' || !old.quote || old.quote.times !== 1 || await snapshot(db, a) !== s1) problems.push('TR-1 a press from an old quote answered ' + brief(old && (old.error || old.reroll)));
   const t = await pick(db, a, p, offer[1]), p1 = await pieceOf(db, p);
   if (!t || t.ok !== true || t.reroll.offer !== null || t.reroll.trait !== offer[1]) problems.push('TR-1 the pick answered ' + brief(t && t.reroll) + ' ' + (t && t.error));
   if (JSON.stringify(p1) !== JSON.stringify({ ...p0, traits: [{ ...p0.traits[0], id: offer[1] }] })) problems.push('TR-1 the taken Trait wrote ' + brief(p1));
   if (!t || !t.pieces || !t.pieces.pieces.some((x) => x.id === p && x.traits[0].id === offer[1] && x.traits[0].rank === 2)) problems.push('TR-1 the pick\'s answer is not the envelope with the new Trait');
   const r3 = await pay(db, a, p, fee), k = await pick(db, a, p, null);
-  if (!r3 || r3.ok !== true || r3.reroll.offer.includes(offer[1]) || !k || k.ok !== true || JSON.stringify(await pieceOf(db, p)) !== JSON.stringify(p1) || k.reroll.offer !== null || k.reroll.fee !== fee) problems.push('TR-1 Keep answered ' + brief(k && k.reroll) + ' ' + (k && k.error));
+  if (!r3 || r3.ok !== true || r3.reroll.offer.includes(offer[1]) || !k || k.ok !== true || JSON.stringify(await pieceOf(db, p)) !== JSON.stringify(p1) || k.reroll.offer !== null || k.reroll.times !== 2 || k.reroll.fee !== fee) problems.push('TR-1 Keep answered ' + brief(k && k.reroll) + ' ' + (k && k.error));
   const led = (await db.query("select kind, gold::text as g, meta from public.player_ledger where user_id = $1 and (intent like 'trait_reroll:%' or intent like 'reroll_pick:%') order by id", [a])).rows;
   if (led.map((l) => l.kind + Number(l.g)).join() !== ['shop' + -fee, 'equip0', 'shop' + -fee, 'equip0'].join() || led[0].meta.from !== 'first_rank' || led[1].meta.to !== offer[1]) problems.push('TR-1 the journal holds ' + brief(led));
   /* TR-3 */
@@ -119,9 +122,15 @@ async function veryRare(boot) {
   if (!wrong || wrong.error !== 'quote_changed' || await snapshot(db, a) !== before) problems.push('TR-5 the first Trait at the second one\'s price answered ' + brief(wrong));
   const over = await pay(db, a, p, f1, idem(), 0, kept);
   if (!over || over.ok !== true || over.reroll.offer_for !== kept) problems.push('TR-5 a press on the other Trait left the open offer: ' + brief(over && over.reroll));
+  /* a press that names no Trait takes the one the quote is for, never the first */
+  await pay(db, a, p, f2, idem(), 0, had);
+  const same = await plant(db, a, { il: 80, rarity: 'very_rare', traits: [{ id: kept, rank: 2 }, { id: had, rank: 2 }] });
+  await pay(db, a, same, f2, idem(), 0, had);
+  const bare4 = await pay(db, a, same, f2);
+  if (!bare4 || bare4.ok !== true || bare4.reroll.offer_for !== had) problems.push('TR-5 a press that names no Trait rerolled ' + brief(bare4 && bare4.reroll));
   const back = await pay(db, a, p, f2, idem(), 0, had), took = back.reroll.offer[0], t = await pick(db, a, p, took), p1 = await pieceOf(db, p);
   if (!t || t.ok !== true || JSON.stringify(p1) !== JSON.stringify({ ...p0, traits: [p0.traits[0], { ...p0.traits[1], id: took }] })) problems.push('TR-5 the taken Trait wrote ' + brief(p1));
-  if (await purse(db, a) !== g0 - f2 - f1 - f2) problems.push('TR-5 the purse moved ' + (await purse(db, a) - g0));
+  if (await purse(db, a) !== g0 - f2 * 5 - f1) problems.push('TR-5 the purse moved ' + (await purse(db, a) - g0));
   /* the pool of either Trait is the roller's partners of the one that stays, less the bow's and the healer's on this sword */
   for (const id of cells.map((c) => c.id)) {
     const slot = TRAITS[id].slot, ok = pairs(id);
@@ -171,6 +180,11 @@ async function refusals(boot) {
     if (!r || r.error !== want || (more && !more(r))) problems.push('TR-2 want ' + want + ', got ' + brief(r));
     if (await snapshot(db, a) !== before) problems.push('TR-2 a refused ' + want + ' moved something');
   }
+  /* a sealed Rare names its Traits to nobody, and takes no gold */
+  const sealed = await plant(db, a);
+  await db.query('update public.trait_pieces set unopened = true where id = $1', [sealed]);
+  const g = await purse(db, a), sq = await quote(db, a, sealed), sp = await pay(db, a, sealed, fee);
+  if (!sq || sq.error !== 'piece_sealed' || /first_rank/.test(JSON.stringify(sq)) || !sp || sp.error !== 'piece_sealed' || await purse(db, a) !== g) problems.push('TR-2 a sealed Rare answered ' + brief(sq) + ' ' + brief(sp && sp.error));
   const r = await pay(db, a, p, fee), before = await snapshot(db, a), n = await pick(db, a, p, 'first_rank');
   if (!r || r.ok !== true || !n || n.error !== 'not_offered' || await snapshot(db, a) !== before) problems.push('TR-2 want not_offered, got ' + brief(n));
   return problems;
@@ -219,15 +233,17 @@ async function plays(boot) {
   return problems;
 }
 
-const PAY = 'public.hr_trait_reroll(integer,uuid,bigint,uuid,text)', PICK = 'public.hr_reroll_pick(integer,uuid,text,uuid)', RULE = 'public.hr_reroll_refusal(trait_pieces,integer)', POOL = 'public.hr_reroll_pool(trait_pieces,text)';
+const PAY = 'public.hr_trait_reroll(integer,uuid,bigint,uuid,text,integer)', PICK = 'public.hr_reroll_pick(integer,uuid,text,uuid)', RULE = 'public.hr_reroll_refusal(trait_pieces,integer)', POOL = 'public.hr_reroll_pool(trait_pieces,text)';
 const MUTANTS = [
-  { name: 'the fee is never compared', fn: PAY, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^TR-2 want quote_changed/, test: refusals },
+  { name: 'the fee is never compared', fn: PAY, find: 'if v_fee is distinct from p_fee or', repl: 'if', want: /^TR-2 want quote_changed/, test: refusals },
   { name: 'the day fuse is cut', fn: PAY, find: "if (v_q->'day'->>'max') is null or", repl: 'if false and', want: /^TR-2 want reroll_day_cap/, test: refusals },
   { name: 'a Trait never offered is taken', fn: PICK, find: 'if p_trait is not null and not (p_trait = any (v_o.offer)) then', repl: 'if false then', want: /^TR-2 want not_offered/, test: refusals },
   { name: 'another hero\'s worn piece', fn: RULE, find: 'if p_piece.worn_slot is not null and p_piece.worn_slot is distinct from p_slot then', repl: 'if false then', want: /^TR-2 want piece_worn/, test: refusals },
   { name: 'a listed piece', fn: RULE, find: 'if p_piece.escrow is not null then', repl: 'if false then', want: /^TR-2 want piece_escrowed/, test: refusals },
+  { name: 'an old quote pays again', fn: PAY, find: 'and p_times is not null then', repl: 'and false then', want: /^TR-1 a press from an old/, test: played },
+  { name: 'a sealed piece is read', fn: 'public.hr_reroll_quote_of(uuid,integer,uuid)', find: 'if v_p.unopened then', repl: 'if false then', want: /^TR-2 a sealed/, test: refusals },
   { name: 'the count stands still', fn: PAY, find: 'times = o.times + 1', repl: 'times = o.times', want: /^TR-1/, test: played },
-  { name: 'the first Trait rerolls whichever is named', fn: PAY, find: "coalesce(p_trait, v_p.traits->0->>'id')", repl: "(v_p.traits->0->>'id')", want: /^TR-5/, test: veryRare },
+  { name: 'the first Trait rerolls whichever is named', fn: PAY, find: "coalesce(p_trait, v_q->>'trait')", repl: "(v_p.traits->0->>'id')", want: /^TR-5/, test: veryRare },
   { name: 'the pick moves both Traits', fn: PICK, find: "when x.v->>'id' = v_own then", repl: 'when true then', want: /^TR-5 the taken/, test: veryRare },
   { name: 'a pair the roller refuses', fn: POOL, find: 'k.key = t.key or', repl: 'false or', want: /^TR-5/, test: veryRare },
   { name: 'a banned pair', fn: POOL, find: 'r.very_rare_banned && array', repl: "'{}'::text[] && array", want: /^TR-5/, test: veryRare },

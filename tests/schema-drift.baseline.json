@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-24",
- "digest": "00e9875c8f53333857f43943d00e5a947cc3fc186e075605171bdb2406909af5",
+ "digest": "7b5fa183b05829d0dfe5ce5184dd4ec3788890fed2327ba6d3a80fb9c7deca72",
  "counts": {
   "relations": 474,
   "functions": 1367,
@@ -1791,7 +1791,7 @@
    "hr_trait_drops_of(p_user uuid, p_slot integer)",
    "hr_trait_pieces_land(p_hunt text, p_user uuid, p_slot integer, p_session uuid, p_instance uuid, p_traits jsonb, p_meta jsonb, p_from timestamp with time zone, p_to timestamp with time zone)",
    "hr_trait_pieces_view(p_user uuid, p_slot integer)",
-   "hr_trait_reroll(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text)",
+   "hr_trait_reroll(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text, p_times integer)",
    "hr_trim_game_events(p_days integer, p_batch integer)",
    "hr_trophy_claim(p_user uuid, p_slot integer, p_monster text, p_stage integer, p_idem text)",
    "hr_trophy_of(p_user uuid, p_slot integer)",

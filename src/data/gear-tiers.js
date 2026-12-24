@@ -230,6 +230,14 @@ const SHIPPED_FAMILIES = [
     names: [null, 'Oak Crossbow', 'Willow Crossbow', 'Maple Crossbow', 'Yew Crossbow', 'Runewood Crossbow', 'Duskwood Crossbow'],
     ids:   [null, 'oak_crossbow', 'willow_crossbow', 'maple_crossbow', 'yew_crossbow', 'runewood_crossbow', 'duskwood_crossbow'],
   },
+  /* THE JAVELIN (owner 2026-12-23: medium range and damage, high survival, an off-tank, no new ammunition). One hand, so a shield rides beside it;
+     it trains Ranged and spends no arrow: a whetstone keeps its point (src/core/ammo.js honeOf). Metal, as the sword is. */
+  {
+    key: 'javelin', label: 'Javelin', weaponType: 'ranged', discipline: 'javelin', skill: 'smithing', mat: 'bar',
+    vmul: 95,
+    names: [null, 'Iron Javelin', 'Steel Javelin', 'Mithril Javelin', 'Rune Javelin', 'Emberforged Javelin', 'Dawnsteel Javelin'],
+    ids:   [null, 'iron_javelin', 'steel_javelin', 'mithril_javelin', 'rune_javelin', 'ember_javelin', 'dawn_javelin'],
+  },
 ];
 /* A ladder's ids and names carried up every step tier: `line` names the tier's word (the metal, or the wood) and `label` the piece. */
 const stepRungs = (names, ids, line, label) => ({

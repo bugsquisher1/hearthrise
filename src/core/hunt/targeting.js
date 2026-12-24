@@ -292,6 +292,19 @@ export function shedFrom(inst, sc, u) {
   return n;
 }
 
+/** Is monster `m` loose on an ally of hero `u` that is no tank, held by nothing (abilities.js `turnsMs`: what Pinning Throw takes first)? */
+export function looseOnAlly(inst, u, m) {
+  const on = m.holdMs > 0 || m.target === u.id ? null : unitById(inst, m.target);
+  return !!on && on.alive === true && isAlly(u, on) && !isTank(on) && !lockedOn(on);
+}
+
+/** PINNING THROW'S EFFECT (abilities.js `turnsMs`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`. */
+export function turnFrom(inst, sc, u, m, ms) {
+  if (!m.alive || !looseOnAlly(inst, u, m)) return;
+  retarget(inst, m, u.id, sc);
+  m.queued = false; m.holdMs = ms;
+}
+
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots
    from where it stands (shooters.js), so a Melee hero it shoots still walks to its mark. */
 const holding = (inst, u) => engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));

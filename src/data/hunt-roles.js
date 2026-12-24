@@ -43,6 +43,9 @@ export const HUNT_ROLES = Object.freeze({
   tank: Object.freeze({ label: 'Tank', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),
   melee_dps: Object.freeze({ label: 'Melee DPS', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),
   ranger: Object.freeze({ label: 'Ranged DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),
+  /* THE OFF-TANK (owner 2026-12-23: "medium range and damage, high survival, off-tank"): a javelin and a shield. `leads`: it pulls and stands in
+     front when the party has no tank (roles.js pickLeader, standsFront), and throws from a few steps away behind one. */
+  skirmisher: Object.freeze({ label: 'Off-Tank', melee: false, range: 4, tank: false, leads: true, speed: 3200, peel: 0 }),
   mage: Object.freeze({ label: 'Magic DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0,
     basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),
   healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,
@@ -50,11 +53,11 @@ export const HUNT_ROLES = Object.freeze({
 });
 
 /* WHO LEADS THE PULL (spec §3.2 #3, ASSUMED): the first hero in this order, ties by unit id. */
-export const ROLE_ORDER = Object.freeze(['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+export const ROLE_ORDER = Object.freeze(['tank', 'skirmisher', 'melee_dps', 'ranger', 'mage', 'healer']);
 
 /* The armor weight that suits each role (Tamsin's first card, src/data/hunt-tutorial.js; the upgrade pick's tie-break, src/core/upgrade-pick.js
    preferredWeight): the one row both read. */
-export const WEIGHT_FOR_ROLE = Object.freeze({ tank: 'heavy', melee_dps: 'heavy', ranger: 'medium', mage: 'light', healer: 'light' });
+export const WEIGHT_FOR_ROLE = Object.freeze({ tank: 'heavy', melee_dps: 'heavy', skirmisher: 'medium', ranger: 'medium', mage: 'light', healer: 'light' });
 
 /* THE ROLE KEYS: what a worn set plays. key → { roles (the first the default), discipline (the
    src/data/abilities.js DISCIPLINES list the bar may hold) }. The key is roleKeyOf(weapon, off-hand):
@@ -84,6 +87,8 @@ export const ROLE_KEYS = Object.freeze({
   bow: key(['ranger'], 'ranged'),
   crossbow: key(['ranger'], 'crossbow'),
   ranged: key(['ranger'], 'ranged'),
+  /* a javelin, with a shield or without: the shield adds its guard, never a role */
+  javelin: key(['skirmisher'], 'javelin'),
   staff: key(['healer'], 'restoration'),
   wand: key(['mage'], 'destruction'),
   /* wraps: the fist line (src/data/fists.js), a Melee seat on its own list; only while the sample is live */
@@ -99,6 +104,7 @@ export const WEAPON_ROLES = Object.freeze(Object.fromEntries(Object.entries(ROLE
 export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });
 
 /* The magic disciplines' role keys (Tyler 2026-10-19). */
+const RANGED_KEYS = Object.freeze(['crossbow', 'javelin']);
 const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff' });
 
 /** The WEAPON_ROLES key an equipped weapon item plays: a magic weapon by its discipline
@@ -109,7 +115,7 @@ const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'sta
 export function roleWeaponOf(item) {
   if (!item) return 'neutral';
   if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';
-  if (item.weaponType === 'ranged' && item.discipline === 'crossbow') return 'crossbow';
+  if (item.weaponType === 'ranged' && RANGED_KEYS.includes(item.discipline)) return item.discipline;
   return item.weaponType || 'neutral';
 }
 
@@ -200,9 +206,10 @@ export function roleForWeapon(weaponType, pick) {
    no one's shot. */
 const SHOT_SKILL = Object.freeze({ ranger: 'ranged' });
 
-/** What a worn weapon item fires with: 'crossbow' for the crossbow's discipline, 'bow' for any other ranged weapon (both fill two hands), or null for
-    a weapon that shoots nothing. The server's hr_shot_arm (1956-crossbow-bolts-only.sql) reads the same line. */
-export const shotArmOf = (weapon) => (weapon && weapon.weaponType === 'ranged' ? (weapon.discipline === 'crossbow' ? 'crossbow' : 'bow') : null);
+/** What a worn weapon item fires with: 'crossbow' or 'bow' by its role key (roleWeaponOf; both fill two hands), or null for a weapon that
+    shoots nothing, a javelin with them: the throw spends none. The server's hr_shot_arm (1956-crossbow-bolts-only.sql) reads the same line. */
+const SHOT_ARM = Object.freeze({ ranged: 'bow', crossbow: 'crossbow' });
+export const shotArmOf = (weapon) => SHOT_ARM[roleWeaponOf(weapon)] || null;
 
 /** Can a hero of `role` loose `item` (an items.js row) as a shot? `arm` is the worn weapon's (shotArmOf): its own ammo alone. With
     none named (null), whether any weapon of the role can. */

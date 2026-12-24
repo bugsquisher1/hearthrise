@@ -223,6 +223,7 @@ export const ITEMS={
   practice_club:{n:'Practice Club',icon:'🏏',v:1,type:'weapon',slot:'weapon',weaponType:'hammer',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_bow:{n:'Practice Bow',icon:'🏹',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_crossbow:{n:'Practice Crossbow',icon:'🏹',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',discipline:'crossbow',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_javelin:{n:'Practice Javelin',icon:'🔱',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',discipline:'javelin',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_wand:{n:'Practice Wand',icon:'🪄',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_spellbook:{n:'Practice Spellbook',icon:'📕',v:1,type:'offhand',slot:'shield',offhand:'spellbook',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_staff:{n:'Practice Staff',icon:'🔮',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},

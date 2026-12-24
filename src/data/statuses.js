@@ -105,6 +105,10 @@ export const STATUS_KEYS = Object.freeze({
   grudge: Object.freeze({ combine: 'strongest' }),
   caltrops: Object.freeze({ combine: 'strongest' }),
   dug_in: Object.freeze({ combine: 'strongest' }),
+  /* the Javelin and Shield's: two guards, a spear that stays in */
+  shield_braced: Object.freeze({ combine: 'strongest' }),
+  ground_held: Object.freeze({ combine: 'strongest' }),
+  spear_barb: Object.freeze({ combine: 'strongest' }),
   /* the shield's and the staff's: a hero that hurts what hits it, a patch of nettles, a party that takes less */
   bristling: Object.freeze({ combine: 'strongest' }),
   thorned: Object.freeze({ combine: 'strongest' }),
@@ -223,6 +227,11 @@ export const STATUSES = Object.freeze({
   limed: Object.freeze({ id: 'limed', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 8000, maxStacks: 1, blowPm: 40, tierPermille: TIERS, damageType: 'poison' }),
   dug_in: Object.freeze({ id: 'dug_in', name: 'Dug In', key: 'dug_in', hidden: true, durationMs: 6000, maxStacks: 1, quickPm: 1000, takenPm: 250 }),
+  /* THE JAVELIN AND SHIELD'S (the same yes): SHIELD BRACE short and strong, HOLD GROUND longer and lighter, BARBED SPEAR's wound. */
+  shield_braced: Object.freeze({ id: 'shield_braced', name: 'Shield Brace', key: 'shield_braced', hidden: true, durationMs: 5000, maxStacks: 1, takenPm: -350 }),
+  ground_held: Object.freeze({ id: 'ground_held', name: 'Hold Ground', key: 'ground_held', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -200 }),
+  spear_barb: Object.freeze({ id: 'spear_barb', name: 'Barbed', key: 'spear_barb', hidden: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 90, tierPermille: TIERS, damageType: 'physical' }),
   /* THE SHIELD'S AND THE STAFF'S (the same yes). BASHED (Shield Bash): Weakened's key, so the two never add. BRISTLING and THORNED (Bristle, Thorn Ward):
      each blow the hero takes lands one tick's worth on what dealt it (`thorns`), a share of the blow of the hero who cast it. NETTLES: a patch that
      poisons. HELD BREATH: less taken by every hero it lands on. */

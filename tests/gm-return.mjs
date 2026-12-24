@@ -24,6 +24,7 @@
 // ci-run: node tests/gm-return.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-return.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
 import { GM, P, Q, call, js, key, one, play, reach, strangers } from './_gm-arms.mjs';
 
 let A, B, PART, BASE, TRAIT;   // two plain items, a part, a piece's base, a Trait
@@ -204,6 +205,19 @@ const ARMS = {
     if (!c || c.ok !== true || !c.state || await view(db, P) !== null) bad.push('closing it was answered ' + js(c).slice(0, 200));
     await undo(db, s.id);
     if (((await view(db, P)) || [{}])[0].state !== 'canceled') bad.push('an undo is not told: ' + js(await view(db, P)));
+    return bad;
+  },
+  /* 2071 applied again after this file leaves this file's hr_notices_view; the same block without its check would put its own back */
+  'GR-TWICE': async (db) => {
+    const bad = [], body = () => one(db, "select md5(prosrc) from pg_proc where oid = 'public.hr_notices_view(uuid,integer)'::regprocedure"), was = await body();
+    const block = (/^do \$view\$[\s\S]*?^end \$view\$;/m.exec(readFileSync(new URL('../supabase/migrations/2071-gm-notices.sql', import.meta.url), 'utf8')) || [''])[0], check = /^  if v_md5 = '[0-9a-f]{32}' then return; end if;\n/m;
+    if (!check.test(block)) return ['CONTROL: 2071 has no check to run'];
+    await db.exec(block);
+    if ((await body()) !== was) bad.push('2071 applied again put its own hr_notices_view back');
+    await db.exec('savepoint planted'); let bit = false;
+    try { await db.exec(block.replace(check, '')); bit = (await body()) !== was; } catch (e) { bit = /PIN/.test(e.message); }
+    await db.exec('rollback to savepoint planted');
+    if (!bit) bad.push('CONTROL: without its check the block changed nothing');
     return bad;
   },
   'GR-LEDGER': async (db) => {

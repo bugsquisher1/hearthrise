@@ -73,6 +73,8 @@ const world = async (db) => js(await q(db, `select (select jsonb_agg(to_jsonb(b)
   (select count(*)::int from public.chat_messages) as lines, (select count(*)::int from public.player_ledger) as ledger, (select jsonb_agg(to_jsonb(u) order by u.session_id) from public.hr_gm_unlocks u) as unlocks,
   (select tools_on from public.hr_gm_lock) as on, (select jsonb_agg(jsonb_build_array(user_id, slot, name) order by user_id, slot) from public.character_names) as names,
   (select sum(level_xp)::text from public.player_state) as xp, (select sum(gold)::text from public.account_wallet) as gold`));
+/* What hr_gm_close does not tell: the reads and checks, and the lock's own calls and the switch's off, which each tell their own line. */
+const QUIET = new Set(['online', 'hero', 'account', 'record', 'items', 'item_check', 'reports', 'events', 'event_check', 'notices', 'notice_check', 'finds', 'switches', 'bug_digest', 'lock_state', 'unlock', 'relock', 'shut_off', 'switch_off']);
 /* The private channel, caught: what hr_ops.gm_tell would have sent. */
 async function catchPosts(db) {
   await db.exec(`create temp table if not exists gl_posts (url text, body text) on commit drop;
@@ -286,8 +288,25 @@ const ARMS = {
     const p = (await posts(db));
     if (p.length !== 3 || !/unlocked until <t:\d+:t>/.test(p[0]) || !/^Game Master: ban on /.test(p[1]) || !/shut off/.test(p[2])) bad.push('an unlock, a read, a ban and a shut off were told as ' + js(p));
     if (p.some((x) => /https?:|[0-9a-f]{8}-[0-9a-f]{4}|@(?!everyone)[a-z]+\./i.test(x))) bad.push('a line holds a link, an id or an address: ' + js(p));
-    await db.query('update public.hr_gm_lock set tools_on = true');
-    if (!/Authenticators that open them: 1\./.test((await posts(db)).pop())) bad.push('the tools turned on were told as ' + js((await posts(db)).pop()));
+    /* turned on, the list is told by name and date; a name is letters, digits, spaces and dashes whatever was typed */
+    await db.query(`insert into auth.mfa_factors (id, user_id, friendly_name, status, created_at) values ($1, $3, 'Device 1', 'verified', to_timestamp(1800000000)), ($2, $3, '**Two** <@1> https://x.io', 'verified', to_timestamp(1800000060))`, [GM_FACTOR, OTHER, GM]);
+    await db.query(`update public.hr_gm_lock set factors = '{}'`); await db.query('update public.hr_gm_lock set tools_on = true');
+    const on = (await posts(db)).pop();
+    if (!/Authenticators that open them: 2\. "Device 1" added <t:1800000000:f>, "Two 1 httpsxio" added <t:1800000060:f>\. /.test(on)) bad.push('the tools turned on were told as ' + js(on));
+    await db.query('alter table auth.mfa_factors rename column friendly_name to named'); await db.query('savepoint unread');
+    try { await db.query('update public.hr_gm_lock set factors = array[$1::uuid]', [GM_FACTOR]); }
+    catch (e) { await db.query('rollback to savepoint unread'); bad.push('with the names unread a change of the list threw ' + e.message); }
+    await db.query('alter table auth.mfa_factors rename column named to friendly_name');
+    /* every verb a tool closes with is told, or is a read: a new one is one or the other */
+    const own = (await q(db, `select p.prosrc as src from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'hr\\_gm\\_%'`)).map((r) => r.src).join('\n');
+    const verbs = new Set([...own.matchAll(/hr_gm_(?:close|open)\((?:v_uid|p_gm), '([a-z_]+)'/g), ...own.matchAll(/[vc]_verb (?:constant )?text := [^;]*;/g)].flatMap((m) => (m[1] ? [m[1]] : [...m[0].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]))));
+    if (verbs.size < 30) bad.push('CONTROL: the sweep read ' + verbs.size + ' verbs');
+    for (const v of verbs) {
+      await db.query('delete from gl_posts');
+      await one(db, `select public.hr_gm_close($1, $2, $1, 0, 'A probe reason', null, '{"ok":true}'::jsonb)`, [GM, v]);
+      const n = (await posts(db)).length;
+      if (n !== (QUIET.has(v) ? 0 : 1)) bad.push('the verb ' + v + ' was told ' + n + ' times: name it in hr_gm_close, or in QUIET here if it only reads or is told by its own call');
+    }
     await db.query('delete from gl_posts'); await open(db, { for: '5 minutes' });
     await call(db, 'select public.hr_gm_mute($1::uuid, 5, $2, $3::uuid)', [UID, 'A probe reason', key()], { claims: gmClaims(GM) }); await call(db, 'select public.hr_gm_unmute($1::uuid, $2, $3::uuid)', [UID, 'A probe reason', key()], { claims: gmClaims(GM) });
     const acts = await posts(db);
@@ -353,7 +372,11 @@ const MUTANTS = [
   ['GL-OFF', 'shut off, sessions stay open', FN.flip, 'set until_at = least(until_at, clock_timestamp())', 'set until_at = until_at'],
   ['GL-OFF', 'a lost row opens the door', FN.open, 'where k.id), false) then', 'where k.id), true) then'],
   ['GL-TOLD', 'nobody hears of an unlock', FN.unlock, 'perform hr_ops.gm_tell(', 'perform length('],
-  ['GL-TOLD', 'nobody hears of a mute', FN.close, "or p_verb in ('mute', 'unmute', 'stop', 'event_end', 'notice_end', 'find_end')", ''],
+  ['GL-TOLD', 'nobody hears of a mute', FN.close, "'mute', 'unmute', ", ''], ['GL-TOLD', 'nobody hears of a grant', FN.close, ", 'grant_gold', 'grant_item', 'grant_level'", ''],
+  ['GL-TOLD', 'nobody hears a report is closed', FN.close, ", 'report_close'", ''], ['GL-TOLD', 'nobody hears of the daily summary', FN.close, ", 'bug_digest_set', 'bug_digest_run'", ''],
+  ['GL-TOLD', 'the list is told by its number alone', FN.flip, "|| coalesce(' ' || nullif(public.hr_gm_factor_words(new.factors), '') || '.', '')", ''],
+  ['GL-TOLD', 'a name writes what it likes', 'public.hr_gm_factor_words(uuid[])', "'[^[:alnum:] -]'", "'[~]'"],
+  ['GL-TOLD', 'a flip waits for the auth server', 'public.hr_gm_factor_words(uuid[])', "exception when others then return '';", ''],
   ['GL-TOLD', 'a dead channel stops the unlock', FN.tell, 'exception when others then return null;', ''],
 ];
 

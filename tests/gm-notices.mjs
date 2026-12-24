@@ -21,6 +21,8 @@
 //   GN-POSTS    a move and an end post anew and delete the post before; a failed one is tried again five times, never past a 404, and then told
 //   GN-SIGNIN   a new sign-in of the Game Master's account is told once, at the minute after it, with no id or address in the line; a player's is not, nor an old one;
 //               where the auth server can't be read the minute's work goes on
+//   GN-DEVICE   a new authenticator on the Game Master's account is told once, by name and date, when it is ready to use; a player's is not; with no channel it waits;
+//               where the auth server can't be read the minute's work goes on
 //   GN-LOG      each change is in the Game Master's log; the thirty-first of a day is refused, an end never is
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -257,6 +259,24 @@ const ARMS = {
     if (!s.ok || (await lines(db)).length !== before + 1) bad.push('with the auth server unread the minute said ' + js(await lines(db)));
     return bad;
   },
+  'GN-DEVICE': async (db) => {
+    const bad = [], told = async () => (await sent(db, 'POST')).map((r) => r.body.content).filter((x) => /new authenticator/.test(x));
+    const add = (id, uid, name, status = 'verified') => db.query("insert into auth.mfa_factors (id, user_id, friendly_name, status, created_at) values ($1, $2, $3, $4, to_timestamp(1800000000))", [id, uid, name, status]);
+    const [a, b] = [key(), key()], alarm = (v) => db.query("insert into vault.decrypted_secrets (name, decrypted_secret) values ('hr_alert_discord_webhook', $1) on conflict (name) do update set decrypted_secret = excluded.decrypted_secret", [v]);
+    await db.query('delete from auth.mfa_factors'); await db.query("update public.hr_gm_lock set told = '{}'");
+    await alarm('off'); await add(a, GM, 'Device 1'); await add(key(), P, 'A player'); await add(b, GM, 'Device 2', 'unverified');
+    await tick(db, Date.now()); if ((await told()).length) bad.push('with no channel it told ' + js(await told()));
+    await alarm(HOOK); await tick(db, Date.now()); await tick(db, Date.now() + MIN);
+    let t = await told();
+    if (t.length !== 1 || !/^Game Master: a new authenticator is on the account: "Device 1" added <t:1800000000:f>\. /.test(t[0])) bad.push('one set up was told as ' + js(t));
+    /* begun long before, ready now: told now */
+    await db.query("update auth.mfa_factors set status = 'verified' where id = $1", [b]); await tick(db, Date.now() + 2 * MIN); t = await told();
+    if (t.length !== 2 || !/"Device 2"/.test(t[1])) bad.push('one finished later was told as ' + js(t));
+    if (/[0-9a-f]{8}-|@/.test(js(t))) bad.push('a line holds an id or an address: ' + js(t));
+    await db.query("update public.hr_gm_lock set told = '{}'"); await db.query('alter table auth.mfa_factors rename column status to state'); await db.query('savepoint unread');
+    try { await tick(db, Date.now() + 3 * MIN); } catch (e) { await db.query('rollback to savepoint unread'); bad.push('with the auth server unread the minute threw ' + e.message); }
+    return bad;
+  },
   'GN-LOG': async (db) => {
     const bad = [], note = { kind: 'notice', words: { en: 'A word to all.' }, min: 60 };
     let last = null, id = null;
@@ -272,7 +292,7 @@ const ARMS = {
 };
 
 const S = 'public.hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,boolean,uuid)', MV = 'public.hr_gm_notice_move(bigint,timestamptz,integer,uuid)', E = 'public.hr_gm_notice_end(bigint,uuid)',
-  R = 'hr_ops.notice_relay()', V = 'public.hr_notices_view(uuid,integer)', T = 'public.hr_gm_notices_tick(timestamptz)', OPEN = 'if v_no is not null then return v_no; end if;';
+  R = 'hr_ops.notice_relay()', V = 'public.hr_notices_view(uuid,integer)', T = 'public.hr_gm_notices_tick(timestamptz)', F = 'public.hr_gm_factors_tell()', OPEN = 'if v_no is not null then return v_no; end if;';
 const MUTANTS = [
   ['GN-DOOR', 'anyone sends', S, OPEN, ''], ['GN-DOOR', 'anyone moves', MV, OPEN, ''], ['GN-DOOR', 'anyone ends', E, OPEN, ''], ['GN-DOOR', 'anyone reads the list', 'public.hr_gm_notice_list()', OPEN, ''],
   ['GN-CODE', 'a send is not risky', 'public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'r.verb = p_verb', "r.verb = p_verb and r.verb not like 'notice%'"],
@@ -285,6 +305,9 @@ const MUTANTS = [
   ['GN-POSTS', 'the old post stays', R, "o.state = 'up' and o.message_id is not null", 'false'], ['GN-POSTS', 'tried for ever', R, 'p.attempts >= c_attempts', 'false'], ['GN-POSTS', 'a 404 is tried again', R, 'v_status in (401, 403, 404)', 'false'],
   ['GN-SIGNIN', 'nobody hears of a sign-in', T, 'perform public.hr_gm_signins_tell(p_at);', ''], ['GN-SIGNIN', "a player's sign-in is told", 'public.hr_gm_signins_tell(timestamptz)', 'on g.user_id = s.user_id', 'on true'],
   ['GN-SIGNIN', 'an unread auth server stops the minute', 'public.hr_gm_signins_tell(timestamptz)', 'exception when others then return 0;', ''],
+  ['GN-DEVICE', 'nobody hears of an authenticator', T, 'perform public.hr_gm_factors_tell();', ''], ['GN-DEVICE', "a player's authenticator is told", F, 'on g.user_id = f.user_id', 'on true'],
+  ['GN-DEVICE', 'told every minute', F, 'and not f.id = any (k.told)', ''], ['GN-DEVICE', 'heard of with no channel', F, "is not null then\n", 'is null or true then\n'],
+  ['GN-DEVICE', 'one half set up is told', F, "f.status::text = 'verified' and", ''], ['GN-DEVICE', 'an unread auth server stops the minute', F, 'exception when others then return 0;', ''],
   ['GN-LOG', 'no bound on a day', 'public.hr_gm_notice_day_full(uuid)', '< c_day then return false', '< 1000000 then return false'],
 ];
 

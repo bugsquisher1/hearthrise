@@ -26,7 +26,8 @@
 -- ── WHOSE CODES COUNT ────────────────────────────────────────────────────────
 -- hr_gm_lock.factors lists the authenticators that open the tools. This file leaves the tools OFF and the list empty. The owner sets his up on the
 -- page, then turns tools_on on in the dashboard: with the list empty, the authenticators on the Game Master account at that moment are taken, and the
--- channel hears how many. A later flip adds none. One set up afterwards opens nothing (`gm_device`) until the owner empties `factors` and saves.
+-- channel hears how many, each by its name and when it was added. A later flip adds none. One set up afterwards is told by 2071's minute and opens nothing
+-- (`gm_device`) until the owner empties `factors` and saves.
 --
 -- ── A CODE IS SPENT ONCE ─────────────────────────────────────────────────────
 -- Supabase writes the time of the last accepted code in the token (`amr`, method totp). hr_gm_close spends that time when a risky verb answers ok,
@@ -37,8 +38,9 @@
 -- `hr.gm_session`, read only when there is no request subject. An engine from before this file hands nothing over, so its stop answers `gm_locked`.
 --
 -- ── THE WAY BACK, WHICH ONLY THE PROJECT'S OWNER HAS ─────────────────────────
---   A lost phone: the second authenticator enrolled on the page. Without one: Supabase dashboard > Authentication > the account > remove its MFA
---   factor, sign in, set up a new one, then empty hr_gm_lock.factors and save.
+--   A lost phone: the second authenticator enrolled on the page. Without one, in this order: tools_on off, remove the MFA factors in the dashboard (Supabase refuses a new
+--   password while one is on), a new password, which signs every other session out, set up a new one, see that the channel named only his own, then
+--   empty hr_gm_lock.factors, tools_on on, save, and read the names the channel gives.
 --   Tools shut off: Table Editor > hr_gm_lock > tools_on, off or on, from any device. No game call turns them on. Every flip is told on Discord.
 --
 -- ── WHO IS TOLD ──────────────────────────────────────────────────────────────
@@ -70,13 +72,13 @@ begin
   if (select count(*) from pg_attribute a where a.attnum > 0 and not a.attisdropped and (a.attrelid, a.attname) in (
         (to_regclass('auth.sessions'), 'id'), (to_regclass('auth.sessions'), 'user_id'), (to_regclass('auth.sessions'), 'aal'), (to_regclass('auth.sessions'), 'factor_id'),
         (to_regclass('auth.mfa_factors'), 'id'), (to_regclass('auth.mfa_factors'), 'user_id'), (to_regclass('auth.mfa_factors'), 'factor_type'),
-        (to_regclass('auth.mfa_factors'), 'status'), (to_regclass('auth.mfa_factors'), 'created_at'))) <> 9
+        (to_regclass('auth.mfa_factors'), 'status'), (to_regclass('auth.mfa_factors'), 'created_at'), (to_regclass('auth.mfa_factors'), 'friendly_name'))) <> 10
      or not has_table_privilege('auth.sessions', 'select') or not has_table_privilege('auth.mfa_factors', 'select')
      or row_security_active('auth.sessions') or row_security_active('auth.mfa_factors') then
     raise exception '2070: auth.sessions or auth.mfa_factors is not as this file reads it'; end if;
   for r in select * from (values
     ('public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', '0c5bfb659fcb6df18e16ef06f66ae511', '08899940fe41adebd00089b3016545c9'),
-    ('public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', '8803d6b54b40a3d1c67c35561f7ed8de', '5ec0ec42eda6be91888f064a43107882')) t(fn, pre, own) loop
+    ('public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', '8803d6b54b40a3d1c67c35561f7ed8de', '52fa4a3313efc954ec18af2d210042e5')) t(fn, pre, own) loop
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure(r.fn);
     if v_md5 is null or v_md5 not in (r.pre, r.own) then
       raise exception 'PIN: % is neither the body this file was written over nor its own (md5 %): another file moved it', r.fn, v_md5; end if;
@@ -88,6 +90,7 @@ create table if not exists public.hr_gm_lock (
   id         boolean     primary key default true check (id),
   tools_on   boolean     not null default false,
   factors    uuid[]      not null default '{}',
+  told       uuid[]      not null default '{}',   -- the authenticators the channel has heard of (2071's minute); opens nothing
   changed_at timestamptz not null default now()
 );
 insert into public.hr_gm_lock (id) values (true) on conflict (id) do nothing;
@@ -116,7 +119,8 @@ comment on table public.hr_gm_risky_verbs is '2070-gm-lock.sql: the Game Master 
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
   ('hr_gm_unlocks', 'user_id', 'fk', 'withheld', '{}', '{}', 'The Game Master''s unlocks. Security, never exported. Goes with the account by its foreign key.'),
   ('hr_gm_unlocks', 'session_id', 'none', 'no', '{}', '{}', 'A sign-in id. Names no account.'),
-  ('hr_gm_lock', 'factors', 'none', 'no', '{}', '{}', 'The authenticators that open the Game Master tools. Ids of factors, not of accounts.')
+  ('hr_gm_lock', 'factors', 'none', 'no', '{}', '{}', 'The authenticators that open the Game Master tools. Ids of factors, not of accounts.'),
+  ('hr_gm_lock', 'told', 'none', 'no', '{}', '{}', 'The authenticators the private channel has heard of. Ids of factors, not of accounts.')
 on conflict do nothing;
 
 -- ── §2 WHAT THE TOKEN SAYS ───────────────────────────────────────────────────
@@ -282,11 +286,22 @@ begin
   if p_answer->>'ok' = 'true' and v_risky then
     update public.hr_gm_unlocks set spent_at = greatest(spent_at, coalesce(public.hr_gm_code_at(p_actor), 0))
      where user_id = p_actor and session_id = public.hr_gm_session(p_actor); end if;
-  if p_answer->>'ok' = 'true' and (v_risky or p_verb in ('mute', 'unmute', 'stop', 'event_end', 'notice_end', 'find_end')) then
+  if p_answer->>'ok' = 'true' and (v_risky or p_verb in ('mute', 'unmute', 'stop', 'event_end', 'notice_end', 'find_end', 'report_close', 'grant_gold', 'grant_item', 'grant_level', 'bug_digest_set', 'bug_digest_run')) then
     perform hr_ops.gm_tell(p_verb || case when p_target is null then '' else coalesce(' on ' || public.hr_character_name(p_target, coalesce(p_slot, 0)), '') end || coalesce(': ' || p_reason, '')
                            || '. If that was not you, shut the tools off.');
   end if;
   return p_answer;
+end $fn$;
+
+-- Each authenticator by its name and when it was added, for the private channel. Its name is whatever was typed when it was set up: letters, digits, spaces and
+-- dashes only. Empty when the auth server can't be read, so no flip ever waits for it.
+create or replace function public.hr_gm_factor_words(p_ids uuid[])
+returns text language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  return coalesce((select string_agg('"' || coalesce(nullif(trim(left(regexp_replace(coalesce(f.friendly_name, ''), '[^[:alnum:] -]', '', 'g'), 40)), ''), 'no name') || '" added <t:'
+                                     || floor(extract(epoch from f.created_at))::bigint || ':f>', ', ' order by f.created_at, f.id)
+                     from auth.mfa_factors f where f.id = any (p_ids)), '');
+exception when others then return '';
 end $fn$;
 
 -- The switch and the list, however they were changed (the page's Shut Off, the dashboard, a migration): every session locks, and the channel hears.
@@ -302,7 +317,8 @@ begin
     new.changed_at := clock_timestamp();
     update public.hr_gm_unlocks set until_at = least(until_at, clock_timestamp()) where until_at > clock_timestamp();
     perform hr_ops.gm_tell(case when not new.tools_on then 'every tool is shut off.' else 'the tools are on. Authenticators that open them: '
-                           || cardinality(new.factors) || '. If that was not you, or is not how many you set up, shut the tools off.' end);
+                           || cardinality(new.factors) || '.' || coalesce(' ' || nullif(public.hr_gm_factor_words(new.factors), '') || '.', '')
+                           || ' If that was not you, or one is not yours, shut the tools off.' end);
   end if;
   return new;
 end $fn$;
@@ -394,7 +410,7 @@ begin
   end loop;
   foreach v in array array['public.hr_gm_claims()', 'public.hr_gm_code_at(uuid)', 'public.hr_gm_session(uuid)', 'public.hr_gm_code_fresh(uuid)', 'hr_ops.gm_tell(text)',
                            'public.hr_gm_known(uuid,text,uuid,integer,text)', 'public.hr_gm_open(uuid,text,uuid,integer,text,uuid)',
-                           'public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', 'public.hr_gm_lock_flip()',
+                           'public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', 'public.hr_gm_factor_words(uuid[])', 'public.hr_gm_lock_flip()',
                            'public.hr_gm_lock_state()', 'public.hr_gm_unlock()', 'public.hr_gm_relock()', 'public.hr_gm_shut_off()'] loop
     execute format('revoke all on function %s from public', v);
     foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
@@ -437,7 +453,7 @@ begin
     foreach f in array array['hr_gm_lock', 'hr_gm_unlocks', 'hr_gm_risky_verbs'] loop
       if has_table_privilege(v_role, 'public.' || f, 'select,insert,update,delete,truncate,references,trigger') then raise exception '2070 §6(a): % holds a privilege on %', v_role, f; end if;
     end loop;
-    foreach f in array array['hr_gm_session(uuid)', 'hr_gm_code_fresh(uuid)', 'hr_gm_known(uuid,text,uuid,integer,text)', 'hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', 'hr_gm_lock_flip()'] loop
+    foreach f in array array['hr_gm_session(uuid)', 'hr_gm_code_fresh(uuid)', 'hr_gm_factor_words(uuid[])', 'hr_gm_known(uuid,text,uuid,integer,text)', 'hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', 'hr_gm_lock_flip()'] loop
       if has_function_privilege(v_role, 'public.' || f, 'execute') then raise exception '2070 §6(a): % may call %', v_role, f; end if;
     end loop;
     foreach f in array array['hr_gm_lock_state()', 'hr_gm_unlock()', 'hr_gm_relock()', 'hr_gm_shut_off()'] loop

@@ -4,6 +4,7 @@
 -- STATUS: supabase/migration-notes/2060-gm-events.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1043-hearthrise.sql, 1326-player-reports.sql, 1369-party-guide.sql and
 --   1583-ground-weekends.sql, and after the live events' catalogue it runs beside (1915, or a later file of tools/gen-live-events.mjs).
+-- APPLY 2070-gm-lock.sql STRAIGHT AFTER THIS FILE, in the same sitting: the two are one step. This file says so when it is applied without it.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §7 self-check.
 -- Tyler 2026-12-24: an event controller on the GM account, "so i dont have to use you / tokens all the time".
 --
@@ -682,3 +683,7 @@ begin
   if exists (select 1 from public.hr_gm_accounts where user_id = c_gm) or exists (select 1 from public.hr_live_events where event_id = 'probe_2060') then
     raise exception '2060 §7: a probe row stayed'; end if;
 end $chk$;
+do $next$
+begin
+  if to_regprocedure('public.hr_gm_unlock()') is null then raise warning '2060: NOT FINISHED. Apply 2070-gm-lock.sql now, before anything else.'; end if;
+end $next$;

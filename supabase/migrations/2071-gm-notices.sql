@@ -104,6 +104,15 @@ on conflict (verb) do update set why = excluded.why;
 -- ── §2 WHAT PLAYERS READ ─────────────────────────────────────────────────────
 -- Up now: a notice until its minutes run out; a shutdown from a week before until six hours past its expected end; and for ten minutes, that one is
 -- canceled or over. The same for everyone, so the account and the slot are not read.
+-- Applied again after 2073-gm-return.sql, which restates it, this file leaves that body where it is.
+do $view$
+declare v_md5 text;
+begin
+  select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
+  if v_md5 = 'ac48cce1bfab90065371402b2f4edf89' then return; end if;
+  if v_md5 is not null and v_md5 <> '2471a99fdfb07d171475dcac289379a7' then
+    raise exception 'PIN: hr_notices_view is neither this file''s body nor 2073''s (md5 %): another file moved it', v_md5; end if;
+  execute $body$
 create or replace function public.hr_notices_view(p_user uuid, p_slot int)
 returns jsonb language sql stable security definer set search_path = public, pg_catalog as $fn$
   select jsonb_agg(jsonb_build_object('id', n.id, 'kind', n.kind, 'state', n.state, 'words', n.words, 'starts', n.starts_at,
@@ -114,7 +123,9 @@ returns jsonb language sql stable security definer set search_path = public, pg_
                       when x.state = 'on' then x.starts_at < now() + interval '7 days' and x.starts_at + make_interval(mins => x.minutes) > now() - interval '6 hours'
                       else x.kind = 'shutdown' and x.changed_at > now() - interval '10 minutes' end
            order by x.id desc limit 4) n
-$fn$;
+$fn$
+  $body$;
+end $view$;
 insert into public.hr_state_sections (key, fn, note) values
   ('notices', 'hr_notices_view', '2071-gm-notices.sql: what the Game Master announced and is still up: a shutdown with its times, a notice with its words (null when none)')
 on conflict (key) do update set fn = excluded.fn, note = excluded.note;
@@ -204,6 +215,22 @@ begin
   return v_n;
 exception when others then return 0;
 end $fn$;
+-- Each authenticator new on a Game Master's account is told once, by its name and when it was added, within the minute it is ready to use. One is heard of
+-- when the channel took the line (hr_gm_lock.told), so one set up while there is no channel is told when there is. Nothing here fails the minute's work.
+create or replace function public.hr_gm_factors_tell()
+returns int language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
+declare r record; v_n int := 0;
+begin
+  for r in select f.id from auth.mfa_factors f join public.hr_gm_accounts g on g.user_id = f.user_id join public.hr_gm_lock k on k.id
+            where f.status::text = 'verified' and not f.id = any (k.told) order by f.created_at, f.id limit 5 loop
+    if hr_ops.gm_tell('a new authenticator is on the account: ' || public.hr_gm_factor_words(array[r.id])
+                      || '. If that was not you, shut the tools off, remove it in the Supabase dashboard, then change the password.') is not null then
+      update public.hr_gm_lock set told = told || r.id where id;
+      v_n := v_n + 1; end if;
+  end loop;
+  return v_n;
+exception when others then return 0;
+end $fn$;
 create or replace function public.hr_gm_notices_tick(p_at timestamptz default clock_timestamp())
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare r record; v_mark int; v_n int := 0;
@@ -220,6 +247,7 @@ begin
   delete from public.hr_gm_notices where state <> 'on' and changed_at < p_at - interval '180 days';
   perform hr_ops.notice_relay();
   perform public.hr_gm_signins_tell(p_at);
+  perform public.hr_gm_factors_tell();
   return v_n;
 end $fn$;
 
@@ -356,7 +384,7 @@ do $grants$
 declare r record; f text;
 begin
   foreach f in array array['public.hr_notices_view(uuid,integer)', 'public.hr_gm_notice_post_text(text,timestamptz,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()',
-                           'public.hr_gm_notice_when(timestamptz)', 'public.hr_gm_notice_mark(interval)', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_notice_row(public.hr_gm_notices)',
+                           'public.hr_gm_notice_when(timestamptz)', 'public.hr_gm_notice_mark(interval)', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_factors_tell()', 'public.hr_gm_notice_row(public.hr_gm_notices)',
                            'public.hr_gm_notice_day_full(uuid)', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_list()',
                            'public.hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,boolean,uuid)', 'public.hr_gm_notice_move(bigint,timestamptz,integer,uuid)', 'public.hr_gm_notice_end(bigint,uuid)'] loop
     execute 'revoke execute on function ' || f || ' from public';
@@ -406,7 +434,7 @@ begin
     foreach f in array array['hr_gm_notices', 'hr_gm_notice_posts'] loop
       if has_table_privilege(v_role, 'public.' || f, 'select,insert,update,delete,truncate,references,trigger') then raise exception '2071 §7(a): % holds a privilege on %', v_role, f; end if;
     end loop;
-    foreach f in array array['public.hr_notices_view(uuid,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_row(public.hr_gm_notices)'] loop
+    foreach f in array array['public.hr_notices_view(uuid,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_factors_tell()', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_row(public.hr_gm_notices)'] loop
       if has_function_privilege(v_role, f, 'execute') then raise exception '2071 §7(a): % may call %', v_role, f; end if;
     end loop;
     foreach f in array array['hr_gm_notice_list()', 'hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,boolean,uuid)', 'hr_gm_notice_move(bigint,timestamptz,integer,uuid)', 'hr_gm_notice_end(bigint,uuid)'] loop

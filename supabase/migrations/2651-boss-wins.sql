@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2441-boss-wins.sql — THE BOSSES AN ACCOUNT HAS BEATEN, BY RISK (owner, 2026-12-23: "you learn the bosses secret for beating
+-- supabase/migrations/2651-boss-wins.sql — THE BOSSES AN ACCOUNT HAS BEATEN, BY RISK (owner, 2026-12-23: "you learn the bosses secret for beating
 -- it one time in easy, one time in steady and one time in bold").
 --
--- STATUS: supabase/migration-notes/2441-boss-wins.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/2651-boss-wins.sql.json (STAGED until the Coordinator applies it).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md, a read alone.
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). Before the engine that writes the rows, or after it: neither reads the other.
 --
@@ -21,7 +21,7 @@ create or replace function public.hr_boss_lore()
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_uid uuid := auth.uid();
 begin
-  -- BOSS-WINS (2441-boss-wins.sql): the caller's own heroes, each boss and Risk at the hero with the most.
+  -- BOSS-WINS (2651-boss-wins.sql): the caller's own heroes, each boss and Risk at the hero with the most.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   return jsonb_build_object('ok', true, 'wins', coalesce((
@@ -46,7 +46,7 @@ begin
 end $grants$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_boss_lore' and identity_args = '';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_boss_lore', '', 'authenticated', 'added 2441-boss-wins: the caller''s own boss wins by Risk; a read, on the hunt gate');
+  ('hr_boss_lore', '', 'authenticated', 'added 2651-boss-wins: the caller''s own boss wins by Risk; a read, on the hunt gate');
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), executed and rolled back ───────────────────
 -- (a) the read takes each boss and Risk at the hero with the most, never the sum, and reads no other counter; (b) nothing of another account's;

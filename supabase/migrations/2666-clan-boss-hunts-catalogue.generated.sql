@@ -13,7 +13,7 @@
 -- THE BURNING TOWER (lane/c-tower-climb, 2026-11-15): its hunt joins with no spawn row, and only once its one door stands (the check below).
 -- THE UNMARKED CATACOMBS' WINGS (lane/c-catacombs, 2026-11-18): the descent's two run hunts join the same way, once hr_catacomb_start stands.
 -- THE WORLD BOSS'S ROOM (2026-12-22): his one door is hr_world_boss_enter, so it joins with no spawn row too. 
--- THE CLAN BOSS'S ROOM (2026-12-24): his one door is hr_clan_boss_enter, so it joins with no spawn row as well. ORDER: right AFTER 2455-clan-boss.sql (1562 is long before it).
+-- THE CLAN BOSS'S ROOM (2026-12-24): his one door is hr_clan_boss_enter, so it joins with no spawn row as well. ORDER: right AFTER 2665-clan-boss.sql (1562 is long before it).
 -- ════════════════════════════════════════════════════════════════════════
 
 do $$
@@ -31,7 +31,7 @@ begin
      or strpos(coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_admit(uuid,integer,text)')), ''), 'world_boss_only') = 0
      or to_regprocedure('public.hr_clan_boss_enter(integer,uuid)') is null
      or strpos((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_admit(uuid,integer,text)')), 'clan_boss_only') = 0 then
-    raise exception 'PRECONDITION: apply 1562-world-boss.sql and 2455-clan-boss.sql first: an event room joins hr_hunts only once its one door stands'; end if;
+    raise exception 'PRECONDITION: apply 1562-world-boss.sql and 2665-clan-boss.sql first: an event room joins hr_hunts only once its one door stands'; end if;
 end $$;
 
 create table if not exists public.hr_hunts (

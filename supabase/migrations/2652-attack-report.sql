@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2442-attack-report.sql — THE HUNT REPORT COUNTS THE ATTACKS A PARTY MET AND THE ONES IT COUNTERED (owner, 2026-12-23).
+-- supabase/migrations/2652-attack-report.sql — THE HUNT REPORT COUNTS THE ATTACKS A PARTY MET AND THE ONES IT COUNTERED (owner, 2026-12-23).
 --
--- STATUS: supabase/migration-notes/2442-attack-report.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/2652-attack-report.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 1929-depth-limit.sql, the last writer of both bodies. BEFORE THE EDGE
 -- THAT SENDS THE KEYS: hr_hunt_report_ok refuses a key it does not know, and a refused report refuses the window's settle.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -96,7 +96,7 @@ begin
            or jsonb_typeof(v_v->'at') is distinct from 'number' or (v_v->>'at') !~ '^[0-9]{1,14}$'
            or jsonb_typeof(v_v->'from') is distinct from 'number' or (v_v->>'from') !~ '^[0-9]{1,4}$' then return false; end if;
         if (v_v->>'from')::int > (p->>'deep')::int then return false; end if;
-      when 'heal', 'took', 'attacks', 'countered' then  -- ATTACK-REPORT (2442-attack-report.sql): the last two as `heal`
+      when 'heal', 'took', 'attacks', 'countered' then  -- ATTACK-REPORT (2652-attack-report.sql): the last two as `heal`
         -- THE LEDGER (19-power-ledger L7, folded in while staged): the company's healing by source { id: n } (at most 16) and damage taken by
         -- seat { one digit: n } (at most 10), whole numbers of at most 12 digits
         if jsonb_typeof(v_v) <> 'object' then return false; end if;
@@ -224,7 +224,7 @@ begin
           from jsonb_each(case when jsonb_typeof(b->'sup') = 'object' then b->'sup' else '{}'::jsonb end)) u
       group by k order by min(o), k limit 32) f;
   end if;
-  -- ATTACK-REPORT (2442-attack-report.sql): `attacks` and `countered` added key by key as `heal`, read only when a side has the key
+  -- ATTACK-REPORT (2652-attack-report.sql): `attacks` and `countered` added key by key as `heal`, read only when a side has the key
   foreach v_k in array array['attacks', 'countered'] loop
     continue when jsonb_typeof(a->v_k) is distinct from 'object' and jsonb_typeof(b->v_k) is distinct from 'object';
     select jsonb_object_agg(k, v) into v_inner from (
@@ -256,21 +256,21 @@ do $$
 declare v jsonb; r record;
 begin
   if not public.hr_hunt_report_ok('{"attacks": {"tail_lash": 3, "roost": 12}, "countered": {"roost": 5}, "heal": {"mend": 9}, "took": {"0": 4}}'::jsonb) then
-    raise exception '2442 CHECK(a): a report with both maps was refused'; end if;
+    raise exception '2652 CHECK(a): a report with both maps was refused'; end if;
   for r in select x.p from (values ('{"attacks": {"Roost!": 1}}'::jsonb), ('{"attacks": {"roost": -1}}'), ('{"countered": {"roost": "1"}}'), ('{"countered": [1]}'),
       ('{"attacks": {"roost": 1.5}}'), ('{"took": {"roost": 1}}'), ('{"attacked": {"roost": 1}}'),
       ((select jsonb_build_object('attacks', jsonb_object_agg('a' || i, 1)) from generate_series(1, 17) i))) x(p) loop
-    if public.hr_hunt_report_ok(r.p) then raise exception '2442 CHECK(a): % was accepted', r.p; end if;
+    if public.hr_hunt_report_ok(r.p) then raise exception '2652 CHECK(a): % was accepted', r.p; end if;
   end loop;
   v := public.hr_hunt_report_add('{"attacks": {"roost": 3, "feed": 1}, "close": 2}'::jsonb, '{"attacks": {"roost": 2, "venom": 4}, "countered": {"roost": 1}, "close": 1}'::jsonb);
-  if v is distinct from '{"attacks": {"roost": 5, "feed": 1, "venom": 4}, "countered": {"roost": 1}, "close": 3}'::jsonb then raise exception '2442 CHECK(b): the fold is %', v; end if;
-  if not public.hr_hunt_report_ok(v) then raise exception '2442 CHECK(b): the fold is no report'; end if;
+  if v is distinct from '{"attacks": {"roost": 5, "feed": 1, "venom": 4}, "countered": {"roost": 1}, "close": 3}'::jsonb then raise exception '2652 CHECK(b): the fold is %', v; end if;
+  if not public.hr_hunt_report_ok(v) then raise exception '2652 CHECK(b): the fold is no report'; end if;
   v := public.hr_hunt_report_add('{"heal": {"mend": 3}, "close": 2}'::jsonb, '{"heal": {"mend": 2}, "took": {"1": 7}}'::jsonb);
-  if v is distinct from '{"heal": {"mend": 5}, "took": {"1": 7}, "close": 2}'::jsonb then raise exception '2442 CHECK(c): a report without them folds as %', v; end if;
+  if v is distinct from '{"heal": {"mend": 5}, "took": {"1": 7}, "close": 2}'::jsonb then raise exception '2652 CHECK(c): a report without them folds as %', v; end if;
   v := public.hr_hunt_report_add('{"attacks": {}, "close": 1}'::jsonb, '{"close": 1}'::jsonb);
-  if v is distinct from '{"attacks": {}, "close": 2}'::jsonb then raise exception '2442 CHECK(b): an empty map folds as %', v; end if;
+  if v is distinct from '{"attacks": {}, "close": 2}'::jsonb then raise exception '2652 CHECK(b): an empty map folds as %', v; end if;
   for r in select x.role, x.fn from (values ('anon', 'public.hr_hunt_report_ok(jsonb)'), ('authenticated', 'public.hr_hunt_report_ok(jsonb)'),
       ('anon', 'public.hr_hunt_report_add(jsonb,jsonb)'), ('authenticated', 'public.hr_hunt_report_add(jsonb,jsonb)')) x(role, fn) loop
-    if has_function_privilege(r.role, r.fn, 'execute') then raise exception '2442 CHECK(d): % can run %', r.role, r.fn; end if;
+    if has_function_privilege(r.role, r.fn, 'execute') then raise exception '2652 CHECK(d): % can run %', r.role, r.fn; end if;
   end loop;
 end $$;

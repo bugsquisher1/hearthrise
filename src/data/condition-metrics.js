@@ -139,10 +139,10 @@ export const METRICS = Object.freeze([
      three about an enemy AIM (`aims`): the slot goes to that enemy first, whoever the hero is fighting (conditions.js foeWhere), and is
      never held back while there is none. MEASURED (Sewer, Level 8): held back, a saved Rend or Crack Plate cost its own damage, 8 to 13%
      less XP than never answering, so working the attack out was punished; aimed, 5% more. A stop rule has nothing to aim */
-  Object.freeze({ id: 'enemy_hiding', say: 'it is ready, first on a hiding enemy', tip: 'First on a hiding enemy', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
-  Object.freeze({ id: 'enemy_in_shell', say: 'it is ready, first on an enemy with a hardened shell', tip: 'First on an enemy with a hardened shell', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
-  Object.freeze({ id: 'enemy_healing', say: 'it is ready, first on an enemy healing itself', tip: 'First on an enemy healing itself', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
-  Object.freeze({ id: 'party_poisoned', say: 'the party is poisoned', tip: 'Party poisoned', value: 'bool', ops: Object.freeze(['eq']), attack: true }),
+  Object.freeze({ id: 'enemy_hiding', say: 'it is ready, first on a hiding enemy', tip: 'Ready, first on an enemy that is hiding', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
+  Object.freeze({ id: 'enemy_in_shell', say: 'it is ready, first on an enemy with a hardened shell', tip: 'Ready, first on an enemy whose shell is hardened', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
+  Object.freeze({ id: 'enemy_healing', say: 'it is ready, first on an enemy healing itself', tip: 'Ready, first on an enemy that is healing itself', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
+  Object.freeze({ id: 'party_poisoned', say: 'the party is poisoned', tip: 'Party is poisoned', value: 'bool', ops: Object.freeze(['eq']), attack: true }),
   /* the stacks of one stacking status on the hero's own target: "your target has at least 3 Bleed stacks" */
   Object.freeze({ id: 'target_stacks', say: 'your target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
     range: Object.freeze([0, STACK_MAX]), subject: STACKS }),

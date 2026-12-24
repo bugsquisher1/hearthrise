@@ -1,11 +1,11 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2455-clan-boss.sql — THE CLAN BOSS: ONE HEALTH BAR A WHOLE CLAN EMPTIES FROM EACH MEMBER'S OWN PARTY, THEN SHARES HIS SPOILS
+-- supabase/migrations/2665-clan-boss.sql — THE CLAN BOSS: ONE HEALTH BAR A WHOLE CLAN EMPTIES FROM EACH MEMBER'S OWN PARTY, THEN SHARES HIS SPOILS
 --   (claude/project-thread-efeqls, 2026-12-24; owner 2026-12-24 "Clan Boss with shared loot"; src/data/clan-boss.js).
 --
--- STATUS: supabase/migration-notes/2455-clan-boss.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/2665-clan-boss.sql.json (STAGED until the Coordinator applies it).
 -- RESTATEMENT-DEBT-ACK: each splice is one exact line over an md5-pinned image of the body; hr_hunt_apply_instance pays gold, and restating it here would drop whatever a lane ahead of this one adds to it
--- ORDER: after 1929 and 1947 (the images of three of the bodies it splices), 2451 (his room), 2452 (his mode) and 2453 (his Danger row), 1801 (home_at runs the after-hunt choice) and 2442 (attack counts in a
---   settle); before 2456 (his room joins hr_hunts). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
+-- ORDER: after 1929 and 1947 (the images of three of the bodies it splices), 2661 (his room), 2662 (his mode) and 2663 (his Danger row), 1801 (home_at runs the after-hunt choice) and 2652 (attack counts in a
+--   settle); before 2666 (his room joins hr_hunts). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- EDGE: before or after this file. The engine that reads `broken_attacks` goes before the switch opens.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
@@ -56,9 +56,9 @@ do $mig$
 begin
   if not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'hr_hunt_instance_read' and strpos(p.prosrc, 'DEPTH-LIMIT (1929-depth-limit.sql)') > 0) then
     raise exception 'PRECONDITION: 1929 first (Risk and Depth in the bodies this file splices)'; end if;
-  if not exists (select 1 from public.hr_ground_session_modes where hunt_id = 'great_drain' and mode_id = 'clan_boss') then raise exception 'PRECONDITION: 2452 first (his mode)'; end if;
-  if not exists (select 1 from public.hr_danger_grounds where hunt_id = 'great_drain') then raise exception 'PRECONDITION: 2453 first (his Danger row)'; end if;
-  if not exists (select 1 from public.hr_hunt_grounds where hunt_id = 'great_drain') then raise exception 'PRECONDITION: 2451 first (his room)'; end if;
+  if not exists (select 1 from public.hr_ground_session_modes where hunt_id = 'great_drain' and mode_id = 'clan_boss') then raise exception 'PRECONDITION: 2662 first (his mode)'; end if;
+  if not exists (select 1 from public.hr_danger_grounds where hunt_id = 'great_drain') then raise exception 'PRECONDITION: 2663 first (his Danger row)'; end if;
+  if not exists (select 1 from public.hr_hunt_grounds where hunt_id = 'great_drain') then raise exception 'PRECONDITION: 2661 first (his room)'; end if;
   if to_regclass('public.hr_world_boss_hunts') is null or to_regprocedure('public.hr_clan_notice(uuid,text,text)') is null
      or to_regclass('public.hr_cache_traits') is null or to_regclass('public.hr_signature_drops') is null then
     raise exception 'PRECONDITION: 1438 (ground caches), 1572 (clan lines) and 1796 (home_at) first'; end if;
@@ -182,13 +182,13 @@ begin
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
   end loop;
 end $mig$;
-comment on table public.hr_clan_boss_rule is '2455-clan-boss.sql: the clan boss''s numbers (src/data/clan-boss.js, danger.js EVENT_GROUNDS). One row. Names no player.';
-comment on table public.hr_clan_boss_attacks is '2455-clan-boss.sql: his attacks, each one''s Counter and how often a full party''s share must counter it to Break it (src/data/clan-boss.js, foe-attacks.js). Names no player.';
-comment on table public.hr_clan_boss_fights is '2455-clan-boss.sql: one clan''s fight of one week: his Health, what is Broken, when he fell and when the claims end. It outlives the clan, for its members'' one fight a week and their Spoils.';
-comment on table public.hr_clan_boss_fighters is '2455-clan-boss.sql: what one account put in to one fight (thousandths of a point), its time, its countered attacks and the caches it took.';
-comment on table public.hr_clan_boss_spoils is '2455-clan-boss.sql: the pieces a fall left, and who won each.';
-comment on table public.hr_clan_boss_claims is '2455-clan-boss.sql: the one piece an account claimed of a fight, and its roll.';
-comment on table public.hr_clan_boss_luck is '2455-clan-boss.sql: what an account adds to its next roll, 20 for each one lost since it last won.';
+comment on table public.hr_clan_boss_rule is '2665-clan-boss.sql: the clan boss''s numbers (src/data/clan-boss.js, danger.js EVENT_GROUNDS). One row. Names no player.';
+comment on table public.hr_clan_boss_attacks is '2665-clan-boss.sql: his attacks, each one''s Counter and how often a full party''s share must counter it to Break it (src/data/clan-boss.js, foe-attacks.js). Names no player.';
+comment on table public.hr_clan_boss_fights is '2665-clan-boss.sql: one clan''s fight of one week: his Health, what is Broken, when he fell and when the claims end. It outlives the clan, for its members'' one fight a week and their Spoils.';
+comment on table public.hr_clan_boss_fighters is '2665-clan-boss.sql: what one account put in to one fight (thousandths of a point), its time, its countered attacks and the caches it took.';
+comment on table public.hr_clan_boss_spoils is '2665-clan-boss.sql: the pieces a fall left, and who won each.';
+comment on table public.hr_clan_boss_claims is '2665-clan-boss.sql: the one piece an account claimed of a fight, and its roll.';
+comment on table public.hr_clan_boss_luck is '2665-clan-boss.sql: what an account adds to its next roll, 20 for each one lost since it last won.';
 
 insert into public.hr_clan_boss_rule (id, switch_id, hunt_id, mode_id, monster_id, of_monster, min_level, hours, join_close_hours, hour_points, fall_points, hours_each, weigh_minutes, party_full,
     cap_hours, reward_hours, claim_falls, spoils_of, spoils_per, hero_first, hero_next, claim_hours, roll_max, luck_each, signature_one_in, ref_step, ref_level, level_steps) values
@@ -203,7 +203,7 @@ delete from public.hr_clan_boss_attacks;
 insert into public.hr_clan_boss_attacks (attack_id, ord, counter, risk, break_each, every_ms) values
   ('drain_ambush', 1, 'hunters_mark', 'careful', 150, 25000), ('sewer_fever', 2, 'clear_spring', 'steady', 150, 25000), ('crushing_lash', 3, 'stand_fast', 'bold', 250, 14000);
 insert into public.hr_feature_switches (switch_id, scope, note) values
-  ('clan_boss', 'off', '2455-clan-boss.sql: who the Clan Boss (the Rat King in the Great Drain, src/data/clan-boss.js) is open to. Off until the owner has played it.')
+  ('clan_boss', 'off', '2665-clan-boss.sql: who the Clan Boss (the Rat King in the Great Drain, src/data/clan-boss.js) is open to. Off until the owner has played it.')
   on conflict (switch_id) do nothing;
 
 /* What an account's deletion and its data export do with them (1322-account-privacy.sql). */
@@ -253,7 +253,7 @@ $fn$;
 create or replace function public.hr_clan_boss_say(p_clan uuid, p_from text, p_body text)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   if p_clan is not null then perform public.hr_clan_notice(p_clan, p_from, p_body); end if;
 end $fn$;
 
@@ -261,7 +261,7 @@ end $fn$;
 create or replace function public.hr_clan_boss_alert(p_what text, p_id uuid, p_state text, p_why text)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   insert into public.maintenance_alerts (source, ref, severity, message, detail)
     values ('cron', 'clan-boss:' || p_what || ':' || p_id || ':' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD'), 'critical', 'the Clan Boss tick could not finish a ' || p_what,
             jsonb_build_object('id', p_id, 'sqlstate', p_state, 'why', left(p_why, 300))) on conflict (ref) do nothing;
@@ -279,7 +279,7 @@ create or replace function public.hr_clan_boss_credit(p_world text, p_start_step
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare r public.hr_clan_boss_rule%rowtype; x record; v_m record; v_step int; v_ms bigint; v_left bigint; v_to timestamptz; v_max bigint; v_counts jsonb;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   select * into r from public.hr_clan_boss_rule q where q.id;
   v_step := coalesce((public.hr_danger_world(p_world)->>'step')::int, p_start_step);
   if v_step is null then return; end if;
@@ -327,7 +327,7 @@ create or replace function public.hr_clan_boss_lay(p_fight uuid, p_size bigint)
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare r public.hr_clan_boss_rule%rowtype; v_lv int[]; v_n int; v_i int; v_c record; v_s public.hr_signature_drops%rowtype; v_two text; v_rank int; v_paid bigint; v_in record;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   select * into r from public.hr_clan_boss_rule q where q.id;
   -- thousandths of a hero: what the points past his Health pay for, and what the claimers brought, first heroes apart
   select greatest(0, coalesce(sum(q.milli + q.late_milli), 0)::bigint / 1000 - p_size) * 1000 * r.party_full / (r.hours_each * r.hour_points) into v_paid from public.hr_clan_boss_fighters q where q.fight_id = p_fight;
@@ -382,7 +382,7 @@ create or replace function public.hr_clan_boss_resolve(p_fight uuid)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare r public.hr_clan_boss_rule%rowtype; f public.hr_clan_boss_fights%rowtype; s record; h record; v_w uuid; v_roll int; v_id uuid; v_name text;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   select * into r from public.hr_clan_boss_rule q where q.id;
   select * into f from public.hr_clan_boss_fights q where q.id = p_fight;
   insert into public.hr_clan_boss_claims (fight_id, user_id, n, auto)
@@ -428,7 +428,7 @@ declare
   r public.hr_clan_boss_rule%rowtype; f public.hr_clan_boss_fights%rowtype; s record; a record; v_home int := 0; v_done int := 0; v_sum bigint; v_weight bigint; v_n int;
   v_counts jsonb; v_board jsonb; v_by text; v_left int; v_shut boolean;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   -- nothing to do is no fight open AND nobody in his room: a fight that closed as it fell short of a piece still has its hunts to send home
   if not exists (select 1 from public.hr_clan_boss_fights q where q.closed_at is null)
      and not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select q.hunt_id from public.hr_clan_boss_rule q where q.id) and h.ended_at is null and h.leave_at is null and h.change_at is null) then
@@ -520,7 +520,7 @@ begin
     -- (a) HIS ROOM HAS ONE DOOR
     ('public.hr_hunt_admit(uuid,integer,text)', '7de9040226d348c9d73914c30fb7328d',
      $o$  select training into v_training from public.hr_hunt_travel where hunt_id = p_hunt;$o$,
-     $n$  -- CLAN-BOSS (2455-clan-boss.sql): the Great Drain has one door, hr_clan_boss_enter, which proves the clan, the fight and every hero's Level.
+     $n$  -- CLAN-BOSS (2665-clan-boss.sql): the Great Drain has one door, hr_clan_boss_enter, which proves the clan, the fight and every hero's Level.
   if exists (select 1 from public.hr_clan_boss_rule r where r.hunt_id = p_hunt) then
     if current_setting('hr.clan_boss', true) is distinct from p_hunt then
       return jsonb_build_object('ok', false, 'error', 'clan_boss_only', 'hunt', p_hunt); end if;
@@ -530,7 +530,7 @@ begin
     -- (b) WHERE HE OPENS, as the world boss does
     ('public.hr_danger_freeze()', '368383f481ad488fdd4120ede2ce5eb9 9ee35286d2fdb3698843d82ce3152c56',
      $o$  -- DEPTH-LIMIT (1929-depth-limit.sql): frozen with the Risk,$o$,
-     $n$  -- CLAN-BOSS (2455-clan-boss.sql): the same for his room.
+     $n$  -- CLAN-BOSS (2665-clan-boss.sql): the same for his room.
   if v_i.session_mode = 'clan_boss' then
     v_start := greatest(v_start, coalesce(v_floor, 0), coalesce((select public.hr_clan_boss_called(max(public.hr_level_of(s.user_id, s.slot)))
                  from (select m.user_id, m.slot from public.hunt_party_members m where m.party_id = new.instance_id
@@ -540,7 +540,7 @@ begin
     -- (c) THE CREDIT, after every member landed, in the settle's own transaction
     ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', 'f72de7d9b61db5137b71c6df9431c481',
      $o$    -- (4d) STORAGE-RESTOCK (1176-hunt-restock-storage.sql): THE SETTLE'S RESTOCK,$o$,
-     $n$    -- CLAN-BOSS (2455-clan-boss.sql): his room's falls, hours and countered attacks go to the account's own row. Every other hunt: a comparison.
+     $n$    -- CLAN-BOSS (2665-clan-boss.sql): his room's falls, hours and countered attacks go to the account's own row. Every other hunt: a comparison.
     if v_i.session_mode = 'clan_boss' then
       v_cur := null;
       perform public.hr_clan_boss_credit(v_i.world, v_i.danger, v_i.settled_to, v_to, p_members);
@@ -550,10 +550,10 @@ begin
     ('public.hr_hunt_instance_read(uuid,integer)', '5cd6c8654a984aeaa08d73a443f66da6 d7547ec074742a9aa73a279570062a37',
      $o$      'tower_floor', public.hr_tower_floor_of(v_i.id),$o$,
      $n$      'tower_floor', public.hr_tower_floor_of(v_i.id),
-      -- CLAN-BOSS (2455-clan-boss.sql): the attacks this clan has Broken, null on every other ground: the engine leaves them out.
+      -- CLAN-BOSS (2665-clan-boss.sql): the attacks this clan has Broken, null on every other ground: the engine leaves them out.
       'broken_attacks', case when v_i.session_mode = 'clan_boss' then public.hr_clan_boss_broken(p_user) end,$n$)) t(fn, pre, was, now) loop
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
-    continue when strpos(v_def, 'CLAN-BOSS (2455-clan-boss.sql)') > 0;
+    continue when strpos(v_def, 'CLAN-BOSS (2665-clan-boss.sql)') > 0;
     if md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g')) <> all (string_to_array(v_r.pre, ' ')) then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', v_r.fn, v_r.pre,
         md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g')); end if;
@@ -569,7 +569,7 @@ create or replace function public.hr_clan_boss_begin(p_verb text, p_slot int, p_
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_uid uuid := auth.uid(); v_r jsonb;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection(p_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
   if p_idem is null then return public.hr_note_rejection(p_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
@@ -588,7 +588,7 @@ end $fn$;
 create or replace function public.hr_clan_boss_done(p_verb text, p_slot int, p_idem uuid, p_out jsonb)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql)
+  -- CLAN-BOSS (2665-clan-boss.sql)
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at) values (auth.uid(), p_idem, p_slot, p_verb, p_out, now()) on conflict (user_id, intent_id) do nothing;
   return public.hr_state_of(auth.uid(), p_slot) || p_out;
 end $fn$;
@@ -597,7 +597,7 @@ create or replace function public.hr_clan_boss_call(p_slot int, p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_verb constant text := 'clan_boss_call'; v_uid uuid := auth.uid(); v_r jsonb; r public.hr_clan_boss_rule%rowtype; m public.clan_members%rowtype; v_id uuid; v_no text;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql §4): one fight a clan a week, by its leader or an officer.
+  -- CLAN-BOSS (2665-clan-boss.sql §4): one fight a clan a week, by its leader or an officer.
   if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
@@ -622,7 +622,7 @@ declare
   v_uid uuid := auth.uid(); r public.hr_clan_boss_rule%rowtype; m public.clan_members%rowtype; f public.hr_clan_boss_fights%rowtype; x public.hr_clan_boss_fighters%rowtype;
   v_r jsonb; v_no jsonb; v_party uuid; v_who text; v_lv int; v_n int;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql §4): THE DOOR. Contract and refusals: this file's header.
+  -- CLAN-BOSS (2665-clan-boss.sql §4): THE DOOR. Contract and refusals: this file's header.
   if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
@@ -687,7 +687,7 @@ create or replace function public.hr_clan_boss_claim(p_slot int, p_piece int, p_
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_verb constant text := 'clan_boss_claim'; v_uid uuid := auth.uid(); v_r jsonb; r public.hr_clan_boss_rule%rowtype; f public.hr_clan_boss_fights%rowtype; x public.hr_clan_boss_fighters%rowtype;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql §4): one piece an account, changed, or passed on, until the claims end.
+  -- CLAN-BOSS (2665-clan-boss.sql §4): one piece an account, changed, or passed on, until the claims end.
   if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
@@ -712,7 +712,7 @@ create or replace function public.hr_clan_boss_collect(p_slot int, p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_verb constant text := 'clan_boss_collect'; v_uid uuid := auth.uid(); v_r jsonb; r public.hr_clan_boss_rule%rowtype; x public.hr_clan_boss_fighters%rowtype; v_due int; v_item text;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql §4): the sealed caches the oldest fight still owes, into Storage, all or none.
+  -- CLAN-BOSS (2665-clan-boss.sql §4): the sealed caches the oldest fight still owes, into Storage, all or none.
   if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
@@ -734,7 +734,7 @@ create or replace function public.hr_clan_boss_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare r public.hr_clan_boss_rule%rowtype; m public.clan_members%rowtype; f public.hr_clan_boss_fights%rowtype; x public.hr_clan_boss_fighters%rowtype; v_heroes numeric; v_mine boolean;
 begin
-  -- CLAN-BOSS (2455-clan-boss.sql): null while the switch is off for the account. The fight shown: the clan's open one, else the last one the account fought
+  -- CLAN-BOSS (2665-clan-boss.sql): null while the switch is off for the account. The fight shown: the clan's open one, else the last one the account fought
   -- in, else the clan's last. An attack's Counter is named only once the clan has Broken it or the account has learned it (hr_boss_lore's own rows).
   select * into r from public.hr_clan_boss_rule q where q.id and public.hr_feature_on(q.switch_id, p_user);
   if not found then return null; end if;
@@ -770,7 +770,7 @@ begin
                left join public.hr_world_boss_hunts h on h.user_id = p_user and h.session_id = l.id where l.hunt_id = r.hunt_id));
 end $fn$;
 insert into public.hr_state_sections (key, fn, note) values
-  ('clan_boss', 'hr_clan_boss_view', '2455-clan-boss.sql: the clan''s Rat King: his Health, what is Broken, who fought, the Spoils and the account''s claim; null while clan_boss is off')
+  ('clan_boss', 'hr_clan_boss_view', '2665-clan-boss.sql: the clan''s Rat King: his Health, what is Broken, who fought, the Spoils and the account''s claim; null while clan_boss is off')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 -- ── §5 THE CRON ROW AND THE GRANTS ───────────────────────────────────────────
@@ -796,10 +796,10 @@ grant execute on function public.hr_clan_boss_claim(int, int, uuid) to authentic
 grant execute on function public.hr_clan_boss_collect(int, uuid) to authenticated;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname like 'hr\_clan\_boss\_%';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_clan_boss_call', 'p_slot integer, p_idem uuid', 'authenticated', 'added 2455-clan-boss.sql: a leader or officer opens the clan''s one fight of the week, behind clan_boss; no value moves'),
-  ('hr_clan_boss_enter', 'p_slot integer, p_idem uuid', 'authenticated', 'added 2455-clan-boss.sql: sends the caller''s own heroes to the clan''s open fight; no value moves'),
-  ('hr_clan_boss_claim', 'p_slot integer, p_piece integer, p_idem uuid', 'authenticated', 'added 2455-clan-boss.sql: claims, changes or withdraws one piece of a fallen boss''s Spoils; the tick rolls and pays'),
-  ('hr_clan_boss_collect', 'p_slot integer, p_idem uuid', 'authenticated', 'added 2455-clan-boss.sql: pays the sealed caches the caller''s own hours earned, once each, to Storage; journalled');
+  ('hr_clan_boss_call', 'p_slot integer, p_idem uuid', 'authenticated', 'added 2665-clan-boss.sql: a leader or officer opens the clan''s one fight of the week, behind clan_boss; no value moves'),
+  ('hr_clan_boss_enter', 'p_slot integer, p_idem uuid', 'authenticated', 'added 2665-clan-boss.sql: sends the caller''s own heroes to the clan''s open fight; no value moves'),
+  ('hr_clan_boss_claim', 'p_slot integer, p_piece integer, p_idem uuid', 'authenticated', 'added 2665-clan-boss.sql: claims, changes or withdraws one piece of a fallen boss''s Spoils; the tick rolls and pays'),
+  ('hr_clan_boss_collect', 'p_slot integer, p_idem uuid', 'authenticated', 'added 2665-clan-boss.sql: pays the sealed caches the caller''s own hours earned, once each, to Storage; journalled');
 
 -- ── §6 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ───────
 -- (a) no client role reaches a table or an internal function; the four verbs are the signed-in player's; the section stands and the switch is off

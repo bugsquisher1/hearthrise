@@ -24,6 +24,10 @@ export const CONFIGURE_TEXT = Object.freeze({
   test_target_hp_pct: 'Target Health',
   test_target_marked: 'Target Is Marked',
   test_target_winding_up: 'Target Is Winding Up',
+  test_enemy_hiding: 'Enemy Is Hiding',
+  test_enemy_in_shell: 'Enemy Shell Is Hardened',
+  test_enemy_healing: 'Enemy Is Healing Itself',
+  test_party_poisoned: 'Party Is Poisoned',
   test_target_stacks: 'Target Stacks',
   test_last_move: 'Last Ability',
   /* HOW IT IS COMPARED: a percent, a count, an effect, the last ability */

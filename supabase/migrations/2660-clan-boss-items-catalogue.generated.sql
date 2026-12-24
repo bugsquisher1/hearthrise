@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: db54e61dbe7693a473217c89a183d14695c600c9afaf2c9301a8ab472b666166
+--   catalogue digest: 2725363e4679347b3cd0d108c6d8645ef78479ff56f1543307f08672a8cddefa
 --   rows: 1618 items (27 untradeable) ·
 --         1271 item-slot pairs · 14 equip slots ·
 --         4 skills · 9 crops · 226 activities ·
@@ -2255,7 +2255,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('void_essence','Void Essence',false,null,3000,null,null,null,false,null,false),
   ('voidwoven_sigil','Voidwoven Sigil',true,'trophy',5000,null,null,null,false,null,false),
   ('war_crown','War Crown',true,null,2500,null,null,null,false,null,false),
-  ('warband_bulwark','Warband Bulwark',true,'armor',1200,'level',30,null,false,null,false),
+  ('warband_bulwark','Warband Cloak',true,'armor',1200,'level',30,null,false,null,false),
   ('warboss_standard','Warboss Standard',true,'trophy',1200,null,null,null,false,null,false),
   ('warden_seal','Warden''s Seal',true,null,4400,null,null,null,false,null,false),
   ('warlock_belt','Warlock Sash',true,'armor',840,'level',50,null,false,'light',false),
@@ -4753,7 +4753,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, 'db54e61dbe7693a473217c89a183d14695c600c9afaf2c9301a8ab472b666166', now())
+  values (true, '2725363e4679347b3cd0d108c6d8645ef78479ff56f1543307f08672a8cddefa', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4787,8 +4787,8 @@ begin
   if v_n <> 1618 then raise exception 'hr_items has % rows, generator emitted 1618', v_n; end if;
   -- THE NAMES (2026-11-11): every landed display name is the source's, byte for byte (ids unchanged, the count above).
   -- A rename that reaches the client but not hr_items, or an old name a re-apply leaves behind, fails here.
-  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> 'f2aff599d645facd45bca05835414755' then
-    raise exception 'hr_items names differ from src/data (expected digest f2aff599d645facd45bca05835414755)';
+  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> '55181da795710a79b395ff15b606f049' then
+    raise exception 'hr_items names differ from src/data (expected digest 55181da795710a79b395ff15b606f049)';
   end if;
   -- SMALL CALLS (2026-11-11): the row this file exists for, pinned to the source row's value (never hand-typed). The Cook Wolf Meat
   -- bench row's pin left with the bench (lane/bench-cut-server, 09 4.17): a pin on a bench row would die when the data lane cuts it.
@@ -5001,7 +5001,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest db54e61dbe7693a473217c89a183d14695c600c9afaf2c9301a8ab472b666166',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 2725363e4679347b3cd0d108c6d8645ef78479ff56f1543307f08672a8cddefa',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

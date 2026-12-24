@@ -1,18 +1,18 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2440-attack-conditions.sql — FOUR ACTION-BAR CONDITIONS FOR THE ATTACKS WITH A COUNTER (owner, 2026-12-23: boss mechanics
+-- supabase/migrations/2650-attack-conditions.sql — FOUR ACTION-BAR CONDITIONS FOR THE ATTACKS WITH A COUNTER (owner, 2026-12-23: boss mechanics
 -- to figure out).
 --
--- STATUS: supabase/migration-notes/2440-attack-conditions.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/2650-attack-conditions.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). It runs after every file on its base, and after any other full replace of the
 -- metric rows: re-derive the block from the merged registry (below) when a lane between them changed it.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- hr_hunt_condition_metrics  ⟦metrics⟧ full replace from src/data/condition-metrics.js (`node tests/hunt-core/conditions.mjs --print`, pinned
 --   equal by its sql-rows): enemy_hiding, enemy_in_shell, enemy_healing and party_poisoned are new, each a yes/no test. The first three aim a
---   slot and never hold it back, so a stop rule may not use them (slot_only); every other row is what 2424 wrote.
+--   slot and never hold it back, so a stop rule may not use them (slot_only); every other row is what 2624 wrote.
 -- No function body, grant, table or player row moves. EXPLOIT SURFACE: none new, a condition only decides when a hero casts, and each is checked
 -- by the existing hr_hunt_cond_check.
--- REVERSIBILITY: re-apply the metric block of 2424-late-abilities-metrics.sql; a bar that saved one of the four then reads that slot empty.
+-- REVERSIBILITY: re-apply the metric block of 2624-late-abilities-metrics.sql; a bar that saved one of the four then reads that slot empty.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

@@ -57,6 +57,8 @@ export function createWornSets(o) {
       if (u && u.ride && !landed.has(set)) { u.ride = null; if (set) load(set); }
       return u;
     },
+    /** Is `set` in, manifest and sheet? Asked for here when it is not (the season's art, town-season.js); one that failed never is. */
+    landed: (set) => { if (!landed.has(set)) load(set); return landed.has(set); },
     /** The sprite your hero is drawn in: `id` once its set is in, else the look it was last drawn in (the tank's when it has none yet). */
     hero(id) {
       if (ready(id)) hero = id;

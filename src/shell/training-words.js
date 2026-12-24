@@ -9,6 +9,7 @@ import { t } from '../render/player-text.js';
 import { whole, gold } from '../render/format.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { TRAINING_RULES, trainingOf as trainedBy } from '../data/training.js';
+import { partyMembershipOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 
 const MINUTE = 60000;
@@ -43,17 +44,26 @@ export function endedWords(last) {
  * chest's Use "Not available while hunting", Dispatch loot "works in town"). A training session IS a hunt session on a training ground
  * (src/data/training.js), and the server refuses every town-only press during it as it does in a hunt (hr_hunt_lock's open session: equip,
  * the chest, Storage, Dispatch loot, another hunt's Enter), so the control stays off; what it says is the training, whose press is Stop.
- * `huntWords` while the hero's open session is a hunt (or none), the training row `key` while it trains. Pure over the server's `hunt`.
+ * `huntWords` while the hero's open session is a hunt (or none), the training row `key` (its values `o`) while it trains. Pure over the server's `hunt`.
  */
-export function busyWords(cs, huntWords, key = 'training.busy') {
+export function busyWords(cs, huntWords, key = 'training.busy', o = undefined) {
   const h = huntOf(cs);
-  return h && !h.ended && trainedBy(h.huntId) ? t(key) : huntWords;
+  return h && !h.ended && trainedBy(h.huntId) ? t(key, o) : huntWords;
 }
 
 /** Does this hero train now, as the server's open session says? Pure. */
 export function trainsNow(cs) {
   const h = huntOf(cs);
   return !!h && !h.ended && !!trainedBy(h.huntId);
+}
+
+/** The seats of `cs`'s party whose own hero trains now (`selfSeat` alone while it is in none). The server says a seat at the yard as in town, and a lone
+    hero there as out hunting, so each own seat is read off its own hero. Another player's is not said. Pure. */
+export function trainingSeats(account, cs, selfSeat) {
+  const p = partyMembershipOf(cs);
+  if (!p) return new Set(trainsNow(cs) ? [selfSeat] : []);
+  const own = account && typeof account.characters === 'function' ? account.characters() : [cs];
+  return new Set(own.filter(trainsNow).map(partyMembershipOf).filter((q) => q && q.id === p.id).map((q) => q.me));
 }
 
 /** A training refusal that carries the server's numbers, as a label, or null (the shared table then says it). */

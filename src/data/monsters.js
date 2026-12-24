@@ -32,7 +32,7 @@
 //   dropBonus    see the `neutral` note below.
 //   aim/evasion  its to-hit ratings against a hero's Defense and blow (src/data/to-hit.js), on EVERY row (formula rows: balance-sheet.js formulaStats).
 //   tier/hp/atk/def/xp/gp
-//                must land inside `TIER_BANDS` in monster-classes.js, which
+//                must land inside `TIER_BANDS` in monster-audit.js, which
 //                is the MEASURED curve of the 31 originals. New content bends
 //                to the curve; the curve does not bend to new content.
 //   drops        `{id, ch}` — `id` MUST exist in ITEMS.
@@ -322,7 +322,7 @@ export const MONSTERS = {
       { id: 'maple_bow', ch: .0004, lucky: true }] },
   /* FOLD-15 — THE DIFFERENTIATION. zombie and ghoul shared Tier 3 Undead and
      were indistinguishable by role, so the pair is pushed to opposite corners of
-     the SAME tier band (monster-classes.js TIER_BANDS[3]: hp 52-78, atk 14-24,
+     the SAME tier band (monster-audit.js TIER_BANDS[3]: hp 52-78, atk 14-24,
      def 5-12) rather than out of it:
        zombie = the punching bag — band-top HP and armour, band-FLOOR damage.
                 It shambles; it will outlast you before it hurts you.

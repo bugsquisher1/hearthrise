@@ -132,6 +132,7 @@ export const DETAILS = {
   why_ammo: 'Amunicja',
   why_pending: 'Zmiana w toku',
   why_hunting: '{hero} poluje',
+  why_hero_training: '{hero} trenuje',
   why_no_sale: 'Brak ceny w sklepie',
   why_day: 'Limit sklepu wyczerpany',
   why_market: 'Targ zamknięty',

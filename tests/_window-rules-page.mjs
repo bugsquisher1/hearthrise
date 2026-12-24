@@ -115,7 +115,8 @@ export async function readWindows(o) {
     for (const d of $$('dd', w)) { let l = d.previousElementSibling; while (l && l.tagName !== 'DT') l = l.previousElementSibling; if (d.offsetParent && l) rows.push([say(l.innerText), say(d.innerText)]); }
     for (const r of $$('.ik-row', w)) if (r.offsetParent && r.children.length > 1 && r.children[0].tagName !== 'DT') rows.push([say(r.children[0].innerText), say([...r.children].slice(1).map((x) => x.innerText).join(' '))]);
     const words = (a) => a.join(' ').split(/\s+/).filter((x) => /\p{L}{2,}/u.test(x)).length;
-    const shown = nodes.filter((n) => n.shown).map((n) => n.s);
+    /* a town crier's line comes and goes by the clock and is no part of how full the window is (its words are judged above all the same) */
+    const shown = nodes.filter((n) => n.shown && !n.e.closest('.hc-line.is-npc')).map((n) => n.s);
     const c = { words: words(shown), numbers: (shown.join(' ').match(/\d[\d,.]*/g) || []).length, presses: $$('button, select, input, a[href]', w).filter((e) => seen(e, w)).length };
     const h = w.querySelector('.hs-win-title, [data-hs-title], h2, h1');
     if (!h || !say(h.innerText)) hit('headline', 'the window has no title');

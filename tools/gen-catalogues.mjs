@@ -244,7 +244,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    earlier items catalogue. EDGE: with the engine, whose item rows carry the same four (either first: no hero owns one). */
 /* 1690-tool-fittings-items-catalogue (09-crafting 4.22, 2026-12-23): 1665 is STAGED before it and this forward file carries it whole. Three rows are
    added, the fittings of a trade's tool; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1691 and 1692. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1950-crossbow-bolts-items-catalogue.generated.sql');
+/* 2550-cape-name-items-catalogue (claude/project-thread-phue9h, 2026-12-24): 1950 is APPLIED history and this forward file carries it whole. One row
+   moves, its name only: hr_items.warband_bulwark reads Warband Cloak (it is a cape, and a bulwark is a shield). ORDER: after every applied file. */
+const OUT = join(ROOT, 'supabase', 'migrations', '2550-cape-name-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

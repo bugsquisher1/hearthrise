@@ -184,6 +184,12 @@ async function checks(overrides) {
       await page.waitForTimeout(200);
       await press(page, '[data-hs-act="call-go"]', 'BW-12');
       await page.waitForTimeout(800);
+      /* the report of the lost fight takes the window's place: the answer must be gone from Hunts as it comes back */
+      const told = await page.evaluate(() => !!document.querySelector('[data-hs-win="hunt-summary"]'));
+      if (!told) fails.push('BW-12 CONTROL: the lost fight opened no report');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      if (!(await page.evaluate(() => !!document.querySelector('.hw-hunts .hh-intent-msg')))) fails.push('BW-12 CONTROL: Hunts did not come back');
       const gone = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (gone !== '') fails.push('BW-12 a called fight already over still reads ' + JSON.stringify(gone));
       await ctx.close();

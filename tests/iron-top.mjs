@@ -1128,11 +1128,11 @@ async function narrowRule({ fails, open, shot }) {
     allies.slice(1).forEach((li) => li.remove());
     say(allies[0], 'Bartholomew Ashgrove');
     say(own, 'Vera Holt');
-    for (const name of ['Ivo', 'Edda', 'Nell']) { const li = own.cloneNode(true); say(li, name); own.parentElement.append(li); }
+    for (const name of ['Ivo', 'Edda', 'Nell']) { const li = own.cloneNode(true); say(li, name); li.dataset.extra = '1'; own.parentElement.append(li); }
     document.querySelector('.hs-launchers').style.minWidth = '200px';   // Tasks and six digits of gold
     host.style.width = host.offsetWidth - 1 + 'px';   // another size, so the row is fitted again
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
-    window.__five = () => { say(allies[0], 'Nell'); host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; };
+    window.__five = () => { say(allies[0], 'Dinah'); host.querySelectorAll('[data-extra]').forEach((li) => li.remove()); host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; };
     return host.className;
   });
   const cut = await p.evaluate(WORDS_AT, '.char-strip'), stand = await bar();

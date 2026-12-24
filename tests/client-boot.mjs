@@ -7,7 +7,7 @@
 //     [--shard=K/N]  every Nth mutant from the Kth (smoke.yml's in-page-41..43); [--only <fragment>]  the mutants whose name holds it
 //   node tests/client-boot.mjs --selftest  the sweep itself: a thrown or hung arm is HARNESS and never ends the sweep (no browser)
 //
-// mutant-anchors: src/app/sign-in.js src/app/legal-reader.js src/styles/app.css src/data/outfits.js src/platform/load-shell.js play.html src/app/boot.js src/app/character-list.js src/app/world-pane.js src/net/auth.js src/world/world-boot.js src/world/view-sheets.js src/world/atlas.js src/world/render/canvas-backend.js src/world/prewarm.js src/render/images.js index.html src/app/closed-notice.js src/session/account-session.js src/app/auth-backdrop.js
+// mutant-anchors: src/app/sign-in.js src/app/hero-create.js src/app/legal-reader.js src/styles/app.css src/data/outfits.js src/platform/load-shell.js play.html src/app/boot.js src/app/character-list.js src/app/world-pane.js src/net/auth.js src/world/world-boot.js src/world/view-sheets.js src/world/atlas.js src/world/render/canvas-backend.js src/world/prewarm.js src/render/images.js index.html src/app/closed-notice.js src/session/account-session.js src/app/auth-backdrop.js
 //
 // THE PURE HALF RUNS IN NODE (lane/c-rules-in-node 2026-11-20, architecture audit item 8): tests/client-boot-pure.mjs proves the logic
 // half of B-7, B-11, B-17 and B-20 (the slot offer, the admission read, the keepalive put, the legal pages) and holds the 8 mutants

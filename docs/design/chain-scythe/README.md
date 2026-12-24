@@ -11,7 +11,7 @@ Concept only: no game code reads this folder. The Chain Scythe is a melee suppor
 | Slot | First | Late half of the pair |
 |---|---|---|
 | Counter | Reap: drags up to 3 enemies to the hero, archers and casters first, then the farthest. Stops a boss that calls in help | none |
-| Primary | Long Cut: a heavy hit on one enemy up to 3 tiles away | Level 25, Far Hook: hits softer, and drags that enemy in |
+| Primary | Long Cut: a heavy hit on one enemy up to 3 tiles away | Level 25, Far Hook: hits softer from up to 5 tiles, hooks the hero to that enemy and stuns it for 1 second (never a boss) |
 | Area | Full Circle: hits everything close, harder on enemies just pulled | Level 35, Harvest Ring: a weaker sweep; each enemy hit takes 1s off Reap |
 | Control | Shackle: chains two enemies, and part of the damage to one also hits the other | Level 50, Tangle: enemies caught by the next Reap lose their next attack |
 | Recovery | Gather In: heals the party for each enemy caught in the next swing | Level 60, Last Sheaf: gives the party a small shield instead |

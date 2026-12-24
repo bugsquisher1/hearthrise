@@ -178,6 +178,14 @@ const stateOf = (page) => page.evaluate(async () => {
   for (const k of keys) for (const q of await (await caches.open(k)).keys()) out.kept.push(q.url.replace(location.origin + '/', ''));
   return out;
 });
+/* no worker has been installing for 1.2 s: the new one stands or was refused, however slow the machine's first fill is (120 s at most) */
+async function installsOver(page) {
+  let quiet = Date.now();
+  for (const end = quiet + 120000; Date.now() < end && Date.now() - quiet < 1200; await sleep(120)) {
+    const busy = await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).some((r) => r.installing)).catch(() => true);
+    if (busy) quiet = Date.now();
+  }
+}
 /* a kept file taken out of every cache (Vary ignored, as the worker matches): true when one was there. First the worker's keeping
    settles (the page's hand-over keeps on for a while after the worker is active, and would keep the file again from the browser's copy) */
 const dropKept = async (page, url) => {
@@ -532,7 +540,7 @@ const RULES = {
     await expiry();
     if (!(await s.visit(page))) return 'the page itself did not load';
     await page.waitForLoadState('load');
-    await sleep(1200);
+    await installsOver(page);
     let st = await stateOf(page);
     if (st.regs.some((u) => u.endsWith('?v=' + NEXT))) return 'a worker took over though its page names another version';
     if (!st.keys.includes('hearthrise-' + REAL)) return 'the old cache went before anything replaced it: ' + st.keys.join();

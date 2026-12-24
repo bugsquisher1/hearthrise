@@ -1050,7 +1050,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
   const s0 = swingClock();
   /* THE TRAIT ROLL (1071-trait-pieces.sql): handed only when the server's read says it is on; the engine rolls it on the scale alone */
   const drops = traitDropsOf(inst, members);
-  /* THE HEARTH MOLD (2462-hearth-molds.sql): handed only when the server's read says its switch is on */
+  /* THE HEARTH MOLD (2672-hearth-molds.sql): handed only when the server's read says its switch is on */
   const molds = moldDropsOf(inst, members);
   /* THE SIGNATURE ROLL (1157-signature-drops.sql): handed only when the server's read says its switch is on; the engine rolls it on a home */
   const sigs = signatureDropsOf(inst);
@@ -1168,7 +1168,7 @@ export function memberInput(m, inst, perks) {
     /* WHAT ITS TRAIT ROLL READS (hr_hunt_instance_read `drops`, hr_trait_drops_of): its pity by rarity and its company flame's luck as its
        hunt began (frozen per hunt, 1074-inner-flame-luck.sql); null while trait_drops is off (traitDropsOf hands the engine no roll) */
     _drops: m.drops && typeof m.drops === 'object' ? m.drops : null,
-    /* what its Hearth Mold roll reads (`mold`: { pity, room }, 2462-hearth-molds.sql); null while the switch is off */
+    /* what its Hearth Mold roll reads (`mold`: { pity, room }, 2672-hearth-molds.sql); null while the switch is off */
     _mold: m.mold && typeof m.mold === 'object' ? m.mold : null,
   };
 }
@@ -1214,7 +1214,7 @@ export function traitsFor(drops, key, sigs = null) {
 }
 
 /** THE HEARTH MOLD ROLL THIS WINDOW HANDS THE ENGINE (src/core/mold-roll.js), or null: only when the server's read says its switch is on
-    (hr_hunt_instance_read instance `hearth_molds`, 2462-hearth-molds.sql). Each member's own pity and room are the read's (`mold`), its Luck the
+    (hr_hunt_instance_read instance `hearth_molds`, 2672-hearth-molds.sql). Each member's own pity and room are the read's (`mold`), its Luck the
     Trait roll's. A member the read says nothing of rolls nothing. Built afresh for every proposal, as the Trait roll is. */
 export function moldDropsOf(inst, members) {
   if (!inst || inst.hearth_molds !== true) return null;

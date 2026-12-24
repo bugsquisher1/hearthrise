@@ -14,7 +14,7 @@
 //   piecesFoundIn(cs, sid, since)  the pieces this hero found in hunt session `sid` since then (the return card's line)
 //   unopenedOf(cs)            the account's unopened Rares, oldest first. The server says only { id, rarity, foundBy, session, atMs } of one
 //                             (1511-rare-sealed.sql), so it is never among `pieces`: nothing that weighs, wears or sells a piece can meet it
-//   moldsOf(cs) · freeMoldsOf(cs) · forgeOpen(cs)   the Hearth Molds, the ones that can be listed, and whether the Great Hearth forges (2462-hearth-molds.sql)
+//   moldsOf(cs) · freeMoldsOf(cs) · forgeOpen(cs)   the Hearth Molds, the ones that can be listed, and whether the Great Hearth forges (2672-hearth-molds.sql)
 //   findsIn(cs, sids)         the pieces the hunt sessions `sids` found, opened or not, [{ id, rarity }], or null for none
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
@@ -44,7 +44,7 @@ function giveOf(g) {
 }
 const givenOf = (g) => (isObj(g) && whole(g.at_ms) ? Object.freeze({ by: typeof g.by === 'string' ? g.by : '', atMs: g.at_ms }) : null);
 
-/** A mold's recipe and what is in it, as a server row carries it (2462-hearth-molds.sql hr_mold_facts), or null. Pure. */
+/** A mold's recipe and what is in it, as a server row carries it (2672-hearth-molds.sql hr_mold_facts), or null. Pure. */
 export function moldFactsOf(m) {
   if (!isObj(m) || !Array.isArray(m.piles)) return null;
   const piles = PILES.map((k) => m.piles.find((p) => isObj(p) && p.kind === k && typeof p.what === 'string' && NAME.test(p.what) && whole(p.have) && whole(p.need)));

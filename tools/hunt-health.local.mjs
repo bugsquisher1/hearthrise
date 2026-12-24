@@ -3,6 +3,8 @@
 //   node tools/hunt-health.local.mjs            open hunts, settle lag, rate counters, today's refusals, settle errors and faults
 //   node tools/hunt-health.local.mjs --watch 15 re-read every 15 s (Ctrl+C stops)
 //   node tools/hunt-health.local.mjs --all      every open hunt, not just the alarms and the 12 most behind
+//   node tools/hunt-health.local.mjs --faults   settle faults over the whole last day (a run reads the last hour: every log search counts against
+//                                               Supabase's log query allowance by the bytes it scans, and the board runs this every 30 s)
 //   Also prints the server's pulse (tools/lib/server-pulse.mjs): disk, connections, the tick, its edge answers, retention, frames.
 //
 // SELECT-only through the Management API with ~/.supabase-token (read as bytes, never printed),
@@ -84,14 +86,15 @@ async function edgeAnswers() {
 const SETTLE_ERRORS = `select r.key reason, sum(r.value::int) n from net._http_response h,
     jsonb_each_text(case when pg_input_is_valid(h.content, 'jsonb') then h.content::jsonb -> 'hunts' -> 'reasons' end) r
   where h.created > now() - interval '10 minutes' and r.key like 'error:%' group by 1 order by 2 desc limit 6`;
-/* SETTLE FAULTS, last 24 h (hunt-settle.js noteFaults): windows that landed with a member's analyzer or fight record left out, because
+/* SETTLE FAULTS, last hour, the last day with --faults (hunt-settle.js noteFaults): windows that landed with a member's analyzer or fight record left out, because
    building it threw (accrue-hunt.js displayOnly). The hunt moved on; each one is a defect to fix. */
 const field = (f) => `JSONExtractString(substring(event_message, position(event_message, '{')), '${f}')`;
 const FAULTS_SQL = `select ${field('instance')} as inst, ${field('hunt')} as hunt, count() as n, max(timestamp) as last, argMax(${field('why')}, timestamp) as why
   from logs where source = 'function_logs' and startsWith(event_message, '${SETTLE_FAULT_TAG} ') group by inst, hunt order by n desc limit 6`;
+const FAULT_H = process.argv.includes('--faults') ? 24 : 1;
 async function settleFaults() {
   const end = new Date();
-  const qs = new URLSearchParams({ sql: FAULTS_SQL, iso_timestamp_start: new Date(end.getTime() - 24 * 3600000).toISOString(), iso_timestamp_end: end.toISOString() });
+  const qs = new URLSearchParams({ sql: FAULTS_SQL, iso_timestamp_start: new Date(end.getTime() - FAULT_H * 3600000).toISOString(), iso_timestamp_end: end.toISOString() });
   const r = await fetch(`https://api.supabase.com/v1/projects/${REF}/analytics/endpoints/logs?${qs}`, { headers: { Authorization: 'Bearer ' + tok }, signal: AbortSignal.timeout(6000) });
   const j = await r.json();
   if (j.error || !Array.isArray(j.result)) throw new Error(JSON.stringify(j.error || 'no result').slice(0, 120));
@@ -139,8 +142,8 @@ async function once() {
   const [errors, faults] = await Promise.all([q(SETTLE_ERRORS).catch((e) => e), settleFaults().catch((e) => e)]);
   if (errors instanceof Error) console.log('Settle errors, last 10 min: unreadable << ' + errors.message);
   else console.log('Settle errors, last 10 min: ' + (errors.length ? '' : 'none') + errors.map((r) => `\n  ${r.reason} ×${r.n} <<`).join(''));
-  if (faults instanceof Error) console.log('Settle faults, last 24 h: unreadable << ' + faults.message);
-  else console.log('Settle faults, last 24 h: ' + (faults.length ? '' : 'none') + faults.map((r) => `\n  ${String(r.inst).slice(0, 8)} ${r.hunt} ×${r.n}, last ${String(r.last).slice(11, 19)}: ${r.why} <<`).join(''));
+  if (faults instanceof Error) console.log(`Settle faults, last ${FAULT_H} h: unreadable << ` + faults.message);
+  else console.log(`Settle faults, last ${FAULT_H} h: ` + (faults.length ? '' : 'none') + faults.map((r) => `\n  ${String(r.inst).slice(0, 8)} ${r.hunt} ×${r.n}, last ${String(r.last).slice(11, 19)}: ${r.why} <<`).join(''));
 }
 
 await once().catch((e) => { console.error('hunt-health:', e.message); process.exitCode = 1; });

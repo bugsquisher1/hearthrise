@@ -34,6 +34,7 @@ import { gold, whole, hoursMinutes } from '../../render/format.js';
 import { renameOf, goldOf } from '../../session/item-sections.js';
 import { nameHero } from '../../session/name-intents.js';
 import { gmOf } from '../../session/character-sections.js';
+import { trainsNow } from '../training-words.js';
 import { runIntent } from '../intent-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { gaugeHtml, patchGauge, patchRoleGlyph } from '../widgets/bits.js';
@@ -54,7 +55,7 @@ const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('characters', { slot: null, typed: '', confirm: null, pending: false, msg: '', inviting: false, partyMsg: '', shut: false, pick: null, tab: 'hero' }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
 const cleanName = (v) => String(v || '').trim().replace(/\s+/g, ' ');
 /* Why a hero can't be renamed now, by the server's reason (else heroes.rename_cant). */
-const RENAME_WHY = Object.freeze({ hunt_open: 'heroes.rename_hunting', renamed_today: 'heroes.rename_today' });
+const RENAME_WHY = Object.freeze({ hunt_open: 'heroes.rename_hunting', training: 'heroes.rename_training', renamed_today: 'heroes.rename_today' });
 
 /* THE PHONE'S ROUTES (playtest 2026-10-31, shown under the phone query only, windows.css): a hero's Invite button (the
    right-click menu's own entry, so its rule and its words stay in one place); every window the top row reaches by name,
@@ -155,7 +156,7 @@ function patchRow(li, x, ctx) {
   /* What this hero's bag would fetch at the shop, never gold it holds: the purse is the account's (optimizer panel 11-03: "Bag 19,369 gp" beside "Your gold 51.7k" read as two purses). */
   text(li.querySelector('.hw-char-bag'), x.bagValue === null ? '' : t('heroes.bag_worth', { gold: gold(x.bagValue) }));
   text(li.querySelector('.hw-char-ready'), x.readyLine);
-  cls(li.querySelector('.hw-char-ready'), 'is-short', x.loaded && !x.ready && x.doing.kind !== 'hunting');
+  cls(li.querySelector('.hw-char-ready'), 'is-short', x.loaded && !x.ready && !['hunting', 'training'].includes(x.doing.kind));
   text(li.querySelector('.hw-char-party'), partyRowWords(x.party));
   cls(li, 'is-shown', x.slot === ctx.character.slot);
   const show = li.querySelector('.hw-char-show');
@@ -194,7 +195,8 @@ function patchRename(root, ctx, peers) {
   const short = !!q && purse !== null && purse < q.price;
   const iron = uiIron(ctx.doc);
   /* the new interface says an open hunt as a row (characters-iron.js) */
-  const why = q && !q.available && !(iron && q.why === 'hunt_open') ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
+  const held = q && q.why === 'hunt_open' && trainsNow(target) ? 'training' : q && q.why;
+  const why = q && !q.available && !(iron && q.why === 'hunt_open') ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, held) ? RENAME_WHY[held] : 'heroes.rename_cant', { name }) : '';
   /* the new interface shows the price as a row (characters-iron.js) */
   text(panel.querySelector('.hw-rename-quote'), !q ? t('heroes.rename_unpriced')
     : [iron ? '' : t(q.free ? 'heroes.rename_quote_free' : 'heroes.rename_quote', { price: gold(q.fullPrice), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));

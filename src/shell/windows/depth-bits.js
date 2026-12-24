@@ -91,11 +91,14 @@ export const endsHtml = () => '<div class="dp-ends" aria-hidden="true"></div>';
 export const marksOf = (of) => [1, 5, 10, 15, DEPTHS, of].filter((d, i, l) => d <= of && l.indexOf(d) === i && (d === of || d === 1 || of - d > 1));
 
 const STEP_KEYS = Object.freeze({ ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 });
-/** `o`: { w (art px), of (its Depths), start, deep, last, sel, at (the Depth read now), paper, pick(d), over(d or 0), tip(d) }. Patched by calling it again. */
+/** `o`: { w (art px), of (its Depths), start, deep, last, sel, at (the Depth read now), paper, pick(d), over(d or 0), tip(d) }. Patched by calling it again. With no `pick` it is a picture: the
+    pointer reads a Depth, and nothing on it is pressed or stepped to. */
 export function mountBar(host, o) {
   const cv = host.querySelector('canvas'), was = host.dpBar;
   const st = host.dpBar = { o, hover: was ? was.hover : 0, draw() { drawBar(cv, st.o.w, { ...st.o, hover: st.hover }); } };
   st.draw();
+  attr(host, 'role', o.pick ? 'slider' : 'img');
+  attr(host, 'tabindex', o.pick ? '0' : null);
   attr(host, 'aria-valuemax', o.of);
   attr(host, 'aria-valuenow', o.at);
   attr(host, 'aria-valuetext', t('depth.at_of', { n: o.at, of: o.of }));
@@ -114,10 +117,10 @@ export function mountBar(host, o) {
   const under = (e) => segAt(cv, e.clientX - cv.getBoundingClientRect().left, host.dpBar.o.of);
   cv.addEventListener('pointermove', (e) => read(under(e)));
   cv.addEventListener('pointerleave', () => read(0));
-  cv.addEventListener('click', (e) => host.dpBar.o.pick(under(e)));
+  cv.addEventListener('click', (e) => { if (host.dpBar.o.pick) host.dpBar.o.pick(under(e)); });
   host.addEventListener('keydown', (e) => {
     const at = host.dpBar.o.at, to = e.key === 'Home' ? 1 : e.key === 'End' ? host.dpBar.o.of : STEP_KEYS[e.key] ? Math.max(1, Math.min(host.dpBar.o.of, at + STEP_KEYS[e.key])) : null;
-    if (to === null) return;
+    if (to === null || !host.dpBar.o.pick) return;
     e.preventDefault(); e.stopPropagation();
     if (to !== at) host.dpBar.o.pick(to);
   });

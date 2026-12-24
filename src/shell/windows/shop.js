@@ -404,7 +404,7 @@ function buyOffer(cs, sc, repaint, offer) {
   if (off.off) { sayOff(sc, repaint, off.why); return; }
   sc.buying = offer;
   runIntent(sc, repaint, () => cs.edgeIntent('shop_buy', { offer, qty: n, shown: o.price }), t('town.buying'),
-    (r) => { sc.wear = !!o && o.kind === 'gear'; return r && Number.isSafeInteger(r.paid) ? t('town.paid', { math: gold(Math.abs(r.paid)) }) : t('town.bought'); })
+    (r) => { sc.wear = !!o && o.kind === 'gear'; return (r && Number.isSafeInteger(r.paid) ? t('town.paid', { math: gold(Math.abs(r.paid)) }) : t('town.bought')) + (r && r.stored ? ' ' + t('town.stored') : ''); })
     .then(() => {
       sc.buying = null;
       const next = sc.nextBuy;

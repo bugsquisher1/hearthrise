@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/forge.js — THE HEARTH MOLD'S AND THE FORGING'S WORDS (src/shell/windows/inventory/mold.js, src/shell/windows/hearth-forge.js;
-// 2462-hearth-molds.sql, docs/design/hearthforged.md).
+// 2672-hearth-molds.sql, docs/design/hearthforged.md).
 //
 // One row a label, read by t('forge.<key>'). Every number is the server's. An `err_` row is the server's refusal of that name.
 // ════════════════════════════════════════════════════════════════════════

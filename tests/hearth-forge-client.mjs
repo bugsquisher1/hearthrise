@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // mutant-rule-functions: pure
 // ════════════════════════════════════════════════════════════════════════
-// tests/hearth-forge-client.mjs — THE HEARTH MOLD AND THE FORGING IN THE BROWSER (2462-hearth-molds.sql, docs/design/hearthforged.md, CLAUDE.md §6): every
+// tests/hearth-forge-client.mjs — THE HEARTH MOLD AND THE FORGING IN THE BROWSER (2672-hearth-molds.sql, docs/design/hearthforged.md, CLAUDE.md §6): every
 // count, fee and Trait is the server's, a paid press asks first, and with the switch off nothing of it shows.
 //
 //   node tests/hearth-forge-client.mjs            the rules

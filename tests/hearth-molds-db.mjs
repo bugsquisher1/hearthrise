@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // tests/hearth-molds-db.mjs — THE HEARTH MOLD ON THE REPLAYED CHAIN: FOUND ON BOTH PATHS, FILLED, FORGED, AND THE THIRD TRAIT EVERYWHERE
-//   (2462-hearth-molds.sql, 2460's catalogue, docs/design/hearthforged.md; claude/project-thread-lzs1uo, 2026-12-24; CLAUDE.md §1, §4 both paths, §6).
+//   (2672-hearth-molds.sql, 2460's catalogue, docs/design/hearthforged.md; claude/project-thread-lzs1uo, 2026-12-24; CLAUDE.md §1, §4 both paths, §6).
 //
 //   node tests/hearth-molds-db.mjs            the guard
 //   node tests/hearth-molds-db.mjs --mutate   the proof: each planted SQL or edge defect turns its case red
@@ -21,8 +21,8 @@
 //        and still names its maker; sold to the store and bought back it is itself; broken down it gives the parts of all three. An empty mold is listed with its
 //        recipe, bought, filled by its buyer; bought back from the store it keeps its recipe.
 //
-// mutant-anchors: supabase/migrations/2462-hearth-molds.sql src/core/hunt-rewards.js
-// ci-step: db-replay-17 | Hearth Molds - found on both paths, filled, forged, and the third Trait everywhere (2460, 2462)
+// mutant-anchors: supabase/migrations/2672-hearth-molds.sql src/core/hunt-rewards.js
+// ci-step: db-replay-17 | Hearth Molds - found on both paths, filled, forged, and the third Trait everywhere (2670, 2672)
 // ci-run: node tools/gen-hearth-molds.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-hearth-molds.mjs --selftest
 // ci-run: node tests/hearth-molds-db.mjs

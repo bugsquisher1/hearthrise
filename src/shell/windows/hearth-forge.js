@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/hearth-forge.js — THE FORGING AT THE GREAT HEARTH (docs/design/hearthforged.md, 2462-hearth-molds.sql).
+// src/shell/windows/hearth-forge.js — THE FORGING AT THE GREAT HEARTH (docs/design/hearthforged.md, 2672-hearth-molds.sql).
 //
 // A full mold and a Rare or a Very Rare go in; two Traits come out over the fire, and the player takes one. ./hearth-iron.js draws it in the firebox
 // (its Fire and Forge tabs), ./hearth.js under the fire in the other look; both hand every `forge-` press here.

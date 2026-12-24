@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/hearth-forge.js — THE HEARTH MOLD'S FOUR PRESSES (2462-hearth-molds.sql, docs/design/hearthforged.md).
+// src/session/hearth-forge.js — THE HEARTH MOLD'S FOUR PRESSES (2672-hearth-molds.sql, docs/design/hearthforged.md).
 //   fillMold(account, cs, mold, items)       hr_mold_fill: `items` { item: how many }, taken from this hero's bag, then Storage
 //   emptyMold(account, cs, mold)             hr_mold_empty: every part back
 //   forgePiece(account, cs, mold, piece)     hr_forge at the fee the section showed (piece.forgeFee); the item is then held with two Traits to choose from

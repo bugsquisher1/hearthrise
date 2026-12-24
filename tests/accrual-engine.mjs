@@ -844,7 +844,7 @@ async function shellGuard() {
     /* THE SIGNATURE ROLL (1157-signature-drops.sql): the instance read's `instance.signature_drops` (the server's `signatures` switch),
        built by hunt-settle.js signatureDropsOf into the found list the engine fills; never hr_state_of, never a client field. */
     'signatureDrops',
-    /* THE HEARTH MOLD (2462-hearth-molds.sql): the instance read's `instance.hearth_molds` (the server's switch) and each member's count,
+    /* THE HEARTH MOLD (2672-hearth-molds.sql): the instance read's `instance.hearth_molds` (the server's switch) and each member's count,
        built by hunt-settle.js moldDropsOf into the found list the engine fills; never hr_state_of, never a client field. */
     'moldDrops',
     /* THE INNER FLAME (1074-inner-flame-luck.sql): the fire's fuel items, the instance read's `flame` (the server's hr_flame_fuel rows,

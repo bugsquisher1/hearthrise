@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (audit/sql, 2026-12-24): an own hero seated in a party with another account is no longer planned or moved out of it by its own account's invite and next Start (hr_party_seat_own, hr_company_seat_pending spliced, md5 pinned). No gold, item, XP or level moves. ORDER: any time after 1971. EDGE: none. CLIENT: either."
+  "note": "APPLIED 2026-12-24 by the Coordinator (v0.3.45, by tools/apply-migration.mjs about 19:15 UTC, no self-check raised; function snapshots saved before). Was: STAGED, NOT APPLIED (audit/sql, 2026-12-24): an own hero seated in a party with another account is no longer planned or moved out of it by its own account's invite and next Start (hr_party_seat_own, hr_company_seat_pending spliced, md5 pinned). No gold, item, XP or level moves. ORDER: any time after 1971. EDGE: none. CLIENT: either."
 }

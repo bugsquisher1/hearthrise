@@ -84,6 +84,7 @@ export const SHELL = {
   is_away: 'jest z dala od gry',
   has_no_stamina_left: 'nie ma już wigoru',
   is_still_hunting: 'wciąż poluje',
+  is_still_training: 'wciąż trenuje',
   is_busy_in_town: 'ma zajęcie w mieście',
   is_short_of_supplies: 'ma za mało zapasów',
   is_too_low_a_level_for_that_hunt: 'ma za niski Poziom na to polowanie',

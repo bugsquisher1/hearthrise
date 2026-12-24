@@ -32,7 +32,7 @@ import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
 import { goldOf } from '../session/item-sections.js';
 import { trainingOf, quoteFor } from '../session/training-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
-import { openJobOf } from '../session/trade-sections.js';
+import { openJobOf, daySpent } from '../session/trade-sections.js';
 import { skillName, itemName } from './widgets/bits.js';
 import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
@@ -296,6 +296,11 @@ export function nextOf(list, heroOf, idle = [], need = '') {
     const time = out.length ? spanWords(Math.min(...out.map((x) => st(x).shownMs))) : '';
     if (need) return { text: time ? need + ' ' + t('away.next_more', { time }) : need, rest: false };
     return { text: time ? t('away.next_hunting', { time }) : t('away.next_busy'), rest: false };
+  }
+  /* no Work Time left and stamina to hunt: Hunts, never a job the server refuses (played 2026-12-24: Choose New Job over 0m, four heroes with 11 hours of stamina) */
+  if (lead.work && daySpent(heroOf(lead), serverNowOf(heroOf(lead)))) {
+    const able = lines.map(heroOf).filter((cs) => cs && staminaOf(cs) && !openJobOf(cs) && !(huntOf(cs) && !huntOf(cs).ended) && staminaOf(cs).shownMs >= READY_MS);
+    if (able.length) return { text: t('away.next_ready', { time: spanWords(Math.min(...able.map((cs) => staminaOf(cs).shownMs))) }), rest: false, hunts: able[0].slot };
   }
   if (lead.work) return { text: t('away.next_job', { name: lead.facts.name || t('away.your_hero') }), rest: false };
   const heroes = hunters.filter((x) => stateOf(x.a, x.cs) !== 'hunting' && !(trains(x.a, x.cs) && !huntOf(x.cs).ended));

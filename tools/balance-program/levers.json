@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "374339f95ab7b366",
+ "authored": "953c3178db2b3dbb",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -4909,7 +4909,7 @@
    "sites": [
     {
      "file": "src/core/hunt/targeting.js",
-     "line": 306,
+     "line": 312,
      "text": "const TURN_TILES = 3;",
      "binding": "TURN_TILES"
     }
@@ -8147,8 +8147,8 @@
      "binding": "TOWER_MIXES"
     }
    ],
-   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
-   "range": "roomSize 2..8, levelPm 100..10000, depthPm 0..10000, payPm 1..1000, refKillsHead >= PAY.refKillsHead, a mix 2..8 (validateTower); the pay under the mode's cut (tower.js at load)",
+   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1030 net of its role's armor and its blow x monsterBlowPm 1050, fought on the hunting grounds' damage at each hero's own Level (amount.js atOwnLevel); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
+   "range": "roomSize 2..8, levelPm 100..10000, depthPm 0..10000, hpPm and monsterBlowPm over 0, payPm 1..1000, refKillsHead >= PAY.refKillsHead, a mix 2..8 (validateTower); the pay under the mode's cut (tower.js at load)",
    "touches": "the run grounds",
    "outcomes": [],
    "formulas": [
@@ -8262,8 +8262,8 @@
      "binding": "BOSS_KINDS"
     }
    ],
-   "definition": "a boss is its base stat role (the elite) x its encounter's row: ground and keeper HP x3.125, blow x1.1, the elite's to-hit, a blow held to 33% of the floor hero; hall (a keyed hall's boss on its switch, src/core/hunt/hall-formula.js) HP x22, blow x2.7, to-hit +0.45, defense and evasion x2.3, held to 65%; add (a hall's named add) HP x1, blow x2, to-hit +0.45, defense and evasion x2, held to 40%; XP x1.043 of the elite for every kind; and its blow ramps rampPm a minute of fight to rampCapPm (ground 40 to x1.4, hall 60 to x1.6, keeper 100 to x1.8, add none)",
-   "range": "ppm 100000..50000000 on HP, blow and XP; hitPm -500..600; defensePm 250..5000; rampPm 0..500, rampCapPm 1000..3000 (validateBosses)",
+   "definition": "a boss is its base stat role (the elite) x its encounter's row: ground and keeper HP x3.125, blow x1.1, the elite's to-hit, a blow held to 33% of the floor hero; hall (a keyed hall's boss on its switch, src/core/hunt/hall-formula.js) HP x27, blow x2.05, to-hit +0.45, defense and evasion x2.3, held to 65%; add (a hall's named add) HP x0.5, blow x2, to-hit +0.45, defense and evasion x2, held to 40%; armorPm 500 takes half of every blow, a hall's HP written net of it; XP x1.043 of the elite for every kind; and its blow ramps rampPm a minute of fight to rampCapPm (ground 40 to x1.4, hall 200 to x3, keeper 100 to x1.8, add none)",
+   "range": "ppm 100000..50000000 on HP, blow and XP; hitPm -500..600; defensePm 250..5000; armorPm 0..800; rampPm 0..500, rampCapPm 1000..3000 (validateBosses)",
    "touches": "every boss fight and the Tower's landings",
    "outcomes": [
     "dps",
@@ -8332,7 +8332,7 @@
      "ev": "44 X-BOSS-FLOOR-CAP, CONFIRMED"
     }
    ],
-   "evidence": "MEASURED (tools/balance-program/redesign/halls/hall-bench.mjs, Krell's Hall at its floor 85, 40 seeds a cell: a tank, healer, hammer and mage 93%, one gear tier under 25%, a pair, four damage dealers and an untouched bar 0%, other damage pairs 40-63%; lane/hall-formula)"
+   "evidence": "MEASURED (tools/balance-program/redesign/halls/hall-bench.mjs, Krell's Hall at its floor 85, heroes at the usual skill, 60 seeds a cell: a tank, healer, hammer and mage 93 to 95%, one gear tier under 3 to 7%, an untouched bar 2%, four damage dealers 0%, other damage pairs 30 to 100%; one combat math, 2026-12-24)"
   },
   {
    "id": "mon.boss-rooms",
@@ -23466,13 +23466,13 @@
   "src/data/tower.js#TOWER_RULES": {
    "pin": "count",
    "keys": [
-    "blowPm",
     "depthPm",
     "floorLimitMs",
     "hpPm",
     "landingEvery",
     "landingLimitMs",
     "minLevel",
+    "monsterBlowPm",
     "payPm",
     "refKillsHead",
     "roomSize",

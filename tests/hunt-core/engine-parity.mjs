@@ -628,7 +628,7 @@ const mutants = [
   { name: 'A* takes "too big to tell" for "sealed off" (grid.js sealedOff)', only: ['warrens-4', 'glade-4'],
     edits: [['src/core/hunt/grid.js', '      if (seen.size >= budget) return false;', '      if (seen.size >= budget) return true;']] },
   { name: 'the basic attack takes the last monster in range (targeting.js basicTarget)', only: ['glade-4'],
-    edits: [['src/core/hunt/targeting.js', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) < 0) bi = i;', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) > 0) bi = i;']] },
+    edits: [['src/core/hunt/targeting.js', 'if ((cmp(a, b) || farOf(inst, u, a) - farOf(inst, u, b) || a.id - b.id) < 0) bi = i;', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) > 0) bi = i;']] },
   /* part 2: a writer that forgets the index (the audit planted beside it throws on the first stale answer). A death is read
      again in its own sub-step; a pull is mostly read again only after the sub-step drops the index anyway, so it runs with the
      sub-step's drop taken out too. A retarget moves a list only when it drops a target (no leader to turn on), which these

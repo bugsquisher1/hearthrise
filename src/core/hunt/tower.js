@@ -202,7 +202,7 @@ function rowAt(id, statRole, floor, run, share, reach) {
   /* ITS ARMOR is its role's (the band's reach, a wing kind's own), a share of a hero's blow as on a hunting ground, and its health is written net
      of it: what strips armor (Armor Break) is a real gain, and nothing else moves */
   const armor = (REACH_ROLES[reach || row.role] || {}).armor || 0;
-  return Object.freeze({ ...row, level: L, hp: Math.max(1, Math.round((s.hp * k * run.hpPm * (1 - armor)) / 1000)), atk: Math.max(1, Math.round((s.atk * k * run.blowPm) / 1000)), aim: s.aim,
+  return Object.freeze({ ...row, level: L, hp: Math.max(1, Math.round((s.hp * k * run.hpPm * (1 - armor)) / 1000)), atk: Math.max(1, Math.round((s.atk * k * run.monsterBlowPm) / 1000)), aim: s.aim,
     evasion: s.evasion, def: s.def, armorPm: Math.round(1000 * armor), xp: s.xp, gp: Object.freeze([0, 0]), drops: Object.freeze([]),
     ...(reach ? { role: reach } : {}), ...(statRole === KEEPER ? { bossKind: KEEPER } : {}) });
 }

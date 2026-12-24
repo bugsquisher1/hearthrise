@@ -272,9 +272,25 @@ async function presses(db) {
     const unsaid = await yes('to another build with nothing saved', () => DO.use(1, 0), 0, 'used');
     want('a switch after a reset', unsaid, { Tank: mine });
     if (!(unsaid.builds || []).some((b) => !b.name && b.build.steps[r1.id] === 6 && b.build.picks[c1] === theirPick)) say('what the hero wore should be kept as a build of its own', unsaid.builds);
-    await yes('Tank worn', () => DO.use(tank, 0), 0, 'used');
+    await yes('Tank worn, saved with points left', () => DO.use(tank, 0), 0, 'level');
     const twin = await yes('Tank saved under a second name', () => DO.save(hand, null, null, 'Second'), 0);
     want('another name', twin, { Tank: mine, Second: mine });
+    /* a copy saved with points left is no build the hero has used: past the free Levels, going back to one after a full build costs what a Reset does */
+    await level(65);
+    await give(1e9);
+    const costs = () => one(db, "select (public.hr_talent_reset_quote($1::uuid, 0)->>'price')::float8", [U]);
+    const first = await costs();
+    await yes('a paid reset at Level 65', () => DO.reset(first), first);
+    await yes('one step learned', () => DO.learn(hand, walked(r1, 1), {}, FAVORED[0].id), 0);
+    const one1 = (await yes('one step saved', () => DO.save(hand, null, null, 'One'), 0)).id;
+    await yes('one step saved again', () => DO.save(hand, null, null, 'Two'), 0);
+    await yes('every point learned', () => DO.learn(hand, { steps: full.steps, picks: full.picks }, full.hearth, FAVORED[0].id), 0);
+    const whole = (await yes('every point saved', () => DO.save(hand, null, null, 'Whole'), 0)).id;
+    if (!(await costs() > 0)) bad.push('TR-PRESS CONTROL: a reset at Level 65 is free here, so nothing below is judged');
+    await no('a one-step copy worn for nothing', 'quote_changed', () => DO.use(one1, 0));
+    const fee = await costs();
+    await yes('the one-step copy paid for', () => DO.use(one1, fee), fee);
+    await yes('back to the full build', () => DO.use(whole, 0), 0, 'used');
     /* another account */
     await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [V]);
     const theirs = await press('select public.hr_talent_builds(0)', []);
@@ -341,6 +357,7 @@ const MUTANTS = [
   { name: 'a paid build is no paid reset of the day', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "'talent_reset:paid:' || p_price || ':build:' || p_id", put: "'talent_use_paid:' || p_price || ':build:' || p_id" },
   { name: 'a reset under Level 40 uses up the free one', want: 'TR-PRESS', fn: 'hr_talent_charge(uuid,integer,uuid,text,jsonb,text)', find: "if p_q->>'free' is distinct from 'level' then", put: 'if true then' },
   { name: 'a build left behind is lost', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "set build = v_mine, hearth", put: "set build = '{}'::jsonb, hearth" },
+  { name: 'a copy with points left counts as used', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "v_mine, p_s->'hearth', v_full)", put: "v_mine, p_s->'hearth', true)" },
   { name: 'another pick writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both')", put: 'true' },
   { name: 'another name writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: '(p_name is null or b.name is null or b.name = p_name)', put: 'true' },
   { name: 'a pick switched in town moves the saved build worn', want: 'TR-PRESS', fn: 'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: 'if v_other and coalesce(v_worn, p_weapon) = p_weapon then', put: 'if false then' },

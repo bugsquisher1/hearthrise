@@ -1456,7 +1456,8 @@
   },
   "hr_carry_tops": {
    "class": "seeded",
-   "replay": 3
+   "replay": 3,
+   "note": "Generated catalogue (1948-trait-tops-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/gear-steps.js traitSizes): the last rank of a Trait that adds anything, which a carry raises to at most. Empty, a carry charges for ranks worth nothing. Rebuilt from repo, never restored."
   },
   "hr_castle_buildings": {
    "class": "seeded",

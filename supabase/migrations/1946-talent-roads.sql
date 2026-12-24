@@ -124,13 +124,14 @@ create table if not exists public.hero_talent_builds (
   build    jsonb not null check (jsonb_typeof(build) = 'object'),
   hearth   jsonb not null check (jsonb_typeof(hearth) = 'object'),
   used     boolean not null,
+  learned  boolean not null,
   saved_at timestamptz not null default now(),
   primary key (user_id, slot, id),
   foreign key (user_id, slot) references public.player_state (user_id, slot) on delete cascade
 );
 alter table public.hero_talent_builds enable row level security;
 revoke all on public.hero_talent_builds from public, anon, authenticated, service_role;
-comment on table public.hero_talent_builds is '1946-talent-roads.sql: a hero''s saved builds: one weapon type''s Roads and the Hearth. used: the hero has worn it, so it goes back to it free.';
+comment on table public.hero_talent_builds is '1946-talent-roads.sql: a hero''s saved builds: one weapon type''s Roads and the Hearth. learned: the hero has worn it, so it grows with what the hero learns. used: worn with its points spent, so the hero goes back to it free.';
 
 -- the old map: its verbs, its helpers and its rows
 drop function if exists public.hr_talent_spend(integer, text, text, uuid);
@@ -441,27 +442,31 @@ end $fn$;
 
 create or replace function public.hr_talent_keep(p_user uuid, p_slot integer, p_s jsonb, p_weapon text, p_name text, p_except integer, p_write boolean)
 returns integer language plpgsql set search_path = public, pg_catalog as $fn$
-declare v_mine jsonb := p_s->'weapons'->p_weapon; v_id int;
+declare v_mine jsonb := p_s->'weapons'->p_weapon; v_id int; v_full boolean;
 begin
-  -- TALENT-ROADS (1946): the learned build of one weapon type, with the Hearth, kept as a saved build the hero has used: the one it wears, else the
-  -- used one with the same Roads and picks it grew out of (never p_except), else a new one (0 with p_write false: it would need one). ANOTHER PICK
+  -- TALENT-ROADS (1946): the learned build of one weapon type, with the Hearth, kept as a saved build the hero has learned: the one it wears, else the
+  -- learned one with the same Roads and picks it grew out of (never p_except), else a new one (0 with p_write false: it would need one). ANOTHER PICK
   -- IS ANOTHER BUILD, and so is another name: a saved build is only written over by more of itself. Null when no Road Point is spent on the type.
   if coalesce(public.hr_talent_spent(v_mine), 0) = 0 then return null; end if;
   v_mine := '{"steps": {}, "picks": {}, "both": [], "bonus": {}}'::jsonb || v_mine;
+  -- A COPY WITH POINTS LEFT TO SPEND IS NO BUILD THE HERO HAS USED: worn free again and again, it would be a Reset for nothing. One Road Point may
+  -- stay in hand (auto-spend keeps the Vow's). Such a build becomes a used one when the last point goes in
+  v_full := public.hr_talent_spent(v_mine) + 1 >= public.hr_talent_road_points((p_s->>'level')::int)
+    and public.hr_talent_hearth_spent(p_s->'hearth') >= public.hr_talent_hearth_points((p_s->>'level')::int);
   select b.id into v_id from public.hero_talent_builds b
    where b.user_id = p_user and b.slot = p_slot and b.weapon = p_weapon and b.id is distinct from p_except
      and v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both') and (p_name is null or b.name is null or b.name = p_name)
      and (b.id = (p_s->>'active')::int
-          or (b.used and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')
+          or (b.learned and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')
               and not exists (select 1 from jsonb_object_keys(v_mine->'steps') k where not (b.build->'steps' ? k))
               and public.hr_talent_grown(b.build->'steps', v_mine->'steps') and public.hr_talent_grown(b.build->'bonus', v_mine->'bonus') and public.hr_talent_grown(b.hearth, p_s->'hearth')))
    order by (b.id = (p_s->>'active')::int) desc nulls last, public.hr_talent_spent(b.build) desc, b.id limit 1;
   if not p_write then return coalesce(v_id, 0); end if;
   if v_id is null then
     v_id := coalesce((select max(b.id) from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot), 0) + 1;
-    insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used) values (p_user, p_slot, v_id, p_name, p_weapon, v_mine, p_s->'hearth', true);
+    insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used, learned) values (p_user, p_slot, v_id, p_name, p_weapon, v_mine, p_s->'hearth', v_full, true);
   else
-    update public.hero_talent_builds b set build = v_mine, hearth = p_s->'hearth', name = coalesce(p_name, b.name), saved_at = now()
+    update public.hero_talent_builds b set build = v_mine, hearth = p_s->'hearth', name = coalesce(p_name, b.name), used = b.used or v_full, saved_at = now()
      where b.user_id = p_user and b.slot = p_slot and b.id = v_id;
   end if;
   return v_id;
@@ -726,7 +731,7 @@ begin
       insert into public.hero_talents as t (user_id, slot, active) values (v_uid, p_slot, v_id) on conflict (user_id, slot) do update set active = excluded.active;
     elsif v_id is null then
       v_id := coalesce((select max(b.id) from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot), 0) + 1;
-      insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used) values (v_uid, p_slot, v_id, v_name, p_weapon, v_b, v_h, false);
+      insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used, learned) values (v_uid, p_slot, v_id, v_name, p_weapon, v_b, v_h, false, false);
     end if;
   end if;
   insert into public.hero_talent_log (user_id, slot, verb, node, n, level, meta)
@@ -785,7 +790,7 @@ begin
     if v_r is not null then return public.hr_note_rejection('talent_use', p_slot, v_r); end if;
   end if;
   foreach v_w in array v_lost loop perform public.hr_talent_keep(v_uid, p_slot, s, v_w, null, p_id, true); end loop;
-  update public.hero_talent_builds x set used = true where x.user_id = v_uid and x.slot = p_slot and x.id = p_id and not x.used;
+  update public.hero_talent_builds x set used = true, learned = true where x.user_id = v_uid and x.slot = p_slot and x.id = p_id and not (x.used and x.learned);
   perform public.hr_talent_put(v_uid, p_slot, s || jsonb_build_object('weapons', (s->'weapons') || jsonb_build_object(b.weapon, b.build), 'hearth', b.hearth, 'active', p_id,
     'made', case when v_free = 'new' then (s->'made') || jsonb_build_object(b.weapon, coalesce((s->'made'->>b.weapon)::int, 0) + 1) else s->'made' end));
   -- with auto-spend on, the points it has gathered since are placed at once

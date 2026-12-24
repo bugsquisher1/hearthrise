@@ -5351,7 +5351,7 @@ const DB_ARMS = {
     /* in town alone: the hero with its points learned, and a saved build of another Road */
     const other = R.standingBuild(R.buildOn({ auto: true, weapons: { [hand]: { follow: D.roadsOf(hand)[1].id } } }, hand), 25);
     await db.query('insert into public.hero_talents (user_id, slot, weapons, hearth) values ($1, 0, $2::jsonb, $3::jsonb)', [UID, JSON.stringify({ [hand]: rowOf(full) }), JSON.stringify(full.hearth)]);
-    await db.query('insert into public.hero_talent_builds (user_id, slot, id, weapon, build, hearth, used) values ($1, 0, 1, $2, $3::jsonb, $4::jsonb, false)', [UID, hand, JSON.stringify(rowOf(other)), JSON.stringify(other.hearth)]);
+    await db.query('insert into public.hero_talent_builds (user_id, slot, id, weapon, build, hearth, used, learned) values ($1, 0, 1, $2, $3::jsonb, $4::jsonb, false, false)', [UID, hand, JSON.stringify(rowOf(other)), JSON.stringify(other.hearth)]);
     const c1 = r0.id + '.c1', switched = { ...full, picks: { ...full.picks, [c1]: r0.c1.find((t) => t.id !== full.picks[c1]).id } };
     const still = await play([], 90000, false);
     for (const [name, press] of Object.entries({ 'a Reset': ['select public.hr_talent_reset(0, 0, $1::uuid)'], 'a switched pick': learn(switched), 'another build': ['select public.hr_talent_build_use(0, 1, 0, $1::uuid)'] })) {

@@ -53,7 +53,9 @@ const MIG = '1047-hourly-journal.sql';
    And the world shape the shipped engine plays must be there too, so this is the file that wrote today's shape (2309823670; 1054 moved it for the
    Danger scale): ending before it, every settle is held world_shape_pending and the same two mutants escape (run 45005524881).
    Named, not gen-hunt-sessions OUT_NAME (run 50580202829): 1361 writes the same shape after 1322-account-privacy.sql, which pins the fence
-   (hr_ledger_immutable) two mutants here rewrite, so a replay past it refuses the mutant before an arm can. A new shape moves this line. */
+   (hr_ledger_immutable) two mutants here rewrite, so a replay past it refuses the mutant before an arm can.
+   The two whose arms need a settled hunt edit neither: `whole` replays every file, so the hunt plays on today's shape and today's report (v0.3.44 moved both;
+   run 51590994229: world_shape_pending, then bad_analyzer). The others are caught without a hunt. */
 const STANDS_ON = '1245-gear-cuts-hunt-sessions-catalogue.generated.sql';
 /* The items the engine drops today are newer than that file: in 20 minutes of a closed hunt one can fall that
    the older chain refuses (unknown_item, value_over). A mutant's fixtures save at the older pace, and one refused so plays again. */
@@ -250,21 +252,22 @@ async function pityOfToday(db) {
     from (values ${rows[1].trim().replace(/,$/, '')}) v(hunt_id, max_rank, gear_level, r, vr) where v.hunt_id = g.hunt_id`);
 }
 
-async function runAll(patches) {
-  const { db } = await bootReplay(patches ? { patches, upTo: STANDS_ON } : {});
-  if (patches) await pityOfToday(db);
+async function runAll(patches, whole = false) {
+  const old = !!patches && !whole;
+  const { db } = await bootReplay(!patches ? {} : whole ? { patches, fullChain: 'the arm needs a hunt settled by today\'s engine, which needs today\'s world shape and report' } : { patches, upTo: STANDS_ON });
+  if (old) await pityOfToday(db);
   await plantFuelRuns(db); // town_hour_bench's fuel run left with the old skill: the inert bench is planted (tests/_fuel-runs.mjs)
   await pinDice(db);
   const M = await loadEdge(HARNESS.ROOT);
   const red = []; const lines = [];
   await db.query('begin');
   try {
-    const plays = PLAY.map((name) => ({ name, again: patches ? OLD_TRIES : 0 }));
+    const plays = PLAY.map((name) => ({ name, again: old ? OLD_TRIES : 0 }));
     for (const play of plays) {
       const { name } = play;
       await db.query('savepoint fx');
       try {
-        const r = await playOne(db, M, name, patches ? { closedMs: OLD_CLOSED_MS } : {});
+        const r = await playOne(db, M, name, old ? { closedMs: OLD_CLOSED_MS } : {});
         red.push(...r.red);
         lines.push(`  ${name.padEnd(30)} ${r.n} rows written; ${r.fold.rows_in || 0} folded into ${r.fold.rows_out || 0} hour rows over ${r.hours} hero-hour(s); ${r.fold.left || 0} kept for an unknown key`);
         if (FIXTURES[name].door !== 'roster' && (name.startsWith('lone') || FIXTURES[name].door === 'watched')) red.push(...await nextSave(db, M, name, r.fx));
@@ -285,7 +288,7 @@ async function runAll(patches) {
 const SELFCHECK_OFF = ["begin\n  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'player_ledger' and column_name = 'folded')",
   "begin\n  return;   -- MUTANT: 1047's self-check off\n  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'player_ledger' and column_name = 'folded')"];
 const MUTANTS = [
-  { name: 'an hour row drops its gold_in (and the fold\'s proof is gone)', arm: /CONSERVE .* (budget|rows|rollup)/, file: MIG,
+  { name: 'an hour row drops its gold_in (and the fold\'s proof is gone)', whole: true, arm: /CONSERVE .* (budget|rows|rollup)/, file: MIG,
     edits: [SELFCHECK_OFF, ['sum(s.gold_in)::bigint as gold_in', '0::bigint as gold_in'],
       ["  if v_in is distinct from (v_out - 'hours') then", "  if false then"]] },
   { name: 'the fold\'s proof alone refuses an hour row that drops its gold_in', arm: /CONSERVE|COVER|do not sum their detail/, file: MIG,
@@ -295,7 +298,7 @@ const MUTANTS = [
   { name: 'the fold reaches rows written before the release', arm: /BOUNDARY/, file: MIG,
     edits: [SELFCHECK_OFF, ['     where l.user_id = p_user and l.slot = p_slot and l.at >= greatest(p_lo, p_from) and l.at < least(p_hi, p_cut)\n       and l.folded is null and m.model is not null',
       '     where l.user_id = p_user and l.slot = p_slot and l.at >= p_lo and l.at < least(p_hi, p_cut)\n       and l.folded is null and m.model is not null']] },
-  { name: 'an hour row names its session in the column (a session reader counts it again)', arm: /NEXT-SAVE/, file: MIG,
+  { name: 'an hour row names its session in the column (a session reader counts it again)', whole: true, arm: /NEXT-SAVE/, file: MIG,
     edits: [SELFCHECK_OFF, ['    insert into public.player_ledger (user_id, slot, kind, intent, gold_kind, gold,', '    insert into public.player_ledger (session_id, user_id, slot, kind, intent, gold_kind, gold,'],
       ['    select g.user_id, g.slot, g.kind, g.intent, g.gold_kind, g.gold,', '    select g.session_id, g.user_id, g.slot, g.kind, g.intent, g.gold_kind, g.gold,'],
       ["  if new.folded is not null then return new; end if;   -- HOURLY-JOURNAL (1047): an hour row names its session in meta only\n", '']] },
@@ -315,7 +318,7 @@ async function main() {
   if (process.argv.includes('--mutate')) {
     let caught = 0;
     for (const m of MUTANTS) {
-      const { red } = await runAll(new Map([[m.file, m.edits]]));
+      const { red } = await runAll(new Map([[m.file, m.edits]]), !!m.whole);
       const hit = red.filter((x) => m.arm.test(x));
       console.log(`  ${hit.length ? 'caught ' : 'ESCAPED'}  ${m.name}${hit.length ? `  <- ${hit[0].slice(0, 160)}` : `  (red: ${red.slice(0, 2).join(' | ') || 'none'})`}`);
       if (hit.length) caught++;

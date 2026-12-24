@@ -344,6 +344,8 @@
     "node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest": "client-guards",
     "node tests/fallen-hero.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate": "client-guards",
+    "node tests/find-timing.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/find-timing.mjs --mutate": "client-guards",
     "node tests/first-minute.mjs": "client-guards",
     "node tests/first-screen.mjs": "client-guards",
     "node tests/flame-client.mjs": "client-guards",

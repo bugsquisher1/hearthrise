@@ -201,8 +201,9 @@ export function lineOf(row, o = {}) {
   /* A System row is the server's notice: one sentence, the hero's name first, no level or role tag. A town notice (a powder on the Hearth)
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
+    const find = fromId ? findIn(body) : null;
     const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
-    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null), ...(fromId && findIn(body) ? { find: findIn(body) } : null),
+    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null), find,
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
       toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
   }

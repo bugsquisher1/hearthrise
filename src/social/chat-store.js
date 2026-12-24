@@ -50,6 +50,7 @@ export class ChatStore {
    * @param {() => number} [o.now]
    * @param {(id: string) => boolean} [o.blocked]  has this account blocked that player (the BlockStore)?
    * @param {(fn: Function, ms: number) => any} [o.later]  the catch-up's coalescing timer
+   * @param {{ now?: () => number, later?: (fn: () => void, ms: number) => any }} [o.finds]  the clock its held finds wait on (find-hold.js)
    * @param {{ wrap: (fn: Function) => Function }} [o.gate]  whether a join needs its catch-up (social-session.js JoinGate)
    */
   constructor(o) {
@@ -225,7 +226,7 @@ export class ChatStore {
     if (live && l.fromId && this._blocked(l.fromId)) return false;
     const tab = tabOfChannel(l.channel, this.party, this.clan);
     if (!tab) return false;
-    if (l.find && this._unfallen(tab, l, live)) return false;
+    if ('find' in l && l.find && this._unfallen(tab, l, live)) return false;
     this._push(tab, l, live);
     return true;
   }

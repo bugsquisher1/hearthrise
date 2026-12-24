@@ -58,8 +58,8 @@ async function onClock(run) {
 
 async function pure(base) {
   const load = (p) => import(pathToFileURL(join(base, p)).href);
-  const [C, S, A, H, F, B, L, SETS, RI, IT] = await Promise.all(['src/session/character-session.js', 'src/hunt-view/scene.js', 'src/shell/alerts.js', 'src/social/chat-store.js',
-    'src/session/find-hold.js', 'src/world/core/book.js', 'src/shell/widgets/iron-feed.js', 'src/data/world/atlas-sets.js', 'src/core/rare-items.js', 'src/data/items.js'].map(load));
+  const [C, S, A, H, F, B, L, SETS, RI, IT, LF, MO] = await Promise.all(['src/session/character-session.js', 'src/hunt-view/scene.js', 'src/shell/alerts.js', 'src/social/chat-store.js',
+    'src/session/find-hold.js', 'src/world/core/book.js', 'src/shell/widgets/iron-feed.js', 'src/data/world/atlas-sets.js', 'src/core/rare-items.js', 'src/data/items.js', 'src/hunt-view/loot-fall.js', 'src/data/monsters.js'].map(load));
   const book = B.createBook(Object.fromEntries(SETS.ATLAS_SETS.map((s) => [s, openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')))])));
   const RARE = Object.keys(IT.ITEMS).find(RI.isRareItem);
   const out = [], is = (rule, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); if (a !== b) out.push(rule + ': got ' + a + ', want ' + b); };
@@ -148,8 +148,6 @@ async function pure(base) {
     { const p = await page(clock), ev = { id: 'x.1', type: 'rare_drop', atMs: Date.now() - 20000, u: 1, item: RARE };
       p.kill(104); p.run(300);
       p.heroes[0].timeline.onArrive((e) => { if (e.type === 'rare_drop') p.at = Date.now() - p.heroes[0].timeline.delayMs() - e.atMs; });
-      /* one item over five bodies: a pace under one, which a Rare does not wait for (a stray falls from any body after LOOT_FALL.strayMs) */
-      for (const u of [201, 202, 203, 204]) p.kill(u);
       p.run(200); p.seals.length = 0;
       await p.read(0, { loot: { [RARE]: 1 }, events: [ev] }); p.push(row(8, '[[item:' + RARE + ']] in [[hunt:mill_cellar]].')); p.run(3000);
       await p.read(0, { loot: { [RARE]: 1 }, events: [ev] }); p.run(8000);
@@ -169,6 +167,13 @@ async function pure(base) {
       is('FT-7 two finds at once are told at their own bodies', [one, ...told(p)], [1, 2, 2]); }
   });
 
+  /* a body that carries only bones has the save's first turn; the Rare's own creature dies next, inside the pace of two items over five bodies */
+  const fall = LF.createLootFall(), owner = Object.keys(MO.MONSTERS).find((k) => (MO.MONSTERS[k].drops || []).some((d) => RI.isRareRow(d)) && k !== 'rat');
+  const prize = MO.MONSTERS[owner].drops.find((d) => RI.isRareRow(d)).id;
+  fall.see(1, {}, 0, true); for (let i = 0; i < 5; i++) fall.take('rat', i);
+  fall.see(1, { bones: 1, [prize]: 1 }, 10, true);
+  is('FT-4 a Rare waits for the loot pace', [fall.take('rat', 11), fall.take(owner, 12)], [['bones'], [prize]]);
+
   const kept = {}, count = (loot, held, at = 0, sid = 's') => L.fallenLoot(kept, sid, Object.entries(loot).map(([item, n]) => ({ item, count: n, value: n * 2 })), () => held, at).map((l) => [l.item, l.count, l.value]);
   is('FT-6 a hunt\'s first read is whole', count({ bones: 3 }, true), [['bones', 3, 6]]);
   is('FT-6 the feed counts an item still to fall', count({ bones: 5, wheat: 1 }, true), [['bones', 3, 6]]);
@@ -182,7 +187,7 @@ async function pure(base) {
 const FH = 'src/session/find-hold.js', CS = 'src/social/chat-store.js';
 const MUTANTS = [
   ['the alert speaks at the save (FT-1)', 'src/shell/alerts.js', "!c.id.startsWith('piece:') ||", 'true ||'],
-  ['the chat speaks at the save (FT-1)', CS, 'if (l.find && this._unfallen(tab, l, live)) return false;', ''],
+  ['the chat speaks at the save (FT-1)', CS, "if ('find' in l && l.find && this._unfallen(tab, l, live)) return false;", ''],
   ['the line stands at the save\'s minute (FT-1)', CS, 'Object.assign(l, { at, time: clockOf(at) })', 'l'],
   ['the scene never says what fell (FT-1)', 'src/hunt-view/loot-fall.js', 'fell.push([p.id, now]); ', ''],
   ['a page not drawing the hunt is watched (FT-2)', FH, 'at - s.seen > FIND_HOLD.WATCH_MS || ', ''],
@@ -197,7 +202,7 @@ const MUTANTS = [
   ['a find is held for ever (FT-5)', FH, ' || at - since >= FIND_HOLD.MAX_MS', ''],
   ['a find not owed is held to the limit (FT-5)', FH, 'at - since < FIND_HOLD.GRACE_MS', 'true'],
   ['the feed counts at the save (FT-6)', 'src/shell/widgets/iron-feed.js', '&& !held(itemKey(l.item), was.since, at)', ''],
-  ['a hunt\'s first read is held (FT-6)', 'src/shell/widgets/iron-feed.js', 'if (first) Object', 'if (first && 0) Object'],
+  ['a hunt\'s first read is held (FT-6)', 'src/shell/widgets/iron-feed.js', 'n: first ? l.count : 0, to: first ? l.count : 0', 'n: 0, to: 0'],
   ['the World notes no frame (FT-8)', 'src/world/world-boot.js', 'noteFinds(f.finds, Date.now());', ''],
 ];
 

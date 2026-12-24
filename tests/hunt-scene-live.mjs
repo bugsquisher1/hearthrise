@@ -1974,7 +1974,8 @@ async function nodeRules(M) {
 
   { // LV-62 NO GHOST PACK: the Glade's four, two Levels under it, on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
-    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 88500] }]]) {
+    /* (viewed again on a stopped clock: on the real one a busy machine slices the catch-up and that save lands past 17 s) */
+    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true, clock: () => 0 }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 88500] }]]) {
     /* (the Sewer's own four until its Level went to 5: it now holds step 50. A pull shrinks only under step 34, and the Thicket's four at 8 falls there too but
        leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */

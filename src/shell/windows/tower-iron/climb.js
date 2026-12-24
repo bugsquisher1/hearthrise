@@ -21,7 +21,8 @@ import '../../../data/text/late/ascent.js';
 import '../../../data/text/late/tower.js';
 import { gold, whole } from '../../../render/format.js';
 import { rankWords } from '../../tower-words.js';
-import { leaderJobHolds } from '../../job-words.js';
+import { leaderJobHolds, partyJobBlock } from '../../job-words.js';
+import { stopJobWords } from '../../stop-jobs.js';
 import { landingPicked, doorLevel, enterBlock, towerBeforeLines, climbHeroes } from '../tower.js';
 import { FLOOR } from './words.js';
 import { patchShaft, showFloor } from './shaft.js';
@@ -47,7 +48,7 @@ export function patchClimb(pane, ctx, tw, sc) {
     facts: null, cs, w: FLOOR, down: false, name, rank: rankWords(tw.field), best: tw.bestFloor, every: tw.rules.landingEvery, top: tw.rules.floorTop, next: nextOf(tw.bestFloor, tw.rules.landingEvery),
     limitMin: tw.rules.landingLimitMs / 60000, starts: tw.checkpoints, picked, party, run, hunting, keeperAt, keyAt: (f) => keyForLanding(tw, f),
     tiers: tw.chest ? tw.chest.keys.filter((k) => k.family === TOWER_KEY_FAMILY).slice().sort((a, b) => a.from - b.from) : [], tiersShown: true,
-    nextKey: nextKeyLanding(tw), gold: (f) => firstGold(f, tw), goldTip: (f) => (tw.firstPaid === null ? t('ascent.first_tip_hero', { name, floor: whole(f) }) : t('ascent.first_tip', { floor: whole(f) })), pays: tw.pays, before: towerBeforeLines(cs, tw, peers), block, leaveParty: leaderJobHolds(cs, peers, block),
+    nextKey: nextKeyLanding(tw), gold: (f) => firstGold(f, tw), goldTip: (f) => (tw.firstPaid === null ? t('ascent.first_tip_hero', { name, floor: whole(f) }) : t('ascent.first_tip', { floor: whole(f) })), pays: tw.pays, before: towerBeforeLines(cs, tw, peers), block, leaveParty: leaderJobHolds(cs, peers, block), stopJob: block && block === partyJobBlock(cs, peers) ? stopJobWords(cs, peers, true) : '',
     seatsShort: gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short.map((x) => t('tower.seat_level', { name: x.name, level: x.level })) : [],
   };
   p.facts = ruleRows(p, tw.rules.floorLimitMs);

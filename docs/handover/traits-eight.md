@@ -30,6 +30,9 @@ Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody
 2. Then 2046, 2047, 2048, 2049 in that order. All four are whole catalogues; undo is the file each replaces, applied again (named in its note).
 3. Merging with feat/imbuements-first-nine: 2042 and 2048 both write the ground caches. Run `node tools/gen-ground-caches.mjs` after the merge so 2048 holds both. Same for 2049 after claude/flat-rerolls (2030).
 
+4. Then the live baseline (`node tests/live-hash-drift.mjs --live --write`), Coordinator only. Two checks are red on this branch until these steps are done, and must be green before the push:
+   `edge-payload` after step 1, `live-hash-drift` after this one.
+
 ## Merging with the new weapons
 
 - The Chain Scythe's pull must lay Hauled, or Haul In never counts a pull. In `src/core/hunt/abilities.js`, where the scythe's `drags` sets its monsters down, add for each one:
@@ -48,9 +51,10 @@ Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody
 
 Owed: test hunts at Levels 97 to 200 with the new weapons (Brimful on a tank, Crust on Axes and Sword, Wide Embers with the scythe), and the full suite on GitHub. A Trait's shield also counts as "shielded" for Pit Prop and the shield Talents (From Cover, Glass Calm, Barrier Mage), so those builds need a hunt too.
 
-## Tests run, and still owed (stopped on the PC 2026-12-24, for GitHub after v0.3.44)
+## Tests
 
-Green: trait-acts (its cases; the 11 mutants have not run), trait-rules, gear-steps, drop-formula, content-coherence, catalogue-coherence, hunt-list-traits, migration-names, typecheck-ratchet,
-plain-words, read-receipts, lang-pack, text-home, say-why, character-iron, item-details, shop-window-pure, rare-open-client, client-module-size, ci-shape, levers.
-Owed: the whole suite. Above all `hunt-core/trait-acts` with its mutants, `engine-parity`, `trait-pieces-db`, `ground-caches-db`, `carry-over-db`, `trait-reroll-db` and the mutant lists. The schema-drift
-baseline is not written for 2046 to 2049. None of the four has run on a database yet, and nobody has looked at the new Traits in a browser.
+Green on the PC, one at a time, exit 0, 2026-12-24: trait-acts, trait-rules, abilities, amount, conditions, status, status-effects, tower-weapons-play (all with their mutants), hunt-sessions-settle --mutate (431),
+mutant-anchors, cut-sweep, work-benches, schema-drift through 2049 with a byte-identical second apply, gear-steps, drop-formula, content-coherence, catalogue-coherence, hunt-list-traits, migration-names,
+typecheck-ratchet, plain-words, read-receipts, lang-pack, text-home, say-why, character-iron, item-details, shop-window-pure, rare-open-client, client-module-size, ci-shape, levers, edge-bundle, dead-exports.
+Looked at: the Book's Traits tab at 1366 wide. Not looked at: the phone, Portuguese and Polish in the browser.
+Owed: the whole suite on GitHub (never run on this branch; again on the tree that holds the new weapons). Above all `engine-parity`, `trait-pieces-db`, `ground-caches-db`, `carry-over-db`, `trait-reroll-db`.

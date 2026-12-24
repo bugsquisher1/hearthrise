@@ -25,6 +25,7 @@ import { memberSide, sharePurses } from '../../../src/core/member.js';
 import { encodeText, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';
 import { tallyEvents } from '../../../src/core/hunt/tally.js';
 import { reportProposal, barPlayedOf, gearWornOf } from '../../../src/core/hunt/report.js';
+import { imbueCounts } from '../../../src/core/hunt/imbue-tally.js';
 import { dangerOn } from '../../../src/core/hunt/danger.js';
 import { BOSS_CALLS } from '../../../src/data/boss-calls.js';
 import { roomOf } from '../../../src/core/hunt/boss-room.js';
@@ -49,6 +50,7 @@ import {
      or the free fall is anchored to a day nothing else agrees about. */
   utcDayKey,
 } from '../../../src/core/goals.js';
+import { bossWinOps } from '../../../src/core/attack-lore.js';
 import { catalogueHas } from './intents.js';
 import { nat, SKIP } from './accrual-contract.js';
 
@@ -96,7 +98,7 @@ function analyzerOf(tally, unitId, side) {
   if (!t) return null;
   const hero = side && side.member && side.member.hero;
   return { dealt: t.dealt, taken: t.taken, healed: t.healed,
-    report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null)) };
+    report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null), imbueCounts(side && side.hs ? side.hs.tally : null)) };
 }
 
 /* THE RECORD OF A ROOM'S FIGHT, called or a keyed hall (Tyler 2026-11-05: a losing line naming the phase; hunt_session_tally.fight), display only: where the boss stood when this
@@ -137,6 +139,7 @@ function displayOnly(faults, key, part, build) {
  * @param inp.sessionMode  the instance's frozen session mode id (hunt_instances.session_mode through the instance read; src/data/session-modes.js)
  * @param inp.towerFloor  the Burning Tower's floor whose room stands, or stands next (hr_hunt_instance_read `tower_floor`: the run's start, or
  *        the highest floor its heroes cleared + 1); required on the Tower's ground (src/core/hunt/tower.js), never read elsewhere
+ * @param inp.broken  the clan boss's attacks this clan has Broken (hr_hunt_instance_read `broken_attacks`; src/data/clan-boss.js): he uses none of them
  * @param inp.traitDrops  the Trait roll (hunt-settle.js traitDropsOf: { luckPm, pity, found }), only when the server's read says it is on;
  *        the engine pushes what it finds onto `found` and counts `pity` in place (src/core/trait-roll.js)
  * @param inp.signatureDrops  the Signature roll (hunt-settle.js signatureDropsOf: { found }), only when the server's read says it is on;
@@ -181,10 +184,12 @@ export function accrueHunt(inp) {
   const sim = simulateHuntInstance(
     { world: world0, worldSwing: worldSwing0, nextSwingAtMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), members: sides.map((s) => s.member) },
     { toMs, tickMs, seed, ground: inp.ground, grid: inp.grid, monsters: ctx.monsters, items: ctx.items,
-      ...(xpMultOf ? { xpMultOf } : {}), ...(findMultOf ? { findMultOf } : {}), ...(dmgPmOf ? { dmgPmOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}),
+      ...(xpMultOf ? { xpMultOf } : {}), ...(findMultOf ? { findMultOf } : {}), ...(dmgPmOf ? { dmgPmOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}), ...(inp.broken ? { broken: inp.broken } : {}),
       /* THE TRAIT ROLL (hunt-settle.js traitDropsOf, only when the server's read says it is on; 1071-trait-pieces.sql): its found list and
          pity are the objects the caller reads back */
       ...(inp.traitDrops ? { traitDrops: inp.traitDrops } : {}),
+      /* THE HEARTH MOLD (hunt-settle.js moldDropsOf, only when the server's read says its switch is on): read back the same way */
+      ...(inp.moldDrops ? { moldDrops: inp.moldDrops } : {}),
       /* THE SIGNATURE ROLL (hunt-settle.js signatureDropsOf, only when the server's read says it is on; 1157-signature-drops.sql): its found
          list is the object the caller reads back */
       ...(inp.signatureDrops ? { signatureDrops: inp.signatureDrops } : {}),
@@ -315,6 +320,7 @@ function memberDelta(s, summary, fromMs, toMs, tickMs) {
   stat('rare_drops', stats.rareDrops);
   for (const op of goalProgressOps(s.goals, toMs, events)) progress.push(op);
   for (const op of bestiaryProgressOps(s.bestiary, events)) progress.push(op);
+  for (const op of bossWinOps(s.bossWins)) progress.push(op);
   for (const op of collectionProgressOps(s.collection, events)) progress.push(op);
 
   /* THE SESSION IS SETTLED THROUGH THE INTERVAL OF ITS LAST SWING: settled_to

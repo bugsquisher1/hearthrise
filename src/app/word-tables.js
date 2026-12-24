@@ -15,12 +15,14 @@ import { ITEMS as data_catalogue_coherence_ITEMS, MONSTERS as data_catalogue_coh
 import { CHAMPION_DESC as data_champions_CHAMPION_DESC, CHAMPION_ITEMS as data_champions_CHAMPION_ITEMS } from '../data/champions.js';
 import { CHAT_TABS as data_chat_channels_CHAT_TABS, COMMAND_WORDS as data_chat_channels_COMMAND_WORDS, CRIER as data_chat_channels_CRIER } from '../data/chat-channels.js';
 import { CATACOMB_KEYS as data_chests_CATACOMB_KEYS, CHESTS as data_chests_CHESTS, CHEST_ITEM_DESC as data_chests_CHEST_ITEM_DESC, CHEST_ITEM_ROWS as data_chests_CHEST_ITEM_ROWS, CHEST_KEYS as data_chests_CHEST_KEYS, CHEST_OUTFITS as data_chests_CHEST_OUTFITS, KEY_FAMILIES as data_chests_KEY_FAMILIES } from '../data/chests.js';
+import { CLAN_BOSS_HUNTS as data_clan_boss_CLAN_BOSS_HUNTS, CLAN_BOSS_MONSTERS as data_clan_boss_CLAN_BOSS_MONSTERS } from '../data/clan-boss.js';
 import { FLOAT_TYPES as data_combat_text_FLOAT_TYPES, LOG_TYPES as data_combat_text_LOG_TYPES } from '../data/combat-text.js';
 import { COMPANIONS as data_companions_COMPANIONS } from '../data/companions.js';
 import { ACTION_TYPES as data_condition_metrics_ACTION_TYPES, ATTACK_KINDS as data_condition_metrics_ATTACK_KINDS, METRICS as data_condition_metrics_METRICS, OPERATORS as data_condition_metrics_OPERATORS } from '../data/condition-metrics.js';
 import { TRAITS as data_danger_TRAITS } from '../data/danger.js';
 import { DRINK_DESC as data_drinks_DRINK_DESC, DRINK_ITEMS as data_drinks_DRINK_ITEMS } from '../data/drinks.js';
 import { FIST_ELEMENTS as data_fists_FIST_ELEMENTS, FIST_ITEMS as data_fists_FIST_ITEMS } from '../data/fists.js';
+import { FOE_ATTACKS as data_foe_attacks_FOE_ATTACKS, FOE_ATTACK_SPELLS as data_foe_attacks_FOE_ATTACK_SPELLS } from '../data/foe-attacks.js';
 import { FX_ALPHA as data_fx_alpha_FX_ALPHA } from '../data/fx-alpha.js';
 import { CROPS as data_gathering_CROPS, EQUIP_SLOT_META as data_gathering_EQUIP_SLOT_META } from '../data/gathering.js';
 import { CUT_WORDS as data_gear_cuts_CUT_WORDS } from '../data/gear-cuts.js';
@@ -76,6 +78,7 @@ import { default as data_grounds_unmarked_catacombs_pack_default } from '../data
 import { default as data_grounds_wyvern_roost_map_default } from '../data/grounds/wyvern_roost/map.js';
 import { default as data_grounds_wyvern_roost_pack_default } from '../data/grounds/wyvern_roost/pack.js';
 import { HALL_WORKS as data_hall_works_HALL_WORKS, WEAPON_GLOW as data_hall_works_WEAPON_GLOW } from '../data/hall-works.js';
+import { PART_TYPES as data_hearth_molds_PART_TYPES } from '../data/hearth-molds.js';
 import { FLAMES as data_hearth_FLAMES } from '../data/hearth.js';
 import { HEARTHFIND_SET_TITLE as data_hearthfind_HEARTHFIND_SET_TITLE, HEARTHFIND_TROPHIES as data_hearthfind_HEARTHFIND_TROPHIES } from '../data/hearthfind.js';
 import { FIRE_WORDS as data_hearthrise_FIRE_WORDS } from '../data/hearthrise.js';
@@ -91,12 +94,13 @@ import { CALLED_HUNTS as data_hunts_CALLED_HUNTS, HALL_HUNTS as data_hunts_HALL_
 import { IMBUE_RULES as data_imbue_rules_IMBUE_RULES } from '../data/imbue-rules.js';
 import { IMBUE_DESC as data_imbuements_IMBUE_DESC, IMBUE_ITEMS as data_imbuements_IMBUE_ITEMS } from '../data/imbuements.js';
 import { ITEM_DESC as data_item_descriptions_ITEM_DESC } from '../data/item-descriptions.js';
+import { LIB2_DESC as data_item_lines_LIB2_DESC, SLOT_DESC as data_item_lines_SLOT_DESC } from '../data/item-lines.js';
 import { ITEMS as data_items_ITEMS } from '../data/items.js';
 import { JEWEL_PERKS as data_jewelry_JEWEL_PERKS } from '../data/jewelry.js';
 import { IMBUE_JOBS as data_job_faces_IMBUE_JOBS } from '../data/job-faces.js';
 import { JOB_WHYS as data_job_whys_JOB_WHYS } from '../data/job-whys.js';
 import { JOURNEYMAN_DESC as data_journeyman_pieces_JOURNEYMAN_DESC, JOURNEYMAN_ITEMS as data_journeyman_pieces_JOURNEYMAN_ITEMS } from '../data/journeyman-pieces.js';
-import { LIB2_DESC as data_library2_items_LIB2_DESC, LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
+import { LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
 import { LIVE_EVENTS as data_live_events_LIVE_EVENTS, WORDS as data_live_events_WORDS } from '../data/live-events.js';
 import { LOOT_GROUPS as data_loot_bands_LOOT_GROUPS } from '../data/loot-bands.js';
 import { MONSTER_CLASSES as data_monster_classes_MONSTER_CLASSES } from '../data/monster-classes.js';
@@ -124,7 +128,7 @@ import { SIGNATURES as data_signatures_SIGNATURES } from '../data/signatures.js'
 import { SKILL_GUIDE as data_skill_guide_SKILL_GUIDE, TRADE_ABOUT as data_skill_guide_TRADE_ABOUT } from '../data/skill-guide.js';
 import { SKILLS_DEF as data_skills_SKILLS_DEF } from '../data/skills.js';
 import { SLAYER_TITLES as data_slayer_titles_SLAYER_TITLES } from '../data/slayer-titles.js';
-import { SLOT_DESC as data_slot_ladders_SLOT_DESC, SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
+import { SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
 import { MENU_ENTRIES as data_social_menu_MENU_ENTRIES } from '../data/social-menu.js';
 import { SOCIAL_SETTINGS as data_social_settings_SOCIAL_SETTINGS } from '../data/social-settings.js';
 import { SPECIAL_SAMPLE as data_special_attributes_SPECIAL_SAMPLE } from '../data/special-attributes.js';
@@ -183,12 +187,14 @@ export const WORD_TABLES = [
   data_champions_CHAMPION_DESC, data_champions_CHAMPION_ITEMS,
   data_chat_channels_CHAT_TABS, data_chat_channels_COMMAND_WORDS, data_chat_channels_CRIER,
   data_chests_CATACOMB_KEYS, data_chests_CHESTS, data_chests_CHEST_ITEM_DESC, data_chests_CHEST_ITEM_ROWS, data_chests_CHEST_KEYS, data_chests_CHEST_OUTFITS, data_chests_KEY_FAMILIES,
+  data_clan_boss_CLAN_BOSS_HUNTS, data_clan_boss_CLAN_BOSS_MONSTERS,
   data_combat_text_FLOAT_TYPES, data_combat_text_LOG_TYPES,
   data_companions_COMPANIONS,
   data_condition_metrics_ACTION_TYPES, data_condition_metrics_ATTACK_KINDS, data_condition_metrics_METRICS, data_condition_metrics_OPERATORS,
   data_danger_TRAITS,
   data_drinks_DRINK_DESC, data_drinks_DRINK_ITEMS,
   data_fists_FIST_ELEMENTS, data_fists_FIST_ITEMS,
+  data_foe_attacks_FOE_ATTACKS, data_foe_attacks_FOE_ATTACK_SPELLS,
   data_fx_alpha_FX_ALPHA,
   data_gathering_CROPS, data_gathering_EQUIP_SLOT_META,
   data_gear_cuts_CUT_WORDS,
@@ -244,6 +250,7 @@ export const WORD_TABLES = [
   data_grounds_wyvern_roost_map_default,
   data_grounds_wyvern_roost_pack_default,
   data_hall_works_HALL_WORKS, data_hall_works_WEAPON_GLOW,
+  data_hearth_molds_PART_TYPES,
   data_hearth_FLAMES,
   data_hearthfind_HEARTHFIND_SET_TITLE, data_hearthfind_HEARTHFIND_TROPHIES,
   data_hearthrise_FIRE_WORDS,
@@ -259,12 +266,13 @@ export const WORD_TABLES = [
   data_imbue_rules_IMBUE_RULES,
   data_imbuements_IMBUE_DESC, data_imbuements_IMBUE_ITEMS,
   data_item_descriptions_ITEM_DESC,
+  data_item_lines_LIB2_DESC, data_item_lines_SLOT_DESC,
   data_items_ITEMS,
   data_jewelry_JEWEL_PERKS,
   data_job_faces_IMBUE_JOBS,
   data_job_whys_JOB_WHYS,
   data_journeyman_pieces_JOURNEYMAN_DESC, data_journeyman_pieces_JOURNEYMAN_ITEMS,
-  data_library2_items_LIB2_DESC, data_library2_items_LIB2_ITEMS,
+  data_library2_items_LIB2_ITEMS,
   data_live_events_LIVE_EVENTS, data_live_events_WORDS,
   data_loot_bands_LOOT_GROUPS,
   data_monster_classes_MONSTER_CLASSES,
@@ -292,7 +300,7 @@ export const WORD_TABLES = [
   data_skill_guide_SKILL_GUIDE, data_skill_guide_TRADE_ABOUT,
   data_skills_SKILLS_DEF,
   data_slayer_titles_SLAYER_TITLES,
-  data_slot_ladders_SLOT_DESC, data_slot_ladders_SLOT_ITEMS,
+  data_slot_ladders_SLOT_ITEMS,
   data_social_menu_MENU_ENTRIES,
   data_social_settings_SOCIAL_SETTINGS,
   data_special_attributes_SPECIAL_SAMPLE,

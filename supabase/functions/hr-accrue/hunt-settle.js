@@ -149,6 +149,8 @@ function frozenAt(inst, members) {
   const items = fightItems(ITEMS, (huntGroundOf(String(inst.hunt)) || {}).ground, members);
   return { world, tower, row: (m) => frozenOf(memberSide(m, { items }), kinds || (kinds = kindsOf(inst, world, tower)), atMs, rows) };
 }
+/* The clan boss's Broken attacks (src/data/clan-boss.js), the read's own (hr_hunt_instance_read `broken_attacks`); null for any other hunt */
+const brokenOf = (inst) => (Array.isArray(inst.broken_attacks) && inst.broken_attacks.length ? inst.broken_attacks.map(String) : null);
 export function huntLive(inst, members, user, slot) {
   const from = Math.max(0, Math.floor(Number(inst.world_swing) || 0));
   const { world, tower, row } = frozenAt(inst, members);
@@ -157,6 +159,8 @@ export function huntLive(inst, members, user, slot) {
     instance: { id: String(inst.id), hunt: String(inst.hunt), world, world_hash: worldHash(world),
       settled_to_ms: Number(inst.settled_to_ms), next_swing_at_ms: Number(inst.next_swing_at_ms), world_swing: from,
       ...(tower !== null ? { tower_floor: tower } : {}),
+      /* THE CLAN BOSS: his Broken attacks, so the browser's fight leaves them out as this settle does */
+      ...(brokenOf(inst) ? { broken_attacks: brokenOf(inst) } : {}),
       /* A LIVE EVENT: each member's Level XP windows by member key (src/core/live-events.js), so the browser's prediction earns what the server will */
       ...(members.some((m) => m.liveXp) ? { live_xp: Object.fromEntries(members.filter((m) => m.liveXp).map((m) => [m.key, m.liveXp])) } : {}),
       /* A TAVERN ROUND: each member's bought hours by member key, so the browser's blows land what the server's will */
@@ -251,7 +255,7 @@ export function askOf({ nowMs, fromMs, minMs, members, enabled, end }) {
 export const HUNT_FLUSH_MS = 90000;
 /** Does a member's hunt end in this window? Pure. */
 export const endsIn = (out) => (out.members || []).some((p) => !!(p.hunt && p.hunt.ended));
-const SAVE_NOW_EVENTS = Object.freeze(['death', 'ended', 'level', 'rare_drop', 'rare_roll', 'floor']);
+const SAVE_NOW_EVENTS = Object.freeze(['death', 'ended', 'level', 'rare_drop', 'rare_roll', 'mold_found', 'floor']);
 /* A BOSS KILLED IS SAVED AT ONCE (Tyler 2026-12-23: Chief Coppercap's loot came at the flush, a minute on): loot is shown only once granted. */
 const bossKill = (ev, kindOf) => { const m = ev.type === 'kill' ? MONSTERS[kindOf(ev.t)] : null; return !!m && m.boss === true; };
 /** Must this world event be saved at once? `kindOf`: the monster a unit is. Pure. */
@@ -1050,6 +1054,8 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
   const s0 = swingClock();
   /* THE TRAIT ROLL (1071-trait-pieces.sql): handed only when the server's read says it is on; the engine rolls it on the scale alone */
   const drops = traitDropsOf(inst, members);
+  /* THE HEARTH MOLD (2672-hearth-molds.sql): handed only when the server's read says its switch is on */
+  const molds = moldDropsOf(inst, members);
   /* THE SIGNATURE ROLL (1157-signature-drops.sql): handed only when the server's read says its switch is on; the engine rolls it on a home */
   const sigs = signatureDropsOf(inst);
   /* THE INNER FLAME (1074-inner-flame-luck.sql): the note of the window's Remains, handed only when the server's read says the fire is lit */
@@ -1065,7 +1071,9 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
     sessionMode: inst.session_mode,
     /* the Tower's floor, the read's own (readHuntSettle proposes nothing on the Tower without one) */
     ...(towerOf(where.ground) ? { towerFloor: inst.tower_floor } : {}),
+    ...(brokenOf(inst) ? { broken: brokenOf(inst) } : {}),
     ...(drops ? { traitDrops: drops } : {}),
+    ...(molds ? { moldDrops: molds } : {}),
     ...(sigs ? { signatureDrops: sigs } : {}),
     ...(flame ? { flameDrops: flame } : {}),
     /* PERSONAL LOOT (1076-personal-loot.sql): the instance's own rule, frozen by the server when its hunt began (hunt_instances.personal_loot
@@ -1077,11 +1085,11 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
   const payload = [];
   for (const p of out.members) {
     const m = members.find((x) => x.key === p.key);
-    const traits = traitsFor(drops, m.key, sigs);
+    const traits = traitsFor(drops, m.key, sigs), mold = moldFor(molds, m.key);
     payload.push({ user: m.user, slot: m.slot, session: m.sessionId, version: m.version,
       intent: await intentIdFor({ user: m.user, slot: m.slot, watermark: huntWatermarkLabel(inst, m),
         version: m.version, salt: String(inst.secret || ''), attempt: attempt || 0 }),
-      delta: p.delta, hunt: p.hunt, analyzer: p.analyzer, ...(traits ? { traits } : {}), ...(flame ? { flame: flameFor(flame, m.key) } : {}) });
+      delta: p.delta, hunt: p.hunt, analyzer: p.analyzer, ...(traits ? { traits } : {}), ...(mold ? { mold } : {}), ...(flame ? { flame: flameFor(flame, m.key) } : {}) });
   }
   return { out, engineMs, commit: { instanceId: String(inst.id), worldSwingFrom: out.worldSwingFrom,
     settle: { to: new Date(out.settledTo).toISOString(), world_swing: out.worldSwingTo, world: out.world },
@@ -1165,6 +1173,8 @@ export function memberInput(m, inst, perks) {
     /* WHAT ITS TRAIT ROLL READS (hr_hunt_instance_read `drops`, hr_trait_drops_of): its pity by rarity and its company flame's luck as its
        hunt began (frozen per hunt, 1074-inner-flame-luck.sql); null while trait_drops is off (traitDropsOf hands the engine no roll) */
     _drops: m.drops && typeof m.drops === 'object' ? m.drops : null,
+    /* what its Hearth Mold roll reads (`mold`: { pity, room }, 2672-hearth-molds.sql); null while the switch is off */
+    _mold: m.mold && typeof m.mold === 'object' ? m.mold : null,
   };
 }
 
@@ -1206,6 +1216,29 @@ export function traitsFor(drops, key, sigs = null) {
   const after = Object.fromEntries(RARITIES.map((r) => [r, wholeOr0((drops.pity[key] || {})[r])]));
   const moved = RARITIES.some((r) => after[r] !== (drops.start[key] || {})[r]);
   return found.length || moved || named.length ? { found: [...found, ...named], pity: after } : null;
+}
+
+/** THE HEARTH MOLD ROLL THIS WINDOW HANDS THE ENGINE (src/core/mold-roll.js), or null: only when the server's read says its switch is on
+    (hr_hunt_instance_read instance `hearth_molds`, 2672-hearth-molds.sql). Each member's own pity and room are the read's (`mold`), its Luck the
+    Trait roll's. A member the read says nothing of rolls nothing. Built afresh for every proposal, as the Trait roll is. */
+export function moldDropsOf(inst, members) {
+  if (!inst || inst.hearth_molds !== true) return null;
+  const luckPm = {}, pity = {}, full = {};
+  for (const m of members) {
+    const d = m._mold || {};
+    luckPm[m.key] = wholeOr0((m._drops || {}).luck_pm);
+    pity[m.key] = wholeOr0(d.pity);
+    full[m.key] = d.room !== true;
+  }
+  return { luckPm, pity, full, found: [], start: { ...pity } };
+}
+
+/** ONE MEMBER'S `mold` FOR THE COMMIT (hr_mold_land re-proves every field): the molds its kills dropped and its pity after the window; null when
+    it found none and its pity stood still. The recipe is the server's to draw. */
+export function moldFor(molds, key) {
+  if (!molds) return null;
+  const found = molds.found.filter((f) => f.key === key).map((f) => ({ ground: f.ground, step: f.step, depth: f.depth, at_ms: f.atMs, kill: f.kill }));
+  return found.length || molds.pity[key] !== molds.start[key] ? { found, pity: molds.pity[key] } : null;
 }
 
 /** THE SIGNATURE ROLL THIS WINDOW HANDS THE ENGINE (src/core/signature-roll.js signatureSwing's `drops`), or null: only when the server's

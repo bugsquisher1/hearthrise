@@ -367,7 +367,7 @@ function statusLine(X, ev, who) {
   const on = ev.type === 'status_on' ? 'on' : 'off';
   const row = X.ST.STATUSES[ev.status];
   const own = X.LOG['status_' + on + '_' + ev.status];
-  const kind = row.ground ? '_ground' : X.ST.harmful(row) ? '' : '_good';
+  const kind = row.ground ? '_ground' : X.ST.hurts(row) ? '' : '_good';
   const words = own || X.LOG['status_' + on + kind];
   return typeof words === 'string' ? fill(words, { who, status: row.name }) : '(no row log.status_' + on + kind + ')';
 }
@@ -395,7 +395,7 @@ const MUTANTS = [
   ['the catalogue leaves out the called rooms', 'EN-GROUND', 'src/data/hunts.js', '[...HUNTS, ...CALLED_HUNTS, ...HALL_HUNTS,', '[...HUNTS, ...HALL_HUNTS,'],
   ['the death card spells its killer', 'EN-GROUND', 'src/hunt-view/death-explain.js', '(Object.hasOwn(MONSTERS, fall.monster) ? MONSTERS[fall.monster].name : spell(fall.monster))', 'spell(fall.monster)'],
   ['the log writes a status by its id', 'EN-LOG', 'src/hunt-view/combat-log.js', '{ who, status: sourceName(ev.status) }', '{ who, status: ev.status }'],
-  ['a helpful status reads as an affliction', 'EN-LOG', 'src/hunt-view/combat-log.js', ": harmful(row) ? '' : '_good';", ": '';"],
+  ['a helpful status reads as an affliction', 'EN-LOG', 'src/hunt-view/combat-log.js', ": hurts(row) ? '' : '_good';", ": '';"],
   ['a heal names no source', 'EN-HEAL', 'src/hunt-view/combat-log.js', "      const src = id ? sourceName(id) : typeof ev.item === 'string' && ev.item ? itemName(ev.item) : null;\n", '      const src = null;\n'],
   /* QA pass 9: the three heal lines it read */
   ['a food heal names no source (QA pass 9)', 'EN-HEAL', 'src/hunt-view/combat-log.js',

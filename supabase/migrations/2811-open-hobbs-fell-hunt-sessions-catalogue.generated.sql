@@ -8,10 +8,10 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 0f0a5c0831695e9afa294ad867df46160e09e999c3d77b900585303212a376aa
---   68 supplies, 242 hunts (named + training), 46 limits, 23 end reasons,
---   1544 vendor values, 53 store supplies paid per use, 5 target modes,
---   4 lanes, 91 abilities, 10 action-set options, 38 hunt grounds
+--   digest: ff8403d6d85d13391fac5b554365593ffe881bc678b56255939ed99ee6c5c2f9
+--   68 supplies, 243 hunts (named + training), 46 limits, 23 end reasons,
+--   1569 vendor values, 53 store supplies paid per use, 5 target modes,
+--   4 lanes, 91 abilities, 10 action-set options, 39 hunt grounds
 --
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
 --   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
@@ -1038,6 +1038,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('dragon', 700, 2030, '{"dragon_bones":1,"dragon_scale":1,"dragon_gem":1,"ancient_claw":1}'::jsonb),
   ('drain_rat', 17, 146, '{"bones":1,"rat_incisor":1,"bronze_platelegs":1,"leather_pants":1,"apprentice_pants":1,"cache_millrace_sewer":1}'::jsonb),
   ('drain_rat_called', 0, 0, '{}'::jsonb),
+  ('drain_rat_clan', 0, 390, '{}'::jsonb),
   ('drake', 240, 923, '{"dragon_scale":1,"dragon_bones":1,"mithril_ore":1,"steel_bar":1,"yew_bow":1}'::jsonb),
   ('drowned_dead', 96, 441, '{"grave_dust":1,"big_bones":1,"lobster":1,"abyssal_pearl":1}'::jsonb),
   ('dryad', 232, 881, '{"yew_log":1,"moonbloom":1,"runewood_log":1,"goldenroot":1}'::jsonb),
@@ -1147,6 +1148,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('rat', 1, 25, '{"wheat":1,"bones":1,"giant_rat_hide":1,"cache_mill_cellar":1}'::jsonb),
   ('rat_king', 239, 2762, '{"bones":1,"knotted_tails":1,"crown_shard":1,"kingsgrate":1,"rat_kings_knot":1,"rat_kings_crown":1}'::jsonb),
   ('rat_king_called', 0, 0, '{"bones":1,"knotted_tails":1,"crown_shard":1,"kingsgrate":1,"rat_kings_knot":1,"rat_kings_crown":1,"kingstooth":1}'::jsonb),
+  ('rat_king_clan', 110, 10000, '{}'::jsonb),
   ('reek', 83, 2635, '{"magic_essence":1,"reek_jar":1,"cobalt_helm":1,"cobalt_platebody":1,"cobalt_platelegs":1,"cobalt_boots":1,"cobalt_gauntlets":1,"cobalt_belt":1,"drakehide_helmet":1,"drakehide_body":1,"drakehide_pants":1,"drakehide_boots":1,"drakehide_gloves":1,"drakehide_belt":1,"samite_helmet":1,"samite_body":1,"samite_pants":1,"samite_boots":1,"samite_gloves":1,"samite_belt":1,"cobalt_sword":1,"cobalt_warhammer":1,"juniper_bow":1,"juniper_staff":1,"juniper_wand":1,"cobalt_hatchets":1,"juniper_crossbow":1,"cobalt_javelin":1,"cobalt_scythe":1,"juniper_grimoire":1,"juniper_codex":1,"cobalt_shield":1,"cache_charwood":1}'::jsonb),
   ('resurrection_woman', 95, 3165, '{"bones":1,"crossbow_bolt_bundle":1,"wolfram_helm":1,"wolfram_platebody":1,"wolfram_platelegs":1,"wolfram_boots":1,"wolfram_gauntlets":1,"wolfram_belt":1,"eelskin_helmet":1,"eelskin_body":1,"eelskin_pants":1,"eelskin_boots":1,"eelskin_gloves":1,"eelskin_belt":1,"cerecloth_helmet":1,"cerecloth_body":1,"cerecloth_pants":1,"cerecloth_boots":1,"cerecloth_gloves":1,"cerecloth_belt":1,"wolfram_sword":1,"wolfram_warhammer":1,"rowan_bow":1,"rowan_staff":1,"rowan_wand":1,"wolfram_hatchets":1,"rowan_crossbow":1,"wolfram_javelin":1,"wolfram_scythe":1,"rowan_grimoire":1,"rowan_codex":1,"wolfram_shield":1,"cache_gallowgate":1}'::jsonb),
   ('revenant', 512, 1707, '{"big_bones":1,"death_steel":1,"ancient_rune":1,"grave_dust":1,"ember_gauntlets":1}'::jsonb),
@@ -1320,6 +1322,7 @@ insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn
   ('coppercap_warrens', 'coppercap_warrens', 6, 18, 90000, 4, '{8,8,8,8}'::int[], null),
   ('coppercap_warrens_called', 'coppercap_warrens_called', 1, 4, 600000, 4, '{8,8,8,8}'::int[], null),
   ('gallowgate', 'gallowgate', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
+  ('great_drain', 'great_drain', 1, 3, 15000, 4, '{8,8,8,8}'::int[], null),
   ('greenfire_smelter', 'greenfire_smelter', 6, 12, 60000, 4, '{8,8,8,8}'::int[], null),
   ('hasks_ford', 'hasks_ford', 6, 12, 60000, 4, '{8,8,8,8}'::int[], null),
   ('hobbs_fell', 'hobbs_fell', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
@@ -1385,6 +1388,8 @@ insert into public.hr_hunt_ground_spawns (hunt_id, monster_id, n) values
   ('gallowgate', 'gravedigger_ox', 3),
   ('gallowgate', 'hangman_crale', 1),
   ('gallowgate', 'resurrection_woman', 10),
+  ('great_drain', 'drain_rat_clan', 2),
+  ('great_drain', 'rat_king_clan', 1),
   ('greenfire_smelter', 'crucible', 7),
   ('greenfire_smelter', 'goblin_coaler', 13),
   ('greenfire_smelter', 'slagling', 24),
@@ -1521,6 +1526,7 @@ insert into public.hr_hunt_roster (monster_id) values
   ('dead_collier'),
   ('dire_gray'),
   ('drain_rat'),
+  ('drain_rat_clan'),
   ('farmhand'),
   ('fordsunk'),
   ('foreman_hobb'),
@@ -1581,6 +1587,7 @@ insert into public.hr_hunt_roster (monster_id) values
   ('quickthorn'),
   ('rat'),
   ('rat_king'),
+  ('rat_king_clan'),
   ('reek'),
   ('resurrection_woman'),
   ('rook_poacher'),
@@ -2153,6 +2160,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('gray_whelp', 0, true),
   ('gray_wolf', 0, true),
   ('grayjaw', 0, true),
+  ('great_drain', 0, false),
   ('greened_pikeman', 0, true),
   ('greenfire_smelter', 0, false),
   ('hangman_crale', 0, true),
@@ -3087,14 +3095,39 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('ice_shard', 12),
   ('imbue_brute_edge', 216),
   ('imbue_brute_ward', 22),
+  ('imbue_elemental_slayer_1', 341),
+  ('imbue_elemental_slayer_2', 712),
+  ('imbue_elemental_slayer_3', 1255),
   ('imbue_fire_edge', 224),
   ('imbue_fire_ward', 100),
+  ('imbue_fire_ward_1', 216),
+  ('imbue_fire_ward_2', 455),
+  ('imbue_full_belly_1', 167),
+  ('imbue_full_belly_2', 746),
+  ('imbue_full_belly_3', 1866),
+  ('imbue_human_slayer_1', 288),
+  ('imbue_human_slayer_2', 876),
+  ('imbue_human_slayer_3', 1298),
+  ('imbue_iron_ward_1', 251),
+  ('imbue_iron_ward_2', 718),
+  ('imbue_iron_ward_3', 970),
   ('imbue_life_leech', 104),
+  ('imbue_life_leech_1', 162),
+  ('imbue_life_leech_2', 1034),
+  ('imbue_life_leech_3', 965),
   ('imbue_mana_leech', 120),
+  ('imbue_might_1', 392),
+  ('imbue_might_2', 752),
+  ('imbue_might_3', 1166),
   ('imbue_small_brute_edge', 26),
   ('imbue_small_life_leech', 30),
   ('imbue_small_mana_leech', 44),
   ('imbue_swarm_edge', 20),
+  ('imbue_thrift_1', 216),
+  ('imbue_thrift_2', 533),
+  ('imbue_thrift_3', 1226),
+  ('imbue_undead_slayer_2', 752),
+  ('imbue_undead_slayer_3', 905),
   ('iron_bar', 6),
   ('iron_belt', 55),
   ('iron_belt_fine', 82),
@@ -4006,10 +4039,10 @@ begin
                  and not exists (select 1 from public.hr_items i where i.item_id = a.id)
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
      or (select count(*) from public.hr_hunt_supplies) <> 68
-     or (select count(*) from public.hr_hunt_travel) <> 242
+     or (select count(*) from public.hr_hunt_travel) <> 243
      or (select count(*) from public.hr_hunt_limits) <> 46
      or (select count(*) from public.hr_hunt_end_reasons) <> 23
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1544
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1569
      or (select count(*) from public.hr_hunt_basic_supplies) <> 53
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
@@ -4019,12 +4052,12 @@ begin
      or (select count(*) from public.hr_hunt_resumable_kinds) <> 3
      or (select count(*) from public.hr_hunt_lanes) <> 4
      or (select count(*) from public.hr_hunt_set_options) <> 10
-     or (select count(*) from public.hr_hunt_kill_bounds) <> 234
+     or (select count(*) from public.hr_hunt_kill_bounds) <> 236
      or (select count(*) from public.hr_hunt_abilities) <> 91
-     or (select count(*) from public.hr_hunt_grounds) <> 38
+     or (select count(*) from public.hr_hunt_grounds) <> 39
      or (select count(*) from public.hr_hunt_grounds where density_max is null) <> 0
-     or (select count(*) from public.hr_hunt_ground_spawns) <> 134
-     or (select count(*) from public.hr_hunt_roster) <> 119
+     or (select count(*) from public.hr_hunt_ground_spawns) <> 136
+     or (select count(*) from public.hr_hunt_roster) <> 121
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
      or (select count(*) from public.hr_hunt_weapons) <> 405
@@ -4048,11 +4081,11 @@ begin
     raise exception 'a hunt ground''s ends_at_level is not hunt-grounds.js endsAtLevel'; end if;
   -- Every ground's respawn is the data's (the settle's kill bound reads it: 2027-02-09, the Cellar at 32 s).
   if exists (select 1 from public.hr_hunt_grounds g where (g.ground_id, g.respawn_ms) not in
-               (('ash_gardens', 60000), ('bellstone_cut', 60000), ('charwood', 60000), ('cobalt_delvings', 60000), ('coppercap_warrens', 90000), ('coppercap_warrens_called', 600000), ('gallowgate', 60000), ('greenfire_smelter', 60000), ('hasks_ford', 60000), ('hobbs_fell', 60000), ('krells_hold', 60000), ('krells_hold_hall', 600000), ('lime_kilns', 60000), ('meadowbrook_thicket', 60000), ('mill_cellar', 32000), ('mill_pond', 15000), ('millrace_sewer', 90000), ('millrace_sewer_called', 600000), ('mosslight_glade', 60000), ('muster_barrows', 90000), ('pyre_field', 60000), ('quickthorn_maze', 60000), ('sallow_moss', 60000), ('the_burning_tower', 4000), ('the_icehouse', 60000), ('the_slake', 60000), ('the_tanyards', 60000), ('training_house_defense', 10000), ('training_house_magic', 10000), ('training_house_melee', 10000), ('training_house_ranged', 10000), ('training_yard_defense', 10000), ('training_yard_magic', 10000), ('training_yard_melee', 10000), ('training_yard_ranged', 10000), ('unmarked_bone_wing', 4000), ('unmarked_flooded_wing', 4000), ('wickstead', 60000))) then
+               (('ash_gardens', 60000), ('bellstone_cut', 60000), ('charwood', 60000), ('cobalt_delvings', 60000), ('coppercap_warrens', 90000), ('coppercap_warrens_called', 600000), ('gallowgate', 60000), ('great_drain', 15000), ('greenfire_smelter', 60000), ('hasks_ford', 60000), ('hobbs_fell', 60000), ('krells_hold', 60000), ('krells_hold_hall', 600000), ('lime_kilns', 60000), ('meadowbrook_thicket', 60000), ('mill_cellar', 32000), ('mill_pond', 15000), ('millrace_sewer', 90000), ('millrace_sewer_called', 600000), ('mosslight_glade', 60000), ('muster_barrows', 90000), ('pyre_field', 60000), ('quickthorn_maze', 60000), ('sallow_moss', 60000), ('the_burning_tower', 4000), ('the_icehouse', 60000), ('the_slake', 60000), ('the_tanyards', 60000), ('training_house_defense', 10000), ('training_house_magic', 10000), ('training_house_melee', 10000), ('training_house_ranged', 10000), ('training_yard_defense', 10000), ('training_yard_magic', 10000), ('training_yard_melee', 10000), ('training_yard_ranged', 10000), ('unmarked_bone_wing', 4000), ('unmarked_flooded_wing', 4000), ('wickstead', 60000))) then
     raise exception 'a hunt ground''s respawn_ms is not hunt-grounds.js respawnMs'; end if;
   -- THE KILL BOUND'S BASE is the room as built for every group (Tyler 2026-11-11): every ground's spawns, as generated.
   if exists (select 1 from public.hr_hunt_grounds g where (g.ground_id, g.pockets, g.spawns) not in
-               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('greenfire_smelter', 6, 12), ('hasks_ford', 6, 12), ('hobbs_fell', 6, 13), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 2, 5), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('quickthorn_maze', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
+               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('great_drain', 1, 3), ('greenfire_smelter', 6, 12), ('hasks_ford', 6, 12), ('hobbs_fell', 6, 13), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 2, 5), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('quickthorn_maze', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
     raise exception 'a hunt ground''s spawns is not its rows as built (no party pull on Normal)'; end if;
   -- The world fields the party section reads by name are all there, at the generator's positions.
   if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"openOn":49,"openPm":50,"statuses":51,"laneAt":52,"otHp":53,"otMana":54,"ruleHold":55,"ruleWait":56,"fightMs":57,"took":58,"leechMilli":59},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb
@@ -4212,9 +4245,9 @@ begin
     raise exception 'a supply, vendor-value, ability-rune or login-reward row names an item hr_items does not have'; end if;
   -- (the Burning Tower's hunt joins hr_hunts only once its one door stands, 2027-05-02-tower-hunts-catalogue.generated.sql, after
   --  2027-04-24-tower-climb.sql: until then the ordinary door's gate refuses what hr_hunts does not name. The world boss's room is never in it.)
-  if exists (select 1 from public.hr_hunt_travel t where not t.training and t.hunt_id <> all (array['mill_pond', 'the_burning_tower', 'unmarked_bone_wing', 'unmarked_flooded_wing']::text[])
+  if exists (select 1 from public.hr_hunt_travel t where not t.training and t.hunt_id <> all (array['great_drain', 'mill_pond', 'the_burning_tower', 'unmarked_bone_wing', 'unmarked_flooded_wing']::text[])
                and not exists (select 1 from public.hr_hunts h where h.hunt_id = t.hunt_id))
-     or exists (select 1 from public.hr_hunt_grounds g where g.hunt_id <> all (array['mill_pond', 'the_burning_tower', 'unmarked_bone_wing', 'unmarked_flooded_wing']::text[])
+     or exists (select 1 from public.hr_hunt_grounds g where g.hunt_id <> all (array['great_drain', 'mill_pond', 'the_burning_tower', 'unmarked_bone_wing', 'unmarked_flooded_wing']::text[])
                   and not exists (select 1 from public.hr_hunts h where h.hunt_id = g.hunt_id)) then
     raise exception 'a named hunt or a ground hunt is not in hr_hunts'; end if;
   if exists (select 1 from public.hr_hunt_travel t where t.training

@@ -133,7 +133,7 @@ const LOOK_ROWS = [row({
   type: 'slider',
   default: PANEL_ALPHA.initial,
   options: Object.freeze({ min: PANEL_ALPHA.min, max: PANEL_ALPHA.max, step: PANEL_ALPHA.step, unit: '%' }),
-  bind: Object.freeze({ store: 'residue', field: 'panelAlpha' }),
+  bind: Object.freeze({ store: 'switch', field: PANEL_ALPHA.field, sw: PANEL_ALPHA }),
 }), row({
   /* IDLE ANIMATIONS (Tyler 2026-11-07, src/data/world/motion.js): the player's switch, kept for every hero; off holds every idle clip still */
   id: 'ui.idleMotion',

@@ -1,11 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/hunt-iron-acts.js — A HERO'S OWN PRESSES IN THE NEW HUNTS WINDOW (?ui=iron; the clicking pass, 2026-12-24): the party's cards
-// under the map and Preparation.
+// under the map, and the way to Hunt Preparation.
 //
 //   seat        a card: the own hero's windows, and Remove from Party before a hunt; another player's hero and an open spot open the Party window
-//   prep-cell   a supply opens where it is changed (./hunt-iron-prep.js pressCell)
-//   prep-all    Needs Attention's one press for everybody: every "Add to Action Bar" standing there, a bar intent a line
-// What a press sends is the Party window's and the bar's own.
+//   to-ready    the Preparation press over the ground's page: ./hunt-ready.js
+// What a press sends is the Party window's own.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/crew.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -15,11 +14,9 @@ import { nameOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { afterLeave } from '../../session/party-intents.js';
-import { assignToBar } from '../bar-assign.js';
 import { runIntent } from '../intent-words.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { heroOf } from './hunt-detail.js';
-import { pressCell } from './hunt-iron-prep.js';
 
 /* the windows a card leads to, in the order a hunt asks for them */
 const DOORS = Object.freeze(['inventory', 'hunt-prep', 'character', 'talents', 'skills-trade']);
@@ -47,21 +44,8 @@ function seatMenu(ctx, viewed, el, sc, repaint) {
   });
 }
 
-/* one bar intent a line, one after another; the first refusal is the answer */
-async function barAll(jobs) {
-  for (const { to, item } of jobs) {
-    const r = await assignToBar(to, item);
-    if (!r || !r.ok) return r || { ok: false, error: 'network' };
-  }
-  return { ok: true };
-}
-
 /** A press of `action` on `el`. `ctx` is the page's, the leader's (hunt-scratch.js leadCtx); `viewed` the hero on screen. */
 export function pressHero(ctx, viewed, action, el, sc, repaint) {
   if (action === 'seat') seatMenu(ctx, viewed, el, sc, repaint);
-  else if (action === 'prep-cell') pressCell(ctx, viewed, el);
-  else {
-    const jobs = [...el.closest('.hp-needs').querySelectorAll('[data-hs-act="before-bar"]')].map((b) => ({ to: heroOf(ctx, ctx.character, b), item: b.getAttribute('data-item') })).filter((x) => x.item);
-    runIntent(sc, repaint, () => barAll(jobs), t('prep.putting_on_bar'), () => '', ctx.character);
-  }
+  else ctx.wm.open('hunt-ready');
 }

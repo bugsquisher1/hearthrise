@@ -10,7 +10,7 @@
 // enrage, hasten), speed, drops, coin and XP stay the row's (content), so the server catalogues read exactly what they read with the
 // switch off. The ramp is the kind's (boss-phases.js swingRow, rampOf), on or off. A plain add (no kind) keeps its row.
 //
-// EVERY NUMBER IS A LEVER ROW: the kind's hpPpm, blowPpm, hitPm, floorCapPm, rampPm and rampCapPm (BOSS_KINDS.hall, BOSS_KINDS.add).
+// EVERY NUMBER IS A LEVER ROW: the kind's hpPpm, blowPpm, hitPm, armorPm, floorCapPm, rampPm and rampCapPm (BOSS_KINDS.hall, BOSS_KINDS.add).
 // A hall with the switch off, and every other hunt, reads exactly what it always read.
 //
 //   hallFormulaOn(groundId)        is ground `groundId` a hall room whose hall's switch is on?
@@ -26,6 +26,8 @@ import { HALL_GROUNDS } from '../../data/hunt-grounds.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { MONSTER_ROLES, formulaStats } from '../../data/balance-sheet.js';
 import { BOSS_KINDS, bossRole, bossKindOf } from '../../data/bosses.js';
+import { attacksOf } from '../../data/foe-attacks.js';
+import { marked, spellRow } from '../../data/monster-spells.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -58,7 +60,9 @@ export function hallRow(row, groundId) {
   if (!r || !kind) return null;
   const s = formulaStats({ level: row.level, role: 'kind:' + kind, tier: row.tier, floor: r.floor, fit: r.ground.groupFit || 'party', ground: r.ground.hunt },
     { roles: ROLES });
-  return Object.freeze({ ...row, hp: s.hp, atk: s.atk, aim: s.aim, evasion: s.evasion, def: s.def, formula: 'hall' });
+  /* HIS ARMOR is his kind's (BOSS_KINDS `armorPm`), a share of a hero's blow as on a hunting ground, and his health is written net of it */
+  const armorPm = BOSS_KINDS[kind].armorPm;
+  return Object.freeze({ ...row, hp: Math.max(1, Math.round((s.hp * (1000 - armorPm)) / 1000)), armorPm, atk: s.atk, aim: s.aim, evasion: s.evasion, def: s.def, formula: 'hall' });
 }
 
 /* (ground, base) -> table: the unscaled catalogue's once a ground; any other base is built fresh */
@@ -67,11 +71,13 @@ const TABLES = new Map();
     switch is off, so every other hunt reads exactly what it always read. */
 export function hallTable(groundId, base) {
   if (!base || !hallFormulaOn(groundId)) return null;
-  const hit = TABLES.get(groundId);
+  const g = HALL_GROUNDS[groundId], boss = g.pockets[0].spawns[0].monster, attacks = attacksOf(boss).map((a) => a.id);
+  const key = groundId + attacks.length, hit = TABLES.get(key);
   if (hit && hit.base === base) return hit.table;
-  const g = HALL_GROUNDS[groundId];
   const table = Object.assign({}, base);
   for (const p of g.pockets) for (const s of [...p.spawns, ...(p.adds || [])]) { const d = hallRow(base[s.monster], groundId); if (d) table[s.monster] = d; }
-  if (TABLES.size < 64) TABLES.set(groundId, { base, table });
+  /* (his attacks with a Counter, foe-attacks.js, in place of his spells nobody can step out of: what he marks on the ground stays) */
+  if (attacks.length && table[boss]) table[boss] = Object.freeze({ ...table[boss], spells: table[boss].spells.filter((id) => marked(spellRow(id))).concat(attacks) });
+  if (TABLES.size < 64) TABLES.set(key, { base, table });
   return table;
 }

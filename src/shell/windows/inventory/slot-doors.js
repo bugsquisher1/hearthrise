@@ -21,6 +21,8 @@ import { IMBUE_RULES } from '../../../data/imbue-rules.js';
 import { imbueSlotOf } from '../../imbue-words.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { actScroll } from './scroll-door.js';
+import { actMold } from './mold-door.js';
+export { partTypeOf } from './mold-door.js';
 
 /* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
 const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
@@ -65,7 +67,7 @@ export function patchImbueLine(line, st, ctx) {
 
 /** The block's press (imbue-line.js actImbue); its buttons are drawn only once it has come. */
 export function actImbue(ctx, st, action, el, repaint) {
-  if (action !== 'imbue') return false;
+  if (action !== 'imbue' && action !== 'imbue-more') return false;
   return imbue.body ? imbue.body.actImbue(ctx, st, action, el, repaint) : true;
 }
 
@@ -178,5 +180,5 @@ export function actCacheDoor(st, action, el, repaint, send, id) {
   return true;
 }
 
-/** A press of a panel that stands under the bag, to its own door: a cache's (above) or the Scrolls of Wrongful Death's (./scroll-door.js). */
-export const actBagDoor = (st, action, ...rest) => (action.startsWith('scroll-') ? actScroll : actCacheDoor)(st, action, ...rest);
+/** A press of a panel that stands under the bag, to its own door: a cache's (above) or the Scrolls of Wrongful Death's (./scroll-door.js), or a Hearth Mold's (./mold-door.js). */
+export const actBagDoor = (st, action, ...rest) => (action.startsWith('scroll-') ? actScroll : action.startsWith('mold-') ? actMold : actCacheDoor)(st, action, ...rest);

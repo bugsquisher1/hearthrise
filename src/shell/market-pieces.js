@@ -64,8 +64,8 @@ export function slotPicks() {
   if (!SLOTS) SLOTS = [...new Set(Object.keys(ITEMS).filter((id) => ITEMS[id].slot && kindOf(id) === 'gear').map((id) => ITEMS[id].slot))].sort((a, b) => dollAt(a) - dollAt(b));
   return [['', t('shop.piece_all_slots')], ...SLOTS.map((s) => [s, slotWords(s)])];
 }
-/** The Rares view's rarity filter: [value, label], the server's three. */
-export const rarityPicks = () => [['', t('shop.piece_all_rarities')], ...PIECE_RARITIES.map((r) => [r, t('item.rarity_' + r)])];
+/** The Rares view's rarity filter: [value, label], the server's; a mold and a Hearthforged only once the Great Hearth forges (`forging`). */
+export const rarityPicks = (forging = false) => [['', t('shop.piece_all_rarities')], ...PIECE_RARITIES.filter((r) => forging || (r !== 'mold' && r !== 'hearthforged')).map((r) => [r, t('item.rarity_' + r)])];
 
 /**
  * A row's two small lines: its Traits with rank (a Signature's rule is its name), then its item Level and where it was found, and who of

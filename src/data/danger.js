@@ -149,26 +149,28 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       against +21 a tier ahead), and every company meets that gap on arrival (a ground drops the tier above the last
 //                       one's), so at 1000 the step into a new ground read three tiers of depth lost. C-2 asks one gear tier to move the hold
 //                       1 to 3 depths either way; evidence in tools/balance-program/redesign/econ/.
-//   weightSkillPm 250  THE SKILL PART (lane/foundations-block, 2026-11-23; 04 sections 1 and 4, 26 rank 2): a hero's skill for its style counts
-//                       in Levels (src/data/bands.js SKILL_LINE read backwards: the Level the reference career reaches that skill), and a skill
-//                       ahead of or behind its own Level's line moves the power step by weightSkillPm / 1000 steps a Level (member.js heroSnapshot
-//                       skillGapPm). On the line it is 0, so the reference company and every band measured on it are unchanged. STARTING VALUE:
-//                       a quarter, 04's three-way mean with Level and gear (JUDGMENT); evidence tools/balance-program/redesign/foundations
+//   weightSkillPm 2000, skillFullLevels 10, weightSkillPastPm 250  A COMBAT SKILL IS WORTH A GEAR TIER (owner 2026-12-24: "As strong as a gear
+//                       tier"). A skill level over or under the usual one for the weapon worn at that Level (src/data/bands.js
+//                       USUAL_SKILL) is weightSkillPm / 1000 steps, so ten are 20 steps, +7.2% on every blow and heal, as one tier of gear is. Past
+//                       skillFullLevels either way each is weightSkillPastPm / 1000: training never stands in for gear. The weapon's skill moves the
+//                       offense rating and the Defense skill the defense rating (it read the weapon's skill until then). +Skill on worn gear (the Tower's
+//                       weapons, special-attributes.js) counts whole on top, outside the ten. src/core/bands.js skillPartPm
 //   weightGearBelowPm 750  THE TUNING PASS (lane/tuning-pass, 2026-11-23; 29-tuning-pass.md, C-2): under the amount pipeline a gear step is a
 //                       rating step (the old chain's stat cliff is gone: a tier back read -7 own steps at 500, a tier ahead +15 at 1000), so at 500
 //                       a tier back moved Hask's Ford 0.8 of a depth. At 750 a tier each way moves 1.1 to 1.7 depths on both open grounds (r2-750,
 //                       6 seeds x 10 h, paired); at 1000 a tier back read -26 on Muster (2.8 depths, the band's edge)
-//   underKitSteps 40, underKitFree 5  UNDER THE GROUND'S ENTRY LEVEL A HERO IS MEASURED BY ITS GEAR AND SKILL (owner 2026-12-22: "we shouldn't be giving
+//   underKitSteps 46, underKitFree 5  UNDER THE GROUND'S ENTRY LEVEL A HERO IS MEASURED BY ITS GEAR AND SKILL (owner 2026-12-22: "we shouldn't be giving
 //                       people DR because their level is lower"; 12-targets 38). A company starting on a ground brings its fresh kit's item Level and its
 //                       entry Level's skill (src/core/bands.js entryReadyPm: the middle of the two). A hero under the entry whose own middle is up to
 //                       underKitFree Levels short of that loses nothing; each Level past them adds underKitSteps power steps against it, on its blows,
 //                       its heals and its shields on every stance, and on Bold on the blows it takes (src/core/hunt/amount.js). 28 left a Level 30 at
-//                       Muster Barrows on Careful 0.56 and 0.68 of an at-Level hero's kills against FG-2's 0.55; 40 reads 0.51 and 0.48
+//                       Muster Barrows on Careful 0.56 and 0.68 of an at-Level hero's kills against FG-2's 0.55; 40 read 0.51 and 0.48,
+//                       and 0.61 and 0.58 once a skill level was worth 2 steps (a lone hero trains Defense past the usual); 46 holds every row under
 //   underEntrySteps 14  THE MOST THAT CAN COST, a Level under the entry (it was the whole rule, on Level alone, from lane/far-above-danger 2026-12-01 to
 //                       2026-12-22), so no hero is weaker than it was. ONE-SIDED: at or over the entry both are 0, so every band cut on a fresh,
 //                       reference or strong company is unchanged to the bit. Why there is a rule at all: a Level is one 0.35% step and a monster's blow
 //                       is a share of the hero's own health, so with none a Level 44 took twice its own ground's gold from Krell's Hold (12-targets 11)
-export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });
+export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits, a tier's item Level (chests.js reads it), an item's fixed Traits */
 export { GEAR_STEPS, CARRY, TRAITS, tierLevel, fixedTraitsOf, traitSizeOf } from './gear-steps.js';
 
@@ -490,6 +492,9 @@ export const OPENING_MOVES = Object.freeze({
 export const EVENT_GROUNDS = Object.freeze({
   mill_pond: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,
     maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),
+  /* the clan boss's (src/data/clan-boss.js) */
+  great_drain: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 10, refLevel: 41, levelSteps: 1, refKillsHead: 9,
+    maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),
 });
 /** The scale row of ground `id`: an open ground's or an event room's, or null off the scale. The ENGINE's one read of a row by id. */
 export const scaleRowOf = (id) => (Object.hasOwn(DANGER_GROUNDS, id) ? DANGER_GROUNDS[id] : Object.hasOwn(EVENT_GROUNDS, id) ? EVENT_GROUNDS[id] : null);
@@ -577,7 +582,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
    led back to the edge that killed the first; under Bold's own thresholds a three without its front re-climbed and died, a wipe in 2 to 5
    of 8 days) */
 export const RISKS = Object.freeze({
-  careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
+  careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful', attackPm: 250 }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
   bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),
 });
@@ -597,6 +602,10 @@ export const RISKS = Object.freeze({
    the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
    Bold's `foeBlowPm` 1150 (monsters hit 15% harder at the same health and pay) is gone (owner 2026-12-23: Bold pays the same as Steady or more): Bold's price
    is the deeper fight and its deaths, not a tax that put it under Steady at every Depth. */
+/* Careful's `attackPm` 250 (2026-12-23): an attack with a Counter (src/data/foe-attacks.js) deals that share of its damage there, its hit and each
+   tick, read as it lands (core/hunt/monster-spells.js). Careful goes deeper only while every hero stays over 65%, so one attack left alone ended
+   the climb. MEASURED (the Sewer, Level 8, three parties on their starting bars, 8 to 14 seeds x 1.5 h, XP an hour against no attacks): 3 to 19%
+   less at 500, 2 to 10% at 250 (7% on average, Steady's is 5 to 6%). Tricks half as often there changed nothing. */
 
 /* THE HOLDER'S LINE (docs/design/redesign/23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while
    others fall back at 25%"): the hero holding the Challenge (the lap's holding tank, src/core/hunt/targeting.js holderTank) reads every

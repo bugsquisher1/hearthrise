@@ -8,12 +8,15 @@
 //
 //   offerShield  lands `amount` on `t` from caster `by` when it is MORE than the shield `t` holds: the shell is replaced whole (never
 //                added to), `shield` names its caster and the new size. A smaller or equal offer lands nothing and says nothing.
+//   growShield   an act's shield (trait-acts.js: `overheal`, `crust`): `n` more on `t` up to `cap`, only while no CAST shield stands (its
+//                own has shieldBy null); `castShield` says whether one does, which is what the bar's gates ask before a cast
 //   overflowShield  what a heal of `n` on `t` past its missing HP keeps as a shield: floor((n - missing) x overShieldPm / 1000), offered
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
 import { makeEvent } from './events.js';
+import { actOf } from './trait-acts.js';
 
 const int = (v) => Math.floor(Number(v) || 0);
 
@@ -25,6 +28,26 @@ export function offerShield(sc, by, t, amount) {
   t.shieldBy = by ? by.id : null;
   sc.emit(makeEvent('shield', sc.atMs, { u: by ? by.id : null, t: t.id, amount: n }));
   return true;
+}
+
+/** Does a CAST shield stand on `t`: one no act made (growShield), so another cast has something to wait for. */
+export const castShield = (t) => !!t && int(t.shield) > 0 && t.shieldBy !== null;
+
+/** `n` more shield on `t` from Trait `id`, up to `cap`: nothing while a cast shield stands or its own is at the cap. A `shield` event as it
+    begins, none as it grows. Answers what it added. */
+export function growShield(sc, t, n, cap, id) {
+  const was = int(t && t.shield), next = Math.min(int(cap), was + int(n));
+  if (!t || t.alive !== true || castShield(t) || !(next > was)) return 0;
+  t.shield = next;
+  t.shieldBy = null;
+  if (!was) sc.emit(makeEvent('shield', sc.atMs, { u: t.id, t: t.id, amount: next, tr: id }));
+  return next - was;
+}
+
+/** WHAT A HEAL ON `t` HAD PAST FULL HEALTH (`over`), kept as a shield by a worn `overheal` (trait-acts.js). */
+export function brim(sc, t, over) {
+  const a = actOf(t, 'overheal');
+  if (a.n && over > 0) growShield(sc, t, over, (int(t.maxHp) * a.n) / 100, a.id);
 }
 
 /** A heal of `n` (after its cut) on `t`, `missing` HP short of full: its overflow at `overShieldPm` permille offered as a shield by `by`.

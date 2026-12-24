@@ -15,7 +15,7 @@
 // `formula` (true, or absent): THE HALL'S SWITCH, its bosses on the stat formula at their kind (src/core/hunt/hall-formula.js; lane/hall-formula).
 // A NAMED ADD (piece 6): an `adds` row whose monster row is `boss` and `add` both (Captain Hask standing up for Lord Krell): a boss with his
 // own kit, his spells and his own enrage line, who never brings a wave of his own or hides behind one (no addsPm, no guardPm), and who
-// shields the hall's boss while he stands like any add (core/hunt/boss-phases.js guardPmOf).
+// shields the hall's boss while he stands like any add (core/hunt/boss-guard.js guardPmOf).
 // A SPELL THAT SPEEDS UP UNDER HIS LINE (piece 7): the boss row's `phases.hasten` { spell, cdPm } (core/hunt/boss-phases.js spellCdOf):
 // at his enrage line that spell's wait is cdPm/1000 of its row's, so the Hall Fire flares twice as often at a quarter (cdPm 500).
 //

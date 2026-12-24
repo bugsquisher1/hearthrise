@@ -11,19 +11,18 @@
 // CharacterSession per hero over a server double that runs each RPC as its player, the Inventory's own imbue block (src/shell/windows/
 // inventory/imbue-line.js imbueLineOf, actImbue) and press (src/session/imbue-intents.js), and the shipped hunt doors through
 // tools/settle-cost.mjs: a Level 60 pair (a mithril sword and shield tank, a mithril hammer) on Hask's Ford on Steady.
-//   IA-1 THE PRESS IN TOWN: the tank's weapon line offers Brute Edge, held 3 in the bag, with what it does for this hero (the card's
-//        {pct}: +3.6% damage vs Brutes at Level 60) and Imbue at the server's own fee (hr_imbue_fee at its band); one press is ONE
-//        hr_imbue_apply at that fee whose answer is the hero (no re-read: rule 11): the slot wears the Edge for the plain life, the bag holds
-//        two, the purse is the fee lighter, one journal row. A second press only ASKS (it names what it replaces and the fee, nothing sent);
-//        the next sends and replaces, journalling the hours lost. A reload (a fresh session, hr_load) shows the Edge. The hammer's one
-//        Brute Edge sits in the account's Storage: its press takes it from there.
+//   IA-1 THE PRESSES IN TOWN: the tank's weapon line offers Might I, held 3 in the bag, with what it does and Imbue at the server's own fee
+//        (hr_imbue_fee at its band); one press is ONE hr_imbue_apply at that fee whose answer is the hero (no re-read: rule 11). The same one
+//        again ADDS its hours. An old Brute Edge, which nobody makes any more, still goes on, and the hours of what it replaces are saved,
+//        journalled, and go back on with the next press, no made one spent. Two of a boss's piece add their hours (hr_imbue_extend). A
+//        reload (a fresh session, hr_load) shows the same. The hammer's one Might I sits in Storage: its press takes it from there.
 //   IA-2 BOTH PATHS: with the Edges put on by those presses, the closed hunt (90 s windows, the world tick) and the viewed one (30 s, the
 //        player's hello) from one anchor store the same world and the same heroes; on both doors each Edge is exactly the hunted span
 //        shorter (the timer); every live start point the viewer is handed carries its hero's Edge to the one run-out instant.
 //   IA-3 IN TOWN ONLY: with the hunt open the line holds Imbue off and says why (the verb's own words); a press sends nothing; a press
 //        forced past the line is refused hunt_open, reads "Leave the hunt to imbue", and moves nothing.
 //
-// mutant-anchors: supabase/migrations/1136-imbue-live.sql supabase/migrations/1078-imbue-fee-timer.sql
+// mutant-anchors: supabase/migrations/1136-imbue-live.sql supabase/migrations/2755-imbue-nine.sql
 // mutant-anchors: src/shell/windows/inventory/imbue-line.js src/session/imbue-intents.js src/session/item-sections.js
 // ci-step: in-page-25 | Imbue live - the Inventory's Imbue press plays apply from the bag and Storage, the hunt viewed and closed, the switch on (1136)
 // ci-run: node tests/imbue-apply.mjs
@@ -34,6 +33,7 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
+import { IMBUE, EXTEND_PIECES } from '../src/data/imbue-rules.js';
 
 const GROUND = 'hasks_ford';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
@@ -43,7 +43,11 @@ const SPAN_MS = 180000;
 const TANK = Object.freeze({ weapon: 'mithril_sword', shield: 'coppercap_shield', body: 'mithril_platebody', helmet: 'steel_helm' });
 const HAMMER = Object.freeze({ weapon: 'mithril_warhammer', shield: null, body: 'mithril_platebody', helmet: 'steel_helm' });
 const gearOf = (i) => (i === 0 ? TANK : HAMMER);
-const EDGE = 'brute_edge', EDGE_ITEM = 'imbue_brute_edge';
+const EDGE = 'might_1', EDGE_ITEM = 'imbue_might_1';
+/* a retired one a player may still hold, and a boss's piece (IMBUE.extendPieces of it for IMBUE.extendHours) */
+const OLD = 'brute_edge', OLD_ITEM = 'imbue_brute_edge', PIECE = EXTEND_PIECES[0];
+/* the tank's hours when it hunts: two made ones and one pair of pieces; the hammer's is one made one */
+const LIFE = IMBUE.hours * 3600000, TANK_MS = 2 * LIFE + IMBUE.extendHours * 3600000, WORN_MS = [TANK_MS, LIFE];
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 const settle = async () => { for (let i = 0; i < 400; i++) await new Promise((ok) => setTimeout(ok, 2)); };
 
@@ -93,39 +97,45 @@ async function townPresses(C, { db, uids }, out, ev) {
   const life = C.IMB.lifeMs('plain');
   await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uids[0], EDGE_ITEM]);
   await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1) on conflict (user_id, item_id) do update set qty = excluded.qty', [uids[1], EDGE_ITEM]);
+  await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1), ($1, 0, $3, 2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uids[0], OLD_ITEM, PIECE]);
   const tank = heroClient(C, db, uids[0], () => true);
   await tank.cs.load();
   const line = C.IL.imbueLineOf(tank.st);
-  const row = line && line.list.find((r) => r.id === EDGE);
-  const effect = C.W.imbueEffect(EDGE, 70, 60);
+  const row = line && line.list.find((r) => r.id === EDGE), oldRow = line && line.list.find((r) => r.id === OLD);
+  const effect = C.W.imbueEffect(EDGE, 1, 60);
   if (!line) { out.push('IA-1 the weapon line offers no imbuement (the section ' + JSON.stringify(tank.cs.read('imbues')) + ')'); return; }
-  if (line.worn || !row || line.list.length !== 1 || row.held !== 3 || row.fee !== fee || row.why !== '' || row.effect !== effect || effect !== '+3.6% damage vs Brutes') {
-    out.push('IA-1 the weapon line reads ' + JSON.stringify(line) + ', want Brute Edge held 3 at ' + fee + ' gp, ' + effect + ', open');
+  if (line.worn || line.more.length || !row || !oldRow || line.list.length !== 2 || row.held !== 3 || row.fee !== fee || row.gives !== life || row.why !== '' || row.effect !== effect || effect !== 'You deal 1.5% more damage.') {
+    out.push('IA-1 the weapon line reads ' + JSON.stringify(line) + ', want Might I held 3 at ' + fee + ' gp, ' + effect + ', open, beside the old Brute Edge');
   }
   const g0 = C.IS.goldOf(tank.cs);
-  tank.calls.length = 0;
-  await tank.press(EDGE);
-  const w1 = C.IS.imbuesOf(tank.cs);
-  if (JSON.stringify(tank.calls) !== '["hr_imbue_apply"]' || !w1 || !w1.weapon || w1.weapon.id !== EDGE || w1.weapon.msLeft !== life
-      || bagQty(C, tank.cs, EDGE_ITEM) !== 2 || C.IS.goldOf(tank.cs) !== g0 - fee || tank.st.sc.msg !== C.T.t('bag.imbue_done', { name: 'Brute Edge', hours: 20 })) {
-    out.push('IA-1 the press sent ' + JSON.stringify(tank.calls) + ' and the hero reads ' + JSON.stringify({ worn: w1, bag: bagQty(C, tank.cs, EDGE_ITEM), gold: C.IS.goldOf(tank.cs), was: g0, fee, line: tank.st.sc.msg }));
-  }
-  /* the second press asks (what it replaces, the fee) and sends nothing; the next replaces */
-  tank.calls.length = 0;
-  await tank.press(EDGE);
-  const asked = C.T.t('bag.imbue_ask', { name: 'Brute Edge' });
-  if (tank.calls.length || tank.st.sc.msg !== asked || (await journal(db, uids[0])).length !== 1) out.push('IA-1 a replacing press sent ' + JSON.stringify(tank.calls) + ' and says ' + JSON.stringify(tank.st.sc.msg) + ', want only the ask ' + JSON.stringify(asked));
-  await tank.press(EDGE);
+  /* one press: what it sends, what the slot wears after, the bag, the purse, the words, the hours saved */
+  const press = async (name, id, want, go = () => tank.press(id)) => {
+    tank.calls.length = 0;
+    await go();
+    const w = C.IS.imbuesOf(tank.cs), hours = C.IS.imbueSectionOf(tank.cs).hours;
+    const got = { sent: tank.calls.join(), id: w && w.weapon && w.weapon.id, ms: w && w.weapon && w.weapon.msLeft, bag: bagQty(C, tank.cs, EDGE_ITEM), old: bagQty(C, tank.cs, OLD_ITEM), saved: hours, line: tank.st.sc.msg };
+    const full = { sent: 'hr_imbue_apply', old: 0, saved: {}, ...want, line: C.T.t('bag.imbue_done', { name: want.id === OLD ? 'Brute Edge' : 'Might I', left: C.F.hoursWords(want.ms) }) };
+    if (JSON.stringify(got) !== JSON.stringify({ sent: full.sent, id: full.id, ms: full.ms, bag: full.bag, old: full.old, saved: full.saved, line: full.line })) out.push('IA-1 ' + name + ' left ' + JSON.stringify(got) + ', want ' + JSON.stringify(full));
+  };
+  await press('the first press', EDGE, { id: EDGE, ms: life, bag: 2, old: 1 });
+  await press('the same one again', EDGE, { id: EDGE, ms: 2 * life, bag: 1, old: 1 });
+  /* AN OLD ONE nobody makes any more still goes on, and what it replaces keeps every hour */
+  await press('an old imbuement over it', OLD, { id: OLD, ms: life, bag: 1, saved: { [EDGE]: 2 * life } });
+  await press('the saved one put back', EDGE, { id: EDGE, ms: 2 * life, bag: 1, saved: { [OLD]: life } });
+  const v5 = C.IL.imbueLineOf(tank.st);
+  if (v5.more.map((x) => x.piece + ':' + x.held).join() !== PIECE + ':2') out.push('IA-1 the boss pieces offered are ' + JSON.stringify(v5.more));
+  await press('two of a boss\'s piece', PIECE, { sent: 'hr_imbue_extend', id: EDGE, ms: TANK_MS, bag: 1, saved: { [OLD]: life } },
+    async () => { C.IL.actImbue({}, tank.st, 'imbue-more', { getAttribute: (k) => (k === 'data-piece' ? PIECE : null) }, () => {}); await settle(); });
+  if (bagQty(C, tank.cs, PIECE) !== 0) out.push('IA-1 the boss\'s pieces were not spent: ' + bagQty(C, tank.cs, PIECE));
+  if (C.IS.goldOf(tank.cs) !== g0 - 4 * fee) out.push('IA-1 the purse went from ' + g0 + ' to ' + C.IS.goldOf(tank.cs) + ', want ' + fee + ' a press');
   const j = await journal(db, uids[0]);
-  if (j.length !== 2 || j.some((x) => x.intent !== 'imbue_apply:' + EDGE + ':' + fee || Number(x.gold) !== -fee) || !j[1].meta.replaced || Number(j[1].meta.replaced.ms_lost) !== life
-      || bagQty(C, tank.cs, EDGE_ITEM) !== 1) {
-    out.push('IA-1 the answered ask journalled ' + JSON.stringify(j) + ' and the bag holds ' + bagQty(C, tank.cs, EDGE_ITEM));
-  }
+  const kept = j.map((x) => (x.meta.replaced ? x.meta.replaced.imbue + ':' + x.meta.replaced.ms_kept : '-')).join();
+  if (j.some((x) => Number(x.gold) !== -fee) || kept !== '-,' + EDGE + ':' + life + ',' + EDGE + ':' + 2 * life + ',' + OLD + ':' + life) out.push('IA-1 the presses journalled ' + kept + ' ' + JSON.stringify(j).slice(0, 400));
   /* a reload: a fresh session reads the Edge from the server's projection */
   const again = heroClient(C, db, uids[0], () => true);
   await again.cs.load();
   const w2 = C.IS.imbuesOf(again.cs);
-  if (!w2 || !w2.weapon || w2.weapon.id !== EDGE || w2.weapon.msLeft !== life) out.push('IA-1 a reload reads ' + JSON.stringify(w2));
+  if (!w2 || !w2.weapon || w2.weapon.id !== EDGE || w2.weapon.msLeft !== TANK_MS || C.IS.imbueSectionOf(again.cs).hours[OLD] !== life) out.push('IA-1 a reload reads ' + JSON.stringify(w2));
   /* the hammer's Edge from the account's Storage */
   const hammer = heroClient(C, db, uids[1], () => true);
   await hammer.cs.load();
@@ -138,7 +148,7 @@ async function townPresses(C, { db, uids }, out, ev) {
     out.push('IA-1 the press from Storage left ' + JSON.stringify({ worn: hw, storage: await one(db, 'select qty from public.account_bank where user_id = $1 and item_id = $2', [uids[1], EDGE_ITEM]), line: hammer.st.sc.msg }));
   }
   for (const c of [tank, again, hammer]) c.cs.close();
-  ev.push('IA-1 the line offered Brute Edge at ' + fee + ' gp (' + effect + '); a press put it on for ' + life + ' ms, an ask then a replace journalled ' + j.length + ' rows, a reload reads it, the hammer\'s came from Storage');
+  ev.push('IA-1 the line offered Might I at ' + fee + ' gp (' + effect + '); a press put it on for ' + life + ' ms, a second added its hours, an old Brute Edge over it lost none, the saved hours went back on, two boss pieces added ' + IMBUE.extendHours + ' hours, a reload reads it, the hammer\'s came from Storage');
 }
 
 /* the stance and the held step (danger-db's planWith), then the presses */
@@ -211,13 +221,12 @@ async function bothPaths(boot, o = {}) {
   const closed = await door((await boot()).db, 'fire', C, { out, ev });
   const viewed = await door((await boot()).db, 'viewed', C, { out, ev });
   if (out.length) return out;
-  const life = C.IMB.lifeMs('plain');
   for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) {
     if (Number(r.inst.refusals) !== 0) out.push('IA-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     if (Number(r.inst.to_ms) !== ANCHOR + SPAN_MS) out.push('IA-2 CONTROL: ' + name + ' settled to ' + r.inst.to_ms + ', want ' + (ANCHOR + SPAN_MS));
-    for (const uid of r.users) {
+    for (const [n, uid] of r.users.entries()) {
       const got = JSON.stringify(await worn(r.db, uid));
-      const want = JSON.stringify([{ equip_slot: 'weapon', imbue_id: EDGE, ms: String(life - SPAN_MS) }]);
+      const want = JSON.stringify([{ equip_slot: 'weapon', imbue_id: EDGE, ms: String(WORN_MS[n] - SPAN_MS) }]);
       if (got !== want) out.push('IA-2 ' + name + ': a hero\'s worn rows after ' + SPAN_MS + ' hunted ms are ' + got + ', want ' + want);
     }
   }
@@ -230,11 +239,11 @@ async function bothPaths(boot, o = {}) {
   for (const live of lives) {
     const self = live.members.find((m) => m.self);
     const e = ((self && self.hero && self.hero.wornImbues) || []).find((w) => w.id === EDGE);
-    if (!e || e.untilMs !== ANCHOR + life) out.push('IA-2 a live start point at ' + live.instance.settled_to_ms + ' carries ' + JSON.stringify(e || null));
+    if (!e || e.untilMs !== ANCHOR + TANK_MS) out.push('IA-2 a live start point at ' + live.instance.settled_to_ms + ' carries ' + JSON.stringify(e || null));
     else carried++;
   }
   if (!carried) out.push('IA-2 CONTROL: the viewer was handed no live start point');
-  ev.push('IA-2 both doors: one world and the same heroes, each Edge ' + SPAN_MS + ' ms shorter; ' + carried + ' live start points carry it to +' + life + ' ms');
+  ev.push('IA-2 both doors: one world and the same heroes, each Edge ' + SPAN_MS + ' ms shorter; ' + carried + ' live start points carry it to +' + TANK_MS + ' ms');
   if (!out.length) for (const e of ev) console.log('  ' + e);
   return out;
 }
@@ -243,13 +252,15 @@ async function bothPaths(boot, o = {}) {
 const MUTANTS = [
   { name: 'the switch goes back off', sql: "update public.hr_flags set enabled = false where key = 'imbuements'", want: /^IA-1/, test: press },
   { name: 'the section loses the band lock', fn: 'public.hr_imbues_view(uuid,integer)', find: "    'wearable', (select", repl: "    'wears', (select", want: /^IA-1/, test: press },
-  { name: 'the timer counts nothing', fn: 'public.hr_flame_temper_settle()', find: "  if public.hr_flag_on('imbuements') then\n", repl: '  if false then\n', want: /^IA-2/, test: bothPaths },
+  { name: 'the timer counts nothing', fn: 'public.hr_flame_temper_settle()', find: "  if public.hr_flag_on('imbuements') then perform", repl: '  if false then perform', want: /^IA-2/, test: bothPaths },
   { name: 'the press sends a price it never showed', edits: [['src/shell/windows/inventory/imbue-line.js', 'applyImbue(st.account, st.cs, r.id, slot, r.fee)', 'applyImbue(st.account, st.cs, r.id, slot, r.fee + 1)']], want: /^IA-1/, test: press },
-  { name: 'a replacing press never asks', edits: [['src/shell/windows/inventory/imbue-line.js', '  if (v.worn && !askStands(sc, askKey(slot, r)))', '  if (false)']], want: /^IA-1/, test: press },
+  { name: 'a replaced imbuement\'s hours are lost', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)', find: 'if w.imbue_id is not null and not v_same then', repl: 'if false then', want: /^IA-1/, test: press },
+  { name: 'the same one again starts over', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)', find: 'case when v_same then w.ms_left else 0 end', repl: '0', want: /^IA-1/, test: press },
+  { name: 'the line hides the hours saved', edits: [['src/session/item-sections.js', 'if (knownImbue(id) && count(ms)) hours[id] = ms;', '']], want: /^IA-1/, test: press },
   { name: 'the answer\'s envelope is dropped', edits: [['src/session/imbue-intents.js', 'await cs.load(isObj(b.envelope) ? b.envelope : null);', 'void 0;']], want: /^IA-1/, test: press },
   { name: 'the press goes to another slot', edits: [['src/shell/windows/inventory/imbue-line.js', 'applyImbue(st.account, st.cs, r.id, slot, r.fee)', "applyImbue(st.account, st.cs, r.id, 'helmet', r.fee)"]], want: /^IA-1/, test: press },
   { name: 'the line offers Imbue mid-hunt', edits: [['src/shell/windows/inventory/imbue-line.js', 'const hunting = !!h && !h.ended;', 'const hunting = false;']], want: /^IA-3/, test: press },
-  { name: 'a refusal loses the verb\'s words', edits: [['src/session/imbue-intents.js', 'return Object.assign(refusalOf(ans || {}), { verb: VERB });', 'return refusalOf(ans || {});']], want: /^IA-3/, test: press },
+  { name: 'a refusal loses the verb\'s words', edits: [['src/session/imbue-intents.js', 'return Object.assign(refusalOf(ans || {}), { verb });', 'return refusalOf(ans || {});']], want: /^IA-3/, test: press },
 ];
 
 async function main() {
@@ -286,7 +297,7 @@ async function main() {
   const problems = [];
   for (const c of [press, bothPaths].filter((f) => !only || f.name === only)) { problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'imbue-apply: ' + problems.length + ' FAILED' : 'imbue-apply: green (the press in town from the bag and Storage, an ask before a replace, a reload, the hunt viewed and closed, held off mid-hunt)');
+  console.log(problems.length ? 'imbue-apply: ' + problems.length + ' FAILED' : 'imbue-apply: green (the press in town from the bag and Storage, hours added, saved and put back, boss pieces, a reload, the hunt viewed and closed, held off mid-hunt)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

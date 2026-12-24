@@ -41,7 +41,7 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 /** The data a pack step reads, from one tree (`root`, the repo by default). */
 export async function loadPackData(root = ROOT) {
   const v = (p) => pathToFileURL(join(root, p)).href;
-  const G = await import(v('src/data/hunt-grounds.js'));
+  const G = { ...await import(v('src/data/hunt-grounds.js')), ...await import(v('src/data/checks/hunt-grounds.js')) };
   const { HUNT_INDEX } = await import(v('src/data/hunts.js'));
   const { MONSTERS } = await import(v('src/data/monsters.js'));
   const BS = await import(v('src/data/balance-sheet.js'));
@@ -114,7 +114,7 @@ export function lintFields(p, S, H) {
   for (const id of cast) if (!own(p.spells, id)) out.push(p.id + ': its monsters cast ' + id + ', which is not one of its own spell rows');
   return out;
 }
-const fieldLibs = async () => [await import(u('src/data/monster-spells.js')), await import(u('src/data/hearth.js'))];
+const fieldLibs = async () => [{ ...await import(u('src/data/monster-spells.js')), ...await import(u('src/data/checks/monster-spells.js')) }, await import(u('src/data/hearth.js'))];
 
 async function propose(gid, argv) {
   const S = await import(u('tools/gen-ground-stats.mjs'));

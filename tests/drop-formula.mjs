@@ -165,7 +165,8 @@ const CASES = {
        partner is banned would spend the hit on nothing. A slot where no other open Trait has another key (the capes, whose two share one; the
        necklace and the earrings, whose one is alone) has no Very Rare yet and is never drawn for one (DF-8). And every allowed pair has a
        seat that uses both: the base is that seat's kind */
-    const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
+    /* (a row that says its own seats, traits.js `users`: every row with `users` names its best seat in it, tests/gear-steps.mjs GS-4) */
+    const users = (t) => (t.users ? t.users : t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
       : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger', 'skirmisher'] : t.when && t.when.metric === 'last_move' ? ['tank'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
     /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows next to nothing resists (0 of 866 at home, weapon types counted) */
     for (const [id, t] of Object.entries(T)) if (!users(t).includes(t.best.seat)) return id + ' is made for the ' + t.best.seat + ', who can never use it';
@@ -308,7 +309,8 @@ const CASES = {
       const cut = kits.bellstone_cut;
       let tanks = 0;
       for (const pc of hunted('bellstone_cut')) {
-        const seat = M.GS.TRAITS[M.TR.fitTraitOf(pc.traits.map((t) => t.id))].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;   // a pair is fitted to the Trait whose seat uses both
+        /* (a Very Rare is judged by the Trait it is fitted to: Covering Shot with Shoulder to Shoulder is the tank's, who can use both) */
+        const seat = M.GS.TRAITS[M.TR.fitTraitOf(pc.traits.map((t) => t.id))].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;
         if (seat === 'tank') tanks += 1;
         if (oneKind(M, pc.slot)) continue;
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot] || w.body])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
@@ -610,6 +612,7 @@ const MUTANTS = [
     ['src/data/traits.js', "name: 'Early Start', slot: 'necklace'", "name: 'Early Start', slot: 'ring'"],
     /* the closed grounds' necklaces too, so the mutant still bites once they open */
     ['src/data/traits.js', "key: 'mass_heal', size: 'synergy', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "name: 'Reciprocity', slot: 'necklace'", "name: 'Reciprocity', slot: 'ring'"],
     ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"],
     ['src/data/traits.js', "key: 'shielded', size: 'synergy7Late', source: 'hasks_ford'", "key: 'shielded', size: 'synergy7Late', source: 'catacomb_bone_wing'"],
     ['src/data/traits.js', "key: 'retreat', source: 'pyre_field'", "key: 'retreat', source: 'catacomb_bone_wing'"],

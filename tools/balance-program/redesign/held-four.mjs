@@ -14,6 +14,8 @@
 //   import { playCells, tableRate } from './held-four.mjs';
 //   const out = await playCells(ROOT, [{ id, ground, L, styles, risk, start, hours, seeds }], { workers });
 //   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH, killsBy, incomeHeadH, storeHeadH, heldSeeds, seats }  (killsBy: monster -> kills an hour)
+// (a cell's slotsByRole { role: [slot] } adds slots to a starting bar; its fights: true answers each kind's kills, mean fight in seconds and damage
+// dealt in one, played at a short windowMs)
 // (seats: each seed's heroes, { style, incomePerH, buysPerH, eatsPerH }: the reads a supply band prices)
 // PURE ESM; Node only (it forks the simulator's worker).
 // ════════════════════════════════════════════════════════════════════════
@@ -21,6 +23,7 @@ import { fork } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cpus } from 'node:os';
+import { FOE_ATTACK_SPELLS } from '../../../src/data/foe-attacks.js';
 
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
 
@@ -77,8 +80,9 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
     /* c.holdLevel (lane/scale-early-grounds): the four stays at Level L all the cell (tools/balance-sim/cell.mjs holdLevel), so its pay is read
        against Level L's table exactly; a Level 3 four on the Mill Cellar would otherwise be outgrown within the hour */
     const cell = { ...b.cell, options: { risk: c.risk, danger: start }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}),
-      ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}), ...(c.startBar ? { startBar: true, talentsBySeat: c.styles.map(() => null) } : {}),
-      ...(c.personalLoot === true ? { personalLoot: true } : {}) };
+      ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}), ...(c.startBar ? { startBar: true, talentsBySeat: c.styles.map(() => null) } : {}), ...(c.slotsByRole ? { slotsByRole: c.slotsByRole } : {}),
+      ...(c.personalLoot === true ? { personalLoot: true } : {}), ...(c.attacks ? { attacks: true } : {}), ...(c.fights ? { fights: true } : {}), ...(c.broken ? { broken: c.broken } : {}),
+      ...(c.addSlots ? { addSlots: c.addSlots, dropSlotsBySeat: c.dropSlotsBySeat } : {}) };
     for (let s = 0; s < c.seeds; s++) jobs.push({ key: `${c.id}#${s}`, job: { ...cell, id: `HELD:${c.id}#${s}`, seedBase: 1000 + (c.seedBase || 0) + s } });
   }
   const { out, errors } = await pool(root, jobs, workers);
@@ -99,6 +103,12 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
       storeHeadH: mean(seeds.map((r) => r.heroes.reduce((a, h) => a + h.storePerH, 0) / r.heroes.length)),
       deaths: seeds.reduce((a, r) => a + r.heroes.reduce((b, h) => b + h.deaths, 0), 0),
       held: mean(seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; })),
+      /* each kind's kills, mean fight and what it dealt the party in one (cell.fights) */
+      ...(c.fights ? { fights: Object.fromEntries([...new Set(seeds.flatMap((r) => Object.keys(r.party.fights || {})))].map((k) => { const f = seeds.map((r) => (r.party.fights || {})[k]).filter(Boolean), n = f.reduce((a, x) => a + x.n, 0);
+        return [k, { n, s: f.reduce((a, x) => a + x.ms, 0) / n / 1000, took: f.reduce((a, x) => a + x.took, 0) / n }]; })) } : {}),
+      /* the attacks with a Counter an hour, met and countered (cell.attacks) */
+      ...(c.attacks ? { attacks: Object.fromEntries(['met', 'countered'].map((k) => [k, Object.fromEntries(Object.keys(FOE_ATTACK_SPELLS)
+        .map((id) => [id, mean(seeds.map((r) => ((r.party.attacks || {})[k] || {})[id] || 0)) / c.hours]).filter(([, n]) => n > 0))])) } : {}),
       /* each seed's last held step and its heroes' store uses an hour (cell.mjs buysPerH: id -> uses), the reads a supply band prices
          (supply-basics.js storeUsePrice at the held depth's store step) */
       heldSeeds: seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; }),

@@ -1,8 +1,5 @@
 // src/data/text/pt-BR/bossfight.js — CALL OUT AND BOSS HALL IN PORTUGUESE, row for row ../bossfight.js.
 export const BOSSFIGHT = Object.freeze({
-  pages: 'Caçada ou Luta contra o Chefe',
-  hunt: 'Caçada',
-  call: 'Chamar',
   level: 'Nível {level} · Chefe',
   hp: '{pct}% de Vida',
   enraged: 'Enfurecido',
@@ -94,6 +91,9 @@ export const BOSSFIGHT = Object.freeze({
   cap_duskwood_staff: 'Cajado',
   cap_duskwood_wand: 'Varinha',
   cap_duskwood_codex: 'Códice',
+  cap_dawn_javelin: 'Dardo',
+  cap_dawn_scythe: 'Foice',
+  cap_duskwood_grimoire: 'Tomo',
   cap_dawn_platebody: 'Peitoral',
   cap_dawnhide_body: 'Gibão',
   cap_duskweave_body: 'Túnica',

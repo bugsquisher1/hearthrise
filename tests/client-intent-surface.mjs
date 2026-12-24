@@ -76,6 +76,10 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_deaths: 'a number of hours, 1 to 720, and whether the page gives or takes back',
   hr_gm_scroll_give: 'the ids of deaths the server recorded, a reason and a key; whose they were and what each cost are the server\'s',
   hr_gm_scroll_take: 'the same ids, a reason and a key',
+  hr_mold_fill: 'the caller\'s own hero slot, one of its molds and how many of each part; the server holds the recipe and takes only what is held and fits',
+  hr_mold_empty: 'the caller\'s own hero slot and one of its molds; what comes back is the server\'s record of what went in',
+  hr_forge: 'the caller\'s own hero slot, a mold and an item of its own, and the fee it was shown, which must be the server\'s; the Traits are the server\'s to draw',
+  hr_forge_pick: 'the caller\'s own hero slot, an item the Hearth holds for it and one of the two Traits the server drew',
   hr_scroll_use: 'the caller\'s own hero slot and one scroll\'s id; what it gives back is the server\'s record of that death',
   hr_scroll_seen: 'the caller\'s own line about new scrolls, closed: a hero slot',
   hr_return_seen: 'the caller\'s own line about a returned item, closed: its hero slot and the line\'s id',
@@ -216,7 +220,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE ORDER BY AMOUNT (the Work economy lane, 2026-12-22; the new Work screen, src/shell/windows/work-iron/): an amount of the goods, not tries */
   hr_trade_order_quote: 'a job row\'s Amount as goods: the slot, the recipe and an amount; a read, the server brings the amount to a whole lot at most its max and answers its own order, never a price (job-quotes.js pickAmount)',
   hr_trade_order_start: 'MONEY: start a kit-trade job for an amount of its goods as the server\'s order quoted it; the gold the player saw (the fee and the tools) is compared, never charged (trade-intents.js startTradeOrder)',
-  hr_bench_buy: 'MONEY: the next tier of a workstation for the account at the server\'s price; the price the player saw is compared, never charged (trade-intents.js buyBench; 1502-work-benches.sql, dark until `work_benches`)',
+  hr_bench_buy_shown: 'MONEY: the next tier of a workstation for the account at the server\'s price; the price and the materials the player saw are compared, never charged (trade-intents.js buyBench; 2392-early-goods-orders.sql, dark until `work_benches`)',
   hr_work_fit_set: 'a SETTING: the fitting one trade\'s tool takes from its next start, or none; moves no item and no gold (trade-intents.js setFit; 1693-tool-fittings.sql, dark until `work_benches`)',
   hr_trade_job_land: 'MONEY: a running job\'s finished tries go to Storage, the job left running: the slot and nothing else, the server\'s clock and seed; asked again it lands nothing (trade-intents.js landTradeJob; 1365-job-landing.sql)',
   hr_trade_job_end: 'MONEY: collect a finished kit-trade job (not_due until the server\'s clock says so) or stop one now; the goods from the server\'s seed (trade-intents.js endTradeJob)',
@@ -232,6 +236,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* IMBUEMENTS (1078-imbue-fee-timer.sql, lit by 1136-imbue-live.sql; src/session/imbue-intents.js): a catalogue id, its kind's slot and the fee
      the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
+  hr_imbue_extend: 'so many of one boss\'s own piece add hours to the imbuement worn on this hero\'s slot, in town; the client names ids alone (imbue-intents.js extendImbue; 2755-imbue-nine.sql)',
   hr_piece_break: 'one free Trait piece destroyed for parts of its Trait\'s home ground; the server picks and counts them (piece-intents.js breakPiece)',
   /* UNOPENED RARES AND STORAGE FOR RARES (1510-rare-open.sql, 1512-rare-storage.sql; Security S-143, S-146): ids and a flag, never a value */
   hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',

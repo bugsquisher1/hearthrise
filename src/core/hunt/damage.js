@@ -44,7 +44,8 @@ import { shootsItem } from '../../data/hunt-roles.js';
 import { mitigate, mitigationOf, NO_MITIGATION } from '../mitigation.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
 import { HERO_CUT_CAP_PM, STATUSES, BURST_TILES } from '../../data/statuses.js';
-import { swingRow, crossLines, guardPmOf, rampTick } from './boss-phases.js';
+import { swingRow, crossLines, rampTick } from './boss-phases.js';
+import { guardPmOf } from './boss-guard.js';
 import { dummyBlow, dummyStands, trainingBasic } from './training.js';
 import { heldBlow, standsAgain } from './practice.js';
 import { reaches } from './shooters.js';
@@ -52,7 +53,9 @@ import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
-import { effectPm, hasEffect } from './status-effects.js';
+import { effectPm, hasEffect, keptPmOf } from './status-effects.js';
+import { hiding } from './marks.js';
+import { thrownBack } from './foe-attacks.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { roadDealt, roadTaken, roadShare } from './road-rows.js';
 import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
@@ -65,6 +68,9 @@ import { linkOf } from './drag.js';
 import { healTaken } from './heal-cut.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
+import { noteImbuedBlow, noteLeech } from './imbue-tally.js';
+import { growShield } from './shields.js';
+import { actOf, countTo, countOff, shareOf } from './trait-acts.js';
 import { shotCredit, noteShot } from './signature-costs.js';
 import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
@@ -183,6 +189,8 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   if (ability && Number.isInteger(ability.mult)) n = Math.floor((n * ability.mult) / 1000);
   /* A CALLED BOSS BEHIND HIS ADDS takes his guard's share of every blow (boss-phases.js); any other monster all of it. */
   if (isMonster(target)) n = Math.floor((n * guardPmOf(inst, target)) / 1000);
+  const kept = isMonster(target) ? keptPmOf(target) : 1000;
+  if (kept < 1000) n = Math.floor((n * kept) / 1000);
   n = Math.floor((n * stanceOf(source).dealt) / 1000);
   n = Math.floor((n * stanceOf(target).taken) / 1000);
   /* THE WORN TRAITS, IMBUEMENTS, TALENT ROWS AND TEMPER of the hero on either side (amount.js chainSteps), 0 for a hero with none */
@@ -226,6 +234,9 @@ const typePm = (inst, source, target) => (isHero(source) && isMonster(target) &&
 function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   let mult = ability && Number.isInteger(ability.mult) ? ability.mult : 1000;
   if (isMonster(target)) mult = (mult * guardPmOf(inst, target)) / 1000;
+  /* A HARD SHELL (statuses.js keepPm) keeps a share of the blow, as the guard does: a plain factor, never a capped step */
+  const kept = isMonster(target) ? keptPmOf(target) : 1000;
+  if (kept < 1000) mult = (mult * kept) / 1000;
   /* a formula monster's role armor (monsterArmorPm, Armor Break moving it: armorKept) is a share of the blow on the scale too: the monster
      formula wrote its health net of it, so secondsToKill holds and an answer that strips it is a real gain in kill time */
   const arm = isMonster(target) && !pierces(ability) ? armorKept(inst, target) : 0;
@@ -261,6 +272,13 @@ export const AGAIN = '~again:';
 export function landHit(inst, sc, source, target, amount, element, ability, crit) {
   /* (a boss room's party that fell back: no blow after it, room-fall.js) */
   if (!target || !target.alive || inst.fell) return { dmg: 0, absorbed: 0, killed: false };
+  /* A HIDING MONSTER can't be hit (marks.js hiding; src/data/foe-attacks.js `hides`): a blow at it is a miss that says so, a tick nothing.
+     Draws nothing. */
+  if (hiding(target)) {
+    if (!(ability && ability.dot)) sc.emit(makeEvent('miss', sc.atMs, { u: source ? source.id : null, t: target.id, hidden: true }));
+    return { dmg: 0, absorbed: 0, killed: false };
+  }
+  if (isMonster(target) && thrownBack(inst, sc, source, target, element, ability)) return { dmg: 0, absorbed: 0, killed: false };
   /* DODGE, the chain's first step (ruling K7): a BLOW at a hero wearing medium armour misses
      outright on its dodge chance — one draw on the `s` stream, made only when the chance is above
      zero, so a hero with no medium armour draws nothing. A status tick is not a blow (`dot`). */
@@ -311,12 +329,21 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
      a reading of the unit, never a played number. */
   const vit = isHero(target) ? { hp: Math.max(0, Math.floor(Number(target.hp) || 0)), max: Math.max(0, Math.floor(Number(target.maxHp) || 0)) } : null;
   /* A WORN LEECH (imbue-leech.js, 21 D-18): the dealer's own blow at a foe pays back its share of the HP it took, the remainder carried to
-     its next blow; its mana rides this event (`back`), its HP is a heal after it. A tick or any `dot` piece is no blow. Dark: none worn. */
-  const lee = source && source.imbues && !(ability && ability.dot) && r.dmg > 0 ? leechOn(source, target, r.dmg) : null;
+     its next blow; its mana rides this event (`back`), its HP is a heal after it. A tick, any `dot` piece and any blow a Trait or a
+     Signature set off (`inst.reacting`) is no blow of its own. Dark: none worn. */
+  /* (`extra`, a `repeat` shot, trait-acts.js: a blow an act looses pays nothing back and builds nothing) */
+  const plain = !(ability && (ability.dot || ability.extra));
+  const lee = source && source.imbues && plain && !inst.reacting && r.dmg > 0 ? leechOn(source, target, r.dmg) : null;
   sc.emit(makeEvent('dmg', sc.atMs, { u, t: target.id, amount: r.dmg,
     ability: (ability && ability.id) || 'basic', element: element || null, ...(crit ? { crit: true } : {}), ...(ability && ability.follow ? { follow: true } : {}),
-    ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(r.traits), ...(saved ? { saved: saved.id } : {}) }));
+    ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(ability && ability.act ? [...(r.traits || []), ability.act] : r.traits), ...(saved ? { saved: saved.id } : {}) }));
   if (r.dmg > 0) roomHurt(inst, sc, target, source);
+  /* (the Hunt Report's count of each worn imbuement, imbue-tally.js: only a blow priced on the scale read them) */
+  if (piped && !(ability && ability.exact) && ((source && source.imbues) || target.imbues)) noteImbuedBlow(inst, source, target, r.dmg + (r.absorbed || 0), element);
+  if (lee && lee.hp) noteLeech(inst, source, lee.id, lee.hp);
+  /* A WORN `crust` (trait-acts.js): a share of the blow kept as the dealer's own shield */
+  const crust = plain && r.dmg > 0 && isMonster(target) && !inst.reacting ? actOf(source, 'crust') : null;
+  if (crust && crust.n && source.alive === true) growShield(sc, source, shareOf(source, 'crust', r.dmg, crust.n), (source.maxHp * crust.cap) / 100, crust.id);
   if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));
   /* (lane/signatures-batch-5) A ONE-BLOW CUT ON THE TARGET (statuses.js `once` on the taken side, Braced: Teamster's Mitts) held for this
      blow, shell or not, and is spent now; a tick is no blow. A GRUDGE (`gathers`) counts the same blow */
@@ -405,7 +432,8 @@ const attackersOf = (inst, t) => inst.world.units.reduce((n, m) => n + (m.alive 
    shell took (its caster's `absorb`: what the shell took and from whom, Drover's Hat). Queued only. */
 function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, shellBy) {
   const id = (ability && ability.id) || 'basic';
-  const blow = !(ability && ability.dot);
+  /* (an act's blow, trait-acts.js, sets nothing off but the death it causes) */
+  const blow = !(ability && (ability.dot || ability.act));
   if (isHero(source)) {
     if (blow && r.dmg > 0) queueOn(inst, source, 'hit', { t: target, dmg: r.dmg, ability: id });
     if (blow && r.dmg > 0 && (crit || critDue(inst, source))) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
@@ -458,24 +486,24 @@ function blowTag(weak, ammoSt) {
   return { id: 'basic', answerPm: Math.round((all * 1000) / bane), banePm: bane, ...(ammoSt === undefined ? {} : { ammoSt }) };
 }
 /* The dice of one blow (a swing, or each target of an area shot), clock untouched. */
-function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt) {
+function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
   /* ON THE SCALE (src/core/hunt/amount.js): the roll to hit only while AMOUNT.hitRoll holds (27 K-2), then the blow's MEAN to the pipeline,
      which draws its one roll; a crit is steps there (the chance's mean), never a second draw; the weapon's answer to this monster (`weak`:
      its weakness and enchant, and its bane apart) and the steps of a shot's own ammo ride the tag. The follow-through lands the same mean. */
   if (stepsOn(inst)) {
     if (AMOUNT.hitRoll && !sc.rng.chance(accuracy)) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }
     const mean = (maxHit + 1) / 2;
-    const tag = blowTag(weak, ammoSt);
+    const tag = act ? Object.assign({ id: 'basic' }, blowTag(weak, ammoSt), { act, extra: true }) : blowTag(weak, ammoSt);
     const r = landHit(inst, sc, u, t, mean, isHero(u) ? u.element : null, tag, false);
-    followThrough(inst, sc, u, t, mean, false);
+    if (!act) followThrough(inst, sc, u, t, mean, false);
     return r;
   }
   let amount = rollAttack(sc.rng, accuracy, maxHit);
   if (amount <= 0) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }
   const crit = critChance > 0 && rollCrit(sc.rng, critChance);
   if (crit) amount = applyCrit(amount, COMBAT_BALANCE.critMult);
-  const r = landHit(inst, sc, u, t, amount, isHero(u) ? u.element : null, null, crit);
-  followThrough(inst, sc, u, t, amount, crit);
+  const r = landHit(inst, sc, u, t, amount, isHero(u) ? u.element : null, act ? { id: 'basic', act, extra: true } : null, crit);
+  if (!act) followThrough(inst, sc, u, t, amount, crit);
   return r;
 }
 
@@ -569,9 +597,24 @@ export function resolveAttacks(inst, sc) {
     for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) landed = true;
     /* (the saved shot's count: a shot that spent the credit back to 0, a shot of an arrow that landed one more) */
     if (cost && cost.ammo && typeof u.signature === 'string') noteShot(u, paid !== true && 'saved' in paid && paid.saved === true, landed);
+    if (landed && shot.pick.ammo !== null) spareShot(inst, sc, u, h, shot.pick, hits);
     if (inst.world.leader === u.id) inst.world.leaderLast = aim.id;
     peel(inst, sc, u);
   }
+}
+
+/* A WORN `repeat` (trait-acts.js): a basic shot that landed counts; at the count another is loosed at the same target, on ammo of its
+   own. No target standing or no shot to pay for (never a reason to end the hunt): the count waits for the next that lands. It counts toward
+   nothing, a saved shot (Brood Bracers) neither. */
+function spareShot(inst, sc, u, h, pick, hits) {
+  const a = actOf(u, 'repeat');
+  if (!a.n || !countTo(u, 'repeat', a.n) || !pick.aim.alive || u.alive !== true) return;
+  const line = h ? shotLine(h, pick.ammo) : null;
+  if (!line || !line.id || line.why) return;
+  const paid = payBasic(inst, u, { ammo: pick.ammo }, sc);
+  if (!paid) return;
+  countOff(u, 'repeat');
+  for (const m of hits) if (m.alive) blow(inst, sc, u, h, m, pick.price, paid !== true && paid.source === 'store' ? BASIC_SHOT_PM : undefined, a.id);
 }
 
 /** a basic swing's price (payBasic): mana, or a shot of ammo, free when saved @typedef {{ mana?: number, ammo?: string | boolean, free?: boolean }} BasicCost */
@@ -590,20 +633,20 @@ const landsOn = (r) => !!r && r.dodged !== true;
    blow with it there instead (member.js shotRolls: a slot naming Barbed Arrows while
    Bronze are loaded hits at Barbed's strength). A peer the browser draws has no
    shotRolls and swings on its frozen numbers until the server's commit lands. */
-function blow(inst, sc, u, h, t, price, sharePm) {
+function blow(inst, sc, u, h, t, price, sharePm, act) {
   const basic = Number.isInteger(sharePm) && sharePm < 1000;
   if (h && isMonster(t) && price !== undefined && (price !== h.ammo || basic) && typeof h.shotRolls === 'function') {
     const base = h.shotRolls(null, price, sharePm), spent = h.shotRolls(rowOf(inst, t.kind), price, sharePm, t.kind);
     /* on the scale the hero's top, its to-hit, its answer and the steps of the ammo it spent (amount.js ammoStepsOf) */
-    if (stepsOn(inst)) return roll(inst, sc, u, t, spent.accuracy, PIPE_TOP, 0, spent.weak, ammoStepsOf(price, sharePm));
+    if (stepsOn(inst)) return roll(inst, sc, u, t, spent.accuracy, PIPE_TOP, 0, spent.weak, ammoStepsOf(price, sharePm), act);
     return roll(inst, sc, u, t, spent.accuracy, Math.max(1, Math.floor(Math.max(1, base.maxHit) * ((spent.weak && spent.weak.itemMult) || 1))),
-      Number(spent.critChance) || 0);
+      Number(spent.critChance) || 0, undefined, undefined, act);
   }
   const vs = h && isMonster(t) && typeof h.rollsVs === 'function' ? h.rollsVs(rowOf(inst, t.kind), t.kind) : null;
-  if (stepsOn(inst)) return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000, PIPE_TOP, 0, vs && vs.weak);
+  if (stepsOn(inst)) return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000, PIPE_TOP, 0, vs && vs.weak, undefined, act);
   return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000,
     vs ? Math.max(1, Math.floor(Math.max(1, u.maxHit) * ((vs.weak && vs.weak.itemMult) || 1))) : Math.max(1, u.maxHit),
-    vs ? Number(vs.critChance) || 0 : 0);
+    vs ? Number(vs.critChance) || 0 : 0, undefined, undefined, act);
 }
 
 /* Why a shot's line cannot pay, in rule_wait's `why` words (events.js). */

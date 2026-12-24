@@ -28,7 +28,7 @@
 // ci-step: in-page-72 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/styles/iron-character.css
+// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/shell/skill-worth.js src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
 import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
 import { MONSTERS } from '../src/data/monsters.js';
@@ -171,6 +171,11 @@ async function checks(overrides, shots, opts) {
         if (bad.length) fails.push('CI-2 the Overview reads ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, got[k]]))) + ', the server says ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, want[k]]))));
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());
         if (skills !== 'Melee 66 40,Ranged 9 40,Magic 12 40,Defense 61 40') fails.push('CI-2 the combat skills read ' + skills);
+        /* what a skill does on a hunt (owner 2026-12-24, ten levels about a tier of gear), worked by hand: Level 64 behind a shield expects Melee
+           48 (75%) and Defense 64; Melee 66 is 18 over, 10 x 2 + 8 x 0.25 = 22 steps, Defense 61 is 3 under, 6 steps. A sword reads no Magic. */
+        const worth = async (id) => { await page.hover(W + '.ic-skill:has([data-skill="' + id + '"])'); await page.waitForTimeout(350); return page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' ')); };
+        const says = { melee: await worth('melee'), defense: await worth('defense'), magic: await worth('magic') };
+        if (!/Expected at Level 64 48 .*Healing \+8%/.test(says.melee) || !/Expected at Level 64 64 .*Taken \+2\.1%/.test(says.defense) || !/Magic/.test(says.magic) || /Expected/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
         if (traits.length !== 3 || !/2\.5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
@@ -205,7 +210,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('CI-3 CONTROL: the window did not open');
       else {
         for (const [what, at, says] of [['a worn piece', '.ic-doll > [data-slot="weapon"]', /Mithril/i], ['an empty slot', '.ic-doll > [data-slot="cape"]', /^Cape$/], ['a Trait', '.ic-trait', /Worrier/i], ['a fact', '.ic-hero-facts [data-ic-tip="Health"], .ic-hero-facts .ik-row', /Rises with Level/],
-          ['Damage', '.ik-row:has-text("Damage")', /on hunting grounds, before armor[^]*Halls, Tower, Catacombs\s*1–214/]]) {
+          ['Damage', '.ik-row:has-text("Damage")', /on hunting grounds, before armor[^]*Summoned Bosses\s*1–214/]]) {
           await page.hover(W + at);
           await page.waitForTimeout(350);
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
@@ -427,6 +432,8 @@ const MUTANTS = [
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 a knock-out in the Tower counts as a death', DIR + 'iron-facts.js', ' - runFallsOf(cs)', ''],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: w.name", "kind: 'skill', name: w.name"],
+  ['CI-2 a skill card leaves out what the skill does on a hunt', DIR + 'iron-overview.js', 'if (s.worth) rows.push(', 'if (false) rows.push('],
+  ['CI-2 a skill the weapon does not use says it raises damage', 'src/shell/skill-worth.js', '.damageSkill !== skill)', '.damageSkill === null)'],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
   ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] ", ""],

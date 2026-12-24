@@ -7,7 +7,7 @@
 //                                                   moved price is refused (quote_changed), never paid
 //   endTradeJob(account, cs, early)                 ONE hr_trade_job_end(p_slot, p_early, p_idem): collect a finished job (early false: the
 //                                                   server answers not_due until its own clock says it is done) or stop it now (early true)
-//   buyBench(account, cs, trade, tier, price)       ONE hr_bench_buy: the next tier of a workstation (1502-work-benches.sql)
+//   buyBench(account, cs, trade, tier, price, goods) ONE hr_bench_buy_shown: the next tier of a workstation (1502-work-benches.sql)
 //   setFit(account, cs, trade, fit)                 ONE hr_work_fit_set: the fitting a trade's tool takes, or none (1693-tool-fittings.sql)
 //   landTradeJob(account, cs)                       ONE hr_trade_job_land(p_slot): the running job's finished tries go to Storage now, the
 //                                                   job left running (1365-job-landing.sql). No press: town-poll.js landDoneTries asks it, and a
@@ -60,13 +60,13 @@ export function startTradeOrder(account, cs, recipe, amount, gold) {
     { p_slot: cs.slot, p_recipe: recipe, p_amount: amount, p_gold: gold, p_idem: newIdem() }), recipe));
 }
 
-/** BUY THE NEXT TIER OF A WORKSTATION (1502-work-benches.sql §5 hr_bench_buy): `tier` the next one the server named, `price` its price echoed, so a
-    moved one is refused (quote_changed). The answer is the envelope with the benches (rule 11). */
-export function buyBench(account, cs, trade, tier, price) {
+/** BUY THE NEXT TIER OF A WORKSTATION (1502-work-benches.sql §5, 2392-early-goods-orders.sql hr_bench_buy_shown): `tier` the next one the server named, `price` its
+    price and `goods` its materials { item: n } echoed, so a moved one of either is refused (quote_changed). The answer is the envelope with the benches (rule 11). */
+export function buyBench(account, cs, trade, tier, price, goods) {
   if (!ready(account, cs) || typeof trade !== 'string' || !RECIPE.test(trade) || !Number.isSafeInteger(tier) || tier < 2
-      || !Number.isSafeInteger(price) || price < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return askVia(cs, 'bench_buy', () => press(cs, 'bench_buy', () => account.server.rpc('hr_bench_buy',
-    { p_slot: cs.slot, p_trade: trade, p_tier: tier, p_price: price, p_idem: newIdem() })));
+      || !Number.isSafeInteger(price) || price < 0 || !isObj(goods)) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return askVia(cs, 'bench_buy', () => press(cs, 'bench_buy', () => account.server.rpc('hr_bench_buy_shown',
+    { p_slot: cs.slot, p_trade: trade, p_tier: tier, p_price: price, p_goods: goods, p_idem: newIdem() })));
 }
 
 /** CHOOSE THE FITTING A TRADE'S TOOL TAKES (1693-tool-fittings.sql §5 hr_work_fit_set), or none with null. It moves no item and no gold; the answer is

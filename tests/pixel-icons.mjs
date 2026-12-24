@@ -30,7 +30,7 @@
 //   heads     a HEAD_ART id (src/data/monster-art.js) with no creature row, or an id in both head lists; the heads folder also runs
 //             the missing, orphan, size, palette, alpha and empty rules (32x32 busts, one file per listed id)
 //   drawn     the same for the icons tools/world-art/twin-icons.mjs, march-shield-icons.mjs, ladder-icons.mjs, ability-tiles.mjs and
-//             krell-icons.mjs (Lord Krell's two unique pieces) and step-tier-icons.mjs (the step tiers' re-dyed placeholders), job-face-icons.mjs, named-piece-icons.mjs and last-pool-part-icons.mjs (re-dyed placeholders; Bellstone Cut's six were re-dyed too until its imported icons landed, 2026-12-15),
+//             krell-icons.mjs (Lord Krell's two unique pieces) and step-tier-icons.mjs (the step tiers' re-dyed placeholders), job-face-icons.mjs, imbue-icons.mjs, named-piece-icons.mjs and last-pool-part-icons.mjs (re-dyed placeholders; Bellstone Cut's six were re-dyed too until its imported icons landed, 2026-12-15),
 //             world-boss-icons.mjs (Mossback's claw and cloaks), arrowhead-icons.mjs (the six arrowheads), tool-icons.mjs (the nine tools and their haft) and import-signature-icons-2026-12-05.mjs (the 46 Signatures' picks, ahead of their rows)
 //             draw, and for the factions' icons tools/world-art/faction-icons.mjs finishes
 //             and tools/world-art/bow-icons.mjs (the bows that were drawn as crossbows) and cape-icons.mjs (two capes that showed another slot's piece)
@@ -82,10 +82,12 @@ import { cutIcons } from '../tools/world-art/cut-icons.mjs';
 import { DRAW as LADDER_ICONS } from '../tools/world-art/ladder-icons.mjs';
 import { DRAW as MARCH_SHIELD_ICONS } from '../tools/world-art/march-shield-icons.mjs';
 import { DRAW as ABILITY_TILES, toImage as tileImage } from '../tools/world-art/ability-tiles.mjs';
+import { DRAW as MOLD_ICON, toImage as moldImage } from '../tools/world-art/mold-icon.mjs';
 import { DRAW as KRELL_ICONS, toImage as krellImage } from '../tools/world-art/krell-icons.mjs';
 import { DRAW as STEP_TIER_ICONS } from '../tools/world-art/step-tier-icons.mjs';
 /* the job slice's new goods (lane/k1-job-slice): re-dyed placeholders the Art Director may replace */
 import { DRAW as JOB_FACE_ICONS } from '../tools/world-art/job-face-icons.mjs';
+import { DRAW as IMBUE_ICONS } from '../tools/world-art/imbue-icons.mjs';
 /* the six named pieces past Dawnsteel (lane/retire-dawnsteel-lines, 28-named-pieces.md 2.7): re-dyed placeholders the Art Director may replace */
 import { DRAW as NAMED_PIECE_ICONS } from '../tools/world-art/named-piece-icons.mjs';
 import { DRAW as LAST_POOL_PART_ICONS } from '../tools/world-art/last-pool-part-icons.mjs';
@@ -158,7 +160,7 @@ export function checkDuplicates(dir, ids, twins = KNOWN_TWINS) {
 
 /** Pictures of what the bag shows from a server row and never as an item, so ITEMS has no key for them; every item rule holds them too.
     scroll_of_wrongful_death: 2380-death-scrolls.sql, drawn by src/shell/windows/inventory/scroll-door.js. */
-const SERVER_ROW_ART = Object.freeze(['scroll_of_wrongful_death']);
+const SERVER_ROW_ART = Object.freeze(['scroll_of_wrongful_death', 'hearth_mold']);
 
 /** The supply icons in `dir` against BASIC_SUPPLIES' ids `sids`: the item rules, plus no shared art. */
 export function checkSupplies(dir, sids) {
@@ -544,8 +546,8 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkLooks(join(ROOT, DIR), await loadKinds(), readLooks()), ...checkSlotNames(await loadNames()), ...checkCuts(join(ROOT, DIR), await cutIcons()), ...checkDrawn(join(ROOT, DIR), BOW_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CAPE_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
+  ...checkDrawn(join(ROOT, DIR), MOLD_ICON, moldImage), ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
+  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),

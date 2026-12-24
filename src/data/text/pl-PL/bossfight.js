@@ -1,8 +1,5 @@
 // src/data/text/pl-PL/bossfight.js — CALL OUT AND BOSS HALL IN POLISH, row for row ../bossfight.js.
 export const BOSSFIGHT = Object.freeze({
-  pages: 'Polowanie albo walka z bossem',
-  hunt: 'Polowanie',
-  call: 'Wyzwij',
   level: 'Poziom {level} · Boss',
   hp: '{pct}% HP',
   enraged: 'Rozwścieczony',
@@ -94,6 +91,9 @@ export const BOSSFIGHT = Object.freeze({
   cap_duskwood_staff: 'Kostur',
   cap_duskwood_wand: 'Różdżka',
   cap_duskwood_codex: 'Kodeks',
+  cap_dawn_javelin: 'Oszczep',
+  cap_dawn_scythe: 'Kosa',
+  cap_duskwood_grimoire: 'Grymuar',
   cap_dawn_platebody: 'Napierśnik',
   cap_dawnhide_body: 'Kaftan',
   cap_duskweave_body: 'Szata',

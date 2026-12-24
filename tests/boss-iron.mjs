@@ -10,13 +10,13 @@
 //
 //   BI-1  each boss at 1366x768, 1911x936 and 2560x1440, and at 1366 in Polish and Portuguese: his room is drawn, his three health marks are
 //         under it, the Risk and the press are whole in the window, no word is cut, and a longer page ends on a whole row with an arrow
-//   BI-2  Preparation opens on the hunt; a press on the boss's plate shows his page in its place, so one Risk and one main press stand at a
-//         time, and Hunt brings the hunt's back
+//   BI-2  the boss has a tab of his own beside the hunt's, on a ground with one alone: his page takes the hunt's foot, so one Risk and one main press
+//         stand at a time, and any other tab brings the hunt's back
 //   BI-3  Call Out: the slider, its two steps and Max pick the fights, a held step goes on, never past what the stamina covers; the stamina is the
 //         server's own total for that count, never a product made here; on Steady with nothing wrong one press sends that count and the quoted price
 //   BI-4  on Bold, and with a hero under the boss's Level, the first press asks and sends nothing; Cancel takes the question away; the second sends one call
 //   BI-5  the wins still owed: each hero's own count, no slider, the press off with what it takes beside it, and nothing sent
-//   BI-6  Boss Hall: the key, the day's loot and the chance, sixteen pieces; the press always asks, then sends one entry; with no key it is off and says so
+//   BI-6  Boss Hall: the key, the day's loot and the chance, nineteen pieces; the press always asks, then sends one entry; with no key it is off and says so
 //   BI-7  what the page says of a fight is the rules' own: the hall's advice, "twice as often", what no Blessing costs, a short word for every piece in the
 //         three languages, a room for every boss, his own page's Level, an add's name counted in Polish
 //   BI-8  over a hunt nothing can be sent from it, and it says where it can
@@ -83,7 +83,7 @@ const LOOK = (w) => {
   const cv = root.querySelector('.bf-room > canvas'), c = cv.width ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data : [], colors = new Set();
   for (let i = 0; i < c.length; i += 4) colors.add(c[i] << 16 | c[i + 1] << 8 | c[i + 2]);
   const out = [...root.querySelectorAll('.bf-foot, .bf-foot button')].filter(shown).filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > win.bottom || b.right > win.right || b.top < box.bottom - 1; }).map((e) => e.className);
-  const words = [...root.querySelectorAll('.bf-switch *, .bf-page *, .bf-foot *')].filter((e) => shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
+  const words = [...root.querySelectorAll('.bf-page *, .bf-foot *')].filter((e) => shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
   const long = words.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), p = e.parentElement.closest('button, li, section, div').getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || b.right > p.right + 2 || b.left < p.left - 2; }).map((e) => e.textContent.trim());
   const row = words.filter((e) => page.contains(e)).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).find(([, b]) => b.top < box.bottom - 3 && b.bottom > box.bottom + 3);
   return { colors: colors.size, wide: cv.getBoundingClientRect().width, room: root.querySelector('.bf-room').clientWidth, marks: [...root.querySelectorAll('.bf-mark')].filter((e) => e.getBoundingClientRect().bottom <= box.bottom + 1).length, out, long, row: row ? row[0] : '',
@@ -127,7 +127,7 @@ async function pure(base = ROOT) {
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;   // while a rule is written
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
-    /* the window on the boss's ground, on Preparation; `side` 'boss' presses his plate */
+    /* the window on the boss's ground; `side` 'boss' opens his tab */
     const show = async (id, viewport, o, side = 'boss') => {
       const at = await open({ viewport, shippedFonts: true, mutateEnv: account(o), answer: { hr_boss_call_view: () => (o.quote ? { ok: true, quote: o.quote } : { ok: false, error: 'not_available' }) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } });
       const { page } = at, pick = W + '[data-hs-act="pick"][data-hunt="' + o.hunt + '"]';
@@ -136,9 +136,8 @@ async function checks(overrides, shots, opts) {
       ok = ok && !!(await page.$(pick)) && await page.evaluate((s) => { document.querySelector(s).click(); return true; }, pick);
       if (ok && !o.today) {
         await page.waitForTimeout(200);
-        await press(page, '.hw-hd-tab[data-tab="prepare"]');
-        ok = await wait(page, (w) => { const b = document.querySelector(w + '.bf-switch'); return !!b && b.getClientRects().length > 0; }, W, 8000);
-        if (ok && side === 'boss') { await press(page, '.bf-side[data-side="boss"]'); ok = await wait(page, (w) => { const c = document.querySelector(w + '.bf-room > canvas'); return !!c && c.width > 0; }, W, 10000); }
+        ok = await wait(page, (w) => { const b = document.querySelector(w + '.hw-hd-tab[data-tab="boss"]'); return !!b && b.getClientRects().length > 0; }, W, 8000);
+        if (ok && side === 'boss') { await press(page, '.hw-hd-tab[data-tab="boss"]'); ok = await wait(page, (w) => { const c = document.querySelector(w + '.bf-room > canvas'); return !!c && c.width > 0; }, W, 10000); }
         await page.waitForTimeout(500);
       }
       if (!ok) fails.push(id + ' CONTROL: the boss\'s page did not open for ' + o.hunt + ' at ' + viewport.width);
@@ -170,15 +169,16 @@ async function checks(overrides, shots, opts) {
       if (it.ok) {
         const state = async () => ({ hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="stance"]'), boss: await up(page, '.bf-page'), go: await up(page, '.bf-go'), room: await up(page, '.bf-foot [data-hs-act="room-risk"]') });
         const HUNT = { hunt: true, risk: true, boss: false, go: false, room: false }, BOSS = { hunt: false, risk: false, boss: true, go: true, room: true };
-        for (const [side, want] of [[null, HUNT], ['boss', BOSS], ['hunt', HUNT]]) {
-          if (side) { await press(page, '.bf-side[data-side="' + side + '"]'); await page.waitForTimeout(300); }
+        for (const [side, want] of [[null, HUNT], ['boss', BOSS], ['overview', HUNT]]) {
+          if (side) { await press(page, '.hw-hd-tab[data-tab="' + side + '"]'); if (side === 'boss') await wait(page, (w) => { const b = document.querySelector(w + '.bf-go'); return !!b && b.getClientRects().length > 0; }, W, 8000); await page.waitForTimeout(300); }
           const is = await state();
-          if (JSON.stringify(is) !== JSON.stringify(want)) fails.push('BI-2 ' + (side ? 'after a press on ' + side : 'as Preparation opens') + ' ' + JSON.stringify(is));
+          if (JSON.stringify(is) !== JSON.stringify(want)) fails.push('BI-2 ' + (side ? 'after a press on ' + side : 'as the ground opens') + ' ' + JSON.stringify(is));
         }
-        await press(page, '.bf-side[data-side="boss"]');
-        await press(page, '.hw-hd-tab[data-tab="overview"]');
-        await page.waitForTimeout(200);
-        if (await up(page, '.bf-switch') || await up(page, '.bf-foot') || !(await up(page, '.hw-hunt-enter'))) fails.push('BI-2 the boss\'s plates or foot stand on another tab');
+        /* a ground with no boss to fight has no such tab, and the page kept for one goes to the Overview */
+        await press(page, '.hw-hd-tab[data-tab="boss"]');
+        await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="mosslight_glade"]').catch(() => {});
+        await page.waitForTimeout(400);
+        if (await up(page, '.hw-hd-tab[data-tab="boss"]') || await up(page, '.bf-foot') || !(await up(page, '.hw-hunt-enter'))) fails.push('BI-2 the boss\'s tab or foot stands on a ground without one');
       }
       await done('BI-2', it);
     }, async () => {
@@ -234,7 +234,7 @@ async function checks(overrides, shots, opts) {
       const it = await show('BI-6', SIZES[0], KRELL), { page, s } = it;
       if (it.ok) {
         const is = { figs: await read(page, '.bf-figs'), pieces: await page.$$eval(W + '.bf-prize', (l) => l.length), cost: await read(page, '.bf-cost') };
-        if (is.figs !== 'Hall Key 2 1 Used to Enter Party Loot 4/4 Available Today Equipment Chance 46% First Win: 100%' || is.pieces !== 16 || is.cost !== '1 Hall Key Win or Lose') fails.push('BI-6 the hall reads ' + JSON.stringify(is));
+        if (is.figs !== 'Hall Key 2 1 Used to Enter Party Loot 4/4 Available Today Equipment Chance 46% First Win: 100%' || is.pieces !== 19 || is.cost !== '1 Hall Key Win or Lose') fails.push('BI-6 the hall reads ' + JSON.stringify(is));
         await press(page, '.bf-go'); await page.waitForTimeout(400);
         if (!/uses 1 Hall Key, win or lose/.test(await read(page, '.bf-ask') || '') || sent(s, 'hr_boss_hall_enter').length) fails.push('BI-6 the key is spent unasked: ' + JSON.stringify([await read(page, '.bf-ask'), sent(s, 'hr_boss_hall_enter')]));
         await press(page, '.bf-go'); await page.waitForTimeout(400);
@@ -297,7 +297,7 @@ const MUTANTS = [
   ['BI-1 the small steps are wide plates', CSS, '.bf-slide > .hh-tool { min-width: calc(14 * var(--m-ap));', '.bf-slide > .hh-tool { min-width: calc(120 * var(--m-ap));'],
   ['BI-1 the press keeps its wide letters in every language', CSS, 'padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }', 'padding-inline: calc(20 * var(--m-ap)); }'],
   ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
-  ['BI-2 Preparation opens on the boss', DOOR, "|| 'hunt'", "|| 'boss'"],
+  ['BI-2 every ground has a Boss tab', 'src/shell/windows/hunt-iron-page.js', "prop(b, 'hidden', k === 'boss' && !v.boss);", "prop(b, 'hidden', false);"],
   ['BI-3 the stamina is multiplied here', IRON, 'q.totals.staminaMs[n - 1]', 'q.staminaMs * n'],
   ['BI-3 Max goes past what the stamina covers', IRON, 'Math.min(q.maxFights, q.covers)', 'q.maxFights'],
   ['BI-3 a held step moves once', IRON, 'held = view.setTimeout(', 'void (() => 0)('],

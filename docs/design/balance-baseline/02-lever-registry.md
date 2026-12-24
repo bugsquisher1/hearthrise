@@ -31,25 +31,22 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 37 | 15 | 9 | 4 | 9 | 5 | 22 | 26 |
+| Monster HP, damage, armor, resistances and behavior | 40 | 16 | 9 | 6 | 9 | 5 | 25 | 29 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 15 | 0 | 6 | 7 | 2 | 18 | 20 |
-| Equipment stats and progression | 32 | 12 | 5 | 12 | 3 | 0 | 19 | 23 |
+| Equipment stats and progression | 34 | 13 | 5 | 13 | 3 | 0 | 21 | 25 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
-| **All** | **286** | 157 | 30 | 70 | 29 | 25 | 157 | 177 |
+| **All** | **291** | 159 | 30 | 73 | 29 | 25 | 162 | 182 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
-| | Count |
+| | |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 978 (in 401 files, 44627 typed numbers) |
-| Claimed by a lever | 348 |
-| Claimed by a not-a-lever reason | 630 |
-| Unclaimed | 0 |
+| Top-level bindings in the rule code that hold a typed number, claimed and not | `node tools/balance-program/levers.mjs` prints today's. An unclaimed one is a red `--check` |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
 <!-- END GENERATED:CENSUS -->
@@ -241,8 +238,8 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `gear.step-tier` A gear tier in steps, and how far ahead gear is worn | Equipment stats and progression | the power step (R9) reads it. No engine path does yet |
 | not-built | `gear.trait-rank-gate` The highest Trait rank a ground rolls, by its entry Level | Equipment stats and progression | no roller reads it until wave 4 |
 | not-built | `guide.price` Party guide: the price and the gain of a share | Economy sources and sinks | bought in town, outside a hunted cell |
-| not-built | `imbue.parts` Imbuement parts | Imbuement effects | the Artificing bench that makes an imbuement from its part is the K1 job slice's. The switch imbuements is off |
-| not-built | `imbue.rules` Imbuements: 4 steps each, 20 hunted hours, no fee | Imbuement effects | the switch imbuements is off. The bench, the items and the fight conditions are owed (21 section 3.9) |
+| not-built | `imbue.parts` Imbuement parts | Imbuement effects | no measured run has made one yet (tests/imbue-supply.mjs counts the hours a recipe takes) |
+| not-built | `imbue.rules` Imbuements: 25 exact sizes, 20 hunted hours, no fee | Imbuement effects | no measured hunt has worn the nine yet (test hunts owed, 2026-12-24) |
 | not-built | `ledger.aura` Party auras: steps on every ally in reach while the move is slotted | Equipment stats and progression | no move names an aura yet (the Wraps stay hidden). The Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json) |
 | not-built | `ledger.ramp-slices` The power ledger: the ramp and the slice caps | Equipment stats and progression | no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4) |
 | not-built | `leech.rows` Spell leech and mana back | Life and mana leech | every leech row sits behind NECROTIC_STORM.live (false), and no default bar casts them |
@@ -254,6 +251,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `spell.status-keys` Stacking keys: how one effect's sources count | Spell coefficients, costs, cooldowns and areas | no hero carries an add-key status yet |
 | not-built | `spell.statuses-hidden` The hidden statuses (E2): Poison, Armor Break, Weakened, Silenced, Burning Ground, Guarded, Emboldened, Renewing, and the engine pieces: Mending, Echo, Sapped, Frozen Ground, Blunted, Kindled, Steeped, Stoked, Whetted, Braced | Spell coefficients, costs, cooldowns and areas | hidden: no move, Trait or Signature lands them yet (the Roads, the Wraps) |
 | not-built | `temper.steps` Temper on steps: ranks by Level, price in hours of wage, the re-seat | Equipment stats and progression | the switch temper_steps is off and the Temper Kit is not an item. T1 measured with tools/balance-program/candidates/temper-5.json |
+| not-built | `traits.acts` What the six Traits that do something are worth | Equipment stats and progression | the test hunts at Levels 97 to 200 are owed (2026-12-24) |
 | not-in-runs | `amount.ammo-steps` What arrows, bolts and whetstones add on a scaled ground | Base damage coefficients | the matrix kits carry the free ammo |
 | not-in-runs | `amount.blow-top` A hero's blow at a gap of 0, by weapon type | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
 | not-in-runs | `amount.cut-steps` What a gear cut moves on a scaled ground | Armor and mitigation | the matrix kits wear standard pieces, never a cut |
@@ -280,18 +278,21 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.pay-level` The pay gap reads the hero's Level | Monster XP and loot values | no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs |
 | not-in-runs | `danger.power-gear` The power step on gear | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / -ahead / -offense-back / -defense-back / -tier-back-under-cap). No matrix run plans a stance |
 | not-in-runs | `danger.power-gear-below` The power step under the ground's gear Level | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / power-tier-ahead) |
-| not-in-runs | `danger.power-skill` The power step on skill | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (the skill cell, --skill-delta. Candidate skill-weight-off pairs the weight away) |
+| not-in-runs | `danger.power-skill` What a combat skill is worth | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (the skill cell, --skill-delta) |
 | not-in-runs | `danger.power-step` Danger power step | Monster HP, damage, armor, resistances and behavior | the V1 probe plays it (a patch of this line moves its held step). No matrix run plans a stance |
 | not-in-runs | `danger.pull` Danger pull growth | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.readiness` Pulls on readiness | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.ref-step` A ground's reference step, band and kill rate | Monster XP and loot values | played by the V1 probe only |
 | not-in-runs | `danger.rows-kept` The kill rate a ground's coin and drop rows were written at | Monster XP and loot values | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
 | not-in-runs | `danger.under-entry` The power step under a ground's entry Level | Monster HP, damage, armor, resistances and behavior | played by held-four on under-entry cells (tests/far-ground.mjs) |
+| not-in-runs | `danger.usual-skill` The usual skill for a Level | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |
 | not-in-runs | `danger.wounds` A fall back keeps the wounds | Regeneration | played by every scale cell that falls back. The matrix reads it through the engine, never as a knob |
 | not-in-runs | `econ.training` Training yard pay and fee | Economy sources and sinks | the matrix plays hunts, not the yard |
 | not-in-runs | `econ.training-items` Training items | Economy sources and sinks | the engine reads it and cell.mjs could play it, but no matrix RUN plays that mode (the Tower, the Catacombs, scaled hunts, boss halls and calls, the yard, live events) |
+| not-in-runs | `event.clan-boss` The clan boss: his fight, his room and his pay | Monster HP, damage, armor, resistances and behavior | played by tools/balance-program/clan-boss.mjs only. The switch clan_boss is off |
 | not-in-runs | `event.world-boss-marks` The world boss: his pool, his marks and what they pay | Equipment stats and progression | no run schedules an event. The switch event_world_boss is off |
 | not-in-runs | `event.world-boss-room` Mossback and his room | Monster HP, damage, armor, resistances and behavior | played by tools/balance-program/world-boss.mjs only. The switch event_world_boss is off |
+| not-in-runs | `gear.hearth-molds` Hearth Molds: how often one is found, its piles and its fee | Equipment stats and progression | switched off. The matrix cells wear no forged gear |
 | not-in-runs | `gear.rarity-hours` The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece's roll | Equipment stats and progression | live, Rares since v0.3.0 and Very Rares with 12-targets 8.14 (DROP_HOURS.rolls. 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone) |
 | not-in-runs | `gear.rarity-levels` Item Levels a rarity adds | Equipment stats and progression | the matrix cells wear plain gear. A kit of each rarity was played by hand |
 | not-in-runs | `gear.trait-budget` Trait steps by rank and the Trait guards | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7) |
@@ -314,6 +315,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `mf.windup-scale` Wind-up size and frequency (the death-risk dials) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |
 | not-in-runs | `mon.boss-kinds` Boss kinds and the ramp | Monster HP, damage, armor, resistances and behavior | the matrix plays no boss room. Tools/balance-program/redesign/halls/hall-bench.mjs fits halls apart |
 | not-in-runs | `mon.boss-rooms` Boss room clocks (halls and called bosses) | Monster HP, damage, armor, resistances and behavior | no run plays a hall. The hall grader at Levels 25, 52 and 75 is owed (13-build-plan) |
+| not-in-runs | `mon.foe-attacks` Attacks with a Counter | Monster HP, damage, armor, resistances and behavior | every attack is off (ATTACK_SWITCH). Docs/design/bosses/README.md holds what each boss measured with it on |
 | not-in-runs | `mon.run-rooms` Tower and Catacomb rooms | Monster HP, damage, armor, resistances and behavior | tools/balance-sim/tower-curve.mjs plays climbs apart from the matrix |
 | not-in-runs | `party.under-floor` Under-floor Level share | Party bonuses and interactions | every matrix cell seats one Level (mixed-Level cells are owed: 13-build-plan MM-19, OC1 to OC3) |
 | not-in-runs | `reward.tower-first-gold` The Burning Tower's first-climb gold | Monster XP and loot values | the matrix plays no climb |
@@ -408,10 +410,10 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `mon.party-fit` Party ground monster formula | 11 | 19 | 78 | knob `partyGroundHp` | exception-intentional |
 | `mon.roles` Monster roles | 11 | 19 | 78 | patch | archetype |
 | `danger.formula-step` Where a formula ground's reference monsters stand | 11 | 15 | 78 | NOT PLAYABLE (not-in-runs) | exception-intentional |
+| `event.clan-boss` The clan boss: his fight, his room and his pay | 11 | 15 | 78 | NOT PLAYABLE (not-in-runs) | content |
 | `event.world-boss-room` Mossback and his room | 11 | 15 | 78 | NOT PLAYABLE (not-in-runs) | exception-intentional |
 | `mf.blow-cap` A formula monster's largest steady blow | 11 | 11 | 78 | NOT PLAYABLE (not-in-runs) | global |
 | `mf.windup-scale` Wind-up size and frequency (the death-risk dials) | 11 | 11 | 78 | NOT PLAYABLE (not-in-runs) | global |
-| `mon.blow-line` Monster blow line and the gentle cap | 11 | 11 | 78 | knob `monsterDamage` | global |
 <!-- END GENERATED:REACH -->
 
 ## 6. Keeping it true

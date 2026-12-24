@@ -60,11 +60,11 @@ const cases = {
     if (M.grounds.validateGround(groundRow({ leashMargin: 1.5 })).length === 0) return 'a fractional margin must be refused';
     return null;
   },
-  /* LE-04 / spec §3.1 #6: leashAllows is imported only by movement.js; only movement.js writes a unit's tile. */
+  /* LE-04 / spec §3.1 #6: leashAllows is imported only by movement.js and by drag.js, whose pull asks it before a monster is set down; only movement.js writes a unit's tile. */
   'leash-called-only-from-movement': (M) => {
     const bad = [];
     for (const [f, src] of coreFiles(M.root)) {
-      if (f !== 'leash.js' && f !== 'movement.js' && /\bleashAllows\b/.test(src)) bad.push(f + ' names leashAllows');
+      if (f !== 'leash.js' && f !== 'movement.js' && f !== 'drag.js' && /\bleashAllows\b/.test(src)) bad.push(f + ' names leashAllows');
       if (f !== 'movement.js' && /\.(x|y|fx|fy)\s*=(?!=)/.test(src)) bad.push(f + ' writes a unit tile');
     }
     return bad.length ? bad.join('; ') : null;

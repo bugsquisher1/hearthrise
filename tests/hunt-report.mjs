@@ -255,12 +255,14 @@ const ARMS = {
     /* Muster Barrows: the bucket 600 reads at its middle (B600, depthAt), the bucket 630 at the step the hunt stands at (632, its own "Held Depth");
        the bucket 650 held 5 minutes is left out, and Cooked Shrimp, a fourth source, out of the line but not of the shares */
     const LEDGER = Object.assign({}, SCALE, { heal: { mend: 410, greater_mend: 300, shelter: 190, cooked_shrimp: 100 }, took: { 0: 640, 1: 360 },
-      sup: { 630: [4180, 3600000], 600: [2000, 1800000], 650: [900, 300000] }, seats: { 0: 'Bran', 1: 'Ash' } });
+      sup: { 630: [4180, 3600000], 600: [2000, 1800000], 650: [900, 300000] }, attacks: { roost: 12, tail_lash: 3, feed: 2 }, countered: { roost: 7, feed: 2 }, seats: { 0: 'Bran', 1: 'Ash' } });
     const csOf = (sections, cards) => ({ slot: 0, read: (k) => sections[k], record: { residue: { huntSummaries: cards || [] } } });
     const view = { session_id: 's7', ended: true, session: Object.assign({}, HUNT_VIEW.session, { tally: { kills: 50, report: LEDGER } }) };
     const viewed = X.REC.depthFactsOf(csOf({ hunt: view }), 's7');
     /* QA pass 7: two seats make it the party's healing, never beside a slot's "% of own healing" as one whole */
     const LINES = ['Party Healing Done: Mend 41%, Greater Mend 30%, Shelter 19%', 'Damage Taken: Bran 64%, Ash 36%', `Supplies Purchased per Hour at Depth ${B600}: 4,000`, `Supplies Purchased per Hour at Depth ${D632}: 4,180`,
+      /* (an attack with a Counter: `attacks` holds all the party met, so 12 with 7 countered landed 5; a word the game has no attack for, tail_lash here, is left out) */
+      'Roost: Landed 5, Countered 7', 'Feed: Landed 0, Countered 2',
       /* QA pass 11 A13: 21,928 XP beside three mates' 26,300 from one hunt, and nothing said why */
       'Each hero\'s Level XP for a kill depends on their own Level'];
     const got = X.W.ledgerLines(viewed);
@@ -272,7 +274,7 @@ const ARMS = {
     /* the end card's risk block ends on them, the residue keeps them, the return card shows them */
     const f = X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: MUSTER, risk: 'steady', step: 632 });
     const lines = X.W.riskLines(f, null).map((l) => l.text);
-    if (JSON.stringify(lines.slice(-8)) !== JSON.stringify([...CAUSE_ROWS, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-8)));
+    if (JSON.stringify(lines.slice(-10)) !== JSON.stringify([...CAUSE_ROWS, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-10)));
     const card = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f });
     if (JSON.stringify(X.W.ledgerLines(card.report.depth)) !== JSON.stringify(LINES)) out.push('the residue changed the ledger: ' + JSON.stringify(card.report.depth));
     const back = X.AWAY.awayBlockOf(csOf({}, [card]), { session: 's7', facts: { hunt: MUSTER } });
@@ -388,6 +390,12 @@ const ARMS = {
     for (const k of Object.keys(want)) if (got[k] !== want[k]) out.push('the totals of ' + k + ' read ' + got[k] + ', want ' + want[k]);
     const even = [RL.evenOf(cards), RL.evenOf(new Map([[0, cur], [1, card(7, 300, 560000)]])), RL.evenOf(new Map([[0, cur], [1, card(7, 300, 20000, { live: false })]]))];
     if (even.join() !== 'false,true,true') out.push('a share of the party shows for ' + even.join() + ', want only saves of one moment (one who fell is not behind)');
+    /* played 2026-12-24: the party left, one hero stood in town and the rest were on their way; a hero who stayed out by choice holds nothing for long */
+    const out2 = (h, on) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { id: '00000000-0000-4000-8000-000000000007', hunt: MUSTER, entered_at: '2026-11-22T09:00:00.000Z', ended_at: on ? null : NOW } : h.read(k)) }), left = (more) => card(20, 900, 600000, Object.assign({ live: false, reason: 'left', at: Date.parse(NOW) - 9000 }, more));
+    const come = (on, more) => RL.comingHome({ character: lead, peers: () => [lead, out2(mate, on)] }, left(more));
+    const waits2 = [come(true), come(false), come(true, { reason: 'stamina' }), come(true, { at: Date.parse(NOW) - 60000 }), come(true, { hunt: 'elsewhere' }), RL.comingHome({ character: lead, peers: () => [lead] }, left())].join();
+    if (waits2 !== 'true,false,false,false,false,false') out.push('the totals wait for a hero on its way: ' + waits2);
+    if (!/told: sums, coming: newest && !end && comingHome\(ctx, cur\)/.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('the report never asks whether the party is home');
     /* H138: a hero who went back in with Rejoin Party is hours behind the one who stayed; the moment of the save is what counts, never the length of the hunt */
     const back = [600000, 200000].map((at) => RL.evenOf(new Map([[0, cur], [1, card(348, 9000, 8100000, { saved: 1000000 + at })]])));
     if (back.join() !== 'true,false') out.push('beside a hero who stayed hours longer the saves are one moment\'s: ' + back.join());
@@ -575,6 +583,7 @@ const MUTANTS = [
   ['a depth held a moment is said', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'x[1] > 0 && (d === heldDepth || x[1] >= HUNT_REPORT.supMinMs))', 'x[1] > 0)'],
   ['the supplies are an hour of the whole hunt', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.round((g * 3600000) / ms)', 'Math.round(g)'],
   ['the residue drops the ledger', 'HR-LEDGER', 'src/session/hunt-summaries.js', "heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),", 'heal: [],'],
+  ['an attack met counts as landed (HR-LEDGER)', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', "Math.max(0, (met[id] || 0) - (beat[id] || 0))", '(met[id] || 0)'],
   ['the return card shows no ledger', 'HR-LEDGER', 'src/shell/windows/away.js', 'const ledger = depthWords ? ledgerLines(depth) : [];', 'const ledger = [];'],
   ['the end card shows no ledger', 'HR-LEDGER', 'src/shell/hunt-report.js', '  if (cause.length) for (const l of ledgerLines(r.depth)) out.push({ text: l });', ''],
   /* QA pass 9: the whole hunt's supplies an hour beside the depth line's */
@@ -616,6 +625,7 @@ const MUTANTS = [
   ['a report opened again keeps a find nobody picked', 'HR-PICK', 'src/shell/windows/report-stage.js', 'if (again && st.loot === st.lootLed) st.loot = null;', ''],
   ['a find no hero has leads a new report', 'HR-PICK', 'src/shell/windows/report-side.js', '(kept.find(held) || kept[0]', '(kept[0]'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
+  ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return !!c && c.hunt === cur.hunt;', 'return false;'],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
   ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],

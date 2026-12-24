@@ -140,6 +140,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.sale-rates': ['+sale.rate'],
   'econ.blessing-price': ['+blessing.price'],
   'econ.house': ['+sink.house', '~perk.permanent'],
+  'gear.hearth-molds': [['+sink.other', 'a dearer forging takes more gold and parts for each Trait added (hearth-molds.js MOLD.rerolls)']],
   'econ.training': ['+hero.skillXp', '+sink.other'],
   'econ.town-work': ['~town.skill', '~hero.skillXp'],
   'econ.jewelry-crafting': ['+sink.other', '~gear.perk'],
@@ -176,6 +177,8 @@ export const LEVER_MOVES = Object.freeze({
   'danger.loot-step': [['+pull.rows', 'deeper than the reference a kill rolls its own table at dropPm over 1000 (danger.js dangerDial dropPm, drops.js effectiveDropChance): more rows of the pull drop']],
   'danger.power-skill': [['-tier.dmg', 'on the scale a skill over its career line divides a blow at the hero by (1 + powerStep)^steps of the skill part (danger.js skillSteps)'],
     ['-tier.hp', 'and multiplies the hero\'s blow at a monster by the same ratio, the same as less health to take']],
+  'danger.usual-skill': [['+tier.dmg', 'a higher usual skill puts every hero further behind it, so its skill part is smaller and a blow at it larger (src/core/bands.js usualSkillPm)'],
+    ['+tier.hp', 'and its own blow at a monster smaller, the same as more health to take']],
   /* (lane/far-above-danger, lane/qa9-far) one-sided: 0 for a hero at or over its ground's entryLevel, so only the under-entry hero moves */
   'danger.under-entry': [['+tier.dmg', 'on Bold each Level a hero under its ground\'s entryLevel falls short in gear and skill, past underKitFree, adds underKitSteps steps to a blow at it (amount.js underEntryTaken, blowAmount)'],
     ['+tier.hp', 'and on every stance takes as many steps off the hero\'s own blow at a monster (the same as more health to take), its heals and its shields']],
@@ -200,6 +203,7 @@ export const LEVER_MOVES = Object.freeze({
   /* (lane/monster-roles-ford-wings) the two bridges a formula ground can name beside its band */
   'danger.rows-kept': [['+kill.coin', 'a scale kill\'s coin x rowsKillsHead / the ground\'s reference kills (danger.js rowsKeptOf, on dangerDial coinPm)'], ['+drop.chance', 'and its drop table the same ratio (dropPmAt); the tier path keeps the rows as written']],
   'event.world-boss-room': [['+mon.hp', 'hpPm raises Mossback\'s health over the boss role\'s (monster-formula.js)'], ['+mon.atk', 'bossBlowPm the same, his blows']],
+  'event.clan-boss': [['+mon.hp', 'hoursEach and pointsPartyHour raise the health a clan must take off him; his two creatures stand on the formula (monster-formula.js)']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
   'econ.store-kit': [['+shop.price', 'every store row\'s price is store-kit.js storePrice: its share of the wage at the row\'s step over the reference hour\'s use, floored by the crafted partner']],
   'econ.rune-ladder': [['+shop.price', 'the least a buy of a store rune costs, by grade (store-kit.js storeTerms `least`)']],
@@ -230,6 +234,7 @@ export const LEVER_MOVES = Object.freeze({
     ['~gear.armor', 'the same split, the armor slots\' side']],
   'gear.named-piece': [['+gear.weapon', 'a named Scarce piece keeps its own item Level, up to 5 over the ground base, and the power step reads it as it is (danger.js named)']],
   'gear.trait-budget': [['+gear.special', 'a Trait of rank r adds traitSteps[r] to the gear part while its condition holds (gear-steps.js)']],
+  'traits.acts': [['+gear.special', 'what the Traits that act do (traits.js `amounts`, trait-acts.js): the wider area, the longer bleed, the extra shot and the shields grow with their size']],
   'gear.trait-trade': [['+gear.special', 'a trade Trait adds tradeSteps to offense and takes traitSteps from defense while its condition holds (traits.js trade)']],
   'gear.trait-sizes': [['+gear.special', 'a Trait with a size adds that size\'s steps while its condition holds, in its own slice (gear-steps.js traitSizeOf)']],
   'gear.traits': [['~gear.special','each Trait\'s condition and source decide when its steps count and on which ground it rolls']],

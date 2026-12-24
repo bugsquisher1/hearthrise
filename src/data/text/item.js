@@ -11,7 +11,12 @@ export const ITEM_TEXT = Object.freeze({
   /* The kind line. A piece that stands out names its step after the kind (src/shell/item-standing.js): plain gear names none. */
   rarity_rare: 'Rare',
   rarity_very_rare: 'Very Rare',
+  rarity_hearthforged: 'Hearthforged',
+  forged_by: 'Forged By',
+  part_type: 'Part Type',
   rarity_signature: 'Signature',
+  rarity_mold: 'Mold',
+  hearth_mold: 'Hearth Mold',
   /* a Trait piece's facts (piece-words.js) */
   piece_item_level: 'Item Level {level}',
   /* a card's item Level, a worn slot's Temper and imbuement (src/shell/windows/item-tip.js; fast-forward playtest 2026-12-06 B) */

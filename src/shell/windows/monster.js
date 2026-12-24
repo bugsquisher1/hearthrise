@@ -27,7 +27,7 @@ import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
 import { depthAt } from '../ground-fight.js';
 import { findsOn } from '../live-events-view.js';
-import { equipmentOf } from '../../session/item-sections.js';
+import { equipmentOf, imbueSectionOf, skillLevelsOf } from '../../session/item-sections.js';
 import { wornRarityOf } from '../../session/piece-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -63,7 +63,7 @@ export function renderMonster(ctx) {
     + head('monster.h_homes') + '<ul class="mf-homes"></ul>'
     + head('monster.h_fight') + '<dl class="mf-facts">'
     + fact('depth', 'monster.depth') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit') + fact('swing', 'monster.swing') + fact('casts', 'monster.casts') + fact('deals', 'monster.deals')
-    + fact('weak', 'monster.weak') + fact('resists', 'monster.resists') + fact('takes', 'monster.takes') + '</dl>'
+    + fact('weak', 'monster.weak') + fact('resists', 'monster.resists') + fact('takes', 'monster.takes') + fact('imbues', 'monster.imbues') + '</dl>'
     + head('monster.h_kill') + '<dl class="mf-facts">' + fact('xp', 'monster.xp') + fact('gold', 'monster.gold') + '</dl>'
     + head('monster.h_drops', 'mf-per') + '<ul class="mf-drops"></ul><p class="mf-note mf-nodrops"></p>'
     + '</div></article>' + (iron ? '</div>' : '');
@@ -120,12 +120,12 @@ renderMonster.patch = function patchMonster(body, ctx) {
     sc.id = want; sc.from = from; sc.facts = null;
   }
   /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
-  const worn = equipmentOf(cs) || null, wornRarity = wornRarityOf(cs), party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, finds = findsOn(cs);
-  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt], wornRarity });
+  const worn = equipmentOf(cs) || null, wornRarity = wornRarityOf(cs), party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, skills = skillLevelsOf(cs), defense = skills && skills.defense ? skills.defense.level : null, finds = findsOn(cs);
+  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, defense, findMult: finds[hunt], wornRarity });
   /* the field guide is never a blank page: with nothing picked it opens on the first creature of its index */
   const book = body.querySelector('.mf-book');
   if (book && !sc.id) { const g = bestiaryIndex()[0]; if (g) sc.id = g.monsters[0].id; }
-  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs), finds]);
+  const key = JSON.stringify([worn, size, level, defense, sc.id && dangerOf(cs), finds]);
   if (sc.key !== key) { sc.key = key; sc.facts = null; }
   if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);
   if (book) patchIndex(book, ctx, sc.id);
@@ -163,6 +163,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
   show('weak', weak);
   show('resists', listWords(f.resists.map((r) => t('monster.resist_' + r.weapon, { pct: r.damagePct })), Infinity));
   set('takes', takesWords(f.elements));
+  show('imbues', imbueSectionOf(cs) ? listWords(f.imbues, Infinity) : '');
   set('xp', whole(f.xp));
   set('gold', f.gold[0] === f.gold[1] ? t('monster.gold_one', { lo: whole(f.gold[0]) }) : t('monster.gold_value', { lo: whole(f.gold[0]), hi: whole(f.gold[1]) }));
   text(root.querySelector('[data-fact="gold"]').parentElement.querySelector('dt'), t(size > 1 ? 'monster.gold_party' : 'monster.gold'));

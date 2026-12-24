@@ -370,7 +370,7 @@ const MUTANTS = [
   ['MPW-SELL the bag\'s List on Market goes nowhere', 'src/shell/windows/inventory/actions.js', "if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces');", 'void el;'],
   ['MPW-SELL the reason a stack can\'t be sold is lost', 'src/shell/windows/market/sell.js', "attr(pane.querySelector('.hw-mk-kept'), 'title', shown.length", "attr(pane.querySelector('.hw-mk-kept'), 'title', uiIron(ctx.doc) ? pane.querySelector('.hw-mk-kept').textContent : shown.length"],
   ['MPW-SELL the sheet leaves out another player\'s Wanted', 'src/shell/windows/market/sell-pieces.js', "'hidden', best === null)", "'hidden', true)"],
-  ['MPW-SELL a listed piece is still offered', 'src/shell/windows/market/sell-pieces.js', 'const free = sec ? freePiecesOf(cs) : [];', 'const free = sec ? sec.pieces.filter((p) => !p.worn) : [];'],
+  ['MPW-SELL a listed piece is still offered', 'src/shell/windows/market/sell-pieces.js', 'const free = sec ? freeToSell(cs) : [];', 'const free = sec ? sec.pieces.filter((p) => !p.worn) : [];'],
   ['MPW-BROWSE the first Buy press buys', 'src/shell/windows/market/rares.js', "if (!held && pieceAskStep(sc.rareAsk, l) === 'ask') {", 'if (false) {'],
   ['MPW-BROWSE the buy names a price above the row\'s', 'src/shell/windows/market/rares.js', 'max: l.ask, key: marketKey()', 'max: l.ask + 1, key: marketKey()'],
   ['MPW-SELL My listings forgets the pieces', 'src/shell/windows/market/ledger.js', 'mine.listings.concat(mine.pieces.map(', 'mine.listings.concat([].map('],

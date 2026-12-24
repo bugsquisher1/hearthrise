@@ -73,7 +73,7 @@ import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
-import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor, actBagDoor } from './slot-doors.js';
+import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor, actBagDoor, partTypeOf } from './slot-doors.js';
 import { depositChest } from '../../open-chest.js';
 import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
@@ -116,7 +116,7 @@ function tipFor(ctx, st, li) {
 export function bagTipOpts(st, id) {
   const slot = kindOf(id) === 'gear' ? equipSlotFor(id, st.eq) : null;
   return {
-    qty: st.qty.get(id) || 0,
+    qty: st.qty.get(id) || 0, partType: partTypeOf(id),
     bid: st.shop ? (st.shop.bids.has(id) ? st.shop.bids.get(id) : null) : undefined,
     worn: slot ? (st.eq[slot] || null) : undefined,
     wornPiece: slot ? wornPieceOf(st.cs, slot) : null,
@@ -472,7 +472,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   if (action === 'give-piece' && sc.slot) return actGive(st, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   /* List on market: the Weighhouse's Sell, on this piece (market-door.js; the server lists it, or says why not) */
   if (action === 'market-piece' && sc.slot) { if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces'); return true; }
-  if (action === 'imbue' && sc.slot) return actImbue(ctx, st, action, el, repaint);   // the slot's imbuement (imbue-line.js)
+  if ((action === 'imbue' || action === 'imbue-more') && sc.slot) return actImbue(ctx, st, action, el, repaint);   // the slot's imbuement (imbue-line.js)
   if (action.startsWith('carry-') && sc.slot) return actCarry(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   if (action.startsWith('reroll-') && sc.slot) return actReroll(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
@@ -484,7 +484,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
+const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'imbue-more', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;
@@ -540,14 +540,14 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;
   if (action === 'all-heroes') { hideTip(ctx.doc); ctx.show('all-heroes'); return true; }
-  if (/^(cache|scroll)-/.test(action)) return actBagDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
+  if (/^(cache|scroll|mold)-/.test(action)) return actBagDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
     case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
     /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
     case 'rare-square': pressRareSquare(ctx); return true;
-    case 'item-close': sc.cursor = null; sc.cache = null; sc.scroll = false; clearSelection(sc); dropAsk(sc); repaint(); return true;
+    case 'item-close': sc.cursor = null; sc.cache = null; sc.scroll = false; sc.mold = null; clearSelection(sc); dropAsk(sc); repaint(); return true;
     case 'advanced-close': setPref(st.cs, 'advanced', false); return true;
     case 'sort-value': setPref(st.cs, 'sort', st.prefs.sort === 'value' ? 'type' : 'value'); return true;
     case 'sort-by': setPref(st.cs, 'sort', el.getAttribute('data-sort')); return true;

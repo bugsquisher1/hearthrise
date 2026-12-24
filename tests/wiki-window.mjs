@@ -321,8 +321,8 @@ async function groundRules() {
   if (!some) out.push('WK-10 (CONTROL) no open ground hits with an element');
   /* the engine's own blow at the middle of its roll, for a hero of nothing but a Level, gear and a skill */
   const g = Object.values(OPEN_GROUNDS).find((x) => x.hunt === 'muster_barrows');
-  for (const [heroLv, gearPm, skillGapPm] of [[60, 60000, 0], [70, 50000, 4000], [62, 80000, -8000]]) {
-    const u = { id: 1, side: 'hero', heroLv, gearPm, skillGapPm, blowBp: 580 }, inst = { world: { risk: 'steady', danger: 0 }, ground: g, units: [] };
+  for (const [heroLv, gearPm, skillOffPm] of [[60, 60000, 0], [70, 50000, 4000], [62, 80000, -8000]]) {
+    const u = { id: 1, side: 'hero', heroLv, gearPm, skillOffPm, blowBp: 580 }, inst = { world: { risk: 'steady', danger: 0 }, ground: g, units: [] };
     const said = heroHitOf(g, 'sword', u).hit, trace = {};
     blowAmount(inst, { source: u, target: { id: 2, side: 'mon', kind: 'barrow_pikeman' }, mean: 500.5, mult: 1000, el: 1000, critMult: 1.5, rng: { int: () => 1000 }, trace });
     if (Math.abs(trace.n - said) > 0.5 + 1e-9) out.push('WK-10 a Level ' + heroLv + ' hero hits for ' + trace.n + ', the Book works out ' + said);
@@ -665,7 +665,7 @@ const MUTANTS = [
   ['a found page in the list turns to nothing (WK-7)', 'src/shell/windows/wiki-body.js', "if (at) at.scrollIntoView({ block: 'start' });", 'if (at) void at;'],
   ['the grounds\' creatures are names, never figures (WK-8)', 'src/shell/windows/wiki-body.js', "cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));", "cls(li, 'is-drawn', false);"],
   ['the engine\'s hits grow with the wrong share of Health (WK-10)', 'src/shell/ground-fight.js', 'hit: refHealth(scaleRow(g).refLevel) *', 'hit: 1.2 * refHealth(scaleRow(g).refLevel) *'],
-  ['a ground\'s page forgets its elements (WK-10)', 'src/shell/ground-fight.js', 'if (s && s.hitPm > 0', 'if (false && s.hitPm > 0'],
+  ['a ground\'s page forgets its elements (WK-10)', 'src/shell/ground-fight.js', 'if (s && (s.hitPm > 0', 'if (false && (s.hitPm > 0'],
   ['an example\'s sentence drops its answer', 'src/shell/windows/wiki-body.js', "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };", "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: '?' }) };"],
 ];
 

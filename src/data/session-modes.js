@@ -60,6 +60,9 @@ export const SESSION_MODES = Object.freeze({
   /* The world boss (src/data/world-boss.js): a hunt's death and a hunt's XP, and no coin, drops or Bestiary, because its marks are the reward. */
   world_boss: Object.freeze({ id: 'world_boss', deathLossPm: 1000, blessings: true, xpPm: 1000, coin: false, drops: false, bestiary: false, stamina: true,
     checkpointEvery: 0 }),
+  /* The clan boss (src/data/clan-boss.js): the same, its cache and its Spoils the reward. */
+  clan_boss: Object.freeze({ id: 'clan_boss', deathLossPm: 1000, blessings: true, xpPm: 800, coin: true, drops: false, bestiary: false, stamina: true,
+    checkpointEvery: 0 }),
 });
 
 /* The mode of every ground that names none. */

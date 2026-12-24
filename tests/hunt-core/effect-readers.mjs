@@ -36,11 +36,11 @@ const suggestText = (root) => {
 const VERSIONED = Object.freeze({ ability: ['versions', 'universal', 'skill'] });
 const versionText = (root) => {
   const src = readFileSync(join(root, 'src/data/abilities.js'), 'utf8');
-  const at = src.indexOf('export function versionOf('), end = src.indexOf('/** Every problem with the table', at);
+  const at = src.indexOf('export function versionOf('), end = src.indexOf('\n}\n', at) + 2;
   const sk = src.indexOf('export const abilitySkill = ');
   /* a row's OWN skill (lane/d-fists-phase1): ownHitSkill reads `universal` and `skill` for the skill a strike's hits train (hunt-rewards.js) */
   const own = src.indexOf('export const ownHitSkill = ');
-  return at < 0 || end < 0 || sk < 0 || own < 0 ? '' : strip(src.slice(at, end) + '\n' + src.slice(sk, src.indexOf('\n', sk)) + '\n' + src.slice(own, src.indexOf('\n', own)));
+  return at < 0 || end < 2 || sk < 0 || own < 0 ? '' : strip(src.slice(at, end) + '\n' + src.slice(sk, src.indexOf('\n', sk)) + '\n' + src.slice(own, src.indexOf('\n', own)));
 };
 /* THE SPELL RULE'S NUMBERS (lane/c-spell-rule, Tyler 2026-11-21, 21-5 and 32-4): a heal's `healPm` (or Mend's `healHpPm`) and a shell's
    `shieldPm` are read by abilities.js castAmount (the data copy under test), which the engine calls for every heal and shell (and every
@@ -67,12 +67,12 @@ const listText = (root) => {
   const src = readFileSync(join(root, 'src/data/abilities.js'), 'utf8');
   return fnText(src, 'export const movesNamed = ', '\n') + '\n' + fnText(src, 'export function moveOf(', '\n}\n');
 };
-/* THE COUNTERS (owner 2026-12-23): a row's `counter` is read by abilities.js countersOf, which the catalogue's own rule calls (abilityProblems:
+/* THE COUNTERS (owner 2026-12-23): a row's `counter` is read by abilities.js countersOf, which the catalogue's own rule calls (checks/abilities.js validate:
    one Counter a weapon type, two for the Wand). The bosses' attacks name them (src/data/foe-attacks.js, with the boss work). */
 const COUNTED = Object.freeze({ ability: ['counter'] });
 const countText = (root) => {
   const src = strip(readFileSync(join(root, 'src/data/abilities.js'), 'utf8'));
-  return src.includes('countersOf(d).filter(') ? fnText(src, 'export const countersOf = ', '\n') : '';
+  return strip(readFileSync(join(root, 'src/data/checks/abilities.js'), 'utf8')).includes('countersOf(d).filter(') ? fnText(src, 'export const countersOf = ', '\n') : '';
 };
 /* THE AREA SHAPE AND THE BLOW'S SHARE (lane/b-area-engine, Tyler 2026-11-08): a line's `len`, a ring's `r` and the 3x3's
    side (ABILITY_RULES.areaSide) are read by abilities.js areaSpec, a hitPm row's low end (hitLowPm) by blowShare (the data
@@ -184,7 +184,7 @@ const mutants = [
   { name: '[spell-roles] heroSetup stops reading the discipline lists', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt-spawn.js', '(id) => moveOf(discipline, id)', '(id) => id']] },
   { name: '[weapon abilities] no rule counts the Counters', case: 'every-row-field-has-a-reader',
-    edits: [['src/data/abilities.js', '&& countersOf(d).filter((id) => !rows[id].pair).length !==', '&& 0 !==']] },
+    edits: [['src/data/checks/abilities.js', '&& countersOf(d).filter((id) => !rows[id].pair).length !==', '&& 0 !==']] },
   { name: '[late abilities] a bar plays both of a pair (nothing asks pairOf)', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/conditions.js', "const p = s.action.type === 'ability' ? pairOf(s.action.id) : null;", 'const p = null;']] },
   { name: '[late abilities] no blow reads that a tick goes through armor', case: 'every-row-field-has-a-reader',

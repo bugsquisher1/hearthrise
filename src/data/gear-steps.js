@@ -105,6 +105,11 @@ export const GEAR_STEPS = Object.freeze({
     'crag_shelter+slag_skin', 'long_burn+scorched_grip',
     /* the eighteen of 2026-12-24 beside a Trait their hero cannot use */
     'smoke_sight+stair_bearer', 'hard_frost+smoke_sight', 'fresh_ash+liquor_soak', 'liquor_soak+throw_line', 'bottom_of_the_quiver+watering_round', 'bottom_of_the_quiver+going_under', 'cut_down+last_muster', 'dunns_warning+last_muster', 'last_muster+quench', 'evergreen+last_muster',
+    /* the eight of 2026-12-24 beside a Trait their hero cannot use (traits.js `users`) */
+    'pyre_tender+shoulder_to_shoulder', 'candle_stub+shoulder_to_shoulder', 'high_and_dry+shoulder_to_shoulder', 'empty_wagon+lingering_wounds',
+    'briar_salve+lingering_wounds', 'field_dressing+lingering_wounds', 'behind_the_bar+haul_in', 'haul_in+slaked_lime', 'haul_in+long_burn', 'damped_down+spare_bolt',
+    /* the eighteen beside the eight */
+    'green_wood+lingering_wounds', 'last_muster+reciprocity',
   ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)
@@ -126,7 +131,7 @@ export const GEAR_STEPS = Object.freeze({
      tier's stats ahead of its plain base, so it is replaced a tier later, never kept for good; a Signature half a tier more. JUDGMENT, measured
      with a kit of each. `ownLevels`: an item whose row is its rarity: a Tower weapon (one Trait, the Tower's prize), a Catacombs helmet or
      boots (its own attribute), and a named item that always carries a Trait (a Rare in all but its name) */
-  rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),
+  rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),   // forging adds a Trait, never stats
   ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),
   traitAverageSharePm: 500,
   dominanceMaxPm: 400,
@@ -140,7 +145,7 @@ export const GEAR_STEPS = Object.freeze({
   /* CARRY-OVER (the header): only onto a base of the same slot ('same') whose tier less the old base's tier is at least tierMin */
   carryOver: Object.freeze({ slot: 'same', tierMin: 0 }),
   /* how many Traits a piece of each rarity carries (02 package 2). Two Traits on one piece never share a stacking key */
-  traitsByRarity: Object.freeze({ rare: 1, very_rare: 2 }),
+  traitsByRarity: Object.freeze({ rare: 1, very_rare: 2, hearthforged: 3 }),
   /* 04 guard 5: each rarity's roll rises after each miss so the long-run rate is the stated one (the one pity, 12-targets 8.6: src/core/
      personal-loot.js pityChance and PERSONAL_LOOT its curve; src/data/drop-hours.js the hours it holds). One switch a rarity */
   pity: Object.freeze({ rare: true, very_rare: true }),
@@ -189,5 +194,7 @@ const NO_TRAITS = Object.freeze([]);
 export const fixedTraitsOf = (itemId) => (typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS);
 
 const PLAIN_SIZE = Object.freeze({ steps: GEAR_STEPS.traitSteps, shown: GEAR_STEPS.shownPct.rank, slice: 'gear' });
-/** What Trait row `row` is worth by rank: { steps, shown (the percent its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
-export const traitSizeOf = (row) => (row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);
+/* an act's (traits.js `does`): its own amounts shown, a plain Trait's steps for what a rank costs */
+const ACT_SIZES = new Map(Object.values(TRAIT_ROWS).filter((t) => t.does).map((t) => [t, Object.freeze({ steps: PLAIN_SIZE.steps, shown: t.amounts, slice: PLAIN_SIZE.slice })]));
+/** What Trait row `row` is worth by rank: { steps, shown (what its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
+export const traitSizeOf = (row) => (row && row.does ? ACT_SIZES.get(row) || PLAIN_SIZE : row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);

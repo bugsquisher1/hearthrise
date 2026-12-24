@@ -1863,7 +1863,7 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/session/hunt-summaries.js', from: 'points: int(v.points) !== null && v.points >= 0 ? v.points : null,', to: 'points: null,' },
   { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: "[{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]", to: '[]' },
   { test: 'WB-1', file: 'src/hunt-view/summary-recorder.js', from: ' fillEvent(cs, s);', to: '' },
-  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (isEventRoom(summary.hunt)) return null;\n', to: '' },
   /* the return card repeats one event's end for every hero, has no words for it, or leaves the points out; Hunt again sends the player to a door that has gone */
   { test: 'WB-1', file: 'src/shell/away-party.js', from: "return Array.from(new Set(out)).join(' ');", to: "return out.join(' ');" },
   { test: 'WB-1', file: 'src/shell/away-party.js', from: "'bag_full', 'outgrown', EVENT_OVER]", to: "'bag_full', 'outgrown']" },

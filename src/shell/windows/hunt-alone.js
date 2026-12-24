@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntAgainOf, againWithBag } from '../../hunt-view/summary-model.js';
 import { summariesOf } from '../../hunt-view/summary-recorder.js';
-import { bagOf, bagRoomOf } from '../../session/item-sections.js';
+import { bagOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
 import { t } from '../../render/player-text.js';
 import { asksFirst } from '../armed-ask.js';
@@ -18,8 +18,8 @@ import { refusalWords, runIntent } from '../intent-words.js';
 import { jobBlock } from '../job-words.js';
 
 export function aloneBlock(cs) {
-  const room = bagRoomOf(cs), st = staminaOf(cs);
-  return jobBlock(cs) || (room && room.used >= room.cap ? refusalWords('bag_full') : '') || (st && st.shownMs <= 0 ? refusalWords('no_stamina') : '');
+  const room = lootRoomOf(cs), st = staminaOf(cs);
+  return jobBlock(cs) || (room && room.full ? refusalWords('bag_and_storage_full') : '') || (st && st.shownMs <= 0 ? refusalWords('no_stamina') : '');
 }
 
 export function aloneAsk(cs, hunt) {

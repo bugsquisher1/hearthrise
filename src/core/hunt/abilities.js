@@ -61,10 +61,13 @@ import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
+import { answers, counterLands, counterLifts } from './foe-attacks.js';
 import { rowsFor } from './talent-rows.js';
 import { reachOf, allyOrder, allyTargets, partyOf, onlyOne, tuneAfflict } from './cast-targets.js';
 import { levelOf } from '../xp.js';
 import { ammoPerShot } from '../ammo.js';
+import { thriftPm, thriftOn } from '../imbue.js';
+import { noteThrift } from './imbue-tally.js';
 import { ITEMS } from '../../data/items.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { castCostOf } from './signature-costs.js';
@@ -78,8 +81,10 @@ import { shootsItem } from '../../data/hunt-roles.js';
 import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
 import { healIn } from './heal-cut.js';
-import { offerShield } from './shields.js';
-import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
+import { offerShield, castShield } from './shields.js';
+import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
+import { actOf, justPast } from './trait-acts.js';
+import { hauls } from './trait-rules.js';
 import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
@@ -132,6 +137,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
        healthiest in reach (a pull just begun), never one already marked */
     case 'mark': {
+      /* (a hiding monster its condition found, enemy_hiding: the Mark finds it, whatever mark it wears) */
+      if (cx && cx.foe && cx.foe.alive) return cx.foe;
       const own = near.find((m) => m.id === hero.target);
       if (own && !(own.markUntil > sc.atMs)) return own;
       const t = near.slice().sort((a, b) => (int(b.hp) - int(a.hp)) || (a.id - b.id))[0];
@@ -144,7 +151,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     case 'enemy': {
       /* (Turn the Page: only a monster that holds an Affliction of the caster's, so a cast never copies nothing) */
       if (row.spreads) { const b = cx && cx.aim && cx.aim.alive ? { aim: cx.aim } : spreadAim(inst, hero, h.range, row, cx && cx.slot); return b ? b.aim : null; }
-      /* A PULL (`drags`, drag.js): what it may take, first in its order; with nothing to pull it is not cast. A HOOK (`hooks`) has its own order */
+      /* A PULL (`drags`, drag.js): what it may take, first in its order; with nothing to pull it is not cast. Its slot may aim it at one foe (`cx.foe`, a Counter's). A HOOK (`hooks`) has its own order */
+      if (row.drags && cx && cx.foe && cx.foe.alive) return cx.foe;
       if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); return p[0] || null; }
       if (row.hooks) return hookAim(inst, hero, row, (m) => ignores(cx && cx.slot, m));
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
@@ -154,6 +162,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       /* (lane/signatures-batch-5) A REACTION'S MONSTER (castNow `foe`, `cx.guard`: Ledgehide Breeches' Parry at a monster winding up at an
          ally): the cast takes that monster, while it is in reach and fresh, else castNow casts nothing */
       if (cx && cx.guard && fresh.includes(cx.guard)) return cx.guard;
+      /* (the monster its condition found: enemy_in_shell, enemy_healing) */
+      if (cx && cx.foe && fresh.includes(cx.foe)) return cx.foe;
       if (Array.isArray(row.prefers)) {
         const picked = fresh.find((m) => { const r = monsterRoleOf(inst, m); return !!r && row.prefers.some((id) => MONSTER_ROLES[id] === r); });
         if (picked) return picked;
@@ -162,6 +172,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       return (row.turnsMs && fresh.find((m) => looseOnAlly(inst, hero, m))) || fresh[0] || null;
     }
     case 'area': {
+      if (cx && cx.foe && cx.foe.alive) return cx.foe;
       if (cx && cx.aim && cx.aim.alive) return cx.aim;
       const b = bestAim(inst, hero, h.range, areaSpec(row).n, cx && cx.slot);
       return b && b.count >= 1 ? b.aim : null;
@@ -175,7 +186,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     /* A self-heal (Mend) and a self-shield (Arcane Barrier) need missing HP; a self-shield's standing shell must
        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
        what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
-       blow that covers the hero: that blow is what the stance is for. */
+       blow that covers the hero: that blow is what the stance is for, and it has to stand before it lands (foe-attacks.js bracedAgainst). */
     /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
     /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast, a quick hand or thorns: Grudge, Dug In, Bristle, the wager): never while one stands */
     case 'self': if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
@@ -185,7 +196,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
          row's own more (fx.range: Long Reach); whom it takes first, the row's pick (allyOrder: the lowest share of health, or most held). */
       const reach = reachOf(h, row);
-      const ok = (a) => (!!a && a.alive && isAlly(hero, a) && pct(a) < 100 && (heals(row) || !(int(a.shield) > 0))
+      const ok = (a) => (!!a && a.alive && isAlly(hero, a) && pct(a) < 100 && (heals(row) || !castShield(a))
         && (a === hero || inReach(inst, hero, reach, a))) || recastable(inst, hero, row, a, reach);
       if (cx && cx.ally) return ok(cx.ally) ? cx.ally : null;
       return allyOrder(inst, hero, row, allies(inst, hero).filter(ok))[0] || null;
@@ -197,7 +208,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       if (row.allyStatus && !heals(row) && !shells(row)) return mons.length > 0 && !holds(hero, row.allyStatus) ? hero : null;
       if (!shells(row)) return allies(inst, hero).some((a) => pct(a) < 100) ? hero : null;
       const r2 = row.radius * row.radius;
-      return allies(inst, hero).some((a) => pct(a) < 100 && !(int(a.shield) > 0) && (a === hero || dist2(a, hero) <= r2)) ? hero : null;
+      return allies(inst, hero).some((a) => pct(a) < 100 && !castShield(a) && (a === hero || dist2(a, hero) <= r2)) ? hero : null;
     }
     default: return null;
   }
@@ -397,7 +408,8 @@ const mends = (row) => !!row && MEND_TARGETS.includes(row.target);
    reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. */
 function tryCast(inst, hero, h, row, slot, cx, sc, react) {
     const gate = gateOf(hero, h, row, sc.atMs, inst);
-    const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : false;
+    /* (a Counter is always ready for the attack it stops: foe-attacks.js answers) */
+    const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : gate === 'cooldown' && answers(inst, hero, row, cx);
     if (!lifted && (gate === 'cooldown' || gate === 'mana')) return { why: gate };
     if (gate && !lifted) return null;
     /* AN ABILITY ITS HERO HAS NOT UNLOCKED (`unlock`, a level in the row's own skill): the slot is kept and waits
@@ -593,8 +605,10 @@ function effect(inst, u, row, t, sc, v) {
   const answer = (m) => {
     if (!m || m.alive !== true) return;
     const winding = !!m.cast;
-    if (row.interrupts === true) interrupt(m, sc);
-    if (hasEffect(m, 'stuns')) interrupt(m, sc);
+    if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);
+    if (hasEffect(m, 'stuns')) interrupt(inst, m, sc, u, row.id);
+    /* THE COUNTER of an attack (src/data/foe-attacks.js): its one ability ends it, or takes what it left off this monster */
+    counterLands(inst, sc, u, m, row.id);
     if (winding && !m.cast) ended++;
     if (row.pushMs > 0) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + Math.min(row.pushMs, ABILITY_RULES.pushMaxMs);
   };
@@ -604,27 +618,38 @@ function effect(inst, u, row, t, sc, v) {
   /* (a hero that reacts to its own cast keeps the heals it lands, [hero, the heal's amount] in order: heal-rules.js landHeal writes them,
      a reaction's heal 'again' reads them, lane/signatures-batch-5: Brewer's Apron) */
   if (tally) cast.healed = tally.healed;
+  /* one plain shield of the cast on ally `a`, and what a worn `give_back` gives back of it */
+  const shell = (a) => { const n = amount().shield; if (offerShield(sc, u, a, n)) giveBack(inst, sc, u, a, n); };
   /* a status on a hero (`selfStatus`, `allyStatus`), at the caster's own blow and the version's rune tier (what thorns land by) */
   const lay = (id, a) => applyStatus(inst, a, statusRow(id), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1 }, sc);
   switch (row.target) {
-    case 'taunt': challengeFrom(inst, sc, u); break;
+    /* (a worn Trait on hauled monsters marks what the Challenge took: statuses.js hauled, trait-rules.js) */
+    case 'taunt': {
+      const took = hauls(u) ? challengeable(inst, u) : [];
+      challengeFrom(inst, sc, u);
+      for (const m of took) applyStatus(inst, m, statusRow('hauled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+      break;
+    }
     case 'mark':
       /* The marked target takes bonusPct more damage from every blow until markUntil (damage.landHit). */
       t.markPm = row.bonusPct * 10; t.markUntil = sc.atMs + row.durMs;
       sc.emit(makeEvent('mark', sc.atMs, { u: u.id, t: t.id }));
+      answer(t);
       break;
     /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP) */
     case 'enemy':
       /* A PULL: up to `drags` monsters, each hit and set down beside the hero; a readied Tangle holds each one's next swing */
       if (row.drags) {
         const pulls = pullable(inst, u, row, null);
-        if (pulls.length) {
+        if (pulls.includes(t)) {
           const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = takeReadied(u, 'stallsMs', sc);
           hitTag.area = got.length;
           for (const m of got) {
             strike(m);
             if (m.alive !== true) continue;
             dragTo(inst, u, m, sc);
+            /* (a hero that `hauls`: what a pull brings in pays the party, as a Challenge's does) */
+            if (hauls(u)) applyStatus(inst, m, statusRow('hauled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
             if (held) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + held.stallsMs;
             answer(m);
           }
@@ -656,6 +681,12 @@ function effect(inst, u, row, t, sc, v) {
         afflict(m);
       }
       for (const m of reached) answer(m);
+      /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast */
+      const wide = reached.length && !(row.fx && row.fx.pick === 'target') ? actOf(u, 'wide') : null;
+      if (wide && wide.n) for (const m of engaged(inst, u).filter((o) => justPast(s, o.x, o.y)).sort((a, b) => a.id - b.id)) {
+        const share = Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * situationPm(inst, u, row, m) * wide.n) / 100000);
+        if (m.alive === true) landHit(inst, sc, u, m, dmg(), el, Object.assign({}, hitTag, { mult: share, act: wide.id }), sg);
+      }
       /* THE SCYTHE'S SWING: what it was readied with (drag.js bringIn), and time off its pull for each monster it hit (`hastens`) */
       if (row.target === 'ring') bringIn(u, allies(inst, u), reached.length, sc);
       if (row.hastens && readyAt(u.cds, row.hastens.move) > sc.atMs) u.cds = Object.assign({}, u.cds, { [row.hastens.move]: Math.max(sc.atMs, readyAt(u.cds, row.hastens.move) - row.hastens.ms * reached.length) });
@@ -687,7 +718,7 @@ function effect(inst, u, row, t, sc, v) {
       if (row.allyStatus) for (const o of allyTargets(inst, u, row, t)) lay(row.allyStatus, o);
       if (fx) { for (const o of allyTargets(inst, u, row, t)) landShell(u, o, amount(o).shield, sc, row, cast); break; }
       to = t;
-      offerShield(sc, u, t, amount().shield);
+      shell(t);
       break;
     /* A PARTY row: every living hero within its radius, the caster too, in id order (with fx.limit only that many, by its pick: Deep
        Shelter's two lowest). A heal lands its whole share on each (a Tempering rung's part of a point is its only draw); a shield (Shelter)
@@ -700,14 +731,29 @@ function effect(inst, u, row, t, sc, v) {
         if (row.allyStatus) lay(row.allyStatus, a);
         if (!shells(row)) continue;
         if (fx) { landShell(u, a, amount().shield, sc, row, cast); continue; }
-        offerShield(sc, u, a, amount().shield);
+        shell(a);
       }
       break;
     default: break;
   }
+  /* (a Counter that heals: what an attack left on the party goes, foe-attacks.js counterLifts) */
+  if (row.target === 'self' || row.target === 'ally' || row.target === 'party') counterLifts(inst, sc, u, row.id);
   /* THE WIND-UPS THIS CAST ENDED (a reaction's `interrupt`, react-queue.js; lane/signatures-batch-5, Stable Troll's Maul), `n` how many */
   if (ended > 0) queueOn(inst, u, 'interrupt', { t, ability: row.id, n: ended });
 }
+
+/* A WORN THRIFT ON ONE SHOT OR RUNE (src/core/imbue.js thriftOn): true when this one costs nothing. The count, thousandths of a unit, is on
+   the hero's cooldowns ('~n:thrift'), persisted with them, so a settle cut anywhere keeps the same ones. A practice (`hs.free`) spends
+   nothing, so it counts nothing. */
+function thriftUse(inst, u, hs) {
+  const pm = hs && hs.free !== true ? thriftPm(u.imbues, u.heroLv) : 0;
+  if (!(pm > 0)) return false;
+  const r = thriftOn(1, pm, readyAt(u.cds, THRIFT_KEY));
+  u.cds = Object.assign({}, u.cds || {}, { [THRIFT_KEY]: r.carry });
+  if (r.free > 0) noteThrift(inst, u);
+  return r.free > 0;
+}
+const THRIFT_KEY = '~n:thrift';
 
 /* THE RUNE SAVE ON THIS CAST for a hero wearing a Signature with `saves` ({ family, every, of? }): { key, count, drop } (drop: this cast's
    rune line is left unpaid), or null (no such Signature, a cast of no rune of its family, or, with `of`, a cast of another move: lane/
@@ -731,6 +777,9 @@ export function fire(inst, u, pick, sc) {
      cast is paid. A hero with none pays as before */
   const save = typeof u.signature === 'string' ? runeSaveOf(u, pick) : null;
   if (save && save.drop) pick = Object.assign({}, pick, { lines: pick.lines.slice(1), saved: pick.lines[0].id });
+  /* A SHOT OR RUNE A WORN THRIFT KEEPS (thriftUse): nothing taken, nothing bought, and the cast names it as a saved one */
+  const kept = u.imbues ? pick.lines.filter((l) => thriftUse(inst, u, h.hs)) : [];
+  if (kept.length) pick = Object.assign({}, pick, { lines: pick.lines.filter((l) => !kept.includes(l)), ...(pick.row.rune && kept.includes(pick.lines[0]) ? { saved: kept[0].id } : {}) });
   for (const l of pick.lines) if (!takeLine(h.hs, l, sc.atMs)) { h.hs.goldOut = true; return false; }
   if (save) u.cds = Object.assign({}, u.cds || {}, { [save.key]: save.count });
   const row = pick.row;
@@ -779,7 +828,7 @@ export function fire(inst, u, pick, sc) {
      (permille of the row's numbers: a store rune's basic version is under 1000). */
   const gold = pick.lines.reduce((a, l) => a + l.price, 0);
   const source = pick.lines.some((l) => l.source === 'store') ? 'store' : 'own';
-  const rune = row.rune && pick.lines.length ? pick.lines[0].id : null;
+  const rune = row.rune && !pick.saved && pick.lines.length ? pick.lines[0].id : null;
   /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number }} */
   const v = surged(u, row, sc) ? { version, pm: Math.floor((pm * SURGE_MULT_PM) / 1000), surge: true } : { version, pm };
   /* THE ALONE RULE (abilities.js aloneHitPm): on its hits only, never its status or `power` */
@@ -900,6 +949,8 @@ export function payBasic(inst, hero, cost, sc) {
     /* A SAVED SHOT (src/core/hunt/signature-costs.js, lane/signatures-batch-4: Brood Bracers' credit, `free`): the line is the shot's, so it
        is priced as it would be, but no arrow is taken from the bag and none bought (nothing minted, nothing refunded) */
     if (c.free === true) return Object.assign({}, l, { saved: true });
+    /* (a worn Thrift's: the line is the shot's, unmarked, so a Signature's own count reads it as any shot) */
+    if (hero.imbues && thriftUse(inst, hero, h.hs)) return l;
     if (!takeLine(h.hs, l, sc.atMs)) { h.hs.goldOut = true; return false; }
     return l;
   }

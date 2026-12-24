@@ -6,7 +6,7 @@ import { suite, groundRow, ROOT } from './fixtures/h1.js';
 import { loadApplyOrder } from '../../tools/lib/apply-order.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
-const MS = await import(pathToFileURL(join(ROOT, 'src/data/monster-spells.js')).href + sourceQuery(ROOT));
+const MS = { ...await import(pathToFileURL(join(ROOT, 'src/data/monster-spells.js')).href + sourceQuery(ROOT)), ...await import(pathToFileURL(join(ROOT, 'src/data/checks/monster-spells.js')).href + sourceQuery(ROOT)) };
 
 /* The last migration in the apply order that writes hr_hunt_stats_of: the server's analyzer body. */
 function statsBody() {
@@ -149,7 +149,8 @@ const mutants = [
     edits: [['src/core/hunt/monster-formula.js', "  if (!g || !row || typeof row.role !== 'string' || !own(MONSTER_ROLES, row.role)) return null;",
       "  if (!g || !row || typeof row.role !== 'string' || !own(MONSTER_ROLES, row.role)) return null;\n  if (row.name === 'Bone Wall' && groundId === 'catacomb_flooded_wing') return null;"]] },
   { name: 'the world boss\'s room leaves the formula: his hand row (480, 178% of a Level 13 hero) swings there and is read', case: 'blow-share',
-    edits: [['src/data/danger.js', "bossBlowPm: 3000, monsters: 'formula' })", 'bossBlowPm: 3000 })']] },
+    edits: [['src/data/danger.js', "entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,\n    maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' })",
+      "entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,\n    maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000 })"]] },
   { name: 'a walked ground\'s pockets are not read (the boss who holds a room is missed)', case: 'blow-share',
     edits: [['src/data/hunt-grounds.js', '(pk.pack || pk.spawns).concat(pk.spawns)', '[]']] },
   { name: 'Chief Coppercap swings 54 again (63% of the Warrens floor)', case: 'blow-share',
@@ -167,7 +168,7 @@ const mutants = [
   { name: 'the client says per hour after 5 min (the server waits 10)', case: 'analyzer-rate-window',
     edits: [['src/data/hunt-sessions.js', 'export const ANALYZER_RATE_AFTER_MS = 10 * 60000;', 'export const ANALYZER_RATE_AFTER_MS = 5 * 60000;']] },
   { name: 'spawns are not checked against their room', case: 'grounds-refuse-bad-rows',
-    edits: [['src/data/hunt-grounds.js', ' || !inRect(r, s.x, s.y)) bad(', ') bad(']] },
+    edits: [['src/data/checks/hunt-grounds.js', ' || !inRect(r, s.x, s.y)) bad(', ') bad(']] },
 ];
 
 await suite('hunt-core/hunt-data', cases, mutants);

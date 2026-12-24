@@ -68,8 +68,8 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    2026-10-23), then the area spells' five conditions and Chill (2027-04-15-area-conditions.sql, lane/b-area-engine, Tyler 2026-11-08),
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
-   the late abilities (1830, the same day): the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/2624-late-abilities-metrics.sql';
+   the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
+const METRICS_MIGRATION = 'supabase/migrations/2775-boss-attack-conditions.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -89,10 +89,10 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const raw = (p) => import(pathToFileURL(join(root, p)).href);
   M.cond = await imp('src/core/hunt/conditions.js');
-  M.CM = await imp('src/data/condition-metrics.js');
-  M.roles = await imp('src/data/hunt-roles.js');
-  M.AD = await imp('src/data/abilities.js');
-  M.CD = await imp('src/data/consumables.js');
+  M.CM = { ...await imp('src/data/condition-metrics.js'), ...await imp('src/data/checks/condition-metrics.js') };
+  M.roles = { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') };
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
+  M.CD = { ...await imp('src/data/consumables.js'), ...await imp('src/data/checks/consumables.js') };
   M.SUP = await imp('src/data/supplies.js');
   M.kit = await imp('src/data/start-kit.js');
   M.acc = await raw('supabase/functions/hr-accrue/accrual.js');
@@ -316,6 +316,9 @@ const cases = {
   registry: (M) => {
     const bad = M.CM.validate();
     if (bad.length) return bad.join('; ');
+    /* every test the picker can offer has its name there (action-iron/when.js `configure.test_<id>`), the ones behind a switch too */
+    const names = readFileSync(join(M.root, 'src/data/text/configure.js'), 'utf8'), unnamed = M.CM.METRICS.filter((m) => !names.includes('\n  test_' + m.id + ': ')).map((m) => m.id);
+    if (unnamed.length) return 'tests with no name in the picker: ' + unnamed;
     const g = M.cond.evaluatorGaps();
     return g.missing.length || g.extra.length ? 'metric rows with no evaluator ' + g.missing + ' / evaluators with no row ' + g.extra : null;
   },
@@ -449,7 +452,7 @@ const cases = {
   'friend-shield-and-yourself': (M) => {
     const run = (slots, hps, tankShield) => {
       const d = hero(M, 1, 6, 3, { role: 'healer', hp: hps[0], maxHp: 100, mana: 300, maxMana: 300 });
-      const k = hero(M, 2, 8, 3, { role: 'tank', hp: hps[1], maxHp: 100, shield: tankShield || 0 });
+      const k = hero(M, 2, 8, 3, { role: 'tank', hp: hps[1], maxHp: 100, shield: tankShield || 0, shieldBy: tankShield ? 1 : null });
       const inst = instOf(M, world(M, [d, k, mon(M, 10, 0, 9, 3, { target: 2, hp: 500, maxHp: 500 })]));
       inst.heroes = { 1: heroRow(M, { range: 7, slots: rows(slots), session: { bag: { ...HEAL_RUNES } } }) };
       const sc = subStep(0); sc.rng = M.rng.createRng(3);
@@ -1369,7 +1372,8 @@ const mutants = [
   /* lane/c-brook-bear (Tyler 2026-11-11): the party pull is retired; each mutant brings a piece of it back */
   { name: 'a party with no pick draws a bigger pull again', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'const p = Number.isInteger(pick) && pick > 0 ? pick : 0;', 'const p = Number.isInteger(pick) && pick > 0 ? pick : (n > 1 ? 4 : 0);']] },
   { name: 'a pick ignores the ground\'s clamp', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'return Math.max(0, Math.min(max, p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK', 'return Math.max(0, Math.min(p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK']] },
-  { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
+  { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/checks/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
+  { name: 'a test the picker cannot name', case: 'registry', edits: [['src/data/text/configure.js', '  test_enemy_hiding: ', '  test_enemy_hidden: ']] },
   { name: 'a metric row with no evaluator', case: 'registry', edits: [['src/core/hunt/conditions.js', '  target_is_boss: (cx) => {', '  target_is_boss_x: (cx) => {']] },
   /* (Tyler 2026-11-08, "at or above 2 what?": a count reads its noun after the number, the picker and the summary alike) */
   { name: 'a count with no noun passes the registry', case: 'registry', edits: [['src/data/condition-metrics.js', "say: 'it would hit', unit: noun('monster', 'monsters'), value: 'count',", "say: 'it would hit', value: 'count',"]] },
@@ -1398,9 +1402,9 @@ const mutants = [
   { name: 'a slot fires while its hero fights an ignored monster', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '    if (ignores(slot, t)) return { pass: false, mask: 0, cx };\n', '']] },
   { name: 'an ignore list holds back a food or a heal slot (S1a)', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', ' && Number.isInteger(u.target) && aimsAtMonsters(slot)) {', ' && Number.isInteger(u.target)) {']] },
   { name: '[spell-content] Protective Ward recasts over a standing shield', case: 'friend-shield-and-yourself',
-    edits: [['src/core/hunt/abilities.js', " && pct(a) < 100 && (heals(row) || !(int(a.shield) > 0))\n", ' && pct(a) < 100\n']] },
+    edits: [['src/core/hunt/abilities.js', " && pct(a) < 100 && (heals(row) || !castShield(a))\n", ' && pct(a) < 100\n']] },
   { name: '[spell-content] Protective Ward shields nothing', case: 'friend-shield-and-yourself',
-    edits: [['src/core/hunt/abilities.js', '      offerShield(sc, u, t, amount().shield);\n', '      offerShield(sc, u, t, 0);\n']] },
+    edits: [['src/core/hunt/abilities.js', '      shell(t);\n', '']] },
   { name: '[spell-content] a heal aimed at yourself finds nobody', case: 'friend-shield-and-yourself',
     edits: [['src/core/hunt/conditions.js', "  if (subject === 'self') return cx.u.alive ? cx.u : null;\n", '']] },
   { name: 'an ignore list holds back a food slot', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', "  if (a.type === 'attack_with_item') return true;\n", "  if (a.type === 'attack_with_item' || a.type === 'consume') return true;\n"]] },

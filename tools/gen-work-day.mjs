@@ -31,7 +31,7 @@ export const OUT_NAME = '1059-company-trades-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 async function load(root) {
-  return import(pathToFileURL(join(root, 'src/data/work-day.js')).href + sourceQuery(root));
+  return { ...await import(pathToFileURL(join(root, 'src/data/work-day.js')).href + sourceQuery(root)), ...await import(pathToFileURL(join(root, 'src/data/checks/work-day.js')).href + sourceQuery(root)) };
 }
 
 /** The resolved row of the data, refused on a defect. */

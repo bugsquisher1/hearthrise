@@ -52,6 +52,7 @@ import { CONSUMABLE_RULES as R, CONSUMABLE_KINDS, CONSUMABLES } from '../../data
 import { supplyOn } from './amount.js';
 import { slotsFor, pickSlot } from './conditions.js';
 import { resolveLine, takeLine, lineAmount } from '../action-rules.js';
+import { noteFed } from './imbue-tally.js';
 import { makeEvent } from './events.js';
 import { livingHeroesOf } from './unit-index.js';
 import { isHero } from './sides.js';
@@ -84,7 +85,7 @@ function healed(u, landed, item, sc) {
 }
 
 /** Tick `unit`'s over-time halves due at `sc.atMs`. */
-function tickOverTime(u, sc) {
+function tickOverTime(inst, u, sc) {
   for (const stat of ['hp', 'mana']) {
     const k = OT_KEY[stat];
     const ot = u[k];
@@ -94,6 +95,7 @@ function tickOverTime(u, sc) {
     while (n > 0 && sc.atMs >= at) {
       const part = n === 1 ? left : Math.floor(left / n);
       const landed = raise(u, stat, part);
+      noteFed(inst, u, landed);
       if (stat === 'hp') healed(u, landed, item, sc);
       left -= part; n -= 1; at += R.overTimeTickMs;
     }
@@ -110,6 +112,7 @@ function use(inst, u, hero, kind, line, sc, d) {
   const amount = supplyOn(inst, u, stat, lineAmount(hero.hs, line));
   const now = Math.floor((amount * R.instantPct) / 100);
   const landed = raise(u, stat, now);
+  noteFed(inst, u, landed);
   const later = amount - now;
   const ticks = R.overTimeMs / R.overTimeTickMs;
   /* REPLACES the pool's running over-time half (never stacks with it). */
@@ -177,7 +180,7 @@ export function consume(inst, sc) {
   /* (the living heroes, unit-index.js, in list order; eating and drinking kill nobody) */
   for (const u of livingHeroesOf(inst)) {
     if (!isHero(u) || !u.alive) continue;
-    tickOverTime(u, sc);
+    tickOverTime(inst, u, sc);
     if (int(u.laneAt) > sc.atMs) continue;
     const hero = heroes && heroes[u.id];
     if (!hero || !hero.hs) continue;

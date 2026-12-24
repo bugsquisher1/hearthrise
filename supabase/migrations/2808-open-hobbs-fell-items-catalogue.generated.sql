@@ -6,10 +6,10 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: 802a47a50be5742f34db546b39a3739bf39f552885f19e9b6d86e731de5330d1
---   rows: 1625 items (27 untradeable) ·
+--   catalogue digest: 3c58f7fe7847f155a1825151b61b8b8fa419a766688668f56870c4fa7dae4996
+--   rows: 1650 items (27 untradeable) ·
 --         1272 item-slot pairs · 14 equip slots ·
---         4 skills · 9 crops · 229 activities ·
+--         4 skills · 9 crops · 231 activities ·
 --         0 runes · 726 cuts (hr_item_cuts)
 --
 -- APPLY ORDER: 2026-08-11-player-state.sql → THIS FILE → 2026-08-11-apply-engine.sql
@@ -207,7 +207,7 @@ create table if not exists public.hr_catalogue_meta (
 --        item, so the claim pays the task's pick as the catalogue reads it then (hr_tally_held_pick). The terms trigger refuses every
 --        writer that moves a term (1131, Security E-3), so this one statement runs with it disabled, inside this transaction.
 --   (P6) A TRAIT PIECE whose base is cut is deleted, worn or free, as a sale deletes one (hr_piece_sell); a worn one's base leaves the
---        worn set in the held-goods block (an unequip, with its triggers).
+--        worn set in the held-goods block (an unequip, with its triggers). A Hearth Mold is a piece row whose base was never an item: it stays.
 -- Each is ONE `admin` player_ledger row (intent bench_cut_removed, the place in meta.source); every touched account's heroes move a
 -- version. A retry finds nothing and writes nothing. A MONSTER: no pending row pays out on one. A held tally task names its monster
 -- through hr_tally_tasks, whose foreign key refuses removing a task a hero holds (tools/gen-tally-tasks.mjs, by design), so a done
@@ -288,97 +288,99 @@ declare
     'goldenroot_seed', 'goldenroot_tea', 'goldgill', 'granary_whisker', 'grave_dust', 'graven_earth_rune', 'graven_fire_rune', 'graven_ice_rune', 'graven_poison_rune', 'graven_rupture_rune',
     'graven_water_rune', 'graver', 'gray_dewclaw', 'grayjaw_whisker', 'grayjaws_ruff', 'graypelt_cloak', 'green_rivet', 'greenfire_wand', 'hag_spade_head', 'hall_key',
     'handsaw', 'hasks_coin', 'hawthorn_sprig', 'heartgarnet_maul', 'hearth_masons_maul', 'hell_ember', 'hive_wasp_stinger', 'hobbs_crosscut', 'hobbs_salt', 'hodmans_boots',
-    'hoe', 'hollow_sigil', 'houndskin_cloak', 'hunter_necklace', 'hurlers_splinter', 'ice_cutters_boots', 'ice_shard', 'imbue_brute_edge', 'imbue_brute_ward', 'imbue_fire_edge',
-    'imbue_fire_ward', 'imbue_life_leech', 'imbue_mana_leech', 'imbue_small_brute_edge', 'imbue_small_life_leech', 'imbue_small_mana_leech', 'imbue_swarm_edge', 'iron_arrowheads', 'iron_arrows', 'iron_bar',
-    'iron_belt', 'iron_belt_fine', 'iron_belt_fitted', 'iron_belt_reinforced', 'iron_bolts', 'iron_boots', 'iron_boots_fine', 'iron_boots_fitted', 'iron_boots_reinforced', 'iron_gauntlets',
-    'iron_gauntlets_fine', 'iron_gauntlets_fitted', 'iron_gauntlets_reinforced', 'iron_hatchets', 'iron_hatchets_fine', 'iron_hatchets_heavy', 'iron_hatchets_true', 'iron_helm', 'iron_helm_fine', 'iron_helm_fitted',
-    'iron_helm_reinforced', 'iron_javelin', 'iron_javelin_fine', 'iron_javelin_heavy', 'iron_javelin_true', 'iron_ore', 'iron_platebody', 'iron_platebody_fine', 'iron_platebody_fitted', 'iron_platebody_reinforced',
-    'iron_platelegs', 'iron_platelegs_fine', 'iron_platelegs_fitted', 'iron_platelegs_reinforced', 'iron_scythe', 'iron_scythe_fine', 'iron_scythe_heavy', 'iron_scythe_true', 'iron_sword', 'iron_sword_fine',
-    'iron_sword_heavy', 'iron_sword_true', 'iron_warhammer', 'iron_warhammer_fine', 'iron_warhammer_heavy', 'iron_warhammer_true', 'iron_whetstone', 'ironbound_shield', 'jackdaw_hoard', 'jarls_rimetorc',
-    'juniper_bow', 'juniper_bow_fine', 'juniper_bow_heavy', 'juniper_bow_true', 'juniper_codex', 'juniper_crossbow', 'juniper_crossbow_fine', 'juniper_crossbow_heavy', 'juniper_crossbow_true', 'juniper_grimoire',
-    'juniper_grimoire_fine', 'juniper_grimoire_heavy', 'juniper_grimoire_true', 'juniper_staff', 'juniper_staff_fine', 'juniper_staff_heavy', 'juniper_staff_true', 'juniper_wand', 'juniper_wand_fine', 'juniper_wand_heavy',
-    'juniper_wand_true', 'kennel_tag', 'keystone', 'kiln_door_hinge', 'kindling_wand', 'kingsgrate', 'kingstooth', 'kitchen_knife', 'klappas_club', 'knotted_tails',
-    'kobold_scale', 'krells_tollgate', 'lamp_jelly', 'lamp_oil_flask', 'lamplighters_wand', 'lantern_drops', 'last_bearer_javelin', 'lazlos_maul', 'leather_belt', 'leather_belt_fine',
-    'leather_belt_fitted', 'leather_belt_reinforced', 'leather_body', 'leather_body_fine', 'leather_body_fitted', 'leather_body_reinforced', 'leather_boots', 'leather_boots_fine', 'leather_boots_fitted', 'leather_boots_reinforced',
-    'leather_gloves', 'leather_gloves_fine', 'leather_gloves_fitted', 'leather_gloves_reinforced', 'leather_helmet', 'leather_helmet_fine', 'leather_helmet_fitted', 'leather_helmet_reinforced', 'leather_pants', 'leather_pants_fine',
-    'leather_pants_fitted', 'leather_pants_reinforced', 'ledger_leaf', 'lexarch_seal', 'lich_soul', 'lime_ball', 'lime_shroud', 'lobster', 'loft_web', 'longbow',
-    'longbow_fine', 'longbow_heavy', 'longbow_true', 'lookouts_whistle', 'lychgate_crossbow', 'magic_essence', 'maple_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true',
-    'maple_crossbow', 'maple_crossbow_fine', 'maple_crossbow_heavy', 'maple_crossbow_true', 'maple_grimoire', 'maple_grimoire_fine', 'maple_grimoire_heavy', 'maple_grimoire_true', 'maple_log', 'maple_plank',
-    'maple_spellbook', 'maple_staff', 'maple_staff_fine', 'maple_staff_heavy', 'maple_staff_true', 'maple_wand', 'maple_wand_fine', 'maple_wand_heavy', 'maple_wand_true', 'marking_brush',
-    'marls_billhooks', 'marls_thorn_crown', 'maze_ticket', 'midwifes_hat', 'millwrights_mallet', 'mirewort_drops', 'mithril_arrowheads', 'mithril_arrows', 'mithril_bar', 'mithril_belt',
-    'mithril_belt_fine', 'mithril_belt_fitted', 'mithril_belt_reinforced', 'mithril_bolts', 'mithril_boots', 'mithril_boots_fine', 'mithril_boots_fitted', 'mithril_boots_reinforced', 'mithril_faced_shield', 'mithril_gauntlets',
-    'mithril_gauntlets_fine', 'mithril_gauntlets_fitted', 'mithril_gauntlets_reinforced', 'mithril_hatchets', 'mithril_hatchets_fine', 'mithril_hatchets_heavy', 'mithril_hatchets_true', 'mithril_helm', 'mithril_helm_fine', 'mithril_helm_fitted',
-    'mithril_helm_reinforced', 'mithril_javelin', 'mithril_javelin_fine', 'mithril_javelin_heavy', 'mithril_javelin_true', 'mithril_ore', 'mithril_platebody', 'mithril_platebody_fine', 'mithril_platebody_fitted', 'mithril_platebody_reinforced',
-    'mithril_platelegs', 'mithril_platelegs_fine', 'mithril_platelegs_fitted', 'mithril_platelegs_reinforced', 'mithril_scythe', 'mithril_scythe_fine', 'mithril_scythe_heavy', 'mithril_scythe_true', 'mithril_sword', 'mithril_sword_fine',
-    'mithril_sword_heavy', 'mithril_sword_true', 'mithril_temper_salts', 'mithril_warhammer', 'mithril_warhammer_fine', 'mithril_warhammer_heavy', 'mithril_warhammer_true', 'mithril_whetstone', 'moonbloom', 'moonbloom_seed',
-    'moonfish', 'mossback_cloak_defense_1', 'mossback_cloak_defense_2', 'mossback_cloak_defense_3', 'mossback_cloak_focus_1', 'mossback_cloak_focus_2', 'mossback_cloak_focus_3', 'mossback_cloak_melee_1', 'mossback_cloak_melee_2', 'mossback_cloak_melee_3',
-    'mossback_cloak_ranged_1', 'mossback_cloak_ranged_2', 'mossback_cloak_ranged_3', 'mossbacks_claw', 'mosslight_clump', 'mosslight_tendril', 'mourners_staff', 'mudlark_hook', 'nibbs_ore', 'nibbs_pickblade',
-    'night_fang', 'normal_log', 'normal_plank', 'nose_ring', 'oak_bark', 'oak_crossbow', 'oak_crossbow_fine', 'oak_crossbow_heavy', 'oak_crossbow_true', 'oak_grimoire',
-    'oak_grimoire_fine', 'oak_grimoire_heavy', 'oak_grimoire_true', 'oak_log', 'oak_plank', 'oak_practice_blade', 'oak_spellbook', 'oak_staff', 'oak_staff_fine', 'oak_staff_heavy',
-    'oak_staff_true', 'oak_wand', 'oak_wand_fine', 'oak_wand_heavy', 'oak_wand_true', 'oilskin_scarf', 'old_ash_rake', 'orchard_boar_tusk', 'orchard_keepers_crossbow', 'ox_yoke_pin',
-    'packlord_band', 'palisade_sword', 'passing_bell_hammer', 'peat_brick', 'pickaxe', 'pike_band', 'pike_ferrule', 'pikemans_tabard', 'pikeperch', 'pit_rat_tail',
-    'pit_silt', 'pitch_knot', 'pithwood', 'plague_ichor', 'plumb_line_javelin', 'porters_boots', 'potato', 'potato_seed', 'pothunters_hood', 'practice_bow',
-    'practice_club', 'practice_crossbow', 'practice_grimoire', 'practice_hatchets', 'practice_javelin', 'practice_scythe', 'practice_shield', 'practice_spellbook', 'practice_staff', 'practice_sword',
-    'practice_wand', 'priests_cord', 'prop_root', 'pumpkin', 'pumpkin_cider', 'pumpkin_seed', 'quarry_maul', 'queens_comb', 'raftwright_hatchets', 'rake_tine',
-    'rat_incisor', 'rat_kings_crown', 'rat_kings_knot', 'rat_stick', 'rat_tail', 'ratcatchers_grimoire', 'ratters_hood', 'raw_bear_meat', 'raw_wolf_meat', 'razor_claw',
-    'reek_jar', 'riftmaw_husk', 'road_carnelian', 'roast_wolf', 'rooks_moss_charm', 'rooks_whistle', 'rose_wreath', 'rowan_bow', 'rowan_bow_fine', 'rowan_bow_heavy',
-    'rowan_bow_true', 'rowan_codex', 'rowan_crossbow', 'rowan_crossbow_fine', 'rowan_crossbow_heavy', 'rowan_crossbow_true', 'rowan_grimoire', 'rowan_grimoire_fine', 'rowan_grimoire_heavy', 'rowan_grimoire_true',
-    'rowan_staff', 'rowan_staff_fine', 'rowan_staff_heavy', 'rowan_staff_true', 'rowan_wand', 'rowan_wand_fine', 'rowan_wand_heavy', 'rowan_wand_true', 'ruby', 'ruby_signet',
-    'rubyfire_studs', 'rune_arrowheads', 'rune_arrows', 'rune_bar', 'rune_belt', 'rune_belt_fine', 'rune_belt_fitted', 'rune_belt_reinforced', 'rune_blank', 'rune_bolts',
-    'rune_boots', 'rune_boots_fine', 'rune_boots_fitted', 'rune_boots_reinforced', 'rune_essence', 'rune_frag', 'rune_gauntlets', 'rune_gauntlets_fine', 'rune_gauntlets_fitted', 'rune_gauntlets_reinforced',
-    'rune_hatchets', 'rune_hatchets_fine', 'rune_hatchets_heavy', 'rune_hatchets_true', 'rune_helm', 'rune_helm_fine', 'rune_helm_fitted', 'rune_helm_reinforced', 'rune_javelin', 'rune_javelin_fine',
-    'rune_javelin_heavy', 'rune_javelin_true', 'rune_ore', 'rune_platebody', 'rune_platebody_fine', 'rune_platebody_fitted', 'rune_platebody_reinforced', 'rune_platelegs', 'rune_platelegs_fine', 'rune_platelegs_fitted',
-    'rune_platelegs_reinforced', 'rune_scythe', 'rune_scythe_fine', 'rune_scythe_heavy', 'rune_scythe_true', 'rune_sword', 'rune_sword_fine', 'rune_sword_heavy', 'rune_sword_true', 'rune_temper_salts',
-    'rune_warhammer', 'rune_warhammer_fine', 'rune_warhammer_heavy', 'rune_warhammer_true', 'rune_whetstone', 'runebound_shield', 'runewood_bow', 'runewood_bow_fine', 'runewood_bow_heavy', 'runewood_bow_true',
-    'runewood_codex', 'runewood_crossbow', 'runewood_crossbow_fine', 'runewood_crossbow_heavy', 'runewood_crossbow_true', 'runewood_grimoire', 'runewood_grimoire_fine', 'runewood_grimoire_heavy', 'runewood_grimoire_true', 'runewood_log',
-    'runewood_plank', 'runewood_staff', 'runewood_staff_fine', 'runewood_staff_heavy', 'runewood_staff_true', 'runewood_wand', 'runewood_wand_fine', 'runewood_wand_heavy', 'runewood_wand_true', 'sallows_cotton',
-    'sallows_lantern', 'samite_belt', 'samite_belt_fine', 'samite_belt_fitted', 'samite_belt_reinforced', 'samite_body', 'samite_body_fine', 'samite_body_fitted', 'samite_body_reinforced', 'samite_boots',
-    'samite_boots_fine', 'samite_boots_fitted', 'samite_boots_reinforced', 'samite_cloak', 'samite_gloves', 'samite_gloves_fine', 'samite_gloves_fitted', 'samite_gloves_reinforced', 'samite_helmet', 'samite_helmet_fine',
-    'samite_helmet_fitted', 'samite_helmet_reinforced', 'samite_pants', 'samite_pants_fine', 'samite_pants_fitted', 'samite_pants_reinforced', 'scholar_belt', 'scholar_belt_fine', 'scholar_belt_fitted', 'scholar_belt_reinforced',
-    'scholar_body', 'scholar_body_fine', 'scholar_body_fitted', 'scholar_body_reinforced', 'scholar_boots', 'scholar_boots_fine', 'scholar_boots_fitted', 'scholar_boots_reinforced', 'scholar_gloves', 'scholar_gloves_fine',
-    'scholar_gloves_fitted', 'scholar_gloves_reinforced', 'scholar_helmet', 'scholar_helmet_fine', 'scholar_helmet_fitted', 'scholar_helmet_reinforced', 'scholar_pants', 'scholar_pants_fine', 'scholar_pants_fitted', 'scholar_pants_reinforced',
-    'scored_earth_rune', 'scored_fire_rune', 'scored_ice_rune', 'scored_poison_rune', 'scored_rupture_rune', 'scored_water_rune', 'scribes_slippers', 'seam_jasper', 'seam_jasper_band', 'sergeant_spur',
-    'sewermans_boots', 'sextons_wand', 'shadow_pelt', 'shadow_thread', 'shadowsilk_cape', 'shark', 'shortbow', 'shrimp', 'shroud_pin', 'sickle_ring',
-    'silk_thread', 'sir_yews_sword', 'skulkers_shiv', 'slag_core', 'slag_glass', 'slagheart_core', 'sleet_ball', 'slime_gel', 'sluice_crust', 'small_fang',
-    'smelters_ring', 'smelters_tongs', 'smithing_hammer', 'smolder_coal', 'smolders_poker', 'snakeskin_belt', 'snakeskin_belt_fine', 'snakeskin_belt_fitted', 'snakeskin_belt_reinforced', 'snakeskin_body',
-    'snakeskin_body_fine', 'snakeskin_body_fitted', 'snakeskin_body_reinforced', 'snakeskin_boots', 'snakeskin_boots_fine', 'snakeskin_boots_fitted', 'snakeskin_boots_reinforced', 'snakeskin_gloves', 'snakeskin_gloves_fine', 'snakeskin_gloves_fitted',
-    'snakeskin_gloves_reinforced', 'snakeskin_helmet', 'snakeskin_helmet_fine', 'snakeskin_helmet_fitted', 'snakeskin_helmet_reinforced', 'snakeskin_pants', 'snakeskin_pants_fine', 'snakeskin_pants_fitted', 'snakeskin_pants_reinforced', 'snare_wire',
-    'soapboilers_boots', 'soldiers_badge', 'soot_knot', 'sootbound_grimoire', 'sorcerer_belt', 'sorcerer_belt_fine', 'sorcerer_belt_fitted', 'sorcerer_belt_reinforced', 'sorcerer_body', 'sorcerer_body_fine',
-    'sorcerer_body_fitted', 'sorcerer_body_reinforced', 'sorcerer_boots', 'sorcerer_boots_fine', 'sorcerer_boots_fitted', 'sorcerer_boots_reinforced', 'sorcerer_gloves', 'sorcerer_gloves_fine', 'sorcerer_gloves_fitted', 'sorcerer_gloves_reinforced',
-    'sorcerer_helmet', 'sorcerer_helmet_fine', 'sorcerer_helmet_fitted', 'sorcerer_helmet_reinforced', 'sorcerer_pants', 'sorcerer_pants_fine', 'sorcerer_pants_fitted', 'sorcerer_pants_reinforced', 'sowers_apron', 'sowers_bag',
-    'spellstone_ring', 'spider_eye', 'spidereye_studs', 'spidersilk_choker', 'spitter_seed', 'split_rosehip', 'spore_sac', 'steel_arrowheads', 'steel_arrows', 'steel_bar',
-    'steel_belt', 'steel_belt_fine', 'steel_belt_fitted', 'steel_belt_reinforced', 'steel_bolts', 'steel_boots', 'steel_boots_fine', 'steel_boots_fitted', 'steel_boots_reinforced', 'steel_gauntlets',
-    'steel_gauntlets_fine', 'steel_gauntlets_fitted', 'steel_gauntlets_reinforced', 'steel_hatchets', 'steel_hatchets_fine', 'steel_hatchets_heavy', 'steel_hatchets_true', 'steel_helm', 'steel_helm_fine', 'steel_helm_fitted',
-    'steel_helm_reinforced', 'steel_javelin', 'steel_javelin_fine', 'steel_javelin_heavy', 'steel_javelin_true', 'steel_platebody', 'steel_platebody_fine', 'steel_platebody_fitted', 'steel_platebody_reinforced', 'steel_platelegs',
-    'steel_platelegs_fine', 'steel_platelegs_fitted', 'steel_platelegs_reinforced', 'steel_scythe', 'steel_scythe_fine', 'steel_scythe_heavy', 'steel_scythe_true', 'steel_sword', 'steel_sword_fine', 'steel_sword_heavy',
-    'steel_sword_true', 'steel_warhammer', 'steel_warhammer_fine', 'steel_warhammer_heavy', 'steel_warhammer_true', 'steel_whetstone', 'steelgrate', 'steeplejacks_bow', 'sticky_core', 'stone_chisel',
-    'stone_maul', 'studded_belt', 'studded_belt_fine', 'studded_belt_fitted', 'studded_belt_reinforced', 'studded_body', 'studded_body_fine', 'studded_body_fitted', 'studded_body_reinforced', 'studded_boots',
-    'studded_boots_fine', 'studded_boots_fitted', 'studded_boots_reinforced', 'studded_gloves', 'studded_gloves_fine', 'studded_gloves_fitted', 'studded_gloves_reinforced', 'studded_helmet', 'studded_helmet_fine', 'studded_helmet_fitted',
-    'studded_helmet_reinforced', 'studded_pants', 'studded_pants_fine', 'studded_pants_fitted', 'studded_pants_reinforced', 'sump_membrane', 'swarm_heart', 'sweeps_coat_bundle', 'swordfish', 'tanners_boots',
-    'temper_salts', 'thatchers_scythe', 'tidecallers_pearl', 'tinkers_kettle', 'toll_token', 'tollkeepers_sword', 'tomato', 'tomato_juice', 'tomato_seed', 'tool_haft',
-    'torn_company_badge', 'tower_cinders', 'tower_key_bronze', 'tower_key_gold', 'tower_key_platinum', 'tower_key_silver', 'training_bow_12h', 'training_bow_12h_bound', 'training_bow_24h', 'training_bow_24h_bound',
-    'training_shield_12h', 'training_shield_12h_bound', 'training_shield_24h', 'training_shield_24h_bound', 'training_sword_12h', 'training_sword_12h_bound', 'training_sword_24h', 'training_sword_24h_bound', 'training_wand_12h', 'training_wand_12h_bound',
-    'training_wand_24h', 'training_wand_24h_bound', 'traveler_cape', 'troll_hide', 'trout', 'turnip', 'turnip_juice', 'turnip_seed', 'tusker_charm', 'urn_shard',
-    'vamp_dust', 'vault_cutters_helm', 'venom_sac', 'verdigris_cake', 'verdite_blade', 'verdite_helm', 'verdite_platebody', 'verdite_platelegs', 'vigil_bow', 'void_censer',
-    'void_chitin', 'void_essence', 'voidwoven_sigil', 'war_crown', 'warband_bulwark', 'warboss_standard', 'warden_seal', 'warlock_belt', 'warlock_belt_fine', 'warlock_belt_fitted',
-    'warlock_belt_reinforced', 'warlock_body', 'warlock_body_fine', 'warlock_body_fitted', 'warlock_body_reinforced', 'warlock_boots', 'warlock_boots_fine', 'warlock_boots_fitted', 'warlock_boots_reinforced', 'warlock_gloves',
-    'warlock_gloves_fine', 'warlock_gloves_fitted', 'warlock_gloves_reinforced', 'warlock_helmet', 'warlock_helmet_fine', 'warlock_helmet_fitted', 'warlock_helmet_reinforced', 'warlock_pants', 'warlock_pants_fine', 'warlock_pants_fitted',
-    'warlock_pants_reinforced', 'warlord_badge', 'warlords_torc', 'warrant_seal', 'washerwomans_slippers', 'wasp_sting', 'watchknight_belt', 'watchknight_body', 'watchknight_boots', 'watchknight_gloves',
-    'watchknight_helmet', 'watchknight_pants', 'waterlogged_key_bronze', 'waterlogged_key_gold', 'waterlogged_key_platinum', 'waterlogged_key_silver', 'weir_scythe', 'well_wardens_grimoire', 'westwood_hatchets', 'wheat',
-    'wheat_seed', 'whelp_milk_tooth', 'willow_crossbow', 'willow_crossbow_fine', 'willow_crossbow_heavy', 'willow_crossbow_true', 'willow_grimoire', 'willow_grimoire_fine', 'willow_grimoire_heavy', 'willow_grimoire_true',
-    'willow_log', 'willow_longbow', 'willow_longbow_fine', 'willow_longbow_heavy', 'willow_longbow_true', 'willow_plank', 'willow_spellbook', 'willow_staff', 'willow_staff_fine', 'willow_staff_heavy',
-    'willow_staff_true', 'willow_wand', 'willow_wand_fine', 'willow_wand_heavy', 'willow_wand_true', 'wisp_glass', 'wolf_pelt', 'wolfbone_torc', 'wolfram_bar', 'wolfram_belt',
-    'wolfram_belt_fine', 'wolfram_belt_fitted', 'wolfram_belt_reinforced', 'wolfram_boots', 'wolfram_boots_fine', 'wolfram_boots_fitted', 'wolfram_boots_reinforced', 'wolfram_earrings', 'wolfram_gauntlets', 'wolfram_gauntlets_fine',
-    'wolfram_gauntlets_fitted', 'wolfram_gauntlets_reinforced', 'wolfram_hatchets', 'wolfram_hatchets_fine', 'wolfram_hatchets_heavy', 'wolfram_hatchets_true', 'wolfram_helm', 'wolfram_helm_fine', 'wolfram_helm_fitted', 'wolfram_helm_reinforced',
-    'wolfram_javelin', 'wolfram_javelin_fine', 'wolfram_javelin_heavy', 'wolfram_javelin_true', 'wolfram_necklace', 'wolfram_ore', 'wolfram_platebody', 'wolfram_platebody_fine', 'wolfram_platebody_fitted', 'wolfram_platebody_reinforced',
-    'wolfram_platelegs', 'wolfram_platelegs_fine', 'wolfram_platelegs_fitted', 'wolfram_platelegs_reinforced', 'wolfram_ring', 'wolfram_scythe', 'wolfram_scythe_fine', 'wolfram_scythe_heavy', 'wolfram_scythe_true', 'wolfram_shield',
-    'wolfram_sword', 'wolfram_sword_fine', 'wolfram_sword_heavy', 'wolfram_sword_true', 'wolfram_temper_salts', 'wolfram_warhammer', 'wolfram_warhammer_fine', 'wolfram_warhammer_heavy', 'wolfram_warhammer_true', 'woodcutters_axe',
-    'woodwards_hood', 'woolen_cloak', 'worldroot_seed', 'wraith_veil', 'wraithglass_drops', 'wyrm_gilding', 'wyrmgilt_mantle', 'wyvernhide_belt', 'wyvernhide_belt_fine', 'wyvernhide_belt_fitted',
-    'wyvernhide_belt_reinforced', 'wyvernhide_body', 'wyvernhide_body_fine', 'wyvernhide_body_fitted', 'wyvernhide_body_reinforced', 'wyvernhide_boots', 'wyvernhide_boots_fine', 'wyvernhide_boots_fitted', 'wyvernhide_boots_reinforced', 'wyvernhide_gloves',
-    'wyvernhide_gloves_fine', 'wyvernhide_gloves_fitted', 'wyvernhide_gloves_reinforced', 'wyvernhide_helmet', 'wyvernhide_helmet_fine', 'wyvernhide_helmet_fitted', 'wyvernhide_helmet_reinforced', 'wyvernhide_pants', 'wyvernhide_pants_fine', 'wyvernhide_pants_fitted',
-    'wyvernhide_pants_reinforced', 'yew_bow', 'yew_bow_fine', 'yew_bow_heavy', 'yew_bow_true', 'yew_crossbow', 'yew_crossbow_fine', 'yew_crossbow_heavy', 'yew_crossbow_true', 'yew_grimoire',
-    'yew_grimoire_fine', 'yew_grimoire_heavy', 'yew_grimoire_true', 'yew_log', 'yew_plank', 'yew_plume', 'yew_spellbook', 'yew_staff', 'yew_staff_fine', 'yew_staff_heavy',
-    'yew_staff_true', 'yew_wand', 'yew_wand_fine', 'yew_wand_heavy', 'yew_wand_true'
+    'hoe', 'hollow_sigil', 'houndskin_cloak', 'hunter_necklace', 'hurlers_splinter', 'ice_cutters_boots', 'ice_shard', 'imbue_brute_edge', 'imbue_brute_ward', 'imbue_elemental_slayer_1',
+    'imbue_elemental_slayer_2', 'imbue_elemental_slayer_3', 'imbue_fire_edge', 'imbue_fire_ward', 'imbue_fire_ward_1', 'imbue_fire_ward_2', 'imbue_full_belly_1', 'imbue_full_belly_2', 'imbue_full_belly_3', 'imbue_human_slayer_1',
+    'imbue_human_slayer_2', 'imbue_human_slayer_3', 'imbue_iron_ward_1', 'imbue_iron_ward_2', 'imbue_iron_ward_3', 'imbue_life_leech', 'imbue_life_leech_1', 'imbue_life_leech_2', 'imbue_life_leech_3', 'imbue_mana_leech',
+    'imbue_might_1', 'imbue_might_2', 'imbue_might_3', 'imbue_small_brute_edge', 'imbue_small_life_leech', 'imbue_small_mana_leech', 'imbue_swarm_edge', 'imbue_thrift_1', 'imbue_thrift_2', 'imbue_thrift_3',
+    'imbue_undead_slayer_2', 'imbue_undead_slayer_3', 'iron_arrowheads', 'iron_arrows', 'iron_bar', 'iron_belt', 'iron_belt_fine', 'iron_belt_fitted', 'iron_belt_reinforced', 'iron_bolts',
+    'iron_boots', 'iron_boots_fine', 'iron_boots_fitted', 'iron_boots_reinforced', 'iron_gauntlets', 'iron_gauntlets_fine', 'iron_gauntlets_fitted', 'iron_gauntlets_reinforced', 'iron_hatchets', 'iron_hatchets_fine',
+    'iron_hatchets_heavy', 'iron_hatchets_true', 'iron_helm', 'iron_helm_fine', 'iron_helm_fitted', 'iron_helm_reinforced', 'iron_javelin', 'iron_javelin_fine', 'iron_javelin_heavy', 'iron_javelin_true',
+    'iron_ore', 'iron_platebody', 'iron_platebody_fine', 'iron_platebody_fitted', 'iron_platebody_reinforced', 'iron_platelegs', 'iron_platelegs_fine', 'iron_platelegs_fitted', 'iron_platelegs_reinforced', 'iron_scythe',
+    'iron_scythe_fine', 'iron_scythe_heavy', 'iron_scythe_true', 'iron_sword', 'iron_sword_fine', 'iron_sword_heavy', 'iron_sword_true', 'iron_warhammer', 'iron_warhammer_fine', 'iron_warhammer_heavy',
+    'iron_warhammer_true', 'iron_whetstone', 'ironbound_shield', 'jackdaw_hoard', 'jarls_rimetorc', 'juniper_bow', 'juniper_bow_fine', 'juniper_bow_heavy', 'juniper_bow_true', 'juniper_codex',
+    'juniper_crossbow', 'juniper_crossbow_fine', 'juniper_crossbow_heavy', 'juniper_crossbow_true', 'juniper_grimoire', 'juniper_grimoire_fine', 'juniper_grimoire_heavy', 'juniper_grimoire_true', 'juniper_staff', 'juniper_staff_fine',
+    'juniper_staff_heavy', 'juniper_staff_true', 'juniper_wand', 'juniper_wand_fine', 'juniper_wand_heavy', 'juniper_wand_true', 'kennel_tag', 'keystone', 'kiln_door_hinge', 'kindling_wand',
+    'kingsgrate', 'kingstooth', 'kitchen_knife', 'klappas_club', 'knotted_tails', 'kobold_scale', 'krells_tollgate', 'lamp_jelly', 'lamp_oil_flask', 'lamplighters_wand',
+    'lantern_drops', 'last_bearer_javelin', 'lazlos_maul', 'leather_belt', 'leather_belt_fine', 'leather_belt_fitted', 'leather_belt_reinforced', 'leather_body', 'leather_body_fine', 'leather_body_fitted',
+    'leather_body_reinforced', 'leather_boots', 'leather_boots_fine', 'leather_boots_fitted', 'leather_boots_reinforced', 'leather_gloves', 'leather_gloves_fine', 'leather_gloves_fitted', 'leather_gloves_reinforced', 'leather_helmet',
+    'leather_helmet_fine', 'leather_helmet_fitted', 'leather_helmet_reinforced', 'leather_pants', 'leather_pants_fine', 'leather_pants_fitted', 'leather_pants_reinforced', 'ledger_leaf', 'lexarch_seal', 'lich_soul',
+    'lime_ball', 'lime_shroud', 'lobster', 'loft_web', 'longbow', 'longbow_fine', 'longbow_heavy', 'longbow_true', 'lookouts_whistle', 'lychgate_crossbow',
+    'magic_essence', 'maple_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true', 'maple_crossbow', 'maple_crossbow_fine', 'maple_crossbow_heavy', 'maple_crossbow_true', 'maple_grimoire',
+    'maple_grimoire_fine', 'maple_grimoire_heavy', 'maple_grimoire_true', 'maple_log', 'maple_plank', 'maple_spellbook', 'maple_staff', 'maple_staff_fine', 'maple_staff_heavy', 'maple_staff_true',
+    'maple_wand', 'maple_wand_fine', 'maple_wand_heavy', 'maple_wand_true', 'marking_brush', 'marls_billhooks', 'marls_thorn_crown', 'maze_ticket', 'midwifes_hat', 'millwrights_mallet',
+    'mirewort_drops', 'mithril_arrowheads', 'mithril_arrows', 'mithril_bar', 'mithril_belt', 'mithril_belt_fine', 'mithril_belt_fitted', 'mithril_belt_reinforced', 'mithril_bolts', 'mithril_boots',
+    'mithril_boots_fine', 'mithril_boots_fitted', 'mithril_boots_reinforced', 'mithril_faced_shield', 'mithril_gauntlets', 'mithril_gauntlets_fine', 'mithril_gauntlets_fitted', 'mithril_gauntlets_reinforced', 'mithril_hatchets', 'mithril_hatchets_fine',
+    'mithril_hatchets_heavy', 'mithril_hatchets_true', 'mithril_helm', 'mithril_helm_fine', 'mithril_helm_fitted', 'mithril_helm_reinforced', 'mithril_javelin', 'mithril_javelin_fine', 'mithril_javelin_heavy', 'mithril_javelin_true',
+    'mithril_ore', 'mithril_platebody', 'mithril_platebody_fine', 'mithril_platebody_fitted', 'mithril_platebody_reinforced', 'mithril_platelegs', 'mithril_platelegs_fine', 'mithril_platelegs_fitted', 'mithril_platelegs_reinforced', 'mithril_scythe',
+    'mithril_scythe_fine', 'mithril_scythe_heavy', 'mithril_scythe_true', 'mithril_sword', 'mithril_sword_fine', 'mithril_sword_heavy', 'mithril_sword_true', 'mithril_temper_salts', 'mithril_warhammer', 'mithril_warhammer_fine',
+    'mithril_warhammer_heavy', 'mithril_warhammer_true', 'mithril_whetstone', 'moonbloom', 'moonbloom_seed', 'moonfish', 'mossback_cloak_defense_1', 'mossback_cloak_defense_2', 'mossback_cloak_defense_3', 'mossback_cloak_focus_1',
+    'mossback_cloak_focus_2', 'mossback_cloak_focus_3', 'mossback_cloak_melee_1', 'mossback_cloak_melee_2', 'mossback_cloak_melee_3', 'mossback_cloak_ranged_1', 'mossback_cloak_ranged_2', 'mossback_cloak_ranged_3', 'mossbacks_claw', 'mosslight_clump',
+    'mosslight_tendril', 'mourners_staff', 'mudlark_hook', 'nibbs_ore', 'nibbs_pickblade', 'night_fang', 'normal_log', 'normal_plank', 'nose_ring', 'oak_bark',
+    'oak_crossbow', 'oak_crossbow_fine', 'oak_crossbow_heavy', 'oak_crossbow_true', 'oak_grimoire', 'oak_grimoire_fine', 'oak_grimoire_heavy', 'oak_grimoire_true', 'oak_log', 'oak_plank',
+    'oak_practice_blade', 'oak_spellbook', 'oak_staff', 'oak_staff_fine', 'oak_staff_heavy', 'oak_staff_true', 'oak_wand', 'oak_wand_fine', 'oak_wand_heavy', 'oak_wand_true',
+    'oilskin_scarf', 'old_ash_rake', 'orchard_boar_tusk', 'orchard_keepers_crossbow', 'ox_yoke_pin', 'packlord_band', 'palisade_sword', 'passing_bell_hammer', 'peat_brick', 'pickaxe',
+    'pike_band', 'pike_ferrule', 'pikemans_tabard', 'pikeperch', 'pit_rat_tail', 'pit_silt', 'pitch_knot', 'pithwood', 'plague_ichor', 'plumb_line_javelin',
+    'porters_boots', 'potato', 'potato_seed', 'pothunters_hood', 'practice_bow', 'practice_club', 'practice_crossbow', 'practice_grimoire', 'practice_hatchets', 'practice_javelin',
+    'practice_scythe', 'practice_shield', 'practice_spellbook', 'practice_staff', 'practice_sword', 'practice_wand', 'priests_cord', 'prop_root', 'pumpkin', 'pumpkin_cider',
+    'pumpkin_seed', 'quarry_maul', 'queens_comb', 'raftwright_hatchets', 'rake_tine', 'rat_incisor', 'rat_kings_crown', 'rat_kings_knot', 'rat_stick', 'rat_tail',
+    'ratcatchers_grimoire', 'ratters_hood', 'raw_bear_meat', 'raw_wolf_meat', 'razor_claw', 'reek_jar', 'riftmaw_husk', 'road_carnelian', 'roast_wolf', 'rooks_moss_charm',
+    'rooks_whistle', 'rose_wreath', 'rowan_bow', 'rowan_bow_fine', 'rowan_bow_heavy', 'rowan_bow_true', 'rowan_codex', 'rowan_crossbow', 'rowan_crossbow_fine', 'rowan_crossbow_heavy',
+    'rowan_crossbow_true', 'rowan_grimoire', 'rowan_grimoire_fine', 'rowan_grimoire_heavy', 'rowan_grimoire_true', 'rowan_staff', 'rowan_staff_fine', 'rowan_staff_heavy', 'rowan_staff_true', 'rowan_wand',
+    'rowan_wand_fine', 'rowan_wand_heavy', 'rowan_wand_true', 'ruby', 'ruby_signet', 'rubyfire_studs', 'rune_arrowheads', 'rune_arrows', 'rune_bar', 'rune_belt',
+    'rune_belt_fine', 'rune_belt_fitted', 'rune_belt_reinforced', 'rune_blank', 'rune_bolts', 'rune_boots', 'rune_boots_fine', 'rune_boots_fitted', 'rune_boots_reinforced', 'rune_essence',
+    'rune_frag', 'rune_gauntlets', 'rune_gauntlets_fine', 'rune_gauntlets_fitted', 'rune_gauntlets_reinforced', 'rune_hatchets', 'rune_hatchets_fine', 'rune_hatchets_heavy', 'rune_hatchets_true', 'rune_helm',
+    'rune_helm_fine', 'rune_helm_fitted', 'rune_helm_reinforced', 'rune_javelin', 'rune_javelin_fine', 'rune_javelin_heavy', 'rune_javelin_true', 'rune_ore', 'rune_platebody', 'rune_platebody_fine',
+    'rune_platebody_fitted', 'rune_platebody_reinforced', 'rune_platelegs', 'rune_platelegs_fine', 'rune_platelegs_fitted', 'rune_platelegs_reinforced', 'rune_scythe', 'rune_scythe_fine', 'rune_scythe_heavy', 'rune_scythe_true',
+    'rune_sword', 'rune_sword_fine', 'rune_sword_heavy', 'rune_sword_true', 'rune_temper_salts', 'rune_warhammer', 'rune_warhammer_fine', 'rune_warhammer_heavy', 'rune_warhammer_true', 'rune_whetstone',
+    'runebound_shield', 'runewood_bow', 'runewood_bow_fine', 'runewood_bow_heavy', 'runewood_bow_true', 'runewood_codex', 'runewood_crossbow', 'runewood_crossbow_fine', 'runewood_crossbow_heavy', 'runewood_crossbow_true',
+    'runewood_grimoire', 'runewood_grimoire_fine', 'runewood_grimoire_heavy', 'runewood_grimoire_true', 'runewood_log', 'runewood_plank', 'runewood_staff', 'runewood_staff_fine', 'runewood_staff_heavy', 'runewood_staff_true',
+    'runewood_wand', 'runewood_wand_fine', 'runewood_wand_heavy', 'runewood_wand_true', 'sallows_cotton', 'sallows_lantern', 'samite_belt', 'samite_belt_fine', 'samite_belt_fitted', 'samite_belt_reinforced',
+    'samite_body', 'samite_body_fine', 'samite_body_fitted', 'samite_body_reinforced', 'samite_boots', 'samite_boots_fine', 'samite_boots_fitted', 'samite_boots_reinforced', 'samite_cloak', 'samite_gloves',
+    'samite_gloves_fine', 'samite_gloves_fitted', 'samite_gloves_reinforced', 'samite_helmet', 'samite_helmet_fine', 'samite_helmet_fitted', 'samite_helmet_reinforced', 'samite_pants', 'samite_pants_fine', 'samite_pants_fitted',
+    'samite_pants_reinforced', 'scholar_belt', 'scholar_belt_fine', 'scholar_belt_fitted', 'scholar_belt_reinforced', 'scholar_body', 'scholar_body_fine', 'scholar_body_fitted', 'scholar_body_reinforced', 'scholar_boots',
+    'scholar_boots_fine', 'scholar_boots_fitted', 'scholar_boots_reinforced', 'scholar_gloves', 'scholar_gloves_fine', 'scholar_gloves_fitted', 'scholar_gloves_reinforced', 'scholar_helmet', 'scholar_helmet_fine', 'scholar_helmet_fitted',
+    'scholar_helmet_reinforced', 'scholar_pants', 'scholar_pants_fine', 'scholar_pants_fitted', 'scholar_pants_reinforced', 'scored_earth_rune', 'scored_fire_rune', 'scored_ice_rune', 'scored_poison_rune', 'scored_rupture_rune',
+    'scored_water_rune', 'scribes_slippers', 'seam_jasper', 'seam_jasper_band', 'sergeant_spur', 'sewermans_boots', 'sextons_wand', 'shadow_pelt', 'shadow_thread', 'shadowsilk_cape',
+    'shark', 'shortbow', 'shrimp', 'shroud_pin', 'sickle_ring', 'silk_thread', 'sir_yews_sword', 'skulkers_shiv', 'slag_core', 'slag_glass',
+    'slagheart_core', 'sleet_ball', 'slime_gel', 'sluice_crust', 'small_fang', 'smelters_ring', 'smelters_tongs', 'smithing_hammer', 'smolder_coal', 'smolders_poker',
+    'snakeskin_belt', 'snakeskin_belt_fine', 'snakeskin_belt_fitted', 'snakeskin_belt_reinforced', 'snakeskin_body', 'snakeskin_body_fine', 'snakeskin_body_fitted', 'snakeskin_body_reinforced', 'snakeskin_boots', 'snakeskin_boots_fine',
+    'snakeskin_boots_fitted', 'snakeskin_boots_reinforced', 'snakeskin_gloves', 'snakeskin_gloves_fine', 'snakeskin_gloves_fitted', 'snakeskin_gloves_reinforced', 'snakeskin_helmet', 'snakeskin_helmet_fine', 'snakeskin_helmet_fitted', 'snakeskin_helmet_reinforced',
+    'snakeskin_pants', 'snakeskin_pants_fine', 'snakeskin_pants_fitted', 'snakeskin_pants_reinforced', 'snare_wire', 'soapboilers_boots', 'soldiers_badge', 'soot_knot', 'sootbound_grimoire', 'sorcerer_belt',
+    'sorcerer_belt_fine', 'sorcerer_belt_fitted', 'sorcerer_belt_reinforced', 'sorcerer_body', 'sorcerer_body_fine', 'sorcerer_body_fitted', 'sorcerer_body_reinforced', 'sorcerer_boots', 'sorcerer_boots_fine', 'sorcerer_boots_fitted',
+    'sorcerer_boots_reinforced', 'sorcerer_gloves', 'sorcerer_gloves_fine', 'sorcerer_gloves_fitted', 'sorcerer_gloves_reinforced', 'sorcerer_helmet', 'sorcerer_helmet_fine', 'sorcerer_helmet_fitted', 'sorcerer_helmet_reinforced', 'sorcerer_pants',
+    'sorcerer_pants_fine', 'sorcerer_pants_fitted', 'sorcerer_pants_reinforced', 'sowers_apron', 'sowers_bag', 'spellstone_ring', 'spider_eye', 'spidereye_studs', 'spidersilk_choker', 'spitter_seed',
+    'split_rosehip', 'spore_sac', 'steel_arrowheads', 'steel_arrows', 'steel_bar', 'steel_belt', 'steel_belt_fine', 'steel_belt_fitted', 'steel_belt_reinforced', 'steel_bolts',
+    'steel_boots', 'steel_boots_fine', 'steel_boots_fitted', 'steel_boots_reinforced', 'steel_gauntlets', 'steel_gauntlets_fine', 'steel_gauntlets_fitted', 'steel_gauntlets_reinforced', 'steel_hatchets', 'steel_hatchets_fine',
+    'steel_hatchets_heavy', 'steel_hatchets_true', 'steel_helm', 'steel_helm_fine', 'steel_helm_fitted', 'steel_helm_reinforced', 'steel_javelin', 'steel_javelin_fine', 'steel_javelin_heavy', 'steel_javelin_true',
+    'steel_platebody', 'steel_platebody_fine', 'steel_platebody_fitted', 'steel_platebody_reinforced', 'steel_platelegs', 'steel_platelegs_fine', 'steel_platelegs_fitted', 'steel_platelegs_reinforced', 'steel_scythe', 'steel_scythe_fine',
+    'steel_scythe_heavy', 'steel_scythe_true', 'steel_sword', 'steel_sword_fine', 'steel_sword_heavy', 'steel_sword_true', 'steel_warhammer', 'steel_warhammer_fine', 'steel_warhammer_heavy', 'steel_warhammer_true',
+    'steel_whetstone', 'steelgrate', 'steeplejacks_bow', 'sticky_core', 'stone_chisel', 'stone_maul', 'studded_belt', 'studded_belt_fine', 'studded_belt_fitted', 'studded_belt_reinforced',
+    'studded_body', 'studded_body_fine', 'studded_body_fitted', 'studded_body_reinforced', 'studded_boots', 'studded_boots_fine', 'studded_boots_fitted', 'studded_boots_reinforced', 'studded_gloves', 'studded_gloves_fine',
+    'studded_gloves_fitted', 'studded_gloves_reinforced', 'studded_helmet', 'studded_helmet_fine', 'studded_helmet_fitted', 'studded_helmet_reinforced', 'studded_pants', 'studded_pants_fine', 'studded_pants_fitted', 'studded_pants_reinforced',
+    'sump_membrane', 'swarm_heart', 'sweeps_coat_bundle', 'swordfish', 'tanners_boots', 'temper_salts', 'thatchers_scythe', 'tidecallers_pearl', 'tinkers_kettle', 'toll_token',
+    'tollkeepers_sword', 'tomato', 'tomato_juice', 'tomato_seed', 'tool_haft', 'torn_company_badge', 'tower_cinders', 'tower_key_bronze', 'tower_key_gold', 'tower_key_platinum',
+    'tower_key_silver', 'training_bow_12h', 'training_bow_12h_bound', 'training_bow_24h', 'training_bow_24h_bound', 'training_shield_12h', 'training_shield_12h_bound', 'training_shield_24h', 'training_shield_24h_bound', 'training_sword_12h',
+    'training_sword_12h_bound', 'training_sword_24h', 'training_sword_24h_bound', 'training_wand_12h', 'training_wand_12h_bound', 'training_wand_24h', 'training_wand_24h_bound', 'traveler_cape', 'troll_hide', 'trout',
+    'turnip', 'turnip_juice', 'turnip_seed', 'tusker_charm', 'urn_shard', 'vamp_dust', 'vault_cutters_helm', 'venom_sac', 'verdigris_cake', 'verdite_blade',
+    'verdite_helm', 'verdite_platebody', 'verdite_platelegs', 'vigil_bow', 'void_censer', 'void_chitin', 'void_essence', 'voidwoven_sigil', 'war_crown', 'warband_bulwark',
+    'warboss_standard', 'warden_seal', 'warlock_belt', 'warlock_belt_fine', 'warlock_belt_fitted', 'warlock_belt_reinforced', 'warlock_body', 'warlock_body_fine', 'warlock_body_fitted', 'warlock_body_reinforced',
+    'warlock_boots', 'warlock_boots_fine', 'warlock_boots_fitted', 'warlock_boots_reinforced', 'warlock_gloves', 'warlock_gloves_fine', 'warlock_gloves_fitted', 'warlock_gloves_reinforced', 'warlock_helmet', 'warlock_helmet_fine',
+    'warlock_helmet_fitted', 'warlock_helmet_reinforced', 'warlock_pants', 'warlock_pants_fine', 'warlock_pants_fitted', 'warlock_pants_reinforced', 'warlord_badge', 'warlords_torc', 'warrant_seal', 'washerwomans_slippers',
+    'wasp_sting', 'watchknight_belt', 'watchknight_body', 'watchknight_boots', 'watchknight_gloves', 'watchknight_helmet', 'watchknight_pants', 'waterlogged_key_bronze', 'waterlogged_key_gold', 'waterlogged_key_platinum',
+    'waterlogged_key_silver', 'weir_scythe', 'well_wardens_grimoire', 'westwood_hatchets', 'wheat', 'wheat_seed', 'whelp_milk_tooth', 'willow_crossbow', 'willow_crossbow_fine', 'willow_crossbow_heavy',
+    'willow_crossbow_true', 'willow_grimoire', 'willow_grimoire_fine', 'willow_grimoire_heavy', 'willow_grimoire_true', 'willow_log', 'willow_longbow', 'willow_longbow_fine', 'willow_longbow_heavy', 'willow_longbow_true',
+    'willow_plank', 'willow_spellbook', 'willow_staff', 'willow_staff_fine', 'willow_staff_heavy', 'willow_staff_true', 'willow_wand', 'willow_wand_fine', 'willow_wand_heavy', 'willow_wand_true',
+    'wisp_glass', 'wolf_pelt', 'wolfbone_torc', 'wolfram_bar', 'wolfram_belt', 'wolfram_belt_fine', 'wolfram_belt_fitted', 'wolfram_belt_reinforced', 'wolfram_boots', 'wolfram_boots_fine',
+    'wolfram_boots_fitted', 'wolfram_boots_reinforced', 'wolfram_earrings', 'wolfram_gauntlets', 'wolfram_gauntlets_fine', 'wolfram_gauntlets_fitted', 'wolfram_gauntlets_reinforced', 'wolfram_hatchets', 'wolfram_hatchets_fine', 'wolfram_hatchets_heavy',
+    'wolfram_hatchets_true', 'wolfram_helm', 'wolfram_helm_fine', 'wolfram_helm_fitted', 'wolfram_helm_reinforced', 'wolfram_javelin', 'wolfram_javelin_fine', 'wolfram_javelin_heavy', 'wolfram_javelin_true', 'wolfram_necklace',
+    'wolfram_ore', 'wolfram_platebody', 'wolfram_platebody_fine', 'wolfram_platebody_fitted', 'wolfram_platebody_reinforced', 'wolfram_platelegs', 'wolfram_platelegs_fine', 'wolfram_platelegs_fitted', 'wolfram_platelegs_reinforced', 'wolfram_ring',
+    'wolfram_scythe', 'wolfram_scythe_fine', 'wolfram_scythe_heavy', 'wolfram_scythe_true', 'wolfram_shield', 'wolfram_sword', 'wolfram_sword_fine', 'wolfram_sword_heavy', 'wolfram_sword_true', 'wolfram_temper_salts',
+    'wolfram_warhammer', 'wolfram_warhammer_fine', 'wolfram_warhammer_heavy', 'wolfram_warhammer_true', 'woodcutters_axe', 'woodwards_hood', 'woolen_cloak', 'worldroot_seed', 'wraith_veil', 'wraithglass_drops',
+    'wyrm_gilding', 'wyrmgilt_mantle', 'wyvernhide_belt', 'wyvernhide_belt_fine', 'wyvernhide_belt_fitted', 'wyvernhide_belt_reinforced', 'wyvernhide_body', 'wyvernhide_body_fine', 'wyvernhide_body_fitted', 'wyvernhide_body_reinforced',
+    'wyvernhide_boots', 'wyvernhide_boots_fine', 'wyvernhide_boots_fitted', 'wyvernhide_boots_reinforced', 'wyvernhide_gloves', 'wyvernhide_gloves_fine', 'wyvernhide_gloves_fitted', 'wyvernhide_gloves_reinforced', 'wyvernhide_helmet', 'wyvernhide_helmet_fine',
+    'wyvernhide_helmet_fitted', 'wyvernhide_helmet_reinforced', 'wyvernhide_pants', 'wyvernhide_pants_fine', 'wyvernhide_pants_fitted', 'wyvernhide_pants_reinforced', 'yew_bow', 'yew_bow_fine', 'yew_bow_heavy', 'yew_bow_true',
+    'yew_crossbow', 'yew_crossbow_fine', 'yew_crossbow_heavy', 'yew_crossbow_true', 'yew_grimoire', 'yew_grimoire_fine', 'yew_grimoire_heavy', 'yew_grimoire_true', 'yew_log', 'yew_plank',
+    'yew_plume', 'yew_spellbook', 'yew_staff', 'yew_staff_fine', 'yew_staff_heavy', 'yew_staff_true', 'yew_wand', 'yew_wand_fine', 'yew_wand_heavy', 'yew_wand_true'
   ];
   c_why   constant text := 'a catalogue cut clears every pending good of a cut item, each journalled (Tyler 2026-11-29, Delete, journalled)';
   c_where constant jsonb := jsonb_build_object(
@@ -387,14 +389,14 @@ declare
     'hunt_equip_pending', 'h.item_id <> all ($1)',
     'player_key_ring', 'h.item_id <> all ($1)',
     'hero_tally_tasks', 'h.reward_item <> all ($1)',
-    'trait_pieces', 'h.base <> all ($1)'
+    'trait_pieces', 'h.base <> all ($1) and h.base <> all (array[''hearth_mold'']::text[])'
   );
   v_t text; v_w text; v_n bigint; v_cut jsonb := '{}'; v_led jsonb := '{}'; v_users uuid[] := '{}'; v_sids uuid[] := '{}';
   v_job jsonb; r record;
 begin
-  if cardinality(c_keep) <> 1625
-     or (select md5(string_agg(x, ',' order by x collate "C")) from unnest(c_keep) x) <> 'a080298d36ea52db895227c8928e07b9' then
-    raise exception 'PRECONDITION: the pending-goods block''s kept list is not the catalogue this file lands (1625 ids, digest a080298d36ea52db895227c8928e07b9)'; end if;
+  if cardinality(c_keep) <> 1650
+     or (select md5(string_agg(x, ',' order by x collate "C")) from unnest(c_keep) x) <> 'b20f4f31332e261898948d536ac8381a' then
+    raise exception 'PRECONDITION: the pending-goods block''s kept list is not the catalogue this file lands (1650 ids, digest b20f4f31332e261898948d536ac8381a)'; end if;
   -- what waits now, by place, and what this transaction has journalled under the name already (a retry in one transaction)
   for v_t, v_w in select e.key, e.value from jsonb_each_text(c_where) e loop
     if to_regclass('public.' || v_t) is null then
@@ -485,8 +487,9 @@ begin
     alter table public.hero_tally_tasks enable trigger hr_tally_task_terms;
   end if;
   -- (P6) trait_pieces: A PIECE OF A CUT BASE is deleted, worn or free
-  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) loop
-    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep)
+  --      (a Hearth Mold's base is its own, no hr_items row, so no list cuts it)
+  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) and t.base <> all (array['hearth_mold']::text[]) loop
+    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep) and t.base <> all (array['hearth_mold']::text[])
                returning t.id, t.user_id, t.found_slot, t.worn_slot, t.worn_equip_slot, t.base, t.rarity, t.traits, t.signature, t.hunt_id)
     insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
     select d.user_id, coalesce(d.worn_slot, d.found_slot), 'admin', 'bench_cut_removed', d.base, -1,
@@ -597,105 +600,107 @@ declare
     'goldenroot_seed', 'goldenroot_tea', 'goldgill', 'granary_whisker', 'grave_dust', 'graven_earth_rune', 'graven_fire_rune', 'graven_ice_rune', 'graven_poison_rune', 'graven_rupture_rune',
     'graven_water_rune', 'graver', 'gray_dewclaw', 'grayjaw_whisker', 'grayjaws_ruff', 'graypelt_cloak', 'green_rivet', 'greenfire_wand', 'hag_spade_head', 'hall_key',
     'handsaw', 'hasks_coin', 'hawthorn_sprig', 'heartgarnet_maul', 'hearth_masons_maul', 'hell_ember', 'hive_wasp_stinger', 'hobbs_crosscut', 'hobbs_salt', 'hodmans_boots',
-    'hoe', 'hollow_sigil', 'houndskin_cloak', 'hunter_necklace', 'hurlers_splinter', 'ice_cutters_boots', 'ice_shard', 'imbue_brute_edge', 'imbue_brute_ward', 'imbue_fire_edge',
-    'imbue_fire_ward', 'imbue_life_leech', 'imbue_mana_leech', 'imbue_small_brute_edge', 'imbue_small_life_leech', 'imbue_small_mana_leech', 'imbue_swarm_edge', 'iron_arrowheads', 'iron_arrows', 'iron_bar',
-    'iron_belt', 'iron_belt_fine', 'iron_belt_fitted', 'iron_belt_reinforced', 'iron_bolts', 'iron_boots', 'iron_boots_fine', 'iron_boots_fitted', 'iron_boots_reinforced', 'iron_gauntlets',
-    'iron_gauntlets_fine', 'iron_gauntlets_fitted', 'iron_gauntlets_reinforced', 'iron_hatchets', 'iron_hatchets_fine', 'iron_hatchets_heavy', 'iron_hatchets_true', 'iron_helm', 'iron_helm_fine', 'iron_helm_fitted',
-    'iron_helm_reinforced', 'iron_javelin', 'iron_javelin_fine', 'iron_javelin_heavy', 'iron_javelin_true', 'iron_ore', 'iron_platebody', 'iron_platebody_fine', 'iron_platebody_fitted', 'iron_platebody_reinforced',
-    'iron_platelegs', 'iron_platelegs_fine', 'iron_platelegs_fitted', 'iron_platelegs_reinforced', 'iron_scythe', 'iron_scythe_fine', 'iron_scythe_heavy', 'iron_scythe_true', 'iron_sword', 'iron_sword_fine',
-    'iron_sword_heavy', 'iron_sword_true', 'iron_warhammer', 'iron_warhammer_fine', 'iron_warhammer_heavy', 'iron_warhammer_true', 'iron_whetstone', 'ironbound_shield', 'jackdaw_hoard', 'jarls_rimetorc',
-    'juniper_bow', 'juniper_bow_fine', 'juniper_bow_heavy', 'juniper_bow_true', 'juniper_codex', 'juniper_crossbow', 'juniper_crossbow_fine', 'juniper_crossbow_heavy', 'juniper_crossbow_true', 'juniper_grimoire',
-    'juniper_grimoire_fine', 'juniper_grimoire_heavy', 'juniper_grimoire_true', 'juniper_staff', 'juniper_staff_fine', 'juniper_staff_heavy', 'juniper_staff_true', 'juniper_wand', 'juniper_wand_fine', 'juniper_wand_heavy',
-    'juniper_wand_true', 'kennel_tag', 'keystone', 'kiln_door_hinge', 'kindling_wand', 'kingsgrate', 'kingstooth', 'kitchen_knife', 'klappas_club', 'knotted_tails',
-    'kobold_scale', 'krells_tollgate', 'lamp_jelly', 'lamp_oil_flask', 'lamplighters_wand', 'lantern_drops', 'last_bearer_javelin', 'lazlos_maul', 'leather_belt', 'leather_belt_fine',
-    'leather_belt_fitted', 'leather_belt_reinforced', 'leather_body', 'leather_body_fine', 'leather_body_fitted', 'leather_body_reinforced', 'leather_boots', 'leather_boots_fine', 'leather_boots_fitted', 'leather_boots_reinforced',
-    'leather_gloves', 'leather_gloves_fine', 'leather_gloves_fitted', 'leather_gloves_reinforced', 'leather_helmet', 'leather_helmet_fine', 'leather_helmet_fitted', 'leather_helmet_reinforced', 'leather_pants', 'leather_pants_fine',
-    'leather_pants_fitted', 'leather_pants_reinforced', 'ledger_leaf', 'lexarch_seal', 'lich_soul', 'lime_ball', 'lime_shroud', 'lobster', 'loft_web', 'longbow',
-    'longbow_fine', 'longbow_heavy', 'longbow_true', 'lookouts_whistle', 'lychgate_crossbow', 'magic_essence', 'maple_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true',
-    'maple_crossbow', 'maple_crossbow_fine', 'maple_crossbow_heavy', 'maple_crossbow_true', 'maple_grimoire', 'maple_grimoire_fine', 'maple_grimoire_heavy', 'maple_grimoire_true', 'maple_log', 'maple_plank',
-    'maple_spellbook', 'maple_staff', 'maple_staff_fine', 'maple_staff_heavy', 'maple_staff_true', 'maple_wand', 'maple_wand_fine', 'maple_wand_heavy', 'maple_wand_true', 'marking_brush',
-    'marls_billhooks', 'marls_thorn_crown', 'maze_ticket', 'midwifes_hat', 'millwrights_mallet', 'mirewort_drops', 'mithril_arrowheads', 'mithril_arrows', 'mithril_bar', 'mithril_belt',
-    'mithril_belt_fine', 'mithril_belt_fitted', 'mithril_belt_reinforced', 'mithril_bolts', 'mithril_boots', 'mithril_boots_fine', 'mithril_boots_fitted', 'mithril_boots_reinforced', 'mithril_faced_shield', 'mithril_gauntlets',
-    'mithril_gauntlets_fine', 'mithril_gauntlets_fitted', 'mithril_gauntlets_reinforced', 'mithril_hatchets', 'mithril_hatchets_fine', 'mithril_hatchets_heavy', 'mithril_hatchets_true', 'mithril_helm', 'mithril_helm_fine', 'mithril_helm_fitted',
-    'mithril_helm_reinforced', 'mithril_javelin', 'mithril_javelin_fine', 'mithril_javelin_heavy', 'mithril_javelin_true', 'mithril_ore', 'mithril_platebody', 'mithril_platebody_fine', 'mithril_platebody_fitted', 'mithril_platebody_reinforced',
-    'mithril_platelegs', 'mithril_platelegs_fine', 'mithril_platelegs_fitted', 'mithril_platelegs_reinforced', 'mithril_scythe', 'mithril_scythe_fine', 'mithril_scythe_heavy', 'mithril_scythe_true', 'mithril_sword', 'mithril_sword_fine',
-    'mithril_sword_heavy', 'mithril_sword_true', 'mithril_temper_salts', 'mithril_warhammer', 'mithril_warhammer_fine', 'mithril_warhammer_heavy', 'mithril_warhammer_true', 'mithril_whetstone', 'moonbloom', 'moonbloom_seed',
-    'moonfish', 'mossback_cloak_defense_1', 'mossback_cloak_defense_2', 'mossback_cloak_defense_3', 'mossback_cloak_focus_1', 'mossback_cloak_focus_2', 'mossback_cloak_focus_3', 'mossback_cloak_melee_1', 'mossback_cloak_melee_2', 'mossback_cloak_melee_3',
-    'mossback_cloak_ranged_1', 'mossback_cloak_ranged_2', 'mossback_cloak_ranged_3', 'mossbacks_claw', 'mosslight_clump', 'mosslight_tendril', 'mourners_staff', 'mudlark_hook', 'nibbs_ore', 'nibbs_pickblade',
-    'night_fang', 'normal_log', 'normal_plank', 'nose_ring', 'oak_bark', 'oak_crossbow', 'oak_crossbow_fine', 'oak_crossbow_heavy', 'oak_crossbow_true', 'oak_grimoire',
-    'oak_grimoire_fine', 'oak_grimoire_heavy', 'oak_grimoire_true', 'oak_log', 'oak_plank', 'oak_practice_blade', 'oak_spellbook', 'oak_staff', 'oak_staff_fine', 'oak_staff_heavy',
-    'oak_staff_true', 'oak_wand', 'oak_wand_fine', 'oak_wand_heavy', 'oak_wand_true', 'oilskin_scarf', 'old_ash_rake', 'orchard_boar_tusk', 'orchard_keepers_crossbow', 'ox_yoke_pin',
-    'packlord_band', 'palisade_sword', 'passing_bell_hammer', 'peat_brick', 'pickaxe', 'pike_band', 'pike_ferrule', 'pikemans_tabard', 'pikeperch', 'pit_rat_tail',
-    'pit_silt', 'pitch_knot', 'pithwood', 'plague_ichor', 'plumb_line_javelin', 'porters_boots', 'potato', 'potato_seed', 'pothunters_hood', 'practice_bow',
-    'practice_club', 'practice_crossbow', 'practice_grimoire', 'practice_hatchets', 'practice_javelin', 'practice_scythe', 'practice_shield', 'practice_spellbook', 'practice_staff', 'practice_sword',
-    'practice_wand', 'priests_cord', 'prop_root', 'pumpkin', 'pumpkin_cider', 'pumpkin_seed', 'quarry_maul', 'queens_comb', 'raftwright_hatchets', 'rake_tine',
-    'rat_incisor', 'rat_kings_crown', 'rat_kings_knot', 'rat_stick', 'rat_tail', 'ratcatchers_grimoire', 'ratters_hood', 'raw_bear_meat', 'raw_wolf_meat', 'razor_claw',
-    'reek_jar', 'riftmaw_husk', 'road_carnelian', 'roast_wolf', 'rooks_moss_charm', 'rooks_whistle', 'rose_wreath', 'rowan_bow', 'rowan_bow_fine', 'rowan_bow_heavy',
-    'rowan_bow_true', 'rowan_codex', 'rowan_crossbow', 'rowan_crossbow_fine', 'rowan_crossbow_heavy', 'rowan_crossbow_true', 'rowan_grimoire', 'rowan_grimoire_fine', 'rowan_grimoire_heavy', 'rowan_grimoire_true',
-    'rowan_staff', 'rowan_staff_fine', 'rowan_staff_heavy', 'rowan_staff_true', 'rowan_wand', 'rowan_wand_fine', 'rowan_wand_heavy', 'rowan_wand_true', 'ruby', 'ruby_signet',
-    'rubyfire_studs', 'rune_arrowheads', 'rune_arrows', 'rune_bar', 'rune_belt', 'rune_belt_fine', 'rune_belt_fitted', 'rune_belt_reinforced', 'rune_blank', 'rune_bolts',
-    'rune_boots', 'rune_boots_fine', 'rune_boots_fitted', 'rune_boots_reinforced', 'rune_essence', 'rune_frag', 'rune_gauntlets', 'rune_gauntlets_fine', 'rune_gauntlets_fitted', 'rune_gauntlets_reinforced',
-    'rune_hatchets', 'rune_hatchets_fine', 'rune_hatchets_heavy', 'rune_hatchets_true', 'rune_helm', 'rune_helm_fine', 'rune_helm_fitted', 'rune_helm_reinforced', 'rune_javelin', 'rune_javelin_fine',
-    'rune_javelin_heavy', 'rune_javelin_true', 'rune_ore', 'rune_platebody', 'rune_platebody_fine', 'rune_platebody_fitted', 'rune_platebody_reinforced', 'rune_platelegs', 'rune_platelegs_fine', 'rune_platelegs_fitted',
-    'rune_platelegs_reinforced', 'rune_scythe', 'rune_scythe_fine', 'rune_scythe_heavy', 'rune_scythe_true', 'rune_sword', 'rune_sword_fine', 'rune_sword_heavy', 'rune_sword_true', 'rune_temper_salts',
-    'rune_warhammer', 'rune_warhammer_fine', 'rune_warhammer_heavy', 'rune_warhammer_true', 'rune_whetstone', 'runebound_shield', 'runewood_bow', 'runewood_bow_fine', 'runewood_bow_heavy', 'runewood_bow_true',
-    'runewood_codex', 'runewood_crossbow', 'runewood_crossbow_fine', 'runewood_crossbow_heavy', 'runewood_crossbow_true', 'runewood_grimoire', 'runewood_grimoire_fine', 'runewood_grimoire_heavy', 'runewood_grimoire_true', 'runewood_log',
-    'runewood_plank', 'runewood_staff', 'runewood_staff_fine', 'runewood_staff_heavy', 'runewood_staff_true', 'runewood_wand', 'runewood_wand_fine', 'runewood_wand_heavy', 'runewood_wand_true', 'sallows_cotton',
-    'sallows_lantern', 'samite_belt', 'samite_belt_fine', 'samite_belt_fitted', 'samite_belt_reinforced', 'samite_body', 'samite_body_fine', 'samite_body_fitted', 'samite_body_reinforced', 'samite_boots',
-    'samite_boots_fine', 'samite_boots_fitted', 'samite_boots_reinforced', 'samite_cloak', 'samite_gloves', 'samite_gloves_fine', 'samite_gloves_fitted', 'samite_gloves_reinforced', 'samite_helmet', 'samite_helmet_fine',
-    'samite_helmet_fitted', 'samite_helmet_reinforced', 'samite_pants', 'samite_pants_fine', 'samite_pants_fitted', 'samite_pants_reinforced', 'scholar_belt', 'scholar_belt_fine', 'scholar_belt_fitted', 'scholar_belt_reinforced',
-    'scholar_body', 'scholar_body_fine', 'scholar_body_fitted', 'scholar_body_reinforced', 'scholar_boots', 'scholar_boots_fine', 'scholar_boots_fitted', 'scholar_boots_reinforced', 'scholar_gloves', 'scholar_gloves_fine',
-    'scholar_gloves_fitted', 'scholar_gloves_reinforced', 'scholar_helmet', 'scholar_helmet_fine', 'scholar_helmet_fitted', 'scholar_helmet_reinforced', 'scholar_pants', 'scholar_pants_fine', 'scholar_pants_fitted', 'scholar_pants_reinforced',
-    'scored_earth_rune', 'scored_fire_rune', 'scored_ice_rune', 'scored_poison_rune', 'scored_rupture_rune', 'scored_water_rune', 'scribes_slippers', 'seam_jasper', 'seam_jasper_band', 'sergeant_spur',
-    'sewermans_boots', 'sextons_wand', 'shadow_pelt', 'shadow_thread', 'shadowsilk_cape', 'shark', 'shortbow', 'shrimp', 'shroud_pin', 'sickle_ring',
-    'silk_thread', 'sir_yews_sword', 'skulkers_shiv', 'slag_core', 'slag_glass', 'slagheart_core', 'sleet_ball', 'slime_gel', 'sluice_crust', 'small_fang',
-    'smelters_ring', 'smelters_tongs', 'smithing_hammer', 'smolder_coal', 'smolders_poker', 'snakeskin_belt', 'snakeskin_belt_fine', 'snakeskin_belt_fitted', 'snakeskin_belt_reinforced', 'snakeskin_body',
-    'snakeskin_body_fine', 'snakeskin_body_fitted', 'snakeskin_body_reinforced', 'snakeskin_boots', 'snakeskin_boots_fine', 'snakeskin_boots_fitted', 'snakeskin_boots_reinforced', 'snakeskin_gloves', 'snakeskin_gloves_fine', 'snakeskin_gloves_fitted',
-    'snakeskin_gloves_reinforced', 'snakeskin_helmet', 'snakeskin_helmet_fine', 'snakeskin_helmet_fitted', 'snakeskin_helmet_reinforced', 'snakeskin_pants', 'snakeskin_pants_fine', 'snakeskin_pants_fitted', 'snakeskin_pants_reinforced', 'snare_wire',
-    'soapboilers_boots', 'soldiers_badge', 'soot_knot', 'sootbound_grimoire', 'sorcerer_belt', 'sorcerer_belt_fine', 'sorcerer_belt_fitted', 'sorcerer_belt_reinforced', 'sorcerer_body', 'sorcerer_body_fine',
-    'sorcerer_body_fitted', 'sorcerer_body_reinforced', 'sorcerer_boots', 'sorcerer_boots_fine', 'sorcerer_boots_fitted', 'sorcerer_boots_reinforced', 'sorcerer_gloves', 'sorcerer_gloves_fine', 'sorcerer_gloves_fitted', 'sorcerer_gloves_reinforced',
-    'sorcerer_helmet', 'sorcerer_helmet_fine', 'sorcerer_helmet_fitted', 'sorcerer_helmet_reinforced', 'sorcerer_pants', 'sorcerer_pants_fine', 'sorcerer_pants_fitted', 'sorcerer_pants_reinforced', 'sowers_apron', 'sowers_bag',
-    'spellstone_ring', 'spider_eye', 'spidereye_studs', 'spidersilk_choker', 'spitter_seed', 'split_rosehip', 'spore_sac', 'steel_arrowheads', 'steel_arrows', 'steel_bar',
-    'steel_belt', 'steel_belt_fine', 'steel_belt_fitted', 'steel_belt_reinforced', 'steel_bolts', 'steel_boots', 'steel_boots_fine', 'steel_boots_fitted', 'steel_boots_reinforced', 'steel_gauntlets',
-    'steel_gauntlets_fine', 'steel_gauntlets_fitted', 'steel_gauntlets_reinforced', 'steel_hatchets', 'steel_hatchets_fine', 'steel_hatchets_heavy', 'steel_hatchets_true', 'steel_helm', 'steel_helm_fine', 'steel_helm_fitted',
-    'steel_helm_reinforced', 'steel_javelin', 'steel_javelin_fine', 'steel_javelin_heavy', 'steel_javelin_true', 'steel_platebody', 'steel_platebody_fine', 'steel_platebody_fitted', 'steel_platebody_reinforced', 'steel_platelegs',
-    'steel_platelegs_fine', 'steel_platelegs_fitted', 'steel_platelegs_reinforced', 'steel_scythe', 'steel_scythe_fine', 'steel_scythe_heavy', 'steel_scythe_true', 'steel_sword', 'steel_sword_fine', 'steel_sword_heavy',
-    'steel_sword_true', 'steel_warhammer', 'steel_warhammer_fine', 'steel_warhammer_heavy', 'steel_warhammer_true', 'steel_whetstone', 'steelgrate', 'steeplejacks_bow', 'sticky_core', 'stone_chisel',
-    'stone_maul', 'studded_belt', 'studded_belt_fine', 'studded_belt_fitted', 'studded_belt_reinforced', 'studded_body', 'studded_body_fine', 'studded_body_fitted', 'studded_body_reinforced', 'studded_boots',
-    'studded_boots_fine', 'studded_boots_fitted', 'studded_boots_reinforced', 'studded_gloves', 'studded_gloves_fine', 'studded_gloves_fitted', 'studded_gloves_reinforced', 'studded_helmet', 'studded_helmet_fine', 'studded_helmet_fitted',
-    'studded_helmet_reinforced', 'studded_pants', 'studded_pants_fine', 'studded_pants_fitted', 'studded_pants_reinforced', 'sump_membrane', 'swarm_heart', 'sweeps_coat_bundle', 'swordfish', 'tanners_boots',
-    'temper_salts', 'thatchers_scythe', 'tidecallers_pearl', 'tinkers_kettle', 'toll_token', 'tollkeepers_sword', 'tomato', 'tomato_juice', 'tomato_seed', 'tool_haft',
-    'torn_company_badge', 'tower_cinders', 'tower_key_bronze', 'tower_key_gold', 'tower_key_platinum', 'tower_key_silver', 'training_bow_12h', 'training_bow_12h_bound', 'training_bow_24h', 'training_bow_24h_bound',
-    'training_shield_12h', 'training_shield_12h_bound', 'training_shield_24h', 'training_shield_24h_bound', 'training_sword_12h', 'training_sword_12h_bound', 'training_sword_24h', 'training_sword_24h_bound', 'training_wand_12h', 'training_wand_12h_bound',
-    'training_wand_24h', 'training_wand_24h_bound', 'traveler_cape', 'troll_hide', 'trout', 'turnip', 'turnip_juice', 'turnip_seed', 'tusker_charm', 'urn_shard',
-    'vamp_dust', 'vault_cutters_helm', 'venom_sac', 'verdigris_cake', 'verdite_blade', 'verdite_helm', 'verdite_platebody', 'verdite_platelegs', 'vigil_bow', 'void_censer',
-    'void_chitin', 'void_essence', 'voidwoven_sigil', 'war_crown', 'warband_bulwark', 'warboss_standard', 'warden_seal', 'warlock_belt', 'warlock_belt_fine', 'warlock_belt_fitted',
-    'warlock_belt_reinforced', 'warlock_body', 'warlock_body_fine', 'warlock_body_fitted', 'warlock_body_reinforced', 'warlock_boots', 'warlock_boots_fine', 'warlock_boots_fitted', 'warlock_boots_reinforced', 'warlock_gloves',
-    'warlock_gloves_fine', 'warlock_gloves_fitted', 'warlock_gloves_reinforced', 'warlock_helmet', 'warlock_helmet_fine', 'warlock_helmet_fitted', 'warlock_helmet_reinforced', 'warlock_pants', 'warlock_pants_fine', 'warlock_pants_fitted',
-    'warlock_pants_reinforced', 'warlord_badge', 'warlords_torc', 'warrant_seal', 'washerwomans_slippers', 'wasp_sting', 'watchknight_belt', 'watchknight_body', 'watchknight_boots', 'watchknight_gloves',
-    'watchknight_helmet', 'watchknight_pants', 'waterlogged_key_bronze', 'waterlogged_key_gold', 'waterlogged_key_platinum', 'waterlogged_key_silver', 'weir_scythe', 'well_wardens_grimoire', 'westwood_hatchets', 'wheat',
-    'wheat_seed', 'whelp_milk_tooth', 'willow_crossbow', 'willow_crossbow_fine', 'willow_crossbow_heavy', 'willow_crossbow_true', 'willow_grimoire', 'willow_grimoire_fine', 'willow_grimoire_heavy', 'willow_grimoire_true',
-    'willow_log', 'willow_longbow', 'willow_longbow_fine', 'willow_longbow_heavy', 'willow_longbow_true', 'willow_plank', 'willow_spellbook', 'willow_staff', 'willow_staff_fine', 'willow_staff_heavy',
-    'willow_staff_true', 'willow_wand', 'willow_wand_fine', 'willow_wand_heavy', 'willow_wand_true', 'wisp_glass', 'wolf_pelt', 'wolfbone_torc', 'wolfram_bar', 'wolfram_belt',
-    'wolfram_belt_fine', 'wolfram_belt_fitted', 'wolfram_belt_reinforced', 'wolfram_boots', 'wolfram_boots_fine', 'wolfram_boots_fitted', 'wolfram_boots_reinforced', 'wolfram_earrings', 'wolfram_gauntlets', 'wolfram_gauntlets_fine',
-    'wolfram_gauntlets_fitted', 'wolfram_gauntlets_reinforced', 'wolfram_hatchets', 'wolfram_hatchets_fine', 'wolfram_hatchets_heavy', 'wolfram_hatchets_true', 'wolfram_helm', 'wolfram_helm_fine', 'wolfram_helm_fitted', 'wolfram_helm_reinforced',
-    'wolfram_javelin', 'wolfram_javelin_fine', 'wolfram_javelin_heavy', 'wolfram_javelin_true', 'wolfram_necklace', 'wolfram_ore', 'wolfram_platebody', 'wolfram_platebody_fine', 'wolfram_platebody_fitted', 'wolfram_platebody_reinforced',
-    'wolfram_platelegs', 'wolfram_platelegs_fine', 'wolfram_platelegs_fitted', 'wolfram_platelegs_reinforced', 'wolfram_ring', 'wolfram_scythe', 'wolfram_scythe_fine', 'wolfram_scythe_heavy', 'wolfram_scythe_true', 'wolfram_shield',
-    'wolfram_sword', 'wolfram_sword_fine', 'wolfram_sword_heavy', 'wolfram_sword_true', 'wolfram_temper_salts', 'wolfram_warhammer', 'wolfram_warhammer_fine', 'wolfram_warhammer_heavy', 'wolfram_warhammer_true', 'woodcutters_axe',
-    'woodwards_hood', 'woolen_cloak', 'worldroot_seed', 'wraith_veil', 'wraithglass_drops', 'wyrm_gilding', 'wyrmgilt_mantle', 'wyvernhide_belt', 'wyvernhide_belt_fine', 'wyvernhide_belt_fitted',
-    'wyvernhide_belt_reinforced', 'wyvernhide_body', 'wyvernhide_body_fine', 'wyvernhide_body_fitted', 'wyvernhide_body_reinforced', 'wyvernhide_boots', 'wyvernhide_boots_fine', 'wyvernhide_boots_fitted', 'wyvernhide_boots_reinforced', 'wyvernhide_gloves',
-    'wyvernhide_gloves_fine', 'wyvernhide_gloves_fitted', 'wyvernhide_gloves_reinforced', 'wyvernhide_helmet', 'wyvernhide_helmet_fine', 'wyvernhide_helmet_fitted', 'wyvernhide_helmet_reinforced', 'wyvernhide_pants', 'wyvernhide_pants_fine', 'wyvernhide_pants_fitted',
-    'wyvernhide_pants_reinforced', 'yew_bow', 'yew_bow_fine', 'yew_bow_heavy', 'yew_bow_true', 'yew_crossbow', 'yew_crossbow_fine', 'yew_crossbow_heavy', 'yew_crossbow_true', 'yew_grimoire',
-    'yew_grimoire_fine', 'yew_grimoire_heavy', 'yew_grimoire_true', 'yew_log', 'yew_plank', 'yew_plume', 'yew_spellbook', 'yew_staff', 'yew_staff_fine', 'yew_staff_heavy',
-    'yew_staff_true', 'yew_wand', 'yew_wand_fine', 'yew_wand_heavy', 'yew_wand_true'
+    'hoe', 'hollow_sigil', 'houndskin_cloak', 'hunter_necklace', 'hurlers_splinter', 'ice_cutters_boots', 'ice_shard', 'imbue_brute_edge', 'imbue_brute_ward', 'imbue_elemental_slayer_1',
+    'imbue_elemental_slayer_2', 'imbue_elemental_slayer_3', 'imbue_fire_edge', 'imbue_fire_ward', 'imbue_fire_ward_1', 'imbue_fire_ward_2', 'imbue_full_belly_1', 'imbue_full_belly_2', 'imbue_full_belly_3', 'imbue_human_slayer_1',
+    'imbue_human_slayer_2', 'imbue_human_slayer_3', 'imbue_iron_ward_1', 'imbue_iron_ward_2', 'imbue_iron_ward_3', 'imbue_life_leech', 'imbue_life_leech_1', 'imbue_life_leech_2', 'imbue_life_leech_3', 'imbue_mana_leech',
+    'imbue_might_1', 'imbue_might_2', 'imbue_might_3', 'imbue_small_brute_edge', 'imbue_small_life_leech', 'imbue_small_mana_leech', 'imbue_swarm_edge', 'imbue_thrift_1', 'imbue_thrift_2', 'imbue_thrift_3',
+    'imbue_undead_slayer_2', 'imbue_undead_slayer_3', 'iron_arrowheads', 'iron_arrows', 'iron_bar', 'iron_belt', 'iron_belt_fine', 'iron_belt_fitted', 'iron_belt_reinforced', 'iron_bolts',
+    'iron_boots', 'iron_boots_fine', 'iron_boots_fitted', 'iron_boots_reinforced', 'iron_gauntlets', 'iron_gauntlets_fine', 'iron_gauntlets_fitted', 'iron_gauntlets_reinforced', 'iron_hatchets', 'iron_hatchets_fine',
+    'iron_hatchets_heavy', 'iron_hatchets_true', 'iron_helm', 'iron_helm_fine', 'iron_helm_fitted', 'iron_helm_reinforced', 'iron_javelin', 'iron_javelin_fine', 'iron_javelin_heavy', 'iron_javelin_true',
+    'iron_ore', 'iron_platebody', 'iron_platebody_fine', 'iron_platebody_fitted', 'iron_platebody_reinforced', 'iron_platelegs', 'iron_platelegs_fine', 'iron_platelegs_fitted', 'iron_platelegs_reinforced', 'iron_scythe',
+    'iron_scythe_fine', 'iron_scythe_heavy', 'iron_scythe_true', 'iron_sword', 'iron_sword_fine', 'iron_sword_heavy', 'iron_sword_true', 'iron_warhammer', 'iron_warhammer_fine', 'iron_warhammer_heavy',
+    'iron_warhammer_true', 'iron_whetstone', 'ironbound_shield', 'jackdaw_hoard', 'jarls_rimetorc', 'juniper_bow', 'juniper_bow_fine', 'juniper_bow_heavy', 'juniper_bow_true', 'juniper_codex',
+    'juniper_crossbow', 'juniper_crossbow_fine', 'juniper_crossbow_heavy', 'juniper_crossbow_true', 'juniper_grimoire', 'juniper_grimoire_fine', 'juniper_grimoire_heavy', 'juniper_grimoire_true', 'juniper_staff', 'juniper_staff_fine',
+    'juniper_staff_heavy', 'juniper_staff_true', 'juniper_wand', 'juniper_wand_fine', 'juniper_wand_heavy', 'juniper_wand_true', 'kennel_tag', 'keystone', 'kiln_door_hinge', 'kindling_wand',
+    'kingsgrate', 'kingstooth', 'kitchen_knife', 'klappas_club', 'knotted_tails', 'kobold_scale', 'krells_tollgate', 'lamp_jelly', 'lamp_oil_flask', 'lamplighters_wand',
+    'lantern_drops', 'last_bearer_javelin', 'lazlos_maul', 'leather_belt', 'leather_belt_fine', 'leather_belt_fitted', 'leather_belt_reinforced', 'leather_body', 'leather_body_fine', 'leather_body_fitted',
+    'leather_body_reinforced', 'leather_boots', 'leather_boots_fine', 'leather_boots_fitted', 'leather_boots_reinforced', 'leather_gloves', 'leather_gloves_fine', 'leather_gloves_fitted', 'leather_gloves_reinforced', 'leather_helmet',
+    'leather_helmet_fine', 'leather_helmet_fitted', 'leather_helmet_reinforced', 'leather_pants', 'leather_pants_fine', 'leather_pants_fitted', 'leather_pants_reinforced', 'ledger_leaf', 'lexarch_seal', 'lich_soul',
+    'lime_ball', 'lime_shroud', 'lobster', 'loft_web', 'longbow', 'longbow_fine', 'longbow_heavy', 'longbow_true', 'lookouts_whistle', 'lychgate_crossbow',
+    'magic_essence', 'maple_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true', 'maple_crossbow', 'maple_crossbow_fine', 'maple_crossbow_heavy', 'maple_crossbow_true', 'maple_grimoire',
+    'maple_grimoire_fine', 'maple_grimoire_heavy', 'maple_grimoire_true', 'maple_log', 'maple_plank', 'maple_spellbook', 'maple_staff', 'maple_staff_fine', 'maple_staff_heavy', 'maple_staff_true',
+    'maple_wand', 'maple_wand_fine', 'maple_wand_heavy', 'maple_wand_true', 'marking_brush', 'marls_billhooks', 'marls_thorn_crown', 'maze_ticket', 'midwifes_hat', 'millwrights_mallet',
+    'mirewort_drops', 'mithril_arrowheads', 'mithril_arrows', 'mithril_bar', 'mithril_belt', 'mithril_belt_fine', 'mithril_belt_fitted', 'mithril_belt_reinforced', 'mithril_bolts', 'mithril_boots',
+    'mithril_boots_fine', 'mithril_boots_fitted', 'mithril_boots_reinforced', 'mithril_faced_shield', 'mithril_gauntlets', 'mithril_gauntlets_fine', 'mithril_gauntlets_fitted', 'mithril_gauntlets_reinforced', 'mithril_hatchets', 'mithril_hatchets_fine',
+    'mithril_hatchets_heavy', 'mithril_hatchets_true', 'mithril_helm', 'mithril_helm_fine', 'mithril_helm_fitted', 'mithril_helm_reinforced', 'mithril_javelin', 'mithril_javelin_fine', 'mithril_javelin_heavy', 'mithril_javelin_true',
+    'mithril_ore', 'mithril_platebody', 'mithril_platebody_fine', 'mithril_platebody_fitted', 'mithril_platebody_reinforced', 'mithril_platelegs', 'mithril_platelegs_fine', 'mithril_platelegs_fitted', 'mithril_platelegs_reinforced', 'mithril_scythe',
+    'mithril_scythe_fine', 'mithril_scythe_heavy', 'mithril_scythe_true', 'mithril_sword', 'mithril_sword_fine', 'mithril_sword_heavy', 'mithril_sword_true', 'mithril_temper_salts', 'mithril_warhammer', 'mithril_warhammer_fine',
+    'mithril_warhammer_heavy', 'mithril_warhammer_true', 'mithril_whetstone', 'moonbloom', 'moonbloom_seed', 'moonfish', 'mossback_cloak_defense_1', 'mossback_cloak_defense_2', 'mossback_cloak_defense_3', 'mossback_cloak_focus_1',
+    'mossback_cloak_focus_2', 'mossback_cloak_focus_3', 'mossback_cloak_melee_1', 'mossback_cloak_melee_2', 'mossback_cloak_melee_3', 'mossback_cloak_ranged_1', 'mossback_cloak_ranged_2', 'mossback_cloak_ranged_3', 'mossbacks_claw', 'mosslight_clump',
+    'mosslight_tendril', 'mourners_staff', 'mudlark_hook', 'nibbs_ore', 'nibbs_pickblade', 'night_fang', 'normal_log', 'normal_plank', 'nose_ring', 'oak_bark',
+    'oak_crossbow', 'oak_crossbow_fine', 'oak_crossbow_heavy', 'oak_crossbow_true', 'oak_grimoire', 'oak_grimoire_fine', 'oak_grimoire_heavy', 'oak_grimoire_true', 'oak_log', 'oak_plank',
+    'oak_practice_blade', 'oak_spellbook', 'oak_staff', 'oak_staff_fine', 'oak_staff_heavy', 'oak_staff_true', 'oak_wand', 'oak_wand_fine', 'oak_wand_heavy', 'oak_wand_true',
+    'oilskin_scarf', 'old_ash_rake', 'orchard_boar_tusk', 'orchard_keepers_crossbow', 'ox_yoke_pin', 'packlord_band', 'palisade_sword', 'passing_bell_hammer', 'peat_brick', 'pickaxe',
+    'pike_band', 'pike_ferrule', 'pikemans_tabard', 'pikeperch', 'pit_rat_tail', 'pit_silt', 'pitch_knot', 'pithwood', 'plague_ichor', 'plumb_line_javelin',
+    'porters_boots', 'potato', 'potato_seed', 'pothunters_hood', 'practice_bow', 'practice_club', 'practice_crossbow', 'practice_grimoire', 'practice_hatchets', 'practice_javelin',
+    'practice_scythe', 'practice_shield', 'practice_spellbook', 'practice_staff', 'practice_sword', 'practice_wand', 'priests_cord', 'prop_root', 'pumpkin', 'pumpkin_cider',
+    'pumpkin_seed', 'quarry_maul', 'queens_comb', 'raftwright_hatchets', 'rake_tine', 'rat_incisor', 'rat_kings_crown', 'rat_kings_knot', 'rat_stick', 'rat_tail',
+    'ratcatchers_grimoire', 'ratters_hood', 'raw_bear_meat', 'raw_wolf_meat', 'razor_claw', 'reek_jar', 'riftmaw_husk', 'road_carnelian', 'roast_wolf', 'rooks_moss_charm',
+    'rooks_whistle', 'rose_wreath', 'rowan_bow', 'rowan_bow_fine', 'rowan_bow_heavy', 'rowan_bow_true', 'rowan_codex', 'rowan_crossbow', 'rowan_crossbow_fine', 'rowan_crossbow_heavy',
+    'rowan_crossbow_true', 'rowan_grimoire', 'rowan_grimoire_fine', 'rowan_grimoire_heavy', 'rowan_grimoire_true', 'rowan_staff', 'rowan_staff_fine', 'rowan_staff_heavy', 'rowan_staff_true', 'rowan_wand',
+    'rowan_wand_fine', 'rowan_wand_heavy', 'rowan_wand_true', 'ruby', 'ruby_signet', 'rubyfire_studs', 'rune_arrowheads', 'rune_arrows', 'rune_bar', 'rune_belt',
+    'rune_belt_fine', 'rune_belt_fitted', 'rune_belt_reinforced', 'rune_blank', 'rune_bolts', 'rune_boots', 'rune_boots_fine', 'rune_boots_fitted', 'rune_boots_reinforced', 'rune_essence',
+    'rune_frag', 'rune_gauntlets', 'rune_gauntlets_fine', 'rune_gauntlets_fitted', 'rune_gauntlets_reinforced', 'rune_hatchets', 'rune_hatchets_fine', 'rune_hatchets_heavy', 'rune_hatchets_true', 'rune_helm',
+    'rune_helm_fine', 'rune_helm_fitted', 'rune_helm_reinforced', 'rune_javelin', 'rune_javelin_fine', 'rune_javelin_heavy', 'rune_javelin_true', 'rune_ore', 'rune_platebody', 'rune_platebody_fine',
+    'rune_platebody_fitted', 'rune_platebody_reinforced', 'rune_platelegs', 'rune_platelegs_fine', 'rune_platelegs_fitted', 'rune_platelegs_reinforced', 'rune_scythe', 'rune_scythe_fine', 'rune_scythe_heavy', 'rune_scythe_true',
+    'rune_sword', 'rune_sword_fine', 'rune_sword_heavy', 'rune_sword_true', 'rune_temper_salts', 'rune_warhammer', 'rune_warhammer_fine', 'rune_warhammer_heavy', 'rune_warhammer_true', 'rune_whetstone',
+    'runebound_shield', 'runewood_bow', 'runewood_bow_fine', 'runewood_bow_heavy', 'runewood_bow_true', 'runewood_codex', 'runewood_crossbow', 'runewood_crossbow_fine', 'runewood_crossbow_heavy', 'runewood_crossbow_true',
+    'runewood_grimoire', 'runewood_grimoire_fine', 'runewood_grimoire_heavy', 'runewood_grimoire_true', 'runewood_log', 'runewood_plank', 'runewood_staff', 'runewood_staff_fine', 'runewood_staff_heavy', 'runewood_staff_true',
+    'runewood_wand', 'runewood_wand_fine', 'runewood_wand_heavy', 'runewood_wand_true', 'sallows_cotton', 'sallows_lantern', 'samite_belt', 'samite_belt_fine', 'samite_belt_fitted', 'samite_belt_reinforced',
+    'samite_body', 'samite_body_fine', 'samite_body_fitted', 'samite_body_reinforced', 'samite_boots', 'samite_boots_fine', 'samite_boots_fitted', 'samite_boots_reinforced', 'samite_cloak', 'samite_gloves',
+    'samite_gloves_fine', 'samite_gloves_fitted', 'samite_gloves_reinforced', 'samite_helmet', 'samite_helmet_fine', 'samite_helmet_fitted', 'samite_helmet_reinforced', 'samite_pants', 'samite_pants_fine', 'samite_pants_fitted',
+    'samite_pants_reinforced', 'scholar_belt', 'scholar_belt_fine', 'scholar_belt_fitted', 'scholar_belt_reinforced', 'scholar_body', 'scholar_body_fine', 'scholar_body_fitted', 'scholar_body_reinforced', 'scholar_boots',
+    'scholar_boots_fine', 'scholar_boots_fitted', 'scholar_boots_reinforced', 'scholar_gloves', 'scholar_gloves_fine', 'scholar_gloves_fitted', 'scholar_gloves_reinforced', 'scholar_helmet', 'scholar_helmet_fine', 'scholar_helmet_fitted',
+    'scholar_helmet_reinforced', 'scholar_pants', 'scholar_pants_fine', 'scholar_pants_fitted', 'scholar_pants_reinforced', 'scored_earth_rune', 'scored_fire_rune', 'scored_ice_rune', 'scored_poison_rune', 'scored_rupture_rune',
+    'scored_water_rune', 'scribes_slippers', 'seam_jasper', 'seam_jasper_band', 'sergeant_spur', 'sewermans_boots', 'sextons_wand', 'shadow_pelt', 'shadow_thread', 'shadowsilk_cape',
+    'shark', 'shortbow', 'shrimp', 'shroud_pin', 'sickle_ring', 'silk_thread', 'sir_yews_sword', 'skulkers_shiv', 'slag_core', 'slag_glass',
+    'slagheart_core', 'sleet_ball', 'slime_gel', 'sluice_crust', 'small_fang', 'smelters_ring', 'smelters_tongs', 'smithing_hammer', 'smolder_coal', 'smolders_poker',
+    'snakeskin_belt', 'snakeskin_belt_fine', 'snakeskin_belt_fitted', 'snakeskin_belt_reinforced', 'snakeskin_body', 'snakeskin_body_fine', 'snakeskin_body_fitted', 'snakeskin_body_reinforced', 'snakeskin_boots', 'snakeskin_boots_fine',
+    'snakeskin_boots_fitted', 'snakeskin_boots_reinforced', 'snakeskin_gloves', 'snakeskin_gloves_fine', 'snakeskin_gloves_fitted', 'snakeskin_gloves_reinforced', 'snakeskin_helmet', 'snakeskin_helmet_fine', 'snakeskin_helmet_fitted', 'snakeskin_helmet_reinforced',
+    'snakeskin_pants', 'snakeskin_pants_fine', 'snakeskin_pants_fitted', 'snakeskin_pants_reinforced', 'snare_wire', 'soapboilers_boots', 'soldiers_badge', 'soot_knot', 'sootbound_grimoire', 'sorcerer_belt',
+    'sorcerer_belt_fine', 'sorcerer_belt_fitted', 'sorcerer_belt_reinforced', 'sorcerer_body', 'sorcerer_body_fine', 'sorcerer_body_fitted', 'sorcerer_body_reinforced', 'sorcerer_boots', 'sorcerer_boots_fine', 'sorcerer_boots_fitted',
+    'sorcerer_boots_reinforced', 'sorcerer_gloves', 'sorcerer_gloves_fine', 'sorcerer_gloves_fitted', 'sorcerer_gloves_reinforced', 'sorcerer_helmet', 'sorcerer_helmet_fine', 'sorcerer_helmet_fitted', 'sorcerer_helmet_reinforced', 'sorcerer_pants',
+    'sorcerer_pants_fine', 'sorcerer_pants_fitted', 'sorcerer_pants_reinforced', 'sowers_apron', 'sowers_bag', 'spellstone_ring', 'spider_eye', 'spidereye_studs', 'spidersilk_choker', 'spitter_seed',
+    'split_rosehip', 'spore_sac', 'steel_arrowheads', 'steel_arrows', 'steel_bar', 'steel_belt', 'steel_belt_fine', 'steel_belt_fitted', 'steel_belt_reinforced', 'steel_bolts',
+    'steel_boots', 'steel_boots_fine', 'steel_boots_fitted', 'steel_boots_reinforced', 'steel_gauntlets', 'steel_gauntlets_fine', 'steel_gauntlets_fitted', 'steel_gauntlets_reinforced', 'steel_hatchets', 'steel_hatchets_fine',
+    'steel_hatchets_heavy', 'steel_hatchets_true', 'steel_helm', 'steel_helm_fine', 'steel_helm_fitted', 'steel_helm_reinforced', 'steel_javelin', 'steel_javelin_fine', 'steel_javelin_heavy', 'steel_javelin_true',
+    'steel_platebody', 'steel_platebody_fine', 'steel_platebody_fitted', 'steel_platebody_reinforced', 'steel_platelegs', 'steel_platelegs_fine', 'steel_platelegs_fitted', 'steel_platelegs_reinforced', 'steel_scythe', 'steel_scythe_fine',
+    'steel_scythe_heavy', 'steel_scythe_true', 'steel_sword', 'steel_sword_fine', 'steel_sword_heavy', 'steel_sword_true', 'steel_warhammer', 'steel_warhammer_fine', 'steel_warhammer_heavy', 'steel_warhammer_true',
+    'steel_whetstone', 'steelgrate', 'steeplejacks_bow', 'sticky_core', 'stone_chisel', 'stone_maul', 'studded_belt', 'studded_belt_fine', 'studded_belt_fitted', 'studded_belt_reinforced',
+    'studded_body', 'studded_body_fine', 'studded_body_fitted', 'studded_body_reinforced', 'studded_boots', 'studded_boots_fine', 'studded_boots_fitted', 'studded_boots_reinforced', 'studded_gloves', 'studded_gloves_fine',
+    'studded_gloves_fitted', 'studded_gloves_reinforced', 'studded_helmet', 'studded_helmet_fine', 'studded_helmet_fitted', 'studded_helmet_reinforced', 'studded_pants', 'studded_pants_fine', 'studded_pants_fitted', 'studded_pants_reinforced',
+    'sump_membrane', 'swarm_heart', 'sweeps_coat_bundle', 'swordfish', 'tanners_boots', 'temper_salts', 'thatchers_scythe', 'tidecallers_pearl', 'tinkers_kettle', 'toll_token',
+    'tollkeepers_sword', 'tomato', 'tomato_juice', 'tomato_seed', 'tool_haft', 'torn_company_badge', 'tower_cinders', 'tower_key_bronze', 'tower_key_gold', 'tower_key_platinum',
+    'tower_key_silver', 'training_bow_12h', 'training_bow_12h_bound', 'training_bow_24h', 'training_bow_24h_bound', 'training_shield_12h', 'training_shield_12h_bound', 'training_shield_24h', 'training_shield_24h_bound', 'training_sword_12h',
+    'training_sword_12h_bound', 'training_sword_24h', 'training_sword_24h_bound', 'training_wand_12h', 'training_wand_12h_bound', 'training_wand_24h', 'training_wand_24h_bound', 'traveler_cape', 'troll_hide', 'trout',
+    'turnip', 'turnip_juice', 'turnip_seed', 'tusker_charm', 'urn_shard', 'vamp_dust', 'vault_cutters_helm', 'venom_sac', 'verdigris_cake', 'verdite_blade',
+    'verdite_helm', 'verdite_platebody', 'verdite_platelegs', 'vigil_bow', 'void_censer', 'void_chitin', 'void_essence', 'voidwoven_sigil', 'war_crown', 'warband_bulwark',
+    'warboss_standard', 'warden_seal', 'warlock_belt', 'warlock_belt_fine', 'warlock_belt_fitted', 'warlock_belt_reinforced', 'warlock_body', 'warlock_body_fine', 'warlock_body_fitted', 'warlock_body_reinforced',
+    'warlock_boots', 'warlock_boots_fine', 'warlock_boots_fitted', 'warlock_boots_reinforced', 'warlock_gloves', 'warlock_gloves_fine', 'warlock_gloves_fitted', 'warlock_gloves_reinforced', 'warlock_helmet', 'warlock_helmet_fine',
+    'warlock_helmet_fitted', 'warlock_helmet_reinforced', 'warlock_pants', 'warlock_pants_fine', 'warlock_pants_fitted', 'warlock_pants_reinforced', 'warlord_badge', 'warlords_torc', 'warrant_seal', 'washerwomans_slippers',
+    'wasp_sting', 'watchknight_belt', 'watchknight_body', 'watchknight_boots', 'watchknight_gloves', 'watchknight_helmet', 'watchknight_pants', 'waterlogged_key_bronze', 'waterlogged_key_gold', 'waterlogged_key_platinum',
+    'waterlogged_key_silver', 'weir_scythe', 'well_wardens_grimoire', 'westwood_hatchets', 'wheat', 'wheat_seed', 'whelp_milk_tooth', 'willow_crossbow', 'willow_crossbow_fine', 'willow_crossbow_heavy',
+    'willow_crossbow_true', 'willow_grimoire', 'willow_grimoire_fine', 'willow_grimoire_heavy', 'willow_grimoire_true', 'willow_log', 'willow_longbow', 'willow_longbow_fine', 'willow_longbow_heavy', 'willow_longbow_true',
+    'willow_plank', 'willow_spellbook', 'willow_staff', 'willow_staff_fine', 'willow_staff_heavy', 'willow_staff_true', 'willow_wand', 'willow_wand_fine', 'willow_wand_heavy', 'willow_wand_true',
+    'wisp_glass', 'wolf_pelt', 'wolfbone_torc', 'wolfram_bar', 'wolfram_belt', 'wolfram_belt_fine', 'wolfram_belt_fitted', 'wolfram_belt_reinforced', 'wolfram_boots', 'wolfram_boots_fine',
+    'wolfram_boots_fitted', 'wolfram_boots_reinforced', 'wolfram_earrings', 'wolfram_gauntlets', 'wolfram_gauntlets_fine', 'wolfram_gauntlets_fitted', 'wolfram_gauntlets_reinforced', 'wolfram_hatchets', 'wolfram_hatchets_fine', 'wolfram_hatchets_heavy',
+    'wolfram_hatchets_true', 'wolfram_helm', 'wolfram_helm_fine', 'wolfram_helm_fitted', 'wolfram_helm_reinforced', 'wolfram_javelin', 'wolfram_javelin_fine', 'wolfram_javelin_heavy', 'wolfram_javelin_true', 'wolfram_necklace',
+    'wolfram_ore', 'wolfram_platebody', 'wolfram_platebody_fine', 'wolfram_platebody_fitted', 'wolfram_platebody_reinforced', 'wolfram_platelegs', 'wolfram_platelegs_fine', 'wolfram_platelegs_fitted', 'wolfram_platelegs_reinforced', 'wolfram_ring',
+    'wolfram_scythe', 'wolfram_scythe_fine', 'wolfram_scythe_heavy', 'wolfram_scythe_true', 'wolfram_shield', 'wolfram_sword', 'wolfram_sword_fine', 'wolfram_sword_heavy', 'wolfram_sword_true', 'wolfram_temper_salts',
+    'wolfram_warhammer', 'wolfram_warhammer_fine', 'wolfram_warhammer_heavy', 'wolfram_warhammer_true', 'woodcutters_axe', 'woodwards_hood', 'woolen_cloak', 'worldroot_seed', 'wraith_veil', 'wraithglass_drops',
+    'wyrm_gilding', 'wyrmgilt_mantle', 'wyvernhide_belt', 'wyvernhide_belt_fine', 'wyvernhide_belt_fitted', 'wyvernhide_belt_reinforced', 'wyvernhide_body', 'wyvernhide_body_fine', 'wyvernhide_body_fitted', 'wyvernhide_body_reinforced',
+    'wyvernhide_boots', 'wyvernhide_boots_fine', 'wyvernhide_boots_fitted', 'wyvernhide_boots_reinforced', 'wyvernhide_gloves', 'wyvernhide_gloves_fine', 'wyvernhide_gloves_fitted', 'wyvernhide_gloves_reinforced', 'wyvernhide_helmet', 'wyvernhide_helmet_fine',
+    'wyvernhide_helmet_fitted', 'wyvernhide_helmet_reinforced', 'wyvernhide_pants', 'wyvernhide_pants_fine', 'wyvernhide_pants_fitted', 'wyvernhide_pants_reinforced', 'yew_bow', 'yew_bow_fine', 'yew_bow_heavy', 'yew_bow_true',
+    'yew_crossbow', 'yew_crossbow_fine', 'yew_crossbow_heavy', 'yew_crossbow_true', 'yew_grimoire', 'yew_grimoire_fine', 'yew_grimoire_heavy', 'yew_grimoire_true', 'yew_log', 'yew_plank',
+    'yew_plume', 'yew_spellbook', 'yew_staff', 'yew_staff_fine', 'yew_staff_heavy', 'yew_staff_true', 'yew_wand', 'yew_wand_fine', 'yew_wand_heavy', 'yew_wand_true'
   ];
   c_why  constant text := 'Tyler 2026-11-29: the bench cut removes every held good of a cut item, each journalled';
   c_tabs constant text[] := array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'];
   v_t text; v_n bigint; v_held jsonb := '{}'; v_led0 jsonb := '{}'; v_all bigint := 0; v_users uuid[] := '{}'; v_owner uuid; r record;
 begin
-  if cardinality(c_keep) <> 1625
-     or (select md5(string_agg(x, ',' order by x collate "C")) from unnest(c_keep) x) <> 'a080298d36ea52db895227c8928e07b9' then
-    raise exception 'PRECONDITION: the held-goods block''s kept list is not the catalogue this file lands (1625 ids, digest a080298d36ea52db895227c8928e07b9)'; end if;
+  if cardinality(c_keep) <> 1650
+     or (select md5(string_agg(x, ',' order by x collate "C")) from unnest(c_keep) x) <> 'b20f4f31332e261898948d536ac8381a' then
+    raise exception 'PRECONDITION: the held-goods block''s kept list is not the catalogue this file lands (1650 ids, digest b20f4f31332e261898948d536ac8381a)'; end if;
   -- what is held now, by place, and what this transaction has journalled under the name already (a retry in one transaction)
   foreach v_t in array c_tabs loop
     if to_regclass('public.' || v_t) is not null then
@@ -1179,7 +1184,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('coffin_nail','Coffin Nail',true,null,114,null,null,null,false,null,false),
   ('coldwell_key','Coldwell''s Key',true,null,114,null,null,null,false,null,false),
   ('coldwells_daybook','Coldwell''s Daybook',true,'offhand',400,'level',30,null,false,null,false),
-  ('collier_rake_tine','Rake Tine',true,null,276,null,null,null,false,null,false),
+  ('collier_rake_tine','Charwood Rake Tine',true,null,276,null,null,null,false,null,false),
   ('colliers_hood','Collier''s Hood',true,'armor',32760,'level',130,null,false,'light',false),
   ('color_cord','Color Cord',true,null,116,null,null,null,false,null,false),
   ('cooked_frostfin','Frostfin Supper',true,null,21,null,null,456,true,null,false),
@@ -1568,14 +1573,39 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('ice_shard','Ice Shard',true,null,90,null,null,null,false,null,false),
   ('imbue_brute_edge','Brute Edge',true,null,1080,null,null,null,false,null,false),
   ('imbue_brute_ward','Brute Ward',true,null,114,null,null,null,false,null,false),
+  ('imbue_elemental_slayer_1','Elemental Slayer I',true,null,1708,null,null,null,false,null,false),
+  ('imbue_elemental_slayer_2','Elemental Slayer II',true,null,3564,null,null,null,false,null,false),
+  ('imbue_elemental_slayer_3','Elemental Slayer III',true,null,6278,null,null,null,false,null,false),
   ('imbue_fire_edge','Fire Edge',true,null,1120,null,null,null,false,null,false),
   ('imbue_fire_ward','Fire Ward',true,null,504,null,null,null,false,null,false),
+  ('imbue_fire_ward_1','Fire Ward I',true,null,1084,null,null,null,false,null,false),
+  ('imbue_fire_ward_2','Fire Ward II',true,null,2276,null,null,null,false,null,false),
+  ('imbue_full_belly_1','Full Belly I',true,null,838,null,null,null,false,null,false),
+  ('imbue_full_belly_2','Full Belly II',true,null,3732,null,null,null,false,null,false),
+  ('imbue_full_belly_3','Full Belly III',true,null,9332,null,null,null,false,null,false),
+  ('imbue_human_slayer_1','Human Slayer I',true,null,1444,null,null,null,false,null,false),
+  ('imbue_human_slayer_2','Human Slayer II',true,null,4380,null,null,null,false,null,false),
+  ('imbue_human_slayer_3','Human Slayer III',true,null,6492,null,null,null,false,null,false),
+  ('imbue_iron_ward_1','Iron Ward I',true,null,1256,null,null,null,false,null,false),
+  ('imbue_iron_ward_2','Iron Ward II',true,null,3590,null,null,null,false,null,false),
+  ('imbue_iron_ward_3','Iron Ward III',true,null,4852,null,null,null,false,null,false),
   ('imbue_life_leech','Life Leech',true,null,524,null,null,null,false,null,false),
+  ('imbue_life_leech_1','Life Leech I',true,null,814,null,null,null,false,null,false),
+  ('imbue_life_leech_2','Life Leech II',true,null,5174,null,null,null,false,null,false),
+  ('imbue_life_leech_3','Life Leech III',true,null,4828,null,null,null,false,null,false),
   ('imbue_mana_leech','Mana Leech',true,null,604,null,null,null,false,null,false),
+  ('imbue_might_1','Might I',true,null,1964,null,null,null,false,null,false),
+  ('imbue_might_2','Might II',true,null,3760,null,null,null,false,null,false),
+  ('imbue_might_3','Might III',true,null,5832,null,null,null,false,null,false),
   ('imbue_small_brute_edge','Lesser Brute Edge',true,null,134,null,null,null,false,null,false),
   ('imbue_small_life_leech','Lesser Life Leech',true,null,154,null,null,null,false,null,false),
   ('imbue_small_mana_leech','Lesser Mana Leech',true,null,224,null,null,null,false,null,false),
   ('imbue_swarm_edge','Swarm Edge',true,null,104,null,null,null,false,null,false),
+  ('imbue_thrift_1','Thrift I',true,null,1080,null,null,null,false,null,false),
+  ('imbue_thrift_2','Thrift II',true,null,2668,null,null,null,false,null,false),
+  ('imbue_thrift_3','Thrift III',true,null,6132,null,null,null,false,null,false),
+  ('imbue_undead_slayer_2','Undead Slayer II',true,null,3764,null,null,null,false,null,false),
+  ('imbue_undead_slayer_3','Undead Slayer III',true,null,4528,null,null,null,false,null,false),
   ('iron_arrowheads','Iron Arrowheads',true,null,25,null,null,null,false,null,false),
   ('iron_arrows','Iron Arrows',true,'ammo',1,'ranged',9,null,false,null,false),
   ('iron_bar','Iron Bar',true,null,30,null,null,null,false,null,false),
@@ -3833,6 +3863,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','draconia',null,null,484,true,130),
   ('combat','dragon',null,null,520,true,130),
   ('combat','drain_rat',null,null,45,false,10),
+  ('combat','drain_rat_clan',null,null,260,false,41),
   ('combat','drake',null,null,234,false,90),
   ('combat','drowned_dead',null,null,130,false,60),
   ('combat','dryad',null,null,222,false,90),
@@ -3940,6 +3971,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','quickthorn',null,null,32,false,20),
   ('combat','rat',null,null,7,false,2),
   ('combat','rat_king',null,null,612,true,25),
+  ('combat','rat_king_clan',null,null,6000,true,41),
   ('combat','reek',null,null,189,false,140),
   ('combat','resurrection_woman',null,null,216,false,161),
   ('combat','revenant',null,null,448,false,130),
@@ -4785,7 +4817,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, '802a47a50be5742f34db546b39a3739bf39f552885f19e9b6d86e731de5330d1', now())
+  values (true, '3c58f7fe7847f155a1825151b61b8b8fa419a766688668f56870c4fa7dae4996', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4816,11 +4848,11 @@ do $$
 declare v_bad int; v_n int;
 begin
   select count(*) into v_n from public.hr_items;
-  if v_n <> 1625 then raise exception 'hr_items has % rows, generator emitted 1625', v_n; end if;
+  if v_n <> 1650 then raise exception 'hr_items has % rows, generator emitted 1650', v_n; end if;
   -- THE NAMES (2026-11-11): every landed display name is the source's, byte for byte (ids unchanged, the count above).
   -- A rename that reaches the client but not hr_items, or an old name a re-apply leaves behind, fails here.
-  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> '2bac3dbf089603383b40fafeb5ef037b' then
-    raise exception 'hr_items names differ from src/data (expected digest 2bac3dbf089603383b40fafeb5ef037b)';
+  if (select md5(string_agg(item_id || '=' || name, chr(10) order by item_id collate "C")) from public.hr_items) <> '39af485d0e3458a8d67358ee68fc8d19' then
+    raise exception 'hr_items names differ from src/data (expected digest 39af485d0e3458a8d67358ee68fc8d19)';
   end if;
   -- SMALL CALLS (2026-11-11): the row this file exists for, pinned to the source row's value (never hand-typed). The Cook Wolf Meat
   -- bench row's pin left with the bench (lane/bench-cut-server, 09 4.17): a pin on a bench row would die when the data lane cuts it.
@@ -4832,7 +4864,7 @@ begin
     raise exception 'untradeable count is %, generator emitted 27', v_n;
   end if;
   select count(*) into v_n from public.hr_activities;
-  if v_n <> 229 then raise exception 'hr_activities has % rows, expected 229', v_n; end if;
+  if v_n <> 231 then raise exception 'hr_activities has % rows, expected 231', v_n; end if;
 
   -- MONSTER HP. The count is asserted for the same reason auto_eatable's is: a
   -- re-apply against a database that created hr_activities before the column
@@ -4840,8 +4872,8 @@ begin
   -- does not fail — it makes hr_apply's carried-fight clamp ADMIT ANYTHING,
   -- which is the "assertion that asserts nothing" family in SQL form.
   select count(*) into v_n from public.hr_activities where kind = 'combat' and max_hp is not null;
-  if v_n <> 229 then
-    raise exception 'combat activities with a max_hp: %, generator emitted 229 — '
+  if v_n <> 231 then
+    raise exception 'combat activities with a max_hp: %, generator emitted 231 — '
       'hr_apply''s carried-fight clamp would be vacuous for the rest', v_n;
   end if;
   -- ...and the converse, so a non-combat row can never acquire a fight ceiling
@@ -4853,8 +4885,8 @@ begin
   -- a database that created hr_activities before is_boss existed must not leave
   -- every combat row FALSE, which would silently zero the renown bossKill term.
   select count(*) into v_n from public.hr_activities where kind = 'combat' and is_boss;
-  if v_n <> 21 then
-    raise exception 'combat activities flagged is_boss: %, generator emitted 21 — '
+  if v_n <> 22 then
+    raise exception 'combat activities flagged is_boss: %, generator emitted 22 — '
       'the renown bossKill term would be mis-scored', v_n;
   end if;
   -- ...and no non-combat row may be a boss (a gather node flagged boss would
@@ -5033,7 +5065,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 802a47a50be5742f34db546b39a3739bf39f552885f19e9b6d86e731de5330d1',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 3c58f7fe7847f155a1825151b61b8b8fa419a766688668f56870c4fa7dae4996',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;
@@ -5044,8 +5076,8 @@ end $$;
 do $$
 declare v_t text; v_n bigint; v_ids text;
 begin
-  if (select md5(string_agg(i.item_id, ',' order by i.item_id collate "C")) from public.hr_items i) <> 'a080298d36ea52db895227c8928e07b9' then
-    raise exception 'VERIFY: hr_items is not the list the held-goods block kept (expected digest a080298d36ea52db895227c8928e07b9)'; end if;
+  if (select md5(string_agg(i.item_id, ',' order by i.item_id collate "C")) from public.hr_items i) <> 'b20f4f31332e261898948d536ac8381a' then
+    raise exception 'VERIFY: hr_items is not the list the held-goods block kept (expected digest b20f4f31332e261898948d536ac8381a)'; end if;
   foreach v_t in array array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'] loop
     if to_regclass('public.' || v_t) is not null then
       execute format('select count(*), string_agg(distinct h.item_id, '', '') from public.%I h
@@ -5063,15 +5095,15 @@ do $$
 declare v_t text; v_w text; v_n bigint; v_ids text[];
 begin
   select array_agg(i.item_id) into v_ids from public.hr_items i;
-  if (select md5(string_agg(x, ',' order by x collate "C")) from unnest(v_ids) x) <> 'a080298d36ea52db895227c8928e07b9' then
-    raise exception 'VERIFY: hr_items is not the list the pending-goods block kept (expected digest a080298d36ea52db895227c8928e07b9)'; end if;
+  if (select md5(string_agg(x, ',' order by x collate "C")) from unnest(v_ids) x) <> 'b20f4f31332e261898948d536ac8381a' then
+    raise exception 'VERIFY: hr_items is not the list the pending-goods block kept (expected digest b20f4f31332e261898948d536ac8381a)'; end if;
   for v_t, v_w in select e.key, e.value from jsonb_each_text(jsonb_build_object(
       'trade_jobs', 'h.settled_at is null and (h.face <> all ($1) or exists (select 1 from jsonb_object_keys(h.inputs) k where k <> all ($1)))',
       'hunt_bag_pending', 'h.item_id <> all ($1)',
       'hunt_equip_pending', 'h.item_id <> all ($1)',
       'player_key_ring', 'h.item_id <> all ($1)',
       'hero_tally_tasks', 'h.reward_item <> all ($1)',
-      'trait_pieces', 'h.base <> all ($1)'
+      'trait_pieces', 'h.base <> all ($1) and h.base <> all (array[''hearth_mold'']::text[])'
     )) e loop
     execute format('select count(*) from public.%I h where %s', v_t, v_w) into v_n using v_ids;
     if v_n <> 0 then raise exception 'VERIFY: % pending row(s) of public.% name an item this catalogue removes', v_n, v_t; end if;

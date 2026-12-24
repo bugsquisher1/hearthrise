@@ -2849,7 +2849,7 @@ async function write() {
   const prevBy = new Map(prev.functions.map((e) => [e.sig, e]));
   const tracked = await sweep();
 
-  const { rows: repRows, ms } = await measureReplay();
+  const { rows: repRows } = await measureReplay();
   censusOk(repRows, 'replay');
   const rep = asMap(repRows);
 
@@ -2921,8 +2921,6 @@ async function write() {
     postgres: { production: '17.x', replay: 'PGlite (PG18) — see tests/schema-replay.mjs' },
     normalisation: "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
     live_measured: live ? new Date().toISOString().slice(0, 10) : (prev.live_measured || null),
-    replay_ms: ms,
-    counts: { tracked_names: names.length, entries: functions.length },
     functions,
   };
   /* --out <file>: the same record written elsewhere, so an agent can show what --live --write WOULD

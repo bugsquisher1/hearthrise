@@ -52,6 +52,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Team at the Icehouse until Hobb's Fell and the Ox Road open, so those grounds' rare parts pay their carry (the self-check's two rows). */
 /* 1905-open-quickthorn-maze-carry-over-catalogue ships in v0.3.41; 1948-trait-tops-carry-over-catalogue (claude/project-thread-m51mlm, 2026-12-24): a Trait
    that stops growing before rank III (gear-steps.js traitSizes `top`) is carried, and charged for, no higher: hr_carry_tops. */
+/* 2757-traits-that-act-carry-over-catalogue (feat/traits-eight, 2026-12-24): the file before it is staged and this forward file carries it whole:
+   eight Traits can be carried, each paid in its own ground's parts. */
 /* 2801-fuller-grounds-carry-over-catalogue (claude/project-thread-49qmae, 2026-12-24): the file before it is staged and this forward file carries it whole:
    the sixteen can be carried, each paid in its own ground's parts. */
 export const OUT_NAME = '2807-open-hobbs-fell-carry-over-catalogue.generated.sql';

@@ -12,6 +12,7 @@ import { itemNameFor } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { pieceName, standingWord } from './piece-words.js';
 import { PIECE_RARITIES } from '../session/edge-intents.js';
+import { moldFactsOf } from '../session/piece-sections.js';
 
 export const int = (v) => (Number.isSafeInteger(v) ? v : null);
 export const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
@@ -31,12 +32,12 @@ export function pieceFactsOf(r) {
     .map((x) => Object.freeze({ id: x.id, rank: x.rank }));
   return Object.freeze({ base: r.base, slot: typeof r.slot === 'string' && NAME.test(r.slot) ? r.slot : '', rarity: r.rarity, traits: Object.freeze(traits),
     signature: typeof r.signature === 'string' && NAME.test(r.signature) ? r.signature : null, il: nat(r.il),
-    ground: typeof r.ground === 'string' && NAME.test(r.ground) ? r.ground : null, depth: nat(r.depth),
+    ground: typeof r.ground === 'string' && NAME.test(r.ground) ? r.ground : null, depth: nat(r.depth), ...(r.rarity === 'mold' ? { mold: moldFactsOf(r.mold) } : {}),
     ...(typeof r.id === 'string' && UUID.test(r.id) ? { id: r.id } : {}) });
 }
 
 /** "Rare Iron Helm", "Signature Ashen Crown": a piece's name with its rarity. */
-export const pieceTitle = (p) => (standingWord(p) + ' ' + pieceName(p)).trim();
+export const pieceTitle = (p) => (p.rarity === 'mold' ? pieceName(p) : (standingWord(p) + ' ' + pieceName(p)).trim());
 
 /** One row of the account's 30-day market history (hr_market_mine); `piece` the single piece it moved, else null. `item` is null only on a
     Wanted for any Rare of a kind; `via` says how a purchase came about (1804-market-word-push.sql). */

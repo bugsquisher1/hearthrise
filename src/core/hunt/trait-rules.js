@@ -26,11 +26,14 @@
 //   target_stacks             the struck monster's stacks, not the hero's own target's
 //   THE TRAITS' OWN FIVE (no bar reads them): attackers, the monsters whose target the hero is; shielded, a shell on it; own_shield, one it cast
 //                             itself; on_fire, the struck monster burns or stands on burning ground; own_alone, it is the hero's own target and no other hero's
+//   front_pair, hauled        the hero and another living one both stand in the front row (monster-roles.js rowOf); the struck monster is the
+//                             wearer's own Hauled one (statuses.js) with no Hunter's Mark running: of a mark and a pull only the larger counts
 //   enemies_in_aoe                            the monsters the shaped cast that landed this blow covers (abilities.js `area`)
 //   ally_hp_pct, effect_missing 'ally' on a heal   the heal's own target ('lowest': whoever it lands on; a role: only a hero of it)
 // `move` narrows a Trait to one kind of blow: 'area' a shaped cast, 'spell' a cast that trains Magic (magicXpMult) or a caster's basic,
 // 'ranged' a shot (a row that spends ammo, or a shooter's basic). A status tick is no move. `startMin` holds a running-low Trait off
 // unless the hunt began with at least that much of its stock (the bag's `loaded`).
+// A TRAIT THAT DOES SOMETHING (a row's `does`) is no step: syncTraits writes it on `traitRules.acts` and trait-acts.js plays it.
 // THE EVENT a Trait changed names it: the blow's or the heal's own event carries `tr`, the ids of the Traits whose rows held on it,
 // comma-joined, only when one did (src/render/source-names.js names each).
 // Viewed and closed are one hunt: every condition reads state the world persists or the boundary writes (combat-sim.js syncUnit writes
@@ -47,11 +50,12 @@ import { STATUSES } from '../../data/statuses.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { holds as barHolds, compare } from './conditions.js';
 import { isHero, isAlly, isMonster } from './sides.js';
+import { rowOf as standsIn } from './monster-roles.js';
 
 const NONE = Object.freeze([]);
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const RANKS = GEAR_STEPS.traitSteps.length;
-/* the most Traits one Trait slot's worn pieces carry: a Very Rare's on each equip slot it fills (a ring Trait fits either ring) */
+/* the most Traits one Trait slot's worn pieces carry: a Hearthforged piece's on each equip slot it fills (a ring Trait fits either ring) */
 const PER_PIECE = Math.max(...Object.values(GEAR_STEPS.traitsByRarity));
 const roomOf = (slot) => (own(GEAR_STEPS.traitSlots, slot) ? GEAR_STEPS.traitSlots[slot].length * PER_PIECE : 0);
 const isParty = (id) => TRAITS[id].scope === 'party';
@@ -84,13 +88,15 @@ function rulesOf(list) {
   let r = RULES.get(list);
   if (r) return r;
   /** @type {Record<string, any[]>} */
-  const o = { offense: [], defense: [], heal: [], party: [] };
+  const o = { offense: [], defense: [], heal: [], party: [] }, acts = {};
   for (const w of wornTraitsOf(list) || NONE) {
     const t = TRAITS[w.id], steps = stepsOf(w);
+    if (t.does) { acts[t.does] = Object.freeze({ id: w.id, n: t.amounts[w.rank - 1], cap: t.capPct || 0 }); continue; }
     const put = (raises, n) => (t.scope === 'party' ? o.party : o[raises]).push(Object.freeze({ id: w.id, t, raises, steps: n, slice: traitSizeOf(t).slice }));
     if (t.trade) { put('offense', GEAR_STEPS.tradeSteps[w.rank - 1]); put(t.trade === 'heal' ? 'heal' : 'defense', -steps); } else put(t.raises, steps);
   }
-  r = Object.freeze({ offense: Object.freeze(o.offense), defense: Object.freeze(o.defense), heal: Object.freeze(o.heal), party: Object.freeze(o.party) });
+  r = Object.freeze({ offense: Object.freeze(o.offense), defense: Object.freeze(o.defense), heal: Object.freeze(o.heal), party: Object.freeze(o.party),
+    acts: Object.keys(acts).length ? Object.freeze(acts) : null });
   RULES.set(list, r);
   return r;
 }
@@ -99,7 +105,7 @@ function rulesOf(list) {
 export function syncTraits(u, hero) {
   const list = hero && hero.wornTraits;
   const r = Array.isArray(list) && list.length ? rulesOf(list) : null;
-  if (r && (r.offense.length || r.defense.length || r.heal.length || r.party.length)) u.traitRules = r;
+  if (r && (r.offense.length || r.defense.length || r.heal.length || r.party.length || r.acts)) u.traitRules = r;
   else if (u.traitRules !== undefined) delete u.traitRules;
 }
 
@@ -116,7 +122,7 @@ function partyWearers(inst) {
 /* the blow's or the heal's context, as a Trait reads it (the header) */
 function contextOf(inst, u, channel, c) {
   return {
-    inst, u, channel,
+    inst, u, channel, wearer: u,
     other: channel === 'offense' ? c.target || null : channel === 'defense' ? c.source || null : null,
     el: Number.isFinite(c.el) ? c.el : null, weaponPm: Number.isFinite(c.weaponPm) ? c.weaponPm : null, tag: c.tag || null, to: c.to || null,
     /* the bar's own context: no slot, no aim, the sub-step's instant */
@@ -163,6 +169,8 @@ function whenHolds(cx, w) {
   const units = cx.inst.world.units, m = isMonster(cx.other) ? cx.other : null;
   switch (w.metric) {
     case 'attackers': return compare(w.op, units.filter((x) => isMonster(x) && x.alive === true && x.target === cx.u.id).length, w.value);
+    case 'front_pair': return bool(standsIn(cx.u) === 'front' && units.some((h) => h !== cx.u && isHero(h) && h.alive === true && isAlly(h, cx.u) && standsIn(h) === 'front'), w);
+    case 'hauled': return bool(m ? Array.isArray(m.statuses) && m.statuses.some((st) => st.s === 'hauled' && st.src === cx.wearer.id) && !(m.markPm > 0 && m.markUntil > cx.bar.atMs) : null, w);
     case 'shielded': return bool(Number(cx.u.shield) > 0, w);
     case 'own_shield': return bool(Number(cx.u.shield) > 0 && cx.u.shieldBy === cx.u.id, w);
     case 'on_fire': return bool(m ? onFire(cx.inst, m) : null, w);
@@ -224,12 +232,18 @@ export function withTraits(rows, inst, u, channel, c) {
   for (const w of lent) {
     if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;
     for (const e of w.traitRules.party) {
-      if (e.raises !== channel || !ruleHolds(cx || (cx = contextOf(inst, u, channel, c)), e)) continue;
+      if (e.raises !== channel) continue;
+      cx = cx || contextOf(inst, u, channel, c);
+      cx.wearer = w;
+      if (!ruleHolds(cx, e)) continue;
       take(e, { slice: e.slice, raises: channel, steps: e.steps, key: e.t.key, scope: 'party', worn: w === u });
     }
   }
   return rows;
 }
+
+/** Does hero `u` wear a Trait on the monsters it hauls (a Challenge, a pull): the cast that hauls lays the status only then (abilities.js). */
+export const hauls = (u) => !!(u && u.traitRules) && u.traitRules.party.some((e) => e.t.when.metric === 'hauled');
 
 /** The `tr` field of an event from a context's Trait ids (withTraits `c.traits`): { tr: 'a,b' }, or nothing. */
 export const traitsField = (ids) => (Array.isArray(ids) && ids.length ? { tr: ids.join(',') } : {});

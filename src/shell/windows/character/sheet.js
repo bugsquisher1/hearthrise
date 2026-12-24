@@ -37,7 +37,7 @@ const VITAL_TIPS = Object.freeze({ regen: t('sheet.health_and_mana_recovery_ever
 const COMBAT = Object.freeze([['damage', t('sheet.damage')], ['accuracy', t('sheet.hit_chance')], ['defence', t('sheet.defense')], ['physical', t('sheet.physical_protection')], ['elemental', t('sheet.elemental_protection')]]);
 const COMBAT_MORE = Object.freeze([['crit', t('sheet.critical_chance')], ['damage_halls', t('sheet.damage_halls')]]);
 /* What each line means and what it is measured against, for its tooltip. The damage and the two protections are a hunting ground's
-   (src/core/hunt/amount.js damageRange, protectionPct); the halls, the Tower and the Catacombs keep the old damage, a line of its own. */
+   (src/core/hunt/amount.js damageRange, protectionPct); a called boss keeps the old damage, a line of its own. */
 const COMBAT_TIPS = Object.freeze({
   damage: t('sheet.damage_tip'),
   damage_halls: t('sheet.damage_halls_tip'),

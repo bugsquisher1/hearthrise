@@ -6,9 +6,12 @@
 //
 // AN ABSOLUTE STEP IS ONE LEVEL OF THE REFERENCE COMPANY'S STRENGTH, the same on every ground (02 package 3, 27 S-5). A company's absolute
 // step is its RATING, 04 section 1's weighted mean of its Level, its skill and its gear, every part counted in Levels:
-//   rating = L + wGear x (gear - L) + wSkill x (skillLevel - L)
+//   rating = L + wGear x (gear - L) + the skill part (0 at the usual skill for the weapon worn, USUAL_SKILL below)
 //     gear        the kit's gear part (src/data/gear-steps.js: item Level x slot weight, a whole kit at X is X)
-//     skillLevel  the Level at which the reference career reaches the hero's skill for its style (src/core/bands.js skillLevelPm, the skill
+//     skill part  wSkill for each skill level over or under the usual one, for the first skillFullLevels, then wSkillPast (danger.js POWER;
+//                 src/core/bands.js skillPartPm): the weapon's skill in the offense rating, Defense in the defense rating
+//     skillLevel  (read under a ground's entry alone, src/core/hunt/amount.js underEntrySteps) the Level at which the reference career
+//                 reaches the hero's skill for its style (src/core/bands.js skillLevelPm, the skill
 //                 clock read backwards): a hero on its career line has skillLevel = L, a style switcher is behind it, a trained one ahead (04
 //                 section 4: "skill is counted in the same steps as Level"). Stage 7, time parity, made it the skill itself at pace 1000
 //     wGear       POWER.weightGearPm / 1000 at or over L, POWER.weightGearBelowPm / 1000 under it (src/data/danger.js, the engine's own)
@@ -40,6 +43,15 @@
      freshTiersBack 1   12-targets 3.1 and the Lab's LOW state (standards.mjs GEAR_STATES.low: "the mid kit one band back in gear only")
      topTiersAhead 1    the next ground's base: the kit a company leaves a ground in (12-targets 3.2 "outgrown") */
 export const BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 1 });
+
+/* THE USUAL SKILL FOR A HERO'S LEVEL, permille of the Level, by whether it holds a shield (owner 2026-12-24; live heroes that day: every sword and
+   shield 1 to 11 levels of Melee behind its Level, every other weapon within a few of it). At the usual skill the rating's skill part is 0.
+     weapon    the worn weapon's skill: a hero behind a shield deals less, so it trains slower
+     defense   a hero behind a shield takes the blows and its blocks train double; one without takes few */
+export const USUAL_SKILL = Object.freeze({
+  weapon: Object.freeze({ shield: 750, none: 1000 }),
+  defense: Object.freeze({ shield: 1000, none: 350 }),
+});
 
 /* THE REFERENCE SKILL LINE IS NO LONGER A TABLE (stage 7, lane/skills-time-parity 2026-11-23). It was the measured party career's main skill
    by Level (melee 52 at Level 60, 146 at Level 1,000), read backwards, because the old geometric curve put a skill point worth many Levels

@@ -35,7 +35,8 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1799-tools-wear-from-benches-catalogue.generated.sql';
+/* 1799-tools-wear-from-benches-catalogue is APPLIED history; 2391-early-goods-benches-catalogue (09 4.23, the owner 2026-12-24): the second tiers take first-band goods. */
+export const OUT_NAME = '2391-early-goods-benches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const TOOLS_OUT_NAME = '1522-work-tools-catalogue.generated.sql';
 const TOOLS_OUT = join(ROOT, 'supabase', 'migrations', TOOLS_OUT_NAME);

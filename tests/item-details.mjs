@@ -88,7 +88,9 @@ export function checks(o = {}) {
   for (const [sig, base, eq, who, on] of [['riverstone_earrings', 'spidereye_studs', healer, 'healer', true], ['riverstone_earrings', 'spidereye_studs', tank, 'tank', false], ['riverstone_earrings', 'spidereye_studs', mage, 'mage', false],
     ['grave_guards_mail', 'mithril_platebody', tank, 'tank', true], ['grave_guards_mail', 'mithril_platebody', mage, 'mage', true], ['grave_guards_mail', 'mithril_platebody', axes, 'hatchet hero', false],
     ['pikemans_gauntlets', 'mithril_gauntlets', tank, 'tank', true], ['pikemans_gauntlets', 'mithril_gauntlets', axes, 'hatchet hero', false], ['stokers_ring', 'ruby_signet', mage, 'mage', true], ['stokers_ring', 'ruby_signet', bow, 'ranger', false],
-    ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, 'tank', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
+    ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, 'tank', true],
+    ['bannermans_pavise', 'coppercap_shield', { weapon: 'iron_javelin', shield: 'mithril_faced_shield' }, 'javelin hero', true],
+    ['ledgehide_breeches', 'mithril_platelegs', { weapon: 'steel_sword' }, 'sword hero', true], ['ledgehide_breeches', 'mithril_platelegs', tank, 'tank', false], ['ledgehide_breeches', 'mithril_platelegs', { weapon: 'iron_javelin', shield: 'mithril_faced_shield' }, 'javelin hero', true], ['quarry_chain', 'ruby_signet', mage, 'mage', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
   /* a rule that names an ability holds for each weapon's own in that place (abilities.js isMove), and one of several is enough (review 2026-12-24: six Signatures read as unused on weapons that play them) */
   const sword = { weapon: 'steel_sword' }, xbow = { weapon: 'maple_crossbow' };
   for (const [sig, base, eq, who, on] of [['kobold_idol', 'ruby_signet', sword, 'sword hero', true], ['charred_sabre', 'steel_sword', sword, 'sword hero', true], ['pikemans_gauntlets', 'mithril_gauntlets', sword, 'sword hero', true], ['barrow_knights_blade', 'steel_sword', sword, 'sword hero', true],
@@ -113,7 +115,7 @@ export function checks(o = {}) {
   must('ID-5', spots.join() === '572,616,572,572', 'Open Chat stands at ' + spots.join() + ', under a short window, a long one, a long one with Chat over the action bar, and one to the screen\'s foot');
   /* ID-6 */
   const keys = Object.keys(DETAILS_TEXT);
-  for (const k of [...V.STAT_KEYS, 'hp', 'mana']) { const told = (o.statTip || Names.statTip)(k); must('ID-6', !!told === /^(range|magic)?str/i.test(k), k + (told ? ' says it counts only in ' + told : ' does not say where it counts')); }
+  for (const k of [...V.STAT_KEYS, 'hp', 'mana']) { const told = (o.statTip || Names.statTip)(k); must('ID-6', !!told === /^(range|magic)?str|Plus$/i.test(k), k + (told ? ' says it counts only in ' + told : ' does not say where it counts')); }
   /* every number a piece of gear gives has a name and is read by the verdicts: one without either drew a row with no label (G18) */
   const given = [...new Set(Object.keys(ITEMS).filter((id) => ITEMS[id].slot).flatMap((id) => statLines(id).map((s) => s.key)))];
   const nameless = given.filter((k) => !(o.statName || Names.statName)(k)), unread = given.filter((k) => !/^(resistPm|bane)\./.test(k) && !V.STAT_KEYS.includes(k));

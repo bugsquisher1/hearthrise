@@ -113,8 +113,13 @@ export const HUNTS_TEXT = Object.freeze({
   /* THE PAGE IN TABS (?ui=iron, hunt-detail.js ironPageHtml): the tabs, and the Loot tab's two heads (no head repeats its tab) */
   tab_overview: 'Overview',
   tab_creatures: 'Creatures',
+  /* the ground's creatures in one line, and a worn imbuement on the Preparation tab (src/shell/imbue-hints.js) */
+  foes_most: 'Mostly {kinds}.',
+  foes_deal: 'Deals {types} damage.',
+  imbue_idle: '{left}, does nothing here',
   tab_loot: 'Loot',
   tab_prepare: 'Preparation',
+  tab_boss: 'Boss',
   head_gear: 'Equipment',
   head_materials: 'Materials',
   /* the loot rows past the first few (hunt-detail.js LOOT_SHOWN): {count} more, the press that lists them */
@@ -254,8 +259,6 @@ export const HUNTS_TEXT = Object.freeze({
   enter_anyway_hint: 'Press again to go.',
   /* a friend's running hunt, before a hero joins it or goes back to it (go-ask.js boldJoin) */
   join_bold: 'This hunt is on Bold. Heroes can die.',
-  /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
-  bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* the purse at the Gold Reserve, which the store never spends (src/shell/hunt-go.js reserveWords): under Needs Attention, and asked before a hunt a supply is already out for */
   reserve_ends: 'No supplies can be bought below the {keep} Gold Reserve. The hunt ends when supplies run out.',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */

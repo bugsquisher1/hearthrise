@@ -55,7 +55,7 @@ export async function openPool(root) {
 
 export async function loadTraitKits(root) {
   const { GEAR_STEPS, TRAITS } = await import(pathToFileURL(join(root, 'src/data/gear-steps.js')).href);
-  const PER_PIECE = Math.max(...Object.values(GEAR_STEPS.traitsByRarity));
+  const PER_PIECE = GEAR_STEPS.traitsByRarity.very_rare;   // what a hunt finds; a third is forged (src/data/hearth-molds.js)
   const ids = Object.keys(TRAITS).sort((a, b) => TRAITS[a].n - TRAITS[b].n);
   const isParty = (id) => TRAITS[id].scope === 'party';
   /* the steps a Trait gives at rank III in the channel it raises (a trade: its gain, offense; its cost, defense, is valued apart) */

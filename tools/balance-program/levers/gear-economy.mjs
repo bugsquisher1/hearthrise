@@ -122,13 +122,22 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the power step (R9) reads it'),
     ev: 'STATED (JUDGMENT: the weapon a fifth, jewelry small)' }),
   L('gear.rarity-levels', 'equipment', 'global', 'Item Levels a rarity adds', {
-    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),')],
+    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),')],
     def: 'a worn piece counts as an item of its Level plus its rarity\'s, stats only (src/core/gear-level.js); ownLevels: the Tower\'s weapons, the Catacombs\' pieces and a named item that always carries a Trait, whose row is its rarity',
     range: 'rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good',
     touches: 'how much a rare find is worth beside the Shop\'s and the bench\'s gear, so every hunt\'s chase', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/amount.mjs', 'a worn piece counts at its rarity\'s Levels']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'the matrix cells wear plain gear; a kit of each rarity was played by hand'),
     ev: 'STATED (owner 2026-12-23: rare more stats, very rare more, signature more still); MEASURED with the combined run of 2026-12-23' }),
+  L('gear.hearth-molds', 'equipment', 'global', 'Hearth Molds: how often one is found, its piles and its fee', {
+    at: [at('src/data/hearth-molds.js', 'export const MOLD = '), at('src/data/hearth-molds.js', 'export const MOLD_BANDS = ')],
+    rows: rows('MOLD (everyHours, offers, rerolls, namedHoursMax, valueHours) and the four Item Level bands (top, weight, piles)', [home('src/data/hearth-molds.js#MOLD', 'keys'), home('src/data/hearth-molds.js#MOLD_BANDS', 'keys')]),
+    def: 'a mold is found once in everyHours hunted hours a hero at Depth 1; filled with its piles, the Great Hearth adds one Trait to an item for `rerolls` rerolls of gold',
+    range: 'everyHours and the piles above 0, weight rising by band (tools/gen-hearth-molds.mjs writes the server\'s rows)',
+    touches: 'how fast a hero gets a second or third Trait, and the parts and gold that leave for it; stats never move (rarityLevels hearthforged is a Very Rare\'s)', out: [], f: [],
+    tests: [['tests/hearth-molds-db.mjs', 'the server\'s rows and the find']], testReads: ['MOLD'],
+    perturb: NP('not-in-runs', 'switched off; the matrix cells wear no forged gear'),
+    ev: 'STATED (src/data/hearth-molds.js: starting values, not rulings)' }),
   L('gear.trait-budget', 'equipment', 'global', 'Trait steps by rank and the Trait guards', {
     at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),'), at(GS, 'soloCellMax: 5'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
     def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there',
@@ -171,6 +180,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-3 the trade and the shown percents']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade'),
     ev: 'STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)' }),
+  L('traits.acts', 'equipment', 'content', 'What the six Traits that do something are worth', {
+    at: [at(TR, "does: 'overheal', amounts: A("), at(TR, "does: 'repeat', amounts: A("), at(TR, "does: 'crust', amounts: A("), at(TR, "does: 'wide', amounts: A("), at(TR, "does: 'linger', amounts: A("), at(TR, "does: 'give_back', amounts: A("), at('src/data/statuses.js', "  hauled: Object.freeze({ id: 'hauled'")],
+    def: 'a rank each: Brimful\'s shield cap in percent of max health; Spare Bolt\'s count of landed shots; Crust of Ice\'s percent of damage and its cap; Wide Embers\' percent of an area hit one tile out; Lingering Wounds\' percent of time; Reciprocity\'s percent of a heal; and how long a hauled monster pays the party (4 s)',
+    range: 'Spare Bolt 14 to 6; Wide Embers 8 to 25 (a whole hit at 92% was worth 26 to 40% to Axes); Crust 2 to 12 with a cap 3 to 8; Brimful 4 to 20; the rest within a third of their row',
+    touches: 'a Trait\'s worth on the kill or the wound, beside the ordinary ones\' 1.5 to 7%', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/trait-acts.mjs', 'each act, its caps and its both-path run']], testReads: ['TRAITS'],
+    perturb: NP('not-built', 'the test hunts at Levels 97 to 200 are owed (2026-12-24)'),
+    ev: 'STATED (owner 2026-12-24: the audit of 17)' }),
   L('gear.trait-sizes', 'equipment', 'global', 'The size of a Trait that is on for part of a hunt', {
     at: [at(GS, 'traitSizes: Object.freeze({')],
     def: 'a Trait row with a `size` reads that size\'s steps and shown percent by rank in place of traitSteps: the synergy sizes sit in the synergy slice (power-ledger.js synergyStepsMax), `rarely` in the gear slice; `top` is the last rank that adds anything, and a carry stops there',
@@ -300,14 +317,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-1 to TS-4: ranks, prices, the seat, the gear part']], testReads: ['TEMPER_STEPS'],
     perturb: NP('not-built', 'the switch temper_steps is off and the Temper Kit is not an item; T1 measured with tools/balance-program/candidates/temper-5.json'),
     ev: 'STATED (21 section 2.2), T1 MEASURED +4.4 held steps (v1-climb 8 seeds x 12 h)' }),
-  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 4 steps each, 20 hunted hours, no fee', {
-    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  steps: 4,'), at('src/data/imbue-rules.js', '  feeHoursPm: 0,'), at('src/data/imbue-rules.js', '  openBand: 15,'), at('src/data/imbue-rules.js', '  fullBand: 40,'), at('src/data/imbue-rules.js', '  smallPm: 500,'), at('src/data/imbue-rules.js', "convert: { element: 'ember', sharePm: 100 },")],
-    def: 'three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)',
-    range: 'hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 5 (4 since 2026-12-23, owner: twice the size), lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee none (owner 2026-12-23; 0.2 to 0.6 before, 21 section 3.2)',
-    touches: 'a consumable choice in place of a draught; Remains to the bench as well as the fire', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
-    tests: [['tests/imbue.mjs', 'IM-1 to IM-4: the rows, life, the fee, the band']], testReads: ['IMBUE', 'IMBUE_RULES'],
-    perturb: NP('not-built', 'the switch imbuements is off; the bench, the items and the fight conditions are owed (21 section 3.9)'),
-    ev: 'MEASURED (21 section 11: the shares behind Brute Edge 5 and Fire Ward 11 and Life Leech 20 pm on v1-climb base cells; the set read on Muster with the candidates im-muster-*; the early five: Wickstead swarm 55% of the hammer\'s damage, Glade brutes 54% of it and 40% of what the front takes, the played four, 6 seeds x 4 h, 2026-12-20)' }),
+  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 25 exact sizes, 20 hunted hours, no fee', {
+    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  steps: 4,'), at('src/data/imbue-rules.js', '  fireMax: 40,'), at('src/data/imbue-rules.js', '  feeHoursPm: 0,'), at('src/data/imbue-rules.js', '  aheadHours: 6,'), at('src/data/imbue-rules.js', '  extendPieces: 2,'), at('src/data/imbue-rules.js', '  extendHours: 10,'), at('src/data/imbue-rules.js', '  bands: Object.freeze([25, 50, 100]),')],
+    rows: rows('each size\'s permille and the parts its recipe takes', [home('src/data/imbue-rules.js#IMBUE_RULES', 'keys')], field('src/data/imbue-rules.js', 'IMBUE_RULES', 'pm')),
+    def: 'three a hero (Edge, Ward, Leech), nine imbuements in up to three tiers, each at its exact permille (IMBUE_RULES sizes; src/core/imbue.js stepsForPm) at every Level; an Edge or a Ward adds inside the consumable slice, at most fireMax steps on a blow; plain 20, Fine 25, Master 30 hunted hours; a replaced one gives its unused hours back; under aheadHours left the next goes on from Storage; extendPieces of one boss\'s piece add extendHours; made from parts of two grounds or two monsters, Magic Essence and Remains; the apply fee is feeHoursPm of wage at the band (21 D-19; hr_imbue_fee)',
+    range: 'hours 12 to 30, a size within a quarter of its row, bands 15 to 100, extendHours 5 to 15, essence 5 to 30, remains 2 to 8, fee none (owner 2026-12-23)',
+    touches: 'a consumable choice in place of a draught; what the junk drops are for', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
+    tests: [['tests/imbue.mjs', 'IM-1 to IM-4: the rows, life, the fee, the band'], ['tests/imbue-supply.mjs', 'the hunted hours each recipe takes']], testReads: ['IMBUE', 'IMBUE_RULES'],
+    perturb: NP('not-built', 'no measured hunt has worn the nine yet (test hunts owed, 2026-12-24)'),
+    ev: 'STATED (owner 2026-12-24: the imbuement audit\'s sizes); recipes held to 4 to 10 hunted hours a hero by tests/imbue-supply.mjs' }),
   L('carry.price', 'economy', 'global', 'Carry-over: parts and a fee a Trait step', {
     at: [at('src/data/gear-steps.js', 'export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });'), at('src/data/carry-ranks.js', 'export const CARRY_RAISE = Object.freeze({ hoursPm: 1500, parts: 2 });')],
     def: 'every Trait of a piece onto a plain base of the same slot, same or higher tier, at the highest rank the base holds (rank 2 from item Level 40, rank 3 from 80, never lower than it had): 2 + that rank parts of the Trait home ground a Trait, hoursPerStepPm / 1000 hours of wage a Trait step at the new base item Level, workPm / 1000 work-hours, and CARRY_RAISE more for each rank gained',
@@ -363,10 +381,10 @@ export const GEAR_ECONOMY = [
   L('imbue.parts', 'imbuements', 'content', 'Imbuement parts', {
     at: [at('src/data/imbuements.js', 'export const IMBUE_DROP')],
     rows: rows('the first grounds\' parts', [home('src/data/imbuements.js#IMBUE_ITEMS', 'keys')], field('src/data/imbuements.js', 'IMBUE_ITEMS', 'v')),
-    def: 'every body drops its own part: book value 2 gold a monster Level, a drop chance between 5 and 15%; an imbuement row names the one part it is made from (src/data/imbue-rules.js), and a part no row names sells (lane/tp-im-steps retired the old five kinds and three tiers)',
+    def: 'every body drops its own part: book value 2 gold a monster Level, a drop chance between 5 and 15%; an imbuement row names the parts it is made from (src/data/imbue-rules.js), and a part no row names sells (lane/tp-im-steps retired the old five kinds and three tiers)',
     range: 'chance 0.05..0.15',
-    touches: 'sold-loot gold, and the five sample imbuements\' inputs', out: GOLD, f: ['E31'],
-    perturb: NP('not-built', 'the Artificing bench that makes an imbuement from its part is the K1 job slice\'s; the switch imbuements is off'),
+    touches: 'sold-loot gold, and the 25 imbuement recipes\' inputs', out: GOLD, f: ['E31'],
+    perturb: NP('not-built', 'no measured run has made one yet (tests/imbue-supply.mjs counts the hours a recipe takes)'),
     ev: 'CONFIRMED (read)' }),
 
   /* ── 17. CONSUMABLE COSTS AND EFFECTIVENESS ────────────────────────────────────────────────────────────────────────────────── */
@@ -695,7 +713,7 @@ export const GEAR_ECONOMY = [
     ev: 'STATED (09-crafting.md section 4.7)' }),
   L('econ.work-benches', 'economy', 'global', 'The four workbenches: tier prices and speed (dark)', {
     at: [at('src/data/trades.js', 'levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),'), at('src/data/bench-goods.js', 'export const WORK_BENCH_GOODS = Object.freeze({')],
-    def: 'a bench tier opens its trade\'s recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold), and from tier 2 bars, planks and one hunted part (src/data/bench-goods.js: about 9, 16, 25 and 35 work-hours of bars and planks); tier 1 is owned',
+    def: 'a bench tier opens its trade\'s recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold), and from tier 2 bars, planks and one hunted part (src/data/bench-goods.js: about 9, 16, 25 and 35 work-hours of bars and planks; the second tier\'s are part bronze and normal planks, and the Kitchen\'s adds 1,460 Turnip Juice and 1,460 Cooked Shrimp, 09 4.23); tier 1 is owned',
     range: 'the game designer 2026-12-22 (09 4.19). Lit only together with a job fee of 0 (econ.job-fee): at fee 0 alone econ-levers EL-SINK is red. SQL: hr_bench_tiers (1675, generated by tools/gen-work-benches.mjs)',
     touches: 'the sink that replaces the job fee; how fast a batch works, never its yield or its trade XP an hour', out: [], f: [],
     tests: [['tests/work-benches.mjs', 'WB-BUY: a tier takes exactly its price once; WB-FORGE: a forged price or tier takes nothing; WB-GOODS: a tier takes its goods once, one short takes nothing']], testReads: ['WORK_BENCHES'],
@@ -760,8 +778,8 @@ export const GEAR_ECONOMY = [
     ev: 'STATED (09-crafting.md sections 4.7 and 5.4)' }),
   L('econ.trade-kinds', 'economy', 'content', 'The trades\' kinds of good', {
     at: [at('src/data/trades.js', 'export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });')],
-    rows: rows('a kind\'s trade, stage, line split, opening rung and input shares', [home('src/data/trades.js#BASE_KINDS', 'keys'), home('src/data/trades.js#RUNE_KINDS', 'keys')]),
-    def: 'one row a good (ore, logs, fish, grain, herbs, rune stone; bars, shafts, cut stone; meals, drinks, charges a style, imbuements, Temper kits, draughts, the camp pot, tools and hafts): shares, rungs and names only, never a count, time, XP or price (TF-ROWS)',
+    rows: rows('a kind\'s trade, stage, line split, opening rung, input shares and early share', [home('src/data/trades.js#BASE_KINDS', 'keys'), home('src/data/trades.js#RUNE_KINDS', 'keys')]),
+    def: 'one row a good (ore, logs, fish, grain, herbs, rune stone; bars, shafts, cut stone; meals, drinks, charges a style, imbuements, Temper kits, draughts, the camp pot, tools and hafts): shares, rungs and names only; `early` is the share a later band takes as the first band\'s good (drinks 0.25, Temper kits a third, hafts half: 09 4.23), never a count, time, XP or price (TF-ROWS)',
     range: 'JUDGMENT for each opening rung and the meal / drink split (0.5 each: the measured four restores 95% mana); validate refuses a kind that breaks a rule',
     touches: 'which goods exist and what they are made from', out: [], f: [],
     tests: [['tests/trade-formulas.mjs', 'TF-ROWS: no typed yield']], testReads: ['KINDS'],

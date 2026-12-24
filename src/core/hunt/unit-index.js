@@ -26,6 +26,8 @@
 //                  clearCorpses (the list is replaced)
 //   leash.js       resetPack (the pack's target)
 //   targeting.js   retarget (a monster's target)
+// and a hide's start and end (marks.js hiding), which the engaged and targeted foes leave out: monster-spells.js begin, land and
+// drop, foe-attacks.js counterLands.
 // A hero's own `target` (targeting.js chooseTargets, roles.js closeIn, drag.js hookTo,
 // pull-cycle.js fallen's regroup) is written without one, so NO KEPT ANSWER READS IT: a side's
 // engaged and targeted lists are kept only while no hero stands in it, and read fresh
@@ -46,6 +48,7 @@
 // ============================================================
 
 import { SIDE, sideOf, isPlaced, isHero, isMonster } from './sides.js';
+import { hiding } from './marks.js';
 
 const EMPTY = Object.freeze([]);
 const engagedIn = (list) => list.filter((u) => Number.isInteger(u.target));
@@ -165,16 +168,32 @@ export function foesOf(inst, side) {
   return Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side));
 }
 
+/* A HIDING MONSTER (marks.js hiding: an attack that says it can't be hit, src/data/foe-attacks.js) is no foe a hero turns to while another
+   of the fight can be; alone, it is the foe there is. Read once a sub-step in a swing: monster-spells.js calls staleIndex as a hide starts
+   and ends. A list with none hiding is itself. */
+const seen = (list) => (list.some(hiding) && list.some((m) => !hiding(m)) ? Object.freeze(list.filter((m) => !hiding(m))) : list);
+/* (kept with the lists they are read off, so only while no hero is among them: header) */
+function engagedOf(g) {
+  if (!g.engaged) return seen(Object.freeze(engagedIn(g.living)));
+  if (!g.engaged.length) return g.engaged;
+  return g.seenEngaged || (g.seenEngaged = seen(g.engaged));
+}
+function targetedOf(g) {
+  if (!g.targeted) return seen(Object.freeze(targetedIn(g.living)));
+  if (!g.targeted.length) return g.targeted;
+  return g.seenTargeted || (g.seenTargeted = seen(g.targeted));
+}
+
 /** The living units not on `side` that hold a target (Number.isInteger), in list order: what `side` can fight now. */
 export function engagedFoesOf(inst, side) {
-  if (inst.indexed === true) { const g = foeGroup(current(inst), side); return g.engaged || Object.freeze(engagedIn(g.living)); }
-  return Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && Number.isInteger(u.target)));
+  if (inst.indexed === true) return engagedOf(foeGroup(current(inst), side));
+  return seen(Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && Number.isInteger(u.target))));
 }
 
 /** The living units not on `side` whose target is set at all (neither null nor undefined), in list order. */
 export function targetedFoesOf(inst, side) {
-  if (inst.indexed === true) { const g = foeGroup(current(inst), side); return g.targeted || Object.freeze(targetedIn(g.living)); }
-  return Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && u.target !== null && u.target !== undefined));
+  if (inst.indexed === true) return targetedOf(foeGroup(current(inst), side));
+  return seen(Object.freeze(inst.world.units.filter((u) => u.alive && sideOf(u) !== side && u.target !== null && u.target !== undefined)));
 }
 
 /* ── BY KIND (the machinery only one kind runs) ──────────────────────── */

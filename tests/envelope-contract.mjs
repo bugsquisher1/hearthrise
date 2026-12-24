@@ -438,6 +438,13 @@ function contract(R, cs, body, tl) {
   need('world_boss', !!wb && wb.live === true && wb.rehearsal === false && wb.minLevel === 13 && wb.startsMs < Date.now() && wb.endsMs > Date.now() && wb.nextMs > wb.endsMs
     && !!wb.pool && wb.pool.size > 0 && wb.pool.left === wb.pool.size && wb.pool.fell === false && wb.points === 6000 && wb.due === 2 && wb.buffMs > Date.now()
     && wb.marks.length === 3 && wb.marks.every((m) => m.claimed === false), 'worldBossOf yields ' + JSON.stringify(wb) + ' from ' + JSON.stringify(body.world_boss));
+  /* the clan boss (2785-clan-boss.sql hr_clan_boss_view; src/session/clan-boss.js, the Clan window's tab): the seeded clan's fight stands, this account an hour in and
+     its clan's leader, one attack Broken with its Counter named, the others' unnamed */
+  const kb = R.CB.clanBossOf(cs), kf = kb && kb.fight, ka = (id) => kf && kf.attacks.find((a) => a.id === id);
+  need('clan_boss', !!kf && kf.live === true && kf.left === kf.size - 1000 && kf.size === 4000 && kf.endsMs > Date.now() && kf.joinMs < kf.endsMs && kb.clan === true && kb.canCall === false && kb.nextCallMs > Date.now()
+    && kb.capMs === 8 * 3600000 && kb.rewardMs === 2 * 3600000 && kb.minLevel === 10 && kb.hours === 72 && kb.luck === 20 && !!kb.mine && kb.mine.ms === 5 * 3600000 && kb.mine.points === 1000 && kb.mine.mayClaim === false
+    && !!kb.owed && kb.owed.qty === 2 && kf.members.length === 1 && kf.members[0].me === true && kf.members[0].heroes === 4 && kf.attacks.length === 3 && ka('drain_ambush').by === 'Wren' && ka('drain_ambush').counter === 'hunters_mark'
+    && ka('sewer_fever').n === 7 && ka('sewer_fever').counter === null, 'clanBossOf yields ' + JSON.stringify(kb) + ' from ' + JSON.stringify(body.clan_boss));
   /* quiet presence for the account (1045-ground-presence.sql hr_presence_view; the Friends window's switch reads it), and who may whisper to it and
      invite it (1682-contact-picks.sql): everyone, until the player picks */
   need('presence', !!body.presence && body.presence.quiet === false && body.presence.whispers === 'everyone' && body.presence.invites === 'everyone',
@@ -542,7 +549,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'notices', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
-  'leave_then', 'crowns', 'world_boss', 'job_then']);
+  'leave_then', 'crowns', 'world_boss', 'clan_boss', 'job_then']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -607,7 +614,7 @@ async function readers(root) {
     SK: await import(u('src/data/skills.js')),
     PS: await import(u('src/session/party-sections.js')), ACC: await import(u('src/session/account-session.js')),
     CS: await import(u('src/session/character-sections.js')), FS: await import(u('src/session/farm-sections.js')), FT: await import(u('src/session/farm-tend.js')), HO: await import(u('src/session/home-sections.js')),
-    TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), LE: await import(u('src/session/live-event-sections.js')), NS: await import(u('src/session/notice-sections.js')),
+    TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), CB: await import(u('src/session/clan-boss.js')), LE: await import(u('src/session/live-event-sections.js')), NS: await import(u('src/session/notice-sections.js')),
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
     HA: await import(u('src/session/hunt-after-sections.js')), JT: await import(u('src/session/job-then-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
@@ -674,6 +681,14 @@ async function realBody(db, M, H) {
   await db.query(`insert into public.hr_world_boss_shares (window_start, user_id, milli, hero_falls)
     select max(w.window_start), $1::uuid, 6000000, 1 from public.hr_world_boss_windows w`, [H.UIDS[0]]);
   await db.query("insert into public.hr_world_boss_accounts (user_id, buff_until) values ($1::uuid, now() + interval '1 day')", [H.UIDS[0]]);
+  /* THE CLAN BOSS (2785-clan-boss.sql): his switch on for everyone, this account's clan three quarters through him, inside this test only */
+  await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'clan_boss'");
+  const clan = await H.one(db, "insert into public.clans (id, name, created_by) values (gen_random_uuid(), 'Contract Clan', $1) returning id", [H.UIDS[0]]);
+  await db.query("insert into public.clan_members (clan_id, user_id, role, joined_at) values ($1, $2, 'leader', now() - interval '1 day')", [clan, H.UIDS[0]]);
+  const fight = await H.one(db, `insert into public.hr_clan_boss_fights (id, clan_id, week, ends, size, dealt, counts, broken, board) values (gen_random_uuid(), $1, public.hr_clan_week_start(now()), now() + interval '60 hours', 4000, 1000,
+    '{"sewer_fever": 7}', '[{"id": "drain_ambush", "by": "Wren"}]', jsonb_build_array(jsonb_build_object('u', $2::text, 'name', 'Contract Hero', 'level', 12, 'heroes', 4, 'ms', 18000000, 'points', 1000))) returning id`, [clan, H.UIDS[0]]);
+  await db.query('insert into public.hr_clan_boss_fighters (fight_id, user_id, week, slot, level, heroes, milli, fight_ms, falls) values ($1, $2, public.hr_clan_week_start(now()), 0, 12, 4, 1000000, 18000000, 12)', [fight, H.UIDS[0]]);
+  await db.query('insert into public.hr_clan_boss_luck (user_id, bonus) values ($1, 20)', [H.UIDS[0]]);
   /* THE FACTIONS (2027-04-23-faction-section.sql): their switch on for everyone, inside this test's transaction only. */
   await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'factions'");
   /* THE BURNING TOWER (2027-04-28-tower-section.sql) and THE KEY RING (2027-04-27-tower-chest.sql), whose section rides the Tower's switch:
@@ -873,6 +888,9 @@ const DB_MUTANTS = [
   /* Mossback (1562-world-boss.sql): the panel reads the pool and what is still to be claimed */
   ['world_boss', 'public.hr_world_boss_view(uuid,integer)', "'left', greatest(0, p.size - p.dealt)", "'rest', greatest(0, p.size - p.dealt)"],
   ['world_boss', 'public.hr_world_boss_view(uuid,integer)', "'buff_until', (select", "'buff', (select"],
+  /* the clan boss (2785-clan-boss.sql): the tab reads what is left of him and the caches owed */
+  ['clan_boss', 'public.hr_clan_boss_view(uuid,integer)', "'left', greatest(0, f.size - f.dealt)", "'rest', greatest(0, f.size - f.dealt)"],
+  ['clan_boss', 'public.hr_clan_boss_view(uuid,integer)', "'owed', (select", "'due', (select"],
   /* lane/c-social: the Hearth tab reads the fire's marks and the fuel to the next one; the Friends window reads quiet presence */
   ['hearth_fire', 'public.hr_hearth_fire_view(uuid,integer)', "'fuel', f.fuel, 'goal', f.goal, 'need', v_need,", "'fuel', f.fuel, 'goal', f.goal, 'needed', v_need,"],
   ['presence', 'public.hr_presence_view(uuid,integer)', "select jsonb_build_object('quiet',", "select jsonb_build_object('is_quiet',"],

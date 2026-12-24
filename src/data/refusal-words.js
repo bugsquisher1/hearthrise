@@ -138,6 +138,14 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_item: 'None held',
     insufficient_gold: 'Not enough gold',
   }),
+  /* A boss's pieces for more hours (hr_imbue_extend, 2755-imbue-nine.sql) */
+  imbue_extend: Object.freeze({
+    not_open: 'Imbuements are not open yet',
+    bad_piece: 'This item adds no hours',
+    hunt_open: 'Leave the hunt to add hours',
+    no_imbue: 'This slot has no imbuement',
+    insufficient_item: 'You do not have enough of this item',
+  }),
   /* A Temper rank and a re-seat on a gear slot (hr_temper_rank, hr_temper_seat: 1071-tp-im-server.sql, 1130-lever-sweep.sql;
      src/session/temper-intents.js): the server's reasons. A bag and Storage short of the band's salts reads as the server's counts
      (intent-words.js insufficient_item). */
@@ -181,7 +189,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
-  /* A workstation's next tier (1502-work-benches.sql hr_bench_buy, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
+  /* A workstation's next tier (2392-early-goods-orders.sql hr_bench_buy_shown, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
      (src/shell/windows/work-bench.js, work-iron/benches.js). */
   bench_buy: Object.freeze({
     not_open: 'Workstations aren\'t open yet',
@@ -277,6 +285,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     no_job: 'No job running',
     not_due: 'Not done yet',
   }),
+  /* loot the bag can't hold goes to Storage (2580-hunt-loot-to-storage.sql), so only both full keep a hero home */
+  hunt_enter: Object.freeze({ bag_full: 'Bag and Storage full' }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
   key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
@@ -857,6 +867,23 @@ export const REFUSAL_WORDS = Object.freeze({
   world_boss_level: 'Level too low for the world boss',
   world_boss_party_level: 'Party member\'s Level too low for the world boss',
   nothing_to_claim: 'No rewards to claim',
+  /* The Clan Boss (2785-clan-boss.sql: hr_clan_boss_call, _enter, _claim and _collect; the ordinary door answers clan_boss_only for his room). */
+  clan_boss_only: 'Enter from the Clan window',
+  clan_boss_closed: 'Clan Boss not active',
+  clan_boss_none: 'The Rat King has not been called',
+  clan_boss_rank: 'Clan Leader or Officer only',
+  clan_boss_open: 'The clan is already fighting the Rat King',
+  clan_boss_called: 'Already called this week',
+  clan_boss_level: 'Level too low for the Clan Boss',
+  clan_boss_new_member: 'Joined the clan after the Rat King was called',
+  clan_boss_join_over: 'Too late to join this fight',
+  clan_boss_hours: 'No fight time left this week',
+  clan_boss_other_clan: 'Already fought in another clan this week',
+  clan_boss_one_hunt: 'Already hunting in the Great Drain',
+  clan_boss_own_party: 'Party has another player\'s heroes',
+  clan_boss_no_claims: 'Claims are closed',
+  clan_boss_short: 'Not enough fight time or Rat King defeats to claim',
+  clan_boss_no_piece: 'That piece is not in the Spoils',
   /* The Unmarked Catacombs' descent (2027-05-08-catacombs.sql: hr_catacomb_start, the wing row's Level). Drafts for the Catacombs tab's lane. */
   catacomb_level: 'Level too low for the Catacombs',
   catacomb_party_level: 'Party member\'s Level too low for the Catacombs',

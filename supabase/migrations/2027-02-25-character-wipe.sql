@@ -150,7 +150,7 @@ declare
     'player_talent_resets',
     /* the company's flame, each hero's Temper ranks, worn imbuements and loot pity (1063-flame-temper.sql): an account's and its heroes',
        earned by heroes the wipe clears; a wiped account lights its flame again from Level 1 and its heroes start with no Temper or pity */
-    'company_flame', 'hero_temper', 'hero_worn_imbue', 'hero_pity',
+    'company_flame', 'hero_temper', 'hero_worn_imbue', 'company_imbue_hours', 'hero_pity',
     /* the account's Trait and Signature pieces (1071-trait-pieces.sql): found by heroes the wipe clears; a wiped account starts with none */
     'trait_pieces', 'rare_rounds',
     /* who may be given each Rare and the gives made (1267-piece-give.sql): of pieces the wipe clears; both key on trait_pieces' rows or
@@ -159,6 +159,9 @@ declare
     /* a piece's rerolls (1368-trait-reroll.sql), and the guide a party hired, who paid and the hunt he is on (1369-party-guide.sql): of
        pieces, parties and hunts the wipe clears, each keyed on one of them */
     'trait_rerolls', 'party_guides', 'party_guide_shares', 'hunt_guides',
+    /* a Hearth Mold's recipe and the parts in it, and each forging's offer (2672-hearth-molds.sql): both key on trait_pieces' rows, of
+       heroes the wipe clears */
+    'hearth_molds', 'hearth_forgings',
     /* a paid cache opening's finds not picked yet, and the caches each account opened a day (1438-ground-caches.sql): of heroes the wipe
        clears; a wiped account starts with none open and its day's cap whole */
     'cache_offers', 'cache_days', 'cache_steered',
@@ -296,9 +299,11 @@ declare
     'hr_temper_kits',
     /* the flame, Temper, imbuement, loot-pity and carry-over catalogues (1063-flame-temper-catalogue.generated.sql) */
     'hr_flame_rules', 'hr_flame_levels', 'hr_flame_fuel', 'hr_temper_rules', 'hr_temper_slots', 'hr_item_levels', 'hr_imbue_rules',
-    'hr_imbue_levers', 'hr_loot_rules', 'hr_carry_rules',
+    'hr_imbue_levers', 'hr_imbue_pieces', 'hr_loot_rules', 'hr_carry_rules',
     /* the Trait-piece catalogue (1071-trait-pieces-catalogue.generated.sql): the rules, the Traits, each ground's ranks, depths and bases */
     'hr_piece_rules', 'hr_piece_traits', 'hr_piece_fixed', 'hr_piece_grounds', 'hr_piece_depths', 'hr_piece_bases', 'hr_piece_signatures',
+    /* the Hearth Mold's bands, parts, grounds and rules (2670-hearth-molds-catalogue.generated.sql) */
+    'hr_mold_bands', 'hr_mold_parts', 'hr_mold_grounds', 'hr_mold_rules',
     /* the store's price for a Trait piece (1072-piece-verbs-catalogue.generated.sql) */
     'hr_piece_value_rules', 'hr_piece_value_hours',
     /* carry-over's tier rule, slots and each home ground's parts (1143-carry-over-catalogue.generated.sql) */

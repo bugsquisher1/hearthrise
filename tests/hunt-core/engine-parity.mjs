@@ -396,7 +396,9 @@ const SEED = '-4611686018427387904';
    more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
    rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
-   Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline. */
+   Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
+   RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
+   combat skill at their Level, so those with no shield stand over the usual Defense and the tank over the usual Melee (src/core/bands.js skillPartPm). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -510,7 +512,7 @@ const WRITERS = [
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.target = null;', 'fallen drops the index'],
-  ['src/core/hunt/drag.js', 'u.x = u.fx = best.x; u.y = u.fy = best.y; u.prog = 0; u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
+  ['src/core/hunt/drag.js', 'setDown(inst, u, best.x, best.y); u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
   ['src/core/hunt/pull-cycle.js', 'h.target = null;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', 'startPull drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = false;', 'a pack\'s alive, not a unit\'s'],
@@ -557,7 +559,7 @@ const WRITERS = [
                    died at 16:48. The engine now places the bar again at each boundary's Level (hunt-spawn.js heroAtLevel).
      sewer-2       a pair with spells, cooldowns and a heal: the world string's carry.
      glade-1-kite  a lone ranger buying store arrows by the sheaf: the session's carry.
-     warrens-1-poor  a lone mage on 200 gold: the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
+     warrens-1-poor  a lone mage on 100 gold: the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
    The mutants below drop one carried thing each and must break a cut (`cut: true`). */
 const XPM = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const CUTS = Object.freeze([10000, 60000, 600000, 0]);
@@ -566,7 +568,7 @@ const CUT_SCENARIOS = Object.freeze({
     equipment: { weapon: 'iron_warhammer', body: 'iron_platebody', helmet: 'iron_helm' }, start: () => ({ levelXp: XPM.charXpForLevel(15) - 50 }) },
   'sewer-2': { hunt: 'millrace_sewer', L: 20, roles: ['melee_dps', 'healer'], spanMs: 1200000 },
   'glade-1-kite': { hunt: 'mosslight_glade', L: 26, roles: ['ranger'], fullSet: true, spanMs: 1200000 },
-  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 26, roles: ['mage'], spanMs: 1200000, gold: 200, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
+  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 26, roles: ['mage'], spanMs: 1200000, gold: 100, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
 });
 const canonical = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 /** One scenario at one cut (0 = one window): what the cut played. */
@@ -626,7 +628,7 @@ const mutants = [
   { name: 'A* takes "too big to tell" for "sealed off" (grid.js sealedOff)', only: ['warrens-4', 'glade-4'],
     edits: [['src/core/hunt/grid.js', '      if (seen.size >= budget) return false;', '      if (seen.size >= budget) return true;']] },
   { name: 'the basic attack takes the last monster in range (targeting.js basicTarget)', only: ['glade-4'],
-    edits: [['src/core/hunt/targeting.js', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) < 0) bi = i;', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) > 0) bi = i;']] },
+    edits: [['src/core/hunt/targeting.js', 'if ((cmp(a, b) || farOf(inst, u, a) - farOf(inst, u, b) || a.id - b.id) < 0) bi = i;', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) > 0) bi = i;']] },
   /* part 2: a writer that forgets the index (the audit planted beside it throws on the first stale answer). A death is read
      again in its own sub-step; a pull is mostly read again only after the sub-step drops the index anyway, so it runs with the
      sub-step's drop taken out too. A retarget moves a list only when it drops a target (no leader to turn on), which these

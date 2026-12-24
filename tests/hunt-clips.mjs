@@ -26,9 +26,10 @@
 //   HC-8  AN ABILITY'S OWN CLIP (clip-hook.js H8): the scythe's pull and spin play a look's `reap` and `circle` where it has them.
 //   HC-7  THE KNIGHT STRIKES WITH THE SWORD (Tyler 2026-12-20: "the animation attacks with the shield more than the sword in some angles"):
 //         its south-east and south-west swings are the a1 r1 sword thrusts (the r2 rolls punched out the shield arm and flung the shield),
-//         and it draws no north-west swing (both rolls punched with an empty hand), so a foe there swings through north or west. The
-//         Dawnward draws none either (both rolls dropped the shield and punched with the bare fist). Its east swing is the 12-20 re-roll
+//         and its north-west swing, like the Dawnward's, is the 12-24 redraw (the earlier rolls punched with an empty hand). Its east swing is the 12-20 re-roll
 //         (sword raised and thrust at the foe), not brief 40's, which drew the sword back and shoved the shield out.
+//   HC-11 EVERY REDRAW IS IN THE GAME (tools/world-art/clip-picks-2026-12-24.mjs): its facing is in the shipped atlas, frame for frame, and the
+//         sheet names its raw roll. The wyverns and the pit rat, which had no flinch at all, have one on all eight facings.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -245,11 +246,22 @@ async function rules(M) {
     const pick = (f) => R10C_PICKS.find((r) => r[1] === 'outfit_knight' && r[2] === 'attack' && r[3] === f);
     const atk = M.manifests.heroes.sprites.outfit_knight.anims.attack.dirs;
     for (const f of ['se', 'sw']) ok('HC-7', pick(f) && /-r1$/.test(pick(f)[4]) && atk[f], 'the knight\'s ' + f + ' swing must be the r1 sword thrust, got ' + JSON.stringify(pick(f) && pick(f)[4]));
-    ok('HC-7', !pick('nw') && !atk.nw, 'the knight must draw no north-west swing (both rolls punch with an empty hand), got ' + JSON.stringify(pick('nw') && pick('nw')[4]));
+const { withRedraws, REDRAWS } = await import(pathToFileURL(join(ROOT, 'tools/world-art/clip-picks-2026-12-24.mjs')).href);
+    const redrawn = withRedraws([]), rowOf = (id) => redrawn.find((q) => q.id === id), sprite = (q) => (M.manifests[q.set] || openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + q.set + '.json'), 'utf8')))).sprites[q.id];
+    for (const id of ['outfit_knight', 'outfit_dawnward']) ok('HC-7', !pick('nw') && rowOf(id).clips.attack.dirs.nw && M.manifests.heroes.sprites[id].anims.attack.dirs.nw, id + ' must swing north-west with the 12-24 redraw, weapon in hand');
     const { HUNT_CLIPS } = await import(pathToFileURL(join(ROOT, 'tools/world-art/hunt-clips.mjs')).href);
     const east = HUNT_CLIPS.find((r) => r.id === 'outfit_knight').clips.attack.dirs.e;
     ok('HC-7', east && /gen-2026-12-20\/knight-east\//.test(east.dir) && atk.e, 'the knight\'s east swing must be the 12-20 sword strike, not brief 40\'s shield shove, got ' + JSON.stringify(east && east.dir));
-    ok('HC-7', !M.manifests.heroes.sprites.outfit_dawnward.anims.attack.dirs.nw, 'the Dawnward must draw no north-west swing (both rolls punch with the bare fist)');
+    // HC-11: every redrawn facing is what the game ships
+    for (const [id, clip, f] of REDRAWS) {
+      const q = rowOf(id), src = q.clips[clip].dirs[f], sc = JSON.parse(readFileSync(join(ROOT, 'art/world', q.set, id + '.json'), 'utf8'));
+      const sp = sprite(q), at = sp && sp.anims[clip] && sp.anims[clip].dirs[f], made = ((sc.pixellab.clips || {})[clip] || {})[f];
+      ok('HC-11', at && at.length === src.lay.length && made === src.dir + ' lay ' + src.lay.join(' '), id + ' ' + clip + '/' + f + ' is not the redraw: ' + JSON.stringify([at && at.length, made]));
+    }
+    for (const id of ['brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling', 'pit_rat']) {
+      const sp = sprite(rowOf(id)), hit = sp.anims.hit;
+      ok('HC-11', hit && Object.keys(hit.dirs).length === 8, id + ' must flinch on all eight facings, got ' + (hit ? Object.keys(hit.dirs).join() : 'none'));
+    }
   }
   return fails;
 }

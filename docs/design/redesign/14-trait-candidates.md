@@ -606,6 +606,65 @@ Note: For a shooter that picks its own targets.
 Best for: Healer
 Note: A trade, for a staff built for damage.
 
+## Body
+
+**93. Shoulder to Shoulder** · Krell's Hold
+-4 / 5.5 / 7% damage taken while another hero stands in the front row with you
+Best for: Tank, Melee damage
+Note: Pays a party for a second front hero. A synergy size.
+
+## Gloves
+
+**94. Haul In** · The Slake
+Party: +2.5 / 3.5 / 4.5% damage vs enemies you Challenged or pulled in the last 4s
+Best for: Tank, Melee damage
+Note: Never beside a Hunter's Mark: the larger counts alone. A tank's Challenge takes few monsters in a steady hunt; the Chain Scythe's pulls are its home.
+
+## Body
+
+**95. Brimful** · The Slake
+Healing past full health becomes a shield of up to 2 / 3 / 4% max health
+Best for: Any hero with a healer
+Note: Never over a cast shield. The Slake's healers land group heals on heroes barely hurt.
+
+## Weapon
+
+**96. Spare Bolt** · Krell's Hold
+After every 12 / 9 / 7 basic shots that hit, fires an extra shot that also uses ammo
+Best for: Ranger
+Note: The fired shot counts toward nothing.
+
+## Boots
+
+**97. Crust of Ice** · The Icehouse
+1 / 1.5 / 2% of damage dealt becomes a shield of up to 5% max health
+Best for: Any damage hero
+Note: Bleeds, burns and fired shots build none. Boots, as the Icehouse drops no gloves.
+
+## Gloves
+
+**98. Wide Embers** · Pyre Field
+Area abilities also deal 10 / 15 / 20% of their damage 1 tile farther out
+Best for: Mage, any hero with an area ability
+Note: A share and not the whole hit: a full tile at 92% was worth 26 to 40% to Axes.
+
+## Legs
+
+**99. Lingering Wounds** · The Tanyards
+Bleeds, burns and poisons last 15 / 20 / 25% longer
+Best for: Melee damage, Ranger
+Note: The last tick lands its share, so the damage grows as the time does.
+
+## Necklace
+
+**100. Reciprocity** · Lime Kilns
+Healing or shielding another hero heals you for 4 / 5 / 6% of it
+Best for: Healer
+Note: Counts what landed.
+
+93 to 100 added 2026-12-24 (the owner, from the audit of 17): they change how a fight plays. Six do something in place of raising a blow
+(src/core/hunt/trait-acts.js); what they do sets off nothing else, and their shields never stand in for a cast one.
+
 Added 2026-12-24 (the owner agreed the eight on 2026-12-23): each needs one build. A Trait that waits on a party member or an ability has a size of its own
 (src/data/gear-steps.js traitSizes) and a 7% limit of its own beside the 7.2% every other Trait shares.
 

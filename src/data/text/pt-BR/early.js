@@ -150,6 +150,7 @@ export const EARLY = {
   rd_last_at: '{name} com {pct}% de Vida',
   rd_by: 'Causado Por',
   rd_heal: 'Fontes de Cura',
+  rd_attacks: 'Ataques Neutralizados',
   rd_dry: 'Fim do Estoque: {item}',
   rd_dry_at: '{name}, após {time}',
   rd_cost_at: 'Custo de Suprimentos/h na Profundidade {depth}',

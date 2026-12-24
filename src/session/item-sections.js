@@ -100,11 +100,12 @@ export function skillsOf(cs) {
  * The skill ledgers' one source. A bar is never worked out here from `xp`: this build's copy of the skill curves
  * (src/core/xp.js) can be a release away from the server's, the class lane/c-level-from-server closed for the Level.
  * A cell that is not whole is left out, so its skill draws nothing rather than a number of the browser's own.
+ * @returns {Object<string, {xp: number, level: number, into: number, need: number}> | null}
  */
 export function skillLevelsOf(cs) {
   const sk = read(cs, 'skill_levels');
   if (!isObj(sk)) return null;
-  const out = {};
+  const out = /** @type {Object<string, {xp: number, level: number, into: number, need: number}>} */ ({});
   for (const [id, r] of Object.entries(sk)) {
     if (!/^[a-z_]{1,32}$/.test(id) || !isObj(r)) continue;
     const xp = count(r.xp), into = count(r.into), need = count(r.need);
@@ -325,6 +326,14 @@ export function bagRoomOf(cs) {
   return bag && cap ? { used: bag.length, cap, near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM } : null;
 }
 
+/** THE ROOM A HUNT'S LOOT HAS (2580-hunt-loot-to-storage.sql): what the bag has no space for goes to Storage, and the hunt ends only with both full.
+    { used, cap } the bag's own, `near` when both stand at the near-full line (Storage counts what the Market holds a place for), `full` when neither
+    has a space, or null before the bag has come. With Storage not read yet, the bag alone speaks. */
+export function lootRoomOf(cs) {
+  const bag = bagRoomOf(cs), d = depotOf(cs), held = d ? d.used + d.reserved : 0;
+  return bag && { used: bag.used, cap: bag.cap, near: bag.near && (!d || held * 1000 >= d.cap * BAG_NEAR_FULL_PM), full: bag.used >= bag.cap && (!d || held >= d.cap) };
+}
+
 /** Can the bag take the stack `id`: one it already holds, or a free space? An unknown bag or cap never blocks (the server judges). */
 export function bagTakes(cs, id) {
   const bag = bagOf(cs) || [], cap = bagCapOf(cs);
@@ -406,23 +415,26 @@ export function imbuesOf(cs) {
 
 const knownImbue = (id) => Object.prototype.hasOwnProperty.call(IMBUE_RULES, id);
 /**
- * The whole `imbues` section (hr_imbues_view, restated by 1078-imbue-fee-timer.sql; null while the `imbuements` switch is off): { worn, fees,
- * wearable }. `worn` is imbuesOf's ({} with none). `fees` { imbue: gold } is the price hr_imbue_apply re-quotes and burns, listed only where
+ * The whole `imbues` section (hr_imbues_view, restated by 2755-imbue-nine.sql; null while the `imbuements` switch is off): { worn, fees,
+ * wearable, hours, made }. `worn` is imbuesOf's ({} with none). `fees` { imbue: gold } is the price hr_imbue_apply re-quotes and burns, listed only where
  * the imbuement's slot wears a piece (the verb answers no_piece elsewhere). `wearable` { imbue: bool } is the band lock at this hero's Level
- * on the server (hr_imbue_wearable). An unknown imbuement or a value that is no count or flag is dropped: an Imbue press with no fee or no
+ * on the server (hr_imbue_wearable). `hours` { imbue: ms } is what the account got back unused from ones that were replaced, and `made`
+ * { imbue: [fine, master] } its better ones, which only Storage holds; both {} from a server that sends neither. An unknown imbuement or a value that is no count or flag is dropped: an Imbue press with no fee or no
  * `true` here stays off (CLAUDE.md §6: the gate reads the server's value, failing safe).
  */
 export function imbueSectionOf(cs) {
   const s = read(cs, 'imbues');
   if (!isObj(s)) return null;
-  const worn = {}, fees = {}, wearable = {};
+  const worn = {}, fees = {}, wearable = {}, hours = {}, made = {};
   for (const [slot, v] of Object.entries(isObj(s.worn) ? s.worn : {})) {
     if (!IMBUE_SLOT_SET.has(slot) || !isObj(v) || !knownImbue(v.imbue) || count(v.ms_left) === null || count(v.band) === null) continue;
     worn[slot] = { id: v.imbue, name: IMBUE_RULES[v.imbue].name, band: v.band, quality: str(v.quality, 16) ? v.quality : 'plain', msLeft: v.ms_left };
   }
   for (const [id, g] of Object.entries(isObj(s.fees) ? s.fees : {})) if (knownImbue(id) && count(g) !== null) fees[id] = g;
   for (const [id, b] of Object.entries(isObj(s.wearable) ? s.wearable : {})) if (knownImbue(id) && typeof b === 'boolean') wearable[id] = b;
-  return { worn, fees, wearable };
+  for (const [id, ms] of Object.entries(isObj(s.hours) ? s.hours : {})) if (knownImbue(id) && count(ms)) hours[id] = ms;
+  for (const [id, m] of Object.entries(isObj(s.made) ? s.made : {})) if (knownImbue(id) && Array.isArray(m) && m.length === 2 && m.every((n) => count(n) !== null)) made[id] = [m[0], m[1]];
+  return { worn, fees, wearable, hours, made };
 }
 
 const WHY = Object.freeze(['stamina_full', 'block_limit']);

@@ -116,6 +116,10 @@ function scene(M, id) {
     target_marked: (on) => { s.w.target = s.mon.id; s.mon.markPm = on ? 100 : 0; s.mon.markUntil = on ? 1000 : 0; },
     target_stacks: (on) => { s.mon.statuses = Array.from({ length: on ? c.value : c.value - 1 }, () => ({ s: c.subject })); },
     attackers: (on) => { for (let i = 0; i < (on ? c.value : c.value - 1); i++) s.extra.push(monU('barrow_pikeman', { target: w.id })); },
+    /* a second hero in the front row (failing: every other hero stands behind) */
+    front_pair: (on) => { third.row = on ? 'front' : 'back'; if (healer !== w) healer.row = 'back'; if (tank !== w) tank.row = 'back'; w.row = 'front'; },
+    /* the wearer's own haul (failing: another hero's) */
+    hauled: (on) => { s.mon.statuses = [{ s: 'hauled', src: on ? w.id : third.id }]; },
     shielded: (on) => { w.shield = on ? 40 : 0; w.shieldBy = tank.id; },
     /* (failing: a shell another hero cast) */
     own_shield: (on) => { w.shield = 40; w.shieldBy = on ? w.id : healer.id; },
@@ -161,11 +165,11 @@ const cases = {
     }
     const lower = W([{ id: 'first_blast', rank: 2 }, { id: 'scatter_the_pack', rank: 2 }]);
     if (!lower || lower[0].id !== 'scatter_the_pack') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
-    /* ring Traits: two rings, two a piece = 4; a fifth is past the pieces */
+    /* ring Traits: two rings, three a Hearthforged piece = 6; a seventh is past the pieces */
     const rings = Object.keys(T).filter((id) => T[id].slot === 'ring').map((id) => ({ id, rank: 1 }));
-    if (rings.length < 5) return 'CONTROL: ' + rings.length + ' ring Traits';
+    if (rings.length < 7) return 'CONTROL: ' + rings.length + ' ring Traits';
     const r = W(rings);
-    if (!r || r.length !== 4) return 'five ring Traits kept ' + (r && r.length) + ', not the 4 two rings hold';
+    if (!r || r.length !== 6) return rings.length + ' ring Traits kept ' + (r && r.length) + ', not the 6 two Hearthforged rings hold';
     const hs = M.spawn.heroSetup({ weaponType: 'shield', options: {}, bar: null, wornTraits: [{ id: 'last_file', rank: 2 }, { id: 'x', rank: 1 }] });
     if (!hs || !hs.wornTraits || hs.wornTraits.length !== 1 || hs.wornTraits[0].id !== 'last_file') return 'heroSetup carried ' + JSON.stringify(hs && hs.wornTraits);
     if ('wornTraits' in M.spawn.heroSetup({ weaponType: 'shield', options: {}, bar: null })) return 'heroSetup wrote a worn list nobody handed';
@@ -174,7 +178,8 @@ const cases = {
   'every-trait': (M) => {
     const T = M.GS.TRAITS, S = M.GS.GEAR_STEPS;
     if (Object.keys(T).length < 40) return 'CONTROL: ' + Object.keys(T).length + ' Traits';
-    for (const id of Object.keys(T)) {
+    /* (a row that DOES something moves no step: tests/hunt-core/trait-acts.mjs plays each) */
+    for (const id of Object.keys(T).filter((k) => !T[k].does)) {
       const s = scene(M, id);
       if (s.err) return s.err;
       const t = s.t, worn = [{ id, rank: RANK }];

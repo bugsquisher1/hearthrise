@@ -30,7 +30,7 @@ import { EVENT_OVER, bossHuntOf, endReasonOf } from '../session/world-boss-secti
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from '../shell/training-words.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { WORLD_BOSS } from '../data/world-boss.js';
+import { isEventRoom } from '../data/world-boss.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -429,7 +429,7 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     /* THE LEVEL LINE (levelLine): the Level the hunt began at and ended at, and the skills it raised, each the server's. */
     lvFrom: line ? line.lvFrom : null, lvTo: line ? line.lvTo : null, ups: line ? line.ups : [],
     standing: line && Array.isArray(line.standing) ? line.standing : [],
-    died: s.died, loot, supplies,
+    died: s.died, loot, stored: countPairs(tl.stored), supplies,
     /* 1532-hunt-report-numbers.sql: the hero's own damage dealt, healing done and damage taken, and the creatures it had never killed before */
     dealt: int(tl.dealt), healed: int(tl.healed), taken: int(tl.taken), first: Array.isArray(tl.first_kills) ? tl.first_kills : [],
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,
@@ -470,8 +470,8 @@ export function huntAgainOf(summary) {
   if (!summary || !summary.hunt || summary.preset === null || roomOfHunt(summary.hunt)) return null;
   /* ...and training has its own, the Training window's Start (hr_training_start): never an hr_hunt_enter */
   if (trainedBy(summary.hunt)) return null;
-  /* ...and the world boss's room has its own, his panel's Enter (world_boss_only from every other) */
-  if (summary.hunt === WORLD_BOSS.hunt) return null;
+  /* ...and a world boss's or a clan boss's room has its own, his panel's Enter (world_boss_only or clan_boss_only from every other) */
+  if (isEventRoom(summary.hunt)) return null;
   /* ...and a ground this hero outgrew has none: the server refuses it (2027-05-28-cellar-outgrown.sql), and the card's Next ground row is the way on */
   if (summary.reason === 'outgrown') return null;
   return {

@@ -25,6 +25,8 @@
 //           'killed' or 'reset', in the very sub-step it happened (dropCasts runs after every blow of the sub-step). A hero's
 //           answer ENDS one the same way (interrupt: the hammer's Stagger, why 'interrupted'), and a PARRIED caster's landing
 //           lands nothing on anyone it covers (statuses.js `parry`, the sword's Parry: why 'parried', a `miss` on each).
+//   an ATTACK WITH A COUNTER (src/data/foe-attacks.js; its rules are foe-attacks.js's) takes the same path: its one ability stops it, and
+//           neither an interrupt nor a Parry does.
 //   a MEND  (data/monster-spells.js mends; the Krell's Hold design's engine piece 3, the Pyre Priest "mends the dead in his pull")
 //           takes the same path with a packmate for its target: it starts only with one to mend (mendable: the most hurt of
 //           its own pack in range, never itself, never a boss whose HP only falls), winds up, stands and makes no swing as any
@@ -51,13 +53,15 @@
 
 import { atTier } from './dial.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
-import { spellOn, castsOf, specOf, spellHit, marked, mends, SHIELD_BRACE, firstCastSteps, mendCapOf } from '../../data/monster-spells.js';
+import { spellOn, castsOf, specOf, spellHit, marked, mends, hasCounter, SHIELD_BRACE, firstCastSteps, mendCapOf } from '../../data/monster-spells.js';
 import { monsterMaxHit } from '../combat.js';
 import { cheb, los } from './grid.js';
 import { atRest, unitById, dirOf } from './movement.js';
 import { makeEvent } from './events.js';
-import { place, covers } from './shapes.js';
-import { castShape } from './marks.js';
+import { place, covers, SHAPE_KINDS } from './shapes.js';
+import { castShape, hiding } from './marks.js';
+import { placed, ready, takeTurn, struckBy, attackHit, layAttack, bracedAgainst, parrierOf, braced as saidBraced, noEffect, meets } from './foe-attacks.js';
+import { staleIndex } from './unit-index.js';
 import { landHit, restart, slowedWindup, rowOf } from './damage.js';
 import { stepsOn } from './amount.js';
 import { swingRow, spellCdOf } from './boss-phases.js';
@@ -106,8 +110,9 @@ function closeBooks(inst) {
 /* Why a live cast can no longer land, or null: its caster fell, or left the fight (a pack reset clears its target). */
 const outOf = (u) => (!u.alive ? 'killed' : !Number.isInteger(u.target) ? 'reset' : null);
 
-function drop(u, sc, why) {
+function drop(inst, u, sc, why) {
   const s = u.cast.s;
+  if (hiding(u)) staleIndex(inst);
   u.cast = null;
   sc.emit(makeEvent('spell_end', sc.atMs, { u: u.id, spell: s, why, hits: 0 }));
 }
@@ -115,10 +120,12 @@ function drop(u, sc, why) {
 /** THE ANSWER THAT ENDS A WIND-UP (abilities.js `interrupts`, the hammer's Stagger; docs/design/redesign/23-spell-audit.md section 4):
     monster `u`'s live cast, a spell or a role's heavy blow, lands nothing, as a fallen caster's lands nothing: `spell_end` with why
     'interrupted', now. Its cooldown runs on from its start (begin set it), so the spell comes back as if it had landed, and its swing
-    clock is the caller's (a push, `pushMs`). Answers whether a wind-up was ended. Draws nothing. */
-export function interrupt(u, sc) {
+    clock is the caller's (a push, `pushMs`). AN ATTACK WITH A COUNTER (src/data/foe-attacks.js) ends for its Counter alone: on one, hero
+    `by`'s `ability` changes nothing and says so (foe-attacks.js noEffect). Answers whether a wind-up was ended. Draws nothing. */
+export function interrupt(inst, u, sc, by, ability) {
   if (!u || !u.cast || typeof u.cast !== 'object') return false;
-  drop(u, sc, 'interrupted');
+  if (u.cast.counter) { if (!meets(ability, u.cast.counter)) noEffect(sc, by, u, u.cast.s, ability); return false; }
+  drop(inst, u, sc, 'interrupted');
   return true;
 }
 
@@ -155,12 +162,14 @@ function castTarget(inst, u, sp) {
    MEND's is its packmate's tile, and the packmate rides on the cast as `t` (the persisted json: the world's shape does not move;
    it marks nothing, marks.js castShape). Answers whether it started. */
 function begin(inst, sc, u, id, sp) {
-  if (!Number.isInteger(u.target) || !atRest(u)) return false;
+  if (!Number.isInteger(u.target) || !atRest(u) || (hasCounter(sp) && !ready(inst, u, sp))) return false;
   const t = castTarget(inst, u, sp);
   if (!t) return false;
   const ms = slowedWindup(u, sp.windupMs, inst);
-  const s = mends(sp) ? { kind: 'mend', ox: t.x, oy: t.y, dx: 0, dy: 0, r: 0, len: 0 } : place(specOf(sp), u, t);
-  u.cast = { s: id, ms, left: ms, kind: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ...(mends(sp) ? { t: t.id } : {}) };
+  /* (a mend, and an attack's strike or self, is no shape on the ground: its record is its target's tile) */
+  const s = SHAPE_KINDS[sp.shape] ? place(specOf(sp), u, t) : { kind: sp.shape, ox: t.x, oy: t.y, dx: 0, dy: 0, r: 0, len: 0 };
+  u.cast = { s: id, ms, left: ms, kind: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp) ? placed(inst, u, sp, t) : {}) };
+  if (sp.hides) staleIndex(inst);
   /* a boss's hasted spell under his enrage line waits less (boss-phases.js spellCdOf); every other spell its row's cdMs */
   u.spellCds = Object.assign({}, u.spellCds || {}, { [id]: spellCdOf(u, id, sp.cdMs) });
   u.dir = dirOf(t.x - u.x, t.y - u.y);
@@ -172,7 +181,7 @@ function begin(inst, sc, u, id, sp) {
       if (row && !row.melee) h.aiMs = 0;
     }
   }
-  sc.emit(makeEvent('spell', sc.atMs, { u: u.id, t: t.id, spell: id, shape: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ms }));
+  sc.emit(makeEvent('spell', sc.atMs, { u: u.id, t: t.id, spell: id, shape: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ms, ...(sp.hides ? { hide: true } : {}) }));
   /* A WIND-UP AT A HERO (a reaction's `windup`, react-queue.js; lane/signatures-batch-5, Night Carter's Boots): every OTHER hero of its side
      that reacts to one sees it, the hero `t` and the monster `src` (a mend aims at a packmate: no hero, no moment) */
   if (isHero(t)) for (const h of reactorsOf(inst)) if (h !== t && isAlly(h, t)) queueOn(inst, h, 'windup', { t, src: u });
@@ -186,16 +195,26 @@ function begin(inst, sc, u, id, sp) {
 function land(inst, sc, u, sp) {
   const s = castShape(u);
   const id = u.cast.s;
-  const row = swingRow(u, atTier(rowOf(inst, u.kind), inst.tier));   // the instance's row, as a swing reads it (damage.js)
-  const [lo, top] = spellHit(monsterMaxHit(row), sp);
+  const plainRow = atTier(rowOf(inst, u.kind), inst.tier), row = swingRow(u, plainRow);   // the instance's row, as a swing reads it (damage.js)
+  /* (an attack with a Counter is as strong at the end of a fight as at its start: his enrage raises his swings, never the blow a party has learned) */
+  const maxHit = hasCounter(sp) ? attackHit(inst, monsterMaxHit(plainRow)) : monsterMaxHit(row);
+  /* (an attack that only lays a status lands no hit: its number is its tick's) */
+  const lands = sp.hitPm > 0;
+  const [lo, top] = lands ? spellHit(maxHit, sp) : [0, 0];
   const t = mends(sp) ? unitById(inst, u.cast.t) : null;
   /* (a pack reset takes the caster out of the fight too, which drops the cast before it lands: dropCasts) */
   const left = t ? mendLeft(inst, u) : 0;
   const mended = !!t && t.alive && isAlly(u, t) && t.pocket === u.pocket && t.hp < t.maxHp && left > 0;
-  const struck = s ? inst.world.units.filter((h) => isEnemy(u, h) && h.alive && covers(s, h.x, h.y)).sort((a, b) => a.id - b.id) : [];
+  const one = sp.shape === 'strike' ? struckBy(inst, sc, u, sp) : null;
+  const struck = one ? [one] : s ? inst.world.units.filter((h) => isEnemy(u, h) && h.alive && covers(s, h.x, h.y)).sort((a, b) => a.id - b.id) : [];
   /* A PARRIED CASTER (statuses.js `parry`, the sword's Parry): the landing is its blow, so it lands nothing; the stack is spent on it, every
-     hero it covered is missed and its spell_end says why. A mend, or a landing that covers nobody, strikes no hero and spends none. */
-  const parried = struck.length > 0 && spendFlag(u, 'parry', sc);
+     hero it covered is missed and its spell_end says why. A mend, or a landing that covers nobody, strikes no hero and spends none. An
+     attack with another Counter is not turned by one: No Effect, and the Parry stands for the caster's next blow (src/data/foe-attacks.js) */
+  const turned = !hasCounter(sp) || sp.counter === 'parry';
+  const by = hasCounter(sp) ? parrierOf(inst, u) : null;
+  const parried = turned && struck.length > 0 && spendFlag(u, 'parry', sc);
+  if (by && lands && struck.length) { if (turned) saidBraced(sc, by, u, id, 'parry'); else noEffect(sc, by, u, id, 'parry'); }
+  if (hiding(u)) staleIndex(inst);
   u.cast = null;
   restart(u, inst);
   sc.emit(makeEvent('spell_end', sc.atMs, { u: u.id, spell: id, why: parried ? 'parried' : 'landed', hits: mends(sp) ? (mended ? 1 : 0) : parried ? 0 : struck.length }));
@@ -208,11 +227,21 @@ function land(inst, sc, u, sp) {
     pk.mended = (Number.isInteger(pk.mended) ? pk.mended : 0) + got;
     sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, spell: id }));
   }
+  if (sp.lays || sp.calls) layAttack(inst, sc, u, sp, struck, maxHit);
+  if (!lands) return;
   const plain = { id };
   const braced = { id, mult: 1000 - SHIELD_BRACE.markedPm };
   /* on the scale the pipeline draws the one roll from the hit's mean (src/core/hunt/amount.js) */
   const piped = stepsOn(inst);
-  for (const h of struck) if (h.alive) landHit(inst, sc, u, h, piped ? (lo + top) / 2 : sc.rng.int(lo, top), sp.element || null, marked(sp) && h.shieldWorn === true ? braced : plain, false);
+  /* A CRUSHING BLOW is the Counter's to take, never a worn shield's (src/data/foe-attacks.js bracePm): one hero holding it under the blow
+     holds it for everyone the blow reaches, and is the one `counter` it says */
+  const holder = sp.bracePm > 0 ? struck.find((h) => h.alive && bracedAgainst(h, sp)) || null : null, held = holder !== null;
+  if (held) saidBraced(sc, holder, u, id, sp.counter);
+  for (const h of struck) {
+    if (!h.alive) continue;
+    const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp) && h.shieldWorn === true ? braced : plain;
+    landHit(inst, sc, u, h, piped ? (lo + top) / 2 : sc.rng.int(lo, top), sp.element || null, tag, false);
+  }
   /* the landing was the caster's blow: a one-blow status it held (statuses.js `once`, Blunted) is spent on it */
   if (struck.length) spendOnce(u, sc);
 }
@@ -244,7 +273,7 @@ export function castSpells(inst, sc) {
     if (u.cast) {
       /* a cast its caster no longer casts (its row gone, off its list, the switch off) lands nothing: a stored windup never outlives a deploy */
       const why = outOf(u) || (spellOn(mrow, u.cast.s) && list.includes(u.cast.s) ? null : 'reset');
-      if (why) { drop(u, sc, why); continue; }
+      if (why) { drop(inst, u, sc, why); continue; }
     }
     if (!u.alive) continue;
     if (!list.length && !u.cast && !u.spellCds) continue;
@@ -265,11 +294,16 @@ export function castSpells(inst, sc) {
       continue;
     }
     /* A SILENCED caster (status-effects.js: Cold Palm's Silenced) starts nothing while it lasts; its waits run on, so it casts when it ends */
-    if (hasEffect(u, 'silence')) continue;
     if (hasEffect(u, 'stuns')) continue;
+    /* (an attack with a Counter ignores silence: Hush is no second way to stop one) */
+    const hushed = hasEffect(u, 'silence');
     for (const id of list) {
       if (u.spellCds && u.spellCds[id] > 0) continue;
-      if (begin(inst, sc, u, id, spellOn(mrow, id))) break;
+      const sp = spellOn(mrow, id);
+      if (hushed && !hasCounter(sp)) continue;
+      if (!begin(inst, sc, u, id, sp)) continue;
+      if (sp.turns) takeTurn(inst, u);
+      break;
     }
   }
 }
@@ -279,6 +313,6 @@ export function dropCasts(inst, sc) {
   for (const u of inst.world.units) {
     if (!isMonster(u) || !u.cast) continue;
     const why = outOf(u);
-    if (why) drop(u, sc, why);
+    if (why) drop(inst, u, sc, why);
   }
 }

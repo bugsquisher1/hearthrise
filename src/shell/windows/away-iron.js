@@ -23,6 +23,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
 import { trainingOf } from '../../data/training.js';
+import { runRulesOf } from '../../data/tower.js';
 import { spanWords } from '../after-hunt.js';
 import { resultsOf, READY_MS } from '../away-party.js';
 import { lootForWords } from '../loot-for.js';
@@ -34,7 +35,7 @@ import { unopenedOf } from '../../session/piece-sections.js';
 import { awayNowOf } from '../away-recap.js';
 import { goldWords } from '../away-party.js';
 
-const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-epic', signature: 'r-unique' });
+const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-epic', hearthforged: 'r-legendary', signature: 'r-unique' });
 
 /**
  * THE NEXT HUNT'S ROSTER (pure but for the words): `heroes` [{ name, ms (stamina now, ms, or null), busy ('hunt' | 'work' | ''), short (bool),
@@ -76,7 +77,7 @@ export function stateWordOf(cs, a) {
 }
 
 /** The heroes the next hunt is about: the server plan's when it has come, else the heroes the card's lines name. */
-function heroesFor(ctx, list) {
+export function heroesFor(ctx, list) {
   const plan = carryPlanFor(ctx);
   const peers = ctx.peers();
   const slots = plan && Array.isArray(plan.heroes) && plan.heroes.length ? plan.heroes.map((h) => h.slot) : list.map((a) => a.slot);
@@ -87,7 +88,7 @@ function heroesFor(ctx, list) {
     const h = huntOf(cs), st = staminaOf(cs);
     return { name: nameOf(cs) || (p && p.name) || '', ms: st ? st.shownMs : null,
       busy: h && !h.ended ? 'hunt' : openJobOf(cs) ? 'work' : '', training: !!(h && trainingOf(h.huntId)),
-      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && h.huntId) || null };
+      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && !(h.ended && runRulesOf(h.huntId)) && h.huntId) || null };   // a climb that is over is no hunting ground to go back to
   }).filter(Boolean);
 }
 

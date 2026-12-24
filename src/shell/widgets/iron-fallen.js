@@ -28,7 +28,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { rejoinAsk, rejoinAndSay, outOf } from '../fallen.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
-import { boldJoin, fullBagsOf, leadPlays } from '../go-ask.js';
+import { boldJoin, leadPlays } from '../go-ask.js';
 import { dieWords, huntRows } from '../hunt-list.js';
 import { refusalWords, runIntent } from '../intent-words.js';
 import { FACE, ownHeroOf, paintBust, sizeName } from './iron-party.js';
@@ -91,8 +91,7 @@ export function rejoinIronAsk(account, cs, way) {
   const lv = levelOf(cs), row = HUNT_INDEX[way.hunt], gap = lv && row ? row.band[0] - lv.level : 0, b = blessingsOf(cs);
   const risk = (leadPlays(account, (way.mate || cs).slot, way.hunt) || {}).risk;
   const words = [boldJoin(account, way.mate || cs, way.hunt) ? t('hunts.join_bold') : '', gap > 0 ? t('ironhud.rejoin_gap', { count: gap, name: nameOf(cs) || t('away.your_hero') }) : '',
-    gap > 0 && risk === 'bold' ? dieWords(lv.level, b ? b.permille : 0, lv.xp) : '',
-    ...fullBagsOf([cs]).map((x) => t('hunts.bag_near', { name: x.name, used: whole(x.used), cap: whole(x.cap) }))].filter(Boolean);
+    gap > 0 && risk === 'bold' ? dieWords(lv.level, b ? b.permille : 0, lv.xp) : ''].filter(Boolean);
   return words.length ? Object.assign({}, ask, { words: words.join(' ') }) : ask;
 }
 

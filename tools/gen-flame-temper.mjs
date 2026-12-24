@@ -45,7 +45,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    carries it whole. hr_item_levels gains the five at item Level 25; 1578's two item Levels a rank come with it. */
 /* 1927-free-imbue-flame-temper-catalogue (claude/project-thread-djrvqr, 2026-12-23): 1594 is APPLIED history and this forward file carries it whole.
    Applying an imbuement costs nothing (IMBUE.feeHoursPm 0, owner 2026-12-23), so the lever's check takes 0; no other row moves. */
-export const OUT_NAME = '2625-javelin-flame-temper-catalogue.generated.sql';
+/* 2754-imbuements-flame-temper-catalogue (feat/imbuements-first-nine, 2026-12-24): 2625 is staged before it and this forward file carries it
+   whole. The 25 imbuements of the first nine join hr_imbue_rules beside the ten retired; the levers gain the refill's and the boss pieces' hours, and
+   hr_imbue_pieces lists the pieces. ORDER: after 2750 (the items). */
+export const OUT_NAME = '2754-imbuements-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -84,7 +87,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
   const [flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC] = await Promise.all([
     imp('src/data/inner-flame.js'), imp('src/core/inner-flame.js'), imp('src/data/temper.js'), imp('src/core/temper-steps.js'),
-    imp('src/data/imbue-rules.js'), imp('src/core/imbue.js'), imp('src/data/party.js'), imp('src/core/personal-loot.js'),
+    (async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/data/party.js'), imp('src/core/personal-loot.js'),
     imp('src/data/danger.js'), imp('src/core/carry-over.js'), imp('src/data/items.js'), imp('src/data/power-ledger.js'), imp('src/core/trades.js')]);
   return { flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC };
 }
@@ -119,12 +122,13 @@ export function rowsOf(d) {
   });
   if (!kitRows.length) problems.push('TEMPER_KITS names no kit: every rank would be kits_owed');
   if (!(Number.isInteger(G.wearAhead) && G.wearAhead >= 0)) problems.push('GEAR_STEPS.wearAhead is not a whole number');
-  /* every imbuement row resolves to a recipe the bench can make (its part on a pack, its band) */
-  for (const id of Object.keys(d.imbueD.IMBUE_RULES)) if (!d.imbueC.imbueRecipe(id)) problems.push('imbuement ' + id + ' has no recipe');
+  /* every made imbuement resolves to a recipe the bench can make (its parts on open grounds, its band); a retired one has none */
+  for (const id of Object.keys(d.imbueD.IMBUE_RULES).filter(d.imbueD.imbueMade)) if (!d.imbueC.imbueRecipe(id)) problems.push('imbuement ' + id + ' has no recipe');
   const slotSum = Object.values(G.slotPm).reduce((a, b) => a + b, 0);
   if (slotSum !== 1000) problems.push('GEAR_STEPS.slotPm sums to ' + slotSum + ', not 1000');
   if (!whole(I.feeHoursPm)) problems.push('IMBUE.feeHoursPm is not a whole number');
-  for (const k of ['hours', 'steps', 'lifeRungPm']) if (!(whole(I[k]) && I[k] > 0)) problems.push('IMBUE.' + k + ' is not a whole number above 0');
+  for (const x of d.imbueD.EXTEND_PIECES) if (!own(d.items.ITEMS, x)) problems.push('EXTEND_PIECES: ' + x + ' is no item');
+  for (const k of ['hours', 'steps', 'lifeRungPm', 'aheadHours', 'extendPieces', 'extendHours']) if (!(whole(I[k]) && I[k] > 0)) problems.push('IMBUE.' + k + ' is not a whole number above 0');
   if (!(whole(P.pityGrowPm) && whole(P.pityBasePm) && P.pityBasePm > 0 && P.pityBasePm <= 1000)) problems.push('PERSONAL_LOOT: pityGrowPm whole, pityBasePm in 1..1000');
   if (!(whole(d.party.PITY_UNIT) && d.party.PITY_UNIT >= 1000000000)) problems.push('PITY_UNIT is not a whole number of at least 1e9 (a Very Rare miss in a party of four at depth 1 must not round away)');
   if (!(whole(C.hoursPerStepPm) && C.hoursPerStepPm > 0 && whole(C.partsBase) && whole(C.workPm) && C.workPm > 0)) problems.push('CARRY levers are not whole numbers above 0');
@@ -135,7 +139,7 @@ export function rowsOf(d) {
     .map(([id, it]) => [id, Math.floor(Number(Number.isInteger(it.iL) ? it.iL : it.reqLv))]).filter(([, l]) => Number.isFinite(l) && l >= 0)
     .sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const imbues = Object.entries(d.imbueD.IMBUE_RULES).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([id, r]) => ({
-    id, kind: r.kind, slot: d.imbueD.IMBUE_SLOTS[r.kind], raises: r.raises, key: r.key, part: r.part, band: d.imbueD.imbueBandOf(id), item: 'imbue_' + id }));
+    id, kind: r.kind, slot: d.imbueD.IMBUE_SLOTS[r.kind], raises: r.raises, key: r.key, band: d.imbueD.imbueBandOf(id), item: 'imbue_' + id }));
   for (const x of imbues) if (!(Number.isInteger(x.band) && x.slot === ic.imbueSlotOf(x.id))) throw new Error('gen-flame-temper: imbuement ' + x.id + ' has no band or slot');
   const slots = Object.keys(G.slotPm);
   const pins = {
@@ -152,7 +156,7 @@ export function rowsOf(d) {
     pity: PITY_PINS.map(([p, m]) => [p, m, lc.pityChance(p, m), lc.pityAfter(m, p, false), lc.pityAfter(m, p, true)]),
     carry: [],
     kit: KIT_IL_PINS.map((il) => [il, d.tradesC.temperKitAt(il)]),
-    wear: WEAR_PINS.map(([b, L]) => [b, L, ic.imbueStepsAt(b, L) > 0]),
+    wear: WEAR_PINS.map(([b, L]) => [b, L, ic.wearsImbue(b, L)]),
     walk: WALK_PINS.map(([f, spans, drops, keep, tops]) => {
       const band = new Map(d.flameD.FLAME_FUEL.map((x) => [x.item, x.band]));
       const w = fc.walk(f, spans.map(([key, from, to]) => ({ key, from, to })), drops.map(([at, key, item, qty]) => ({ at, key, item, qty })), keep,
@@ -173,7 +177,7 @@ export function rowsOf(d) {
     pins.carry.push([G.traitSteps[rank - 1], il, d.carry.carryFee(G.traitSteps[rank - 1], il)]);
   }
   return {
-    F, T, I, P, C, G, slots, itemLevels, imbues, kits: kitRows, levels: d.flameD.FLAME_LEVELS, fuel: d.flameD.FLAME_FUEL, powerStep: d.danger.DANGER.powerStep,
+    F, T, I, P, C, G, slots, itemLevels, imbues, pieces: [...d.imbueD.EXTEND_PIECES].sort(), kits: kitRows, levels: d.flameD.FLAME_LEVELS, fuel: d.flameD.FLAME_FUEL, powerStep: d.danger.DANGER.powerStep,
     rampLevel: d.ledger.POWER_LEDGER.rampLevel, pins, unit: d.party.PITY_UNIT,
   };
 }
@@ -249,7 +253,7 @@ create table if not exists public.hr_temper_kits (band int primary key check (ba
 create table if not exists public.hr_item_levels (item_id text primary key, item_level int not null check (item_level >= 0));
 create table if not exists public.hr_imbue_rules (
   imbue_id text primary key, kind text not null check (kind in ('edge', 'ward', 'leech')), equip_slot text not null,
-  raises text not null check (raises in ('offense', 'defense', 'heal', 'mana')), key text not null, part_item text not null,
+  raises text not null check (raises in ('offense', 'defense', 'heal', 'mana', 'food', 'supply')), key text not null, part_item text,
   band int not null check (band > 0), item_id text not null unique
 );
 create table if not exists public.hr_imbue_levers (
@@ -257,6 +261,14 @@ create table if not exists public.hr_imbue_levers (
   fee_hours_pm int not null check (fee_hours_pm >= 0), ramp_level int not null check (ramp_level > 0), qualities text[] not null
 );
 -- the fee may be 0 since 2026-12-23 (an older file made the table with fee_hours_pm > 0)
+-- an older file made the table with four things to raise and one part a row (part_item: no reader, null since 2754; a make's parts are hr_trade_recipes')
+alter table public.hr_imbue_rules alter column part_item drop not null;
+alter table public.hr_imbue_rules drop constraint if exists hr_imbue_rules_raises_check;
+alter table public.hr_imbue_rules add constraint hr_imbue_rules_raises_check check (raises in ('offense', 'defense', 'heal', 'mana', 'food', 'supply'));
+alter table public.hr_imbue_levers add column if not exists ahead_hours int check (ahead_hours > 0);
+alter table public.hr_imbue_levers add column if not exists extend_pieces int check (extend_pieces > 0);
+alter table public.hr_imbue_levers add column if not exists extend_hours int check (extend_hours > 0);
+create table if not exists public.hr_imbue_pieces (item_id text primary key);
 alter table public.hr_imbue_levers drop constraint if exists hr_imbue_levers_fee_hours_pm_check;
 alter table public.hr_imbue_levers add constraint hr_imbue_levers_fee_hours_pm_check check (fee_hours_pm >= 0);
 create table if not exists public.hr_loot_rules (id int primary key check (id = 1), pity_grow_pm int not null check (pity_grow_pm >= 0), pity_base_pm int not null check (pity_base_pm between 1 and 1000));
@@ -268,7 +280,7 @@ do $mig$
 declare v_t text;
 begin
   foreach v_t in array array['hr_flame_rules', 'hr_flame_levels', 'hr_flame_fuel', 'hr_temper_rules', 'hr_temper_slots', 'hr_temper_kits',
-                             'hr_item_levels', 'hr_imbue_rules', 'hr_imbue_levers', 'hr_loot_rules', 'hr_carry_rules'] loop
+                             'hr_item_levels', 'hr_imbue_rules', 'hr_imbue_levers', 'hr_imbue_pieces', 'hr_loot_rules', 'hr_carry_rules'] loop
     execute format('alter table public.%I enable row level security', v_t);
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
   end loop;
@@ -299,11 +311,14 @@ delete from public.hr_item_levels;
 insert into public.hr_item_levels (item_id, item_level) values
 ${values(r.itemLevels, ([id, l]) => `  ('${id}', ${l})`)};
 delete from public.hr_imbue_rules;
-insert into public.hr_imbue_rules (imbue_id, kind, equip_slot, raises, key, part_item, band, item_id) values
-${values(r.imbues, (x) => `  ('${x.id}', '${x.kind}', '${x.slot}', '${x.raises}', '${x.key}', '${x.part}', ${x.band}, '${x.item}')`)};
+insert into public.hr_imbue_rules (imbue_id, kind, equip_slot, raises, key, band, item_id) values
+${values(r.imbues, (x) => `  ('${x.id}', '${x.kind}', '${x.slot}', '${x.raises}', '${x.key}', ${x.band}, '${x.item}')`)};
 delete from public.hr_imbue_levers;
-insert into public.hr_imbue_levers (id, hours, life_rung_pm, fee_hours_pm, ramp_level, qualities) values
-  (1, ${I.hours}, ${I.lifeRungPm}, ${I.feeHoursPm}, ${r.rampLevel}, array[${I.qualities.map((q) => `'${q}'`).join(', ')}]::text[]);
+insert into public.hr_imbue_levers (id, hours, life_rung_pm, fee_hours_pm, ramp_level, qualities, ahead_hours, extend_pieces, extend_hours) values
+  (1, ${I.hours}, ${I.lifeRungPm}, ${I.feeHoursPm}, ${r.rampLevel}, array[${I.qualities.map((q) => `'${q}'`).join(', ')}]::text[], ${I.aheadHours}, ${I.extendPieces}, ${I.extendHours});
+delete from public.hr_imbue_pieces;
+insert into public.hr_imbue_pieces (item_id) values
+${values(r.pieces, (x) => `  ('${x}')`)};
 delete from public.hr_loot_rules;
 insert into public.hr_loot_rules (id, pity_grow_pm, pity_base_pm) values (1, ${P.pityGrowPm}, ${P.pityBasePm});
 delete from public.hr_carry_rules;
@@ -524,17 +539,17 @@ begin return (select case when array_position(v.qualities, p_quality) is null th
     from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
 -- THE APPLY FEE AT THE BAND (src/core/imbue.js applyFee; lane/imbue-fee-timer, 21 D-19): fee_hours_pm of wage at the imbuement's band, no
--- ramp, whole gold up; one under band ${I.fullBand} does half the work, so it costs half (IMBUE.smallPm). Never the worn piece's item Level nor the hero's Level. hr_imbue_apply charges it and the section \`imbues\` shows it
+-- ramp, whole gold up. Never the worn piece's item Level nor the hero's Level. hr_imbue_apply charges it and the section \`imbues\` shows it
 -- (1078-imbue-fee-timer.sql), so the price a player reads is the price the verb takes. 1063's catalogue's hr_imbue_fee(int, int), the piece
 -- and ramp fee, stays callable for 1063-flame-temper.sql, 1071 and 1077 in the replay and is dropped by 1078.
 create or replace function public.hr_imbue_fee(p_band int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
-begin return (select ceil((case when greatest(1, coalesce(p_band, 1)) < ${I.fullBand} then v.fee_hours_pm::numeric * ${I.smallPm} / 1000::numeric else v.fee_hours_pm::numeric end)
+begin return (select ceil(v.fee_hours_pm::numeric
               * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
     from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
--- THE BAND LOCK (src/core/imbue.js imbueStepsAt, which counts 0 past it): an imbuement of band b is worn by a hero of Level L only when
+-- THE BAND LOCK (src/core/imbue.js wearsImbue): an imbuement of band b is worn by a hero of Level L only when
 -- both are whole and b stands at most GEAR_STEPS.wearAhead (${G.wearAhead}) over L. plpgsql: the imbues section reads it on every row.
 create or replace function public.hr_imbue_wearable(p_band int, p_level int)
 returns boolean language plpgsql immutable set search_path = public, pg_catalog as $fn$
@@ -596,7 +611,7 @@ begin
      or (select count(*) from public.hr_temper_kits) <> ${r.kits.length} then
     raise exception 'VERIFY(a): a catalogue table is not the data''s'; end if;
   foreach v_t in array array['hr_flame_rules', 'hr_flame_levels', 'hr_flame_fuel', 'hr_temper_rules', 'hr_temper_slots', 'hr_temper_kits',
-                             'hr_item_levels', 'hr_imbue_rules', 'hr_imbue_levers', 'hr_loot_rules', 'hr_carry_rules'] loop
+                             'hr_item_levels', 'hr_imbue_rules', 'hr_imbue_levers', 'hr_imbue_pieces', 'hr_loot_rules', 'hr_carry_rules'] loop
     if has_table_privilege('anon', 'public.' || v_t, 'select') or has_table_privilege('authenticated', 'public.' || v_t, 'select') then
       raise exception 'VERIFY(b): a client role reads %', v_t; end if;
   end loop;
@@ -690,7 +705,7 @@ ${values(r.pins.kit, ([il, k]) => `    (${il}, ${k === null ? 'null::text' : `'$
   for v_r in select * from (values
 ${values(r.pins.wear, ([b, L, w]) => `    (${b}, ${L}, ${w})`)}) p(b, l, w) loop
     if public.hr_imbue_wearable(v_r.b, v_r.l) is distinct from v_r.w then
-      raise exception 'VERIFY(s): band % on a Level % hero is wearable % in SQL, % in src/core/imbue.js imbueStepsAt', v_r.b, v_r.l, public.hr_imbue_wearable(v_r.b, v_r.l), v_r.w; end if;
+      raise exception 'VERIFY(s): band % on a Level % hero is wearable % in SQL, % in src/core/imbue.js wearsImbue', v_r.b, v_r.l, public.hr_imbue_wearable(v_r.b, v_r.l), v_r.w; end if;
   end loop;
   if has_function_privilege('authenticated', 'public.hr_temper_kit_at(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_imbue_wearable(integer,integer)', 'execute') then

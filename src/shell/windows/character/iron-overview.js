@@ -7,7 +7,7 @@
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { roleName } from '../../role-name.js';
-import { characterSheetOf, heroVitalsOf, wornTitleOf } from '../../../session/character-sections.js';
+import { characterSheetOf, heroVitalsOf, levelOf, wornTitleOf } from '../../../session/character-sections.js';
 import { nameOf, equipmentOf, temperStepsOf } from '../../../session/item-sections.js';
 import { staminaOf, analyzerOf } from '../../../session/hunt-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
@@ -21,6 +21,7 @@ import { wornItemLevel } from '../inventory/iron-sums.js';
 import { lightWords, statusCard } from '../../status-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { bestiaryOf } from '../hunt-log.js';
+import { signedShare } from '../../skill-worth.js';
 import { bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
 import { QUILL } from './iron-rename.js';
 import { bonusOf, combatFacts, milestones, records, skillFacts, wornTraitLines, xpBonuses } from './iron-facts.js';
@@ -106,7 +107,7 @@ export function combatRows(cs, book, sc, only) {
   const sh = characterSheetOf(cs), c = combatFacts(cs), note = { lines: [t('character.same_level')] };
   if (!c) return !sh ? '' : '<p class="ic-wait" role="status">' + esc(t(sc.sheetFailed ? 'heroes.sheet_failed' : 'heroes.sheet_loading')) + '</p>' + (sc.sheetFailed ? IK.btn(t('controls.retry'), { act: 'cs-sheet-retry' }) : '');
   const all = {
-    /* a server that prices the hunting grounds' blow sends the halls' beside it, and the card says which is which */
+    /* a server that prices the hunting grounds' blow sends a called boss's beside it, and the card says which is which */
     damage: () => (c.damage ? fact(t('sheet.damage'), dealt(c.damage), c.damageHalls ? { lines: [t('sheet.damage_tip'), t('character.tip_damage_2')], rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] } : CARDS.damage, book) : ''),
     hit: (mark) => (c.accuracyPct === null ? '' : fact(t('sheet.hit_chance'), percent(c.accuracyPct), mark ? { lines: CARDS.hit.lines.concat(note.lines) } : CARDS.hit, book, { mark })),
     crit: () => (c.critPct === null ? '' : fact(t('sheet.critical_chance'), percent(c.critPct), CARDS.crit, book)),
@@ -121,6 +122,8 @@ function skillsHtml(cs, book) {
   return skillFacts(cs).map((s) => {
     const rows = [[t('character.level'), whole(s.level)]];
     if (s.left !== null) rows.push([t('character.progress'), Math.floor(s.frac * 100) + '%'], [t('character.skill_need', { level: whole(s.level + 1) }), whole(s.left)]);
+    /* on a hunt: the skill expected of this Level, and what being over or under it (with the +skill worn) does */
+    if (s.worth) rows.push([t('character.skill_expected', { level: whole(levelOf(cs).level) }), whole(s.worth.expected)], s.worth.taken === undefined ? [t('character.skill_dealt'), signedShare(s.worth.dealt)] : [t('character.skill_taken'), signedShare(s.worth.taken)]);
     return '<div class="ic-skill" data-ic-tip="' + book.add('skill:' + s.id, { name: s.name, sub: t('character.skill_kind'), rows })['data-ic-tip'] + '"><i data-skill="' + s.id + '" aria-hidden="true"></i><span>' + esc(s.name) + '</span><b>' + whole(s.level) + '</b>'
       + IK.bar('xp', s.frac, '') + '</div>';
   }).join('');

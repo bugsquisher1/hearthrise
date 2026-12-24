@@ -42,13 +42,14 @@ const load = async (root) => {
   M.danger = await imp('src/core/hunt/danger.js');
   M.dangerData = await imp('src/data/danger.js');
   M.roleData = await imp('src/data/monster-roles.js');
-  M.spells = await imp('src/data/monster-spells.js');
+  M.spells = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
   M.bosses = await imp('src/data/bosses.js');
-  M.statuses = await imp('src/data/statuses.js');
+  M.statuses = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   M.tower = await imp('src/core/hunt/tower.js');
+  M.towerSheet = await imp('src/data/balance-sheet.js');
   M.towerData = await imp('src/data/tower.js');
   M.tiers = await imp('src/core/hunt/dial.js');
-  M.grounds = await imp('src/data/hunt-grounds.js');
+  M.grounds = { ...await imp('src/data/hunt-grounds.js'), ...await imp('src/data/checks/hunt-grounds.js') };
   M.combat = await imp('src/core/combat.js');
   M.vitals = (await imp('src/data/core-model.js')).VITALS;
   M.root = root;
@@ -272,12 +273,18 @@ const CASES = {
     return null;
   },
   /* THE TOWER'S ONE DOOR (src/core/hunt/tower.js rowAt, TOWER_RULES.monsters): on the formula a band's room fields its reach role's derived
-     stats at the floor's Level, grown by the depth and the share; on its rows no room carries a role's armor */
+     stats at the floor's Level, grown by the depth and the share; on its rows every room monster wears its reach's armor too (Tyler 2026-12-24) */
   tower(M) {
     const T = M.towerData.TOWER_RULES, F = 15, mix = M.towerData.towerMixOf(F);
     if (!mix || !mix.reach) return 'CONTROL: floor ' + F + ' has no band mix with a reach';
     const rows = Object.values(M.tower.towerMonsters(F)).filter((r) => r && r.role === mix.reach && r.gp && r.gp[1] === 0);
-    if (T.monsters !== 'formula') return rows.some((r) => r.armorPm > 0) ? 'on its rows the Tower fields a role\'s armor' : null;
+    if (T.monsters !== 'formula') {
+      const x = M.tower.towerMonsters(F)[M.tower.towerRoom(F).monsters.find((id) => id !== M.tower.towerRoom(F).keeper)], arm = M.roleData.MONSTER_ROLES[mix.reach].armor;
+      if (x.armorPm !== Math.round(1000 * arm)) return 'on its rows a Tower monster of reach ' + mix.reach + ' wears armor ' + x.armorPm;
+      const st = M.towerSheet.formulaStats({ level: x.level, role: mix.role, tier: x.tier, floor: x.level, fit: T.fit, ground: T.hunt });
+      const at = M.danger.stepRatio(Math.floor(M.tower.towerDepthOf(F))) * M.tower.towerShareOf(F) * (T.hpPm / 1000) * (1 - arm);
+      return Math.abs(x.hp - Math.round(st.hp * at)) > 1 ? 'on its rows a Tower monster stands at ' + x.hp + ' health, its row says ' + Math.round(st.hp * at) : null;
+    }
     const r = rows.find((x) => !x.bossKind);
     if (!r) return 'CONTROL: no room monster of the band\'s reach on floor ' + F;
     const f = M.mf.formulaAt(mix.reach, r.level, r.tier, 'pull');

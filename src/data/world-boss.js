@@ -17,6 +17,8 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
+import { CLAN_BOSS_GROUNDS, CLAN_BOSS_HUNTS, CLAN_BOSS_MONSTERS } from './clan-boss.js';
+
 const freeze = Object.freeze;
 const rows = (...list) => freeze(list.map(([monster, x, y]) => freeze({ monster, x, y })));
 
@@ -40,7 +42,7 @@ export const WORLD_BOSS_MARKS = freeze([
 /* Mark 1's buff: every hero of the account deals this much more damage, on every hunt. */
 export const WORLD_BOSS_BUFF = freeze({ damagePm: 50 });
 
-/* THE ROOM: the Mosslight Springs, the clearing at the head of the brook where the bears drink (the Glade's own map until his art lands). */
+/* THE ROOMS: the clan boss's (src/data/clan-boss.js) stands beside his, so every list of event rooms holds both. His: the Mosslight Springs, the clearing at the head of the brook where the bears drink (the Glade's own map until his art lands). */
 export const WORLD_BOSS_GROUNDS = freeze({
   [WORLD_BOSS.hunt]: freeze({
     id: WORLD_BOSS.hunt, hunt: WORLD_BOSS.hunt, map: 'mosslight_glade', worldBoss: true, mode: WORLD_BOSS.mode,
@@ -52,11 +54,14 @@ export const WORLD_BOSS_GROUNDS = freeze({
        an hour there (played 2026-12-23) while the Glade paid it 40,000 (src/core/action-rules.js FREE SUPPLIES) */
     freeSupplies: true,
   }),
+  ...CLAN_BOSS_GROUNDS,
 });
 export const WORLD_BOSS_HUNTS = freeze([freeze({
   id: WORLD_BOSS.hunt, region: 'greenhaven', name: 'The Mill Pond', theme: 'World boss',
   worldBoss: true, band: freeze([WORLD_BOSS.minLevel, 200]), spawns: freeze([freeze({ monster: WORLD_BOSS.monster, w: 1 })]),
-  family: 'Mammal', art: WORLD_BOSS.monster, travelS: 0, pull: 1, respawnMs: 15000 })]);
+  family: 'Mammal', art: WORLD_BOSS.monster, travelS: 0, pull: 1, respawnMs: 15000 }), ...CLAN_BOSS_HUNTS]);
+/** Is `hunt` an event's room: one door of its own, and a hunt the event can send home. */
+export const isEventRoom = (hunt) => WORLD_BOSS_HUNTS.some((h) => h.id === hunt);
 
 /* HIS ROWS (monsters.js folds them in). On the formula (monster-formula.js) his health, blows and aim are the boss role's at the room's refLevel; the
    typed ones are the same row off the scale. No coin and no drops: the marks are the reward. `worldBoss` keeps him out of the Bestiary. His
@@ -69,6 +74,7 @@ export const WORLD_BOSS_MONSTERS = freeze({
     phases: freeze({ addsPm: 500, enragePm: 250, enrageAtkPm: 1400, guardPm: 800, hasten: freeze({ spell: 'mossback_slam', cdPm: 500 }) }) }),
   mossback_poacher: freeze({ name: 'Glade Poacher', icon: '🏹', tier: 2, level: 41, cls: 'human', family: 'Human', ...quiet, add: true, role: 'shooter',
     hp: 260, atk: 24, aim: 60, evasion: 24, def: 5, xp: 0, speed: 3400 }),
+  ...CLAN_BOSS_MONSTERS,
 });
 /* His two spells: the marked Swipe a tank takes and the party's slam, which comes twice as often once he is enraged. */
 export const WORLD_BOSS_SPELLS = freeze({

@@ -19,23 +19,13 @@
 //   reference    (refco) the monster formula's one door (src/core/reference-company.js refCompany) answers the pipeline's own output for a
 //                ground on the scale: one share of a reference health a head a second at every Level, the blow reaching at pressurePm,
 //                landing at the to-hit only while hitRoll holds; a Tower room (no refStep) keeps the old chain's measured table
-//   imbue        (lane/tp-im-steps) worn imbuements are consumable rows on the blow: Brute Edge on a brute and not a swarm, Fire Ward on an
-//                ember blow and not a plain one, each at its fire size (21 D-17), and a damage meal on top of three adds nothing (their room
-//                fills the slice, 21 D-11); Fire Edge's conversion +2 on an Undead, a whole cost on a target that resists Fire (21 D-18),
-//                and on a Fire blow it converts nothing and still takes its room (21 D-22)
-//   cuts-and-capes  a Reinforced or Fitted piece moves both defense ratings, a Heavy or True weapon the offense rating, each by AMOUNT.cutSteps x its
-//                slot; every cape takes off what its card says and a meal stacks on it at its own cap
-//   might        (2026-12-23) every Catacombs helmet, as a hero wears it, adds what its card says to a blow at a monster and to a heal, whole over
-//                a crit build and a damage meal, on the scale and off it (the Tower, the Catacombs), the same on the browser's peer; nothing
-//                to a blow at the hero, and nothing with none worn
-//   might-paths  the same helmets on Muster's four through the real settle, a closed hunt and a viewed one
-//   leech        (lane/imbue-engine, 21 D-18) a worn Leech through damage.js landHit: a 30 HP swing at 19 permille (a band 50 Leech at Level 60
-//                on the curve, D-21) pays 0, 1, 0, 1, 0 with the carry kept on
-//                the unit, a status tick nothing, a Mana Leech's mana on the dmg event's `back`, nothing with nothing worn
+//   imbue        worn imbuements on the blow: Undead Slayer on an Undead and no other, Fire Ward on a Fire blow, each its card's percent, a meal beside them
+//   helmet       Thrift, Full Belly and what the Hunt Report counts of each worn imbuement
+//   leech        a worn Leech through damage.js landHit, a status tick and a hero with none
 //   temper-paths, imbue-paths   both paths: Temper 5 on every slot and three imbuements each change Muster's four through the real settle,
 //                and 10-minute and 100-second windows play one hunt (a closed hunt and a viewed one)
 //
-// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/combat-sim.js src/core/imbue.js src/core/hunt/imbue-leech.js
+// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/combat-sim.js src/core/hunt/imbue-leech.js src/core/hunt/imbue-tally.js src/core/hunt/abilities.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, groundRow, gridOf, mon, world, judgeMutants, inMutantBatch } from './fixtures/h1.js';
@@ -53,9 +43,11 @@ async function load(root) {
   M.dangerData = await imp('src/data/danger.js');
   M.bands = await imp('src/core/bands.js');
   M.hunts = await imp('src/data/hunts.js');
+  M.grounds = await imp('src/data/hunt-grounds.js');
   M.gearPart = (await imp('src/core/hunt/danger.js')).gearPartPm;
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
   M.refCo = await imp('src/core/reference-company.js');
+  M.abilities = await imp('src/core/hunt/abilities.js');
   M.mformula = await imp('src/core/hunt/monster-formula.js');
   return M;
 }
@@ -308,6 +300,29 @@ const cases = {
 
 /* THE CUTS AND THE CAPES ON THE SCALE (owner 2026-12-22): Reinforced and Heavy cost accuracy and gave nothing back, Fitted and True the reverse,
    and every cape took off the same 1.7%. Each cut now moves its own rating, and a cape takes off what its card says. */
+/* THE TOWER, THE CATACOMBS AND A KEYED HALL FIGHT ON THE HUNTING GROUNDS' DAMAGE (Tyler 2026-12-24), read at the hero's own Level: no Danger step stands
+   there, so a hero at its own Level's rating lands its weapon's share and takes the row's number, and a rating over its Level moves both. Until then a
+   gear part, a ward and Armor Break did nothing in these rooms. A called boss's room keeps the old chain. */
+cases['own-level-rooms'] = (M) => {
+  const A = M.amount, roll = 1000 - M.amountData.rollSpreadPm, P = M.amountData.pressurePm;
+  for (const id of ['the_burning_tower', 'unmarked_flooded_wing', 'unmarked_bone_wing', 'krells_hold_hall']) {
+    const ground = M.grounds.groundOfHunt(id);
+    if (!ground) return 'CONTROL: no ground ' + id;
+    const inst = { world: { risk: '', units: [] }, ground, monsters: M.MONSTERS, tier: null };
+    if (!A.stepsOn(inst)) return id + ' plays the old chain';
+    for (const L of [20, 85]) {
+      const at = (g) => heroAt(L, g);
+      const hit = (u) => A.blowAmount(inst, { source: u, target: rat, mean: 500000, el: 1000, rng: LOW }), took = (u) => A.blowAmount(inst, { source: rat, target: u, mean: 1000, el: 1000, rng: LOW });
+      const want = Math.round(500 * (740 / 10000) * A.refHealth(L) * (roll / 1000)), own = Math.round(P * (roll / 1000));
+      if (hit(at(1000 * L)) !== want) return id + ': a Level ' + L + ' hero in its own gear lands ' + hit(at(1000 * L)) + ', want ' + want;
+      if (took(at(1000 * L)) !== own) return id + ': it takes ' + took(at(1000 * L)) + ' of a blow of 1000, want ' + own;
+      if (!(hit(at(1000 * L - 15000)) < want && took(at(1000 * L - 15000)) > own)) return id + ': gear 15 Levels under changes no blow at Level ' + L;
+    }
+    const u = { ...heroAt(20, 20000), hp: 100, maxHp: 1000 };
+    if (A.supplyOn(inst, u, 'hp', 90) !== 90 || A.manaOn(inst, u, 12) !== 12) return id + ': a food or a mana cost is no longer the item\'s own number';
+  }
+  return A.stepsOn({ world: { risk: '', units: [] }, ground: M.grounds.groundOfHunt('millrace_sewer_called') }) ? 'a called boss\'s room left the old chain' : null;
+};
 cases['cuts-and-capes'] = (M) => {
   const A = M.amount, C = M.amountData.cutSteps, W = M.dangerData.GEAR_STEPS.slotPm, I = M.ITEMS;
   const both = (kit) => A.defenseGearPm(kit, I), part = (kit) => M.gearPart(kit, I);
@@ -390,61 +405,64 @@ cases.refco = (M) => {
   if (!(onScale > room * 2)) return 'a scale ground\'s brute at 175 has ' + onScale + ' health, a Tower room\'s ' + room + ': the scale is not read off the pipeline';
   return null;
 };
-/* IMBUEMENTS ON THE SCALE (lane/tp-im-steps; src/core/imbue.js, 21 D-11): one blow through the pipeline. A Level 200 hero wearing Brute
-   Edge, Fire Ward and Mana Leech at its own band reads 2 more conditional steps on a brute (Muster's knight) and none on a swarm (a
-   pikeman), 2 fewer on an ember blow at it and none on a plain one, and a damage meal on top of the three adds nothing (their room fills
-   the consumable slice); the same meal alone counts. */
+/* IMBUEMENTS ON THE SCALE (src/core/imbue.js; owner 2026-12-24): one blow through the pipeline. A Level 200 hero in Undead Slayer III, Fire
+   Ward II and Life Leech III lands 5% more on an Undead and nothing more on a Goblin, takes 12% less of a Fire blow and no less of a plain one,
+   and a damage meal beside them still counts; the blow is the card's percent, not a whole step near it. */
 cases.imbue = (M) => {
   const A = M.amount, inst = instOn('steady', M), L = 200;
-  const knight = { side: 'mon', id: 3, kind: 'muster_knight', alive: true }, pike = { side: 'mon', id: 4, kind: 'barrow_pikeman', alive: true };
-  if (M.MONSTERS.muster_knight.role !== 'brute' || M.MONSTERS.barrow_pikeman.role !== 'swarm') return 'CONTROL: Muster\'s knight is no brute or its pikeman no swarm';
-  const set = [{ id: 'brute_edge', band: L, kind: 'edge' }, { id: 'fire_ward', band: L, kind: 'ward' }, { id: 'mana_leech', band: L, kind: 'leech' }];
-  const cond = (src, tgt, element) => { const t = {}; A.blowAmount(inst, { source: src, target: tgt, mean: 1000, el: 1000, ward: !!element, element, rng: LOW, trace: t }); return t.cond; };
-  const bare = heroAt(L, 1000 * L), worn = heroAt(L, 1000 * L, { imbues: set });
-  const fed = heroAt(L, 1000 * L, { buffDmgPm: 50 }), both = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: set });
-  const d = (a, b) => Math.round((a - b) * 1000) / 1000;
-  /* (each at its fire size: Brute Edge 10, Fire Ward 22; both doubled, owner 2026-12-23) */
-  if (d(cond(worn, knight), cond(bare, knight)) !== 10) return 'Brute Edge on a brute moves the blow ' + d(cond(worn, knight), cond(bare, knight)) + ' steps, want 10';
-  if (d(cond(worn, pike), cond(bare, pike)) !== 0) return 'Brute Edge on a swarm moves the blow ' + d(cond(worn, pike), cond(bare, pike)) + ' steps, want 0';
-  if (d(cond(bare, pike, 'ember'), cond(worn, pike, 'ember')) !== 0 || d(cond(knight, bare, 'ember'), cond(knight, worn, 'ember')) !== 22) return 'Fire Ward does not take 22 steps off an ember blow at its hero, and only that';
-  if (d(cond(knight, bare), cond(knight, worn)) !== 0) return 'Fire Ward moves a plain blow at its hero';
-  if (!(d(cond(fed, pike), cond(bare, pike)) > 0)) return 'CONTROL: a damage meal alone moves nothing';
-  if (d(cond(both, pike), cond(worn, pike)) !== 0 || d(cond(both, knight), cond(worn, knight)) !== 0) return 'a damage meal on top of three imbuements adds ' + d(cond(both, pike), cond(worn, pike)) + ' steps: the room rule is gone (21 D-11)';
-  /* THE CONVERSION (21 D-18, lane/imbue-engine): Fire Edge resolves 10% of a plain blow at the target's percent for Fire. Muster's Undead
-     take Fire at 1150: +4 steps (stepsOf 1.015), its rated size; a stone golem resists it (750): a whole cost, -7 (stepsOf 0.975); a
-     Fire blow at the Undead converts nothing; and the clamp holds the gain (with the Ward and the Leech waiting and a meal, the four reads
-     the slice's 6) */
-  const golem = { side: 'mon', id: 5, kind: 'stone_golem', alive: true };
-  const fireEdge = heroAt(L, 1000 * L, { imbues: [{ id: 'fire_edge', band: L, kind: 'edge' }] });
-  const el = (t, e) => M.MONSTERS[t.kind] && M.targeting.elementOn(t, e);
-  if (el(knight, 'ember') !== 1150 || el(golem, 'ember') !== 750 || el(knight, 'physical') !== 1000 || el(golem, 'physical') !== 1000) return 'CONTROL: Muster\'s knight takes Fire at ' + el(knight, 'ember') + ' and the golem at ' + el(golem, 'ember');
-  const blowCond = (src, t, element, pm) => { const tr = {}; const e = pm || (element ? el(t, element) : 1000); A.blowAmount(inst, { source: src, target: t, mean: 1000, el: e, ward: !!element, element, rng: LOW, trace: tr }); return tr.cond; };
-  const conv = (t, element, pm) => blowCond(fireEdge, t, element, pm), plainOf = (t, element, pm) => blowCond(bare, t, element, pm);
-  if (d(conv(knight), plainOf(knight)) !== 4) return 'Fire Edge on an Undead (Fire 1150) moves a plain blow ' + d(conv(knight), plainOf(knight)) + ' steps, want +4';
-  if (d(conv(golem), plainOf(golem)) !== -7) return 'Fire Edge on a stone golem (Fire 750) moves a plain blow ' + d(conv(golem), plainOf(golem)) + ' steps, want a whole -7';
-  if (d(conv(knight, 'ember'), plainOf(knight, 'ember')) !== 0) return 'Fire Edge moves a Fire blow ' + d(conv(knight, 'ember'), plainOf(knight, 'ember')) + ' steps: converting Fire to Fire changes nothing';
-  /* a blow the Undead takes at half (500): 5% of it at Fire's 1150 is stepsOf(1.065) = 18, a gain the slice's cap holds to 6 */
-  if (d(conv(knight, null, 500), plainOf(knight, null, 500)) !== 12) return 'Fire Edge on a blow at 500 against Fire 1150 moves it ' + d(conv(knight, null, 500), plainOf(knight, null, 500)) + ' steps, want the slice\'s cap of 12 (a gain the clamp holds)';
-  const full = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: [{ id: 'fire_edge', band: L, kind: 'edge' }, { id: 'fire_ward', band: L, kind: 'ward' }, { id: 'life_leech', band: L, kind: 'leech' }] });
-  const fullCond = (() => { const tr = {}; A.blowAmount(inst, { source: full, target: knight, mean: 1000, el: 1000, rng: LOW, trace: tr }); return tr.cond; })();
-  if (d(fullCond, plainOf(knight)) !== 4) return 'Fire Edge beside a waiting Ward, Leech and a meal reads ' + d(fullCond, plainOf(knight)) + ' steps on an Undead, want 4 (the slice of 12 less two rooms of 4)';
-  /* A CONVERSION WAITS ON A BLOW IT DOES NOT CHANGE (21 D-22, lane/imbue-d21-d22): on a Fire blow at the Undead the Edge converts nothing
-     but still takes its room of 4: a meal's own 6 fit beside it in the slice's 12, and beside two more waiting nothing does */
-  const fedEdge = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: [{ id: 'fire_edge', band: L, kind: 'edge' }] });
-  if (d(blowCond(fed, knight, 'ember'), plainOf(knight, 'ember')) !== 6) return 'CONTROL: a damage meal alone on a Fire blow reads ' + d(blowCond(fed, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want the slice\'s 6';
-  if (d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) !== 6) return 'a damage meal beside a Fire Edge on a Fire blow reads ' + d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want the meal\'s own 6 (the Edge waits on its room of 4, 21 D-22: the slice of 12 holds both)';
-  /* ...and beside a waiting Ward and Leech the three rooms of 4 are the whole slice: the meal reads nothing, and it would read 4 were the Edge's room free */
-  if (d(blowCond(full, knight, 'ember'), plainOf(knight, 'ember')) !== 0) return 'a meal beside a Fire Edge, a Ward and a Leech on a Fire blow reads ' + d(blowCond(full, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want 0: the waiting Edge gave its room away (21 D-22)';
+  const knight = { side: 'mon', id: 3, kind: 'muster_knight', alive: true }, goblin = { side: 'mon', id: 4, kind: 'goblin_coaler', alive: true };
+  if (M.MONSTERS.muster_knight.cls !== 'undead' || M.MONSTERS.goblin_coaler.cls === 'undead') return 'CONTROL: Muster\'s knight is no Undead or the coaler is one';
+  const worn = (...ids) => ids.map((id) => ({ id, band: 100, kind: { undead: 'edge', might_: 'edge', fire_w: 'ward', iron_w: 'ward' }[id.slice(0, 6)] || 'leech' }));
+  const steps = (src, tgt, element) => { const t = {}; A.blowAmount(inst, { source: src, target: tgt, mean: 1000, el: 1000, ward: !!element, element, rng: LOW, trace: t }); return t.cond; };
+  const bare = heroAt(L, 1000 * L), set = heroAt(L, 1000 * L, { imbues: worn('undead_slayer_3', 'fire_ward_2', 'life_leech_3') });
+  const fed = heroAt(L, 1000 * L, { buffDmgPm: 50 }), both = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: worn('undead_slayer_3', 'fire_ward_2', 'life_leech_3') });
+  /* the percent `a` moves a blow over `b`, off the ledger's steps */
+  const pct = (a, b) => Math.round((A.ratioAt(a) / A.ratioAt(b) - 1) * 100000) / 1000;
+  if (pct(steps(set, knight), steps(bare, knight)) !== 5) return 'Undead Slayer III on an Undead moves the blow ' + pct(steps(set, knight), steps(bare, knight)) + '%, want 5';
+  if (steps(set, goblin) !== steps(bare, goblin)) return 'Undead Slayer III moves a blow on a Goblin';
+  const cut = Math.round((1 - A.ratioAt(steps(knight, set, 'ember')) / A.ratioAt(steps(knight, bare, 'ember'))) * 100000) / 1000;
+  if (cut !== 12 || steps(knight, set) !== steps(knight, bare)) return 'Fire Ward II takes ' + cut + '% off a Fire blow at its hero, want 12, and nothing off a plain one';
+  const meal = steps(fed, goblin) - steps(bare, goblin);
+  if (!(meal > 0)) return 'CONTROL: a damage meal alone moves nothing';
+  if (Math.abs(steps(both, goblin) - steps(set, goblin) - meal) > 1e-9 || Math.abs(steps(both, knight) - steps(set, knight) - meal) > 1e-9) return 'a damage meal beside three imbuements adds ' + (steps(both, goblin) - steps(set, goblin)) + ' steps, want its own ' + meal;
+  const iron = heroAt(L, 1000 * L, { imbues: worn('iron_ward_3') });
+  if (!(steps(knight, iron) < steps(knight, bare)) || steps(knight, iron, 'ember') !== steps(knight, bare, 'ember')) return 'Iron Ward III does not cut a plain blow alone';
   return null;
 };
+/* THRIFT AND FULL BELLY IN THE FIGHT, and the Hunt Report's count of each (src/core/hunt/imbue-tally.js): a Thrift II hero's 100 basic shots
+   take 90 arrows from the bag and its report counts 10; a practice hunt counts none; a Full Belly III hero's food restores 15% more; a priced
+   Slayer blow is counted at its added part, and a reaction's blow never leeches. */
+cases.helmet = (M) => {
+  const inst = instOn('steady', M);
+  const h = M.worldstate.makeUnit({ id: 1, side: 'hero', kind: 'hero', alive: true, hp: 100, maxHp: 4000, x: 4, y: 3 });
+  const m = mon(M, 2, 0, 5, 3, { kind: 'muster_knight', hp: 1000000, maxHp: 1000000 });
+  Object.assign(h, { heroLv: 200, imbues: [{ id: 'thrift_2', band: 50, kind: 'leech', untilMs: null }], cds: {} });
+  const hs = { bag: { iron_arrows: { left: 500 } }, tally: { supplies: {}, bought: {} }, basics: {} };
+  inst.world.units = [h, m]; inst.heroes = { 1: { hs, ammo: 'iron_arrows' } };
+  const sc = { atMs: 0, dtMs: 100, swing: 0, rng: LOW, emit: () => {}, track: () => {} };
+  for (let i = 0; i < 100; i++) if (!M.abilities.payBasic(inst, h, { ammo: 'iron_arrows' }, sc)) return 'CONTROL: shot ' + i + ' was not paid';
+  if (hs.bag.iron_arrows.left !== 410 || (hs.tally.imb || {}).thrift_2 !== 10000) return 'Thrift II over 100 shots left ' + hs.bag.iron_arrows.left + ' of 500 arrows and counted ' + JSON.stringify(hs.tally.imb) + ', want 410 and 10 kept';
+  hs.free = true;
+  for (let i = 0; i < 100; i++) M.abilities.payBasic(inst, h, { ammo: 'iron_arrows' }, sc);
+  if (hs.tally.imb.thrift_2 !== 10000) return 'a practice hunt counts kept shots';
+  hs.free = false; hs.tally.imb = {};
+  const plain = M.amount.supplyOn(inst, { ...h, imbues: undefined }, 'hp', 100000), more = M.amount.supplyOn(inst, { ...h, imbues: [{ id: 'full_belly_3', band: 100, kind: 'leech' }] }, 'hp', 100000);
+  if (Math.abs(more / plain - 1.15) > 0.001) return 'Full Belly III restores ' + more + ' where a plain meal restores ' + plain;
+  h.imbues = [{ id: 'undead_slayer_3', band: 100, kind: 'edge', untilMs: null }, { id: 'life_leech_3', band: 100, kind: 'leech', untilMs: null }]; h.leechMilli = 0;
+  const r = M.damage.landHit(inst, sc, h, m, 100000, null, { id: 'basic' }, false);
+  const added = Math.floor((r.dmg * 50 * 1000) / 1050), back = Math.floor((r.dmg * 60) / 1000);
+  if (!(r.dmg > 100) || hs.tally.imb.undead_slayer_3 !== added || hs.tally.imb.life_leech_3 !== back * 1000) return 'a blow of ' + r.dmg + ' counted ' + JSON.stringify(hs.tally.imb) + ', want ' + added + ' thousandths added and ' + back + ' healed';
+  const was = h.hp; inst.reacting = true;
+  M.damage.landHit(inst, sc, h, m, 100000, null, { id: 'basic' }, false);
+  return h.hp === was ? null : 'a blow a Trait set off leeched';
+};
 /* THE LEECH IN THE FIGHT (21 D-18, lane/imbue-engine; src/core/hunt/imbue-leech.js through damage.js landHit, the one door every blow takes):
-   a Level 60 Life Leech hero's (band 50: 39 permille on the curve, D-21) five 30 HP swings at a monster heal 1 each (170
-   thousandths carried each), each a `heal` from the hero to itself naming the imbuement, after its `dmg`; a status tick (a `dot` piece) heals nothing and moves no carry; a Mana Leech's mana rides
+   a Level 60 Life Leech II hero's (45 permille) five 30 HP swings at a monster heal 1 or 2 each and carry the rest, each a `heal` from the hero to itself naming the imbuement, after its `dmg`; a status tick (a `dot` piece) heals nothing and moves no carry; a Mana Leech's mana rides
    the blow's `dmg` as `back` and fills no HP; the same hero with nothing worn (imbuements dark) writes no heal and keeps a carry of 0. */
 cases.leech = (M) => {
   const h = M.worldstate.makeUnit({ id: 1, side: 'hero', kind: 'hero', alive: true, hp: 100, maxHp: 400, mana: 0, maxMana: 0, x: 4, y: 3 });
   /* (the settle writes these at every boundary, never persisted: combat-sim.js syncUnit) */
-  Object.assign(h, { heroLv: 60, imbues: [{ id: 'life_leech', band: 50, kind: 'leech', untilMs: null }] });
+  Object.assign(h, { heroLv: 60, imbues: [{ id: 'life_leech_2', band: 50, kind: 'leech', untilMs: null }] });
   const m = mon(M, 2, 0, 5, 3, { hp: 1000000, maxHp: 1000000 });
   const w = world(M, [h, m], { phase: 'fight', leader: 1 });
   const inst = { world: w, ground: groundRow(), grid: gridOf(M), occ: null, monsters: M.MONSTERS, tier: null };
@@ -458,21 +476,20 @@ cases.leech = (M) => {
     if (r.dmg !== 30) return 'CONTROL: an exact 30 landed ' + r.dmg;
     const mine = events.slice(before);
     const heal = mine.find((e) => e.type === 'heal');
-    if (heal && (heal.u !== 1 || heal.t !== 1 || heal.ability !== 'life_leech' || mine.indexOf(heal) < mine.findIndex((e) => e.type === 'dmg'))) return 'the leech\'s heal is ' + JSON.stringify(heal) + ', want the hero to itself naming life_leech, after its dmg';
+    if (heal && (heal.u !== 1 || heal.t !== 1 || heal.ability !== 'life_leech_2' || mine.indexOf(heal) < mine.findIndex((e) => e.type === 'dmg'))) return 'the leech\'s heal is ' + JSON.stringify(heal) + ', want the hero to itself naming life_leech_2, after its dmg';
     heals.push((heal ? heal.amount : 0) + '/' + h.leechMilli);
   }
-  /* (a band 50 Leech at Level 60 heals 39 permille, 40 x c: 21 D-21, doubled 2026-12-23) */
-  if (heals.join() !== '1/170,1/340,1/510,1/680,1/850' || h.hp !== 105) return 'five 30 HP swings healed ' + heals.join() + ' (HP ' + h.hp + '), want 1/170,1/340,1/510,1/680,1/850 and 105';
+  if (heals.join() !== '1/350,1/700,2/50,1/400,1/750' || h.hp !== 106) return 'five 30 HP swings healed ' + heals.join() + ' (HP ' + h.hp + '), want 1/350,1/700,2/50,1/400,1/750 and 106';
   h.leechMilli = 500;
   const n0 = events.length;
   M.damage.landHit(inst, sc, h, m, 3000, null, { id: 'bleed', dot: true, exact: true });
-  if (events.slice(n0).some((e) => e.type === 'heal') || h.leechMilli !== 500 || h.hp !== 105) return 'a status tick leeched (carry ' + h.leechMilli + ', HP ' + h.hp + ')';
+  if (events.slice(n0).some((e) => e.type === 'heal') || h.leechMilli !== 500 || h.hp !== 106) return 'a status tick leeched (carry ' + h.leechMilli + ', HP ' + h.hp + ')';
   /* a Mana Leech */
   h.imbues = [{ id: 'mana_leech', band: 55, kind: 'leech', untilMs: null }]; h.maxMana = 100; h.mana = 0; h.leechMilli = 0;
   const n1 = events.length;
   M.damage.landHit(inst, sc, h, m, 1000, null, { id: 'basic', exact: true }, false);
   const dmg = events.slice(n1).find((e) => e.type === 'dmg');
-  if (!dmg || dmg.back !== 20 || h.mana !== 20 || h.hp !== 105 || events.slice(n1).some((e) => e.type === 'heal')) return 'a Mana Leech on a 1,000 HP blow wrote ' + JSON.stringify(dmg) + ' (mana ' + h.mana + ', HP ' + h.hp + '), want back 20, 20 mana and no heal';
+  if (!dmg || dmg.back !== 20 || h.mana !== 20 || h.hp !== 106 || events.slice(n1).some((e) => e.type === 'heal')) return 'a Mana Leech on a 1,000 HP blow wrote ' + JSON.stringify(dmg) + ' (mana ' + h.mana + ', HP ' + h.hp + '), want back 20, 20 mana and no heal';
   /* dark: nothing worn */
   delete h.imbues; h.leechMilli = 0;
   const n2 = events.length;
@@ -506,9 +523,9 @@ const pathCases = {
     return p.closed === p.viewed ? null : 'Temper settled in 10-minute and 100-second windows played two hunts';
   },
   'imbue-paths': async (M) => {
-    const set = [{ id: 'brute_edge', band: 70, msLeft: 3600000 }, { id: 'fire_ward', band: 70, msLeft: 3600000 }, { id: 'mana_leech', band: 70, msLeft: 3600000 }];
+    const set = [{ id: 'undead_slayer_2', band: 50, msLeft: 3600000 }, { id: 'iron_ward_2', band: 50, msLeft: 3600000 }, { id: 'thrift_2', band: 50, msLeft: 3600000 }];
     const p = await pathsOf(M, { wornImbues: () => set });
-    if (p.plain === p.closed) return 'Brute Edge on Muster\'s knights played the hunt of no imbuement: the worn set never reached the fight';
+    if (p.plain === p.closed) return 'three imbuements on Muster\'s Undead played the hunt of no imbuement: the worn set never reached the fight';
     return p.closed === p.viewed ? null : 'imbuements settled in 10-minute and 100-second windows played two hunts';
   },
   'might-paths': async (M) => {
@@ -539,24 +556,23 @@ const mutants = [
   { name: 'the entry steps on Bold alone', case: 'under', edits: [[A, 'const g = inst ? groundRow(inst.ground) : null;', "const g = inst && inst.world.risk === 'bold' ? groundRow(inst.ground) : null;"]] },
   { name: 'a heal reads no step under the entry', case: 'under', edits: [[A, ' / 1000 - underEntrySteps(inst, u);', ' / 1000;']] },
   { name: 'an imbuement never reaches the fight', case: 'imbue', edits: [[A, 'const rows = u.imbues ? imbueRows(', 'const rows = false ? imbueRows(']] },
-  { name: 'an imbuement reads no monster role', case: 'imbue', edits: [[A, '{ role: other ? roleIdOf(inst, other) : null,', '{ role: null,']] },
-  { name: 'an imbuement reads no element', case: 'imbue', edits: [[A, 'element: c.element || null, convert }, u.heroLv)', 'element: null, convert }, u.heroLv)']] },
-  /* lane/imbue-engine (21 D-18): the conversion and the leech in the fight */
-  { name: 'a conversion is never priced', case: 'imbue', edits: [[A, 'element: c.element || null, convert }, u.heroLv)', 'element: c.element || null, convert: null }, u.heroLv)']] },
-  { name: 'a conversion reads the blow\'s element as the target\'s Fire', case: 'imbue', edits: [[A, 'convertMult(cv, elementOn(other, cv.element), c.el)', 'convertMult(cv, c.el, c.el)']] },
-  { name: 'a conversion\'s cost is held to nothing', case: 'imbue', edits: [['src/core/imbue.js', '    if (n) out.push({ slice: \'consumable\', raises: channel, steps: (steps * n) / IMBUE.steps, key: r.key });', '    if (n > 0) out.push({ slice: \'consumable\', raises: channel, steps: (steps * n) / IMBUE.steps, key: r.key });']] },
-  { name: 'a conversion skips the clamp', case: 'imbue', edits: [['src/core/imbue.js', '    if (n) out.push({ slice: \'consumable\', raises: channel, steps: (steps * n) / IMBUE.steps, key: r.key });', '    if (n) out.push({ slice: \'consumable\', raises: channel, steps: (steps * n) / IMBUE.steps, room: 2, key: r.key });']] },
-  /* lane/imbue-d21-d22 (21 D-22): a conversion that changes the blow by nothing still takes its room (planted: the rule as it stood) */
-  { name: 'a conversion that changes nothing takes no room', case: 'imbue', edits: [['src/core/imbue.js', '    else if (on && holdsOn(r, ctx)) {',
-    "    else if (on && r.convert && ctx && typeof ctx.convert === 'function') continue;\n    else if (on && holdsOn(r, ctx)) {"]] },
+  { name: 'an imbuement reads no monster family', case: 'imbue', edits: [[A, '{ family: other ? familyOf(inst, other) : null,', '{ family: null,']] },
+  { name: 'an imbuement reads no element', case: 'imbue', edits: [[A, 'element: c.element || null }, u.heroLv)', 'element: null }, u.heroLv)']] },
+  { name: 'Thrift keeps no shot', case: 'helmet', edits: [['src/core/hunt/abilities.js', 'if (hero.imbues && thriftUse(inst, hero, h.hs)) return l;', '']] },
+  { name: 'a practice counts kept shots', case: 'helmet', edits: [['src/core/hunt/abilities.js', 'hs && hs.free !== true ? thriftPm', 'hs ? thriftPm']] },
+  { name: 'Full Belly restores nothing more', case: 'helmet', edits: [[A, '1 + bellyPm(u.imbues, u.heroLv) / 1000', '1']] },
+  { name: 'the report counts the whole blow', case: 'helmet', edits: [['src/core/hunt/imbue-tally.js', '(took * r.pm * 1000) / (1000 + r.pm));\n    }\n  }\n  if (target', 'took * 1000);\n    }\n  }\n  if (target']] },
+  { name: 'a blow a Trait set off leeches', case: 'helmet', edits: [['src/core/hunt/damage.js', 'plain && !inst.reacting && r.dmg > 0 ?', 'plain && r.dmg > 0 ?']] },
   { name: 'the leech never reaches the blow', case: 'leech', edits: [['src/core/hunt/damage.js', '&& r.dmg > 0 ? leechOn(source, target, r.dmg) : null;', '&& r.dmg > 0 ? null : null;']] },
-  { name: 'a status tick leeches', case: 'leech', edits: [['src/core/hunt/damage.js', 'source.imbues && !(ability && ability.dot) && r.dmg > 0 ?', 'source.imbues && r.dmg > 0 ?']] },
+  { name: 'a status tick leeches', case: 'leech', edits: [['src/core/hunt/damage.js', 'source.imbues && plain && !inst.reacting && r.dmg > 0 ?', 'source.imbues && r.dmg > 0 ?']] },
   { name: 'the leech heals with no event', case: 'leech', edits: [['src/core/hunt/damage.js', "  if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));\n", '']] },
   { name: 'a Mana Leech\'s mana rides no event', case: 'leech', edits: [['src/core/hunt/damage.js', '...(lee && lee.mana ? { back: lee.mana } : {}), ', '']] },
   { name: 'the carry is never kept on the unit', case: 'leech', edits: [['src/core/hunt/imbue-leech.js', '  u.leechMilli = pay.carry;\n', '']] },
   { name: 'the scale reads the old chain\'s table', case: 'refco', edits: [['src/core/hunt/monster-formula.js', "refCompany(g.refLevel, Number.isInteger(g.refStep) ? 'steps' : null)", 'refCompany(g.refLevel, null)']] },
   { name: 'the pipeline reference grows like the table', case: 'refco', edits: [['src/core/reference-company.js', '    const dpsHead = share * refHealth(L);', '    const dpsHead = tableDps(L);']] },
   { name: 'the pipeline reference takes the armor chain\'s share', case: 'refco', edits: [['src/core/reference-company.js', '      takePm: AMOUNT.pressurePm,', '      takePm: R.takePm + 1,']] },
+  { name: 'the Tower and the Catacombs back on the old chain', case: 'own-level-rooms', edits: [[A, 'ground.tower === true || typeof ground.hall', 'typeof ground.hall']] },
+  { name: 'a keyed hall back on the old chain', case: 'own-level-rooms', edits: [[A, "ground.tower === true || typeof ground.hall === 'string'", 'ground.tower === true']] },
   { name: 'the gap never reaches the blow', case: 'slope', edits: [[A, '  const steps = gap + cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(', '  const steps = cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(']] },
   { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
   { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/core/hunt/danger.js', "it.cut === 'heavy' ? AMOUNT.cutSteps.weapon", "it.cut === 'heavy' ? 0"]] },
@@ -565,7 +581,7 @@ const mutants = [
   { name: 'the settle never puts the worn bonus on the unit', case: 'might-paths', edits: [['src/core/combat-sim.js', '  if (snap.mightPm) u.mightPm = snap.mightPm;', '  if (false) u.mightPm = snap.mightPm;']] },
   { name: 'the worn bonus never reaches a blow', case: 'might', edits: [[A, ' + mightSteps(source);', ';']] },
   { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
-  { name: 'the worn bonus does nothing in the Tower and the Catacombs', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
+  { name: 'the worn bonus does nothing against a called boss', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
   { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
   { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
@@ -575,7 +591,7 @@ const mutants = [
   { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? (tank && split.shieldArmorSteps) || split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
   { name: 'the reference health read at the hero\'s Level for a blow at a monster', case: 'reference', edits: [[A, '(topBpOf(source) / 10000) * refHealth(L0);', '(topBpOf(source) / 10000) * refHealth(lvOf(source));']] },
   { name: 'pressure never read', case: 'reference', edits: [[A, 'base = c.mean * (AMOUNT.pressurePm / 1000) *', 'base = c.mean *']] },
-  { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(L) / refHealth(L0));', ';']] },
+  { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(Lh) / refHealth(L0));', ';']] },
   { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) *', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground))) *']] },
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
   { name: 'no conditional ceiling', case: 'conditional', edits: [[A, 'const held = (n) => (n > CAP ? CAP : n);', 'const held = (n) => n;']] },

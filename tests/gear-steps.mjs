@@ -80,7 +80,9 @@ const SHADOWS = ['banked_coals<low_lamp', 'first_blast<scatter_the_pack'];
    one of these in METRICS would offer players a rule the server refuses: GS-4 holds it out */
 const TRAIT_SUBJECTS = Object.freeze({ allies_below: Object.freeze({ under_65: 'drowned_oath' }) });
 /* the Traits' own conditions (trait-rules.js whenHolds): no bar reads one, so the rule editor must never offer it either */
-const TRAIT_METRICS = Object.freeze([{ id: 'attackers', value: 'count', ops: ['gte'], range: [1, 25] },
+/* what a Trait may DO in place of raising a blow (traits.js `does`, src/core/hunt/trait-acts.js; tests/hunt-core/trait-acts.mjs plays each) */
+const ACTS = Object.freeze(['wide', 'linger', 'give_back', 'overheal', 'crust', 'repeat']);
+const TRAIT_METRICS = Object.freeze([{ id: 'front_pair', value: 'bool', ops: ['eq'] }, { id: 'hauled', value: 'bool', ops: ['eq'] }, { id: 'attackers', value: 'count', ops: ['gte'], range: [1, 25] },
   ...['shielded', 'own_shield', 'on_fire', 'own_alone'].map((id) => ({ id, value: 'bool', ops: ['eq'] }))]);
 const RAISES = new Set(['offense', 'defense', 'heal']);
 const SCOPES = new Set(['self', 'party']);
@@ -208,9 +210,9 @@ export function problems(d) {
   /* CARRY-OVER (L3): onto the same slot, a tier the same or higher, as data */
   const co = G.carryOver || {};
   if (co.slot !== 'same' || !Number.isInteger(co.tierMin) || co.tierMin < 0) out.push('GS-3 carry-over is not onto the same slot at the same tier or higher');
-  /* the piece's rarity criterion (13-market.md 2.3): a Rare one Trait, a Very Rare two, and every Trait on one slot only */
+  /* the piece's rarity criterion (13-market.md 2.3): a Rare one Trait, a Very Rare two, a Hearthforged three, and every Trait on one slot only */
   const tb = G.traitsByRarity || {};
-  if (tb.rare !== 1 || tb.very_rare !== 2 || Object.keys(tb).length !== 2) out.push('GS-3 traitsByRarity is not a Rare 1, a Very Rare 2');
+  if (tb.rare !== 1 || tb.very_rare !== 2 || tb.hearthforged !== 3 || Object.keys(tb).length !== 3) out.push('GS-3 traitsByRarity is not a Rare 1, a Very Rare 2, a Hearthforged 3');
   /* a trade: gain rising, over its cost, its net at most one rank, its gain under the conditional cap */
   const tr = G.tradeSteps || [];
   if (tr.length !== 3 || !tr.every((x, i) => Number.isInteger(x) && x > ts[i] && x - ts[i] <= ts[i] && (i === 0 || x > tr[i - 1]))) out.push('GS-3 tradeSteps is not three rising gains, each over its cost with its net at most one rank');
@@ -254,7 +256,7 @@ export function problems(d) {
     const w = t.when || {}, m = metrics.get(w.metric) || TRAIT_METRICS.find((x) => x.id === w.metric);
     if (!m) out.push(at + 'when names no bar condition (' + w.metric + ')');
     else {
-      if (m.id === 'in_fight' && t.trade !== 'heal') out.push(at + 'when is always true in a fight: a number, not a rule');
+      if (m.id === 'in_fight' && t.trade !== 'heal' && !t.does) out.push(at + 'when is always true in a fight: a number, not a rule');
       if (!m.ops.includes(w.op) || !d.OPERATORS[w.op]) out.push(at + 'operator ' + w.op + ' is not one ' + m.id + ' takes');
       if (m.value === 'bool' && typeof w.value !== 'boolean') out.push(at + 'a yes/no condition with value ' + w.value);
       if ((m.value === 'pct' || m.value === 'count') && !(Number.isInteger(w.value) && w.value >= m.range[0] && w.value <= m.range[1])) out.push(at + 'value ' + w.value + ' outside ' + m.id + '\'s picker');
@@ -266,6 +268,15 @@ export function problems(d) {
         if (!sm || sm.subject !== w.subject || !(Number.isInteger(sm.value) && sm.value >= 2 * w.value)) out.push(at + 'pays for running low with no start floor of twice its threshold');
       }
     }
+    /* an act: a known one, three amounts that get better by rank, always on (it is the rule), and no size, trade or move of a blow beside it */
+    if (t.does !== undefined) {
+      const a = t.amounts || [], up = t.does === 'repeat' ? -1 : 1;
+      if (!ACTS.includes(t.does)) out.push(at + 'does ' + t.does + ', no act');
+      if (!(a.length === 3 && a.every((x) => x > 0 && Number.isInteger(x * 10)) && (a[1] - a[0]) * up > 0 && (a[2] - a[1]) * up > 0)) out.push(at + 'its amounts are not three that get better');
+      if (w.metric !== 'in_fight' || t.trade || t.size || t.scope !== 'self') out.push(at + 'an act with a condition, a trade, a size or a party of its own');
+      if (t.capPct !== undefined && !String(t.tip).includes(t.capPct + '% max health')) out.push(at + 'its tooltip does not say its cap');
+    } else if (t.amounts || t.capPct) out.push(at + 'amounts on a Trait that does nothing');
+    if (t.users !== undefined && !(t.users.length && t.users.every((s) => d.HUNT_ROLES[s]) && t.best && t.users.includes(t.best.seat))) out.push(at + 'users is not a list of seats with its own in it');
     if (!sources.has(t.source)) out.push(at + 'source ' + t.source + ' is no hunting ground or Catacomb wing');
     if (!t.best || !d.HUNT_ROLES[t.best.seat]) out.push(at + 'best seat is not a seat');
     if (!t.best || t.best.ground !== t.source) out.push(at + 'sized on a ground it does not roll on');
@@ -278,7 +289,8 @@ export function problems(d) {
       if (!body.startsWith('+{gain}%') || !body.includes(t.trade === 'heal' ? '−{pct}% healing' : '+{pct}% damage taken')) out.push(at + 'a trade\'s tooltip shows no gain and cost');
     } else {
       if (tip.includes('{gain}')) out.push(at + 'a gain on a Trait that is no trade');
-      if (!body.startsWith((t.raises === 'defense' ? '−' : '+') + '{pct}%')) out.push(at + 'its tooltip does not open with its rank percent, signed by what it raises');
+      if (t.does) { if (body.split('{pct}').length !== 2) out.push(at + 'its tooltip does not show its amount once'); }
+      else if (!body.startsWith((t.raises === 'defense' ? '−' : '+') + '{pct}%')) out.push(at + 'its tooltip does not open with its rank percent, signed by what it raises');
     }
     if (/[.;—–!?]/.test(tip)) out.push(at + 'a sentence, a semicolon or a dash in its tooltip');
   }
@@ -396,6 +408,7 @@ const MUTANTS = [
   ['GS-3 rank depths not from 1', (d) => { d.GEAR_STEPS.rankDepths = [2, 8, 15]; }],
   ['GS-3 no pity', (d) => { d.GEAR_STEPS.pity = { rare: false }; }],
   ['GS-3 a Very Rare with three Traits', (d) => { d.GEAR_STEPS.traitsByRarity.very_rare = 3; }],
+  ['GS-3 a Hearthforged with four Traits', (d) => { d.GEAR_STEPS.traitsByRarity.hearthforged = 4; }],
   ['GS-3 a trade whose net is over a rank', (d) => { d.GEAR_STEPS.tradeSteps = [7, 13, 21]; }],
   ['GS-3 a trade under its cost', (d) => { d.GEAR_STEPS.tradeSteps = [3, 13, 18]; }],
   ['GS-3 a shown percent off its steps', (d) => { d.GEAR_STEPS.shownPct.rank = [1.5, 3, 3.5]; }],
@@ -406,6 +419,11 @@ const MUTANTS = [
   ['GS-4 an item\'s name', (d) => { d.TRAITS.floodmark.name = Object.values(d.ITEMS)[0].n; }],
   ['GS-4 a filler word', (d) => { d.TRAITS.floodmark.name = 'Dark Floodmark'; }],
   ['GS-4 always on', (d) => { d.TRAITS.last_file.when = { metric: 'in_fight', op: 'eq', value: true }; }],
+  ['GS-4 an act nobody plays', (d) => { d.TRAITS.wide_embers.does = 'dance'; }],
+  ['GS-4 an act whose rank III is worse', (d) => { d.TRAITS.spare_bolt.amounts = [7, 9, 12]; }],
+  ['GS-4 an act that hides its amount', (d) => { d.TRAITS.reciprocity.tip = 'Healing another hero heals you'; }],
+  ['GS-4 an act that hides its cap', (d) => { d.TRAITS.crust_of_ice.tip = '{pct}% of damage dealt becomes a shield'; }],
+  ['GS-4 users without the seat it is made for', (d) => { d.TRAITS.haul_in.users = ['mage']; }],
   ['GS-4 an unknown metric', (d) => { d.TRAITS.last_file.when.metric = 'moon_is_full'; }],
   ['GS-4 a wrong operator', (d) => { d.TRAITS.captains_due.when.op = 'gte'; }],
   ['GS-4 a value outside the picker', (d) => { d.TRAITS.last_file.when.value = 140; }],

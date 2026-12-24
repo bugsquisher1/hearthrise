@@ -3,7 +3,7 @@
 //
 // Call out (./boss-call-pane.js) and the keyed hall (./boss-hall-pane.js) stand on three grounds' pages and no other, so the Hunts window asks
 // for them here and a first town never carries them; the world boss's (./world-boss-pane.js) comes with the first `world_boss` section. Until a panel has come its place says so. Same names and arguments as the panes'.
-// Under the new interface the two are one page of Preparation (./boss-iron.js): it holds both panels' presses, and which page is up is kept here.
+// Under the new interface the two are the page's Boss tab (./boss-iron.js), which holds both panels' presses.
 // ════════════════════════════════════════════════════════════════════════
 import { prop, text } from '../../render/paint.js';
 import { uiIron } from '../../render/ui-skin.js';
@@ -40,15 +40,11 @@ function drawn(det, ctx, host, on, door, html) {
   return el;
 }
 
-/* Which page of Preparation is up, a hero and a ground: 'hunt' until its boss is picked. */
-const SIDES = new WeakMap();
-const sidesOf = (cs) => { let m = SIDES.get(cs); if (!m) { m = {}; SIDES.set(cs, m); } return m; };
-
 /** Both panels for ground `v.hunt`, or under the new interface its boss's page. `v`: { hunt, party, now, pending, other, tab, out, job, yard }. */
 export function patchBoss(det, ctx, v) {
   const calls = !!callFromGround(v.hunt), halls = !!hallFromGround(v.hunt);
   if (uiIron(ctx.doc)) {
-    if (iron.body) iron.body.patchBossPage(det, ctx, { ...v, side: sidesOf(ctx.character)[v.hunt] || 'hunt' });
+    if (iron.body) iron.body.patchBossPage(det, ctx, v);
     else if (calls || halls) iron.load(() => ctx.refresh('hunts'));
     return;
   }
@@ -56,9 +52,8 @@ export function patchBoss(det, ctx, v) {
   if (at) call.body.patchCall(at, ctx, v);
   if (door) hall.body.patchHall(door, ctx, v);
 }
-/* the boss page's own two presses: Hunt or the boss, and a hero's Loadouts (the hero it names first comes on screen) */
-function actPage(ctx, action, repaint, el, hunt) {
-  if (action === 'boss-side') { sidesOf(ctx.character)[hunt] = el.getAttribute('data-side') === 'boss' ? 'boss' : 'hunt'; repaint(); return true; }
+/* the boss page's own press: a hero's Loadouts (the hero it names first comes on screen) */
+function actPage(ctx, action, el) {
   if (action !== 'boss-loadout') return false;
   const slot = Number(el.getAttribute('data-slot'));
   if (slot === ctx.account.viewed) ctx.wm.open('hunt-prep'); else ctx.goTo(slot, 'hunt-prep');
@@ -71,10 +66,10 @@ export function patchWorldBoss(root, ctx, v) {
   if (el) event.body.patchWorldBoss(el, ctx, v);
 }
 
-/** The panels' presses; false for any other (and before a panel has come, when it has none). `hunt`: the ground whose page is up. */
+/** The panels' presses; false for any other (and before a panel has come, when it has none). */
 const callPane = () => iron.body || call.body, hallPane = () => iron.body || hall.body;
-export function actCall(ctx, action, repaint, run, el, hunt) {
-  if (actPage(ctx, action, repaint, el, hunt)) return true;
+export function actCall(ctx, action, repaint, run, el) {
+  if (actPage(ctx, action, el)) return true;
   const pane = callPane();
   if (!pane) return false;
   return pane.actCall(ctx, action, repaint, run, el);

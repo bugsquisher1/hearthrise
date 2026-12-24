@@ -45,6 +45,9 @@
 //   heal   the company's healing by source: { ability | item | 'heal': n } off every hero's `heal` (a monster's mend is no hero's),
 //          credited to every hero alike
 //   took   the company's damage taken by seat: { seat: n } off every blow at a hero from anyone but a hero, every hero alike
+//   attacks, countered   THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js), on the scale: { attack id: n } the company met (each one that
+//          ran its wind-up out, or was ended by its Counter), and of those the ones its Counter met; every hero alike. A poison met in one
+//          window and lifted in the next counts once in each map, so no window needs another. What landed is the difference.
 //   sup    the hero's OWN store bill and time by held step: { bucket: [gold, ms] }, the bucket the step's first HUNT_REPORT.supStep
 //          multiple. The step at an event is walked off the window's `danger` events (the step changes only where a pull ends): the
 //          first one's `step` before it, each one's `to` after it, the roster's end step with none. The time is the window's span cut
@@ -60,6 +63,7 @@
 import { HUNT_REPORT } from '../../data/hunt-report.js';
 import { ARMOUR_SLOTS } from '../../data/gear-tiers.js';
 import { DANGER, RISKS } from '../../data/danger.js';
+import { isAttack } from '../../data/foe-attacks.js';
 
 /* The Danger scale's bounds a fall is read against (the server's own, hr_danger_rules.step_max and hr_danger_stances.fall_pm): no step
    past the scale's last, and a fall back reads under some stance's trigger (a death reads 0). */
@@ -131,6 +135,8 @@ export function reportEvent(ev, ids, kinds, reportOf, scale = null) {
   }
 }
 
+/* The ends of a wind-up that met the company: it landed, a Parry turned it, or its Counter ended it (its monster's own death or reset is none) */
+const MET = Object.freeze(['landed', 'parried', 'countered']);
 /* THE LEDGER'S COUNTERS off one event (the header's `heal`, `took`, `sup` gold); `scale.at` the step the walk stands at (ledgerWalk). */
 function ledgerEvent(ev, ids, reportOf, scale) {
   const every = (ev2, fn) => { for (const id of [...ids].sort((a, b) => a - b)) fn(reportOf(id, ev2)); };
@@ -143,6 +149,9 @@ function ledgerEvent(ev, ids, reportOf, scale) {
   } else if ((ev.type === 'eat' || ev.type === 'drink' || ev.type === 'cast') && ev.source === 'store' && ids.has(ev.u)) {
     const g = nat(ev.gold);
     if (g > 0) supAdd(reportOf(ev.u, ev), scale.at, g, 0);
+  } else if (isAttack(ev.spell) && ((ev.type === 'spell_end' && MET.includes(ev.why)) || (ev.type === 'counter' && ev.ok === true))) {
+    const k = ev.type === 'counter' ? 'countered' : 'attacks';
+    every(ev, (r) => { r[k] = r[k] || {}; bump(r[k], ev.spell, 1); });
   } else if (ev.type === 'danger' && nat(ev.to) !== null) scale.at = ev.to;
 }
 
@@ -221,7 +230,7 @@ function addCounts(a, b, deep) {
  */
 export function addReport(a, b) {
   const x = isMap(a) ? a : emptyReport(), y = isMap(b) ? b : emptyReport();
-  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, held?: number, died?: object, heal?: object, took?: object, sup?: object }} */
+  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, held?: number, died?: object, heal?: object, took?: object, attacks?: object, countered?: object, sup?: object, imb?: object }} */
   const out = { low: lower(x.low, y.low), close: (nat(x.close) || 0) + (nat(y.close) || 0),
     fired: addCounts(x.fired, y.fired, false), waits: addCounts(x.waits, y.waits, true) };
   for (const k of ['bar', 'gear']) { const v = k in y ? y[k] : x[k]; if (v !== undefined) out[k] = v; }
@@ -237,8 +246,9 @@ export function addReport(a, b) {
   const held = [x.held, y.held].filter((v) => nat(v) !== null), died = laterDeath(x.died, y.died);
   if (held.length) out.held = Math.max(...held);
   if (died) out.died = died;
+  if (isMap(x.imb) || isMap(y.imb)) out.imb = addCounts(x.imb, y.imb, false);
   /* THE LEDGER (absent off the scale): the counts added, the supplies' gold and time added bucket by bucket */
-  for (const k of ['heal', 'took']) if (isMap(x[k]) || isMap(y[k])) out[k] = addCounts(x[k], y[k], false);
+  for (const k of ['heal', 'took', 'attacks', 'countered']) if (isMap(x[k]) || isMap(y[k])) out[k] = addCounts(x[k], y[k], false);
   if (isMap(x.sup) || isMap(y.sup)) {
     const sup = {};
     for (const src of [x.sup, y.sup]) for (const [k, v] of Object.entries(isMap(src) ? src : {})) {
@@ -300,7 +310,7 @@ const capped = (m, key, max) => Object.fromEntries(Object.entries(isMap(m) ? m :
   .sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, max));
 
 /** A window's report as the settle proposes it, in the database's shape: only what holds something (an empty map or no low is left out). */
-export function reportProposal(r, bar, gear) {
+export function reportProposal(r, bar, gear, imb = null) {
   const out = {};
   if (!isMap(r)) r = emptyReport();
   const l = r.low;
@@ -315,6 +325,9 @@ export function reportProposal(r, bar, gear) {
   }
   if (Object.keys(waits).length) out.waits = waits;
   if (Array.isArray(bar)) out.bar = bar;
+  /* WHAT EACH WORN IMBUEMENT DID (imbue-tally.js imbueCounts; the database's hr_hunt_report_ok `imb`): at most 6 ids, a hero wears three */
+  const worn = capped12(imb, ID64, 6);
+  if (Object.keys(worn).length) out.imb = worn;
   if (isMap(gear)) out.gear = { w: Math.min(nat(gear.w) || 0, 9999), a: Math.min(nat(gear.a) || 0, 9999), n: Math.min(nat(gear.n) || 0, 9999) };
   /* THE DANGER SCALE'S (1057-danger-falls.sql hr_hunt_report_ok): the deepest step, and the last falls each at or under it, never
      climbing, read under a stance's trigger, a seat of one digit */
@@ -336,6 +349,7 @@ export function reportProposal(r, bar, gear) {
   const heal = capped12(r.heal, ID64, 16), took = capped12(r.took, SEAT, 10);
   if (Object.keys(heal).length) out.heal = heal;
   if (Object.keys(took).length) out.took = took;
+  for (const k of ['attacks', 'countered']) { const m = capped12(r[k], ID64, 16); if (Object.keys(m).length) out[k] = m; }
   const sup = Object.entries(isMap(r.sup) ? r.sup : {}).filter(([k, v]) => /^[0-9]{1,4}$/.test(k) && Number(k) <= STEP_MAX && Array.isArray(v)
     && v.length === 2 && v.every((n) => nat(n) !== null && n <= MAX12) && (v[0] > 0 || v[1] > 0)).sort((a, b) => Number(a[0]) - Number(b[0])).slice(0, 32);
   if (sup.length) out.sup = Object.fromEntries(sup.map(([k, v]) => [k, [v[0], v[1]]]));

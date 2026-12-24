@@ -12,11 +12,12 @@
 // ════════════════════════════════════════════════════════════════════════
 import { whole, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
-import { itemNameFor, skillName } from './widgets/bits.js';
+import { skillName } from './widgets/bits.js';
 import { openJobOf, tradeJobsOf } from '../session/trade-sections.js';
 import { jobRecipes, tradeLevel } from '../core/trades.js';
 import { nameOf } from '../session/item-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
+import { madeWords } from './job-words.js';
 
 const JOB_STAMP = /^town:job:([A-Za-z0-9-]{1,50})$/;
 
@@ -64,7 +65,7 @@ function awayJobLineOf(cs, was, awayWords, id, last) {
   if (!Number.isFinite(now) || !what || (!still && !JOB_STAMP.test(was.s))) return null;
   const made = result ? result.plain + result.fine + result.master : 0;
   const facts = still ? t('work.away_job_left', { left: hoursWords(Math.max(0, job.endsAt - now)) })
-    : [t('work.away_job_done'), result && result.face ? t('work.away_job_made', { made: whole(made), item: itemNameFor(result.face, made), xp: whole(result.xp), trade: skillName(result.trade) }) : ''].filter(Boolean).join(' · ');
+    : [t('work.away_job_done'), result && result.face ? t('work.away_job_made', { made: whole(made), item: madeWords(cs, result.face, made), xp: whole(result.xp), trade: skillName(result.trade) }) : ''].filter(Boolean).join(' · ');
   const who = t('work.away_job', { who: name, name: what });
   return {
     id: 'away:' + was.s + ':' + was.at, kind: 'away', session: null, work: was.s, still, stamp: was,
@@ -74,7 +75,7 @@ function awayJobLineOf(cs, was, awayWords, id, last) {
     facts: { name, gone: now - was.at, body: who + ' · ' + facts,
       /* the card's row (away-party.js heroesOf): the job, and what it made (the server's result) or its time left */
       job: what, left: still ? Math.max(0, job.endsAt - now) : null, made: result && result.face ? made : null,
-      item: result && result.face ? itemNameFor(result.face, made) : '', xp: result && Number.isFinite(result.xp) ? result.xp : null,
+      item: result && result.face ? madeWords(cs, result.face, made) : '', xp: result && Number.isFinite(result.xp) ? result.xp : null,
       trade: result && result.trade ? skillName(result.trade) : '',
       tradeLevel: result && result.trade ? tradeLevelUpOf(cs, result.trade, result.xp) : null },
     text: t('away.card_head', { time: awayWords(now - was.at), who }) + ' · ' + facts,

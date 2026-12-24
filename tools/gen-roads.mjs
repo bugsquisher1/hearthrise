@@ -37,7 +37,8 @@ const WALKED = [2, 14, 15, 29, 30, 52, 61, 99, 100, 200, 300, 700, 1000];
 
 async function load(root) {
   const v = sourceQuery(root), imp = (p) => import(pathToFileURL(join(root, p)).href + v);
-  const [D, R, ab, roles, hr] = await Promise.all(['src/data/roads.js', 'src/core/roads.js', 'src/data/abilities.js', 'src/data/monster-roles.js', 'src/data/hunt-roles.js'].map(imp));
+  const [rows, checks, R, ab, roles, hr] = await Promise.all(['src/data/roads.js', 'src/data/checks/roads.js', 'src/core/roads.js', 'src/data/abilities.js', 'src/data/monster-roles.js', 'src/data/hunt-roles.js'].map(imp));
+  const D = { ...rows, ...checks };
   return { D, R, roads: D.ROADS, rules: D.ROAD_RULES, known: { weapons: ab.DISCIPLINE_IDS, roles: Object.keys(roles.MONSTER_ROLES) }, roleKeys: hr.ROLE_KEYS, autoSpend: R.autoSpend };
 }
 

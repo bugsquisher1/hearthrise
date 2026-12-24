@@ -52,6 +52,8 @@ export function sanitizeSummary(v) {
     /* THE STANDING LINE (summary-model.js standingLine): each side the hunt raised [side, ms gained], from the server's standing at its start and end */
     standing: pairs(v.standing, (p) => (Array.isArray(p) && id(p[0]) && Number.isSafeInteger(p[1]) && p[1] > 0 ? [p[0], p[1]] : null), STANDING_SHOWN),
     loot: pairs(v.loot, (p) => (Array.isArray(p) && id(p[0]) && int(p[1]) !== null ? [p[0], p[1]] : null), LOOT_KEPT),
+    /* what of the loot had no space in the bag and went to Storage (2580-hunt-loot-to-storage.sql) */
+    stored: pairs(v.stored, (p) => (Array.isArray(p) && id(p[0]) && int(p[1]) !== null ? [p[0], p[1]] : null), LOOT_KEPT),
     supplies: pairs(v.supplies, (p) => (Array.isArray(p) && id(p[0]) && (p[1] === 'own' || p[1] === 'store') && num(p[2]) !== null ? [p[0], p[1], p[2]] : null), SUPPLIES_SHOWN),
     /* the hero's own damage dealt, healing done and damage taken, and its first kills (summary-model.js); a card from before them says none */
     ...Object.fromEntries(['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null).map((k) => [k, v[k]])),
@@ -101,6 +103,8 @@ function reportOf(v) {
       && WHY.test(p[4]) && (p[5] === 'd' || p[5] === 'h' || p[5] === '') && Number.isSafeInteger(p[6]) && p[6] >= -1 && p[6] <= 1000
       ? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 16),
     depth: depthOf(v.depth),
+    /* what each worn imbuement did: [[imbuement, n]] */
+    ...(Array.isArray(v.imb) ? { imb: pairs(v.imb, (p) => (Array.isArray(p) && id(p[0]) && nat(p[1]) ? [p[0], p[1]] : null), 6) } : {}),
     /* the fall back that ended a boss room: [name, HP permille, monster] (hunt-report.js) */
     ...(fallOf(v.fell) ? { fell: fallOf(v.fell) } : {}),
   };
@@ -121,7 +125,8 @@ function depthOf(v) {
     /* THE LEDGER (19-power-ledger L7, hunt-report.js ledgerFacts): healing by source, damage taken by seat, supplies an hour by depth */
     heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),
     took: pairs(v.took, (p) => (Array.isArray(p) && typeof p[0] === 'string' && nat(p[1]) !== null && p[1] <= 9 && pm(p[2]) ? [p[0].slice(0, 40), p[1], p[2]] : null), 10),
-    sup: pairs(v.sup, (p) => (Array.isArray(p) && depthNo(p[0], v.of) !== null && nat(p[1]) !== null ? [p[0], p[1]] : null), 4) };
+    sup: pairs(v.sup, (p) => (Array.isArray(p) && depthNo(p[0], v.of) !== null && nat(p[1]) !== null ? [p[0], p[1]] : null), 4),
+    ...(Array.isArray(v.attacks) ? { attacks: pairs(v.attacks, (p) => (Array.isArray(p) && id(p[0]) && nat(p[1]) !== null && nat(p[2]) !== null ? [p[0], p[1], p[2]] : null), 16) } : {}) };
 }
 const pm = (n) => nat(n) !== null && n <= 1000;
 

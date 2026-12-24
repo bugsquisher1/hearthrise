@@ -31,7 +31,7 @@
 //                 watched hunt (10 s settles) and a closed browser (10 min) land every blow, heal, mana and coin alike; each new
 //                 spell casts; Blight Withers what it hits
 //
-// mutant-anchors: src/data/abilities.js src/data/elements.js src/data/statuses.js src/data/runes.js src/data/monster-classes.js src/data/hunt-roles.js src/core/hunt/abilities.js src/core/hunt/damage.js src/core/hunt/status.js src/core/hunt/consumables.js src/core/hunt/pull-cycle.js src/core/hunt/monster-spells.js src/core/hunt/heal-cut.js src/core/hunt/imbue-leech.js src/core/hunt/status-effects.js src/shell/action-facts.js src/shell/slot-waits.js
+// mutant-anchors: src/data/abilities.js src/data/elements.js src/data/statuses.js src/data/runes.js src/data/monster-classes.js src/data/hunt-roles.js src/core/hunt/abilities.js src/core/hunt/damage.js src/core/hunt/status.js src/core/hunt/consumables.js src/core/hunt/pull-cycle.js src/core/hunt/monster-spells.js src/core/hunt/heal-cut.js src/core/hunt/imbue-leech.js src/core/hunt/status-effects.js src/shell/action-facts.js src/shell/slot-waits.js src/data/checks/abilities.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant, loadCore, mon, hero, world, instOf, subStep, judgeMutants, inMutantBatch } from './fixtures/h1.js';
@@ -59,8 +59,8 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const M = await loadCore(root);
   Object.assign(M, await loadData(M));
-  Object.assign(M, { EL: await imp('src/data/elements.js'), MC: await imp('src/data/monster-classes.js'), MA: await imp('src/data/monster-audit.js'), RS: await imp('src/data/rule-subjects.js'),
-    NS: await imp('src/data/necrotic-storm.js'), cut: await imp('src/core/hunt/heal-cut.js'), MS: await imp('src/data/monster-spells.js'),
+  Object.assign(M, { EL: { ...await imp('src/data/elements.js'), ...await imp('src/data/checks/elements.js') }, MC: await imp('src/data/monster-classes.js'), MA: await imp('src/data/monster-audit.js'), RS: await imp('src/data/rule-subjects.js'),
+    NS: await imp('src/data/necrotic-storm.js'), cut: await imp('src/core/hunt/heal-cut.js'), MS: { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') },
     spells: await imp('src/core/hunt/monster-spells.js'), xpshare: await imp('src/core/hunt/xp-share.js'), SW: await imp('src/shell/slot-waits.js'), RR: await imp('src/core/hunt/road-rows.js'), root });
   return M;
 }
@@ -199,7 +199,7 @@ const cases = {
     const lee = Math.floor((took * 300) / 1000);
     if (!(took > 10) || back !== lee) return 'Reave took ' + took + ' and healed ' + back + ', want ' + lee;
     if (tookW !== took || backW !== lee - Math.floor((lee * 300) / 1000)) return 'Reave on a Withered caster healed ' + backW + ', want ' + (lee - Math.floor((lee * 300) / 1000));
-    /* A WORN LIFE LEECH (src/core/hunt/imbue-leech.js, 21 D-18; lane/imbue-engine): 40 permille (doubled, owner 2026-12-23) of a 5,000 HP blow is 200 back, 140 Withered
+    /* A WORN LIFE LEECH (src/core/hunt/imbue-leech.js, 21 D-18; lane/imbue-engine): 45 permille (its heir, Life Leech II, 2026-12-24) of a 5,000 HP blow is 225 back, 158 Withered
        (a hero at its band's own Level, so the contest curve leaves it whole: 21 D-21) */
     const worn = (withered) => {
       const x = oneHero(M, { hp: 10, maxHp: 1000 }, {}, [{ x: 13, y: 3, hp: 50000, maxHp: 50000 }]);
@@ -209,7 +209,7 @@ const cases = {
       const h = of(x.sc, 'heal').find((e) => e.ability === 'life_leech');
       return h ? h.amount : 0;
     };
-    if (worn(false) !== 200 || worn(true) !== 140) return 'a worn Life Leech healed ' + worn(false) + ' off a 5,000 HP blow and ' + worn(true) + ' Withered, want 200 and 140';
+    if (worn(false) !== 225 || worn(true) !== 158) return 'a worn Life Leech healed ' + worn(false) + ' off a 5,000 HP blow and ' + worn(true) + ' Withered, want 225 and 158';
     /* THE WRAPS' OWN HEAL (pull-cycle.js tickHeroes): one second at 8 permille/s, Withered and not; regeneration alone is never cut */
     const second = (own, withered) => {
       const h = H(M, 1, 2, 8, 'tank', { hp: 1000, maxHp: 2000 });
@@ -428,7 +428,7 @@ const mutants = [
   { name: 'a stand-in strike starts the clock for its own cooldown', case: 'strike-clocks',
     edits: [['src/core/hunt/abilities.js', 'took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {}', 'took ? { [took]: sc.atMs + row.cdMs } : {}']] },
   { name: 'validate takes a strike replacing one off its lists', case: 'strike-clocks',
-    edits: [['src/data/abilities.js', "        else if (r.disciplines.some((d) => !o.disciplines.includes(d))) bad(", "        else if (false) bad("]] },
+    edits: [['src/data/checks/abilities.js', "        else if (r.disciplines.some((d) => !o.disciplines.includes(d))) bad(", "        else if (false) bad("]] },
   { name: 'a slime stops halving the new two', case: 'sample-rows',
     edits: [['src/data/monster-classes.js', '  const halves = FIRST_ELEMENTS.every((e) => profile[e] === HALF_OF_EVERY);', '  const halves = false;']] },
   { name: 'food heals a Withered hero whole', case: 'withered-cuts',
@@ -479,8 +479,8 @@ async function loadAll(root, shippedRoot) {
   const si = (p) => import(pathToFileURL(join(shippedRoot, p)).href + V);
   const { loadPlay } = await import(pathToFileURL(join(root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   return { M: await load(root), P: await loadPlay(root),
-    shipped: { NS: await si('src/data/necrotic-storm.js'), EL: await si('src/data/elements.js'), ST: await si('src/data/statuses.js'), runes: await si('src/data/runes.js'),
-      ITEMS: (await si('src/data/items.js')).ITEMS, SB: await si('src/data/supply-basics.js'), AD: await si('src/data/abilities.js'), MONSTERS: (await si('src/data/monsters.js')).MONSTERS } };
+    shipped: { NS: await si('src/data/necrotic-storm.js'), EL: { ...await si('src/data/elements.js'), ...await si('src/data/checks/elements.js') }, ST: { ...await si('src/data/statuses.js'), ...await si('src/data/checks/statuses.js') }, runes: { ...await si('src/data/runes.js'), ...await si('src/data/checks/runes.js') },
+      ITEMS: (await si('src/data/items.js')).ITEMS, SB: await si('src/data/supply-basics.js'), AD: { ...await si('src/data/abilities.js'), ...await si('src/data/checks/abilities.js') }, MONSTERS: (await si('src/data/monsters.js')).MONSTERS } };
 }
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 if (!inMutantBatch()) {

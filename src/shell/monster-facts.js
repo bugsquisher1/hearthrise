@@ -32,6 +32,7 @@ import { fightOf, fightersOn, rowsOn, damageTypesOn, dropMods, signaturesOn } fr
 import { DEPTHS } from '../data/danger.js';
 import { depthOf } from '../core/drop-rate.js';
 import { castsOf } from '../data/monster-spells.js';
+import { isAttack } from '../data/foe-attacks.js';
 import { onScale } from '../session/danger-sections.js';
 import { shownBand } from './hunt-list.js';
 import { ELEMENTS } from '../data/elements.js';
@@ -41,6 +42,7 @@ import { bandOf, effectiveDropChance } from '../core/drops.js';
 import { lootFitOf } from '../core/prize-fit.js';
 import { residentsOf, bigPullOf } from './hunt-ground-facts.js';
 import { nameOf } from '../render/source-names.js';
+import { worksOn } from './imbue-hints.js';
 import { usePlaces, usesOf } from './item-lore.js';
 import { skillName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
@@ -86,7 +88,7 @@ function usesFor(item) {
 
 /**
  * Monster `id`'s facts, or null for a monster no open ground holds:
- * { id, name, family, level, boss, depth: { at, of } | null, hp, maxHit, swingMs, casts: [names], deals: [element ids],
+ * { id, name, family, level, boss, depth: { at, of } | null, hp, maxHit, swingMs, casts: [names], deals: [element ids], imbues: [names of the imbuements that work on it],
  *   weak: { weapon, damagePct, accuracyPct } | null, resists: [{ weapon, damagePct }] (LESS taken), elements: [{ element, pct }] (pct LESS taken, negative = more), xp (each hero's), gold: [lo, hi] (the
  *   party's), drops: [{ id, name, band, chance (this hero's), uses: [{ words, place }] }], homes (homesOf) },
  * on the ground hunt `from` names, else its first. `equipment` (the server's worn set): a gear row its way does not wear is left out, as
@@ -110,7 +112,8 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
     hp: fight.hp,
     maxHit: fight.maxHit,
     swingMs: COMBAT_BALANCE.tickMs,
-    casts: castsOf(fightersOn(g)[id] || row).map((s) => nameOf(s) || s),
+    imbues: worksOn(id, damageTypesOn(g, [id])),
+    casts: castsOf(fightersOn(g)[id] || row).filter((s) => !isAttack(s)).map((s) => nameOf(s) || s),
     deals: damageTypesOn(g, [id]),
     weak: weak.matched ? { weapon: row.weaponWeak, damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct: pctOf(weak.accuracyMult) } : null,
     resists: (row.weaponResist || []).map((weapon) => ({ weapon, damagePct: -pctOf(WEAKNESS_BONUS.resist) })),

@@ -10,6 +10,7 @@ import { EARLY } from './early.js';
 import { ENTRY } from './entry.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
+import { FORGE } from './forge.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
 import { IRONHUD } from './ironhud.js';
@@ -62,6 +63,7 @@ import { BOOK } from './book.js';
 import { FIELDNOTES } from './fieldnotes.js';
 import { MARKET } from './market.js';
 import { WORLD_BOSS } from './boss.js';
+import { CLAN_BOSS_TEXT } from './clanboss.js';
 import { WIDGETS } from './widgets.js';
 import { PANES } from './panes.js';
 import { TOWN } from './town.js';
@@ -89,6 +91,7 @@ import { ROADS } from './roads.js';
 import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { CREW } from './crew.js';
+import { READY } from './ready.js';
 import { BOSSFIGHT } from './bossfight.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
@@ -136,6 +139,7 @@ const SURFACES = {
   entry: ENTRY,
   character: CHARACTER,
   sinks: SINKS,
+  forge: FORGE,
   talents: TALENTS,
   tally: TALLY,
   ironhud: IRONHUD,
@@ -186,6 +190,7 @@ const SURFACES = {
   fieldnotes: FIELDNOTES,
   market: MARKET,
   boss: WORLD_BOSS,
+  clanboss: CLAN_BOSS_TEXT,
   widgets: WIDGETS,
   panes: PANES,
   town: TOWN,
@@ -213,6 +218,7 @@ const SURFACES = {
   house: HOUSE,
   jewel: JEWEL,
   crew: CREW,
+  ready: READY,
   bossfight: BOSSFIGHT,
 };
 /** @type {Record<string, string | { one: string, other: string }>} */

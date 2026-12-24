@@ -32,6 +32,7 @@ import { whole, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, monsterName, abilityName, skillName } from './widgets/bits.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
+import { IMBUE_RULES, imbueRuleOf } from '../data/imbue-rules.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { spanWords } from './after-hunt.js';
 import { nameOf, sourceName } from '../render/source-names.js';
@@ -44,6 +45,8 @@ import { STANCE_IDS } from '../session/danger-sections.js';
 const pct = (pm) => (pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0);
 /* what a slot uses or a heal came from: a move, a status (a heal over time), a Roads reaction (src/render/source-names.js), else an item */
 const what = (uses) => (nameOf(uses) ? sourceName(uses) : itemName(uses));
+/** WHAT EACH WORN IMBUEMENT DID, the server's counts [[imbuement, n]] as [its name, "18,420 extra damage"]. */
+export const imbueDid = (list) => (list || []).filter(([im]) => imbueRuleOf(im)).map(([im, n]) => [IMBUE_RULES[im].name, t('report.imb_' + imbueRuleOf(im).raises, { count: n, n: whole(n) })]);
 export { pct as healthPct, what as usedName };   // the new interface's Details say them too (./windows/report-details.js)
 /** The lowest-health words in the house's voice: "from a Rat" for a swing (`swing`, a text key), "from Barn Spider's Venom Spray" for a
     spell (`spell`); `low` { pm, by, blow }, `o` the line's other values. */
@@ -79,6 +82,7 @@ export function riskLines(r, xpH, rates, who = '') {
   for (const l of cause) out.push({ text: l });
   if (cause.length) for (const l of earnedParts(rates, r.depth)) out.push({ text: l });
   if (cause.length) for (const l of ledgerLines(r.depth)) out.push({ text: l });
+  for (const [name, did] of imbueDid(r.imb)) out.push({ text: t('report.imb_line', { name, did }) });
   return out;
 }
 
@@ -92,6 +96,8 @@ export function ledgerLines(d) {
     out.push(t('report.ledger_took', { list: list(d.took.map(([name, seat, pm]) => t('report.ledger_part', { what: name || t('report.ledger_seat', { n: seat + 1 }), pct: pct(pm) }))) }));
   }
   for (const [depth, g] of Array.isArray(d.sup) ? d.sup : []) out.push(t('report.ledger_sup', { depth, gold: whole(g) }));
+  /* (an attack with a Counter, a line each: what landed on the party and what its Counter met) */
+  for (const [id, landed, countered] of Array.isArray(d.attacks) ? d.attacks : []) out.push(t('report.ledger_attack', { attack: what(id), landed: whole(landed), countered: whole(countered) }));
   /* ...and in a party why two heroes of one hunt read two numbers: a kill pays each a share of its OWN Level (xp-share.js depthSplit; QA pass 11 A13) */
   if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));
   return out;

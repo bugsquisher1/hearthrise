@@ -907,7 +907,7 @@ export const MONSTERS = {
       { id: 'oak_crossbow', everyHours: 8, ch: 0.0397, band: 'scarce' }, { id: 'rooks_whistle', everyHours: 105.3, ch: 0.00302, band: 'rare' },
       { id: 'iron_helm', everyHours: 105.3, ch: 0.00302, band: 'rare' }, { id: 'studded_helmet', everyHours: 105.3, ch: 0.00302, band: 'rare' }, { id: 'adept_helmet', everyHours: 105.3, ch: 0.00302, band: 'rare' }] },
   brook_bear: { name: 'Brook Bear', icon: '🐻', tier: 3, level: 24, cls: 'mammal', family: 'Mammal',
-    /* the Meadowbrook's bruiser: the wet coat sheds frost, fire takes it. The Keep and Trophy Room ask for its Pelt (Andy's report), about an hour's errand, so the Claw, a pie's trophy, rides a Rare row (drop-tables rare-pace: it stands in Vine Hollow as built, lane/c-brook-bear). The Iron Javelin is the one a poacher left in it: iron's weapons drop here first. */
+    /* the Meadowbrook's bruiser: the wet coat sheds frost, fire takes it. The Keep and Trophy Room ask for its Pelt (Andy's report), about an hour's errand, so the Claw, a pie's trophy, rides a Rare row (drop-tables rare-pace: it stands in Vine Hollow as built, lane/c-brook-bear). */
     elements: { ember: -15, frost: 25 },
     role: 'brute',
     hp: 57, atk: 17, aim: 38, evasion: 19, def: 6, xp: 225, gp: [8, 26], formula: true, speed: 3000,

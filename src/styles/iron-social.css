@@ -314,6 +314,34 @@
 :root[data-ui="iron"] .so-asks > b { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .so-asks > span { flex: 1; margin-left: 4px; }
 
+/* THE CLAN BOSS'S TAB: the Rat King before the clan's wall, his Health and the fight's facts under him; attacks, Spoils and fighters beside */
+:root[data-ui="iron"] .so-clan[data-tab="boss"] :is(.so-cl:not(.so-cb), .so-field), :root[data-ui="iron"] .so-clan:not([data-tab="boss"]) .so-cb { display: none; }
+:root[data-ui="iron"] .so-cb-wall { position: relative; display: grid; place-items: end center; height: 212px; overflow: hidden; background: url('../../assets/ui/iron/social/wall.png') 0 0 / 240px 330px no-repeat; box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .so-cb-wall img { image-rendering: pixelated; }
+:root[data-ui="iron"] .so-cb-n { display: block; margin: 10px 0 6px; font: 700 var(--t-h2)/1.16 var(--f-display); color: var(--k-value); text-align: center; white-space: nowrap; }
+:root[data-ui="iron"] .so-cb-facts > .ik-bar { width: 100%; margin-bottom: 8px; }
+:root[data-ui="iron"] :is(.so-at, .so-sp) { display: grid; grid-template-columns: 44px minmax(0, 1fr) 170px; align-items: center; column-gap: 12px; height: 56px; border-bottom: 1px solid var(--k-rule-dark); color: var(--k-label); }
+:root[data-ui="iron"] .so-sp { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 124px) 108px; }
+:root[data-ui="iron"] :is(.so-at, .so-sp) > .ik-sock { width: 40px; height: 40px; }
+:root[data-ui="iron"] :is(.so-at, .so-sp) b { display: block; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] :is(.so-at, .so-sp) small { display: block; font-size: var(--t-small); color: var(--k-meta); }
+:root[data-ui="iron"] .so-at .ik-bar { width: 100%; }
+:root[data-ui="iron"] .so-at.is-pay { grid-template-columns: 44px minmax(0, 1fr); }
+:root[data-ui="iron"] .so-sp b.is-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .so-sp b.is-very_rare { color: var(--rar-epic); }
+:root[data-ui="iron"] .so-sp b.is-signature { color: var(--rar-unique); }
+:root[data-ui="iron"] .so-sp > span { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .so-sp > .so-sp-a { text-align: right; overflow: visible; }
+:root[data-ui="iron"] .so-fi { display: grid; grid-template-columns: minmax(0, 1fr) 76px 92px 56px; align-items: center; height: 31px; border-bottom: 1px solid var(--k-rule-dark); color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"] .so-fi > b { overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .so-fi.is-me > b { color: var(--k-lamp-1); }
+:root[data-ui="iron"] .so-fi > span + span { text-align: right; }
+/* a short screen keeps his head and crown, and every fact */
+:root[data-ui="iron"] .so-clan[data-short] .so-cb-wall { height: 126px; place-items: start center; padding-top: 6px; box-sizing: border-box; }
+:root[data-ui="iron"] .so-clan[data-short] .so-cb-n { margin: 6px 0 4px; font-size: var(--t-lead); }
+:root[data-ui="iron"] .so-clan[data-short="hunt"] .so-cb-wall { height: 74px; }
+:root[data-ui="iron"] .so-clan[data-short="hunt"] .so-cb-facts .ik-row { height: 20px; }
+
 /* ══ LEADERBOARDS ══ */
 :root[data-ui="iron"] .so-honor { height: 588px; }
 :root[data-ui="iron"] .so-honor[data-short] { height: 423px; }
@@ -382,6 +410,7 @@
 :root[data-ui="iron"] .so-gear b { overflow: hidden; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .so-gear b.is-rare { color: var(--rar-rare); }
 :root[data-ui="iron"] .so-gear b.is-very_rare { color: var(--rar-epic); }
+:root[data-ui="iron"] .so-gear b.is-hearthforged { color: var(--rar-legendary); }
 :root[data-ui="iron"] .so-gear b.is-signature { color: var(--rar-unique); }
 
 /* ══ IN A HUNT ON A SHORT SCREEN ══ the frame stands between the hunt's plate and the action bar: 86 px less than in town. The figures are seen to the

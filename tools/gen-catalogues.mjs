@@ -32,7 +32,7 @@ import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { basename } from 'node:path';
 import { wholeViewOrRerun } from './pack/whole.mjs';
-import { HELD, PENDING } from './lib/cut-places.mjs';
+import { HELD, PENDING, OWN_BASES_SQL } from './lib/cut-places.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
@@ -249,6 +249,10 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    moves, its name only: hr_items.warband_bulwark reads Warband Cloak (it is a cape, and a bulwark is a shield). ORDER: after every applied file. */
 /* 2621-crossbow-two-hands-items-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1950-crossbow-bolts-items-catalogue and 2550-cape-name-items-catalogue are before it and this forward file carries both whole. The
    crossbows' two_handed turns true and the new weapons' items are added. ORDER: after 2620-crossbow-shield-off, which takes a worn shield off beside one. EDGE: with the engine. */
+/* 2750-imbuements-items-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 2621 is staged before it and this forward file carries it
+   whole. The 25 made imbuements are added; the ten retired stay, at their value. ORDER: before 2751 to 2755. */
+/* 2780-clan-boss-items-catalogue (owner 2026-12-24, src/data/clan-boss.js): 2750 is STAGED before it and this forward file carries it whole. The Clan Boss's
+   two rows join hr_activities and no other row moves: he ships after the weapons do, so 2750 stays without him. */
 const OUT = join(ROOT, 'supabase', 'migrations', '2808-open-hobbs-fell-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
@@ -1256,7 +1260,7 @@ function pendingGoodsBlock() {
 --        item, so the claim pays the task's pick as the catalogue reads it then (hr_tally_held_pick). The terms trigger refuses every
 --        writer that moves a term (1131, Security E-3), so this one statement runs with it disabled, inside this transaction.
 --   (P6) A TRAIT PIECE whose base is cut is deleted, worn or free, as a sale deletes one (hr_piece_sell); a worn one's base leaves the
---        worn set in the held-goods block (an unequip, with its triggers).
+--        worn set in the held-goods block (an unequip, with its triggers). A Hearth Mold is a piece row whose base was never an item: it stays.
 -- Each is ONE \`admin\` player_ledger row (intent bench_cut_removed, the place in meta.source); every touched account's heroes move a
 -- version. A retry finds nothing and writes nothing. A MONSTER: no pending row pays out on one. A held tally task names its monster
 -- through hr_tally_tasks, whose foreign key refuses removing a task a hero holds (tools/gen-tally-tasks.mjs, by design), so a done
@@ -1367,8 +1371,9 @@ begin
     alter table public.hero_tally_tasks enable trigger hr_tally_task_terms;
   end if;
   -- (P6) trait_pieces: A PIECE OF A CUT BASE is deleted, worn or free
-  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) loop
-    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep)
+  --      (a Hearth Mold's base is its own, no hr_items row, so no list cuts it)
+  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) and t.base <> all (${OWN_BASES_SQL}) loop
+    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep) and t.base <> all (${OWN_BASES_SQL})
                returning t.id, t.user_id, t.found_slot, t.worn_slot, t.worn_equip_slot, t.base, t.rarity, t.traits, t.signature, t.hunt_id)
     insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
     select d.user_id, coalesce(d.worn_slot, d.found_slot), 'admin', 'bench_cut_removed', d.base, -1,

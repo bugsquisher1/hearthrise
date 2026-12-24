@@ -133,7 +133,7 @@ function formulaWords(f) {
       words: t('wiki.blow_words', { ...Object.fromEntries(Object.entries(T.swings).map(([k, v]) => [k, pc(v)])), hp: T.hp, per: T.per, step: T.step, weak: T.weak, resist: T.resist, lo: pc(1 - T.spread), hi: pc(1 + T.spread) }),
       example: t('wiki.blow_example', { mine: tenth(I.rating), ground: I.name, theirs: tenth(I.ground), level: I.level, result: whole(r) }) };
     case 'rating': return { name: t('wiki.rating_name'),
-      words: t('wiki.rating_words', { over: T.over, under: T.under, skill: T.skill }),
+      words: t('wiki.rating_words', { over: dec(T.over), under: dec(T.under), skill: dec(T.skill), past: dec(T.past), full: T.full, weapon: pc(T.usual.weapon), shield: pc(T.usual.shield), defense: pc(T.usual.defense), guard: pc(T.usual.guard) }),
       example: t('wiki.rating_example', { level: I.level, il: I.il, skill: I.skill, result: tenth(r) }) };
     case 'mon_blow': return { name: t('wiki.mon_blow_name'),
       words: t('wiki.mon_blow_words', { share: pc(T.share), hp: T.hp, per: T.per, step: T.step }),

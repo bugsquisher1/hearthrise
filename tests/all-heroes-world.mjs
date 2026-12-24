@@ -31,7 +31,7 @@ const BAGS = [
   { bronze_platebody: 1, bronze_arrows: 900, willow_log: 77, cooked_trout: 50, boarhide_body: 1, boarhide_helmet: 1, flint_ring: 1 },
   { iron_boots: 1, rune_platebody: 1, coal: 40, iron_ore: 12, steel_hatchets: 1, steel_helm: 1, graypelt_cloak: 1 },
 ];
-const BANK = { oak_log: 5200, iron_ore: 1430, coal: 990, mithril_helm: 1, steel_gauntlets: 1, imbue_life_leech: 1, cooked_trout: 300, willow_log: 61, gold_ore: 210, scholar_body: 1, steel_belt: 1 };
+const BANK = { oak_log: 5200, iron_ore: 1430, coal: 990, mithril_helm: 1, steel_gauntlets: 1, imbue_life_leech: 1, imbue_might_1: 1, imbue_swarm_edge: 1, cooked_trout: 300, willow_log: 61, gold_ore: 210, scholar_body: 1, steel_belt: 1 };
 
 const world = await openWorld({ tickMs: false });
 let code = 0;
@@ -168,6 +168,17 @@ try {
     await page.waitForTimeout(400);
     await a.shot('weapon-open');
     step('AH-9 ...and a worn weapon lists the owned ones that fit', await page.locator(W + '.ah-aside [data-im="brute_edge"]').count() === 1, await page.locator(W + '.ah-aside').innerText());
+    /* one press each: the second takes the first one's place, and the hours left on the first stay with the account */
+    const press = async (id) => { await page.locator(W + '.ah-aside [data-hs-act="ah-imbue"][data-im="' + id + '"]').click(); await idle(); };
+    await press('swarm_edge');
+    await press('might_1');
+    const now = await sql("select w.imbue_id, (select h.ms_left from public.company_imbue_hours h where h.user_id = w.user_id and h.imbue_id = 'swarm_edge') as kept from public.hero_worn_imbue w where w.user_id = $1 and w.slot = 0 and w.equip_slot = 'weapon'", [uid]);
+    step('AH-10 one press puts another imbuement in its place and the unused hours are kept', now.length === 1 && now[0].imbue_id === 'might_1' && Number(now[0].kept) > 19 * 3600000, JSON.stringify(now) + ' ' + await msg());
+    await page.locator(W + '[data-tab="imbue"]').click();
+    await page.waitForTimeout(400);
+    await a.shot('imbuement-kept');
+    const card = page.locator(W + '[data-im="swarm_edge"].ah-im');
+    step('AH-10 ...and the list still shows the old one, with its unused time', await card.count() === 1 && /Unused Time/.test(await card.innerText()), await page.locator(W + '.ah-iml').innerText());
   });
 
   await part('sell', async () => {

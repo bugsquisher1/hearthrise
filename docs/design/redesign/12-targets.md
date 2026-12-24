@@ -2315,4 +2315,6 @@ Measured with the weapon types' own abilities, the new Talents' instrument (none
 | Pyre Field, Ash Gardens | kills a head 150 to 156, 140 to 155 | 1.21x the hours; a lone tank earned more on the Gardens than on the Tanyards |
 | Mosslight Glade | floor 0 to 10 | as its evidence cuts it |
 
+**The Charwood again (the review, the same day).** Coin 2800 to 3030, top step 145 to 150. Same dice, first 2 h at Level 142, income over the wage: v0.3.43 paid the mixed four 1.37 and the four with a shield 1.18; the cut above left 0.98 and 0.87; now 1.04 and 0.92 (NG-12 allows 1.05). Moving the pay reference (90 to 70 or 60) did not help the shield four: it climbs past the steps that gained, and the mixed four read 1.23 of the hours table (C7). The Cobalt Delvings pay the shield four 1.19: its sword meets elementals at the Charwood, which resist it, so evening the pair is a monster change, not a pay number.
+
 First hours: the mixed four at the reference Level, 6 seeds x 2 h from the floor, income before supplies over the wage (`tests/danger-band-pins.json` `firstHours`).

@@ -32,6 +32,10 @@
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the last line one line (review T134)
 //   WK-14 WHILE THE HERO IS AT ANOTHER JOB the order names it, its time left and Stop Current Job in Start's place; no two parts of the row lie on each other; Stop asks, its yes
 //         sends ONE hr_trade_job_end and the order stays on the board with Start on; a finished job offers Collect in its place (Tyler 2026-12-23)
+//   WK-16 another hero in town holds the missing material: the short line says who and how many, and Move to Storage deposits that hero's stack
+//         once; with it in Storage the job can start (today's Work screen has the same press)
+//   WK-15 THE NEXT HERO KEEPS THE JOB ON THE BOARD: Mining's order picked for one hero stands when a free hero is pressed, so its Start sends that job for the second; a hero at a job
+//         shows its own (four-hero review 2026-12-24: two miners were eight presses)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -265,6 +269,33 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('WK-16')) {
+      let moved = false;
+      const { ctx, page, up, s } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { account(e); e.skill_inputs = { from: ['bag', 'storage'] }; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, names: { 0: 'Aldric', 1: 'Berta' }, each: (e, slot) => {
+        if (slot === 1 && !moved) e.inventory = { turnip: 240 };
+        if (!moved) return;
+        e.bank = { turnip: 240 };
+        const j = e.trade_jobs.recipes.find((x) => x.id === 'meal_b1'), one = e.trade_jobs.recipes.find((x) => x.id === 'meal_b0');
+        j.quote = Object.assign({}, one.quote, { count: 1, made: 240 }); j.order = Object.assign({}, one.order, { amount: 240, max: 240, needs: { shrimp: 240, turnip: 240 } }); delete j.each;
+      } });
+      if (!up || !(await openWork(page))) fails.push('WK-16 the Work window did not open');
+      else {
+        s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; }, hr_trade_job_quotes: () => { const e = s.next(0); return { ok: true, version: e.version, at: e.now, recipes: e.trade_jobs.recipes, last: null, work: WORK }; } };
+        await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300);
+        await click(page, '[data-hs-act="wjob"][data-id="meal_b1"]', 400);
+        const read = () => page.$eval(W + '.wk-board', (b) => ({ line: b.querySelector('.wk-supply').hidden ? '' : b.querySelector('.wk-supply-w').textContent, press: [...b.querySelectorAll('.wk-go button')].map((e) => e.textContent).join(), start: !b.querySelector('.wk-start').disabled }));
+        const was = await read();
+        await shot(page, 'work-iron-held');
+        if (!/Turnip.*Berta: 240$/.test(was.line) || was.press !== 'Move to Storage' || was.start) fails.push('WK-16 with 240 Turnips in Berta\'s bag the board reads ' + JSON.stringify(was));
+        else {
+          await click(page, '[data-hs-act="tjob-fetch"]', 100);
+          const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, W + '.wk-start', 6000), sent = asked(s, 'hr_bank_move_many'), now = await read();
+          if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"turnip","dir":"deposit"}]') fails.push('WK-16 the press sent ' + JSON.stringify(sent) + ', want Berta\'s Turnips to Storage, once');
+          if (!ok || now.press || /Berta/.test(now.line)) fails.push('WK-16 with the Turnips in Storage the board reads ' + JSON.stringify(now));
+        }
+      }
+      await ctx.close();
+    }
     if (runs('WK-13')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
         account(e);
@@ -350,6 +381,25 @@ async function checks(overrides, shots, opts) {
         const live = await page.evaluate((w) => ({ iron: !!document.querySelector(w + '.wk-rack'), jobs: !!document.querySelector(w + '.hw-jobs'),
           asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-work|work-iron|assets\/ui\/iron\/work/.test(u)) }), W);
         if (live.iron || !live.jobs || live.asked.length) fails.push('WK-5 the switch off drew ' + JSON.stringify(live));
+      }
+      await ctx.close();
+    }
+    if (runs('WK-15')) {
+      const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => { account(e); e.hero_slots = [0, 1, 2]; e.account = { ...e.account, max_concurrent: 4 }; },
+        each: (e, slot) => { e.trade_jobs = JSON.parse(JSON.stringify(e.trade_jobs)); if (slot === 2) e.trade_jobs.job = { id: 'j2', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', count: 200, amount: 200, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 2 * HOUR).toISOString(), due: false, landed: { tries: 0, made: 0 } }; } });
+      const crew = (n) => W + '[data-hs-act="whero"][data-slot="' + n + '"]';
+      if (!up || !(await openWork(page)) || !(await wait(page, (q) => !!document.querySelector(q), crew(2), 8000))) fails.push('WK-15 the Work window did not open on three heroes');
+      else {
+        const board = () => page.evaluate((w) => [document.querySelector(w + '.wk-tool[aria-selected="true"]').dataset.trade, document.querySelector(w + '.wk-job[aria-selected="true"]').dataset.id].join(), W);
+        await click(page, '[data-hs-act="wtrade"][data-trade="smithing"]');
+        await click(page, '[data-hs-act="wjob"][data-id="bar_b0"]');
+        await page.click(crew(1)); await page.waitForTimeout(400);
+        const next = await board();
+        await click(page, '.wk-start', 500);
+        const st = asked(s, 'hr_trade_order_start');
+        await page.click(crew(2)); await page.waitForTimeout(400);
+        const busy = await board();
+        if (next !== 'smithing,bar_b0' || st.length !== 1 || st[0].p_slot !== 1 || st[0].p_recipe !== 'bar_b0' || busy !== 'cooking,meal_b0') fails.push('WK-15 the job for the next hero reads ' + JSON.stringify([next, st, busy]));
       }
       await ctx.close();
     }
@@ -540,7 +590,10 @@ const MUTANTS = [
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
-    ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
+    ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
+    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderOf(", "const holder = false ? holderOf("],
+    ['WK-16 the press does nothing', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }", "if (action === 'tjob-fetch') return true;"],
+    ['WK-16 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
     ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? leftSpan(pv.ms) : f.asking", ": f.asking"],
     ['WK-3 a short job previews one lot, not the amount', 'src/shell/windows/work-iron/order.js', "Math.ceil(ea.needs[id] * pv.times)", "ea.needs[id]"],
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],
@@ -558,6 +611,7 @@ const MUTANTS = [
     ['WK-7 a healer starts on Melee', 'src/shell/windows/work-iron/order.js', "skill = jt.train ? null : (view.trainSkill || roleSkill(cs));", "skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);"],
     ['WK-7 below the training Level the switch stays open', 'src/shell/windows/work-iron/order.js', "locked = !!lv && lv.level < TRAINING_RULES.minLevel", "locked = false"],
     ['WK-7 the running job forgets what comes after', 'src/shell/windows/work-iron/order.js', "jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')", "t('bench.then_rest')"],
+    ['WK-15 the next hero loses the job on the board', 'src/shell/windows/work-iron/body.js', "if (!next || openJobOf(next))", "if (true)"],
     ['WK-14 the order has no way to stop the job that holds it', 'src/shell/windows/work-iron/order.js', "prop(row, 'hidden', !job || asking);", "prop(row, 'hidden', true);"],
     ['WK-14 a stop leaves the order for the stopped job', 'src/shell/windows/work-iron/order.js', "view.trade = r.trade; view.pick = r.id;", "view.trade = 'cooking'; view.pick = 'meal_b0';"],
     ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],

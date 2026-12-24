@@ -1191,7 +1191,7 @@ const run = async () => {
        whenever the character had no player_skills ROW for the skill — which is
        every character older than the skill, because rows are seeded once at
        creation and the catalogue grows afterwards. The refusal STORED itself
-       against the intent key so "Try again" replayed it, and hr_reject rolls
+       against the intent key so "Try Again" replayed it, and hr_reject rolls
        the protected block back WHOLE, so each one also discarded that window's
        gold, items and every OTHER skill's XP. 51 aggregated rejections in one
        night. A missing row is a row to CREATE. Production was backfilled by

@@ -19,7 +19,7 @@ export const MODERATION_TEXT = Object.freeze({
   note: 'Note',
   note_optional: 'Note, optional',
   block_too: 'Block {name} too',
-  send: 'Send report',
+  send: 'Send Report',
   sending: 'Sending…',
   sent: 'Sent',
   pick_reason: 'Pick a reason',

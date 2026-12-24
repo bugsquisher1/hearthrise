@@ -17,6 +17,7 @@ import { t } from '../../../render/player-text.js';
 import { dayLeft, gold, whole } from '../../../render/format.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-sections.js';
+import { costWords, pressOf, vowSays } from './panel.js';
 import { deepRoads, mainRoad, neededLevel, roadOf, roadsOf, weaponName, WEAPONS } from './reading.js';
 
 const FREE_TO = TALENT_RESET.freeUntilLevel;
@@ -99,6 +100,14 @@ function commitPop(v, sc) {
       row(t('roads.change_later'), q && q.price ? t('roads.reset_for', { price: gold(q.price) }) : priceWords(v, q))] };
 }
 
+/* a Vow is asked about: its drawback always holds */
+function vowPop(v, sc) {
+  const r = roadOf(sc.commit), p = pressOf(v, sc), q = v.tl.reset;
+  if (!p) return null;
+  return { title: r.vow.n, top: true, acts: [cancel(), btn(t('roads.take_vow'), 'tl-commit', { primary: !v.busy, off: v.busy })],
+    parts: [...vowSays(v, r), { p: 'gap' }, row(t('roads.cost'), costWords(false, p.n)), row(t('roads.change_later'), q && q.price ? t('roads.reset_for', { price: gold(q.price) }) : priceWords(v, q))] };
+}
+
 function weaponsPop(v) {
   return { title: t('roads.weapon_types'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
     return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon }; }) };
@@ -107,6 +116,7 @@ function weaponsPop(v) {
 export function popOf(v, sc, now) {
   switch (sc.pop) {
     case 'commit': return sc.commit ? commitPop(v, sc) : null;
+    case 'vow': return sc.commit ? vowPop(v, sc) : null;
     case 'weapons': return weaponsPop(v);
     case 'reset': return v.plan ? null : resetPop(v, now);
     case 'auto': return v.plan || !v.tl.hand ? null : autoPop(v, sc);

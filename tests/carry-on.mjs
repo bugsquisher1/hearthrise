@@ -606,7 +606,7 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Applies loot rules first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blessings renewed for 450 gp\. Applies loot rules first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn stays in town: no stamina left.' || txt[2] !== 'Tess is waiting for Marlow, the party leader.' || txt[3] !== 'Dorn stays in town: left the hunt.' || txt[4] !== 'Ash is hunting Mill Cellar.') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
@@ -712,7 +712,7 @@ async function wordsArm() {
     const said = [S.againAllWords(4, S.againRiskOf(ctx, two[1], scale)), S.againAllWords(2, S.againRiskOf(ctx, two[1], 'boss_room_off_scale'))];
     const src = readFileSync(new URL('../src/shell/windows/hunt-summary.js', import.meta.url), 'utf8');
     if (said[0] !== 'Hunt again, all four (Bold)' || said[1] !== 'Hunt again, both' || !/againAllWords\(own\.length, againRiskOf\(ctx, cs, again\.hunt\)\)/.test(src))
-      bad.push('CO-WORDS the party\'s Hunt again names no Risk: ' + JSON.stringify(said));
+      bad.push('CO-WORDS the party\'s Hunt Again names no Risk: ' + JSON.stringify(said));
   }
   /* THE BILL STILL STANDS ON SCREEN (QA pass 9 F1's sweep): Hunt again says the Blessing bill once and the next press pays it, but a bill whose words left
      the line (an earlier hunt picked, a newer answer) was never given, so the next press says it again and sends nothing */
@@ -723,7 +723,7 @@ async function wordsArm() {
     const press = () => S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
     const paid = () => asked.filter((n) => n === 'hr_carry_on').length;
     await press();
-    if (!/^Bless again: 450 gp\. Press again to go\.$/.test(sc.msg) || paid()) bad.push('CO-WORDS the first press of Hunt again reads ' + JSON.stringify(sc.msg) + ' and sent ' + JSON.stringify(asked));
+    if (!/^Bless Again — 450 gp\. Press again to go\.$/.test(sc.msg) || paid()) bad.push('CO-WORDS the first press of Hunt Again reads ' + JSON.stringify(sc.msg) + ' and sent ' + JSON.stringify(asked));
     sc.msg = '';
     await press();
     if (paid() || !/Press again to go\.$/.test(sc.msg)) bad.push('CO-WORDS a bill that left the screen was paid on one press: ' + JSON.stringify(asked));
@@ -748,15 +748,15 @@ async function wordsArm() {
     try {
       globalThis.document = { documentElement: { getAttribute: () => 'iron', dataset: { ui: 'iron' } } };
       const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
-      if (!/^No supplies can be bought below the 300 gp Gold Reserve\. .*\.$/.test(dry[0]) || /Press again/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
+      if (!/^No supplies can be bought below the 300 gp Gold Reserve\. .*\.$/.test(dry[0]) || /Press again/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt Again with nothing to eat and no gold: ' + JSON.stringify(dry));
       if (/Gold Reserve/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a party that can eat is asked first: ' + JSON.stringify([own, rich]));
       /* ...a hero whose Stamina reads 0m is said first too, before its food (review 2026-12-23: the party was home 10 s later); one minute is enough to go */
       const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
-      if (!/^\S.* ran out of stamina\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
+      if (!/^\S.* ran out of stamina\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt Again with no Stamina left: ' + JSON.stringify(tired));
       if (!/ ran out of stamina\. No supplies can be bought below /.test(both[0]) || /stamina/i.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
       /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
       const yard = await ask(hero(301, 300, 'salted_shrimp'), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
-      if (yard[0] !== 'Nim is training.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
+      if (yard[0] !== 'Nim is training.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt Again without a companion in training: ' + JSON.stringify(yard));
     } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
   }
   /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
@@ -768,7 +768,7 @@ async function wordsArm() {
       ? { ok: true, ...none } : { ok: false, error: 'nothing_to_carry_on', plan: none } }; } } };
     const hero = { slot: 0, status: 'open', read: () => undefined, async load() {}, async resync() {} }, sc = { pending: false, msg: '' };
     await S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
-    if (!want.test(sc.msg)) bad.push('CO-WORDS Hunt again with no hero to send reads ' + JSON.stringify(sc.msg) + ' after ' + JSON.stringify(asked));
+    if (!want.test(sc.msg)) bad.push('CO-WORDS Hunt Again with no hero to send reads ' + JSON.stringify(sc.msg) + ' after ' + JSON.stringify(asked));
   }
   /* A HUNT THAT WOULD END AT ONCE IS ASKED ABOUT (played 2026-12-23: Hunt again with no food and 250 gp, or with a hero out of Stamina, went unasked and was home
      10 s later): the press says it first, once; a hero with food in the bag, or gold over what it keeps, is never asked */
@@ -786,13 +786,13 @@ async function wordsArm() {
       return [...first, went()];
     };
     const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
-    if (!/^Gold: 250 gp\. .*300 gp, .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
+    if (!/^Gold: 250 gp\. .*300 gp, .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt Again with nothing to eat and no gold: ' + JSON.stringify(dry));
     if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a hero that can eat is asked first: ' + JSON.stringify([own, rich]));
     const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
-    if (!/^\S.* ran out of stamina\. Press again to go\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
+    if (!/^\S.* ran out of stamina\. Press again to go\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt Again with no Stamina left: ' + JSON.stringify(tired));
     /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
     const yard = await ask(hero(301, 300, FOOD), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
-    if (yard[0] !== 'Nim is training. Press again to go.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
+    if (yard[0] !== 'Nim is training. Press again to go.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt Again without a companion in training: ' + JSON.stringify(yard));
     if (!/ ran out of stamina\. Gold: 250 gp\. /.test(both[0]) || /Press again/.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
   }
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
@@ -1288,7 +1288,7 @@ async function regearArm(db, M) {
     const needs = N.rankNeeds(N.needsRowsOf({ peers: () => list, plan: null, wearOn: true }));
     const row = needs.shown.find((r) => r.kind === 'gear_choice');
     /* the hunt lets a Platebody on, so the card's own press is CO-EQUIP's; this one is for what the hunt refuses (tests/needs-you.mjs NY-REGEAR) */
-    if (!row || row.go !== 'equip_hunt' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip upgrades') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
+    if (!row || row.go !== 'equip_hunt' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip Upgrades') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
     /* THE PRESS: hero 0 leaves; its hunt ends at the next lap with the browser's pause between reads (here the world tick, the lap passed);
        then the server dresses it and the Start sends it back. Hero 1 is never touched. */
     const calls0 = server.calls.length;
@@ -1469,7 +1469,7 @@ async function controlsArm(db, M) {
 }
 
 /* ── CO-PENDING: THE PARTY DOOR WITH A HUNTING HERO THROUGH THE HUNTS WINDOW'S DOORS (1106-party-pending-start.sql; QA local world: Bryn
-   invites the hunting Wren, "Wren joins at the next Start", Bryn's Enter with party goes alone and Wren never joined) ── */
+   invites the hunting Wren, "Wren joins at the next Start", Bryn's Enter with Party goes alone and Wren never joined) ── */
 const planOf = async (db, slot) => { const v = await one(db, 'select party_with from public.hero_plans where user_id = $1 and slot = $2', [A, slot]); return v === null || v === undefined ? null : Number(v); };
 const PACK = JSON.stringify([{ item: FOOD, qty: 10 }]);
 /* Wren (0) hunts the Cellar; Bryn (1), in town, invites her: planned, not seated. */
@@ -1490,7 +1490,7 @@ async function pendingArm(db, M) {
       if (!r || r.ok !== true || r.pending !== true) return ['CO-PENDING HARNESS: the invite answered ' + JSON.stringify(r && { ...r, envelope: undefined })];
       /* Bryn's Enter with party while Wren hunts: Bryn goes, Wren stays planned (no hunting hero is moved) */
       r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [CELLAR, idem()]);
-      if (!r || r.ok !== true || r.entered !== 1 || await planOf(db, 0) !== 1) b.push(`CO-PENDING closed/${door}: Enter with party while the joiner hunts answered ${JSON.stringify(r && r.error)}, plan ${await planOf(db, 0)}`);
+      if (!r || r.ok !== true || r.entered !== 1 || await planOf(db, 0) !== 1) b.push(`CO-PENDING closed/${door}: Enter with Party while the joiner hunts answered ${JSON.stringify(r && r.error)}, plan ${await planOf(db, 0)}`);
       await backdate(db, A, 3, 60000);
       if (door === 'own') {
         /* (a) Wren's hunt ends; Bryn's party hunts on (rested); Wren's own Enter on that ground walks her into it */
@@ -1509,7 +1509,7 @@ async function pendingArm(db, M) {
       if ((await openOf(db, A)).length) b.push(`CO-PENDING closed/${door}: a hunt started with no press`);
       if (door === 'enter' || door === 'again') {
         /* (b) the party of one has nothing to wait for: the minute sweep closes it, so Bryn's next press is the plain Enter, or the
-           alert's Hunt again (hr_hunt_restart of the hunt that just ended) */
+           alert's Hunt Again (hr_hunt_restart of the hunt that just ended) */
         await db.query('select public.hr_hunt_party_sweep(200)');
         if (await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A])) return b.concat('CO-PENDING HARNESS: the sweep kept Bryn\'s party of one');
         const last = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 order by entered_at desc, id limit 1', [A]);
@@ -1524,7 +1524,7 @@ async function pendingArm(db, M) {
       const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
       const open = await openOf(db, A);
       if (!r || r.ok !== true || !oneInstance(open, party) || !(r.joined || []).includes(NAMES[A][0])) {
-        b.push(`CO-PENDING closed/${door}: the next ${{ enter: 'Enter', again: 'Hunt again' }[door] || 'Enter with party'} answered ${JSON.stringify(r && (r.error || r.joined))}, open ${JSON.stringify(open)}, party ${party}`);
+        b.push(`CO-PENDING closed/${door}: the next ${{ enter: 'Enter', again: 'Hunt Again' }[door] || 'Enter with Party'} answered ${JSON.stringify(r && (r.error || r.joined))}, open ${JSON.stringify(open)}, party ${party}`);
       }
       if (await planOf(db, 0) !== null) b.push(`CO-PENDING closed/${door}: the plan was not spent`);
       return b;
@@ -1541,7 +1541,7 @@ async function pendingArm(db, M) {
     let r = await PI.inviteOwn(account, bryn, 0);
     if (!r.ok || r.pending !== true) return ['CO-PENDING HARNESS: the client invite answered ' + JSON.stringify(r)];
     r = await PI.startPartyHunt(account, bryn, CELLAR);
-    if (!r.ok || await planOf(db, 0) !== 1) b.push('CO-PENDING viewed: Enter with party while the joiner hunts answered ' + JSON.stringify(r) + ', plan ' + await planOf(db, 0));
+    if (!r.ok || await planOf(db, 0) !== 1) b.push('CO-PENDING viewed: Enter with Party while the joiner hunts answered ' + JSON.stringify(r) + ', plan ' + await planOf(db, 0));
     await backdate(db, A, 6, 60000);
     await tickUntilHome(db, M, A);
     await ageEnded(db, A);
@@ -1549,7 +1549,7 @@ async function pendingArm(db, M) {
     r = await PI.startPartyHunt(account, bryn, CELLAR);
     const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
     const open = await openOf(db, A);
-    if (!r.ok || !oneInstance(open, party)) b.push('CO-PENDING viewed: the next Enter with party answered ' + JSON.stringify(r) + ', open ' + JSON.stringify(open));
+    if (!r.ok || !oneInstance(open, party)) b.push('CO-PENDING viewed: the next Enter with Party answered ' + JSON.stringify(r) + ', open ' + JSON.stringify(open));
     const shown = [bryn, wren].map((cs) => { const h = HS.huntOf(cs); return h && !h.ended ? h.huntId : null; });
     if (shown.join() !== [CELLAR, CELLAR].join()) b.push('CO-PENDING viewed: a page does not show the hunt it is in: ' + JSON.stringify(shown));
     return b;
@@ -1662,7 +1662,7 @@ async function carryArm(db, M) {
     const want = await soloPack(IS.bagOf(list[0]));
     const r = await list[0].restartHunt(last);
     const shown = Object.fromEntries((HS.huntBagOf(list[0]) || []).map((l) => [l.id, l.qty]));
-    if (!r || r.ok !== true || !sameLines(shown, want)) b.push(`CO-CARRY viewed/again: Hunt again answered ${JSON.stringify(r && (r.error || r.ok))}, the page shows the hunt carrying ${JSON.stringify(shown)}, her own Enter packs ${JSON.stringify(want)}`);
+    if (!r || r.ok !== true || !sameLines(shown, want)) b.push(`CO-CARRY viewed/again: Hunt Again answered ${JSON.stringify(r && (r.error || r.ok))}, the page shows the hunt carrying ${JSON.stringify(shown)}, her own Enter packs ${JSON.stringify(want)}`);
     return b;
   }));
   return bad;
@@ -1985,9 +1985,9 @@ async function awayArm(db, M) {
     const s = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [THICKET, idem()]);
     const open = await openOf(db, A);
     if (!s || s.ok !== true || s.entered !== 1 || JSON.stringify((s.left || []).map((x) => x.name + ':' + x.error)) !== '["Marlow:away"]'
-      || open.length !== 1 || open[0].instance_id !== party) bad.push('CO-AWAY Enter with party answered ' + JSON.stringify(s && (s.error || s.left)) + ', open ' + JSON.stringify(open));
+      || open.length !== 1 || open[0].instance_id !== party) bad.push('CO-AWAY Enter with Party answered ' + JSON.stringify(s && (s.error || s.left)) + ', open ' + JSON.stringify(open));
     let m = await marlow();
-    if (m.sessions || m.seated !== 1 || m.clock !== true) bad.push('CO-AWAY Enter with party touched the away seat: ' + JSON.stringify(m));
+    if (m.sessions || m.seated !== 1 || m.clock !== true) bad.push('CO-AWAY Enter with Party touched the away seat: ' + JSON.stringify(m));
     /* ...the browser closes: the world tick settles the instance with Wren alone until her hunt ends on stamina; Marlow is never in it */
     await backdate(db, A, 6, 60000);
     await tickUntilHome(db, M, A);
@@ -2313,7 +2313,7 @@ const MUTANTS = [
   /* 1588-carry-on-with-friends.sql: the report itself, then each rule beside it */
   { name: 'Carry on leaves the friend in town (2026-12-22)', arm: 'friends', want: /^CO-FRIENDS the friend who is here/, fn: FN.press,
     find: "public.hr_carry_on_bring(v_uid, v_plan->'friends')", replace: "v_plan->'friends'" },
-  { name: 'Hunt again calls four heroes in town busy (2026-12-23)', arm: 'words', want: /^CO-WORDS Hunt again with no hero to send/, src: ['src/shell/carry-on.js',
+  { name: 'Hunt Again calls four heroes in town busy (2026-12-23)', arm: 'words', want: /^CO-WORDS Hunt Again with no hero to send/, src: ['src/shell/carry-on.js',
     "if (!r.ok && r.error === 'nothing_to_carry_on') sayOff", 'if (false) sayOff'] },
   { name: 'the away card forgets the friend', arm: 'friends', want: /^CO-FRIENDS viewed/, src: ['src/shell/carry-on.js',
     'for (const f of (plan && Array.isArray(plan.friends) ? plan.friends : [])) {', 'for (const f of []) {'] },
@@ -2385,11 +2385,11 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
-  { name: 'Hunt again leaves a companion in training unsaid (2026-12-23)', arm: 'words', want: /^CO-YARD/, src: ['src/shell/carry-on.js', 'withTrainees(carryAskOf(ctx.account, plan), plan)', 'carryAskOf(ctx.account, plan)'] },
-  { name: 'a hero with no Stamina goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with no Stamina/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
-  { name: 'Hunt again with nothing to eat goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again/, src: ['src/shell/go-ask.js', "own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)", "''"] },
-  { name: 'Hunt again sends a hero with no Stamina unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with no Stamina left/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
-  { name: 'Hunt again sends a hero with no food and no gold unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with nothing to eat/, src: ['src/shell/go-ask.js',
+  { name: 'Hunt Again leaves a companion in training unsaid (2026-12-23)', arm: 'words', want: /^CO-YARD/, src: ['src/shell/carry-on.js', 'withTrainees(carryAskOf(ctx.account, plan), plan)', 'carryAskOf(ctx.account, plan)'] },
+  { name: 'a hero with no Stamina goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt Again with no Stamina/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
+  { name: 'Hunt Again with nothing to eat goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt Again/, src: ['src/shell/go-ask.js', "own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)", "''"] },
+  { name: 'Hunt Again sends a hero with no Stamina unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt Again with no Stamina left/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
+  { name: 'Hunt Again sends a hero with no food and no gold unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt Again with nothing to eat/, src: ['src/shell/go-ask.js',
     'own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)', "''"] },
   { name: 'a friend who is away is asked about every day (2026-12-22)', arm: 'words', want: /^CO-WORDS a friend who goes, one who is away/, src: ['src/shell/go-ask.js', "!f.go && !['away', 'stays', 'bold_own'].includes(f.why)", '!f.go'] },
   { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },
@@ -2475,13 +2475,13 @@ const MUTANTS = [
   { name: 'another account\'s party is re-led', arm: 'lead', want: /^CO-LEAD another account/, fn: 'public.hr_party_lead_set(integer,integer,uuid)',
     find: '  if not public.hr_party_is_own(v_party, v_uid) then', replace: '  if false then' },
   /* ONE RULE FOR AN AWAY SEAT (1127-party-start-leaves-away.sql; QA pass 15 B) */
-  { name: 'an away seat holds Enter with party back while Carry on goes without it (QA pass 15 B)', arm: 'away', want: /^CO-AWAY Enter with party answered/,
+  { name: 'an away seat holds Enter with Party back while Carry on goes without it (QA pass 15 B)', arm: 'away', want: /^CO-AWAY Enter with Party answered/,
     fn: 'public.hr_hunt_party_start(integer,text,uuid)', find: "      if v_why->>'error' = 'away' then", replace: '      if false then' },
-  { name: 'the party\'s Start marches the away seat in', arm: 'away', want: /^CO-AWAY Enter with party (answered|touched)/,
+  { name: 'the party\'s Start marches the away seat in', arm: 'away', want: /^CO-AWAY Enter with Party (answered|touched)/,
     fn: 'public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)',
     find: '  if p_user is distinct from p_leader and public.hr_party_away(p_user, p_slot, p_joined) then', replace: '  if false then' },
   /* THE PENDING SEAT BY EVERY DOOR (1106-party-pending-start.sql) */
-  { name: 'Enter with party never takes a planned seat (the QA bug)', arm: 'pending', want: /^CO-PENDING (closed\/start|viewed): the next/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
+  { name: 'Enter with Party never takes a planned seat (the QA bug)', arm: 'pending', want: /^CO-PENDING (closed\/start|viewed): the next/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
     find: "        if public.hr_company_seat_pending(v_uid, v_j) = 'seated' then\n          v_why := public.hr_party_seat_ready(v_pid,",
     replace: "        if false then\n          v_why := public.hr_party_seat_ready(v_pid," },
   { name: 'the start of a hero in no party never forms the party planned beside it', arm: 'pending', want: /^CO-PENDING closed\/(enter|again): the next/, fn: 'public.hr_party_pending_take(uuid,integer,text)',
@@ -2506,7 +2506,7 @@ const MUTANTS = [
     replace: "  select coalesce(jsonb_agg(jsonb_build_object('item', b.item_id, 'qty', least(b.qty_loaded, pi.qty), 'essential', b.essential)), '[]'::jsonb) into v_bag\n"
       + "    from public.hunt_bag b join public.player_inventory pi on pi.user_id = v_uid and pi.slot = p_slot and pi.item_id = b.item_id and pi.qty > 0\n"
       + "   where b.session_id = v_s.id and b.qty_loaded > 0;\n" },
-  { name: 'Enter with party packs nothing for its seats', arm: 'carry', want: /^CO-CARRY closed\/start: Bryn/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
+  { name: 'Enter with Party packs nothing for its seats', arm: 'carry', want: /^CO-CARRY closed\/start: Bryn/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
     find: 'v_r := public.hr_hunt_enter_for(v_m.user_id, v_m.slot, p_hunt, public.hr_hunt_saved_bag(v_m.user_id, v_m.slot),',
     replace: "v_r := public.hr_hunt_enter_for(v_m.user_id, v_m.slot, p_hunt, '[]'::jsonb," },
   { name: 'the old plan: every Leave parks its hero (the QA bug)', arm: 'home', want: /^CO-HOME home together after/, fn: FN.plan,

@@ -144,6 +144,11 @@ async function pure(base) {
     await M.TI.takeTask(account, cs, 'glade_poachers', null);
     if (tk.length !== 1 || tk[0].name !== 'hr_tally_accept' || tk[0].body.p_task !== 'glade_poachers' || tk[0].body.p_slot !== 0 || tk[0].body.p_weight !== null
       || Object.keys(tk[0].body).sort().join() !== 'p_idem,p_slot,p_task,p_weight') fails.push('TW-3 Take sent ' + JSON.stringify(tk.map((c) => c.body)));
+    /* TW-ALL: Abandon leaves the task on no own hero (playtest loop 18): this hero's drop, then each peer that holds it, never one that doesn't */
+    const dr = [], peerOf = (slot, sections) => Object.assign(characterOf(sections), { slot });
+    const acct = { server: { rpc: async (name, body) => { dr.push(name + ':' + body.p_slot + ':' + body.p_task); return { ok: true, status: 200, body: { ok: true }, closed: false }; } } };
+    await M.TW.dropForAll(acct, cs, [cs, peerOf(1, TOWN), peerOf(2, { tally: null })], 'thicket_gray_wolves');
+    if (dr.join() !== 'hr_tally_drop:0:thicket_gray_wolves,hr_tally_drop:1:thicket_gray_wolves') fails.push('TW-ALL Abandon sent ' + JSON.stringify(dr));
     const voice = M.TW.keeperSay(tally, false, false);
     if (voice !== 'That\'s all 120. Let me get your pay.') fails.push('TW-14 with a done task in town she says ' + JSON.stringify(voice));
     const hunting = M.TW.keeperSay(M.TS.tallyOf(characterOf({ tally: TALLY })), true, false);
@@ -262,7 +267,7 @@ async function pure(base) {
     /* what a new task would get of today's pay (playtest loop 11): the last one said, then none; the lesson held counts for nothing */
     const h = (task) => ({ task }), say = (held, paidToday) => M.TW.takeWhyOf(Object.assign({}, open, { weight: 'heavy', held, paidToday }), false, null);
     const spent = [say([h('glade_poachers')], 1), say([h('glade_poachers')], 2), say([h('cellar_giant_rats')], 2), say([h('cellar_giant_rats')], 1)];
-    if (spent[0] !== '1 paid task left today.' || !/^All three paid tasks taken today/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
+    if (spent[0] !== 'You can take 1 more paid task today.' || !/^All three paid tasks taken today/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
     if (hud !== 'Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
@@ -337,6 +342,7 @@ async function pure(base) {
 /* The twelve mutants of tests/tally-window.mjs planted where no page is needed, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each is caught by the rule the page's verdict named for it on nightly 44730692384. */
 const MUTANTS = [
+  ['Abandon leaves the task on the other heroes', 'src/shell/windows/tally.js', '  for (const o of (peers || []).filter(holds)) {', '  for (const o of [].filter(holds)) {'],
   ['a held lesson counts against the day\'s pays', 'src/shell/windows/tally.js', 'tally.held.filter((x) => x.task !== TALLY_TASKS[0].id).length', 'tally.held.length'],
   ['the last pay of the day is not said', 'src/shell/windows/tally.js', "left === 1 && tally.held.length ? t('tally.board_last') : ''", "''"],
   /* TW-9 and TW-18: the source and stylesheet scans */

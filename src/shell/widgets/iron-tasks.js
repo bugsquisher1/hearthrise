@@ -204,7 +204,8 @@ function roomFor(el, box, doc) {
   const world = el.parentElement.getBoundingClientRect(), dock = doc.querySelector('.hi-dock'), an = doc.querySelector('.hs-widget.is-analyzer .hi-analyzer');
   const card = an ? null : doc.querySelector('.hs-launchers > .hs-pointer:not(.is-min)');
   const from = an ? an.getBoundingClientRect().bottom + 8 : world.top + 12;
-  style(box, 'max-height', Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px');
+  /* --hs-room (hud-room.js): pushed aside by a window it ends above the open Chat */
+  style(box, 'max-height', 'min(' + Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px, var(--hs-room, 100vh))');
 }
 
 /** Patch the list in place. */
@@ -265,7 +266,7 @@ export function patchIronTasks(el, ctx) {
   prop(box.querySelector('footer'), 'hidden', ask && !cache);
   /* THE HUNTING TASKS STAY IN VIEW: on a short screen fewer suggestions stand over them, measured once for each room and content */
   const most = view.all || todo.length <= SUGGESTED + 1 ? todo.length : SUGGESTED, body = box.querySelector('.hk-tasks-body');
-  const key = [view.all, box.style.maxHeight, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
+  const key = [view.all, box.style.maxHeight, el.style.cssText, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
   if (sc.fitKey === key) suggest(sc.fit);
   else {
     let n = most;

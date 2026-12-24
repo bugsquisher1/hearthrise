@@ -140,9 +140,9 @@ try {
     for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
     await world.skip(1);
   }
-  const card = await until(p.page, () => /Floors cleared/.test(document.querySelector('.hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 60000);
+  const card = await until(p.page, () => /Floors Cleared/.test(document.querySelector('.hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 60000);
   const reason = await p.page.evaluate(climbCard);
-  step('TOW-3 the end card draws the run and says the floors and the key, never "died"', card && /Floors cleared: 1 to \d+/.test(reason) && /Bronze Key x\d+/.test(reason) && /run: \d+/.test(reason)
+  step('TOW-3 the end card draws the run and says the floors and the key, never "died"', card && /Floors Cleared: 1 to \d+/.test(reason) && /Bronze Key x\d+/.test(reason) && /run: \d+/.test(reason)
     && !/died/i.test(reason) && !(await p.page.$('[data-hs-win="death"]')), reason);
   await p.shot('tower-end-card-1440x900');
 
@@ -194,7 +194,7 @@ try {
   await p.page.waitForTimeout(1500);
   const back = { reason: await p.page.evaluate(climbCard), death: !!(await p.page.$('[data-hs-win="death"]')) };
   const wantTop = r2.top_floor;
-  step('TOW-5 back on the page: the card reads the server\'s run, no death popup', !back.death && (back.reason === '' || (new RegExp('Floors cleared: 11 to ' + wantTop).test(back.reason) && !/died/i.test(back.reason))),
+  step('TOW-5 back on the page: the card reads the server\'s run, no death popup', !back.death && (back.reason === '' || (new RegExp('Floors Cleared: 11 to ' + wantTop).test(back.reason) && !/died/i.test(back.reason))),
     JSON.stringify({ back, r2 }));
   await closeWins();
   await openTower('climb');

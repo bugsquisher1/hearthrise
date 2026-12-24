@@ -512,7 +512,7 @@ const ARMS = {
     const line = X.TA.tallyAskLines(cs)[0];
     const words = line ? line.words : null;
     if (!sec || sec.asks.length !== 1 || sec.asks[0].own !== true || !line || line.button !== ''
-        || line.text !== X.PT.t('tally.own_wait', { who: 'Corwen', task: words.task, heroes: 'Mirela' }) || !line.text.endsWith('. It goes to Mirela on the next hunt.')) {
+        || line.text !== X.PT.t('tally.own_wait', { who: 'Corwen', task: words.task, heroes: 'Mirela' }) || !line.text.endsWith('. Mirela will get it on the next hunt.')) {
       out.push('Mirela reads ' + JSON.stringify({ sec, line: line && { text: line.text, button: line.button } }));
     }
     /* FIRST TAKE OWNS THE CARD: an hour on, Tobin abandons it and takes it again; Mirela's one row still names Corwen, at its first time */

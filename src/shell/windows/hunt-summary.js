@@ -65,6 +65,7 @@ import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
+import { whyHtml, patchWhy, askWhy } from '../why-died.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
@@ -183,7 +184,7 @@ export function renderHuntSummary() {
     /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat below the fold at 1440x900): a Very Rare or a Signature, over the result */
     + '<ul class="hsum-finds hsum-list"></ul>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1): the Level line, the three figures, then why it ended (../result-block.js, the away card's block too) */
-    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
+    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>' + whyHtml()
     + climbCardHtml()
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. Over Top loot (2026-12-18: under the fold at 1366x657). */
@@ -197,11 +198,9 @@ export function renderHuntSummary() {
     + rulesHtml()
     + '<h4 class="hw-ledger-head hsum-h-sup">' + t('hunting.supplies_used') + '</h4><ul class="hsum-sup hsum-list"></ul>'
     + '<h4 class="hw-ledger-head hsum-h-deaths">' + t('hunting.what_happened') + '</h4><ul class="hsum-deaths hsum-falls"></ul>', 'hsum-more')
-    /* The presses and their answer stay in reach: the reason and the numbers pushed them under a 1366x768 window's fold, so a hunt that
-       ran out of stamina opened with no press in sight (door panel 2026-11-04). */
+    /* The presses and their answer stay in reach: the reason and the numbers pushed them under a 1366x768 window's fold (door panel 2026-11-04). */
     + '<div class="hsum-foot"><div class="hsum-actions">'
-    /* a tutorial card's next step is a press here, never the gold one (Tyler 2026-11-11: after 4 h the summary's gold button was still
-       the first card); the gold press is the first open Back in town step, else "Hunt again" */
+    /* a tutorial card's next step is a press here, never the gold one (Tyler 2026-11-11): that is the first open Back in town step, else "Hunt again" */
     + '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden></button>'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="again">' + t('controls.hunt_again') + '</button>'
     /* Wait: the leader's other answer to "Corwenna is away", as Hunts' Enter's (go-ask.js), only while that ask stands (QA pass 16) */
@@ -320,8 +319,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     itemLines(root.querySelector('.hsum-sup'), ctx, sup);
     cls(root.querySelector('.hsum-h-deaths'), 'is-on', cur.deaths.length > 0);
     lines(root.querySelector('.hsum-deaths'), ctx.doc, cur.deaths);
-    /* a climb or a descent starts only at its own door, the Tower window (hr_tower_start, hr_catacomb_start): Hunt again has nothing to
-       send for one */
+    patchWhy(root, cur, [cur, ...mates.map((m) => m.card).filter(Boolean)]);
+    /* a climb or a descent starts only at its own door, the Tower window: Hunt again has nothing to send for one */
     const again = runRulesOf(cur.hunt) ? null : huntAgainOf(cur);
     const route = again ? againRoute(partyMembershipOf(cs), again.hunt) : null;
     const go = root.querySelector('[data-hs-act="again"]');
@@ -511,6 +510,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
   if (actIronReport(ctx, body, action, el, repaint, ev, sc)) return true;
+  if (action === 'why') { askWhy(ctx, body, () => ctx.refresh('hunt-summary')); return true; }
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));

@@ -41,6 +41,7 @@ export function validateWindowRows(rows) {
     }
     if (!(r.width > 0)) throw new Error('shell windows: ' + r.id + ' needs a positive width');
     if (r.modal !== undefined && r.modal !== true) throw new Error('shell windows: ' + r.id + ' modal is true or absent');
+    if (r.full !== undefined && !(r.full === true && r.modal === true)) throw new Error('shell windows: ' + r.id + ' full is true on a modal row, or absent');
     if (r.home !== undefined && r.home !== 'bl') throw new Error('shell windows: ' + r.id + " home is 'bl' or absent");
     if (r.resizable !== undefined && r.resizable !== true) throw new Error('shell windows: ' + r.id + ' resizable is true or absent');
     /* a window the coach's card stays up beside sits home in the far corner: a docked one would take the card's place */

@@ -106,7 +106,7 @@ async function verbArm(bootFn) {
   const ended = await one(db, `select id from public.hunt_sessions where user_id = $1 and ended_at is null`, [a]);
   await db.query(`select public.hr_hunt_close($1::uuid, 'left', now(), true)`, [ended]);
   v = await as(db, a, 'select public.hr_hunt_restart(0, $1::uuid, $2::uuid)', [ended, idem()]);
-  if (v && v.ok === true) bad.push('TD-VERB Hunt again reopened the yard for free: ' + JSON.stringify(v).slice(0, 200));
+  if (v && v.ok === true) bad.push('TD-VERB Hunt Again reopened the yard for free: ' + JSON.stringify(v).slice(0, 200));
   /* a party */
   await hero(db, M, b);
   await db.query('select public.hr_party_open($1::uuid, 0)', [b]);

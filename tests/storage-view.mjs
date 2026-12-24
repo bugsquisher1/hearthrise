@@ -83,7 +83,7 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
   ok('V6', B.kindOf('v6_keepsake') === 'rare', 'a quest keepsake files under ' + B.kindOf('v6_keepsake') + ', not rare');
   /* an imbuement's part (Pike Ferrule makes Brute Edge, Urn Shard Mana Leech: src/data/imbue-rules.js) is kept for the bench; a body's part
      no imbuement row names (Briar Burr, Rat Incisor) is Junk and sells (lane/tp-im-steps), unless Carry over spends it (Coffin Nail, a
-     Catacombs part: hr_carry_parts, lane/playtest-fixes, fast-forward playtest 2026-12-06: Sell all junk sold them). Briar Burr and Rat
+     Catacombs part: hr_carry_parts, lane/playtest-fixes, fast-forward playtest 2026-12-06: Sell All junk sold them). Briar Burr and Rat
      Incisor are carry parts since lane loot-choices (2026-12-12, 1230: the early grounds' uncommon drops pay a carry), so the loose pair is
      two parts neither an imbuement, Carry over nor KEPT_PARTS names (Bucker's Wedge, Camp Boar Tusk) */
   const wards = ['pike_ferrule', 'urn_shard'], loose = ['buckers_wedge', 'camp_boar_tusk'];
@@ -105,10 +105,10 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
   ok('V6', [...drops].some((id) => B.kindOf(id) === 'junk') && [...drops].some((id) => B.kindOf(id) === 'material' && B.isSpentMaterial(id)), 'the drops hold no Junk or no spent Material: the sweep proves nothing');
 
   /* V7 A RARE IS NEVER JUNK (audit 2026-11-18 A16: "Sell all junk" sold the Alpha Fang the away card had just called the Best find). The Alpha Fang
-     files under Rare and Sell all junk never takes it; across every monster drop, nothing Junk is a Rare somewhere (the Best find's own test) */
+     files under Rare and Sell All junk never takes it; across every monster drop, nothing Junk is a Rare somewhere (the Best find's own test) */
   ok('V7', B.isRareItem('alpha_fang') && B.kindOf('alpha_fang') === 'rare', 'the Alpha Fang files under ' + B.kindOf('alpha_fang') + ', not rare');
   const sold = B.lootToSell([{ id: 'alpha_fang', qty: 2 }, { id: 'rat_tail', qty: 9 }]);
-  ok('V7', sold.join() === 'rat_tail', 'Sell all junk takes ' + sold.join());
+  ok('V7', sold.join() === 'rat_tail', 'Sell All junk takes ' + sold.join());
   const junkRares = [...drops].filter((id) => B.kindOf(id) === 'junk' && B.isRareItem(id));
   ok('V7', junkRares.length === 0, 'Junk that is a Rare somewhere: ' + junkRares.join(','));
   ok('V7', [...drops].some((id) => B.isRareItem(id) && B.kindOf(id) === 'rare' && !B.isSpentMaterial(id)), 'no drop is a Rare kept for itself: the sweep proves nothing');

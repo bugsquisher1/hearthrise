@@ -95,6 +95,14 @@ export function dockedHeight(w) {
 /* A World under this is a 1366x768 laptop less its browser's bars (1366x641): `is-squat` on the layer is what a window's sheet reads for the layouts only that
    screen gets, since its own height in a hunt is the same on 1366x768 with both rows of the action bar open */
 const SQUAT_PX = 700;
+/* the one window that takes the whole World, over the bars as well (src/data/shell-windows.js `full`): nothing lifts or caps it */
+const FULL = 'all-heroes';
+
+/* ...but the purse and its buttons, which a hunt draws over the World's corner: it starts under them, so its X stays in reach */
+function startUnder(w, corner, gap) {
+  const low = corner.length ? underCorner(w.offsetLeft, w.offsetWidth, corner, gap) : 0, v = low ? low + 'px' : '';
+  if (w.style.getPropertyValue('--hs-under') !== v) { if (v) w.style.setProperty('--hs-under', v); else w.style.removeProperty('--hs-under'); }
+}
 
 /** Rule 1 for the docked windows in `layer`: each one's top and max height, from the bottom bars under it (`bars`, the shell's px).
  *  THE HUNT'S CONTROLS STAY IN REACH (`hunt`, play gate 2026-11-13: at 1280x720 the bag docked in town lay over Leave hunt and the
@@ -142,7 +150,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     trimEnds(w);
   }
   for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor, bars, hunt);
-  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) { liftModal(w, layer, bars, gap, hunt ? hunt.tops : [], hunt ? hunt.corner : []); overDock(w, floor); } trimEnds(w); }
+  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) { if (w.getAttribute('data-hs-win') !== FULL) liftModal(w, layer, bars, gap, hunt ? hunt.tops : [], hunt ? hunt.corner : []); else startUnder(w, hunt ? hunt.corner : [], gap); overDock(w, floor); } trimEnds(w); }
 }
 
 

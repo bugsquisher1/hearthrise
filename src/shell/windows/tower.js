@@ -20,7 +20,7 @@
 // (hr_tower_start), and a refusal re-reads the character so the list on screen is the server's again.
 // ════════════════════════════════════════════════════════════════════════
 import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sections.js';
-import { TOWER_FIRST_GOLD } from '../../data/tower.js';
+import { TOWER_FIRST_GOLD, towerLevelAt } from '../../data/tower.js';
 import { startClimb } from '../../session/tower-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
 import { goingOwn, starterOf } from '../go-ask.js';
@@ -28,7 +28,9 @@ import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { beforeLines, FOOD_WEAK_ID } from '../hunt-go.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { towerGateOf } from '../../session/gate-sections.js';
-import { nameOf } from '../../session/item-sections.js';
+import { nameOf, carriedOf } from '../../session/item-sections.js';
+import { idleSupplies } from '../widgets/analyzer.js';
+import { itemNameFor } from '../widgets/bits.js';
 import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
@@ -83,12 +85,19 @@ export const scratchOf = (cs) => {
   return s;
 };
 
-/** The checkpoint Enter starts after: the one picked here while the server still lists it, else the highest it lists (the best), else
-    null. Pure. */
-export function landingPicked(sc, tw) {
+/** The checkpoint Enter starts after: the one picked here while the server still lists it, else the highest whose next floor's monsters are
+    at most LANDING_REACH over `level` (the door's, the server's: the party's lowest), else the lowest (playtest loop 16: a second climb started at Floor 41
+    by default, Level 41 monsters against Level 16 heroes, knocked out in 11 seconds), else null. With no `level`, the best. Pure. */
+export const LANDING_REACH = 10;
+export function landingPicked(sc, tw, level = null) {
   if (!tw || !tw.checkpoints.length) return null;
-  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];
+  if (sc.landing !== null && tw.checkpoints.includes(sc.landing)) return sc.landing;
+  if (!Number.isInteger(level)) return tw.checkpoints[tw.checkpoints.length - 1];
+  const fit = tw.checkpoints.filter((c) => towerLevelAt(c + 1) <= level + LANDING_REACH);
+  return fit.length ? fit[fit.length - 1] : tw.checkpoints[0];
 }
+/** The Level the door reads for `cs`'s party, or null. Pure. */
+export const doorLevel = (cs) => { const g = towerGateOf(cs); return g ? g.level : null; };
 
 /** Why Enter is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the server's record. */
 export function enterBlock(cs, tw, landing, peers) {
@@ -206,13 +215,23 @@ function stat(root, id, value) {
     line about a death this mode takes nothing for (session-modes.js: no Blessings used). A hunt card's line joins its parts with ". " ("Food: 14
     Wheat Bread. Carried: 5 Cooked Shrimp, put it on the bar"); the Tower's labels stand one a line (tower.js text table: labels, not sentences).
     Display only: the server judges the press. */
-export function towerBeforeLines(cs, tw) {
+export function towerBeforeLines(cs, tw, peers = []) {
   const h = huntOf(cs);
   if ((h && !h.ended) || tw.run) return [];
   const mode = sessionModeOfHunt(tw.hunt);
   /* the stamina is the bar's own clock, right under the window (and the rules' Uses row says a climb drains it) */
   return (beforeLines(cs, { hunt: tw.hunt }) || []).filter((l) => l.id !== FOOD_WEAK_ID && l.id !== 'stamina' && (mode.blessings || l.id !== 'blessings'))
-    .flatMap((l) => l.text.split('. ').map((text, i) => ({ id: l.id + (i ? ':' + i : ''), text, short: l.short })));
+    .flatMap((l) => l.text.split('. ').map((text, i) => ({ id: l.id + (i ? ':' + i : ''), text, short: l.short }))).concat(partyIdleFood(cs, peers));
+}
+
+/** EVERY OTHER OWN HERO OF THE PARTY'S UNUSED FOOD (playtest loop 15: a healer knocked out on Floor 41 with 439 Cooked Shrimp off the bar, the panel naming
+    only the leader's): its biggest stack of own food or drink the bar never names, one line a hero. Pure. */
+export function partyIdleFood(cs, peers) {
+  const p = partyMembershipOf(cs);
+  return !p ? [] : (peers || []).filter((h) => h && h !== cs && partyMembershipOf(h) && partyMembershipOf(h).id === p.id).flatMap((h) => {
+    const best = idleSupplies(h, carriedOf(h) || []).sort((a, b) => b.count - a.count)[0];
+    return best ? [{ id: 'idle:' + h.slot, text: t('tower.before_idle', { name: nameOf(h) || '', qty: whole(best.count), item: itemNameFor(best.item, best.count) }), short: true }] : [];
+  });
 }
 
 /* NEXT KEY: the first landing past the best that gives a key (the server's key rows), its floor, and a tick a floor climbed of its last ten. */
@@ -249,7 +268,7 @@ function patchClimb(root, cs, tw, sc, peers) {
   prop(root.querySelector('.tt-locked'), 'hidden', !locked);
   text(root.querySelector('.tt-locked'), locked ? t('tower.locked', { level: door.need }) : '');
   cls(root.querySelector('.tt-climb-foot'), 'is-locked', locked);
-  const landing = landingPicked(sc, tw);
+  const landing = landingPicked(sc, tw, doorLevel(cs));
   /* the tower: the heroes on it, every landing to a little past the highest of them, the picked one's Start, the next key's */
   const heroes = climbHeroes(cs, tw);
   const stage = root.querySelector('.tt-climb-stage');
@@ -272,7 +291,7 @@ function patchClimb(root, cs, tw, sc, peers) {
   const out = huntOf(cs);
   cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);
   patchStarts(root.querySelector('.tt-start-pick'), tw, landing, sc.pending);
-  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw), {
+  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw, peers), {
     key: (l) => l.id,
     build: () => { const li = root.ownerDocument.createElement('li'); li.className = 'hw-before-line'; return li; },
     patch: (li, l) => { text(li, l.text); cls(li, 'is-short', l.short); },
@@ -393,7 +412,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   if (actChest(ctx, cs, tw, sc, action, el, repaint)) return true;
   if (sc.pending || !ctx.account) return false;
   if (action === 'tower-enter') {
-    const landing = landingPicked(sc, tw);
+    const landing = landingPicked(sc, tw, doorLevel(cs));
     if (enterBlock(cs, tw, landing, ctx.peers())) { repaint(); return true; }
     const by = starterOf(cs, ctx.peers());
     /* the door's "Wear upgrades" line is kept: the climbing own heroes are dressed first (carry-on-intents.js wearForStart) */

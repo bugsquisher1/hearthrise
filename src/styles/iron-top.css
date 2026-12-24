@@ -51,10 +51,10 @@
 :root[data-ui="iron"] .it-stam > i { flex: none; width: 14px; height: 14px; background: url('../../assets/ui/iron/hud/pip-stam.png') center / 14px 14px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .it-face, :root[data-ui="iron"] .it-seat { position: relative; flex: none; width: 44px; height: 44px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 44px 44px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .char-tab.is-shown > .it-face { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); }
-:root[data-ui="iron"] .it-face > canvas { position: absolute; left: 2px; top: 2px; width: 40px; height: 40px; image-rendering: pixelated; }
+:root[data-ui="iron"] .it-face > img { position: absolute; left: 2px; top: 2px; width: 40px; height: 40px; image-rendering: pixelated; }
 :root[data-ui="iron"] .it-face > b { position: absolute; right: -3px; bottom: 0; box-sizing: border-box; min-width: 17px; height: 14px; padding: 0 3px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-void); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 14px; font-variant-numeric: lining-nums; text-align: center; color: var(--k-title); }
-:root[data-ui="iron"] .it-face > b:empty { display: none; }
-:root[data-ui="iron"] .it-heroes .char-tab > .char-badge { top: -3px; right: auto; left: 28px; height: 16px; min-width: 17px; padding: 0 4px; border-radius: 0; background: var(--k-count-bg); color: var(--k-count-ink); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; }
+:root[data-ui="iron"] .it-face > :is(b:empty, img:not([src])) { display: none; }
+:root[data-ui="iron"] .it-heroes .char-tab > .char-badge { top: -3px; right: auto; left: 28px; height: 16px; min-width: 17px; padding: 0 4px; border-radius: 0; background: var(--k-count-bg); color: var(--k-count-ink); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; clip-path: inset(0); }   /* cut to its own 16 px, however the graphics card draws it (IT-34) */
 /* a seat that waits for a recruit: the row of them is one press */
 :root[data-ui="iron"] .it-heroes > .char-tool.is-recruit { display: flex; flex: none; margin: -4px 0; padding: 0 4px; border: 0; background: none; box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); cursor: pointer; gap: 6px; }
 :root[data-ui="iron"] .it-heroes > .char-tool.is-recruit[hidden] { display: none; }
@@ -94,6 +94,11 @@
 /* ...and where that is still short: no crest, and the time without its hourglass */
 :root[data-ui="iron"] .app.is-game > .char-strip.is-bare { grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 108px), 1fr) auto minmax(var(--it-r, 290px), 1fr); }
 :root[data-ui="iron"] .char-strip.is-bare :is(.world-title, .it-stam > i) { display: none; }
+/* a friend's name in two lines over its Level, whole: "Nell Ashgrove" read "Nell A…" (T168); the crown stands beside the Level */
+:root[data-ui="iron"] .char-strip.is-bare .is-ally .char-lead { position: absolute; right: 8px; bottom: 3px; }
+:root[data-ui="iron"] .char-strip.is-bare .char-ally { padding: 0 2px 0 6px; }
+:root[data-ui="iron"] .char-strip.is-bare .is-ally .char-tab-main { gap: 1px; }
+:root[data-ui="iron"] .char-strip.is-bare .is-ally .char-tab-name { font-family: var(--f-ui); line-height: 1; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
 /* still short with a 20-letter name among five: the long name alone gives way, whole on its hover, and every second line stands (IT-24) */
 :root[data-ui="iron"] .is-bare .it-heroes .char-tab-row:not(.is-ally) { min-width: min-content; }
 :root[data-ui="iron"] .is-bare .it-heroes .char-tab-row:not(.is-ally) .char-tab-name { width: 0; min-width: 100%; }

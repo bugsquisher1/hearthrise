@@ -403,7 +403,7 @@ function nowWords(cs, h, now, idle = false) {
 export function awayNowOf(cs, a) {
   if (!a || a.work || awayLineNow(cs, a) === null) return null;
   const h = huntOf(cs), now = serverNowOf(cs);
-  return h && Number.isFinite(now) ? nowFacts(cs, h, now, a.facts.idle) : null;
+  return h && Number.isFinite(now) ? { ...nowFacts(cs, h, now, a.facts.idle), level: (levelOf(cs) || {}).level } : null;   // `level`: the hero's now, the card's Reached
 }
 
 /**

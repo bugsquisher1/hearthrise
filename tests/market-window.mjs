@@ -125,7 +125,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const say = (error, figures, verb = 'market_list') => T.refusalText({ ok: false, error, verb, figures });
   ok('W5', /^Below the shop price: 142 each$/.test(say('price_below_shop', { floor: 142 })), 'floor: ' + say('price_below_shop', { floor: 142 }));
   ok('W5', /^Above the highest price: 28,500 each$/.test(say('price_above_cap', { ceiling: 28500 })), 'ceiling: ' + say('price_above_cap', { ceiling: 28500 }));
-  ok('W5', /^Max listings: 50$/.test(say('too_many_listings', { limit: 50 })), 'listings cap');
+  ok('W5', /^Max Listings: 50$/.test(say('too_many_listings', { limit: 50 })), 'listings cap');
   ok('W5', /^Listing fee: 8 gp$/.test(say('insufficient_gold', { need: 8, have: 2 })), 'a list short of its fee');
   ok('W5', /Need 1,560 gp, have 1,200/.test(say('insufficient_gold', { need: 1560, have: 1200 }, 'market_buy')), 'a buy short of gold');
   ok('W5', /Only 2 are left at that price/.test(say('not_enough', { available: 2 }, 'market_buy')), 'not enough left');

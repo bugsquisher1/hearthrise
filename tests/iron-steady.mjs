@@ -31,17 +31,20 @@
 //         (2026-12-23: its Add Supply stood under Chat, and it opened behind Hunts)
 //   IY-11 a Rare is picked with Ctrl, Shift and Ctrl+A as a stack is, and the bar counts and values it; Deposit sends the stacks in one ask and the Rares in one;
 //         Sell names them before it sends anything, then sells each at the server's price, and a refusal half way says what was sold and keeps the rest picked
+//   IY-12 a small fire moves at its own pace, not the screen's: left alone, in town and in a hunt, the page restyles itself at most PACE.most times a second (it was 60
+//         and over), and the medallion's hearth still turns through its pictures; what ends by itself, and a quick smooth motion, keep every frame (iron-embers.js)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js src/shell/windows/inventory/rare-picks.js src/shell/windows/inventory/item-acts.js
+// mutant-anchors: src/shell/widgets/iron-embers.js src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js src/shell/windows/inventory/rare-picks.js src/shell/windows/inventory/item-acts.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture, UID } from './_client-harness.mjs';
 import { readFileSync } from 'node:fs';
 import { coachWords } from '../src/shell/key-words.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
+import { pictureMs } from '../src/shell/widgets/iron-embers.js';
 
 const VIEW = { width: 1366, height: 768 }, B = '[data-hs-win="inventory"] ', R = '[data-hs-win="hunt-summary"] ', C = 'cache_mosslight_glade';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -68,11 +71,17 @@ const CARD = { id: '11111111-0000-4000-8000-000000000001', hunt: 'mosslight_glad
 const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item]'); }, B);
 const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(300); };
 
+/* IY-12: measured 11 to 18 a second with the fires held, 60 to 86 without */
+const PACE = { settleMs: 9000, watchMs: 3000, most: 32 };
+
 function pure() {
   const bad = [], card = { id: 'loot_rules', text: 'today', textIn: 'today in' }, say = (c, ...a) => coachWords(c, ...a).text;
   if (say(card, false, false, false) !== 'today' || say(card, true, false, false) !== 'today in') bad.push('IY-0 today\'s tip changed its words');
   if (!/More.*Loot Rules/.test(say(card, false, false, true)) || !/More.*Loot Rules/.test(say(card, true, false, true))) bad.push('IY-0 the new UI\'s tip reads ' + JSON.stringify(say(card, true, false, true)));
   if (say({ id: 'x', text: 'a' }, true, false, true) !== 'a') bad.push('IY-0 another tip changed its words');
+  const [on, off] = ['steps(12)', 'ease-in-out'].map((easing) => [0, 1].map((computedOffset) => ({ computedOffset, easing }))), pace = (duration, frames, iterations = Infinity) => pictureMs({ duration, iterations }, frames);
+  const held = [pace(1800, on), pace(17000, off), pace(900, off), pace(2000, on, 1), pace(1200, [0, 0.5, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(1)' }))), pace(300, on)].join();
+  if (held !== '150,150,0,0,600,50') bad.push('IY-12 the pace of a twelve-picture fire, a breath, a quick motion, one that ends, a beat and a fast fire: ' + held);
   /* the first hunt's card names the new Hunts window's press, Start Hunt (copy-tonight QA #1: it said Enter), and today's says Enter */
   const cellar = HUNT_TUTORIAL.find((c) => c.id === 'to_the_cellar'), inCellar = { ...cellar, textIn: cellar.inWindow };
   if (!/Start Hunt/.test(say(cellar, false, false, true)) || !/Start Hunt/.test(say(inCellar, true, false, true)) || /Enter/.test(say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
@@ -545,6 +554,22 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IY-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('IY-12')) for (const where of ['town', 'hunt']) {
+      const o = await open({ viewport: VIEW, before: iron, mutateEnv: where === 'town' ? town : undefined }), p = o.page;
+      if (!o.up || !(await wait(p, () => !!document.querySelector('.hi-hearth')?.getClientRects().length, null, 9000))) { fails.push('IY-12 no medallion in ' + where); await o.ctx.close(); continue; }
+      await p.waitForTimeout(PACE.settleMs);   // the row of slots low on supplies pulses four times, then rests
+      const cdp = await o.ctx.newCDPSession(p);
+      await cdp.send('Performance.enable');
+      const restyles = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'RecalcStyleCount').value, from = await restyles();
+      await p.waitForTimeout(PACE.watchMs);
+      const each = Math.round((await restyles() - from) / PACE.watchMs * 1000);
+      if (each > PACE.most) fails.push('IY-12 in ' + where + ' a page nobody touches restyles ' + each + ' times a second, want ' + PACE.most + ' at most');
+      const seen = await p.evaluate(async (ms) => { const at = new Set(), h = document.querySelector('.hi-hearth'), end = performance.now() + ms;
+        while (performance.now() < end) { at.add(getComputedStyle(h).backgroundPositionX); await new Promise((r) => setTimeout(r, 40)); }
+        return at.size; }, 2000);
+      if (seen < 10) fails.push('IY-12 in ' + where + ' the hearth shows ' + seen + ' of its twelve pictures in two seconds');
+      await o.ctx.close();
+    }
     if (runs('IY-8')) for (const id of ['chat', 'character']) {   // Chat in town; a window in a hunt (in town it has the bar's place)
       const { ctx, page, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { if (id === 'chat') town(e); below(e); } });
       const see = () => page.evaluate((other) => {
@@ -622,6 +647,8 @@ const MUTANTS = [
   ['IY-11 the sale does not name the Rares', 'src/shell/windows/inventory/state.js', 'else if (picked.list.length) lines', 'else if (false) lines'],
   ['IY-11 a Signature is sold as a Rare', 'src/shell/windows/inventory/rare-picks.js', "p.rarity === 'signature' || p.signature ? 'signature' : ", ''],
   ['IY-11 a sale stopped half way says nothing of what it sold', 'src/shell/windows/inventory/rare-picks.js', 'return sold ? { ok: true, paid, stopped: r } : r;', 'return r;'],
+  ['IY-12 the small fires run with the screen', 'src/shell/widgets/iron-embers.js', '    a.pause();\n', ''],
+  ['IY-12 a held fire stands still', 'src/shell/widgets/iron-embers.js', 'if (at === f.at) continue;', 'continue;'],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],
@@ -631,5 +658,5 @@ const MUTANTS = [
 /* today's Configure Action keeps no copy, so its own answer lets it close too: with that answer planted as "ask" for a window with no copy (the new one always
    has one), only the switch lets today's window close */
 const COMPANION = { 'IY-5 the live UI asks': ['src/shell/bar-draft.js', 's.ask = !!h && !!h.send &&', 's.ask = !h || !!h.send &&'] };
-const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top', pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
+const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top; the small fires move at their own pace', pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
 process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));

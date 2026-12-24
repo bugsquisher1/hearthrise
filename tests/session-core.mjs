@@ -3192,7 +3192,7 @@ async function rules(M) {
       if (r.order[r.order.length - 1] !== 'auth') return 'a ' + what + ' leave held the sign-out: ' + r.order.join(' | ');
     }
     /* an answer that never comes is waited for ONE bounded wait (no hero is open here, so it is the only timer this sign-out
-       sets): long enough for a healthy answer, short enough that Sign out still feels like a press */
+       sets): long enough for a healthy answer, short enough that Sign Out still feels like a press */
     const due = [];
     const h = rig(() => new Promise(() => {}), { setTimer: (fn, ms) => { due.push({ fn, ms }); return due.length; }, clearTimer: () => {} });
     const out = h.acc.signOut();
@@ -3995,7 +3995,7 @@ const MUTANTS = [
   ['PEERS-1 the same words re-read', 'src/session/party-peers.js', '(a.id === b.id && a.key !== b.key)', '(a.id === b.id)'],
   ['PEERS-1 two heroes go round', 'src/session/party-peers.js', '    if (!what || this._asked.get(cs.slot) === what) return;', '    if (!what) return;'],
   ['PEERS-1 the newer read is thrown away for the older', 'src/session/party-peers.js', 'a.at >= b.at || !a.id', 'a.at <= b.at || !a.id'],
-  ['PEERS-1 the party rule is no news', 'src/session/party-sections.js', 'p.holdSeat, p.leaveTogether, p.invited', 'p.holdSeat, p.invited'],
+  ['PEERS-1 the party rule is no news', 'src/session/party-sections.js', 'p.holdSeat, p.leaveTogether, p.fallTogether, p.invited', 'p.holdSeat, p.invited'],
   ['PEERS-1 another tab is told nothing', 'src/session/party-peers.js', '    if (had && had.key !== mine.key) this._tell(', '    if (false) this._tell('],
   ['PEERS-1 old party news from a tab reads the server', 'src/session/party-peers.js', 'a && a.at < m.at && a.key !== m.key', 'a && a.key !== m.key'],
   /* TOWER-1 (QA gate 2026-11-17: the board's rank and rivals stood stale) */

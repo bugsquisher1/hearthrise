@@ -13,6 +13,7 @@ import { attr } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { streamerOn } from '../../render/streamer.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { huntName, partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { trainingPhrase } from '../../session/training-sections.js';
@@ -153,8 +154,8 @@ export function patchIron(root, ctx, st) {
 /* the note on a friend: left alone while it is being written */
 function patchNote(host, ctx, f, card) {
   const ta = host.querySelector('textarea');
-  if (ta && f && ta === ctx.doc.activeElement && ta.getAttribute('data-id') === f.id) return;
-  draw(host, f && f.note !== undefined ? '<div' + attrsHtml(card('note', { name: t('crew.note'), lines: [t('crew.note_tip')] })) + '>' + IK.sec(t('crew.note')) + '</div><div class="so-memo"><textarea data-hs-act="fr-note" data-id="' + esc(f.id) + '" maxlength="' + NOTE_MAX
+  if (ta && f && !streamerOn() && ta === ctx.doc.activeElement && ta.getAttribute('data-id') === f.id) return;
+  draw(host, f && f.note !== undefined && !streamerOn() ? '<div' + attrsHtml(card('note', { name: t('crew.note'), lines: [t('crew.note_tip')] })) + '>' + IK.sec(t('crew.note')) + '</div><div class="so-memo"><textarea data-hs-act="fr-note" data-id="' + esc(f.id) + '" maxlength="' + NOTE_MAX
     + '" spellcheck="false" aria-label="' + esc(t('crew.note')) + '" placeholder="' + esc(t('crew.add_note')) + '">' + esc(f.note || '') + '</textarea></div>' : '');
 }
 

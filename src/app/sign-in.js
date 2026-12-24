@@ -16,6 +16,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { AUTH_COPY, EMAIL_WAIT_S } from '../net/auth.js';
 import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { streamerOn } from '../render/streamer.js';
 import { LEGAL_DOCS, openLegal } from './legal-reader.js';
 import { BUILD } from '../build-info.js';
 import { say, LANGUAGES, pageLang } from '../data/lang.js';
@@ -72,7 +73,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
   box.innerHTML = (mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND).replace('</header>', (LEGAL_LINE[mode] || '') + '</header>') + '<form class="auth-card" data-auth="' + esc(mode) + '" novalidate>'
     + '<h1 class="auth-title">' + esc(s.title) + '</h1>'
     + (s.lead ? '<p class="auth-lead">' + esc(s.lead) + '</p>' : '')
-    + s.fields.map((f) => FIELD[f]).join('')
+    + s.fields.map((f) => (f === 'email' && streamerOn() ? FIELD.email.replace('</span>', ' · ' + say('Hidden by Streamer Mode') + '</span>') : FIELD[f])).join('')
     + '<p class="auth-message" role="status" aria-live="polite"></p>'
     + '<button type="submit" class="hh-tool is-primary auth-submit">' + esc(s.submit) + '</button>'
     + (s.links.length ? '<p class="auth-links">' + s.links.map(([to, label]) => '<button type="button" class="auth-link" data-auth-go="' + esc(to) + '">' + esc(label) + '</button>').join('') + '</p>' : '')

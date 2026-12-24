@@ -23,7 +23,7 @@ export const MONSTER_TEXT = Object.freeze({
   how_uncommon: 'uncommon',
   how_rare: 'rare',
   how_boss: 'boss',
-  how_pull: 'only a harder hunt summons it',
+  how_pull: 'summoned only on harder hunts',
 
   /* In a fight. Each stat is the game's own label and its value, nothing more (Tyler 2026-11-11: "it should just say Max Hit";
      the labels are the approved wiki mock's). A line that explains how the game works

@@ -207,7 +207,7 @@ export function keeperSay(tally, hunting, justPaid, firstMeet) {
 
 /** The skeleton (built once per opening): her board is asked for afresh. */
 export function renderTally(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; sc.farAsk = null; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; sc.farAsk = null; sc.hold = null; }
   /* HER PICK at the foot of her board; the new interface says it over the board, so nothing lies on a task (critic 2026-12-23: a held foot had a cut row showing under it) */
   const iron = !!ctx && !!ctx.doc && uiIron(ctx.doc);
   const pick = '<div class="ht-pick"><span class="ht-pick-line"></span><button type="button" class="hh-tool is-link" data-hs-act="pick-toggle"></button></div>'
@@ -434,6 +434,7 @@ renderTally.patch = function patchTally(body, ctx) {
   prop(follow, 'checked', !!party && party.follow);
   prop(follow, 'disabled', !party || sc.pending);
   if (uiIron(ctx.doc)) cueMore(body, root);
+  keepHeld(root, sc);
   const repaint = () => ctx.refresh('tally');
   /* A NEW DAY UNDER AN OPEN WINDOW (town-poll.js settleNewDay read the hero again): her board is another day's, so it is asked for again */
   if (tally && tally.dayEndsAt !== sc.day) { if (sc.day !== null) { sc.stale = true; sc.paidNow = false; } sc.day = tally.dayEndsAt; }
@@ -465,6 +466,40 @@ renderTally.patch = function patchTally(body, ctx) {
       (r) => { sc.stale = true; if (r.paid) sc.paidNow = true; return r.paid ? t('tally.paid_for', { count: r.paid }) : ''; }, cs);
   }
 };
+
+/** Abandon `task` for this hero, then for every own hero that holds it too: one take reached them all (1203-tally-own-take.sql), so one Abandon does (playtest
+    loop 18: three heroes kept "Glade Poachers 0/24 not here" and her chat sent one to the Glade). The first refusal, else the first's answer. */
+export async function dropForAll(account, cs, peers, task) {
+  const r = await dropTask(account, cs, task);
+  const holds = (o) => !!o && o !== cs && (tallyOf(o) || { held: [] }).held.some((h) => h.task === task);
+  if (!r || !r.ok) return r;
+  for (const o of (peers || []).filter(holds)) {
+    const more = await dropTask(account, o, task);
+    if (!more || !more.ok) return more;
+  }
+  return r;
+}
+
+/* THE ROW UNDER THE POINTER STAYS PUT (playtest loop 23: a Take grew her tallies above the board, every row slid down, and the next press
+   took the wrong task): the row after the pressed one is held where it stood while the answer and her new board repaint, for HOLD_MS. */
+const HOLD_MS = 5000;
+function holdNext(el) {
+  const li = el.closest('.ht-row'), next = li && li.nextElementSibling;
+  return next ? { task: next.getAttribute('data-task'), y: next.getBoundingClientRect().top, until: Date.now() + HOLD_MS } : null;
+}
+function scrollerOf(n) {
+  const view = n.ownerDocument.defaultView;
+  for (; n; n = n.parentElement) if (/auto|scroll/.test(view.getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight) return n;
+  return null;
+}
+function keepHeld(root, sc) {
+  const h = sc.hold;
+  if (!h) return;
+  if (Date.now() > h.until) { sc.hold = null; return; }
+  const li = Array.from(root.querySelectorAll('.ht-row')).find((x) => x.getAttribute('data-task') === h.task), box = li ? scrollerOf(li.parentElement) : null;
+  const d = li ? li.getBoundingClientRect().top - h.y : 0;
+  if (box && Math.abs(d) >= 1) box.scrollTop += d;
+}
 
 renderTally.act = function actTally(ctx, body, action, ev, el) {
   const cs = ctx.character;
@@ -501,6 +536,7 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
     const lv = levelOf(cs);
     if (offer && farAbove(offer, lv ? lv.level : null) && sc.farAsk !== task) { sc.farAsk = task; sc.msg = t('tally.far_ask'); repaint(); return true; }
     sc.farAsk = null;
+    sc.hold = holdNext(el);
     const row = tallyTask(task);
     const first = tally.weight ? null : suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role);
     const counts = countsWords(task, huntName(row ? row.hunt : null));
@@ -511,7 +547,7 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
   if (action === 'drop') {
     const own = tally.held.find((x) => x.task === task), offer = sc.board && sc.board.board.find((r) => r.task === task);
     if (asksFirst(sc, own && own.done ? { key: dropKey(task), words: offer ? t('tally.drop_ask', { gold: gold(offer.gold), pick: offer.pick ? pickWords(offer.pick, itemNameFor) : '' }) : t('tally.drop_ask_plain') } : null)) { repaint(); return true; }
-    run(() => dropTask(ctx.account, cs, task), t('tally.giving_up'), () => t('tally.given_up', { label: labelOf(task) }));
+    run(() => dropForAll(ctx.account, cs, ctx.peers(), task), t('tally.giving_up'), () => t('tally.given_up', { label: labelOf(task) }));
     return true;
   }
   if (action === 'weight') {

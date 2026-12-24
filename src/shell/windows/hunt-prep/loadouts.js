@@ -19,6 +19,7 @@ import { GOLD_FLOOR } from '../../../data/hunt-sessions.js';
 import { ACTION_SET_LIMITS, HERO_DISTANCE, HUNT_STANCES } from '../../../data/rule-subjects.js';
 import { heroDye, heroSprite } from '../../../session/hero-look.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
+import { openJobOf } from '../../../session/trade-sections.js';
 import { bagRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { levelOf, outfitOf } from '../../../session/character-sections.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
@@ -122,13 +123,13 @@ function patchRack(host, ctx, sc, s, low) {
 /* PARTY READINESS: one row a hero, the first thing it is short of; the checklist is its tooltip. A bar of another weapon type (readiness.js) reads as the press that
    mends it: Add Abilities, for that hero */
 function shortWord(cs, r) {
-  if (r.ready) return t('annex.ld_ok');
+  if (r.ready) return t(openJobOf(cs) ? 'ironhud.now_working' : 'annex.ld_ok');   // its job holds the hunt back
   const c = r.checks.find((x) => !x.ok), room = bagRoomOf(cs);
   return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
 }
 const readyHtml = (ctx, sc) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
   const r = readinessOf(cs), c = r.checks.find((x) => !x.ok), bar = !!c && c.id === 'bar';
-  return IK.row(r.name, bar ? IK.btn(t('prep.add_abilities'), { link: true, act: 'ld-moves', off: sc.pending, attrs: { 'data-slot': cs.slot } }) : shortWord(cs, r), { html: bar, tone: r.ready ? 'gain' : 'loss', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
+  return IK.row(r.name, bar ? IK.btn(t('prep.add_abilities'), { link: true, act: 'ld-moves', off: sc.pending, attrs: { 'data-slot': cs.slot } }) : shortWord(cs, r), { html: bar, tone: !r.ready ? 'loss' : openJobOf(cs) ? '' : 'gain', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
 }).join('');
 /* a readiness line is "Label: value" (prep.ready_*): the two halves of a row, or a line alone */
 function checkRow(c) {

@@ -102,20 +102,20 @@ const ARMS = {
     const poll = () => as(db, B, 'select public.hr_social_poll(0, $1::int[])', [[0]]);
     const read = (b) => { const o = new PlayersOnline({ slots: () => [0] }); o.take(b); return [onlineWords(o.shown()), onlineLines(o.by).map((l) => l.text).join(', ')].join(' / '); };
     let b = await poll();
-    if (!b || b.ok !== true || b.online !== 3 || b.online_players !== 2 || read(b) !== '2 players online / Heroes 3, Hunting 1, In town 2') p.push('the poll sends ' + JSON.stringify([b.online, b.online_players, b.online_by]) + ', read ' + read(b));
+    if (!b || b.ok !== true || b.online !== 3 || b.online_players !== 2 || read(b) !== '2 Players Online / Heroes 3, Hunting 1, In Town 2') p.push('the poll sends ' + JSON.stringify([b.online, b.online_players, b.online_by]) + ', read ' + read(b));
     /* from the one row: a number no count made, and no hunt read for it */
     await db.query('update public.hr_players_online_cache set players = 1, n = 9, hunting = 7, town = 2 where id');
     const scans = () => one(db, `select coalesce(sum(coalesce(s.seq_scan, 0) + coalesce(s.idx_scan, 0)), 0)::int from pg_stat_xact_user_tables s where s.relid = 'public.hunt_sessions'::regclass`);
     const s0 = await scans();
     b = await poll();
     const s1 = await scans();
-    if (b.online_players !== 1 || read(b) !== '1 player online / Heroes 9, Hunting 7, In town 2') p.push('the poll does not read the row: ' + JSON.stringify([b.online, b.online_players]) + ', ' + read(b));
+    if (b.online_players !== 1 || read(b) !== '1 Player Online / Heroes 9, Hunting 7, In Town 2') p.push('the poll does not read the row: ' + JSON.stringify([b.online, b.online_players]) + ', ' + read(b));
     if (s1 !== s0) p.push('the poll read the hunts ' + (s1 - s0) + ' time(s)');
     await counts(db);
     if (!((await scans()) > s1)) p.push('CONTROL: the scan counters do not move');
     await db.query("update public.hr_players_online_cache set at = now() - interval '61 seconds' where id");
     b = await poll();
-    if (b.ok !== true || b.online !== null || b.online_players !== null || b.online_by !== null || read(b) !== '— players online / ') p.push('a stale row answers ' + JSON.stringify([b.online, b.online_players, b.online_by]) + ', read ' + read(b));
+    if (b.ok !== true || b.online !== null || b.online_players !== null || b.online_by !== null || read(b) !== '— Players Online / ') p.push('a stale row answers ' + JSON.stringify([b.online, b.online_players, b.online_by]) + ', read ' + read(b));
     return p;
   },
   'PO-GRANT': async (db) => {

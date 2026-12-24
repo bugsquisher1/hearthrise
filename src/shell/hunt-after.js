@@ -124,8 +124,9 @@ function jobAfter(cs, a) {
 export function thenValue(cs) {
   const a = huntAfterOf(cs);
   if (!a || !a.now) return '';
-  const row = AFTER_INDEX[a.now.choice], doing = doingOf(jobAfter(cs, a));
+  const row = AFTER_INDEX[a.now.choice], job = jobAfter(cs, a), doing = doingOf(job), work = workOf(job);
   if (row && row.runs === 'training' && a.now.skill) return t('away.opt_train', { skill: skillName(a.now.skill) });
+  if (row && row.runs === 'job' && work) return t('away.opt_work', { job: work });
   if (row && row.runs === 'job' && doing) return t('away.opt_job', { doing });
   return t('away.opt_wait');
 }

@@ -136,12 +136,12 @@ export function pressJobBlock(cs, peers, party, shown = cs) {
 }
 
 /** WHAT A JOB COSTS BEFORE IT STARTS (playtest loop 11: "jobs and hunts exclude each other; nothing told me before I started"): this hero can't
-    hunt while it runs, and its party can't start without it. It stands while the job runs too, so the list under it never moves; '' while none
+    hunt while it runs; its party can't either while it leads (a member's stays behind: stop-jobs.js startsWithout). It stands while the job runs too, so the list under it never moves; '' while none
     can start. Pure. */
 export function jobHoldWords(cs) {
   if (startJobBlock(cs)) return '';
   const name = nameOf(cs) || t('away.your_hero'), party = partyMembershipOf(cs);
-  return t(party && party.seats.length > 1 ? 'work.job_holds_party' : 'work.job_holds', { name });
+  return t(party && party.isLeader && party.seats.length > 1 ? 'work.job_holds_party' : 'work.job_holds', { name });
 }
 
 /** Why this hero can start no job now, or ''. */
@@ -182,6 +182,11 @@ function bandWords(band, inputs) {
     first"); null when every recipe is usable or the server does not say. Pure. */
 export const usableWords = (next) => (!next || next.recipes === null || next.usable === null || next.usable >= next.recipes ? null
   : { n: t('work.bench_usable', { n: whole(next.usable), all: whole(next.recipes) }), why: bandWords(next.band) });
+
+/** A job row's Level line: "Requires Cooking 11" while short, else the trade's own Level ("Woodcutting 8", the server's, all heroes share it),
+    never the job's opening Level (playtest loop 20: "Woodcutting 1" beside a Woodcutting 8 read as the trade's Level). Pure. */
+export const rowLevelWords = (trade, need, have, short) => (short ? t('work.row_level', { skill: tradeName(trade), level: need })
+  : tradeName(trade) + ' ' + (Number.isSafeInteger(have) ? have : need));
 
 const needsWords = (trade, need, have) => (Number.isInteger(have) ? t('work.job_needs_have', { trade: tradeName(trade), level: whole(need), have: whole(have) })
   : t('work.job_needs', { trade: tradeName(trade), level: whole(need) }));

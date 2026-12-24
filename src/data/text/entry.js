@@ -10,6 +10,7 @@ export const ENTRY_TEXT = Object.freeze({
   welcome_back: 'Welcome Back',
   create_account: 'Create Account',
   email: 'Email',
+  email_hidden: 'Hidden by Streamer Mode',
   password: 'Password',
   password_rule: 'At least {count} characters',
   confirm_password: 'Confirm Password',

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/inventory/item-facts.js — WHAT THE ITEM DETAILS WINDOW IS OPEN ON, AND ITS FACTS IN WORDS (?ui=iron; iron-item.js draws them).
 //
-//   subjectOf(st)            { key, id, piece, slot, qty } | null: a free Rare (sc.piece), a worn piece (sc.worn, its slot) or the picked stack
+//   subjectOf(st)            { key, id, piece, slot, qty, same } | null: a free Rare (sc.piece; `same`: it and its copies, the cell's own last), a worn piece (sc.worn, its slot) or the picked stack
 //   settleNext(st)           the item left the bag: its slot, the one after it, or none is picked (afterIt says which)
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
 //   statsOf(id)              Map stat key -> number, every number a piece gives
@@ -32,7 +32,7 @@ import { statName, statText } from '../../stat-names.js';
 import { roleName } from '../../role-name.js';
 import { bundleOutfitOf } from './outfit-bundle.js';
 import { selectedIds } from './selection.js';
-import { rareShown, pickedRares } from './rare-picks.js';
+import { rareShown, pickedRares, copiesOf } from './rare-picks.js';
 
 /* ── the subject ── */
 
@@ -41,8 +41,8 @@ export function subjectOf(st) {
   if (sc.carry || (sc.tab !== 'bag' && !sc.worn)) return null;
   if (sc.picking && pickedRares(st).cells) return null;   // a selection with Rares in it is the bar's
   if (sc.piece) {
-    const piece = freePiecesOf(st.cs).find((p) => p.id === sc.piece);
-    return piece ? { key: 'rare:' + piece.id, id: piece.base, piece, slot: null, qty: 1 } : null;
+    const free = freePiecesOf(st.cs), piece = free.find((p) => p.id === sc.piece);
+    return piece ? { key: 'rare:' + piece.id, id: piece.base, piece, slot: null, qty: 1, same: copiesOf(free, piece) } : null;
   }
   if (sc.worn) {
     const id = st.eq[sc.worn];
@@ -52,6 +52,10 @@ export function subjectOf(st) {
   if (st.door && sc.look !== id) return null;   // beside Storage a press moves the item: its menu opens this (store-side.js)
   return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
 }
+
+/** Handed to another hero or a friend: afterIt's `worn` for no slot in view, so the window shuts. A neighbor picked in its place set its own press, often
+    Equip, under the hand that had just pressed Give (new-player review 2026-12-23). */
+export const HANDED = Object.freeze({ slot: null });
 
 /** Before an action that takes `sub` out of the bag: what is picked once it is gone. A piece put on is followed, never swapped for its neighbor (H79:
     the window read as if the neighbor had been put on): `worn` { slot } is where it goes, the slot null on a hero not in view. */
@@ -137,6 +141,9 @@ export function huntHold(row, id, piece) {
   const key = id && r.error === 'hunt_take_off' ? HOLDS.hunt_role : HOLDS[r.error];   // a shield over a two-handed weapon takes the weapon off
   return { why: key ? t(key) : '', town: true };
 }
+
+/** A worn piece (item-verdicts.js `worn`) by its name. */
+export const wornName = (x) => (x.piece ? pieceName({ base: x.id, signature: x.signature }) : itemName(x.id));
 
 /** A skill's name in a requirement ("Magic"). */
 export const skillWord = (id) => skillName(id);

@@ -94,12 +94,12 @@
 //   ON-1  PLAYERS ONLINE (tracker r16; Tyler 2026-11-18; OP-1, 12-targets 20): the players, their heroes and the seven lines by
 //         activity come with hr_social_poll's answer (online_players, online, online_by), ONE request a poll naming the account's
 //         open character slots, replaced together by each answer; a refused, malformed or contradictory answer (lines that are not
-//         whole numbers adding up to the heroes, more players than heroes) reads "— players online" with no lines, never the last numbers
-//   ON-2  [page] the counter reads the server's "1 player online" at 12 px or more, on
+//         whole numbers adding up to the heroes, more players than heroes) reads "— Players Online" with no lines, never the last numbers
+//   ON-2  [page] the counter reads the server's "1 Player Online" at 12 px or more, on
 //         screen, overlapping no other widget; off by default on a phone
-//   ON-4  [page] the server's lines ("Heroes 3", "Hunting 1", "In town 2") show on hover and on keyboard focus, in order, a line at
+//   ON-4  [page] the server's lines ("Heroes 3", "Hunting 1", "In Town 2") show on hover and on keyboard focus, in order, a line at
 //         0 left out, on top, inside the screen, the counter's box unmoved; none without; the widget itself reads
-//         "6 players online" with its lines, then "— players online" and no lines when the answer fails
+//         "6 Players Online" with its lines, then "— Players Online" and no lines when the answer fails
 //   ON-5  a hero that opens is stamped open at once, one poll for all that open together (the server pushes only to a stamped hero)
 //   ON-3  a page hidden past the grace keeps its account online for its friends: a slower poll, inside the server's online
 //         window on any timer the browser gives it, naming no hero (a hero nobody watches is not stamped watched); shown
@@ -1051,22 +1051,22 @@ async function pureRules(M) {
     if (asks.length !== 1 || JSON.stringify(asks[0].args) !== '{"p_slot":0,"p_slots":[0,2]}') fail('ON-1 the first poll asked ' + JSON.stringify(asks.map((c) => c.args)) + ' (want the viewed slot and the open slots 0 and 2, once)');
     const apart = calls.filter((c) => c.name === 'hr_social_state' || c.name === 'hr_players_online');
     if (apart.length) fail('ON-1 a poll made a second request: ' + apart.map((c) => c.name).join(', ') + ' (one poll is one request)');
-    if (soc.online.count !== 1 || M.online.onlineWords(soc.online.count) !== '1 player online') fail('ON-1 the server said 1 player with 3 heroes, the counter reads ' + M.online.onlineWords(soc.online.count));
-    if (lines() !== '["Heroes 3","Hunting 1","In town 2"]') fail('ON-1 the server said 3 heroes, 1 hunting and 2 in town, the hover reads ' + lines() + ' (a line at 0 is left out)');
+    if (soc.online.count !== 1 || M.online.onlineWords(soc.online.count) !== '1 Player Online') fail('ON-1 the server said 1 player with 3 heroes, the counter reads ' + M.online.onlineWords(soc.online.count));
+    if (lines() !== '["Heroes 3","Hunting 1","In Town 2"]') fail('ON-1 the server said 3 heroes, 1 hunting and 2 in town, the hover reads ' + lines() + ' (a line at 0 is left out)');
     /* Every line, in the hover's order, numbers written as numbers; they replace the last ones whole. */
     answer = { online: 1222, online_players: 1009, online_by: BY({ town: 207, hearth: 1000, training: 5, crafting: 4, gathering: 2, tower: 1, hunting: 3 }) };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (M.online.onlineWords(soc.online.count) !== '1,009 players online'
-        || lines() !== '["Heroes 1,222","Hunting 3","Tower 1","Gathering 2","Crafting 4","Training 5","Feeding the Hearth 1,000","In town 207"]') {
+    if (M.online.onlineWords(soc.online.count) !== '1,009 Players Online'
+        || lines() !== '["Heroes 1,222","Hunting 3","Tower 1","Gathering 2","Crafting 4","Training 5","Feeding the Hearth 1,000","In Town 207"]') {
       fail('ON-1 every line reads ' + M.online.onlineWords(soc.online.count) + ' ' + lines());
     }
     /* QA pass 8: a count the tick has not stamped yet never reads under this account, which is one player however many heroes it opened */
     answer = { online: 0, online_players: 0, online_by: BY({}) };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (M.online.onlineWords(soc.online.shown()) !== '1 player online' || lines() !== '[]') fail('ON-1 a count of 0 with two open heroes reads ' + M.online.onlineWords(soc.online.shown()) + ' ' + lines());
+    if (M.online.onlineWords(soc.online.shown()) !== '1 Player Online' || lines() !== '[]') fail('ON-1 a count of 0 with two open heroes reads ' + M.online.onlineWords(soc.online.shown()) + ' ' + lines());
     answer = { online: null, online_players: null, online_by: null };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== '— players online' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
+    if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== '— Players Online' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
     answer = { online: 1, online_players: 'many', online_by: BY({ town: 1 }) };
     poll(); for (let i = 0; i < 5; i++) await tick();
     if (soc.online.count !== null) fail('ON-1 a malformed count was shown: ' + soc.online.count);
@@ -1084,7 +1084,7 @@ async function pureRules(M) {
     }
     answer = { online: 1204, online_players: 1204, online_by: BY({ town: 1204 }) };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (M.online.onlineWords(soc.online.count) !== '1,204 players online' || lines() !== '["Heroes 1,204","In town 1,204"]') fail('ON-1 the next answer did not replace the dash: ' + M.online.onlineWords(soc.online.count) + ' ' + lines());
+    if (M.online.onlineWords(soc.online.count) !== '1,204 Players Online' || lines() !== '["Heroes 1,204","In Town 1,204"]') fail('ON-1 the next answer did not replace the dash: ' + M.online.onlineWords(soc.online.count) + ' ' + lines());
     /* A poll the server refuses (a session it no longer knows) is one dead call, and shows the dash. */
     const asked = calls.length;
     acct.server.rpc = async (name, args) => { calls.push({ name, args }); return { ok: false, status: 401, body: null }; };
@@ -1234,8 +1234,8 @@ async function pureRules(M) {
       rt.clanWord({ kind: 'removed', clan: 'Probe Wardens', tag: 'PWD', clanId: null, by: 'Kell' });
       for (let i = 0; i < 5; i++) await tick();
       const inv = said.find((c) => c.kind === 'claninvite'), out = said.find((c) => c.kind === 'clan');
-      if (!inv || inv.text !== 'Kell invited you to [PWD] Probe Wardens' || inv.clanId !== 'eeeeeeee-0000-4000-8000-0000000000e1') fail('CN-2 an invite said ' + JSON.stringify(inv) + ' (QA 15 B: no toast, chat line or badge)');
-      if (!out || out.text !== 'Kell removed you from [PWD] Probe Wardens') fail('CN-2 a removal said ' + JSON.stringify(out));
+      if (!inv || inv.text !== 'Kell invited you to [PWD] Probe Wardens.' || inv.clanId !== 'eeeeeeee-0000-4000-8000-0000000000e1') fail('CN-2 an invite said ' + JSON.stringify(inv) + ' (QA 15 B: no toast, chat line or badge)');
+      if (!out || out.text !== 'Kell removed you from [PWD] Probe Wardens.') fail('CN-2 a removal said ' + JSON.stringify(out));
       if (reads() !== r0 + 1) fail('CN-2 a removal re-read the channels ' + (reads() - r0) + ' time(s), want once (QA 15 B: the Clan tab stood until a reload)');
       /* the server's not_in_clan on a send heals the tab too, with or without the push */
       soc.chat.clan = 'clan:eeeeeeee-0000-4000-8000-0000000000e1';
@@ -1969,8 +1969,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       if (phone) {
         await page.waitForTimeout(600);
         if (await page.evaluate(() => !!document.querySelector('[data-hs-widget="online"]'))) fails.push('ON-2 [' + tag + '] the counter shows by default on a phone, over the action bar');
-      } else if (!await wait(page, () => { const n = document.querySelector('[data-hs-widget="online"] .hs-online-n'); return n && n.textContent === '1 player online'; }, null, 4000)) {
-        fails.push('ON-2 [' + tag + '] the counter does not read the server\'s "1 player online": ' + JSON.stringify(await page.evaluate(() => { const n = document.querySelector('[data-hs-widget="online"]'); return n && n.textContent; })));
+      } else if (!await wait(page, () => { const n = document.querySelector('[data-hs-widget="online"] .hs-online-n'); return n && n.textContent === '1 Player Online'; }, null, 4000)) {
+        fails.push('ON-2 [' + tag + '] the counter does not read the server\'s "1 Player Online": ' + JSON.stringify(await page.evaluate(() => { const n = document.querySelector('[data-hs-widget="online"]'); return n && n.textContent; })));
       } else {
         const box = await page.evaluate(() => {
           const el = document.querySelector('[data-hs-widget="online"]');
@@ -2008,12 +2008,12 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         const foc = await shown();
         await page.evaluate(() => document.activeElement && document.activeElement.blur());
         for (const [how, x] of [['hover', hov], ['focus', foc]]) {
-          if (!x.on || JSON.stringify(x.texts) !== '["Heroes 3","Hunting 1","In town 2"]' || !x.top || !x.inside || !(x.px >= 12)
+          if (!x.on || JSON.stringify(x.texts) !== '["Heroes 3","Hunting 1","In Town 2"]' || !x.top || !x.inside || !(x.px >= 12)
               || JSON.stringify(x.box) !== JSON.stringify(rest.box)) {
             fails.push('ON-4 [' + tag + '] on ' + how + ' the lines read ' + JSON.stringify(x) + ' (box at rest ' + JSON.stringify(rest.box) + ')');
           }
         }
-        // The widget itself, with the answer present and then failed: "6 players online" and its lines, then "— players online" and NO lines
+        // The widget itself, with the answer present and then failed: "6 Players Online" and its lines, then "— Players Online" and NO lines
         // (a failed answer never leaves the last lines up).
         const dash = await page.evaluate(async () => {
           const W = await import('/src/shell/widgets/online.js');
@@ -2026,7 +2026,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           host.remove();
           return out;
         });
-        if (JSON.stringify(dash) !== JSON.stringify([{ n: '— players online', lines: [] }, { n: '6 players online', lines: ['Heroes 14', 'Hunting 3', 'Gathering 2', 'In town 9'] }, { n: '— players online', lines: [] }])) {
+        if (JSON.stringify(dash) !== JSON.stringify([{ n: '— Players Online', lines: [] }, { n: '6 Players Online', lines: ['Heroes 14', 'Hunting 3', 'Gathering 2', 'In Town 9'] }, { n: '— Players Online', lines: [] }])) {
           fails.push('ON-4 [' + tag + '] the widget with no answer, an answer, then a failed one reads ' + JSON.stringify(dash));
         }
       }
@@ -2119,7 +2119,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           };
           return { poor: await one(500, {}), near: await one(900, { left: 800, max_gift: 800 }) };
         });
-        if (gift.poor.read !== 'Give all 500 gp' || gift.near.read !== 'Give the 800 gp it still needs') fails.push('CW-HAVORA-GIFT [' + tag + '] CONTROL: the Works read never landed: ' + JSON.stringify(gift));
+        if (gift.poor.read !== 'Donate All 500 gp' || gift.near.read !== 'Donate 800 gp to Complete') fails.push('CW-HAVORA-GIFT [' + tag + '] CONTROL: the Works read never landed: ' + JSON.stringify(gift));
         /* with 500 gp the last button already says it ("Give all 500 gp"): no purse line under the gifts, the line that pushed them under the foot */
         else if (gift.poor.why) fails.push('CW-HAVORA-GIFT [' + tag + '] with 500 gp a purse line says again what the last button says: ' + JSON.stringify(gift.poor));
         else if (gift.poor.field < 30 || gift.poor.give < 30 || !gift.poor.reads) fails.push('CW-HAVORA-GIFT [' + tag + '] with 500 gp the custom gift does not read above the foot: ' + JSON.stringify(gift.poor));

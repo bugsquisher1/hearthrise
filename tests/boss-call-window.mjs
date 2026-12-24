@@ -177,6 +177,24 @@ async function checks(overrides) {
       await ctx.close();
     }
     {
+      const { ctx, page, s } = await open({}, QUOTE({ seats: 1, alone: true }));
+      /* BW-12 a called fight over before the window saw it takes the answer down (playtest loop 17: lost in 18 s, "party on the way" stood after) */
+      s.env.hunt = Object.assign(clone(BASE_ENV.hunt || {}), { session_id: 'called-1', hunt_id: 'millrace_sewer', ended: true, end_reason: 'party_fell' });
+      await page.click('.hw-hd-call .hw-call-press');
+      await page.waitForTimeout(200);
+      await press(page, '[data-hs-act="call-go"]', 'BW-12');
+      await page.waitForTimeout(800);
+      /* the report of the lost fight takes the window's place: the answer must be gone from Hunts as it comes back */
+      const told = await page.evaluate(() => !!document.querySelector('[data-hs-win="hunt-summary"]'));
+      if (!told) fails.push('BW-12 CONTROL: the lost fight opened no report');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      if (!(await page.evaluate(() => !!document.querySelector('.hw-hunts .hh-intent-msg')))) fails.push('BW-12 CONTROL: Hunts did not come back');
+      const gone = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
+      if (gone !== '') fails.push('BW-12 a called fight already over still reads ' + JSON.stringify(gone));
+      await ctx.close();
+    }
+    {
       const { ctx, page } = await open(PARTY(1), QUOTE({ available: false, why: 'call_leader' }));
       if (!/Party leader only/.test(await txt(page, '.hw-call-line') || '')) fails.push('BW-1 a member reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       if (await off(page) !== true) fails.push('BW-1 a member\'s press is not off');
@@ -411,9 +429,9 @@ async function checks(overrides) {
         return { room: M.huntAgainOf({ hunt: 'millrace_sewer_called', preset: 0, hoursLimit: null, bag: [] }), ground: M.huntAgainOf({ hunt: 'millrace_sewer', preset: 0, hoursLimit: null, bag: [] }),
           felled: M.endWords('boss_felled'), time: M.endWords('boss_time') };
       });
-      if (r.room !== null) fails.push('BW-5 Hunt again has something to send from a called room');
-      if (!r.ground) fails.push('BW-5 Hunt again is gone from a normal hunt');
-      if (r.felled === 'Hunt ended' || r.time === 'Hunt ended') fails.push('BW-5 an end has no words: ' + JSON.stringify(r));
+      if (r.room !== null) fails.push('BW-5 Hunt Again has something to send from a called room');
+      if (!r.ground) fails.push('BW-5 Hunt Again is gone from a normal hunt');
+      if (r.felled === 'Hunt Ended' || r.time === 'Hunt Ended') fails.push('BW-5 an end has no words: ' + JSON.stringify(r));
       await ctx.close();
     }
     /* BW-6, BW-7: the modules as this page serves them. */
@@ -568,6 +586,7 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
+  { name: 'a called fight over before it was seen keeps its answer', file: 'src/shell/windows/hunts.js', from: "if (sc.closeOnHunt && h && h.ended && h.sessionId !== sc.pressedOn) {", to: "if (false) {", want: /BW-12/ },
   /* BW-12 Tamsin's task on him (1943-tally-called-wins.sql) */
   { name: 'task: a finished task still asks for wins', file: 'src/shell/windows/boss-call-pane.js', from: '.find((x) => !x.done), taskLi', to: '[0], taskLi', want: /BW-12/ },
   /* BW-11 NATURAL WINS BEFORE THE CALL (lane/c-entry-gates) */

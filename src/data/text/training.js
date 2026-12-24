@@ -112,7 +112,7 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* THE HOUSE DUMMY (the House window). */
   dummy_all: 'All skills unlocked',
-  dummy_short: 'Next Upgrade: {price} gp (Gold: {purse})',
+  dummy_short: 'Next Upgrade: {price} gp (Available Gold: {purse})',
 
   /* A span of time. */
   time_hours: { one: '{count} hour', other: '{count} hours' },
@@ -131,7 +131,7 @@ export const TRAINING_TEXT = Object.freeze({
      The hero's tab line says the two together ("Training Melee at the Training Yard", src/session/party-sections.js). */
   bar_doing: 'Training {skill}',
   bar_at_yard: 'at the Training Yard',
-  bar_at_house: 'on the home dummy',
+  bar_at_house: 'on the House Dummy',
   bar_left: '{time} left',
   bar_left_title: 'Time before this training session stops',
   bar_fee: '{gold} gp/h',
@@ -149,6 +149,6 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* THE WORLD WHILE A HERO TRAINS (src/world/world-boot.js): where it is, and the window that runs it. */
   world_line: 'Training {skill} at the Training Yard',
-  world_line_house: 'Training {skill} on the home dummy',
+  world_line_house: 'Training {skill} on the House Dummy',
   world_open: 'Open Training',
 });

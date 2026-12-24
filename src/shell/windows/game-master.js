@@ -7,6 +7,7 @@
 // that opened this by hand would be told `refused` by every one of them.
 // ════════════════════════════════════════════════════════════════════════
 import { gmOf } from '../../session/character-sections.js';
+import { streamerOn } from '../../render/streamer.js';
 import { lateImport } from '../../utils/late-import.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one, and everyone's page would fetch this.
@@ -26,10 +27,11 @@ export function renderGameMaster() {
 
 renderGameMaster.patch = function patchGameMaster(el, ctx) {
   if (!gmOf(ctx.character)) return;
+  if (streamerOn()) { el.innerHTML = renderGameMaster(); return; }   // play-prefs.js closes the window too
   if (!body) { load(() => { if (el.isConnected) renderGameMaster.patch(el, ctx); }); return; }
   body.patchBody(el, ctx);
 };
 
 renderGameMaster.act = function actGameMaster(ctx, el, action, ev, t) {
-  return body && gmOf(ctx.character) ? body.actBody(ctx, el, action, ev, t) : false;
+  return body && gmOf(ctx.character) && !streamerOn() ? body.actBody(ctx, el, action, ev, t) : false;
 };

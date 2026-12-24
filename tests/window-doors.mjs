@@ -286,10 +286,10 @@ export async function checks(overrides, shots, opts = {}) {
         const said = await wait(page, (x) => { const c = document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb'); return c && !c.hidden && c.textContent === x; }, LOST, 4000);
         if (!said) fails.push('WD-CARD a lost card reads ' + JSON.stringify(await page.evaluate(() => { const c = document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb'); return c && [c.hidden, c.textContent]; })));
         const press = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]'); return b ? [b.hidden, b.disabled, b.textContent] : null; });
-        if (JSON.stringify(press) !== '[false,false,"Open chest"]') fails.push('WD-CARD with its card lost, Open chest is ' + JSON.stringify(press));
+        if (JSON.stringify(press) !== '[false,false,"Open Chest"]') fails.push('WD-CARD with its card lost, Open Chest is ' + JSON.stringify(press));
         if (!(await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb .te-rows .tt-row'), null, 12000))) fails.push('WD-CARD the card never came after it was lost once (' + lost.asks + ' asks)');
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]').click());
-        if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on'), null, 6000))) fails.push('WD-CARD Open chest as the Tower\'s first open lands on ' + JSON.stringify(await tabOn(page, 'tower')));
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on'), null, 6000))) fails.push('WD-CARD Open Chest as the Tower\'s first open lands on ' + JSON.stringify(await tabOn(page, 'tower')));
       }
       await ctx.close();
     }

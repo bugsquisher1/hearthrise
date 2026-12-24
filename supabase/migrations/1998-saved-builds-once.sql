@@ -26,7 +26,7 @@ declare
     v_lost := array_remove(v_lost, b.weapon);
   end if;
 $n$;
-  v_def text := replace(pg_get_functiondef(c_fn), chr(13), ''); v_md5 text; v_n int;
+  v_def text := replace(pg_get_functiondef('public.hr_talent_build_use(integer,integer,bigint,uuid)'::regprocedure), chr(13), ''); v_md5 text; v_n int;
 begin
   if strpos(v_def, c_mark) > 0 then return; end if;
   v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));

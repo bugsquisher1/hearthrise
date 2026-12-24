@@ -979,7 +979,7 @@ const ARMS = {
     await db.query('update public.hunt_parties set max_size = 1 where id = $1', [await partyOf(db, A)]);
     await cs.load();
     const full = entries().find((x) => x.id === 'party-invite');
-    if (!full || !full.off || full.label !== 'Party full') p.push('a full party shows ' + JSON.stringify(full));
+    if (!full || !full.off || full.label !== 'Party Full') p.push('a full party shows ' + JSON.stringify(full));
     return p;
   },
 

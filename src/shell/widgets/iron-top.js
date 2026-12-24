@@ -16,6 +16,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { paintHead } from '../hero-face.js';
+import { heroKeyWord } from '../hero-keys.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* A portrait's side in art px: 40 screen px inside the 44 px socket. */
@@ -31,7 +32,7 @@ const PLACE_ICONS_PX = 150, GO_AIR_PX = 10;
 /* ...and what the hourglass and the crest keep, which go last (.is-bare) */
 const GLASS_PX = 18, CREST_PX = 42;
 
-const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
+const FACE_HTML = '<span class="it-face"><img alt="" aria-hidden="true" draggable="false"><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
 
 /** What a hero's second line is: its Stamina while it stands idle in town, else what it is doing (a hunt, a job, training). Pure. */
@@ -41,10 +42,10 @@ export const restsNow = (x) => x.doing.kind === 'idle' && Number.isFinite(x.vita
     Job Done). The hover keeps the line. The live strip's own short word (character-strip.js fitDoing). Pure. */
 export const shortDoing = (doing) => doing.short || (doing.kind === 'hunting' ? /^[^\s:]+/ : /^[^:,]*/).exec(doing.text || '')?.[0] || '';
 
-/** A hero's hover: its Level, what it is doing, then Stamina, Health and Mana, one a line. Pure. */
-export function heroTip(x, level) {
+/** A hero's hover: its Level and its key (`key`: hero-keys.js heroKeyWord), what it is doing, then Stamina, Health and Mana, one a line. Pure. */
+export function heroTip(x, level, key = '') {
   const v = x.vitals, of = (a, b) => Math.round(a) + ' / ' + Math.round(b);
-  return [level ? x.name + ', ' + t('heroes.strip_level', { level }) : x.name, x.doing.text,
+  return [(level ? x.name + ', ' + t('heroes.strip_level', { level }) : x.name) + (key ? ' (' + key + ')' : ''), x.doing.text,
     Number.isFinite(v.staminaMs) ? t('ironhud.top_stamina', { left: shortTime(v.staminaMs), cap: shortTime(v.staminaCapMs) }) : '',
     v.hpMax ? t('ironhud.top_health', { n: of(v.hp, v.hpMax) }) : '', v.manaMax ? t('ironhud.top_mana', { n: of(v.mana, v.manaMax) }) : ''].filter(Boolean).join('\n');
 }
@@ -125,6 +126,7 @@ export function dressStrip(host, heroes, recruits) {
     host.prepend(box);
     box.append(host.querySelector('.char-tabs'), host.querySelector('.char-tool.is-recruit'), host.querySelector('.char-invite'));
   }
+  const order = Array.from(box.querySelectorAll('.char-tab, .char-unopened'));
   for (const { cs, x } of heroes) {
     const tab = box.querySelector('.char-tab[data-slot="' + x.slot + '"]');
     if (!tab) continue;
@@ -134,14 +136,14 @@ export function dressStrip(host, heroes, recruits) {
     }
     const lv = (levelOf(cs) || {}).level || null, name = tab.querySelector('.char-tab-name');
     cls(name, 'is-long', name.textContent.length > LONG_NAME);
-    if (cs.record) paintHead(doc, tab.querySelector('.it-face > canvas'), cs, HEAD_ART_PX);
+    if (cs.record) paintHead(doc, tab.querySelector('.it-face > img'), cs, HEAD_ART_PX);
     text(tab.querySelector('.it-face > b'), lv ? String(lv) : '');
     const rests = restsNow(x);
     cls(tab, 'is-resting', rests);
     text(tab.querySelector('.it-stam > b'), rests ? shortTime(x.vitals.staminaMs) : '');
     text(tab.querySelector('.char-tab-doing'), shortDoing(x.doing));
     /* on the two halves, not the press: the strip writes the press's own title at every patch */
-    for (const half of tab.querySelectorAll('.it-face, .char-tab-main')) attr(half, 'title', heroTip(x, lv));
+    for (const half of tab.querySelectorAll('.it-face, .char-tab-main')) attr(half, 'title', heroTip(x, lv, order.length > 1 ? heroKeyWord(order.indexOf(tab) + 1) : ''));
   }
   /* an own hero this page has not open: Play and its Level, whole at every width, and what it is doing on its hover ("Level 12, hunti…" at 1366) */
   for (const li of box.querySelectorAll('.is-unopened')) {

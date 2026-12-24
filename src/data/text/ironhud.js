@@ -92,6 +92,7 @@ export const IRONHUD_TEXT = Object.freeze({
   sk_magic: 'Magic',
   sk_defense: 'Defense',
   priority: 'Priority',
+  set_priority: 'Set Priority to {n}',
   damage: 'Damage',
   on_target: 'Damage to Target',
   shield: 'Shield',
@@ -255,8 +256,6 @@ export const IRONHUD_TEXT = Object.freeze({
   coach_juice: 'Open Supplies and add {item}.',
   /* the effects on the viewed hero, beside the Level (widgets/iron-effects.js) */
   fx_switch: 'Status Effects',
-  fx_on: 'On',
-  fx_off: 'Off',
   fx_good: 'Positive Effect',
   fx_bad: 'Negative Effect',
   fx_all_good: 'Positive Effects',

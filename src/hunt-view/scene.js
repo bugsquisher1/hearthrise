@@ -92,7 +92,7 @@ const NAME_DY = -12, BIG_DY = -14, LEVEL_DY = -26;   // above the head anchor (c
  *   read      readHunt(cs) (scene-read.js), re-read every event and frame so any advance() caller stages on the snapshot as it is now
  */
 export function createHuntScene(o) {
-  const tl = o.timeline, wardrobe = createWardrobe(o), { book, wearing } = wardrobe;   // S15
+  const { timeline: tl, read: readNow, falls: falling } = o, wardrobe = createWardrobe(o), { book, wearing } = wardrobe;   // S15; no closure below reads `o`: its `wear` reaches the pane that made it
   const keys = new Set();
   let fx = [], floats = [], kicks = [];   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
   const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map(), ringed = new Map();   // ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX)
@@ -108,7 +108,7 @@ export function createHuntScene(o) {
   let drawnAt = null;
   const standing = new Set();
   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
-  const fresh = () => roster(o.read());
+  const fresh = () => roster(readNow());
   let read = fresh();
 
   const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; }, isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
@@ -270,7 +270,7 @@ export function createHuntScene(o) {
         if (falls && dead.has(ev.t)) return true;
         if (falls) dead.set(ev.t, start);
         if (!isHero(ev.t)) {
-          const iron = !!(o.falls && o.falls()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
+          const iron = !!(falling && falling()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
           const spot = iron ? fixed(ev.t, start) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
           if (spot) fx.push(...dropsOf([...lootFall.seal(start), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
           else if (loot.length) {
@@ -557,7 +557,7 @@ export function createHuntScene(o) {
     const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
     /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
     const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
-    return { hero, units, finds: o.falls && o.falls() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {
@@ -597,4 +597,4 @@ export function createHuntScene(o) {
 }
 
 /* S5 THE CHARACTER'S ONE LIVE SCENE for a hunt, kept across a switch of the viewed character (live-scene.js liveScenes) */
-export const { liveSceneOf, endLiveScene } = liveScenes((cs, o) => createHuntScene({ timeline: cs.timeline, book: o.book, wear: o.wear, falls: o.falls, read: () => readHunt(cs, o.peers) }));
+export const { liveSceneOf, endLiveScene } = liveScenes((cs, { book, wear, falls, peers }) => createHuntScene({ timeline: cs.timeline, book, wear, falls, read: () => readHunt(cs, peers) }));

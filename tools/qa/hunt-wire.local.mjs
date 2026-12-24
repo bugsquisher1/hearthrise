@@ -285,7 +285,7 @@ try {
   for (let s = 1; s < 4; s++) { const r = await rpc('hr_hunt_party_invite_own', { p_slot: 0, p_other_slot: s, p_idem: randomUUID() }); if (!r || r.ok !== true) out.notes.push('invite ' + s + ': ' + JSON.stringify(r).slice(0, 200)); await fresh(); }
   out.fixtures = { level: O.level, roles: ROLES, gold: 50000000, staminaMs: 43200000, note: 'LOCAL: written to the in-memory database' };
   /* THE SERVER'S SIDE OF THE PUSH: every message realtime.send queues, kept as it is queued (the push shim deletes each once
-     delivered), so a frame built and sent to a topic no tab holds (a hidden page that left its heroes' topics) is counted too.
+     delivered), so a frame built and sent to a topic no tab holds (a hidden page that left its Heroes' topics) is counted too.
      A LOCAL instrument in this in-memory database only. */
   await world.db.exec(`create table if not exists public.__wire_sent (at timestamptz not null default clock_timestamp(), topic text, event text, t text, bytes int);
     create or replace function public.__wire_sent_tap() returns trigger language plpgsql security definer set search_path = public, pg_temp as $f$ begin
@@ -330,7 +330,7 @@ try {
       envelopes: all.filter((r) => r.env).map((r) => [r.name, r.slot, r.env]) };
   }
   out.bootTown = await bootPhase('boot', interactive);
-  say('boot (town, 4 heroes): ready ' + out.bootTown.readyMs + ' ms, API until ready ' + out.bootTown.untilReady.api.requests + ' (serial depth ' + out.bootTown.untilReady.api.serialDepth + '), until quiet ' + out.bootTown.untilQuiet.api.requests);
+  say('boot (town, 4 Heroes): ready ' + out.bootTown.readyMs + ' ms, API until ready ' + out.bootTown.untilReady.api.requests + ' (serial depth ' + out.bootTown.untilReady.api.serialDepth + '), until quiet ' + out.bootTown.untilQuiet.api.requests);
 
   // ── WINDOWS: each launcher window opened once ──
   T.mark('windows');
@@ -352,7 +352,7 @@ try {
   // ── START: the leader's Enter with party ──
   T.mark('start');
   await fresh();
-  try { await p.enterHunt(O.hunt); out.startedBy = 'the leader\'s Enter with party on the real Hunts window'; }
+  try { await p.enterHunt(O.hunt); out.startedBy = 'the leader\'s Enter with Party on the real Hunts window'; }
   catch (e) {
     const st = await rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: O.hunt, p_idem: randomUUID() });
     if (!st || st.ok !== true) throw new Error('hr_hunt_party_start: ' + JSON.stringify(st).slice(0, 300));
@@ -362,7 +362,7 @@ try {
   }
   const open = await q('select slot, hunt_id from public.hunt_sessions where user_id = $1 and ended_at is null order by slot', [uid]);
   out.open = open;
-  say('hunting: ' + open.length + ' heroes in ' + (open[0] && open[0].hunt_id) + ' (' + out.startedBy + ')');
+  say('hunting: ' + open.length + ' Heroes in ' + (open[0] && open[0].hunt_id) + ' (' + out.startedBy + ')');
   if (open.length !== 4) out.notes.push('expected 4 open sessions, the server holds ' + open.length);
   out.start = sumBy(T.done.filter((r) => r.api && r.phase === 'start'), (r) => r.name);
   await sleep(5000);

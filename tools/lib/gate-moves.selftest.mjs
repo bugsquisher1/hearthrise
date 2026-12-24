@@ -30,7 +30,7 @@ const SETUP = '      - uses: actions/checkout@v4\n\n      - uses: actions/setup-
   + '      - name: Heredoc\n        run: |\n          cat <<E\n            inner\n\n            # not a comment\n          E\n          echo \\\n            more\n\n';
 const JOB = (id, steps, { head = '', setup = SETUP } = {}) => `  ${id}:\n    runs-on: ubuntu-latest\n${head}    timeout-minutes: 30\n\n    steps:\n${setup}${steps.join('\n')}`;
 const PUSH = "    needs: release-proven\n    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}\n";
-const NIGHT = "    needs: release-proven\n    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}\n";
+const NIGHT = "    needs: release-proven\n    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}\n";
 const GATE = STEP('Nightly gate', ['node tools/mutant-gate.mjs --nightly-gate']);
 const HEAD = '# the gate\'s fixture\nname: smoke\non:\n  push:\n    branches: [main, \'release/**\', next]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n  HR_RELEASE_PROOFS: nightly-only\n  HR_NOTE: |\n    # one\n\n    two\n\njobs:\n\n';
 const WFT = (jobs, head = HEAD) => `${head}${jobs.join('\n')}`;

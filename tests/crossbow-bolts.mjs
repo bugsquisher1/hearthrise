@@ -17,7 +17,7 @@
 //   CB-AGAIN  the whole file applied three times to a hero who puts its arrows back on and goes out again: paid once; and a body a later file
 //             changed is refused, never undone
 //   CB-KEEP   the other paid arrows in its bag become bolts when its only bow is the Practice Bow, and stay arrows with a real one: in the bag, in
-//             hand while the crossbow is on its way, or a Rare one free on the account (trait_pieces, never a bag row)
+//             hand while the crossbow is on its way, in Storage, or a Rare one free on the account (trait_pieces, never a bag row)
 //   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears bow), another bow does: the server and the client agree
 //
 //   node tests/crossbow-bolts.mjs            the guard
@@ -294,11 +294,12 @@ export function againRed(x) {
 /* ── CB-KEEP: which other arrows a crossbow hero keeps: those it has a real bow for, in its bag, in its hand or a Rare one free on the account ── */
 export async function keepReading(db, M, { sql = moverSql() } = {}) {
   const out = {};
-  for (const [name, bows] of [['practice', { practice_bow: 1 }], ['longbow', { practice_bow: 1, longbow: 1 }], ['rare', { practice_bow: 1 }], ['held', { practice_bow: 1 }]]) out[name] = await H.inTx(db, async () => {
+  for (const [name, bows] of [['practice', { practice_bow: 1 }], ['longbow', { practice_bow: 1, longbow: 1 }], ['rare', { practice_bow: 1 }], ['held', { practice_bow: 1 }], ['stored', { practice_bow: 1 }]]) out[name] = await H.inTx(db, async () => {
     await db.exec(sql);
     const h = await hunt(db, M, name === 'held' ? 'longbow' : 'oak_crossbow', 'iron_arrows', { inv: { rune_arrows: 2000, ...bows }, more: [] });
     if (name === 'rare') await db.query(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
       values ($1, 0, 'vigil_bow', 'weapon', 40, 'rare', '[{"id":"first_bloom","rank":1}]'::jsonb, 'mill_cellar', 0, 1, gen_random_uuid(), 0, $2)`, [U, T0]);
+    if (name === 'stored') await db.query(`insert into public.account_bank (user_id, item_id, qty) values ($1, 'longbow', 1)`, [U]);
     if (name === 'held') await db.query(`insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, item_id, lands_at, intent_id) values ($1, $2, 0, 'weapon', 'oak_crossbow', to_timestamp($3::double precision / 1000), gen_random_uuid())`, [h.sid, U, h.from + 34000]);
     await one(db, 'select public.hr_bolt_swap($1, 0)', [U]);
     const n = async (id) => Number(await one(db, 'select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [U, id]));
@@ -377,6 +378,7 @@ async function mutate() {
   const kp = async (name, arm, from, to) => want(name, keepRed(await keepReading(db, M, { sql: textSwap(S, from, to) })), 'CB-KEEP ' + arm);
   await kp('the Practice Bow keeps arrows no hero will loose', 'practice', "and v.item_id <> 'practice_bow')", ')');
   await kp('a Rare bow is not seen', 'rare', 't.worn_slot is null and', 'false and');
+  await kp('a bow in Storage is not seen', 'stored', 'b.user_id = p_user and b.qty > 0 and', 'false and');
   await kp('a bow still in hand is not seen', 'held', "and e.item_id <> 'practice_bow')", 'and false)');
   const mv = async (name, only, from, to) => want(name, movesRed(await movesReading(db, M, { only: [only], sql: textSwap(S, from, to) })), 'CB-HUNT');
   await mv('a used-up arrow line keeps its place in a full hunt bag', 'used_up', 'b.session_id = v_s.id and b.qty_left = 0', 'b.session_id = v_s.id and b.qty_left < 0');

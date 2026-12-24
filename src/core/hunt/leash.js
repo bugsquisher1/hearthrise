@@ -62,7 +62,7 @@ export function holderOutside(inst, pocket) {
  * AN ADD: a monster a boss's line brought into his pocket for the fight (pull-cycle.js spawnAdds, boss-phases.js), not one of
  * the pack it spawned with. It is placed with NO HOME, the tile a reset walks a monster back to: every monster spawnPack places
  * has one. Only a pocket that names `adds` (hunt-grounds.js), or stands a monster whose attack calls (foe-attacks.js CALLERS), can hold one, so a world built without homes elsewhere is never
- * read as a wave. The engine's one test of an add: the guard reads it (boss-phases.js guardPmOf) and so does the reset below.
+ * read as a wave. The engine's one test of an add: the guard reads it (boss-guard.js guardPmOf) and so does the reset below.
  */
 export function isAdd(inst, u) {
   const p = Number.isInteger(u.pocket) && inst.ground ? inst.ground.pockets[u.pocket] : null;

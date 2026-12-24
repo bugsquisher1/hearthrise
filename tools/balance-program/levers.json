@@ -6969,7 +6969,7 @@
       "table": "src/data/monster-spells.js MONSTER_SPELLS",
       "rows": 58,
       "carrying": 45,
-      "distinct": 20,
+      "distinct": 19,
       "low": 400,
       "high": 10000
      },
@@ -20950,7 +20950,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 148
+   "typed": 147
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",

@@ -2821,6 +2821,13 @@ jobs:
         background: true
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/balance-readings.mjs
+      - name: Balance readings - which kept measurements are out of date (a warning), and none without a date
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/balance-readings.mjs
+          node tools/mutant-gate.mjs node tests/balance-readings.mjs --selftest
       # tests/boot-path-heavy.mjs
       - name: Boot path - the hunt summary, the Tally, Storage and the hunting grounds' maps load on need, never with the town
         if: ${{ !cancelled() }}
@@ -3134,6 +3141,13 @@ jobs:
         run: |
           node tests/market-read-wait.mjs
           node tools/mutant-gate.mjs node tests/market-read-wait.mjs --mutate
+      # tests/merge-records.mjs
+      - name: Records merge by themselves - two branches' lines are both kept, and a security entry stands once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/merge-records.mjs
+          node tools/mutant-gate.mjs node tests/merge-records.mjs --selftest
       # tests/mounts-draw.mjs
       - name: Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
         if: ${{ !cancelled() }}

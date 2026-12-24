@@ -77,8 +77,11 @@ A party on starting bars, then with its Counters set. XP an hour a hero on Stead
 |---|---|---|---|---|---|
 | Rook, the Glade, Level 26 | Moss Dressing (Rend), Dipped Arrows (Clear Spring), The Whistle (Siege Bolt) | 58,595 | 57,915 | 59,600 | 49,017, 49,617 |
 | Coppercap, the Warrens, Level 42 | Slag Crust (Crack Plate), Polished Cauldron (Fireball or Hailfall), Slag Pour (Siege Bolt) | 120,333 | 116,133 | 121,005 | 109,924, 108,066 |
-| Hask, the Muster Barrows, Level 72 | Behind the File (Hunter's Mark), Hask's Price (Clear Spring), Officer's Cut (Parry) | 282,670 | 276,403 | 296,930 | 307,578, 288,931 |
+| Hask, the Muster Barrows, Level 72 (measured again on v0.3.49's math) | Behind the File (Hunter's Mark), Hask's Price (Clear Spring), Officer's Cut (Parry) | 389,276 | 384,911 | 419,421 | 445,541, 437,905 |
 | Smolder, the Charwood, Level 146 | White Heat (Frost Lance or Ember Dart), Turf Slam (Stand Fast), Drawn Breath (Siege Bolt) | 665,232 | 634,756 | 656,052 | 518,308, 525,648 |
+
+**Again on v0.3.49's combat math and skill rule (2026-12-24).** Hask cost 14% on starting bars, his cut and his curse made parties fall back, so both are halved: Officer's Cut 3,000 to 1,500, Hask's Price 10% more damage and 25% less healing. Rook (75,560 today, 76,147 starting bars, 75,366 set), Coppercap (185,969, 178,656, 186,935) and Smolder (841,424, 823,821, 844,355) are unchanged. The called Coppercap at Level 38 is won at least as often as today (12 tries).
+Krell at Levels 85, 90 and 98, 10 tries each, all won with and without his attacks: Chain Scythe, Crossbow and Grimoire 242, 220 and 204 s today, 236, 210 and 198 s set; no Counters 296, 262 and 244 s today, 304, 262 and 248 s with his attacks.
 
 **Krell, his Hall, Level 98** (6 tries a row, all won): 220 s today; 238 s with none of his Counters; with a Chain Scythe, Crossbow and Grimoire 160 s on starting bars and 148 s set.
 

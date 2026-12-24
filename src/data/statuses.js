@@ -376,7 +376,7 @@ export const STATUSES = Object.freeze({
   polished_cauldron: Object.freeze({ id: 'polished_cauldron', name: 'Polished Cauldron', key: 'mirror', hidden: true, counter: 'fireball', durationMs: 8000, maxStacks: 1, mirrors: 'frost' }),
   white_heat: Object.freeze({ id: 'white_heat', name: 'White Heat', key: 'mirror', hidden: true, counter: 'frost_lance', durationMs: 8000, maxStacks: 1, mirrors: 'ember' }),
   hasks_price: Object.freeze({ id: 'hasks_price', name: "Hask's Price", key: 'foe_curse', hidden: true, counter: 'clear_spring', durationMs: 12000, maxStacks: 1,
-    takenPm: 200, healCutPm: Object.freeze({ hero: 500, monster: 500 }) }),
+    takenPm: 100, healCutPm: Object.freeze({ hero: 250, monster: 250 }) }),
   choking: Object.freeze({ id: 'choking', name: 'Choking', key: 'foe_choke', hidden: true, counter: 'siege_bolt', durationMs: 8000, maxStacks: 1, dealtPm: -350 }),
   colors_raised: Object.freeze({ id: 'colors_raised', name: 'Raise the Colors', key: 'foe_colors', hidden: true, counter: 'unwrite', durationMs: 12000, maxStacks: 1, dealtPm: 300 }),
 });

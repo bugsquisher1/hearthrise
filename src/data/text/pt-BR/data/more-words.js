@@ -573,7 +573,7 @@ export const MORE_WORDS = {
   'Raises its own damage': 'Aumenta o próprio dano',
   'Heavy Fire damage to the whole party': 'Dano de Fogo pesado no grupo inteiro',
   'Cannot be hit, then strikes from behind': 'Não pode ser atingido, depois ataca pelas costas',
-  'Halves healing and raises damage taken': 'Reduz a cura à metade e aumenta o dano sofrido',
+  'Reduces healing and raises damage taken': 'Reduz a cura e aumenta o dano sofrido',
   'Heavy damage to the most wounded hero': 'Dano pesado no herói mais ferido',
   'Offensive': 'Ofensiva',
   'Balanced': 'Equilibrada',

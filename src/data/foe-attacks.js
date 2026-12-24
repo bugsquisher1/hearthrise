@@ -33,7 +33,7 @@ export const FOE_ATTACK_SPELLS = Object.freeze({
   /* ── Captain Hask, the Muster Barrows: protect the weakest ── */
   behind_the_file: row({ n: 'Behind the File', shape: 'strike', aim: 'back', range: 6, windupMs: 5000, cdMs: 25000, hitPm: 2500, hides: true, counter: 'hunters_mark' }),
   hasks_price: row({ n: "Hask's Price", shape: 'group', range: 6, windupMs: 1200, cdMs: 24000, lays: 'hasks_price', counter: 'clear_spring' }),
-  officers_cut: row({ n: "Officer's Cut", shape: 'strike', aim: 'weak', range: 6, windupMs: 2000, cdMs: 14000, hitPm: 3000, counter: 'parry' }),
+  officers_cut: row({ n: "Officer's Cut", shape: 'strike', aim: 'weak', range: 6, windupMs: 2000, cdMs: 14000, hitPm: 1500, counter: 'parry' }),
   /* ── Smolder, the Charwood: he burns and he smothers ── */
   white_heat: row({ n: 'White Heat', shape: 'self', range: 6, windupMs: 1200, cdMs: 22000, lays: 'white_heat', tickPm: 900, counter: 'frost_lance' }),
   turf_slam: row({ n: 'Turf Slam', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 3500, bracePm: 250, counter: 'stand_fast' }),
@@ -70,7 +70,7 @@ export const FOE_ATTACKS = Object.freeze({
   ]),
   captain_hask: Object.freeze([
     attack('behind_the_file', 'Cannot be hit, then strikes from behind', { risk: 'careful' }),
-    attack('hasks_price', 'Halves healing and raises damage taken', { risk: 'steady' }),
+    attack('hasks_price', 'Reduces healing and raises damage taken', { risk: 'steady' }),
     attack('officers_cut', 'Heavy damage to the most wounded hero', { risk: 'bold' }),
   ]),
   smolder: Object.freeze([

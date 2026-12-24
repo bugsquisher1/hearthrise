@@ -532,7 +532,7 @@ cases.weakest = (M) => {
 cases.leaves = (M) => {
   const party = () => [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger', { target: 10 })];
   const a = duel(M, 'captain_hask', 'hasks_price', party(), { steps: 14 }), h = a.inst.world.units[1];
-  if (M.heal.healTaken(h, 100) !== 50 || M.fx.effectPm(h, 'takenPm') !== 200 || of(a.sc, 'dmg', (e) => e.ability === 'hasks_price').length) return 'the Price left ' + JSON.stringify(h.statuses);
+  if (M.heal.healTaken(h, 100) !== 75 || M.fx.effectPm(h, 'takenPm') !== 100 || of(a.sc, 'dmg', (e) => e.ability === 'hasks_price').length) return 'the Price left ' + JSON.stringify(h.statuses);
   if (!M.foe.counterLifts(a.inst, a.sc, h, 'clear_spring') || M.heal.healTaken(h, 100) !== 100) return 'the Counter did not lift the Price';
   const b = duel(M, 'smolder', 'drawn_breath', party(), { steps: 42 });
   if (M.fx.effectPm(b.inst.world.units[1], 'dealtPm') !== M.ST.STATUSES.choking.dealtPm || of(b.sc, 'dmg', (e) => e.ability === 'drawn_breath').length !== 2) return 'the Breath left ' + JSON.stringify(b.inst.world.units[1].statuses);

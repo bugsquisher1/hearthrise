@@ -370,12 +370,12 @@ export function supplyCells(cs, hunt) {
   const s = onGround(set, cs, hunt), carried = carriedOf(cs) || [], inBag = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
   const out = { food: null, drink: null, ammo: null, rune: null };
   const sold = (st, each) => (st ? { id: st.id, name: st.name, price: useAt(st), each } : null);
-  for (const sl of s.slots) {
+  for (const [i, sl] of s.slots.entries()) {
     const p = slotSupply(sl, s, carried), was = p && out[p.kind];
     if (!p || (was && was.own)) continue;
     const own = p.own && p.own.n > 0 ? { id: p.own.id, name: p.own.name || itemNameFor(p.own.id, p.own.n), n: p.own.n, stored: p.kind === 'rune' || huntBagOf(cs) ? 0 : Math.max(0, p.own.n - inBag(p.own.id)), free: false } : null;
     const store = sold(p.store, p.kind === 'rune' ? A_CAST : 'each');
-    out[p.kind] = { own, store: store || (was && was.store) || null };
+    out[p.kind] = { own, store: store || (was && was.store) || null, at: own || !was ? i : was.at };   // `at`: the slot it stands in, for the press that changes it
   }
   if (s.role && shootsItem(s.role, { slot: 'ammo', reqSkill: 'ranged' })) {
     const { steps } = shotPlan(s, (equipmentOf(cs) || {}).ammo || null, carried, skillsOf(cs)), own = steps.find((x) => x.n > 0), from = steps.find((x) => x.store);

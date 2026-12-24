@@ -66,6 +66,7 @@
 //   HU-31 the party's two lines in Completion Settings (owner 2026-12-24: one of four hunted on alone, "shouldn't there be a setting for him to leave also"): both named,
 //         whole, with the server's answer, and Everyone Returns after a death or a full bag sends its one verb
 //   HU-32 a line of Needs Attention with two presses or more keeps its words' width, no press over them (2026-12-24: one word a line, the presses across it)
+//   HU-33 Preparation's Food, Drink and Blessing are presses: each opens where it is changed, the food on its own slot (2026-12-24: they answered no press)
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -937,6 +938,23 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-32', it);
     }
+    if (runs('HU-33')) {
+      const it = await show(SIZES[0], { bars: true, each: (e) => { e.blessings = { tiers: [{ tier: 1, permille: 500, price: 0, held: false }], permille: 0, free_until: 30 }; } }), { page } = it, up = (id) => wait(page, (k) => !!document.querySelector('[data-hs-win="' + k + '"]:not(.is-leaving)'), id, 8000);
+      const cell = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]'); await page.waitForTimeout(300); await page.click(W + '.hp-row:first-child .hp-cell[data-k="' + k + '"]', { timeout: 4000 }).catch((e) => fails.push('HU-33 ' + k + ': ' + e.message.split('\n')[0])); };
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-33 CONTROL: the window did not open');
+      else {
+        await cell('food');
+        const opened = await up('configure-action') && await wait(page, () => /Food and Drink/i.test((document.querySelector('[data-hs-win="configure-action"] [aria-selected="true"]') || {}).textContent || ''), null, 8000);
+        await shot(page, 'hunts-iron-food-pressed');
+        if (!opened) fails.push('HU-33 a press on the Food opens ' + await page.evaluate(() => [...document.querySelectorAll('[data-hs-win]')].map((e) => e.getAttribute('data-hs-win') + ' ' + ((e.querySelector('[aria-selected="true"]') || {}).textContent || '')).join()));
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+        if (!(await page.$(W + '.hw-hunts'))) await openWin(page, 'h', 'hunts');
+        await cell('bless');
+        if (!(await up('shop')) || !(await wait(page, () => /Blessings/.test(document.querySelector('[data-hs-win="shop"]').textContent), null, 8000))) fails.push('HU-33 a press on the Blessing does not open the Shop\'s Blessings');
+      }
+      await done('HU-33', it);
+    }
     if (runs('HU-23')) {
       const odds = [];
       for (const events of [false, true]) {
@@ -1035,6 +1053,8 @@ const MUTANTS = [
   ['HU-29 a window draws its own bar', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { overflow-x: hidden;', '.is-iron .hw-hd-page { scrollbar-width: thin; overflow-x: hidden;'],
   ['HU-29 what a hero does after the hunt waits under the scroll', 'src/shell/windows/hunt-iron-page.js', "pane('prepare', prepHtml(afterHtml())", "pane('prepare', prepHtml() + afterHtml()"],
   ['HU-32 the presses stand beside the words', 'src/styles/hunts-iron.css', 'grid-area: 3 / 1 / auto / span 2; display: flex;', 'display: flex;'],
+  ['HU-33 a cell answers no press', 'src/shell/windows/hunts.js', "if (action === 'prep-cell') {", "if (action === 'prep-cell-off') {"],
+  ['HU-33 the food opens the tab last used', 'src/shell/windows/hunt-iron-prep.js', "openSlot(to, Number(at), k === 'shot' ? 'spells' : 'food');", "openSlot(to, 19, 'spells');"],
   ['HU-31 the party\'s two lines are not on the page', 'src/shell/windows/hunt-after-pane.js', 'const p = v.road ? partyMembershipOf(ctx.character) : null,', 'const p = null,'],
   ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, false);'],

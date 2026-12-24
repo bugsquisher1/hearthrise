@@ -153,6 +153,29 @@ async function farmRules(open, fails) {
   await ctx.close();
 }
 
+/* A FIELD NEVER PLANTED (playtest 2026-12-24: 8 Turnip Seeds, two bare plots and "Nothing to Tend"): the seeds held are picked, no Previous Crop stands, one press plants */
+const bare = (e) => {
+  account(e);
+  e.farm_land = { cap: 2, plot_level: 1, upgrade: null, plots: [] };
+  e.farm_tend = { harvest: [], plant: [], water: [], empty: [0, 1].map((i) => ({ i, why: 'unplanted' })), seeds: [], gold: 0,
+    choices: [{ crop: 'carrot', plant: 2, water: 0, bag: 0, storage: 0, buy: 2, gold: 120, empty: [], price: 60 }, { crop: 'turnip', plant: 2, water: 0, bag: 8, storage: 0, buy: 0, gold: 0, empty: [], price: 20 }] };
+};
+async function firstCropRule(open, fails) {
+  const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: bare });
+  if (!up || !(await show(page, 'farm'))) fails.push('TI-2 CONTROL: the bare Farm did not open');
+  else {
+    s.answer = { hr_farm_tend: () => ({ ok: false, error: 'busy' }) };
+    const picks = await page.$$eval(w('farm') + '[data-hs-act="tendpick"]', (l) => l.map((b) => b.getAttribute('data-crop') + ' ' + b.getAttribute('aria-pressed')));
+    if (picks.join() !== 'carrot false,turnip true') fails.push('TI-2 a field never planted offers ' + JSON.stringify(picks));
+    await act(page, 'farm', 'tend');
+    await page.waitForTimeout(400);
+    const sent = s.calls.filter((c) => c.name === 'hr_farm_tend').map((c) => [c.body.p_crop, c.body.p_gold].join());
+    if (sent.join('|') !== 'turnip,0') fails.push('TI-2 the first Tend sent ' + JSON.stringify(sent));
+  }
+  if (errors.length) fails.push('TI-2 console errors on a bare field: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 async function houseRules(open, fails) {
   {
     const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account });
@@ -319,7 +342,7 @@ async function liveFacts(open, fails) {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('TI-1')) await looks(open, shot, fails);
-    if (runs('TI-2')) await farmRules(open, fails);
+    if (runs('TI-2')) { await farmRules(open, fails); await firstCropRule(open, fails); }
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
     if (runs('TI-6')) await switchOff(open, fails);
@@ -366,6 +389,7 @@ async function trophyRules(open, shot, fails) {
 const MUTANTS = [
   ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
+  ['TI-2 a field never planted picks nothing', 'src/shell/windows/farm-iron.js', 'if (!sc.tendCrop) sc.tendCrop = (firstCrop(', 'if (false) sc.tendCrop = (firstCrop('],
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
   ['TI-3 a long source runs out of its tip', 'src/styles/iron.css', '> :last-child { min-width: 0; white-space: normal; text-align: right; }', '> :last-child { text-align: right; }'],

@@ -275,6 +275,9 @@ async function checks(overrides, shots, opts) {
         if (viewport.width === 2560 && r.win.w < 2000) fails.push('HU-1 the window is ' + r.win.w + ' px wide' + size);
         if (!(await seen(page, '.hf-pen'))) fails.push('HU-3 what a death takes is not under Bold on ' + tab + size);
       }
+      /* on a ground never hunted, Bold's words say its Depths go past the 20 the bar beside them runs through (playtest 2026-12-24) */
+      const told = await page.evaluate((w) => { const e = document.querySelector(w + '.hd-intro'); return e.textContent; }, W);
+      if (!/Bold Risk can go past them|return at Depth/.test(told)) fails.push('HU-3 Bold\'s bar runs past Depth 20 and its words end there' + size + ': ' + told.slice(0, 120));
       for (const { region } of HUNT_CHART) {
         await page.click(W + '.hmap-tab[data-region="' + region + '"]');
         await page.waitForTimeout(500);
@@ -968,6 +971,7 @@ const MUTANTS = [
   ['HU-26 the presses before the first is sent are lost', 'src/shell/windows/company-pane.js', "{ sc.saving[key] = to; repaint(); return; }", 'return;'],
   ['HU-26 the Bold plate says the same at every Depth Limit', 'src/shell/windows/company-pane.js', "t(hot ? 'depth.higher_risk' : 'depth.death_possible')", "t('depth.death_possible')"],
   ['HU-26 the bar stops at Depth 20', 'src/shell/windows/depth-bits.js', '  return { of, levels,', '  return { of: DEPTHS, levels,'],
+  ['HU-3 Bold is told of 20 Depths', 'src/shell/windows/hunts-depth.js', "f.of > DEPTHS ? 'depth.intro_bold' : 'depth.intro'", "'depth.intro'"],
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, true);'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-19 the Risk\'s answer runs down over the plates and the press', 'src/styles/hunts-iron.css', 'bottom: auto; border: 0; box-shadow: none; ', ''],

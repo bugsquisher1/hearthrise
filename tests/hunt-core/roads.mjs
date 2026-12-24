@@ -250,10 +250,23 @@ const cases = {
     if (M.TR.rowFor(u, 'stand_fast').cdMs !== Math.round(M.AD.ABILITIES.stand_fast.cdMs * 0.8)) return 'Stand Fast waits ' + M.TR.rowFor(u, 'stand_fast').cdMs;
     if (M.TR.rowFor(u, 'power_strike').cdMs !== M.AD.ABILITIES.power_strike.cdMs) return 'an ability that is no Counter waits less';
     if (u.maxHp !== 1100) return 'Thick Oak makes 1000 Health ' + u.maxHp;
-    /* LIGHT HARNESS costs 15% of maximum Health: twice over, as every boundary writes it again, and the Health above it goes */
-    const v = hero(M), low = hero(M, { hp: 300 }), cost = rows(M, [build(M, 'sword', { crosswind: 12 })])[0];
-    for (const x of [v, v, low]) M.RR.syncRoads(x, cost, 1000);
-    if (v.maxHp !== 850 || v.hp !== 850) return 'Light Harness leaves 1000 Health at ' + v.hp + ' of ' + v.maxHp + ', not 850 of 850';
+    if (u.hp !== 1100) return 'a hero at full Health starts the hunt at ' + u.hp + ' of 1100';
+    const hurt = hero(M, { hp: 400 });
+    M.RR.syncRoads(hurt, r, 1000);
+    if (hurt.hp !== 400 || hurt.maxHp !== 1100) return 'a hurt hero should keep its 400 Health of 1100, not ' + hurt.hp + ' of ' + hurt.maxHp;
+    /* the next settle keeps a wound: 1050 of 1100 is over the maximum without Talents, and is not full */
+    hurt.hp = 1050;
+    M.RR.syncRoads(hurt, r, 1000);
+    if (hurt.hp !== 1050) return 'a settle healed a hurt hero from 1050 to ' + hurt.hp;
+    /* Light Harness costs 15% of maximum Health, and still does once syncUnit wrote the maximum without Talents again */
+    const light = hero(M), v = rows(M, [build(M, 'sword', { crosswind: 12 })])[0];
+    for (let i = 0; i < 2; i++) {
+      light.maxHp = 1000;
+      M.RR.syncRoads(light, v, 1000);
+      if (light.maxHp !== 850 || light.hp !== 850) return 'Light Harness leaves ' + light.hp + ' of ' + light.maxHp + ' Health, not 850';
+    }
+    const low = hero(M, { hp: 300 });
+    M.RR.syncRoads(low, v, 1000);
     if (low.maxHp !== 850 || low.hp !== 300) return 'Light Harness leaves a hero on 300 Health at ' + low.hp + ' of ' + low.maxHp;
     M.RR.syncRoads(u, null, 1000);
     return u.roads === undefined ? null : 'a hero whose Talents are gone keeps them';
@@ -302,7 +315,8 @@ const mutants = [
   { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: heldMult(int(c.guardedPm))', 'party: 1']] },
   { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, '.filter((a) => a.counter)', '']] },
-  { name: 'a Vow never costs its Health', case: 'counters-and-health', edits: [[RR, 'r.hp < 0 ? top : Math.max(u.maxHp, top)', 'Math.max(u.maxHp, top)']] },
+  { name: 'a Vow that costs Health costs none', case: 'counters-and-health', edits: [[RR, 'u.maxHp = r.hp > 0 ? Math.max(u.maxHp, max) : max;', 'u.maxHp = Math.max(u.maxHp, max);']] },
+  { name: 'a hunt starts short of the Health Talents give', case: 'counters-and-health', edits: [[RR, 'if (full || u.hp > u.maxHp) u.hp = u.maxHp;', '']] },
   { name: 'the older chain reads no Talent', case: 'the-older-chain-lands-them', edits: [[DM, 'const k = roadsOff(inst, source, target, cc);', 'const k = 1;']] },
   { name: 'the party is read once a window', case: 'a-real-hunt-both-ways', edits: [[SIM, '    if (world) syncParty(world, members);\n    // (2)', '    // (2)']] },
 ];

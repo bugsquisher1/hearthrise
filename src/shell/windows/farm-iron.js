@@ -25,7 +25,7 @@ import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { targetOf } from '../goto.js';
-import { billOf, cropMakes, emptyRows } from './farm-tend.js';
+import { billOf, cropMakes, emptyRows, ownCrop } from './farm-tend.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { BED, fieldPlan, fieldCanvas, bedCanvas } from './town-iron/field.js';
 import { pxCss } from './town-iron/strip.js';
@@ -120,10 +120,19 @@ function nextRow(st) {
   return best ? IK.row(t('estate.next_harvest'), t('estate.next_harvest_in', { crop: cropName(best.crop), time: time(best.ms) })) : '';
 }
 
+/* A FIELD NEVER PLANTED HAS NO PREVIOUS CROP (playtest 2026-12-24: a new hero with 8 Turnip Seeds and two bare plots read "Nothing to Tend"): the crop
+   it holds the most seeds of is picked, one whose bill costs nothing, and never over the player's own pick */
+export function firstCrop(all) {
+  if (!all || ownCrop(all)) return null;
+  const free = [...all.choices.values()].filter((c) => CROPS[c.crop] && c.plant > 0 && c.gold === 0);
+  return free.reduce((a, c) => (!a || c.bag + c.storage > a.bag + a.storage ? c : a), null);
+}
+
 function pickRow(ctx, st, sc, b) {
   const crops = b ? [...b.all.choices.keys()].filter((c) => CROPS[c]) : [];
   if (!crops.length) return '';
-  return '<div class="ti-crops" role="group" aria-label="' + esc(t('farm.tend_pick')) + '"><button type="button" class="hh-seg" data-hs-act="tendpick" data-crop="" aria-pressed="' + !sc.tendCrop + '">' + esc(t('estate.previous')) + '</button>'
+  return '<div class="ti-crops" role="group" aria-label="' + esc(t('farm.tend_pick')) + '">'
+    + (ownCrop(b.all) ? '<button type="button" class="hh-seg" data-hs-act="tendpick" data-crop="" aria-pressed="' + !sc.tendCrop + '">' + esc(t('estate.previous')) + '</button>' : '')
     + crops.map((c) => { const n = st.seeds.get(CROPS[c].seed) || 0;
       return '<button type="button" class="ik-sock v0' + (sc.tendCrop === c ? ' is-sel' : '') + '" data-hs-act="tendpick" data-crop="' + esc(c) + '" aria-pressed="' + (sc.tendCrop === c) + '" aria-label="' + esc(cropName(c)) + '">'
         + itemIconHtml(ctx.glyphs, CROPS[c].prod) + '<span class="ik-q' + (n ? '' : ' is-none') + '">' + esc(whole(n)) + '</span></button>'; }).join('') + '</div>';
@@ -140,6 +149,7 @@ function soilHtml(st, sc) {
 const opens = (up) => unlockedCrops(up.level).filter((c) => requiredPlotLevel(c) === up.level).map(cropName).join(', ');
 
 function tendPanel(ctx, st, sc) {
+  if (!sc.tendCrop) sc.tendCrop = (firstCrop((billOf(st.cs, sc) || {}).all) || { crop: null }).crop;
   const b = billOf(st.cs, sc), bill = readBill(st, b), pick = sc.tendCrop && CROPS[sc.tendCrop] ? sc.tendCrop : null, next = nextRow(st);
   let pan = IK.sec(t('estate.tend')) + pickRow(ctx, st, sc, b);
   if (pick) pan += IK.row(t('estate.growth'), t('estate.hours', { hours: CROPS[pick].hours })) + IK.row(t('estate.yield_plot'), t('estate.yield', { crop: cropName(pick), range: range(...yieldOf(pick)) }))

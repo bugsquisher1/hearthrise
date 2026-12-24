@@ -4951,7 +4951,8 @@ const DB_ARMS = {
   }),
   TALLY: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const { sid, from } = await hunter(db, M, { ...STRONG });
+    /* it enters hurt, so it eats: a hero in town stands at its whole Health, its Talents' share in it (2260-town-health-talents.sql) */
+    const { sid, from } = await hunter(db, M, { ...STRONG, hp: 100 });
     await run(db, M, from, ticksOf(90000, SPAN_MS));
     const t = await one(db, `select to_jsonb(t) from public.hunt_session_tally t where session_id = $1`, [sid]);
     const l = await one(db, `select jsonb_build_object(
@@ -4999,7 +5000,7 @@ const DB_ARMS = {
   REPORT: async (db, M) => {
     const problems = [];
     const DYING = { ...DOOMED, hp: 60 };
-    for (const [who, fx] of [['the dying hero', DYING], ['the eating hero', STRONG]]) {
+    for (const [who, fx] of [['the dying hero', DYING], ['the eating hero', { ...STRONG, hp: 100 }]]) {
       const { a, b } = await compareRuns(db, M, fx, ticksOf(90000, SPAN_MS), attendedCuts);
       const ra = a[0].tally && a[0].tally.report, rb = b[0].tally && b[0].tally.report;
       if (!ra || !Object.keys(ra).length) { problems.push(`${who}: CONTROL: no report was written (${JSON.stringify(a[0].tally).slice(0, 200)})`); continue; }

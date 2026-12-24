@@ -57,10 +57,14 @@ export function planStands(st, plan) {
   return plan.list.length <= piecesOf(st.cs).sellLeft && plan.list.every((p) => now.get(p.id) === p.sell);
 }
 
-/** "3 stacks, 5 Rares", either alone, or one Rare by its name. */
+/* a Signature or a Very Rare is never counted as a Rare: "2 Rares" sold a Signature for 27,154 gp unseen (playtest 2026-12-24) */
+const KINDS = Object.freeze([['signature', 'bag.signatures_n'], ['very_rare', 'bag.very_rares_n'], ['rare', 'bag.rares_n']]);
+const kindOf = (p) => (p.rarity === 'signature' || p.signature ? 'signature' : p.rarity === 'very_rare' ? 'very_rare' : 'rare');
+
+/** "3 stacks, 1 Signature, 5 Rares", the best first, or one piece by its name. */
 export function pickWords(stacks, pieces) {
   if (!stacks && pieces.length === 1) return pieceName(pieces[0]);
-  return [stacks ? t(stacks === 1 ? 'bag.stacks_one' : 'satchel.stacks', { n: stacks }) : '', pieces.length ? t('bag.rares_n', { count: pieces.length }) : ''].filter(Boolean).join(', ');
+  return [stacks ? t(stacks === 1 ? 'bag.stacks_one' : 'satchel.stacks', { n: stacks }) : '', ...KINDS.map(([k, key]) => { const count = pieces.filter((p) => kindOf(p) === k).length; return count ? t(key, { count }) : ''; })].filter(Boolean).join(', ');
 }
 
 async function putRares(st, part, chest) {

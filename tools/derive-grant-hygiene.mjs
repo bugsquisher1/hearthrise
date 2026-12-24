@@ -643,6 +643,11 @@ export const PATCHES = [
     -- stores the checked summary for the Game Master page and nothing else.
     'hr_bug_digest_take(bigint)',
     'hr_bug_digest_put(bigint,text,bigint,jsonb)',
+    -- (2200-death-why.sql) SELF-VALIDATING: a death only in the VERIFIED
+    -- account's own hunt. The first claims its one try and counts it against
+    -- that player's day; the second keeps two short lines on that try, once.
+    'hr_death_ask(uuid,uuid,text)',
+    'hr_death_save(uuid,text,jsonb)',
 `,
     where: 'after',
   },

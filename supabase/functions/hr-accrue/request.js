@@ -165,7 +165,9 @@ export const VERBS = Object.freeze(
     'company_wear',
     /* TEST A TALENT BUILD (./talent-test.js; 1565-talent-test.sql). The wire carries `draft` (readDraft: talents by node id) and NOTHING ELSE:
        the hero, its company, its ground and every number are the server's. A read: nothing is spent, saved or paid. */
-    'talent_test']);
+    'talent_test',
+    /* WHY A HERO DIED (./death-why.js; 2200-death-why.sql). The wire carries `why` (readWhy: a hunt session's id and a language) and NOTHING ELSE. */
+    'death_why']);
 export const DEFAULT_VERB = 'accrue';
 
 /* THE BODY CAP (Security, reopen review 2026-10-19). A player intent is read through the ONE bounded
@@ -267,7 +269,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
     which is the direction that matters. */
 export const INTENT_KEYS = Object.freeze(
   ['slot', 'verb', 'intentId', 'activity', 'offer', 'item', 'qty',
-    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown', 'draft'],
+    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown', 'draft', 'why'],
 );
 
 /** The `market` object's own vocabulary (readMarket), exported so a test reads it instead of restating it. */
@@ -367,6 +369,7 @@ export function parseIntent(body) {
   out.confirm = readConfirm(body);
   out.shown = readShown(body);
   out.draft = readDraft(body);
+  out.why = readWhy(body);
   return out;
 }
 
@@ -391,6 +394,14 @@ export function readHave(body) {
 
 /** A Talent row's id ('gatehouse', 'health'), and a pick's ('gatehouse.c1'). */
 export const TALENT_ID_RE = /^[a-z][a-z_]{0,31}(?:\.c[12])?$/;
+/** THE HUNT A PLAYER ASKS ABOUT (./death-why.js): `why: { session, lang }`, or null. hr_death_ask answers only for the caller's own hunt. */
+export const WHY_LANGS = Object.freeze(['en', 'pt-BR', 'pl-PL']);
+export function readWhy(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.prototype.hasOwnProperty.call(body, 'why')) return null;
+  const session = ownString(body.why, 'session'), lang = ownString(body.why, 'lang');
+  return session !== null && UUID_RE.test(session) && WHY_LANGS.includes(lang) ? { session, lang } : null;
+}
+
 /**
  * A TALENT BUILD TO TEST (./talent-test.js): `draft: { weapon, build: { steps, picks, both, bonus }, hearth, favored }`, src/core/roads.js's
  * shape. Whole-object: one unreadable entry and the draft is null. Shape only: hr_talent_test_read judges it against the rows and the hero's

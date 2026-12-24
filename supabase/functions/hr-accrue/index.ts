@@ -93,6 +93,7 @@ import { runTrophyClaim } from './trophy-claim.js';
 import { runCompanyWear } from './company-wear.js';
 import { runSheet } from './character-sheet.js';
 import { runTalentTest } from './talent-test.js';
+import { runDeathWhy } from './death-why.js';
 import { runEquip } from './equip.js';
 import { runEat } from './eat.js';
 import {
@@ -615,6 +616,13 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         slot,
         draft: intent.draft,
       });
+      return await reply(out.body, out.status);
+    }
+
+    /* ── "WHY DID WE DIE?" IN CLAUDE'S WORDS (./death-why.js) ──────────────
+       A hunt session's id and a language. The facts are the server's; the answer is two lines or none, and nothing of the hero moves. */
+    if (intent.verb === 'death_why') {
+      const out = await runDeathWhy({ exec, user, why: intent.why });   // the VERIFIED subject, never a body field
       return await reply(out.body, out.status);
     }
 

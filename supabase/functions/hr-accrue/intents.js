@@ -562,6 +562,9 @@ export const INTENT_REGISTRY = Object.freeze({
   /* TEST A TALENT BUILD (./talent-test.js) — a READ. `talent_test` is NOT an hr_rate_gate bucket (as `market_read`): hr_talent_test_read spends its
      own counters, 6 a minute and 60 an hour an account, before anything else is read. No key: a repeat plays the same fights. */
   talent_test: Object.freeze({ bucket: 'talent_test', needsKey: false, collectsFirst: false }),
+  /* WHY A HERO DIED, IN TWO LINES (./death-why.js) — a READ of one hunt. Not an hr_rate_gate bucket either: hr_death_ask spends its own counter, 10 a minute
+     an account. No key: the death's one try is claimed by its own row, so a repeat answers the kept lines. */
+  death_why: Object.freeze({ bucket: 'death_why', needsKey: false, collectsFirst: false }),
   /* ── THE WEIGHHOUSE (market lane 2; ./market.js, 2027-01-12-market-account.sql) ──
      THE WRITES: `bucket: 'shop'`, the b355 ruling kept. Every market write spends
      ONE `shop` token at the edge before any database work (the boolean gate for a

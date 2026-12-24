@@ -733,6 +733,9 @@ const ALSO_LINTED = [
   /* WHAT A CLAUDE API CALL MAY COST (claude/project-thread-m03fem, 2026-12-24): link 32 of HR_GRANT_HYGIENE_CHAIN, four server-only tables and
      the engine's two doors: their revokes. */
   '2180-claude-spend.sql',
+  /* WHY A HERO DIED (claude/project-thread-aktsw0, 2026-12-24): a server-only table, a read and the engine's two
+     doors: their revokes. */
+  '2200-death-why.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1377,6 +1380,8 @@ const code = new Map([...sources].map(([f, sql]) => [f, stripComments(sql)]));
 // weakening the anon rule for everybody.)
 const CLIENT_CALLABLE = new Map([
   ['hr_load', ['authenticated']],
+  /* WHY A HERO DIED (2200-death-why.sql): a read of the caller's own hunt, on the hunt gate. */
+  ['hr_death_facts', ['authenticated']],
   /* THE GAME MASTER (2027-03-13-gm-tools.sql): each refuses everyone without the row only a migration writes. */
   ['hr_gm_online', ['authenticated']],
   ['hr_gm_hero', ['authenticated']],

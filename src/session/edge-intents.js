@@ -34,6 +34,7 @@
 // new verb or field is a reviewed edit there as well as here.
 // ════════════════════════════════════════════════════════════════════════
 
+import { LANGUAGE_PICK } from '../data/lang.js';
 import { refusalOf } from './refusal.js';
 
 export const EDGE_INTENTS = Object.freeze({
@@ -68,6 +69,8 @@ export const EDGE_INTENTS = Object.freeze({
   gm_stop: Object.freeze(['gm']),
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out, by slot; the server picks every piece. */
   company_wear: Object.freeze(['slots']),
+  /* "Why did we die?" (hr-accrue death-why.js): a hunt session's id and the language; two lines or none. */
+  death_why: Object.freeze(['why']),
 });
 
 /* The `market` object's subfields per verb (hr-accrue request.js readMarket); a browse's are all optional. */
@@ -128,6 +131,7 @@ const MARKET_SUB = Object.freeze({
 });
 
 const FIELD = Object.freeze({
+  why(v) { return v && UUID.test(String(v.session)) && LANGUAGE_PICK.values.includes(v.lang) ? { session: v.session, lang: v.lang } : null; },
   equip(v) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
     const keys = Object.keys(v);

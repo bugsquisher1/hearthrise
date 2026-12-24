@@ -52,6 +52,7 @@ export const EARLY = {
   cb_gold: 'Ouro',
   cb_rare: 'Equipamento Raro',
   cb_in_gear: 'Serve à função de um herói',
+  cb_favors: 'Prioridade para a função de {name}',
   cb_in_parts: 'Move Traços entre itens',
   cb_in_imbues: 'Para imbuir',
   cb_in_kits: 'Para temperar',

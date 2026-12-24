@@ -107,9 +107,10 @@ function outfit(ctx, st, sc, view, repaint) {
 }
 
 function actBuy(ctx, st, sc, view, action, el, repaint) {
-  const pick = (offer) => { view.pick = view.pick === offer ? null : offer; view.qty = 1; view.to = null; sc.ask = null; sc.msg = ''; repaint(); return true; }, mount = mountPicked(st.cs, view);
+  /* a hero's own upgrade under Party Upgrades is bought for that hero (`to`); a ware off the shelf for whoever the counter picks */
+  const pick = (offer, to) => { view.pick = view.pick === offer ? null : offer; view.qty = 1; view.to = to === null ? null : Number(to); sc.ask = null; sc.msg = ''; repaint(); return true; }, mount = mountPicked(st.cs, view);
   if (action === 'cat') { const shelves = el.closest('.sp-left').querySelector('.sp-case'); view.cat = el.getAttribute('data-cat'); repaint(); shelves.scrollTop = 0; return true; }
-  if (action === 'ware') return pick(el.getAttribute('data-offer'));
+  if (action === 'ware') return pick(el.getAttribute('data-offer'), el.getAttribute('data-slot'));
   if (mount && actMount(ctx, st, sc, mount, action, repaint)) return true;
   if (action === 'qty') { view.qty = Number(el.getAttribute('data-n')) || 1; repaint(); return true; }
   if (action === 'deliver') { view.to = Number(el.getAttribute('data-slot')); repaint(); return true; }

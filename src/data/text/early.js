@@ -58,6 +58,7 @@ export const EARLY_TEXT = Object.freeze({
   cb_gold: 'Gold',
   cb_rare: 'Rare Equipment',
   cb_in_gear: 'Matches a hero\'s combat role',
+  cb_favors: 'Favors {name}\'s Role',
   cb_in_parts: 'Moves Traits between items',
   cb_in_imbues: 'For imbuing',
   cb_in_kits: 'For tempering',

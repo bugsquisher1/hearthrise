@@ -35,7 +35,7 @@
 //   TP-5 A MOVED DEPTH STEP (S-207, 1631-piece-depth-hold.sql): the engine's own piece refused by steps the catalogue just moved is held for
 //        30 minutes, never counted, then counts and ends at six as before; once the edge reads the new steps the owed window lands.
 //
-// mutant-anchors: supabase/migrations/1071-trait-pieces.sql supabase/migrations/1631-piece-depth-hold.sql supabase/functions/hr-accrue/hunt-settle.js
+// mutant-anchors: supabase/migrations/1071-trait-pieces.sql supabase/migrations/2320-rare-rounds.sql supabase/migrations/1631-piece-depth-hold.sql supabase/functions/hr-accrue/hunt-settle.js
 // ci-step: db-replay-17 | Trait pieces - the worn projection and the settle's Trait roll, both paths, the bounds through the real commit (1071)
 // ci-run: node tools/gen-trait-pieces.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-trait-pieces.mjs --selftest
@@ -225,6 +225,19 @@ async function roll(boot, o = {}) {
       if (DR.kindOf(ITEMS[p.base]) !== DR.kindOf(ITEMS[worn])) { problems.push('TP-2 a hero in ' + worn + ' found a ' + p.slot + ' piece on ' + p.base + ', not its kind'); break; }
     }
     EVIDENCE.push('TP-2 bases by worn slot ' + JSON.stringify(Object.fromEntries(kinds)));
+    /* THE GROUND'S ROUND, BOTH PATHS (2320-rare-rounds.sql): the server counts each account's Rares there, a Very Rare not, and the engine reads
+       it back window to window: no account's Rare is in the slot of the one before it */
+    for (const [name, d, rows] of [['browser closed', closed.db, a], ['hunt viewed', viewed.db, b]]) {
+      const kept = new Map((await d.query('select user_id, n, last from public.rare_rounds where ground = $1', [MUSTER])).rows.map((x) => [x.user_id, x]));
+      const of = new Map();
+      for (const p of rows) if (p.rarity === 'rare') of.set(p.user_id, [...(of.get(p.user_id) || []), p]);
+      for (const [u, list] of of) {
+        const ids = list.sort((x, y) => Number(x.at_ms) - Number(y.at_ms)).map((p) => p.traits[0].id), k = kept.get(u);
+        if (!k || k.n !== ids.length || JSON.stringify(k.last) !== JSON.stringify(ids.slice(-12))) problems.push('TP-2 ' + name + ': the round holds ' + JSON.stringify(k) + ' for the Rares ' + ids.join());
+        if (list.some((p, i) => i > 0 && p.slot === list[i - 1].slot)) problems.push('TP-2 ' + name + ': a Rare in the slot of the one before it: ' + list.map((p) => p.slot).join());
+      }
+      EVIDENCE.push('TP-2 ' + name + ': rounds of ' + [...of.values()].map((x) => x.length).join('/') + ' Rares an account');
+    }
     const journal = (await closed.db.query(`select meta->>'piece' as piece from public.player_ledger where kind = 'trait' and intent = 'trait_piece'`)).rows.map((x) => x.piece).sort();
     if (JSON.stringify(journal) !== JSON.stringify(a.map((p) => p.id).sort())) problems.push('TP-2 the journal names ' + journal.length + ' pieces, the table holds ' + a.length);
     /* THE DROP IS NEWS, BOTH PATHS (1207-piece-drop-notice.sql; fast-forward round 3: a piece was told nowhere outside the summary): every piece
@@ -461,6 +474,8 @@ const MUTANTS = [
     find: "      if v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'", repl: "      if false and v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'", want: /^TP-2/, test: roll },
   { name: 'the read hands no pity', fn: 'public.hr_trait_drops_of(uuid,integer)',
     find: "'rare', coalesce((select misses from public.hero_pity where user_id = p_user and slot = p_slot and rarity = 'rare'), 0)", repl: "'rare', 0", want: /^TP-2/, test: roll },
+  { name: 'the read hands no round (rounds)', fn: 'public.hr_trait_drops_of(uuid,integer)', find: 'r.user_id = p_user and r.ground =', repl: 'false and r.ground =', want: /^TP-2 .*slot of the one before/, test: roll },
+  { name: 'the edge drops the round (rounds)', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '...(Object.keys(seen).length ? { seen } : {}),', '']], want: /^TP-2 .*slot of the one before/, test: roll },
   { name: 'the read hands no worn Traits', fn: 'public.hr_worn_traits_of(uuid,integer)',
     find: "if not public.hr_flag_on('trait_pieces') then return null; end if;", repl: 'return null;', want: /^TP-3/, test: worn },
   { name: 'the last Signature put on plays, not the first', fn: 'public.hr_worn_signature_of(uuid,integer)',

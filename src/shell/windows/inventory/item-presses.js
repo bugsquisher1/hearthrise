@@ -34,7 +34,8 @@ import { cookTarget } from './bury.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { carriesOver, rerolls } from './doll.js';
 import { friendsOf } from './piece-give.js';
-import { huntHold, skillWord } from './item-facts.js';
+import { huntHold, skillWord, wornName } from './item-facts.js';
+import { itemOf, ringsOf } from '../../item-verdicts.js';
 
 /** The heroes of friends the server says a Rare may be given to. */
 export const friendSeats = (st, p) => { const is = friendsOf(st.account); return p && p.give ? p.give.to.filter((x) => is(x.user)) : []; };
@@ -58,9 +59,9 @@ export function actsHtml(st, ctx, sub, o) {
   const needOff = o.tiny ? (label, reason) => reason : off;
 
   /* ── what the item is for ── */
-  const equipPress = (r, act, lit) => {
+  const equipPress = (r, act, lit, over = null) => {
     const h = huntHold(r, sub.id, sub.piece), label = h ? t('details.why_equip', { why: h.why }) : '';
-    btn(first, t('details.equip_on', { hero: r.hero.name }), act, h ? (h.town ? off(label, town) : off(t('controls.equip'), h.why)) : '', { 'data-hero': r.hero.slot }, lit);
+    btn(first, over ? t('details.replace', { item: wornName(over) }) : t('details.equip_on', { hero: r.hero.name }), act, h ? (h.town ? off(label, town) : off(t('controls.equip'), h.why)) : '', { 'data-hero': r.hero.slot, 'data-slot': over ? r.slot : null }, lit);
   };
   const { mine, rows } = o, best = bestOf(rows), other = best && best !== mine ? best : null;
   if (sub.slot) {
@@ -72,7 +73,10 @@ export function actsHtml(st, ctx, sub, o) {
     /* a Rare is the account's, so any hero may put it on; a stack is in one hero's bag, so it is given first */
     if (other && sub.piece) equipPress(other, 'it-equip', true);
     else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : out(other.hero.cs) ? off(t('details.give'), t('details.why_hunting', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
-    if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', mine === best || (!best && mine.verdict !== 'downgrade' && mine.verdict !== 'same'));
+    /* no finger free: a press for each ring worn, named, so a third never takes off the one just put on */
+    const rings = mine && !mine.need ? ringsOf(itemOf(sub.piece || sub.id), mine.hero) : [], lead = mine === best || (!best && mine && mine.verdict !== 'downgrade' && mine.verdict !== 'same');
+    if (rings.length) rings.forEach((x, i) => equipPress(Object.assign({}, mine, { slot: x.slot }), 'it-equip', lead && !i, x.worn));
+    else if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', lead);
     else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', needOff(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
       mine.need.req === 'level' ? t('details.why_level', { have: whole(mine.need.have) }) : t('details.why_skill', { skill: skillWord(mine.need.req), have: whole(mine.need.have) })));
   } else useOf(st, sub, (label, no, attrs, act = 'primary') => btn(first, label, act, no ? off(label, no) : '', attrs, true), town);
@@ -142,7 +146,7 @@ function rarePresses(st, sub, o, k) {
   sellPress(st, sub, o, k, false);
   market(st, k, { 'data-piece': p.id }, false);
   if (breaks(p)) k.btn(k.rest, t('bag.iv_break'), 'it-ask', away, { 'data-ask': 'break' });
-  k.btn(k.rest, t('controls.deposit'), 'it-store', away);
+  k.btn(k.rest, sub.same.length > 1 ? t('details.deposit_all', { n: sub.same.length }) : t('controls.deposit'), 'it-store', away);
   for (const x of friendSeats(st, p)) k.btn(k.rest, t('details.give_to', { hero: x.name }), 'it-ask', left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives')), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
   if (rerolls(p)) k.btn(k.rest, t('bag.reroll'), 'it-reroll', away);
   if (carriesOver(p)) k.btn(k.rest, t('details.carry'), 'it-carry', away);
@@ -153,18 +157,24 @@ const breaks = (p) => carriesOver(p) && !!breakParts(p);
 function askHtml(st, sub, o) {
   const { ask, pending } = st.sc, item = nameIn(sub), rows = [], best = bestOf(o.rows), prize = { tone: 'gold' };
   const row = (k, v, more) => rows.push(IK.row(k, v, more)), suits = () => { if (best) row(t('details.suits'), best.hero.name); };
-  const no = IK.btn(t('controls.cancel'), { act: 'it-no', off: pending }), yes = (label) => no + IK.btn(label, { act: 'it-yes', primary: true, off: pending });
+  const no = IK.btn(t('controls.cancel'), { act: 'it-no', off: pending }), yes = (label, all = '') => no + IK.btn(label, { act: 'it-yes', primary: true, off: pending }) + (all ? IK.btn(all, { act: 'it-yes', off: pending, attrs: { 'data-all': n } }) : '');
+  /* a cell of identical Rares: one of them, or all (a player's report, 2026-12-24: four of one Rare were four questions) */
+  const n = ask.kind === 'sell' && sub.same ? Math.min(sub.same.length, piecesOf(st.cs).sellLeft) : ask.kind === 'break' ? sub.same.length : 1, of = (one, all) => (n > 1 ? t('details.each_all', { one, all }) : one);
   let q = '', foot = '';
   if (ask.kind === 'sell') {
-    q = t('details.ask_sell', { item }); foot = yes(t('controls.sell'));
-    if (sub.qty > 1) row(t('details.quantity'), whole(ask.qty));
-    row(t(sub.qty > 1 ? 'details.stack_value' : 'details.shop_value'), gold(ask.total), prize); suits();
+    q = t('details.ask_sell', { item }); foot = yes(t(n > 1 ? 'details.sell_one' : 'controls.sell'), n > 1 ? t('details.sell_all', { n }) : '');
+    if (sub.qty > 1 || n > 1) row(t('details.quantity'), whole(n > 1 ? n : ask.qty));
+    row(t(sub.qty > 1 ? 'details.stack_value' : 'details.shop_value'), gold(ask.total), prize);
+    if (n > 1) row(t('details.stack_value'), gold(ask.total * n), prize);
+    suits();
   } else if (ask.kind === 'break') {
     const bids = st.shop ? st.shop.bids : null, parts = breakParts(sub.piece) || [];
-    q = t('details.ask_break', { item }); foot = yes(t('bag.iv_break'));
-    for (const p of parts) row(itemName(p.id), '×' + whole(p.qty));
-    if (bids && parts.every((p) => bids.has(p.id))) row(t('details.parts_value'), gold(parts.reduce((n, p) => n + bids.get(p.id) * p.qty, 0)), prize);
-    if (o.price !== null) row(t('details.shop_value'), gold(o.price), prize);
+    q = t('details.ask_break', { item }); foot = yes(t(n > 1 ? 'details.break_one' : 'bag.iv_break'), n > 1 ? t('details.break_all', { n }) : '');
+    if (n > 1) row(t('details.quantity'), whole(n));
+    for (const p of parts) row(itemName(p.id), of('×' + whole(p.qty), '×' + whole(p.qty * n)));
+    const worth = bids && parts.every((p) => bids.has(p.id)) ? parts.reduce((sum, p) => sum + bids.get(p.id) * p.qty, 0) : 0;
+    if (worth) row(t('details.parts_value'), of(gold(worth), gold(worth * n)), prize);
+    if (o.price !== null) row(t('details.shop_value'), of(gold(o.price), gold(o.price * n)), prize);
     suits();
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));

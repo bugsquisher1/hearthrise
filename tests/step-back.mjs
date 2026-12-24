@@ -17,7 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
-import { catalogueTables, keepSql, backSql, giveBackSql, BACK_STEPS, KEEP_SCHEMA } from '../tools/lib/step-back.mjs';
+import { catalogueTables, keepSql, backSql, giveBackSql, ASIDE_SCHEMA, BACK_STEPS, KEEP_SCHEMA } from '../tools/lib/step-back.mjs';
 
 const U = '00000000-0000-4000-8000-00000057e9b0';
 /* the chain's end plus what the planted release will take away */
@@ -69,7 +69,7 @@ update public.player_inventory set qty = qty + 9 where user_id = '${U}' and item
 insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'planted_bolts', 11);
 insert into public.account_bank (user_id, item_id, qty) values ('${U}', 'planted_bolts', 6);
 delete from public.player_equipment where user_id = '${U}' and equip_slot = 'weapon';
-insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ('${U}', 0, 'weapon', 'planted_scythe');
+insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ('${U}', 0, 'weapon', 'planted_scythe'), ('${U}', 0, 'shield', 'planted_scythe') on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id;
 insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'planted_scythe', 2);
 insert into public.account_bank (user_id, item_id, qty) values ('${U}', 'planted_scythe', 4);
 select public.hr_hunt_enter_for('${U}', 0, 'mosslight_glade', '[]'::jsonb, 0, null);
@@ -78,6 +78,10 @@ insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, it
 set constraints all immediate;
 insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
   values ('${U}', 0, 'planted_scythe', 'weapon', 20, 'signature', '[]', 'x', 'mosslight_glade', 1, 1, gen_random_uuid(), 1, 1);
+insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms, session_id, worn_slot, worn_equip_slot, worn_at)
+  select '${U}', 0, 'planted_scythe', 'weapon', 20, 'rare', '[{"id":"planted","rank":1}]', 'mosslight_glade', 1, 1, gen_random_uuid(), 2, 1, s.id, 0, 'weapon', now() from public.hunt_sessions s where s.user_id = '${U}' and s.ended_at is null;
+insert into public.account_wallet (user_id, gold) values ('${U}', 50) on conflict do nothing;
+insert into public.cache_offers (user_id, slot, id, item_id, offers) values ('${U}', 0, gen_random_uuid(), 'cache_mosslight_glade', '[{"kind":"gear","item":"planted_scythe","qty":1},{"kind":"coin","qty":5}]');
 insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
   select '${U}', 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 40, 1, 0, r.inputs, '{}', 7, now() - interval '9 hours', now() - interval '1 hour' from public.hr_trade_recipes r where r.recipe = 'bolt_b9';`;
 
@@ -116,7 +120,7 @@ export async function rehearse(db, k = {}) {
     const p = await one(`select level_xp::text as x, version::int as v from public.player_state where user_id = '${U}'`);
     if (p.x !== xp.x) bad.push(`the hero's Level XP moved: ${xp.x} -> ${p.x}`);
     if (!(p.v > xp.v)) bad.push('the hero\'s version did not rise: an open page keeps the new game\'s state');
-    const bag = (await db.query(`select item_id || ' ' || qty as s from public.player_inventory where user_id = '${U}' and item_id ~ 'arrows|bolts' union all select 'storage ' || item_id || ' ' || qty from public.account_bank where user_id = '${U}' order by 1`)).rows.map((r) => r.s).join(', ');
+    const bag = (await db.query(`select item_id || ' ' || qty as s from public.player_inventory where user_id = '${U}' and item_id ~ 'arrows|bolts' union all select 'storage ' || item_id || ' ' || qty from public.account_bank where user_id = '${U}' and item_id ~ 'arrows|bolts' order by 1`)).rows.map((r) => r.s).join(', ');
     if (bag !== 'iron_arrows 49, planted_arrows 14, storage planted_arrows 6') bad.push(`the hero's shots: ${bag}`);
     /* a job of the new item, open through the step back, settles into its old twin */
     const job = await one(`select recipe, kind, face, "out" as out from public.trade_jobs where user_id = '${U}'`);
@@ -131,7 +135,13 @@ export async function rehearse(db, k = {}) {
     /* an item with no twin leaves the old game whole, the hero is not left bare, and once its release is on again each comes to Storage, one time */
     const has = async () => (await one(`select (select item_id from public.player_equipment where user_id = '${U}' and equip_slot = 'weapon') || ' ' || coalesce((select sum(qty) from public.player_inventory where user_id = '${U}' and item_id = 'planted_scythe'), 0) || ' '
       || coalesce((select sum(qty) from public.account_bank where user_id = '${U}' and item_id = 'planted_scythe'), 0) || ' ' || (select count(*) from public.trait_pieces where user_id = '${U}' and base = 'planted_scythe') as h`)).h;
-    const without = await has();
+    const found = async () => JSON.stringify(await one(`select (select value from public.player_progress where user_id = '${U}' and key = 'life:rares') as life, (select n from public.rare_rounds where user_id = '${U}') as round`));
+    const without = await has(), finds = await found();
+    const cache = await one(`select (select count(*) from public.cache_offers where user_id = '${U}')::int as open, (select qty from public.account_bank where user_id = '${U}' and item_id = 'cache_mosslight_glade')::int as kept,
+      (select gold from public.player_ledger where user_id = '${U}' and intent = 'step_back' and item_id = 'cache_mosslight_glade')::int as paid, (select fee from public.hr_cache_grounds where item_id = 'cache_mosslight_glade')::int as fee`);
+    if (cache.open !== 0 || cache.kept !== 1 || cache.paid !== cache.fee || !cache.fee) bad.push(`an opened cache with a new item in it: ${JSON.stringify(cache)}`);
+    /* goods of a clan that has since closed */
+    await db.exec(`insert into ${ASIDE_SCHEMA}.rows (release, tbl, item_id, was) values ('planted', 'clan_stores', 'planted_scythe', jsonb_build_object('clan_id', gen_random_uuid(), 'item_id', 'planted_scythe', 'qty', 3))`);
     if (without !== 'practice_club 0 0 0') bad.push(`a new item the old game has no row for: ${without}`);
     const early = await db.exec('savepoint g').then(() => db.exec(giveBackSql())).then(() => 'ran', () => 'refused');
     if (early !== 'refused') bad.push('items were given back into a game that has no row for them');
@@ -140,8 +150,9 @@ export async function rehearse(db, k = {}) {
       await db.exec(giveBackSql());
       await db.exec('drop table pg_temp.sb_back');
       const back = await has();
-      if (back !== 'practice_club 0 8 1') bad.push(`the ${turn} give back: ${back}, not the eight and the Rare in Storage`);
+      if (back !== 'practice_club 0 8 2') bad.push(`the ${turn} give back: ${back}, not the eight and the two Rares in Storage`);
     }
+    if (await found() !== finds || !/"round":1/.test(finds)) bad.push(`a Rare given back counts as found again: ${finds}, then ${await found()}`);
     const again = await db.exec(`savepoint s`).then(() => db.exec(backSql(k))).then(() => 'ran', () => 'refused');
     if (again !== 'refused') bad.push('a second step back ran');
   } finally { await db.exec('rollback'); }

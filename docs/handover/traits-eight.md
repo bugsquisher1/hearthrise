@@ -49,7 +49,12 @@ Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody
 - Brimful never acted on Muster Barrows and rarely on the Slake: a healer waits until a hero is hurt, so few heals go past full.
 - Wide Embers and Spare Bolt act all the time.
 
-Owed: test hunts at Levels 97 to 200 with the new weapons (Brimful on a tank, Crust on Axes and Sword, Wide Embers with the scythe), and the full suite on GitHub. A Trait's shield also counts as "shielded" for Pit Prop and the shield Talents (From Cover, Glass Calm, Barrier Mage), so those builds need a hunt too.
+Test hunts at Levels 97 to 200 with the new weapons (`tools/balance-program/trait-hunts.mjs`, 2026-12-24): Crust of Ice at 1 / 1.5 / 2% and Brimful at 2 / 3 / 4% did almost nothing, so they went to 5 / 7.5 / 10% and
+8 / 12 / 16% (the coordinator's call, Tyler told). One Crust at rank III: 2% less damage taken for a tank with a sword, 4% for a scythe hero. Brimful still does little: healers rarely heal past full.
+At Depth (`--stack brimful,crust_of_ice`, Bold, from Depth 20 up to 25), four heroes with the same Trait at rank III, six parties, 144 hunts of an hour each way: 14 deaths without a Trait, 15 with Brimful, 13 with Crust.
+Deaths are few, so a small change would not show; a large one would. TO CHANGE A NUMBER: the row's `amounts` in src/data/traits.js, then tests/hunt-core/trait-acts.mjs, `levers.mjs --write`, `gen-trait-pieces.mjs --write`.
+
+Owed: the full suite on GitHub. A Trait's shield also counts as "shielded" for Pit Prop and the shield Talents (From Cover, Glass Calm, Barrier Mage), so those builds need a hunt too.
 
 ## Tests
 

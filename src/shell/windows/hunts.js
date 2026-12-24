@@ -5,9 +5,8 @@
 // gesture from anywhere: its launcher is the first icon, its key is H, and a hunt's door in the World (the mill hatch) opens it with that
 // hunt picked (src/app/world-pane.js turns the World's `entrance` into pickHunt + open).
 //
-// MASTER-DETAIL (designer plan 2026-10-22, B #1; Tyler 10-22: "the 'Hunts' page
-// could use some work"). The list is one LINE per hunt ground (src/shell/hunt-list.js,
-// from the data rows): its name, its band against the hero's Level in words and a
+// MASTER-DETAIL (designer plan 2026-10-22, B #1; Tyler 10-22: "the 'Hunts' page could use some work"). The list is one LINE per hunt ground
+// (src/shell/hunt-list.js, from the data rows): its name, its band against the hero's Level in words and a
 // tone, a solo / party glyph, this hero's best Level XP an hour there (or "No best yet"),
 // and "Right for your level" on the recommendation's line. The picked ground gets ONE
 // page beside it (src/shell/windows/hunt-detail.js: its theme, who lives there,

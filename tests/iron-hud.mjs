@@ -510,6 +510,7 @@ const MUTANTS = [
   ['IH-13', 'a locked ability is offered as free', { groupOffers: (...a) => groupOffers(...a).map((o) => ({ add: [...o.add, ...o.later.map((x) => x.id)], later: [] })) }],
   ['IH-13', 'a lock never opens', { groupOffers: (g, s, d, k) => groupOffers(g, s, d, { ...k, melee: { level: 1 } }) }],
   ['IH-13', 'the keyboard cannot reach a free slot', { rowsHtml: (c, ...a) => rowsHtml(c.map((x) => (x.empty && !x.plus && !x.later ? { ...x, slot: null } : x)), ...a) }],
+  ['IH-13', 'a new ability takes the first gap', { barGroups: (b, r) => { const x = barGroups(b, r); return { ...x, next: x.free[0] ?? null }; } }],
   ['IH-13', 'a drop stays inside its group', { mayMove: (p, from, to) => mayMove(p, from, to) && (to === null || p.groups.some((x) => x.at.includes(from) && x.at.includes(to))) }],
   ['IH-14', 'a lock says no skill', { slotState: (...a) => ({ ...slotState(...a), skill: undefined }) }],
   ['IH-14', 'every condition reads as unmet', { unmetOf: (sl, r) => (r ? sl.conditions.map((c, i) => ({ c, now: r[i].now })) : []) }],

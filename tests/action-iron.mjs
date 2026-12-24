@@ -616,7 +616,6 @@ const MUTANTS = [
   ['AC-10 the controls work while a save is out', DIR + 'page.js', "prop(b, 'disabled', off || b.hasAttribute('data-off'))", "prop(b, 'disabled', b.hasAttribute('data-off'))"],
   ['AC-11 the new page is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc)', 'on: () => true'],
   ['AC-17 Use Later stops at its own group', DIR + 'strip.js', "const line = kind === 'food'", "const line = picked && kind === 'spells' ? groups.find((g) => g.at.includes(s.open)).at : kind === 'food'"],
-  ['AC-17 a new ability takes the first gap', DIR + 'strip.js', "kind === 'spells' ? plan.rank.keys() : at", 'at'],
   ['AC-17 a gap before the others is not closed', DIR + 'page.js', "{ goUnder(cs, v, s, { type:", "{ void ({ type:"],
   ['AC-17 Clear Slot forgets the priority', DIR + 'page.js', '    v.kept = s.open;\n', ''],
   ['AC-18 a drop stays inside its group', 'src/shell/bar-groups.js', '(to === null || plan.rank.has(to));', '(to === null || plan.groups.some((g) => g.at.includes(from) && g.at.includes(to)));'],

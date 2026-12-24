@@ -8,8 +8,10 @@
 import { readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { ROOT } from './files.mjs';
-import { foldedPacks } from './whole.mjs';
+import { foldedPacks, packSqlOf } from './whole.mjs';
+import { seqOfName } from '../lib/apply-order.mjs';
 import { rowsOf, diffRows, packSql, PACK_TABLES } from './sql.mjs';
 
 /* the whole generators whose tables carry a ground's rows (measured: a fixture pack moves the first three and no other generator; gen-factions
@@ -23,6 +25,35 @@ export const COVERED = Object.freeze(['gen-hunts.mjs', 'gen-hunt-sessions.mjs', 
 const THEIRS = Object.freeze({ 'gen-factions.mjs': ['hr_faction_grounds'], 'gen-flame-temper.mjs': ['hr_item_levels', 'hr_flame_fuel'], 'gen-tally-tasks.mjs': ['hr_tally_tiers'] });
 /* the per-item generators renderFolded leaves out for a pack their whole file already folds (their rows are that file's) */
 const CARRIED_WHEN_FOLDED = Object.freeze({ 'gen-flame-temper.mjs': true, 'gen-tally-tasks.mjs': true });
+
+/* THE DANGER ROW A PACK BRINGS (security read of the five higher grounds, 2026-12-24). hr_hunt_enter opens a hunt on any ground in hr_hunts, and
+   on one with no hr_danger_grounds row it writes no risk: the hunt runs off the Danger scale, where a Level 60 party was paid about a hundred
+   times its XP. So a pack from this number on carries its own row, in the one file that makes the ground known. An older pack's file is history */
+export const DANGER_ROW_FROM = 1911;
+
+/** The pack's own hr_danger_grounds row as gen-danger writes it with the pack open: { table, cols, rows }, or null for an older pack. Throws when it has none. */
+export function dangerRowOf(id, root = ROOT) {
+  const file = packSqlOf(id, root), seq = file ? seqOfName(file) : null;
+  /* a 2099 name is a rehearsal's or a planted fixture's: it shows the row it has, and a fixture has none */
+  const trial = seq === null && !!file && file.startsWith('2099-');
+  if (!file || !(trial || (seq !== null && seq >= DANGER_ROW_FROM))) return null;
+  const gen = pathToFileURL(join(root, 'tools', 'gen-danger.mjs')).href;
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', 'process.stdout.write(await (await import(' + JSON.stringify(gen) + ')).generate())'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status !== 0) throw new Error('pack ship: gen-danger.mjs refuses ' + id + ':\n' + (r.stderr || '').slice(-1500));
+  const t = rowsOf(r.stdout).find((x) => x.table === 'hr_danger_grounds'), at = t ? t.cols.indexOf('hunt_id') : -1;
+  const rows = t ? t.rows.filter((v) => v[at] === "'" + id + "'") : [];
+  if (!rows.length && trial) return null;
+  if (rows.length !== 1) throw new Error('pack ship: ' + id + ' has ' + rows.length + ' rows on the Danger scale (src/data/danger.js DANGER_GROUNDS), and a ground opens with one');
+  return { table: 'hr_danger_grounds', cols: t.cols, rows };
+}
+
+/** A shipped pack's STAGED note. The engine goes first: an opening moves Traits home, and the old engine still rolls them where they were lent, which
+    the new lists refuse and a live hunt ends on. The new engine on the old lists only knows a ground no server row opens yet. */
+export const packNote = (id, rows, tables) => 'STAGED, NOT APPLIED (ground pack ' + id + ', tools/pack.mjs ship): the pack\'s own rows, ' + rows + ' in ' + tables + ' tables, upserted on their keys; additive '
+  + 'and commuting (tests/ground-pack.mjs). Apply after the hr-accrue deploy that carries the ground, and before the client. EDGE-ORDER: after. ' + CLOSE_AGAIN(id);
+
+/** How a ground closes again: its hunt row alone. An older whole list applied again would drop goods players hold by then. */
+export const CLOSE_AGAIN = (id) => 'To close it again: delete from public.hr_hunts where hunt_id = \'' + id + '\'. Never apply an older list again: it drops the new goods from players\' bags.';
 
 const MIG = (root) => join(root, 'supabase', 'migrations');
 
@@ -127,6 +158,8 @@ export function shipText(id, root = ROOT, owed = null) {
     for (const t of diffRows(rowsOf(before.get(f)), rowsOf(now), set)) added.push({ ...t, file: f });
     if (frameOf(before.get(f)) !== frameOf(now)) moved.push(f);
   }
+  const danger = dangerRowOf(id, root);
+  if (danger) added.push({ ...danger, file: 'gen-danger.mjs' });
   /* one block a table: a table two files write (none today) is merged in render order */
   const byTable = new Map();
   for (const t of added) { const e = byTable.get(t.table); if (e) e.rows.push(...t.rows); else byTable.set(t.table, { table: t.table, cols: t.cols, rows: [...t.rows] }); }
@@ -136,5 +169,6 @@ export function shipText(id, root = ROOT, owed = null) {
   /* the header names the generators that carry THIS pack's rows: gen-factions only for a ground that pays a standing (an hr_faction_grounds
      row), so a pack shipped before gen-factions joined COVERED renders byte-identical (tests/ground-pack.mjs GP-3) */
   const sources = COVERED.filter((g) => !THEIRS[g] || tables.some((t) => THEIRS[g].includes(t.table)));
+  if (danger) sources.push('gen-danger.mjs');
   return { sql: packSql(id, tables, sources), added: tables, moved, files: [...after.keys()], owed: set ? set.seen : [] };
 }

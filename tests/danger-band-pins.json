@@ -385,7 +385,7 @@
    "print": "9f748da1481b6d3e",
    "verdict": "OPEN",
    "levels": {
-    "entry": 128,
+    "entry": 130,
     "top": 150,
     "mid": 140
    },
@@ -397,7 +397,7 @@
     "tools/balance-program/redesign/grounds/wyvern_roost-held.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-deep.json"
    ],
-   "hand": "the designer 2026-12-23, on its own map (2 seeds x 1 h, fours, with and without a Mage): refKillsHead 140 -> 134, so a four earns 0.8 to 1.1 times the hours table's XP across its Levels. coinPm and the rest of the band stand as measured. 2026-12-23 (the join with release 1): refKillsHead 134 -> 150, by hand, since each weapon type has its own abilities and the C7 four read 1.29x the hours (1.15x now). coinPm 3100 -> 2550 (2026-12-23, m51mlm: at 3100 a four earned 1.11 to 1.31x the wage in gold)"
+   "hand": "the designer 2026-12-23, on its own map (2 seeds x 1 h, fours, with and without a Mage): refKillsHead 140 -> 134, so a four earns 0.8 to 1.1 times the hours table's XP across its Levels. coinPm and the rest of the band stand as measured. 2026-12-23 (the join with release 1): refKillsHead 134 -> 150, by hand, since each weapon type has its own abilities and the C7 four read 1.29x the hours (1.15x now). coinPm 3100 -> 2550 (2026-12-23, m51mlm: at 3100 a four earned 1.11 to 1.31x the wage in gold). 2026-12-24: the entry is 130, not 128, so a hero who arrives can wear the cloak it gives (Samite, worn from 130); the band stands as measured"
   },
   "bellstone_cut": {
    "refStep": 85,

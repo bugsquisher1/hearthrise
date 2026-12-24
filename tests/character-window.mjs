@@ -253,7 +253,7 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', 'Defense Rating': '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
+        const want = { Damage: '1–17', 'Damage (Called Bosses)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', 'Defense Rating': '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
           Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'House and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');

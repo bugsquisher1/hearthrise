@@ -16,7 +16,7 @@
 // rounded once, at least 1. A ground's reference company sits at a gap of 0 on its reference step (refRatingPm), so the reference fight
 // starts where it was and every other company is so many steps from it.
 //
-//   stepsOn(inst)                    is the pipeline on for this hunt? (on the Danger scale, on a ground that names its reference Level, or ownLevels)
+//   stepsOn(inst)                    is the pipeline on for this hunt? (on the Danger scale, on a ground that names its reference Level, or atOwnLevel)
 //   refHealth(L), refMana(L)         the display curves (core-model.js VITALS with no armor bonus)
 //   refRatingPm(ground)              R: the reference company's rating on the ground, thousandths of a Level
 //   offensePm(u), defensePm(u, ward) a hero's two ratings (its armor or its ward), thousandths of a Level
@@ -86,10 +86,10 @@ const underEntryTaken = (inst, u) => (inst.world.risk === 'bold' ? underEntrySte
     stand on no Danger step, so no reference company stands between the two sides. A hero's blow is its weapon's share of its OWN Level's reference
     health, moved by its rating over its Level (as a heal is everywhere), and a monster's blow is its row's own number, which the hero's health and
     rating answer: a floor or a boss is as hard as its row says, for every Level. Mana, food and drink are the item's own numbers there. */
-export const ownLevels = (ground) => !!ground && (ground.tower === true || typeof ground.hall === 'string');
+export const atOwnLevel = (ground) => !!ground && (ground.tower === true || typeof ground.hall === 'string');
 const onScale = (inst) => dangerOn(inst.world) && refLevelOf(inst.ground) !== null;
 /** Is the pipeline on for `inst`? On the Danger scale, on a ground whose row names the Level it was built for, and in a room read at own Levels. */
-export const stepsOn = (inst) => !!inst && (ownLevels(inst.ground) || onScale(inst));
+export const stepsOn = (inst) => !!inst && (atOwnLevel(inst.ground) || onScale(inst));
 
 const R_PM = new Map();
 /** R: the reference company's rating on `ground` (src/core/bands.js bandAbs refPm: the ground's refLevel in its base kit), thousandths. */
@@ -279,8 +279,8 @@ const heldMult = (pm) => (pm ? ratioOf(held(stepsOf(Math.max(1, 1000 + pm) / 100
  */
 export function blowAmount(inst, c) {
   const { source, target } = c;
-  /* the hero's side of the blow, read against the ground's reference, or against its own Level (ownLevels) */
-  const plain = ownLevels(inst.ground), hero = isMonster(target) ? source : target;
+  /* the hero's side of the blow, read against the ground's reference, or against its own Level (atOwnLevel) */
+  const plain = atOwnLevel(inst.ground), hero = isMonster(target) ? source : target;
   const Lh = lvOf(isHero(hero) || !plain ? hero : inst.world.units.find(isHero));
   const R = plain ? 1000 * Lh : refRatingPm(inst.ground), L0 = plain ? Lh : refLevelOf(inst.ground);
   const mult = (Number.isFinite(c.mult) ? c.mult : 1000) / 1000;

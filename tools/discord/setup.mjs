@@ -93,7 +93,7 @@ function show(w) {
 async function read() {
   const w = await world(), g = w.guild;
   console.log(`server ${g.id} "${g.name}"\napplication id ${w.app.id}\npublic key ${w.app.verify_key}\npublic bot ${w.app.bot_public}`);
-  console.log(`Community ${w.community ? 'on' : 'off'} · verification level ${g.verification_level} · boost level ${g.premium_tier} · 2FA for moderators ${g.mfa_level ? 'on' : 'off'} · default notifications ${g.default_message_notifications ? 'mentions' : 'all'} · join messages in ${g.system_channel_id || 'no channel'}`);
+  console.log(`Community ${w.community ? 'on' : 'off'} · verification level ${g.verification_level} · boost level ${g.premium_tier} from ${g.premium_subscription_count || 0} boosts · 2FA for moderators ${g.mfa_level ? 'on' : 'off'} · default notifications ${g.default_message_notifications ? 'mentions' : 'all'} · join messages in ${g.system_channel_id || 'no channel'}`);
   console.log(`features ${g.features.join(' ') || 'none'}\nroles ${[...g.roles].sort((a, b) => b.position - a.position).map((r) => `${r.name}(${r.position})`).join(' ')}\n`);
   show(w);
   const ask = async (route) => { try { return await get(route); } catch (e) { return { error: e.message.slice(0, 200) }; } };

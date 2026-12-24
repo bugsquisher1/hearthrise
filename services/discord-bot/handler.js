@@ -13,10 +13,16 @@
 //   5  our server only (HR_BOT_GUILD), and never in a channel on the quiet list (HR_BOT_QUIET)
 // A missing setting shuts the bot: it answers 503 and reads nothing.
 //
+// THE ONE OTHER CALLER is our own database, when a moment is due or the leaderboard is ten minutes old (./feed.js, ./board.js): its mark is checked in the signature's place, its body is never read, and
+// all it can do is make the bot look for what to write. It answers nothing about a player.
+//
 // It holds no player secret, writes nothing in the game and logs no name. `deps` is everything outside this file, so tests/discord-bot.mjs plays
-// the shipped code: { config: { publicKey, guild, quiet: [ids] }, ask(what, name), book, now() }.
+// the shipped code: { config: { publicKey, guild, quiet: [ids], key }, ask(what, name), take(told, more), send(message, file), pin(message, file), book, art, now() }.
 // ════════════════════════════════════════════════════════════════════════
 import { COMMANDS, answer, suggest } from './commands.js';
+import { board } from './board.js';
+import { isOurs, tell } from './feed.js';
+import { parcel } from './words.js';
 
 export const MAX_BODY = 32 * 1024, MAX_SKEW_S = 300;
 const PER_MINUTE = 15, KEPT = 2000;
@@ -61,12 +67,24 @@ function tooMany(user, now) {
   return false;
 }
 
-const say = (data, hidden) => json({ type: 4, data: { ...(typeof data === 'string' ? { content: data } : data), allowed_mentions: { parse: [] }, ...(hidden ? { flags: EPHEMERAL } : {}) } });
+function say(data, hidden, file) {
+  const { body, headers } = parcel({ type: 4, data: { ...(typeof data === 'string' ? { content: data } : data), allowed_mentions: { parse: [] }, ...(hidden ? { flags: EPHEMERAL } : {}) } }, file, (b) => b.data);
+  return new Response(body, { status: 200, headers });
+}
+
+/* the database's call: what is due goes to the feed, then the leaderboard is written again */
+async function ours(deps) {
+  const told = (await tell(deps)).length, post = await board(await deps.ask('board', null), { ...deps, now: deps.now() });
+  return json({ ok: true, told, board: post ? await deps.pin(post.message, post.file) : false });
+}
 
 export async function handle(req, deps) {
   const { config } = deps, publicKey = bytesOf(config.publicKey, 32);
   if (req.method !== 'POST') return json({ error: 'post_only' }, 405);
   if (!publicKey || !config.guild || !config.quiet.length) return json({ error: 'not_set_up' }, 503);
+
+  const mark = req.headers.get('x-hr-feed');
+  if (mark !== null) return (await isOurs(mark, config.key)) ? ours(deps) : json({ error: 'not_ours' }, 401);
 
   const signature = bytesOf(req.headers.get('x-signature-ed25519'), 64), timestamp = req.headers.get('x-signature-timestamp') || '';
   if (!signature || !/^\d{1,12}$/.test(timestamp)) return json({ error: 'unsigned' }, 401);
@@ -93,5 +111,5 @@ export async function handle(req, deps) {
   const user = String((i.member && i.member.user && i.member.user.id) || '');
   if (tooMany(user, deps.now())) return say('Easy. Give me a minute.', true);
   const said = await answer(deps, name, typed);
-  return say(said.data, said.hidden);
+  return say(said.data, said.hidden, said.file);
 }

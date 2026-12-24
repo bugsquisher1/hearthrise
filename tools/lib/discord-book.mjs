@@ -7,7 +7,9 @@
 import { ITEMS } from '../../src/data/items.js';
 import { ITEM_DESC } from '../../src/data/item-descriptions.js';
 import { pathFor } from '../../src/data/item-art.js';
+import { MONSTERS } from '../../src/data/monsters.js';
 import { SIGNATURES } from '../../src/data/signatures.js';
+import { SLAYER_TITLES } from '../../src/data/slayer-titles.js';
 import { TRAITS } from '../../src/data/traits.js';
 import { HUNT_ROLES } from '../../src/data/hunt-roles.js';
 import { LIVE_EVENTS } from '../../src/data/live-events.js';
@@ -27,6 +29,9 @@ function sources(id, fromSignature) {
   return [...new Set(list.concat(fromSignature || []))];
 }
 
+/** The bosses whose first kill is told: every creature with a slayer title of its own name, the Rat King, and the world boss (told as his own moment). */
+export const bossIds = () => [...new Set(Object.values(SLAYER_TITLES).filter((t) => t.words.startsWith('the Slayer of')).flatMap((t) => t.monsters).concat('rat_king', 'mossback'))];
+
 export function discordBook() {
   const pages = groundPages(), carried = new Map();
   for (const g of pages) for (const s of signaturesOn(g.id)) carried.set(s.id, [...(carried.get(s.id) || []), `Dropped by ${s.monster} at ${g.name}`]);
@@ -38,8 +43,10 @@ export function discordBook() {
   }).filter(Boolean);
   const names = Object.fromEntries(Object.entries(ITEMS).map(([id, r]) => [id, r.n]));
   for (const [id, s] of Object.entries(SIGNATURES)) names[id] = s.name;
+  const homes = new Map(pages.flatMap((g) => g.monsters.map((m) => [m.name, g.name])));
+  const bosses = Object.fromEntries(bossIds().map((id) => [id, { name: MONSTERS[id].name, place: homes.get(MONSTERS[id].name) || null }]));
   return {
-    items, names,
+    items, names, bosses,
     grounds: pages.map((g) => ({ id: g.id, name: g.name, band: g.band, theme: g.theme, monsters: g.monsters.map(({ name, level, boss }) => ({ name, level, boss })),
       finds: signaturesOn(g.id).map((s) => ({ name: s.name, from: s.monster, chance: s.chance })).concat(g.drops.filter((d) => d.from).map(({ name, from, chance }) => ({ name, from, chance }))),
       materials: g.drops.filter((d) => !d.from).map(({ name, chance }) => ({ name, chance })) })),

@@ -6,12 +6,15 @@
 //   node tools/discord-bot.local.mjs --setup --guild <server id> --quiet <channel id,...> --go
 //                                                         the first time, after 2240-discord-bot.sql is applied: a new key, the settings, the
 //                                                         function, then Discord's side (the interactions address, the commands)
-//   node tools/discord-bot.local.mjs --update --go        every release after: the function with the new book, and the commands
+//   node tools/discord-bot.local.mjs --feed on --go       once #town-crier and #leaderboard have their webhooks and 2241-discord-feed.sql is applied:
+//                                                         the two channels' addresses, the leaderboard's one message, the boss list, and the feed on
+//   node tools/discord-bot.local.mjs --feed off --go      the feed and the leaderboard stop at once
+//   node tools/discord-bot.local.mjs --update --go        every release after: the function with the new book and art, the commands, the boss list
 //
-// Without --go, --setup and --update only print their steps. The server id and the quiet channels are kept in ~/.hearthrise/discord-bot.json.
+// Without --go every one only prints its steps. The server id and the quiet channels are kept in ~/.hearthrise/discord-bot.json.
 //
-// THE SECRETS. The bot token (~/.hearthrise/discord-bot-token) and the Supabase token (~/.supabase-token) are read as file bytes, sent only to
-// discord.com and api.supabase.com, and never printed or put in argv. The deployed function never has the bot token. The database key is made here,
+// THE SECRETS. The bot token (~/.hearthrise/discord-bot-token), the channels' webhook addresses (discord-feed-webhook, discord-leaderboard-webhook, same
+// folder) and the Supabase token (~/.supabase-token) are read as file bytes, sent only to discord.com and api.supabase.com, and never printed or put in argv. The deployed function never has the bot token. The database key is made here,
 // goes to the function's secrets and is kept nowhere else: the database gets its sha256, and --setup makes a new one.
 //
 // THE GATEWAY'S JWT CHECK IS OFF FOR THIS ONE FUNCTION, by the config.toml written into its own deploy folder: Discord cannot send our token. The
@@ -22,7 +25,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discordBook } from './lib/discord-book.mjs';
+import { discordArt } from './lib/discord-art.mjs';
+import { bossIds, discordBook } from './lib/discord-book.mjs';
 import { COMMANDS } from '../services/discord-bot/commands.js';
 import { isMain } from '../tests/_is-main.mjs';
 
@@ -34,14 +38,15 @@ const HOME = join(homedir(), '.hearthrise'), SETTINGS = join(HOME, 'discord-bot.
 const cliVersion = () => /SUPABASE_CLI = '([\d.]+)'/.exec(readFileSync(join(ROOT, 'tools', 'deploy-edge.local.mjs'), 'utf8'))[1];
 const ID = /^\d{15,22}$/;
 
-/** The deploy folder at `dir`: one bundled file with the book inside, and the config of this one function. Answers the bundle's bytes. */
+/** The deploy folder at `dir`: one bundled file with the book and the art inside, and the config of this one function. Answers the bundle's bytes. */
 export async function build(dir) {
   const { build: esbuild } = await import('esbuild');
-  const fn = join(dir, 'supabase', 'functions', NAME), book = join(dir, 'book.json');
+  const fn = join(dir, 'supabase', 'functions', NAME), book = join(dir, 'book.json'), art = join(dir, 'art.json');
   mkdirSync(fn, { recursive: true });
   writeFileSync(book, JSON.stringify(discordBook()));
+  writeFileSync(art, JSON.stringify(discordArt(bossIds())));
   await esbuild({ entryPoints: [join(ROOT, 'services', NAME, 'index.js')], outfile: join(fn, 'index.js'), bundle: true, format: 'esm', platform: 'neutral', target: 'es2022',
-    alias: { 'discord-book': resolve(book) }, charset: 'utf8', logLevel: 'error' });
+    alias: { 'discord-book': resolve(book), 'discord-art': resolve(art) }, charset: 'utf8', logLevel: 'error' });
   writeFileSync(join(dir, 'supabase', 'config.toml'), `project_id = "${REF}"\n\n[functions.${NAME}]\nverify_jwt = false\nentrypoint = "./functions/${NAME}/index.js"\n`);
   return readFileSync(join(fn, 'index.js'));
 }
@@ -54,8 +59,35 @@ async function api(what, url, method, auth, body) {
   return text ? JSON.parse(text) : null;
 }
 
+const sql = (db, what, query) => api(what, `https://api.supabase.com/v1/projects/${REF}/database/query`, 'POST', db, { query });
+const setSecrets = (db, list) => api('secrets', `https://api.supabase.com/v1/projects/${REF}/secrets`, 'POST', db, list);
+/** The bosses whose first kill is told, as rows (hr_bot_boss). The world boss is told as his own moment. */
+export const bossSql = () => { const ids = bossIds().filter((id) => id !== 'mossback'); return `delete from public.hr_bot_boss; insert into public.hr_bot_boss (monster_id) values ${ids.map((id) => `('${id}')`).join(', ')};`; };
+
+const HOOK = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
+async function feed(on, go) {
+  const steps = on ? ['the leaderboard gets its one message', 'both addresses to the function', 'the boss list', 'the feed goes on'] : ['the feed goes off'];
+  if (!go) { console.log(steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + '\nDry run. Add --go.'); return 0; }
+  const db = 'Bearer ' + secret(join(homedir(), '.supabase-token'));
+  if (!on) { await sql(db, 'feed off', 'select public.hr_bot_feed_switch(false);'); console.log('the feed is off'); return 0; }
+  const kept = JSON.parse(readFileSync(SETTINGS, 'utf8')), [crier, board] = ['discord-feed-webhook', 'discord-leaderboard-webhook'].map((f) => secret(join(HOME, f)));
+  if (![crier, board].every((h) => HOOK.test(h))) { console.error('REFUSED: a webhook file does not hold a Discord webhook address'); return 2; }
+  if (!kept.board) {
+    const r = await fetch(board + '?wait=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: 'Leaderboard on the way.', flags: 4096 }) });
+    if (!r.ok) throw new Error('the leaderboard channel answered ' + r.status);   // never the address
+    kept.board = (await r.json()).id;
+    writeFileSync(SETTINGS, JSON.stringify(kept, null, 2) + '\n');
+  }
+  await setSecrets(db, [{ name: 'HR_BOT_FEED_HOOK', value: crier }, { name: 'HR_BOT_BOARD', value: `${board}/messages/${kept.board}` }]);
+  await sql(db, 'boss list', bossSql());
+  await sql(db, 'feed on', 'select public.hr_bot_feed_switch(true);');
+  console.log('the feed is on; the leaderboard fills in within a minute');
+  return 0;
+}
+
 async function main(argv) {
   const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
+  if (argv.includes('--feed')) { const to = opt('--feed'); if (to !== 'on' && to !== 'off') { console.error('REFUSED: --feed on or --feed off'); return 2; } return feed(to === 'on', argv.includes('--go')); }
   const setup = argv.includes('--setup'), go = argv.includes('--go') && (setup || argv.includes('--update'));
   const dir = opt('--out') ? resolve(opt('--out')) : mkdtempSync(join(tmpdir(), 'hr-discord-bot-'));
   try {
@@ -76,9 +108,8 @@ async function main(argv) {
     const app = await api('Discord app', 'https://discord.com/api/v10/applications/@me', 'GET', bot);
     if (setup) {
       const key = randomBytes(32).toString('hex'), sha = createHash('sha256').update(key).digest('hex');
-      await api('hr_bot_key', `https://api.supabase.com/v1/projects/${REF}/database/query`, 'POST', db,
-        { query: `insert into public.hr_bot_key (sha256) values ('${sha}') on conflict (id) do update set sha256 = excluded.sha256, set_at = now();` });
-      await api('secrets', `https://api.supabase.com/v1/projects/${REF}/secrets`, 'POST', db, [{ name: 'HR_BOT_KEY', value: key }, { name: 'HR_BOT_PUBLIC_KEY', value: app.verify_key },
+      await sql(db, 'hr_bot_key', `insert into public.hr_bot_key (sha256) values ('${sha}') on conflict (id) do update set sha256 = excluded.sha256, set_at = now();`);
+      await setSecrets(db, [{ name: 'HR_BOT_KEY', value: key }, { name: 'HR_BOT_PUBLIC_KEY', value: app.verify_key },
         { name: 'HR_BOT_GUILD', value: guild }, { name: 'HR_BOT_QUIET', value: quiet.join(',') }]);
       mkdirSync(HOME, { recursive: true });
       writeFileSync(SETTINGS, JSON.stringify({ guild, quiet }, null, 2) + '\n');
@@ -96,6 +127,7 @@ async function main(argv) {
     console.log('deployed; an unsigned request is refused');
     if (setup) await api('interactions address', 'https://discord.com/api/v10/applications/@me', 'PATCH', bot, { interactions_endpoint_url: ADDRESS });
     await api('commands', `https://discord.com/api/v10/applications/${app.id}/guilds/${guild}/commands`, 'PUT', bot, COMMANDS);
+    if (!setup) await sql(db, 'boss list', `do $$ begin if to_regclass('public.hr_bot_boss') is not null then ${bossSql()} end if; end $$;`);
     console.log('LIVE: ' + COMMANDS.map((c) => '/' + c.name).join(' '));
     return 0;
   } finally { if (!opt('--out')) rmSync(dir, { recursive: true, force: true }); }

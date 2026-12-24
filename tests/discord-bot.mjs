@@ -16,25 +16,33 @@
 //   DB-KEY      hr_bot_ask on the chain: no key set, a wrong key, or a signed-in player: refused. The key's row is closed to every request role
 //   DB-FIELDS   a hero's answer holds the listed fields and no id, email, gold, bag, place or second hero
 //   DB-HIDDEN   a hero that hides, a banned account and a Game Master read exactly as a name nobody has
+//   DB-PICTURE  /hero comes with a picture in the form Discord takes; every outfit in every role is drawn, every boss too; no art leaves the words
+//   DB-CALL     the database's call: without the key's mark 401 and nothing is taken; with it the feed is written, silent, pinging nobody
+//   DB-TOLD     a moment Discord refused is not reported told, and the round stops there; the leaderboard's message is edited, never sent anew
+//   DB-FEED     on the chain: off until switched on; what was already done is never told; each moment once; a sealed find waits for its player;
+//               a hero that hides after the moment is left out; an account's fifth in an hour waits; a broken feed never stops a settle
 //   DB-EVENTS   an event that is only for testers is never listed; one for everyone is
 //
-// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js supabase/migrations/2240-discord-bot.sql
+// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js services/discord-bot/feed.js services/discord-bot/picture.js supabase/migrations/2240-discord-bot.sql supabase/migrations/2241-discord-feed.sql
 // ci-step: db-replay-11 | The Discord bot - only Discord gets in, quiet channels stay quiet, no private data in an answer
 // ci-run: node tests/discord-bot.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
 // ═════════════════════════════════════════════════════════════════
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { discordBook } from '../tools/lib/discord-book.mjs';
+import { discordArt } from '../tools/lib/discord-art.mjs';
+import { bossIds, discordBook } from '../tools/lib/discord-book.mjs';
+import { OUTFITS, OUTFIT_VERSIONS, outfitSprite } from '../src/data/hunt-outfits.js';
+import { HUNT_ROLES } from '../src/data/hunt-roles.js';
+import { bossSql } from '../tools/discord-bot.local.mjs';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), BOT = join(ROOT, 'services', 'discord-bot');
-const MIG = '2240-discord-bot.sql';
+const MIG = '2240-discord-bot.sql', FEED = '2241-discord-feed.sql';
 const js = JSON.stringify, hex = (b) => Buffer.from(b).toString('hex');
 const GUILD = '100000000000000001', QUIET = '100000000000000002', OPEN = '100000000000000003', NOW = Date.parse('2026-12-27T12:00:00Z');
-const book = discordBook();
+const book = discordBook(), art = discordArt(bossIds());
 
 const pair = () => crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
 const keys = await pair(), other = await pair();
@@ -56,14 +64,31 @@ const ANSWERS = {
     { id: 'christmas_rest', dial: 'xpPm', pm: 1250, scope: ['world'], starts: '2026-12-29T06:00:00Z', ends: '2027-01-02T06:00:00Z' },
     { id: 'mossback', dial: null, pm: 0, scope: ['world'], starts: '2027-01-01T12:00:00Z', ends: '2027-01-04T12:00:00Z' }] },
   hero: { ok: true, name: '__@everyone__', title: 'Rat Catcher', level: 23, role: 'tank', skills: { melee: 21, ranged: 1, magic: 1, defense: 24 },
-    gear: [{ slot: 'weapon', item: 'iron_sword', rarity: 'rare', signature: null, traits: [{ id: 'rams_head', rank: 2 }] }, { slot: 'body', item: 'not_an_item', traits: [] }] },
+    gear: [{ slot: 'weapon', item: 'iron_sword', rarity: 'rare', signature: null, traits: [{ id: 'rams_head', rank: 2 }] }, { slot: 'body', item: 'not_an_item', traits: [] }],
+    look: { outfit: null, role: 'tank', colors: { head: 3, body: 9, legs: 1, feet: 0 } }, best: { hunt: 'millrace_sewer', deep: 9 } },
+  board: { ok: true, level: [{ name: '*Top*', level: 40, role: 'mage', look: { outfit: null, role: 'mage', colors: null } }], events: [], climbs: { tower: [{ name: 'Climber', score: 12 }], catacomb: [] } },
 };
+const LOOK = { outfit: null, role: 'healer', colors: null };
+const at = '2026-12-27T11:59:00Z', who = [{ name: '__Aldric__', look: LOOK }];
+const MOMENTS = [
+  [{ id: 1, kind: 'find', at, heroes: who, level: 20, role: 'healer', facts: { item: 'iron_sword', rarity: 'very_rare', signature: null, traits: [{ id: 'rams_head', rank: 2 }], place: 'millrace_sewer' } }, /Aldric.* found a Very Rare Iron Sword[^]*Ram's Head 2[^]*The Sewer · Level 20 Healer/],
+  [{ id: 2, kind: 'boss', at, heroes: who, level: 9, role: 'healer', facts: { monster: 'rat_king' } }, /beat Rat King for the first time[^]*The Sewer/],
+  [{ id: 3, kind: 'climb', at, heroes: [...who, { name: 'Bram', look: LOOK }], level: 9, role: 'healer', facts: { place: 'tower', score: 14, was: 12 } }, /New record in the Tower: Floor 14[^]*and Bram[^]*Floor 12/],
+  [{ id: 4, kind: 'level', at, heroes: who, level: 30, role: 'healer', facts: { level: 30 } }, /hit Level 30/],
+  [{ id: 5, kind: 'worldboss', at, heroes: [], facts: {} }, /Mossback is down/],
+  [{ id: 6, kind: 'depth', at, heroes: who, level: 30, role: 'healer', facts: { place: 'millrace_sewer', score: 60, was: 1 } }, /New record in The Sewer: Depth \d+[^]*The old record was Depth 1/],
+];
 
-async function handlerRules(handle, answer) {
+const isPng = (b) => b.length > 2000 && hex(b.subarray(0, 8)) === '89504e470d0a1a0a';
+
+async function handlerRules({ handle, answer, heroCard, momentStrip }) {
   const out = [], fail = (m) => out.push(m);
   let asked = [];
-  const deps = (o = {}) => ({ config: { publicKey, guild: GUILD, quiet: [QUIET], ...o.config }, book, now: () => NOW, ask: async (what, name) => { asked.push([what, name]); return o.down ? { ok: false } : ANSWERS[what]; } });
-  const play = async (req, o) => { asked = []; const r = await handle(req, deps(o)); return { status: r.status, body: await r.json() }; };
+  const deps = (o = {}) => ({ config: { publicKey, guild: GUILD, quiet: [QUIET], key: 'the key', ...o.config }, book, art: o.art === undefined ? art : o.art, now: () => NOW, ask: async (what, name) => { asked.push([what, name]); return o.down ? { ok: false } : ANSWERS[what]; } });
+  const play = async (req, o) => { asked = []; const r = await handle(req, deps(o)); 
+    if (!/^multipart/.test(r.headers.get('content-type') || '')) return { status: r.status, body: await r.json() };
+    const form = await r.formData();
+    return { status: r.status, body: JSON.parse(form.get('payload_json')), file: new Uint8Array(await form.get('files[0]').arrayBuffer()) }; };
   const plays = async (c, o) => play(await request(c), o);
 
   const ping = await play(await request({ type: 1 }));
@@ -105,8 +130,48 @@ async function handlerRules(handle, answer) {
   if (!/\*\*6 players\*\*.*\*\*14 heroes\*\*/.test(online.content || '') || /Tower/.test(online.content)) fail('DB-WORDS /online says ' + online.content);
   const events = js(inLimits(await shown('events'), '/events'));
   if (events.split('Christmas Event').length !== 2 || !events.includes(`<t:${Date.parse('2027-01-02T06:00:00Z') / 1000}:R>`) || !events.includes('+25% Level XP') || !events.includes('Mossback')) fail('DB-WORDS /events says ' + events);
-  const hero = js(inLimits(await shown('hero', 'x'), '/hero'));
+  const hero = js(inLimits(await shown('hero', 'x'), '/hero').embeds);
   if (hero.includes('__@everyone__') || !hero.includes('Level 23 Tank') || !hero.includes("Iron Sword**: Ram's Head 2") || hero.includes('not_an_item')) fail('DB-WORDS /hero says ' + hero);
+
+  const card = await plays(command('hero', 'x', { user: 'card' })), plain = await plays(command('hero', 'x', { user: 'words' }), { art: null });
+  if (!card.file || !isPng(card.file) || js(card.body.data.attachments) !== js([{ id: 0, filename: 'hero.png', description: '__@everyone__, Level 23 Tank' }]) || card.body.data.embeds[0].image.url !== 'attachment://hero.png') fail('DB-PICTURE /hero has no picture: ' + js(card.body).slice(0, 300));
+  if (plain.file || !js(plain.body).includes('Melee 21') || !js(plain.body).includes('Best hunt')) fail('DB-PICTURE /hero without the art loses its words: ' + js(plain.body).slice(0, 300));
+  const looks = Object.keys(OUTFITS).flatMap((outfit) => Object.keys(HUNT_ROLES).map((role) => ({ outfit, role, colors: { head: 1, body: 2, legs: 3, feet: 4 } })));
+  const undrawn = [...new Set(looks.map((l) => outfitSprite(l.outfit, l.role)).concat(Object.values(OUTFIT_VERSIONS).flatMap((v) => Object.values(v))))].filter((id) => !art.index['hero:' + id]).concat(bossIds().filter((id) => !art.index['boss:' + id]));
+  if (undrawn.length) fail('DB-PICTURE no art for ' + undrawn.join(', '));
+  const dyed = async (colors) => hex(await heroCard(art, { name: 'x', line: '', look: { outfit: null, role: 'tank', colors }, skills: [], gear: [] }));
+  if (await dyed({ head: 1, body: 2, legs: 3, feet: 4 }) === await dyed({ head: 9, body: 11, legs: 3, feet: 4 })) fail('DB-PICTURE two heroes in other colors look the same');
+  if (!isPng(await heroCard(art, { name: 'Żółć 漢 '.repeat(12), line: 'x'.repeat(300), look: null, skills: [], gear: [] })) || await momentStrip(art, { looks: [] })) fail('DB-PICTURE an odd name or an empty moment');
+
+  const call = async (mark, o = {}) => {
+    const seen = { took: [], sent: [], pinned: [] }, posts = [...MOMENTS.map(([p]) => p)];
+    asked = [];
+    const r = await handle(new Request('https://bot.test/', { method: 'POST', body: '{"feed":true}', headers: { 'x-hr-feed': mark } }), { ...deps(o),
+      take: async (told, more) => { seen.took.push([told, more]); return { ok: true, posts: more ? posts.splice(0, 5) : [] }; },
+      send: async (message, file) => { seen.sent.push({ message, file }); return seen.sent.length !== o.refuse; }, pin: async (message, file) => { seen.pinned.push({ message, file }); return true; } });
+    return { status: r.status, body: await r.text(), ...seen };
+  };
+  const mark = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('the key')));
+  for (const [why, m, o] of [['a wrong mark', '0'.repeat(64)], ['no mark in it', ''], ['the key itself', 'the key'], ['no key set', hex(await crypto.subtle.digest('SHA-256', new Uint8Array())), { config: { key: '' } }]]) {
+    const r = await call(m, o);
+    if (r.status !== 401 || r.took.length || r.sent.length || asked.length) fail(`DB-CALL ${why} answered ${r.status}`);
+  }
+  const fed = await call(mark);
+  if (fed.status !== 200 || fed.sent.length !== MOMENTS.length || js(fed.took.flatMap(([t]) => t)) !== js(MOMENTS.map(([p]) => p.id))) fail(`DB-TOLD ${fed.sent.length} written, reported ${js(fed.took)}`);
+  MOMENTS.forEach(([p, want], i) => {
+    const { message, file } = fed.sent[i] || { message: {} }, e = (message.embeds || [{}])[0];
+    if (message.flags !== 4096) fail(`DB-CALL a ${p.kind} makes a sound`);
+    if (!want.test(`${e.title}\n${e.description}`)) fail(`DB-WORDS a ${p.kind} reads ${e.title} / ${e.description}`);
+    if (js(message.embeds || '').includes('__Aldric__')) fail(`DB-WORDS a ${p.kind} leaves a name as formatting`);
+    if (!file || !isPng(file.bytes)) fail(`DB-PICTURE a ${p.kind} has no picture`);
+    inLimits(message, 'a ' + p.kind);
+  });
+  const refused = await call(mark, { refuse: 3 });
+  if (js(refused.took) !== js([[[], true], [[1, 2], false]]) || refused.sent.length !== 3) fail('DB-TOLD after a refusal it reported ' + js(refused.took));
+  const up = (fed.pinned[0] || {}).message;
+  if (fed.pinned.length !== 1 || !up || !/\\\*Top\\\*\*\* Level 40 Mage/.test(up.embeds[0].description) || !js(up).includes('Floor 12') || !isPng(fed.pinned[0].file.bytes)) fail('DB-TOLD the leaderboard reads ' + js(up));
+  else inLimits(up, 'the leaderboard');
+  if ((await call(mark, { down: true })).pinned.length) fail('DB-TOLD the leaderboard was written over with nothing');
 
   if (book.items.length < 400 || book.items.some((i) => !i.name || !i.from.length)) fail('DB-BOOK an item has no name or no source, of ' + book.items.length);
   const open = Object.values(OPEN_GROUNDS).map((g) => g.hunt).sort();
@@ -130,9 +195,9 @@ async function handlerRules(handle, answer) {
 }
 
 const A = '0000000a-0000-4000-a000-000000002240';
-async function chainRules(patches) {
+async function chainRules(patches, feed = true) {
   const { bootReplay } = await import('./schema-replay.mjs');
-  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo: MIG } : {});
+  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo: feed ? FEED : MIG } : {});
   const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] || {})[0];
   const as = async (role, sql, p) => { await db.exec('set role ' + role); try { return await one(sql, p); } catch (e) { return { raised: e.message }; } finally { await db.exec('reset role'); } };
   const ask = (what, name = null, key = 'the key') => as('anon', 'select public.hr_bot_ask($1, $2, $3)', [key, what, name]);
@@ -160,12 +225,14 @@ async function chainRules(patches) {
   await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, 'weapon', 'iron_sword') on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [A]);
 
   const hero = await ask('hero', 'firstbot');
-  if (js(Object.keys(hero).sort()) !== js(['gear', 'level', 'name', 'ok', 'role', 'skills', 'title']) || !(hero.gear || []).some((g) => g.item === 'iron_sword')) fail('DB-FIELDS the hero reads ' + js(hero));
+  if (js(Object.keys(hero).sort()) !== js(['best', 'gear', 'level', 'look', 'name', 'ok', 'role', 'skills', 'title']) || !(hero.gear || []).some((g) => g.item === 'iron_sword')) fail('DB-FIELDS the hero reads ' + js(hero));
   if ((hero.gear || []).some((g) => js(Object.keys(g).sort()) !== js(['item', 'rarity', 'signature', 'slot', 'traits']))) fail('DB-FIELDS a worn piece carries more than its list');
   if (/[0-9a-f]{8}-[0-9a-f]{4}|7654321|secret-address|Secondbot/i.test(js(hero))) fail('DB-FIELDS the hero carries something private: ' + js(hero));
   const nobody = sorted(await ask('hero', 'nobody at all'));
   if (nobody !== js({ error: 'no_hero', ok: false })) fail('DB-HIDDEN a name nobody has reads ' + nobody);
   for (const [why, on, off, untriggered] of [['a hero that hides', 'update public.player_state set presence_quiet = true where user_id = $1', 'update public.player_state set presence_quiet = false where user_id = $1'],
+    ['an account that turned Show in Discord off', 'insert into public.account_contact (user_id, discord) values ($1, false)', null],
+    ['a hero kept off the leaderboards', "insert into public.hr_lb_hidden (user_id, slot, reason, note) values ($1, 0, 'name', 'probe')", null],
     ['a banned account', "insert into public.hr_bans (user_id) values ($1)", null],
     ['a Game Master', "insert into public.hr_gm_accounts (user_id, note) values ($1, 'probe')", null, 'a Game Master account starts empty: the trigger that says so is off for this one row']]) {
     await db.exec('begin');
@@ -182,8 +249,92 @@ async function chainRules(patches) {
   if (online.players !== 3 || online.heroes !== 5) fail('DB-FIELDS the count reads ' + js(online));
   await db.exec("update public.hr_players_online_cache set at = now() - interval '2 minutes' where id");
   if ((await ask('online')).ok) fail('DB-FIELDS an old count is given as now');
+  await db.exec('set session_replication_role = replica');
+  await db.query('update public.player_state set level_xp = 5000 where user_id = $1 and slot = 0', [A]);
+  await db.exec('set session_replication_role = origin');
+  await db.exec('refresh materialized view public.leaderboard_ranked');
+  const board = await ask('board');
+  if (board.ok !== true || !board.level.some((h) => h.name === 'Firstbot') || /[0-9a-f]{8}-[0-9a-f]{4}|7654321|secret-address/i.test(js(board))) fail('DB-FIELDS the leaderboard reads ' + js(board));
+  await db.query('update public.player_state set presence_quiet = true where user_id = $1 and slot = 0', [A]);
+  if ((await ask('board')).level.some((h) => h.name === 'Firstbot')) fail('DB-HIDDEN a hero that hides is on the leaderboard in Discord');
+  await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
   if ((await ask('gold', 'Firstbot')).error !== 'bad_ask') fail('DB-FIELDS an ask that is not on the list was answered');
+  if (feed) await feedRules(db, { one, as, fail });
   return out;
+}
+
+async function feedRules(db, { one, as, fail }) {
+  const tick = () => one('select public.hr_bot_feed_tick()'), sweep = async () => { await db.exec('update public.hr_bot_feed_state set swept_at = null'); return tick(); };
+  const take = (told = [], more = true) => as('anon', 'select public.hr_bot_feed_take($1, $2::bigint[], $3)', ['the key', '{' + told + '}', more]);
+  const again = () => db.exec("update public.hr_bot_feed set state = 'told', sent_at = now() - interval '2 hours' where state = 'sent'");
+  /* rows a settle writes, laid down as they are read: their own keys and triggers are not this guard's */
+  const lay = async (sql, p) => { await db.exec('set session_replication_role = replica'); try { return await one(sql, p); } finally { await db.exec('set session_replication_role = origin'); } };
+  const kinds = (r) => js((r.posts || []).map((p) => p.kind));
+  const kill = (slot, key) => db.query("insert into public.player_progress (user_id, slot, kind, key, value, period_key, updated_at) values ($1, $2, 'stat', $3, 1, '', now()) on conflict do nothing", [A, slot, 'ev:kill_monster:' + key]);
+  const find = async (rarity, unopened) => {
+    const piece = await lay(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms, unopened)
+      values ($1, 0, 'iron_sword', 'weapon', 10, $2, case when $2 = 'very_rare' then '[{"id":"rams_head","rank":1},{"id":"rams_head","rank":1}]'::jsonb else '[{"id":"rams_head","rank":1}]'::jsonb end, null, 'millrace_sewer', 1, 1, gen_random_uuid(), (random() * 1e6)::int, 1, $3) returning id`, [A, rarity, unopened]);
+    const event = await lay("insert into public.hunt_session_events (session_id, user_id, slot, type, at, data) values (gen_random_uuid(), $1, 0, 'rare_drop', now(), jsonb_build_object('piece', $2::text)) returning id", [A, piece]);
+    await lay("insert into public.hr_world_notices (kind, event_id, session_id, user_id, slot, item_id, hunt_id, found_at, status, message_id) values ('rare_drop', $1::bigint, gen_random_uuid(), $2, 0, 'iron_sword', 'millrace_sewer', now(), 'posted', gen_random_uuid()) returning id", [event, A]);
+    return piece;
+  };
+  const best = (hunt, deep) => lay("insert into public.hunt_bests (user_id, slot, hunt_id, mode, xp_h, xp_session, balance_h, balance_session, deep) values ($1, 0, $2, 'solo', 1, gen_random_uuid(), 1, gen_random_uuid(), $3) on conflict (user_id, slot, hunt_id, mode) do update set deep = excluded.deep returning deep", [A, hunt, deep]);
+
+  await db.exec(bossSql());
+  await kill(0, 'rat_king'); await find('very_rare', false); await best('millrace_sewer', 20);
+  if ((await tick()).on !== false || (await one('select count(*)::int from public.hr_bot_feed')) !== 0) fail('DB-FEED a feed nobody switched on filed something');
+  for (const role of ['anon', 'authenticated', 'service_role']) if (!(await as(role, 'select public.hr_bot_feed_switch(true)')).raised) fail('DB-FEED ' + role + ' switches the feed');
+  if ((await as('anon', "select public.hr_bot_feed_take('the kex')")).error !== 'refused') fail('DB-FEED a wrong key took the feed');
+  await one('select public.hr_bot_feed_switch(true)'); await sweep();
+  if (kinds(await take()) !== '[]') fail('DB-FEED what was done before the switch was told');
+
+  await kill(1, 'rat_king'); await kill(0, 'grayjaw_called'); await kill(1, 'grayjaw'); await kill(0, 'giant_rat');
+  const bosses = await take();
+  if (kinds(bosses) !== '["boss"]' || bosses.posts[0].facts.monster !== 'grayjaw' || bosses.posts[0].heroes[0].name !== 'Firstbot') fail('DB-FEED the first kills read ' + js(bosses));
+  if (js(bosses).includes(A) || js(Object.keys(bosses.posts[0].heroes[0]).sort()) !== '["look","name"]') fail('DB-FIELDS a moment carries ' + js(bosses));
+  if (kinds(await take()) !== '[]') fail('DB-FEED a moment was handed out twice within two minutes');
+  await db.exec("update public.hr_bot_feed set sent_at = now() - interval '3 minutes' where state = 'sent'");
+  const retry = await take();
+  if (kinds(retry) !== '["boss"]') fail('DB-FEED a moment Discord never took is not handed out again');
+  await take([retry.posts[0].id], false);
+  await db.exec("update public.hr_bot_feed set sent_at = now() - interval '3 minutes'");
+  if (kinds(await take()) !== '[]') fail('DB-FEED a told moment came again');
+  await again();
+
+  await find('rare', false); const sealed = await find('very_rare', true); await tick();
+  if (kinds(await take()) !== '[]') fail('DB-FEED a sealed find or a plain Rare was told');
+  await lay('update public.trait_pieces set unopened = false where id = $1 returning id', [sealed]); await tick(); await tick();
+  const opened = await take();
+  if (kinds(opened) !== '["find"]' || opened.posts[0].facts.item !== 'iron_sword' || opened.posts[0].facts.piece) fail('DB-FEED an opened find reads ' + js(opened));
+  await again();
+
+  await best('millrace_sewer', 25); await sweep(); await sweep();
+  const deep = await take();
+  if (kinds(deep) !== '["depth"]' || deep.posts[0].facts.score !== 25 || deep.posts[0].facts.was !== 20 || js(deep).includes(A)) fail('DB-FEED the record reads ' + js(deep));
+  await again();
+  await best('millrace_sewer', 30); await sweep();
+  await db.query('update public.player_state set presence_quiet = true where user_id = $1', [A]);
+  if (kinds(await take()) !== '[]') fail('DB-FEED a hero that hid after its record was named');
+  await best('millrace_sewer', 35); await sweep();
+  await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
+  await sweep();
+  if (kinds(await take()) !== '[]') fail('DB-FEED a record made while hiding was told later');
+
+  await db.exec("delete from public.hr_bot_feed");
+  for (const b of ['smolder', 'coldwell', 'sir_yew', 'old_sallow', 'sister_marl', 'gaffer_nibb']) await kill(0, b);
+  if ((await take()).posts.length !== 4 || (await take()).posts.length !== 0) fail('DB-FEED an account passed its four an hour');
+  await db.exec("delete from public.hr_bot_feed; insert into public.hr_bot_feed (key, kind, data) select 'flood ' || n, 'worldboss', '{}' from generate_series(1, 40) n");
+  let out = 0;
+  for (let n = 0; n < 8; n++) out += (await take()).posts.length;
+  if (out !== 20) fail(`DB-FEED ${out} moments went out in an hour`);
+  await db.exec("update public.hr_bot_feed set due_at = now() - interval '7 hours', sent_at = null where state = 'due'"); await tick();
+  if (await one("select count(*)::int from public.hr_bot_feed where state = 'due' and kind = 'worldboss'")) fail('DB-FEED a seven-hour-old moment still waits');
+
+  await db.exec('alter table public.hr_bot_feed rename to hr_bot_feed_gone');
+  try { await kill(0, 'mother_brannock'); if (!(await one("select count(*)::int from public.player_progress where key = 'ev:kill_monster:mother_brannock'"))) fail('DB-FEED a kill was lost with the feed broken'); }
+  catch (e) { fail('DB-FEED a broken feed stops a settle: ' + e.message); } finally { await db.exec('alter table public.hr_bot_feed_gone rename to hr_bot_feed'); }
+  await one('select public.hr_bot_feed_switch(false)');
+  if ((await one("select count(*)::int from public.hr_bot_feed where state in ('due', 'sent', 'waits')")) !== 0 || (await tick()).on) fail('DB-FEED switched off, something still waits');
 }
 
 const HANDLER = [
@@ -196,25 +347,47 @@ const HANDLER = [
   ['DB-PLACE', 'handler.js', 'config.quiet.some((id) => here.includes(id))', 'false'],
   ['DB-WORDS', 'handler.js', 'allowed_mentions: { parse: [] }, ', ''],
   ['DB-WORDS', 'commands.js', 'title: plain(r.name)', 'title: r.name'],
-  ['DB-WORDS', 'commands.js', 'if (head) { head.ends = Date.parse(e.ends); continue; }', ''],
+  ['DB-WORDS', 'events.js', 'if (head) { head.ends = Date.parse(e.ends); continue; }', ''],
   ['DB-BOOK', 'commands.js', 'find((r) => r.id === typed)', 'find(() => false)'],
   ['DB-SLOW', 'handler.js', 'recent.length >= PER_MINUTE', 'false'],
+  ['DB-CALL', 'handler.js', '(await isOurs(mark, config.key))', 'true'],
+  ['DB-CALL', 'feed.js', '!!key && same(', 'same('],
+  ['DB-CALL', 'feed.js', ', flags: SILENT', ''],
+  ['DB-TOLD', 'feed.js', 'if (stop) { await deps.take(told, false); return all; }', ''],
+  ['DB-TOLD', 'handler.js', 'post ? await deps.pin(', 'post ? await deps.send('],
+  ['DB-WORDS', 'feed.js', 'heroes.map((h) => plain(h.name))', 'heroes.map((h) => h.name)'],
+  ['DB-PICTURE', 'picture.js', 'if (mask && colors) recolourPixels(', 'if (false) recolourPixels('],
 ];
 const CHAIN = [
   ['DB-KEY', "k.sha256 = encode(sha256(convert_to(p_key, 'UTF8')), 'hex')", 'true'],
   ['DB-FIELDS', "return jsonb_build_object('ok', true, 'name',", "return jsonb_build_object('ok', true, 'id', v_u, 'name',"],
   ['DB-HIDDEN', ' and not ps.presence_quiet)', ')'],
-  ['DB-HIDDEN', 'not public.hr_admitted(v_u)', 'false'],
-  ['DB-HIDDEN', 'exists (select 1 from public.hr_gm_accounts g where g.user_id = v_u)', 'false'],
+  ['DB-HIDDEN', 'coalesce(public.hr_admitted(p_user), false)', 'true'],
+  ['DB-HIDDEN', 'g.user_id = p_user', 'false'],
+  ['DB-HIDDEN', 'c.user_id = p_user and not c.discord', 'false'],
+  ['DB-HIDDEN', '(h.slot is null or h.slot = p_slot)', 'false'],
 ];
 
-const rulesOf = async (dir) => handlerRules((await import(pathToFileURL(join(dir, 'handler.js')).href)).handle, (await import(pathToFileURL(join(dir, 'commands.js')).href)).answer);
+const FEEDS = [
+  ['DB-FEED', "s.id and s.on_since is not null)\n     or not exists", "s.id)\n     or not exists"],
+  ['DB-FEED', "perform public.hr_bot_records(false);", ''],
+  ['DB-FEED', "case when r.unopened then 'waits' else 'due' end", "'due'"],
+  ['DB-FEED', "and p.period_key = '' and p.value > 0 and p.updated_at < now()", 'and false'],
+  ['DB-FEED', "if not public.hr_bot_shown(r.user_id, r.slot) then update", 'if false then update'],
+  ['DB-FEED', 'continue when v_mine >= c_account;', ''],
+  ['DB-FEED', ' or v_hour >= c_hour', ''],
+  ['DB-FEED', 'exception when others then', "exception when sqlstate 'HR000' then"],
+  ['DB-FEED', "and f.state = 'sent';\n  if p_more", "and false;\n  if p_more"],
+  ['DB-FEED', "r.data - 'by' - 'piece'", 'r.data'],
+];
+
+const BOT_FILES = readdirSync(BOT);
+const rulesOf = async (dir) => handlerRules(Object.assign({}, ...await Promise.all(['handler.js', 'commands.js', 'picture.js'].map((f) => import(pathToFileURL(join(dir, f)).href)))));
 
 async function handlerWith(file, from, to) {
-  const dir = mkdtempSync(join(tmpdir(), 'hr-bot-'));
+  const dir = mkdtempSync(join(ROOT, 'services', '.bot-mutant-'));   // beside the shipped one: it reads ../../src
   try {
-    writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
-    for (const f of ['handler.js', 'commands.js']) {
+    for (const f of BOT_FILES) {
       const src = readFileSync(join(BOT, f), 'utf8').replace(/\r\n/g, '\n');
       if (f === file && src.split(from).length !== 2) throw new Error(`the anchor is not in ${f} once: ${from}`);
       writeFileSync(join(dir, f), f === file ? src.replace(from, () => to) : src);
@@ -226,15 +399,17 @@ async function handlerWith(file, from, to) {
 let red = [];
 if (process.argv.includes('--mutate')) {
   for (const [rule, file, from, to] of HANDLER) { const got = await handlerWith(file, from, to); if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}`); }
-  const text = readFileSync(join(ROOT, 'supabase/migrations', MIG), 'utf8').replace(/\r\n/g, '\n');
-  const check = text.indexOf('do $chk$');
-  for (const [rule, from, to] of CHAIN) {
-    if (text.slice(0, check).split(from).length !== 2) { red.push('the anchor is not in ' + MIG + ' once: ' + from); continue; }
-    /* the file's own self-check would refuse the mutant: it is cut, so this guard is what is proven */
-    const got = await chainRules(new Map([[MIG, [[from, to], [text.slice(check), '']]]]));
-    if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}`);
+  for (const [mig, rows] of [[MIG, CHAIN], [FEED, FEEDS]]) {
+    const text = readFileSync(join(ROOT, 'supabase/migrations', mig), 'utf8').replace(/\r\n/g, '\n'), check = text.indexOf('do $chk$');
+    for (const [rule, from, to] of rows) {
+      if (text.slice(0, check).split(from).length !== 2) { red.push('the anchor is not in ' + mig + ' once: ' + from); continue; }
+      /* the file's own self-check would refuse the mutant: it is cut, so this guard is what is proven */
+      let got;
+      try { got = await chainRules(new Map([[mig, [[from, to], [text.slice(check), '']]]]), mig === FEED); } catch (e) { got = [`the replay stopped: ${e.message}`]; }
+      if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}${got.length ? ' (it read: ' + got[0].slice(0, 200) + ')' : ''}`);
+    }
   }
-  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length} planted defects, every one caught`);
+  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length + FEEDS.length} planted defects, every one caught`);
 } else {
   red = await rulesOf(BOT);
   if (!process.argv.includes('--static')) red.push(...await chainRules());

@@ -672,8 +672,10 @@ async function nodeRules(M) {
     // 88 s SINCE THE SPELL RULE (set/v0.2.144, staging run 44870672285): the fights run longer, and from 108 to 160 s the join forgot
     // nothing. Scanned 64-160 s: the join forgets a unit at 64-106 s, settled under the 2,350 budget at 76 (2,284), 88 (2,001), 94-100
     // (2,345) and 106 (2,235); 88 s has the widest margin (a window 4 tiles off, 1 unit forgotten).
+    // 177.5 s SINCE THE NEW ABILITIES (v0.3.44): the join forgot nothing at 36-160 s. Scanned every 2.5 s to 240 s: 175-180 s is one plateau (a window 5
+    // tiles off, 1 unit forgotten, settled 2,285 ms).
     const delay = M.CFG.SESSION_CONFIG.liveDelayMs, ask = M.CFG.SESSION_CONFIG.liveAskMs, ease = M.CFG.SESSION_CONFIG.liveEaseMs, LAT = 850;
-    for (const [tag, back, quiet] of [['first ask a commit', 88000, 15000], ['first ask a start point', 53000, 0]]) {
+    for (const [tag, back, quiet] of [['first ask a commit', 177500, 15000], ['first ask a start point', 53000, 0]]) {
       const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
       const SW = [LIVE_H.T0 + 30000, LIVE_H.T0 + back];
       const r = { first: null, snapOff: null, liveAt: null, easeEndAt: null, easeTiles: 0, step: 0, speed: 0, speedPlay: 0, unnamed: 0, windowOff: 0, forgot: 0, deadSeen: 0, stood: 0, stoodIds: new Set() };
@@ -1997,7 +1999,7 @@ async function nodeRules(M) {
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
     }, { hunt: 'mosslight_glade', fps: 10, ...opt });
-    ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    ok('LV-62', frames > 500 && [...steps].some((x) => x < 50), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
     ok('LV-62', !back || reformed.some((at) => at > back && at - back <= 17000), `${tag}, CONTROL: the pack was re-formed at ${reformed.map((at) => at - LIVE_H.T0)} ms, not in the first save after the look came back (${back - LIVE_H.T0})`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
     console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);

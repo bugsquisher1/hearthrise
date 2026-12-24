@@ -107,7 +107,7 @@ const DEATHS = Object.freeze({ id: 'deaths', levels: Object.freeze([10, 30, 60, 
 
 /* CHAPTER 14'S FULL-GAME BLOCK (14-the-rest.md section 1, FB-3 in CB-2's single pass): what the tool can already play of chapter 14, as one more
    block of the death sample, so the tier table is sized once with it in. The same cells on a copy with patches/ch14-full-game.json on (Necrotic and
-   Storm live, the fist line live, CORE-3's +30% cap on "takes more"; GR-14 and GR-22 are in the proposed game), the sample's spells on every bar
+   Storm live, the fist line live, CORE-3's +30% cap on "takes more"; GR-22 is in the proposed game), the sample's spells on every bar
    that casts them (ch14Slots), and every damage and XP cap full without the protection rows (they wait on CORE-4's rating row, FR-12). Best-gear
    layer pieces are its BiS four. The dial pick reads it beside `deaths`; a band that moves between the two is chapter 14 content to re-size at
    its own rows. No seat wears fists yet: the matrix has no fist way (FR-5 adds it), so the fist switch moves the tables and no cell */

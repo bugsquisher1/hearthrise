@@ -44,6 +44,7 @@ const imp = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
 /* THE FREE RUNGS: an ammo item a shot may spend nothing of, each with its ruling. A new one is the designer's, never a default. */
 export const FREE_RUNGS = Object.freeze({
   bronze_arrows: 'designer 2026-10-31 (PRIORITY_BOARD Decisions, src/data/slot-ladders.js): a basic attack costs nothing you can run out of',
+  bronze_bolts: 'the crossbow\'s own free rung since crossbows fire bolts only (Tyler 2026-12-23; src/data/supply-basics.js FREE_RUNGS)',
 });
 
 /* What the slot costs to run at the ladder's top: dawn_whetstone, the tier-7 ceiling, at 19.80 g a swing. */

@@ -71,6 +71,7 @@ export const EXEMPT = {
   'hr_world_notices.item_id': 'a broadcast of a find, display only',
   'chest_opens.key_id': 'an open\'s record (the luck it read), never a credit',
   'chest_opens.weapon': 'an open\'s record, never a credit',
+  'hero_talent_builds.weapon': 'a weapon type (sword, bow), not an hr_items id: the build is a saved set of Talents (1946-talent-roads.sql)',
   'chest_opens.armor': 'an open\'s record, never a credit',
   'hearth_flames.item_id': 'the good a flame burned, consumed at the burn: the row is the flame on the map and is never handed back',
   'hero_worn_imbue.imbue_id': 'an imbuement consumed at its apply: the row is its timed effect, read through the imbue catalogue',

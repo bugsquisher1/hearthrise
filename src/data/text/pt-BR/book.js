@@ -50,7 +50,7 @@ export const BOOK = Object.freeze({
   max_hit: 'Golpe Máximo',
   speed: 'Velocidade de Ataque',
   secs: '{n} s',
-  imbues: 'Imbuições Úteis',
+  imbues: 'Imbuições',
   damage_type: 'Tipo de Dano',
   damage_types: 'Tipos de Dano',
   ability: 'Habilidade',

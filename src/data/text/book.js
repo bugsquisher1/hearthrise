@@ -354,7 +354,7 @@ export const BOOK_TEXT = Object.freeze({
   tip_storage: 'The chests in town. They hold everything the heroes are not carrying.',
   tip_town_work: 'Crafting and gathering in town. Produces items and trains the skill used.',
   tip_tally: 'Tasks to kill a set number of creatures, posted by Tamsin Reeve in town. Each pays gold when the hunt ends.',
-  imbues: 'Useful Imbuements',
+  imbues: 'Imbuements',
   tip_imbuement: 'A bonus applied to worn equipment for a set number of hunting hours. Made with Artificing and applied in town.',
   tip_monster_kind: 'Brutes, Swarms and Warders attack the front row, and Warders also heal other creatures. Shooters and Casters attack the back row. Stalkers attack the hero with the lowest maximum health.',
   tip_carry_over: 'Moves a Trait from one Rare to an item of the same tier or higher, for the same slot. Costs gold, materials from the Trait’s hunting ground and 1h of Work. The old item is destroyed.',

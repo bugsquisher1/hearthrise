@@ -59,10 +59,10 @@ export function ironPageHtml(v) {
     + '<nav class="hw-hd-tabs" role="tablist">' + PAGE_TABS.map((k) => '<button type="button" role="tab" class="hw-hd-tab" data-hs-act="hd-tab" data-tab="' + k + '" aria-selected="false">'
       + esc(t('hunts.tab_' + k)) + '</button>').join('') + '</nav>'
     + '<div class="hw-hd-page" data-tab="overview">'
-    + pane('overview', '<div class="hw-hd-events"></div>' + nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hi-note hw-hd-foes" hidden></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
+    + pane('overview', '<div class="hw-hd-events"></div>' + nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map(([k, words]) => '<div data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></div>').join('') + '</div>'
-      + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
+      + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><p class="hi-note hw-hd-foes" hidden></p><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
     + pane('prepare', prepHtml(afterHtml())
       + '<section class="hi-loadout"><div class="hl-sec">' + h4('hunts.ir_go_as') + IK.btn(t('hunts.edit_loadouts'), { act: 'go-prep', link: true }) + '</div><div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.ir_go_as')) + '"></div><p class="hw-go-note"></p>'

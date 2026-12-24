@@ -100,7 +100,7 @@ export const FORMULA_IO = Object.freeze({
     { as: { cdMs: 'mon.spell', cdPm: 'mon.spell' }, skip: { hp: 'a boss\'s lines are read off his HP share', maxHp: 'the same' } }),
   'C-BOSS-ROOM': f(['src/core/hunt/boss-room.js#roomOf'], [], ['pull.rows']),
   'C-RUN-ROOM': f(['src/core/hunt/tower.js#towerRoom,poolAt,towerLevelOf,towerDepthOf,towerShareOf,rowAt,towerMonsters'], [], ['pull.rows', ['mon.level', 'a floor is the stat formula at the floor\'s Level'], ['mon.hp', 'x (1 + powerStep) to the floor\'s depth and the room\'s share'], ['mon.atk', 'the same']],
-    { as: { level: 'mon.level' }, skip: { aim: 'a run row\'s aim, evasion and defense are the stat formula\'s at the floor\'s Level as C-MON-STATS writes them', evasion: 'the same',
+    { as: { level: 'mon.level', hpPm: 'mon.hp' }, skip: { aim: 'a run row\'s aim, evasion and defense are the stat formula\'s at the floor\'s Level as C-MON-STATS writes them', evasion: 'the same',
       def: 'the same', xp: 'the row carries the formula\'s XP only as the server\'s per-floor bound; a Tower kill pays the Level share (P22)', gp: 'a run row pays no coin: its purse is [0, 0]',
       armorPm: 'on the formula (TOWER_RULES.monsters) a room row carries its role\'s armor as monster-formula.js formulaAt writes it (C-MON-STATS)' } }),
   'C-TARGET': f(['src/core/hunt/targeting.js#peel,isTank,underHoldFloor,pickInForce,turnTanks,holderTank,challengeable,challengeFrom'], ['~hero.maxHp'], ['aggro'], { as: { maxHp: 'hero.maxHp' }, skip: { living: 'the living tanks are counted to pick a holder', livingOf: 'the same' } }),

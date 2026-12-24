@@ -16,7 +16,7 @@
 //   WK-3  a job the server refuses short shows Owned and Missing on the ingredient and its press opens the job that makes it; its Start is off and
 //         says why; an order the server quotes open is never drawn short
 //   WK-4  THE WORKSTATIONS: owned tiers lit, the next tier at the server's price, Buy asks first, Cancel sends nothing, the yes sends ONE hr_bench_buy of
-//         that tier at the shown price; while the benches are dark no tier has a price or a press
+//         that tier at the shown price; while the benches are dark no tier has a price or a press; a recipe whose Level is reached names the workstation it waits for
 //   WK-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
 //   WK-6  a server without orders: the board orders by the whole quote, marks the amount "~" (about), and Start sends today's hr_trade_job_start with the quoted count
 //   WK-7  TRAIN AFTER THIS JOB (1687-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the skill the hero's role fights with,
@@ -286,6 +286,8 @@ async function checks(overrides, shots, opts) {
     if (runs('WK-4')) for (const lit of [true, false]) {
       const { ctx, page, s, up, errors } = await open({ viewport: lit ? { width: 1366, height: 768 } : { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => {
         account(e, { lit });
+        /* a recipe whose Level is reached and whose workstation is not: Smithing 24 on the Rustic Forge */
+        if (lit) e.trade_jobs.recipes.push({ id: 'bar_b2', name: 'Smelt Steel Bars', trade: 'smithing', kind: 'bar', band: 2, face: 'steel_bar', r_level: 21, inputs: { iron_ore: 2 }, quote: { ok: false, error: 'bench_locked', trade: 'smithing', tier: 1, need: 2, price: 150000 } });
         Object.assign(e, { skill_inputs: { from: ['bag', 'storage'] }, bank: { iron_bar: 60, oak_plank: 45, wolf_pelt: 100 } });
         e.inventory.wolf_pelt = 20;
       } });
@@ -295,7 +297,7 @@ async function checks(overrides, shots, opts) {
       const tiers = await page.$$eval(W + '.wk-bench[data-trade]', (rows) => rows.map((r) => r.getAttribute('data-trade') + ':' + Array.from(r.querySelectorAll('.wk-tc')).map((c) => (c.classList.contains('is-own') ? '*' : '') + (c.querySelector('button') ? '!' : '') + c.querySelector('.wk-tc-state').textContent).join(',')));
       await shot(page, 'work-iron-tiers-' + (lit ? 'lit' : 'dark'));
       if (lit) {
-        if (tiers.join('|') !== 'cooking:*Owned,!Cooking 21 · 150,000 gp,Cooking 41,Cooking 61,Cooking 81|smithing:*Owned,!150,000 gp,Smithing 41 · 530,000 gp,Smithing 61,Smithing 81|woodcrafting:*Owned,Woodcrafting 21 · 150,000 gp,Woodcrafting 41,Woodcrafting 61|runecutting:*Owned,Runecutting 21 · 150,000 gp,Runecutting 41') fails.push('WK-4 the tiers read ' + tiers.join('|'));
+        if (tiers.join('|') !== 'cooking:*Owned,!Cooking 21 150,000 gp,Cooking 41,Cooking 61,Cooking 81|smithing:*Owned,!150,000 gp,Smithing 41 530,000 gp,Smithing 61,Smithing 81|woodcrafting:*Owned,Woodcrafting 21 150,000 gp,Woodcrafting 41,Woodcrafting 61|runecutting:*Owned,Runecutting 21 150,000 gp,Runecutting 41') fails.push('WK-4 the tiers read ' + tiers.join('|'));
         await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
         /* its materials: Required, Owned over the bag and Storage, Missing; one short holds the yes and says which, the next envelope frees it */
         const table = () => page.$eval(W + '.wk-tiers-ask', (e) => { const y = e.querySelector('[data-hs-act="confirm-yes"]'); return Array.from(e.querySelectorAll('tr')).slice(1).map((x) => Array.from(x.children).map((c) => c.textContent).join('|')).join(' / ') + ' ' + (!y ? 'no question' : y.disabled ? y.getAttribute('data-off-why') : 'on'); });
@@ -333,6 +335,9 @@ async function checks(overrides, shots, opts) {
         /* a new company's tools have no wear to count down */
         await click(page, '[data-hs-act="confirm-no"]', 200);
         await click(page, '[data-hs-act="wtiers-close"]', 200);
+        await click(page, '.wk-tool[data-trade="smithing"]', 500);
+        const gate = await page.$eval(W + '.wk-prog-next', (e) => e.innerText.replace(/\s+/g, ' ').trim());
+        if (gate !== 'Next Unlock Steel Bars Requires Sturdy Forge') fails.push('WK-4 a recipe that waits for its workstation reads ' + JSON.stringify(gate));
         await click(page, '.wk-tool[data-trade="fishing"]', 500);
         const safe = await page.evaluate((w) => [w + '.wk-in.is-tool small', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).textContent).join('|'), W);
         if (safe !== 'No wear until hero Level 15|Fishing Rod, no wear until hero Level 15') fails.push('WK-4 a new company\'s rod reads ' + JSON.stringify(safe));
@@ -546,6 +551,7 @@ const MUTANTS = [
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],
     ['WK-4 Buy sends without asking', 'src/shell/windows/work-iron/benches.js', "view.ask = { kind: 'tier', trade, tier, price };\n    sc.msg = '';\n    repaint();\n    return true;", "view.ask = { kind: 'tier', trade, tier, price }; return actTiers(ctx, st, view, 'confirm-yes', el, repaint);"],
     /* a dark bench has no price to show: while hr_flags work_benches is off the server sends no work view, so benchOf has no next tier at all */
+    ['WK-4 a recipe past its workstation names the Level already reached', 'src/shell/windows/work-iron/body.js', "['band_locked', 'bench_locked'].includes(lead.quote.error)", "lead.quote.error === 'band_locked'"],
     ['WK-4 a tier hides what it opens today', 'src/shell/windows/work-iron/benches.js', "const now = usableWords(next);\n  const state", "const now = null;\n  const state"],
     ['WK-4 a new company reads hours of wear', 'src/shell/windows/work-iron/order.js', 'const safe = w && w.tool ? w.tool.wearsFrom : null;', 'const safe = null;'],
     ['WK-4 a material short leaves the yes on', 'src/shell/windows/work-iron/benches.js', "return lack ? t(", "return false ? t("],

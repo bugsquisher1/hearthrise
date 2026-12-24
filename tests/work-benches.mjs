@@ -39,7 +39,7 @@
 //               was replaced while that start waited for the depot key; two worn out cost two; an empty purse starts nothing and takes nothing, and its key starts the job once it can pay
 //   WB-NEW      (1800-tools-wear-from.sql) under TOOL_WEARS_FROM two nights of four heroes on one trade, the browser closed, wear nothing and cost nothing; from
 //               that Level on a job wears its own hours and none before, and the read names the Level only while it is ahead
-//   WB-OPEN     a job open when the switch is lit keeps its fee's refund and its pace
+//   WB-OPEN     a job open when the switch is lit keeps its fee's refund and its pace, and run to its end it lands every good and all its XP for that fee
 //   WB-ITEM     a Shop tool is never an item: a replacement puts nothing in the bag or in Storage
 //   WB-MADE     a tool's recipe is refused and unlisted while dark; lit, a finished one lands in Storage, page open or browser closed. A worn tool
 //               takes it from there for no gold, once, also with two heroes on one quote, and says so in the start's answer; it lasts WORK_TOOL.madeHours;
@@ -599,6 +599,23 @@ const ARMS = {
     const v = await one(db, 'select public.hr_trade_jobs_view($1, 0)', [u]);
     await end(db, u, true);
     if (!okd(s) || !(fee > 0) || job.pace !== 1000 || Number(v.job.fee) !== fee || await purse(db, u) !== g + fee) p.push(`a job open when the switch is lit is at pace ${job.pace}, shows fee ${v.job && v.job.fee} and its stop gave ${await purse(db, u) - g} back, want ${fee}`);
+    /* ...and one left to run to its end, the browser closed or the window open: core/trades.js settleJob's goods and XP at the old pace, its fee kept
+       and nothing more taken, its hours on the tool only from TOOL_WEARS_FROM */
+    for (const [closed, hero] of [[true, TOOL_WEARS_FROM], [false, TOOL_WEARS_FROM], [true, TOOL_WEARS_FROM - 1]]) {
+      await lit(db, false);
+      const c = await company(db, { hero }), xp0 = await tradeXp(db, c), paid = Number((await quote(db, c, R2.id, 5)).fee);
+      const began = await start(db, c, R2.id, 5, paid);
+      await db.query('update public.trade_jobs set seed = 4242 where user_id = $1', [c]);
+      await lit(db);
+      const j = await lastJob(db, c), had = await bank(db, c, j.face), gold = await purse(db, c);
+      const b = T.jobBound(CAT.kinds[R2.kind], R2.rung, 21, { count: 5, elapsedMs: 1e12 }), want = T.settleJob(CAT.kinds[R2.kind], R2.rung, 21, { count: 5, elapsedMs: b.spentMs, seed: 4242 });
+      await pin(db, new Date(j.started_at).getTime() + b.spentMs + (closed ? 40 * MIN : 0));
+      await (closed ? sweep(db) : end(db, c, false));
+      const r = await lastJob(db, c);
+      const got = js({ end: r.end_reason, made: await bank(db, c, j.face) - had, xp: await tradeXp(db, c) - xp0, fee: Number(r.fee), purse: await purse(db, c) - gold, worn: await worn(db, c) });
+      const w = js({ end: 'done', made: want.plain * R2.out, xp: want.xp, fee: paid, purse: 0, worn: hero < TOOL_WEARS_FROM ? 0 : b.spentMs });
+      if (!okd(began) || got !== w) p.push(`a job open when the switch is lit, ${closed ? 'browser closed' : 'viewed'} at hero Level ${hero}, landed ${got}, want ${w}`);
+    }
     return p;
   },
 

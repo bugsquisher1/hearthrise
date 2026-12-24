@@ -134,7 +134,6 @@ export const BENCH_TEXT = Object.freeze({
   tier_label: 'Tier {tier} · {name}',
   tier_recipes: 'Level {from}–{to} Recipes',
   tier_recipes_up: 'Level {from}+ Recipes',
-  tier_needs_gold: '{trade} {level} · {gold}',
   tier_upgrade: 'Upgrade · {gold}',
   gathering: 'Gathering',
   tool_only: 'Tool Required',

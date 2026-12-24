@@ -175,6 +175,7 @@ export const AWAY = {
   done_work_goods: '{name} czeka w mieście. Zabrakło materiałów na ostatnią pracę: {job}.',
   done_work_gold: '{name} czeka w mieście. Zabrakło złota na ostatnią pracę: {job}.',
   done_work_dearer: '{name} czeka w mieście. Ostatnia praca kosztuje teraz więcej złota: {job}.',
+  done_work_bench: '{name} czeka w mieście. Ostatnia praca ({job}) wymaga warsztatu wyższego stopnia.',
   done_work_no: '{name} czeka w mieście. Nie udało się zacząć ostatniej pracy: {job}.',
   done_keep: '{name} znów rusza na polowanie.',
   done_kept: '{name} poluje dalej {ground:w}.',

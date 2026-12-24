@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROLES, CATEGORIES, POSTS, FILTER, EMOJI, ONBOARDING, bits } from './layout.mjs';
+import { ROLES, CATEGORIES, POSTS, FILTER, EMOJI, ONBOARDING, P, bits } from './layout.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const API = process.env.DISCORD_API || 'https://discord.com/api/v10';
@@ -161,6 +161,17 @@ function overwrites(x, old, w, roles) {
 }
 const same = (a, b) => { const k = (l) => JSON.stringify((l || []).map((o) => [o.id, o.type, String(o.allow), String(o.deny)]).sort()); return k(a) === k(b); };
 
+async function stepwise(channel, name, have, want) {
+  for (const o of want) {
+    const at = have.find((h) => h.id === o.id) || { allow: '0', deny: '0' }; let allow = BigInt(at.allow), deny = BigInt(at.deny);
+    for (const [k, n] of Object.entries(P)) for (const side of ['allow', 'deny']) {
+      const b = 1n << n; if (!(BigInt(o[side]) & b) || ((side === 'allow' ? allow : deny) & b)) continue;
+      const a = side === 'allow' ? allow | b : allow & ~b, d = side === 'deny' ? deny | b : deny & ~b;
+      try { await send('PUT', `/channels/${channel}/permissions/${o.id}`, { type: o.type, allow: String(a), deny: String(d) }); allow = a; deny = d; } catch (e) { if (!/50013/.test(e.message)) throw e; console.log(`${name}: Discord refused ${side} ${k} for ${o.id}`); }
+    }
+  }
+}
+
 async function plan() {
   const w = await world(), { want, at } = placing(w), hunt = w.channels.find((c) => c.id === huntera);
   console.log(hunt ? `LEFT ALONE  #${hunt.name} (Huntera guild chat)` : 'LEFT ALONE  the Huntera guild chat, which is private and out of the bot\'s reach');
@@ -221,8 +232,15 @@ async function apply() {
       const body = { name: called(x), type, permission_overwrites: perms, parent_id: parent };
       if (x.topic) body.topic = x.topic;
       if (x.limit) body.user_limit = x.limit;
-      ids[key] = (await send('POST', `/guilds/${g.id}/channels`, body)).id;
-      console.log(`new  ${x.name}`);
+      const made = await send('POST', `/guilds/${g.id}/channels`, body).catch((e) => { if (!/50013/.test(e.message)) throw e; return null; });
+      if (made) { ids[key] = made.id; console.log(`new  ${x.name}`); continue; }
+      if (!x.staff && !x.soon) { console.log(`NOT MADE ${x.name}: Discord refused its permissions`); continue; }
+      // Refused as a whole. Make it hidden and nothing else, then add each permission alone, so one refusal costs one permission and names itself.
+      const hide = [{ id: g.id, type: 0, allow: '0', deny: String(bits('VIEW')) }, { id: w.mine.id, type: 0, allow: String(bits('VIEW')), deny: '0' }];
+      const bare_ = await send('POST', `/guilds/${g.id}/channels`, { ...body, permission_overwrites: hide }).catch((e) => { console.log(`NOT MADE ${x.name}: ${e.message}`); return null; });
+      if (!bare_) continue;
+      ids[key] = bare_.id; console.log(`new  ${x.name}, hidden first`);
+      await stepwise(bare_.id, x.name, hide, perms);
       continue;
     }
     ids[key] = c.id;
@@ -232,6 +250,11 @@ async function apply() {
     if (x.cat && c.parent_id !== parent) edit.parent_id = parent;
     if (c.type !== type && type === NEWS) edit.type = NEWS;
     if (!same(perms, c.permission_overwrites)) edit.permission_overwrites = perms;
+    if (edit.permission_overwrites) {
+      const ok = await send('PATCH', `/channels/${c.id}`, { permission_overwrites: perms }).catch((e) => { if (!/50013/.test(e.message)) throw e; return null; });
+      if (!ok) await stepwise(c.id, x.name, c.permission_overwrites, perms); else console.log(`edit ${c.name}: permissions`);
+      delete edit.permission_overwrites;
+    }
     if (Object.keys(edit).length) { await send('PATCH', `/channels/${c.id}`, edit); console.log(`edit ${c.name}: ${Object.keys(edit).join(', ')}`); }
   }
   // Our categories in order, then our channels in order inside each. Nobody else's channel is named here.

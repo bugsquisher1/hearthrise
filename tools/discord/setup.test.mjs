@@ -37,10 +37,16 @@ const server = http.createServer(async (q, r) => {
   if (k === 'PATCH /guilds/1/roles') return out(400, { message: 'Missing Permissions' });
   if (/^PUT \/guilds\/1\/members\/7\/roles\//.test(k)) return out(204);
   if (k === 'POST /guilds/1/channels') {
+    if (/town-crier/.test(body.name) && body.permission_overwrites.some((o) => BigInt(o.deny) & (1n << 38n))) return out(403, { code: 50013 });   // one refusal, see stepwise()
     if (body.type === 5 && !S.guild.features.includes('COMMUNITY')) return out(400, { message: 'needs Community' });
     x = { topic: null, position: 99, ...body, id: id() }; S.channels.push(x); return out(201, x);
   }
   if (k === 'PATCH /guilds/1/channels') { for (const o of body) S.channels.find((c) => c.id === o.id).position = o.position; return out(204); }
+  if ((x = /^PUT \/channels\/(\d+)\/permissions\/(\d+)$/.exec(k))) {
+    if (BigInt(body.deny) & (1n << 38n)) return out(403, { code: 50013 });
+    const l = S.channels.find((c) => c.id === x[1]).permission_overwrites, o = l.find((y) => y.id === x[2]); if (o) Object.assign(o, body); else l.push({ id: x[2], ...body }); return out(204);
+  }
+  if ((x = /^PATCH \/channels\/(\d+)$/.exec(k)) && body.permission_overwrites && /town-crier/.test(S.channels.find((c) => c.id === x[1]).name)) return out(403, { code: 50013 });
   if ((x = /^PATCH \/channels\/(\d+)$/.exec(k))) return out(200, Object.assign(S.channels.find((c) => c.id === x[1]), body));
   if ((x = /^GET \/channels\/(\d+)\/messages$/.exec(k))) { if (x[1] === '103') return out(500, 'the Huntera channel was read'); return out(200, [...(S.messages[x[1]] || [])].reverse()); }
   if ((x = /^POST \/channels\/(\d+)\/messages$/.exec(k))) { const o = { id: id(), type: 0, author: { id: '8' }, timestamp: '', content: body.content || '', components: body.components }; assert(body.flags & 4096, 'a post was not silent'); (S.messages[x[1]] ||= []).push(o); return out(200, o); }
@@ -75,6 +81,7 @@ r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 const backup = /backup (.+)/.exec(r.out)[1].trim();
 const seen = (n) => (BigInt(byName(n).permission_overwrites.find((o) => o.id === '1').deny) & 1024n) === 0n;
 assert.equal(byName('patch-notes').id, '104'); assert(!/\{[#:]/.test(JSON.stringify(S.messages[byName('welcome').id][0].components))); assert.match(r.out, /town-crier \(\d+\): the bot needs Manage Webhooks/);
+assert.match(r.out, /town-crier: Discord refused deny SEND_IN_THREADS for 1/); assert.notEqual(BigInt(byName('town-crier').permission_overwrites.find((o) => o.id === '1').deny) & 2048n, 0n);
 assert(!seen('town-crier') && !seen('leaderboard') && seen('welcome')); S.hooks = true; assert.equal(byName('patch-notes').type, 0);
 assert.notEqual(BigInt(byName('staff-chat').permission_overwrites.find((o) => o.id === '1').deny) & 1024n, 0n);
 assert.equal(byName('clan-recruitment').parent_id, byName('Archive').id);
@@ -87,7 +94,7 @@ assert.equal(byName('patch-notes').type, 5); assert.equal(S.guild.rules_channel_
 assert(fs.readFileSync(path.join(home, '.hearthrise', 'discord-feed-webhook'), 'utf8').endsWith('hook-secret'));
 assert(S.onboarding.default_channel_ids.every(Boolean)); assert(S.rules.length === 4 && S.rules.every((x) => x.enabled && x.exempt_channels[0] === '103'));
 const n = S.channels.length, w0 = wrote.length; r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
-assert.equal(S.channels.length, n); assert.deepEqual(wrote.slice(w0).map((x) => x.k.replace(/\d+$/, '')).sort(), ['PATCH /guilds/1/channels', 'PUT /guilds/1/members/7/roles/'], 'a second run changed something');
+assert.equal(S.channels.length, n); assert.deepEqual(wrote.slice(w0).map((x) => x.k.replace(/\d+$/, '').replace(/\d+\/permissions\/$/, '')).sort(), ['PATCH /channels/', 'PATCH /guilds/1/channels', 'PUT /channels/', 'PUT /guilds/1/members/7/roles/'], 'a second run changed something');
 assert.deepEqual(S.channels.find((c) => c.id === '103'), hunt); assert(wrote.every((x) => !x.k.startsWith('DELETE')));
 const rat = S.emojis.find((e) => e.name === 'rat').id, many = S.emojis.length; r = await run('apply', '--map', mapFile, '--redraw', 'rat'); assert.equal(r.code, 0, r.out);
 assert(S.emojis.length === many && !S.emojis.some((e) => e.id === rat)); assert(JSON.stringify(S.messages[byName('welcome').id][0].components).includes(S.emojis.find((e) => e.name === 'rat').id));

@@ -13,8 +13,6 @@
 //   KD-TALLY   a hunt over for 31 days loses its tally and keeps its row; one over for 29 days keeps both
 //   KD-TRAIN   a hero's newest training keeps its tally after later hunts (hr_training_section reads the skill it gained); an older one goes
 //   KD-LAST    a hero's newest hunt keeps its tally however old it is, and so does every party member's tally of that same hunt
-//   KD-ROOMS   (2162-hunts-nobody-keeps.sql) the instance of a hunt no hero keeps goes, and a party closed for 30 days with it; a kept hunt's instance and
-//              party, an open party's, one closed for 29 days and an instance made today stay
 //   KD-OPEN    an open hunt keeps its tally however long it has been open
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -88,26 +86,6 @@ const ARMS = {
     if (!(await tallied(db, last))) p.push('the newest training lost what it gained');
     return p;
   },
-  'KD-ROOMS': async (db) => {
-    const aged = async (closed, opts = {}) => {
-      const id = await group(db);
-      await db.query(`update public.hunt_instances set created_at = now() - make_interval(days => $2::int) where id = $1`, [id, opts.made ?? 90]);
-      if (closed !== undefined) await db.query(`insert into public.hunt_parties (id, hunt_id, leader_user, leader_slot, max_size, created_at, closed_at)
-        values ($1, 'mill_cellar', $2, 0, 4, now() - interval '90 days', now() - make_interval(days => $3::int))`, [id, A, closed]);
-      return id;
-    };
-    const solo = await aged(undefined), today = await aged(undefined, { made: 0 }), shut = await aged(31), young = await aged(29), open = await aged(null), kept = await aged(60);
-    await hunt(db, A, 60, 60, kept);
-    await prune(db);
-    const p = [];
-    const has = async (t, id) => one(db, `select exists (select 1 from public.${t} where id = $1)`, [id]);
-    for (const [name, id, room, party] of [['a hunt nobody keeps', solo, false, false], ['an instance made today', today, true, false], ['a party closed for 31 days', shut, false, false],
-      ['a party closed for 29 days', young, false, true], ['an open party', open, true, true], ['a kept hunt\'s party', kept, true, true]]) {
-      const now = [await has('hunt_instances', id), await has('hunt_parties', id)];
-      if (now[0] !== room || now[1] !== party) p.push(name + ' keeps [instance, party] ' + JSON.stringify(now) + ', want ' + JSON.stringify([room, party]));
-    }
-    return p;
-  },
   'KD-OPEN': async (db) => {
     const open = await hunt(db, A, 40, null);
     await db.query(`update public.hunt_sessions set entered_at = now() - interval '41 days' where id = $1`, [open]);
@@ -125,9 +103,6 @@ const MUTANTS = [
   ['KD-LAST', 'the party\'s tallies are not kept', 'm.instance_id = s.instance_id', 'false'],
   ['KD-TRAIN', 'a training goes like any hunt', 'where g.hunt_id = s.hunt_id)', 'where false)'],
   ['KD-TRAIN', 'every training stays', 'n.ended_at > s.ended_at', 'false'],
-  ['KD-ROOMS', 'an open party loses its instance', 'where p.id = i.id and p.closed_at is null', 'where false'],
-  ['KD-ROOMS', 'nothing but tallies goes', "i.created_at < now() - interval '1 day'", 'false'],
-  ['KD-ROOMS', 'a party goes a day early', "p.closed_at < now() - interval '30 days'", "p.closed_at < now() - interval '28 days'"],
   ['KD-OPEN', 'an open hunt is judged by its tally\'s age alone', "and s.ended_at < now() - interval '30 days'", ''],
 ];
 

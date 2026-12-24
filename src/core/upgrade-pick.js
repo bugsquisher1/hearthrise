@@ -62,7 +62,7 @@ export function pieceStepsPm(slot, piece) {
   const t = traitsPm([...(Array.isArray(piece.traits) ? piece.traits : []), ...fixedTraitsOf(piece.base)]);
   return t === null ? null : plainStepsPm(slot, piece.base, piece.rarity) + t;
 }
-const PIECE_RARITIES = new Set(['rare', 'very_rare', 'signature']);
+const PIECE_RARITIES = new Set(['rare', 'very_rare', 'hearthforged', 'signature']);
 /* the pieces input, kept to what the pick reads: { equip slot: { base, rarity, traits, signature } } */
 function piecesInput(raw) {
   const out = {};
@@ -79,10 +79,11 @@ const pieceIn = (o, slot, cur) => (o.pieces && o.pieces[slot] && cur && o.pieces
    was never offered): [{ id, base, rarity, traits }] the caller chose (the shell: the ones whose Trait's seat is this hero's). A Rare or a
    Very Rare only (a Signature is the player's call). Each weighs as its base's numbers and its steps, as a worn piece does (pieceStepsPm),
    so a same-base Rare beats its plain twin by its Traits and a plain piece of more steps still beats it. */
+const FREE_RARITIES = new Set(['rare', 'very_rare', 'hearthforged']);
 function freeInput(raw) {
   const out = [];
   for (const p of Array.isArray(raw) ? raw : []) {
-    if (!p || typeof p.id !== 'string' || typeof p.base !== 'string' || !ITEMS[p.base] || (p.rarity !== 'rare' && p.rarity !== 'very_rare') || p.signature) continue;
+    if (!p || typeof p.id !== 'string' || typeof p.base !== 'string' || !ITEMS[p.base] || !FREE_RARITIES.has(p.rarity) || p.signature) continue;
     out.push({ id: p.id, base: p.base, rarity: p.rarity, traits: Array.isArray(p.traits) ? p.traits : [], signature: null });
   }
   return out;
@@ -307,7 +308,8 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   if (curIt && unpriced(curIt)) return null;
   /* a worn Trait piece or Tower weapon: only a piece of more steps may take its slot (the header); one the steps do not price stays on */
   const piece = pieceIn(o, slot, cur);
-  const wornAt = piece ? pieceStepsPm(slot, piece) : itemStepsPm(slot, cur);
+  /* (a Hearthforged piece is taken off by its owner alone: docs/design/hearthforged.md) */
+  const wornAt = piece ? (piece.rarity === 'hearthforged' ? null : pieceStepsPm(slot, piece)) : itemStepsPm(slot, cur);
   if (wornAt === null) return null;
   const traited = !!piece || carries(cur);
   /* a worn piece off the chosen weight moves to it (weightFits) without beating the worn one on every number */

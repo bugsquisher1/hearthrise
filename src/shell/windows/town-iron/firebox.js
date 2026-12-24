@@ -75,7 +75,7 @@ function gauge(r, at, k, keep) {
   r(X - 6, Y - 2, 6, 5, '#07080a'); r(X - 5, Y - 1, 4, 3, '#b59658'); r(X - 5, Y - 1, 4, 1, '#e6c986'); r(X - 1, Y, 2, 1, '#e6c986');
 }
 
-/** The picture into `host`, `w` by `h` art px. It repaints itself from `fire`; `fire.draw` asks for one now. */
+/** The picture into `host`, `w` by `h` art px. It repaints itself from `fire` (`fire.forge`: the forging, with no gauge); `fire.draw` asks for one now. */
 export function drawFirebox(host, w, h, fire) {
   const X0 = 178 - (w >> 1), Y0 = 372 - h, c = el('canvas'), bg = backdrop(w, h, X0, Y0), at = gaugeAt(w, h), quiet = still(host.ownerDocument);
   c.width = w; c.height = h;
@@ -91,7 +91,7 @@ export function drawFirebox(host, w, h, fire) {
     if (shown > 0.01 && IMG.hf_base) flames(x, IMG.hf_base, shown, i, 146 - X0, 282 - Y0); else coals(r, i, 146 - X0, 282 - Y0);
     const g = 0.1 + 0.24 * shown, f = 1 + 0.05 * Math.sin(i * 1.7);
     lit(x, 178 - X0, 322 - Y0, 92 * f, g, '255,170,80'); lit(x, 178 - X0, 322 - Y0, 46 * f, g * 0.8, '255,190,100');
-    gauge(r, at, shown, (FLAME.stokeKeeps[fire.keep] || 0) / 1000);
+    if (!fire.forge) gauge(r, at, shown, (FLAME.stokeKeeps[fire.keep] || 0) / 1000);
     i++;
   };
   draw();

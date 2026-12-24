@@ -78,6 +78,7 @@ import { default as data_grounds_unmarked_catacombs_pack_default } from '../data
 import { default as data_grounds_wyvern_roost_map_default } from '../data/grounds/wyvern_roost/map.js';
 import { default as data_grounds_wyvern_roost_pack_default } from '../data/grounds/wyvern_roost/pack.js';
 import { HALL_WORKS as data_hall_works_HALL_WORKS, WEAPON_GLOW as data_hall_works_WEAPON_GLOW } from '../data/hall-works.js';
+import { PART_TYPES as data_hearth_molds_PART_TYPES } from '../data/hearth-molds.js';
 import { FLAMES as data_hearth_FLAMES } from '../data/hearth.js';
 import { HEARTHFIND_SET_TITLE as data_hearthfind_HEARTHFIND_SET_TITLE, HEARTHFIND_TROPHIES as data_hearthfind_HEARTHFIND_TROPHIES } from '../data/hearthfind.js';
 import { FIRE_WORDS as data_hearthrise_FIRE_WORDS } from '../data/hearthrise.js';
@@ -249,6 +250,7 @@ export const WORD_TABLES = [
   data_grounds_wyvern_roost_map_default,
   data_grounds_wyvern_roost_pack_default,
   data_hall_works_HALL_WORKS, data_hall_works_WEAPON_GLOW,
+  data_hearth_molds_PART_TYPES,
   data_hearth_FLAMES,
   data_hearthfind_HEARTHFIND_SET_TITLE, data_hearthfind_HEARTHFIND_TROPHIES,
   data_hearthrise_FIRE_WORDS,

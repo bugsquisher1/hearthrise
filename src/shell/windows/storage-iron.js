@@ -83,7 +83,7 @@ function patchCells(root, ctx, sc, shown, spaces, still) {
     key: (c) => c.key,
     build: (c) => {
       const li = element(ctx.doc, c.p ? rareHtml(ctx, c.p, 'bank') : c.r ? pocketHtml(c.r.id, ctx.glyphs, 'withdraw') : '<li class="hw-pocket is-space is-empty" aria-hidden="true"></li>');
-      li.className += ' ik-sock' + (c.p ? ' r-' + (c.p.rarity === 'signature' ? 'unique' : c.p.rarity === 'very_rare' ? 'epic' : 'rare') : c.r ? gemOf(c.r.id) : '');
+      li.className += ' ik-sock' + (c.p ? ' r-' + (c.p.rarity === 'signature' ? 'unique' : c.p.rarity === 'hearthforged' ? 'legendary' : c.p.rarity === 'very_rare' ? 'epic' : 'rare') : c.r ? gemOf(c.r.id) : '');
       if (c.p || c.r) li.tabIndex = 0;
       return li;
     },

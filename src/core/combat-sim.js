@@ -68,6 +68,7 @@ import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
 import { syncSignature } from './hunt/signature-rules.js';
 import { traitSwing } from './trait-roll.js';
+import { moldSwing } from './mold-roll.js';
 import { planOf, limitOf } from './hunt/fight-plan.js';
 
 /* The engine's front door: `combatSim`. */
@@ -523,6 +524,8 @@ export function simulateHuntInstance(inst, ctx) {
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
         ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw)), traitTables) } : {}),
+        /* THE HEARTH MOLD (src/core/mold-roll.js): the same rule on its own stream, seed domain m:<unit>, only when the server hands one (its hearth_molds switch) */
+        ...(ctx.moldDrops && scale && !train ? { moldDrops: moldSwing(ctx.moldDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 'm:' + u, sw))) } : {}),
         ...(typeof ctx.findMultOf === 'function' ? { findMultOf: ctx.findMultOf } : {}),   // A GROUND WEEKEND (live-events.js findMultFor): the server's windows
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */

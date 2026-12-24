@@ -7,6 +7,7 @@
 // loses its answer keeps its gesture (sc.gesture) and its keys, so the next press sends
 // the same ones and the server replays its decision (market-intents.js).
 // ════════════════════════════════════════════════════════════════════════
+import { forgeOpen } from '../../../session/piece-sections.js';
 import { marketBrowse, marketItem, marketMine, marketPieces, marketPieceWants, mineNow } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
@@ -215,6 +216,7 @@ export function readRares(ctx, cs, sc, more) {
     /* The page names the Trait and the lowest rank it applied. One that names others is not the filter's page: the filter goes, and the Rares
        are read again without it. */
     const by = r.body.by_trait;
+    f.forging = forgeOpen(cs);
     f.byTrait = !!by && typeof by === 'object' && (by.trait || '') === f.trait && by.min_rank === (f.trait ? f.rank : 1);
     if (!f.byTrait && f.trait) { f.trait = ''; f.rank = 1; setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
     const had = more && f.rows ? f.rows : [];

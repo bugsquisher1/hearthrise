@@ -22,7 +22,7 @@ import { lookNamed } from '../session/hero-look.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID = /^[a-z0-9_]{1,64}$/;
 
-const RARITIES = new Set(['rare', 'very_rare', 'signature']);
+const RARITIES = new Set(['rare', 'very_rare', 'hearthforged', 'signature']);
 const SKILLS = Object.freeze(['melee', 'ranged', 'magic', 'defense']);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const idOf = (v) => (typeof v === 'string' && ID.test(v) ? v : null);

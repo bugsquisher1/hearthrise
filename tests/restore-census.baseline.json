@@ -730,6 +730,8 @@
   "company_trade_xp",
   "crowns_journal",
   "display_names",
+  "hearth_forgings",
+  "hearth_molds",
   "hearthfind_log",
   "hero_mount_pick",
   "hero_party_follow",
@@ -1258,6 +1260,16 @@
    "class": "operational",
    "replay": 0,
    "note": "2027-01-31-inner-flame.sql, ships EMPTY. THE GREAT HEARTH'S FLAME: one row per named fuel burnt (map, user, slot, item, flame colour, starts_at/ends_at), written ONLY by hr_hearth_burn (SECURITY DEFINER) in the same transaction as the item debit, the Inner Flame XP and its player_ledger row (kind craft, intent hearth_burn:<item>); RLS on, every privilege revoked from client roles. Read by hr_hearth_flame_of (the square's colour, via hr_town_view) and by hr_hearth_burn itself for the per-day clamp and the queue. Holds no value: the item, the XP and the journal are in player_inventory, player_skills and player_ledger, all restore_only. Losing every row returns the square to plain fire and re-opens one UTC day of the 20-a-day clamp early (a throughput budget, not a mint: every burn still consumes a fuel the player owns)."
+  },
+  "hearth_forgings": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE (2672-hearth-molds.sql): the two Traits drawn for an item the Great Hearth holds, paid for and not yet picked, and who forged each finished one. Without it a held item can never be answered."
+  },
+  "hearth_molds": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE (2672-hearth-molds.sql): each Hearth Mold's recipe, drawn once, and the parts a player put in it, which are nowhere else. Restoring trait_pieces WITHOUT it leaves molds nothing fits and loses every part in them."
   },
   "hearthfind_log": {
    "class": "restore_only",
@@ -1940,7 +1952,7 @@
   },
   "hr_flags": {
    "class": "operator_tunable",
-   "replay": 19,
+   "replay": 20,
    "wiped_at_cutover": false,
    "note": "THE SERVER FEATURE FLAGS (created 2026-09-13-town-presence.sql; the chain had no flag table before it — every arm switch was a `constant boolean := true` inside a function body, i.e. a migration and an apply window to change). One row per flag: key, enabled, note, updated_at. PUBLIC READ, no write policy and no write grant to any role including service_role, so the only writer is the owner. A rebuild seeds every flag at its SHIPPED DEFAULT, which for town_presence is OFF — fail-safe by construction: a restore-free rebuild closes a live surface rather than opening one. What is lost is the OPERATOR'S CURRENT CHOICE (a feature an operator had switched on comes back off) and the `note`/`updated_at` audit of when it was flipped. Cheap to re-assert: one UPDATE per flag. operator_tunable rather than seeded because the row's VALUE is an operations decision, not content. ⚠ live_value RECORDS town_presence = FALSE, AND THAT IS THE LIVE TRUTH TODAY (Security F2, 2026-09-13): production has the flag OFF, because 2026-09-13-town-presence-on.sql is STAGED. An earlier revision of this entry recorded TRUE - the state the apply will land in - which is the same class of mistake apply-order-honesty exists to catch: a deployment record that describes a future. A CHAIN REBUILD does produce TRUE (the ON file is in `order`), so the repo and production diverge on this one row until the Coordinator applies it - that is a KNOWN, NAMED window, not drift, and `expected_after` records what to move it to and how. Re-measure with `node tests/restore-census.mjs --live-sql` + --live-compare per lane C after the flip, and again if an operator ever uses the one-statement kill switch (2026-09-13-town-presence-off.sql). Only `key` and `enabled` are compared - the projection is built from the keys recorded here - so `note` and `updated_at` drift freely and cannot make this check permanently red.",
    "live_value": {
@@ -2498,6 +2510,26 @@
    "replay": 0,
    "note": "2027-04-30-tower-board.sql, ships EMPTY. Each hero's last climb's place on its mode's board (its record at the start, its rank at the end, how many it passed and the best of them), written ONLY by the run triggers on tower_runs; RLS on, no policy, no client grant. No value: lost, the next climb writes it again and one end card shows no Rank row."
   },
+  "hr_mold_bands": {
+   "class": "seeded",
+   "note": "Generated catalogue (2670-hearth-molds-catalogue.generated.sql, tools/gen-hearth-molds.mjs from src/data): each mold band's Item Levels, piles and part weight. Rebuilt from repo, never restored.",
+   "replay": 4
+  },
+  "hr_mold_grounds": {
+   "class": "seeded",
+   "note": "Generated catalogue (2670-hearth-molds-catalogue.generated.sql, tools/gen-hearth-molds.mjs from src/data): each open scale ground's step in a hero's mold count. Empty, no mold drops. Rebuilt from repo, never restored.",
+   "replay": 22
+  },
+  "hr_mold_parts": {
+   "class": "seeded",
+   "note": "Generated catalogue (2670-hearth-molds-catalogue.generated.sql, tools/gen-hearth-molds.mjs from src/data): each monster part's type, band and ground, and whether a recipe may name it. Empty, no part fits a mold. Rebuilt from repo, never restored.",
+   "replay": 109
+  },
+  "hr_mold_rules": {
+   "class": "seeded",
+   "note": "Generated catalogue (2670-hearth-molds-catalogue.generated.sql, tools/gen-hearth-molds.mjs from src/data): how many rerolls a forging costs, and the mold's hours. Rebuilt from repo, never restored.",
+   "replay": 1
+  },
   "hr_mounts": {
    "class": "seeded",
    "note": "Generated catalogue (1568-mounts-catalogue.generated.sql, tools/gen-mounts.mjs from src/data/mounts.js): one row a town mount by id, in shelf order, with its price in gold. Empty, hr_mount_buy answers unknown_mount and no mount can be bought, no gold moves. Rebuilt from repo, never restored.",
@@ -2560,7 +2592,7 @@
   },
   "hr_piece_value_hours": {
    "class": "seeded",
-   "replay": 3,
+   "replay": 5,
    "note": "Generated catalogue (1072-piece-verbs-catalogue.generated.sql, tools/gen-piece-value.mjs from src/data): each piece rarity's hunted hours (drop-hours.js), the store price's base. Rebuilt from repo, never restored."
   },
   "hr_piece_value_rules": {

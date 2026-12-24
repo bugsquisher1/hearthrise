@@ -54,7 +54,7 @@ export function fillOf(store, bank) {
   return n;
 }
 
-const RANK = Object.freeze({ signature: 3, very_rare: 2, rare: 1 });
+const RANK = Object.freeze({ signature: 4, hearthforged: 3, very_rare: 2, rare: 1 });
 const RUNGS = Object.freeze(['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'unique']);
 const rungOf = (id) => (RANK[standingOf(id)] ? RUNGS.length + RANK[standingOf(id)] : RUNGS.indexOf((ITEMS[id] && ITEMS[id].rarity) || 'common'));
 

@@ -27,6 +27,8 @@ export const EVENT_TYPES = Object.freeze({
   /* party-split.js rareRoll via hunt-rewards.js: a rare unit's roll in a party (u the winner; rolls / reroll { unit: n }).
      SERVER-ONLY: it is drawn on the `r` stream the browser never holds (SERVER_ONLY_EVENTS). */
   rare_roll: Object.freeze(['u', 'item', 'rolls']),
+  /* mold-roll.js via hunt-rewards.js: a Hearth Mold fell from monster t to hero u. SERVER-ONLY: it is drawn on a stream the browser never holds */
+  mold_found: Object.freeze(['u', 't']),
   slot_dry: Object.freeze(['item']),
   /* leash.js / pull-cycle.js */
   pack_reset: Object.freeze(['pocket']),
@@ -92,7 +94,7 @@ export const EVENT_TYPES = Object.freeze({
 /* THE SERVER-ONLY EVENTS: drawn on the loot stream (`r`) the browser's prediction runs on a
    constant, so the live view never shows its own copy (src/hunt-view/live-engine.js drops them)
    and takes the server's from each answer instead (src/session/character-session.js). */
-export const SERVER_ONLY_EVENTS = Object.freeze(['rare_roll', 'rare_drop']);
+export const SERVER_ONLY_EVENTS = Object.freeze(['rare_roll', 'rare_drop', 'mold_found']);
 
 const isPrim = (v) => v === null || ['string', 'number', 'boolean'].includes(typeof v);
 const isFieldValue = (v) => isPrim(v) || (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(isPrim));

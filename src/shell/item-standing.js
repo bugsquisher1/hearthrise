@@ -9,6 +9,7 @@
 //               whose `signature` names one
 //   rare        a piece whose `rarity` is 'rare', or that carries a Trait; an item id that always carries one Trait (a named piece:
 //               a Tower chest weapon, the Barrow-King's Mantle, lane/tower-trait-reads)
+//   hearthforged  a piece whose `rarity` is 'hearthforged': three Traits, the third forged at the Great Hearth (src/data/hearth-molds.js)
 //   very_rare   a piece whose `rarity` is 'very_rare', or an item id that always carries two Traits
 // A PIECE is the trait_pieces row's shape (src/core/carry-over.js; 12-targets section 8, wave 4): { base, slot, tier, rarity,
 // traits: [{ id, rank }], signature, escrow }. A bag stack is a plain id: it stands as a Signature, or by the Traits its row always
@@ -31,7 +32,7 @@ export function itemIdOf(item) {
   return typeof item.base === 'string' ? item.base : typeof item.id === 'string' ? item.id : '';
 }
 
-/** 'signature' | 'rare' | 'very_rare' for a piece that stands out, else null (a plain piece, a stack, anything not gear). */
+/** 'signature' | 'rare' | 'very_rare' | 'hearthforged' for a piece that stands out, else null (a plain piece, a stack, anything not gear). */
 export function standingOf(item) {
   if (typeof item === 'string') {
     if (own(SIGNATURES, item)) return 'signature';
@@ -41,7 +42,7 @@ export function standingOf(item) {
   if (!isPiece(item)) return null;
   if (typeof item.signature === 'string' && own(SIGNATURES, item.signature)) return 'signature';
   if (typeof item.base === 'string' && own(SIGNATURES, item.base)) return 'signature';
-  if (item.rarity === 'very_rare' || (item.unopened && item.rarity === 'signature')) return item.rarity;   // a sealed Signature says its rarity and no name yet
+  if (item.rarity === 'very_rare' || item.rarity === 'hearthforged' || (item.unopened && item.rarity === 'signature')) return item.rarity;   // a sealed Signature says its rarity and no name yet
   if (item.rarity === 'rare' || (Array.isArray(item.traits) && item.traits.length > 0)) return 'rare';
   return null;
 }

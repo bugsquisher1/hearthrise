@@ -102,7 +102,7 @@ export function wornTraitLines(cs) {
     if (rule) out.push({ slot, item, piece, id: 'signature', name: '', text: rule, tone: 'signature', from });
     for (const tr of piece ? piece.traits || [] : itemTraits(item) || []) {
       const text = traitSentence(tr.id, tr.rank);
-      if (text) out.push({ slot, item, piece, id: tr.id, name: nameOf(tr.id) || '', text, tone: piece && piece.rarity === 'very_rare' ? 'very_rare' : 'rare', from });
+      if (text) out.push({ slot, item, piece, id: tr.id, name: nameOf(tr.id) || '', text, tone: piece && (piece.rarity === 'very_rare' || piece.rarity === 'hearthforged') ? piece.rarity : 'rare', from });
     }
   }
   return out;

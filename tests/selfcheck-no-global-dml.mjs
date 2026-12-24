@@ -984,6 +984,26 @@ export const ACKNOWLEDGED = {
       'where l.user_id = r.user_id and l.slot = r.slot and l.verb = \'reset\'',
     ],
   },
+  '2672-hearth-molds.sql :: call :: hr_mold_fill': {
+    verdict: 'scoped-by-proof',
+    sites: 5,
+    why: 'The self-check fills only the mold it landed for its own probe hero (v_id). hearth_molds has no owner column: its key is the piece, and the '
+       + 'verb writes that one row (piece_id = v_p.id) after reading and locking v_p as the caller\'s own. The proof strings are that read and that write.',
+    proof: [
+      'where id = p_mold and user_id = v_uid for update;',
+      'update public.hearth_molds set parts = v_m.parts where piece_id = v_p.id;',
+    ],
+  },
+  '2672-hearth-molds.sql :: call :: hr_forge': {
+    verdict: 'scoped-by-proof',
+    sites: 3,
+    why: 'The self-check forges only its probe hero\'s own mold and item. The verb marks one mold (piece_id = v_o.id), read as the caller\'s own '
+       + 'after both rows are locked by owner. The proof strings are that lock and that write.',
+    proof: [
+      'perform 1 from public.trait_pieces where id in (p_mold, p_piece) and user_id = v_uid order by id for update;',
+      'update public.hearth_molds set forged_at = now() where piece_id = v_o.id;',
+    ],
+  },
   '1410-changed-trait-no-give.sql :: call :: hr_piece_seats_drop': {
     verdict: 'scoped-by-proof',
     sites: 1,

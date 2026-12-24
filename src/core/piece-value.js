@@ -17,6 +17,7 @@
 import { PIECE_VALUE } from '../data/piece-price.js';
 import { DROP_HOURS } from '../data/drop-hours.js';
 import { wage } from '../data/wage.js';
+import { MOLD } from '../data/hearth-molds.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -32,7 +33,8 @@ export const PIECE_PM = Object.freeze({
 export function rarityHoursPm(rarity) {
   const row = own(DROP_HOURS.rarity, rarity) ? DROP_HOURS.rarity[rarity] : null;
   /* the price's hours: the row's valueHours where it names them (the Rare, lane loot-choices), else its drop hours */
-  const h = row ? Number(own(row, 'valueHours') ? row.valueHours : row.everyHours) : NaN;
+  /* (a Hearth Mold and what one makes are never rolled for as a rarity: their hours are src/data/hearth-molds.js's) */
+  const h = row ? Number(own(row, 'valueHours') ? row.valueHours : row.everyHours) : own(MOLD.valueHours, rarity) ? MOLD.valueHours[rarity] : NaN;
   return h > 0 ? Math.round(h * 1000) : null;
 }
 

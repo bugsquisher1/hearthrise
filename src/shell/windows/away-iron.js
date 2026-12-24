@@ -35,7 +35,7 @@ import { unopenedOf } from '../../session/piece-sections.js';
 import { awayNowOf } from '../away-recap.js';
 import { goldWords } from '../away-party.js';
 
-const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-epic', signature: 'r-unique' });
+const RING = Object.freeze({ rare: 'r-rare', very_rare: 'r-epic', hearthforged: 'r-legendary', signature: 'r-unique' });
 
 /**
  * THE NEXT HUNT'S ROSTER (pure but for the words): `heroes` [{ name, ms (stamina now, ms, or null), busy ('hunt' | 'work' | ''), short (bool),

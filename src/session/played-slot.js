@@ -8,14 +8,19 @@
 // PURE ESM. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 
-import { moveOf, actionAs } from '../data/abilities.js';
+import { moveOf } from '../data/abilities.js';
+import { slotAs } from '../core/hunt/conditions.js';
 import { NAMES_MOVE } from '../data/condition-metrics.js';
 
 const playedBy = (d, id) => (d && moveOf(d, id)) || id;
 
 /** A bar slot (hunt-sections.js slotOf) with its ability, and any condition that names one, as discipline `d` plays it. */
 export function playedSlot(s, d) {
-  if (!s.empty && s.action.type === 'ability') { s.action = actionAs(s.action, playedBy(d, s.action.id)); s.item = s.action.id; }
+  if (!s.empty && s.action.type === 'ability') {
+    const to = playedBy(d, s.action.id);
+    if (to !== s.action.id) Object.assign(s, slotAs(s, to));
+    s.item = s.action.id;
+  }
   for (const c of s.conditions || []) if (NAMES_MOVE.has(c.metric)) c.value = playedBy(d, c.value);
   return s;
 }

@@ -285,13 +285,14 @@ async function doSend(ctx, body, st) {
   if (tab && wh) st.tab = tab;
   /* the box's channel button says where a line goes (./chat-iron.js); on today's window it is the tab */
   const room = ironOf(body) && !wh ? st.say : tab;
-  const store = isWhisperTab(room) ? social.whispers : social.chat;
-  const r = wh && !wh.id ? await sendNamed(social.whispers, wh) : await store.send(room, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
+  const whisper = !!wh || isWhisperTab(room), links = social.chat.draft.links;
+  const r = wh && !wh.id ? await sendNamed(social.whispers, wh) : await (whisper ? social.whispers : social.chat).send(room, wh ? wh.body : textNow, wh ? [] : links);
   st.sending = false;
   /* a "no player" note goes once the conversation proves that player exists (patchInput) */
   st.missing = !r.ok && wh ? wh.name : null;
   if (r.ok && r.tab) st.tab = r.tab;
-  if (r.ok) { social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 }; st.jump = true; }
+  /* a channel's line is taken out of the field by the store itself; a second time would take what was typed since */
+  if (r.ok) { if (whisper) social.chat.spent(textNow, links); st.jump = true; }
   else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? (room === 'trade' ? ironOf(body).tradeBusy(r.waitS) : SLOW_MODE_WORDS.wait(r.waitS)) : refusalWords(r.error, 'chat');
   renderChat.patch(body, ctx);
 }

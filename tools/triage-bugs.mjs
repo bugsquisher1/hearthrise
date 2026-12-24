@@ -325,8 +325,8 @@ async function show() {
   console.log(`\nCONSOLE (${errs.length})`);
   for (const e of errs) console.log(`  [${e.level}] ${e.msg}`);
   if (r.state && r.state.hasScreenshot) {
-    console.log('\nA screenshot for this report was attached to the Discord message '
-      + '(deliberately not stored here — see 2026-08-17-bug-triage.sql).');
+    console.log('\nA screenshot was sent with this report. It is not stored here (2026-08-17-bug-triage.sql): '
+      + 'look in Discord. If it is not there, the relay failed and the image is gone.');
   }
 }
 

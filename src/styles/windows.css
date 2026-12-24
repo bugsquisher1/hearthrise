@@ -220,6 +220,7 @@
 }
 .hw-pocket:hover { background: var(--bg-2); }
 .hw-pocket:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
+.hw-ring-do { margin-top: 8px; }
 .hw-pocket.is-cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .hw-pocket[aria-selected="true"] { background: var(--gold-bg); box-shadow: inset 0 0 0 2px var(--ink); }
 .hw-pocket.is-drop, .hw-slot.is-drop { border-color: var(--gold-2); }
@@ -1862,3 +1863,9 @@
 .hw-fx-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); color: var(--ink-3); }
 .hw-fx-mark:empty { display: none; }
 .hw-fx-mark .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
+
+/* Safari's engine only (it alone knows hanging-punctuation): its native list may paint white over the dark ground; :not(#_) outranks every select rule. */
+@supports (hanging-punctuation: first) {
+  select:not(#_) { appearance: none; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 11px center / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--gold) 50%, transparent 50%) right 6px center / 5px 5px no-repeat, var(--bg-0); }
+}

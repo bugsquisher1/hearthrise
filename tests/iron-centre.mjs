@@ -27,6 +27,7 @@
 //         the report dragged into the corner has no press under the dock (H86), and dragged over the hunt's bar it leaves the bar and Leave Hunt on screen
 //   IC-11 the connection's line stands under the hunt's bar and the creature's or the boss's frame, never on Report and Leave Hunt (connection sweep 2026-12-23)
 //   IC-12 in a hunt a window dragged to the top stands under Tasks, Heroes and the gold where it crosses them, which are drawn over it: its X is free (H155)
+//   IC-13 at 1440 x 900 beside the Hunt Analyzer the hunting ground's name stands clear of Tasks, Heroes and the gold (playtest 2026-12-24)
 //   IC-7  the Inventory let go low on the right stays there against the edge (H52); let go near the dock's top, or above it, it docks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
@@ -254,6 +255,23 @@ const LINE = () => {
   const told = [top(), Math.round(t.getBoundingClientRect().bottom)]; own.textContent = was; t.hidden = hid;
   return { words: said.hidden ? '' : said.textContent, plain, under, told };
 };
+/* IC-13 THE GROUND'S NAME BESIDE THE HUNT ANALYZER (playtest 2026-12-24: at 1440x900 Tasks lay over the right end of "Meadowbrook Thicket") */
+async function nameClear({ fails, open, shot }) {
+  const { ctx, page, errors, up } = await open({ viewport: { width: 1440, height: 900 }, before: iron });
+  const at = () => page.evaluate(() => { const b = (q) => { const e = document.querySelector(q); return e && e.offsetWidth ? e.getBoundingClientRect() : null; }, p = b('.ht-bar.is-iron > .ht-ground'), c = b('.hs-widget.is-launchers'), a = b('.hs-widget.is-analyzer'); return p && c && a ? { plate: [p.left, p.right], tasks: c.left } : null; });
+  if (!up || !(await page.waitForFunction(() => !!document.querySelector('.ht-bar.is-iron > .ht-ground') && !!document.querySelector('.hs-widget.is-analyzer'), null, { timeout: 6000 }).catch(() => null))) fails.push('IC-13 CONTROL: no hunt with its analyzer');
+  else {
+    await page.addStyleTag({ content: '.ht-bar.is-iron > .ht-ground { min-width: 374px !important; }' });   // the plate of the longest names
+    await page.setViewportSize({ width: 1441, height: 900 }); await page.waitForTimeout(600);
+    await shot(page, 'name-clear');
+    const r = await at();
+    if (!r) fails.push('IC-13 CONTROL: the name, Tasks or the analyzer is not drawn');
+    else if (r.plate[1] > r.tasks) fails.push('IC-13 Tasks lies over the hunting ground\'s name: ' + JSON.stringify(r));
+  }
+  if (errors.length) fails.push('IC-13 console errors: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
   const still = async (id) => { let a = null, was = ''; for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); a = await look(id); const now = JSON.stringify(a); if (i && now === was) break; was = now; } return a; };
@@ -363,6 +381,7 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IC-1 console errors' + size + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('IC-13')) await nameClear({ fails, open, shot });
     if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11', 'IC-12')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
   });
 }
@@ -384,6 +403,7 @@ const MUTANTS = [
   ['IC-5 a raised report steps to the middle', 'src/shell/iron-sizes.js', "(m.size === 'r' ? placed : placed.slice(i + 1))", 'placed.slice(i + 1)'],
   ['IC-5 a popup goes behind the window it came from', 'src/shell/window-manager.js', 'const up = [id, ...popupsOf(id)]', 'const up = [id]'],
   ['IC-5 a popup outlives the window it came from', 'src/shell/window-manager.js', 'for (const x of popupsOf(id)) if', 'for (const x of []) if'],
+  ['IC-13 the name stays under Tasks', 'src/styles/iron-hud.css', ' translate: var(--ht-px, 0);', ''],
   ['IC-6 half of Leave Hunt lies under the gold', 'src/styles/iron-hud.css', '{ translate: var(--ht-dx, 0); }', '{ }'],
   ['IC-6 the slid bar lies on the party\'s cards', 'src/shell/iron-place.js', 'party && bar.left + by < party.left + party.width + gap ? null : by', 'by'],
   ['IC-6 the hunt\'s name keeps its room on a low screen', 'src/styles/iron-hud.css', '.ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) { display: none; }', '.ht-bar.is-iron:not(.is-last, .is-tight) .is-fell { display: none; }'],

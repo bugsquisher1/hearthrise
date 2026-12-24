@@ -42,6 +42,8 @@
 //         returned (a line older than the server's floor leaves the window), and a
 //         body renders as the server sent it (a masked word stays stars; the
 //         client never filters, restores or re-words a line)
+//   CL-5  A FAILED FIRST READ IS ASKED AGAIN: at sign-in and after a hero switch the tabs and lines come with the next read that lands (its own
+//         retry, on a growing wait, or a join's catch-up), as history and not as news
 //   UN-1  UNREAD: a pushed line on a tab not on screen counts; on screen it does
 //         not; a window that stopped painting is not on screen
 //   WH-1  A WHISPER opens its conversation with an unread count; sending is ONE
@@ -559,8 +561,11 @@ async function pureRules(M) {
     if (chat.lines('global').length !== 1) fail('CL-3 the history did not land in Global');
     if (rt.listening() !== 'global,system') fail('CL-3 listening to ' + JSON.stringify(rt.live));
     if (chat.shows('party') || chat.shows('clan') || chat.shows('local')) fail('CL-3 a Party, Clan or Local tab shows out of a party and a clan');
+    chat.setDraft('hi '); chat.addLink('bronze_sword'); chat.setDraft('hi [Bronze Sword]');
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
     await tick();
+    chat.setDraft('hi [Bronze Sword] and');
+    chat.addLink('bronze_sword');
     const sent = calls.filter((c) => c.name === 'hr_chat_send');
     if (sent.length !== 1 || Object.keys(sent[0].args).sort().join(',') !== 'p_body,p_idem,p_kind,p_slot' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sent[0].args.p_idem) || sent[0].args.p_kind !== 'global'
       || sent[0].args.p_body !== 'hi [[item:bronze_sword]]') fail('CL-2 sent ' + JSON.stringify(sent.map((c) => c.args)));
@@ -568,6 +573,12 @@ async function pureRules(M) {
     release();
     const r = await sending;
     if (!r.ok || chat.lines('global').length !== 2) fail('CL-2 the answered line did not show');
+    if (chat.draft.text !== 'and [Bronze Sword] ' || chat.draft.links.join() !== 'bronze_sword') fail('CL-2 what was typed while the line was on its way reads ' + JSON.stringify(chat.draft));
+    for (const [held, sent, want] of [['hello', 'hello', ''], ['hel', 'hello', ''], ['another line', 'hello', 'another line']]) {
+      chat.setDraft(held); chat.spent(sent, []);
+      if (chat.draft.text !== want) fail('CL-2 the field held ' + JSON.stringify(held) + ' as ' + JSON.stringify(sent) + ' went, and then ' + JSON.stringify(chat.draft.text));
+    }
+    chat.setDraft('');
     // party → re-read → listen
     rec.party = { id: 'dddddddd-0000-4000-8000-0000000000c1', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'Me', weapon: 'sword' }] };
     answers.hr_chat_recent = { ok: true, party: PARTY, clan: CLAN, lines: [row({ body: 'what the ***** happened [[item:bronze_sword]]' })] };
@@ -707,6 +718,42 @@ async function pureRules(M) {
     offSale();
   }
   await rejoins(M, fail);
+  // CL-5: a first read that fails (a blip at sign-in, a hero switch) once left the Party and Clan tabs missing until a reload
+  {
+    const due = [];
+    let down = true;
+    const mine = (o) => ({ ok: true, party: null, clan: null, lines: [], ...o });
+    let said = mine({ party: PARTY, clan: CLAN, trade: 'trade', lines: [row({ body: 'old' }), row({ body: 'party old', channel: PARTY })] });
+    const { acct, calls, cs } = fakeAccount({});
+    const rpc = acct.server.rpc;
+    acct.server.rpc = async (name, args) => (name !== 'hr_chat_recent' ? rpc(name, args) : (calls.push({ name, args }), down ? { ok: false, status: 0, error: 'network' } : { ok: true, body: said }));
+    const watch = [];
+    acct.subscribe = (fn) => { watch.push(fn); return () => {}; };
+    const rt = fakeRealtime();
+    const soc = new M.store.SocialSession({ account: acct, realtime: rt, timers: { setTimer: () => 1, clearTimer: () => {}, later: (fn, ms) => due.push({ fn, ms }) } });
+    const chat = soc.chat, reads = () => calls.filter((c) => c.name === 'hr_chat_recent').length;
+    const run = async () => { const wait = Math.max(0, ...due.map((d) => d.ms)); for (const d of due.splice(0)) d.fn(); for (let i = 0; i < 5; i++) await tick(); return wait; };
+    soc.start(); for (let i = 0; i < 5; i++) await tick();
+    const waits = [await run(), await run(), await run(), await run()];
+    if (reads() !== 5 || !(waits[3] > 3 * waits[0])) fail('CL-5 with the server down the chat asked ' + reads() + ' times over waits of ' + waits.join() + ' ms (want one a try, each wait longer)');
+    down = false;
+    await run();
+    if (!chat.shows('party') || !chat.shows('clan') || !chat.shows('trade') || chat.lines('global').length !== 1 || chat.lines('party').length !== 1)
+      fail('CL-5 after a first read that failed the retry left the tabs party ' + chat.shows('party') + ', clan ' + chat.shows('clan') + ', trade ' + chat.shows('trade') + ', with ' + chat.lines('global').length + ' + ' + chat.lines('party').length + ' lines');
+    if (rt.listening() !== ['global', 'system', PARTY, CLAN].join()) fail('CL-5 the retry left the live topics ' + rt.listening());
+    if (chat.unread('global') || chat.unread('party')) fail('CL-5 the history that came late counts as news');
+    const n = reads();
+    if (due.length || (await run(), reads() !== n)) fail('CL-5 a read that landed is asked again');
+    /* a hero switch whose read fails: the last hero's Party tab and its lines go with the read that lands */
+    down = true; said = mine({ clan: CLAN });
+    acct.viewed = 1; acct.character = () => ({ ...cs, slot: 1 });
+    for (const fn of watch) fn('viewed');
+    for (let i = 0; i < 5; i++) await tick();
+    down = false;
+    rt.joinChat(); await run();
+    if (chat.shows('party') || chat.lines('party').length || !chat.shows('clan')) fail('CL-5 after a hero switch whose read failed the last hero\'s Party tab stayed (' + chat.lines('party').length + ' lines)');
+    soc.destroy();
+  }
   // RC-1: A RECONNECT CATCHES UP. Every (re)join re-reads the history once per burst and ADDS what the socket
   //       missed, keeping what is shown; a whisper inbox (re)join does the same with hr_whispers_recent
   // BL-2: a pushed PUBLIC line from a player this account blocked is not shown (the server filters reads and pushes
@@ -1120,7 +1167,7 @@ async function pureRules(M) {
     const asked = { ok: true, friends: [], incoming: [{ id: OTHER, name: 'Bramble', slot: 0 }], outgoing: [], blocks: [] };
     const before = { ok: true, friends: [], incoming: [], outgoing: [], blocks: [] };
     let hold = null;
-    const { acct, calls } = fakeAccount({ hr_social_state: () => asked, hr_social_poll: () => (hold ? hold.then(() => before) : before) });
+    const { acct, calls } = fakeAccount({ hr_chat_recent: { ok: true, party: null, clan: null, lines: [] }, hr_social_state: () => asked, hr_social_poll: () => (hold ? hold.then(() => before) : before) });
     acct.characters = () => [];
     const rt = fakeRealtime();
     let poll = null;
@@ -2146,8 +2193,14 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         from_name: 'Nobody', from_slot: 0, from_level: 3, from_weapon: 'sword', from_role: null, to_id: uid, to_name: 'Quill', body: 'here now', created_at: new Date().toISOString() } }, 'whisper'), UID);
       if (!await wait(page, () => !(document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent, null, 3000)) fails.push('WH-NAME [' + tag + '] her whisper came and the note still says ' + JSON.stringify(await msg()));
       await page.click('[data-hs-win="chat"] [data-tab="global"]');
-      await page.fill('.hc-field', '/w maelis hello');
-      await page.press('.hc-field', 'Enter');
+      /* Enter, and typing on before the answer: the line goes and the rest stays, a whisper's as a channel's */
+      const typeOn = async (line) => { await page.fill('.hc-field', line); await page.evaluate(() => { const f = document.querySelector('.hc-field');
+        f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); f.value += ' more'; f.dispatchEvent(new Event('input', { bubbles: true })); }); };
+      const stays = async (what) => { if (!await wait(page, () => document.querySelector('.hc-field').value === 'more', null, 3000)) fails.push('WH-NAME [' + tag + '] typed after ' + what + ' went, the field holds ' + JSON.stringify(await page.inputValue('.hc-field'))); };
+      await typeOn('anyone for the Cellar');
+      await stays('a line');
+      await typeOn('/w maelis hello');
+      await stays('a whisper');
       if (!await wait(page, () => { const b = document.querySelector('[data-hs-win="chat"] [data-tab="w:aaaaaaaa-0000-4000-8000-0000000000c7"]'); return !!b && /Maelis/.test(b.textContent) && b.getAttribute('aria-selected') === 'true'; }, null, 3000))
         fails.push('WH-NAME [' + tag + '] "/w maelis" opened no Maelis tab: ' + JSON.stringify([await msg(), await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] [data-tab]')).map((b) => b.getAttribute('data-tab') + ':' + b.textContent))]));
       await page.click('[data-hs-win="chat"] [data-tab="global"]');
@@ -2443,6 +2496,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['[CL-2] letters typed while a line is sent are lost', 'src/social/chat-store.js', "text.slice(line.length).trimStart()", "''"],
   ['[CW-PARTY] a party of own heroes opens Chat on Party', 'src/shell/windows/chat.js', '(!social.chat.alone && social.chat.party) || null', 'social.chat.party || null'],
   ['[CW-PARTY] a friend in the party reads as nobody', 'src/social/chat-store.js', 'seats.every((p) => p.id === this._account.userId)', 'true'],
   /* SNAP-1 (1183-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
@@ -2540,8 +2594,11 @@ const PURE_MUTANTS = [
   ['[RJ-1] a topic that keeps closing never waits longer', 'src/social/realtime.js', 'delay(++tries)', 'delay(1)'],
   ['a reconnect never catches up', 'src/social/chat-store.js', '    this._caught = () => this._catchUpSoon();\n', '    this._caught = () => {};\n'],
   ['every join reads the history', 'src/social/chat-store.js', '    if (this._catch.soon) return;\n', ''],
-  ['the catch-up replaces what is shown', 'src/social/chat-store.js', "        for (const row of b.lines) if (this._take(row, true)) any = true;\n        if (any) { for (const tab of SERVER_TABS)",
-    "        for (const tab of SERVER_TABS) { for (const l of this.lines(tab)) this._ids.delete(l.id); this._lines.set(tab, []); }\n        for (const row of b.lines) if (this._take(row, true)) any = true;\n        if (any) { for (const tab of SERVER_TABS)"],
+  ['the catch-up replaces what is shown', 'src/social/chat-store.js', "        for (const row of b.lines) if (this._take(row, !first)) any = true;\n        if (any) { for (const tab of SERVER_TABS)",
+    "        for (const tab of SERVER_TABS) { for (const l of this.lines(tab)) this._ids.delete(l.id); this._lines.set(tab, []); }\n        for (const row of b.lines) if (this._take(row, !first)) any = true;\n        if (any) { for (const tab of SERVER_TABS)"],
+  ['[CL-5] a first read that failed is never asked again', 'src/social/chat-store.js', '    this._later(() => { this._oweDue = false; if (this._owed) this._catchUp(); }, reconnectDelay(++this._misses));\n', ''],
+  ['[CL-5] a catch-up takes the lines and not the channels', 'src/social/chat-store.js', 'let any = this._channels(b);', 'let any = false;'],
+  ['[CL-5] history that came late is news', 'src/social/chat-store.js', 'this._take(row, !first)', 'this._take(row, true)'],
   ['a whisper rejoin never catches up', 'src/social/whispers.js', '    const caught = () => this._catchUp();\n', '    const caught = () => {};\n'],
   ['a blocked player\'s public line is shown', 'src/social/chat-store.js', '    if (live && l.fromId && this._blocked(l.fromId)) return false;\n', ''],
   ['a failed online ask keeps the last count', 'src/social/players-online.js', 'const n = r ? r.n : null, lines = r ? r.by : null;', 'const n = r ? r.n : this.count, lines = r ? r.by : this.by;'],
@@ -2621,7 +2678,8 @@ const PAGE_MUTANTS = [
   ['a sliver of the pane shows under the Havora foot (CW-HAVORA)', 'src/styles/windows.css', '.hv-foot { position: sticky; bottom: -12px; margin-bottom: -12px; padding: 6px 0 12px;', '.hv-foot { position: sticky; bottom: 0; padding: 6px 0 0;'],
   ['the Crier shows off Global', 'src/shell/windows/chat-crier-door.js', "prop(btn, 'hidden', !global);", "prop(btn, 'hidden', false);"],
   ['the Crier never re-reads', 'src/shell/windows/chat-crier.js', "  s.pending = false;\n  s.stale = true;\n", "  s.pending = false;\n"],
-  ['a paid Crier line stays in the field', 'src/social/chat-store.js', "    this.draft = { text: '', links: [], rev: this.draft.rev + 1 };\n    if (b.line && this._take(b.line, false)) this._changed();", "    if (b.line && this._take(b.line, false)) this._changed();"],
+  ['a paid Crier line stays in the field', 'src/social/chat-store.js', "    this.spent(text, links);\n    if (b.line && this._take(b.line, false)) this._changed();", "    if (b.line && this._take(b.line, false)) this._changed();"],
+  ['[WH-NAME] a sent line is taken from the field twice', 'src/shell/windows/chat.js', 'if (whisper) social.chat.spent(textNow, links);', "social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 };"],
   ['a chat line never draws the title', 'src/shell/windows/chat.js', "const title = l.title ? ' <span class=\"hc-title\">' + esc(l.title) + '</span>' : '';", "const title = '';"],
   ['the input takes the Combat log\'s room back (CW-11)', 'src/styles/hunt.css', '.hc-pane.is-combat.is-on ~ .hc-input, .hc-pane.is-combat.is-on ~ .hc-msg:empty { display: none; }\n', ''],
   ['the filters stand open over the log (CW-11)', 'src/shell/windows/chat-combat.js', '<details class="hc-more">', '<details class="hc-more" open>'],

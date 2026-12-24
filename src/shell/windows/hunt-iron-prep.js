@@ -139,7 +139,7 @@ function patchTable(box, ctx, heroes, hunt) {
 /** hunt-go.js setupsOf under the new interface's names: one nobody has named is Loadout 1 here too, as on the bar and in Loadouts (hunting review H154). Pure. */
 export const asLoadouts = (setups) => setups && setups.map((p) => ({ ...p, name: loadoutName(p.name) }));
 
-/** `v`: { r, now, going, other, pending }. True when a line there stops or strips the hunt (the tab's mark). */
+/** `v`: { r, now, going, size, other, pending }; `size` is the party's seats, a friend's hero with them (the record that counts is the party's). True when a line there stops or strips the hunt (the tab's mark). */
 export function patchHeroes(det, ctx, v) {
   const cs = ctx.character, heroes = v.going;
   const st = heroes.map((h) => ({ name: nameOf(h) || t('away.your_hero'), s: staminaOf(h) })).filter((x) => x.s).sort((a, b) => a.s.shownMs - b.s.shownMs), low = det.querySelector('.hp-stamina');
@@ -151,7 +151,7 @@ export function patchHeroes(det, ctx, v) {
     TIPS.set(low, tipCard(t('hunts.strip_stamina'), t('depth.stamina_left'), st.map((x) => tipRow(x.name, staminaWords(x.s.shownMs))).join('')));
   }
   /* what the heroes' supplies cost an hour, as recorded: each hero's best XP hunt here (hunt_bests); a hero with none leaves no total */
-  const cost = det.querySelector('.hp-cost'), spent = heroes.map((h) => { const b = huntBestsOf(h), best = modeBest(b && b.grounds[v.r.hunt], heroes.length > 1).best; return { name: nameOf(h) || t('away.your_hero'), n: best ? best.supplyH : null }; });
+  const cost = det.querySelector('.hp-cost'), spent = heroes.map((h) => { const b = huntBestsOf(h), best = modeBest(b && b.grounds[v.r.hunt], v.size > 1).best; return { name: nameOf(h) || t('away.your_hero'), n: best ? best.supplyH : null }; });
   const known = spent.length > 0 && spent.every((x) => x.n !== null), rate = (n) => (n === null ? t('depth.no_record') : t('depth.gp_hour', { n: whole(n) }));
   text(cost.lastElementChild, rate(known ? spent.reduce((n, x) => n + x.n, 0) : null));
   attr(cost.lastElementChild, 'data-tone', known ? null : 'none');

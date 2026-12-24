@@ -1904,6 +1904,13 @@ jobs:
         run: |
           node tests/cut-sweep.mjs
           node tools/mutant-gate.mjs node tests/cut-sweep.mjs --mutate
+      # tests/edge-comments.mjs
+      - name: The engine ships without its comments and is the same program (tests/edge-comments.mjs)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/edge-comments.mjs
+          node tools/mutant-gate.mjs node tests/edge-comments.mjs --selftest
       # tests/item-give.mjs
       - name: Item give — a stack moves between two of one account's heroes in one call
         if: ${{ !cancelled() }}
@@ -2555,6 +2562,13 @@ jobs:
         run: |
           node tests/fallen-hero.mjs
           node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate
+      # tests/find-timing.mjs
+      - name: a find is told as it falls - the alert, the chat, the combat log and the loot feed wait for the World's drop
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/find-timing.mjs
+          node tools/mutant-gate.mjs node tests/find-timing.mjs --mutate
       # tests/first-minute.mjs
       - name: First minute - a new hero stands at the Hearth with its task taken, its task and steps in the hunt bar
         if: ${{ !cancelled() }}

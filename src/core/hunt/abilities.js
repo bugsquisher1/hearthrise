@@ -54,7 +54,7 @@ import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
-import { roadShare } from './road-rows.js';
+import { roadHeal } from './road-rows.js';
 import { challengeable, challengeFrom, holderTank } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
@@ -77,7 +77,7 @@ import { castsCovering } from './marks.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
-import { healTaken } from './heal-cut.js';
+import { healIn } from './heal-cut.js';
 import { offerShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
 
@@ -308,15 +308,16 @@ const paysWithoutMana = (u, row, mana, atMs) => {
   return !!c && c.mana === 0;
 };
 
-/** Why `row` cannot fire for `hero` now, or null when it can (AB-01, 02, 11, 12). Pure. */
-export function gateOf(hero, h, row, atMs) {
+/** Why `row` cannot fire for `hero` now, or null when it can (AB-01, 02, 11, 12). `inst`: the fight, for the mana it really pays. Pure. */
+export function gateOf(hero, h, row, atMs, inst) {
   if (!row || !row.active) return 'inactive';
   const skip = ACTION_SET_SKIPS[h.actionSet] || ACTION_SET_SKIPS.hunt;
   if ((skip.rune && row.rune) || (skip.area && AREA_TARGETS.includes(row.target))) return 'action_set';
   if (readyAt(hero.cds, row.id) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';
   if (readyAt(hero.lanes, row.lane) > atMs) return 'lane';
   /* (lane/signatures-batch-4) a cast its worn Signature pays another way waits on no mana (signature-costs.js castCostOf) */
-  if (int(hero.mana) < row.mana && !paysWithoutMana(hero, row, row.mana, atMs)) return 'mana';
+  const mana = inst ? manaOn(inst, hero, row.mana, row.manaFull) : row.mana;
+  if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, atMs)) return 'mana';
   return null;
 }
 
@@ -373,7 +374,7 @@ const mends = (row) => !!row && MEND_TARGETS.includes(row.target);
    supplies, its version and mana. Answers { row, target, lines, version, mana, pm }, a wait ({ why }) or null (not tested). `react`, a
    reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. */
 function tryCast(inst, hero, h, row, slot, cx, sc, react) {
-    const gate = gateOf(hero, h, row, sc.atMs);
+    const gate = gateOf(hero, h, row, sc.atMs, inst);
     const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : false;
     if (!lifted && (gate === 'cooldown' || gate === 'mana')) return { why: gate };
     if (gate && !lifted) return null;
@@ -476,12 +477,12 @@ function situationPm(inst, u, row, m) {
   return pm;
 }
 
-/* A SPELL'S LEECH (abilities.js `leechPm`, Reave): leechPm permille of the HP one of its hits took comes back to the caster, cut on a
-   Withered caster (heal-cut.js) and capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
+/* A CAST'S LEECH (abilities.js `leechPm`: Reprisal, Red Harvest, Reave): leechPm permille of the HP one of its hits took comes back to the
+   caster at its healing Talents (road-rows.js roadHeal), through the one heal door (heal-cut.js healIn), capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
    comes from already was. Draws nothing. A wiki formula: back = floor(hpTaken x leechPm / 1000). */
-function leechBack(u, row, took, sc) {
+function leechBack(inst, u, row, took, sc) {
   if (!(took > 0) || !u.alive) return;
-  const got = Math.max(0, Math.min(healTaken(u, Math.floor((took * row.leechPm * (u.roads && row.type === 'recovery' ? roadShare(u, 'recov') : 1)) / 1000)), int(u.maxHp) - int(u.hp)));
+  const got = Math.max(0, Math.min(healIn(inst, u, Math.floor((took * row.leechPm * (u.roads ? roadHeal(u, { to: u, recovery: row.type === 'recovery' }) : 1)) / 1000)), int(u.maxHp) - int(u.hp)));
   if (!got) return;
   u.hp = int(u.hp) + got;
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: row.id }));
@@ -534,7 +535,7 @@ function effect(inst, u, row, t, sc, v) {
     if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
-    if (row.leechPm) leechBack(u, row, r.dmg, sc);
+    if (row.leechPm) leechBack(inst, u, row, r.dmg, sc);
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
   };

@@ -12,7 +12,9 @@
 //                  account in ONE call (src/session/town-here.js). A hero ON its stand in a town being read sends none:
 //                  the read is its keepalive (town-presence.js _keepaliveDue)
 //   keepaliveAwayMs ...and this often behind a page hidden past awayAfterMs: the call says p_away and the server holds the
-//                  bodies 90 s (1183-presence-batch.sql hr_town_here c_away), so one lost call still leaves them standing
+//                  bodies 90 s (1183-presence-batch.sql hr_town_here c_away), so one lost call still leaves them standing. Under
+//                  a minute, as friendsPollAwayMs is: a hidden tab's timers run once a minute, and a wake a moment short of a whole
+//                  one sends nothing until the next, 120 s after the last
 //   pollMs         hr_town_view is read this often while a town is DRAWN (server 45/min): a frame that
 //                  asks for the people (walkers()); a hidden tab or a pane not drawing reads nobody
 //   idlePollMs     ...and this often once `idleAfterQuiet` answers in a row said nothing new and the hero stands (a town
@@ -30,7 +32,7 @@ import { TOWN_INSTANCE } from './world/stations.js';
 export const TOWN_PRESENCE = Object.freeze({
   publishMinMs: 1000,
   keepaliveMs: 20000,
-  keepaliveAwayMs: 60000,
+  keepaliveAwayMs: 55000,
   pollMs: 2000,
   idlePollMs: 6000,
   idleAfterQuiet: 3,

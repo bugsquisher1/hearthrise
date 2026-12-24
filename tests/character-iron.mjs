@@ -14,7 +14,7 @@
 //         every tab leaves the window the same height
 //   CI-2  every number is the server's: each fact row reads the envelope's figure, Level XP and Skill XP bonuses are never added together,
 //         and a figure the server did not send has no row
-//   CI-3  a pointer on a socket, a Trait and a fact opens that thing's card; a face shows that hero on the same tab
+//   CI-3  a pointer on a socket, a Trait and a fact opens that thing's card, and so does the keyboard; a face shows that hero on the same tab
 //   CI-4  the presses ask once, for this hero, at the server's price: a title, a look, a dye; a faction change asks before it sends
 //   CI-5  the switch off: today's window, with neither the new stylesheet nor the new code asked for
 //   CI-6  a new hero alone: no faces, no Faction tab, no invented row
@@ -211,6 +211,12 @@ async function checks(overrides, shots, opts) {
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
           if (!says.test(card)) fails.push('CI-3 the pointer on ' + what + ' opens ' + JSON.stringify(card));
         }
+        /* the keyboard on a lit word or a face: its card, away with the focus */
+        await page.mouse.move(2, 2);
+        await page.waitForTimeout(350);
+        const keyed = await page.evaluate(async (w) => { const card = () => [...document.querySelectorAll('.hw-tip')].filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '), rest = () => new Promise((k) => setTimeout(k, 350)), n = document.querySelector(w + ':is(.ic-trait-does [tabindex="0"], button)[data-ic-tip]');
+          if (!n) return ['no Tab stop', '']; const was = card(); n.focus({ focusVisible: true }); await rest(); const on = card(); n.blur(); await rest(); return [was, on, card()]; }, W);
+        if (keyed[0] || !keyed[1] || keyed[2]) fails.push('CI-3 the keyboard opens ' + JSON.stringify(keyed));
         await tab(page, 'titles');
         await page.click(W + '.ic-face[data-slot="2"]');
         /* read twice: the window that leaves still shows the old tab for a moment */
@@ -424,7 +430,8 @@ const MUTANTS = [
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
   ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] ", ""],
-  ['CI-3 the cards never open', DIR + 'iron.js', "if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }", "if (ev.type === 'mouseover' || ev.type === 'mouseout') return false;"],
+  ['CI-3 the cards never open', DIR + 'iron.js', "if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }", "if (POINTS.includes(ev.type)) return false;"],
+  ['CI-3 the keyboard opens no card', DIR + 'iron.js', "['mouseover', 'mouseout', 'focusin', 'focusout']", "['mouseover', 'mouseout']"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
   ['CI-4 the titles held stand where the server sent them', DIR + 'iron-titles.js', '.slice().sort((a, b) => Number(b.held) - Number(a.held))', ''],
   ['CI-4 a Slayer title is put on in small letters', DIR + 'titles.js', "r.words.replace(/^the /, '')", 'r.words'],

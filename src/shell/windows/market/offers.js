@@ -156,7 +156,8 @@ export function patchOffers(v) {
   const s = f.item ? sc.known.get(f.item) || null : null;
   /* The first price is the shop's floor, the least the book accepts (a gift is an offer at the floor). */
   if (f.item && f.filled !== f.item && s && s.floor !== null) { f.ask = String(s.floor); f.filled = f.item; }
-  if (f.item && f.qty === '' && have) f.qty = String(have.qty);
+  /* all of it, once an item: a box the player cleared stays clear (iron-offers.js, the same) */
+  if (f.item && f.qty === '' && have && f.cleared !== f.item) { f.qty = String(have.qty); f.cleared = f.item; }
   for (const [sel, key] of [['of-qty', 'qty'], ['of-ask', 'ask'], ['of-to', 'to']]) {
     const el = pane.querySelector('[data-hs-act="' + sel + '"]');
     if (ctx.doc.activeElement !== el) prop(el, 'value', g ? String(g[key]) : f[key]);
@@ -239,7 +240,7 @@ export function actOffers(o, action, ev, el) {
   if (action === 'of-ask' && ev.type === 'input') { f.ask = el.value.slice(0, 12); f.filled = f.item; repaint(); return false; }
   if (action === 'of-to' && ev.type === 'input') { f.to = el.value.slice(0, OFFER_NAME_MAX); repaint(); return false; }
   if (action === 'of-item' && (ev.type === 'change' || ev.type === 'input')) {
-    f.item = el.value || null; f.qty = ''; f.ask = ''; f.filled = null; f.msg = '';
+    f.item = el.value || null; f.qty = ''; f.ask = ''; f.filled = null; f.cleared = null; f.msg = '';
     repaint();
     return true;
   }

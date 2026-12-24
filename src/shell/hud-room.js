@@ -282,6 +282,17 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const q = rel(e), top = liftOverBars(q, bars, gap);
       if (top !== Math.round(q.top)) e.style.top = top + 'px';
     }
+    if (!uiIron(worldHud.ownerDocument)) liftPlates(Math.min(...bars.map((b) => b.top)) + worldHud.getBoundingClientRect().top);
+  }
+
+  /* The players-online line and small Chat stand at a set height over the bar; on an upright tablet the bar is two lines (hunt.css) and lay
+     behind them, so both rise by what it covers and keep their own order. One the player moved is the player's. */
+  const FOOT_PLATES = ['online', 'chat-peek'], FOOT_GAP = 8;
+  /** `top`: the bar's, in page px (the World and the screen layer start at different heights). */
+  function liftPlates(top) {
+    const rel = relTo(screenHud), els = FOOT_PLATES.filter((id) => !hud.isMoved(id)).map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]')).filter((e) => e && e.offsetWidth);
+    const rise = Math.ceil(Math.max(0, ...els.map((e) => e.getBoundingClientRect().bottom + FOOT_GAP - top)));
+    if (rise > 0) for (const e of els) e.style.top = Math.round(rel(e).top - rise) + 'px';
   }
 
   /* Every window that is staying, and what stands outside its own box: Item Details beside the Inventory under ?ui=iron (inventory/item-place.js; at 1366

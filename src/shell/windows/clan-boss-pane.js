@@ -100,7 +100,7 @@ export function bossModel(cs, peers, now) {
     }
   }
   /* what a fight pays, before it is called and while his room is open after the fall: [label, what, the picture's item, its rarity] */
-  m.rewards = stand === 'idle' || (f && f.claimsFromMs !== null) ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip()]] : [];
+  m.rewards = stand === 'idle' || (f && f.claimsFromMs !== null) ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs), n: whole(b.claimFalls) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip() + ' ' + t('clanboss.spoils_tip')]] : [];
   return m;
 }
 

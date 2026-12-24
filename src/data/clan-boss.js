@@ -30,13 +30,13 @@ export const CLAN_BOSS = freeze({
   hoursEach: 3, partyFull: 4,
   /* ...and builds up over that member's first so many minutes of fighting, so a party that enters and leaves adds next to nothing */
   weighMinutes: 60,
-  /* the most one member may fight; the time that earns a claim on the Spoils, and one sealed cache each time it passes again */
+  /* the most one member may fight; the time that earns a claim on the Spoils, and one sealed cache each time it passes again (with claimFalls more falls) */
   capHours: 8, rewardHours: 2,
   /* a claim also needs this many falls of him by the member's own party, before the clan's fall or after it: a hero alone makes about 12 in the two hours */
   claimFalls: 6,
   /* the times each attack must be countered to be Broken, for each full party in the fight: a little over an hour each if every party counters it */
   breakEach: freeze({ drain_ambush: 150, sewer_fever: 150, crushing_lash: 250 }),
-  /* THE SPOILS: `of` pieces for every `per` members who earned a claim, rounded down (a member alone takes caches), on the table claimHours */
+  /* THE SPOILS: `of` pieces for every `per` members who earned a claim, rounded down. Who had not brought all of its share of Health as he fell counts once the clan's points after it reach that share (a member alone takes caches), on the table claimHours */
   spoils: freeze({ of: 2, per: 3, claimHours: 24 }),
   /* a roll is 1 to rollMax; each lost one adds luckEach to the next, until a win */
   rollMax: 100, luckEach: 20,

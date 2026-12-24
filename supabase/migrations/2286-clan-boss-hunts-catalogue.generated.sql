@@ -12,7 +12,8 @@
 -- src/data/hunts.js). Idempotent: delete+insert inside the migration.
 -- THE BURNING TOWER (lane/c-tower-climb, 2026-11-15): its hunt joins with no spawn row, and only once its one door stands (the check below).
 -- THE UNMARKED CATACOMBS' WINGS (lane/c-catacombs, 2026-11-18): the descent's two run hunts join the same way, once hr_catacomb_start stands.
--- THE WORLD BOSS'S ROOM (2026-12-22): his one door is hr_world_boss_enter, so it joins with no spawn row too. ORDER: right AFTER 1562-world-boss.sql.
+-- THE WORLD BOSS'S ROOM (2026-12-22): his one door is hr_world_boss_enter, so it joins with no spawn row too. 
+-- THE CLAN BOSS'S ROOM (2026-12-24): his one door is hr_clan_boss_enter, so it joins with no spawn row as well. ORDER: right AFTER 2285-clan-boss.sql (1562 is long before it).
 -- ════════════════════════════════════════════════════════════════════════
 
 do $$

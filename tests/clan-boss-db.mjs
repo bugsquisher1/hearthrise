@@ -141,7 +141,7 @@ async function doorArm(boot) {
     if ((await call(db, A)).ok !== true) bad.push('CB-REFOUND the new clan\'s Call was refused');
     await refuse('a member of a disbanded clan, in its new one', enter(db, A), 'clan_boss_other_clan');
     await db.query('update public.hr_clan_boss_fighters set fight_ms = $1, falls = $2, weight = 4000, milli = 100000000', [2 * HOUR, c.claimFalls]);
-    await db.query("update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '16 minutes' where clan_id is null");
+    await db.query("update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '61 minutes' where clan_id is null");
     await tick(db);
     if (await num(db, 'select count(*) from public.hr_clan_boss_fights where clan_id is null and fell_at is not null') !== 1 || await num(db, 'select count(*) from public.hr_clan_boss_fighters where may_claim') !== 1) bad.push('CB-REFOUND a disbanded clan\'s fight was lost');
   });
@@ -236,9 +236,10 @@ async function fightArm(boot) {
     await tick(db);
     if (early.error !== 'clan_boss_join_over' || late.ok !== true || Number((await fight()).size) !== Number(f.size)) bad.push('CB-LATE a member in the last hours was answered ' + short(early) + ' with him standing, ' + short(late) + ' after the fall, his Health ' + (await fight()).size + ' of ' + f.size);
   });
+  if (!(Number(b5.late_milli) > 0)) bad.push('CB-SHARE the falls after his fall made no points of their own: ' + JSON.stringify(b5));
   /* the 72 hours end: two hours of time are the only way to a claim, and everyone goes home */
   await db.query('update public.hr_clan_boss_fighters set fight_ms = case when user_id = $1 then $2::bigint else $3::bigint end', [A, 4.5 * HOUR, HOUR]);
-  await db.query("update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '16 minutes'");
+  await db.query("update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '61 minutes'");
   const may = [];
   for (const [ms, falls] of [[HOUR, 99], [2 * HOUR, c.claimFalls - 1]]) {
     await db.query('update public.hr_clan_boss_fighters set fight_ms = $2, falls = $3 where user_id = $1', [B, ms, falls]);
@@ -249,6 +250,21 @@ async function fightArm(boot) {
   }
   if (!same(may, [[A], [A]])) bad.push('CB-FALL a member an hour in, or a fall short, may claim, or the other may not: ' + JSON.stringify(may));
   await db.query('update public.hr_clan_boss_fighters set fight_ms = $2, falls = $3 where user_id = $1', [B, 2 * HOUR, c.claimFalls]);
+  /* a member who came after the fall claims, and adds to the pieces only once the clan has dealt the Health it would have brought */
+  const share = c.hoursEach * c.pointsPartyHour, laid = [];
+  for (const over of [0, share - 1, share]) await whatIf(db, async () => {
+    await db.query('update public.hr_clan_boss_fighters set weight = 0, milli = 0, late_milli = $2::bigint * 1000 where user_id = $1', [B, over]);
+    await db.query('update public.hr_clan_boss_fighters set weight = 4000, milli = (select size from public.hr_clan_boss_fights) * 1000, late_milli = 0 where user_id = $1', [A]);
+    await tick(db);
+    laid.push([await num(db, 'select count(*) from public.hr_clan_boss_fighters where may_claim'), (await pieces()).length]);
+  });
+  if (!same(laid, [[2, 0], [2, 0], [2, 1]])) bad.push('CB-SHARE who may claim, and the pieces, with none, a point under and all of a late member\'s share dealt: ' + JSON.stringify(laid));
+  /* a hunt still open in his room holds the claims back, an hour at most */
+  await whatIf(db, async () => {
+    const at = async (min) => { await db.query('update public.hr_clan_boss_fights set ends = now() - make_interval(mins => $1)', [min]); await tick(db); return (await fight()).claims_end !== null; };
+    const held = await at(59), past = await at(61);
+    if (held || !past) bad.push('CB-SHUT the claims opened ' + (held ? 'with a hunt still open in his room' : 'not an hour after the end'));
+  });
   await tick(db); await tick(db);
   f = await fight();
   if (await num(db, 'select count(*) from public.hunt_sessions where user_id in ($1, $2) and ended_at is null and leave_at is null', [A, B])) bad.push('CB-FALL a hunt stays in his room after the end');
@@ -283,7 +299,12 @@ async function fightArm(boot) {
   if (await luck(lost) !== c.luckEach || await luck(p.winner) !== 0) bad.push('CB-SPOILS the bonuses read ' + await luck(lost) + ' for the loser and ' + await luck(p.winner) + ' for the winner');
   if ((await claim(db, lost, 1)).error !== 'clan_boss_no_claims') bad.push('CB-SPOILS a claim after the rolls was taken');
 
-  /* CB-CACHE: 4.5 hours are two caches */
+  /* CB-CACHE: 4.5 hours are two caches, for two caches' falls */
+  await whatIf(db, async () => {
+    await db.query('update public.hr_clan_boss_fighters set falls = $2 where user_id = $1', [A, 2 * c.claimFalls - 1]);
+    const one1 = await collect(db, A);
+    if (one1.ok !== true || one1.paid.qty !== 1 || one1.clan_boss.owed) bad.push('CB-CACHE 4.5 hours a fall short of two caches paid ' + short(one1));
+  });
   const key = idem();
   v = await collect(db, A, key);
   const owed = Math.floor(4.5 / c.rewardHours), stored = () => num(db, "select coalesce(sum(qty), 0) from public.account_bank where user_id = $1 and item_id = $2", [A, v.paid && v.paid.item]);
@@ -331,15 +352,19 @@ const MUTANTS = [
   { name: 'an attack breaks every minute', arm: 'fight', fn: TICK, find: "or f.broken @> jsonb_build_array(jsonb_build_object('id', a.attack_id))", repl: '', want: /CB-BROKEN one break|more than one row/ },
   { name: 'he falls again every minute', arm: 'fight', fn: TICK, find: 'fell_at = f.fell_at, claims_end', repl: 'fell_at = null, claims_end', want: /CB-FALL|hr_clan_boss_spoils_pkey/ },
   { name: 'an hour makes a claim', arm: 'fight', fn: TICK, find: 'x.fight_ms >= r.reward_hours * 3600000::bigint and', repl: '', want: /CB-FALL a member an hour/ },
-  { name: 'the Spoils are laid at the fall', arm: 'fight', fn: TICK, find: "if f.ends < now() - interval '15 minutes' and f.fell_at is not null then", repl: 'if f.fell_at is not null then', want: /CB-FALL the fall closed/ },
+  { name: 'the Spoils are laid at the fall', arm: 'fight', fn: TICK, find: 'if v_shut and f.fell_at is not null then', repl: 'if f.fell_at is not null then', want: /CB-FALL the fall closed/ },
   { name: 'who plays late is shut out', arm: 'fight', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'when x.user_id is null and f.fell_at is null and now()', repl: 'when x.user_id is null and now()', want: /CB-LATE/ },
-  { name: 'his Health is there at the door', arm: 'fight', fn: CREDIT, find: 'h.weight + v_m.n * 1000 * v_left / (r.weigh_minutes * 60000)', repl: 'v_m.n * 1000', want: /CB-WEIGHT/ },
+  { name: 'his Health is there at the door', arm: 'fight', fn: CREDIT, find: 'h.weight + v_m.n * 1000 * (x.fight_ms + v_left) / (r.weigh_minutes * 60000) - v_m.n * 1000 * x.fight_ms / (r.weigh_minutes * 60000)', repl: 'v_m.n * 1000', want: /CB-WEIGHT/ },
   { name: 'who never felled him may claim', arm: 'fight', fn: TICK, find: 'and x.falls >= r.claim_falls', repl: '', want: /CB-FALL a member an hour/ },
   { name: 'who passed is given a piece', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'and c.user_id = x.user_id and c.n is null)', repl: 'and false)', want: /CB-PASS/ },
   { name: "one fight's error stops the rest", arm: 'fight', fn: TICK, find: "exception when others then perform public.hr_clan_boss_alert('fight', f.id, sqlstate, sqlerrm); end;", repl: 'end;', want: /CB-THREW|CB-ALONE/ },
   { name: 'the last fight closed strands a party', arm: 'door', fn: TICK, find: 'and not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', repl: 'and (true or not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', also: { find: 'and h.leave_at is null and h.change_at is null) then', repl: 'and h.leave_at is null and h.change_at is null)) then' }, want: /CB-HOME/ },
   { name: 'one account in two hunts', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: "if exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id", repl: 'if false and exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id', want: /CB-DOOR a second hunt/ },
   { name: 'a fall after the fall pays points', arm: 'fight', fn: CREDIT, find: 'if x.fell_at is not null then', repl: 'if false then', want: /CB-FALL twenty/ },
+  { name: 'a late member\'s share is not asked', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'where q.cost = 0 or q.upto <=', repl: 'where true or q.upto <=', want: /CB-SHARE who may claim/ },
+  { name: 'the claims open under a hunt', arm: 'fight', fn: TICK, find: 'and h.hunt_id = r.hunt_id and h.ended_at is null));', repl: 'and false));', want: /CB-SHUT the claims opened with/ },
+  { name: 'a hunt that never ends holds the claims', arm: 'fight', fn: TICK, find: "f.ends < now() - interval '60 minutes' or", repl: 'false or', want: /CB-SHUT the claims opened not/ },
+  { name: 'time alone makes a cache', arm: 'fight', fn: F('hr_clan_boss_caches', 'bigint,integer'), find: ', p_falls / r.claim_falls)', repl: ')', want: /CB-CACHE 4.5 hours a fall short/ },
   { name: 'a lost roll leaves no bonus', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'set bonus = l.bonus + excluded.bonus', repl: 'set bonus = 0', also: { find: 'select c.user_id, r.luck_each', repl: 'select c.user_id, 0' }, want: /CB-SPOILS the bonuses/ },
   { name: 'the caches are paid on every press', arm: 'fight', fn: F('hr_clan_boss_collect', 'integer,uuid'), find: 'set caches = q.caches + v_due', repl: 'set caches = q.caches', want: /CB-CACHE/ },
 ];

@@ -682,7 +682,7 @@ async function realBody(db, M, H) {
   await db.query("insert into public.clan_members (clan_id, user_id, role, joined_at) values ($1, $2, 'leader', now() - interval '1 day')", [clan, H.UIDS[0]]);
   const fight = await H.one(db, `insert into public.hr_clan_boss_fights (id, clan_id, week, ends, size, dealt, counts, broken, board) values (gen_random_uuid(), $1, public.hr_clan_week_start(now()), now() + interval '60 hours', 4000, 1000,
     '{"sewer_fever": 7}', '[{"id": "drain_ambush", "by": "Wren"}]', jsonb_build_array(jsonb_build_object('u', $2::text, 'name', 'Contract Hero', 'level', 12, 'heroes', 4, 'ms', 18000000, 'points', 1000))) returning id`, [clan, H.UIDS[0]]);
-  await db.query('insert into public.hr_clan_boss_fighters (fight_id, user_id, week, slot, level, heroes, milli, fight_ms) values ($1, $2, public.hr_clan_week_start(now()), 0, 12, 4, 1000000, 18000000)', [fight, H.UIDS[0]]);
+  await db.query('insert into public.hr_clan_boss_fighters (fight_id, user_id, week, slot, level, heroes, milli, fight_ms, falls) values ($1, $2, public.hr_clan_week_start(now()), 0, 12, 4, 1000000, 18000000, 12)', [fight, H.UIDS[0]]);
   await db.query('insert into public.hr_clan_boss_luck (user_id, bonus) values ($1, 20)', [H.UIDS[0]]);
   /* THE FACTIONS (2027-04-23-faction-section.sql): their switch on for everyone, inside this test's transaction only. */
   await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'factions'");

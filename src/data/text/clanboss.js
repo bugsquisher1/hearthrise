@@ -29,8 +29,9 @@ export const CLAN_BOSS_TEXT = Object.freeze({
   called_by_value: 'Clan Leader or Officer',
   rewards: 'Rewards',
   cache: 'Cache',
-  cache_each: '1 for every {time} fought',
+  cache_each: '1 for every {time} of fight time and {n} Rat King defeats',
   spoils_each: '{of} pieces for every {per} members. Very Rare or Signature quality.',
+  spoils_tip: 'A member who joins after the Rat King falls increases the number of pieces only once the clan has dealt extra damage equal to the health that member would have added to him.',
   health_lost: 'Clan Damage',
   escaped: 'Escaped',
   /* he has fallen */

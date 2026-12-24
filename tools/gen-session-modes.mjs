@@ -91,7 +91,8 @@ export function build(input) {
 --   Any hand edit FAILS \`node tools/gen-session-modes.mjs --check\`.
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json. A FORWARD FILE: 2027-05-08-catacombs-session-modes-catalogue (applied) whole, plus the
 --   \`world_boss\` mode (a hunt's death, stamina and XP; no coin, drops or Bestiary) and the Mill Pond naming it (src/data/world-boss.js).
---   ORDER: after 1558-world-boss-hunt-sessions-catalogue.generated.sql (the room must be served), before 1562-world-boss.sql (its door). No
+--   Plus \`clan_boss\` (a hunt's death and stamina, XP at 800, coin; no drops or Bestiary) and the Great Drain naming it (src/data/clan-boss.js).
+--   ORDER: after 1559 and 2280-clan-boss-hunt-sessions-catalogue.generated.sql (both rooms must be served), before 2285-clan-boss.sql (the Clan Boss's door). No
 --   function body; no instance plays the new mode until that door opens one, behind its switch.
 -- A row moves no value. hr_session_modes is upserted (an instance's frozen mode points at it: a mode in use refuses to go);
 -- hr_ground_session_modes is rewritten whole: one row for each open ground that names a mode, the Burning Tower's, the Catacombs' wings' and the world boss's room (every other

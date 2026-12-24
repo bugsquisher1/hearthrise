@@ -334,3 +334,4 @@
 {"id":"9d430edb","on":"2026-12-24","fn":"hr-accrue","bytes":127,"why":"the shield rule in its own file (boss-guard.js) and the softer Hask row, with the Hearth Mold's find joined"}
 {"id":"932b2c22","on":"2026-12-24","fn":"hr-accrue","bytes":173,"why":"equip.js, eat.js and hunt-settle.js trainsIn: a hero in training is in town (S-372, 173 bytes)"}
 {"id":"e8fc81f5","on":"2026-12-24","fn":"hr-accrue","bytes":6394,"why":"death replays (the last half minute before a death, kept for the Hunt Report) and training heroes counted as in town"}
+{"id":"5b4744d5","on":"2026-12-24","fn":"hr-accrue","bytes":649,"why":"the Tower and the Catacombs count a hero's gear twice"}

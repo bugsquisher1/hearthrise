@@ -73,8 +73,11 @@ export const TOWER_RULES = Object.freeze({
   monsters: 'rows',
   /* THE ROWS' OWN DIALS on the hunting grounds' damage (Tyler 2026-12-24): every room monster's health and blow, permille of its kind's.
      Fitted so a climb ends within a few floors of where it ended on the old damage (tests/tower-climb.mjs) */
-  hpPm: 1030,
-  monsterBlowPm: 1050,
+  hpPm: 1250,
+  monsterBlowPm: 1125,
+  /* HOW MUCH A HERO'S GEAR COUNTS in a run's rooms, permille of what it counts on a hunting ground (src/core/hunt/amount.js runGearSteps): twice, so
+     a party two tiers low ends about a landing under the same party in its own tier */
+  gearPm: 2000,
   minLevel: 10,
   /* STARTING VALUES, MEASURED (the header): one Level a floor, and 2.3 Danger steps a floor (`depthPm`) */
   steps: Object.freeze({ levelPm: 1000, depthPm: 2300 }),
@@ -148,7 +151,8 @@ export function validateTower(rules, swingMs) {
   const pos = (k) => { if (!Number.isInteger(rules[k]) || rules[k] <= 0) out.push(k + ' is not a whole number above 0'); };
   if (!rules || typeof rules !== 'object') return ['the rules are no row'];
   if (typeof rules.hunt !== 'string' || !/^[a-z0-9_]{1,64}$/.test(rules.hunt)) out.push('hunt is not an id');
-  for (const k of ['roomSize', 'landingEvery', 'floorLimitMs', 'landingLimitMs', 'stairMs', 'minLevel', 'hpPm', 'monsterBlowPm']) pos(k);
+  for (const k of ['roomSize', 'landingEvery', 'floorLimitMs', 'landingLimitMs', 'stairMs', 'minLevel', 'hpPm', 'monsterBlowPm', 'gearPm']) pos(k);
+  if (Number.isInteger(rules.gearPm) && rules.gearPm < 1000) out.push('gearPm is under 1000 (gear counts for less than on a hunting ground)');
   if (Number.isInteger(rules.roomSize) && (rules.roomSize < 2 || rules.roomSize > 8)) out.push('roomSize is not 2..8 (a landing is a Keeper and at least one more, and a full box is 8)');
   if (Number.isInteger(rules.minLevel) && rules.minLevel > 999) out.push('minLevel is over 999 (no hero could ever enter)');
   if (Number.isInteger(rules.stairMs) && Number.isInteger(swingMs) && rules.stairMs < 2 * swingMs) out.push('stairMs is under two engine swings, so a floor\'s rows could change inside the swing it was cleared in');
@@ -212,6 +216,7 @@ export const CATACOMB_RULES = Object.freeze({
   minLevel: 10,
   hpPm: TOWER_RULES.hpPm,
   monsterBlowPm: TOWER_RULES.monsterBlowPm,
+  gearPm: TOWER_RULES.gearPm,
   steps: TOWER_RULES.steps,
   pay: TOWER_RULES.pay,
 });

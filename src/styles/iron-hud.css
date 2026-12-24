@@ -349,6 +349,18 @@
 :root[data-ui="iron"] .hp-your[hidden] { display: none; }
 :root[data-ui="iron"] .hp-fallen { gap: 5px; margin: 0; }
 :root[data-ui="iron"] .hp-fell .hp-state { color: var(--k-loss); }
+:root[data-ui="iron"] .hp-fallen:not([hidden]) + .hp-else { margin-top: 5px; }
+:root[data-ui="iron"] .hp-else .hp-state { color: var(--k-label); }
+:root[data-ui="iron"] .hp-else .hp-main { grid-template-columns: minmax(0, 1fr); }   /* a full panel's two columns (hunt.css .is-tight) are a seat's bars */
+/* no room for every card (hud-room.js fitCards): a hero elsewhere takes one line, its name, what it does and the time left, so the party's cards stay whole */
+:root[data-ui="iron"] .is-snug .hp-else { gap: 3px; }
+:root[data-ui="iron"] .is-snug .hp-else > .hp-m { display: block; padding: 1px 4px; border: 0; border-image: none; box-shadow: none; background: none; paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
+:root[data-ui="iron"] .is-snug .hp-else .hp-portrait { display: none; }
+:root[data-ui="iron"] .is-snug .hp-else .hp-main { grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
+:root[data-ui="iron"] .is-snug .hp-else .hp-line { display: contents; }
+:root[data-ui="iron"] .is-snug .hp-else .hp-name { max-width: 180px; }
+:root[data-ui="iron"] .is-snug .hp-else .hp-state { grid-area: 1 / 3; }
+:root[data-ui="iron"] .is-snug .hp-else .hp-fell-now { grid-area: 1 / 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .hp-fell.is-two .hp-main { grid-template-columns: minmax(0, 1fr) auto; }
 :root[data-ui="iron"] .hp-fell.is-two .hp-main > * { grid-column: 1 / -1; }
 :root[data-ui="iron"] .hp-fell.is-two .hp-line { display: contents; }

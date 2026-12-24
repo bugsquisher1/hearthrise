@@ -3,6 +3,7 @@ export { ironBarHtml, patchIronBar, actIronBar, closePop, mayDrop } from './iron
 export { barSays } from './iron-coach.js';
 export { patchStaminaRow } from './iron-stamina.js';
 export { ironMemberHtml, patchIronMember, actHero, settingsKeyHtml, settingsHtml, patchSettings } from './iron-party.js';
+export { elsewhereHtml, patchElsewhere } from './iron-elsewhere.js';
 export { slainWord, fallenHtml, patchFallenCards, notFallen, rejoinIronAsk, wayBackHtml, patchWayBack, actWayBack } from './iron-fallen.js';
 export { targetHtml, patchTarget } from './iron-target.js';
 export { bossHtml, patchBoss } from './iron-boss.js';

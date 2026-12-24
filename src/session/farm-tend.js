@@ -85,7 +85,9 @@ export function tendHasWork(bill) {
 /* The answer's own facts, bounded: what the window words ("Harvested 5 Turnip ..."), never the record. */
 function answerOf(b) {
   const harvested = list(b.harvested).filter((h) => isObj(h) && plotOk(h.i) && ITEM.test(String(h.produce)) && count(h.qty) !== null)
-    .map((h) => ({ i: h.i, produce: h.produce, qty: h.qty, extra: h.extra === true, withered: h.withered === true, regrew: h.regrew === true }));
+    .map((h) => ({ i: h.i, produce: h.produce, qty: h.qty, extra: h.extra === true, withered: h.withered === true, regrew: h.regrew === true,
+      /* what of it a full bag sent to Storage (2342-farm-to-storage.sql) */
+      stored: Object.fromEntries(Object.entries(isObj(h.stored) ? h.stored : {}).filter(([id, q]) => ITEM.test(id) && count(q) !== null)) }));
   return {
     harvested,
     planted: list(b.planted).filter((p) => isObj(p) && plotOk(p.i) && ID.test(String(p.crop))).map((p) => ({ i: p.i, crop: p.crop })),

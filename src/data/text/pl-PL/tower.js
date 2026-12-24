@@ -93,6 +93,7 @@ export const TOWER = {
   not_ready: 'Jeszcze niedostępne',
   busy_open: 'Otwieranie…',
   opened_many: 'Użyte klucze: {count}',
+  stored: 'Wysłano do Magazynu: {items}',
   loot_item: '{item} x{count}',
   key_family: '{name}, Klucze',
   off_no_key: 'Brak tego klucza',

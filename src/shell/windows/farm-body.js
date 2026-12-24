@@ -300,6 +300,8 @@ function harvestLine(r) {
   /* Labels, one after another (Tyler 2026-11-14). */
   const s = [t('farm.harvested', { qty: whole(b.qty), item: itemNameFor(b.produce, b.qty), xp: whole(b.xp) })];
   const said = sentences;
+  /* a bag with no space for the crop sent it to Storage (2342-farm-to-storage.sql) */
+  if (b.stored) s.push(t('farm.harvested_stored'));
   if (b.extra) return said(s.concat(t('farm.harvested_extra_gone')));
   if (b.withered) s.push(t('farm.harvested_withered'));
   else if (b.regrew) s.push(!Number.isInteger(b.regrows_left) ? t('farm.harvested_regrows')

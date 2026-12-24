@@ -462,7 +462,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
   ['src/session/trade-intents.js', 'startTradeOrder', 'hr_trade_order_start', ['meal_b0', 100, 0]],
-  ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy', ['cooking', 2, 150000]],
+  ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy_shown', ['cooking', 2, 150000, { iron_bar: 25 }]],
   ['src/session/trade-intents.js', 'setFit', 'hr_work_fit_set', ['cooking', 'quick']],
   ['src/session/job-then-intents.js', 'setJobThen', 'hr_job_then_set', ['melee']],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */

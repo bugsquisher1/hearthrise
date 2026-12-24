@@ -357,7 +357,8 @@ export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit =
   const kindOfFace = new Map(Object.entries(KIT_FACES).flatMap(([k, faces]) => faces.filter(Boolean).map((f) => [f, k])));
   for (const r of jobs) {
     /* one material may come as two bands' goods (KINDS `early`, 09 4.23: Carrots and Turnips), so a material's faces are counted together: their
-       goods hold the cap, and the shares of a gather's try they are add up to one try, to the rounding of each face */
+       goods hold the cap, and the shares of a gather's try they are add up to one try, to the rounding of each face in the smallest amount
+       the job can be ordered in (src/core/trades.js smallLots) */
     const mats = new Map();
     for (const [id, n] of Object.entries(r.inputs)) {
       if (hunted.has(id)) continue;
@@ -370,7 +371,8 @@ export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit =
       if (cap != null && r.out > n * cap) out.push(`C21 ${r.id} makes ${r.out} ${r.face} from ${n} ${ids}: ${r.out / n} goods an input, over the ${cap} its kind allows (src/data/trades.js TRADE_LEVERS.perInput)`);
       const gs = list.map(([id, x]) => [madeBy.get(id), x]);
       if (cap !== 1 || !gs.every(([g]) => g)) continue;
-      const tries = gs.reduce((a, [g, x]) => a + x / g.out, 0), slack = gs.reduce((a, [g]) => a + 0.5 / g.out, 0);
+      const lots = [r.out, ...Object.values(r.inputs)].reduce((x, y) => { while (y) [x, y] = [y, x % y]; return x; });
+      const tries = gs.reduce((a, [g, x]) => a + x / g.out, 0), slack = gs.reduce((a, [g]) => a + (0.5 * lots) / g.out, 0);
       if (list.length === 1 ? tries !== 1 : Math.abs(tries - 1) > slack + 1e-9) out.push(`C21 ${gs.map(([g]) => `${g.id} lands ${g.out} ${g.face}`).join(' and ')} a try while ${r.id} spends ${list.map(([, x]) => x).join(' and ')}: one try of the gather is not one try of its cook`);
     }
   }
@@ -1168,7 +1170,7 @@ async function mutate() {
   run('a smith turns 3 Iron Bars into 60 Temper Salts (20 an input, over 15)', 'C21 temper_kit_b1 makes 60', recipe('temper_kit_b1', () => ({ out: 60 })));
   run('a refine turns one ore into two bars', 'C21 bar_b1 makes 2', recipe('bar_b1', () => ({ out: 2 })));
   run('a rune batch binds 1,500 runes from 2 Blank Runes again', 'C21 rune_fire_b0 makes 1500', recipe('rune_fire_b0', (r) => ({ inputs: { ...r.inputs, rune_blank: 2 } })));
-  run('Carrot Juice drops its Carrots to 62 and takes no Turnips (09 4.23)', 'C21 drink_b1 makes 83 carrot_juice from 62 carrot', recipe('drink_b1', () => ({ inputs: { carrot: 62 } })));
+  run('Carrot Juice drops its Carrots to 62 and takes no Turnips (09 4.23)', 'C21 drink_b1 makes 84 carrot_juice from 62 carrot', recipe('drink_b1', () => ({ inputs: { carrot: 62 } })));
   run('Carrot Juice takes its Turnips on top of a whole batch of Carrots', 'C21 grain_b1 lands 83 carrot and grain_b0 lands 146 turnip a try while drink_b1 spends 83 and 37', recipe('drink_b1', () => ({ inputs: { carrot: 83, turnip: 37 } })));
   run('Emberfruit Cordial takes a tenth of the Turnips it owes', 'C21 grain_b5 lands 22 emberfruit and grain_b0 lands 146 turnip a try while drink_b5 spends 17 and 4', recipe('drink_b5', () => ({ out: 21, inputs: { emberfruit: 17, turnip: 4 } })));
   run('Catch Shrimp lands one shrimp a try again', 'C21 fish_b0 lands 1', recipe('fish_b0', () => ({ out: 1 })));

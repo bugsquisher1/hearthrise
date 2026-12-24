@@ -42,8 +42,8 @@
 //   KR-HOURS   a finished kit good is one hunted hour of its line (effect 1); its work is the catalogue's; the job at the row's own
 //              Level takes its own work over the speed; under the band's rung the job is refused (rung_locked)
 //   KR-EARLY   early goods keep a use (09 4.23; the owner 2026-12-24): every drink past the first band takes Turnips, every Tempering Salts a
-//              Bronze Bar and a Tool Haft Normal Planks, in place of that much of its own material by work (to the rounding of a good), and
-//              what a job makes does not move; each workstation's second tier takes Bronze Bars and Normal Planks and holds the same bars and
+//              Bronze Bar and a Tool Haft Normal Planks, in place of that much of its own material by work (within a twelfth), what a job
+//              makes moves by no more than a fortieth, and it can be ordered in lots of 20 goods or fewer; each workstation's second tier takes Bronze Bars and Normal Planks and holds the same bars and
 //              planks as before, and the Kitchen's takes ten batches each of Turnip Juice and Cooked Shrimp; no later tier takes any
 //   KR-CROPS   THE BENCH CUT (09 4.17, lane/bench-cut-data): a farm plot opens on the job ladder's rung (the company's Farming): every
 //              crop's `req` is its band's rung Level, a crop a Pull job makes sits on that job's band, and the data side's
@@ -339,16 +339,18 @@ const ARMS = {
     const jobs = T.jobRecipes(cat), of = (id) => jobs.find((r) => r.id === id), first = (kind) => KR.faceOf(kind, 0);
     /* what one batch of a raw good lands; a bar or a plank is one a batch at every band, the same work */
     const batchOf = (kind, band) => { const r = jobs.find((x) => x.kind === kind && x.band === band); return r ? r.out : NaN; };
-    const WANT = { drink: ['grain', 37], temper_kit: ['bar', 1], haft: ['shaft', 2] };
+    const WANT = { drink: ['grain', [35, 36]], temper_kit: ['bar', [1]], haft: ['shaft', [2]] };
     for (const [kind, [mat, n]] of Object.entries(WANT)) {
       const rows = jobs.filter((r) => r.kind === kind && r.band > 0);
       if (rows.length !== KR.KIT_RECIPES.filter((r) => r.kind === kind && r.band > 0).length || !rows.length) out.push(`KR-EARLY ${kind} has ${rows.length} jobs past the first band`);
       for (const r of rows) {
         const own = KR.faceOf(mat, r.band), took = r.inputs[first(mat)] || 0, kept = r.inputs[own] || 0;
-        if (took !== n || r.early !== first(mat)) out.push(`KR-EARLY ${r.id} takes ${took} ${first(mat)}, not ${n}`);
+        if (!n.includes(took) || r.early !== first(mat)) out.push(`KR-EARLY ${r.id} takes ${took} ${first(mat)}, not ${n.join(' or ')}`);
         const set = cat.kinds[kind].inputs.find((i) => i.kind === mat).n, a = batchOf(mat, r.band), b = batchOf(mat, 0);
-        if (Math.abs(kept / a + took / b - set) > 0.5 / a + 0.5 / b + 1e-9) out.push(`KR-EARLY ${r.id} takes ${kept} ${own} and ${took} ${first(mat)}, not the work of ${set} batches`);
-        if (r.out !== T.setGoods(kind, r.face)) out.push(`KR-EARLY ${r.id} makes ${r.out}, not ${T.setGoods(kind, r.face)}`);
+        if (Math.abs((kept / a + took / b) / (set * (r.out / T.setGoods(kind, r.face))) - 1) > 1 / 12) out.push(`KR-EARLY ${r.id} takes ${kept} ${own} and ${took} ${first(mat)}, not the work of ${set} batches`);
+        if (Math.abs(r.out / T.setGoods(kind, r.face) - 1) > 1 / 40) out.push(`KR-EARLY ${r.id} makes ${r.out}, not about ${T.setGoods(kind, r.face)}`);
+        const lot = r.out / [r.out, ...Object.values(r.inputs)].reduce((x, y) => { while (y) [x, y] = [y, x % y]; return x; });
+        if (lot > 20) out.push(`KR-EARLY ${r.id} can only be ordered in lots of ${lot}`);
       }
     }
     for (const r of jobs) if (r.early && !WANT[r.kind]) out.push(`KR-EARLY ${r.id} takes ${r.early} with no rule`);
@@ -395,6 +397,7 @@ async function runPure(X, only = null) {
 /* each row: name, the arm that must name it, the file (a literal, so tools/guard-anchors.mjs reads it), the anchor, its replacement */
 const MUTANTS = [
   ['drinks past the first drop their Turnips', 'KR-EARLY', 'src/data/trades.js', "early: share('grain', 0.25), ", ''],
+  ['a drink is set by the good alone, so it is ordered in dozens at best', 'KR-EARLY', 'src/data/trades.js', 'EARLY_LOT_MOST = 20', 'EARLY_LOT_MOST = 90'],
   ['Tempering Salts take no Bronze Bar', 'KR-EARLY', 'src/data/trades.js', "early: share('bar', 1 / 3), ", ''],
   ['a Tool Haft is all Oak again', 'KR-EARLY', 'src/data/trades.js', "early: share('shaft', 0.5), ", ''],
   ['the early goods come on top of a whole batch', 'KR-EARLY', 'src/core/trades.js', 'dOf(own) * (1 - e.share)', 'dOf(own)'],

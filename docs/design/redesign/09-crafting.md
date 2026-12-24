@@ -1409,23 +1409,25 @@ So past Krell's Hold no open ground has a better cape or jewel until one of thos
 
 **Why.** MEASURED on live, 24 December, 13 accounts: 171,842 Turnips pulled and 39,274 pressed. Five accounts moved past turnip drinks at hero Levels 16 to 32, and past its first recipe no early good but Rune Essence had a steady buyer. Rune Essence is the model: every rune of every band starts from it.
 
-**Recipes** (`early` on a kind, `src/data/trades.js`). A share of a kind's material is taken as the first band's good at every later band. A batch of a raw good, a bar or a plank is the same work at every band, so work, XP, value, the shop's price and what a job makes stay as they are.
+**Recipes** (`early` on a kind, `src/data/trades.js`). A share of a kind's material is taken as the first band's good at every later band. A batch of a raw good, a bar or a plank is the same work at every band, so work, XP, value and the shop's price stay as they are.
 
 | Makes | Its own material | Early good |
 |---|---|---|
-| 83 Carrot Juice | 62 Carrots | 37 Turnips |
-| 47 Tomato Juice | 35 Tomatoes | 37 Turnips |
-| 36 Pumpkin Cider | 27 Pumpkins | 37 Turnips |
-| 27 Goldenroot Tea | 20 Goldenroot | 37 Turnips |
-| 22 Emberfruit Cordial | 17 Emberfruit | 37 Turnips |
+| 84 Carrot Juice | 63 Carrots | 35 Turnips |
+| 48 Tomato Juice | 36 Tomatoes | 36 Turnips |
+| 36 Pumpkin Cider | 27 Pumpkins | 36 Turnips |
+| 27 Goldenroot Tea | 21 Goldenroot | 36 Turnips |
+| 22 Emberfruit Cordial | 16 Emberfruit | 36 Turnips |
 | 1 Tempering Salts, any band | 2 bars | 1 Bronze Bar |
 | 1 Tool Haft | 2 Oak Planks | 2 Normal Planks |
 
+**Small lots.** An order is a whole number of lots (4.20), and two crops share few whole numbers, so a set is cut into equal lots of 20 goods or fewer (`EARLY_LOT_MOST`): Carrot Juice in 12s, Tomato Juice and Pumpkin Cider in 4s, Goldenroot Tea in 9s, Emberfruit Cordial in 11s. That moves a set by at most 2.1% and a material by at most 6%. A typed amount goes to the nearest lot and the box shows it. A hero repeating an older amount after a hunt gets it in whole lots (`2392`).
+
 About 1,400 Turnips a day for an account that presses the mana the median active one drinks (530,000).
 
-**Workstations.** The second tier of all four takes Bronze Bars and Normal Planks for part of its iron and oak, 90 in all as before. The Kitchen's also takes ten batches each of Turnip Juice and Cooked Shrimp, up to about 3 hours of work for a company that has none. Once an account; later tiers keep their goods.
+**Workstations.** The second tier of all four takes Bronze Bars and Normal Planks for part of its iron and oak, 90 in all as before. The Kitchen's also takes ten batches each of Turnip Juice and Cooked Shrimp, up to about 3 hours of work for a company that has none. Once an account; later tiers keep their goods. A purchase names the materials the player was shown, and the server refuses it if they changed (`2392`).
 
-**Rejected.** Opening Carrots earlier makes Turnips useless sooner. Server: `2390`, `2391`, S-350. Proven by KR-EARLY and C21.
+**Rejected.** Opening Carrots earlier makes Turnips useless sooner. Server: `2390`, `2391`, `2392`, S-350. Proven by KR-EARLY, C21, SW-LOTS, WB-FORGE and WK-20.
 
 ## 5. The supply and demand lifecycle
 

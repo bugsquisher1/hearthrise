@@ -473,7 +473,11 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
     view.typing = setTimeout(() => { if (el.isConnected && el.value.trim()) { pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint); } }, TYPING_MS);
     return false;
   }
-  if (ev.type === 'change') { clearTimeout(view.typing); if (action === 'wamt-typed') { view.asked = { id: r.id, n: Number(el.value.replace(/[^\d]/g, '')) }; pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint); repaint(); return true; } return false; }
+  if (ev.type === 'change') { clearTimeout(view.typing); if (action === 'wamt-typed') { view.asked = { id: r.id, n: Number(el.value.replace(/[^\d]/g, '')) }; pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint);
+    /* the box the player typed in shows the whole lots ordered, also while it keeps the focus (Enter) */
+    const now = factsOf(cs, r);
+    if (now.max > 0) el.value = whole(now.amount);
+    repaint(); return true; } return false; }
   if (ev.type !== 'click') return false;
   if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n) }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
   if (action === 'wamt-step') { view.asked = null; pick(ctx, cs, r, f, f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10), repaint); repaint(); return true; }

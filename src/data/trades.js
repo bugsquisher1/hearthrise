@@ -425,6 +425,9 @@ export function jobFaces({ tools = false } = {}) {
 export const recipeId = (kind, band) => kind + '_b' + band;
 /** The item a kind is at `band` (null: no face named yet). */
 export const faceOf = (kind, band) => (KIT_FACES[kind] && KIT_FACES[kind][band]) || null;
+/** The most goods in the smallest amount a recipe with an early material can be ordered in (src/core/trades.js smallLots). */
+export const EARLY_LOT_MOST = 20;
+
 /** The first band's good a recipe of `kind` also takes at `band` (KINDS `early`); null at the first band, and for a kind that takes none. */
 export const earlyFaceOf = (kind, band) => (band > 0 && KINDS[kind] && KINDS[kind].early ? faceOf(KINDS[kind].early.kind, 0) : null);
 const kitRow = (kind, band, name) => Object.freeze({ id: recipeId(kind, band), kind, band, name });

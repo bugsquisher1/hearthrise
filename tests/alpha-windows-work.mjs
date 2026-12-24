@@ -36,7 +36,7 @@
 //   AW-22 THE JOBS LIST (in the page): G opens the Work window on the work day, the Jobs list and the trades, every number the server's;
 //         no gathering or bench row is drawn; Start is ONE hr_trade_job_start naming the quote's recipe, count and fee; the running job's
 //         line and its Stop come from the server's next read and survive a reload; Stop is ONE hr_trade_job_end, early
-//   AW-WB THE WORKSTATIONS IN TODAY'S WINDOW, desktop and phone: a job behind a tier says which, Buy asks and the yes sends ONE hr_bench_buy, a worn
+//   AW-WB THE WORKSTATIONS IN TODAY'S WINDOW, desktop and phone: a job behind a tier says which, Buy asks and the yes sends ONE hr_bench_buy_shown, a worn
 //         tool's price is in the quote and in the Start; off, the card and the fee are as before
 //   AW-FIT A TRADE'S TOOL FITTING, desktop and phone: the card's picker lists every fitting and what it does, one not owned is off; a pick is ONE
 //         hr_work_fit_set and its answer stands at once; the line says the time left, what a start takes, that none is left, or that it does nothing here
@@ -1013,7 +1013,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, s, up } = await open({ viewport, mutateEnv: town });
       s.onCall = (name, b) => {
         const tj = s.env.trade_jobs;
-        if (name === 'hr_bench_buy') { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; const x = tj.work.benches[0]; x.tier = b.p_tier; x.next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: true, goods: {}, recipes: 4, usable: 0, band: 4 }; tj.recipes[0].quote = Object.assign({}, tj.recipes[0].quote); tj.recipes[1].quote = tj.recipes[0].quote; }
+        if (name === 'hr_bench_buy_shown') { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; const x = tj.work.benches[0]; x.tier = b.p_tier; x.next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: true, goods: {}, recipes: 4, usable: 0, band: 4 }; tj.recipes[0].quote = Object.assign({}, tj.recipes[0].quote); tj.recipes[1].quote = tj.recipes[0].quote; }
       };
       const card = () => page.evaluate((w) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job'), seen = (q) => { const el = c && c.querySelector(q); return el && el.getClientRects().length ? el.textContent : ''; };
         return { quote: seen('.hw-job-quote'), tool: seen('.hw-job-tool'), own: seen('.hw-bench-own'), next: seen('.hw-bench-next > span'), now: seen('.hw-bench-now'), buy: seen('[data-hs-act="tjob-bench"]'), ask: seen('.hw-confirm-q'),
@@ -1043,20 +1043,20 @@ async function checks(overrides, shots, opts) {
         if (full.goods !== HEAD + '120|0' || full.off || full.next !== 'Sturdy Kitchen +5% speed' || full.now) say('with every good held the tier reads ' + JSON.stringify(full));
         await page.click(W + ' [data-hs-act="tjob-bench-no"]');
         await page.waitForTimeout(300);
-        if (sent(s, 'hr_bench_buy').length) { say('Cancel bought the tier'); await ctx.close(); continue; }
+        if (sent(s, 'hr_bench_buy_shown').length) { say('Cancel bought the tier'); await ctx.close(); continue; }
         /* Buy asks; Cancel sends nothing; the yes sends ONE purchase at the price read, and the tier and its job are the server's next read */
         await page.click(W + ' [data-hs-act="tjob-bench"]');
         const ask = (await card()).ask;
         const inside = await page.evaluate((w) => { const b = document.querySelector(w).getBoundingClientRect(); return ['yes', 'no'].every((k) => { const el = document.querySelector(w + ' [data-hs-act="tjob-bench-' + k + '"]'); el.scrollIntoView({ block: 'nearest' }); const q = el.getBoundingClientRect(); return q.width > 0 && q.left >= b.left && q.right <= b.right && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === el; }); }, W);
-        if (ask !== 'Buy the Sturdy Kitchen for 150,000 gp and these materials?' || !inside || sent(s, 'hr_bench_buy').length) say('Buy asked ' + JSON.stringify(ask) + ', its two buttons ' + (inside ? 'in reach' : 'out of reach') + ', and sent ' + sent(s, 'hr_bench_buy').length);
+        if (ask !== 'Buy the Sturdy Kitchen for 150,000 gp and these materials?' || !inside || sent(s, 'hr_bench_buy_shown').length) say('Buy asked ' + JSON.stringify(ask) + ', its two buttons ' + (inside ? 'in reach' : 'out of reach') + ', and sent ' + sent(s, 'hr_bench_buy_shown').length);
         await page.click(W + ' [data-hs-act="tjob-bench-no"]');
         await page.waitForTimeout(300);
-        if ((await card()).ask || sent(s, 'hr_bench_buy').length) say('Cancel left the question or bought it');
+        if ((await card()).ask || sent(s, 'hr_bench_buy_shown').length) say('Cancel left the question or bought it');
         await page.click(W + ' [data-hs-act="tjob-bench"]');
         await page.click(W + ' [data-hs-act="tjob-bench-yes"]');
         await wait(page, (w) => document.querySelector(w + ' .hw-bench-own').textContent === 'Sturdy Kitchen', W, 8000);
-        const buy = sent(s, 'hr_bench_buy').map((c) => c.body), after = await card();
-        if (buy.length !== 1 || buy[0].p_trade !== 'cooking' || buy[0].p_tier !== 2 || buy[0].p_price !== 150000 || !buy[0].p_idem) say('the yes sent ' + JSON.stringify(buy));
+        const buy = sent(s, 'hr_bench_buy_shown').map((c) => c.body), after = await card();
+        if (buy.length !== 1 || buy[0].p_trade !== 'cooking' || buy[0].p_tier !== 2 || buy[0].p_price !== 150000 || !buy[0].p_goods || !Object.keys(buy[0].p_goods).length || !buy[0].p_idem) say('the yes sent ' + JSON.stringify(buy));
         if (after.own !== (phone ? '' : 'Sturdy Kitchen') || after.ask || after.goods) say('a bought tier reads ' + JSON.stringify(after));
         /* a tier whose recipes wait for a hunting ground says so beside its price (1800-tools-wear-from.sql) */
         if (after.buy !== 'Buy for 530,000 gp' || after.now !== (phone ? '' : 'Recipes usable now: 0 of 4 · Hunt The Pyre Field first')) say('a tier with no recipe usable yet reads ' + JSON.stringify(after));
@@ -1296,7 +1296,7 @@ const MUTANTS = [
   ['AW-FIT a pick puts the amount back to the most', 'src/shell/windows/work-bench.js', '    if (ans.ok) again(repaint);\n', ''],
   ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],
   ['AW-FIT a job it does nothing for says nothing', 'src/shell/windows/work-bench.js', "if (own.idle) return t('work.fit_idle');", ''],
-  ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price)', 'trade, next.tier, next.price - 1)'],
+  ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price, next.goods)', 'trade, next.tier, next.price - 1)'],
   ['AW-22 the window forgets the job just run', 'src/shell/windows/work-jobs.js', 'const again = ranRow(order, job, last, open);', 'const again = undefined;'],
   ['jobs: a job that cannot start is picked again (AW-J2)', 'src/shell/windows/work-jobs.js', 'last && last.recipe) && open(r));', 'last && last.recipe));'],
   ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],

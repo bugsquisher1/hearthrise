@@ -1,0 +1,46 @@
+# ============================================================
+# .github/workflows/safari-walk.yml — THE GAME IN SAFARI'S ENGINE, ONCE A NIGHT.
+#
+# tools/qa/safari-walk.mjs plays the real page in WebKit at iPhone and iPad sizes on a private local world: sign-in, town, every window,
+# a hunt, a reload. Its header holds the rules. One job, beside the release path like nightly-loop.yml: it is not in smoke.yml, it never
+# gates a push, and it takes no runner from a release. A red run is read on the Actions page and in the session brief.
+# Chromium walks the same steps after it, so a fault only Safari has is marked so in the log.
+# ============================================================
+name: safari-walk
+
+on:
+  schedule:
+    - cron: '41 7 * * *'   # daily, clear of the 03:17 sweep and the 06:00 loop
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-walk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install node modules, WebKit and the headless Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          for i in 1 2 3; do timeout 600 npx playwright install --with-deps --only-shell webkit chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
+      - name: Walk the game in WebKit, then in Chromium
+        run: node tools/qa/safari-walk.mjs --engines webkit,chromium --out out/safari ${{ github.event_name != 'schedule' && '--sheets' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: safari-walk
+          path: out/safari/
+          if-no-files-found: warn
+          retention-days: 7

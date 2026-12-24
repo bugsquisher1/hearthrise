@@ -19,7 +19,8 @@
 .tt-line:empty, .tt-tower .hs-note:empty { display: none; }
 
 /* ── THE CLIMB: the tower beside its column ── */
-.tt-climb { display: grid; grid-template-columns: 346px minmax(0, 1fr); column-gap: 18px; }
+/* the row holds the stage's floor of 220 px itself: Safari's engine sizes the row by the column alone and cut floor 1 and the hero off */
+.tt-climb { display: grid; grid-template-columns: 346px minmax(0, 1fr); grid-auto-rows: minmax(220px, auto); column-gap: 18px; }
 .tt-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
 /* THE STAGE: a scrolling shaft; the stack at --tr-col-x, the heroes left of it, the landings' words right of it. */

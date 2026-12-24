@@ -47,7 +47,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1679-coin-by-depth-estimate (systems audit, 2026-12-23, S-222): 1608 ships with v0.3.38; every open ground whose coin moved with the Depth fix. */
 /* 1996-full-party-start (claude/party-start, 2026-12-24): 1944's rows as they stand, the opening step read from 1995's hr_danger_opens. */
 /* 2301-muster-coin-gold-estimate (claude/pay-muster-and-gaps, 2026-12-24): 1996 ships in v0.3.46; the rows of Muster Barrows, the Lime Kilns and Sallow Moss. */
-export const OUT_NAME = '2301-muster-coin-gold-estimate.generated.sql';
+export const OUT_NAME = '2512-open-hobbs-fell-gold-estimate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

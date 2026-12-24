@@ -11062,7 +11062,7 @@
       "trophy"
      ],
      "rows": 525,
-     "distinct": 156,
+     "distinct": 157,
      "low": 0.0005,
      "high": 0.05
     }
@@ -18694,11 +18694,11 @@
    "why": "how many presets and slots the bar editor holds"
   },
   {
-   "at": "src/data/hunt-grounds.js#MAX_SEATS",
+   "at": "src/data/checks/hunt-grounds.js#MAX_SEATS",
    "why": "seats on an instance (4): a shape"
   },
   {
-   "at": "src/data/hunt-grounds.js#inRect",
+   "at": "src/data/checks/hunt-grounds.js#inRect",
    "why": "geometry"
   },
   {

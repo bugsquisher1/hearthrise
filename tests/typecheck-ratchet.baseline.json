@@ -20,7 +20,7 @@
     "src/core/hunt/xp-share.js": {"TS2362":1,"TS2363":1},
     "src/core/member.js": {"TS2339":1},
     "src/core/progression.js": {"TS1005":3,"TS2304":2,"TS2322":1},
-    "src/data/hunt-roles.js": {"TS2339":6,"TS2345":1},
+    "src/data/checks/hunt-roles.js": {"TS2339":6,"TS2345":1},
     "src/data/hunt-tutorial.js": {"TS2339":14,"TS2551":1},
     "src/data/item-authority.js": {"TS2339":2},
     "src/data/skill-unlocks.js": {"TS2339":1},

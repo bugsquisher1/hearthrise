@@ -16,14 +16,14 @@ const V = sourceQuery(ROOT);
 async function load(root) {
   const M = await loadCore(root), imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   M.root = root;
-  M.D = await imp('src/data/roads.js');
+  M.D = { ...await imp('src/data/roads.js'), ...await imp('src/data/checks/roads.js') };
   M.R = await imp('src/core/roads.js');
   M.RR = await imp('src/core/hunt/road-rows.js');
   M.AM = await imp('src/core/hunt/amount.js');
-  M.AD = await imp('src/data/abilities.js');
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.RO = await imp('src/data/monster-roles.js');
   M.TR = await imp('src/core/hunt/talent-rows.js');
-  M.ST = await imp('src/data/statuses.js');
+  M.ST = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   return M;
 }
 

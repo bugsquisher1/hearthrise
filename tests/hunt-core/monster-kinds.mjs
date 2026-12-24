@@ -38,12 +38,12 @@ const V = (root) => sourceQuery(root);
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V(root));
-  M.MS = await imp('src/data/monster-spells.js');
+  M.MS = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
   M.spells = await imp('src/core/hunt/monster-spells.js');
   M.marks = await imp('src/core/hunt/marks.js');
   M.shooters = await imp('src/core/hunt/shooters.js');
   M.monData = await imp('src/data/monsters.js');
-  M.roleData = await imp('src/data/hunt-roles.js');
+  M.roleData = { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') };
   M.tiers = await imp('src/core/hunt/dial.js');
   M.bossPhases = await imp('src/core/hunt/boss-phases.js');
   return M;
@@ -495,7 +495,7 @@ const mutants = [
   { name: 'a tank holds for a shooter on him', case: 'melee-walks-to-shooter', edits: [['src/core/hunt/roles.js', 'const onMe = mons.filter((m) => m.target === h.id && !rangeOf(inst, m));', 'const onMe = mons.filter((m) => m.target === h.id);']] },
   /* piece 3: a monster that mends its pull */
   { name: 'a mend is priced as a blow', case: 'mend-rows', edits: [['src/core/hunt/pull-cycle.js', 'castsOf(row).filter((sid) => !mends(spellRow(sid))).map(', 'castsOf(row).map(']] },
-  { name: 'a mend may carry an element', case: 'mend-rows', edits: [['src/data/monster-spells.js', "    if (row.element !== null) out.push(at + 'a mend has no element (null), got ' + row.element);\n", '']] },
+  { name: 'a mend may carry an element', case: 'mend-rows', edits: [['src/data/checks/monster-spells.js', "    if (row.element !== null) out.push(at + 'a mend has no element (null), got ' + row.element);\n", '']] },
   { name: 'a mend is marked', case: 'mend-rows', edits: [['src/data/monster-spells.js', "export const marked = (row) => !!row && row.shape !== 'group' && !mends(row);", "export const marked = (row) => !!row && row.shape !== 'group';"]] },
   { name: 'a mend takes the least hurt', case: 'mend-heals-the-most-hurt', edits: [[MS, 'if (!best || m.hp * best.maxHp < best.hp * m.maxHp ||', 'if (!best || m.hp * best.maxHp > best.hp * m.maxHp ||']] },
   { name: 'a mend may take its caster', case: 'mend-heals-the-most-hurt', edits: [[MS, "if (m === u || !isAlly(u, m)", "if (!isAlly(u, m)"]] },

@@ -246,9 +246,9 @@ function patchMine(body, ctx, st, r) {
   cls(body.querySelector('.hcl-alone'), 'is-on', r.members.length <= 1);
   cls(body.querySelector('.hcl-admin'), 'is-on', admin);
   rows(body.querySelector('.hcl-list.is-invited'), admin ? r.invited : [], {
-    key: (p) => p.id,
+    key: (p) => p.at,
     build: (p) => element(ctx.doc, '<li class="hcl-row"><b class="hcl-who-name"></b><span class="hcl-acts">'
-      + '<button type="button" class="hh-tool" data-hs-act="revoke" data-id="' + esc(p.id) + '">' + esc(t('clan.withdraw')) + '</button></span></li>'),
+      + '<button type="button" class="hh-tool" data-hs-act="revoke" data-id="' + esc(p.at) + '">' + esc(t('clan.withdraw')) + '</button></span></li>'),
     patch: (el, p) => { text(el.querySelector('.hcl-who-name'), p.name); prop(el.querySelector('button'), 'disabled', st.pending); },
   });
   cls(body.querySelector('.hcl-out-head'), 'is-on', admin && r.invited.length > 0);

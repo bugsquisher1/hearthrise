@@ -91,6 +91,9 @@
 //   WH-6  [page] ...eight of them all inside the window; an opened one scrolled to its top takes the page before, the line read staying put
 //   WH-7  [page] ...and in the new interface's Chat (?ui=iron), which opens on All: they keep their marks while All is on screen, eight tabs
 //         leave the log room, and a line said now is read there
+//   WH-8  A HERO THE SERVER NAMES WITH NO ID (2124): the first whisper by name is sent and shown, one more goes by the name, a name nobody has is
+//         still refused; an answer, from that hero or another of theirs, goes on in the same conversation under the player's id
+//   FR-NAMED ...and a request, a block and an invitation to one are listed like any other, each taken back by what the server gave
 //   ON-1  PLAYERS ONLINE (tracker r16; Tyler 2026-11-18; OP-1, 12-targets 20): the players, their heroes and the seven lines by
 //         activity come with hr_social_poll's answer (online_players, online, online_by), ONE request a poll naming the account's
 //         open character slots, replaced together by each answer; a refused, malformed or contradictory answer (lines that are not
@@ -200,11 +203,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore, net] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore, net, cmd] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
     'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
-    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js', 'src/social/chat-store.js', 'src/net/supabase-bootstrap.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore, net };
+    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js', 'src/social/chat-store.js', 'src/net/supabase-bootstrap.js', 'src/social/chat-commands.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore, net, cmd };
 }
 
 /* ── PURE ── */
@@ -1030,6 +1033,55 @@ async function pureRules(M) {
     if (!shown().some((c) => c.tab === fresh) || shown().some((c) => c.id === uid(1))) fail('WH-5 with eight waiting, the conversation just opened reads ' + JSON.stringify(shown().map((c) => c.id.slice(-2))));
     if (names.some((id) => id !== uid(1) && !shown().some((c) => c.id === id))) fail('WH-5 a waiting friend lost the tab');
     wh.destroy();
+  }
+  // WH-8, FR-NAMED (2124): the server names some heroes with no id. Nothing the player reads may differ from any hero who is offline
+  {
+    const settle = async () => { for (let i = 0; i < 6; i++) await tick(); };
+    const lid = (n) => '00000000-0000-4000-8000-00000f00' + String(n).padStart(4, '0'), CORA = 'cccccccc-0000-4000-8000-000000000001', INVITE = 'cccccccc-0000-4000-8000-0000000000aa';
+    const sent = (n, body, id, name = 'Bram Holt') => row({ id: lid(n), channel: undefined, from_id: UID, from_name: 'Me', to_id: id, to_name: name, body, created_at: new Date(Date.UTC(2026, 11, 2, 10, 0, n)).toISOString() });
+    const got = (n, name) => row({ id: lid(n), channel: undefined, from_id: CORA, from_name: name, to_id: UID, to_name: 'Me', body: 'got ' + n, created_at: new Date(Date.UTC(2026, 11, 2, 10, 0, n)).toISOString() });
+    for (const [from, answers] of [['Bram Holt', 'that hero'], ['Cora', 'another of theirs']]) {
+      let n = 0, known = null; const held = [], pages = [];
+      const { acct, calls } = fakeAccount({ hr_whispers_recent: () => ({ ok: true, lines: held.map((l) => (l.from_id === UID ? { ...l, to_id: known } : l)) }), hr_whispers_with: (a) => { pages.push(a.p_other); return { ok: true, lines: [], more: false }; },
+        hr_whisper_send: (a) => { if (a.p_target === 'Nobody') return { ok: false, error: 'no_player' }; const l = sent(++n, a.p_body, known); held.push(l); return { ok: true, line: l }; } });
+      const rt = fakeRealtime(), wh = new M.wh.WhisperStore({ account: acct, realtime: rt, now: () => 1e6 });
+      await wh.load();
+      const none = await wh.sendName('Nobody', 'hi'), r = await wh.sendName('bram holt', 'one'), talks = () => wh.conversations(), said = (tab) => wh.lines(tab).map((l) => l.parts[0].text).join();
+      if (none.ok || none.error !== 'no_player') fail('WH-8 a name nobody has answers ' + JSON.stringify(none));
+      if (!r.ok || !r.tab || talks().length !== 1 || talks()[0].tab !== r.tab || talks()[0].name !== 'Bram Holt' || said(r.tab) !== 'one') { fail('WH-8 the first whisper answers ' + JSON.stringify([r, talks()])); wh.destroy(); continue; }
+      wh.view(r.tab, true); await settle();
+      if (pages.length) fail('WH-8 a conversation with no id asked for a page of ' + JSON.stringify(pages));
+      const two = await wh.send(r.tab, 'two', []), to = calls.filter((c) => c.name === 'hr_whisper_send').at(-1).args.p_target;
+      if (!two.ok || to !== 'Bram Holt' || talks().length !== 1 || said(r.tab) !== 'one,two') fail('WH-8 the second whisper went to ' + JSON.stringify(to) + ' and the tab holds ' + said(r.tab));
+      if (wh.known()[0].id !== null || M.cmd.chatCommand('/w Bram Holt hi', wh.known()).name !== 'Bram Holt') fail('WH-8 the command no longer finds the name');
+      known = CORA; const l = got(10, from); held.push(l); rt.pushW(l); await settle();
+      const after = talks();
+      if (after.length !== 1 || after[0].id !== CORA || said(after[0].tab) !== 'one,two,got 10' || said(r.tab) !== 'one,two,got 10' || wh.tabOf(r.tab) !== after[0].tab) fail('WH-8 after ' + answers + ' wrote back the tabs read ' + JSON.stringify(after) + ' and the first holds ' + said(r.tab));
+      await wh.send(r.tab, 'three', []);
+      if (calls.filter((c) => c.name === 'hr_whisper_send').at(-1).args.p_target !== CORA) fail('WH-8 the answer after theirs did not go to the player');
+      wh.hideFrom(CORA); if (talks().length) fail('WH-8 a blocked player\'s conversation stays');
+      wh.destroy();
+    }
+    const { acct, calls } = fakeAccount({ hr_friend_remove: { ok: true }, hr_block_set: { ok: true, person: { id: null, name: 'Bram Holt', slot: null } }, hr_whisper_send: { ok: true, line: sent(1, 'hi', null) },
+      hr_clan_roster: { ok: true, clan: null, members: [], invites: [], invited: [{ id: OTHER, name: 'Wenna', expires_ms: 5 }, { id: null, name: 'Bram Holt', invite: INVITE, expires_ms: 5 }, { id: null, name: 'Nothing To Take Back' }] }, clan_invite_revoke: { ok: true } });
+    const soc = new M.store.SocialSession({ account: acct, realtime: fakeRealtime(), timers: { setTimer: () => 1, clearTimer: () => {} } });
+    const bram = { id: null, name: 'Bram Holt', slot: null };
+    soc.friends.apply({ friends: [bram], incoming: [bram], outgoing: [{ id: OTHER, name: 'Wenna', slot: 0 }, bram] });
+    soc.blocks.apply([]);
+    if (soc.friends.outgoing().map((p) => p.name).join() !== 'Wenna,Bram Holt' || soc.friends.friends().length || soc.friends.incoming().length) fail('FR-NAMED the sent requests read ' + JSON.stringify(soc.friends.outgoing()));
+    const provs = M.prov.menuProvidersOf({ account: { social: soc }, character: null }), ids = (p) => M.menu.entriesFor(p, provs).map((e) => e.id).filter((id) => id !== 'report').join();
+    const named = { kind: 'player', id: null, named: true, name: 'Bram Holt', slot: null };
+    if (ids(named) !== ids({ kind: 'player', id: OTHER, name: 'Wenna', slot: 0 })) fail('FR-NAMED its row offers ' + ids(named) + ' where Wenna\'s offers ' + ids({ kind: 'player', id: OTHER, name: 'Wenna', slot: 0 }));
+    await soc.friends.remove(M.friends.atOf(soc.friends.outgoing().at(-1) || bram));
+    if (calls.filter((c) => c.name === 'hr_friend_remove').map((c) => c.args.p_target).join() !== 'Bram Holt') fail('FR-NAMED the request was taken back by ' + JSON.stringify(calls.filter((c) => c.name === 'hr_friend_remove').map((c) => c.args)));
+    await soc.whispers.sendName('Bram Holt', 'hi');
+    await soc.blocks.set('Bram Holt', true);
+    if (soc.whispers.conversations().length) fail('FR-NAMED a block left the conversation open');
+    soc.blocks.apply([bram]);
+    if (soc.blocks.list().length !== 1 || !soc.blocks.has('Bram Holt') || soc.blocks.has(null) || !ids(named).includes('unblock')) fail('FR-NAMED the block reads ' + JSON.stringify(soc.blocks.list()) + ', its row offers ' + ids(named));
+    const crew = await M.clanAsk.readRoster(acct);
+    if (JSON.stringify((crew.invited || []).map((p) => [p.name, p.at])) !== JSON.stringify([['Wenna', OTHER], ['Bram Holt', INVITE]])) fail('FR-NAMED the clan\'s invitations read ' + JSON.stringify(crew.invited));
+    soc.destroy();
   }
   // ON-1 (tracker r16): the online count is the server's answer, in the one request of every social poll, which names
   // exactly the account's open character slots (the server stamps its own of those present), REPLACED by each answer; a
@@ -2507,6 +2559,15 @@ const PURE_MUTANTS = [
   ['[SNAP-1] the topics are not joined before the start read', 'src/social/social-session.js', '    this._gate.hold();\n    this._subscribe();\n  }', '    this._gate.hold();\n  }'],
   ['[SNAP-1] the start read\'s chat is read again', 'src/social/chat-store.js', 'const ans = snap ? { ok: true, body: snap } : await', 'const ans = await'],
   /* WR-1 (QA pass 10 F1: a read whisper was unread again on every reload) */
+  ["[WH-8] a whisper sent to a name with no id is refused (the bug)", "src/social/whispers.js", "r.ok ? { ok: true, tab: this.openNamed(l && l.toName ? l.toName : n) } : r", "r.ok ? { ok: false, error: 'no_player' } : r"],
+  ["[WH-8] an answer opens a second conversation", "src/social/whispers.js", "    if (c) this._join(c, id);\n    return !!c;", "    return false;"],
+  ["[WH-8] another hero of theirs answers apart", "src/social/whispers.js", ".some((x) => !x.id)) this._catchUp();", ".some((x) => !x.id)) ;"],
+  ["[WH-8] the second whisper has nobody to go to", "src/social/whispers.js", "    if (c && !id) return this._send(c.name, bodyOf(text, links));\n", ""],
+  ["[WH-8] a conversation with no id asks for its pages", "src/social/whispers.js", "if (!c.id || c.asking", "if (c.asking"],
+  ["[FR-NAMED] a request with no id is dropped (the bug)", "src/social/friends.js", "v.slice(0, 250).map(askedOf)", "v.slice(0, 250).map(personOf)"],
+  ["[FR-NAMED] a block with no id is dropped", "src/social/blocks.js", "blocks.slice(0, 600).map(askedOf)", "blocks.slice(0, 600).filter((b) => b.id).map(askedOf)"],
+  ["[FR-NAMED] its row lacks what another offers", "src/social/social-session.js", "!!(t.id || t.named) &&", "!!t.id &&"],
+  ["[FR-NAMED] a clan invitation with no id is dropped", "src/session/clan-intents.js", "at = id || (UUID.test(String(p.invite)) ? p.invite : null);", "at = id;"],
   ['[WH-4] a sent whisper tells the other tabs nothing', 'src/social/whispers.js', '    if (line && a.tellTabs) a.tellTabs({ read: { said: line.id } });\n', ''],
   ['[WH-4] a line held is read again', 'src/social/whispers.js', 'if (!this._ids.has(m.said)) this._catchUp();', 'this._catchUp();'],
   ['[WH-4] a conversation brought on screen is never read again', 'src/social/whispers.js', 'this._now() - this._readFrom > REREAD_MS', 'false'],
@@ -2558,7 +2619,7 @@ const PURE_MUTANTS = [
   ['the clan channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.party]"],
   ['a Global batch is dropped', 'src/social/realtime.js', 'lines: (m) => { for (const row of linesOf(m)) onRow(row); }', 'lines: () => {}'],
   ['an incoming whisper counts nothing', 'src/social/whispers.js', "&& this._now() - s.at < 1000)) c.unread++;", "&& this._now() - s.at < 1000)) c.unread += 0;"],
-  ['a block leaves the lines up', 'src/social/blocks.js', "    if (on === true && who) this._onBlocked(who.id);\n", ''],
+  ['a block leaves the lines up', 'src/social/blocks.js', "      if (on === true && who) this._onBlocked(atOf(who));\n", ''],
   ['an unknown id becomes a link', 'src/social/chat-lines.js', "else if (kind === 'item') out.push(ITEMS[id] ? { item: id } : { text: spelled(id) });", "else if (kind === 'item') out.push({ item: id });"],
   ['a player\'s hunt marker names the hunt', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare',", "const NOTICE_ONLY = new Set(['rare',"],
   ['[WN-3] an event past its end still counts down', 'src/data/server-words.js', 'ms !== null && ms > o.now ?', 'ms !== null ?'],
@@ -2574,7 +2635,7 @@ const PURE_MUTANTS = [
   ['a hidden page stamps its heroes watched (ON-3)', 'src/social/social-session.js', "const slots = this._away ? [] : this.online.slots();", "const slots = this.online.slots();"],
   ['links are not capped', 'src/social/chat-lines.js', "if (n >= CHAT_LIMITS.linksMax || !ITEMS[id]) continue;", "if (!ITEMS[id]) continue;"],
   ['a hidden row is listed', 'src/shell/context-menu.js', "if (row.hidden || !row.targets.includes(target.kind)) continue;", "if (!row.targets.includes(target.kind)) continue;"],
-  ['you can block yourself', 'src/social/social-session.js', "const other = (t) => t.kind === 'player' && !!t.id && !this.isSelf(t);", "const other = (t) => t.kind === 'player' && !!t.id;"],
+  ['you can block yourself', 'src/social/social-session.js', "const other = (t) => t.kind === 'player' && !!(t.id || t.named) && !this.isSelf(t)", "const other = (t) => t.kind === 'player' && !!(t.id || t.named)"],
   ['a friend reads online when offline', 'src/social/friends.js', "online: f.online === true,", "online: true,"],
   ['a channel named twice joins twice', 'src/social/realtime.js', "        if (named.has(c)) continue;   // a channel named twice joins once: Global and System are the only public joins\n", ''],
   ['a chat topic is joined as a public channel', 'src/social/realtime.js', "client.channel(topic, { config: { private: true } })", 'client.channel(topic)'],

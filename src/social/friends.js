@@ -36,6 +36,14 @@ export function personOf(p) {
   return { id: p.id, name: nameOf(p.name), slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };
 }
 
+/** What a row, a press and the server name a person by: the account's id, or the hero's name where the server answered none. Pure. */
+export const atOf = (p) => p.id || p.name;
+
+/** A person this account asked, blocked or invited, as the server answered it: one it names with no id (2124) is a row like any other, by its name. */
+export function askedOf(p) {
+  return personOf(p) || (isObj(p) && p.id == null && typeof p.name === 'string' && p.name.trim() ? { id: null, name: nameOf(p.name), slot: null } : null);
+}
+
 function doingOf(d) {
   if (!isObj(d)) return null;
   /* 1586-friend-main-hero.sql: `name` only where another of the account's heroes is the one at it (the row names the first) */
@@ -75,7 +83,7 @@ export class FriendStore {
 
   /** The server's answer (hr_social_state) replaces the lists whole. */
   apply(b) {
-    const list = (v) => (Array.isArray(v) ? v.slice(0, 250).map(personOf).filter(Boolean) : []);
+    const list = (v) => (Array.isArray(v) ? v.slice(0, 250).map(askedOf).filter(Boolean) : []);
     this._friends = Array.isArray(b.friends) ? b.friends.slice(0, 250).map(friendOf).filter(Boolean) : [];
     this._in = (Array.isArray(b.incoming) ? b.incoming.slice(0, 250) : []).map((f) => { const p = personOf(f); return p && Object.assign(p, { level: Number.isInteger(f.level) ? f.level : null, role: idOf(f.role) }); }).filter(Boolean);
     this._out = list(b.outgoing);
@@ -86,7 +94,7 @@ export class FriendStore {
   incoming() { return this._in.slice(); }
   outgoing() { return this._out.slice(); }
   isFriend(id) { return this._friends.some((f) => f.id === id); }
-  asked(id) { return this._out.some((f) => f.id === id); }
+  asked(at) { return this._out.some((f) => atOf(f) === at); }
 
   /* One ask (intent-ledger.js) from the send until the re-read: the pressed control waits on it. */
   _settled(verb, send) {

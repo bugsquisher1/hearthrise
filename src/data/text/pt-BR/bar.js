@@ -80,7 +80,7 @@ export const BAR = {
   effect_patch_slows: 'Os inimigos sobre ele causam {pct}% menos dano',
   effect_deepens: 'Cada golpe deste herói adiciona um acúmulo de {status}, até {n}',
   effect_spreads: 'Copia as maldições deste herói no alvo para inimigos a até {n} quadrados',
-  effect_drinks: 'Por {secs} s, restaura como vida {pct}% do dano causado por maldições',
+  effect_drinks: 'Por {secs} s, este herói recupera vida igual a {pct}% do dano que as maldições dele causam',
   effect_status_for_bares: 'Causa {status} por {secs} s: as resistências do inimigo não têm efeito',
   effect_status_for_burst: 'Se o alvo morrer em até {secs} s, inimigos a até {n} quadrados sofrem {pct}% da vida máxima dele',
   effect_cleanse: 'Remove efeitos nocivos',

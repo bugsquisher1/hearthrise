@@ -508,7 +508,7 @@ export const ITEM_DESCRIPTIONS = {
   'A solid oak plank, dependable timber for crafted goods': 'Uma tábua sólida de carvalho, madeira confiável para produção',
   'Use it with the Practice Shield and you\'re the tank, keeping the monsters on you. It\'s a blunt sword from the drill yard': 'Use com o Escudo de Treino e você é o tanque, que mantém os monstros em você. É uma espada cega do pátio de exercícios',
   'Hold it beside a shield to throw from a few steps away and take the hits a tank would. It\'s an ash pole with a burnt point': 'Segure-o com um escudo para arremessar a alguns passos de distância e aguentar golpes como um tanque. É uma vara de freixo com a ponta queimada',
-  'Hold it beside a one-handed sword or a javelin. It\'s ash boards, all scratched up from the drill yard': 'Use junto com uma espada de uma mão ou um dardo. São tábuas de freixo, todas riscadas do pátio de exercícios',
+  'Hold it beside a one-handed sword or a javelin. It\'s ash boards, all scratched up from the drill yard': 'Use junto com uma espada de uma mão ou um dardo. São tábuas de freixo, todas riscadas de tanto treino no pátio',
   'Two light axes, one for each hand. Hold them and you fight up close as a damage dealer': 'Duas machadinhas leves, uma em cada mão. Com elas você luta de perto causando dano',
   'Swing it with both hands to deal damage up close. It\'s a heavy ash club with no edge at all': 'Use com as duas mãos para causar dano de perto. É uma clava pesada de freixo, sem fio nenhum',
   'Use it to fight as a ranger and shoot from a distance. It\'s strung light for beginners': 'Use para lutar como arqueiro e atirar de longe. A corda é leve, para iniciantes',

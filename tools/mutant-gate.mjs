@@ -625,7 +625,7 @@ const sweepGit = (io) => ({
   filesBetween: (a, b) => io.diff(`${a}..${b}`).files,
 });
 /** The green release run that was its own sweep and saw `base`, or null (ci-history.mjs sweptRelease). */
-const releaseSweep = (env, io, get, base) => sweptRelease({ base, own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get, ...sweepGit(io),
+const releaseSweep = (env, io, get, base, only = undefined) => sweptRelease({ base, only, own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get, ...sweepGit(io),
   sweepJobs: sweepOnly(workflowAt(io, 'HEAD')), jobsAt: (sha) => [...jobIfs(workflowAt(io, sha)).keys()] });
 const sweepOnly = (text) => [...jobIfs(text)].filter(([, cond]) => cond === JOB_IFS.sweep).map(([j]) => j);
 const releasePush = (env, mode) => !mode.full && !mode.rehearsal && nightlyOnly(env, mode) === 'protected' && env.GITHUB_EVENT_NAME === 'push' && /^release\//.test(env.GITHUB_REF_NAME || '');
@@ -647,18 +647,26 @@ export function fullSweep(env = process.env) {
 /* WHAT A RELEASE OWES IT GOES ON OWING. A release that was its own sweep and went red may have found a fault only a full sweep looks for. Were
    it pushed again after a sweep of main (which never saw its commits) had covered its base, the short run would ship it green. So the sweeps
    of main are read as they stood when the first release push of this work was made: any on this branch, or of a commit HEAD stands on, that
-   main does not hold. Only a green full sweep of a release, read as of now, settles it. */
+   main does not hold. ANOTHER RELEASE'S GREEN SWEEP DOES NOT SETTLE IT: v0.3.45 stands on v0.3.44 and goes red as its own sweep, v0.3.44 goes
+   green as its own, and that one never saw what v0.3.45 added. So a sweep of a release made since counts only if it was of this work: made
+   after each push of it that had not gone green, on a commit that holds that push, or, for one HEAD no longer stands on, on its branch. */
 const PUSH_PAGES = [1, 2, 3];
 function firstPush(env, io, get, base, at) {
   const rows = [`branch=${encodeURIComponent(env.GITHUB_REF_NAME)}&event=push&per_page=100`, ...PUSH_PAGES.map((n) => `event=push&per_page=100&page=${n}`)]
     .flatMap((q) => get(`/actions/workflows/smoke.yml/runs?${q}`).workflow_runs || []);
   const mine = rows.filter((r) => RELEASE_RULES.every(([, ok]) => ok(r, { own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY })) && Date.parse(r.created_at) < at);
-  if (!mine.length) return at;
+  if (!mine.length) return { first: at, settles: () => true };
   fetchHistory(io, [`+${env.GITHUB_SHA}:refs/hr-gate/whole`], 2147483647);
   /* one list, not two questions of git a run: 300 pushes took over a minute (2026-12-24) */
   const ours = new Set(gitOut(io, ['rev-list', `${base}..HEAD`]).split('\n'));
   const shipped = (sha) => holds(io, sha) && io.ok(['merge-base', '--is-ancestor', sha, base]);
-  return Math.min(at, ...mine.filter((r) => ours.has(r.head_sha) || (r.head_branch === env.GITHUB_REF_NAME && !shipped(r.head_sha))).map((r) => Date.parse(r.created_at)));
+  const work = mine.filter((r) => ours.has(r.head_sha) || (r.head_branch === env.GITHUB_REF_NAME && !shipped(r.head_sha)));
+  const first = Math.min(at, ...work.map((r) => Date.parse(r.created_at)));
+  const open = work.filter((r) => !(r.status === 'completed' && r.conclusion === 'success' && Date.parse(r.updated_at) <= at));
+  const within = (sha, r) => { try { return sweepGit(io).isAncestor(sha, r.head_sha); } catch { return false; } };
+  const settles = (r) => Date.parse(r.updated_at) <= first || open.every((p) => Date.parse(r.created_at) >= Date.parse(p.created_at)
+    && (within(p.head_sha, r) || (!ours.has(p.head_sha) && r.head_branch === p.head_branch)));
+  return { first, settles };
 }
 
 /**
@@ -684,10 +692,10 @@ export function ownSweep(env, { io = REAL, get: ask = io.reader(env), mode = dec
   try { was = gitOut(io, ['rev-parse', 'refs/remotes/origin/main']); } catch { /* the checkout has none yet */ }
   try {
     const base = releaseBase(env, then, asOf(ask, at)).sha;
-    const first = firstPush(env, then, ask, base, at);
+    const { first, settles } = firstPush(env, then, ask, base, at);
     const n = readNightly(asOf(ask, first), sweepJudged, (r) => sweepCovers({ base, sweepSha: r.head_sha, ...sweepGit(then) }));
     if (n) return { owed: false, base, why: `sweep ${n.id} on main saw its base ${base.slice(0, 9)}${sweepLeft(n)}` };
-    const r = releaseSweep(env, then, asOf(ask, at), base);
+    const r = releaseSweep(env, then, asOf(ask, at), base, settles);
     if (r) return { owed: false, base, why: `release run ${r.id} (${r.branch}) was a full sweep and saw its base ${base.slice(0, 9)}` };
     return { owed: true, base, why: `no sweep had seen this release's base ${base.slice(0, 9)} when ${first < at ? 'it was first pushed, and no full sweep of it has gone green since' : 'it was pushed'}, so every job proves everything here` };
   } finally { if (was) io.ok(['update-ref', 'refs/remotes/origin/main', was]); }

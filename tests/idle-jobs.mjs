@@ -72,8 +72,8 @@ const ok = () => ['day', 'gold', 'look', 'night', 'load', 'release-proven', 'gat
 const bad = (name, step, conclusion = 'failure') => ok().map((j) => (j.name === name ? { ...j, conclusion: conclusion === 'failure' ? 'failure' : 'cancelled', steps: [{ name: step, conclusion }] } : j));
 const RUN = { id: 9, event: 'push', status: 'in_progress', conclusion: null, head_branch: 'release/v9.9.9', head_sha: SHA, created_at: '2026-12-23T07:59:00Z', updated_at: '2026-12-23T07:59:00Z' };
 const PUSHED = (sha, at) => ({ id: Date.parse(at), event: 'push', status: 'completed', conclusion: 'success', head_branch: 'main', head_sha: sha, created_at: at, updated_at: at });
-/* `apart`: commits the release's base does not hold; `off`: commits HEAD does not stand on; `bases`: the merge base with another main; `pushes`: main's own */
-function repo({ releases = [], earlier = [], apart = [], off = [], bases = {}, start = MAIN, pushes = [PUSHED(MAIN, '2026-12-23T01:30:00Z')], unseen = [], me = RUN, text = TEXT, was = text, files = ['src/core/a.js'], sweeps = [SWEEP(1, '05:00:00', ok())], down = false, blind = false, main = MAIN } = {}) {
+/* `apart`: commits the release's base does not hold; `off`: commits HEAD does not stand on; `lacks`: commits no release swept holds; `bases`: the merge base with another main; `pushes`: main's own */
+function repo({ releases = [], earlier = [], apart = [], off = [], lacks = [], bases = {}, start = MAIN, pushes = [PUSHED(MAIN, '2026-12-23T01:30:00Z')], unseen = [], me = RUN, text = TEXT, was = text, files = ['src/core/a.js'], sweeps = [SWEEP(1, '05:00:00', ok())], down = false, blind = false, main = MAIN } = {}) {
   const fetched = []; let at = start;
   return {
     fetched, main: () => at,
@@ -92,7 +92,7 @@ function repo({ releases = [], earlier = [], apart = [], off = [], bases = {}, s
       if (a[0] === 'fetch') { fetched.push(a.join(' ')); const m = a.find((x) => x.endsWith(':refs/remotes/origin/main')); if (m) at = m.startsWith('+refs/') ? main : m.slice(1, 41); }
       if (a[0] === 'update-ref') at = a[2];
       if (a[0] !== 'merge-base') return true;
-      return !((a[2] !== SWEPT && unseen.includes(a[3])) || (a[3] === BASE && apart.includes(a[2])));
+      return !((a[2] !== SWEPT && unseen.includes(a[3])) || (a[3] === BASE && apart.includes(a[2])) || (![BASE, 'HEAD'].includes(a[3]) && lacks.includes(a[2])));
     },
     diff: () => { if (blind) throw new Error('no such commit'); return { files, regions: null }; },
     reader: () => (path) => {
@@ -161,7 +161,8 @@ function arms({ V, P, I, W, M, parse }) {
     return { run, jobs: jobs.map((j) => ({ status: 'completed', run_id: run.id, head_sha: run.head_sha, ...j })) }; };
   const on = (...a) => ({ ...unswept, releases: [past(...a)] });
   /* pushed at 04:00, before main's sweep of 05:00, and red */
-  const OLD = '9'.repeat(40);
+  const OLD = '9'.repeat(40); const NEW = '8'.repeat(40);
+  const since = (o = {}) => ({ releases: [past(ok(), { head_sha: OLD, created_at: '2026-12-23T06:00:00Z', updated_at: '2026-12-23T07:00:00Z', ...o })] });
   const owing = (o = {}) => ({ apart: [OLD], earlier: [{ ...past([], { id: 6, head_branch: 'release/v9.9.9', head_sha: OLD, created_at: '2026-12-23T04:00:00Z', conclusion: 'failure', ...o }).run }] });
   const ended = (name, conclusion) => ok().map((j) => (j.name === name ? { ...j, conclusion } : j));
   const lateSweep = { unseen: [SWEPT], sweeps: [{ ...SWEEP(3, '08:30:00', ok()), run: { ...SWEEP(3, '08:30:00', ok()).run, head_sha: 'e'.repeat(40) } }, SWEEP(1, '05:00:00', ok())] };
@@ -234,7 +235,15 @@ function arms({ V, P, I, W, M, parse }) {
     ['OWN-OWING', 'on a second release branch of the same work, and on the same branch rewritten, too', () => own(owing({ head_branch: 'release/v9.9.7' })) && own({ ...owing(), off: [OLD] })],
     ['OWN-OWING', 'not for another release\'s work, one main holds, a lane\'s run, a dispatch or a fork', () => !own({ ...owing({ head_branch: 'release/v9.9.7' }), off: [OLD] }) && !own({ ...owing(), apart: [] })
       && [{ head_branch: 'lane/x' }, { event: 'workflow_dispatch' }, { head_repository: { full_name: 'other/game' } }].every((o) => !own(owing(o)))],
-    ['OWN-OWING', 'nor when a sweep had covered the base before its first push, or a full sweep of the release has gone green since', () => !own(owing({ created_at: '2026-12-23T05:30:00Z' })) && !own({ ...owing(), releases: [past(ok(), { head_sha: OLD, updated_at: '2026-12-23T07:00:00Z' })] })],
+    ['OWN-OWING', 'nor when a sweep had covered the base before its first push, or a full sweep of the release has gone green since', () => !own(owing({ created_at: '2026-12-23T05:30:00Z' })) && !own({ ...owing(), ...since() })],
+    ['OWN-OTHER', 'another release\'s green sweep, which covers the base and never saw this one\'s red push, settles nothing', () => own({ ...owing(), ...since({ head_branch: 'release/v9.9.8' }), lacks: [OLD] }) && own({ ...owing(), ...since({ head_sha: BASE, head_branch: 'release/v9.9.8' }), lacks: [OLD] })
+      && release({ w: { ...owing(), ...since({ head_sha: BASE }), lacks: [OLD] }, sweep: false }).ok === false],
+    ['OWN-OTHER', 'one that holds the red push does, on any release branch; so does one that ended before this work was first pushed', () => !own({ ...owing(), ...since({ head_branch: 'release/v9.9.7' }) })
+      && !own({ ...owing(), ...since({ head_sha: BASE, created_at: '2026-12-23T01:00:00Z', updated_at: '2026-12-23T03:00:00Z' }), lacks: [OLD] })],
+    ['OWN-OTHER', 'one made before the red push does not, and each red push counts, one still going too', () => own({ ...owing(), ...since({ created_at: '2026-12-23T03:30:00Z' }) })
+      && ['failure', null].every((c) => { const w = owing(); const two = { ...w.earlier[0], id: 5, head_sha: NEW, created_at: '2026-12-23T04:30:00Z', conclusion: c, status: c ? 'completed' : 'in_progress' }; return own({ ...w, ...since(), apart: [OLD, NEW], earlier: [...w.earlier, two], lacks: [NEW] }); })],
+    ['OWN-OTHER', 'a branch rewritten since is settled by a later full sweep on that branch, and by no other', () => { const w = { ...owing(), off: [OLD], lacks: [OLD] }; return !own({ ...w, ...since({ head_branch: 'release/v9.9.9' }) }) && own({ ...w, ...since({ head_branch: 'release/v9.9.8' }) })
+      && own({ ...w, off: [], ...since({ head_branch: 'release/v9.9.9' }) }); }],
     ['OWN-SIZE', 'a test with a night size has it on every full sweep and on no other run', () => {
       const f = (o) => M.fullSweep({ ...ENV, ...o });
       return f({ GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' }) && f({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' }) && f({ HR_OWN_SWEEP: 'true' }) && f({ HR_OWN_SWEEP: '' })
@@ -318,12 +327,19 @@ const MUTANTS = [
   ['OWN-PIN', 'main is where it is now', GT, 'releaseBase(env, then, asOf(ask, at))', 'releaseBase(env, io, asOf(ask, at))'],
   ['OWN-PIN', 'main\'s newest push is its commit, whenever', GT, '.filter((r) => Date.parse(r.created_at) <= at)', ''],
   ['OWN-PIN', 'the checkout\'s main stays pinned', GT, "if (was) io.ok(['update-ref'", "if (false) io.ok(['update-ref'"],
-  ['OWN-OWING', 'an earlier push is forgotten', GT, 'const first = firstPush(env, then, ask, base, at);', 'const first = at;'],
+  ['OWN-OWING', 'an earlier push is forgotten', GT, 'const { first, settles } = firstPush(env, then, ask, base, at);', 'const first = at; const settles = () => true;'],
   ['OWN-OWING', 'only this branch is looked at', GT, 'ours.has(r.head_sha) || (r', '(r'],
   ['OWN-OWING', 'only what HEAD stands on is looked at', GT, 'r.head_branch === env.GITHUB_REF_NAME && !shipped', 'false && !shipped'],
   ['OWN-OWING', 'a push main holds counts', GT, ' && !shipped(r.head_sha))', ')'],
   ['OWN-OWING', 'any run counts', GT, 'RELEASE_RULES.every(([, ok]) => ok(r, { own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY })) && ', ''],
-  ['OWN-OWING', 'a green full sweep settles nothing', GT, 'releaseSweep(env, then, asOf(ask, at), base)', 'releaseSweep(env, then, asOf(ask, first), base)'],
+  ['OWN-OWING', 'a green full sweep settles nothing', GT, 'releaseSweep(env, then, asOf(ask, at), base,', 'releaseSweep(env, then, asOf(ask, first), base,'],
+  ['OWN-OTHER', 'any release\'s sweep settles it', GT, 'asOf(ask, at), base, settles)', 'asOf(ask, at), base)'],
+  ['OWN-OTHER', 'one from before this work does not count', GT, 'Date.parse(r.updated_at) <= first || open', 'open'],
+  ['OWN-OTHER', 'one from before the red counts', GT, 'Date.parse(r.created_at) >= Date.parse(p.created_at)\n    && (', '('],
+  ['OWN-OTHER', 'one red push is enough', GT, 'open.every((p)', 'open.some((p)'],
+  ['OWN-OTHER', 'a push still going is a green one', GT, "!(r.status === 'completed' && r.conclusion === 'success' && Date.parse(r.updated_at) <= at)", "r.status === 'completed' && r.conclusion !== 'success'"],
+  ['OWN-OTHER', 'the branch is enough, whatever HEAD stands on', GT, '!ours.has(p.head_sha) && r.head_branch === p.head_branch', 'r.head_branch === p.head_branch'],
+  ['OWN-OTHER', 'a rewritten branch is never settled', GT, ' || (!ours.has(p.head_sha) && r.head_branch === p.head_branch)', ''],
   ['OWN-SIZE', 'a release\'s own sweep has the day\'s size', GT, 'return mode.full || handed(env, mode) !== null;', 'return mode.full;'],
   ['OWN-SIZE', 'only the nightly has the night\'s size', GT, 'return mode.full || handed(env, mode) !== null;', "return env.GITHUB_EVENT_NAME === 'schedule' || handed(env, mode) !== null;"],
   ['OWN-BLIND', 'the gate passes what it cannot work out', RP, 'problems.push(`the gate could not work out whether', 'void (`the gate could not work out whether'],
@@ -336,7 +352,7 @@ const MUTANTS = [
   ['OWN-NEXT', 'a skipped job is a green one', HI, "j.status === 'completed' && j.conclusion === 'success' && j.run_id", "j.status === 'completed' && j.conclusion !== 'failure' && j.run_id"],
   ['OWN-NEXT', 'another run\'s jobs will do', HI, "'success' && j.run_id === run.id && j", "'success' && j"],
   ['OWN-NEXT', 'another commit\'s jobs will do', HI, 'j.run_id === run.id && j.head_sha === run.head_sha)\n', 'j.run_id === run.id)\n'],
-  ['OWN-NEXT', 'any green run will do', HI, '.filter((r) => rules.every(([, ok]) => ok(r, { own, repo })))\n    .sort(', '.sort('],
+  ['OWN-NEXT', 'any green run will do', HI, '.filter((r) => rules.every(([, ok]) => ok(r, { own, repo })) && only(r))', '.filter((r) => only(r))'],
   ['OWN-NEXT', 'its commit is not looked at', HI, 'if (sweepCovers({ base, sweepSha: r.head_sha, isAncestor, filesBetween }) &&', 'if ('],
   ['OWN-LOST', 'its own sweep opens the gate before the steps are counted', GT, '  let lost;\n  try { lost = lostSteps(...(o.texts', '  if (other) return { ok: true, why: other };\n  let lost;\n  try { lost = lostSteps(...(o.texts'],
   ['IDLE-BLIND', 'a job with no plan is idle', IJ, "if (!plan) return 'it has no plan';", "if (!plan || plan.all) return null;"],

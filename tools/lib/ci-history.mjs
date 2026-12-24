@@ -302,9 +302,9 @@ export function wasFull(jobs, sweepJobs, run, all) {
     && [...sweepJobs, ...all].every((name) => jobs.some((j) => j.name === name));
 }
 /** The newest green release run that was a full sweep and saw the code at `base`: { id, sha, branch }, or null. */
-export function sweptRelease({ base, own, repo, get, sweepJobs, jobsAt, isAncestor, filesBetween }, rules = PREVIOUS_RULES, full = wasFull) {
+export function sweptRelease({ base, own, repo, get, sweepJobs, jobsAt, isAncestor, filesBetween, only = () => true }, rules = PREVIOUS_RULES, full = wasFull) {
   const runs = (get('/actions/workflows/smoke.yml/runs?event=push&status=success&per_page=50').workflow_runs || [])
-    .filter((r) => rules.every(([, ok]) => ok(r, { own, repo })))
+    .filter((r) => rules.every(([, ok]) => ok(r, { own, repo })) && only(r))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, RELEASE_SWEEPS);
   for (const r of runs) {
     if (sweepCovers({ base, sweepSha: r.head_sha, isAncestor, filesBetween }) && full(runJobs(get, r.id, (jobs) => jobs.some((j) => j.conclusion !== 'success')), sweepJobs, r, jobsAt(r.head_sha))) return { id: r.id, sha: r.head_sha, branch: r.head_branch };

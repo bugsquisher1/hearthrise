@@ -557,7 +557,7 @@ export function createHuntScene(o) {
     const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
     /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
     const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
-    return { hero, units, finds: o.falls && o.falls() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

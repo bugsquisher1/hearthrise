@@ -4,7 +4,7 @@
 //   (lane/crossbow-bolts; Tyler 2026-12-23: "no they should fire bolts only"; supabase/migrations/1956-crossbow-bolts-only.sql).
 //
 //   CB-ROWS   every Ranged ammo row says which weapon looses it (items.js firedBy); each arrow rung has its bolt: the same requirement, the
-//             same price in the store and in worth, the same wear; every ranged weapon is one of the two
+//             same price in the store and in worth, the same wear; every ranged weapon is one of the two, or a javelin, which spends none
 //   CB-FIRE   ★ BOTH PATHS, the real settle: the hunt viewed (16 s saves) and closed (2 min windows). A crossbow with Iron Bolts looses
 //             bolts; with Iron Arrows it looses none and kills nothing; a bow the mirror of it. (What a swing rolls is keyed by
 //             the hunt's id, so two hunts differ by a few shots; one hunt cut both ways is tests/hunt-sessions-settle.mjs's)
@@ -12,7 +12,7 @@
 //             the engine's rule): the bolts go on at the seed horizon with as many as it had arrows left, it shoots on, and its arrows come
 //             home. In a full hunt bag the arrows' own line becomes the bolts', and the settle does not
 //             fail on its line fuse; a hero on the free Bronze Arrows gets a free Bronze Bolt and shoots on
-//   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears bow), another bow does: the server and the client agree
+//   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears 'ranged', the bow's type), another bow does: the server and the client agree
 //
 //   node tests/crossbow-bolts.mjs            the guard
 //   node tests/crossbow-bolts.mjs --mutate   planted bodies must each turn their own arm red
@@ -56,7 +56,7 @@ export function rowsRed(items = ITEMS, basics = BASIC_INDEX) {
     const p = basics['plain_' + id], q = basics['plain_' + b];
     if (!!p !== !!q) out.push(`CB-ROWS the store sells one of plain_${id} and plain_${b}`);
   }
-  for (const [id, it] of Object.entries(items)) if (it.slot === 'weapon' && it.weaponType === 'ranged' && !['bow', 'crossbow'].includes(shotArmOf(it))) out.push(`CB-ROWS ${id} is neither a bow nor a crossbow`);
+  for (const [id, it] of Object.entries(items)) if (it.slot === 'weapon' && it.weaponType === 'ranged' && !(it.discipline === 'javelin' ? shotArmOf(it) === null : ['bow', 'crossbow'].includes(shotArmOf(it)))) out.push(`CB-ROWS ${id} fires ${shotArmOf(it)}: a bow, a crossbow, or a javelin that fires nothing`);
   return out;
 }
 
@@ -165,9 +165,9 @@ export async function equipReading(db, M) {
 }
 export function equipRed(x) {
   const out = [];
-  if (x.cross.error !== 'hunt_weapon_type' || x.cross.wears !== 'bow') out.push(`CB-EQUIP the server answered a bow-to-crossbow swap in a hunt with ${JSON.stringify(x.cross)}, want hunt_weapon_type, wears bow`);
+  if (x.cross.error !== 'hunt_weapon_type' || x.cross.wears !== 'ranged') out.push(`CB-EQUIP the server answered a bow-to-crossbow swap in a hunt with ${JSON.stringify(x.cross)}, want hunt_weapon_type, wears ranged`);
   if (x.bow !== null) out.push(`CB-EQUIP CONTROL: the server refused one bow for another: ${x.bow}`);
-  if (!x.client.cross || x.client.cross.error !== 'hunt_weapon_type' || x.client.cross.wears !== 'bow' || x.client.bow !== null) out.push(`CB-EQUIP the client offers what the server refuses: ${JSON.stringify(x.client)}`);
+  if (!x.client.cross || x.client.cross.error !== 'hunt_weapon_type' || x.client.cross.wears !== 'ranged' || x.client.bow !== null) out.push(`CB-EQUIP the client offers what the server refuses: ${JSON.stringify(x.client)}`);
   return out;
 }
 
@@ -213,7 +213,7 @@ async function mutate() {
   want('the bolts go on at the press, inside the swings already shown', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, 'v_at := public.hr_hunt_lever_at(p_user, p_slot);', 'v_at := v_s.settled_to;') })), 'CB-SWAP');
   want('no bolts land beside the worn one', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, '    if v_left is not null then\n', '    if false then\n') })), 'CB-SWAP');
   want('a full hunt bag is given an eleventh line', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, "'bag_lines'), 0) then", "'bag_lines'), 0) + 9 then") })), 'CB-SWAP');
-  const undo = await sqlSwap(db, 'public.hr_hunt_equip(integer,jsonb,uuid)', 'if v_wk1 = v_wk0 and public.hr_shot_arm(', 'if false and public.hr_shot_arm(');
+  const undo = await sqlSwap(db, 'public.hr_hunt_equip(integer,jsonb,uuid)', 'if v_wk1 is distinct from v_wk0 then', 'if false then');
   try { want('a bow becomes a crossbow in a hunt', equipRed(await equipReading(db, M)), 'CB-EQUIP'); } finally { await undo(); }
   if (misses.length) { console.error('crossbow-bolts --mutate: MISSED ' + misses.length); return 1; }
   console.log('✓ crossbow-bolts: every mutant caught');

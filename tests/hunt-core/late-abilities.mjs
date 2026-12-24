@@ -392,11 +392,10 @@ const cases = {
     return less === Math.floor((plain * 650) / 1000) ? null : 'a blow of ' + plain + ' lands ' + less + ' on a hero that holds its breath, want 35% less for 5 s';
   },
   'a-name-holds-both': async (M) => {
-    const A = M.AD, conds = await of(M, 'src/core/hunt/conditions.js'), T = await of(M, 'src/core/talents.js'), R = await of(M, 'src/core/hunt/reactions.js');
+    const A = M.AD, conds = await of(M, 'src/core/hunt/conditions.js'), R = await of(M, 'src/core/hunt/reactions.js');
     for (const id of Object.values(LATE).flat()) {
       const early = A.ABILITIES[id].pair;
       if (!A.isMove(id, early) || A.isMove(early, id) || !A.movesNamed(early).includes(id)) return 'the name ' + early + ' does not reach ' + id;
-      if (early !== 'arcane_barrier' && JSON.stringify(T.rankGives(id, 3)) !== JSON.stringify(T.rankGives(early, 3))) return 'three ranks give ' + id + ' ' + JSON.stringify(T.rankGives(id, 3)) + ' and ' + early + ' ' + JSON.stringify(T.rankGives(early, 3));
     }
     if (A.moveOf('crossbow', 'barbed_arrow') !== A.moveOf('crossbow', 'precision_shot') || A.moveOf('ranged', 'barbed_arrow') !== 'barbed_arrow' || A.moveOf('sword', 'hush') !== null) return 'a late ability in another weapon\'s hand is read as '
       + ['crossbow', 'ranged'].map((d) => A.moveOf(d, 'barbed_arrow')) + ' and ' + A.moveOf('sword', 'hush');

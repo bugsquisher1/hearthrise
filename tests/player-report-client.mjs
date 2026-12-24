@@ -20,6 +20,8 @@
 //   PRC-6  every element the Game Master window's patch finds by a class carries a class no other element of the window carries:
 //          the Reports section sits first, so a shared class there took Who's playing's list and the hero's lines (seen in the
 //          local-world screenshots: two reports, an empty list)
+//   PRC-7  a Stop, Mute, Ban or Rename waiting on its confirm ends when another hero is looked at: the next press acts on nobody
+//          else, and a confirm answered at once reaches the hero it named
 // ci-step: client-guards | Report a player - the menu entry, the server's own line, one intent, the Game Master's asks
 // ci-run: node tests/player-report-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-report-client.mjs --mutate
@@ -66,6 +68,9 @@ const MUTANTS = [
   ['shared-class', 'src/shell/windows/game-master-body.js',
     '<ul class="gm-reports"></ul>',
     '<ul class="gm-list gm-reports"></ul>'],
+  ['confirm-moves', 'src/shell/windows/game-master-body.js',
+    "  st.confirm = null;   // a confirm waits on the hero it names: looking at any hero ends it\n",
+    ""],
 ];
 
 function fakeServer(answer) {
@@ -173,6 +178,32 @@ async function rules(base) {
     const shared = found.filter((c) => count[c] !== 1).map((c) => c + ' x' + (count[c] || 0));
     return !shared.length || 'the patch finds these by a class more than one element carries: ' + shared.join(', ');
   });
+  await t('PRC-7', async () => {
+    const GM = await import(u('src/shell/windows/game-master-body.js'));
+    const HERO = { A: { id: 'A', slot: 0, name: 'Aldric', level: 5 }, B: { id: 'B', slot: 1, name: 'Brann', level: 9 } };
+    /* one stand-in element answers for every element of the window: only what is sent is judged */
+    const node = { value: '60', checked: false, firstChild: {}, children: [], style: {}, isConnected: true, textContent: '',
+      classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, getAttribute: () => null, setAttribute() {}, removeAttribute() {}, hasAttribute: () => false,
+      append() {}, appendChild() {}, insertBefore() {}, remove() {}, querySelectorAll: () => [], querySelector: () => node };
+    const press = async (ctx, act, id) => {
+      GM.actBody(ctx, node, act, { type: 'click' }, { getAttribute: (k) => (k === 'data-id' ? id : String(HERO[id].slot)) });
+      await new Promise((r) => setTimeout(r, 5));
+    };
+    for (const [act, rpc] of [['gm-stop', 'hr_gm_stop'], ['gm-mute', 'hr_gm_mute'], ['gm-ban', 'hr_gm_ban'], ['gm-rename', 'hr_gm_rename']]) {
+      for (const moved of [false, true]) {
+        const srv = fakeServer((name, a) => (name === 'hr_gm_hero' ? { ok: true, hero: HERO[a.p_target] } : { ok: true, jobs: [] }));
+        const ctx = { account: { server: srv }, doc: { createElement: () => node },
+          character: { edgeIntent: async (verb, a) => { srv.calls.push(['hr_' + verb, { p_target: a.gm.target }]); return { ok: true, body: { ok: true } }; } } };
+        await press(ctx, 'gm-pick', 'A');
+        await press(ctx, act);
+        if (moved) await press(ctx, 'gm-pick', 'B');
+        await press(ctx, 'gm-yes');
+        const hit = srv.calls.filter(([n]) => n === rpc).map(([, a]) => a.p_target).join();
+        if (hit !== (moved ? '' : 'A')) return act + (moved ? ' asked on Aldric, then Brann looked at' : ' asked and answered on Aldric') + ': reached ' + JSON.stringify(hit);
+      }
+    }
+    return true;
+  });
   return fails;
 }
 
@@ -198,5 +229,5 @@ if (argv.includes('--mutate')) {
 }
 const fails = await rules(ROOT);
 if (fails.length) { console.log('player-report-client: RED\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('player-report-client: PRC-1..PRC-6 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks, one class per patched element)');
+console.log('player-report-client: PRC-1..PRC-7 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks, one class per patched element, a confirm bound to its hero)');
 process.exit(0);

@@ -45,6 +45,7 @@ import { partyJobBlock, partyYardBlock, leaderJobHolds } from '../job-words.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
+import { actStopJobs } from '../stop-jobs.js';
 import { rankWords } from '../tower-words.js';
 import { stageHtml, stageModel, patchStage, climbLabels, scrollToFloor } from '../tower-stage.js';
 import { chestHtml, patchChest, actChest } from './tower-chest.js';
@@ -408,6 +409,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
+  if (action === 'stop-jobs') { if (!sc.pending && ctx.account) actStopJobs(ctx, sc, repaint, true); return true; }
   if (action === 'story') { sc.story = !sc.story; repaint(); return true; }
   if (actChest(ctx, cs, tw, sc, action, el, repaint)) return true;
   if (sc.pending || !ctx.account) return false;

@@ -47,6 +47,9 @@ const LOOK = Object.freeze({
   spreading_ink: ['slow_rot', 'sick', 'sick+area', 'people+time', 'sick'],
   broken_seals: ['unwrite', 'crack', 'crack+time', 'skull+rally', 'shout'],
   red_ledger: ['blood_ledger', 'blood', 'blood+mana', 'people+heart', 'blood'],
+  harvest: ['full_circle', 'area', 'single+area', 'people+power', 'area'],
+  short_chain: ['shackle', 'power', 'time+crack', 'mute+weak', 'power'],
+  full_barn: ['gather_in', 'heal', 'heal+heart', 'people+guard', 'heal'],
   long_watch: ['take_cover', 'mana', 'mana+hand', 'bubble+guard', 'hand'],
 });
 /* emblems.png, one 32 px tile after another; `cut_`: the weapon alone, for a Talent's plate */

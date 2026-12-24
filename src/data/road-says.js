@@ -30,4 +30,13 @@ export const ROAD_SAYS = Object.freeze({
   wildfire: says('Attack Focus', 'Timing', 'Area and Primary damage', 'More damage taken, higher mana costs', ['file_breaker', 'down_the_drain', 'full_wick']),
   deep_frost: says('Chill Effect', 'Depth of Cold', 'Enemies deal less damage', 'Lower damage', ['snuffed', 'numbed', 'low_lamp']),
   still_water: says('Barrier', 'Composure', 'Shields, lower mana costs', 'Less healing received', ['full_wick', 'low_lamp', 'floodmark']),
+  long_throw: says('Attack Focus', 'Timing', 'Single-target damage', 'Little personal protection', ['hayloft', 'seam_sense', 'early_start']),
+  pinned_down: says('Timing', 'Pressure', 'Damage to slowed enemies', 'Higher mana costs', ['file_breaker', 'ledge_footing', 'slack_water']),
+  rear_guard: says('Footing', 'Cover', 'Allies take less damage', 'Lower damage', ['deep_roots', 'low_beam', 'first_rank']),
+  harvest: says('Attack Focus', 'Momentum', 'Area damage', 'Weaker Primary abilities', ['file_breaker', 'sluice_rush', 'rat_catcher']),
+  short_chain: says('Momentum', 'Pressure', 'Damage to pulled enemies', 'Higher mana costs', ['file_breaker', 'sluice_rush', 'deep_roots']),
+  full_barn: says('Recovery', 'Care', 'Healing', 'Lower damage', ['behind_the_bar', 'long_rite', 'deep_roots']),
+  spreading_ink: says('Curse Effect', 'Pace', 'Curse damage', 'Weaker Primary abilities', ['spore_dust', 'full_wick', 'file_breaker']),
+  broken_seals: says('Curse Effect', 'Timing', 'Damage to Unwritten enemies', 'More damage taken', ['rams_head', 'down_the_drain', 'first_blast']),
+  red_ledger: says('Recovery', 'Endurance', 'Self-healing', 'Lower health', ['behind_the_bar', 'low_lamp', 'full_wick']),
 });

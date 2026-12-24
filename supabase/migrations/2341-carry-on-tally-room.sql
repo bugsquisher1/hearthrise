@@ -1,15 +1,18 @@
 -- ════════════════════════════════════════════════════════════════════════
--- 2341-carry-on-tally-room.sql — CARRY ON NEVER LEAVES A HERO HOME BECAUSE ITS TALLY REWARD FILLED THE BAG.
---   (security read of 2340-tally-to-storage.sql, 2026-12-24, finding 1)
+-- 2341-carry-on-tally-room.sql — CARRY ON NEVER LEAVES A HERO HOME BECAUSE ITS TALLY REWARD, OR ITS OWN FOOD, FILLED THE BAG.
+--   (security read of 2340-tally-to-storage.sql, 2026-12-24, finding 1; the read of this file, the same day)
 --
 -- STATUS: supabase/migration-notes/2341-carry-on-tally-room.sql.json. PRE-EA SECURITY LIST: 13-security-list.md S-341.
 -- ORDER: right after 2340, in the same sitting. One transaction by the apply tool; never begin/commit here. EDGE: none. CLIENT: either.
 --
--- WHY. Carry On pays the Tally, then sends the hero out, and the hunt door refuses a full bag. A pay that took the last free slot stopped the hero
---   and rolled the pay back with it, press after press. It happened with two free slots before 2340, and would with one after it.
--- WHAT. hr_carry_on RESTATED WHOLE (the chain's body after 1912): one block round its call of hr_tally_claim. Nothing else moves.
--- EXPLOIT SURFACE: none new. A pay is made whole or not at all; one taken back is still owed. LOCKS and COST: one subtransaction a hero.
--- REVERSIBLE: restate the body §0 pins.
+-- WHY. Carry On pays the Tally, takes supplies from Storage, then sends the hero out, and the hunt door refuses a full bag. A pay, or the food itself, that
+--   took the last free space stopped the hero and rolled everything back, press after press; food alone does it today with one space free.
+-- WHAT. hr_carry_on RESTATED WHOLE (the chain's body after 1912): the pay leaves the spaces the start needs and the rest of it goes to Storage
+--   (hr.tally_spare, read by one line of hr_tally_claim); the supplies just taken are named to the door (hr.carry_drew), whose room check
+--   (hr_hunt_enter_check) leaves out those the pack carries off whole. A pay with no room in Storage either waits, as 2340 has it.
+-- EXPLOIT SURFACE: two settings of this transaction, set and cleared round one call, that no client role can write. The most either could do is send a
+--   pay's items to the same account's Storage, or start a hunt with a full bag. LOCKS and COST: none new.
+-- REVERSIBLE: restate the bodies the pins name.
 -- ════════════════════════════════════════════════════════════════════════
 
 do $mig$
@@ -43,6 +46,7 @@ declare
   v_id    uuid;
   v_cap   int;
   v_moved boolean;
+  v_new   boolean; v_drew jsonb;   -- CARRY-ON-ROOM (2341): the kinds (6) put in the bag that it did not hold
   v_bag   jsonb;
   v_loot  jsonb;
   v_paid  jsonb;
@@ -147,16 +151,15 @@ begin
         end if;
       end if;
       -- (2) TAMSIN: what is done and due is paid, a Repeat task taken again.
-      -- CARRY-ON-ROOM (2341-carry-on-tally-room.sql): the door refuses a hero whose bag is full, so a pay that leaves it full is taken back whole
-      -- (gold, items, claim) and lands at the end of the hunt this press starts.
-      begin
-        v_x := public.hr_tally_claim(v_uid, v_slot, null);
-        if jsonb_array_length(coalesce(v_x->'paid', '[]'::jsonb)) > 0
-           and (select count(*) from public.player_inventory i where i.user_id = v_uid and i.slot = v_slot)
-               >= (select ps.bank_cap from public.player_state ps where ps.user_id = v_uid and ps.slot = v_slot) then
-          raise exception using errcode = 'HRC71', message = 'tally_fills_bag'; end if;
-      exception when sqlstate 'HRC71' then v_x := null;
-      end;
+      -- CARRY-ON-ROOM (2341-carry-on-tally-room.sql): the door refuses a hero whose bag is full, so the pay leaves the spaces this start needs and
+      -- the rest of it goes to Storage (hr_tally_claim reads hr.tally_spare): one for the hunt, one for each supply (6) takes from Storage that the
+      -- bag does not hold, and every one when (4) changes gear, for what comes off goes in the bag.
+      perform set_config('hr.tally_spare', case
+        when (v_h->>'preset')::int <> public.hr_hunt_active_set(v_uid, v_slot) then '100000'
+        else (1 + (select count(*) from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) l
+                    where not exists (select 1 from public.player_inventory i where i.user_id = v_uid and i.slot = v_slot and i.item_id = l->>'item')))::text end, true);
+      v_x := public.hr_tally_claim(v_uid, v_slot, null);
+      perform set_config('hr.tally_spare', '', true);
       if jsonb_array_length(coalesce(v_x->'paid', '[]'::jsonb)) > 0 then v_paid := v_x->'paid'; end if;
       -- (3) BLESSINGS, tier by tier at the planned price.
       for v_x in select e from jsonb_array_elements(coalesce(v_h->'bless', '[]'::jsonb)) e order by (e->>'tier')::int loop
@@ -172,9 +175,11 @@ begin
       end if;
       -- (6) STORAGE FIRST, line by line; a line the bag has no room for is skipped (the store tops it up in the hunt).
       select ps.bank_cap into v_cap from public.player_state ps where ps.user_id = v_uid and ps.slot = v_slot;
-      v_moved := false;
+      v_moved := false; v_drew := '[]'::jsonb;
       for v_x in select e from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) e loop
+        v_new := not exists (select 1 from public.player_inventory i where i.user_id = v_uid and i.slot = v_slot and i.item_id = v_x->>'item');
         if public.hr_bank_move_stack(v_uid, v_slot, v_x->>'item', (v_x->>'qty')::bigint, 'withdraw', v_cap) is null then
+          if v_new then v_drew := v_drew || jsonb_build_array(v_x->>'item'); end if;
           v_moved := true; v_took := v_took || jsonb_build_array(v_x);
         end if;
       end loop;
@@ -189,7 +194,10 @@ begin
          and not public.hr_party_lead_pass(v_id, public.hr_party_away_after(), v_uid, v_slot) then
         raise exception using errcode = 'HRC70', message = 'party_leader'; end if;
       v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);
+      -- CARRY-ON-ROOM: the door's room check leaves out what (6) just took for this hunt, which the pack carries off whole
+      perform set_config('hr.carry_drew', jsonb_build_object(v_uid::text || ':' || v_slot::text, v_drew)::text, true);
       v_r := public.hr_hunt_enter_for(v_uid, v_slot, v_h->>'hunt', v_bag, (v_h->>'preset')::int, (v_h->>'hours')::int);
+      perform set_config('hr.carry_drew', '', true);
       if coalesce(v_r->>'ok', '') <> 'true' then raise exception using errcode = 'HRC70', message = coalesce(v_r->>'error', 'refused'); end if;
       -- RISK-SHOWN: in, and holding the hunt's row; the plan was read before that, and a hunt on Bold it did not name keeps nobody it was not shown to.
       if public.hr_party_risk_above(v_id, v_uid, (select s.risk from public.hr_danger_stances s where s.risk = v_h->>'risk' and not s.break_off)) then
@@ -218,15 +226,60 @@ end $function$;
 revoke all on function public.hr_carry_on(integer[], bigint, uuid, jsonb) from public, anon, service_role;
 grant execute on function public.hr_carry_on(integer[], bigint, uuid, jsonb) to authenticated;
 
--- ── §4 SELF-CHECK: the pay sits in its own block, before the door, and the press keeps its grants. tests/carry-on.mjs CO-ROOM plays it. ──
+-- ── THE CLAIM AND THE DOOR: one edit each, pinned before and after ──
+-- splices: public.hr_tally_claim(uuid,integer,uuid)
+-- splices: public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)
+do $mig$
+declare
+  v_sig constant text := 'public.hr_tally_claim(uuid,integer,uuid)';
+  v_def text := replace(pg_get_functiondef(v_sig::regprocedure), chr(13), '');
+  v_md5 text := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = v_sig::regprocedure);
+  v_was constant text := $was$      v_stored := v_new[greatest(0, coalesce(v_cap, 0) - v_stacks) + 1 : ];
+$was$;
+begin
+  if v_md5 = '0fe8d4ad740468bf083e8268cb444601' then return; end if;   -- a second apply changes nothing
+  if v_md5 is distinct from 'deb63bc3b5f788eaf1ecb799f18e09c6' then raise exception 'CARRY-ON-ROOM: % is not the body this file edits (md5 %); re-derive', v_sig, v_md5; end if;
+  if length(v_def) - length(replace(v_def, v_was, '')) <> length(v_was) then raise exception 'CARRY-ON-ROOM: % does not hold the edit exactly once', v_sig; end if;
+  execute replace(v_def, v_was, $now$      -- CARRY-ON-ROOM (2341-carry-on-tally-room.sql): less the spaces Carry On keeps for the start it is making
+      v_stored := v_new[greatest(0, coalesce(v_cap, 0) - v_stacks - coalesce(nullif(current_setting('hr.tally_spare', true), ''), '0')::int) + 1 : ];
+$now$);
+  select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = v_sig::regprocedure;
+  if v_md5 is distinct from '0fe8d4ad740468bf083e8268cb444601' then raise exception 'CARRY-ON-ROOM: % came out as %, not the body reviewed', v_sig, v_md5; end if;
+end $mig$;
+
+do $mig$
+declare
+  v_sig constant text := 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)';
+  v_def text := replace(pg_get_functiondef(v_sig::regprocedure), chr(13), '');
+  v_md5 text := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = v_sig::regprocedure);
+  v_was constant text := $was$  if (select count(*) from public.player_inventory pi where pi.user_id = p_uid and pi.slot = p_slot) >= v_st.bank_cap
+     and not (v_ground$was$;
+begin
+  if v_md5 = 'e15ee0c67b6dcc04ed23040f5f194b67' then return; end if;   -- a second apply changes nothing
+  if v_md5 is distinct from 'fa305b77583d200b06872da3eb9cd0bd' then raise exception 'CARRY-ON-ROOM: % is not the body this file edits (md5 %); re-derive', v_sig, v_md5; end if;
+  if length(v_def) - length(replace(v_def, v_was, '')) <> length(v_was) then raise exception 'CARRY-ON-ROOM: % does not hold the edit exactly once', v_sig; end if;
+  execute replace(v_def, v_was, $now$  -- CARRY-ON-ROOM (2341-carry-on-tally-room.sql): supplies Carry On itself just took from Storage (hr.carry_drew, set for this hero round this call) and
+  -- the pack carries off whole take no space: they leave the bag at this same start.
+  if (select count(*) from public.player_inventory pi where pi.user_id = p_uid and pi.slot = p_slot
+        and not (coalesce((nullif(current_setting('hr.carry_drew', true), '')::jsonb -> (p_uid::text || ':' || p_slot::text)) ? pi.item_id, false)
+                 and exists (select 1 from jsonb_array_elements(p_bag) l where l->>'item' = pi.item_id and (l->>'qty')::bigint >= pi.qty))) >= v_st.bank_cap
+     and not (v_ground$now$);
+  select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = v_sig::regprocedure;
+  if v_md5 is distinct from 'e15ee0c67b6dcc04ed23040f5f194b67' then raise exception 'CARRY-ON-ROOM: % came out as %, not the body reviewed', v_sig, v_md5; end if;
+end $mig$;
+
+-- ── §4 SELF-CHECK: each setting is set for its one call and cleared, and the grants stand. tests/carry-on.mjs CO-ROOM plays it. ──
 do $chk$
 declare v_src text := (select prosrc from pg_proc where oid = 'public.hr_carry_on(integer[],bigint,uuid,jsonb)'::regprocedure);
+  v_pay int := position('hr_tally_claim(v_uid' in v_src); v_door int := position('hr_hunt_enter_for(v_uid' in v_src);
 begin
-  if position('exception when sqlstate ''HRC71''' in v_src) = 0
-     or position('exception when sqlstate ''HRC71''' in v_src) > position('hr_hunt_enter_for(' in v_src) then
-    raise exception 'CHECK: a pay that fills the bag is not taken back before the hero goes'; end if;
+  if not (position('set_config(''hr.tally_spare'', case' in v_src) between 1 and v_pay and position('set_config(''hr.tally_spare'', '''', true)' in v_src) between v_pay and v_door
+          and position('set_config(''hr.carry_drew'', jsonb_build_object(' in v_src) between v_pay and v_door and position('set_config(''hr.carry_drew'', '''', true)' in v_src) > v_door) then
+    raise exception 'CHECK: a setting of Carry On is not set for its one call alone'; end if;
   if has_function_privilege('anon', 'public.hr_carry_on(integer[],bigint,uuid,jsonb)', 'execute')
-     or not has_function_privilege('authenticated', 'public.hr_carry_on(integer[],bigint,uuid,jsonb)', 'execute') then
-    raise exception 'CHECK: hr_carry_on lost its grants'; end if;
+     or not has_function_privilege('authenticated', 'public.hr_carry_on(integer[],bigint,uuid,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'public.hr_tally_claim(uuid,integer,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)', 'execute') then
+    raise exception 'CHECK: a grant moved'; end if;
   perform public.hr_assert_grant_hygiene(true);
 end $chk$;

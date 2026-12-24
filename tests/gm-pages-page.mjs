@@ -15,11 +15,13 @@
 //   GP-6  what people typed (a name, a reason, a report) is only ever set as text
 //   GP-7  every element a page finds by a class carries one no other element of it carries, and no two pages take one press
 //   GP-8  a player is told of a returned item: what it was, where it is, what gold was taken; a line of another kind isn't one
+//   GP-9  Deaths: what is given is what is listed and ticked and has no scroll yet, and taken back only what is unused; the scroll a player holds is the
+//         server's row, told once, with the Level its own XP count will read
 // ci-step: client-guards | The Game Master's pages - their asks, their words, people's text only as text, and no player's page loads them
 // ci-run: node tests/gm-pages-page.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-pages-page.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
-// mutant-anchors: src/session/gm-intents.js src/shell/windows/game-master.js src/shell/windows/game-master-parts.js src/shell/windows/game-master-players.js src/shell/windows/game-master-items.js src/shell/windows/game-master-record.js src/shell/windows/game-master-switches.js src/session/notice-sections.js
+// mutant-anchors: src/session/scroll-sections.js src/shell/windows/game-master-scrolls.js src/session/gm-intents.js src/shell/windows/game-master.js src/shell/windows/game-master-parts.js src/shell/windows/game-master-players.js src/shell/windows/game-master-items.js src/shell/windows/game-master-record.js src/shell/windows/game-master-switches.js src/session/notice-sections.js
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -29,7 +31,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), js = JSON.stringify;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const W = 'src/shell/windows/', ASKS = 'src/session/gm-intents.js';
-const [PLAYERS, ITEMS, RECORD, SWITCHES, FIND, REPORTS, PARTS] = ['players', 'items', 'record', 'switches', 'find', 'reports', 'parts'].map((n) => W + 'game-master-' + n + '.js');
+const [PLAYERS, ITEMS, RECORD, SWITCHES, FIND, REPORTS, SCROLLS, PARTS] = ['players', 'items', 'record', 'switches', 'find', 'reports', 'scrolls', 'parts'].map((n) => W + 'game-master-' + n + '.js');
 const WHO = '000000c9-0000-4000-8000-0000000e2071', NOW = Date.UTC(2027, 2, 3, 12), iso = (ms) => new Date(ms).toISOString();
 const MUTANTS = [
   ['GP-1', 'the window can be recorded', W + 'game-master.js', 'gm ph-no-capture', 'gm'],
@@ -43,15 +45,20 @@ const MUTANTS = [
   ['GP-6', "a stranger's name is drawn as markup", RECORD, "text(li.children[2], r.on || '');", "li.children[2].innerHTML = r.on || '';"],
   ['GP-7', 'two elements share a class', SWITCHES, '<ul class="gs-list">', '<ul class="gs-list gs-none">'],
   ['GP-8', 'the gold taken is not told', 'src/session/notice-sections.js', 'qty: n.qty, gold: ', 'qty: n.qty, cost: '],
+  ['GP-9', 'an unticked death is given one', SCROLLS, ' && !off.has(d.id)', ''],
+  ['GP-9', 'a death given one is asked for again', SCROLLS, "d.state === (taking ? 'given' : 'new')", "d.state !== 'own'"],
+  ['GP-9', 'a closed line comes back', 'src/session/notice-sections.js', '.filter((s) => !s.seen)', ''],
+  ['GP-9', 'a scroll with nothing to give yet can be pressed', 'src/shell/windows/inventory/scroll.js', "? t('notices.sc_blessed') : ''", "? '' : ''"],
+  ['GP-9', "another hero's scroll stands in the bag", 'src/session/scroll-sections.js', '(s) => s.slot === cs.slot', '() => true'],
 ];
 
 async function rules(base) {
   const u = (p) => pathToFileURL(join(base, p)).href, fails = [], read = (p) => readFileSync(join(base, p), 'utf8').replace(/\r/g, '');
   const rule = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(id + ': threw ' + (e && e.message)); } };
   const GI = await import(u(ASKS)), P = await import(u(PLAYERS)), I = await import(u(ITEMS)), X = await import(u(PARTS)), N = await import(u('src/session/notice-sections.js')), B = await import(u(RECORD));
-  const pages = [PLAYERS, ITEMS, RECORD, SWITCHES, FIND, REPORTS];
+  const pages = [PLAYERS, ITEMS, RECORD, SWITCHES, FIND, REPORTS, SCROLLS];
   await rule('GP-1', () => {
-    const CODE = /game-master-(players|items|record|switches|find|reports|parts)|text\/gmtools|late\/gmtools/;
+    const CODE = /game-master-(players|items|record|switches|find|reports|scrolls|parts)|text\/gmtools|late\/gmtools/;
     for (const f of ['src/app/game-modules.js', 'src/data/text/text-table.js', 'src/app/word-tables.js', W + 'game-master.js']) if (CODE.test(read(f))) return f + ' names one';
     if (!/class="gm ph-no-capture"/.test(read(W + 'game-master.js'))) return 'the window is not kept out of recordings (.ph-no-capture)';
     return !CODE.test(readFileSync(join(ROOT, 'play.html'), 'utf8')) || 'play.html preloads one';
@@ -116,7 +123,7 @@ async function rules(base) {
       if (found.length < 4) return 'HARNESS: ' + f + ' finds only ' + js(found);
       if (shared.length) return f + ' has two elements for ' + js(shared);
     }
-    const acts = (await import(u(PLAYERS))).PLAYERS.acts.concat((await import(u(RECORD))).RECORD.acts, (await import(u(SWITCHES))).SWITCHES.acts, (await import(u(FIND))).FIND.acts, (await import(u(REPORTS))).REPORTS.acts, (await import(u(W + 'game-master-announce.js'))).ANNOUNCE.acts, ['gb-', 'ge-', 'gl-', 'tab']);
+    const acts = (await import(u(PLAYERS))).PLAYERS.acts.concat((await import(u(RECORD))).RECORD.acts, (await import(u(SWITCHES))).SWITCHES.acts, (await import(u(FIND))).FIND.acts, (await import(u(REPORTS))).REPORTS.acts, (await import(u(SCROLLS))).SCROLLS.acts, (await import(u(W + 'game-master-announce.js'))).ANNOUNCE.acts, ['gb-', 'ge-', 'gl-', 'tab']);
     const clash = acts.find((a, i) => acts.some((b, j) => i !== j && b.startsWith(a)));
     return !clash || 'two pages take ' + clash;
   });
@@ -126,6 +133,25 @@ async function rules(base) {
     if (junk.length) return 'a row that is not well formed is told: ' + js(junk);
     if (of([row({ state: 'canceled' })])[0].state !== 'canceled') return 'an undone return is not told';
     return (!!r && r.item === 'oak_bow' && r.qty === 1 && r.gold === 40) || 'a returned item reads ' + js(r);
+  });
+  await rule('GP-9', async () => {
+    const S = await import(u(SCROLLS)), H = await import(u('src/session/scroll-sections.js')), V = await import(u('src/shell/windows/inventory/scroll.js'));
+    const d = (id, state, hero) => ({ id, state, hero, hunt: 'mill_cellar', monster: 'rat', xp: { level: 9 } }), list = [d(1, 'new', 'Aldric'), d(2, 'new', 'Tansy'), d(3, 'given', 'Tansy'), d(4, 'used', 'Tansy'), d(5, 'own', 'Warden')];
+    const ids = (l) => l.map((x) => x.id).join();
+    const got = [ids(S.deathsPicked(S.deathsShown(list, ''), new Set(), false)), ids(S.deathsPicked(S.deathsShown(list, ''), new Set([1]), false)), ids(S.deathsPicked(S.deathsShown(list, 'tan'), new Set(), false)), ids(S.deathsPicked(S.deathsShown(list, 'cellar'), new Set(), true))];
+    if (js(got) !== js(['1,2', '2', '2', '3'])) return 'what a press names reads ' + js(got);
+    const calls = [], account = { server: { rpc: async (n, a) => { calls.push([n, a]); return { ok: true, status: 200, body: { ok: true } }; } } };
+    await GI.gmScrollGive(account, [1, 2], 'a crash'); await GI.gmScrollTake(account, [1], 'a mistake');
+    if (js(calls.map(([n, a]) => [n, Object.keys(a).sort().join(), a.p_deaths])) !== js([['hr_gm_scroll_give', 'p_deaths,p_idem,p_reason', [1, 2]], ['hr_gm_scroll_take', 'p_deaths,p_idem,p_reason', [1]]]) || calls[0][1].p_idem === calls[1][1].p_idem) return 'they sent ' + js(calls);
+    const row = (o) => ({ id: 7, kind: 'scroll', slot: 0, name: 'Aldric', died: iso(NOW), hunt: 'mill_cellar', monster: 'rat', xp: { level: 300, defense: 40 }, blessing: true, seen: false, ...o }), of = (...l) => ({ slot: 0, read: (k) => (k === 'notices' ? l : null) });
+    if (H.scrollsOf(of(row(), row({ id: '7' }), row({ died: 'x' }), row({ xp: null }), row({ kind: 'returned' }))).length !== 1) return 'a row that is not well formed is a scroll';
+    if (H.heroScrollsOf(of(row(), row({ id: 8, slot: 1 }))).length !== 1) return "another hero's scroll is in this bag";
+    const told = N.noticesOf(of(row(), row({ id: 8, slot: 1, name: 'Tansy' }), row({ id: 9, seen: true })));
+    if (told.length !== 1 || told[0].count !== 2 || js(told[0].names) !== '["Aldric","Tansy"]' || N.noticesOf(of(row({ seen: true }))).length) return 'the line reads ' + js(told);
+    const gives = V.givesBack(H.scrollsOf(of(row()))[0], { xp: 0, level: 1 }, true).map((r) => r.slice(0, 2).join(' '));
+    const [full, kept] = H.scrollsOf(of(row(), row({ id: 8, xp: {} }))), off = [[full, true], [kept, true], [kept, false]].map(([x, blessed]) => V.whyNot({ cs: null }, x, false, blessed));
+    if (js(off) !== js(['', 'Already Blessed', ''])) return 'Use Scroll is held back by ' + js(off);
+    return (gives[0] === 'Level XP +300' && /^Level 1 → [2-9]$/.test(gives[1]) && / XP \+40$/.test(gives[2]) && gives[3] === 'Blessing Kept in Scroll') || 'it gives back ' + js(gives);
   });
   return fails;
 }

@@ -31,6 +31,7 @@ Tyler plays and streams on that PC. Anything longer than a minute or two goes to
 |---|---|---|
 | The tests your branch touches | Commit and push, then `gh workflow run lane-tests.yml --ref <branch>` | 1 machine |
 | One or a few tests, proofs included | `gh workflow run lane-tests.yml --ref <branch> -f tests="tests/party-ui.mjs, tests/party-ui.mjs --mutate"` | 1 machine |
+| A joined release branch, before its first full run | Push it, then `node tools/before-release.local.mjs --remote` | 12 machines for about an hour |
 | Everything a release would run for your change | `node tools/guards-for.local.mjs --remote` | about 60 machines, once, when the branch is ready |
 
 - **From a cloud thread**, where `gh workflow run` is refused: `gh api -X POST repos/bugsquisher1/hearthrise/actions/workflows/lane-tests.yml/dispatches -f ref=<branch> -f 'inputs[tests]=tests/party-ui.mjs'`.
@@ -40,6 +41,7 @@ Tyler plays and streams on that PC. Anything longer than a minute or two goes to
 - **Still on the PC:** applies, deploys, the play gate, and anything that needs its token.
 - **The account runs about 40 machines at once.** A release goes first, so look before a wide run: `gh run list --limit 10`. Never cancel another thread's run, and never start a bare `smoke.yml` on your branch: that is the full sweep.
 - **While a release run is going, your branch's own `smoke.yml` run plays only the tests your branch touches**, on one machine, and says so at the end (`tools/release-proven.mjs --touched`). It is a quick check, not the record: start the wide one again after the release. A full sweep asked for by name (`rehearse_range=full`) waits for the release instead.
+- **Before a release's first full run**, run `node tools/before-release.local.mjs --remote` on the joined branch. It plays every plain test and every planted fault the branch touches, quickest first, and keeps going past a red, so the reds come together instead of one full run at a time. What its hour had no room for is listed as NOT JUDGED. On the reds of v0.3.44 and v0.3.45, 12 machines have room for about 38 of 47; one PC at 4 tests at a time (the same command without `--remote`) for about 15. It is a look ahead, not the record.
 - **A release proves itself.** When no full sweep has seen the commit a release is built on, its own run is the full sweep (about 85 minutes), and every job has to be green. Otherwise it proves only what it changed. No sweep of `main` has to be started for a release.
 - **A new guard** registers itself with its `// ci-step:` header and `node tests/ci-shape.mjs --write`. The plain and database jobs run three guards side by side, each in its own copy of the tree (`tools/ci-slot.sh`), so a guard may plant faults in files but may not rely on a fixed port, a fixed path outside the tree, or what another guard left behind.
 

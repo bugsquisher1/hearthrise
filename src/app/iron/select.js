@@ -13,6 +13,7 @@ import { BUILD } from '../../build-info.js';
 import { END_WORDS } from '../../hunt-view/summary-model.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { gold, shortTime, whole } from '../../render/format.js';
+import { headRow } from '../../render/outfit-sprite.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { visitOf } from '../../session/roster-visit.js';
@@ -119,7 +120,7 @@ export function heroesScreen(win, stage, o) {
       if (!f) continue;
       const g = c.getContext('2d');
       g.clearRect(0, 0, FACE.size, FACE.size);
-      g.drawImage(f, -FACE.x, 1 - (FRAME.y - art.top(spriteOf(r))));
+      g.drawImage(f, -FACE.x, 1 - Math.max(FRAME.y - art.top(spriteOf(r)), headRow(f, FACE.x + FACE.size / 2)));   // the head's own top, under a scythe's blade
     }
   }
   const pick = (slot) => { if (going) return; o.memory.slot = slot; paint(); pose(); stage.layout(); };

@@ -43,6 +43,9 @@ const SEED = '-4611686018427387904';
 
 /* The live-shaped hard grounds at a full box (density 8), a lone kiting ranger, and a melee + healer pair on another map:
    every positioning path (tank hold and open ground, melee walk, ranged spot, kite), the bar, the supplies, the rewards. */
+/* RE-PINNED 2026-12-24 (claude/pay-muster-and-gaps), muster-steps-4's TALLY ONLY, from settle 1; every world and timeline hash and its kills (203)
+   held, the other scenarios hold. Cause: Muster Barrows' coin src/data/danger.js coinPm 9900 -> 8300, so each kill's coin moves. Proof: the guard
+   on this tree before the re-pin was red on that tally alone; the baseline's diff touches no other scenario and no world or timeline line. */
 /* RE-PINNED 2026-11-12 (lane/d-solo-fifteen), DATA ONLY, THE ENGINE UNCHANGED. The pins were stamped on d86e0ac4f (lane/r-engine-profile, 2026-11-10). Proof, by
    laying files into an archive of that commit and running this test there: the CURRENT src/core and supabase/functions/hr-accrue over the pin's data hold
    every pin (the engine profile lane's byte-identity, played); the current src/data moves them. One current data file at a time into the pin's tree:
@@ -510,6 +513,7 @@ const WRITERS = [
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.target = null;', 'fallen drops the index'],
+  ['src/core/hunt/drag.js', 'u.x = u.fx = best.x; u.y = u.fy = best.y; u.prog = 0; u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
   ['src/core/hunt/pull-cycle.js', 'h.target = null;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', 'startPull drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = false;', 'a pack\'s alive, not a unit\'s'],

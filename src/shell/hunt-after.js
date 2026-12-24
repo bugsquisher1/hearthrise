@@ -138,7 +138,7 @@ export function thenWords(cs) {
 }
 
 /* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */
-const WORK_WHYS = Object.freeze({ short_inputs: 'away.done_work_goods', insufficient_gold: 'away.done_work_gold', dearer: 'away.done_work_dearer' });
+const WORK_WHYS = Object.freeze({ short_inputs: 'away.done_work_goods', insufficient_gold: 'away.done_work_gold', dearer: 'away.done_work_dearer', bench_locked: 'away.done_work_bench' });
 
 /* What came of the last town job after a hunt, or '' when the player moved the hero first or the job left the game. */
 function workDoneWords(d, name) {

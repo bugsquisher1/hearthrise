@@ -424,9 +424,9 @@ export function createHuntScene(o) {
     /* A STANDING unit plays the one-shot its events give it (clip-hook.js): a swing, a flinch, or 1 art px of recoil. */
     let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
     if (!under && p.moving && act) {
-      const swing = hook.clipAt(u, id, now, act, { dir, diag, hx, hy });
+      const swing = hook.onTheMove(act, now) ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;   // H9
       shot = swing && swing.anim && swing.anim !== 'hit' ? swing : null;
-      if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing: it keeps walking its own way
+      if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing, or not its strike yet: it keeps walking its own way
     }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     else if (!shot && !under && !p.moving && stance && stance.guard) {

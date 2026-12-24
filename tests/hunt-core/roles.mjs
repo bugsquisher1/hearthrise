@@ -676,9 +676,9 @@ const cases = {
      the Voidmaw Scepter were cut, docs/design/redesign/28-named-pieces.md). */
   'every-magic-weapon-has-a-discipline': (M) => {
     const RW = M.roleData.roleWeaponOf;
-    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration'].includes(M.ITEMS[id].discipline));
+    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire'].includes(M.ITEMS[id].discipline));
     if (loose.length) return 'magic weapons with no discipline: ' + loose.join(', ');
-    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand' };
+    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire' };
     for (const [id, key] of Object.entries(want)) if (RW(M.ITEMS[id]) !== key) return id + ' plays ' + RW(M.ITEMS[id]) + ', want ' + key;
     return M.ITEMS.demoncaller_staff.twoHanded === true ? null : 'the Demoncaller staff is one-handed (a staff fills both hands, Tyler 10-19)';
   },
@@ -697,9 +697,10 @@ const cases = {
     const ranged = Object.keys(I).filter((id) => I[id].slot === 'weapon' && I[id].weaponType === 'ranged');
     /* a named crossbow whose id does not say so (its pack row does): Crale's Drop, Gallowgate */
     const NAMED = ['crales_drop'], xbow = (id) => /crossbow/.test(id) || NAMED.includes(id);
-    const oneHand = ranged.filter((id) => I[id].twoHanded !== true);
+    /* (a javelin is the one-handed ranged weapon: its shield goes beside it, owner 2026-12-23) */
+    const oneHand = ranged.filter((id) => (I[id].twoHanded !== true) !== (R.roleWeaponOf(I[id]) === 'javelin'));
     const mixed = ranged.filter((id) => (R.roleWeaponOf(I[id]) === 'crossbow') !== xbow(id));
-    if (oneHand.length || mixed.length || !ranged.some((id) => /crossbow/.test(id))) return 'one-handed: ' + oneHand + '; a crossbow that plays the bow, or a bow the crossbow: ' + mixed;
+    if (oneHand.length || mixed.length || !ranged.some((id) => /crossbow/.test(id))) return 'one-handed and no javelin, or a two-handed javelin: ' + oneHand + '; a crossbow that plays the bow, or a bow the crossbow: ' + mixed;
     const tank = M.hs.heroSetup({ weaponType: 'shield', options: {}, bar: [], partyRoles: [] });
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);

@@ -1,11 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/launcher-coach.js — THE COACH: ITS CARD, ITS FOLD AND ITS RING (split out of launcher.js, FB-5 2026-11-21).
 //
-// One card at a time, read from what the server projects (src/session/tutorial-sections.js) and the shell's facts
-// (coachFactsOf). It is drawn under the icon row (launcher.js renderLaunchers), under the hunt top bar
-// (widgets/hunt-topbar.js) or inside the window its control lives in (shell.js). Its ring marks the one control the
-// card names (ringCoach). What the player has read, hidden and folded is the ACCOUNT's (src/session/account-coach.js):
-// a lesson taught on one hero is taught for all four. Display only: gates, spends and stores no game state (CLAUDE.md §6).
+// One card at a time, read from what the server projects (src/session/tutorial-sections.js; ./coach-card.js) and the shell's facts (coachFactsOf).
+// It is drawn under the icon row (launcher.js renderLaunchers), under the hunt top bar (widgets/hunt-topbar.js) or inside the window its
+// control lives in (shell.js). Its ring marks the one control the card names (ringCoach). What the player has read, hidden and folded is
+// the ACCOUNT's (src/session/account-coach.js): a lesson taught on one hero is taught for all four. Display only: gates, spends and stores nothing (§6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { drawnHud, ironHud } from './widgets/iron-door.js';
@@ -36,6 +35,7 @@ import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
+import { cardNow } from './coach-card.js';
 import { restsNow, readMs, firstHourOf, pastRested } from './coach-rest.js';
 import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
 
@@ -264,7 +264,7 @@ function serverCard(ctx) {
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pastRested(ctx, pointerCardOf(cs, sh), (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) })), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
+  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pastRested(ctx, cardNow(ctx, cs, sh), (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) })), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
   if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }   // the card a Got it raised waits for its own moment
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;

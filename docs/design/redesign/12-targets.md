@@ -2314,6 +2314,8 @@ Measured with the weapon types' own abilities, the new Talents' instrument (none
 | Coppercap Warrens | kills a head 120 to 125, coin 3650 to 3150 | a hammer four read 1.20x the hours; at 3500 a four passing Level 40 held 1.02 days of pay with nothing to buy (at most 1) |
 | Pyre Field, Ash Gardens | kills a head 150 to 156, 140 to 155 | 1.21x the hours; a lone tank earned more on the Gardens than on the Tanyards |
 | Mosslight Glade | floor 0 to 10 | as its evidence cuts it |
+| Muster Barrows | coin 9900 to 8300 | with Talents on both sides a four with a shield earned 1.20x v0.3.43's gold at Level 60 and the hammer four 1.78x; now 1.02x and 1.51x |
+| Lime Kilns, Sallow Moss | fade 20 to 5 steps a Level past the band | gold fell by a third to a half at 113 to 117 and 128 to 135, where no ground is open; back to 20 when one opens |
 
 **The Charwood again (the review, the same day).** Coin 2800 to 3030, top step 145 to 150. Same dice, first 2 h at Level 142, income over the wage: v0.3.43 paid the mixed four 1.37 and the four with a shield 1.18; the cut above left 0.98 and 0.87; now 1.04 and 0.92 (NG-12 allows 1.05). Moving the pay reference (90 to 70 or 60) did not help the shield four: it climbs past the steps that gained, and the mixed four read 1.23 of the hours table (C7). The Cobalt Delvings pay the shield four 1.19: its sword meets elementals at the Charwood, which resist it, so evening the pair is a monster change, not a pay number.
 

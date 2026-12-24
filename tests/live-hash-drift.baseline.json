@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-24",
- "replay_ms": 4464,
+ "replay_ms": 4805,
  "counts": {
   "tracked_names": 1594,
   "entries": 1377
@@ -3837,8 +3837,8 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b471f2e539746f68269ea91f79b2de64",
-    "norm_len": 14337,
+    "md5": "188c8e8ae9624e70d0dc822943859aeb",
+    "norm_len": 15134,
     "source": "computed-from-replay"
    },
    "agree": false,
@@ -13014,11 +13014,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8c981cb50a31db12c4234dc5a4373282",
-    "norm_len": 7910,
+    "md5": "a672446a6edcf9ec2b2c3e054c434b9e",
+    "norm_len": 8407,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 2341-carry-on-tally-room.sql (spliced in place, so not listed above), not applied: live still runs the body from before it."
   },
   {
    "sig": "hr_hunt_enter_for(p_uid uuid, p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer)",
@@ -26699,7 +26700,8 @@
     "1420-tally-lesson-free.sql",
     "1555-tally-daily-board.sql",
     "2026-12-23-tally-tasks.sql",
-    "2340-tally-to-storage.sql"
+    "2340-tally-to-storage.sql",
+    "2341-carry-on-tally-room.sql"
    ],
    "live": {
     "md5": "aebd678b0ba6d143e3e11acdd9bd4309",
@@ -26708,12 +26710,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "12df497479235c8c7bfb1a569e331fed",
-    "norm_len": 11367,
+    "md5": "3a92a9ec384011f96304835e5c58460e",
+    "norm_len": 11548,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for v0.3.46 by 2340-tally-to-storage.sql, not applied: live still runs the body from before it and the replay holds the restated one."
+   "why": "STAGED for v0.3.46 by 2340-tally-to-storage.sql, 2341-carry-on-tally-room.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_tally_claims_immutable()",

@@ -59,7 +59,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const M = await loadCore(root);
   Object.assign(M, await loadData(M));
-  Object.assign(M, { EL: await imp('src/data/elements.js'), MC: await imp('src/data/monster-classes.js'), RS: await imp('src/data/rule-subjects.js'),
+  Object.assign(M, { EL: await imp('src/data/elements.js'), MC: await imp('src/data/monster-classes.js'), MA: await imp('src/data/monster-audit.js'), RS: await imp('src/data/rule-subjects.js'),
     NS: await imp('src/data/necrotic-storm.js'), cut: await imp('src/core/hunt/heal-cut.js'), MS: await imp('src/data/monster-spells.js'),
     spells: await imp('src/core/hunt/monster-spells.js'), xpshare: await imp('src/core/hunt/xp-share.js'), SW: await imp('src/shell/slot-waits.js'), RR: await imp('src/core/hunt/road-rows.js'), root });
   return M;
@@ -118,7 +118,7 @@ const cases = {
   },
   'sample-rows': (X) => {
     const M = X.M;
-    const bad = M.AD.validate().concat(M.ST.validate(), M.EL.validate(), M.runes.validate(M.ITEMS), M.MC.auditRoster(M.MONSTERS), M.HR.validate());
+    const bad = M.AD.validate().concat(M.ST.validate(), M.EL.validate(), M.runes.validate(M.ITEMS), M.MA.auditRoster(M.MONSTERS), M.HR.validate());
     if (bad.length) return 'with the switch on the tables refuse it: ' + bad.slice(0, 6).join('; ');
     if (M.EL.ELEMENTS.join() !== 'ember,frost,poison,necrotic,storm') return 'ELEMENTS ' + M.EL.ELEMENTS.join();
     const wr = M.ST.STATUSES[(M.EL.ELEMENT_ON_HERO.necrotic || {}).withers];
@@ -340,7 +340,7 @@ const cases = {
     const why = (role) => { const w = M.SW.slotWhy(sl, f(role)); return w ? w.code : null; };
     if (why('tank') !== 'party_only' || why('melee_dps') === 'party_only') return 'the bar says ' + JSON.stringify([why('tank'), why('melee_dps')]) + ' on a lone tank\'s and a lone sword\'s Brand';
     const note = (role, n) => M.SW.setupNote({ action: sl.action, conditions: [] }, n, role);
-    if (note('tank', 1) !== 'Only works in a party. Alone it does nothing.' || note('melee_dps', 1) !== '' || note('tank', 2) !== '') return 'Configure action says ' + JSON.stringify([note('tank', 1), note('melee_dps', 1), note('tank', 2)]);
+    if (note('tank', 1) !== 'Works only in a party.' || note('melee_dps', 1) !== '' || note('tank', 2) !== '') return 'Configure action says ' + JSON.stringify([note('tank', 1), note('melee_dps', 1), note('tank', 2)]);
     const card = (role) => F.factsOf(sl.action, { set: { role } }).alone;
     return card('tank') === 'Party only' && card('melee_dps') === null ? null : 'Brand\'s card says ' + JSON.stringify([card('tank'), card('melee_dps')]);
   },

@@ -285,6 +285,8 @@ const CLIENT_MUTANTS = [
 ];
 
 async function play(db, C, PER, name) {
+  /* JT-STOP's job paid a fee, as one started before Workstations opened did (2370); the rest play with them on, as the chain ends */
+  await db.query("update public.hr_flags set enabled = $1 where key = 'work_benches'", [name !== 'JT-STOP']);
   try { return await ARMS[name](db, C, PER); }
   catch (e) { if (e.harness) throw e; return ['threw: ' + String(e.message).split('\n')[0].slice(0, 300)]; }
 }

@@ -52,7 +52,7 @@ import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
-import { effectPm, keptPmOf } from './status-effects.js';
+import { effectPm, hasEffect, keptPmOf } from './status-effects.js';
 import { hiding } from './marks.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { roadDealt, roadTaken, roadShare } from './road-rows.js';
@@ -507,6 +507,8 @@ export function resolveAttacks(inst, sc) {
   for (const u of inst.world.units) {
     if (inst.fell) return;
     if (!u.alive) continue;
+    /* STUNNED (statuses.js `stuns`, Far Hook): it does not swing, and its clock stands until it wears off */
+    if (u.statuses && hasEffect(u, 'stuns')) continue;
     if (u.swingLeftMs > 0) u.swingLeftMs = Math.max(0, u.swingLeftMs - sc.dtMs);
     /* A BOSS'S RAMP counts his fight (boss-phases.js rampTick: only a row with a ramp, only while he holds a target) */
     if (isMonster(u)) rampTick(u, rowOf(inst, u.kind), sc.dtMs);

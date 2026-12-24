@@ -465,6 +465,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),
+  /* A Scroll of Wrongful Death (2380-death-scrolls.sql). */
+  scroll_use: Object.freeze({ hunt_open: 'Available in Town', hero_busy: 'Available in Town', no_scroll: 'That scroll is no longer in your bag' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
   friend_link: Object.freeze({
     bad_code: 'Friend link not found',
@@ -684,6 +686,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_crowns: 'Not enough Crowns',
   not_yours: 'Belongs to someone else',
   bag_full: 'Bag full',
+  bag_and_storage_full: 'Bag and Storage full',
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
   bank_full: 'Bag full',   // the engine's `bank` is the hero's bag (hr_apply); a move into Storage says Storage (REFUSAL_VERB_WORDS bank_move)

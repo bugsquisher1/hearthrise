@@ -113,7 +113,7 @@ export function answerOffer(ctx, go = false, doc = null) {
   if (sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
   if (sc.answered && sc.answered.kind !== o.kind && Date.now() - sc.answered.at < SWAP_GUARD_MS) return Promise.resolve({ ok: false, error: 'busy' });
   if (go) {
-    const at = targetOf({ kind: o.kind === 'works' ? 'house' : 'services' });
+    const at = targetOf(o.kind === 'works' ? { kind: 'house', tab: 'works' } : { kind: 'services' });   // the offer is a Hall Work: the House opens on Hall Works, not on its next property
     if (ctx.wm.goTo(at.win, at) && typeof ctx.refresh === 'function') ctx.refresh(at.win);
   }
   return runIntent(sc, () => repaintCards(doc, cs), () => answerTimeOffer(ctx.account, cs, 0, o.kind), t('coach.offer_saving'), () => '', cs)

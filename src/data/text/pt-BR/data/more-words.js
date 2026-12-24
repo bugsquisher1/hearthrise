@@ -582,6 +582,7 @@ export const MORE_WORDS = {
   'Armor Break': 'Armadura Quebrada',
   'Weakened': 'Enfraquecido',
   'Silenced': 'Silenciado',
+  'Stunned': 'Atordoamento',
   'Burning': 'Queimadura',
   'Burning Ground': 'Chão em Chamas',
   'Guarded': 'Protegido',

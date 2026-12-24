@@ -83,7 +83,7 @@ const QUIET = Object.freeze({
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',
   'try { await readOffers(account, cs); } catch': 'the trade offers\' background read (offer-watch.js, on an inbox nudge or a hero opening); a refusal leaves the lines as they are, and the next nudge, (re)join or open reads again',
   'r = await carryOnPlan(ctx.account, cs, null); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
-  'Promise.resolve(c.returnSeen(n.id))': 'a line about a returned item, put away: it is gone from the page at once, and a refused close brings it back with the next answer',
+  'Promise.resolve(c.noticeSeen(n))': 'a line about a returned item or new scrolls, put away: it is gone from the page at once, and a refused close brings it back with the next answer',
   'm.readRoster(account)': 'the clan invites\' background read (social-watch.js, once a page while the Clan door is shut); a refusal leaves the door as it is',
   'm.clanWaits(r)': 'no ask: the roster that read brought, turned into alerts (clan-intents.js clanWaits, pure); a refused read makes none',
   /* THE FIRST MINUTE (src/app/first-entry.js): sent once for a hero just made, not for a press of these verbs */
@@ -202,6 +202,13 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  /* the clicking pass (2026-12-24): the bar's Loadout menu, a hero's card and Preparation's press for everybody */
+  'src/shell/widgets/iron-loadouts.js': [
+    { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },
+  ],
+  'src/shell/windows/hunt-iron-acts.js': [
+    { cond: "id === 'remove' && sc.pending", words: "t('prep.putting_on_bar')", where: 'Remove from Party in a hero\'s menu while the Hunts window\'s own press is on its way: the window\'s line says which' },
+  ],
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
   ],
@@ -705,6 +712,11 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/game-master-find.js': [
     { cond: 'st.pending || !!on', words: "attr($('.gf-now'), 'hidden', on ? null : '')", where: 'Start Now while a round is on: Active Round stands beside it with its time left and End Early' },
+  ],
+  'src/shell/windows/game-master-scrolls.js': [
+    { cond: '!may || st.pending', words: "STATES[d.state] ? t(STATES[d.state]) : ''", where: 'the tick of a death that can be given no scroll: its Scroll column says Given, Used or Own Account' },
+    { cond: '!can.length || st.pending', words: "t('gmtools.ds_none')", where: 'Select All with nothing to pick: each row says its state, and an empty list says No deaths' },
+    { cond: 'st.pending || !picked.length', words: "t(st.taking ? 'gmtools.ds_take_n' : 'gmtools.ds_give_n'", where: 'Give Scrolls with nothing ticked: the button itself reads Give 0 Scrolls, and the totals over it 0' },
   ],
   'src/shell/windows/game-master-items.js': [
     { cond: '!may || st.pending', words: "t('gmtools.it_h_' + l.how)", where: 'a row that was neither sold nor broken down is no choice: its Action column says what it was, and the side says which rows can be picked' },

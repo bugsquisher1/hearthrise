@@ -150,6 +150,7 @@ export const BAG = {
   piece_suits: 'Pasuje: {name}',
   piece_wear_on: 'Załóż: {name}',
   piece_suit_hunting: '{name} poluje',
+  piece_suit_training: '{name} trenuje',
   piece_sell_ask_suit: '{name} może to nosić. Sprzedać za {gold}?',
   piece_worn_on: 'Założone, bohater: {name}',
   give_in_town: 'Dostępne w mieście',
@@ -246,4 +247,5 @@ export const BAG = {
   iv_share: '{n}/{of}',
   iv_given_to: 'Przekazano: {name}',
   iv_no_kind: '{kind}: brak',
+  scroll: 'Zwój Niesłusznej Śmierci',
 };

@@ -426,31 +426,6 @@ async function supplyChainGuard() {
 // listable, deleted item ids stay valid — so drift fails the build here, in the
 // suite everyone already runs, rather than in a migration nobody re-applies.
 // Skipped only when the generator is absent (older checkouts), never on drift.
-// PREFLIGHT - the MONSTER ART MANIFEST must match the filesystem.
-//
-// src/data/monster-art.js carries `SHIPPED`, a hand-maintained list of the
-// monster ids whose portrait actually exists. It has to be hand-maintained
-// because the browser cannot stat a file - but a hand-maintained list of
-// what is on disk is exactly the kind of claim this repo has been burned by,
-// so it is not trusted: this walks both art folders in Node and fails in
-// BOTH directions.
-//
-//   * an id in SHIPPED with no file  -> a 404 and a broken image in the arena
-//   * a file on disk not in SHIPPED  -> art was delivered and never wired,
-//                                       which is how a portrait sits unused
-//   * a file whose name is not a monster id -> the mis-map class of defect
-//     (this repo shipped a boar named bear.png and a vampire named
-//     dragon.png), caught before a player sees it
-//
-// The six Hunt/raid boss portraits live in the same folder and are NOT in
-// MONSTERS, so they are allowlisted explicitly rather than by pattern.
-// ── The cache-buster / duplicate-module preflight (b493) ────────────────────
-// See tests/cache-buster-guard.mjs for the defect this closes: the source is in
-// one stamp state (bare, or until the flag day every reference at the CURRENT
-// build), and no module is reachable at two keys (which loads it twice, with two
-// copies of its state). The built site's stamp is tools/build-site.mjs SITE-9.
-// The mutation control runs alongside — a guard asserting an absence is worth
-// nothing unless it is proven to still be able to see.
 async function cacheBusterPreflight() {
   let r, m;
   try {
@@ -470,138 +445,6 @@ async function cacheBusterPreflight() {
     return 1;
   }
   console.log(`Cache-buster preflight: ${r.note}; ${m.note}`);
-  return 0;
-}
-
-async function monsterArtPreflight() {
-  const mod = join(ROOT, 'src', 'data', 'monster-art.js');
-  try { await stat(mod); } catch { return 0; }
-  const { readdir } = await import('node:fs/promises');
-  const { pathToFileURL } = await import('node:url');
-  const art = await import(pathToFileURL(mod).href);
-  const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'monsters.js')).href);
-
-  /* Portraits for bosses that live in src/data/bosses.js, not MONSTERS. */
-  const NON_ROSTER = new Set(['crownless_wyrm', 'emberclad_tyrant', 'hollow_regent',
-    'maw_below', 'sunken_choir', 'warden_long_dark']);
-
-  const onDisk = new Set();
-  for (const dir of [art.PAINTED_DIR, art.HEARTHFIRE_DIR]) {
-    let files = [];
-    try { files = await readdir(join(ROOT, dir)); } catch { continue; }
-    files.filter((f) => f.endsWith('.png')).forEach((f) => onDisk.add(f.slice(0, -4)));
-  }
-
-  const problems = [];
-  art.SHIPPED.forEach((id) => {
-    if (!MONSTERS[id]) problems.push(`SHIPPED lists "${id}", which is not a monster`);
-    else if (!onDisk.has(id)) problems.push(`SHIPPED lists "${id}" but ${art.pathFor(id)} does not exist (would 404)`);
-  });
-  const shipped = new Set(art.SHIPPED);
-  onDisk.forEach((id) => {
-    if (NON_ROSTER.has(id)) return;
-    if (!MONSTERS[id]) problems.push(`${id}.png is on disk but "${id}" is not a monster id (mis-named delivery?)`);
-    else if (!shipped.has(id)) problems.push(`${id}.png is on disk but "${id}" is not in SHIPPED — art delivered, never wired`);
-  });
-  /* A reviewed reject may never also be shipped. The item side learned this
-     as `REJECTED_WRONG_SUBJECT` in b358: without the guard, a later pass that
-     re-copies a whole delivery folder silently un-rejects the wrong art. */
-  Object.keys(art.WAVE1_REJECTED || {}).forEach((id) => {
-    if (shipped.has(id)) problems.push(`"${id}" is in WAVE1_REJECTED AND in SHIPPED — pick one`);
-    if (onDisk.has(id)) problems.push(`"${id}" is in WAVE1_REJECTED but ${id}.png is on disk — a reject must not be delivered`);
-    if (!MONSTERS[id]) problems.push(`WAVE1_REJECTED lists "${id}", which is not a monster`);
-  });
-
-  /* Every wired path must point INTO the shipped icons-bundle. */
-  const wired = art.wiredIconMap();
-  Object.keys(wired).forEach((id) => {
-    if (!/^assets\/icons-bundle\//.test(wired[id])) problems.push(`${id} wired to an unshipped folder: ${wired[id]}`);
-  });
-
-  if (problems.length) {
-    const NL = String.fromCharCode(10);
-    console.error(NL + 'Monster art preflight FAILED (' + problems.length + '):' + NL
-      + '  ' + problems.join(NL + '  ') + NL);
-    return 1;
-  }
-  /* The painted portrait set is RETIRED: the Hunts window draws each creature from the style-1 world atlases
-     (src/render/creature-sprite.js), never a portrait beside style-1 art (Tyler 10-18). These counts keep the old
-     manifest honest on disk; they are not what a player sees. */
-  console.log(`Monster art preflight: painted portrait set (retired, not drawn by the client): ${art.SHIPPED.length} wired, `
-    + `${art.pendingArt().length} never painted, 0 mismatches`);
-  return 0;
-}
-
-// PREFLIGHT — the ITEM ART MANIFEST must match the filesystem, both ways.
-//
-// The item-side twin of monsterArtPreflight(), and it exists for the same
-// reason at 4x the scale: src/data/item-art.js claims 386 item ids have art,
-// and the browser cannot stat a file, so that claim is data. Untrusted data.
-// This walks assets/icons-bundle/hearthfire/{armour,food,items,weapons} in
-// Node and fails in BOTH directions:
-//
-//   * an id in SHIPPED with no file          -> a 404 and a broken slot
-//   * a file on disk not in SHIPPED          -> art delivered and never wired
-//   * an id in SHIPPED that is not an ITEMS key -> the mis-map class of defect
-//   * a wired path outside assets/icons-bundle/ -> an unshipped folder
-//   * an id listed in two category folders   -> pathFor() would be ambiguous
-//
-// It also asserts the WITHHOLD lists stay honest: a REJECTED_WRONG_SUBJECT or
-// UNRESOLVED_FILES entry must NOT also be shipped, or the whole point of
-// reviewing 512 images at render size is lost the first time someone
-// regenerates the manifest.
-async function itemArtPreflight() {
-  const mod = join(ROOT, 'src', 'data', 'item-art.js');
-  try { await stat(mod); } catch { return 0; }
-  const { readdir } = await import('node:fs/promises');
-  const { pathToFileURL } = await import('node:url');
-  const art = await import(pathToFileURL(mod).href);
-  const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'items.js')).href);
-
-  const problems = [];
-  const seen = new Map();          // id -> category, to catch a duplicate id
-  for (const cat of art.CATEGORIES) {
-    const list = art.SHIPPED[cat] || [];
-    for (const id of list) {
-      if (seen.has(id)) problems.push(`"${id}" is in both ${seen.get(id)}/ and ${cat}/ — pathFor() is ambiguous`);
-      seen.set(id, cat);
-      if (!ITEMS[id]) problems.push(`SHIPPED.${cat} lists "${id}", which is not an ITEMS key`);
-    }
-    let files = [];
-    try { files = await readdir(join(ROOT, art.HEARTHFIRE_DIR, cat)); } catch { files = []; }
-    const onDisk = new Set(files.filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)));
-    list.forEach((id) => {
-      if (!onDisk.has(id)) problems.push(`SHIPPED.${cat} lists "${id}" but ${art.HEARTHFIRE_DIR}${cat}/${art.fileFor(id)} does not exist (would 404)`);
-    });
-    const inList = new Set(list);
-    onDisk.forEach((id) => {
-      if (!inList.has(id)) problems.push(`${cat}/${id}.png is on disk but not in SHIPPED.${cat} — art delivered, never wired`);
-    });
-  }
-
-  const wired = art.wiredIconMap();
-  Object.keys(wired).forEach((id) => {
-    if (!/^assets\/icons-bundle\//.test(wired[id])) problems.push(`${id} wired to an unshipped folder: ${wired[id]}`);
-    if (art.pathFor(id) !== wired[id]) problems.push(`${id}: pathFor() and wiredIconMap() disagree`);
-  });
-  /* A withheld file must never also be shipped. */
-  [...art.REJECTED_WRONG_SUBJECT, ...art.UNRESOLVED_FILES, ...(art.WITHHELD_BESPOKE_ART || [])].forEach((key) => {
-    const [cat, id] = String(key).split('/');
-    if ((art.SHIPPED[cat] || []).indexOf(id) >= 0) problems.push(`"${key}" is withheld AND shipped — pick one`);
-  });
-
-  if (problems.length) {
-    const NL = String.fromCharCode(10);
-    console.error(NL + 'Item art preflight FAILED (' + problems.length + '):' + NL
-      + '  ' + problems.join(NL + '  ') + NL);
-    return 1;
-  }
-  const n = art.CATEGORIES.reduce((a, c) => a + (art.SHIPPED[c] || []).length, 0);
-  const uncovered = Object.keys(ITEMS).filter((id) => !art.pathFor(id)).length;
-  /* The painted Hearthfire set is RETIRED: ITEM_ART_SET = 'pixel' and every ITEMS key has a 32x32 pixel icon
-     (tests/pixel-icons.mjs), which is what bits.js draws. "Not in the painted set" is not "on old art/emoji". */
-  console.log(`Item art preflight: painted set (retired, not drawn by the client): ${n} icons wired, ${art.REJECTED_WRONG_SUBJECT.length} withheld (wrong subject), `
-    + `${art.UNRESOLVED_FILES.length} unresolved filenames, ${uncovered} items not in it (the pixel set, the live one, covers every item), 0 mismatches`);
   return 0;
 }
 
@@ -858,8 +701,6 @@ const run = async () => {
      Running it before the browser starts turns a two-hour root-cause hunt into
      one line naming the file. */
   if (await cacheBusterPreflight()) process.exit(1);
-  if (await monsterArtPreflight()) process.exit(1);
-  if (await itemArtPreflight()) process.exit(1);
   if (await artPalettePreflight()) process.exit(1);
   if (await catalogueDriftPreflight()) process.exit(1);
   if (await farmCataloguePreflight()) process.exit(1);

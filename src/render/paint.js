@@ -43,7 +43,10 @@ export function text(el, v) {
   if (!el) return false;
   const s = v == null ? '' : String(v);
   if (el.textContent === s) return false;
-  el.textContent = s;
+  /* THE SAME TEXT NODE, REWRITTEN: textContent swaps the node, a child-list change, and every one of those makes the browser weigh each
+     :has() rule again up to <html> (a clock ticking in a hunt restyled the whole page, 2026-12-24). An emptied one goes: `:empty` rules read it. */
+  const n = el.firstChild;
+  if (s && n && n.nodeType === 3 && !n.nextSibling) n.data = s; else el.textContent = s;
   WRITES++;
   return true;
 }

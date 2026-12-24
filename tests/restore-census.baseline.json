@@ -565,7 +565,6 @@
    "hr-bot-feed | * * * * * | select public.hr_bot_feed_tick()",
    "hr-bug-digest | 10 12 * * * | select public.hr_bug_digest_start('daily')",
    "hr-chat-global | 5 seconds | select public.hr_chat_global_flush()",
-   "hr-clan-boss | * * * * * | select public.hr_clan_boss_tick()",
    "hr-combat-xp-credit-prune | 33 4 * * * | select public.hr_combat_xp_credit_prune(interval '1 day')",
    "hr-cron-health | 7 * * * * | select public.hr_cron_health()",
    "hr-discord-tidy | 41 9 * * * | select public.hr_discord_tidy()",
@@ -746,10 +745,8 @@
   "hero_weapon_glow_pick",
   "hero_weapon_glows",
   "hero_worn_imbue",
-  "hr_clan_boss_claims",
-  "hr_clan_boss_fighters",
-  "hr_clan_boss_luck",
   "hr_combat_xp_credit_log",
+  "hr_death_scrolls",
   "hr_faction_companies",
   "hr_faction_company_claims",
   "hr_faction_company_standing",
@@ -1369,7 +1366,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 345,
+   "replay": 337,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -1389,7 +1386,7 @@
   },
   "hr_activities": {
    "class": "seeded",
-   "replay": 226,
+   "replay": 224,
    "note": "Generated from src/data/*.js by tools/gen-catalogues.mjs; content guarded by --check as a smoke preflight. 344 rows on 2026-08-15, 508 now. Rebuilt from repo, never restored."
   },
   "hr_ai_budget": {
@@ -1700,46 +1697,6 @@
    "replay": 1,
    "note": "Generated catalogue (2027-04-27-tower-chest-catalogue.generated.sql, tools/gen-chests.mjs from src/data/chests.js): the Hearth Chest (one row today). Empty, every open is refused bad_chest (nothing moves). Rebuilt from repo, never restored."
   },
-  "hr_clan_boss_attacks": {
-   "class": "seeded",
-   "note": "2455-clan-boss.sql §1: his attacks, each one's Counter and what Breaks it, held to src/data/clan-boss.js and foe-attacks.js by tests/clan-boss-db.mjs. Empty, nothing Breaks. Rebuilt from repo, never restored.",
-   "replay": 3
-  },
-  "hr_clan_boss_claims": {
-   "class": "restore_only",
-   "wiped_at_cutover": false,
-   "note": "2455-clan-boss.sql: the piece an account claimed and its roll. Lost, the claim is entered again by the server or not at all.",
-   "replay": 0
-  },
-  "hr_clan_boss_fighters": {
-   "class": "restore_only",
-   "wiped_at_cutover": false,
-   "note": "2455-clan-boss.sql: an account's points and time in one fight and the caches it took. Lost, caches earned are gone, or taken ones could be taken again.",
-   "replay": 0
-  },
-  "hr_clan_boss_fights": {
-   "class": "restore_only",
-   "wiped_at_cutover": false,
-   "note": "2455-clan-boss.sql: one clan's fight of one week: his Health and when the claims end. No account in it, but a lost row takes the Spoils and lets the clan call twice that week.",
-   "replay": 0
-  },
-  "hr_clan_boss_luck": {
-   "class": "restore_only",
-   "wiped_at_cutover": false,
-   "note": "2455-clan-boss.sql: what an account adds to its next roll. Lost, its lost rolls no longer count for it.",
-   "replay": 0
-  },
-  "hr_clan_boss_rule": {
-   "class": "seeded",
-   "note": "2455-clan-boss.sql §1: the clan boss's numbers in one row, held to src/data/clan-boss.js by tests/clan-boss-db.mjs. Empty, his door stays closed. Rebuilt from repo, never restored.",
-   "replay": 1
-  },
-  "hr_clan_boss_spoils": {
-   "class": "restore_only",
-   "wiped_at_cutover": false,
-   "note": "2455-clan-boss.sql: the pieces a fall left and who won each. Lost before the claims end, nobody is paid them; the pieces already won are in trait_pieces.",
-   "replay": 0
-  },
   "hr_clan_rules": {
    "class": "seeded",
    "replay": 1,
@@ -1787,7 +1744,7 @@
   },
   "hr_danger_grounds": {
    "class": "seeded",
-   "replay": 24,
+   "replay": 23,
    "note": "Generated catalogue (1055-danger-scale-danger-catalogue.generated.sql, tools/gen-danger.mjs --check holds it to src/data/danger.js DANGER_GROUNDS): the grounds the Danger scale opens on, each with its reference step. Empty, no hunt freezes a stance (every stance plays the tier) and a window on the scale refuses catalogue_missing; rebuilt from repo, never restored."
   },
   "hr_danger_rules": {
@@ -1803,6 +1760,11 @@
   "hr_db_samples": {
    "class": "operational",
    "note": "Hourly capacity telemetry taken by hr_cron_health: db_bytes, max/used connections, the top-N tables by size, and the set of ACTIVE cron job names at that instant. Four rows in production (sampling began 2026-08-30 18:44). It is the ONLY series that can answer 'has this job been known for more than 48 hours' for a job that has never produced a run row, and it is how disk growth becomes a trend instead of a surprise. Losing it loses the history, never a live value — the next sample is an hour away. It deliberately uses estimates (pg_class / pg_stat_all_tables) rather than count(*), because an exact count on the table you are watching is the one query guaranteed to hurt."
+  },
+  "hr_death_scrolls": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Scrolls of Wrongful Death (2380-death-scrolls.sql). An unused one is owed to its hero: what it gives back is only in this row once the hunt event is pruned."
   },
   "hr_depot_config": {
    "class": "seeded",
@@ -1891,7 +1853,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 15,
+   "replay": 14,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",
@@ -2043,7 +2005,7 @@
   },
   "hr_gm_powers": {
    "class": "seeded",
-   "replay": 8,
+   "replay": 9,
    "note": "The day bound of each Game Master power, as the Record page shows it (2072-gm-record.sql). Rebuilt from repo, never restored."
   },
   "hr_gm_returns": {
@@ -2054,7 +2016,7 @@
   },
   "hr_gm_risky_verbs": {
    "class": "seeded",
-   "replay": 12,
+   "replay": 14,
    "note": "The Game Master verbs that ask for a new two-step code each time (2070-gm-lock.sql and the files that add one). Rebuilt from repo, never restored."
   },
   "hr_gm_switch_list": {
@@ -2070,12 +2032,12 @@
   },
   "hr_gm_wall_allow": {
    "class": "seeded",
-   "replay": 144,
+   "replay": 147,
    "note": "The RPCs a walled account may reach (2027-03-13-gm-tools.sql): a default-deny list, seeded whole by that file. A rebuild restores it exactly. 90 IN THE REPLAY SINCE 2027-03-26-signout-presence.sql listed hr_presence_leave (its own presence; an upsert, so a re-apply cannot double it). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 126 IN THE REPLAY SINCE 2181-bug-digest.sql listed its three Game Master calls. STAGED, NOT APPLIED."
   },
   "hr_ground_session_modes": {
    "class": "seeded",
-   "replay": 5,
+   "replay": 4,
    "note": "Generated catalogue (2027-04-24-tower-climb-session-modes-catalogue.generated.sql, tools/gen-session-modes.mjs from the ground rows' mode in src/data/hunt-grounds.js): each open ground that names a session mode; today one, the Burning Tower's `tower`. Empty, a new climb would freeze the default (a full hunt: a death in the Tower would cost XP), so it is rebuilt from repo before the Tower's switch is on, never restored."
   },
   "hr_guide_terms": {
@@ -2195,7 +2157,7 @@
   },
   "hr_hunt_condition_metrics": {
    "class": "seeded",
-   "replay": 23,
+   "replay": 19,
    "note": "Catalogue (2026-10-25-action-conditions.sql §1, rows pinned equal to src/data by tests/hunt-core/conditions.mjs sql-rows): the condition metrics a bar slot or stop rule may test (src/data/condition-metrics.js METRICS). Rebuilt from repo, never restored; nothing player-owned. If it came back empty every conditional bar edit is refused (catalogue_missing / bad_metric), loud, never a wrong grant."
   },
   "hr_hunt_config": {
@@ -2226,17 +2188,17 @@
   },
   "hr_hunt_ground_spawns": {
    "class": "seeded",
-   "replay": 131,
+   "replay": 129,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): each ground's monsters and counts, the kill bound's spawn term. Since 2027-02-10-drop-bounds: every monster in a pocket's whole pack (the Glade's Brook Bear, 29 -> 30), the settle's value bound. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_grounds": {
    "class": "seeded",
-   "replay": 38,
+   "replay": 37,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): one row per hunt ground (pockets, spawns, respawn, seats) from src/data/hunt-grounds.js; empty until the content lane ships a ground, and every enter answers no_ground until then. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_kill_bounds": {
    "class": "seeded",
-   "replay": 231,
+   "replay": 229,
    "note": "Generated catalogue (2026-10-22-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check): the most one kill of each monster can pay (gold, XP, drops), read by the value bound (2026-10-22-hunt-sessions-value-bound.sql). Rebuilt from repo, never restored."
   },
   "hr_hunt_lanes": {
@@ -2266,7 +2228,7 @@
   },
   "hr_hunt_roster": {
    "class": "seeded",
-   "replay": 116,
+   "replay": 114,
    "note": "Generated catalogue (2026-11-21-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data/hunt-grounds.js reachableOf): every monster a player can meet on the open grounds. Empty = the Bestiary total reads 0 and every monster milestone refuses roster_too_small. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_set_options": {
@@ -2302,7 +2264,7 @@
   },
   "hr_hunt_travel": {
    "class": "seeded",
-   "replay": 237,
+   "replay": 236,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): every hunt a session may be entered on: the 4 named hunts and the 94 non-boss, non-champion training monsters, with their walk time. An EMPTY rebuild refuses every enter (unknown_hunt, fail closed). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_vendor_value": {
@@ -2327,7 +2289,7 @@
   },
   "hr_hunts": {
    "class": "seeded",
-   "replay": 41,
+   "replay": 40,
    "note": "Generated catalogue (2026-10-20-hunts-catalogue.generated.sql, tools/gen-hunts.mjs --check from src/data/hunts.js): the named hunts and their level bands, read by hr_hunt_gate. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_imbue_levers": {
@@ -2643,7 +2605,7 @@
   },
   "hr_session_modes": {
    "class": "seeded",
-   "replay": 5,
+   "replay": 4,
    "note": "Generated catalogue (2027-04-23-session-modes-catalogue.generated.sql, tools/gen-session-modes.mjs from src/data/session-modes.js): hunt (the default, full death price) and tower (no death loss, Blessings kept, no coin or drops). Upserted: hunt_instances.session_mode points here. Rebuilt from repo, never restored."
   },
   "hr_settings": {
@@ -2732,7 +2694,7 @@
   },
   "hr_state_sections": {
    "class": "seeded",
-   "replay": 72,
+   "replay": 71,
    "note": "The X7 state-section registry (2026-10-23-character-premium.sql and the S1 files): one row per hr_state_of section and its projector. Seeded by the migrations that register a section; rebuilt from repo, never restored."
   },
   "hr_storage_chests": {

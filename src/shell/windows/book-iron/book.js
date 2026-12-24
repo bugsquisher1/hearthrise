@@ -36,6 +36,7 @@ import { depthPage, standing, standingKey } from './page-depth.js';
 import { itemPage } from './page-item.js';
 import { storyPage, skillPage, wordsPage, traitsPage, ladderOf, armsOf, storyGround } from './page-reading.js';
 import { formulaPage } from './page-formula.js';
+import { whileOpen } from '../../while-open.js';
 
 const PAGES = Object.freeze({ bestiary: creaturePage, grounds: (k, L, R, o) => (isDepthPage(o.id) ? depthPage : groundPage)(k, L, R, o), items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
 export const MARKS_MAX = 5;
@@ -91,12 +92,10 @@ function skeleton(doc) {
 
 /* Escape answers the open question (which bookmark to replace) with Cancel; the next one closes the Book */
 function escapes(doc, el) {
-  const on = (e) => {
-    if (!el.isConnected) { doc.removeEventListener('keydown', on, true); return; }
+  whileOpen(el, doc, 'keydown', (e) => {
     const no = e.key === 'Escape' ? el.querySelector('.bk-swap > .hh-tool') : null;
     if (no) { e.preventDefault(); e.stopPropagation(); no.click(); }
-  };
-  doc.addEventListener('keydown', on, true);
+  });
 }
 
 /* where everything lies on a book w x h, in screen px */

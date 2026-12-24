@@ -26,7 +26,8 @@ import { ABILITY_LANES } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
-import { USE_LINES } from '../../data/hunt-hud.js';
+import { USE_LINES, BAR_ANSWER_MS } from '../../data/hunt-hud.js';
+import { sheafOfStore } from '../../data/supply-basics.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, analyzerOf } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
@@ -55,11 +56,13 @@ import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from '.
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
 import { hudSheet } from './iron-hud-sheet.js';
+import { bodyLoader } from '../body-loader.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
 const CHARMS = false;
 const POPS = Object.freeze(['target', 'stance', 'preset', 'move', 'more']);
 const GLYPH = Object.freeze({ target: 'target', stance: 'style', preset: 'preset', move: 'move', more: 'more' });
+const SETS = bodyLoader(new URL('./iron-loadouts.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');   // the Loadout menu's lines, fetched as it first opens
 const NOW = new WeakMap();      // the bar widget -> what its last patch read: { ctx, set, slots, groups, supplies, count, view(i) }
 const PLAN = new WeakMap();     // a group's rows -> the key of the cells they hold
 const SAYS = new WeakMap();     // the bar widget -> the Supplies window's own line
@@ -83,7 +86,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   hudSheet(ctx.doc);
   const vital = (k, name) => '<button type="button" class="hi-vital is-' + k + '" data-hs-act="hi-pct" title="' + name + '"><i aria-hidden="true"></i><span data-v="' + k + '"><b></b><small></small></span></button>';
   const railL = popHtml('target', t('widgets.target'), targetButtonsHtml()) + popHtml('stance', t('prep.stance'), stanceButtonsHtml(), 'stance');
-  const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
+  const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span><div class="hi-sets"></div>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
     + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsRowHtml() + effectsDoorHtml(), '', 'is-wide');
@@ -117,6 +120,8 @@ function patchControlsRail(el, cs, s) {
   word('preset', set ? loadoutName(set.name) : s ? t('ironhud.loadout_n', { n: s.preset + 1 }) : '–');
   word('move', !s ? '–' : s.chase ? t('widgets.chase') : t('hud.keep_distance', { n: s.distance }));
   word('more', t('hud.more'));
+  const pop = el.querySelector('.hi-pop.is-preset');
+  if (SETS.body && pop.classList.contains('is-open')) SETS.body.patchLoadouts(pop.querySelector('.hi-sets'), NOW.get(el).ctx);
 }
 
 /**
@@ -217,7 +222,7 @@ export function patchIronBar(el, ctx, b) {
   if (layerOpen(el, 'supplies')) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
-    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, bag: b.facts.bag }, SAYS.get(el));
+    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
   patchEffects(el, ctx, hero);
@@ -287,7 +292,10 @@ function tipOfItem(el, row) {
     if (!r || !r.id) return null;
     return k === 'ammo' ? () => { const x = rule() || r; return equipTipHtml(n.ctx, x.id || r.id, carried(x.id || r.id), x.price === null ? '' : stockWords(x)); } : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
   }
-  if (k === 'ammo') return () => equipTipHtml(n.ctx, id, carried(id));
+  if (k === 'ammo') {
+    const from = row.getAttribute('data-from'), sold = from === 'shop' ? n.set.store.find((x) => x.id === id) : null, stored = from === 'storage';
+    return () => equipTipHtml(n.ctx, id, stored ? ((bankOf(n.ctx.character) || []).find((r) => r.id === id) || { qty: 0 }).qty : carried(id), sold ? stockWords({ price: sold.price, sheaf: sheafOfStore(sold), n: null }) : '', stored);
+  }
   const c = CONSUMABLES[id], sold = c && c.source === 'store' ? n.set.store.find((x) => x.id === id) : null;
   return () => foodTipHtml(n.ctx, { kind: k, id, n: carried(id), price: sold ? sold.price : null }, restores(NOW.get(el)));
 }
@@ -300,7 +308,7 @@ function tipFor(el, action, hit) {
     const k = hit.getAttribute('data-kind');
     return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of, p.dry, p.arm); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
   }
-  if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
+  if (action === 'hi-item' || (action === 'hi-rule' && (['edit', 'pick'].includes(hit.getAttribute('data-x')) || hit.closest('.is-eq')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);
   if (action === 'hi-fx') return effectTip(el, hit);
   if (action === 'hi-head' && hit.getAttribute('data-x') !== 'equipped') return () => tipOfHead(el, hit.getAttribute('data-x'));
@@ -315,7 +323,11 @@ export const closePop = (el) => closeLayer(el, 'pop');
 function openPop(ctx, el, id) {
   const pop = POPS.includes(id) ? el.querySelector('.hi-pop.is-' + id) : null, was = !!pop && pop.classList.contains('is-open');
   closePop(el);
-  if (pop && !was) openLayer(el, 'pop', pop, { doc: ctx.doc, go: pop.querySelector('.hi-pop-go') });
+  if (!pop || was) return;
+  openLayer(el, 'pop', pop, { doc: ctx.doc, go: pop.querySelector('.hi-pop-go') });
+  if (id !== 'preset') return;
+  const draw = () => { if (SETS.body && NOW.has(el)) SETS.body.patchLoadouts(pop.querySelector('.hi-sets'), NOW.get(el).ctx); };
+  if (SETS.body) draw(); else SETS.load(draw);
 }
 
 function openMenu(ctx, el, li) {
@@ -326,7 +338,7 @@ function openMenu(ctx, el, li) {
   attr(menu, 'data-slot', i);
   attr(menu, 'data-id', v.sl.action.id);
   text(menu.firstChild, actionName(v.sl.action));
-  word('edit', t('ironhud.configure'));
+  word('edit', t('ironhud.change_ability'));
   word('toggle', t(v.sl.enabled === false ? 'ironhud.enable' : 'ironhud.disable'));
   prop(menu.querySelector('[data-x="toggle"]'), 'hidden', v.st.k === 'lock');
   word('clear', t('ironhud.clear'));
@@ -393,7 +405,10 @@ function openSupplies(ctx, el, hit, repaint) {
   const place = () => { if (typeof ctx.place === 'function') ctx.place(); };   // a tip that stands where the window opens waits for it (hud-room.js dockTownCoach)
   /* the bar's own sockets keep it open: a press on another kind is still a press in Supplies */
   let back = () => {};
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { back(); closePop(el); dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
+  /* a link in it (goto.js, which the shell follows after this): the window it opens takes its place */
+  const went = (e) => { if (e.target.closest('[data-hs-goto]')) closeLayer(el, 'supplies'); };
+  win.addEventListener('click', went);
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { win.removeEventListener('click', went); back(); closePop(el); dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
   repaint();
   standClear(el, win);
   back = standAlone(win);
@@ -423,7 +438,10 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
   } else if (x === 'wear') {
     SAYS.set(el, t('bag.equipping'));
     repaint();
-    answerWithin(() => wearAmmo(cs, hit.getAttribute('data-id'))).then(say);
+    answerWithin(() => wearAmmo(cs, hit.getAttribute('data-id'), hit.getAttribute('data-from')), 3 * BAR_ANSWER_MS).then(say);   // up to three asks: out of Storage, on, the bar
+  } else if (x === 'choose') {   // the equipped one pressed: on to what can take its place
+    const first = win.querySelector('.is-pick button.hi-r-edit');
+    if (first) { first.scrollIntoView({ block: 'nearest' }); first.focus({ preventScroll: true }); }
   } else if (x === 'edit') { if (leave(ctx, el)) openOn(ctx, slot); }
   else if (win.classList.contains('is-equip')) {   // an ammunition rule changes at once, as Equip does
     const bar = serverBar(cs), next = bar && withPress(bar, x, slot, NOW.get(el).plan.supplies.ammo);
@@ -472,6 +490,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));
+  if (action === 'hi-loadout' && SETS.body) { closePop(el); SETS.body.wearLoadout(ctx, Number(hit.getAttribute('data-preset')), repaint, (w) => barSay(el, w)); }
   if (action === 'hi-fx-switch') { flipEffects(cs); repaint(); }
   if (action === 'hi-pct') { setFold(cs, 'hb.pct', !foldOpen(cs, 'hb.pct')); repaint(); }
   if (action === 'hi-fold') {

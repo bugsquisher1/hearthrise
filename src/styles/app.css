@@ -50,15 +50,15 @@
    built from the pieces a window wears: the steel frame over its grained floor, a dark title band ruled in
    dim gold with the card's name in Cinzel, sunk fields, steel rules between the parts, the one primary a
    raised gold plate (shell.css; the button carries .hh-tool.is-primary). Nothing here fades with the Window
-   opacity setting: no live World is behind these screens, only a still picture of Hearth Square (.app.is-auth::before). The crest is painted art: 1:1 (311x384) on desktop,
-   exactly 1:2 on the phone size class, never at a fraction between. ── */
+   opacity setting: no live World is behind these screens, only a still picture of Hearth Square (.app.is-auth::before). The crest is the logo, the H that is a hearth: pixel art of 90 px,
+   four times its size on desktop and twice on the phone size class, never at a fraction between. ── */
 .auth {
   width: 100%; box-sizing: border-box;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 56px;
   padding: 24px;
 }
 .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
-.auth-crest { display: block; width: 311px; height: 384px; }
+.auth-crest { display: block; width: 360px; height: 360px; image-rendering: pixelated; }
 .auth-card.is-sent .auth-field, .auth-card.is-sent .auth-submit { display: none; }
 /* Sent: the answer says it all. The lead and the password's rule are words about a form that has gone (phone panel v0.2.83). */
 .auth-card.is-sent .auth-lead { display: none; }
@@ -151,10 +151,10 @@
 .auth-submit.is-go::after { content: ''; display: inline-block; width: calc(3 * var(--art-px)); height: calc(5 * var(--art-px)); margin-left: 10px; vertical-align: 1px;
   background: url('../../assets/ui/steel-arrow.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 
-/* Landscape phone: the crest (1:2) beside the card, both inside 423 px with no scroll. */
+/* Landscape phone: the crest (twice its size) beside the card, both inside 423 px with no scroll. */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .auth { flex-wrap: nowrap; gap: 40px; padding: 4px 16px; }
-  .auth-crest { width: 156px; height: 192px; }
+  .auth-crest { width: 180px; height: 180px; }
   .auth:has([data-auth="create"]) .auth-lang { display: none; }   /* no height for it over the terms line; the sign-in screen before it has it */
   .auth-card { gap: 6px; padding: 0 16px 12px; }
   .auth-title { min-height: 40px; margin: 0 -16px 0; padding: 4px 16px; }
@@ -554,7 +554,7 @@
 .boot-shell-again:hover { background: var(--gold-2); }
 .boot-shell-again:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  .boot-shell .auth-crest { width: 78px; height: 96px; }
+  .boot-shell .auth-crest { width: 90px; height: 90px; }
 }
 @media (prefers-reduced-motion: reduce) { .boot-shell-fill { transition: none; } }
 

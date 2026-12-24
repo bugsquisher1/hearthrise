@@ -89,7 +89,7 @@ export function effectPm(u, field, standing, only) {
 
 const NO_STACKS = Object.freeze([]);
 
-/** WAS MONSTER `u` JUST PULLED (statuses.js `pulled`: Reap, Far Hook)? The one question for whatever reads a pull: a Trait, a Talent, a move. */
+/** WAS MONSTER `u` JUST PULLED (statuses.js `pulled`: Reap)? The one question for whatever reads a pull: a Trait, a Talent, a move. */
 export const wasPulled = (u) => Array.isArray(u.statuses) && u.statuses.some((st) => { const r = rowOfStack(st); return !!r && r.pulled === true && st.left > 0; });
 
 /** Is monster `u`'s every resistance gone now (statuses.js `bares`: Unwrite)? */

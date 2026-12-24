@@ -23,6 +23,7 @@ import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml } from '../../widgets/bits.js';
+import { busyWords } from '../../training-words.js';
 import { runIntent } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { imbueEffect, imbueHours, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
@@ -56,7 +57,7 @@ export function imbueLineOf(st) {
   const worn = sec.worn[slot] || null;
   const list = ids.map((id) => {
     const band = imbueBandOf(id), fee = Object.prototype.hasOwnProperty.call(sec.fees, id) ? sec.fees[id] : null;
-    const why = hunting ? REFUSAL_VERB_WORDS.imbue_apply.hunt_open
+    const why = hunting ? busyWords(st.cs, REFUSAL_VERB_WORDS.imbue_apply.hunt_open)
       : fee === null ? t('bag.imbue_needs_piece')
         : sec.wearable[id] !== true ? t('bag.imbue_needs_level', { level: imbueWornFrom(id, band) }) : '';
     return { id, name: IMBUE_RULES[id].name, band, held: heldCount(st.cs, imbueItemOf(id)), fee, effect: imbueEffect(id, band, level), why };

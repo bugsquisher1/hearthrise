@@ -63,4 +63,9 @@ export const ROAD_SAYS = {
   Barrier: 'Bariera',
   Composure: 'Opanowanie',
   'Shields, lower mana costs': 'Osłony, niższe koszty many',
+  'Damage to slowed enemies': 'Obrażenia przeciw spowolnionym wrogom',
+  'Damage to pulled enemies': 'Obrażenia przeciw przyciągniętym wrogom',
+  'Curse damage': 'Obrażenia klątw',
+  'Damage to Unwritten enemies': 'Obrażenia przeciw Wymazanym wrogom',
+  'Self-healing': 'Samoleczenie',
 };

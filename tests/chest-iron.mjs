@@ -161,7 +161,7 @@ async function presses({ fails, open, shot, runs }) {
   if (runs('HC-5')) {
     const o = { dry: {} }, rows = [{ chance_ppm: 272000 }, { chance_ppm: 748000, outfit: 'sweeps_coat', bundle: 'sweeps_coat_bundle' }, { chance_ppm: 1000000, weapon: 'fowling_bow', family: 'bow' }];
     const haul = { tower_cinders: 150, temper_salts: 45, cooked_shrimp: 60, fowling_bow: 1, sweeps_coat_bundle: 1 };
-    const answer = (s) => () => { town(Object.assign({}, o, { held: { silver: 1 }, opened: { tower: 5 }, cinders: { bag: 940 } }))(s.env); return opened(rows, haul, 450); };
+    const answer = (s) => () => { town(Object.assign({}, o, { held: { silver: 1 }, opened: { tower: 5 }, cinders: { bag: 940 } }))(s.env); return Object.assign(opened(rows, haul, 450), { stored: { fowling_bow: 1 } }); };
     const loot = (page) => page.$eval(C + '.ic-loot', (e) => ({ got: Array.from(e.querySelectorAll('.ic-got b')).map((x) => x.textContent).join(), log: Array.from(e.querySelectorAll('.ic-log .ik-row')).map((x) => x.textContent).join(), by: e.querySelector('.ic-after .ik-sec').textContent, always: Array.from(e.querySelectorAll('.ic-fact b')).map((x) => x.textContent).join(), cost: e.querySelector('.ic-after > :last-child').textContent }));
     const WANT = { got: 'Key Warden,Fowling Bow', log: 'Chest 1, 27.2% ChanceNot Found,Chest 2, 74.8% ChanceNot Found,Chest 3, 100% ChanceFowling Bow', by: 'Chance to Find a Weapon', always: '×150,×45,×60', cost: 'CostKeys3 BronzeCinders Spent−450Net Cinders−300Cinder Boost×1.7' };
     await at(o, async (page, s) => {
@@ -182,6 +182,9 @@ async function presses({ fails, open, shot, runs }) {
       const r = await loot(page);
       await shot(page, 'chest-loot-1366');
       if (JSON.stringify(r) !== JSON.stringify(WANT)) fails.push('HC-5 the loot reads ' + JSON.stringify(r));
+      /* what a full bag sent to Storage (2343-chests-to-storage.sql), once, by name */
+      const kept = await page.$$eval(C + '.ic-loot .ic-note', (es) => es.map((e) => e.textContent).filter((w) => /Storage/.test(w)));
+      if (kept.join('|') !== 'Sent to Storage: Fowling Bow') fails.push('HC-5 the chest says of Storage ' + JSON.stringify(kept));
       const f = await foot(page);
       if (f.says !== 'No Bronze Keys owned.' && f.says !== 'Weekly Opens Left: 1 / 6') fails.push('HC-5 the loot\'s foot reads ' + JSON.stringify(f));
       await press(page, '[data-hs-act="ic-back"]');

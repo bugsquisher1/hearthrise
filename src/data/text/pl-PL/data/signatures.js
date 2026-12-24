@@ -70,7 +70,7 @@ export const SIGNATURES = {
   'Single-target hits on a brute below half health deal double damage': 'Trafienia w pojedynczy cel zadają podwójne obrażenia osiłkom poniżej połowy zdrowia',
   'Ledger Ring': 'Pierścień z Rejestru',
   'Every fourth spell you cast costs no mana': 'Co czwarte rzucone zaklęcie nie kosztuje many',
-  'Sergeant\'s Sash': 'Szarfa Sierżanta',
+  'Sergeant\'s Cape': 'Peleryna Sierżanta',
   'Party aura: +#% mana regeneration within # tiles': 'Aura drużyny: +#% odnawiania many w promieniu # pól',
   'Gatekeeper\'s Plate': 'Pancerz Odźwiernego',
   'Aura: you and allies within # tiles take #% less damage': 'Aura: ty i sojusznicy w promieniu # pól otrzymujecie o #% mniej obrażeń',

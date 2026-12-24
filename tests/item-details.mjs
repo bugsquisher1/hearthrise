@@ -115,7 +115,7 @@ export function checks(o = {}) {
   must('ID-5', spots.join() === '572,616,572,572', 'Open Chat stands at ' + spots.join() + ', under a short window, a long one, a long one with Chat over the action bar, and one to the screen\'s foot');
   /* ID-6 */
   const keys = Object.keys(DETAILS_TEXT);
-  for (const k of [...V.STAT_KEYS, 'hp', 'mana']) { const told = (o.statTip || Names.statTip)(k); must('ID-6', !!told === /^(range|magic)?str/i.test(k), k + (told ? ' says it counts only in ' + told : ' does not say where it counts')); }
+  for (const k of [...V.STAT_KEYS, 'hp', 'mana']) { const told = (o.statTip || Names.statTip)(k); must('ID-6', !!told === /^(range|magic)?str|Plus$/i.test(k), k + (told ? ' says it counts only in ' + told : ' does not say where it counts')); }
   /* every number a piece of gear gives has a name and is read by the verdicts: one without either drew a row with no label (G18) */
   const given = [...new Set(Object.keys(ITEMS).filter((id) => ITEMS[id].slot).flatMap((id) => statLines(id).map((s) => s.key)))];
   const nameless = given.filter((k) => !(o.statName || Names.statName)(k)), unread = given.filter((k) => !/^(resistPm|bane)\./.test(k) && !V.STAT_KEYS.includes(k));

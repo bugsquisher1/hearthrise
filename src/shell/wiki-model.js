@@ -43,6 +43,7 @@ import { GEAR_STEPS } from '../data/gear-steps.js';
 import { CARRY_RANK_FROM } from '../data/carry-ranks.js';
 import { GLOSSARY } from '../data/glossary.js';
 import { DANGER, DANGER_GROUNDS, PAY, POWER } from '../data/danger.js';
+import { USUAL_SKILL } from '../data/bands.js';
 import { levelShareXp, levelShareAt, refKillsOf, hoursForLevel, wholePullPay, partyPayOf, REF_HEROES } from '../core/hunt/danger.js';
 
 /**
@@ -186,9 +187,10 @@ export function formulaPages(heroLevel = null) {
   const boss = { id: HALL_BOSS, ...MONSTERS[HALL_BOSS] };
   const hall = playerCombatRolls(boss, { skills: { melee: skillXpForLevel('melee', HALL_LEVEL) }, equipment: {}, items: {} });
   const scale = B.monsterDamageScaleByTier[boss.tier] || B.monsterAttackDamageScale;
-  const me = { heroLv: L, gearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillGapPm: 0 }, mine = heroHitOf(mon.ground, 'sword', me);
-  const its = monsterHitOf(mon.ground, mon.id, { heroLv: L, armorGearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillGapPm: 0 });
-  const health = { hp: VITALS.hpBase, per: VITALS.hpPerLevel }, rating = { over: POWER.weightGearPm / 1000, under: POWER.weightGearBelowPm / 1000, skill: POWER.weightSkillPm / 1000 };
+  const me = { heroLv: L, gearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillOffPm: 0 }, mine = heroHitOf(mon.ground, 'sword', me);
+  const its = monsterHitOf(mon.ground, mon.id, { heroLv: L, armorGearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillDefPm: 0 });
+  const health = { hp: VITALS.hpBase, per: VITALS.hpPerLevel }, rating = { over: POWER.weightGearPm / 1000, under: POWER.weightGearBelowPm / 1000, skill: POWER.weightSkillPm / 1000, past: POWER.weightSkillPastPm / 1000, full: POWER.skillFullLevels,
+    usual: { weapon: USUAL_SKILL.weapon.none / 1000, shield: USUAL_SKILL.weapon.shield / 1000, defense: USUAL_SKILL.defense.none / 1000, guard: USUAL_SKILL.defense.shield / 1000 } };
   const swings = Object.fromEntries(Object.keys(AMOUNT.blowTopBp).filter((k) => k !== 'neutral').map((k) => [k, heroHitOf(mon.ground, k, me).share]));
   const deathXp = charXpForLevel(DEATH_EXAMPLE_LEVEL);
   /* the ONE Blessing (lane/level-costs, 2026-11-22) */

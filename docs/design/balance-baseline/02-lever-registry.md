@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 39 | 15 | 9 | 6 | 9 | 5 | 24 | 28 |
+| Monster HP, damage, armor, resistances and behavior | 40 | 16 | 9 | 6 | 9 | 5 | 25 | 29 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 15 | 0 | 6 | 7 | 2 | 18 | 20 |
 | Equipment stats and progression | 33 | 12 | 5 | 13 | 3 | 0 | 20 | 24 |
@@ -40,7 +40,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
-| **All** | **289** | 157 | 30 | 73 | 29 | 25 | 160 | 180 |
+| **All** | **290** | 158 | 30 | 73 | 29 | 25 | 161 | 181 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -278,13 +278,14 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.pay-level` The pay gap reads the hero's Level | Monster XP and loot values | no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs |
 | not-in-runs | `danger.power-gear` The power step on gear | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / -ahead / -offense-back / -defense-back / -tier-back-under-cap). No matrix run plans a stance |
 | not-in-runs | `danger.power-gear-below` The power step under the ground's gear Level | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / power-tier-ahead) |
-| not-in-runs | `danger.power-skill` The power step on skill | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (the skill cell, --skill-delta. Candidate skill-weight-off pairs the weight away) |
+| not-in-runs | `danger.power-skill` What a combat skill is worth | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (the skill cell, --skill-delta) |
 | not-in-runs | `danger.power-step` Danger power step | Monster HP, damage, armor, resistances and behavior | the V1 probe plays it (a patch of this line moves its held step). No matrix run plans a stance |
 | not-in-runs | `danger.pull` Danger pull growth | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.readiness` Pulls on readiness | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.ref-step` A ground's reference step, band and kill rate | Monster XP and loot values | played by the V1 probe only |
 | not-in-runs | `danger.rows-kept` The kill rate a ground's coin and drop rows were written at | Monster XP and loot values | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
 | not-in-runs | `danger.under-entry` The power step under a ground's entry Level | Monster HP, damage, armor, resistances and behavior | played by held-four on under-entry cells (tests/far-ground.mjs) |
+| not-in-runs | `danger.usual-skill` The usual skill for a Level | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |
 | not-in-runs | `danger.wounds` A fall back keeps the wounds | Regeneration | played by every scale cell that falls back. The matrix reads it through the engine, never as a knob |
 | not-in-runs | `econ.training` Training yard pay and fee | Economy sources and sinks | the matrix plays hunts, not the yard |
 | not-in-runs | `econ.training-items` Training items | Economy sources and sinks | the engine reads it and cell.mjs could play it, but no matrix RUN plays that mode (the Tower, the Catacombs, scaled hunts, boss halls and calls, the yard, live events) |

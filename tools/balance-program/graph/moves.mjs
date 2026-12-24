@@ -149,6 +149,7 @@ export const LEVER_MOVES = Object.freeze({
      in inst.tier), so its levers move C-TIER's quantities; the pay is the scale's own and is named with its reason */
   'danger.power-step': ['+tier.hp', '+tier.dmg'],
   'danger.pull': ['+pull.size'],
+  'danger.usual-skill': [['~tier.hp', 'a higher usual skill reads every trained hero as less ahead of its Level (bands.js usualSkillPm)'], ['~tier.dmg', 'the same, on the blows taken']],
   'danger.start': ['-tier.hp', '-tier.dmg'],
   'danger.climb': ['~tier.hp', '~tier.dmg'],
   'danger.stances': ['~tier.hp', '~tier.dmg'],

@@ -34,7 +34,7 @@ import { LANE_OF } from './hunt/conditions.js';
 import { gearPartPm } from './hunt/danger.js';
 import { defenseGearPm, ammoStepsOf } from './hunt/amount.js';
 import { AMOUNT } from '../data/amount.js';
-import { skillLevelPm } from './bands.js';
+import { skillLevelPm, usualSkillPm, skillPartPm } from './bands.js';
 import { resistProfile } from './elements.js';
 
 /* A finite, non-negative number or the fallback (every number that crosses in from a row). */
@@ -145,11 +145,16 @@ export function heroSnapshot(state, c) {
   const mightPm = c.eq && c.eq.mightPm > 0 ? c.eq.mightPm : 0;
   /* THE GEAR PART (src/core/hunt/danger.js gearPartPm, the gear table's): what the power step reads on the Danger scale, only there. */
   const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);
-  /* THE SKILL PART (src/core/bands.js, lane/foundations-block): the skill of the style in use, as the Level the reference career reaches it, over
-     the hero's own Level, in thousandths (0 on the career line; the power step reads it at POWER.weightSkillPm, on the Danger scale only) */
-  const level = charLevelFromXp(state.levelXp);
-  const skillLv = skillLevelPm((c.profile || DEFAULT_PROFILE).damageSkill, levelsOf(state.skills)[(c.profile || DEFAULT_PROFILE).damageSkill]);
+  /* THE SKILL OF THE STYLE IN USE, as the Level the reference career reaches it, over the hero's own Level, in thousandths: what a hero under a
+     ground's entry is measured by (src/core/hunt/amount.js underEntrySteps, on the Danger scale only) */
+  const level = charLevelFromXp(state.levelXp), levels = levelsOf(state.skills), styleSkill = (c.profile || DEFAULT_PROFILE).damageSkill;
+  const skillLv = skillLevelPm(styleSkill, levels[styleSkill]);
   const skillGapPm = skillLv === null ? 0 : skillLv - 1000 * level;
+  /* THE SKILL PARTS of the two ratings (src/core/bands.js skillPartPm, owner 2026-12-24): the weapon's skill on what the hero deals and heals, its
+     Defense on what it takes, each against the usual one for its Level and its hands, with the worn +skill; on the Danger scale only */
+  const shielded = holdsShield(c.equipment, c.items);
+  const partOf = (kind, skill) => skillPartPm(Math.max(1, Math.floor(Number(levels[skill]) || 1)), usualSkillPm(kind, level, shielded), skillPlusOf(c.eq, skill));
+  const skillOffPm = partOf('weapon', styleSkill), skillDefPm = partOf('defense', 'defense');
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only; lane/stage3-pipeline): the gear part split into the
      armor and ward ratings by weight, the weapon's top share of a reference health (data/amount.js blowTopBp), the crit chance and a
      damage food's bonus, each turned into conditional steps there. Every hero carries them; off the scale nothing reads them. */
@@ -169,7 +174,7 @@ export function heroSnapshot(state, c) {
   const buffDmgPm = Math.round((Number(typeof c.bonus === 'function' ? c.bonus('damage') : 0) || 0) * 1000);
   return { acc: Math.round(roll.accuracy * 1000), maxHit: Math.max(1, Math.floor(roll.maxHit)), def, armour: armourValues(c.equipment, c.items), level,
     gearPm,
-    skillGapPm,
+    skillGapPm, skillOffPm, skillDefPm,
     /* (the weapon's type, what a monster is weak to or resists on every hit: damage.js) */
     armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, weaponType: wt, critPm, buffDmgPm,
     ...(ammoSt ? { ammoSt } : {}), ...(temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
@@ -598,7 +603,7 @@ export function frozenOf(side, kinds, atMs, monsters) {
   for (const k of FROZEN_SESSION_KEYS) if (hs[k] !== undefined) session[k] = hs[k];
   return { hp: m.state.playerHp, maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana, regenPm: m.state.regenPm,
     snap: { ...(snap.ammoSt ? { ammoSt: snap.ammoSt } : {}), ...(snap.temperPm ? { temperPm: snap.temperPm } : {}), ...(snap.armorPm ? { armorPm: snap.armorPm } : {}), ...(snap.wornCutPm ? { wornCutPm: snap.wornCutPm } : {}), ...jewelSnap(snap), gearPm: snap.gearPm || 0,
-      skillGapPm: snap.skillGapPm || 0,
+      skillGapPm: snap.skillGapPm || 0, skillOffPm: snap.skillOffPm || 0, skillDefPm: snap.skillDefPm || 0,
       armorGearPm: snap.armorGearPm || 0, wardPm: snap.wardPm || 0, blowBp: snap.blowBp || 0, weaponType: snap.weaponType || 'neutral', critPm: snap.critPm || 0,
       buffDmgPm: snap.buffDmgPm || 0,
       acc: snap.acc, maxHit: snap.maxHit, def: snap.def, armour: snap.armour || null, level: snap.level }, vs, family: m.family, armoured: m.armoured === true,

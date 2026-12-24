@@ -27,6 +27,7 @@ import { execSync } from 'node:child_process';
 import { isMain } from '../../tests/_is-main.mjs';
 import { skillXpForLevel, skillLevelFromXp, timeStepOf } from '../../src/core/xp.js';
 import { LEVEL_PACE, LEVEL_HOURS, SKILL_CURVE, COMBAT_XP_SKILLS, paceTargetsOf } from '../../src/data/core-model.js';
+import { usualSkillPm } from '../../src/core/bands.js';
 import { GEOMETRIC_CURVE, geometricWalk } from '../lib/geometric-curve.mjs';
 
 /* what a projection past a line's top reads (skillsAt): this tree's skill curve and its pace of record. The two curve functions by NAME,
@@ -173,7 +174,10 @@ export function loadLines(file = SNAPSHOT) {
 export function skillsAt(snap, line, style, level, ctx = CTX) {
   const L = Math.max(1, Math.round(level));
   if (line === 'level') return Object.fromEntries(SKILLS.map((k) => [k, L]));
-  if (madeOn(snap) === 'time' || ctx.asMeasured) return measuredAt(snap, line, style, L, madeOn(snap) === 'time' ? measuredClock(ctx, snap) : onGeometric(ctx));
+  if (madeOn(snap) === 'time' || ctx.asMeasured) {
+    const read = measuredAt(snap, line, style, L, madeOn(snap) === 'time' ? measuredClock(ctx, snap) : onGeometric(ctx));
+    return ctx.asMeasured ? read : asLived(read, line, style, L);
+  }
   /* A SNAPSHOT MEASURED ON THE OLD CURVE, READ ON THE LEVEL CLOCK (stage 7): the party career's main skill sits on the clock (the reference
      career, src/core/bands.js skillLevelPm: its own Level at skillPace 1000); a lone career's main skill keeps the share of the party career's
      main XP it earned (a hero alone takes every blow's XP: Level 26 alone held Melee 36 where a party seat held 31); every other skill keeps
@@ -191,6 +195,17 @@ export function skillsAt(snap, line, style, level, ctx = CTX) {
     if (k === main) return [k, Math.max(1, ctx.XP.skillLevelFromXp(k, mainXp))];
     return [k, Math.max(1, ctx.XP.skillLevelFromXp(k, Math.floor((geo(old[k]) * mainXp) / oldMain)))];
   }));
+}
+
+/* THE HEROES PLAYERS REALLY HAVE (owner 2026-12-24, "as strong as a gear tier"). The careers above never train and stand at Melee 25 at Level 41,
+   where the live heroes of that day (48, read once) had about 40. A skill level is worth 2 power steps now, so a hero that far behind plays 20
+   steps weak on every ground. So the weapon's skill and Defense sit at the usual one for the Level and the hands (src/data/bands.js USUAL_SKILL,
+   what the engine compares them with: its skill parts are 0), and the career's own number stands where it is higher (a hero alone takes every
+   blow, so its Defense is). Its other skills are the career's. AS_MEASURED keeps the careers as they were played: REF_HERO is written on them. */
+function asLived(read, line, style, L) {
+  const main = MAIN_OF[style] || 'melee', shield = style === 'tank';
+  const usual = (kind) => Math.max(1, Math.round(usualSkillPm(kind, L, shield) / 1000));
+  return { ...read, [main]: usual('weapon'), defense: line === 'alone' ? Math.max(read.defense, usual('defense')) : usual('defense') };
 }
 
 /* a line's row for `style` (its stand-in's when the line has none), or a harness error */

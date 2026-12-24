@@ -111,7 +111,9 @@ export const DETAILS_TEXT = Object.freeze({
   crit_chance: 'Critical Chance',
   damage_healing: 'Damage and Healing',
   damage_reduction: 'Damage Reduction',
-  strength_tip: 'Raises damage only in Halls, the Burning Tower and the Catacombs.',
+  strength_tip: 'Raises damage only against summoned bosses.',
+  plus_dealt: '{pct} damage and healing on hunting grounds per skill level.',
+  plus_taken: '{pct} damage taken on hunting grounds per skill level.',
   /* its presses, and what holds one off */
   equip_on: 'Equip on {hero}',
   replace: 'Replace {item}',

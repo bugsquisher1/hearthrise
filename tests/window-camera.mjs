@@ -66,6 +66,10 @@
 //   WC-10 THE BITMAP IS ITS BOX (Steam shell lane 2026-11-04: 2 px over, so a screen at x2 lost two columns and two rows of art): at
 //         1440x900, 1366x768, 1280x800 and 844x390, each at DPR 1, 1.25, 1.5 and 2, the canvas's bitmap is the stage's inner box in device px
 //         as the browser snaps it, its box is that box, its zoom is whole, and nothing keeps resizing
+//   WC-14 THE WORLD STANDS STILL IN MENUS (Tyler 2026-12-24, "camera bouncing around when i'm in menus next to the great hearth"), ?ui=iron: the
+//         hero still, Inventory, Hunts and Character opened and closed never move a drawn frame of the World, beside the Great Hearth with a tip up
+//         and the party out hunting (1911x936) and in a hunt on a low screen (1366x768); another hero picked with a window open, in plain sight,
+//         finds the World where it stood, and takes the camera once it walks; one picked out of sight is framed on its own
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Windows, camera and right-click (play.html)"):
 //  WINDOWS, CAMERA AND RIGHT-CLICK (Tyler's playtest, 2026-10-18): the X
@@ -248,6 +252,8 @@ function huntEnvFor(slot, spot) {
 }
 const townEnvFor = (slot) => Object.assign(townEnv(), { name: PARTY[SEAT_OF[slot]][0], account: { max_concurrent: 4 } });
 
+/* a hero's own stand (s.stands, by slot), else the page's */
+const standOf = (s, slot) => (s.stands && s.stands[slot]) || s.stand || STAND;
 async function stubSlots(page, s) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(page);
@@ -262,8 +268,8 @@ async function stubSlots(page, s) {
     if (name === 'hr_boot') return json(bootAnswer(body, envAt));
     if (name === 'hr_load') return json(env());
     if (name === 'hr-accrue') return json(s.env[slot] ? Object.assign({ accrued: true }, env()) : { accrued: false });
-    if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, s.stand || STAND])), refused: {} });
-    if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], me: s.stand || STAND, walkers: [] });
+    if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, standOf(s, sl)])), refused: {} });
+    if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], me: standOf(s, slot), walkers: [] });
     if (name === 'hr_chat_recent') return json({ ok: true, zone: 'local:town', party: null, lines: [] });
     if (name === 'hr_social_state' || name === 'hr_social_poll') return json({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [] });
     if (name === 'hr_whispers_recent') return json({ ok: true, lines: [] });
@@ -388,8 +394,8 @@ async function huntCamera(browser, base) {
 }
 
 /* One slot signed in and playing `env` on a `viewport` page (stubSlots; `stand`: its town stand), the World hooked. */
-async function playOne(browser, base, viewport, env, stand, iron = false) {
-  const s = { env: { 0: env }, version: 1, stand: stand || null };
+async function playOne(browser, base, viewport, env, stand, iron = false, more = {}) {
+  const s = Object.assign({ env: { 0: env }, version: 1, stand: stand || null }, more);
   const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
   if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -565,12 +571,90 @@ async function hearthFrame(browser, base) {
   return fails;
 }
 
+/* ── WC-14: THE WORLD STANDS STILL IN MENUS (see the header) ── every drawn frame's camera is read, never only where it ends: the old slide was
+   an ease out and back. A hero home while its party hunts on: the hunt's plate is up in town, and the coach's tip in the left column with it. */
+const partyOutEnv = (slot) => {
+  const e = huntEnvFor(slot, 'A');
+  for (const k of ['hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+  e.hunt = Object.assign({}, e.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+  Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'coppercap_warrens', max: 4, hold_seat: null, invited: [], leader_seat: e.party.self_seat });
+  for (const m of e.party.members) m.hunting = m.seat !== e.party.self_seat;
+  e.stamina = { ms: 20880000, max_ms: 43200000, at: new Date().toISOString(), hunting: false };
+  e.hero_slots = [0, 1, 2];
+  return e;
+};
+/* how far the World moved while `act` ran and `ms` after it, CSS px, over every frame drawn */
+async function moved(page, act, ms = 700) {
+  await page.evaluate(() => {
+    const seen = window.__cam = { x: [], y: [], on: true };
+    const read = () => { const p = window.__world && window.__world.screenOf(0, 0); if (p) { seen.x.push(p.x); seen.y.push(p.y); } if (seen.on) requestAnimationFrame(read); };
+    read();
+  });
+  await act();
+  await page.waitForTimeout(ms);
+  return page.evaluate(() => { const c = window.__cam; c.on = false; const far = (v) => Math.round(Math.max(...v) - Math.min(...v)); return { x: far(c.x), y: far(c.y), n: c.x.length }; });
+}
+const windowUp = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hs-win[data-hs-win]:not(.is-leaving)')).map((e) => e.getAttribute('data-hs-win')).filter((id) => id !== 'chat').join());
+async function stillInMenus(browser, base) {
+  const fails = [], [hx, hy] = HEARTH_STAND;
+  const at = (n, x, y) => Object.assign({}, STAND, { station: 'hearth_square', stand: n, x, y, gx: x, gy: y, at: [x, y] });
+  const menus = async (page, tag) => {
+    for (const [key, id] of [['b', 'inventory'], ['h', 'hunts'], ['c', 'character']]) for (const open of [true, false]) {
+      const m = await moved(page, () => page.keyboard.press(key)), up = await windowUp(page);
+      if (up !== (open ? id : '')) fails.push('HARNESS ' + tag + ' ' + key + ' left these windows open: ' + (up || 'none'));
+      if (m.n < 5) fails.push('HARNESS ' + tag + ' drew ' + m.n + ' frames while a window moved');
+      if (m.x || m.y) fails.push(tag + ' the World moved ' + m.x + ', ' + m.y + ' px as ' + id + (open ? ' opened' : ' closed') + ', the hero standing still');
+    }
+  };
+  {
+    const tag = 'WC-14 [1911x936]', stands = { 0: at(1, hx, hy), 1: at(2, hx + 4, hy), 2: at(3, hx - 28, hy + 8) };
+    const { ctx, page, errors, up } = await playOne(browser, base, { width: 1911, height: 936 }, null, stands[0], true, { env: { 0: partyOutEnv(0), 1: partyOutEnv(1), 2: Object.assign(partyOutEnv(1), { name: 'Tam', party: null, hunt: null }) }, stands });
+    try {
+      if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && document.querySelectorAll('.char-tab[data-slot]').length > 2, null, 20000))) { fails.push('HARNESS ' + tag + ' the town did not mount with three heroes'); return fails; }
+      await page.click('[data-hs-win="hunt-summary"] [data-hs-close]').catch(() => {});
+      await page.waitForTimeout(800);
+      if (!(await page.evaluate(() => { const c = document.querySelector('.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min)'); return !!c && c.offsetWidth > 0; }))) fails.push('HARNESS ' + tag + ' no tip stands in the left column');
+      await menus(page, tag);
+      const pick = (slot) => async () => { await page.click('.char-tab[data-slot="' + slot + '"]'); await wait(page, (sl) => { const t = document.querySelector('.char-tab[data-slot="' + sl + '"]'); return !!t && t.matches('.is-shown, [aria-current], [aria-pressed="true"], [aria-selected="true"]'); }, slot); };
+      await page.keyboard.press('b');
+      await page.waitForTimeout(500);
+      for (const slot of [1, 0, 1]) {
+        const m = await moved(page, pick(slot), 1500), cell = await page.evaluate(() => window.__world.stats().walk.cell);
+        if (cell[0] !== stands[slot].x || !(await windowUp(page))) fails.push('HARNESS ' + tag + ' hero ' + slot + ' stands on ' + cell + ' with these windows: ' + (await windowUp(page)));
+        if (m.x || m.y) fails.push(tag + ' the World moved ' + m.x + ', ' + m.y + ' px as a hero in plain sight was picked with Inventory open');
+      }
+      const away = await moved(page, pick(2), 1500), seen = await page.evaluate(() => window.__world.heroAt());
+      if (!away.x) fails.push(tag + ' a hero picked out of sight was never framed');
+      if (!(seen.x > 0 && seen.x < 1911 && seen.y > 60 && seen.y < 780)) fails.push(tag + ' a hero picked out of sight stands off the screen: ' + JSON.stringify(seen));
+      await pick(0)();
+      await page.waitForTimeout(1200);
+      await pick(1)();
+      await page.waitForTimeout(800);
+      await page.keyboard.press('b');
+      const walk = await moved(page, async () => { await page.keyboard.down('ArrowDown'); await page.waitForTimeout(700); await page.keyboard.up('ArrowDown'); }, 1500);
+      if (!walk.x) fails.push(tag + ' the hero picked walked off and the camera never came to it');
+      if (errors.length) fails.push(tag + ' console errors: ' + errors.slice(0, 3).join(' | '));
+    } finally { await ctx.close(); }
+  }
+  {
+    const tag = 'WC-14 [hunt 1366x768]';
+    const { ctx, page, up } = await playOne(browser, base, { width: 1366, height: 768 }, huntEnvFor(0, 'A'), null, true);
+    try {
+      if (!up || !(await wait(page, () => window.__world.stats().kind === 'hunt' && document.querySelector('.ht-bar.is-iron > .ht-ground')))) { fails.push('HARNESS ' + tag + ' the hunt did not mount'); return fails; }
+      await page.waitForTimeout(2500);
+      await menus(page, tag);
+    } finally { await ctx.close(); }
+  }
+  return fails;
+}
+
 /* THE PAGES, AND THE RULES EACH READS. A mutant runs the pages of the rules its name tags (pagesOf), the plain run and the clean control
    all of them: every mutant ran every page, about 37 s each on CI, 17 of in-page-2's 28 minutes (run 42096671527), so the job's full
    sweep never finished and the next run swept in full again. */
 const PAGES_OF = { 'WC-1': ['wide'], 'WC-2': ['wide'], 'WC-5': ['wide'], 'WC-5b': ['wide'], 'WC-3': ['desk'], 'WC-4': ['desk'], 'WC-6': ['desk', 'bar'],
-  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'] };
-const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight'];
+  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'] };
+const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus'];
 /** The pages a mutant's tagged rules read; null when a name tags none, or one no page reads (main refuses those as HARNESS). */
 function pagesOf(name) {
   const tags = String(name).match(/\bWC-\d+b?\b/g) || [];
@@ -787,6 +871,7 @@ async function checks(overrides, pages = null) {
     if (on('void')) fails.push(...(await huntVoid(browser, base)));       // WC-11
     if (on('hearth')) fails.push(...(await hearthFrame(browser, base)));  // WC-12
     if (on('fight')) fails.push(...(await fightInView(browser, base)));   // WC-13
+    if (on('menus')) fails.push(...(await stillInMenus(browser, base)));  // WC-14
   } catch (e) {
     /* a step that threw is HARNESS, never a rule (2026-10-22, tests/_mutant-verdict.mjs) */
     fails.push(harnessFail('a page step', e));
@@ -1066,6 +1151,10 @@ const MUTANTS = [
   ['under the switch the control floats in the World again (WC-8, 2026-12-22)', 'src/styles/iron-hud.css', ':root[data-ui="iron"] #panel-world .world-zoom { position: fixed;', ':root[data-ui="iron"] #panel-world .world-zoom-x { position: fixed;'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', "const current = () => (phone() ? null : picked() ?? ((over === 'hunt' && o.wide && o.wide()) || TOWN_ZOOM.desktop));", 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
   ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'const viewed = h?.hero.unit ??', 'const viewed = p?.leader ??'],
+  ['a tip moves the World as a window folds it (WC-14, 2026-12-24)', 'src/shell/shell.js', 'const card = bar && phoneMq.matches ? shown(', 'const card = bar ? shown('],
+  ['a low screen\'s folded hunt plate moves the World (WC-14)', 'src/shell/hud-room.js', 'return whole.get(el) || h;', 'return h;'],
+  ['a hero picked in a menu snaps the town to its own frame (WC-14)', 'src/world/world-boot.js', 'leftView = opts.held || null;', 'leftView = null;'],
+  ['a hero picked out of sight stays there (WC-14)', 'src/world/core/camera.js', '- m ? { x: held.x, y: held.y } : null;', '- m || true ? { x: held.x, y: held.y } : null;'],
   ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
   ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],

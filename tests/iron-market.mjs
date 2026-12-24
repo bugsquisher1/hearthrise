@@ -85,7 +85,7 @@ function stub(s, o = {}) {
     if (verb === 'market_piece_wants' && o.pays) return { ok: true, wants: { [o.pays[0]]: { best: o.pays[1], orders: 1 } } };
     if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
     if (verb === 'market_buy' && o.last) { s.soldOut = true; if (o.last === 'gone') return { ok: false, verb, error: 'gone' }; }
-    if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each } });
+    if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each, deliver: o.fullBag ? 'storage' : m.deliver } });
     if (verb === 'market_piece_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, ask: 30000 } });
     if (verb === 'market_list') { listings.push({ id: id(9), item_id: m.item, qty: m.qty, qty_listed: m.qty, ask_each: m.ask_each, fee: 4, source: m.source, listed_by: 0, posted_at: at(0), expires_at: at(7), received: 0 });
       s.env.bank[m.item] -= m.qty; if (!s.env.bank[m.item]) delete s.env.bank[m.item];
@@ -230,6 +230,20 @@ async function checks(overrides, shots, opts) {
         if (b.join(' ') !== [id(1) + ',2,50', id(2) + ',3,60'].join(' ')) fails.push('IM-2 the purchase asked ' + JSON.stringify(b));
         if (!/Bought 5 Wolf Pelts for 280 gp/.test(await says(page, '.mk-msg'))) fails.push('IM-2 the answer line reads ' + JSON.stringify(await says(page, '.mk-msg')));
         await end('IM-2', A);
+      }
+      /* asked for the bag and it has no space: the server sends the goods to Storage and its receipt says so (2344-market-to-storage.sql), so the line does too */
+      for (const fullBag of [false, true]) {
+        const F = await start('IM-2', { fullBag });
+        if (!F) continue;
+        const { page, s } = F;
+        await page.click(W + '[data-hs-act="mi-deliver"][data-v="bag"]');
+        await page.click(W + '[data-hs-act="mk-buy"]');
+        await page.waitForTimeout(400);
+        if (!bodies(s, 'market_buy').length) await page.click(W + '[data-hs-act="mk-buy"]');
+        await wait(page, (x) => /Bought 1/.test(document.querySelector(x).textContent), W + '.mk-msg', 5000);
+        const line = await says(page, '.mk-msg'), asked = bodies(s, 'market_buy').map((m) => m.deliver).join();
+        if (asked !== 'bag' || !line.includes(fullBag ? 'Sent to Storage' : 'Sent to Inventory')) fails.push(`IM-2 a purchase for ${fullBag ? 'a full' : 'the'} bag asked for ${asked} and reads ${JSON.stringify(line)}`);
+        await end('IM-2', F);
       }
     }
     if (runs('IM-12')) for (const last of ['bought', 'gone']) {
@@ -486,7 +500,7 @@ const MUTANTS = [
   ['IM-15 a Rare\'s sheet leaves out another player\'s Wanted', SELL, "best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, ", ''],
   ['IM-15 a Rare a Wanted takes at once is charged the listing fee', SELL, 'sold = best !== null && ask > 0 && ask <= best', 'sold = false'],
   ['IM-15 List Again fills more than Storage holds', 'src/shell/windows/market/ledger.js', 'back && held ? Math.min(back, held.qty) : back', 'back'],
-  ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
+  ['IM-8 Escape closes the Market over its open list', IRON, "if (e.key === 'Escape' && !root.querySelector('.mk-pop').hidden", "if (false && !root.querySelector('.mk-pop').hidden"],
   ['IM-9 a listing made after sign-in is never watched', WATCH, '    hearNewest();\n    const every', '    const every'],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
   ['IM-14 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low:not([data-leaf="closed"]) .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],

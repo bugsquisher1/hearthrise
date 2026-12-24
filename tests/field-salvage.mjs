@@ -50,11 +50,12 @@
 //  paths on wild_boar. 12 mutations + a clean control arm, no DB.
 // ════════════════════════════════════════════════════════════════════════
 
+import { existsSync } from 'node:fs';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
 import { GEAR_ITEMS } from '../src/data/gear-tiers.js';
 import { effectsAreLive } from '../src/data/item-effects.js';
-import { pathFor } from '../src/data/item-art.js';
+import { PIXEL_DIR, fileFor } from '../src/data/item-art.js';
 import { SHOP_OFFERS } from '../src/data/shops.js';
 import { HEARTHFIND_TABLE } from '../src/data/hearthfind.js';
 import { effectiveDropChance } from '../src/core/drops.js';
@@ -182,7 +183,7 @@ function check(monsters) {
       ok(it.tier !== 8, 'a', `${tag}: item is tier 8`);
       ok(it.rarity !== 'unique', 'a', `${tag}: item is rarity 'unique'`);
       ok(effectsAreLive(it), 'a', `${tag}: item declares a dormant effect`);
-      ok(!!pathFor(d.id), 'a', `${tag}: item has no art in item-art.js`);
+      ok(existsSync(new URL('../' + PIXEL_DIR + fileFor(d.id), import.meta.url)), 'a', `${tag}: item has no icon in ${PIXEL_DIR}`);
       ok(!luckyItems.has(d.id), 'a', `${tag}: item is a lucky find`);
       ok(!shopGranted(d.id), 'a', `${tag}: item is granted by a shop offer (shops.js)`);
       for (const [oid, om] of Object.entries(monsters)) {

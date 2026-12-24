@@ -33,7 +33,7 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
-### 2026-12-23 Attacks with a Counter: the Rat King and the Sewer (owner, "Yes, start with the Sewer"): BUILT, `2440` to `2442` STAGED, played on local-world
+### 2026-12-23 Attacks with a Counter: the Rat King and the Sewer (owner, "Yes, start with the Sewer"): BUILT, `2650` to `2652` STAGED, played on local-world
 
 **How it plays.** The Rat King now has three attacks of his own, and each of the Sewer's five regular monsters has one. An attack is named over the monster as it winds up. One weapon type's ability is its Counter: cast in time it says "Countered", any other interrupt says "No Effect", and an attack left alone lands at full strength. Hunts play themselves, so a Counter is an action bar slot with a condition ("an enemy is hiding"), and it works the same with the browser closed. The Bestiary keeps the Counter to itself until it is learned.
 

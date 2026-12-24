@@ -111,7 +111,7 @@
 //   #32 Ledger Ring, #37 Lychgate Leggings, #44 Pyre Priest's Hood   P2 `costs`: what a cast of its kind pays instead of its mana
 //                               (src/core/hunt/signature-costs.js)
 //   #41 Brood Bracers           P3 `saves: { ammo }`: an arrow taken from nowhere after five landed shots, never minted (13 N-14)
-//   #34 Sergeant's Sash, #35 Gatekeeper's Plate, #45 Convoy Bell, #46 Lead Rein   P1 `aura`: a standing effect round the wearer or on
+//   #34 Sergeant's Cape, #35 Gatekeeper's Plate, #45 Convoy Bell, #46 Lead Rein   P1 `aura`: a standing effect round the wearer or on
 //                               its partner (`with`), on a line (`belowPm`) (src/core/hunt/signature-auras.js)
 //   #40 Hearth Mason's Cloak    P7 `save`: a would-be death of the party left at 1 HP, once an hour; the pull falls back
 //                               (src/core/hunt/fall-save.js)
@@ -318,7 +318,7 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'ledger_wight' }, best: { seat: 'mage', ground: 'muster_barrows' },
     tip: 'Every fourth spell you cast costs no mana',
     costs: { of: 'spell', pay: 'none', every: 4 }, reacts: [] }),
-  sergeants_sash: sig({ id: 'sergeants_sash', n: 34, name: 'Sergeant\'s Sash', slot: 'cape',
+  sergeants_sash: sig({ id: 'sergeants_sash', n: 34, name: 'Sergeant\'s Cape', slot: 'cape',
     home: { kind: 'monster', id: 'color_sergeant' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'Party aura: +20% mana regeneration within 8 tiles',
     aura: { regenPm: 200, r: 8 }, reacts: [] }),

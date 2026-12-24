@@ -16,7 +16,7 @@
 //
 // A CHAMPION is a step into the next tier's danger at its own tier's gate: its
 // hp/atk/def/xp/gp sit inside [its own tier's band floor, the NEXT tier's band
-// ceiling] (monster-classes.js `championBand`, asserted by auditRoster). It is
+// ceiling] (monster-audit.js `championBand`, asserted by auditRoster). It is
 // never `boss: true` — the Boss of the Day pools, renown's boss-kill term and
 // the bounty board's boss exclusion stay exactly as they were — and it is kept
 // OFF the bounty board (src/core/bounty.js) so a contract never asks for thirty

@@ -14,6 +14,7 @@
 //   SLOT-4  no copy of the tree: exit 97 and the step never ran
 //   SLOT-5  a red step's picture is copied back for the upload, its other writes are not
 //   SLOT-6  the database cache is one for all: what a step stores there, the next one finds
+//   SLOT-8  the job's variables reach the step whole, whatever becoming root does to them, and no copy of them is left on the disk
 //   SLOT-7  a file a step keeps in the temp folder is its own (guards name theirs, hr-ground-advice-world.json)
 //
 // Linux only (mount namespaces, as on GitHub's runners); elsewhere it says so and judges nothing. --mutate plants a fault in the script
@@ -75,6 +76,11 @@ async function judge(script) {
   await step('[ ! -e ' + probe + ' ] && touch "$SEEN/own-temp"; rm -f ' + probe);
   if (said('own-temp') === null) fails.push('SLOT-7 a step read what another kept in the temp folder');
 
+  const word = 'two words, a "quote", a $dollar\nand a second line';
+  await step('printf %s "$HR_WORD" > "$SEEN/word"; ls "${TMPDIR%/tmp}/env" > "$SEEN/left" 2>/dev/null || true', { HR_WORD: word });
+  if (said('word') !== word) fails.push(`SLOT-8 the step read ${JSON.stringify(said('word'))} of a variable of the job`);
+  if (said('left')) fails.push('SLOT-8 the job\'s variables are left in a file');
+
   /* a machine that refuses the overlay: a `mount` first on the path that says no to it */
   writeFileSync(join(bin, 'mount'), '#!/bin/sh\ncase "$*" in *overlay*) exit 32;; esac\nexec /bin/mount "$@"\n', { mode: 0o755 });
   const refused = await step('touch "$SEEN/ran"', { PATH: bin + ':' + process.env.PATH });
@@ -83,6 +89,8 @@ async function judge(script) {
 }
 
 const MUTANTS = [
+  ['the job\'s variables left to sudo', 'SLOT-8', /^\[ "\$\{HR_SLOT_INNER:-\}" != 1 \].*$/m, ':'],
+  ['the variables left on the disk', 'SLOT-8', /^ {2}rm -f "\$HR_SLOT_DIR\/env"$/m, '  :'],
   ['the overlay left out (every step in the shared tree)', 'SLOT-1', /^ {2}mount -t overlay .*$/m, '  :'],
   ['a red step reported green', 'SLOT-2', /^exit "\$rc"$/m, 'exit 0'],
   ['no limit on how many work at once', 'SLOT-3', 'if flock -n "$slot"; then break 2; fi', 'break 2'],

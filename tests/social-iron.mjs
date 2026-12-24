@@ -33,6 +33,8 @@
 // ci-run: node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
 //   SO-11 an invitation sent can be taken back (1706-party-invite-cancel.sql): on the seat it waits for and in Sent Invitations, each press ONE
 //         intent naming that invitation, whole in all three languages; none for one this account may not take back
+//   SO-13 a person the server names with no id (2124) stands in Sent Requests, Blocked and the clan's Sent Invitations as the one beside it does, and each
+//         press sends what the server takes
 //   SO-12 "Invite sent" goes once the invitation is answered, Leave Hunt asks by its own name, and a hero back in the party after leaving its hunt is in town
 // mutant-anchors: src/shell/widgets/alerts.js
 // mutant-anchors: src/shell/windows/party.js src/shell/windows/party-iron.js src/shell/windows/friends-iron.js src/shell/windows/clan-iron.js src/shell/windows/honor-iron.js src/shell/windows/inspect-iron.js src/shell/windows/social-iron/door.js src/shell/windows/social-iron/parts.js src/styles/iron-social.css
@@ -129,6 +131,7 @@ async function looks(open, shot, fails) {
     for (const tab of r.ok ? [null, ...(BETWEEN.includes(viewport) ? [] : tabs.filter((q) => viewport === SMALL || !/more/.test(q)))] : []) {
       if (tab) await r.click(tab);
       await r.page.waitForTimeout(300);
+      for (let i = 0; i < 40 && !r.srv.art.length; i++) await r.page.waitForTimeout(100);   // the window's art, on a busy machine
       const l = await r.page.evaluate(LOOK, w(id)), name = id + '-' + i + (hunt ? '-hunt' : '') + (tab ? '-' + tab.replace(/\W+/g, '') : '');
       await shot(r.page, 'social-iron-' + name + '-' + viewport.width);
       if (l.cut.length || l.out.length || !l.seen || !l.foot || !l.wide || !r.srv.art.length) fails.push('SO-1 ' + name + ' at ' + viewport.width + 'x' + viewport.height + ' reads ' + JSON.stringify({ ...l, art: r.srv.art.length }));
@@ -287,6 +290,34 @@ async function friendRules(open, fails) {
     if (/EMBR|Emberwatch|No Clan|Good tank/.test(all) || await o.has('.so-star') || await o.has('.so-memo textarea')) fails.push('SO-3 a server that sends no marks shows ' + JSON.stringify(all));
   }
   await o.done();
+}
+
+/* SO-13: a person the server names with no id (2124) stands in each list as the one beside it does, and each press sends what the server takes */
+async function named(open, fails) {
+  const who = { id: null, name: 'Bram Holt', slot: null }, asked = S.friends(false); asked.outgoing.push(who); asked.blocks.push(who);
+  const row = (r, act) => r.page.evaluate(([q, a]) => [...document.querySelectorAll(q + '[data-hs-act="' + a + '"]')].map((b) => { const l = b.closest('.so-lan, .so-asks'); return [l.innerText.replace(/\s+/g, ' ').replace(/Petra|Bram Holt|Grendel|Corin/, 'NAME'), b.innerText, b.disabled]; }), [w(r.id), act]);
+  const alike = async (r, act, n) => { const rows = await row(r, act); if (rows.length !== n || rows.some((x) => !same(x, rows[0]))) fails.push('SO-13 ' + r.id + ': the rows of ' + act + ' read ' + JSON.stringify(rows)); };
+  const f = Object.assign(await up(open, fails, 'SO-13', 'friends', S.alone, { rpc: { hr_social_state: asked, hr_social_poll: asked } }), { id: 'friends' });
+  if (f.ok) {
+    await f.click('[data-tab="requests"]'); await alike(f, 'fr-back', 2);
+    await f.act('fr-back', '[data-id="Bram Holt"]');
+    const back = f.srv.sent(/^hr_friend_remove/).map(([, b]) => b.p_target);
+    if (!same(back, ['Bram Holt'])) fails.push('SO-13 Cancel Request sent ' + JSON.stringify(back));
+    await f.click('[data-tab="blocked"]'); await alike(f, 'fr-unblock', 2);
+    await f.act('fr-unblock', '[data-id="Bram Holt"]');
+    const free = f.srv.sent(/^hr_block_set/).map(([, b]) => [b.p_target, b.p_on]);
+    if (!same(free, [['Bram Holt', false]])) fails.push('SO-13 Unblock sent ' + JSON.stringify(free));
+  }
+  await f.done();
+  const crew = S.roster('leader'), clan = typeof crew === 'function' ? crew({}) : crew; clan.invited.push({ id: null, name: 'Bram Holt', invite: S.id(77), expires_ms: null });
+  const c = Object.assign(await up(open, fails, 'SO-13', 'clan', S.alone, { rpc: { hr_clan_roster: clan, clan_invite_revoke: { ok: true } } }), { id: 'clan' });
+  if (c.ok) {
+    await c.click('[data-tab="sent"]'); await alike(c, 'cl-revoke', 2);
+    await c.act('cl-revoke', '[data-id="' + S.id(77) + '"]');
+    const off = c.srv.sent(/^clan_invite_revoke/).map(([, b]) => b.p_user_id);
+    if (!same(off, [S.id(77)])) fails.push('SO-13 Cancel Invitation sent ' + JSON.stringify(off));
+  }
+  await c.done();
 }
 
 async function clanRules(open, fails) {
@@ -638,6 +669,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-7')) all.push(() => kept(open, fails));
     if (runs('SO-10')) fails.push(...await leadRule(ROOT));
     if (runs('SO-11')) all.push(() => unask(open, shot, fails));
+    if (runs('SO-13')) all.push(() => named(open, fails));
     if (runs('SO-12')) all.push(() => said(open, fails));
     if (runs('SO-9')) all.push(() => fullParty(open, shot, fails));
     if (runs('SO-8')) all.push(() => longNames(open, shot, fails));
@@ -646,6 +678,9 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SO-13 a sent request with no id has no name to be taken back by', 'src/shell/windows/friends-iron.js', "right: act(atOf(p), ['fr-back'", "right: act(p.id, ['fr-back'"],
+  ['SO-13 a block with no id cannot be lifted', 'src/shell/windows/friends-iron.js', "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': atOf(p) }", "act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id }"],
+  ['SO-13 a clan invitation with no id cannot be taken back', 'src/shell/windows/clan-iron.js', "attrs: { 'data-id': p.at }", "attrs: { 'data-id': p.id }"],
   ['SO-1 the foot hangs under the window', 'src/styles/iron-social.css', '.so-foot { flex: none; display: flex;', '.so-foot { flex: none; display: flex; position: relative; top: 60px;'],
   ['SO-1 a window keeps its full height on a middling screen', 'src/styles/iron-social.css', '.so { flex: 0 1 auto; position', '.so { flex: none; position'],
   ['SO-1 a hunt gets the town\'s form', 'src/shell/windows/social-iron/parts.js', "form = room >= TALL_PX ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt'", "form = 'tall'"],

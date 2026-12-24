@@ -62,7 +62,7 @@ export const roster = (role, absent) => ({ ok: true, me: UID, role, price: 10000
     mate(23, 'Orla', 'member', 39, true, TOWN), mate(24, 'Wren', 'member', 30, true, TRAINS), mate(25, 'Hesk', 'member', 41, false, { kind: 'working', trade: 'mining' }), mate(26, 'Edric', 'member', 35, false)],
   invited: role === 'member' ? [] : [{ id: id(30), name: 'Corin', expires_ms: null }], requests: role === 'member' ? [] : [{ id: id(31), name: 'Nessa', slot: 0, level: 12, asked_ms: 1 }, { id: id(32), name: 'Edda', slot: 0, level: 21, asked_ms: 2 }],
   leadership: absent ? { away_days: 16, can_claim: role === 'officer', wait: role === 'officer' ? null : 'member_later', officer_days: 14, member_days: 28 } : null });
-/** THE CLAN BOSS as hr_clan_boss_view sends him (2455-clan-boss.sql), over `alone`: 'idle' none called, 'live' the third day, 'fell' his Spoils open. */
+/** THE CLAN BOSS as hr_clan_boss_view sends him (2665-clan-boss.sql), over `alone`: 'idle' none called, 'live' the third day, 'fell' his Spoils open. */
 export const clanBoss = (stand, more = {}) => (e) => {
   alone(e);
   const H = 3600000, now = Date.parse(e.now) || Date.now(), at = (h) => new Date(now + h * H + 20 * 60000).toISOString(), live = stand === 'live', open = stand === 'open', who = (name, level, hours, points, me = false) => ({ name, level, heroes: hours ? 4 : 0, ms: hours * H, points, me });

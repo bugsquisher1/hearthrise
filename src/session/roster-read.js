@@ -68,8 +68,7 @@ export function heroOf(body) {
 function doingOf(body) {
   const read = { read: (k) => body[k] };
   const a = assignmentOf(read);
-  if (a.kind === 'hunting') return a.text;
-  return a.kind === 'busy' ? a.text : null;
+  return ['hunting', 'training', 'busy'].includes(a.kind) ? a.text : null;
 }
 
 /** Is this answer the server's word on a slot? */

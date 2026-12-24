@@ -438,7 +438,7 @@ function contract(R, cs, body, tl) {
   need('world_boss', !!wb && wb.live === true && wb.rehearsal === false && wb.minLevel === 13 && wb.startsMs < Date.now() && wb.endsMs > Date.now() && wb.nextMs > wb.endsMs
     && !!wb.pool && wb.pool.size > 0 && wb.pool.left === wb.pool.size && wb.pool.fell === false && wb.points === 6000 && wb.due === 2 && wb.buffMs > Date.now()
     && wb.marks.length === 3 && wb.marks.every((m) => m.claimed === false), 'worldBossOf yields ' + JSON.stringify(wb) + ' from ' + JSON.stringify(body.world_boss));
-  /* the clan boss (2455-clan-boss.sql hr_clan_boss_view; src/session/clan-boss.js, the Clan window's tab): the seeded clan's fight stands, this account an hour in and
+  /* the clan boss (2665-clan-boss.sql hr_clan_boss_view; src/session/clan-boss.js, the Clan window's tab): the seeded clan's fight stands, this account an hour in and
      its clan's leader, one attack Broken with its Counter named, the others' unnamed */
   const kb = R.CB.clanBossOf(cs), kf = kb && kb.fight, ka = (id) => kf && kf.attacks.find((a) => a.id === id);
   need('clan_boss', !!kf && kf.live === true && kf.left === kf.size - 1000 && kf.size === 4000 && kf.endsMs > Date.now() && kf.joinMs < kf.endsMs && kb.clan === true && kb.canCall === false && kb.nextCallMs > Date.now()
@@ -681,7 +681,7 @@ async function realBody(db, M, H) {
   await db.query(`insert into public.hr_world_boss_shares (window_start, user_id, milli, hero_falls)
     select max(w.window_start), $1::uuid, 6000000, 1 from public.hr_world_boss_windows w`, [H.UIDS[0]]);
   await db.query("insert into public.hr_world_boss_accounts (user_id, buff_until) values ($1::uuid, now() + interval '1 day')", [H.UIDS[0]]);
-  /* THE CLAN BOSS (2455-clan-boss.sql): his switch on for everyone, this account's clan three quarters through him, inside this test only */
+  /* THE CLAN BOSS (2665-clan-boss.sql): his switch on for everyone, this account's clan three quarters through him, inside this test only */
   await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'clan_boss'");
   const clan = await H.one(db, "insert into public.clans (id, name, created_by) values (gen_random_uuid(), 'Contract Clan', $1) returning id", [H.UIDS[0]]);
   await db.query("insert into public.clan_members (clan_id, user_id, role, joined_at) values ($1, $2, 'leader', now() - interval '1 day')", [clan, H.UIDS[0]]);
@@ -778,7 +778,7 @@ async function jobsContract(db, M, R, H) {
   const kinds = new Set(list.rows.filter((r) => r.quote && !r.quote.ok).map((r) => r.quote.error));
   need(list.rows.some((r) => r.quote.ok) && ['rung_locked', 'band_locked', 'short_inputs'].every((k) => kinds.has(k)), 'the list holds no open job, or not every way one is shut: ' + [...kinds].join());
   const meal = list.rows.find((r) => r.id === 'meal_b0');
-  need(meal && meal.quote.ok && meal.quote.fee > 0, 'Cook Shrimp reads ' + JSON.stringify(meal));
+  need(meal && meal.quote.ok && meal.quote.fee === 0 && meal.quote.work, 'Cook Shrimp, with Workstations on (2370), reads ' + JSON.stringify(meal));
   if (out.length) return out;
   const went = await R.TI.startTradeJob({ server }, cs, meal.id, meal.quote.count, meal.quote.fee);
   const job = R.TJ.openJobOf(cs);
@@ -888,7 +888,7 @@ const DB_MUTANTS = [
   /* Mossback (1562-world-boss.sql): the panel reads the pool and what is still to be claimed */
   ['world_boss', 'public.hr_world_boss_view(uuid,integer)', "'left', greatest(0, p.size - p.dealt)", "'rest', greatest(0, p.size - p.dealt)"],
   ['world_boss', 'public.hr_world_boss_view(uuid,integer)', "'buff_until', (select", "'buff', (select"],
-  /* the clan boss (2455-clan-boss.sql): the tab reads what is left of him and the caches owed */
+  /* the clan boss (2665-clan-boss.sql): the tab reads what is left of him and the caches owed */
   ['clan_boss', 'public.hr_clan_boss_view(uuid,integer)', "'left', greatest(0, f.size - f.dealt)", "'rest', greatest(0, f.size - f.dealt)"],
   ['clan_boss', 'public.hr_clan_boss_view(uuid,integer)', "'owed', (select", "'due', (select"],
   /* lane/c-social: the Hearth tab reads the fire's marks and the fuel to the next one; the Friends window reads quiet presence */

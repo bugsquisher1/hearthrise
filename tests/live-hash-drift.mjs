@@ -797,6 +797,14 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over two bodies (one equip line each, md5-pinned before and after)' },
   '1913-party-fall-together.sql': { patches: ['hr_hunt_instance_read', 'hr_hunt_party_view', 'hr_hunt_settle_session', 'hr_hunt_view'],
     why: 'the same loop as 1705, over four bodies (three md5-pinned before and after); its other functions are plain create or replace' },
+  '2127-party-totals.sql': { patches: ['hr_hunt_analyzer_of', 'hr_hunt_view', 'hr_hunt_section_view'],
+    why: 'the same loop as 1705, over three bodies (one line each, md5-pinned before and after)' },
+  '2124-who-is-shown.sql': { patches: ['hr_block_set', 'hr_clan_invite', 'hr_clan_roster', 'hr_friend_remove', 'hr_friend_request', 'hr_ground_presence', 'hr_market_mine', 'hr_offer_send', 'hr_offer_view', 'hr_social_state', 'hr_town_view', 'hr_whisper_send', 'hr_whispers_recent', 'hr_whispers_with'],
+    why: 'the same loop as 1705, over 14 bodies, md5-pinned before and after; its other functions are plain create or replace' },
+  '2125-small-rules.sql': { patches: ['clan_leave', 'hr_hunt_change', 'hr_hunt_party_kick'],
+    why: 'the same loop as 1705, over 3 bodies, md5-pinned before and after' },
+  '2130-party-start-rules.sql': { patches: ['hr_boss_call', 'hr_boss_hall_enter', 'hr_carry_on_friend_stays', 'hr_hunt_open_session', 'hr_hunt_party_start'],
+    why: 'the same loop as 1705, over 5 bodies, md5-pinned before and after; its other functions are plain create or replace' },
   '1911-party-hunt-risk.sql': { patches: ['hr_hunt_party_view', 'hr_party_invites_view'],
     why: 'the same loop as 1705, over two bodies; hr_party_hunt_risk is a plain create or replace' },
   '1912-party-told-before-bold.sql': { patches: ['hr_hunt_party_start', 'hr_world_boss_enter', 'hr_boss_call', 'hr_boss_hall_enter', 'hr_hunt_party_warn', 'hr_hunt_enter',
@@ -2841,7 +2849,7 @@ async function write() {
   const prevBy = new Map(prev.functions.map((e) => [e.sig, e]));
   const tracked = await sweep();
 
-  const { rows: repRows, ms } = await measureReplay();
+  const { rows: repRows } = await measureReplay();
   censusOk(repRows, 'replay');
   const rep = asMap(repRows);
 
@@ -2913,8 +2921,6 @@ async function write() {
     postgres: { production: '17.x', replay: 'PGlite (PG18) — see tests/schema-replay.mjs' },
     normalisation: "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
     live_measured: live ? new Date().toISOString().slice(0, 10) : (prev.live_measured || null),
-    replay_ms: ms,
-    counts: { tracked_names: names.length, entries: functions.length },
     functions,
   };
   /* --out <file>: the same record written elsewhere, so an agent can show what --live --write WOULD

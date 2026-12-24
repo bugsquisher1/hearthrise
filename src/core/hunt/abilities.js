@@ -81,7 +81,8 @@ import { sideOf, isAlly, isHero } from './sides.js';
 import { healIn } from './heal-cut.js';
 import { offerShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
-import { bringIn, dragTo, pullable, takeReadied } from './drag.js';
+import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
+import { hasEffect } from './status-effects.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -146,9 +147,10 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     case 'enemy': {
       /* (Turn the Page: only a monster that holds an Affliction of the caster's, so a cast never copies nothing) */
       if (row.spreads) { const b = cx && cx.aim && cx.aim.alive ? { aim: cx.aim } : spreadAim(inst, hero, h.range, row, cx && cx.slot); return b ? b.aim : null; }
-      /* A PULL (`drags`, drag.js): what it may take, first in its order; one that also strikes what stands beside the hero (`close`) falls through */
+      /* A PULL (`drags`, drag.js): what it may take, first in its order; with nothing to pull it is not cast. Its slot may aim it at one foe (`cx.foe`, a Counter's). A HOOK (`hooks`) has its own order */
       if (row.drags && cx && cx.foe && cx.foe.alive) return cx.foe;
-      if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); if (p.length) return p[0]; if (!row.close) return null; }
+      if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); return p[0] || null; }
+      if (row.hooks) return hookAim(inst, hero, row, (m) => ignores(cx && cx.slot, m));
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
       const at = row.reach ? mons.filter((m) => inReach(inst, hero, row.reach, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero)) : near;
       if (row.links) return mons.some((m) => holds(m, row.status)) ? null : at.find((m) => secondOf(inst, hero, row, m)) || null;
@@ -600,6 +602,7 @@ function effect(inst, u, row, t, sc, v) {
     if (!m || m.alive !== true) return;
     const winding = !!m.cast;
     if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);
+    if (hasEffect(m, 'stuns')) interrupt(inst, m, sc, u, row.id);
     /* THE COUNTER of an attack (src/data/foe-attacks.js): its one ability ends it, or takes what it left off this monster */
     counterLands(inst, sc, u, m, row.id);
     if (winding && !m.cast) ended++;
@@ -627,7 +630,7 @@ function effect(inst, u, row, t, sc, v) {
       if (row.drags) {
         const pulls = pullable(inst, u, row, null);
         if (pulls.includes(t)) {
-          const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = row.counter ? takeReadied(u, 'stallsMs', sc) : null;
+          const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = takeReadied(u, 'stallsMs', sc);
           hitTag.area = got.length;
           for (const m of got) {
             strike(m);
@@ -641,6 +644,8 @@ function effect(inst, u, row, t, sc, v) {
       }
       for (let i = 0; i < (row.hits || 1); i++) {
         if (landsBlow(row)) strike(t);
+        /* (A HOOK takes the hero to what still stands, then its stun lands) */
+        if (row.hooks && t.alive === true) hookTo(inst, u, t, sc);
         afflict(t);
       }
       if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs, row.turns);
@@ -853,7 +858,7 @@ function surged(u, row, sc) {
 function regenMana(u, dtMs, atMs, inst) {
   if (!(int(u.maxMana) > 0)) return;
   let pm = int(u.regenPm) > 0 ? int(u.regenPm) : 1000;
-  /* (lane/signatures-batch-4) A WORN SIGNATURE'S AURA (signature-auras.js, Sergeant's Sash): the party's within its reach regenerate more */
+  /* (lane/signatures-batch-4) A WORN SIGNATURE'S AURA (signature-auras.js, Sergeant's Cape): the party's within its reach regenerate more */
   const aura = auraPm(inst, u, 'regenPm');
   if (aura) pm = Math.floor((pm * (1000 + aura)) / 1000);
   u.manaMilli = int(u.manaMilli) + Math.floor((int(u.maxMana) * ABILITY_RULES.manaRegenPctPerMin * 10 * pm * dtMs) / 60000000);

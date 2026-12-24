@@ -29,6 +29,8 @@
 //      strike frame meets the foe where the blow lands. A strike on several foes at once (a ring) keeps
 //      the swing it wound up as, the first foe unless another's wind-up began sooner. Walks, idles and
 //      the guard stance follow the foe.
+//   H9 A STRIKE ON THE MOVE IS SHORT (2026-12-24): a walker plays its swing from the frame before the blow to the frame after it, and walks
+//      the rest of the way on its own feet. The whole clip on the move slid a hero up to 5 tiles in one held pose.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
 import { isSkill } from '../session/hunt-sections.js';
@@ -40,6 +42,7 @@ export const CLIP_RULES = Object.freeze({
   leadCapMs: 1000,    // the longest wind-up drawn before a blow
   aimMs: 4000,        // a standing unit faces the foe its next blow is queued at, this far ahead (two 2 s swings)
   recoilMs: 120,      // where no flinch can play: the struck sprite gives 1 art px for this long (ART_DIRECTION §11)
+  moveFrames: [1, 2], // H9: the frames before and from the blow a walking unit shows of its swing
   hitFrame: 3,        // a swing's blow frame when its clip declares none (every attack is laid with its reach on index 3)
 });
 
@@ -162,6 +165,11 @@ export function createClipHook(o) {
       if (act) return act.at;
       const h = struck.get(u), c = h && now >= h.at && clipOf(id, 'hit');
       return c && now < h.at + spanOf(book, id, c, 'hit') ? h.at : null;
+    },
+    /** H9: may a WALKING unit show its swing `act` (swingAt's answer) at `now`? The strike itself, never its long wind-up or follow-through. */
+    onTheMove(act, now) {
+      const [before, after] = CLIP_RULES.moveFrames, frame = 1000 / act.w.fps;
+      return now >= act.at - before * frame && now < act.at + after * frame;
     },
     /** The last unit `u` acted on (it keeps facing it between swings), or undefined. */
     last: (u) => faced.get(u),

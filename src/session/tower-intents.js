@@ -21,7 +21,7 @@
 //                                                                         a different one (the new window, tower-iron/chest.js, names the
 //                                                                         count on screen). Refuses short_cinders (a boost not covered), no_key, week_limit { family, used, limit },
 //                                                                         chest_not_ready, in_hunt,
-//                                                                         bag_full, feature_off; ok answers { opens, haul, cinders_spent },
+//                                                                         bag_and_storage_full, feature_off; ok answers { opens, haul, stored, cinders_spent },
 //                                                                         each open naming the Signature its key found (1163) or none
 //   saveStokes(account, cs, key, stokes)           hr_chest_stoke_default the hero's default stokes for one kind of key (moves no value)
 // ════════════════════════════════════════════════════════════════════════
@@ -38,7 +38,7 @@ const bodyOf = (ans) => (ans && isObj(ans.body) ? ans.body : {});
 const newIdem = () => globalThis.crypto.randomUUID();
 /* Refusals that mean the screen was behind the server: the character is re-read so the window shows what the server holds. */
 const RE_READS = Object.freeze(['bad_landing', 'party_hunting', 'feature_off', 'hunt_open', 'activity_running', 'no_key', 'week_limit', 'chest_not_ready',
-  'in_hunt', 'bag_full', 'settle_first', 'party_hunt_running', 'bad_key', 'bad_stokes', 'bad_count', 'tower_level', 'tower_party_level',
+  'in_hunt', 'bag_full', 'bag_and_storage_full', 'settle_first', 'party_hunt_running', 'bad_key', 'bad_stokes', 'bad_count', 'tower_level', 'tower_party_level',
   'catacomb_level', 'catacomb_party_level', 'bad_wing', 'short_cinders']);
 
 /* A refused answer, with the figures the server sent (src/shell/tower-words.js says them). */
@@ -55,7 +55,7 @@ function refused(ans, verb) {
 
 /* The open's answer, read field by field: one row a key (its stokes, the chance it rolled at, the weapon or none and its family, the armor
    piece or none and its slot and weight, the super-rare outfit or none and the bundle it came out as, the Signature or none and its piece),
-   the haul. */
+   the haul, and what of it a full bag sent to Storage (2343-chests-to-storage.sql). */
 function openedOf(b) {
   const id = (v) => (typeof v === 'string' && WORD.test(v) ? v : null);
   const opens = (Array.isArray(b.opens) ? b.opens : []).slice(0, 64).filter(isObj).map((o) => Object.freeze({
@@ -65,9 +65,8 @@ function openedOf(b) {
     outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,
     /* the Signature this key found and its piece (1163-chest-signatures.sql: a trait_pieces row the envelope's `pieces` lists), or none */
     signature: id(o.signature), piece: id(o.signature) && typeof o.piece === 'string' && PIECE_ID.test(o.piece) ? o.piece : null }));
-  const haul = {};
-  if (isObj(b.haul)) for (const [id, q] of Object.entries(b.haul)) if (WORD.test(id) && Number.isSafeInteger(q) && q > 0) haul[id] = q;
-  return { opens: Object.freeze(opens), haul: Object.freeze(haul), cindersSpent: nat(b.cinders_spent) ?? 0 };
+  const items = (o) => Object.freeze(Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([id, q]) => WORD.test(id) && Number.isSafeInteger(q) && q > 0)));
+  return { opens: Object.freeze(opens), haul: items(b.haul), stored: items(b.stored), cindersSpent: nat(b.cinders_spent) ?? 0 };
 }
 
 /* One verb: the ask (its RPC named where it is called), then the re-read. */

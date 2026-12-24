@@ -43,7 +43,7 @@ import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
-import { runIntent, seatsWhy } from '../intent-words.js';
+import { runIntent, seatsWhy, ownPressWords } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';
 import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, fullBagsOf, stakesOf, yardWords } from '../go-ask.js';
@@ -428,8 +428,9 @@ function patchPage(det, ctx, sc, v) {
   text(det.querySelector('.hw-hunt-traits'), traitsWords(r.hunt));
 }
 
+const HERO_ACTS = ['seat', 'prep-cell', 'prep-all'];
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
-export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? said + ' ' + why + '.' : said; };
+export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? [said + ' ' + why + '.', ownPressWords(r.seats, true)].filter(Boolean).join(' ') : said; };
 
 renderHunts.act = function actHunts(shown, body, action, ev, el) {
   const ctx = leadCtx(shown);
@@ -479,12 +480,10 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   };
   /* Go as is the ground's Setup, "Go here at the next Start" the plan's ground, and the Risk on a Danger scale ground (company-pane.js): one intent each. */
   if (PLAN_ACTS.includes(action)) return actPlan(ctx, sc, repaint, action, el, enterOn);
-  /* Invite a player: the Party window, whose name box sends the invite (there is no party finder: GR-69, FB-12). */
-  if (action === 'party-invite') { ctx.show('hunt-party'); return true; }
-  /* Bless beside the Death Penalty's Blessings (hunt-facts.js): the Shop's Blessings, every hero's */
-  if (action === 'hunt-bless') { ctx.wm.openTab('shop', 'services'); return true; }
-  /* Hunt prep (the door under Go as), opened from here so its Back comes back to this ground (window-manager.js from) */
-  if (action === 'go-prep') { ctx.wm.open('hunt-prep'); return true; }
+  if (action === 'party-invite') { ctx.show('hunt-party'); return true; }   // Invite a player: the Party window, whose name box sends the invite (there is no party finder: GR-69, FB-12).
+  if (HERO_ACTS.includes(action)) { IRON.body.pressHero(ctx, shown.character, action, el, sc, repaint); return true; }   // the party's cards and Preparation (hunt-iron-acts.js)
+  if (action === 'hunt-bless') { ctx.wm.openTab('shop', 'services'); return true; }   // Bless beside the Death Penalty's Blessings (hunt-facts.js): the Shop's Blessings, every hero's
+  if (action === 'go-prep') { ctx.wm.open('hunt-prep'); return true; }   // Hunt prep (the door under Go as), opened from here so its Back comes back to this ground (window-manager.js from)
   /* WITHDRAW (QA pass 7): a food or drink the bar names that only the account's Storage holds, into this hero's bag, by the Storage
      window's own door (ONE hr_bank_move; the server checks the stack and the bag's room). The count is the server's last `bank`. */
   if (action === 'take-storage') {

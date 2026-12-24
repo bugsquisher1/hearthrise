@@ -73,8 +73,8 @@ export function patchHero(el, ctx, sc, cs) {
   const st = el.querySelector('.ah-st');
   text(st, doing(sum));
   attr(st, 'title', doing(sum));
-  cls(st, 'is-hunt', out);
-  cls(st, 'is-work', !out && sum.doing.kind !== 'idle');
+  cls(st, 'is-hunt', sum.doing.kind === 'hunting');
+  cls(st, 'is-work', !['hunting', 'idle'].includes(sum.doing.kind));
   prop(el.querySelector('.ah-worn'), 'hidden', im);
   if (!im) markup(el.querySelector('.ah-worn'), wornHtml(ctx, sc, cs));
   prop(el.querySelector('.ah-imb'), 'hidden', !im);

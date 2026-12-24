@@ -78,7 +78,7 @@ led as (
          count(*) filter (where l.kind = 'combat' and l.intent = 'death')                  as deaths,
          sum(coalesce(l.folded, 1)) filter (where l.kind = 'gather')                       as gathers,
          sum(coalesce(l.folded, 1)) filter (where l.kind = 'craft')                        as crafts,
-         count(*) filter (where l.kind = 'shop'   and l.intent like 'shop_buy:%')          as buys,
+         count(*) filter (where l.kind = 'shop'   and l.intent like 'shop_buy:%' and l.gold <> 0) as buys,
          count(*) filter (where l.kind = 'shop'   and l.intent like 'unlock_buy:room.%')   as rooms,
          count(*) filter (where l.kind = 'shop'   and l.intent like 'setup\\_slot\\_buy:%')  as setup_slots,
          count(*) filter (where l.kind = 'shop'   and l.intent like 'title\\_buy:%')       as titles,

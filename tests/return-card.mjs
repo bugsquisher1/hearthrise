@@ -44,6 +44,7 @@
 //   RC-19 THE STAMINA ENDED THE HUNT AND THE SERVER SENT THE PARTY TO WORK (1795, played 2026-12-23: "In town." and "3 of 4 heroes have stamina to
 //         hunt." over four heroes at work): the row says the job and its time left, everyone is busy, and no press starts a hunt; one who found no job is the press's
 //   RC-20 THE HUNT REPORT TELLS THE OTHER HEROES AS THE CARD DOES: a climb with its reward, a job with its time left, never "In town."
+//   RC-22 PLAYED THROUGH THE SCREENS 2026-12-24: nobody first when all are even, Hunts when Work Time is gone, a window names its hero
 //   RC-21 THE NEW CARD'S TABLE HIDES NO REWARD: a climb, a training session and a job keep their sentence, a plain hunt is the table's alone
 //
 //   node tests/return-card.mjs
@@ -481,6 +482,33 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-19', owed === next.text, 'at work, no hunt to leave for Tamsin\'s pay (' + owed + ')');
   const none = (a) => sent(a.slot, { job: null }), some = nextOf(list, none);
   check('RC-19', some.text === 'Heroes with Stamina: 3/4' && at(none(list[0])) === 'again:' + t('controls.hunt_again') + ':true:false', 'CONTROL: no job, the hunt again (' + JSON.stringify(some) + ', ' + at(none(list[0])) + ')');
+}
+
+/* RC-22 PLAYED THROUGH THE SCREENS 2026-12-24: what the card and the windows beside it said to a party of four */
+{
+  const { nextHuntOf } = await import('../src/shell/windows/away-iron.js');
+  const { heroTitle } = await import('../src/shell/hero-title.js');
+  const { daySpent } = await import('../src/session/trade-sections.js');
+  const { wornFor } = await import('../src/shell/windows/report-stage.js');
+  const { targetOf } = await import('../src/shell/goto.js');
+  const four = (ms) => ['Aldric', 'Rowan', 'Maela', 'Corin'].map((name, i) => ({ name, ms: ms[i], busy: '' }));
+  const even = nextHuntOf(four([12 * H, 12 * H, 12 * H, 12 * H])), one = nextHuntOf(four([12 * H, 5 * H, 12 * H, 12 * H]));
+  check('RC-22', !even.first && even.timeMs === 12 * H, 'the same time left on every hero: nobody is First to Return (' + JSON.stringify([even.first, even.timeMs]) + ')');
+  check('RC-22', one.first === 'Rowan' && one.timeMs === 5 * H, 'CONTROL: the one with less is');
+  /* the day's Work Time gone, stamina full: the main button is Hunts, never a job the server refuses */
+  const day = (left) => (a) => { const h = hero(a.slot, { reason: 'stamina', ms: 0 }), own = hero(a.slot, { reason: 'left', ms: a.slot ? 11 * H : 0 }), sec = { work_day: { cap_ms: 10 * H, today_ms: 10 * H - left, left_ms: left, premium: false }, trade_jobs: { active: true, job: null } };
+    return Object.assign(h, { read: (k) => sec[k] || own.read(k) }); };
+  const list = [line(0, 'Hale', {}), line(1, 'Yeva', {})], all = [day(0)(list[0]), day(0)(list[1])], work = [{ slot: 0, key: 'w0', work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }, { slot: 1, key: 'w1', work: 'town:job:j1', facts: { name: 'Yeva', job: 'x' } }];
+  const at = (heroes) => { const n = nextOf(work, (a) => heroes[a.slot]), l = leadOf(work[0], false, n); return [l.act, l.slot, l.label].join(); };
+  check('RC-22', at(all) === 'away-hunts,1,Choose Hunting Ground', 'no Work Time left: Hunts, on the hero who can hunt (' + at(all) + ')');
+  check('RC-22', at([day(6 * H)(list[0]), day(6 * H)(list[1])]) === 'away-go,,', 'CONTROL: Work Time left, a job (' + at([day(6 * H)(list[0]), day(6 * H)(list[1])]) + ')');
+  check('RC-22', daySpent(all[0], 0) && !daySpent(day(60000)(list[0]), 0) && !daySpent({ read: () => null }, 0), 'Work Time is gone under a minute, and never with no work day');
+  /* whose settings */
+  const cs = { slot: 0, read: (k) => (k === 'name' ? 'Aldric' : null), sections: { name: 'Aldric' } }, ctx = (n) => ({ character: cs, peers: () => Array(n).fill(cs) });
+  check('RC-22', heroTitle(ctx(4), 'Training') === 'Training · Aldric' && heroTitle(ctx(1), 'Training') === 'Training', 'a hero\'s own window names it, unless it is the only one (' + JSON.stringify([heroTitle(ctx(4), 'Training'), heroTitle(ctx(1), 'Training')]) + ')');
+  const piece = { id: 'p1', base: 'iron_platelegs', rarity: 'rare', traits: [] }, far = { slot: 1, read: () => null }, row = { slot: 'legs', worn: { id: 'bronze_platelegs', piece: null } };
+  check('RC-22', wornFor(far, piece, { row }) === 'bronze_platelegs' && wornFor(far, piece, { row: { slot: 'legs', worn: null } }) === null, 'a hero hunting off screen: the Hunt Report shows the legs its verdict read, and Empty only when bare');
+  check('RC-22', targetOf({ kind: 'house', tab: 'works' }).tab === 'works' && targetOf({ kind: 'house' }).tab === null, 'the Hall Works offer opens the House on Hall Works');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

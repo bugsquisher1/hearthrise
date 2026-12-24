@@ -4,7 +4,7 @@
 // The Rat King comes out of the Great Drain once a week when a clan's leader or officer calls him. Each member sends its own party when it suits
 // them; the hunt runs with the game closed. Every countered attack counts for the whole clan, and an attack countered often enough is BROKEN:
 // no party of that clan meets it again this week. When he falls, the pieces he leaves are claimed, and two who want one roll for it.
-// The server alone writes a point, a Broken attack, a roll or a piece (supabase/migrations/2455-clan-boss.sql, tests/clan-boss-db.mjs holds
+// The server alone writes a point, a Broken attack, a roll or a piece (supabase/migrations/2665-clan-boss.sql, tests/clan-boss-db.mjs holds
 // its rule row equal to this one).
 //
 // HIS ROOM is an event room on the Danger scale as the world boss's is (src/data/world-boss.js joins it to WORLD_BOSS_GROUNDS; danger.js

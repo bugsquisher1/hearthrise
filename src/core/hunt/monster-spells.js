@@ -294,6 +294,7 @@ export function castSpells(inst, sc) {
       continue;
     }
     /* A SILENCED caster (status-effects.js: Cold Palm's Silenced) starts nothing while it lasts; its waits run on, so it casts when it ends */
+    if (hasEffect(u, 'stuns')) continue;
     /* (an attack with a Counter ignores silence: Hush is no second way to stop one) */
     const hushed = hasEffect(u, 'silence');
     for (const id of list) {

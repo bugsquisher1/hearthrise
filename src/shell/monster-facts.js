@@ -65,9 +65,13 @@ export function homesOf(id) {
   return out.sort((a, b) => ((a.band || [0])[0] - (b.band || [0])[0]) || (a.name < b.name ? -1 : 1));
 }
 
+/* every creature with a home (homesOf), listed once: the Wiki and the Character window ask it of each monster there is */
+let MET = null;
+const met = () => (MET = MET || new Set(Object.values(OPEN_GROUNDS).flatMap((g) => [...residentsOf(g.hunt), ...bigPullOf(g.hunt)].map((r) => r.id))));
+
 /** Is `id` a monster a player can meet (it lives on an open ground)? The page shows no other. */
 export function isMet(id) {
-  return typeof id === 'string' && Object.prototype.hasOwnProperty.call(MONSTERS, id) && homesOf(id).length > 0;
+  return typeof id === 'string' && Object.prototype.hasOwnProperty.call(MONSTERS, id) && met().has(id);
 }
 
 /* What a dropped item is for: the windows that spend it (each a place a link opens), then the uses no window stands for

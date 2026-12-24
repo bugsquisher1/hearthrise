@@ -43,14 +43,19 @@ export function workDayOf(cs) {
 
 /**
  * TODAY'S TOWN WORK LEFT AT THE SERVER'S CLOCK `nowMs` (audit 2026-11-29b B-06): `work_day.left_ms` is as of the last settle, and a job
- * settles when it is collected, so for its whole run the line read the day untouched and then fell to nothing. While the server's pointer
- * is town work, the work the server will count from its own watermark (`state.accrued_to`) to now, held to the open job's end, is folded
- * onto the server's day by the engine's own rule (src/core/work-day.js foldWork). Display only: nothing gates on it, and the next
- * envelope's section replaces it. Off town work, or with no watermark, the server's left_ms as it stands. Null with no work day.
+ * settles when it ends, so the work it has done since is folded onto the server's day here by the engine's own rule (src/core/work-day.js
+ * foldWork). Display only: nothing gates on it, and the next envelope's section replaces it. No work running, the server's left_ms as it
+ * stands. Null with no work day.
  */
 export function workDayLeftAt(cs, nowMs) {
   const day = workDayAt(cs, nowMs);
   return day && day.leftMs;
+}
+
+/** IS TODAY'S WORK TIME GONE: under a minute of it left at the server's clock (every job is longer). False with no work day. Display only. */
+export function daySpent(cs, nowMs) {
+  const left = workDayLeftAt(cs, nowMs);
+  return left !== null && left < 60000;
 }
 
 /**
@@ -63,18 +68,20 @@ export function workDayAt(cs, nowMs) {
   const w = workStateOf(read(cs, 'work_day'));
   const turned = !!w && Number.isFinite(nowMs) && utcDayStart(nowMs) > w.todayMs;
   const spent = workedTo(cs, w, nowMs);
-  if (turned) return { capMs: w.baseMs, leftMs: spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : w.baseMs };
-  return { capMs: day.capMs, leftMs: spent ? spent.leftMs : day.leftMs };
+  /* a job that ended before midnight spent nothing of the day `nowMs` is in */
+  const left = spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : null;
+  return turned ? { capMs: w.baseMs, leftMs: left ?? w.baseMs } : { capMs: day.capMs, leftMs: left ?? day.leftMs };
 }
 
-/* The server's day with the work it will count from its watermark to `nowMs` folded on, or null with none running. */
+/* The server's day with the running work folded on, or null with none running. A JOB IS COUNTED FROM ITS OWN START to its end, the span its
+   settle charges (hr_trade_job_close), whatever the pointer says: a hero on a job stands `idle` with an old watermark (owner 2026-12-24: Work
+   Time stood still for a whole job). With no job, a town-work pointer counts from the server's watermark. */
 function workedTo(cs, w, nowMs) {
-  const st = read(cs, 'state');
-  const from = isObj(st) ? ms(st.accrued_to) : null;
-  if (!w || !isObj(st) || !isWorkKind(st.active_kind) || from === null || !Number.isFinite(nowMs) || nowMs <= from) return null;
-  const jobs = tradeJobsOf(cs);
-  const to = jobs && jobs.job ? Math.min(nowMs, Math.max(from, jobs.job.endsAt)) : nowMs;
-  return foldWork(w, from, to);
+  if (!w || !Number.isFinite(nowMs)) return null;
+  const job = openJobOf(cs), st = read(cs, 'state');
+  const from = job ? job.startedAt : isObj(st) && isWorkKind(st.active_kind) ? ms(st.accrued_to) : null;
+  if (from === null || nowMs <= from) return null;
+  return foldWork(w, from, job ? Math.min(nowMs, Math.max(from, job.endsAt)) : nowMs);
 }
 
 /** The hero's kit-trade jobs as the server holds them, or null (the switch is off, or a server without the job slice: the pane hides). */

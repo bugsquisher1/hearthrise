@@ -40,11 +40,11 @@ function awayOf(cs, nowMs, page) {
 export function visitOf(body) {
   if (!body || body.ok !== true) return null;
   const nowMs = Date.parse(String(body.now)), cs = { read: (k) => body[k], serverNow: () => nowMs };
-  const s = staminaOf(cs), a = assignmentOf(cs), job = a.kind === 'busy' ? openJobOf(cs) : null, h = huntOf(cs);
+  const s = staminaOf(cs), a = assignmentOf(cs), out = a.kind === 'hunting' || a.kind === 'training', job = a.kind === 'busy' ? openJobOf(cs) : null, h = huntOf(cs);
   return {
-    stamina: s && s.capMs ? { ms: s.shownMs, capMs: s.capMs, rests: a.kind !== 'hunting' } : null,
+    stamina: s && s.capMs ? { ms: s.shownMs, capMs: s.capMs, rests: !out } : null,
     doing: { kind: a.kind, where: a.where, text: a.text, job: job ? { name: job.name, leftMs: Number.isFinite(nowMs) ? Math.max(0, job.endsAt - nowMs) : null } : null },
-    ended: h && h.ended && a.kind !== 'hunting' && Number.isFinite(h.endedAtMs) && Number.isFinite(nowMs) && nowMs > h.endedAtMs ? { reason: h.endReason, agoMs: nowMs - h.endedAtMs } : null,
+    ended: h && h.ended && !out && Number.isFinite(h.endedAtMs) && Number.isFinite(nowMs) && nowMs > h.endedAtMs ? { reason: h.endReason, agoMs: nowMs - h.endedAtMs } : null,
     away: awayOf(cs, nowMs, sanitizeResidueField('awaySeen', (body.client_state || {}).awaySeen)),
   };
 }

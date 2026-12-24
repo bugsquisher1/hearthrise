@@ -145,6 +145,10 @@ export function tendLine(r, why) {
   const by = new Map();
   for (const h of b.harvested || []) by.set(h.produce, (by.get(h.produce) || 0) + h.qty);
   if (by.size) s.push(t('farm.tended_harvest', { items: listWords([...by].map(([id, q]) => whole(q) + ' ' + itemNameFor(id, q)), 4) }));
+  /* what a full bag sent to Storage is named, for the rest is in the bag */
+  const kept = new Map();
+  for (const h of b.harvested || []) for (const [id, q] of Object.entries(h.stored || {})) kept.set(id, (kept.get(id) || 0) + q);
+  if (kept.size) s.push(t('farm.tended_stored', { items: listWords([...kept].map(([id, q]) => whole(q) + ' ' + itemNameFor(id, q)), 4) }));
   if ((b.planted || []).length) s.push(t('farm.tended_planted', { count: b.planted.length }));
   if ((b.watered || []).length) s.push(t('farm.tended_watered', { count: b.watered.length }));
   if (b.xp > 0) s.push(t('farm.tended_xp', { xp: whole(b.xp) }));

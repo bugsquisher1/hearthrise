@@ -2840,6 +2840,13 @@ jobs:
         run: |
           node tests/boot-path-heavy.mjs
           node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest
+      # tests/brand-art.mjs
+      - name: The logo - its files, its sizes, and no page left on the old shield
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/brand-art.mjs
+          node tools/mutant-gate.mjs node tests/brand-art.mjs --mutate
       # tests/button-system.mjs
       - name: Presentation floor - one button system
         if: ${{ !cancelled() }}

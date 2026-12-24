@@ -14,10 +14,10 @@
   padding: 2rem 1.5rem;
   text-align: center;
 }
-.notice-crest {
-  width: 96px;
+.notice-crest {   /* the logo: pixel art of 90 px, drawn at whole times its size */
+  width: 90px;
   height: auto;
-  image-rendering: auto;
+  image-rendering: pixelated;
 }
 .notice h1 {
   margin: 1rem 0 0.5rem;
@@ -80,7 +80,7 @@
   gap: 3rem;
   text-align: left;
 }
-.front .notice-crest { width: 112px; filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--gold) 30%, transparent)); }
+.front .notice-crest { width: 180px; }
 .front h1 {
   margin: 0.75rem 0 0.75rem;
   font-size: var(--t-front);
@@ -179,8 +179,7 @@
 }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .notice { padding: 1rem; }
-  .notice-crest { width: 64px; }
-  .front .notice-crest { width: 72px; }
+  .front .notice-crest { width: 90px; }
   .front h1 { font-size: var(--t-h1); }
 }
 

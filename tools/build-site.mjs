@@ -129,6 +129,7 @@ export const PUBLISH = Object.freeze([
   'assets/brand/hearthrise-crest.png',                       // the loading shell, the sign-in screens, the notice
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
   'assets/brand/hearthrise-icon.png',                        // the tab icon (64 px; SITE-13)
+  'assets/brand/hearthrise-icon-16.png',                     // the same at 16 px, drawn for that size
   'assets/brand/share-hunt.jpg',                             // the link preview: the game as it is, 1200x630 (index.html og:image)
   'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
   'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
@@ -328,7 +329,7 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
     for (const m of html.matchAll(/\bcontent\s*=\s*"https?:\/\/([^/"]+)\/([^"]+)"/g)) if (hosts.includes(m[1])) need('SITE-1', 'tag', local(m[2], ''), page);
     for (const m of html.matchAll(/<link\b[^>]*\brel\s*=\s*"[^"]*\bicon\b[^"]*"[^>]*>/g)) {
       const icon = local((/\bhref\s*=\s*"([^"]*)"/.exec(m[0]) || [])[1], ''), n = icon ? site.files.get(icon) : 0;
-      if (n > ICON_MAX_BYTES) problems.push('SITE-13 ' + page + ' takes ' + icon + ' for its tab icon: ' + Math.round(n / 1024) + ' KB on every cold load, over ' + ICON_MAX_BYTES / 1024 + ' KB (node tools/brand-process.mjs --icon draws the small one).');
+      if (n > ICON_MAX_BYTES) problems.push('SITE-13 ' + page + ' takes ' + icon + ' for its tab icon: ' + Math.round(n / 1024) + ' KB on every cold load, over ' + ICON_MAX_BYTES / 1024 + ' KB.');
     }
   }
   for (const file of all.filter((f) => f.endsWith('.css'))) {

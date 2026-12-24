@@ -30,10 +30,10 @@ const FIELD = {
   confirm: '<label class="auth-field"><span>' + say('Type it again') + '</span><input name="confirm" type="password" autocomplete="new-password" minlength="' + PASSWORD_MIN_LENGTH + '" required></label>',
 };
 
-/** The crest and the name over every account screen (painted art at its own 1:1 or exactly 1:2, never between), and under them the
+/** The crest and the name over every account screen (pixel art of 90 px drawn at a whole 4 or 2 times, never between), and under them the
     language switch (its press is src/platform/language.js's: the pick kept, the page reloaded in it). */
 const TONGUES = '<p class="auth-lang">' + LANGUAGES.map((l) => '<button type="button" class="auth-link" lang="' + l.value + '" data-lang="' + l.value + '" aria-pressed="' + (l.value === pageLang()) + '">' + l.label + '</button>').join('') + '</p>';
-export const AUTH_BRAND = '<header class="auth-brand"><img class="auth-crest" src="assets/brand/hearthrise-crest.png?v=' + BUILD.cache + '" alt="" width="311" height="384">'
+export const AUTH_BRAND = '<header class="auth-brand"><img class="auth-crest" src="assets/brand/hearthrise-crest.png?v=' + BUILD.cache + '" alt="" width="360" height="360">'
   + '<p class="auth-name">Hearthrise</p>'
   + TONGUES + '</header>';
 

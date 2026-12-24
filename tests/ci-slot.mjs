@@ -10,10 +10,11 @@
 //
 //   SLOT-1  what one step writes, no other step and not the checkout ever sees
 //   SLOT-2  a step's own exit code is the script's, for a green and for a red
-//   SLOT-3  never more than HR_SLOTS steps work at once, and that many do
+//   SLOT-3  as many steps work at once as the job says, never more
 //   SLOT-4  no copy of the tree: exit 97 and the step never ran
 //   SLOT-5  a red step's picture is copied back for the upload, its other writes are not
 //   SLOT-6  the database cache is one for all: what a step stores there, the next one finds
+//   SLOT-7  a file a step keeps in the temp folder is its own (guards name theirs, hr-ground-advice-world.json)
 //
 // Linux only (mount namespaces, as on GitHub's runners); elsewhere it says so and judges nothing. --mutate plants a fault in the script
 // per rule. Exit: 0 green · 1 red or escaped · 2 harness.
@@ -38,9 +39,9 @@ async function judge(script) {
   const step = (body, env = {}) => new Promise((done) => {
     const file = join(dir, `step-${++n}.sh`);
     writeFileSync(file, body);
-    const p = spawn('bash', [join(dir, 'ci-slot.sh'), file], {
+    const p = spawn('bash', [join(dir, 'ci-slot.sh'), file, '2'], {
       cwd: ws, stdio: 'ignore', timeout: 30000,
-      env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_WORKSPACE: ws, RUNNER_TEMP: temp, HR_SLOTS: '2', SEEN: seen, ...env },
+      env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_WORKSPACE: ws, RUNNER_TEMP: temp, SEEN: seen, ...env },
     });
     p.on('close', (code) => done(code));
   });
@@ -69,6 +70,10 @@ async function judge(script) {
   await step('cat tests/.pglite-cache/k > "$SEEN/cache"');
   if (said('cache') !== 'kept') fails.push('SLOT-6 the next step did not find what one stored in the cache');
 
+  await step('echo mine > "${TMPDIR:-/tmp}/hr-ci-slot-probe"');
+  await step('[ ! -e "${TMPDIR:-/tmp}/hr-ci-slot-probe" ] && touch "$SEEN/own-temp"; rm -f /tmp/hr-ci-slot-probe');
+  if (said('own-temp') === null) fails.push('SLOT-7 a step read what another kept in the temp folder');
+
   /* a machine that refuses the overlay: a `mount` first on the path that says no to it */
   writeFileSync(join(bin, 'mount'), '#!/bin/sh\ncase "$*" in *overlay*) exit 32;; esac\nexec /bin/mount "$@"\n', { mode: 0o755 });
   const refused = await step('touch "$SEEN/ran"', { PATH: bin + ':' + process.env.PATH });
@@ -80,10 +85,11 @@ const MUTANTS = [
   ['the overlay left out (every step in the shared tree)', 'SLOT-1', /^ {2}mount -t overlay .*$/m, '  :'],
   ['a red step reported green', 'SLOT-2', /^exit "\$rc"$/m, 'exit 0'],
   ['no limit on how many work at once', 'SLOT-3', 'if flock -n "$slot"; then break 2; fi', 'break 2'],
-  ['one slot, whatever the job asks', 'SLOT-3', 'seq "${HR_SLOTS:-3}"', 'seq 1'],
+  ['one slot, whatever the job asks', 'SLOT-3', 'seq "$slots"', 'seq 1'],
   ['a refused mount goes on in the shared tree', 'SLOT-4', 'set -euo pipefail', 'set -uo pipefail'],
   ['a red step\'s pictures dropped', 'SLOT-5', "-name '*.png'", "-name '*.none'"],
   ['every write of a red step copied back', 'SLOT-5', /\\\( -name '\*\.png' -o -name '\*\.log' \\\)/, ''],
+  ['one temp folder for every step', 'SLOT-7', /^ {2}export TMPDIR=.*$/m, '  :'],
   ['a cache of its own for each step', 'SLOT-6', /^ {2}mount --bind "\$HR_SLOT_DIR\/cache" .*$/m, '  :'],
 ];
 
@@ -92,7 +98,7 @@ if (process.getuid() !== 0 && spawnSync('sudo', ['-n', 'true']).status !== 0) { 
 const clean = await judge(REAL);
 for (const f of clean) console.log('  ✗ ' + f);
 if (clean.length) { console.log('ci-slot: RED'); process.exit(1); }
-if (!process.argv.includes('--mutate')) { console.log('ci-slot: green (own copy, own exit code, two at a time, no copy no run, pictures back, one cache)'); process.exit(0); }
+if (!process.argv.includes('--mutate')) { console.log('ci-slot: green (own copy, own exit code, two at a time, no copy no run, pictures back, one cache, own temp folder)'); process.exit(0); }
 let escaped = 0;
 const plants = MUTANTS.map(([name, rule, from, to]) => {
   const text = REAL.replace(from, () => to);

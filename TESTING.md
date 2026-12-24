@@ -23,6 +23,26 @@ The in-browser suite (`src/features/smoke-test.js`, `Ctrl+Shift+T`) was deleted 
 
 ---
 
+## Run tests in the cloud, not on Tyler's PC
+
+Tyler plays and streams on that PC. Anything longer than a minute or two goes to GitHub (free, this repository is public).
+
+| You want | Do this | Costs |
+|---|---|---|
+| The tests your branch touches | Commit and push, then `gh workflow run lane-tests.yml --ref <branch>` | 1 machine |
+| One or a few tests, proofs included | `gh workflow run lane-tests.yml --ref <branch> -f tests="tests/party-ui.mjs, tests/party-ui.mjs --mutate"` | 1 machine |
+| Everything a release would run for your change | `node tools/guards-for.local.mjs --remote` | about 60 machines, once, when the branch is ready |
+
+- **From a cloud thread**, where `gh workflow run` is refused: `gh api -X POST repos/bugsquisher1/hearthrise/actions/workflows/lane-tests.yml/dispatches -f ref=<branch> -f 'inputs[tests]=tests/party-ui.mjs'`.
+- **Read the answer:** `gh run view <id> --log-failed`, or `gh api repos/bugsquisher1/hearthrise/actions/runs/<id>/jobs`. End your turn while it runs; never sleep in a loop for it.
+- **Not on `main` yet?** GitHub starts a workflow by hand only once its file is on `main`.
+- **A cloud thread can also run them itself:** `npm ci`, then `HR_CHROME=/opt/pw-browsers/chromium node tests/<name>.mjs`, one page test at a time.
+- **Still on the PC:** applies, deploys, the play gate, and anything that needs its token.
+- **The account runs about 40 machines at once.** A release goes first, so look before a wide run: `gh run list --limit 10`. Never cancel another thread's run, and never start a bare `smoke.yml` on your branch: that is the full sweep.
+- **A new guard** registers itself with its `// ci-step:` header and `node tests/ci-shape.mjs --write`. Most jobs run three guards side by side, each in its own copy of the tree (`tools/ci-slot.sh`), so a guard may plant faults in files but may not rely on a fixed port, a fixed path outside the tree, or what another guard left behind.
+
+---
+
 ## When a test fails
 
 1. **Read the failure reason** — the ✗ line names the assertion that broke.

@@ -47,7 +47,7 @@ jobs:
       - name: Shared test database
         uses: ./.github/actions/db-cache
 
-      # Named tests: each in a copy of the checkout of its own (tools/ci-slot.sh), three at a time, its output printed when it ends.
+      # Named tests: each in a copy of the checkout of its own (tools/ci-slot.sh), two at a time, its output printed when it ends.
       - name: The tests
         run: |
           if [ -z "${TESTS//[[:space:],]/}" ]; then
@@ -60,7 +60,7 @@ jobs:
             [ -n "$t" ] || continue
             [[ "$t" =~ ^(tests|tools)/[A-Za-z0-9_./\ =:,-]+$ ]] || { echo "not a test: $t"; exit 2; }
             n=${#names[@]}; names+=("$t"); echo "node $t" > "$work/$n.sh"
-            GITHUB_ACTIONS= bash tools/ci-slot.sh "$work/$n.sh" > "$work/$n.log" 2>&1 & pids+=($!)
+            GITHUB_ACTIONS= bash tools/ci-slot.sh "$work/$n.sh" 2 > "$work/$n.log" 2>&1 & pids+=($!)
           done < <(echo "$TESTS" | sed 's/^ *node //' | sed 's/, */\n/g')
           red=0
           for n in "${!names[@]}"; do

@@ -5,14 +5,14 @@
 //   node tests/hud-reachable.mjs                 the rules
 //   node tests/hud-reachable.mjs --mutate        every planted defect must turn a named rule RED (each runs only the blocks of the rule its name ends on)
 //   node tests/hud-reachable.mjs --mutate --only <words>   only the mutants whose name holds <words>
-//   node tests/hud-reachable.mjs --mutate --shard=K/N      every Nth mutant from the Kth (smoke.yml's in-page-40 and in-page-57)
+//   node tests/hud-reachable.mjs --mutate --shard=K/N      every Nth mutant from the Kth (smoke.yml's in-page-46 and in-page-54)
 //   node tests/hud-reachable.mjs --shots <dir>   also write a screenshot per size, solo and in a party of 4
 //
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
-// ci-step: in-page-40 | HUD in reach (play.html)
+// ci-step: in-page-46 | HUD in reach (play.html)
 // ci-run: node tests/hud-reachable.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2
-// ci-step: in-page-57 | HUD in reach, mutants shard 2 of 2 (play.html)
+// ci-step: in-page-54 | HUD in reach, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=2/2
 //
 // mutant-anchors: src/shell/shell.js src/shell/hud-room.js src/shell/hud.js src/shell/window-manager.js src/shell/away-recap.js src/shell/alerts.js src/styles/hunt.css src/styles/app.css src/shell/widgets/alerts.js src/shell/windows/away.js src/styles/summary.css src/data/shell-windows.js src/styles/windows.css src/world/core/camera.js

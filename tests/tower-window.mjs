@@ -12,7 +12,7 @@
 // ci-step: in-page-61 | Tower window, the rules and mutants shard 1 of 2 (play.html)
 // ci-run: node tests/tower-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2
-// ci-step: in-page-61 | Tower window, mutants shard 2 of 2 (play.html)
+// ci-step: in-page-62 | Tower window, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=2/2
 //
 // mutant-anchors: src/data/text/tower.js src/styles/shell.css src/shell/windows/tower.js src/shell/windows/tower-chest.js src/shell/tower-stage.js src/shell/tower-words.js src/shell/tower-end-card.js src/shell/windows/hunt-summary.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/havora/index.js src/session/character-sections.js src/shell/widgets/tower-bar.js src/hunt-view/summary-recorder.js src/data/shell-windows.js src/shell/back-in-town.js src/shell/windows/inventory/state.js src/shell/windows/inventory/actions.js src/shell/item-lore.js src/session/gate-sections.js src/shell/launcher-menu.js src/shell/launcher.js src/styles/tower.css

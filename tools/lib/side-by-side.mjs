@@ -1,7 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/lib/side-by-side.mjs — THE JOBS OF smoke.yml THAT RUN THEIR GUARDS SEVERAL AT A TIME (2026-12-24).
 //
-// A runner has 4 cores and a guard keeps about one of them busy. A job says it runs side by side with two lines of its own:
+// A runner has 4 cores and a guard keeps about one of them busy, a page guard with its Chromium two. A job says it runs side by side
+// with these lines, and a page job says two at a time (`{0} 2`; three is what the rest run):
 //
 //     defaults:
 //       run:
@@ -17,15 +18,16 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SLOT_SHELL = 'bash tools/ci-slot.sh {0}';
+const AT_ONCE = /^ {8}shell: bash tools\/ci-slot\.sh \{0\}(?: [2-4])?$/;
 export const WAIT_STEP = ['      - name: Every guard above has ended', '        wait-all:'];
 export const BACKGROUND = '        background: true';
 const PLAIN_SHELL = '        shell: bash';
-const DEFAULTS = ['    defaults:', '      run:', `        shell: ${SLOT_SHELL}`];
+const DEFAULTS = ['    defaults:', '      run:'];
 const SETUP = /tests\/pglite-template\.mjs/;
 const GUARD = /(?:^|\s)(?:node (?:tests|tools)\/|bash [\w./-]+\.sh)/;
 
 /** Does this job's block (its lines) run side by side? */
-export const isSlotted = (lines) => lines.some((l, i) => l === DEFAULTS[0] && lines[i + 1] === DEFAULTS[1] && lines[i + 2] === DEFAULTS[2]);
+export const isSlotted = (lines) => lines.some((l, i) => l === DEFAULTS[0] && lines[i + 1] === DEFAULTS[1] && AT_ONCE.test(lines[i + 2] || ''));
 
 const code = (step) => step.filter((l) => !/^\s*#/.test(l));
 const runs = (step) => code(step).some((l) => /^(?: {8}|      - )run:/.test(l));
@@ -59,19 +61,6 @@ function writeJob(lines) {
     out[last] = [...s.slice(0, end), ...WAIT_STEP, ...s.slice(end)];
   }
   return [...head, ...lead, ...out.flat()];
-}
-
-/** The ids of the jobs that run side by side. */
-export function slottedJobs(text) {
-  const out = new Set(); let id = null; let block = [];
-  const close = () => { if (id && isSlotted(block)) out.add(id); };
-  for (const l of text.split('\n')) {
-    const m = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(l);
-    if (m) { close(); id = m[1]; block = []; }
-    block.push(l);
-  }
-  close();
-  return out;
 }
 
 /** The text without a background or wait line: what a region is placed in, and what sideBySide writes over. */

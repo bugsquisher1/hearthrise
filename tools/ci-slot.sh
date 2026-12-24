@@ -1,27 +1,31 @@
 #!/usr/bin/env bash
-# tools/ci-slot.sh <script> - THE SHELL OF A JOB THAT RUNS ITS GUARDS SIDE BY SIDE (smoke.yml `defaults: run: shell:`).
+# tools/ci-slot.sh <script> [N] - THE SHELL OF A JOB THAT RUNS ITS GUARDS SIDE BY SIDE (smoke.yml `defaults: run: shell:`).
 #
 # WHY (2026-12-24). A GitHub runner has 4 cores and a guard keeps about one busy, so a job that ran its guards one after another left
 # three idle: the sweep was 2,800 machine-minutes on 40 machines. The guard steps of such a job carry `background: true`; GitHub starts
-# up to 10 of them at once, and this lets HR_SLOTS of them work at a time (default 3), each in a copy of the checkout of its own.
+# up to 10 of them at once, and this lets N of them work at a time (default 3; 2 where they are page guards, whose Chromium takes a
+# second core: three of those ran at 0.46 of their pace, 51528387135), each in a copy of the checkout of its own.
 #
 # A COPY EACH. Many guards plant a fault in a file of the tree and put it back. The step gets its own mount namespace with an overlay on
-# the checkout: it reads the same files at the same path, and what it writes is its alone, so no guard can read another's plant. Only
+# the checkout: it reads the same files at the same path, and what it writes is its alone, so no guard can read another's plant. It
+# has a temp folder of its own too (TMPDIR), for the guards that keep a file under a fixed name there. Only
 # tests/.pglite-cache is shared, whose writes are renamed into place (tests/pglite-template.mjs). A red step's pictures and logs are
 # copied back for the job's upload.
 #
 # FAILS CLOSED: a slot or a mount that cannot be had is exit 97 before the guard starts, never a run in the shared tree.
 set -euo pipefail
 script=$(realpath "$1")
+slots=${2:-3}
 ws=${GITHUB_WORKSPACE:-$PWD}
 tmp=${RUNNER_TEMP:-/tmp}
 if [ "${HR_SLOT_INNER:-}" = 1 ]; then
   # inside the namespace, as root: the cache aside, the overlay over the checkout, the cache back, then the step as the runner's user
-  mkdir -p "$HR_SLOT_DIR"/{up,work,cache}
+  mkdir -p "$HR_SLOT_DIR"/{up,work,cache,tmp}
   mount --bind "$ws/tests/.pglite-cache" "$HR_SLOT_DIR/cache"
   mount -t overlay overlay -o "lowerdir=$ws,upperdir=$HR_SLOT_DIR/up,workdir=$HR_SLOT_DIR/work" "$ws"
   mount --bind "$HR_SLOT_DIR/cache" "$ws/tests/.pglite-cache"
-  chown "$HR_SLOT_UID:$HR_SLOT_GID" "$HR_SLOT_DIR/up"
+  chown "$HR_SLOT_UID:$HR_SLOT_GID" "$HR_SLOT_DIR/up" "$HR_SLOT_DIR/tmp"
+  export TMPDIR=$HR_SLOT_DIR/tmp
   touch "$HR_SLOT_DIR/isolated"
   cd "$ws"
   uid=$HR_SLOT_UID gid=$HR_SLOT_GID
@@ -32,7 +36,7 @@ fi
 
 mkdir -p "$tmp/hr-slots" "$ws/tests/.pglite-cache"
 while :; do
-  for i in $(seq "${HR_SLOTS:-3}"); do
+  for i in $(seq "$slots"); do
     exec {slot}>"$tmp/hr-slots/$i"
     if flock -n "$slot"; then break 2; fi
     exec {slot}>&-

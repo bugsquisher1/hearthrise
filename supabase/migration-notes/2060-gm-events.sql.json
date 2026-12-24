@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/event-controller, 2026-12-24; Tyler's ask of 2026-12-24 for an event controller on the GM account): hr_gm_events (server-only, never deleted) and three Game Master calls that schedule, check, stop and move a live event. Restates hr_live_xp_windows, hr_live_events_view and hr_live_events_announce (1043) and hr_live_find_windows (1583) so those events are paid, listed and said. No event is made by the apply, no switch moves. ON THE PRE-EA SECURITY LIST. EDGE-ORDER: either (no engine change). Apply after 1915. Undo: stop every page event, restate the four bodies from 1043 and 1583, drop the trigger on hr_live_events, the functions and the table."
+}

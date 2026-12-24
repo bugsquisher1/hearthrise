@@ -99,6 +99,7 @@ export function catalogueOf(D) {
     const e = D.E[id], at = 'gen-live-events: event ' + id;
     const t = D.T[e.type];
     if (!ID.test(id) || !t) throw new Error(at + ': an id not [a-z0-9_] or no such type ' + e.type);
+    if (id.startsWith('gm_')) throw new Error(at + ': gm_ ids are the Events page\'s own (2060-gm-events.sql)');
     /* THE SIZE: a number in the type's range; or 'fire', an XP row the server sizes from the Hearthrise's fire at the lighting (it
        stores the type's floor); or nothing at all on a type with no dial, whose row must name its boss. */
     let pm, sizedBy = null, boss = null;

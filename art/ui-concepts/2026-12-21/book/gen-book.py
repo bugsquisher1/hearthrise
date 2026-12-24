@@ -48,7 +48,9 @@ HAB = {'mill_cellar': 'mill:support_post,wasp_nest,sack_stack,barrel_broken', 'm
   'muster_barrows': 'muster:mu_barrow_mound_b,mu_pike_rack,mu_grave_marker_helm,mu_drum_fallen', 'pyre_field': 'pyre:pf_burnt_stakes,pf_scorched_banner,pf_urn_spilled,pf_ash_mound', 'krells_hold': 'hold:kh_armor_stand,kh_shield_stack,kh_kit_chest,kh_arrow_bundles',
   'ash_gardens': 'gardens:ag_sowing_chapel,ag_trellis,ag_thorn_clump,ag_broken_urn', 'the_tanyards': 'tanyards:*', 'lime_kilns': 'kilns:lk_draw_kiln,lk_quench_barrel,lk_chalk_stack,lk_lime_sacks', 'sallow_moss': 'moss:sm_drowned_stone,sm_bog_oak,sm_cotton_tufts,sm_sunk_helmet',
   'charwood': 'char:cw_great_clamp,cw_black_stump,cw_turf_pile,cw_burned_log', 'cobalt_delvings': 'delving:cd_kobold_shrine,cd_pit_prop,cd_blue_caps,cd_ore_tub', 'gallowgate': 'gallows:gg_gibbet_row,gg_lantern_post,gg_open_grave,gg_crow_perch',
-  'quickthorn_maze': 'homes:hm_rose_arch,hm_topiary,hm_garden_urn,hm_stone_bench', 'greenfire_smelter': 'smelter:gs_furnace,gs_copper_crane,../warren/cw_copper_pots,../warren/cw_slag_heap'}
+  'quickthorn_maze': 'homes:hm_rose_arch,hm_topiary,hm_garden_urn,hm_stone_bench', 'greenfire_smelter': 'smelter:gs_furnace,gs_copper_crane,../warren/cw_copper_pots,../warren/cw_slag_heap',
+  'hobbs_fell': 'fell:fell_sawpit,fell_log_flume,fell_log_stack,fell_wood_cart', 'the_saltings': 'saltings:salt_boiling_shed,salt_brine_well,salt_cone,salt_drying_rack',
+  'carters_rest': 'morrow:cr_brew_copper,mh_inn_sign,mh_kegs,cr_horse_trough', 'ox_road': 'morrow:mh_yoked_dead,mh_ore_wagon_tipped,ox_spare_wheel,ox_mile_stone', 'wyvern_roost': 'roost:wr_ledge_nest,wr_dead_shrub,wr_bone_pile,wr_eggshells'}
 hab, strip, hx = {}, [], 0
 for gid, spec in HAB.items():
     kit, ns = spec.split(':'); ns = ns.split(',')

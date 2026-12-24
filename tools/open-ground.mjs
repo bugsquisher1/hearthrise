@@ -32,6 +32,8 @@ const MIG = join(ROOT, 'supabase', 'migrations'), NOTES = join(ROOT, 'supabase',
 /* each waiting ground's cache, name and line, its creatures' Slayer titles, and the Bestiary's field note on each (`notes`, lore only: no number, drop
    or rule), in the three languages (read by tests/read-receipts.mjs's readers
    with the ground). They wait here because tests/lang-pack.mjs refuses a translation nothing asks for, and a closed ground asks for none.
+   chart: its region, spot and drawing on the Hunts map (hunt-chart.js: x, y in chart units, its rectangle in places.png), and light: its two lights in
+   the Depth pictures (the drawing's own, art/ui-concepts/2026-12-21/hunts-refined/scenes.js). losesGold: its far-gold lines, once measured.
    deadPairs: the Very Rare pairs its Traits make that no one hero can use both halves of (12-targets 8.14 ruling 3: under a fifth of their best on
    every hero measured, 176 hunts, 2026-12-23), kept from dropping once both Traits' grounds are open */
 export const OPENINGS = Object.freeze({
@@ -70,7 +72,8 @@ export const OPENINGS = Object.freeze({
       crucible: ['A pot of melted copper that learned to walk on its three legs. It never learned to stop spilling.', 'Um pote de cobre derretido que aprendeu a andar nas três pernas. Só não aprendeu a parar de derramar.', 'Garniec roztopionej miedzi, który nauczył się chodzić na trzech nogach. Rozlewać nie przestał.'],
       the_old_furnace: ['The first furnace the goblins built. They never let the fire go out, so it was still lit when it walked off.', 'A primeira fornalha que os goblins construíram. Nunca deixaram o fogo apagar, então ela saiu andando ainda acesa.', 'Pierwszy piec, jaki zbudowały gobliny. Nigdy nie dały mu zgasnąć, więc gdy odszedł, wciąż się palił.'],
     } },
-  hobbs_fell: { en: ['Hobb\'s Pay Chest', 'Hobb pays his cutters out of it. He hasn\'t paid them in a while'],
+  hobbs_fell: { chart: ['barrow_march', 48, 196, [56, 55, 54, 52]], light: [0xb0702a, 0xffa03a],
+    en: ['Hobb\'s Pay Chest', 'Hobb pays his cutters out of it. He hasn\'t paid them in a while'],
     'pt-BR': ['Baú de Pagamento do Hobb', 'É daqui que o Hobb paga os lenhadores. Faz tempo que ninguém recebe'],
     'pl-PL': ['Skrzynia Hobba na Wypłaty', 'Z niej Hobb płaci drwalom. Dawno nikt nie dostał wypłaty'],
     titles: [
@@ -87,7 +90,8 @@ export const OPENINGS = Object.freeze({
       ogre_hurler: ['Stands on top of the log stack and throws the stack at you. Sooner or later he runs out of stack.', 'Sobe na pilha de toras e joga a pilha em você. Uma hora a pilha acaba.', 'Staje na stosie kłód i rzuca w ciebie stosem. Prędzej czy później stos się kończy.'],
       foreman_hobb: ['Krell pays him in salt, and he pays his crew in promises. The saw is his, and nobody borrows it.', 'Krell paga a ele em sal, e ele paga à turma em promessas. A serra é dele, e ninguém pega emprestada.', 'Krell płaci mu solą, a on swoim drwalom obietnicami. Piła jest jego i nikt jej nie pożycza.'],
     } },
-  the_saltings: { en: ['Barrel of Packing Salt', 'Somebody packed their valuables in salt, the way people pack fish'],
+  the_saltings: { chart: ['barrow_march', 420, 198, [336, 110, 53, 38]], light: [0x7ab8d0, 0xff9a4a],
+    en: ['Barrel of Packing Salt', 'Somebody packed their valuables in salt, the way people pack fish'],
     'pt-BR': ['Barril de Sal Grosso', 'Alguém guardou no sal tudo o que tinha de valor, como se faz com peixe'],
     'pl-PL': ['Beczka Soli', 'Ktoś zasypał solą swoje kosztowności, tak jak soli się ryby'],
     titles: [
@@ -104,7 +108,8 @@ export const OPENINGS = Object.freeze({
       salt_boiler: ['Scalded so often that he doesn’t notice anymore. He keeps raking, because the pan has to be dry by morning.', 'Já se queimou tantas vezes que nem percebe mais. Continua passando o rodo, porque o tacho tem que secar até de manhã.', 'Poparzył się tyle razy, że już tego nie czuje. Dalej zgarnia sól, bo do rana panew ma być sucha.'],
       pan_priest_ancel: ['Says the spirits work harder than the men ever did. The men heard him say it.', 'Diz que os espíritos trabalham mais do que os homens já trabalharam. Os homens ouviram.', 'Mówi, że duchy pracują ciężej, niż ludzie kiedykolwiek pracowali. Ludzie to słyszeli.'],
     } },
-  ox_road: { en: ['Teamster\'s Lockbox', 'The driver still has the key in his hand'],
+  ox_road: { chart: ['morrow_hills', 232, 296, [112, 110, 53, 42]], light: [0xa8603a, 0xff7a3a],
+    en: ['Teamster\'s Lockbox', 'The driver still has the key in his hand'],
     'pt-BR': ['Cofre do Carreteiro', 'O carreteiro ainda está com a chave na mão'],
     'pl-PL': ['Kasetka Woźnicy', 'Woźnica wciąż ściska w dłoni klucz'],
     titles: [
@@ -121,7 +126,8 @@ export const OPENINGS = Object.freeze({
       drover: ['Walks the dead teams up the road. When one falls over, he swears at it until it gets up.', 'Leva os bois mortos estrada acima. Quando um cai, ele xinga até o bicho levantar.', 'Prowadzi martwe zaprzęgi pod górę. Kiedy któryś padnie, klnie na niego, aż wstanie.'],
       wagonmaster: ['Still on the box of the lead wagon, holding the waybill. He wants a signature.', 'Continua sentado na primeira carroça, com a guia de carga na mão. Quer uma assinatura.', 'Wciąż siedzi na pierwszym wozie i trzyma list przewozowy. Chce podpisu.'],
     } },
-  carters_rest: { en: ['Innkeeper\'s Mead Barrel', 'The trolls drank the mead and left everything else'],
+  carters_rest: { chart: ['morrow_hills', 92, 326, [112, 0, 52, 44]], light: [0xc08a3a, 0xffb85a],
+    en: ['Innkeeper\'s Mead Barrel', 'The trolls drank the mead and left everything else'],
     'pt-BR': ['Barril de Hidromel do Estalajadeiro', 'Os trolls beberam o hidromel e deixaram todo o resto'],
     'pl-PL': ['Beczka Miodu Karczmarza', 'Trolle wypiły miód, a całą resztę zostawiły'],
     titles: [
@@ -138,7 +144,8 @@ export const OPENINGS = Object.freeze({
       troll_brewer: ['Kept the inn’s kettles going after everyone ran. She doesn’t like customers.', 'Manteve os caldeirões da estalagem no fogo depois que todo mundo fugiu. Não gosta de clientes.', 'Pilnuje kotłów w karczmie, odkąd wszyscy uciekli. Nie lubi klientów.'],
       the_landlord: ['The biggest troll got the apron. He sits on the cellar door and tells everybody the inn is full.', 'O maior dos trolls ficou com o avental. Senta em cima da porta da adega e diz que a estalagem está cheia.', 'Największy troll dostał fartuch. Siedzi na klapie do piwnicy i mówi wszystkim, że nie ma miejsc.'],
     } },
-  wyvern_roost: { en: ['Courier\'s Mailbag', 'A wyvern carried it up here, and the courier with it'],
+  wyvern_roost: { chart: ['morrow_hills', 330, 170, [224, 165, 38, 51]], light: [0x7a9a5a, 0xff8a4a],
+    en: ['Courier\'s Mailbag', 'A wyvern carried it up here, and the courier with it'],
     'pt-BR': ['Malote do Mensageiro', 'Uma wyvern trouxe o malote até aqui, junto com o mensageiro'],
     'pl-PL': ['Torba Kuriera', 'Wiwerna przyniosła ją tutaj razem z kurierem'],
     deadPairs: ['crag_shelter+slag_skin'],
@@ -227,6 +234,19 @@ for (const g of ids) {
   });
 }
 node('tools/world-art/cache-pours-2026-12-23.mjs');
+/* the new screens: its pin on the map and its Depth pictures (its Bestiary props are on the strip already, book-habitat.js) */
+for (const g of ids) {
+  const { chart, light, losesGold } = OPENINGS[g], hex = (/** @type {number} */ n) => '0x' + n.toString(16).padStart(6, '0');
+  if (chart) edit('src/data/hunt-chart.js', (s) => {
+    if (s.includes('{ hunt: ' + quote(g) + ',')) return s;
+    const at = s.indexOf('region: ' + quote(chart[0]) + ','), end = s.indexOf('  ].map((p)', at);
+    if (at < 0 || end < 0) die('src/data/hunt-chart.js has no region ' + chart[0]);
+    return s.slice(0, end) + '    { hunt: ' + quote(g) + ', x: ' + chart[1] + ', y: ' + chart[2] + ', art: [' + chart[3].join(', ') + '] },\n' + s.slice(end);
+  });
+  if (light) edit('src/data/depth-scenes.js', (s) => (s.includes('\n  ' + g + ': ') ? s : s.replace(/(DEPTH_LIGHT = Object\.freeze\(\{\n(?: {2}.*\n)*)/, '$1  ' + g + ': Object.freeze([' + light.map(hex).join(', ') + ']),\n')));
+  if (losesGold) edit('src/shell/hunt-list.js', (s) => (s.includes('\n  ' + g + ': [') || s.includes(', ' + g + ': [') ? s : s.replace(/(LOSES_GOLD_UNDER = Object\.freeze\(\{[^}]*\]) \}\);/, '$1,\n  ' + g + ': [' + losesGold.join(', ') + '] });')));
+}
+node('tools/make-depth-scenes.mjs');
 
 /* 2  what it moves on open grounds, and the Traits it gets back */
 for (const g of ids) {

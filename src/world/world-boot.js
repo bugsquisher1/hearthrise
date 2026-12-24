@@ -44,6 +44,7 @@ import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from 
 import { createSceneTurn } from './scene-turn.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
+import { createTownSeason } from './town-season.js';
 import { createWornSets } from './worn-sets.js';
 import { entrySetsOf } from '../data/world/atlas-sets.js';
 import { prewarmedSets, stopPrewarm } from './prewarm.js';
@@ -267,7 +268,7 @@ export async function bootWorld(panel, opts) {
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
-  const seeThrough = createSeeThrough();
+  const seeThrough = createSeeThrough(), season = createTownSeason({ sprites: book.sprites, landed: worn.landed });
   const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
@@ -386,6 +387,9 @@ export async function bootWorld(panel, opts) {
       /* THE FARM (town-farm.js): every planted plot's crop at the stage the server's plot data names */
       const crops = farmCropProps(farmFieldOf(character));
       if (crops.length) f.props = (f.props || []).concat(crops);
+      /* THE SEASON'S DECORATION (town-season.js): the Christmas tree by the Hearth, between its dates */
+      const tree = season.frame(map, f.hero, now);
+      if (tree.length) f.props = (f.props || []).concat(tree);
       /* A ROUND'S FIREWORKS over Hearth Square (town-shows.js), from the server's answer */
       const round = showsView.frame(town.round(), now);
       if (round.length) f.fx = (f.fx || []).concat(round);

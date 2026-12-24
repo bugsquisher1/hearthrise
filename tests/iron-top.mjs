@@ -1135,18 +1135,18 @@ async function narrowRule({ fails, open, shot }) {
     /* the friend's own name, twenty letters too: in two lines over its Level, all inside the bar */
     const whole = () => { const li = host.querySelector('.it-heroes .is-ally'), row = host.querySelector('.it-heroes').getBoundingClientRect(), of = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, n = li.querySelector('.char-tab-name'), a = of(n), b = of(li.querySelector('.it-level'));
       return n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1 && a.top >= row.top - 1 && a.bottom <= b.top + 2 && b.bottom <= row.bottom ? '' : [n.scrollHeight, n.clientHeight, n.scrollWidth, n.clientWidth, a.top, a.bottom, b.top, b.bottom, row.top, row.bottom].map(Math.round).join(); };
-    const fit = async (mine, from, friend = 'Nell') => { for (let k = from; k < from + 20; k++) {
+    const fit = async (mine, from, friend = 'Nell', less = 0) => { for (let k = from; k < from + 20; k++) {
       [...host.querySelectorAll('.char-tab-row.is-ally')].slice(1).forEach((li) => li.remove());
       say(host.querySelector('.char-tab-row.is-ally'), friend);
       say(own, mine);
       own.querySelector('.char-tab-name').classList.toggle('is-long', mine.length > 12);
       own.parentElement.append(...more);
-      host.style.width = wide - 1 - k % 3 + 'px';   // another size each time, so the row is fitted again, and never far under a real half screen
+      host.style.width = wide - 1 - less - k % 3 + 'px';   // another size each time, so the row is fitted again, and never far under a real half screen
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
       if (staged(mine, friend)) return { cut: window.__words('.char-strip'), stand: window.__bar(), cls: host.className, whole: whole() };
     }
     return { cut: ['CONTROL: the five heroes were never on the bar together'], stand: {}, cls: host.className, whole: 'never staged' }; };
-    return { ...await fit('Vera Holt', 1), long: (await fit('Bartholomew Ashgrove', 22)).cut, friend: await fit('Vera Holt', 45, 'Bartholomew Ashgrove') };
+    return { ...await fit('Vera Holt', 1), long: (await fit('Bartholomew Ashgrove', 22, 'Nell', 20)).cut, friend: await fit('Vera Holt', 45, 'Bartholomew Ashgrove') };
   });
   await shot(p, 'narrow-five');
   if (five.cut.length || !five.stand.order) fails.push('IT-24 five heroes in the top bar on half a screen: ' + five.cut.join(' | ') + ' ' + JSON.stringify(five.stand) + ' ' + five.cls);

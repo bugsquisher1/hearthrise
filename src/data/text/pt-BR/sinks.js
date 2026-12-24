@@ -26,7 +26,7 @@ export const SINKS = {
   guide_now: '{gain} com {n} de {max} cotas',
   guide_hire: 'Contratar — {gold}',
   guide_share: 'Adicionar Cota — {gold}',
-  guide_ask: 'Contratar este guia por {gold}? Sem reembolso se o grupo se desfizer antes da caçada.',
+  guide_ask: 'Contratar este guia por {gold}? Você não recebe reembolso se o grupo se desfizer antes da caçada.',
   guide_hiring: 'Pagando…',
   guide_hired: '{guide} contratado.',
   guide_waiting: '{guide} vai na próxima caçada do grupo em uma área que dá Raros.',

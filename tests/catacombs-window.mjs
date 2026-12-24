@@ -214,7 +214,7 @@ const notLabels = (page) => page.evaluate(() => {
   const w = document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"]');
   return Array.from(w.querySelectorAll('*')).filter((e) => e.getClientRects().length && [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()))
     /* the yard's hourly price is a message every door shares (away.train_cost), so it reads as sentences */
-    .map((e) => e.textContent.trim()).filter((l) => !/^Training costs \d+ gp\/h for up to \d+h\. If gold runs out, the hero waits in town\.$/.test(l) && (/\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l)));
+    .map((e) => e.textContent.trim()).filter((l) => !/^Training costs \d+ gp\/h for up to \d+h\. If you run out of gold, your hero waits in town\.$/.test(l) && (/\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l)));
 });
 
 const ARMS = ['CT-1', 'CT-2', 'CT-3', 'CT-4', 'CT-5', 'CT-6', 'CT-7', 'CT-8'];
@@ -284,7 +284,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!v || v.before.length < 3 || !v.beforeWhole) fails.push('CT-2 Before entering is cut or missing: ' + JSON.stringify(v && [v.before, v.beforeWhole]));
       /* WHEN THE HUNT ENDS at the door (the designer, 2026-11-18: a descent's end runs the one plan): the server's pick and the yard's fee,
          on the foot under Before entering, over Enter */
-      if (!v || !v.after || !v.after.shown || v.after.value !== 'train:melee' || v.after.note !== 'Training costs 122 gp/h for up to 12h. If gold runs out, the hero waits in town.'
+      if (!v || !v.after || !v.after.shown || v.after.value !== 'train:melee' || v.after.note !== 'Training costs 122 gp/h for up to 12h. If you run out of gold, your hero waits in town.'
         || !v.after.overEnter || v.after.off) fails.push('CT-2 When the hunt ends at the Catacombs\' door reads ' + JSON.stringify(v && v.after));
       /* the Bone Wing's doors: the entrance, then 10, 20, 30, 40 (two past the deepest 23), each with the BONE key its rows give, the last
          descent's start (door 10) picked, the first door past the deepest the next key, only the wing's checkpoints pressable */

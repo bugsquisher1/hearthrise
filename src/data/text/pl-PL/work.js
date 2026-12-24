@@ -75,7 +75,7 @@ export const WORK = {
   job_quote_kit_free: 'Daje około {made} {item:acc} (na {hunt} polowania). Trwa {hours}.',
   jobs_more: 'Do odblokowania: jeszcze {n} [praca|prace|prac]',
   jobs_working: 'Pracuje',
-  job_quote_rule: 'Wliczono czas pracy kupowany codziennie.',
+  job_quote_rule: 'Wlicza czas pracy, który kupujesz codziennie.',
   job_time_short: 'Wymaga {need} czasu pracy (zostało {left})',
   job_needs: 'Wymaga: {trade} {level}',
   job_needs_have: 'Wymaga: {trade} {level}, teraz {have}',

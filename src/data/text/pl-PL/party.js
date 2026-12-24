@@ -59,7 +59,7 @@ export const PARTY = {
   invite_all_again: 'Kliknij Zaproś wszystkich jeszcze raz, aby potwierdzić.',
   split_going: 'Powrót do miasta, żeby utworzyć drużynę. Potem zacznie się polowanie.',
   split_done: '{names} polują teraz razem jako drużyna. Miejsce: {ground}.',
-  split_home: 'Wszyscy bohaterowie są w mieście. Otwórz Polowania i kliknij Wejdź z drużyną.',
+  split_home: 'Wszyscy twoi bohaterowie są w mieście. Otwórz Polowania i kliknij Wejdź z drużyną.',
   split_formed: 'Drużyna utworzona.',
   open_hunts: 'Otwórz Polowania',
   seat_stamina: 'Koniec wigoru',

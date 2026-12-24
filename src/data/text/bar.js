@@ -190,8 +190,8 @@ export const BAR_TEXT = Object.freeze({
   party_only_alone: 'Works only in a party.',
 
   /* Why a slot cannot fire now. */
-  waiting: { one: '{n} in the Inventory. Press to bring it on the hunt.', other: '{n} in the Inventory. Press to bring them on the hunt.' },
-  waiting_item: { one: '{item} ×{n} in the Inventory. Press to bring it on the hunt.', other: '{item} ×{n} in the Inventory. Press to bring them on the hunt.' },
+  waiting: { one: '{n} in your Inventory. Press to bring it on the hunt.', other: '{n} in your Inventory. Press to bring them on the hunt.' },
+  waiting_item: { one: '{item} ×{n} in your Inventory. Press to bring it on the hunt.', other: '{item} ×{n} in your Inventory. Press to bring them on the hunt.' },
   unknown_ability: 'Unknown Ability',
   gone_ability: '{ability} is no longer in the game. Pick another ability for this slot.',
   inactive: '{ability} is not available yet.',
@@ -202,11 +202,11 @@ export const BAR_TEXT = Object.freeze({
   rune_needs_an: 'You have no {rune}. Pick the store rune for this slot.',
   rune_needs_a_packed: 'No {rune} in this hunt. {waiting}',
   rune_needs_an_packed: 'No {rune} in this hunt. {waiting}',
-  rune_leaves: 'Out of runes for this spell. The hunt ends when it is next cast.',
+  rune_leaves: 'You are out of runes for this spell. Your hero leaves the hunt when it is next cast.',
   rune_leaves_packed: 'None of the runes you picked are in this hunt. {waiting}',
   no_shot: 'You have no ammo. Put arrows or bolts on the bar.',
   rune_level: 'You can\'t cast {runes} yet. Carry a lower tier.',
-  store_level: 'The store rune requires a higher skill level. Choose a rune with a lower requirement.',
+  store_level: 'Your skill is too low for the store rune. Choose a lower one.',
   store_level_named: '{name} requires {needs}. Pick a lower rune.',
   server_refused: 'Can\'t use now',
   mana_short: 'Requires {mana} mana ({have} available)',
@@ -220,7 +220,7 @@ export const BAR_TEXT = Object.freeze({
   food_weak: '{food} is too weak here. Use {want}.',
   food_weak_hp: '{food} heals only {heal} of your {hp} HP. Use {want}.',
   out_store_off: 'Out of stock. Leave Hunt is on for this slot.',
-  out_no_store: 'None left in the bag. The store does not sell this item.',
+  out_no_store: 'You have none left, and the store does not sell it.',
 
   /* Configure action's table (src/shell/action-table.js): its columns and runs, a row's cells, the slot's sentence, a
      row against the picked one, what a big heal wastes, where a row's uses come from. */
@@ -266,7 +266,7 @@ export const BAR_TEXT = Object.freeze({
   verb_eat: 'Eat',
   the_loaded_ammo: 'the equipped ammo',
   note_loaded: 'when no other ammo on your bar can fire.',
-  note_shot: 'Carried ammo is used first, then store ammo.',
+  note_shot: 'Uses your own ammo first, then ammo from the store.',
   cmp_hp_use: '{diff} HP per use',
   cmp_mana_use: '{diff} mana per use',
   cmp_gold_use: '{diff} gp per use',

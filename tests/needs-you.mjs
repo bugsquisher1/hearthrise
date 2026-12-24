@@ -244,7 +244,7 @@ ARMS['NY-REGEAR'] = async (X) => {
     const got = r ? { text: r.text, note: r.note || '', go: r.go, label: r.label, slots: r.slots || [r.slot], also: r.also ? r.also.go + ' ' + r.also.slots.join() : '' } : null;
     if (JSON.stringify(got) !== JSON.stringify(want)) out.push(what + ' reads ' + JSON.stringify(got));
   };
-  const one = '1 hero is hunting with better gear in the bag.', two = '2 heroes are hunting with better gear in their bags.', stay = { go: 'equip_hunt', label: 'Equip upgrades' }, leave = 'Equip Upgrades and Hunt';
+  const one = '1 hero is hunting with better gear in the bag.', two = '2 heroes are hunting with better gear in their bags.', stay = { go: 'equip_hunt', label: 'Equip Upgrades' }, leave = 'Equip Upgrades and Hunt';
   const plate = (slot, hunt = 'mill_cellar') => outOn(slot, hunt, { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_platebody: 1 }) });
   is('a hero out hunting', gearRow([plate(2)]), { text: one, note: '', ...stay, slots: [2], also: '' });
   if (gearRow([plate(2, room)])) out.push('a boss room offers the press');

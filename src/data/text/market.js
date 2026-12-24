@@ -146,7 +146,7 @@ export const MARKET_TEXT = Object.freeze({
   want_lost: 'No answer, safe to press again',
   want_head: 'Wanted',
   want_count: '{n} of {max}',
-  want_ending: 'Ends soon. Unspent gold is returned.',
+  want_ending: 'Ends soon. Your unspent gold is returned.',
   want_mine_line: 'Buying {left} of {qty} {item}, up to {each} each. {time}.',
   want_mine_piece: 'Buying {what}, up to {each}. {time}.',
   want_piece_what: 'a {rarity} {slot}',

@@ -579,7 +579,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       });
       const v = await afterOf();
       if (!v || !v.shown || v.head !== t('away.when_ends') || v.options.join('|') !== 'Wait in Town|Train Melee at the Training Yard|Train Ranged at the Training Yard|Train Magic at the Training Yard|Train Defense at the Training Yard'
-        || v.value !== 'train:melee' || v.note !== 'Training costs 122 gp/h for up to 12h. If gold runs out, the hero waits in town.' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
+        || v.value !== 'train:melee' || v.note !== 'Training costs 122 gp/h for up to 12h. If you run out of gold, your hero waits in town.' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
         fails.push('TW-11 the Climb\'s door reads ' + JSON.stringify(v));
       /* ONE RULE OVER THE DOOR (v0.2.141 gate: the last shown stat row's divider stood 4 px over the foot's own rule): the last row the Climb's
          column shows draws no divider, whatever rows the server left empty (a solo hero: no Party row) */

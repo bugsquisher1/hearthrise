@@ -98,7 +98,7 @@ export const PARTY_TEXT = Object.freeze({
   invite_all_again: 'Press Invite All again to confirm.',
   split_going: 'Returning to town to form the party. The hunt starts afterward.',
   split_done: '{names} are now hunting {ground} as one party.',
-  split_home: 'All heroes are in town. Open Hunts and press Enter with Party.',
+  split_home: 'Your heroes are all in town. Open Hunts and press Enter with Party.',
   split_formed: 'Party formed.',
   open_hunts: 'Open Hunts',
   seat_stamina: 'Out of stamina',

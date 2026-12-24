@@ -3,7 +3,7 @@ export const PREP = {
   saving: 'Salvando…',
   slot_off: 'Desligado',
   put_on_bar: 'Adicionar à Barra de Ação',
-  price_range: '{from} a {to}',
+  price_range: '{from}–{to}',
   target: 'Alvo',
   distance: 'Distância',
   go_gold: 'Ouro: {gold}',

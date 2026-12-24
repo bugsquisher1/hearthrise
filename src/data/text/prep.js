@@ -160,7 +160,7 @@ export const PREP_TEXT = Object.freeze({
   plus_storage: '{n} in Storage',
   withdraw_storage: 'Withdraw {n} {item}',
   /* a store supply's price on a ground not yet entered: the ground's range (hunt-go.js onGround) */
-  price_range: '{from} to {to}',
+  price_range: '{from}–{to}',
   /* a store rune's or arrow's price buys a sheaf (supply-basics.js CHARGE_SHEAF) */
   per_casts: 'per {n} casts',
   per_shots: 'per {n} shots',

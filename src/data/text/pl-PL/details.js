@@ -90,14 +90,9 @@ export const DETAILS = {
   gain_signature: '+Unikatowy efekt',
   replaces: 'Zastępuje',
   empty_slot: 'Puste miejsce',
-<<<<<<< HEAD
   offhand_empty: 'Pusta druga ręka',
-  new: 'Nowa',
-  lost: 'Utracona',
-=======
   new: 'Nowe',
   lost: 'Utracone',
->>>>>>> origin/claude/project-thread-rxsjjo
   result: 'Wynik',
   hp: 'Maks. zdrowie',
   mana: 'Maks. mana',

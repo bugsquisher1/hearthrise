@@ -80,7 +80,7 @@ export const SUMMARY = {
   room_done: '+{count} [miejsce|miejsca|miejsc] w torbie',
   bless_n: 'Pobłogosław: {names}',
   bless_none: 'Otrzymaj Błogosławieństwo',
-  bless_does: 'Błogosławieństwo zmniejsza o {pct} utratę XP i postępu umiejętności po śmierci. Śmierć je zużywa.',
+  bless_does: 'Błogosławieństwo zmniejsza o {pct} XP i postęp umiejętności, które tracisz po śmierci. Śmierć je zużywa.',
   bless_free: 'Darmowe do Poziomu {level}',
   bless_cost: 'Koszt {total}',
   buy_next: 'Następny zakup: {what}',

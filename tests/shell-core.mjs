@@ -1632,7 +1632,7 @@ async function runTests(mods) {
     /* training: the yard's fee and its longest stay, the server's; under its Level, why the hero would wait */
     const d = HA.afterChoices(hero({ choice: 'train', skill: 'melee', job: ROCK }));
     eq(d.picked, 'train:melee', 'a training choice is picked with its skill');
-    eq(d.note, 'Training costs 122 gp/h for up to 12h. If gold runs out, the hero waits in town.', 'the yard\'s cost, and what a short purse does');
+    eq(d.note, 'Training costs 122 gp/h for up to 12h. If you run out of gold, your hero waits in town.', 'the yard\'s cost, and what a short purse does');
     /* UNDER THE YARD'S LEVEL (newcomer audit 2026-12-05: a Level 5 hero was offered four yard skills the yard refuses it): no yard choice is
        offered, and a yard pick the server still holds waits in town, saying from which Level */
     const low = { ...TR, rate: { ...TR.rate, level: 5 } };
@@ -2645,7 +2645,7 @@ const MUTANTS = [
   { test: 'R3m', file: 'src/data/text/summary.js', from: "reached. Supplies cost {spent} and monsters dropped {coins}.'", to: "reached. Supplies cost {spent} and monsters dropped {coins}, so your gold fell to your {floor} reserve.'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
   { test: 'R3p', file: 'src/data/text/away.js', from: 'Set "When Stamina or Supplies Run Out" to "Keep Hunting" in the Party window.', to: 'set Leave if anyone leaves.' },
-  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'No activity is set for after the hunt. Choose one under Completion Settings.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
+  { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'Choose what your hero does after the hunt under Completion Settings.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },

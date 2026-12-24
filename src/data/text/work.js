@@ -108,7 +108,7 @@ export const WORK_TEXT = Object.freeze({
   pick_time_free: '{time}, free',
   pick_time_fee: '{time} for {fee}',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
-  job_quote_rule: 'Includes the Work Time bought each day.',
+  job_quote_rule: 'Includes the Work Time you buy each day.',
   /* the time left fits no try of this job (1109 work_cap need_ms) */
   job_time_short: 'Requires {need} of Work Time ({left} left)',
   job_needs: 'Requires {trade} {level}',

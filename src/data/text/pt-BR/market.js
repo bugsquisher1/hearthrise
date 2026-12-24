@@ -165,7 +165,7 @@ export const MARKET = {
   want_lost: 'Sem resposta, pode clicar de novo com segurança',
   want_head: 'Pedidos',
   want_count: '{n} de {max}',
-  want_ending: 'Acaba logo. O ouro não gasto é devolvido.',
+  want_ending: 'Acaba logo. Seu ouro não gasto é devolvido.',
   want_mine_line: 'Comprando {left} de {qty} {item}, até {each} cada. {time}.',
   want_mine_piece: 'Comprando {what}, até {each}. {time}.',
   want_piece_what: 'uma peça {rarity} de {slot}',

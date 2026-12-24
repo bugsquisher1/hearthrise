@@ -59,7 +59,7 @@ export const PARTY = {
   invite_all_again: 'Pressione Convidar Todos de novo para confirmar.',
   split_going: 'Voltando à cidade para formar o grupo. A caçada começa em seguida.',
   split_done: 'Agora {names} estão caçando em grupo em {ground}.',
-  split_home: 'Todos os heróis estão na cidade. Abra Caçadas e pressione Entrar com o Grupo.',
+  split_home: 'Todos os seus heróis estão na cidade. Abra Caçadas e pressione Entrar com o Grupo.',
   split_formed: 'Grupo formado.',
   open_hunts: 'Abrir Caçadas',
   seat_stamina: 'Sem Vigor',

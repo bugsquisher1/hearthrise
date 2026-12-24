@@ -1259,7 +1259,7 @@ async function regearArm(db, M) {
     const needs = N.rankNeeds(N.needsRowsOf({ peers: () => list, plan: null, wearOn: true }));
     const row = needs.shown.find((r) => r.kind === 'gear_choice');
     /* the hunt lets a Platebody on, so the card's own press is CO-EQUIP's; this one is for what the hunt refuses (tests/needs-you.mjs NY-REGEAR) */
-    if (!row || row.go !== 'equip_hunt' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip upgrades') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
+    if (!row || row.go !== 'equip_hunt' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip Upgrades') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
     /* THE PRESS: hero 0 leaves; its hunt ends at the next lap with the browser's pause between reads (here the world tick, the lap passed);
        then the server dresses it and the Start sends it back. Hero 1 is never touched. */
     const calls0 = server.calls.length;

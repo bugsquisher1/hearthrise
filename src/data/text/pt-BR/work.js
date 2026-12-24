@@ -72,7 +72,7 @@ export const WORK = {
   job_quote_kit_free: 'Rende cerca de {made} {item} ({hunt} de caça). Leva {hours}.',
   jobs_more: 'Mais {n} serviços para liberar',
   jobs_working: 'Trabalhando',
-  job_quote_rule: 'Inclui o tempo de serviço comprado todo dia.',
+  job_quote_rule: 'Inclui o tempo de serviço que você compra todo dia.',
   job_time_short: 'Tempo insuficiente: o serviço leva {need}, restam {left}',
   job_needs: 'Requer {trade} {level}',
   job_needs_have: 'Requer {trade} {level}, agora {have}',

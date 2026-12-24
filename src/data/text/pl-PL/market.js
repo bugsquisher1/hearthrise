@@ -165,7 +165,7 @@ export const MARKET = {
   want_lost: 'Brak odpowiedzi, można bezpiecznie kliknąć ponownie',
   want_head: 'Zamówienia',
   want_count: '{n} z {max}',
-  want_ending: 'Wkrótce wygasa. Niewydane złoto zostanie zwrócone.',
+  want_ending: 'Wkrótce wygasa. Twoje niewydane złoto zostanie zwrócone.',
   want_mine_line: 'Kupujesz {left} z {qty} {item}, do {each} za sztukę. {time}.',
   want_mine_piece: 'Kupujesz {what}, do {each}. {time}.',
   want_piece_what: '{rarity} ({slot})',

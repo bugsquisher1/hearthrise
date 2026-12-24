@@ -34,7 +34,7 @@ export const SINKS_TEXT = Object.freeze({
   guide_now: '{gain} with {n} of {max} shares',
   guide_hire: 'Hire — {gold}',
   guide_share: 'Add Share — {gold}',
-  guide_ask: 'Hire this guide for {gold}? No refund if the party breaks up before the hunt.',
+  guide_ask: 'Hire this guide for {gold}? You get no refund if your party breaks up before the hunt.',
   guide_hiring: 'Paying…',
   guide_hired: 'The {guide} is hired.',
   guide_waiting: 'The {guide} joins your next hunt that drops Rares.',

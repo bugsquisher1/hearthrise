@@ -122,7 +122,7 @@ export const AWAY_TEXT = Object.freeze({
   go_hunt: 'Pick a hunt',
   go_sell: 'Open Inventory',
   work_next: 'Choose New Job',
-  next_tower: 'The Burning Tower is unlocked. A defeat there costs no XP.',
+  next_tower: 'The Burning Tower is unlocked. A defeat there costs you no XP.',
   tower_next: 'See the Tower',
   cook_why: '{name} has no cooked food, so hunts buy {item}.',
   needs_change_reserve: 'Change Gold Reserve',
@@ -180,7 +180,7 @@ export const AWAY_TEXT = Object.freeze({
   after_waited: 'Waited in town for {time}.',
   /* The one next thing that would have filled the time, by what ended the hunt (after-hunt.js NEXT). */
   /* Any other automatic end: what comes next is the hunt page's own control (Tyler 2026-11-15, the itinerary). */
-  next_gather: 'No activity is set for after the hunt. Choose one under Completion Settings.',
+  next_gather: 'Choose what your hero does after the hunt under Completion Settings.',
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
@@ -212,7 +212,7 @@ export const AWAY_TEXT = Object.freeze({
   note_no_job: 'No job to resume',
   /* {fee} the yard's fee for an hour at this hero's skill, {hours} its longest stay; both the server's. Each hour is billed whole at its
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
-  train_cost: 'Training costs {fee} gp/h for up to {hours}h. If gold runs out, the hero waits in town.',
+  train_cost: 'Training costs {fee} gp/h for up to {hours}h. If you run out of gold, your hero waits in town.',
   train_cost_open: 'Costs {fee} gp an hour until you stop it. If you run out of gold, your hero waits in town.',
   train_level: 'The yard opens at Level {level}.',
   after_hunting: 'You can change this when the hunt ends.',
@@ -347,7 +347,7 @@ export const AWAY_TEXT = Object.freeze({
   needs_gear_held: '{items} can\'t be equipped during a hunt.',
   needs_gear_lower: 'Returning to the hunt can reduce its Depth.',
   needs_equipped: { one: '{count} upgrade will be equipped within a minute.', other: '{count} upgrades will be equipped within a minute.' },
-  needs_equip: 'Equip upgrades',
+  needs_equip: 'Equip Upgrades',
   needs_regear: 'Equip Upgrades and Hunt',
   /* ...while it runs: {s} the seconds to the server's leave instant */
   regear_busy: 'Coming home…',

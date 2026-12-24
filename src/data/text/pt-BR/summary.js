@@ -80,7 +80,7 @@ export const SUMMARY = {
   room_done: { one: '+1 espaço na bolsa', other: '+{count} espaços na bolsa' },
   bless_n: 'Abençoar {names}',
   bless_none: 'Receber uma Bênção',
-  bless_does: 'Uma Bênção reduz em {pct} o XP e o progresso de habilidades perdidos na morte. Ela é consumida na morte.',
+  bless_does: 'Uma Bênção reduz em {pct} o XP e o progresso de habilidades que você perde na morte. Ela é consumida na morte.',
   bless_free: 'Grátis até o Nível {level}',
   bless_cost: 'Custo {total}',
   buy_next: 'Próxima compra: {what}',

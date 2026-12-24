@@ -118,7 +118,7 @@ const RULES = {
     if (!r.ok || w.calls.join() !== want) bad.push(w.calls.join() + ' ' + JSON.stringify(r));
     if (M.O.splitOf(w.account)) bad.push('still split after the press');
     const no = world(FOUR(), { refuse: 'start' }), rn = await M.O.inviteAll(no.account, FAST);
-    if (rn.ok || !/All heroes are in town/.test(M.O.groupedWords(rn.c, rn))) bad.push('a refused Start says ' + JSON.stringify(M.O.groupedWords(rn.c, rn)));
+    if (rn.ok || !/Your heroes are all in town/.test(M.O.groupedWords(rn.c, rn))) bad.push('a refused Start says ' + JSON.stringify(M.O.groupedWords(rn.c, rn)));
     const first = world(FOUR(), { refuse: 'invite_own' }), rf = await M.O.inviteAll(first.account, FAST);
     if (rf.ok || first.calls.join() !== 'invite_own 1+0') bad.push('a refused seat went on: ' + first.calls.join());
     const shut = world(FOUR());   // the page closes as the Leaves go: the server holds every plan

@@ -769,7 +769,7 @@ async function runTests(M) {
        tier's is the cut with all of them on */
     const said = { tiers: [{ tier: 1, price: 0, held: false, permille: 250 }, { tier: 2, price: 0, held: false, permille: 500 }, { tier: 3, price: 0, held: false, permille: 750 }], freeUntil: 30 };
     /* ...as the row's hover, the price its one fact (critic iron-play P1-4: three sentences under one row) */
-    eq([steps({ blessings: said }).steps[3].words, steps({ blessings: said }).steps[3].tip], ['Free Until Level 30', 'A Blessing reduces the XP and skill progress lost on death by 75%. It is consumed on death.'], 'Bless says what a Blessing does');
+    eq([steps({ blessings: said }).steps[3].words, steps({ blessings: said }).steps[3].tip], ['Free Until Level 30', 'A Blessing reduces the XP and skill progress you lose on death by 75%. It is consumed on death.'], 'Bless says what a Blessing does');
     eq(steps({ blessings: { ...said, tiers: said.tiers.map((x) => ({ ...x, price: 1000, held: x.tier === 1 })) }, purse: 5000 }).steps[3].words,
       'Cost 2,000 gp', '...and what the ones not on cost');
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */

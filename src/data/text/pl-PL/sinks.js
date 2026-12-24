@@ -26,7 +26,7 @@ export const SINKS = {
   guide_now: '{gain}, udziały {n} z {max}',
   guide_hire: 'Najmij — {gold}',
   guide_share: 'Dodaj udział — {gold}',
-  guide_ask: 'Nająć tego przewodnika za {gold}? Bez zwrotu, jeśli drużyna rozpadnie się przed polowaniem.',
+  guide_ask: 'Nająć tego przewodnika za {gold}? Nie dostaniesz zwrotu, jeśli drużyna rozpadnie się przed polowaniem.',
   guide_hiring: 'Płacę…',
   guide_hired: '{guide} jest najęty.',
   guide_waiting: '{guide} idzie z wami na następne polowanie, na którym wypadają Rzadkie.',

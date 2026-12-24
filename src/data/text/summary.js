@@ -83,7 +83,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
   bless_none: 'Receive a Blessing',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
-  bless_does: 'A Blessing reduces the XP and skill progress lost on death by {pct}. It is consumed on death.',
+  bless_does: 'A Blessing reduces the XP and skill progress you lose on death by {pct}. It is consumed on death.',
   bless_free: 'Free Until Level {level}',
   bless_cost: 'Cost {total}',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most

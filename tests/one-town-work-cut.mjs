@@ -331,7 +331,7 @@ const ARMS = {
     if (!b.threw || !/^PRECONDITION: trade_jobs is lit before the cut/.test(b.threw)) p.push('a first apply with the switch lit answered ' + js(b.threw) + ', cut ' + b.is.cut);
     else if (!b.same || b.is.cut) p.push('a refused first apply left something behind');
     const farm = await farmBefore(db), end = await apply(db);
-    if (!/^PIN: hr_farm_harvest /.test(end.threw || '') || !end.same) p.push('a retry over 2342 answered ' + js(end.threw) + (end.same ? '' : ', and moved something') + ' (want 1079\'s pin to refuse it, nothing moved)');
+    if (!/^PIN: hr_(apply|farm_harvest) /.test(end.threw || '') || !end.same) p.push('a retry over 2342 and 2346 answered ' + js(end.threw) + (end.same ? '' : ', and moved something') + ' (want 1079\'s pin to refuse it, nothing moved)');
     const c = await apply(db, farm);
     if (c.was.lit !== true || !c.was.cut) p.push('CONTROL: the chain end is ' + js({ cut: c.was.cut, lit: c.was.lit }));
     if (c.threw || !c.same) p.push('a retry after its own success answered ' + js(c.threw) + (c.same ? '' : ', and moved something'));
@@ -601,24 +601,30 @@ async function beforeTheBatch() {
   return PRE_BATCH;
 }
 
-/* THE FARM BEFORE 2342: 2342-farm-to-storage.sql edits hr_farm_harvest after 1079 pinned it, so on the full chain a retry of 1079 can only
-   refuse by that pin (OTW-DARK judges the refusal). What a retry does where it can land is judged on the body 1079 knows: 2342's own edits
-   taken back, and the result held to the md5 2342 itself expects to find. */
-const FARM = '2342-farm-to-storage.sql', FARM_SIG = 'public.hr_farm_harvest(integer,integer,uuid)';
+/* THE BODIES BEFORE 2342, 2346 AND 2580: 2342-farm-to-storage.sql edits hr_farm_harvest, and 2346-shop-to-storage.sql and 2580-hunt-loot-to-storage.sql
+   edit hr_apply, after 1079 pinned them, so on the full chain a retry of 1079 can only refuse by that pin (OTW-DARK judges the refusal). What a retry
+   does where it can land is judged on the bodies 1079 knows: each file's own edits taken back, the newest first, and each result held to the md5 that
+   file itself expects to find. */
+const FARM_SIG = 'public.hr_farm_harvest(integer,integer,uuid)', APPLY_SIG = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)';
+const EDITED_SINCE = [['2342-farm-to-storage.sql', FARM_SIG], ['2580-hunt-loot-to-storage.sql', APPLY_SIG], ['2346-shop-to-storage.sql', APPLY_SIG]];
 async function farmBefore(db) {
-  const src = readFileSync(join(ROOT, 'supabase', 'migrations', FARM), 'utf8').replace(/\r/g, '');
-  const s = src.indexOf("v_sig constant text := '" + FARM_SIG + "'"), block = src.slice(s, src.indexOf('end $mig$;', s));
-  const edits = [...block.matchAll(/\(\d+, \$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$\)/g)], want = /v_md5 is distinct from '([0-9a-f]{32})'/.exec(block);
-  const bad = (why) => { throw Object.assign(new Error(FARM + ': ' + why), { harness: true }); };
-  if (s < 0 || !edits.length || !want) bad('no edits of hr_farm_harvest to take back');
-  let def = (await db.query('select pg_get_functiondef($1::regprocedure) d', [FARM_SIG])).rows[0].d;
-  for (const [, was, now] of edits.reverse()) { if (def.split(now).length !== 2) bad('an edit is not in the live body once'); def = def.replace(now, () => was); }
+  const defs = new Map();
   await db.query('savepoint farm');
-  await db.exec(def);
-  const got = (await db.query("select md5(replace(prosrc, chr(13), '')) m from pg_proc where oid = $1::regprocedure", [FARM_SIG])).rows[0].m;
+  for (const [file, sig] of EDITED_SINCE) {
+    const src = readFileSync(join(ROOT, 'supabase', 'migrations', file), 'utf8').replace(/\r/g, '');
+    const s = src.indexOf("v_sig constant text := '" + sig + "'"), block = src.slice(s, src.indexOf('end $mig$;', s));
+    const edits = [...block.matchAll(/\(\d+, \$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$\)/g)], want = /v_md5 is distinct from '([0-9a-f]{32})'/.exec(block);
+    const bad = (why) => { throw Object.assign(new Error(file + ': ' + why), { harness: true }); };
+    if (s < 0 || !edits.length || !want) bad('no edits of ' + sig + ' to take back');
+    let def = (await db.query('select pg_get_functiondef($1::regprocedure) d', [sig])).rows[0].d;
+    for (const [, was, now] of edits.reverse()) { if (def.split(now).length !== 2) bad('an edit is not in the live body once'); def = def.replace(now, () => was); }
+    await db.exec(def);
+    const got = (await db.query("select md5(replace(prosrc, chr(13), '')) m from pg_proc where oid = $1::regprocedure", [sig])).rows[0].m;
+    if (got !== want[1]) bad('its edits taken back give ' + got + ', not the ' + want[1] + ' it was written on');
+    defs.set(sig, def);
+  }
   await db.query('rollback to savepoint farm');
-  if (got !== want[1]) bad('its edits taken back give ' + got + ', not the ' + want[1] + ' it was written on');
-  return def + ';';
+  return [...defs.values()].map((d) => d + ';').join('\n');
 }
 
 /* The chain to the file before the cut, replayed once and kept (OTW-DARK's first applies, each rolled back). */

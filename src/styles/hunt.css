@@ -828,6 +828,13 @@ label.st-line { cursor: pointer; }
 .hb-page, .ca-why { display: none; }
 /* ── Phone, landscape: compact bar, one swipeable slot row, plaque to the editor ── */
 @keyframes ca-sheet { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* AN UPRIGHT TABLET (768 px: the fight panel ran off the right edge and the hub's numbers lay on the slots): the panel takes a second line
+   under the slots, two by two, and the hub gets its sides back. Before the phone's block, which has the last word on a phone. */
+@container hud (max-width: 900px) {
+  .hb-bar { flex-wrap: wrap; justify-content: center; }
+  .hb-hub { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); width: min(282px, 100cqw - 478px); }
+  .hb-plaque { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 20px; padding: 4px 6px 0; border-left: 0; border-image: none; }
+}
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .is-thin .has-turn > .hp-main > .hp-turn:empty { display: block; }
   /* The phone keeps its sheet as it was: opaque, so nothing of the bar under it reads through (see-through is desktop only). */
@@ -873,7 +880,7 @@ label.st-line { cursor: pointer; }
      rows: stance, then the setup, Chase and distance. The sliders slide out a sheet with the target and the gold. */
   /* The phone's plate is the window frame (frame-iron.png, 4 art px = 8 px): the desktop's 12 px plate costs height a
      375 px screen does not have. */
-  .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
+  .hb-bar { flex-wrap: nowrap; gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
   .hb-hub, .hb-grid > .hb-slots:first-child, .hb-grid > .hb-slots:last-child { order: 0; }
   .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; padding-right: 1px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   .hb-grid::-webkit-scrollbar { display: none; }
@@ -900,7 +907,7 @@ label.st-line { cursor: pointer; }
   .hb-slot.is-off::after { top: calc(50% - 1px); height: 2px; }
   /* The hub: the ring, and beside it four lines (HP, MP, stamina, food). The Charm socket (empty until charms exist)
      and the regen lines stay on the desktop; the ring carries the level and the XP % (its words are its title). */
-  .hb-hub { flex: none; grid-template-columns: 72px auto; grid-template-rows: repeat(5, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food" "medal ammo"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
+  .hb-hub { flex: none; width: auto; grid-template-columns: 72px auto; grid-template-rows: repeat(5, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food" "medal ammo"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
   .hb-medal { width: 72px; height: 72px; align-self: center; }
   .hb-lv-k, .hb-xp-k { display: none; }
   /* no "Lv" over the number here, so nothing to ride up for: the stack sits on centre */

@@ -22,6 +22,7 @@
 //   SW-7 no list of choices is left to WebKit's own drawing (a white box, its words unreadable)
 //   SW-8 no press in a window stands outside the box that holds it
 //   SW-9 the action bar's icons are 32 px or more, and the Burning Tower shows 200 px of its shaft or more
+//   SW-10 the fight settings stand on the screen, and nothing lies over the action bar
 // WebKit here is Playwright's build on Linux: Safari's engine, not Safari. It has no notch, no address bar and no on-screen keyboard.
 // Runs nightly in .github/workflows/safari-walk.yml, never on a release. WebKit: `npx playwright install --with-deps webkit`.
 // mutant-anchors: none — a nightly walk of the real page, no guard of the source; --selftest plants a fault for each rule
@@ -87,6 +88,15 @@ const readDrawn = (page, id, webkit) => page.evaluate(([id, webkit]) => {
   return { lists, spilled, small };
 }, [id, webkit]);
 
+/** The action bar's own presses that run off the screen, and the slots another widget lies on. */
+const readBar = (page) => page.evaluate(() => {
+  const r = (e) => e.getBoundingClientRect(), name = (e) => (e.innerText || e.getAttribute('aria-label') || e.className).trim().slice(0, 30);
+  const off = [...document.querySelectorAll('.hb-plaque > .hb-pl-row button')].filter((e) => e.offsetParent && (r(e).right > innerWidth + 1 || r(e).left < -1)).map(name);
+  const bar = document.querySelector('.hb-bar'), top = bar && bar.offsetParent ? r(bar).top : Infinity;
+  const over = [...document.querySelectorAll('[data-hs-widget="online"], [data-hs-widget="chat-peek"]')].filter((e) => e.offsetWidth && r(e).bottom > top && r(e).right > r(bar).left).map((e) => e.getAttribute('data-hs-widget'));
+  return { off, over };
+});
+
 /** A ResizeObserver loop names no file, so each observer keeps where it was made and the log names those that ran in the looping frame. */
 function nameTheLoop() {
   const Real = window.ResizeObserver, at = [];
@@ -122,6 +132,8 @@ export const windowFaults = (id, w) => {
 export const drawnFaults = (id, d) => (d.lists ? [`SW-7 ${id}: ${d.lists} list(s) of choices left to Safari's own white box`] : [])
   .concat(d.spilled.map((s) => `SW-8 ${id}: "${s.words}" stands ${s.px} px outside its box`))
   .concat(d.small.slice(0, 1).map(([sel, px, low]) => `SW-9 ${id}: ${sel} is ${px} px, under its ${low}`));
+export const barFaults = (b) => (b.off.length ? [`SW-10 off the screen's edge on the action bar: ${b.off.join(', ')}`] : [])
+  .concat(b.over.length ? [`SW-10 over the action bar: ${b.over.join(', ')}`] : []);
 export const panFaults = (where, px) => (px > 1 ? [`SW-4 the page scrolls ${px} px sideways ${where}`] : []);
 
 function selftest() {
@@ -137,6 +149,8 @@ function selftest() {
     ['SW-4', panFaults('in town', 14), panFaults('in town', 0)],
     ['SW-7', drawnFaults('shop', { lists: 2, spilled: [], small: [] }), drawnFaults('shop', { lists: 0, spilled: [], small: [] })],
     ['SW-8', drawnFaults('talents', { lists: 0, spilled: [{ words: 'Allocate Manually', px: 36 }], small: [] }), []],
+    ['SW-10', barFaults({ off: ['Defensive'], over: [] }), barFaults({ off: [], over: [] })],
+    ['SW-10', barFaults({ off: [], over: ['online'] }), []],
     ['SW-9', drawnFaults('tower', { lists: 0, spilled: [], small: [['.tt-climb-stage', 140, 220]] }), []],
   ];
   const bad = cases.filter(([id, red, green]) => !(red.length && red.every((r) => r.startsWith(id)) && !green.length));
@@ -179,6 +193,7 @@ async function walk(engine, name) {
   say('signed in, in town');
   note(worldFaults('town', await readWorld(page)));
   note(panFaults('in town', await sideways(page)));
+  note(barFaults(await readBar(page)));
 
   page.on('console', (m) => { if (m.text().startsWith('RO-LOOP')) { say(m.text()); note(['SW-1 a layout loop: ' + m.text().slice(8, 260)]); } });
   let heard = p.errors.length;

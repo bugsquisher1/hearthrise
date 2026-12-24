@@ -11,7 +11,11 @@
 //   poison        it ticks on the whole party; its Counter lifts it from every hero at once, one event an attack; a cleanse does not
 //   turns         a pull of eight starts one of these every ATTACKS.gateMs, never eight together
 //   conditions    each condition holds only while its attack stands, in reach
-//   lore          what is learned (src/core/attack-lore.js): a win on each Risk, a kill count, never by a boss on another list
+//   lore          a win on each Risk is counted (src/core/attack-lore.js), never by a boss on another list
+//   switch        off (ATTACK_SWITCH, as it ships) no creature has an attack, no called room changes and no condition about one is offered
+//   called        the called Rat King uses the ground's three in place of his row's spells, at the called numbers, and his adds are as written
+//   even          an attack is as strong from an enraged boss as from a fresh one; a plain spell is not
+//   hush          a Silenced monster still starts its attack, and starts no plain spell
 //   report        the hunt report counts what the party met and what its Counter met, each once, the same however the windows are cut
 //   play          THE ONE ENGINE (CLAUDE.md section 6): a four in the Sewer through the real settle meets every attack, counters some, and the hunt
 //                 is the same settled in one window (closed) and in 1-minute windows (viewed); each fall of the Rat King is a win on its Risk in
@@ -39,6 +43,8 @@ async function load(root) {
   M.G = await imp('src/data/hunt-grounds.js');
   M.foe = await imp('src/core/hunt/foe-attacks.js');
   M.report = await imp('src/core/hunt/report.js');
+  M.rows = await imp('src/core/hunt/play-rows.js');
+  M.CM = await imp('src/data/condition-metrics.js');
   M.lore = await imp('src/core/attack-lore.js');
   M.hall = await imp('src/core/hunt/hall-formula.js');
   M.spells = await imp('src/core/hunt/monster-spells.js');
@@ -144,8 +150,9 @@ const cases = {
     for (const [kind, id] of [['culvert_bat', 'roost'], ['rat_king', 'crushing_lash'], ['rat_king', 'sewer_fever']]) {
       const s = took('steady', kind, id), c = took('careful', kind, id);
       if (!s.length || s.length !== c.length) return id + ' did not land alike: ' + JSON.stringify([s, c]);
-      /* (whole numbers: each is within one of its share) */
-      if (c.some((n, i) => Math.abs(n - (s[i] * pm) / 1000) > 1) || c.reduce((a, b) => a + b, 0) >= s.reduce((a, b) => a + b, 0)) return id + ' deals ' + c + ' on Careful against ' + s + ' on Steady, not ' + pm / 1000 + ' of it';
+      /* (whole numbers: the softened blow is rounded before the attack takes its share of it, so half of that share either way, and one more) */
+      const slack = 1 + (M.FA.FOE_ATTACK_SPELLS[id].hitPm || 0) / 2000;
+      if (c.some((n, i) => Math.abs(n - (s[i] * pm) / 1000) > slack) || c.reduce((a, b) => a + b, 0) >= s.reduce((a, b) => a + b, 0)) return id + ' deals ' + c + ' on Careful against ' + s + ' on Steady, not ' + pm / 1000 + ' of it';
     }
     if (pm !== 250) return 'the Risk tooltip says a quarter (glossary.js tip_risk): change its words with the number';
     for (const base of [40, 7, 1]) {
@@ -344,11 +351,7 @@ const cases = {
 };
 
 cases.lore = (M) => {
-  const L = M.lore, said = (l) => l.map((a) => a.id + ':' + a.learned + ':' + a.have + '/' + a.need).join();
-  if (said(L.learnedAttacks('rat_king', 9999, null)) !== 'drain_ambush:false:0/1,sewer_fever:false:0/1,crushing_lash:false:0/1') return 'kills taught a boss attack: ' + said(L.learnedAttacks('rat_king', 9999, null));
-  if (said(L.learnedAttacks('rat_king', 0, { careful: 0, steady: 0, bold: 3 })) !== 'drain_ambush:false:0/1,sewer_fever:false:0/1,crushing_lash:true:1/1') return 'a Bold win teaches its own attack alone, in any order';
-  if (said(L.learnedAttacks('cistern_spider', 199, null)) !== 'venom:false:199/200' || said(L.learnedAttacks('cistern_spider', 200, null)) !== 'venom:true:200/200') return 'a regular monster teaches at its count';
-  if (L.learnedAttacks('forest_wolf', 9999, null).length || L.learnedAttacks(undefined, 1, null).length) return 'a creature with no attack taught one';
+  const L = M.lore;
   const t = sewer(M), hall = M.hall.hallTable('krells_hold_hall', M.MONSTERS);
   if (!L.winTeaches('rat_king', t.rat_king) || L.winTeaches('drain_rat', t.drain_rat) || L.winTeaches('rat_king', M.MONSTERS.rat_king) || L.winTeaches('rat_king', null)) return 'a win teaches only where the boss used his attacks';
   if (!hall || !hall.rat_king || L.winTeaches('rat_king', hall.rat_king)) return 'a Rat King off his ground, on his catalogue spells, taught one';
@@ -358,6 +361,63 @@ cases.lore = (M) => {
   const ops = L.bossWinOps(c);
   if (JSON.stringify(ops.map((o) => [o.kind, o.key, o.period, o.add])) !== JSON.stringify([['stat', 'ev:boss_win:bold:rat_king', '', 2], ['stat', 'ev:boss_win:careful:rat_king', '', 1]])) return 'the ops are ' + JSON.stringify(ops);
   return ops.every((o) => o.key.length <= 64) && L.bossWinOps(null).length === 0 ? null : 'a key past 64';
+};
+
+cases.switch = (M) => {
+  const S = M.FA.ATTACK_SWITCH, kinds = Object.keys(M.FA.FOE_ATTACKS), offered = () => M.CM.offeredMetrics().filter((m) => m.attack).map((m) => m.id).join();
+  const rat = () => M.MS.castsOf(M.mf.formulaRow(M.MONSTERS.rat_king, 'millrace_sewer', 'rat_king')).join();
+  const on = [rat(), offered()];
+  S.live = false;
+  try {
+    if (kinds.some((k) => M.FA.attacksOf(k).length) || M.FA.callAttacksOf('rat_king_called') !== null) return 'a creature keeps its attacks with the switch off';
+    if (rat().split(',').some((id) => M.FA.isAttack(id)) || M.rows.huntPlayOf('millrace_sewer_called').monsters) return 'a hunt still plays them with the switch off';
+    if (offered() !== '' || M.CM.offeredMetrics().length !== M.CM.METRICS.length - 4) return 'the Action Bar offers ' + offered() + ' with the switch off';
+    if (M.lore.winTeaches('rat_king', sewer(M).rat_king)) return 'a win is counted with the switch off';
+  } finally { S.live = true; }
+  return on[0].includes('drain_ambush') && on[1] === 'enemy_hiding,enemy_in_shell,enemy_healing,party_poisoned' ? null : 'CONTROL: on, they are ' + JSON.stringify(on);
+};
+
+cases.called = (M) => {
+  const t = M.rows.huntPlayOf('millrace_sewer_called').monsters, king = t && t.rat_king_called, own = M.MONSTERS.rat_king_called;
+  if (!king) return 'the called room plays no table of its own';
+  if (M.MS.castsOf(king).join() !== 'drain_ambush,sewer_fever,crushing_lash') return 'the called Rat King casts ' + M.MS.castsOf(king);
+  for (const [id, r] of Object.entries(M.FA.CALL_ATTACKS.rat_king_called.rows)) {
+    const sp = M.MS.spellOn(king, id), base = M.FA.FOE_ATTACK_SPELLS[id];
+    if (Object.entries(r).some(([k, v]) => sp[k] !== v) || sp.counter !== base.counter || sp.n !== base.n) return id + ' is not at its called number, or is another attack: ' + JSON.stringify(sp);
+    if (M.MS.validateSpell(sp, id).length) return M.MS.validateSpell(sp, id).join();
+  }
+  if (['hp', 'atk', 'def', 'xp', 'drops', 'phases'].some((k) => king[k] !== own[k])) return 'the called Rat King changed in more than his attacks';
+  if (t.drain_rat_called !== M.MONSTERS.drain_rat_called) return 'his adds changed';
+  return M.rows.huntPlayOf('coppercap_warrens_called').monsters ? 'a called room whose boss has no attack changed' : null;
+};
+
+cases.even = (M) => {
+  const plain = { n: 'X', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, element: null };
+  const hit = (sp, hp) => {
+    const inst = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), foe(M, 10, 'rat_king_called', 14, 3, { hp })]);
+    inst.monsters = { ...inst.monsters, rat_king_called: { ...M.MONSTERS.rat_king_called, spells: ['x'], spellRows: { x: sp } } };
+    /* (the fight around it draws other dice on each side, so eight fights' sum) */
+    let sum = 0;
+    for (let seed = 1; seed <= 8; seed++) { const i2 = JSON.parse(JSON.stringify(inst.world)), it = Object.assign({}, inst, { world: i2 }), sc = recorder(M, seed); run(M, it, sc, 25); sum += (of(sc, 'dmg', (e) => e.ability === 'x')[0] || { amount: 0 }).amount; }
+    return sum;
+  };
+  const lash = M.FA.FOE_ATTACK_SPELLS.crushing_lash, fresh = hit(lash, 4000), late = hit(lash, 400), p1 = hit(plain, 4000), p2 = hit(plain, 400);
+  if (!(fresh > 0) || !(p1 > 0)) return 'neither landed: ' + [fresh, late, p1, p2];
+  if (!(p2 > p1 * 1.3)) return 'CONTROL: an enraged boss casts a plain spell for ' + p2 + ' after ' + p1;
+  return Math.abs(late - fresh) < fresh * 0.1 ? null : 'an enraged Tail Lash hits for ' + late + ' after ' + fresh;
+};
+
+cases.hush = (M) => {
+  const starts = (sp) => {
+    const rat = foe(M, 10, 'rat_king', 14, 3), inst = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), rat]);
+    inst.monsters = { ...inst.monsters, rat_king: { ...inst.monsters.rat_king, spells: ['x'], spellRows: { x: sp } } };
+    const sc = recorder(M, 5); M.status.applyStatus(inst, rat, M.ST.STATUSES.hushed, { u: 1, maxHit: 1, runeTier: 1 }, sc);
+    run(M, inst, sc, 20);
+    return of(sc, 'spell').length;
+  };
+  const lash = M.FA.FOE_ATTACK_SPELLS.crushing_lash, { counter, bracePm, ...plain } = lash;
+  if (starts({ ...plain, hitPm: 1000 }) !== 0) return 'CONTROL: a Silenced monster cast a plain spell';
+  return starts(lash) === 1 ? null : 'Hush stopped an attack that has a Counter';
 };
 
 cases.report = (M) => {
@@ -433,7 +493,12 @@ const mutants = [
   { name: 'a boss on another list teaches', case: 'lore', edits: [['src/core/attack-lore.js', '  return list.every((a) => casts.includes(a.id));', '  return true;']] },
   { name: 'the report counts no Counter', case: 'report', edits: [['src/core/hunt/report.js', "|| (ev.type === 'counter' && ev.ok === true))", ')']] },
   { name: 'a boss beaten is not written', case: 'play', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '  for (const op of bossWinOps(s.bossWins)) progress.push(op);\n', '']] },
-  { name: 'kills teach a boss attack', case: 'lore', edits: [['src/core/attack-lore.js', 'a.risk === undefined ? nat(kills) : nat(wins && wins[a.risk])', 'nat(kills) || nat(wins && wins[a.risk])']] },
+  { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'export const attacksOf = (kind) => (ATTACK_SWITCH.live === true && ', 'export const attacksOf = (kind) => (']] },
+  { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || ATTACK_SWITCH.live === true', 'true']] },
+  { name: 'the called Rat King keeps his old spells', case: 'called', edits: [['src/core/hunt/play-rows.js', ' || callTable(groundId)', '']] },
+  { name: 'the called numbers are the ground ones', case: 'called', edits: [['src/data/foe-attacks.js', '...FOE_ATTACK_SPELLS[id], ...c.rows[id]', '...FOE_ATTACK_SPELLS[id]']] },
+  { name: 'enrage raises an attack', case: 'even', edits: [[S, 'attackHit(inst, monsterMaxHit(plainRow))', 'attackHit(inst, monsterMaxHit(row))']] },
+  { name: 'Hush stops an attack', case: 'hush', edits: [[S, 'if (hushed && !hasCounter(sp)) continue;', 'if (hushed) continue;']] },
   { name: 'a condition reads out of reach', case: 'conditions', edits: [['src/core/hunt/conditions.js', ' || ignores(cx.slot, m) || !reaches(inst, u, h && h.range, m)) continue;', ' || ignores(cx.slot, m)) continue;']] },
 ];
 

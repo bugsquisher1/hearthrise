@@ -610,7 +610,7 @@ function foeWhere(cx, test) {
   let best = null;
   for (const m of inst.world.units) {
     if (!m.alive || !Number.isInteger(m.target) || sideOf(m) === sideOf(u) || !test(m) || ignores(cx.slot, m) || !reaches(inst, u, h && h.range, m)) continue;
-    if (!best || ((m.id === u.target) - (best.id === u.target) || dist2(best, u) - dist2(m, u) || best.id - m.id) > 0) best = m;
+    if (!best || (Number(m.id === u.target) - Number(best.id === u.target) || dist2(best, u) - dist2(m, u) || best.id - m.id) > 0) best = m;
   }
   if (best) cx.foe = best;
   return best;

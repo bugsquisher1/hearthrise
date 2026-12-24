@@ -10,7 +10,8 @@
 // on each of its heroes. A regular monster's kills are likewise the hero's with the most. Nothing here pays anything: it is what the Bestiary
 // may name, and a Counter works whether or not it is learned.
 //
-// Pure: no DOM, no clock, no rng. `learnedAttacks` is the one rule the page asks; the counter is fed by the kill (hunt-rewards.js).
+// Pure: no DOM, no clock, no rng. The counter is fed by the kill (hunt-rewards.js). The page that names what is learned is not built: it asks each attack's `risk` or `kills`
+// (foe-attacks.js) against these rows.
 // ════════════════════════════════════════════════════════════════════════
 import { attacksOf } from '../data/foe-attacks.js';
 import { castsOf } from '../data/monster-spells.js';
@@ -49,19 +50,4 @@ export function makeWinCounter() {
 export function bossWinOps(counter) {
   const wins = counter ? counter.counts() : {};
   return Object.keys(wins).sort().map((key) => ({ kind: 'stat', key: BOSS_WIN_PREFIX + key, period: '', add: Math.min(MAX_GOAL_ADD, wins[key]), state: 'active' }));
-}
-
-/**
- * The attacks of `creature` with what is left to learn each, in the Bestiary's order.
- * @param kills the account's best hero's kills of it
- * @param wins  hr_boss_wins's row for it: { careful, steady, bold } (absent: none)
- * @returns [{ id, learned, risk, need, have }]: `risk` a boss's (null for a regular monster), `have` of `need` kills or wins
- */
-export function learnedAttacks(creature, kills, wins) {
-  const nat = (v) => Math.max(0, Math.floor(Number(v)) || 0);
-  return attacksOf(creature).map((a) => {
-    const need = a.risk === undefined ? a.kills : 1;
-    const have = Math.min(need, a.risk === undefined ? nat(kills) : nat(wins && wins[a.risk]));
-    return { id: a.id, learned: have >= need, risk: a.risk === undefined ? null : a.risk, need, have };
-  });
 }

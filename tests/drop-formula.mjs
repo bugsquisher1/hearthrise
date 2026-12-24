@@ -381,6 +381,10 @@ const CASES = {
     if (new Set(one.found.map((p) => p.key)).size < 2) return 'CONTROL: only one hero found anything';
     if (!one.rest.includes('"find:')) return 'CONTROL: no Hearthfind landed, so nothing drew on the kill\'s stream after the roll';
     const f = JSON.stringify(one.found);
+    /* the ground's round (trait-roll.js unseenOf) is the server's carry too: no hero's Rare is in the slot of its last one, a swing or a window later */
+    const rares = ['a', 'b'].map((k) => one.found.filter((p) => p.key === k && p.rarity === 'rare').map((p) => p.slot));
+    if (Math.max(...rares.map((r) => r.length)) < 4) return 'CONTROL: ' + JSON.stringify(rares) + ' Rares, too few to repeat';
+    if (rares.some((r) => r.some((x, i) => i > 0 && x === r[i - 1]))) return 'a Rare came in the slot of the hero\'s last one: ' + JSON.stringify(rares);
     if (JSON.stringify(tens.found) !== f) return 'the pieces moved with 10 s windows';
     if (JSON.stringify(odd.found) !== f) return 'the pieces moved with odd cuts';
     if (JSON.stringify(forgot.found) === f) return 'pity dropped at every window found the same pieces: the carry is never read';

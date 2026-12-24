@@ -3991,6 +3991,11 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tools/balance-program/levers.mjs --selftest
           node tools/balance-program/levers.mjs --check
+      # tools/balance-program/party-sweep/sweep.mjs
+      - name: Party sweep - every random party is one the game allows, and a planted illegal hero is caught
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/balance-program/party-sweep/sweep.mjs --selftest
       # tools/balance-program/paths.mjs
       - name: Best-path solver - a planted dominant recipe reads DOMINANT, a planted slow one NEGLECTED
         if: ${{ !cancelled() }}

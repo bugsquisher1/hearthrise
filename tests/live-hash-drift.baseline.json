@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-24",
- "replay_ms": 741830,
+ "replay_ms": 7350,
  "counts": {
-  "tracked_names": 1588,
-  "entries": 1371
+  "tracked_names": 1543,
+  "entries": 1340
  },
  "functions": [
   {
@@ -2618,12 +2618,10 @@
    "sig": "hr_boot(p_slots integer[], p_view integer, p_roster boolean)",
    "name": "hr_boot",
    "tracked_by": [
-    "pin",
     "restate"
    ],
    "touched_by": [
-    "1183-boot-one-read.sql",
-    "1912-party-told-before-bold.sql"
+    "1183-boot-one-read.sql"
    ],
    "live": {
     "md5": "8cb95a4425af12f91f0ec6c9ca524128",
@@ -2632,12 +2630,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b18bc78ab06361624cc4ea0acd50bde5",
-    "norm_len": 5436,
+    "md5": "8cb95a4425af12f91f0ec6c9ca524128",
+    "norm_len": 5326,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_boss_call(p_slot integer, p_call text, p_fights integer, p_price bigint, p_idem uuid)",
@@ -2648,7 +2645,6 @@
     "restate"
    ],
    "touched_by": [
-    "1912-party-told-before-bold.sql",
     "2027-03-12-boss-call.sql",
     "2027-03-22-live-events.sql",
     "2027-04-05-call-out-alone.sql",
@@ -2661,12 +2657,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d63e16651bf4d3210e8e9a51ddfd5ff6",
-    "norm_len": 8888,
+    "md5": "4a1776052e9cc41a021aa0e529047788",
+    "norm_len": 8683,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_boss_call_closed()",
@@ -2801,7 +2796,6 @@
     "restate"
    ],
    "touched_by": [
-    "1943-tally-called-wins.sql",
     "2027-04-24-boss-call-series.sql"
    ],
    "live": {
@@ -2811,12 +2805,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3277a18507869d1e95427f6607555187",
-    "norm_len": 4812,
+    "md5": "b50c75ff5c3c409a5898f45955dd6746",
+    "norm_len": 4568,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_boss_call_view(p_slot integer, p_call text)",
@@ -2898,7 +2891,6 @@
    ],
    "touched_by": [
     "1130-hall-every-seat-here.sql",
-    "1912-party-told-before-bold.sql",
     "2027-04-20-boss-hall.sql",
     "2027-04-24-hall-key-any-seat.sql"
    ],
@@ -2909,12 +2901,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e60c8b7bdf0e107435fa7cefa4b08e2b",
-    "norm_len": 9347,
+    "md5": "597de52ae410c59e0db2c30f72283cdd",
+    "norm_len": 9145,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_boss_hall_key_of(p_party uuid, p_user uuid, p_slot integer, p_item text)",
@@ -3363,7 +3354,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1992-store-buyback.sql, not applied; live has no such function until the Coordinator applies it."
   },
   {
    "sig": "hr_cache_day_left(p_user uuid)",
@@ -3675,8 +3666,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2693995423aa38d9e643a58f1a749306",
@@ -3703,8 +3693,7 @@
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
     "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
-    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql",
-    "1948-trait-tops-carry-over-catalogue.generated.sql"
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5b0f2d816c0a4915b193647fbecf600c",
@@ -3713,12 +3702,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0b4255b59c4ce48549b613991d0c4648",
-    "norm_len": 885,
+    "md5": "5b0f2d816c0a4915b193647fbecf600c",
+    "norm_len": 895,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_carry_gained(p_traits jsonb, p_item_level integer)",
@@ -3732,8 +3720,7 @@
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
     "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
-    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql",
-    "1948-trait-tops-carry-over-catalogue.generated.sql"
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "184cc1b83e46de9ea53a5cbc3fe15202",
@@ -3742,12 +3729,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "52df24587015d6d308717a10b6dcce66",
-    "norm_len": 632,
+    "md5": "184cc1b83e46de9ea53a5cbc3fe15202",
+    "norm_len": 642,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_carry_need(p_traits jsonb)",
@@ -3765,8 +3751,7 @@
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
     "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
-    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql",
-    "1948-trait-tops-carry-over-catalogue.generated.sql"
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "df4bc797e7ee3bf9c4678a9656d953fb",
@@ -3775,12 +3760,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "585c3b9e6897ddb31cbd3a90f5704ff1",
-    "norm_len": 1272,
+    "md5": "df4bc797e7ee3bf9c4678a9656d953fb",
+    "norm_len": 1282,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_carry_need_at(p_traits jsonb, p_item_level integer)",
@@ -3794,8 +3778,7 @@
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
     "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
-    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql",
-    "1948-trait-tops-carry-over-catalogue.generated.sql"
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4ae7e19e103577f95ccb46a35c38a2e6",
@@ -3804,15 +3787,14 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4cd430304561f29abd797656aa70acb2",
-    "norm_len": 1153,
+    "md5": "4ae7e19e103577f95ccb46a35c38a2e6",
+    "norm_len": 1163,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid, p_risks jsonb)",
+   "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
    "name": "hr_carry_on",
    "tracked_by": [
     "chain",
@@ -3826,17 +3808,20 @@
     "1108-carry-on-keeps-the-leader.sql",
     "1120-carry-on-company-home.sql",
     "1203-tally-own-take.sql",
-    "1588-carry-on-with-friends.sql",
-    "1912-party-told-before-bold.sql"
+    "1588-carry-on-with-friends.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "d071f6b5152741409653ed15af28e62a",
+    "norm_len": 12350,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "0eb1c3f3a87042c064a0dd9b40c71084",
-    "norm_len": 13719,
+    "md5": "d071f6b5152741409653ed15af28e62a",
+    "norm_len": 12350,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_carry_on_bring(p_uid uuid, p_friends jsonb)",
@@ -3965,8 +3950,7 @@
     "1120-carry-on-company-home.sql",
     "1127-storage-first.sql",
     "1132-storage-share.sql",
-    "1588-carry-on-with-friends.sql",
-    "1912-party-told-before-bold.sql"
+    "1588-carry-on-with-friends.sql"
    ],
    "live": {
     "md5": "011f6962673b3a1f132ba05c60a8ae3c",
@@ -3975,12 +3959,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "35b1516392a91b9c8827042e5173fac3",
-    "norm_len": 16441,
+    "md5": "011f6962673b3a1f132ba05c60a8ae3c",
+    "norm_len": 16070,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_carry_on_risk_of(p_party uuid, p_uid uuid, p_hunt text)",
@@ -4152,8 +4135,7 @@
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
     "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
-    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql",
-    "1948-trait-tops-carry-over-catalogue.generated.sql"
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "45f0acccd891ea10c277e72d73b17da3",
@@ -4162,12 +4144,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8333ce601016f1cdb53fa0fe72aff631",
-    "norm_len": 1224,
+    "md5": "45f0acccd891ea10c277e72d73b17da3",
+    "norm_len": 1094,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_carry_steps(p_traits jsonb)",
@@ -4185,8 +4166,7 @@
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
     "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
-    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql",
-    "1948-trait-tops-carry-over-catalogue.generated.sql"
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2e1bbfc0756bd68666475fd6f02c42ba",
@@ -4195,12 +4175,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1acbeeb89b3481e86e503d8fa0df6859",
-    "norm_len": 765,
+    "md5": "2e1bbfc0756bd68666475fd6f02c42ba",
+    "norm_len": 775,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
@@ -6370,8 +6349,7 @@
    "touched_by": [
     "1038-start-kits.sql",
     "1097-start-body.sql",
-    "1360-talents-one-route.sql",
-    "1946-talent-roads.sql"
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "4483de2c7b2525f3cbabba89325ad105",
@@ -6380,12 +6358,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "838d1fab9c4d70d5494c4cd575bd990b",
-    "norm_len": 9475,
+    "md5": "4483de2c7b2525f3cbabba89325ad105",
+    "norm_len": 9478,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_create_hero(p_slot integer, p_name text, p_colors jsonb, p_idem uuid, p_set text)",
@@ -6741,37 +6718,15 @@
    "agree": true
   },
   {
-   "sig": "hr_danger_deepest(p_hunt text, p_risk text, p_limit integer)",
-   "name": "hr_danger_deepest",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1929-depth-limit.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "0b0aaef07add4be83bc23e3b1bc8823f",
-    "norm_len": 577,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
    "sig": "hr_danger_end_stamp()",
    "name": "hr_danger_end_stamp",
    "tracked_by": [
-    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1056-danger-scale.sql",
-    "1643-hunt-depth-records.sql",
-    "1929-depth-limit.sql",
-    "1947-depth-at-the-end.sql"
+    "1643-hunt-depth-records.sql"
    ],
    "live": {
     "md5": "747cd3cc0dcc70c328ecaacc8a6ac513",
@@ -6780,31 +6735,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1cf024d087e1bab05e956dfe5613f4eb",
-    "norm_len": 3211,
+    "md5": "747cd3cc0dcc70c328ecaacc8a6ac513",
+    "norm_len": 1181,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_danger_ends(p_members jsonb)",
-   "name": "hr_danger_ends",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1947-depth-at-the-end.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "498aff45532197de1468d246ec7a72ad",
-    "norm_len": 857,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_danger_freeze()",
@@ -6819,8 +6754,7 @@
     "1057-danger-falls.sql",
     "1105-first-hunt-floor.sql",
     "1117-boss-room-risk.sql",
-    "1562-world-boss.sql",
-    "1929-depth-limit.sql"
+    "1562-world-boss.sql"
    ],
    "live": {
     "md5": "e92e49112bf0e9adc63a58d797536eb3",
@@ -6829,12 +6763,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "368383f481ad488fdd4120ede2ce5eb9",
-    "norm_len": 4642,
+    "md5": "e92e49112bf0e9adc63a58d797536eb3",
+    "norm_len": 4246,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_danger_hours_for(p_level integer)",
@@ -6863,9 +6796,7 @@
     "1622-charwood-danger-catalogue.generated.sql",
     "1634-early-levels-danger-catalogue.generated.sql",
     "1661-coin-by-depth-danger-catalogue.generated.sql",
-    "1902-open-quickthorn-maze-danger-catalogue.generated.sql",
-    "1928-deep-bold-danger-catalogue.generated.sql",
-    "1937-weapon-abilities-danger-catalogue.generated.sql"
+    "1902-open-quickthorn-maze-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fa9d23b8378a5b85ef43b1c547423233",
@@ -6874,12 +6805,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6127e7c90b8af0a99d92de38e67f61d5",
-    "norm_len": 1056,
+    "md5": "fa9d23b8378a5b85ef43b1c547423233",
+    "norm_len": 1060,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -6909,9 +6839,7 @@
     "1622-charwood-danger-catalogue.generated.sql",
     "1634-early-levels-danger-catalogue.generated.sql",
     "1661-coin-by-depth-danger-catalogue.generated.sql",
-    "1902-open-quickthorn-maze-danger-catalogue.generated.sql",
-    "1928-deep-bold-danger-catalogue.generated.sql",
-    "1937-weapon-abilities-danger-catalogue.generated.sql"
+    "1902-open-quickthorn-maze-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "cdc4f03bd5767eb767924bcd5ef01cdf",
@@ -6920,12 +6848,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9d74c3e05ede866c39b5fce872faec6e",
-    "norm_len": 890,
+    "md5": "cdc4f03bd5767eb767924bcd5ef01cdf",
+    "norm_len": 764,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",
@@ -6958,8 +6885,7 @@
     "restate"
    ],
    "touched_by": [
-    "1056-danger-scale.sql",
-    "1929-depth-limit.sql"
+    "1056-danger-scale.sql"
    ],
    "live": {
     "md5": "f05a6945d7d4d5754b6105f1ed3885db",
@@ -6968,12 +6894,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3aa47150e909dd168445c9947653531e",
-    "norm_len": 3828,
+    "md5": "f05a6945d7d4d5754b6105f1ed3885db",
+    "norm_len": 3118,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_danger_view(p_user uuid, p_slot integer)",
@@ -6984,8 +6909,7 @@
    ],
    "touched_by": [
     "1056-danger-scale.sql",
-    "1117-boss-room-risk.sql",
-    "1929-depth-limit.sql"
+    "1117-boss-room-risk.sql"
    ],
    "live": {
     "md5": "47436074fda8a59cbb90d59e0af69fdc",
@@ -6994,12 +6918,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4691873fb712ea0ad4992d875915900d",
-    "norm_len": 2684,
+    "md5": "47436074fda8a59cbb90d59e0af69fdc",
+    "norm_len": 1762,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_danger_world(p_world text)",
@@ -8364,8 +8287,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -8403,8 +8325,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -8442,8 +8363,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -8482,8 +8402,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -8545,8 +8464,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -8586,8 +8504,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -8650,8 +8567,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -8738,8 +8654,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -8850,8 +8765,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -8914,8 +8828,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -8953,8 +8866,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -10235,8 +10147,7 @@
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
-    "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "44041a7a98afb9cac922837ebcea7cdc",
@@ -10245,12 +10156,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ebf64516d332dbf81846a7b6dc765c8f",
-    "norm_len": 3587,
+    "md5": "44041a7a98afb9cac922837ebcea7cdc",
+    "norm_len": 3591,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -10350,8 +10260,7 @@
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
-    "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "dc537c3e871ebbcfa0b1c3ea3bf00903",
@@ -10360,12 +10269,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6e20217a60d5cf05c8fb377283739b0c",
-    "norm_len": 3221,
+    "md5": "dc537c3e871ebbcfa0b1c3ea3bf00903",
+    "norm_len": 3225,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -10392,8 +10300,7 @@
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
-    "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "28314e67822731f47418c119e563a236",
@@ -10402,12 +10309,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "71f36ff8ddd95a588a984e46000f07a6",
-    "norm_len": 75357,
+    "md5": "28314e67822731f47418c119e563a236",
+    "norm_len": 76792,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -10505,8 +10411,7 @@
     "restate"
    ],
    "touched_by": [
-    "1367-group-sinks-catalogue.generated.sql",
-    "1934-weapon-abilities-group-sinks-catalogue.generated.sql"
+    "1367-group-sinks-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ed7c468449524a7d674071496c6ed42b",
@@ -10515,12 +10420,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5ba3e7c95c4f4ebc54482955fcfe01e0",
-    "norm_len": 853,
+    "md5": "ed7c468449524a7d674071496c6ed42b",
+    "norm_len": 836,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_guide_freeze()",
@@ -11308,8 +11212,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -11979,8 +11882,7 @@
     "restate"
    ],
    "touched_by": [
-    "1176-hunt-restock-storage.sql",
-    "1956-crossbow-bolts-only.sql"
+    "1176-hunt-restock-storage.sql"
    ],
    "live": {
     "md5": "6662e89266b8c56fdf43c5a5f2b14f24",
@@ -11989,12 +11891,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "bd5dbbffd303ac784a4af795e6ff15fc",
-    "norm_len": 2662,
+    "md5": "6662e89266b8c56fdf43c5a5f2b14f24",
+    "norm_len": 1945,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_analyzer(p_slot integer, p_session uuid)",
@@ -12115,7 +12016,6 @@
     "1176-hunt-restock-storage.sql",
     "1536-best-with-the-end.sql",
     "1562-world-boss.sql",
-    "1947-depth-at-the-end.sql",
     "2026-10-23-hunt-world-state.sql",
     "2026-11-16-hunt-density-bounds.sql",
     "2026-12-11-hunt-deploy-no-forfeit.sql",
@@ -12134,12 +12034,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f72de7d9b61db5137b71c6df9431c481",
-    "norm_len": 23054,
+    "md5": "7822d8d9b30e837f527fe939e901d3f2",
+    "norm_len": 22774,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_apply_member(p_instance uuid, p_user uuid, p_slot integer, p_session uuid, p_intent uuid, p_delta jsonb, p_hunt jsonb, p_analyzer jsonb)",
@@ -12612,8 +12511,7 @@
     "restate"
    ],
    "touched_by": [
-    "1176-hunt-restock-storage.sql",
-    "1970-supplies-home-to-storage.sql"
+    "1176-hunt-restock-storage.sql"
    ],
    "live": {
     "md5": "a6aeb66d132625c2dcefaa64ca4d04d9",
@@ -12622,12 +12520,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "21701cd175b2761eb133a48fc548c638",
-    "norm_len": 9800,
+    "md5": "a6aeb66d132625c2dcefaa64ca4d04d9",
+    "norm_len": 6004,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_depot_share_of(p_uid uuid, p_slot integer)",
@@ -12675,25 +12572,6 @@
     "source": "computed-from-replay"
    },
    "agree": true
-  },
-  {
-   "sig": "hr_hunt_depth_limit_set(p_slot integer, p_limit integer, p_idem uuid)",
-   "name": "hr_hunt_depth_limit_set",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1929-depth-limit.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "271bbd377fa9e70ceeb813430e9433b8",
-    "norm_len": 2827,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_hunt_draw_bar(p_uid uuid, p_slot integer)",
@@ -12881,7 +12759,7 @@
    "agree": true
   },
   {
-   "sig": "hr_hunt_enter(p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer, p_idem uuid, p_risk text)",
+   "sig": "hr_hunt_enter(p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer, p_idem uuid)",
    "name": "hr_hunt_enter",
    "tracked_by": [
     "chain",
@@ -12890,7 +12768,6 @@
    ],
    "touched_by": [
     "1106-party-pending-start.sql",
-    "1912-party-told-before-bold.sql",
     "2026-10-21-hunt-sessions.sql",
     "2026-10-22-hunt-sessions-settle.sql",
     "2026-10-23-hunt-party.sql",
@@ -12898,14 +12775,18 @@
     "2026-10-27-core-bodies.sql",
     "2027-02-20-party-leader-starts.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "07517c3c3704c10347e23c590a522846",
+    "norm_len": 3098,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "6fb51855e4213347fb3e891edd98e6d5",
-    "norm_len": 3527,
+    "md5": "07517c3c3704c10347e23c590a522846",
+    "norm_len": 3098,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_enter_check(p_uid uuid, p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer, p_any_ground boolean)",
@@ -12975,15 +12856,13 @@
    "sig": "hr_hunt_equip(p_slot integer, p_ops jsonb, p_idem uuid)",
    "name": "hr_hunt_equip",
    "tracked_by": [
-    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1175-hunt-equip.sql",
     "1490-hunt-equip-pieces.sql",
-    "1716-plain-over-rare.sql",
-    "1956-crossbow-bolts-only.sql"
+    "1716-plain-over-rare.sql"
    ],
    "live": {
     "md5": "72f18f8bc18007c8c21f27fc229fe3a9",
@@ -12992,12 +12871,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1b21327a6509167843a3af8a54b3b83b",
-    "norm_len": 15887,
+    "md5": "72f18f8bc18007c8c21f27fc229fe3a9",
+    "norm_len": 15356,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_equip_piece_free()",
@@ -13281,8 +13159,6 @@
     "1369-party-guide.sql",
     "1583-ground-weekends.sql",
     "1629-round-bonus.sql",
-    "1913-party-fall-together.sql",
-    "1929-depth-limit.sql",
     "2026-10-23-hunt-world-state.sql",
     "2026-11-01-party-leader-density.sql",
     "2026-11-16-hunt-density-bounds.sql",
@@ -13305,12 +13181,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d7547ec074742a9aa73a279570062a37",
-    "norm_len": 11957,
+    "md5": "0daec9d89f3dd75447a9bb1d1996f937",
+    "norm_len": 11602,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_instance_solo()",
@@ -13841,24 +13716,6 @@
    "agree": true
   },
   {
-   "sig": "hr_hunt_move_of(p_disc text, p_id text)",
-   "name": "hr_hunt_move_of",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1933-weapon-abilities-bar.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "12f3022f4a032b863167b94f542dca65",
-    "norm_len": 784,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
    "sig": "hr_hunt_new_session(p_user uuid, p_slot integer, p_hunt text, p_prev uuid, p_preset integer, p_hours integer)",
    "name": "hr_hunt_new_session",
    "tracked_by": [
@@ -14270,7 +14127,6 @@
     "1127-party-start-leaves-away.sql",
     "1183-boot-one-read.sql",
     "1588-carry-on-with-friends.sql",
-    "1912-party-told-before-bold.sql",
     "2026-10-25-party-invites.sql",
     "2026-10-27-core-bodies.sql",
     "2026-10-28-party-flow.sql",
@@ -14285,12 +14141,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1c390e9b9cf0e96a07b0a5a60cee84ed",
-    "norm_len": 12492,
+    "md5": "f51378e26d00115e40c2de71ed1c65b2",
+    "norm_len": 10045,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_party_sweep(p_limit integer)",
@@ -14336,8 +14191,6 @@
     "1531-own-party-stamina.sql",
     "1587-friends-stay-grouped.sql",
     "1706-party-invite-cancel.sql",
-    "1911-party-hunt-risk.sql",
-    "1913-party-fall-together.sql",
     "2026-10-23-hunt-party.sql",
     "2026-10-25-settle-hooks.sql",
     "2026-10-27-core-bodies.sql",
@@ -14360,12 +14213,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1bf8136ad4fc913b71138f807cccf574",
-    "norm_len": 12273,
+    "md5": "dba6daa7a28aaa8932e64e19c4bdcc08",
+    "norm_len": 11784,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_party_warn(p_slot integer, p_hunt text, p_idem uuid)",
@@ -14379,7 +14231,6 @@
     "1112-party-notice-risk.sql",
     "1115-far-pick-taken-back.sql",
     "1117-boss-room-risk.sql",
-    "1912-party-told-before-bold.sql",
     "2027-02-18-party-truth.sql"
    ],
    "live": {
@@ -14389,12 +14240,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d7e1a673c48e25e1161ebed8c80ab925",
-    "norm_len": 5289,
+    "md5": "c2dabc0068b1e9e4c78057196eeb2c16",
+    "norm_len": 4955,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_place_bar(p_user uuid, p_slot integer, p_slots jsonb, p_role text, p_disc text)",
@@ -14404,8 +14254,7 @@
     "restate"
    ],
    "touched_by": [
-    "1181-prep-bar-one-rule.sql",
-    "1933-weapon-abilities-bar.sql"
+    "1181-prep-bar-one-rule.sql"
    ],
    "live": {
     "md5": "2d573d79271a1cadb3afb14988b42bc1",
@@ -14414,12 +14263,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e8e233e86248c1368fcbbfa250d50fb3",
-    "norm_len": 5411,
+    "md5": "2d573d79271a1cadb3afb14988b42bc1",
+    "norm_len": 4964,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_point(p_user uuid, p_slot integer, p_hunt text)",
@@ -14477,7 +14325,6 @@
    "touched_by": [
     "1074-setup-pieces.sql",
     "1794-setup-keeps-gear.sql",
-    "1813-setup-ring-hands.sql",
     "2026-10-25-hunt-presets.sql",
     "2026-12-05-hunt-setup-per-ground.sql",
     "2027-05-04-setup-swap-mid-hunt.sql"
@@ -14489,12 +14336,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ad8a081b655b0cd419cf53b10362aeec",
-    "norm_len": 12306,
+    "md5": "df7b16e568057a80d25e515d7dda0dda",
+    "norm_len": 11105,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_preset_delete(p_slot integer, p_preset integer, p_idem uuid)",
@@ -14676,8 +14522,7 @@
    ],
    "touched_by": [
     "1053-hunt-report.sql",
-    "1057-danger-falls.sql",
-    "1929-depth-limit.sql"
+    "1057-danger-falls.sql"
    ],
    "live": {
     "md5": "cc73af84580f8e193ff68a2744b727b2",
@@ -14686,12 +14531,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6b1c6da54e45e6c635e09c857ffc0de5",
-    "norm_len": 6081,
+    "md5": "cc73af84580f8e193ff68a2744b727b2",
+    "norm_len": 5761,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_report_ok(p jsonb)",
@@ -14702,8 +14546,7 @@
    ],
    "touched_by": [
     "1053-hunt-report.sql",
-    "1057-danger-falls.sql",
-    "1929-depth-limit.sql"
+    "1057-danger-falls.sql"
    ],
    "live": {
     "md5": "afb7343b94a8e5666681f082d7e12363",
@@ -14712,15 +14555,14 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9d27197e4959916a1da116086f7adab9",
-    "norm_len": 7754,
+    "md5": "afb7343b94a8e5666681f082d7e12363",
+    "norm_len": 6964,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_hunt_restart(p_slot integer, p_session uuid, p_idem uuid, p_risk text)",
+   "sig": "hr_hunt_restart(p_slot integer, p_session uuid, p_idem uuid)",
    "name": "hr_hunt_restart",
    "tracked_by": [
     "chain",
@@ -14730,18 +14572,21 @@
    "touched_by": [
     "1106-party-pending-start.sql",
     "1107-start-packs-the-bag.sql",
-    "1912-party-told-before-bold.sql",
     "2026-10-25-party-invites.sql",
     "2026-10-27-core-bodies.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "dfc1da93682aa3714c91ddf308aae08e",
+    "norm_len": 3226,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "e6b067c879b7e8ddc5c68a1f76d360e5",
-    "norm_len": 3727,
+    "md5": "dfc1da93682aa3714c91ddf308aae08e",
+    "norm_len": 3226,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_restock(p_slot integer, p_item text, p_qty bigint, p_idem uuid)",
@@ -14777,8 +14622,7 @@
     "restate"
    ],
    "touched_by": [
-    "1176-hunt-restock-storage.sql",
-    "1956-crossbow-bolts-only.sql"
+    "1176-hunt-restock-storage.sql"
    ],
    "live": {
     "md5": "1fa509afba9a4cd9d5953c49ca96267a",
@@ -14787,12 +14631,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "11a59f5cf3ef06203dae8ae31564ec64",
-    "norm_len": 5868,
+    "md5": "1fa509afba9a4cd9d5953c49ca96267a",
+    "norm_len": 5469,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_restock_need(p_user uuid, p_slot integer, p_session uuid, p_item text, p_per_hour bigint)",
@@ -15034,7 +14877,6 @@
     "1029-spell-rule-rune-spells.generated.sql",
     "1069-wave3-moves-rune-spells.generated.sql",
     "1149-undertow-cut-rune-spells.generated.sql",
-    "1932-weapon-abilities-rune-spells.generated.sql",
     "2027-02-21-rune-spells.generated.sql",
     "2027-03-08-rune-ladder-rune-spells.generated.sql",
     "2027-03-24-undertow-rune-spells.generated.sql",
@@ -15048,12 +14890,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d2fd8720b157b3abafb67dd5795910ca",
-    "norm_len": 5861,
+    "md5": "0c408b6d20a90b23e5317058bbeca2cc",
+    "norm_len": 4976,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_rune_state(p_user uuid, p_slot integer, p_session uuid, p_ability text, p_own jsonb)",
@@ -15339,7 +15180,6 @@
     "1399-stamina-keep.sql",
     "1480-stamina-keep-out.sql",
     "1709-training-limits.sql",
-    "1913-party-fall-together.sql",
     "2026-10-21-hunt-sessions.sql",
     "2026-10-22-hunt-sessions-settle.sql",
     "2026-10-23-hunt-supply-ledger.sql",
@@ -15365,12 +15205,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "76987201da846704a5ce6ca635aa4ee0",
-    "norm_len": 28958,
+    "md5": "5ddaba125fe19c40e3bc377fec34bc40",
+    "norm_len": 28675,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_setup_hold()",
@@ -15519,7 +15358,6 @@
     "restate"
    ],
    "touched_by": [
-    "1933-weapon-abilities-bar.sql",
     "2026-10-25-action-conditions.sql",
     "2026-11-07-store-by-slot.sql",
     "2027-01-13-slot-truth.sql",
@@ -15533,12 +15371,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e8d454a67e53f7c9b79f2ac42c84fd9c",
-    "norm_len": 8052,
+    "md5": "fd2b40eb693b1f578252c7499b9be0c6",
+    "norm_len": 7789,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_stats_of(p_sessions uuid[], p_wall_h numeric, p_user uuid, p_slot integer)",
@@ -15638,25 +15475,6 @@
     "source": "computed-from-replay"
    },
    "agree": true
-  },
-  {
-   "sig": "hr_hunt_supplies_home(p_session uuid)",
-   "name": "hr_hunt_supplies_home",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1970-supplies-home-to-storage.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "cf3c51833c2627a77f7d0b3a69339526",
-    "norm_len": 2276,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_hunt_supply_of(p_user uuid, p_slot integer, p_preset integer)",
@@ -15854,7 +15672,6 @@
     "1053-hunt-report.sql",
     "1057-danger-falls.sql",
     "1532-hunt-report-numbers.sql",
-    "1913-party-fall-together.sql",
     "2026-10-21-hunt-sessions.sql",
     "2026-10-22-hunt-sessions-settle.sql",
     "2026-10-23-hunt-world-state.sql",
@@ -15876,12 +15693,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d31e976b90ff74484189c22d27fb6c1d",
-    "norm_len": 7762,
+    "md5": "2596d508e393c4e8a9f960061d4657fc",
+    "norm_len": 6779,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_hunt_watch_gap()",
@@ -16072,8 +15888,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fdf85dbc5c0b58c68362aaf05fff8b3a",
@@ -16111,8 +15926,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e6acd5778db434dd749867060c274660",
@@ -16149,8 +15963,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -16307,7 +16120,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1991-item-give-many.sql, not applied; live has no such function until the Coordinator applies it."
   },
   {
    "sig": "hr_item_lock(p_slot integer, p_item text, p_locked boolean, p_idem uuid)",
@@ -17673,8 +17486,7 @@
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
-    "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "6c9daf38331132506aee3aefb539dbbc",
@@ -17734,7 +17546,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED (All Heroes, for v0.3.44): 1992-store-buyback.sql, not applied, adds one early return: a Rare bought back is not counted as found again. Live still equals 1533's body, which 1992 pins."
   },
   {
    "sig": "hr_live_event_windows(p_event text, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -17816,7 +17628,6 @@
    "touched_by": [
     "1042-hearthrise-live-events-catalogue.generated.sql",
     "1582-ground-weekends-live-events-catalogue.generated.sql",
-    "1915-christmas-live-events-catalogue.generated.sql",
     "2027-03-22-live-events-catalogue.generated.sql",
     "2027-05-01-v0135-live-events-catalogue.generated.sql",
     "2027-05-07-open-halls-words-live-events-catalogue.generated.sql"
@@ -17983,7 +17794,6 @@
     "restate"
    ],
    "touched_by": [
-    "1912-party-told-before-bold.sql",
     "2026-08-11-apply-engine.sql",
     "2026-10-22-closed-mode-ungated-rpcs.sql",
     "2026-11-02-hero-creation.sql",
@@ -17997,12 +17807,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "efe4bedfb67d9b9e5430b7817dfd44d7",
-    "norm_len": 2690,
+    "md5": "451b82472d49f10359f3b961fdd4ccf3",
+    "norm_len": 2536,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_login_claim(p_slot integer, p_idem uuid)",
@@ -18473,7 +18282,6 @@
     "1271-market-pieces.sql",
     "1457-market-wanted.sql",
     "1550-market-trait-filter.sql",
-    "1804-market-word-push.sql",
     "2027-01-12-market-account.sql",
     "2027-02-13-market-eligibility.sql"
    ],
@@ -18484,12 +18292,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c28642c000eaf2fd41262ef0f5ab0b58",
-    "norm_len": 6956,
+    "md5": "0e6f36aad1d324d530226716e3ea3aef",
+    "norm_len": 6934,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_market_piece_band(p_rarity text, p_item_level integer, p_traits jsonb, OUT floor_ask bigint, OUT ceiling_ask bigint)",
@@ -18803,24 +18610,6 @@
    "agree": true
   },
   {
-   "sig": "hr_market_sale_tell()",
-   "name": "hr_market_sale_tell",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1803-market-sale-push.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "54667ed4146c629a9afa63e5d42701c0",
-    "norm_len": 1852,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
    "sig": "hr_market_same_network(p_a uuid, p_b uuid)",
    "name": "hr_market_same_network",
    "tracked_by": [
@@ -19027,24 +18816,6 @@
     "source": "computed-from-replay"
    },
    "agree": true
-  },
-  {
-   "sig": "hr_market_word_tell()",
-   "name": "hr_market_word_tell",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1804-market-word-push.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "c3c1003a576133fa3b85031dd8282f86",
-    "norm_len": 1239,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_materials_take(p_user uuid, p_slot integer, p_items jsonb, p_storage boolean)",
@@ -20048,82 +19819,6 @@
    "agree": true
   },
   {
-   "sig": "hr_party_fall_together_of(p_user uuid, p_slot integer, p_party uuid)",
-   "name": "hr_party_fall_together_of",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1913-party-fall-together.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "39654d82b6b0c5f803296ff4b55060b7",
-    "norm_len": 1325,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_party_fall_together_pick(p_user uuid, p_slot integer, p_party uuid)",
-   "name": "hr_party_fall_together_pick",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1913-party-fall-together.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "1b9eb6fae0750ed27de15b23d73aa7ee",
-    "norm_len": 924,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_party_fall_together_put(p_user uuid, p_slot integer, p_on boolean)",
-   "name": "hr_party_fall_together_put",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1913-party-fall-together.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "0c8369733ae099b3961a883efa7318f8",
-    "norm_len": 1883,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_party_fall_together_set(p_slot integer, p_on boolean, p_idem uuid)",
-   "name": "hr_party_fall_together_set",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1913-party-fall-together.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "a41e28bd71dfc11c7d8be7525b3e24c5",
-    "norm_len": 2228,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
    "sig": "hr_party_follow_set(p_slot integer, p_on boolean, p_idem uuid)",
    "name": "hr_party_follow_set",
    "tracked_by": [
@@ -20265,25 +19960,6 @@
    "agree": true
   },
   {
-   "sig": "hr_party_hunt_risk(p_party uuid)",
-   "name": "hr_party_hunt_risk",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1911-party-hunt-risk.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "c26ff900f4ba3641ca14f7f73aa9d698",
-    "norm_len": 786,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
    "sig": "hr_party_hunt_tally_on_ledger()",
    "name": "hr_party_hunt_tally_on_ledger",
    "tracked_by": [
@@ -20388,7 +20064,6 @@
    ],
    "touched_by": [
     "1651-party-people-names.sql",
-    "1911-party-hunt-risk.sql",
     "2026-10-25-party-invites.sql",
     "2027-02-10-settle-plan-cache.generated.sql"
    ],
@@ -20399,12 +20074,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c9ce4df1f6a4dff34d2f959b0d9a2b7d",
-    "norm_len": 2596,
+    "md5": "727ceef6092229c25ab52b0f8df70440",
+    "norm_len": 2380,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_party_is_own(p_party uuid, p_uid uuid)",
@@ -21016,44 +20690,6 @@
    "agree": true
   },
   {
-   "sig": "hr_party_risk_above(p_party uuid, p_user uuid, p_shown text)",
-   "name": "hr_party_risk_above",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1912-party-told-before-bold.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "70ad090d62bac0e2a50b315b2076e22d",
-    "norm_len": 559,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_party_risk_unseen(p_party uuid, p_user uuid, p_slot integer, p_hunt text, p_risk text, p_last uuid)",
-   "name": "hr_party_risk_unseen",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1912-party-told-before-bold.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "a5e45bb606608fdec5398b2417601ee9",
-    "norm_len": 846,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
    "sig": "hr_party_role(p_party uuid, p_user uuid, p_slot integer)",
    "name": "hr_party_role",
    "tracked_by": [
@@ -21335,44 +20971,6 @@
    "agree": true
   },
   {
-   "sig": "hr_party_told_ms(p_user uuid, p_slot integer, p_leader uuid, p_leader_slot integer, p_hunt text, p_risk text)",
-   "name": "hr_party_told_ms",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1912-party-told-before-bold.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "ba19d20f13f5b7326c1bc29bbfa86cbb",
-    "norm_len": 815,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_party_told_read(p_user uuid, p_slots integer[])",
-   "name": "hr_party_told_read",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1912-party-told-before-bold.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "cb8cab2d9b61b479237ca24c1cd9856c",
-    "norm_len": 558,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
    "sig": "hr_perks_of(p_user uuid, p_slot integer)",
    "name": "hr_perks_of",
    "tracked_by": [
@@ -21384,7 +20982,6 @@
     "1063-flame-temper.sql",
     "1071-tp-im-server.sql",
     "1562-world-boss.sql",
-    "1926-gear-by-rarity.sql",
     "2026-08-15-perk-channel.sql",
     "2026-08-16-artisan-progress-model.sql",
     "2026-08-20-companion-model.sql",
@@ -21400,12 +20997,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ca4d9d6e31eda616c0aa27c094ac114e",
-    "norm_len": 7334,
+    "md5": "b633dfc26f9b1cb7f08995af53723d62",
+    "norm_len": 7087,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_piece_auto_open(p_slot integer, p_on boolean)",
@@ -21527,9 +21123,7 @@
     "1654-very-rares-trait-pieces-catalogue.generated.sql",
     "1663-tower-swords-trait-pieces-catalogue.generated.sql",
     "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql",
-    "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql",
-    "1924-own-conditions-trait-pieces-catalogue.generated.sql",
-    "1938-weapon-abilities-trait-pieces-catalogue.generated.sql"
+    "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5d6e0ec8497d920821faf397609d2ea8",
@@ -21538,12 +21132,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3402e32e3bc44a049ac8408663ee106d",
-    "norm_len": 500,
+    "md5": "5d6e0ec8497d920821faf397609d2ea8",
+    "norm_len": 504,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -21683,7 +21276,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED (All Heroes, for v0.3.44): 1992-store-buyback.sql, not applied, keeps step, instance, kill unit and reroll count in the sale's journal row, so the sale can be undone whole. Live still equals 1512's body, which 1992 pins."
   },
   {
    "sig": "hr_piece_store(p_slot integer, p_pieces uuid[], p_stored boolean)",
@@ -21786,9 +21379,7 @@
     "1654-very-rares-trait-pieces-catalogue.generated.sql",
     "1663-tower-swords-trait-pieces-catalogue.generated.sql",
     "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql",
-    "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql",
-    "1924-own-conditions-trait-pieces-catalogue.generated.sql",
-    "1938-weapon-abilities-trait-pieces-catalogue.generated.sql"
+    "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "17171562dde842def720b9e9110d9d25",
@@ -21797,12 +21388,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "22c0b1aa304c2e689b9b4f2b89899687",
-    "norm_len": 696,
+    "md5": "17171562dde842def720b9e9110d9d25",
+    "norm_len": 700,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_piece_unchest()",
@@ -21895,8 +21485,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -21934,8 +21523,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -22572,7 +22160,6 @@
     "restate"
    ],
    "touched_by": [
-    "1939-weapon-abilities-purse-plan-cache.sql",
     "2026-12-15-account-gold.sql"
    ],
    "live": {
@@ -22582,12 +22169,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "22fe8bedd401520d591ac150caa96b6c",
-    "norm_len": 358,
+    "md5": "8aff953cefdd2329f2b81fc38223ba52",
+    "norm_len": 262,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_put_client_states(p_puts jsonb, p_idem uuid)",
@@ -23149,8 +22735,7 @@
     "restate"
    ],
    "touched_by": [
-    "1367-group-sinks-catalogue.generated.sql",
-    "1934-weapon-abilities-group-sinks-catalogue.generated.sql"
+    "1367-group-sinks-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d1d394e0d2263220ff093e203cd30164",
@@ -23159,12 +22744,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1aee47aaf654f9b3d77711b385940b3e",
-    "norm_len": 1053,
+    "md5": "d1d394e0d2263220ff093e203cd30164",
+    "norm_len": 1036,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_reroll_pick(p_slot integer, p_piece uuid, p_trait text, p_idem uuid)",
@@ -23517,8 +23101,7 @@
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
-    "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -24161,25 +23744,6 @@
     "source": "computed-from-replay"
    },
    "agree": true
-  },
-  {
-   "sig": "hr_shot_arm(p_item text)",
-   "name": "hr_shot_arm",
-   "tracked_by": [
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "1956-crossbow-bolts-only.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "5c4c1b0fc67e7dc5864b415f22884d80",
-    "norm_len": 709,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_signup_gate(event jsonb)",
@@ -25400,7 +24964,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1992-store-buyback.sql, not applied; live has no such function until the Coordinator applies it."
   },
   {
    "sig": "hr_store_price(p_basic text, p_step integer)",
@@ -25417,8 +24981,7 @@
     "1281-two-grounds-store-terms-catalogue.generated.sql",
     "1297-six-grounds-store-terms-catalogue.generated.sql",
     "1605-early-levels-store-terms-catalogue.generated.sql",
-    "1720-closed-grounds-store-terms-catalogue.generated.sql",
-    "1953-crossbow-bolts-store-terms-catalogue.generated.sql"
+    "1720-closed-grounds-store-terms-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a41de418ff9495487310c261ffec269d",
@@ -25427,12 +24990,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ee48c43dfe9d7a286d203212d2bdf477",
+    "md5": "a41de418ff9495487310c261ffec269d",
     "norm_len": 1121,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_store_prices(p_step integer)",
@@ -25473,7 +25035,7 @@
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1992-store-buyback.sql, not applied; live has no such function until the Coordinator applies it."
   },
   {
    "sig": "hr_store_step(p_instance uuid, p_user uuid, p_slot integer)",
@@ -25483,8 +25045,7 @@
     "restate"
    ],
    "touched_by": [
-    "1062-store-step.sql",
-    "1929-depth-limit.sql"
+    "1062-store-step.sql"
    ],
    "live": {
     "md5": "3d671527ad007866894e60f8adba64a8",
@@ -25493,15 +25054,37 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "91c0afce4bf8a496ac6b1e3d813e094d",
-    "norm_len": 2423,
+    "md5": "3d671527ad007866894e60f8adba64a8",
+    "norm_len": 2167,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_auto_set(p_slot integer, p_weapon text, p_road text, p_idem uuid)",
+   "sig": "hr_talent_asks(p_user uuid, p_slot integer)",
+   "name": "hr_talent_asks",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1360-talents-one-route.sql"
+   ],
+   "live": {
+    "md5": "a3aed551327d535496495c60dd91b0cf",
+    "norm_len": 588,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "a3aed551327d535496495c60dd91b0cf",
+    "norm_len": 588,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talent_auto_set(p_slot integer, p_plan text, p_idem uuid)",
    "name": "hr_talent_auto_set",
    "tracked_by": [
     "chain",
@@ -25513,74 +25096,47 @@
     "1073-talents-plan-server.sql",
     "1130-lever-sweep.sql",
     "1360-talents-one-route.sql",
-    "1366-talents-in-hunt.sql",
-    "1946-talent-roads.sql"
+    "1366-talents-in-hunt.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "bbde0a7a5f6d068c8b9e54f7d5766454",
+    "norm_len": 3686,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "8e0a09ae898d611c9252a990d824104c",
-    "norm_len": 4037,
+    "md5": "bbde0a7a5f6d068c8b9e54f7d5766454",
+    "norm_len": 3686,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_both_points(p_level integer)",
-   "name": "hr_talent_both_points",
+   "sig": "hr_talent_build_problem(p_nodes jsonb)",
+   "name": "hr_talent_build_problem",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1946-talent-roads.sql"
+    "1064-roads-sample.sql",
+    "1360-talents-one-route.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "32dd83474def16ee97e8943722d0348f",
+    "norm_len": 3018,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "1290758166d1970f9f65ae3062ad5f81",
-    "norm_len": 446,
+    "md5": "32dd83474def16ee97e8943722d0348f",
+    "norm_len": 3018,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_build_delete(p_slot integer, p_id integer, p_idem uuid)",
-   "name": "hr_talent_build_delete",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "a824ca2f8dd64b24392cb0fe96db8aec",
-    "norm_len": 2417,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_build_of(p_weapon text, p_build jsonb)",
-   "name": "hr_talent_build_of",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "8ec9d957a01ce8f8d515345969ef963e",
-    "norm_len": 2790,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_build_save(p_slot integer, p_id integer, p_name text, p_weapon text, p_build jsonb, p_hearth jsonb, p_idem uuid)",
+   "sig": "hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)",
    "name": "hr_talent_build_save",
    "tracked_by": [
     "chain",
@@ -25591,287 +25147,116 @@
     "1064-roads-sample.sql",
     "1141-talents-armed.sql",
     "1360-talents-one-route.sql",
-    "1366-talents-in-hunt.sql",
-    "1946-talent-roads.sql"
+    "1366-talents-in-hunt.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "0540fb00cd63d1d4bec977e4223ec67d",
+    "norm_len": 4346,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "27066791b4875ebcede31856cfa09a13",
-    "norm_len": 5919,
+    "md5": "0540fb00cd63d1d4bec977e4223ec67d",
+    "norm_len": 4346,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_build_use(p_slot integer, p_id integer, p_price bigint, p_idem uuid)",
-   "name": "hr_talent_build_use",
+   "sig": "hr_talent_plan_ground(p_user uuid, p_slot integer)",
+   "name": "hr_talent_plan_ground",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1946-talent-roads.sql"
+    "1141-talents-armed.sql",
+    "1360-talents-one-route.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "1f2d1cbd9230f819ad07b3d627423fca",
+    "norm_len": 362,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "71fad1756bc99c1063a1e56f824ec52b",
-    "norm_len": 6731,
+    "md5": "1f2d1cbd9230f819ad07b3d627423fca",
+    "norm_len": 362,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_builds(p_slot integer)",
-   "name": "hr_talent_builds",
+   "sig": "hr_talent_plan_steps(p_nodes jsonb, p_draft jsonb, p_level integer, p_vows boolean, OUT built jsonb, OUT n_spent integer, OUT steps jsonb, OUT why text)",
+   "name": "hr_talent_plan_steps",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1946-talent-roads.sql"
+    "1073-talents-plan-server.sql",
+    "1360-talents-one-route.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "20337de449e0c7d1d600daf16a6ef783",
+    "norm_len": 3383,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "ca968fc3d9ffbaf897a840b40d2bd5e3",
-    "norm_len": 763,
+    "md5": "20337de449e0c7d1d600daf16a6ef783",
+    "norm_len": 3383,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_builds_of(p_user uuid, p_slot integer)",
-   "name": "hr_talent_builds_of",
+   "sig": "hr_talent_plan_walk(p_user uuid, p_slot integer, p_vows boolean, OUT n_spent integer, OUT hunt text, OUT lv integer, OUT why text, OUT steps jsonb)",
+   "name": "hr_talent_plan_walk",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1946-talent-roads.sql"
+    "1073-talents-plan-server.sql",
+    "1141-talents-armed.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "15d34cfe5216b9fc0f45c76c9f3a3796",
+    "norm_len": 1716,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "4e1808b4f4bb2f4f3294e5a560e04247",
-    "norm_len": 1053,
+    "md5": "15d34cfe5216b9fc0f45c76c9f3a3796",
+    "norm_len": 1716,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_charge(p_user uuid, p_slot integer, p_idem uuid, p_verb text, p_q jsonb, p_reason text)",
-   "name": "hr_talent_charge",
+   "sig": "hr_talent_points(p_level integer)",
+   "name": "hr_talent_points",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1946-talent-roads.sql"
+    "1064-roads-sample.sql",
+    "1152-talents-plan-cache.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "8d1980a0440a05ab88eab79fad5e3474",
+    "norm_len": 469,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "6990b7eba075bc1fb076ffe36aa0988f",
-    "norm_len": 1624,
+    "md5": "8d1980a0440a05ab88eab79fad5e3474",
+    "norm_len": 469,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_copied(p_user uuid, p_slot integer, p_id integer, p_weapon text, p_build jsonb, p_hearth jsonb)",
-   "name": "hr_talent_copied",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "a15a01029037263ebe55cb02581c77a5",
-    "norm_len": 711,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_follow(p_weapon text, p_mine jsonb)",
-   "name": "hr_talent_follow",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "d477370ce99ff83e3f0822f38352bd5a",
-    "norm_len": 587,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_grown(p_from jsonb, p_to jsonb)",
-   "name": "hr_talent_grown",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "c52ab26fefaf3d0df4b675c878df9ceb",
-    "norm_len": 416,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_hearth_of(p_hearth jsonb)",
-   "name": "hr_talent_hearth_of",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "bb4459a5b1f6c7e6f917689de305d6b0",
-    "norm_len": 781,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_hearth_points(p_level integer)",
-   "name": "hr_talent_hearth_points",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "ac692748cc21da8545c75f441d193ed8",
-    "norm_len": 546,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_hearth_spent(p_hearth jsonb, p_most integer)",
-   "name": "hr_talent_hearth_spent",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "60d3bf568865174595f0a0b6a45ba958",
-    "norm_len": 419,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_keep(p_user uuid, p_slot integer, p_s jsonb, p_weapon text, p_name text, p_except integer, p_write boolean)",
-   "name": "hr_talent_keep",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "faa2e97c73261fae2adfd770bbe82b9a",
-    "norm_len": 2905,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_learn(p_slot integer, p_weapon text, p_build jsonb, p_hearth jsonb, p_favored text, p_idem uuid)",
-   "name": "hr_talent_learn",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "99aeea2523593140fa5a0bf11a3dbf75",
-    "norm_len": 5693,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_now(p_user uuid, p_slot integer)",
-   "name": "hr_talent_now",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "852a5d77b860a314b38a3a7b33803c43",
-    "norm_len": 1601,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_problem(p_build jsonb, p_hearth jsonb, p_level integer, p_was jsonb, p_hearth_was jsonb)",
-   "name": "hr_talent_problem",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "69afe2e66049393c64085c363e9c7022",
-    "norm_len": 1804,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_put(p_user uuid, p_slot integer, p_s jsonb)",
-   "name": "hr_talent_put",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "66032ee7708340c2d1e382433be26077",
-    "norm_len": 764,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_talent_reset(p_slot integer, p_price bigint, p_idem uuid)",
@@ -25885,8 +25270,7 @@
     "1063-level-costs.sql",
     "1064-roads-sample.sql",
     "1130-lever-sweep.sql",
-    "1491-talent-reset-in-hunt.sql",
-    "1946-talent-roads.sql"
+    "1491-talent-reset-in-hunt.sql"
    ],
    "live": {
     "md5": "94c160be5f77cc3920f49c8169c6cea3",
@@ -25895,12 +25279,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8fb54209eb8a878c03081e8ba4281708",
-    "norm_len": 4591,
+    "md5": "94c160be5f77cc3920f49c8169c6cea3",
+    "norm_len": 5390,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_talent_reset_price(p_level integer, p_paid integer)",
@@ -25954,57 +25337,138 @@
    "agree": true
   },
   {
-   "sig": "hr_talent_road_points(p_level integer)",
-   "name": "hr_talent_road_points",
+   "sig": "hr_talent_spend(p_slot integer, p_node text, p_pick text, p_idem uuid)",
+   "name": "hr_talent_spend",
    "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "a8f3b5ab02665f2d4383afa0df4a93cf",
-    "norm_len": 533,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_spent(p_build jsonb)",
-   "name": "hr_talent_spent",
-   "tracked_by": [
-    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1064-roads-sample.sql",
-    "1152-talents-plan-cache.sql",
-    "1946-talent-roads.sql"
+    "1130-lever-sweep.sql",
+    "1366-talents-in-hunt.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "f9f4db0d4c32ad9bff9985ec913efba5",
+    "norm_len": 3891,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "c2fc68f96a4c19ecb9b2ee45d02359cc",
-    "norm_len": 422,
+    "md5": "f9f4db0d4c32ad9bff9985ec913efba5",
+    "norm_len": 3891,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_standing()",
-   "name": "hr_talent_standing",
+   "sig": "hr_talent_spend_plan(p_slot integer, p_hunt text, p_idem uuid)",
+   "name": "hr_talent_spend_plan",
    "tracked_by": [
     "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
-    "1069-talent-standing-rule.sql",
     "1073-talents-plan-server.sql",
-    "1946-talent-roads.sql"
+    "1130-lever-sweep.sql",
+    "1360-talents-one-route.sql",
+    "1366-talents-in-hunt.sql"
+   ],
+   "live": {
+    "md5": "2e7b0b7e1bcfbfdeb4f44f1fb0822139",
+    "norm_len": 3908,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "2e7b0b7e1bcfbfdeb4f44f1fb0822139",
+    "norm_len": 3908,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talent_spend_problem(p_nodes jsonb, p_node text, p_pick text, p_level integer)",
+   "name": "hr_talent_spend_problem",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1064-roads-sample.sql"
+   ],
+   "live": {
+    "md5": "726d32dc0c882a7d4f6acc4cb8ab7051",
+    "norm_len": 2516,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "726d32dc0c882a7d4f6acc4cb8ab7051",
+    "norm_len": 2516,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talent_spend_suggested(p_slot integer, p_plan text, p_idem uuid)",
+   "name": "hr_talent_spend_suggested",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1064-roads-sample.sql",
+    "1069-talent-standing-rule.sql",
+    "1130-lever-sweep.sql"
+   ],
+   "live": {
+    "md5": "01a64a30b051122192c96443e9f74d9c",
+    "norm_len": 3438,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "01a64a30b051122192c96443e9f74d9c",
+    "norm_len": 3438,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talent_spent(p_nodes jsonb)",
+   "name": "hr_talent_spent",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1064-roads-sample.sql",
+    "1152-talents-plan-cache.sql"
+   ],
+   "live": {
+    "md5": "9df8ee1244708bc044ddf6ae0ae103a8",
+    "norm_len": 587,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "9df8ee1244708bc044ddf6ae0ae103a8",
+    "norm_len": 587,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talent_standing()",
+   "name": "hr_talent_standing",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1069-talent-standing-rule.sql",
+    "1073-talents-plan-server.sql"
    ],
    "live": {
     "md5": "98dedabf553e3653f9330af390c9fe3f",
@@ -26013,89 +25477,36 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "95400ad3c196781cec9bf4ac0af3b665",
-    "norm_len": 1440,
+    "md5": "98dedabf553e3653f9330af390c9fe3f",
+    "norm_len": 1947,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_test_read(p_user uuid, p_slot integer, p_draft jsonb)",
+   "sig": "hr_talent_test_read(p_user uuid, p_slot integer, p_nodes jsonb)",
    "name": "hr_talent_test_read",
    "tracked_by": [
-    "pin",
     "restate"
    ],
    "touched_by": [
-    "1565-talent-test.sql",
-    "1946-talent-roads.sql"
+    "1565-talent-test.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "eb86d4ad892284acee76fd9ddb7e448d",
+    "norm_len": 6125,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "0f0ec7f97fbc19b9b27a66378e40045c",
-    "norm_len": 5773,
+    "md5": "eb86d4ad892284acee76fd9ddb7e448d",
+    "norm_len": 6125,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_unspent(p_build jsonb, p_hearth jsonb, p_level integer, p_vow boolean)",
-   "name": "hr_talent_unspent",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "e9f598432d48a7e38b92febfa3b96dba",
-    "norm_len": 633,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_use_free(p_used boolean, p_learned boolean, p_build jsonb, p_hearth jsonb, p_level integer)",
-   "name": "hr_talent_use_free",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "153f83ac5d0f40cf6eaf365eddab60e1",
-    "norm_len": 884,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_use_quote(p_user uuid, p_slot integer, p_weapon text, p_used boolean)",
-   "name": "hr_talent_use_quote",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1946-talent-roads.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "cb69db1abe8f57bb1dbd8e9e3c93edb9",
-    "norm_len": 1024,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
-  },
-  {
-   "sig": "hr_talent_walk(p_weapon text, p_mine jsonb, p_hearth jsonb, p_level integer, p_with_hearth boolean)",
+   "sig": "hr_talent_walk(p_user uuid, p_slot integer, p_plan text, OUT n_spent integer, OUT disc text, OUT lv integer)",
    "name": "hr_talent_walk",
    "tracked_by": [
     "pin",
@@ -26103,35 +25514,43 @@
    ],
    "touched_by": [
     "1069-talent-standing-rule.sql",
-    "1360-talents-one-route.sql",
-    "1946-talent-roads.sql"
+    "1360-talents-one-route.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "903e2b2f0fa095e96fb535a74063f27e",
+    "norm_len": 2411,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "26abcc159f629947fa181761a47ef36c",
-    "norm_len": 3975,
+    "md5": "903e2b2f0fa095e96fb535a74063f27e",
+    "norm_len": 2411,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
-   "sig": "hr_talent_whole(p_v jsonb)",
-   "name": "hr_talent_whole",
+   "sig": "hr_talent_walk_draft(p_user uuid, p_slot integer)",
+   "name": "hr_talent_walk_draft",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1946-talent-roads.sql"
+    "1141-talents-armed.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "bc0fd53946608e40ae74efcf77f68346",
+    "norm_len": 584,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
-    "md5": "6954ddde514db981d46da5fccb12f791",
-    "norm_len": 417,
+    "md5": "bc0fd53946608e40ae74efcf77f68346",
+    "norm_len": 584,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_talents_engine_of(p_user uuid, p_slot integer)",
@@ -26165,8 +25584,7 @@
     "restate"
    ],
    "touched_by": [
-    "1366-talents-in-hunt.sql",
-    "1946-talent-roads.sql"
+    "1366-talents-in-hunt.sql"
    ],
    "live": {
     "md5": "06cd42ba9e549fd3633ca2050601c8bd",
@@ -26175,12 +25593,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "756d4108b991180e4c504acf5eea5372",
-    "norm_len": 1048,
+    "md5": "06cd42ba9e549fd3633ca2050601c8bd",
+    "norm_len": 1291,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_talents_view(p_user uuid, p_slot integer)",
@@ -26195,8 +25612,7 @@
     "1069-talent-standing-rule.sql",
     "1073-talents-plan-server.sql",
     "1141-talents-armed.sql",
-    "1360-talents-one-route.sql",
-    "1946-talent-roads.sql"
+    "1360-talents-one-route.sql"
    ],
    "live": {
     "md5": "d1d931feed17fc8c3b6947ed2d3a52ba",
@@ -26205,12 +25621,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "39d744e01e7c63a57848cd0c66f6121f",
-    "norm_len": 1582,
+    "md5": "d1d931feed17fc8c3b6947ed2d3a52ba",
+    "norm_len": 2667,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_tally_accept(p_slot integer, p_task text, p_weight text, p_idem uuid)",
@@ -26362,24 +25777,6 @@
     "source": "computed-from-replay"
    },
    "agree": true
-  },
-  {
-   "sig": "hr_tally_called_win(p_user uuid, p_slot integer, p_session uuid, p_call text, p_at timestamp with time zone)",
-   "name": "hr_tally_called_win",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1943-tally-called-wins.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "056f82acceadcab22e1c940036d960e2",
-    "norm_len": 794,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_tally_claim(p_user uuid, p_slot integer, p_session uuid)",
@@ -26872,8 +26269,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -26937,8 +26333,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "42fbc66aff850a895a5a8ad58c085038",
@@ -26976,8 +26371,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -27015,8 +26409,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -27078,8 +26471,7 @@
     "1454-temper-early-flame-temper-catalogue.generated.sql",
     "1561-world-boss-flame-temper-catalogue.generated.sql",
     "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
-    "1594-journeyman-flame-temper-catalogue.generated.sql",
-    "1927-free-imbue-flame-temper-catalogue.generated.sql"
+    "1594-journeyman-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -27845,13 +27237,11 @@
    "sig": "hr_time_block_price(p_kind text, p_level integer, p_n integer)",
    "name": "hr_time_block_price",
    "tracked_by": [
-    "chain",
     "restate"
    ],
    "touched_by": [
     "1058-hunting-blocks-catalogue.generated.sql",
-    "1072-work-blocks-catalogue.generated.sql",
-    "1930-hunting-block-price-catalogue.generated.sql"
+    "1072-work-blocks-catalogue.generated.sql"
    ],
    "live": {
     "md5": "320b1da6d6088768cd870118a123ee56",
@@ -27860,12 +27250,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "426e4b91072dece32c4327faea2d9341",
-    "norm_len": 1069,
+    "md5": "320b1da6d6088768cd870118a123ee56",
+    "norm_len": 1061,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_time_blocks_view(p_user uuid, p_slot integer)",
@@ -29943,8 +29332,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6ea23237ac3d19abb01ab172becc5a80",
@@ -29953,12 +29341,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "aa42f4457f1567bdc0325fcb858732ac",
-    "norm_len": 745,
+    "md5": "6ea23237ac3d19abb01ab172becc5a80",
+    "norm_len": 744,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_behind_pm(p_steps integer)",
@@ -29978,8 +29365,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d96ff48da553e77f0419a5df920c94a2",
@@ -29988,12 +29374,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c0c14d668a2df3a46ef092a8166536d9",
-    "norm_len": 822,
+    "md5": "d96ff48da553e77f0419a5df920c94a2",
+    "norm_len": 821,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_fine_pm(p_level integer, p_r integer)",
@@ -30013,8 +29398,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c7947421ba524bb12573867386f24670",
@@ -30023,12 +29407,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4e4d02b01b6ddba44d1c66c3bfb190e1",
-    "norm_len": 659,
+    "md5": "c7947421ba524bb12573867386f24670",
+    "norm_len": 658,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_fresh_quote(p_user uuid, p_slot integer, p_recipe text, p_order boolean)",
@@ -30117,8 +29500,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a902472e5f345e266581f6ff0d789481",
@@ -30127,12 +29509,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3c1aacbbc8507b0295b382767c7ea576",
-    "norm_len": 1966,
+    "md5": "a902472e5f345e266581f6ff0d789481",
+    "norm_len": 1965,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_busy()",
@@ -30253,8 +29634,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4b112c9575656e633f40c59f0f163846",
@@ -30263,12 +29643,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "bbe010dba557bb4ad06bedbcd38dcedf",
-    "norm_len": 903,
+    "md5": "4b112c9575656e633f40c59f0f163846",
+    "norm_len": 902,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_job_land(p_slot integer)",
@@ -30538,8 +29917,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "3479cfa685f6905a0c95840d29c56cff",
@@ -30548,12 +29926,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e205358b501ae9a2130bb8ea3ecb900f",
-    "norm_len": 436,
+    "md5": "3479cfa685f6905a0c95840d29c56cff",
+    "norm_len": 435,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_level_of(p_user uuid, p_trade text)",
@@ -30617,8 +29994,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d74ee686af8c79248bed4f9a3898ae4e",
@@ -30627,12 +30003,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c34f42917847614508960168b34b799f",
-    "norm_len": 682,
+    "md5": "d74ee686af8c79248bed4f9a3898ae4e",
+    "norm_len": 681,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_mulberry(p_a bigint)",
@@ -30652,8 +30027,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1ad773b5a04c333ee86e9841394816d6",
@@ -30662,12 +30036,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5ae6d60dc603382b33afbf664b3fd963",
-    "norm_len": 991,
+    "md5": "1ad773b5a04c333ee86e9841394816d6",
+    "norm_len": 990,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_open_of(p_user uuid, p_slot integer, p_recipe text)",
@@ -30906,8 +30279,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e4cc74724c4e78087519d55e8ee14953",
@@ -30916,12 +30288,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9a0298c26810d2f88c89957e28fa02c8",
-    "norm_len": 3487,
+    "md5": "e4cc74724c4e78087519d55e8ee14953",
+    "norm_len": 3486,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_row_each(p_user uuid, p_slot integer, p_kind text, p_rung integer, p_r_level integer, p_out integer, p_inputs jsonb, p_level integer, p_pace integer, p_whole boolean)",
@@ -30963,8 +30334,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "29077c3fbe6f73810cfc5177c2c3b795",
@@ -30973,12 +30343,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cfc3d4a5174a586a8b9c4c025b33c5b7",
-    "norm_len": 485,
+    "md5": "29077c3fbe6f73810cfc5177c2c3b795",
+    "norm_len": 484,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_ask(p_kind text, p_hero_step integer)",
@@ -30998,8 +30367,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "24f044d8192b559185a1effd2dcfa55d",
@@ -31008,12 +30376,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "34d60fa0dc35706c00e5fcbbe6ce0655",
-    "norm_len": 892,
+    "md5": "24f044d8192b559185a1effd2dcfa55d",
+    "norm_len": 891,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",
@@ -31033,8 +30400,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8c1a3251718e27e877574c2bb6a05c05",
@@ -31043,12 +30409,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2f61d4c8560f8ecb48b8f76d56c7c28c",
-    "norm_len": 617,
+    "md5": "8c1a3251718e27e877574c2bb6a05c05",
+    "norm_len": 616,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_store_step(p_hero_step integer)",
@@ -31068,8 +30433,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "277703ac755317fb6ec275e40457cbb0",
@@ -31078,12 +30442,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3c4f5cfe51943a17ca2ad0dbd0a612a4",
-    "norm_len": 539,
+    "md5": "277703ac755317fb6ec275e40457cbb0",
+    "norm_len": 538,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_life_ms(p_q integer)",
@@ -31103,8 +30466,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "87664ef8a1906999ebfa7b9e9e7f927a",
@@ -31113,12 +30475,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2d192d8a1f79bdec9892992de6fc1844",
-    "norm_len": 549,
+    "md5": "87664ef8a1906999ebfa7b9e9e7f927a",
+    "norm_len": 548,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_rent(p_kind text, p_hero_step integer)",
@@ -31138,8 +30499,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2a5554fd6107128b2881a6a8fc589a27",
@@ -31148,12 +30508,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "753fac0841bf1e354c369280b27a9f2f",
-    "norm_len": 852,
+    "md5": "2a5554fd6107128b2881a6a8fc589a27",
+    "norm_len": 851,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_tool_speed_pm(p_tool_band integer, p_job_band integer)",
@@ -31173,8 +30532,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ac4033511ea417e6babe6e71e5006e15",
@@ -31183,12 +30541,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "22e754f13c90938d9603e70ab51b4d43",
-    "norm_len": 608,
+    "md5": "ac4033511ea417e6babe6e71e5006e15",
+    "norm_len": 607,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_value(p_kind text, p_band integer, p_q integer)",
@@ -31208,8 +30565,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8efce7ed415fa597fdb9195192addb73",
@@ -31218,12 +30574,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "25d9c51526321ccf7cb3aef873554a7e",
-    "norm_len": 1114,
+    "md5": "8efce7ed415fa597fdb9195192addb73",
+    "norm_len": 1113,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_work_stop(p_user uuid, p_slot integer, p_from timestamp with time zone)",
@@ -31265,8 +30620,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "718f81ca03393c19d4b04aa19348a830",
@@ -31275,12 +30629,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "189cd047b6561d0b3cc948e8237f5f67",
-    "norm_len": 754,
+    "md5": "718f81ca03393c19d4b04aa19348a830",
+    "norm_len": 753,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_trade_yield_pm(p_level integer, p_r integer, p_mastery boolean, p_bench_pm integer)",
@@ -31300,8 +30653,7 @@
     "1521-work-tools-trade-formulas-catalogue.generated.sql",
     "1606-early-salts-trade-formulas-catalogue.generated.sql",
     "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
-    "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-    "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+    "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
    ],
    "live": {
     "md5": "321eec7df61dde930ccccac08ffafdd0",
@@ -31310,12 +30662,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "302d47d39ca3f5bb8907b496bca1eb18",
-    "norm_len": 1061,
+    "md5": "321eec7df61dde930ccccac08ffafdd0",
+    "norm_len": 1060,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_training_close_hours()",
@@ -32169,14 +31520,12 @@
    "sig": "hr_wage(p_step integer)",
    "name": "hr_wage",
    "tracked_by": [
-    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1058-hunting-blocks-catalogue.generated.sql",
-    "1072-work-blocks-catalogue.generated.sql",
-    "1930-hunting-block-price-catalogue.generated.sql"
+    "1072-work-blocks-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b862f69befeb55b3affe4e7a8a69b793",
@@ -32185,12 +31534,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e23dcb48fe30593619f66375d526cc65",
-    "norm_len": 737,
+    "md5": "b862f69befeb55b3affe4e7a8a69b793",
+    "norm_len": 729,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_wallet_credit(p_uid uuid, p_slot integer, p_gems bigint, p_key text, p_expires_at timestamp with time zone)",
@@ -33132,8 +32480,7 @@
     "restate"
    ],
    "touched_by": [
-    "1562-world-boss.sql",
-    "1912-party-told-before-bold.sql"
+    "1562-world-boss.sql"
    ],
    "live": {
     "md5": "90cceed6e9f0859921ba16562c854d2b",
@@ -33142,12 +32489,11 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "904459cdceb706d1d26118c452f5896b",
-    "norm_len": 5442,
+    "md5": "90cceed6e9f0859921ba16562c854d2b",
+    "norm_len": 5231,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
+   "agree": true
   },
   {
    "sig": "hr_world_boss_open(p_starts timestamp with time zone, p_ends timestamp with time zone, p_rehearsal boolean)",
@@ -33427,24 +32773,6 @@
     "source": "computed-from-replay"
    },
    "agree": true
-  },
-  {
-   "sig": "hr_worn_rarity_of(p_user uuid, p_slot integer)",
-   "name": "hr_worn_rarity_of",
-   "tracked_by": [
-    "restate"
-   ],
-   "touched_by": [
-    "1926-gear-by-rarity.sql"
-   ],
-   "live": null,
-   "replay": {
-    "md5": "8df0b19429d022fff48fde6c0373fbf9",
-    "norm_len": 861,
-    "source": "computed-from-replay"
-   },
-   "agree": false,
-   "why": "REVIEW 2026-12-24: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_worn_signature_of(p_user uuid, p_slot integer)",

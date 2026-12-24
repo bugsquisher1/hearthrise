@@ -105,8 +105,10 @@ export function fitsIn(plan, slots, minutes) {
 const readSeconds = () => (existsSync(SECONDS) ? JSON.parse(readFileSync(SECONDS, 'utf8')) : {});
 
 // ── the slots ──────────────────────────────────────────────────────────────
+/* A git hook's GIT_DIR points every git command at the repository it runs in, whatever its folder: never into a slot, or a test in one. */
+const noGitDir = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_(?:DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|OBJECT_DIRECTORY|PREFIX)$/.test(k)));
 const git = (cwd, args) => {
-  const r = spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1e8 });
+  const r = spawnSync('git', args, { cwd, env: noGitDir(process.env), encoding: 'utf8', maxBuffer: 1e8 });
   if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${(r.stderr || '').trim().split('\n').pop()}`);
   return r.stdout.trim();
 };
@@ -157,7 +159,7 @@ export function verdictOf(results) {
 
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);
-  const env = { ...process.env, HR_VERDICT_CACHE: '0' };
+  const env = { ...noGitDir(process.env), HR_VERDICT_CACHE: '0' };
   /* a gate on the machine would narrow what a proof plants; here each plants all it has */
   for (const k of Object.keys(env)) if (/^(HR_MUTANT_|HR_RELEASE_|HR_OWN_|GITHUB_)/.test(k)) delete env[k];
   const res = await runNode(args, { cwd: dir, env, timeoutMs, file: file === 'node' ? process.execPath : file });

@@ -12,6 +12,9 @@
 //   gmReports(account, open)                  the reports players filed, open ones or all (1326-player-reports.sql)
 //   gmReportClose(account, id, note)          Close a report with a note
 //   gmRename(account, target, slot, reason)   take a hero's name back (1275 hr_mod_force_rename, through the GM's door)
+//   gmEvents(account)                         the live events: scheduled, past and built in (2060-gm-events.sql)
+//   gmEventCheck / gmEventMake(account, e)    judge an event and write nothing, or schedule it
+//   gmEventEnd(account, id, ends)             end one early or cancel it (ends null), or move its end
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
@@ -35,6 +38,15 @@ export const gmSay = (account, body) => ask(account, 'gm_say', () => account.ser
 export const gmReports = (account, open) => ask(account, 'gm_reports', () => account.server.rpc('hr_gm_reports', { p_open: open !== false }));
 export const gmReportClose = (account, id, note) => ask(account, 'gm_report_close', () => account.server.rpc('hr_gm_report_close', { p_report: id, p_note: note, p_idem: key() }));
 export const gmRename = (account, target, slot, reason) => ask(account, 'gm_rename', () => account.server.rpc('hr_gm_rename', { p_target: target, p_slot: Number.isInteger(slot) ? slot : null, p_reason: reason, p_idem: key() }));
+
+/* An event refusal names the box, the language or the event in the way: kept beside the code (game-master-events.js eventRefusal says it). */
+const event = async (account, verb, send) => { let body = null; const r = await ask(account, verb, async () => { const a = await send(); body = a && a.body; return a; });
+  return r.ok || !body || typeof body !== 'object' ? r : { ...r, lang: body.lang, part: body.part, min: body.min, max: body.max, with: body.with }; };
+const eventArgs = (e, check) => ({ p_type: e.type, p_pm: e.pm, p_ground: e.ground, p_starts: e.starts, p_ends: e.ends, p_name: e.name, p_said: e.said, p_decor: e.decor, p_check: check, p_idem: check ? null : key() });
+export const gmEvents = (account) => event(account, 'gm_event_list', () => account.server.rpc('hr_gm_event_list', {}));
+export const gmEventCheck = (account, e) => event(account, 'gm_event_check', () => account.server.rpc('hr_gm_event_make', eventArgs(e, true)));
+export const gmEventMake = (account, e) => event(account, 'gm_event_make', () => account.server.rpc('hr_gm_event_make', eventArgs(e, false)));
+export const gmEventEnd = (account, id, ends) => event(account, 'gm_event_end', () => account.server.rpc('hr_gm_event_end', { p_event: id, p_ends: ends, p_idem: key() }));
 
 /** The stop: a read through the engine, so no envelope lands on the hero this session views. */
 export async function gmStop(cs, target, slot, reason) {

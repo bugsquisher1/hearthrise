@@ -105,6 +105,26 @@
 .gm-ask, .gm-rown { margin: 4px 0; color: var(--gold-2); }
 .gm-said { min-height: 1.4em; margin: 0; color: var(--gold-2); }
 .gm-none.is-on, .gm-rnone.is-on { display: block; }
+/* The Events page (windows/game-master-events.js): label over box, one event a row, the preview as label and value. */
+.ge-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.ge-label { flex: 0 0 11em; margin: 0; color: var(--ink-3); font-size: var(--t-micro); font-weight: 600; }
+.ge-check { display: inline-flex; align-items: center; gap: 6px; margin: 2px 12px 2px 0; }
+.ge-zone, .ge-facts-is, .ge-line { margin: 4px 0; color: var(--ink-2); font-size: var(--t-micro); }
+.ge-list, .ge-past, .ge-calendar { margin: 4px 0; padding: 0; list-style: none; }
+.ge-past, .ge-calendar { max-height: 12em; overflow-y: auto; }
+.ge-event { padding: 6px 0; border-top: 2px solid var(--steel-sep); }
+.ge-title { margin: 0; color: var(--ink); }
+.ge-state { margin-left: 6px; color: var(--ink-3); font-size: var(--t-micro); }
+.ge-state.is-on, .ge-ask-words, .ge-said, .ge-facts { color: var(--gold-2); }
+.ge-ask-words, .ge-facts { margin: 6px 0; }
+.ge-said { min-height: 1.4em; margin: 0 0 8px; }
+.ge-none.is-on, .ge-past-none.is-on { display: block; }
+.ge-view { margin: 0 0 10px; }
+.ge-view > h5 { margin: 6px 0 2px; color: var(--ink); }
+.ge-row { display: flex; gap: 8px; padding: 2px 0; font-size: var(--t-small); }
+.ge-row dt { flex: 0 0 9em; color: var(--ink-3); }
+.ge-row dd { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.gm [hidden] { display: none; }
 /* A report's line and its context (1326-player-reports.sql): the reported line in gold, the reported player's others in ink. */
 .gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
 .gm-lines .is-subject { color: var(--ink); }

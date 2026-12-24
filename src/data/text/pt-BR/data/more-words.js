@@ -427,6 +427,7 @@ export const MORE_WORDS = {
   'Christmas Event starts in {start}': 'O Evento de Natal começa em {start}',
   'Christmas Event: +{pct}% Level XP until {last}': 'Evento de Natal: +{pct}% de XP de Nível até {last}',
   'Christmas Event ended': 'O Evento de Natal terminou',
+  '{name} starts in {start}': '{name} começa em {start}',
   '+{pct}% Level XP this weekend': '+{pct}% de XP de Nível neste fim de semana',
   'Mossback': 'Costas-de-musgo',
   'Mossback comes to the Mill Pond in {start}': 'Costas-de-musgo chega ao Lago do Moinho em {start}',

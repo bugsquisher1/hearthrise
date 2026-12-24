@@ -6,6 +6,7 @@
 // everyone, and what this account's own walled hero may be given. A report this account is part of offers nothing (the server refuses
 // it too). Every number and name is the server's answer; a press is one ask, and its buttons stay off
 // until the server answers. A stop, a mute and a ban ask once more, naming the target. Refusals read through refusalText, never a code.
+// A second tab holds the live events (game-master-events.js).
 // One component, shown as a window on a desktop and a sheet on a phone (CLAUDE.md §1). The words of Reports and Rename:
 // src/data/text/moderation.js.
 // ════════════════════════════════════════════════════════════════════════
@@ -17,6 +18,7 @@ import { refusalText } from '../intent-words.js';
 import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline, gmRename, gmReportClose, gmReports, gmSay, gmStop, gmUnban, gmUnmute } from '../../session/gm-intents.js';
 import { holdAsks } from '../armed-ask.js';
 import { reasonLabel } from '../../data/report-reasons.js';
+import { TABS_HTML, actEvents, eventsOpen, patchEvents, pickTab } from './game-master-events.js';
 
 const MUTE_MINUTES = Object.freeze([[15, t('panes.t_15_minutes')], [60, t('panes.t_1_hour')], [1440, t('panes.t_1_day')], [10080, t('panes.t_1_week')]]);
 const STATES = new WeakMap();
@@ -111,9 +113,14 @@ function patchReports(root, ctx, st) {
 }
 
 export function patchBody(el, ctx) {
-  const root = el.querySelector('[data-gm-root]');
-  if (!root) return;
-  if (!root.firstChild) root.innerHTML = SKELETON;
+  const top = el.querySelector('[data-gm-root]');
+  if (!top) return;
+  if (!top.firstChild) top.innerHTML = TABS_HTML() + '<div class="gm-players">' + SKELETON + '</div><div class="gm-events" hidden></div>';
+  const root = top.querySelector('.gm-players'), page = top.querySelector('.gm-events'), events = eventsOpen(ctx);
+  for (const b of top.querySelectorAll('[data-hs-act="gm-tab"]')) attr(b, 'aria-selected', (b.getAttribute('data-tab') === 'events') === events ? 'true' : 'false');
+  attr(root, 'hidden', events ? '' : null);
+  attr(page, 'hidden', events ? null : '');
+  if (events) { patchEvents(page, ctx); return; }
   const st = stateOf(ctx);
   patchReports(root, ctx, st);
   rows(root.querySelector('.gm-list'), st.heroes || [], {
@@ -200,7 +207,9 @@ const whole = (input) => { const n = Number(input.value); return Number.isSafeIn
 
 /** One press. `btn` is the pressed control. */
 export function actBody(ctx, el, action, ev, btn) {
+  if (action.startsWith('ge-')) return actEvents(ctx, el.querySelector('.gm-events'), action, ev, btn);
   if (ev.type !== 'click') return false;
+  if (action === 'gm-tab') { pickTab(ctx, btn.getAttribute('data-tab')); patchBody(el, ctx); return false; }
   const st = stateOf(ctx);
   const root = el.querySelector('[data-gm-root]');
   const cs = ctx.character, account = ctx.account;

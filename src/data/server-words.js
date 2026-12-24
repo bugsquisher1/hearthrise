@@ -42,6 +42,11 @@ export const TOWN_LINES = Object.freeze({
   'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook. Returns in {left}.',
   'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend: +{pct}% Rare Drop Chance. Ends in {left}.',
   'Havora {ground} Weekend over': '{ground} Weekend ended.',
+  /* an event a Game Master made (2060-gm-events.sql hr_gm_events_announce), its name and its line the server's: last, so each line above is read first */
+  'Havora {event}: +{pct}% Level XP until {when}': '{event}: +{pct}% Level XP. Ends in {left}.',
+  'Havora {event}: +{pct}% Rare Drop Chance in {hunt} until {when}': '{event}: +{pct}% Rare Drop Chance in {hunt}. Ends in {left}.',
+  'Havora {event} ended': '{event} ended.',
+  'Havora {event}: {said}': '{event}: {said}',
 });
 export const PAST_LINES = Object.freeze({
   'Havora Hearthrise: +{pct}% Level XP until {when}': 'Hearthrise started: +{pct}% Level XP.',
@@ -50,6 +55,8 @@ export const PAST_LINES = Object.freeze({
   'Havora Christmas Event: +{pct}% Level XP until {when}': 'Christmas Event started: +{pct}% Level XP.',
   'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook.',
   'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend started: +{pct}% Rare Drop Chance.',
+  'Havora {event}: +{pct}% Level XP until {when}': '{event} started: +{pct}% Level XP.',
+  'Havora {event}: +{pct}% Rare Drop Chance in {hunt} until {when}': '{event} started: +{pct}% Rare Drop Chance in {hunt}.',
 });
 
 /** The server's line in a clan's chat (hr_clan_claim), the new leader's name in it. */

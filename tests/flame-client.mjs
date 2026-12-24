@@ -88,6 +88,9 @@ async function pure(base) {
   const HW = await u('src/shell/windows/hearth.js');
   const lead = 'Burn monster Remains here to raise Rare Drop Chance.';
   if (m.lead !== lead || !HW.renderHearth().includes('<p class="hfl-lead">' + lead + '</p>') || /Inner Flame|Stoke/.test(HW.renderHearth())) out.push('FC-3 the lead line reads ' + JSON.stringify(m && m.lead));
+  /* Auto-Burn's fuel in two lists: never what a trade makes things from (tests/flame-settle-db.mjs FS-2 holds the server to the same) */
+  const af = HM.autoFuelOf({ fuel: { bones: 24, big_bones: 24, bone_chips: 24, grave_dust: 24, razor_claw: 70, wraith_veil: 70 } });
+  if (af.drops.join() !== 'bone_chips,razor_claw,wraith_veil' || af.hand.join() !== 'big_bones,bones,grave_dust') out.push('FC-3 Auto-Burn\'s fuel reads ' + JSON.stringify(af));
   if (Math.abs(m.fill - 14200 / 19660) > 1e-9) out.push('FC-3 the bar reads ' + m.fill);
   const ember1 = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, luck_pm: 1 } })), [], false);
   if (ember1.luck !== 'Luck: +0.1% Rare Drop Chance') out.push('FC-3 a first burn luck reads ' + JSON.stringify(ember1.luck));

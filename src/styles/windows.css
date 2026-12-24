@@ -1156,6 +1156,11 @@
   /* THUMB-SIZED IN EVERY SHEET (panel 2026-11-01: Plant, Search, Add friend, the selects at 30 px; the close at 32). */
   .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .hcl-field, .hs-win .hcl-check, .hs-win .hr-who, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }
+  /* ...and its row takes what the foot can give, so the page over it keeps its room (PH-32: the hall's press was cut by 4 px) */
+  .hw-hd-foot:has(.hw-limit:not([hidden])) { row-gap: 2px; padding-block: 4px 6px; }
+  /* Bold's Depth Limit takes a thumb's 40 px in the gap over its row and the words under it: a taller row pushed the hall's press under Enter (PH-32) */
+  .hw-hd-foot .hw-limit .hh-seg { position: relative; min-width: 40px; }
+  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
   .hs-win .hw-work-row > .hw-job-amt { margin-right: 4px; }

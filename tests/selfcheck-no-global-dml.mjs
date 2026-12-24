@@ -902,6 +902,30 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '1956-crossbow-bolts-only.sql :: call :: hr_bolt_swap': {
+    verdict: 'scoped-by-proof',
+    sites: 4,
+    why: 'One site is section 3, the file\'s WORK: every hero with a crossbow in hand (or on its way there) moves from arrows to bolts, one for '
+       + 'one (Tyler 2026-12-23, crossbows fire bolts only). The function writes only the hero it is handed. The other three are the self-check\'s, '
+       + 'each handed c_u, the probe account that block made. A second apply finds bolts worn and moves nothing: section 4(e) checks that.',
+    proof: [
+      'v_d := coalesce(public.hr_bolt_swap(v_r.user_id, v_r.slot), \'none\');',
+      "c_u constant uuid := '00000000-0000-4000-8000-00000c0c1956';",
+      "if public.hr_bolt_swap(c_u, 0) is distinct from 'worn' or public.hr_bolt_swap(c_u, 1) is not null then",
+      "if public.hr_bolt_swap(c_u, 0) is distinct from 'ready' or public.hr_bolt_gifts(c_u) is distinct from",
+    ],
+  },
+  '1956-crossbow-bolts-only.sql :: call :: hr_bolt_gifts': {
+    verdict: 'scoped-by-proof',
+    sites: 1,
+    why: 'Section 3, the file\'s WORK: heroes who use a bow or a crossbow and hold no bolts get the free Bronze Bolts, and a saved crossbow setup names bolts '
+       + 'in place of arrows. It removes nothing, and a second pass gives nothing (section 4(e)). The self-check\'s own calls name c_u.',
+    proof: [
+      'where (p_user is null or p.user_id = p_user)',
+      "is distinct from '{\"gifts\": 0, \"setups\": 0}'::jsonb then",
+      'v_n, public.hr_bolt_gifts(null);',
+    ],
+  },
   '1946-talent-roads.sql :: dml :: delete hero_talents': {
     verdict: 'scoped-by-proof',
     sites: 1,

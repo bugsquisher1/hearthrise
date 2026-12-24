@@ -1,0 +1,45 @@
+diff --git a/src/data/danger.js b/src/data/danger.js
+index 709cc3beeb..fc8e8cc928 100644
+--- a/src/data/danger.js
++++ b/src/data/danger.js
+@@ -494,11 +494,12 @@ export const DEPTHS = 20;
+    pulls out (RISKS breakOff: false) climbs on past its ground's topStep, stepsPerDepth steps a Depth, to the hunt's Depth Limit; every other stance, and
+    a Bold hunt after a death (it plays Steady), stops at topStep as before. An event room has no Depth past its top.
+      stepsPerDepth  8 steps: a Depth inside a band is 5 to 10 of them. Each Depth is worth about 3% more XP
+-     start          the limit a player who set none plays; only the player moves it
++     start          the limit a player who set none plays; only the player moves it. The ground's own last Depth (12-23, 100 hunts left alone): at 25 an
++                    ordinary party that has just reached a ground earns 2 to 30% less than on Steady at three grounds of four, at 20 about the same
+      rows           how deep a limit may be set, and what a step pays there (XP; coin and loot keep their own step). `to`: the last Depth of the row, in
+                     order. The server's ceiling a kill reads the same rows (tools/gen-danger.mjs), so a deeper row is a row here and a new catalogue file
+    MEASURED (the decision audit's combined run, 12-23): the best-geared four holds past 25 with a death every 26 h at 30 and every 6 h at 35. */
+-export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 25, payStepXp: 0.007 })]) });
++export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 20, rows: Object.freeze([Object.freeze({ to: 25, payStepXp: 0.007 })]) });
+ /** The Depth Limits a player may set: DEPTHS (none past the ground's own) to the last row's. */
+ export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
+ export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
+diff --git a/supabase/migrations/1820-deep-bold-danger-catalogue.generated.sql b/supabase/migrations/1820-deep-bold-danger-catalogue.generated.sql
+index b479ffd164..36050048b1 100644
+--- a/supabase/migrations/1820-deep-bold-danger-catalogue.generated.sql
++++ b/supabase/migrations/1820-deep-bold-danger-catalogue.generated.sql
+@@ -131,7 +131,7 @@ insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_ma
+   depth_limit_min, depth_limit_max, depth_limit_start, deep_pay_ppm) values
+   (true, 4000, 8, 15000, 20, 8, 2, 1500, 3500, 7000,
+    4000, 120, 120, 20, 100, 6, 20, 5, 'steady',
+-   20, 25, 25, 1321840);
++   20, 25, 20, 1321840);
+ delete from public.hr_danger_stances;
+ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death, break_off) values
+   ('careful', 0, 450, 650, 'careful', true),
+diff --git a/supabase/migrations/1821-depth-limit.sql b/supabase/migrations/1821-depth-limit.sql
+index abf968190e..be5919a9b9 100644
+--- a/supabase/migrations/1821-depth-limit.sql
++++ b/supabase/migrations/1821-depth-limit.sql
+@@ -257,7 +257,7 @@ begin
+     -- (b) and (c)
+     insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values (v_u, 0, v_hunt, 0, v_deep + 200);
+     select w.* into v_w from public.hr_hunt_world_shape w where w.id;
+-    for t in select * from (values (1, 'bold', v_max - 2, v_deep - 2 * (v_deep - v_top) / (v_max - v_min)), (2, 'bold', null, v_deep), (3, 'steady', v_max, v_top)) x(n, risk, lim, want) order by n loop
++    for t in select * from (values (1, 'bold', v_max - 2, v_deep - 2 * (v_deep - v_top) / (v_max - v_min)), (2, 'bold', v_max, v_deep), (3, 'steady', v_max, v_top)) x(n, risk, lim, want) order by n loop
+       update public.hero_plans set risk = t.risk, depth_limit = t.lim where user_id = v_u and slot = 0;
+       update public.hunt_density set danger_held = v_deep + 200 where user_id = v_u and slot = 0 and hunt_id = v_hunt;   -- (each hunt's end writes its own)
+       v_sid := public.hr_hunt_new_session(v_u, 0, v_hunt, null, 0, null);

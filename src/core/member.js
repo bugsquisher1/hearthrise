@@ -440,6 +440,7 @@ export function memberSide(mi, ctx) {
         ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0, ...(Number.isInteger(h.depthLimit) ? { depthLimit: h.depthLimit } : {}) } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
+        fallTogether: h.fallTogether === true,
         /* THE TALENTS (src/core/roads.js; hunt-spawn.js heroSetup): only on a hero handed them */
         ...(h.roads && typeof h.roads === 'object' ? { roads: h.roads } : {}),
         /* THE LEVEL ITS BAR WAS PLACED AT and its source (hunt-spawn.js heroAtLevel), only on a hero a Level decides */

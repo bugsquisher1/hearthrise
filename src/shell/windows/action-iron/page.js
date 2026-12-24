@@ -27,6 +27,7 @@ import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
+import { statusCard } from '../../status-words.js';
 import { spendable } from '../../widgets/vitals-hub.js';
 import { rowIn, tableOf } from '../../action-table.js';
 import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlot } from '../../bar-draft.js';
@@ -180,6 +181,7 @@ function tipOf(ctx, v, s, lastTab, key, el) {
   if (kind === 'earlier' || kind === 'later') return [label(kind === 'earlier' ? t('ironhud.earlier') : t('ironhud.later')), true];
   if (kind === 'held') return [label(t('ironhud.on_bar')), true];
   if (kind === 'item') return [label(itemName(id)), true];
+  if (kind === 'kw') { const c = statusCard(id); return [() => IK.tip({ name: c.name, sub: c.sub }, '<p>' + esc(c.lines[0]) + '</p>'), false]; }
   if (kind === 'cond') return d.conditions[Number(id)] && isCut(el) ? [() => condTip(d.conditions[Number(id)]), false] : null;
   if (kind === 'leave') return [() => IK.tip({ name: t('configure.leave') }, '<p>' + esc(t(runeSupplyOf(d.action).own.length ? 'configure.leave_tip' : 'configure.leave_off')) + '</p>'), false];
   const q = read(ctx, v, s, lastTab);

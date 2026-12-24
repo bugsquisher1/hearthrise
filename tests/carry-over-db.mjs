@@ -32,8 +32,8 @@
 //        moves (before the fix the press carried and took 1 of 5 nails for 4 parts and the base).
 //   CO-7 CARRY THEN SELL NEVER BEATS SELLING AS FOUND (Security 2026-12-05 R-1, probe PR-7): every piece Level a Trait ground drops, onto
 //        every base Level of a carry slot at or over its tier, every Rare rank and Very Rare rank pair: the store bid a carry adds stays
-//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 340, at 450 with
-//        the raise all but free, a Level 600 base, a Very Rare's value hours doubled.
+//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 30, at 44 with
+//        the raise all but free, a Level 600 base at the old Very Rare hours, a Very Rare's value hours twentyfold.
 //   CO-9 A GROWN PIECE IS GIVEN TO NOBODY (1410-changed-trait-no-give.sql, Security S-135 F1): carried onto its own base, its friend's seat goes
 //   CO-8 A CARRIED TRAIT GROWS (1379-carry-ranks.sql, lane/carry-rank): onto every rank's first base Level and the last one under it, each rank is
 //        quoted at the rank that gear holds, never lower than it has, at the core's own parts and gold (src/core/carry-over.js); the press
@@ -377,7 +377,7 @@ const hunt = ({ worn }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   await asUser(lead);
 };
 async function door(db, which, o) {
-  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: hunt(o) });
+  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: hunt(o) });
   await run.warm();
   const worlds = [];
   for (let w = 2; w <= WINDOWS + 1; w++) {
@@ -444,8 +444,8 @@ async function partBase(boot) {
    the bid a carry adds ever passes its fee, carrying a Very Rare up and selling it mints gold. The sweep: every piece Level a Trait ground
    drops (hr_piece_bases), onto every base Level of a carry slot at or over its tier, every rank of a Rare and every rank pair of a Very Rare,
    at the chain's own dials: bid(new) - bid(old) - fee must stay under 0 (gold only: the base and the parts it also burns only make it worse).
-   Red the day a dial or a row moves it: a fee dial under the edge the sweep finds (353 since a rank gained burns its own gold,
-   lane/carry-rank 2026-12-20; the dial is 650 since lane loot-choices 2026-12-12, when every ground
+   Red the day a dial or a row moves it: a fee dial under the edge the sweep finds (36 since 1655 cut a Very Rare's value tenfold,
+   2026-12-23; 353 before it; the dial is 650 since lane loot-choices 2026-12-12, when every ground
    from the Mill Cellar became a Trait home and a Level 0 piece could ride to Level 160: 500 let a Very Rare 1+1 gain 17,060), a base at a
    higher Level, or the piece-value dials raised. The evidence names the margin and the fee dial's edge (the lowest hours_per_step_pm that
    still holds, found on the chain in a rolled-back transaction). */
@@ -578,15 +578,16 @@ const MUTANTS = [
   { name: 'a carry lowers a rank', fn: RAISED, find: "greatest((t->>'rank')::int, v_top)", repl: 'v_top', want: /^CO-8 rank 3 onto/, test: grows },
   { name: 'a rank gained is free', fn: FEE_AT, find: 't.raise_hours_pm', repl: '0', want: /^CO-8 rank 1 onto/, test: grows },
   /* CO-7: each trigger Security named, as a catalogue row the replay is given (no body moves) */
-  /* (lane/carry-rank, 2026-12-20) a rank gained burns its own gold, so the edge the sweep finds fell from 588 to 353: the triggers are the dial
-     under that edge, 450 with the raise all but free, and a base far past the ladder */
-  { name: 'the carry fee falls to 340 permille an hour a step (under the edge, 353)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 340 where id = 1',
+  /* (lane/carry-rank, 2026-12-20) a rank gained burns its own gold, so the edge the sweep finds fell from 588 to 353. (2026-12-23) 1655 cut a Very
+     Rare's value from 400 hours to 40, so it fell to 36 and three triggers stopped paying: the triggers are the dial under that edge, 44 with the raise all
+     but free (that edge is about 50), the old 400 hours with a base far past the ladder, and 800 hours, the value the doubled one had */
+  { name: 'the carry fee falls to 30 permille an hour a step (under the edge, 36)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 30 where id = 1',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  { name: 'the carry fee at 450 permille and a rank gained all but free', sql: 'with r as (update public.hr_carry_terms set raise_hours_pm = 1 where id returning 1) update public.hr_carry_rules set hours_per_step_pm = 450 where id = 1 and exists (select 1 from r)',
+  { name: 'the carry fee at 44 permille and a rank gained all but free', sql: 'with r as (update public.hr_carry_terms set raise_hours_pm = 1 where id returning 1) update public.hr_carry_rules set hours_per_step_pm = 44 where id = 1 and exists (select 1 from r)',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  { name: 'a base stands at item Level 600', sql: "update public.hr_item_levels set item_level = 600 where item_id = 'cerecloth_body'",
+  { name: 'a base stands at item Level 600 with a Very Rare worth ten times its hours again', sql: "with h as (update public.hr_piece_value_hours set hours_pm = hours_pm * 10 where rarity = 'very_rare' returning 1) update public.hr_item_levels set item_level = 600 where item_id = 'cerecloth_body' and exists (select 1 from h)",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  { name: 'the store\'s piece value rises (a Very Rare\'s hours doubled)', sql: "update public.hr_piece_value_hours set hours_pm = hours_pm * 2 where rarity = 'very_rare'",
+  { name: 'the store\'s piece value rises (a Very Rare\'s hours twentyfold)', sql: "update public.hr_piece_value_hours set hours_pm = hours_pm * 20 where rarity = 'very_rare'",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
 ];
 

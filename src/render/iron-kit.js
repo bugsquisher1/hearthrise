@@ -58,7 +58,7 @@ function btn(label, o = /** @type {KitOpts} */ ({})) {
     + (o.off ? ' disabled' : '') + attrs(o.attrs) + '>' + esc(label) + '</button>';
 }
 
-/** A row of choices (hero or Party, Continue Hunting or Return Together): presses side by side, the picked one selected. */
+/** A row of choices (hero or Party, Keep Hunting or Everyone Returns): presses side by side, the picked one selected. */
 function choices(list, picked, o = /** @type {KitOpts} */ ({})) {
   return '<div class="' + cls('ik-choices', o.cls) + '" role="group"' + attrs(o.attrs) + '>'
     + list.map((c) => btn(c.label, { act: c.act, sel: c.id === picked, off: c.off, attrs: Object.assign({ 'data-id': c.id }, c.attrs) })).join('') + '</div>';

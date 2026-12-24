@@ -426,7 +426,7 @@ function standingOf(map, book, tables, T) {
  * @param {object} map       compileMap() output
  * @param {object} book      createBook()
  * @param {{hero: {x:number,y:number}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
- *          units?: object[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
+ *          units?: object[], props?: object[], snow?: Int16Array, bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
  *          stillIdle?: boolean, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null}} state
  *                           hero in tile coords (fractional while moving); t = ms clock for idle clips; stillIdle: idle clips hold frame 0;
@@ -469,6 +469,9 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
     return d;
   }
+
+  const snow = state.snow;   // the season's snow (src/world/town-snow.js): flat, under all other ground art; `life` keeps it out of every tap (hitsUnder)
+  if (snow) for (let i = 0; i < snow.length; i += 3) if (near(snow[i] * T, snow[i + 1] * T, T, T)) place('season_snow', snow[i], snow[i + 1], { kind: 'life', i: snow[i + 2] });
 
   // Rock: a face where you can stand south of it; otherwise a raised void top
   // with a capstone on every edge that meets the floor. A painted ground draws its own.
@@ -554,10 +557,11 @@ export function composeFrame(map, book, state, view, tables, T) {
     return { cx, foot, top: foot - (s.height || 20) - (s.class === 'flier' ? s.hover || 0 : 0) };
   };
   /* PROPS come from state, not the map row (a home's furniture follows the rooms
-     you own): { id, x, y, ref, plate:{text,kind} }, placed exactly like objects. A plate's `text` is its name line and
+     you own): { id, x, y, ref, plate:{text,kind}, anim?, alpha? }, placed exactly like objects
+     (one with an `anim` plays it on the state's clock, as a unit's: the season's tree, src/world/town-season.js). A plate's `text` is its name line and
      its `title` (a hero's worn title, or none) the line under it (core/plates.js). */
   for (const o of state.props || []) {
-    const d = place(o.id, o.x, o.y, { ref: o.ref });
+    const d = place(o.id, o.x, o.y, o.anim ? { ref: o.ref, alpha: o.alpha, anim: o.anim, dir: 's', i: clipFrame(book, o.id, o.anim, 's', state.t || 0) } : { ref: o.ref });
     if (o.plate) { const hd = head(d); plates.push({ text: o.plate.text, kind: o.plate.kind, x: hd.cx, y: hd.top, alpha: 1, id: o.id, ref: o.ref || null }); }
   }
   /* A unit: { id, x, y, anim, dir, diag, age (ms into the clip) | frame (the clip frame itself, a

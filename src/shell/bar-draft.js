@@ -19,7 +19,8 @@ import { isRune } from '../data/supplies.js';
 import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
-import { settingsOf, wireSlot } from '../session/hunt-sections.js';
+import { huntOf, settingsOf, wireSlot } from '../session/hunt-sections.js';
+import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf, pairedWith } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
@@ -136,7 +137,7 @@ export function startConditions(a) {
 
 /**
  * The conditions a slot keeps when its pick changes from `was` to `next`: the player's own, unless they are none or still
- * exactly `was`'s starting conditions untouched, which become `next`'s. A food picked after Turning Blow never keeps "the
+ * exactly `was`'s starting conditions untouched, which become `next`'s. A food picked after Sweeping Blow never keeps "the
  * monsters it would hit is at or above 3", a rule written for the spell and never read by a food (area spells, 2026-11-08).
  */
 export function conditionsAfterPick(conds, was, next) {
@@ -194,6 +195,13 @@ export function storeOf(a, rows) {
   if (a.type === 'attack_with_item' && (a.id === 'loaded' || isRune(ITEMS[a.id]))) return null;
   const b = rows.find((r) => r.partner === a.id);
   return b ? row(b) : null;
+}
+
+/** THE SETTINGS AS THE HUNT ON SCREEN SPENDS THEM: in a room whose supplies are free (world-boss.js `freeSupplies`, the engine's `hs.free`) the store
+    serves whatever the hero saved and its rows cost nothing, so no tag, tooltip or warning names gold; anywhere else, settingsOf. Never sent. */
+export function settingsInHunt(cs) {
+  const set = settingsOf(cs), h = set && huntOf(cs), g = h && !h.ended ? groundOfHunt(h.huntId) : null;
+  return g && g.freeSupplies === true ? { ...set, free: true, supplySource: 'store', store: set.store.map((r) => ({ ...r, price: 0 })) } : set;
 }
 
 /* A store row's name (a label only: every number is the server's row). */

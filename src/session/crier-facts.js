@@ -7,7 +7,7 @@
 // not said yet is false, so an unknown is never a tip. The facts a line may
 // key on are named in src/data/town-criers.js CRIER_FACTS; this is the one
 // place that reads them.
-//   crierFactsOf(cs)   { unhunted, no_blessing, bag_filling, untempered, no_task, task_open }
+//   crierFactsOf(cs)   { unhunted, hunted, level, no_blessing, bag_filling, untempered, no_task, task_open }
 //                      each false, true, or an object with the line's words; null until the server has said the Level
 // ════════════════════════════════════════════════════════════════════════
 import { levelOf } from './character-sections.js';
@@ -33,6 +33,8 @@ export function crierFactsOf(cs) {
   const ground = open && HUNT_INDEX[open.hunt] ? HUNT_INDEX[open.hunt].name : null;
   return {
     unhunted: lv.xp === 0,
+    hunted: lv.xp > 0,
+    level: lv.level,
     no_blessing: !!bless && !bless.tiers.some((t) => t.held),
     /* an empty Storage while the bag holds CRIER_BAG_FULL_PM of its stacks (the server's bank_cap): never at 19 of 100 (QA pass 16 B) */
     bag_filling: !!bank && bank.length === 0 && !!bag && !!cap && bag.length * 1000 >= cap * CRIER_BAG_FULL_PM,

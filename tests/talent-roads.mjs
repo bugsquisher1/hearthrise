@@ -201,19 +201,24 @@ async function presses(db) {
     /* THE TABLE'S PRICES, in order, at Level 65 */
     const price = await Promise.all([0, 1, 2].map((n) => one(db, 'select public.hr_talent_reset_price(65, $1)::float8', [n])));
     if (!(price[0] > 0 && Math.abs(price[1] - 2 * price[0]) <= 1 && Math.abs(price[2] - 2 * price[1]) <= 1)) bad.push(`TR-PRESS the reset price should double with each paid one of the day: ${price}`);
-    for (let n = 0; n < 5; n++) await yes('a planned build kept', () => DO.save(hand, walked(n % 2 ? r2 : r3, 3 + n), { [r1.hearth[0]]: n + 1 }), 0);
-    const again = await yes('the same planned build once more', () => DO.save(hand, walked(r3, 3), { [r1.hearth[0]]: 1 }), 0);
+    /* five finished builds (every point but the one kept for the Vow): the third Road and the second in turn, each with other picks */
+    const whole65 = (n) => { const m = n % 2 ? r2 : r3, own = walked(m, 12, n === 2 || n === 3 ? 1 : 0, n === 4 ? 1 : 0), rest = [r1, r2, r3].filter((r) => r !== m).map((r) => walked(r, 7)), left = pointsAt(65).road - 1 - 26;
+      return { steps: Object.assign({}, own.steps, ...rest.map((x) => x.steps)), picks: Object.assign({}, own.picks, ...rest.map((x) => x.picks)), ...(left > 0 ? { bonus: { [m.id]: left } } : {}) }; };
+    const hearth65 = { [r1.hearth[0]]: pointsAt(65).hearth - 20, [r1.hearth[1]]: 10, [r1.hearth[2]]: 10 };
+    for (let n = 0; n < 5; n++) await yes('a planned build kept', () => DO.save(hand, whole65(n), hearth65), 0);
+    const again = await yes('the same planned build once more', () => DO.save(hand, whole65(0), hearth65), 0);
     if (again.id !== 1 || (again.builds || []).length !== 5) say('a planned build already saved should not be saved twice', again);
     await no('a planned build with nothing in it', 'build_empty', () => DO.save(hand, { steps: {} }, {}));
     await no('a planned build no Level could learn', 'one_road', () => DO.save(hand, { steps: { [r1.id]: 9, [r2.id]: 9, [r3.id]: 9 }, picks: { ...walked(r1, 9).picks, ...walked(r2, 9).picks, ...walked(r3, 9).picks } }, {}));
     await no('a build that is not there', 'no_build', () => DO.use(9, 0));
     for (let n = 1; n <= 3; n++) await yes(`new build ${n} of three`, () => DO.use(n, 0), 0, 'new');
     await no('the build it wears', 'build_active', () => DO.use(3, 0));
-    /* what is learned on a saved build stays with it: build 3 is the third Road at five steps */
-    await yes('a step more on the build it wears', () => DO.learn(hand, walked(r3, 6), { [r1.hearth[0]]: 4 }, FAVORED[0].id), 0);
+    /* what is learned on a saved build stays with it: build 3 is a third Road with its Vow */
+    const more = { ...whole65(2), bonus: { [r3.id]: ((whole65(2).bonus || {})[r3.id] || 0) + 1 } };
+    await yes('a point more on the build it wears', () => DO.learn(hand, more, hearth65, FAVORED[0].id), 0);
     await yes('a build used before', () => DO.use(1, 0), 0, 'used');
     const kept = await yes('back to the build that grew', () => DO.use(3, 0), 0, 'used');
-    if (kept.talents && ((kept.talents.weapons[hand].steps || {})[r3.id] !== 6 || kept.talents.hearth[r1.hearth[0]] !== 4)) say('a build left behind should keep what was learned on it', kept.talents.weapons[hand]);
+    if (kept.talents && (kept.talents.weapons[hand].bonus || {})[r3.id] !== more.bonus[r3.id]) say('a build left behind should keep what was learned on it', kept.talents.weapons[hand]);
     await yes('the fourth new build takes the one free reset', () => DO.use(4, 0), 0, 'first');
     await no('a free price once that is gone', 'quote_changed', () => DO.use(5, 0));
     await no('no gold for it', 'insufficient_gold', () => DO.use(5, price[0]));
@@ -272,9 +277,70 @@ async function presses(db) {
     const unsaid = await yes('to another build with nothing saved', () => DO.use(1, 0), 0, 'used');
     want('a switch after a reset', unsaid, { Tank: mine });
     if (!(unsaid.builds || []).some((b) => !b.name && b.build.steps[r1.id] === 6 && b.build.picks[c1] === theirPick)) say('what the hero wore should be kept as a build of its own', unsaid.builds);
-    await yes('Tank worn', () => DO.use(tank, 0), 0, 'used');
+    await yes('Tank worn, saved with points left', () => DO.use(tank, 0), 0, 'level');
     const twin = await yes('Tank saved under a second name', () => DO.save(hand, null, null, 'Second'), 0);
     want('another name', twin, { Tank: mine, Second: mine });
+    /* a copy saved with points left is no build the hero has used: past the free Levels, going back to one after a full build costs what a Reset does */
+    await level(65);
+    await give(1e9);
+    const costs = () => one(db, "select (public.hr_talent_reset_quote($1::uuid, 0)->>'price')::float8", [U]);
+    const first = await costs();
+    await yes('a paid reset at Level 65', () => DO.reset(first), first);
+    await yes('one step learned', () => DO.learn(hand, walked(r1, 1), {}, FAVORED[0].id), 0);
+    const one1 = (await yes('one step saved', () => DO.save(hand, null, null, 'One'), 0)).id;
+    await yes('one step saved again', () => DO.save(hand, null, null, 'Two'), 0);
+    await yes('every point learned', () => DO.learn(hand, whole65(0), hearth65, FAVORED[0].id), 0);
+    const whole = (await yes('every point saved', () => DO.save(hand, null, null, 'Whole'), 0)).id;
+    if (!(await costs() > 0)) bad.push('TR-PRESS CONTROL: a reset at Level 65 is free here, so nothing below is judged');
+    await no('a one-step copy worn for nothing', 'quote_changed', () => DO.use(one1, 0));
+    const fee = await costs();
+    await yes('the one-step copy paid for', () => DO.use(one1, fee), fee);
+    await yes('back to the full build', () => DO.use(whole, 0), 0, 'used');
+    await no('the one-step copy again: paid for, never finished', 'quote_changed', () => DO.use(one1, 0));
+    /* WAY A (the review, 2026-12-24): a planned one-step build worn once under the free Levels. WAY B: a build that was whole at Level 2, under two names */
+    await level(39);
+    const plan = (await yes('a one-step plan kept', () => DO.save(hand, walked(r2, 1), {}, 'Plan'), 0)).id;
+    await yes('the plan worn under Level 40', () => DO.use(plan, 0), 0, 'level');
+    await level(2);
+    await yes('a reset at Level 2', () => DO.reset(0), 0, 'level');
+    const p2 = pointsAt(2);
+    await yes('every point at Level 2', () => DO.learn(hand, walked(r1, p2.road), { [r1.hearth[0]]: p2.hearth }), 0);
+    const a2 = (await yes('whole at Level 2', () => DO.save(hand, null, null, 'a'), 0)).id, b2 = (await yes('whole at Level 2 again', () => DO.save(hand, null, null, 'b'), 0)).id;
+    /* AN HONEST BUILD FALLS BEHIND: whole at Level 50, some points short at 56 */
+    await yes('a reset at Level 2 again', () => DO.reset(0), 0, 'level');
+    await level(50);
+    await yes('every point at Level 50', () => DO.auto(hand, r1.id), 0);
+    await yes('by hand from here', () => DO.auto(hand, null), 0);
+    const fifty = (await yes('whole at Level 50', () => DO.save(hand, null, null, 'Fifty'), 0)).id, fiftyB = (await yes('and under a second name', () => DO.save(hand, null, null, 'Fifty B'), 0)).id;
+    await level(56);
+    const behind = pointsAt(56).road + pointsAt(56).hearth - pointsAt(50).road - pointsAt(50).hearth;
+    if (!(behind > 1 && behind <= ROAD_RULES.returnUnspent)) bad.push('TR-PRESS CONTROL: a build of Level 50 is ' + behind + ' points behind at 56, so the free return below judges nothing');
+    await yes('to the full build at 56', () => DO.use(whole, 0), 0, 'used');
+    await no('way A: the plan again', 'quote_changed', () => DO.use(plan, 0));
+    for (const [n, x] of [['a', a2], ['b', b2]]) await no('way B: ' + n + ', whole at Level 2', 'quote_changed', () => DO.use(x, 0));
+    await yes('back to a build a few points behind', () => DO.use(fifty, 0), 0, 'used');
+    const third = (await yes('kept under a third name, unfinished', () => DO.save(hand, null, null, 'c'), 0)).id;
+    await yes('and away, its points unspent', () => DO.use(whole, 0), 0, 'used');
+    await no('the unfinished copy', 'quote_changed', () => DO.use(third, 0));
+    await no('the same build a second time, still unfinished', 'quote_changed', () => DO.use(fifty, 0));
+    /* one build under two names has one free return; each is free while it is whole, with nothing to choose again */
+    await no('its copy of Level 50', 'quote_changed', () => DO.use(fiftyB, 0));
+    const paid = await costs();
+    await yes('the copy at the price', () => DO.use(fiftyB, paid), paid);
+    await yes('its new points spent', () => DO.auto(hand, r1.id), 0);
+    await yes('by hand again', () => DO.auto(hand, null), 0);
+    const seen = (await yes('away from the finished twin', () => DO.use(whole, 0), 0, 'used')).builds || [], row = (n) => seen.find((b) => b.id === n) || {};
+    if (!row(fiftyB).used || row(fifty).used || !row(fifty).learned || !(row(fifty).unspent > 0) || row(a2).used) say('the list says which builds are free to go back to', seen.map(({ id, used, learned, unspent }) => ({ id, used, learned, unspent })));
+    await yes('back to the twin, finished', () => DO.use(fiftyB, 0), 0, 'used');
+    const copy = (await yes('whole at 56 under one more name', () => DO.save(hand, null, null, 'Copy'), 0)).id;
+    await yes('away from the copy', () => DO.use(whole, 0), 0, 'used');
+    /* the Road auto-spend follows is no Talent: a copy that differs in it alone is still a copy */
+    await db.query("update public.hero_talent_builds set build = build || jsonb_build_object('follow', $3::text) where user_id = $1 and id = $2", [U, copy, r2.id]);
+    await yes('the copy while it is whole', () => DO.use(copy, 0), 0, 'used');
+    await yes('away from the copy again', () => DO.use(whole, 0), 0, 'used');
+    await level(58);
+    await no('the copy once it is behind', 'quote_changed', () => DO.use(copy, 0));
+    await yes('the build it copies, as far behind', () => DO.use(fiftyB, 0), 0, 'used');
     /* another account */
     await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [V]);
     const theirs = await press('select public.hr_talent_builds(0)', []);
@@ -341,7 +407,13 @@ const MUTANTS = [
   { name: 'a paid build is no paid reset of the day', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "'talent_reset:paid:' || p_price || ':build:' || p_id", put: "'talent_use_paid:' || p_price || ':build:' || p_id" },
   { name: 'a reset under Level 40 uses up the free one', want: 'TR-PRESS', fn: 'hr_talent_charge(uuid,integer,uuid,text,jsonb,text)', find: "if p_q->>'free' is distinct from 'level' then", put: 'if true then' },
   { name: 'a build left behind is lost', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "set build = v_mine, hearth", put: "set build = '{}'::jsonb, hearth" },
-  { name: 'another pick writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both')", put: 'true' },
+  { name: 'a copy with points left counts as used', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "p_s->'hearth', v_full and not", put: "p_s->'hearth', true and not" },
+  { name: 'a build is judged finished at the Level it was saved', want: 'TR-PRESS', fn: 'hr_talent_use_free(boolean,boolean,jsonb,jsonb,integer)', find: '<= (select c.return_unspent', put: '<= 1000 + (select c.return_unspent' },
+  { name: 'a build worn unfinished keeps its free return', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "set used = public.hr_talent_unspent(x.build, x.hearth, (s->>'level')::int, true) = 0 and not", put: 'set used = true and not' },
+  { name: 'every copy of a build has a free return of its own', want: 'TR-PRESS', fn: 'hr_talent_copied(uuid,integer,integer,text,jsonb,jsonb)', find: 'select exists (', put: 'select false and exists (' },
+  { name: 'a copy that follows another Road is a build of its own', want: 'TR-PRESS', fn: 'hr_talent_copied(uuid,integer,integer,text,jsonb,jsonb)', find: "b.build - 'follow' @> p_build - 'follow'", put: 'b.build @> p_build' },
+  { name: 'a copy that is whole costs to go back to', want: 'TR-PRESS', fn: 'hr_talent_use_free(boolean,boolean,jsonb,jsonb,integer)', find: 'select (p_learned and', put: 'select (false and' },
+  { name: 'another pick writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', /* the pick is asked both ways round, so the fault is both gone */ find: "v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both') and (p_name is null or b.name is null or b.name = p_name)\n     and (b.id = (p_s->>'active')::int\n          or (b.learned and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')", put: "(p_name is null or b.name is null or b.name = p_name)\n     and (b.id = (p_s->>'active')::int\n          or (b.learned" },
   { name: 'another name writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: '(p_name is null or b.name is null or b.name = p_name)', put: 'true' },
   { name: 'a pick switched in town moves the saved build worn', want: 'TR-PRESS', fn: 'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: 'if v_other and coalesce(v_worn, p_weapon) = p_weapon then', put: 'if false then' },
   { name: 'the build worn loses its last steps when a pick is switched', want: 'TR-PRESS', fn: 'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: 'if v_worn = p_weapon then', put: 'if false then' },

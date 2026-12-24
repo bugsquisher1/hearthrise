@@ -86,7 +86,7 @@
 .ht-pips > i { display: block; width: 8px; height: 8px; background: var(--steel-sep); }
 .ht-pips > i.is-on { background: var(--gold); }
 .ht-pips > i > b { display: block; height: 100%; background: var(--gold-2); }
-.ht-steps:has(.ht-pips > i:nth-child(9)) .ht-pips > i { width: 4px; }
+.ht-steps:has(.ht-pips > i:nth-child(9)) .ht-pip { width: 4px; }
 .ht-end { font-size: var(--t-micro); color: var(--gold-2); white-space: nowrap; }
 /* A training session's hour fee follows its time left (hunt-topbar.js): the rule before the buttons moves to the fee. */
 .ht-bar:has(.ht-fee:not([hidden])) .ht-clock { padding-right: 0; margin-right: 0; border-right: 0; }
@@ -1033,7 +1033,7 @@ label.st-line { cursor: pointer; }
   /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): where the hunt is, then how deep beside the way out of it (QA pass 13,
      844x390: name, depth, clock and presses on three rows stood over the hero); the clock, Details and Summary wait for the sheet to close. */
   .hs-widget.is-squeezed .ht-bar { flex-wrap: wrap; row-gap: 0; }
-  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]),
+  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, .hh-tool[data-hs-act="details"], .hh-tool[data-hs-act="summary"]),
   .hs-widget.is-squeezed .ht-bar:has(> .ht-leaving:not([hidden])) .ht-mark { display: none; }
   .app .hs-widget.is-squeezed .ht-bar .ht-ground { display: contents; }
   /* ...and the name its own line in it, whole (QA pass 4: "The S..." at 66 of 99 px): it wraps at its words rather than give way to an ellipsis. */

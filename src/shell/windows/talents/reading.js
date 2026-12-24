@@ -61,7 +61,7 @@ function stepOn(b, id, pick) {
 /** { n: points, build, block }: `block` null when the points and the rules allow it; else { why, level?, at? } with `build` the build all the same. */
 export function reach(v, id, k, pick) {
   const from = stepsOn(v.b, id), n = Math.max(0, k + 1 - from);
-  let b = v.b, block = n ? null : { why: 'done' };
+  let b = v.b, block = /** @type {any} */ (n ? null : { why: 'done' });
   for (let i = from; i <= k; i++) {
     /* a pick on the way is the player's: it is never chosen by a press further up */
     if (i < k && isPick(i)) block = block || { why: 'pick', at: STEPS[i] };

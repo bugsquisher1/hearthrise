@@ -43,6 +43,9 @@ const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged ve
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
+/* ...and the CLOSE-UP only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite
+   fitted the close-up between two pulls and not in them, and the World cut between x2 and x3 every 11 seconds in Bellstone Cut. */
+const ZOOM_IN_HOLD_MS = 20000;
 const ZOOM_FADE_MS = 140;    // the World fades out this long, takes the step, and fades back (world.css .is-zoom-cut)       // a new map's first view: ground baked per frame while the last frame stays
 const AHEAD_MS = 6;      // the chunks just off screen: baked per idle slice, so walking onto one bakes nothing
 const OPAQUE = Object.freeze({ alpha: false });   // a layer every frame covers whole: the browser copies it, never blends it
@@ -110,7 +113,7 @@ export function createCanvasBackend(o) {
   const wideStep = () => (autoPick !== null && autoPick < zoomFor(win.innerWidth * size, 1, GRIDS.base) ? autoPick : null);
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
-  let lastCam = null, camFrom = null, camSide = 0, insetSince = -Infinity, insetHeard = false;
+  let lastCam = null, camFrom = null, camSide = 0, camLead = null, leadOf = null, insetSince = -Infinity, insetHeard = false;
   const reduceMotion = () => motionReduced(win);
   let frames = 0, msAvg = 0, msLast = 0, last = null, lastView = null;
   /* The names drawn last frame that belong to someone, in canvas px: a press on a name picks its owner. */
@@ -611,13 +614,15 @@ export function createCanvasBackend(o) {
     const hunt = map.kind === 'hunt' && !state.qaFrame;
     const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}, inset.medal ? { medal: art(inset.medal) } : {});
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
+    const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
+    /* the lean toward the fight glides (camera.js steadyLead), from a fresh frame or another hero taken whole */
+    const unit = state.hero ? state.hero.unit : null, lead = lastCam && unit === leadOf ? camLead : null;
     const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
-        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
-    camSide = fv.side;
+        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
+    camSide = fv.side; camLead = fv.lead; leadOf = unit;
     if (hunt) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
-    const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
     if (!hunt || reduceMotion()) { followAt = ft; return fv; }
     const cam = followCam(lastCam, fv.cam, ft - followAt, T);
     followAt = ft;
@@ -629,7 +634,7 @@ export function createCanvasBackend(o) {
     return Object.assign({}, fv, { plan: Object.assign({}, fv.plan, { dx: fv.plan.dx + k.x * z, dy: fv.plan.dy + k.y * z }) });
   }
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
-     only after it has been wanted for ZOOM_HOLD_MS, under a short fade of the World (a cut, never a scale between steps) */
+     only after it has been wanted for ZOOM_HOLD_MS (the close-up ZOOM_IN_HOLD_MS), under a short fade of the World (a cut, never a scale between steps) */
   function autoZoom(state, t0, settle) {
     const base = zoomFor(win.innerWidth * size, 1, GRIDS.base);   // the screen class's CSS px per art px
     /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
@@ -641,7 +646,7 @@ export function createCanvasBackend(o) {
        so a ground opens at the zoom it keeps; it used to open at the screen class's step and cut ZOOM_HOLD_MS later */
     if (settle) { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; return; }
     if (zoomWant !== want) { zoomWant = want; zoomWantAt = t0; return; }
-    if (t0 - zoomWantAt < ZOOM_HOLD_MS || zoomCut) return;
+    if (t0 - zoomWantAt < (want > base ? ZOOM_IN_HOLD_MS : ZOOM_HOLD_MS) || zoomCut) return;
     const cut = () => { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; };
     if (reduceMotion()) { cut(); return; }
     zoomCut = true;

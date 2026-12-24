@@ -103,7 +103,7 @@ const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [], s
 const EVIDENCE = [];
 async function door(db, which, o = {}) {
   const windowMs = o.windowMs || 90000, windows = o.windows || 4;
-  const run = await prepare({ heroes: 4, windows, windowMs, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: 4, windows, windowMs, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
     edgeRoot: o.edgeRoot, beforeEnter: fixture(o) });
   await run.warm();
   for (let w = 2; w <= windows + 1; w++) await run.step(w);

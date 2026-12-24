@@ -68,7 +68,7 @@ export const ROLE_DEFAULTS = Object.freeze({
    suggestedTrigger: a self-shield under its whenBelowPct, an ally heal under it for
    the lowest ally, an area at areaMin monsters, a party heal at minHurt allies),
    unless the row names its own. The HEALER attacks only when nobody needs healing
-   (Tyler P1, the solo healer): Green Sickness waits while any ally in reach is
+   (Tyler P1, the solo healer): Pestilence waits while any ally in reach is
    under 70%, so its mana goes to Greater Mend first; its basic attack never waits.
    NO DEFAULT BAR HOLDS A SPELL IT CAN'T CAST (designer 2026-11-05, lane/d-caster-first-fights; Tyler: a preconfigured
    bar is fine for the tutorial and early game only). The kit carries no rune (Tyler 2026-10-23), so every default rune
@@ -85,7 +85,7 @@ const slot = (id, conditions, join) => Object.freeze({ id: 'd_' + id,
 /* THE MANA GATES: a default store-fed spell behind a core one fires only at the top of a fight, so the core spell always
    has its mana. Measured on the real settle, 6-seed medians, against first-grounds-net-chain and drop-tables (raise a gate before
    touching a ground's coin if another row turns the chain red):
-   Green Sickness 40 (the alone rule fires: lane/talents-ux, QA pass 18 P2-8): at 78 a Healer healing itself never got there (0.5 to 6
+   Pestilence 40 (the alone rule fires: lane/talents-ux, QA pass 18 P2-8): at 78 a Healer healing itself never got there (0.5 to 6
    casts an hour alone). 78 -> 40, default bar, Steady, 6 paired seeds x 2 h: alone +9.3% (Ford L50) to +23.6% Level XP, Wickstead L15
    24,670 -> 28,955; a four +3.7 to +6.0%. The rest: 1153-sickness-alone-gate.sql. */
 const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);
@@ -113,13 +113,13 @@ const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 
 const RAKING_WHEN =Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
 export const ROLE_RULES = Object.freeze({
   /* EVERY DEFAULT BAR HOLDS ITS WEAPON'S COUNTER (abilities.js `counter`, owner 2026-12-23), last, so a boss's one answer is on a bar nobody edited:
-     Stand Fast, Parry and Clear Spring joined the five that stood here. A four on default bars, Steady, 5 grounds from Level 12 to 80, with a
+     Stand Fast, Parry and Purifying Spring joined the five that stood here. A four on default bars, Steady, 5 grounds from Level 12 to 80, with a
      Mage and with a Bow, 2 seeds x 2 h: the three together +2.8% XP and more gold on 9 of 10, no one of them a cost. */
   tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),
   /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds). Each weapon type casts
      its own moves (owner 2026-12-23, "No weapons should share skills"): a strike at one target and one at the whole fight, so a sword alone
-     holds Lunge and Cross Cut, a club or hammer Crack Plate and Turning Blow, two axes Harrow and Rend (its one strike at one target, on its
-     Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Dig In, Red Harvest, Stagger, Gash), each
+     holds Lunge and Cross Cut, a club or hammer Sunder Armor and Sweeping Blow, two axes Harrow and Rend (its one strike at one target, on its
+     Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Endure, Red Harvest, Stagger, Gash), each
      starting on its own condition (abilities.js `trigger`, or the area rule). */
   melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend'), slot('parry'),
     slot('long_cut'), slot('full_circle'), slot('shackle'), slot('gather_in'), slot('reap')]),   // the chain scythe's own five
@@ -129,7 +129,7 @@ export const ROLE_RULES = Object.freeze({
   skirmisher: Object.freeze([slot('pinning_throw'), slot('impale'), slot('spear_volley'), slot('hunters_resolve'), slot('shield_brace'), slot('finishing_throw')]),
   mage: Object.freeze([slot('fireball'), slot('frost_lance'), slot('arcane_barrier'), slot('hoarfrost'),
     slot('ink_lash'), slot('slow_rot'), slot('turn_the_page'), slot('last_page'), slot('blood_ledger'), slot('unwrite')]),   // the grimoire's own six
-  /* (Undertow, the strike it cast only alone, is CUT: Green Sickness carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
+  /* (Undertow, the strike it cast only alone, is CUT: Pestilence carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
   healer: Object.freeze([slot('greater_mend'), slot('circle_of_renewal'), slot('green_sickness', SICKNESS_WHEN), slot('spring_tide'), slot('clear_spring')]),
 });
 

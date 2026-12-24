@@ -104,7 +104,7 @@ async function door(db, which, o = {}) {
      DZ-7 skips ends to settle long windows, then a short one. */
   const seq = (o.seq || Array.from({ length: o.windows || WINDOWS }, (_, i) => i + 2)).map((s) => (Array.isArray(s) ? s : [s, undefined]));
   const windows = Math.max(...seq.map(([w]) => w)) - 1;
-  const run = await prepare({ heroes: o.heroes || 1, windows, ...(o.windowMs ? { windowMs: o.windowMs } : {}), hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: o.gear || GEAR,
+  const run = await prepare({ heroes: o.heroes || 1, windows, ...(o.windowMs ? { windowMs: o.windowMs } : {}), hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: o.gear || GEAR,
     beforeEnter: planWith(o.risk === undefined ? 'steady' : o.risk, o.held || [HELD], o.talents !== false) });
   if (o.entered) await o.entered(db);
   /* the step each window's stored world stands at (the server's row after the commit), so a check reads the climb, not one window's end;
@@ -366,22 +366,21 @@ async function depthAtTheEnd(boot) {
       problems.push('DZ-10 ' + name + ': seat ' + x.seat + ' (' + x.why + ') ended at ' + x.risk_end + ' ' + x.danger_end + ' and keeps ' + x.held + ', the hunt stood at ' + risk + ' ' + step + ' (the save before: ' + saved + ')'); }
     if (x.record !== x.held_report) problems.push('DZ-10 ' + name + ': seat ' + x.seat + '\'s deepest step held is recorded as ' + x.record + ', its hunt held ' + x.held_report);
   };
-  /* the whole four ends on its stamina 230 s in, after a fall back in the window that ends it */
-  const END = 230, A = { held: four(760), seq: [at(180), at(END)] };
+  /* the whole four ends on its stamina 240 s in, after a fall back in the window that ends it (no Talents learned: with a Level 60 hero's own it never falls) */
+  const END = 240, A = { held: four(760), talents: false, seq: [at(180), at(END)] };
   const open = await play('fire', A);
-  /* The hero in front wears a sword and a shield and no armor, and the one whose hunt is viewed carries no shield, so another stands in front of it: since each
-     weapon type has its own abilities (2026-12-23) a four in steel lives through this, or loses the viewed hero, whose page then has no hunt to settle. It
-     falls back 110 s in and dies 135 s in. */
-  const BARE = { weapon: GEAR.weapon, shield: GEAR.shield }, { shield: _none, ...NO_SHIELD } = GEAR;
-  const LEAVE = 200, DIES = { risk: 'bold', held: four(770), gear: (i) => (i === 0 ? NO_SHIELD : i === 1 ? BARE : GEAR), seq: [at(100), at(250)] };
+  /* No armor on anyone and no Talents learned: with a Level 60 hero's own nobody falls back or dies here (2026-12-24, the new Talents and the heavier plate
+     beside a shield). It falls back 100 s and 117 s in, and the first hero, whose hunt is viewed, dies 224 s in, inside the last window. */
+  const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
+  const LEAVE = 225, DIES = { risk: 'bold', held: four(770), talents: false, gear: (i) => OURS[i], seq: [at(90), at(250)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });
     const last = (a.seats[0].falls || []).at(-1);
     if (!open.w || !last || last.to !== open.w.danger || !(last.at > ANCHOR + 180e3 && last.at < ANCHOR + END * 1000)) problems.push('DZ-10 CONTROL ' + name + ': the last fall ' + JSON.stringify(last) + ' is not one in the last window down to ' + (open.w && open.w.danger));
     for (const x of a.seats) { if (x.why !== 'stamina') problems.push('DZ-10 CONTROL ' + name + ': seat ' + x.seat + ' ended ' + x.why); kept(name + ', a fall right before the end', x, open.w.risk, open.w.danger, a.steps.at(-2)); }
-    /* seat 3 leaves alone between two falls of one window */
-    const b = await play(which, { ...A, entered: leaves(3, LEAVE) });
+    /* seat 3 leaves alone between two falls of one window (a longer one: the three who stay fall later) */
+    const b = await play(which, { ...A, seq: [at(180), at(420)], entered: leaves(3, LEAVE) });
     const x = b.seats[3], before = (b.seats[0].falls || []).filter((f) => f.at < ANCHOR + LEAVE * 1000).at(-1);
     if (x.why !== 'left' || b.seats.slice(0, 3).some((s) => s.why)) problems.push('DZ-10 CONTROL ' + name + ': seat 3 was to leave alone, the four ended ' + JSON.stringify(b.seats.map((s) => s.why)));
     else {

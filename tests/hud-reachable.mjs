@@ -445,7 +445,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       const said = new Set();   // where a card, whole or folded, stands with Chat on screen
       const ended = (env) => { stamped(env); env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
       /* ...and a Chat the player sized wide at its home (QA pass 16 keeps Chat in its home column in a hunt, so only a sized one reaches into the bar's row from the left: the strip starts past it) */
-      for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', partyOf4]]) {
+      for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', partyOf4],
+        /* the bar leaves town with its hunt now and Chat's hunt home is the right side, so the strip meets Chat from the left only where a player put it: a wide one at the left, the card open */
+        ['in a hunt, Chat put at the left', (env) => { partyOf4(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [600, 280] }, winPlace: { at: 1, to: { chat: [20, 80] } }, coach: { min: false, seen: null } }); }]]) {
         const { ctx, page } = await open(prep, { width: 1280, height: 720 });
         await wait(page, () => document.querySelector('.hb-bar') && document.querySelector('.ht-bar'));
         if (tag.startsWith('in town')) { if (await wait(page, () => document.querySelector('[data-hs-win="away"] [data-hs-act="away-ok"]'))) await page.click('[data-hs-win="away"] [data-hs-act="away-ok"]'); await wait(page, () => !document.querySelector('[data-hs-win="away"]'), null, 4000); }
@@ -1060,8 +1062,8 @@ const MUTANTS = [
   /* two walls keep the away line out of the alerts beside the card: no line stands while the card does, and the away line is never one
      (each alone is proved in confirm-press CP-AWAY), so this real-page mutant takes both down */
   ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];\n  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away')", '  const all = ctx.alerts ? ctx.alerts.list()'],
-  ['the summary opens over the away card (HR-12)', 'src/shell/last-stand.js', "if (wm.isOpen('away')) return;", ''],
-  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session); }', 'try { r = { ok: true }; }'],
+  ['the summary stays under the away card (HR-12)', 'src/shell/windows/away.js', "if (at === 'away' && ctx.wm.isOpen('hunt-summary') && top && list.some(", 'if (false && list.some('],
+  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId)); }', 'try { r = { ok: true }; }'],
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    else if (open && !up) { dismissAll(ctx, at !== \'away\'); at = \'away\'; }\n', '    else if (open && !up) { at = \'away\'; }\n'],
   ['the card\'s one press is gone on a phone (HR-13)', 'src/styles/summary.css', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; display: none; }'],

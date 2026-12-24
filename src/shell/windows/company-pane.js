@@ -35,6 +35,7 @@ import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
 import { deeper, limitHtml, limitNow, limitStep, pastTop, patchLimit } from './depth-limit.js';
 import { asksFirst } from '../armed-ask.js';
 import { planAskOf } from '../go-ask.js';
+import { trainsNow } from '../training-words.js';
 
 /** The stance's plain word (Careful, Steady, Bold). */
 export const stanceName = (id) => t('hunts.stance_' + id);
@@ -70,7 +71,7 @@ export function patchStance(det, ctx, o) {
      the top bar says Steady), never the plan's; the plan shows on the note as "from next hunt" */
   /* ...and a leader home while its own heroes hunt on (newcomer audit 2026-12-11 #3): the party's open hunt is what plays now (`o.out`) */
   /* ...and a member home while its party hunts here (played 2026-12-23: a friend's party on Bold, and Steady was lit over Rejoin Party): `o.back`, with no Risk
-     lit where only another account's heroes hunt on, since the server does not say theirs */
+     lit where the server says none. A friend's hunt says its Risk alone (1911-party-hunt-risk.sql), so the depth under it is this hero's own held one */
   const theirs = o.out && o.out.playing && o.out.playing.hunt === o.hunt ? o.out.playing : null;
   const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : theirs;
   const risk = live ? live.risk : o.back ? null : plan;
@@ -99,8 +100,8 @@ export function patchStance(det, ctx, o) {
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   patchLimit(det, ctx, { hunt: o.hunt, risk, live, follower: o.follower, pending: o.pending, saving: o.saving });
-  const held = d ? live ? depthNow(live) : depthOf(o.hunt, d.held[o.hunt]) : null;
-  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
+  const now = !!live && Number.isInteger(live.step), held = d ? now ? depthNow(live) : depthOf(o.hunt, d.held[o.hunt]) : null;
+  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(now ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
 }
 
 /** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero or its party (`out`: party-home.js
@@ -141,7 +142,7 @@ export function patchPlan(det, ctx, o) {
      set its state, pressed; what the press does is its tooltip: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
   text(b.querySelector('span'), here ? t('hunts.plan_is') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
   text(b.querySelector('small'), '');
-  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : uiIron(ctx.doc) ? 'hunts.ir_plan_tip' : 'hunts.plan_tip'));
+  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : trainsNow(cs) ? 'hunts.plan_train_tip' : uiIron(ctx.doc) ? 'hunts.ir_plan_tip' : 'hunts.plan_tip'));
   prop(b, 'disabled', !co || o.pending);
 }
 
@@ -188,7 +189,7 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
     const undo = co.planHunt === hunt;
     if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) { repaint(); return true; }
     runIntent(sc, repaint, () => setHeroPlan(ctx.account, cs, undo ? null : hunt), t('heroes.sending'),
-      () => (undo ? t('hunts.plan_undone') : t(uiIron(ctx.doc) ? 'hunts.ir_plan_saved' : 'hunts.plan_saved', { ground: huntName(hunt) })), cs);
+      () => (undo ? t('hunts.plan_undone') : t(trainsNow(cs) ? 'hunts.plan_train_saved' : uiIron(ctx.doc) ? 'hunts.ir_plan_saved' : 'hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;
   }
   if (action === 'stance') {

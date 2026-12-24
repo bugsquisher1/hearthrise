@@ -49,6 +49,7 @@ import { imbueRows, convertMult } from '../imbue.js';
 import { elementOn } from './targeting.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { isHero, isMonster } from './sides.js';
+import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
@@ -179,12 +180,12 @@ export function mealPct(type, magnitude) {
 }
 
 /** THE GEAR PART BY ARMOR WEIGHT (data/amount.js defenseSplit): { armorPm, wardPm }, each piece's item Level plus its weight's split in
-    steps (heavy more armor and less ward, light the reverse, medium and a piece with no weight neither), x its slot's weight, thousandths.
+    steps (heavy more armor and less ward, more again beside a shield, light the reverse, medium and a piece with no weight neither), x its slot's weight, thousandths.
     ADDITIVE, so a heavy piece is the same steps of armor at item Level 30 and 3,000 (a share of the item Level would grow with it). */
 export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
-  const weapon = at('weapon');
+  const weapon = at('weapon'), tank = disciplineOf(wornRoleKey(eq, items)) === 'shield';
   const carried = weapon && weapon.twoHanded === true ? GEAR_STEPS.twoHand : null;
   let armorPm = 0, wardPm = 0;
   for (const slot of Object.keys(W)) {
@@ -195,7 +196,7 @@ export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) 
     /* (Temper on steps and a piece's rarity, src/core/temper-steps.js and gear-level.js: item Levels on what the slot wears, as in the gear part) */
     const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot) + (wornRarity === false ? 0 : plusLevelsOn(eq, items, wornRarity, slot));
     const cut = armorCutSteps(it);
-    armorPm += w * (il + (split ? split.armorSteps : 0) + cut);
+    armorPm += w * (il + (split ? (tank && split.shieldArmorSteps) || split.armorSteps : 0) + cut);
     wardPm += w * (il + (split ? split.wardSteps : 0) + cut);
   }
   return { armorPm, wardPm };

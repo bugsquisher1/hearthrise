@@ -17,7 +17,6 @@ import { BAG_TEXT } from './bag.js';
 import { BAR_TEXT } from './bar.js';
 import { COACH_TEXT } from './coach.js';
 import { CONTROLS_TEXT } from './controls.js';
-import { CRIERS_TEXT } from './criers.js';
 import { DEATH_TEXT } from './death.js';
 import { EVENTS_TEXT } from './events.js';
 import { FACTIONS_TEXT } from './factions.js';
@@ -63,7 +62,6 @@ export const TEXT = Object.freeze({
   bar: BAR_TEXT,
   coach: COACH_TEXT,
   controls: CONTROLS_TEXT,
-  criers: CRIERS_TEXT,
   death: DEATH_TEXT,
   events: EVENTS_TEXT,
   factions: FACTIONS_TEXT,

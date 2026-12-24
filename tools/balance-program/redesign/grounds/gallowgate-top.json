@@ -328,7 +328,7 @@
     }
    },
    "abs": {
-    "level": 161.3,
+    "level": 161,
     "depth": 19
    },
    "sustain": {
@@ -339,7 +339,7 @@
    }
   }
  },
- "wallS": 183,
+ "wallS": 51,
  "candidate": "top-free",
  "worn": [
   "anvil_studs",

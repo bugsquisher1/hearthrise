@@ -45,11 +45,14 @@
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
 import { readFileSync } from 'node:fs';
+import { IRONHUD as PT } from '../src/data/text/pt-BR/ironhud.js';
+import { IRONHUD as PL } from '../src/data/text/pl-PL/ironhud.js';
 
 const DIR = 'src/shell/windows/action-iron/';
 const WIN = '.hs-win[data-hs-win="configure-action"]:not(.is-leaving) ', C = '.cfa ';
 const SIZES = [[1366, 768], [1911, 936]], LOW = [[1366, 603], [1280, 555]];   // LOW: small laptops, 1366x641 and 1280x593, less the 38 px a real ground's name takes from the window in a hunt (played 2026-12-23)
 const x = (name, more = '') => C + '[data-x="' + name + '"]' + more;
+const COST = { en: ['Mana Cost', 'Cooldown'], 'pt-BR': [PT.mana_cost, PT.cooldown], 'pl-PL': [PL.mana_cost, PL.cooldown] };   // the facts an ability has in view at every size
 const pick = (id) => x('pick', '[data-id="' + id + '"]');
 const slot = (i) => x('slot', '[data-slot="' + i + '"]');
 const foot = (name) => C + '.cfa-foot [data-x="' + name + '"]';
@@ -84,10 +87,12 @@ const LOOK = () => {
   const list = root.querySelector('.cfa-list').getBoundingClientRect(), low = innerHeight < 700, facts = root.querySelector('.cfa-facts'), three = root.querySelectorAll('.cfa-line[data-cond]').length > 2;
   /* the lines of the facts that stand whole before any scroll */
   const lines = [...facts.querySelectorAll('.ik-row')].filter(vis), told = lines.filter((e) => e.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1).length;
+  /* the sentence that says what an ability does, whole, and the names of the facts in view under it (COST has those that must be there); an action with no sentence has four */
+  const says = facts.querySelector('.cfa-says'), seen = says && [says.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1, ...lines.slice(0, told).map((e) => e.querySelector('span').textContent)];
   /* the pick stands in the list under its heading, whatever is written below it */
   const on = root.querySelector('.cfa-list .is-on'), head = on && on.closest('.cfa-run') && on.closest('.cfa-run').querySelector('.cfa-head'), o = on && on.getBoundingClientRect(), top = Math.max(list.top, head && vis(head) ? head.getBoundingClientRect().bottom : 0);
   const lost = !!on && Math.min(o.bottom, list.bottom) - Math.max(o.top, top) < 24;
-  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
+  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, seen, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? !!says || told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
     out: all.filter((e) => !e.closest(rolls) && !inside(e)).map((e) => (e.innerText || e.className || e.name || '').slice(0, 24)), scrolls: Math.max(root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth) };
 };
 
@@ -132,7 +137,8 @@ async function looks(open, shot, fails) {
       const v = await page.evaluate(LOOK);
       await shot(page, 'configure-action-' + (name + '-' + what).replace(/[^\w]+/g, '-'));
       first = first || v.size;
-      if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
+      const costs = !v.seen || (v.seen[0] && COST[lang || 'en'].every((k) => v.seen.includes(k)));   // Mana Cost and Cooldown, by name
+      if (!costs || v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
     };
     await look('an empty slot');
     await page.click(pick('gash')); await look('an ability with runes');
@@ -170,20 +176,20 @@ const strip = scene('AC-2', () => L.kits(), async (page, s, must) => {
   must((await lines(page)).length === 1, 'the first slot\'s change is gone', await lines(page));
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s);
-  must(b.length === 1 && b[0][0].conditions.length === 1 && b[0][1].conditions.length === 2 && !await page.locator(WIN).count(), 'one Save does not send both and close', [b.length, b[0] && b[0].slice(0, 2)]);
+  must(b.length === 1 && b[0][0].conditions.length === 1 && b[0][1].conditions.length === 3 && !await page.locator(WIN).count(), 'one Save does not send both and close', [b.length, b[0] && b[0].slice(0, 2)]);
   /* the whole bar goes with it, unharmed */
   must(b.length === 1 && b[0].filter(Boolean).map((w) => w.action.id).join() === 'rend,red_harvest,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice', 'the saved bar', b[0] && b[0].filter(Boolean).map((w) => w.action.id));
 });
 
-/* T165: with Mend's slot open, food took Mend's place, and the strip had moved on to Food */
+/* T165: with an ability's slot open (Mend's then, Red Harvest's since 2026-12-23), food took its place, and the strip had moved on to Food */
 const adds = scene('AC-2', () => (e) => { L.kits()(e); e.inventory.cooked_shrimp = 40; }, async (page, s, must) => {
   const lit = () => page.evaluate(() => [...document.querySelectorAll('.cfa-slot.is-on')].map((e) => e.getAttribute('data-slot') + ':' + e.getAttribute('data-grp') + ':' + e.getAttribute('aria-label')).join());
   const say = () => one(page, C + '.cfa-say'), take = async (tab, id) => { await press(page, x('tab', '[data-tab="' + tab + '"]')); await press(page, pick(id)); };
   await press(page, slot(1)); await press(page, x('tab', '[data-tab="food"]'));
-  must(await lit() === '1:support_healing:Mend, Priority 2', 'a look at another list leaves the slot', await lit());
+  must(await lit() === '1:attack:Red Harvest, Priority 2', 'a look at another list leaves the slot', await lit());
   await press(page, pick('cooked_trout'));
   must(await lit() === '2:food:Cooked Trout, Priority 1' && !(await say()), 'food the bar holds does not open its own slot, or changes something', [await lit(), await say()]);
-  await take('spells', 'mend'); await take('food', 'cooked_shrimp');
+  await take('spells', 'red_harvest'); await take('food', 'cooked_shrimp');
   must(await lit() === '6:food:Cooked Shrimp, Priority 5' && await say() === 'Unsaved Changes' && (await lines(page)).length === 1, 'food picked from an ability\'s slot does not take a free one, with its own condition', [await lit(), await lines(page)]);
   must((await facts(page)).name === 'Cooked Shrimp', 'the list moved under the pointer: the facts are another row\'s', await facts(page));
   /* food for food is the slot's own change */
@@ -193,7 +199,7 @@ const adds = scene('AC-2', () => (e) => { L.kits()(e); e.inventory.cooked_shrimp
   must(await lit() === '7:attack:Gash, Priority 3', 'an ability picked from a food\'s slot does not take a free one', await lit());
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s);
-  must(b.length === 1 && b[0].map((w) => (w ? w.action.id : '')).join().replace(/,+$/, '') === 'rend,mend,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice,cooked_shrimp,gash', 'the saved bar lost an action', b[0] && b[0].map((w) => w && w.action.id));
+  must(b.length === 1 && b[0].map((w) => (w ? w.action.id : '')).join().replace(/,+$/, '') === 'rend,red_harvest,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice,cooked_shrimp,gash', 'the saved bar lost an action', b[0] && b[0].map((w) => w && w.action.id));
 }, LOW[1]);
 
 const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
@@ -353,14 +359,14 @@ const hostedLow = scene('AC-9', () => withRunes(L.kitsInHunt()), async (page, s,
 const refused = scene('AC-10', () => L.kits(), async (page, s, must) => {
   await press(page, slot(1)); await press(page, x('add')); await press(page, x('slot', '.is-plus')); await press(page, x('tab', '[data-tab="food"]'));
   const fine = s.answer.hr_action_set_options;
-  s.answer.hr_action_set_options = () => ({ ok: false, error: 'bad_condition', slot: 1, condition: 1 });
+  s.answer.hr_action_set_options = () => ({ ok: false, error: 'bad_condition', slot: 1, condition: 2 });
   const out = await page.evaluate(() => { document.querySelector('.cfa-foot [data-x="save"]').click(); return [...document.querySelectorAll('.cfa button, .cfa select, .cfa input')].filter((e) => !e.disabled).map((e) => e.className); });
   must(!out.length, 'while a save is out these still work', out.slice(0, 6));
   await settle(page, 500);
   const say = await one(page, C + '.cfa-say'), lit = await page.evaluate(() => document.querySelector('.cfa-slot.is-on')?.getAttribute('data-slot') + ' ' + document.querySelector('.cfa-name b').textContent);
-  must(lit === '1 Mend', 'the refused slot is not the one open', lit);
+  must(lit === '1 Red Harvest', 'the refused slot is not the one open', lit);
   must(!!say && !/_/.test(say) && await page.evaluate(() => document.querySelector('.cfa-say').classList.contains('is-bad')), 'a refusal says', say);
-  must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '1', 'the refused condition is not marked', await lines(page));
+  must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '2', 'the refused condition is not marked', await lines(page));
   must((await lines(page)).length === 3, 'the refusal drops the change', await lines(page));
   s.answer.hr_action_set_options = fine;
   await press(page, foot('save')); await settle(page, 500);
@@ -440,14 +446,14 @@ const settles = scene('AC-14', () => L.kits(), async (page, s, must) => {
   await press(page, foot('cancel')); await settle(page);
   must(!await stands() && !bars(s).length, 'Discard leaves it open or sends', [await stands(), bars(s).length]);
   await again(); await press(page, slot(1));
-  must((await lines(page)).length === 1 && !(await say()), 'a discarded change is still there', [await lines(page), await say()]);
+  must((await lines(page)).length === 2 && !(await say()), 'a discarded change is still there', [await lines(page), await say()]);
   /* the server's bar moves under the window: Rend gets a condition elsewhere */
   await press(page, x('add'));
   s.env.hunt_settings.slots[0].conditions = [{ metric: 'self_mana_pct', op: 'gte', value: 40 }];
   await pushEnvelope(page, s);
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s)[0] || [];
-  must(bars(s).length === 1 && b[1].conditions.length === 2 && b[0].conditions.length === 1, 'a save undoes what the server changed meanwhile', b.slice(0, 2));
+  must(bars(s).length === 1 && b[1].conditions.length === 3 && b[0].conditions.length === 1, 'a save undoes what the server changed meanwhile', b.slice(0, 2));
 });
 
 /* the shell measures the window again every second or two (window-fit.js), and whatever is scrolled in it stays where it stands */
@@ -506,7 +512,8 @@ const MUTANTS = [
   ['AC-1 the conditions take the room of the foot', 'src/styles/iron-action.css', '.cfa-list { flex: 1; min-height: 0;', '.cfa-list { flex: none; height: 330px;'],
   ['AC-1 Leave Hunt stands beside five tiers', 'src/styles/iron-action.css', '.cfa-out { display: flex;', '.cfa-out { width: 420px; display: flex;'],
   ['AC-1 the window grows with what it shows', 'src/styles/iron-action.css', '[data-hs-win="configure-action"] { height: 552px; }', '[data-hs-win="configure-action"] { height: auto; }'],
-  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 400px) {', '@container cfa (max-height: 40px) {'],
+  ['AC-1 the mana and the cooldown stand below the other facts', 'src/shell/windows/action-iron/facts.js', "  return (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',", "  return row('configure.targets', targetsOf(r)) + effectRows(k) + statusRows(r, k.version) + (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',"],
+  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 450px) {', '@container cfa (max-height: 40px) {'],
   ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
   ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],
   ['AC-1 five parts share the line by the old widths', 'src/styles/iron-action.css', '.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px);', '.is-five > .cfa-sel { flex: 1 1 84px;'],

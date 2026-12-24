@@ -1,12 +1,13 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/bag-relief.js — ROOM IN A NEARLY FULL BAG, ON THE HUNT SUMMARY.
+// src/shell/bag-relief.js — THE BAG'S MATERIALS TO STORAGE, AND ROOM IN A NEARLY FULL BAG, ON THE HUNT SUMMARY AND THE TASKS LIST.
 //
 // The live game, 2026-12-23: hunts had begun to end on a full bag, and none of 37 heroes had ever bought a bag space (3,000 gp for 20, their
 // accounts holding 500,000 gp and more), nor knew that Storage takes the 30 to 44 hunting parts and materials each full bag held. Both presses
-// stood in the Storage window, Expand under its Details. The card (./back-in-town.js townSteps) now offers both once a bag stands at the server's
-// near-full line (session/item-sections.js bagRoomOf, 80 of 100):
+// stood in the Storage window, Expand under its Details. The card (./back-in-town.js townSteps) offers materials
+// whenever a bag holds some (Tyler 2026-12-23: a faster way to deposit), and the space from the server's near-full line (session/item-sections.js bagRoomOf, 80 of 100):
 //   materials   Storage's own "Deposit all materials" (storage-model.js materialsToStore), less every stack the loot plan speaks for: Sell and
 //               Deposit have their own rows and Keep stays in the bag
+//               With room left the row waits (`later`): Hunt again keeps the gold press
 //   room        the bag's next rung at the server's price (hr_bag_expand_view), ONE `unlock_buy` a hero, asked once at its price like Bless.
 //               Once bought it is Done on this card: a second rung is Storage's to sell
 // Pure but for `reliefIntent`. Every count and price is the server's, and the server judges both presses.
@@ -29,13 +30,13 @@ export function reliefSteps(o) {
   const near = !!(o.near && o.near.near), at = near ? t('summary.room_used', { used: whole(o.near.used), cap: whole(o.near.cap) }) : '';
   const plans = o.rules ? o.rules.loot : {};
   /* never before the plans and the locks are read: a stack the player keeps in the bag is not known to be one until then */
-  const ids = near && o.rules ? new Set(materialsToStore(o.bag.filter((r) => !plans[r.id]), o.bank || null, o.depot || null, o.rules.locked).ids) : new Set();
+  const ids = o.rules ? new Set(materialsToStore(o.bag.filter((r) => !plans[r.id]), o.bank || null, o.depot || null, o.rules.locked).ids) : new Set();
   const lines = o.bag.filter((r) => ids.has(r.id)).map((r) => ({ item: r.id, qty: r.qty }));
   const next = near && !o.did.has('room') && o.grow ? o.grow.next : null;
   const buys = !!next && Number.isSafeInteger(o.purse) && next.gold <= o.purse;
   return [
     { id: 'materials', count: lines.length, title: t('summary.mats_n', { count: lines.length }), words: lines.length ? t('summary.mats_words', { count: lines.length, names: listWords(lines.map((l) => itemName(l.item)), 3) }) : '',
-      verb: t('controls.deposit'), icon: lines.length ? lines[0].item : null, lines },
+      verb: t('controls.deposit'), icon: lines.length ? lines[0].item : null, lines, later: !near },
     { id: 'room', count: buys ? 1 : 0, title: buys ? t('summary.room_one', { n: whole(next.adds), price: gold(next.gold) }) : '', words: buys ? at : '',
       verb: t('controls.expand'), icon: null, glyph: 'navInventory', cost: buys ? next.gold : 0, adds: buys ? next.adds : 0, offer: buys ? next.offer : null,
       used: buys ? o.near.used : 0, cap: buys ? o.near.cap : 0, purse: o.purse },

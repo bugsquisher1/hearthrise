@@ -29,7 +29,8 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { castOf, sharePct, hitPct, basicPct } from '../cast-facts.js';
-import { factsOf, actionName, nextCastName, rowNeed, thornPct, tickPct, lastCast } from '../action-facts.js';
+import { abilitySub, hintHtml, saysHtml, statusRows } from '../ability-says.js';
+import { actionName, nextCastName, rowNeed, thornPct, tickPct, lastCast } from '../action-facts.js';
 import { actionIconHtml, runeWords, skillName } from './bits.js';
 import { line, statusRow, leftRow, whenRows, unmetOf, waitRows, lockRows, missingRows } from './iron-waits.js';
 
@@ -217,7 +218,7 @@ export const loadoutName = (name) => { const m = /^Preset (\d+)$/.exec(name); re
     ../windows/hunt-prep/loadout-bar.js); `store`: the shop's rows for the rune it spends, or null to leave the rune out. */
 export function slotNumbers(k, live, store) {
   const mana = live ? live.mana : k.mana, cdMs = live ? live.cdMs : k.row.cdMs;
-  return landsRow(k, live) + effectRows(k) + IK.row(t('ironhud.mana_cost'), mana > 0 ? whole(mana) : t('ironhud.none')) + IK.row(t('ironhud.cooldown'), secsWord(cdMs))
+  return landsRow(k, live) + effectRows(k) + statusRows(k.row, k.version) + IK.row(t('ironhud.cooldown'), secsWord(cdMs)) + IK.row(t('ironhud.mana_cost'), mana > 0 ? whole(mana) : t('ironhud.none'))
     + (store ? runeRows(k, store) : '') + (k.row.ammo > 0 ? IK.row(t('ironhud.ammo_used'), whole(k.row.ammo)) : '');
 }
 
@@ -251,11 +252,9 @@ function stateRows(v) {
 export function slotTipHtml(v) {
   const { sl, st, why, cast: k, live } = v;
   if (!k) return IK.tip({ name: actionName(sl.action) }, statusRow(statusWords(st), TONE[st.k]) + (why ? line(why.text) : ''));
-  const f = factsOf(sl.action, v.facts), extra = f.effect.filter((x) => !f.numbers.includes(x));
   const mana = live ? live.mana : k.mana;
-  const p = (words) => (words ? '<p>' + esc(words) + '</p>' : '');
-  const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + p(f.type) + extra.map(p).join('')
-    + slotNumbers(k, live, st.k === 'miss' || st.k === 'lock' ? null : v.store);
+  const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + saysHtml(sl.action.id)
+    + slotNumbers(k, live, st.k === 'miss' || st.k === 'lock' ? null : v.store) + hintHtml(sl.action.id);
   const foot = v.rank === null || st.k === 'lock' ? '' : IK.row(t('ironhud.priority'), String(v.rank)) + (partyOnly(k.row, v.role) ? IK.row(t('ironhud.party_only'), t('ironhud.yes')) : '') + whenRows(sl);
-  return IK.tip({ icon: ABILITY_ART.includes(sl.action.id) ? ABILITY_DIR + sl.action.id + '.png' : null, name: actionName(sl.action), sub: t('ironhud.ability', { skill: skillName(k.skill) }) }, body, foot);
+  return IK.tip({ icon: ABILITY_ART.includes(sl.action.id) ? ABILITY_DIR + sl.action.id + '.png' : null, name: actionName(sl.action), sub: abilitySub(sl.action.id) }, body, foot);
 }

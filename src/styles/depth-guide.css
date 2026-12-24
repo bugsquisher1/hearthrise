@@ -28,7 +28,7 @@
 :root[data-ui="iron"] .dg canvas { display: block; image-rendering: pixelated; }
 :root[data-ui="iron"] .dg-scene.is-cut { object-fit: cover; object-position: right top; outline: var(--m-ap) solid var(--k-void); outline-offset: calc(-1 * var(--m-ap)); }
 :root[data-ui="iron"] .dg-book > canvas { position: absolute; left: 0; top: 0; }
-:root[data-ui="iron"] .dg-leaf { position: absolute; bottom: calc(13 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; }
+:root[data-ui="iron"] .dg-leaf { position: absolute; bottom: calc(13 * var(--m-ap)); overflow: hidden auto; }
 
 /* what is written */
 :root[data-ui="iron"] .dg-h { display: flex; justify-content: space-between; align-items: baseline; gap: calc(5 * var(--m-ap)); margin: .6em 0 .3em; border-bottom: var(--m-ap) solid var(--k-map-ink); font-weight: 700; line-height: 1.3; font-family: var(--f-label); letter-spacing: .08em; text-transform: none; color: var(--k-map-wax); }

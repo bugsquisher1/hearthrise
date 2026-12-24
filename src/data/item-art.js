@@ -339,7 +339,7 @@ export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
 
 /* THE ABILITY ICONS: 32x32 pixel tiles, one per ability, under assets/icons-bundle/pixel/abilities/<id>.png
    (ported from the hunt sim's set, the same 32 px grid as the items; Rend, Protective Ward, Frost Slam,
-   Shelter, Stagger, Parry, Gash, Turning Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last forty-four, each weapon's own of 2026-12-23, by
+   Shelter, Stagger, Parry, Gash, Sweeping Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last forty-four, each weapon's own of 2026-12-23, by
    tools/world-art/weapon-ability-tiles.py). A new ability with no tile is a tests/pixel-icons.mjs finding. */
 export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
 export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_strike', 'stagger', 'rend', 'hunters_mark', 'flame_volley', 'precision_shot',

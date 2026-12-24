@@ -25,6 +25,8 @@
 //   TI-7  the switch off, and any phone: the Roads in today's window style, with none of the new interface's files asked for, the points and the
 //         question the same, and Learn one ask
 //   TI-8  no weapon in hand still opens a map, and a new hero opens on a Talent it can learn
+//   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
+//         Road's name and price in Portuguese and Polish; on a phone the first question's presses stay beside the Road list, in three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-23 | The Talents window in both looks - the server's numbers, one ask a press, whole at both sizes and in three languages
 // ci-run: node tests/talents-iron.mjs
@@ -219,7 +221,7 @@ async function checks(overrides, shots, opts) {
       await q.ctx.close();
     }
     if (runs('TI-9')) {
-      const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, MID) });
+      const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, AT22) });
       if (!up || !(await opened(page))) fails.push('TI-9 CONTROL: the window did not open');
       else {
         const ends = await page.evaluate((w) => { const e = [...document.querySelectorAll(w + '[data-ic-tip]')].map((n, i) => [i, n.getBoundingClientRect()]).filter(([, r]) => r.width && r.height && r.top > 150 && r.bottom < 850).sort((a, b) => a[1].left - b[1].left); return e.length > 1 ? [e[0][0], e[e.length - 1][0]] : []; }, W);
@@ -348,6 +350,22 @@ async function checks(overrides, shots, opts) {
         if (own.p_id !== null || own.p_weapon !== 'sword' || own.p_build !== null || own.p_hearth !== null) fails.push('TI-5 Save Current Build sent ' + JSON.stringify(own).slice(0, 300));
       }
       await ctx.close();
+      /* a build the hero has outgrown says its price and why, before the press; a finished one and a new one do not */
+      const far = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Old Oak', used: false, learned: true, unspent: 14 }), kept({ id: 3, name: 'Long Night', learned: true, unspent: 3 })];
+      const p = await start({ mutateEnv: hero(56, talentsAt(56, 'sword', [MID], { active: 1, builds: 3, made: { sword: 3 }, reset: { available: true, price: 5000, free: null, paid_today: 0, level: 56 } })), answer: { hr_talent_builds: () => ({ ok: true, builds: structuredClone(far) }) } });
+      if (!p.up || !(await opened(p.page))) fails.push('TI-5 CONTROL: the window did not open at Level 56');
+      else {
+        await press(p.page, pop('saved'), 900);
+        const line = (n) => said(p.page, '.itl-pop [data-build="' + n + '"]'), old = await line(2), fine = await line(3);
+        await press(p.page, act('tl-build', '[data-build="2"]'));
+        const why = await said(p.page, '.itl-pop');
+        await shot(p.page, 'talents-iron-outgrown');
+        if (!/5,000/.test(old) || !/14 Points Unspent/i.test(old) || !/costs the same as a Talent Reset/.test(why)) fails.push('TI-5 an outgrown build reads ' + old + ' | ' + why.slice(0, 400));
+        if (!/Free/.test(fine) || /Unspent/i.test(fine)) fails.push('TI-5 a finished build reads ' + fine);
+        await press(p.page, act('tl-build', '[data-build="3"]'));
+        if (/costs the same/.test(await said(p.page, '.itl-pop'))) fails.push('TI-5 a finished build says it costs a Reset');
+      }
+      await p.ctx.close();
       /* a list the server won't give says why, never that there is none */
       const r = await start({ mutateEnv: hero(22, { ...AT22, active: 1, builds: 2 }), answer: { hr_talent_builds: () => ({ ok: false, error: 'rate_limited' }) } });
       if (!r.up || !(await opened(r.page))) fails.push('TI-5 CONTROL: the window did not open for the refused list');
@@ -400,6 +418,63 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('TI-7 console errors with ' + what + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('TI-10')) {
+      const build = (id) => ({ id, name: 'Long Night ' + id, weapon: 'sword', used: true, active: id === 1, build: stored(FULL), hearth: FULL.hearth });
+      const PANEL = (w) => {
+        const box = (e) => e.getBoundingClientRect(), root = document.querySelector(w + '.itl'), over = root.querySelector('.itl-over-foot'), a = box(root), b = box(over), last = [...over.querySelectorAll('button')].filter((e) => e.closest('.itl-act'));
+        over.scrollTop = 0;
+        return { up: Math.round(a.top - box(over.querySelector('h3')).top), down: Math.round(b.bottom - a.bottom), hid: last.filter((e) => box(e).bottom > b.bottom + 1 || box(e).bottom > a.bottom + 1).map((e) => e.textContent), n: last.length, wide: over.scrollWidth - over.clientWidth };
+      };
+      await Promise.all([[1366, 768, {}], [1366, 641, {}], [1366, 768, { asks: true, refunded: 21, weapons: {}, hearth: {} }]].map(async ([width, height, more]) => {
+        const { ctx, page, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(64, { ...AT64, builds: 6, active: 1, ...more }, { town: false }), shippedFonts: true }), where = ' in a hunt at ' + width + 'x' + height;
+        s.answer = { hr_talent_builds: () => ({ ok: true, builds: [1, 2, 3, 4, 5, 6].map(build) }) };
+        if (!up || !(await opened(page))) fails.push('TI-10 CONTROL: the window did not open' + where);
+        else for (const id of more.asks ? ['refunded'] : ['auto', 'saved']) {
+          await page.waitForTimeout(400);
+          if (id !== 'refunded') await press(page, pop(id), 900);
+          if (id === 'saved') await press(page, act('tl-build', '[data-build="2"]'));
+          await shot(page, 'talents-iron-hunt-' + height + '-' + id);
+          const p = await page.evaluate(PANEL, W).catch((e) => ({ why: String(e).slice(0, 120) }));
+          if (p.why || p.up > 0 || p.down > 0 || p.hid.length || !p.n || p.wide > 1) fails.push('TI-10 the ' + id + ' panel is cut' + where + ': ' + JSON.stringify(p));
+        }
+        await ctx.close();
+      }));
+      /* the foot, with every Road's name and each price a reset has */
+      await Promise.all(LANGS.map(async (lang) => {
+        const { ctx, page, up } = await start({ lang, mutateEnv: hero(64, { ...AT64, auto: true, reset: { available: true, price: 0, free: 'first', paid_today: 0, level: 64 } }), shippedFonts: true });
+        if (!up || !(await opened(page))) fails.push('TI-10 CONTROL: the window did not open in ' + lang);
+        else {
+          await page.waitForTimeout(400);
+          await shot(page, 'talents-iron-foot-' + lang);
+          const r = await page.evaluate(async (w) => {
+            const S = await import('/src/data/roads.js'), { roadOf } = await import('/src/shell/windows/talents/reading.js'), { t } = await import('/src/render/player-text.js'), foot = document.querySelector(w + '.itl-foot'), name = foot.querySelector('.itl-auto > b'), price = foot.querySelector('.itl-price'), out = [];
+            if (!name || !price) return ['no name or no price'];
+            for (const road of S.ROADS) for (const words of [t('roads.first_free'), t('roads.daily_free'), t('roads.free_until', { level: 40 })]) {
+              name.textContent = roadOf(road.id).n; price.textContent = words;
+              const end = Math.max(...[...foot.children].map((e) => e.getBoundingClientRect().right)), by = Math.round(end - foot.getBoundingClientRect().right);
+              if (by > 0) out.push(name.textContent + ', ' + words + ': ' + by + ' px');
+            }
+            return out;
+          }, W);
+          if (r.length) fails.push('TI-10 the foot is too wide in ' + lang + ' for ' + r.length + ' of its rows: ' + r.slice(0, 3).join(' · '));
+        }
+        await ctx.close();
+      }));
+      await Promise.all(LANGS.map(async (lang) => {
+        const { ctx, page, up } = await start({ lang, viewport: { width: 667, height: 375 }, before: iron(lang), mutateEnv: hero(22, { ...AT22, asks: true }), shippedFonts: true });
+        if (up) for (const q of ['.hs-launchers [data-hs-open="character"]', '[data-hs-win="character"] .hw-tab[data-tab="talents"]:not([hidden])']) {
+          await wait(page, (x) => { const b = document.querySelector(x); return !!b && b.offsetParent !== null; }, q, 5000);
+          await page.evaluate((x) => { const b = document.querySelector(x); if (b) b.click(); }, q);
+        }
+        await wait(page, (w) => !!document.querySelector(w + '.rw-acts > .hh-tool'), W, 6000);
+        await page.waitForTimeout(400);
+        await shot(page, 'talents-phone-asks-' + lang);
+        const r = await page.evaluate((w) => { const box = (e) => e.getBoundingClientRect(), side = document.querySelector(w + '.rw-side'), l = [...document.querySelectorAll(w + '.rw-acts > .hh-tool')];
+          return side && l.length > 1 ? l.filter((e) => box(e).left < box(side).left - 1 || box(e).right > box(side).right + 1 || box(e).height < 39.5 || e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent + ' ' + Math.round(box(side).left - box(e).left) + ' px out, ' + Math.round(box(e).height) + ' high') : ['no question']; }, W);
+        if (r.length) fails.push('TI-10 on a phone in ' + lang + ' the first question\'s presses: ' + r.join(' · '));
+        await ctx.close();
+      }));
+    }
     if (runs('TI-8')) {
       const { ctx, page, errors, up } = await start({ mutateEnv: hero(6, talentsAt(6, null), { weapon: null }) });
       if (!up || !(await opened(page))) fails.push('TI-8 with no weapon in hand the map does not open');
@@ -430,11 +505,16 @@ const MUTANTS = [
   ['TI-5 the planner learns as it plans', DIR + 'presses.js', 'onward(sc, p); repaint(); return; }', 'onward(sc, p); repaint(); }'],
   ['TI-5 the learned build is saved as a planned one', DIR + 'presses.js', 'saveBuild(who, cs, { weapon: v.weapon })', 'saveBuild(who, cs, { weapon: v.weapon, build: v.own })'],
   ['TI-5 a build past the hero\'s Level can be used', DIR + 'pops.js', "needs > v.now ? 'level' : ", ''],
+  ['TI-5 an outgrown build does not say why it costs', DIR + 'pops.js', 'if (at && !at.active && behind(at, s))', 'if (false)'],
   ['TI-5 a list that can\'t be read says nothing', DIR + 'pops.js', "sc.buildsWhy || t('roads.saved_loading')", "t('roads.saved_loading')"],
   ['TI-6 the arrows do nothing', DIR + 'iron.js', 'const to = toward(sc, v, ...ARROWS[ev.key]);', 'const to = null;'],
   ['TI-6 Escape closes the window under the panel', DIR + 'iron.js', 'if (!sc.pop && !sc.plan) return false;', 'return false;'],
   ['TI-7 the new window is drawn for everyone', 'src/shell/windows/talents.js', '(uiIron(doc) ? ironDoor : mapDoor)', 'ironDoor'],
   ['TI-7 a hero never asked is not asked', DIR + 'index.js', '  askOnce(v, sc);\n', ''],
+  ['TI-10 a panel over the foot runs off the top', 'src/styles/iron-talents.css', 'max-height: calc(100% - 44px); overflow: hidden auto; }', '}'],
+  ['TI-10 a panel\'s presses scroll away', 'src/styles/iron-talents.css', '.itl-over-foot .itl-act { position: sticky; bottom: 0;', '.itl-over-foot .itl-act {'],
+  ['TI-10 the foot is too wide in Portuguese', 'src/styles/iron-talents.css', '.itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }', '.itl-foot > .hh-tool { }'],
+  ['TI-10 a phone\'s presses hang over the Road list', 'src/styles/roads.css', '.rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0;', '.rw .rw-acts > .hh-tool { flex: none;'],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 

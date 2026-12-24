@@ -321,7 +321,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
     /* the switch off keeps the open card's cross (play-through 2026-12-22); ?ui=iron hides it (iron play-test P2-7: Got It and the dash, iron.css) */
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')

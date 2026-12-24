@@ -26,6 +26,6 @@ what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 161.3 (depth 19)  free 111  spell 878  food 11  taken 19.51 pm/s
+  base:steady       abs 161 (depth 19)  free 111  spell 878  food 11  taken 19.51 pm/s
 
-wall 183 s
+wall 51 s

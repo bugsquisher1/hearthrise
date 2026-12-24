@@ -461,7 +461,7 @@ export function statLines(id) {
     no stat, so where the two differ the step in item Level is said first (./iron-stats.js levelSwap). */
 export function compare(id, worn, hero, p = {}) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
-  const out = levelSwap(id, worn, p);
+  const out = /** @type {any[]} */ (levelSwap(id, worn, p));
   for (const [k, label, kind] of STATS) {
     /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */

@@ -249,15 +249,26 @@ function pieceHistory(h) {
   return Object.prototype.hasOwnProperty.call(lines, h.what) ? lines[h.what]() : name;
 }
 
-/** History's line for one row, in the design's words. */
-export function historyWords(h, now) {
+/** What sold in the days the server gave, and at what price: one price where every sale had the same, else the lowest to `top`. */
+export function soldWords(days, top) {
+  const low = Math.min(...days.map((d) => Number(d.low) || 0));
+  const many = { count: days.length, sold: whole(days.reduce((n, d) => n + (Number(d.qty) || 0), 0)), days: whole(days.length) };
+  return low === top ? t('market.sold_on_days_at_each', { ...many, each: whole(top) }) : t('market.sold_on_days_from_to_each', { ...many, math: whole(low), top: whole(top) });
+}
+
+/** History's line for one row, in the design's words; `rare` names what a Wanted for any Rare of a kind asked for (it has no item). */
+export function historyWords(h, now, rare = '') {
   const when = ageWords(h.at, now);
   if (h.piece) return { line: pieceHistory(h), when };
-  const n = whole(h.qty) + ' ' + itemNameFor(h.item, h.qty);
+  /* a Wanted taken down or run out gives back the gold it held; no goods moved */
+  if (h.isWanted && h.what === 'returned') return { line: t('shop.news_want_back', { qty: whole(h.qty), item: rare || itemNameFor(h.item, h.qty), gold: whole(h.gold) }), when };
+  if (h.isWanted && h.what === 'cancelled') return { line: t('market.want_canceled', { gold: goldWords(h.gold) }), when };
+  const n = rare || whole(h.qty) + ' ' + itemNameFor(h.item, h.qty);
   const lines = {
     sold: t('market.sold_for_received', { n, each: goldWords((h.each || 0) * h.qty), gold: goldWords(h.gold) }),
     bought: t('market.bought_for', { n, math: goldWords(Math.abs(h.gold)) }),
     listed: t('market.listed_at_each_fee', { n, each: whole(h.each || 0), math: goldWords(Math.abs(h.gold)) }),
+    wanted: t('market.want_posted', { n, held: goldWords(Math.abs(h.gold) - (h.fee || 0)), fee: goldWords(h.fee || 0) }),
     cancelled: t('market.canceled_returned_to_storage', { n }),
     returned: t('market.unsold_returned_to_storage', { n }),
     declined: t('shop.offer_history_declined', { what: n }),

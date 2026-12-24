@@ -40,7 +40,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml } from './bits.js';
 import { hubHtml, patchHub, spendable } from './vitals-hub.js';
 import { staminaBuyHtml, patchStaminaBuy, actStaminaBuy } from './stamina-buy.js';
-import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin } from '../bar-draft.js';
+import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin, settingsInHunt } from '../bar-draft.js';
 import { actionName, carried, hoverLines, conflictsOf, lastCast, noteCast } from '../action-facts.js';
 import { whyFacts, slotWhy } from '../slot-waits.js';
 import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
@@ -208,7 +208,7 @@ function factsNow(cs) {
 
 /* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). */
 function tipHtml(i, ctx) {
-  const set = settingsOf(ctx.character);
+  const set = settingsInHunt(ctx.character);
   const s = set && set.slots[i];
   if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));

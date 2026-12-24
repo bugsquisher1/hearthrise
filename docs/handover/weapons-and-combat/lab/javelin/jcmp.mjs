@@ -1,0 +1,3 @@
+import fs from 'node:fs';const B={};for(const f of process.argv.slice(2))for(const l of fs.readFileSync(f,'utf8').trim().split('\n')){const r=JSON.parse(l);const [g,c]=r.id.split('|');const [a,b]=c.split('+');((B[g+' '+b]??={})[a]??=[]).push(r);}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+for(const k in B){const base=B[k].tank;let s=k.padEnd(26);for(const a in B[k]){const R=B[k][a].filter(r=>!r.err);if(!R.length){s+=a+' ERR ';continue;}s+=' '+a+' '+(base&&a!=='tank'?((avg(R.map(r=>r.xp))/avg(base.map(r=>r.xp))-1)*100).toFixed(1)+'%':Math.round(avg(R.map(r=>r.xp))/1000)+'k')+' @'+avg(R.map(r=>r.held)).toFixed(0)+(avg(R.map(r=>r.ended))?' ended'+avg(R.map(r=>r.ended)):'')+' ('+R[0].extra.map(e=>Math.round(e.taken/1000)).join('/')+')';}console.log(s);}

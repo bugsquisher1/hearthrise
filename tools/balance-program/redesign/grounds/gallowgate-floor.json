@@ -325,8 +325,8 @@
     }
    },
    "abs": {
-    "level": 149.5,
-    "depth": 7
+    "level": 148.5,
+    "depth": 6
    },
    "sustain": {
     "freePm": 145,
@@ -336,7 +336,7 @@
    }
   }
  },
- "wallS": 162,
+ "wallS": 53,
  "candidate": "top-free",
  "worn": [
   "cobalt_belt",

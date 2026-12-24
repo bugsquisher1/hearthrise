@@ -82,6 +82,9 @@ async function pure(base) {
     const q = C.carryQuote({ slot: 'weapon', tier: 0, traits: [{ id: a, rank }] }, { slot: 'weapon', tier: 4, traits: [], itemLevel: il });
     if (!q.ok || q.traits[0].rank !== want || q.gained !== want - rank) out.push('TS-5 rank ' + rank + ' onto item Level ' + il + ' lands at ' + JSON.stringify(q.traits) + ', want rank ' + want);
   }
+  /* a Trait that adds nothing past rank I (gear-steps.js traitSizes `top`) is carried, and paid for, at rank I */
+  const flat = C.carryQuote({ slot: 'boots', tier: 0, traits: [{ id: 'cracked_ore', rank: 1 }] }, { slot: 'boots', tier: 4, traits: [], itemLevel: 160 });
+  if (!flat.ok || flat.traits[0].rank !== 1 || flat.gained !== 0) out.push('TS-5 Cracked Ore onto item Level 160 is ' + JSON.stringify(flat));
   const q2 = C.carryQuote({ slot: 'weapon', tier: 3, traits: [{ id: a, rank: 3 }, { id: b, rank: 3 }] }, { slot: 'weapon', tier: 3, traits: [], itemLevel: 80 });
   const parts2 = Object.values(q2.parts || {}).reduce((x, y) => x + y, 0);
   if (!q2.ok || q2.steps !== 20 || parts2 !== 10 || q2.fee !== feeOf(20)) out.push('TS-5 a Very Rare\'s two rank 3 Traits quote ' + JSON.stringify(q2) + ', want both, 10 parts, ' + (20 * pm / 1000) + ' h');
@@ -134,8 +137,9 @@ const MUTANTS = [
   ['a Very Rare carries one Trait', 'src/core/carry-over.js', '  for (const tr of traits) {', '  for (const tr of traits.slice(0, 1)) {'],
   ['the carry fee ignores its dial', 'src/core/carry-over.js', 'Math.ceil((s * CARRY.hoursPerStepPm * wage(', 'Math.ceil((s * 500 * wage('],
   ['the carry fee ignores the new base\'s Level', 'src/core/carry-over.js', 'wage(Math.max(1, Math.floor(Number(itemLevel) || 1)))', 'wage(60)'],
-  ['a carried Trait never grows', 'src/core/carry-over.js', 'Math.max(was, rankHeldAt(t.itemLevel))', 'was'],
-  ['a carry lowers a rank', 'src/core/carry-over.js', 'Math.max(was, rankHeldAt(t.itemLevel))', 'rankHeldAt(t.itemLevel)'],
+  ['a carried Trait never grows', 'src/core/carry-over.js', 'Math.max(was, Math.min(rankHeldAt(t.itemLevel), traitSizeOf(row).top || GEAR_STEPS.traitSteps.length))', 'was'],
+  ['a carry lowers a rank', 'src/core/carry-over.js', 'Math.max(was, Math.min(rankHeldAt(t.itemLevel), traitSizeOf(row).top || GEAR_STEPS.traitSteps.length))', 'rankHeldAt(t.itemLevel)'],
+  ['a Trait at its most is charged for more ranks', 'src/core/carry-over.js', 'traitSizeOf(row).top || GEAR_STEPS', 'GEAR_STEPS'],
   ['a rank gained costs no gold', 'src/core/carry-over.js', ' + raiseFee(gained, t.itemLevel)', ''],
   ['the parts ignore rank', 'src/core/carry-over.js', 'CARRY.partsBase + rank;', 'CARRY.partsBase + 1;'],
   ['a rank takes the kit of the band below', 'src/core/trades.js', "export const temperKitAt = (itemLevel) => faceOf('temper_kit', bandOf(itemLevel));", "export const temperKitAt = (itemLevel) => faceOf('temper_kit', Math.max(0, bandOf(itemLevel) - 1));"],

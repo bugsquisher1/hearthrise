@@ -202,6 +202,12 @@ async function jobsRules(base) {
     const l3 = TS.workDayLeftAt(working, t0 + mid), l9 = TS.workDayLeftAt(working, t0 + Math.min(9 * H, 86400000 - (t0 % 86400000) - 1));
     const idle = TS.workDayLeftAt(at({ work_day: wd, state: { active_kind: 'hunt', accrued_to: now } }), t0 + mid);
     if (l3 !== 10 * H - mid || l9 < 6 * H || idle !== 10 * H) fails.push('AW-J1 B-06 the work day left reads ' + JSON.stringify({ l3, l9, idle, mid }));
+    /* past the server's midnight with no answer since, the day is new: the base day whole, less what a job over midnight spent of it; no block bought yesterday counts */
+    const eve = Math.floor(t0 / 86400000) * 86400000 + 86400000, late = { ...wd, cap_ms: 12 * H, today_ms: 9 * H, left_ms: 3 * H, used_ms: 9 * H, extra_ms: 2 * H };
+    const rest = TS.workDayAt(at({ work_day: late, state: { active_kind: 'idle', accrued_to: now } }), eve + H);
+    const long = { ...job, started_at: new Date(eve - H).toISOString(), ends_at: new Date(eve + 5 * H).toISOString() };
+    const over = TS.workDayAt(at({ work_day: late, state: { active_kind: 'gather', active_id: 'chop_normal', accrued_to: long.started_at }, trade_jobs: { trades: {}, job: long } }), eve + 2 * H);
+    if (JSON.stringify([rest, over]) !== JSON.stringify([{ capMs: 10 * H, leftMs: 10 * H }, { capMs: 10 * H, leftMs: 8 * H }])) fails.push('AW-J1 the work day past midnight reads ' + JSON.stringify([rest, over]));
   }
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);

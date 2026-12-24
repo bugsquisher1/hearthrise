@@ -135,6 +135,9 @@ export const HUNTS_TEXT = Object.freeze({
      and waited for it to start */
   plan_saved: 'Next hunt: {ground}. Press Continue to start it.',
   ir_plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
+  /* ...set while the hero trains */
+  plan_train_saved: 'Next hunt: {ground}. Stop training, then start it.',
+  plan_train_tip: 'Sets the next hunt. Stop training, then start it.',
   plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',
@@ -240,6 +243,8 @@ export const HUNTS_TEXT = Object.freeze({
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party.',
   telling: 'Notifying party…',
+  /* a Start on Bold with a friend seated: the friend is told first, and the hunt goes when the seconds are up (1912-party-told-before-bold.sql) */
+  told_wait: 'Party notified. Hunt starts in {n}s.',
   party_warned: 'Party notified. Press again to enter.',
   /* the same under the new interface (?ui=iron): the press already reads Enter Anyway */
   party_warned_iron: 'Party notified.',
@@ -247,6 +252,8 @@ export const HUNTS_TEXT = Object.freeze({
   party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go.',
+  /* a friend's running hunt, before a hero joins it or goes back to it (go-ask.js boldJoin) */
+  join_bold: 'This hunt is on Bold. Heroes can die.',
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
   bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* the purse at the Gold Reserve, which the store never spends (src/shell/hunt-go.js reserveWords): under Needs Attention, and asked before a hunt a supply is already out for */

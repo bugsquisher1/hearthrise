@@ -81,7 +81,7 @@ const TANK_BAR = [SLOT.frost_slam, SLOT.shelter, ab('challenge'), ab('power_stri
 /* One door: the tank (and a Healer on its role's defaults, `heroes` 2), what the chain holds after it. */
 async function door(db, which, heroes, edgeRoot) {
   const refusedBars = [];
-  const run = await prepare({ heroes, windows: WINDOWS, windowMs: WINDOW_MS, hunt: WARRENS, door: which, db, level: 38, anchorMs: ANCHOR, gear: (i) => GEAR[i], edgeRoot,
+  const run = await prepare({ heroes, windows: WINDOWS, windowMs: WINDOW_MS, hunt: WARRENS, door: which, still: true, db, level: 38, anchorMs: ANCHOR, gear: (i) => GEAR[i], edgeRoot,
     beforeEnter: async ({ db: d, uids, asUser, one: ask, idem }) => {
       await asUser(uids[0]);
       const r = await ask(d, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ slots: TANK_BAR }), idem()]);

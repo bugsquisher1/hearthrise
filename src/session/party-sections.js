@@ -119,12 +119,16 @@ export function partyMembershipOf(cs) {
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): its leader's line "If one comes home", the same on every seat (true: all come
        home; false: the rest hunt on); null when the server did not say (the switch stays off). */
     leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,
+    /* ...and its answer when a hero dies or fills its bag (1913-party-fall-together.sql), read the same way */
+    fallTogether: typeof p.fall_together === 'boolean' ? p.fall_together : null,
     /* who this party has asked and not heard from (names, oldest first); null when the server did not say */
     invited: Array.isArray(p.invited) ? p.invited.slice(0, 8).filter((n) => typeof n === 'string' && n.trim()).map(name) : null,
     /* ...the same ones by id: `can`, whether this account may take the invitation back (1706-party-invite-cancel.sql); none from an older server */
     asked: Array.isArray(p.invites) ? p.invites.slice(0, 8).filter((i) => isObj(i) && UUID.test(String(i.id)) && typeof i.name === 'string' && i.name.trim())
       .map((i) => ({ id: i.id, name: name(i.name), can: i.can === true })) : [],
     anyHunting: seats.some((s) => s.hunting),
+    /* the Risk that hunt plays now, sent to a member who is not in it (1911-party-hunt-risk.sql); null with nobody out, off the scale, or not said */
+    huntRisk: seats.some((s) => s.hunting) && STANCE_IDS.includes(p.hunt_risk) ? p.hunt_risk : null,
     /* a seat the server holds away: the display reads the party again until it comes back or its keep runs out (town-poll.js settleAwaySeat) */
     anyAway: seats.some((s) => s.away),
     full: max !== null && seats.length >= max,
@@ -174,7 +178,9 @@ export function invitesOf(cs) {
     out.push({ id: i.id, hunt: typeof i.hunt === 'string' && HUNT.test(i.hunt) ? i.hunt : null, from: name(i.from),
       /* 1651-party-people-names.sql: share, the seats a Join would give this account now; can, the slots of its heroes free to come; bar, why nobody can. Each null: not said */
       share: Number.isInteger(i.share) && i.share >= 0 ? Math.min(i.share, 4) : null, can: Array.isArray(i.can) ? i.can.slice(0, 8).filter((n) => Number.isInteger(n) && n >= 0 && n <= 5) : null,
-      bar: i.bar === 'party_full' || i.bar === 'party_hunting' ? i.bar : null });
+      bar: i.bar === 'party_full' || i.bar === 'party_hunting' ? i.bar : null,
+      /* the Risk its running hunt plays (1911-party-hunt-risk.sql); null in town, off the scale, or not said */
+      risk: STANCE_IDS.includes(i.risk) ? i.risk : null });
   }
   return out;
 }

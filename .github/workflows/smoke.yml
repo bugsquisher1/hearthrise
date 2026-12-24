@@ -2490,6 +2490,12 @@ jobs:
         run: |
           node tests/open-ground-flinches.mjs
           node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      # tests/outage-watch.mjs
+      - name: The hourly outside check pages when the site, the sign-in server or the database is shut
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/outage-watch.mjs
+          node tools/mutant-gate.mjs node tests/outage-watch.mjs --mutate
       # tests/own-party-split.mjs
       - name: Own heroes hunting one ground apart - said once, one press makes them a party, a close is kept
         if: ${{ !cancelled() }}
@@ -4436,6 +4442,12 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-iron.mjs
+      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boss-iron.mjs
+          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
       # tests/chest-iron.mjs
       - name: Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
         if: ${{ !cancelled() }}
@@ -5173,6 +5185,12 @@ jobs:
         run: |
           node tests/party-storage-draw.mjs
           node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
+      # tests/shared-supplies.mjs
+      - name: Shared supplies - a hunt's leftovers go to Storage and a running hunt picks up food it left without, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shared-supplies.mjs
+          node tools/mutant-gate.mjs node tests/shared-supplies.mjs --mutate
       # tests/signature-drop.mjs
       - name: Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
@@ -8209,6 +8227,12 @@ jobs:
         run: |
           node tests/release-rollback.mjs
           node tools/mutant-gate.mjs node tests/release-rollback.mjs --selftest
+      # tests/step-back.mjs
+      - name: Step back - a release that drops tables is undone whole, and play since it stays
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/step-back.mjs
+          node tools/mutant-gate.mjs node tests/step-back.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-23 ── THE AUTH LOCK, SPLIT OUT OF in-page 2026-10-31. release/v0.2.77 (run
@@ -8607,7 +8631,7 @@ jobs:
           node tests/market-race.mjs
           node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
       # tests/party-close-race.mjs
-      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing (PostgreSQL 17)
+      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing, a join behind a hunt ending (PostgreSQL 17)
         if: ${{ !cancelled() }}
         run: |
           node tests/party-close-race.mjs

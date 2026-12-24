@@ -1,7 +1,7 @@
 /* LOW SUPPLY: which bar supplies a hunting hero has run out of, as the alert centre (src/shell/alerts.js) says them. Pure: reads only the
    character's sections, writes nothing. Split from alerts.js (client-module-size). */
 import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
-import { settingsOf } from '../session/hunt-sections.js';
+import { settingsInHunt } from './bar-draft.js';
 import { carriedOf } from '../session/item-sections.js';
 
 /* Which kind a consume slot's ONE item is ('food' | 'drink'; null = neither). */
@@ -12,7 +12,7 @@ export function lowItems(cs, hero) {
   /* What the hero carries now: a hunt's supplies are in its hunt bag, not the bag (carriedOf). */
   const bag = carriedOf(cs);
   if (!bag) return [];
-  const s = settingsOf(cs);
+  const s = settingsInHunt(cs);
   /* The store pays per use unless the hero opted into "own stock, end the hunt": running out is no event. */
   const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';
   /* A drink restores mana: a hero the server gives no mana pool never needs one. */

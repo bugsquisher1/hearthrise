@@ -100,7 +100,7 @@ const EVIDENCE = [];
 async function door(db, which, o = {}) {
   const windowMs = which === 'viewed' ? 30000 : 90000;
   const windows = SPAN_MS / windowMs - 1;
-  const run = await prepare({ heroes: 4, windows, windowMs, hunt: GROUND, door: which, db, level: 60, anchorMs: ANCHOR, gear: o.leech ? helmedOf : gearOf,
+  const run = await prepare({ heroes: 4, windows, windowMs, hunt: GROUND, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: o.leech ? helmedOf : gearOf,
     edgeRoot: o.edgeRoot, beforeEnter: fixture(o) });
   if (o.enterOnly) return { run, db, users: run.users };
   if (o.afterEnter) await o.afterEnter(run);

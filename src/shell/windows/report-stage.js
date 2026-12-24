@@ -55,7 +55,10 @@ import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf, lootKept } from './report-side.js';
 import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf } from './report-find.js';
+import { actGear } from './report-gear.js';
 import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
+import { wentFirst } from '../hunt-times.js';
+import { END_WORDS } from './party-iron.js';
 export { historyOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
 import { heldCard } from '../launcher-coach.js';
@@ -193,14 +196,17 @@ const WORDS = Object.freeze({ dealt: 'ironhud.dealt', healed: 'ironhud.healed', 
 export const leadOf = (cs, card) => { const r = (roleOf(cs) || {}).id, k = r === 'tank' ? 'taken' : r === 'healer' ? 'healed' : 'dealt'; return card && Number.isInteger(card[k]) ? k : null; };
 const rate = (n, ms) => whole(Math.round(n * 1000 / ms));
 /* what the hunt gave one hero, from its own card: the skills it raised, what a death took, its damage or healing a second */
-export function huntFacts(cs, card) {
+export function huntFacts(cs, card, cards = []) {
   if (!card) return [];
+  /* a hero that went home before the rest, or that they went home for, says why and after how long (owner 2026-12-23: one of four hunted on alone all night) */
+  const first = wentFirst(card, cards), gone = first && END_WORDS[first.why] ? fact(t(END_WORDS[first.why]), shortTime(first.ms)) : null;
   /* a climb's: the floor (room) it reached, then what it paid */
   if (card.spot !== undefined) return [Number.isInteger(card.spot) ? fact(t(card.room ? 'early.re_room' : 'early.re_floor'), whole(card.spot)) : null, Number.isFinite(card.xp) ? fact(t('summary.rr_xp'), whole(card.xp)) : null,
     netOf(card) !== null ? fact(t('summary.rr_gold'), gold(netOf(card))) : null, ...(card.ups || []).slice(0, 2).map(([sk, from, to]) => fact(skillWord(sk), t('summary.rr_from_to', { from, to })))].filter(Boolean);
   const k = leadOf(cs, card);
   if (k) {
     const lost = deathsOf(cs, card).reduce((n, d) => n + d.xp, 0), heals = k === 'healed', out = (card.ups || []).slice(0, 2).map(([sk, from, to]) => fact(skillWord(sk), t('summary.rr_from_to', { from, to })));
+    if (gone) out.unshift(gone);
     if (lost > 0) out.push(fact(t('summary.rp_xp_lost'), '−' + whole(lost), 'is-loss'));
     if (card.ms > 0) out.push(heals ? fact(t('glossary.word_hps'), rate(card.healed, card.ms)) : fact(t('glossary.word_dps'), rate(card.dealt, card.ms)));
     const other = k === 'dealt' ? 'taken' : 'dealt';
@@ -208,7 +214,7 @@ export function huntFacts(cs, card) {
     return out.slice(0, 4);
   }
   const lost = deathsOf(cs, card).reduce((n, d) => n + d.xp, 0), net = netOf(card);
-  return [net !== null ? fact(t('summary.rr_gold'), gold(net)) : null, lost > 0 ? fact(t('summary.rp_xp_lost'), '−' + whole(lost), 'is-loss') : null,
+  return [gone, net !== null ? fact(t('summary.rr_gold'), gold(net)) : null, lost > 0 ? fact(t('summary.rp_xp_lost'), '−' + whole(lost), 'is-loss') : null,
     ...(card.ups || []).map(([sk, from, to]) => fact(skillWord(sk), t('summary.rr_from_to', { from, to })))].filter(Boolean).slice(0, 4);
 }
 /* what the picked piece changes for one hero, as Item Details reads it: the numbers its role fights with, then the Traits it can use, gained and lost */
@@ -411,7 +417,10 @@ function patchGear(li, ctx, o, p, v, max) {
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
-  const all = coming ? [] : swapFacts(o, p, row); const cut = all.length > max ? max - 1 : all.length;
+  const all = coming ? [] : swapFacts(o, p, row);
+  /* a low window has room for three: the Item Level gives way first, or the report grew 10 px at that hero and every square moved (EI-23) */
+  if (row && row.levels && all.length > (lowOf(ctx) ? Math.min(max, LINES[0] - 1) : max)) all.shift();
+  const cut = all.length > max ? max - 1 : all.length;
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
   const more = li.querySelector('.rr-more');
   prop(more, 'hidden', cut === all.length); text(more, cut < all.length ? t('summary.rp_more', { count: all.length - cut }) : '');
@@ -434,7 +443,7 @@ function patchResult(li, ctx, o, cards, newest) {
   prop(share, 'hidden', !(sum > 0)); text(share, sum > 0 ? t('summary.rp_share', { pct: Math.round(card[k] * 100 / sum) }) : '');
   attr(li.querySelector('.rr-res'), 'title', k && seen ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
     .map(([w, n]) => t(w) + '  ' + (w === 'summary.rr_gold' ? gold(n) : whole(n))).join('\n') : null);
-  factRows(li.querySelector('dl'), ctx.doc, seen ? huntFacts(o, card) : []);
+  factRows(li.querySelector('dl'), ctx.doc, seen ? huntFacts(o, card, [...cards.values()]) : []);
   prop(li.querySelector('.rr-more'), 'hidden', true);
 }
 
@@ -452,7 +461,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
   if (action === 'rare-loot') { pick(() => pickFind(st, target.getAttribute('data-it'))); return true; }
-  if (actSide(ctx, foot, action, repaint)) return true;
+  if (actSide(ctx, foot, action, repaint) || actGear(ctx, action, foot, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
   if (action === 'rare-auto') {
     const sec = piecesOf(cs), waits = unopenedOf(cs).map((p) => p.id);

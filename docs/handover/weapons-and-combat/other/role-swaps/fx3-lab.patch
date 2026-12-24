@@ -1,0 +1,235 @@
+diff --git a/src/core/combat-sim.js b/src/core/combat-sim.js
+index c1898a98a..baaccb7a2 100644
+--- a/src/core/combat-sim.js
++++ b/src/core/combat-sim.js
+@@ -164,7 +164,7 @@ function syncUnit(u, m, roles, atMs, roundPm) {
+   /* THE GEAR PART and THE SKILL PART (src/core/hunt/danger.js powerPm: the power step, read on the Danger scale only), the same: never persisted. */
+   u.gearPm = pipeOf(snap, 'gearPm'); u.skillGapPm = pipeOf(snap, 'skillGapPm');
+   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
+-  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
++  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); { const LT = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}').tank; if (LT && m.hero && m.hero.role === 'tank') u.blowBp = Math.round(u.blowBp * LT / 1000); } /* LAB ONLY, never merge: the Sword and Shield's own blow */ u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
+   if (snap.ammoSt) u.ammoSt = snap.ammoSt; else if (u.ammoSt) delete u.ammoSt;
+   if (snap.temperPm) u.temperPm = snap.temperPm; else if (u.temperPm) delete u.temperPm;   // (the ammo's steps and Temper's part, off the scale)
+   if (roundPm > 0) u.roundPm = roundPm; else if (u.roundPm) delete u.roundPm;   // a Tavern round's (roundPmAt), never persisted, absent with none
+diff --git a/src/core/hunt/abilities.js b/src/core/hunt/abilities.js
+index 68f5f9af8..d4cdc508b 100644
+--- a/src/core/hunt/abilities.js
++++ b/src/core/hunt/abilities.js
+@@ -615,7 +615,7 @@ function effect(inst, u, row, t, sc, v) {
+     /* AN ALLY row lands on its target, and with more targets (fx.extra, Twin Ward) on the next the row's own rule takes; a shell with pieces
+        through heal-rules.js landShell (its per-target output, a heal of it) */
+     case 'ally':
+-      if (heals(row)) { for (const o of allyTargets(inst, u, row, t)) healOne(u, o, amount(o).heal, sc, sg, row, piped, cast); break; }
++      if (heals(row)) { for (const o of allyTargets(inst, u, row, t)) { healOne(u, o, amount(o).heal, sc, sg, row, piped, cast); labKindle(inst, sc, u, row, o); } break; }
+       if (fx) { for (const o of allyTargets(inst, u, row, t)) landShell(u, o, amount(o).shield, sc, row, cast); break; }
+       to = t;
+       offerShield(sc, u, t, amount().shield);
+@@ -627,7 +627,7 @@ function effect(inst, u, row, t, sc, v) {
+       for (const a of partyOf(inst, u, row)) {
+         if (!(a === u || dist2(a, u) <= row.radius * row.radius)) continue;
+         to = a;
+-        if (heals(row)) { healOne(u, a, amount().heal, sc, sg, row, piped, cast); continue; }
++        if (heals(row)) { healOne(u, a, amount().heal, sc, sg, row, piped, cast); labKindle(inst, sc, u, row, a); continue; }
+         if (fx) { landShell(u, a, amount().shield, sc, row, cast); continue; }
+         offerShield(sc, u, a, amount().shield);
+       }
+@@ -856,3 +856,16 @@ export function castAbilities(inst, sc) {
+     if (pick) fire(inst, u, pick, sc);
+   }
+ }
++
++/* LAB ONLY (outside view, never merge): LAB.kindle = permille more damage a hero deals for 6 s after a Staff ability heals it (the Emboldened row at
++   that strength); LAB.kindleParty = the whole party gets it on any Staff heal. */
++const LABK = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}');
++function labKindle(inst, sc, u, row, t) {
++  if (!LABK.kindle || !Array.isArray(row.disciplines) || !row.disciplines.includes('restoration')) return;
++  const st = statusRow('emboldened');
++  const list = LABK.kindleParty ? inst.world.units.filter((o) => o.alive === true && isHero(o)) : [t];
++  for (const o of list) {
++    if (applyStatus(inst, o, st, { u: u.id, maxHit: 1, runeTier: 1 }, sc) === null) continue;
++    for (const x of o.statuses) if (x.s === st.id && x.src === u.id && x.left === st.durationMs) x.pw = LABK.kindle * 10;
++  }
++}
+diff --git a/src/core/hunt/amount.js b/src/core/hunt/amount.js
+index f3b61a2d3..4181ee4e3 100644
+--- a/src/core/hunt/amount.js
++++ b/src/core/hunt/amount.js
+@@ -293,6 +293,7 @@ export function blowAmount(inst, c) {
+   /* a mark on the target and a slow on the source: each a held conditional step (27 section 2.1) */
+   /* (a status that lowers what a unit takes or deals is a whole cost the other way: a hero's guard, Weakened) */
+   if (c.markPm) cond += held(stepsOf(Math.max(1, 1000 + c.markPm) / 1000));
++  if (c.sickPm > 0 && LAB_AM.sickSteps) cond += Math.min(LAB_AM.sickSteps, stepsOf(1 + c.sickPm / 1000));   // LAB ONLY, never merge: Sickness with its own cap
+   if (c.dealerPm) cond += held(stepsOf(Math.max(1, 1000 + c.dealerPm) / 1000));
+   if (c.slowPm > 0) cond -= held(stepsOf(1 + c.slowPm / 1000));
+   const steps = gap + cond;
+@@ -337,3 +338,5 @@ export function supplyOn(inst, u, stat, n) {
+   const L0 = refLevelOf(inst.ground), L = lvOf(u);
+   return Math.max(1, Math.round(stat === 'mana' ? (n * refMana(L)) / refMana(L0) : (n * refHealth(L)) / refHealth(L0)));
+ }
++
++const LAB_AM = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}');   // LAB ONLY, never merge
+diff --git a/src/core/hunt/damage.js b/src/core/hunt/damage.js
+index 9179bde27..18fa636fa 100644
+--- a/src/core/hunt/damage.js
++++ b/src/core/hunt/damage.js
+@@ -209,7 +209,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
+   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
+   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
+   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null,
+-    answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0,
++    answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, sickPm: ability && ability.sickPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0,
+     critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
+ }
+ /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
+@@ -265,7 +265,9 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
+      markUntil, and a target under a status that moves what it takes (status-effects.js takenPm: Green Sickness +, a hero's guard -)
+      that much more or less, added together and folded into the one multiplier hurt applies (`ability.mult`). A DEALER under a status
+      that moves what it deals (dealtPm: Weakened -, a boon +) moves it after, its own factor (never under 1 permille). */
+-  const markPm = (Number.isInteger(target.markPm) && target.markPm > 0 && target.markUntil > sc.atMs ? target.markPm : 0) + takenPmOf(target, inst);
++  /* LAB ONLY (outside view, never merge): with LAB.sickSteps a monster's Sickness is its own held bonus beside the mark, not one sum with it */
++  const labSick = LAB_DMG.sickSteps && isMonster(target) ? Math.max(0, takenPmOf(target, inst)) : 0;
++  const markPm = (Number.isInteger(target.markPm) && target.markPm > 0 && target.markUntil > sc.atMs ? target.markPm : 0) + takenPmOf(target, inst) - labSick;
+   const dealtPm = source ? effectPm(source, 'dealtPm') : 0;
+   const base = ability && Number.isInteger(ability.mult) ? ability.mult : 1000;
+   let mult = markPm ? Math.floor((base * Math.max(1, 1000 + markPm)) / 1000) : base;
+@@ -273,7 +275,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
+   const before = target.hp;
+   const shieldBy = Number.isInteger(target.shield) && target.shield > 0 ? target.shieldBy : undefined;
+   /* ON THE SCALE a mark and a dealer's status are conditional steps (src/core/hunt/amount.js), never a multiplier */
+-  const tag = piped ? (markPm || dealtPm ? Object.assign({}, ability, { markPm, dealerPm: dealtPm }) : ability)
++  const tag = piped ? (markPm || dealtPm || labSick ? Object.assign({}, ability, { markPm, dealerPm: dealtPm, ...(labSick ? { sickPm: labSick } : {}) }) : ability)
+     : markPm || dealtPm ? Object.assign({}, ability, { mult }) : ability;
+   /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[] }} */
+   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
+@@ -601,3 +603,5 @@ function pickShot(inst, u, h, t, sc) {
+   if (!got && wornShort) h.hs.goldOut = true;
+   return got;
+ }
++
++const LAB_DMG = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}');   // LAB ONLY, never merge
+diff --git a/src/core/hunt/danger.js b/src/core/hunt/danger.js
+index 8e49a76cc..28ed7279a 100644
+--- a/src/core/hunt/danger.js
++++ b/src/core/hunt/danger.js
+@@ -49,9 +49,12 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+ const clampStep = (s) => Math.max(0, Math.min(DANGER.stepMax, Number.isInteger(s) ? s : 0));
+ /* THE TOP OF THE GROUND (lane/r10-more-grounds; 12-targets.md 3.2): no step past its band's topStep (DANGER_GROUNDS), so the climb stops at
+    depth 20 on every stance and a start held from before plays there; a ground with no row is held only by the scale's stepMax. */
++/* LAB ONLY (outside view, never merge): LAB.deep = steps past the ground's top that may be climbed and paid; LAB.deepAll = on every stance, else Bold only */
++const LAB = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}');
++const LABD = Number.isInteger(LAB.deep) ? LAB.deep : 0;
+ const stepOn = (ground, s) => {
+   const row = groundRow(ground);
+-  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax, clampStep(s));
++  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep + LABD : DANGER.stepMax, clampStep(s));
+ };
+ 
+ /** True when this world plays the Danger scale (its plan named a stance). The server freezes a stance only on a ground of
+@@ -222,7 +225,8 @@ export const powStep = powSquare;
+    (a shallower hold earns less a kill, so depth always pays). */
+ function gapOf(ground, step, level = null) {
+   const row = groundRow(ground), ref = row ? payRefOf(row) : 0;
+-  return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
++  const over = row && LABD ? Math.max(0, Math.min(clampStep(step), row.topStep + LABD) - row.topStep) : 0;
++  return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - over - ref + levelGap(row, level)) + over;
+ }
+ /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
+    take, 0 with no Level (the dial, the drops) or off the scale. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
+@@ -485,7 +489,8 @@ export function pullEnds(inst, sc, cleared = false) {
+       if (w.clean >= CLIMB.cleanRun) { why = 'climb'; to = from + w.climb; w.climb = Math.min(CLIMB.climbMax, w.climb * 2); w.clean = 0; }
+     }
+   } else { w.clean = 0; w.climb = 1; }
+-  w.danger = stepOn(inst.ground, to);
++  { const nr = why === 'death' && own(RISKS, st.afterDeath) ? st.afterDeath : w.risk, t = stepOn(inst.ground, to), row = groundRow(inst.ground);
++    w.danger = LABD && !LAB.deepAll && nr !== 'bold' && row ? Math.min(t, row.topStep) : t; }
+   /* A FALL BACK NAMES ITS CAUSE (R2): the hero that broke the pull off (its seat, when it has one) and the monster whose blow did it */
+   const cause = why === 'fall' || why === 'death'
+     ? { ...(Number.isSafeInteger(w.lowHero) ? { hero: w.lowHero } : {}), monster: w.lowBy || 'unknown' } : null;
+diff --git a/src/data/abilities.js b/src/data/abilities.js
+index 1eb3d2f60..effa3e2c4 100644
+--- a/src/data/abilities.js
++++ b/src/data/abilities.js
+@@ -129,6 +129,7 @@ import { STATUSES } from './statuses.js';
+    a lane locks only its own rows. SUPPORT holds what helps without striking or healing: the Challenge, the
+    Hunter's Mark and the shields (roadmap p12). Food and drink keep their own 2 s lane (consumables.js). Every
+    ability fires through the one path (src/core/hunt/abilities.js castAbilities), the Challenge included. */
++const LAB_AB = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}');   // LAB ONLY, never merge
+ export const ABILITY_LANES = Object.freeze({ offense: 2000, support: 2000, heal: 1000 });
+ 
+ /* THE DISCIPLINES: the ability lists a WEAPON KEY plays (src/data/hunt-roles.js ROLE_KEYS names each key's), and
+@@ -204,7 +205,7 @@ export const ABILITIES = Object.freeze([
+      4 grounds x 2 seeds: +5 to 8% XP with a Wand and without. Its version is the rune tier, so its chill is 30 / 35 / 40 / 45 / 50% (statuses.js chill tierPermille) at the
+      version's full strength (a status is never cut by the store's share). Every 6 s: chilled two thirds of the time. */
+   ab({ id: 'frost_slam', n: 'Frost Slam', type: 'control', disciplines: ['shield'], party: true, lane: 'support', cdMs: 6000, mana: 6, rune: 'chalked_ice_rune', unlock: 8,
+-    target: 'ring', maxHits: 8, hitPm: 300, base: [2, 4], element: 'frost', status: 'chill', magicXpMult: 250, versions: [6, 7, 8, 10, 12] }),
++    target: 'ring', maxHits: 8, hitPm: LAB_AB.fslam ?? 300, base: [2, 4], element: 'frost', status: 'chill', magicXpMult: 250, versions: [6, 7, 8, 10, 12] }),
+   /* SHELTER: an EARTH rune spell, the stone shields' family. Every living hero within 8 tiles, the tank too, gets a shell of 289% of
+      the tank's own largest blow (version I; the step a deeper rune buys on top, runes.js; the store's rune lands 75%), never lowering a
+      bigger shell already standing: 0.85 of a same-Level monster's largest blow at Level 60 on a Graven rune, as before the spell rule.
+@@ -230,8 +231,8 @@ export const ABILITIES = Object.freeze([
+      blow it is braced for lands lighter, or at a quarter when it is a boss's crushing blow. 12 s, so up half the time.
+      8 mana, under the others' 1 a second (12 until the same day): it stays on every tank's bar, and at 12 a lone Level 10 hero bought a mana
+      drink in 8 of every 12 saves, a ledger row each (tests/per-player-cost.mjs: 96 rows a hero-hour against 75; 90 at 8). */
+-  ab({ id: 'stand_fast', n: 'Stand Fast', type: 'recovery', counter: true, takes: 'mend', disciplines: ['shield'], lane: 'heal', cdMs: 12000, mana: 8,
+-    target: 'self', healHpPm: 80, selfStatus: 'standing_fast', whenBelowPct: 60 }),
++  ab({ id: 'stand_fast', n: 'Stand Fast', type: 'recovery', counter: true, takes: 'mend', disciplines: ['shield'], lane: 'heal', cdMs: LAB_AB.sfCd ?? 12000, mana: 8,
++    target: 'self', healHpPm: LAB_AB.sfHeal ?? 80, selfStatus: 'standing_fast', whenBelowPct: LAB_AB.sfBelow ?? 60 }),
+   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──
+      LUNGE opens a monster up: the hero lands 40% more on it until it strikes another first, so the longer the duel the more it gives.
+      CROSS CUT reaches three and lands 60% harder with three or fewer monsters in the fight. Neither raises a base number. MEASURED (two
+diff --git a/src/data/danger.js b/src/data/danger.js
+index 039db5421..9facb9989 100644
+--- a/src/data/danger.js
++++ b/src/data/danger.js
+@@ -557,7 +557,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
+ export const RISKS = Object.freeze({
+   careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
+   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
+-  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),
++  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: (JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}').foe) ?? 1150 }),
+ });
+ /* BOLD FIGHTS EVERY PULL TO THE END (`breakOff: false`; the designer, lane/designer-reads-1123, 2026-11-23, 29-tuning-pass.md section 7.2).
+    Careful and Steady break a pull off the moment a hero is under their line (src/core/hunt/danger.js breaksOff), so they fall back before
+diff --git a/src/data/hunt-tuning.js b/src/data/hunt-tuning.js
+index 269b04fb8..38afbcc3f 100644
+--- a/src/data/hunt-tuning.js
++++ b/src/data/hunt-tuning.js
+@@ -47,7 +47,7 @@ export const HUNT_TUNING = Object.freeze({
+      pulled where he stands (src/core/hunt/pull-cycle.js packOnTheWay). */
+   passNotice: 5,
+   /* hunt_instances.world's UTF-8 byte cap (tests/hunt-core/world-size.mjs; its CHECK, 1680). */
+-  worldMaxBytes: 32768,
++  worldMaxBytes: 1048576,
+   /* THE LIVE LOOK-AHEAD (Tyler 2026-10-20): a settle answer seeds the viewer's browser with this many
+      combat swings (16 x the 2 s swing = 32 s, two server commits), never more. The edge's hunt_live
+      (hunt-settle.js liveSeeds) and the browser's live engine read it (tests/hunt-live.mjs LV-H). */
+diff --git a/src/data/statuses.js b/src/data/statuses.js
+index 3a815f0bb..d65376f8d 100644
+--- a/src/data/statuses.js
++++ b/src/data/statuses.js
+@@ -72,6 +72,7 @@ import { NECROTIC_STORM } from './necrotic-storm.js';
+ 
+ /* THE STACKING KEYS a status row may name (15 "Stacking keys", 22 section 4.2): how a key's stacks count. capPm: an `add` key's total
+    held to this size, permille (absent: no cap). */
++const LAB_ST = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}');   // LAB ONLY, never merge
+ export const STATUS_KEYS = Object.freeze({
+   bleed: Object.freeze({ combine: 'strongest' }),               // one count of stacks per monster, from every source
+   monster_takes_more: Object.freeze({ combine: 'strongest' }),  // Sickness: one a monster, the stronger replaces
+@@ -126,7 +127,7 @@ export const STATUSES = Object.freeze({
+   }),
+   /* GREEN SICKNESS's mark (Bible §17 Restoration: "lower-power AoE plus a fixed, non-stacking ~10% damage-taken
+      vulnerability for a short duration"; lane b-spell-content, PROVISIONAL): one stack, 6 s, +10% from every blow. */
+-  sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: 6000, maxStacks: 1, takenPm: 100 }),
++  sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: LAB_ST.sickMs ?? 6000, maxStacks: 1, takenPm: LAB_ST.sick ?? 100 }),   // LAB ONLY dials, never merge
+   /* PARRIED (the sword's Parry, docs/design/redesign/23-spell-audit.md section 4: "your target's next blow within 2 s lands 0"): the
+      monster's next blow, a swing or a wind-up's landing, lands nothing, and the stack is spent on it. Its 2.1 s is Parry's window (the
+      designer, lane/roads-wave3): a status ticks in the sub-step it lands, so 2000 covered a blow up to 1.9 s off and missed every 2 s
+@@ -170,7 +171,7 @@ export const STATUSES = Object.freeze({
+   /* STANDING FAST (the shield's Counter, Stand Fast): 15% less damage taken for 6 s, on its own key, so it adds to Guarded's. MEASURED at 25%
+      (2026-12-23, fours with Talents, four grounds, 2 seeds of 2 h on Steady): a second Wand in the Staff's place earned 12% more XP than the Staff,
+      at 15% it is 7%, and a four with a Staff earns the same at both */
+-  standing_fast: Object.freeze({ id: 'standing_fast', name: 'Stand Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -150 }),
++  standing_fast: Object.freeze({ id: 'standing_fast', name: 'Stand Fast', key: 'standing_fast', hidden: true, durationMs: LAB_ST.sfMs ?? 6000, maxStacks: 1, takenPm: LAB_ST.sfCut ?? -150 }),   // LAB ONLY dials, never merge
+   /* BURNING GROUND (15 #10 Coal Runner's Bow: "Flame Volley leaves the ground burning for 4 s, 10% of its damage a second"): a patch
+      round the tile it lands on, each its own; three at most from one hero. */
+   burning_ground: Object.freeze({ id: 'burning_ground', name: 'Burning Ground', key: 'burning_ground', hidden: true, refresh: 'keep',

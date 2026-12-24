@@ -46,7 +46,7 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
 import { runIntent, refusalWords } from '../intent-words.js';
-import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
+import { ASK_STANDS_MS, asksFirst, askStands, askUpOf, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { ironHud, drawnHud } from './iron-door.js';
 import { short, whole } from '../../render/format.js';
@@ -195,11 +195,11 @@ export function rosterOf(cs) {
       });
     });
     return { members, leaderSeat: p.leader, selfSeat: p.me, isLeader: p.isLeader, inParty: true, anyHunting: p.anyHunting, holdSeat: p.holdSeat, pullSeat,
-      together: p.leaveTogether, invited: p.invited };
+      together: p.leaveTogether, fall: p.fallTogether, invited: p.invited };
   }
-  if (!h) return { members: [], leaderSeat: null, selfSeat: null, isLeader: false, inParty: false, anyHunting: false, holdSeat: null, pullSeat: null, together: null, invited: null };
+  if (!h) return { members: [], leaderSeat: null, selfSeat: null, isLeader: false, inParty: false, anyHunting: false, holdSeat: null, pullSeat: null, together: null, fall: null, invited: null };
   const members = h.members.map((m) => Object.assign({}, m, { hunting: true, away: false, seatMs: null }));
-  return { members, leaderSeat: h.leaderSeat, selfSeat: h.selfSeat, isLeader: false, inParty: false, anyHunting: true, holdSeat: null, pullSeat, together: null, invited: null };
+  return { members, leaderSeat: h.leaderSeat, selfSeat: h.selfSeat, isLeader: false, inParty: false, anyHunting: true, holdSeat: null, pullSeat, together: null, fall: null, invited: null };
 }
 
 /** The roster with each hunting member's HP as the live timeline plays it (hunt-sections.js liveHpOf: the
@@ -319,7 +319,7 @@ export function heroIsAlone(cs, account = null) {
 function patchFallen(el, list, sc, ctx) {
   const ul = el.querySelector('.hp-fallen'), doc = ctx.doc;
   if (ul.classList.contains('is-cards')) {
-    drawnHud().patchFallenCards(ul, list, { ctx, pending: sc.pending, asked: (x) => askStands(sc, BACK_ASK + x.slot), said: (x) => (sc.fellAt === x.slot ? sc.msg : '') });
+    drawnHud().patchFallenCards(ul, list, { ctx, pending: sc.pending, asked: (x) => askUpOf(sc, BACK_ASK + x.slot + ':'), said: (x) => (sc.fellAt === x.slot ? sc.msg : '') });
     return;
   }
   prop(ul, 'hidden', !list.length);
@@ -336,7 +336,7 @@ function patchFallen(el, list, sc, ctx) {
       const b = li.querySelector('button');
       attr(b, 'data-slot', String(x.slot));
       prop(b, 'disabled', sc.pending || !x.back);
-      text(b, t(askStands(sc, BACK_ASK + x.slot) ? 'controls.enter_anyway' : 'death.rejoin'));
+      text(b, t(askUpOf(sc, BACK_ASK + x.slot + ':') ? 'controls.enter_anyway' : 'death.rejoin'));
       const said = li.querySelector('.hp-fell-msg'), words = sc.fellAt === x.slot ? sc.msg : '', fresh = words && said.textContent !== words;
       text(said, words);
       if (fresh) said.scrollIntoView({ block: 'nearest' });
@@ -350,7 +350,7 @@ function backAct(ctx, sc, repaint, btn) {
   if (!x || sc.pending) return;
   sc.fellAt = x.slot;   // its words stand under the press: the foot scrolls out of sight
   const ask = (btn.closest('.is-cards') ? drawnHud().rejoinIronAsk : rejoinAsk)(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
-  if (asksFirst(sc, ask && { key: BACK_ASK + x.slot, words: ask.words })) { repaint(); return; }
+  if (asksFirst(sc, ask && { key: BACK_ASK + x.slot + ':' + ask.key, words: ask.words })) { repaint(); return; }
   runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);
 }
 
@@ -417,7 +417,9 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   const rule = ruleView(r);
-  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '');
+  const setBy = iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '';
+  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, setBy);
+  patchRule(el, ruleView(r, 'fall'), sc.pending, iron ? t('hud.ir_goes_down') : null, setBy);
   /* SAID ONCE (iron play-test P2-17): where the hunt bar's Leave Hunt already takes every own hero (hunt-topbar.js, ownPartyOut), the board
      does not print the same press again; beside a friend's seats, or on "The rest hunt on", the board's press is the only one */
   const own = leaveOwnView(ctx.account, ctx.character);
@@ -447,7 +449,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   const repaint = () => renderPartyPanel.patch(el, ctx);
   if (action !== 'fallen-back') sc.fellAt = null;
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
-  if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
+  if (ruleAct(ctx, cs, sc, repaint, action, rosterOf(cs))) return;
   if (leaveOwnAct(ctx, cs, sc, repaint, action)) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
   if (action === 'fallen-back') backAct(ctx, sc, repaint, btn);

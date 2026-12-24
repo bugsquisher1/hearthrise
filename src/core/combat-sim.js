@@ -20,13 +20,10 @@
 // A hero killed in a swing DIES (Tyler 2026-10-19): its death is priced at once
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
-// falls, no resume. THE PARTY'S ONE RULE
-// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (out of
-// stamina or supplies ...; never a Leave, LEAVES_ALONE, nor a death or a full bag outside a boss room, ENDS_ALONE) and the party says All come home (each
-// hero.leaveTogether, the server's one value a party: its leader's line), every
-// other member standing in the world ends at its own next boundary,
-// `party_member_died` or `party_member_left`, paid for every swing up to it and
-// nothing for the end; under The rest hunt on they hunt on.
+// falls, no resume. THE PARTY'S ONE RULE (1093-party-rule.sql): when a member's hunt ends for its OWN reason (never a Leave, LEAVES_ALONE) and
+// the party says Everyone Returns for it (one value a party, its leader's: hero.leaveTogether for stamina, supplies ...; hero.fallTogether for a
+// death or a full bag, ENDS_ALONE), every other member standing in the world ends at its own next boundary, `party_member_died` or
+// `party_member_left`, paid for every swing up to it and nothing for the end; under Keep Hunting they hunt on.
 // Then ONE world swing (src/core/hunt/world-step.js stepSwing) moves every unit
 // of every member, and src/core/hunt-rewards.js pays what it did, member by
 // member, through each member's own `fx` sink. A member still walking in (its
@@ -53,7 +50,7 @@ import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { stepSwing } from './hunt/world-step.js';
 import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
-import { pullLeader } from './hunt/pull-cycle.js';
+import { pullLeader, holdPick } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
 import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
@@ -97,16 +94,6 @@ function seedOf(ctx, domain, index) {
 /* The pull's pick of these members: the party leader's (hunt-grounds.js partyPick). The SAME call on
    the server's settle and the browser's live view (a peer's `hero` carries `lead`, member.js FROZEN_KEYS). */
 const picker = (ms) => partyPick(ms.map((x) => ({ density: x.hero.density, lead: x.hero.lead === true, seat: x.seat })));
-
-/* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat the party leader's hero names (hunt-spawn.js heroSetup `hold`,
-   the server's hunt_parties.hold_seat) as that member's unit, or null (the tanks take turns; that seat is not in
-   the hunt). The SAME call on the server's settle and the browser's live view (a peer's `hero` carries `hold`). */
-function holdPick(ms) {
-  const lead = ms.find((x) => x.hero.lead === true);
-  const seat = lead && Number.isInteger(lead.hero.hold) ? lead.hero.hold : null;
-  const m = seat === null ? null : ms.find((x) => x.seat === seat && Number.isInteger(x.unitId));
-  return m ? m.unitId : null;
-}
 
 /* A member's hero, as world-state wants it, from the member's server state. */
 function heroOf(m) {
@@ -203,19 +190,21 @@ function die(m, f, out, share) {
   out.events.push(makeEvent('death', f.atMs, { monster: f.monster, xpLost }));
 }
 
-/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a
-   trigger, so two ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room
-   too), nor any end of a member the leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked), nor an end that is the hero's own (ENDS_ALONE: a full bag, a
-   death; lane/bag-full-party), except in a boss room (`room`: one fight). The cascade reaches each OTHER member standing in the world, or walking
-   in and arriving by `at` (it ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own
-   at this instant (`own`), once (the first trigger names the reason). The flagged member ends at its next boundary through END_ORDER. */
+/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a trigger, so two
+   ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room too), nor any end of a member the
+   leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked). A death or a full bag (ENDS_ALONE; lane/bag-full-party) asks the
+   leader's second line (hero.fallTogether, 1913-party-fall-together.sql); in a boss room every end is everyone's (one fight), on the Burning Tower and in
+   the Catacombs a knock-out stays the hero's own. It reaches each OTHER member standing in the world, or walking in and arriving by `at` (it ends on
+   arrival, before it joins), whose rule says All come home, that has not died and has no end of its own at this instant (`own`), once (the first trigger
+   names the reason). The flagged member ends at its next boundary through END_ORDER. */
 const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
-function cascadeFrom(m, why, members, own, at, room) {
-  if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;
+function cascadeFrom(m, why, members, own, at) {
+  if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true) return;
+  const rule = ENDS_ALONE.includes(why) ? 'fallTogether' : 'leaveTogether';
   for (const o of members) {
     if (o === m || o.left || o.hs.died || o.hs.partyEnd || (own && own.has(o))) continue;
     if (o.unitId === null && !(o.hs.nextSwingAtMs <= at)) continue;
-    if (o.hero && o.hero.leaveTogether === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';
+    if (o.hero && o.hero[rule] === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';
   }
 }
 
@@ -330,10 +319,13 @@ export function simulateHuntInstance(inst, ctx) {
      2027-04-24-boss-call-series.sql): no pool is drained or proposed here, so none can end a fight; the same for every member, never stored.
      THE SERIES IS THE SERVER'S: this span plays one fight, his kill ends it `boss_felled`, and the settle starts the next or ends the series. */
   if (call) for (const m of members) m.hs.staminaMs = null;
+  /* A GROUND WHOSE SUPPLIES ARE FREE (the world boss's room): read off the ground on every span, so no setting and no row can say it (action-rules.js FREE SUPPLIES). */
+  for (const m of members) m.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;
   if (room) {
     const ends = Math.min(...members.map((m) => Number(m.hs.huntFromMs) || 0)) + room.limitMs;
-    for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true }); }
+    for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true, fallTogether: true }); }
   }
+  if (tw) for (const m of members) m.hero = Object.assign({}, m.hero, { fallTogether: false });
   /* NO WORLD, NO PLACED HERO: a unit id names a unit of a world that is gone (a stored world of
      another field list restarts: world-state decodeStored), so every member re-enters the fresh one. */
   if (!world) for (const m of members) m.unitId = null;
@@ -412,7 +404,7 @@ export function simulateHuntInstance(inst, ctx) {
       const why = endReasonAt(m.hs, when(m));
       if (why && !CASCADE.includes(why)) ownNext.set(m, why);
     }
-    for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs, !!room);
+    for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs);
     for (const m of members) {
       if (m.left || !(stamped.has(m) || m.hs.partyEnd)) continue;
       if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key), stood);
@@ -430,7 +422,7 @@ export function simulateHuntInstance(inst, ctx) {
       const why = endReasonAt(m.hs, atMs);
       if (why && !CASCADE.includes(why)) own.set(m, why);
     }
-    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs, !!room);
+    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs);
     // (1) Each member at this boundary: the end checks, then a paid interval.
     const here = [];
     for (const m of members) {
@@ -545,7 +537,7 @@ export function simulateHuntInstance(inst, ctx) {
         const o = out.get(m.key);
         if (!m.hs.died) o.deaths += 1;
         die(m, f, o, deathShare);
-        cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs, !!room);
+        if (room) cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);   // elsewhere the boundary does, which knows whose bag this same swing filled
       }
       for (const [id, m] of byUnit) {
         const u = world.units.find((x) => x.id === id);

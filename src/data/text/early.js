@@ -132,6 +132,7 @@ export const EARLY_TEXT = Object.freeze({
   wb_leave: 'Leave Hunt',
   wb_leave_ask: 'Leave the hunt and return to town?',
   wb_leaving: 'Leaving the hunt…',
+  wb_regear: 'Equip and Go Back In',
   wb_town: 'Return to Town',
   hunt_supplies: 'Hunt Supplies',
 

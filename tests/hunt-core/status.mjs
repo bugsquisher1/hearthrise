@@ -6,7 +6,7 @@ const inst = (w) => ({ world: w, ground: null, grid: null, occ: null });
 const ticks = (sc) => sc.events.filter((e) => e.type === 'status_tick');
 
 /* A SLOWING ROW BY RUNE TIER (the tank rune spells, 2026-11-19: Chill 30 / 35 / 40 / 45 / 50%): a slowing row may carry tierPermille, never
-   one that falls or slows past 1000; a marking row never carries it (Green Sickness's mark is fixed, Bible §17). */
+   one that falls or slows past 1000; a marking row never carries it (Pestilence's mark is fixed, Bible §17). */
 function slowRows(M) {
   const chill = M.status.statusRow('chill'), sick = M.status.statusRow('sickness');
   const bad = (row, o) => M.statuses.validateStatus(Object.assign({}, row, o)).length > 0;

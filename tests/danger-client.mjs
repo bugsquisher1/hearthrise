@@ -234,10 +234,10 @@ const companyOf = (foreign) => {
   })();
   check('DC-15', pick.pressed === 'steady' && /^Your next hunt is on Bold\.$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));
   /* a member home while its party hunts here (played 2026-12-23: a friend's party on Bold, and the hero's own Steady was lit over Rejoin Party): the hunt's Risk
-     where an own hero plays it, none lit where the server says none */
+     where an own hero plays it or the server tells a friend's (1814), none lit where the server says none */
   const backOn = (o) => { const p = pickOf(dangerOf(lead), { follower: true, back: true, out: o }); return p.pressed.join() || 'none'; };
-  const backs = [backOn(out), backOn(null)].join(' ');
-  check('DC-15', backs === 'steady none', 'a member home while its party hunts here has lit: ' + backs);
+  const backs = [backOn(out), backOn({ playing: { hunt: M, risk: 'bold' } }), backOn(null)].join(' ');
+  check('DC-15', backs === 'steady bold none', 'a member home while its party hunts here has lit: ' + backs);
   const party = { isLeader: true, seats: [{}, {}, {}, {}] };
   const restart = moveOf({ party, follower: false, out, hunt: M, risk: 'bold' });
   const there = moveOf({ party, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });

@@ -76,6 +76,7 @@ import { HEARTHCHEST } from './hearthchest.js';
 import { ESTATE } from './estate.js';
 import { ANNEX } from './annex.js';
 import { CONFIGURE } from './configure.js';
+import { ABILITY } from './ability.js';
 import { BENCH } from './bench.js';
 import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
@@ -83,6 +84,7 @@ import { ROADS } from './roads.js';
 import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { CREW } from './crew.js';
+import { BOSSFIGHT } from './bossfight.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
 import { BOSS_CALLS as D_BOSS_CALLS } from './data/boss-calls.js';
@@ -193,6 +195,7 @@ const SURFACES = {
   estate: ESTATE,
   annex: ANNEX,
   configure: CONFIGURE,
+  ability: ABILITY,
   bench: BENCH,
   chests: CHESTS,
   mounts: MOUNTS,
@@ -200,6 +203,7 @@ const SURFACES = {
   house: HOUSE,
   jewel: JEWEL,
   crew: CREW,
+  bossfight: BOSSFIGHT,
 };
 /** @type {Record<string, string | { one: string, other: string }>} */
 const rows = {};

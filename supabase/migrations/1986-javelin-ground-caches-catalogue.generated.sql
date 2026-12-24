@@ -5,7 +5,7 @@
 --   Any hand edit FAILS `node tools/gen-ground-caches.mjs --check`.
 --
 -- WHAT (lane/hunt-drops-3, 2026-12-20): what 1438-ground-caches.sql rolls on, so nothing is typed twice: hr_cache_terms, hr_cache_grounds
--- (22), hr_cache_rows (702), hr_cache_traits (79), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
+-- (22), hr_cache_rows (702), hr_cache_traits (87), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
 -- ground's entry step (checked against hr_wage in §3).
 -- NEW IN THIS FILE (2026-12-23, over 1437-ground-caches-catalogue, APPLIED): a crossbow's gear row names the crossbow's own key, a weapon type since
 --   1931-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
@@ -449,29 +449,31 @@ insert into public.hr_cache_traits (cache, trait_id, slot, base, item_level, ste
   ('cache_bellstone_cut', 'covering_shot', 'body', 'studded_body', 20, 24), ('cache_bellstone_cut', 'first_blast', 'helmet', 'adept_helmet', 20, 24), ('cache_bellstone_cut', 'field_dressing', 'pants', 'adept_pants', 20, 24),
   ('cache_bellstone_cut', 'banded_oath', 'ring', 'banded_signet', 20, 24), ('cache_bellstone_cut', 'last_file', 'shield', 'ironbound_shield', 20, 24), ('cache_bellstone_cut', 'snuffed', 'weapon', 'iron_hatchets', 20, 24),
   ('cache_charwood', 'ash_walker', 'boots', 'cobalt_boots', 140, 136), ('cache_charwood', 'damped_down', 'weapon', 'juniper_staff', 140, 136), ('cache_cobalt_delvings', 'candle_stub', 'body', 'samite_body', 140, 136),
-  ('cache_cobalt_delvings', 'seam_sense', 'gloves', 'drakehide_gloves', 140, 136), ('cache_coppercap_warrens', 'barred_door', 'shield', 'coppercap_shield', 40, 32), ('cache_coppercap_warrens', 'rams_head', 'weapon', 'willow_wand', 40, 32),
+  ('cache_cobalt_delvings', 'seam_sense', 'gloves', 'drakehide_gloves', 140, 136), ('cache_coppercap_warrens', 'cracked_ore', 'boots', 'boarhide_boots', 40, 32), ('cache_coppercap_warrens', 'red_vein', 'gloves', 'steel_gauntlets', 40, 32),
+  ('cache_coppercap_warrens', 'pit_prop', 'pants', 'scholar_pants', 40, 32), ('cache_coppercap_warrens', 'barred_door', 'shield', 'coppercap_shield', 40, 32), ('cache_coppercap_warrens', 'rams_head', 'weapon', 'willow_wand', 40, 32),
   ('cache_gallowgate', 'short_drop', 'body', 'wolfram_platebody', 160, 157), ('cache_gallowgate', 'hangmans_knot', 'shield', 'wolfram_shield', 160, 157), ('cache_greenfire_smelter', 'rising_heat', 'boots', 'boarhide_boots', 40, 36),
   ('cache_greenfire_smelter', 'slag_skin', 'cape', 'warband_bulwark', 40, 36), ('cache_greenfire_smelter', 'long_burn', 'gloves', 'scholar_gloves', 40, 36), ('cache_greenfire_smelter', 'quench', 'necklace', 'spidersilk_choker', 40, 36),
-  ('cache_greenfire_smelter', 'strike_hot', 'ring', 'seam_jasper_band', 40, 36), ('cache_hasks_ford', 'carters_flight', 'boots', 'scholar_boots', 40, 40), ('cache_hasks_ford', 'goaded', 'pants', 'steel_platelegs', 40, 40),
-  ('cache_hasks_ford', 'hasks_bargain', 'ring', 'seam_jasper_band', 40, 40), ('cache_krells_hold', 'raised_colors', 'cape', 'shadowsilk_cape', 80, 85), ('cache_krells_hold', 'lookouts_promise', 'ring', 'ruby_signet', 80, 85),
-  ('cache_krells_hold', 'bailey_stand', 'shield', 'runebound_shield', 80, 85), ('cache_lime_kilns', 'slaked_lime', 'gloves', 'archmage_gloves', 100, 104), ('cache_lime_kilns', 'kiln_watch', 'helmet', 'archmage_helmet', 100, 104),
-  ('cache_meadowbrook_thicket', 'den_watch', 'body', 'bronze_platebody', 0, 8), ('cache_meadowbrook_thicket', 'ledge_footing', 'boots', 'leather_boots', 0, 8), ('cache_meadowbrook_thicket', 'scorched_grip', 'gloves', 'bronze_gauntlets', 0, 8),
-  ('cache_meadowbrook_thicket', 'scatter_the_pack', 'helmet', 'apprentice_helmet', 0, 8), ('cache_meadowbrook_thicket', 'briar_salve', 'pants', 'apprentice_pants', 0, 8), ('cache_mill_cellar', 'full_wick', 'helmet', 'apprentice_helmet', 0, 1),
-  ('cache_mill_cellar', 'held_stair', 'helmet', 'leather_helmet', 0, 1), ('cache_mill_cellar', 'keepers_carry', 'helmet', 'apprentice_helmet', 0, 1), ('cache_mill_cellar', 'low_beam', 'helmet', 'bronze_helm', 0, 1),
-  ('cache_mill_cellar', 'rat_catcher', 'helmet', 'bronze_helm', 0, 1), ('cache_millrace_sewer', 'high_and_dry', 'body', 'apprentice_body', 0, 5), ('cache_millrace_sewer', 'tarred_through', 'body', 'leather_body', 0, 5),
-  ('cache_millrace_sewer', 'floodmark', 'boots', 'bronze_boots', 0, 5), ('cache_millrace_sewer', 'down_the_drain', 'helmet', 'apprentice_helmet', 0, 5), ('cache_millrace_sewer', 'sluice_rush', 'pants', 'bronze_platelegs', 0, 5),
-  ('cache_mosslight_glade', 'last_light', 'boots', 'iron_boots', 20, 16), ('cache_mosslight_glade', 'behind_the_bar', 'gloves', 'adept_gloves', 20, 16), ('cache_mosslight_glade', 'spore_dust', 'helmet', 'adept_helmet', 20, 16),
-  ('cache_mosslight_glade', 'stand_between', 'shield', 'ironbound_shield', 20, 16), ('cache_mosslight_glade', 'soft_scale', 'weapon', 'longbow', 20, 16), ('cache_mosslight_glade', 'soft_scale', 'weapon', 'oak_crossbow', 20, 16),
-  ('cache_muster_barrows', 'long_rite', 'belt', 'warlock_belt', 60, 55), ('cache_muster_barrows', 'captains_due', 'cape', 'warband_bulwark', 60, 55), ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_grimoire', 60, 55),
-  ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_wand', 60, 55), ('cache_pyre_field', 'pyre_tender', 'body', 'sorcerer_body', 80, 70), ('cache_pyre_field', 'worrier', 'weapon', 'rune_sword', 80, 70),
-  ('cache_pyre_field', 'worrier', 'weapon', 'rune_warhammer', 80, 70), ('cache_quickthorn_maze', 'high_hedge', 'belt', 'iron_belt', 20, 18), ('cache_quickthorn_maze', 'hard_frost', 'earrings', 'fang_studs', 20, 18),
-  ('cache_quickthorn_maze', 'deadheading', 'gloves', 'iron_gauntlets', 20, 18), ('cache_quickthorn_maze', 'evergreen', 'necklace', 'wolfbone_torc', 20, 18), ('cache_quickthorn_maze', 'first_bloom', 'ring', 'banded_signet', 20, 18),
-  ('cache_sallow_moss', 'drowned_oath', 'belt', 'dawn_belt', 120, 118), ('cache_sallow_moss', 'bog_footing', 'pants', 'dawn_platelegs', 120, 118), ('cache_the_icehouse', 'packed_ice', 'boots', 'steel_boots', 40, 45),
-  ('cache_the_icehouse', 'bolting_team', 'earrings', 'spidereye_studs', 40, 45), ('cache_the_icehouse', 'clear_head', 'helmet', 'scholar_helmet', 40, 45), ('cache_the_slake', 'numbed', 'belt', 'steel_belt', 40, 50),
-  ('cache_the_slake', 'early_start', 'necklace', 'spidersilk_choker', 40, 50), ('cache_the_slake', 'slack_water', 'pants', 'boarhide_pants', 40, 50), ('cache_the_tanyards', 'liquor_soak', 'boots', 'ember_boots', 100, 95),
-  ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_bow', 100, 95), ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_crossbow', 100, 95), ('cache_wickstead', 'low_lamp', 'belt', 'apprentice_belt', 0, 12),
-  ('cache_wickstead', 'first_rank', 'body', 'bronze_platebody', 0, 12), ('cache_wickstead', 'hue_and_cry', 'boots', 'bronze_boots', 0, 12), ('cache_wickstead', 'hayloft', 'helmet', 'leather_helmet', 0, 12),
-  ('cache_wickstead', 'empty_wagon', 'pants', 'apprentice_pants', 0, 12);
+  ('cache_greenfire_smelter', 'strike_hot', 'ring', 'seam_jasper_band', 40, 36), ('cache_hasks_ford', 'carters_flight', 'boots', 'scholar_boots', 40, 40), ('cache_hasks_ford', 'pike_wall', 'necklace', 'spidersilk_choker', 40, 40),
+  ('cache_hasks_ford', 'goaded', 'pants', 'steel_platelegs', 40, 40), ('cache_hasks_ford', 'hasks_bargain', 'ring', 'seam_jasper_band', 40, 40), ('cache_hasks_ford', 'crowded_ford', 'shield', 'coppercap_shield', 40, 40),
+  ('cache_krells_hold', 'raised_colors', 'cape', 'shadowsilk_cape', 80, 85), ('cache_krells_hold', 'lookouts_promise', 'ring', 'ruby_signet', 80, 85), ('cache_krells_hold', 'bailey_stand', 'shield', 'runebound_shield', 80, 85),
+  ('cache_lime_kilns', 'slaked_lime', 'gloves', 'archmage_gloves', 100, 104), ('cache_lime_kilns', 'kiln_watch', 'helmet', 'archmage_helmet', 100, 104), ('cache_meadowbrook_thicket', 'den_watch', 'body', 'bronze_platebody', 0, 8),
+  ('cache_meadowbrook_thicket', 'ledge_footing', 'boots', 'leather_boots', 0, 8), ('cache_meadowbrook_thicket', 'scorched_grip', 'gloves', 'bronze_gauntlets', 0, 8), ('cache_meadowbrook_thicket', 'scatter_the_pack', 'helmet', 'apprentice_helmet', 0, 8),
+  ('cache_meadowbrook_thicket', 'briar_salve', 'pants', 'apprentice_pants', 0, 8), ('cache_mill_cellar', 'full_wick', 'helmet', 'apprentice_helmet', 0, 1), ('cache_mill_cellar', 'held_stair', 'helmet', 'leather_helmet', 0, 1),
+  ('cache_mill_cellar', 'keepers_carry', 'helmet', 'apprentice_helmet', 0, 1), ('cache_mill_cellar', 'low_beam', 'helmet', 'bronze_helm', 0, 1), ('cache_mill_cellar', 'rat_catcher', 'helmet', 'bronze_helm', 0, 1),
+  ('cache_millrace_sewer', 'high_and_dry', 'body', 'apprentice_body', 0, 5), ('cache_millrace_sewer', 'tarred_through', 'body', 'bronze_platebody', 0, 5), ('cache_millrace_sewer', 'floodmark', 'boots', 'bronze_boots', 0, 5),
+  ('cache_millrace_sewer', 'down_the_drain', 'helmet', 'apprentice_helmet', 0, 5), ('cache_millrace_sewer', 'sluice_rush', 'pants', 'bronze_platelegs', 0, 5), ('cache_mosslight_glade', 'last_light', 'boots', 'iron_boots', 20, 16),
+  ('cache_mosslight_glade', 'behind_the_bar', 'gloves', 'adept_gloves', 20, 16), ('cache_mosslight_glade', 'spore_dust', 'helmet', 'adept_helmet', 20, 16), ('cache_mosslight_glade', 'stand_between', 'shield', 'ironbound_shield', 20, 16),
+  ('cache_mosslight_glade', 'soft_scale', 'weapon', 'longbow', 20, 16), ('cache_mosslight_glade', 'soft_scale', 'weapon', 'oak_crossbow', 20, 16), ('cache_muster_barrows', 'long_rite', 'belt', 'warlock_belt', 60, 55),
+  ('cache_muster_barrows', 'captains_due', 'cape', 'warband_bulwark', 60, 55), ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_grimoire', 60, 55), ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_wand', 60, 55),
+  ('cache_pyre_field', 'pyre_tender', 'body', 'sorcerer_body', 80, 70), ('cache_pyre_field', 'worrier', 'weapon', 'rune_sword', 80, 70), ('cache_pyre_field', 'worrier', 'weapon', 'rune_warhammer', 80, 70),
+  ('cache_quickthorn_maze', 'high_hedge', 'belt', 'iron_belt', 20, 18), ('cache_quickthorn_maze', 'hard_frost', 'earrings', 'fang_studs', 20, 18), ('cache_quickthorn_maze', 'deadheading', 'gloves', 'iron_gauntlets', 20, 18),
+  ('cache_quickthorn_maze', 'evergreen', 'necklace', 'wolfbone_torc', 20, 18), ('cache_quickthorn_maze', 'first_bloom', 'ring', 'banded_signet', 20, 18), ('cache_sallow_moss', 'drowned_oath', 'belt', 'dawn_belt', 120, 118),
+  ('cache_sallow_moss', 'bog_footing', 'pants', 'dawn_platelegs', 120, 118), ('cache_the_icehouse', 'clean_break', 'body', 'boarhide_body', 40, 45), ('cache_the_icehouse', 'thin_ice', 'body', 'scholar_body', 40, 45),
+  ('cache_the_icehouse', 'packed_ice', 'boots', 'steel_boots', 40, 45), ('cache_the_icehouse', 'bolting_team', 'earrings', 'spidereye_studs', 40, 45), ('cache_the_icehouse', 'clear_head', 'helmet', 'scholar_helmet', 40, 45),
+  ('cache_the_icehouse', 'thaw', 'pants', 'steel_platelegs', 40, 45), ('cache_the_slake', 'numbed', 'belt', 'steel_belt', 40, 50), ('cache_the_slake', 'early_start', 'necklace', 'spidersilk_choker', 40, 50),
+  ('cache_the_slake', 'slack_water', 'pants', 'boarhide_pants', 40, 50), ('cache_the_tanyards', 'liquor_soak', 'boots', 'ember_boots', 100, 95), ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_bow', 100, 95),
+  ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_crossbow', 100, 95), ('cache_wickstead', 'low_lamp', 'belt', 'apprentice_belt', 0, 12), ('cache_wickstead', 'first_rank', 'body', 'bronze_platebody', 0, 12),
+  ('cache_wickstead', 'hue_and_cry', 'boots', 'bronze_boots', 0, 12), ('cache_wickstead', 'hayloft', 'helmet', 'leather_helmet', 0, 12), ('cache_wickstead', 'empty_wagon', 'pants', 'apprentice_pants', 0, 12);
 delete from public.hr_cache_plans;
 insert into public.hr_cache_plans (plan, n, kind) values
   ('open_gear', 1, 'gear'), ('open_gear', 2, 'bench'), ('open_gear', 3, 'parts'), ('open_gear', 4, 'coin'),
@@ -483,7 +485,7 @@ do $mig$
 declare v text;
 begin
   if (select count(*) from public.hr_cache_terms) <> 1 or (select count(*) from public.hr_cache_grounds) <> 22 or (select count(*) from public.hr_cache_rows) <> 702
-     or (select count(*) from public.hr_cache_traits) <> 79 or (select count(*) from public.hr_cache_plans) <> 12 then
+     or (select count(*) from public.hr_cache_traits) <> 87 or (select count(*) from public.hr_cache_plans) <> 12 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   select string_agg(x.id, ', ') into v from (select g.item_id from public.hr_cache_grounds g union select c.item_id from public.hr_cache_rows c union select t.base from public.hr_cache_traits t) x(id)
     where not exists (select 1 from public.hr_items i where i.item_id = x.id);
@@ -501,5 +503,5 @@ begin
     raise exception 'VERIFY(f): a gear row names a role key the server does not know'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['hr_cache_terms', 'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans']) t(n) where has_table_privilege(g.r, 'public.' || t.n, 'select')) then
     raise exception 'VERIFY(g): a client role reads the catalogue'; end if;
-  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 22, 702, 79;
+  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 22, 702, 87;
 end $mig$;

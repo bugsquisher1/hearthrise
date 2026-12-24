@@ -1221,7 +1221,7 @@ const SAY = Object.freeze({
   },
   cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {
-    /* THE WEAPON'S OWN RECOVERY (Stand Fast, Reprisal, Dig In…), cast with no rune from Level 1: one already on the bar (added now, or a
+    /* THE WEAPON'S OWN RECOVERY (Stand Fast, Reprisal, Endure…), cast with no rune from Level 1: one already on the bar (added now, or a
        healer's own heal) finishes the card, and a weapon with none (a wand) is never asked for one */
     const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && (ABILITIES[s.id].lane === 'heal' || ABILITIES[s.id].type === 'recovery');
     const m = ABILITIES[moveOf(f.discipline, 'mend')];

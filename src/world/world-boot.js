@@ -44,6 +44,7 @@ import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from 
 import { createSceneTurn } from './scene-turn.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
+import { createTownSeason } from './town-season.js';
 import { createWornSets } from './worn-sets.js';
 import { entrySetsOf } from '../data/world/atlas-sets.js';
 import { prewarmedSets, stopPrewarm } from './prewarm.js';
@@ -267,7 +268,8 @@ export async function bootWorld(panel, opts) {
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
-  const seeThrough = createSeeThrough();
+  const seeThrough = createSeeThrough(), season = createTownSeason({ sprites: book.sprites, landed: worn.landed });
+  let opened = false;   // the first view is on screen: the season's sheet is asked for behind it (landing earlier would start the frame loop on frames that cannot show)
   const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
@@ -386,6 +388,9 @@ export async function bootWorld(panel, opts) {
       /* THE FARM (town-farm.js): every planted plot's crop at the stage the server's plot data names */
       const crops = farmCropProps(farmFieldOf(character));
       if (crops.length) f.props = (f.props || []).concat(crops);
+      /* THE SEASON'S DECORATION (town-season.js): the Christmas tree by the Hearth, between its dates */
+      const tree = opened ? season.frame(map, f.hero, now) : [];
+      if (tree.length) { f.props = (f.props || []).concat(tree); f.snow = season.snow(now); }
       /* A ROUND'S FIREWORKS over Hearth Square (town-shows.js), from the server's answer */
       const round = showsView.frame(town.round(), now);
       if (round.length) f.fx = (f.fx || []).concat(round);
@@ -653,6 +658,7 @@ export async function bootWorld(panel, opts) {
     backend.setZoom(zoom.zoomOf(sc.kind));
     return { id: sc.map, cast: walkState(view(), mapOf(sc.map), Date.now()) };
   });
+  opened = true;
   stage.querySelectorAll('.world-status').forEach((el) => el.remove());
   if (needs.has(first) && sheets.ready(needs.get(first))) hunts.soon();   // the scene's own sheets go first: a town opened on its view has them behind it (view-sheets.js whole)
 

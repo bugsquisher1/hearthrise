@@ -91,7 +91,7 @@ export default definePack({
       name: 'Pitch Pine', icon: '🌲', tier: 4, level: 64, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The odd staff, wand and book, and the grimoire */
       role: 'brute',
-      drops: [{ id: 'magic_essence', everyHours: 0.33, ch: 0.404, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.103, band: 'uncommon' }, { id: 'maple_grimoire', everyHours: 2.67, ch: 0.05, band: 'scarce' },
+      drops: [{ id: 'magic_essence', everyHours: 0.33, ch: 0.404, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.103, band: 'uncommon' }, { id: 'maple_grimoire', everyHours: 2.67, ch: 0.0499, band: 'scarce' },
         { id: 'maple_staff', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00609, band: 'rare' }],
       hp: 141, atk: 35, aim: 60, evasion: 37, def: 15, xp: 1176, gp: [21, 62], formula: true },
     camp_boar: {
@@ -106,7 +106,7 @@ export default definePack({
       /* the glass: throws split logs down off the stacks and goes down fast once reached. The maple bows, the legs and bodies, the odd crossbow and warhammer */
       role: 'shooter',
       drops: [{ id: 'big_bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'maple_log', everyHours: 0.13, ch: 0.308, band: 'common' }, { id: 'hurlers_splinter', everyHours: 0.4, ch: 0.1, band: 'uncommon' },
-        { id: 'maple_bow', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'mithril_scythe', everyHours: 1.33, ch: 0.03, band: 'scarce' },
+        { id: 'maple_bow', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'mithril_scythe', everyHours: 1.33, ch: 0.0301, band: 'scarce' },
         { id: 'mithril_platelegs', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'snakeskin_pants', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'warlock_pants', everyHours: 2, ch: 0.02, band: 'scarce' },
         { id: 'mithril_platebody', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'snakeskin_body', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'warlock_body', everyHours: 2, ch: 0.02, band: 'scarce' },
         { id: 'maple_crossbow', everyHours: 25.9, ch: 0.00154, band: 'rare' }, { id: 'mithril_warhammer', everyHours: 25.9, ch: 0.00154, band: 'rare' }],

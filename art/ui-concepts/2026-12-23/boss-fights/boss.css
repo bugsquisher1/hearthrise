@@ -1,0 +1,39 @@
+/* Call Out and Boss Hall in Hunt Preparation: only what the approved Hunts window does not already have. */
+/* the two pages of Preparation on a boss's ground, in the plates of the region tabs over the map */
+#bsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px;flex:none}
+#bsw .tab{font:700 14px/20px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;text-align:center;border:8px solid transparent;border-image:var(--panel) 4 fill/8px stretch;image-rendering:pixelated;cursor:pointer;height:20px;display:flex;align-items:center;justify-content:center;gap:7px;position:relative}
+#bsw .tab:hover{filter:brightness(1.18)}
+#bsw .tab.sel{color:#f6e7bd;border-image-source:var(--panel-sel)}
+#bsw .tab.sel::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:2px;background:#f0a04a}
+#bsw img{width:32px;height:28px;object-fit:none;object-position:50% 0;margin:-6px 0 -2px;image-rendering:pixelated}
+/* his room, his name, what he does */
+.bpic{position:relative;overflow:hidden;background:#0b0c0e}.broom{display:block;image-rendering:pixelated}
+.bname{display:flex;justify-content:space-between;align-items:baseline;margin:7px 2px 5px}.bname b{font:700 18px/22px Cinzel,serif;color:#efe6cf}.bname span{font:500 14px/18px 'Alegreya Sans',sans-serif;color:#f0805c}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin:0 2px 10px}
+.phases>div{cursor:default}
+.phases .hpm{display:block;height:8px;background:#050607;box-shadow:inset 0 0 0 1px #3a4048;padding:2px}.phases .hpm i{display:block;height:4px;background:linear-gradient(#c4472c 50%,#8a2a1e 50%)}.phases .rage .hpm i{background:linear-gradient(#ffc45a 50%,#e0622a 50%)}
+.phases span{display:block;font:700 12px/17px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#9c9484;margin-top:1px}
+.phases b{display:block;font:700 14px/17px 'Alegreya Sans',sans-serif;color:#efe6cf}.phases b.s{font:500 13px/16px 'Alegreya Sans',sans-serif;color:#cbc3b2}.phases .rage b:not(.s){color:#ffb060}
+/* how many fights */
+.fsl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 6px;align-items:center;margin:2px 0 8px}
+.fsl .pbtn.stp{padding:0 3px 1px;min-width:12px;text-align:center;line-height:14px}.fsl .pbtn.mx{padding:0 6px 1px}
+.ftr{height:26px;position:relative;cursor:pointer;touch-action:none}.ftr::before{content:'';position:absolute;left:0;right:0;top:7px;height:12px;background:#050607;box-shadow:inset 0 0 0 2px #3a4048}
+.ftr i{position:absolute;left:4px;top:11px;height:4px;width:calc((100% - 8px)*var(--f));background:linear-gradient(#e6c986 50%,#a8843f 50%)}
+.ftr u{position:absolute;top:2px;width:12px;height:22px;left:calc((100% - 12px)*var(--f));background:#050607;box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #b59658}.ftr:hover u{box-shadow:inset 0 0 0 2px #050607,inset 0 0 0 4px #e6c986}
+/* wins still owed */
+.wins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;margin:4px 2px 10px}.wins>div{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 7px;align-items:center}.wins .pface,.wins .pface canvas{width:32px;height:32px;display:block;image-rendering:pixelated}.wins .pface{background:var(--sock) 0 0/100% 100%}
+.wins b{display:block;font:700 12px/15px Cinzel,serif;color:#efe6cf}.wins span{font:700 14px/16px 'Alegreya Sans',sans-serif;color:#e8a55c}.wins .ok span{color:#a5bd8f}.wins .mbar{grid-column:1/3;margin:0}
+/* drops */
+.lg1 .lc i{font:500 13px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin-left:7px}
+.slot.r-mythic::before,.slot.r-epic::before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;transform:rotate(45deg);z-index:2;background:#c23a2a}.slot.r-epic::before{background:#9b72d0}
+.lgrid.pz{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 0;margin-top:6px}.pz1{display:grid;justify-items:center;gap:1px;cursor:default}.pz1 span{font:500 12px/14px 'Alegreya Sans',sans-serif;color:#cbc3b2;white-space:nowrap}
+.nar .lgrid.pz{grid-template-columns:repeat(6,minmax(0,1fr))}
+.trio>.keyc{grid-template-columns:32px max-content;gap:0 6px;justify-content:center;align-items:center}.keyc>div{display:grid}.kicon{width:32px;height:32px;image-rendering:pixelated}.kicon.gone{filter:grayscale(1) brightness(.5)}
+/* the foot */
+#foot .dpen.b3{grid-template-columns:repeat(3,1fr)}
+#cost{flex:0 0 118px;text-align:center;font:500 13px/16px 'Alegreya Sans',sans-serif;color:#cbc3b2}#cost b{display:block;font:700 15px/18px 'Alegreya Sans',sans-serif;color:#efe6cf}#cost span{display:block}
+#cost.why{flex-basis:150px;font:700 14px/17px 'Alegreya Sans',sans-serif;color:#e8a55c}
+#acts.ask{flex-wrap:wrap;gap:4px 8px}#acts.ask p{flex:1 0 100%;margin:0;font:500 14px/18px 'Alegreya Sans',sans-serif;color:#efe6cf;text-align:center}#acts.ask .pbtn.big:last-child{flex:0 0 96px}
+/* short screens */
+.short #bsw{margin-bottom:6px}.short #bsw .tab{height:16px;line-height:16px}.short #bsw img{height:26px;margin:-7px 0 -3px}.short .bname{margin:4px 2px 2px}.short .bname b{font-size:16px;line-height:19px}.short .phases{margin-bottom:9px}.short .phases b{font-size:13px;line-height:15px}.short .phases b.s{font-size:12px;line-height:14px}.short .phases span{line-height:14px}.short .fsl{margin:0 0 3px}.short #pbody .trio.sumr{margin:0 0 2px}
+.nar .wins{gap:0 6px;margin-left:0;margin-right:0}.nar .wins>div{gap:4px 5px}.nar .wins b{font:700 13px/15px 'Alegreya Sans',sans-serif}

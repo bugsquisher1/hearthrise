@@ -5,7 +5,7 @@
 -- STATUS: supabase/migration-notes/1956-crossbow-bolts-only.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1950-1955 (the bolts' own rows; §0 refuses without them).
 -- EDGE-ORDER: before. The engine that enforces the rule deploys AFTER this file: the engine it replaces already fires bolts from a
---   crossbow, so a hero moved onto bolts here never stops shooting. Applied first, the rule would leave every crossbow empty.
+--   crossbow (Iron Bolts; the others came with 1950). Between 1931 (the new world shape) and that deploy no hunt is played at all.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- WHAT
@@ -17,38 +17,45 @@
 --                                  mid-hunt, so the swap would leave the hero with nothing to fire.
 -- THE HEROES (§3), once:
 --   a hero who fights with a crossbow and wears arrows wears the same rung's bolts instead, and the arrows of that kind in its bag become as
---     many bolts (every paid arrow in the bag when it carries no bow). Storage is not touched: it may feed another hero's bow.
---   in a hunt the bolts go on at the seed horizon, as every mid-hunt change does (1175-hunt-equip.sql), and as many bolts as its hunt bag has
---     arrows left land with them (1129-carry-horizon.sql). Those arrows come home with the hunt. One with Bronze Arrows, or no arrow left, gets a
---     free Bronze Bolt (one in hand keeps it loaded). In a hunt bag with no free line the arrows' own line becomes the bolts'.
+--     many bolts (every paid arrow in the bag when it has no bow but the Practice Bow every hero is given: none in its bag, its hand or in Storage, no Rare one free on the account). Storage is not touched: it may feed another hero's bow.
+--   in a hunt the bolts go on at once, from its last save on, and what it needs in its hunt bag with them: the engine that follows plays all the time
+--     the hunt still owes, and would play it with nothing to fire. (A player's own change waits for the seed horizon so that no death already
+--     shown can be dodged; nobody presses this one.) As many bolts as that bag has arrows left, the worn one among them, ONCE A HERO; those arrows come home with
+--     the hunt. One already paid so, on Bronze Arrows, or down to its last arrow gets 2 free Bronze Bolts (one worn, one in the bag keeps it loaded).
+--     A FULL HUNT BAG gives up a used-up line first (the arrows' own before another). With all ten in use the arrows themselves become the bolts, a
+--     last arrow or the free rung goes home for a Bronze Bolt, and with no arrow line at all the store goes on selling the worn kind.
 --   a saved setup of a crossbow and arrows names the bolts, or the free ones when the hero holds none of that rung.
 --   every hero with Bronze Arrows, a crossbow or a setup that names one gets the 50 free Bronze Bolts a new hero starts with (worth 0 gold).
 --   Bars are not touched: a slot that names an arrow is skipped by a crossbow and marked on the bar.
 --
 -- LOCKS: hr_hunt_lock a hero (the lock its settle, hr_apply and every hunt verb take), in (user, slot) order.
--- IDEMPOTENT: a second apply finds no crossbow with arrows and no hero to give to. Safe to run again right before the engine deploy.
+-- APPLY TWICE: right after 1955; deploy the engine at once; apply once more when no hunt is behind any longer (about 10 minutes later) and before
+--   1980. The second apply catches who changed gear between, or came home from a hunt with arrows still on.
+-- IDEMPOTENT: a second apply finds only heroes who put arrows back on a crossbow. In town theirs change one for one; in a hunt they are never paid twice.
 -- JOURNAL: player_ledger kind 'admin', intent 'crossbow_bolts', one row an item moved.
--- EXPLOIT SURFACE DELTA: none. No client grant, no verb, no price. The one value created is a hunting hero's bolts, at most what its hunt bag held.
+-- EXPLOIT SURFACE DELTA: none. No client grant, no verb, no price. The one value created is a hunting hero's bolts, once a hero, never more than its hunt bag
+--   held arrows; and one worn bolt an apply for a hero whose ten lines hold no arrow (the store feeds it).
 -- REVERSIBLE: re-apply hr_hunt_ammo_use and hr_hunt_restock_items from 1176-hunt-restock-storage.sql and hr_hunt_equip from
 --   1490-hunt-equip-pieces.sql; the bolts given stay.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
 do $mig$
-declare v_md5 text;
+declare v_md5 text; v_r record;
 begin
   if (select count(*) from public.hr_items where item_id in ('bronze_bolts', 'iron_bolts', 'steel_bolts', 'mithril_bolts', 'rune_bolts', 'emberhead_bolts', 'dawnpoint_bolts')) <> 7
      or (select count(*) from public.hr_hunt_supplies where item_id in ('bronze_bolts', 'iron_bolts', 'steel_bolts', 'mithril_bolts', 'rune_bolts', 'emberhead_bolts', 'dawnpoint_bolts')) <> 7 then
     raise exception 'PRECONDITION: apply 1950-1955 crossbow-bolts first (a bolt is not catalogued)'; end if;
-  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_ammo_use()');
-  if v_md5 is distinct from '940f0f0fde7e2c958cf2fb825cf47aeb' and position('CROSSBOW-BOLTS (1956-' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_ammo_use()')), '')) = 0 then
-    raise exception 'PIN: hr_hunt_ammo_use is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
-  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_restock_items(uuid,integer,jsonb)');
-  if v_md5 is distinct from 'd4240a5b58a7e161342ff8c80c4fdfac' and position('CROSSBOW-BOLTS (1956-' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_restock_items(uuid,integer,jsonb)')), '')) = 0 then
-    raise exception 'PIN: hr_hunt_restock_items is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
-  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_equip(integer,jsonb,uuid)');
-  if v_md5 is distinct from '982ad73c0bdf5e33270952071e4f9c03' and position('CROSSBOW-BOLTS (1956-' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_equip(integer,jsonb,uuid)')), '')) = 0 then
-    raise exception 'PIN: hr_hunt_equip is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
+  -- each body this file writes is the chain's before it or EXACTLY this file's own after it: a later file's change to one is never undone by a re-apply
+  for v_r in select * from (values
+      ('public.hr_shot_arm(text)', null, 'dc197b673146236d37eac9131efe58e1'),
+      ('public.hr_hunt_ammo_use()', '940f0f0fde7e2c958cf2fb825cf47aeb', '5dc8f083cb36d4b4ec5078de07a0d533'),
+      ('public.hr_hunt_restock_items(uuid,integer,jsonb)', 'd4240a5b58a7e161342ff8c80c4fdfac', '532cf9028c36a331d7984c168d0b377d'),
+      ('public.hr_hunt_equip(integer,jsonb,uuid)', '982ad73c0bdf5e33270952071e4f9c03', 'a6b41e260b0053b286cc4d5e3f0f9479')) x (fn, before, after) loop
+    v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure(v_r.fn));
+    if v_md5 is distinct from v_r.before and v_md5 is distinct from v_r.after then
+      raise exception 'PIN: % is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_r.fn, v_md5; end if;
+  end loop;
 end $mig$;
 
 -- ── §1 THE RULE ──────────────────────────────────────────────────────────────
@@ -59,7 +66,7 @@ returns text language sql stable set search_path = public, pg_catalog as $fn$
   -- abilities join (1931-): both read the same here.
   select case when i.two_handed then 'bow' else 'crossbow' end
     from public.hr_hunt_weapons w join public.hr_items i on i.item_id = w.item_id
-   where w.item_id = p_item and w.weapon_type in ('ranged', 'crossbow')
+   where w.item_id = p_item and w.weapon_type in ('ranged', 'bow', 'crossbow')
 $fn$;
 revoke execute on function public.hr_shot_arm(text) from public, anon, authenticated, service_role;
 
@@ -386,11 +393,20 @@ end $function$;
 
 -- ── §3 THE HEROES ────────────────────────────────────────────────────────────
 -- One hero: what it wears and carries, moved onto bolts. Answers how it went, or null when it does not fight with a crossbow. Dropped below.
+create or replace function public.hr_bolt_lines(p_session uuid)
+returns bigint language sql stable set search_path = public, pg_catalog as $fn$
+  -- a hunt bag's lines, the ones on their way counted
+  select count(*) from (select b.item_id from public.hunt_bag b where b.session_id = p_session
+                        union select p.item_id from public.hunt_bag_pending p where p.session_id = p_session) x
+$fn$;
+revoke execute on function public.hr_bolt_lines(uuid) from public, anon, authenticated, service_role;
+
 create or replace function public.hr_bolt_swap(p_user uuid, p_slot int)
 returns text language plpgsql set search_path = public, pg_catalog as $fn$
 declare
   v_s     public.hunt_sessions%rowtype;
-  v_arrow text; v_bolt text; v_bow boolean; v_left bigint; v_at timestamptz; v_r record; v_did text := null;
+  v_arrow text; v_bolt text; v_bow boolean; v_left bigint; v_have bigint; v_land bigint; v_made bigint; v_how text; v_many boolean; v_full boolean;
+  v_at timestamptz; v_r record; v_did text := null;
 begin
   v_s := public.hr_hunt_lock(p_user, p_slot);
   if public.hr_shot_arm(coalesce(
@@ -399,7 +415,22 @@ begin
     return null; end if;
   select e.item_id into v_arrow from public.player_equipment e
    where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'ammo' and e.item_id like '%\_arrows';
-  v_bow := exists (select 1 from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and public.hr_shot_arm(v.item_id) = 'bow');
+  v_bow := exists (select 1 from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and public.hr_shot_arm(v.item_id) = 'bow'
+                      and v.item_id <> 'practice_bow')   -- every hero is given one, and its free arrows are never touched below
+    -- a Rare or Signature bow is no bag row (trait_pieces, the account's own), and a hero may still wear its bow while a crossbow is on the way
+    or exists (select 1 from public.trait_pieces t where t.user_id = p_user and t.worn_slot is null and public.hr_shot_arm(t.base) = 'bow')
+    -- a plain bow put away in Storage still fires them (the second read, 2026-12-24): this keeps arrows, and a wrong change could not be undone
+    or exists (select 1 from public.account_bank b where b.user_id = p_user and b.qty > 0 and public.hr_shot_arm(b.item_id) = 'bow' and b.item_id <> 'practice_bow')
+    or exists (select 1 from public.player_equipment e where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'weapon'
+                and public.hr_shot_arm(e.item_id) = 'bow' and e.item_id <> 'practice_bow');
+  -- arrows of that kind still on their way into the hunt bag go back to the bag first, and change with it: they would land as an eleventh line
+  with d as (delete from public.hunt_bag_pending p where p.session_id = v_s.id and p.item_id = v_arrow returning p.qty),
+       n as (select sum(d.qty)::bigint as qty from d having sum(d.qty) > 0),
+       i as (insert into public.player_inventory as pi (user_id, slot, item_id, qty) select p_user, p_slot, v_arrow, n.qty from n
+               on conflict (user_id, slot, item_id) do update set qty = pi.qty + excluded.qty)
+  insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+  select p_user, p_slot, 'admin', 'crossbow_bolts', v_arrow, x.sign * n.qty, jsonb_build_object(x.way, x.place, 'session', v_s.id)
+    from n, (values (-1, 'from', 'carry'), (1, 'to', 'inventory')) x (sign, way, place);
   -- THE BAG: the worn kind, and every other paid kind when no bow is carried. The free rung stays: its bolts are given below.
   for v_r in with d as (delete from public.player_inventory v
                          where v.user_id = p_user and v.slot = p_slot and v.item_id like '%\_arrows' and v.item_id <> 'bronze_arrows'
@@ -424,30 +455,67 @@ begin
               jsonb_build_object('side', 'worn', 'ops', jsonb_build_array(jsonb_build_object('slot', 'ammo', 'item', v_bolt, 'was', v_arrow))));
     v_did := 'worn';
   elsif not exists (select 1 from public.hunt_equip_pending p where p.session_id = v_s.id and p.equip_slot = 'ammo') then
-    -- IN A HUNT: on at the seed horizon, the bolts its hunt bag needs beside it
-    -- (the free rung too: one in the hunt bag keeps it loaded, abilities.js payBasic)
-    select b.qty_left into v_left from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_arrow and b.qty_left > 0;
-    if v_left is null or v_arrow = 'bronze_arrows' then v_bolt := 'bronze_bolts'; v_left := 1; end if;
-    if not exists (select 1 from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_bolt)
-       and (select count(*) from (select b.item_id from public.hunt_bag b where b.session_id = v_s.id
-                                  union select p.item_id from public.hunt_bag_pending p where p.session_id = v_s.id) x)
-           >= coalesce((select value from public.hr_hunt_limits where key = 'bag_lines'), 0) then
-      -- NO FREE LINE: an eleventh would fail the settle that lands it (hr_hunt_bag_fuse), so the arrows' own line becomes the bolts'
-      update public.hunt_bag set item_id = v_bolt where session_id = v_s.id and item_id = v_arrow;
-      v_left := null;
+    -- IN A HUNT: on at once, from the hunt's last save, with bolts beside it in the hunt bag (the free rung too: one there keeps it loaded, abilities.js payBasic)
+    select b.qty_left into v_left from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_arrow;
+    select b.qty_left into v_have from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_bolt;
+    v_left := coalesce(v_left, 0); v_have := coalesce(v_have, 0);
+    v_many := v_arrow <> 'bronze_arrows' and v_left >= 2;
+    v_full := public.hr_bolt_lines(v_s.id) >= coalesce((select value from public.hr_hunt_limits where key = 'bag_lines'), 0);
+    if v_full and v_have < 2 then
+      -- NO FREE LINE: an eleventh would fail the settle that lands it (hr_hunt_bag_fuse), so a used-up line goes, the arrows' own first
+      delete from public.hunt_bag where session_id = v_s.id and item_id = (
+        select b.item_id from public.hunt_bag b where b.session_id = v_s.id and b.qty_left = 0
+           and not exists (select 1 from public.hunt_bag_pending p where p.session_id = v_s.id and p.item_id = b.item_id)
+         order by b.item_id <> v_arrow, b.item_id limit 1);
+      v_full := not found;
     end if;
-    v_at := public.hr_hunt_lever_at(p_user, p_slot);
-    v_at := date_trunc('milliseconds', v_at) + case when v_at > date_trunc('milliseconds', v_at) then interval '1 millisecond' else interval '0' end;
+    if v_have >= 2 then
+      -- its hunt bag already holds these bolts: it wears one of them
+      update public.hunt_bag set qty_left = qty_left - 1 where session_id = v_s.id and item_id = v_bolt;
+      v_how := 'own'; v_made := 0; v_land := 0;
+    elsif v_many and v_full then
+      -- every line holds something: the arrows themselves become the bolts, one of them worn
+      delete from public.hunt_bag where session_id = v_s.id and item_id = v_bolt;
+      update public.hunt_bag set item_id = v_bolt, qty_left = v_left - 1 + v_have where session_id = v_s.id and item_id = v_arrow;
+      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+        values (p_user, p_slot, 'admin', 'crossbow_bolts', v_arrow, -v_left, jsonb_build_object('from', 'hunt', 'for', v_bolt, 'session', v_s.id));
+      v_how := 'line'; v_made := v_left; v_land := 0;
+    elsif v_many and not exists (select 1 from public.player_ledger l where l.user_id = p_user and l.slot = p_slot
+                                    and l.intent = 'crossbow_bolts' and l.meta->>'how' = 'made') then
+      -- as many bolts as it has arrows left, the worn one among them; the arrows come home. ONCE A HERO, however often this file is applied
+      v_how := 'made'; v_made := v_left; v_land := v_left - 1;
+    elsif not v_full or exists (select 1 from public.hunt_bag b where b.session_id = v_s.id and b.item_id = 'bronze_bolts') then
+      v_bolt := 'bronze_bolts'; v_how := 'free'; v_made := 2; v_land := 1;
+    elsif exists (select 1 from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_arrow) then
+      -- every line holds something, the arrows' a last one or the free rung: those go home and the free bolt takes their line
+      insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (p_user, p_slot, v_arrow, v_left)
+        on conflict (user_id, slot, item_id) do update set qty = pi.qty + excluded.qty;
+      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+        values (p_user, p_slot, 'admin', 'crossbow_bolts', v_arrow, -v_left, jsonb_build_object('from', 'hunt', 'session', v_s.id)),
+               (p_user, p_slot, 'admin', 'crossbow_bolts', v_arrow, v_left, jsonb_build_object('to', 'inventory', 'session', v_s.id));
+      v_bolt := 'bronze_bolts'; v_how := 'free'; v_made := 2; v_land := 0;
+      update public.hunt_bag set item_id = v_bolt, qty_loaded = 1, qty_left = 1 where session_id = v_s.id and item_id = v_arrow;
+    else
+      -- ten lines in use and no arrow among them: the store alone feeds this shot, and sells the worn bolt's kind as it sold the arrow's
+      v_how := 'store'; v_made := 1; v_land := 0;
+    end if;
+    -- FROM THE START OF WHAT THE HUNT STILL OWES: the engine that comes with this file plays everything since the last save, and an arrow on a crossbow
+    -- fires nothing there. A hero still wearing a bow keeps it, and its arrows, until the crossbow on its way goes on.
+    v_at := date_trunc('milliseconds', v_s.settled_to);
+    if public.hr_shot_arm((select e.item_id from public.player_equipment e where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'weapon')) is distinct from 'crossbow' then
+      v_at := greatest(v_at, (select p.lands_at from public.hunt_equip_pending p where p.session_id = v_s.id and p.equip_slot = 'weapon')); end if;
     insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, item_id, lands_at, intent_id)
       values (v_s.id, p_user, p_slot, 'ammo', v_bolt, v_at, gen_random_uuid());
-    if v_left is not null then
+    if v_land > 0 then
       insert into public.hunt_bag_pending (session_id, user_id, slot, item_id, qty, lands_at, intent_id)
-        values (v_s.id, p_user, p_slot, v_bolt, v_left, v_at, gen_random_uuid());
+        values (v_s.id, p_user, p_slot, v_bolt, v_land, v_at, gen_random_uuid());
     end if;
     insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
-      values (p_user, p_slot, 'admin', 'crossbow_bolts', v_bolt, 1 + coalesce(v_left, 0),
-              jsonb_build_object('to', 'hunt', 'was', v_arrow, 'session', v_s.id, 'lands_at', v_at));
+      values (p_user, p_slot, 'admin', 'crossbow_bolts', v_bolt, v_made,
+              jsonb_build_object('to', 'hunt', 'how', v_how, 'was', v_arrow, 'session', v_s.id, 'lands_at', v_at));
     update public.hunt_sessions set carry_at = least(coalesce(carry_at, v_at), v_at), version = version + 1 where id = v_s.id;
+    -- the landing (1490, hr_hunt_carry_land) runs when settled_to is written, moved or not: what is due goes on now, before the next window is read
+    update public.hunt_sessions set settled_to = settled_to where id = v_s.id;
     v_did := 'hunt';
   end if;
   update public.player_state set version = version + 1, updated_at = now() where user_id = p_user and slot = p_slot;
@@ -570,3 +638,4 @@ end $chk$;
 
 drop function if exists public.hr_bolt_gifts(uuid);
 drop function if exists public.hr_bolt_swap(uuid, int);
+drop function if exists public.hr_bolt_lines(uuid);

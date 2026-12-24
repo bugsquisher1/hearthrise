@@ -38,7 +38,7 @@ export function huntFor(activeId) {
  *
  * @param o { weaponType (the role key), options (player_action_sets.options), bar (the stored slots), lead (leads its party),
  *            hold (the party's hold seat: hunt_parties.hold_seat, null = take turns),
- *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql),
+ *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql), fallTogether (the same for a death or a full bag),
  *            wornTraits, wornSignature, wornImbues (the server's projections, hr_hunt_instance_read), readAtMs (the hunt session's
  *            settled_to that read stood at: a worn imbuement's msLeft counts from it) }
  */
@@ -90,12 +90,13 @@ export function heroSetup(o) {
       ...(Number.isInteger(opt.depth_limit) ? { depthLimit: opt.depth_limit } : {}) } : {}),
     lead: o.lead === true,
     /* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat whose tank holds every lap, the leader's pick (only a
-       leading hero carries it; combat-sim.js holdPick); null = the tanks take turns. */
+       leading hero carries it; pull-cycle.js holdPick); null = the tanks take turns. */
     hold: o.lead === true && Number.isInteger(o.hold) && o.hold >= 0 ? o.hold : null,
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line read by the settle
        for every member (hr_hunt_instance_read `leave_together`); anything but an explicit true is off, so an
        engine reading a server that does not carry it sends nobody home (combat-sim.js cascadeFrom). */
     leaveTogether: o.leaveTogether === true,
+    fallTogether: o.fallTogether === true,
     /* THE GATHERING SHARE: stored, INERT until the gathering engine lands (hunt-sessions.js GATHER_SHARE). */
     gatherShare: Number.isInteger(opt.gather_share) ? opt.gather_share : 0, gatherInert: true,
     actionSet: pick('action_set', 'hunt'),

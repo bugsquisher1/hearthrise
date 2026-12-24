@@ -89,6 +89,11 @@ export function checks(o = {}) {
     ['grave_guards_mail', 'mithril_platebody', tank, 'tank', true], ['grave_guards_mail', 'mithril_platebody', mage, 'mage', true], ['grave_guards_mail', 'mithril_platebody', axes, 'hatchet hero', false],
     ['pikemans_gauntlets', 'mithril_gauntlets', tank, 'tank', true], ['pikemans_gauntlets', 'mithril_gauntlets', axes, 'hatchet hero', false], ['stokers_ring', 'ruby_signet', mage, 'mage', true], ['stokers_ring', 'ruby_signet', bow, 'ranger', false],
     ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, 'tank', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
+  /* a rule that names an ability holds for each weapon's own in that place (abilities.js isMove), and one of several is enough (review 2026-12-24: six Signatures read as unused on weapons that play them) */
+  const sword = { weapon: 'steel_sword' }, xbow = { weapon: 'maple_crossbow' };
+  for (const [sig, base, eq, who, on] of [['kobold_idol', 'ruby_signet', sword, 'sword hero', true], ['charred_sabre', 'steel_sword', sword, 'sword hero', true], ['pikemans_gauntlets', 'mithril_gauntlets', sword, 'sword hero', true], ['barrow_knights_blade', 'steel_sword', sword, 'sword hero', true],
+    ['barrow_knights_blade', 'steel_sword', tank, 'tank', true], ['fleshers_strop', 'ruby_signet', xbow, 'crossbow hero', true], ['ferry_pennies', 'ruby_signet', axes, 'hatchet hero', true], ['ferry_pennies', 'ruby_signet', healer, 'healer', true], ['ferry_pennies', 'ruby_signet', mage, 'mage', false],
+    ['kobold_idol', 'ruby_signet', axes, 'hatchet hero', false], ['fleshers_strop', 'ruby_signet', tank, 'tank', false]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
   /* ID-4 */
   const ring = V.itemOf('ruby_signet'), one = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet' }, melee))), two = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet', ring2: 'copper_ring' }, melee)));
   must('ID-4', one === 'ring2' && two === 'ring2', 'a second ring goes to ' + one + ', a third to ' + two);
@@ -140,9 +145,9 @@ export function checks(o = {}) {
   for (const [what, got, meant] of [['beside a ring of its kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring'], ['over a shield of its kind', clash('stand_between', shield, [wears(0, held, { shield: 'stand_between' })]), null],
     ['beside a ring of another kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'first_bloom' })]), null], ['of a hero\'s own, with a copy on another hero', clash('stand_between', shield, [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), null],
     ['that counts once a party, with a copy on another hero', clash('banded_oath', relic('copper_ring', 'banded_oath'), [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring H1']]) must('ID-8', got === meant, 'a Trait ' + what + ' clashes with ' + got + ', not ' + meant);
-  const mates = V.stackMates('stand_between'), fresh = V.stackMates('early_start');
+  const mates = V.stackMates('stand_between'), fresh = V.stackMates('full_wick');
   must('ID-8', mates.includes('banded_oath') && !mates.includes('stand_between') && mates.every((id) => TRAITS[id].key === TRAITS.stand_between.key), 'Stand Between names ' + mates);
-  must('ID-8', fresh.includes('first_blast') && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Early Start names ' + fresh.join());
+  must('ID-8', fresh.includes('low_lamp') && Object.keys(TRAITS).some((id) => TRAITS[id].key === TRAITS.full_wick.key && !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)) && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Full Wick (which needs a Trait of its key on a ground not open yet) names ' + fresh.join());
   return bad;
 }
 

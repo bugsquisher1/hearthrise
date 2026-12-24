@@ -1812,7 +1812,7 @@ async function darkBeforeTheCut(plant = false) {
 const MUTANTS = [
   { arm: 'TJ-BUSY', name: 'the hunt door does not see a trade job', fn: 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)',
     find: '  if exists (select 1 from public.trade_jobs j where j.user_id = p_uid and j.slot = p_slot and j.settled_at is null) then', repl: '  if false then' },
-  { arm: 'TJ-BUSY', name: 'Carry on lets HRJ01 stop the press for all', fn: 'public.hr_carry_on(integer[],bigint,uuid)',
+  { arm: 'TJ-BUSY', name: 'Carry on lets HRJ01 stop the press for all', fn: 'public.hr_carry_on(integer[],bigint,uuid,jsonb)',
     find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", repl: "    exception when sqlstate 'HRC70' then" },
   { arm: 'TJ-BUSY', name: 'Burn all runs with no server count', sql: 'alter table public.player_state disable trigger hr_work_run_count', undo: 'alter table public.player_state enable trigger hr_work_run_count' },
   { arm: 'TJ-TWIN', name: 'the draw ORs 63 where mulberry32 ORs 61', fn: 'public.hr_trade_mulberry(bigint)',
@@ -1887,7 +1887,7 @@ const MUTANTS = [
   { arm: 'TJ-AFFORD', name: 'a purse that dropped since the read keeps the old row on screen', fn: 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)',
     find: "case when v_a->>'error' = 'insufficient_gold' then public.hr_trade_fresh_quote(", repl: 'case when false then public.hr_trade_fresh_quote(' },
   { arm: 'TJ-AFFORD', name: 'the time of the row is the whole day\'s, not the count\'s', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
-    find: 'false, 0, pc.n, m.n::int, 1000000000000)', repl: 'false, 0, pc.n, n.n::int, 1000000000000)' },
+    find: ', pc.n, m.n::int, 1000000000000)', repl: ', pc.n, n.n::int, 1000000000000)' },
   /* THE AMOUNT (1128-job-amount.sql) */
   { arm: 'TJ-AMOUNT', name: 'the count read answers the whole row whatever is picked', fn: 'public.hr_trade_job_count_quote(integer,text,integer)',
     find: "or p_count >= (v_row->'quote'->>'count')::int then", repl: 'or true then' },

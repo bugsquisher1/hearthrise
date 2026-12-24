@@ -56,7 +56,7 @@ const snapshot = async (db, uids) => JSON.stringify({ purses: await Promise.all(
 /* four accounts of Level 60 in one party, `before` played in town, then the hunt */
 async function party(db, which, before, windows = 4) {
   const problems = [];
-  const run = await prepare({ heroes: 4, windows, windowMs: 90000, hunt: MUSTER, door: which, db, level: LEVEL, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: 4, windows, windowMs: 90000, hunt: MUSTER, door: which, still: true, db, level: LEVEL, anchorMs: ANCHOR, gear: GEAR,
     beforeEnter: async (x) => {
       await db.query("update public.hr_flags set enabled = true where key in ('party_guide', 'trait_drops', 'trait_pieces')");
       await db.query('update public.account_wallet set gold = 5000000');

@@ -1,0 +1,1 @@
+import {kit,TIERS,ITEMS} from './kit.mjs';console.log(TIERS.join());for(const L of [12,22,41,60,85,100,140])for(const r of ['tank','melee_dps','ranger','mage','healer'])console.log(L,r,Object.entries(kit()(r,0,L)).map(([s,i])=>i+'/'+(ITEMS[i]||{}).iL).join(' '))

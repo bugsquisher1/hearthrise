@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 9e07553914bee01f6f302ea9d13e9c1af52fd2b9b7130dd3f493597d8e20df53
+--   digest: 6fc3b292dd508897c8670be936f5417de565fa852367f2e8e5a16e7e5f1e1ba9
 --   68 supplies, 236 hunts (named + training), 46 limits, 23 end reasons,
 --   1537 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 37 hunt grounds
@@ -836,30 +836,30 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('turnip_juice', 'mana', false, 0, null);
 delete from public.hr_hunt_basic_supplies;
 insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana, price, sheaf) values
-  ('plain_carved_earth_rune', 'ammo', 'carved_earth_rune', 0, 0, 3, 2),
-  ('plain_carved_fire_rune', 'ammo', 'carved_fire_rune', 0, 0, 3, 2),
-  ('plain_carved_ice_rune', 'ammo', 'carved_ice_rune', 0, 0, 3, 2),
-  ('plain_carved_poison_rune', 'ammo', 'carved_poison_rune', 0, 0, 3, 2),
-  ('plain_carved_rupture_rune', 'ammo', 'carved_rupture_rune', 0, 0, 3, 2),
-  ('plain_carved_water_rune', 'ammo', 'carved_water_rune', 0, 0, 3, 2),
+  ('plain_carved_earth_rune', 'ammo', 'carved_earth_rune', 0, 0, 8, 2),
+  ('plain_carved_fire_rune', 'ammo', 'carved_fire_rune', 0, 0, 8, 2),
+  ('plain_carved_ice_rune', 'ammo', 'carved_ice_rune', 0, 0, 8, 2),
+  ('plain_carved_poison_rune', 'ammo', 'carved_poison_rune', 0, 0, 8, 2),
+  ('plain_carved_rupture_rune', 'ammo', 'carved_rupture_rune', 0, 0, 8, 2),
+  ('plain_carved_water_rune', 'ammo', 'carved_water_rune', 0, 0, 8, 2),
   ('plain_dawnpoint_arrows', 'ammo', 'dawnpoint_arrows', 0, 0, 6, 2),
   ('plain_dawnpoint_bolts', 'ammo', 'dawnpoint_bolts', 0, 0, 6, 2),
   ('plain_earth_rune', 'ammo', 'chalked_earth_rune', 0, 0, 1, 2),
   ('plain_emberhead_arrows', 'ammo', 'emberhead_arrows', 0, 0, 5, 2),
   ('plain_emberhead_bolts', 'ammo', 'emberhead_bolts', 0, 0, 5, 2),
-  ('plain_etched_earth_rune', 'ammo', 'etched_earth_rune', 0, 0, 2, 2),
-  ('plain_etched_fire_rune', 'ammo', 'etched_fire_rune', 0, 0, 2, 2),
-  ('plain_etched_ice_rune', 'ammo', 'etched_ice_rune', 0, 0, 2, 2),
-  ('plain_etched_poison_rune', 'ammo', 'etched_poison_rune', 0, 0, 2, 2),
-  ('plain_etched_rupture_rune', 'ammo', 'etched_rupture_rune', 0, 0, 2, 2),
-  ('plain_etched_water_rune', 'ammo', 'etched_water_rune', 0, 0, 2, 2),
+  ('plain_etched_earth_rune', 'ammo', 'etched_earth_rune', 0, 0, 5, 2),
+  ('plain_etched_fire_rune', 'ammo', 'etched_fire_rune', 0, 0, 5, 2),
+  ('plain_etched_ice_rune', 'ammo', 'etched_ice_rune', 0, 0, 5, 2),
+  ('plain_etched_poison_rune', 'ammo', 'etched_poison_rune', 0, 0, 5, 2),
+  ('plain_etched_rupture_rune', 'ammo', 'etched_rupture_rune', 0, 0, 5, 2),
+  ('plain_etched_water_rune', 'ammo', 'etched_water_rune', 0, 0, 5, 2),
   ('plain_fire_rune', 'ammo', 'chalked_fire_rune', 0, 0, 1, 2),
-  ('plain_graven_earth_rune', 'ammo', 'graven_earth_rune', 0, 0, 5, 2),
-  ('plain_graven_fire_rune', 'ammo', 'graven_fire_rune', 0, 0, 5, 2),
-  ('plain_graven_ice_rune', 'ammo', 'graven_ice_rune', 0, 0, 5, 2),
-  ('plain_graven_poison_rune', 'ammo', 'graven_poison_rune', 0, 0, 5, 2),
-  ('plain_graven_rupture_rune', 'ammo', 'graven_rupture_rune', 0, 0, 5, 2),
-  ('plain_graven_water_rune', 'ammo', 'graven_water_rune', 0, 0, 5, 2),
+  ('plain_graven_earth_rune', 'ammo', 'graven_earth_rune', 0, 0, 12, 2),
+  ('plain_graven_fire_rune', 'ammo', 'graven_fire_rune', 0, 0, 12, 2),
+  ('plain_graven_ice_rune', 'ammo', 'graven_ice_rune', 0, 0, 12, 2),
+  ('plain_graven_poison_rune', 'ammo', 'graven_poison_rune', 0, 0, 12, 2),
+  ('plain_graven_rupture_rune', 'ammo', 'graven_rupture_rune', 0, 0, 12, 2),
+  ('plain_graven_water_rune', 'ammo', 'graven_water_rune', 0, 0, 12, 2),
   ('plain_ice_rune', 'ammo', 'chalked_ice_rune', 0, 0, 1, 2),
   ('plain_iron_arrows', 'ammo', 'iron_arrows', 0, 0, 1, 4),
   ('plain_iron_bolts', 'ammo', 'iron_bolts', 0, 0, 1, 3),
@@ -869,12 +869,12 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_rune_arrows', 'ammo', 'rune_arrows', 0, 0, 3, 2),
   ('plain_rune_bolts', 'ammo', 'rune_bolts', 0, 0, 3, 2),
   ('plain_rupture_rune', 'ammo', 'chalked_rupture_rune', 0, 0, 1, 2),
-  ('plain_scored_earth_rune', 'ammo', 'scored_earth_rune', 0, 0, 2, 2),
-  ('plain_scored_fire_rune', 'ammo', 'scored_fire_rune', 0, 0, 2, 2),
-  ('plain_scored_ice_rune', 'ammo', 'scored_ice_rune', 0, 0, 2, 2),
-  ('plain_scored_poison_rune', 'ammo', 'scored_poison_rune', 0, 0, 2, 2),
-  ('plain_scored_rupture_rune', 'ammo', 'scored_rupture_rune', 0, 0, 2, 2),
-  ('plain_scored_water_rune', 'ammo', 'scored_water_rune', 0, 0, 2, 2),
+  ('plain_scored_earth_rune', 'ammo', 'scored_earth_rune', 0, 0, 3, 2),
+  ('plain_scored_fire_rune', 'ammo', 'scored_fire_rune', 0, 0, 3, 2),
+  ('plain_scored_ice_rune', 'ammo', 'scored_ice_rune', 0, 0, 3, 2),
+  ('plain_scored_poison_rune', 'ammo', 'scored_poison_rune', 0, 0, 3, 2),
+  ('plain_scored_rupture_rune', 'ammo', 'scored_rupture_rune', 0, 0, 3, 2),
+  ('plain_scored_water_rune', 'ammo', 'scored_water_rune', 0, 0, 3, 2),
   ('plain_steel_arrows', 'ammo', 'steel_arrows', 0, 0, 1, 2),
   ('plain_steel_bolts', 'ammo', 'steel_bolts', 0, 0, 1, 2),
   ('plain_water_rune', 'ammo', 'chalked_water_rune', 0, 0, 1, 2),
@@ -3897,7 +3897,7 @@ delete from public.hr_boss_calls;
 -- the price's CHECK is restated below; it goes first, so a row the new one allows (a fight at 0 gold, Tyler 2026-11-20) is never judged by the old
 alter table public.hr_boss_calls drop constraint if exists hr_boss_calls_fight_ck;
 insert into public.hr_boss_calls (call_id, hunt_id, from_hunt, monster_id, limit_ms, fight_fee, fight_stamina_ms, max_fights, drops, boss_level, boss_id, wins) values
-  ('chief_coppercap', 'coppercap_warrens_called', 'coppercap_warrens', 'chief_coppercap_called', 600000, 0, 150000, 100, '[{"item":"big_bones","ppm":1000000,"band":"common"},{"item":"coppercaps_tallow","ppm":144000,"band":"uncommon"},{"item":"steel_platebody","ppm":12660,"band":"scarce"},{"item":"steel_platebody_reinforced","ppm":10550,"band":"scarce"},{"item":"steel_platebody_fitted","ppm":10550,"band":"scarce"},{"item":"steel_platebody_fine","ppm":8440,"band":"scarce"},{"item":"boarhide_body","ppm":12660,"band":"scarce"},{"item":"boarhide_body_reinforced","ppm":10550,"band":"scarce"},{"item":"boarhide_body_fitted","ppm":10550,"band":"scarce"},{"item":"boarhide_body_fine","ppm":8440,"band":"scarce"},{"item":"scholar_body","ppm":12660,"band":"scarce"},{"item":"scholar_body_reinforced","ppm":10550,"band":"scarce"},{"item":"scholar_body_fitted","ppm":10550,"band":"scarce"},{"item":"scholar_body_fine","ppm":8440,"band":"scarce"},{"item":"coppercap_shield","ppm":42200,"band":"scarce"},{"item":"steelgrate","ppm":13300,"band":"rare"},{"item":"war_crown","ppm":13500,"band":"rare"},{"item":"willow_wand","ppm":3300,"band":"rare"},{"item":"willow_wand_true","ppm":2750,"band":"rare"},{"item":"willow_wand_heavy","ppm":2750,"band":"rare"},{"item":"willow_wand_fine","ppm":2200,"band":"rare"},{"item":"willow_spellbook","ppm":11000,"band":"rare"},{"item":"willow_staff","ppm":3300,"band":"rare"},{"item":"willow_staff_true","ppm":2750,"band":"rare"},{"item":"willow_staff_heavy","ppm":2750,"band":"rare"},{"item":"willow_staff_fine","ppm":2200,"band":"rare"},{"item":"verdigris_cake","ppm":11000,"band":"rare"},{"item":"coppercaps_cauldron","ppm":1230,"band":"trophy"},{"item":"cauldron_lid","ppm":8000,"band":"rare"}]'::jsonb, 52, 'chief_coppercap', 10),
+  ('chief_coppercap', 'coppercap_warrens_called', 'coppercap_warrens', 'chief_coppercap_called', 600000, 0, 150000, 100, '[{"item":"big_bones","ppm":1000000,"band":"common"},{"item":"coppercaps_tallow","ppm":138000,"band":"uncommon"},{"item":"steel_platebody","ppm":12150,"band":"scarce"},{"item":"steel_platebody_reinforced","ppm":10125,"band":"scarce"},{"item":"steel_platebody_fitted","ppm":10125,"band":"scarce"},{"item":"steel_platebody_fine","ppm":8100,"band":"scarce"},{"item":"boarhide_body","ppm":12150,"band":"scarce"},{"item":"boarhide_body_reinforced","ppm":10125,"band":"scarce"},{"item":"boarhide_body_fitted","ppm":10125,"band":"scarce"},{"item":"boarhide_body_fine","ppm":8100,"band":"scarce"},{"item":"scholar_body","ppm":12150,"band":"scarce"},{"item":"scholar_body_reinforced","ppm":10125,"band":"scarce"},{"item":"scholar_body_fitted","ppm":10125,"band":"scarce"},{"item":"scholar_body_fine","ppm":8100,"band":"scarce"},{"item":"coppercap_shield","ppm":40500,"band":"scarce"},{"item":"steelgrate","ppm":12800,"band":"rare"},{"item":"war_crown","ppm":13000,"band":"rare"},{"item":"willow_wand","ppm":3150,"band":"rare"},{"item":"willow_wand_true","ppm":2625,"band":"rare"},{"item":"willow_wand_heavy","ppm":2625,"band":"rare"},{"item":"willow_wand_fine","ppm":2100,"band":"rare"},{"item":"willow_spellbook","ppm":10500,"band":"rare"},{"item":"willow_staff","ppm":3150,"band":"rare"},{"item":"willow_staff_true","ppm":2625,"band":"rare"},{"item":"willow_staff_heavy","ppm":2625,"band":"rare"},{"item":"willow_staff_fine","ppm":2100,"band":"rare"},{"item":"verdigris_cake","ppm":10500,"band":"rare"},{"item":"coppercaps_cauldron","ppm":1180,"band":"trophy"},{"item":"cauldron_lid","ppm":8000,"band":"rare"}]'::jsonb, 52, 'chief_coppercap', 10),
   ('rat_king', 'millrace_sewer_called', 'millrace_sewer', 'rat_king_called', 600000, 0, 120000, 100, '[{"item":"bones","ppm":1000000,"band":"common"},{"item":"knotted_tails","ppm":150000,"band":"uncommon"},{"item":"crown_shard","ppm":14000,"band":"rare"},{"item":"kingsgrate","ppm":16000,"band":"rare"},{"item":"rat_kings_knot","ppm":14000,"band":"rare"},{"item":"rat_kings_crown","ppm":1480,"band":"trophy"},{"item":"kingstooth","ppm":10000,"band":"rare"}]'::jsonb, 16, 'rat_king', 5);
 alter table public.hr_boss_calls alter column fight_fee set not null, alter column fight_stamina_ms set not null, alter column max_fights set not null, alter column drops set not null,
   alter column boss_level set not null, alter column boss_id set not null, alter column wins set not null;

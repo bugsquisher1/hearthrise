@@ -46,7 +46,7 @@ async function reader() {
     const heroes = res.heroes.map((h) => {
       const tr = h.xpTrace || [], a = tr.filter((e) => e[0] <= from).pop() || [0, 0, 0], b = tr[tr.length - 1] || a, hrs = b[2] - a[2];
       return { pay: hrs > 0.05 ? r((b[1] - a[1]) / hrs / table(h.level)) : null, net: h.raw.wallHours > 0 ? r((h.raw.levelXp - h.raw.xpLostLevel) / h.raw.wallHours / table(h.level)) : null, hours: h.hours, dps: h.dps, taken: h.takenPerH, hp: h.maxHp,
-        heal: h.healOutPerH, gold: h.incomePerH, store: h.storePerH, deaths: h.deaths, ended: h.ended, killers: h.killers, casts: h.castsPerH, under30: h.hpUnder.p30, landed: h.landedPct,
+        heal: h.healOutPerH, gold: h.incomePerH, coin: h.coinPerH, rares: h.raresPerH, store: h.storePerH, deaths: h.deaths, ended: h.ended, killers: h.killers, casts: h.castsPerH, under30: h.hpUnder.p30, landed: h.landedPct,
         held: h.traits ? h.traits.held : null, events: h.traits ? h.traits.events : null };
     });
     const bad = [];

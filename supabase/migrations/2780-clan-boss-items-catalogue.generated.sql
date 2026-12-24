@@ -207,7 +207,7 @@ create table if not exists public.hr_catalogue_meta (
 --        item, so the claim pays the task's pick as the catalogue reads it then (hr_tally_held_pick). The terms trigger refuses every
 --        writer that moves a term (1131, Security E-3), so this one statement runs with it disabled, inside this transaction.
 --   (P6) A TRAIT PIECE whose base is cut is deleted, worn or free, as a sale deletes one (hr_piece_sell); a worn one's base leaves the
---        worn set in the held-goods block (an unequip, with its triggers).
+--        worn set in the held-goods block (an unequip, with its triggers). A Hearth Mold is a piece row whose base was never an item: it stays.
 -- Each is ONE `admin` player_ledger row (intent bench_cut_removed, the place in meta.source); every touched account's heroes move a
 -- version. A retry finds nothing and writes nothing. A MONSTER: no pending row pays out on one. A held tally task names its monster
 -- through hr_tally_tasks, whose foreign key refuses removing a task a hero holds (tools/gen-tally-tasks.mjs, by design), so a done
@@ -389,7 +389,7 @@ declare
     'hunt_equip_pending', 'h.item_id <> all ($1)',
     'player_key_ring', 'h.item_id <> all ($1)',
     'hero_tally_tasks', 'h.reward_item <> all ($1)',
-    'trait_pieces', 'h.base <> all ($1)'
+    'trait_pieces', 'h.base <> all ($1) and h.base <> all (array[''hearth_mold'']::text[])'
   );
   v_t text; v_w text; v_n bigint; v_cut jsonb := '{}'; v_led jsonb := '{}'; v_users uuid[] := '{}'; v_sids uuid[] := '{}';
   v_job jsonb; r record;
@@ -487,8 +487,9 @@ begin
     alter table public.hero_tally_tasks enable trigger hr_tally_task_terms;
   end if;
   -- (P6) trait_pieces: A PIECE OF A CUT BASE is deleted, worn or free
-  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) loop
-    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep)
+  --      (a Hearth Mold's base is its own, no hr_items row, so no list cuts it)
+  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) and t.base <> all (array['hearth_mold']::text[]) loop
+    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep) and t.base <> all (array['hearth_mold']::text[])
                returning t.id, t.user_id, t.found_slot, t.worn_slot, t.worn_equip_slot, t.base, t.rarity, t.traits, t.signature, t.hunt_id)
     insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
     select d.user_id, coalesce(d.worn_slot, d.found_slot), 'admin', 'bench_cut_removed', d.base, -1,
@@ -5089,7 +5090,7 @@ begin
       'hunt_equip_pending', 'h.item_id <> all ($1)',
       'player_key_ring', 'h.item_id <> all ($1)',
       'hero_tally_tasks', 'h.reward_item <> all ($1)',
-      'trait_pieces', 'h.base <> all ($1)'
+      'trait_pieces', 'h.base <> all ($1) and h.base <> all (array[''hearth_mold'']::text[])'
     )) e loop
     execute format('select count(*) from public.%I h where %s', v_t, v_w) into v_n using v_ids;
     if v_n <> 0 then raise exception 'VERIFY: % pending row(s) of public.% name an item this catalogue removes', v_n, v_t; end if;

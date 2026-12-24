@@ -559,6 +559,20 @@ async function pureRules(M) {
     if (heres().length < 2 || heres().some((c) => c.args.p_away !== false)) fail('TW-34 shown again, the beat did not come back to keepaliveMs, shown: ' + JSON.stringify(heres().map((c) => c.args)));
     for (const t of heroes) t.destroy();
   }
+  // TW-34, on a browser that wakes a hidden tab once a minute, each wake up to 20 ms late: every wake sends, so no gap outlasts the hold.
+  {
+    const sent = [];
+    let now = 0, tick = null;
+    const server = meServer([]);
+    const here = new M.herald.TownHere({ now: () => now, server: { rpc: (name, args) => { if (name === 'hr_town_here') sent.push(now); return server.rpc(name, args); } } });
+    const t = new M.town.TownPresence({ server, slot: 0, self: () => TYLER, town: 'town_common', here, busy: () => false, timers: { setTimer: (fn) => { tick = fn; return 1; }, clearTimer: () => {} }, now: () => now });
+    t.stand(); await settle();
+    here.setAway(true); await settle();
+    for (let k = 1; k <= 60; k++) { now = k * 60000 + (k * 13) % 21; tick(); await settle(); }
+    const gaps = sent.slice(1).map((at, i) => at - sent[i]);
+    if (gaps.length < 2 || Math.max(...gaps) >= 90000) fail('TW-34 woken once a minute, a hidden page let ' + Math.max(0, ...gaps) + ' ms pass between keepalives (' + sent.length + ' in an hour; the server holds a body 90 s)');
+    t.destroy();
+  }
   // TW-34, through the page's own door (AccountSession.setPageHidden): shown again, the beat is the shown one and says so.
   {
     const sent = [], due = [];

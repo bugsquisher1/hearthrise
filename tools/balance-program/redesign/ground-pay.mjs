@@ -8,6 +8,8 @@
 //   --grounds a,b (with either): only those grounds are played, and only their rows are written; every other ground keeps the rows it has
 //   --shapes pair,mage (with either): only those shapes are played, and only their rows are written (a rule that moves a small company's pay alone,
 //                   S-125, leaves the four's rows to the number)
+//   --recoin <old ground-rates.js>     only the coin a kill pays moved: every open ground's gold and net x its new coin level over the old, on the coin's
+//                   share of its hour (ground-pay-rates.json). Seconds, where the whole grid is hours. tests/ground-advice.mjs plays cells of the result
 //
 // THE GRID: every open ground (and the Levels past its band, since a company may stay), seven shapes (the starter four and pair, and each role alone), two
 // bars (`given`: start-kit.js START_BAR and the role's own moves; `own`: a recorded player's, tools/balance-sim/played.mjs), two openings (`floor`: Depth 1, a
@@ -18,8 +20,8 @@
 // PURE ESM; Node only.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from '../../../tests/_is-main.mjs';
 import { playCells, tableRate } from './held-four.mjs';
 import { DANGER_GROUNDS, DANGER } from '../../../src/data/danger.js';
@@ -88,6 +90,26 @@ function cut(rows, off) {
   return rows.filter((_, i) => keep.has(i));
 }
 
+/** Both tables into src/data/ground-pay.js, its header kept. */
+function save(pay, own) {
+  const block = (o, f) => Object.entries(o).map(([g, v]) => `  ${g}: Object.freeze({\n` + Object.entries(v).map(([s, r]) => `    ${s}: ${f(r)},`).join('\n') + '\n  }),').join('\n');
+  const file = join(ROOT, 'src', 'data', 'ground-pay.js'), text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const head = text.slice(0, text.indexOf('export const GROUND_PAY'));
+  writeFileSync(file, head + `export const GROUND_PAY = Object.freeze({\n${block(pay, (r) => JSON.stringify(r))}\n});\nexport const GROUND_PAY_OWN = Object.freeze({\n${block(own, (r) => JSON.stringify(r))}\n});\n`);
+  return file;
+}
+
+/** GROUND_PAY and GROUND_PAY_OWN with each ground's gold and net moved by its coin level, `share` the coin's part of its hour. */
+export function recoined(before, after, share, pay = GROUND_PAY, own = GROUND_PAY_OWN) {
+  const ten = (v) => Math.round(v / 10) * 10;
+  const move = (table) => Object.fromEntries(Object.entries(table).map(([g, shapes]) => {
+    const up = (after[g].coinPm / before[g].coinPm - 1) * share[g];
+    if (!Number.isFinite(up)) throw new Error('ground-pay: no coin level or coin share for ' + g);
+    return [g, Object.fromEntries(Object.entries(shapes).map(([s, rows]) => [s, rows.map((r) => r.map((v, k) => (k === 2 || k === 5 ? ten(v * (1 + up)) : k === 3 || k === 6 ? ten(v + r[k - 1] * up) : v)))]))];
+  }));
+  return { pay: move(pay), own: move(own) };
+}
+
 function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES)) {
   const all = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
   const at = (k, tag) => { const xs = all.map((r) => r[k + ' ' + tag]).filter(Boolean); if (!xs.length) throw new Error('ground-pay: no cell ' + k + ' ' + tag);
@@ -109,10 +131,7 @@ function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES)) {
       n += own[g][s].length;
     }
   }
-  const block = (o, f) => Object.entries(o).map(([g, v]) => `  ${g}: Object.freeze({\n` + Object.entries(v).map(([s, r]) => `    ${s}: ${f(r)},`).join('\n') + '\n  }),').join('\n');
-  const file = join(ROOT, 'src', 'data', 'ground-pay.js'), text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-  const head = text.slice(0, text.indexOf('export const GROUND_PAY'));
-  writeFileSync(file, head + `export const GROUND_PAY = Object.freeze({\n${block(pay, (r) => JSON.stringify(r))}\n});\nexport const GROUND_PAY_OWN = Object.freeze({\n${block(own, (r) => JSON.stringify(r))}\n});\n`);
+  const file = save(pay, own);
   console.log('wrote ' + file + ': ' + n + ' Levels over ' + OPEN.length + ' grounds x ' + Object.keys(SHAPE_STYLES).length + ' shapes, ' + files.length + ' seed file(s)');
 }
 
@@ -124,6 +143,13 @@ if (isMain(import.meta.url)) {
   const shapes = opt('--shapes') ? opt('--shapes').split(',') : Object.keys(SHAPE_STYLES);
   if (shapes.some((s) => !(s in SHAPE_STYLES))) { console.error('ground-pay: not a shape: ' + shapes.join(', ')); process.exit(2); }
   if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes);
+  else if (opt('--recoin')) {
+    const imp = (f) => import(pathToFileURL(f).href), before = (await imp(resolve(opt('--recoin')))).GROUND_RATES, after = (await imp(join(ROOT, 'src', 'data', 'ground-rates.js'))).GROUND_RATES;
+    const read = JSON.parse(readFileSync(join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json'), 'utf8')).grounds;
+    const share = Object.fromEntries(Object.entries(read).map(([g, r]) => { const coin = (r.coinH * before[g].coinPm) / r.played.coinPm; return [g, coin / (coin + r.lootH)]; }));
+    const { pay, own } = recoined(before, after, share);
+    console.log('wrote ' + save(pay, own) + ': gold and net moved by the coin level');
+  }
   else if (opt('--write')) write(opt('--write').split(','), only, shapes);
-  else { console.error('ground-pay: --measure <out.json> or --write <in.json>,...'); process.exit(2); }
+  else { console.error('ground-pay: --measure <out.json> --write <in.json>,... or --recoin <old ground-rates.js>'); process.exit(2); }
 }

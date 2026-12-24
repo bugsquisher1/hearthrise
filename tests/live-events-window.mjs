@@ -48,6 +48,7 @@ import { ROOT, serve, SDK_STUB, openFar } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { FIRST_RED } from './_mutant-verdict.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -474,6 +475,8 @@ async function checks(overrides, want = null) {
       if (r.page.length || Object.values(r.rows).some((l) => l.length)) fails.push('LW-CLOCK after the close reads ' + JSON.stringify({ page: r.page }));
       await ctx.close();
     }
+  } catch (e) {
+    if (e !== FIRST_RED) throw e;
   } finally {
     await browser.close();
     server.close();
@@ -521,10 +524,10 @@ async function main() {
       const src = (await readFile(join(ROOT, m.file), 'utf8')).replace(/\r\n/g, '\n');
       if (src.split(m.from).length !== 2) throw new Error('anchor: ' + m.name);
       let got;
-      try { got = await checks({ [m.file]: src.replace(m.from, () => m.to) }); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 160)]; }
+      try { got = await checks({ [m.file]: src.replace(m.from, () => m.to) }, m.want); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 160)]; }
       const hit = got.some((p) => m.want.test(p));
       if (!hit) escaped++;
-      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got[0] || 'every rule held').slice(0, 130));
+      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got.find((p) => m.want.test(p)) || got[0] || 'every rule held').slice(0, 130));
     }
     console.log(escaped ? `live-events-window --mutate: ${escaped} ESCAPED` : `live-events-window --mutate: ${list.length}/${list.length} caught`);
     process.exit(escaped ? 1 : 0);

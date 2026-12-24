@@ -742,10 +742,13 @@
 :root[data-ui="iron"][data-flash="off"] .is-levelup .hi-hearth { background-position-y: -368px; animation: hi-soft 2s ease-out 1 both; }
 :root[data-ui="iron"][data-flash="off"] .is-levelup :is(.hi-clasps, .hi-trail > .is-wave) { animation: none; }
 @keyframes hi-soft { from { opacity: 0; } to { opacity: 1; } }
-/* half a screen: the plate stands past the Party, so a long name in its middle ran under the gold ("Gąszcz Meadowbrook" at 955): it starts at the plate's left (T167) */
+/* a long name in the plate's middle ran under the gold: on half a screen, where the plate stands past the Party ("Gąszcz Meadowbrook" at 955), every name
+   starts at the plate's left (T167); up to 1440 px one over 20 letters does ("O Salão do Chefe Testa-de-Cobre" at 1366, T169; hunt-topbar.js) */
 @container hud (max-width: 1060px) {
-  :root[data-ui="iron"][data-hud-slim] .ht-bar.is-iron { align-items: flex-start; }
-  :root[data-ui="iron"][data-hud-slim] .ht-bar.is-iron > .ht-ground { padding: 0 4px; letter-spacing: .02em; }
+  :root[data-ui="iron"][data-hud-slim] .ht-bar.is-iron > .ht-ground { align-self: flex-start; padding: 0 4px; letter-spacing: .02em; }
+}
+@container hud (max-width: 1440px) {
+  :root[data-ui="iron"] #panel-world[data-scene="hunt"] .ht-bar.is-iron > .ht-ground.is-long { align-self: flex-start; padding: 0 4px; letter-spacing: .02em; }
 }
 /* the feed where the action bar leaves it little (1366 to 1600 px wide): a long name takes a second row, never an ellipsis */
 @container hi-feed (max-width: 289px) {

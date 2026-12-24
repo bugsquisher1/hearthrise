@@ -61,7 +61,7 @@
 //         on the screen why i can't start the hunt?"); in today's look too
 //   HU-29 the scroll bar (owner 2026-12-23: "i didnt even notice the scroll bar"): no sheet of the new look draws its own, it stands out from its slot and the page, dark
 //         and paper, and is 10 px wide; at 1366x641 (a browser on a small laptop) what a hero does after the hunt is in view on Preparation with no scroll, and the arrow lies on the page's cut edge
-//   HU-30 the party's two lines in Completion Settings (owner 2026-12-24: one of four hunted on alone, "shouldn't there be a setting for him to leave also"): both named,
+//   HU-31 the party's two lines in Completion Settings (owner 2026-12-24: one of four hunted on alone, "shouldn't there be a setting for him to leave also"): both named,
 //         whole, with the server's answer, and Everyone Returns after a death or a full bag sends its one verb
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -874,9 +874,9 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-29', it);
     }
-    if (runs('HU-30')) {
+    if (runs('HU-31')) {
       const it = await show({ width: 1366, height: 768 }, { bars: true, after: true, falls: true }), { page, s } = it;
-      if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-30 CONTROL: the window did not open');
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-31 CONTROL: the window did not open');
       else {
         await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
         await page.waitForTimeout(400);
@@ -888,13 +888,13 @@ async function checks(overrides, shots, opts) {
         await page.evaluate((w) => document.querySelector(w + '.hw-after-party').scrollIntoView({ block: 'center' }), W);
         await shot(page, 'hunts-iron-party-lines');
         const want = ['When Stamina or Supplies Run Out:Keep Hunting+|Everyone Returns', 'When a Hero Dies or a Bag Fills:Keep Hunting+|Everyone Returns'];
-        if (JSON.stringify(rows) !== JSON.stringify(want)) fails.push('HU-30 Completion Settings reads ' + JSON.stringify(rows));
+        if (JSON.stringify(rows) !== JSON.stringify(want)) fails.push('HU-31 Completion Settings reads ' + JSON.stringify(rows));
         await page.click(W + '[data-hs-act="after-down"][data-value="off"]').catch(() => {});
         await page.waitForTimeout(500);
         const sent = s.calls.slice(from).filter((c) => /_together_set$/.test(c.name));
-        if (sent.length !== 1 || sent[0].name !== 'hr_party_fall_together_set' || !sent[0].body || sent[0].body.p_on !== true) fails.push('HU-30 Everyone Returns sent ' + JSON.stringify(sent));
+        if (sent.length !== 1 || sent[0].name !== 'hr_party_fall_together_set' || !sent[0].body || sent[0].body.p_on !== true) fails.push('HU-31 Everyone Returns sent ' + JSON.stringify(sent));
       }
-      await done('HU-30', it);
+      await done('HU-31', it);
     }
     if (runs('HU-23')) {
       const odds = [];
@@ -991,7 +991,7 @@ const MUTANTS = [
   ['HU-29 the scroll bar is lost in the page', 'src/styles/iron.css', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-bronze);', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-groove);'],
   ['HU-29 a window draws its own bar', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { overflow-x: hidden;', '.is-iron .hw-hd-page { scrollbar-width: thin; overflow-x: hidden;'],
   ['HU-29 what a hero does after the hunt waits under the scroll', 'src/shell/windows/hunt-iron-page.js', "pane('prepare', prepHtml(afterHtml())", "pane('prepare', prepHtml() + afterHtml()"],
-  ['HU-30 the party\'s two lines are not on the page', 'src/shell/windows/hunt-after-pane.js', 'const p = v.road ? partyMembershipOf(ctx.character) : null,', 'const p = null,'],
+  ['HU-31 the party\'s two lines are not on the page', 'src/shell/windows/hunt-after-pane.js', 'const p = v.road ? partyMembershipOf(ctx.character) : null,', 'const p = null,'],
   ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, false);'],
   ['HU-26 the Depth Limit stands on every Risk', 'src/shell/windows/depth-limit.js', "on = !!d && deeper(o.risk);", 'on = !!d;'],

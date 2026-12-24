@@ -367,11 +367,16 @@
 /* ── PARTY SUPPLIES (work-iron/supplies.js): a table over the main, in the workstations' place: the supply, its use an hour, owned, lasts, needed, its press ── */
 :root[data-ui="iron"] .wk-kit { gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .wk .wk-kit-note { display: block; }
+/* the list ends where its rows end: no fade over the last one, and a shut job's reason stands whole */
+:root[data-ui="iron"] .wk-kit::after { display: none; }
+:root[data-ui="iron"] .wk-kit .wk-job-line { display: block; overflow: visible; white-space: normal; }
 :root[data-ui="iron"] .wk-kit-head { flex: none; display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-kit-head > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .wk .wk-kit-head > button { flex: none; }
-:root[data-ui="iron"] .wk-kit-list { margin: 0; padding: 0; list-style: none; }
-:root[data-ui="iron"] .wk-kit-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) repeat(4, minmax(72px, 104px)) minmax(112px, auto); column-gap: calc(5 * var(--m-ap)); align-items: center; padding: calc(2 * var(--m-ap)) calc(2 * var(--m-ap)); box-shadow: inset 0 -1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-kit-list { display: contents; margin: 0; padding: 0; list-style: none; }
+/* one grid for the head and every row, so the last column is as wide as the longest press in any language and the numbers stand in line */
+:root[data-ui="iron"] .wk-kit-table { display: grid; grid-template-columns: 40px minmax(0, 1fr) repeat(4, minmax(72px, auto)) minmax(112px, auto); column-gap: calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-kit-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: calc(2 * var(--m-ap)) calc(2 * var(--m-ap)); box-shadow: inset 0 -1px 0 var(--k-rule-dark); }
 :root[data-ui="iron"] .wk-kit-row[hidden] { display: none; }
 :root[data-ui="iron"] .wk-kit-row.is-head { padding-block: 0 var(--m-ap); font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
 :root[data-ui="iron"] .wk-kit-row.is-head > span:nth-child(n+3) { text-align: right; }

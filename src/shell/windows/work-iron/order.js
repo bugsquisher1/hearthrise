@@ -39,7 +39,7 @@ import { nameOf, roleOf } from '../../../session/item-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
-import { partyUse, kitHead } from './supplies.js';
+import { partyUse, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
 import { setJobThen } from '../../../session/job-then-intents.js';
@@ -83,7 +83,10 @@ function pick(ctx, cs, r, f, n, repaint) {
 export function pickFor(ctx, st, view, r, n, repaint) {
   const f = factsOf(st.cs, r);
   if (!(f.max > 0) || !(n > 0)) return;
+  /* `n` counts goods: a job that can fail is asked for as many more tries as its own quote says fail */
+  const y = yieldOf(r);
   view.asked = { id: r.id, n };
+  n /= y;
   pick(ctx, st.cs, r, f, Math.ceil(n / Math.max(1, f.lot)) * Math.max(1, f.lot), repaint);
 }
 
@@ -341,7 +344,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   markup(order.querySelector('.wk-cover'), segs && coverMs > 0 ? coverHtml(coverMs / 3600000, wantMs / 3600000, segs) : '');
   prop(order.querySelector('.wk-cover'), 'hidden', !(segs && coverMs > 0));
   /* a press past what the ingredients make (500 with 292): the order is cut to the most, and the line says so in view, not only on hover (town review) */
-  const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made;
+  const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made && matsFor(r, st.held) <= f.made;
   /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
   const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut;
   text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0] || r.face, 2) })

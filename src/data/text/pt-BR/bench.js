@@ -143,9 +143,10 @@ export const BENCH = {
   kit_lasts: 'Dura',
   kit_need: 'Faltam',
   kit_most: 'Materiais para {n}',
+  kit_max: 'Tempo de Serviço para {n}',
   kit_out: 'Esgotado',
   kit_full: 'Abastecido',
-  kit_order: 'Definir Ordem',
-  kit_view: 'Ver Trabalho',
+  kit_order: 'Preparar Serviço',
+  kit_view: 'Ver Serviço',
   kit_none: 'Nenhum suprimento usado nos últimos 7 dias.',
 };

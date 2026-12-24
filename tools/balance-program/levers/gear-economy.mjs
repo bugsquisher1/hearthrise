@@ -300,14 +300,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-1 to TS-4: ranks, prices, the seat, the gear part']], testReads: ['TEMPER_STEPS'],
     perturb: NP('not-built', 'the switch temper_steps is off and the Temper Kit is not an item; T1 measured with tools/balance-program/candidates/temper-5.json'),
     ev: 'STATED (21 section 2.2), T1 MEASURED +4.4 held steps (v1-climb 8 seeds x 12 h)' }),
-  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 4 steps each, 20 hunted hours, no fee', {
-    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  steps: 4,'), at('src/data/imbue-rules.js', '  feeHoursPm: 0,'), at('src/data/imbue-rules.js', '  openBand: 15,'), at('src/data/imbue-rules.js', '  fullBand: 40,'), at('src/data/imbue-rules.js', '  smallPm: 500,'), at('src/data/imbue-rules.js', "convert: { element: 'ember', sharePm: 100 },")],
-    def: 'three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)',
-    range: 'hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 5 (4 since 2026-12-23, owner: twice the size), lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee none (owner 2026-12-23; 0.2 to 0.6 before, 21 section 3.2)',
-    touches: 'a consumable choice in place of a draught; Remains to the bench as well as the fire', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
-    tests: [['tests/imbue.mjs', 'IM-1 to IM-4: the rows, life, the fee, the band']], testReads: ['IMBUE', 'IMBUE_RULES'],
-    perturb: NP('not-built', 'the switch imbuements is off; the bench, the items and the fight conditions are owed (21 section 3.9)'),
-    ev: 'MEASURED (21 section 11: the shares behind Brute Edge 5 and Fire Ward 11 and Life Leech 20 pm on v1-climb base cells; the set read on Muster with the candidates im-muster-*; the early five: Wickstead swarm 55% of the hammer\'s damage, Glade brutes 54% of it and 40% of what the front takes, the played four, 6 seeds x 4 h, 2026-12-20)' }),
+  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 25 exact sizes, 20 hunted hours, no fee', {
+    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  steps: 4,'), at('src/data/imbue-rules.js', '  fireMax: 40,'), at('src/data/imbue-rules.js', '  feeHoursPm: 0,'), at('src/data/imbue-rules.js', '  aheadHours: 6,'), at('src/data/imbue-rules.js', '  extendPieces: 2,'), at('src/data/imbue-rules.js', '  extendHours: 10,'), at('src/data/imbue-rules.js', '  bands: Object.freeze([25, 50, 100]),')],
+    def: 'three a hero (Edge, Ward, Leech), nine imbuements in up to three tiers, each at its exact permille (IMBUE_RULES sizes; src/core/imbue.js stepsForPm) at every Level; an Edge or a Ward adds inside the consumable slice, at most fireMax steps on a blow; plain 20, Fine 25, Master 30 hunted hours; a replaced one gives its unused hours back; under aheadHours left the next goes on from Storage; extendPieces of one boss\'s piece add extendHours; made from parts of two grounds or two monsters, Magic Essence and Remains; the apply fee is feeHoursPm of wage at the band (21 D-19; hr_imbue_fee)',
+    range: 'hours 12 to 30, a size within a quarter of its row, bands 15 to 100, extendHours 5 to 15, essence 5 to 30, remains 2 to 8, fee none (owner 2026-12-23)',
+    touches: 'a consumable choice in place of a draught; what the junk drops are for', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
+    tests: [['tests/imbue.mjs', 'IM-1 to IM-4: the rows, life, the fee, the band'], ['tests/imbue-supply.mjs', 'the hunted hours each recipe takes']], testReads: ['IMBUE', 'IMBUE_RULES'],
+    perturb: NP('not-built', 'no measured hunt has worn the nine yet (test hunts owed, 2026-12-24)'),
+    ev: 'STATED (owner 2026-12-24: the imbuement audit\'s sizes); recipes held to 4 to 10 hunted hours a hero by tests/imbue-supply.mjs' }),
   L('carry.price', 'economy', 'global', 'Carry-over: parts and a fee a Trait step', {
     at: [at('src/data/gear-steps.js', 'export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });'), at('src/data/carry-ranks.js', 'export const CARRY_RAISE = Object.freeze({ hoursPm: 1500, parts: 2 });')],
     def: 'every Trait of a piece onto a plain base of the same slot, same or higher tier, at the highest rank the base holds (rank 2 from item Level 40, rank 3 from 80, never lower than it had): 2 + that rank parts of the Trait home ground a Trait, hoursPerStepPm / 1000 hours of wage a Trait step at the new base item Level, workPm / 1000 work-hours, and CARRY_RAISE more for each rank gained',
@@ -363,10 +363,10 @@ export const GEAR_ECONOMY = [
   L('imbue.parts', 'imbuements', 'content', 'Imbuement parts', {
     at: [at('src/data/imbuements.js', 'export const IMBUE_DROP')],
     rows: rows('the first grounds\' parts', [home('src/data/imbuements.js#IMBUE_ITEMS', 'keys')], field('src/data/imbuements.js', 'IMBUE_ITEMS', 'v')),
-    def: 'every body drops its own part: book value 2 gold a monster Level, a drop chance between 5 and 15%; an imbuement row names the one part it is made from (src/data/imbue-rules.js), and a part no row names sells (lane/tp-im-steps retired the old five kinds and three tiers)',
+    def: 'every body drops its own part: book value 2 gold a monster Level, a drop chance between 5 and 15%; an imbuement row names the parts it is made from (src/data/imbue-rules.js), and a part no row names sells (lane/tp-im-steps retired the old five kinds and three tiers)',
     range: 'chance 0.05..0.15',
-    touches: 'sold-loot gold, and the five sample imbuements\' inputs', out: GOLD, f: ['E31'],
-    perturb: NP('not-built', 'the Artificing bench that makes an imbuement from its part is the K1 job slice\'s; the switch imbuements is off'),
+    touches: 'sold-loot gold, and the 25 imbuement recipes\' inputs', out: GOLD, f: ['E31'],
+    perturb: NP('not-built', 'no measured run has made one yet (tests/imbue-supply.mjs counts the hours a recipe takes)'),
     ev: 'CONFIRMED (read)' }),
 
   /* ── 17. CONSUMABLE COSTS AND EFFECTIVENESS ────────────────────────────────────────────────────────────────────────────────── */

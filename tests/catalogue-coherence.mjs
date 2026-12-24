@@ -135,7 +135,7 @@ import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../src/data/core-model.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
 import {
   itemSources, itemUses, skillConsumers, deadEffectKinds, obtainableItemIds,
-  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER, RETIRED_DROPS,
+  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER, RETIRED_DROPS, RETIRED_IMBUES,
   reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, deepestBandOf,
   // The SAME data identities the module reads (see its re-export note).
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
@@ -352,7 +352,7 @@ export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit =
   const out = [];
   if (jobs.length < 100) out.push(`C21 only ${jobs.length} job recipes: nothing to judge`);
   const madeBy = new Map(jobs.filter((r) => !Object.keys(r.inputs).length).map((r) => [r.face, r]));
-  const hunted = new Set(Object.values(STREAM_FACES).flat().concat(IMBUE_JOBS.map((j) => j.part)));
+  const hunted = new Set(Object.values(STREAM_FACES).flat().concat(IMBUE_JOBS.flatMap((j) => Object.keys(j.inputs))));
   /* each face's kind (KIT_FACES), so a bar or a plank fed to a charge keeps its load (perInputCap's null) and fed to anything else is capped */
   const kindOfFace = new Map(Object.entries(KIT_FACES).flatMap(([k, faces]) => faces.filter(Boolean).map((f) => [f, k])));
   for (const r of jobs) {
@@ -454,10 +454,10 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   const awaiting = new Set(AWAITING_ROSTER);
   const staleAwait = AWAITING_ROSTER.filter((id) => !ITEMS[id] || src.has(id));
   if (staleAwait.length) fails.push(`C1 stale AWAITING_ROSTER row(s) — the id gained a source or left ITEMS, delete the row: ${staleAwait.join(', ')}`);
-  /* RETIRED_DROPS: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
-  const retired = new Set(RETIRED_DROPS);
-  const staleRetired = RETIRED_DROPS.filter((id) => !ITEMS[id] || src.has(id));
-  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
+  /* RETIRED_DROPS and RETIRED_IMBUES: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
+  const retired = new Set([...RETIRED_DROPS, ...RETIRED_IMBUES]);
+  const staleRetired = [...retired].filter((id) => !ITEMS[id] || src.has(id));
+  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS or RETIRED_IMBUES row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
   const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !retired.has(id) && !PENDING_SOURCE[id]);
   const stalePendingSource = Object.keys(PENDING_SOURCE).filter((id) => !ITEMS[id] || src.has(id));
   if (stalePendingSource.length) fails.push(`C1 stale PENDING_SOURCE row(s) — the id gained a source or left ITEMS, delete the row: ${stalePendingSource.join(', ')}`);

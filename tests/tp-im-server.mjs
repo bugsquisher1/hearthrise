@@ -21,7 +21,7 @@
 //               It re-applies 1071 WHERE IT APPLIES (a replay bounded at 1071, lane/imbue-fee-timer): its self-check calls the twins of its
 //               own day, which a later file may retire (1078-imbue-fee-timer.sql drops the piece-and-ramp hr_imbue_fee(int, int))
 //   TP-KIT      THE KIT A BAND AND THE BAND LOCK ARE THE JS ONES: hr_temper_kits is TEMPER_KITS (each named band, nothing else);
-//               hr_temper_kit_at is temperKitAt at every item Level 0..260; hr_imbue_wearable is imbueStepsAt > 0 over a band x Level grid
+//               hr_temper_kit_at is temperKitAt at every item Level 0..260; hr_imbue_wearable is wearsImbue over a band x Level grid
 //   TP-RANK     21 section 7.5's step 5, town: a Level 40 hero on Steel buys weapon rank 1 at rankQuote's fee and kits, in Fine Tempering
 //               Salts (temperKitAt(40)), one from the bag and the rest from Storage: one shop row naming the kit and the split, the section
 //               and the envelope read rank 1. A stale price is quote_changed, the key pressed again moves nothing, anon is refused. An Iron
@@ -58,7 +58,7 @@ const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const { TEMPER_KITS, TEMPER_STEPS } = await mod('src/data/temper.js');
 const { rankQuote, rankCapAt } = await mod('src/core/temper-steps.js');
 const { temperKitAt } = await mod('src/core/trades.js');
-const { imbueStepsAt, applyFee, lifeMs } = await mod('src/core/imbue.js');
+const { wearsImbue, applyFee, lifeMs } = await mod('src/core/imbue.js');
 const { IMBUE_RULES, imbueBandOf } = await mod('src/data/imbue-rules.js');
 const { ITEMS } = await mod('src/data/items.js');
 const UID = H.UIDS[0];
@@ -185,7 +185,7 @@ const ARMS = {
       if (r.k !== temperKitAt(r.il) && bad++ < 4) p.push('a rank on item Level ' + r.il + ' takes ' + r.k + ' on the server, ' + temperKitAt(r.il) + ' in src/core/trades.js');
     }
     for (const r of await q(db, `select b, l, public.hr_imbue_wearable(b, l) as w from generate_series(0, 220, 7) b cross join generate_series(0, 230, 3) l`)) {
-      if (r.w !== imbueStepsAt(r.b, r.l) > 0 && bad++ < 8) p.push('band ' + r.b + ' on a Level ' + r.l + ' hero is wearable ' + r.w + ' on the server, ' + (imbueStepsAt(r.b, r.l) > 0) + ' in src/core/imbue.js');
+      if (r.w !== wearsImbue(r.b, r.l) && bad++ < 8) p.push('band ' + r.b + ' on a Level ' + r.l + ' hero is wearable ' + r.w + ' on the server, ' + (wearsImbue(r.b, r.l)) + ' in src/core/imbue.js');
     }
     return p;
   },
@@ -327,7 +327,7 @@ const ARMS = {
     const id = 'brute_edge', band = imbueBandOf(id), slot = 'weapon';
     if (!IMBUE_RULES[id] || band !== Number(await one(db, 'select band from public.hr_imbue_rules where imbue_id = $1', [id]))) return ['harness: ' + id + ' has band ' + band + ' in the data and another on the server'];
     let lock = 1;
-    while (imbueStepsAt(band, lock) === 0 && lock < 1000) lock++;
+    while (!wearsImbue(band, lock) && lock < 1000) lock++;
     await H.character(db, M, UID, { level: lock - 1, gold: 10000000 });
     await lit(db);
     await wear(db, slot, 'steel_sword');

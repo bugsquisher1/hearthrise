@@ -433,7 +433,7 @@ const ARMS = {
       { recipe: 'meal_b0', at: '06:00', name: 'a whole-count Cook Shrimp' },
       /* a band 2 imbuement started from the read with 1 h of the day left: the read counts what the hour fits (1109), so the job ends on
          its own count, nothing unstarted and no fee back (QA pass 7: the read quoted a whole day and the day cut it short) */
-      { recipe: 'imbuement_fire_ward', at: '09:00', used: 7 * HOUR, depth: 'hasks_ford', xp: { artificing: 0 }, name: 'a band 2 imbuement with an hour left' },
+      { recipe: 'imbuement_fire_ward_2', at: '09:00', used: 7 * HOUR, depth: 'hasks_ford', xp: { artificing: 0 }, name: 'a band 2 imbuement with an hour left' },
     ]) {
       await pin(db, at(plan.at));
       const u = await makeHero(db);
@@ -881,15 +881,15 @@ const ARMS = {
     const q1 = await quote(db, a, 'ore_b1', 1);
     const s1 = q1 && q1.ok ? await start(db, a, 'ore_b1', 1, Number(q1.fee)) : q1;
     if (!s1 || s1.ok !== true || !(await openJob(db, a))) p.push('Mine Iron Ore (band 1) on a band 3 record answered ' + js(s1 && (s1.ok ? s1.job : s1)));
-    const q2 = await quote(db, a, 'imbuement_fire_ward', 1);
-    if (!q2 || q2.ok !== true) p.push('Make Fire Ward (band 2) on a band 3 record quotes ' + js(q2));
+    const q2 = await quote(db, a, 'imbuement_fire_ward_2', 1);
+    if (!q2 || q2.ok !== true) p.push('Make Fire Ward II (band 2) on a band 3 record quotes ' + js(q2));
     const b = await makeHero(db);
     await setPurse(db, b, 50000000);
     await db.query('delete from public.hunt_density where user_id = $1', [b]);
     await record(b, shallow);
     if (await open(b, 1) !== true || await open(b, 2) !== false) p.push('a band 1 record opens band 1 ' + (await open(b, 1)) + ', band 2 ' + (await open(b, 2)));
-    const s3 = await start(db, b, 'imbuement_fire_edge', 1, 1);
-    if (!s3 || s3.error !== 'band_locked' || s3.band !== 3) p.push('Make Fire Edge (band 3) on a band 1 record answered ' + js(s3));
+    const s3 = await start(db, b, 'imbuement_might_3', 1, 1);
+    if (!s3 || s3.error !== 'band_locked' || s3.band !== 5) p.push('Make Might III (band 5) on a band 1 record answered ' + js(s3));
     return p;
   },
 

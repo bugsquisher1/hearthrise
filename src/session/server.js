@@ -128,7 +128,7 @@ export function lostAnswer(ans) {
  * @param {(bad: string) => string|null|Promise<string|null>} [o.renew]  a new token after a 401, or null
  * @param {typeof fetch} [o.fetch]
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
- * @param {object} [o.watch]      told of each ask, answer, network failure and press being asked about (src/net/connection.js): the words only
+ * @param {object} [o.watch]      told of each ask, answer, lost answer and press being asked about (src/net/connection.js): the words only
  * @param {() => boolean} [o.offline]  does the browser say it has no network at all
  * @param {(o: object) => any} [o.press]  createPressKeys: what keeps one press one key until its answer is known
  */
@@ -200,7 +200,6 @@ export function createServerLink(o) {
       if (o.watch) o.watch.failed(ask);
       return { ok: false, status: 0, error: !res && unsent ? 'offline' : 'network', closed: false };
     }
-    /* A 5xx that is no word of the database's (the server down behind its gateway, 2026-12-24) reached nobody: the line says so, as for a cut call. */
     if (o.watch) o.watch[lostAnswer({ status: res.status, body }) ? 'failed' : 'answered'](ask);
     if (res.status < 500) keys.wake();
     const closed = isClosedAnswer(res.status, body);

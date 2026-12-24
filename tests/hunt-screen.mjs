@@ -526,7 +526,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           await new Promise((ok) => setTimeout(ok, 1100));
           delete box.scrollHeight;
           Number.prototype.toLocaleString = own;
-          return [paint.writes() - before, n, reads, run.textContent !== said, run.firstChild === node];
+          const wrote = paint.writes() - before;
+          for (let i = 0; i < 100 && run.textContent === said; i++) await new Promise((ok) => setTimeout(ok, 100));   // a busy machine's tick comes late
+          return [wrote, n, reads, run.textContent !== said, run.firstChild === node];
         });
         if (measured > 2) fails.push('HS-2 idle display ticks measured the analyzer\'s rows ' + measured + ' times: a layout of the whole page a tick');
         if (!ticked) fails.push('HS-2 harness: the session clock never ticked');

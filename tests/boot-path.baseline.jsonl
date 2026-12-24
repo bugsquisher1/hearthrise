@@ -479,3 +479,4 @@
 {"id":"fb5bcc79","on":"2026-12-24","move":{"town":{"gzipBytes":497}},"why":"v0.3.46: Everyone Returns in Completion Settings and the Rare and cache words on the joined town load"}
 {"id":"edb462db","on":"2026-12-24","move":{"sign-in":{"gzipBytes":443}},"why":"the Bug Reports page's rules in windows.css (tests/bug-digest-page.mjs), over the Events page's (2060)"}
 {"id":"6c438660","on":"2026-12-24","move":{"town":{"gzipBytes":65}},"why":"v0.3.46: the players online line's own rule and the Status Effects row on the joined town load"}
+{"id":"af339b59","on":"2026-12-24","move":{"town":{"gzipBytes":1242}},"why":"v0.3.46: ability priority on the action bar, in the town load with the rest of the bar"}

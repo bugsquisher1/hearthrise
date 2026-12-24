@@ -74,7 +74,9 @@
 :root[data-ui="iron"] .hi-bar .hi-qty { right: 4px; bottom: 4px; }
 :root[data-ui="iron"] .hi-bar .hi-need { right: 4px; top: 3px; }
 :root[data-ui="iron"] .hi-bar .hi-pri { left: 4px; top: 3px; color: var(--k-btn-sel); visibility: hidden; }
-:root[data-ui="iron"] .hi-bar:hover .hi-pri { visibility: visible; }
+:root[data-ui="iron"] .hi-bar:is(:hover, :has(> .hb-drop.is-on)) .hi-pri { visibility: visible; }
+/* a long ability name widens the drop menu */
+:root[data-ui="iron"] .hi-bar > .hb-drop { width: max-content; min-width: 240px; white-space: nowrap; }
 :root[data-ui="iron"] .hi-bar .st-miss > .hi-qty { color: var(--k-loss); }
 :root[data-ui="iron"] .hi-mark { position: absolute; right: 2px; top: 2px; z-index: 2; width: 18px; height: 18px; background: center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
 :root[data-ui="iron"] .hi-mark:not([data-mark]) { display: none; }

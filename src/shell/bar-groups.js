@@ -3,7 +3,8 @@
 //
 // The server keeps one list of twenty slots in priority order. The bar draws it in groups, so a player finds an action by what it does:
 //   abilities   by the lane they fire in (src/data/abilities.js `lane`): Offense on the left, Support (heals too) on the right; a Healer reads
-//               Healing first, Support & Offense second. Lanes never wait on each other, so a group changes no order the engine reads
+//               Healing first, Support & Offense second. A group is only where an ability is drawn: one priority order runs through both, because a hero
+//               casts one ability at a time from one pool of mana, the first ready slot of the whole bar (src/core/hunt/abilities.js firstUsable)
 //   supplies    food, drink and ammunition leave the action slots: one socket a kind, and every rule in the Supplies window
 // Within a group the order is the server's. `rank` is an ability's place among the abilities, the priority a player reads.
 //
@@ -30,7 +31,7 @@ export function slotKind(sl) {
 /**
  * The bar's groups for a hero of `role`: { groups: [{ id, lanes, at }] left then right, supplies: { food, drink, ammo }, rank, free }.
  * `at` and each supply list hold slot indices in the server's order; `rank` maps an ability's slot to its priority, from 1; `free` lists the
- * empty slots.
+ * empty slots; `next` is the one a new ability takes, under every ability already there (null with all twenty in use).
  */
 export function barGroups(slots, role) {
   const healer = role === 'healer';
@@ -44,7 +45,35 @@ export function barGroups(slots, role) {
     rank.set(i, rank.size + 1);
     groups.find((g) => g.lanes.includes(k)).at.push(i);
   });
-  return { groups, supplies, rank, free };
+  return { groups, supplies, rank, free, next: freeAfter(free, [...rank.keys()].pop() ?? -1) };
+}
+
+/** The first of the free slots after slot `last`, else the first anywhere, else null. */
+export const freeAfter = (free, last) => free.find((i) => i > last) ?? free[0] ?? null;
+
+/* ── ONE PRIORITY ORDER ── (a bar in the wire shape in, a new bar out; food, drink and ammunition never move) */
+
+/** The slots that hold an ability, in priority order. */
+export const abilitySlots = (bar) => bar.flatMap((w, i) => (w && !w.empty && w.action.type === 'ability' ? [i] : []));
+
+/** The bar with the ability of slot `from` at priority `n` (from 1) and the ones between moved along by one; null when that changes nothing. */
+export function withPriority(bar, from, n) {
+  const at = bar ? abilitySlots(bar) : [], was = at.indexOf(from), to = Math.max(1, Math.min(at.length, n)) - 1;
+  if (was < 0 || was === to) return null;
+  const order = at.slice(), out = bar.slice();
+  order.splice(to, 0, order.splice(was, 1)[0]);
+  at.forEach((slot, k) => { out[slot] = bar[order[k]]; });
+  return out;
+}
+
+/** Room for a new ability under every other: { bar, slot }. With no free slot left after the last one, the abilities after the nearest gap close
+    it, in their order. Null with all twenty in use. */
+export function roomAtEnd(bar) {
+  const at = abilitySlots(bar), last = at.length ? at[at.length - 1] : -1, free = bar.flatMap((w, i) => (w ? [] : [i])), slot = freeAfter(free, last);
+  if (slot === null || slot > last) return slot === null ? null : { bar, slot };
+  const gap = free[free.length - 1], out = bar.slice(), run = [gap, ...at.filter((i) => i > gap)];
+  run.forEach((i, k) => { out[i] = k + 1 < run.length ? bar[run[k + 1]] : null; });
+  return { bar: out, slot: last };
 }
 
 /**
@@ -67,14 +96,11 @@ export function groupOffers(groups, slots, discipline, skills) {
 
 /**
  * The cells group `at` draws with `open` rows showing (the second row and any under it): [{ slot, empty, plus, later }], first row first, a
- * whole number of rows. An empty cell stands for the free slot a new action takes: the first after the group's last, else the first anywhere,
- * null with all twenty in use. By `offer` (groupOffers) the first empty cells are available, one an ability the hero can add (`plus`), the
+ * whole number of rows. An empty cell stands for `next`, the free slot a new ability takes (barGroups), null with all twenty in use. By `offer` (groupOffers) the first empty cells are available, one an ability the hero can add (`plus`), the
  * next show the abilities still locked (`later`), and the rest are spare.
  */
-export function groupCells(at, free, open, offer = { add: [], later: [] }) {
+export function groupCells(at, next, open, offer = { add: [], later: [] }) {
   const rows = open ? Math.max(2, Math.ceil(at.length / PER_ROW)) : 1;
-  const last = at.length ? at[at.length - 1] : -1;
-  const next = free.find((i) => i > last) ?? free[0] ?? null;
   const cells = at.slice(0, rows * PER_ROW).map((slot) => ({ slot, empty: false, plus: false, later: null }));
   for (let k = 0; cells.length < rows * PER_ROW; k++) cells.push({ slot: next, empty: true, plus: next !== null && k < offer.add.length, later: next === null ? null : offer.later[k - offer.add.length] || null });
   return cells;
@@ -83,8 +109,8 @@ export function groupCells(at, free, open, offer = { add: [], later: [] }) {
 /** How many of the groups' abilities stand past the first row. */
 export const hiddenCount = (groups) => groups.reduce((n, g) => n + Math.max(0, g.at.length - PER_ROW), 0);
 
-/** May slot `from` be dropped on slot `to` drawn in group `k` (0 left, 1 right)? Only within its own group: lanes never wait on each other. */
-export const mayMove = (plan, k, from, to) => { const g = plan.groups[k]; return !!g && g.at.includes(from) && (g.at.includes(to) || plan.free.includes(to)); };
+/** May what slot `from` holds be dropped on an ability's cell? `to` its slot, null for an empty one. Any ability, in either group: they share one order. */
+export const mayMove = (plan, from, to) => plan.rank.has(from) && (to === null || plan.rank.has(to));
 
 /** The percent under which a food or drink slot is used, when its one rule is the hero's own Health or Mana being below it; else null. */
 export function belowOf(sl) {

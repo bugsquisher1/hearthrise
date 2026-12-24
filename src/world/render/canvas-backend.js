@@ -952,6 +952,8 @@ export function createCanvasBackend(o) {
       const sx = r.width / W, sy = r.height / H, x = (clientX - r.left) / sx, y = (clientY - r.top) / sy, q = markHits.find((m) => x >= m.l && x <= m.r && y >= m.t && y <= m.b);
       return q ? { unit: q.unit, n: q.n, left: r.left + q.l * sx, top: r.top + q.t * sy, width: (q.r - q.l) * sx, height: (q.b - q.t) * sy } : null;
     },
+    /** The view the last frame stood on: { map, x, y, w, h } in its art px, or null (camera.js heldAt). */
+    viewNow: () => (map && lastCam ? { map: map.id, x: lastCam.x, y: lastCam.y, w: W / z, h: H / z } : null),
     /** The client point over the middle of tile (x, y) in the last frame, or null. */
     screenOf(tx, ty) {
       const r = canvas && lastView && canvas.getBoundingClientRect();

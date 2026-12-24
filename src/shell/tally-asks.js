@@ -10,14 +10,17 @@
 // A STANDING TAKE (1203-tally-own-take.sql: this account's own hero took it, this hero could not yet) is no card: it reads when it lands
 // (tally.own_wait / tally.own_full), with No thanks only and no box; the server lands it by itself. The server picks the armor weight a
 // take goes in, so a Take sends only its answer.
+// Tamsin's payments read from here too (tallyPaidLines), with what the bag had no room for named as sent to Storage (2340-tally-to-storage.sql).
 // Split out of alerts.js to keep it one job (tests/client-module-size.mjs MS-1).
 // ════════════════════════════════════════════════════════════════════════
 import { tallyPartyOf } from '../session/tally-party.js';
-import { countsWords } from '../session/tally-sections.js';
+import { countsWords, tallyOf, pickWords, storedWords } from '../session/tally-sections.js';
+import { tallyTask } from '../data/tally-tasks.js';
 import { huntName } from '../session/party-sections.js';
 import { refusalWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
-import { listWords } from '../render/format.js';
+import { listWords, gold } from '../render/format.js';
+import { itemNameFor } from './widgets/bits.js';
 import { nameOf } from '../session/item-sections.js';
 
 /* A standing take's words: it waits for room, or for the hero's next hunt (in town, busy or hunting). */
@@ -67,4 +70,15 @@ export function tallyAskText(lines) {
   const all = (hs) => heroes.length > 1 && hs.length === heroes.length;
   const held = [...whys].map(([why, hs]) => (hs.length && !all(hs) ? t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why }) : why));
   return held.length ? said + ' (' + held.join(' · ') + ')' : said;
+}
+
+/** Tamsin's payments (the server's claims of the last day, `tally.recent`) as alert candidates: one line each, ever, for the hero `name`. */
+export function tallyPaidLines(cs, name) {
+  return (tallyOf(cs) || { recent: [] }).recent.map((p) => {
+    const paid = t(p.cache ? 'shell.tamsin_paid_cache_for' : 'shell.tamsin_paid_and_for', { name, gold: gold(p.gold), p: pickWords(p, itemNameFor),
+      cache: pickWords({ kind: 'piece', item: p.cache }, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label });
+    /* what went to Storage is named, and the line's press opens it there, not in the Inventory it had no room in */
+    const stored = p.stored.length ? { text: paid + ' ' + t('shell.tamsin_stored', { items: storedWords(p, itemNameFor).join(', ') }), action: 'storage', button: t('away.needs_open_storage') } : null;
+    return { id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold, cache: !!p.cache, text: paid, ...stored };
+  });
 }

@@ -16,9 +16,12 @@ export const TALLY_TEXT = Object.freeze({
   say_counting: '{down} down, {left} to go. Every one counts, even while you\'re away.',
   say_done_hunting: 'That\'s all {count}. Come back to town and I\'ll pay you.',
   say_done_town: 'That\'s all {count}. Let me get your pay.',
-  say_done_bag: 'That\'s all {count}, but your bag\'s full. Make room and I\'ll pay you.',
+  say_done_bag: 'That\'s all {count}, but there isn\'t enough room in your bag or Storage. Make some and I\'ll pay you.',
   say_paid: 'There you go, {gold} gp and {pick}. Want another?',
   say_paid_cache: 'There you go, {gold} gp, {pick} and {cache}. Want another task?',
+  /* the bag had no room, so some or all of the pay went to Storage: {items} what went there, {kept} what she handed over */
+  say_paid_stored: 'There you go, {gold} gp. Your bag was full, so I sent {items} to Storage.',
+  say_paid_part: 'There you go, {gold} gp and {kept}. Your bag was full, so I sent {items} to Storage.',
   say_capped: 'That\'s {n} today, and {n}\'s all I pay for. Bring the {label} back tomorrow.',
   say_capped_none: 'That\'s {n} today, and {n}\'s all I pay for. Come back tomorrow.',
   count_1: 'one',
@@ -47,7 +50,7 @@ export const TALLY_TEXT = Object.freeze({
   done_town: 'Complete. Paying out…',
   /* her day's pay is used up: paid after the reset her header counts down to (critic 1 F8, 2026-12-13: "tomorrow" beside "resets in 2 h") */
   done_tomorrow: 'Complete. Paid after the daily reset.',
-  done_bag: 'Complete. Free an inventory slot to collect.',
+  done_bag: 'Complete. Not enough room in the Inventory or Storage to collect.',
   counting_here: 'Counting in {ground}',
   not_here: 'Not counting here',
   /* the box on a held task (audit 2026-11-15 F6: it read "Keep" beside Abandon, and nothing said keep what): its label, and its hover */
@@ -119,6 +122,8 @@ export const TALLY_TEXT = Object.freeze({
   head_paid: 'Paid (Last 24h)',
   paid_row: '{task}: {gold} and {pick}',
   paid_row_cache: '{task}: {gold}, {pick} and {cache}',
+  /* the end of a paid row */
+  stored: 'Sent to Storage: {items}',
   taking: 'Taking it…',
   giving_up: 'Abandoning…',
   saving: 'Saving…',

@@ -62,6 +62,8 @@ import { isMain } from './_is-main.mjs';
 /* THE ACCEPTED COLUMNS: settle-read columns client verbs write mid-hunt, neither refused nor held, each with the reason it is not a dodge
    of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. */
 export const ACCEPTED = Object.freeze([
+  { col: 'rare_rounds.*', verbs: ['hr_chest_open'],
+    why: 'which finds of a ground come next (2320-rare-rounds.sql): the trigger notes only a Rare a hunt found (its WHEN: session_id is not null), and a Chest\'s Signature carries no session' },
   { col: 'player_state.version', why: 'the hero\'s concurrency token: a settle reads it to key its CAS and its intent; a bump moves no fight' },
   { col: 'player_ledger.*', why: 'the journal: a settle reads only rows stamped with its own session (hr.hunt_session), which no client verb writes; a client row is another session\'s or none' },
   { col: 'account_wallet.*', why: 'OPEN (13-security-list.md S-58 R1, raised by lane/sec-fix-c): the account purse, read as the window\'s store budget. Every economy verb of every hero of the account moves it, so it cannot wait for town; a purse drained mid-window ends a store-fed hunt gold_out (a safe end) from the window start, before a death the seeds showed. For the Security review to rule (hold the purse a settle reads to the horizon, or accept)' },
@@ -93,8 +95,10 @@ export const ACCEPTED = Object.freeze([
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
-  { col: 'hero_talents.active', side: 'apply', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],
-    why: 'which saved build the hero wears (1946-talent-roads.sql), carried over by the commit when it places a Level\'s points (hr_talent_standing): the read hands the engine no such field (hr_talents_live_of), so no fight plays it' },
+  { col: 'player_state.hp', verbs: ['hr_gm_grant_level', 'hr_talent_auto_set', 'hr_talent_build_save'],
+    why: 'the town Health a Talent change leaves (2260-town-health-talents.sql, trigger hr_town_hp_talents): hr_town_hp_whole writes nothing for a hero with an open hunt, and the verbs hold the hero\'s lock, so no hunt can open between its look and its write (2260 §4(e) plays it)' },
+  { col: 'hero_talents.active', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],
+    why: 'which saved build the hero wears (1946-talent-roads.sql), carried over by the commit when it places a Level\'s points (hr_talent_standing): the read hands the engine no such field (hr_talents_live_of), so no fight plays it. Since 2260 the read reaches it through hr_vitals_of too (hr_talent_hp_bp asks hr_talent_now for the weapons and the Hearth, never active), and the engine takes no maximum Health from there: member.js works its own out' },
   ...['user_id', 'slot'].map((c) => ({ col: 'hero_talents.' + c, verbs: ['hr_talent_build_save'],
     why: 'the key of the row that says which saved build the hero wears (above): the verb writes no learned Talent, and a row it makes holds none' })),
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
@@ -131,6 +135,9 @@ export const ACCEPTED = Object.freeze([
   /* 1970-supplies-home-to-storage.sql (S-290): the commit moves an ENDED hunt's leftover food and drink to Storage, and may start a line on its way to a running one */
   ...['user_id', 'item_id'].map((c) => ({ col: 'market_listings.' + c, side: 'apply', verbs: ['hr_offer_decline', 'hr_offer_send'],
     why: 'Storage\'s room (hr_storage_room_fits counts the kinds listed), read only for a hunt this settle ENDED: it decides whether its leftovers go to Storage or stay in the bag, after the fight' })),
+  /* 2340-tally-to-storage.sql: the commit pays a finished Tally task, to the bag or, with no slot left there, to Storage */
+  ...['id', 'slot', 'qty'].map((c) => ({ col: 'market_listings.' + c, side: 'apply', verbs: ['hr_offer_decline', 'hr_offer_send'],
+    why: 'a listing is read by its owner and its item alone, to see which kinds of a Tally pay Storage already counts: it decides whether that pay goes to the bag, to Storage or waits, after the fight, never a fight, an end or an amount' })),
   ...['user_id', 'chest_id'].map((c) => ({ col: 'account_storage_chests.' + c, side: 'apply', verbs: ['hr_storage_chest_build'],
     why: 'Storage\'s room and which chest a new kind goes into, for an ENDED hunt\'s leftovers, as market_listings above' })),
   { col: 'player_hunt_presets.name', side: 'apply', verbs: ['hr_action_set_rename', 'hr_hunt_preset_rename'],

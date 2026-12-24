@@ -36,6 +36,8 @@
 //         once; with it in Storage the job can start (today's Work screen has the same press)
 //   WK-15 THE NEXT HERO KEEPS THE JOB ON THE BOARD: Mining's order picked for one hero stands when a free hero is pressed, so its Start sends that job for the second; a hero at a job
 //         shows its own (four-hero review 2026-12-24: two miners were eight presses)
+//   WK-17 A LINK TO A JOB OPENS IT ("Made with Woodcrafting 31" in the Ammo window, 2026-12-24): its trade and its row picked, one far over the hero's Level too, and
+//         another trade pressed after it stays
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -293,6 +295,27 @@ async function checks(overrides, shots, opts) {
           if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"turnip","dir":"deposit"}]') fails.push('WK-16 the press sent ' + JSON.stringify(sent) + ', want Berta\'s Turnips to Storage, once');
           if (!ok || now.press || /Berta/.test(now.line)) fails.push('WK-16 with the Turnips in Storage the board reads ' + JSON.stringify(now));
         }
+      }
+      await ctx.close();
+    }
+    if (runs('WK-17')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, oneHero: true, mutateEnv: (e) => {
+        account(e);
+        const far = [1, 11, 21, 31].map((need, i) => ({ id: 'bolt_b' + i, name: 'Bolts ' + need, trade: 'woodcrafting', kind: 'bolt', band: i, face: ['bronze_bolts', 'iron_bolts', 'steel_bolts', 'mithril_bolts'][i], r_level: need, inputs: {}, quote: { ok: false, error: 'rung_locked', level: 1, need }, order: { ok: false, error: 'rung_locked', level: 1, need, lot: 1, max: 0 } }));
+        e.trade_jobs.recipes.push(...far);
+        e.skills.ranged = { xp: 9e5, level: 45, frac: 0 };
+        e.equipment = { ...e.equipment, weapon: 'oak_crossbow' };
+        e.hunt_settings.role = 'ranger';
+      } });
+      if (!up || !(await wait(page, () => !!document.querySelector('.hi-row .hi-sup'), null, 9000))) fails.push('WK-17 no action bar');
+      else {
+        await page.click('.hi-sup[data-kind="ammo"]'); await page.click('.is-equip .is-get [data-hs-goto]');
+        const read = async () => { await page.waitForTimeout(900); return page.evaluate((w) => [(document.querySelector(w + '.wk') || document.body).getAttribute('data-trade'), ...[...document.querySelectorAll(w + '.wk-job[aria-selected="true"]')].map((e) => e.getAttribute('data-id'))].join(), W); };
+        await wait(page, (q) => !!document.querySelector(q), W + '.wk-job', 8000);
+        const on = await read();
+        await shot(page, 'work-iron-link');
+        if (on !== 'woodcrafting,bolt_b3') fails.push('WK-17 "Made with Woodcrafting 31" opens Work on ' + on);
+        else { await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300); const off = await read(); if (off !== 'cooking,meal_b0') fails.push('WK-17 Cooking pressed after the link reads ' + off); }
       }
       await ctx.close();
     }
@@ -564,6 +587,7 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+  ['WK-17 a job\'s link opens Work on whatever stood there', 'src/shell/windows/work-iron/body.js', 'view.trade = found.trade; view.pick = found.id;', ''],
     ['WK-12 a small laptop\'s hunt opens on an order nobody can start', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'false'],
     ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],
     ['WK-12 jobs the hero cannot start are listed', 'src/shell/windows/work-iron/after.js', 'r.quote && r.quote.ok)', 'r.quote)'],

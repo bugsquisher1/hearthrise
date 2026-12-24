@@ -151,13 +151,13 @@ export async function rules(db) {
 }
 
 const BLIND_KITS = ["    -- (a) the FIRST hero of a new account, made in slot 2 as a Mage: the account kit and the hero kit, the wand and the spellbook in\n", "    return;\n    -- (a) the FIRST hero of a new account, made in slot 2 as a Mage: the account kit and the hero kit, the wand and the spellbook in\n"];
-/* 1097's own self-check, blinded, so a planted creation body replays to the guard (1038's checks its own body, which 1097 replaces) */
-const BLIND_BODY = ["    -- (a) EVERY SET'S FIRST HERO IN A SLOT wears the set's practice items and its hr_start_body piece, none of it in the bag, at its full\n", "    return;\n    -- (a) EVERY SET'S FIRST HERO IN A SLOT wears the set's practice items and its hr_start_body piece, none of it in the bag, at its full\n"];
 const BLIND_COACH = ["    -- (a) an account with nothing reads empty at version 0 and writes nothing for it\n", "    return;\n"];
 const MUTANTS = [
-  /* (the creation's body is 1097's since NK-1: a plant in 1038's text is replaced before the guard reads it) */
-  ['the account kit pays every hero (K-ONCE)', BODY, [BLIND_BODY, ['  v_acct := v_n = 1;', '  v_acct := true;']], 'K-ONCE'],
-  ['the hero kit pays a remade hero (K-REMADE)', BODY, [BLIND_BODY, ['  v_hero := v_n = 1;', '  v_hero := true;']], 'K-REMADE'],
+  /* (planted live at the chain end: a later file's own self-check refuses a chain replayed with either, run 51590994229) */
+  ['the account kit pays every hero (K-ONCE)', null, { fn: 'public.hr_create_character__as(integer,text)',
+    find: '  v_acct := v_n = 1;', repl: '  v_acct := true;' }, 'K-ONCE'],
+  ['the hero kit pays a remade hero (K-REMADE)', null, { fn: 'public.hr_create_character__as(integer,text)',
+    find: '  v_hero := v_n = 1;', repl: '  v_hero := true;' }, 'K-REMADE'],
   ['a new hero wears no body piece (K-BODY)', null, { fn: 'public.hr_create_character__as(integer,text)',
     find: '    if v_body is not null then\n', repl: '    if false then\n' }, 'K-BODY'],
   ['the body piece is paid to a remade hero (K-BODY)', null, { fn: 'public.hr_create_character__as(integer,text)',

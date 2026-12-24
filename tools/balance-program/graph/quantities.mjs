@@ -86,7 +86,7 @@ export const QUANTITIES = Object.freeze([
   q('status.wither', S, 'Withered: a heal-cutting status', ['healCutPm']),
   q('unit.slow', S, 'A slowing status on a unit\'s clock (Chill)', ['slowPm', 'slowPmOf', 'slowed']),
   q('mon.vuln', S, 'How much more a marked target takes', ['takenPmOf', 'markPm', 'markUntil']),
-  q('heal.cut', S, 'The cut on every heal a Withered unit takes', ['healCutPmOf', 'healTaken']),
+  q('heal.cut', S, 'The cut on every heal a Withered unit takes', ['healCutPmOf', 'healTaken', 'healIn']),
   q('clock.swing', S, 'Milliseconds between basic attacks, heroes and monsters', ['tickMs']),
   q('clock.cast', S, 'Cast clocks: lanes and cooldowns', ['cdMs', 'ABILITY_LANES', 'readyAt', 'clockOf', 'cdPm']),
   // ── a fight ──

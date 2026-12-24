@@ -145,6 +145,15 @@ export function seatsWhy(r) {
       ? t('hunts.seat_outgrown', { ground: x.hunt && HUNT_INDEX[x.hunt] ? HUNT_INDEX[x.hunt].name : t('hunts.seat_outgrown_that') }) : SEAT_WORDS[x.error] || t('shell.is_not_ready'))), Infinity);
 }
 
+/** Seats the server keeps in town until their own player joins (`bold_own`, 2130-party-start-rules.sql), after the line that names them: the refusal's own words, a sentence;
+    for a boss's room (`room`), which has no Join, the way back in, by name. '' with none. Pure. */
+export function ownPressWords(seats, room = false) {
+  const own = Array.isArray(seats) ? seats.filter((s) => s && s.error === 'bold_own') : [];
+  return !own.length ? '' : room ? t('hunts.stay_room', { names: listWords(own.map((s) => String(s.name).slice(0, 40)), Infinity) }) : refusalWords('bold_own') + '.';
+}
+/* the doors into a boss's room, as their refusals name themselves (boss-intents.js, world-boss.js) */
+const ROOM_DOORS = new Set(['boss_call', 'boss_hall', 'world_boss_enter']);
+
 /**
  * A refused intent in plain words, with the server's detail when it sent one. A start that waited names every seat that
  * was not ready ("Nobody went in: Mira is away; Oren has no stamina left."); an
@@ -179,7 +188,7 @@ export function refusalText(r, cs) {
   /* A sale past the store's day for town goods (another hero sold since this one was shown). */
   if (r && r.error === 'store_budget') return storeWords(r.figures);
   const waits = seatsWhy(r);
-  if (waits) return t('shell.nobody_went_in', { waits });
+  if (waits) return [t('shell.nobody_went_in', { waits }), ownPressWords(r.seats, ROOM_DOORS.has(r.verb))].filter(Boolean).join(' ');
   /* A far pick whose warning the server refused, or that never reached it: the party was not told, and why (armed-ask.js armTold: the next press asks again). */
   if (r && r.verb === 'hunt_party_warn' && !noAnswer(r)) return t('hunts.party_not_warned', { why: refusalWords(r.error, r.verb) });
   /* A name the rules refuse for what it says, not its length (hr_validate_display_name reserved / blocked). */

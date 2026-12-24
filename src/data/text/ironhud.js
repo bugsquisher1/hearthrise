@@ -106,6 +106,9 @@ export const IRONHUD_TEXT = Object.freeze({
   of_health: '{pct}% of Max Health',
   of_health_over: '{pct}% of Max Health over {secs}s',
   of_dealt: '{pct}% of Damage Dealt',
+  of_curses: '{pct}% of Curse Damage',
+  heal_per_enemy: 'Healing per Enemy Hit',
+  shield_per_enemy: 'Shield per Enemy Hit',
   /* what a weapon's own ability does besides its number (abilities.js few, vsStatus, opens, selfStatus, cleanse, patch) */
   few: '{n} or Fewer Enemies',
   versus: 'Enemies with {status}',
@@ -302,4 +305,9 @@ export const IRONHUD_TEXT = Object.freeze({
   fx_heal_cut: 'Receives {n}% less healing.',
   fx_slow: 'Attacks {n}% slower.',
   fx_armor: 'Armor is reduced by {n}%.',
+  fx_drinks: 'Curses restore health equal to {n}% of the damage they deal.',
+  fx_feeds: 'The next {moves} heals the party for {n}% of maximum health per enemy hit.',
+  fx_shells: 'The next {moves} shields the party for {n}% of maximum health per enemy hit.',
+  fx_stalls: 'The next {moves} delays the next attack of each enemy pulled by {n} seconds.',
+  fx_thorns: 'Attackers take damage in return.',
 });

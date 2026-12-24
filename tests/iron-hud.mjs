@@ -335,7 +335,7 @@ export function check(M) {
   ok('IH-19', !!hone && hone.id === 'iron_whetstone' && hone.n === 5, 'a worn whetstone does not stand in its socket: ' + JSON.stringify(hone));
   /* ...and is named by what the weapon spends (owner 2026-12-23: "Equipment" said nothing): every role in the game */
   const spent = Object.keys(HUNT_ROLES).map((r) => r + ' ' + M.lastSlotOf(r)).sort().join();
-  ok('IH-19', spent === 'healer null,mage null,melee_dps whetstone,ranger ammo,tank whetstone' && M.lastSlotOf(null) === null && M.lastSlotOf('toString') === null, 'the last slot is ' + spent);
+  ok('IH-19', spent === 'healer null,mage null,melee_dps whetstone,ranger ammo,skirmisher null,tank whetstone' && M.lastSlotOf(null) === null && M.lastSlotOf('toString') === null, 'the last slot is ' + spent);
   /* IH-31 */
   const bag31 = [{ id: 'bronze_arrows', qty: 9 }, { id: 'iron_arrows', qty: 9 }, { id: 'iron_bolts', qty: 9 }, { id: 'bronze_bolts', qty: 9 }, { id: 'copper_whetstone', qty: 9 }];
   const marks = (weapon, ammo, bag = bag31, lv = 9) => {
@@ -424,7 +424,9 @@ export function check(M) {
   ok('IH-33', ['Guarded', 'Takes 10% less damage.', 'Source|Quarry Chain'].every((w) => tip33(worn33).includes(w)) && !tip33(worn33).includes('Cast By'), 'Quarry Chain\'s effect says ' + tip33(worn33));
   ok('IH-33', ['Absorbs 80 damage.', 'Source|Protective Ward', 'Cast By|Wren'].every((w) => tip33(ward33).includes(w)), 'a friend\'s shield says ' + tip33(ward33));
   ok('IH-33', ['Negative Effect', 'Source|' + MONSTERS.rat_king.name].every((w) => tip33(bad33).includes(w)), 'a creature\'s poison says ' + tip33(bad33));
-  const mute33 = Object.keys(STATUSES).filter((id) => !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
+  /* (the bar shows what stands on a hero: a status an ability lays on its enemy, or a pull leaves on one, is not told there) */
+  const onFoe33 = new Set(['pulled', ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
+  const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
   ok('IH-33', flips33.join() === 'true,false', 'the switch by the bar sets the pick in Settings to ' + flips33.join());

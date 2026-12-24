@@ -162,6 +162,7 @@ function moveModsOf(r) {
   if (m) return m;
   m = {};
   for (const a of Object.values(ABILITIES)) {
+    /** @type {{ cdPm?: number, statusMs?: number, turnsMs?: number, spreadPm?: number, guardPm?: number, coverPm?: number }} */
     const o = {};
     if (r.counter && a.counter) o.cdPm = Math.round(r.counter / 10);
     if (r.control && a.type === 'control') {

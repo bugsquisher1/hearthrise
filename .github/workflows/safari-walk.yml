@@ -35,6 +35,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           for i in 1 2 3; do timeout 600 npx playwright install --with-deps --only-shell webkit chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
+      - name: Prove the walk reads each planted fault
+        run: node tools/mutant-gate.mjs node tools/qa/safari-walk.mjs --selftest
       - name: Walk the game in WebKit, then in Chromium
         run: node tools/qa/safari-walk.mjs --engines webkit,chromium --out out/safari ${{ github.event_name != 'schedule' && '--sheets' || '' }}
       - uses: actions/upload-artifact@v4

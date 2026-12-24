@@ -477,6 +477,13 @@
   :root[data-ui="iron"] .is-iron .hd-perf-best > div { display: grid; }
   :root[data-ui="iron"] .is-iron .hd-perf-best small { display: inline; }
 }
+/* A COMMON LAPTOP (1440 x 900; played through 2026-12-24: Quickthorn Maze and Mill Cellar were cut at the map's edge): the grounds as narrow as in the short
+   World, so the whole map stands in its box */
+@media (max-width: 1500px) and (min-height: 900px) {
+  :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 460px; }
+  :root[data-ui="iron"]:not(:lang(en)) .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 460px; }
+}
+
 /* A SHORT WORLD (1366 x 768): the window stands the World's height and its frame gives the page all but the rail, so the whole drawn land (456 px), the
    list and the Overview down to the ground's own line show at once, as on the prototype's 1366 board (review 2026-12-23, H02) */
 @media (max-height: 899px) {

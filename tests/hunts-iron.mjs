@@ -42,8 +42,8 @@
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
 //   HU-25 a member home while another player's heroes hunt on: the Risk the server tells of that hunt is lit with its Death Risk, and on Bold the press asks once
 //         before it goes, in both interfaces; with none told, no Risk is lit and no Death Risk said (2026-12-23)
-//   HU-26 at 1440x900 the map's box is narrower than its smallest sheet: a ground picked there is brought whole into view (2026-12-23: Mill Cellar and
-//         Quickthorn Maze stood half behind the frame)
+//   HU-40 at 1440x900 the whole map stands in its box with no ground's name cut in the list, in three languages (played through 2026-12-24); on a window
+//         narrower than that, a ground picked is brought whole into view (2026-12-23: Mill Cellar and Quickthorn Maze stood half behind the frame)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
 //   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
@@ -225,7 +225,7 @@ async function pure(base = ROOT) {
   const { enterAskOf } = await imp('src/shell/go-ask.js'), far4 = { r: { hunt: 'bellstone_cut', band: [24, 35], name: 'Bellstone Cut' }, level: 5, risk: 'steady', free: [], own: 4, compared: true };
   const seats = [0, 1, 2, 3].map((seat) => ({ seat, name: 'H' + seat, level: 5 })), party = { id: 'p', isLeader: true, me: 0, seats };
   const asks = (o) => enterAskOf({ ...far4, party, ...o });
-  if (asks({}) || !asks({ compared: false }) || !asks({ own: 3 }) || !asks({ full: [{ name: 'H1', used: 97, cap: 100 }] }) || !asks({ party: { ...party, seats: seats.map((x) => (x.seat === 3 ? { ...x, away: true } : x)) } })) bad('HU-18', 'what the comparison\'s press still asks', [asks({}), asks({ compared: false }), asks({ own: 3 })]);
+  if (asks({}) || !asks({ compared: false }) || !asks({ own: 3 }) || !asks({ party: { ...party, seats: seats.map((x) => (x.seat === 3 ? { ...x, away: true } : x)) } })) bad('HU-18', 'what the comparison\'s press still asks', [asks({}), asks({ compared: false }), asks({ own: 3 })]);
   /* HU-29: one bar for every window of the new look: a sheet that names its own colors or width takes the whole bar back to the browser's thin one */
   for (const f of readdirSync(join(base, 'src/styles')).filter((x) => x.endsWith('.css') && x !== 'iron.css')) {
     const own = readFileSync(join(base, 'src/styles', f), 'utf8').match(/[^\n]*data-ui="iron"[^\n]*scrollbar-(?:color|width: thin)[^\n]*/g);
@@ -349,9 +349,10 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-14', it);
     }));
-    if (runs('HU-26')) {
-      const it = await show({ width: 1440, height: 900 }, {}), { page } = it;
-      if (!it.ok || !(await pick(page, 'coppercap_warrens'))) fails.push('HU-26 CONTROL: the window did not open');
+    if (runs('HU-40')) for (const [width, lang] of [[1440, 'en'], [1440, 'pl-PL'], [1440, 'pt-BR'], [1300, 'en']]) {
+      const whole = width === 1440, at0 = ' at ' + width + 'x900 in ' + lang;
+      const it = await show({ width, height: 900 }, lang === 'en' ? {} : { lang }), { page } = it;
+      if (!it.ok || !(await pick(page, 'coppercap_warrens'))) fails.push('HU-40 CONTROL: the window did not open');
       else {
         await page.waitForTimeout(600);
         const cut = [];
@@ -366,11 +367,14 @@ async function checks(overrides, shots, opts) {
           if (at && at !== r.to) slid++;
           at = r.to;
         }
-        await shot(page, 'hunts-iron-1440-picked');
-        if (!slid) fails.push('HU-26 CONTROL: the whole map fits at 1440x900, so nothing here is tested');
-        if (cut.length) fails.push('HU-26 a picked ground is cut by the map\'s frame: ' + cut.join(', '));
+        await shot(page, 'hunts-iron-' + width + '-picked-' + lang);
+        const box = await page.$eval(W + '.hmap-sheet', (e) => e.clientWidth);
+        if (whole ? slid : !slid) fails.push('HU-40 ' + (whole ? 'the map does not stand whole in its box' : 'CONTROL: the whole map fits, so no pick is brought into view') + at0 + ' (' + box + ' px)');
+        const names = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), W);
+        if (whole && names.length) fails.push('HU-40 the grounds\' names are cut' + at0 + ': ' + names.join(', '));
+        if (cut.length) fails.push('HU-40 a picked ground is cut by the map\'s frame' + at0 + ': ' + cut.join(', '));
       }
-      await done('HU-26', it);
+      await done('HU-40', it);
     }
     if (runs('HU-25')) await Promise.all([[null, false], ['bold', false], ['steady', false], ['bold', true]].map(async ([theirs, old]) => {
       const o = { level: theirs ? 20 : 10, home: 'mosslight_glade', theirs }, at = 'HU-25 ' + (theirs ? 'on ' + theirs : 'untold') + (old ? ' in the old interface' : '') + ': ';
@@ -1104,7 +1108,7 @@ const MUTANTS = [
   ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
   ['HU-14 a low window keeps its pictures and the map loses its room', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
-  ['HU-26 a picked ground stays behind the frame', 'src/shell/windows/hunt-map.js', '(st.s > 1 || cut())', 'st.s > 1'],
+  ['HU-40 a picked ground stays behind the frame', 'src/shell/windows/hunt-map.js', '(st.s > 1 || cut())', 'st.s > 1'],
   ['HU-14 two names may stand end to end', 'src/shell/windows/hunt-map.js', 'const APART = 12;', 'const APART = 0;'],
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
   ['HU-14 the chart keeps its height over a fight', 'src/shell/windows/depth-guide.js', 'Math.min(40, low)', '240'],

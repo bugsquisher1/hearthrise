@@ -103,7 +103,7 @@ function attributesHtml(ctx, sc, v, book) {
    shows both numbers */
 const BASE = Object.freeze(['dealt', 'crit', 'taken', 'hp', 'heal', 'mana']), ROWS = 10;
 /** Does a name stand on two lines beside its number (and what that becomes)? Then one row fewer fits over the fire (tests/talents-iron.mjs TI-1). */
-export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 26;
+export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 24;
 function summaryHtml(v, sc, book) {
   const S = totalsOf(v.b), p = pressOf(v, sc), next = p && (!p.block || p.block.why === 'points') ? changesOf(v.b, p.build) : [], to = new Map(next.map((c) => [c.key, c.to])), bp = (k) => (S.has(k) ? S.get(k).bp : 0);
   const deep = deepRoads(v.b), main = mainRoad(v.b), r = main ? roadOf(main) : null, rank = new Set(r ? r.rank.concat(stepsOn(v.b, main) === FULL ? r.vow.fx.concat(r.vow.cost) : []).map(fxKey) : []);

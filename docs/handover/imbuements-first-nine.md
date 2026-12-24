@@ -32,3 +32,9 @@ Its Imbuements tab reads `imbueSectionOf`, `imbueEffect`, `imbueBandOf` and `app
 2. `ownedOf` also counts Fine and Master ones (`made`) and shows the unused hours (`hours`).
 3. The question before a replacement no longer warns of lost hours; the fee is 0, so no "for 0 gp" on the button.
 4. An effect name for `food` and `supply`; hours by quality, `imbueHours(quality)`.
+
+## Tests still owed (stopped on the PC 2026-12-24, for GitHub after v0.3.44)
+
+The whole suite, and by name because their last run was before an edit, stopped or never made: `mutant-anchors` (four anchors fixed since), `trade-jobs` whole and `--mutate`,
+`hunt-core/necrotic-storm`, `hunt-core/drop-tables`, `edge-bundle`, `worn-imbues-db --mutate`, `imbue-apply --mutate`, `imbue-hints --mutate`, `iron-item-look --mutate`.
+Red before this branch: `slot-doors-world` SD-3, `ledger-rollup` (1803), `selfcheck-no-global-dml` (1956).

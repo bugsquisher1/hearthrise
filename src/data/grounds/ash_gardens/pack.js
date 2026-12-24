@@ -87,7 +87,7 @@ export default definePack({
       role: 'caster',
       drops: [{ id: 'bones', everyHours: 0.05, ch: 0.516, band: 'common' }, { id: 'grave_dust', everyHours: 0.095, ch: 0.272, band: 'common' }, { id: 'sowers_bag', everyHours: 0.25, ch: 0.103, band: 'uncommon' },
         { id: 'rune_platebody', everyHours: 2.7, ch: 0.00956, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 2.7, ch: 0.00956, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 2.7, ch: 0.00956, band: 'scarce' },
-        { id: 'yew_grimoire', everyHours: 1.43, ch: 0.018, band: 'scarce' }, { id: 'sowers_apron', everyHours: 34, ch: 0.000759, band: 'rare' }],
+        { id: 'yew_grimoire', everyHours: 2.06, ch: 0.0125, band: 'scarce' }, { id: 'sowers_apron', everyHours: 34, ch: 0.000759, band: 'rare' }],
       hp: 128, atk: 88, aim: 129, evasion: 36, def: 4, xp: 1358, gp: [19, 56], formula: true },
     ash_carrier: {
       name: 'Ash Carrier', icon: '🧺', tier: 5, level: 96, cls: 'humanoid', family: 'Humanoid', speed: 2400,

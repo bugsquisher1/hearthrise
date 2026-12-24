@@ -255,9 +255,19 @@ async function underToday(M, fn) {
   try { return await fn(); } finally { M.ITEMS.iron_arrows = row; }
 }
 
+/* The file is applied again where it ships: before 1980-crossbow-shield-off.sql and the item catalogue that makes a crossbow two-handed (1981). After
+   them its own PIN refuses it, as it refuses any later file's body. So its hr_shot_arm and one-handed crossbows are stood up first. */
+async function asItShips(db) {
+  const m = readFileSync(FILE, 'utf8').replace(/\r/g, '').match(/create or replace function public\.hr_shot_arm\([\s\S]*?\n\$fn\$;/);
+  if (!m) throw harness('hr_shot_arm is not in 1956-crossbow-bolts-only.sql');
+  await db.query(`update public.hr_items i set two_handed = false from public.hr_hunt_weapons w where w.item_id = i.item_id and w.weapon_type = 'crossbow'`);
+  await db.exec(m[0]);
+}
+
 /* ── CB-AGAIN: the whole file, applied again and again ── */
 export async function againReading(db, M, { file = readFileSync(FILE, 'utf8') } = {}) {
   return H.inTx(db, async () => {
+    await asItShips(db);
     const total = [], ways = [];
     const h = await hunt(db, M, 'oak_crossbow', 'iron_arrows', { load: 5000, more: [] });
     let sid = h.sid;

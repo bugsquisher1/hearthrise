@@ -7145,7 +7145,7 @@ const MUTANTS = [
   { arm: 'WEAKNESS', name: 'the settle hands the swing no per-monster rolls', file: 'src/core/combat-sim.js',
     from: ' range: m.hero.range, rollsVs: m.rollsVs,', to: ' range: m.hero.range,' },
   { arm: 'WEAKNESS', name: 'the matched weapon pays nothing', file: 'src/core/hunt/damage.js',
-    from: 'isMonster(target) && source.weaponType ? typePmOf(rowOf(inst, target.kind), source.weaponType) : 1000);', to: 'isMonster(target) && source.weaponType ? 1000 : 1000);' },
+    from: 'isMonster(target) && source.weaponType ? bared(target, typePmOf(rowOf(inst, target.kind), source.weaponType)) : 1000);', to: 'isMonster(target) && source.weaponType ? 1000 : 1000);' },
   { arm: 'CRIT', name: 'a hero blow never crits', file: 'src/core/hunt/damage.js',
     from: '    vs ? Number(vs.critChance) || 0 : 0);', to: '    0);' },
   { arm: 'CRIT', name: 'a crit is not journalled as the lifetime stat', file: join(FN, 'accrue-hunt.js'),

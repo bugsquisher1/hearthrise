@@ -83,11 +83,11 @@ export default definePack({
       hp: 54, atk: 32, aim: 72, evasion: 18, def: 2, xp: 399, gp: [8, 24], formula: true },
     turncoat_smelter: {
       name: 'Turncoat Smelter', icon: '🔥', tier: 3, level: 40, cls: 'human', family: 'Human', speed: 3000,
-      /* the warder: a Wickstead smith who sold the goblins his trade. The rest of the yard works while he stands. The bodies, and the Smelter's Ring */
+      /* the warder: a Wickstead smith who sold the goblins his trade. The rest of the yard works while he stands. The bodies, the javelins he forged, and the Smelter's Ring */
       role: 'warder',
       drops: [{ id: 'coal', everyHours: 0.2286, ch: 0.543, band: 'common' }, { id: 'bones', everyHours: 0.2286, ch: 0.543, band: 'common' }, { id: 'smelters_tongs', everyHours: 1.14, ch: 0.109, band: 'uncommon' },
         { id: 'steel_platebody', everyHours: 5.85, ch: 0.0212, band: 'scarce' }, { id: 'boarhide_body', everyHours: 5.85, ch: 0.0212, band: 'scarce' }, { id: 'scholar_body', everyHours: 5.85, ch: 0.0212, band: 'scarce' },
-        { id: 'smelters_ring', everyHours: 61.2, ch: 0.00203, band: 'rare' }],
+        { id: 'steel_javelin', everyHours: 5.85, ch: 0.0212, band: 'scarce' }, { id: 'smelters_ring', everyHours: 61.2, ch: 0.00203, band: 'rare' }],
       hp: 90, atk: 24, aim: 46, evasion: 27, def: 10, xp: 622, gp: [13, 40], formula: true },
     crucible: {
       name: 'Crucible', icon: '🫕', tier: 3, level: 42, cls: 'elemental', family: 'Elemental', speed: 2800,

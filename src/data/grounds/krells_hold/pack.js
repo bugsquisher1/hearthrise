@@ -95,9 +95,9 @@ export default definePack({
          showed at the gate, the tier-6 boots and the Emberforged sword off the gate rack. */
       drops: [{ id: 'bones', everyHours: 0.0513, ch: 0.5, band: 'common' }, { id: 'wheat', everyHours: 0.0855, ch: 0.3, band: 'common' }, { id: 'farmhands_tag', everyHours: 0.3205, ch: 0.08, band: 'uncommon' },
         { id: 'rune_boots', everyHours: 1.28, ch: 0.02, band: 'scarce' }, { id: 'wyvernhide_boots', everyHours: 1.28, ch: 0.02, band: 'scarce' }, { id: 'sorcerer_boots', everyHours: 1.28, ch: 0.02, band: 'scarce' },
-        { id: 'rune_sword', everyHours: 1.28, ch: 0.02, band: 'scarce' }, { id: 'rune_scythe', everyHours: 1.28, ch: 0.02, band: 'scarce' },
+        { id: 'rune_scythe', everyHours: 1.28, ch: 0.02, band: 'scarce' },
         /* the Emberforged Hatchets left the Pyre Field's Provosts with its one base (lane/scale-grounds-2): the ember ground's farmhands carry them */
-        { id: 'rune_hatchets', everyHours: 17, ch: 0.00151, band: 'rare' }],
+        { id: 'rune_hatchets', everyHours: 17, ch: 0.00151, band: 'rare' }, { id: 'rune_sword', everyHours: 17, ch: 0.00151, band: 'rare' }],
       hp: 125, atk: 86, aim: 88, evasion: 33, def: 3, xp: 1045, gp: [18, 56], formula: true },
     hasks_lookout: {
       name: 'Hask\'s Lookout', icon: '🏹', tier: 6, level: 88, cls: 'human', family: 'Human', speed: 3000,
@@ -129,7 +129,8 @@ export default definePack({
       drops: [{ id: 'big_bones', everyHours: 0.0556, ch: 0.5, band: 'common' }, { id: 'grave_dust', everyHours: 0.0556, ch: 0.5, band: 'common' }, { id: 'barrow_nail', everyHours: 0.3472, ch: 0.08, band: 'uncommon' },
         { id: 'rune_platelegs', everyHours: 1.63, ch: 0.017, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.63, ch: 0.017, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.63, ch: 0.017, band: 'scarce' },
         { id: 'runebound_shield', everyHours: 1.63, ch: 0.017, band: 'scarce' },
-        { id: 'rune_javelin', everyHours: 1.63, ch: 0.017, band: 'scarce' }, { id: 'rune_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }],
+        { id: 'rune_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' },
+        { id: 'rune_javelin', everyHours: 23.1, ch: 0.0012, band: 'rare' }],
       hp: 200, atk: 86, aim: 79, evasion: 53, def: 22, xp: 1889, gp: [29, 89], formula: true },
     pyre_priest: {
       name: 'Pyre Priest', icon: '📿', tier: 6, level: 95, cls: 'human', family: 'Human', speed: 3000,

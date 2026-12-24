@@ -89,27 +89,28 @@ export default definePack({
       hp: 91, atk: 36, aim: 69, evasion: 24, def: 2, xp: 681, gp: [13, 41], formula: true },
     pitch_pine: {
       name: 'Pitch Pine', icon: '🌲', tier: 4, level: 64, cls: 'plant', family: 'Plant', speed: 2400,
-      /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The odd staff, wand and book, and the grimoire */
+      /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The odd staff, wand, book and grimoire */
       role: 'brute',
-      drops: [{ id: 'magic_essence', everyHours: 0.33, ch: 0.404, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.103, band: 'uncommon' }, { id: 'maple_grimoire', everyHours: 2.67, ch: 0.0499, band: 'scarce' },
-        { id: 'maple_staff', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00609, band: 'rare' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.33, ch: 0.404, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.103, band: 'uncommon' },
+        { id: 'maple_staff', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00609, band: 'rare' }, { id: 'maple_grimoire', everyHours: 21.9, ch: 0.00609, band: 'rare' }],
       hp: 141, atk: 35, aim: 60, evasion: 37, def: 15, xp: 1176, gp: [21, 62], formula: true },
     camp_boar: {
       name: 'Camp Boar', icon: '🐗', tier: 4, level: 66, cls: 'mammal', family: 'Mammal', speed: 4400,
       /* the swarm that runs: the ogres' half-wild camp hogs, quick enough to run down a kiter (no dogs, the owner 2026-12-15: the Fell Hound
          is gone). The tusks off their snouts, and the camp's grain they root out of the stores */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.04, ch: 0.833, band: 'common' }, { id: 'wheat', everyHours: 0.11, ch: 0.303, band: 'common' }, { id: 'camp_boar_tusk', everyHours: 0.25, ch: 0.133, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.04, ch: 0.833, band: 'common' }, { id: 'wheat', everyHours: 0.11, ch: 0.303, band: 'common' }, { id: 'camp_boar_tusk', everyHours: 0.25, ch: 0.133, band: 'uncommon' },
+        { id: 'mithril_javelin', everyHours: 5.74, ch: 0.0058, band: 'rare' }],
       hp: 97, atk: 38, aim: 73, evasion: 26, def: 3, xp: 744, gp: [14, 43], formula: true },
     ogre_hurler: {
       name: 'Ogre Hurler', icon: '🪵', tier: 4, level: 68, cls: 'humanoid', family: 'Humanoid', speed: 3400,
-      /* the glass: throws split logs down off the stacks and goes down fast once reached. The maple bows, the legs and bodies, the odd crossbow and warhammer */
+      /* the glass: throws split logs down off the stacks and goes down fast once reached. The maple bows, the legs and bodies, the odd crossbow, warhammer and scythe */
       role: 'shooter',
       drops: [{ id: 'big_bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'maple_log', everyHours: 0.13, ch: 0.308, band: 'common' }, { id: 'hurlers_splinter', everyHours: 0.4, ch: 0.1, band: 'uncommon' },
-        { id: 'maple_bow', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'mithril_scythe', everyHours: 1.33, ch: 0.0301, band: 'scarce' },
+        { id: 'maple_bow', everyHours: 2, ch: 0.02, band: 'scarce' },
         { id: 'mithril_platelegs', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'snakeskin_pants', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'warlock_pants', everyHours: 2, ch: 0.02, band: 'scarce' },
         { id: 'mithril_platebody', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'snakeskin_body', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'warlock_body', everyHours: 2, ch: 0.02, band: 'scarce' },
-        { id: 'maple_crossbow', everyHours: 25.9, ch: 0.00154, band: 'rare' }, { id: 'mithril_warhammer', everyHours: 25.9, ch: 0.00154, band: 'rare' }],
+        { id: 'maple_crossbow', everyHours: 25.9, ch: 0.00154, band: 'rare' }, { id: 'mithril_warhammer', everyHours: 25.9, ch: 0.00154, band: 'rare' }, { id: 'mithril_scythe', everyHours: 25.9, ch: 0.00154, band: 'rare' }],
       hp: 93, atk: 50, aim: 102, evasion: 27, def: 3, xp: 867, gp: [14, 41], formula: true },
     foreman_hobb: {
       name: 'Hobb', icon: '🪚', tier: 5, level: 73, cls: 'humanoid', family: 'Humanoid', speed: 3000,

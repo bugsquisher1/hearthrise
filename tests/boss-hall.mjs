@@ -20,7 +20,7 @@
 //   HL-DAILY   (lane/c-krell-daily) his rows are the hall's DAILY PRIZE: each hero with the day's still to take (the server's read) rolls its
 //              own piece and sends its own claim beside the kill; a hero who took it today gets none, sends none, and takes the same Level XP
 //              and coin; never the party's rare roll; the same pieces however the windows are cut; the roll is one draw over exclusive slices;
-//              every hall's rows make at most one roll, Krell's 40% over 14 pieces. The generator refuses a boss row that is no slice (HL-ROW)
+//              every hall's rows make at most one roll, Krell's 40% over 17 pieces. The generator refuses a boss row that is no slice (HL-ROW)
 //   HL-FIT     (lane/ff-round3) a hero's FIRST win lands a piece its way wears (src/core/prize-fit.js: weapon discipline, shield, armor
 //              weight), at its Level when one is, over Krell's real rows on six seeds, the same pieces the hunt viewed and the browser
 //              closed; the slices still make one whole roll and the everyday roll never reads the fit
@@ -360,35 +360,35 @@ const ARMS = {
     for (const [u, first, want] of [[0, true, 'a,1'], [0.6749, true, 'a,1'], [0.6751, true, 'b,1'], [0.8999, true, 'b,1'], [0.9001, true, 'c,1'], [0.9999999999, true, 'c,1'], [0.6, false, ',1'], [0.45, false, 'c,1'], [0.6, undefined, ',1']]) {
       if (sat(u, first) !== want) bad.push('HL-DAILY a ' + (first ? 'first' : 'plain') + ' roll of ' + u + ' landed ' + sat(u, first) + ' (want ' + want + ')');
     }
-    /* (6) EVERY HALL IN THE DATA: its boss's rows are slices of one roll, reveal rows, and Krell's is the designer's 40% over his 14 pieces */
+    /* (6) EVERY HALL IN THE DATA: its boss's rows are slices of one roll, reveal rows, and Krell's is the designer's 40% over his 17 pieces */
     for (const h of Object.values(X.BH.BOSS_HALLS)) {
       const boss = X.M.MONSTERS[X.BH.hallBossOf(X.G.HALL_GROUNDS[h.hunt])];
       const sum = X.DR.prizeChance(boss.drops);
       if (!(sum > 0 && sum <= 1 + 1e-9)) bad.push('HL-DAILY the hall ' + h.id + '\'s prize rows make ' + sum + ' of one roll');
     }
-    /* KRELL'S PRIZE TABLE AS IT SHIPS (the designer's spec 3 and 4; lane/c-krell-daily, lane/c-krell-uniques): 14 standard tier 7 pieces, each as
+    /* KRELL'S PRIZE TABLE AS IT SHIPS (the designer's spec 3 and 4; lane/c-krell-daily, lane/c-krell-uniques): 17 standard tier 7 pieces, each as
        likely, 40% together, then his two unique pieces, Krell's Tollgate 3% and the Banded Legguards 3%, and 54% nothing. Read through the
        engine's own roll over his real rows: where a roll lands is what a hero gets. */
     const krell = X.M.MONSTERS.lord_krell;
     if (krell) {
       const UNIQUE = ['krells_tollgate', 'banded_legguards'];
       const std = krell.drops.filter((d) => !UNIQUE.includes(d.id)), uni = krell.drops.filter((d) => UNIQUE.includes(d.id));
-      if (std.length !== 14 || Math.abs(X.DR.prizeChance(std) - 0.4) > 1e-9 || new Set(std.map((d) => d.ch)).size !== 1) {
-        bad.push('HL-DAILY Krell\'s standard prize reads ' + std.length + ' rows making ' + X.DR.prizeChance(std) + ' (the spec: 14 pieces, each as likely, 40% together)');
+      if (std.length !== 17 || Math.abs(X.DR.prizeChance(std) - 0.4) > 1e-9 || new Set(std.map((d) => d.ch)).size !== 1) {
+        bad.push('HL-DAILY Krell\'s standard prize reads ' + std.length + ' rows making ' + X.DR.prizeChance(std) + ' (the spec: 17 pieces, each as likely, 40% together)');
       }
       if (uni.map((d) => d.id).join() !== UNIQUE.join() || uni.some((d) => Math.abs(d.ch - 0.03) > 1e-9 || d.band !== 'rare')) {
         bad.push('HL-DAILY Krell\'s unique pieces read ' + JSON.stringify(uni) + ' (the spec: the Tollgate 3%, the Banded Legguards 3%, Rare rows)');
       }
-      if (krell.drops.length !== 16 || Math.abs(X.DR.prizeChance(krell.drops) - 0.46) > 1e-9) bad.push('HL-DAILY Krell\'s whole prize roll reads ' + krell.drops.length + ' rows making ' + X.DR.prizeChance(krell.drops) + ' (16 rows, 46%)');
+      if (krell.drops.length !== 19 || Math.abs(X.DR.prizeChance(krell.drops) - 0.46) > 1e-9) bad.push('HL-DAILY Krell\'s whole prize roll reads ' + krell.drops.length + ' rows making ' + X.DR.prizeChance(krell.drops) + ' (19 rows, 46%)');
       const lands = (u) => { const ev = X.DR.rollPrize(krell.drops, { next: () => u }); return ev ? ev.id + (ev.rare ? '' : ' (no reveal)') : null; };
-      for (const [u, want] of [[0, std[0] && std[0].id], [0.3999, std[13] && std[13].id], [0.4001, 'krells_tollgate'], [0.4299, 'krells_tollgate'], [0.4301, 'banded_legguards'], [0.4599, 'banded_legguards'], [0.4601, null], [0.9999, null]]) {
+      for (const [u, want] of [[0, std[0] && std[0].id], [0.3999, std[16] && std[16].id], [0.4001, 'krells_tollgate'], [0.4299, 'krells_tollgate'], [0.4301, 'banded_legguards'], [0.4599, 'banded_legguards'], [0.4601, null], [0.9999, null]]) {
         if (lands(u) !== want) bad.push('HL-DAILY a roll of ' + u + ' on Krell\'s real rows lands ' + lands(u) + ' (want ' + want + ')');
       }
-      /* HIS FIRST-WIN ROLL: the 14 standard pieces share the empty 54%, 94% between them, and each unique piece keeps its 3% */
+      /* HIS FIRST-WIN ROLL: the 17 standard pieces share the empty 54%, 94% between them, and each unique piece keeps its 3% */
       const fs = X.DR.prizeSlices(krell.drops, true);
       const fstd = fs.filter((d) => !UNIQUE.includes(d.id)), funi = fs.filter((d) => UNIQUE.includes(d.id));
-      if (Math.abs(fs.reduce((t, d) => t + d.ch, 0) - 1) > 1e-9 || fstd.some((d) => Math.abs(d.ch - 0.94 / 14) > 1e-9) || funi.some((d) => Math.abs(d.ch - 0.03) > 1e-9)) {
-        bad.push('HL-DAILY Krell\'s first-win roll reads ' + JSON.stringify(fs.map((d) => [d.id, Math.round(d.ch * 10000) / 10000])) + ' (14 pieces at 94% / 14, the two unique at 3%, nothing empty)');
+      if (Math.abs(fs.reduce((t, d) => t + d.ch, 0) - 1) > 1e-9 || fstd.some((d) => Math.abs(d.ch - 0.94 / 17) > 1e-9) || funi.some((d) => Math.abs(d.ch - 0.03) > 1e-9)) {
+        bad.push('HL-DAILY Krell\'s first-win roll reads ' + JSON.stringify(fs.map((d) => [d.id, Math.round(d.ch * 10000) / 10000])) + ' (17 pieces at 94% / 17, the two unique at 3%, nothing empty)');
       }
       for (const u of [0, 0.5, 0.9399, 0.9401, 0.9701, 0.999999]) if (!X.DR.rollPrize(krell.drops, { next: () => u }, true)) bad.push('HL-DAILY a first roll of ' + u + ' on Krell\'s real rows lands nothing');
       if ((X.DR.rollPrize(krell.drops, { next: () => 0.9401 }, true) || {}).id !== 'krells_tollgate' || (X.DR.rollPrize(krell.drops, { next: () => 0.9701 }, true) || {}).id !== 'banded_legguards') bad.push('HL-DAILY on a first roll the unique pieces left their 3% slices');
@@ -650,7 +650,7 @@ const MUTANTS = [
   { name: 'the engine rolls a prize the read never offered', edits: [['src/core/member.js', '      prizeLeft: mi.prizeLeft === true,', '      prizeLeft: mi.prizeLeft !== false,']], want: /HL-DAILY/ },
   { name: 'Krell\'s unique pieces are off his prize roll', edits: [['src/data/grounds/krells_hold/pack.js', "          ...UNIQUES.map((id) => ({ id, ch: SPECIAL_SAMPLE[id].source.pm / 1000, band: 'rare' }))],", '          ],']], want: /HL-DAILY Krell's unique pieces read/ },
   { name: 'Krell\'s unique pieces roll at 30% each', edits: [['src/data/grounds/krells_hold/pack.js', 'ch: SPECIAL_SAMPLE[id].source.pm / 1000,', 'ch: SPECIAL_SAMPLE[id].source.pm / 100,']], want: /HL-DAILY Krell's unique pieces read|HL-ROW|prize slices/ },
-  { name: 'a unique piece takes a standard piece\'s share (the 14 make 34%)', edits: [['src/data/grounds/krells_hold/pack.js', ".map((id) => ({ id, ch: 0.4 / 14, band: 'rare', first: true })),", ".map((id) => ({ id, ch: 0.34 / 14, band: 'rare', first: true })),"]], want: /HL-DAILY Krell's standard prize reads/ },
+  { name: 'a unique piece takes a standard piece\'s share (the 17 make 34%)', edits: [['src/data/grounds/krells_hold/pack.js', ".map((id) => ({ id, ch: 0.4 / 17, band: 'rare', first: true })),", ".map((id) => ({ id, ch: 0.34 / 17, band: 'rare', first: true })),"]], want: /HL-DAILY Krell's standard prize reads/ },
   { name: 'a first win rolls the plain odds (the audit\'s 174 gold)', edits: [['src/core/hunt-rewards.js', 'const ev = rollPrize(row.drops, ctx.rng, first, fits);', 'const ev = rollPrize(row.drops, ctx.rng, false, fits);']], want: /HL-DAILY first win/ },
   { name: 'every roll is a sure one', edits: [['src/core/hunt-rewards.js', 'const ev = rollPrize(row.drops, ctx.rng, first, fits);', 'const ev = rollPrize(row.drops, ctx.rng, true, fits);']], want: /HL-DAILY/ },
   { name: 'the engine calls a roll first that the read never did', edits: [['src/core/member.js', '      prizeFirst: mi.prizeFirst === true,', '      prizeFirst: mi.prizeFirst !== false,']], want: /HL-DAILY .* took a sure piece on a read that never said first/ },
@@ -664,11 +664,11 @@ const MUTANTS = [
   { name: 'armor fits every way (the ranger\'s plate legs)', edits: [['src/core/prize-fit.js', '  return w ? w === way.weight : true;', '  return true;']], want: /HL-FIT/ },
   { name: 'a bow hero finds no crossbow', edits: [['src/core/prize-fit.js', 'return RANGED_KIN[d] || d;', 'return d;']], want: /HL-FIT a Level 100 ranger fits/ },
   { name: 'a weapon fits on its weapon type (the healer\'s wand)', edits: [['src/core/prize-fit.js', "  if (it.type === 'weapon' || it.slot === 'weapon') return weaponDiscipline(it) === way.discipline;", "  if (it.type === 'weapon' || it.slot === 'weapon') return it.weaponType === (way.weaponType || it.weaponType);"]], want: /HL-FIT/ },
-  { name: 'Krell\'s standard pieces are not marked for the first win', edits: [['src/data/grounds/krells_hold/pack.js', "ch: 0.4 / 14, band: 'rare', first: true })),", "ch: 0.4 / 14, band: 'rare' })),"]], want: /HL-DAILY Krell's first-win roll reads/ },
+  { name: 'Krell\'s standard pieces are not marked for the first win', edits: [['src/data/grounds/krells_hold/pack.js', "ch: 0.4 / 17, band: 'rare', first: true })),", "ch: 0.4 / 17, band: 'rare' })),"]], want: /HL-DAILY Krell's first-win roll reads/ },
   { name: 'every prize row rolls for itself', edits: [['src/core/drops.js', '    if (u < edge) return hit(list[i]);', '    if (rng.next() < Number(list[i].ch)) return hit(list[i]);']], want: /HL-DAILY/ },
   { name: 'a hall boss may drop every kill', edits: [['tools/gen-hunt-sessions.mjs', '    if (!REVEAL_BANDS.includes(d.band)) throw', '    if (false) throw']], want: /HL-ROW took a boss with an every-kill drop/ },
   { name: 'prize slices may make more than one roll', edits: [['tools/gen-hunt-sessions.mjs', '  if (sum > 1 + 1e-9) throw', '  if (false) throw']], want: /HL-ROW took prize slices/ },
-  { name: 'Krell\'s rows are the old shared 3.5%', edits: [['src/data/grounds/krells_hold/pack.js', "({ id, ch: 0.4 / 14, band: 'rare', first: true }))", "({ id, ch: 0.035, band: 'rare', first: true }))"]], want: /HL-DAILY Krell/ },
+  { name: 'Krell\'s rows are the old shared 3.5%', edits: [['src/data/grounds/krells_hold/pack.js', "({ id, ch: 0.4 / 17, band: 'rare', first: true }))", "({ id, ch: 0.035, band: 'rare', first: true }))"]], want: /HL-DAILY Krell/ },
   { name: 'the limit is a call\'s only', edits: [['src/core/combat-sim.js', '  if (room) {\n', '  if (call) {\n']], want: /HL-TIME|HL-DEATH/ },
   { name: 'the Risk holds in a called room only', edits: [['src/core/hunt/room-fall.js', '  const p = room ? riskOf', "  const p = room && room.kind === 'call' ? riskOf"]], want: /HL-RISK/ },
   { name: 'a fall back ends only the hero that fell', edits: [['src/core/combat-sim.js', "if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;", "if (r.fell) for (const m of members.slice(0, 1)) if (!m.left) m.hs.fellBack = true;"]], want: /HL-RISK/ },

@@ -6,7 +6,7 @@
 // player_progress: `ev:boss_win:<risk>:<boss>`, kind 'stat', for good. A REGULAR MONSTER teaches its one attack at its kill count, off the
 // kill counter the settle already keeps (goals.js bestiaryKey).
 //
-// THE WHOLE ACCOUNT LEARNS. The server's read (hr_boss_wins) gives an account's wins, a hero's most and never a sum: a party's one win is a row
+// THE WHOLE ACCOUNT LEARNS. The server's read (hr_boss_lore) gives an account's wins, a hero's most and never a sum: a party's one win is a row
 // on each of its heroes. A regular monster's kills are likewise the hero's with the most. Nothing here pays anything: it is what the Bestiary
 // may name, and a Counter works whether or not it is learned.
 //

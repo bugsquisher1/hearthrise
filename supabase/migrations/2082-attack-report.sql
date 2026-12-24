@@ -38,7 +38,7 @@ begin
         union all
         select key, (value #>> '{}')::numeric, 1 from jsonb_each(case when jsonb_typeof(b->v_k) = 'object' then b->v_k else '{}'::jsonb end)) u
       group by k order by min(o), k limit 16) f;
-    v_met := v_met || jsonb_build_object(v_k, v_inner);
+    v_met := v_met || jsonb_build_object(v_k, coalesce(v_inner, '{}'::jsonb));
   end loop;
   return v_met || jsonb_strip_nulls(jsonb_build_object($b$)) as t(n, fn, find, repl) order by n loop
     v_def := pg_get_functiondef(v_r.fn::regprocedure);
@@ -68,6 +68,8 @@ begin
   if not public.hr_hunt_report_ok(v) then raise exception '2082 CHECK(b): the fold is no report'; end if;
   v := public.hr_hunt_report_add('{"heal": {"mend": 3}, "close": 2}'::jsonb, '{"heal": {"mend": 2}, "took": {"1": 7}}'::jsonb);
   if v is distinct from '{"heal": {"mend": 5}, "took": {"1": 7}, "close": 2}'::jsonb then raise exception '2082 CHECK(c): a report without them folds as %', v; end if;
+  v := public.hr_hunt_report_add('{"attacks": {}, "close": 1}'::jsonb, '{"close": 1}'::jsonb);
+  if v is distinct from '{"attacks": {}, "close": 2}'::jsonb then raise exception '2082 CHECK(b): an empty map folds as %', v; end if;
   for r in select x.role, x.fn from (values ('anon', 'public.hr_hunt_report_ok(jsonb)'), ('authenticated', 'public.hr_hunt_report_ok(jsonb)'),
       ('anon', 'public.hr_hunt_report_add(jsonb,jsonb)'), ('authenticated', 'public.hr_hunt_report_add(jsonb,jsonb)')) x(role, fn) loop
     if has_function_privilege(r.role, r.fn, 'execute') then raise exception '2082 CHECK(d): % can run %', r.role, r.fn; end if;

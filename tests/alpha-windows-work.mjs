@@ -1296,7 +1296,7 @@ const MUTANTS = [
   ['AW-FIT a pick puts the amount back to the most', 'src/shell/windows/work-bench.js', '    if (ans.ok) again(repaint);\n', ''],
   ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],
   ['AW-FIT a job it does nothing for says nothing', 'src/shell/windows/work-bench.js', "if (own.idle) return t('work.fit_idle');", ''],
-  ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price, next.goods)', 'trade, next.tier, next.price - 1)'],
+  ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price, next.goods)', 'trade, next.tier, next.price - 1, next.goods)'],
   ['AW-22 the window forgets the job just run', 'src/shell/windows/work-jobs.js', 'const again = ranRow(order, job, last, open);', 'const again = undefined;'],
   ['jobs: a job that cannot start is picked again (AW-J2)', 'src/shell/windows/work-jobs.js', 'last && last.recipe) && open(r));', 'last && last.recipe));'],
   ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],

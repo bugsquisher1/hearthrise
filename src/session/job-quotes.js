@@ -32,7 +32,7 @@
 //   rowQuoteOf(cs, row) what the row's Start sends: the picked count and its server quote, else the list's whole quote
 // Nothing here works a quote out, and no price is read from it: hr_trade_job_start prices the job again under the hero's lock.
 // ════════════════════════════════════════════════════════════════════════
-import { goldOf, bankOf } from './item-sections.js';
+import { goldOf, bankOf, depotOf } from './item-sections.js';
 import { openJobOf, townFree, placesOf } from './trade-sections.js';
 import { say } from '../data/lang.js';
 
@@ -97,6 +97,17 @@ function workOf(w) {
    off, none is left, or (`idle`, a quote's only) it would give this job nothing. */
 function fitOf(f) {
   return isObj(f) && id(f.id) ? { id: f.id, on: f.on === true, idle: f.idle === true, take: count(f.take) ?? 0, leftMs: count(f.left_ms) ?? 0, stock: count(f.stock) ?? 0 } : null;
+}
+
+/** STORAGE'S SLOTS FOR `kinds` (a job's goods and materials) by the start's own count (1645-work-amounts.sql: a kind Storage does not hold takes one):
+    { need, free, sure }, or null when they fit or the section has not come. A kind kept for a Market listing takes none, and `depot` says how many are
+    kept, not which: `sure` is false while those could cover the shortfall, and then nothing may be refused on it. */
+export function slotsShort(cs, kinds) {
+  const d = depotOf(cs), held = new Set((bankOf(cs) || []).map((r) => r.id));
+  const need = new Set(kinds.filter((k) => !held.has(k))).size;
+  if (!d || !need) return null;
+  const free = Math.max(0, d.cap - d.used - d.reserved);
+  return need > free ? { need, free, sure: need - Math.min(need, d.reserved) > free } : null;
 }
 
 /** ALL THE GOLD A QUOTE'S START TAKES: the fee, or while the benches are lit the server's `work.gold` (the fee is 0 there and a worn tool is not).

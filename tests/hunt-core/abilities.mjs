@@ -395,7 +395,7 @@ const cases = {
     const f = M.shell.facts.factsOf(slot.action, ctx);
     if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect.length !== 1 || f.cooldown !== want[2]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
-    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+    return short && short.code === 'mana' && short.text === 'Requires ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
   },
   /* THE NUMBER ON THE LINE IS WHAT THE FIGHT LANDS (owner's brief 2026-12-22, section 7). The lines promised "half to all of" a share of Max Hit and
      "never less than" the beginner's floor; a hunting ground lands neither (amount.js: the average, 20% each way, no floor). 500 real casts over

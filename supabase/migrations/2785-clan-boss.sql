@@ -835,6 +835,11 @@ begin
   if public.hr_clan_boss_points(public.hr_clan_boss_called(60), 60) <> r.fall_points or public.hr_clan_boss_points(public.hr_clan_boss_called(60) + 40, 60) <= r.fall_points then
     raise exception 'clan-boss §6(a): the points of a fall do not follow the step'; end if;
 
+  -- THE TICK WALKS EVERY FIGHT, so (b) to (h) play only where no clan has one and nobody is in his room (always so on the first apply); the lock holds it so
+  lock table public.hr_clan_boss_fights in share row exclusive mode;
+  if exists (select 1 from public.hr_clan_boss_fights) or exists (select 1 from public.hunt_sessions where hunt_id = r.hunt_id and ended_at is null) then
+    raise notice 'clan-boss §6: a clan has fought him here, so (b) to (h) were not played'; return; end if;
+
   begin
     update public.hr_feature_switches set scope = 'off', accounts = '{}' where switch_id = r.switch_id;
     for v_i in 1..4 loop
@@ -918,7 +923,7 @@ begin
     update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '16 minutes' where id = f.id;
     perform public.hr_clan_boss_tick();
     if (select claims_end from public.hr_clan_boss_fights where id = f.id) is not null then raise exception 'clan-boss §6(f): the claims opened under a hunt still open in his room'; end if;
-    update public.hr_clan_boss_fighters set heroes = 4 where fight_id = f.id;   -- three full parties, their Health long dealt: 2 pieces
+    update public.hr_clan_boss_fighters set heroes = 4 where user_id = any (c_u);   -- three full parties, their Health long dealt: 2 pieces
     update public.hr_clan_boss_fights set ends = now() - interval '61 minutes' where id = f.id;
     perform public.hr_clan_boss_tick(); perform public.hr_clan_boss_tick();
     select * into f from public.hr_clan_boss_fights where id = f.id;

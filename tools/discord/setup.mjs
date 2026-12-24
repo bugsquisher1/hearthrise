@@ -201,11 +201,19 @@ async function apply() {
   // Community names one rules channel and one for Discord's own notices. Point both at ours first: a named channel cannot be hidden.
   const ours = { rules_channel_id: at.get('rules')?.id, public_updates_channel_id: at.get('staff-chat')?.id };
   for (const k of Object.keys(ours)) if (!ours[k] || g[k] === ours[k]) delete ours[k];
-  if (w.community && Object.keys(ours).length) { await send('PATCH', `/guilds/${g.id}`, ours); console.log(Object.keys(ours).map((k) => `${k} ${g[k]} -> ${ours[k]}`).join('\n')); }
+  // Discord lets only an administrator change these, which the bot is not. Refused, the run goes on and says what to set by hand.
+  let held = null;
+  if (w.community && Object.keys(ours).length) {
+    try { await send('PATCH', `/guilds/${g.id}`, ours); console.log(Object.keys(ours).map((k) => `${k} ${g[k]} -> ${ours[k]}`).join('\n')); } catch (e) {
+      if (!/50013/.test(e.message)) throw e;
+      held = g.rules_channel_id; console.log('BY HAND: Server Settings, Community, Overview: rules channel = the #rules under Start Here, updates channel = #staff-chat');
+    }
+  }
 
   const news = g.features.includes('NEWS'), ids = {};
   for (const [key, x] of want) {
     const c = at.get(key);
+    if (c && c.id === held && x.staff) { console.log(`left ${c.name} (${c.id}): Community still uses it`); continue; }
     if (!c && x.optional && ![...want].some(([k, y]) => y.cat === key && at.has(k))) continue;
     const parent = x.cat ? ids[x.cat] : null, type = x.news && news ? NEWS : x.type;
     const perms = overwrites(x, c?.permission_overwrites, w, roles);

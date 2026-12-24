@@ -17,7 +17,7 @@ Branch: `claude/rares-multi-select`. It ships after v0.3.41.
 2. 1924 to 1930. 1929 locks live tables: a quiet minute. If it rolls back on a deadlock, run it again.
 3. 1931 to 1949 and the hr-accrue deploy IN ONE GO, at a quiet minute. 1931 changes the world shape, so running hunts do not settle (Leave included) until the new engine is up. Nothing is lost.
    1931 and 1946 hold locks on live tables as well.
-4. 1950 to 1956, BEFORE the engine deploy (or crossbow heroes stop shooting), and 1956 once more right before it. 1952, 1953 and 1955 carry the rune prices; regenerate them after the last join. Then 1970 and 1971. Shared supplies wants a quiet minute and `tests/hunt-restock-race.mjs` green first.
+4. 1950 to 1956, BEFORE the engine deploy (or crossbow heroes stop shooting): apply 1956, wait over 2 minutes, deploy the engine, apply 1956 once more. It refuses once 1980 (claude/new-weapons) is on, so the second apply happens in this release. 1952, 1953 and 1955 carry the rune prices; regenerate them after the last join. Then 1970 and 1971. Shared supplies wants a quiet minute and `tests/hunt-restock-race.mjs` green first.
 - `2027-02-25-character-wipe.sql` is NEVER applied. It clears every hero on every account. The edit to it is for its own test only.
 - 1075, 1681, 1795 and `1304-beta-close` stay out, as before.
 

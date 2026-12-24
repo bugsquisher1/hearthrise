@@ -29,7 +29,7 @@ export const TASKS = {
   choose: 'Escolher uma Melhoria',
   view: 'Ver',
   sell: 'Vender Espólio',
-  spare: 'Vender Equipamento Extra',
+  spare: 'Vender Equipamento de Sobra',
   deposit: 'Depositar Espólio',
   deposit_n: { one: '1 Pilha', other: '{count} Pilhas' },
   materials: 'Depositar Materiais',

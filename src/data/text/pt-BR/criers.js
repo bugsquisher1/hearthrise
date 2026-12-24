@@ -60,7 +60,7 @@ export const CRIERS = {
   go_tower: 'Abrir a Torre',
   say_defense: 'A Defesa só sobe quando o herói usa armadura e leva golpes. Pele nua não aprende nada.',
   go_defense: 'Abrir Inventário',
-  say_spare: 'Vender Equipamento de Sobra leva o que é fraco e as cópias extras, e deixa uma de cada peça que um herói pode usar. Os Raros nunca são vendidos.',
+  say_spare: 'O botão Vender Equipamento de Sobra vende o que é fraco demais e as cópias extras, mas guarda uma de cada peça que um herói pode usar. Raros nunca são vendidos.',
   go_spare: 'Abrir a Loja',
   say_loot_rule: 'Marque um item como Vender ou Depositar uma vez. Daí em diante, um toque na cidade tira ele da bolsa.',
   go_loot_rule: 'Abrir Inventário',

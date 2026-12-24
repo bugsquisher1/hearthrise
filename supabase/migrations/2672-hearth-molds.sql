@@ -495,7 +495,7 @@ begin
   v_traits := v_p.traits || jsonb_build_array(jsonb_build_object('id', p_trait, 'rank', v_f.rank));
   select version into v_ver from public.player_state where user_id = v_uid and slot = p_slot;
   begin
-    update public.hearth_forgings set offer = null where piece_id = v_p.id;
+    update public.hearth_forgings set offer = null where piece_id = v_p.id and user_id = v_uid;
     update public.trait_pieces set traits = v_traits, rarity = v_to, escrow = null where id = v_p.id;
     v_a := public.hr_apply(v_uid, p_slot, v_ver, p_idem, jsonb_build_object('journal', jsonb_build_object('kind', 'equip', 'intent', v_verb,
              'meta', jsonb_build_object('reason', c_verb, 'piece', v_p.id, 'base', v_p.base, 'from', v_p.rarity, 'to', v_to, 'traits', v_traits,

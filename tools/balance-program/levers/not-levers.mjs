@@ -11,7 +11,8 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/beta-doors.js#*_MS', why: 'the day before the beta\'s opening and the day past it, when the closed screen names its time: words on a screen, no economy or pace' },
   { at: 'src/data/keep-going.js#KEEP_GOING', why: 'the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day' },
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
-  { at: 'src/data/imbue-rules.js#EARLY_PART_HOME', why: 'where an early part drops: each ground and its hunt\'s band floor, copied from hunts.js and held to it by tests/imbue.mjs IM-1; the lever is IMBUE.openBand' },
+  { at: 'src/core/imbue.js#thriftOn', why: 'the Thrift carry clamp: a remainder in thousandths of one shot or rune, 0 to 999; the lever is the size, src/data/imbue-rules.js IMBUE_RULES pm' },
+  { at: 'src/data/items.js#RETIRED_IMBUE_VALUE', why: 'what the ten retired imbuements sold for before the nine (2026-12-24), kept so a held stack keeps its worth: a record, nothing makes one' },
   { at: 'src/data/ground-caches.js#cacheGroundOf', why: 'the length of the "cache_" prefix an item id is read past: string arithmetic, no economy' },
   { at: 'src/data/retired-drops.js#RETIRED_SALE_PM', why: 'what the shop already paid for four items no body drops any more, pinned so a held stack gains nothing by waiting: nothing new enters the economy under it' },
   /* targets */

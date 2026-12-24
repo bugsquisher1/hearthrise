@@ -101,6 +101,8 @@ function reportOf(v) {
       && WHY.test(p[4]) && (p[5] === 'd' || p[5] === 'h' || p[5] === '') && Number.isSafeInteger(p[6]) && p[6] >= -1 && p[6] <= 1000
       ? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 16),
     depth: depthOf(v.depth),
+    /* what each worn imbuement did: [[imbuement, n]] */
+    ...(Array.isArray(v.imb) ? { imb: pairs(v.imb, (p) => (Array.isArray(p) && id(p[0]) && nat(p[1]) ? [p[0], p[1]] : null), 6) } : {}),
     /* the fall back that ended a boss room: [name, HP permille, monster] (hunt-report.js) */
     ...(fallOf(v.fell) ? { fell: fallOf(v.fell) } : {}),
   };

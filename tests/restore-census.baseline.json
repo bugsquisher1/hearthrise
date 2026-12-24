@@ -723,6 +723,7 @@
   "clan_withdrawals",
   "clan_work_labour",
   "company_flame",
+  "company_imbue_hours",
   "company_plans",
   "company_stock",
   "company_trade_xp",
@@ -1171,6 +1172,12 @@
    "wiped_at_cutover": false,
    "note": "PLAYER VALUE (1063-flame-temper.sql, 21 section 1): one Inner Flame an account: its height (Rare luck), Flame Level and points burned, and the stoke rule. Written only by hr_flame_burn / hr_flame_stoke_set and the settle trigger; own-read RLS, no client write. Remains were destroyed to raise it, so a rebuild returning it EMPTY loses bought and burned value. Dark until inner_flame flips.",
    "replay": 0
+  },
+  "company_imbue_hours": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "PLAYER VALUE (2045-imbue-nine.sql): the unused hours of an imbuement a hero took off, an account's, one row an imbuement; they go on first when it is worn again. Written only by hr_imbue_apply and hr_imbue_restock under the hero's lock and the depot key; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses hunted hours players made and paid parts for."
   },
   "company_plans": {
    "class": "restore_only",
@@ -2297,9 +2304,15 @@
    "replay": 1,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs): imbuement life, fee and qualities. Empty, the fee twin answers null and the apply refuses; rebuilt from repo, never restored."
   },
+  "hr_imbue_pieces": {
+   "class": "seeded",
+   "wiped_at_cutover": false,
+   "replay": 18,
+   "note": "CATALOGUE (2044, generated from src/data/imbue-rules.js EXTEND_PIECES): the bosses' own pieces that add hours to a worn imbuement. The replay rebuilds it whole; a rebuild returning it EMPTY refuses every piece (bad_piece) and takes nothing."
+  },
   "hr_imbue_rules": {
    "class": "seeded",
-   "replay": 10,
+   "replay": 35,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs from src/data/imbue-rules.js): the imbuements, their slot, part, band and item. Empty, hr_imbue_apply refuses bad_imbue; rebuilt from repo, never restored."
   },
   "hr_import_marker": {
@@ -2943,7 +2956,7 @@
   },
   "hr_trade_recipes": {
    "class": "seeded",
-   "replay": 152,
+   "replay": 167,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/core/trades.js jobRecipes): one row a recipe a kit-trade job may run, its kind, band, rung, face and inputs a set. Empty, every hr_trade_job_start answers bad_recipe. Rebuilt from repo, never restored."
   },
   "hr_trade_tools": {

@@ -185,6 +185,8 @@ async function company(db, { level = 21, heroes = 1, gold = 50000000, hero = TOO
   }
   await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) select $1::uuid, 0, hunt_id, 1, 10 from public.hr_trade_ground_bands on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u]);
   await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 1000000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) on conflict (user_id, item_id) do update set qty = 1000000', [u]);
+  /* room for every trade's inputs (over 100 kinds since the imbuements' recipes) and what the arms make */
+  await db.query('update public.hr_depot_config set base_stacks = greatest(base_stacks, public.hr_storage_room_used($1) + 100) where only_row', [u]);
   await setTrade(db, u, 'cooking', level);
   await setHero(db, u, hero);
   await setPurse(db, u, gold);

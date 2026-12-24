@@ -39,6 +39,7 @@ export const MONSTER = {
   resist_axe: 'Topory i kosy: −{pct}% obrażeń',
   resist_ranged: 'Łuki, kusze i oszczepy: −{pct}% obrażeń',
   resist_magic: 'Magia: −{pct}% obrażeń',
+  imbues: 'Przydatne nasycenia',
   takes: 'Otrzymywane obrażenia od żywiołów',
   takes_all: '100% od wszystkich żywiołów',
   el_less: '{element} −{pct}%',

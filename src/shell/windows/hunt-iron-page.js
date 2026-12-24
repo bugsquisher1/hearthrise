@@ -42,6 +42,7 @@ import { prepHtml } from './hunt-iron-prep.js';
 import { packsOf, readingAt } from '../depth-math.js';
 import { lootHtml } from './hunt-loot.js';
 import { huntLog } from './hunt-log.js';
+import { foesLine } from '../imbue-hints.js';
 import { lastDepthReached } from './hunt-chart.js';
 
 /* the three facts of a ground's packs, each a key of data/text/depth.js */
@@ -61,7 +62,7 @@ export function ironPageHtml(v) {
     + pane('overview', '<div class="hw-hd-events"></div>' + nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map(([k, words]) => '<div data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></div>').join('') + '</div>'
-      + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
+      + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><p class="hi-note hw-hd-foes" hidden></p><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
     + pane('prepare', prepHtml(afterHtml())
       + '<section class="hi-loadout"><div class="hl-sec">' + h4('hunts.ir_go_as') + IK.btn(t('hunts.edit_loadouts'), { act: 'go-prep', link: true }) + '</div><div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.ir_go_as')) + '"></div><p class="hw-go-note"></p>'
@@ -134,6 +135,9 @@ export function patchIronGround(det, ctx, r, o) {
   patchCrown(crown, ctx.doc, t('depth.crowned', { of: DEPTHS }), crowned);
   prop(crown, 'hidden', !crowned);
   text(det.querySelector('.hw-hd-theme'), row.theme || r.theme);
+  const foes = det.querySelector('.hw-hd-foes'), said0 = foesLine(r.hunt);
+  text(foes, said0);
+  prop(foes, 'hidden', !said0);
   /* the side this ground pays standing to, only while the server sends this hero the `factions` section (hunt-detail.js) */
   const pays = factionOf(cs) ? row.standingFor || null : null, sideEl = det.querySelector('.hw-hd-side'), mark = sideEl.querySelector('.hw-fx-mark');
   prop(sideEl, 'hidden', !pays);

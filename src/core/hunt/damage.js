@@ -65,6 +65,7 @@ import { linkOf } from './drag.js';
 import { healTaken } from './heal-cut.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
+import { noteImbuedBlow, noteLeech } from './imbue-tally.js';
 import { shotCredit, noteShot } from './signature-costs.js';
 import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
@@ -311,12 +312,16 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
      a reading of the unit, never a played number. */
   const vit = isHero(target) ? { hp: Math.max(0, Math.floor(Number(target.hp) || 0)), max: Math.max(0, Math.floor(Number(target.maxHp) || 0)) } : null;
   /* A WORN LEECH (imbue-leech.js, 21 D-18): the dealer's own blow at a foe pays back its share of the HP it took, the remainder carried to
-     its next blow; its mana rides this event (`back`), its HP is a heal after it. A tick or any `dot` piece is no blow. Dark: none worn. */
-  const lee = source && source.imbues && !(ability && ability.dot) && r.dmg > 0 ? leechOn(source, target, r.dmg) : null;
+     its next blow; its mana rides this event (`back`), its HP is a heal after it. A tick, any `dot` piece and any blow a Trait or a
+     Signature set off (`inst.reacting`) is no blow of its own. Dark: none worn. */
+  const lee = source && source.imbues && !(ability && ability.dot) && !inst.reacting && r.dmg > 0 ? leechOn(source, target, r.dmg) : null;
   sc.emit(makeEvent('dmg', sc.atMs, { u, t: target.id, amount: r.dmg,
     ability: (ability && ability.id) || 'basic', element: element || null, ...(crit ? { crit: true } : {}), ...(ability && ability.follow ? { follow: true } : {}),
     ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(r.traits), ...(saved ? { saved: saved.id } : {}) }));
   if (r.dmg > 0) roomHurt(inst, sc, target, source);
+  /* (the Hunt Report's count of each worn imbuement, imbue-tally.js: only a blow priced on the scale read them) */
+  if (piped && !(ability && ability.exact) && ((source && source.imbues) || target.imbues)) noteImbuedBlow(inst, source, target, r.dmg + (r.absorbed || 0), element);
+  if (lee && lee.hp) noteLeech(inst, source, lee.id, lee.hp);
   if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));
   /* (lane/signatures-batch-5) A ONE-BLOW CUT ON THE TARGET (statuses.js `once` on the taken side, Braced: Teamster's Mitts) held for this
      blow, shell or not, and is spent now; a tick is no blow. A GRUDGE (`gathers`) counts the same blow */

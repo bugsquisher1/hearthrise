@@ -15779,54 +15779,60 @@
   {
    "id": "imbue.rules",
    "category": "imbuements",
-   "name": "Imbuements: 4 steps each, 20 hunted hours, no fee",
+   "name": "Imbuements: 25 exact sizes, 20 hunted hours, no fee",
    "sites": [
     {
      "file": "src/data/imbue-rules.js",
-     "line": 53,
+     "line": 35,
      "text": "hours: 20,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 54,
+     "line": 37,
      "text": "steps: 4,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 67,
+     "line": 39,
+     "text": "fireMax: 40,",
+     "binding": "IMBUE"
+    },
+    {
+     "file": "src/data/imbue-rules.js",
+     "line": 49,
      "text": "feeHoursPm: 0,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
+     "line": 55,
+     "text": "aheadHours: 6,",
+     "binding": "IMBUE"
+    },
+    {
+     "file": "src/data/imbue-rules.js",
+     "line": 57,
+     "text": "extendPieces: 2,",
+     "binding": "IMBUE"
+    },
+    {
+     "file": "src/data/imbue-rules.js",
      "line": 58,
-     "text": "openBand: 15,",
+     "text": "extendHours: 10,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 59,
-     "text": "fullBand: 40,",
+     "line": 42,
+     "text": "bands: Object.freeze([25, 50, 100]),",
      "binding": "IMBUE"
-    },
-    {
-     "file": "src/data/imbue-rules.js",
-     "line": 60,
-     "text": "smallPm: 500,",
-     "binding": "IMBUE"
-    },
-    {
-     "file": "src/data/imbue-rules.js",
-     "line": 88,
-     "text": "fire_edge: row({ name: 'Fire Edge', kind: 'edge', raises: 'offense', when: null, key: 'edge_fire', convert: { element: 'ember', sharePm: 100 },",
-     "binding": "IMBUE_RULES"
     }
    ],
-   "definition": "three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)",
-   "range": "hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 5 (4 since 2026-12-23, owner: twice the size), lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee none (owner 2026-12-23; 0.2 to 0.6 before, 21 section 3.2)",
-   "touches": "a consumable choice in place of a draught; Remains to the bench as well as the fire",
+   "definition": "three a hero (Edge, Ward, Leech), nine imbuements in up to three tiers, each at its exact permille (IMBUE_RULES sizes; src/core/imbue.js stepsForPm) at every Level; an Edge or a Ward adds inside the consumable slice, at most fireMax steps on a blow; plain 20, Fine 25, Master 30 hunted hours; a replaced one gives its unused hours back; under aheadHours left the next goes on from Storage; extendPieces of one boss's piece add extendHours; made from parts of two grounds or two monsters, Magic Essence and Remains; the apply fee is feeHoursPm of wage at the band (21 D-19; hr_imbue_fee)",
+   "range": "hours 12 to 30, a size within a quarter of its row, bands 15 to 100, extendHours 5 to 15, essence 5 to 30, remains 2 to 8, fee none (owner 2026-12-23)",
+   "touches": "a consumable choice in place of a draught; what the junk drops are for",
    "outcomes": [
     "dps",
     "dpsHero",
@@ -15866,29 +15872,46 @@
        "IMBUE",
        "IMBUE_RULES"
       ]
+     },
+     {
+      "file": "tests/imbue-supply.mjs",
+      "what": "the hunted hours each recipe takes",
+      "reads": [
+       "IMBUE_RULES"
+      ]
      }
     ],
     "mentions": [
-     "tests/envelope-contract.mjs",
-     "tests/hunt-core/amount.mjs",
      "tests/imbue-apply.mjs",
      "tests/imbue.mjs",
      "tests/slot-doors-world.mjs",
-     "tests/tp-im-server.mjs",
-     "tests/trade-formulas.mjs",
-     "tests/world-type.mjs"
+     "tests/trade-formulas.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
     "kind": "not-playable",
     "gap": "not-built",
-    "note": "the switch imbuements is off; the bench, the items and the fight conditions are owed (21 section 3.9)",
+    "note": "no measured hunt has worn the nine yet (test hunts owed, 2026-12-24)",
     "existingPatches": []
    },
+   "rows": {
+    "what": "each size's permille and the parts its recipe takes",
+    "homes": [
+     "src/data/imbue-rules.js#IMBUE_RULES"
+    ],
+    "today": {
+     "table": "src/data/imbue-rules.js IMBUE_RULES",
+     "rows": 35,
+     "carrying": 35,
+     "distinct": 14,
+     "low": 0,
+     "high": 150
+    }
+   },
    "flags": [],
-   "evidence": "MEASURED (21 section 11: the shares behind Brute Edge 5 and Fire Ward 11 and Life Leech 20 pm on v1-climb base cells; the set read on Muster with the candidates im-muster-*; the early five: Wickstead swarm 55% of the hammer's damage, Glade brutes 54% of it and 40% of what the front takes, the played four, 6 seeds x 4 h, 2026-12-20)"
+   "evidence": "STATED (owner 2026-12-24: the imbuement audit's sizes); recipes held to 4 to 10 hunted hours a hero by tests/imbue-supply.mjs"
   },
   {
    "id": "carry.price",
@@ -16330,9 +16353,9 @@
      "binding": "IMBUE_DROP"
     }
    ],
-   "definition": "every body drops its own part: book value 2 gold a monster Level, a drop chance between 5 and 15%; an imbuement row names the one part it is made from (src/data/imbue-rules.js), and a part no row names sells (lane/tp-im-steps retired the old five kinds and three tiers)",
+   "definition": "every body drops its own part: book value 2 gold a monster Level, a drop chance between 5 and 15%; an imbuement row names the parts it is made from (src/data/imbue-rules.js), and a part no row names sells (lane/tp-im-steps retired the old five kinds and three tiers)",
    "range": "chance 0.05..0.15",
-   "touches": "sold-loot gold, and the five sample imbuements' inputs",
+   "touches": "sold-loot gold, and the 25 imbuement recipes' inputs",
    "outcomes": [
     "netPerH",
     "storePerH"
@@ -16357,7 +16380,7 @@
    "perturb": {
     "kind": "not-playable",
     "gap": "not-built",
-    "note": "the Artificing bench that makes an imbuement from its part is the K1 job slice's; the switch imbuements is off",
+    "note": "no measured run has made one yet (tests/imbue-supply.mjs counts the hours a recipe takes)",
     "existingPatches": []
    },
    "rows": {
@@ -20636,8 +20659,12 @@
    "why": "the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm"
   },
   {
-   "at": "src/data/imbue-rules.js#EARLY_PART_HOME",
-   "why": "where an early part drops: each ground and its hunt's band floor, copied from hunts.js and held to it by tests/imbue.mjs IM-1; the lever is IMBUE.openBand"
+   "at": "src/core/imbue.js#thriftOn",
+   "why": "the Thrift carry clamp: a remainder in thousandths of one shot or rune, 0 to 999; the lever is the size, src/data/imbue-rules.js IMBUE_RULES pm"
+  },
+  {
+   "at": "src/data/items.js#RETIRED_IMBUE_VALUE",
+   "why": "what the ten retired imbuements sold for before the nine (2026-12-24), kept so a held stack keeps its worth: a record, nothing makes one"
   },
   {
    "at": "src/data/ground-caches.js#cacheGroundOf",
@@ -22211,6 +22238,57 @@
    "pin": "keys",
    "keys": [
     "at"
+   ],
+   "bindings": 1
+  },
+  "src/data/imbue-rules.js#IMBUE_RULES": {
+   "pin": "keys",
+   "keys": [
+    "band",
+    "barge_nail",
+    "barrow_nail",
+    "bowmans_fletching",
+    "briar_hook",
+    "chalk_heart",
+    "coalers_scarf",
+    "coffin_nail",
+    "collier_rake_tine",
+    "crossbow_bolt_bundle",
+    "crow_quill",
+    "crucible_handle",
+    "culvert_bat_fang",
+    "cutters_tongs",
+    "flesher_blade",
+    "ford_weed",
+    "gibbet_feather",
+    "glowing_copper_fleck",
+    "granary_whisker",
+    "green_rivet",
+    "hawthorn_sprig",
+    "ice_shard",
+    "jackdaw_hoard",
+    "kennel_tag",
+    "lime_ball",
+    "lookouts_whistle",
+    "maze_ticket",
+    "mudlark_hook",
+    "nose_ring",
+    "pike_band",
+    "pike_ferrule",
+    "pit_rat_tail",
+    "pm",
+    "rake_tine",
+    "rat_incisor",
+    "reek_jar",
+    "sergeant_spur",
+    "slag_core",
+    "slag_glass",
+    "soldiers_badge",
+    "sowers_bag",
+    "toll_token",
+    "warrant_seal",
+    "wisp_glass",
+    "·"
    ],
    "bindings": 1
   },
@@ -24209,27 +24287,19 @@
   "src/data/imbue-rules.js#IMBUE": {
    "pin": "count",
    "keys": [
+    "aheadHours",
+    "bands",
+    "essence",
+    "extendHours",
     "fireMax",
-    "fullBand",
     "hours",
     "lifeRungPm",
-    "openBand",
     "parts",
     "remains",
-    "smallPm",
     "steps",
     "workPm"
    ],
-   "typed": 10,
-   "bindings": 1
-  },
-  "src/data/imbue-rules.js#IMBUE_RULES": {
-   "pin": "count",
-   "keys": [
-    "fire",
-    "pm"
-   ],
-   "typed": 9,
+   "typed": 14,
    "bindings": 1
   },
   "src/data/gear-steps.js#CARRY": {

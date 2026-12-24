@@ -248,7 +248,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    moves, its name only: hr_items.warband_bulwark reads Warband Cloak (it is a cape, and a bulwark is a shield). ORDER: after every applied file. */
 /* 2621-crossbow-two-hands-items-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1950-crossbow-bolts-items-catalogue and 2550-cape-name-items-catalogue are before it and this forward file carries both whole. The
    crossbows' two_handed turns true and the new weapons' items are added. ORDER: after 2620-crossbow-shield-off, which takes a worn shield off beside one. EDGE: with the engine. */
-const OUT = join(ROOT, 'supabase', 'migrations', '2621-crossbow-two-hands-items-catalogue.generated.sql');
+/* 2040-imbuements-items-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 1950 is staged before it and this forward file carries it
+   whole. The 25 made imbuements are added; the ten retired stay, at their value. ORDER: before 2041 to 2045. */
+const OUT = join(ROOT, 'supabase', 'migrations', '2040-imbuements-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

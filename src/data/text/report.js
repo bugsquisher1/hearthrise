@@ -71,6 +71,14 @@ export const REPORT_TEXT = Object.freeze({
   earned_only: 'Gold and Loot per Hour: {gold}',
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
+  /* what a worn imbuement did over the hunt (src/shell/hunt-report.js imbueDid), by what it raises */
+  imb_line: '{name}: {did}',
+  imb_offense: '{n} extra damage',
+  imb_defense: '{n} damage prevented',
+  imb_heal: '{n} Health healed',
+  imb_mana: '{n} Mana restored',
+  imb_food: '{n} extra Health and Mana restored',
+  imb_supply: '{n} shots and runes saved',
   ledger_heal: 'Healing Done: {list}',
   /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */
   ledger_heal_party: 'Party Healing Done: {list}',

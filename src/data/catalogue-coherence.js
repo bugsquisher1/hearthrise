@@ -31,6 +31,7 @@
 
 import { CUT_OF, landsAs } from './gear-cuts.js';
 import { RETIRED_DROPS } from './retired-drops.js';
+import { carryPartsOfGround } from './carry-parts.js';
 import { ITEMS } from './items.js';
 import { CROPS } from './gathering.js';
 import { SKILLS_DEF } from './skills.js';
@@ -45,9 +46,9 @@ import { CACHE_DROPS } from './ground-caches.js';
 import { NAMED_FUELS } from './hearth.js';
 import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
-import { imbuePartUses } from './imbue-rules.js';
+import { IMBUE_RULES, imbueItemOf, imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
-import { jobFaces, IMBUE_JOBS, TRADES, WORK_FITS, toolItemOf, fitItemOf } from './trades.js';
+import { jobFaces, TRADES, WORK_FITS, toolItemOf, fitItemOf } from './trades.js';
 import { BENCH_GOODS } from './bench-goods.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
 import { DANGER_GROUNDS, GEAR_STEPS, TRAITS } from './danger.js';
@@ -121,48 +122,48 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   /* THE IMBUEMENT SLOT (lane c-loot-loop, designer 2026-10-21; src/data/imbuements.js). One item per Thicket and
      Sewer monster, the imbuer's input once L4 builds imbuing. Until then the vendor is their only use: SHRINK these
      when the imbuement recipes land. */
-  'whelp_milk_tooth', 'gray_dewclaw', 'dire_hackle', 'grayjaw_whisker', 'rat_incisor', 'sump_membrane',
+  'whelp_milk_tooth', 'gray_dewclaw', 'dire_hackle', 'grayjaw_whisker', 'sump_membrane',
   'cistern_venom_gland', 'knotted_tails',
   /* Mosslight Glade's five (lane c-ground-16-31), the same promise; and Rook's Whistle, the glade's rare, a
      collector's piece like the Alpha Fang and the Crown Shard until the roster gives the rares a job. */
   'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
   /* The Cellar's and the Warrens' imbuement items (loot bands phase C, the same promise), and the two boss Trophies: collector's
      pieces until the Trophy Room wall hangs boss trophies (it hangs Bestiary mounts only today). */
-  'giant_rat_hide', 'hive_wasp_stinger', 'skulkers_shiv', 'foremans_lash', 'coppercaps_tallow',
+  'giant_rat_hide', 'hive_wasp_stinger', 'skulkers_shiv', 'coppercaps_tallow',
   'rat_kings_crown', 'coppercaps_cauldron', 'mossbacks_claw',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
-  'loft_web', 'torn_company_badge',
+  'loft_web', 
   /* the boar and the bear (lane b-unsourced-items): their imbuement items */
-  'orchard_boar_tusk', 'brook_bear_tooth',
+  'orchard_boar_tusk', 
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
-  'green_rivet', 'mudlark_hook', 'color_cord', 'pike_band', 'ford_weed', 'ledger_leaf', 'toll_token',
+  'ledger_leaf', 
   /* the Muster Barrows' four (lane/b-muster-barrows), the Pyre Field's five (lane/b-pyre-field) and Krell's Hold's five (lane/b-krells-hold-pack), the same promise */
-  'coffin_nail', 'urn_shard', 'sergeant_spur', 'hasks_coin',
-  'kennel_tag', 'shroud_pin', 'warrant_seal',
-  'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain',
+  'urn_shard', 'hasks_coin',
+  'shroud_pin', 
+  'farmhands_tag', 'priests_cord', 'gatekeepers_chain',
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
-  'jackdaw_hoard', 'pit_silt', 'brills_tally',
+  'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
   'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
   /* the five grounds for the last art pool (the designer, 2026-12-15): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings and
      Gallowgate, five each, and the Tanyards' Oak Bark, the same promise */
-  'flesher_blade', 'pit_rat_tail', 'lime_ball', 'nose_ring', 'brannocks_tallow',
-  'burners_rake_tine', 'slag_core', 'lime_shroud', 'chalk_heart', 'kiln_door_hinge',
-  'peat_brick', 'soldiers_badge', 'wisp_glass', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton',
+  'brannocks_tallow',
+  'burners_rake_tine', 'lime_shroud', 'kiln_door_hinge',
+  'peat_brick', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton',
   'candle_cap', 'beetle_shell', 'spore_sac', 'lamp_oil_flask', 'prop_root', 'nibbs_ore',
-  'oilskin_scarf', 'gibbet_feather', 'crossbow_bolt_bundle', 'ox_yoke_pin', 'crales_noose',
+  'oilskin_scarf', 'ox_yoke_pin', 'crales_noose',
   /* the Charwood's five (the designer, 2026-12-15), the same promise */
-  'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal',
+  'soot_knot', 'char_oak_knot', 'smolder_coal',
   /* the Icehouse's five (the designer, 2026-12-15), the same promise */
   'sleet_ball', 'pikemans_tabard', 'coldwell_key',
   /* the Ash Gardens' five (the designer, 2026-12-15), the same promise */
-  'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown',
+  'spitter_seed', 'carrier_strap', 'marls_thorn_crown',
   /* Quickthorn Maze's five (the designer, 2026-12-23), the same promise */
-  'maze_ticket', 'hawthorn_sprig', 'split_rosehip', 'boxwood_horn', 'yew_plume',
+  'split_rosehip', 'boxwood_horn', 'yew_plume',
   /* the Greenfire Smelter's five (the designer, 2026-12-23), the same promise */
-  'slag_glass', 'coalers_scarf', 'smelters_tongs', 'crucible_handle', 'furnace_hinge',
+  'furnace_hinge',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
   'wagon_pin', 'runners_tin', 'ox_shoe', 'drovers_goad', 'waybill',
@@ -511,6 +512,8 @@ export function itemUses() {
   for (const id of TEMPER_KITS) if (id) push(m, id, 'pays for a Temper rank');
   /* an imbuement's part (src/data/imbue-rules.js): Artificing makes the imbuement from it (21 section 3.2) */
   for (const [id, made] of imbuePartUses()) push(m, id, 'makes ' + made.join(', ') + ' at the Artificing bench');
+  /* a Trait carried to new gear costs parts of its home ground (src/data/carry-parts.js; hr_carry_parts) */
+  for (const g of new Set(Object.values(TRAITS).map((r) => r.source))) for (const id of carryPartsOfGround(g)) push(m, id, 'pays to carry a Trait over');
   /* a job recipe's inputs (src/data/trades.js jobFaces): spent by its trade's job; a made imbuement goes onto a worn piece (hr_imbue_apply) */
   for (const j of jobFaces({ tools: true })) for (const id of j.inputs) push(m, id, j.trade + ' job input');
   /* a trade's tool (09-crafting 4.19): a start of that trade takes a made one when the last is worn out (1522-work-tools.sql) */
@@ -519,7 +522,7 @@ export function itemUses() {
   for (const f of Object.keys(WORK_FITS)) push(m, fitItemOf(f), 'fitted to a trade tool');
   /* a workstation's tier takes goods besides gold (src/data/bench-goods.js; hr_bench_buy, 1676-bench-goods.sql) */
   for (const id of BENCH_GOODS) push(m, id, 'pays for a workstation tier');
-  for (const j of IMBUE_JOBS) push(m, j.face, 'imbued onto a worn piece');
+  for (const id of Object.keys(IMBUE_RULES)) push(m, imbueItemOf(id), 'imbued onto a worn piece');
   addSet(m, seedIds(), 'planted');
   addSet(m, HEARTHFIND_ITEMS, 'a Hearthfind set piece');
   for (const id of VENDOR_TRASH) push(m, id, 'vendor trash');

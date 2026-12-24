@@ -65,7 +65,7 @@ export function patchImbueLine(line, st, ctx) {
 
 /** The block's press (imbue-line.js actImbue); its buttons are drawn only once it has come. */
 export function actImbue(ctx, st, action, el, repaint) {
-  if (action !== 'imbue') return false;
+  if (action !== 'imbue' && action !== 'imbue-more') return false;
   return imbue.body ? imbue.body.actImbue(ctx, st, action, el, repaint) : true;
 }
 

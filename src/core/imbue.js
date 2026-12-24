@@ -7,25 +7,19 @@
 // counted down by the settle's hunted milliseconds only (never in town). The browser shows ms_left; it never runs a clock on it.
 // THE WORN SET the fight reads is the hero's `wornImbues` ([{ id, band, msLeft }], hr_worn_imbues_of through hr_hunt_instance_read,
 // 1077-worn-imbues.sql): wornImbuesOf keeps one a kind and turns msLeft into the instant it runs out, imbuesAt drops it there, and
-// imbueStepsAt counts one past wearAhead 0. So a forged list never stacks, and a run-out lands at one instant on both doors.
-// THE ROWS (imbueRows), one a worn imbuement on every blow or heal, in the consumable slice, each read at its band's contest curve
-// c = imbueStepsAt(band, L) / IMBUE.steps (1 at or under its band, less past it):
-//   it fires   { slice: 'consumable', raises, steps: fire x c, room: IMBUE.steps x c, key }   its channel, and its condition holds on this
-//              blow: its measured fire size (the row's `fire`, a rule row with none its rated steps), counted OVER its rated room (21 D-17)
-//   it waits   { slice: 'consumable', raises, steps: IMBUE.steps x c, key, holds: false }       any other blow: it takes its room (21 D-11)
-//   converts   { slice: 'consumable', raises: 'offense', steps: n x c, key }                   a conversion (Fire Edge) on a hero's blow at
-//              a monster, n = stepsOf(1 + sharePm / 1000 x (the target's percent for its element / the blow's - 1)) (21 D-21): a gain
-//              the clamp holds, a cost whole (21 D-18); n 0 (a target neutral to its element, a blow already of it) waits (21 D-22)
-// so the slice's clamp (src/core/power-ledger.js: the cap of 6, the rated rooms reserved, the firing steps over them) holds three
-// imbuements, a draught and a damage meal together, and a draught on top of three imbuements adds nothing (21 D-1, D-11).
-// THE LEECH (leechOf, leechPay; played by src/core/hunt/imbue-leech.js on every blow its wearer lands): leech.pm x c permille of the HP the
-// blow took (rounded whole, at least 1: a band 50 Life Leech heals 20 to Level 50, 19 at 60, 17 at 97, 12 at 200; 21 D-21), the remainder
-// carried on the unit to the next blow (21 D-18). It takes its room on every channel and writes no steps.
-// THE CARDS' {pct} is the hero's own number (21 11.6.3): a Leech leechOf(...).pm / 10, a conversion sharePm / 10 x c.
+// wearsImbue refuses one past wearAhead. So a forged list never stacks, and a run-out lands at one instant on both doors.
+// THE ROW IT PLAYS BY is imbueRuleOf(id) (src/data/imbue-rules.js): its own, or for a retired imbuement its heir's.
+// THE LEDGER ROWS (imbueRows), at most one a worn imbuement, only on the side it works on (`raises`), in the consumable slice:
+//   its condition holds   { steps: stepsForPm of its size, room: IMBUE.steps, key }   its whole size, counted over its room (21 D-17)
+//   it does not           { steps: IMBUE.steps, key, holds: false }                   it keeps its room, so a meal reads the same on every blow
+//   no condition (Might)  { steps, key }                                              a plain gain inside the slice's cap, beside a meal
+// THE HELMET'S THREE write no row: a Leech pays back what a blow took (leechOf, leechPay; src/core/hunt/imbue-leech.js), Full Belly raises
+// what food and drinks restore (bellyPm; hunt/amount.js supplyOn), Thrift lets a share of the shots and runes cost nothing (thriftPm,
+// thriftOn: a count carried on the hero, no dice, so a hunt cut into any windows spends the same supplies).
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ════════════════════════════════════════════════════════════════════════
-import { IMBUE, IMBUE_RULES, IMBUE_SLOTS, imbueBandOf, imbueItemOf } from '../data/imbue-rules.js';
+import { IMBUE, IMBUE_RULES, IMBUE_SLOTS, ESSENCE, imbueBandOf, imbueItemOf, imbueMade, imbueRuleOf } from '../data/imbue-rules.js';
 import { GEAR_STEPS, DANGER } from '../data/danger.js';
 import { wagePrice, powSquare } from '../data/wage.js';
 
@@ -43,30 +37,37 @@ export function lifeMs(quality) {
 export const imbueSlotOf = (id) => (own(IMBUE_RULES, id) ? IMBUE_SLOTS[IMBUE_RULES[id].kind] : null);
 
 /** THE APPLY FEE (hr_imbue_fee's twin), whole gold: 0 since 2026-12-23 (IMBUE.feeHoursPm). Were it priced, feeHoursPm of wage at the
-    imbuement's band, no ramp (21 D-19), smallPm of that under IMBUE.fullBand. */
-export function applyFee(band) {
-  const b = Math.max(1, Math.floor(Number(band) || 1));
-  return wagePrice(b < IMBUE.fullBand ? (IMBUE.feeHoursPm * IMBUE.smallPm) / 1000 : IMBUE.feeHoursPm, b);
-}
+    imbuement's band, no ramp (21 D-19). */
+export const applyFee = (band) => wagePrice(IMBUE.feeHoursPm, Math.max(1, Math.floor(Number(band) || 1)));
 
-/** THE RECIPE an Artificing hero makes (21 section 3.2): { item, band, inputs: { item: count }, remains, workPm }, or null for no such row.
-    `inputs` holds the named part only; `remains` is a count of Remains of the part's band (the Remains good is one a band, 13-market 2.4,
-    and the job slice names its face). */
+/** THE RECIPE an Artificing hero makes: { item, band, inputs: { item: count }, remains, workPm }, or null for no such row and for a retired one.
+    `inputs` holds the parts and the Magic Essence; `remains` is a count of the band's Remains (the job slice names its face). */
 export function imbueRecipe(id) {
-  if (!own(IMBUE_RULES, id)) return null;
-  const band = imbueBandOf(id);
-  return band === null ? null : { item: imbueItemOf(id), band, inputs: { [IMBUE_RULES[id].part]: IMBUE.parts }, remains: IMBUE.remains, workPm: IMBUE.workPm };
+  if (!imbueMade(id)) return null;
+  const r = IMBUE_RULES[id];
+  return { item: imbueItemOf(id), band: imbueBandOf(id), inputs: { ...r.parts, [ESSENCE]: IMBUE.essence[r.tier - 1] }, remains: IMBUE.remains, workPm: IMBUE.workPm };
 }
 
-/** An imbuement of `band` on a hero of Level `heroLevel`, in steps at full size (the clamp ramps it): IMBUE.steps at or under its band,
-    the contest curve behind past it (09 4.2), and 0 when the band stands more than wearAhead over the hero (it cannot be worn). */
-export function imbueStepsAt(band, heroLevel) {
+/** May a hero of Level `heroLevel` wear an imbuement of `band` (hr_imbue_wearable's twin): at most wearAhead over it. */
+export function wearsImbue(band, heroLevel) {
   const b = whole(band), L = whole(heroLevel);
-  if (!b || !L || b > L + GEAR_STEPS.wearAhead) return 0;
-  /* the contest curve (src/core/trades.js behindPm's, the one power walk powSquare): a good n steps behind does 1 / (1 + powerStep)^n */
-  /* one made on a ground under IMBUE.fullBand is smallPm of the size (lane/hunt-drops-2) */
-  const size = b < IMBUE.fullBand ? (IMBUE.steps * IMBUE.smallPm) / 1000 : IMBUE.steps;
-  return size / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));
+  return b > 0 && L > 0 && b <= L + GEAR_STEPS.wearAhead;
+}
+
+/** THE STEPS THAT MAKE A SIZE, to the fraction: the n with (1 + powerStep)^n = 1 + pm / 1000 (a blow raised), or, `cut`, = 1 / (1 - pm / 1000)
+    (a blow taken). Whole steps, then the straight line amount.js ratioAt reads between two of them, so the blow lands the card's percent.
+    Multiplications and divisions only, so the browser and the edge agree. */
+const STEPS = new Map();
+export function stepsForPm(pm, cut = false) {
+  const key = (cut ? 'c' : 'u') + pm, hit = STEPS.get(key);
+  if (hit !== undefined) return hit;
+  const mult = cut ? 1000 / (1000 - pm) : 1 + pm / 1000, S = 1 + DANGER.powerStep;
+  let n = 0;
+  if (!(mult >= 1)) return 0;
+  while (powSquare(S, n + 1) <= mult && n < IMBUE.fireMax) n++;
+  const steps = Math.min(IMBUE.fireMax, n + (mult / powSquare(S, n) - 1) / DANGER.powerStep);
+  STEPS.set(key, steps);
+  return steps;
 }
 
 /** THE WORN SET AS THE FIGHT PLAYS IT, from the server's list [{ id, band, msLeft }] read at `fromMs` (the hero's settled_to): an unknown
@@ -99,56 +100,51 @@ export function imbuesAt(worn, atMs) {
   return left.length === set.length ? set : left.length ? Object.freeze(left) : null;
 }
 
-/* a row's condition on this blow: the role of the monster struck (`role`) or the element of the blow taken (`element`) */
-const holdsOn = (r, ctx) => (!r.when ? false
-  : r.when.metric === 'target_role' ? !!ctx && ctx.role === r.when.eq
-    : r.when.metric === 'hit_element' ? !!ctx && ctx.element === r.when.eq : false);
-
-/** A CONVERSION'S MULTIPLIER on one blow (21 D-18): `sharePm` of the blow resolved at `toPm` (the target's percent for the converted
-    element, permille) in place of `blowPm` (the blow's own): 1 + sharePm / 1000 x (toPm / blowPm - 1). 1 for a blow already of that
-    element, or for a percent that is no positive number. The amount pipeline turns it into whole steps (src/core/hunt/amount.js stepsOf). */
-export function convertMult(convert, toPm, blowPm) {
-  if (!convert || !(toPm > 0) || !(blowPm > 0) || toPm === blowPm) return 1;
-  return 1 + (convert.sharePm / 1000) * (toPm / blowPm - 1);
+/** Does `rule`'s condition hold on this blow: the monster struck is of its family, or the blow taken is of its element (`physical`: of none)?
+    True for a rule with no condition. ctx: { family, element }. */
+export function imbueHolds(rule, ctx) {
+  const w = rule.when;
+  if (!w) return true;
+  if (w.metric === 'target_family') return !!ctx && ctx.family === w.eq;
+  return !!ctx && (w.eq === 'physical' ? !ctx.element || ctx.element === 'physical' : ctx.element === w.eq);
 }
 
+/** The worn imbuements a hero of Level `heroLevel` plays, each [worn entry, the row it plays by]: one past wearAhead plays nothing. */
+export const playedImbues = (worn, heroLevel) => (Array.isArray(worn) ? worn : []).filter((w) => w && imbueRuleOf(w.id) && wearsImbue(w.band, heroLevel)).map((w) => [w, imbueRuleOf(w.id)]);
+
 /**
- * THE LEDGER ROWS a worn set writes on one blow or heal in `channel` ('offense', 'defense', 'heal'), for a hero of Level `heroLevel`.
- * `ctx`: { role (the role id of the monster struck, or striking), element (the blow's element id), convert? (on a hero's blow at a monster:
- * convert row -> its whole steps, the amount pipeline's) }. One row a worn imbuement: it fires when its channel is this one and its
- * condition holds (its fire size over its rated room), a conversion on a blow ctx can price it on writes its steps x c when they are not
- * 0, else it waits (holds: false) and takes its room. [] with none.
+ * THE LEDGER ROWS a worn set writes on one blow in `channel` ('offense', 'defense'; any other writes none), for a hero of Level `heroLevel`.
+ * `ctx`: { family (the class of the monster struck), element (the blow's element id, null for none) }. The header's three shapes.
  */
 export function imbueRows(worn, channel, ctx, heroLevel) {
-  if (!Array.isArray(worn) || !worn.length) return [];
   const out = [];
-  for (const w of worn) {
-    const r = own(IMBUE_RULES, w.id) ? IMBUE_RULES[w.id] : null;
-    const steps = r ? imbueStepsAt(w.band, heroLevel) : 0;
-    if (!steps) continue;
-    /* a conversion (no condition, so it never fires) writes n x c, or waits on a blow it does not change (n 0) */
-    const on = r.raises === channel, n = on && r.convert && ctx && typeof ctx.convert === 'function' ? ctx.convert(r.convert) : 0;
-    if (n) out.push({ slice: 'consumable', raises: channel, steps: (steps * n) / IMBUE.steps, key: r.key });
-    else if (on && holdsOn(r, ctx)) {
-      /* fire x c: the measured fire size at the band's contest curve (c = steps / IMBUE.steps), its room the rated steps (D-17) */
-      const fire = Number.isInteger(r.fire) ? r.fire : IMBUE.steps;
-      out.push({ slice: 'consumable', raises: channel, steps: (steps * fire) / IMBUE.steps, room: steps, key: r.key });
-    } else out.push({ slice: 'consumable', raises: channel, steps, key: r.key, holds: false });
+  for (const [, r] of playedImbues(worn, heroLevel)) {
+    if (r.raises !== channel || (channel !== 'offense' && channel !== 'defense')) continue;
+    const steps = stepsForPm(r.pm, channel === 'defense');
+    if (!r.when) out.push({ slice: 'consumable', raises: channel, steps, key: r.key });
+    else if (imbueHolds(r, ctx)) out.push({ slice: 'consumable', raises: channel, steps, room: IMBUE.steps, key: r.key });
+    else out.push({ slice: 'consumable', raises: channel, steps: IMBUE.steps, key: r.key, holds: false });
   }
   return out;
 }
 
-/** THE LEECH a worn set plays (21 D-18): { id, of ('hp' | 'mana'), pm } of its first imbuement with a leech the hero can wear at Level
-    `heroLevel` (imbueStepsAt: no more than wearAhead under its band), or null. One a kind is worn (wornImbuesOf), so there is one.
-    pm: leech.pm x c, rounded whole, at least 1 (21 D-21). */
+/* the size of the one worn imbuement that raises `what` (one a kind is worn), with its id, or null */
+const helmOf = (worn, heroLevel, what) => { const x = playedImbues(worn, heroLevel).find(([, r]) => r.raises === what); return x ? { id: x[0].id, pm: x[1].pm } : null; };
+
+/** FULL BELLY: what food and drinks restore more, permille; 0 with none. */
+export const bellyPm = (worn, heroLevel) => { const x = helmOf(worn, heroLevel, 'food'); return x ? x.pm : 0; };
+/** THRIFT: the share of arrows, bolts and runes that cost nothing, permille; 0 with none. */
+export const thriftPm = (worn, heroLevel) => { const x = helmOf(worn, heroLevel, 'supply'); return x ? x.pm : 0; };
+/** THRIFT ON ONE USE of `n` units, `carry` thousandths of a unit saved before: { free (whole units that cost nothing), carry (0 to 999) }. */
+export function thriftOn(n, pm, carry) {
+  const milli = whole(n) * whole(pm) + Math.min(999, whole(carry)), free = Math.min(whole(n), Math.floor(milli / 1000));
+  return { free, carry: milli - free * 1000 };
+}
+
+/** THE LEECH a worn set plays: { id, of ('hp' | 'mana'), pm }, or null. One a kind is worn (wornImbuesOf), so there is one. */
 export function leechOf(worn, heroLevel) {
-  if (!Array.isArray(worn)) return null;
-  for (const w of worn) {
-    const r = w && own(IMBUE_RULES, w.id) ? IMBUE_RULES[w.id] : null;
-    const pm = r && r.leech ? whole(r.leech.pm) : 0, steps = pm ? imbueStepsAt(w.band, heroLevel) : 0;
-    if (steps) return { id: w.id, of: r.leech.of, pm: Math.round((pm * steps) / IMBUE.steps) || 1 };
-  }
-  return null;
+  const x = playedImbues(worn, heroLevel).find(([, r]) => r.leech);
+  return x ? { id: x[0].id, of: x[1].leech.of, pm: x[1].leech.pm } : null;
 }
 
 /** ONE BLOW'S LEECH (21 D-18): the whole HP (or mana) back from a blow that took `took`, at `pm` permille, with `carry` thousandths

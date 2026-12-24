@@ -16,7 +16,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
 //
 //   TJ-DATA    the server's recipes are src/core/trades.js jobRecipes (kind, band, rung, face, inputs a set); each imbuement job takes
-//              exactly imbueRecipe's set (5 of its part, 4 Remains of its band) at its part's band; every face and input is an item on
+//              exactly imbueRecipe's set (its row's parts, 4 Remains of its band) at its band; every face and input is an item on
 //              both sides; every Danger scale ground's band is its gearLevel over tierSteps
 //   TJ-TWIN    the server's roller is settleJob to the last good: hr_trade_mulberry is mulberry32's draw at 2,000 states,
 //              hr_trade_roll is settleJob for every recipe at several Levels, times and seeds (and with Mastery and a bench, quality
@@ -190,11 +190,12 @@ const sorted = (o) => (o && typeof o === 'object' ? (Array.isArray(o) ? o.map(so
 const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 const record = (db, u, g, slot = 0) => db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, $3, $2, 1, 10) on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u, g, slot]);
 const setTrade = (db, u, trade, level) => db.query('insert into public.company_trade_xp as x (user_id, trade_id, xp) values ($1, $2, (select xp from public.hr_trade_xp where level = $3)) on conflict (user_id, trade_id) do update set xp = excluded.xp', [u, trade, level]);
-/* every recipe open and fed: Level 99, a record on every ground, a full Storage */
-async function openAll(db, u) {
+/* every recipe open and fed: Level 99, a record on every ground, every input in Storage. Of the imbuements' only `imbues` (the two this file makes):
+   the parts of all twenty-five are more kinds than Storage has room for. */
+async function openAll(db, u, imbues = ['fire_ward_2', 'might_3']) {
   await db.query("insert into public.company_trade_xp as x (user_id, trade_id, xp) select $1::uuid, t.trade, (select xp from public.hr_trade_xp where level = 99) from (select distinct trade from public.hr_trade_kinds) t on conflict (user_id, trade_id) do update set xp = excluded.xp", [u]);
   await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) select $1::uuid, 0, hunt_id, 1, 10 from public.hr_trade_ground_bands on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u]);
-  await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) on conflict (user_id, item_id) do update set qty = 5000', [u]);
+  await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) where r.imbue is null or r.imbue = any($2::text[]) on conflict (user_id, item_id) do update set qty = 5000', [u, imbues]);
 }
 /* what a press may move: the purse, the hero, its goods, its jobs, its ledger */
 const snapshot = async (db, u) => js5(await q(db, `select (select gold::text from public.account_wallet where user_id = $1) as purse,
@@ -293,9 +294,9 @@ const ARMS = {
       }
       if (r.imbue) {
         const want = imbueRecipe(r.imbue);
-        const part = Object.keys(want.inputs)[0];
-        const rem = Object.keys(r.inputs).find((k) => k !== part);
-        if (r.inputs[part] !== want.inputs[part] || r.inputs[rem] !== want.remains || r.band !== T.bandOf(want.band) || r.face !== want.item) {
+        const parts = Object.keys(want.inputs);
+        const rem = Object.keys(r.inputs).filter((k) => !parts.includes(k));
+        if (parts.some((k) => r.inputs[k] !== want.inputs[k]) || rem.length !== 1 || r.inputs[rem[0]] !== want.remains || r.band !== T.bandOf(want.band) || r.face !== want.item) {
           p.push(r.id + ' takes ' + js(r.inputs) + ' at band ' + r.band + '; imbueRecipe says ' + js(want));
         }
       }
@@ -433,7 +434,7 @@ const ARMS = {
       { recipe: 'meal_b0', at: '06:00', name: 'a whole-count Cook Shrimp' },
       /* a band 2 imbuement started from the read with 1 h of the day left: the read counts what the hour fits (1109), so the job ends on
          its own count, nothing unstarted and no fee back (QA pass 7: the read quoted a whole day and the day cut it short) */
-      { recipe: 'imbuement_fire_ward', at: '09:00', used: 7 * HOUR, depth: 'hasks_ford', xp: { artificing: 0 }, name: 'a band 2 imbuement with an hour left' },
+      { recipe: 'imbuement_fire_ward_2', at: '09:00', used: 7 * HOUR, depth: 'hasks_ford', xp: { artificing: 0 }, name: 'a band 2 imbuement with an hour left' },
     ]) {
       await pin(db, at(plan.at));
       const u = await makeHero(db);
@@ -881,15 +882,15 @@ const ARMS = {
     const q1 = await quote(db, a, 'ore_b1', 1);
     const s1 = q1 && q1.ok ? await start(db, a, 'ore_b1', 1, Number(q1.fee)) : q1;
     if (!s1 || s1.ok !== true || !(await openJob(db, a))) p.push('Mine Iron Ore (band 1) on a band 3 record answered ' + js(s1 && (s1.ok ? s1.job : s1)));
-    const q2 = await quote(db, a, 'imbuement_fire_ward', 1);
-    if (!q2 || q2.ok !== true) p.push('Make Fire Ward (band 2) on a band 3 record quotes ' + js(q2));
+    const q2 = await quote(db, a, 'imbuement_fire_ward_2', 1);
+    if (!q2 || q2.ok !== true) p.push('Make Fire Ward II (band 2) on a band 3 record quotes ' + js(q2));
     const b = await makeHero(db);
     await setPurse(db, b, 50000000);
     await db.query('delete from public.hunt_density where user_id = $1', [b]);
     await record(b, shallow);
     if (await open(b, 1) !== true || await open(b, 2) !== false) p.push('a band 1 record opens band 1 ' + (await open(b, 1)) + ', band 2 ' + (await open(b, 2)));
-    const s3 = await start(db, b, 'imbuement_fire_edge', 1, 1);
-    if (!s3 || s3.error !== 'band_locked' || s3.band !== 3) p.push('Make Fire Edge (band 3) on a band 1 record answered ' + js(s3));
+    const s3 = await start(db, b, 'imbuement_might_3', 1, 1);
+    if (!s3 || s3.error !== 'band_locked' || s3.band !== 5) p.push('Make Might III (band 5) on a band 1 record answered ' + js(s3));
     return p;
   },
 
@@ -1217,12 +1218,17 @@ const ARMS = {
     await setPurse(db, v, 0);
     if ((await rowOf(db, v, 'meal_b0')).quote.error !== 'insufficient_gold') p.push('an empty purse beside a full one reads ' + js((await rowOf(db, v, 'meal_b0')).quote));
     /* (8) every recipe that charges, all open and fed, at purses across the range: the count is the most, by core/trades.js, every row */
-    await openAll(db, u);
-    let paid = 0, bound = 0;
-    for (const gold of [0, 37, 1999, 25000, 120000]) {
+    let paid = 0, bound = 0, judged = new Set();
+    /* (the imbuements a few at a time, each batch fed on an emptied Storage; every other row with the first) */
+    const every = RECIPES.filter((x) => x.imbue).map((x) => x.imbue), batches = [];
+    for (let i = 0; i < every.length; i += 6) batches.push(every.slice(i, i + 6));
+    for (const [n, batch] of batches.entries()) for (const gold of [0, 37, 1999, 25000, 120000]) {
+      if (gold === 0) { await db.query('delete from public.account_bank where user_id = $1', [u]); await openAll(db, u, batch); }
       await setPurse(db, u, gold);
       for (const x of (await quotes(db, u)).recipes) {
         const rec = RECIPES.find((y) => y.id === x.id); const k = CAT.kinds[rec.kind];
+        if (rec.imbue ? !batch.includes(rec.imbue) : n > 0) continue;
+        judged.add(x.id);
         const full = Math.min(x.quote.count_cap, ...Object.values(rec.inputs).map((n) => Math.floor(5000 / n)));
         const fee = (n) => T.jobFee(k, rec.band, n);
         const want = most(full, gold, fee);
@@ -1233,6 +1239,8 @@ const ARMS = {
           p.push(x.id + ' on ' + gold + ' gold quotes ' + js(x.quote) + ', want ' + want + ' of ' + full + ' for ' + fee(want)); break; }
       }
     }
+    const unread = RECIPES.filter((r) => r.imbue && !judged.has(r.id)).map((r) => r.id);
+    if (!p.length && unread.length) p.push('CONTROL: imbuements never judged: ' + unread.join(', '));
     if (!(paid > 300 && bound > 200)) p.push('CONTROL: ' + paid + ' rows that charge, ' + bound + ' bound by the purse');
     return p;
   },

@@ -141,6 +141,7 @@ import {
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
 } from '../src/data/catalogue-coherence.js';
 
+import { IMBUE_RULES, imbueItemOf, imbueMade } from '../src/data/imbue-rules.js';
 import { jobFaces, STREAM_FACES, IMBUE_JOBS, KIT_FACES } from '../src/data/trades.js';
 import { jobRecipes, perInputCap } from '../src/core/trades.js';
 import { unclassifiedGrantIds } from '../src/data/item-authority.js';
@@ -161,6 +162,8 @@ import { GOLD_LADDER_OFFERS, GOLD_LADDER_UNLOCKS } from '../src/data/gold-ladder
 const TALLY_TASKS = tallyRows();
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+/* RETIRED IMBUEMENTS: nobody makes them any more, the made ones players own still go on and still work */
+const RETIRED_IMBUES = Object.keys(IMBUE_RULES).filter((id) => !imbueMade(id)).map(imbueItemOf);
 /* the module C11 judges: the shipped one, or a planted copy of the tree's (mutate() only: the bench cut's lists are frozen at load) */
 const LIVE = Object.freeze({ ITEMS, reachableSources, plannedDoors, UNREACHABLE_FATES, UNREACHABLE_CEILING });
 /* C17's jobs: the shipped ones, or planted ones (mutate() only; the data is frozen). */
@@ -352,7 +355,7 @@ export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit =
   const out = [];
   if (jobs.length < 100) out.push(`C21 only ${jobs.length} job recipes: nothing to judge`);
   const madeBy = new Map(jobs.filter((r) => !Object.keys(r.inputs).length).map((r) => [r.face, r]));
-  const hunted = new Set(Object.values(STREAM_FACES).flat().concat(IMBUE_JOBS.map((j) => j.part)));
+  const hunted = new Set(Object.values(STREAM_FACES).flat().concat(IMBUE_JOBS.flatMap((j) => Object.keys(j.inputs))));
   /* each face's kind (KIT_FACES), so a bar or a plank fed to a charge keeps its load (perInputCap's null) and fed to anything else is capped */
   const kindOfFace = new Map(Object.entries(KIT_FACES).flatMap(([k, faces]) => faces.filter(Boolean).map((f) => [f, k])));
   for (const r of jobs) {
@@ -454,10 +457,10 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   const awaiting = new Set(AWAITING_ROSTER);
   const staleAwait = AWAITING_ROSTER.filter((id) => !ITEMS[id] || src.has(id));
   if (staleAwait.length) fails.push(`C1 stale AWAITING_ROSTER row(s) — the id gained a source or left ITEMS, delete the row: ${staleAwait.join(', ')}`);
-  /* RETIRED_DROPS: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
-  const retired = new Set(RETIRED_DROPS);
-  const staleRetired = RETIRED_DROPS.filter((id) => !ITEMS[id] || src.has(id));
-  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
+  /* RETIRED_DROPS and RETIRED_IMBUES: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
+  const retired = new Set([...RETIRED_DROPS, ...RETIRED_IMBUES]);
+  const staleRetired = [...retired].filter((id) => !ITEMS[id] || src.has(id));
+  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS or RETIRED_IMBUES row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
   const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !retired.has(id) && !PENDING_SOURCE[id]);
   const stalePendingSource = Object.keys(PENDING_SOURCE).filter((id) => !ITEMS[id] || src.has(id));
   if (stalePendingSource.length) fails.push(`C1 stale PENDING_SOURCE row(s) — the id gained a source or left ITEMS, delete the row: ${stalePendingSource.join(', ')}`);

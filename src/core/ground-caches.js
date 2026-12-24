@@ -22,7 +22,7 @@ import { ITEMS } from '../data/items.js';
 import { CUT_IDS } from '../data/gear-cuts.js';
 import { TEMPER_KITS, TEMPER_STEPS } from '../data/temper.js';
 import { FLAME_FUEL } from '../data/inner-flame.js';
-import { IMBUE_RULES, imbueBandOf, imbueItemOf } from '../data/imbue-rules.js';
+import { IMBUE_RULES, imbueBandOf, imbueItemOf, imbueMade } from '../data/imbue-rules.js';
 import { ROLE_KEYS, WEAPON_ROLES, WEIGHT_FOR_ROLE, SHIELD_ARM, roleWeaponOf } from '../data/hunt-roles.js';
 import { isShield } from '../data/shields.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
@@ -42,7 +42,7 @@ function benchOf(id, fee, bidOf) {
   const d = DANGER_GROUNDS[id], out = {};
   const kit = d.entryLevel >= TEMPER_STEPS.rankEvery ? TEMPER_KITS[Math.round(d.gearLevel / tierLevel(1))] : null;
   if (kit && own(ITEMS, kit)) out[kit] = CACHE.kits;
-  const near = Object.keys(IMBUE_RULES).map((i) => ({ item: imbueItemOf(i), band: imbueBandOf(i) }))
+  const near = Object.keys(IMBUE_RULES).filter(imbueMade).map((i) => ({ item: imbueItemOf(i), band: imbueBandOf(i) }))
     .filter((r) => r.band !== null && r.band <= d.refLevel + CACHE.imbueAhead && own(ITEMS, r.item)).sort((a, b) => b.band - a.band || (a.item < b.item ? -1 : 1));
   for (const r of near.slice(0, CACHE.imbues)) out[r.item] = 1;
   const drops = new Set(mobsOf(HUNT_GROUNDS[id]).flatMap((m) => (MONSTERS[m].drops || []).map((r) => r.id)));

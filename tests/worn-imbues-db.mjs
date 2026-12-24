@@ -6,18 +6,13 @@
 //
 //   node tests/worn-imbues-db.mjs            the guard
 //   node tests/worn-imbues-db.mjs --mutate   the proof: each planted SQL or edge defect turns its case red
-//   node tests/worn-imbues-db.mjs --only <dark|projection|bothPaths|partyEnd|fee|leech>   one case, or with --mutate that case's mutants
+//   node tests/worn-imbues-db.mjs --only <dark|projection|bothPaths|partyEnd|fee|leech|refill>   one case, or with --mutate that case's mutants
 //                                            (WI_TRACE=1 prints the lit and dark fights)
 //
 // THE MEASURE: the replayed chain (PGlite), the shipped world tick (browser closed, the `fire` door, the 90 s flush) and the viewed hello
 // (hunt viewed, the `viewed` door, 30 s windows) through tools/settle-cost.mjs, the real engine: a Level 60 four from four accounts in the
-// play-ground's Level 60 kit (a mithril sword and shield tank, three mithril hammers) on Hask's Ford (its Fordsunk is a brute) on Steady.
+// play-ground's Level 60 kit (a mithril sword and shield tank, three mithril hammers) on Hask's Ford on Steady.
 // Every hero wears a Brute Edge (band 70) that runs out 90.037 s into the hunt, 37 ms after the closed hunt's first window ends.
-// THE LOUD EDGE (WI-2 only): a Brute Edge fires 5 steps on a brute's blows (21 D-17), 1.75% of those blows, so the real one moves a 270 s
-// hunt by a few hit points of damage dealt: too little for a guard to read a run-out on. So WI-2's edge plants the fire size (40, counted
-// over the Edge's rated room outside the cap; before lane/imbue-engine it planted IMBUE.steps 40 and a cap of 120; trait-pieces-db plants
-// its drop rate the same way): 40 steps on a brute at Level 60, a fight a run-out visibly ends. The server re-proves no imbuement number,
-// so the plant reaches only the engine; every door plays the same plant.
 // The leader also wears a Fire Ward and a Life Leech; the second hero has a Life Leech row on a bare head, the third a Brute Edge row in
 // its helmet (another kind's slot).
 //   WI-1 DARK: with the switch as applied (off) the read hands every member worn_imbues null, the plan's heroes wear none, and the timer
@@ -40,9 +35,14 @@
 //   WI-7 A LIT LEECH FOUR (lane/imbue-engine, 21 D-18): every hero wears a Life Leech on a helmed head; the closed hunt (three 90 s windows)
 //        and the viewed one (nine 30 s windows) store the same world and heroes (bags, Level XP, tallies), every hero healed by its Leech,
 //        and the stored world carries each hero's carry (src/core/hunt/imbue-leech.js leechMilli, 0 to 999 thousandths).
+//   WI-8 THE NEXT ONE GOES ON BY ITSELF (2045-imbue-nine.sql): both doors: one more in Storage goes on as the hunt begins and is taken once; the
+//        hours saved from a replaced one go on first; the last one's end is in the Hunt Report on its own instant.
+//
+// THE IMBUEMENTS HERE ARE THREE OF THE RETIRED TEN on purpose: nobody makes them any more, players may still wear one, and each fights as its heir
+// (src/data/imbue-rules.js `as`), so this guard also proves the old ones still work. The new ones run the same code.
 //
 // mutant-anchors: supabase/migrations/1077-worn-imbues.sql supabase/functions/hr-accrue/hunt-settle.js src/core/combat-sim.js
-// mutant-anchors: supabase/migrations/1078-imbue-fee-timer.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
+// mutant-anchors: supabase/migrations/2045-imbue-nine.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
 // mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js supabase/migrations/2027-03-21-scaled-hunts.sql
 // mutant-anchors: src/core/hunt/world-state.js src/core/hunt/damage.js src/data/imbue-rules.js
 // ci-step: in-page-25 | Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
@@ -61,9 +61,9 @@ const HELD = 570;
    [90, 180) and the viewed hunt's fourth [90, 120): an Edge played to its window's end would fight 60 s longer closed than viewed */
 const SPAN_MS = 270000;
 const RUN_MS = 90037;
-/* THE LOUD EDGE (the header): the fire size planted on WI-2's edge, every door alike (counted over the Edge's rated room, outside the cap) */
-const LOUD = Object.freeze([['src/data/imbue-rules.js', "key: 'edge_brute', fire: 10,", "key: 'edge_brute', fire: 40,"]]);
 const LONG_MS = 72000000;
+/* WI-8: the hours a replaced one left, so the third hero's Edge ends at RUN_MS + SAVED_MS, inside a window on both doors */
+const SAVED_MS = 100000;
 /* the play-ground's Level 60 kit (tests/hunt-core/fixtures/play-ground.mjs kitFor): a tank, then three hammers; the second hero's head is
    bare, so its Life Leech row has no piece to sit on */
 const TANK = Object.freeze({ weapon: 'mithril_sword', shield: 'coppercap_shield', body: 'mithril_platebody', helmet: 'steel_helm' });
@@ -76,7 +76,7 @@ const exec = (db) => async (text, params) => { await db.exec('set role hr_engine
 
 /* the held step and the stance (danger-db's planWith), the worn rows, and the switch as the four enters. `leech`: every hero wears a Life
    Leech on its helmet and nothing else (WI-7) in place of the mixed rows */
-const fixture = ({ lit, leech }) => async ({ db, uids, asUser, one: q, idem: id }) => {
+const fixture = ({ lit, leech, refill }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {
     await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, GROUND, HELD]);
   }
@@ -92,6 +92,11 @@ const fixture = ({ lit, leech }) => async ({ db, uids, asUser, one: q, idem: id 
       ($2, 0, 'weapon', 'brute_edge', 70, 'plain', $4), ($2, 0, 'helmet', 'life_leech', 50, 'plain', $5),
       ($3, 0, 'weapon', 'brute_edge', 70, 'plain', $4), ($3, 0, 'helmet', 'brute_edge', 70, 'plain', $5),
       ($6, 0, 'weapon', 'brute_edge', 70, 'plain', $4)`, [uids[0], uids[1], uids[2], RUN_MS, LONG_MS, uids[3]]);
+  }
+  /* WI-8: the leader's Edge has another in Storage, the third's has saved hours alone */
+  if (refill) {
+    await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'imbue_brute_edge', 1) on conflict (user_id, item_id) do update set qty = excluded.qty", [uids[0]]);
+    await db.query("insert into public.company_imbue_hours (user_id, imbue_id, ms_left) values ($1, 'brute_edge', $2)", [uids[2], SAVED_MS]);
   }
   await db.query("update public.hr_flags set enabled = $1 where key = 'imbuements'", [lit === true]);
 };
@@ -118,6 +123,9 @@ const stateOf = async (db) => JSON.stringify((await db.query(`select s.seat, p.l
       (select jsonb_build_array(t.kills::text, t.dealt, t.taken, t.healed) from public.hunt_session_tally t where t.session_id = s.id) as tally
     from public.hunt_sessions s join public.player_state p on p.user_id = s.user_id and p.slot = s.slot
    where s.hunt_id = $1 order by s.seat`, [GROUND])).rows);
+/* what the Hunt Report was told of a hero's imbuements: { imb, dry } */
+const toldOf = async (db, uid) => (await db.query(`select t.report->'imb' as imb, t.report->'dry' as dry from public.hunt_session_tally t join public.hunt_sessions s on s.id = t.session_id
+  where s.user_id = $1 and s.hunt_id = $2`, [uid, GROUND])).rows[0] || {};
 /* the same, less the worn rows (a dark hunt's timer never moved them): what the fight did */
 const fightOf = (text) => JSON.stringify(JSON.parse(text).map(({ worn, ...rest }) => rest));
 const wornOf = async (db, uid) => JSON.stringify((await db.query(`select equip_slot, imbue_id, ms_left::text as ms from public.hero_worn_imbue where user_id = $1 and slot = 0 order by equip_slot`, [uid])).rows);
@@ -186,7 +194,7 @@ async function projection(boot) {
 
 async function bothPaths(boot, o = {}) {
   const problems = [];
-  const edge = plant([...LOUD, ...(o.edits || [])], ['supabase/functions/hr-accrue']);
+  const edge = o.edits && o.edits.length ? plant(o.edits, ['supabase/functions/hr-accrue']) : null;
   try {
     const closed = await door((await boot()).db, 'fire', { lit: true, edgeRoot: edge && edge.root });
     const viewed = await door((await boot()).db, 'viewed', { lit: true, edgeRoot: edge && edge.root });
@@ -210,6 +218,11 @@ async function bothPaths(boot, o = {}) {
       const got = await wornOf(r.db, r.users[0]);
       if (got !== want) problems.push('WI-2 the ' + name + ' leader\'s worn rows after the hunt are ' + got);
     }
+    /* THE HUNT REPORT (2045-imbue-nine.sql): what each did, the same on both doors, and the instant the Edge ran out */
+    const told = [await toldOf(closed.db, closed.users[0]), await toldOf(viewed.db, viewed.users[0])];
+    if (JSON.stringify(told[0]) !== JSON.stringify(told[1])) problems.push('WI-2 the doors told the leader different reports: ' + JSON.stringify(told));
+    if (!told[0].imb || !(told[0].imb.brute_edge > 0) || !(told[0].imb.life_leech > 0)) problems.push('WI-2 the report says the imbuements did ' + JSON.stringify(told[0].imb));
+    if (!told[0].dry || Number(told[0].dry.imbue_brute_edge) !== ANCHOR + RUN_MS) problems.push('WI-2 the report says the Edge ran out at ' + JSON.stringify(told[0].dry) + ', want ' + (ANCHOR + RUN_MS));
     /* ONLY WHILE WORN (1078-imbue-fee-timer.sql, 21 D-20): a row the fight never plays runs nothing on either door. The second hero's Life
        Leech sits on a bare head and the third hero's helmet holds a Brute Edge (another kind's slot): each keeps every hour of 270 s */
     const keeps = [[1, [{ equip_slot: 'helmet', imbue_id: 'life_leech', ms: String(LONG_MS) }], 'a Life Leech on a bare head'],
@@ -296,7 +309,7 @@ async function partyEnd(boot, o = {}) {
 }
 
 /* WI-7 A LIT LEECH FOUR, BOTH PATHS (lane/imbue-engine, 21 D-18): every hero wears a Life Leech (band 50) on a helmed head. Its heal is
-   floor((took x 19 + carry) / 1000) a blow (20 permille on the band's contest curve at Level 60: 21 D-21, lane/imbue-d21-d22; the rule
+   floor((took x 45 + carry) / 1000) a blow (Life Leech II's 45 permille, the old one's heir; the rule
    is tests/imbue.mjs IM-10's), the remainder carried on the unit (src/core/hunt/imbue-leech.js leechMilli, persisted with
    the world): a closed hunt (three 90 s windows) and a viewed one (nine 30 s windows) cut the carry at different boundaries, so they store
    the same world and the same heroes (bags, Level XP, each tally's healing) only if the carry rides every stored world. Each hero healed
@@ -323,6 +336,38 @@ async function leech(boot, o = {}) {
     EVIDENCE.push('WI-7 a Leech four: doors ' + (closed.inst.world === viewed.inst.world && a === b ? 'store one world and the same heroes' : 'DIFFER') + '; healed by the Leech '
       + JSON.stringify(leeched) + ' HP a seat over 270 s; the stored carries ' + JSON.stringify(carries));
   } finally { if (edge) edge.done(); }
+  return problems;
+}
+
+/* WI-8 THE NEXT ONE GOES ON BY ITSELF, BOTH PATHS (2045-imbue-nine.sql): the leader's Edge has 90 s left and one more in Storage: the hunt's
+   begin takes it, so it fights on. The third's has 90 s and 100 s saved from a replaced one: those go on, then it runs out and the report says
+   so. The second and fourth have nothing more: theirs run out as WI-2's do. */
+async function refill(boot) {
+  const problems = [], got = [];
+  /* AS THE HUNT BEGINS, before a window settles: the first window is fought on what the hero holds here */
+  const begun = await door((await boot()).db, 'pieces', { lit: true, refill: true, enterOnly: true });
+  for (const [i, ms] of [[0, RUN_MS + LONG_MS], [2, RUN_MS + SAVED_MS]]) {
+    const got0 = Number(await one(begun.db, "select ms_left::text from public.hero_worn_imbue where user_id = $1 and slot = 0 and equip_slot = 'weapon'", [begun.users[i]]));
+    if (got0 !== ms) problems.push('WI-8 seat ' + (i + 1) + ' begins the hunt with ' + got0 + ' ms of its Edge, want ' + ms + ' (the next hours go on before the first window)');
+  }
+  for (const [which, name] of [['fire', 'closed'], ['viewed', 'viewed']]) {
+    const r = await door((await boot()).db, which, { lit: true, refill: true });
+    if (Number(r.inst.refusals) !== 0) problems.push('WI-8 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
+    const edge = async (i) => (await r.db.query("select ms_left::text as ms from public.hero_worn_imbue where user_id = $1 and equip_slot = 'weapon'", [r.users[i]])).rows.map((x) => Number(x.ms))[0] || null;
+    const lead = await edge(0), want = RUN_MS + LONG_MS - SPAN_MS;
+    if (lead !== want) problems.push('WI-8 the ' + name + ' leader\'s Edge has ' + lead + ' ms left, want ' + want + ' (the next one from Storage)');
+    const left = Number(await one(r.db, "select count(*) from public.account_bank where user_id = $1 and item_id = 'imbue_brute_edge'", [r.users[0]]));
+    const refills = Number(await one(r.db, "select count(*) from public.player_ledger where user_id = $1 and intent = 'imbue_refill'", [r.users[0]]));
+    if (left !== 0 || refills !== 1) problems.push('WI-8 the ' + name + ' leader took it ' + refills + ' time(s) and Storage still holds ' + left);
+    const third = await toldOf(r.db, r.users[2]);
+    if (await edge(2) !== null || !third.dry || Number(third.dry.imbue_brute_edge) !== ANCHOR + RUN_MS + SAVED_MS
+        || Number(await one(r.db, 'select count(*) from public.company_imbue_hours where user_id = $1', [r.users[2]])) !== 0) {
+      problems.push('WI-8 the ' + name + ' third hero\'s Edge ran out at ' + JSON.stringify(third.dry) + ', want ' + (ANCHOR + RUN_MS + SAVED_MS) + ' (its saved hours first)');
+    }
+    got.push({ world: r.inst.world, heroes: await stateOf(r.db), told: JSON.stringify([await toldOf(r.db, r.users[0]), third]) });
+  }
+  for (const k of ['world', 'heroes', 'told']) if (got[0][k] !== got[1][k]) problems.push('WI-8 the doors stored different ' + k + (k === 'told' ? ': ' + got[0].told + ' closed, ' + got[1].told + ' viewed' : ''));
+  EVIDENCE.push('WI-8 the leader\'s next Edge came from Storage as the hunt began and the third\'s saved hours went on first, the same on both doors; the third was told ' + got[0].told.slice(0, 200));
   return problems;
 }
 
@@ -423,10 +468,16 @@ const MUTANTS = [
   { name: 'the Leech never reaches the blow', edits: [['src/core/hunt/damage.js', '&& r.dmg > 0 ? leechOn(source, target, r.dmg) : null;', '&& r.dmg > 0 ? null : null;']],
     want: /^WI-7/, test: leech },
   /* 1078-imbue-fee-timer.sql: the timer only while worn (WI-2, both doors), and the fee at the band (WI-6) */
-  { name: 'the timer runs an imbuement on a bare slot', fn: 'public.hr_flame_temper_settle()',
-    find: '        join public.player_equipment e on e.user_id = w.user_id and e.slot = w.slot and e.equip_slot = w.equip_slot\n', repl: '', want: /^WI-2/, test: bothPaths },
-  { name: 'the timer runs an imbuement in another kind\'s slot', fn: 'public.hr_flame_temper_settle()',
-    find: 'join public.hr_imbue_rules r on r.imbue_id = w.imbue_id and r.equip_slot = w.equip_slot', repl: 'join public.hr_imbue_rules r on r.imbue_id = w.imbue_id', want: /^WI-2/, test: bothPaths },
+  { name: 'the timer runs an imbuement on a bare slot', fn: 'public.hr_imbue_run(uuid,integer,uuid,timestamptz,bigint)',
+    find: '             join public.player_equipment e on e.user_id = x.user_id and e.slot = x.slot and e.equip_slot = x.equip_slot\n', repl: '', want: /^WI-2/, test: bothPaths },
+  { name: 'the timer runs an imbuement in another kind\'s slot', fn: 'public.hr_imbue_run(uuid,integer,uuid,timestamptz,bigint)',
+    find: 'join public.hr_imbue_rules r on r.imbue_id = x.imbue_id and r.equip_slot = x.equip_slot', repl: 'join public.hr_imbue_rules r on r.imbue_id = x.imbue_id', want: /^WI-2/, test: bothPaths },
+  { name: 'the report is never told the last one ran out', fn: 'public.hr_imbue_run(uuid,integer,uuid,timestamptz,bigint)',
+    find: "'slot_dry'", repl: "'stamina_low'", want: /^WI-2/, test: bothPaths },
+  { name: 'a hunt begins without the next one', fn: 'public.hr_imbue_enter()', find: "if public.hr_flag_on('imbuements') then", repl: 'if false then', want: /^WI-8/, test: refill },
+  { name: 'the saved hours never go on', fn: 'public.hr_imbue_restock(uuid,integer,text,bigint,boolean)', find: 'v_ms := coalesce(v_back, 0);', repl: 'v_ms := 0;', want: /^WI-8/, test: refill },
+  { name: 'Storage is never read', fn: 'public.hr_imbue_restock(uuid,integer,text,bigint,boolean)', find: 'if v_n is not null then', repl: 'if false then', want: /^WI-8/, test: refill },
+  { name: 'the next one is not taken from Storage', fn: 'public.hr_imbue_restock(uuid,integer,text,bigint,boolean)', find: 'else delete from public.account_bank where user_id = p_user and item_id = v_item; end if;', repl: 'end if;', want: /^WI-8/, test: refill },
   { name: 'the apply prices the worn piece', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)',
     find: 'v_fee := public.hr_imbue_fee(i.band);', repl: 'v_fee := public.hr_imbue_fee(v_il);', want: /^WI-6/, test: fee },
   { name: 'the section prices the worn piece', fn: 'public.hr_imbues_view(uuid,integer)',
@@ -465,10 +516,10 @@ async function main() {
   const boot = () => bootReplay();
   /* one case's replays at a time (an unclosed replay is ~300 MB) */
   const problems = [];
-  for (const c of [dark, projection, bothPaths, partyEnd, fee, leech].filter((f) => !only || f.name === only)) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [dark, projection, bothPaths, partyEnd, fee, leech, refill].filter((f) => !only || f.name === only)) { problems.push(...await c(boot)); await closeReplays(); }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'worn-imbues-db: ' + problems.length + ' FAILED' : 'worn-imbues-db: green (dark, the projection, both paths with a run-out mid-window and a bare slot kept, applied in town only, a party end mid-window, a Leech four on both paths, the fee at the band)');
+  console.log(problems.length ? 'worn-imbues-db: ' + problems.length + ' FAILED' : 'worn-imbues-db: green (dark, the projection, both paths with a run-out mid-window and a bare slot kept, applied in town only, a party end mid-window, a Leech four on both paths, the next one from Storage, the fee at the band)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

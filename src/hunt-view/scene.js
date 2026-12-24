@@ -52,7 +52,7 @@
 import { showsOnGround } from './ground-loot.js';
 import { createLootFall, dropsOf } from './loot-fall.js';
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
-import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
+import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
@@ -104,7 +104,7 @@ export function createHuntScene(o) {
   const lootFall = createLootFall();
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
-  const hook = createClipHook({ book, timeline: tl, foes: (u, tt) => isHero(u) !== isHero(tt), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
+  const hook = createClipHook({ book, timeline: tl, foes: (u, tt) => isHero(u) !== isHero(tt), motion: (u) => SKILL_MOTION[roleOf(u)] || null, clip: (ev) => (isHero(ev.u) && ABILITY_CLIP[ev.ability]) || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
   let drawnAt = null;
   const standing = new Set();
   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
@@ -420,7 +420,7 @@ export function createHuntScene(o) {
     let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
     if (!under && p.moving && act) {
       const swing = hook.clipAt(u, id, now, act, { dir, diag, hx, hy });
-      shot = swing && (swing.anim === 'attack' || swing.anim === 'skill') ? swing : null;
+      shot = swing && swing.anim && swing.anim !== 'hit' ? swing : null;
       if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing: it keeps walking its own way
     }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);

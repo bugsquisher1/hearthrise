@@ -96,6 +96,10 @@ export const OUTFIT_VERSIONS = Object.freeze({
   frost_reaver: allWeapons('frost_reaver'),
 });
 
+/* A WEAPON WITH A LOOK OF ITS OWN: role key (src/data/hunt-roles.js ROLE_KEYS) -> the outfit its hero wears when it chose none, or chose a look with no
+   version for that weapon. Such a look is drawn under that key in OUTFIT_VERSIONS, beside the roles. The scythe's row lands with its art. */
+export const WEAPON_OUTFIT = Object.freeze({});
+
 /** Does outfit `outfit` have a version for role `role`? An outfit with no versions is every role's. Pure. */
 export function hasVersion(outfit, role) {
   const vs = OUTFIT_VERSIONS[outfit];
@@ -103,9 +107,11 @@ export function hasVersion(outfit, role) {
 }
 
 /** The sprite id a hero is drawn with: its named outfit's version for its role when known (a look with no version for the role draws
- *  the role's own outfit, never a wrong weapon), else its role's, else the tank's. With no role known a look draws as it was drawn. */
-export function outfitSprite(outfit, role) {
-  const vs = Object.hasOwn(OUTFIT_VERSIONS, outfit) ? OUTFIT_VERSIONS[outfit] : null;
+ *  the role's own outfit, never a wrong weapon), else its role's, else the tank's. With no role known a look draws as it was drawn.
+ *  `weapon`, the hero's role key when known: one with a look of its own (WEAPON_OUTFIT) is read before the role. */
+export function outfitSprite(outfit, role, weapon, looks = WEAPON_OUTFIT, versions = OUTFIT_VERSIONS) {
+  const vs = Object.hasOwn(versions, outfit) ? versions[outfit] : null;
+  if (typeof weapon === 'string' && Object.hasOwn(looks, weapon) && (vs || !OUTFITS[outfit])) return (vs && vs[weapon]) || OUTFITS[looks[weapon]];
   if (vs && Object.hasOwn(ROLE_OUTFIT, role)) return vs[role] || OUTFITS[ROLE_OUTFIT[role]];
   return OUTFITS[outfit] || OUTFITS[ROLE_OUTFIT[role]] || OUTFITS.knight;
 }

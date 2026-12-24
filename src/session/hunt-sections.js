@@ -305,7 +305,7 @@ function memberOf(m) {
   if (!isObj(m) || int(m.seat) === null) return null;
   return {
     unit: int(m.unit), seat: m.seat, name: str(m.name) || t('link.hero'), level: int(m.level), outfit: outfitIdOf(m.outfit),
-    role: roleForWeapon(str(m.weapon), str(m.role_pick)),
+    role: roleForWeapon(str(m.weapon), str(m.role_pick)), weapon: str(m.weapon),
     hp: cappedAt(num(m.hp), num(m.hp_max)), hpMax: num(m.hp_max), mana: num(m.mana), manaMax: num(m.mana_max), staminaMs: num(m.stamina_ms),
     dealt: num(m.dealt), healed: num(m.healed), dps: num(m.dps), hps: num(m.hps),
     eating: bool(m.eating), drinking: bool(m.drinking), aggro: bool(m.aggro),

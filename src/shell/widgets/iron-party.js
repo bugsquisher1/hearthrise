@@ -69,7 +69,7 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   if (own && own.cs) paintBust(ctx.doc, canvas, heroSprite(own.cs), heroDye(own.cs));
   /* another player's hero home from the hunt has no look in the server's answer: its last one stays (it turned into its role's plain one, T128) */
   else if (m.outfit || canvas.getAttribute('data-who') !== m.name) {
-    paintBust(ctx.doc, canvas, outfitSprite(m.outfit || null, m.role), (who && who.dye) || null);
+    paintBust(ctx.doc, canvas, outfitSprite(m.outfit || null, m.role, m.weapon), (who && who.dye) || null);
     attr(canvas, 'data-who', m.outfit ? m.name : null);
   }
   const go = own && m.seat !== selfSeat ? own.slot : null, face = el.querySelector('.hp-portrait');

@@ -42,7 +42,7 @@ export function heroSprite(cs) {
   const me = selfMemberOf(partyOf(cs));
   const worn = roleOf(cs);
   const chosen = outfitOf(cs);
-  return outfitSprite((chosen && chosen.worn) || (me && me.outfit), (me && me.role) || (worn && worn.id));
+  return outfitSprite((chosen && chosen.worn) || (me && me.outfit), (me && me.role) || (worn && worn.id), (me && me.weapon) || (worn && worn.weapon));
 }
 
 /** A look the server names for someone's hero ({ outfit, role, colors }: hr_inspect, hr_leaderboard) as { sprite, colors, dye }, or null. `colors` null: drawn as the art is. */

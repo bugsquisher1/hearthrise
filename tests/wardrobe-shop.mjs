@@ -66,6 +66,11 @@ function pure() {
     }
   }
   if (outfitSprite('knight', 'healer') !== OUTFITS.knight || !hasVersion('knight', 'mage')) fails.push('WS-D a base outfit is not every role\'s');
+  /* a weapon with a look of its own (WEAPON_OUTFIT): its default, a look's version for it, and every other weapon as before */
+  const own = { scythe: 'witch' }, vs = { barrow_king: { melee_dps: 'two', scythe: 'pole' }, hold_captain: { tank: 'one' } };
+  const seen = [[null, 'scythe'], ['barrow_king', 'scythe'], ['hold_captain', 'scythe'], ['knight', 'scythe'], ['barrow_king', 'club'], [null, 'club']].map(([o, w]) => outfitSprite(o, 'melee_dps', w, own, vs));
+  const want = [OUTFITS.witch, 'pole', OUTFITS.witch, OUTFITS.knight, 'two', OUTFITS.berserker];
+  if (String(seen) !== String(want)) fails.push('WS-D a weapon with a look of its own draws ' + seen + ', want ' + want);
   if (!STAFF || !MELEE || !SHOW) fails.push('WS-D the data has no staff look, Melee place look or Melee showpiece to play');
   return fails;
 }

@@ -42,4 +42,7 @@ export const SKILL_MOTION = Object.freeze({
   healer: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
 });
 
+/* ability -> the clip of its own a look may be drawn with (the scythe's pull and its spin, 2026-12-24). A look without that clip plays the blow as any other. */
+export const ABILITY_CLIP = Object.freeze({ reap: 'reap', far_hook: 'reap', full_circle: 'circle', harvest_ring: 'circle' });
+
 export const ENGAGED_MS = 2500;

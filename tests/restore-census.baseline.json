@@ -2874,7 +2874,7 @@
   },
   "hr_titles": {
    "class": "seeded",
-   "replay": 121,
+   "replay": 122,
    "note": "Generated catalogue (2027-02-28-titles-catalogue.generated.sql from src/data/titles.js): one row per title: words, price, kills, monsters. Empty, no title can be claimed and a worn one reads as none; nothing is charged. Rebuilt from repo, never restored."
   },
   "hr_tower_first_gold": {

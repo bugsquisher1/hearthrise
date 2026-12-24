@@ -104,6 +104,8 @@ function madeSet() {
 /* What every new hero starts with (src/data/start-kit.js, the source of the server's hr_start_inventory): the Weighhouse won't list it. */
 const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQUIPMENT)]);
 export const isStartKit = (id) => KIT.has(id);
+/* ...of which the gear is spare from this Level on (played 2026-12-24: six practice weapons stood in the bag at Level 60) */
+export const KIT_SPARE_LEVEL = 10;
 export const soldByHand = (id) => { const it = ITEMS[id] || {}; return !!(it.towerKey || it.catacombTier || it.event); };   // a Hearth Chest find (Tower weapon, Catacombs armor) or a world boss's: no bulk sale takes it
 
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
@@ -322,13 +324,13 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter
  * piece, a higher tier than the piece worn in that slot, the start kit, a chest's find (soldByHand), or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
- * bag (the server's inventory). `worn`: equipmentOf. Ids, in the bag's order. Pure.
+ * bag (the server's inventory). `o.kit`: the start kit's gear goes too (Sell spare gear, from KIT_SPARE_LEVEL on). `worn`: equipmentOf. Ids, in the bag's order. Pure.
  */
 export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 

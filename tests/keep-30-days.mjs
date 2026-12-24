@@ -137,6 +137,11 @@ const ARMS = {
     const solo = await group(db);
     await db.query(`update public.hunt_instances set created_at = now() - interval '50 days' where id = $1`, [solo]);
     await db.query(`insert into public.hunt_party_invites (party_id, from_user, from_slot, to_user, to_slot, created_at) values ($1, $2, 0, $3, 0, now() - interval '45 days')`, [shut, LEAD, MATE]);
+    /* its Party Guide and who paid for him go with it; the one the party in town hired stays */
+    for (const id of [shut, town]) {
+      await db.query(`insert into public.party_guides (party_id, guide, shares, hired_at) select $1, g.guide, 1, now() - interval '45 days' from public.hr_guides g order by g.guide limit 1`, [id]);
+      await db.query('insert into public.party_guide_shares (party_id, user_id, slot, n) values ($1, $2, 0, 1)', [id, LEAD]);
+    }
     const tables = (await q(db, `select c.relname as t from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not c.relispartition order by 1`)).map((x) => x.t);
     const rows = async () => { const m = {}; for (const t of tables) m[t] = (await q(db, `select to_jsonb(x)::text as r from public."${t}" x`)).map((x) => x.r).sort(); return m; };
     const seen = async () => {
@@ -160,11 +165,11 @@ const ARMS = {
     for (const t of tables) {
       const left0 = new Map();
       for (const r of now[t]) left0.set(r, (left0.get(r) || 0) + 1);
-      for (const r of was[t]) { const n = left0.get(r) || 0; if (n) left0.set(r, n - 1); else { const j = JSON.parse(r); gone.push(t + ' ' + (t === 'hunt_party_invites' ? j.party_id : j.id || j.session_id)); } }
+      for (const r of was[t]) { const n = left0.get(r) || 0; if (n) left0.set(r, n - 1); else { const j = JSON.parse(r); gone.push(t + ' ' + (['hunt_party_invites', 'party_guides', 'party_guide_shares'].includes(t) ? j.party_id : j.id || j.session_id)); } }
       const added = [...left0.values()].reduce((a, n) => a + n, 0);
       if (added) p.push(`${added} row(s) of ${t} added or changed`);
     }
-    const want = [`hunt_instances ${solo}`, `hunt_instances ${shut}`, `hunt_parties ${shut}`, `hunt_party_invites ${shut}`].sort();
+    const want = [`hunt_instances ${solo}`, `hunt_instances ${shut}`, `hunt_parties ${shut}`, `hunt_party_invites ${shut}`, `party_guides ${shut}`, `party_guide_shares ${shut}`].sort();
     if (gone.sort().join() !== want.join()) p.push('the rows gone are ' + gone.join(', ') + '; want ' + want.join(', ') + ` (the hunt they had ${h.party}, in town ${town}, a seat left ${left})`);
     for (const k of Object.keys(saw)) if (saw[k] !== sees[k]) p.push('a player sees another ' + k);
     if (process.argv.includes('--show')) console.log(`  KD-SEEN: ${tables.length} tables, ${Object.values(was).reduce((a, x) => a + x.length, 0)} rows read twice; ${Object.keys(saw).length} views, ${Object.values(saw).join('').length} characters; gone: ${gone.join(', ')}`);

@@ -11,8 +11,9 @@
 --       has been in town: its counters go on from hunt to hunt.
 --   (2) a hunt_parties row closed for 30 days that no hunt_sessions row and no hunt_instances row names, with no seat left.
 -- WHO READS THEM: every reader comes through a hunt_sessions row's instance_id or a hero's open party, so a row (1) and (2) take has no reader. What goes
---   with them by foreign key: hunt_look and hunt_instance_faults (per running hunt), hunt_party_invites and party_guides (per open party; a guide's fee is
---   in the ledger). tower_runs keeps its instance_id as a plain number and reads no other table by it.
+--   with them by foreign key: hunt_look and hunt_instance_faults (per running hunt), hunt_party_invites and party_guides (per open party), and with a
+--   party_guides row its party_guide_shares: which heroes paid for the guide and how many shares, rows the player's own data download carries (1322's
+--   map). Nothing reads them once the party is closed, and each fee keeps its own ledger line. tower_runs keeps its instance_id as a plain number and reads no other table by it.
 -- The answer still counts the tallies alone. COST: hunt_sessions_instance_idx and both primary keys carry the lookups; once a day.
 -- REVERSIBLE: the passage out. Rows already gone stay gone.
 -- ════════════════════════════════════════════════════════════════════════

@@ -279,7 +279,7 @@ export async function checkServer(mutant) {
     if (BASE_REGIONS.some((g) => base[g] !== colors[g]) || Object.keys(base).length !== BASE_REGIONS.length) out.push(`H-S1 the colours read back ${JSON.stringify(load && load.outfit)}`);
     const held = new Set((await q(`select item_id from public.player_inventory where user_id = $1 and slot = 0 and qty > 0
       union select item_id from public.player_equipment where user_id = $1 and slot = 0`, [A])).map((x) => x.item_id));
-    /* this replay stops at the shop file: the three weapons that came later (1987) are held on the whole chain by start-kits K-PICK, which walks every set */
+    /* this replay stops at the shop file: the three weapons that came later (2427) are held on the whole chain by start-kits K-PICK, which walks every set */
     const LATER = new Set(['javelin', 'scythe', 'grimoire']);
     for (const [set, ids] of Object.entries(STARTER_SETS)) for (const id of ids) if (!LATER.has(set) && !held.has(id)) out.push(`H-S2 the new hero lacks ${set}: ${id}`);
     // H-S3 no name, no world: an unnamed character (the old door) answers needs_name with the owned slots.

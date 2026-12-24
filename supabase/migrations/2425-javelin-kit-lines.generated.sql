@@ -5,15 +5,15 @@
 --   src/data/items.js (each practice item's one equip slot). Any hand edit here is reverted by the next generation and FAILS
 --   `node tools/gen-catalogues.mjs --check`, a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
---   catalogue digest: 73c80d562b7b90942c7770b35c3b38a226150f6ae700e17706cf0d6139db261c
+--   catalogue digest: bc563ffa08a9d31bbd83a75bb8c33e7cdbcb3359ca7f5e05a4b7faa409d935ae
 --   18 lines · sets: club, dual_axes, grimoire, healer, javelin, mage, ranger, scythe, tank · default set: tank · loads: ranger bronze_arrows
---   hero kit by set, and a practice piece another set wears too: bronze_arrows ranger, bronze_bolts ranger, coarse_whetstone club/dual_axes/scythe/tank, practice_shield javelin
+--   hero kit by set, and a practice piece another set wears too: coarse_whetstone club/dual_axes/scythe/tank, practice_shield javelin
 --   hr_start_body digest: 145656bf55d9c286f69d05bceb06e77355fa702f2a14794567a561581bec7a67 · club bronze_platebody, dual_axes bronze_platebody, grimoire apprentice_body, healer apprentice_body, javelin leather_body, mage apprentice_body, ranger leather_body, scythe bronze_platebody, tank bronze_platebody
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
 --   kit 'hero'      once a slot (account_kits 'hero:<slot>'), into that slot's first hero's bag; a line with `sets` only to a hero who
---                   picked one of them (ammo goes only to the sets whose weapon spends it, lane/qa13-orphans: no arrows for a Club)
+--                   picked one of them (a whetstone only to the sets whose weapon it hones; the free arrows and bolts to every hero, which holds the practice bow and crossbow)
 --   kit 'practice'  to every hero: the picked set's worn rows in their equip slot, every other practice row in the bag; a line with
 --                   `sets` is worn by those sets too (the Practice Shield: the tank's, and the javelin's)
 -- A pick is a set_id of these rows; default_set marks the set a hero made with no pick wears. Server-only: no client grant.
@@ -52,8 +52,8 @@ delete from public.hr_start_kit_lines;
 insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, worn, default_set, loads, sets) values
   ('shrimp','account',292,null,null,false,false,null,null),
   ('turnip_seed','account',8,null,null,false,false,null,null),
-  ('bronze_arrows','hero',50,null,null,false,false,null,array['ranger']::text[]),
-  ('bronze_bolts','hero',50,null,null,false,false,null,array['ranger']::text[]),
+  ('bronze_arrows','hero',50,null,null,false,false,null,null),
+  ('bronze_bolts','hero',50,null,null,false,false,null,null),
   ('coarse_whetstone','hero',10,null,null,false,false,null,array['club','dual_axes','scythe','tank']::text[]),
   ('cooked_shrimp','hero',150,null,null,false,false,null,null),
   ('practice_sword','practice',1,'tank','weapon',true,true,null,null),
@@ -132,8 +132,8 @@ begin
   select string_agg(l.item_id || ':' || x.s, ', ') into v_bad from public.hr_start_kit_lines l cross join lateral unnest(l.sets) x(s)
    where not exists (select 1 from public.hr_start_kit_lines p where p.kit = 'practice' and p.set_id = x.s);
   if v_bad is not null then raise exception 'hr_start_kit_lines: a line names a set that is no practice set: %', v_bad; end if;
-  if (select count(*) from public.hr_start_kit_lines where sets is not null) <> 4 then
-    raise exception 'hr_start_kit_lines: % lines name sets, the generator emitted 4', (select count(*) from public.hr_start_kit_lines where sets is not null);
+  if (select count(*) from public.hr_start_kit_lines where sets is not null) <> 2 then
+    raise exception 'hr_start_kit_lines: % lines name sets, the generator emitted 2', (select count(*) from public.hr_start_kit_lines where sets is not null);
   end if;
   if has_table_privilege('anon', 'public.hr_start_kit_lines', 'select') or has_table_privilege('authenticated', 'public.hr_start_kit_lines', 'select,insert,update,delete') then
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
@@ -151,5 +151,5 @@ begin
   if has_table_privilege('anon', 'public.hr_start_body', 'select') or has_table_privilege('authenticated', 'public.hr_start_body', 'select,insert,update,delete') then
     raise exception 'hr_start_body is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — 18 lines, digest 73c80d562b7b90942c7770b35c3b38a226150f6ae700e17706cf0d6139db261c; hr_start_body OK — 9 rows, digest 145656bf55d9c286f69d05bceb06e77355fa702f2a14794567a561581bec7a67';
+  raise notice 'hr_start_kit_lines OK — 18 lines, digest bc563ffa08a9d31bbd83a75bb8c33e7cdbcb3359ca7f5e05a4b7faa409d935ae; hr_start_body OK — 9 rows, digest 145656bf55d9c286f69d05bceb06e77355fa702f2a14794567a561581bec7a67';
 end $$;

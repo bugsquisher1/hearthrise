@@ -1,16 +1,16 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1980-crossbow-shield-off.sql: A SHIELD WORN BESIDE A CROSSBOW GOES BACK IN THE BAG
+-- supabase/migrations/2420-crossbow-shield-off.sql: A SHIELD WORN BESIDE A CROSSBOW GOES BACK IN THE BAG
 --
--- STATUS: supabase/migration-notes/1980-crossbow-shield-off.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/2420-crossbow-shield-off.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name: after 1931-weapon-abilities (hr_hunt_weapons names the crossbows), before the items catalogue that
--- turns them two-handed (1981), whose own check stops the apply if a hero still wears the pair.
+-- turns them two-handed (2421), whose own check stops the apply if a hero still wears the pair.
 --
 -- WHAT (the owner, 2026-12-23: the crossbow fills both hands). A hero wearing a crossbow and a shield would have its next change of gear
 -- refused (hr_apply `two_handed`), so the shield comes off as Unequip takes it off (1072-piece-verbs.sql): a plain one is one unit back in
 -- that hero's own bag, a Rare one is the account's free piece again and never a bag unit. One ledger row each, no gold and no item made.
 -- A saved loadout holding the pair keeps its crossbow and lets the shield go, or its Equip would be refused for good.
 -- AND A CROSSBOW IS KNOWN BY ITS TYPE: hr_shot_arm as 1956-crossbow-bolts-only.sql ships it tells the two shots apart by hands (one: a crossbow, two:
--- a bow), so a two-handed crossbow would read as a bow and fire no bolt. It reads hr_hunt_weapons.weapon_type from here on, before 1981 gives
+-- a bow), so a two-handed crossbow would read as a bow and fire no bolt. It reads hr_hunt_weapons.weapon_type from here on, before 2421 gives
 -- a crossbow its second hand.
 -- A spellbook in the off-hand counts as well: anything in the off-hand comes off. A second apply finds nothing to do.
 -- ROLLBACK: none needed: the player puts the shield on again beside a sword.
@@ -30,7 +30,7 @@ end $pre$;
 
 create or replace function public.hr_shot_arm(p_item text)
 returns text language sql stable set search_path = public, pg_catalog as $fn$
-  -- 1980-crossbow-shield-off.sql: src/data/hunt-roles.js shotArmOf, one rule: the crossbow is a weapon type of its own (hr_hunt_weapons,
+  -- 2420-crossbow-shield-off.sql: src/data/hunt-roles.js shotArmOf, one rule: the crossbow is a weapon type of its own (hr_hunt_weapons,
   -- 1931-weapon-abilities), a 'ranged' one ('bow' in the older catalogues) is a bow; anything else, a javelin with it, looses no shot of its own. Never read from the hands a
   -- weapon fills: both fill two.
   select case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' when 'bow' then 'bow' end

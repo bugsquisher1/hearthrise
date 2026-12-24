@@ -30,7 +30,7 @@
 --   Butcher's Cut, Windrow and Red Wager, each unlocked by a Level of its own skill and naming its early half in
 --   the new column `pair` (read by hr_hunt_move_of, 1952), and hr_hunt_action_ids their ids. The world
 --   shape moves with the engine's (eight statuses). No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name,
---   before 1983-late-abilities-rune-spells (its self-check compares the two) and 1984. EDGE: before the engine that carries the same src.
+--   before 2423-late-abilities-rune-spells (its self-check compares the two) and 2424. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 36000, Defense 15%,

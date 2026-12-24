@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1993-weapon-looks.sql — OTHERS SEE THE NEW WEAPONS' OWN HEROES: A LOOK NAMES THE WEAPON ITS HERO HOLDS (claude/new-weapons, 2026-12-24).
+-- supabase/migrations/2433-weapon-looks.sql — OTHERS SEE THE NEW WEAPONS' OWN HEROES: A LOOK NAMES THE WEAPON ITS HERO HOLDS (claude/new-weapons, 2026-12-24).
 --
--- STATUS: supabase/migration-notes/1993-weapon-looks.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1570-mounts-seen.sql and 1650-friend-marks.sql (the two bodies it restates, md5-pinned), and 1985's role keys. One transaction by the apply
+-- STATUS: supabase/migration-notes/2433-weapon-looks.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: after 1570-mounts-seen.sql and 1650-friend-marks.sql (the two bodies it restates, md5-pinned), and 2425's role keys. One transaction by the apply
 --   tool; never begin/commit here. EDGE: none. CLIENT: either order (a client that does not read `weapon` draws the role's look, as before).
 --
 -- WHY: a scythe hero is the Reaper and a grimoire hero has her own look (src/data/hunt-outfits.js WEAPON_OUTFIT), but both play a role a hammer or a wand
@@ -33,7 +33,7 @@ returns jsonb language sql stable security definer set search_path = public, pg_
            'name', left(public.hr_character_name(p_user, p_slot), 24),
            'level', public.hr_level_of(p_user, p_slot),
            'role', r.v->>'id',
-           -- WEAPON-LOOKS (1993-weapon-looks.sql): the weapon it holds (hunt-roles.js role key): a scythe and a grimoire have a look of their own
+           -- WEAPON-LOOKS (2433-weapon-looks.sql): the weapon it holds (hunt-roles.js role key): a scythe and a grimoire have a look of their own
            'weapon', r.v->>'weapon',
            -- THE TITLE the hero wears (a catalogue's words, hr_title_of), null when none
            'title', left(public.hr_title_of(p_user, p_slot), 40),
@@ -60,7 +60,7 @@ returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
     'outfit', (select po.outfit_id from public.player_outfits po where po.user_id = p_user and po.slot = p_slot
                 and po.outfit_id = any (public.hr_outfit_owned(p_user, p_slot))),
     'role', r.v->>'id',
-    -- WEAPON-LOOKS (1993-weapon-looks.sql): the weapon it holds, as the town look says it
+    -- WEAPON-LOOKS (2433-weapon-looks.sql): the weapon it holds, as the town look says it
     'weapon', r.v->>'weapon',
     'colors', (select nullif(po.base_colors, '{}'::jsonb) from public.player_outfits po where po.user_id = p_user and po.slot = p_slot))
     from (select public.hr_role_view(p_user, p_slot) as v) r
@@ -75,7 +75,7 @@ declare
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
     foreach v_fn in array array['public.hr_town_look(uuid,integer)', 'public.hr_social_look(uuid,integer)'] loop
-      if has_function_privilege(v_role, v_fn, 'execute') then raise exception '1993 §4: % can execute %', v_role, v_fn; end if;
+      if has_function_privilege(v_role, v_fn, 'execute') then raise exception '2433 §4: % can execute %', v_role, v_fn; end if;
     end loop;
   end loop;
   begin
@@ -84,17 +84,17 @@ begin
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
     insert into public.hr_access_allowlist (user_id, note) values (c_u, '1993 weapon-looks probe') on conflict (user_id) do nothing;
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1993 §4: hr_create_character(0) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '2433 §4: hr_create_character(0) refused: %', v; end if;
     v_want := public.hr_role_view(c_u, 0);
-    if v_want->>'weapon' is null then raise exception '1993 §4: CONTROL: the probe holds nothing: %', v_want; end if;
+    if v_want->>'weapon' is null then raise exception '2433 §4: CONTROL: the probe holds nothing: %', v_want; end if;
     for v in select public.hr_town_look(c_u, 0) union all select public.hr_social_look(c_u, 0) loop
       if v->>'role' is distinct from v_want->>'id' or v->>'weapon' is distinct from v_want->>'weapon' then
-        raise exception '1993 §4: a look says % %, the hero is %', v->'role', v->'weapon', v_want; end if;
+        raise exception '2433 §4: a look says % %, the hero is %', v->'role', v->'weapon', v_want; end if;
     end loop;
-    raise exception using errcode = 'HR993', message = '1993 §4: probe rolled back';
+    raise exception using errcode = 'HR993', message = '2433 §4: probe rolled back';
   exception when sqlstate 'HR993' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
-  if exists (select 1 from auth.users where id = c_u) then raise exception '1993 §4: LEAKED a probe row'; end if;
+  if exists (select 1 from auth.users where id = c_u) then raise exception '2433 §4: LEAKED a probe row'; end if;
 end $chk$;

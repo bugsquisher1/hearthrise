@@ -153,8 +153,9 @@ export async function familyProblems(fam) {
 /* ── RS-7: the bundle ────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 async function bundleVariantProblems(root) {
   const P = await importFrom(root, 'tools/pack-edge.mjs');
-  const { files } = await P.pack('hr-accrue');
-  return { files: files.length, problems: P.variantProblems(files) };
+  /* the packer's own verdict: it reads the shelf's marker before the comments go, so the payload it returns no longer carries one */
+  const { files, problems } = await P.pack('hr-accrue');
+  return { files: files.length, problems: problems.filter((p) => p.includes('a candidate game plays only on a scratch copy')) };
 }
 
 async function plain() {
@@ -344,7 +345,7 @@ async function selftest() {
   const packIn = async (id, scratch) => {
     const t = await treeOf(readCandidate(id, reg), reg, { scratch });
     try {
-      for (const f of ['tools/pack-edge.mjs', 'tests/_is-main.mjs']) { mkdirSync(dirname(join(t.root, f)), { recursive: true }); cpSync(join(ROOT, f), join(t.root, f)); }
+      for (const f of ['tools/pack-edge.mjs', 'tools/strip-comments.mjs', 'tests/_is-main.mjs']) { mkdirSync(dirname(join(t.root, f)), { recursive: true }); cpSync(join(ROOT, f), join(t.root, f)); }
       return await bundleVariantProblems(t.root);
     } finally { t.done(); }
   };

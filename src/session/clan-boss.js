@@ -51,7 +51,7 @@ export function enterClanBoss(account, cs) {
   const peers = usable(account, cs) ? partyPeersOf(account, cs) : [];
   return press(account, cs, 'clan_boss_enter', 'hr_clan_boss_enter', () => peers, async () => { for (const o of peers) await settleTownActivity(o); });
 }
-export const claimSpoil = (account, cs, n) => press(account, cs, 'clan_boss_claim', 'hr_clan_boss_claim', () => [], null, { p_piece: n });
+export const claimSpoil = (account, cs, n) => press(account, cs, 'clan_boss_claim', 'hr_clan_boss_claim', () => [], null, null, { p_piece: n });
 export const collectCaches = (account, cs) => press(account, cs, 'clan_boss_collect', 'hr_clan_boss_collect', () => mine(account));
 
 /* THE FIGHT MOVES WITHOUT THIS HERO: other members' parties empty his Health and claim his Spoils, and a hero in town gets no answers. While the page

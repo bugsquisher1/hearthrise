@@ -54,6 +54,7 @@ export const REFUSED = {
 
 /** Never a source of a credit after a cut. Each reason says why a cut id there reaches no player. */
 export const EXEMPT = {
+  'hr_gm_returns.item_id': 'an item the Game Master returned (2073-gm-return.sql), a record: a return of a cut item is refused (item_retired), and an undo only takes the item back out of Storage',
   'player_ledger.item_id': 'the journal: a record of a move, never read to make one',
   'clan_ledger.item_id': 'the clan journal: a record of a move, never read to make one',
   'hr_faction_ledger.piece_id': 'the faction journal (a faction outfit piece, not an item)',
@@ -71,6 +72,7 @@ export const EXEMPT = {
   'hr_world_notices.item_id': 'a broadcast of a find, display only',
   'chest_opens.key_id': 'an open\'s record (the luck it read), never a credit',
   'chest_opens.weapon': 'an open\'s record, never a credit',
+  'hero_talent_builds.weapon': 'a weapon type (sword, bow), not an hr_items id: the build is a saved set of Talents (1946-talent-roads.sql)',
   'chest_opens.armor': 'an open\'s record, never a credit',
   'hearth_flames.item_id': 'the good a flame burned, consumed at the burn: the row is the flame on the map and is never handed back',
   'hero_worn_imbue.imbue_id': 'an imbuement consumed at its apply: the row is its timed effect, read through the imbue catalogue',
@@ -99,6 +101,7 @@ export const EXEMPT = {
   'hr_tick_probe.input': 'a probe\'s recorded input, never applied',
   'cache_offers.item_id': 'the sealed cache an open consumed (1438-ground-caches.sql): read only for the pick\'s journal and its Trait piece\'s '
     + 'ground, never credited; the offer a pick takes goes through hr_apply, which refuses an unknown item',
+  'cache_steered.item_id': 'gear a cache already showed a hero (2321-cache-steer-once.sql): read only to show the others first, never a credit',
   'market_wanted.item_id': 'a Wanted order names the item it buys (1457-market-wanted.sql): a fill moves only goods a seller holds (a cut item\'s '
     + 'are deleted by the held block), and hr_market_expire refunds the held gold of an item order whose item is no longer listable',
 };

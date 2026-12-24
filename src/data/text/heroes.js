@@ -20,6 +20,9 @@ export const HEROES_TEXT = Object.freeze({
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
   slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
+  inspect_found: 'Found the Game Master',
+  inspect_found_n: '{n}/3',
+  inspect_won: 'Title Earned',
   inspect_none: 'Press another hero in town, or a name on the Leaderboards',
   inspect_looking: 'Looking…',
   inspect_bare: 'Nothing worn',
@@ -31,7 +34,7 @@ export const HEROES_TEXT = Object.freeze({
   inspect_actions_aria: 'Actions for {name}',
   /* The phone's routes. */
   icons_head: 'Windows',
-  character_list: 'Hero list',
+  character_list: 'Hero List',
   hero_list: 'Hero List',
 
   /* A hero's card. */
@@ -62,7 +65,7 @@ export const HEROES_TEXT = Object.freeze({
   rename_today: '{name} was already renamed today. You get 1 rename a day.',
   rename_cant: '{name} can\'t be renamed right now.',
   rename_short: 'You have {gold}.',
-  rename_price: 'Rename for {price}',
+  rename_price: 'Rename — {price}',
   rename_price_free: 'Rename for free',
   confirm_q_free: 'Rename {name} to {typed}?',
   confirm_q: 'Change {name} to {typed} for {price}?',
@@ -102,7 +105,7 @@ export const HEROES_TEXT = Object.freeze({
   strip_play_title: 'Play {name} too',
   strip_full: { one: 'You can play 1 hero at a time. Sign out to pick {name}.',
     other: 'You can play {count} heroes at a time. Sign out to swap in {name}.' },
-  strip_open_failed: '{name} didn’t load. Try again.',
+  strip_open_failed: '{name} couldn’t be opened. Try again.',
   /* ONE PARTY, ONE UNIT (src/app/party-unit.js): the frame's head, and another player's hero standing in it */
   strip_party: 'Party of {count}',
   strip_ally_hunting: 'Hunting',
@@ -112,18 +115,19 @@ export const HEROES_TEXT = Object.freeze({
   /* THE STRIP'S TOOLS (src/app/character-strip.js) */
   strip_all: 'Heroes',
   strip_all_title: 'All heroes on one screen (O)',
+  strip_key: 'Shift+{n}',
   strip_all_short: 'Heroes',
   strip_characters: 'Heroes',
   /* a hero's alert number (src/app/character-strip.js badgeTitle): its hover lists the waiting lines, then says what a click does */
   strip_alert_more: { one: '1 more', other: '{count} more' },
-  strip_alert_go: 'Click the number to see the newest one',
+  strip_alert_go: 'Left-click the number to see the newest alert.',
   strip_alert_hero: { one: '{name}: 1 alert', other: '{name}: {count} alerts' },
 
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */
   create_title: 'Create Hero',
   create_preview: 'Hero',
   /* a region's colors, one radio group (the arrows pick): {region} Head, Body, Legs or Feet */
-  create_dyes: '{region} color',
+  create_dyes: '{region} Color',
   create_name: 'Name',
   /* two recruits typed one name (QA pass 11 A14: "Name taken" named neither) */
   recruits_same: 'Two recruits are named {name}. Pick another name for one of them.',
@@ -180,7 +184,7 @@ export const HEROES_TEXT = Object.freeze({
   recruits_name: 'Name (optional)',
   /* each recruit's way, a pick of the six (1214-recruit-way-pick.sql) */
   recruits_way: 'Starting Weapon',
-  recruits_go: { one: 'Recruit 1 hero', other: 'Recruit {count} heroes' },
+  recruits_go: { one: 'Recruit 1 Hero', other: 'Recruit {count} Heroes' },
   recruiting: 'Recruiting…',
   recruits_done: 'Recruited: {names}',
   /* the same press seated them in the first hero's party (recruits-pane.js) */
@@ -189,6 +193,6 @@ export const HEROES_TEXT = Object.freeze({
   /* The Character window's sheet (src/shell/windows/character/sheet.js): its combat numbers wait on the engine's answer, and an
      ask that never settles says so with Retry (QA pass 8). */
   sheet_loading: 'Loading combat stats…',
-  sheet_failed: 'Combat stats not loaded',
-  ready_short: 'Short: {what}',
+  sheet_failed: 'Combat stats unavailable. Try again.',
+  ready_short: 'Missing: {what}',
 });

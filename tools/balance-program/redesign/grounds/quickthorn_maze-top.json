@@ -96,13 +96,13 @@
    "xpPerHeroH": 100713,
    "gold": {
     "coinPerHeroH": {
-     "mean": 14367,
-     "sd": 309,
+     "mean": 14369,
+     "sd": 295,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 15759,
-     "sd": 303,
+     "mean": 16045,
+     "sd": 235,
      "n": 4
     },
     "storePerHeroH": {
@@ -111,23 +111,23 @@
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 651,
-     "sd": 10,
+     "mean": 650,
+     "sd": 8,
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 135,
-     "sd": 4,
+     "mean": 82,
+     "sd": 3,
      "n": 4
     },
     "scarcePerHeroH": {
-     "mean": 157,
-     "sd": 10,
+     "mean": 156,
+     "sd": 12,
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 449,
-     "sd": 25,
+     "mean": 788,
+     "sd": 89,
      "n": 4
     }
    },
@@ -321,7 +321,7 @@
     }
    },
    "abs": {
-    "level": 21.2,
+    "level": 20.8,
     "depth": 19
    },
    "sustain": {
@@ -332,7 +332,7 @@
    }
   }
  },
- "wallS": 169,
+ "wallS": 53,
  "candidate": "top-free",
  "worn": [
   "anvil_studs",

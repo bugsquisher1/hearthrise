@@ -64,7 +64,7 @@ const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp
 const UPGRADES_SHOWN = 5;
 /* the letters a word of a hero's name may have in the narrow column */
 const NAME_FITS = 7;
-const upgradeSock = (ctx, b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id)
+const upgradeSock = (ctx, b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id) + '" data-slot="' + b.slot
   + '" aria-label="' + esc(t('stall.ware', { name: itemName(b.id), price: gold(b.gold) })) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>';
 function upgradesHtml(ctx, mine) {
   const shown = mine.length > UPGRADES_SHOWN ? mine.slice(0, UPGRADES_SHOWN - 1) : mine, rest = mine.slice(shown.length);
@@ -98,7 +98,7 @@ export function restHtml(ctx, st, sc) {
   html += IK.sec(t('stall.sec_gold')) + '<div class="sp-split" aria-hidden="true">' + seg.map(([k, , v]) => (v > 0 ? '<i class="is-' + k + '" style="flex-grow:' + v + '"></i>' : '')).join('') + '</div>'
     + '<div class="sp-legend">' + seg.map(([k, label, v]) => '<span title="' + esc(t('stall.tip_' + label)) + '"><i class="is-' + k + '"></i>' + esc(t('stall.gold_' + label)) + '<b class="ik-gold">' + gold(v) + '</b></span>').join('') + '</div>';
   const block = huntBlockOf(ctx.character), save = savingsOf(ctx.character)[0];
-  const goals = [next ? goalHtml(t('stall.goal_piece', { item: itemName(next.id), name: next.name }), next.gold, free, 'data-hs-act="ware" data-offer="' + esc(next.offer) + '" data-item="' + esc(next.id) + '"') : '',
+  const goals = [next ? goalHtml(t('stall.goal_piece', { item: itemName(next.id), name: next.name }), next.gold, free, 'data-hs-act="ware" data-offer="' + esc(next.offer) + '" data-item="' + esc(next.id) + '" data-slot="' + next.slot + '"') : '',
     block && block.available ? goalHtml(t('stall.goal_stamina', { hours: span(block.blockMs) }), block.price, free, 'data-hs-act="svc" data-svc="stam"') : '',
     save ? goalHtml(save.name, save.gold, free, 'data-hs-goto="' + esc(gotoKey(targetOf(save.place)) || '') + '"') : ''].filter(Boolean);
   return { pan: html + (goals.length ? IK.sec(t('stall.sec_goals')) + goals.join('') : ''), foot };

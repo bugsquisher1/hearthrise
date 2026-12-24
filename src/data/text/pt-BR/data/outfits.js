@@ -61,4 +61,8 @@ export const OUTFITS = {
   'Moss': 'Musgo',
   'Frost Reaver': 'Saqueador do Gelo',
   'Fur': 'Pele',
+  'Reaper’s Shroud': 'Mortalha do Ceifador',
+  'Wolf Pelt': 'Pele de Lobo',
+  'Skirt': 'Saia',
+  'Crimson Robe': 'Manto Carmesim',
 };

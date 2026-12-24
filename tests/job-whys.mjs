@@ -84,7 +84,7 @@ function check(whys = JOB_WHYS, recipes = jobRecipes(), facts = whyFacts, cats =
   if (!/Cost per 100 77 gp/.test(f)) fails.push('JW-FACTS the cost per 100 is not the quote\'s fee over its goods: ' + f);
   if (!/Shop Price per 100 300 gp/.test(f) || !/Shop Pays per 100 100 gp/.test(f) || !/^Used For Hunting Food/.test(f)) fails.push('JW-FACTS the shop\'s numbers are not the section\'s: ' + f);
   const g = facts(cs, fish, all, null).map((x) => x.join(' ')).join(' | ');
-  if (!/Used In Cook Shrimp/.test(g) || !/Cost per 100 Job Time Only/.test(g)) fails.push('JW-FACTS a raw good does not say what takes it, or its cost: ' + g);
+  if (!/Used In Cook Shrimp/.test(g) || !/Cost per 100 Work Time Only/.test(g)) fails.push('JW-FACTS a raw good does not say what takes it, or its cost: ' + g);
   /* the fold: open until three finished, each finished job counted once */
   let put = null;
   const ses = { record: { residue: {} }, setResidue: (k, v) => { put = v; ses.record.residue[k] = v; } };

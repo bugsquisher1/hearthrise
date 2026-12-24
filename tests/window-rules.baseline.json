@@ -10,8 +10,9 @@
   "character/faction": 108,
   "character/talents-": 148,
   "character/deaths": 58,
-  "talents": 66,
-  "talents/all-weapons": 69,
+  "talents": 156,
+  "talents/the-hearth": 163,
+  "talents/all-weapons": 84,
   "skills-trade": 176,
   "skills-trade/skills": 123,
   "shop": 142,
@@ -68,7 +69,13 @@
   "account": 134,
   "plan-share": 18,
   "monster": 12,
-  "game-master": 5
+  "game-master": 5,
+  "all-heroes": 199,
+  "all-heroes/gear": 144,
+  "all-heroes/food": 112,
+  "all-heroes/materials": 144,
+  "all-heroes/valuables": 106,
+  "all-heroes/imbuements": 172
  },
  "phone": {
   "hunts": 60,
@@ -81,8 +88,9 @@
   "character/faction": 66,
   "character/talents-": 90,
   "character/deaths": 53,
-  "talents": 32,
-  "talents/all-weapons": 71,
+  "talents": 135,
+  "talents/the-hearth": 142,
+  "talents/all-weapons": 84,
   "skills-trade": 87,
   "skills-trade/skills": 102,
   "shop": 67,
@@ -139,6 +147,12 @@
   "account": 79,
   "plan-share": 18,
   "monster": 12,
-  "game-master": 5
+  "game-master": 5,
+  "all-heroes": 50,
+  "all-heroes/gear": 50,
+  "all-heroes/food": 50,
+  "all-heroes/materials": 50,
+  "all-heroes/valuables": 50,
+  "all-heroes/imbuements": 46
  }
 }

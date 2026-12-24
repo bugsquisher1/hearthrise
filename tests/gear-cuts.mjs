@@ -138,18 +138,18 @@ export function check(o) {
   if (!sp) out.push('GC-5 no Sell spare gear row');
   else {
     if (JSON.stringify(sp.lines) !== JSON.stringify([{ item: 'bronze_helm', qty: 2 }])) out.push('GC-5 the spare row sells ' + JSON.stringify(sp.lines) + ', not the outgrown helm alone (the boots are the Sell row\'s)');
-    if (sp.title !== 'Sell 2 spare pieces for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
+    if (sp.title !== 'Sell 2 Spare Pieces for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
   }
   if (!sell || !sell.lines.some((l) => l.item === 'bronze_boots')) out.push('GC-5 the Sell row lost the stack its plan marks');
   const two = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: steps }]);
   const fold = two.steps.find((s) => s.id === 'spare');
-  if (!fold || fold.count !== 4 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 4 spare pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
+  if (!fold || fold.count !== 4 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 4 Spare Pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
   /* THE TIES ARE ON THE CARD (blind replay 2026-12-15: "Equip 1 better piece" beside an empty helmet slot and five pieces in the bag): a slot Equip
      upgrades leaves to the player is a Choose row naming the pieces, opening the bag, never the gold press; the company folds it by hero */
   const tie = { ops: {}, picks: [], choices: [{ slot: 'helmet', ids: ['bronze_helm', 'bronze_helm_reinforced'] }, { slot: 'boots', ids: ['bronze_boots', 'leather_boots'] }] };
   const tied = o.town({ plan: tie, bag, rules, bids, blessings: null, purse: 0, did: new Map(), spare });
   const ch = tied.steps.find((s) => s.id === 'choose');
-  if (!ch || ch.count !== 2 || ch.title !== 'Choose 2 pieces' || !/^Helmet: Bronze Helm or Reinforced Bronze Helm · /.test(ch.words) || (ch.place || {}).kind !== 'bag' || tied.primary === 'choose') {
+  if (!ch || ch.count !== 2 || ch.title !== 'Choose 2 Pieces' || !/^Helmet: Bronze Helm or Reinforced Bronze Helm · /.test(ch.words) || (ch.place || {}).kind !== 'bag' || tied.primary === 'choose') {
     out.push('GC-5 the tied slots read ' + JSON.stringify(ch && [ch.count, ch.title, ch.words, ch.place, tied.primary]));
   }
   if (steps.steps.some((s) => s.id === 'choose')) out.push('GC-5 (CONTROL) a plan with no tie has a Choose row');
@@ -162,12 +162,12 @@ export function check(o) {
   /* GC-6: Orla, Level 20, wears a Bronze Platebody; the card's loot comes in with a Junk drop at its head */
   const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };
   const orla = { slot: 0, status: 'ready', read: (k) => sec[k], record: { residue: {} } };
-  const top = o.top([orla], [['rooks_moss_charm', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['leather_body', 1], ['iron_platebody', 1]]);
+  const top = o.top([orla], [['rat_tail', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['leather_body', 1], ['iron_platebody', 1]]);
   const order = top.map((x) => x.it + (x.use ? ' (' + x.use + ')' : ''));
-  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'leather_body (Wrong Armor Weight)', 'bronze_platebody (Spare)', 'crown_shard', 'rooks_moss_charm'];
+  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'leather_body (Wrong Armor Weight)', 'bronze_platebody (Spare)', 'crown_shard', 'rat_tail'];
   if (order.join('|') !== wantOrder.join('|')) out.push('GC-6 Top loot reads ' + JSON.stringify(order) + ', want ' + JSON.stringify(wantOrder));
-  const older = o.top([], [['rooks_moss_charm', 3], ['crown_shard', 1]]).map((x) => x.it);
-  if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
+  const older = o.top([], [['rat_tail', 3], ['crown_shard', 1]]).map((x) => x.it);
+  if (older.join() !== 'crown_shard,rat_tail') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
   const chip = (o.cats.find(([id]) => id === 'rare') || [])[1];
   if (chip !== 'Valuables') out.push('GC-6 the bag files sell-only drops under ' + JSON.stringify(chip) + ', the word a Trait piece stands as');
   /* GC-7: Hollis in plate and Bram, new to it, with a bare head; the bag holds two light hoods, another weight's for
@@ -211,6 +211,12 @@ export function check(o) {
   if (spareIn({ iron_platelegs: 1 }, [one, osric]) !== 'iron_platelegs*1') out.push('GC-10 a piece that is only a sidegrade for another hero is kept');
   const naked = hero(1, 'Osric', { weapon: 'iron_sword' }, 25);
   if (spareIn({ iron_platelegs: 3 }, [one, naked]) !== 'iron_platelegs*2') out.push('GC-10 a bare mate\'s platelegs: sells "' + spareIn({ iron_platelegs: 3 }, [one, naked]) + '", want two of the three');
+  /* ...and a better piece beats it only once better ones fill its places: two different rings are both worn (review 2026-12-24: the sale took the second);
+     a piece with a Trait of its own is never beaten on numbers, which don't hold its rule */
+  const rich = hero(0, 'Hollis', { weapon: 'wolfram_sword', ring1: 'spellstone_ring', ring2: 'spellstone_ring' }, 99), bare2 = hero(1, 'Osric', { weapon: 'bronze_sword' }, 99);
+  const richIn = (rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(rich, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [rich, bare2]).lines.map((l) => l.item + '*' + l.qty).join(); };
+  for (const [what, rows, want] of [['two different rings a mate would wear both stay', { seam_jasper_band: 1, ruby_signet: 1 }, ''], ['...the weaker one goes beside two better', { seam_jasper_band: 1, ruby_signet: 2 }, 'seam_jasper_band*1'],
+    ['a sword with its own Trait stays beside a stronger plain one', { palisade_sword: 1, ember_sword: 1 }, ''], ['...where a plain one goes', { iron_sword: 1, ember_sword: 1 }, 'iron_sword*1']]) if (richIn(rows) !== want) out.push('GC-10 ' + what + ': sells "' + richIn(rows) + '", want "' + want + '"');
   /* GC-6 A MATE'S USE SAYS WHO HOLDS IT (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done, since Equip upgrades puts on
      only what a hero's own bag holds): Hollis's find a bare-headed Bram would wear reads as held by Hollis; Hollis's own use reads as before */
   const held = o.top([tank, bram], [['bronze_helm', 1]]).map((x) => x.use);
@@ -257,6 +263,8 @@ const MUTANTS = [
   ['GC-7', 'an outgrown hood never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => b.id !== HOOD), rules, shop, heroes); }],
   ['GC-7', 'the sale takes what a saved loadout wears (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf({ ...cs, read: (k) => (k === 'hunt_presets' ? undefined : cs.read(k)) }, bag, rules, shop, heroes); }],
   ['GC-10', 'every copy of a sidegrade kept (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes), k = keepsOf(cs, bag, heroes); return { ...r, lines: r.lines.filter((l) => !k.has(l.item)) }; }; }],
+  ['GC-10', 'the second of two different rings sold (review 2026-12-24)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes), two = bag.some((b) => b.id === 'ruby_signet'); return two && !r.lines.length ? { ...r, lines: [{ item: 'seam_jasper_band', qty: 1 }] } : r; }; }],
+  ['GC-10', 'a sword with its own Trait sold as beaten (review 2026-12-24)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return bag.some((b) => b.id === 'palisade_sword') ? { ...r, lines: [{ item: 'palisade_sword', qty: 1 }] } : r; }; }],
   ['GC-10', 'a worn-out bag offers nothing', (o) => { o.spare = (cs, bag, rules, shop, heroes) => ({ ...spareOf(cs, bag, rules, shop, heroes), lines: [] }); }],
   ['GC-10', 'the sale takes the last copy too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: r.lines.map((l) => ({ ...l, qty: bag.find((b) => b.id === l.item).qty })) }; }; }],
   ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],
@@ -268,7 +276,7 @@ const MUTANTS = [
   ['GC-4', 'a cut read as no use (sidegrades unread)', (o) => { o.judge = (i, id) => { const j = judgePiece(i, id); return j && j.verdict === 'sidegrade' ? null : j; }; }],
   ['GC-4', 'the trade read backwards', (o) => { o.judge = (i, id) => { const j = judgePiece(i, id); return j && j.verdict === 'sidegrade' ? { ...j, up: j.down, down: j.up } : j; }; }],
   ['GC-5', 'no spare row', (o) => { o.town = (x) => townSteps({ ...x, spare: null }); }],
-  ['GC-5', 'the spare row names the Sell row\'s stack too', (o) => { o.town = (x) => { const r = townSteps({ ...x, spare: null }); return { ...r, steps: [...r.steps, { id: 'spare', count: x.spare.lines.length, lines: x.spare.lines, title: 'Sell 2 spare pieces for 28 gp', done: false }] }; }; }],
+  ['GC-5', 'the spare row names the Sell row\'s stack too', (o) => { o.town = (x) => { const r = townSteps({ ...x, spare: null }); return { ...r, steps: [...r.steps, { id: 'spare', count: x.spare.lines.length, lines: x.spare.lines, title: 'Sell 2 Spare Pieces for 28 gp', done: false }] }; }; }],
   ['GC-5', 'the company leaves the spare row to the viewed hero', (o) => { o.company = (list) => companyTown(list.map((h, i) => (i ? { ...h, town: { ...h.town, steps: h.town.steps.filter((s) => s.id !== 'spare') } } : h))); }],
   ['GC-5', 'the tied slots stay off the card', (o) => { o.town = (x) => { const r = townSteps(x); return { ...r, steps: r.steps.filter((s) => s.id !== 'choose') }; }; }],
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],

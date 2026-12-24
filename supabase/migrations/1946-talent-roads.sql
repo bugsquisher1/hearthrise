@@ -58,12 +58,12 @@ begin
     raise exception 'PRECONDITION: apply 1130-lever-sweep.sql, 1366-talents-in-hunt.sql, 1473-talent-reset-free.sql and 1565-talent-test.sql first'; end if;
   for r in select * from (values
       ('public.hr_create_character__as(integer,text)', '462900251b843ff4c0cefca9858c04f1', 'd59d6cf9a844b275822db5c20548cce7'),
-      ('public.hr_talent_reset(integer,bigint,uuid)', 'b09e5c694c6f57474ec8045cea6b4d43', '92362713d5c3ab4a7f4f58b35261efe5'),
-      ('public.hr_talent_spent(jsonb)', '9c550a3f4ce3a7ba67d36c16801bdef0', '2cacd43cbab13d9898b1d6faa9aaeaa1'),
-      ('public.hr_talent_standing()', '1adbeb68ade033f47075f328d950a9be', '34159107df57162789ff224c15294a7e'),
-      ('public.hr_talent_test_read(uuid,integer,jsonb)', 'c2487f16d2f0a686740266674d2d5686', '2002aba0316ddc1c8db4293d2d39bfe0'),
-      ('public.hr_talents_live_of(uuid,integer)', '94916d0e97c23f6d7c2b14c517a09398', '7a287efd2814245301467a3941325bbc'),
-      ('public.hr_talents_view(uuid,integer)', '178ec683fc7d727834007fda0da3cca6', '222f4037e7b2517bd6f672cde225d130')
+      ('public.hr_talent_reset(integer,bigint,uuid)', 'b09e5c694c6f57474ec8045cea6b4d43', 'b4c8319bac91d6e9d8f43ee035464280'),
+      ('public.hr_talent_spent(jsonb)', '9c550a3f4ce3a7ba67d36c16801bdef0', '7d155df754c8b85634d0148ba57633b8'),
+      ('public.hr_talent_standing()', '1adbeb68ade033f47075f328d950a9be', '9c954a1a671303145bbc31eb6684875b'),
+      ('public.hr_talent_test_read(uuid,integer,jsonb)', 'c2487f16d2f0a686740266674d2d5686', 'a17e82d867db56c84df67479ce0427a9'),
+      ('public.hr_talents_live_of(uuid,integer)', '94916d0e97c23f6d7c2b14c517a09398', '4e2439b1dc56dce804108574dc5cb38e'),
+      ('public.hr_talents_view(uuid,integer)', '178ec683fc7d727834007fda0da3cca6', '348c49d5b3574a0731f3a3998d4a25c8')
       ) x(sig, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null or v_md5 not in (r.pre, r.post) then
@@ -124,13 +124,14 @@ create table if not exists public.hero_talent_builds (
   build    jsonb not null check (jsonb_typeof(build) = 'object'),
   hearth   jsonb not null check (jsonb_typeof(hearth) = 'object'),
   used     boolean not null,
+  learned  boolean not null,
   saved_at timestamptz not null default now(),
   primary key (user_id, slot, id),
   foreign key (user_id, slot) references public.player_state (user_id, slot) on delete cascade
 );
 alter table public.hero_talent_builds enable row level security;
 revoke all on public.hero_talent_builds from public, anon, authenticated, service_role;
-comment on table public.hero_talent_builds is '1946-talent-roads.sql: a hero''s saved builds: one weapon type''s Roads and the Hearth. used: the hero has worn it, so it goes back to it free.';
+comment on table public.hero_talent_builds is '1946-talent-roads.sql: a hero''s saved builds: one weapon type''s Roads and the Hearth. learned: the hero has worn it, so it grows with what the hero learns. used: worn with its points spent, so the hero goes back to it free while it leaves few points unspent (hr_talent_use_free).';
 
 -- the old map: its verbs, its helpers and its rows
 drop function if exists public.hr_talent_spend(integer, text, text, uuid);
@@ -439,40 +440,67 @@ begin
   return not exists (select 1 from jsonb_each_text(coalesce(p_from, '{}'::jsonb)) e where e.value::int > coalesce((p_to->>e.key)::int, 0));
 end $fn$;
 
+create or replace function public.hr_talent_unspent(p_build jsonb, p_hearth jsonb, p_level integer, p_vow boolean)
+returns integer language sql stable set search_path = public, pg_catalog as $fn$
+  -- TALENT-ROADS (1946): the points a hero of p_level would have left wearing this build. p_vow: one Road Point in hand is not counted (auto-spend keeps the Vow's)
+  select greatest(0, public.hr_talent_road_points(p_level) - coalesce(public.hr_talent_spent(p_build), 0) - case when p_vow then 1 else 0 end)
+       + greatest(0, public.hr_talent_hearth_points(p_level) - coalesce(public.hr_talent_hearth_spent(p_hearth), 0));
+$fn$;
+
+create or replace function public.hr_talent_copied(p_user uuid, p_slot integer, p_id integer, p_weapon text, p_build jsonb, p_hearth jsonb)
+returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+  -- TALENT-ROADS (1946): another saved build that keeps a free return holds these same Talents. One build under many names has one free return, not one a name
+  select exists (select 1 from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot and b.id is distinct from p_id and b.weapon = p_weapon and b.used
+                    and b.build - 'follow' @> p_build - 'follow' and b.build - 'follow' <@ p_build - 'follow' and b.hearth @> p_hearth and b.hearth <@ p_hearth);
+$fn$;
+
 create or replace function public.hr_talent_keep(p_user uuid, p_slot integer, p_s jsonb, p_weapon text, p_name text, p_except integer, p_write boolean)
 returns integer language plpgsql set search_path = public, pg_catalog as $fn$
-declare v_mine jsonb := p_s->'weapons'->p_weapon; v_id int;
+declare v_mine jsonb := p_s->'weapons'->p_weapon; v_id int; v_full boolean;
 begin
-  -- TALENT-ROADS (1946): the learned build of one weapon type, with the Hearth, kept as a saved build the hero has used: the one it wears, else the
-  -- used one with the same Roads and picks it grew out of (never p_except), else a new one (0 with p_write false: it would need one). ANOTHER PICK
+  -- TALENT-ROADS (1946): the learned build of one weapon type, with the Hearth, kept as a saved build the hero has learned: the one it wears, else the
+  -- learned one with the same Roads and picks it grew out of (never p_except), else a new one (0 with p_write false: it would need one). ANOTHER PICK
   -- IS ANOTHER BUILD, and so is another name: a saved build is only written over by more of itself. Null when no Road Point is spent on the type.
   if coalesce(public.hr_talent_spent(v_mine), 0) = 0 then return null; end if;
   v_mine := '{"steps": {}, "picks": {}, "both": [], "bonus": {}}'::jsonb || v_mine;
+  -- A COPY WITH POINTS LEFT TO SPEND IS NO BUILD THE HERO HAS USED: worn free again and again, it would be a Reset for nothing. One Road Point may
+  -- stay in hand (auto-spend keeps the Vow's). Such a build becomes a used one when the last point goes in
+  v_full := public.hr_talent_unspent(v_mine, p_s->'hearth', (p_s->>'level')::int, true) = 0;
   select b.id into v_id from public.hero_talent_builds b
    where b.user_id = p_user and b.slot = p_slot and b.weapon = p_weapon and b.id is distinct from p_except
      and v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both') and (p_name is null or b.name is null or b.name = p_name)
      and (b.id = (p_s->>'active')::int
-          or (b.used and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')
+          or (b.learned and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')
               and not exists (select 1 from jsonb_object_keys(v_mine->'steps') k where not (b.build->'steps' ? k))
               and public.hr_talent_grown(b.build->'steps', v_mine->'steps') and public.hr_talent_grown(b.build->'bonus', v_mine->'bonus') and public.hr_talent_grown(b.hearth, p_s->'hearth')))
    order by (b.id = (p_s->>'active')::int) desc nulls last, public.hr_talent_spent(b.build) desc, b.id limit 1;
   if not p_write then return coalesce(v_id, 0); end if;
   if v_id is null then
     v_id := coalesce((select max(b.id) from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot), 0) + 1;
-    insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used) values (p_user, p_slot, v_id, p_name, p_weapon, v_mine, p_s->'hearth', true);
+    insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used, learned) values (p_user, p_slot, v_id, p_name, p_weapon, v_mine, p_s->'hearth', v_full and not public.hr_talent_copied(p_user, p_slot, null, p_weapon, v_mine, p_s->'hearth'), true);
   else
-    update public.hero_talent_builds b set build = v_mine, hearth = p_s->'hearth', name = coalesce(p_name, b.name), saved_at = now()
+    update public.hero_talent_builds b set build = v_mine, hearth = p_s->'hearth', name = coalesce(p_name, b.name), used = b.used or (v_full and not public.hr_talent_copied(p_user, p_slot, v_id, p_weapon, v_mine, p_s->'hearth')), saved_at = now()
      where b.user_id = p_user and b.slot = p_slot and b.id = v_id;
   end if;
   return v_id;
 end $fn$;
 
+create or replace function public.hr_talent_use_free(p_used boolean, p_learned boolean, p_build jsonb, p_hearth jsonb, p_level integer)
+returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+  -- TALENT-ROADS (1946): a build the hero has worn and that is whole now has nothing to choose again: free, a copy too. One that keeps a free return
+  -- (`used`) is free to go back to while the hero has not outgrown it by more than return_unspent points. Judged at the hero's
+  -- Level NOW, never at the Level it was saved: a one-point build is whole at Level 2, and worn at Level 60 it would give every point back
+  select (p_learned and public.hr_talent_unspent(p_build, p_hearth, p_level, true) = 0)
+      or (p_used and public.hr_talent_unspent(p_build, p_hearth, p_level, true) <= (select c.return_unspent from public.hr_talent_config c where c.id));
+$fn$;
+
 create or replace function public.hr_talent_builds_of(p_user uuid, p_slot integer)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare s jsonb := public.hr_talent_now(p_user, p_slot);
 begin
-  -- TALENT-ROADS (1946): every saved build; the one the hero wears reads as it stands now
-  return coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name, 'weapon', b.weapon, 'used', b.used, 'active', b.id is not distinct from (s->>'active')::int,
+  -- TALENT-ROADS (1946): every saved build; the one the hero wears reads as it stands now. `used`: free to go back to at the hero's Level (hr_talent_use_free)
+  return coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name, 'weapon', b.weapon, 'used', public.hr_talent_use_free(b.used, b.learned, b.build, b.hearth, (s->>'level')::int), 'learned', b.learned,
+             'unspent', public.hr_talent_unspent(b.build, b.hearth, (s->>'level')::int, false), 'active', b.id is not distinct from (s->>'active')::int,
              'build', case when b.id = (s->>'active')::int then s->'weapons'->b.weapon else b.build end,
              'hearth', case when b.id = (s->>'active')::int then s->'hearth' else b.hearth end) order by b.id)
            from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot), '[]'::jsonb);
@@ -482,7 +510,7 @@ create or replace function public.hr_talent_use_quote(p_user uuid, p_slot intege
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_q jsonb;
 begin
-  -- TALENT-ROADS (1946, the approved table): one the hero has used is free ('used'); a new one is free under the free Levels ('level') and for the
+  -- TALENT-ROADS (1946, the approved table): a finished one is free to go back to ('used', hr_talent_use_free); a new one is free under the free Levels ('level') and for the
   -- first of each weapon type ('new'); then it costs what a reset costs, and counts as one.
   if p_used then return jsonb_build_object('available', true, 'price', 0, 'free', 'used'); end if;
   v_q := public.hr_talent_reset_quote(p_user, p_slot);
@@ -593,6 +621,9 @@ begin
   if not coalesce(c.live, false) then return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'talents_closed')); end if;
   if p_road is not null and not exists (select 1 from public.hr_talent_roads r where r.id = p_road and r.weapon = p_weapon) then
     return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
+  -- the journal below stores the weapon type said: with no Road it is null (what the game sends) or a real one, never a caller's own text
+  if p_weapon is not null and not exists (select 1 from public.hr_talent_roads r where r.weapon = p_weapon) then
+    return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   v_verb := 'talent_auto:' || coalesce(p_road, 'off');
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return v_r; end if;
@@ -695,6 +726,9 @@ begin
       if v_why is not null then return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', v_why)); end if;
     end if;
   end if;
+  -- a rename says no weapon type (what the game sends) or a real one: the journal below stores it, never a caller's own text
+  if p_id is not null and p_weapon is not null and not exists (select 1 from public.hr_talent_roads r where r.weapon = p_weapon) then
+    return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   v_verb := 'talent_build:' || md5(coalesce(p_id::text, '') || ':' || coalesce(v_name, '') || ':' || coalesce(p_weapon, '') || ':' || coalesce(v_b::text, '') || ':' || coalesce(v_h::text, ''));
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return v_r; end if;
@@ -726,7 +760,7 @@ begin
       insert into public.hero_talents as t (user_id, slot, active) values (v_uid, p_slot, v_id) on conflict (user_id, slot) do update set active = excluded.active;
     elsif v_id is null then
       v_id := coalesce((select max(b.id) from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot), 0) + 1;
-      insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used) values (v_uid, p_slot, v_id, v_name, p_weapon, v_b, v_h, false);
+      insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used, learned) values (v_uid, p_slot, v_id, v_name, p_weapon, v_b, v_h, false, false);
     end if;
   end if;
   insert into public.hero_talent_log (user_id, slot, verb, node, n, level, meta)
@@ -770,7 +804,7 @@ begin
     v_why := public.hr_talent_problem(b.build, b.hearth, (s->>'level')::int);
     if v_why is not null then return public.hr_note_rejection('talent_use', p_slot, jsonb_build_object('ok', false, 'error', v_why)); end if;
   end if;
-  v_q := public.hr_talent_use_quote(v_uid, p_slot, b.weapon, b.used);
+  v_q := public.hr_talent_use_quote(v_uid, p_slot, b.weapon, public.hr_talent_use_free(b.used, b.learned, b.build, b.hearth, (s->>'level')::int));
   if v_q is null then return public.hr_note_rejection('talent_use', p_slot, jsonb_build_object('ok', false, 'error', 'catalogue_missing')); end if;
   if not (v_q->>'available')::boolean then return public.hr_note_rejection('talent_use', p_slot, jsonb_build_object('ok', false, 'error', v_q->>'why', 'talent_reset', v_q)); end if;
   if (v_q->>'price')::bigint <> p_price then return public.hr_note_rejection('talent_use', p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'talent_reset', v_q)); end if;
@@ -785,7 +819,9 @@ begin
     if v_r is not null then return public.hr_note_rejection('talent_use', p_slot, v_r); end if;
   end if;
   foreach v_w in array v_lost loop perform public.hr_talent_keep(v_uid, p_slot, s, v_w, null, p_id, true); end loop;
-  update public.hero_talent_builds x set used = true where x.user_id = v_uid and x.slot = p_slot and x.id = p_id and not x.used;
+  -- WORN, NOT FINISHED: a build with points left keeps no free return (hr_talent_keep gives it back when the last point goes in), so its unspent points are
+  -- chosen again for nothing once at most, whatever it was: planned, outgrown or a copy
+  update public.hero_talent_builds x set used = public.hr_talent_unspent(x.build, x.hearth, (s->>'level')::int, true) = 0 and not public.hr_talent_copied(v_uid, p_slot, p_id, x.weapon, x.build, x.hearth), learned = true where x.user_id = v_uid and x.slot = p_slot and x.id = p_id;
   perform public.hr_talent_put(v_uid, p_slot, s || jsonb_build_object('weapons', (s->'weapons') || jsonb_build_object(b.weapon, b.build), 'hearth', b.hearth, 'active', p_id,
     'made', case when v_free = 'new' then (s->'made') || jsonb_build_object(b.weapon, coalesce((s->'made'->>b.weapon)::int, 0) + 1) else s->'made' end));
   -- with auto-spend on, the points it has gathered since are placed at once
@@ -936,7 +972,7 @@ begin
     'hr_talent_road_points(integer)', 'hr_talent_hearth_points(integer)', 'hr_talent_both_points(integer)', 'hr_talent_whole(jsonb)', 'hr_talent_spent(jsonb)',
     'hr_talent_hearth_spent(jsonb,integer)', 'hr_talent_build_of(text,jsonb)', 'hr_talent_hearth_of(jsonb)', 'hr_talent_problem(jsonb,jsonb,integer,jsonb,jsonb)',
     'hr_talent_follow(text,jsonb)', 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', 'hr_talent_now(uuid,integer)', 'hr_talent_put(uuid,integer,jsonb)', 'hr_talent_standing()',
-    'hr_talents_live_of(uuid,integer)', 'hr_talents_view(uuid,integer)', 'hr_talent_grown(jsonb,jsonb)', 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)',
+    'hr_talents_live_of(uuid,integer)', 'hr_talents_view(uuid,integer)', 'hr_talent_grown(jsonb,jsonb)', 'hr_talent_unspent(jsonb,jsonb,integer,boolean)', 'hr_talent_copied(uuid,integer,integer,text,jsonb,jsonb)', 'hr_talent_use_free(boolean,boolean,jsonb,jsonb,integer)', 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)',
     'hr_talent_builds_of(uuid,integer)', 'hr_talent_use_quote(uuid,integer,text,boolean)', 'hr_talent_charge(uuid,integer,uuid,text,jsonb,text)', 'hr_talent_test_read(uuid,integer,jsonb)',
     'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', 'hr_talent_auto_set(integer,text,text,uuid)', 'hr_talent_reset(integer,bigint,uuid)',
     'hr_talent_build_save(integer,integer,text,text,jsonb,jsonb,uuid)', 'hr_talent_build_use(integer,integer,bigint,uuid)', 'hr_talent_build_delete(integer,integer,uuid)', 'hr_talent_builds(integer)'] loop
@@ -986,14 +1022,14 @@ update public.hr_state_sections
 -- (c) A PICK switched in town is free; in a hunt it answers hunt_open, a new point and auto-spend do not, and the fight shown keeps its Talents
 --     (1366); a reset and a saved build in a hunt answer hunt_open.
 -- (d) AUTO-SPEND: Level 40 to 60 places every point but the Vow's; the Vow by hand is kept.
--- (e) SAVED BUILDS: three new ones free, the fourth the first free reset, the fifth the price quoted, a wrong price quote_changed, one used before free
+-- (e) SAVED BUILDS: three new ones free, the fourth the first free reset, the fifth the price quoted, a wrong price quote_changed, a finished one free to go back to, one with points left not
 --     again; the one left is kept with what was learned since; a name, a delete, the count; another pick is another saved build.
 -- (f) RESET: under 40 free and counted as none; after it the first free, then the price, and the gold is what moved.
 do $chk$
 declare
   c_u constant uuid := '000000c1-0000-4000-a000-000018100001';
   k   constant text := '000000c1-0000-4000-b000-00001810';
-  v jsonb; s jsonb; b jsonb; v_fn text; v_hand text; r1 public.hr_talent_roads%rowtype; r2 public.hr_talent_roads%rowtype; v_h jsonb; v_hunt text; v_sid uuid; v_was jsonb; v_p bigint; v_gold bigint; i int; v_ids int[] := '{}';
+  v jsonb; s jsonb; b jsonb; v_fn text; v_hand text; r1 public.hr_talent_roads%rowtype; r2 public.hr_talent_roads%rowtype; v_h jsonb; v_hunt text; v_sid uuid; v_was jsonb; v_p bigint; v_gold bigint; v_near int; i int; v_ids int[] := '{}';
 begin
   -- (a)
   for v_fn in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'hr\_talent%' loop
@@ -1138,12 +1174,23 @@ begin
   delete from public.hr_rate_counters where user_id = c_u;
   v := public.hr_talent_build_use(0, 1, 0, (k || '0072')::uuid);
   if v->>'free' is distinct from 'used' or (v->'talents'->'weapons'->v_hand->'steps'->>r2.id)::int <> 12 then raise exception 'VERIFY(e): back to the first build answered %', v - 'envelope'; end if;
+  v := public.hr_talent_build_use(0, 6, 0, (k || '0077')::uuid);
+  if v->>'error' is distinct from 'quote_changed' then raise exception 'VERIFY(e): a build with most points left was free to go back to: %', v - 'envelope'; end if;
+  -- (the same build as if finished, and near enough: free)
+  update public.hero_talent_builds set used = true where user_id = c_u and slot = 0 and id = 6;
+  select return_unspent into v_near from public.hr_talent_config where id;
+  update public.hr_talent_config set return_unspent = 100 where id;
   v := public.hr_talent_build_use(0, 6, 0, (k || '0073')::uuid);
+  update public.hr_talent_config set return_unspent = v_near where id;
+  if (select used from public.hero_talent_builds where user_id = c_u and slot = 0 and id = 6) then raise exception 'VERIFY(e): a build with points left kept its free return'; end if;
   if v->>'free' is distinct from 'used' or (v->'talents'->'weapons'->v_hand->'steps'->>r1.id)::int <> 5 or jsonb_array_length(v->'builds') <> 6 then raise exception 'VERIFY(e): the build grown since answered %', v - 'envelope'; end if;
   v := public.hr_talent_build_save(0, 6, 'Long Night', null, null, null, (k || '0074')::uuid);
   if coalesce(v->>'ok', '') <> 'true' or not (v->'builds' @> '[{"id": 6, "name": "Long Night"}]'::jsonb) then raise exception 'VERIFY(e): a name answered %', v - 'envelope'; end if;
   v := public.hr_talent_build_save(0, 6, repeat('x', 25), null, null, null, (k || '0075')::uuid);
   if v->>'error' is distinct from 'bad_name' then raise exception 'VERIFY(e): a name of 25 answered %', v - 'envelope'; end if;
+  v := jsonb_build_array(public.hr_talent_build_save(0, 6, 'Long Night', 'my own text', null, null, (k || '0091')::uuid)->'error', public.hr_talent_auto_set(0, 'my own text', null, (k || '0092')::uuid)->'error');
+  if v is distinct from '["bad_intent", "bad_intent"]'::jsonb or exists (select 1 from public.hero_talent_log l where l.user_id = c_u and l.node = 'my own text') then
+    raise exception 'VERIFY(e): a weapon type that is no weapon answered % and may stand in the journal', v; end if;
   v := public.hr_talent_build_delete(0, 6, (k || '0076')::uuid);
   if coalesce(v->>'ok', '') <> 'true' or v->'talents'->>'active' is not null or (v->'talents'->>'builds')::int <> 5 or (v->'talents'->'weapons'->v_hand->'steps'->>r1.id)::int <> 5 then
     raise exception 'VERIFY(e): a delete of the build worn answered %', v - 'envelope'; end if;

@@ -42,8 +42,9 @@ import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
-const { OUTFIT_ROWS, versionRoles } = await imp('src/data/outfits.js');
-const { OUTFITS, ROLE_OUTFIT, OUTFIT_VERSIONS, outfitSprite, hasVersion } = await imp('src/data/hunt-outfits.js');
+const { OUTFIT_ROWS, versionRoles, versionLacks } = await imp('src/data/outfits.js');
+const { OUTFITS, ROLE_OUTFIT, OUTFIT_VERSIONS, outfitSprite, hasVersion, WEAPON_OUTFIT, WEAPON_ROLE } = await imp('src/data/hunt-outfits.js');
+const { ROLE_KEYS } = await imp('src/data/hunt-roles.js');
 const { CROWN_STORE } = await imp('src/data/crown-store.js');
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
@@ -71,6 +72,13 @@ function pure() {
   const seen = [[null, 'scythe'], ['barrow_king', 'scythe'], ['hold_captain', 'scythe'], ['knight', 'scythe'], ['barrow_king', 'club'], [null, 'club']].map(([o, w]) => outfitSprite(o, 'melee_dps', w, own, vs));
   const want = [OUTFITS.witch, 'pole', OUTFITS.witch, OUTFITS.knight, 'two', OUTFITS.berserker];
   if (String(seen) !== String(want)) fails.push('WS-D a weapon with a look of its own draws ' + seen + ', want ' + want);
+  for (const [w, look] of Object.entries(WEAPON_OUTFIT)) {
+    const role = ROLE_KEYS[w] && ROLE_KEYS[w].roles[0];
+    if (WEAPON_ROLE[w] !== role) fails.push(`WS-D the ${w} plays ${role}, its look says ${WEAPON_ROLE[w]}`);
+    if (!hasVersion(look, role, w) || outfitSprite(null, role, w) !== OUTFITS[look] || !versionRoles(look).includes(role)) fails.push('WS-D the ' + w + ' hero is not its own look, ' + look);
+    if (hasVersion(look, role, null)) fails.push('WS-D ' + look + ' is offered to a hero with another weapon');
+    for (const id of LOOKS) if (!hasVersion(id, role, w) && versionRoles(id).includes(role) && !versionLacks(id).includes(w)) fails.push(`WS-D ${id} does not say it has no ${w}`);
+  }
   if (!STAFF || !MELEE || !SHOW) fails.push('WS-D the data has no staff look, Melee place look or Melee showpiece to play');
   return fails;
 }
@@ -204,13 +212,13 @@ async function checks(overrides) {
     await page.waitForTimeout(150);
     p = await pane(page);
     const short = price(SHOW) - 500;
-    if (!p.keepOff || !new RegExp('Need ' + short + ' more Crowns').test(p.crowns)) fails.push('WS-4 a short balance leaves Keep ' + JSON.stringify({ off: p.keepOff, crowns: p.crowns }));
+    if (!p.keepOff || !new RegExp('Need ' + short + ' More Crowns').test(p.crowns)) fails.push('WS-4 a short balance leaves Keep ' + JSON.stringify({ off: p.keepOff, crowns: p.crowns }));
     p = await pane(page);
     if ((p.tiles.find((x) => x.look === STAFF) || {}).word !== 'For: Staff heroes') fails.push('WS-4 a kept look this weapon cannot wear reads ' + JSON.stringify(p.tiles.find((x) => x.look === STAFF)));
     await page.click(`[data-hs-act="wd-pick"][data-look="${STAFF}"]`);
     await page.waitForTimeout(150);
     p = await pane(page);
-    if (p.keepShown || !/Kept for every hero/.test(p.text)) fails.push('WS-4 a kept look offers Keep again or does not say it is kept: ' + JSON.stringify({ keep: p.keepShown }));
+    if (p.keepShown || !/Owned by All Heroes/.test(p.text)) fails.push('WS-4 a kept look offers Keep again or does not say it is kept: ' + JSON.stringify({ keep: p.keepShown }));
     await page.click(`[data-hs-act="wd-pick"][data-look="${MELEE}"]`);
     await page.waitForTimeout(150);
     await page.click('[data-hs-win="shop"] [data-hs-act="wd-keep"]');
@@ -222,7 +230,7 @@ async function checks(overrides) {
     await push(page, s);
     await wait(page, () => true, null, 100);
     p = await pane(page);
-    if ((p.tiles.find((x) => x.look === MELEE) || {}).word !== 'Kept') fails.push('WS-4 a look the account keeps reads ' + JSON.stringify(p.tiles.find((x) => x.look === MELEE)));
+    if ((p.tiles.find((x) => x.look === MELEE) || {}).word !== 'Owned') fails.push('WS-4 a look the account keeps reads ' + JSON.stringify(p.tiles.find((x) => x.look === MELEE)));
     if (errors.length) fails.push('WS-1 console errors: ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
     return fails;
@@ -233,6 +241,7 @@ async function checks(overrides) {
 
 const MUTANTS = [
   ['the World draws a look\'s own weapon for every role (WS-D)', 'src/data/hunt-outfits.js', '  if (vs && Object.hasOwn(ROLE_OUTFIT, role)) return vs[role] || OUTFITS[ROLE_OUTFIT[role]];', '  if (vs && Object.hasOwn(ROLE_OUTFIT, role)) return vs[role] || OUTFITS[outfit];'],
+  ['a scythe hero is told a look without a scythe is its own (WS-D)', 'src/data/hunt-outfits.js', "Object.hasOwn(WEAPON_OUTFIT, weapon) ? weapon : role;", 'Object.hasOwn(WEAPON_OUTFIT, weapon) ? role : role;'],
   ['a look with no version is equippable (WS-2)', 'src/shell/windows/wardrobe.js', "    canEquip: state === 'premium' || state === 'kept',", "    canEquip: state !== 'worn' && state !== 'unknown',"],
   ['a look with no version is hidden (WS-1)', 'src/shell/windows/wardrobe.js', '  return WARDROBE_IDS.map((id) => lookFacts(id, o, role, c));', '  return WARDROBE_IDS.map((id) => lookFacts(id, o, role, c)).filter((f) => f.state !== \'no_version\');'],
   ['Take off sends the worn look again (WS-5)', 'src/shell/windows/wardrobe.js', '() => cs.saveOutfit(null)', '() => cs.saveOutfit(f.id)'],
@@ -281,6 +290,7 @@ async function pureOnAsync(text) {
     for (const [id, vs] of Object.entries(m.OUTFIT_VERSIONS)) for (const role of Object.keys(m.ROLE_OUTFIT)) {
       if (m.outfitSprite(id, role) !== (vs[role] || m.OUTFITS[m.ROLE_OUTFIT[role]])) { fails.push(`WS-D ${id} worn by a ${role} draws ${m.outfitSprite(id, role)}`); break; }
     }
+    for (const w of Object.keys(m.WEAPON_OUTFIT)) if (m.hasVersion('bellfounder', m.WEAPON_ROLE[w], w)) fails.push(`WS-D bellfounder has no ${w}, and says it has`);
     return fails;
   } finally { await rm(dir, { recursive: true, force: true }); }
 }

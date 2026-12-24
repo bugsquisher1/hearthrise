@@ -13,7 +13,7 @@ export const WORLD_BOSS = {
   loot: 'Ouro e Espólios',
   loot_none: 'Nenhum',
   supplies: 'Suprimentos',
-  supplies_full: 'Preço cheio',
+  supplies_free: 'Grátis',
   rewards: 'Recompensas',
   expire: 'Recompensas Expiram em',
   no_rewards: 'Nenhuma em eventos de teste',
@@ -34,7 +34,6 @@ export const WORLD_BOSS = {
   got_buff: 'Marca de Costas-de-musgo ativa',
   off_hunting: 'Caçada em andamento',
   off_member: 'Só o líder do grupo',
-  off_training: { one: '{list} está treinando. Pare o treino primeiro.', other: '{list} estão treinando. Pare os treinos primeiro.' },
   over: 'Evento encerrado',
   off_level: '{who} está abaixo do Nível {level}',
 };

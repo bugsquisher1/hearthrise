@@ -13,6 +13,7 @@ import { changeEmail, changePassword, maskedEmail, signOutOthers } from '../../.
 import { newIdem } from '../../../session/catch-up.js';
 import { IK } from '../../../render/iron-kit.js';
 import { prop, text } from '../../../render/paint.js';
+import { shownEmail } from '../../../render/streamer.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { dataWords, refusalWords, save } from '../account.js';
@@ -52,7 +53,7 @@ export function patchAccount(page, ctx, v) {
   const ch = page.querySelector('[data-hs-act="acc-change"]'), others = page.querySelector('[data-hs-act="acc-others"]'), mail = page.querySelector('[data-hs-act="acc-form"][data-form="mail"]');
   if (ch) { prop(ch, 'disabled', !!v.busy || !ctx.account || [...page.querySelectorAll('.si-field > input')].some((e) => !e.value)); text(ch, v.busy === 'change' ? t('setwin.saving') : t(v.form === 'mail' ? 'setwin.row_email_go' : 'setwin.row_password_go')); }
   if (others) { prop(others, 'disabled', !!v.busy || !ctx.account); text(others, v.busy === 'others' ? t('setwin.others_busy') : t('setwin.row_others_go')); }
-  if (mail && ctx.account) text(mail.closest('.si-row').querySelector('small'), maskedEmail(ctx.account.auth.email()) || '\u00a0');
+  if (mail && ctx.account) text(mail.closest('.si-row').querySelector('small'), shownEmail(maskedEmail(ctx.account.auth.email())) || '\u00a0');
   for (const e of page.querySelectorAll('.si-field > input')) prop(e, 'readOnly', !!v.busy);
 }
 

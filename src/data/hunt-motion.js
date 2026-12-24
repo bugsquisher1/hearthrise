@@ -28,6 +28,7 @@
 
 export const STANCE = Object.freeze({
   outfit_knight: Object.freeze({ guard: Object.freeze({ s: 1, e: 2, n: 2, w: 1 }) }),
+  outfit_javelin: Object.freeze({ guard: Object.freeze({ s: 1, e: 2, n: 2, w: 1 }) }),
   /* lane/archer-ns-aim 2026-12-07: east and west only (the north and south rolls never raise the bow); the arrow leaves the bow hand, 11 art px out at the shoulder */
   outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w']), muzzle: Object.freeze({ e: Object.freeze([0.35, 0.65]), w: Object.freeze([-0.35, 0.65]) }) }),
 });

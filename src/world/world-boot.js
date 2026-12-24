@@ -44,6 +44,9 @@ import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from 
 import { createSceneTurn } from './scene-turn.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
+import { createTownSeason } from './town-season.js';
+import { townHour } from './core/town-hour.js';
+import { decorOf } from '../session/live-event-sections.js';
 import { createWornSets } from './worn-sets.js';
 import { entrySetsOf } from '../data/world/atlas-sets.js';
 import { prewarmedSets, stopPrewarm } from './prewarm.js';
@@ -57,7 +60,8 @@ import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
-import { huntOf } from '../session/hunt-sections.js';
+import { noteFinds } from '../session/find-hold.js';
+import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { createWalkScene } from './walk-scene.js';
@@ -97,6 +101,8 @@ const WALK_KEYS = Object.freeze({
    keyBelongsToField). Presses: the shell's windows sit inside the stage, so the World
    acts only on a press whose target IS its canvas, never one on a window or widget. */
 const LONG_PRESS_MS = 500;
+/* made out here: a live scene outlives the pane that opened it (live-scene.js), and an arrow made in the pane keeps the whole pane, shell and all */
+const fallsOn = (doc) => () => uiIron(doc);
 const onWorld = (e) => !!(e && e.target && e.target.classList && e.target.classList.contains('world-canvas'));
 
 /** The fight as the view holds it, for a fight with no live `hunt` section (no swing beats arrive). */
@@ -267,7 +273,8 @@ export async function bootWorld(panel, opts) {
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
-  const seeThrough = createSeeThrough();
+  const seeThrough = createSeeThrough(), season = createTownSeason({ sprites: book.sprites, landed: worn.landed });
+  let opened = false;   // the first view is on screen: the season's sheet is asked for behind it (landing earlier would start the frame loop on frames that cannot show)
   const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
@@ -296,7 +303,7 @@ export async function bootWorld(panel, opts) {
   function liveState(sc) {
     const tl = character.timeline;
     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: () => uiIron(doc) });
+    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc) });
     const now = character.now();
     /* the live view's engine runs to now first (src/session/live-link.js) */
     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);
@@ -311,6 +318,7 @@ export async function bootWorld(panel, opts) {
     tl.advance(now);
     const f = scene.frame(now);
     noteHuntFrame(character, Date.now(), f.fall);   // fall-hold.js: the hero's fall plays before the town (F1, F2)
+    noteFinds(f.finds, Date.now());   // find-hold.js: the alert, the chat and the feed tell a find as it falls
     /* A unit whose sheet has not landed is asked for and drawn when it lands, never a stub box (the Tower's rooms name monsters its scene's sheets lack). */
     const units = f.units.filter((u) => {
       if (!worn.ready(u.id)) return false;   // a seat in a faction look: drawn once its worn set lands (worn-sets.js)
@@ -375,6 +383,7 @@ export async function bootWorld(panel, opts) {
     f.units = worn.keep(f.units);
     worn.ride(f.hero);
     f.units.forEach(worn.ride);
+    if (map.kind === 'town') f.hour = townHour(serverNowOf(character));   // the sky every player in town stands under (core/town-hour.js)
     if (held && map.kind === 'town') {
       Object.assign(f, hearthState(map, f, now));
       /* THE HEARTH CHEST stands on the ledge only while the server sends the Burning Tower's section (src/data/world/town/sites.js AMBIENT) */
@@ -386,6 +395,10 @@ export async function bootWorld(panel, opts) {
       /* THE FARM (town-farm.js): every planted plot's crop at the stage the server's plot data names */
       const crops = farmCropProps(farmFieldOf(character));
       if (crops.length) f.props = (f.props || []).concat(crops);
+      /* THE SEASON'S DECORATION (town-season.js): the Christmas tree by the Hearth and the snow, between its dates or while a live event has them */
+      const decor = opened ? decorOf(character) : null, tree = opened ? season.frame(map, f.hero, now, decor) : [];
+      if (tree.length) f.props = (f.props || []).concat(tree);
+      if (opened) f.snow = season.snow(now, decor);
       /* A ROUND'S FIREWORKS over Hearth Square (town-shows.js), from the server's answer */
       const round = showsView.frame(town.round(), now);
       if (round.length) f.fx = (f.fx || []).concat(round);
@@ -653,6 +666,7 @@ export async function bootWorld(panel, opts) {
     backend.setZoom(zoom.zoomOf(sc.kind));
     return { id: sc.map, cast: walkState(view(), mapOf(sc.map), Date.now()) };
   });
+  opened = true;
   stage.querySelectorAll('.world-status').forEach((el) => el.remove());
   if (needs.has(first) && sheets.ready(needs.get(first))) hunts.soon();   // the scene's own sheets go first: a town opened on its view has them behind it (view-sheets.js whole)
 

@@ -8,7 +8,7 @@
 //                    amount, Fewer and More by a lot; a bar of the hours it covers (a supply: the party's hunting day; goods: the hero's work
 //                    day), Work Duration, Skill XP with the Level it reaches, Party Hunting Supply, Shop Value (the Shop's bid), the tool, a Cost
 //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
-//                    that makes it. An order the server quotes open is never drawn short
+//                    that makes it, or Move to Storage when another hero in town holds enough. An order the server quotes open is never drawn short
 //   at another job   the order says which job the hero is at and its time left, with Stop Current Job in Start's place (Collect once due); the yes
 //                    stops it and the order stays on the board, ready to start (Tyler 2026-12-23)
 //   running          Time Remaining, Made So Far, Then (what the hero does after it), Stop (it asks first), Collect once due
@@ -31,13 +31,13 @@ import { serverNowOf } from '../../../session/hunt-sections.js';
 import { rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
 import { runIntent, sayOff } from '../../intent-words.js';
-import { shutWords, feeShort } from '../../job-words.js';
+import { shutWords, feeShort, holderOf } from '../../job-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { faceHtml, askHtml, span } from '../shop-iron/parts.js';
 import { nameOf, roleOf } from '../../../session/item-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
-import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
+import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
@@ -334,12 +334,14 @@ export function patchBoard(board, ctx, st, view, r, v) {
   /* a press past what the ingredients make (500 with 292): the order is cut to the most, and the line says so in view, not only on hover (town review) */
   const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made;
   /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
-  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut;
-  text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0] || r.face, 2) })
+  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut, lack = shortNow ? lackOf(st, r, need) : null;
+  /* another hero in town holds enough of it for a lot: who, and the press that puts it in Storage, before the press that sends this hero to make more */
+  const holder = lack ? holderOf(ctx.peers ? ctx.peers() : null, cs, { item: lack, lack: Math.max(1, (r.inputs[lack] || 1) - (st.held[lack] || 0)) }) : null;
+  text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lack || Object.keys(r.inputs || {})[0] || r.face, 2) }) + (holder ? ' ' + t('work.job_held_by', { name: holder.name, qty: whole(holder.qty) }) : '')
     : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words : '');
   attr(supEl.firstElementChild, 'title', sup && !shortNow && !cut ? sup.tip : null);
   cls(supEl, 'is-short', shortNow || cut);
-  markup(supEl.querySelector('.wk-go'), maker ? IK.btn(t(GATHER.includes(maker.trade) ? 'bench.go_gather' : 'bench.go_open', { trade: TRADES[maker.trade].name }), { act: 'wgoto', attrs: { 'data-id': maker.id } }) : '');
+  markup(supEl.querySelector('.wk-go'), holder ? IK.btn(t('work.job_fetch'), { act: 'tjob-fetch', off: !!sc.pending, attrs: { 'data-slot': holder.slot, 'data-item': holder.item } }) : maker ? IK.btn(t(GATHER.includes(maker.trade) ? 'bench.go_gather' : 'bench.go_open', { trade: TRADES[maker.trade].name }), { act: 'wgoto', attrs: { 'data-id': maker.id } }) : '');
   prop(supEl, 'hidden', !hasLine);
   /* the last job's result, on its own row */
   const last = st.list.last && st.list.last.recipe === r.id ? lastLineOf(v.job, st.list.last, st.list.rows) : '';
@@ -477,6 +479,7 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
   if (action === 'wamt-step') { view.asked = null; pick(ctx, cs, r, f, f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10), repaint); repaint(); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }
   /* Stop asks first (the coordinator's 12-23 list: "Stop ends the job without asking"); its yes ends the job, Collect needs no ask */
+  if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }
   if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; sc.msg = ''; repaint(); return true; }
   if (action === 'confirm-no' && view.ask && view.ask.kind === 'stop') { view.ask = null; repaint(); return true; }
   if ((action === 'confirm-yes' && view.ask && view.ask.kind === 'stop') || action === 'tjob-collect') {

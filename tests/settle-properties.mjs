@@ -6,7 +6,7 @@
 //   node tests/settle-properties.mjs --seed N --runs N        replay a failure, or go wider (--db-runs N for the DB tier)
 //   node tests/settle-properties.mjs --seed N --path P        jump straight to the shrunk case a red run printed
 //   node tests/settle-properties.mjs --nightly                the nightly size: ten times the runs, a seed per UTC day
-//                                                             (also chosen when GITHUB_EVENT_NAME=schedule)
+//                                                             (also chosen on any full sweep: fullSweep())
 //   node tests/settle-properties.mjs --mutate                 every planted defect must be FOUND and SHRUNK small
 //   --only=engine | --only=db                                 one tier; --verbose prints what each tier exercised
 //
@@ -64,7 +64,7 @@
 //  a red SHRINKS the case and prints `--seed S --path P` to replay it. Any cut list == one window (TICK-1, AWAY-1), a
 //  window plays only itself, a lost or retried proposal moves nothing, nothing goes negative, a replayed key moves
 //  nothing twice, the ledger conserves gold and items, and a run that exercised too little is red. A fixed seed here;
-//  the nightly (schedule) runs ten times the hunts on a seed per UTC day. KNOWN-F1 (a survivor's default settings
+//  a full sweep (mutant-gate.mjs fullSweep) runs ten times the hunts on a seed per UTC day. KNOWN-F1 (a survivor's default settings
 //  switch at a settle-dependent instant when a partner's hunt ends) is reported and pinned until fixed. --mutate: 7
 //  engine + 3 database defects, each caught and shrunk to at most 2 heroes and 2 cuts, green on the clean tree (one is
 //  a hero frozen at its window's start Level, lane/settle-window-parity's engine bug: hunt-spawn.js heroAtLevel).
@@ -73,6 +73,7 @@ import fc from 'fast-check';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { fullSweep } from '../tools/mutant-gate.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ARGV = process.argv.slice(2);
@@ -91,7 +92,7 @@ const ONLY = valOf('--only');
    hunts 11 s, plus the chain's boot). Nightly: a seed per UTC day (deterministic for that night, printed, so a red
    replays) and ten times the runs. */
 const CI_SEED = 20261118;
-const NIGHTLY = has('--nightly') || process.env.GITHUB_EVENT_NAME === 'schedule';
+const NIGHTLY = has('--nightly') || fullSweep();
 const DAY_SEED = CI_SEED + Math.floor(Date.now() / 86400000);
 const SEED = intArg('--seed') ?? (NIGHTLY ? DAY_SEED : CI_SEED);
 const ENGINE_RUNS = intArg('--runs') ?? (NIGHTLY ? 2500 : 250);
@@ -611,6 +612,7 @@ export async function dbCase(db, H, M, sc, tally) {
                     select user_id, item_id, qty n from public.player_inventory where user_id = any($1::uuid[])
                     union all select s.user_id, b.item_id, b.qty_left from public.hunt_bag b join public.hunt_sessions s on s.id = b.session_id
                      where s.user_id = any($1::uuid[])) x group by 1) y),
+        'bank', (select jsonb_object_agg(user_id || '|' || item_id, qty) from public.account_bank where user_id = any($1::uuid[])),
         'neg', (select jsonb_build_object(
                     'wallet', (select count(*) from public.account_wallet where user_id = any($1::uuid[]) and gold < 0),
                     'inv', (select count(*) from public.player_inventory where user_id = any($1::uuid[]) and qty < 0),
@@ -625,7 +627,7 @@ export async function dbCase(db, H, M, sc, tally) {
       const b1 = await books();
       for (const [k, n] of Object.entries(b1.neg)) if (Number(n)) problems.push(`DB-LEDGER ${label}: ${n} negative ${k} row(s)`);
       const rows = await ledgerSince(b0.hwm);
-      const gold = {}, items = {}, unread = new Set();
+      const gold = {}, items = {}, bank = {}, unread = new Set();
       for (const r of rows) {
         gold[r.user_id] = (gold[r.user_id] || 0) + Number(r.gold || 0);
         const m = r.meta || {};
@@ -633,6 +635,9 @@ export async function dbCase(db, H, M, sc, tally) {
            names one item on the bag or backpack side by its signed quantity (the bag home at the end: bag -n, backpack +n) */
         if (r.kind === 'combat' && r.intent === 'accrue') addTo(items, Object.fromEntries(Object.entries((m.delta && m.delta.i) || {}).map(([id, n]) => [r.user_id + '|' + id, n])));
         else if (r.kind === 'hunt' && r.intent === 'supply_own') addTo(items, Object.fromEntries(Object.entries(m.items || {}).map(([id, n]) => [r.user_id + '|' + id, n])), -1);
+        /* the food and drink a hunt's end sends on to Storage (1970-supplies-home-to-storage.sql): out of the backpack by the row's signed quantity, and
+           Storage gains as much */
+        else if (r.kind === 'bank' && r.intent === 'bank_deposit') { addTo(items, { [r.user_id + '|' + r.item_id]: Number(r.qty) }); addTo(bank, { [r.user_id + '|' + r.item_id]: -Number(r.qty) }); }
         else if (r.item_id && (m.side === 'bag' || m.side === 'inventory')) addTo(items, { [r.user_id + '|' + r.item_id]: Number(r.qty || 0) });
         else if (r.item_id || (r.qty && r.intent !== 'supply_buy')) unread.add(r.kind + ':' + r.intent + (m.side ? ':' + m.side : ''));
       }
@@ -645,6 +650,10 @@ export async function dbCase(db, H, M, sc, tally) {
       for (const u of users) {
         const moved = Number((b1.wallet || {})[u] || 0) - Number((b0.wallet || {})[u] || 0);
         if (moved !== (gold[u] || 0)) problems.push(`DB-LEDGER ${label}: the wallet of seat ${users.indexOf(u)} moved ${moved}, its ledger says ${gold[u] || 0}`);
+      }
+      for (const [k, n] of Object.entries(bank)) {
+        const got = Number((b1.bank || {})[k] || 0) - Number((b0.bank || {})[k] || 0);
+        if (got !== n) problems.push(`DB-LEDGER ${label}: Storage gained ${got} ${k.split('|')[1]}, its deposits say ${n}`);
       }
       const keys = new Set([...Object.keys(b0.items || {}), ...Object.keys(b1.items || {}), ...Object.keys(items)]);
       for (const k of keys) {
@@ -749,7 +758,7 @@ const ENGINE_MUTANTS = [
   { name: 'a certain end (a death, gold out, a rule) is stamped at the window end, not the hero\'s next swing', file: 'src/core/combat-sim.js',
     from: '    const when = (m) => (at === null ? m.hs.nextSwingAtMs : at);', to: '    const when = (m) => (at === null ? toMs : at);' },
   { name: 'the store sells past the purse (and the floor)', file: 'src/core/action-rules.js',
-    from: '  return Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
+    from: '  return hs.free === true || Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
   /* KNOWN-F1 planted back: a survivor's unset settings read the party the read handed in (an ended partner counts until the
      next settle drops it), not the party standing in the world at the boundary */
   { name: 'KNOWN-F1: the party defaults read every member the read handed in, not the party standing', file: 'src/core/combat-sim.js',

@@ -11,7 +11,7 @@
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
-import { partyPeersOf, settleTownActivity, seatsOf } from './party-intents.js';
+import { partyPeersOf, settleTownActivity, seatsOf, toldFirst } from './party-intents.js';
 import { SESSION_CONFIG } from './config.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -59,12 +59,13 @@ const EDGE_WAIT_MAX_MS = 60000;
 
 export const usable = (account, cs) => !!account && !!account.server && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot);
 
-/* One press; `peers`: the other heroes here whose state it moved (the party's), read again after it; `args`: what the verb takes beside the hero. */
-export function press(account, cs, verb, rpc, peers, before, args) {
+/* One press; `peers`: the other heroes here whose state it moved (the party's), read again after it. `onWait`: the seconds a friend told of Bold gets
+   first (party-intents.js toldFirst); `args`: what the verb takes beside the hero. */
+export function press(account, cs, verb, rpc, peers, before, onWait, args) {
   if (!usable(account, cs)) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, verb, async () => {
     if (before) await before();
-    const ans = await account.server.rpc(rpc, { p_slot: cs.slot, ...args, p_idem: globalThis.crypto.randomUUID() });
+    const ans = await toldFirst(() => account.server.rpc(rpc, { p_slot: cs.slot, ...args, p_idem: globalThis.crypto.randomUUID() }), onWait);
     const body = ans && isObj(ans.body) ? ans.body : {};
     if (!(ans && ans.ok && body.ok === true)) {
       await afterRefusal(cs, ans);
@@ -78,9 +79,9 @@ export function press(account, cs, verb, rpc, peers, before, args) {
 }
 
 /** Into his room. @returns {Promise<{ok:true}|{ok:false, error:string}>} */
-export function enterWorldBoss(account, cs) {
+export function enterWorldBoss(account, cs, onWait) {
   const peers = usable(account, cs) ? partyPeersOf(account, cs) : [];
-  return press(account, cs, 'world_boss_enter', 'hr_world_boss_enter', () => peers, async () => { for (const o of peers) await settleTownActivity(o); });
+  return press(account, cs, 'world_boss_enter', 'hr_world_boss_enter', () => peers, async () => { for (const o of peers) await settleTownActivity(o); }, onWait);
 }
 
 /** Every mark earned and not taken; the pieces go to the account's Storage. */

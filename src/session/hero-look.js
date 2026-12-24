@@ -45,9 +45,9 @@ export function heroSprite(cs) {
   return outfitSprite((chosen && chosen.worn) || (me && me.outfit), (me && me.role) || (worn && worn.id), (me && me.weapon) || (worn && worn.weapon));
 }
 
-/** A look the server names for someone's hero ({ outfit, role, colors }: hr_inspect, hr_leaderboard) as { sprite, colors, dye }, or null. `colors` null: drawn as the art is. */
+/** A look the server names for someone's hero ({ outfit, role, weapon, colors }: hr_inspect, hr_leaderboard) as { sprite, colors, dye }, or null. `colors` null: drawn as the art is. */
 export function lookNamed(l) {
   if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
   const id = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,64}$/.test(v) ? v : null), c = l.colors, dye = dyeKeyOf(c);
-  return { sprite: outfitSprite(id(l.outfit), id(l.role)), colors: dye ? { head: c.head, body: c.body, legs: c.legs, feet: c.feet } : null, dye };
+  return { sprite: outfitSprite(id(l.outfit), id(l.role), id(l.weapon)), colors: dye ? { head: c.head, body: c.body, legs: c.legs, feet: c.feet } : null, dye };
 }

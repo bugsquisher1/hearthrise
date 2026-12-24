@@ -17,6 +17,7 @@ import { actionIconHtml } from '../../widgets/bits.js';
 import { actionName } from '../../action-facts.js';
 import { conditionWords, conditionTip, openSlotIn } from '../../bar-draft.js';
 import { resetConfigureView } from '../configure-action-door.js';
+import { withPriority } from '../../bar-groups.js';
 import { dropPlan, SLOTS } from '../../prep-draft.js';
 import { slotStock } from '../../../session/hunt-sections.js';
 import { whole } from '../../../render/format.js';
@@ -115,11 +116,13 @@ function moveGhost(wrap, g, ev) {
 function endGhost(wrap) { const g = wrap && wrap.querySelector('.hpb-ghost'); if (g) g.remove(); }
 
 /* The tile under the pointer, in this grid, or null. The new interface's bar stands in groups (./loadout-bar.js, [data-grp]), and a tile moves inside
-   its own: `grp` the lifted one's, null on this grid. */
+   its own, the two ability groups counting as one: `grp` the lifted one's, null on this grid. */
+const kindOf = (grp) => (grp && grp !== 'supplies' ? 'abilities' : grp);
+const slotOf = (li) => Number(li.getAttribute('data-slot'));
 function tileAt(doc, grid, ev, grp) {
   const at = doc.elementFromPoint(ev.clientX, ev.clientY);
   const li = at && at.closest ? at.closest('.hb-slot, .ld-cell[data-slot]') : null;
-  return li && grid.contains(li) && li.getAttribute('data-grp') === grp ? Number(li.getAttribute('data-slot')) : null;
+  return li && grid.contains(li) && kindOf(li.getAttribute('data-grp')) === kindOf(grp) ? li : null;
 }
 
 /* THE DRAG: from a press on a filled tile. The document hears the pointer's moves and its release (capture, so a release over
@@ -128,7 +131,7 @@ function tileAt(doc, grid, ev, grp) {
 function startDrag(ctx, sc, repaint, ev, el) {
   const grid = el.closest('.hpb-grid, .ld-bar'), wrap = el.closest('.hpb-gridwrap, .ld-barwrap'), grp = el.getAttribute('data-grp');
   const doc = ctx.doc;
-  const g = { from: Number(el.getAttribute('data-slot')), x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, over: null, off: null };
+  const g = { from: Number(el.getAttribute('data-slot')), x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, over: null, overGrp: null, off: null };
   const d = () => sc.draft;
   const move = (e) => {
     if (e.pointerId !== g.id || !d()) return;
@@ -137,8 +140,8 @@ function startDrag(ctx, sc, repaint, ev, el) {
       g.on = true;
       moveGhost(wrap, ghostOf(wrap, doc, actionIconHtml(ctx.glyphs, d().slots[g.from].action)), e);
     } else moveGhost(wrap, wrap.querySelector('.hpb-ghost'), e);
-    const over = tileAt(doc, grid, e, grp);
-    if (over !== g.over) { g.over = over; repaint(); }
+    const at = tileAt(doc, grid, e, grp), over = at ? slotOf(at) : null, overGrp = at ? at.getAttribute('data-grp') : null;
+    if (over !== g.over || overGrp !== g.overGrp) { g.over = over; g.overGrp = overGrp; repaint(); }
     e.preventDefault();
   };
   const end = (e) => {
@@ -148,7 +151,9 @@ function startDrag(ctx, sc, repaint, ev, el) {
     if (!g.on) return;
     endGhost(wrap);
     const to = e.type === 'pointerup' ? tileAt(doc, grid, e, grp) : null;
-    const plan = d() && to !== null ? dropPlan(d().slots, g.from, to) : null;
+    /* an ability on an empty tile of either group takes the last priority (../../bar-groups.js) */
+    const last = to && kindOf(grp) === 'abilities' && to.classList.contains('is-empty');
+    const plan = !d() || !to ? null : last ? withPriority(d().slots, g.from, SLOTS) : dropPlan(d().slots, g.from, slotOf(to));
     if (plan) { d().slots = plan; sc.sorted = false; sc.cleared = false; sc.basic = false; }
     sc.swallowUntil = ctx.now() + SWALLOW_MS;
     repaint();

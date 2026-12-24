@@ -46,7 +46,7 @@ export const SHARE_TEXT = Object.freeze({
   err_code_version: 'Code from another version',
   err_code_damaged: 'Code damaged',
   err_unknown_ground: 'Unknown ground',
-  err_unknown_stance: 'Unknown risk',
+  err_unknown_stance: 'Unknown Risk',
   err_unknown_talent: 'Unknown talent',
   err_bad_build: 'Invalid build',
 
@@ -61,7 +61,7 @@ export const SHARE_TEXT = Object.freeze({
   news_031_lead: 'The Roads are open. Your heroes earn talent points, Rares drop with Traits, and your gear can be tempered and imbued.',
   news_031_talents: 'Talents: 1 point every Level from Level 2',
   news_031_traits: 'Traits: Rares drop with a Trait',
-  news_031_carry: 'Carry over: move a Trait to better gear',
+  news_031_carry: 'Trait Transfer: move a Trait to better gear',
   news_031_temper: 'Temper: in the Shop under Services, from Level 40',
   news_031_imbue: 'Imbue: your worn weapon, body armor and helmet',
   news_031_loot: 'Loot: each hero rolls its own drops',

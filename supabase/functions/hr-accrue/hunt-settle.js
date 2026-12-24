@@ -59,6 +59,7 @@ import { MONSTERS } from '../../../src/data/monsters.js';
 import { wornRoleKey } from '../../../src/data/hunt-roles.js';
 import { heroSetup } from '../../../src/core/hunt-spawn.js';
 import { charLevelFromXp } from '../../../src/core/xp.js';
+import { COMBAT_BALANCE } from '../../../src/core/combat.js';
 import { fightItems, fightRows } from '../../../src/core/combat-sim.js';
 import { memberSide, frozenOf, frozenKey } from '../../../src/core/member.js';
 import { WORLD_VERSION, SHAPE as WORLD_SHAPE } from '../../../src/core/hunt/world-state.js';
@@ -114,13 +115,22 @@ export const OWED_WINDOW_REASONS = Object.freeze(['world_shape_pending', 'mode_p
    only: nothing the browser simulates is spent or credited (CLAUDE.md §1, §6). */
 /* The look-ahead is ONE data constant the browser reads too (src/data/hunt-tuning.js liveSeeds). */
 export const LIVE_SEEDS = HUNT_TUNING.liveSeeds;
-/** The next LIVE_SEEDS combat-swing seeds from world swing `from` (domain 's' only, never 'r'). */
-export function liveSeeds(inst, from) {
+/** The next LIVE_SEEDS combat-swing seeds from world swing `from` (domain 's' only, never 'r'), or `past` more: the swings gone by since. */
+export function liveSeeds(inst, from, past = 0) {
   const seed = seederFor(String(inst.secret || ''), String(inst.id));
   const list = [];
-  for (let i = 0; i < LIVE_SEEDS; i++) list.push(seed('s', from + i));
+  for (let i = 0; i < LIVE_SEEDS + past; i++) list.push(seed('s', from + i));
   return { domain: 's', from, list };
 }
+/* A CHECK OLDER THAN NOW HANDS OUT THE SEEDS OF THE SWINGS SINCE (2026-12-23): a run the worker's room cut short, or the hunt's last save. Its
+   sixteen seeds counted from the check's own swing, so the page got ones it had already played and its view stood still. They end where any
+   check's end, 16 past the first swing boundary at or after now: inside the seed horizon every lever counts from (1052-settle-flush.sql,
+   now + 2 s + 32 s). Past the swings a browser remembers (live-engine.js KEEP_HASHES) a check judges nothing, so none are added. */
+const CHECK_PAST_MAX = 64;
+const swingsPast = (atMs, nowMs) => {
+  const n = Math.ceil((nowMs - atMs) / COMBAT_BALANCE.tickMs);
+  return n > 0 && n <= CHECK_PAST_MAX ? n : 0;
+};
 /* WHAT A START POINT READ NOW FREEZES of `inst`: its world and the frozen row of any member (member.js frozenOf) at the instance's next
    boundary. ONE home for huntLive's peers and huntPeerKeys. `members`: the instance's, whose plan says whether the fight plays the Danger
    scale (combat-sim.js fightItems). */
@@ -181,11 +191,24 @@ export function huntPeerKeys(inst, members) {
 }
 
 /** THE RECONCILE KEY of a commit (hunt_check): the world it stored (its swing and hash), its clock, the next combat seeds from that
-    world and, when given, the peers' keys at the window's start (huntPeerKeys). */
-export function huntCheckOf(inst, out, peers) {
+    world and, when given, the peers' keys at the window's start (huntPeerKeys). `nowMs`: the instant answered (swingsPast). */
+export function huntCheckOf(inst, out, peers, nowMs) {
   return { world_swing: out.worldSwingTo, settled_to_ms: out.settledTo, world_hash: worldHash(out.world),
     /* the next combat seeds from the stored world: a matching prediction runs on with them */
-    seeds: liveSeeds(inst, out.worldSwingTo), ...(peers ? { peers } : {}) };
+    seeds: liveSeeds(inst, out.worldSwingTo, swingsPast(out.settledTo, nowMs)), ...(peers ? { peers } : {}) };
+}
+
+/* THE HUNT'S LAST SAVE, as a check (2026-12-23): what a page's poll gets from a worker with no room to run the fight. The browser still holds
+   that swing's world, so it judges its own play up to the save and plays on; nothing is simulated, said or saved about the time since, and the
+   next poll or the tick settles it. Null when the browser cannot be told so: a pending leave or change (the poll saves), or a save older than it
+   remembers. An ask that saw the hunt's end is no confirm (index.ts), so it is never answered this way. */
+function savedCheck(o, plan, peers) {
+  const { inst } = plan;
+  const at = Number(inst.next_swing_at_ms);
+  if (o.confirm !== true || plan.pending || !swingsPast(at, plan.endMs)) return null;
+  const from = Math.max(0, Math.floor(Number(inst.world_swing) || 0));
+  return { world_swing: from, settled_to_ms: Number(inst.settled_to_ms), world_hash: worldHash(inst.world),
+    seeds: liveSeeds(inst, from, swingsPast(at, plan.endMs)), ...(peers ? { peers } : {}) };
 }
 
 /* The monster kinds a peer's rolls are frozen against: every kind the ground's pockets field, a boss's wave (`adds`) among them (on the
@@ -240,12 +263,16 @@ export const savesNow = (ev, kindOf) => !!ev && (SAVE_NOW_EVENTS.includes(ev.typ
 const kindIn = (out) => (u) => ((out.units && out.units[u]) || [])[0];
 /** What a 'look' saves on, and nothing else: a hunt's end or a boss killed. Pure. */
 export const lookDue = (out) => endsIn(out) || (out.events || []).some((e) => !!e && bossKill(e, kindIn(out)));
+/* A run its worker's room stopped before the instant asked about (HUNT_RUN_CUT_MS), far enough on to be worth a save: what it played is saved
+   like any cut window's. Thrown away, the next ask played the same minute again: 30 open pages on one engine spent over a third of its time so
+   (2026-12-23). Under the floor it answers its check and saves nothing. */
+const ranShort = (plan, out) => out.accrued === true && out.settledTo < plan.toMs && out.settledTo - plan.fromMs >= HUNT_SETTLE_MIN_MS;
 /** Why an unsaved confirm must save now (a reason), or null: it may answer the check alone. Pure. */
 export function flushDue(plan, out) {
   if (plan.pending) return 'pending';
   if (plan.toMs < plan.endMs) return 'cut';
   if (plan.endMs - plan.fromMs >= HUNT_FLUSH_MS) return 'flush';
-  return dueIn(out);
+  return dueIn(out) || (ranShort(plan, out) ? 'cut' : null);
 }
 /* What in a window must save at once, whenever it ends (a reason), or null. */
 function dueIn(out) {
@@ -264,7 +291,7 @@ function dueIn(out) {
 }
 /* The unsaved confirm's answer: the check and the clock, and the caller's SAVED character (none when it holds that version whole). */
 async function confirmed(o, plan, out, peers) {
-  return confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers));
+  return confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers, plan.endMs));
 }
 async function confirmedAs(o, plan, check) {
   const held = Number.isSafeInteger(o.have) && o.have === plan.version;
@@ -531,7 +558,7 @@ export function huntSessionFromRead(h, instanceId) {
 const refusal = (status, error, extra) => ({ status, body: { ok: false, error, ...(extra || {}) } });
 
 /** The hero a member input plays as (hunt-spawn.js heroSetup), the settle's and the talent build test's (./talent-test.js): null with no role. */
-export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether,
+export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether, fallTogether: m._fallTogether,
   wornTraits: m._wornTraits, wornSignature: m._wornSignature, wornImbues: m._wornImbues, readAtMs: m._readAtMs,
   roads: m._roads, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
 
@@ -735,11 +762,15 @@ async function settlePlan(o, mode, budget, plan) {
        budget answers the refusal it would have escaped. Nothing is written; the next fire tries the instance again. */
     if (degraded > 0 && budgetSpent(budget)) return pending;
     /* the worker filled while this settle read its hunt (another call's run): the tick's is deferred, tick.js frees its lease */
-    if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
-    /* and a page's poll is told its hero's version and no more: its next poll, or the tick, saves the hunt. The page reads the character itself
-       when that version is newer than its own (character-session.js _helloOnce) and drops one sent here, which was the largest share of the
-       database's time with 140 hunts open (2026-12-23). A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
-    if (o.poll === true && !degraded && workerFull(budget)) {
+    if (mode === 'tick' && !degraded && !ahead && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
+    /* and a page's poll plays on from its hunt's last save (savedCheck): its next poll, or the tick, saves the hunt. Where that says nothing it
+       is told its hero's version and no more: the page reads the character itself when that version is newer than its own
+       (character-session.js _helloOnce) and drops one sent here, which was the largest share of the database's time with 140 hunts open
+       (2026-12-23). A verb's own settle still runs (THE WHOLE WORKER'S CPU). A look-ahead that filled the worker itself has its run in hand
+       (`ahead`): it is saved, not thrown away for want of room to run it again. */
+    if (o.poll === true && !degraded && !ahead && workerFull(budget)) {
+      const check = savedCheck(o, plan, peers);
+      if (check) return await confirmedAs(o, plan, check);
       return { outcome: 'nothing', reason: 'cpu_worker', status: 200,
         body: { ok: true, settled: false, reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };
     }
@@ -803,7 +834,7 @@ async function settlePlan(o, mode, budget, plan) {
     if (res && res.ok === true) {
       if (res.stage !== 'replayed' && p.out.faults) noteFaults(plan.inst, p.out.faults);
       return paidAnswer(o, res, { projected, degraded, behindMs: Math.max(0, plan.endMs - p.out.settledTo), nowMs: plan.nowMs, fromMs, toMs: p.out.settledTo,
-        ...shownOf(o, p.out), check: o.live === true ? huntCheckOf(plan.inst, p.out, peers) : null });
+        ...shownOf(o, p.out), check: o.live === true ? huntCheckOf(plan.inst, p.out, peers, plan.endMs) : null });
     }
     const err = String((res && res.error) || 'apply_failed');
     if (HUNT_DEGRADABLE.includes(err) && degraded < HUNT_MAX_DEGRADE) {
@@ -860,18 +891,23 @@ function paidAnswer(o, res, a) {
    swing the look-ahead stopped at, at most a poll behind the ask: inside LOOK_SLACK_MS it is caught up (the next poll's look-ahead starts
    there; settings and bag verbs allow 20 s), past it the caller's catch-up takes the rest like any other. */
 export const LOOK_SLACK_MS = 20000;
+/* the save's own check, its seeds ending where a check's at `nowMs` end (the row holds LOOK_SLACK_MS more of them) */
+function endCheck(end, nowMs) {
+  const n = LIVE_SEEDS + swingsPast(Number(end.settled_to_ms), nowMs);
+  return { ...end, seeds: { ...end.seeds, list: end.seeds.list.slice(0, n) } };
+}
 async function lookAnswer(o, k) {
   const nowMs = Number(k.now_ms);
   if (k.look === 'check') return confirmedAs(o, { version: Number(k.version), nowMs, envOf: envReader(o) }, checkFrom(k.light, nowMs));
   const a = JSON.parse(k.answer);
   const behindMs = Math.max(0, nowMs - a.toMs);
-  return paidAnswer(o, k.res, { ...a, projected: true, nowMs, behindMs: behindMs > LOOK_SLACK_MS ? behindMs : 0, check: k.light.end });
+  return paidAnswer(o, k.res, { ...a, projected: true, nowMs, behindMs: behindMs > LOOK_SLACK_MS ? behindMs : 0, check: endCheck(k.light.end, nowMs) });
 }
 /* The run: { answer } (the check, kept for the next asks), { p } (something in it is due by now: the caller saves it), or null (this ask is
    not one a look-ahead serves, or its run answers nothing a stored row could: settle as before). */
 async function lookAhead(o, plan, budget, peers) {
   const saveAt = Math.min(plan.fromMs + HUNT_FLUSH_MS, plan.stopMs);
-  if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan.toMs === plan.endMs && plan.endMs < saveAt)) return null;
+  if (plan.pending || plan.look || !(plan.toMs === plan.endMs && plan.endMs < saveAt)) return null;
   if (workerFull(budget)) return null;
   const notes = lookNotes(savesNow, plan.endMs);
   let p = null;
@@ -885,12 +921,12 @@ async function lookAhead(o, plan, budget, peers) {
   /* a display fault, or something due that the notes did not date: not kept */
   if (!p.out.accrued || p.out.faults || (dueIn(p.out) !== null && !notes.due())) return null;
   const last = notes.steps[notes.steps.length - 1];
-  if (!last || last[0] < plan.endMs) return notes.due() ? { p } : null;
+  if (!last || last[0] < plan.endMs) return notes.due() || ranShort(plan, p.out) ? { p } : null;
   /* A RUN CUT AT THE ROOM ITS WORKER HAD LEFT (2026-12-23) is kept like any other, for the shorter time it reaches: its save lands then. With
      16 pages on one engine two of three checks met a worker past its first run, and each replayed the fight from its last save on a read of its
      own. One that ends before the next check is not worth a save of its own: it answers this ask and the next looks ahead again. */
   const keep = notes.due() || p.out.settledTo >= saveAt || last[0] - plan.endMs >= LOOK_SLACK_MS;
-  const light = lightOf(plan.inst, notes.steps, huntCheckOf(plan.inst, p.out, peers), peers);
+  const light = lightOf(plan.inst, notes.steps, huntCheckOf(plan.inst, p.out, peers, p.out.settledTo + LOOK_SLACK_MS), peers);
   if (!light) return null;
   const answer = JSON.stringify({ ...shownOf(o, p.out), fromMs: plan.fromMs, toMs: p.out.settledTo });
   if (keep) try {
@@ -1105,6 +1141,8 @@ export function memberInput(m, inst, perks) {
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line (hr_hunt_instance_read `leave_together`,
        one value a party). A read without it (an older server) is off. */
     _leaveTogether: m.leave_together === true,
+    /* ...and its answer for a death or a full bag (1913-party-fall-together.sql); a server without the key sends nobody home for one */
+    _fallTogether: m.fall_together === true,
     /* A LIVE EVENT (2027-03-22-live-events.sql hr_live_xp_windows, through hr_hunt_instance_read `live_xp`): this member's own Level XP
        windows [[fromMs, toMs, pm], ...] over the span, already switched per account, summed and capped by the server; none, null. */
     liveXp: Array.isArray(m.live_xp) && m.live_xp.length ? m.live_xp : null,
@@ -1143,14 +1181,20 @@ const wholeOr0 = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
     afresh for every proposal, so a degraded retry rolls from the window's start again. Never a client value: the read is the server's. */
 export function traitDropsOf(inst, members) {
   if (!inst || inst.trait_drops !== true) return null;
-  const luckPm = {}, pity = {};
+  const luckPm = {}, pity = {}, seen = {}, accounts = {};
   for (const m of members) {
     const d = m._drops || {};
+    /* WHAT THE ACCOUNT FOUND ON THIS GROUND LATELY (2320-rare-rounds.sql hr_rare_seen_of), one object for all its heroes here: a find by one
+       is seen by the next. A server without the file sends none, and the roll is as it was */
+    if (d.seen && typeof d.seen === 'object') {
+      const who = m.key.slice(0, m.key.lastIndexOf(':'));
+      seen[m.key] = accounts[who] || (accounts[who] = { n: wholeOr0(d.seen.n), last: Array.isArray(d.seen.last) ? d.seen.last.filter((x) => typeof x === 'string') : [] });
+    }
     luckPm[m.key] = wholeOr0(d.luck_pm);
     const p = d.pity && typeof d.pity === 'object' ? d.pity : {};
     pity[m.key] = Object.fromEntries(RARITIES.map((r) => [r, wholeOr0(p[r])]));
   }
-  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)) };
+  return { luckPm, pity, ...(Object.keys(seen).length ? { seen } : {}), found: [], start: JSON.parse(JSON.stringify(pity)) };
 }
 
 /** ONE MEMBER'S `traits` FOR THE COMMIT (hr_trait_pieces_land re-proves every field): the pieces its kills made, in the server's words, and

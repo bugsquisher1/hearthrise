@@ -13,15 +13,15 @@ export const REPORT_TEXT = Object.freeze({
   risk_head: 'Survival Analysis',
   word_safe: 'Safe',
   word_close: 'Close',
-  word_near: 'Near death',
+  word_near: 'Near Death',
   /* the house's own voice for a blow (src/hunt-view/death-explain.js: "came from a Rat", "from Barn Spider's Venom Spray") */
-  low: 'Lowest health {pct}% ({monster})',
-  low_spell: 'Lowest health {pct}% ({monster}, {blow})',
+  low: 'Lowest Health: {pct}% ({monster})',
+  low_spell: 'Lowest Health: {pct}% ({monster}, {blow})',
   low_none: 'No damage taken',
   /* ...on a party's card the lowest health is the viewed hero's own, named (qa-late-1211 d: "Lowest health 44%" stood beside the party's
      "Fell back 12+ times (last Wren at 28%)" with no scope word); {name} the hero */
-  low_who: "{name}'s lowest health {pct}% ({monster})",
-  low_spell_who: "{name}'s lowest health {pct}% ({monster}, {blow})",
+  low_who: "{name}'s Lowest Health: {pct}% ({monster})",
+  low_spell_who: "{name}'s Lowest Health: {pct}% ({monster}, {blow})",
   low_none_who: '{name} took no damage',
   close: { one: '{n} close call under 25% health', other: '{n} close calls under 25% health' },
   /* never "No close calls" under a "Close" word (audit 2026-11-29 R-18): the word reads the lowest health, this line the 25% mark */
@@ -62,24 +62,24 @@ export const REPORT_TEXT = Object.freeze({
   fell_many_more_party: 'The party retreated {count}+ times, last when {monster} took {name} to {pct}% health',
   fell_many_more_died_party: 'The party retreated {count}+ times, last when {monster} killed {name}',
   fell_hero: 'Hero',
-  fell_monster: 'unknown',
+  fell_monster: 'an unknown creature',
   /* THE EARNED LINE (src/shell/hunt-report.js earnedLine): the server's gold an hour and store supplies an hour, beside the Hunts window's estimate */
   /* coins and loot, so it never reads as a second Balance an hour beside the card's (audit 2026-11-29 R-18) */
   /* STORE supplies: the gold the hunt paid the store; carried food and drink cost none, so a hunt fed from the bag reads 0 here and its counts stand in
      Supplies used (QA pass 15: "Supplies/hr at Depth 1: 0" beside 3 Shrimp eaten). The analyzer's rows say it the same way (hud.js an_supplies_*). */
-  earned: 'Supplies bought per hour: {supplies}',
-  earned_only: 'Coins and loot per hour: {gold}',
+  earned: 'Supplies Purchased per Hour: {supplies}',
+  earned_only: 'Gold and Loot per Hour: {gold}',
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
-  ledger_heal: 'Healing: {list}',
+  ledger_heal: 'Healing Done: {list}',
   /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */
-  ledger_heal_party: 'Party healing: {list}',
-  ledger_took: 'Damage taken: {list}',
+  ledger_heal_party: 'Party Healing Done: {list}',
+  ledger_took: 'Damage Taken: {list}',
   /* in a party: why two heroes of one hunt earn two amounts */
   ledger_xp: 'Each hero\'s Level XP for a kill depends on their own Level',
   ledger_part: '{what} {pct}%',
-  ledger_seat: 'Seat {n}',
-  ledger_sup: 'Supplies bought per hour at Depth {depth}: {gold}',
+  ledger_seat: 'Hero {n}',
+  ledger_sup: 'Supplies Purchased per Hour at Depth {depth}: {gold}',
   ledger_attack: '{attack}: Landed {landed}, Countered {countered}',
 
   /* THE RULES BLOCK */

@@ -66,7 +66,7 @@ async function load(base) {
   return {
     T: await u('src/hunt-view/timeline.js'),
     P: await u('src/hunt-view/pulls.js'),
-    RM: await u('src/world/core/reap-marks.js'),
+    RM: await u('src/render/reap-marks.js'),
     FX: await u('src/hunt-view/scene-fx.js'),
     C: await u('src/session/character-session.js'),
     H: await u('src/session/hunt-sections.js'),
@@ -430,12 +430,12 @@ async function rules(M) {
     ok('LOG-6', group && group.text === 'Turncoat is casting Smoke Pot on the whole party.', 'a group spell reads ' + JSON.stringify(group));
     ok('LOG-6', hit && hit.text === 'Barn Spider hits Tyler for 30 with Venom Spray.', 'a spell\'s hit reads ' + JSON.stringify(hit));
     ok('LOG-6', M.CT.LOG_TYPES.find((r) => r.id === 'status').events.includes('spell'), 'the Effects filter must read a spell');
-    // LOG-7 (lane/d-area-playtest): the skill level that unlocks an area move says so, or nobody finds Turning Blow. Two moves may unlock at one level, so the line lists them all.
-    /* (Turning Blow's unlock read off its row: Melee 5 since the designer's ruling 29 section 7 item 10) */
+    // LOG-7 (lane/d-area-playtest): the skill level that unlocks an area move says so, or nobody finds Sweeping Blow. Two moves may unlock at one level, so the line lists them all.
+    /* (Sweeping Blow's unlock read off its row: Melee 5 since the designer's ruling 29 section 7 item 10) */
     const tcAt = (await import('../src/data/abilities.js')).ABILITIES.turning_cut.unlock;
     const cut = M.L.lineOf({ key: 'l1', type: 'level', atMs: 1, u: 1, skill: 'melee', level: tcAt }, n);
     const plain = M.L.lineOf({ key: 'l2', type: 'level', atMs: 1, u: 1, skill: 'melee', level: 11 }, n);
-    ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Turning Blow(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
+    ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Sweeping Blow(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
     // LOG-8 (lane/d-area-playtest): the Hunts page names a caster's area spells before the hunt, so the tier wall is seen from town.
     const { residentsOf } = await import('../src/shell/hunt-ground-facts.js');
     /* (the ground's own rows: on the Sewer the slime winds up a Heavy Blow and the Sewer Kobold casts nothing, played 2026-12-22) */
@@ -538,7 +538,7 @@ async function rules(M) {
       }
     };
     look(join(M.base, 'src'));
-    const readouts = ['src/hunt-view/scene-read.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/iron-target.js', 'src/shell/widgets/party-panel.js'];   // iron-target: whom the hero has turned to, the target frame under ?ui=iron
+    const readouts = ['src/hunt-view/scene-read.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/iron-effects.js', 'src/shell/widgets/iron-target.js', 'src/shell/widgets/party-panel.js'];   // iron-effects: a shield's points left, on its icon; iron-target: whom the hero has turned to, the target frame under ?ui=iron
     ok('HUD-3', readers.sort().join() === readouts.join(), 'what plays between saves is read by ' + readers.join(', ') + ' (only the readouts may)');
     const own = readFileSync(join(M.base, 'src/shell/hud-predict.js'), 'utf8');
     ok('HUD-3', !/\b(rpc|accrue|edgeIntent)\(|intents\.js/.test(own), 'the prediction module asks the server something');
@@ -604,7 +604,7 @@ async function rules(M) {
 }
 
 const MUTANTS = [
-  ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = REAP_LOOK.slideMs;', ''],
+  ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
   ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = cur.pull ? k * k * (3 - 2 * k) : k;', 'f = k;'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
@@ -622,7 +622,7 @@ const MUTANTS = [
   ['a client clock that stood is eased in like skew (TL-7)', 'src/hunt-view/timeline.js', '    if (offset !== null && m <= offset - CLOCK_STOOD_MS) offset = null;', ''],
   ['the clock offset jumps to each batch', 'src/hunt-view/timeline.js', 'offset = offset === null ? m : offset + (m - offset) * cfg.skew;', 'offset = m;'],
   ['a new envelope clears the timeline', 'src/session/character-session.js', '  _play(body, asked) {\n', '  _play(body, asked) {\n    this.timeline = createTimeline();\n'],
-  ['a gap invents motion', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / roll);', 'const f = (t - cur.atMs) / roll;'],
+  ['a gap invents motion', 'src/hunt-view/timeline.js', 'const k = Math.min(1, (t - cur.atMs) / roll), f', 'const k = (t - cur.atMs) / roll, f'],
   ['a pose teleports', 'src/hunt-view/timeline.js', 'const at = last ? Math.max(pose.at_ms, last.atMs + cfg.tileMs) : pose.at_ms;', 'if (a) a.length = 0;\n      const at = pose.at_ms;'],
   ['the timeline lands in the record', 'src/session/envelope.js', '!TIMELINE_KEYS.includes(k) && ', ''],
   ['the analyzer is merged, not replaced', 'src/session/hunt-sections.js', "  const a = section(cs, 'hunt_analyzer');\n", "  const a = section(cs, 'hunt_analyzer') || globalThis.__lastA;\n  globalThis.__lastA = a;\n"],
@@ -630,7 +630,7 @@ const MUTANTS = [
   ['gold counts unsold loot at its shop price (SEC-1, Brannoc 10-22)', 'src/session/hunt-sections.js', 'gold: num(v.coins),', 'gold: num(v.gold),'],
   ['the hunt bag reads what was loaded, not what is left (SEC-4)', 'src/session/hunt-sections.js', 'int(l.left) !== null && l.left > 0 ? { id: l.item, qty: l.left }', 'int(l.loaded) !== null && l.loaded > 0 ? { id: l.item, qty: l.loaded }'],
   ['a training row reads Level XP', 'src/session/hunt-sections.js', "Object.entries(m).filter(([k]) => k !== 'level')", 'Object.entries(m)'],
-  ['the session clock runs from each answer (SEC-3, live v0.2.23)', 'src/session/hunt-sections.js', 'return a.sessionMs + Math.max(0, serverNowMs - a.settledMs);', 'return a.sessionMs;'],
+  ['the session clock runs from each answer (SEC-3, live v0.2.23)', 'src/session/hunt-clock.js', 'return a.sessionMs + Math.max(0, serverNowMs - a.settledMs);', 'return a.sessionMs;'],
   ['a role read off the outfit', 'src/session/hunt-sections.js', 'role: roleForWeapon(str(m.weapon), str(m.role_pick)),', "role: roleForWeapon(str(m.weapon) || (m.outfit ? 'shield' : null), str(m.role_pick)),"],
   ['the bleed badge defaults on for monsters', 'src/data/combat-text.js', "label: 'Bleed stack count', on: on(false, true)", "label: 'Bleed stack count', on: on(true, true)"],
   ['a forged toggle passes', 'src/session/residue.js', "for (const k of ['regular', 'boss']) if (typeof r[k] === 'boolean') e[k] = r[k];", 'Object.assign(e, r);'],

@@ -103,7 +103,7 @@ const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [], s
 const EVIDENCE = [];
 async function door(db, which, o = {}) {
   const windowMs = o.windowMs || 90000, windows = o.windows || 4;
-  const run = await prepare({ heroes: 4, windows, windowMs, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: 4, windows, windowMs, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
     edgeRoot: o.edgeRoot, beforeEnter: fixture(o) });
   await run.warm();
   for (let w = 2; w <= windows + 1; w++) await run.step(w);
@@ -162,16 +162,16 @@ async function bothPaths(boot, o = {}) {
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed], ['Off', off]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     const a = await stored(closed.db), b = await stored(viewed.db), z = await stored(off.db);
     const burned = a.hunts.reduce((n, h) => n + Number(h.units), 0);
-    EVIDENCE.push('FS-2 Keep full burned ' + burned + ' Remains over ' + a.hunts.length + ' hunts; fires ' + a.fires.map((f) => f.h).join('/') + ' mpts from ' + STEP_MPTS + '; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER') + '; Off fires ' + z.fires.map((f) => f.h).join('/'));
+    EVIDENCE.push('FS-2 Keep Full burned ' + burned + ' Remains over ' + a.hunts.length + ' hunts; fires ' + a.fires.map((f) => f.h).join('/') + ' mpts from ' + STEP_MPTS + '; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER') + '; Off fires ' + z.fires.map((f) => f.h).join('/'));
     if (canon(a) !== canon(b)) problems.push('FS-2 the doors stored different fires:\n      closed ' + canon(a).slice(0, 400) + '\n      viewed ' + canon(b).slice(0, 400));
-    if (!(burned > 0) || a.hunts.length !== 4) problems.push('FS-2 CONTROL: Keep full burned ' + burned + ' Remains over ' + a.hunts.length + ' frozen hunts');
+    if (!(burned > 0) || a.hunts.length !== 4) problems.push('FS-2 CONTROL: Keep Full burned ' + burned + ' Remains over ' + a.hunts.length + ' frozen hunts');
     const room = Number(await one(closed.db, 'select public.hr_flame_room_mpts(1)'));
     if (a.fires.some((f) => Number(f.h) > room)) problems.push('FS-2 a fire stands over its room ' + room + ': ' + canon(a.fires));
     /* the gross is the net plus the burn: the same hunt on Off holds exactly the burned Remains more */
     for (const h of a.hunts) {
       const net = bagOf(a.bags, h.seat), gross = bagOf(z.bags, h.seat);
       for (const item of FUEL) {
-        if ((gross[item] || 0) !== (net[item] || 0) + (h.burned[item] || 0)) { problems.push('FS-2 seat ' + h.seat + ' ' + item + ': Off holds ' + (gross[item] || 0) + ', Keep full ' + (net[item] || 0) + ' and burned ' + (h.burned[item] || 0)); break; }
+        if ((gross[item] || 0) !== (net[item] || 0) + (h.burned[item] || 0)) { problems.push('FS-2 seat ' + h.seat + ' ' + item + ': Off holds ' + (gross[item] || 0) + ', Keep Full ' + (net[item] || 0) + ' and burned ' + (h.burned[item] || 0)); break; }
       }
       const named = a.journal.filter((j) => j.seat === h.seat).reduce((m, j) => { for (const [k, v] of Object.entries(j.burned)) m[k] = (m[k] || 0) + Number(v); return m; }, {});
       if (canon(Object.fromEntries(Object.entries(named).sort())) !== canon(Object.fromEntries(Object.entries(h.burned).map(([k, v]) => [k, Number(v)]).sort()))) problems.push('FS-2 seat ' + h.seat + '\'s journal names ' + canon(named) + ', its hunt burned ' + canon(h.burned));
@@ -191,7 +191,7 @@ async function bothPaths(boot, o = {}) {
     for (const m of (read && read.members) || []) if (!m.drops || m.drops.luck_pm !== want) { problems.push('FS-2 the read hands luck ' + canon(m.drops) + ', the hunt froze ' + want); break; }
     if (a.hunts.some((h) => h.luck_pm !== want) || a.fires.every((f) => Number(f.h) === STEP_MPTS) || !(want > 0)) problems.push('FS-2 the frozen luck is not the start fire\'s (' + want + '): ' + canon(a.hunts.map((h) => h.luck_pm)));
     /* CONTROL: some fire ends at other luck than it froze, or a read of the fire as it is now hands the frozen number and nothing above sees it
-       (one is enough: the read above flags any member whose luck is not the frozen one. Every one was asked while Keep full burned the Bones;
+       (one is enough: the read above flags any member whose luck is not the frozen one. Every one was asked while Keep Full burned the Bones;
        the trades keep them now (lane/sig-flame), the fires move less and two of four end inside their start step) */
     for (const [name, r, s] of [['browser closed', closed, a], ['hunt viewed', viewed, b]]) {
       const now = [];
@@ -220,7 +220,7 @@ async function sellRest(boot) {
   const z = { ...(await stored(kept.db)), sold: await sold(kept.db) };
   if (canon(a) !== canon(b)) problems.push('FS-7 the doors stored different sales:\n      closed ' + canon(a).slice(0, 400) + '\n      viewed ' + canon(b).slice(0, 400));
   const units = a.sold.reduce((n, s) => n + Number(s.lq), 0);
-  EVIDENCE.push('FS-7 Sell the rest sold ' + units + ' Remains for ' + a.sold.map((s) => s.g).join('/') + ' gold; burned ' + a.hunts.map((h) => h.units).join('/') + '; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER'));
+  EVIDENCE.push('FS-7 Sell the Rest sold ' + units + ' Remains for ' + a.sold.map((s) => s.g).join('/') + ' gold; burned ' + a.hunts.map((h) => h.units).join('/') + '; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER'));
   if (!(units > 0) || a.sold.length !== 4) problems.push('FS-7 CONTROL: sell_rest sold ' + units + ' Remains over ' + a.sold.length + ' hunts');
   if (z.sold.some((s) => Number(s.g) !== 0 || Number(s.lg) !== 0 || Object.keys(s.sold).length)) problems.push('FS-7 without sell_rest something sold: ' + canon(z.sold).slice(0, 300));
   const units0 = (await closed.db.query('select item_id, unit::text as u from public.hr_hunt_vendor_value where item_id = any ($1::text[])', [AUTO_FUEL])).rows;
@@ -259,8 +259,9 @@ async function sellGoldOut(boot) {
     const ex = H.makeExec(db);
     const commit = (p) => M.HS.commitHuntSettle(ex, { ...p.commit, project: null });
     let seen = null;
-    /* the pinned dice give one window that ends gold_out on a claim: 16 gold with wheat (14, 15, 17 run out before the wheat drops) */
-    for (const start of [14, 15, 16, 17, 20, 24, 30, 40, 60]) {
+    /* the pinned dice must give one window that ends gold_out on a claim. Which purse does moves with every change to the fights, so each
+       whole purse up to 60 is tried, 16 (v0.3.43's) first */
+    for (const start of [16, ...Array.from({ length: 58 }, (_, i) => i + 3)]) {
       seen = await H.inTx(db, async () => {
         await db.query('insert into public.hr_flame_fuel (item_id, band) values ($1, 70) on conflict (item_id) do nothing', [SALE_ITEM]);
         await db.query('update public.hr_hunt_vendor_value set unit = $2 where item_id = $1', [SALE_ITEM, SALE_BID]);

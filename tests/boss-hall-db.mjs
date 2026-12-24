@@ -7,7 +7,7 @@
 //   node tests/boss-hall-db.mjs            the guard
 //   node tests/boss-hall-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1130-hall-every-seat-here.sql supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1130-hall-every-seat-here.sql supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql supabase/migrations/1912-party-told-before-bold.sql
 //
 //   (lane/c-krell-daily, 2027-04-24-hall-key-any-seat.sql and 2027-04-25-boss-daily.sql)
 //   HD-SEAT    ANY SEAT'S KEY OPENS IT: with the leader holding none, the leader's press takes the MEMBER's key, exactly one, journalled in the
@@ -48,6 +48,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BOSS, NAMED, ADD, ROOM, FROM, KEY, PRIZE, ROWS, hallGround, hallSource } from './boss-hall-fixture.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { pressTold } from './_told-party.mjs';
 import { BOSS_CALLS } from '../src/data/boss-calls.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -342,7 +343,10 @@ async function bothDoors(door, boot, restore) {
     if (lone) await hero(db, M, uids[0], { level: job.level, name: 'Lone' + job.uids[0] + 'h', keys: 1 });
     const lx0 = await q(db, 'select user_id, level_xp from public.player_state where user_id = any($1::uuid[]) and slot = 0 order by user_id', [uids]);
     await pickRisk(db, uids[0], job.risk);
-    const made = await enter(db, uids[0]);
+    /* TOLD FIRST (1912): the other player's hero is told of a hall on a Risk that can kill; that press opens nothing and spends no key */
+    const told = lone || (job.risk || 'bold') !== 'bold' ? null : await pressTold(db, () => enter(db, uids[0]), async () => [await keysOf(db, uids[0]), await openIn(db, pid)]);
+    if (told && told.wrong) bad.push(`HD-BOTH ${door} ${job.name}: TOLD ${told.wrong}`);
+    const made = told ? told.made : await enter(db, uids[0]);
     if (made.ok !== true) { bad.push(`HD-BOTH ${door} ${job.name}: the press answered ${JSON.stringify(made)}`); continue; }
     const inst = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], ROOM]) : pid;
     if (!inst) { bad.push(`HD-BOTH ${door} ${job.name}: nobody in the room`); continue; }
@@ -476,7 +480,7 @@ async function reuseDoors(door, boot, restore) {
     }
     for (const u of uids) await db.query("update public.player_state set hp = 1000000, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0", [u]);
     let made;
-    try { made = w.on === 'ground' ? await start(db, uid, FROM) : w.on === 'call' ? await as(db, uid, 'select public.hr_boss_call(0, $1, 1, 0, $2::uuid)', [CALL.id, idem()]) : await enter(db, uid); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }
+    try { made = await pressTold(db, () => (w.on === 'ground' ? start(db, uid, FROM) : w.on === 'call' ? as(db, uid, 'select public.hr_boss_call(0, $1, 1, 0, $2::uuid)', [CALL.id, idem()]) : enter(db, uid))); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }
     const at = await stands(db, pid);
     if (w.on === 'hall' && made.ok === true) keys--;
     const held = await keysOf(db, uids[0]);
@@ -633,7 +637,7 @@ const ARMS = {
   },
 };
 
-const FN = { admit: 'public.hr_hunt_admit(uuid,integer,text)', settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', verb: 'public.hr_boss_hall_enter(integer,text,uuid)',
+const FN = { admit: 'public.hr_hunt_admit(uuid,integer,text)', settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', verb: 'public.hr_boss_hall_enter(integer,text,uuid)', told: 'public.hr_party_told_ms(uuid,integer,uuid,integer,text,text)',
   fight: 'public.hr_boss_fight_ok(jsonb,text)', closed: 'public.hr_boss_hall_closed()',
   keyOf: 'public.hr_boss_hall_key_of(uuid,uuid,integer,text)', take: 'public.hr_boss_prize_take(uuid,integer,uuid,uuid,text,jsonb)',
   left: 'public.hr_boss_prize_left(uuid,integer,text)', read: 'public.hr_hunt_instance_read(uuid,integer)',
@@ -670,6 +674,9 @@ const MUTANTS = [
   { name: 'the key is never spent', fn: FN.verb, find: "jsonb_build_object('items', jsonb_build_object(v_h.key_item, -1),", repl: "jsonb_build_object('items', jsonb_build_object(v_h.key_item, 0),", arm: 'verb', want: /HD-KEY|HD-PARTY/ },
   /* EVERY SEAT OR NONE (1130-hall-every-seat-here.sql): the check cut, the leader walks in alone and spends a key, his or the away seat's */
   { name: 'a hall goes without its away seat (a ground\'s Go without at a hall)', fn: FN.verb, find: "    if jsonb_typeof(v_r->'left') = 'array' and jsonb_array_length(v_r->'left') > 0 then", repl: '    if false then', arm: 'verb', want: /HD-PARTY/ },
+  /* TOLD FIRST (1912-party-told-before-bold.sql) */
+  { name: 'a hall opens before the party is told', fn: FN.told, find: 'select case when min(n.at) is null then null', repl: 'select case when true then 0', arm: 'doors', want: /HD-BOTH .*TOLD the party was not told first/ },
+  { name: 'a hall takes back what it told', fn: FN.verb, find: "    if v_r->>'error' = 'party_told' then return v_r; end if;\n", repl: '', arm: 'doors', want: /HD-BOTH .*TOLD it left/ },
   { name: 'a refused start still spends the key', fn: FN.verb, find: "    if coalesce(v_r->>'ok', 'false') <> 'true' then\n      v_no := v_r;", repl: "    if false then\n      v_no := v_r;", arm: 'verb', want: /HD-PARTY|HD-WORDS/ },
   { name: 'the felled end is a call\'s only', fn: FN.settle, find: "                              or exists (select 1 from public.hr_boss_halls h where h.hunt_id = v_s.hunt_id)\n", repl: '', arm: 'doors', want: /HD-BOTH|THREW/ },
   { name: 'the limit is not owed in a hall', fn: FN.settle, find: '       or exists (select 1 from public.hr_boss_halls h where h.hunt_id = v_s.hunt_id and v_to > v_s.hunt_from + make_interval(secs => h.limit_ms / 1000.0) + c_skew)\n', repl: '', arm: 'owed', want: /HD-OWED/ },

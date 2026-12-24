@@ -4,7 +4,7 @@
 --
 --   hr_shop_supply_offers   src/data/supply-basics.js SUPPLY_SHOP_OFFERS
 --   hr_stamina_refill_rule  src/data/stamina-refill.js STAMINA_REFILL
---   digest 9e61abb385cc9247ad289b7bdd0ce41fc80f49ff6ea5b9462593d78918e445aa
+--   digest 6bb3fc24ae174a85d21c2071b246f034d12f6e5aeedde271c4c1567df29dc293
 --
 -- Server-only: RLS on, NO policy, no client grant (the client reads src/data and
 -- the envelope's quotes). Idempotent: delete + insert; nothing references these
@@ -90,35 +90,35 @@ insert into public.hr_shop_supply_offers (offer_id, item_id, kind, price) values
   ('supply.emberhead_bolts', 'emberhead_bolts', 'ammo', 5),
   ('supply.dawnpoint_bolts', 'dawnpoint_bolts', 'ammo', 6),
   ('supply.chalked_earth_rune', 'chalked_earth_rune', 'ammo', 1),
-  ('supply.scored_earth_rune', 'scored_earth_rune', 'ammo', 2),
-  ('supply.etched_earth_rune', 'etched_earth_rune', 'ammo', 2),
-  ('supply.carved_earth_rune', 'carved_earth_rune', 'ammo', 3),
-  ('supply.graven_earth_rune', 'graven_earth_rune', 'ammo', 5),
+  ('supply.scored_earth_rune', 'scored_earth_rune', 'ammo', 3),
+  ('supply.etched_earth_rune', 'etched_earth_rune', 'ammo', 5),
+  ('supply.carved_earth_rune', 'carved_earth_rune', 'ammo', 8),
+  ('supply.graven_earth_rune', 'graven_earth_rune', 'ammo', 12),
   ('supply.chalked_water_rune', 'chalked_water_rune', 'ammo', 1),
-  ('supply.scored_water_rune', 'scored_water_rune', 'ammo', 2),
-  ('supply.etched_water_rune', 'etched_water_rune', 'ammo', 2),
-  ('supply.carved_water_rune', 'carved_water_rune', 'ammo', 3),
-  ('supply.graven_water_rune', 'graven_water_rune', 'ammo', 5),
+  ('supply.scored_water_rune', 'scored_water_rune', 'ammo', 3),
+  ('supply.etched_water_rune', 'etched_water_rune', 'ammo', 5),
+  ('supply.carved_water_rune', 'carved_water_rune', 'ammo', 8),
+  ('supply.graven_water_rune', 'graven_water_rune', 'ammo', 12),
   ('supply.chalked_fire_rune', 'chalked_fire_rune', 'ammo', 1),
-  ('supply.scored_fire_rune', 'scored_fire_rune', 'ammo', 2),
-  ('supply.etched_fire_rune', 'etched_fire_rune', 'ammo', 2),
-  ('supply.carved_fire_rune', 'carved_fire_rune', 'ammo', 3),
-  ('supply.graven_fire_rune', 'graven_fire_rune', 'ammo', 5),
+  ('supply.scored_fire_rune', 'scored_fire_rune', 'ammo', 3),
+  ('supply.etched_fire_rune', 'etched_fire_rune', 'ammo', 5),
+  ('supply.carved_fire_rune', 'carved_fire_rune', 'ammo', 8),
+  ('supply.graven_fire_rune', 'graven_fire_rune', 'ammo', 12),
   ('supply.chalked_ice_rune', 'chalked_ice_rune', 'ammo', 1),
-  ('supply.scored_ice_rune', 'scored_ice_rune', 'ammo', 2),
-  ('supply.etched_ice_rune', 'etched_ice_rune', 'ammo', 2),
-  ('supply.carved_ice_rune', 'carved_ice_rune', 'ammo', 3),
-  ('supply.graven_ice_rune', 'graven_ice_rune', 'ammo', 5),
+  ('supply.scored_ice_rune', 'scored_ice_rune', 'ammo', 3),
+  ('supply.etched_ice_rune', 'etched_ice_rune', 'ammo', 5),
+  ('supply.carved_ice_rune', 'carved_ice_rune', 'ammo', 8),
+  ('supply.graven_ice_rune', 'graven_ice_rune', 'ammo', 12),
   ('supply.chalked_poison_rune', 'chalked_poison_rune', 'ammo', 1),
-  ('supply.scored_poison_rune', 'scored_poison_rune', 'ammo', 2),
-  ('supply.etched_poison_rune', 'etched_poison_rune', 'ammo', 2),
-  ('supply.carved_poison_rune', 'carved_poison_rune', 'ammo', 3),
-  ('supply.graven_poison_rune', 'graven_poison_rune', 'ammo', 5),
+  ('supply.scored_poison_rune', 'scored_poison_rune', 'ammo', 3),
+  ('supply.etched_poison_rune', 'etched_poison_rune', 'ammo', 5),
+  ('supply.carved_poison_rune', 'carved_poison_rune', 'ammo', 8),
+  ('supply.graven_poison_rune', 'graven_poison_rune', 'ammo', 12),
   ('supply.chalked_rupture_rune', 'chalked_rupture_rune', 'ammo', 1),
-  ('supply.scored_rupture_rune', 'scored_rupture_rune', 'ammo', 2),
-  ('supply.etched_rupture_rune', 'etched_rupture_rune', 'ammo', 2),
-  ('supply.carved_rupture_rune', 'carved_rupture_rune', 'ammo', 3),
-  ('supply.graven_rupture_rune', 'graven_rupture_rune', 'ammo', 5),
+  ('supply.scored_rupture_rune', 'scored_rupture_rune', 'ammo', 3),
+  ('supply.etched_rupture_rune', 'etched_rupture_rune', 'ammo', 5),
+  ('supply.carved_rupture_rune', 'carved_rupture_rune', 'ammo', 8),
+  ('supply.graven_rupture_rune', 'graven_rupture_rune', 'ammo', 12),
   ('supply.leather_gloves', 'leather_gloves', 'gear', 120),
   ('supply.bronze_belt', 'bronze_belt', 'gear', 165),
   ('supply.traveler_cape', 'traveler_cape', 'gear', 225),
@@ -195,7 +195,7 @@ begin
      or (select count(*) from public.hr_stamina_refill_rule) <> 1 then
     raise exception 'VERIFY: the alpha catalogue row counts are not the data''s'; end if;
   if (select md5(string_agg(offer_id || ':' || item_id || ':' || kind || ':' || price, ',' order by offer_id collate "C"))
-        from public.hr_shop_supply_offers) is distinct from '264bd329aa43f951f006f5231c81d1c0' then
+        from public.hr_shop_supply_offers) is distinct from '435577304913db6f563b69ce50f0f98e' then
     raise exception 'VERIFY: the supply offers are not the data''s rows and prices'; end if;
   if exists (select 1 from public.hr_shop_supply_offers o
               where not exists (select 1 from public.hr_items i where i.item_id = o.item_id)

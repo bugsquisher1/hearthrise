@@ -36,7 +36,7 @@
 //   RL-6  `?reset-sw=1` wipes every cache and the worker, reloads once, leaves the URL clean; that tab stays clean, a new tab registers again
 //   RL-7  a worker or a cache that is not this site's is wiped, as ever
 //   RL-8  THE BRAKE: a release with WORKER_ON = false wipes a player who holds the worker, and none comes back
-//   RL-9  A FAILURE IS THE NETWORK'S TURN: storage that refuses or never answers, the form still comes; a 404 is never kept; a 503 on a file
+//   RL-9  A FAILURE IS THE NETWORK'S TURN: storage that refuses or never answers, the form still comes, the wait paid once a load; a 404 is never kept; a 503 on a file
 //         is not kept and the page's own retry brings it back
 //   RL-10 the loading shell's Reload press, with a worker in the way, starts clean
 //   RL-11 old bytes under a new version (a CDN answering late around a deploy) are not kept, and are once the right ones answer
@@ -446,13 +446,16 @@ const RULES = {
       ['storage that refuses', "self.addEventListener('activate', () => { setTimeout(() => { Cache.prototype.match = () => Promise.reject(new Error('planted')); }, 0); });\n"],
       ['storage that never answers', "self.addEventListener('activate', () => { setTimeout(() => { Cache.prototype.match = () => new Promise(() => {}); }, 0); });\n"],
     ];
-    for (const [what, workerPrefix] of breaks) {
+    breaks.push(['storage that never answers, in the new interface', breaks[1][1], '?ui=iron']);
+    for (const [what, workerPrefix, look] of breaks) {
       const { page, s } = await open({ workerPrefix });
       await s.visit(page);
       if (!(await workerAt(page, REAL))) return what + ': no worker';
       await expiry();
-      const from = s.log.length;
-      if (!(await s.visit(page))) return what + ': no sign-in form, the page is blank';
+      const from = s.log.length, at = Date.now();
+      if (!(await s.visit(page, look))) return what + ': no sign-in form, the page is blank';
+      /* the wait is paid once: a load is rounds deep, and the new interface's sign-in was blank for over 45 s with one wait a round (2026-12-23) */
+      if (Date.now() - at > 30000) return what + ': the sign-in form took ' + Math.round((Date.now() - at) / 1000) + ' s';
       if (!versioned(s.log.slice(from)).filter((r) => r.path !== BRAKE).length) return what + ': nothing went to the network, so this measured nothing';
       await s.close();
     }
@@ -574,8 +577,8 @@ async function checks(overrides, only) {
       /* Supabase's, Sentry's and PostHog's hosts do not resolve here: that is the setup, not a page fault */
       page.on('console', (m) => { if (m.type() === 'error' && !/ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION|Failed to load resource|Failed to fetch/.test(m.text())) errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-      s.visit = async (p) => {
-        await p.goto(s.base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
+      s.visit = async (p, look = '') => {
+        await p.goto(s.base + '/play.html' + look, { waitUntil: 'commit', timeout: 60000 });
         return p.waitForSelector(FORM, { timeout: 45000 }).then(() => true, () => false);
       };
       opened.push({ s, other, ctx });
@@ -622,6 +625,7 @@ const MUTANTS = [
   ['the brake does nothing (RL-8)', KILL_FILE, 'var allowed = WORKER_ON && location.origin === WORKER_ORIGIN;', 'var allowed = location.origin === WORKER_ORIGIN;'],
   ['storage trouble blanks the page (RL-9)', WORKER_FILE, "catch (e) { /* storage trouble: the network's turn */ }", 'catch (e) { throw e; }'],
   ['a storage that never answers blanks the page (RL-9)', WORKER_FILE, 'return Promise.race([asked, late]).finally(() => clearTimeout(timer));', 'return asked;'],
+  ['every round of a load waits for a storage that hangs (RL-9)', WORKER_FILE, 'if (Date.now() >= restUntil) try {', 'try {'],
   ['an error status is kept (RL-9)', WORKER_FILE, "if (res.status !== 200 || res.type !== 'basic' || res.redirected) return;", "if (res.type !== 'basic' || res.redirected) return;"],
   ['a file fetched past the cache is never kept (RL-9)', WORKER_FILE, 'if (missing) event.waitUntil(keep(cache, req, res.clone()).catch(() => {}));', ''],
   ['the press does not start clean (RL-10)', 'src/platform/load-shell.js', "if (worker) win.location.search = (win.location.search ? win.location.search + '&' : '?') + 'reset-sw=1'; else win.location.reload();", 'win.location.reload();'],

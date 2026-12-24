@@ -28,7 +28,7 @@ import { refusalText } from '../../intent-words.js';
 import { notListableWords } from '../../market-words.js';
 import { marketBuy, marketCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
-import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample } from '../../market-model.js';
+import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample, soldWords, twinKeys } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey, cancelAsks, cancelWord } from './state.js';
 import { raresHtml, raresFindHtml, patchRares, actRares, RARES_KIND } from './rares.js';
@@ -172,7 +172,7 @@ function patchBuy(root, v, page) {
   if (sc.buyAsk && (g || buyStep(sc, page.id, plan) !== 'go')) sc.buyAsk = null;
   const asking = !g && !!sc.buyAsk;
   const press = buy.querySelector('[data-hs-act="mk-buy"]');
-  text(press, g ? t('controls.try_again') : asking ? t('shop.market_buy_confirm', { count: whole(plan.qty), price: goldWords(plan.total) }) : plan.qty ? t('market.buy_for', { qty: whole(plan.qty), total: goldWords(plan.total) }) : t('controls.buy'));
+  text(press, g && !sc.pending ? t('controls.try_again') : asking ? t('shop.market_buy_confirm', { count: whole(plan.qty), price: goldWords(plan.total) }) : plan.qty ? t('market.buy_for', { qty: whole(plan.qty), total: goldWords(plan.total) }) : t('controls.buy'));
   prop(press, 'disabled', v.off || !plan.qty || (short && !g));
   attr(press, 'data-off-why', v.offWhy || (short ? t('market.need_more', { left: goldWords(-left) }) : null));
   prop(buy.querySelector('.hw-mk-forget'), 'hidden', !g && !asking);
@@ -197,13 +197,12 @@ function patchLine(root, ctx, page) {
       attr(el, 'title', t('market.each_sold', { day: String(d.day), avgeach: whole(Number(d.avg_each)), qty: whole(Number(d.qty)) }));
     },
   });
-  const sold = days.reduce((s, d) => s + (Number(d.qty) || 0), 0);
-  text(root.querySelector('.hw-mk-line-note'), on ? t('market.sold_on_days_from_to_each', { count: days.length, sold: whole(sold), days: whole(days.length), math: whole(Math.min(...days.map((d) => Number(d.low) || 0))), top: whole(top) }) : '');
+  text(root.querySelector('.hw-mk-line-note'), on ? soldWords(days, top) : '');
   const recent = page.recent.filter((r) => r && Number.isFinite(Number(r.each)));
   prop(root.querySelector('.hw-mk-sales-h'), 'hidden', !recent.length);
   const now = Date.now();
   rows(root.querySelector('.hw-mk-sales'), recent, {
-    key: (r) => String(r.at) + ':' + r.qty,
+    key: twinKeys((r) => String(r.at) + ':' + r.qty),
     build: () => element(ctx.doc, '<li class="hw-mk-sale"></li>'),
     patch: (li, r) => text(li, t('market.at_each', { qty: whole(Number(r.qty)), each: whole(Number(r.each)), at: ageWords(Date.parse(r.at), now) })),
   });

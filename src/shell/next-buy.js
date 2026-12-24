@@ -42,7 +42,7 @@ import { ROOM_PERKS } from '../data/perks.js';
 import { EQUIP_SLOT_META, EQUIP_SLOTS, expandItemSlot } from '../data/gathering.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { MATERIAL_TIERS } from '../data/gear-tiers.js';
-import { upgradePlan, preferredWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
+import { upgradePlan, preferredWeight, dressWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
 import { wherePlaces, perkNames } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
@@ -52,7 +52,6 @@ import { shopOf, bagOf, bankOf, goldOf, equipmentOf, skillsOf, bagExpandOf, hunt
 import { weaponGlowOf } from '../session/weapon-glow-sections.js';
 import { hallWorksOf } from '../session/hall-works-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { tallyOf } from '../session/tally-sections.js';
 import { settingsOf, huntOf } from '../session/hunt-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
@@ -227,15 +226,15 @@ function findPiece(o) {
   for (const slot of open) {
     const worn = eq[slot] ? ITEMS[eq[slot]] : null, jewel = !ARMOUR_SLOTS.includes(slot);
     const pool = jewel ? jewels().get(slot) : piecesFor(slot, w).filter((id) => weightFits(worn, ITEMS[id], o.chosen));
-    const found = pool.filter((id) => fitsLevel(ITEMS[id], level))
-      .map((id) => ({ id, it: ITEMS[id], where: wherePlaces(id)[0] || null })).filter((x) => x.where && x.where.place);
-    const now = found.filter((x) => meets(x.it, o.skills, level)).sort((a, b) => (b.it.tier || 0) - (a.it.tier || 0) || (b.it.reqLv || 0) - (a.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
-    const later = found.filter((x) => !meets(x.it, o.skills, level)).sort((a, b) => (a.it.reqLv || 0) - (b.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
-    const p = now[0] || later[0];
+    const found = pool.filter((id) => fitsLevel(ITEMS[id], level)).map((id) => ({ id, it: ITEMS[id], now: meets(ITEMS[id], o.skills, level), where: null }));
+    const now = found.filter((x) => x.now).sort((a, b) => (b.it.tier || 0) - (a.it.tier || 0) || (b.it.reqLv || 0) - (a.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
+    const later = found.filter((x) => !x.now).sort((a, b) => (a.it.reqLv || 0) - (b.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
+    /* best first, and only down to the first one with a place: a drop's words read every ground's table, 15 ms for a shelf of them on each second the report stood open (12-23) */
+    const p = now.concat(later).find((x) => { x.where = wherePlaces(x.id)[0] || null; return !!x.where && !!x.where.place; });
     if (!p) continue;
     const label = ((EQUIP_SLOT_META[slot] || {}).label || slot).replace(/ \d$/, '').toLowerCase();
     const kind = jewel ? label : t('summary.find_kind', { weight: t('summary.weight_' + w), slot: label });
-    return { kind: 'find', title: t(now[0] ? 'summary.find_gear' : 'summary.find_gear_at', { item: itemName(p.id), what: kind, level: p.it.reqLv || 1 }),
+    return { kind: 'find', title: t(p.now ? 'summary.find_gear' : 'summary.find_gear_at', { item: itemName(p.id), what: kind, level: p.it.reqLv || 1 }),
       words: p.where.words, icon: p.id, place: p.where.place };
   }
   return null;
@@ -351,7 +350,7 @@ export const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
  *           chests?: object|null, bagGrow?: object|null, full?: boolean, refill?: object|null, pieces?: object|null, finds?: boolean,
  *           glow?: object|null, works?: object|null, ring?: object|null }} o
  *        `equipment`: the worn set with the bag's own Equip upgrades already on (so a piece the bag holds is never bought);
- *        `chosen`: the weight picked at Tamsin's and `prefer`: preferredWeight's, as upgradePlan reads them; `chests`: home-sections.js chestsOf;
+ *        `chosen`: dressWeight's and `prefer`: preferredWeight's, as upgradePlan reads them; `chests`: home-sections.js chestsOf;
  *        `bagGrow`: item-sections.js bagExpandOf; `full`: a full bag ended the last hunt; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces
  *        worn (piece-sections.js wornPiecesOf), so the Shop never names a plain piece over a Rare the steps keep; `finds: false` skips step 4
  *        (the Shop's goal line names only what gold buys, shopGoals); `glow`: weaponGlowOf, `works`: hallWorksOf, `ring`: keyRingOf (the late shelf)
@@ -400,9 +399,10 @@ function inputsOf(cs, plan) {
      Iron Warhammer" while it was on its way onto the hero) */
   const eq = Object.assign({}, equipmentOf(cs) || {});
   for (const p of huntEquipOf(cs)) { if (p.item === null) delete eq[p.slot]; else eq[p.slot] = p.item; }
-  const lv = levelOf(cs), tally = tallyOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
+  const lv = levelOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
+  const chosen = dressWeight(eq);
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
-    chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
+    chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, full: !!h && !!h.ended && h.endReason === 'bag_full', glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
 }

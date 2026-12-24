@@ -19,6 +19,7 @@ import { GOLD_FLOOR } from '../../../data/hunt-sessions.js';
 import { ACTION_SET_LIMITS, HERO_DISTANCE, HUNT_STANCES } from '../../../data/rule-subjects.js';
 import { heroDye, heroSprite } from '../../../session/hero-look.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
+import { openJobOf } from '../../../session/trade-sections.js';
 import { bagRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { levelOf, outfitOf } from '../../../session/character-sections.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
@@ -27,7 +28,7 @@ import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { gold, whole, MINUS, capital } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { roleOfSet } from '../../bag-model.js';
+import { roleOfSet, weaponOfSet } from '../../bag-model.js';
 import { barKind, addWeaponMoves } from '../../bar-assign.js';
 import { huntSupplyRows } from '../../carry-in.js';
 import { setupsOf } from '../../hunt-go.js';
@@ -45,7 +46,7 @@ import { drawFor } from '../town-iron/brush.js';
 import { loadoutRack } from '../town-iron/loadout-rack.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup, readPicked, saveDraft as saveCopy } from './builder.js';
-import { awayOf, changesOf, differs, freeTip, gearHtml, gearOfLoadout, gearTip, patchBar, readBar, slotTip } from './loadout-bar.js';
+import { awayOf, changesOf, differs, freeTip, gearHtml, gearOfLoadout, gearTip, onHands, patchBar, readBar, slotTip } from './loadout-bar.js';
 import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js';
 
 const STANDS = ACTION_SET_LIMITS.presets;
@@ -75,14 +76,14 @@ function readOf(ctx, sc, repaint) {
   const mine = !!on && isWorn(on), other = mine && !!on.row.discipline && !!set.discipline && on.row.discipline !== set.discipline;
   sc.apart = other && !hunting;
   const { view, reading } = readPicked(ctx, sc, repaint);
-  const own = form || !on || !on.row || (mine && hunting), gear = gearOfLoadout(cs, on && on.row, own);
-  const worn = gearOfLoadout(cs, null, true), changes = own || hunting ? [] : changesOf(gear, worn), unsaved = mine && (hunting ? other : differs(gear, worn));
+  const own = form || !on || !on.row || (mine && hunting), worn = gearOfLoadout(cs, null, true);
+  const gear = own ? worn : onHands(gearOfLoadout(cs, on.row, false), worn), changes = own || hunting ? [] : changesOf(gear, worn), unsaved = mine && (hunting ? other : differs(gear, worn));
   return { cs, set, saved, hunting, inUse, view, reading, list, slots, count, full, form, at, on, dirty: !form && draftDirty(sc),
     gear, changes, unsaved, away: awayOf(cs, gear, changes, (n) => heroNameAt(ctx, n)), next: saved ? firstFree(saved) + 1 : 1 };
 }
 const lookFor = (s, x) => {
   const outfit = outfitOf(s.cs);
-  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role), dye: heroDye(s.cs) };
+  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role, weaponOfSet((x.row || {}).gear)), dye: heroDye(s.cs) };
 };
 /* the loadout in use, its own gear on: after a swap in a hunt the bar alone is its (setups.js midHuntUse) */
 const isWorn = (x) => x.inUse && !!x.row && x.row.wearing !== false;
@@ -122,13 +123,13 @@ function patchRack(host, ctx, sc, s, low) {
 /* PARTY READINESS: one row a hero, the first thing it is short of; the checklist is its tooltip. A bar of another weapon type (readiness.js) reads as the press that
    mends it: Add Abilities, for that hero */
 function shortWord(cs, r) {
-  if (r.ready) return t('annex.ld_ok');
+  if (r.ready) return t(openJobOf(cs) ? 'ironhud.now_working' : 'annex.ld_ok');   // its job holds the hunt back
   const c = r.checks.find((x) => !x.ok), room = bagRoomOf(cs);
   return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
 }
 const readyHtml = (ctx, sc) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
   const r = readinessOf(cs), c = r.checks.find((x) => !x.ok), bar = !!c && c.id === 'bar';
-  return IK.row(r.name, bar ? IK.btn(t('prep.add_abilities'), { link: true, act: 'ld-moves', off: sc.pending, attrs: { 'data-slot': cs.slot } }) : shortWord(cs, r), { html: bar, tone: r.ready ? 'gain' : 'loss', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
+  return IK.row(r.name, bar ? IK.btn(t('prep.add_abilities'), { link: true, act: 'ld-moves', off: sc.pending, attrs: { 'data-slot': cs.slot } }) : shortWord(cs, r), { html: bar, tone: !r.ready ? 'loss' : openJobOf(cs) ? '' : 'gain', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
 }).join('');
 /* a readiness line is "Label: value" (prep.ready_*): the two halves of a row, or a line alone */
 function checkRow(c) {
@@ -349,7 +350,7 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
     case 'pick': {
       const preset = Number(el.getAttribute('data-preset'));
       sc.arming = null; sc.armingEquipped = false;
-      if (preset === sc.picked && !s.form) { settle(sc); repaint(); } else go({ to: 'pick', preset });
+      if (preset === sc.picked && !s.form) { pickSetup(sc, preset); settle(sc); repaint(); } else go({ to: 'pick', preset });
       return true;
     }
     case 'new':

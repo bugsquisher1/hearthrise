@@ -453,7 +453,7 @@ const MUTANTS = [
     repl: '  perform (', want: /^WP-ON / },
   /* the client half: the card names its kind */
   { name: 'the card does not name its kind', over: () => swap('src/shell/time-offer-card.js', '() => answerTimeOffer(ctx.account, cs, 0, o.kind)', '() => answerTimeOffer(ctx.account, cs, 0)'), want: /^WP-CLIENT / },
-  { name: 'the intent drops the kind', over: () => swap('src/session/time-intents.js', ', p_kind: kind })));', ' })));'), want: /^WP-CLIENT / },
+  { name: 'the intent drops the kind', over: () => swap('src/session/time-intents.js', ', p_kind: kind }));', ' }));'), want: /^WP-CLIENT / },
   /* the House's switch and the card-swap guard (lane/works-plan-off) */
   { name: 'the switch reads a client flag, not the server rule', arms: ['WP-SWITCH'],
     over: () => swap('src/session/hall-works-sections.js', "rule: typeof w.rule === 'boolean' ? w.rule : null,", 'rule: true,'), want: /^WP-SWITCH / },

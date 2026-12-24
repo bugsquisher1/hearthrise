@@ -67,8 +67,9 @@ const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
    About a fifth of headroom: a few small modules pass, one big table or the session's graph does not.
    2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands.
    2026-12-22 (merge7 of the iron UI): 48 files, 520.3 KB: the game-half list (game-modules.js) names the lanes' new modules, chat-channels.js
-   gains the Trade room (engcjg), boot.js opens Recruit Heroes (ye81k9). +1 KB. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 521 * 1024 });
+   gains the Trade room (engcjg), boot.js opens Recruit Heroes (ye81k9). +1 KB.
+   2026-12-24 (Streamer Mode): 48 files, 523 KB: streamer.js is written on <html> before the sign-in draws, whose email field is dots under it. +3 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 524 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',
@@ -87,6 +88,7 @@ export const ON_NEED = Object.freeze({
   'src/styles/heroes.css': 'the Heroes window\'s stylesheet under ?ui=iron, loaded with the window',
   'src/styles/roads.css': 'the Talents window\'s stylesheet, loaded with the window',
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
+  'src/styles/game-master.css': 'the Game Master window\'s stylesheet, loaded with the window',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
   'src/shell/windows/work.js': 'the Work window: src/shell/windows/work-door.js loads it on the window\'s first open',
   'src/styles/carry.css': 'the Carry over page\'s stylesheet, loaded with the page',

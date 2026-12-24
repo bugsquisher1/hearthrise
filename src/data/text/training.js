@@ -84,6 +84,12 @@ export const TRAINING_TEXT = Object.freeze({
   busy_storage: 'Stop training to use Storage',
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
   busy_hunts: '{doing} {at}. Stop training to pick a hunt.',
+  /* why a hunt can't start while heroes train, and the press beside it (../../shell/stop-jobs.js; Mossback's Enter says the first too) */
+  hold: Object.freeze({ one: '{list} is training. Stop the training first.', other: '{list} are training. Stop their training first.' }),
+  /* the same line once this ground is the next hunt: nothing starts it by itself */
+  hold_next: '{name} is training. Stop the training, then start the next hunt.',
+  press_stop: 'Stop Training',
+  stop_tip: 'The hour already paid for is not refunded.',
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
   in_party: 'Unavailable while in a party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
@@ -106,7 +112,7 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* THE HOUSE DUMMY (the House window). */
   dummy_all: 'All skills unlocked',
-  dummy_short: 'Next Upgrade: {price} gp (Gold: {purse})',
+  dummy_short: 'Next Upgrade: {price} gp (Available Gold: {purse})',
 
   /* A span of time. */
   time_hours: { one: '{count} hour', other: '{count} hours' },
@@ -125,7 +131,7 @@ export const TRAINING_TEXT = Object.freeze({
      The hero's tab line says the two together ("Training Melee at the Training Yard", src/session/party-sections.js). */
   bar_doing: 'Training {skill}',
   bar_at_yard: 'at the Training Yard',
-  bar_at_house: 'on the home dummy',
+  bar_at_house: 'on the House Dummy',
   bar_left: '{time} left',
   bar_left_title: 'Time before this training session stops',
   bar_fee: '{gold} gp/h',
@@ -143,6 +149,6 @@ export const TRAINING_TEXT = Object.freeze({
 
   /* THE WORLD WHILE A HERO TRAINS (src/world/world-boot.js): where it is, and the window that runs it. */
   world_line: 'Training {skill} at the Training Yard',
-  world_line_house: 'Training {skill} on the home dummy',
+  world_line_house: 'Training {skill} on the House Dummy',
   world_open: 'Open Training',
 });

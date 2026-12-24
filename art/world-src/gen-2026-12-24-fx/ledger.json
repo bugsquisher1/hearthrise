@@ -1,0 +1,368 @@
+[
+ {
+  "what": "vfx a",
+  "words": "grimoire.json",
+  "before": {
+   "gens": 0,
+   "usd": 16.8708311914229
+  },
+  "after": {
+   "gens": 0,
+   "usd": 16.8257693161729
+  },
+  "out": [
+   "TypeError: L.files is not iterable",
+   "TypeError: L.files is not iterable",
+   "TypeError: L.files is not iterable",
+   "TypeError: L.files is not iterable",
+   "TypeError: L.files is not iterable",
+   "TypeError: L.files is not iterable",
+   "TypeError: L.files is not iterable"
+  ]
+ },
+ {
+  "what": "still+clip s",
+  "words": "grimoire-stills.json",
+  "before": {
+   "gens": 0,
+   "usd": 16.8257693161729
+  },
+  "after": {
+   "gens": 0,
+   "usd": 16.639214938647
+  },
+  "out": [
+   "turn_the_page 9",
+   "kindling_page 9",
+   "blood_ledger 9",
+   "last_page 9",
+   "unwrite 9"
+  ]
+ },
+ {
+  "what": "vfx p",
+  "words": "grimoire-pro.json",
+  "before": {
+   "gens": 0,
+   "usd": 16.8257693161729
+  },
+  "after": {
+   "gens": 0,
+   "usd": 16.418414938647
+  },
+  "out": [
+   {
+    "id": "ink_lash",
+    "job": "6cb286d3-4b63-4da1-b4e0-0a0a724429fc",
+    "effect": "30c81ceb-c9ac-438b-8534-9a8e8c085a18",
+    "canvas": {
+     "h": 48,
+     "w": 48
+    },
+    "frames": 8,
+    "fps": 12,
+    "anchor": {
+     "x": 24,
+     "y": 24,
+     "kind": "origin"
+    },
+    "message": "Made a black S-curved ink whip with a bright violet rim, snapping into chunky black-and-violet splashes. It’s 48×48, 8 frames at 12 fps, plays once, and ends fully transparent—hard pixels, flat shades, no blur or character.",
+    "got": [
+     "gif",
+     "png",
+     "json"
+    ],
+    "usage": {
+     "type": "usd",
+     "usd": 0.0384
+    }
+   },
+   {
+    "id": "unwrite",
+    "job": "0c34da12-832b-4cc5-a611-181f4bb23486",
+    "effect": "36645860-cbab-4e80-ad0c-3cf9fd21b247",
+    "canvas": {
+     "h": 48,
+     "w": 48
+    },
+    "frames": 8,
+    "fps": 12,
+    "anchor": {
+     "x": 24,
+     "y": 24,
+     "kind": "origin"
+    },
+    "message": "Six hand-drawn violet runes turn slightly, take six sharp cuts, then scatter into violet-edged ink shards. Crisp flat colours and dark outlines, on a transparent 48×48 canvas: 8 frames at 12 fps, playing once and ending empty.",
+    "got": [
+     "gif",
+     "png",
+     "json"
+    ],
+    "usage": {
+     "type": "usd",
+     "usd": 0.0384
+    }
+   },
+   {
+    "id": "turn_the_page",
+    "job": "369de537-ab3c-4070-b1ab-6c1b0d190aa3",
+    "effect": "5c83d9b4-d05b-4439-9e22-36f723f07097",
+    "canvas": {
+     "h": 48,
+     "w": 48
+    },
+    "frames": 8,
+    "fps": 12,
+    "anchor": {
+     "x": 24,
+     "y": 24,
+     "kind": "origin"
+    },
+    "message": "Five torn, ink-lined pages spiral outward, tumbling edge-on and back with violet curl trails. Crisp flat shades and dark outlines; 48×48, 8 frames at 12 fps, transparent, with an empty final frame.",
+    "got": [
+     "gif",
+     "png",
+     "json"
+    ],
+    "usage": {
+     "type": "usd",
+     "usd": 0.0288
+    }
+   },
+   {
+    "id": "kindling_page",
+    "job": "f605e83f-e0bf-47e4-9e4e-2131955960ca",
+    "effect": "e0023789-f080-4b36-ad07-7e75f997a4bd",
+    "canvas": {
+     "h": 48,
+     "w": 48
+    },
+    "frames": 8,
+    "fps": 12,
+    "anchor": {
+     "x": 24,
+     "y": 26,
+     "kind": "origin"
+    },
+    "message": "Hand-pixelled parchment with ink lines burns upward from its bottom corner, chars and curls, then breaks into rising embers. Transparent 48×48 canvas, 8 frames at 12 fps, playing once and ending completely empty.",
+    "got": [
+     "gif",
+     "png",
+     "json"
+    ],
+    "usage": {
+     "type": "usd",
+     "usd": 0.0384
+    }
+   },
+   {
+    "id": "blood_ledger",
+    "job": "c9897fe7-0b66-4c12-bac9-cdf6a752128e",
+    "effect": "6ef51606-0f96-4e9f-b526-f5c5629bf728",
+    "canvas": {
+     "h": 48,
+     "w": 48
+    },
+    "frames": 8,
+    "fps": 12,
+    "anchor": {
+     "x": 24,
+     "y": 26,
+     "kind": "origin"
+    },
+    "message": "Made a thick black-bound grimoire with parchment pages, inward-streaming crimson drops, spreading red script, and a sharp crimson edge flare before it dissolves away. Hard pixels and flat 16-bit shades, on a transparent 48×48 canvas—8 frames at 12 fps, ending completely empty.",
+    "got": [
+     "gif",
+     "png",
+     "json"
+    ],
+    "usage": {
+     "type": "usd",
+     "usd": 0.0384
+    }
+   },
+   {
+    "id": "last_page",
+    "job": "92c5fbf7-1b95-47ab-8900-4ae3337c5afd",
+    "effect": "05cd47cd-5300-4868-94dd-4f7b6a1237d1",
+    "canvas": {
+     "h": 48,
+     "w": 48
+    },
+    "frames": 8,
+    "fps": 12,
+    "anchor": {
+     "x": 24,
+     "y": 34,
+     "kind": "origin"
+    },
+    "message": "Made a torn skull parchment flutter down and slam into a jagged violet-black ink burst with flying shards. Transparent 48×48, 8 frames at 12 fps, hard pixels and flat shades—plays once and ends completely empty.",
+    "got": [
+     "gif",
+     "png",
+     "json"
+    ],
+    "usage": {
+     "type": "usd",
+     "usd": 0.0384
+    }
+   }
+  ]
+ },
+ {
+  "what": "still+clip t2",
+  "words": "grimoire-48.json",
+  "before": {
+   "gens": 0,
+   "usd": 16.418414938647
+  },
+  "after": {
+   "gens": 0,
+   "usd": 15.9056890838151
+  },
+  "out": [
+   "ink_lash 9",
+   "unwrite 9",
+   "slow_rot 9",
+   "turn_the_page 9",
+   "kindling_page 9",
+   "blood_ledger 9",
+   "last_page 9"
+  ]
+ },
+ {
+  "what": "still+clip t1",
+  "words": "grimoire-48.json",
+  "before": {
+   "gens": 0,
+   "usd": 16.418414938647
+  },
+  "after": {
+   "gens": 0,
+   "usd": 15.8863708288012
+  },
+  "out": [
+   "ink_lash 9",
+   "unwrite 9",
+   "slow_rot 9",
+   "turn_the_page 9",
+   "kindling_page 9",
+   "blood_ledger 9",
+   "last_page 9"
+  ]
+ },
+ {
+  "what": "still+clip t4",
+  "words": "kindling.json",
+  "before": {
+   "gens": 0,
+   "usd": 15.8863708288012
+  },
+  "after": {
+   "gens": 0,
+   "usd": 15.3486695035665
+  },
+  "out": [
+   "kindling_page 9"
+  ]
+ },
+ {
+  "what": "still+clip t3",
+  "words": "kindling.json",
+  "before": {
+   "gens": 0,
+   "usd": 15.8863708288012
+  },
+  "after": {
+   "gens": 0,
+   "usd": 15.3132868020172
+  },
+  "out": [
+   "kindling_page 9"
+  ]
+ },
+ {
+  "what": "still+clip t1",
+  "words": "javelin-48.json",
+  "before": {
+   "gens": 0,
+   "usd": 15.8863708288012
+  },
+  "after": {
+   "gens": 0,
+   "usd": 15.3132868020172
+  },
+  "out": [
+   "pinning_throw 9",
+   "impale 9",
+   "spear_volley 9",
+   "hunters_resolve 9",
+   "finishing_throw 9",
+   "barbed_spear 9",
+   "shield_brace 9",
+   "hold_ground 9"
+  ]
+ },
+ {
+  "what": "still+clip t1",
+  "words": "scythe-48.json",
+  "before": {
+   "gens": 0,
+   "usd": 15.8863708288012
+  },
+  "after": {
+   "gens": 0,
+   "usd": 15.272551581479
+  },
+  "out": [
+   "scythe_cut 9",
+   "long_cut 9",
+   "shackle 9",
+   "gather_in 9",
+   "tangle 9",
+   "last_sheaf 9"
+  ]
+ },
+ {
+  "what": "still+clip t2",
+  "words": "scythe-48.json",
+  "before": {
+   "gens": 0,
+   "usd": 15.272551581479
+  },
+  "after": {
+   "gens": 0,
+   "usd": 14.764675513752
+  },
+  "out": [
+   "scythe_cut 9",
+   "long_cut 9",
+   "shackle 9",
+   "gather_in 9",
+   "tangle 9",
+   "last_sheaf 9"
+  ]
+ },
+ {
+  "what": "still+clip t2",
+  "words": "javelin-48.json",
+  "before": {
+   "gens": 0,
+   "usd": 15.272551581479
+  },
+  "after": {
+   "gens": 0,
+   "usd": 14.7469894940268
+  },
+  "out": [
+   "pinning_throw 9",
+   "impale 9",
+   "spear_volley 9",
+   "hunters_resolve 9",
+   "finishing_throw 9",
+   "barbed_spear 9",
+   "shield_brace 9",
+   "hold_ground 9"
+  ]
+ }
+]

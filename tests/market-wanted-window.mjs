@@ -129,7 +129,7 @@ export async function pure(base = ROOT) {
   const now = Date.parse('2026-12-20T10:00:00Z');
   ok('MW-PURE', MW.bidsWords(MW.bidsOf({ orders: 2, qty: 5, best_each: 9000 })) === '2 players want this, up to 9,000 each.', 'the bids line: ' + MW.bidsWords(MW.bidsOf({ orders: 2, qty: 5, best_each: 9000 })));
   ok('MW-PURE', MW.bidsWords(MW.bidsOf({ orders: 1, qty: 1, best_each: 9000 })) === 'A player wants this for 9,000 each.' && MW.bidsOf({ orders: 0, best_each: null }) === null, 'one bid, and none');
-  ok('MW-PURE', MW.nobodyWords('shortbow').head === 'Nobody is selling Shortbows yet.', 'the nobody headline: ' + MW.nobodyWords('shortbow').head);
+  ok('MW-PURE', MW.nobodyWords('shortbow').head === 'No Listings for Shortbows', 'the nobody headline: ' + MW.nobodyWords('shortbow').head);
   const w = MW.wantedOf({ id: 'cccccccc-0000-4000-8000-000000000001', kind: 'item', item_id: 'shortbow', qty_wanted: 5, qty_left: 3, max_each: 9000, held: 27000,
     posted_at: '2026-12-20T09:00:00Z', expires_at: new Date(now + 6 * 86400000).toISOString() });
   ok('MW-PURE', MW.wantedLine(w, now) === 'Buying 3 of 5 Shortbows, up to 9,000 each. 6 days left.', 'My listings\' line: ' + MW.wantedLine(w, now));
@@ -170,7 +170,7 @@ async function checks(overrides, shots, opts) {
       await wait(a, (w) => !!document.querySelector(w + '[data-hs-act="mk-pick"][data-item="wolf_pelt"]'), W, 8000);
       /* ── MW-EMPTY ── */
       await pickItem(a, 'shortbow', 'shortbow');
-      const lead = await wait(a, (w) => /Nobody is selling Shortbows yet\./.test(document.querySelector(w + '.hw-mk-lead').innerText), W, 6000);
+      const lead = await wait(a, (w) => /No Listings for Shortbows/.test(document.querySelector(w + '.hw-mk-lead').innerText), W, 6000);
       if (!lead) fails.push('MW-EMPTY an item nobody sells does not lead with its headline: ' + JSON.stringify(await textOf(a, W + '.hw-mk-lead')));
       if (!(await visible(a, W + '.hw-mk-wantfoot')) || await visible(a, W + '.hw-mk-buy')) fails.push('MW-EMPTY the next step is not the Wanted form in Buy\'s place');
       await a.fill('#hw-mk-wqty', '3');
@@ -184,6 +184,10 @@ async function checks(overrides, shots, opts) {
       if (posts.length !== 1 || JSON.stringify(posts[0].market) !== JSON.stringify({ item: 'shortbow', qty: 3, max_each: 400 }) || !/^[0-9a-f-]{36}$/.test(String(posts[0].intentId)))
         fails.push('MW-EMPTY the press did not send ONE market_want_place {item, qty, max_each} with a key: ' + JSON.stringify(posts.map((b) => b.market)));
       if (!/^Your Wanted is up\. 1,200 gp is held until it fills\.$/.test(await msg(a))) fails.push('MW-EMPTY a resting Wanted does not say the gold held: ' + JSON.stringify(await msg(a)));
+      await a.waitForTimeout(700);
+      await a.evaluate((w) => document.querySelector(w + '[data-hs-act="mw-post"]').click(), W);
+      await a.waitForTimeout(700);
+      if (bodies(A.s, 'market_want_place').length !== 1) fails.push('MW-EMPTY a second press where Post Wanted was posted another: ' + JSON.stringify(bodies(A.s, 'market_want_place').map((b) => b.market)));
       /* ── MW-FILL ── */
       await pickItem(a, 'wolf_pelt', 'wolf pelt');
       const bidLine = await wait(a, (w) => document.querySelector(w + '.hw-mk-bids').textContent === '2 players want this, up to 90 each.', W, 6000);
@@ -324,7 +328,7 @@ async function checks(overrides, shots, opts) {
         await openWin(P.page, 'm', 'market');
         await wait(P.page, (w) => !!document.querySelector(w + '[data-hs-act="mk-pick"]'), W, 8000);
         await pickItem(P.page, 'shortbow', 'shortbow');
-        await wait(P.page, (w) => /Nobody is selling/.test(document.querySelector(w + '.hw-mk-lead').innerText), W, 6000);
+        await wait(P.page, (w) => /No Listings for/.test(document.querySelector(w + '.hw-mk-lead').innerText), W, 6000);
         await P.page.waitForTimeout(200);
         await shot(P.page, 'wanted-empty-922x423');
         await P.page.evaluate(() => { const b = document.querySelector('[data-hs-win="market"] .hs-win-back, [data-hs-win="market"] [data-hs-act="back"]'); if (b) b.click(); });
@@ -341,6 +345,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['MW-EMPTY an item nobody sells shows Buy, not the Wanted form', 'src/shell/windows/market/wanted.js', 'return available === 0 || sc.wform.open', 'return sc.wform.open'],
   ['MW-EMPTY the form hides the gold it holds', 'src/shell/windows/market/wanted.js', "text(foot.querySelector('.hw-mk-wterms'), hold && !why ?", "text(foot.querySelector('.hw-mk-wterms'), false ?"],
+  ['MW-EMPTY a second press posts one more', 'src/shell/windows/market/wanted.js', "f.open = null; f.qty = '';", 'f.open = null; f.filled = null;'],
   ['MW-FILL the page forgets its bids', 'src/shell/windows/market/browse.js', "text(root.querySelector('.hw-mk-bids'), page ? bidsWords(page.bids) : '');", "text(root.querySelector('.hw-mk-bids'), '');"],
   ['MW-FILL the browser drops what filled at once', 'src/session/edge-intents.js', "['bought_now', 'boughtNow'], ", ''],
   ['MW-MINE the browser drops what came back', 'src/session/edge-intents.js', "['cancelled', 'canceled']", "['canceled', 'canceled']"],

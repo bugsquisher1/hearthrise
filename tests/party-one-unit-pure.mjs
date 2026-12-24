@@ -10,7 +10,7 @@
 // ci-run: node tests/party-one-unit-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
 //
-// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/shell/windows/report-cards.js src/data/text/away.js src/shell/last-stand.js src/shell/widgets/iron-top.js
+// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/shell/windows/report-cards.js src/data/text/away.js src/shell/last-stand.js src/shell/widgets/iron-top.js src/shell/windows/tower.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PU-1  THE TOP BAR'S UNITS: a party's own heroes stand in ONE unit, headed by its size, the leader marked; a hero in no party stands alone;
@@ -129,6 +129,20 @@ async function pure(base) {
     if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('PU-2 before the town names them the party is ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
   }
 
+  { // PU-7 every own hero's unused food before the Tower (playtest loop 15: a healer knocked out with 439 Cooked Shrimp off the bar)
+    const { partyIdleFood } = await import(u('src/shell/windows/tower.js'));
+    const lead = partyHero(0, [0, 1, 2]), una = partyHero(1, [0, 1, 2], [], { inventory: { cooked_shrimp: 439, bones: 4 } }), fed = partyHero(2, [0, 1, 2], [], { inventory: { bones: 2 } });
+    const got = partyIdleFood(lead, [lead, una, fed]).map((l) => l.text);
+    if (JSON.stringify(got) !== JSON.stringify(['Ferrin: 439 Cooked Shrimp, not in use'])) fails.push('PU-7 the Tower\'s Before entering reads ' + JSON.stringify(got));
+  }
+
+  { // PU-8 a second climb starts from a floor the party can beat (playtest loop 16: Floor 41 by default, knocked out in 11 seconds at Level 16)
+    const { landingPicked } = await import(u('src/shell/windows/tower.js'));
+    const tw = { checkpoints: [10, 20, 30, 40] };
+    const got = [landingPicked({ landing: null }, tw, 16), landingPicked({ landing: null }, tw, 5), landingPicked({ landing: 40 }, tw, 16), landingPicked({ landing: null }, tw, null)];
+    if (got.join() !== '20,10,40,40') fails.push('PU-8 the climb starts after ' + JSON.stringify(got) + ', want 20 at Level 16, 10 at Level 5, a pick kept, the best with no Level');
+  }
+
   { // PU-3 one party, one end line
     const four = [0, 1, 2, 3].map((s) => partyHero(s, [0, 1, 2, 3], [], { hunt: ended(s, 'stamina') }));
     const solo = hero(5, { now: NOW, name: 'Solo', hunt: ended(5, 'stamina') });
@@ -153,7 +167,7 @@ async function pure(base) {
     if (order.length !== 4 || order[0] !== 'invite' || order[1] !== 'newest') fails.push('PU-3 a party invite stands at ' + JSON.stringify(order));
     const got = [await press('alert-x', 2), await press('alert-do', 2)];
     if (JSON.stringify(got) !== JSON.stringify(['4 | ', '4 | 2:hunt-summary'])) fails.push('PU-3 the party line did ' + JSON.stringify(got) + ', want its close and press to take all four, the press onto the hero on screen');
-    /* a climb goes on without the heroes knocked out: no line says the party ended while one fights, and the last one's does (?ui=iron, T121) */
+    /* a climb goes on without the heroes knocked out (the old look says who fell, playtest loop 14): no line says the party ended while one fights, and the last one's does (?ui=iron, T121) */
     const climb = (iron, on, viewed = 5) => {
       const spat = { ...ended(0, 'died'), hunt_id: 'the_burning_tower' }, seats = partySection(0, [0, 1, 2, 3]), kept = new Map();
       seats.members[1].hunting = on;
@@ -166,7 +180,7 @@ async function pure(base) {
       } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
     };
     const climbs = [climb(true, true), climb(true, false), climb(false, true)].join(' | ');
-    if (climbs !== '1: | 1:Party ended: knocked out | 1:Party ended: knocked out') fails.push('PU-3 a hero knocked out of a climb that goes on: ' + climbs);
+    if (climbs !== '1: | 1:Party ended: knocked out | 1:Brenna was knocked out in the Burning Tower and lost no XP.') fails.push('PU-3 a hero knocked out of a climb that goes on: ' + climbs);
     /* the party's own Leave under ?ui=iron: each hero leaves at its own swing, and the open report says them all (hunting review 2026-12-23) */
     const leave = (slot, why, s, on = {}) => partyHero(slot, [0, 1, 2, 3], [], { hunt: { ...ended(slot, why), ...on, session: { end_reason: why, ended_at: new Date(Date.parse(NOW) + s * 1000).toISOString() } } });
     const told = (iron, rest, why = 'left', at = {}) => { const on = leave(0, why, 0, at); return rest.map((cs) => M.PEL.onCard(cs, { viewed: 0, character: () => on }, iron)).join(); };
@@ -255,6 +269,10 @@ async function pure(base) {
     const paid = partyHero(0, [0, 1, 2, 3], [], { tower: tower(Object.assign(out(0, 29), { first_gold: 3500 })) });
     const first = M.PR.partyResultRows(paid, Object.assign(card(0, 10 * MIN), { gold: -20 }), [paid, ...heroes.slice(1)], (o) => cards[o.slot] || []).map((r) => r.gold).join();
     if (first !== '3480,0,0,') fails.push('PU-4 the first floors\' gold reads ' + first);
+    /* PU-LOSS (playtest loop 23): a row below zero says why under the table, on the Tower with its first-climb rule; none at or above zero */
+    const loss = [{ gold: -81 }, { gold: 20 }], even = [{ gold: 0 }, { gold: null }];
+    const notes = [M.PR.partyGoldNote(loss, 'Floor'), M.PR.partyGoldNote(loss, ''), M.PR.partyGoldNote(even, 'Floor')];
+    if (notes[0] !== 'Gold: coins found minus the cost of supplies. Floor gold is paid once per account.' || notes[1] !== 'Gold: coins found minus the cost of supplies.' || notes[2] !== '') fails.push('PU-LOSS the loss lines read ' + JSON.stringify(notes));
     const said = rows.map((r) => [r.name, r.spot, r.xp === null ? '–' : r.xp].join(':')).join(' ');
     if (said !== 'Brenna:30:2841 Ferrin:30:2841 Alma:34:2841 Rhea:on:–') fails.push('PU-4 a climb\'s rows read ' + said + ', want every hero with its own floor (Rhea still climbing)');
     if (M.PR.partySpotHead(TOWER) !== 'Floor' || M.PR.partySpotHead('unmarked_bone_wing') !== 'Room') fails.push('PU-4 the run column heads read ' + M.PR.partySpotHead(TOWER) + ' / ' + M.PR.partySpotHead('unmarked_bone_wing'));
@@ -301,6 +319,9 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['the Tower names only the leader\'s food', 'src/shell/windows/tower.js', 'const best = idleSupplies(h, carriedOf(h) || [])', 'const best = idleSupplies(h, [])'],
+  ['a second climb starts at the wall', 'src/shell/windows/tower.js', '  if (!Number.isInteger(level)) return', '  if (true) return'],
+  ['PU-LOSS: a loss row says nothing under the table', 'src/shell/party-result.js', 'if (!list.some((r) => r.gold !== null && r.gold < 0)) return \'\';', 'return \'\';'],
   ['a party invite waits behind the news', 'src/shell/widgets/alerts.js', "out.filter((a) => a.kind === 'invite').concat(out.filter((a) => a.kind !== 'invite'))", 'out'],
   ['a climb that goes on reads as ended', 'src/shell/alerts.js', 'log: log || runsOn(cs, home)', 'log'],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],

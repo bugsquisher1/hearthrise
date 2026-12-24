@@ -11,7 +11,7 @@
 // ci-run: node tests/confirm-press.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
 //
-// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js src/shell/intent-words.js src/shell/windows/clan.js src/shell/windows/inventory/key-ring.js src/shell/windows/chat-crier.js
+// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js src/shell/intent-words.js src/shell/windows/clan.js src/shell/windows/inventory/key-ring.js src/shell/windows/chat-crier.js src/shell/needs-you/press.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
 //   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
@@ -70,11 +70,15 @@ const homeFrom = (ground) => (e) => {
 // ── the pure rules ──────────────────────────────────────────────────────────
 /* CP-SWEEP: the modules whose markup draws a confirm, or that arm one, and the shared panes each window's scratch holds for. */
 const HELD_BY = Object.freeze({
+  /* the Game Master's pages: one page state, held on his window (game-master-parts.js pageState) */
+  'src/shell/windows/game-master-players.js': 'src/shell/windows/game-master-parts.js',
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
   /* a workstation tier's Buy asks once (1502-work-benches.sql), on the Work window's scratch (sc.benchAsk) */
   'src/shell/windows/work-bench.js': 'src/shell/windows/work.js',
   'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/hunt-prep/loadouts.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
+  /* Trade's Take asks before it pays, on the same scratch */
+  'src/shell/windows/market/offers.js': 'src/shell/windows/market/state.js',
   /* the Weighhouse under ?ui=iron: its Buy asks on the same scratch */
   'src/shell/windows/market/iron-browse.js': 'src/shell/windows/market/state.js',
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
@@ -105,6 +109,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js',
   /* the reroll's ask (1368-trait-reroll.sql) and the party guide's (1369-party-guide.sql), each on its window's scratch */
   'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/party-guide.js': 'src/shell/windows/party.js',
+  /* the end card's Go Alone asks on the end card's own scratch (goAlone's `sc`) */
+  'src/shell/windows/hunt-alone.js': 'src/shell/windows/hunt-summary.js',
   /* a ground cache's ask (1438-ground-caches.sql), on the Inventory's scratch */
   'src/shell/windows/inventory/cache.js': 'src/shell/windows/inventory/state.js',
   /* a Rare's Give asks once (1267-piece-give.sql), armed on the Inventory's own scratch (st.sc.givePiece, held in state.js) */
@@ -189,24 +195,24 @@ async function checks(overrides, shots, opts = {}) {
         if (!(await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) { await openWin(page, 'l', 'hunt-summary'); }
         const said = () => says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg');
         const entered = () => sent(s, 'hr_hunt_enter').length;
-        if (await said() !== 'Hunt again | ') fails.push('CP-GO CONTROL: the end card reads ' + JSON.stringify(await said()));
+        if (await said() !== 'Hunt Again | ') fails.push('CP-GO CONTROL: the end card reads ' + JSON.stringify(await said()));
         /* CP-TWICE first: a double-click asks, and answers nothing */
         await press(page, S + '[data-hs-act="again"]', 'CP-TWICE', { dbl: true, ms: 700 });
-        if (entered()) fails.push('CP-TWICE a double-click on Hunt again walked the hero in');
+        if (entered()) fails.push('CP-TWICE a double-click on Hunt Again walked the hero in');
         const asked = await said();
-        if (!/^Enter Anyway \| \d+ Levels under this ground\. .*Press again to go\.$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
+        if (!/^Enter Anyway \| \d+ Levels under this ground\. .*Press again to go\.$/.test(asked)) fails.push('CP-GO Hunt Again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
         await shot(page, 'again-asked');
         /* CP-LEAVE: closed and opened, at once and after the slide-out */
         for (const ms of [30, 500]) {
           if (!(await reopen(page, 'hunt-summary', 'l', ms))) { fails.push('CP-LEAVE CONTROL: L did not open the summary'); break; }
           await page.waitForTimeout(200);
-          if (await said() !== 'Hunt again | ') fails.push('CP-LEAVE Hunt again, closed and opened after ' + ms + ' ms, reads ' + JSON.stringify(await said()));
+          if (await said() !== 'Hunt Again | ') fails.push('CP-LEAVE Hunt Again, closed and opened after ' + ms + ' ms, reads ' + JSON.stringify(await said()));
           await press(page, S + '[data-hs-act="again"]', 'CP-LEAVE');
-          if (entered()) { fails.push('CP-LEAVE one press of Hunt again after a reopen walked in'); break; }
+          if (entered()) { fails.push('CP-LEAVE one press of Hunt Again after a reopen walked in'); break; }
           await apart(page);
         }
         await press(page, S + '[data-hs-act="again"]', 'CP-GO', { ms: 700 });
-        if (entered() !== 1) fails.push('CP-GO the answer to Hunt again sent ' + entered() + ' hr_hunt_enter');
+        if (entered() !== 1) fails.push('CP-GO the answer to Hunt Again sent ' + entered() + ' hr_hunt_enter');
         /* CP-BLESS: the end card's Bless asks before gold, as Services does (QA pass 11 F4: 14,635 gp on one press) */
         const B = S + '[data-hs-act="town"][data-step="bless"]', blessed = () => sent(s, 'hr_blessing_buy').length;
         await apart(page);
@@ -214,8 +220,8 @@ async function checks(overrides, shots, opts = {}) {
         else {
           await press(page, B, 'CP-BLESS', { ms: 400 });
           const q = await says(page, B, S + '.hh-intent-msg');
-          if (blessed() || !/^Confirm \| Bless for 385 gp\? A death uses it up\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
-          if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter Anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt again\'s');
+          if (blessed() || !/^Confirm \| Bless for 385 gp\? The Blessing is consumed on death\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
+          if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter Anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt Again\'s');
           await apart(page);
           await press(page, B, 'CP-BLESS', { ms: 500 });
           if (!blessed()) fails.push('CP-BLESS the answer to Bless sent nothing');
@@ -269,7 +275,7 @@ async function checks(overrides, shots, opts = {}) {
       if (near.up) {
         if (!(await wait(near.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) await openWin(near.page, 'l', 'hunt-summary');
         await press(near.page, S + '[data-hs-act="again"]', 'CP-GO', { ms: 700 });
-        if (sent(near.s, 'hr_hunt_enter').length !== 1) fails.push('CP-GO CONTROL: Hunt again on a ground in the hero\'s range sent ' + sent(near.s, 'hr_hunt_enter').length);
+        if (sent(near.s, 'hr_hunt_enter').length !== 1) fails.push('CP-GO CONTROL: Hunt Again on a ground in the hero\'s range sent ' + sent(near.s, 'hr_hunt_enter').length);
       }
       await near.ctx.close();
       /* CP-DRY: a hero with no Stamina is home at the first save, so both presses ask first and the next one goes (played 2026-12-23) */
@@ -279,7 +285,7 @@ async function checks(overrides, shots, opts = {}) {
         if (!(await wait(tired.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) await openWin(tired.page, 'l', 'hunt-summary');
         await press(tired.page, S + '[data-hs-act="again"]', 'CP-DRY', { ms: 500 });
         const again = await says(tired.page, S + '[data-hs-act="again"]', S + '.hh-intent-msg');
-        if (went() || !dry.test(again)) fails.push('CP-DRY Hunt again with no Stamina sent ' + went() + ' and reads ' + JSON.stringify(again));
+        if (went() || !dry.test(again)) fails.push('CP-DRY Hunt Again with no Stamina sent ' + went() + ' and reads ' + JSON.stringify(again));
         if (await openWin(tired.page, 'h', 'hunts')) {
           await press(tired.page, H + '.hw-hunt[data-hunt="' + IN + '"] .hw-hunt-name', 'CP-DRY');
           await press(tired.page, H + '.hw-hunt-enter', 'CP-DRY', { ms: 500 });
@@ -309,11 +315,11 @@ async function checks(overrides, shots, opts = {}) {
         const card = () => p.evaluate(([q, w]) => { const b = document.querySelector(q + '[data-hs-act="again"]'), x = document.querySelector(q + w);
           return [b && b.textContent, (document.querySelector(q + '.hh-intent-msg') || {}).textContent, x && !x.hidden ? x.textContent : '-'].join(' | '); }, [S, W]);
         const starts = () => sent(lead.s, 'hr_hunt_party_start').length;
-        if (await card() !== 'Hunt again |  | -') fails.push('CP-SEAT CONTROL: the leader\'s card reads ' + JSON.stringify(await card()));
+        if (await card() !== 'Hunt Again |  | -') fails.push('CP-SEAT CONTROL: the leader\'s card reads ' + JSON.stringify(await card()));
         await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 600 });
-        if (await card() !== 'Go without Mira | Mira is away. | Wait' || starts()) fails.push('CP-SEAT the first Hunt again with Mira away reads ' + JSON.stringify(await card()) + ' and started ' + starts());
+        if (await card() !== 'Go without Mira | Mira is away. | Wait' || starts()) fails.push('CP-SEAT the first Hunt Again with Mira away reads ' + JSON.stringify(await card()) + ' and started ' + starts());
         await press(p, S + W, 'CP-SEAT', { ms: 400 });
-        if (await card() !== 'Hunt again |  | -' || starts()) fails.push('CP-SEAT Wait reads ' + JSON.stringify(await card()) + ' and started ' + starts());
+        if (await card() !== 'Hunt Again |  | -' || starts()) fails.push('CP-SEAT Wait reads ' + JSON.stringify(await card()) + ' and started ' + starts());
         await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 400 });
         await apart(p);
         await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 800 });
@@ -600,7 +606,7 @@ async function checks(overrides, shots, opts = {}) {
           await press(page, V + '[data-tab="works"]', 'CP-GOLD', { ms: 900 });
           /* live audit 2026-12-07: one press of "Give 1,000 gp" gave gold away; every gift asks first now */
           await asks('a small gift', V + '.hv-works-gifts [data-hs-act="works-give"][data-amount="1000"]', V + '.hh-intent-msg', 1000, 'Give 1,000 gp');
-          await asks('a gift of most of the purse', V + '.hv-works-max', V + '.hh-intent-msg', 78000, 'Give the gold left today');
+          await asks('a gift of most of the purse', V + '.hv-works-max', V + '.hh-intent-msg', 78000, 'Donate Remaining Limit');
           await shot(page, 'works-asked');
         } else fails.push('CP-GOLD X did not open Havora');
         if (await openWin(page, 'c', 'character')) {
@@ -673,9 +679,9 @@ async function checks(overrides, shots, opts = {}) {
         return { cf: [Math.round(c.top), Math.round(c.bottom)], bulk: Math.round(bulk.getBoundingClientRect().bottom), seen: [Math.round(top), Math.round(bottom)],
           tools: !!document.querySelector('[data-hs-win="inventory"] .hw-tools [data-hs-act="sell-cat"].is-on') };
       });
-      if (!g) fails.push('CP-INVIEW CONTROL ' + at + ': Sell selected asked nothing');
+      if (!g) fails.push('CP-INVIEW CONTROL ' + at + ': Sell Selected asked nothing');
       else {
-        if (!g.tools) fails.push('CP-INVIEW CONTROL ' + at + ': Sell all is not in the tools row');
+        if (!g.tools) fails.push('CP-INVIEW CONTROL ' + at + ': Sell All is not in the tools row');
         if (g.cf[0] < g.seen[0] - 1 || g.cf[1] > g.seen[1] + 1) fails.push('CP-INVIEW ' + at + ': the sale\'s confirm opened out of view ' + JSON.stringify(g));
         if (g.cf[0] - g.bulk > 16) fails.push('CP-INVIEW ' + at + ': the sale\'s confirm opened ' + (g.cf[0] - g.bulk) + ' px under the row that asked it ' + JSON.stringify(g));
       }
@@ -781,11 +787,11 @@ async function checks(overrides, shots, opts = {}) {
           if (got.beside) fails.push('CP-AWAY ' + got.beside + ' line(s) stand beside the away card');
           if (got.alert[0] !== 'Enter Anyway' || !/Levels under .*Press again to go\.$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
           if (JSON.stringify(got.alertSent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to Start again sent ' + JSON.stringify(got.alertSent));
-          if (got.away[0] !== 'again' || got.away[1] !== 'Enter Anyway' || !/Levels under .*Press again to go\.$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
-          if (JSON.stringify(got.awaySent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to the return card\'s Hunt again sent ' + JSON.stringify(got.awaySent));
+          if (got.away[0] !== 'again' || got.away[1] !== 'Enter Anyway' || !/Levels under .*Press again to go\.$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt Again: ' + JSON.stringify(got.away));
+          if (JSON.stringify(got.awaySent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to the return card\'s Hunt Again sent ' + JSON.stringify(got.awaySent));
           if (got.carry[0] !== 'Enter Anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
           if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
-          if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
+          if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip Upgrades and Hunt: ' + JSON.stringify(got.regear));
           if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Cost: Free. Each death uses up one Blessing.', 'Bless 2 heroes? Next Blessing: Free. Each death uses up one Blessing.', 'Bless 2 heroes? Cost: 40 gp. Each death uses up one Blessing.'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
         }
@@ -868,6 +874,12 @@ async function checks(overrides, shots, opts = {}) {
             out.note = note ? note.textContent.split('\n') : null;
             out.ends = note ? / retreats\n?$|Ends when the party retreats/.test(host.querySelector('.hw-call-warn.is-on').textContent) : null;
             out.sent = calls.filter((c) => c[0] !== 'hr_boss_call_view' && c[1].p_hunt !== null).map((c) => [c[0], c[1].p_hunt, c[1].p_risk || null]);
+            /* the confirm, and a Start that waits for the friends told (1912-party-told-before-bold.sql): the telling stands while it is out, and goes once it is answered */
+            if (o.wait) {
+              let answer; const taken = async () => { const at = Date.now() + 60000; AA.ageAsks(at); AA.ageAsks(at + AA.TOLD_BACK_MS + 1); await new Promise((ok) => setTimeout(ok, 20)); return calls.filter((c) => c[0] === 'hr_hunt_party_warn' && c[1].p_hunt === null).length; };
+              let ran = 0; act(ctx, k + '-go', paint, () => { ran += 1; return new Promise((ok) => { answer = ok; }); }, null);
+              out.wait = [ran, await taken()]; answer({ ok: false, error: 'party_told' }); await settle(); out.wait.push(await taken());
+            }
             act(ctx, no, paint, () => Promise.resolve({}), null);
             /* Not yet: what was told is taken back once the confirm has been over a moment (1115-far-pick-taken-back.sql) */
             if (o.back) { const at = Date.now() + 60000; AA.ageAsks(at); AA.ageAsks(at + AA.TOLD_BACK_MS + 1); await new Promise((ok) => setTimeout(ok, 20)); out.back = calls.filter((c) => c[0] === 'hr_hunt_party_warn' && c[1].p_hunt === null).length; }
@@ -878,7 +890,7 @@ async function checks(overrides, shots, opts = {}) {
           for (const k of ['call', 'hall']) {
             out[k] = { safe: await read(k, { risk: 'careful', stranger: true }), bold: await read(k, { risk: 'careful', pick: 'bold' }), plan: await read(k, { risk: 'bold', pick: 'steady' }), none: await read(k, { risk: null }),
               told: await read(k, { risk: 'bold', stranger: true, back: true }), untold: await read(k, { risk: 'bold', stranger: true, refuse: true }), press: await read(k, { risk: 'bold', press: 'steady' }), same: await read(k, { risk: 'bold', press: 'bold' }),
-              member: await read(k, { risk: 'bold', stranger: true, leader: 2 }) };
+              member: await read(k, { risk: 'bold', stranger: true, leader: 2 }), wait: await read(k, { risk: 'bold', stranger: true, wait: true }) };
           }
           return Object.assign(out, { rooms: ROOMS });
         }, [xp]).catch((e) => ({ threw: String(e).slice(0, 400) }));
@@ -899,6 +911,7 @@ async function checks(overrides, shots, opts = {}) {
           if (r.safe.sent.length || r.bold.sent.length) fails.push('CP-ROOM the ' + k + ' told somebody on a safe Risk or in its own party: ' + JSON.stringify([r.safe.sent, r.bold.sent]));
           if (!eq(r.told.sent, [['hr_hunt_party_warn', hunt, null]]) || !r.told.note) fails.push('CP-ROOM the ' + k + '\'s Bold press with another account seated sent ' + JSON.stringify(r.told.sent) + ', asked ' + !!r.told.note);
           if (r.told.back !== 1) fails.push('CP-ROOM the ' + k + '\'s Not yet took the telling back ' + r.told.back + ' times, want once');
+          if (!eq(r.wait.wait, [1, 0, 1])) fails.push('CP-ROOM the ' + k + '\'s Start that waits for a told friend: ran, taken back while out, taken back after = ' + JSON.stringify(r.wait.wait));
           if (!eq(r.untold.sent, [['hr_hunt_party_warn', hunt, null]]) || r.untold.note) fails.push('CP-ROOM the ' + k + ' asks though the party was not told');
           /* the pick: one intent, moved only by the server's own section; the one it stands on sends nothing */
           if (!eq(r.press.sent, [['hr_hunt_room_risk_set', hunt, 'steady']]) || r.press.after !== 'bold' || r.press.note) fails.push('CP-ROOM the ' + k + '\'s Steady press sent ' + JSON.stringify(r.press.sent) + ', the pick reads ' + r.press.after);
@@ -923,18 +936,18 @@ async function checks(overrides, shots, opts = {}) {
 }
 
 const MUTANTS = [
-  ['CP-GO Hunt again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
+  ['CP-GO Hunt Again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
   ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
   ['CP-DRY Enter goes unasked with no Stamina', 'src/shell/windows/hunts.js', 'dry: dryWords(sends, hunt), yard: yardWords(sends) });', 'yard: yardWords(sends) });'],
-  ['CP-DRY Hunt again goes unasked with no Stamina', 'src/shell/windows/hunt-summary.js', 'heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });', 'heroes, yard: yardWords(heroes) });'],
+  ['CP-DRY Hunt again goes unasked with no Stamina', 'src/shell/windows/hunt-summary.js', 'dry: dryWords(heroes, hunt), yard: yardWords(heroes) });', 'yard: yardWords(heroes) });'],
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],
   ['CP-AWAY the lines stand beside the away card', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];\n", ''],
   ['CP-AWAY the away line is a line in the alerts too', 'src/shell/widgets/alerts.js', ".filter((a) => a.kind !== 'away')", ''],
-  ['CP-AWAY the return card\'s Hunt again goes unasked', 'src/shell/windows/away.js', 'if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a);', 'restart(ctx, body, a);'],
+  ['CP-AWAY the return card\'s Hunt Again goes unasked', 'src/shell/windows/away.js', 'if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a);', 'restart(ctx, body, a);'],
   ['CP-AWAY Carry on goes unasked', 'src/shell/carry-on.js', '  if (ask && !askStands(s, ask.key)) {', '  if (false) {'],
-  ['CP-AWAY Equip upgrades goes unasked', 'src/shell/windows/away.js', 'if (asksFirst(st, regearAsk(ctx, slots))) {', 'if (false) {'],
+  ['CP-AWAY Equip upgrades goes unasked', 'src/shell/needs-you/press.js', '    ask: regearAsk,\n', ''],
   ['CP-TWICE a double-click answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!e.repeat) first ='],
   ['CP-TWICE a held key answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!(e.detail > 1)) first ='],
   ['CP-GO the first press goes', 'src/shell/armed-ask.js', '  armAsk(sc, ask.key, ask.words, at);\n  return true;', '  armAsk(sc, ask.key, ask.words, at);\n  return false;'],
@@ -954,7 +967,7 @@ const MUTANTS = [
   ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
   ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
   ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(', 'if (false) { armAsk('],
-  ['CP-BLESS its question reads as Hunt again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) ?', 'askUp(sc) ?'],
+  ['CP-BLESS its question reads as Hunt Again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) && !aloneUp ?', 'askUp(sc) && !aloneUp ?'],
   ['CP-ROOM the call says no death before its press', 'src/shell/windows/boss-call-pane.js', "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: true, off: v.pending });"],
   ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "r.lines.join('\\n')", "''"],
   ['CP-ROOM the hall says no death before its press', 'src/shell/windows/boss-hall-pane.js', "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: true, off: v.pending });"],
@@ -963,7 +976,8 @@ const MUTANTS = [
   ['CP-ROOM the pick moves before the server', 'src/shell/windows/room-risk.js', "  sc.warned = false;\n  runIntent(", "  sc.warned = false;\n  el.parentElement.querySelectorAll('[data-risk]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));\n  if (false) runIntent("],
   ['CP-ROOM Bold tells nobody', 'src/shell/windows/room-risk.js', "!roomRiskKills(roomRiskOf(ctx.character, room)) || !strangersIn(ctx, party)", "true"],
   ['CP-ROOM the ask stands though nobody was told', 'src/shell/windows/room-risk.js', "if (r && r.ok) { toldDrawn(", "if (r) { toldDrawn("],
-  ['CP-ROOM Not yet leaves the party told', 'src/shell/windows/room-risk.js', "toldDrawn(sc, ctx.character, () => !!sc.warned,", "toldDrawn(sc, ctx.character, () => true,"],
+  ['CP-ROOM the telling is taken back under the Start that waits for it', 'src/shell/windows/room-risk.js', "() => !!sc.warned || !!sc.out,", "() => !!sc.warned,"],
+  ['CP-ROOM Not yet leaves the party told', 'src/shell/windows/room-risk.js', "toldDrawn(sc, ctx.character, () => !!sc.warned || !!sc.out,", "toldDrawn(sc, ctx.character, () => true,"],
   ['CP-ROOM a safe Risk says a death', 'src/shell/room-death.js', "  if (RISKS[risk].breakOff !== false) return", "  if (false) return"],
   ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
   ['CP-GOLD every gold ask goes unasked', 'src/shell/intent-words.js', "  return asksFirst(sc, { key: what + price,", "  return price < 0 && asksFirst(sc, { key: what + price,"],
@@ -980,7 +994,7 @@ const MUTANTS = [
   ['CP-CLAN-NO the window\'s invite has no Decline', 'src/shell/windows/clan.js', "      + '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"decline\" data-id=\"' + esc(c.id) + '\">' + esc(t('clan.decline')) + '</button></span></li>'),", "      + '</span></li>'),"],
   ['CP-CLAN-NO the window\'s Decline joins', 'src/shell/windows/clan.js', 'settle(ctx, body, st, decline(ctx.account, id),', 'settle(ctx, body, st, join(ctx.account, id),'],
   /* QA pass 16: Hunt again with a seat away asks what Enter asks, and throws nothing */
-  ['CP-SEAT Hunt again with a seat away throws', 'src/shell/go-ask.js', "(range ? range.split('\\n') : [])", "range.split('\\n')"],
+  ['CP-SEAT Hunt Again with a seat away throws', 'src/shell/go-ask.js', "(range ? range.split('\\n') : [])", "range.split('\\n')"],
   ['CP-SEAT the end card offers no Wait', 'src/shell/windows/hunt-summary.js', "'hidden', trainAgain || !(armed && armed.without));", "'hidden', true);"],
   ['CP-SEAT Wait starts the party', 'src/shell/windows/hunt-summary.js', "  if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }\n", ''],
   /* QA pass 16: a price the purse can't pay is off, said as its need, and asks nothing */

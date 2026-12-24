@@ -159,25 +159,25 @@ async function pure(base) {
     const none = sheet(0);
     ok('MPC-3', none.why === 'Set Price' && none.press === 'List', 'no price does not stop the press: ' + JSON.stringify(none));
     const low = sheet(18000);
-    ok('MPC-3', low.why === 'Minimum price: 18,886' && low.terms === '', 'under the store\'s price does not say the floor: ' + JSON.stringify(low));
+    ok('MPC-3', low.why === 'Minimum Price: 18,886' && low.terms === '', 'under the store\'s price does not say the floor: ' + JSON.stringify(low));
     const high = sheet(8_000_000, { ceiling: 7_554_500 });
-    ok('MPC-3', high.why === 'Maximum price: 7,554,500', 'over the server\'s ceiling does not say it: ' + JSON.stringify(high));
+    ok('MPC-3', high.why === 'Maximum Price: 7,554,500', 'over the server\'s ceiling does not say it: ' + JSON.stringify(high));
     ok('MPC-3', sheet(8_000_000).why === '', 'the sheet guesses a ceiling the server has not said: ' + JSON.stringify(sheet(8_000_000)));
     const good = sheet(30000);
     ok('MPC-3', good.why === '' && good.fee === 300 && good.press === 'List for 30,000'
-      && good.terms === 'Listing fee: 300 gp, kept if unsold\nCut: 4% per sale\nNet: 28,800\nListed: 7 days, unsold back to Rares',
+      && good.terms === 'Listing Fee: 300 gp, not refunded if unsold\nMarket Cut: 4% per sale\nNet Proceeds: 28,800\nListed: 7 days, unsold back to Rares',
     'a price in the band does not read its fee, cut, net and days: ' + JSON.stringify(good));
     const poor = sheet(30000, { purse: 299 });
     ok('MPC-3', poor.why === 'Listing fee: 300 gp', 'a fee the purse cannot pay does not stop the press: ' + JSON.stringify(poor));
     ok('MPC-3', sheet(30000, { purse: null }).why === '', 'an unread purse stops the press');
     const under = sheet(18886);
-    const even = M.evenAskOf(rules, 18886);
+    const even = M.evenListAsk(rules, 1, 18886);
     ok('MPC-3', under.why === '' && under.under === 'Below the Shop price of ' + even.toLocaleString('en-US') + '.', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
     ok('MPC-3', good.under === '', 'a sale netting more than the store warns');
     ok('MPC-3', P.pieceSheet({ rules, piece: Object.assign({}, piece, { sell: null }), ask: 30000, ceiling: null, purse: 200000 }).why !== '', 'a piece the store prices at nothing may be listed');
     const chips = P.pieceChips(rules, piece, 31000);
     ok('MPC-3', same(chips.map((c) => [c.chip, c.ask]), [['match', even], ['last', 31000]]), 'the chips are not the store-matching ask and the own last price: ' + JSON.stringify(chips));
-    ok('MPC-3', M.netEachOf(rules, even) >= 18886 && M.netEachOf(rules, even - 1) < 18886, 'the matching chip is not the least ask that nets the store\'s price: ' + even);
+    ok('MPC-3', [even, even - 1].map((a) => M.netEachOf(rules, a) - M.feeOf(rules, 1, a) >= 18886).join() === 'true,false', 'the matching chip is not the least ask that nets the store\'s price after the cut and the fee: ' + even);
     ok('MPC-3', same(P.pieceChips(rules, piece, null).map((c) => c.chip), ['match']), 'a chip shows with no own last price');
     const others = [{ mine: false, ask: 25000, piece: { slot: 'helmet', rarity: 'rare' } }, { mine: true, ask: 20000, piece: { slot: 'helmet', rarity: 'rare' } },
       { mine: false, ask: 19000, piece: { slot: 'helmet', rarity: 'very_rare' } }, { mine: false, ask: 18000, piece: { slot: 'boots', rarity: 'rare' } }];
@@ -199,11 +199,11 @@ async function pure(base) {
     const plain = R.buyWords(l, { held: false, asking: false, purse: 100000 });
     ok('MPC-4', plain.label === 'Buy' && plain.off === false, 'a row a purse covers does not read Buy: ' + JSON.stringify(plain));
     const short = R.buyWords(l, { held: false, asking: false, purse: 5200 });
-    ok('MPC-4', short.off === true && short.label === 'Need 24,800 gp more' && short.why === short.label, 'a short purse does not turn Buy off saying what is missing: ' + JSON.stringify(short));
+    ok('MPC-4', short.off === true && short.label === 'Need 24,800 gp More' && short.why === short.label, 'a short purse does not turn Buy off saying what is missing: ' + JSON.stringify(short));
     const asked = R.buyWords(l, { held: false, asking: true, purse: 100000 });
     ok('MPC-4', asked.label === 'Confirm: 30,000 gp' && asked.off === false, 'an asked Buy does not say its price: ' + JSON.stringify(asked));
     const held = R.buyWords(l, { held: true, asking: false, purse: 5200 });
-    ok('MPC-4', held.label === 'Try again' && held.off === false, 'a lost answer does not read Try again: ' + JSON.stringify(held));
+    ok('MPC-4', held.label === 'Try Again' && held.off === false, 'a lost answer does not read Try Again: ' + JSON.stringify(held));
     ok('MPC-4', P.pieceAskStep(null, l) === 'ask' && P.pieceAskStep({ listing: LIST, ask: 30000 }, l) === 'go'
       && P.pieceAskStep({ listing: LIST, ask: 29000 }, l) === 'ask' && P.pieceAskStep({ listing: BODY, ask: 30000 }, l) === 'ask',
     'the ask does not stand only for the same listing at the same price');
@@ -243,14 +243,14 @@ async function pure(base) {
       [{ what: 'bought', gold: -30000, each: 30000 }, 'Bought Rare Steel Helm · Last File II for 30,000 gp'],
       [{ what: 'listed', gold: -300, each: 30000, fee: 300 }, 'Listed Rare Steel Helm · Last File II at 30,000, fee 300 gp'],
       [{ what: 'cancelled', gold: 0 }, 'Canceled, Rare Steel Helm · Last File II back to Rares'],
-      [{ what: 'returned', gold: 0 }, 'Rare Steel Helm · Last File II unsold, back to Rares'],
+      [{ what: 'returned', gold: 0 }, 'Rare Steel Helm · Last File II unsold. Returned to Rares'],
     ]) ok('MPC-6', line(o) === want, 'History\'s ' + o.what + ' row does not name the piece: ' + JSON.stringify(line(o)));
     const stack = M.historyWords(N.historyRowOf({ at, what: 'sold', item_id: 'coal', qty: 2, gold: 24, each: 13 }), NOW).line;
     ok('MPC-6', /^Sold 2 /.test(stack), 'a stack\'s History row reads as a piece: ' + stack);
     const sold = N.noticeLines([h({ what: 'sold', gold: 28800, each: 30000 })], false);
     ok('MPC-6', sold.length === 1 && sold[0].text === 'The Weighhouse sold Rare Steel Helm for 30,000 gp. Received: 28,800 gp', 'the sale notice does not name the piece: ' + JSON.stringify(sold));
     const back = N.noticeLines([h({ what: 'returned', gold: 0 })], false);
-    ok('MPC-6', back.length === 1 && back[0].text === 'Rare Steel Helm unsold, back to Rares', 'the return notice does not name the piece: ' + JSON.stringify(back));
+    ok('MPC-6', back.length === 1 && back[0].text === 'Rare Steel Helm unsold. Returned to Rares', 'the return notice does not name the piece: ' + JSON.stringify(back));
   }
 
   /* ── MPC-7 THE FILTERS ── */
@@ -282,7 +282,7 @@ const MUTANTS = [
   ['MPC-3 the sheet forgets the floor', 'src/shell/market-pieces.js', "    : ask < floor ? t('shop.piece_min', { floor: whole(floor) })\n", ''],
   ['MPC-3 the sheet nets the ask', 'src/shell/market-pieces.js', "t('shop.terms_net', { net: whole(netEachOf(rules, ask)) })", "t('shop.terms_net', { net: whole(ask) })"],
   ['MPC-3 a short purse may list', 'src/shell/market-pieces.js', 'purse !== null && purse !== undefined && purse < fee ?', 'false ?'],
-  ['MPC-3 the match chip is the store\'s own price', 'src/shell/market-pieces.js', '{ const a = fee ? evenListAsk(rules, 1, piece.sell) : evenAskOf(rules, piece.sell);', '{ const a = piece.sell;'],
+  ['MPC-3 the match chip is the store\'s own price', 'src/shell/market-pieces.js', '{ const a = evenListAsk(rules, 1, piece.sell);', '{ const a = piece.sell;'],
   ['MPC-3 the cheapest other reads one\'s own', 'src/shell/market-pieces.js', '(rows || []).filter((r) => !r.mine && r.piece.slot', '(rows || []).filter((r) => r.piece.slot'],
   ['MPC-3 the worn are not counted', 'src/shell/windows/market/sell-pieces.js', 'const worn = sec.pieces.filter((p) => p.worn).length,', 'const worn = 0,'],
   ['MPC-4 a short purse leaves Buy on', 'src/shell/windows/market/rares.js', 'off: !!short, why: short };', 'off: false, why: short };'],
@@ -297,7 +297,7 @@ const MUTANTS = [
   ['MPC-5 a piece\'s fee reads as a buy', 'src/shell/market-words.js', "r.verb === 'market_list' || r.verb === 'market_piece_list' ?", "r.verb === 'market_list' ?"],
   ['MPC-6 a sale pays the price', 'src/shell/market-model.js', "price: goldWords(h.each || 0), got: goldWords(h.gold) }),", "price: goldWords(h.each || 0), got: goldWords(h.each || 0) }),"],
   ['MPC-6 History reads a piece as a stack', 'src/shell/market-model.js', '  if (h.piece) return { line: pieceHistory(h), when };\n', ''],
-  ['MPC-6 the sale notice forgets the piece', 'src/shell/market-news.js', "text: s.piece ? t('shop.news_sold_piece'", "text: false ? t('shop.news_sold_piece'"],
+  ['MPC-6 the sale notice forgets the piece', 'src/shell/market-news.js', "r.piece && n === 1 ? t('shop.news_sold_piece'", "false ? t('shop.news_sold_piece'"],
   ['MPC-7 a ring reads with its number', 'src/shell/market-pieces.js', "meta.label.replace(/\\s+\\d+$/, '')", 'meta.label'],
   ['MPC-7 a rarity is left out', 'src/shell/market-pieces.js', '...PIECE_RARITIES.map((r) =>', '...PIECE_RARITIES.slice(0, 2).map((r) =>'],
 ];

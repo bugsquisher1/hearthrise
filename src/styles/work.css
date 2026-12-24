@@ -44,8 +44,6 @@
 .hw-jpick-name > b, .hw-jpick-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hw-jpick-sub { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .hw-jpick-lv { color: var(--ink-3); }
-.hw-jpick-sep { color: var(--ink-3); }
-.hw-jpick-sep:has(+ .hw-jpick-why:empty) { display: none; }
 /* a shut job's Level reads quieter than an open job's name (Tyler 2026-12-20: the bold "Needs Smithing 11" lines were the loudest on the list) */
 .hw-jpick-lv.is-short { color: var(--ink-2); }
 .hw-jobs-line.is-picked > .hw-jpick { background: var(--bg-3); box-shadow: inset 2px 0 0 var(--gold); }
@@ -271,21 +269,6 @@
 :root[data-ui="iron"] .hw-jobs-detail .hw-job-about { display: none; }
 :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-inputs { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-ink-2); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote { font: 700 var(--t-body)/1.35 var(--f-ui); color: var(--m-ink); }
-/* the quote said as rows once the order block shows it: the sentence only for a refusal or a shortfall */
-:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row.has-order .hw-job-quote { display: none; }
-:root[data-ui="iron"] .hw-order { order: 5; flex: 1 1 100%; display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(5 * var(--m-ap));
-  box-shadow: inset 0 0 0 var(--m-ap) var(--m-earth-5); background: color-mix(in srgb, var(--m-bone-1) 18%, transparent); }
-:root[data-ui="iron"] .hw-order-facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0 calc(10 * var(--m-ap)); margin: 0; }
-:root[data-ui="iron"] .hw-order-facts[hidden], :root[data-ui="iron"] .hw-order-terms[hidden], :root[data-ui="iron"] .hw-of[hidden], :root[data-ui="iron"] .hw-ot[hidden] { display: none; }
-:root[data-ui="iron"] .hw-of { display: flex; flex-direction: column; gap: calc(var(--m-ap)); }
-:root[data-ui="iron"] .hw-of > dt { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-ink-2); }
-:root[data-ui="iron"] .hw-of > dd { margin: 0; font: 700 var(--t-h2)/1.1 var(--f-ui); color: var(--m-ink); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-:root[data-ui="iron"] .hw-of[data-of="hunt"] > dd { text-decoration: underline dotted var(--m-bronze-1); text-underline-offset: 4px; cursor: help; }
-:root[data-ui="iron"] .hw-order-terms { display: grid; grid-template-columns: max-content max-content; justify-content: start; gap: calc(var(--m-ap)) calc(8 * var(--m-ap)); margin: 0;
-  padding-top: calc(3 * var(--m-ap)); box-shadow: inset 0 var(--m-ap) 0 var(--m-earth-5); }
-:root[data-ui="iron"] .hw-ot { display: contents; }
-:root[data-ui="iron"] .hw-ot > dt { font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--m-ink-2); }
-:root[data-ui="iron"] .hw-ot > dd { margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-ink); }
 /* the amount, its three lengths and Start: one line at the sheet's foot; Start is the window's one brass press */
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-spans { order: 6; flex: 0 0 auto; }
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row > .hw-job-amt { order: 7; margin-left: auto; align-items: center; }
@@ -318,23 +301,14 @@
 :root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { row-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-work-top { min-height: 0; }
 :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-inputs { margin-top: calc(var(--m-ap)); }
-:root[data-ui="iron"] .hw-order { padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); gap: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-order-terms { gap: 0 calc(8 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-ot > dt, :root[data-ui="iron"] .hw-ot > dd { line-height: 1.25; }
 :root[data-ui="iron"] .hw-jobs-side { padding-top: calc(4 * var(--m-ap)); }
-/* critic iron-play P1-7: no empty outline when another job runs; the running job's card is its progress and its Stop, never a refusal */
-:root[data-ui="iron"] .hw-order[hidden], :root[data-ui="iron"] .hw-order-run[hidden], :root[data-ui="iron"] .hw-work-go[hidden] { display: none; }
-:root[data-ui="iron"] .hw-order-run { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); align-items: center; }
-:root[data-ui="iron"] .hw-order-run > .hw-order-facts { grid-column: 1 / -1; }
-:root[data-ui="iron"] .hw-order-bar { min-width: 0; }
-:root[data-ui="iron"] .hw-order-bar > i { width: 0; }
-/* ...and the Hunting row is the cost of the whole day it starts on, so it is said in the warning color */
-:root[data-ui="iron"] .hw-ot[data-ot="hunt"] > :is(dt, dd) { color: var(--m-ink-red); font-weight: 700; }
+/* a hidden Start stays hidden over its own display (critic iron-play P1-7) */
+:root[data-ui="iron"] .hw-work-go[hidden] { display: none; }
 :root[data-ui="iron"] .hw-jobs-board { flex-basis: clamp(300px, calc(100vh - 300px), 620px); }
 /* THE ORDER STAYS A WHOLE SHEET (fin3, 20-work-hunting): on a short World (a hunt at 1366x768) the parchment was cut through by the column's
    scroll, its foot and Start lost under the window's edge. The sheet now shrinks to its column and scrolls inside its own border, ending on a
    whole row (window-fit.js trimEnds). */
 :root[data-ui="iron"] .hw-jobs-detail { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { flex: 0 1 auto; min-height: 0; overflow: hidden auto; align-content: flex-start; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { flex: 0 1 auto; min-height: 0; overflow: hidden auto; align-content: flex-start; }
 /* ...and while no job can start (a hunt: the why says so over the board) what the job is worth comes before its off Start */
 :root[data-ui="iron"] .hw-jobs.is-out .hw-jobs-detail > .hw-work-row > :is(.hw-job-spans, .hw-job-amt, .hw-work-go) { order: 11; }

@@ -790,53 +790,53 @@ export const MONSTERS = {
   goblin_scavenger: { name: 'Goblin Scavenger', icon: '👺', tier: 3, level: 34, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'swarm',
     hp: 162, atk: 20, aim: 28, evasion: 18, def: 3, xp: 580, gp: [13, 37], formula: true, speed: 3200,
-    drops: [{ id: 'copper_ore', everyHours: 0.04, ch: 0.5, band: 'common' }, { id: 'bones', everyHours: 0.04, ch: 0.5, band: 'common' }, { id: 'glowing_copper_fleck', everyHours: 0.25, ch: 0.08, band: 'uncommon' },
-      { id: 'steel_boots', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'scholar_boots', everyHours: 1.136, ch: 0.0176, band: 'scarce' },
-      { id: 'steel_platelegs', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'scholar_pants', everyHours: 1.136, ch: 0.0176, band: 'scarce' }, { id: 'steel_sword', everyHours: 1.136, ch: 0.0176, band: 'scarce' }] },
+    drops: [{ id: 'copper_ore', everyHours: 0.04, ch: 0.48, band: 'common' }, { id: 'bones', everyHours: 0.04, ch: 0.48, band: 'common' }, { id: 'glowing_copper_fleck', everyHours: 0.25, ch: 0.0768, band: 'uncommon' },
+      { id: 'steel_boots', everyHours: 1.136, ch: 0.0169, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 1.136, ch: 0.0169, band: 'scarce' }, { id: 'scholar_boots', everyHours: 1.136, ch: 0.0169, band: 'scarce' },
+      { id: 'steel_platelegs', everyHours: 1.136, ch: 0.0169, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 1.136, ch: 0.0169, band: 'scarce' }, { id: 'scholar_pants', everyHours: 1.136, ch: 0.0169, band: 'scarce' }, { id: 'steel_sword', everyHours: 1.136, ch: 0.0169, band: 'scarce' }] },
   goblin_skulker: { name: 'Goblin Skulker', icon: '👺', tier: 3, level: 38, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'shooter',
     hp: 135, atk: 24, aim: 33, evasion: 18, def: 2, xp: 606, gp: [11, 31], formula: true, speed: 4400,
-    drops: [{ id: 'bones', everyHours: 0.0615, ch: 0.5, band: 'common' }, { id: 'iron_ore', everyHours: 0.154, ch: 0.2, band: 'common' }, { id: 'skulkers_shiv', everyHours: 0.3846, ch: 0.08, band: 'uncommon' },
-      { id: 'steel_platebody', everyHours: 0.7, ch: 0.044, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.7, ch: 0.044, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.7, ch: 0.044, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 0.7, ch: 0.044, band: 'scarce' },
-      { id: 'willow_longbow', everyHours: 5.64, ch: 0.00546, band: 'rare' }, { id: 'willow_crossbow', everyHours: 5.64, ch: 0.00546, band: 'rare' },
+    drops: [{ id: 'bones', everyHours: 0.0615, ch: 0.48, band: 'common' }, { id: 'iron_ore', everyHours: 0.154, ch: 0.192, band: 'common' }, { id: 'skulkers_shiv', everyHours: 0.3846, ch: 0.0768, band: 'uncommon' },
+      { id: 'steel_platebody', everyHours: 0.7, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.7, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.7, ch: 0.0422, band: 'scarce' },
+      { id: 'coppercap_shield', everyHours: 0.7, ch: 0.0422, band: 'scarce' },
+      { id: 'willow_longbow', everyHours: 5.64, ch: 0.00524, band: 'rare' }, { id: 'willow_crossbow', everyHours: 5.64, ch: 0.00524, band: 'rare' },
       /* the first tier-3 gloves (lane b-unsourced-items): a Rare, since the Shop owns the slot's basic */
-      { id: 'steel_gauntlets', everyHours: 5.64, ch: 0.00546, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 5.64, ch: 0.00546, band: 'rare' }, { id: 'scholar_gloves', everyHours: 5.64, ch: 0.00546, band: 'rare' }] },
+      { id: 'steel_gauntlets', everyHours: 5.64, ch: 0.00524, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 5.64, ch: 0.00524, band: 'rare' }, { id: 'scholar_gloves', everyHours: 5.64, ch: 0.00524, band: 'rare' }] },
   goblin_digger: { name: 'Goblin Digger', icon: '👺', tier: 3, level: 40, cls: 'humanoid', family: 'Humanoid', formation: true,
     /* one override (weapon): the copper pot over its eyes turns a blade; a hammer rings it. */
     weaponWeak: 'hammer', weaponResist: ['sword'],
     role: 'brute',
     hp: 226, atk: 18, aim: 22, evasion: 27, def: 10, xp: 949, gp: [18, 52], formula: true, speed: 2600,
     spells: ['blasting_charge'],
-    drops: [{ id: 'copper_ore', everyHours: 0.04167, ch: 0.8, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.4, band: 'common' }, { id: 'bones', everyHours: 0.0667, ch: 0.5, band: 'common' }, { id: 'dented_copper_pot', everyHours: 0.4167, ch: 0.08, band: 'uncommon' },
-      { id: 'steel_helm', everyHours: 1.082, ch: 0.0308, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.082, ch: 0.0308, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.082, ch: 0.0308, band: 'scarce' }, { id: 'steel_warhammer', everyHours: 1.082, ch: 0.0308, band: 'scarce' },
+    drops: [{ id: 'copper_ore', everyHours: 0.04167, ch: 0.768, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.384, band: 'common' }, { id: 'bones', everyHours: 0.0667, ch: 0.48, band: 'common' }, { id: 'dented_copper_pot', everyHours: 0.4167, ch: 0.0768, band: 'uncommon' },
+      { id: 'steel_helm', everyHours: 1.082, ch: 0.0296, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.082, ch: 0.0296, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.082, ch: 0.0296, band: 'scarce' }, { id: 'steel_warhammer', everyHours: 1.082, ch: 0.0296, band: 'scarce' },
       /* the first tier-3 belts (lane b-unsourced-items), Rares above the Shop's basic belt */
-      { id: 'steel_belt', everyHours: 14, ch: 0.00238, band: 'rare' }, { id: 'boarhide_belt', everyHours: 14, ch: 0.00238, band: 'rare' }, { id: 'scholar_belt', everyHours: 14, ch: 0.00238, band: 'rare' },
+      { id: 'steel_belt', everyHours: 14, ch: 0.00229, band: 'rare' }, { id: 'boarhide_belt', everyHours: 14, ch: 0.00229, band: 'rare' }, { id: 'scholar_belt', everyHours: 14, ch: 0.00229, band: 'rare' },
       /* the jeweler's tier 3 gem (src/data/jewelry.js), broken out of the copper seams: last, so no earlier row's draw moves */
-      { id: 'seam_jasper', everyHours: 14, ch: 0.00238, band: 'rare' }] },
+      { id: 'seam_jasper', everyHours: 14, ch: 0.00229, band: 'rare' }] },
   hobgoblin_foreman: { name: 'Hobgoblin Foreman', icon: '👹', tier: 3, level: 46, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'brute',
     hp: 344, atk: 25, aim: 32, evasion: 33, def: 15, xp: 1597, gp: [27, 80], formula: true, speed: 3000,
     /* his spell: the lash he drops (foremans_lash), swept across the two tiles in front of him (lane/d-spell-tuning) */
     spells: ['lash_sweep'],
-    drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.3333, ch: 0.6, band: 'common' }, { id: 'coal', everyHours: 0.3333, ch: 0.6, band: 'common' }, { id: 'foremans_lash', everyHours: 2.5, ch: 0.08, band: 'uncommon' },
-      { id: 'steel_platebody', everyHours: 4.55, ch: 0.044, band: 'scarce' }, { id: 'boarhide_body', everyHours: 4.55, ch: 0.044, band: 'scarce' }, { id: 'scholar_body', everyHours: 4.55, ch: 0.044, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.044, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 17.5, ch: 0.0114, band: 'rare' }] },
+    drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'coal', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'foremans_lash', everyHours: 2.5, ch: 0.0768, band: 'uncommon' },
+      { id: 'steel_platebody', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' },
+      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 17.5, ch: 0.011, band: 'rare' }] },
   chief_coppercap: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, boss: true,
     /* one override (element): the polished cauldron he wears for a crown sheds frost. */
     elements: { frost: 25, poison: -15 },
     role: 'caster',
     hp: 1206, atk: 30, aim: 34, evasion: 37, def: 17, xp: 6137, gp: [94, 282], formula: true, speed: 2800,
     spells: ['slag_toss', 'slag_rain'],
-    drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coppercaps_tallow', everyHours: 2.78, ch: 0.144, band: 'uncommon' },
-      { id: 'steel_platebody', everyHours: 9.48, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 9.48, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 9.48, ch: 0.0422, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 9.48, ch: 0.0422, band: 'scarce' }, { id: 'steelgrate', everyHours: 30, ch: 0.0133, band: 'rare' }, { id: 'war_crown', everyHours: 29.6, ch: 0.0135, band: 'rare' },
-      { id: 'willow_wand', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'willow_spellbook', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'willow_staff', everyHours: 36.4, ch: 0.011, band: 'rare' },
+    drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coppercaps_tallow', everyHours: 2.78, ch: 0.138, band: 'uncommon' },
+      { id: 'steel_platebody', everyHours: 9.48, ch: 0.0405, band: 'scarce' }, { id: 'boarhide_body', everyHours: 9.48, ch: 0.0405, band: 'scarce' }, { id: 'scholar_body', everyHours: 9.48, ch: 0.0405, band: 'scarce' },
+      { id: 'coppercap_shield', everyHours: 9.48, ch: 0.0405, band: 'scarce' }, { id: 'steelgrate', everyHours: 30, ch: 0.0128, band: 'rare' }, { id: 'war_crown', everyHours: 29.6, ch: 0.013, band: 'rare' },
+      { id: 'willow_wand', everyHours: 36.4, ch: 0.0105, band: 'rare' }, { id: 'willow_spellbook', everyHours: 36.4, ch: 0.0105, band: 'rare' }, { id: 'willow_staff', everyHours: 36.4, ch: 0.0105, band: 'rare' },
       /* the Cauldron and his Rares keep him in the trophy band (125-150 h) and the rare band (20 h) a hero on the tier path (drop-tables.mjs); the Cauldron 274 h since steel is item Level 40 (lane/scale-grounds-2) */
-      { id: 'verdigris_cake', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'coppercaps_cauldron', everyHours: 325, ch: 0.00123, band: 'trophy' }] },
+      { id: 'verdigris_cake', everyHours: 36.4, ch: 0.0105, band: 'rare' }, { id: 'coppercaps_cauldron', everyHours: 325, ch: 0.00118, band: 'trophy' }] },
 
   /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy. HE PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Measured on tools/balance-sim/boss-call-table.mjs. Aim and evasion read the to-hit ratio (src/data/to-hit.js). Art: monster-art.js HUNT_ART_ALIAS. ══ */
-  rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 16, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true, // farmed from about Level 10 (Tyler 2026-12-20; boss-call-table.mjs)
+  rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 16, shownLevel: 10, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true, // farmed from about Level 10 (Tyler 2026-12-20; boss-call-table.mjs)
     elements: { ember: 25, frost: -15, poison: 50 },
     spells: ['tail_lash', 'squeal'],
     hp: 1450, atk: 26, aim: 33, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
@@ -844,7 +844,7 @@ export const MONSTERS = {
     drops: [{ id: 'kingstooth', ch: .01, band: 'rare' }],
     phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1600 } },
   /* HIS ADDS (hunt-grounds.js `adds`, boss-phases.js): the ground's own Drain Rat, called too, so a wave pays nothing (only his win drops). No boss: a slot's "target is a boss" tells them apart. */
-  drain_rat_called: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 14, cls: 'vermin', family: 'Vermin', formation: true, called: true, add: true,
+  drain_rat_called: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 14, shownLevel: 5, cls: 'vermin', family: 'Vermin', formation: true, called: true, add: true,
     hp: 200, atk: 42, aim: 18, evasion: 6, def: 0, xp: 0, gp: [0, 0], speed: 3400, drops: [] },
   chief_coppercap_called: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, called: true, boss: true,
     elements: { frost: 25, poison: -15 },
@@ -962,7 +962,7 @@ export const MONSTERS = {
     spells: ['smoke_pot'],
     drops: [{ id: 'wolf_pelt', everyHours: 0.4946, ch: 0.209, band: 'common' }, { id: 'bones', everyHours: 0.2966, ch: 0.348, band: 'common' }, { id: 'torn_company_badge', everyHours: 1.485, ch: 0.0695, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 4.294, ch: 0.024, band: 'scarce' }, { id: 'leather_body', everyHours: 4.294, ch: 0.024, band: 'scarce' }, { id: 'apprentice_body', everyHours: 4.294, ch: 0.024, band: 'scarce' },
-      { id: 'iron_javelin', everyHours: 2.1, ch: 0.0492, band: 'scarce' }, { id: 'road_carnelian', everyHours: 49.46, ch: 0.00209, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 7, ch: 0.0147, band: 'rare' }] },
+      { id: 'iron_javelin', everyHours: 3.13, ch: 0.033, band: 'scarce' }, { id: 'road_carnelian', everyHours: 49.46, ch: 0.00209, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 7, ch: 0.0147, band: 'rare' }] },
 };
 
 /* GROUND PACKS (src/data/grounds): each pack's new monsters join the table, a copy each (the seal below writes onto its rows).

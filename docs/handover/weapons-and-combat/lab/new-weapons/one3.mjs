@@ -1,0 +1,1 @@
+const a=JSON.parse(process.argv[2]);if(a.sep)process.env.SEP='1';const {run}=await import('./lib3.mjs');let r;const t=Date.now();try{r=run(a);delete r.seatOf;}catch(e){r={err:String(e.stack).slice(0,300)}}console.log(JSON.stringify({...a,...r,sec:(Date.now()-t)/1000}));

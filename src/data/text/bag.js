@@ -13,20 +13,20 @@ export const BAG_TEXT = Object.freeze({
   eat: 'Eat',
   burn: 'Burn',
   open_cache: 'Open',
-  plan_open_gear: 'Open, keep gear',
-  plan_open_parts: 'Open, keep parts',
-  plan_open_coin: 'Open, keep gold',
+  plan_open_gear: 'Open, Keep Gear',
+  plan_open_parts: 'Open, Keep Parts',
+  plan_open_coin: 'Open, Keep Gold',
   plan_cache_only: 'Only sealed caches can be set to Open.',
-  cache_planned: { one: 'Your plan opened 1 cache.', other: 'Your plans opened {count} caches.' },
+  cache_planned: { one: 'Loot Rules opened 1 cache.', other: 'Loot Rules opened {count} caches.' },
   cache_planned_gold: 'Gold received: {gold}.',
-  on_bar: 'On the bar (key {key})',
-  put_on_bar: 'Put on the bar',
-  bar_loading: 'Loading the bar…',
-  shop_loading: 'Loading the shop…',
-  shop_wont: 'Shop won\'t buy this',
+  on_bar: 'On Action Bar (Key {key})',
+  put_on_bar: 'Add to Action Bar',
+  bar_loading: 'Opening Action Bar…',
+  shop_loading: 'Opening the shop…',
+  shop_wont: 'The shop does not buy this item',
   locked_first: 'Unlock it first.',
-  link: 'Link in chat',
-  plans_loading: 'Loading loot rules…',
+  link: 'Link in Chat',
+  plans_loading: 'Opening Loot Rules…',
   loot_plan: 'Loot Rule',
   on_pickup: 'On pickup',
   /* a named fuel's burn: the server's answer, with the company flame's rise while the flame is lit (1155, burst_mpts) */
@@ -71,6 +71,8 @@ export const BAG_TEXT = Object.freeze({
   /* ...and with Rares in the selection (?ui=iron, rare-picks.js): both named, as its sale is asked. A Rare is no stack. */
   put_away_all: 'Deposited {what}',
   rares_n: { one: '{count} Rare', other: '{count} Rares' },
+  very_rares_n: { one: '{count} Very Rare', other: '{count} Very Rares' },
+  signatures_n: { one: '{count} Signature', other: '{count} Signatures' },
   stacks_one: '{n} stack',
   rares_unpriced: { one: '{count} selected Rare can\'t be sold to the Shop.', other: '{count} selected Rares can\'t be sold to the Shop.' },
   storage_away: 'Storage can only be used in town.',
@@ -79,11 +81,11 @@ export const BAG_TEXT = Object.freeze({
   unlocking: 'Unlocking…',
   locked_n: { one: 'Locked {count} stack', other: 'Locked {count} stacks' },
   unlocked_n: { one: 'Unlocked {count} stack', other: 'Unlocked {count} stacks' },
-  locks_reading: 'Loading locks…',
+  locks_reading: 'Checking locks…',
   /* An outfit's bundle (the Key Warden): Use owns the outfit for this hero (src/shell/windows/inventory/outfit-bundle.js). Labels. */
   bundle_owned: 'Outfit already owned',
   /* the first press arms the use (a tradeable item, used for good): the second unlocks it */
-  bundle_confirm: 'Press again to unlock for good',
+  bundle_confirm: 'Press again to unlock permanently',
   /* a shield over a two-handed weapon (or the reverse) takes the other hand off: the first press says which (inventory/actions.js wear) */
   unequips_hands: 'This unequips {item}, because a two-handed weapon needs both hands. Press Confirm to equip.',
   bundle_busy: 'Unpacking…',
@@ -99,7 +101,7 @@ export const BAG_TEXT = Object.freeze({
   store_bag_empty: 'Bag empty',
   store_reading: 'Opening Storage…',
   /* a worn slot with a trade-off Equip upgrades leaves to the player (the doll's mark) */
-  slot_choice: 'Gear choice waiting',
+  slot_choice: 'Gear Choice Available',
   /* the press that opens those pieces (?ui=iron) */
   choose_upgrade: 'Choose Upgrade',
   /* what a plain press moves, remembered (storePrefsOf `press`) */
@@ -148,7 +150,7 @@ export const BAG_TEXT = Object.freeze({
   ring_tab: 'Key Ring',
   ring_locked: 'Locked',
   ring_empty: 'No keys',
-  ring_unlock: 'Unlock: {gold}',
+  ring_unlock: 'Unlock for {gold}',
   ring_unlocking: 'Unlocking…',
   ring_unlocked: 'Key Ring unlocked',
   /* The key help at the window's foot, one hint a row: the key, then "to" and what it does (grid.js keyHintHtml sets the key apart). */
@@ -163,15 +165,15 @@ export const BAG_TEXT = Object.freeze({
   key_lock: 'L to lock',
   /* a press out to the server (inventory/actions.js) */
   equipping: 'Equipping…',
-  taking_off: 'Taking it off…',
+  taking_off: 'Unequipping…',
   /* an upgrade put on in a hunt (src/session/hunt-equip-intents.js, 1175-hunt-equip.sql): it leaves the bag at once and goes on at the seed
      horizon, 32 s on, saved at the next settle (46 s on live 2026-12-19); the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
   hunt_goes_on: 'Your hero puts it on within a minute.',
-  hunt_going_on: 'Going on: {item}',
+  hunt_going_on: 'Equipping: {item}',
   /* the hunt ended before it went on: an alert line (src/shell/town-news.js notWornWatch) */
   not_worn: 'Not equipped on {who}: {items}. The hunt ended first.',
   not_worn_heroes: 'Items not equipped on {count} heroes. The hunt ended first.',
-  hunt_weapon_only: 'Only another {type} while hunting',
+  hunt_weapon_only: 'Only another {type} can be equipped during a hunt.',
   hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
   hunt_type_axe: 'pair of axes',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
@@ -181,7 +183,7 @@ export const BAG_TEXT = Object.freeze({
   hunt_role: 'That would change your role. Swap it in town.',
   hunt_vitals_health: 'That would lower your max health. Swap it in town.',
   hunt_vitals_mana: 'That would lower your max mana. Swap it in town.',
-  hunt_take_off: 'Take gear off in town',
+  hunt_take_off: 'Gear can be removed only in town.',
   hunt_ammo: 'Ammo can\'t be changed during a hunt',
   hunt_pending: 'Already being equipped',
   selling: 'Selling…',
@@ -194,7 +196,7 @@ export const BAG_TEXT = Object.freeze({
   /* the item menu's List on market while the server says trading is off (inventory/menu.js; windows/market-door.js tradingShut) */
   trading_later: 'Trading opens with the Market',
   /* the Valuables pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
-  rares_below: 'Rare pieces: {n}, shown below',
+  rares_below: 'Rare Items: {n}',
   /* a search under a category that finds nothing there names the categories it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
   none_found_in: 'No matches here. Found in {cats}.',
   piece_sell_ask: 'Sell for {gold}?',
@@ -203,14 +205,14 @@ export const BAG_TEXT = Object.freeze({
   piece_wear_on: 'Equip on {name}',
   piece_suit_hunting: '{name} is hunting',
   piece_sell_ask_suit: 'This suits {name}. Sell it for {gold}?',
-  piece_worn_on: '{name} wears it now',
-  give_in_town: 'Only in town',
+  piece_worn_on: 'Equipped on {name}',
+  give_in_town: 'Available in Town',
   piece_sold: 'Sold for {gold}',
-  piece_store_none: 'The shop won\'t buy this',
-  piece_sales_spent: 'The shop won\'t buy more today',
+  piece_store_none: 'The shop does not buy this item',
+  piece_sales_spent: 'Daily shop limit reached',
   /* BREAK DOWN (1408-break-down.sql; core/break-down.js): a free Rare destroyed for parts of its Trait's home ground. The second press names them, and what the piece
      is worth another way: whom it suits, else the store's price (a blind player traded a 6,465 gp Rare for 12 gp of parts, 2026-12-20) */
-  break_down: 'Break down',
+  break_down: 'Break Down',
   break_ask: 'The shop pays {gold}. Break it down for {parts} instead?',
   break_ask_suit: 'This suits {name}. Break it down for {parts}?',
   break_part: '{count} {name}',
@@ -219,7 +221,7 @@ export const BAG_TEXT = Object.freeze({
   /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
-  piece_given_to: '{name} has it now',
+  piece_given_to: 'Given to {name}',
   piece_gives_spent: 'Daily gift limit reached',
   giving: 'Giving…',
   /* THE IMBUEMENTS on a worn slot's line (inventory/imbue-line.js; 21-flame-temper-imbue-loot.md 3.6): what the slot wears, each one held
@@ -259,6 +261,7 @@ export const BAG_TEXT = Object.freeze({
   iv_rule_coin: 'Open, Keep Gold',
   iv_level: 'Level',
   iv_sort_value: 'Sort by Value',
+  iv_heroes: 'All Heroes',
   iv_sell_junk: 'Sell Junk',
   iv_more: 'More',
   iv_hunt_loot: 'Hunt Loot',

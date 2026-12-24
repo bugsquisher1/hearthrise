@@ -23,6 +23,7 @@ import { heroNow } from '../hud-predict.js';
 import { trainingOf } from '../../data/training.js';
 import { itemIconHtml, itemName } from './bits.js';
 import { hudSheet } from './iron-hud-sheet.js';
+import { findHeld, itemKey } from '../../session/find-hold.js';
 
 export const FEED_LINES = 6;
 const TABS = Object.freeze([['loot', t('hud.an_sec_loot')], ['combat', CHAT_TABS.find((c) => c.id === 'combat').label]]);
@@ -34,14 +35,27 @@ export function lootOrder(seen, loot) {
   for (const [id, n] of now) if (seen.get(id) !== n) { seen.delete(id); seen.set(id, n); }
   return [...seen.keys()];
 }
-const SEEN = new WeakMap();   // CharacterSession -> item -> count
+/* An item counts here as it falls from the body, never at the save before it (src/session/find-hold.js). `kept` is this feed's memory for one hero
+   ({ session, items }): the first look at a hunt shows it whole. Pure but for `kept`. */
+export function fallenLoot(kept, session, loot, held, at) {
+  const first = kept.session !== session;
+  if (first) Object.assign(kept, { session, items: new Map() });
+  return loot.map((l) => {
+    const was = kept.items.get(l.item) || { n: first ? l.count : 0, to: first ? l.count : 0, since: at };
+    kept.items.set(l.item, was);
+    if (l.count !== was.to) Object.assign(was, { to: l.count, since: at });
+    if (was.to < was.n || (was.to > was.n && !held(itemKey(l.item), was.since, at))) was.n = was.to;
+    return was.n === l.count ? l : { ...l, count: was.n, value: l.value === null ? null : Math.round((l.value * was.n) / l.count) };
+  }).filter((l) => l.count > 0);
+}
+const SEEN = new WeakMap();   // CharacterSession -> { counts: item -> count, kept }
 function lootLines(cs) {
   const a = analyzerOf(cs);
   if (!a) return [];
   let seen = SEEN.get(cs);
-  if (!seen) SEEN.set(cs, seen = new Map());
-  const now = heroNow(cs, a.hero), loot = now.loot || [], by = new Map(loot.map((l) => [l.item, l]));
-  return withGold(lootOrder(seen, loot).map((id) => by.get(id)), now.gold);
+  if (!seen) SEEN.set(cs, seen = { counts: new Map(), kept: {} });
+  const now = heroNow(cs, a.hero), loot = fallenLoot(seen.kept, (huntOf(cs) || {}).sessionId, now.loot || [], (key, since, at) => findHeld(cs, key, since, at), Date.now()), by = new Map(loot.map((l) => [l.item, l]));
+  return withGold(lootOrder(seen.counts, loot).map((id) => by.get(id)), now.gold);
 }
 
 /** The loot's lines, oldest first: the hunt's `coins` over its newest `items` (the line with no item), FEED_LINES in all. Pure. */
@@ -88,7 +102,7 @@ export function patchIronFeed(el, ctx, ground) {
   if (tab === 'loot') {
     rows(box.querySelector('.is-loot'), loot, {
       key: (l) => l.item,
-      build: (l) => element(ctx.doc, '<li>' + (l.item ? itemIconHtml(ctx.glyphs, l.item) : '<i class="hi-feed-coin"></i>') + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
+      build: (l) => element(ctx.doc, '<li class="hi-feed-i">' + (l.item ? itemIconHtml(ctx.glyphs, l.item) : '<i class="hi-feed-coin"></i>') + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
       patch: (li, l) => { const name = l.item ? itemName(l.item) : t('hud.purse'); cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', name); text(li.querySelector('.hi-feed-n'), name); text(li.querySelector('small'), l.item ? '×' + whole(l.count) : ''); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
     const pick = box.querySelector('.hi-feed-ground button');

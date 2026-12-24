@@ -20,10 +20,10 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const count = (v, or) => (Number.isInteger(v) && v >= 0 ? v : or);
 const isWeapon = (w) => own(FIRST_ROAD, w);
 
-/* THE NEXT RESET'S QUOTE (1063 hr_talent_reset_quote): { price, free ('level' | 'first' | 'premium' | null) }, or null when the server offers
+/* THE NEXT RESET'S QUOTE (1063 hr_talent_reset_quote): { price, free ('level' | 'first' | 'premium' | null), paid (today's paid resets) }, or null when the server offers
    none today. The press sends the price back, only compared (quote_changed when it moved). */
 const FREE_WHY = new Set(['level', 'first', 'premium', 'used', 'new']);
-export const quoteFrom = (q) => (!isObj(q) || q.available !== true || !Number.isSafeInteger(q.price) || q.price < 0 ? null : { price: q.price, free: FREE_WHY.has(q.free) ? q.free : null });
+export const quoteFrom = (q) => (!isObj(q) || q.available !== true || !Number.isSafeInteger(q.price) || q.price < 0 ? null : { price: q.price, free: FREE_WHY.has(q.free) ? q.free : null, paid: count(q.paid_today, 0) });
 
 function sectionOf(sec) {
   if (!isObj(sec) || sec.live !== true) return null;
@@ -60,7 +60,7 @@ export const leftOf = (tl) => { const l = pointsLeft(tl, tl.hand); return l.road
 /** Every point spent, on every weapon type and in the Hearth: what a reset gives back. */
 export const spentAll = (tl) => Object.keys(tl.weapons).filter(isWeapon).reduce((n, w) => n + spentRoad(buildOf(tl, w)), spentHearth(buildOf(tl, null)));
 
-/** What wearing saved build `b` costs now, as the server prices it (1946 hr_talent_use_quote): free when the hero has worn it before, under the
+/** What wearing saved build `b` costs now, as the server prices it (1946 hr_talent_use_quote): free when the server says it is finished (`used`), under the
     free Levels, and for the first few of each weapon type, else a reset; null when no reset is offered today. */
 export function useQuote(tl, b) {
   if (b.used) return { price: 0, free: 'used' };
@@ -70,10 +70,10 @@ export function useQuote(tl, b) {
 /** How many new builds of `weapon` are still free. */
 export const newLeft = (tl, weapon) => Math.max(0, ROAD_RULES.newBuildsFree - count(tl.made[weapon], 0));
 
-/** The saved builds, each { id, name, weapon, used, active, build }. */
+/** The saved builds, each { id, name, weapon, used (free to go back to now), learned (worn before), unspent (points it would leave), active, build }. */
 export function buildsFrom(list) {
   if (!Array.isArray(list)) return [];
-  return list.filter((b) => isObj(b) && Number.isInteger(b.id) && isWeapon(b.weapon)).map((b) => ({ id: b.id, name: typeof b.name === 'string' && b.name ? b.name : null, weapon: b.weapon, used: b.used === true, active: b.active === true,
+  return list.filter((b) => isObj(b) && Number.isInteger(b.id) && isWeapon(b.weapon)).map((b) => ({ id: b.id, name: typeof b.name === 'string' && b.name ? b.name : null, weapon: b.weapon, used: b.used === true, learned: b.learned === true, unspent: count(b.unspent, 0), active: b.active === true,
     build: cleanBuild({ ...(isObj(b.build) ? b.build : {}), weapon: b.weapon, hearth: b.hearth }) }));
 }
 

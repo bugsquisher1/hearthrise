@@ -132,6 +132,13 @@ const cases = {
     if (!heavy || !light) return 'CONTROL: no plate or cloth body piece';
     const dh = A.defenseGearPm({ body: heavy }, M.ITEMS), dl = A.defenseGearPm({ body: light }, M.ITEMS);
     if (!(dh.armorPm > dh.wardPm) || !(dl.wardPm > dl.armorPm)) return 'a plate body splits ' + JSON.stringify(dh) + ', a cloth one ' + JSON.stringify(dl);
+    /* a shield beside a one-hand weapon: heavy keeps more off (owner 2026-12-23), light and medium the same as without one */
+    const shield = Object.keys(M.ITEMS).find((id) => id === 'bronze_rimmed_shield'), sword = 'practice_sword', book = 'oak_spellbook';
+    if (!shield || !M.ITEMS[book]) return 'CONTROL: no shield or spellbook to wear';
+    const gainOf = (id) => A.defenseGearPm({ body: id, weapon: sword, shield }, M.ITEMS).armorPm - A.defenseGearPm({ weapon: sword, shield }, M.ITEMS).armorPm;
+    const more = M.dangerData.GEAR_STEPS.slotPm.body * (sp.heavy.shieldArmorSteps - sp.heavy.armorSteps);
+    if (!(more > 0) || gainOf(heavy) - dh.armorPm !== more || gainOf(light) !== dl.armorPm) return 'a plate body beside a shield adds ' + gainOf(heavy) + ' to ' + dh.armorPm + ' without one, a cloth one ' + gainOf(light) + ' to ' + dl.armorPm;
+    if (A.defenseGearPm({ body: heavy, weapon: sword, shield: book }, M.ITEMS).armorPm - A.defenseGearPm({ weapon: sword, shield: book }, M.ITEMS).armorPm !== dh.armorPm) return 'a plate body beside a spellbook is paid as beside a shield';
     /* in steps: the same plate 100 item Levels up keeps the same armor over ward (a share would grow) */
     const W = M.dangerData.GEAR_STEPS.slotPm.body, lv = M.ITEMS[heavy].iL; /* (its item Level, not its wear: 12-targets 8.3 wears a piece 10 under it) */
     if (dh.armorPm - dh.wardPm !== W * (sp.heavy.armorSteps - sp.heavy.wardSteps) || dh.armorPm !== W * (lv + sp.heavy.armorSteps)) return 'a plate body\'s split is not its steps on its item Level: ' + JSON.stringify(dh);
@@ -562,8 +569,10 @@ const mutants = [
   { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
   { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
-  { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 })', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0 })']] },
-  { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
+  { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15,', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0,']] },
+  { name: 'every hero in heavy is paid as a tank', case: 'slope', edits: [['src/core/hunt/amount.js', "tank = disciplineOf(wornRoleKey(eq, items)) === 'shield'", 'tank = true']] },
+  { name: 'a shield adds nothing to heavy', case: 'slope', edits: [['src/core/hunt/amount.js', '(tank && split.shieldArmorSteps) || split.armorSteps', 'split.armorSteps']] },
+  { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? (tank && split.shieldArmorSteps) || split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
   { name: 'the reference health read at the hero\'s Level for a blow at a monster', case: 'reference', edits: [[A, '(topBpOf(source) / 10000) * refHealth(L0);', '(topBpOf(source) / 10000) * refHealth(lvOf(source));']] },
   { name: 'pressure never read', case: 'reference', edits: [[A, 'base = c.mean * (AMOUNT.pressurePm / 1000) *', 'base = c.mean *']] },
   { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(L) / refHealth(L0));', ';']] },

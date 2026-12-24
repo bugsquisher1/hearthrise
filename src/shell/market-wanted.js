@@ -39,7 +39,7 @@ export function bidsOf(raw) {
 }
 
 /** A piece Wanted's terms (`crit`): { slot, traits: [id], minRank, rarity }, or null. */
-function critOf(raw) {
+export function critOf(raw) {
   if (!isObj(raw) || typeof raw.slot !== 'string' || !WANT_RARITIES.includes(raw.rarity)) return null;
   const traits = Array.isArray(raw.traits) ? raw.traits.filter((x) => typeof x === 'string' && ID.test(x)).slice(0, 3) : [];
   return { slot: raw.slot, traits, minRank: pos(raw.min_rank) || 1, rarity: raw.rarity };
@@ -86,6 +86,9 @@ export function critWords(c) {
     + (traits.length ? t('market.want_piece_with', { traits: traits.join(t('market.want_or')) }) : '')
     + (c.minRank > 1 && ROMAN[c.minRank] ? t('market.want_piece_rank', { rank: ROMAN[c.minRank] }) : '');
 }
+
+/** Its name in a list: "Rare Helmet". */
+export const critName = (c) => t('market.mi_piece_kind', { rarity: t('item.rarity_' + c.rarity), slot: slotWords(c.slot) });
 
 /** The same in a column's small line: "Venom II, Keen II", or "Any Trait". */
 export const critShort = (c) => (c.traits.length ? c.traits.map((id) => (nameOf(id) || id) + (c.minRank > 1 && ROMAN[c.minRank] ? ' ' + ROMAN[c.minRank] : '')).join(', ') : t('market.want_any_trait'));

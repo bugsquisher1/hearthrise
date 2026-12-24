@@ -4,7 +4,7 @@
 --
 -- STATUS: supabase/migration-notes/2285-clan-boss.sql.json (STAGED until the Coordinator applies it).
 -- RESTATEMENT-DEBT-ACK: each splice is one exact line over an md5-pinned image of the body; hr_hunt_apply_instance pays gold, and restating it here would drop whatever a lane ahead of this one adds to it
--- ORDER: after 1929 and 1947 (the images of three of the bodies it splices), 2280 (his mode), 2281 (his Danger row) and 2282 (his room), 1801 (home_at runs the after-hunt choice) and 2082 (attack counts in a
+-- ORDER: after 1929 and 1947 (the images of three of the bodies it splices), 2280 (his mode), 2281 (his Danger row) and 2282 (his room), 1801 (home_at runs the after-hunt choice) and 2442 (attack counts in a
 --   settle); before 2286 (his room joins hr_hunts). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- EDGE: before or after this file. The engine that reads `broken_attacks` goes before the switch opens.
 --

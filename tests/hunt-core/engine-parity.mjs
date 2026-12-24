@@ -68,7 +68,7 @@ const SEED = '-4611686018427387904';
    2026-11-16, "just balance the hunting grounds xp vs having a unique formula everywhere"); a party's XP moves its Levels, and the Levels their rolls.
    The peer keys on hunt_check (hunt-settle.js huntPeerKeys, member.js frozenKey) move no pin.
    RE-PINNED 2026-11-17 (lane/d-flat-party-xp merged with set/v0.2.135 at 0d2552906), THE TABLE ONLY: the set's own pins (lane/c-tower-all re-pinned the set's
-   output: the income dial's coin and Turning Blow's sewer-2 kills 114 -> 121) move for the three parties from settle 1 (warrens-4 209, glade-4 515, sewer-2
+   output: the income dial's coin and Sweeping Blow's sewer-2 kills 114 -> 121) move for the three parties from settle 1 (warrens-4 209, glade-4 515, sewer-2
    121 kills as pinned); the lone kiting ranger holds. Cause, proved on an archive of this tree with the set's src/data/party-class-xp.js and
    src/core/hunt/xp-share.js laid back: all four set pins hold (exit 0). The one party table pays each party another cell than its ground's row did, and a
    party's XP moves its Levels, and the Levels their rolls. The baseline is --write here.
@@ -316,11 +316,11 @@ const SEED = '-4611686018427387904';
    four scenarios with a Healer (warrens-4, glade-4, sewer-2, muster-steps-4, from settle 1): every world and timeline hash and every kill count held
    (245 / 520 / 148 / 108 / 171), glade-1-kite held whole. Cause: the Healer's default bar loses d_undertow (src/data/rule-subjects.js), so the report's
    bar rows drop it and Spring Tide's slot moves 8 -> 7 (warrens-4's settle-1 members diffed against origin/main: that row and that index, nothing
-   else). Undertow never fired in a party and Green Sickness's alone rule never holds beside another hero, so no blow moved. Proof the switch moves
+   else). Undertow never fired in a party and Pestilence's alone rule never holds beside another hero, so no blow moved. Proof the switch moves
    none: origin/main with TALENT_RULES.live true holds all five old pins (no pinned hero's settle hands the engine a build). */
 /* RE-PINNED 2026-12-05 (lane/talents-ux, QA pass 18 P2-8: the Healer's alone rule never fired), A BALANCE DIAL MEANT TO MOVE THEM: warrens-4, glade-4
    and sewer-2 from settle 1, world, timeline and tally (kills 245 -> 256, 520 -> 559, 108 -> 111); glade-1-kite (no Healer) and muster-steps-4 held
-   whole. Cause: the Healer's default Green Sickness waits on mana at least 40%, not 78% (src/data/rule-subjects.js SICKNESS_WHEN), so a pinned
+   whole. Cause: the Healer's default Pestilence waits on mana at least 40%, not 78% (src/data/rule-subjects.js SICKNESS_WHEN), so a pinned
    Healer casts it between heals and the packs die sooner. The lane's other engine change (the old Talents' src/core/talents.js: the suggested road follows the
    bar) moves none: no pinned hero's settle hands the engine a build or a standing rule. Proof: this tree with SICKNESS_WHEN back on 78 holds all
    five old pins (exit 0). */
@@ -380,7 +380,7 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-23 (claude/project-thread-b3aj5x, the owner's ruling that no weapon types share an ability), DATA MEANT TO MOVE THEM: every
    world, every four's tally, and sewer-2's timeline; every kill count held (281 / 592 / 151 / 116 / 195).
    Cause, read by laying the settles beside origin/set/v0.3.40's (6f3508686a): a unit carries its opening (openOn, openPm), and the start bars hold
-   each weapon type's Counter, so the fight's report lists one more action (Stand Fast, Clear Spring). Sewer-2's front hero casts its own moves. */
+   each weapon type's Counter, so the fight's report lists one more action (Stand Fast, Purifying Spring). Sewer-2's front hero casts its own moves. */
 /* RE-PINNED 2026-12-23 (the weapon abilities joined with claude/project-thread-djrvqr 633fb6b469), RULES MEANT TO MOVE THEM (owner 2026-12-23:
    weapon weaknesses and resistances on every hit, stats by rarity): all five from settle 1 (kills 281 -> 286, 592 -> 578, 151, 116, 195 -> 201).
    Proved by laying the old files back one at a time over the join: with a weakness at x1.20 on a basic alone and no resistance (combat.js
@@ -392,6 +392,11 @@ const SEED = '-4611686018427387904';
    default 5 -> 3 and the Mage's 6 -> 4 (src/data/rule-subjects.js, 1826). Proved: with 5 and 6 put back every pin holds. */
 /* RE-PINNED 2026-12-23 (the weapon abilities joined with main 9a5d855792, v0.3.40): both sides above, together. Proved: with main's Distances
    (rule-subjects.js) and its Culvert Bat (monster-roles.js, monsters.js) put back to the abilities' own, all five pins of 5bbe48c12a hold. */
+/* RE-PINNED 2026-12-24 (v0.3.44's set), RULES AND DATA MEANT TO MOVE THEM, every kill count held: muster-steps-4 (601cf116f2: heavy armor keeps
+   more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
+   rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
+/* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
+   Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -551,6 +556,7 @@ const WRITERS = [
                    died at 16:48. The engine now places the bar again at each boundary's Level (hunt-spawn.js heroAtLevel).
      sewer-2       a pair with spells, cooldowns and a heal: the world string's carry.
      glade-1-kite  a lone ranger buying store arrows by the sheaf: the session's carry.
+     warrens-1-poor  a lone mage on 200 gold: the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
    The mutants below drop one carried thing each and must break a cut (`cut: true`). */
 const XPM = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const CUTS = Object.freeze([10000, 60000, 600000, 0]);
@@ -559,17 +565,18 @@ const CUT_SCENARIOS = Object.freeze({
     equipment: { weapon: 'iron_warhammer', body: 'iron_platebody', helmet: 'iron_helm' }, start: () => ({ levelXp: XPM.charXpForLevel(15) - 50 }) },
   'sewer-2': { hunt: 'millrace_sewer', L: 20, roles: ['melee_dps', 'healer'], spanMs: 1200000 },
   'glade-1-kite': { hunt: 'mosslight_glade', L: 26, roles: ['ranger'], fullSet: true, spanMs: 1200000 },
+  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 26, roles: ['mage'], spanMs: 1200000, gold: 200, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
 });
 const canonical = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 /** One scenario at one cut (0 = one window): what the cut played. */
 function cutRun(P, sc, windowMs) {
   const events = [];
   const r = P.run(sc.hunt, sc.L, sc.roles, { spanMs: sc.spanMs, windowMs: windowMs || sc.spanMs, secret: SEED, dropEnded: true, xpFrac: true,
-    ...(sc.fullSet ? { fullSet: true } : {}), ...(sc.bar ? { bar: sc.bar } : {}), ...(sc.equipment ? { equipment: sc.equipment } : {}), ...(sc.start ? { start: sc.start } : {}),
+    ...(sc.fullSet ? { fullSet: true } : {}), ...(sc.bar ? { bar: sc.bar } : {}), ...(sc.equipment ? { equipment: sc.equipment } : {}), ...(sc.start ? { start: sc.start } : {}), ...(sc.gold ? { gold: sc.gold, plan: sc.plan } : {}),
     onWindow: (out) => { for (const e of out.events || []) events.push(e); } });
   return { kills: r.totals.kills, events: h12(JSON.stringify(events)), world: h12(String(r.world)),
     value: h12(canonical([r.totals, r.items, r.heroItems, r.heroXp, r.heroRares, r.rareRolls, r.killsBy, r.members, r.playedMs])),
-    said: 'kills ' + r.totals.kills + ', deaths ' + r.totals.falls + ', store ' + r.totals.store + ', buys ' + canonical(r.totals.buys) };
+    said: 'kills ' + r.totals.kills + ', deaths ' + r.totals.falls + ', store ' + r.totals.store + ', buys ' + canonical(r.totals.buys) + ', ended ' + r.totals.ended.join() };
 }
 /** Null when every cut of every named scenario plays the one hunt, else the first that does not. */
 function cutsDiffer(P, names) {
@@ -577,6 +584,7 @@ function cutsDiffer(P, names) {
     const sc = CUT_SCENARIOS[name];
     const one = cutRun(P, sc, 0);
     if (!(one.kills > 0)) return 'window-cut: ' + name + ' killed nothing in one window (a scenario that plays nothing proves nothing)';
+    if (sc.ends && !one.said.endsWith(' ' + sc.ends)) return 'window-cut: ' + name + ' no longer ends ' + sc.ends + ' in one window (' + one.said + ')';
     for (const ms of CUTS.filter((c) => c > 0)) {
       const got = cutRun(P, sc, ms);
       for (const k of ['events', 'world', 'value']) {

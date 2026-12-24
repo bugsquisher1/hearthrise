@@ -388,7 +388,8 @@ const ARMS = {
     const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });
     const callers = walk(join(ROOT, 'src')).filter((f) => /hr_faction_(join|swap_start|swap_finish|outfit_claim|view)\b/.test(readFileSync(f, 'utf8')))
       .map((f) => f.slice(ROOT.length + 1).split('\\').join('/'));
-    if (callers.join() !== 'src/session/faction-intents.js') bad.push('FS-GRANT the client modules naming a faction verb are ' + JSON.stringify(callers) + ', want the client lane\'s one');
+    /* spend-save.js lists the verbs that take gold, to save the hunt first; it calls none of them */
+    if (callers.join() !== 'src/session/faction-intents.js,src/session/spend-save.js' || /\brpc\(|\bask(Via)?\(/.test(readFileSync(join(ROOT, 'src/session/spend-save.js'), 'utf8'))) bad.push('FS-GRANT the client modules naming a faction verb are ' + JSON.stringify(callers) + ', want the client lane\'s one and the spend list, which calls nothing');
     return bad;
   },
 

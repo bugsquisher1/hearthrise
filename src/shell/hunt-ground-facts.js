@@ -143,8 +143,15 @@ export function bigPullParts(hunt, link) {
 const groundName = (g) => huntName(g.hunt);
 const groundFloor = (g) => { const b = (HUNT_INDEX[g.hunt] || {}).band; return b ? b[0] : 0; };
 
-/* The open grounds where `item` drops: those a creature carrying it stands on, lowest floor first, else the cheapest pull that brings one. */
+/* The open grounds where `item` drops: those a creature carrying it stands on, lowest floor first, else the cheapest pull that brings one. Read once an
+   item: the tables are the page's own and a new language loads the page again, while the Hunt Report asked for every ground 24 ms at a time as it opened. */
+const DROPS = new Map();
 function dropsAt(item) {
+  let at = DROPS.get(item);
+  if (!at) DROPS.set(item, at = readDrops(item));
+  return at;
+}
+function readDrops(item) {
   const standing = [], pulled = [];
   for (const g of Object.values(OPEN_GROUNDS)) {
     const here = new Set(g.pockets.flatMap((p) => (p.pack || p.spawns).concat(p.spawns).map((s) => s.monster)));

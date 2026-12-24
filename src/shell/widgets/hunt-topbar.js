@@ -27,7 +27,7 @@ import { keylessOn } from '../key-words.js';
 import { levelOf } from '../../session/character-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { tipOf } from '../../render/gloss.js';
-import { tallyOf } from '../../session/tally-sections.js';
+import { tallyOf, heldOn, labelOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { taskKills } from '../hud-predict.js';
@@ -114,6 +114,8 @@ function patchIron(el, cs, h, train) {
   const fell = !train && h && !h.ended ? fellOf(cs, h.huntId) : null, fb = el.querySelector('.ht-fell');
   text(fb, fell ? fell.count : '');
   attr(fb.parentElement, 'title', fell ? fell.why : null);
+  const name = el.querySelector('.ht-name');
+  cls(name.parentElement, 'is-long', name.textContent.length > 20);   // on a laptop it starts at the plate's left, clear of the gold (iron-hud.css, town review T169)
   const mark = el.querySelector('.ht-mark'), depth = el.querySelector('.ht-depth');
   text(mark, m.risk);
   attr(mark, 'title', m.after ? t('hud.risk_after') : tipOf('depth'));
@@ -257,11 +259,10 @@ export function depthMark(cs, hunt) {
 /** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's
     kills on screen since that save (hud-predict.js; it stood still 90 s beside a Kills line that rose), one short of done until the server says done. */
 export function taskLine(cs, hunt) {
-  const tl = hunt ? tallyOf(cs) : null;
-  const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
-  const row = x ? tallyTask(x.task) : null;
-  if (!x || !row) return '';
-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: taskKills(cs, x), of: x.target });
+  const on = heldOn(tallyOf(cs), hunt), x = on.find((r) => !r.done) || on[0];
+  if (!x || !tallyTask(x.task)) return '';
+  const label = labelOf(x.task);
+  return x.done ? t('hud.task_done', { label }) : t('hud.task_line', { label, n: taskKills(cs, x), of: x.target });
 }
 
 /**
@@ -305,8 +306,8 @@ function patchSteps(el, cs, hunt) {
   box.textContent = '';
   for (let i = 0; i < s.pips; i++) {
     const fill = Math.max(0, Math.min(1, s.on - i)), pip = box.ownerDocument.createElement('i');
-    if (fill >= 1) pip.className = 'is-on';
-    else if (fill > 0) { const b = pip.appendChild(box.ownerDocument.createElement('b')); b.style.width = Math.round(fill * 100) + '%'; }
+    pip.className = fill >= 1 ? 'ht-pip is-on' : 'ht-pip';
+    if (fill > 0 && fill < 1) { const b = pip.appendChild(box.ownerDocument.createElement('b')); b.style.width = Math.round(fill * 100) + '%'; }
     box.appendChild(pip);
   }
 }

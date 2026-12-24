@@ -10,6 +10,7 @@
 //   bandWords(row, lv)  "Level 1 to 8" (+ ", you are 3" when known)
 //   adviceOf(cs)         THE ONE RECOMMENDATION for this hero or its party, off the server's own numbers
 //   recommendation(levels, rows, pays)  the same, from what it is handed
+//   freshGround(levels, rows, pays, usual, hunted)  a ground this hero has never hunted that is as good a trip as the usual pick, or null
 //   nextGroundFrom(hunt, advice)  the advice's ground when it is a step up from `hunt` (the summary's Next ground)
 //   packFor(bag)        what the hunt carries: the bag's own hunt supplies,
 //                        every stack, at most the server's line cap
@@ -28,6 +29,8 @@ import { SESSION_LIMITS } from '../data/hunt-sessions.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { paysOf, estimateOf } from '../session/gold-estimate-sections.js';
+import { dangerOf } from '../session/danger-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { levelDeathShare, levelDeathLoss } from '../core/action-rules.js';
 import { whole, gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -300,19 +303,45 @@ export function adviceLevel(lv, est) {
   return est && est.xp > 0 && left > 0 && left * 3600 <= est.xp * NEAR_LEVEL_S ? lv.level + 1 : lv.level;
 }
 
-/** The advice for this hero, or its party: the recommendation with what it was read from ({ row, said, levels, pays }), all the server's. Null before its Level comes.
+/* A GROUND NEVER HUNTED PAYS ABOUT AS WELL (mock players 2026-12-24: every party of four walked one road, and none was ever sent to Mosslight Glade, the
+   Greenfire Smelter or the Icehouse, which pay it 87 to 98% of the pick): permille of the usual pick's pay. */
+export const FRESH_PM = 850;
+/**
+ * A GROUND THIS HERO HAS NEVER HUNTED, AS GOOD A TRIP AS THE USUAL PICK, or null: `usual` (recommendation's row) is hunted already, every one of `levels`
+ * stands inside the ground's band, and it pays FRESH_PM of the usual pick or more; the one that pays most. ABOUT AS SAFE is the band: played on the engine from
+ * Depth 1, a four in its band dies 0 times an hour on Steady and within 0.05 of the usual pick on Bold (0.05 to 0.20 a party), a lone hero and a pair never.
+ * `hunted`: a Set of the grounds the server holds a record on, null while it has not said, which names nothing. One hunt there and the usual pick is back. Pure.
+ */
+export function freshGround(levels, rows, pays, usual, hunted) {
+  if (!hunted || !pays || !usual || !hunted.has(usual.hunt) || !Object.hasOwn(pays, usual.hunt) || !levels.length) return null;
+  const lo = Math.min(...levels), top = Math.max(...levels), enough = pays[usual.hunt] * FRESH_PM;
+  return rows.filter((r) => !hunted.has(r.hunt) && r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt) && pays[r.hunt] * 1000 >= enough)
+    .sort((x, y) => pays[y.hunt] - pays[x.hunt] || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null;
+}
+/** The grounds this hero has hunted, the server's: a step held on the ground (danger-sections.js) and its open or latest hunt. Null before the section comes. */
+export function huntedOf(cs) {
+  const d = dangerOf(cs), h = huntOf(cs);
+  return d ? new Set([...Object.keys(d.held), ...Object.keys(d.deepest), ...(d.playing ? [d.playing.hunt] : []), ...(h ? [h.huntId] : [])]) : null;
+}
+
+/** The advice for this hero, or its party: the recommendation with what it was read from ({ row, said, levels, pays, fresh }), all the server's. Null before its Level comes.
+    `row` is the usual pick, the road's (the server's Keep going walks it, 1186-keep-going.sql hr_keep_going_ground); `fresh` the ground never hunted that goes before it, or null.
     This hero's own Level is adviceLevel's: a Level it is minutes from counts as reached. */
 export function adviceOf(cs, rows = huntRows()) {
   const lv = levelOf(cs), p = partyMembershipOf(cs);
   if (!lv) return null;
-  const pays = paysOf(cs), at = (level) => { const levels = [].concat(adviceLevels(level, p)).filter(Number.isInteger); return { ...recommendation(levels, rows, pays), levels, pays }; };
+  const pays = paysOf(cs), hunted = huntedOf(cs);
+  const at = (level) => {
+    const levels = [].concat(adviceLevels(level, p)).filter(Number.isInteger), rec = recommendation(levels, rows, pays);
+    return { ...rec, levels, pays, fresh: rec.said ? freshGround(levels, rows, pays, rec.row, hunted) : null };
+  };
   const now = at(lv.level), soon = now.said ? adviceLevel(lv, estimateOf(cs, now.row.hunt)) : lv.level;
   return soon === lv.level ? now : at(soon);
 }
-/** The recommended ground's id, where there is one to say. */
+/** The recommended ground's id, where there is one to say: the ground never hunted first. */
 export function advisedHunt(cs) {
   const a = adviceOf(cs);
-  return a && a.said ? a.row.hunt : null;
+  return a && a.said ? (a.fresh || a.row).hunt : null;
 }
 
 /** The road's ground by Level alone (no measured pay read): the row of recommendation above. */
@@ -342,6 +371,7 @@ export function nextGroundFrom(hunt, advice, rows = huntRows()) {
  * `coach`: the ground the coach's card on screen names, or null: it wins, so the card and the page say one ground (beta audit 2026-12-18: "Mill Cellar,
  * then Enter" over the Thicket, picked for a Level 4 hero minutes from Level 5). `level`: the hero's own Level, the server's: the advice counts a Level
  * minutes away as reached (adviceLevel), and the Cellar is open until it IS reached.
+ * A ground never hunted (`rec.fresh`) goes before both: the window opens on it until the hero has hunted there once, but never over a hunt still open.
  * `last`: { huntId, endReason } of the hero's latest hunt, or null. Null when there is no row at all.
  */
 export function openingPick(rec, list, last, coach = null, level = null) {
@@ -351,14 +381,16 @@ export function openingPick(rec, list, last, coach = null, level = null) {
   const open = (hunt, at = top) => list.find((r) => r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt));
   const named = coach ? open(coach, level) : null;
   if (named) return named;
+  if (rec && rec.fresh && !(last && last.endReason === null)) return rec.fresh;
   const was = last && last.endReason !== 'died' ? open(last.huntId) : null;
   return was && advised && was.band[0] > advised.band[0] ? was : advised;
 }
 
-/** THE LIST'S TWO TAGS on one ground: "Recommended" on the advice, where it is said (it pays this company most), and "Better gear" on the ground whose gear
+/** THE LIST'S TAGS on one ground: "Recommended" on the advice, where it is said (it pays this company most), "Not Yet Hunted" on the ground never hunted it names beside it, and "Better gear" on the ground whose gear
     beats what drops there (hunt-tutorial.js gearStep: the coach's own answer). Two questions, one name each. Pure. */
 export function adviceTag(r, rec, step) {
   if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');
+  if (rec && rec.fresh && rec.fresh.hunt === r.hunt) return t('hunts.key_not_hunted');
   return step && step.hunt === r.hunt ? t('hunts.tag_next_step') : '';
 }
 

@@ -3,13 +3,15 @@
 // heroes whose own bag holds it; the press is the Inventory's one `equip` intent, and its bar follows.
 //   wearerOf(holders, item)     { hero, ops } the first of them it is an upgrade for now, or null
 //   wornBy(heroes, item)        the hero wearing it, or null
+//   giverOf(holders, heroes, to)  { from, hero } one who holds it and the hero named `to` whose upgrade it is, both in town, or null
 //   itemSays(heroes, item)      what a piece Equip Upgrades has no word on is to them, in Item Details' verdict, or '' (H171: a boss's shield said nothing)
 //   wearFind(hero, ops)         the press
 import { judgeFor } from '../loot-for.js';
 import { equipOps, handsDropped } from '../bag-model.js';
 import { wearBlock } from '../gear-gate.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
-import { bagOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
+import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
+import { huntOf } from '../../session/hunt-sections.js';
 import { rowsFor } from '../item-verdicts.js';
 import { ITEMS } from '../../data/items.js';
 import { t } from '../../render/player-text.js';
@@ -26,6 +28,13 @@ export function wearerOf(holders, item) {
 }
 
 export const wornBy = (heroes, item) => heroes.find((h) => Object.values(equipmentOf(h) || {}).includes(item)) || null;
+
+/* An upgrade in another hero's bag offered Deposit alone, and the way to its hero was the Inventory's (new-player review 2026-12-23). */
+export function giverOf(holders, heroes, to) {
+  const hero = to ? heroes.find((h) => nameOf(h) === to) : null, home = (h) => { const x = huntOf(h); return !x || x.ended; };
+  const from = hero && home(hero) && !holders.includes(hero) ? holders.find(home) : null;
+  return from ? { from, hero } : null;
+}
 
 /** @returns {string} */
 export function itemSays(heroes, item) {

@@ -177,7 +177,7 @@
 .hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; gap: 12px; margin: 0 0 0 auto; }
 /* ...a lesson's foot stays one row in the strip: a second row reached the hero at 1024x600 (HR-11) */
 .hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-coach-place) { flex-wrap: nowrap; }
-.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-coach-place) > [data-hs-act="coach-off"] { order: 0; flex: none; }
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-coach-place) > .hs-coach-off[data-hs-act="coach-off"] { order: 0; flex: none; }
 /* IN TOWN IT HANGS TO THE ROW'S LEFT (the bar's groups, 2026-11-16: an 8-icon row put a card hung at its left edge over Town and Home
    at the World's top right): its right end under the first icon, its tip at that icon's middle. */
 .hs-launchers > .hs-pointer { left: auto; right: calc(100% - 46px); }
@@ -239,7 +239,7 @@
 .hs-coach-foot:has(> .hs-coach-place) { flex-wrap: wrap; row-gap: 0; justify-content: flex-start; }
 .hs-coach-place { margin-right: auto; }
 .hs-coach-place ~ .hs-coach-got { margin: 0; }
-.hs-coach-foot:has(> .hs-coach-place) > [data-hs-act="coach-off"] { order: 1; flex: 1 0 100%; text-align: left; }
+.hs-coach-foot:has(> .hs-coach-place) > .hs-coach-off[data-hs-act="coach-off"] { order: 1; flex: 1 0 100%; text-align: left; }
 .hs-coach-off:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
 /* The block rule's one offer (time-offer-card.js): no fold, its facts one to a line under the words, its answers left, Not now quiet at the right. */
 .hs-pointer.is-offer:not(.is-min) { padding-right: 12px; }
@@ -297,9 +297,9 @@
 .hs-launch:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -4px; }
 .hs-launch.is-open { color: var(--gold-2); }
 .hs-launch.is-open::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--gold); }
-/* THE NAME CHIP: an icon's name and its key on hover, the icon row's and any other door's that carries the pair (.hs-keytip: the bar's Hunt prep).
+/* THE NAME CHIP: an icon's name and its key on hover, on the icon row.
    It stands over the coach's card hung under the row (z 5) and under a group's menu (z 12) (QA audit 2026-11-18 N5: the card painted over every name). */
-:is(.hs-launch, .hs-keytip)::before {
+.hs-launch::before {
   content: attr(data-tip) "  " attr(data-key);
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 11;
   padding: 3px 8px; white-space: pre;
@@ -308,7 +308,7 @@
   border-image: url('../../assets/ui/steel-frame-thin.png') 3 / var(--art-3) stretch; image-rendering: pixelated;
   opacity: 0; pointer-events: none; transition: opacity 120ms ease-out;
 }
-:is(.hs-launch, .hs-keytip):is(:hover, :focus-visible)::before { opacity: 1; }
+.hs-launch:is(:hover, :focus-visible)::before { opacity: 1; }
 /* A named icon's tip is its key alone, a chip in the icon's own corner: under the row it lay over the hunt bar's Leave hunt (Tyler 2026-12-18) */
 @container hud (min-width: 1081px) {
 .hs-launch:has(> .hs-launch-word)::before { content: attr(data-key); top: 2px; right: 1px; padding: 0 3px; line-height: 1.15; border: 1px solid var(--steel-btn); border-image: none; }
@@ -325,7 +325,7 @@
 }
 /* NO KEYS AND NO HOVER ON TOUCH (phone playtest 2026-10-31): no key chip on a sheet's head, no tooltip stuck on the icon a
    tap focused. A held icon says its name instead (launcher-names.js); a press on a grey button says why (off-why.js). */
-:root.is-touch .hs-win-head .hs-key, :root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }
+:root.is-touch .hs-win-head .hs-key, :root.is-touch .hs-launch::before { display: none; }
 /* Every key on the Controls page is one a touch screen does not have. */
 :root.is-touch .st .st-tab[data-cat="controls"] { display: none; }
 .hs-launch-name, .hs-off-why { position: fixed; z-index: 80; box-sizing: border-box; width: max-content; max-width: min(320px, calc(100vw - 8px)); margin: 0; padding: 2px 8px; pointer-events: none;
@@ -669,7 +669,7 @@
   .hs-win-head .hs-key, .hs-launch::before { display: none; }
   /* THE PHONE LAYOUT HAS NO KEYS EITHER (key-words.js keylessOn; QA pass 14: a phone whose browser reports a hover never gets
      :root.is-touch, and the Town sheet stood a key under every window): no key in a group's sheet, no hover chip (the Controls page and a help line's keys: settings-model.js, shell.js) */
-  .hs-launch-key, .hs-keytip::before { display: none; }
+  .hs-launch-key { display: none; }
   /* A GROUP'S MENU IS A SHEET (CLAUDE.md §7: never a bottom nav): it slides out at the right under the icon row, where a window's sheet
      stands, with the sheet's steel spine; its windows two to a line at a thumb's height, so eight fit the shortest phone unscrolled. */
   .hs-launch-menu {
@@ -724,12 +724,12 @@
   .hs-coach-foot:has(> .hs-coach-place) { flex-wrap: nowrap; }
   .hs-win-coach > .hs-pointer.is-line:is(:has(.hs-coach-place), [data-tutorial="add_skill"]) > .hs-coach-text { white-space: nowrap; overflow: hidden; padding-block: 0; }
   .hs-win-coach > .hs-pointer.is-line > .hs-coach-foot:has(> .hs-coach-place) { width: auto; }
-  .hs-coach-foot:has(> .hs-coach-place) > [data-hs-act="coach-off"] { order: 0; flex: none; }
+  .hs-coach-foot:has(> .hs-coach-place) > .hs-coach-off[data-hs-act="coach-off"] { order: 0; flex: none; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) { padding: 0 0 0 12px; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }
-  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }
+  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-title { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-text { line-height: 1.3; }
   .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-text { line-height: 1.25; }
   /* What that costs the words' box, past the 40 px row and 4 px foot every cap below already takes off: the title's own line, less

@@ -38,6 +38,8 @@ export function sanitizeSummary(v) {
     by: typeof v.by === 'string' && v.by.trim() ? v.by.trim().slice(0, 40) : null,
     /* What ended that member (the server's end_by_why), a reason code or null. */
     why: typeof v.why === 'string' && REASON.test(v.why) ? v.why : null,
+    /* the other heroes of the hunt that had gone home by its end: [name, why, how long each hunted, when] (the server's party_ends) */
+    ...(Array.isArray(v.ends) && v.ends.some(endOf) ? { ends: v.ends.map(endOf).filter(Boolean).slice(0, ENDS_MAX) } : {}),
     ms: num(v.ms) !== null && v.ms >= 0 ? Math.floor(v.ms) : null,
     kills: int(v.kills), xp: num(v.xp), gold: num(v.gold), lootValue: num(v.lootValue), balance: num(v.balance), died: int(v.died),
     /* The server's per-hour figures at the end (the analyzer's): balance and Level XP for everyone, raw XP premium only. */
@@ -76,6 +78,9 @@ export function sanitizeSummary(v) {
   };
 }
 
+const ENDS_MAX = 8;
+const endOf = (e) => (Array.isArray(e) && typeof e[0] === 'string' && e[0].trim() && typeof e[1] === 'string' && REASON.test(e[1]) && nat(e[2]) !== null && ms(e[3]) !== null
+  ? [e[0].trim().slice(0, 40), e[1], e[2], ms(e[3])] : null);
 const WORDS = ['safe', 'close', 'near'];
 const RAN = ['gold_out', 'heals_out', 'ammo_out', 'runes_out'];
 const WHY = /^[a-z_]{0,24}$/;

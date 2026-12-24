@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
+import { streamerOn } from '../render/streamer.js';
 import { pathShows } from '../session/path-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { leftOf, talentsOf } from '../session/talent-sections.js';
@@ -32,13 +33,13 @@ export function keyLabel(key) {
 export { glyphSvg };
 
 /**
- * Does the server offer this row to the hero on screen? A Game Master row only to the Game Master; a row tied to a section
+ * Does the server offer this row to the hero on screen? A Game Master row only to the Game Master, never in Streamer Mode; a row tied to a section
  * (src/data/shell-windows.js `section`) only while the server sends that section. The icon row, the All characters sheet
- * and a place's tap (src/app/world-pane.js) read this one answer. Pure.
+ * and a place's tap (src/app/world-pane.js) read this one answer.
  */
 export function rowOffered(r, cs) {
   if (!r) return false;
-  if (r.gm === true && !gmOf(cs)) return false;
+  if (r.gm === true && (!gmOf(cs) || streamerOn())) return false;
   if (typeof r.section === 'string') { const v = cs && typeof cs.read === 'function' ? cs.read(r.section) : null; return !!v && typeof v === 'object'; }
   return true;
 }
@@ -107,7 +108,7 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
    counted here; nothing when the server has not said it. Display only. ══ */
 function purseHtml(ctx) {
   const g = goldOf(ctx.character);
-  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b>' + whole(g) + '</b></span>';
+  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b class="hs-purse-n">' + whole(g) + '</b></span>';
 }
 
 /** The `launchers` widget body: one button per window row that has a launcher, and one per group (its menu under it while open).

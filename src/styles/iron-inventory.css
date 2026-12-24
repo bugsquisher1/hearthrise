@@ -88,7 +88,7 @@
 :root[data-ui="iron"] .iv > .iv-item { display: none; position: absolute; z-index: 7; box-sizing: border-box; margin: 0; padding: calc(11 * var(--m-ap)) calc(9 * var(--m-ap)) calc(12 * var(--m-ap)); background-color: var(--k-body); }
 :root[data-ui="iron"] .iv > .iv-item.is-on { display: flex; flex-direction: column; align-items: stretch; }
 :root[data-ui="iron"] .iv.is-carry > .iv-item { display: none; }
-:root[data-ui="iron"] .it-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .it-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .it-body > * { flex: none; }
 :root[data-ui="iron"] .it-body .ik-row { font-size: var(--t-micro); line-height: 1.38; gap: calc(3 * var(--m-ap)); }
 /* a long label folds, its number never does: "+2.5% (+2.5%)" beside Damage Reduction was cut at the edge */
@@ -103,7 +103,7 @@
 :root[data-ui="iron"] .it-body .r-unique { --it-rar: var(--rar-unique); }
 :root[data-ui="iron"] .it-name { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .it-name > b { display: block; padding-right: calc(33 * var(--m-ap)); font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .04em; color: var(--it-rar, var(--k-value)); overflow-wrap: anywhere; }
-:root[data-ui="iron"] .it-head:has(> .it-tools:empty) .it-name > b { padding-right: 0; }   /* a Rare has neither press: its long name takes the row */
+:root[data-ui="iron"] .it-head:has(> .it-tools:empty) .it-title { padding-right: 0; }   /* a Rare has neither press: its long name takes the row */
 :root[data-ui="iron"] .it-name > small { display: block; margin-bottom: var(--m-ap); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .it-name > small > i { font-style: normal; font-weight: 700; color: var(--it-rar, var(--k-value)); }
 :root[data-ui="iron"] .it-tools { position: absolute; right: 0; top: 0; display: flex; gap: calc(2 * var(--m-ap)); }
@@ -210,9 +210,9 @@
 :root[data-ui="iron"] .it-side > b { font-weight: 600; color: var(--k-say-party); }
 /* a hunt at 1366: the Combat column folds and the party's cards narrow while an item is open, so all three stand side by side */
 :root[data-ui="iron"] .iv.is-tight .iv-col { display: none; }
-:root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) [data-hs-widget="party"] { min-width: 0; width: 160px; }
+:root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) .hs-widget.is-party { min-width: 0; width: 160px; }
 :root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) .hp-party { width: 160px; min-width: 0; }
-:root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) .hp-party .hp-line > :not(.hp-name) { display: none; }
+:root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) .hp-party .hp-line > :is(.hp-lead, .hp-role, .hp-state) { display: none; }   /* named, never :not(): tests/dead-css.mjs costly() */
 :root[data-ui="iron"] .hs-win[data-hs-win="inventory"]:has(> .hs-win-body > .iv.is-tight) { min-width: var(--iv-tight, auto); max-width: var(--iv-tight, none); }
 :root[data-ui="iron"] .iv.is-tight .iv-foot { gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .iv.is-tight .iv-foot > :is(.iv-coin, .hw-gold, .hw-gold + .ik-vdiv) { display: none; }
@@ -233,7 +233,7 @@
 :root[data-ui="iron"] .iv-view > .iv-over { grid-row: 1 / 3; }
 /* a page over the bag is exactly the bag's height and scrolls inside: its own length never sizes the window */
 :root[data-ui="iron"] .iv-view > .iv-over { min-height: 100%; }
-:root[data-ui="iron"] .iv-well { grid-row: 2; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .iv-well { grid-row: 2; overflow: hidden auto; }
 /* what a running hunt carries, over the bag's own stacks (hunt-supplies.js) */
 :root[data-ui="iron"] .iv-sup { margin-bottom: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-sup > .ik-sec { margin: 0 0 calc(3 * var(--m-ap)); }
@@ -241,13 +241,20 @@
 :root[data-ui="iron"] .iv-cells > .hw-pockets { display: contents; }
 :root[data-ui="iron"] .iv .hw-ring { display: grid; grid-template-columns: repeat(8, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); padding: 0; background: none; }
 :root[data-ui="iron"] .iv .hw-pane > .hh-empty { color: var(--k-label); }
-:root[data-ui="iron"] .iv-over { display: none; position: relative; z-index: 2; box-sizing: border-box; height: 0; overflow: hidden auto; background-clip: padding-box; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); scrollbar-width: thin; }
+:root[data-ui="iron"] .iv-over { display: none; position: relative; z-index: 2; box-sizing: border-box; height: 0; overflow: hidden auto; background-clip: padding-box; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-over.is-on { display: block; }
 :root[data-ui="iron"] .iv-over > .ik-cell { position: absolute; top: 0; right: calc(2 * var(--m-ap)); z-index: 1; }
 :root[data-ui="iron"] .iv-adv { z-index: 3; }
 :root[data-ui="iron"] .iv .hw-slotline { margin: 0; padding: 0; border: 0; }
 /* a Reroll open stands alone: the slot's other pieces come back when it closes */
-:root[data-ui="iron"] .iv .hw-slotline:has(.hw-reroll-host:not([hidden])) > :not(.hw-reroll-host) { display: none; }
+:root[data-ui="iron"] .iv .hw-slotline.is-on.is-reroll > :not(.hw-reroll-host) { display: none; }
+/* it is the panel's first line then, and the scroll to it stops at the panel's own top: the X over it stays whole */
+:root[data-ui="iron"] .iv .hw-slotline.is-reroll .hw-reroll { margin-top: 0; padding-top: 0; border-top: 0; scroll-margin-top: calc(4 * var(--m-ap)); }
+/* the prices: a Trait's name and its long press on one line, what it does under both, so two stand in view in every language */
+:root[data-ui="iron"] .iv .hw-reroll-offer.is-prices .hw-fit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .iv .hw-reroll-offer.is-prices .hw-fit-name { display: contents; }
+:root[data-ui="iron"] .iv .hw-reroll-offer.is-prices .hw-fit-acts { grid-area: 1 / 2; }
+:root[data-ui="iron"] .iv .hw-reroll-offer.is-prices .hw-fit-delta { grid-column: 1 / -1; }
 :root[data-ui="iron"] .iv > .iv-item.is-under { visibility: hidden; }
 :root[data-ui="iron"] .iv :is(.hw-slothead, .hw-ledger-head.is-on) { margin: 0 calc(16 * var(--m-ap)) calc(2 * var(--m-ap)) 0; font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); border: 0; background: none; text-transform: none; }
 :root[data-ui="iron"] .iv :is(.hw-worn.is-on, .hw-fit) { border: 0; box-shadow: inset 0 1px 0 var(--k-rule-dark); min-height: calc(20 * var(--m-ap)); }
@@ -277,9 +284,11 @@
 :root[data-ui="iron"] .iv-foot > .hw-tab[aria-pressed="true"] { color: var(--k-ember-3); text-decoration-color: var(--k-ember-2); }
 :root[data-ui="iron"] .iv-foot > .ik-search { flex: 0 1 calc(76 * var(--m-tp)); width: auto; min-width: calc(46 * var(--m-tp)); margin-left: auto; }
 :root[data-ui="iron"] .iv-foot > .hh-tool { flex: none; }
+/* All Heroes takes a whole computer screen: no press for it where it could not stand */
+:root[data-ui="iron"] .iv:not(.has-heroes) .iv-foot > .iv-heroes { display: none; }
 /* two or more picked: their line stands in the foot, over the foot's own presses, so no row of the bag is given up to it (owner 2026-12-23) */
 :root[data-ui="iron"] .iv-foot > .hw-bulk { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; flex-wrap: nowrap; gap: calc(3 * var(--m-ap)); background: none; box-shadow: none; }
-:root[data-ui="iron"] .iv-foot:has(> .hw-bulk.is-on) > :not(.hw-bulk) { visibility: hidden; }
+:root[data-ui="iron"] .iv-foot.is-picking > :not(.hw-bulk) { visibility: hidden; }
 :root[data-ui="iron"] .iv-foot > .hw-bulk > .hw-selcount { min-width: 0; white-space: normal; font: 600 var(--t-small)/1.25 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .iv-foot > .hw-bulk > .hh-tool { flex: none; margin: 0; }
 /* More: the lesser presses fold up over the window */
@@ -321,6 +330,8 @@
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .hw-bulk > .hw-selcount { flex: 1 0 100%; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .ik-search { flex: 1 1 calc(100 * var(--m-ap)); margin-left: 0; }
 :root[data-ui="iron"]:not(:lang(en)) .iv.is-folded .iv-foot > .ik-search { flex-basis: calc(70 * var(--m-ap)); }
+/* the search gives its room to All Heroes, so the foot stays two rows */
+:root[data-ui="iron"] .iv.is-folded.has-heroes .iv-foot > .ik-search.ik-search { flex-basis: calc(46 * var(--m-tp)); min-width: calc(30 * var(--m-tp)); }
 :root[data-ui="iron"] .iv.is-folded .iv-store { flex-wrap: wrap; }
 :root[data-ui="iron"] .iv.is-folded .iv-store > button { flex: 1 1 auto; padding-inline: calc(3 * var(--m-ap)); }
 @media (max-height: 899px) { :root[data-ui="iron"] .iv.is-folded { margin-block: calc(-5 * var(--m-ap)) calc(-2 * var(--m-ap)); } }

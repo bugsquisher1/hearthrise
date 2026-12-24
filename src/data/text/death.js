@@ -15,8 +15,8 @@ export const DEATH_TEXT = Object.freeze({
   slain_by: '{name} was slain by {monster} in {ground}',   // ?ui=iron: the word its death card uses
   killed: 'Killed by {monster}',
   slain_short: 'Slain by {monster}',   // the same under ?ui=iron, in the Party list, the notices and the Deaths tab
-  lost: 'You lost {xp}.',
-  lost_none: 'You lost no XP.',
+  lost: '{xp} lost',
+  lost_none: 'No XP Lost',
   /* one unit for a death everywhere (death-popup.js deathXp): its Level XP, "+ skill XP" when it took any; the popup and the Deaths tab's opened row list them */
   xp_level: '{xp} Level XP',
   xp_level_skills: '{xp} Level XP + skill XP',
@@ -35,9 +35,9 @@ export const DEATH_TEXT = Object.freeze({
   /* The press to Shop → Services while the hero lacks a Blessing: "Bless again" once this death used them up (QA audit 2026-11-18 A3). */
   bless: 'Blessings',
   more: 'Details',
-  bless_again: 'Bless again',
+  bless_again: 'Bless Again',
   /* The press to Hunts (death-popup.js deathWayWords): the party still hunts, or the ground was over the hero's Level */
-  rejoin: 'Rejoin party',
+  rejoin: 'Rejoin Party',
   change_ground: 'Change ground',
   /* A HERO THAT FELL OUT OF ITS PARTY (src/shell/fallen.js, Tyler 2026-12-19): why, what it does now, and the way back */
   out_of: 'Out of {item}',
@@ -45,12 +45,12 @@ export const DEATH_TEXT = Object.freeze({
   died_now: '{died}. {now}.',
   died_by: 'Killed by {monster}',
   now_town: 'Back in town',
-  now_alone: 'Hunting alone in {ground}',
-  now_training: 'Training in town',
-  now_work: 'Working in town',
+  now_alone: 'Hunting Alone in {ground}',
+  now_training: 'Training in Town',
+  now_work: 'Working in Town',
   going_back: '{name} is going back to the party…',
-  back_going: '{name} is on the way back to the party',
-  back_seated: '{name} is back in the party',
+  back_going: '{name} is on the way back to the party.',
+  back_seated: '{name} is back in the party.',
   /* WHAT WOULD HAVE HELPED, at the Level died at (death-popup.js whyWords): advice, kept as short sentences. A boss room (a call
      or a hall) is one pull, so it never says to pull less. */
   why_in_range: 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.',

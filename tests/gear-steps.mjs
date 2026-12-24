@@ -70,13 +70,18 @@ const NESTS = {
 };
 const nests = (a, b) => a.metric === b.metric && (NESTS[a.metric] ? NESTS[a.metric](a, b)
   : a.op === b.op && (a.subject || '') === (b.subject || '') && (a.op === 'lt' ? a.value <= b.value : a.op === 'gt' ? a.value >= b.value : a.value === b.value));
-const shadows = (a, b) => a.slot === b.slot && a.raises === b.raises && !a.trade && !b.trade && (!b.move || b.move === a.move) && nests(a.when, b.when) && !nests(b.when, a.when);
+/* (a narrower Trait of a larger size is a choice, not a shadow: Field Dressing's 4% beside Briar Salve's 1.5%, 2026-12-24) */
+const top = (t, d) => (t.size ? (d.GEAR_STEPS.traitSizes[t.size] || { steps: [] }).steps : d.GEAR_STEPS.traitSteps)[2];   // (a size nobody wrote is GS-3's to refuse, not a throw here)
+const shadows = (a, b, d) => top(a, d) <= top(b, d) && a.slot === b.slot && a.raises === b.raises && !a.trade && !b.trade && (!b.move || b.move === a.move) && nests(a.when, b.when) && !nests(b.when, a.when);
 /* the shadows agreed, narrow Trait first */
 const SHADOWS = ['banked_coals<low_lamp', 'first_blast<scatter_the_pack'];
 /* THE TRAITS' OWN SUBJECTS: a value only the named Trait reads (the engine takes the number from the word, conditions.js allies_below). The
    rule editor lists exactly METRICS' subjects and the server's slot check holds the same ones (2026-10-25-action-conditions.sql on), so
    one of these in METRICS would offer players a rule the server refuses: GS-4 holds it out */
 const TRAIT_SUBJECTS = Object.freeze({ allies_below: Object.freeze({ under_65: 'drowned_oath' }) });
+/* the Traits' own conditions (trait-rules.js whenHolds): no bar reads one, so the rule editor must never offer it either */
+const TRAIT_METRICS = Object.freeze([{ id: 'attackers', value: 'count', ops: ['gte'], range: [1, 25] },
+  ...['shielded', 'own_shield', 'on_fire', 'own_alone'].map((id) => ({ id, value: 'bool', ops: ['eq'] }))]);
 const RAISES = new Set(['offense', 'defense', 'heal']);
 const SCOPES = new Set(['self', 'party']);
 const MOVES = new Set(['area', 'spell', 'ranged']);
@@ -176,6 +181,14 @@ export function problems(d) {
   if (ts.length !== 3 || !ts.every((x, i) => Number.isInteger(x) && x > 0 && (i === 0 || x > ts[i - 1]))) out.push('GS-3 traitSteps is not three rising whole ranks');
   else if ((ts[2] - ts[0]) * 3 >= G.tierSteps) out.push('GS-3 rank 1 to rank 3 spans a third of a tier or more');
   if (!(G.conditionalStepsMax >= ts[2] && G.conditionalStepsMax <= G.tierSteps)) out.push('GS-3 conditionalStepsMax is under rank 3 or over a tier');
+  /* A TRAIT'S OWN SIZE: three rising ranks over the plain ones, each within its slice's cap, the card's percent within a quarter point */
+  for (const [k, z] of Object.entries(G.traitSizes || {})) {
+    const max = { gear: G.conditionalStepsMax, synergy: d.POWER_LEDGER.synergyStepsMax }[z.slice];
+    if (!z.steps.every((x, i) => Number.isInteger(x) && x > ts[i] && x <= max && (i === 0 || (z.top && i >= z.top ? x === z.steps[i - 1] : x > z.steps[i - 1])))) out.push('GS-3 size ' + k + ' is not three rising ranks (flat past its top) over the plain ones and under its slice');
+    if (!z.shown.every((x, i) => Math.abs(x - pctOf(z.steps[i], d.DANGER.powerStep)) <= 0.25)) out.push('GS-3 size ' + k + ' shows a percent off its steps');
+  }
+  if (!(d.POWER_LEDGER.synergyStepsMax <= G.tierSteps)) out.push('GS-3 synergy Traits together are over a tier');
+  for (const [id, t] of Object.entries(d.TRAITS)) if (t.size !== undefined && !Object.hasOwn(G.traitSizes || {}, t.size)) out.push('GS-3 ' + id + ' has no such size');
   for (const k of ['traitAverageSharePm', 'dominanceMaxPm']) if (!(Number.isInteger(G[k]) && G[k] > 0 && G[k] < 1000)) out.push('GS-3 ' + k + ' is not inside (0, 1000)');
   const rw = G.veryRareRunaway || {};
   if (!(rw.cellsPm > G.dominanceMaxPm && rw.cellsPm < 1000 && rw.leadSteps >= ts[2] && rw.leadSteps <= G.tierSteps)) out.push('GS-3 veryRareRunaway bans a pair for being the best, or never bans one');
@@ -224,6 +237,7 @@ export function problems(d) {
     if (!t || t.when.metric !== mid || t.when.subject !== subject) out.push('GS-4 ' + id + ' no longer uses ' + subject + ': take it out of TRAIT_SUBJECTS');
     else if (!String(t.tip).includes('below ' + subject.slice(6) + '% health')) out.push('GS-4 ' + id + ': the tooltip does not say ' + subject.slice(6) + '%');
   }
+  for (const m of TRAIT_METRICS) if (metrics.has(m.id)) out.push('GS-4 the rule editor offers ' + m.id + ', which only a Trait may use');
   for (const [id, t] of Object.entries(d.TRAITS)) {
     const at = 'GS-4 ' + id + ': ';
     const name = String(t.name || '');
@@ -237,10 +251,10 @@ export function problems(d) {
     if (!SCOPES.has(t.scope)) out.push(at + 'scope ' + t.scope);
     if (t.move !== undefined && !MOVES.has(t.move)) out.push(at + 'move ' + t.move + ' is no kind of move');
     if (!t.key) out.push(at + 'no stacking key');
-    const w = t.when || {}, m = metrics.get(w.metric);
+    const w = t.when || {}, m = metrics.get(w.metric) || TRAIT_METRICS.find((x) => x.id === w.metric);
     if (!m) out.push(at + 'when names no bar condition (' + w.metric + ')');
     else {
-      if (m.id === 'in_fight') out.push(at + 'when is always true in a fight: a number, not a rule');
+      if (m.id === 'in_fight' && t.trade !== 'heal') out.push(at + 'when is always true in a fight: a number, not a rule');
       if (!m.ops.includes(w.op) || !d.OPERATORS[w.op]) out.push(at + 'operator ' + w.op + ' is not one ' + m.id + ' takes');
       if (m.value === 'bool' && typeof w.value !== 'boolean') out.push(at + 'a yes/no condition with value ' + w.value);
       if ((m.value === 'pct' || m.value === 'count') && !(Number.isInteger(w.value) && w.value >= m.range[0] && w.value <= m.range[1])) out.push(at + 'value ' + w.value + ' outside ' + m.id + '\'s picker');
@@ -261,7 +275,7 @@ export function problems(d) {
     if (t.scope === 'party' !== tip.startsWith('Party: ')) out.push(at + 'its tooltip says Party exactly when it is not party-wide');
     if (t.trade) {
       if (t.raises !== 'offense') out.push(at + 'a trade that does not raise offense');
-      if (!body.startsWith('+{gain}%') || !body.includes('+{pct}% damage taken')) out.push(at + 'a trade\'s tooltip shows no gain and cost');
+      if (!body.startsWith('+{gain}%') || !body.includes(t.trade === 'heal' ? '−{pct}% healing' : '+{pct}% damage taken')) out.push(at + 'a trade\'s tooltip shows no gain and cost');
     } else {
       if (tip.includes('{gain}')) out.push(at + 'a gain on a Trait that is no trade');
       if (!body.startsWith((t.raises === 'defense' ? '−' : '+') + '{pct}%')) out.push(at + 'its tooltip does not open with its rank percent, signed by what it raises');
@@ -287,7 +301,7 @@ export function problems(d) {
     const keys = new Set(g.map((n) => (d.TRAITS[byN.get(n)] || {}).key));
     if (keys.size !== 1) out.push('GS-5 the similar group #' + g.join(' #') + ' does not share one stacking key');
   }
-  const shut = rows.flatMap(([a, x]) => rows.filter(([b, y]) => a !== b && shadows(x, y)).map(([b]) => a + '<' + b)).sort();
+  const shut = rows.flatMap(([a, x]) => rows.filter(([b, y]) => a !== b && shadows(x, y, d)).map(([b]) => a + '<' + b)).sort();
   for (const k of shut) if (!SHADOWS.includes(k)) out.push('GS-5 ' + k.replace('<', ' only works while ') + ' already does, in one slot: nobody would hunt for the first');
   for (const k of SHADOWS) if (!shut.includes(k)) out.push('GS-5 SHADOWS lists ' + k + ', which is no longer so: take it off');
   const pools = new Set(rows.map(([, t]) => t.source));
@@ -372,6 +386,11 @@ const MUTANTS = [
   ['GS-3 rank spread a third of a tier', (d) => { d.GEAR_STEPS.traitSteps = [2, 5, 9]; }],
   ['GS-3 ranks not rising', (d) => { d.GEAR_STEPS.traitSteps = [4, 4, 6]; }],
   ['GS-3 a pair banned for winning', (d) => { d.GEAR_STEPS.veryRareRunaway = { cellsPm: 400, leadSteps: 10 }; }],
+  ['GS-3 a synergy size over its limit', (d) => { d.GEAR_STEPS.traitSizes.synergy.steps = [11, 15, 25]; }],
+  ['GS-3 a size that shows another percent', (d) => { d.GEAR_STEPS.traitSizes.synergy.shown = [5, 5.5, 7]; }],
+  ['GS-3 a size that stops growing and says nothing', (d) => { delete d.GEAR_STEPS.traitSizes.synergy7.top; }],
+  ['GS-4 a bar condition only a Trait reads', (d) => { d.METRICS = [...d.METRICS, { id: 'on_fire', value: 'bool', ops: ['eq'] }]; }],
+  ['GS-3 a size nobody wrote', (d) => { d.TRAITS.spore_dust.size = 'huge'; }],
   ['GS-3 conditional cap over a tier', (d) => { d.GEAR_STEPS.conditionalStepsMax = d.GEAR_STEPS.tierSteps + 1; }],
   ['GS-3 average share at 1000', (d) => { d.GEAR_STEPS.traitAverageSharePm = 1000; }],
   ['GS-3 rank depths not from 1', (d) => { d.GEAR_STEPS.rankDepths = [2, 8, 15]; }],

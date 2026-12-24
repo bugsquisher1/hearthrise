@@ -7,29 +7,37 @@
 // that opened this by hand would be told `refused` by every one of them.
 // ════════════════════════════════════════════════════════════════════════
 import { gmOf } from '../../session/character-sections.js';
+import { streamerOn } from '../../render/streamer.js';
 import { lateImport } from '../../utils/late-import.js';
+import { lazySheet } from '../lazy-sheet.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one, and everyone's page would fetch this.
    At this module's own stamp (the site build writes one on every import), so the body's own imports are the page's instances. */
 const BODY_URL = new URL('./game-master-body.js', import.meta.url).href + new URL(import.meta.url).search;
+const sheet = lazySheet(new URL('../../styles/game-master.css', import.meta.url).href + new URL(import.meta.url).search, 'game-master');
 let body = null;
 let loading = null;
 
 function load(repaint) {
-  if (!loading) loading = lateImport(BODY_URL).then((m) => { body = m; repaint(); }, () => { loading = null; });
+  if (!loading) loading = Promise.all([lateImport(BODY_URL), sheet()]).then(([m]) => { body = m; repaint(); }, () => { loading = null; });
   return loading;
 }
 
 export function renderGameMaster() {
-  return '<div class="gm" data-gm-root></div>';
+  /* never in a session recording: names, reports, and the key an authenticator is set up with */
+  return '<div class="gm ph-no-capture" data-gm-root></div>';
 }
 
 renderGameMaster.patch = function patchGameMaster(el, ctx) {
   if (!gmOf(ctx.character)) return;
+  if (streamerOn()) { el.innerHTML = renderGameMaster(); return; }   // play-prefs.js closes the window too
   if (!body) { load(() => { if (el.isConnected) renderGameMaster.patch(el, ctx); }); return; }
   body.patchBody(el, ctx);
 };
 
 renderGameMaster.act = function actGameMaster(ctx, el, action, ev, t) {
-  return body && gmOf(ctx.character) ? body.actBody(ctx, el, action, ev, t) : false;
+  return body && gmOf(ctx.character) && !streamerOn() ? body.actBody(ctx, el, action, ev, t) : false;
 };
+
+/* A code's sixth digit is its press (game-master-lock.js). */
+renderGameMaster.events = ['input'];

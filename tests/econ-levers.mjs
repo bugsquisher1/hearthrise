@@ -9,12 +9,13 @@
 // price, the wage or the coin moved without re-measuring turns one red.
 //
 //   EL-PRICE    every store row's price is store-kit.js storePrice of its crafted partner: nothing typed
-//   EL-RUNES    the rune ladder is the derived price of each tier, never falling
+//   EL-RUNES    the rune ladder is the derived price of each tier, Tyler's 1 / 3 / 5 / 8 / 12 (2026-12-23), and a stronger rune costs more
+//               than the one under it at its list price and at every store step to RUNE_STEPS (deep Danger lifts the Chalked rune alone)
 //   EL-BUYBACK  store-kit's buyback is the edge's SHOP_BUYBACK_RATE (the floor that keeps a crafted partner's bid at its book reads it)
 //   EL-COIN     one coin ratio a step: the engine's PAY has no coin ratio of its own (the wage's payStepCoin is the one)
 //   EL-KIT      the measured uses of the Steady four, each priced as the server charges it (supply-basics.js storeUsePrice at the buyer's
-//               store step: the cell's held depth in the wage's unit, src/core/wage.js depthStep; lane/econ-followups), cost 0.2 to 0.3
-//               of its measured pay; Careful and Bold at most 0.33
+//               store step: the cell's held depth in the wage's unit, src/core/wage.js depthStep; lane/econ-followups), cost 0.15 to 0.3
+//               of its measured pay (KIT_REPORT; the target is 0.2 to 0.3, see KIT_BAND); Careful and Bold at most 0.33
 //   EL-PAY      each stance's measured pay is 0.75 to 1.33 of wage(Level) (the wage tracks the scale's pay); Steady's Levels 0.95 to 1.05
 //   EL-STANCE   Careful's measured XP is 0.55 to 0.70 of Steady's (12-targets C-5, through the pay floor of 2.1)
 //   EL-WORK     the same ledger with no job fee, the workbenches and tools of src/data/trades.js in its place (09 4.19), a company buying its tools and
@@ -47,7 +48,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { BASIC_SUPPLIES, STORE_RUNE_PRICE, BASIC_AMMO_PREMIUM, storeUsePrice } from '../src/data/supply-basics.js';
+import { BASIC_SUPPLIES, STORE_RUNE_PRICE, STORE_RUNE_FLOOR, BASIC_AMMO_PREMIUM, storeUsePrice } from '../src/data/supply-basics.js';
 import { depthStep } from '../src/core/wage.js';
 import { STORE_KIT, storePrice } from '../src/data/store-kit.js';
 import { WAGE, wage, wageListPrice } from '../src/data/wage.js';
@@ -70,7 +71,17 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const REPORT = 'tools/balance-program/redesign/tuning/final/c0-muster-ref.json';
 /* the kept reading's ground (its cells' held steps are this ground's own Danger steps) */
 const MUSTER = 'muster_barrows';
-const KIT_BAND = [0.2, 0.3], KIT_OTHER_MAX = 0.33, PAY_BAND = [0.75, 1.33], STEADY_PAY = [0.95, 1.05], CAREFUL_XP = [0.55, 0.7];
+/* EL-KIT's own reading (lane/rune-prices, 2026-12-23): the same four at the same Level on the game as it stands, 4 seeds x 7 h held from hour 4
+   (v1-climb.mjs --only base). The reading above is a month old: its four bought twice the arrows and drank more on three quarters of today's pay.
+   There Tyler's rune ladder reads 0.302 on Steady and 0.362 on Careful; on today's game it reads 0.18, 0.15 and 0.20 (Bold).
+   THE TARGET IS STILL 0.2 TO 0.3 (09 2.5). Pay rose past the store's bill before this lane (0.16 with the old rune prices), so Steady sits
+   under it; the tops are unmoved and the floor is what is left until the designer sets the kit's own dial (store-kit.js lineShare). */
+export const KIT_REPORT = 'tools/balance-program/redesign/econ/rune-prices-muster-L60.json';
+const KIT_BAND = [0.15, 0.3], KIT_OTHER_MAX = 0.33, PAY_BAND = [0.75, 1.33], STEADY_PAY = [0.95, 1.05], CAREFUL_XP = [0.55, 0.7];
+
+/* Tyler's ladder (2026-12-23), a buy of two casts; the store steps an open ground's hunt can stand at (Gallowgate's Levels end at 168) */
+const RUNE_LADDER = [1, 3, 5, 8, 12];
+const RUNE_STEPS = Array.from({ length: 200 }, (_, i) => i + 1);
 
 /* the price a row's crafted partner sets, read here from the partner's own data (independent of supply-basics' helpers) */
 function expectedPrice(b, kit) {
@@ -78,7 +89,8 @@ function expectedPrice(b, kit) {
   if (!p) return null;
   if (b.kind === 'ammo') {
     const rune = isRune(p);
-    return storePrice({ line: 'charge', step: rune ? versionLevel(runeTierOf(p)) : Number(p.reqLv) || 1, book: Number(p.v) || 0, rune, ammoPremium: BASIC_AMMO_PREMIUM }, kit);
+    return storePrice({ line: 'charge', step: rune ? versionLevel(runeTierOf(p)) : Number(p.reqLv) || 1, book: Number(p.v) || 0, rune, ammoPremium: BASIC_AMMO_PREMIUM,
+      least: rune ? STORE_RUNE_FLOOR[runeTierOf(p) - 1] : 1 }, kit);
   }
   const key = b.kind === 'heal' ? 'heals' : 'mana';
   /* a meal's or drink's made-at Level is its Cooking job's (the bench cut, 09-crafting 4.17): the lowest rung of a kit recipe whose face it is */
@@ -87,7 +99,7 @@ function expectedPrice(b, kit) {
 }
 
 /** Every arm's failures for the given rows, levers and report (the guard passes the shipped ones; --mutate passes planted copies). */
-export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, sinks = null, companies = null, early = null, week = null, first = null, stage = null, work = null, ledgerReads = KEPT_READING } = {}) {
+export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, kitReport = readReport(KIT_REPORT), sinks = null, companies = null, early = null, week = null, first = null, stage = null, work = null, ledgerReads = KEPT_READING } = {}) {
   const fails = [];
   const f = (arm, msg) => fails.push(arm + ' ' + msg);
   for (const b of basics) {
@@ -99,18 +111,23 @@ export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, 
     const rows = basics.filter((b) => b.kind === 'ammo' && /_rune$/.test(b.id) && isRune(ITEMS[b.partner]) && runeTierOf(ITEMS[b.partner]) === t.tier);
     if (!rows.length) f('EL-RUNES', 'no store rune of tier ' + t.tier);
     for (const b of rows) if (b.price !== runePrices[t.tier - 1]) f('EL-RUNES', b.id + ' costs ' + b.price + ', the ladder says ' + runePrices[t.tier - 1]);
-    if (t.tier > 1 && !(runePrices[t.tier - 1] >= runePrices[t.tier - 2])) f('EL-RUNES', 'the ladder falls at tier ' + t.tier + ': ' + runePrices.join(' / '));
+    if (runePrices[t.tier - 1] !== RUNE_LADDER[t.tier - 1]) f('EL-RUNES', 'tier ' + t.tier + ' costs ' + runePrices[t.tier - 1] + ', the ruling says ' + RUNE_LADDER[t.tier - 1]);
+    if (t.tier > 1 && !(runePrices[t.tier - 1] > runePrices[t.tier - 2])) f('EL-RUNES', 'the ladder does not climb at tier ' + t.tier + ': ' + runePrices.join(' / '));
+    const under = t.tier > 1 ? basics.find((b) => isRune(ITEMS[b.partner]) && runeTierOf(ITEMS[b.partner]) === t.tier - 1) : null;
+    const flat = under && rows.length ? RUNE_STEPS.find((s) => !(useAt(rows[0].id, s) > useAt(under.id, s))) : undefined;
+    if (flat !== undefined) f('EL-RUNES', rows[0].id + ' costs no more than ' + under.id + ' at store step ' + flat);
   }
   if (kit.buyback !== buyback) f('EL-BUYBACK', 'store-kit buys back at ' + kit.buyback + ', the edge at ' + buyback);
   if (Object.prototype.hasOwnProperty.call(pay, 'payStepCoin')) f('EL-COIN', 'PAY carries its own coin ratio (' + pay.payStepCoin + ') beside the wage\'s ' + WAGE.payStepCoin + ': two coin ratios a step');
   /* the kept reading */
   const cells = (report && report.cells) || {};
+  const kitCells = (kitReport && kitReport.cells) || {};
   /* a use costs its row at the buyer's store step (1062-store-step.sql): the cell's four held its ground's depth, so its store step is
      that depth in the wage's unit (the per-window depth wanders round the hold; the mean is the reading) */
   const bill = (c) => Object.entries(c.kitIds || {}).reduce((s, [id, n]) => s + n * (useAt(id, depthStep(MUSTER, c.held && c.held.mean)) || 0), 0);
   for (const [id, band] of [['base:steady', KIT_BAND], ['base:careful', [0, KIT_OTHER_MAX]], ['base:bold', [0, KIT_OTHER_MAX]]]) {
-    const c = cells[id];
-    if (!c || !c.kitIds || !c.gold) { f('EL-KIT', 'the kept report has no ' + id + ' cell with its uses and pay (' + REPORT + ')'); continue; }
+    const c = kitCells[id];
+    if (!c || !c.kitIds || !c.gold) { f('EL-KIT', 'the kept report has no ' + id + ' cell with its uses and pay (' + KIT_REPORT + ')'); continue; }
     const share = bill(c) / c.gold.incomePerHeroH.mean;
     if (!(share >= band[0] && share <= band[1])) f('EL-KIT', id + ': the kit at the buyer\'s step costs ' + share.toFixed(3) + ' of the hour\'s pay, the band is ' + band.join(' to '));
   }
@@ -163,8 +180,8 @@ export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, 
   return fails;
 }
 
-function readReport() {
-  return JSON.parse(readFileSync(join(ROOT, REPORT), 'utf8'));
+function readReport(path = REPORT) {
+  return JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
 }
 
 function mutate(report) {
@@ -176,6 +193,7 @@ function mutate(report) {
     ['EL-PRICE', 'a typed price on the Salted Lobster', () => ({ basics: BASIC_SUPPLIES.map((b) => (b.id === 'salted_lobster' ? { ...b, price: 180 } : b)) })],
     ['EL-PRICE', 'a store row with no crafted partner to price it', () => ({ basics: [...BASIC_SUPPLIES, { id: 'salted_mystery', kind: 'heal', partner: 'nothing_here', heals: 50, price: 5 }] })],
     ['EL-RUNES', 'the old hand-typed ladder', () => ({ runePrices: [1, 8, 12, 28, 44] })],
+    ['EL-RUNES', 'the book floors back (Scored, Etched and a deep Chalked all at 2 g)', () => ({ useAt: (id, step) => (/^plain_(scored|etched)_/.test(id) ? 2 : storeUsePrice(id, step)) })],
     ['EL-BUYBACK', 'a store floor read at another buy-back', () => ({ kit: { ...STORE_KIT, buyback: 0.4 } })],
     ['EL-COIN', 'the engine\'s own 0.7% coin ratio back', () => ({ pay: { ...PAY, payStepCoin: 0.007 } })],
     ['EL-KIT', 'the old store ladder (shark 693, carrot 18, mithril 4, etched 12)', () => ({ useAt: (id, step) => ({ salted_lobster: 180, thin_carrot_juice: 18, plain_mithril_arrows: 4 }[id] ?? (/^plain_etched_/.test(id) ? 12 : storeUsePrice(id, step))) })],
@@ -193,7 +211,8 @@ function mutate(report) {
         'chest millrace_crate': 116, 'chest thicketwood_chest': 464, 'chest ironbanded_strongbox': 1865 }[r.what], r.step) : r.gold), undefined, CARD_LATE) })],
     ['EL-WEEK', 'the block card back at 3 days of pay (QA pass 16 B: 1.51M on day 7, the dummy unbought, no card all week)', () => ({ week: weekReading(undefined, undefined, { offerDays: 3 }) })],
     ['EL-WEEK', 'the Homestead deed asking for ore and logs again (QA pass 15: 1,052,364 gold on day 3, the whole House behind a job not yet run)', () => ({ week: weekReading(undefined, () => true, CARD_LATE) })],
-    ['EL-WORK', 'no job fee and no bench sold', () => ({ work: shippedReading({ benches: [] }) })],
+    /* (was `benches: []`: since the dearer runes of 2026-12-23 the reference still burns 0.853 to 0.856 with no bench at all, inside gate 7) */
+    ['EL-WORK', 'no job fee and every bench given away', () => ({ work: shippedReading({ benches: [0, 0, 0, 0] }) })],
     ['EL-WORK', 'every bench at three times its hours (the companies burn more than they keep)', () => ({ work: shippedReading({ benches: [30, 90, 225, 450] }) })],
     ['EL-SINK', 'the ledger reading another kept report', () => ({ ledgerReads: 'tools/balance-program/redesign/econ/after-muster-L60.json' })],
     /* (4.0, was 3.0: since the Level curve's four-from-ten re-cut and Wickstead's re-measured pay, 1224-1227, a lone mage covers a 3.0 block

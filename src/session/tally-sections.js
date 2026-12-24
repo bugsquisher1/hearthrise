@@ -5,7 +5,8 @@
 // hr_tally_section) of the record a CharacterSession holds:
 //   { held: [{ place, task, hunt, monster, kills, target, keep, done, done_at, wait }],
 //     paid_today, per_day, held_max, weight, order: [slot…],
-//     recent: [{ claim, at, task, gold, item, qty, pick, cache? }], day_ends_at }   (cache: the sealed cache a pay brought, 1555-tally-daily-board.sql)
+//     recent: [{ claim, at, task, gold, item, qty, pick, cache?, stored? }], day_ends_at }   (cache: the sealed cache a pay brought, 1555-tally-daily-board.sql;
+//     stored: the item ids of it that went to Storage, the bag having no room, 2340-tally-to-storage.sql)
 // Every number is the server's: the kills (counted inside the hunt settle, never
 // here), whether a task is done, how many she paid today and why one waits. The
 // section is REPLACED by each envelope (CLAUDE.md §6): one parse per section object,
@@ -13,6 +14,7 @@
 // Tally control stays off (fail safe).
 // ════════════════════════════════════════════════════════════════════════
 import { tallyTask } from '../data/tally-tasks.js';
+import { callOfHunt } from '../data/boss-calls.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
 import { namedMany } from '../data/plurals.js';
@@ -37,7 +39,8 @@ function paidRow(r) {
   const gold = count(r.gold), qty = count(r.qty);
   if (gold === null || qty === null) return null;
   return Object.freeze({ claim: r.claim, at: typeof r.at === 'string' ? r.at : null, task: r.task, gold, item: r.item, qty,
-    pick: r.pick === 'piece' ? 'piece' : 'material', cache: typeof r.cache === 'string' && ID.test(r.cache) ? r.cache : null });
+    pick: r.pick === 'piece' ? 'piece' : 'material', cache: typeof r.cache === 'string' && ID.test(r.cache) ? r.cache : null,
+    stored: Object.freeze((Array.isArray(r.stored) ? r.stored : []).filter((id) => id === r.item || id === r.cache)) });
 }
 
 /**
@@ -68,16 +71,24 @@ export function parseTally(raw) {
   return out;
 }
 
-/** The held tasks on one hunt ground (the hunt cards and the HUD during that hunt). */
-export function heldOn(tally, hunt) {
-  return tally ? tally.held.filter((h) => h.hunt === hunt) : [];
+/** Does held task `x` count in hunt `hunt`? On its own ground, and in the Call Out room of its boss: each fight won there is one kill of him
+    (1943-tally-called-wins.sql). Pure. */
+export function countsIn(x, hunt) {
+  const call = callOfHunt(hunt);
+  return x.hunt === hunt || (!!call && call.from === x.hunt && call.of === x.monster);
 }
+
+/** The held tasks that count in one hunt (the hunt cards and the HUD during that hunt). */
+export function heldOn(tally, hunt) {
+  return tally ? tally.held.filter((x) => countsIn(x, hunt)) : [];
+}
+
+/** A task's label opening a line ("The Rat King"), or its id. Pure. */
+export const labelOf = (task) => { const row = tallyTask(task); return row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : task; };
 
 /** "Gray Wolves 112/200" — the board's label of the task, the server's count. */
 export function tallyLine(h) {
-  const row = h ? tallyTask(h.task) : null;
-  const label = row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : t('link.tally');
-  return label + ' ' + h.kills + '/' + h.target;
+  return (tallyTask(h.task) ? labelOf(h.task) : t('link.tally')) + ' ' + h.kills + '/' + h.target;
 }
 
 /** What counts toward a task, as a label: its monster alone, not the ground's every kill (blind playtest 2026-10-31: "Every
@@ -94,6 +105,11 @@ export function pickWords(pick, nameOf) {
   const n = nameOf(pick.item);
   if (pick.kind === 'piece' || pick.pick === 'piece') return namedMany(n) ? n : t(/^[aeiou]/i.test(n) ? 'link.an_item' : 'link.a_item', { item: n });
   return pick.qty + ' ' + nameOf(pick.item, pick.qty);
+}
+
+/** What of a pay went to Storage, in words ("3 Fine Tempering Salts", "a Foreman's Crate"), one a piece; empty when the bag took it all. Pure. */
+export function storedWords(pay, nameOf) {
+  return (pay.stored || []).map((id) => pickWords(id === pay.item ? pay : { kind: 'piece', item: id }, nameOf));
 }
 
 const HOUR_MS = 3600000;

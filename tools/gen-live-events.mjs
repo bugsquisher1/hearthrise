@@ -20,6 +20,10 @@
 //   node tools/gen-live-events.mjs --check    exit 1 if OUT_NAME is not what it would write
 //   node tools/gen-live-events.mjs --selftest every refusal bites
 //
+// A HOLIDAY (2026-12-24): a row may start at its own UTC instant (`from`, a whole hour) instead of an offset from the anchor, once. One longer than
+// 168 hours is rows that meet exactly (`joins`): the same type, size, scope and words, and the file marks the edges between them as already
+// announced (hr_live_event_notices), so players read one start and one end. `beside` names a row with no dial that may run in the same hours.
+//
 // REFUSES (throws, nothing written): a type whose dial, range, stack or scope the server doesn't know; an event of no type; a pm outside
 // its type's range; a window of 0 or more than 168 hours; a repeat of 0 or more than 90 days, or shorter than its own window (an event
 // never overlaps itself); `until` before `first`; a `first` that isn't a UTC instant; a scope naming no ground (an XP type) or no call
@@ -41,8 +45,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Mossback's world boss row is new (FB-13 reads it), Open Halls is retired, the XP range narrows to [1100, 1250], every row is an offset
    from CALENDAR_ANCHOR, and the fire's rule joins the catalogue (1042-hearthrise-live-events-catalogue, APPLIED). */
 /* THE GROUND WEEKENDS (MM-42, claude/project-thread-xxu6mg 2026-12-22): a third dial, findPm, one ground a row and never stacking; three
-   rows on the calendar's second weekend. The same full rewrite in the next forward file; no other row moves. */
-export const OUT_NAME = '1582-ground-weekends-live-events-catalogue.generated.sql';
+   rows on the calendar's second weekend. The same full rewrite in the next forward file; no other row moves (1582, APPLIED). */
+/* THE CHRISTMAS EVENT (Tyler 2026-12-24): +25% Level XP on every hunt from December 25 through January 1, US Central, as two rows that meet. The same
+   full rewrite in the next forward file; no other row moves. */
+export const OUT_NAME = '1915-christmas-live-events-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const DIALS = Object.freeze({ xpPm: 'grounds', feePm: 'calls', findPm: 'ground' });
@@ -56,6 +62,11 @@ const COPY = [[/;/, 'a semicolon'], [/[–—]| - /, 'a dash'], [/:\s+[A-Za-z]/,
 /* The longest a filled System line may run (chat_messages.body: 1 to 240), with the longest UTC time the announcer writes. */
 const LONG_TIME = 'Wednesday 18 November at 17:00 UTC';
 const CHAT_MAX = 240;
+/* An instant as the announcer writes one with its date ("Saturday 02 January at 06:00 UTC"; hr_live_events_announce's {next}), which the client reads back. */
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const two = (n) => String(n).padStart(2, '0');
+const dated = (ms) => { const d = new Date(ms); return DAYS[d.getUTCDay()] + ' ' + two(d.getUTCDate()) + ' ' + MONTHS[d.getUTCMonth()] + ' at ' + two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC'; };
 
 const sq = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 
@@ -88,6 +99,7 @@ export function catalogueOf(D) {
     const e = D.E[id], at = 'gen-live-events: event ' + id;
     const t = D.T[e.type];
     if (!ID.test(id) || !t) throw new Error(at + ': an id not [a-z0-9_] or no such type ' + e.type);
+    if (id.startsWith('gm_')) throw new Error(at + ': gm_ ids are the Events page\'s own (2060-gm-events.sql)');
     /* THE SIZE: a number in the type's range; or 'fire', an XP row the server sizes from the Hearthrise's fire at the lighting (it
        stores the type's floor); or nothing at all on a type with no dial, whose row must name its boss. */
     let pm, sizedBy = null, boss = null;
@@ -109,8 +121,16 @@ export function catalogueOf(D) {
     const anchor = typeof D.anchor === 'string' ? Date.parse(D.anchor) : NaN;
     if (!/T12:00:00(\.000)?Z$/.test(String(D.anchor)) || !Number.isFinite(anchor) || new Date(anchor).getUTCDay() !== 5) {
       throw new Error('gen-live-events: CALENDAR_ANCHOR ' + D.anchor + ' is not a Friday 12:00 UTC'); }
-    if (!Number.isInteger(e.offsetDays) || e.offsetDays < 0 || e.offsetDays > 365) throw new Error(at + ': an offset of ' + e.offsetDays + ' days from the anchor');
-    const first = anchor + e.offsetDays * 86400000;
+    let first;
+    if (e.from !== undefined) {
+      /* A HOLIDAY: its own instant, once */
+      if (e.offsetDays !== undefined || e.everyDays !== null) throw new Error(at + ': a row with its own `from` carries an offset or a repeat');
+      if (!/^\d{4}-\d\d-\d\dT\d\d:00:00Z$/.test(String(e.from)) || !Number.isFinite(Date.parse(e.from))) throw new Error(at + ': from ' + e.from + ' is not a whole UTC hour');
+      first = Date.parse(e.from);
+    } else {
+      if (!Number.isInteger(e.offsetDays) || e.offsetDays < 0 || e.offsetDays > 365) throw new Error(at + ': an offset of ' + e.offsetDays + ' days from the anchor');
+      first = anchor + e.offsetDays * 86400000;
+    }
     const until = e.until === null ? null : Date.parse(e.until);
     if (e.until !== null && (typeof e.until !== 'string' || !/Z$/.test(e.until) || !Number.isFinite(until) || until < first)) throw new Error(at + ': until ' + e.until + ' is not a UTC instant at or after first');
     const scope = e.scope === 'world' ? ['world'] : Array.isArray(e.scope) ? e.scope.slice().sort() : null;
@@ -119,7 +139,9 @@ export function catalogueOf(D) {
     if (t.scope === 'ground' && (scope.length !== 1 || scope[0] === 'world')) throw new Error(at + ': a ground weekend names exactly one ground (' + JSON.stringify(e.scope) + ')');
     /* {ground} IN THE WORDS is the row's one ground, by the name players read; the server's lines are stored filled. */
     const place = t.scope === 'ground' ? D.groundNames[scope[0]] : null;
-    const w = Object.fromEntries(Object.entries(e.words || {}).map(([k, v]) => [k, place && typeof v === 'string' ? v.split('{ground}').join(place) : v]));
+    /* {last} IN THE WORDS is when the whole event is over: this row's end, or the end of the last row that joins on to it. */
+    const last = dated(lastEndOf(D, id, first));
+    const w = Object.fromEntries(Object.entries(e.words || {}).map(([k, v]) => [k, typeof v === 'string' ? (place ? v.split('{ground}').join(place) : v).split('{last}').join(last) : v]));
     if (Object.values(w).some((v) => String(v).includes('{ground}'))) throw new Error(at + ': {ground} in the words of a row with no one ground');
     for (const k of ['name', 'start', 'end']) if (typeof w[k] !== 'string' || !w[k].trim()) throw new Error(at + ': no ' + k + ' words');
     for (const [k, v] of Object.entries(w)) for (const [re, what] of COPY) if (re.test(v)) throw new Error(at + ': the ' + k + ' words carry ' + what + ': ' + v);
@@ -130,6 +152,19 @@ export function catalogueOf(D) {
     events.push({ id, type: e.type, pm, sizedBy, boss, scope, first: new Date(first).toISOString(), hours: e.hours, everyDays: e.everyDays,
       until: until === null ? null : new Date(until).toISOString(), name: w.name, start: w.start, end: w.end });
   }
+  /* ROWS THAT MEET: the row it joins is there, ends as this one starts, and is the same event in all but its hours; never two on one row. */
+  const joins = [];
+  for (const e of events) {
+    const to = D.E[e.id].joins, at = 'gen-live-events: event ' + e.id;
+    if (to === undefined) continue;
+    const a = events.find((x) => x.id === to);
+    if (!a || a.everyDays !== null || e.everyDays !== null || Date.parse(a.first) + a.hours * 3600000 !== Date.parse(e.first)) throw new Error(at + ': it does not start as ' + to + ' ends');
+    if (a.type !== e.type || a.pm !== e.pm || a.sizedBy !== e.sizedBy || a.boss !== e.boss || a.scope.join() !== e.scope.join() || D.E[to].words !== D.E[e.id].words) throw new Error(at + ': it is not the same event as ' + to);
+    if (joins.some((j) => j.from.id === to)) throw new Error(at + ': two rows join ' + to);
+    joins.push({ from: a, to: e });
+  }
+  /* A ROW NAMED `beside` may share the hours: only one with no dial, so no hero is ever paid two events. */
+  const beside = (a, b) => (D.E[a.id].beside || []).includes(b.id) && D.T[b.type].dial === null;
   /* NEVER TWO AT ONCE (27-5): no two rows' windows overlap in the year after the earliest first (each row repeats on its own cycle). */
   const windows = (e) => {
     const s0 = Date.parse(e.first), step = (e.everyDays || 0) * 86400000, out = [];
@@ -138,6 +173,7 @@ export function catalogueOf(D) {
   };
   for (let i = 0; i < events.length; i++) {
     for (let j = i + 1; j < events.length; j++) {
+      if (beside(events[i], events[j]) || beside(events[j], events[i])) continue;
       for (const [a0, a1] of windows(events[i])) {
         for (const [b0, b1] of windows(events[j])) {
           if (a0 < b1 && b0 < a1) throw new Error('gen-live-events: ' + events[i].id + ' and ' + events[j].id + ' run at once (27-5: never two at once)');
@@ -145,7 +181,18 @@ export function catalogueOf(D) {
       }
     }
   }
-  return { types, events, fire: fireRuleOf(D.fire) };
+  return { types, events, joins, fire: fireRuleOf(D.fire) };
+}
+
+/* When the event that row `id` belongs to is over (ms): its own end, then each row's that joins on. */
+function lastEndOf(D, id, first) {
+  let end = first + D.E[id].hours * 3600000;
+  for (let k = 0, at = id; k < 8; k++) {
+    const next = Object.keys(D.E).find((x) => D.E[x].joins === at);
+    if (!next) break;
+    end += D.E[next].hours * 3600000; at = next;
+  }
+  return end;
 }
 
 /** THE HEARTHRISE'S FIRE RULE (src/data/hearthrise.js), checked: integers in range, and the top never past +25% (27-5). */
@@ -177,6 +224,17 @@ export function buildSql(c) {
   const eventValues = c.events.map((e) => `  (${sq(e.id)}, ${sq(e.type)}, ${e.pm}, ${nq(e.sizedBy)}, ${nq(e.boss)}, '{${e.scope.join(',')}}'::text[], ${sq(e.first)}::timestamptz, ${e.hours}, `
     + `${e.everyDays === null ? 'null' : e.everyDays}, ${e.until === null ? 'null' : sq(e.until) + '::timestamptz'}, ${sq(e.name)}, ${sq(e.start)}, ${sq(e.end)})`).join(',\n');
   const f = c.fire;
+  const edges = c.joins.flatMap((j) => [[j.from, 'end'], [j.to, 'start']]);
+  const noticeRows = edges.map(([e, edge]) => `(${sq(e.id)}, ${sq(e.first)}::timestamptz, ${sq(edge)}, 0)`).join(', ');
+  const noticeSql = !edges.length ? '' : `
+-- ROWS THAT MEET (${c.joins.map((j) => j.from.id + ' and ' + j.to.id).join(', ')}): one event to a player, so the edges between them are marked as already passed and
+-- hr_live_events_announce says neither. An edge it has already passed stands as it was.
+insert into public.hr_live_event_notices (event_id, window_start, edge, lines) values ${noticeRows}
+  on conflict (event_id, window_start, edge) do nothing;
+`;
+  const noticeCheck = !edges.length ? '' : `  if (select count(*) from public.hr_live_event_notices n where (n.event_id, n.window_start, n.edge) in (${edges.map(([e, edge]) => `(${sq(e.id)}, ${sq(e.first)}::timestamptz, ${sq(edge)})`).join(', ')})) <> ${edges.length} then
+    raise exception 'live-events-catalogue: an edge between two rows that meet would be announced'; end if;
+`;
   /* the self-check's copy, written another way on purpose: the catalogue guard reads the inserts' form only */
   const checkTypes = c.types.map((t) => `(${[sq(t.id), sq(t.switchId), t.dial === null ? 'null::text' : sq(t.dial), t.lo, t.hi, t.stack === null ? 'null::text' : sq(t.stack), sq(t.scopeKind)].join(',')})`).join(',\n      ');
   const checkEvents = c.events.map((e) => `(${[sq(e.id), sq(e.type), e.pm, e.sizedBy === null ? 'null::text' : sq(e.sizedBy), e.boss === null ? 'null::text' : sq(e.boss),
@@ -190,7 +248,8 @@ export function buildSql(c) {
 --   tests/live-events.mjs \`catalogue\`.
 --
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json (each forward file of this generator is its own apply; the first was lane/c-live-events,
--- backend-architect, 2026-11-07; the second lane/c-social, FB-12, the designer's ruling D-7; this one the ground weekends, MM-42). The
+-- backend-architect, 2026-11-07; the second lane/c-social, FB-12, the designer's ruling D-7; 1582 the ground weekends, MM-42; this one the
+-- Christmas event, Tyler 2026-12-24: two rows of xp_bonus that meet, once, and nothing else moves). The
 -- Coordinator applies (tools/apply-migration.mjs, one file, never inside begin/commit). ON THE EA SECURITY LIST with
 -- 2027-03-22-live-events.sql, 1043-hearthrise.sql and 1583-ground-weekends.sql: a row here moves Level XP (a ranked board) or how often a
 -- Rare drops.
@@ -198,22 +257,26 @@ export function buildSql(c) {
 -- range, how two live rows combine, its scope's kind, the switch that arms it), hr_live_events (${c.events.length} rows: type, pm, sized_by,
 -- boss, scope, a first window, its hours, how often it comes back, until when, and the System lines the announcer writes at a window's start
 -- and end) and hr_hearth_fire_rule (one row: what sizes the Hearthrise from the Great Hearth's fire). THE SHAPE: a find dial (findPm) scoped
--- by one ground, which 1583-ground-weekends.sql alone reads (its switch, event_ground_finds, is that file's and starts off; until it is
--- there hr_feature_on answers no); a type may carry no dial (a world boss opens his room and moves no number), and an event may be sized by the fire (its pm is the floor; the
+-- by one ground, which 1583-ground-weekends.sql alone reads; a type may carry no dial (a world boss opens his room and moves no number), and an event may be sized by the fire (its pm is the floor; the
 -- server reads the size at the lighting) or name its boss. A guard trigger holds every pm inside its type's range. No function, grant or
 -- client verb here beyond that trigger.
--- ORDER: after every file of this generator before it, and before 1583-ground-weekends.sql, which reads the find rows.
+-- ORDER: after every file of this generator before it (the last was 1582-ground-weekends-live-events-catalogue.generated.sql) and
+-- 2027-03-22-live-events.sql (hr_live_event_notices).
 -- Idempotent: the tables are made if absent, the shape's constraints dropped and re-made, every row rewritten whole, so a second apply is
 -- byte-identical. No begin/commit.
--- REVERSIBLE: delete the find rows and their type, then re-apply 1042-hearthrise-live-events-catalogue.generated.sql (its shape has no find
--- dial, so the rows go first).
+-- REVERSIBLE: re-apply 1582-ground-weekends-live-events-catalogue.generated.sql (the rows as they were). To stop a running XP event at once
+-- without a file: set hr_feature_switches event_xp_bonus to off (it holds the Hearthrise too: on again before the next one). Either way Level XP
+-- already settled stays, kills not yet settled are paid without the event, and the event's own end line is never said.
+-- If two rows that meet are ever cut back to one, delete the notice row at their join, or its end goes unsaid.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
 do $mig$
 begin
   if to_regclass('public.hr_feature_switches') is null then
-    raise exception 'PRECONDITION: apply 2027-03-21-feature-switches.sql first (the switches that arm each type)'; end if;
+    raise exception 'PRECONDITION: apply 2027-03-21-feature-switches.sql first (the switches that arm each type)'; end if;${c.joins.length ? `
+  if to_regclass('public.hr_live_event_notices') is null then
+    raise exception 'PRECONDITION: apply 2027-03-22-live-events.sql first (the announcer''s record of the edges it passed)'; end if;` : ''}
 end $mig$;
 
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
@@ -306,7 +369,7 @@ insert into public.hr_live_event_types (type_id, switch_id, dial, lo, hi, stack,
 ${typeValues};
 insert into public.hr_live_events (event_id, type_id, pm, sized_by, boss, scope, first_at, hours, every_days, until_at, name, start_words, end_words) values
 ${eventValues};
-delete from public.hr_hearth_fire_rule;
+${noticeSql}delete from public.hr_hearth_fire_rule;
 insert into public.hr_hearth_fire_rule (id, share_pm, day_cap_shares, marks, floor_pm, step_pm, max_days, named_fuel, ref_day, per_active_day) values
   (true, ${f.sharePm}, ${f.dayCapShares}, ${f.marks}, ${f.floorPm}, ${f.stepPm}, ${f.maxDays}, ${f.namedFuel}, ${f.refDay}, ${f.perActiveDay});
 
@@ -331,7 +394,7 @@ begin
                                       and e.first_at = d.first_at::timestamptz and e.hours = d.hours and e.every_days is not distinct from d.every_days
                                       and e.until_at is not distinct from d.until_at and md5(e.name || '|' || e.start_words || '|' || e.end_words) = d.words)) then
     raise exception 'live-events-catalogue: hr_live_events is not the generated set'; end if;
-  if not exists (select 1 from public.hr_hearth_fire_rule r where r.id and (r.share_pm, r.day_cap_shares, r.marks, r.floor_pm, r.step_pm, r.max_days, r.named_fuel, r.ref_day, r.per_active_day)
+${noticeCheck}  if not exists (select 1 from public.hr_hearth_fire_rule r where r.id and (r.share_pm, r.day_cap_shares, r.marks, r.floor_pm, r.step_pm, r.max_days, r.named_fuel, r.ref_day, r.per_active_day)
                    = (${f.sharePm}, ${f.dayCapShares}, ${f.marks}, ${f.floorPm}, ${f.stepPm}, ${f.maxDays}, ${f.namedFuel}, ${f.refDay}::bigint, ${f.perActiveDay}::bigint))
      or (select count(*) from public.hr_hearth_fire_rule) <> 1 then
     raise exception 'live-events-catalogue: hr_hearth_fire_rule is not the generated row'; end if;
@@ -397,10 +460,20 @@ async function selftest() {
   expectThrow('a window of 0 hours', ev('hearthrise', { hours: 0 }));
   expectThrow('a window that overlaps its own repeat', ev('hearthrise', { hours: 72, everyDays: 2 }));
   expectThrow('two events at once (27-5)', ev('mossback', { offsetDays: 14 }));
+  expectThrow('a holiday over a weekend that pays', ev('glade_weekend', { offsetDays: 0 }));
+  expectThrow('a holiday beside a row with a dial', { ...D, E: { ...D.E, glade_weekend: { ...D.E.glade_weekend, offsetDays: 0 }, christmas_rest: { ...D.E.christmas_rest, beside: ['mossback', 'glade_weekend'] } } });
+  expectThrow('a holiday over Mossback that does not name him', ev('christmas_rest', { beside: undefined }));
+  expectThrow('a holiday of 192 hours in one row', ev('christmas', { hours: 192 }));
+  expectThrow('a gap between two rows that meet', ev('christmas', { hours: 95 }));
+  expectThrow('two rows that meet at two sizes', ev('christmas_rest', { pm: 1200 }));
+  expectThrow('two rows that meet under two names', ev('christmas_rest', { words: { ...D.E.christmas.words, name: 'Christmas Week' } }));
+  expectThrow('a holiday that comes back', ev('christmas', { everyDays: 84 }));
+  expectThrow('a holiday off the hour', ev('christmas', { from: '2026-12-25T06:30:00Z' }));
   expectThrow('an offset that is no whole day', ev('hearthrise', { offsetDays: 14.5 }));
   expectThrow('an anchor that is no Friday 12:00 UTC', { ...D, anchor: '2027-01-02T12:00:00Z' });
   expectThrow('until before first', ev('hearthrise', { until: '2026-01-01T00:00:00Z' }));
   expectThrow('a scope naming no ground', ev('hearthrise', { scope: ['nowhere'] }));
+  expectThrow('an id of the Events page\'s (2060-gm-events.sql)', { ...D, E: Object.fromEntries(Object.entries(D.E).map(([k, v]) => [k === 'hearthrise' ? 'gm_7' : k, v])) });
   expectThrow('an event of no type', ev('hearthrise', { type: 'lucky_weekend' }));
   expectThrow('words with a semicolon', ev('hearthrise', { words: { ...D.E.hearthrise.words, end: 'Hearthrise over; next one soon.' } }));
   expectThrow('a System line past the chat\'s length', ev('hearthrise', { words: { ...D.E.hearthrise.words, start: 'x'.repeat(230) + ' {end}' } }));

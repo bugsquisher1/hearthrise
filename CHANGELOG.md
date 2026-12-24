@@ -5,6 +5,97 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.45 — 2026-12-24 (Holiday Fixes)
+
+**Loot is told when it falls.** The alert, the sound, the chat line and the Loot feed for a find now come at the moment the monster drops it on your screen.
+
+**Havora runs more smoothly.** The snow and the town cost much less to draw, so walking around is smoother.
+
+**Gold spent in town no longer ends another hero's hunt.** Your heroes share one purse. Before a purchase, the game now saves your other heroes' hunts first.
+
+**Sell All Junk keeps Magic Essence and four boss pieces.** They count as Materials now, because imbuements use them.
+
+**Hunts.**
+- A hero at full Health starts a hunt at the full Health its Talents give.
+- Light Harness now costs its 15% Health. It gave its bonus without the cost.
+- An ability is cast as soon as the hero has the mana it really costs.
+- Go Alone checks that the hunt can start before the hero leaves its party.
+- The Hunt Report shows a hero's job and what a climb paid.
+- Free Bronze Arrows and Bolts come with every new hero.
+
+**Party and friends.**
+- The Party window shows every invitation, not only the first two.
+- Accepting a friend request with a full friends list keeps the request.
+
+**Inventory, Market and Talents.**
+- A chest key on the Key Ring can go to Storage, so another hero can use it.
+- A deposit that stops halfway says what went in and why it stopped.
+- The question before a sale names Signatures, Very Rares and Rares apart.
+- Next Reset shows the price you will pay.
+- A look bought on one hero shows as owned on all your heroes.
+
+**Phones and tablets.** Many small layout fixes, most of them for iPhone and iPad.
+
+## v0.3.44 — 2026-12-24 (Christmas Update)
+
+**Every weapon type has its own abilities.** Swords, shields with a one-handed weapon, hammers, axes, bows, crossbows, wands and staves now each have their own set, with a recovery ability for every type but wands. An action bar saved earlier keeps its slots. An ability your weapon no longer has is replaced by the one that took its place. Every ability now says in a sentence or two what it does.
+
+Mend is gone. Its place goes to your weapon's own recovery: Stand Fast (Sword and Shield), Reprisal (Sword), Endure (Club or Hammer), Red Harvest (Axes), Bind Wounds (Bow), Take Cover (Crossbow) or Purifying Spring (Staff, from Level 8). A Mend slot on a wand's bar is crossed out and needs another ability. Turning Blow is now called Sweeping Blow, and Green Sickness is now Pestilence.
+
+**New Talents.** Each weapon type has three Roads of twelve steps, and every hero has six attributes on top, called the Hearth. All Talent Points are returned for free. A hero with Auto-Allocate on gets its points placed on a Road at once. Every other hero picks its Talents again.
+
+**Crossbows fire bolts.** Bows fire arrows only and crossbows fire bolts only. A hero with a crossbow gets a bolt for each of its arrows, also during a hunt. The arrows it wears always change. The other kinds in its bag stay arrows if the hero has a bow besides the Practice Bow, also one in Storage. Arrows in Storage stay arrows. If a bar names arrows for a crossbow, put bolts on it instead. A red ! on the ammo slot shows when a weapon has nothing it can fire.
+
+**Heroes share food and drink.** Food and drink left after a hunt go to Storage, where every hero on the account can use them. A running hunt can take a food or drink from Storage if it is on the hero's action bar. The food and drink already in bags move to Storage once, which can use the last free spaces there. Locked items stay in the bag.
+
+**Bold goes past Depth 20.** Set a Depth Limit from 20 to 25 before a hunt on Bold. Deeper kills pay more and the risk of death is higher.
+
+**Rarer gear has better stats.** A Rare counts as 10 Item Levels higher, a Very Rare as 20 and a Signature as 30. Gear lists and tips show it.
+
+**Imbuements are free to apply and twice as strong.**
+
+**Heavy armor protects a tank more.** A tank in a full heavy set takes 10 to 12% less damage from physical hits. It was 5 to 7%.
+
+**Traits.** Eight new Traits for Levels 32 to 50. Traits that wait for a party member or an ability are stronger at low Levels.
+
+**The leader picks what a death does.** Under Party Settings, choose if the party keeps hunting or everyone returns when a hero dies or a bag is full.
+
+**A warning before Bold.** When a leader starts a hunt on Bold, the other players in the party are told first and have ten seconds to change their mind.
+
+**Rares can be selected.** Hold Ctrl or Shift to select Rares with other items, then deposit or sell them together.
+
+**Sell Spare Gear.** Sell Spare Gear now sells the extra copies of gear you already hold, and keeps one of each piece a hero can use.
+
+**Deposit Materials.** The button now stands on the Inventory, the Hunt Report and the Tasks list whenever a hero in town holds materials.
+
+**Tamsin's Rat King task.** Beating the Rat King through Call Out now counts for Tamsin's Rat King task, one for each win.
+
+**Stop Current Job.** The Work window can stop the job a hero is doing.
+
+**Start Hunt says why it is off.** It names the hero who is training or working and has the button that stops it.
+
+**Stronger Shop runes cost more.** A stack of two casts costs 1, 3, 5, 8 or 12 gold, from Chalked to Graven.
+
+**Extra hunting hours cost 7.5% more gold.** Imbuements used to take that gold as a fee.
+
+**Pay.** The Sewer pays more than before to a hero over Level 9. Coppercap Warrens pays more gold. Charwood, for Levels 136 to 150, paid well over other grounds of its Level and now pays about a quarter less gold.
+
+**A calmer view.** The view no longer jerks when a hero moves back and forth in a fight.
+
+**Faster Inventory.** Selecting items no longer lags.
+
+**Open hunts start again.** A hunt that was running during the update starts once more at the Depth it began on. XP and loot from before the update are kept.
+
+## v0.3.43 — 2026-12-24 (Christmas Event)
+
+**The Christmas Event gives +25% Level XP on every hunt.** It starts December 25 at 06:00 UTC and ends January 2 at 06:00 UTC, which is midnight to midnight in US Central time.
+
+**Snow lies on the ground in Havora.** It stays as long as the Christmas tree does, through January 1.
+
+## v0.3.42 — 2026-12-24 (A Christmas Tree in Havora)
+
+**A Christmas tree stands in Hearth Square.** It is on the left side of the Hearth, with presents under it, through January 1.
+
 ## v0.3.41 — 2026-12-23 (Two New Hunting Grounds)
 
 **Quickthorn Maze, Levels 18 to 27.** A new hunting ground beside Mosslight Glade. Sister Marl fed this hedge maze the ashes of the dead. Now the hedges walk, and the visitors never left. Iron armor of all three weights drops here, with iron hatchets and oak wands. Two named finds drop only here: Sir Yew's Sword, which deals 40% more damage to Humans, and the Rose Wreath, a cloth helmet with a healing Trait. Rares from the maze can carry five new Traits: First Bloom, Evergreen, Deadheading, High Hedge and Hard Frost.

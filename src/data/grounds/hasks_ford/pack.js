@@ -134,7 +134,7 @@ export default definePack({
       role: 'brute',
       drops: [{ id: 'bones', everyHours: 0.0364, ch: 0.51, band: 'common' }, { id: 'grave_dust', everyHours: 0.113, ch: 0.164, band: 'common' }, { id: 'ford_weed', everyHours: 0.2273, ch: 0.0817, band: 'uncommon' },
         { id: 'steel_platelegs', everyHours: 0.58, ch: 0.032, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 0.58, ch: 0.032, band: 'scarce' }, { id: 'scholar_pants', everyHours: 0.58, ch: 0.032, band: 'scarce' },
-        { id: 'steel_hatchets', everyHours: 0.7, ch: 0.0265, band: 'scarce' }, { id: 'steel_scythe', everyHours: 0.7, ch: 0.0265, band: 'scarce' }],
+        { id: 'steel_hatchets', everyHours: 0.7, ch: 0.0265, band: 'scarce' }],
       hp: 112, atk: 29, aim: 51, evasion: 33, def: 12, xp: 863, gp: [16, 50], formula: true },
     ledger_wight: {
       name: 'Ledger Wight', icon: '🪦', tier: 4, level: 51, cls: 'undead', family: 'Undead', speed: 3200,
@@ -160,7 +160,7 @@ export default definePack({
       role: 'warder',
       drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.273, ch: 0.249, band: 'common' }, { id: 'toll_token', everyHours: 0.818, ch: 0.0832, band: 'uncommon' },
         { id: 'coppercap_shield', everyHours: 1.4, ch: 0.0486, band: 'scarce' },
-        { id: 'steel_javelin', everyHours: 1.4, ch: 0.0486, band: 'scarce' }, { id: 'steel_gauntlets', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'scholar_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' },
+        { id: 'steel_gauntlets', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'scholar_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' },
         { id: 'steel_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'boarhide_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'scholar_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }],
       hp: 166, atk: 39, aim: 74, evasion: 38, def: 18, xp: 1399, gp: [24, 74], formula: true },
   },

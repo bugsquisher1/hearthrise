@@ -45,6 +45,8 @@ export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter
   'New', 'Loadout',   // the Loadouts window's New Loadout and Save Loadout presses (?ui=iron, the iron_loadout card)
   'Purchase',   // "+2h per Purchase" on the offer of hunting time: the deal itself, in a price line's title case
   'Action',   // the Action Bar, the HUD's own label (as a window's)
+  'Add',   // the Inventory's Add to Action Bar press
+  'Chance',   // Rare Drop Chance, the bonus's own label on the Hearth and the crew
   'Tank', 'Healer', 'Damage']);   // the genre's three party roles (CLAUDE.md §11: a term every RPG player knows needs no row)
 
 /* 8b.1 finding 10 and the lane's sample: each must be some row's form. */

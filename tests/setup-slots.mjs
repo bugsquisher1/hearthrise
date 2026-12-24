@@ -9,7 +9,7 @@
 //   node tests/setup-slots.mjs --selftest  every planted defect must turn its arm red
 //   node tests/setup-slots.mjs --mutate=<id>
 //
-// mutant-anchors: supabase/migrations/1049-setups-free.sql supabase/migrations/2027-05-04-setup-swap-mid-hunt.sql supabase/migrations/1794-setup-keeps-gear.sql src/shell/setup-words.js src/session/item-sections.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/hunt-prep/setups.js
+// mutant-anchors: supabase/migrations/1049-setups-free.sql supabase/migrations/2027-05-04-setup-swap-mid-hunt.sql supabase/migrations/1794-setup-keeps-gear.sql supabase/migrations/1813-setup-ring-hands.sql src/shell/setup-words.js src/session/item-sections.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/hunt-prep/setups.js
 //
 // The real chain replayed (PGlite), real client roles, the real client modules; production untouched:
 //   SS-FREE    SAVING A SETUP IS FREE: no sink row and no verb sells a slot; a brand-new hero with NO GOLD saves a setup on every number under
@@ -49,6 +49,8 @@
 //              Start, a party a friend starts, and the training that follows a job. An upgrade goes to the setup in use, a bow never to Tank
 //   SS-KEEPS-DEATH-CLOSED / SS-KEEPS-DEATH-VIEWED  boots put on mid-hunt, then the hero dies: the boots stay on and are Tank's; a helm still on
 //              its way at the death comes home to the bag and is nobody's; no unit is made or lost
+//   SS-KEEPS-RINGS  a loadout's rings fit either hand (1813-setup-ring-hands.sql): two loadouts of one pair, saved with the hands turned, are no
+//              change either way; a shared ring stays on and only the other one moves, a Rare too; no unit is made or lost
 // TRUE CONCURRENCY is unverified here (PGlite is one backend); two presses on one hero are ordered by hr_hunt_lock (the migration's header).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, rmSync, writeFileSync, cpSync } from 'node:fs';
@@ -141,6 +143,11 @@ export const MUTANTS = {
              where p.user_id = coalesce(new.user_id, old.user_id) and p.slot = coalesce(new.slot, old.slot) and p.preset = public.hr_hunt_gear_set(p.user_id, p.slot);
             return null; end $f$;
           create trigger zz_follow_again after insert or update or delete on public.player_equipment for each row execute function public.zz_follow_again()` },
+  /* ITS RINGS FIT EITHER HAND (1813-setup-ring-hands.sql) */
+  rings_never_turned: { arm: 'SS-KEEPS-RINGS', why: 'a loadout asks the bag for the ring the other hand wears', db: [APPLY, 'end) desc, w.turned', 'end) * 0, w.turned'] },
+  rings_always_turned: { arm: 'SS-KEEPS-RINGS', why: 'every Use swaps the hands of a pair that is worn as it was saved', db: [APPLY, 'end) desc, w.turned', 'end) * 0, w.turned desc'] },
+  rings_rare_left: { arm: 'SS-KEEPS-RINGS', why: 'the pair is turned and the Rare in it stays with the old hand',
+    db: [APPLY, "v_p.pieces || jsonb_build_object('ring1', v_p.pieces->'ring2', 'ring2', v_p.pieces->'ring1')", 'v_p.pieces'] },
   section_no_discipline: { arm: 'SS-SWAP-VIEWED', why: 'the envelope stops saying what each setup fights as',
     db: [PRESETS_VIEW, "'fights_as', f.k, 'discipline', r.discipline, 'wearing', p.preset = v_own)", "'fights_as', f.k, 'wearing', p.preset = v_own)"] },
   reader_drops_discipline: { arm: 'SS-SWAP-CLIENT', why: 'the reader drops a setup\'s discipline (no mid-hunt Use at all)',
@@ -343,11 +350,13 @@ const closeHunt = async (db, uid, sid) => {
   await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0`, [uid]);
 };
 
-/* What an account's hero holds of each item, wherever it is: the bag, the worn set, and what is on its way in a hunt. */
+/* What an account's hero holds of each item, wherever it is: the bag, the worn set, what is on its way in a hunt, and what an open hunt packed (hr_hunt packs
+   the kit's free shots, 1999: 50 arrows and 50 bolts left the bag at the door and read as lost). */
 const SUPPLIES = Object.freeze(['cooked_shrimp', 'shrimp', 'coarse_whetstone']);
 const unitsOf = (db, uid) => one(db, `select coalesce(jsonb_object_agg(item_id, n), '{}'::jsonb) from (select item_id, sum(n) as n from (
     select item_id, qty as n from public.player_inventory where user_id = $1 and slot = 0
     union all select item_id, 1 from public.player_equipment where user_id = $1 and slot = 0
+    union all select b.item_id, b.qty_left from public.hunt_bag b join public.hunt_sessions s on s.id = b.session_id and s.ended_at is null where b.user_id = $1 and b.slot = 0
     union all select item_id, 1 from public.hunt_equip_pending where user_id = $1 and slot = 0) u group by item_id having sum(n) > 0) v`, [uid]);
 
 /* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 20 hero on a deadly ground with ten shrimp, on Bold, falls about five minutes in.
@@ -361,13 +370,13 @@ async function swapThenDie(db, door) {
   const eat = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' };
   const hunt = async (helmAt) => {
     await pinNow(FROM);
-    await db.query("select setval('public.hr_test_uuid_seq', 3000, false)");   /* the dice, whichever arms ran first */
+    await db.query("select setval('public.hr_test_uuid_seq', 8000, false)");   /* the dice, whichever arms ran first: a roll that falls at 402 s from a full start and a short one alike (2260) */
     const h = await H.hunter(db, M, { deadly: true, level: 20, fromMs: FROM, gold: 0, keepKit: true, inv: { cooked_shrimp: 10, [BOOTS]: 1, [HELM]: 1 }, bag: [{ item: 'cooked_shrimp', qty: 10 }],
       options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat] },
       beforeEnter: async () => { await clearRate(db, uid); const r = await saveSetup(db, uid, 0, 'Tank'); if (!r || r.ok !== true) throw harnessError('saving Tank answered ' + JSON.stringify(r)); } });
     const units = await unitsOf(db, uid);
     let r, mid = null;
-    for (let t = 10000; t <= 420000; t += 10000) {   /* (to seven minutes: a tank's starting bar holds Stand Fast since 2026-12-23, so it falls at about five) */
+    for (let t = 10000; t <= 480000; t += 10000) {   /* (to eight minutes: a tank's starting bar holds Stand Fast since 2026-12-23, so it falls at about seven) */
       await pinNow(h.from + t);
       const res = await M.HS.settleHunt({ exec, user: uid, slot: 0, grounds: H.groundsOf(M), atMs: h.from + t, ...(door.project ? { mode: door.mode, bucket: null, project: true, live: true } : { mode: door.mode, session: h.sid }) });
       if (!res || (res.outcome !== 'paid' && !['no_hunt', 'below_min_span'].includes(res.reason))) out.push(door.name + ': the settle at +' + t + ' answered ' + JSON.stringify(res).slice(0, 160));
@@ -702,6 +711,42 @@ const ARMS = {
     r = await useSetup(db, uid, 1);
     if (!r || r.error !== 'missing_item' || r.item !== STAFF) out.push('Use of Healer with its staff gone answered ' + JSON.stringify(r));
     if (!sameJson(await swapState(db, uid), was)) out.push('a refused Use of Healer moved ' + JSON.stringify(was) + ' -> ' + JSON.stringify(await swapState(db, uid)));
+    return out;
+  },
+
+  /* ITS RINGS FIT EITHER HAND (1813-setup-ring-hands.sql), played as a player meets it: an equip fills the first free hand, so the same two rings
+     put on in another order are saved the other way round. */
+  'SS-KEEPS-RINGS': async (db) => {
+    const { H, M } = await swapHarness();
+    const uid = H.UIDS[0], out = [], [COPPER, JASPER, SIGNET] = ['copper_ring', 'seam_jasper_band', 'banded_signet'];
+    await H.character(db, M, uid, { ...H.STRONG, level: 30, keepKit: true, inv: { [COPPER]: 1, [JASPER]: 1, [SIGNET]: 1 } });
+    const units = await unitsOf(db, uid);
+    const hands = () => one(db, `select jsonb_build_object('ring1', max(item_id) filter (where equip_slot = 'ring1'), 'ring2', max(item_id) filter (where equip_slot = 'ring2')) from public.player_equipment where user_id = $1 and slot = 0`, [uid]);
+    const step = async (what, r, moved, ring1, ring2) => {
+      if (!r || r.ok !== true || (moved && !sameJson(r.worn, moved))) out.push(what + ' answered ' + JSON.stringify(r).slice(0, 240) + (moved ? ', wanted ' + JSON.stringify(moved) + ' moved' : ''));
+      if (!sameJson(await hands(), { ring1, ring2 })) out.push(what + ' left the hands ' + JSON.stringify(await hands()));
+      if (!sameJson(await unitsOf(db, uid), units)) out.push(what + ' made or lost a unit: ' + JSON.stringify(await unitsOf(db, uid)));
+      await clearRate(db, uid);
+    };
+    await clearRate(db, uid);
+    await step('copper and jasper on', await equip(db, uid, { ring1: COPPER, ring2: JASPER }), null, COPPER, JASPER);
+    await step('saving Packs', await saveSetup(db, uid, 0, 'Packs'), null, COPPER, JASPER);
+    await step('the rings off', await equip(db, uid, { ring1: null, ring2: null }), null, null, null);
+    await step('on again, jasper first', await equip(db, uid, { ring1: JASPER, ring2: COPPER }), null, JASPER, COPPER);
+    await step('saving Bosses', await saveSetup(db, uid, 1, 'Bosses'), null, JASPER, COPPER);
+    await step('Use of Packs in the same two rings', await useSetup(db, uid, 0), {}, JASPER, COPPER);
+    /* leaving Packs, it takes the hands as they are now (1794), so from here on it is saved jasper first */
+    await step('Use of Bosses, worn as it was saved', await useSetup(db, uid, 1), {}, JASPER, COPPER);
+    await step('the rings off again', await equip(db, uid, { ring1: null, ring2: null }), null, null, null);
+    await step('signet and jasper on', await equip(db, uid, { ring1: SIGNET, ring2: JASPER }), null, SIGNET, JASPER);
+    /* one shared ring, on the other hand: the jasper stays where it is and the copper takes the signet's */
+    await step('Use of Packs with one shared ring', await useSetup(db, uid, 0), { ring1: COPPER }, COPPER, JASPER);
+    /* the jasper of the pair is a Rare, saved on the other hand: it is that very one, on that hand, that stays */
+    const rare = await one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms, worn_slot, worn_equip_slot, worn_at)
+      values ($1, 0, $2, 'ring', 30, 'rare', (select jsonb_build_array(jsonb_build_object('id', min(t.trait_id), 'rank', 1)) from public.hr_piece_traits t where t.slot = 'ring'), 'mill_cellar', 1, 1, gen_random_uuid(), 1, 1000, 0, 'ring2', now()) returning to_jsonb(id)`, [uid, JASPER]);
+    await db.query(`update public.player_hunt_presets set pieces = jsonb_build_object('ring1', $2::text) where user_id = $1 and slot = 0 and preset = 0`, [uid, rare]);
+    await step('Use of Packs with its Rare on the other hand', await useSetup(db, uid, 0), {}, COPPER, JASPER);
+    if (await one(db, 'select to_jsonb(worn_equip_slot) from public.trait_pieces where id = $1::uuid', [rare]) !== 'ring2') out.push('the Rare left its hand');
     return out;
   },
 

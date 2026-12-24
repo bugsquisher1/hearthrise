@@ -30,6 +30,7 @@
 //   temperStepsMax 5       the slice's cap, which a steady meal's cut reads (src/core/hunt/amount.js heroRows)
 //   temperGearStepsMax 10  19 section 1 row 4: ranks 1 to 5 on a whole kit, two gear steps a rank (one until 2026-12-22, systems audit item 16)
 //   rankStepsMax 4         the Challenge's ranks at Level 200 with every spare point in it (owner 2026-12-22), on hits taken while taunting alone
+//   synergyStepsMax 19     Traits that wait on a party member or an ability, 7% together beside the gear slice's 7.2% (owner 2026-12-24)
 //   clanStepsMax 4         20-v030-the-roads.md: everything at once 55 + 4 = 59, under three tiers (60)
 //
 // PURE ESM. Data only. Imports nothing (src/data/gear-steps.js reads rampLevel here for maxRankAt).
@@ -45,6 +46,7 @@ export const POWER_LEDGER = Object.freeze({
   temperGearStepsMax: 10,
   rankStepsMax: 4,
   clanStepsMax: 4,
+  synergyStepsMax: 19,
 });
 
 /* THE SLICES, by the name a ledger row names (`slice`). `max` the cap in steps (null: the gear table's conditionalStepsMax), `ramps` true
@@ -52,6 +54,7 @@ export const POWER_LEDGER = Object.freeze({
    and costs (else gains only). */
 export const LEDGER_SLICES = Object.freeze({
   gear: Object.freeze({ max: null, ramps: false, signed: false }),
+  synergy: Object.freeze({ max: POWER_LEDGER.synergyStepsMax, ramps: false, signed: false }),
   build: Object.freeze({ max: POWER_LEDGER.buildStepsMax, ramps: true, signed: true }),
   /* whole at every Level (21 D-16): x ramp it made a Level 60 imbuement 0.6 of a step, a fraction the whole-step rounding then gave one hero
      and not another (CONFLICTS 2026-11-27 worn imbuements (2)) */

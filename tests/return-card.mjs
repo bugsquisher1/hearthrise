@@ -43,6 +43,8 @@
 //   RC-18 a Burning Tower climb says its floors, its first-clear reward and its keys, never a loss
 //   RC-19 THE STAMINA ENDED THE HUNT AND THE SERVER SENT THE PARTY TO WORK (1795, played 2026-12-23: "In town." and "3 of 4 heroes have stamina to
 //         hunt." over four heroes at work): the row says the job and its time left, everyone is busy, and no press starts a hunt; one who found no job is the press's
+//   RC-20 THE HUNT REPORT TELLS THE OTHER HEROES AS THE CARD DOES: a climb with its reward, a job with its time left, never "In town."
+//   RC-21 THE NEW CARD'S TABLE HIDES NO REWARD: a climb, a training session and a job keep their sentence, a plain hunt is the table's alone
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -56,6 +58,8 @@ import { shownAlerts } from '../src/shell/widgets/alerts.js';
 import { t } from '../src/render/player-text.js';
 import { talentWatch } from '../src/shell/talent-news.js';
 import { renderAway, leadOf, oneSpanOf, awayBlockOf } from '../src/shell/windows/away.js';
+import { rowsShown } from '../src/shell/windows/away-iron.js';
+import { othersOf } from '../src/shell/windows/report-side.js';
 import { cookNextOf, cookLink } from '../src/shell/cook-next.js';
 import { supplyWords } from '../src/shell/hunt-go.js';
 import { settingsOf } from '../src/session/hunt-sections.js';
@@ -84,7 +88,7 @@ const hero = (slot, o = {}) => {
 {
   const hale = line(0, 'Hale', { looted: 102161, paid: 30069 }), yeva = line(1, 'Yeva', { looted: 101000, paid: 7165 });
   const two = storeBillOf([hale, yeva]);
-  check('RC-1', two === 'Supplies bought: 37,234 gp (Hale\'s share: 30,069 gp)', 'two heroes bought: the sum, and the hero whose bill is a real share, said as part of it (' + two + ')');
+  check('RC-1', two === 'Supplies bought: 37,234 gp (Hale\'s Share: 30,069 gp)', 'two heroes bought: the sum, and the hero whose bill is a real share, said as part of it (' + two + ')');
   const small = storeBillOf([line(0, 'Hale', { looted: 102161, paid: 2938 }), line(1, 'Yeva', { looted: 101000, paid: 2000 })]);
   check('RC-1', small === 'Supplies bought: 4,938 gp', 'no bill a tenth of its coins: the sum alone (' + small + ')');
   check('RC-1', 2938 < BILL_SHARE * 102161, 'CONTROL: 2,938 of 102,161 is under the share');
@@ -151,7 +155,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina.', 'the party shares the reason: said once');
   check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'died' }) })) === 'Hale died.', 'one hero by its name');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina.', 'same reason twice: said once');
-  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'outgrown' }) })) === 'Hale ran out of stamina. Yeva outgrew the ground.', 'different reasons: a sentence a hero');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'outgrown' }) })) === 'Hale ran out of stamina. Yeva outgrew the hunting ground.', 'different reasons: a sentence a hero');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. Hale ran out of stamina.', 'a death beside another end is never hidden (critic audit 2026-12-11)');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died. The party continues hunting.', 'a death while the rest hunt on: named, with the rest');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { ms: H }) })) === 'Your party is still hunting.', 'still hunting');
@@ -194,13 +198,13 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const spent = of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 0 }) }), idle = [{ slot: 1, name: 'Yeva' }];
   const put = nextOf(two, spent, idle), press = leadOf(two[0], true, put);
   check('RC-8', put.rest && put.work === 1 && put.text === 'Out of stamina. Full again in 12h. Jobs use no stamina.', 'every hero out, one idle: a job (' + JSON.stringify(put) + ')');
-  check('RC-9', press.act === 'away-work' && press.slot === 1 && press.label === 'Pick a new job', 'the press finds the idle hero a job (' + JSON.stringify(press) + ')');
+  check('RC-9', press.act === 'away-work' && press.slot === 1 && press.label === 'Choose New Job', 'the press finds the idle hero a job (' + JSON.stringify(press) + ')');
   const jobs = [{ slot: 0, key: 'w0', still: true, work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }], stood = nextOf(jobs, () => null, idle);
   check('RC-8', stood.work === 1 && stood.text === 'Yeva is free for a new job.', 'one at work, one idle: never Everyone is busy (' + JSON.stringify(stood) + ')');
   const ready = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 6 * H }), 1: hero(1, { reason: 'stamina', ms: 4 * H }) }));
-  check('RC-8', !!ready && !ready.rest && ready.text === 'Your heroes have stamina to hunt for 4h.', 'every hero able: for as long as the first lasts (' + JSON.stringify(ready) + ')');
+  check('RC-8', !!ready && !ready.rest && ready.text === 'Stamina Remaining: 4h', 'every hero able: for as long as the first lasts (' + JSON.stringify(ready) + ')');
   const some = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 6 * H }) }));
-  check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
+  check('RC-8', !!some && !some.rest && some.text === 'Heroes with Stamina: 1/2', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
   check('RC-8', !!hunting && hunting.text === 'Stamina Remaining: 3h', 'still hunting (' + JSON.stringify(hunting) + ')');
   /* played 2026-12-23: "Nothing needs you yet" over "4 heroes are hunting with better gear in their bags", folded under Details */
@@ -242,7 +246,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const cs = (slot) => ({ slot, read: (k) => (k === 'tally' ? heroes[slot] : null) });
   const list = [0, 1, 2, 3].map((slot) => ({ ...line(slot, 'H' + slot, {}), at: STAMP }));
   const said = tallyPaidOf(list, (a) => cs(a.slot));
-  check('RC-10', said === 'Tasks done: the Rat King (+14,100 gp)', 'the three pays after the stamp, once each, summed; the one before it left out (' + said + ')');
+  check('RC-10', said === 'Tasks Completed: the Rat King (+14,100 gp)', 'the three pays after the stamp, once each, summed; the one before it left out (' + said + ')');
   check('RC-10', tallyPaidOf([{ ...line(0, 'H0', {}), at: STAMP }], (a) => cs(a.slot)) === '', 'a pay before the absence is not its news');
   check('RC-10', tallyPaidOf(list, () => ({ slot: 0, read: () => null })) === '', 'no tally section: no line');
 }
@@ -266,7 +270,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const day = [job(2, 'Mirela', { job: 'Catch Shrimp', made: 2044, item: 'Raw Shrimp', xp: 35964, trade: 'Fishing' }), job(0, 'Corwen', { made: 292, item: 'Cooked Shrimp', xp: 502, trade: 'Cooking' }),
     job(1, 'Hale', { job: 'Smelt Bronze', left: 7800000 }), job(3, 'Yeva', { job: 'Chop Logs' }), line(4, 'Brask', {})];
   const rows = heroesOf(day.slice(0, 4)).map((r) => [r.name, r.said, r.nums].join(' | '));
-  const WANT = ['Corwen | Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP. | ', 'Hale | Smelt Bronze. Done in 2h 10m. | ', 'Mirela | Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. | ', 'Yeva | Chop Logs. Finished. | '];
+  const WANT = ['Corwen | Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP. | ', 'Hale | Smelt Bronze. Time Remaining: 2h 10m | ', 'Mirela | Catch Shrimp. Finished with 2,044 Raw Shrimp and 35,964 Fishing XP. | ', 'Yeva | Chop Logs. Finished. | '];
   check('RC-12', JSON.stringify(rows) === JSON.stringify(WANT), 'a hero at a job a row in slot order: made with its trade XP, or its time left (' + JSON.stringify(rows) + ')');
   /* RC-12t THE FAST START (Tyler 2026-12-20): a trade Level the job reached is said on its row */
   const up = heroesOf([job(0, 'Mirela', { job: 'Catch Shrimp', made: 2044, item: 'Raw Shrimp', xp: 35964, trade: 'Fishing', tradeLevel: 12 })])[0].said;
@@ -275,6 +279,9 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-12', tradeLevelUpOf(lvCs(12, wTbl[11] + 10), 'fishing', 20) === 12 && tradeLevelUpOf(lvCs(12, wTbl[11] + 30), 'fishing', 20) === null && tradeLevelUpOf(lvCs(12, wTbl[11]), 'fishing', 0) === null,
     'a job that crossed into its trade\'s Level says it, one that stayed inside it says nothing');
   check('RC-12', heroesOf(day).length === 5 && heroesOf(day)[4].name === 'Brask' && heroesOf(day)[4].nums === 'Reached Level 9 and earned 1,000 gp.', 'a hunter stands in the same list, with its Levels and gold (' + JSON.stringify(heroesOf(day)[4]) + ')');
+  /* RC-12 NOW (playtest loop 21): a card raised before the return's last settle reads the Level the hero holds now, not its own */
+  const late = heroesOf([day[4]], () => ({ ended: false, level: 10 }))[0];
+  check('RC-12', late.nums === 'Reached Level 10 and earned 1,000 gp.', 'the card reads the Level now (' + JSON.stringify(late) + ')');
   const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
   check('RC-12', JSON.stringify([span(86460000, 86430000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,44160000,1800000,1800000,0]',
     'one head for the party: the span they share (stamps one pace apart are one), else the player\'s own, the shortest');
@@ -360,7 +367,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   {
     const took = { slot: 0, key: 'k0', facts: { name: 'Yardley', place: 'Training Melee', lvFrom: 9, lvTo: 9, gold: -129127, yard: 120000, tookOver: true } };
     const [row] = heroesOf([took], () => ({ ended: false, training: true }));
-    check('RC-16', row.said === 'Training Melee. Still going.' && row.nums === 'Supplies cost 9,127 gp more than the loot paid. Training cost 120,000 gp.',
+    check('RC-16', row.said === 'Training Melee.' && row.nums === 'Supplies cost 9,127 gp more than the loot paid. Training cost 120,000 gp.',
       'a hunt the yard took over: ' + JSON.stringify(row));
     const [own2] = heroesOf([{ slot: 0, key: 'k0', facts: Object.assign({}, took.facts, { yard: 0, place: 'Mill Cellar', tookOver: false }) }], () => ({ ended: false, training: false }));
     const [all] = heroesOf([{ slot: 0, key: 'k0', facts: Object.assign({}, took.facts, { gold: -1700, yard: 1700 }) }], () => ({ ended: false, training: true }));
@@ -384,7 +391,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const hunted = hero(0, { reason: 'gold_out', ms: 12 * H });
   check('RC-16', endedLineOf([pellow], own(hunted)) === 'Pellow stopped hunting. There wasn\'t enough gold for more supplies.', 'CONTROL: a hunt that ran dry is still a hunt');
   const rows = heroesOf(list, (a) => (a.slot === 0 ? { training: true, ended: true } : null)).map((r) => r.name + ' | ' + r.said + ' | ' + r.nums);
-  check('RC-16', JSON.stringify(rows) === JSON.stringify(['Pellow | In town. | Reached Melee 10.', 'Shoota | Mine Copper Ore. Done in 6h 27m. | ', 'McGavin | Chop Normal Logs. Done in 6h 27m. | ']), 'what each hero is doing now (' + JSON.stringify(rows) + ')');
+  check('RC-16', JSON.stringify(rows) === JSON.stringify(['Pellow | In town. | Reached Melee 10.', 'Shoota | Mine Copper Ore. Time Remaining: 6h 27m | ', 'McGavin | Chop Normal Logs. Time Remaining: 6h 27m | ']), 'what each hero is doing now (' + JSON.stringify(rows) + ')');
   const nums = (f) => heroesOf([line(0, 'Hale', f)])[0].nums;
   const says = [nums({ lvTo: 5, gold: 200 }), nums({ lvTo: 4, gold: -300 }), nums({ lvTo: 5, gold: null }), nums({ lvTo: 5, gold: null, train: { skill: 'melee', from: 8, to: 8, xp: 900 } })];
   check('RC-16', JSON.stringify(says) === JSON.stringify(['Earned 200 gp.', 'Dropped to Level 4. Supplies cost 300 gp more than the loot paid.', '', 'Earned 900 Melee XP.']), 'what the absence changed, a sentence of two numbers at most (' + JSON.stringify(says) + ')');
@@ -436,6 +443,14 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-18', nums[0] === 'Floors cleared: 1 to 69. First-clear reward: 81,400 gp. Keys earned: Bronze Key x3.', 'the climb in its own numbers (' + nums[0] + ')');
   check('RC-18', nums[1] === 'Reached Level 29. Floors cleared: 1 to 69. Keys earned: Bronze Key x3.', 'a Level it gained, and no reward it was not paid (' + nums[1] + ')');
   check('RC-18', resultsOf(list, own).total === null, 'no party total, which leaves the reward out');
+  const away = list.map((a) => ({ ...a, kind: 'away' })), ctxOf = (peers) => ({ alerts: { list: () => away }, peers: () => peers });
+  const others = othersOf(ctxOf(cs), [1]).map((r) => r.said).join();
+  check('RC-20', others === nums[0], 'the Hunt Report tells another hero\'s climb in its own numbers (' + others + ')');
+  const doc = (ui) => ({ doc: { documentElement: { getAttribute: () => ui } } });
+  const mixed = [line(0, 'Hale', {}), line(1, 'Yeva', {}, { session: sid(1) }), line(2, 'Sabe', { train: { skill: 'melee', xp: 900 } }), Object.assign(line(3, 'Orla', { job: 'Mine Copper Ore', left: H }), { work: 'job' })];
+  const kept = (ui, l) => rowsShown(doc(ui), l, heroesOf(l, () => null, (a) => (a.slot === 1 ? cs[1] : null))).map((r) => r.slot).join();
+  check('RC-21', kept('iron', mixed) === '1,2,3' && kept('iron', mixed.slice(0, 2)) === '1' && kept('iron', mixed.slice(0, 1)) === '', 'the climb, the training session and the job keep their lines beside the table, the hunt none (' + kept('iron', mixed) + ')');
+  check('RC-21', kept(null, mixed) === '0,1,2,3' && kept('iron', mixed.slice(3)) === '3', 'CONTROL: the old look, and a card with no table, draw every hero');
   const older = [climber(0, { session: sid(5) }), climber(1, { session: sid(6) })], hunts = (a) => older[a.slot];
   check('RC-18', heroesOf(list, () => null, hunts)[0].nums === 'Supplies cost 784 gp more than the loot paid.' && resultsOf(list, hunts).total.gold === -1568, 'CONTROL: a hunt after an older climb says its gold');
 }
@@ -450,11 +465,13 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const list = ['Hale', 'Yeva', 'Sabe', 'Orla'].map((n, i) => line(i, n, { lvTo: 5, hunt: 'meadowbrook_thicket' }, { ended: true, said: '' }));
   const all = [0, 1, 2, 3].map((n) => sent(n)), own = (a) => all[a.slot], ended = () => ({ ended: true, training: false });
   const rows = heroesOf(list, ended, own).map((r) => r.said + ' | ' + r.nums);
-  check('RC-19', rows.every((r) => r === 'Mine Copper Ore. Done in 3h 9m. | Earned 1,000 gp.'), 'each hero\'s row says its job and what the hunt earned (' + rows[0] + ')');
+  check('RC-19', rows.every((r) => r === 'Mine Copper Ore. Time Remaining: 3h 9m | Earned 1,000 gp.'), 'each hero\'s row says its job and what the hunt earned (' + rows[0] + ')');
+  const worked = othersOf({ alerts: { list: () => list.map((a) => ({ ...a, kind: 'away' })) }, peers: () => all }, [1, 2, 3]).map((r) => r.said).join();
+  check('RC-20', worked === 'Mine Copper Ore. Time Remaining: 3h 9m. Earned 1,000 gp.', 'the Hunt Report says another hero\'s job (' + worked + ')');
   const next = nextOf(list, own);
   check('RC-19', freeLineOf(list, own) === null && !!next && next.text === 'All heroes are busy.', 'nobody is free to hunt (' + JSON.stringify(next) + ')');
   const at = (cs) => { const b = awayBlockOf(cs, list[cs.slot]); return b.go + ':' + b.label + ':' + b.summary + ':' + (b.rest !== null); };
-  check('RC-19', [all[0], all[3]].every((x) => at(x) === 'summary:' + t('away.card_summary') + ':true:false'), 'its press is the Hunt summary, never a hunt the job refuses nor another job (' + at(all[0]) + ', ' + at(all[3]) + ')');
+  check('RC-19', [all[0], all[3]].every((x) => at(x) === 'summary:' + t('away.card_summary') + ':true:false'), 'its press is the Hunt Summary, never a hunt the job refuses nor another job (' + at(all[0]) + ', ' + at(all[3]) + ')');
   const due = heroesOf(list, ended, () => sent(0, { due: true }))[0].said;
   check('RC-19', due === 'Mine Copper Ore. Finished.', 'a job past its end (' + due + ')');
   const short = (a) => (a.slot === 1 ? sent(1, { job: null }) : all[a.slot]), one = nextOf(list, short);
@@ -463,7 +480,7 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const owed = nextOf(list, (a) => Object.assign({}, all[a.slot], { read: (k) => (k === 'tally' ? tally : all[a.slot].read(k)) })).text;
   check('RC-19', owed === next.text, 'at work, no hunt to leave for Tamsin\'s pay (' + owed + ')');
   const none = (a) => sent(a.slot, { job: null }), some = nextOf(list, none);
-  check('RC-19', some.text === '3 of 4 heroes have stamina to hunt.' && at(none(list[0])) === 'again:' + t('controls.hunt_again') + ':true:false', 'CONTROL: no job, the hunt again (' + JSON.stringify(some) + ', ' + at(none(list[0])) + ')');
+  check('RC-19', some.text === 'Heroes with Stamina: 3/4' && at(none(list[0])) === 'again:' + t('controls.hunt_again') + ':true:false', 'CONTROL: no job, the hunt again (' + JSON.stringify(some) + ', ' + at(none(list[0])) + ')');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

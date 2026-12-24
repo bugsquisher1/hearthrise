@@ -77,7 +77,7 @@
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
 //   SC-34 THE SCREEN'S KICK (lane/visual-alive-1211): a heavy blow on or by the viewed hero jolts the World whole art px, then rests
-//   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): torch halos on the map's own lights, drips off a wall's foot, the
+//   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): drips off a wall's foot, the
 //         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
@@ -322,7 +322,7 @@ async function rules(M) {
       const v = viewer(M, cs);
       const died = clock.t = C0 + DELAY + 60000; v.at(died);
       v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
-      const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated!'); };
+      const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated.'); };
       const got = [said(600), said(2800), said(3600)].join();
       if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
     }
@@ -968,7 +968,7 @@ async function rules(M) {
     const hear = (e) => { const d = e.detail; if (d && d.ev && d.ev.type === 'level' && M.cueSoundOf(d) === 'levelup') levelCues.push(d.ev.level); };
     const run = async (off) => {
       const clock = { t: C0 };
-      const cs = session(M, clock, [lv(7, S0, 4), lv(8, S0 + 1000, 5)]);
+      const cs = session(M, clock, [lv(7, S0, 4), lv(8, S0 + 1000, 5), lv(9, S0 + 6000, 6)]);
       await cs.load();
       if (off) cs.setResidue('combatText', M.F.withFloat(cs, 'level', 'regular', false));
       const v = viewer(M, cs);
@@ -978,7 +978,13 @@ async function rules(M) {
       await cs.load();
       const up = levelFloats(v.at(at(S0 + 1100)));
       const later = levelFloats(v.at(at(S0 + 1200)));
-      return { mount, up, later, cuesAtMount };
+      /* another hero viewed meanwhile: a Level gained off screen plays nothing on the way back */
+      const cuesOn = levelCues.length;
+      clock.t = C0 + 6000;
+      await cs.load();
+      const back = [...levelFloats(v.at(at(S0 + 6100))), ...levelFloats(v.at(at(S0 + 6200)))];
+      const cuesBack = levelCues.splice(cuesOn);
+      return { mount, up, later, cuesAtMount, back, cuesBack, level: cs.read('level').level };
     };
     const page = new EventTarget();
     const had = globalThis.dispatchEvent;
@@ -991,6 +997,8 @@ async function rules(M) {
     } finally { if (had) globalThis.dispatchEvent = had; else delete globalThis.dispatchEvent; }
     ok('SC-12', on.mount.length === 0 && on.up.length === 1 && on.up[0].text === 'Level 5' && on.later.length === 1 && off.up.length === 0,
       'the Level rose 4 -> 5 on the server: mount ' + JSON.stringify(on.mount) + ', after ' + JSON.stringify(on.up) + ', a frame later ' + on.later.length + ', toggle off ' + JSON.stringify(off.up));
+    ok('SC-12', on.level === 6 && on.back.every((x) => x.text !== 'Level 6') && on.cuesBack.length === 0,
+      'a Level gained while another hero was viewed played on the way back (Level ' + on.level + '): ' + JSON.stringify(on.back) + ', chimes ' + JSON.stringify(on.cuesBack));
     ok('SC-12', on.cuesAtMount === 0 && off.cuesAtMount === 0 && JSON.stringify(onCues) === '[5]' && JSON.stringify(offCues) === '[5]',
       'the Level rise rings the level-up chime once (toggle on and off), never on a mount: on ' + JSON.stringify(onCues) + ', off ' + JSON.stringify(offCues) + ', at mount ' + on.cuesAtMount + '/' + off.cuesAtMount);
   }
@@ -1142,12 +1150,10 @@ async function rules(M) {
     const sewer = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'millrace_sewer'), M.tables);
     const view = { ox: 0, oy: 0, w: sewer.w * 32, h: sewer.h * 32 };
     const a = A.atmosOf(sewer, 32);
-    ok('SC-31', a && a.halos.length === sewer.lights.filter((l) => D.HUNT_ATMOS.millrace_sewer.flicker.tints.includes(l.tint)).length && a.halos.length > 0
-      && a.halos.every((h) => sewer.lights.some((l) => l.x * 32 === h.x && l.y * 32 === h.y)), 'every torch halo must stand on one of the map\'s own lights: ' + JSON.stringify(a && a.halos.length));
     ok('SC-31', a.drips.length > 0 && a.drips.every((d) => sewer.mask[(d.y / 32) * sewer.w + (d.x / 32 | 0)] === 0 && sewer.mask[(d.y / 32 - 1) * sewer.w + (d.x / 32 | 0)] === 1),
       'a drip must fall only from a wall onto the open floor at its foot');
     ok('SC-31', a.still.length > 0 && a.still.every((s) => sewer.ground[(s.y / 32 | 0) * sewer.w + (s.x / 32)] === 'sewage'), 'the shimmer must lie on the sewage only');
-    const lit = (x, y) => a.halos.length && sewer.lights.some((l) => (x - l.x * 32) ** 2 + ((y - l.y * 32) * 1.15) ** 2 <= (l.radius * 32 * 0.7) ** 2);
+    const lit = (x, y) => sewer.lights.some((l) => (x - l.x * 32) ** 2 + ((y - l.y * 32) * 1.15) ** 2 <= (l.radius * 32 * 0.7) ** 2);
     ok('SC-31', a.motes.length > 0 && a.motes.every((m) => lit(m.x, m.y)), 'the Sewer\'s dust must hang only in its torchlight');
     const d0 = A.atmosDraws(sewer, 0, view, 32), d1 = A.atmosDraws(sewer, D.ATMOS_BEAT_MS, view, 32), dh = A.atmosDraws(sewer, D.ATMOS_BEAT_MS / 2, view, 32);
     ok('SC-31', JSON.stringify(d0) !== JSON.stringify(d1) && JSON.stringify(d0) === JSON.stringify(dh), 'the air moves on the beat and only on it');
@@ -1351,7 +1357,8 @@ async function rules(M) {
     ok('SC-39', spread.join() === '1,0,0,1,0,0', 'a save\'s loot is not spread over the bodies it came from: ' + spread);
     ok('SC-39', M.SEC.lootCountsOf({ read: () => ({ hero: { loot: { bones: 1 } }, party: { loot: { bones: 4 } } }) }).bones === 4, 'only one hero\'s share falls out of the party\'s kills');
     /* SC-41: a found Trait piece falls as its wax seal, whatever the pace, ahead of the rest; a Very Rare's stands in light */
-    const fallen = async (seals, pick) => (await play(true, pick, null, seals))(S0 + 575);
+    const of = (n) => Object.entries(n).flatMap(([rarity, k]) => Array.from({ length: k }, (_, i) => ({ id: rarity + i, rarity })));
+    const fallen = async (n, pick) => (await play(true, pick, null, n && of(n)))(S0 + 575);
     const seal = (f) => drops(f).filter((d) => M.LF.sealOf(d.drop)), purple = await fallen({ very_rare: 1 }), [vr] = seal(purple);
     ok('SC-41', seal(purple).length === 1 && vr.drop === 'seal:very_rare' && vr.rare === 'epic' && vr.beam > 0, 'the Very Rare found does not fall as its seal in a column of light: ' + JSON.stringify(seal(purple)));
     ok('SC-41', seal(await fallen({ rare: 1 })).map((d) => [d.rare, d.beam]).join() === 'rare,0', 'a Rare falls as no blue seal, or stands in light it has not earned');
@@ -1365,16 +1372,16 @@ async function rules(M) {
     const tall = (src) => readFileSync(join(ROOT, src)).readUInt32BE(20);
     for (const tone of Object.values(M.X.SEAL_FALL.tone)) ok('SC-41', tall(M.X.SEAL_FALL.art + tone + '.png') > tall(M.X.LOOT_FALL.coinsArt), 'the ' + tone + ' seal stands no taller than the gold heap');
     const wax = M.LF.createLootFall();
-    wax.found(1, { rare: 1 }, true); wax.found(1, { rare: 2 }, false);
+    wax.found(1, of({ rare: 1 }), true); wax.found(1, of({ rare: 2 }), false);
     const before = wax.seal().length;
-    wax.found(1, { rare: 3, very_rare: 1 }, true);
+    wax.found(1, of({ rare: 3, very_rare: 1 }), true);
     ok('SC-41', before === 0 && [wax.seal(), wax.seal(), wax.seal()].join('|') === 'seal:very_rare|seal:rare|', 'a seal found before the hunt was on screen falls again, or the best is not first and one a body');
-    wax.found(1, { rare: 4, very_rare: 1 }, true); wax.found(2, null, true);
+    wax.found(1, of({ rare: 4, very_rare: 1 }), true); wax.found(2, null, true);
     ok('SC-41', wax.seal().length === 0, 'a seal of the hunt before falls in this one');
-    const late = seal((await play(true, null, null, { very_rare: 1 }))(S0 + 3250))[0];
+    const late = seal((await play(true, null, null, of({ very_rare: 1 })))(S0 + 3250))[0];
     ok('SC-41', !!late && late.up === 0 && late.alpha === 1, 'a seal lifts away as soon as a bone: ' + JSON.stringify(late));
-    const found = (pieces) => { const cs = { read: (k) => (k === 'pieces' ? { pieces } : undefined) }; return M.PS.findsIn(cs, ['a', 'b']); }, row = (session, rarity, unopened) => ({ session, rarity, unopened });
-    ok('SC-41', JSON.stringify(found([row('a', 'very_rare', true), row('b', 'rare', false), row('c', 'very_rare', true), row('a', 'junk', true)])) === '{"very_rare":1,"rare":1}' && found([]) === null, 'the finds counted are not this party\'s own hunts\', opened and sealed');
+    const found = (pieces) => { const cs = { read: (k) => (k === 'pieces' ? { pieces } : undefined) }; return M.PS.findsIn(cs, ['a', 'b']); }, row = (session, rarity, unopened) => ({ id: session + rarity, session, rarity, unopened });
+    ok('SC-41', JSON.stringify(found([row('a', 'very_rare', true), row('b', 'rare', false), row('c', 'very_rare', true), row('a', 'junk', true)])) === '[{"id":"avery_rare","rarity":"very_rare"},{"id":"brare","rarity":"rare"}]' && found([]) === null, 'the finds counted are not this party\'s own hunts\', opened and sealed');
   }
   return fails;
 }
@@ -1406,7 +1413,7 @@ const MUTANTS = [
   ['a monster killed mid-step stands up again', 'src/hunt-view/scene.js', '      if (p.moving && !gone && !serverDead(u)) { dead.delete(u);', '      if (p.moving && !serverDead(u)) { dead.delete(u);'],
   ['an event plays twice', 'src/hunt-view/scene.js', '    if (!ev || keys.has(ev.key)) return false;\n', '    if (!ev) return false;\n'],
   ['an effect starts when it is delivered', 'src/hunt-view/scene.js', 'const start = tl.clientAt(ev.atMs) ?? now;', 'const start = now;'],
-  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / roll);', 'const f = (t - cur.atMs + 200) / roll;'],
+  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const k = Math.min(1, (t - cur.atMs) / roll), f', 'const k = (t - cur.atMs + 200) / roll, f'],
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
@@ -1491,7 +1498,6 @@ const MUTANTS = [
   ['the World never kicks (SC-34)', 'src/hunt-view/combat-juice.js', 'if (a > best) { best = a; from = k.at; }', ''],
   ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', 'amount >= HIT_WEIGHT.heavyShare * hpMax', 'false'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
-  ['the halos ignore the map\'s lights (SC-31)', 'src/world/core/hunt-atmos.js', 'lights.filter((l) => r.flicker.tints.includes(l.tint))', 'lights.slice(0, 1)'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);', 'const age = now - e.start, alpha = 1;'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
@@ -1505,7 +1511,7 @@ const MUTANTS = [
   ['three bones fall as one (SC-39)', 'src/hunt-view/loot-fall.js', 'Math.min(LOOT_FALL.each, n - (counts[item] || 0))', 'Math.min(1, n - (counts[item] || 0))'],
   ['a save\'s loot falls from the first bodies (SC-39)', 'src/hunt-view/loot-fall.js', 'waiting.length / bodies :', 'LOOT_FALL.most :'],
   ['only the viewed hero\'s share falls (SC-39)', 'src/session/hunt-sections.js', '[a.party, a.hero].find', '[a.hero].find'],
-  ['no seal falls (SC-41)', 'src/hunt-view/scene.js', '...lootFall.seal(), ', ''],
+  ['no seal falls (SC-41)', 'src/hunt-view/scene.js', '...lootFall.seal(start), ', ''],
   ['the scene never hears of the finds (SC-41)', 'src/hunt-view/scene.js', 'lootFall.found(read.huntFromMs, read.seals, watched);', ''],
   ['a seal found off the screen falls on the way back (SC-41)', 'src/hunt-view/loot-fall.js', 'if (id !== sealHunt || !watched) seals = [];', 'if (id !== sealHunt) seals = [];'],
   ['the best seal waits its turn (SC-41)', 'src/data/hunt-vfx.js', "order: Object.freeze(['signature', 'very_rare', 'rare']),\n  tone", "order: Object.freeze(['rare', 'very_rare', 'signature']),\n  tone"],

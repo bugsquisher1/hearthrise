@@ -254,14 +254,14 @@ async function checks(overrides, scales = SCALES, change = true) {
 /* Each plants one defect the rules above exist for and opens the page only at the scales it shows at (none: the pure DP-4).
    [name, file, from, to, scales] */
 const MUTANTS = [
-  ['boot never writes the screen\'s scale', 'src/app/boot.js', '  mountDevicePx(win); mountUiSkin(win);', '  mountUiSkin(win);', [1.25]],
+  ['boot never writes the screen\'s scale', 'src/app/boot.js', ' mountDevicePx(win); mountUiSkin(win);', ' mountUiSkin(win);', [1.25]],
   ['a window dragged to a display of another scale is not written again', 'src/render/device-px.js', "    if (watching) watching.addEventListener('change', write);\n", '', []],
   ['a resized page (a browser zoom) is not written again', 'src/render/device-px.js', "  win.addEventListener('resize', write);\n", '', []],
   ['an art px is 2 CSS px at every scale (today\'s 7.5 device px for 3 art px at 125 %)', 'src/styles/tokens.css', '  --art-px: calc(max(1, round(down, 2 * var(--dpr))) / var(--dpr) * 1px);', '  --art-px: 2px;', [1.25]],
   ['an art px rounds up, and a 125 % frame grows past its layout', 'src/styles/tokens.css', '--art-px: calc(max(1, round(down, 2 * var(--dpr)))', '--art-px: calc(max(1, round(2 * var(--dpr)))', [1.25]],
   ['the window frame is 12 CSS px again', 'src/styles/shell.css', '  border: var(--art-6) solid transparent;\n  border-image: url(\'../../assets/ui/steel-frame.png\') 6 / var(--art-6) stretch;', '  border: 12px solid transparent;\n  border-image: url(\'../../assets/ui/steel-frame.png\') 6 / 12px stretch;', [1.25]],
   ['a small icon is 32 CSS px at every scale (1.25x and 1.5x art)', 'src/styles/tokens.css', '  --icon-1: round(up, 24px, var(--icon-step));', '  --icon-1: 32px;', [1.25]],
-  ['a bar icon snaps to 32 CSS px, not 32 device px', 'src/styles/hunt.css', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 4px, var(--icon-step)); height: round(down, 100% - 4px, var(--icon-step)); }', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 4px, 32px); height: round(down, 100% - 4px, 32px); }', [1.25]],
+  ['a bar icon snaps to 32 CSS px, not 32 device px', 'src/styles/hunt.css', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 3.9px, var(--icon-step)); height: round(down, 100% - 3.9px, var(--icon-step)); }', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 4px, 32px); height: round(down, 100% - 4px, 32px); }', [1.25]],
   ['a pocket keeps 44 px when its 2x icon needs more', 'src/styles/windows.css', '  width: max(round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px), calc(var(--icon-1) + 4px)); height: max(round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px), calc(var(--icon-1) + 4px));', '  width: round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px); height: round(down, clamp(36px, 36px + (100vw - 1024px) / 32, 44px), 2px);', [1.5]],
 ];
 

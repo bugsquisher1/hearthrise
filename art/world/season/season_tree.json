@@ -1,0 +1,31 @@
+{
+  "id": "season_tree",
+  "class": "tree",
+  "style": "s1",
+  "drawn": "tools/world-art/season-art.mjs",
+  "material": "native",
+  "source": "season_tree.png",
+  "frame": [
+    74,
+    128
+  ],
+  "anchor_px": [
+    37,
+    127
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 2,
+      "loop": true,
+      "dirs": {
+        "s": 4
+      }
+    }
+  ],
+  "notes": "The square's Christmas tree: candles and star flicker on the town's beat."
+}

@@ -83,10 +83,11 @@ export default definePack({
       hp: 32, atk: 12, aim: 43, evasion: 12, def: 1, xp: 123, gp: [5, 14], formula: true },
     rosehip: {
       name: 'Rosehip', icon: '🌹', tier: 2, level: 22, cls: 'plant', family: 'Plant', speed: 3400,
-      /* the glass: a rosehip as big as a barrel, and it spits its seeds at the back row. The legs, and the Rose Wreath */
+      /* the glass: a rosehip as big as a barrel, and it spits its seeds at the back row. The legs, a grimoire a visitor dropped, and the Rose Wreath */
       role: 'shooter',
       drops: [{ id: 'magic_essence', everyHours: 0.1714, ch: 0.467, band: 'common' }, { id: 'split_rosehip', everyHours: 0.686, ch: 0.117, band: 'uncommon' },
         { id: 'iron_platelegs', everyHours: 3.57, ch: 0.0224, band: 'scarce' }, { id: 'studded_pants', everyHours: 3.57, ch: 0.0224, band: 'scarce' }, { id: 'adept_pants', everyHours: 3.57, ch: 0.0224, band: 'scarce' },
+        { id: 'oak_grimoire', everyHours: 3.57, ch: 0.0224, band: 'scarce' },
         { id: 'rose_wreath', everyHours: 37.4, ch: 0.00214, band: 'rare' }],
       hp: 33, atk: 17, aim: 60, evasion: 12, def: 1, xp: 158, gp: [5, 14], formula: true },
     topiary_bull: {
@@ -95,7 +96,7 @@ export default definePack({
       role: 'brute',
       drops: [{ id: 'magic_essence', everyHours: 0.1905, ch: 0.7, band: 'common' }, { id: 'boxwood_horn', everyHours: 0.95, ch: 0.14, band: 'uncommon' },
         { id: 'iron_platebody', everyHours: 3.99, ch: 0.0334, band: 'scarce' }, { id: 'studded_body', everyHours: 3.99, ch: 0.0334, band: 'scarce' }, { id: 'adept_body', everyHours: 3.99, ch: 0.0334, band: 'scarce' },
-        { id: 'iron_scythe', everyHours: 2.66, ch: 0.05, band: 'scarce' }],
+        { id: 'iron_scythe', everyHours: 3.7, ch: 0.036, band: 'scarce' }],
       hp: 57, atk: 13, aim: 38, evasion: 19, def: 6, xp: 259, gp: [8, 26], formula: true },
     sir_yew: {
       name: 'Sir Yew', icon: '🌲', tier: 3, level: 28, cls: 'plant', family: 'Plant', speed: 3000,

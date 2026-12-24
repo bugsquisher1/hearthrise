@@ -1,24 +1,75 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/stop-jobs.js — ONE PRESS BESIDE "X ARE WORKING" THAT STOPS THE JOBS HOLDING ENTER (beta audit 2026-12-18).
+// src/shell/stop-jobs.js — WHY A HUNT CAN'T START, EACH REASON WITH THE PRESS THAT ENDS IT (beta audit 2026-12-18; owner 2026-12-23).
 //
-// One Stop a hero, the server's, as the Work window's own (trade-intents.js stopTradeJobs): the goods made stay, the rest comes back with its
-// fee, so nothing is asked first. Enter is then the player's to press.
-//   patchStopJobs(det, ctx, party, held)     the press under the line, shown while a job is why Enter is off (`held`); `party`: a party's start
-//   actStopJobs(ctx, sc, repaint, party)     the press
+// The Hunts page's foot says it right over Start: a hero in training with Stop Training, heroes at jobs with Stop Job. A job's Stop is one a hero,
+// the server's, as the Work window's own (trade-intents.js stopTradeJobs): the goods made stay, the rest comes back with its fee. Training's is
+// the hunt's own leave, as the Training window's (training-intents.js stopTraining, kept off the first load). Neither asks first there, nor here. Start is then the player's to press.
+//   holdsHtml()                              the lines (built once, in the foot)
+//   yardHold(cs, hunt)                       "Fingerguns is training. Stop the training first.", or ''; with `hunt` set as its next hunt, that it starts after. Pure
+//   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending }
+//   actStopJobs(ctx, sc, repaint, party) / actStopTraining(ctx, sc, repaint)     the presses
+//   startsWithout(cs, heroes)                the heroes a leader's party can start without: at jobs, the leader free; else none. Pure
+//   actStartWithout(ctx, sc, repaint, go)    THE OTHER WAY OUT (four-hero review 2026-12-24: two at work kept two from hunting unless each left the party by hand, ten presses):
+//                           those heroes leave the party, their jobs run on, and `go` presses Start for the rest, with its own asks. Invite All forms the party again
 // ════════════════════════════════════════════════════════════════════════
 import { jobHolders } from './job-words.js';
+import { trainsNow } from './training-words.js';
 import { openJobOf } from '../session/trade-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
+import { companyPlanOf } from '../session/company-sections.js';
+import { nameOf } from '../session/item-sections.js';
 import { runIntent } from './intent-words.js';
-import { text, prop } from '../render/paint.js';
+import { andWords } from '../data/party-words.js';
+import { text, prop, attr, cls } from '../render/paint.js';
 import { t } from '../render/player-text.js';
+import { trainingOf } from '../data/training.js';
 import { stopTradeJobs } from '../session/trade-intents.js';
+import { partyMembershipOf } from '../session/party-sections.js';
+import { leaveAtJobs } from '../session/party-intents.js';
 
-export function patchStopJobs(det, ctx, party, held) {
-  const stop = det.querySelector('[data-hs-act="stop-jobs"]'), heroes = held ? jobHolders(ctx.character, ctx.peers(), party) : [], n = heroes.length;
+export const holdsHtml = () => '<div class="hw-enter-holds" hidden>' + ['stop-training', 'stop-jobs'].map((act) => '<div hidden><p class="hw-enter-why"></p><button type="button" class="hh-tool" data-hs-act="' + act + '" hidden></button>' + (act === 'stop-jobs' ? '<button type="button" class="hh-tool" data-hs-act="start-without" title="' + t('work.block_without_tip') + '" hidden></button>' : '') + '</div>').join('') + '</div>';
+
+const leaves = (cs) => typeof cs.leaveAt === 'function' && cs.leaveAt() !== null;
+
+export function yardHold(cs, hunt) {
+  const co = companyPlanOf(cs);
+  return !trainsNow(cs) ? '' : leaves(cs) ? t('training.busy_stop') : co && hunt && co.planHunt === hunt ? t('training.hold_next', { name: nameOf(cs) || t('away.your_hero') })
+    : t('training.hold', { count: 1, list: nameOf(cs) || t('away.your_hero') });
+}
+
+export function startsWithout(cs, heroes) {
+  const mine = partyMembershipOf(cs);
+  return !!mine && mine.isLeader && !heroes.includes(cs) ? heroes : [];
+}
+
+function line(box, words, press) {
+  const b = box.children[1];
+  prop(box, 'hidden', !words);
+  text(box.firstElementChild, words);
+  prop(b, 'hidden', !press);
+  text(b, press);
+}
+
+export function patchHolds(det, ctx, v) {
+  const box = det.querySelector('.hw-enter-holds'), [first, second] = box.children, cs = ctx.character;
+  const yard = v.only ? '' : v.yard, heroes = !v.only && v.job ? jobHolders(cs, ctx.peers(), v.party) : [], n = heroes.length;
   /* every one of them finished: the press collects (town review: "Stop job" offered on a job already done) */
   const done = n > 0 && heroes.every((h) => openJobOf(h).due);
-  prop(stop, 'hidden', !n);
-  text(stop, n ? t(done ? 'work.block_collect' : 'work.block_stop', { count: n }) : '');
+  line(first, v.only || yard, yard && !leaves(cs) ? t('training.press_stop') : '');
+  line(second, v.only ? '' : v.job, n ? t(done ? 'work.block_collect' : 'work.block_stop', { count: n }) : '');
+  const rest = v.party && !done ? startsWithout(cs, heroes) : [], without = second.lastElementChild, who = (h) => nameOf(h) || t('away.your_hero');
+  if (rest.length) text(second.firstElementChild, t('work.block_without_why', { count: rest.length, list: andWords(rest.map(who)) }));   // two ways on, so no "Stop their jobs first"
+  cls(second, 'is-two', rest.length > 0);
+  prop(without, 'hidden', !rest.length);
+  text(without, rest.length ? t('work.block_without', { count: rest.length, name: who(rest[0]) }) : '');
+  /* the yard's hour is paid up front, the house dummy's is free */
+  attr(first.children[1], 'title', yard && (trainingOf(huntOf(cs).huntId) || {}).place === 'yard' ? t('training.stop_tip') : null);
+  for (const b of box.querySelectorAll('button')) prop(b, 'disabled', !!v.pending || (b === without && !!yard));   // training is ended first
+  prop(box, 'hidden', first.hidden && second.hidden);
+}
+
+function actStopTraining(ctx, sc, repaint) {
+  runIntent(sc, repaint, () => ctx.character.leaveHunt(), t('training.busy_stop'), () => '', ctx.character);
 }
 
 export function actStopJobs(ctx, sc, repaint, party) {
@@ -26,3 +77,11 @@ export function actStopJobs(ctx, sc, repaint, party) {
   const done = heroes.length > 0 && heroes.every((h) => openJobOf(h).due);
   runIntent(sc, repaint, () => stopTradeJobs(ctx.account, heroes), t(done ? 'work.job_collecting' : 'work.job_stopping'), () => t(done ? 'work.job_collected' : 'work.job_stopped'), cs);
 }
+
+function actStartWithout(ctx, sc, repaint, go) {
+  const cs = ctx.character, heroes = startsWithout(cs, jobHolders(cs, ctx.peers(), true));
+  if (heroes.length) runIntent(sc, repaint, () => leaveAtJobs(ctx.account, cs, heroes), t('hunts.moving'), () => '', cs).then((r) => { if (r && r.ok) go(); });
+}
+
+/** The holds' other presses by their act: each takes (ctx, sc, repaint, go), `go` the start itself. */
+export const HOLD_ACTS = Object.freeze({ 'stop-training': actStopTraining, 'start-without': actStartWithout });

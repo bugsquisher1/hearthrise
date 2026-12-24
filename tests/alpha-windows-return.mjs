@@ -87,7 +87,7 @@ async function checks(overrides, shots, opts) {
       if (!up) fails.push('AW-78 the page did not mount');
       else {
         /* the ended session as hr_hunt_view sends it, with the action set it ran on (`preset`): with none the card reads Hunt again off ("Hunt
-           settings not saved"), and a greyed press is never the gold one (QA pass 15 B, hunt-summary.js), so the sale's gold Hunt again needs it */
+           settings not saved"), and a greyed press is never the gold one (QA pass 15 B, hunt-summary.js), so the sale's gold Hunt Again needs it */
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
@@ -110,10 +110,10 @@ async function checks(overrides, shots, opts) {
         const before = await look();
         /* the Sell step is the one gold press: its count and value are the server's (31 Rat Tail at 6, 12 Slime Gel at 5), the locked Sticky Core left out;
            the coach's next step is a press, not the gold one, and the card rings the row it is about */
-        /* (the rows after it are the Next ground line, a Level 5 back from the Cellar: the Hunts list recommends the Sewer, tests/hunt-summary.mjs T6; and the Next buy
+        /* (the rows after it are Deposit Materials, Tyler 2026-12-23: what is left in the bag for the crafts; the Next ground line, a Level 5 back from the Cellar: the Hunts list recommends the Sewer, tests/hunt-summary.mjs T6; and the Next buy
            line, this hero's bare helmet slot and where its weight's helmet comes from, AW-98's row; neither is ever gold) */
-        if (JSON.stringify(before.gold) !== '["town:sell"]' || JSON.stringify(before.steps) !== '["sell","ground","buy"]') fails.push('AW-78 the gold presses on the summary are ' + JSON.stringify(before));
-        if (before.title !== 'Sell junk for 246 gp' || before.words !== 'Marked Sell: Rat Tail and Slime Gel') fails.push('AW-78 the Sell row reads ' + JSON.stringify([before.title, before.words]));
+        if (JSON.stringify(before.gold) !== '["town:sell"]' || JSON.stringify(before.steps) !== '["sell","materials","ground","buy"]') fails.push('AW-78 the gold presses on the summary are ' + JSON.stringify(before));
+        if (before.title !== 'Sell Junk for 246 gp' || before.words !== 'Marked Sell: Rat Tail and Slime Gel') fails.push('AW-78 the Sell row reads ' + JSON.stringify([before.title, before.words]));
         if (before.next !== 'Next: Sell Junk') fails.push('AW-78 the card\'s next step is not a press on the summary: ' + JSON.stringify(before.next));
         if (JSON.stringify(before.ring) !== '["town:sell"]') fails.push('AW-78 the return card rings ' + JSON.stringify(before.ring) + ', want the summary\'s Sell row');
         if (shots) await shot(page, 'alpha-1440x900-back-in-town');
@@ -125,7 +125,7 @@ async function checks(overrides, shots, opts) {
         const sales = sent(s, 'hr-accrue', 'vendor_sell_many');
         if (sales.length !== 1 || JSON.stringify(sales[0].body.lines) !== '[{"item":"rat_tail","qty":31},{"item":"slime_gel","qty":12}]') fails.push('AW-78 the Sell step sent ' + JSON.stringify(sales.map((c) => c.body.lines)));
         const after = await look();
-        if (JSON.stringify(after.steps) !== '["sell:done","ground","buy"]' || after.done !== 'Done' || after.title !== 'Sell junk for 246 gp') fails.push('AW-78 after the sale the row reads ' + JSON.stringify(after));
+        if (JSON.stringify(after.steps) !== '["sell:done","materials","ground","buy"]' || after.done !== 'Done' || after.title !== 'Sell Junk for 246 gp') fails.push('AW-78 after the sale the row reads ' + JSON.stringify(after));
         if (JSON.stringify(after.gold) !== '["again:"]') fails.push('AW-78 after the sale the gold presses are ' + JSON.stringify(after.gold) + ', want Hunt again alone');
         if (shots) await shot(page, 'alpha-1440x900-back-in-town-done');
         if (errors.length) fails.push('AW-78 console errors: ' + errors.join(' | ').slice(0, 300));
@@ -173,9 +173,9 @@ async function checks(overrides, shots, opts) {
       await phone.ctx.close();
 
       /* AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2, played at 1440x900: the Cellar's Level 5 end opened on a greyed
-         Hunt again and "Hunt again off: Ground outgrown", and the Next ground row lay under the sticky foot, below the window's edge). The same
+         Hunt Again and "Hunt Again off: Ground outgrown", and the Next ground row lay under the sticky foot, below the window's edge). The same
          Level 5 hero, its Cellar hunt ended `outgrown`: the window's ONE gold press is the foot's "Go to The Sewer", inside the window as it
-         opens at 1440x900, 1280x720, 667x375 and 750x342 (a phone's sticky foot that one press alone), Hunt again gone; the press opens Hunts on that ground (the Next ground row's own link) */
+         opens at 1440x900, 1280x720, 667x375 and 750x342 (a phone's sticky foot that one press alone), Hunt Again gone; the press opens Hunts on that ground (the Next ground row's own link) */
       for (const [vp, tag] of [[{ width: 1440, height: 900 }, '1440x900'], [{ width: 1280, height: 720 }, '1280x720'], [{ width: 667, height: 375 }, '667x375'], [{ width: 750, height: 342 }, '750x342']]) {
         const o = await open({ viewport: vp, mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
         if (!o.up) { fails.push('AW-105 the page did not mount at ' + tag); await o.ctx.close(); continue; }
@@ -199,7 +199,7 @@ async function checks(overrides, shots, opts) {
         });
         if (JSON.stringify(lead.gold) !== '["next-ground:Go to The Sewer:hunts|millrace_sewer|"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg)
           || (vp.height < 540 && lead.foot > 64))
-          fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to The Sewer alone, in view, no Hunt again, a phone\'s foot one press high');
+          fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to The Sewer alone, in view, no Hunt Again, a phone\'s foot one press high');
         if (shots) await shot(o.page, 'alpha-' + tag + '-outgrown-next-ground');
         if (tag === '1440x900') {
           await o.page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
@@ -212,8 +212,8 @@ async function checks(overrides, shots, opts) {
         await o.ctx.close();
       }
       /* AW-105c TWO FRIENDS OFF THE CELLAR SEE THE NEXT GROUND TOGETHER (friends playthrough 2026-12-22 F3: the leader's card said Go to The Sewer,
-         the friend's a Hunt again for the ground both had outgrown). The leader's one gold press is that ground; the friend's card keeps the Next
-         ground row, has no Hunt again, and names the leader who picks it; neither is told to recruit a party. */
+         the friend's a Hunt Again for the ground both had outgrown). The leader's one gold press is that ground; the friend's card keeps the Next
+         ground row, has no Hunt Again, and names the leader who picks it; neither is told to recruit a party. */
       for (const [self, want] of [[0, { gold: ['next-ground'], msg: '' }], [1, { gold: null, msg: 'Bramwell leads the party and picks the hunt.' }]]) {
         const o = await open({ viewport: { width: 1280, height: 720 }, mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
         if (!o.up) { fails.push('AW-105c the page did not mount'); await o.ctx.close(); continue; }
@@ -238,7 +238,7 @@ async function checks(overrides, shots, opts) {
       }
       /* AW-105b RECRUIT YOUR PARTY LEADS THE SAME WAY (art review 2026-11-21 #2, FB-5; Tyler RD-Q6 a): the Cellar outgrown on an account of ONE hero
          whose server section says the recruit press is ready. The window's one gold press is the foot's "Recruit your party", in view at 1280x720,
-         a link to All characters (where the press is); no Hunt again, no "Hunt again off"; the party row's own press is not gold */
+         a link to All characters (where the press is); no Hunt Again, no "Hunt Again off"; the party row's own press is not gold */
       {
         const o = await open({ viewport: { width: 1280, height: 720 }, mutateEnv: home5, oneHero: true, residue: { coach: { read: ['bar_intro'] } } });
         if (!o.up) fails.push('AW-105b the page did not mount');
@@ -263,7 +263,7 @@ async function checks(overrides, shots, opts) {
               next: shown(w.querySelector('[data-hs-act="coach-next"]')) ? w.querySelector('[data-hs-act="coach-next"]').textContent : null };
           });
           if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit Party:characters||"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg) || lead.next !== null)
-            fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit Party alone, in view, no Hunt again, no Next line');
+            fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit Party alone, in view, no Hunt Again, no Next line');
         }
         await o.ctx.close();
       }
@@ -296,7 +296,7 @@ async function checks(overrides, shots, opts) {
             words: li ? li.querySelector('small').textContent : null, verb: b ? b.textContent : null, gold: b ? b.classList.contains('is-primary') : null,
             go: b ? b.getAttribute('data-hs-goto') : null, inside: !!r && r.left >= body.left - 1 && r.right <= body.right + 1 };
         });
-        if (JSON.stringify(row.steps.slice(-1)) !== '["buy"]' || row.title !== 'Next buy: Leather Belt (110 gp)' || row.words !== '+1 Medium Armor, +0.2% Critical Chance, empty belt slot'
+        if (JSON.stringify(row.steps.slice(-1)) !== '["buy"]' || row.title !== 'Next Purchase: Leather Belt (110 gp)' || row.words !== '+1 Medium Armor, +0.2% Critical Chance, empty belt slot'
           || row.verb !== 'Show' || row.gold !== false || row.go !== 'shop|buy|leather_belt' || !row.inside) fails.push('AW-98 at ' + tag + ' the next buy reads ' + JSON.stringify(row));
         if (shots) await shot(page, 'alpha-' + tag + '-back-in-town-buy');
         if (tag === '1440x900') {
@@ -412,7 +412,7 @@ async function checks(overrides, shots, opts) {
           fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
         /* ...or, for two pieces and more, the party's one buy in the gear row's place (playtest loop 4), its button the total */
         const buyAll = (r) => r.kind === 'outfit' && /^Buy \d+ for [\d,]+ gp$/.test(r.verb) && !r.go;
-        if (said.rows.length > 2 || said.rows.some((r) => !buyAll(r) && (r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block'))) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
+        if (said.rows.length > 2 || said.rows.some((r) => !buyAll(r) && (r.verb !== 'Show' || !r.go || !/^Next Purchase: /.test(r.title) && r.kind !== 'block'))) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
         if (said.stray) fails.push('AW-111 ' + said.stray + ' row(s) in the Buy lists are not the Shop\'s offers');
         if (shots) await shot(page, 'alpha-1440x900-shop-goal');
         if (blk) {
@@ -453,10 +453,11 @@ async function checks(overrides, shots, opts) {
             line: (document.querySelector('.hw-shop > .hw-shop-foot > .hh-intent-msg') || {}).textContent || '' };
         });
         const a = await look();
-        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop won't buy this", true]];
+        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop does not buy this item", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
-        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 70') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
+        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 90')   /* (a Rare is 10 over its base, a Signature 30: gear-steps.js rarityLevels) */
+          fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
         if (shots) await shot(page, 'alpha-1440x900-shop-rares');
         /* the press asks first and sends nothing; the yes sends ONE hr_piece_sell at the section's price, the answer's envelope takes it away */
         s.answer = { hr_piece_sell: (body) => {
@@ -480,7 +481,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(250);
         const d = await look();
-        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? "The shop won't buy this" : "The shop won't buy more today"))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
+        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? "The shop does not buy this item" : "Daily shop limit reached"))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
         if (errors.length) fails.push('AW-112 console errors: ' + errors.join(' | ').slice(0, 300));
       } else fails.push('AW-112 the Shop did not open');
       await ctx.close();
@@ -526,7 +527,7 @@ async function checks(overrides, shots, opts) {
         /* ...and no hunt bar: with the summary open it would hold only a Summary press for it (first-hour playtest 10-29 #10) */
         if (town.analyzer || town.party || town.bar || town.toast || !town.summary) fails.push('AW-31 back in town the screen holds more than the summary: ' + JSON.stringify(town));
         /* the card's next step is a press on the summary, never its gold one (AW-78): the Back in town Sell step is gold here, Hunt again is not */
-        if (town.next !== 'Next: Sell Junk' || town.againMain !== false) fails.push('AW-31 the summary\'s presses read ' + JSON.stringify(town) + ', want "Next: Sell junk" shown and Hunt again not gold');
+        if (town.next !== 'Next: Sell Junk' || town.againMain !== false) fails.push('AW-31 the summary\'s presses read ' + JSON.stringify(town) + ', want "Next: Sell junk" shown and Hunt Again not gold');
         if (shots) await shot(page, 'alpha-1440x900-return-summary');
         /* pressed: the summary goes, the hunt bar leaves with it, and the Shop opens with the card inside it, the Sell tab ringed */
         await page.click('[data-hs-win="hunt-summary"] [data-hs-act="coach-next"]');
@@ -539,7 +540,7 @@ async function checks(overrides, shots, opts) {
         if (r0.join() !== 'sell') fails.push('AW-31 in the Shop the ring is on ' + JSON.stringify(r0) + ', want the Sell tab');
         await page.click('[data-hs-win="shop"] .hw-tab[data-tab="sell"]');
         await page.waitForTimeout(400);
-        if ((await ringed()).join() !== 'sell-loot') fails.push('AW-31 on the Sell tab the ring is on ' + JSON.stringify(await ringed()) + ', want Sell all loot');
+        if ((await ringed()).join() !== 'sell-loot') fails.push('AW-31 on the Sell tab the ring is on ' + JSON.stringify(await ringed()) + ', want Sell All loot');
         /* the confirmation is in view inside the window (it sat under the list, below the fold), by the Shop's own doing:
            measured in the same task as the press, before the coach's ring (which scrolls to what it rings) can land */
         const cf = await page.evaluate(() => {
@@ -696,7 +697,7 @@ async function checks(overrides, shots, opts) {
           }, W66);
           if (said.cut.length) fails.push('AW-66 under the summary\'s fold as it opens: ' + said.cut.join(', '));
           if (Math.abs(said.gap) > 1) fails.push('AW-66 the numbers read on ' + said.gap + ' px under the summary\'s presses');
-          if (!/^Setting out/.test(said.text)) fails.push('AW-66 CONTROL: Hunt again did not say it set out: ' + JSON.stringify(said));
+          if (!/^Setting out/.test(said.text)) fails.push('AW-66 CONTROL: Hunt Again did not say it set out: ' + JSON.stringify(said));
           if (said.scrolls <= 0) fails.push('AW-66 CONTROL: the card does not scroll at this size, so the line has nothing to lie on');
           if (said.on.length) fails.push('AW-66 the summary\'s answer stands over ' + said.on.join(', '));
           s.env.hunt = Object.assign({}, s.env.hunt, { ended: false, session_id: '5d1c0f2e-0000-4000-8000-000000000066', session: Object.assign({}, s.env.hunt.session, { end_reason: null, ended_at: null, phase: 'hunting' }) });
@@ -922,7 +923,7 @@ async function checks(overrides, shots, opts) {
           const off = AW.renderAway.follow(ctx, () => AW.renderAway.patch(body, ctx));
           await new Promise((ok) => setTimeout(ok, 120));
           const foot = body.querySelector('.haway-foot'), out = [];
-          for (const [what, q, m] of [['Carry on', '[data-hs-act="away-carry"]', '.haway-lead-msg'], ['Hunt again', '.haway-hero:last-child [data-hs-act="away-go"]', '.haway-hero:last-child .haway-msg']]) {
+          for (const [what, q, m] of [['Carry on', '[data-hs-act="away-carry"]', '.haway-lead-msg'], ['Hunt Again', '.haway-hero:last-child [data-hs-act="away-go"]', '.haway-hero:last-child .haway-msg']]) {
             const b = body.querySelector(q);
             /* it peeks: its lower half is under the foot */
             body.scrollTop += b.getBoundingClientRect().top + 20 - foot.getBoundingClientRect().top;
@@ -966,7 +967,7 @@ async function checks(overrides, shots, opts) {
         });
         const SPANS = ['Away 10h 23m | x | x', 'Away 12h 16m | x | x', 'Away 30m | x · Away 10h 23m | x'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
-        const WORK = ['Away 24h 1m', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Done in 10m.', '(no job words in Details)'];
+        const WORK = ['Away 24h 1m', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Time Remaining: 10m', '(no job words in Details)'];
         if (JSON.stringify(asked.work) !== JSON.stringify(WORK)) fails.push('AW-109 a day of town work reads ' + JSON.stringify(asked.work));
         for (const a of asked.out) {
           if (a.reads !== 'Enter Anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
@@ -1013,7 +1014,7 @@ const MUTANTS = [
   ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
-  ['AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
+  ['AW-105b Recruit your party falls under the fold behind a greyed Hunt Again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
   ['AW-71 the same card keeps its first number', 'src/shell/launcher-coach.js', '  else if (key) sameCardWords(have, html);\n', ''],
   ['AW-71 the same card keeps its first title (play-fix-state 2026-11-28)', 'src/shell/launcher-coach.js', '  if (head && headNow && head.textContent !== headNow.textContent) head.textContent = headNow.textContent;\n', ''],
   ['AW-71 the folded card keeps its first title', 'src/shell/launcher-coach.js', '  if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;\n', ''],
@@ -1025,12 +1026,12 @@ const MUTANTS = [
   /* lane/b-back-in-town (AW-78): one gold press on the way home */
   /* the loot list cut as one row of three lists: no class order can do it since window-fit.js looks into a list (PART), which tests/alpha-windows-frame.mjs's AW-93 mutant proves */
   ['AW-78 the steps home stand under Top loot again', 'src/styles/summary.css', '.hsum-town.is-on { display: block; }', '.hsum-town.is-on { display: block; }\n.hsum-card.is-on { display: flex; flex-direction: column; }\n.hsum-card > * { order: 1; }\n.hsum-card > .hsum-town { order: 2; }'],
-  ['AW-78 Hunt again stays gold beside an open step', 'src/shell/windows/hunt-summary.js', "cls(go, 'is-primary', town.primary === 'again');", "cls(go, 'is-primary', true);"],
+  ['AW-78 Hunt Again stays gold beside an open step', 'src/shell/windows/hunt-summary.js', "cls(go, 'is-primary', town.primary === 'again');", "cls(go, 'is-primary', true);"],
   ['AW-78 the coach takes the gold press again', 'src/shell/windows/hunt-summary.js', '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden>', '<button type="button" class="hh-tool is-primary" data-hs-act="coach-next" hidden>'],
   ['AW-78 a step pressed never reads Done', 'src/shell/windows/hunt-summary.js', 'const mark = (r) => { if (r && (r.ok || r.moved > 0)) {', 'const mark = (r) => { if (false) {'],
   /* audit 2026-11-19 L2 (AW-105): the outgrown card leads with Go to the next ground, in view on a phone too */
-  ['AW-105 the outgrown card leads with a greyed Hunt again again', 'src/shell/windows/hunt-summary.js', "    const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
-  ['AW-105c a friend\'s card offers Hunt again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || !!way || follows);", "else prop(go, 'hidden', !!cur.live || !!way);"],
+  ['AW-105 the outgrown card leads with a greyed Hunt Again again', 'src/shell/windows/hunt-summary.js', "    const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
+  ['AW-105c a friend\'s card offers Hunt Again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || !!way || follows);", "else prop(go, 'hidden', !!cur.live || !!way);"],
   ['AW-105c a hero in a party is told to recruit one', 'src/shell/after-hunt.js', "if (next === 'away.next_outgrown' && h.partied)", 'if (false)'],
   ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
   ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' }", "{ steps: [], primary: 'again' }"],
@@ -1044,7 +1045,7 @@ const MUTANTS = [
   /* lane/b-tutorial-rings (AW-31): the clean return, the card's next step, the sale in view, Services in the Shop */
   ['coach: the analyzer and the party panel stay in town after the hunt (AW-31)', 'src/shell/shell-hud.js', '    if (!h || !h.ended) return true;\n', '    return true;\n'],
   ['coach: the hunt\'s "has ended" toast shows over its summary (AW-31)', 'src/shell/alerts.js', '    if (c.quiet) return false;\n', ''],
-  ['coach: Hunt again stays the summary\'s main press over the card (AW-31)', 'src/shell/windows/hunt-summary.js', 'const card = huntOpen || way || back ? null : heldStep(ctx),', 'const card = null,'],
+  ['coach: Hunt Again stays the summary\'s main press over the card (AW-31)', 'src/shell/windows/hunt-summary.js', 'const card = huntOpen || way || back ? null : heldStep(ctx),', 'const card = null,'],
   ['coach: the sale\'s confirmation sits under the list, out of view (AW-31)', 'src/shell/windows/shop.js', '  if (opening) revealInWindow(cf);\n', ''],
   ['coach: the sale\'s confirmation is never ringed (AW-31)', 'src/shell/windows/shop.js', ' data-coach-hook="sell-confirm"', ''],
   ['coach: R opens nothing once Services left the icon row (AW-31)', 'src/data/shell-windows.js', ", tabKeys: Object.freeze({ r: 'services' }) }),", ' }),'],

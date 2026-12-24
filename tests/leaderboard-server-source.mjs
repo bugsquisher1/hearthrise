@@ -367,7 +367,7 @@ export async function guard() {
   const ALLOWED = new Set([...ROW_KEYS, 'mine', 'slot']);
   for (const r of shape.top || []) {
     /* 1652-board-profile-looks.sql: the first three rows carry what the town draws of the hero (its outfit, role and colors), and nothing else of it */
-    const look = r.rank <= 3 && r.look && Object.keys(r.look).sort().join() === 'colors,outfit,role';
+    const look = r.rank <= 3 && r.look && Object.keys(r.look).sort().join() === 'colors,outfit,role,weapon';
     const extra = Object.keys(r).filter((k) => !ALLOWED.has(k) && !(k === 'look' && look));
     ok(extra.length === 0, `LB-7: a top row carries ${extra.join(', ')} — only ${[...ALLOWED].join(', ')} may cross.`);
     ok(r.mine === true || (!('slot' in r) && !('mine' in r)),

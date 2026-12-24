@@ -31,7 +31,7 @@
 //         server's key row), the dark above the best and only there, gold ticks to the next landing, you at your best and your party's
 //         seats at theirs (the section's party), no rank and no rival with no field (a rank and rivals when it sends one; "#1,000+" and
 //         the rivals when its place is past the board's depth, 2027-04-30-tower-board.sql `over`); the column
-//         as label rows (Best Floor, Next Key = the server's key for the next landing, Kill XP, Death penalty, Uses, Time limit). A start
+//         as label rows (Best Floor, Next key = the server's key for the next landing, Kill XP, Death penalty, Uses, Time limit). A start
 //         is picked by tapping a landing or in the Start Floor select, one pick, only the checkpoints the server lists (each said as the
 //         floor the climb starts on; the highest picked; a landing over the record is no press); Enter sends ONE hr_tower_start naming
 //         only the slot, the picked checkpoint (p_landing) and a key
@@ -328,10 +328,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!(await openTower(page))) fails.push('TW-2 the Havora door opened no Tower window');
       else {
         let v = await climbView(page);
-        /* the column: only what a player acts on, label and value (the mode's own pay, the rules), Best Floor, Next Key (the server's key
+        /* the column: only what a player acts on, label and value (the mode's own pay, the rules), Best Floor, Next key (the server's key
            row for the next landing) and a tick a floor toward it; no rank with no field */
         /* "Kill XP" says of what (audit 2026-11-18 A5: a bare "37.5%") */
-        if (!v || v.rows.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3m per floor'
+        if (!v || v.rows.join(' | ') !== 'Kill XP: 37.5% of hunting | Death Penalty: None | Uses: Stamina, supplies | Time Limit: 3m per floor'
           || /Floors: one room|Party: solo|Keys open|this week|60 floors|under your best/i.test(v.pane))
           fails.push('TW-2 the column rows read ' + JSON.stringify(v && v.rows));
         /* BEFORE ENTERING, AS A HUNT'S CARD SAYS IT (audit 2026-11-18 A5: 56 Salted Shrimp from the store, 794 gp, and no word before Enter): the bar's
@@ -340,7 +340,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout | Not on the Action Bar: Cooked Shrimp ×5 | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
           fails.push('TW-2 Before entering reads ' + JSON.stringify(v && v.before));
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
-          fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
+          fails.push('TW-2 Best Floor / Next key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
         /* the gold waiting on the way to the first key (1365): the next landing the hero has not cleared */
         if (!v || v.first !== 'Floor 30: 11,000 gp') fails.push('TW-2 the first-climb gold reads ' + JSON.stringify(v && v.first));
         if (!v || v.starts.join() !== '0,10,20*' || v.optionText.join() !== 'Floor 1,Floor 11,Floor 21') fails.push('TW-2 the Start Floor select reads ' + JSON.stringify(v && [v.starts, v.optionText]));
@@ -578,8 +578,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
           })() };
       });
       const v = await afterOf();
-      if (!v || !v.shown || v.head !== t('away.when_ends') || v.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
-        || v.value !== 'train:melee' || v.note !== 'Costs 122 gp an hour, for up to 12 hours. If you run out of gold, your hero waits in town.' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
+      if (!v || !v.shown || v.head !== t('away.when_ends') || v.options.join('|') !== 'Wait in Town|Train Melee at the Training Yard|Train Ranged at the Training Yard|Train Magic at the Training Yard|Train Defense at the Training Yard'
+        || v.value !== 'train:melee' || v.note !== 'Training costs 122 gp/h for up to 12h. If you run out of gold, your hero waits in town.' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
         fails.push('TW-11 the Climb\'s door reads ' + JSON.stringify(v));
       /* ONE RULE OVER THE DOOR (v0.2.141 gate: the last shown stat row's divider stood 4 px over the foot's own rule): the last row the Climb's
          column shows draws no divider, whatever rows the server left empty (a solo hero: no Party row) */
@@ -599,7 +599,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await page.waitForTimeout(400);
       const asked = asks().slice(n0).map((c) => c.body);
       if (asked.length !== 1 || asked[0].p_choice !== 'wait' || asked[0].p_skill !== null || Object.keys(asked[0]).sort().join() !== 'p_choice,p_idem,p_skill,p_slot')
-        fails.push('TW-11 picking Wait in town at the door sent ' + JSON.stringify(asked));
+        fails.push('TW-11 picking Wait in Town at the door sent ' + JSON.stringify(asked));
       if (verbs(s).length) fails.push('TW-11 a change of plan sent a Tower verb: ' + verbs(s).map((c) => c.name));
       /* the answer's re-read is what shows: the server still says the yard */
       const back = await afterOf();
@@ -673,6 +673,12 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page); await page.waitForTimeout(400);
       const low = await marksOf(page, '[data-hs-win="tower"] .tt-climb-stage');
       if (low.ms.length !== 4 || low.lost.length) fails.push('TW-12 four heroes on floor 1 read ' + JSON.stringify(low.lost.length ? low.lost : low.ms));
+      /* playtest loop 18: four heroes on Floors 40 and 41, the stack's last marker opened under the stage's foot, one climber "missing" */
+      s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], party: HOLTS.map((p, i) => Object.assign({}, p, { floor: i === 2 ? 41 : 40 })) });
+      await replay(page); await openTower(page); await page.waitForTimeout(400);
+      const seen = await page.evaluate(() => { const st = document.querySelector('[data-hs-win="tower"] .tt-climb-stage'), b = st.getBoundingClientRect();
+        return Array.from(st.querySelectorAll('.tt-mk')).map((m) => { const r = m.querySelector('.tt-mk-who').getBoundingClientRect(); return r.bottom <= b.bottom + 0.5 && r.top >= b.top - 0.5; }); });
+      if (seen.length !== 4 || seen.includes(false)) fails.push('TW-12 four heroes on Floors 40 and 41 open in view ' + JSON.stringify(seen));
       /* the end card */
       const hunt = Object.assign(clone(BASE_ENV.hunt), { hunt_id: 'the_burning_tower', ended: true, session_id: SID, session: Object.assign({}, BASE_ENV.hunt.session || {}, { end_reason: 'died', ended_at: new Date().toISOString() }) });
       s.env = Object.assign(clone(BASE_ENV), { hunt, name: 'Corrabelle Wintermos' });
@@ -780,7 +786,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const sc0 = c.scene;
       if (!besideFire(sc0)) fails.push('TW-4 the chest is not on the ledge beside the fire: ' + JSON.stringify(sc0));
       /* a slot a key row the server lists, in its metal: held count and weapon chance; one not held is no press; the picked the one Use opens */
-      if (c.picks.join() !== 'Bronze Held: 3 Weapon chance: 16%*,Silver Held: 0 Weapon chance: 8% off' || c.icons.join() !== 'tower_key_bronze.png,tower_key_silver.png' || c.cinders !== 'Hearth Cinders 400')
+      if (c.picks.join() !== 'Bronze Held: 3 Weapon Chance: 16%*,Silver Held: 0 Weapon Chance: 8% off' || c.icons.join() !== 'tower_key_bronze.png,tower_key_silver.png' || c.cinders !== 'Hearth Cinders 400')
         fails.push('TW-4 the keys read ' + JSON.stringify([c.picks, c.icons, c.cinders]));
       /* each stoke's price names its unit (audit 2026-11-18 A5: "150 / 350 / 600" said nothing) */
       if (c.warm !== 'x1.2' || c.stokes.join() !== 'None,x1 150 Cinders*,x2 350 Cinders,x3 600 Cinders' || c.stokeHead !== 'Stoke' || c.chance !== 'Chance: 33%')
@@ -788,9 +794,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* (lane/d-tower-chests) the Trait the key's weapon of the hero's own type always carries (traits.js fixedOn), after its bonus (the bow's is
          File Breaker since lane/d-tower-dials 2026-12-11), at rank II: the Bronze key's first landing is Level 40, where rank II opens
          (gear-steps.js rankFrom, lane/v0312-grounds-design) */
-      if (c.tip !== 'Equipped type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon bonus: +1 combat skill\nBow Trait: File Breaker II\nKey Warden: 0.2%')
+      if (c.tip !== 'Equipped type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon Bonus: +1 Combat Skill\nBow Trait: File Breaker II\nKey Warden: 0.2%')
         fails.push('TW-4 the key\'s inside reads ' + JSON.stringify(c.tip));
-      if (c.use !== 'on' || c.all !== 'on') fails.push('TW-4 Use/Use all with keys in town read ' + JSON.stringify([c.use, c.all]));
+      if (c.use !== 'on' || c.all !== 'on') fails.push('TW-4 Use/Use All with keys in town read ' + JSON.stringify([c.use, c.all]));
       if (shots) { await page.waitForTimeout(700); await page.screenshot({ path: join(shots, 'tower-chest-desktop-1440x900.png') }); }
       await page.click('[data-hs-win="tower"] .tc-stoke[data-n="2"]');
       const saved = await wait(page, () => document.querySelector('[data-hs-win="tower"] .tc-chance-v')?.textContent === '48%');
@@ -826,7 +832,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await page.click('[data-hs-win="tower"] .tc-use-all');
       await page.waitForTimeout(600);
       sent = verbs(s).slice(2);
-      if (sent.length !== 1 || sent[0].body.p_count !== 3 || sent[0].body.p_stokes !== null) fails.push('TW-4 Use all sent ' + JSON.stringify(sent));
+      if (sent.length !== 1 || sent[0].body.p_count !== 3 || sent[0].body.p_stokes !== null) fails.push('TW-4 Use All sent ' + JSON.stringify(sent));
       /* three keys, no weapon: the loot list only (TW-8), never "No weapon" */
       await wait(page, () => /Keys used: 3/.test(document.querySelector('[data-hs-win="tower"] .tt-result')?.textContent || ''));
       c = await chestView(page);
@@ -852,7 +858,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ held: { bronze: { bag: 1, storage: 0, ring: 2 } } });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.picks[0] !== 'Bronze Held: 3 Weapon chance: 16%*' || c.use !== 'on') fails.push('TW-4 a key on the ring reads ' + JSON.stringify([c.picks, c.use]));
+      if (c.picks[0] !== 'Bronze Held: 3 Weapon Chance: 16%*' || c.use !== 'on') fails.push('TW-4 a key on the ring reads ' + JSON.stringify([c.picks, c.use]));
       /* A STALE TAB (the full-game sweep's A20, two tabs, one Silver key): Silver picked, but the other tab already used it. The server
          refuses `no_key` and the re-read shows it spent: Silver STAYS picked with Use off, and the next press sends nothing, never the
          Bronze the player did not pick (the stale tab spent a Bronze key while it showed Silver picked). */
@@ -894,18 +900,18 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await openTower(page, 'chest');
       let c = await chestView(page);
       /* one family: an ember a chest left this week, the count, keys held; no family name (the window's only family) */
-      if (c.fams.join(' || ') !== 'Opens left 4 / 6 [111100] | Keys held (all heroes) 3 / 30' || leftAs(c.resets || '') !== 'Week resets in {left}') fails.push('TW-7 the Tower family reads ' + JSON.stringify([c.fams, c.resets]));
-      if (c.use !== 'on' || c.all !== 'on') fails.push('TW-7 Use/Use all with 4 chests left read ' + JSON.stringify([c.use, c.all]));
+      if (c.fams.join(' || ') !== 'Opens left 4 / 6 [111100] | Keys Held (All Heroes) 3 / 30' || leftAs(c.resets || '') !== 'Week resets in {left}') fails.push('TW-7 the Tower family reads ' + JSON.stringify([c.fams, c.resets]));
+      if (c.use !== 'on' || c.all !== 'on') fails.push('TW-7 Use/Use All with 4 chests left read ' + JSON.stringify([c.use, c.all]));
       /* one chest left of the week: Use on, Use all off (it would open past the server's week) */
       s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, opened: 5 });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.use !== 'on' || c.all !== 'off' || c.fams[0] !== 'Opens left 1 / 6 [100000] | Keys held (all heroes) 3 / 30') fails.push('TW-7 with one chest left of the week Use/Use all read ' + JSON.stringify([c.use, c.all, c.fams]));
+      if (c.use !== 'on' || c.all !== 'off' || c.fams[0] !== 'Opens left 1 / 6 [100000] | Keys Held (All Heroes) 3 / 30') fails.push('TW-7 with one chest left of the week Use/Use All read ' + JSON.stringify([c.use, c.all, c.fams]));
       /* the week used: Use off, why said, and an off press sends nothing */
       s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, opened: 6 });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.use !== 'off' || c.why !== 'Weekly limit reached (6)' || c.fams[0] !== 'Opens left 0 / 6 [000000] | Keys held (all heroes) 3 / 30') fails.push('TW-7 at the week\'s cap reads ' + JSON.stringify([c.use, c.why, c.fams]));
+      if (c.use !== 'off' || c.why !== 'Weekly limit reached (6)' || c.fams[0] !== 'Opens left 0 / 6 [000000] | Keys Held (All Heroes) 3 / 30') fails.push('TW-7 at the week\'s cap reads ' + JSON.stringify([c.use, c.why, c.fams]));
       const n = verbs(s).length;
       await page.click('[data-hs-win="tower"] .tc-use', { force: true }).catch(() => {});
       await page.waitForTimeout(250);
@@ -914,7 +920,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, families: [fam('catacomb', 6, 12), fam('tower', 1)] });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.fams.join(' || ') !== 'Catacomb Keys | Opens left 0 / 6 [000000] | Keys held (all heroes) 12 / 30 || Tower Keys | Opens left 5 / 6 [111110] | Keys held (all heroes) 3 / 30')
+      if (c.fams.join(' || ') !== 'Catacomb Keys | Opens left 0 / 6 [000000] | Keys Held (All Heroes) 12 / 30 || Tower Keys | Opens left 5 / 6 [111110] | Keys Held (All Heroes) 3 / 30')
         fails.push('TW-7 two families read ' + JSON.stringify(c.fams));
       if (c.use !== 'on' || c.all !== 'on') fails.push('TW-7 a full catacomb week holds the Tower key: ' + JSON.stringify([c.use, c.all, c.why]));
       /* no family row from the server (the chest lane's projection not landed): no cap line, nothing gated on a guessed 6 */
@@ -926,7 +932,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ held: {}, families: [fam('tower', 2, 0)] });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.none !== null || c.fams[0] !== 'Opens left 4 / 6 [111100] | Keys held (all heroes) 0 / 30') fails.push('TW-7 with no keys the count reads twice: ' + JSON.stringify([c.none, c.fams]));
+      if (c.none !== null || c.fams[0] !== 'Opens left 4 / 6 [111100] | Keys Held (All Heroes) 0 / 30') fails.push('TW-7 with no keys the count reads twice: ' + JSON.stringify([c.none, c.fams]));
       s.tower = section({ held: {}, families: null });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
@@ -1033,11 +1039,11 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const face = await page.evaluate(() => { const c = document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-face'); return c ? c.getAttribute('data-face-of') : 'none'; });
       if (face !== 'outfit_knight|4.9.3.0') fails.push('TW-6 the end card\'s face reads ' + JSON.stringify(face));
       /* the run drawn: 21 to 32 up the stack (12 floors at 8 CSS px), the hero at the top, New Best over the old best, the key's landing */
-      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None | First-clear reward: 5,000 gp | Key limit reached: 1 not dropped'
+      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors Cleared: 21 to 32 | Knocked out: Floor 33 | XP Lost: None | First-Clear Reward: 5,000 gp | Key limit reached: 1 not dropped'
         || /died|\byou\b/i.test(got.text + got.reason)) fails.push('TW-6 the end card reads ' + JSON.stringify(got));
       if (!got || got.keys.join() !== 'Bronze Key x1 | Floor 30' || got.run !== 12 * 8 || got.marks.join() !== 'you:Floor 32'
-        || got.labels.join(' | ') !== 'New Best | 30 Bronze | 27 Old best | 21 Start') fails.push('TW-6 the run on the tower reads ' + JSON.stringify(got && [got.keys, got.run, got.marks, got.labels]));
-      if (!got || got.again !== 'hidden' || got.tower !== 'on:Open chest' || got.climb !== 'on:Climb Again') fails.push('TW-6 the card\'s presses read ' + JSON.stringify(got));
+        || got.labels.join(' | ') !== 'New Best | 30 Bronze | 27 Previous Best | 21 Start') fails.push('TW-6 the run on the tower reads ' + JSON.stringify(got && [got.keys, got.run, got.marks, got.labels]));
+      if (!got || got.again !== 'hidden' || got.tower !== 'on:Open Chest' || got.climb !== 'on:Climb Again') fails.push('TW-6 the card\'s presses read ' + JSON.stringify(got));
       /* THE KEYS THIS CLIMB EARNED (Andy 2026-11-19: one climb minted 18 keys a hero and the chest's 6 opens left 12, which read as keys the
          chest gave back): the box says Keys earned, and each kind the landings it came from on this run, never only the highest */
       if (!got || got.keysHead !== 'Keys earned') fails.push('TW-6 the end card\'s keys are headed ' + JSON.stringify(got && got.keysHead) + ', not Keys earned');
@@ -1063,7 +1069,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await endCard(page);
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows .tt-row'), null, 8000);
       got = await cardOf();
-      if (!got || got.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None' || got.labels.join(' | ') !== '21 Start'
+      if (!got || got.rows.join(' | ') !== 'Floors Cleared: 21 to 32 | Knocked out: Floor 33 | XP Lost: None' || got.labels.join(' | ') !== '21 Start'
         || got.tower !== 'hidden' || got.climb !== 'on:Climb Again') fails.push('TW-6 a climb that set no record reads ' + JSON.stringify(got));
       if (got && got.climb) {
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
@@ -1074,7 +1080,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await endCard(page);
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]:not([hidden])'), null, 8000);
       await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]').click());
-      if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on')))) fails.push('TW-6 Open chest opened no Chest tab');
+      if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on')))) fails.push('TW-6 Open Chest opened no Chest tab');
       /* "What happened": the page's own recorder words a fall in the Tower its own way, and a hunt's as ever (death-explain.js) */
       const falls = await page.evaluate(async () => {
         const src = Array.from(document.querySelectorAll('script[type="module"]')).map((e) => e.src).find((u) => u.includes('?v=')) || '';
@@ -1107,7 +1113,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await endCard(page);
       await wait(page, () => /A party member left/.test(document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 8000);
       const gone = await cardOf();
-      if (!gone || gone.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Ended: A party member left' || /gathering/i.test(gone.reason) || gone.steps.includes('bless'))
+      if (!gone || gone.rows.join(' | ') !== 'Floors Cleared: 21 to 32 | Ended: A party member left' || /gathering/i.test(gone.reason) || gone.steps.includes('bless'))
         fails.push('TW-6 a climb a party member left reads ' + JSON.stringify(gone && [gone.rows, gone.reason, gone.steps]));
       if (errors.length) fails.push('TW-6 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -1142,7 +1148,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.waitForTimeout(250);
         const armed = await page.evaluate(() => { const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'); return b ? b.textContent : null; });
         const usesBefore = s.calls.filter((c) => c.name === 'hr_outfit_bundle_use').length;
-        if (armed !== 'Press again to unlock for good' || usesBefore !== 0) fails.push('TW-9 the menu\'s first Use reads ' + JSON.stringify([armed, usesBefore]));
+        if (armed !== 'Press again to unlock permanently' || usesBefore !== 0) fails.push('TW-9 the menu\'s first Use reads ' + JSON.stringify([armed, usesBefore]));
         /* a confirm not on screen was never given (QA pass 9 F1's sweep): the menu shut and opened again asks again, and so does the strip after it */
         await page.keyboard.press('Escape');
         await wait(page, () => !document.querySelector('.hw-menu.is-on'), null, 3000);
@@ -1151,7 +1157,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.click('.hw-menu.is-on [data-hs-act="m-use"]');
         await page.waitForTimeout(250);
         const reopened = await page.evaluate(() => { const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'); return b ? b.textContent : null; });
-        if (reopened !== 'Press again to unlock for good' || s.calls.some((c) => c.name === 'hr_outfit_bundle_use')) fails.push('TW-9 a menu opened again used the bundle unasked, or reads ' + JSON.stringify(reopened));
+        if (reopened !== 'Press again to unlock permanently' || s.calls.some((c) => c.name === 'hr_outfit_bundle_use')) fails.push('TW-9 a menu opened again used the bundle unasked, or reads ' + JSON.stringify(reopened));
         if (reopened) await page.click('.hw-menu.is-on [data-hs-act="m-use"]');
         for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_outfit_bundle_use'); i++) await page.waitForTimeout(50);
         const sent = s.calls.filter((c) => c.name === 'hr_outfit_bundle_use');
@@ -1226,10 +1232,11 @@ async function checks(overrides, shots, { arm = null } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
+  ['TW-12 a stacked marker opens out of view', 'src/shell/tower-stage.js', '  if (ys.length && Math.max(...ys) + MK_H - Math.min', '  if (false && Math.max(...ys) + MK_H - Math.min'],
   ['TW-2 the first-climb gold is never said', 'src/shell/windows/tower.js', "  prop(pay, 'hidden', !first);", "  prop(pay, 'hidden', true);"],
   ['TW-2 the first-climb gold is offered twice', 'src/shell/windows/tower.js', '(tw.firstPaid === null ? tw.bestFloor : tw.firstPaid)', 'tw.bestFloor'],
   ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
-  ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],
+  ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'seatOf(p.seat).weapon), dye: dyeOf(p.seat) }', 'seatOf(p.seat).weapon) }'],
   ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],
   ['TW-6 the end card\'s hero forgets its colors', 'src/shell/tower-end-card.js', 'sprite: heroSprite(cs), dye: heroDye(cs) }', 'sprite: heroSprite(cs) }'],
   /* audit 2026-11-29 R-26: a number on the tower or the chest names what it counts */
@@ -1259,8 +1266,8 @@ const MUTANTS = [
   ['TW-4 the key tip hides the outfit\'s chance', 'src/session/tower-sections.js', '    outfits: Object.freeze(outfits),', '    outfits: Object.freeze([]),'],
   ['TW-1 the Havora door shows with the switch off', 'src/shell/windows/havora/index.js', "  prop(root.querySelector('.hv-tower'), 'hidden', !towerOf(cs));", "  prop(root.querySelector('.hv-tower'), 'hidden', false);"],
   ['TW-3 the parser keeps a forged checkpoint', 'src/session/tower-sections.js', '  const out = v.slice(0, max).map((x) => (Number.isSafeInteger(x) && x >= 0 ? x : null));', '  const out = v.slice(0, max);'],
-  ['TW-3 a dropped checkpoint is still sent', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];'],
-  ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[0];'],
+  ['TW-3 a dropped checkpoint is still sent', 'src/shell/windows/tower.js', '  if (sc.landing !== null && tw.checkpoints.includes(sc.landing)) return sc.landing;', '  if (sc.landing !== null) return sc.landing;'],
+  ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return fit.length ? fit[fit.length - 1] : tw.checkpoints[0];', '  return tw.checkpoints[0];'],
   ['TW-3 a party seat that does not lead may press Enter', 'src/shell/windows/tower.js', "  if (party && !starterOf(cs, peers)) return t('tower.off_leader');", '  if (false) return \'\';'],
   ['TW-13 the window stays over the climb it started', 'src/shell/windows/tower.js', '  if (sc.closeOnHunt && hunting) {', '  if (sc.closeOnHunt && !hunting) {'],
   ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);\n      /* ...and what else lay open: the Hunts window under this one came back over the climb (playtest loop 3, 2026-12-20) */\n      if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
@@ -1273,10 +1280,10 @@ const MUTANTS = [
   ['TW-4 the chance is the page\'s own', 'src/shell/windows/tower-chest.js', "k.chancePpm !== null ? ppmWords(k.chancePpm) : ''", "k.chancePpm !== null ? ppmWords(k.basePm * 1000) : ''"],
   ['TW-4 Use is on while hunting', 'src/shell/windows/tower-chest.js', "  if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
   ['TW-4 a key with no weapons opens', 'src/shell/windows/tower-chest.js', "  if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');", '  if (false) return \'\';'],
-  ['TW-7 Use all ignores the family\'s week', 'src/shell/windows/tower-chest.js', '  if (f) n = Math.min(n, f.maxWeek - f.openedWeek);', '  if (false) n = 0;'],
+  ['TW-7 Use All ignores the family\'s week', 'src/shell/windows/tower-chest.js', '  if (f) n = Math.min(n, f.maxWeek - f.openedWeek);', '  if (false) n = 0;'],
   ['TW-7 Use is on at the family\'s weekly cap', 'src/shell/windows/tower-chest.js', "  if (f && f.openedWeek >= f.maxWeek) return t('tower.off_week', { max: f.maxWeek });", '  if (false) return \'\';'],
   ['TW-7 no keys is said twice (qa-mid-1211 d)', 'src/shell/windows/tower-chest.js', "  prop(none, 'hidden', !!k || heldSaid);\n  text(none, k || heldSaid ? '' : t('tower.no_keys'));", "  prop(none, 'hidden', !!k);\n  text(none, k ? '' : t('tower.no_keys'));"],
-  ['TW-7 the account\'s keys held name no scope (qa-late-1211 b)', 'src/data/text/tower.js', "  held_head: 'Keys held (all heroes)',", "  held_head: 'Keys held',"],
+  ['TW-7 the account\'s keys held name no scope (qa-late-1211 b)', 'src/data/text/tower.js', "  held_head: 'Keys Held (All Heroes)',", "  held_head: 'Keys held',"],
   ['TW-7 one family\'s week holds another\'s keys', 'src/session/tower-sections.js', 'tw.chest.families.find((f) => f.family === k.family)', 'tw.chest.families.find(() => true)'],
   ['TW-7 a cap line drawn with no family from the server', 'src/session/tower-sections.js', '(Array.isArray(c.families) ? c.families : [])', "(Array.isArray(c.families) ? c.families : [{ family: 'tower', opened: 0, max: 6 }])"],
   /* the parse drops a run ground's row for every surface (QA pass 8); the popup's own copy of the rule left with it (lane/set-reds-1202d) */
@@ -1289,7 +1296,7 @@ const MUTANTS = [
   ['TW-4 a repaint replays the reveal', 'src/shell/windows/tower-chest.js', '  if (SHOWN.get(host) === r) return;\n', '\n'],
   /* direction A (Tyler 2026-11-16): the tower drawn, the chest beside the fire, the reveal at the chest, the end card's run */
   ['TW-4 a double-click selects a window\'s words again (audit A19)', 'src/styles/shell.css', '  -webkit-user-select: none; user-select: none;\n}\n.hs-win :is(', '}\n.hs-win :is('],
-  ['TW-2 Enter says nothing of the store\'s food again (audit A5)', 'src/shell/windows/tower.js', "  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw), {", "  rows(root.querySelector('.tt-before'), [], {"],
+  ['TW-2 Enter says nothing of the store\'s food again (audit A5)', 'src/shell/windows/tower.js', "  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw, peers), {", "  rows(root.querySelector('.tt-before'), [], {"],
   ['TW-2 Kill XP says no "of what" again (audit A5)', 'src/data/text/tower.js', "  xp_pct: '{pct}% of hunting',", "  xp_pct: '{pct}%',"],
   ['TW-4 a stoke\'s price names no unit again (audit A5)', 'src/shell/windows/tower-chest.js', "r.n ? t('tower.stoke_cost', { cost: whole(r.cost) }) : ''", "r.n ? whole(r.cost) : ''"],
   ['TW-2 a landing over the record is a press', 'src/shell/tower-stage.js', '  const press = (l) => pressable && !!l.pickable;', '  const press = (l) => pressable;'],
@@ -1325,7 +1332,7 @@ const MUTANTS = [
   ['TW-6 the end card ranks a climb that set no record', 'src/shell/tower-words.js', '  const place = newBest ? run.board : null;', '  const place = run ? run.board : null;'],
   ['TW-6 the end card names nobody it passed', 'src/shell/tower-words.js', '  if (place && place.passedName) rows.push(', '  if (false) rows.push('],
   ['TW-6 the end card drops how many it passed', 'src/shell/tower-words.js', "v: place.passed > 0 ? t('tower.end_rank_up', { rank: rankWords(place), plus: whole(place.passed) }) : rankWords(place) });", 'v: rankWords(place) });'],
-  ['TW-6 Open chest shows for a climb with no key', 'src/shell/windows/hunt-summary.js', "    prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);", "    prop(toTower, 'hidden', !climb || !tw);"],
+  ['TW-6 Open Chest shows for a climb with no key', 'src/shell/windows/hunt-summary.js', "    prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);", "    prop(toTower, 'hidden', !climb || !tw);"],
   /* the QA gate's polish (2026-11-17) */
   ['TW-6 QA: the floor clock runs past the floor\'s limit', 'src/shell/widgets/tower-bar.js', 'Math.min(limit, Math.max(0, live.endsAtMs - shown))', 'Math.max(0, live.endsAtMs - shown)'],
   ['TW-1 QA: the Tower has no Town menu line', 'src/data/shell-windows.js', "key: null, noShortcut: true, group: 'town', section: 'tower'", "key: null, noShortcut: true, launcher: false, section: 'tower'"],

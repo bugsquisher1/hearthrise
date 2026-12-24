@@ -1,0 +1,4 @@
+import fs from 'fs';
+for(const f of process.argv.slice(2)){console.log('== '+f);const g={};
+for(const l of fs.readFileSync(f,'utf8').split('\n')){if(!l.trim())continue;const r=JSON.parse(l);if(r.err)continue;const o=g[r.key]=g[r.key]||{n:0,h:0,beat:{},no:{},ends:{},xp:0};o.n++;o.h+=r.playedH;o.xp+=r.xp;for(const k in r.beat)o.beat[k]=(o.beat[k]||0)+r.beat[k];for(const k in r.no)o.no[k]=(o.no[k]||0)+r.no[k];for(const k in r.ends){let t=0;for(const w in r.ends[k])t+=r.ends[k][w];o.ends[k]=(o.ends[k]||0)+t;}}
+for(const k of Object.keys(g).sort()){const o=g[k];const all=new Set([...Object.keys(o.ends),...Object.keys(o.beat)]);if(!all.size)continue;let t=0;const s=[...all].sort().map(x=>{t+=(o.beat[x]||0);return x+' '+((o.beat[x]||0)/o.h).toFixed(0)+'/'+((o.ends[x]||0)/o.h).toFixed(0)}).join(', ');console.log(k.padEnd(26),'n'+o.n,'h'+o.h.toFixed(1),'stops/h '+(t/o.h).toFixed(0),'|',s);}}

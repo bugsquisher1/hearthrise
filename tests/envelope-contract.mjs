@@ -159,7 +159,7 @@ function contract(R, cs, body, tl) {
   const pm = R.PS.partyMembershipOf(cs);
   /* THE PARTY'S ONE RULE (1093-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid All come home (1111-party-home-together.sql,
      QA pass 8); and the invites out, none */
-  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === true
+  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === true && pm.fallTogether === false
     && Array.isArray(pm.invited) && pm.invited.length === 0 && pm.seats.every((s) => s.ended === null),
     'partyMembershipOf yields ' + JSON.stringify(pm && { seats: pm.seats.length, me: pm.me, leader: pm.leader, tiers: pm.tiers, leaveTogether: pm.leaveTogether, invited: pm.invited,
       ended: pm.seats.map((s) => s.ended) }));
@@ -423,6 +423,10 @@ function contract(R, cs, body, tl) {
   const hr = le && le.find((e) => e.id === 'hearthrise');
   need('live_events', !!hr && hr.type === 'xp_bonus' && hr.dial === 'xpPm' && hr.pm === 1100 && hr.live === true && hr.scope.includes('world')
     && hr.sized === 'fire' && hr.lit === false && hr.startsMs < Date.now() && hr.endsMs > Date.now(), 'liveEventsOf yields ' + JSON.stringify(le) + ' from ' + JSON.stringify(body.live_events));
+  /* what the Game Master announced (2071-gm-notices.sql hr_notices_view; src/shell/notice-watch.js and notice-bar.js read it through noticesOf): one shutdown planned */
+  const nt = R.NS.noticesOf(cs), dn = nt[0];
+  need('notices', nt.length === 1 && dn.kind === 'shutdown' && dn.state === 'on' && dn.text === 'Back soon.' && dn.startsMs > Date.now() && dn.untilMs - dn.startsMs === 20 * 60000 && dn.changedMs > 0,
+    'noticesOf yields ' + JSON.stringify(nt) + ' from ' + JSON.stringify(body.notices));
   /* the Great Hearth's fire (1043-hearthrise.sql hr_hearth_fire_view; live-events-view.js fireLines on the Hearth tab): an empty fire's marks,
      goal, the fuel to its first mark and the size it would light at */
   const fire = R.LE.fireOf(cs);
@@ -542,7 +546,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'party', 'party_people', 'stamina', 'premium', 'account', 'inventory', 'equipment', 'skills', 'state', 'bank', 'buffs', 'hero_slots',
   'name', 'bag_rules', 'shop', 'hunt_presets', 'role', 'party_invites', 'party_notices', 'time_blocks', 'blessings',
   'progress', 'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
-  'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
+  'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'notices', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
   'leave_then', 'crowns', 'world_boss', 'clan_boss', 'job_then']);
@@ -610,7 +614,7 @@ async function readers(root) {
     SK: await import(u('src/data/skills.js')),
     PS: await import(u('src/session/party-sections.js')), ACC: await import(u('src/session/account-session.js')),
     CS: await import(u('src/session/character-sections.js')), FS: await import(u('src/session/farm-sections.js')), FT: await import(u('src/session/farm-tend.js')), HO: await import(u('src/session/home-sections.js')),
-    TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), CB: await import(u('src/session/clan-boss.js')), LE: await import(u('src/session/live-event-sections.js')),
+    TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), CB: await import(u('src/session/clan-boss.js')), LE: await import(u('src/session/live-event-sections.js')), NS: await import(u('src/session/notice-sections.js')),
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
     HA: await import(u('src/session/hunt-after-sections.js')), JT: await import(u('src/session/job-then-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
@@ -669,6 +673,7 @@ async function realBody(db, M, H) {
      transaction only), so the section lists it and the fire is projected; set AFTER the settle above, so no settle number moves. */
   await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'event_xp_bonus'");
   await db.query("update public.hr_live_events set first_at = now() - interval '1 hour', every_days = null where event_id = 'hearthrise'");
+  await db.query("insert into public.hr_gm_notices (kind, words, starts_at, minutes, in_game) values ('shutdown', '{\"en\":\"Back soon.\"}', now() + interval '1 hour', 20, true)");
   /* THE WORLD BOSS (1562-world-boss.sql): his switch on for everyone, his window holding now, 6,000 points in it and his mark running, inside this test only */
   await db.query("update public.hr_feature_switches set scope = 'everyone', updated_at = now() where switch_id = 'event_world_boss'");
   await db.query("update public.hr_live_events set first_at = now() - interval '1 hour' where event_id = 'mossback'");
@@ -806,6 +811,7 @@ const DB_MUTANTS = [
   ['entry_gates', 'public.hr_entry_gates_view(uuid,integer)', "'need', c.wins, 'have', v_have,", "'need', c.wins, 'count', v_have,"],
   /* (1130-lever-sweep.sql: the switch reads the leader's pick) */
   ['party', 'public.hr_hunt_party_view(uuid,integer)', "'leave_together', public.hr_party_leave_together_pick(", "'leave_togther', public.hr_party_leave_together_pick("],
+  ['party', 'public.hr_hunt_party_view(uuid,integer)', "'fall_together', public.hr_party_fall_together_pick(", "'fall_togther', public.hr_party_fall_together_pick("],
   ['hunt_settings', 'public.hr_hunt_settings_view(uuid,integer)', "'gather_share', v_eff->'gather_share',", "'gather', v_eff->'gather_share',"],
   ['hunt_analyzer', 'public.hr_hunt_analyzer_of(uuid,integer,uuid)', "'hunt_ms', floor(", "'huntms', floor("],
   ['hunt_analyzer', 'public.hr_hunt_stats_of(uuid[],numeric,uuid,integer)', "'kills', v_kills", "'kill_count', v_kills"],
@@ -876,6 +882,7 @@ const DB_MUTANTS = [
   ['skill_levels', 'public.hr_skill_block(text,bigint)', "'into', x - lo, 'need',", "'in_to', x - lo, 'need',"],
   ['skill_levels', 'public.hr_skill_block(text,bigint)', "'need', public.hr_skill_xp_for_level(p_skill, lv + 1) - lo);", "'needs', public.hr_skill_xp_for_level(p_skill, lv + 1) - lo);"],
   /* lane/b-live-events-client: the plate and the Hunts lines read each event's window and dial from the section */
+  ['notices', 'public.hr_notices_view(uuid,integer)', "'starts', n.starts_at,", "'start', n.starts_at,"],
   ['live_events', 'public.hr_live_events_view(uuid,integer)', "'starts', x.starts,", "'start', x.starts,"],
   ['live_events', 'public.hr_live_events_view(uuid,integer)', "'pm', case when x.sized_by = 'fire' then coalesce(x.lit_pm, v_proj) else x.pm end,", "'permille', case when x.sized_by = 'fire' then coalesce(x.lit_pm, v_proj) else x.pm end,"],
   /* Mossback (1562-world-boss.sql): the panel reads the pool and what is still to be claimed */

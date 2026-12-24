@@ -10,7 +10,7 @@
 // title and fold to it (src/shell/widget-move.js, Tyler 2026-10-25). Built once,
 // patched in place.
 // ════════════════════════════════════════════════════════════════════════
-import { tallyOf, tallyLine, waitWords } from '../../session/tally-sections.js';
+import { tallyOf, tallyLine, waitWords, countsIn } from '../../session/tally-sections.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
@@ -20,7 +20,7 @@ import { ironHud, drawnHud } from './iron-door.js';
 
 /** The one held task the hunt bar already says (hunt-topbar.js taskLine): one task, on the ground being hunted, still counting. Pure. */
 export function tallyInBar(held, h) {
-  return !!h && !h.ended && held.length === 1 && held[0].hunt === h.huntId && !held[0].done;
+  return !!h && !h.ended && held.length === 1 && countsIn(held[0], h.huntId) && !held[0].done;
 }
 
 /** The skeleton (built once). Its title opens her window on a press and drags the widget on a drag. */
@@ -54,12 +54,12 @@ renderTallyHud.patch = function patchTallyHud(el, ctx) {
     key: (x) => x.task,
     build: () => element(ctx.doc, '<li class="hs-tally-row"><span></span><span class="ht-stick" aria-hidden="true"><i></i></span><small class="hs-tally-wait"></small></li>'),
     patch: (li, x) => {
-      const elsewhere = hunting && !x.done && x.hunt !== h.huntId;
+      const elsewhere = hunting && !x.done && !countsIn(x, h.huntId);
       text(li.querySelector('span'), tallyLine(x) + (x.done ? ' ' + t('hud.tally_done_row') : elsewhere ? ' ' + t('hud.tally_not_here_row') : ''));
       attr(li, 'title', elsewhere ? t('hud.tally_counts_in', { ground: huntName(x.hunt) }) : null);
       /* A done task says how it gets paid (lane/b-first-hour: "200/200 · Done" never said to come home): back in town,
          or why it waits (the tally window's own words, tally-sections.js waitWords). */
-      text(li.querySelector('.hs-tally-wait'), x.done ? waitWords(tl, x, hunting, serverNowOf(ctx.character) ?? Date.now()).replace(/^Done\. /, '') : '');
+      text(li.querySelector('.hs-tally-wait'), x.done ? waitWords(tl, x, hunting, serverNowOf(ctx.character) ?? Date.now()) : '');
       style(li.querySelector('.ht-stick i'), 'width', Math.round(Math.min(1, x.kills / x.target) * 100) + '%');
       cls(li, 'is-done', x.done);
     },

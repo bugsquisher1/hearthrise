@@ -71,7 +71,7 @@ async function load(root) {
 
 /* ── THE PLAY (once, on this tree's engine: the mutants plant only the view) ── */
 const slot = (id) => ({ action: { type: 'ability', id }, conditions: [], join: 'and' });
-/* each weapon type's own status-laying abilities: Stand Fast, Frost Slam, Dig In, Crack Plate, Firepot and Green Sickness */
+/* each weapon type's own status-laying abilities: Stand Fast, Frost Slam, Endure, Sunder Armor, Firepot and Pestilence */
 const BARS = { tank: ['stand_fast', 'frost_slam', 'shelter'], melee_dps: ['dig_in', 'crack_plate', 'turning_cut'], ranger: ['firepot', 'siege_bolt', 'skewer'],
   healer: ['green_sickness', 'circle_of_renewal', 'clear_spring', 'greater_mend'] };
 /* the healer's worn Signature makes a heal that names the Signature, not a move; the tank's lays its boon again on every Frost Slam (EN-ONCE's refresh) */
@@ -85,7 +85,8 @@ async function play() {
   P.run(ground, 60, ['tank', 'melee_dps', 'ranger', 'healer'], { spanMs: 900000, windowMs: 600000, secret: '-4611686018427387904',
     options: () => ({ risk: 'steady', danger: 570 }), signature: (role) => WORN[role] || null,
     /* the Bow's seat holds a crossbow: Firepot lays the burning ground */
-    equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { weapon: 'maple_crossbow' } : {}) }),
+    equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { weapon: 'maple_crossbow', ammo: 'bronze_bolts' } : {}) }),
+    bag: (role) => (role === 'ranger' ? { bronze_bolts: { loaded: 1 } } : {}),
     bar: (role) => [...(BARS[role] || []).map(slot), ...P.refBar(ground)],
     onWindow: (out) => {
       for (const p of out.members || []) if (p.hunt && Number.isInteger(p.hunt.unit_id)) heroes.set(p.hunt.unit_id, { role: String(p.key).split(':')[1], name: 'Hero ' + p.hunt.unit_id });
@@ -180,13 +181,13 @@ const ARMS = {
   'EN-PLAY': (X, P) => {
     const out = [];
     const has = (f, what) => { if (!P.events.some(f)) out.push('the play never reached ' + what + ': the pieces this guard reads are not played'); };
-    has((e) => e.type === 'status_on' && e.status === 'mending', 'a heal laid over time (Dig In)');
+    has((e) => e.type === 'status_on' && e.status === 'mending', 'a heal laid over time (Endure)');
     has((e) => e.type === 'status_tick' && e.status === 'mending' && e.heals === true, 'a Mending tick');
     has((e) => e.type === 'heal' && e.ability === 'mending', 'a heal naming its status');
     has((e) => e.type === 'status_on' && e.status === 'pot_fire', 'Firepot\'s burning ground');
     has((e) => e.type === 'status_on' && e.status === 'chill', 'Chill');
     has((e) => e.type === 'status_on' && e.status === 'standing_fast', 'Stand Fast on its caster');
-    has((e) => e.type === 'status_on' && e.status === 'armor_break', 'Crack Plate\'s Armor Break');
+    has((e) => e.type === 'status_on' && e.status === 'armor_break', 'Sunder Armor\'s Armor Break');
     has((e) => e.type === 'heal' && e.ability === WORN.healer, 'a heal naming the Signature that made it');
     return out;
   },

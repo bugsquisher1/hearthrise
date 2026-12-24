@@ -105,7 +105,7 @@ export const MUTANTS = {
   price_in_section: { arm: 'HC-SETTLE', why: 'the envelope prices a save on every settle', db: [VIEW, "'owned', to_jsonb(v_owned)", "'owned', to_jsonb(v_owned), 'colors_price', public.hr_hero_colors_price(p_user, p_slot)"] },
   read_open_to_anon: { arm: 'HC-GRANT', why: 'anon can read a hero\'s price', ddl: `grant execute on function ${READ} to anon` },
   key_half_set: { arm: 'HC-CLIENT', why: 'half a set of colors becomes a look', js: ['src/data/outfits.js', [['if (!Number.isInteger(v) || v < 0 || v >= DYE_COUNT) return null;', 'if (!Number.isInteger(v)) return head + \'.0.0.0\';']]] },
-  knight_says_nothing: { arm: 'HC-CLIENT', why: 'the try-on doesn\'t say which parts change', js: ['src/shell/windows/character/outfit.js', [["return t('sheet.dyeable_here', { parts, x: hiddenChange", "return t('sheet.dyeable_here', { parts: 'Pick colors', x: hiddenChange"]]] },
+  knight_says_nothing: { arm: 'HC-CLIENT', why: 'the try-on doesn\'t say which parts change', js: ['src/shell/windows/character/outfit.js', [["return t('sheet.dyeable_here', { parts, x: hiddenChange", "return t('sheet.dyeable_here', { parts: 'Pick Colors', x: hiddenChange"]]] },
   no_colors_silent: { arm: 'HC-CLIENT', why: 'an outfit with no colors to pick says nothing', js: ['src/shell/windows/character/outfit.js', [['if (!row.regions.length) return row.plain;', "if (!row.regions.length) return '';"]]] },
   no_cap_in_cache: { arm: 'HC-DYE', why: 'the sheets grow past the cap', js: ['src/world/hero-dye.js', [['if (looks.size < cap) return true;', 'return true;']]] },
   evicts_on_screen: { arm: 'HC-DYE', why: 'a look on screen is evicted for a new one, and re-baked forever', js: ['src/world/hero-dye.js', [['const gone = oldest || (own ? forced : null);', 'const gone = oldest || forced;']]] },
@@ -772,7 +772,8 @@ const ARMS = {
     let clock = 1000;
     const css = (t) => (String(t).startsWith('--dye-') ? '#c23a2a' : '#101010');
     const atlas = fakeImage(24, 2, () => [120, 120, 120, 255]);
-    const dyes = X.HD.createHeroDye({ doc: doc0, version: 'x', css, now: () => clock, cap: 2, masks: () => Promise.resolve(art.masks) });
+    let land = null; const masks = new Promise((r) => { land = () => r(art.masks); });   // the look's masks wait until the world holds still
+    const dyes = X.HD.createHeroDye({ doc: doc0, version: 'x', css, now: () => clock, cap: 2, masks: () => masks });
     const row = { class: 'unit', layer: 'unit', frame: [FW, FH], anchor: [1, 1], footprint: [1, 1], hover: 0, height: 2, shadow: null, anims: { idle: { fps: 5, loop: true, dirs: { s: [[0, 0]] } }, walk: { fps: 8, loop: true, dirs: { s: [[2, 0], [4, 0]] } } } };
     const book = X.BK.createBook({ hunt: { size: [24, 2], sprites: { a: row }, terrain: {} } });
     const win = { innerWidth: 400, innerHeight: 300, devicePixelRatio: 1, performance: { now: () => clock }, addEventListener() {}, removeEventListener() {},
@@ -803,6 +804,10 @@ const ARMS = {
     await frame();
     /* the frame before the look lands: drawn undyed, from the atlas */
     if (!fromAtlas().length) out.push('CONTROL: the first frame drew the hero from nowhere: ' + paints.length + ' paints');
+    /* the first frames settle by themselves (a repaint of their own hid a look that never repainted): the world holds, then the look may land */
+    for (let i = 0; i < 20 && paints.length; i++) await frame();
+    if (paints.length) out.push('CONTROL: the world never held still before the look landed');
+    land();
     /* the next frames bake it, with nothing else on screen moving: the held frame must repaint once it lands */
     let painted = false;
     for (let i = 0; i < 6 && !painted; i++) { await frame(); painted = fromSheet().length > 0; }

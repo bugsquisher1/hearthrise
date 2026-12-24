@@ -57,6 +57,7 @@ import { SESSION_CONFIG } from './config.js';
 import { CharacterSession } from './character-session.js';
 import { TownPresence } from './town-presence.js';
 import { ResiduePut } from './residue-put.js';
+import { saveBeforeSpend } from './spend-save.js';
 import { TownHere } from './town-here.js';
 import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { PartyPeers } from './party-peers.js';
@@ -187,7 +188,7 @@ export class AccountSession {
   }
   _setAway(on) {
     this._away = on;
-    if (!on) { back(this, (cs) => cs === this._chars.get(this.viewed) && huntOpenIn(cs.read('hunt'))); if (this.social) this.social.setAway(false); return; }
+    if (!on) { back(this, (cs) => cs === this._chars.get(this.viewed) && huntOpenIn(cs.read('hunt'))); if (this.social) this.social.setAway(false); this._here.setAway(false); return; }
     for (const cs of this._chars.values()) cs.setAway(on);
     if (this.social) this.social.setAway(on);
     /* the town bodies stay (playing is standing in town, Tyler 10-19), held by the server between slower keepalives */
@@ -233,12 +234,14 @@ export class AccountSession {
 
   /* A hero's answer stated the purse: keep it if newer (raise-only), and every OTHER open hero re-renders with it (their envelopes
      hold the older copy until their next answer). Every answer is this account's own, so a version is compared only with its wallet's. */
-  _notePurse(cs) {
-    const next = newerPurse(this._purse, newerPurse(purseOf(cs), purseOf(stripView(cs))));   // a glance states the purse too (glance.js)
+  _notePurse(cs) { this.tellPurse(newerPurse(purseOf(cs), purseOf(stripView(cs))), cs); }   // a glance states the purse too (glance.js)
+
+  /** The server's purse, { gold, v }: a hero's answer (`from`), or a Market sale it pushed (1803-market-sale-push.sql; social-session.js). */
+  tellPurse(next, from = null) {
     /* Raise-only by VERSION, never by identity: two heroes re-rendering each other stop at once. */
     if (!next || (this._purse && next.v <= this._purse.v)) return;
     this._purse = next;
-    for (const other of this._chars.values()) if (other !== cs && typeof other.notePurse === 'function') other.notePurse();
+    for (const other of this._chars.values()) if (other !== from && typeof other.notePurse === 'function') other.notePurse();
   }
 
   /* A hero's NEW answer (a `bank` this account has not seen: each envelope brings its own copy) stated the Storage at
@@ -422,6 +425,8 @@ export class AccountSession {
     cs.onSetup = (from) => { for (const [s, o] of this._chars) if (s !== from) o.askLive(); };
     /* The gold is the ACCOUNT's (2026-12-15-account-gold.sql): every hero reads the newest purse any of them has seen. */
     cs.accountPurse = () => this._purse;
+    /* ...so a press that spends it first saves the hunts that buy from the store (spend-save.js). */
+    cs.onSpend = (verb) => saveBeforeSpend(this._chars.values(), verb, this._timers);
     cs.subscribe((s) => this._notePurse(s));
     /* ...and so is the Storage: every hero reads the newest copy any of them was told (item-sections.js bankOf). */
     cs.accountStorage = () => this._storage;

@@ -236,10 +236,25 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const L = hud.layoutOf(idOf(e)), moved = hud.isMoved(idOf(e));
       if (L.anchor === BOTTOM_BAR || (!moved && (L.anchor[0] !== 't' || L.anchor[1] === 'c'))) continue;
       const q = rel(e);
-      take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));
+      /* ?ui=iron: the open Chat is a floor for a panel a window pushed aside (shell.js is-beside): in town the Inventory moves the Tasks list over
+         the Chat, and its last rows stood under the messages (first half hour 2026-12-23). A Chat pulled up so far that no list would fit is none. */
+      const chat = e.matches('.is-beside') && layer.querySelector('[data-hs-win="chat"]'), c = chat && rel(chat);
+      take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, c && c.top > q.top + DOCK_CAP_MIN_PX ? [...bars, c] : bars, height, gap));
     }
     for (const [el, r] of room) setRoom(el, r);
     holdSeats(phone);
+  }
+
+  /* ?ui=iron: EVERY CARD OF THE PARTY STANDS WHOLE (played 2026-12-23 at 1366x641: a friend's tank beside one's own, each with its line under the bars, made
+     the list 11 px too tall, and the fourth card was off the panel with nothing to say so). Cards the room does not take stand closer together, then with a
+     low mana bar, before one is left to the scroll. Judged afresh only when the room or a card's height has changed; the details, which scroll, keep their size. */
+  const FITTED = new WeakMap();
+  function fitCards(el, body, avail) {
+    const now = () => [avail, el.className, ...Array.from(body.querySelectorAll('.hp-m'), (e) => e.offsetHeight)].join();
+    if (FITTED.get(el) === now()) return;
+    const at = (k) => { el.classList.toggle('is-snug', k > 0); el.classList.toggle('is-low', k > 1); return body.scrollHeight <= avail + 1; };
+    if (el.classList.contains('is-expanded')) at(0); else void (at(0) || at(1) || at(2));
+    FITTED.set(el, now());
   }
 
   /* THE PARTY PANEL HOLDS ITS SEATS (QA pass 13: four heroes' panel was cut through its last line at 1280x720 and 844x390). Where a desktop has no room
@@ -253,6 +268,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     el.classList.toggle('is-thin', phone || room < PARTY_FRAME_PX + n * SEAT_TIGHT_PX);
     /* what the body may take: the panel's own cap less its head and frame, whatever it was cut to last (no height it reads is one it writes) */
     const body = list.parentElement, b = body.getBoundingClientRect(), avail = parseFloat(el.ownerDocument.defaultView.getComputedStyle(el).maxHeight) - (el.offsetHeight - body.clientHeight);
+    if (!phone && uiIron(el.ownerDocument)) fitCards(el, body, avail);
     const rows = Array.from(list.children).concat(Array.from(body.children).slice(Array.from(body.children).indexOf(list) + 1)).filter((e) => e.getClientRects().length);
     const whole = Math.max(0, ...rows.map((e) => Math.ceil(e.getBoundingClientRect().bottom - b.top + body.scrollTop)).filter((y) => y <= avail));
     const v = whole && body.scrollHeight > avail + 1 ? whole + 'px' : '';
@@ -269,6 +285,17 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const q = rel(e), top = liftOverBars(q, bars, gap);
       if (top !== Math.round(q.top)) e.style.top = top + 'px';
     }
+    if (!uiIron(worldHud.ownerDocument)) liftPlates(Math.min(...bars.map((b) => b.top)) + worldHud.getBoundingClientRect().top);
+  }
+
+  /* The players-online line and small Chat stand at a set height over the bar; on an upright tablet the bar is two lines (hunt.css) and lay
+     behind them, so both rise by what it covers and keep their own order. One the player moved is the player's. */
+  const FOOT_PLATES = ['online', 'chat-peek'], FOOT_GAP = 8;
+  /** `top`: the bar's, in page px (the World and the screen layer start at different heights). */
+  function liftPlates(top) {
+    const rel = relTo(screenHud), els = FOOT_PLATES.filter((id) => !hud.isMoved(id)).map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]')).filter((e) => e && e.offsetWidth);
+    const rise = Math.ceil(Math.max(0, ...els.map((e) => e.getBoundingClientRect().bottom + FOOT_GAP - top)));
+    if (rise > 0) for (const e of els) e.style.top = Math.round(rel(e).top - rise) + 'px';
   }
 
   /* Every window that is staying, and what stands outside its own box: Item Details beside the Inventory under ?ui=iron (inventory/item-place.js; at 1366
@@ -281,7 +308,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const rel = relTo(screenHud);
     const panels = worldEls().filter((e) => e.offsetWidth && !isBar(e) && hud.layoutOf(idOf(e)).anchor !== 'tc' && !e.classList.contains('is-under-dock'));
     const opened = Array.from(worldHud.querySelectorAll(BAR_PANELS)).filter((e) => e.offsetWidth);
-    return panels.concat(opened, windowsUp()).map(rel);
+    return panels.concat(opened, windowsUp()).map((e) => Object.assign(rel(e), { id: idOf(e) }));
   }
 
   /* THE TOWN'S COACH CARD IN ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached the Town and
@@ -468,11 +495,14 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]')).filter(Boolean);
     if (isPhone()) { if (alerts) { setRoom(alerts, null); alerts.removeAttribute('data-shown'); } return; }
     const rel = relTo(screenHud), width = screenHud.clientWidth;
-    const way = inTheWay(), bars = uiIron(worldHud.ownerDocument) ? worldEls().filter((e) => isBar(e) && e.offsetWidth).map(rel) : [];   // the new HUD's feed is tall: aside it may stand on no bar
+    const way = /** @type {any[]} */ (inTheWay()), bars = uiIron(worldHud.ownerDocument) ? worldEls().filter((e) => isBar(e) && e.offsetWidth).map(rel) : [];   // the new HUD's feed is tall: aside it may stand on no bar
     for (const plate of plates) {
       if (!plate.offsetHeight) { plate.classList.remove('is-under-dock'); continue; }   // Chat, small, while its window is open: no box
       holdFeed(plate, bars);
-      const q = rel(plate), to = slideClear(q, way, width, gap);
+      /* the live event's line stands right over the count, both where their rows put them, closer than `gap`: it is never in the count's way
+         (owner 2026-12-24: a Christmas line a day ahead took "6 Players Online" off every computer) */
+      const paired = idOf(plate) === 'online' && !hud.isMoved('online') && !hud.isMoved('events');
+      const q = rel(plate), to = slideClear(q, paired ? way.filter((r) => r.id !== 'events') : way, width, gap);
       const onBar = to !== null && to > Math.round(q.left) && bars.some((b) => to < b.left + b.width && b.left < to + q.width && q.top < b.top + b.height && b.top < q.top + q.height);
       /* the loot feed keeps its corner: with a window over it, it waits (its lines printed across Item Details beside the Inventory; review H51) */
       const kept = plate.querySelector('.hi-feed:not(.is-town)') && to !== null && to !== Math.round(q.left);

@@ -29,7 +29,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
-import { say, whenLocale } from '../data/lang.js';
+import { LANG, say, whenLocale } from '../data/lang.js';
 import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, findBody, noticeLine } from '../data/server-words.js';
 import { inLang, timeLeft } from '../render/format.js';
 
@@ -141,13 +141,21 @@ export function bodyOf(text, links) {
   return out;
 }
 
+/* the server's line of what a Game Master announced (2071-gm-notices.sql): it tells the page to read the notice itself (notice-watch.js) */
+const ANNOUNCED = /^(?:server shutdown(?:: | moved: | canceled$)|server online$|announcement: )/;
 /* a town notice that names a time (server-words.js TOWN_LINES): what it says changes as that time comes nearer */
 const TIMED = / UTC$/;
 /** A line's parts at `now`, the server's clock: a notice with a time still to come says how long is left, so it is read again at each draw. */
 export const partsAt = (l, now) => (l.reads && Number.isFinite(now) ? l.reads(now) : l.parts || []);
 
 /* The server's line of a found Rare, Very Rare or Signature (1511-rare-sealed.sql v_body): `finds` on its line names the finder. */
-const FOUND = /^found a (?:Rare|Very Rare|Signature)\b/;
+const FOUND = /^found a (Rare|Very Rare|Signature)\b/;
+/* ...and of a found item (its `find` says which, as a piece's says its rarity: src/session/find-hold.js) */
+const FOUND_ITEM = /^found \[\[item:([a-z0-9_]{1,64})\]\] in /;
+function findIn(body) {
+  const piece = FOUND.exec(body), item = piece ? null : FOUND_ITEM.exec(body);
+  return piece ? { rarity: piece[1].toLowerCase().replace(' ', '_') } : item ? { item: item[1] } : null;
+}
 /* How far the finder's own alert and the server's line of one find may stand apart (piece-words.js PIECE_NEWS_MS: an alert is told that long). */
 const FIND_MS = 10 * 60 * 1000;
 
@@ -195,10 +203,11 @@ export function lineOf(row, o = {}) {
   /* A System row is the server's notice: one sentence, the hero's name first, no level or role tag. A town notice (a powder on the Hearth)
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
+    const find = fromId ? findIn(body) : null;
     const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
-    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null),
+    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null), find,
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
-      toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
+      toId: null, toName: null, system: true, ...(!fromId && ANNOUNCED.test(body) ? { announced: body.startsWith('server shutdown: ') ? 'shutdown' : 'change' } : null), ...(!fromId && (TIMED.test(body) || LANG() !== 'en') ? { reads } : null) };   // in another language an event's name may come after its line
   }
   /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
   if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {

@@ -30,9 +30,9 @@
 //                     first pocket at Level 5 (its first real ground, Tyler 10-21) and the Sewer's at its floor (a party's first ground)
 //   starter-bar-fires       every worn set of the kit, on the real settle: no dead default slot, the first pull fires, a lone monster fires, every slot earns its place
 //   starter-bars-both-paths a new caster's bar, watched and with the browser closed: the same result
-//   alone-rule-both-paths   the alone rule (Undertow cut into Green Sickness's aloneHitPm, 23-spell-audit section 4): a lone Healer and a tank
-//                           with a Healer cast Green Sickness watched and closed alike, nobody casts Undertow, and alone its hits land harder
-//   alone-rule-fires        QA pass 18 P2-8: a lone Healer on the default bar keeps casting Green Sickness past the top of the fight
+//   alone-rule-both-paths   the alone rule (Undertow cut into Pestilence's aloneHitPm, 23-spell-audit section 4): a lone Healer and a tank
+//                           with a Healer cast Pestilence watched and closed alike, nobody casts Undertow, and alone its hits land harder
+//   alone-rule-fires        QA pass 18 P2-8: a lone Healer on the default bar keeps casting Pestilence past the top of the fight
 //                           (its 40% mana reserve), watched and closed alike
 //   counter-default   every weapon key and role: an unedited bar holds its weapon's one Counter (owner 2026-12-23)
 //   area-moves-default every weapon key and role: an unedited bar holds its discipline's area moves (playtest v0.2.127)
@@ -64,12 +64,12 @@ const SLOT_MIGRATION = 'supabase/migrations/2027-01-13-slot-truth.sql';
 /* The action ids moved forward again (lane/bench-cut-server, HANDOFFS 2026-11-28 kit-bands-6-9 item 7): tools/gen-hunt-sessions.mjs
    renders them into its staged catalogue, so a new drink or arrow is a data row; the block read is the generator's newest file. */
 const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').file;
-/* The metrics (Green Sickness's mark, the heal aimed at yourself; 2027-01-13-spell-content.sql, lane b-spell-content, Tyler
+/* The metrics (Pestilence's mark, the heal aimed at yourself; 2027-01-13-spell-content.sql, lane b-spell-content, Tyler
    2026-10-23), then the area spells' five conditions and Chill (2027-04-15-area-conditions.sql, lane/b-area-engine, Tyler 2026-11-08),
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
-   the late abilities (1984, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/2080-attack-conditions.sql';
+   the late abilities (2424, the same day), then the attacks with a Counter: the last full replace of the rows. */
+const METRICS_MIGRATION = 'supabase/migrations/2440-attack-conditions.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -78,11 +78,11 @@ const METRICS_MIGRATION = 'supabase/migrations/2080-attack-conditions.sql';
 const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
-   (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Blow, Rend the axes'
+   (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Sweeping Blow, Rend the axes'
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
-   and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
+   and the Healer's Pestilence on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
-const BAR_MIGRATION = 'supabase/migrations/1990-javelin-bar.sql';   // the Off-Tank's six slots (2026-12-23)
+const BAR_MIGRATION = 'supabase/migrations/2430-javelin-bar.sql';   // the Off-Tank's six slots (2026-12-23)
 
 async function load(root) {
   const M = await loadCore(root);
@@ -245,7 +245,8 @@ function starterWorn(M) {
 /* The hunt's bag as Enter packs it (hunt-list.js packFor): every hunt supply in the kit. */
 const kitBag = (M) => Object.fromEntries(Object.entries(M.kit.START_INVENTORY).filter(([id]) => M.SUP.SUPPLIES[id]).map(([id, n]) => [id, { loaded: n }]));
 /* Why a default slot may never cast alone at the Thicket's floor. Add an ability here only with its reason. */
-const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank', circle_of_renewal: 'it needs two hurt heroes, and this hero is alone' });
+const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank', circle_of_renewal: 'it needs two hurt heroes, and this hero is alone',
+  reap: 'every monster at the Thicket runs up to the hero, so none stands off to be pulled (starter-bar-fires proves it at the Sewer, among archers)' });
 /* Skill-unlock moves RULED OFF every default bar, each with its ruling. The new-spell prompt offers them at their unlock (src/shell/spell-news.js).
    Add an ability here only with its ruling: area-moves-default holds every other such move ON its default bar, and every one listed here OFF. */
 const OFF_THE_DEFAULT_BAR = Object.freeze({
@@ -399,11 +400,11 @@ const cases = {
       return [1, 2, 3, 4, 5].filter(n).length;
     };
     const four = [[7, 6], [5, 6], [6, 5], [6, 7]];
-    if (cleaveCount(four) !== 4) return 'a Turning Blow beside four reads ' + cleaveCount(four) + ', want all four';
-    if (cleaveCount([[7, 6]]) !== 1) return 'a Turning Blow beside one reads ' + cleaveCount([[7, 6]]);
-    if (cleaveCount([[7, 6], [6, 5]]) !== 2) return 'a Turning Blow beside two reads ' + cleaveCount([[7, 6], [6, 5]]);
-    if (cleaveCount([[7, 6], [9, 9]]) !== 1) return 'a Turning Blow counted a monster out of its ring';
-    if (cleaveCount([[7, 6]], ['rat']) !== 0) return 'a Turning Blow with nothing it may swing at read a crowd';
+    if (cleaveCount(four) !== 4) return 'a Sweeping Blow beside four reads ' + cleaveCount(four) + ', want all four';
+    if (cleaveCount([[7, 6]]) !== 1) return 'a Sweeping Blow beside one reads ' + cleaveCount([[7, 6]]);
+    if (cleaveCount([[7, 6], [6, 5]]) !== 2) return 'a Sweeping Blow beside two reads ' + cleaveCount([[7, 6], [6, 5]]);
+    if (cleaveCount([[7, 6], [9, 9]]) !== 1) return 'a Sweeping Blow counted a monster out of its ring';
+    if (cleaveCount([[7, 6]], ['rat']) !== 0) return 'a Sweeping Blow with nothing it may swing at read a crowd';
     /* An aim out of sight does not count: wall the plus off. */
     return null;
   },
@@ -510,10 +511,23 @@ const cases = {
     const sword = (id) => M.AD.moveOf('sword', id);
     const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
     if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'lunge,cross_cut,parry') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
-    /* a slot saved with Mend, which no weapon holds now: each weapon type's own recovery, a Staff's Clear Spring (safety read 25); a Wand has none
+    /* a slot saved with Mend, which no weapon holds now: each weapon type's own recovery, a Staff's Purifying Spring (safety read 25); a Wand has none
        and keeps the slot, crossed out with its reason (bar.gone_ability) */
     const mend = M.AD.DISCIPLINE_IDS.filter((d) => M.AD.moveOf(d, 'mend') === null), staff = M.cond.heroSlots([ab('mend')], 'healer', (id) => M.AD.moveOf('restoration', id));
     if (mend.join() !== 'destruction' || staff[0].slot.action.id !== 'clear_spring') return 'a saved Mend slot plays nothing on ' + mend.join() + ', and a Staff\'s reads ' + staff[0].slot.action.id;
+    /* a Staff's saved Clear Spring carries the runes it spends; every other weapon plays its own recovery there, with none of them */
+    const spring = { id: 'rstaff', action: { type: 'ability', id: 'clear_spring', own: ['chalked_water_rune'], onEmpty: 'store', store: 'plain_water_rune' }, conditions: [], join: 'and' };
+    if (M.cond.slotProblem(M.cond.normalizeSlot(spring))) return 'CONTROL: the Staff\'s own Clear Spring slot is refused';
+    for (const d of M.AD.DISCIPLINE_IDS.filter((x) => M.AD.moveOf(x, 'mend'))) {
+      const row = M.cond.heroSlots([ab('fireball'), spring], 'tank', (id) => M.AD.moveOf(d, id)).find((r) => r.rule === 'rstaff');
+      if (!row || row.slot.action.id !== M.AD.moveOf(d, 'mend')) return 'a Staff\'s saved Clear Spring plays ' + (row ? row.slot.action.id : 'nothing') + ' on ' + d;
+      if (M.cond.slotProblem(row.slot)) return 'a Staff\'s saved Clear Spring reads as a refused slot on ' + d;
+    }
+    /* a count the weapon's own smaller area can hardly meet is read as its suggested one (the review 2026-12-24: a bow's Raking Shot at 3, on a crossbow);
+       one it can meet stands, and so does a count saved on the move itself */
+    const at = (d, id, op, n) => { const s = M.cond.heroSlots([ab(id, [c('enemies_in_aoe', op, n)])], 'ranger', (x) => M.AD.moveOf(d, x))[0].slot; return s.action.id + ' ' + s.conditions[0].op + s.conditions[0].value; };
+    const counts = [['crossbow', 'raking_shot', 'gte', 3], ['sword', 'turning_cut', 'gte', 6], ['dual_axe', 'turning_cut', 'gte', 5], ['crossbow', 'raking_shot', 'lt', 3], ['crossbow', 'skewer', 'gte', 3], ['ranged', 'raking_shot', 'gte', 3]].map((x) => at(...x)).join();
+    if (counts !== 'skewer gte2,cross_cut gte2,harrow gte5,skewer lt3,skewer gte3,raking_shot gte3') return 'a saved monster count on another weapon\'s own move reads ' + counts;
     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
     const got = ids(saved);
     return got.some((id) => M.AD.ABILITIES[id])
@@ -532,7 +546,7 @@ const cases = {
       return sc.events.filter((e) => e.type === 'cast').map((e) => e.ability + '@' + e.t).join();
     };
     const off = Object.assign(ab('power_strike'), { enabled: false });
-    if (fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10) !== 'turning_cut@10') return 'an Off Power Strike above Turning Blow: ' + fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10);
+    if (fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10) !== 'turning_cut@10') return 'an Off Power Strike above Sweeping Blow: ' + fight([off, ab('turning_cut')], [[10, 13, 3, 'rat']], 10);
     if (fight([off], [[10, 13, 3, 'rat']], 10) !== '') return 'a bar whose only ability is Off cast ' + fight([off], [[10, 13, 3, 'rat']], 10) + ' (a role default stood in)';
     const ign = Object.assign(ab('power_strike'), { ignore: ['rat'] });
     if (fight([ign, ab('turning_cut')], [[10, 13, 3, 'rat']], 10) !== 'turning_cut@10') return 'Power Strike ignoring rats fired at a rat: ' + fight([ign, ab('turning_cut')], [[10, 13, 3, 'rat']], 10);
@@ -1124,7 +1138,13 @@ const cases = {
       const idle = abilities.filter((a) => !earned.casts[a.id] && !WAITS_FOR_OTHERS[a.id] && !M.AD.ABILITIES[a.id].unlock).map((a) => a.id);
       if (idle.length) return name + ': in 30 minutes at the Thicket\'s floor ' + idle.join(', ') + ' never cast (' + JSON.stringify(earned.casts) + ')';
     }
-    return null;
+    /* REAP WHERE ARCHERS STAND OFF: a new scythe hero's untouched bar in a party of four at the Sewer */
+    let pulls = 0;
+    const four = ['tank', 'melee_dps', 'healer', 'mage'], scythe = starterWorn(M).find((w) => w.weapon === 'practice_scythe');
+    if (!scythe) return 'CONTROL: no starter set holds the practice scythe';
+    M.play.run('millrace_sewer', 14, four, { spanMs: 10 * 60000, windowMs: 60000, secret: '42', bar: () => [], onWindow: (w) => { for (const e of w.events || []) if (e.type === 'cast' && e.ability === 'reap') pulls++; },
+      equipment: (role, i, L) => (role === 'melee_dps' ? Object.assign({}, scythe) : M.play.kitFor(L, role)) });
+    return pulls > 0 ? null : 'practice_scythe: in 10 minutes among the Sewer\'s archers, in a party of four, reap never cast';
   },
   /* BOTH PATHS (CLAUDE.md §4): a new caster's bar, watched (the 10 s settle the open client asks for) and with the browser closed (the world tick's long window):
      one settle, one result: the same casts at the same moments, the same store bill, gold, XP and bag. A guard on the rows, so a bar that buys has its proof.
@@ -1147,10 +1167,10 @@ const cases = {
     }
     return null;
   },
-  /* THE ALONE RULE ON BOTH PATHS (23-spell-audit.md section 4: Undertow, cast only alone, cut into Green Sickness's aloneHitPm; CLAUDE.md §4):
+  /* THE ALONE RULE ON BOTH PATHS (23-spell-audit.md section 4: Undertow, cast only alone, cut into Pestilence's aloneHitPm; CLAUDE.md §4):
      the Healer's default bar at the Thicket's floor, watched (10 s settles) and with the browser closed (10 min windows). A lone Healer and a
-     tank with a Healer each cast Green Sickness on both paths, the same casts and the same hunt; no hero casts Undertow; and the lone Healer's
-     Green Sickness hits land harder than the Healer's beside a living tank (the rule read at each cast, by the settle that runs both paths). */
+     tank with a Healer each cast Pestilence on both paths, the same casts and the same hunt; no hero casts Undertow; and the lone Healer's
+     Pestilence hits land harder than the Healer's beside a living tank (the rule read at each cast, by the settle that runs both paths). */
   'alone-rule-both-paths': (M) => {
     const L = M.HUNTS.meadowbrook_thicket.band[0];
     const play = (roles, windowMs) => {
@@ -1172,16 +1192,16 @@ const cases = {
       if (watched.falls || closed.falls) return 'CONTROL: ' + tag + ' fell (' + watched.falls + ' watched, ' + closed.falls + ' closed), so a hero was alone for a while';
       if (JSON.stringify(watched.casts) !== JSON.stringify(closed.casts)) return tag + ': the casts differ with the browser closed (' + watched.casts.length + ' watched, ' + closed.casts.length + ' closed)';
       if (watched.sum !== closed.sum) return tag + ': watched ' + watched.sum.slice(0, 160) + ' but closed ' + closed.sum.slice(0, 160);
-      if (!(watched.n > 0)) return 'CONTROL: ' + tag + ': the Healer never cast Green Sickness in 10 minutes';
+      if (!(watched.n > 0)) return 'CONTROL: ' + tag + ': the Healer never cast Pestilence in 10 minutes';
       if (watched.cut || closed.cut) return tag + ': Undertow, cut, was cast ' + (watched.cut + closed.cut) + ' times';
       seen[roles.length] = watched.perHit;
     }
     /* the same Healer and ground: its hits alone at least half again its hits beside a living tank (the rule doubles them, before armor) */
-    return seen[1] >= 1.5 * seen[2] ? null : 'a lone Healer\'s Green Sickness lands ' + seen[1].toFixed(2) + ' a hit, beside a tank ' + seen[2].toFixed(2) + ': the alone rule is not read';
+    return seen[1] >= 1.5 * seen[2] ? null : 'a lone Healer\'s Pestilence lands ' + seen[1].toFixed(2) + ' a hit, beside a tank ' + seen[2].toFixed(2) + ': the alone rule is not read';
   },
-  /* THE ALONE RULE FIRES ON THE BAR A HERO IS GIVEN (QA pass 18 P2-8: a Level 15 Healer alone at Wickstead for 2 h, "Green Sickness used once ·
+  /* THE ALONE RULE FIRES ON THE BAR A HERO IS GIVEN (QA pass 18 P2-8: a Level 15 Healer alone at Wickstead for 2 h, "Pestilence used once ·
      0% of own damage"; its default slot waited for 78% mana, which Greater Mend never leaves a Healer that heals itself). A lone Healer on the
-     default bar, Steady from the floor, 30 minutes past the top of the fight: Green Sickness keeps firing (the 40% reserve, rule-subjects.js
+     default bar, Steady from the floor, 30 minutes past the top of the fight: Pestilence keeps firing (the 40% reserve, rule-subjects.js
      SICKNESS_WHEN; at 78 it cast 1 to 3 times), Greater Mend keeps healing, and the hunt with the browser closed casts exactly what the watched
      one does. */
   'alone-rule-fires': (M) => {
@@ -1196,7 +1216,7 @@ const cases = {
     if (JSON.stringify(watched.casts) !== JSON.stringify(closed.casts)) return 'the casts differ with the browser closed (' + watched.casts.length + ' watched, ' + closed.casts.length + ' closed)';
     if (!(watched.n('greater_mend') >= 30)) return 'CONTROL: Greater Mend cast ' + watched.n('greater_mend') + ' times past the first 5 minutes, so the Healer was never hurt';
     /* about 270 an hour at the 40 gate (6 seeds x 2 h); the old 78 gate cast it 1.5 an hour here */
-    return watched.n('green_sickness') >= 25 ? null : 'a lone Healer cast Green Sickness ' + watched.n('green_sickness') + ' times in the 25 minutes past the top of the fight: the alone rule never lands';
+    return watched.n('green_sickness') >= 25 ? null : 'a lone Healer cast Pestilence ' + watched.n('green_sickness') + ' times in the 25 minutes past the top of the fight: the alone rule never lands';
   },
   'density-settle': (M) => {
     const out = freshHealer(M, 'millrace_sewer', 1, 1, { density: 16 });
@@ -1307,6 +1327,11 @@ const cases = {
       const got = tag === 'action-ids' ? insertRows(acts, 'hr_hunt_action_ids') : between(from[tag] || sql, tag);
       if (got !== want) return 'the migration\'s ' + tag + ' block is stale (node tests/hunt-core/conditions.mjs --print)';
     }
+    /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another */
+    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql is missing'; }
+    const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([, n]) => n > 1).sort(([a], [b]) => (a < b ? -1 : 1)));
+    const sizes = (/'(\{"cross_cut"[^']*)'::jsonb/.exec(fit) || [])[1];
+    if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
     /* the chain end's bar rule (1181-prep-bar-one-rule.sql hr_hunt_place_bar, read by the view and the preset read; one ⟦starter-bar⟧ block) */
     const sb = [...roles.matchAll(/-- ⟦starter-bar⟧\n\s*v_def := v_def \|\| '([^\n]*)'::jsonb;\n\s*-- ⟦\/starter-bar⟧/g)].pop();
@@ -1413,7 +1438,7 @@ const mutants = [
   { name: 'the druid heals whoever is lowest', case: 'ally-subject', edits: [['src/core/hunt/conditions.js', '  if (subject && subject !== \'lowest\') return all.find((a) => a.role === subject) || null;\n', '']] },
   { name: 'an attack slot ignores its conditions', case: 'party-acceptance', edits: [['src/core/hunt/damage.js', '  const got = shotPasses(inst, u, h, rows, (slot, cx) => {', '  const got = shotPasses(inst, u, h, rows.map((r) => ({ rule: r.rule, slot: Object.assign({}, r.slot, { conditions: [] }) })), (slot, cx) => {']] },
   { name: 'the stop-rule hold is not persisted (a cut resets it)', case: 'stop-rule-span', edits: [['src/core/hunt/conditions.js', "  unit: Object.freeze([['ruleHold', 'json'], ['ruleWait', 'json']]),", "  unit: Object.freeze([['ruleWait', 'json']]),"]] },
-  { name: '[alone rule] the settle never reads it (a lone Healer\'s Green Sickness lands single)', case: 'alone-rule-both-paths',
+  { name: '[alone rule] the settle never reads it (a lone Healer\'s Pestilence lands single)', case: 'alone-rule-both-paths',
     edits: [['src/core/hunt/abilities.js', '  if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));\n', '']] },
   { name: '[alone rule] Undertow back on the Healer\'s set', case: 'alone-rule-both-paths',
     edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide'), ", ", slot('green_sickness', SICKNESS_WHEN), slot('undertow'), slot('spring_tide'), "],
@@ -1423,10 +1448,15 @@ const mutants = [
   { name: 'the healer\'s attack spends the mana a heal needs', case: 'healer-default-rules',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }]);"]] },
   /* QA pass 18 P2-8: the old 78% gate, which a Healer healing itself never reached */
-  { name: '[alone rule] the Healer\'s default Green Sickness waits on 78% mana again (a lone Healer never casts it)', case: 'alone-rule-fires',
+  { name: '[alone rule] the Healer\'s default Pestilence waits on 78% mana again (a lone Healer never casts it)', case: 'alone-rule-fires',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
   { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
     edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
+  { name: 'a Staff\'s saved Clear Spring keeps its runes on a weapon whose recovery spends none, and plays nothing there', case: 'saved-bar-untouched',
+    edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
+  { name: 'a crossbow\'s Skewer keeps the bow\'s 3 monsters', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' && c.value > top ?"]] },
+  { name: 'a count the axes\' own ring can meet is lowered too', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' ?"]] },
+  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [['supabase/migrations/2000-bar-counts-fit.sql', '"skewer": 3', '"skewer": 4']] },
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
@@ -1443,17 +1473,17 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', "['lanes', 'json'], ['cds', 'json'],", "['lanes', 'json'],"]] },
   { name: 'Frost Lance names no store rune (the Mage\'s slot 2 struck again)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune ?", "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune && id !== 'frost_lance' ?"]] },
-  { name: 'Green Sickness names no store rune (the Healer\'s slot 3 struck again)', case: 'starter-bar-fires',
+  { name: 'Pestilence names no store rune (the Healer\'s slot 3 struck again)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune ?", "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune && id !== 'green_sickness' ?"]] },
   { name: 'a default slot names another family\'s store rune', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "? BASIC_SUPPLIES.find((x) => x.partner === r.rune) : null; return b ? b.id : null; };", "? BASIC_SUPPLIES.find((x) => x.partner === r.rune) : null; return b ? 'plain_fire_rune' : null; };"]] },
   { name: 'Frost Lance waits for two monsters (a new Mage fires nothing on a lone one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('frost_lance')", "slot('frost_lance', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
-  { name: 'Green Sickness waits for two monsters (a new Healer fires nothing on a lone one)', case: 'starter-bar-fires',
+  { name: 'Pestilence waits for two monsters (a new Healer fires nothing on a lone one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('green_sickness', SICKNESS_WHEN)", "slot('green_sickness', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
   /* (re-aimed, lane/d-harder-monsters 2026-11-19: with monsters a tenth harder a lone Healer at the Thicket's floor dips under 70% inside the half
      hour, so a wait at 70 casts a few times and the slot reads earned; the same slip at 50 never casts there) */
-  { name: 'Green Sickness waits for someone hurt (the old Healer: nothing until it hurts)', case: 'starter-bar-fires',
+  { name: 'Pestilence waits for someone hurt (the old Healer: nothing until it hurts)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('green_sickness', SICKNESS_WHEN)", "slot('green_sickness', [{ metric: 'ally_hp_pct', op: 'lt', value: 50, subject: 'lowest' }])"]] },
   { name: 'Arcane Barrier can never fire (HP under 0%)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('arcane_barrier')", "slot('arcane_barrier', [{ metric: 'self_hp_pct', op: 'lt', value: 0 }])"]] },

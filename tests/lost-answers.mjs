@@ -47,9 +47,11 @@ const tick = () => new Promise((r) => setImmediate(r));
 /* What the client calls with no idempotency key: a read, or a write and why a resend cannot cost anyone anything. Nothing here spends. */
 const READ = 'a read';
 const KEYLESS = Object.freeze({
-  hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
+  hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_gm_record: READ, hr_gm_account: READ, hr_gm_items: READ, hr_gm_switches: READ, hr_gm_find_state: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
   hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
   hr_friend_heroes: READ, hr_talent_builds: READ,
+  hr_buyback_view: READ,   // the last hour's sales (1992-store-buyback.sql): nothing but its rate counter is written, and the purchase itself takes a key
+  hr_return_seen: 'closes the caller\'s own line about a returned item (2073-gm-return.sql): the same again is the same',
   hr_friend_mark: 'sets the caller\'s own favorite and note (1650-friend-marks.sql): the same again is the same',
   /* a pure quote (1128-job-amount.sql): its only writes are its own trade_quotes rate counter and, past the limit, a sampled refusal note,
      as hr_trade_job_quotes; every helper it reads (hr_trade_quotes_of, hr_trade_job_quote, hr_trade_job_bound, hr_trade_work_stop) is
@@ -62,9 +64,9 @@ const KEYLESS = Object.freeze({
   /* 1368, 1369: each quote's only write is its rate counter; nothing is charged and the press prices again */
   hr_reroll_quote: 'a reroll quote for one piece: no write but its rate counter, the press prices again',
   hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
-  hr_gm_reports: READ,
+  hr_gm_reports: READ, hr_gm_event_list: READ, hr_gm_notice_list: READ, hr_gm_bug_digest: READ,
   hr_account_export: 'the caller\'s own data, read: its one write is its export log line (three a day), and a lost answer costs one of the three, never value',
-  hr_hunt_log: READ, hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_whispers_with: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
+  hr_death_facts: READ, hr_hunt_log: READ, hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_whispers_with: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo',
   /* the start read (1183-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write
@@ -76,7 +78,7 @@ const KEYLESS = Object.freeze({
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
-  hr_presence_quiet_set: 'sets on or off', hr_contact_set: 'sets the words it names', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
+  hr_presence_quiet_set: 'sets on or off', hr_contact_set: 'sets the words it names', hr_discord_show_set: 'sets on or off', hr_discord_unlink: 'removes one link', hr_discord_code_new: 'a new code ends the last, and only the newest works', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
   /* 1365-job-landing.sql: the job row holds what already landed, and a landing credits only past it, in the same transaction */
   hr_trade_job_land: 'a running job\'s finished tries to Storage: the same again finds nothing new and lands nothing',

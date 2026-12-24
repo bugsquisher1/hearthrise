@@ -1,0 +1,15 @@
+{
+"version":2,
+"set":"season",
+"palette":"hr-world-56-v2",
+"T":32,
+"image":"atlas-season.png",
+"size":[512,264],
+"pixels":"a4e1b06d67bc70dc0678112b6e0c077588d6d7eb488062d3cbb8d77d62a3792f",
+"sprites":{
+"season_gifts":{"class":"gifts","layer":"prop","frame":[66,34],"anchor":[33,33],"footprint":[2,1],"overhang":[0,0,0,0],"hover":0,"height":30,"contact":[32,46],"shadow":{"kind":"ellipse","w":51,"h":18,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[300,0]]}}}},
+"season_snow":{"class":"decal","layer":"decal","frame":[32,32],"anchor":[16,31],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":26,"contact":[0,9],"shadow":null,"anims":{"idle":{"fps":0,"loop":true,"dirs":{"s":[[367,0,2,33],[264,129],[132,162],[0,195,2,363],[231,228,2,99],[363,228,2,33],[433,0,2,33],[0,129,8,33],[297,129,6,33],[0,162,4,33],[165,162,10,33],[33,195,10,33],[396,195,3,33],[0,228,7,33],[264,228,2,33]]}}}},
+"season_tree":{"class":"tree","layer":"unit","frame":[74,128],"anchor":[37,127],"footprint":[2,1],"overhang":[0,0,0,0],"hover":0,"height":126,"contact":[25,48],"shadow":{"kind":"cast","height":126,"base":[25,48]},"anims":{"idle":{"fps":2,"loop":true,"dirs":{"s":[[0,0,4,75]]}}}}
+},
+"terrain":{}
+}

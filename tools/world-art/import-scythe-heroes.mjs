@@ -5,7 +5,7 @@
 //
 // Sources: art/world-src/gen-2026-12-24/<look>/clips/<clip>/<facing>/<n>.png (its ledger.json has every paid call, words.json and clips.json the prompts).
 // LAYS names, for a clip and a facing, the raw frames in order: 3 is that clip's own frame 3, 'draw/3' another folder's, '@se/attack/5' another facing's.
-// `reap` is the swing's wind-up and then the haul on a bare pole (the game draws the flying blade and its chain, src/world/core/reap-marks.js).
+// `reap` is the swing's wind-up and then the haul on a bare pole (the game draws the flying blade and its chain, src/render/reap-marks.js).
 // `circle` is the swing's blow pose turned through all eight facings, clockwise. A facing in MIRROR is its twin flipped.
 // Every frame of a facing moves by one whole-pixel step, so its still's feet stand on the class anchor row. Exit 0 · 2 harness error.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -65,7 +65,7 @@ export const LOOKS = {
     },
   },
   outfit_grimoire: {
-    look: 'grimoire', set: 'wardrobe10', label: 'Grimoire', swing: 'book', object: '805fd41a-1bb8-48d6-a08b-7a5e1bc3bd0e', mirror: {}, speck: 24,
+    look: 'grimoire', roof: 43, set: 'wardrobe10', label: 'Grimoire', swing: 'book', object: '805fd41a-1bb8-48d6-a08b-7a5e1bc3bd0e', mirror: {}, speck: 24,
     lays: {
       idle: { ...all(IDLE), w: [0, 8, 7, 8] }, walk: { ...all(WALK), n: [0, 1, 3, 4, 5, 8], e: [1, 2, 3, 5, 7, 8], w: [1, 2, 3, 5, 7, 8] },
       hit: { s: [0, 2, 4, 6, 7], se: [0, 1, 4, 6, 7], e: [0, 1, 2, 3, 7], ne: [0, 1, 4, 5, 8], n: [0, 1, 2, 5, 7], nw: [0, 1, 2, 5, 6], w: [0, 1, 4, 6, 7], sw: [0, 1, 4, 3, 1] },
@@ -122,6 +122,7 @@ function raw(l, f, ref) {
   let im = tidy(decodePNG(readFileSync(file)), l.look, { speck: l.speck, ...(/^attackback/.test(r) && g === 'n' && l.swing === 'scythe' && l.steel ? { rust: 14, rustTo: 36 } : {}) }); // the back swing's steel came out tinted with the pole's brown
   if (flip) im = place(im, (x, y) => [F - 1 - x, y]);
   if (l.tall) { const row = foot(im) - 14; if (foot(im) - top(im) + 1 >= l.tall - 2) im = place(im, (x, y) => (y === row ? null : [x, y < row ? y + 1 : y])); } // a head too tall for the class: one row of the kilt goes from every upright frame
+  if (l.roof && /^idle/.test(r)) while (foot(im) - top(im) + 1 > l.roof) { const row = foot(im) - 14; im = place(im, (x, y) => (y === row ? null : [x, y < row ? y + 1 : y])); } // a breath that lifts the hair past the portrait's box (outfit-sprite.js FIGURE): the skirt gives the row
   cache.set(key, im);
   return im;
 }

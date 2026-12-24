@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/party-start, 2026-12-24, for v0.3.46; Security S-295; owner's yes 2026-12-24): a full party opens a margin under the step the same heroes last stood at together, not under where the heroes left behind ended. hr_danger_freeze, hr_danger_end_stamp and hr_danger_view restated whole, md5 pinned; two new internal reads; hunt_sessions.party_end. Before 1996-full-party-start-gold-estimate.generated.sql. EDGE-ORDER: either (no edge change). Client either order. If 1947 is ever applied again by itself, apply this file again after it: 1947 restates the end stamp without party_end."
+}

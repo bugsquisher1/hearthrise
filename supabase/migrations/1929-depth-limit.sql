@@ -78,12 +78,13 @@ begin
       $o$    if v_step > v_top + v_climb then$o$,
       $o$'hi', least(v_r.step_max, v_top + v_climb));$o$], array[
       $n$  v_step int; v_top int; v_climb int; v_deep int;$n$,
-      $n$    -- DEPTH-LIMIT (1929-depth-limit.sql): no step past the deepest its own Risk may stand at, under the limit this hunt froze
-    v_deep := public.hr_danger_deepest(v_i.hunt_id, v_w->>'risk', v_i.depth_limit);
+      $n$    -- DEPTH-LIMIT (1929-depth-limit.sql): no step past the deepest its own Risk may stand at, under the limit this hunt froze. A hunt still on the Risk
+    -- it froze may stand where a settle already took it, so a later file that lowers the ground's top never refuses a hunt open past it
+    v_deep := greatest(public.hr_danger_deepest(v_i.hunt_id, v_w->>'risk', v_i.depth_limit), case when v_w->>'risk' = v_i.risk then v_top end);
     if v_deep is null or v_step > v_deep then
       perform public.hr_reject('danger_deep', jsonb_build_object('step', v_step, 'deepest', v_deep, 'risk', v_w->'risk', 'limit', v_i.depth_limit)); end if;
     if v_step > v_top + v_climb then$n$,
-      $n$'hi', least(v_r.step_max, v_top + v_climb, public.hr_danger_deepest(v_i.hunt_id, v_i.risk, v_i.depth_limit)));$n$]),
+      $n$'hi', least(v_r.step_max, v_top + v_climb, greatest(v_top, public.hr_danger_deepest(v_i.hunt_id, v_i.risk, v_i.depth_limit))));$n$]),
     ('public.hr_danger_end_stamp()', '747cd3cc0dcc70c328ecaacc8a6ac513', array[
       $o$v_w jsonb; v_step int;$o$,
       $o$  insert into public.hunt_density as d (user_id, slot, hunt_id, density, danger_held, updated_at)
@@ -114,7 +115,7 @@ begin
                           from public.hunt_density d where d.user_id = p_user and d.slot = p_slot and d.died_at is not null), '{}'::jsonb),
     -- BOSS-ROOM-RISK (1117-boss-room-risk.sql): the pick remembered$n$,
       $n$    'playing', v_play);$n$]),
-    ('public.hr_hunt_instance_read(uuid,integer)', '0daec9d89f3dd75447a9bb1d1996f937 e63016450f929f37dafca21155c48381', array[
+    ('public.hr_hunt_instance_read(uuid,integer)', '0daec9d89f3dd75447a9bb1d1996f937 011cef3aa2e758e5f68e36477004eb25', array[
       $o$|| jsonb_build_object('risk', coalesce(v_i.risk, v_i.room_risk), 'danger', v_i.danger)) end,$o$], array[
       $n$|| jsonb_build_object('risk', coalesce(v_i.risk, v_i.room_risk), 'danger', v_i.danger)
                                    -- DEPTH-LIMIT (1929-depth-limit.sql): how deep Bold may go, the limit the instance froze; null plays the start
@@ -152,7 +153,7 @@ begin
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
     if strpos(v_def, 'DEPTH-LIMIT (1929-depth-limit.sql)') > 0 then continue; end if;
     v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
-    -- (two pins: hr_hunt_instance_read before and after 1823-party-fall-together.sql, so the two files go on in either order)
+    -- (two pins: hr_hunt_instance_read before and after 1913-party-fall-together.sql, so the two files go on in either order)
     if v_md5 <> all (string_to_array(r.pin, ' ')) then raise exception 'PIN: % is neither the image this file was cut from nor its own: md5 % - another file moved it; re-derive', r.sig, v_md5; end if;
     for i in 1 .. array_length(r.a, 1) loop
       v_n := (length(v_def) - length(replace(v_def, r.a[i], ''))) / length(r.a[i]);
@@ -274,6 +275,19 @@ begin
           when others then if q.stands or sqlerrm not like '%danger_deep%' then raise; end if;
         end;
       end loop;
+      -- (c) a hunt open past a top lowered since: where a settle already took it stands on the Risk it froze, a step deeper does not, nor another Risk there
+      update public.hunt_instances set danger_top = t.want + 3 where id = r.id;
+      for q in select * from (values (t.risk, t.want + 3, true), (t.risk, t.want + 4, false), ('careful', t.want + 3, false)) x(risk, step, stands) loop
+        select jsonb_agg(case k.key when 'risk' then to_jsonb(q.risk) when 'danger' then to_jsonb(q.step) when 'cool' then '0'::jsonb else 'null'::jsonb end order by k.value::int)
+          into v from jsonb_each_text(v_w.fields->'world') k;
+        begin
+          perform public.hr_danger_prove(r.id, jsonb_build_object('v', v_w.version, 's', v_w.shape, 'w', v)::text, 16000);
+          if not q.stands then raise exception using errcode = 'HR822', message = format('depth-limit §4(c): a %s world at step %s was stored past a lowered top', q.risk, q.step); end if;
+        exception when sqlstate 'HR822' then raise;
+          when others then if q.stands or sqlerrm not like '%danger_deep%' then raise; end if;
+        end;
+      end loop;
+      update public.hunt_instances set danger_top = r.danger_top where id = r.id;
       -- (d) the records, off the report
       insert into public.hunt_session_tally (session_id, user_id, slot, report) values (v_sid, v_u, 0,
         jsonb_build_object('deep', v_deep, 'held', case t.n when 2 then v_deep else v_top - 5 end,

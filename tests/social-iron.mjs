@@ -50,7 +50,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const SMALL = { width: 1366, height: 768 }, SIZES = [SMALL, { width: 1920, height: 1080 }];
 /* the screens between them, where a window has its tall form and less room than it asks for: the plain Party, Friends and Leaderboards are read there too */
-const BETWEEN = [{ width: 1911, height: 936 }, { width: 1600, height: 900 }], TALL = [0, 2, 5];
+const BETWEEN = [{ width: 1912, height: 936 }, { width: 1600, height: 900 }], TALL = [0, 2, 5];
 const KEY = { 'hunt-party': 'y', friends: 'n', honor: 'z', clan: null };
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const rich = (e) => { S.alone(e); e.gold = e.state.gold = 214300; };
@@ -138,6 +138,51 @@ async function looks(open, shot, fails) {
   await Promise.all([0, 1].map(async () => { while (jobs.length) await one(jobs.shift()); }));
 }
 
+/* a letter's lines, one under the next inside the card, their words whole, none on the wax seal (letter.png: 196 to 234 across, 26 to 66 down) or under the presses */
+const FITS = (l) => {
+  const c = l.getBoundingClientRect(), ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const rows = [...l.querySelectorAll('.so-l-r')], parts = [...l.children].filter((e) => e.getClientRects().length && e.tagName !== 'HR'), bad = [];
+  parts.forEach((e, i) => { const a = e.getBoundingClientRect(), b = i && parts[i - 1].getBoundingClientRect(); if (b && a.top < b.bottom - 1) bad.push('over: ' + e.innerText); if (a.bottom > c.bottom - 6) bad.push('off the card: ' + e.innerText); });
+  if (l.querySelector('hr').getBoundingClientRect().height < 1) bad.push('its rule squeezed out');
+  for (const e of l.querySelectorAll('h3, .so-l-r > *, .so-l-names > span, .so-l-faces > span')) { const k = ink(e); if (!k.width) continue; if (k.right > c.left + 238) bad.push('past the edge: ' + e.innerText);
+    if (k.right > c.left + 197 && k.top + 4 < c.top + 68 && k.bottom > c.top + 26) bad.push('on the seal: ' + e.innerText); }
+  return { bad, rows: rows.length, text: l.innerText.replace(/\s+/g, ' ') };
+};
+/* an invitation into a hunt under way names its Risk, Bold in warning red, before Join (1911-party-hunt-risk.sql); one the server says no Risk of names the
+   last hunt, as before; today's window says Bold in words */
+async function boldLetter(open, fails, shot) {
+  const env = (e) => { S.invited(e); e.party_invites[0].risk = 'bold'; e.party_invites[1].hunt = 'mill_cellar'; };
+  const v = await up(open, fails, 'SO-2', 'hunt-party', env);
+  if (v.ok) {
+    await v.click('[data-tab="invites"]');
+    const [bold, said] = [await v.words('.so-letter:nth-of-type(1)'), await v.words('.so-letter:nth-of-type(2)')], red = await v.words('.so-letter:nth-of-type(1) .so-l-r.is-warn b');
+    await shot(v.page, 'social-iron-letter-bold');
+    if (!/Rook\s*Meadowbrook Thicket\s*Risk\s*Bold/i.test(bold) || !/Bold/i.test(red) || /Last Hunt/i.test(bold)) fails.push('SO-2 an invitation into a hunt on Bold reads ' + JSON.stringify([bold, red]));
+    if (!/Last Hunt\s*Mill Cellar/i.test(said) || /Risk|Bold/i.test(said)) fails.push('SO-2 an invitation with no Risk told reads ' + JSON.stringify(said));
+  }
+  await v.done();
+  /* the fullest letter: a ground, a Risk, its Levels, four heroes and a hunt they leave, whole on the card and clear of its seal, on a town screen and a
+     small laptop's, with short names and with long; and one that names the last hunt */
+  const full = (name, told) => (e) => { S.invited(e); const [i, j] = e.party_invites; S.party()(e); e.name = name; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+    e.party_invites = [Object.assign(i, { hunt: 'coppercap_warrens', share: 4, can: [0, 1, 2, 3] }, told ? { risk: 'bold' } : {}), j]; };
+  for (const viewport of [SMALL, { width: 1366, height: 641 }]) for (const [name, told] of [['Maela', true], ['Theodric', true], ['Bartholomew Ashgrove', true], ['Theodric', false]]) {
+    const f = await up(open, fails, 'SO-2', 'hunt-party', full(name, told), { viewport, fonts: true });
+    if (f.ok) {
+      await f.click('[data-tab="invites"]');
+      const r = await f.page.$eval(w('hunt-party') + '.so-letter', FITS);
+      await shot(f.page, 'social-iron-letter-full-' + name.slice(0, 5) + (told ? '' : '-last') + '-' + viewport.height);
+      if (r.bad.length || r.rows !== (told ? 4 : 3) || !/Recommended Level \d+–\d+/.test(r.text)) fails.push('SO-2 the fullest invitation (' + name + (told ? ', on Bold' : '') + ') at ' + viewport.width + 'x' + viewport.height + ' reads ' + JSON.stringify(r));
+    }
+    await f.done();
+  }
+  const o = await up(open, fails, 'SO-2', 'hunt-party', env, { iron: false });
+  if (o.ok) {
+    const rows = await o.page.$$eval(w('hunt-party') + '.hw-invites > li', (l) => l.map((e) => e.textContent.replace(/\s+/g, ' ')));
+    if (rows.length !== 2 || !/Hunting: Meadowbrook Thicket\. This hunt is on Bold\. Heroes can die\./.test(rows[0]) || !/Last Hunt: Mill Cellar/.test(rows[1]) || /Bold/.test(rows[1])) fails.push('SO-2 today\'s invitations read ' + JSON.stringify(rows));
+  }
+  await o.done();
+}
+
 async function partyRules(open, fails, shot) {
   const r = await up(open, fails, 'SO-2', 'hunt-party', S.party());
   if (r.ok) {
@@ -187,6 +232,17 @@ async function partyRules(open, fails, shot) {
     if (j.length !== 1 || j[0][1].p_invite !== S.id(70)) fails.push('SO-2 Join Party sent ' + JSON.stringify(j));
   }
   await v.done();
+  /* the tab counts them all, so all are there to answer (three invitations, two drawn) */
+  const m = await up(open, fails, 'SO-2', 'hunt-party', (e) => { S.invited(e); e.party_invites.push({ id: S.id(72), hunt: 'mill_cellar', from: 'Vesper', share: 1, can: [0], bar: null }); });
+  if (m.ok) {
+    await m.click('[data-tab="invites"]');
+    await shot(m.page, 'social-iron-three-letters');
+    await m.click('.so-letter:nth-of-type(3) [data-hs-act="accept"]');
+    const j = m.srv.sent(/join_with/), seen = await m.page.$eval(w('hunt-party') + '.so-letters', (l) => { const a = l.getBoundingClientRect(), b = l.lastElementChild.getBoundingClientRect(); return [l.children.length, b.left >= a.left - 1 && b.right <= a.right + 1 && b.bottom <= a.bottom + 1]; });
+    if (j.length !== 1 || j[0][1].p_invite !== S.id(72) || seen.join() !== '3,true') fails.push('SO-2 the third invitation: Join sent ' + JSON.stringify(j) + ', drawn whole ' + JSON.stringify(seen));
+  }
+  await m.done();
+  await boldLetter(open, fails, shot);
 }
 
 async function friendRules(open, fails) {
@@ -398,7 +454,7 @@ async function kept(open, fails) {
     if (!/Awaiting Rook/.test(waits)) fails.push('SO-7 a member in town reads ' + JSON.stringify(waits));
     await m.click('[data-tab="more"]');
     const rule = await m.words('.so-set');
-    if (!/When Stamina or Supplies Run Out Continue Hunting(?! Return)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
+    if (!/When Stamina or Supplies Run Out Keep Hunting(?! Everyone)/.test(rule) || !/When a Hero Dies or a Bag Fills Keep Hunting(?! Everyone)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
   }
   await m.done();
   const i = await up(open, fails, 'SO-7', 'hunt-party', S.invited);
@@ -554,7 +610,7 @@ async function leadRule(base) {
     if (lead === 2) continue;
     const s = { lead: all[lead], heroes: all, hunt: null }, [iron, live] = [true, false].map((x) => O.groupedLine(s, { ok: false, seated: true }, 'Not enough gold.', x));
     if (!iron || iron.text !== 'Not enough gold. Party formed.' || iron.action !== 'hunts' || iron.button !== 'Open Hunts' || iron.go !== lead) fails.push('SO-10 the party stands in town and the notice is ' + JSON.stringify(iron));
-    if (!live || live.action || live.button || !/Enter with party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
+    if (!live || live.action || live.button || !/Enter with Party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
   }
   return fails;
 }
@@ -594,6 +650,10 @@ const MUTANTS = [
   ['SO-1 a window keeps its full height on a middling screen', 'src/styles/iron-social.css', '.so { flex: 0 1 auto; position', '.so { flex: none; position'],
   ['SO-1 a hunt gets the town\'s form', 'src/shell/windows/social-iron/parts.js', "form = room >= TALL_PX ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt'", "form = 'tall'"],
   ['SO-2 a hero with no party has no card', 'src/shell/windows/party-iron.js', 'c.p && x.seat === c.r.leaderSeat ? 6 : 9', 'x.seat === c.r.leaderSeat ? 6 : 9'],
+  ['SO-2 an invitation keeps the Risk of its hunt to itself', 'src/shell/windows/party-iron.js', "(i.risk ? line(t('hunts.head_stance')", "(false ? line(t('hunts.head_stance')"],
+  ['SO-2 a full letter keeps its faces, and runs off the card', 'src/shell/windows/party-iron.js', "(apart && (i.risk || come.length > 2) ? ' is-full' : '')", "''"],
+  ['SO-2 the letter leaves out its ground\'s Levels', 'src/shell/windows/party-iron.js', '(i.hunt && HUNT_INDEX[i.hunt] || {}).band', '(i.hunt && HUNT_INDEX[i.hunt] || {}).bands'],
+  ['SO-2 today\'s invitation says nothing of Bold', 'src/shell/windows/party.js', "(i.risk === 'bold' ? '. '", "(false ? '. '"],
   ['SO-2 long names stand under their pictures, one over the next', 'src/shell/windows/party-iron.js', 'names.some((n) => n.length > 7)', 'false'],
   ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
   ['SO-3 the notice of a request opens the friends', 'src/shell/widgets/alerts.js', "if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc))", 'if (false)'],

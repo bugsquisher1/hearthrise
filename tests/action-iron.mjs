@@ -33,6 +33,10 @@
 //         and drops it; a slot of the Action Bar pressed meanwhile keeps it; and a slot the server changed meanwhile is saved as it is there
 //   AC-15 a lesson open in the window on a low screen stands between the title and the slots, on neither, its own presses and the X answer the pointer, and
 //         the list and every press keep their room
+//   AC-17 one priority order through Offense and Support: Use Later takes an Offense ability under the Support ones, a new ability goes under every other in
+//         either group, also when the only gap stands before them, and one picked after Clear Slot keeps the slot's priority; Save sends that order
+//   AC-18 on the Action Bar itself: an Offense ability dropped on a Support one takes its priority or trades with it, and dropped on an empty cell of
+//         either group it is the last; one intent each, and no food moves
 //   AC-16 a list scrolled to the pick stays there while the shell measures the window again
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -40,16 +44,20 @@
 // ci-run: node tests/action-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/action-iron/page.js src/shell/windows/action-iron/strip.js src/shell/windows/action-iron/list.js src/shell/windows/action-iron/facts.js
-// mutant-anchors: src/shell/windows/action-iron/when.js src/shell/windows/action-iron/copy.js src/shell/bar-draft.js src/shell/windows/configure-action.js src/shell/windows/social-iron/door.js src/styles/iron-action.css
+// mutant-anchors: src/shell/bar-groups.js src/shell/windows/action-iron/when.js src/shell/windows/action-iron/copy.js src/shell/bar-draft.js src/shell/windows/configure-action.js src/shell/windows/social-iron/door.js src/styles/iron-action.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
 import { readFileSync } from 'node:fs';
+import { CONSUMABLES } from '../src/data/consumables.js';
+import { IRONHUD as PT } from '../src/data/text/pt-BR/ironhud.js';
+import { IRONHUD as PL } from '../src/data/text/pl-PL/ironhud.js';
 
 const DIR = 'src/shell/windows/action-iron/';
 const WIN = '.hs-win[data-hs-win="configure-action"]:not(.is-leaving) ', C = '.cfa ';
 const SIZES = [[1366, 768], [1911, 936]], LOW = [[1366, 603], [1280, 555]];   // LOW: small laptops, 1366x641 and 1280x593, less the 38 px a real ground's name takes from the window in a hunt (played 2026-12-23)
 const x = (name, more = '') => C + '[data-x="' + name + '"]' + more;
+const COST = { en: ['Mana Cost', 'Cooldown'], 'pt-BR': [PT.mana_cost, PT.cooldown], 'pl-PL': [PL.mana_cost, PL.cooldown] };   // the facts an ability has in view at every size
 const pick = (id) => x('pick', '[data-id="' + id + '"]');
 const slot = (i) => x('slot', '[data-slot="' + i + '"]');
 const foot = (name) => C + '.cfa-foot [data-x="' + name + '"]';
@@ -84,10 +92,12 @@ const LOOK = () => {
   const list = root.querySelector('.cfa-list').getBoundingClientRect(), low = innerHeight < 700, facts = root.querySelector('.cfa-facts'), three = root.querySelectorAll('.cfa-line[data-cond]').length > 2;
   /* the lines of the facts that stand whole before any scroll */
   const lines = [...facts.querySelectorAll('.ik-row')].filter(vis), told = lines.filter((e) => e.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1).length;
+  /* the sentence that says what an ability does, whole, and the names of the facts in view under it (COST has those that must be there); an action with no sentence has four */
+  const says = facts.querySelector('.cfa-says'), seen = says && [says.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1, ...lines.slice(0, told).map((e) => e.querySelector('span').textContent)];
   /* the pick stands in the list under its heading, whatever is written below it */
   const on = root.querySelector('.cfa-list .is-on'), head = on && on.closest('.cfa-run') && on.closest('.cfa-run').querySelector('.cfa-head'), o = on && on.getBoundingClientRect(), top = Math.max(list.top, head && vis(head) ? head.getBoundingClientRect().bottom : 0);
   const lost = !!on && Math.min(o.bottom, list.bottom) - Math.max(o.top, top) < 24;
-  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
+  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, seen, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? !!says || told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
     out: all.filter((e) => !e.closest(rolls) && !inside(e)).map((e) => (e.innerText || e.className || e.name || '').slice(0, 24)), scrolls: Math.max(root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth) };
 };
 
@@ -132,7 +142,8 @@ async function looks(open, shot, fails) {
       const v = await page.evaluate(LOOK);
       await shot(page, 'configure-action-' + (name + '-' + what).replace(/[^\w]+/g, '-'));
       first = first || v.size;
-      if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
+      const costs = !v.seen || (v.seen[0] && COST[lang || 'en'].every((k) => v.seen.includes(k)));   // Mana Cost and Cooldown, by name
+      if (!costs || v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
     };
     await look('an empty slot');
     await page.click(pick('gash')); await look('an ability with runes');
@@ -170,20 +181,20 @@ const strip = scene('AC-2', () => L.kits(), async (page, s, must) => {
   must((await lines(page)).length === 1, 'the first slot\'s change is gone', await lines(page));
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s);
-  must(b.length === 1 && b[0][0].conditions.length === 1 && b[0][1].conditions.length === 2 && !await page.locator(WIN).count(), 'one Save does not send both and close', [b.length, b[0] && b[0].slice(0, 2)]);
+  must(b.length === 1 && b[0][0].conditions.length === 1 && b[0][1].conditions.length === 3 && !await page.locator(WIN).count(), 'one Save does not send both and close', [b.length, b[0] && b[0].slice(0, 2)]);
   /* the whole bar goes with it, unharmed */
   must(b.length === 1 && b[0].filter(Boolean).map((w) => w.action.id).join() === 'rend,red_harvest,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice', 'the saved bar', b[0] && b[0].filter(Boolean).map((w) => w.action.id));
 });
 
-/* T165: with Mend's slot open, food took Mend's place, and the strip had moved on to Food */
+/* T165: with an ability's slot open (Mend's then, Red Harvest's since 2026-12-23), food took its place, and the strip had moved on to Food */
 const adds = scene('AC-2', () => (e) => { L.kits()(e); e.inventory.cooked_shrimp = 40; }, async (page, s, must) => {
   const lit = () => page.evaluate(() => [...document.querySelectorAll('.cfa-slot.is-on')].map((e) => e.getAttribute('data-slot') + ':' + e.getAttribute('data-grp') + ':' + e.getAttribute('aria-label')).join());
   const say = () => one(page, C + '.cfa-say'), take = async (tab, id) => { await press(page, x('tab', '[data-tab="' + tab + '"]')); await press(page, pick(id)); };
   await press(page, slot(1)); await press(page, x('tab', '[data-tab="food"]'));
-  must(await lit() === '1:support_healing:Mend, Priority 2', 'a look at another list leaves the slot', await lit());
+  must(await lit() === '1:attack:Red Harvest, Priority 2', 'a look at another list leaves the slot', await lit());
   await press(page, pick('cooked_trout'));
   must(await lit() === '2:food:Cooked Trout, Priority 1' && !(await say()), 'food the bar holds does not open its own slot, or changes something', [await lit(), await say()]);
-  await take('spells', 'mend'); await take('food', 'cooked_shrimp');
+  await take('spells', 'red_harvest'); await take('food', 'cooked_shrimp');
   must(await lit() === '6:food:Cooked Shrimp, Priority 5' && await say() === 'Unsaved Changes' && (await lines(page)).length === 1, 'food picked from an ability\'s slot does not take a free one, with its own condition', [await lit(), await lines(page)]);
   must((await facts(page)).name === 'Cooked Shrimp', 'the list moved under the pointer: the facts are another row\'s', await facts(page));
   /* food for food is the slot's own change */
@@ -193,7 +204,7 @@ const adds = scene('AC-2', () => (e) => { L.kits()(e); e.inventory.cooked_shrimp
   must(await lit() === '7:attack:Gash, Priority 3', 'an ability picked from a food\'s slot does not take a free one', await lit());
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s);
-  must(b.length === 1 && b[0].map((w) => (w ? w.action.id : '')).join().replace(/,+$/, '') === 'rend,mend,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice,cooked_shrimp,gash', 'the saved bar lost an action', b[0] && b[0].map((w) => w && w.action.id));
+  must(b.length === 1 && b[0].map((w) => (w ? w.action.id : '')).join().replace(/,+$/, '') === 'rend,red_harvest,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice,cooked_shrimp,gash', 'the saved bar lost an action', b[0] && b[0].map((w) => w && w.action.id));
 }, LOW[1]);
 
 const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
@@ -327,6 +338,72 @@ const moves = scene('AC-8', () => L.kits(), async (page, s, must) => {
   must(bars(s).length === 1 && bars(s)[0][2].action.id === 'salted_trout' && bars(s)[0][3].action.id === 'cooked_trout', 'the order sent', bars(s).map((b) => b.map((w) => w && w.action.id)));
 });
 
+/* the bar as `ids` in slot order, null an empty slot */
+const slotOfId = (id) => (id ? { action: { type: CONSUMABLES[id] ? 'consume' : 'ability', id }, conditions: [], join: 'and', usable: true } : null);
+const barred = (ids, base = L.kits) => () => (e) => { base()(e); e.hunt_settings.slots = Array.from({ length: 20 }, (_, i) => slotOfId(ids[i])); };
+const idsOf = (bar) => (bar || []).map((w) => (w ? w.action.id : '-')).join(' ').replace(/( -)+$/, '');
+const plus = (n) => C + '.cfa-grp:nth-of-type(' + n + ') .is-plus, ' + C + '.cfa-grp:nth-of-type(' + n + ') .is-empty';
+const MIXED = ['rend', 'cooked_shrimp', 'challenge', 'greater_mend'];
+const later = scene('AC-17', barred(MIXED), async (page, s, must) => {
+  await press(page, slot(0));
+  must(await one(page, C + '.cfa-prio > span') === 'Priority 1 / 3', 'the priority reads', await one(page, C + '.cfa-prio > span'));
+  await press(page, x('move', '[data-focus="later"]')); await press(page, x('move', '[data-focus="later"]'));
+  must(await one(page, C + '.cfa-prio b') === '3' && await page.isDisabled(x('move', '[data-focus="later"]')), 'an Offense ability cannot go under the Support ones', await one(page, C + '.cfa-prio > span'));
+  await press(page, foot('save')); await settle(page, 400);
+  must(bars(s).length === 1 && idsOf(bars(s)[0]) === 'challenge cooked_shrimp greater_mend rend', 'the order sent', bars(s).map(idsOf));
+});
+const added = scene('AC-17', barred([null, 'cooked_shrimp', 'challenge', 'greater_mend']), async (page, s, must) => {
+  await press(page, plus(1)); await press(page, pick('rend'));
+  must(await one(page, C + '.cfa-prio b') === '3', 'a new Offense ability is not under the Support ones', await one(page, C + '.cfa-prio > span'));
+  await press(page, foot('save')); await settle(page, 400);
+  must(bars(s).length === 1 && idsOf(bars(s)[0]) === '- cooked_shrimp challenge greater_mend rend', 'the bar sent', bars(s).map(idsOf));
+});
+const FULL = ['cooked_shrimp', null, ...Array(16).fill('salted_shrimp'), 'challenge', 'greater_mend'];
+const gap = scene('AC-17', barred(FULL), async (page, s, must) => {
+  await press(page, plus(1)); await press(page, pick('rend'));
+  must(await one(page, C + '.cfa-prio b') === '3' && (await facts(page)).name === 'Rend', 'in the one gap before them a new ability is not last', [await one(page, C + '.cfa-prio > span'), await facts(page)]);
+  await press(page, foot('save')); await settle(page, 400);
+  must(bars(s).length === 1 && idsOf(bars(s)[0]) === ['cooked_shrimp', 'challenge', ...Array(16).fill('salted_shrimp'), 'greater_mend', 'rend'].join(' '), 'the bar sent', bars(s).map(idsOf));
+});
+const again = scene('AC-17', barred(MIXED), async (page, s, must) => {
+  await press(page, slot(0)); await press(page, foot('clear')); await press(page, pick('gash'));
+  must(await one(page, C + '.cfa-prio b') === '1', 'a pick after Clear Slot loses the slot\'s priority', await one(page, C + '.cfa-prio > span'));
+});
+
+/* the Action Bar with no window over it, and a drag as the browser sends one: `to` a slot, or 'l' / 'r' for the first empty cell of that group */
+const dropped = async (open, shot, fails) => {
+  const r = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: barred(MIXED, L.kitsInHunt)(), before: (page) => page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+  L.serve(r.s);
+  const { page, s } = r, must = (ok, why, got) => { if (!ok) fails.push('AC-18 ' + why + ': ' + JSON.stringify(got)); };
+  if (!await wait(page, () => document.querySelectorAll('.hi-rows .hb-slot:not(.is-empty)').length === 3)) { fails.push('AC-18 the Action Bar did not mount'); await r.ctx.close(); return; }
+  s.calls.length = 0;
+  const drag = async (from, to) => {
+    await page.evaluate(([f, q]) => {
+      const dt = new DataTransfer(), a = document.querySelector('.hi-rows .hb-slot[data-slot="' + f + '"]:not(.is-empty)'), b = document.querySelector(q);
+      const send = (e, type) => e.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      send(a, 'dragstart'); send(b, 'dragover'); send(b, 'drop'); send(a, 'dragend');
+    }, [from, Number.isInteger(to) ? '.hi-rows .hb-slot[data-slot="' + to + '"]:not(.is-empty)' : '.hi-gp.is-' + to + ' .hb-slot.is-empty']);
+    await settle(page, 200);
+  };
+  const menu = () => page.evaluate(() => { const m = document.querySelector('.hi-bar .hb-drop'); return m.classList.contains('is-on') ? [...m.children].map((e) => e.textContent + (e.disabled ? ' off' : '')).join('|') : null; });
+  const last = async (n, want, why) => { await settle(page, 400); must(bars(s).length === n && idsOf(bars(s)[n - 1]) === want, why, bars(s).map(idsOf)); };
+  await drag(0, 3);
+  must(await menu() === 'Rend|Swap with Greater Mend|Set Priority to 3|Cancel', 'a drop across the groups asks', await menu());
+  must(await page.evaluate(() => [...document.querySelectorAll('.hi-bar .hb-drop button')].every((b) => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().right <= b.getBoundingClientRect().right - 4; })), 'a name runs out of the drop menu', true);
+  await shot(page, 'action-bar-drop-across');
+  if (await menu()) await page.click('.hb-drop [data-x="insert"]');
+  await last(1, 'challenge cooked_shrimp greater_mend rend', 'Set Priority to 3 sent');
+  await drag(0, 2);
+  if (await menu()) await page.click('.hb-drop [data-x="swap"]');
+  await last(2, 'greater_mend cooked_shrimp challenge rend', 'Swap sent');
+  await drag(0, 'l');
+  must(await menu() === null, 'a drop on an empty cell asks', await menu());
+  await last(3, 'challenge cooked_shrimp rend greater_mend', 'a Support ability dropped on an empty Offense cell sent');
+  await drag(2, 'r');
+  await last(4, 'challenge cooked_shrimp greater_mend rend', 'an Offense ability dropped on an empty Support cell sent');
+  await close(r, fails, 'AC-18');
+};
+
 const TILE = '.hs-win[data-hs-win="hunt-prep"] .ld-cell[data-tip="slot.0"]';
 const hosted = scene('AC-9', () => L.kits(), async (page, s, must, shot) => {
   const P = '.hs-win[data-hs-win="hunt-prep"]';
@@ -353,14 +430,14 @@ const hostedLow = scene('AC-9', () => withRunes(L.kitsInHunt()), async (page, s,
 const refused = scene('AC-10', () => L.kits(), async (page, s, must) => {
   await press(page, slot(1)); await press(page, x('add')); await press(page, x('slot', '.is-plus')); await press(page, x('tab', '[data-tab="food"]'));
   const fine = s.answer.hr_action_set_options;
-  s.answer.hr_action_set_options = () => ({ ok: false, error: 'bad_condition', slot: 1, condition: 1 });
+  s.answer.hr_action_set_options = () => ({ ok: false, error: 'bad_condition', slot: 1, condition: 2 });
   const out = await page.evaluate(() => { document.querySelector('.cfa-foot [data-x="save"]').click(); return [...document.querySelectorAll('.cfa button, .cfa select, .cfa input')].filter((e) => !e.disabled).map((e) => e.className); });
   must(!out.length, 'while a save is out these still work', out.slice(0, 6));
   await settle(page, 500);
   const say = await one(page, C + '.cfa-say'), lit = await page.evaluate(() => document.querySelector('.cfa-slot.is-on')?.getAttribute('data-slot') + ' ' + document.querySelector('.cfa-name b').textContent);
-  must(lit === '1 Mend', 'the refused slot is not the one open', lit);
+  must(lit === '1 Red Harvest', 'the refused slot is not the one open', lit);
   must(!!say && !/_/.test(say) && await page.evaluate(() => document.querySelector('.cfa-say').classList.contains('is-bad')), 'a refusal says', say);
-  must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '1', 'the refused condition is not marked', await lines(page));
+  must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '2', 'the refused condition is not marked', await lines(page));
   must((await lines(page)).length === 3, 'the refusal drops the change', await lines(page));
   s.answer.hr_action_set_options = fine;
   await press(page, foot('save')); await settle(page, 500);
@@ -440,14 +517,14 @@ const settles = scene('AC-14', () => L.kits(), async (page, s, must) => {
   await press(page, foot('cancel')); await settle(page);
   must(!await stands() && !bars(s).length, 'Discard leaves it open or sends', [await stands(), bars(s).length]);
   await again(); await press(page, slot(1));
-  must((await lines(page)).length === 1 && !(await say()), 'a discarded change is still there', [await lines(page), await say()]);
+  must((await lines(page)).length === 2 && !(await say()), 'a discarded change is still there', [await lines(page), await say()]);
   /* the server's bar moves under the window: Rend gets a condition elsewhere */
   await press(page, x('add'));
   s.env.hunt_settings.slots[0].conditions = [{ metric: 'self_mana_pct', op: 'gte', value: 40 }];
   await pushEnvelope(page, s);
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s)[0] || [];
-  must(bars(s).length === 1 && b[1].conditions.length === 2 && b[0].conditions.length === 1, 'a save undoes what the server changed meanwhile', b.slice(0, 2));
+  must(bars(s).length === 1 && b[1].conditions.length === 3 && b[0].conditions.length === 1, 'a save undoes what the server changed meanwhile', b.slice(0, 2));
 });
 
 /* the shell measures the window again every second or two (window-fit.js), and whatever is scrolled in it stays where it stands */
@@ -493,7 +570,7 @@ const lessons = [...LOW, SIZES[0]].map((size) => scene('AC-15', () => withRunes(
 }, size));
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
-const RULES = [['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
+const RULES = [['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('AC-1')) await looks(open, shot, fails);
@@ -506,7 +583,8 @@ const MUTANTS = [
   ['AC-1 the conditions take the room of the foot', 'src/styles/iron-action.css', '.cfa-list { flex: 1; min-height: 0;', '.cfa-list { flex: none; height: 330px;'],
   ['AC-1 Leave Hunt stands beside five tiers', 'src/styles/iron-action.css', '.cfa-out { display: flex;', '.cfa-out { width: 420px; display: flex;'],
   ['AC-1 the window grows with what it shows', 'src/styles/iron-action.css', '[data-hs-win="configure-action"] { height: 552px; }', '[data-hs-win="configure-action"] { height: auto; }'],
-  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 400px) {', '@container cfa (max-height: 40px) {'],
+  ['AC-1 the mana and the cooldown stand below the other facts', 'src/shell/windows/action-iron/facts.js', "  return (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',", "  return row('configure.targets', targetsOf(r)) + effectRows(k) + statusRows(r, k.version) + (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',"],
+  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 450px) {', '@container cfa (max-height: 40px) {'],
   ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
   ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],
   ['AC-1 five parts share the line by the old widths', 'src/styles/iron-action.css', '.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px);', '.is-five > .cfa-sel { flex: 1 1 84px;'],
@@ -537,6 +615,11 @@ const MUTANTS = [
   ['AC-10 a refusal marks nothing', DIR + 'page.js', 'Number.isInteger(s.error.condition) ? s.error.condition : null', 'null'],
   ['AC-10 the controls work while a save is out', DIR + 'page.js', "prop(b, 'disabled', off || b.hasAttribute('data-off'))", "prop(b, 'disabled', b.hasAttribute('data-off'))"],
   ['AC-11 the new page is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc)', 'on: () => true'],
+  ['AC-17 Use Later stops at its own group', DIR + 'strip.js', "const line = kind === 'food'", "const line = picked && kind === 'spells' ? groups.find((g) => g.at.includes(s.open)).at : kind === 'food'"],
+  ['AC-17 a gap before the others is not closed', DIR + 'page.js', "{ goUnder(cs, v, s, { type:", "{ void ({ type:"],
+  ['AC-17 Clear Slot forgets the priority', DIR + 'page.js', '    v.kept = s.open;\n', ''],
+  ['AC-18 a drop stays inside its group', 'src/shell/bar-groups.js', '(to === null || plan.rank.has(to));', '(to === null || plan.groups.some((g) => g.at.includes(from) && g.at.includes(to)));'],
+  ['AC-18 a drop only trades places', 'src/shell/bar-groups.js', 'order.splice(to, 0, order.splice(was, 1)[0]);', '[order[to], order[was]] = [order[was], order[to]];'],
   ['AC-12 the moves say nothing', DIR + 'page.js', "if (kind === 'earlier' || kind === 'later') return", "if (kind === 'never') return"],
   ['AC-12 the warning does not say why', DIR + 'page.js', "if (kind === 'risk') return q.risk ?", "if (kind === 'risk') return false ?"],
   ['AC-8 a new order is not a change', DIR + 'copy.js', 'changed: () => bar.some((w, i) => keyOf(w) !== was[i])', 'changed: () => bar.some((w) => !was.includes(keyOf(w)))'],

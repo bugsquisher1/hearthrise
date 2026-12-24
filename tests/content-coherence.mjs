@@ -47,6 +47,7 @@
 //         the record) or is not a scale ground, an opening move onto a staged or unknown ground, off the band keys, or one that moves
 //         nothing. CC-1 judges every ground's fair pool as it stands today AND once the moves land (an open home keeps a fair pool
 //         after its Traits leave, a staged ground is fair with the Traits that arrive). Red whether live or not
+//   CC-10 every file docs/SYSTEMS_MAP.md names by its path is in the tree: CLAUDE.md section 1 sends whoever adds content there first
 // The contract for roads.js and signatures.js (CC-5, CC-6) is 24-content-pipeline.md section 4.
 // ════════════════════════════════════════════════════════════════════════
 import { existsSync, readFileSync } from 'node:fs';
@@ -89,7 +90,10 @@ export async function real() {
     const rows = [...monstersOn(g)].flatMap((m) => (MONSTERS[m] && MONSTERS[m].drops) || []).concat(g.drops || []);
     return [id, [...new Set(rows.map((r) => ITEMS[r.id] && ITEMS[r.id].slot).filter(Boolean).map(traitSlotOf).filter((x) => x && !Object.prototype.hasOwnProperty.call(TRAIT_LADDER, x)))].sort()];
   }));
+  /* CC-10: the paths the content map names whole (`src/data/x.js`; a pattern with * or <> is not one), and which are in the tree */
+  const mapped = [...new Set(readFileSync(join(ROOT, 'docs', 'SYSTEMS_MAP.md'), 'utf8').match(/\b(?:src|tests|tools|docs|supabase)\/[\w./-]+\.(?:js|mjs|json|css|sql|md)\b/g) || [])];
   return {
+    mapped, inTree: mapped.filter((p) => existsSync(join(ROOT, p))),
     dropSlots, roll: plain(GEAR_STEPS.traitRoll || {}),
     /* the cape and jewelry slots, whose plain pieces no ground drops: a Trait there rolls where the ground's item Level reaches a rung of the slot's
        ladder (owner, 2026-12-23; src/data/slot-ladders.js TRAIT_LADDER) */
@@ -222,6 +226,9 @@ export function problems(d) {
     if (s.move !== undefined && !has(d.moves, s.move) && !Object.values(d.takes || {}).includes(s.move)) reds.push(at + 'move ' + s.move + ' is not a live move');
     if (s.family !== undefined && !has(d.families, s.family)) reds.push(at + 'rune family ' + s.family + ' is not a family');
   }
+  /* CC-10 (a map that names nothing is one this stopped reading) */
+  if (d.mapped.length < 20) reds.push('CC-10 docs/SYSTEMS_MAP.md names only ' + d.mapped.length + ' files');
+  for (const p of d.mapped) if (!has(d.inTree, p)) reds.push('CC-10 docs/SYSTEMS_MAP.md names ' + p + ', which does not exist');
   return { reds, warns };
 }
 
@@ -242,7 +249,7 @@ export const MUTANTS = [
   ['CC-1 two drop homes', (d) => { const r = d.danger[first(d)]; r.ladderTier = 3; r.named = 'catacomb'; }],
   ['CC-1 no Trait pool at all', (d) => { delete d.danger[first(d)].traits; }],
   ['CC-1 an empty pool', (d) => { d.danger[first(d)].traits = []; }],
-  ['CC-1 a pool only on slots the ground never drops', (d) => { d.dropSlots.hasks_ford = ['cape']; }],
+  ['CC-1 a pool only on slots the ground never drops', (d) => { d.dropSlots.hasks_ford = ['cape']; d.rungs.hasks_ford = []; }],   // (the rungs too: the Ford's ring and necklace roll on the ladder)
   ['CC-1 a pool of one seat', (d) => { for (const id of d.danger.hasks_ford.traits) d.traits[id].best.seat = 'tank'; }],
   /* lane/scale-early-grounds: a ground under rank 1's entry Level holds no pool */
   /* (lane loot-choices, 2026-12-12: every open ground rolls rank 1 from Level 1, gear-steps.js rankFrom, so no real ground rolls none; the
@@ -263,7 +270,8 @@ export const MUTANTS = [
   ['CC-5 live Roads, a weapon type short one', (d) => { sample(d, true); d.talents.roads.splice(0, 1); }],
   ['CC-5 live Roads, a new weapon type with none', (d) => { sample(d, true); d.weaponTypes.push('spear'); }],
   ['CC-5 live Signatures, a move with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.moves[0]]; }],
-  ['CC-5 live Signatures, a move its only Signature stopped listening to', (d) => { for (const s of Object.values(d.signatures.rows)) if (s.reacts) s.reacts = s.reacts.filter((r) => r.of !== 'clear_spring'); }],
+  /* (Clear Spring is a recovery too, so Ferry Pennies counts for it, `takes` mend: the plant leaves it the Brewer's Apron alone, then stops that) */
+  ['CC-5 live Signatures, a move its only Signature stopped listening to', (d) => { delete d.takes.clear_spring; for (const s of Object.values(d.signatures.rows)) if (s.reacts) s.reacts = s.reacts.filter((r) => r.of !== 'clear_spring'); }],
   ['CC-5 live Signatures, a rune family with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.families[0]]; }],
   ['CC-6 a Signature homed nowhere', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'monster', id: 'nobody' }; }],
   ['CC-6 a Signature with a made-up home kind', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'shop', id: 'x' }; }],
@@ -280,6 +288,7 @@ export const MUTANTS = [
   ['CC-9 an opening move onto a staged ground', (d) => { const sg = Object.keys(d.opening)[0]; d.opening[sg] = { [d.staged.find((g) => d.danger[g] && g !== sg)]: { refKillsHead: 999 } }; }],
   ['CC-9 an opening move off the band numbers', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0]; d.opening[sg][og] = { gearLevel: 1 }; }],
   ['CC-9 an opening move that moves nothing', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0], k = Object.keys(d.opening[sg][og])[0]; d.opening[sg][og][k] = d.danger[og][k]; }],
+  ['CC-10 the map names a file that is gone', (d) => { d.mapped.push('src/data/gone.js'); }],
 ];
 
 if (isMain(import.meta.url)) {
@@ -290,7 +299,7 @@ if (isMain(import.meta.url)) {
     let missed = 0;
     for (const [name, plant] of MUTANTS) {
       const c = structuredClone(d); plant(c);
-      const tag = name.slice(0, 4), caught = problems(c).reds.some((x) => x.startsWith(tag));
+      const tag = name.split(' ')[0] + ' ', caught = problems(c).reds.some((x) => x.startsWith(tag));
       console.log((caught ? '✓ caught ' : '✗ MISSED ') + name);
       if (!caught) missed++;
     }

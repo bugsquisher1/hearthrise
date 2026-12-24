@@ -54,7 +54,7 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { frameOf, mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js';
+import { frameOf, mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js'; import { mountStreamer, shownEmail } from '../render/streamer.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
@@ -114,7 +114,7 @@ function startApp(win, site) {
      would be a new spelling, tests/breakpoint-guard.mjs). */
   doc.documentElement.classList.toggle('is-touch', win.matchMedia('(hover: none) and (pointer: coarse)').matches);
   /* The screen's devicePixelRatio as --dpr, so every frame and icon draws whole device px at 125 % and 150 % too (tokens.css). */
-  mountDevicePx(win); mountUiSkin(win);   // and the new interface's switch (../render/ui-skin.js): the team's word, this device's pick, never drawn on a phone
+  mountStreamer(win); mountDevicePx(win); mountUiSkin(win);   // and the new interface's switch (../render/ui-skin.js): the team's word, this device's pick, never drawn on a phone
   const fresh = mountNewVersion(win);
   /* THE TEAM'S NOTICE (status.json, ./site-notice.js): a planned update's time above the app, and the words for a server that is down */
   mountSiteNotice(win, site);
@@ -324,7 +324,7 @@ function startApp(win, site) {
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
     watchers = [{ destroy: offLine }, G.mountPicturesBack(doc), mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
-      G.mountOfferWatch(account, alerts), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
+      G.mountOfferWatch(account, alerts), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account), G.mountNoticeWatch(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
     /* arrived by a friend's link: one ask once signed in (GR-72), from the game half (friend-link.js is one of its modules: the Friends
@@ -366,7 +366,7 @@ function startApp(win, site) {
     openWhy = null;
     roster = read;
     rosterSlots = roster.filter((r) => r.exists).map((r) => r.slot);
-    /* funnel: an account that got this far and has no hero yet is a new sign-up (telemetry only; the form has no account id to send under) */
+    /* funnel: no hero yet is a new sign-up (telemetry; the form has no account id to send under) */
     if (!unsure && roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
     if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;   // a hero to name: the list (R-24)
     if (!unsure && !was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
@@ -375,7 +375,7 @@ function startApp(win, site) {
     const now = unsure ? a.lastRoster() : null;
     if (now && !now.some((r) => r.unknown)) { await drawCharacters(now, Object.assign({}, ask, { was: null })); return; }
     if (unsure) waiting = ask;
-    const shown = { roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
+    const shown = { roster, open: new Set(a.characters().map((c) => c.slot)), email: shownEmail(auth.email()) || 'you',
       stated: a.statedLimit(), limit: a.limit(), note: note || '', failed: openWhy === 'error' ? G.askWords('open') : '' };
     const d = door();
     if (d) {
@@ -555,7 +555,7 @@ function startApp(win, site) {
 
   /* A HIDDEN PAGE ASKS NOTHING (AccountSession.setPageHidden): the hunts run on the server; shown again, one catch-up. */
   doc.addEventListener('visibilitychange', () => { if (account) account.setPageHidden(doc.hidden); });
-  /* A hidden phone tab may never run again and a closed one goes now: what "While you were away" reads and any residue still waiting are written on the way out (alerts.js leaving). */
+  /* A phone's hidden tab may never run again, a closed one goes now: what "While you were away" reads and any residue still in its debounce are written on the way out (alerts.js leaving). */
   doc.addEventListener('visibilitychange', () => { if (alerts && doc.hidden) alerts.leaving({ hidden: true }); });
   /* ...and shown again, the return is judged on each hero's next read, the viewed one's too (alerts.js shown) */
   doc.addEventListener('visibilitychange', () => { if (alerts && !doc.hidden) alerts.shown(); });

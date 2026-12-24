@@ -112,6 +112,9 @@
 //   LV-45 NOBODY DEAD IS LEFT STANDING AFTER A DRY SPELL (Tyler 2026-12-18, live v0.3.20: "a duplicate body staying there"): a four whose
 //         answers stop until the prediction is out of seeds, then start again from a start point a mate's save made that instant. Every
 //         monster drawn standing is one the prediction's world holds alive, within a second of the restart and to the run's end.
+//   LV-64 A WATCHED DEATH STAYS WHERE IT PLAYED: the envelope that ends the hunt stops the prediction and leaves the clock a hair behind
+//         real time while the fall is on screen (set back to the server's pace, the picture jumped 19 s into the past); the next hunt opens
+//         at the server's pace, before its start point.
 //   LV-4  THE PAGE (headless Chrome, the real client, the same server answers): the hunt
 //         draws, no page error, and the frame loop holds budget against the frozen sim
 //         (prototypes/hunt-sim) measured the same way.
@@ -672,8 +675,10 @@ async function nodeRules(M) {
     // 88 s SINCE THE SPELL RULE (set/v0.2.144, staging run 44870672285): the fights run longer, and from 108 to 160 s the join forgot
     // nothing. Scanned 64-160 s: the join forgets a unit at 64-106 s, settled under the 2,350 budget at 76 (2,284), 88 (2,001), 94-100
     // (2,345) and 106 (2,235); 88 s has the widest margin (a window 4 tiles off, 1 unit forgotten).
+    // 177.5 s SINCE THE NEW ABILITIES (v0.3.44): the join forgot nothing at 36-160 s. Scanned every 2.5 s to 240 s: 175-180 s is one plateau (a window 5
+    // tiles off, 1 unit forgotten, settled 2,285 ms).
     const delay = M.CFG.SESSION_CONFIG.liveDelayMs, ask = M.CFG.SESSION_CONFIG.liveAskMs, ease = M.CFG.SESSION_CONFIG.liveEaseMs, LAT = 850;
-    for (const [tag, back, quiet] of [['first ask a commit', 88000, 15000], ['first ask a start point', 53000, 0]]) {
+    for (const [tag, back, quiet] of [['first ask a commit', 177500, 15000], ['first ask a start point', 53000, 0]]) {
       const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
       const SW = [LIVE_H.T0 + 30000, LIVE_H.T0 + back];
       const r = { first: null, snapOff: null, liveAt: null, easeEndAt: null, easeTiles: 0, step: 0, speed: 0, speedPlay: 0, unnamed: 0, windowOff: 0, forgot: 0, deadSeen: 0, stood: 0, stoodIds: new Set() };
@@ -1086,7 +1091,7 @@ async function nodeRules(M) {
   }
 
   { // LV-31 ANDY'S OWN PARTY SWITCHED BACK (#65, live v0.2.45: four heroes of one account at Coppercap Warrens, toggled
-    // between). The viewer (the tank) is away 40 s to 70 s; the heroes viewed meanwhile settle and push frames (`unview`).
+    // between). The viewer (the tank) is away 30 s to 60 s; the heroes viewed meanwhile settle and push frames (`unview`).
     // A monster an earlier pose placed alive and the newest snapshot holds dead must not stand once the screen reaches the
     // snapshot (it stood about half a second at its last drawn HP, then fell anew when the catch-up revived the scene).
     const roles = ['tank', 'ranger', 'mage', 'healer'];
@@ -1104,7 +1109,7 @@ async function nodeRules(M) {
         bar: [], partyRoles: roles, leaveTogether: true, lead: i === 0 });
       return mi;
     });
-    const SW = [LIVE_H.T0 + 40000, LIVE_H.T0 + 70000];
+    const SW = [LIVE_H.T0 + 30000, LIVE_H.T0 + 60000];   // (from 40 s the four's v0.3.44 fights left the planted stand-up nothing to show)
     const r = { deadSeen: 0, stood: 0, stoodIds: new Set(), unnamed: 0, frames: 0 };
     const warn = console.warn; console.warn = () => { r.unnamed++; };
     try {
@@ -1350,6 +1355,7 @@ async function nodeRules(M) {
         r.frames(ask.at + 400);
         console.log(`  LV-44 a death: asked ${ask.at - r.hit} ms from its last blow on the canvas, ${end.at - ask.at} ms before its boundary, as ${ask.kind} in ${ask.ms} ms`);
         ok('LV-44', Math.abs(ask.at - r.hit) <= 200, `a death was asked ${ask.at - r.hit} ms from its last blow on the canvas`);
+        ok('LV-44', end.at - ask.at >= 100, `a death was asked ${end.at - ask.at} ms before its boundary, want it at the last blow of the swing it falls in`);
         ok('LV-44', ask.kind === 'end' && ask.ms === askMs, `a death on screen was asked as ${ask.kind} in ${ask.ms} ms (want 'end' in ${askMs})`);
         const c = r.srv.commit(ask.at);
         ok('LV-44', !!c && c.ends.length === 1 && c.ends[0].reason === 'died' && r.srv.inst.settled_to_ms === end.at, `the server's engine at that instant: ${JSON.stringify(c && c.ends)}, settled to ${r.srv.inst.settled_to_ms - end.at} ms of the boundary`);
@@ -1599,6 +1605,35 @@ async function nodeRules(M) {
       ok('LV-44b', saves.length === (near ? 2 : 1) && (!near || saves[1].confirm === 'end'), `(${tag}) one death took the asks ${saves.map((a) => a.confirm).join(', ')}`);
       ok('LV-44b', after.length - saves.length <= 1, `(${tag}) ${after.length - saves.length} asks came in the ${KEEP_MS} ms after the save`);
     }
+  }
+
+  { // LV-64 A WATCHED DEATH STAYS WHERE IT PLAYED: a frail tank dies on screen, its end is asked and answered while the fall still plays
+    const CFGS = M.CFG.SESSION_CONFIG, hunt = 'millrace_sewer', delays = new Set();
+    const FH = await import(pathToFileURL(join(M.base, 'src/session/fall-hold.js')).href + V);
+    const tank = LIVE_H.memberOf(LM, 'lv64', 0, 'tank', 1);
+    Object.assign(tank, { hp: 150, huntId: hunt, huntSession: Object.assign({}, tank.huntSession, { bag: {}, onEmpty: 'end' }) });
+    let diedAt = null, unit = 1, held = 0, fell = false, town = false, session = null;
+    await playLive(M, LM, book, [tank], 260000, ({ s, f, cs }) => {
+      if (town) return;
+      session = cs;
+      const end = cs.live.end && cs.live.end();
+      if (end && diedAt === null) { diedAt = end.at; unit = cs.live.selfUnit(); }
+      if (f.hero && f.hero.under) fell = true;
+      if (cs.read('hunt').ended === true) {
+        if (!FH.fallHoldLeft(cs, 'x', s)) { town = true; return; }
+        held++; delays.add(cs.timeline.delayMs());
+      }
+      FH.noteHuntFrame(cs, s, f.fall);
+    }, { hunt, latencyMs: 400, confirms: true, fps: 30, clears: true,
+      env: (e) => { if (diedAt !== null) { e.hunt.ended = true; e.hunt.end_reason = 'died'; e.hunt.pose = null; e.hunt.hero.unit = unit; e.party = null; } } });
+    ok('LV-64', fell && held > 0 && town, `CONTROL: the frail hero ${fell ? 'fell' : 'never fell'}, the hunt stayed on screen ${held} frames after its end, then town ${town}`);
+    ok('LV-64', delays.size === 1 && delays.has(CFGS.liveDelayMs), `with the fall on screen the picture played ${[...delays].join(', ')} ms behind (want ${CFGS.liveDelayMs}, where it was)`);
+    const at = Date.parse(session.read('now')), next = envFor(at, at, [{ unit: null, name: 'Hero 1', weapon: 'sword' }]);
+    next.version = session.record.version + 1;
+    next.hunt.session_id = next.hunt.session.id = '32808e42-2b63-4790-b8f3-13b68caa3228';
+    ok('LV-64', session._take(next, 'load') && session.read('hunt').ended === false && !session.live.running(), 'CONTROL: the next hunt did not open');
+    ok('LV-64', session.timeline.delayMs() === CFGS.huntPlaybackDelayMs, `the next hunt opens ${session.timeline.delayMs()} ms behind, before its start point (want ${CFGS.huntPlaybackDelayMs})`);
+    session.close();
   }
 
   { // LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: the engine reads no Math function whose last bit the spec leaves
@@ -1981,6 +2016,8 @@ async function nodeRules(M) {
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
     });
     const steps = new Set(), since = new Map();
+    /* (under 34 is where a pull shrinks. Until 6659fdfed9 of 2026-12-23, which made Frost Slam strike, a save fell between the first fall back and the second and
+       read 32; both now land inside one save, which reads 14) */
     /* a restart can only place them again when it comes back in the very save the pack was re-formed in (86 s into this hunt, saved at 90) */
     const back = (opt.unview || opt.pause || [])[1];
     let frames = 0, longest = 0, who = null, most = 0, was = new Set(), reformed = [];
@@ -1997,7 +2034,7 @@ async function nodeRules(M) {
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
     }, { hunt: 'mosslight_glade', fps: 10, ...opt });
-    ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    ok('LV-62', frames > 500 && steps.has(50) && steps.has(14) && reformed.length > 0, `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()}, ${reformed.length} pack(s) re-formed (want 50, then 14, under the 34 a pull shrinks at, and a pack re-formed)`);
     ok('LV-62', !back || reformed.some((at) => at > back && at - back <= 17000), `${tag}, CONTROL: the pack was re-formed at ${reformed.map((at) => at - LIVE_H.T0)} ms, not in the first save after the look came back (${back - LIVE_H.T0})`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
     console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
@@ -2489,7 +2526,7 @@ const MUTANTS = [
   ['a pushed frame asks the engine again (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.hello(), true);', /^LV-26/],
   ['a pushed frame is read again in full (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.load(), true);', /^LV-26/],
   ['the Challenge slot never reads Holding (LV-22, bug #61)', 'src/shell/slot-waits.js', '    holding: !!hero && !!live?.holdsPack?.(hero.unit),', '    holding: false,', /^LV-22/],
-  ['a tank with a monster off it reads as holding (LV-22)', 'src/hunt-view/live-engine.js',
+  ['a tank with a monster off it reads as holding (LV-22)', 'src/hunt-view/pack-hold.js',
     '  return on.length > 0 && on.every((m) => m.target === unit) && challengeable(inst, u).length === 0;', '  return on.length > 0;', /^LV-22/],
   ['a read carries no clock (LV-0)', 'src/session/character-session.js', '      if (Number.isSafeInteger(ms)) this.timeline.ingest({ serverNowMs: ms }, this._now());\n    }\n    const h = this.read', '    }\n    const h = this.read', /^LV-0/],
   ['no stand-in before the first swing (LV-1)', 'src/hunt-view/scene.js', '    if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);', '', /^LV-1/],
@@ -2570,6 +2607,8 @@ const MUTANTS = [
   ['a boss dead and cleared away stands again at the last save\'s HP (LV-43c)', 'src/shell/widgets/boss-bar.js', '.filter((u) => !clearedAway(cs, h, u))', '', /^LV-43c: a dead boss stood/],
   ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', 'return gone ? { hp: 0,', 'return false ? { hp: 0,', /^LV-43b: a room boss killed/],
   ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
+  ['an end sets the clock back under the fall (LV-64)', 'src/session/character-session.js', ' else if (this._viewed) this.liveLink.over();', '', /^LV-64: with the fall/],
+  ['the next hunt keeps the last one\'s live clock (LV-64)', 'src/session/live-link.js', 'off() { this._stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }', 'off() { this._stop(); }', /^LV-64: the next hunt/],
   ['a weapon with nothing to fire is not marked (LV-63)', 'src/shell/widgets/vitals-hub.js', "  cls(sock, 'is-marked', !shot && !!carriedNow(cs));", '', /^LV-63/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],

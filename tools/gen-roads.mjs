@@ -29,7 +29,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1985-javelin-roads-catalogue.generated.sql';
+export const OUT_NAME = '2425-javelin-roads-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each Road's auto-spend is walked at */
 const WALKED = [2, 14, 15, 29, 30, 52, 61, 99, 100, 200, 300, 700, 1000];
@@ -93,6 +93,7 @@ create table if not exists public.hr_talent_config (
   both_every        int not null,
   both_max          int not null,
   new_builds_free   int not null check (new_builds_free >= 0),
+  return_unspent    int not null check (return_unspent >= 0),  -- points a saved build may leave unspent and still be free to go back to
   saved_builds_max  int not null check (saved_builds_max between 1 and 64),
   attributes        text[] not null,
   favored           text[] not null
@@ -126,9 +127,9 @@ delete from public.hr_talent_config;
 delete from public.hr_talent_roads;
 delete from public.hr_talent_disciplines;
 insert into public.hr_talent_config (id, live, half, steps, road_points, hearth_points, hearth_max, favored_level, vow_level, second_road_level, second_vow_level,
-    both_from, both_every, both_max, new_builds_free, saved_builds_max, attributes, favored)
+    both_from, both_every, both_max, new_builds_free, return_unspent, saved_builds_max, attributes, favored)
   values (true, ${R.live}, ${R.half}, ${r.steps}, ${R.roadPoints}, ${R.hearthPoints}, ${R.hearthMax}, ${R.favoredLevel}, ${R.vowLevel}, ${R.secondRoadLevel}, ${R.secondVowLevel},
-    ${R.bothFrom}, ${R.bothEvery}, ${R.bothMax}, ${R.newBuildsFree}, ${R.savedBuildsMax}, ${texts(r.attributes)}, ${texts(r.favored)});
+    ${R.bothFrom}, ${R.bothEvery}, ${R.bothMax}, ${R.newBuildsFree}, ${R.returnUnspent}, ${R.savedBuildsMax}, ${texts(r.attributes)}, ${texts(r.favored)});
 insert into public.hr_talent_roads (id, weapon, ord, c1, c2, picks, hearth, first_offer) values
 ${r.roads.map((x) => `  (${q(x.id)}, ${q(x.weapon)}, ${x.ord}, ${texts(x.c1)}, ${texts(x.c2)}, array[${x.picks.join(', ')}], ${texts(x.hearth)}, ${x.first})`).join(',\n')};
 insert into public.hr_talent_disciplines (role_key, discipline) values

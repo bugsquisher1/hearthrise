@@ -1,6 +1,6 @@
 # Privacy Policy — Hearthrise
 
-**Last updated:** December 22, 2026
+**Last updated:** December 24, 2026
 
 **In effect:** from November 4, 2026, for the open test of Hearthrise on the web. A new date goes here when the Steam release opens.
 
@@ -35,6 +35,10 @@ If you are in the European Economic Area, we are the data controller for the inf
 **Your game.** The server holds your characters and everything they own and have done: names, levels, skills, items, gold, equipment, houses and farms, hunts, your hunt history (each character keeps about its last 20 hunts), and your display settings (such as how big windows are and where panels sit). It also holds your friends and friend requests, the players you have blocked, your chat lines and whispers, your Market listings and sales, and a ledger of every movement of gold and items, which we keep to catch cheating and fix mistakes. The server decides what happens in the game, including while you are away. Your browser keeps only your preferences and what is on the screen.
 
 **What other players can see.** Your character's name, title, level, outfit, worn equipment (with its Traits and Temper), maximum health and mana, and combat skill levels (when someone inspects you), where your character is in the shared world, whether you are online (your friends), the chat lines you post, and your place on the leaderboards. Whispers go only to the player you send them to, but they are stored where our team can technically reach them, and we may read them to look into abuse or cheating.
+
+**What our Discord bot shows.** Nothing about a character by name, until you turn on **Show in Discord** in Settings, under Chat & Social. Once it is on, the bot in our Discord server can show anyone there your character's name, title, level, role, skills, outfit, worn equipment, deepest hunt and place on the leaderboards. It also posts big moments with the character's name: very rare finds and where they dropped, boss kills, depth records and level milestones. It never shows your email address or account ID. You can turn it off again at any time. A message already posted stays in Discord.
+
+**Linking your Discord account.** This is optional. If you link one, we store its Discord ID with your account and use it only to give you roles in our server. The roles show what your characters have done: the Level they reached, bosses beaten, a Signature found, or a record held. Anyone in the server can see them, even with **Show in Discord** off. Other players in the game do not see the link. Unlink it in the same place, or with /unlink in Discord.
 
 **Your network address, in scrambled form.** Hearthrise limits how many heroes can play at once, per account and per network. To count that, the server keeps a salted SHA-256 hash of your IP address (of the network prefix, for IPv6), never the address itself. One value is kept for your account and one for each hero, and a new one replaces the old when you connect from somewhere else. The same value is used to keep trades between two accounts on one network out of the Market's price history. Before you sign in, the server also uses a scrambled form of your network address, briefly, to slow down automated abuse.
 
@@ -94,7 +98,7 @@ These services work for us. Supabase, PostHog, Sentry and GitHub Pages each see 
 * **PostHog** (United States) receives analytics events and session recordings.
 * **Sentry** (United States) receives error reports.
 * **GitHub Pages** serves the game's files to your browser.
-* **Discord** receives problem reports (in a channel for our team). Our community server is also on Discord, under Discord's own policies.
+* **Discord** receives problem reports (in a channel for our team). Our community server is also on Discord, under Discord's own policies. Our bot there shows the characters and big moments of players who turned that on (section 2), and gives roles to accounts that were linked.
 
 We may share information if the law requires it, or to protect the safety of players or the public.
 
@@ -114,6 +118,7 @@ Our providers may process information in the United States and other countries. 
 * **A log of requests the server refused:** 180 days.
 * **Problem reports:** as long as needed to fix the problem.
 * **Session recordings:** deleted after 30 days.
+* **Discord link:** until you unlink it or delete the account. If the bot still has roles to take off, the Discord ID is kept until that is done, 30 days at most.
 * **Error reports and analytics events:** kept by Sentry and PostHog under the limits we set with them.
 * **Your network address in scrambled form:** as long as your account exists.
 * **Sign-up attempts:** 90 days.

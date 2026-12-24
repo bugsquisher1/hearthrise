@@ -7,7 +7,7 @@
 //     [--shard=K/N]  every Nth mutant from the Kth (smoke.yml's in-page-41..43); [--only <fragment>]  the mutants whose name holds it
 //   node tests/client-boot.mjs --selftest  the sweep itself: a thrown or hung arm is HARNESS and never ends the sweep (no browser)
 //
-// mutant-anchors: src/app/sign-in.js src/app/legal-reader.js src/styles/app.css src/data/outfits.js src/platform/load-shell.js play.html src/app/boot.js src/app/character-list.js src/app/world-pane.js src/net/auth.js src/world/world-boot.js src/world/view-sheets.js src/world/atlas.js src/world/render/canvas-backend.js src/world/prewarm.js src/render/images.js index.html src/app/closed-notice.js src/session/account-session.js src/app/auth-backdrop.js
+// mutant-anchors: src/app/sign-in.js src/app/hero-create.js src/app/legal-reader.js src/styles/app.css src/data/outfits.js src/platform/load-shell.js play.html src/app/boot.js src/app/character-list.js src/app/world-pane.js src/net/auth.js src/world/world-boot.js src/world/view-sheets.js src/world/atlas.js src/world/render/canvas-backend.js src/world/prewarm.js src/render/images.js index.html src/app/closed-notice.js src/session/account-session.js src/app/auth-backdrop.js
 //
 // THE PURE HALF RUNS IN NODE (lane/c-rules-in-node 2026-11-20, architecture audit item 8): tests/client-boot-pure.mjs proves the logic
 // half of B-7, B-11, B-17 and B-20 (the slot offer, the admission read, the keepalive put, the legal pages) and holds the 8 mutants
@@ -136,6 +136,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, UID, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
 import { SHEET_HOLD_MS } from '../src/world/view-sheets.js';
+import { seasonAt } from '../src/world/town-season.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
@@ -576,7 +577,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         return c.events && c.events.frame && c.status ? 'ok' : 'topic ' + t + ' has no frame handler or status callback'; }, UID);
       if (pushed !== 'ok') fails.push('B-3 ' + pushed);
       await page.waitForTimeout(300);
-      const got = [...sheets].sort().join(), want = TOWN_SHEETS.sets.join();
+      const now = seasonAt(Date.now());   // the season's one small sheet comes behind the first view, in its dates only
+      const got = [...sheets].filter((s) => !(now && s === now.set)).sort().join(), want = TOWN_SHEETS.sets.join();
       if (got !== want || TOWN_SHEETS.sets.length >= TOWN_SHEETS.all.length) fails.push('B-3 in the Common the World downloaded the sheets ' + got + ' (it draws from ' + want + ' of ' + TOWN_SHEETS.all.length + ')');
       const twice = [...asks].filter(([, n]) => n > 1).map(([s, n]) => s + ' x' + n);
       if (twice.length) fails.push('B-14 a sheet asked for before Play was fetched again by the World: ' + twice.join(', '));
@@ -585,8 +587,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (again.length) fails.push('B-14 a sheet the prewarm loaded was loaded again by the World (an image per load, not the held one): ' + again.join(', '));
       /* B-4 SIGN OUT STAYS WHERE IT WAS PRESSED (Andy 2026-11-06: "sometimes I sign out and it brings me to my character list"): on a
          desktop the strip's tools rode behind the hero tabs, so a tab arriving or a hero's status changing slid Characters under a
-         pointer aimed at Sign out. They stand against the icon row the strip keeps clear of (its padding), at one tab and at two, on
-         a 1920 px screen (at 1280 the icon row leaves the strip no room to slide in). Sign out and Character list are the Menu's now
+         pointer aimed at Sign Out. They stand against the icon row the strip keeps clear of (its padding), at one tab and at two, on
+         a 1920 px screen (at 1280 the icon row leaves the strip no room to slide in). Sign Out and Character list are the Menu's now
          (8b.4, lane/ux-first-screen-2), so the strip's one press, All characters, is the one measured. */
       const toolsAt = async () => {
         await wait(page, () => document.querySelector('.hs-launchers') && document.querySelector('nav.char-strip').style.paddingRight);
@@ -601,7 +603,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       };
       const oneTab = await toolsAt();
       if (oneTab !== 'against the icon row') fails.push('B-4 with one hero tab, ' + oneTab + ': the tools ride the tabs, and a press aimed at one lands on another when a tab grows');
-      if (await page.$('nav.char-strip [data-app="sign-out"], nav.char-strip [data-app="characters"]')) fails.push('B-4 Sign out or Character list stands in the strip again, beside the hero tabs (8b.4: the Menu\'s)');
+      if (await page.$('nav.char-strip [data-app="sign-out"], nav.char-strip [data-app="characters"]')) fails.push('B-4 Sign Out or Character list stands in the strip again, beside the hero tabs (8b.4: the Menu\'s)');
       await pressAccount(page, 'characters');
       if (!(await wait(page, () => document.querySelector('[data-app="play"][data-slot="1"]')))) fails.push('B-4 no way back to the characters screen');
       else {
@@ -646,7 +648,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       page.off('request', onAsk);
       const shown = asked.filter((a) => a.n === 'hr-accrue' || a.n === 'hr_chat_recent').map((a) => a.n);
       const later = asked.filter((a) => a.late).map((a) => a.n);
-      if (shown.length) fails.push('B-5 a Sign out press showed the next hero on its way out: ' + shown.join(', '));
+      if (shown.length) fails.push('B-5 a Sign Out press showed the next hero on its way out: ' + shown.join(', '));
       if (later.length) fails.push('B-5 after the sign-in screen the page still asked the server ' + later.join(', '));
       const left = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]
         .filter((k) => k === 'hr-auth' || k.startsWith('hr-auth-') || k.startsWith('sb-') || k === 'hr-tab-id' || k === 'hr-open' || k === 'hearthrise:supabaseSession'));
@@ -1423,7 +1425,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await ctx.close();
     }
 
-    { // B-9 one hero, two owned slots: name + level, Create hero (name + colours), both after a reload
+    { // B-9 one hero, two owned slots: name + level, Create Hero (name + colours), both after a reload
       const o = { heroes: { 0: 'Tester' }, created: [], asked: [] };
       const { ctx, page, errors } = await fresh(o);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
@@ -1449,7 +1451,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         step.destroy(); card.remove();
         return { lit, ways, said, before, sent, mark };
       });
-      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Choose a starting weapon first.' || pick.sent.join() !== 'club' || pick.mark !== 'Recommended')
+      if (pick.lit !== 0 || pick.ways !== 9 || pick.before !== 0 || pick.said !== 'Choose a starting weapon first.' || pick.sent.join() !== 'club' || pick.mark !== 'Recommended')
         fails.push('B-9 the first hero\'s pick reads ' + JSON.stringify(pick));
       /* THE PRESS MOVES ON (friends' panel 2026-11-01): off with its words while the server is out; a lost answer's retry keeps its key; once made, no press asks again. */
       const press = await page.evaluate(async () => {
@@ -1516,7 +1518,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await page.reload({ waitUntil: 'load' });
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]') && document.querySelector('[data-app="create"][data-slot="1"]'));
       const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.char-row')).map((li) => li.textContent.replace(/\s+/g, ' ').trim()));
-      if (rows.length !== 2 || !/^Tester Level 10 ?Play$/.test(rows[0]) || !/Name hero$/.test(rows[1]) || !(await page.$('[data-app="create"][data-slot="1"]')))
+      if (rows.length !== 2 || !/^Tester Level 10 ?Play$/.test(rows[0]) || !/Name Hero$/.test(rows[1]) || !(await page.$('[data-app="create"][data-slot="1"]')))
         fails.push('B-9 one hero and an unnamed one list as ' + JSON.stringify(rows));
       else {
         await page.click('[data-app="create"][data-slot="1"]');
@@ -1544,6 +1546,11 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           const short = await page.evaluate(() => document.querySelector('.auth-message').textContent);
           if (o.created.length || !/3 to 20 characters/.test(short)) fails.push('B-9 the creation step sent ' + JSON.stringify(o.created) + ' / said "' + short + '" for an empty name');
           await page.fill('.hero-name', 'Fennick');
+          /* every card draws its hero, from whichever set holds it (2026-12-24: the three new weapons' cards stood empty, their set never asked for) */
+          const bare = () => [...document.querySelectorAll('canvas[data-hero-outfit]')].filter((c) => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0)).map((c) => c.getAttribute('data-hero-outfit'));
+          let empty = await page.evaluate(bare);
+          for (let i = 0; i < 100 && empty.length; i++) { await page.waitForTimeout(100); empty = await page.evaluate(bare); }
+          if (empty.length) fails.push('B-9 a starting weapon\'s card draws no hero: ' + empty.join(', '));
           await page.click('.hero-way[data-hero-set="tank"]');
           await page.click('.hero-confirm');
         }
@@ -1572,7 +1579,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.reload({ waitUntil: 'load' });
         const waits = await wait(page, () => /couldn.t connect/i.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
         const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
-        if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
+        if (!waits || over.create || /Empty Slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
         o.loadDown = false;
         const again = await wait(page, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
         if (!again) fails.push('B-9 the server answering again did not reopen the tab\'s two heroes by itself');
@@ -1834,7 +1841,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
             if (!/doors open \w+day.* \d/i.test(said) || /invite/i.test(said)) fails.push('B-7 the day before the doors open, the notice does not name the day and time: ' + JSON.stringify(said));
           }
           await s.page.click('[data-closed-notice] [data-app="sign-out"]');
-          if (!(await wait(s.page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-7 Sign out did not work on the notice at ' + vp.width + 'x' + vp.height);
+          if (!(await wait(s.page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-7 Sign Out did not work on the notice at ' + vp.width + 'x' + vp.height);
         }
         await s.ctx.close();
       }
@@ -1908,6 +1915,7 @@ const MUTANTS = [
     ['const recovering = /type=recovery/.test(win.location.hash);', 'const recovering = false;']]],
   ['the hunt panels never mount', 'src/data/hud-widgets.js', 'min: Object.freeze([320, 64]), opacity: 1, visible: true', 'min: Object.freeze([320, 64]), opacity: 1, visible: false'],
   ['every hero is "Character N" again', 'src/app/character-list.js', "(r.exists ? esc(r.name || t('slots.unnamed'))", "(r.exists ? 'Character ' + (r.slot + 1)"],
+  ['a new weapon\'s hero is never asked for at creation (B-9)', 'src/app/hero-create.js', 'outfitArt(doc, version, CARD_SPRITES)', 'outfitArt(doc, version)'],
   ['an empty owned slot offers no Create', 'src/app/character-list.js', `: 'data-app="create"') + ' data-slot="'`, `: 'data-app="nothing"') + ' data-slot="'`],
   ['Create skips the name and colours step', 'src/app/boot.js', "else if (what === 'create') showCreate(slot);",
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],

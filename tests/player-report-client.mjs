@@ -5,7 +5,7 @@
 //   node tests/player-report-client.mjs            the rules
 //   node tests/player-report-client.mjs --mutate   every planted defect must turn a rule RED
 //
-// mutant-anchors: src/social/player-report.js src/social/social-session.js src/shell/context-menu.js src/shell/windows/chat.js src/data/report-reasons.js src/session/gm-intents.js src/shell/windows/game-master-body.js
+// mutant-anchors: src/social/player-report.js src/social/social-session.js src/shell/context-menu.js src/shell/windows/chat.js src/data/report-reasons.js src/session/gm-intents.js src/shell/windows/game-master-reports.js
 //
 // Node, no browser: a fake server link records every RPC.
 //   PRC-1  the reasons the window lists are the server's own list, in both places 1326 names them
@@ -20,6 +20,10 @@
 //   PRC-6  every element the Game Master window's patch finds by a class carries a class no other element of the window carries:
 //          the Reports section sits first, so a shared class there took Who's playing's list and the hero's lines (seen in the
 //          local-world screenshots: two reports, an empty list)
+//   PRC-7  a Stop, Mute, Ban or Rename waiting on its confirm ends when another hero is looked at: the next press acts on nobody
+//          else, and a confirm answered at once reaches the hero it named
+//   PRC-8  Report on another player, or again on one already reported, opens an empty form (no note, no Block tick) in both drawings; a
+//          chat line once sent stays sent, and a late answer leaves the next player's note alone
 // ci-step: client-guards | Report a player - the menu entry, the server's own line, one intent, the Game Master's asks
 // ci-run: node tests/player-report-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-report-client.mjs --mutate
@@ -60,12 +64,21 @@ const MUTANTS = [
   ['close-unkeyed', 'src/session/gm-intents.js',
     "{ p_report: id, p_note: note, p_idem: key() }",
     "{ p_report: id, p_note: note }"],
-  ['own-open', 'src/shell/windows/game-master-body.js',
+  ['own-open', 'src/shell/windows/game-master-reports.js',
     "'disabled', st.pending || r.own || r.status === 'closed');",
     "'disabled', st.pending || r.status === 'closed');"],
-  ['shared-class', 'src/shell/windows/game-master-body.js',
+  ['form-kept', 'src/shell/windows/report-player.js',
+    "f.state === 'sent' && !!r && !r.line;",
+    "false;"],
+  ['note-kept', 'src/shell/windows/report-player.js',
+    "prop(noteIn(root), 'value', ''); prop(blockIn(root), 'checked', false);",
+    ""],
+  ['confirm-moves', 'src/shell/windows/game-master-players.js',
+    "  st.confirm = null;   // a confirm waits on the hero it names: looking at any hero ends it\n",
+    ""],
+  ['shared-class', 'src/shell/windows/game-master-reports.js',
     '<ul class="gm-reports"></ul>',
-    '<ul class="gm-list gm-reports"></ul>'],
+    '<ul class="gm-reports gm-lines"></ul>'],
 ];
 
 function fakeServer(answer) {
@@ -159,19 +172,92 @@ async function rules(base) {
     if (!l || l[0] !== 'hr_gm_reports' || l[1].p_open !== true) return 'the list asked ' + JSON.stringify(l);
     if (!c || c[0] !== 'hr_gm_report_close' || c[1].p_report !== 7 || c[1].p_note !== 'warned' || !UUID.test(c[1].p_idem || '')) return 'Close asked ' + JSON.stringify(c);
     if (!n || n[0] !== 'hr_gm_rename' || n[1].p_target !== THEM || n[1].p_slot !== 2 || n[1].p_reason !== 'offensive name' || !UUID.test(n[1].p_idem || '')) return 'the rename asked ' + JSON.stringify(n);
-    const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
-    if (!/data-hs-act="gm-rename">' \+ esc\(t\('moderation\.rename'\)\) \+ '<\/button>/.test(body) || !/'gm-rename': \(h, m\) => \(\{ ask:/.test(body)) return 'the window offers no Rename that asks first';
+    const page = (f) => readFileSync(join(base, 'src/shell/windows/' + f), 'utf8').replace(/\r/g, ''), body = page('game-master-reports.js'), players = page('game-master-players.js');
+    if (!/act\('gm-rename', 'gmtools\.pl_rename'\)/.test(players) || !/'gm-rename': \(n\) => \(\{ ask:/.test(players)) return 'the window offers no Rename that asks first';
     return /prop\(root\.querySelector\('\[data-hs-act="' \+ a \+ '"\]'\), 'disabled', st\.pending \|\| r\.own \|\| r\.status === 'closed'\);/.test(body)
       || 'a report the GM is part of is not held shut';
   });
   await t('PRC-6', () => {
-    const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
+    const body = readFileSync(join(base, 'src/shell/windows/game-master-reports.js'), 'utf8').replace(/\r/g, '');
     const count = {};
     for (const m of body.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/).filter(Boolean)) count[c] = (count[c] || 0) + 1;
     const found = [...new Set([...body.matchAll(/root\.querySelector(?:All)?\('\.([a-z0-9-]+)'\)/g)].map((m) => m[1]))];
     if (found.length < 10) return 'HARNESS: the patch finds only ' + found.length + ' classes';
     const shared = found.filter((c) => count[c] !== 1).map((c) => c + ' x' + (count[c] || 0));
     return !shared.length || 'the patch finds these by a class more than one element carries: ' + shared.join(', ');
+  });
+  await t('PRC-7', async () => {
+    const GM = await import(u('src/shell/windows/game-master-players.js'));
+    const HERO = { A: { id: 'A', slot: 0, name: 'Aldric', level: 5 }, B: { id: 'B', slot: 1, name: 'Brann', level: 9 } };
+    /* one stand-in element answers for every element of the page: only what is sent is judged. '60' is the mute's length and the name typed */
+    const node = { value: '60', checked: false, firstChild: {}, children: [], style: {}, isConnected: true, textContent: '',
+      classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, getAttribute: () => null, setAttribute() {}, removeAttribute() {}, hasAttribute: () => false,
+      append() {}, appendChild() {}, insertBefore() {}, remove() {}, querySelectorAll: () => [], querySelector: () => node };
+    for (const k of ['content', 'firstElementChild', 'lastChild']) node[k] = node;
+    const press = async (ctx, act, id) => {
+      GM.actPlayers(ctx, node, act, { type: 'click' }, { getAttribute: (k) => (k === 'data-id' ? id : String(HERO[id].slot)) });
+      await new Promise((r) => setTimeout(r, 5));
+    };
+    for (const [act, rpc] of [['gm-stop', 'hr_gm_stop'], ['gm-mute', 'hr_gm_mute'], ['gm-ban', 'hr_gm_ban'], ['gm-rename', 'hr_gm_rename']]) {
+      for (const moved of ['', 'gm-pick', 'gm-look']) {
+        const srv = fakeServer((name, a) => (name === 'hr_gm_hero' ? { ok: true, hero: HERO[a.p_target] || HERO.B }
+          : name === 'hr_gm_account' ? { ok: true, account: { id: a.p_target, heroes: [HERO[a.p_target]] } } : { ok: true, jobs: [], heroes: [] }));
+        const ctx = { account: { server: srv, userId: 'me' }, doc: { createElement: () => node },
+          character: { edgeIntent: async (verb, a) => { srv.calls.push(['hr_' + verb, { p_target: a.gm.target }]); return { ok: true, body: { ok: true } }; } } };
+        await press(ctx, 'gm-pick', 'A');
+        await press(ctx, act);
+        if (moved) await press(ctx, moved, 'B');
+        await press(ctx, 'gm-yes');
+        const hit = srv.calls.filter(([n]) => n === rpc).map(([, a]) => a.p_target).join();
+        if (hit !== (moved ? '' : 'A')) return act + (moved ? ' asked on Aldric, then Brann looked at by ' + moved : ' asked and answered on Aldric') + ': reached ' + JSON.stringify(hit);
+      }
+    }
+    return true;
+  });
+  await t('PRC-8', async () => {
+    const RP = await import(u('src/shell/windows/report-player.js')), NEW = await import(u('src/shell/windows/small-iron/report.js'));
+    /* one stand-in per selector, in both drawings */
+    const stage = () => {
+      const at = {};
+      const node = () => { const a = {}; return { a, value: '', checked: false, textContent: '', innerHTML: '', isConnected: true, classList: { toggle() {}, contains: () => false },
+        getAttribute: (k) => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = v; }, removeAttribute: (k) => { delete a[k]; }, hasAttribute: (k) => k in a, contains: () => false }; };
+      const find = (s) => { const k = /note/.test(s) && /rp/.test(s) ? 'note' : /block-on/.test(s) ? 'block' : s; if (s === '.sm-host') return null; return at[k] || (at[k] = Object.assign(node(), { querySelector: find, querySelectorAll: () => [] })); };
+      const body = Object.assign(node(), { querySelector: find, querySelectorAll: () => [] });
+      return { body, host: { firstChild: body, querySelector: find }, find };
+    };
+    const target = (id, line = null) => RT.reportTargetOf({ kind: 'player', id, name: 'Kell', slot: 1, line });
+    const play = () => {
+      let hold = null;
+      const srv = fakeServer((name) => (name === 'hr_report_player' ? (hold ? hold.then(() => ({ ok: true })) : { ok: true }) : { ok: false }));
+      const social = { reporting: null, blocks: { has: () => false, set: async () => ({ ok: true }) }, chat: { lines: () => [] }, whispers: { lines: () => [] } };
+      const ctx = { doc: null, account: { server: srv, social }, character: { slot: 0 } };
+      const s = stage();
+      const press = (id, line) => { social.reporting = target(id, line); RP.renderReportPlayer.patch(s.body, ctx); };
+      const state = () => s.find('.rpp').getAttribute('data-state');
+      const fill = () => { RP.renderReportPlayer.act(ctx, s.body, 'report-reason', { type: 'change' }, { value: 'spam' }); s.find('note').value = 'at it again'; s.find('block').checked = true; };
+      const send = () => RP.renderReportPlayer.act(ctx, s.body, 'report-send', { type: 'click' }, null);
+      const wait = () => new Promise((r) => setTimeout(r, 10));
+      return { s, press, state, fill, send, wait, hold: (p) => { hold = p; } };
+    };
+    const w = play();
+    w.press(THEM); w.fill(); w.press(ME);
+    if (w.s.find('note').value || w.s.find('block').checked) return 'the note and the Block tick for one player stayed for the next';
+    w.fill(); w.send(); await w.wait();
+    if (w.state() !== 'sent') return 'HARNESS: the report reads ' + w.state();
+    w.press(ME);
+    if (w.state() !== 'edit' || w.s.find('block').checked) return 'a second report on the same player opens ' + w.state();
+    w.press(ME, { kind: 'chat', id: LINE }); w.fill(); w.send(); await w.wait(); w.press(ME, { kind: 'chat', id: LINE });
+    if (w.state() !== 'sent') return 'a chat line reported twice opens ' + w.state();
+    let open; w.hold(new Promise((r) => { open = r; }));
+    w.press(THEM); w.fill(); w.send(); w.press(ME); w.fill(); open(); await w.wait();
+    if (w.s.find('note').value !== 'at it again') return 'a report answered late emptied the next player\'s note';
+    /* the new drawing empties by the form's own number, not by the player */
+    const s = stage(), draw = (n) => NEW.patchReport(s.host, { doc: { querySelectorAll: () => [] }, account: { server: fakeServer(() => ({ ok: false })) }, character: {} },
+      { social: { blocks: { has: () => false }, inspected: null, chat: { lines: () => [] } }, r: target(THEM), f: { key: 'same', n, reason: null, state: 'edit', said: '', seen: null } }, () => {});
+    draw(1); s.find('note').value = 'x'; s.find('block').checked = true; draw(1);
+    if (s.find('note').value !== 'x') return 'the new drawing empties a note while it is written';
+    draw(2);
+    return (!s.find('note').value && !s.find('block').checked) || 'the new drawing keeps the last report\'s note';
   });
   return fails;
 }
@@ -198,5 +284,5 @@ if (argv.includes('--mutate')) {
 }
 const fails = await rules(ROOT);
 if (fails.length) { console.log('player-report-client: RED\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('player-report-client: PRC-1..PRC-6 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks, one class per patched element)');
+console.log('player-report-client: PRC-1..PRC-8 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks, one class per patched element, a confirm bound to its hero, a fresh form a report)');
 process.exit(0);

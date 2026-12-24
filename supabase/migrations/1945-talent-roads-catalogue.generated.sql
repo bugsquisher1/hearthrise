@@ -32,6 +32,7 @@ create table if not exists public.hr_talent_config (
   both_every        int not null,
   both_max          int not null,
   new_builds_free   int not null check (new_builds_free >= 0),
+  return_unspent    int not null check (return_unspent >= 0),  -- points a saved build may leave unspent and still be free to go back to
   saved_builds_max  int not null check (saved_builds_max between 1 and 64),
   attributes        text[] not null,
   favored           text[] not null
@@ -65,9 +66,9 @@ delete from public.hr_talent_config;
 delete from public.hr_talent_roads;
 delete from public.hr_talent_disciplines;
 insert into public.hr_talent_config (id, live, half, steps, road_points, hearth_points, hearth_max, favored_level, vow_level, second_road_level, second_vow_level,
-    both_from, both_every, both_max, new_builds_free, saved_builds_max, attributes, favored)
+    both_from, both_every, both_max, new_builds_free, return_unspent, saved_builds_max, attributes, favored)
   values (true, true, 7, 12, 26, 30, 10, 20, 30, 100, 200,
-    300, 100, 5, 3, 32, array['crit', 'health', 'guard', 'healing', 'mana', 'provisions']::text[], array['swarm', 'brutes', 'hunters']::text[]);
+    300, 100, 5, 3, 10, 32, array['crit', 'health', 'guard', 'healing', 'mana', 'provisions']::text[], array['swarm', 'brutes', 'hunters']::text[]);
 insert into public.hr_talent_roads (id, weapon, ord, c1, c2, picks, hearth, first_offer) values
   ('gatehouse', 'shield', 1, array['narrow_gate', 'deep_breath']::text[], array['thick_oak', 'raised_shield']::text[], array[0, 0], array['guard', 'health', 'healing']::text[], true),
   ('vanguard', 'shield', 2, array['driving_strike', 'hot_iron']::text[], array['fresh_legs', 'cornered']::text[], array[0, 0], array['crit', 'health', 'guard']::text[], false),

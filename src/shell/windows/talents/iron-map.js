@@ -22,9 +22,9 @@ import { FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { draw } from '../character/iron-parts.js';
 import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
-import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxShort, hasShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
+import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
   share, signed, stateOf, stepName, stepsOn, toneOf, totalsOf, weaponName } from './reading.js';
-import { pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
+import { costWords, onBoard, pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
 
 const FIRE = Object.freeze({ w: 72, h: 60 });
 const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 456, 586]), FAVORED_W = Object.freeze([54, 82, 86]), FAVORED_Y = 38;
@@ -48,6 +48,14 @@ function press(ctx, sc, o) {
 }
 const stud = (sc, o) => '<button type="button" class="itl-stop' + (sc.sel === o.sel ? ' is-cur' : '') + '"' + put({ left: o.x - 10, top: o.y - 9 }) + ' data-hs-act="tl-pick" data-sel="' + esc(o.sel) + '" data-ic-tip="' + o.tip + '" aria-label="' + esc(o.name + ', ' + o.state) + '"></button>';
 
+/* the + where one press spends a point: on a Road or an attribute, while its next step is a rank the hero can pay for. It stands still, so it can be pressed again */
+function addHtml(v, book, sel, p, X, Y, o) {
+  if (!onBoard(v, p)) return '';
+  const words = v.plan ? t('roads.add_plan') : p.kind === 'bonus' ? t('roads.bonus_rank') : t('roads.learn_ranks', { count: 1 });
+  return '<button type="button" class="itl-add"' + put({ left: X, top: Y }) + ' data-hs-act="tl-add" data-sel="' + esc(sel) + '" data-ic-tip="' + book.add('add|' + sel, { name: words, sub: o.name, lines: o.lines, rows: v.plan ? [] : [[t('roads.cost'), costWords(o.hearth, 1)], [t('roads.points_available'), whole(o.hearth ? v.left.hearth : v.left.road)]] })['data-ic-tip']
+    + '" aria-label="' + esc(words + ', ' + o.name) + '"></button>';
+}
+
 // ── THE ROADS ───────────────────────────────────────────────────────────
 function roadHtml(ctx, sc, v, book, r, i) {
   const X = ROAD_X[i], n = stepsOn(v.b, r.id), bonus = v.b.bonus[r.id] || 0, last = i === ROAD_X.length - 1, tone = n ? toneOf(v, r.id, 0) : opensNext(v, r.id, 0) ? 'available' : 'locked';
@@ -55,6 +63,7 @@ function roadHtml(ctx, sc, v, book, r, i) {
   let html = press(ctx, sc, { kind: 'road', tone, at: [X, PLACE.base, PLACE.road], sel: roadSel(r.id), icon: ['road', r.id], name: r.n, state: r.focus,
     tip: tip(r.id, { name: r.n, sub: r.focus, rows: [[t('roads.invested'), t('roads.rank_max', { n, max: FULL })], [t('roads.each_rank'), eachRank(r.rank)]].concat(bonus ? [[t('roads.bonus_ranks'), whole(bonus)]] : []) }) })
     + label('is-road', { left: X - 74, top: PLACE.base + 48, width: 148 }, r.n, esc(r.focus)) + (bonus ? label('is-more', { left: X + 53, top: PLACE.base - 46, width: 44 }, '+' + whole(bonus)) : '');
+  html += addHtml(v, book, roadSel(r.id), pressOf(v, { sel: roadSel(r.id) }), X + 24, PLACE.base + 20, { name: n < FULL ? stepName(r.id, n) : r.n, lines: saysAll(r.rank, v.weapon) });
   STEPS.forEach((kind, k) => {
     const y = PLACE.base + UP[k], sel = stepSel(r.id, k), name = stepName(r.id, k), state = stateOf(v, r.id, k), got = n > k;
     if (kind === 'rank') { html += stud(sc, { x: X, y, sel, name, state, tip: tip(sel, { name, sub: state, lines: saysAll(r.rank, v.weapon) }) }); return; }
@@ -64,7 +73,7 @@ function roadHtml(ctx, sc, v, book, r, i) {
         : { name, sub: both ? t('roads.both') : t('roads.choose_one'), lines: r[kind].map((x) => x.n + ': ' + saysAll(x.fx, v.weapon).join(' ')), rows: both ? [] : [[t('roads.status'), state]] };
     html += press(ctx, sc, { kind: 'pick', tone: stTone === 'available' && !opensNext(v, r.id, k) ? 'locked' : stTone, at: [X, y, PLACE.pick], sel, name: o ? o.n : name, state, lock, shut: k >= ROAD_RULES.half && !deep.includes(r.id) && deep.length >= roadsOpen(v), tip: tip(sel, card),
       icon: vow ? ['talent', r.id, 'vow', 0] : ['talent', r.id, kind, Math.max(0, held)], half: vow || o ? null : [['talent', r.id, kind, 0], ['talent', r.id, kind, 1]] });
-    const words = o ? o.n : name, small = both ? t('roads.both') : vow && !got ? t('roads.vow') : '';
+    const words = o ? o.n : name, small = both ? t('roads.both') : vow && !got ? t('roads.vow') : !vow && opensNext(v, r.id, k) ? t('roads.choose_one') : '';
     html += '<span class="itl-label is-pick' + (got ? ' is-mine' : '') + '"' + put({ left: X + 29, top: y - 22, width: last ? 86 : 98 }) + '><i>' + esc(words) + (small ? '<small>' + esc(small) + '</small>' : '') + '</i></span>';
   });
   return html;
@@ -85,6 +94,7 @@ function attributesHtml(ctx, sc, v, book) {
     return press(ctx, sc, { kind: 'attribute', tone, at: [X, PLACE.base, PLACE.pick], sel: rankSel(h.id, Math.min(MAX, n + 1)), icon: ['emblem', h.id], name: h.n, state: t('roads.rank_n', { n: Math.min(n, MAX) }),
       tip: tip('', { name: h.n, sub: t('roads.rank_n', { n: Math.min(n, MAX) }), rows: [[fxName(key), worth(n)]].concat(more ? [[t('roads.bonus_ranks'), whole(more)]] : [], [[t('roads.each_rank'), signed(h.fx.bp)]]) }) }).replace(' aria-pressed="false"', kind === 'h' && id === h.id ? ' aria-pressed="true"' : '$&')
       + label('is-road', { left: X - 40, top: PLACE.base + 28, width: 80 }, hasShort(key) ? fxShort(key) : h.n, esc(t('roads.rank_max', { n: Math.min(n, MAX), max: MAX })) + (more ? ' <b>+' + whole(more) + '</b>' : ''))
+      + addHtml(v, book, rankSel(h.id, Math.min(MAX, n + 1)), pressOf(v, { sel: rankSel(h.id, Math.min(MAX, n + 1)) }), X + 11, PLACE.base + 6, { name: n < MAX ? t('roads.rank_of', { name: h.n, n: n + 1 }) : h.n, hearth: true, lines: [fxSays(h.fx, v.weapon)] })
       + label('is-value' + (n ? '' : ' is-zero'), { left: X - 40, top: rankY(MAX - 1) - 31, width: 80 }, worth(n))
       + Array.from({ length: MAX }, (_, k) => stud(sc, { x: X, y: rankY(k), sel: rankSel(h.id, k + 1), name: t('roads.rank_of', { name: h.n, n: k + 1 }), state: t(n > k ? (mine > k ? 'roads.learned' : 'roads.planned') : 'roads.available'), tip: tip('|' + k, { name: t('roads.rank_of', { name: h.n, n: k + 1 }), sub: n > k ? t(mine > k ? 'roads.learned' : 'roads.planned') : '', rows: [[fxName(key), worth(k + 1)]] }) })).join('');
   }).join('');
@@ -103,7 +113,7 @@ function attributesHtml(ctx, sc, v, book) {
    shows both numbers */
 const BASE = Object.freeze(['dealt', 'crit', 'taken', 'hp', 'heal', 'mana']), ROWS = 10;
 /** Does a name stand on two lines beside its number (and what that becomes)? Then one row fewer fits over the fire (tests/talents-iron.mjs TI-1). */
-export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 26;
+export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 24;
 function summaryHtml(v, sc, book) {
   const S = totalsOf(v.b), p = pressOf(v, sc), next = p && (!p.block || p.block.why === 'points') ? changesOf(v.b, p.build) : [], to = new Map(next.map((c) => [c.key, c.to])), bp = (k) => (S.has(k) ? S.get(k).bp : 0);
   const deep = deepRoads(v.b), main = mainRoad(v.b), r = main ? roadOf(main) : null, rank = new Set(r ? r.rank.concat(stepsOn(v.b, main) === FULL ? r.vow.fx.concat(r.vow.cost) : []).map(fxKey) : []);

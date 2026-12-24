@@ -41,3 +41,9 @@ verify_jwt = true
 # an unauthenticated caller would be an anonymous relay into a private channel.
 [functions.bug-report-bridge]
 verify_jwt = true
+
+# ── bug-digest — the daily bug report summary ───────────────────────────────
+# Woken by the database alone: past this gate it answers only a post signed as
+# the world tick signs its own (bug-digest/door.js).
+[functions.bug-digest]
+verify_jwt = true

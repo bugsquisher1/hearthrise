@@ -445,7 +445,7 @@ const MUTANTS = [
   ['SM-5 every report blocks', 'src/shell/windows/report-player.js', 'const block = blockIn(body).checked && ', 'const block = '],
   ['SM-6 a broken code says nothing', DIR + 'share.js', "text(said, wrong ? t('share.err_' + sc.error) : '');", ''],
   ['SM-7 the libraries lose their authors', DIR + 'credits.js', 'esc(l.license), l.copyright)', "esc(l.license), '')"],
-  ['SM-5 a Block takes the reported line off the page', DIR + 'report.js', 'lineIn(social, r) || f.line || null', 'lineIn(social, r)'],
+  ['SM-5 a Block takes the reported line off the page', DIR + 'report.js', 'lineIn(social, r) || (streamerOn() ? null : f.line) || null', 'lineIn(social, r)'],
   ['SM-6 Current counts the plan, not what is learned', 'src/session/plan-share.js', 'learned: have ? pointsIn(have) : null', 'learned: have ? pointsIn(plan.build) : null'],
   ['SM-6 saved talents do not say where they went', DIR + 'share.js', "saves = sends || r.state === 'kept'", 'saves = sends'],
   ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],

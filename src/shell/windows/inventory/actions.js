@@ -44,7 +44,7 @@ import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { orderOf, pickCount, pickedRares, pickWords, planStands, putAway, rarePlan, sellPicked } from './rare-picks.js';
+import { orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { lockItems, giveItem } from '../../../session/storage-intents.js';
 import { storeAwayWords } from '../../storage-model.js';
@@ -66,7 +66,7 @@ import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
-import { unlockRing } from './key-ring.js';
+import { unlockRing, pickRingKey, depositRingKey } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
 import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
@@ -273,7 +273,7 @@ function doSell(st, repaint) {
   const lines = c.plan.lines, rares = c.rares ? c.rares.list : [];
   st.sc.confirm = null;
   send(st, repaint, () => sellPicked(st, lines, rares), t('bag.selling'), (r) => {
-    if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + ' ' + refusalText(r.stopped, st.cs);   // what is left stays picked
+    if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + '. ' + refusalText(r.stopped, st.cs);   // what is left stays picked
     clearSelection(st.sc);   // the action is done with it
     return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
@@ -300,7 +300,7 @@ function doDeposit(st, repaint, only) {
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
   bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),
-    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, pieces) }) : 'bag.put_away');
+    pieces.length ? (r) => putWords(r, st.cs) : 'bag.put_away');
 }
 
 /* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */
@@ -346,7 +346,7 @@ function openMenu(ctx, body, st, id, at, repaint) {
   sc.menu = { id };
   /* The bag's own menu: its repaint closes only this one, never a menu another surface opened (float-menu.js). */
   sc.menuOwner = {
-    onAct: (action, e, b) => (MENU.act && MENU.act(ctx, action, repaint)) || actInventory(ctx, body, action, e, b, repaint),
+    onAct: (action, e, b) => (MENU.act && MENU.act(ctx, action, repaint, b)) || actInventory(ctx, body, action, e, b, repaint),
     onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };
@@ -377,30 +377,31 @@ function moveCursor(body, st, key) {
 
 function onKey(ctx, body, st, ev, el, repaint) {
   const sc = st.sc;
-  const k = ev.key;
+  const k = ev.key, esc = k === 'Escape';
   if (el.classList.contains('hw-q')) {
-    if (k === 'Escape' && sc.query) { sc.query = ''; el.value = ''; repaint(); return true; }
+    if (esc && sc.query) { sc.query = ''; el.value = ''; repaint(); return true; }
     if (k === 'ArrowDown' || k === 'Enter') { if (!sc.cursor && st.shown.length) sc.cursor = st.shown[0].id; repaint(); focusCursor(body, st, ctx); return true; }
     return false;
   }
-  if (sc.menu && k === 'Escape') { closeMenu(ctx, st); focusCursor(body, st, ctx); return true; }
+  if (sc.menu && esc) { closeMenu(ctx, st); focusCursor(body, st, ctx); return true; }
   const mods = { ctrl: ev.ctrlKey || ev.metaKey, shift: ev.shiftKey };
   /* Ctrl+A anywhere in the window but the search box is the selection's, never the page's text: the browser's own
      select-all is stopped here (visual gate v0.2.123: the item column and the Dispatch lines went blue). */
   if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, orderOf(st)); if (sc.sel.size) sc.piece = null; repaint(); return true; }
   /* A button or a select keeps its own keys (Enter, Space); only Escape is the Inventory's: the confirmation, then the selection. */
   if (!el.classList.contains('hw-pocket') && !el.classList.contains('hw-inv')) {
-    if (sc.confirm && k === 'Escape') { sc.confirm = null; repaint(); return true; }
-    if (k === 'Escape' && selectKey(sc, k, mods, st.shown)) { repaint(); return true; }
+    if (sc.confirm && esc) { sc.confirm = null; repaint(); return true; }
+    if (esc && selectKey(sc, k, mods, st.shown)) { repaint(); return true; }
     return false;
   }
-  if (sc.confirm && k === 'Escape') { sc.confirm = null; repaint(); return true; }
+  if (sc.confirm && esc) { sc.confirm = null; repaint(); return true; }
   if (k === '/' || (mods.ctrl && k.toLowerCase() === 'f')) { body.querySelector('.hw-q').focus(); return true; }
   if (el.getAttribute('data-hs-act') === 'piece-open' && /^(Enter| )$/.test(k)) {
     ev.preventDefault();
     if (k === ' ' && st.group) { toggleSelect(sc, 'rare:' + el.getAttribute('data-piece')); sc.piece = null; repaint(); el.focus(); } else el.click();
     return true;
   }   // a free Rare's cell (?ui=iron)
+  if (el.getAttribute('data-hs-act') === 'ring-key') { if (/^(Enter| )$/.test(k)) { ev.preventDefault(); el.click(); return true; } return false; }
   if (selectKey(sc, k, mods, st.shown)) { repaint(); return true; }   // Escape: none; Ctrl+A: all shown, or none
   if (ev.ctrlKey || ev.metaKey || ev.altKey || sc.menu) return false;
   /* an arrow moves the cursor; with Shift it also takes the range from the anchor (or the cursor it left) to there */
@@ -538,6 +539,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type === 'change' && action === 'rule') { doRule(st, el.getAttribute('data-item'), el.value, repaint); return false; }
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;
+  if (action === 'all-heroes') { hideTip(ctx.doc); ctx.show('all-heroes'); return true; }
   if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
@@ -567,6 +569,8 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade, st.account); return true;
     case 'choose-upgrade': { const l = st.upgrade.choices, n = l[(l.findIndex((c) => c.slot === sc.slot) + 1) % l.length]; Object.assign(sc, { slot: n.slot, menu: null, msg: '', msgAt: null }); repaint(); return true; }
     case 'ring-unlock': unlockRing(st, repaint); return true;
+    case 'ring-key': pickRingKey(st, el.getAttribute('data-item'), repaint); return true;
+    case 'ring-store': depositRingKey(st, repaint); return true;
     case 'inv': closeMenu(ctx, st); return false;
     default: break;
   }

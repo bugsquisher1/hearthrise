@@ -68,7 +68,7 @@ export const STARTER_PICKS = Object.freeze([
      number is said until one is measured */
   pick('mage', 'Wand and Spellbook', 'Casts spells', 'Uses mana and drinks', {
     cost: 'Fireball uses Fire runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
-  pick('grimoire', 'Grimoire', 'Curses monsters from the back row', 'Uses mana and drinks', {
+  pick('grimoire', 'Grimoire', 'Curses monsters from the back row', 'Uses mana and Poison runes', {
     cost: 'Curses use Poison runes and some mana. Make runes in town, or buy them as you cast. Each store rune lasts for ' + CHARGE_SHEAF + ' casts.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', {
     /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
@@ -94,7 +94,7 @@ export const HOW_YOU_FIGHT = Object.freeze([
   style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and Spellbook',
     'Casts spells', 'Uses mana and drinks'),
   style('curse', 'mage', ['practice_grimoire'], 'Grimoire',
-    'Curses monsters from the back row', 'Uses mana and drinks'),
+    'Curses monsters from the back row', 'Uses mana and Poison runes'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
     'Heals the party', 'Uses mana and drinks'),
 ]);
@@ -116,9 +116,9 @@ export const HELP_NOTES = Object.freeze([
     + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, past Depth ' + DEPTHS + ', and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
     'Each Level from Level ' + ROAD_RULES.opensAt + ' to ' + ROAD_RULES.steadyTo + ' grants 1 Talent Point, either a Road Point or a Hearth Point. Later points come less often.\nRoad Points go to the 3 Roads of your weapon type. Hearth Points raise the 6 attributes every hero has.\n'
-    + 'Auto-Allocate spends each point along the Road you choose, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
+    + 'Auto-Allocate spends points on the Road you choose first, then on the other Roads, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
   note('weapon', 'Weapons and styles',
-    'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA bow or crossbow shoots from range.\nA wand and spellbook cast spells.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
+    'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA scythe pulls monsters in and cuts them down.\nA bow or crossbow shoots from range.\nA javelin and shield attack from medium range and take hits well.\nA wand and spellbook cast spells.\nA grimoire curses monsters.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',
     'Food heals and drink restores mana.\nSupplies you carry are used first and cost nothing.\nStore supplies cost gold each time you use one, and the hunt ends when your gold runs out.\nFor raw fish and meat, press Cook in your bag to open its Cooking job.'),
   note('bar', 'Action Bar',

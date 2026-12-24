@@ -1,11 +1,9 @@
 // src/data/text/pt-BR/moderation.js — src/data/text/moderation.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const MODERATION = {
   close: 'Fechar',
-  rename: 'Renomear',
   list_refresh: 'Atualizar',
-  rename_yes: 'Renomear {name}',
   sending: 'Enviando…',
-  send: 'Enviar relatório',
+  send: 'Enviar Denúncia',
   who: 'Denunciar {name}',
   who_none: 'Denunciar um jogador',
   about_whisper: 'Sobre este sussurro',
@@ -24,7 +22,6 @@ export const MODERATION = {
   list_title: 'Denúncias',
   list_open: '(em aberto: {count})',
   list_closed_too: 'Encerradas também',
-  list_ask: 'Pressione Atualizar para ver as denúncias.',
   list_none: 'Nenhuma denúncia esperando.',
   row: '{reason}, sobre {name}, de {by}, {at}',
   row_closed: '{reason}, sobre {name}, de {by}, {at}, encerrada',
@@ -42,6 +39,4 @@ export const MODERATION = {
   close_note: 'Nota de encerramento',
   close_note_hint: 'Nota de encerramento, registrada',
   closed: 'Denúncia encerrada.',
-  rename_ask: 'Tirar o nome {name}? O nome fica reservado, e o jogador escolhe outro.',
-  renamed: 'O nome {name} foi retirado.',
 };

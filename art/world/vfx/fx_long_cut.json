@@ -1,0 +1,32 @@
+{
+  "id": "fx_long_cut",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_long_cut.png",
+  "frame": [
+    43,
+    21
+  ],
+  "anchor_px": [
+    21,
+    10
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Long Cut: a wide pale slash trailing shadow. PixelLab, art/world-src/gen-2026-12-24-fx/raw/long_cut-t1, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

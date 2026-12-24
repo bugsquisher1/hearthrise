@@ -78,8 +78,11 @@ export function basicOf(hs, id) {
     Arrow stack, a whetstone — never holds a rune's store back. Every store path
     asks this: food, drink, a rune, a shot, and the out-of-supply end test. */
 export function storeAllowed(hs) {
-  return !!hs && (hs.supplySource === 'store' || hs.onEmpty === 'switch');
+  return !!hs && (hs.free === true || hs.supplySource === 'store' || hs.onEmpty === 'switch');
 }
+/* FREE SUPPLIES (the ground's `freeSupplies`, src/data/world-boss.js; `hs.free`, set by combat-sim.js from the ground, never stored): a use resolves as
+   on any hunt, the hero's own first and then the store, and takes nothing: no gold, nothing off the bag, nothing in the tally, so the
+   settle has nothing to price and no hunt there ends gold_out. */
 /* THE SHEAF (econ.charge-sheaf; supply-basics.js CHARGE_SHEAF, the server's basics `sheaf`): one buy of a store row gives `sheaf` uses.
    The unspent ride the session (`hs.carry`, row -> count: hunt_session_tally.carry, read in and proposed back), so a settle cut never
    moves a buy. A carried use is free and spent first; `bought` counts buys (1097-charge-sheaf.sql proves the carry). */
@@ -99,7 +102,7 @@ export function usePrices(hs, id, n) {
   if (!b) return out;
   let held = carriedOf(hs, id);
   for (let i = 0; i < Math.max(0, int(n, 0)); i++) {
-    if (held > 0) { held -= 1; out.push(0); } else { held = sheafLeft(b); out.push(b.price); }
+    if (held > 0) { held -= 1; out.push(0); } else { held = sheafLeft(b); out.push(hs.free === true ? 0 : b.price); }
   }
   return out;
 }
@@ -121,6 +124,7 @@ export function buyFromShop(hs, id, n) {
   const b = basicOf(hs, id);
   const want = Math.max(0, int(n, 0));
   if (!b || want <= 0) return 0;
+  if (hs.free === true) return want;
   let got = 0, buys = 0;
   for (; got < want; got++) {
     const held = carriedOf(hs, id);
@@ -177,7 +181,7 @@ export function sellToCover(hs, need) {
 }
 /** Can the purse (with the floor kept, and the loot it could sell) pay `price`? */
 export function canAfford(hs, price) {
-  return Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;
+  return hs.free === true || Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;
 }
 
 /* ── THE ONE SUPPLY RESOLVER (architecture contracts §1.2 / S5; HUNT_SCREEN_SPEC
@@ -217,7 +221,7 @@ export function resolveLine(hs, want, store, buys = false) {
     if (!storeAllowed(hs)) return { why: 'store_off' };
     /* a carried use (THE SHEAF) is free */
     if (carriedOf(hs, want) > 0) return { id: want, source: 'store', price: 0 };
-    return canAfford(hs, b.price) ? { id: want, source: 'store', price: b.price } : { why: 'gold_short', id: want };
+    return canAfford(hs, b.price) ? { id: want, source: 'store', price: hs.free === true ? 0 : b.price } : { why: 'gold_short', id: want };
   }
   if (leftOf(hs, want) > 0) return { id: want, source: 'own', price: 0 };
   if (store === null) return { why: 'none' };
@@ -234,7 +238,7 @@ export function storeLine(hs, want, store) {
   if (!shot) return { why: 'none' };
   /* a carried use (THE SHEAF) is free */
   if (carriedOf(hs, shot.id) > 0) return { id: shot.id, source: 'store', price: 0 };
-  return canAfford(hs, shot.price) ? { id: shot.id, source: 'store', price: shot.price } : { why: 'gold_short', id: shot.id };
+  return canAfford(hs, shot.price) ? { id: shot.id, source: 'store', price: hs.free === true ? 0 : shot.price } : { why: 'gold_short', id: shot.id };
 }
 /** Spend ONE use of a resolved line; true when it was paid for (own or store).
     An own use leaves the bag here — the one door every carried supply leaves
@@ -244,6 +248,7 @@ export function takeLine(hs, line, atMs) {
   if (line.source !== 'own') return buyFromShop(hs, line.id, 1) === 1;
   const l = bagLine(hs, line.id);
   if (!l || !(int(l.left, 0) > 0)) return false;
+  if (hs.free === true) return true;
   l.left = int(l.left, 0) - 1;
   hs.tally.supplies[line.id] = (hs.tally.supplies[line.id] || 0) + 1;
   if (l.left === 0 && Array.isArray(hs._events)) hs._events.push({ type: 'slot_dry', atMs, item: line.id });

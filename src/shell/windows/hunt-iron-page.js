@@ -5,7 +5,8 @@
 //   Overview      any warning (./hunt-facts.js), Hunting Depth and the hero's recorded best (./hunts-depth.js), its theme and what is on there now
 //   Creatures     the packs, then each creature in a recessed socket: its Level, how common it is, what it casts or carries, and its Bestiary page
 //   Loot          Rare and Signature Seals, Rare Drops, Equipment and Materials, each at the Depth being read (./hunt-loot.js)
-//   Preparation   Stamina, what needs attention, the supplies carried and bought (./hunt-iron-prep.js), and the hunt's own choices
+//   Preparation   Stamina, what needs attention, what a hero does after the hunt (in view without a scroll at 1366x768: owner 2026-12-23, "super hidden"), the
+//                 supplies carried and bought (./hunt-iron-prep.js), and the hunt's other choices
 // Every control is today's own (hunts.js and company-pane.js act on the same data-hs-act), so the two interfaces send the same intents.
 // This module draws; it holds no state and sends nothing. Loaded with ./hunts-iron.js on the window's first open.
 // ════════════════════════════════════════════════════════════════════════
@@ -50,7 +51,7 @@ export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepar
 const SOCKET_SPRITE = Object.freeze({ scale: 1, dir: PORTRAIT_DIR });
 const h4 = (k, c = '') => IK.sec(t(k), { cls: c, attrs: { role: 'heading', 'aria-level': 4 } });
 
-/** The page's skeleton, an event on this ground first: under the depths it stood below the page's edge (seen 2026-12-23, 1440x900). `v`: { foot, doors }: the foot's own presses and the boss doors, hunts.js's. */
+/** The page's skeleton, an event on this ground first: under the depths it stood below the page's edge (seen 2026-12-23, 1440x900). `v`: { foot, event }: the foot's own presses and the event, hunts.js's. A boss's page puts itself in (./boss-iron.js). */
 export function ironPageHtml(v) {
   const pane = (k, inner) => '<div class="hw-hd-pane" data-pane="' + k + '" role="tabpanel" aria-label="' + esc(t('hunts.tab_' + k)) + '">' + inner + '</div>';
   return '<header class="hi-head"><h3 class="hw-hd-name"></h3><p class="hi-crowned" tabindex="0" hidden></p></header>'
@@ -62,21 +63,19 @@ export function ironPageHtml(v) {
     + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map(([k, words]) => '<div data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></div>').join('') + '</div>'
       + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
-    + pane('prepare', prepHtml()
+    + pane('prepare', prepHtml(afterHtml())
       + '<section class="hi-loadout"><div class="hl-sec">' + h4('hunts.ir_go_as') + IK.btn(t('hunts.edit_loadouts'), { act: 'go-prep', link: true }) + '</div><div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.ir_go_as')) + '"></div><p class="hw-go-note"></p>'
       + '<dl class="hf-rows"></dl></section>'
-      + afterHtml()
       + '<section class="hw-hd-party" aria-label="' + esc(t('hunts.head_party')) + '">' + h4('hunts.head_party') + '<p class="hw-hd-party-why"></p>'
-      + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>'
-      + v.doors)
-    + '</div><div class="hw-hd-more" aria-hidden="true"></div>' + v.foot;
+      + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>')
+    + '</div><div class="hw-hd-more"><button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>' + v.foot;
 }
 
 /** Return to Town, and its question once it was pressed (hunts.js HOME_ASK). */
 export const homeWords = (det, asked) => text(det.querySelector('[data-hs-act="party-home"]'), t(asked ? 'hunts.return_town_ask' : 'hunts.return_town'));
 
 /** The press of a hero whose party hunts on here without it: a way back in for one that fell or left, a way in for one that never went. */
-export const backWords = (party, asked) => t(asked ? 'hunts.rejoin_anyway' : rejoinWord(party) === 'hunts.join' ? 'hunts.join' : 'hunts.rejoin_party');
+export const backWords = (party, asked) => t(rejoinWord(party) === 'hunts.join' ? (asked ? 'controls.enter_anyway' : 'hunts.join') : asked ? 'hunts.rejoin_anyway' : 'hunts.rejoin_party');
 
 const LOW_PX = 450, FIGHT_PX = 580;
 /* a tab opens at its top, also when the arrow's glide (hunt-facts.js pageOn) was still under way on the last one: the step the browser had already

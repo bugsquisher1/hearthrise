@@ -7,7 +7,7 @@
 // One frame:
 //   1. compose at ART resolution (the map's T) offscreen: ground chunks (ground-chunks.js), decals, the ONE shadow
 //      mask (--world-shadow-alpha; casts sheared by castMatrix), y-sorted sprites, the raised layer, then light:
-//      ambient with stepped point-light pools and a vignette outdoors; masks redraw only on a changed signature;
+//      the ground's sky and its stepped pools (light-paint.js), and a hunt's dark corners; masks redraw only on a changed signature;
 //   2. copy it to the screen in ONE nearest-neighbour drawImage at zoom z, offset by the camera's remainder (camera.js);
 //   3. draw nameplates, the walk mark and speech bubbles at SCREEN resolution so text stays crisp: words in the World's own pixel
 //      type (render/world-type.js), one type px to one art px of the base grid, never under the 12 px floor.
@@ -23,8 +23,8 @@ import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates, stackFloats, budgetFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
-import { lightOf, rimSpans, veilDensity, rockRuns } from '../core/hunt-light.js';
-import { EDGE_VEIL } from '../../data/world/hunt-light.js';
+import { lightOf, rimSpans, veilDensity } from '../core/hunt-light.js';
+import { EDGE_VEIL, CORNERS } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
@@ -32,8 +32,8 @@ import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
 import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
 import { createDropPaint } from './drop-paint.js';
+import { createLightPaint } from './light-paint.js';
 
-const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
 const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the map (edgeFill)
 const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
@@ -43,6 +43,9 @@ const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged ve
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
+/* ...and the CLOSE-UP only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite
+   fitted the close-up between two pulls and not in them, and the World cut between x2 and x3 every 11 seconds in Bellstone Cut. */
+const ZOOM_IN_HOLD_MS = 20000;
 const ZOOM_FADE_MS = 140;    // the World fades out this long, takes the step, and fades back (world.css .is-zoom-cut)       // a new map's first view: ground baked per frame while the last frame stays
 const AHEAD_MS = 6;      // the chunks just off screen: baked per idle slice, so walking onto one bakes nothing
 const OPAQUE = Object.freeze({ alpha: false });   // a layer every frame covers whole: the browser copies it, never blends it
@@ -78,18 +81,18 @@ export function createCanvasBackend(o) {
   let { book, images, tables } = o;
   const tone = (name) => css('--world-' + name);
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
-  const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), lit = layer(), rim = layer();
+  const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), rim = layer();
+  const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools
   /* THE MASKS ARE KEPT (tests/perf-budget.mjs): full-size raster passes most frames would repeat. */
   let shadeSig = null, litSig = null, rimSig = null;
   const masks = { shadow: 0, light: 0, vignette: 0, kept: 0 };
   /* THE FRAME AND THE GROUND ARE KEPT (frame-sig.js): what is on the canvas, and what the ground layer holds. */
   const frameSig = createFrameSig(), floorSig = createFrameSig();
-  let floorGood = false, paintedAt = -Infinity;
+  let floorGood = false, floorTurn = 0, paintedAt = -Infinity;
   const kept = { painted: 0, held: 0, floorMade: 0, floorKept: 0 };
   const repaint = () => { frameSig.forget(); };
   /* a canvas the browser lost and gave back is blank: draw its mask (and so the frame) again */
   shade.c.addEventListener('contextrestored', () => { shadeSig = null; repaint(); });
-  lit.c.addEventListener('contextrestored', () => { litSig = null; repaint(); });
   rim.c.addEventListener('contextrestored', () => { rimSig = null; repaint(); });
   floor.c.addEventListener('contextrestored', () => { floorGood = false; repaint(); });
   comp.c.addEventListener('contextrestored', repaint);
@@ -97,7 +100,6 @@ export function createCanvasBackend(o) {
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
   let map = null, mapKey = '', veils = null;
   const page = pageArt(doc);
-  const rocks = new WeakMap();   // rockRuns per map (the light's pools stop there)
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
   let z = 2, dpr = 1, size = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
@@ -110,7 +112,7 @@ export function createCanvasBackend(o) {
   const wideStep = () => (autoPick !== null && autoPick < zoomFor(win.innerWidth * size, 1, GRIDS.base) ? autoPick : null);
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
-  let lastCam = null, camFrom = null, camSide = 0, insetSince = -Infinity, insetHeard = false;
+  let lastCam = null, camFrom = null, camSide = 0, camLead = null, leadOf = null, insetSince = -Infinity, insetHeard = false;
   const reduceMotion = () => motionReduced(win);
   let frames = 0, msAvg = 0, msLast = 0, last = null, lastView = null;
   /* The names drawn last frame that belong to someone, in canvas px: a press on a name picks its owner. */
@@ -365,53 +367,20 @@ export function createCanvasBackend(o) {
     s.globalCompositeOperation = 'source-over';
   }
 
-  function drawLight(points, view, kind) {
-    sizeTo(lit.c, view.w, view.h);
-    const l = lit.g;
-    l.globalCompositeOperation = 'source-over';
-    l.globalAlpha = 1;
-    l.fillStyle = tone('light-' + kind);
-    l.fillRect(0, 0, view.w, view.h);
-    l.globalCompositeOperation = 'lighter';
-    l.globalAlpha = 1 / (LIGHT_BANDS + 1);
-    for (const p of points) {
-      l.fillStyle = tone('light-' + p.tint);
-      for (let k = 1; k <= LIGHT_BANDS; k++) {
-        const r = p.r * k / (LIGHT_BANDS + 1);   // a hard-edged band (core/pixel-ellipse.js): stepped light, never a soft rim
-        for (const [x, y, w] of ellipseRows(p.x - view.ox, p.y - view.oy, r, r / 1.15)) l.fillRect(x, y, w, 1);
-      }
-    }
-    l.globalAlpha = 1;
-    /* a pool stops at the rock: a wall tile with no floor beside it keeps the ambient (core/hunt-light.js rockRuns), so no
-       torch ring shows over the black rock above a wall */
-    if (map.kind === 'hunt' && points.length) {
-      let runs = rocks.get(map);
-      if (!runs) rocks.set(map, (runs = rockRuns(map, tables.materials || {})));
-      l.globalCompositeOperation = 'source-over';
-      l.fillStyle = tone('light-' + kind);
-      for (const [x, y, w] of runs) l.fillRect(x * T - view.ox, y * T - view.oy, w * T, T);
-    }
-  }
-
   function light(g, list, view, fv) {
-    const lr = lightOf(map), kind = (lr && lr.ambient) || list.lights.kind, { points } = list.lights, vignette = list.lights.vignette || !!(lr && lr.rim);
-    if (kind !== 'day' || points.length) {
-      let sig = view.ox + ',' + view.oy + ',' + view.w + ',' + view.h + '|' + kind + ':' + tone('light-' + kind);
-      for (const p of points) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + tone('light-' + p.tint);
-      if (sig !== litSig) { litSig = sig; masks.light++; drawLight(points, view, kind); } else masks.kept++;
-      g.globalCompositeOperation = 'multiply';
-      g.drawImage(lit.c, 0, 0);
-      g.globalCompositeOperation = 'source-over';
-    }
-    if (vignette) {
-      /* the vignette rings the uncovered World where it sits on the SCREEN: the camera's walk moves it by under an art px
-         here, so it is held on a whole one and its mask outlives the walk (a gradient per frame was a full-view raster) */
-      const vw = fv.open.w, vh = fv.open.h;
-      const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
-      const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette') + '|' + (lr && lr.rim ? map.id + tone('void') : '');
-      if (sig !== rimSig) { rimSig = sig; masks.vignette++; if (lr && lr.rim) drawRim(view, vw, vh, cx, cy, lr.rim, 'void'); else drawRim(view, vw, vh, cx, cy, VIGNETTE_RIM, 'vignette'); } else masks.kept++;
-      g.drawImage(rim.c, 0, 0);
-    }
+    const lr = lightOf(map), L = list.light;
+    let sig = map.id + '|' + view.ox + ',' + view.oy + ',' + view.w + ',' + view.h;
+    for (const p of L.pools) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + p.tint + ',' + p.k;
+    if (sig !== litSig) { litSig = sig; masks.light++; paint.mask(L, view, map, T); } else masks.kept++;
+    paint.light(g, L, view);
+    if (map.kind !== 'hunt') return;
+    /* the edge shade rings the uncovered World where it sits on the SCREEN: the camera's walk moves it by under an art px here, so it is
+       held on a whole one and its mask outlives the walk */
+    const vw = fv.open.w, vh = fv.open.h, own = lr && lr.rim;
+    const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
+    const edgeSig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + (own ? map.id : 'corners');
+    if (edgeSig !== rimSig) { rimSig = edgeSig; masks.vignette++; drawRim(view, vw, vh, cx, cy, own || CORNERS, own ? 'void' : 'vignette'); } else masks.kept++;
+    g.drawImage(rim.c, 0, 0);
   }
 
   /* A GROUND'S RIM (core/hunt-light.js rimSpans): nested flat bands of --world-void, stepped on whole art px, no gradient or blur */
@@ -427,9 +396,6 @@ export function createCanvasBackend(o) {
     }
     r.globalAlpha = 1;
   }
-
-  /* THE OUTDOOR VIGNETTE: flat stepped bands of --world-vignette from 0.75 to 1.5 of the open half-size, never a gradient (fx-style-audit) */
-  const VIGNETTE_RIM = Object.freeze({ at: Object.freeze([0.75, 1.0, 1.25, 1.5]), n: Object.freeze([4, 4, 4, 4]) });
 
   /* the order plates are laid in: yours, then every other name, then the monsters' names that give way in a crowd (core/plates.js) */
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
@@ -611,13 +577,15 @@ export function createCanvasBackend(o) {
     const hunt = map.kind === 'hunt' && !state.qaFrame;
     const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}, inset.medal ? { medal: art(inset.medal) } : {});
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
+    const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
+    /* the lean toward the fight glides (camera.js steadyLead), from a fresh frame or another hero taken whole */
+    const unit = state.hero ? state.hero.unit : null, lead = lastCam && unit === leadOf ? camLead : null;
     const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
-        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
-    camSide = fv.side;
+        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
+    camSide = fv.side; camLead = fv.lead; leadOf = unit;
     if (hunt) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
-    const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
     if (!hunt || reduceMotion()) { followAt = ft; return fv; }
     const cam = followCam(lastCam, fv.cam, ft - followAt, T);
     followAt = ft;
@@ -629,7 +597,7 @@ export function createCanvasBackend(o) {
     return Object.assign({}, fv, { plan: Object.assign({}, fv.plan, { dx: fv.plan.dx + k.x * z, dy: fv.plan.dy + k.y * z }) });
   }
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
-     only after it has been wanted for ZOOM_HOLD_MS, under a short fade of the World (a cut, never a scale between steps) */
+     only after it has been wanted for ZOOM_HOLD_MS (the close-up ZOOM_IN_HOLD_MS), under a short fade of the World (a cut, never a scale between steps) */
   function autoZoom(state, t0, settle) {
     const base = zoomFor(win.innerWidth * size, 1, GRIDS.base);   // the screen class's CSS px per art px
     /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
@@ -641,12 +609,12 @@ export function createCanvasBackend(o) {
        so a ground opens at the zoom it keeps; it used to open at the screen class's step and cut ZOOM_HOLD_MS later */
     if (settle) { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; return; }
     if (zoomWant !== want) { zoomWant = want; zoomWantAt = t0; return; }
-    if (t0 - zoomWantAt < ZOOM_HOLD_MS || zoomCut) return;
+    if (t0 - zoomWantAt < (want > base ? ZOOM_IN_HOLD_MS : ZOOM_HOLD_MS) || zoomCut) return;
     const cut = () => { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; };
     if (reduceMotion()) { cut(); return; }
     zoomCut = true;
     canvas.classList.add('is-zoom-cut');
-    win.setTimeout(() => { cut(); canvas.classList.remove('is-zoom-cut'); zoomCut = false; }, ZOOM_FADE_MS);
+    win.setTimeout(() => { cut(); if (canvas) canvas.classList.remove('is-zoom-cut'); zoomCut = false; }, ZOOM_FADE_MS);   // no canvas: the pane closed inside the fade
   }
   /** The [cx, cy] chunks on the map under `view` grown by `pad` art px on every side. */
   function chunksOf(view, pad) {
@@ -666,14 +634,33 @@ export function createCanvasBackend(o) {
     if (map && !ground.bake(ring, win.performance.now() + AHEAD_MS, true)) aheadId = later(bakeAhead);
   }
 
+  function floorChanged(decals, view) {
+    const s = floorSig;
+    s.begin();
+    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);
+    s.add(decals);
+    s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
+    return s.end();
+  }
+
+  /* The season's snow lies in the ground's chunks (ground-chunks.js): when it comes or goes they are baked again, and the ground with them. */
+  function snowfall(state) {
+    if (!ground.snowOn(state.snow || null, (i) => book.frame('season_snow', 'idle', 's', i))) return false;
+    repaint(); floorGood = false;
+    return true;
+  }
+
   /* Does this frame draw anything the canvas does not already show? Everything a paint reads: the list (walked whole),
-     where it lands, and which of its sheets have arrived (a stub box gives way to its art). */
+     where it lands, and which of its sheets have arrived (a stub box gives way to its art). The ground's part is walked once, into the ground's own
+     signature, and stands in this one as the count of its changes: the decals are most of a town's list, and were held twice. */
   function frameChanged(list, fv) {
     const s = frameSig;
+    if (floorChanged(list.decals, fv.view)) floorTurn++;
     s.begin();
     s.add(W); s.add(H); s.add(z); s.add(fv.view.ox); s.add(fv.view.oy); s.add(fv.view.w); s.add(fv.view.h);
     s.add(fv.plan.dx); s.add(fv.plan.dy); s.add(fv.open.w); s.add(fv.open.h);
-    s.add(list);
+    s.add(floorTurn);
+    s.add(Object.assign({}, list, { decals: null }));
     for (const l of [list.decals, list.sprites, list.raised, list.fx]) for (const d of l) s.add(!!images[d.set]);
     if (dyes) for (const d of list.sprites) if (d.dye) s.add(dyes.has(d.id, d.dye));
     if (glow) for (const d of list.sprites) if (d.glow) s.add(glow.ready(d.id));
@@ -693,11 +680,7 @@ export function createCanvasBackend(o) {
      it. It stood for a frame: composed once into its own layer, and that layer is the ground until the camera moves or a
      decal changes. A frame's pixels are the same either way (tests/perf-budget.mjs PB-PIX). */
   function groundLayer(g, decals, view) {
-    const s = floorSig;
-    s.begin();
-    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);
-    s.add(decals);
-    s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
+    const s = floorSig;   // walked by frameChanged, this frame
     if (s.end()) { floorGood = false; groundOn(g, decals, view); return; }
     if (!floorGood) {
       sizeTo(floor.c, view.w, view.h);
@@ -795,11 +778,13 @@ export function createCanvasBackend(o) {
   function draw(state) {
     const t0 = win.performance.now();
     if (dirty) measure();
+    snowfall(state);
     const fv = viewOf(state, t0);
     lastCam = fv.cam;
     const { view, plan } = fv;
     const phase = glow ? glow.phase(t0) : 0; // the weapon glow's pulse (weapon-glow-door.js): phase 1 only once the glow has loaded
     const list = composeFrame(map, book, phase ? Object.assign({}, state, { glowPhase: phase }) : state, view, tables, T);
+    const L = Object.assign(list, { light: paint.lightFor(list, map, state, view, T) }).light;
     ring = chunksOf(view, CHUNK / 2);   // half a chunk off screen, baked in idle time (bakeAhead); the LRU keeps two rings
     ground.fit(Math.max(CHUNK_KEEP, 2 * ring.length));
     if (!aheadId && !ground.whole(ring)) aheadId = later(bakeAhead);
@@ -826,12 +811,14 @@ export function createCanvasBackend(o) {
     g.globalCompositeOperation = 'source-over';
     groundLayer(g, list.decals, view);
     shadows(g, list, view);
+    paint.haze(g, L, view);
     if (list.atmos) pixels(g, list.atmos.floor, view);
     dangerMarks(g, list, view);
     targetRing(g, list, view);
     for (const d of list.sprites) {
       if (d.kind === 'unit' && d.grey) blitUnit(g, d, view);
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
+      paint.panes(g, d, view, L.dusk);
     }
     g.globalAlpha = 1;
     for (const d of list.raised) { g.globalAlpha = d.alpha; blit(g, d, view); }
@@ -914,18 +901,19 @@ export function createCanvasBackend(o) {
         if (dirty) measure();
         autoZoom(state, win.performance.now(), true);
       }
+      if (map && canvas && snowfall(state)) hold = true;   // baked a slice a frame, the picture before it standing meanwhile
       if ((!hold && !ground.stale()) || !map || !canvas) return true;
       if (dirty) measure();
       const t0 = win.performance.now();
       const shown = chunksOf(viewOf(state, t0).view, 0);
-      if (ground.whole(shown)) { hold = false; return true; }
+      if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < t0 + WARM_MS); return !hold; }
       ground.bake(shown, t0 + WARM_MS);
       return false;
     },
     sync(state) { if (map && canvas) draw(state); },
     landed(set) { ground.refill(set); repaint(); floorGood = false; },   // a failed sheet arrived (atlas.js): bake again
     /** Something no draw list names changed (a colour token): every kept layer is made again on the next sync. */
-    invalidate() { repaint(); floorGood = false; shadeSig = litSig = rimSig = null; },
+    invalidate() { repaint(); floorGood = false; shadeSig = litSig = rimSig = null; paint.forget(); },
     /** The viewer's zoom (CSS px per base art px; null: the screen class's), from the next frame on. `own`: the viewer picked it, which ends the auto zoom's wide step. */
     setZoom(v, own = false) {
       const next = Number.isFinite(v) && v > 0 ? v : null, wide = own && wideStep() !== null;
@@ -996,8 +984,9 @@ export function createCanvasBackend(o) {
       aheadId = 0; ring = [];
       ground.clear();
       /* every layer's pixels back at once, the atlas-sized variants above all: left to the collector they come due as one long pause */
-      for (const c of [comp.c, floor.c, shade.c, lit.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
-      variants.clear(); stubs.clear();
+      for (const c of [comp.c, floor.c, shade.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
+      variants.clear(); stubs.clear(); paint.destroy();
+      frameSig.forget(); floorSig.forget();   // a page can hold a closed World a while (its canvases' listeners): not with every value of its last frame
     },
   };
 }

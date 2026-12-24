@@ -25,7 +25,7 @@
 //
 // THE SAMPLE (15 "Sample 5": one a seat, two homes on the scale, each a different engine piece later batches reuse):
 //   #36 Cairn Belt              tank      a low-health gear shield           hp_below -> shield, its own clock
-//   #6  Barrow Knight's Blade   sword     a shield from a crowd move         hit (of Turning Blow) -> shield 6% (the designer, 2026-11-26:
+//   #6  Barrow Knight's Blade   sword     a shield from a crowd move         hit (of Sweeping Blow) -> shield 6% (the designer, 2026-11-26:
 //                                         a reset per kill pays as the pull thins and read near zero; the shield pays while it is full)
 //   #14 The Wood Book           mage      a reset from another move          hit (of Frost Lance) -> ready Hoarfrost (the chill filter
 //                                         dropped 2026-11-26: +5.5 with it, +9.9 without, 12 seeds)
@@ -71,7 +71,7 @@
 //   #1  Bannerman's Pavise      tank      taunt -> Armor Break on each monster the Challenge took (#1's Blunted read 0: a new rule, its home kept)
 //   #19 Lock-Keeper's Chain     healer    RESHAPED 2026-12-23 (readying a Spring Tide paid nothing): no reaction, an `aura`: while Spring Tide recharges
 //                                         the whole party takes 4% less (signature-auras.js): +11.1 (3.1), 12 seeds x 8 h on Muster. 10% read +26.8
-//   #20 Greened Bracers         healer    cast (of Green Sickness) -> Steeped on the wearer: its next Greater Mend +30%
+//   #20 Greened Bracers         healer    cast (of Pestilence) -> Steeped on the wearer: its next Greater Mend +30%
 //   #22 Slake Waders            any       kill -> heal 4% of its max health ("while you hunt alone" until 2026-12-22: every account hunts as a four)
 //   #24 Stoker's Ring           mage      hit (a Fire rune spell, on a chilled monster) -> echo 20% of the hit a sub-step later
 //   #25 The Cold Candle         mage      saves: every third Ice rune spell buys or spends no rune (a coin piece: the market's, 13-security-list N-14)
@@ -132,7 +132,7 @@
 // BATCH 6 (the zones thread, 2026-12-15; 15 "Batch 6, the last-pool grounds"), one a staged ground, no drop row until it opens:
 //   #49 Flesher's Strop         hit (of Precision Shot) -> echo 70%
 //   #50 Burnmaster's Tally      hit (of Fireball, on a Chilled monster) -> echo 100%, and Guarded on the party 10 s (+6.2, just under: a reaction's pm stops at 1000)
-//   #51 Sallow's Wreath         cast (of Green Sickness) -> heal the party 3.5% of max health
+//   #51 Sallow's Wreath         cast (of Pestilence) -> heal the party 3.5% of max health
 //   #52 Kobold Idol             cast (of Flame Strike) -> Emboldened on the party, 4 s
 //   #53 Grave Lantern           pull -> a shield of 10% a monster of the pack, at most 50%
 // BATCH 7 (2026-12-22; 15 "Batch 7"), the first under Level 40, live with its drop row:
@@ -182,8 +182,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'hit', of: 'frost_lance', do: 'ready', move: 'hoarfrost' }] }),
   brewers_apron: sig({ id: 'brewers_apron', n: 18, name: 'Brewer\'s Apron', slot: 'body', move: 'circle_of_renewal',
     home: { kind: 'monster', id: 'troll_brewer' }, best: { seat: 'healer', ground: 'carters_rest' },
-    /* (the Staff's two party heals: Clear Spring joined the Circle 2026-12-23) */
-    tip: 'Circle of Renewal or Clear Spring: the ally with the lowest health is healed a second time',
+    /* (the Staff's two party heals: Purifying Spring joined the Circle 2026-12-23) */
+    tip: 'Circle of Renewal or Purifying Spring: the ally with the lowest health is healed a second time',
     reacts: [{ on: 'cast', of: 'circle_of_renewal', do: 'heal', to: 'again', pm: 1000 }, { on: 'cast', of: 'clear_spring', do: 'heal', to: 'again', pm: 1000 }] }),
 
   /* ── BATCH 2 (lane/signatures-batch-2) ── */
@@ -258,7 +258,7 @@ export const SIGNATURES = Object.freeze({
     aura: { takenPm: -40, to: 'party', after: 'spring_tide' }, reacts: [] }),
   greened_bracers: sig({ id: 'greened_bracers', n: 20, name: 'Greened Bracers', slot: 'gloves', move: 'green_sickness',
     home: { kind: 'monster', id: 'greened_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'Green Sickness or Nettle Field: your next Greater Mend or Slow Water heals 30% more',
+    tip: 'Pestilence or Nettle Field: your next Greater Mend or Slow Water heals 30% more',
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
   slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
@@ -297,7 +297,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
   teamsters_mitts: sig({ id: 'teamsters_mitts', n: 33, name: 'Teamster\'s Mitts', slot: 'gloves', move: 'power_strike',
     home: { kind: 'monster', id: 'dead_teamster' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Power Strike, Shield Bash, Lunge, Press On, Crack Plate, Long Cut, Far Hook or Finishing Throw: the next attack on you deals half damage',
+    tip: 'Power Strike, Shield Bash, Lunge, Press On, Sunder Armor, Long Cut, Far Hook or Finishing Throw: the next attack on you deals half damage',
     reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }, { on: 'cast', of: 'finishing_throw', do: 'boon', to: 'self', status: 'braced' }] }),
   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
@@ -386,7 +386,7 @@ export const SIGNATURES = Object.freeze({
   /* Sallow Moss: a wreath of bog cotton off Old Sallow, who grew out of the drowned (base duskweave_helmet) */
   sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
     home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },
-    tip: 'Green Sickness, Nettle Field or Turn the Page: every hero in your party heals for 3.5% of max health',
+    tip: 'Pestilence, Nettle Field or Turn the Page: every hero in your party heals for 3.5% of max health',
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }, { on: 'cast', of: 'turn_the_page', do: 'heal', to: 'party', pm: 35 }] }),
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',

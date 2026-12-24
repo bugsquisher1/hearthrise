@@ -70,9 +70,11 @@ export const SETWIN_TEXT = Object.freeze({
   sec_related: 'Related Settings',
   sec_chat: 'Chat',
   sec_privacy: 'Privacy',
+  sec_discord: 'Discord',
   sec_keys: 'Keys',
   sec_sign_in: 'Sign-In',
   sec_recording: 'Session Recording',
+  sec_streaming: 'Streaming',
   sec_data: 'Account Data',
 
   /* Interface */
@@ -122,6 +124,9 @@ export const SETWIN_TEXT = Object.freeze({
   row_hud_act: 'Action Bar',
   row_hud_act_h: 'Shows the abilities and supplies used during hunts.',
   row_hud_act_s: 'Actions',
+  row_hud_fx: 'Status Effects',
+  row_hud_fx_h: 'Shows active effects beside the Action Bar during hunts.',
+  row_hud_fx_s: 'Effects',
   hud_find: '{name} Panel',
 
   /* Combat Text */
@@ -204,6 +209,14 @@ export const SETWIN_TEXT = Object.freeze({
   row_whispers_h: 'Who can whisper to you. A player you whispered to can answer for 24 hours.',
   row_invites: 'Invitations From',
   row_invites_h: 'Who can invite you to a party or a clan.',
+  row_dshow: 'Show in Discord',
+  row_dshow_h: 'Lets the Discord bot show your heroes and post their biggest finds, kills and records.',
+  row_dlink: 'Discord Account',
+  row_dlink_h: 'Earn roles on the Hearthrise Discord by playing.',
+  row_dlink_go: 'Get Linking Code',
+  row_dlink_end: 'Unlink',
+  row_dcode: 'Linking Code',
+  row_dcode_h: 'Type /link and this code on the Hearthrise Discord. Works once, for 10 minutes. Never give it to another player.',
   row_from_everyone: 'Everyone',
   row_from_friends: 'Friends',
   row_from_nobody: 'No One',
@@ -211,6 +224,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_stamp_h: 'Shows the time each message was sent.',
 
   /* Account & Privacy */
+  row_streamer: 'Streamer Mode',
+  row_streamer_h: 'Hides the account email, whispers and friend notes on this device.',
   row_out: 'Sign Out',
   row_out_h: 'Hunts, Work and Training continue while signed out.',
   row_data: 'Download Data',
@@ -349,6 +364,7 @@ export const SETWIN_TEXT = Object.freeze({
   dn_job: '{name} finished a job: {job}.',
   dn_stam: '{name}\'s stamina is full.',
   dn_whisper: 'Whisper from {name}.',
+  dn_whisper_new: 'New whisper.',
   dn_friend: '{name} is online.',
 
   /* Chat */

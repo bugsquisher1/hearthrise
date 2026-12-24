@@ -511,7 +511,7 @@ const mutants = [
   { name: 'Iron Wall shells the party', case: 'iron-wall', edits: [['src/data/abilities.js', "target: 'self', shieldPm: 7000, base: 60,", "target: 'party', radius: 8, shieldPm: 7000, base: 60,"]] },
   { name: 'nothing that hits a hero is hurt', case: 'bristle', edits: [['src/core/hunt/damage.js', 'for (const th of thornsOf(target)) {', 'for (const th of []) {']] },
   { name: 'a tick is hurt back', case: 'bristle', edits: [['src/core/hunt/damage.js', "isMonster(source) && !(ability && ability.dot) && Array.isArray(target.statuses)", 'isMonster(source) && Array.isArray(target.statuses)']] },
-  { name: 'Bristle waits for a wound', case: 'bristle', edits: [['src/core/hunt/abilities.js', ' || !!r.thorns;', ';']] },
+  { name: 'Bristle waits for a wound', case: 'bristle', edits: [['src/core/hunt/abilities.js', ' || !!r.thorns || !!r.feedsPm', ' || !!r.feedsPm']] },
   { name: 'Rime Strike lands no harder on a Chilled monster', case: 'rime-strike', edits: [['src/data/abilities.js', "element: 'frost', vsStatus: Object.freeze({ status: 'chill', pm: 1250 }), magicXpMult: 250,", "element: 'frost', magicXpMult: 250,"]] },
   { name: 'Slow Water heals at once', case: 'slow-water', edits: [['src/data/abilities.js', "healPm: 4400, base: 70, fx: Object.freeze({ hotAll: true, hotMs: 8000 }),", 'healPm: 4400, base: 70,']] },
   { name: 'the ward has no thorns', case: 'thorn-ward', edits: [['src/core/hunt/abilities.js', 'if (row.allyStatus) for (const o of allyTargets(inst, u, row, t)) lay(row.allyStatus, o);', '']] },

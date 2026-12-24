@@ -6,6 +6,8 @@
 // lever's valid range (field 3), not listed as levers.
 
 export const NOT_LEVERS = Object.freeze([
+  { at: 'src/data/gm-events.js#EVENT_SIZES', why: 'the sizes the Game Master\'s Events page offers (10 to 25%): choices on a form; the server\'s own cap (2060-gm-events.sql, +25%) is what binds, and the calendar\'s events are the lever' },
+  { at: 'src/data/gm-notices.js#*_MINUTES', why: 'how long a shutdown or an announcement says it takes, in minutes: choices on a form, words on a screen, no economy or pace' },
   { at: 'src/data/beta-doors.js#*_MS', why: 'the day before the beta\'s opening and the day past it, when the closed screen names its time: words on a screen, no economy or pace' },
   { at: 'src/data/keep-going.js#KEEP_GOING', why: 'the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day' },
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
@@ -70,6 +72,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/panel-alpha.js#*', why: 'panel alpha' }, { at: 'src/data/combat-text.js#*', why: 'combat log length' }, { at: 'src/data/outfits.js#*', why: 'cosmetic outfits and dyes' },
   { at: 'src/data/tower-art.js#*', why: 'Tower art' }, { at: 'src/data/book-habitat.js#*', why: 'the Bestiary\'s ground sketches (?ui=iron): prop positions on one picture, drawing only' },
   { at: 'src/data/settings-iron.js#PLAN', why: 'the Settings window\'s small fight (?ui=iron): where the pieces stand in one drawing' },
+  { at: 'src/data/boss-rooms.js#*', why: 'the three boss rooms\' picture (?ui=iron): sizes, lights and where figures stand, drawing only; HALL_ADVICE repeats BOSS_HALLS bars in words, held to them by tests/boss-iron.mjs' },
   { at: 'src/data/tower-shaft-art.js#*', why: 'the Tower window\'s shaft and Keepers (?ui=iron): picture sizes and seats, drawing only' },
   { at: 'src/data/key-picks.js#keysOf', why: 'the longest saved line of the player\'s own keys' }, { at: 'src/data/play-switches.js#share', why: 'a sound volume slider\'s step, percent' },
   { at: 'src/core/chest-odds.js#SURE', why: 'one, in millionths: a certain chance' },
@@ -95,6 +98,13 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/lang.js#formFor', why: 'the plural rule of a language (words)' }, { at: 'src/data/server-words.js#WEEK_MS', why: 'the length of a week' }, { at: 'src/data/server-words.js#whenMs', why: 'the parts of a date as the server writes it (words)' }, { at: 'src/data/clans.js#*', why: 'clan names, tags, the member limit, and the days an invite, a request and an absent leader wait: who is in a clan and who leads it, never gold, items or XP (the founding gold is econ.clans)' },
   { at: 'src/data/danger.js#DEPTHS', why: 'how many depths a ground\'s band is cut into for the player\'s "Depth N of 20" words (12-targets 3.1): display, the server and the engine read steps' },
   { at: 'src/core/hunt/danger.js#stepRatio', why: 'a memo bound (4096 power-step ratios kept): a cache size, no outcome reads it' },
+  { at: 'src/core/hunt/why-died.js#WEIGHT', why: 'how heavily each cause of a death counts when the Hunt Report picks which one to name: read after the hunt, no fight or payout reads it' },
+  { at: 'src/core/hunt/why-died.js#NAMED', why: 'the least a cause must weigh to earn a sentence in the Hunt Report: words only' },
+  { at: 'src/core/hunt/why-died.js#NEARLY', why: 'the share of the first cause a second one needs to be named too: words only' },
+  { at: 'src/core/hunt/why-died.js#STARVED', why: 'how often a healer waited on mana before the Hunt Report calls it short: words only' },
+  { at: 'src/core/hunt/why-died.js#stepsUnder', why: 'the Hunt Report\'s estimate of what missing Levels cost a hero, measured for its words: the engine\'s own rule is amount.js underEntrySteps' },
+  { at: 'src/core/hunt/why-died.js#whyDied', why: 'the party size cap and how much of the dead hero\'s own missing Levels counts against the party\'s, for the Hunt Report\'s words only' },
+  { at: 'src/core/trait-roll.js#SEEN_KEPT', why: 'a memory bound: the last 12 Rares of a ground are remembered, more than any ground has cells, so a round never runs past it' },
   { at: 'src/core/hunt/amount.js#ratioOf', why: 'a memo bound (8192 power-step ratios kept): a cache size, no outcome reads it' },
   { at: 'src/core/hunt/amount.js#stepsOf', why: 'a memo bound (4096 multipliers kept): a cache size, no outcome reads it' },
   { at: 'src/core/hunt/amount.js#mealPct', why: 'units: percent to permille (10), for the line the Inventory prints' },
@@ -136,7 +146,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/statuses.js#slowAt', why: 'rounding (+500 / 1000)' }, { at: 'src/core/hunt/heal-cut.js#healCutPmOf', why: 'a bound: a heal cut never takes a heal whole (999 of 1000)' }, { at: 'src/data/gear-tiers.js#round5', why: 'rounding to fives' },
   /* the Talents: units */
   { at: 'src/core/hunt/road-rows.js#BP', why: 'a unit: hundredths of a percent in one' },
-  { at: 'src/core/hunt/road-rows.js#counterMods', why: 'a unit conversion (hundredths of a percent in permille)' },
+  { at: 'src/core/hunt/road-rows.js#moveModsOf', why: 'a unit conversion (hundredths of a percent in permille)' },
   { at: 'src/core/hunt/talent-rows.js#healInPm', why: 'a unit conversion (hundredths of a percent in permille)' },
   { at: 'src/data/trades.js#KIT_BATCH_MAX', why: 'a content process bound: at most 20 named kit recipes a batch, each batch on its own (CLAUDE.md section 10; 09 4.13), no outcome reads it' },
   { at: 'src/data/trades.js#KIT_BATCHES', why:'content rows: each named recipe band is which metal it is, a row, never a size (the Temper kits a band, Iron to Dawnsteel; its work and price are derived, src/core/trades.js)' },

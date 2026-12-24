@@ -19,7 +19,7 @@ export const MODERATION_TEXT = Object.freeze({
   note: 'Note',
   note_optional: 'Note, optional',
   block_too: 'Block {name} too',
-  send: 'Send report',
+  send: 'Send Report',
   sending: 'Sending…',
   sent: 'Sent',
   pick_reason: 'Pick a reason',
@@ -32,7 +32,6 @@ export const MODERATION_TEXT = Object.freeze({
   list_open: '({count} open)',
   list_refresh: 'Refresh',
   list_closed_too: 'Closed too',
-  list_ask: 'Press Refresh to see reports.',
   list_none: 'No reports waiting.',
   row: '{reason}, about {name}, by {by}, {at}',
   row_closed: '{reason}, about {name}, by {by}, {at}, closed',
@@ -54,8 +53,4 @@ export const MODERATION_TEXT = Object.freeze({
   closed: 'Report closed.',
 
   /* The Game Master's Rename */
-  rename: 'Rename',
-  rename_ask: 'Take the name {name} away? Nobody else can use it, and the player has to pick a new one.',
-  rename_yes: 'Rename {name}',
-  renamed: "{name}'s name is taken back.",
 });

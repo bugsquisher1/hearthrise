@@ -28,8 +28,8 @@ and drift guards bind the copies. Never keep a second hand-written copy of game 
 
 ### 0. Hunts — data
 `src/data/hunts.js` (grounds: level floor, monster family and spawn weights),
-`src/data/hunt-grounds.js` (pockets, route), `src/data/hunt-tiers.js` (Normal, Dangerous, Deadly: pull, damage, HP and XP, never coin, resolved from `src/data/balance-sheet.js` TIER_DIALS and tierRowFor;
-its rows and `hr_ground_tiers` are held equal by `tests/hunt-core/hunt-tiers.mjs`), `src/data/hunt-sessions.js`
+`src/data/hunt-grounds.js` (pockets, route), `src/data/danger.js` (`DANGER_GROUNDS`: each ground's band of Depths, entry
+Level, gear base, coin and Trait pool; held by `tests/hunt-core/danger.mjs` and `tests/content-coherence.mjs`), `src/data/hunt-sessions.js`
 and `hunt-tuning.js` (engine values), `src/data/monsters.js` (stats and drops).
 Regenerate with `node tools/gen-hunts.mjs` and `node tools/gen-hunt-sessions.mjs`.
 
@@ -72,22 +72,13 @@ inputs by the cover rule; never a count, time, XP or price) and `TRADE_LEVERS`. 
 inputs, V, fee, store ask and bid, yield / quality / speed / XP, tool life, the job's bound and its seeded settle).
 - **To add a good:** add a `KINDS` row; `validate()` refuses a broken one. Then `node tools/gen-trades.mjs` (the server's
   `hr_trade_*` catalogue and twins) and `node tests/trade-formulas.mjs`. A recipe is (kind, rung) and its band is the job's, so a
-  new band needs no row. No verb reads it yet: the job slice (09 §6) does; the live town work is §3 below until then.
+  new band needs no row. The rows a job can run are §3 below.
 
-### 3. Recipes (cooking / smithing / crafting / runecrafting / Inner Flame fuels) — data
-`src/data/recipes.js` → `ARTISAN_RECIPES[skill]` (array of `{id, name, input,
-secondary?, output, xp, req, ms, gated?}`). One engine runs them all
-(`src/core/artisan.js`). Category lanes derive automatically via
-`recipeCategory()` — you don't hand-tag lanes.
-- **To add a recipe:** add a row; ensure its `input`/`secondary` are obtainable
-  (the reachability guard, below, enforces this). Then run
-  `node tools/gen-catalogues.mjs` — every recipe emits an `hr_activities` row,
-  and until that row is APPLIED the server answers `unknown_activity`. `xp`/`ms`
-  are not in that table; they reach the server through the edge payload, so
-  `hr-accrue` is redeployed at the same cut.
-- **`output: null` = a pure XP sink.** No engine code is needed for one:
-  `recipeInputs` (src/core/artisan.js) reads the singular `input` and `produced`
-  is null when `output` is falsy.
+### 3. Recipes (every town trade) — data
+`src/data/trades.js` → `KIT_BATCHES` (one `kitRow(kind, band, name)` a recipe; the game reads the flat `KIT_RECIPES`).
+A row holds no count, time, XP or price: `src/core/trades.js` computes them (§3a).
+- **To add a recipe:** add its row to a batch of 20 or fewer (`validateKitRecipes()` refuses a broken one), then
+  `node tools/gen-trades.mjs` and `node tests/kit-recipes.mjs`.
 
 ⚠ **THE SELF-SUPPLY RULE (game-designer ruling, 2026-09-13; `DEEPSEAM-5` asserts
 it at ZERO, and it is a red build).** *A material is made where its tier opens,
@@ -104,15 +95,12 @@ outranks the material's flavour.** Two neighbouring rules bind at the same time:
 a rung reachable before coal is minable may never demand coal (`b525`), and the
 gathering ladders' paced xp/s (`b226`/`b390`) are not a lever for fixing a recipe.
 
-#### The Great Hearth (`ARTISAN_RECIPES.inner_flame`, Inner Flame) — built from `src/data/hearth.js`
+#### The Great Hearth (Inner Flame) — built from `src/data/hearth.js`
 Inner Flame replaced Prayer (Tyler 2026-10-25): the same job (the HP and mana regeneration RATE,
 `FLAME_REGEN`; a combat skill a death prices), trained by fuelling the Great Hearth in Havora's square.
-- **Everyday fuels** are `HEARTH_FUELS` rows (`{item, xp, req, ms, chunk}`); the bench row of each is
-  derived (`fuel_<item>`, `output: null`). Creatures with skeletons drop bones; a boneless creature drops
-  its family's fuel, which pays what a bone pays (Lamp Jelly: slimes; Dry Husk: insects and spiders;
-  Pithwood: walking plants). Clinker (golems, elementals) and Wisp Wax (spirits) are designed and ship
-  with their first reachable ground. **To add a fuel:** a row in `HEARTH_FUELS` + the item + its drop row;
-  regenerate (`gen-catalogues`) and redeploy the edge.
+- **Everyday fuels** are the goods in `REMAINS` (`src/data/inner-flame.js`: bones and what is left of a monster); `FLAME_FUEL`
+  is derived, each good at the lowest entry Level of a scale ground that drops it. **To add a fuel:** the item, its drop row and
+  its id in `REMAINS`, then `node tools/gen-flame-temper.mjs`.
 - **Named fuels** are `NAMED_FUELS` rows (`{xp, req, flame, secs, chunk}`), one per ground or boss, a
   Rare drop each: burnt alone by `hr_hearth_burn` (2027-01-31-inner-flame.sql), a burst of XP, and the
   square's fire takes the row's `FLAMES` colour for everyone in Havora. The server catalogue is
@@ -336,7 +324,7 @@ into the bag): lane C order, like a drop row.
 
 - **New craftable gear set** → add a `MATERIAL_TIERS` row (gear-tiers.js). Done.
 - **One special weapon/armour** → an `items.js` entry (+ a recipe row or a drop row).
-- **New recipe** → an `ARTISAN_RECIPES[skill]` row; make sure inputs are obtainable.
+- **New recipe** → a `KIT_BATCHES` row (trades.js, §3), then regenerate.
 - **New gathering resource** → a `TREES/ROCKS/FISH_SPOTS` row + its product item.
 - **New monster drop** → a `drops` row referencing an existing item id (lane C: a server faucet).
 - **New hunt** → a `hunts.js` row (+ `hunt-grounds.js` pockets/route, monsters), then regenerate.

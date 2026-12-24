@@ -58,13 +58,35 @@
 // deploy payload with:
 //
 //   • the core and data files placed as flat siblings under `vendor/core/` and
-//     `vendor/data/`, with ONE mechanical transform applied: `?v=NNN` removed
-//     from relative import specifiers (`stripVersionQueries`), and nothing
-//     else. `--check` asserts exactly that — `packed === strip(disk)` — so the
+//     `vendor/data/`, with `?v=NNN` removed from relative import specifiers
+//     (`stripVersionQueries`). `--check` asserts it against the disk, so the
 //     transform is verified, not trusted.
 //   • the function's OWN files with exactly two path prefixes substituted:
 //     `../../../src/core/` → `./vendor/core/` and `../../../src/data/` →
 //     `./vendor/data/`, then the same strip (a no-op there — see below).
+//
+//   • every module, the function's own and the vendored, without its comments
+//     (2026-12-24, `stripComments`; the section below says why it is safe).
+//
+// ── THE COMMENTS STAY HOME (2026-12-24) ────────────────────────────────────
+// This tool shipped comments as written, and nothing depended on them: they rode
+// along because the payload was defended as "the reviewed bytes". They were 58%
+// of it. Supabase refuses a function over 5 MB when it bundles on its own side
+// (its docs, "Edge Functions limits"), which is what `supabase functions deploy`
+// falls back to whenever Docker is not running, and the payload stood at 4.2 MB.
+// What each reader of the payload needs, and still has:
+//   • THE HASH and the live drift check compare two packs of the same bytes, so
+//     they hold as they did. A comment-only edit no longer moves the hash and no
+//     longer asks for a deploy: the program is the same one.
+//   • THE STEP-BACK keeps a pack by its hash and packs an older release with that
+//     release's own packer, so an older pack is still made as it was deployed
+//     (tools/deploy-edge.local.mjs keepFrom lends that tree the parser).
+//   • A LIVE ERROR'S LINE NUMBER is still the repo's: every line break stays.
+//   • THE VARIANT FENCE reads a marker comment, so it reads each file before
+//     the comments go.
+// The comments are found by TypeScript's parser, never a pattern, and
+// tests/edge-comments.mjs has a second parser agree that every module is the
+// same program with and without them.
 //
 // ── WHY BYTE-IDENTICAL VENDORING HAD TO GO, AND WHAT REPLACED IT ───────────
 // The previous revision defended "the vendored files are byte-identical to the
@@ -76,10 +98,10 @@
 // So the invariant is deliberately weakened by exactly one step, and it is
 // still an invariant that a test can hold:
 //
-//     vendored payload bytes === stripVersionQueries(repo bytes)
+//     vendored payload bytes === stripComments(stripVersionQueries(repo bytes))
 //
-// — identical after ONE mechanical, total, verifiable transform, rather than
-// identical outright. `--check` asserts that equation against the raw bytes on
+// — identical after mechanical, total, verifiable transforms, rather than
+// identical outright (the comments joined the version query on 2026-12-24). `--check` asserts that equation against the raw bytes on
 // disk. A pack() that started rewriting anything else still fails there.
 //
 // ── WHY THE STRIP IS UNCONDITIONAL, NOT A FLAG ─────────────────────────────
@@ -170,16 +192,18 @@ import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../tests/_is-main.mjs';
+import { stripComments } from './strip-comments.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const FUNCTIONS = join(ROOT, 'supabase', 'functions');
 
-/* The only two roots a function may vendor from. Anything else is a mistake we
+/* The only roots a function may vendor from: src's two, and the one folder functions share (`_shared`, whose name Supabase never deploys). Anything else is a mistake we
    want to hear about at pack time, not at deploy time: `src/features/*` is not
    DOM-free and `src/legacy.js` is the monolith. */
 const VENDOR_ROOTS = [
   { repo: join('src', 'core'), packed: 'vendor/core' },
   { repo: join('src', 'data'), packed: 'vendor/data' },
+  { repo: join('supabase', 'functions', '_shared'), packed: 'vendor/shared' },
 ];
 
 const toPosix = (p) => p.split(sep).join('/');
@@ -212,7 +236,7 @@ function vendorFor(absPath) {
   return null;
 }
 
-/* THE ONE ALLOWED TRANSFORM ON VENDORED CONTENT.
+/* THE ONE TRANSFORM THAT TOUCHES VENDORED CODE (its comments go too: tools/strip-comments.mjs).
    Remove `?v=NNN` from relative import specifiers. Nothing else — not from a
    bare/npm/https specifier, not from a string that is not an import, not from
    an asset URL. Total and mechanical, so `packed === strip(disk)` is a property
@@ -262,21 +286,23 @@ export function variantProblems(files) {
   return out;
 }
 
-/** Apply the two — and only two — prefix substitutions, then the strip. */
+/** Apply the three — and only three — prefix substitutions, then the strip. */
 export function rewriteFunctionSource(src) {
   return stripVersionQueries(
     src
       .replaceAll('../../../src/core/', './vendor/core/')
-      .replaceAll('../../../src/data/', './vendor/data/'));
+      .replaceAll('../../../src/data/', './vendor/data/')
+      .replaceAll("'../_shared/", "'./vendor/shared/"));
 }
 
-/** The INVERSE of the two substitutions. Exists so `--check` can verify a
+/** The INVERSE of the three substitutions. Exists so `--check` can verify a
     ROUND TRIP against the bytes on disk instead of re-running the forward
     transform and comparing it to itself (review S10). */
 export function unrewriteFunctionSource(packed) {
   return packed
     .replaceAll('./vendor/core/', '../../../src/core/')
-    .replaceAll('./vendor/data/', '../../../src/data/');
+    .replaceAll('./vendor/data/', '../../../src/data/')
+    .replaceAll("'./vendor/shared/", "'../_shared/");
 }
 
 // ── The payload fingerprint ─────────────────────────────────────────────────
@@ -296,7 +322,7 @@ export function payloadHash(files) {
   return h.digest('hex');
 }
 
-/** Vendored files ship with the one allowed transform applied, always. */
+/** Vendored files ship with the ?v= strip applied, always. */
 export function vendorSource(src) {
   return stripVersionQueries(src);
 }
@@ -336,8 +362,13 @@ export async function pack(fnName) {
       problems.push(`${packedName}: dynamic import() — the packer cannot follow it; use a static import`);
     }
 
+    const written = isFunctionFile ? rewriteFunctionSource(src) : vendorSource(src);
+    let content = written;
+    try { content = stripComments(written, packedName); }
+    catch (e) { problems.push(`${toPosix(relative(ROOT, abs))}: does not parse, so its comments cannot be taken out (${e.message})`); }
     files.set(packedName, {
-      content: isFunctionFile ? rewriteFunctionSource(src) : vendorSource(src),
+      content,
+      written,
       origin: toPosix(relative(ROOT, abs)),
       vendored: !isFunctionFile,
     });
@@ -388,7 +419,8 @@ export async function pack(fnName) {
         + `"Module not found". A ?v= cache-buster is a browser mechanism and must not reach the payload.`);
     }
   }
-  problems.push(...variantProblems(out));
+  /* before the comments went: the shelf's marker is one */
+  problems.push(...variantProblems(out.map((f) => ({ ...f, content: files.get(f.name).written || f.content }))));
 
   /* THE FINGERPRINT. Taken over the payload as it stands — with payload-hash.js
      still carrying the placeholder — and then stamped into that one file. The
@@ -415,10 +447,10 @@ export async function pack(fnName) {
  * What it does assert, all against the RAW bytes on disk rather than against a
  * re-run of the transform under test:
  *   • every module in the graph exists and is reachable by a static specifier;
- *   • a vendored file equals `stripVersionQueries(source)` — the ONE allowed
- *     transform and nothing else, so a pack() that started rewriting vendored
- *     content still fails here;
- *   • a function file round-trips: `unrewrite(packed) === disk`;
+ *   • a vendored file equals `stripComments(stripVersionQueries(source))` and
+ *     nothing else, so a pack() that started rewriting vendored content still
+ *     fails here;
+ *   • a function file round-trips: `unrewrite(packed) === disk`, comments aside;
  *   • no `../../../src/` survived into a packed function file;
  *   • no relative specifier in the payload still carries a `?v=` (in pack());
  *   • no balance variant, shelf file or `.shipped.js` side copy is in the payload (variantProblems, in pack());
@@ -456,12 +488,12 @@ export async function check(fnName) {
     if (f.vendored) {
       /* THE WEAKENED-BUT-STILL-HELD INVARIANT (see the header). Byte-identity
          had to go — the hosted bundler rejects the `?v=` — so what stands in its
-         place is identity after ONE named, total, mechanical transform. The
+         place is identity after two named, total, mechanical transforms. The
          right-hand side is the raw disk bytes put through that transform, not a
          re-run of pack(), so a future pack() that started rewriting anything
          else about vendored content still fails here. */
-      if (f.content !== stripVersionQueries(src)) {
-        out.push(`${f.name}: a VENDORED file was modified beyond the ?v= strip — it must equal stripVersionQueries(${f.origin})`);
+      if (f.content !== stripComments(stripVersionQueries(src), f.name)) {
+        out.push(`${f.name}: a VENDORED file was modified beyond the ?v= strip and its comments — it must equal stripComments(stripVersionQueries(${f.origin}))`);
       }
       continue;
     }
@@ -474,7 +506,7 @@ export async function check(fnName) {
        way. That is NOT a hole: `versionQueryGuard()` separately asserts the disk
        side has no `?v=` at all, which makes this normalisation a provable no-op
        rather than a place a difference could hide. */
-    const want = stripVersionQueries(src);
+    const want = stripComments(stripVersionQueries(src), f.name);
     if (back !== want) {
       out.push(`${f.name}: packing is not reversible — unrewrite(packed) differs from ${f.origin}`);
     }
@@ -484,6 +516,7 @@ export async function check(fnName) {
     if (f.content.includes('../../../src/')) {
       out.push(`${f.name}: an unrewritten '../../../src/' path survived packing`);
     }
+    if (f.content.includes("'../_shared/")) out.push(`${f.name}: an unrewritten '../_shared/' path survived packing`);
   }
   return out;
 }

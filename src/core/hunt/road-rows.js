@@ -130,16 +130,23 @@ export function roadHeal(u, c) {
   if (r.healLow && !c.shell && c.to && under(c.to, LINES.mend)) bp += r.healLow;
   return Math.max(0, BP + bp) / BP;
 }
-/** A mana cost, a food's or a drink's restore, a Recovery ability's leech and the hero's maximum Health: their multipliers. */
+/** A mana cost, a food's or a drink's restore: their multipliers. */
 export const roadShare = (u, k) => (BP + u.roads[k]) / BP;
 
+/** Maximum Health `maxHp` under a Talent share of `bp`, in whole numbers: the server's hr_vitals_of rounds the same way (2260-town-health-talents.sql). */
+export const talentHp = (maxHp, bp) => Math.floor((maxHp * (BP + bp) + BP / 2) / BP);
+
 /** WRITE HERO UNIT `u`'S TALENTS at a boundary (syncParty): `r`, its record of partyRoads, or null; `maxHp`, its maximum Health
-    without them (raise-only in a hunt, as a Level's is). */
+    without them. A gain is raise-only in a hunt, as a Level's is, and a hero at full Health stays full; a Vow that costs Health
+    (Light Harness) takes it at every boundary, since syncUnit writes the maximum without Talents just before. */
 export function syncRoads(u, r, maxHp) {
   if (r) u.roads = r; else if (u.roads) delete u.roads;
   const mods = moveModsOf(r);
   if (mods) u.moveMods = mods; else if (u.moveMods && r) delete u.moveMods;
-  if (r && r.hp) u.maxHp = Math.max(u.maxHp, Math.round(maxHp * roadShare(u, 'hp')));
+  if (!r || !r.hp) return;
+  const full = u.hp >= u.maxHp, max = talentHp(maxHp, r.hp);
+  u.maxHp = r.hp > 0 ? Math.max(u.maxHp, max) : max;
+  if (full || u.hp > u.maxHp) u.hp = u.maxHp;
 }
 
 /** The Talents of the party as it stands, on every hero in the world, once each is synced at a boundary (combat-sim.js). */
@@ -162,6 +169,7 @@ function moveModsOf(r) {
   if (m) return m;
   m = {};
   for (const a of Object.values(ABILITIES)) {
+    /** @type {{ cdPm?: number, statusMs?: number, turnsMs?: number, spreadPm?: number, guardPm?: number, coverPm?: number }} */
     const o = {};
     if (r.counter && a.counter) o.cdPm = Math.round(r.counter / 10);
     if (r.control && a.type === 'control') {

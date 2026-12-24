@@ -74,7 +74,7 @@ export function lookFacts(id, o, role, c) {
     canEquip: state === 'premium' || state === 'kept',
     canTakeOff: state === 'worn',
     /* the version this hero's role draws; a look with none shows as it was drawn, so the player sees what it is */
-    sprite: fits && role ? outfitSprite(id, role.id) : OUTFITS[id],
+    sprite: fits && role ? outfitSprite(id, role.id, role.weapon) : OUTFITS[id],
     offer,
     keep: { shown, off: !!keepWhy, why: keepWhy, words: shown ? t('shop.wd_keep', { crowns: whole(offer.crowns) }) : '' },
   };

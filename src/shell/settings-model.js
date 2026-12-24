@@ -39,6 +39,7 @@ export function visible(ctx, row) {
 }
 
 export function read(ctx, row) {
+  if (typeof row.shown === 'function') return row.shown(ctx);   // the server's own word
   const b = row.bind;
   if (b.store === 'float') return floatShown(ctx.character, b.type, b.target);
   if (b.store === 'hud') { const L = ctx.hud.layoutOf(b.id); return L ? L.visible : row.default; }

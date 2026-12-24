@@ -74,7 +74,8 @@ async function sources(over) {
 }
 
 /* ── SW-1 ─────────────────────────────────────────────────────────────── */
-const SPEAK = ['runIntent', 'refusalText', 'refusalWords'];
+/* gmRefusal (game-master-parts.js) is refusalText with the Game Master's own refusals before it */
+const SPEAK = ['runIntent', 'refusalText', 'refusalWords', 'gmRefusal'];
 /* Calls that are not a player's action (nothing to refuse to a press), each with why. */
 const QUIET = Object.freeze({
   settleTownActivity: 'a best-effort collect before a start; the start itself is the intent that answers',
@@ -82,10 +83,12 @@ const QUIET = Object.freeze({
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',
   'try { await readOffers(account, cs); } catch': 'the trade offers\' background read (offer-watch.js, on an inbox nudge or a hero opening); a refusal leaves the lines as they are, and the next nudge, (re)join or open reads again',
   'r = await carryOnPlan(ctx.account, cs, null); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
+  'Promise.resolve(c.returnSeen(n.id))': 'a line about a returned item, put away: it is gone from the page at once, and a refused close brings it back with the next answer',
   'm.readRoster(account)': 'the clan invites\' background read (social-watch.js, once a page while the Clan door is shut); a refusal leaves the door as it is',
   'm.clanWaits(r)': 'no ask: the roster that read brought, turned into alerts (clan-intents.js clanWaits, pure); a refused read makes none',
   /* THE FIRST MINUTE (src/app/first-entry.js): sent once for a hero just made, not for a press of these verbs */
   'const r = await takeTask(account, cs, FIRST_TASK': 'the first minute\'s courtesy take of Tamsin\'s rat task: the game opens without it, and her card in town offers the task again with its own Take, which speaks',
+  askSales: 'All Heroes\' Recent Sales read (buyback.js readSales) on opening and after a sale, never a press: a refusal leaves the list unshown, and Buy Back itself speaks',
   /* Wanted demand (market-demand.js, lane/market-wanted-client): the bag's and Storage's one read per opening, never a press */
   askDemand: 'the bag\'s and Storage\'s demand read on opening (market-demand.js): a refusal leaves the tips on the shop\'s value, waits five minutes, and the next opening asks again',
 });
@@ -202,6 +205,17 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
   ],
+  /* upgrades put on during a hunt (hunt-upgrades.js): the next press waits for the pieces on their way, and says so itself */
+  'src/shell/needs-you.js': [
+    { cond: 'd.off', words: "pending && st && st.armed && d.go === 'regear' ? st.armed : d.label", where: 'Equip upgrades on the return card while pieces are on their way: the press itself reads "Equipping…" (gear-choice.js)' },
+  ],
+  /* Why did we die? (why-died.js): the line beside the press reads "Reading the hunt…" while the server answers */
+  'src/shell/why-died.js': [
+    { cond: "!!st && st.state === 'busy'", words: "st.state === 'busy' ? t('early.why_busy')", where: 'Why did we die? on the report while its answer is on the way: the line beside it says so' },
+  ],
+  'src/shell/windows/report-gear.js': [
+    { cond: 'p.off', words: "t(p.off ? 'bag.equipping'", where: 'Equip Upgrades on Welcome Back while pieces are on their way: the press itself reads "Equipping…"' },
+  ],
   /* the slain heroes in Your Heroes (H15): the portrait shows a hero, Rejoin brings one back */
   'src/shell/widgets/iron-fallen.js': [
     { cond: 'way.full', words: "(way.full ? refusalWords('party_full') : '')", where: 'Rejoin Party on the plate in town while no seat is left: the line under the plate says the party is full' },
@@ -262,7 +276,7 @@ export const REASONS = Object.freeze({
     { cond: 's.out || s.busy || !s.flame.keep', words: "k.keep === 'off' ? t('annex.burns_out')", where: 'Sell the Rest: the same heading while hunting; with Auto-burn off, the lit choice right above it reads "Off: Fire burns out"' },
   ],
   'src/shell/windows/house-works-body.js': [
-    { cond: '!v.canBuy', words: "text(box.querySelector('.hk-why'), v.why)", where: 'Buy on the hall works: the line under the list says why (short of the price, the daily limit); only the next work shows a Buy, and every work built reads "Every work built"' },
+    { cond: '!v.canBuy', words: "text(box.querySelector('.hk-why'), v.why)", where: 'Buy on the hall works: the line under the list says why (short of the price, the daily limit); only the next work shows a Buy, and every work built reads "All Works Built"' },
   ],
   /* the weapon glow row (1101-weapon-glow.sql, GL-3): only the next tier shows a Buy, only an owned tier not shown an Equip */
   'src/shell/windows/character/glow-body.js': [
@@ -270,6 +284,12 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/house-dummy.js': [
     { cond: '!canBuy', words: "text(box.querySelector('.hd-why'), block)", where: 'Unlock on the dummy: the line under the ladder says why (no Homestead, short of the next price); every skill held reads "Every skill is unlocked" and hides the buttons' },
+  ],
+  /* the boss's page of Preparation in the new interface (Call Out and Boss Hall on one page) */
+  'src/shell/windows/boss-iron.js': [
+    { cond: 'n <= 1 : n >= top', words: "q ? t('bossfight.up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
+    { cond: 'r.off', words: "text(foot.querySelector('.hw-stance-note'), r.said)", where: 'Careful / Steady / Bold for the boss: the line under the pick says a member\'s Risk is set by the party leader, that it is being read, or Sending…' },
+    { cond: '!!why || !read.open', words: "text(cost.firstElementChild, why || side.cost[0])", where: 'Call Out / Open the hall: what holds it stands beside the press in place of its cost (Requires 10 Wins, Requires 1 Hall Key, Available in Town, Party Leader Only, Loading…); with a press out the page\'s line says Sending…' },
   ],
   'src/shell/windows/boss-call-pane.js': [
     { cond: '!open', words: 'BOSS_CALL_WORDS.noQuote', where: 'Call out: the line above the press reads the server\'s why (party of two, leader only, 3 a day), the hunt under way, or no answer yet' },
@@ -317,13 +337,13 @@ export const REASONS = Object.freeze({
   /* the Unmarked Catacombs (lane/b-catacombs-client): Enter has the line above it, the Start Room says the server listed none, a door past
      the record is dim under the wing's own Deepest Room */
   'src/shell/windows/tower-catacombs.js': [
-    { cond: 'pending || !listed', words: "t('catacomb.wing_best', { room: whole(w.best) })", where: 'A vault door: a press only for a door the record reaches; one past it is dimmed, and the picked wing says how deep the hero has been ("Deepest Room: 10"), the first door past it tagged Next key' },
+    { cond: 'pending || !listed', words: "t('catacomb.wing_best', { room: whole(w.best) })", where: 'A vault door: a press only for a door the record reaches; one past it is dimmed, and the picked wing says how deep the hero has been ("Deepest Room: 10"), the first door past it tagged Next Key' },
     { cond: '!w || !w.checkpoints.length', words: "t('catacomb.off_no_start')", where: 'Start Room: off while a press is out (the busy line says so) or when the server lists no door for the wing, which the line above Enter says (No start room available)' },
     { cond: '!!block', words: "text(pane.querySelector('.tk-off-why'), block)", where: 'Enter: the line above it says why (out hunting, already descending, a seat that does not lead, the door\'s Level with each seat under it, no door the server lists), and data-off-why says it on a press' },
   ],
   'src/shell/windows/tower-chest.js': [
     { cond: '!!block', words: "text(pane.querySelector('.tc-off-why'), k ? block : '')", where: 'Use: the line above it says why (out on a hunt, no key, its weapons not built, the key family\'s week of chests used); with no key held the press is hidden and the pane says how to earn one' },
-    { cond: '!!block || all < 2', words: "t('tower.opens_left')", where: 'Use all: off for Use\'s reasons (the line above), or when the key family\'s week leaves one chest, which its "Opens left 1 / 6" line says; hidden with fewer than two keys held' },
+    { cond: '!!block || all < 2', words: "t('tower.opens_left')", where: 'Use All: off for Use\'s reasons (the line above), or when the key family\'s week leaves one chest, which its "Opens left 1 / 6" line says; hidden with fewer than two keys held' },
     { cond: 'pending || !held', words: "t('tower.key_held', { count: whole(k.heldAll) })", where: 'A key slot (direction A): off for a key not held, which its own count says on it ("Held: 0"), dimmed' },
   ],
   'src/shell/windows/hallmark-pane.js': [
@@ -336,7 +356,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/market/browse.js': [
     { cond: '!plan.qty', words: "t('market.need_more', { left: goldWords(-left) })", where: 'Buy: the line under it says what the purse is short of, and data-off-why says it on a press; with nothing to buy the page says none are for sale' },
-    { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
+    { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try Again and Cancel stay on; the window\'s line says why' },
   ],
   /* Trade between players (1092-market-reserved.sql): the Weighhouse's Trade tab */
   'src/shell/windows/market/offers.js': [
@@ -346,8 +366,8 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/market/sell.js': [
     { cond: 'sug === null', words: "!s ? '…'", where: 'Suggested: off only until the server has said the item\'s floor and ceiling; the facts read … until then' },
-    { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
-    { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
+    { cond: '!s || !!stops', words: "text(foot.querySelector('.hw-mk-why'), stops || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
+    { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try Again and Cancel stay on; the window\'s line says why' },
   ],
   /* Single pieces on the Weighhouse (1271-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */
   'src/shell/windows/market/sell-pieces.js': [
@@ -356,7 +376,7 @@ export const REASONS = Object.freeze({
   ],
   /* Wanted orders (market release 1, lane/market-wanted-client): Browse's Post a Wanted and the piece Wanted under Rares */
   'src/shell/windows/market/wanted.js': [
-    { cond: 'v.off || !!g', words: "text(foot.querySelector('.hw-mk-why'), why);", where: 'a Wanted\'s fields: off while the window is off (its state line says why) or while a lost answer is out, when they hold what was sent and the press reads Try again' },
+    { cond: 'v.off || !!g', words: "text(foot.querySelector('.hw-mk-why'), why);", where: 'a Wanted\'s fields: off while the window is off (its state line says why) or while a lost answer is out, when they hold what was sent and the press reads Try Again' },
     { cond: 'v.off || !!why', words: "text(form.querySelector('.hw-mk-why'), why);", where: 'Post a Wanted: its own line says the reason (how many, the price under the floor or over the most, short of the gold held, the Wanted limit)' },
   ],
   'src/shell/windows/market/rares.js': [
@@ -397,16 +417,17 @@ export const REASONS = Object.freeze({
     { cond: 'rules && !no && !sc.pending', words: 'held.concat(rules ?', where: 'the Loot Rule\'s choices: why one is off, and the rules still loading, stand under the group' },
   ],
   'src/shell/windows/inventory/grid.js': [
-    { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
+    { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null, rares), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
-    { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
+    { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell Selected / Sell All: off only before the shop section loads; the tools row value line says so' },
     { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? (unplanned ? tw('shop.dispatch_none_set') : dWhy) : '', false);", where: 'Apply Loot Rules: its own line in the foot (out hunting, reading the bag, no plan set); gone with no plan set, and under ?ui=iron gone in a hunt and always there in town (P2-15)' },
-    { cond: '!!why', words: "text(li.querySelector('.hw-loot-why'), [withNeed(st.cs, l.item), offWhy]", where: 'the This hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row\'s why line (.hw-loot-why)' },
+    { cond: '!!why', words: "text(li.querySelector('.hw-loot-why'), [withNeed(st.cs, l.item), offWhy]", where: 'the This Hunt row: a plan the server refuses for the item (starting kit, no shop price) is said on the row\'s why line (.hw-loot-why)' },
     { cond: 'sc.confirm.empty', words: 'hw-confirm-note', where: 'the confirmation lists what is kept' },
-    { cond: '!st.rules', words: "tw('satchel.loading_loot_plans')", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
+    { cond: '!st.rules', words: "tw('satchel.loading_loot_plans')", where: 'the This Hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
     { cond: '!cur', words: "cls(pick, 'is-on', !!cur)", where: 'More sits on the picked line, which shows only with a stack picked' },
   ],
   'src/shell/windows/inventory/key-ring.js': [
+    { cond: '!!why', words: "ring.keys.length ? why : t('bag.ring_empty')", where: 'Deposit a key: the line under the keys says Storage is in town while the hero hunts' },
     { cond: 'purseShort(st.cs, ring.offer.gold)', words: "payWord(st.sc, 'ring', ring.offer.gold,", where: 'Unlock the Key Ring with a purse the server says is short: the press itself reads "Need 25,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/windows/inventory/doll.js': [
@@ -421,7 +442,7 @@ export const REASONS = Object.freeze({
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
     { cond: 'sc.pending || !!sw.off', words: 'text(onB, sw.off || sw.press)', where: 'a Trait piece\'s Equip on another hero: the press itself reads "Wenna is hunting" while she is out' },
     /* a Rare's List on market (lane/market-pieces-client): off while the server's last market answer says trading is off */
-    { cond: 'sc.pending || shut', words: "text(mkB, shut ? t('bag.trading_later')", where: 'a Rare\'s List on market: the press itself reads "Trading opens with the Market" while trading is off, and data-off-why says it on a press' },
+    { cond: 'sc.pending || shut', words: "text(mkB, shut ? t('bag.trading_later')", where: 'a Rare\'s List on Market: the press itself reads "Trading opens with the Market" while trading is off, and data-off-why says it on a press' },
   ],
   /* lane/imbue-live: an imbuement row's Imbue (hr_imbue_apply): off mid-hunt, on a bare slot, under its band (the server's `wearable`) or short of
      the fee, and the need line under its name says which */
@@ -431,8 +452,8 @@ export const REASONS = Object.freeze({
   ],
   /* lane/trait-reroll: the reroll's paid press and its Take / Keep say why on the panel's one line; a guide's Hire on its own row */
   'src/shell/windows/inventory/reroll.js': [
-    { cond: 'sc.pending || o.locked', words: "off || says)", where: 'the panel\'s line: rerollOffWhy says the hunt\'s lock first, and data-off-why says it on a press' },
-    { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!why', words: "off || saysOf(c.q, own))", where: 'the panel\'s line says the hunt\'s lock and the piece\'s own refusal; a Trait\'s own reason (its price, no other Trait) is data-off-why on its press' },
+    { cond: 'sc.pending || !!off', words: "off || saysOf(c.q, own))", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
   ],
   /* lane/carry-rank: the Carry over page's one press; the line over it speaks for every rule */
   /* lane/hunt-drops-3: a cache's Open; the panel's line says the ask, the purse, the day, the open offer or the server's own refusal */
@@ -491,7 +512,7 @@ export const REASONS = Object.freeze({
     /* 1693-tool-fittings.sql: an option of the fitting's picker, off while the company has none of that kind */
     { cond: 'f.leftMs < 1 && f.stock < 1', words: "t('work.fit_out'", where: 'a tool fitting in the picker: the line under it says none is in Storage, and the Jobs list has the recipe that makes it' },
     { cond: '!!sc.pending || !!sc.benchAsk', words: "sc.benchAsk || ''", where: 'the workstation\'s Buy while its question is open: the question under it (or, on a sheet, over it)' },
-    { cond: 'short || !!lack || !!sc.pending', words: 'short ? feeShort(cs, next.price)', where: 'the question\'s Buy: the line beside the tier (its price and how much more gold, or Not enough materials) and the table over it, a row a good with what is missing' },
+    { cond: 'short || !!lack || !!sc.pending', words: 'short ? feeShort(cs, next.price)', where: 'the question\'s Buy: the line beside the tier (its price and how much more gold, or Missing Materials) and the table over it, a row a good with what is missing' },
   ],
   'src/shell/windows/work-jobs.js': [
     /* a kit-trade job (1073-k1-job-slice.sql): the row's quote line is the server's refusal in words; the job line above names a running job */
@@ -515,6 +536,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/hunts.js': [
     { cond: 'follower', words: "t('hunts.lead_follower')", where: 'the page lead for a party member' },
     { cond: '!!now', words: 'carriedWords(carried)', where: 'a running hunt: the page says what it carries; the top bar has Leave' },
+  ],
+  'src/shell/stop-jobs.js': [
+    { cond: '!!v.pending', words: "t('training.busy_stop')", where: 'Stop Training and Stop Job: off only while a press is out, and the foot\'s status line says so; the reason stands beside each' },
   ],
   'src/shell/windows/hunt-compare.js': [
     { cond: ".hw-hunt-enter').disabled", words: "root.querySelector('.hw-hd-foot .hw-hunt-enter').disabled", where: 'the comparison\'s switch follows the foot\'s own press, and the foot\'s line under it (hunts.js .hw-enter-why) stays in view and says why' },
@@ -573,7 +597,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/characters.js': [
     { cond: "x.slot === ctx.character.slot || !ctx.goTo", words: "t('heroes.on_screen')", where: 'the button reads Viewing' },
     { cond: '!can', words: "t('heroes.rename_short', { gold: gold(purse) })", where: 'the rename quote: price, why not available, or the gold you have' },
-    { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party full")' },
+    { cond: 'can.entry.off', words: 'text(inv, can ? can.entry.label', where: 'the phone\'s Invite: an off entry reads its reason as its label ("Party Full")' },
   ],
   'src/shell/windows/havora-iron.js': [
     { cond: 'shut', words: "fact('estate.status', t('estate.limit_reached'))", where: 'Donate\'s field and Max: the row over them reads Daily Limit Reached, or Available Gold shows a purse under the least gift' },
@@ -600,6 +624,12 @@ export const REASONS = Object.freeze({
   'src/shell/windows/settings-iron/privacy.js': [
     { cond: "v.busy === 'privacy' || waits", words: "waits ? t('clan.quiet_wait')", where: 'Show Online Status, Whispers From and Invitations From: "Connecting…" stands under them until the server has said how they stand; otherwise only while a pick is being answered' },
   ],
+  'src/shell/windows/settings-discord.js': [
+    { cond: "v.busy === 'discord'", words: "said.discord", where: 'the same two in the classic window: only while a press is being answered' },
+  ],
+  'src/shell/windows/settings-iron/discord.js': [
+    { cond: "v.busy === 'discord'", words: "said.discord", where: 'Show in Discord and the linked account: only while a press is being answered' },
+  ],
   'src/shell/windows/settings-iron/size.js': [
     { cond: '!sizeOffered(win, Number(o.value))', words: "[data-sid=\"screen.size\"]", where: "Interface Size's list: the row's help reads \"Sizes too large for the game window cannot be selected.\" (setwin.row_isize_h)" },
   ],
@@ -621,7 +651,7 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || (page && !ok)', words: "markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');", where: 'Expand Storage on the next chest\'s page: the rows over it show each thing short in the loss color, and Gold Needed' },
   ],
   'src/shell/windows/characters-iron.js': [
-    { cond: 'sc.inviting || (!!can && !!can.entry.off)', words: "text(inv, can ? can.entry.label", where: 'Invite: an off entry reads its reason as its label ("Party full")' },
+    { cond: 'sc.inviting || (!!can && !!can.entry.off)', words: "text(inv, can ? can.entry.label", where: 'Invite: an off entry reads its reason as its label ("Party Full")' },
   ],
   'src/shell/windows/character/iron-rename.js': [
     { cond: '!q.available || short', words: "text(box.querySelector('.ic-ask-why')", where: 'the line over the buttons says why (renamed today), and the Gold Needed row stands above for a purse under the price' },
@@ -660,10 +690,27 @@ export const REASONS = Object.freeze({
   ],
   /* Report a player (1326-player-reports.sql) */
   'src/shell/windows/report-player.js': [
-    { cond: "!r || !f.reason", words: "t('moderation.pick_reason')", where: 'Send report: the line beside it says Pick a reason until one is picked; with nobody named the window says how to pick one (Right-click a player)' },
+    { cond: "!r || !f.reason", words: "t('moderation.pick_reason')", where: 'Send Report: the line beside it says Pick a reason until one is picked; with nobody named the window says how to pick one (Right-click a player)' },
     { cond: "f.state === 'sending' || f.state === 'sent'", words: "t('moderation.report_sent')", where: 'the reasons once sent: the line beside Send says Report sent (Sending… while the press is out)' },
   ],
-  'src/shell/windows/game-master-body.js': [
+  /* the Bug Reports page (2181-bug-digest.sql): what it runs on is said in the rows over its buttons */
+  'src/shell/windows/game-master-bugs.js': [
+    { cond: '!p.waiting', words: "text($('.gb-waiting'), p ? String(p.waiting)", where: 'Summarize Now: the rows over it read Daily Summary Off, or New Reports 0, and a run that is out reads "Summary in progress" under it' },
+    { cond: "b === 'gb-switch' && !p", words: "t('gmbugs.reading')", where: 'Turn On before the first answer: the page reads "Loading…", or the refusal' },
+    { cond: "x.state !== 'done'", words: "d.state === 'failed' ? whyNot(d.reason)", where: 'a summary that was not made: its own line in All Summaries says why' },
+  ],
+  'src/shell/windows/game-master-announce.js': [
+    { cond: '!toGame', words: "attr($('.gn-own'), 'hidden', own && toGame ? null : '')", where: 'the ready message is the game\'s: with Game unticked its box right under reads empty, and only Discord\'s own field is left' },
+    { cond: '!list.discord', words: "text($('.gn-no-hook')", where: 'Discord: the words beside its box read Not set up' },
+  ],
+  'src/shell/windows/game-master-find.js': [
+    { cond: 'st.pending || !!on', words: "attr($('.gf-now'), 'hidden', on ? null : '')", where: 'Start Now while a round is on: Active Round stands beside it with its time left and End Early' },
+  ],
+  'src/shell/windows/game-master-items.js': [
+    { cond: '!may || st.pending', words: "t('gmtools.it_h_' + l.how)", where: 'a row that was neither sold nor broken down is no choice: its Action column says what it was, and the side says which rows can be picked' },
+    { cond: 'st.pending || !st.check', words: "text($('.gi-said'), st.said)", where: 'Return Item until the server says what it would do: a refused check is in the line under the button' },
+  ],
+  'src/shell/windows/game-master-reports.js': [
     { cond: "st.pending || r.own || r.status === 'closed'", words: "t('moderation.own')", where: 'Open hero and Close on a report: the line above them says the GM is part of it, or the report\'s note line reads Closed: with its note' },
   ],
   'src/shell/windows/friends-iron.js': [
@@ -681,7 +728,7 @@ export const REASONS = Object.freeze({
     { cond: 'purseShort(ctx.character, r.price)', words: "t('clan.found_go', { gold: whole(r.price) }), ctx.character)", where: 'Found a clan with a purse the server says is short: the press itself reads "Need 100,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/widgets/party-panel.js': [
-    { cond: '!x.back', words: "x.back ? '' : refusalWords('party_full')", where: 'Rejoin party beside a fallen hero while no seat is left: the line above it says the party is full' },
+    { cond: '!x.back', words: "x.back ? '' : refusalWords('party_full')", where: 'Rejoin Party beside a fallen hero while no seat is left: the line above it says the party is full' },
     { cond: 'pending || !!why', words: "attr(b, 'title', why || null)", where: 'Leave party and Disband while the party hunts: a press on either says "Not during a hunt" or "Party still hunting" beside it (off-why.js)' },
   ],
   'src/shell/widgets/party-hold.js': [],
@@ -692,11 +739,11 @@ export const REASONS = Object.freeze({
   ],
   /* THE PARTY'S ONE RULE (1093-party-rule.sql): off on every seat but the leader's, and its label says who picks it */
   'src/shell/widgets/party-leave.js': [
-    { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'The party rule on a seat that does not lead: the label reads "When Stamina or Supplies Run Out (Set by Brenna)"' },
+    { cond: '!v.isLeader', words: "t(line.read, { name: v.leader })", where: 'Either party rule on a seat that does not lead: the label reads "When Stamina or Supplies Run Out (Set by Brenna)"' },
   ],
   'src/shell/widgets/hunt-topbar.js': [],
   'src/shell/context-menu.js': [
-    { cond: 'e.off', words: "typeof off === 'string' && off ? off", where: 'an off entry reads its reason as its label ("Party full")' },
+    { cond: 'e.off', words: "typeof off === 'string' && off ? off", where: 'an off entry reads its reason as its label ("Party Full")' },
   ],
   'src/shell/hud-settings.js': [
     { cond: 'row.removable', words: 'hs-hudset-show', where: 'a fixed widget\'s box (cannot be hidden by design; the row is labelled)' },
@@ -788,7 +835,7 @@ async function pure(base = ROOT) {
   if (!gate || /did not go through/.test(gate)) fails.push('SW-3 a spawn-gated hunt reads the fallback: ' + JSON.stringify(gate));
   /* SW-5 TRADING OFF IS SAID IN THE BAG (blind playthrough 2026-12-13, C2-F3: "List on market" opened a Weighhouse reading "Trading paused" on
      every row): while the server's last market answer says trading is off, the item menu's entry is ONE off line in its own words, never a
-     press into the paused window; with trading on (or before any answer) it is List on market (CONTROL) */
+     press into the paused window; with trading on (or before any answer) it is List on Market (CONTROL) */
   const MD = await imp('src/shell/windows/market-door.js'), MN = await imp('src/shell/windows/inventory/menu.js'), IST = await imp('src/shell/windows/inventory/state.js');
   const hero = { slot: 0, read: () => null };
   const st = { cs: hero, sc: IST.scratchOf(hero), qty: new Map([['copper_ore', 5]]), eq: {}, bar: null, shop: null, rules: { locked: new Set(), loot: {} } };
@@ -799,7 +846,7 @@ async function pure(base = ROOT) {
   const on = entry();
   note(hero, false);
   const off = entry();
-  if (!/>List on market</.test(before) || / disabled>/.test(before) || !/>List on market</.test(on) || / disabled>/.test(on)) fails.push('SW-5 (CONTROL) trading on, the bag\'s entry reads ' + JSON.stringify([before, on]));
+  if (!/>List on Market</.test(before) || / disabled>/.test(before) || !/>List on Market</.test(on) || / disabled>/.test(on)) fails.push('SW-5 (CONTROL) trading on, the bag\'s entry reads ' + JSON.stringify([before, on]));
   if (!/ disabled>Trading opens with the Market</.test(off)) fails.push('SW-5 trading off, the bag\'s entry reads ' + JSON.stringify(off));
   /* ...and the page's market watch (market-watch.js) says it from the server's raw rules, with the window's model never loaded: rules it
      cannot read leave the last answer standing (CONTROL) */

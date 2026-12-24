@@ -38,7 +38,7 @@ import { SKILLS_DEF } from '../data/skills.js';
 /* the flavour lines load by URL, once the town is up (./item-flavour-door.js): never on the town's boot path */
 import { flavourLine } from './item-flavour-door.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, benchSpends, isSuperRare } from './bag-model.js';
+import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, benchSpends, isSuperRare, KEPT_PARTS } from './bag-model.js';
 import { FLAMES } from '../data/hearth.js';
 import { SHOP_LISTED_OFFER_IDS } from '../data/supply-basics.js';
 import { dropWhereWords, dropPlaceOf, isRareItem, droppedByWords } from './hunt-ground-facts.js';
@@ -193,7 +193,8 @@ export function signatureNeedOf(id, piece, hero) {
   const by = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d));
   /* (a bar plays one of a pair, so two halves of one are never both abilities a rule needs: a Bow's Flame Volley and Rime Volley) */
   const ready = (list, [fits, ...rest] = need.any, held = null) => list.some((a) => !!a && fits(a) && !(held && pairedWith(held.id) === a.id) && (!rest.length || ready(list, rest, a)));
-  const bare = s.slot === 'shield' || (inHand && seats.length === 1), on = (ability, d) => (bare ? ability : t('item.sig_needs_on', { ability, weapon: t('item.sig_on_' + d) }));
+  /* (a shield piece two weapon types can start names both: Bannerman's Pavise, Sword and Shield or Javelin and Shield) */
+  const bare = (s.slot === 'shield' && seats.filter((d) => ready(by(d))).length === 1) || (inHand && seats.length === 1), on = (ability, d) => (bare ? ability : t('item.sig_needs_on', { ability, weapon: t('item.sig_on_' + d) }));
   /* one line for a kind of ability, with its weapon when only one plays it; else each weapon's own abilities */
   const said = (ds) => {
     if (need.words) { const all = seats.filter((d) => ready(by(d))); return all.length === 1 ? on(need.words, all[0]) : need.words; }
@@ -408,6 +409,8 @@ export function usesOf(id) {
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
   if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));
+  /* a drop kept for a recipe not built yet: never told to sell it */
+  if (!out.length && KEPT_PARTS.includes(id)) out.push(t('item.kept_part'));
   /* The last word only where it is true: the shop bids on what has a book value (catalogue.js vendorPriceOf). */
   if (!out.length) out.push(Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only'));
   return out;

@@ -54,10 +54,10 @@ import { envelopeOf } from './time-intents.js';
 import { pageAway, backHello } from './page-away.js';
 import { heldGlance, takeGlance, whenCurrent } from './glance.js';
 import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
-import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
+import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js'; import { holdFinds } from './find-hold.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
-import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk } from './bag-asks.js';
+import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk, shownRisk } from './bag-asks.js';
 import { huntOpenIn } from './roster-read.js';
 
 export const FRAME_EVENT = 'frame';
@@ -92,9 +92,9 @@ export class CharacterSession {
     this.uid = o.uid;
     /** The account's hooks (AccountSession._open; null alone): a shared table moved, a setup changed mid-hunt, the newest purse and Storage.
         @type {((kind: string, from: number) => void) | null} */ this.onShared = null;
-    /** @type {((from: number) => void) | null} */ this.onSetup = null;
+    /** @type {((from: number) => void) | null} */ this.onSetup = null; /** @type {((verb: string) => Promise<any> | null) | null} */ this.onSpend = null;
     /** @type {(() => any) | null} */ this.accountPurse = null; /** @type {(() => any) | null} */ this.accountStorage = null;
-    this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello() });   // catch-up.js
+    this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello(), before: (verb) => (this.onSpend ? this.onSpend(verb) : null) });   // catch-up.js, spend-save.js
     /** The account's asks in flight (intent-ledger.js): the server link's, shared by every character. */
     this.intents = o.intents || (o.server && o.server.intents) || createIntentLedger();
     this._channel = o.channel || null;
@@ -103,7 +103,7 @@ export class CharacterSession {
     this._record = null;
     this._status = 'idle';
     this._listeners = new Set();
-    this._leave = null; this._attempt = 0; this._retry = null;
+    this._leave = null; this._attempt = 0; this._retry = null; this._lost = false;
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
@@ -238,7 +238,7 @@ export class CharacterSession {
     const sid = h0 && typeof h0.session_id === 'string' && h0.ended !== true ? h0.session_id : null;
     if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }
     if (sid !== null) this._huntSid = sid;
-    this._liveFrom(body, asked);
+    this._liveFrom(body, asked); body = holdFinds(this, body);   // a rare drop plays as it falls (find-hold.js)
     /* ONE POSITION SOURCE: while a prediction exists (even one out of seeds) or a view JOINS (a hero switch, live-link.js
        join), the server's window never writes the same units (its steps are the past, played over the prediction's:
        two sources bouncing one hero). Only its SERVER-ONLY events (a party's rare roll) come from it. */
@@ -263,7 +263,7 @@ export class CharacterSession {
   }
 
   /* THE LIVE VIEW (src/session/live-link.js): reads every answer while a hunt is open. */
-  _liveFrom(body, asked) { if (this._huntOpen() && this._viewed) this.liveLink.from(body, asked); else this.liveLink.off(); }
+  _liveFrom(body, asked) { if (this._huntOpen() && this._viewed) this.liveLink.from(body, asked); else if (this._viewed) this.liveLink.over(); else this.liveLink.off(); }
 
   /** The frame loop's step: run the live engine to the server's clock now (the viewed character). */
   liveAdvance(clientNow) { return this.liveLink.advance(clientNow); }
@@ -291,13 +291,13 @@ export class CharacterSession {
 
   /** Go hunting (hr_hunt_enter): this character alone (a party of one), or its party's ground when it is in one.
       `bag` is what to carry, [{ item, qty }] of its own supplies (src/shell/hunt-list.js packFor); `preset` the action
-      set it fights with. The server checks the level band, the stamina, the stock and the activity; shown from the re-read. */
-  async enterHunt(hunt, bag, preset) {
+      set it fights with. The server checks the level band, the stamina, the stock and the activity; shown from the re-read. `risk`: bag-asks.js shownRisk. */
+  async enterHunt(hunt, bag, preset, risk) {
     const lines = Array.isArray(bag) ? bag : [];
     if (this._closed || !HUNT_ID.test(String(hunt)) || !Number.isInteger(preset) || preset < 0 || preset > 7 || lines.length > 10
       || !lines.every((l) => l && ITEM.test(String(l.item)) && Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= 100000)) return { ok: false, error: 'bad_intent' };
     return this._ask('hunt_enter', () => this._server.rpc('hr_hunt_enter', { p_slot: this.slot, p_hunt: hunt,
-      p_bag: lines.map((l) => ({ item: l.item, qty: l.qty })), p_preset: preset, p_hours: null, p_idem: newIdem() }));
+      p_bag: lines.map((l) => ({ item: l.item, qty: l.qty })), p_preset: preset, p_hours: null, p_idem: newIdem(), ...shownRisk(risk) }));
   }
 
   /** Bag to or from the ACCOUNT's storage (hr_bank_move; deposit | withdraw), re-read; refused: ONE bounded resync first. */
@@ -336,17 +336,16 @@ export class CharacterSession {
   }
 
   /** Set out on a hunt (hr_hunt_enter): ONE intent. `a` is exactly what the server takes (ground, action set, limits,
-      bag lines of names and counts); the "Hunt again" card sends the ended hunt's own. The party is the server's. */
+      bag lines of names and counts); the "Hunt again" card sends the ended hunt's own. The party is the server's. `a.risk`: enterHunt's. */
   async huntAgain(a) {
     if (this._closed) return { ok: false, error: 'closed' };
     if (!a || !ITEM.test(String(a.hunt)) || !Number.isInteger(a.preset) || !Array.isArray(a.bag)) return { ok: false, error: 'bad_intent' };
     return this._ask('hunt_enter', () => this._server.rpc('hr_hunt_enter', { p_slot: this.slot, p_hunt: a.hunt, p_bag: a.bag, p_preset: a.preset,
-      p_hours: Number.isInteger(a.hours) ? a.hours : null, p_idem: newIdem() }));
+      p_hours: Number.isInteger(a.hours) ? a.hours : null, p_idem: newIdem(), ...shownRisk(a.risk) }));
   }
 
-  /** An item intent through the engine (EDGE_INTENTS fields only); the screen changes only from the server's envelope, the
-      engine's answer applied as it stands, ONE round trip (r16). `read`: a market read (no envelope, nothing applied:
-      edgeRead hands back the server's answer). The server prices it. `intentId`: a gesture's own key, resent after a lost answer (market-intents.js). */
+  /** An item intent through the engine (EDGE_INTENTS fields only), priced there; the screen changes only from its envelope, ONE round trip (r16).
+      `read`: no envelope, edgeRead hands back the answer. `intentId`: a gesture's own key, resent after a lost answer (market-intents.js). */
   async edgeIntent(verb, fields, read, intentId) {
     if (this._closed) return { ok: false, error: 'closed' };
     const body = edgeBody(this.slot, verb, fields, intentId || newIdem());
@@ -359,6 +358,7 @@ export class CharacterSession {
   lockItem(item, locked) { const a = this._closed ? null : lockAsk(this.slot, item, locked); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   setLootRule(item, rule) { const a = this._closed ? null : lootRuleAsk(this.slot, item, rule); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   savePreset(preset, name) { const a = this._closed ? null : presetSaveAsk(this.slot, preset, name); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  returnSeen(id) { return this._closed ? badIntent() : this._ask('return_seen', () => this._server.rpc('hr_return_seen', { p_slot: this.slot, p_id: id })); }
   applyPreset(preset) { const a = this._closed ? null : presetApplyAsk(this.slot, preset); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
 
   /* ── The party (S1 hr_hunt_party_*; the invite, start and restart verbs are this lane's asks, CONFLICTS.md
@@ -399,10 +399,10 @@ export class CharacterSession {
       () => (accept === true ? this._server.rpc('hr_hunt_party_accept', args) : this._server.rpc('hr_hunt_party_decline', args)));
   }
 
-  /** Go back to the hunt that just ended, with the same setup it ran on (the server reads that session's own). */
-  async restartHunt(session) {
+  /** Go back to the hunt that just ended, with the same setup it ran on (the server reads that session's own). `risk`: bag-asks.js shownRisk. */
+  async restartHunt(session, risk) {
     if (this._closed || !UUID.test(String(session))) return { ok: false, error: 'bad_intent' };
-    return this._ask('hunt_restart', () => this._server.rpc('hr_hunt_restart', { p_slot: this.slot, p_session: session, p_idem: newIdem() }));
+    return this._ask('hunt_restart', () => this._server.rpc('hr_hunt_restart', { p_slot: this.slot, p_session: session, p_idem: newIdem(), ...shownRisk(risk) }));
   }
 
   /* ── Services (lane S2): each sends the QUOTE the player was shown (the server's section price, never one of the client's own); the server
@@ -552,9 +552,9 @@ export class CharacterSession {
     if (this._closed) return;
     if (joinedFor(this, st)) return;   // a join the account waits on (page-away.js back): its one read is this hero's catch-up
     if (st === 'SUBSCRIBED') this._rebase();   // a join: the server's last frame on the topic may be one this tab never saw
-    if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }   // hunting: the armed re-read restates
+    if (st === 'SUBSCRIBED') { const lost = this._lost; this._lost = false; this._attempt = 0; if (!this._huntOpen()) this.hello(); else if (lost && !this._viewed) this.resync(); return; }   // hunting: a viewed hero's armed re-read restates; an unviewed one arms none, so a join after a loss reads it once (its hunt may have ended in the gap)
     if (st === 'OFFLINE' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
-      if (st !== 'OFFLINE') this._dropChannel();   // OFFLINE is the whole socket: this same topic joins again with it (channel-for.js)
+      this._lost = true; if (st !== 'OFFLINE') this._dropChannel();   // OFFLINE is the whole socket: this same topic joins again with it (channel-for.js)
       /* THE PUSH IS GONE: a re-read the frames deferred goes out at once (a frame may be lost); a flapping channel asks once */
       if (this._fed && this._huntOpen()) { this._fed = false; this._poll.arm(this._pace.waitMs()); }
       if (st === 'OFFLINE' || this._retry) return;

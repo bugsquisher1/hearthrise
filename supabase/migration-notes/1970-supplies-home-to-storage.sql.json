@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-24 by the Coordinator (applied to production 2026-12-24 12:51-12:54 UTC by tools/ship-release.local.mjs --try-back (v0.3.44, 87ee395dd6; run 51576909623 green); step-back copy kept 12:51:32 UTC, way back tried on live and rolled back). Was: STAGED, NOT APPLIED (feat/shared-supplies, 2026-12-23): waits for the owner's review; in no release. hr_hunt_depot_restock restated and hr_hunt_supplies_home new: a hunt's leftover food and drink go to the account's Storage, and a running hunt opens a line for a supply its bar names once Storage gains some. S-290. AFTER 1176, 1670. EDGE-ORDER: either."
+}

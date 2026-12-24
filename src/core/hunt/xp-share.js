@@ -4,8 +4,8 @@
 // THE RULE (one place; a solo hunt is a party of one):
 //   base share = monster XP / heroes alive at the kill        (XP-01)
 //   hero XP    = floor(base share x party factor x that hero's multiplier)   (XP-02)
-//   in a SESSION MODE that pays part of a kill (src/data/session-modes.js xpPm; the Burning Tower's 375) the monster XP is that share
-//   of the row's before anything else (inst.xpPm, world-step.js; absent, the whole kill, exactly as before)
+//   in a SESSION MODE that pays part of a kill (src/data/session-modes.js xpPm) the monster XP is that share of the row's before anything
+//   else (inst.xpPm, world-step.js; absent, the whole kill). In the Burning Tower that is skill XP alone: Level XP is its own (tower.js)
 // ON THE DANGER SCALE (src/core/hunt/danger.js levelShareXp, wave 1) a kill pays each hero a share of its OWN Level from the hours
 //   table, x the depth ratio, / the heroes at the kill, x PAY.partyPay when two or more stand (12-targets 31), x its multiplier: no class
 //   table, no under-floor share (04 section 7)

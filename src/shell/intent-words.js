@@ -128,7 +128,7 @@ export const noAnswer = (r) => !!r && NO_ANSWER.has(r.error);
 
 /* Why one seat held the party's start back, after its name. */
 const SEAT_WORDS = Object.freeze({
-  away: t('shell.is_away'), no_stamina: t('shell.has_no_stamina_left'), hunt_open: t('shell.is_still_hunting'), activity_running: t('shell.is_busy_in_town'),
+  away: t('shell.is_away'), no_stamina: t('shell.has_no_stamina_left'), hunt_open: t('shell.is_still_hunting'), activity_running: t('shell.is_busy_in_town'), trade_job_open: t('shell.is_busy_in_town'),
   insufficient_item: t('shell.is_short_of_supplies'), activity_locked: t('shell.is_too_low_a_level_for_that_hunt'), hunts_paused: t('shell.cannot_go_while_hunts_are_paused'),
   too_many_playing: t('shell.would_be_a_fifth_hero_playing_on_that'),
   /* 1205-full-bag-stays-home.sql: a bag with no free space starts no hunt (fast-forward round 3 pass G) */
@@ -291,7 +291,7 @@ export function sayOff(sc, repaint, words) {
 /* AN ANSWER IS NEWS, NOT A FACT (QA 2026-11-04: "Put on 3 pieces." and "You stopped mining the Copper Rock." still stood when
    the window was reopened hours later). The line leaves on its own unless something newer has replaced it. */
 export const ANSWER_STANDS_MS = ASK_STANDS_MS;
-function answerAges(sc, repaint) {
+export function answerAges(sc, repaint) {
   const said = sc.msg;
   if (!said) return;
   /* a number in the browser; under node (the pure tests) a handle that must not hold the process open */

@@ -1,18 +1,17 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/roads.js — THE TALENTS OF EVERY WEAPON TYPE AND THE HEARTH, AS DATA ROWS (owner approved 2026-12-23).
 //
-// A HERO BUILDS TWO THINGS. The Hearth is every hero's: six attributes of ten ranks, enough points for three. The Roads belong to the
-// weapon type in hand: three to each, twelve steps long, and a hero goes past the seventh step on one of them (a second from Level 100).
+// The Hearth is every hero's: six attributes of ten ranks, points for three. The Roads belong to the weapon type in hand: three to each,
+// twelve steps long, and a hero goes past the seventh step on one (a second from Level 100).
 //
-// A ROAD'S TWELVE STEPS (STEPS below): three ranks, a pick of two, three ranks, a pick of two, three ranks, the Vow. Each rank gives the
-// Road's own `rank`. A Vow is strong and carries a cost that always bites.
+// A ROAD'S STEPS are STEPS below. Each rank gives the Road's own `rank`. A Vow is strong and carries a cost that always bites.
 //
 // AN EFFECT is { k, bp, type? }: `k` a row of EFFECTS (whom it reaches, which way is good, when it holds), `bp` hundredths of a percent.
 //   type     (k 'type' alone) THE KIND OF ABILITY it raises (src/data/abilities.js ABILITY_TYPES, or 'area_rune' for the two together),
 //            never an ability by name: a swap on the bar inside a type never wastes a point
 //
-// THESE ARE THEIR OWN TOTAL (src/core/hunt/road-rows.js): plain shares beside the step ledger, never inside a Trait's or a meal's cap.
-// Shares of one kind add up; own, party and monster shares multiply; LIMITS hold each.
+// THESE ARE THEIR OWN TOTAL (src/core/hunt/road-rows.js), never inside a Trait's or a meal's cap: one kind adds up; own, party and monster
+// shares multiply; LIMITS hold each.
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
@@ -20,8 +19,7 @@
 export const ROAD_RULES = Object.freeze({
   /* THE SWITCH, the server's (hr_talent_config.live): off, no hero is handed a Talent and every verb answers talents_closed. */
   live: true,
-  /* the Levels that give a point, for the guides and the Path (src/data/the-path.js): every one to `steadyTo`, then fewer
-     (core/roads.js pointsAt, held equal by tests/hunt-core/roads.mjs) */
+  /* the Levels that give a point: every one to `steadyTo`, then fewer (core/roads.js pointsAt) */
   opensAt: 2,
   steadyTo: 53,
   pointLevels: Object.freeze(Array.from({ length: 999 }, (_, i) => i + 2)
@@ -32,18 +30,20 @@ export const ROAD_RULES = Object.freeze({
   secondRoadLevel: 100,   // a second Road past `half`, and
   secondVowLevel: 200,    // its Vow
   half: 7,                // steps every Road may be walked; past them is a hero's main Road
-  /* the points a hero of the first sixty Levels gathers: a Road Point every even Level, a Hearth Point every odd one from 3 */
+  /* the points of the first sixty Levels: a Road Point every even one, a Hearth Point every odd one from 3 */
   roadPoints: 26,
   hearthPoints: 30,
-  /* A BONUS RANK is a point past a full line. n of them are worth top x n / (n + halfway) ranks: 1, 1.67, 2.14 ... never `bonusTop` */
+  /* A BONUS RANK is a point past a full line: n are worth bonusTop x n / (n + halfway) ranks */
   bonusTop: 5,
   bonusHalfway: 4,
   /* from `bothFrom`, one pick of two more keeps both of its Talents every hundred Levels, at most `bothMax` (Level 700) */
   bothFrom: 300,
   bothEvery: 100,
   bothMax: 5,
-  /* a hero pays to MAKE a build, never to go back to one: this many new builds a weapon type are free, then each costs a reset */
+  /* new builds a weapon type gives free, then each costs a reset; going back to a finished one is free while it leaves at most `returnUnspent`
+     points (1946 hr_talent_use_free) */
   newBuildsFree: 3,
+  returnUnspent: 10,
   savedBuildsMax: 32,
 });
 
@@ -121,7 +121,7 @@ export const ROADS = Object.freeze([
     [opt('opening_cut', 'Opening Cut', [fx('fresh', 2600)]), opt('ready_blade', 'Ready Blade', [fx('counter', -2000)])],
     vow('single_combat', 'Single Combat', [fx('type', 4500, 'primary')], [fx('type', -1500, 'area')]), [0, 0], ['crit', 'health', 'guard']),
   road('crosswind', 'sword', 'Crosswind', 'Area Damage', [fx('type', 200, 'area')],
-    [opt('wide_stance', 'Wide Stance', [fx('type', 1600, 'area')]), opt('turning_step', 'Turning Step', [fx('taken', -500)])],
+    [opt('wide_stance', 'Wide Cut', [fx('type', 1600, 'area')]), opt('turning_step', 'Turning Step', [fx('taken', -500)])],
     [opt('flat_of_the_blade', 'Flat of the Blade', [fx('foeDealt', -200)]), opt('back_cut', 'Back Cut', [fx('basic', 900)])],
     vow('light_harness', 'Light Harness', [fx('dealt', 800)], [fx('hp', -1500)]), [0, 1], ['crit', 'guard', 'health']),
   road('blood_debt', 'sword', 'Blood Debt', 'Self-Healing', [fx('taken', -60), fx('recov', 200)],
@@ -280,7 +280,8 @@ export const attributeOf = (id) => HEARTH.find((h) => h.id === id) || null;
 export const favoredOf = (id) => FAVORED.find((f) => f.id === id) || null;
 
 /** Every problem with the rows (or `d`, tables of the same shape: a test plants a defective one), as strings. Empty = valid.
-    `known` { weapons, roles } (ids, src/data/abilities.js and monster-roles.js) is handed in: this module imports nothing. */
+    `known` { weapons, roles } (ids, src/data/abilities.js and monster-roles.js) is handed in: this module imports nothing.
+    @param {any} [d] @param {{ weapons?: string[], roles?: string[] }} [known] */
 export function validate(d = {}, known = {}) {
   const roads = d.roads || ROADS, hearth = d.hearth || HEARTH, enemies = d.favored || FAVORED;
   const out = [], ids = new Set(), perWeapon = new Map();

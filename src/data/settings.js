@@ -67,7 +67,7 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('combat_text', 'Combat text', 'What pops up over monsters and heroes.'),
   cat('effects', 'Effects', 'How strongly spells, hits and danger marks show in a hunt.'),
   cat('sound', 'Sound', 'Sound effects and their volume.'),
-  cat('chat_social', 'Chat & Social', 'Blocked players.'),
+  cat('chat_social', 'Chat & Social', 'Privacy and Discord.'),
   cat('controls', 'Controls', 'Keys.'),
   cat('account', 'Account', 'Your data, and deleting your account.'),
   cat('help', 'Help', 'How Hearthrise works, and how to report a problem.'),
@@ -265,6 +265,12 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
 
 /* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1322-account-privacy.sql). Both open the one window. ── */
 const ACCOUNT_ROWS = [row({
+  /* STREAMER MODE (owner 2026-12-24, src/render/streamer.js): this device's, so it holds at the sign-in too */
+  id: 'account.streamer', category: 'account', label: 'Streamer Mode',
+  help: 'Hides the account email, whispers and friend notes on this device.',
+  type: 'toggle', scope: 'device', default: false,
+  bind: Object.freeze({ store: 'device', id: 'streamer' }),
+}), row({
   id: 'account.data', category: 'account', label: 'Download Data',
   help: 'Download all account data as one file.',
   type: 'action', open: 'account',

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/new-weapons, 2026-12-24): hr_town_look and hr_social_look gain `weapon`, so other players see a scythe hero as the Reaper and a grimoire hero as herself. Restates 1570-mounts-seen.sql's and 1650-friend-marks.sql's bodies, md5-pinned. EDGE: none. CLIENT: either order."
+}

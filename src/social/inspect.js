@@ -43,12 +43,14 @@ function inspectView(b) {
     name: typeof b.name === 'string' && b.name.trim() ? b.name.trim().slice(0, 24) : t('social.adventurer'),
     /* the title the hero wears: a catalogue's words (hr_title_of), and refused here if it ever isn't plain words */
     title: typeof b.title === 'string' && TITLE_WORDS.test(b.title) ? say(b.title) : null,
+    /* 2075-gm-find.sql: this look found the Game Master, and which of the three it was */
+    found: [1, 2, 3].includes(b.found) ? b.found : null,
     slot: Number.isInteger(b.slot) ? b.slot : null,
     /* 1652-board-and-profile-looks.sql: the name that player goes by and their clan (null: none, or hidden), or undefined while the server doesn't say */
     player: typeof b.player === 'string' && b.player.trim() ? b.player.trim().slice(0, 24) : undefined, clan: clanOf(b.clan),
     level: Number.isInteger(b.level) ? b.level : null,
     role: weapon ? roleForWeapon(weapon, typeof b.role === 'string' ? b.role : null) : null,
-    look: lookNamed(b.look),
+    look: lookNamed(isObj(b.look) ? { ...b.look, weapon } : b.look),
     stats: isObj(b.stats) ? { hp: nat(b.stats.max_hp), mana: nat(b.stats.max_mana) } : { hp: null, mana: null },
     skills: isObj(b.skills) ? SKILLS.filter((k) => nat(b.skills[k]) !== null).map((k) => ({ id: k, level: b.skills[k] })) : [],
     gear: b.gear.slice(0, 24).filter((g) => isObj(g) && idOf(g.slot) && idOf(g.item))

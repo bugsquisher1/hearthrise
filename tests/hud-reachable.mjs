@@ -445,13 +445,18 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       const said = new Set();   // where a card, whole or folded, stands with Chat on screen
       const ended = (env) => { stamped(env); env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
       /* ...and a Chat the player sized wide at its home (QA pass 16 keeps Chat in its home column in a hunt, so only a sized one reaches into the bar's row from the left: the strip starts past it) */
-      for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', partyOf4]]) {
+      for (const [tag, prep] of [['in town', ended], ['in town, Chat sized', (env) => { ended(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [560, 280] } }); }], ['in a hunt', partyOf4],
+        /* the bar leaves town with its hunt now and Chat's hunt home is the right side, so the strip meets Chat from the left only where a player put it: a wide one at the left, the card open */
+        ['in a hunt, Chat put at the left', (env) => { partyOf4(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [600, 280] }, winPlace: { at: 1, to: { chat: [20, 80] } }, coach: { min: false, seen: null } }); }]]) {
         const { ctx, page } = await open(prep, { width: 1280, height: 720 });
         await wait(page, () => document.querySelector('.hb-bar') && document.querySelector('.ht-bar'));
         if (tag.startsWith('in town')) { if (await wait(page, () => document.querySelector('[data-hs-win="away"] [data-hs-act="away-ok"]'))) await page.click('[data-hs-win="away"] [data-hs-act="away-ok"]'); await wait(page, () => !document.querySelector('[data-hs-win="away"]'), null, 4000); }
         else await page.keyboard.press('Enter');
         if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000))) fails.push('HR-17 CONTROL ' + tag + ': no Chat');
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        /* a hunt folds the card after a while: the player's own press opens it for good, so an open one meets a row with no room */
+        if (tag.endsWith('at the left')) { await page.evaluate(() => { const b = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]'); if (b) b.click(); });
+          if (!(await wait(page, () => document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer:not(.is-min)'), null, 3000))) fails.push('HR-17 CONTROL ' + tag + ': the card does not open'); }
         /* 897x700 (live audit 2026-12-07): the strip under the hunt bar stood over the Party panel's header */
         for (const [w, h] of [[1280, 720], [1093, 614], [1024, 576], [897, 700]]) {
           await size(page, w, h);
@@ -766,7 +771,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         stamped(env, {});
         env.client_state.awaySeen.lv = 1;
         /* the card as a real return reads it (local-world, 922x423): Gold with its coins and supplies under it, and a best find, so the card is
-           as long as the one whose Hunt again lay under the fold */
+           as long as the one whose Hunt Again lay under the fold */
         Object.assign(env.client_state.awaySeen, { sp: 0, b: {} });   // nothing found yet at the stamp: the helm is the absence's find
         env.hunt_analyzer = Object.assign({}, env.hunt_analyzer, { hero: Object.assign({}, env.hunt_analyzer.hero, { loot: Object.assign({}, env.hunt_analyzer.hero.loot, { bronze_helm: 1 }) }) });
         env.hunt.ended = true;
@@ -804,15 +809,15 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (!seen.whole) fails.push('HR-12 ' + at + ': the rows are cut as the card opens');
         if (!seen.centred) fails.push('HR-12 ' + at + ': the card is not the centred one');
         if (!seen.best || !/(earned|cost) [\d,]+ gp/.test(seen.gold)) fails.push('HR-12 ' + at + ' CONTROL: the card is not a full return (a best find, the gold the purse kept): ' + JSON.stringify([seen.best, seen.gold]));
-        if (!['away-go', 'away-ok'].every((act) => seen.presses.some((p) => p.act === act))) fails.push('HR-12 ' + at + ' CONTROL: the card shows no Hunt again or OK: ' + JSON.stringify(seen.presses));
+        if (!['away-go', 'away-ok'].every((act) => seen.presses.some((p) => p.act === act))) fails.push('HR-12 ' + at + ' CONTROL: the card shows no Hunt Again or OK: ' + JSON.stringify(seen.presses));
         else if (seen.presses.some((p) => !p.whole)) fails.push('HR-12 ' + at + ': a press lies under the fold as the card opens (fold at ' + seen.foldAt + '): ' + JSON.stringify(seen.presses));
-        if (JSON.stringify(seen.goldPress) !== '["away-go:Hunt again"]') fails.push('HR-12 ' + at + ': the gold presses are ' + JSON.stringify(seen.goldPress));
+        if (JSON.stringify(seen.goldPress) !== '["away-go:Hunt Again"]') fails.push('HR-12 ' + at + ': the gold presses are ' + JSON.stringify(seen.goldPress));
         if (seen.lines || seen.summary) fails.push('HR-12 ' + at + ': beside the card, ' + (seen.lines ? 'an alert line' : '') + (seen.summary ? ' the hunt summary' : ''));
         if (w === 1440) {
           await page.click(AWAY + ' [data-hs-act="away-go"]');
           await wait(page, (q) => !document.querySelector(q), AWAY, 5000);
           const sent = (s.calls || []).filter((c) => c.name === 'hr_hunt_restart');
-          if (sent.length !== 1 || sent[0].body.p_session !== s.env.hunt.session_id) fails.push('HR-12 Hunt again sent ' + JSON.stringify(sent.map((c) => c.body)));
+          if (sent.length !== 1 || sent[0].body.p_session !== s.env.hunt.session_id) fails.push('HR-12 Hunt Again sent ' + JSON.stringify(sent.map((c) => c.body)));
           if (await page.$(AWAY)) fails.push('HR-12 the card stayed after the server started the hunt again');
         } else {
           if (!(await page.evaluate(() => document.querySelectorAll('.char-badge.is-on').length))) fails.push('HR-12 ' + at + ' CONTROL: the strip counts no away line before OK');
@@ -1035,7 +1040,7 @@ const MUTANTS = [
   ['the return docks at the side again (HR-12)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }", "glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false }"],
   ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { bottom: -12px; position: sticky;', '.haway-foot { bottom: -12px;'],
   ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;", ''],
-  ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));', ''],
+  ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, c && c.top > q.top + DOCK_CAP_MIN_PX ? [...bars, c] : bars, height, gap));', ''],
   ['the Party panel ignores its room (HR-1)', 'src/styles/hunt.css', '.hp-party { width: 250px; max-height: var(--hs-room, none); }', '.hp-party { width: 250px; }'],
   ['the Party panel does not scroll (HR-2)', 'src/styles/hunt.css', '.hp-party .hh-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }', '.hp-party .hh-panel-body { min-height: 0; overflow: hidden; }'],
   ['the room is measured from where a slid bar is (HR-3)', 'src/shell/hud-room.js', 'const bars = phone ? els.filter(isBar).map(rel) : barsAtHome().concat(holdFolds(rel), dockFloor(rel));', 'const bars = [];'],
@@ -1046,7 +1051,7 @@ const MUTANTS = [
   ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, minH) + 'px'", "at.max + 'px'"],
   ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
   ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', "if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }", ''],
-  ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()).map(rel);', 'return panels.map(rel);'],
+  ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()).map((e) => Object.assign(rel(e), { id: idOf(e) }));', 'return panels.map((e) => Object.assign(rel(e), { id: idOf(e) }));'],
   ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', lines.length > 0 && !at);", ''],
   ['an alert takes the place beside Chat before its own column (HR-15)', 'src/shell/hud.js', 'for (const own of [true, false]) for (const width of own ?', 'for (const own of [false]) for (const width of own ?'],
   ['a short column shows a line cut (HR-15)', 'src/shell/hud-room.js', 'room = Math.floor(cut ? at.height - pad : floor - ceil);', 'room = cut ? Math.floor(at.height - pad) + 30 : Math.floor(floor - ceil);'],
@@ -1060,8 +1065,8 @@ const MUTANTS = [
   /* two walls keep the away line out of the alerts beside the card: no line stands while the card does, and the away line is never one
      (each alone is proved in confirm-press CP-AWAY), so this real-page mutant takes both down */
   ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];\n  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away')", '  const all = ctx.alerts ? ctx.alerts.list()'],
-  ['the summary opens over the away card (HR-12)', 'src/shell/last-stand.js', "if (wm.isOpen('away')) return;", ''],
-  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session); }', 'try { r = { ok: true }; }'],
+  ['the summary stays under the away card (HR-12)', 'src/shell/windows/away.js', "if (at === 'away' && ctx.wm.isOpen('hunt-summary') && top && list.some(", 'if (false && list.some('],
+  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId)); }', 'try { r = { ok: true }; }'],
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    else if (open && !up) { dismissAll(ctx, at !== \'away\'); at = \'away\'; }\n', '    else if (open && !up) { at = \'away\'; }\n'],
   ['the card\'s one press is gone on a phone (HR-13)', 'src/styles/summary.css', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; display: none; }'],

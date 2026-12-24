@@ -59,7 +59,9 @@ const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const pos = (v) => (Number.isSafeInteger(v) && v > 0 ? v : null);
 const at = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(ms) ? ms : null; };
 const sid = (v) => (typeof v === 'string' && UUID.test(v) ? v.toLowerCase() : null);
-const name = (v) => (typeof v === 'string' && v.trim() && v.length <= 60 ? say(v.trim()) : null);
+/* A hero's name, as its player wrote it (never translated: Wolf read Lobo on the board in Portuguese); `name`, the game's own, in the page's language. */
+const heroName = (v) => (typeof v === 'string' && v.trim() && v.length <= 60 ? v.trim() : null);
+const name = (v) => { const s = heroName(v); return s === null ? null : say(s); };
 
 function rulesOf(r) {
   if (!isObj(r)) return null;
@@ -94,8 +96,8 @@ function lastOf(r) {
 
 /* A hero drawn on the tower: a name, a best floor, an outfit (null: its role's). A row without a name or a floor is not the server's. */
 function heroOf(h) {
-  if (!isObj(h) || !name(h.name) || nat(h.floor) === null) return null;
-  return Object.freeze({ name: name(h.name), floor: h.floor, outfit: word(h.outfit), seat: nat(h.seat) });
+  if (!isObj(h) || !heroName(h.name) || nat(h.floor) === null) return null;
+  return Object.freeze({ name: heroName(h.name), floor: h.floor, outfit: word(h.outfit), seat: nat(h.seat) });
 }
 const heroes = (v, max) => Object.freeze((Array.isArray(v) ? v : []).slice(0, max).map(heroOf).filter(Boolean));
 /* A place on the board: the exact `rank`, or `over` (more heroes ahead than the board counts to: "#1,000+"); one of them, never both.
@@ -117,7 +119,7 @@ export function fieldOf(f) {
 export function climbPlaceOf(b) {
   const place = placeOf(b);
   if (!place || nat(b.passed) === null) return null;
-  return Object.freeze({ rank: place.rank, over: place.over, passed: b.passed, passedName: b.passed > 0 ? name(b.name) : null });
+  return Object.freeze({ rank: place.rank, over: place.over, passed: b.passed, passedName: b.passed > 0 ? heroName(b.name) : null });
 }
 
 /* Where a hero holds an item: its bag, the account's Storage, its Key Ring (hr_chest_held). All three, or not the server's shape. */

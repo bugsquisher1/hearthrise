@@ -503,6 +503,10 @@ async function checks(overrides, shots, firstRed = false) {
         const n = await page.evaluate(() => document.querySelectorAll('.hs-launch-menu .hs-launch-item').length);
         if (n < 2) fails.push('TB-1 [' + tag(size) + '] the ' + g + ' menu lists ' + n + ' window: a group of one is a wasted press');
       }
+      /* TB-9: a control no sheet styles is gold too, whatever the windows below happen to hold (2026-12-23: every box they open on had its own rule, so the shared one was read by nothing) */
+      const plain = await page.evaluate(() => { const p = document.createElement('i'); p.style.color = 'var(--gold)'; document.body.appendChild(p); const gold = getComputedStyle(p).color; p.remove();
+        return ['checkbox', 'radio', 'range'].filter((k) => { const c = document.createElement('input'); c.type = k; document.body.appendChild(c); const is = getComputedStyle(c).accentColor; c.remove(); return is !== gold; }); });
+      if (plain.length) fails.push('TB-9 [' + tag(size) + '] a ' + plain.join(', a ') + ' no sheet styles is off the gold token');
       /* every window the row reaches, in two presses or fewer */
       const want = SHELL_WINDOWS.filter((r) => r.launcher !== false && !r.gm && !r.section).map((r) => r.id);
       for (const id of want) {

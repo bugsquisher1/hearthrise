@@ -75,6 +75,6 @@ export const HUNTING_TEXT = Object.freeze({
   when_word: 'when',
   slot_helmets: 'helmets',
   slot_bodies: 'body armor',
-  slot_legs: 'legs',
+  slot_legs: 'pants',
   slot_boots: 'boots',
 });

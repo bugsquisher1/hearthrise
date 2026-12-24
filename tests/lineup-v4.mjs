@@ -8,7 +8,7 @@
 //   V4-1  a four of ONE style (hammer x4, bow x4, mage x4, healer x4) earns less Level XP a head an hour than the mixed four (hammer, bow,
 //         mage, healer), each a Steady four from its held start (refStep - startMargin) at the ground's reference Level
 //         (tests/level-curve.mjs REF_LEVEL), MID kits, 3 seeds x 2 h (tools/balance-program/redesign/held-four.mjs), on every scale
-//         ground but at most one, and there by at most V4_ANSWER_MAX (restated 2026-11-23, below).
+//         ground but at most one, and there by at most V4_ANSWER_MAX (restated 2026-11-23, below); the Greenfire Smelter by 3% beside it (V4_1_ALLOWED)
 //         THE GIVEN FOUR IS A MIXED FOUR (the designer, lane/v0313-depth 2026-12-15; 12-targets 35): every account hunts as a four with a shield
 //         (src/data/recruits.js; src/data/danger.js DEPTH_FOUR, the tank_mixed lineup below), and the depth reading's middle and top are now cut on
 //         it. V4-1 reads a one-style four against the BETTER of the two mixed fours it measures, the one of each and the given four (refOf). The
@@ -145,6 +145,10 @@ export function joinParts(base, parts) {
    ground is that ground's answer, a theorycrafted build Tyler's rulings never squeeze (the healer four on the Bone Wing, 1.105: it holds
    the band's top with no death). It may win there by at most this much. Winning a second ground, or one by more, is a monoculture */
 export const V4_ANSWER_MAX = 1.15;
+/* ONE GROUND MORE, BY NAME (Tyler 2026-12-23, "Yes it's totally fine"): four mages earn 1.4% over the given four in the Greenfire Smelter (12 seeds,
+   175,547 against 173,045), beside Wyvern Roost's four healers. A win there by this much or less is not counted as a ground won; by more, it is.
+   The tank with two mages and a healer still earns 8% over the four mages there. No other ground has a row here without the owner's word */
+export const V4_1_ALLOWED = Object.freeze({ greenfire_smelter: 1.03 });
 
 /** The grounds V4 judges, of `base` ({ ground: its base item Level, DANGER_GROUNDS gearLevel }): base tier 1 or more (29 7.5). Pure. */
 export const judgedOf = (base) => Object.keys(base).filter((g) => Number.isInteger(base[g]) && base[g] >= GEAR_STEPS.tierSteps);
@@ -162,7 +166,7 @@ export function judge(w) {
       const x = w.mono[g] && w.mono[g][s];
       if (!Number.isFinite(x)) { out.push(`V4-1: ${g}: the four of ${s} was not measured`); continue; }
       const ref = refOf(w, g);
-      if (!(x < ref.xp)) wins.push({ g, s, x, mx: ref.xp, rn: ref.name });
+      if (!(x < ref.xp) && !(Object.hasOwn(V4_1_ALLOWED, g) && x <= ref.xp * V4_1_ALLOWED[g])) wins.push({ g, s, x, mx: ref.xp, rn: ref.name });
     }
   }
   /* one ground may have its one-style answer, inside V4_ANSWER_MAX; a second ground, or a wider win, is red (every win is named) */
@@ -320,6 +324,9 @@ async function mutate(argv) {
      ground (one judged answer). Judged at item Level 20 (tier 1) it is a second ground's win, red; at 0 (tier 0) it is not judged, green */
   const beside = (b) => ({ base: { g0: b, g8: 160 }, mixed: { g0: 10, g8: 10 }, mono: { g0: { ...flat, mage: 10.5 }, g8: { ...flat, healer: 10.5 } },
     lineups: { g0: lines(5, { two_mages: 9 }), g8: lines(5, { two_bows: 9 }) } });
+  /* THE OWNER'S ONE GROUND (V4_1_ALLOWED): mages at `k` of the mixed four on ground `id`, beside another ground's one-style answer */
+  const allowed = (id, k) => ({ base: { [id]: 40, g8: 160 }, mixed: { [id]: 100, g8: 10 }, mono: { [id]: { ...flat, mage: 100 * k }, g8: { ...flat, healer: 10.5 } },
+    lineups: { [id]: lines(5, { two_mages: 9 }), g8: lines(5, { two_bows: 9 }) } });
   /* V4-3's plants go on the grounds where no frontless four wins (the shipped game may have one such answer, left as measured) */
   const bestFronted = (x) => Math.max(...foursOf(w, x).filter(([, st]) => frontedOf(st) && st.some((s) => STYLE_ROWS[s].role === 'healer')).map(([, , v]) => v));
   const bestFrontless = (x) => Math.max(...foursOf(w, x).filter(([, st]) => !frontedOf(st)).map(([, , v]) => v));
@@ -354,6 +361,9 @@ async function mutate(argv) {
     ['control: a four of healers over the one of each but under the given four on two grounds (V4-1 reads the better mixed four)', w.lineups ? givenOver(1.1) : w, false, 'V4-1'],
     ['V4-1 a four of healers over the given four too, on two grounds', w.lineups ? givenOver(1.25) : both('healer', 1), true, 'V4-1'],
     ['control: a one-style answer on a ground of base tier 0 beside another ground\'s (tier 0 is not judged, 29 7.5)', beside(0), false, null],
+    ['control: four mages 3% over in the Greenfire Smelter beside another ground\'s answer', allowed('greenfire_smelter', 1.03), false, 'V4-1'],
+    ['V4-1 four mages 4% over in the Greenfire Smelter beside another ground\'s answer', allowed('greenfire_smelter', 1.04), true, 'V4-1'],
+    ['V4-1 four mages 1% over on a ground the owner never named', allowed('quickthorn_maze', 1.01), true, 'V4-1'],
     ['V4-1 one style never measured', { ...w, mono: { ...w.mono, [g]: { ...w.mono[g], bow: undefined } } }, true, 'V4-1'],
     ['V4-1 the mixed four never measured', { ...w, mixed: { ...w.mixed, [g]: undefined } }, true, 'V4-1'],
     ['V4-2 one lineup tops both of two grounds', two('two_mages', 'two_mages'), true, 'V4-2'],

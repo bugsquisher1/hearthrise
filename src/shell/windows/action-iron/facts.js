@@ -1,34 +1,32 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/action-iron/facts.js — WHAT AN ACTION DOES, AS LABELS AND VALUES (Configure Action, ?ui=iron; the owner's leftover screens, 2026-12-22).
 //
-// The row under the pointer, else the pick: an ability's targets, what a cast lands for this hero (../../cast-facts.js castOf, the engine's version of
+// The row under the pointer, else the pick: what an ability does in words, its targets, what a cast lands for this hero (../../cast-facts.js castOf, the engine's version of
 // its rune), its cost and what it needs; a food or drink against the pick, and what is wasted at the slot's own share; ammunition and where it comes from.
 // A spell's runes stand under it: which carried tiers it uses, and what follows when they run out (../../rune-supply.js, the engine's rule).
 // Every number is a catalogue row's or the server's; nothing here gates or sends.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { ABILITIES, abilitySkill, alonePmOf, areaSpec, landsBlow, partyOnly, shells } from '../../../data/abilities.js';
+import { ABILITIES, abilitySkill, areaSpec, landsBlow, partyOnly, shells } from '../../../data/abilities.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { CONSUMABLE_RULES } from '../../../data/consumables.js';
 import { dec } from '../../../data/lang.js';
-import { MONSTER_ROLES } from '../../../data/monster-roles.js';
 import { RUNE_FAMILIES, versionLevel } from '../../../data/runes.js';
-import { STATUSES, slowAt, slowScaleAt } from '../../../data/statuses.js';
 import { sheafOfStore } from '../../../data/supply-basics.js';
-import { heldLessPct, heldMorePct } from '../../../core/hunt/amount.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { IK } from '../../../render/iron-kit.js';
 import { gold, whole, MINUS } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { tickPct, weaponsFor } from '../../action-facts.js';
+import { abilitySub, hintHtml, saysHtml, statusRows } from '../../ability-says.js';
+import { weaponsFor } from '../../action-facts.js';
 import { storeChoices } from '../../bar-draft.js';
 import { castOf } from '../../cast-facts.js';
 import { runeTiers, withSupply } from '../../rune-supply.js';
 import { effectRows, landsWords } from '../../widgets/iron-slots.js';
 import { splitOf } from '../../widgets/iron-supplies.js';
-import { elementName, itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
+import { itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
 
 const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
 const during = (ms) => t('ironhud.secs', { n: secs(ms) });
@@ -45,36 +43,18 @@ function targetsOf(r) {
   return r.target === 'taunt' ? t('configure.to_near') : r.target === 'self' ? t('configure.to_self') : r.target === 'ally' ? t('configure.to_ally') : r.target === 'party' ? t('configure.to_party', { n: r.radius }) : t('configure.to_one');
 }
 const landsLabel = (r) => (landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : 'ironhud.healing');
-/* what the status a cast leaves does, by its row, at the tier the cast spends */
-function statusRows(r, tier) {
-  const s = r.status ? STATUSES[r.status] : null;
-  if (!s) return r.target === 'taunt' ? row('configure.applies', t('configure.taunt')) : '';
-  if (s.parry) return row('configure.prevents', t('configure.next_attack', { secs: secs(s.durationMs) }));
-  return row('configure.applies', s.durationMs ? t('configure.applies_for', { status: s.name, secs: secs(s.durationMs) }) : s.name)
-    + (s.slowPm ? row('configure.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', { sub: true }) : s.dealtPm < 0 ? row('configure.enemy_damage', MINUS + -heldMorePct(s.dealtPm) + '%', { sub: true }) : s.takenPm ? row('configure.damage_taken', '+' + heldMorePct(s.takenPm) + '%', { sub: true }) : '')
-    + (s.armorPm < 0 ? row('ironhud.enemy_armor', MINUS + -s.armorPm / 10 + '%', { sub: true }) : '') + (s.tick && !s.heals ? row('ironhud.per_second', t('ironhud.of_basic', { pct: tickPct(s, tier) }), { sub: true }) : '')
-    + (s.deepens ? row('ironhud.stacks', t('ironhud.stacks_per_hit', { n: s.maxStacks }), { sub: true }) : '')
-    + (s.pierces ? row('ironhud.ignores_armor', t('ironhud.yes'), { sub: true }) : '') + (s.silence ? row('configure.prevents', t('configure.enemy_abilities'), { sub: true }) : '');
-}
 /** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or ''), rival (the other of its pair, or ''), replaces (does a Save take that one off the bar?) }. */
 function abilityRows(a, c, p) {
   const k = castOf(a, c);
   if (!k) return '';
   const r = k.row, role = c.set ? c.set.role : null, disc = c.set ? c.set.discipline : null, skill = skillName(abilitySkill(r)), lands = landsWords(k);
   const fits = r.universal || (disc && r.disciplines.includes(disc)), short = r.unlock && k.level !== null && k.level < r.unlock, party = partyOnly(r, role), fam = r.rune ? runeSupplyOf(a).family : null;
-  return (fits ? '' : row('configure.weapon', weaponsFor(r), { tone: 'loss' }))
+  /* how hard it hits, the wait and the cost come first: on a small laptop they are read under the sentence before any scroll */
+  return (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown', during(r.cdMs)) + row('ironhud.mana_cost', k.mana > 0 ? whole(k.mana) : t('ironhud.none'))
+    + (fits ? '' : row('configure.weapon', weaponsFor(r), { tone: 'loss' }))
     + (short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock }), { tone: 'loss' }) : '')
+    + effectRows(k) + statusRows(r, k.version)
     + row('configure.targets', targetsOf(r))
-    + (lands ? row(landsLabel(r), lands) : '') + effectRows(k)
-    + (r.target === 'mark' ? row('configure.damage_taken', t('configure.taken_for', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) })) : '')
-    + (r.element ? row('configure.damage_type', elementName(r.element)) : '')
-    + statusRows(r, k.version)
-    + (r.interrupts === true ? row('configure.interrupts', t('configure.wind_up')) : '')
-    + (r.pushMs > 0 ? row('configure.delays', during(r.pushMs)) : '')
-    + (Array.isArray(r.prefers) ? row('configure.prefers', r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ')) : '')
-    + (Number.isInteger(r.aloneHitPm) ? row('configure.alone', '+' + (alonePmOf(r, true) - 1000) / 10 + '%') : '')
-    + row('ironhud.mana_cost', k.mana > 0 ? whole(k.mana) : t('ironhud.none'))
-    + row('ironhud.cooldown', during(r.cdMs))
     + (r.ammo > 0 ? row('ironhud.ammo_used', t('configure.per_cast', { n: r.ammo })) : '')
     + (fam && !p.pick ? row('ironhud.rune', RUNE_FAMILIES[fam].label) : '')
     + (fits && r.unlock && !short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock })) : '')
@@ -121,8 +101,8 @@ export function factsHtml(q, r, pick) {
   const id = r.action.id;
   if (r.kind === 'spells') {
     const a = ABILITIES[id];
-    return { name: r.name, sub: t('ironhud.ability', { skill: skillName(abilitySkill(a)) }), glow: GLOWS[a.element] || GLOWS[a.status] || (a.lane === 'heal' ? 'leaf' : shells(a) ? 'frost' : ''),
-      html: abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '', ...q.rivalOf(id) }) };
+    return { name: r.name, sub: abilitySub(id), glow: GLOWS[a.element] || GLOWS[a.status] || (a.lane === 'heal' ? 'leaf' : shells(a) ? 'frost' : ''),
+      html: saysHtml(id, 'cfa-says', (kw) => ' tabindex="0" data-hs-act="cfg-tip" data-tip="kw.' + kw + '"') + abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '', ...q.rivalOf(id) }) + hintHtml(id) };
   }
   if (r.kind === 'ammo') return { name: Object.hasOwn(ATTACK_KINDS, id) ? t('configure.equipped_ammo') : r.name, sub: t('ironhud.ammo_used'), glow: '', html: ammoRows(r, q.facts) };
   return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };

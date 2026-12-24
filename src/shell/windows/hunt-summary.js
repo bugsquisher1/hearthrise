@@ -34,12 +34,13 @@ import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll, againRiskOf } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
+import { aloneAsk, aloneBlock, goAlone } from './hunt-alone.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { nameOf, bagOf, bagExpandOf, blessingsOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
-import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, mateCardsOf } from '../party-result.js';
+import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, partyTimes, mateCardsOf } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
@@ -65,14 +66,15 @@ import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
+import { whyHtml, patchWhy, askWhy } from '../why-died.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
+import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
-const blessAsked = (sc) => !!sc.asked && /^(bless|spare|room):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
+const blessAsked = (sc) => !!sc.asked && /^(bless|spare|room|regear):|^leave$/.test(sc.asked.key);   // or the report's foot's own: Leave Hunt, Equip and Go Back In
 
 /* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
 export const againOffWords = (cur, cs) => {
@@ -183,7 +185,7 @@ export function renderHuntSummary() {
     /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat below the fold at 1440x900): a Very Rare or a Signature, over the result */
     + '<ul class="hsum-finds hsum-list"></ul>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1): the Level line, the three figures, then why it ended (../result-block.js, the away card's block too) */
-    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
+    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>' + whyHtml()
     + climbCardHtml()
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. Over Top loot (2026-12-18: under the fold at 1366x657). */
@@ -197,11 +199,9 @@ export function renderHuntSummary() {
     + rulesHtml()
     + '<h4 class="hw-ledger-head hsum-h-sup">' + t('hunting.supplies_used') + '</h4><ul class="hsum-sup hsum-list"></ul>'
     + '<h4 class="hw-ledger-head hsum-h-deaths">' + t('hunting.what_happened') + '</h4><ul class="hsum-deaths hsum-falls"></ul>', 'hsum-more')
-    /* The presses and their answer stay in reach: the reason and the numbers pushed them under a 1366x768 window's fold, so a hunt that
-       ran out of stamina opened with no press in sight (door panel 2026-11-04). */
+    /* The presses and their answer stay in reach: the reason and the numbers pushed them under a 1366x768 window's fold (door panel 2026-11-04). */
     + '<div class="hsum-foot"><div class="hsum-actions">'
-    /* a tutorial card's next step is a press here, never the gold one (Tyler 2026-11-11: after 4 h the summary's gold button was still
-       the first card); the gold press is the first open Back in town step, else "Hunt again" */
+    /* a tutorial card's next step is a press here, never the gold one (Tyler 2026-11-11): that is the first open Back in town step, else "Hunt again" */
     + '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden></button>'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="again">' + t('controls.hunt_again') + '</button>'
     /* Wait: the leader's other answer to "Corwenna is away", as Hunts' Enter's (go-ask.js), only while that ask stands (QA pass 16) */
@@ -242,7 +242,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const open = endedSessionOf(cs);
   const huntOpen = !!open && !open.ended;
   let againWhy = '';
-  const bare = !cur && !!patchIronReport(root, ctx, { cur: null });   // no hunt to tell, and still a Rare to open
+  const bare = !cur && !!patchIronReport(root, ctx, { cur: null, sc });   // no hunt to tell, and still a Rare to open
   cls(root, 'is-bare', bare);
 
   const live = huntOpen ? liveDeaths(a).deaths.slice(-2) : [];
@@ -291,7 +291,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     text(root.querySelector('.hsum-loss'), cur.loss || '');
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
     const crew = cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf);   // A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js)
-    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt));
+    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt), partyTimes(cs, cur, ctx.peers(), summariesOf));
     /* THE NEW INTERFACE (?ui=iron): the same figures in the genre's words, each with its unit (./hunt-summary-iron.js) */
     patchResult(root.querySelector('.hres'), climb ? climbResult(resultOf(cur), crew.length) : ironOn(ctx) && !cur.train ? ironResultOf(resultOf(cur), cur) : resultOf(cur));
     /* the hunt report, the hunt before this one on the same ground for its change line (the list runs newest first); a party's, live or ended, names this hero (qa-late-1211 d) */
@@ -320,8 +320,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     itemLines(root.querySelector('.hsum-sup'), ctx, sup);
     cls(root.querySelector('.hsum-h-deaths'), 'is-on', cur.deaths.length > 0);
     lines(root.querySelector('.hsum-deaths'), ctx.doc, cur.deaths);
-    /* a climb or a descent starts only at its own door, the Tower window (hr_tower_start, hr_catacomb_start): Hunt again has nothing to
-       send for one */
+    patchWhy(root, cur, [cur, ...mates.map((m) => m.card).filter(Boolean)]);
+    /* a climb or a descent starts only at its own door, the Tower window: Hunt again has nothing to send for one */
     const again = runRulesOf(cur.hunt) ? null : huntAgainOf(cur);
     const route = again ? againRoute(partyMembershipOf(cs), again.hunt) : null;
     const go = root.querySelector('[data-hs-act="again"]');
@@ -335,10 +335,13 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(root.querySelector('[data-hs-act="again-alone"]'), 'hidden', !alone || huntOpen || trainAgain);
     /* an ask of Hunt again's stands while the server's record still makes it (go-ask.js); the party's own (a bill, the plan's heroes) is judged by its press */
     const ask = again && route && route.how && !own ? againAsk(ctx, cs, again.hunt, route.how) : null;
-    if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
+    /* ...and Go alone's, by its own rule (aloneAsk) */
+    const aloneNow = alone ? aloneAsk(cs, again.hunt) : null, aloneUp = !!aloneNow && askStands(sc, aloneNow.key);
+    if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !aloneUp && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
+    text(root.querySelector('[data-hs-act="again-alone"]'), t(aloneUp ? 'controls.enter_anyway' : 'summary.again_alone'));
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) && !aloneUp ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));
     prop(root.querySelector('[data-hs-act="ask-wait"]'), 'hidden', trainAgain || !(armed && armed.without));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
@@ -351,10 +354,11 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur, ctx.character) : t('summary.again_off', { why: againOffWords(cur, ctx.character) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = ironTown(ctx, cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
-    if (blessAsked(sc) && sc.asked.key !== 'leave' && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
+    if (blessAsked(sc) && !/^(leave$|regear:)/.test(sc.asked.key) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
-    /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
-    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
+    /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off. Its shelf holds the big finds too,
+       first (playtest 2026-12-24: a hunt that found 3 Signatures and 8 Rares read "Found This Hunt 11", then 8 once it ended) */
+    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares: all.filter((x) => isBigFind(x.p)).concat(rares), mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (root.classList.contains('is-full') || (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job))) cls(go, 'is-primary', false);
@@ -391,7 +395,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     } else prop(go, 'hidden', !!cur.live || !!way || follows);
     /* the hunt on now has no Hunt again: it is the hunt */
     if (cur.live) againWhy = '';
-    for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"])')) prop(b, 'disabled', sc.pending);
+    for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"], .rp-gear)')) prop(b, 'disabled', sc.pending);
+    /* Go alone is off while the server would refuse the hunt it starts: it leaves the party first, and there would be no way back but an invitation */
+    const stay = alone && !huntOpen && !trainAgain ? aloneBlock(cs) : '';
+    if (stay) { prop(root.querySelector('[data-hs-act="again-alone"]'), 'disabled', true); againWhy = [againWhy, stay].filter(Boolean).map((s) => (/[.!?…]$/.test(s) ? s : s + '.')).join(' '); }
     prop(root.querySelector('[data-hs-act="expand"]'), 'hidden', !bagFull(cs) || town.list.some((s) => s.id === 'room'));
   }
   /* THE ANSWER IS THE PRESS'S (party panel 2026-11-03: "Setting out." still up with the hero home from that hunt): a hunt that opens or ends makes it old. */
@@ -504,6 +511,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
   if (actIronReport(ctx, body, action, el, repaint, ev, sc)) return true;
+  if (action === 'why') { askWhy(ctx, body, () => ctx.refresh('hunt-summary')); return true; }
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));
@@ -535,7 +543,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   if (action === 'expand') { ctx.show('storage'); return true; }
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
-  if (action === 'again-alone') { goAlone(ctx, cs, sc, repaint); return true; }
+  if (action === 'again-alone') { goAlone(cs, sc, repaint); return true; }
   if (action === 'again') {
     const list = summariesOf(cs);
     const cur = list.find((s) => s.id === sc.pick) || list[0];
@@ -547,7 +555,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     if ((how || own) && pressJobBlock(cs, ctx.peers(), how === 'party' || !!own)) { repaint(); return true; }
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);
-    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
+    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain({ ...againWithBag(args, packFor(bagOf(cs))), risk: friendRisk(ctx.account, cs, args.hunt) }), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
     return true;
   }
   return false;
@@ -558,7 +566,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 function againAsk(ctx, cs, hunt, how) {
   /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), their Stamina and their supplies */
   const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
-  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
+  return goAskOf(cs, hunt, { party, rejoining, heroes, risk: rejoining ? againRiskOf(ctx, cs, hunt) : null, bold: how === 'enter' && boldJoin(ctx.account, cs, hunt), dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while
@@ -570,18 +578,6 @@ function askedFirst(ctx, cs, sc, repaint, hunt, how) {
   if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
   else { armAsk(sc, ask.key, ask.words); repaint(); }
   return true;
-}
-
-/* GO ALONE: a member of another player's party leaves it and hunts the card's ground by itself, one press (two intents in order; the second only
-   after the server said the first). The leader and the rest are untouched: a hero only ever moves itself. */
-function goAlone(ctx, cs, sc, repaint) {
-  const list = summariesOf(cs);
-  const args = huntAgainOf(list.find((s) => s.id === sc.pick) || list[0]);
-  if (!args || sc.pending) return;
-  runIntent(sc, repaint, async () => {
-    const left = await cs.leaveParty();
-    return left && left.ok ? cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))) : left;
-  }, t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
 }
 
 /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read): as the party path's Recruit your party leaves the hero in town, the card
@@ -596,5 +592,5 @@ function aloneThroughTown(ctx, s) {
 /* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js). */
 function leadAgain(ctx, cs, sc, repaint, hunt) {
   if (askedFirst(ctx, cs, sc, repaint, hunt, 'party')) return;
-  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), t('hunting.gathering_the_party_for', { hunt: huntName(hunt) }), (res) => partyWentWords(hunt, res), cs);
+  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt, toldWait(sc, repaint)), t('hunting.gathering_the_party_for', { hunt: huntName(hunt) }), (res) => partyWentWords(hunt, res), cs);
 }

@@ -32,6 +32,8 @@
 //         count "Rat King wins: 2/10", the press off and nothing sent; after a reload, before any quote, the count from the envelope's
 //         entry_gates; a seat one short is named ("Tessaly: Rat King wins 9/10"); the envelope's shut gate holds the press off over an older
 //         quote; every win earned turns it on; call_wins and party_wins refusals say their numbers and that nothing was charged
+//   BW-12 TAMSIN'S TASK ON HIM (Tyler 2026-12-23): the hero's own open task and its count beside the slider ("Hunting Task: The Rat King 2/5"); none held, or
+//         done, no line
 //   BW-9  WHAT A WIN EARNS AND WHAT THE ROOM RISKS (audit F24, 2026-11-15: "Why would I pay to fight the Rat King for nothing?"): the section lists what a
 //         win can drop from the SERVER'S projection (its rows, its order, its odds: the quote here names odds the data does not hold), above the press;
 //         a weak party (a hero under his Level, no tank, no healer, a bar with no food) reads a line for each before the slider and beside it, and no
@@ -175,6 +177,24 @@ async function checks(overrides) {
       await ctx.close();
     }
     {
+      const { ctx, page, s } = await open({}, QUOTE({ seats: 1, alone: true }));
+      /* BW-12 a called fight over before the window saw it takes the answer down (playtest loop 17: lost in 18 s, "party on the way" stood after) */
+      s.env.hunt = Object.assign(clone(BASE_ENV.hunt || {}), { session_id: 'called-1', hunt_id: 'millrace_sewer', ended: true, end_reason: 'party_fell' });
+      await page.click('.hw-hd-call .hw-call-press');
+      await page.waitForTimeout(200);
+      await press(page, '[data-hs-act="call-go"]', 'BW-12');
+      await page.waitForTimeout(800);
+      /* the report of the lost fight takes the window's place: the answer must be gone from Hunts as it comes back */
+      const told = await page.evaluate(() => !!document.querySelector('[data-hs-win="hunt-summary"]'));
+      if (!told) fails.push('BW-12 CONTROL: the lost fight opened no report');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      if (!(await page.evaluate(() => !!document.querySelector('.hw-hunts .hh-intent-msg')))) fails.push('BW-12 CONTROL: Hunts did not come back');
+      const gone = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
+      if (gone !== '') fails.push('BW-12 a called fight already over still reads ' + JSON.stringify(gone));
+      await ctx.close();
+    }
+    {
       const { ctx, page } = await open(PARTY(1), QUOTE({ available: false, why: 'call_leader' }));
       if (!/Party leader only/.test(await txt(page, '.hw-call-line') || '')) fails.push('BW-1 a member reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       if (await off(page) !== true) fails.push('BW-1 a member\'s press is not off');
@@ -248,6 +268,21 @@ async function checks(overrides) {
       const heroes = await page.evaluate(() => { const e = document.querySelector('.hw-call-f-heroes'); return e && e.offsetParent !== null ? e.textContent : null; });
       if (heroes !== 'Heroes: 2. Stamina cost applies to each hero.') fails.push('BW-2 two of this account\'s heroes read ' + JSON.stringify(heroes));
       await ctx.close();
+    }
+    /* BW-12: TAMSIN'S TASK ON HIM (Tyler 2026-12-23: a boss beaten through Call Out counts): the hero's own open task, the server's count, beside the slider;
+       a hero who holds none, or one already done, reads no line */
+    {
+      const king = (kills, done) => ({ place: 1, task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', kills, target: 5, keep: false, done, done_at: done ? '2025-10-17T10:00:00.000Z' : null, wait: null });
+      const rats = { place: 2, task: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', kills: 4, target: 18, keep: false, done: false, done_at: null, wait: null };
+      for (const [held, want] of [[[rats, king(2, false)], 'Hunting Task: The Rat King 2/5'], [[king(5, true)], null], [[rats], null]]) {
+        const { ctx, page, errors } = await open({ ...PARTY(0), tally: { held, paid_today: 0, per_day: 3, held_max: 3, weight: 'light', order: [], recent: [], day_ends_at: null } }, QUOTE({}));
+        await press(page, '[data-hs-act="call-warn"]', 'BW-12');
+        await page.waitForTimeout(150);
+        const line = await shown(page, '.hw-call-f-task') ? await txt(page, '.hw-call-f-task') : null;
+        if (line !== want) fails.push('BW-12 with ' + held.map((h) => h.task + ' ' + h.kills).join(' and ') + ' the slider reads ' + JSON.stringify(line) + ', want ' + JSON.stringify(want));
+        if (errors.length) fails.push('BW-12 console errors: ' + errors.join(' | ').slice(0, 300));
+        await ctx.close();
+      }
     }
     /* BW-11: NATURAL WINS BEFORE THE CALL (2027-05-05-entry-gates.sql; Tyler 2026-11-18: "you have to beat the boss in the hunting ground X times before
        you can call them out"). Every number is the server's: the quote's `wins`, or before a quote and after a reload the envelope's entry_gates. */
@@ -394,9 +429,9 @@ async function checks(overrides) {
         return { room: M.huntAgainOf({ hunt: 'millrace_sewer_called', preset: 0, hoursLimit: null, bag: [] }), ground: M.huntAgainOf({ hunt: 'millrace_sewer', preset: 0, hoursLimit: null, bag: [] }),
           felled: M.endWords('boss_felled'), time: M.endWords('boss_time') };
       });
-      if (r.room !== null) fails.push('BW-5 Hunt again has something to send from a called room');
-      if (!r.ground) fails.push('BW-5 Hunt again is gone from a normal hunt');
-      if (r.felled === 'Hunt ended' || r.time === 'Hunt ended') fails.push('BW-5 an end has no words: ' + JSON.stringify(r));
+      if (r.room !== null) fails.push('BW-5 Hunt Again has something to send from a called room');
+      if (!r.ground) fails.push('BW-5 Hunt Again is gone from a normal hunt');
+      if (r.felled === 'Hunt Ended' || r.time === 'Hunt Ended') fails.push('BW-5 an end has no words: ' + JSON.stringify(r));
       await ctx.close();
     }
     /* BW-6, BW-7: the modules as this page serves them. */
@@ -551,18 +586,21 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
+  { name: 'a called fight over before it was seen keeps its answer', file: 'src/shell/windows/hunts.js', from: "if (sc.closeOnHunt && h && h.ended && h.sessionId !== sc.pressedOn) {", to: "if (false) {", want: /BW-12/ },
+  /* BW-12 Tamsin's task on him (1943-tally-called-wins.sql) */
+  { name: 'task: a finished task still asks for wins', file: 'src/shell/windows/boss-call-pane.js', from: '.find((x) => !x.done), taskLi', to: '[0], taskLi', want: /BW-12/ },
   /* BW-11 NATURAL WINS BEFORE THE CALL (lane/c-entry-gates) */
-  { name: 'wins: the press ignores the envelope\x27s shut gate', file: 'src/shell/windows/boss-call-pane.js', from: 'const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);', to: 'const open = !!q && q.available && !v.now && !v.pending;', want: /BW-11/ },
+  { name: 'wins: the press ignores the envelope\x27s shut gate', file: 'src/shell/windows/boss-call-pane.js', from: 'open: !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok) };', to: 'open: !!q && q.available && !v.now && !v.pending };', want: /BW-11/ },
   { name: 'wins: the wins still owed are never drawn', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-wins'), v.now ? [] :", to: "rows(box.querySelector('.hw-call-wins'), v.now || true ? [] :", want: /BW-11/ },
   { name: 'wins: the count waits for a quote', file: 'src/shell/windows/boss-call-pane.js', from: 'const w = q && q.wins ? q.wins : gate || null;', to: 'const w = q && q.wins ? q.wins : null;', want: /BW-11/ },
   { name: 'wins: a seat short of wins is read with the caller\x27s count', file: 'src/shell/windows/boss-call-pane.js', from: 'return { need: q.wins.need, ...(who ? (seat ? { have: seat.have } : {}) : { have: q.wins.have }) };', to: 'return { need: q.wins.need, have: q.wins.have };', want: /BW-11/ },
   { name: 'wins: the quote drops its wins', file: 'src/session/boss-quote.js', from: 'danger: dangerOf(q.danger), wins: winsOf(q.wins),', to: 'danger: dangerOf(q.danger), wins: null,', want: /BW-11/ },
   /* BW-10 (QA audit 2026-11-18 N3): the confirm opens in view (press-ack.js askToView, the one rule for a question a press opened) */
   { name: 'the confirm opens below the page\'s fold', file: 'src/shell/press-ack.js', from: 'was.add(c); askToView(c);', to: 'was.add(c);', want: /BW-10 the confirm opened out of view/ },
-  { name: 'the first press charges', file: 'src/shell/windows/boss-call-pane.js', from: "if (action === 'call-warn') { warnFirst(ctx, sc, repaint, room, sc.party); return true; }", to: "if (action === 'call-warn') { run(() => callOut(ctx.account, cs, sc.call.id, 1, sc.quote.price), '', () => ''); return true; }", want: /BW-2/ },
-  { name: 'the press sends the data\'s fee, not the server\'s', file: 'src/shell/windows/boss-call-pane.js', from: 'run(() => callOut(ctx.account, cs, call.id, n, quote.price),', to: 'run(() => callOut(ctx.account, cs, call.id, n, call.fight.fee),', want: /BW-3/ },
+  { name: 'the first press charges', file: 'src/shell/windows/boss-call-pane.js', from: "if (action === 'call-warn' || (action === 'call-now' && !goes)) { warnFirst(ctx, sc, repaint, room, sc.party); return true; }", to: "if (action === 'call-warn') { run(() => callOut(ctx.account, cs, sc.call.id, 1, sc.quote.price), '', () => ''); return true; }", want: /BW-2/ },
+  { name: 'the press sends the data\'s fee, not the server\'s', file: 'src/shell/windows/boss-call-pane.js', from: 'run((told) => callOut(ctx.account, cs, call.id, n, quote.price, told),', to: 'run((told) => callOut(ctx.account, cs, call.id, n, call.fight.fee, told),', want: /BW-3/ },
   /* THE SLIDER (Tyler 2026-11-14): the count it picked is what is sent, its top is the server's, it answers as it moves, and no number beside it is made here */
-  { name: 'the press sends one fight whatever the slider says', file: 'src/shell/windows/boss-call-pane.js', from: 'run(() => callOut(ctx.account, cs, call.id, n, quote.price),', to: 'run(() => callOut(ctx.account, cs, call.id, 1, quote.price),', want: /BW-2/ },
+  { name: 'the press sends one fight whatever the slider says', file: 'src/shell/windows/boss-call-pane.js', from: 'run((told) => callOut(ctx.account, cs, call.id, n, quote.price, told),', to: 'run((told) => callOut(ctx.account, cs, call.id, 1, quote.price, told),', want: /BW-2/ },
   { name: 'the total is a sum made in the browser', file: 'src/shell/windows/boss-call-pane.js', from: 'stamina: q.totals.staminaMs[n - 1], gold: q.totals.fee[n - 1],', to: 'stamina: n * q.staminaMs, gold: n * q.price,', want: /BW-2/ },
   { name: 'the slider runs past the server\'s top', file: 'src/shell/windows/boss-call-pane.js', from: "attr(slider, 'max', String(q.maxFights));", to: "attr(slider, 'max', '1000');", want: /BW-2/ },
   { name: 'the slider answers only on release', file: 'src/shell/windows/hunts.js', from: "renderHunts.events = Object.freeze(['input', 'keydown']);", to: "renderHunts.events = Object.freeze(['keydown']);", want: /BW-2/ },
@@ -575,10 +613,10 @@ const MUTANTS = [
   { name: 'the page never says what a win can drop', file: 'src/shell/windows/boss-call-pane.js', from: 'const drops = !v.now && q ? q.drops : [];', to: 'const drops = [];', want: /BW-9/ },
   { name: 'the odds are rounded to a whole percent', file: 'src/shell/windows/boss-call-pane.js', from: "dec(Math.round(ppm / 100) / 100)", to: 'dec(Math.round(ppm / 10000))', want: /BW-9/ },
   { name: 'his Level is the fight\'s, not the one Enemies shows', file: 'src/shell/windows/boss-call-pane.js', from: 'level = shownLevelOf(MONSTERS[call.of]);', to: 'level = d.bossLevel;', want: /BW-9/ },
-  { name: 'a hero who has his Level is told to expect a loss', file: 'src/shell/windows/boss-call-pane.js', from: ' && d.lowest < level)', to: ')', want: /BW-9/ },
+  { name: 'a hero who has his Level is told to expect a loss', file: 'src/shell/windows/boss-call-pane.js', from: ' && d.lowest < shownLevelOf(MONSTERS[call.of]); };', to: '; };', want: /BW-9/ },
   { name: 'a weak party reads no warning', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call),", to: "rows(box.querySelector('.hw-call-danger'), [],", want: /BW-9/ },
   { name: 'a room with no tank is not told', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.tank) out.push(W.tank);\n', to: '', want: /BW-9/ },
-  { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (d.under > 0 && d.lowest !== null && d.lowest < level) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
+  { name: 'a hero under his Level is not told', file: 'src/shell/windows/boss-call-pane.js', from: 'if (underHim(q, call)) out.push(', to: 'if (false) out.push(', want: /BW-9/ },
   { name: 'the warning tells the player what to do with Challenge', file: 'src/data/boss-calls.js', from: "    tank: 'No tank. Bring a hero with a sword and a shield.',", to: "    tank: 'No tank. Bring one with Challenge on.',", want: /BW-9/ },
   { name: 'a room that holds is warned anyway', file: 'src/shell/windows/boss-call-pane.js', from: '  if (!d.healer) out.push(W.healer);\n', to: '  out.push(W.healer);\n', want: /BW-9/ },
   /* THE SERIES ONCE IT RUNS */
@@ -587,9 +625,9 @@ const MUTANTS = [
   { name: 'the series\' line counts the fights called, not the fights fought', file: 'src/hunt-view/boss-loss.js', from: ".replace('{fought}', String(c.fight));", to: ".replace('{fought}', String(c.fights));", want: /BW-8/ },
   { name: 'a series cut short reads as a hunt that ran out of stamina', file: 'src/hunt-view/summary-model.js', from: "if (forfeit !== true && hunt && Object.hasOwn(short, reason) && (roomOfHunt(hunt) || {}).kind === 'call') return short[reason];", to: '', want: /BW-8/ },
   { name: 'a hall\'s end reads a series\' words', file: 'src/hunt-view/summary-model.js', from: "(roomOfHunt(hunt) || {}).kind === 'call') return short[reason];", to: 'roomOfHunt(hunt)) return short[reason];', want: /BW-8/ },
-  { name: 'the press is on with no quote', file: 'src/shell/windows/boss-call-pane.js', from: 'const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);', to: 'const open = !v.now && !v.pending && !(gate && !gate.ok);', want: /BW-1|BW-4/ },
-  { name: 'a moved price is not read back', file: 'src/shell/windows/boss-call-pane.js', from: '.then((r) => { if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });', to: '.then(() => { repaint(); });', want: /BW-3/ },
-  { name: 'every repaint asks again', file: 'src/shell/windows/boss-call-pane.js', from: 'if (!sc.asking && !v.now && now - sc.at > QUOTE_STANDS_MS) {', to: 'if (!sc.asking && !v.now && (!sc.quote || now - sc.at > QUOTE_STANDS_MS)) {', want: /BW-4/ },
+  { name: 'the press is on with no quote', file: 'src/shell/windows/boss-call-pane.js', from: 'open: !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok) };', to: 'open: !v.now && !v.pending && !(gate && !gate.ok) };', want: /BW-1|BW-4/ },
+  { name: 'a moved price is not read back', file: 'src/shell/windows/boss-call-pane.js', from: '.then((r) => { sc.out = false; if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });', to: '.then(() => { sc.out = false; repaint(); });', want: /BW-3/ },
+  { name: 'every repaint asks again', file: 'src/shell/windows/boss-call-pane.js', from: 'if (!sc.asking && (!v.now || at.shown) && now - sc.at > QUOTE_STANDS_MS) {', to: 'if (!sc.asking && (!v.now || at.shown) && (!sc.quote || now - sc.at > QUOTE_STANDS_MS)) {', want: /BW-4/ },
   { name: 'a won fight gets a losing line', file: 'src/hunt-view/boss-loss.js', from: '|| !LOST.includes(o.reason)) return null;', to: ') return null;', want: /BW-6/ },
   { name: 'the line reads the wrong phase', file: 'src/hunt-view/boss-loss.js', from: "return bossPm <= ph.enragePm ? 'enrage' : bossPm <= ph.addsPm ? 'adds' : 'first';", to: "return bossPm <= ph.addsPm ? 'adds' : 'first';", want: /BW-6/ },
   { name: 'a party that has a healer is told to bring one', file: 'src/hunt-view/boss-loss.js', from: 'return tank && healer ? null : tank ? W.healer', to: 'return tank ? W.healer', want: /BW-6 firstWhole/ },

@@ -327,8 +327,8 @@
     }
    },
    "abs": {
-    "level": 159,
-    "depth": 17
+    "level": 156.2,
+    "depth": 14
    },
    "sustain": {
     "freePm": 138,
@@ -338,7 +338,7 @@
    }
   }
  },
- "wallS": 181,
+ "wallS": 48,
  "candidate": "top-free",
  "worn": [
   "cerecloth_belt",

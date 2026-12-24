@@ -12,12 +12,12 @@ import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
-import { slotWords } from '../../market-pieces.js';
-import { critShort } from '../../market-wanted.js';
+import { twinKeys } from '../../market-model.js';
+import { critShort, critName } from '../../market-wanted.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelAsked } from './state.js';
-import { pieceSmall, kindWords } from './iron-rares.js';
+import { pieceSmall } from './iron-rares.js';
 import { gp, agoShort, leftShort, leafHtml, rowEl, cell, setRow, noneIn, rowsHtml } from './iron-parts.js';
 
 const title = (word, k) => '<h3 class="mk-lt"' + (k ? ' data-lt="' + k + '"' : '') + '><span>' + esc(word) + '</span><small></small></h3>';
@@ -32,6 +32,7 @@ function patchCancel(li, sc, act, id) {
   const b = li.querySelector('.mk-ink'), asked = act !== 'mw-cancel' && cancelAsked(sc, id);
   text(b, asked ? t('market.mi_confirm') : t('controls.cancel')); prop(b, 'disabled', sc.pending); attr(b, 'aria-pressed', asked ? 'true' : null);
 }
+/* "Rare Helmet": a Wanted for any piece of a kind, by its terms */
 export function patchMine(v) {
   const { sc, root, ctx } = v, mine = sc.mine, now = Date.now(), goods = mine ? mine.listings : [], pieces = mine ? mine.pieces : [], want = mine ? mine.wanted : [];
   rows(root.querySelector('[data-l="mgoods"]'), goods, {
@@ -57,7 +58,7 @@ export function patchMine(v) {
     key: (w) => w.id,
     build: (w) => rowEl(ctx, 'minep', w.item || w.crit.slot, {}, [['left', 'r'], ['do', 'r', ink('mw-cancel', { 'data-wanted': w.id })], ['each', 'r g is-acct']], { two: true, plain: true, rarity: w.crit ? w.crit.rarity : '' }),
     patch: (li, w) => {
-      setRow(li, w.item ? itemName(w.item) : kindWords(t('item.rarity_' + w.crit.rarity), slotWords(w.crit.slot)), w.item ? t('market.mi_bought_of', { n: whole(w.qtyWanted - w.qtyLeft), max: whole(w.qtyWanted) }) : critShort(w.crit));
+      setRow(li, w.item ? itemName(w.item) : critName(w.crit), w.item ? t('market.mi_bought_of', { n: whole(w.qtyWanted - w.qtyLeft), max: whole(w.qtyWanted) }) : critShort(w.crit));
       text(cell(li, 'left'), leftShort(w.expiresAt, now)); text(cell(li, 'each'), gp(w.maxEach)); patchCancel(li, sc, 'mw-cancel', w.id);
     },
   });
@@ -85,14 +86,14 @@ export function patchHistory(v) {
   part.back = all.filter((h) => h.what !== 'sold' && h.gold >= 0);
   for (const k of ['spent', 'got', 'back']) {
     rows(root.querySelector('[data-l="' + k + '"]'), part[k], {
-      key: (h) => [h.at, h.what, h.item, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
+      key: twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':')),
       build: (h) => {
         const a = again(h, free);
-        return rowEl(ctx, 'hist', h.piece || h.item, {}, [['at', 'r'], ['do', 'r', a ? '<button type="button" class="mk-ink" data-hs-act="' + a + '" data-item="' + esc(h.item) + '" data-qty="' + h.qty + '"' + (h.piece && h.piece.id ? ' data-piece="' + esc(h.piece.id) + '"' : '') + '>' + esc(t(a === 'mk-buy-again' ? 'market.mi_buy_again' : 'market.mi_list_again')) + '</button>' : ''], ['gold', 'r g is-acct']], { two: true, plain: true, rarity: h.piece ? h.piece.rarity : '' });
+        return rowEl(ctx, 'hist', h.piece || h.item || h.crit.slot, {}, [['at', 'r'], ['do', 'r', a ? '<button type="button" class="mk-ink" data-hs-act="' + a + '" data-item="' + esc(h.item) + '" data-qty="' + h.qty + '"' + (h.piece && h.piece.id ? ' data-piece="' + esc(h.piece.id) + '"' : '') + '>' + esc(t(a === 'mk-buy-again' ? 'market.mi_buy_again' : 'market.mi_list_again')) + '</button>' : ''], ['gold', 'r g is-acct']], { two: true, plain: true, rarity: h.piece ? h.piece.rarity : h.crit ? h.crit.rarity : '' });
       },
       patch: (li, h) => {
         const kind = t((h.isWanted && WANTED_BACK[h.what]) || KIND[h.what] || 'market.mi_canceled_kind'), each = h.each ? gp(h.each) : '';
-        setRow(li, h.piece ? pieceName(h.piece) : h.qty ? whole(h.qty) + ' ' + itemNameFor(h.item, h.qty) : itemName(h.item), !each ? kind : t(FEES.includes(h.what) ? (h.qty > 1 ? 'market.mi_fee_each' : 'market.mi_fee_at') : h.qty > 1 ? 'market.mi_kind_each' : 'market.mi_named', { name: kind, value: each }));
+        setRow(li, h.crit ? critName(h.crit) : h.piece ? pieceName(h.piece) : h.qty ? whole(h.qty) + ' ' + itemNameFor(h.item, h.qty) : itemName(h.item), !each ? kind : t(FEES.includes(h.what) ? (h.qty > 1 ? 'market.mi_fee_each' : 'market.mi_fee_at') : h.qty > 1 ? 'market.mi_kind_each' : 'market.mi_named', { name: kind, value: each }));
         text(cell(li, 'at'), agoShort(h.at, now)); text(cell(li, 'gold'), h.gold ? gp(moved(h)) : '');
         const b = li.querySelector('button'); if (b) prop(b, 'disabled', sc.pending);
       },

@@ -6,7 +6,7 @@
 // 2026-11-04 UTC), so the warning is all there is, and every way in gives it by this one rule (enterAskOf): whoever would walk in under the
 // ground's floor Level is named, at the server's Levels, and the press asks once. The ways in:
 //   Hunts         Enter, Enter with party, Rejoin (windows/hunts.js); Set as next hunt (windows/company-pane.js), the plan a Carry on follows
-//   The end card  Hunt again, alone, as the leader, back into the party's hunt, "all four" (windows/hunt-summary.js, carry-on.js againAll)
+//   The end card  Hunt again, alone, as the leader, back into the party's hunt, "all four"; Go alone, before the party is left (windows/hunt-summary.js, carry-on.js againAll)
 //   An alert      Start again (widgets/alerts.js)
 //   The return    a hero's Hunt again, Carry on, Equip upgrades and go back in (windows/away.js, carry-on.js)
 // Go on alone and Go to <ground> open Hunts on that ground and send nothing; a called room and a keyed hall ask on their own panel
@@ -20,6 +20,11 @@
 // A BAG NEARLY FULL (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked, and the last space
 // ended the day): every press above names this account's going heroes whose bag stands at the near-full line, not yet full (hunt-sessions.js
 // BAG_NEAR_FULL_PM) with their spaces, and asks once. A bag filling ends only that hero's hunt (ENDS_ALONE), so it is a warning, never a gate; a bag already full is the server's refusal.
+// A FRIEND'S HUNT ON BOLD (1911-party-hunt-risk.sql): only Bold can kill, and its Risk was the friend's pick, so a press into it says so and asks once.
+//   boldJoin(account, cs, hunt)   is the hunt this hero would join a friend's, on Bold: the ask's `o.bold`
+//   friendRisk(account, cs, hunt) ...the Risk the page shows for it, which the press carries: the server refuses it once that hunt plays another
+//                                 (1912-party-told-before-bold.sql `risk_changed`), the page reads again and the next press asks again
+//   toldWait(sc, repaint)         a leader's Start on Bold waits for its friends to be told (party-intents.js toldFirst): the seconds left, on the window's line
 //   goingOwn(peers, cs, party, rejoining)  this account's heroes a press sends: a leader's Start takes every own hero seated in its party
 //   fullBagsOf(heroes)          their bags at the line, [{ name, used, cap }]: what the ask's `o.full` (and goAskOf's `how.heroes`) carries
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
@@ -31,6 +36,7 @@ export { dryWords } from './hunt-go.js';
 import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { companyPlanOf } from '../session/company-sections.js';
 import { blessingsOf, nameOf, bagRoomOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
@@ -66,6 +72,7 @@ const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).joi
  * `without`: the names of the seats a leader's Start would leave in town (away), when there are any.
  * `own`: how many heroes of this account go, from a page whose own warning stands over the press and says who is how far under (?ui=iron,
  * windows/hunt-facts.js patchThreat). The ask then adds only what that box does not say, and nobody is told of a party that is all this account's.
+ * `bold`: the running hunt it joins is a friend's, on Bold (boldJoin).
  * `compared`: the press is the answer to the two hunts side by side (windows/hunt-compare.js), with that box beside them: the floor is not asked of again.
  * @returns {{ key: string, words: string, tell: boolean, without?: string[], bring?: {slot:number,name:string}[] }|null}
  */
@@ -73,7 +80,7 @@ export function enterAskOf(o) {
   const { r, party } = o;
   if (!r || (party && !party.isLeader && !o.rejoining)) return null;
   const lead = party && !o.rejoining ? party : null;
-  const ask = withDry(withYard(withBags(floorAskOf(o, lead), o.full, r.hunt), o.yard, r.hunt), o.dry, r.hunt);
+  const ask = withDry(withYard(withBold(withBags(floorAskOf(o, lead), o.full, r.hunt), o.bold, r.hunt), o.yard, r.hunt), o.dry, r.hunt);
   /* ...AND WHO IT WOULD LEAVE IN TOWN (QA pass 15 B: "Nobody went in. Corwenna is away." and Brannoc sat a day with Enter lit): the server's
      Start takes the seats that are here (1127-party-start-leaves-away.sql), so the leader is asked first and the button reads Go without them */
   const away = awaySeatsOf(lead);
@@ -159,6 +166,9 @@ const withDry = (ask, dry, hunt) => saidFirst(ask, dry, 'dry', hunt);
 /* `o.yard` (yardWords): a party's Start takes a seat out of its training, whose hours are paid up front (played 2026-12-23). */
 const withYard = (ask, yard, hunt) => saidFirst(ask, yard, 'yard:' + yard, hunt);
 
+/* `o.bold` (boldJoin): the friend's hunt this press walks into is on Bold. */
+const withBold = (ask, bold, hunt) => saidFirst(ask, bold ? t('hunts.join_bold') : '', 'bold', hunt);
+
 /** WHAT A START ENDS AT THE TRAINING YARD: of `heroes` (goingOwn's), each one that trains, "Nim: Stops training.", or ''. Pure over the sections. */
 export function yardWords(heroes) {
   return heroes.filter(trainsNow).map((h) => t('summary.crew_one', { name: nameOf(h) || t('away.your_hero'), words: t('away.carry_job_training') })).join(' ');
@@ -217,12 +227,12 @@ const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; }
 /** The ask of a press away from the ground's page (Hunt again, Start again): the rule's, its words carrying the facts the page shows (how far
     under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's.
     `how.heroes`: this account's heroes the press sends (goingOwn), for their bags; this hero alone when absent.
-    `how.risk`: the open hunt's, else this hero's own.
+    `how.risk`: the open hunt's, else this hero's own; `how.bold`: it is a friend's, on Bold (boldJoin).
     `how.dry`, `how.yard`: hunt-go.js dryWords and yardWords of those heroes, for a press that starts a hunt.
-    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, dry?: string, yard?: string }} [how] */
+    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, bold?: boolean, dry?: string, yard?: string }} [how] */
 export function goAskOf(cs, hunt, how = {}) {
   const r = rowOf(hunt), level = levelIn(cs), risk = how.risk || riskOn(cs, hunt);
-  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]), dry: how.dry, yard: how.yard }) : null;
+  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]), bold: how.bold, dry: how.dry, yard: how.yard }) : null;
   if (!ask || ask.tell) return ask;
   const blessed = blessingsOf(cs), lv = levelOf(cs);
   /* a hero in range has no range line (rangeWords null): the ask is then only who it leaves in town (QA pass 16: Hunt again threw 4 times a second) */
@@ -259,8 +269,8 @@ export function groupAskOf(heroes) {
    Steady party): the seat's leader as the server seats it, or the partner its pending seat joins. One of this account's heroes' own section; another
    account's leader's Risk is not here, so it is not said (undefined). A press keeps the leader who leads (1108-carry-on-keeps-the-leader.sql). */
 /** ...BUT A HUNT THE PARTY HAS OPEN THERE PLAYS ITS OWN (QA pass 12: "Wickstead (Bold) · With party" rejoined at Steady after a death): the Risk the
-    open hunt stands at, off any of this account's heroes in it (the server's `danger.playing`, whose `from` is the Risk it began on). Where only
-    another account's heroes hunt on, it is not said. { risk, from? }, or undefined. */
+    open hunt stands at, off any of this account's heroes in it (the server's `danger.playing`, whose `from` is the Risk it began on), else what the
+    server tells a member who is not in it (`huntRisk`, no `from`). { risk, from? }, or undefined. */
 export function leadPlays(account, slot, hunt, joins) {
   const all = account && typeof account.characters === 'function' ? account.characters() : [];
   let c = all.find((o) => o.slot === slot);
@@ -268,13 +278,31 @@ export function leadPlays(account, slot, hunt, joins) {
   const p = c && partyMembershipOf(c), seated = all.filter((o) => p && partyMembershipOf(o)?.id === p.id);
   const on = seated.map((o) => dangerOf(o)?.playing).find((x) => x?.hunt === hunt);
   if (on) return on;
+  if (p && p.huntRisk && p.hunt === hunt) return { risk: p.huntRisk };
   if (p && !p.isLeader) c = seated.find((o) => partyMembershipOf(o).isLeader);
   return c && !p?.anyHunting ? { risk: riskOn(c, hunt) } : undefined;
 }
 
-/** The Risk a ground's page speaks of: this hero's own; under ?ui=iron, on the ground its party hunts on without it (`rejoin`), the one that hunt plays, so
-    the page's press is the way back in, never a restart (review 2026-12-23 H70: a death on Bold left its slain leader "Restart on Bold" and no Rejoin). */
-export const riskHere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && uiIron(ctx.doc) && (leadPlays(ctx.account, cs.slot, hunt) || {}).risk) || riskOn(cs, hunt);
+/** The Risk a ground's page speaks of: this hero's own; on the ground its party hunts on without it (`rejoin`), the one that hunt plays, for a member and,
+    under ?ui=iron, for its leader too, so the page's press is the way back in, never a restart (review 2026-12-23 H70: a death on Bold left its slain leader
+    "Restart on Bold" and no Rejoin). */
+export const riskHere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && (uiIron(ctx.doc) || !partyMembershipOf(cs)?.isLeader) && (leadPlays(ctx.account, cs.slot, hunt) || {}).risk) || riskOn(cs, hunt);
+
+/** THE RISK SHOWN FOR A FRIEND'S HUNT THIS HERO WOULD WALK INTO: `cs`'s party hunts and no hero of this account leads it. 'none' where the page was told
+    of none; null for any other hunt (one led from here is on the Risk its own player picked), which no press says. A hero in no party, planned beside one of
+    this account's (`joins`, 1106), walks into THAT hero's party's hunt when it is on this ground. Read as the press is made. */
+export function friendRisk(account, cs, hunt) {
+  const all = account && typeof account.characters === 'function' ? account.characters() : [], own = partyMembershipOf(cs);
+  const joins = own ? null : (companyPlanOf(cs) || {}).joins, c = joins ? all.find((o) => o.slot === joins.slot) : cs, p = own || (c && partyMembershipOf(c));
+  if (!p || p.isLeader || !p.anyHunting || (joins && p.hunt !== hunt) || starterOf(c, all)) return null;
+  return (leadPlays(account, c.slot, hunt) || {}).risk || 'none';
+}
+
+/** WOULD THIS HERO WALK INTO A FRIEND'S HUNT ON BOLD, the one Risk that can kill it. Display only. */
+export const boldJoin = (account, cs, hunt) => friendRisk(account, cs, hunt) === 'bold';
+
+/** The seconds a told friend still has, on a window's line while its press is out. @param {{ pending?: boolean, msg?: string }} sc */
+export const toldWait = (sc, repaint) => (n) => { if (sc.pending) { sc.msg = t('hunts.told_wait', { n }); repaint(); } };
 
 /** One account hero's facts for groupAskOf: the open session's, else the roster's own Level (a hero not open still goes with a Carry on). */
 export function goerOf(account, slot, hunt, joins) {
@@ -299,7 +327,8 @@ export function carryAskOf(account, plan) {
   /* ...and each that starts with no Stamina, or nothing to eat and no gold to buy it, on its own ground (played 2026-12-23) */
   const own = going.map((h) => ({ cs: account && typeof account.character === 'function' ? account.character(h.slot) : null, hunt: h.hunt })).filter((h) => h.cs);
   const dry = [tiredWords(own.map((h) => h.cs)), own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)].filter(Boolean).join(' ');
-  const ask = withDry(groupAskOf(going.map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {}))), dry, 'go');
+  /* ...and a friend's hunt already under way on Bold, as its own Join asks */
+  const ask = withDry(withBold(groupAskOf(going.map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {}))), going.some((h) => h.running && h.risk === 'bold'), 'go'), dry, 'go');
   const left = friendsLeftOf(plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });

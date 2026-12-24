@@ -86,7 +86,7 @@
 .ht-pips > i { display: block; width: 8px; height: 8px; background: var(--steel-sep); }
 .ht-pips > i.is-on { background: var(--gold); }
 .ht-pips > i > b { display: block; height: 100%; background: var(--gold-2); }
-.ht-steps:has(.ht-pips > i:nth-child(9)) .ht-pips > i { width: 4px; }
+.ht-steps:has(.ht-pips > i:nth-child(9)) .ht-pip { width: 4px; }
 .ht-end { font-size: var(--t-micro); color: var(--gold-2); white-space: nowrap; }
 /* A training session's hour fee follows its time left (hunt-topbar.js): the rule before the buttons moves to the fee. */
 .ht-bar:has(.ht-fee:not([hidden])) .ht-clock { padding-right: 0; margin-right: 0; border-right: 0; }
@@ -310,7 +310,8 @@
 .hb-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hb-slot.is-drop { outline: 2px solid var(--gold); outline-offset: -2px; }
 .hb-slot-ico { width: 100%; height: 100%; display: grid; place-items: center; }
-.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 4px, var(--icon-step)); height: round(down, 100% - 4px, var(--icon-step)); }
+/* 3.9, not 4: at 4 Chromium rounds a phone's 32 px icon down to 21 */
+.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 3.9px, var(--icon-step)); height: round(down, 100% - 3.9px, var(--icon-step)); }
 .hb-slot .hh-icon.is-glyph .hs-glyph { width: 50%; height: 50%; color: var(--ink-2); }
 .hb-slot small { position: absolute; font-size: var(--t-micro); font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; paint-order: stroke; -webkit-text-stroke: 3px var(--bg-0); }
 /* Gold where it earns its place: the slot's number is brass (it is the priority order); the count stays white (data). */
@@ -827,6 +828,12 @@ label.st-line { cursor: pointer; }
 .hb-page, .ca-why { display: none; }
 /* ── Phone, landscape: compact bar, one swipeable slot row, plaque to the editor ── */
 @keyframes ca-sheet { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* AN UPRIGHT TABLET: the fight panel stands under the slots, or it runs off the right edge. Before the phone's block, which overrides it. */
+@container hud (max-width: 900px) {
+  .hb-bar { flex-wrap: wrap; justify-content: center; }
+  .hb-hub { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); width: min(282px, 100cqw - 478px); }
+  .hb-plaque { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 20px; padding: 4px 6px 0; border-left: 0; border-image: none; }
+}
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .is-thin .has-turn > .hp-main > .hp-turn:empty { display: block; }
   /* The phone keeps its sheet as it was: opaque, so nothing of the bar under it reads through (see-through is desktop only). */
@@ -872,7 +879,7 @@ label.st-line { cursor: pointer; }
      rows: stance, then the setup, Chase and distance. The sliders slide out a sheet with the target and the gold. */
   /* The phone's plate is the window frame (frame-iron.png, 4 art px = 8 px): the desktop's 12 px plate costs height a
      375 px screen does not have. */
-  .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
+  .hb-bar { flex-wrap: nowrap; gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
   .hb-hub, .hb-grid > .hb-slots:first-child, .hb-grid > .hb-slots:last-child { order: 0; }
   .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; padding-right: 1px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   .hb-grid::-webkit-scrollbar { display: none; }
@@ -899,7 +906,7 @@ label.st-line { cursor: pointer; }
   .hb-slot.is-off::after { top: calc(50% - 1px); height: 2px; }
   /* The hub: the ring, and beside it four lines (HP, MP, stamina, food). The Charm socket (empty until charms exist)
      and the regen lines stay on the desktop; the ring carries the level and the XP % (its words are its title). */
-  .hb-hub { flex: none; grid-template-columns: 72px auto; grid-template-rows: repeat(5, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food" "medal ammo"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
+  .hb-hub { flex: none; width: auto; grid-template-columns: 72px auto; grid-template-rows: repeat(5, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food" "medal ammo"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
   .hb-medal { width: 72px; height: 72px; align-self: center; }
   .hb-lv-k, .hb-xp-k { display: none; }
   /* no "Lv" over the number here, so nothing to ride up for: the stack sits on centre */
@@ -920,7 +927,7 @@ label.st-line { cursor: pointer; }
   .hb-socket.is-marked > .hb-socket-mark { position: static; margin: 0; width: 14px; height: 14px; font-size: var(--t-micro); }
   /* The fight panel in two rows of thumb-sized controls: stance and Chase; the setup corner (its name, the saved
      setups, the sliders) and distance. */
-  .hb-plaque { width: auto; align-self: center; display: grid; grid-template-columns: minmax(clamp(46px, calc((100vw - 667px) * .5), 64px), auto) auto auto auto auto; grid-template-rows: 36px 36px; gap: 3px 2px; grid-template-areas: "stance stance stance stance chase" "set prep more dist dist"; padding-left: 4px; }
+  .hb-plaque { width: auto; align-self: center; display: grid; grid-template-columns: minmax(clamp(46px, calc((100vw - 667px) * .5), 64px), auto) auto auto auto auto; grid-template-rows: 36px 36px; gap: 3px 2px; grid-template-areas: "stance stance stance stance chase" "set prep more dist dist"; padding: 0 0 0 4px; }
   .hb-pl-row.is-set, .hb-pl-row.is-move { display: contents; }
   .hb-pl-row.is-set > .hb-label { display: none; }
   /* The setup's name is a press the height of its row (phone panel v0.2.83: 21 px tall, reading "Pre..."): one line where the
@@ -1033,7 +1040,7 @@ label.st-line { cursor: pointer; }
   /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): where the hunt is, then how deep beside the way out of it (QA pass 13,
      844x390: name, depth, clock and presses on three rows stood over the hero); the clock, Details and Summary wait for the sheet to close. */
   .hs-widget.is-squeezed .ht-bar { flex-wrap: wrap; row-gap: 0; }
-  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]),
+  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, .hh-tool[data-hs-act="details"], .hh-tool[data-hs-act="summary"]),
   .hs-widget.is-squeezed .ht-bar:has(> .ht-leaving:not([hidden])) .ht-mark { display: none; }
   .app .hs-widget.is-squeezed .ht-bar .ht-ground { display: contents; }
   /* ...and the name its own line in it, whole (QA pass 4: "The S..." at 66 of 99 px): it wraps at its words rather than give way to an ellipsis. */

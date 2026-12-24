@@ -11,7 +11,7 @@
 // ci-run: node tests/tally-window-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tally-window-pure.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/tally.js src/session/tally-sections.js src/session/tally-intents.js src/data/text/tally.js src/styles/windows.css
+// mutant-anchors: src/shell/windows/tally.js src/shell/tally-asks.js src/session/tally-sections.js src/session/tally-intents.js src/data/text/tally.js src/styles/windows.css
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // WHY (architecture audit item 8; lane/c-rules-in-node 2026-11-20). tests/tally-window.mjs was the fourth most expensive guard CI runs
@@ -105,9 +105,10 @@ function cssWords(base) {
 /** The modules the rules read, from `base` (the repository, or a temp copy of src with a mutant planted). */
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
+  return { LINKS: [['en', (await imp('src/data/text/link.js')).LINK_TEXT], ['pt-BR', (await imp('src/data/text/pt-BR/link.js')).LINK], ['pl-PL', (await imp('src/data/text/pl-PL/link.js')).LINK]], TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'), TA: await imp('src/shell/tally-asks.js'),
     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
-    TP: await imp('src/session/town-poll.js'), L: await imp('src/data/lang.js') };
+    TP: await imp('src/session/town-poll.js'), TH: await imp('src/shell/widgets/tally-hud.js'), BAR: await imp('src/shell/widgets/hunt-topbar.js'),
+    IT: await imp('src/shell/widgets/iron-tasks.js'), L: await imp('src/data/lang.js') };
 }
 /** A character the readers read (the page's `open(sections)`: the fixture with these sections over it). */
 const characterOf = (sections) => { const e = Object.assign(clone(BASE_ENV), clone(sections)); return { slot: 0, status: 'ready', read: (k) => e[k], load: async () => {} }; };
@@ -143,6 +144,11 @@ async function pure(base) {
     await M.TI.takeTask(account, cs, 'glade_poachers', null);
     if (tk.length !== 1 || tk[0].name !== 'hr_tally_accept' || tk[0].body.p_task !== 'glade_poachers' || tk[0].body.p_slot !== 0 || tk[0].body.p_weight !== null
       || Object.keys(tk[0].body).sort().join() !== 'p_idem,p_slot,p_task,p_weight') fails.push('TW-3 Take sent ' + JSON.stringify(tk.map((c) => c.body)));
+    /* TW-ALL: Abandon leaves the task on no own hero (playtest loop 18): this hero's drop, then each peer that holds it, never one that doesn't */
+    const dr = [], peerOf = (slot, sections) => Object.assign(characterOf(sections), { slot });
+    const acct = { server: { rpc: async (name, body) => { dr.push(name + ':' + body.p_slot + ':' + body.p_task); return { ok: true, status: 200, body: { ok: true }, closed: false }; } } };
+    await M.TW.dropForAll(acct, cs, [cs, peerOf(1, TOWN), peerOf(2, { tally: null })], 'thicket_gray_wolves');
+    if (dr.join() !== 'hr_tally_drop:0:thicket_gray_wolves,hr_tally_drop:1:thicket_gray_wolves') fails.push('TW-ALL Abandon sent ' + JSON.stringify(dr));
     const voice = M.TW.keeperSay(tally, false, false);
     if (voice !== 'That\'s all 120. Let me get your pay.') fails.push('TW-14 with a done task in town she says ' + JSON.stringify(voice));
     const hunting = M.TW.keeperSay(M.TS.tallyOf(characterOf({ tally: TALLY })), true, false);
@@ -238,6 +244,16 @@ async function pure(base) {
     const pay = (cache) => M.TW.keeperSay(Object.assign({}, M.TS.tallyOf(characterOf({ tally: clone(TALLY) })), { held: [], paidToday: 1, recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache }] }), false, true, null, []);
     if (pay('cache_mosslight_glade') !== "There you go, 4,900 gp, a Steel Helm and a Poacher's Sack. Want another task?" || pay(null) !== 'There you go, 4,900 gp and a Steel Helm. Want another?') fails.push('TW-22 her pay line reads ' + JSON.stringify([pay('cache_mosslight_glade'), pay(null)]));
     const rows = [{ task: 'a', bandMin: 5 }, { task: 'b', bandMin: 24 }, { task: 'c', bandMin: 16 }], at = (on) => M.TW.foldBoard(rows, 16, on).near.map((r) => r.task).join('');
+/* 2340: what the bag had no room for, named; a pay she could not make says both are full; the reader keeps only the pay's own ids */
+    const sent = (stored, cache = 'cache_mosslight_glade') => { const row = { claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache, stored };
+      const tl = M.TS.parseTally(Object.assign(clone(TALLY), { held: [], paid_today: 1, recent: [row] })); return M.TW.keeperSay(tl, false, true); };
+    const told = [sent(['steel_helm', 'cache_mosslight_glade']), sent(['cache_mosslight_glade']), sent(['steel_helm'], null), sent(['not_paid'], null)];
+    if (JSON.stringify(told) !== JSON.stringify(["There you go, 4,900 gp. Your bag was full, so I sent a Steel Helm and a Poacher's Sack to Storage.", "There you go, 4,900 gp and a Steel Helm. Your bag was full, so I sent a Poacher's Sack to Storage.",
+      'There you go, 4,900 gp. Your bag was full, so I sent a Steel Helm to Storage.', 'There you go, 4,900 gp and a Steel Helm. Want another?'])) fails.push('TW-22 a pay sent to Storage reads ' + JSON.stringify(told));
+    /* ...and the notice names it too, its press opening Storage; a pay the bag took whole keeps the kind's own press (the Inventory) */
+    const lineOf = (stored) => M.TA.tallyPaidLines(characterOf({ tally: Object.assign(clone(TALLY), { recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', stored }] }) }), 'Brask')[0];
+    const [went, stayed] = [lineOf(['steel_helm']), lineOf([])];
+    if (!/ Sent to Storage: a Steel Helm\.$/.test(went.text) || went.action !== 'storage' || went.button !== 'Open Storage' || /Storage/.test(stayed.text) || 'action' in stayed) fails.push('TW-22 the notice of a pay sent to Storage reads ' + JSON.stringify([went, stayed]));
     if (at(true) !== 'cab' || at(false) !== 'abc') fails.push('TW-22 the board\'s order reads ' + JSON.stringify([at(true), at(false)]));
   }
 
@@ -251,10 +267,14 @@ async function pure(base) {
     /* what a new task would get of today's pay (playtest loop 11): the last one said, then none; the lesson held counts for nothing */
     const h = (task) => ({ task }), say = (held, paidToday) => M.TW.takeWhyOf(Object.assign({}, open, { weight: 'heavy', held, paidToday }), false, null);
     const spent = [say([h('glade_poachers')], 1), say([h('glade_poachers')], 2), say([h('cellar_giant_rats')], 2), say([h('cellar_giant_rats')], 1)];
-    if (spent[0] !== '1 paid task left today.' || !/^All three paid tasks taken today/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
+    if (spent[0] !== 'You can take 1 more paid task today.' || !/^All three paid tasks taken today/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
-    if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
+    if (hud !== 'Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
+    /* the HUD's row says done itself, so the line under it never opens with that word again, in any of the three languages */
+    for (const [lang, link] of M.LINKS) for (const [k, line] of Object.entries(link)) {
+      if (/^done_/.test(k) && /^(Done|Concluída|Gotowe)\./.test(line)) fails.push('TW-6 the line under a done row says it twice (' + lang + '): ' + JSON.stringify(line));
+    }
     const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
     const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
     if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, about 3m · Far Above Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
@@ -296,6 +316,21 @@ async function pure(base) {
     if (!answer || !answer.ok || !/^Board's full of work/.test(said)) fails.push('TW-24 once the first task went with the Cellar she says ' + JSON.stringify(said));
   }
 
+  { // TW-28 (Tyler 2026-12-23): in the Call Out room of a task's boss each fight won counts for it, so the hunt bar, the Tally and the new UI's strip say so there; a
+    //       task on another monster of his ground, or on another ground, does not count in the room
+    const held = [{ place: 1, task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', kills: 2, target: 5, keep: false, done: false, done_at: null, wait: null },
+      { place: 2, task: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', kills: 3, target: 30, keep: false, done: false, done_at: null, wait: null }];
+    const [king, digger] = held.map((h) => M.TS.parseTally(Object.assign(clone(TALLY), { held: [h] })).held[0]);
+    const inHunt = (rows, huntId) => characterOf({ tally: Object.assign(clone(TALLY), { held: rows }), hunt: Object.assign(clone(BASE_ENV.hunt), { hunt_id: huntId, ended: null }) });
+    const counts = ['millrace_sewer', 'millrace_sewer_called', 'coppercap_warrens_called', 'mill_cellar'].map((h) => [M.TS.countsIn(king, h), M.TS.countsIn(digger, h)]);
+    if (JSON.stringify(counts) !== '[[true,false],[true,false],[false,false],[false,false]]') fails.push('TW-28 what counts where reads ' + JSON.stringify(counts));
+    const bar = M.BAR.taskLine(inHunt(held, 'millrace_sewer_called'), 'millrace_sewer_called');
+    if (bar !== 'The Rat King 2 of 5') fails.push('TW-28 the bar of his room reads ' + JSON.stringify(bar));
+    if (M.TH.tallyInBar([king], { huntId: 'millrace_sewer_called', ended: null }) !== true || M.TH.tallyInBar([digger], { huntId: 'coppercap_warrens_called', ended: null }) !== false) fails.push('TW-28 the Tally says the bar\'s task again, or hides one the room does not count');
+    const strip = [[held[0], 'millrace_sewer_called'], [held[1], 'coppercap_warrens_called']].map(([row, h]) => /hk-strip"[^>]*><i style="width:(\d+)%/.exec(M.IT.tasksIconHtml({ character: inHunt([row], h) })));
+    if (!strip[0] || strip[0][1] !== '40' || strip[1]) fails.push('TW-28 the new UI\'s strip reads ' + JSON.stringify(strip.map((x) => x && x[1])));
+  }
+
   { // TW-7 FAIL SAFE: with no tally section nothing is read, so nothing is drawn or taken, and she says nothing
     const none = M.TS.tallyOf(characterOf({ tally: null }));
     if (none !== null) fails.push('TW-7 tallies were invented: ' + JSON.stringify(none));
@@ -307,6 +342,7 @@ async function pure(base) {
 /* The twelve mutants of tests/tally-window.mjs planted where no page is needed, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each is caught by the rule the page's verdict named for it on nightly 44730692384. */
 const MUTANTS = [
+  ['Abandon leaves the task on the other heroes', 'src/shell/windows/tally.js', '  for (const o of (peers || []).filter(holds)) {', '  for (const o of [].filter(holds)) {'],
   ['a held lesson counts against the day\'s pays', 'src/shell/windows/tally.js', 'tally.held.filter((x) => x.task !== TALLY_TASKS[0].id).length', 'tally.held.length'],
   ['the last pay of the day is not said', 'src/shell/windows/tally.js', "left === 1 && tally.held.length ? t('tally.board_last') : ''", "''"],
   /* TW-9 and TW-18: the source and stylesheet scans */
@@ -315,7 +351,7 @@ const MUTANTS = [
   ['a CSS content draws a separator again', 'src/styles/windows.css', '.hw-hunt-sep { font-weight: 400; color: var(--ink-3); }', ".hw-hunt-sep { font-weight: 400; color: var(--ink-3); }\n.hw-hunt-fit:not(:empty)::before { content: ' · '; }"],
   /* TW-1, TW-6, TW-3: the marks, the HUD line, Take's body */
   ['the marks cut a stroke ahead of the count', 'src/shell/windows/tally.js', "Math.floor((kills / target) * marks)", "Math.ceil((kills / target) * marks)"],
-  ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', "return label + ' ' + h.kills + '/' + h.target;", "return label + ' ' + (h.kills + 1) + '/' + h.target;"],
+  ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', ": t('link.tally')) + ' ' + h.kills + '/' + h.target;", ": t('link.tally')) + ' ' + (h.kills + 1) + '/' + h.target;"],
   ['take carries a count', 'src/session/tally-intents.js', "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_idem: newIdem() }", "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_count: 1, p_idem: newIdem() }"],
   /* TW-13 a first visit (fresh-account play 11-13) */
   ['the weight that suits is said twice', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');", "  if (!tally.weight) return suggest ? suggest.words : t('tally.no_weight');"],
@@ -330,6 +366,8 @@ const MUTANTS = [
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],
   /* TW-22: the daily board */
+  ['her pay line forgets Storage', 'src/shell/windows/tally.js', "if (justPaid && paid && (paid.stored || []).length) return paidStoredSay(paid);", ''],
+  ['the notice of a pay in Storage opens the Inventory', 'src/shell/tally-asks.js', ", action: 'storage', button: t('away.needs_open_storage') }", ' }'],
   ['her pay line forgets the cache', 'src/shell/windows/tally.js', "paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid'", "'tally.say_paid'"],
   ['the board changes its order with the daily board off', 'src/shell/windows/tally.js', '  if (daily) open.sort(', '  open.sort('],
   ['a hero alone reads a four\'s time', 'src/shell/windows/tally.js', "const time = four ? (o.party ? ", "const time = four ? (true ? "],
@@ -338,10 +376,13 @@ const MUTANTS = [
   ['every page asks in the reset\'s first second', 'src/session/town-poll.js', '% DAY_SPREAD_MS) return false;', '* 0) return false;'],
   ['a hero in a hunt is read again at the reset', 'src/session/town-poll.js', '  if (h && !h.ended) return false;\n', ''],
   ['an ended day is read four times a second', 'src/session/town-poll.js', 'now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)', 'now - a.at < 0'],
+  /* TW-28: the Call Out room */
+  ['a called fight reads as counting for nothing', 'src/session/tally-sections.js', '(!!call && call.from === x.hunt && call.of === x.monster)', 'false'],
+  ['every task on his ground counts in his room', 'src/session/tally-sections.js', ' && call.of === x.monster', ''],
   /* TW-7: fail safe */
   ['the reader invents a tally', 'src/session/tally-sections.js', "  if (!isObj(raw)) return null;\n  const had", "  if (!isObj(raw)) raw = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [] };\n  const had"],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/tally-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-17, TW-7)' })
+  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-28, TW-17, TW-7)' })
   .then((code) => process.exit(code));

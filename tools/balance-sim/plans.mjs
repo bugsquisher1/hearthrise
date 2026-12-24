@@ -771,7 +771,7 @@ export function buildPlan(name, axes, scale = 1) {
       ['coppercap_warrens', 45, 'normal'], ['coppercap_warrens', 50, 'normal'], ['coppercap_warrens', 50, 'deadly']];
     for (const [ground, level, tier] of RUNE_SOLO) for (const s of ['mage', 'healer']) for (const [rt, src] of runeVariants(level)) out.push(runeCell(ground, [s], level, tier, rt, src, 4));
     for (const [ground, level] of [['coppercap_warrens', 32], ['coppercap_warrens', 50]]) for (const [rt, src] of runeVariants(level)) out.push(runeCell(ground, PARTIES.four, level, 'normal', rt, src, 2));
-    /* M: the healer's "needs healing" line (Greater Mend under it, Green Sickness only over it): as built 70 (the slots written out, so it
+    /* M: the healer's "needs healing" line (Greater Mend under it, Pestilence only over it): as built 70 (the slots written out, so it
        must read the default digit for digit), 80, 90. Alone and as the four's healer. */
     for (const [ground, level, party] of [['mosslight_glade', 24, ['healer']], ['mosslight_glade', 50, ['healer']], ['coppercap_warrens', 50, ['healer']],
       ['mosslight_glade', 24, PARTIES.four], ['coppercap_warrens', 41, PARTIES.four], ['coppercap_warrens', 50, PARTIES.four]]) for (const pct of [70, 80, 90]) {

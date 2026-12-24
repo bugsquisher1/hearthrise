@@ -146,8 +146,28 @@ export async function leaveTraining(heroes, o = {}) {
   return { ok: true };
 }
 
-/** The leader starts the party's hunt on `hunt`: every member with its own saved setup, or the server says who is not ready. */
-export async function startPartyHunt(account, cs, hunt) {
+/* A told friend's longest wait and the most rounds of it: one who sits down while the press waits is told too, and the server says when to come back. */
+const TOLD_WAIT_MAX_MS = 15000, TOLD_ROUNDS = 3;
+
+/**
+ * A FRIEND HEARS OF A HUNT THAT CAN KILL ITS HERO BEFORE IT GOES (1912-party-told-before-bold.sql): the server starts nothing, tells the seats that
+ * have not been told and answers `party_told` with the ms they get (`wait_ms`). The same press goes again after that, `onWait(seconds)` said each
+ * second. Any other answer is the start's. `ask` sends one start (its own key each time); `pause(ms)` is a test's clock.
+ */
+export async function toldFirst(ask, onWait, pause = (ms) => new Promise((res) => setTimeout(res, ms))) {
+  for (let i = 1; ; i++) {
+    const ans = await ask(), b = ans && ans.body;
+    if (!b || b.error !== 'party_told' || i >= TOLD_ROUNDS) return ans;
+    let left = Math.min(TOLD_WAIT_MAX_MS, Number.isFinite(b.wait_ms) && b.wait_ms > 0 ? b.wait_ms : 1000);
+    for (; left > 0; left -= 1000) {
+      if (typeof onWait === 'function') onWait(Math.ceil(left / 1000));
+      await pause(Math.min(left, 1000));
+    }
+  }
+}
+
+/** The leader starts the party's hunt on `hunt`: every member with its own saved setup, or the server says who is not ready. `onWait`: toldFirst's. */
+export async function startPartyHunt(account, cs, hunt, onWait, pause) {
   if (!usable(account, cs) || !HUNT_ID.test(String(hunt))) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);
   const planned = plannedBeside(account, peers);
@@ -157,7 +177,7 @@ export async function startPartyHunt(account, cs, hunt) {
        goes once the server says they are home. Another account's seat is never touched: the server names it, as for a hunt.
        ITS HOUR IS PAID, so the server is asked first who else cannot go (played 2026-12-23: a leader's full bag kept everyone home, and the
        healer's paid training had ended for it): the yard is left only when the training seats alone hold the Start back. */
-    const start = () => account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() });
+    const start = () => toldFirst(() => account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), onWait, pause);
     const yard = new Set(peers.filter(training).map((o) => (partyMembershipOf(o) || {}).me));
     if (yard.size) {
       const ask = await start(), b = (ask && ask.body) || {}, held = seatsOf(b).filter((s) => !yard.has(s.seat));
@@ -365,6 +385,16 @@ export async function setLeaveTogether(account, cs, on) {
 }
 
 /**
+ * WHEN A HERO DIES OR FILLS ITS BAG (1913-party-fall-together.sql): this hero's answer (true: everyone returns; false: the others keep hunting), its
+ * party's while it leads. Its own line beside the one above; the answer carries every own seat's envelope, so none is asked for again.
+ */
+export async function setFallTogether(account, cs, on) {
+  if (!usable(account, cs) || typeof on !== 'boolean') return { ok: false, error: 'bad_intent', seats: [] };
+  const peers = partyPeersOf(account, cs);
+  return askVia(cs, 'party_fall_together', async () => settled(cs, await account.server.rpc('hr_party_fall_together_set', { p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));
+}
+
+/**
  * LEAVE A FRIEND'S PARTY TOGETHER (1238-party-join-with.sql, the way back): in a party that seats another account, this account's heroes
  * there leave it in one press (each its own hr_hunt_party_leave, `cs` first) and stay grouped, `cs` leading them (hr_hunt_party_invite_own),
  * so one Bring then brings the rest of the company. In a party of this account's own, only `cs` leaves, as before. The first refusal
@@ -386,6 +416,18 @@ export async function leaveParty(account, cs) {
     }
     if (left.length > 1) await cs.load();
     return { ok: true, left: left.map((o) => o.slot) };
+  });
+}
+
+/**
+ * THE LEADER'S PARTY GOES WITHOUT ITS OWN HEROES AT JOBS: each of `heroes` leaves the party by its own Leave (hr_hunt_party_leave), its job untouched, then
+ * every seat is read again. The first refusal stops it and is the answer; those already out stay out.
+ */
+export async function leaveAtJobs(account, cs, heroes) {
+  if (!usable(account, cs) || !heroes.length || heroes.includes(cs)) return { ok: false, error: 'bad_intent' };
+  return afterLeave(account, cs, async () => {
+    for (const o of heroes) { const r = await o.leaveParty(); if (!r || !r.ok) return r || { ok: false, error: 'network' }; }
+    return { ok: true };
   });
 }
 

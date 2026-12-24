@@ -52,7 +52,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ids = (bar) => bar.map((s) => (s ? s.action.id : '-')).join(' ');
 const tick = () => new Promise((ok) => setTimeout(ok, 5));
-/* a sword under both of its Melee moves (Turning Blow at 5 since the designer's ruling 29 section 7 item 10, Parry at 10): crossing to
+/* a sword under both of its Melee moves (Sweeping Blow at 5 since the designer's ruling 29 section 7 item 10, Parry at 10): crossing to
    Melee 10 opens both, the one prompt PD-4 and PD-5 read */
 const UNDER_BOTH = () => ({ melee: { xp: 0, level: 4 }, ranged: { xp: 0, level: 1 }, magic: { xp: 0, level: 1 }, defense: { xp: 0, level: 5 } });
 
@@ -169,6 +169,26 @@ export async function rules(base) {
       if (bare.join() !== [row.food, row.drink].join()) return d + ' carrying nothing: supplies ' + bare.join();
     }
     if (BS.basicBar({ discipline: null, skills: null, carried: [] }) !== null || BS.basicBar({ discipline: 'shovel', skills: null, carried: [] }) !== null) return 'a setup with no weapon type from the server got a bar';
+    return true;
+  });
+
+  /* A READ THE SERVER REFUSED IS ASKED AGAIN BY A PRESS on the same setup, in both looks; a paint alone never asks twice (rate_limited would loop) */
+  await t('PD-10', async () => {
+    const L = await imp('src/shell/windows/hunt-prep/loadouts.js'), S = await imp('src/shell/windows/hunt-prep/setups.js');
+    const el = { getAttribute: (k) => (k === 'data-preset' ? '1' : null), closest: () => null, contains: () => false };
+    const doc = { documentElement: { getAttribute: () => 'iron', classList: { contains: () => false } }, querySelector: () => null, getElementById: () => null };
+    for (const look of ['today', 'iron']) {
+      const h = hero(); let reads = 0;
+      h.env.hunt_presets = [{ preset: 0, name: 'Mill', gear: {} }, { preset: 1, name: 'Sewer', gear: {} }]; h.env.setup_slots = { count: 4, max: 4 };
+      const ctx = { doc, character: h, peers: () => [h], account: { server: { rpc: async () => { reads++; return reads === 1 ? { ok: false, error: 'network' } : { ok: true, body: { ...clone(h.env.hunt_settings), ok: true } }; } } } };
+      const sc = { pending: false, msg: '', picked: 1, read: null, draft: null, draftFor: null, arming: null, armingEquipped: false };
+      const paint = () => B.readPicked(ctx, sc, () => {}).reading;
+      const press = () => (look === 'iron' ? L.actLoadouts({ querySelector: () => null, contains: () => false }, ctx, sc, 'pick', { type: 'click' }, el, paint) : S.actSetups(ctx, {}, sc, paint, 'pick', { type: 'click' }, el));
+      paint(); await tick(); await tick();
+      if (paint() !== 'refused' || paint() !== 'refused' || reads !== 1) return look + ': HARNESS: the first read is ' + paint() + ' after ' + reads + ' read(s)';
+      press(); await tick(); await tick();
+      if (reads !== 2 || paint() !== null || !sc.draft) return look + ': a press on the loadout whose read was refused asked ' + (reads - 1) + ' more time(s) and shows ' + paint();
+    }
     return true;
   });
 
@@ -373,7 +393,7 @@ const MUTANTS = [
   M('a line for several moves keeps only its first seen', 'src/shell/alerts.js', '    const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);', '    const ids = [c.id];'),
   M('a shown spell is not kept for the next page', 'src/shell/alerts.js', "seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });", 'seen: Array.isArray(stored) ? stored : [] });'),
   M('the line stays once the move is on the bar', 'src/shell/alerts.js', '      if (stale || seenEnd || added ||', '      if (stale || seenEnd ||'),
-  M('Add writes over the first slot', 'src/shell/bar-assign.js', "  const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);", "  const free = wire.map((w, i) => i);"),
+  M('Add writes over the first slot', 'src/shell/bar-assign.js', 'bar[room.slot] = moveSlot', 'bar[0] = moveSlot'),
   M('a bar with one ability that fires reads as another weapon\'s', 'src/shell/bar-draft.js', 'typed.every((id) => moveOffWeapon', 'typed.some((id) => moveOffWeapon'),
   M('Mend hides a bar of another weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'),
   M('a slot switched Off asks for its weapon', 'src/shell/bar-draft.js', "sl.enabled !== false && sl.action.type === 'ability')", "sl.action.type === 'ability')"),

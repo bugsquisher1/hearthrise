@@ -6,7 +6,7 @@ const inst = (w) => ({ world: w, ground: null, grid: null, occ: null });
 const ticks = (sc) => sc.events.filter((e) => e.type === 'status_tick');
 
 /* A SLOWING ROW BY RUNE TIER (the tank rune spells, 2026-11-19: Chill 30 / 35 / 40 / 45 / 50%): a slowing row may carry tierPermille, never
-   one that falls or slows past 1000; a marking row never carries it (Green Sickness's mark is fixed, Bible §17). */
+   one that falls or slows past 1000; a marking row never carries it (Pestilence's mark is fixed, Bible §17). */
 function slowRows(M) {
   const chill = M.status.statusRow('chill'), sick = M.status.statusRow('sickness');
   const bad = (row, o) => M.statuses.validateStatus(Object.assign({}, row, o)).length > 0;
@@ -161,7 +161,7 @@ const mutants = [
   { name: '[tank runes] a slowing tier list is never checked', case: 'statuses-valid',
     edits: [['src/data/statuses.js', "    const p = tierListProblem(row.tierPermille);\n", "    const p = null;\n"]] },
   { name: '[tank runes] a marking status takes a tier list', case: 'statuses-valid',
-    edits: [['src/data/statuses.js', "  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined) out.push(", "  if (false) out.push("]] },
+    edits: [['src/data/statuses.js', "  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined && !row.thorns) out.push(", "  if (false) out.push("]] },
   { name: 'the ruling drifts to 6 stacks', case: 'bleed-max-5',
     edits: [['src/data/statuses.js', 'durationMs: 6000, maxStacks: 5,', 'durationMs: 6000, maxStacks: 6,']] },
   { name: 'bleed deals ember', case: 'bleed-is-physical',

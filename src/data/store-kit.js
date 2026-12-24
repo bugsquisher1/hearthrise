@@ -20,7 +20,7 @@
 //                       W-STEP, a cook still refines for the shop; 2x the book a point, so B1's "more than the book a point" holds too)
 //   a charge            at least BASIC_AMMO_PREMIUM x its partner's book a shot, and a rune with any book at least 2 so the shop's bid for
 //                       the crafted rune (whole gold, never under 1) stays under the store (tests/craft-wages.mjs W-RUNE)
-// At the reference the floors, not the wage, set the charge and the drink a Level 60 four buys (a mithril arrow 2, an Etched rune 2, a
+// At the reference the floors, not the wage, set the charge and the drink a Level 60 four buys (a mithril arrow 2, an Etched rune 5 by its own floor, a
 // Thin Carrot Juice 16): today's crafted book values sit above 09's share of the wage. They fall to the wage when wave 4 prices crafted
 // goods as V = work-hours x townWageShare x wage(band step) (13-market 3.2); the formula is already the price wherever it is higher.
 // And the whole-gold floor of 1: a store use is whole gold (the purse and hr_hunt_apply_member re-price in gold), so a charge whose share
@@ -81,16 +81,16 @@ export function storeShare(k = STORE_KIT) {
  *   amount the use's HP or mana (a meal), 0 for a charge
  *   per    what one reference hour burns of the line (refRestore for a meal, refCharges for a charge)
  *   floor  the step-free floor in whole gold: the crafted partner's (a meal's book a point / buyback; a charge's ammoPremium x book, and
- *          2 for a rune with any book), and never under 1
+ *          2 for a rune with any book, and `least`, a rune tier's own floor: supply-basics.js STORE_RUNE_FLOOR), and never under 1
  */
-export function storeTerms({ line, amount = 0, partnerAmount = 0, book = 0, rune = false, ammoPremium = 1 }, k = STORE_KIT) {
+export function storeTerms({ line, amount = 0, partnerAmount = 0, book = 0, rune = false, ammoPremium = 1, least = 1 }, k = STORE_KIT) {
   if (line !== 'meal' && line !== 'charge') throw new Error('store-kit: no line ' + line);
   const coef = storeShare(k) * k.lineShare[line];
   if (line === 'meal') {
     const crafted = partnerAmount > 0 ? Math.ceil((book * amount) / (partnerAmount * k.buyback)) : 1;
     return Object.freeze({ line, coef, amount, per: k.refRestore, floor: Math.max(1, crafted) });
   }
-  return Object.freeze({ line, coef, amount: 0, per: k.refCharges, floor: Math.max(1, Math.ceil(ammoPremium * book), rune && book > 0 ? 2 : 1) });
+  return Object.freeze({ line, coef, amount: 0, per: k.refCharges, floor: Math.max(1, least, Math.ceil(ammoPremium * book), rune && book > 0 ? 2 : 1) });
 }
 
 /**
@@ -108,7 +108,7 @@ export function storePriceOf(t, step) {
  * THE PRICE OF ONE STORE USE, whole gold: storeTerms of the row at `step` (the row's own made-at Level for its list price, the buyer's
  * store step for a use). The same arithmetic as before the split, so every list price is unchanged.
  */
-/** @param {{ step: number, line: any, amount?: number, partnerAmount?: number, book?: number, rune?: boolean, ammoPremium?: number }} p */
+/** @param {{ step: number, line: any, amount?: number, partnerAmount?: number, book?: number, rune?: boolean, ammoPremium?: number, least?: number }} p */
 export function storePrice({ step, ...row }, k = STORE_KIT) {
   return storePriceOf(storeTerms(row, k), step);
 }

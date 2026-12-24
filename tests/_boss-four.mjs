@@ -2,7 +2,8 @@
 // tests/_boss-four.mjs — ONE ACCOUNT'S FOUR IN AN EVENT ROOM ON THE REPLAYED CHAIN: made by the real verbs, sent in, and hunted by the shipped engine with
 // the browser closed (the world tick) or open (the edge's settle). Read by tests/world-boss-db.mjs and tests/clan-boss-db.mjs.
 //
-//   bossFour({ room, names })  → { as, hero0, four, backdate, inRoom, hunt, makeExec, idem, num, SPAN }
+//   (`grounds`: a planted fault's room, hunt-settle.js's own seam)
+//   bossFour({ room, names, grounds })  → { as, hero0, four, backdate, inRoom, hunt, makeExec, idem, num, SPAN }
 // ════════════════════════════════════════════════════════════════════════
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
@@ -31,7 +32,7 @@ export async function as(db, uid, sql, params) {
   try { const v = await one(db, sql, params); await done(db); return v; } catch (e) { await undo(db); throw e; }
 }
 
-export function bossFour({ room: ROOM, names: NAMES }) {
+export function bossFour({ room: ROOM, names: NAMES, grounds = () => undefined }) {
   const inRoom = (db, uid) => num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and hunt_id = $2 and ended_at is null', [uid, ROOM]);
   const hero0 = async (db, M, uid, o) => { await open(db); await H.character(db, M, uid, o); await done(db); };
   /* one account's four, named, in steel, its party led by the hero in slot 0 */
@@ -82,10 +83,10 @@ export function bossFour({ room: ROOM, names: NAMES }) {
       if (door === 'closed') {
         await db.query('delete from public.hunt_tick_lease');
         const hunts = (await q(db, 'select id, slot from public.hunt_sessions where user_id = $1 and ended_at is null order by slot', [uid])).map((s) => ({ user_id: uid, slot: s.slot, session_id: s.id }));
-        const r = (await M.TK.runTick({ exec, atMs: at, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: SPAN, hunts } })).body;
+        const r = (await M.TK.runTick({ exec, atMs: at, grounds: grounds(), body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: SPAN, hunts } })).body;
         if (!r.hunts || r.hunts.settled < 1) throw new Error('harness: the tick settled nothing: ' + JSON.stringify(r.hunts || r).slice(0, 300));
       } else {
-        const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0 });
+        const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0, grounds: grounds() });
         if (v.outcome !== 'paid') throw new Error('harness: the viewed settle paid nothing: ' + JSON.stringify({ o: v.outcome, r: v.reason, d: v.body && v.body.detail }).slice(0, 300));
       }
       if (after) await after();

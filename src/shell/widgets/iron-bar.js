@@ -28,7 +28,7 @@ import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
 import { USE_LINES } from '../../data/hunt-hud.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
-import { huntOf, huntBagOf, staminaOf, settingsOf, analyzerOf } from '../../session/hunt-sections.js';
+import { huntOf, huntBagOf, staminaOf, analyzerOf } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { switchOn } from '../../session/player-switch.js';
@@ -37,22 +37,23 @@ import { foldOpen, setFold } from '../hud-folds.js';
 import { roleName } from '../role-name.js';
 import { slotWhy } from '../slot-waits.js';
 import { castOf } from '../cast-facts.js';
-import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
+import { serverBar, sendBar, answerWithin, settingsInHunt } from '../bar-draft.js';
 import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
-import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
+import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, withPriority, belowOf, PER_ROW } from '../bar-groups.js';
 import { foodStockOf } from './vitals-hub.js';
 import { nameEditorHtml } from '../inline-name.js';
 import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, followOf } from './settings-intent.js';
 import { firstTargetHtml } from './first-target.js';
-import { staminaRowHtml } from './iron-stamina.js';
+import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
-import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
+import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml, stockWords } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
+import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -85,7 +86,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
-    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');
+    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsRowHtml() + effectsDoorHtml(), '', 'is-wide');
   const supplies = groupHtml('supplies', wellHtml(['food', 'drink']), 'supplies', t('ironhud.supplies'));
   const equipped = groupHtml('equipped', wellHtml(CHARMS ? ['ammo', 'charm'] : ['ammo']), 'equipped');   // its heading names the slot by the hero's weapon (patchLastSlot)
   const rows = (side) => groupHtml(side, '<div class="hi-rows"></div>', 'abilities is-' + side);
@@ -99,7 +100,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
     + rows('r') + DIVIDER + equipped + '</div>'
     + suppliesHtml() + equipHtml()
     + '<div class="ik-panel hi-menu" role="menu"><b class="hi-pop-h"></b>' + ['edit', 'toggle', 'clear'].map((x) => '<button type="button" class="hh-seg" role="menuitem" data-hs-act="hi-menu" data-x="' + x + '"></button>').join('') + '</div>'
-    + '<div class="hb-tip" role="tooltip"></div><div class="ik-panel hi-town">' + staminaRowHtml() + '</div>'
+    + effectsHtml() + '<div class="hb-tip" role="tooltip"></div><div class="ik-panel hi-town">' + staminaRowHtml() + workRowHtml() + '</div>'
     + '<div class="hb-drop" role="menu" aria-label="' + t('widgets.drop_the_action') + '"><b class="hb-drop-t"></b>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="swap"></button>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="insert">' + t('widgets.insert_here') + '</button>'
@@ -144,7 +145,7 @@ function patchGroups(el, n, two) {
   n.plan.groups.forEach((g, k) => {
     const gp = el.querySelector('.hi-gp.is-' + 'lr'[k]), rows = gp.querySelector('.hi-rows'), label = t('ironhud.group_' + g.id);
     text(gp.querySelector('.hi-gh'), label);
-    const cells = groupCells(g.at, n.plan.free, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
+    const cells = groupCells(g.at, n.plan.next, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
     if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
   });
   for (const li of el.querySelectorAll('.hi-rows .hb-slot:not(.is-empty)')) patchCell(li, n.ctx, n.view(Number(li.getAttribute('data-slot'))));
@@ -154,7 +155,7 @@ function patchGroups(el, n, two) {
  * Patch everything the bar draws. `b`: action-bar.js's own reading of the bar: { slots, conflicts, facts (slot-waits.js), casts, now }.
  */
 export function patchIronBar(el, ctx, b) {
-  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsOf(cs), role = set ? set.role : null;
+  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsInHunt(cs), role = set ? set.role : null;
   const v = vitalsNow(cs, heroVitalsOf(cs));   // display only (../hud-predict.js)
   const h = huntOf(cs), hero = h && !h.ended ? h.hero : null, pct = foldOpen(cs, 'hb.pct');
   const two = foldOpen(cs, 'hb.second'), ctl = foldOpen(cs, 'hb.controls');
@@ -179,6 +180,7 @@ export function patchIronBar(el, ctx, b) {
   patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, level: v.level, name: nameOf(cs), lines }, b.now);
   attr(bar, 'style', '--hi-heat:' + Math.round((xp || 0) * 50) / 50);
   cls(bar, 'is-idle', !hero);   // home from a hunt: Stamina stands here, not in the Analyzer
+  if (!hero) patchWorkRow(el, ctx);
   const says = (k, cur, max, f) => {
     const at = el.querySelector('[data-v="' + k + '"]'), known = Number.isFinite(cur) && Number.isFinite(max);
     text(at.firstChild, !known ? '–' : pct ? Math.round(f * 100) + '%' : whole(cur));
@@ -218,6 +220,7 @@ export function patchIronBar(el, ctx, b) {
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
+  patchEffects(el, ctx, hero);
   patchControlsRail(el, cs, set);
   /* the rail's presses stand once the hero's settings section has come (hidden before it, never an off press with no reason: tests/say-why.mjs SW-2) */
   for (const p of el.querySelectorAll('.hi-rail > .hi-pop')) prop(p, 'hidden', !set);
@@ -282,7 +285,7 @@ function tipOfItem(el, row) {
     const rule = () => (k === 'ammo' ? NOW.get(el).supplies : draftPlans(NOW.get(el)))[k].rules.find((r) => r.slot === Number(of));
     const r = rule();
     if (!r || !r.id) return null;
-    return k === 'ammo' ? () => equipTipHtml(n.ctx, r.id, carried(r.id)) : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
+    return k === 'ammo' ? () => { const x = rule() || r; return equipTipHtml(n.ctx, x.id || r.id, carried(x.id || r.id), x.price === null ? '' : stockWords(x)); } : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
   }
   if (k === 'ammo') return () => equipTipHtml(n.ctx, id, carried(id));
   const c = CONSUMABLES[id], sold = c && c.source === 'store' ? n.set.store.find((x) => x.id === id) : null;
@@ -299,6 +302,7 @@ function tipFor(el, action, hit) {
   }
   if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);
+  if (action === 'hi-fx') return effectTip(el, hit);
   if (action === 'hi-head' && hit.getAttribute('data-x') !== 'equipped') return () => tipOfHead(el, hit.getAttribute('data-x'));
   return null;
 }
@@ -431,8 +435,16 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
   }
 }
 
-/** May slot `from` be dropped on slot `to`? Only inside its own group: the groups' cooldowns never wait on each other. */
-export const mayDrop = (el, from, hit) => { const n = NOW.get(el); return !!n && mayMove(n.plan, hit.closest('.hi-gp.is-r') ? 1 : 0, from, Number(hit.getAttribute('data-slot'))); };
+/**
+ * What dropping slot `from` on the cell `hit` can do, or null when it is no place for it: { slot (the ability there, null for an empty cell), says (the press that
+ * gives it the priority of that ability, or the last), plan (the bar with it, from the server's) }. Both groups, one order (../bar-groups.js withPriority).
+ */
+export function dropAt(el, from, hit) {
+  const n = NOW.get(el), slot = hit.classList.contains('is-empty') ? null : Number(hit.getAttribute('data-slot'));
+  if (!n || !hit.closest('.hi-rows') || !mayMove(n.plan, from, slot)) return null;
+  const to = slot === null ? n.plan.rank.size : n.plan.rank.get(slot);
+  return { slot, says: t('ironhud.set_priority', { n: to }), plan: (bar) => withPriority(bar, from, to) };
+}
 
 /** The iron bar's own presses. True when the event was one of them. `drop(ev, hit)` is action-bar.js's drop. */
 export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) {
@@ -460,6 +472,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));
+  if (action === 'hi-fx-switch') { flipEffects(cs); repaint(); }
   if (action === 'hi-pct') { setFold(cs, 'hb.pct', !foldOpen(cs, 'hb.pct')); repaint(); }
   if (action === 'hi-fold') {
     const key = hit.getAttribute('data-x');

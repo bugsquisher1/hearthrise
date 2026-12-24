@@ -333,10 +333,11 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
   }
 
   let user: string;
+  const seen: { session?: string | null } = {};   // the verified token's session_id: the Game Master's lock asks which sign-in this is (./gm-stop.js)
   try {
     if (!JWKS_URL) throw new Error('config:SUPABASE_URL missing — cannot verify a token');
     user = await verifyJwt(bearerOf(req.headers.get('Authorization')), {
-      jwksUrl: JWKS_URL, issuer: ISSUER,
+      jwksUrl: JWKS_URL, issuer: ISSUER, seen,
     });
   } catch (e) {
     const msg = String((e as Error)?.message || e);
@@ -696,7 +697,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
        `user` is the VERIFIED subject. hr_gm_stop_gate refuses anyone without a
        server-written row before it reads the body's target or reason. */
     if (intent.verb === 'gm_stop') {
-      const out = await runGmStop({ exec, gm: user, stop: intent.gmStop, intentId: intent.intentId });
+      const out = await runGmStop({ exec, gm: user, session: seen.session, stop: intent.gmStop, intentId: intent.intentId });
       return await reply(out.body, out.status);
     }
 

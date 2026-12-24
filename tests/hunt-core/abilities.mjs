@@ -13,6 +13,7 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 const V = sourceQuery(ROOT);
 const shellOf = (p) => import(pathToFileURL(join(ROOT, p)).href + V);
 const SHELL = { table: await shellOf('src/shell/action-table.js'), draft: await shellOf('src/shell/bar-draft.js'), facts: await shellOf('src/shell/action-facts.js') };
+const { partyRoads } = await shellOf('src/core/hunt/road-rows.js');
 
 const casts = (sc) => sc.events.filter((e) => e.type === 'cast').map((e) => e.ability);
 const cast = (M) => (inst, sc) => M.abilities.castAbilities(inst, sc);
@@ -79,7 +80,7 @@ const cases = {
     for (const r of [{ id: 'zz_slam', target: 'ring', maxHits: 8, hitPm: 300, status: 'chill', party: true }, { id: 'zz_shell', target: 'party', radius: 8, shieldPm: 1000, base: 30, party: true },
       /* (one target that lands only its status, Parry; a strike that answers a wind-up, Stagger) */
       { id: 'zz_parry', target: 'enemy', status: 'parried' }, { id: 'zz_stagger', target: 'enemy', hitPm: 500, interrupts: true, pushMs: 1000 },
-      /* (a strike that lands double alone, Green Sickness's rule) */
+      /* (a strike that lands double alone, Pestilence's rule) */
       { id: 'zz_alone', target: 'area', hitPm: 500, aloneHitPm: 2000 }]) {
       if (plant(r).length) return 'a sound ' + r.id + ' was refused: ' + plant(r);
     }
@@ -137,7 +138,29 @@ const cases = {
     if (casts(a.sc).length) return 'cast with ' + (need - 1) + ' of ' + need + ' mana';
     const b = melee(M, ['power_strike'], { mana: need, maxMana: 0 });
     M.abilities.castAbilities(b.inst, b.sc);
-    return casts(b.sc).length === 1 && b.h.mana === 0 ? null : 'a cast with exactly its mana left ' + b.h.mana;
+    if (casts(b.sc).length !== 1 || b.h.mana !== 0) return 'a cast with exactly its mana left ' + b.h.mana;
+    /* the cost the hero PAYS is the one it waits for: 20% off by its Talents, cast on exactly that, refused on 1 less */
+    const pays = Math.round(need * 0.8), [roads] = partyRoads([{ self: { mana: -2000 }, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }]);
+    const at = (mana) => { const x = melee(M, ['power_strike'], { mana, maxMana: 0 }); x.h.roads = roads; M.abilities.castAbilities(x.inst, x.sc); return casts(x.sc).length + ' cast, ' + x.h.mana + ' mana left'; };
+    if (!(pays < need) || at(pays) !== '1 cast, 0 mana left') return 'a hero that pays ' + pays + ' of ' + need + ' mana and holds it: ' + at(pays);
+    return at(pays - 1) === '0 cast, ' + (pays - 1) + ' mana left' ? null : 'a hero 1 mana short of the cost it pays: ' + at(pays - 1);
+  },
+  /* LUNGE'S OPENING lasts until LUNGE lands on another monster, whatever else the hero strikes; its fact line says so in every language */
+  'lunge-opens-until-lunge-moves': (M) => {
+    const x = oneHero(M, { mana: 100, maxMana: 100, target: 10 }, { bar: ['lunge', 'cross_cut'] }, [{ x: 13, y: 3, hp: 5000, maxHp: 5000 }, { x: 11, y: 3, hp: 5000, maxHp: 5000 }]);
+    const only = (id) => { x.inst.heroes[1].slots = M.conditions.heroSlots([id], null); x.sc.atMs += 20000; x.sc.events.length = 0; M.abilities.castAbilities(x.inst, x.sc); return x.sc.events.filter((e) => e.type === 'dmg' && e.t === 11).length; };
+    x.sc.rng = rngOf(M, 1);
+    only('lunge');
+    if (x.h.openOn !== 10 || x.h.openPm !== M.AD.ABILITIES.lunge.opens) return 'Lunge opened ' + x.h.openOn + ' by ' + x.h.openPm;
+    x.h.target = 11;
+    if (!(only('cross_cut') > 0)) return 'set-up: Cross Cut never struck the second monster';
+    if (x.h.openOn !== 10 || x.h.openPm !== M.AD.ABILITIES.lunge.opens) return 'another ability on a second monster ended the opening: ' + x.h.openOn + ' by ' + x.h.openPm;
+    if (!(only('lunge') > 0) || x.h.openOn !== 11) return 'Lunge on the second monster left the first one open: ' + x.h.openOn;
+    for (const [lang, name] of [['', 'Lunge'], ['pt-BR/', 'Estocada'], ['pl-PL/', 'Pchnięcie']]) {
+      const said = (/^ *effect_opens: .*$/m.exec(readFileSync(join(ROOT, 'src/data/text', lang, 'bar.js'), 'utf8')) || [''])[0];
+      if (!said.includes(name)) return lang + 'bar.js does not say which ability ends the opening: ' + said.trim();
+    }
+    return null;
   },
   /* AB-05: a rune comes from the carried line first, then the store rune the SLOT names (Tyler 2026-10-19:
      the player picks the store item); a slot that names none spends carried runes only (designer 2026-10-21:
@@ -739,9 +762,9 @@ const cases = {
     const [a, b, far] = x.w.units.filter((u) => u.side === 'mon');
     M.abilities.fire(x.inst, x.h, { row: gs, target: a, lines: [] }, x.sc);
     const sick = (u) => (u.statuses || []).filter((st) => st.s === row.id).length;
-    if (sick(a) !== 1 || sick(b) !== 1 || sick(far) !== 0) return 'Green Sickness marked ' + [sick(a), sick(b), sick(far)] + ' (want 1, 1, 0)';
+    if (sick(a) !== 1 || sick(b) !== 1 || sick(far) !== 0) return 'Pestilence marked ' + [sick(a), sick(b), sick(far)] + ' (want 1, 1, 0)';
     M.abilities.fire(x.inst, x.h, { row: gs, target: a, lines: [] }, x.sc);
-    if (sick(a) !== 1) return 'a second Green Sickness stacked its mark: ' + sick(a);
+    if (sick(a) !== 1) return 'a second Pestilence stacked its mark: ' + sick(a);
     const hit = (t) => M.damage.landHit(x.inst, x.sc, x.h, t, 100, null, null).dmg;
     const clean = hit(far), marked = hit(a);
     const want = Math.floor((clean * (1000 + row.takenPm)) / 1000);
@@ -1090,7 +1113,7 @@ const cases = {
     const greyed = aloneReason(sl, true);
     if (!greyed || greyed.code !== 'party_only' || greyed.text !== 'Party only' || !greyed.strike) return 'a party spell alone reads ' + JSON.stringify(greyed);
     if (aloneReason(sl, false) || aloneReason(sl, null)) return 'a party spell in a party (or unknown) is greyed';
-    /* (a strike under the alone rule, Green Sickness, never greys for the company it keeps) */
+    /* (a strike under the alone rule, Pestilence, never greys for the company it keeps) */
     const sick = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
     if (aloneReason(sick, true) || aloneReason(sick, false)) return 'a move with no party rule is greyed';
     return aloneNote(sl.action, 1) === 'Only works in a party. Alone it does nothing.' && aloneNote(sl.action, 2) === '' ? null : 'Configure action says ' + JSON.stringify([aloneNote(sl.action, 1), aloneNote(sl.action, 2)]);
@@ -1172,12 +1195,12 @@ const cases = {
     const at = reasonOf(sl, set, bag, null, 'bronze_arrows', { ranged: { level: 5, xp: 0 } }, null);
     if (at && at.code === 'unlock') return 'a slot at its unlock still waits: ' + JSON.stringify(at);
     if (reasonOf(sl, set, bag, null, 'bronze_arrows', null, null)) return 'with no skills read the slot claims a wait: ' + JSON.stringify(reasonOf(sl, set, bag, null, 'bronze_arrows', null, null));
-    /* a new pick takes its own starting rule when the slot still holds the last pick's untouched (Turning Blow, then a food), never
+    /* a new pick takes its own starting rule when the slot still holds the last pick's untouched (Sweeping Blow, then a food), never
        the player's own edits */
     const { conditionsAfterPick, startConditions } = M.shell.draft;
     const cutA = { type: 'ability', id: 'turning_cut' }, fish = { type: 'consume', id: 'cooked_shrimp' };
     const after = conditionsAfterPick(startConditions(cutA), cutA, fish), mine = [{ metric: 'enemies_in_aoe', op: 'gte', value: 4 }];
-    if (JSON.stringify(after) !== JSON.stringify(startConditions(fish)) || startConditions(fish)[0].metric !== 'self_hp_pct') return 'a food picked after Turning Blow keeps ' + JSON.stringify(after);
+    if (JSON.stringify(after) !== JSON.stringify(startConditions(fish)) || startConditions(fish)[0].metric !== 'self_hp_pct') return 'a food picked after Sweeping Blow keeps ' + JSON.stringify(after);
     if (conditionsAfterPick(mine, cutA, fish) !== mine) return 'a pick threw away the player’s own conditions';
     /* the area conditions, picked: each starts on a test that can hold, in plain words */
     const said = ['party_hp_pct', 'enemy_casting', 'in_fight', 'target_weak', 'target_resists'].map((id) => conditionWords(conditionFor(id)));
@@ -1206,9 +1229,9 @@ const cases = {
     for (const [key, row] of Object.entries(M.HR.ROLE_KEYS)) {
       const keeps = setupOf(key).slots.some((r) => r.slot.action.id === 'turning_cut');
       /* THE HAMMER'S OWN since 2026-12-23 (owner: "No weapons should share skills"): the sword's and the axes' saved slot plays the ring that took over */
-      if (keeps !== (row.discipline === 'club')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
+      if (keeps !== (row.discipline === 'club')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Sweeping Blow';
       const own = { sword: 'cross_cut', dual_axe: 'harrow' }[row.discipline];
-      if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Turning Blow does not play ' + own;
+      if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Sweeping Blow does not play ' + own;
     }
     const fight = (key, lv) => {
       const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
@@ -1221,18 +1244,18 @@ const cases = {
     const hits = club.events.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut');
     const [lo, top] = M.AD.blowShare(20, tc);
     if (JSON.stringify(casts(club)) !== '["turning_cut"]' || JSON.stringify(hits.map((e) => e.t).sort()) !== '[10,11,12]') return 'a club at Melee ' + tc.unlock + ' cast ' + JSON.stringify(casts(club)) + ', struck ' + JSON.stringify(hits.map((e) => e.t));
-    if (hits.some((e) => e.amount < lo || e.amount > top)) return 'a club\'s Turning Blow hit off its share [' + lo + ', ' + top + '] of the blow: ' + hits.map((e) => e.amount);
+    if (hits.some((e) => e.amount < lo || e.amount > top)) return 'a club\'s Sweeping Blow hit off its share [' + lo + ', ' + top + '] of the blow: ' + hits.map((e) => e.amount);
     const under = fight('hammer', tc.unlock - 1);
     if (casts(under).length || !under.events.some((e) => e.type === 'rule_wait' && e.why === 'level')) return 'a club under its unlock cast or did not wait: ' + JSON.stringify(casts(under));
-    if (casts(fight('shield', 40)).includes('turning_cut')) return 'a sword and shield cast Turning Blow';
+    if (casts(fight('shield', 40)).includes('turning_cut')) return 'a sword and shield cast Sweeping Blow';
     if (!M.shell) return null;
     const { factsOf, reasonOf } = M.shell.facts;
     const req = (id) => factsOf({ type: 'ability', id }).requires;
     /* each card names the one weapon type that casts it */
-    if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
+    if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Sweeping Blow reads ' + JSON.stringify(req('turning_cut'));
     for (const id of ['power_strike', 'flame_strike']) if (!/sword and shield/i.test(req(id)) || /axe|hammer/i.test(req(id))) return id + ', a sword and shield\'s, reads ' + JSON.stringify(req(id));
     const struck = reasonOf({ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and', usable: false }, { discipline: 'shield', role: 'tank', slots: [], store: [], supplySource: 'store', onEmpty: 'switch' }, [], null, null, null, null);
-    return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
+    return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Sweeping Blow slot reads ' + JSON.stringify(struck);
   },
   /* HERO AREA ABILITIES BY SHAPE (lane/b-area-engine; Tyler 2026-11-08 "our heros some more aoe spells"): a LINE from the hero
      through its best aim, a RING round the hero up to maxHits, a hitPm row hitting for a share of the hero's own largest blow,
@@ -1345,7 +1368,7 @@ const mutants = [
   { name: 'a parried swing lands', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/damage.js', "      if (spendFlag(u, 'parry', sc)) {", '      if (false) {']] },
   { name: 'a parry is never spent', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/status.js', '  unit.statuses = list.filter((s) => s !== st);\n', '']] },
   { name: 'a parried wind-up lands', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/monster-spells.js', "  const parried = turned && struck.length > 0 && spendFlag(u, 'parry', sc);", '  const parried = false;']] },
-  { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? near : near.filter((m) => !holds(m, row.status));', '      const fresh = near;']] },
+  { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? at : at.filter((m) => !holds(m, row.status));', '      const fresh = at;']] },
   { name: 'Parried outlives its 2s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 4000,"]] },
   { name: 'Parried misses a 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
   { name: 'Gash bleeds nothing', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed',", "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4],"]] },
@@ -1436,7 +1459,7 @@ const mutants = [
   { name: 'a sized version is read as the row', case: 'version-output-scales-numbers',
     edits: [['src/data/abilities.js', '  if (Number.isInteger(mana)) return { mana, outPm: versionStep(n), ...(row.versionsFull ? { full: row.versionsFull[n - 1] } : {}) };', '  return { mana: row ? row.mana : 0, outPm: 1000 };']] },
   { name: 'the store is shut while another ammo line has uses (the starter-kit lock)', case: 'store-rune-beside-the-starter-kit',
-    edits: [['src/core/action-rules.js', "  return !!hs && (hs.supplySource === 'store' || hs.onEmpty === 'switch');",
+    edits: [['src/core/action-rules.js', "  return !!hs && (hs.free === true || hs.supplySource === 'store' || hs.onEmpty === 'switch');",
       "  return !!hs && (hs.supplySource === 'store' || (hs.onEmpty === 'switch' && !Object.keys(hs.bag || {}).some((id) => kindOf(id) === 'ammo' && leftOf(hs, id) > 0)));"]] },
   { name: 'a basic shot spends or buys a rune (8 g a shot)', case: 'basic-shot-never-buys-a-rune',
     edits: [['src/core/hunt/abilities.js', "  return isRune(itemRow(h, id)) ? { why: 'none' } : shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, undefined);", "  return shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id);"]] },
@@ -1494,7 +1517,11 @@ const mutants = [
   { name: 'a cast does not set its cooldown', case: 'cd-set',
     edits: [['src/core/hunt/abilities.js', "  if (readyAt(hero.cds, row.id) > atMs || readyAt(hero.cds, pairedWith(row.id)) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';", '']] },
   { name: 'mana is not checked', case: 'no-mana-no-cast',
-    edits: [['src/core/hunt/abilities.js', "  if (int(hero.mana) < row.mana && !paysWithoutMana(hero, row, row.mana, atMs)) return 'mana';", ''], ['src/core/hunt/abilities.js', "    if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };", '']] },
+    edits: [['src/core/hunt/abilities.js', "  if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, atMs)) return 'mana';", ''], ['src/core/hunt/abilities.js', "    if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };", '']] },
+  { name: 'the gate waits for the listed mana', case: 'no-mana-no-cast',
+    edits: [['src/core/hunt/abilities.js', 'const mana = inst ? manaOn(inst, hero, row.mana, row.manaFull) : row.mana;', 'const mana = row.mana;']] },
+  { name: 'any ability on another monster ends an opening', case: 'lunge-opens-until-lunge-moves',
+    edits: [['src/core/hunt/abilities.js', 'if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }', 'if (m === t) { u.openOn = m.id; u.openPm = row.opens || 0; }']] },
   { name: 'a rune is never taken from the bag', case: 'rune-own-then-store',
     edits: [['src/core/hunt/abilities.js', '  for (const l of pick.lines) if (!takeLine(h.hs, l, sc.atMs)) { h.hs.goldOut = true; return false; }', '']] },
   { name: 'the action set skips nothing', case: 'action-set-skips',

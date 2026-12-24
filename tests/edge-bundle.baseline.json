@@ -6,11 +6,33 @@
     "Written by the tool, never by hand. Two lanes that both moved a ceiling conflict here: take either side and run the tool again."
   ],
   "ceilings": {
+    "bug-digest": [
+      {
+        "bytes": 10740,
+        "on": "2026-12-24",
+        "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
+      }
+    ],
     "bug-report-bridge": [
       {
         "bytes": 19972,
         "on": "2026-11-18",
         "why": "first pin (lane/b-edge-trim, arch audit item 4): hr-accrue after the crew-settle cut and the engine-only map index, 3,142,985 -> 3,044,181 bytes; bug-report-bridge as it stands"
+      },
+      {
+        "bytes": 13805,
+        "on": "2026-12-24",
+        "why": "cut locked in (6167 bytes)"
+      },
+      {
+        "bytes": 14101,
+        "on": "2026-12-24",
+        "why": "v0.3.45's join: the review's small faults, the code audit's fixes and Talent Health in the engine; the audit's longer bridge answers"
+      },
+      {
+        "bytes": 14491,
+        "on": "2026-12-24",
+        "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
       }
     ],
     "hr-accrue": [
@@ -1538,6 +1560,56 @@
         "bytes": 4223699,
         "on": "2026-12-23",
         "why": "cut locked in (67966 bytes)"
+      },
+      {
+        "bytes": 4231507,
+        "on": "2026-12-24",
+        "why": "The eight Traits of Levels 32 to 50, their five conditions and the early Trait sizes (traits.js, trait-rules.js, gear-steps.js) are what a hunt settles on."
+      },
+      {
+        "bytes": 4232140,
+        "on": "2026-12-24",
+        "why": "the tank armor rule (owner 2026-12-23): heavy counts more beside a shield, and its reader of the worn role"
+      },
+      {
+        "bytes": 4243137,
+        "on": "2026-12-24",
+        "why": "the v0.3.41 and v0.3.42 release code joined under the new abilities, Talents and Traits: party rules, crossbow bolts and their rows (S-291), Mossback's free supplies"
+      },
+      {
+        "bytes": 4243154,
+        "on": "2026-12-24",
+        "why": "holdPick moved from combat-sim.js (over its 600 lines) to pull-cycle.js: one export and one import more"
+      },
+      {
+        "bytes": 4243609,
+        "on": "2026-12-24",
+        "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
+      },
+      {
+        "bytes": 1799687,
+        "on": "2026-12-24",
+        "why": "cut locked in (2443922 bytes)"
+      },
+      {
+        "bytes": 1800334,
+        "on": "2026-12-24",
+        "why": "v0.3.45's join: the review's small faults, the code audit's fixes and Talent Health in the engine; the audit's longer bridge answers"
+      },
+      {
+        "bytes": 1800827,
+        "on": "2026-12-24",
+        "why": "a spell trains Magic on its cost before a Talent's share: the plain cost beside the paid one"
+      },
+      {
+        "bytes": 1801999,
+        "on": "2026-12-24",
+        "why": "v0.3.46's join: a full party's start, the Rare rounds and the Magic cost in the engine together"
+      },
+      {
+        "bytes": 1802523,
+        "on": "2026-12-24",
+        "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
       }
     ]
   }

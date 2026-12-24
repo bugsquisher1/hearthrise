@@ -34,13 +34,13 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Equip: what Equip upgrades would put on (src/shell/upgrade-plan.js), its words under the count. */
   equip_n: { one: 'Equip an Upgrade', other: 'Equip Upgrades ({count})' },
   /* THE SLOTS LEFT TO THE PLAYER (back-in-town.js `choose`): pieces that trade off, never picked for them; the press opens the bag */
-  choose_n: { one: 'Choose 1 piece', other: 'Choose {count} pieces' },
+  choose_n: { one: 'Choose 1 Piece', other: 'Choose {count} Pieces' },
   choose: 'Choose',
   /* Sell: every stack the loot plan marks Sell, and the junk no plan holds (balance program L03), at the shop's bids. All junk, it says so. */
-  sell_n: { one: 'Sell 1 stack for {total}', other: 'Sell {count} stacks for {total}' },
-  sell_junk: 'Sell junk for {total}',
+  sell_n: { one: 'Sell 1 Stack for {total}', other: 'Sell {count} Stacks for {total}' },
+  sell_junk: 'Sell Junk for {total}',
   /* SELL SPARE GEAR (src/shell/loot-for.js spareOf): outgrown pieces no hero takes, never a sidegrade, a piece a hero grows into or a Rare */
-  spare_n: { one: 'Sell 1 spare piece for {total}', other: 'Sell {count} spare pieces for {total}' },
+  spare_n: { one: 'Sell 1 Spare Piece for {total}', other: 'Sell {count} Spare Pieces for {total}' },
   spare_words: 'Outgrown: {names}',
   /* where a supply the hunt used came from, under its name (windows/hunt-summary-lines.js) */
   from_store: 'from the store',
@@ -59,14 +59,14 @@ export const SUMMARY_TEXT = Object.freeze({
   cache_found: 'Open in Town: Choose 1 of 3',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
-  always: 'Always sell these',
+  always: 'Always Sell These',
   always_words: 'Set Sell on {names}',
-  always_verb: 'Always sell',
-  always_busy: 'Saving the plan…',
+  always_verb: 'Always Sell',
+  always_busy: 'Saving Loot Rules…',
   always_done: { one: '1 item marked Sell', other: '{count} items marked Sell' },
   /* Deposit: every stack the loot plan marks Deposit, with its worth when the shop bids on any of it. */
-  deposit_n: { one: 'Deposit 1 stack', other: 'Deposit {count} stacks' },
-  deposit_worth: { one: 'Deposit 1 stack worth {worth}', other: 'Deposit {count} stacks worth {worth}' },
+  deposit_n: { one: 'Deposit 1 Stack', other: 'Deposit {count} Stacks' },
+  deposit_worth: { one: 'Deposit 1 Stack Worth {worth}', other: 'Deposit {count} Stacks Worth {worth}' },
   deposit_words: { one: 'Marked Deposit: {names}, frees 1 bag space', other: 'Marked Deposit: {names}, frees {count} bag spaces' },
   /* A NEARLY FULL BAG (src/shell/bag-relief.js, from 80 of 100 spaces): every material to Storage, and the bag's next spaces at their price.
      {n} the spaces each bag gains, {price} what all of them cost, {used} of {cap} the spaces taken */
@@ -83,13 +83,13 @@ export const SUMMARY_TEXT = Object.freeze({
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
   bless_none: 'Receive a Blessing',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
-  bless_does: 'A Blessing cuts the XP a death costs by {pct}. One death uses it up.',
-  bless_free: 'Free below Level {level}',
+  bless_does: 'A Blessing reduces the XP and skill progress you lose on death by {pct}. It is consumed on death.',
+  bless_free: 'Free Until Level {level}',
   bless_cost: 'Cost {total}',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
   /* every buy is {what}, a name and its price, so the Shop's Saving for row (shop.goal_save) names the same thing (designer 2026-12-11, lane/gold-economy) */
-  buy_next: 'Next buy: {what}',
+  buy_next: 'Next Purchase: {what}',
   what_price: '{name} ({price})',
   /* the Shop's armory weapon the hero grows into within a few Levels (next-buy.js weaponRows, designer 2026-12-11): {level} the Level it is worn at */
   what_price_at: '{name} ({price}, Level {level})',
@@ -108,22 +108,22 @@ export const SUMMARY_TEXT = Object.freeze({
   /* the Shop's rings and earrings with a perk (next-buy.js perkRows); the words list each with its perk */
   name_perk_ring: 'Ring with a perk',
   name_perk_earrings: 'Earrings with a perk',
-  name_dummy: 'House dummy skill',
+  name_dummy: 'House Dummy Skill',
   buy_dummy_words: 'Train at home, no hourly fee',
-  name_room: '{room} upgrade',
+  name_room: '{room} Upgrade',
   buy_room_words: 'Next: {rung}',
   /* the coach card's step as a press (src/data/hunt-tutorial.js nextActionOf): its action, never what happened (QA pass 9: "Next: Better gear found") */
   coach_next: 'Next: {action}',
   /* THE WHOLE SHELF (balance program L03): every other gold buy, each a label. {name} the server's name for the deed or the chest */
-  buy_deed_words: 'Opens {rooms}',
+  buy_deed_words: 'Unlocks {rooms}',
   /* the deed the purse covers, its materials not in hand: {items} "Copper Ore 20 and Normal Log 30" */
-  buy_deed_needs: 'Needs {items}',
-  buy_chest_words: { one: '+1 Storage space', other: '+{count} Storage spaces' },
-  name_bag: 'Bag space',
-  buy_bag_words: { one: '+1 bag space', other: '+{count} bag spaces' },
+  buy_deed_needs: 'Requires {items}',
+  buy_chest_words: { one: '+1 Storage Slot', other: '+{count} Storage Slots' },
+  name_bag: 'Bag Slots',
+  buy_bag_words: { one: '+1 Bag Slot', other: '+{count} Bag Slots' },
   name_refill: 'Hunting block',
   /* THE LATE SHELF (designer 2026-12-11, lane/gold-economy): the hero's next weapon glow, the hall's next work, the Key Ring (a key in the bag) */
-  name_glow: 'Weapon glow',
+  name_glow: 'Weapon Glow',
   glow_words: 'Cosmetic. It shows on any weapon.',
   name_work: 'Hall work',
   work_words: 'Changes the hall\'s look in town',
@@ -141,7 +141,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
      the second press. {level} the Level the recruits arrive at (the row's title has their count) */
   party_line: 'Recruit Starting Level: {level}',
-  party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
+  party_title: { one: '{count} Hero Available', other: '{count} Heroes Available' },
   party_go: 'Recruit Party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
@@ -189,6 +189,8 @@ export const SUMMARY_TEXT = Object.freeze({
   party_col_level: 'Level',
   party_col_xp: 'Level XP',
   party_col_gold: 'Gold',
+  party_gold_loss: 'Gold: coins found minus the cost of supplies.',
+  party_gold_loss_tower: 'Gold: coins found minus the cost of supplies. Floor gold is paid once per account.',
   /* a run ground's column (qa-mid-1211 e): where each hero's own run ended, or that it still runs */
   party_col_floor: 'Floor',
   party_col_room: 'Room',
@@ -200,6 +202,11 @@ export const SUMMARY_TEXT = Object.freeze({
   end_boss_felled: 'Boss defeated, new title earned',
   end_party_member_died: 'A party member died',
   end_party_member_left: 'A party member left',
+  /* THE PARTY'S TIME IN THE HUNT (src/shell/hunt-times.js): a row a hero, how long it hunted and what ended it */
+  times_head: 'Time in Hunt',
+  times_with: 'Returned with party',
+  times_on: 'Hunting',
+  times_row: '{time} · {why}',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
   end_outgrown: 'You\'ve outgrown this hunting ground.',
@@ -221,14 +228,14 @@ export const SUMMARY_TEXT = Object.freeze({
   end_gold_out_floor: 'Gold Reserve of {floor} reached. Supply purchases stopped.',
   /* A RESERVE OF 0 IS NO RESERVE (QA pass 11 F6: "Gold reserve reached (0 gp) · Tip: lower the gold reserve"): the purse ran out */
   /* the end card's Bless, asked once when it costs gold (the Shop's Services asks the same) */
-  bless_ask: 'Bless for {price}? A death uses it up.',
-  end_gold_gone_why: 'You ran out of gold. Supplies cost {spent} and the hunt earned {coins} in coins.',
+  bless_ask: 'Bless for {price}? The Blessing is consumed on death.',
+  end_gold_gone_why: 'You ran out of gold. Supplies cost {spent} and monsters dropped {coins}.',
   end_gold_gone_floor: 'You ran out of gold, so you stopped buying supplies.',
   /* the bag's last space taken (src/core/member.js addItem; the hunt ends bag_full): the card's Expand link sits beside it */
   end_bag_full: 'The bag filled up',
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
-  end_hours: 'Hunted the full time',
+  end_hours: 'Hunt Duration reached',
   /* a training session's own limits (src/data/hunt-sessions.js END_ORDER gold_reserve, target_level) */
   end_gold_reserve: 'Gold Reserve reached',
   end_target_level: 'Target Level reached',
@@ -267,7 +274,7 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_xp_h: '{amount} XP/h',
   rp_party_xp_h: '{amount} Party XP/h',
   ir_coins: 'Gold Collected +{gold}',
-  ir_supplies: 'Supplies −{gold}',
+  ir_supplies: 'Supply Cost {gold}',
   ir_level_up: 'Level Up',
   ir_level: 'Level {from} → {to}',
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */

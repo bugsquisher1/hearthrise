@@ -10,6 +10,7 @@
 //              where the hunt's mode pays no coin (`pay`: the Burning Tower, the Catacombs)
 //   A SEAL     a Rare, Very Rare or Signature the hunt found (`seals`, piece-sections.js findsIn) falls as its wax seal from the next creature to die,
 //              whatever the pace, ahead of the rest: it takes no place of theirs. Its id is sealId(rarity), a picture of its own (drop-paint.js)
+//   told()     what is still to fall and what fell since the last call, by find-hold.js's keys: the alert, the chat and the feed speak as it falls
 //   dropsOf    those items as the scene's own effect records (scene.js keeps them with its others and drops them when their life is over)
 //   fallPose   where one stands `age` ms in: the hop and lift in screen px, how opaque it is, its sparks' turn (the canvas backend draws it)
 //
@@ -18,6 +19,7 @@
 import { isRareItem } from '../core/rare-items.js';
 import { LOOT_FALL, SEAL_FALL } from '../data/hunt-vfx.js';
 import { MONSTERS } from '../data/monsters.js';
+import { itemKey } from '../session/find-hold.js';
 
 const LIFE = LOOT_FALL.liesMs + LOOT_FALL.goneMs;
 
@@ -29,7 +31,8 @@ const carries = (kind, item) => ((MONSTERS[kind] || {}).drops || []).some((d) =>
 
 export function createLootFall() {
   let hunt = null, counts = null, waiting = [];   // waiting: { item, at }, the oldest first
-  let sealed = {}, sealHunt = null, seals = [];   // the seals this hunt had found, and the ones still to fall, the best first
+  let sealed = [], sealHunt = null, seals = [];   // the pieces this hunt had found ({ id, rarity }), and the ones still to fall, the best first
+  let fell = [];   // [key, when], since told() last answered
   let bodies = 0, pace = /** @type {number} */ (LOOT_FALL.most), due = 0, gold = null, pays = true;   // the bodies since the last save, what one shows until the next, what is owed the next one
   return {
     /** The loot as the server counts it now ({ item: n }) in session `id`, and its `coins`, `pay` whether its mode pays any; `watched`: the screen was drawing this hunt until now. */
@@ -43,26 +46,34 @@ export function createLootFall() {
       bodies = 0; gold = coins;
       hunt = id; counts = loot;
     },
-    /** The Trait pieces hunt `id` has found by rarity ({ very_rare: 1 }, null for none), told every frame: one more is a seal owed. */
+    /** The Trait pieces hunt `id` has found ([{ id, rarity }]), told every frame: a new one is a seal owed. */
     found(id, finds, watched) {
-      const now = finds || {};
+      const now = finds || [];
       if (id !== sealHunt || !watched) seals = [];
-      else if (now !== sealed) for (const r of SEAL_FALL.order) for (let i = (now[r] || 0) - (sealed[r] || 0); i > 0; i--) seals.push(sealId(r));
+      else if (now !== sealed) for (const r of SEAL_FALL.order) seals.push(...now.filter((p) => p.rarity === r && !sealed.some((q) => q.id === p.id)));
       sealHunt = id; sealed = now;
     },
-    /** The seal that falls from the next body, one a body: none, or its id. */
-    seal: () => seals.splice(0, 1),
+    /** The seal that falls from a body dying at `now`, one a body: none, or its id. */
+    seal: (now) => seals.splice(0, 1).map((p) => { fell.push([p.id, now]); return sealId(p.rarity); }),
     /** The coins that fall from a `kind`: the heap, or none. */
     coins: (kind) => (pays && ((MONSTERS[kind] || {}).gp || [0])[0] > 0 ? [LOOT_FALL.coins] : []),
-    /** What falls from a `kind` dying at `now`: at most `most`, each gone from the wait. */
+    /** What falls from a `kind` dying at `now`: at most `most`, each gone from the wait. A Rare waits for no pace, only for a body that carries it. */
     take(kind, now) {
       bodies += 1; due = Math.min(LOOT_FALL.most, due + pace);
       waiting = waiting.filter((w) => now - w.at < LOOT_FALL.keepMs);
       const could = waiting.filter((w) => carries(kind, w.item) || now - w.at > LOOT_FALL.strayMs);
-      const out = could.filter((w) => isRareItem(w.item)).concat(could.filter((w) => !isRareItem(w.item))).slice(0, Math.max(0, Math.floor(due + 1e-9)));
-      due -= out.length;
+      const rares = could.filter((w) => isRareItem(w.item)), room = Math.max(rares.length, Math.floor(due + 1e-9));
+      const out = rares.concat(could.filter((w) => !isRareItem(w.item))).slice(0, Math.min(LOOT_FALL.most, room));
+      due = Math.max(0, due - out.length);
+      fell.push(...out.map((w) => [itemKey(w.item), now]));
       waiting = waiting.filter((w) => !out.includes(w));
       return out.map((w) => w.item);
+    },
+    /** { owes, fell }: the keys still to fall, and [key, ms ago] of each that fell since this was last asked. */
+    told(now) {
+      const out = { owes: new Set(seals.map((p) => p.id).concat(waiting.map((w) => itemKey(w.item)))), fell: fell.map(([k, at]) => [k, now - at]) };
+      fell = [];
+      return out;
     },
   };
 }

@@ -7,7 +7,7 @@
 // (tests/settings-iron.mjs ST-1), so nothing is lost by the new window.
 //
 //   PAGES     [{ id, sections: [{ id, scope, rows: [setting id], part? }] }], in the order the list shows them. `part` is a piece the window
-//             draws in place of plain rows (settings-iron/*.js): plan, presets, floats, keys, guide, sign, data, desk, privacy
+//             draws in place of plain rows (settings-iron/*.js): plan, presets, floats, keys, guide, sign, data, desk, privacy, discord
 //   SCOPES    whose a setting is: hero (the viewed hero's), all (every hero's), account, device
 //   ROWS      a setting by id: the registry's row with `k`, the key of its words (src/data/text/setwin.js: k the label, k_h the help)
 //   FLOATS, PRESETS    the combat text table and its presets
@@ -16,9 +16,10 @@
 // PURE ESM DATA.
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS } from './settings.js';
+import { discordLinked, discordShown } from './social-settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
-import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
+import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
 
 export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
 
@@ -27,7 +28,7 @@ const LIVE = new Map(SETTINGS.map((r) => [r.id, r]));
 const WORDS = Object.freeze({
   'ui.language': 'lang', 'ui.style': 'style', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
   'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
-  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.data': 'data', 'account.delete': 'del',
+  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
   'panel.alerts': 'hud_alerts', 'panel.online': 'hud_online', 'panel.chat-peek': 'hud_chat', 'panel.events': 'hud_events', 'panel.hunt-topbar': 'hud_bar',
   'panel.party': 'hud_party', 'panel.analyzer': 'hud_an', 'panel.tally': 'hud_tally', 'panel.boss-bar': 'hud_boss', 'panel.action-bar': 'hud_act',
   'ui.hudWindow': 'hud_open', 'help.report': 'report', 'help.wiki': 'book', 'help.credits': 'credits',
@@ -51,6 +52,8 @@ const NEW_ROWS = [
   own('text.from', 'who', 'choice', { default: TEXT_FROM.initial, options: TEXT_FROM.values.map((value) => Object.freeze({ value, k: 'who_' + value })), bind: Object.freeze({ store: 'residue', field: TEXT_FROM.field }) }),
   /* the drops a fallen creature shows: the loot feed's button writes the same pick (src/hunt-view/ground-loot.js, values GROUND_LOOT in src/session/residue.js) */
   own('loot.ground', 'gloot', 'choice', { default: 'all', options: ['all', 'value', 'rare', 'none'].map((value) => Object.freeze({ value, k: 'gloot_' + value })), bind: Object.freeze({ store: 'residue', field: 'groundLoot' }) }),
+  /* a panel to a player, on the HUD page with the rest; no widget of the HUD's own, so it can't be moved apart from the bar it stands on */
+  own('panel.effects', 'hud_fx', 'toggle', { default: STATUS_FX.defaultOn, bind: Object.freeze({ store: 'residue', field: STATUS_FX.field }) }),
   pick('text.size', 'size', TEXT_SIZE),
   flip('fx.flash', 'flash', FLASH),
   pick('fx.markColor', 'mark', MARK_COLOR),
@@ -68,6 +71,9 @@ const NEW_ROWS = [
   served('social.online', 'online', 'toggle', (p) => p.quiet !== true, {}),
   ...['whispers', 'invites'].map((f) => served('social.' + f, f, 'choice', (p) => p[f], {
     options: ['everyone', 'friends', 'nobody'].map((value) => Object.freeze({ value, k: 'from_' + value })), visibleWhen: (ctx) => { const p = presenceOf(ctx); return !!p && typeof p[f] === 'string'; } })),
+  /* the game's Discord server (settings-iron/discord.js): shown there or not, and the account linked to it. `link` is drawn by its part */
+  served('social.discord', 'dshow', 'toggle', null, { shown: discordShown, visibleWhen: LIVE.get('social.discord').visibleWhen }),
+  served('social.link', 'dlink', 'action', null, { shown: discordLinked, visibleWhen: LIVE.get('social.link').visibleWhen }),
   here('alert.desk', 'desk', 'toggle', { default: false, visibleWhen: (ctx) => !!ctx.doc.defaultView.Notification }),
 ];
 
@@ -77,6 +83,7 @@ export const ROWS = Object.freeze(Object.fromEntries([...Object.keys(WORDS).map(
 export const PLAN = Object.freeze({
   'panel.alerts': [250, 26, 74, 30], 'panel.online': [272, 6, 52, 16], 'panel.chat-peek': [6, 150, 78, 26], 'panel.events': [250, 62, 74, 22], 'panel.hunt-topbar': [104, 6, 122, 16],
   'panel.party': [6, 22, 62, 74], 'panel.analyzer': [250, 90, 74, 60], 'panel.tally': [6, 104, 62, 24], 'panel.boss-bar': [118, 26, 94, 16], 'panel.action-bar': [96, 154, 138, 26],
+  'panel.effects': [118, 134, 94, 16],
 });
 
 /* ── Combat text: the table's rows, and what each preset shows over monsters (m) and over bosses (b) ── */
@@ -106,9 +113,11 @@ export const PAGES = Object.freeze([
   page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.back'])),
   page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
   page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
-  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy')),
+  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy'),
+    sec('discord', 'account', ['social.discord', 'social.link'], 'discord')),
   page('controls', sec('keys', 'all', [], 'keys')),
   page('account',
+    sec('streaming', 'device', ['account.streamer']),
     sec('sign_in', 'account', [], 'sign'),
     sec('recording', 'account', ['help.replay']),
     sec('data', 'account', ['account.data', 'account.delete'], 'data')),
@@ -116,7 +125,7 @@ export const PAGES = Object.freeze([
 ]);
 export const PAGE_INDEX = Object.freeze(Object.fromEntries(PAGES.map((p) => [p.id, p])));
 
-export const KEEP = Object.freeze(['ui.language', 'ui.style', 'help.replay', 'social.online', 'social.whispers', 'social.invites']);
+export const KEEP = Object.freeze(['ui.language', 'ui.style', 'help.replay', 'social.online', 'social.whispers', 'social.invites', 'social.discord', 'social.link']);
 /* The settings a page's Restore Defaults puts back: what it holds that has a default, less KEEP. */
 export const restorable = (id) => PAGE_INDEX[id].sections.flatMap((s) => s.rows).filter((r) => !KEEP.includes(r) && ROWS[r].type !== 'action').map((r) => ROWS[r]);
 /* The page a press elsewhere asks for by the live window's category (window-manager.js openTab). */

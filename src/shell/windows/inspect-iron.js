@@ -13,6 +13,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { EQUIP_SLOT_META } from '../../data/gathering.js';
 import { dyeKeyOf } from '../../data/outfits.js';
+import { say } from '../../data/lang.js';
+import { FINDERS_TITLE } from '../../data/titles.js';
 import { nameOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { roleIdOf } from '../../session/party-sections.js';
@@ -61,7 +63,7 @@ export function patchIron(root, ctx, v) {
   const look = ready && v.look ? { sprite: v.look.sprite, dye: v.look.colors ? dyeKeyOf(v.look.colors) : null } : null, on = who ? who.heroes.find((h) => h.slot === v.slot) || null : null;
   draw($('.so-pf-a'), standHtml(look, { name: v ? v.name || t('panes.a_player') : '', title: ready && v.title ? v.title : '', dim: !look }) + (who && who.heroes.length > 1 ? heroesHtml(who.heroes, on, card) : ''));
   const says = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error === 'no_character' ? 'unavailable' : v.error, 'inspect') : '';
-  draw($('.so-pf-b'), says ? '<p class="so-none">' + esc(says) + '</p>' : IK.sec(t('crew.character')) + (who.player ? IK.row(t('crew.player'), who.player) : '') + (who.clan === undefined ? '' : IK.row(t('crew.clan'), who.clan ? who.clan.name : t('crew.no_clan')))
+  draw($('.so-pf-b'), says ? '<p class="so-none">' + esc(says) + '</p>' : (v.found ? IK.row(t('heroes.inspect_found'), t('heroes.inspect_found_n', { n: v.found }), { tone: 'gold' }) + IK.row(t('heroes.inspect_won'), say(FINDERS_TITLE), { tone: 'gold' }) : '') + IK.sec(t('crew.character')) + (who.player ? IK.row(t('crew.player'), who.player) : '') + (who.clan === undefined ? '' : IK.row(t('crew.clan'), who.clan ? who.clan.name : t('crew.no_clan')))
     + (v.level === null ? '' : IK.row(t('crew.level'), whole(v.level))) + (v.role ? IK.row(t('crew.role'), roleName(v.role)) : '')
     + IK.sec(t('crew.combat')) + [[t('crew.hp'), v.stats.hp], [t('crew.mp'), v.stats.mana]].concat(v.skills.map((s) => [skillName(s.id), s.level])).filter((r) => r[1] !== null).map(([k, n]) => IK.row(k, whole(n))).join(''));
   const gear = ready ? v.gear.slice().sort((a, b) => placeOf(a) - placeOf(b)) : [];

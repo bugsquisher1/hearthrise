@@ -23,7 +23,7 @@ export const MONSTER_TEXT = Object.freeze({
   how_uncommon: 'uncommon',
   how_rare: 'rare',
   how_boss: 'boss',
-  how_pull: 'only a harder hunt summons it',
+  how_pull: 'summoned only on harder hunts',
 
   /* In a fight. Each stat is the game's own label and its value, nothing more (Tyler 2026-11-11: "it should just say Max Hit";
      the labels are the approved wiki mock's). A line that explains how the game works
@@ -40,14 +40,14 @@ export const MONSTER_TEXT = Object.freeze({
   weak: 'Weakness',
   weak_sword: 'Swords: +{pct}% damage, +{acc}% accuracy',
   weak_hammer: 'Hammers: +{pct}% damage, +{acc}% accuracy',
-  weak_ranged: 'Bows and crossbows: +{pct}% damage, +{acc}% accuracy',
+  weak_ranged: 'Bows, crossbows and javelins: +{pct}% damage, +{acc}% accuracy',
   weak_magic: 'Magic: +{pct}% damage, +{acc}% accuracy',
-  weak_axe: 'Axes: +{pct}% damage, +{acc}% accuracy',
+  weak_axe: 'Axes and scythes: +{pct}% damage, +{acc}% accuracy',
   resists: 'Resistance',
   resist_sword: 'Swords: −{pct}% damage',
   resist_hammer: 'Hammers: −{pct}% damage',
-  resist_axe: 'Axes: −{pct}% damage',
-  resist_ranged: 'Bows and crossbows: −{pct}% damage',
+  resist_axe: 'Axes and scythes: −{pct}% damage',
+  resist_ranged: 'Bows, crossbows and javelins: −{pct}% damage',
   resist_magic: 'Magic: −{pct}% damage',
   takes: 'Elemental Damage Taken',
   takes_all: '100% from All Elements',

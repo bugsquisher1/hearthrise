@@ -20,13 +20,10 @@
 // A hero killed in a swing DIES (Tyler 2026-10-19): its death is priced at once
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
-// falls, no resume. THE PARTY'S ONE RULE
-// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (out of
-// stamina or supplies ...; never a Leave, LEAVES_ALONE, nor a death or a full bag outside a boss room, ENDS_ALONE) and the party says All come home (each
-// hero.leaveTogether, the server's one value a party: its leader's line), every
-// other member standing in the world ends at its own next boundary,
-// `party_member_died` or `party_member_left`, paid for every swing up to it and
-// nothing for the end; under The rest hunt on they hunt on.
+// falls, no resume. THE PARTY'S ONE RULE (1093-party-rule.sql): when a member's hunt ends for its OWN reason (never a Leave, LEAVES_ALONE) and
+// the party says Everyone Returns for it (one value a party, its leader's: hero.leaveTogether for stamina, supplies ...; hero.fallTogether for a
+// death or a full bag, ENDS_ALONE), every other member standing in the world ends at its own next boundary, `party_member_died` or
+// `party_member_left`, paid for every swing up to it and nothing for the end; under Keep Hunting they hunt on.
 // Then ONE world swing (src/core/hunt/world-step.js stepSwing) moves every unit
 // of every member, and src/core/hunt-rewards.js pays what it did, member by
 // member, through each member's own `fx` sink. A member still walking in (its
@@ -53,7 +50,7 @@ import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { stepSwing } from './hunt/world-step.js';
 import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
-import { pullLeader } from './hunt/pull-cycle.js';
+import { pullLeader, holdPick } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
 import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
@@ -63,7 +60,7 @@ import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
-import { dangerOn, dangerDial, openDanger, riskOf, heroCount, deepestStep } from './hunt/danger.js';
+import { dangerOn, dangerDial, openDanger, heroCount } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
 import { syncParty } from './hunt/road-rows.js';
@@ -71,11 +68,12 @@ import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
 import { syncSignature } from './hunt/signature-rules.js';
 import { traitSwing } from './trait-roll.js';
-import { scaleItems } from './gear-stats.js';
+import { planOf, limitOf } from './hunt/fight-plan.js';
 
 /* The engine's front door: `combatSim`. */
 export { stepSwing } from './hunt/world-step.js';
 export { huntPlayOf };   // the one door to a monster row (hunt/play-rows.js)
+export { fightItems, fightRows } from './hunt/fight-plan.js';
 
 /* WHY A COMBAT SPAN STOPPED BEFORE THE WINDOW DID — the same contract
    src/core/skill-sim.js and src/core/artisan-sim.js publish under this name.
@@ -96,41 +94,6 @@ function seedOf(ctx, domain, index) {
 /* The pull's pick of these members: the party leader's (hunt-grounds.js partyPick). The SAME call on
    the server's settle and the browser's live view (a peer's `hero` carries `lead`, member.js FROZEN_KEYS). */
 const picker = (ms) => partyPick(ms.map((x) => ({ density: x.hero.density, lead: x.hero.lead === true, seat: x.seat })));
-
-/* THE DANGER SCALE'S PLAN (src/core/hunt/danger.js): the leader's stance and the step it starts at (the party leader's hero's, else the
-   first standing hero's), or null: a world off the scale, and always on a yard, a room or the Tower. Read once, when the world opens, and
-   by fightItems. Off the scale a ground plays its rows as written (no dial). */
-function planOf(ground, heroes) {
-  if (trainOf(ground) || towerOf(ground) || roomOf(ground)) return null;
-  const lead = heroes.find((h) => !!h && h.lead === true) || heroes[0];
-  const plan = riskOf(lead);
-  return plan && { ...plan, step: Math.min(plan.step, deepestStep(ground, plan.risk, plan.limit)) };   // a hold from past the top opens there only on Bold
-}
-/* The Depth Limit the instance froze (one number on every member: hr_hunt_instance_read `depth_limit`), read at every settle, so no world stores it. */
-const limitOf = (members) => { const m = members.find((x) => !x.left && Number.isInteger(x.hero.depthLimit)); return m ? m.hero.depthLimit : null; };
-const onPlan = (ground, members) => !!planOf(ground, (members || []).slice().sort((a, b) => (a.key < b.key ? -1 : 1)).map((m) => (m.frozen ? m.frozen.hero : m.hero) || {}));
-
-/**
- * THE ITEMS A FIGHT ON `ground` READS (lane/scale-early-grounds, 2026-11-23): the scale view (src/core/gear-stats.js scaleItems) only
- * when its world opens on a plan (planOf, the one rule the world itself opens by), the catalogue as written for every other fight.
- * `members`: input rows ({ key, hero }) or a start point's frozen peers ({ key, frozen: { hero } }), read in key order as the engine
- * reads them. The server freezes one stance an instance and overlays it on every member, so a standing world carries the same answer.
- * One door for every reader of a member's gear: the edge settle (accrue-hunt.js), the start point's frozen peers (hunt-settle.js) and
- * the browser's live view (live-engine.js). fightRows: the monster rows its swings read by the same plan (play-rows.js swingRows), which
- * a start point's frozen peers are priced against (hunt-settle.js frozenAt), never the catalogue's on a formula ground's scale.
- */
-export const fightItems = (items, ground, members) => (items && ground && onPlan(ground, members) ? scaleItems(items, ground) : items);
-export const fightRows = (ground, members) => (ground ? swingRows(ground.id, huntPlayOf(ground.id), onPlan(ground, members)) : null);
-
-/* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat the party leader's hero names (hunt-spawn.js heroSetup `hold`,
-   the server's hunt_parties.hold_seat) as that member's unit, or null (the tanks take turns; that seat is not in
-   the hunt). The SAME call on the server's settle and the browser's live view (a peer's `hero` carries `hold`). */
-function holdPick(ms) {
-  const lead = ms.find((x) => x.hero.lead === true);
-  const seat = lead && Number.isInteger(lead.hero.hold) ? lead.hero.hold : null;
-  const m = seat === null ? null : ms.find((x) => x.seat === seat && Number.isInteger(x.unitId));
-  return m ? m.unitId : null;
-}
 
 /* A member's hero, as world-state wants it, from the member's server state. */
 function heroOf(m) {
@@ -227,19 +190,21 @@ function die(m, f, out, share) {
   out.events.push(makeEvent('death', f.atMs, { monster: f.monster, xpLost }));
 }
 
-/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a
-   trigger, so two ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room
-   too), nor any end of a member the leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked), nor an end that is the hero's own (ENDS_ALONE: a full bag, a
-   death; lane/bag-full-party), except in a boss room (`room`: one fight). The cascade reaches each OTHER member standing in the world, or walking
-   in and arriving by `at` (it ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own
-   at this instant (`own`), once (the first trigger names the reason). The flagged member ends at its next boundary through END_ORDER. */
+/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a trigger, so two
+   ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room too), nor any end of a member the
+   leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked). A death or a full bag (ENDS_ALONE; lane/bag-full-party) asks the
+   leader's second line (hero.fallTogether, 1913-party-fall-together.sql); in a boss room every end is everyone's (one fight), on the Burning Tower and in
+   the Catacombs a knock-out stays the hero's own. It reaches each OTHER member standing in the world, or walking in and arriving by `at` (it ends on
+   arrival, before it joins), whose rule says All come home, that has not died and has no end of its own at this instant (`own`), once (the first trigger
+   names the reason). The flagged member ends at its next boundary through END_ORDER. */
 const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
-function cascadeFrom(m, why, members, own, at, room) {
-  if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;
+function cascadeFrom(m, why, members, own, at) {
+  if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true) return;
+  const rule = ENDS_ALONE.includes(why) ? 'fallTogether' : 'leaveTogether';
   for (const o of members) {
     if (o === m || o.left || o.hs.died || o.hs.partyEnd || (own && own.has(o))) continue;
     if (o.unitId === null && !(o.hs.nextSwingAtMs <= at)) continue;
-    if (o.hero && o.hero.leaveTogether === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';
+    if (o.hero && o.hero[rule] === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';
   }
 }
 
@@ -355,10 +320,13 @@ export function simulateHuntInstance(inst, ctx) {
      2027-04-24-boss-call-series.sql): no pool is drained or proposed here, so none can end a fight; the same for every member, never stored.
      THE SERIES IS THE SERVER'S: this span plays one fight, his kill ends it `boss_felled`, and the settle starts the next or ends the series. */
   if (call) for (const m of members) m.hs.staminaMs = null;
+  /* A GROUND WHOSE SUPPLIES ARE FREE (the world boss's room): read off the ground on every span, so no setting and no row can say it (action-rules.js FREE SUPPLIES). */
+  for (const m of members) m.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;
   if (room) {
     const ends = Math.min(...members.map((m) => Number(m.hs.huntFromMs) || 0)) + room.limitMs;
-    for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true }); }
+    for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true, fallTogether: true }); }
   }
+  if (tw) for (const m of members) m.hero = Object.assign({}, m.hero, { fallTogether: false });
   /* NO WORLD, NO PLACED HERO: a unit id names a unit of a world that is gone (a stored world of
      another field list restarts: world-state decodeStored), so every member re-enters the fresh one. */
   if (!world) for (const m of members) m.unitId = null;
@@ -437,7 +405,7 @@ export function simulateHuntInstance(inst, ctx) {
       const why = endReasonAt(m.hs, when(m));
       if (why && !CASCADE.includes(why)) ownNext.set(m, why);
     }
-    for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs, !!room);
+    for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs);
     for (const m of members) {
       if (m.left || !(stamped.has(m) || m.hs.partyEnd)) continue;
       if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key), stood);
@@ -455,7 +423,7 @@ export function simulateHuntInstance(inst, ctx) {
       const why = endReasonAt(m.hs, atMs);
       if (why && !CASCADE.includes(why)) own.set(m, why);
     }
-    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs, !!room);
+    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs);
     // (1) Each member at this boundary: the end checks, then a paid interval.
     const here = [];
     for (const m of members) {
@@ -570,7 +538,7 @@ export function simulateHuntInstance(inst, ctx) {
         const o = out.get(m.key);
         if (!m.hs.died) o.deaths += 1;
         die(m, f, o, deathShare);
-        cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs, !!room);
+        if (room) cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);   // elsewhere the boundary does, which knows whose bag this same swing filled
       }
       for (const [id, m] of byUnit) {
         const u = world.units.find((x) => x.id === id);

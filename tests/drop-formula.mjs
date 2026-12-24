@@ -166,7 +166,7 @@ const CASES = {
        necklace and the earrings, whose one is alone) has no Very Rare yet and is never drawn for one (DF-8). And every allowed pair has a
        seat that uses both: the base is that seat's kind */
     const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
-      : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : t.when && t.when.metric === 'last_move' ? ['tank'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+      : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger', 'skirmisher'] : t.when && t.when.metric === 'last_move' ? ['tank'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
     /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows next to nothing resists (0 of 866 at home, weapon types counted) */
     for (const [id, t] of Object.entries(T)) if (!users(t).includes(t.best.seat)) return id + ' is made for the ' + t.best.seat + ', who can never use it';
     for (const gid of Object.keys(M.D.DANGER_GROUNDS)) {
@@ -360,12 +360,12 @@ const CASES = {
       for (const m of ms) m.hero = { ...m.hero, risk: 'steady', danger: M.D.DANGER_GROUNDS.muster_barrows.refStep };
       const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('df5', 3, d, i), monsters: M.MONSTERS, ground, grid, hearthfind: HF };
       const edges = [T0, ...cuts, T0 + SPAN];
-      let w = null, next = T0, tr = roll ? { luckPm: { a: 0, b: 300 }, pity: {}, found: [], hours: { rare: 0.01, very_rare: 0.04 } } : null;
+      let w = null, next = T0, tr = roll ? { luckPm: { a: 0, b: 300 }, pity: {}, found: [], hours: { rare: 0.01, very_rare: 0.04 }, seen: { a: { n: 0, last: [] }, b: { n: 0, last: [] } } } : null;
       const events = [];
       for (let i = 1; i < edges.length; i++) {
         w = w ? M.worldstate.decode(JSON.parse(JSON.stringify(M.worldstate.encode(w)))) : null;
         /* the server's carry: pity read back from the window and written into the next (forget: a server that drops it) */
-        if (tr) tr = { ...tr, pity: forget ? {} : JSON.parse(JSON.stringify(tr.pity)) };
+        if (tr) tr = { ...tr, pity: forget ? {} : JSON.parse(JSON.stringify(tr.pity)), seen: JSON.parse(JSON.stringify(tr.seen)) };
         const r = M.cs.simulateHuntInstance({ world: w, nextSwingAtMs: next, members: ms }, { ...ctx, toMs: edges[i], ...(tr ? { traitDrops: tr } : {}) });
         w = r.world; next = r.nextSwingAtMs; events.push(...r.events);
         if (!w) break;
@@ -381,6 +381,10 @@ const CASES = {
     if (new Set(one.found.map((p) => p.key)).size < 2) return 'CONTROL: only one hero found anything';
     if (!one.rest.includes('"find:')) return 'CONTROL: no Hearthfind landed, so nothing drew on the kill\'s stream after the roll';
     const f = JSON.stringify(one.found);
+    /* the ground's round (trait-roll.js unseenOf) is the server's carry too: no hero's Rare is in the slot of its last one, a swing or a window later */
+    const rares = ['a', 'b'].map((k) => one.found.filter((p) => p.key === k && p.rarity === 'rare').map((p) => p.slot));
+    if (Math.max(...rares.map((r) => r.length)) < 4) return 'CONTROL: ' + JSON.stringify(rares) + ' Rares, too few to repeat';
+    if (rares.some((r) => r.some((x, i) => i > 0 && x === r[i - 1]))) return 'a Rare came in the slot of the hero\'s last one: ' + JSON.stringify(rares);
     if (JSON.stringify(tens.found) !== f) return 'the pieces moved with 10 s windows';
     if (JSON.stringify(odd.found) !== f) return 'the pieces moved with odd cuts';
     if (JSON.stringify(forgot.found) === f) return 'pity dropped at every window found the same pieces: the carry is never read';
@@ -604,8 +608,9 @@ const MUTANTS = [
     /* by its slot, not its ground: Early Start goes home the day Hobb's Fell opens */
     ['src/data/traits.js', "name: 'Early Start', slot: 'necklace'", "name: 'Early Start', slot: 'ring'"],
     /* the closed grounds' necklaces too, so the mutant still bites once they open */
-    ['src/data/traits.js', "key: 'mass_heal', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
-    ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"]] },
+    ['src/data/traits.js', "key: 'mass_heal', size: 'synergy', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'shielded', size: 'synergy7Late', source: 'hasks_ford'", "key: 'shielded', size: 'synergy7Late', source: 'catacomb_bone_wing'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */
@@ -625,7 +630,7 @@ const MUTANTS = [
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'with no mage a spell\'s Trait lands on the finder\'s plate', case: 'DF-4', edits: [['src/core/trait-roll.js', ' || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w)))', '']] },
   { name: 'Ram\'s Head back on a melee weapon', case: 'DF-4', edits: [['src/data/traits.js', "source: 'coppercap_warrens', seat: 'mage',", "source: 'coppercap_warrens', seat: 'melee_dps',"]] },
-  { name: 'a melee hero counts as one who can use a resisted element', case: 'DF-4', edits: [['src/core/trait-roll.js', "t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] :", "t.when.metric === 'target_resists' ? null :"]] },
+  { name: 'a melee hero counts as one who can use a resisted element', case: 'DF-4', edits: [['src/core/trait-roll.js', "t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger', 'skirmisher'] :", "t.when.metric === 'target_resists' ? null :"]] },
   { name: 'anyone counts as one who can Challenge', case: 'DF-4', edits: [['src/core/trait-roll.js', "t.when.metric === 'last_move' ? ['tank'] : null);", 'null);']] },
   { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(fitTraitOf(ids), worn, company, fit, ids), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
   { name: 'a caster\'s discipline left out of its kind', case: 'DF-4', edits: [['src/core/drop-rate.js', "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '') + ':' + (it.discipline || '');", "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '');"]] },
@@ -639,6 +644,7 @@ const MUTANTS = [
   { name: 'the base from any slot\'s pieces, off the ground\'s item Level', case: 'DF-4', edits: [['src/core/drop-rate.js', '    if (it.iL === gearLevel) (at[s] || (at[s] = new Set())).add(r.id);\n', '']] },
   { name: 'the piece forgets its step', case: 'DF-4', edits: [['src/core/trait-roll.js', 'traits, ground: ground.id, step, depth,', 'traits, ground: ground.id, step: 0, depth,']] },
   { name: 'the kill that made it is not named', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id))', 'ctx.traitDrops.rngOf(id), atMs, undefined, m.worn, company, whole, finds(id))']] },
+  { name: 'the round kept on the swing, not carried', case: 'DF-5', edits: [['src/core/trait-roll.js', 'seen: drops.seen || null,', 'seen: structuredClone(drops.seen || null),']] },
   { name: 'pity kept on the swing, not carried', case: 'DF-5', edits: [['src/core/trait-roll.js', 'pity: drops.pity || (drops.pity = {}),', 'pity: {},']] },
   { name: 'a server file hands the settle a roll', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', 'export const traitDrops = null;\nexport const SEED_DOMAIN =']] },
   { name: 'another module names the roller', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', "export const ROLLER = './trait-roll.js';\nexport const SEED_DOMAIN ="]] },
@@ -657,7 +663,7 @@ const MUTANTS = [
   { name: 'a Very Rare fitted to its first Trait alone', case: 'DF-4', edits: [['src/core/trait-roll.js', '  return ids.find((id) => usesAll(ids, traits[id].best.seat, traits)) || ids[0];', '  return ids[0];']] },
   { name: 'a pair no seat can use', case: 'DF-4', edits: [['src/data/gear-steps.js', "'damped_down+long_draw', ", '']] },
   { name: 'the roller rolls every rarity it has hours for', case: 'DF-6', edits: [['src/core/trait-roll.js', '  for (const rarity of tr.rolls) {', "  for (const rarity of ['very_rare', 'rare']) {"]] },
-  { name: 'the edge hands the roll its own rarities', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/hunt-settle.js', '  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)) };', "  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)), rolls: ['very_rare', 'rare'] };"]] },
+  { name: 'the edge hands the roll its own rarities', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/hunt-settle.js', ' found: [], start: JSON.parse(JSON.stringify(pity)) };', " found: [], start: JSON.parse(JSON.stringify(pity)), rolls: ['very_rare', 'rare'] };"]] },
   { name: 'a rarity that does not roll banks pity', case: 'DF-6', edits: [['src/core/trait-roll.js', '    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;', "    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;\n    if (rarity === 'rare' && pity.very_rare > 0) pity.very_rare += 1;"]] },
 ];
 

@@ -124,6 +124,11 @@ export const RULES = [
     good: [['en', 'Select {ground}, then Enter.'], ['en', 'View Talents and spend Talent Points.'], ['en', 'Press the Take button beside {label}.'], ['en', 'Press Take on a task.']] },
   /* owner, 2026-12-23: the ring's row said "Surge   6.7% of your spells, abilities and heals land half again as hard". The line was signed by a reader on
      2026-12-20, before labels and values were the rule, and no guard knew it stood where a number belongs. */
+  { id: 'hair-range', why: 'A range whose ends are 0.1% apart tells a player nothing. Show one number, rounded to one decimal (owner, 2026-12-23).',
+    instead: '1.6%. Keep a range only where the gap matters: 0.8–1.6%.',
+    hit: each(hairRange),
+    bad: [['en', '1.5–1.6%'], ['en', 'Healing on Hit 1.5% to 1.6%'], ['pt-BR', '1,5% a 1,6%'], ['pl-PL', '1,5–1,6%']],
+    good: [['en', '0.8–1.6%'], ['en', '80–100%'], ['en', '5–15'], ['en', '1–2 gp'], ['en', '1.6%'], ['pl-PL', '0,8–1,6%']] },
   { id: 'value-sentence', why: 'A number that runs on into a clause is a sentence in a value\'s place. A stat is a label and its value, one fact a row (CLAUDE.md §11).',
     instead: 'Chance per Ability   6.7%, then Damage, Healing and Shields   +50%.',
     hit: { en: (s) => !ENDS.test(s) && SHARE.test(s) && CLAUSE_WORD.en.test(s),
@@ -139,7 +144,7 @@ const SHARE = /^(?:\{\w*pct\}%?|\d[\d.,]*%) \p{L}/iu;
 /* the end of a whole sentence */
 const ENDS = /[.!?:…]['"”)]?$/;
 /* a word only a clause has: who it speaks to, what joins it, or its verb */
-const CLAUSE_WORD = Object.freeze({ en: any(['you', 'your', 'it', 'they', 'them', 'that', 'which', 'when', 'while', 'is', 'are', 'was', 'were', 'lands?', '(?<!Max(?:imum)? )hits?(?! taken)', 'costs?', 'deals?', 'heals?', 'gives?', 'adds?', 'takes?', 'comes?', 'goes?', 'keeps?', 'absorbs?', 'misse?s?']),
+const CLAUSE_WORD = Object.freeze({ en: any(['you', 'your', 'it', 'they', 'them', 'that', 'which', 'when', 'while', 'is', 'are', 'was', 'were', 'lands?', '(?<!Max(?:imum)? )hits?(?! taken)', '(?<!mana )costs?', 'deals?', 'heals?', 'gives?', 'adds?', 'takes?', 'comes?', 'goes?', 'keeps?', 'absorbs?', 'misse?s?']),
   'pt-BR': any(['você', 'seu', 'sua', 'seus', 'suas', 'que', 'quando', 'enquanto', 'é', 'são', 'acertam?', 'custam?', 'causam?', 'dão', 'dá']),
   'pl-PL': any(['twój', 'twoja', 'twoje', 'twoich', 'twojego', 'twojej', 'twoim', 'ciebie', 'że', 'któr\\p{L}+', 'gdy', 'jest', 'są', 'działa(?:ją)?', 'trafia(?:ją)?', 'kosztuj[eą]', 'zadaj[eą]', 'zostaje', 'wraca']) });
 
@@ -169,6 +174,12 @@ const CARD = /^(?:coach\.|talents\.guide_|hunt-tutorial\.js |the-path\.js |[\w-]
 const cardsOf = (/** @type {{ lang: string, id: string, text: string }[]} */ words) => new Set(words.filter((w) => w.lang === 'en' && CARD.test(w.id)).map((w) => '"' + w.text.slice(0, 70) + '"'));
 /* a label, heading or button: no full stop, no clause after one, at most seven words */
 function isLabel(s) { const t = s.trim(); return !/[.!?:]['"”)]?$/.test(t) && !/[.!?] /.test(t) && t.split(/\s+/).length <= 7; }
+/* two percentages with a decimal, no more than 0.1 apart, joined as a range; a percent sign may stand after the second alone */
+const RANGE = /(\d+(?:[.,]\d+)?) ?%? ?(?:[–-]|to|até|a|do) ?(\d+(?:[.,]\d+)?) ?%/gu;
+function hairRange(s) {
+  const n = (x) => Number(x.replace(',', '.'));
+  return [...s.matchAll(RANGE)].some(([, lo, hi]) => /[.,]/.test(lo + hi) && Math.abs(n(hi) - n(lo)) < 0.1001);
+}
 function each(f) { return Object.fromEntries(ALL.map((l) => [l, f])); }
 function has(words) { const re = any(words); return (/** @type {string} */ s) => re.test(s); }
 
@@ -180,13 +191,19 @@ export const APPROVED = Object.freeze(/** @type {[string, string][]} */ ([
   ['When Stamina or Supplies Run Out', 'question-heading'], ['When Supplies Run Out', 'question-heading'], ['When Stamina Runs Out', 'question-heading'],
   ['Consumed upon death', 'stiff'], ['consumed upon death', 'stiff'],
   ['Servers Online', 'machinery'], ['Servers Offline', 'machinery'], ['Servers Open', 'machinery'], ['Servers are not open yet', 'machinery'],
+  /* the owner's ask of 2026-12-24 is about the server itself: "if we plan on taking the server down at X Time it should be broadcasted" (2071-gm-notices.sql) */
+  ['Server Shutdown', 'machinery'], ['Server shutdown', 'machinery'], ['Server Online', 'machinery'], ['The server is back online', 'machinery'], ['taking the server down', 'machinery'],
   ['Your Heroes', 'your-heading'], ['Your Listings', 'your-heading'],
   ['Above Your Level', 'second-person'],   // the owner's own heading on the Hunts window and in the Depth Guide
+  ['Why did we die\\?', 'we-voice'], ['Dlaczego zginęliśmy\\?', 'we-voice'],   // the owner's own name for the button on the Hunt Report (Tyler, 2026-12-24)
   ['Your Party Awaits', 'your-heading'],   // the first Hunt Report's heading in the prototype the owner approved for the game (Tyler, 2026-12-22 16:21Z)
 ]));
 const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');
 const plain = (/** @type {string} */ s) => s.replace(APPROVED_RE, '');
 
+/* A planned shutdown's words in the other languages (their English is in APPROVED). */
+const SHUTDOWN = Object.fromEntries(['pt-BR', 'pl-PL'].flatMap((l) => ['gmtools.an_shutdown', 'gmtools.an_back', 'gmtools.an_back_ask', 'gmtools.an_backed', 'notices.shutdown', 'notices.online', '"Server shutdown in {left}."', '"Server shutdown moved. It starts in {left}."', '"Server shutdown canceled."', '"The server is back online."', '"Server shutdown announced."', '"Server shutdown moved."']
+  .map((id) => [l + ' ' + id, /** @type {[string, string]} */ (['machinery', 'the server itself is the subject: the owner asked that a planned shutdown be announced (Tyler, 2026-12-24)'])])));
 /* A line a rule hits that is right as it stands: "<lang> <id>": [rule, why]. A row that hits nothing any more is red. */
 /* "Gold Reserve" is the owner's own term (HEARTHRISE-LANGUAGE-GUIDE.md, 2026-12-22: Gold Reserve, not Gold to Keep; "An approved term a guard refuses is
    added there with its proof, never reworded into a sentence"). The guard that carries the guide reads the term out of every line (its APPROVED),
@@ -202,6 +219,7 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'pl-PL entry.offline': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
   'pl-PL entry.board_tip': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
   'pl-PL entry.servers': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  ...SHUTDOWN,
   'en factions.said_venn_join': ['we-voice', 'Venn speaks for the company: a character in the world, the narrative voice (CLAUDE.md §11)'],
   'en factions.said_holly_swap': ['we-voice', 'Holly speaks for her vigil: a character in the world'],
   'en factions.said_venn_swap': ['we-voice', 'Venn speaks for the company: a character in the world'],
@@ -214,8 +232,6 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en depth.ideal': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en crew.you': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: the banner over this account\'s seats and its row on a board'],
   'en crew.in_your_party': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: a friend in this party, not in another one'],
-  'en clan.invite_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
-  'en clan.removed_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert_many.one': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert_many.other': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
@@ -229,6 +245,12 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en character.c_healer_mana_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
   'en character.c_tank_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
   'en character.c_healer_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
+  'en character.c_self_hp_above': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero that wears it'],
+  'en character.c_self_hp_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero that wears it'],
+  'en character.c_self_mana_above': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero that wears it'],
+  'en character.c_self_mana_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero that wears it'],
+  'en character.c_attackers': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero that wears it'],
+  'en character.c_own_shield': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero that wears it'],
   'en shop.piece_yours': ['second-person', 'an ownership marker beside the player\'s own entry'],
   'en market.yours': ['second-person', 'an ownership marker beside the player\'s own entry'],
   'en town.you': ['second-person', 'an ownership marker beside the player\'s own entry'],

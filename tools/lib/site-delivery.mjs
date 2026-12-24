@@ -23,6 +23,10 @@
 // some of the game half's modules cut its chunks in pieces (the hunt engine as a third entry: 25 files to the town became 31).
 // So each runtime entry is bundled with an import of the game half first (RUNTIME_AFTER): every module of the game half is
 // reached by it too, the game half's chunks stay whole, and the import is the page's own instance, already run.
+// WHAT A MODULE IMPORTS FOR ITS EFFECT RUNS FIRST (Sentry 2026-12-24: "player-text: no row sinks.guide_drillmaster" on v0.3.43). A late
+// surface's words join by `import '…/late/sinks.js'`, a bare import. esbuild carries a bare import to the ENTRY that reaches it, not to the
+// chunk its importer lands in, so a chunk that reads a word while it loads ran before the chunk that adds it, and the words were blank for
+// the session. bundleGame writes that import back on the importer's own chunk (`needs`); tools/build-site.mjs SITE-16 holds the served site to it.
 //   moduleGraph    the static and dynamic imports of any set of served modules, read by esbuild's own parser (minified
 //                  or not, comments never count): tools/build-site.mjs SITE-10 walks it.
 //
@@ -58,7 +62,12 @@ export const AS_IS = Object.freeze({
    module). build-site SITE-11 holds this list to the source's `new URL('….js', import.meta.url)` loads, with RUNTIME_FILES. */
 export const RUNTIME_MODULES = Object.freeze({
   'src/app/iron/entry.js': 'src/app/iron/entry-door.js imports the new interface\'s first screens by URL beside the game half while the switch is on (?ui=iron)',
+  'src/app/hero-create.js': 'src/app/hero-create-door.js imports the creation step by URL the first time a player makes a hero (the town\'s boot path, 2026-12-24)',
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
+  'src/shell/notice-watch.js': 'src/shell/watch-doors.js imports the watch on the Game Master\'s notices by URL once the World is up',
+  'src/shell/notice-bar.js': 'src/shell/notice-watch.js imports the bar by URL when the first notice waits; the Announce page shares it',
+  'src/data/text/pt-BR/pack.js': 'src/data/gm-events.js names the Portuguese by URL, for game-master-events.js, read on the Events page\'s first Preview (src/app/in-language.js imports it by name)',
+  'src/data/text/pl-PL/pack.js': 'src/data/gm-events.js names the Polish by URL, for game-master-events.js, read on the Events page\'s first Preview (src/app/in-polish.js imports it by name)',
   'src/shell/windows/account.js': 'src/shell/windows/account-door.js imports Your account (data copy, Delete account) by URL on its first open (lane/privacy-deletion)',
   'src/shell/windows/talents/iron.js': 'src/shell/windows/talents.js imports the new interface\'s Talents window by URL on its first open while the switch is on',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Talents window of a phone by URL on its first open',
@@ -75,11 +84,13 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/depth-guide.js': 'src/shell/windows/hunts-depth.js imports the Depth Guide by URL the first time it opens under ?ui=iron',
   'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
   'src/shell/windows/recruit.js': 'src/shell/renderers.js imports Recruit Heroes by URL on the window\'s first open (?ui=iron)',
+  'src/shell/windows/all-heroes/index.js': 'src/shell/renderers.js imports All Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/cache.js': 'src/shell/renderers.js imports the Cache by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/report-parchment.js': 'src/shell/rare-square.js imports the parchment and the wax by URL when the first unopened Rare waits; the stage shares it',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
   'src/shell/windows/boss-call-pane.js': 'src/shell/windows/boss-door.js imports Call out by URL on the first ground whose boss can be called (lane/qa11-design)',
   'src/shell/windows/boss-hall-pane.js': 'src/shell/windows/boss-door.js imports the keyed hall by URL on the first ground that has one (lane/qa11-design)',
+  'src/shell/windows/boss-iron.js': 'src/shell/windows/boss-door.js imports the new interface\'s Call Out and Boss Hall by URL on the first ground with a boss while the switch is on',
   'src/shell/windows/plan-share.js': 'src/shell/windows/plan-share-door.js imports Share plan by URL on the window\'s first open (lane/qa12-fixes)',
   'src/shell/windows/hunts-iron.js': 'src/shell/windows/hunts.js imports the new interface\'s Hunts window by URL on its first open while the switch is on',
   'src/shell/widgets/iron-hud.js': 'src/shell/widgets/iron-door.js imports the new interface\'s HUD by URL before the game is mounted, only with ?ui=iron on',
@@ -125,6 +136,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/index.js imports the Titles tab by URL the first time it is shown (lane/sound-fit)',
   'src/shell/pictures-back.js': 'src/shell/watch-doors.js imports the pictures\' way back after a lost line by URL once an account is made (connection sweep 2026-12-23)',
   'src/shell/sound-watch.js': 'src/shell/watch-doors.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',
+  'src/shell/town-criers.js': 'src/shell/watch-doors.js imports the townspeople\'s tips and their words by URL once an account is made (2026-12-23)',
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
   'src/world/hunt-maps.js': 'src/world/hunt-door.js imports the hunting grounds\' maps by URL behind the town, or first when the hero is in a fight (lane/town-perf-1217)',
   'src/shell/windows/inventory/index.js': 'src/shell/renderers.js imports the Inventory by URL on the window\'s first open (the town\'s boot path, 2026-12-22)',
@@ -291,6 +303,16 @@ export function cssRules(text) {
   return rows;
 }
 
+/** An import for its effect alone: `import './x.js';`. */
+const BARE_RE = /(?:^|;)[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
+
+/** Whether `from` waits for `to` before it runs, by the static imports of `graph` (file -> files). Pure. */
+export function reaches(graph, from, to) {
+  const seen = new Set([from]);
+  for (const f of seen) for (const t of graph.get(f) || []) { if (t === to) return true; seen.add(t); }
+  return false;
+}
+
 /** The path from a site file's folder back to the site root ('' at the root, '../' a folder down). */
 const toRoot = (rel) => '../'.repeat(rel.split('/').length - 1);
 
@@ -305,6 +327,7 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
   const abs = (rel) => join(siteDir, ...rel.split('/'));
   const site = (p) => relative(siteDir, p).split(sep).join('/');
   const entries = [ENTRY, ...Object.keys(RUNTIME_MODULES)];
+  const needs = [];   // [module, what it imports for its effect alone], as the source has them
   const plugin = {
     name: 'hearthrise-site',
     setup(b) {
@@ -316,6 +339,7 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
       });
       b.onLoad({ filter: /\.js$/ }, (a) => {
         let text = read(site(a.path));
+        for (const m of text.matchAll(BARE_RE)) needs.push([site(a.path), posix.normalize(posix.join(posix.dirname(site(a.path)), m[1].split(/[?#]/)[0]))]);
         if (site(a.path) in RUNTIME_MODULES && !RUNTIME_BEFORE.includes(site(a.path))) {   // bundled after the game half (RUNTIME_AFTER): one line, ahead of its own imports
           const up = posix.relative(posix.dirname(site(a.path)), RUNTIME_AFTER);
           text = 'import ' + JSON.stringify(up.startsWith('.') ? up : './' + up) + ';\n' + text;
@@ -347,6 +371,17 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
     loads.set(out, o.imports.filter((x) => (x.kind === 'import-statement' || x.kind === 'dynamic-import') && !x.external).map((x) => x.path));
   }
   for (const f of files.keys()) if (!graph.has(f)) throw new Error('the bundle wrote ' + f + ' and its metafile does not name it');
+  /* each such import on its importer's own chunk, unless the chunk already waits for it. Everything that reaches a module reaches what it
+     imports, so the page was loading that chunk anyway, and no two chunks can come to wait for each other. */
+  for (const [from, to] of needs) {
+    const a = inputs.get(from), b = inputs.get(to);
+    if (!a || !b || a === b || reaches(graph, a, b)) continue;
+    if (reaches(graph, b, a)) throw new Error(from + ' needs ' + to + ' to run first, and ' + b + ' already waits for ' + a);
+    const spec = posix.relative(posix.dirname(a), b);
+    files.set(a, stampModule('import' + JSON.stringify(spec.startsWith('.') ? spec : './' + spec) + ';', version) + files.get(a));
+    graph.get(a).push(b);
+    loads.get(a).push(b);
+  }
   const signIn = new Set([ENTRY]);
   for (const f of signIn) for (const t of graph.get(f) || []) signIn.add(t);
   /* The game list is what the entry's literal import()s reach (the source's list, tests/module-preload.mjs MP-5). A chunk only a
@@ -354,7 +389,7 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
   const reached = new Set([ENTRY]);
   for (const f of reached) for (const t of loads.get(f) || []) reached.add(t);
   const game = Array.from(files.keys()).filter((f) => f.startsWith(CHUNKS) && reached.has(f) && !signIn.has(f)).sort();
-  return { files, entries, signIn: Array.from(signIn), game, inputs };
+  return { files, entries, signIn: Array.from(signIn), game, inputs, needs };
 }
 
 /** src/app/game-modules.js as the bundled site serves it: the chunks behind the sign-in screen. */

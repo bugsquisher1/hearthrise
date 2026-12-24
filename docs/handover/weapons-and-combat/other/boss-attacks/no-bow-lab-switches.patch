@@ -1,0 +1,119 @@
+diff -ru bossmerge/src/core/hunt/abilities.js jlab3/src/core/hunt/abilities.js
+--- bossmerge/src/core/hunt/abilities.js	2026-12-23 11:26:27.338495233 +0000
++++ jlab3/src/core/hunt/abilities.js	2026-12-23 11:46:18.336066452 +0000
+@@ -75,6 +75,8 @@
+ import { place, covers } from './shapes.js';
+ import { castsCovering } from './marks.js';
+ import { shootsItem } from '../../data/hunt-roles.js';
++import { LAB } from '../../data/foe-attacks.js';
++import { hiding } from './marks.js';
+ import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
+ import { sideOf, isAlly, isHero } from './sides.js';
+ import { healTaken } from './heal-cut.js';
+@@ -597,7 +599,7 @@
+        through it, a ring round the hero), in id order, up to its maxHits. */
+     case 'area': case 'line': case 'ring': {
+       const s = place(areaSpec(row), u, t);
+-      const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
++      const hit = [...engaged(inst, u), ...(LAB.area ? inst.world.units.filter((o) => hiding(o) && Number.isInteger(o.target) && !engaged(inst, u).includes(o)) : [])].filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
+       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
+       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
+       hitTag.area = reached.length;
+diff -ru bossmerge/src/core/hunt/damage.js jlab3/src/core/hunt/damage.js
+--- bossmerge/src/core/hunt/damage.js	2026-12-23 05:30:40.245114782 +0000
++++ jlab3/src/core/hunt/damage.js	2026-12-23 11:46:18.336462015 +0000
+@@ -27,6 +27,7 @@
+ // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
+ // ============================================================
+ 
++import { LAB } from '../../data/foe-attacks.js';
+ import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
+ import { atTier, levelAtTier } from './dial.js';
+ import { HUNT_TUNING } from '../../data/hunt-tuning.js';
+@@ -258,7 +259,9 @@
+   if (!target || !target.alive || inst.fell) return { dmg: 0, absorbed: 0, killed: false };
+   /* A HIDING MONSTER can't be hit (marks.js hiding; src/data/foe-attacks.js `hides`): a blow at it is a miss that says so, a tick nothing.
+      Draws nothing. */
+-  if (hiding(target)) {
++  if (hiding(target) && LAB.area && ability && Number.isInteger(ability.area)) {
++    ability = Object.assign({}, ability, { mult: Math.max(1, Math.floor(((Number.isInteger(ability.mult) ? ability.mult : 1000) * LAB.area) / 1000)) });
++  } else if (hiding(target)) {
+     if (!(ability && ability.dot)) sc.emit(makeEvent('miss', sc.atMs, { u: source ? source.id : null, t: target.id, hidden: true }));
+     return { dmg: 0, absorbed: 0, killed: false };
+   }
+diff -ru bossmerge/src/core/hunt/foe-attacks.js jlab3/src/core/hunt/foe-attacks.js
+--- bossmerge/src/core/hunt/foe-attacks.js	2026-12-23 09:20:17.278892917 +0000
++++ jlab3/src/core/hunt/foe-attacks.js	2026-12-23 11:46:18.613779410 +0000
+@@ -24,7 +24,7 @@
+ // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
+ // ============================================================
+ 
+-import { ATTACKS } from '../../data/foe-attacks.js';
++import { ATTACKS, LAB } from '../../data/foe-attacks.js';
+ import { ABILITIES } from '../../data/abilities.js';
+ import { HUNT_ROLES } from '../../data/hunt-roles.js';
+ import { STATUSES } from '../../data/statuses.js';
+@@ -62,7 +62,8 @@
+ export const placed = (inst, u, sp, t) => ({ counter: sp.counter, ...(sp.hides ? { hide: true } : {}), ...(sp.shape === 'strike' && sp.aim !== 'back' ? { t: aimedAt(inst, u, sp, t).id } : {}) });
+ 
+ /** May caster `u` start attack `sp` now? (its wait is monster-spells.js's) */
+-export const ready = (u, sp) => !(sp.belowPm > 0) || u.hp * 1000 < u.maxHp * sp.belowPm;
++export const ready = (u, sp, inst) => (!(sp.belowPm > 0) || u.hp * 1000 < u.maxHp * sp.belowPm)
++  && !(LAB.alone && sp.hides && sp.turns && inst && !inst.world.units.some((m) => m !== u && isMonster(m) && m.alive && Number.isInteger(m.target)));
+ 
+ /** Caster `u` starts a `turns` attack: no other monster of the fight starts one for ATTACKS.gateMs. */
+ export function takeTurn(inst, u) {
+@@ -78,6 +79,7 @@
+   const t = unitById(inst, sp.aim === 'back' ? u.target : u.cast.t);
+   const aimed = t && t.alive && isEnemy(u, t) ? t : null;
+   if (sp.aim !== 'back') return aimed;
++  if (LAB.hold && u.holdMs > 0 && aimed && isTank(aimed)) return aimed;
+   const back = inst.world.units.filter((h) => h.alive && isEnemy(u, h) && !isTank(h)).sort((a, b) => a.id - b.id);
+   return back.length ? back[sc.rng.int(0, back.length - 1)] : aimed;
+ }
+diff -ru bossmerge/src/core/hunt/monster-spells.js jlab3/src/core/hunt/monster-spells.js
+--- bossmerge/src/core/hunt/monster-spells.js	2026-12-23 08:51:49.285943718 +0000
++++ jlab3/src/core/hunt/monster-spells.js	2026-12-23 11:46:18.614822193 +0000
+@@ -51,6 +51,7 @@
+ // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
+ // ============================================================
+ 
++import { LAB } from '../../data/foe-attacks.js';
+ import { atTier } from './dial.js';
+ import { HUNT_ROLES } from '../../data/hunt-roles.js';
+ import { spellOn, castsOf, specOf, spellHit, marked, mends, hasCounter, SHIELD_BRACE, firstCastSteps, mendCapOf } from '../../data/monster-spells.js';
+@@ -162,10 +163,10 @@
+    MEND's is its packmate's tile, and the packmate rides on the cast as `t` (the persisted json: the world's shape does not move;
+    it marks nothing, marks.js castShape). Answers whether it started. */
+ function begin(inst, sc, u, id, sp) {
+-  if (!Number.isInteger(u.target) || !atRest(u) || (hasCounter(sp) && !ready(u, sp))) return false;
++  if (!Number.isInteger(u.target) || !atRest(u) || (hasCounter(sp) && !ready(u, sp, inst))) return false;
+   const t = castTarget(inst, u, sp);
+   if (!t) return false;
+-  const ms = slowedWindup(u, sp.windupMs, inst);
++  const ms = slowedWindup(u, LAB.heldPm && sp.hides && u.holdMs > 0 ? Math.round((sp.windupMs * LAB.heldPm) / 100000) * 100 : sp.windupMs, inst);
+   /* (a mend, and an attack's strike or self, is no shape on the ground: its record is its target's tile) */
+   const s = SHAPE_KINDS[sp.shape] ? place(specOf(sp), u, t) : { kind: sp.shape, ox: t.x, oy: t.y, dx: 0, dy: 0, r: 0, len: 0 };
+   u.cast = { s: id, ms, left: ms, kind: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp) ? placed(inst, u, sp, t) : {}) };
+diff -ru bossmerge/src/data/foe-attacks.js jlab3/src/data/foe-attacks.js
+--- bossmerge/src/data/foe-attacks.js	2026-12-23 07:23:08.023585291 +0000
++++ jlab3/src/data/foe-attacks.js	2026-12-23 11:46:18.352079443 +0000
+@@ -32,7 +32,8 @@
+ /** gateMs: the least time between two `turns` attacks in one fight, whoever starts them. LEVER. */
+ export const ATTACKS = Object.freeze({ gateMs: 12000 });
+ 
+-const row = (o) => Object.freeze({ element: null, ...o });
++export const LAB = JSON.parse(globalThis.process?.env?.LAB || '{}');
++const row = (o) => Object.freeze({ element: null, ...o, ...((LAB.row || {})[o.n] || {}) });
+ 
+ /* THE SPELL ROWS (joined to MONSTER_SPELLS by id). */
+ export const FOE_ATTACK_SPELLS = Object.freeze({
+@@ -69,7 +70,7 @@
+ /** Is `id` one of these attacks (a spell row with a Counter)? */
+ export const isAttack = (id) => typeof id === 'string' && own(FOE_ATTACK_SPELLS, id);
+ /** The attacks of monster `kind`, in order ([] for one with none). */
+-export const attacksOf = (kind) => (typeof kind === 'string' && own(FOE_ATTACKS, kind) ? FOE_ATTACKS[kind] : NONE);
++export const attacksOf = (kind) => (typeof kind === 'string' && own(FOE_ATTACKS, kind) ? FOE_ATTACKS[kind].filter((a) => !(LAB.off || []).includes(a.id)) : NONE);
+ 
+ /** Every problem with the two tables against the roster, the abilities and the statuses, as strings (the spell rows' own shape is
+     monster-spells.js validateSpell's). Empty = valid. */

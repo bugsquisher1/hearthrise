@@ -49,6 +49,8 @@ Znacznik Znaczniki Znaczników;Znak Znaki Znaków;Zwornik Zworniki Zworników;Ż
 /* Adjectives that stand after their noun and follow it. */
 const TRAIL = new Set(['Bojowy', 'Dębowa', 'Hartownicze', 'Jadowy', 'Karkowa', 'Księżycowa', 'Kuty', 'Okuta', 'Piknikowy', 'Podporowy', 'Przewozowy', 'Runiczna', 'Utkany', 'Wapienna', 'Ćwiczebna', 'Ćwiczebne', 'Ćwiczebny', 'Śluzowy',
   'Żołądkowy']);
+/* A boss's adds beside their count (windows/boss-iron.js): people are counted in the genitive from two on. */
+const FOES = { 'Szczur Ściekowy': ['Szczury Ściekowe', 'Szczurów Ściekowych'], 'Goblin Kopacz': ['Gobliny Kopacze', 'Goblinów Kopaczy'], 'Strażnik Grobów': ['Strażników Grobów', 'Strażników Grobów'] };
 /* Counted as living things: the accusative is the genitive ("Homara"). */
 const LIVING = { Homar: 'Homara', Pstrąg: 'Pstrąga', Rekin: 'Rekina', Miecznik: 'Miecznika', Sandacz: 'Sandacza', Mroźnopłetw: 'Mroźnopłetwa', Złotoskrzelik: 'Złotoskrzelika' };
 /* The few singular nouns ending in -a are the ones a verb changes; a plural or a masculine stands as it is. */
@@ -68,10 +70,11 @@ export const counts = (name) => nounAt(String(name).split(' ')) >= 0;
 
 /** The item's name beside a count of `n`; no number reads as a plain plural. Pure. */
 export function manyName(name, n) {
-  const words = String(name).split(' '), at = nounAt(words);
-  if (at < 0) return name;
+  const words = String(name).split(' '), at = nounAt(words), foe = own(FOES, name);
+  if (at < 0 && !foe) return name;
   const form = typeof n === 'number' ? formFor(Math.abs(n)) : 1;
   if (form === 0) return name;
+  if (foe) return FOES[name][form - 1];
   const adj = form === 1 ? fewAdj : manyAdj;
   return words.map((w, i) => (i === at ? NOUNS[w][form - 1] : i < at || (i === at + 1 && TRAIL.has(w)) ? adj(w) : w)).join(' ');
 }

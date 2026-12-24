@@ -125,7 +125,7 @@ const MUTANTS = [
   ['FC-READ the Clan\'s fields stand on white', 'src/styles/windows.css', '.hcl-field { flex: 1;', '.hcl-field { background: white !important; flex: 1;'],
   ['FC-READ the friend link is faint', 'src/styles/windows.css', '.hf-link { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; color: var(--ink-2);', '.hf-link { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; color: var(--line-soft);'],
   ['FC-READ a placeholder reads as its ground', 'src/styles/shell.css', ':where(input, textarea)::placeholder { color: var(--ink-3); }', ':where(input, textarea)::placeholder { color: var(--bg-2); }'],
-  ['FC-ALL a field nobody opened keeps no ink', 'src/styles/windows.css', '.gm-field { flex: 1 1 8em;', '.gm-field { color: var(--bg-1) !important; flex: 1 1 8em;'],
+  ['FC-ALL a field nobody opened keeps no ink', 'src/styles/game-master.css', '.gm-field { flex: 1 1 8em;', '.gm-field { color: var(--bg-1) !important; flex: 1 1 8em;'],
 ];
 const G = { guard: 'tests/field-contrast.mjs', green: 'every field in the game reads at ' + AA + ' to 1', checks, mutants: MUTANTS, companion: {}, judges: {} };
 process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

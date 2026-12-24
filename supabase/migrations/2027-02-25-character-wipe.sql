@@ -89,6 +89,8 @@ declare
     /* a Join or an Invite pressed from a hunt, waiting for its heroes to come home (1268-leave-then.sql): keys on player_state, a wiped
        hero's plan goes with its hunts */
     'hunt_leave_plans',
+    /* what was told in Discord of the heroes the wipe clears, and the records it was told against (2241-discord-feed.sql) */
+    'hr_bot_feed', 'hr_bot_level', 'hr_bot_record',
     'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instance_faults', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */
@@ -150,7 +152,7 @@ declare
        earned by heroes the wipe clears; a wiped account lights its flame again from Level 1 and its heroes start with no Temper or pity */
     'company_flame', 'hero_temper', 'hero_worn_imbue', 'hero_pity',
     /* the account's Trait and Signature pieces (1071-trait-pieces.sql): found by heroes the wipe clears; a wiped account starts with none */
-    'trait_pieces',
+    'trait_pieces', 'rare_rounds',
     /* who may be given each Rare and the gives made (1267-piece-give.sql): of pieces the wipe clears; both key on trait_pieces' rows or
        their finders, so they go in the same TRUNCATE */
     'trait_piece_seats', 'trait_piece_gifts',
@@ -159,7 +161,7 @@ declare
     'trait_rerolls', 'party_guides', 'party_guide_shares', 'hunt_guides',
     /* a paid cache opening's finds not picked yet, and the caches each account opened a day (1438-ground-caches.sql): of heroes the wipe
        clears; a wiped account starts with none open and its day's cap whole */
-    'cache_offers', 'cache_days',
+    'cache_offers', 'cache_days', 'cache_steered',
     /* a piece on the Weighhouse and its receipts (1271-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
        TRUNCATE (unlike a stack's, a piece listing is never the only copy: the piece is its row, held in place); the receipts name both
        accounts of a sale of a piece the wipe clears */
@@ -189,7 +191,9 @@ declare
     'hero_weapon_glows', 'hero_weapon_glow_pick',
     /* the town mounts an account bought and the one each hero rides (1569-mounts.sql): paid with gold the wipe also clears */
     'account_mounts', 'hero_mount_pick',
-    'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions', 'town_seen', 'town_snapshot', 'world_finds'];
+    'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions', 'town_seen', 'town_snapshot', 'world_finds',
+    /* what a Game Master gave back (2073-gm-return.sql), which reads as rows of the journal cleared here, and the rounds of Find the Game Master (2075-gm-find.sql) */
+    'hr_gm_returns', 'hr_gm_finds', 'hr_gm_finders'];
   -- hr_account_deletions is lane/c-account-delete's, if it lands first: a waiting deletion belongs to the account, which stays.
   c_keep constant text[] := array[
     'beta_invites', 'beta_signup_log', 'bug_reports', 'chat_blocks', 'friend_links', 'friend_requests', 'profiles', 'hr_access_allowlist',
@@ -208,13 +212,23 @@ declare
     'friend_marks',
     /* who may whisper to an account and who may invite it (1682-contact-picks.sql): a player's social choice, as its blocks are, never progress */
     'account_contact',
+    /* the Discord account a player linked, its one-time code and the server roles still to be taken off (2240, 2242-discord-link.sql): the account's, not progress */
+    'hr_discord_link', 'hr_discord_code', 'hr_discord_strip',
+    /* the Discord bot's key, its switch and its list of bosses (2240, 2241-discord-feed.sql): config naming nobody */
+    'hr_bot_key', 'hr_bot_feed_state', 'hr_bot_boss',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a
        character wipe keeps them (a refund is a decision of its own, never a side effect of a wipe) */
     'account_crowns', 'crowns_journal', 'account_looks',
     /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */
-    'hr_hearth_fire', 'hr_hearthrise_lit'];
+    'hr_hearth_fire', 'hr_hearthrise_lit',
+    /* the events a Game Master made (2060-gm-events.sql): no account id, and never deleted */
+    'hr_gm_events',
+    /* the Game Master's lock, its open sign-ins and its notices (2070-gm-lock.sql, 2071-gm-notices.sql): the owner's, never progress */
+    'hr_gm_lock', 'hr_gm_unlocks', 'hr_gm_notices', 'hr_gm_notice_posts',
+    /* the Claude API's call log (2180-claude-spend.sql) and the bug report summaries (2181-bug-digest.sql): the team's, as bug_reports is */
+    'hr_ai_calls', 'hr_bug_digests', 'hr_bug_groups', 'hr_bug_sorted'];
   c_market constant text[] := array['market_listings', 'market_sales', 'market_item_daily'];
   c_no_player constant text[] := array[
     /* where each account id lives (1322-account-privacy.sql): table and column names, no person */
@@ -246,6 +260,10 @@ declare
     'hr_scaled_hunt_rule', 'hr_scaled_grounds', 'hr_scaled_kill_bounds',
     /* the live events' catalogues (2027-03-22-live-events-catalogue.generated.sql): the types and the schedule */
     'hr_live_event_types', 'hr_live_events',
+    /* the Claude API's prices and caps (2180-claude-spend.sql): no account id */
+    'hr_ai_models', 'hr_ai_features', 'hr_ai_budget',
+    /* the Game Master tools' catalogues (2070-gm-lock.sql, 2072-gm-record.sql, 2074-gm-switches.sql) */
+    'hr_gm_risky_verbs', 'hr_gm_powers', 'hr_gm_switch_list',
     /* combat training's catalogues (2027-04-16-combat-training-hunt-sessions-catalogue.generated.sql): the rules and the grounds */
     'hr_training_rules', 'hr_training_grounds',
     /* the training items' catalogue (2027-04-23-training-gear-hunt-sessions-catalogue.generated.sql): skill, hours, bound, price */
@@ -285,16 +303,16 @@ declare
     /* carry-over's tier rule, slots and each home ground's parts (1143-carry-over-catalogue.generated.sql) */
     'hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts',
     /* the rank a carried Trait takes from Item Level (1378-carry-ranks-carry-over-catalogue.generated.sql) */
-    'hr_carry_ranks',
+    'hr_carry_ranks', 'hr_carry_tops',
     /* the Signatures that drop, their homes and bases (1156-signature-drops-catalogue.generated.sql), and the Hearth Chest's by lock
        (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
     'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules',
     /* Keep going's ends and floor, and the road the Hunts list recommends from (1185-keep-going-catalogue.generated.sql) */
-    'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds',
+    'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds', 'hr_talent_health',
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */
     'hr_role_weights',
-    /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql) */
-    'hr_reroll_terms', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms',
+    /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql, 2030-flat-rerolls-group-sinks-catalogue.generated.sql) */
+    'hr_reroll_terms', 'hr_reroll_rules', 'hr_reroll_prices', 'hr_reroll_only', 'hr_guides', 'hr_guide_terms',
     /* each ground's sealed cache, what it may offer, its Traits, the open plans and the terms (1437-ground-caches-catalogue.generated.sql) */
     'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans', 'hr_cache_terms'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';

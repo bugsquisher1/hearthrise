@@ -65,7 +65,8 @@ const REROLL_WORDS = Object.freeze({
   not_open: 'Trait rerolls aren\'t open yet.',
   hunt_open: 'Traits can\'t be rerolled during a hunt.',
   signature: 'Signature pieces keep their own Trait.',
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  no_trait: 'There\'s no Trait to reroll.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   piece_worn: 'Another hero is wearing this. Take it off first.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
@@ -277,6 +278,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_due: 'Not done yet',
   }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
+  key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
   bank_move_many: Object.freeze({
     hunt_open: 'Storage is in town, so nothing moved.',
@@ -293,6 +295,18 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   item_give: Object.freeze({
     hunt_open: 'Both heroes must be in town, so nothing moved.',
     bag_full: 'The other hero\'s bag is full, so nothing moved.',
+  }),
+  /* Several stacks at once, all or none (1991-item-give-many.sql). */
+  item_give_many: Object.freeze({
+    hunt_open: 'Both heroes must be in town, so nothing moved.',
+    bag_full: 'The other hero\'s bag is full, so nothing moved.',
+    item_locked: 'A locked item blocked the move. Nothing moved.',
+    too_many_items: 'Too many stacks selected',
+  }),
+  /* Bought back from the Shop at the price it paid (1992-store-buyback.sql). */
+  store_buyback: Object.freeze({
+    hunt_open: 'Items can\'t be bought back during a hunt.',
+    bag_full: 'Inventory Full',
   }),
   /* The First target on one ground (2027-04-22-target-kind.sql hr_hunt_target_kind_set). */
   hunt_target_kind_set: Object.freeze({
@@ -463,6 +477,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
 });
 
 export const REFUSAL_WORDS = Object.freeze({
+  buyback_gone: 'This sale can no longer be bought back.',
   /* The factions (2027-04-22-faction-standing.sql, 2027-04-23-faction-section.sql). The ones with the server's numbers are
      src/shell/faction-words.js's. feature_off is every switched-off feature's line (the training items' too), written once. */
   feature_off: 'Not open yet',
@@ -473,6 +488,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
+  piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
   sell_day_cap: 'Daily Shop sales limit reached',
   store_budget: 'Daily limit on town goods reached',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
@@ -495,7 +511,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_parts: 'Not enough parts',
   carry_day_cap: 'Daily carry-over limit reached',
   /* The Trait reroll and the party guide (1368, 1369), for a reader with no verb to go by */
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
   reroll_day_cap: 'Daily reroll limit reached',
@@ -541,6 +557,24 @@ export const REFUSAL_WORDS = Object.freeze({
   not_member: 'No side yet',
   /* The Game Master's wall and his tools (2027-03-13-gm-tools.sql). */
   gm_walled: 'Not with a Game Master\'s account',
+  gm_locked: 'Game Master tools are locked',
+  gm_off: 'Game Master tools are off',
+  gm_code: 'Needs a new two-step code',
+  gm_device: 'This authenticator is not approved in the Supabase dashboard',
+  gm_code_wrong: 'Wrong code',
+  /* the Events page (2060-gm-events.sql) and Bug Reports (2181-bug-digest.sql); each page adds its own numbers */
+  event_off: 'This bonus is turned off for players',
+  event_start_past: 'Start time has passed',
+  event_start_far: 'Start date too far ahead',
+  event_too_short: 'Event too short',
+  event_too_long: 'Event too long',
+  event_clash: 'Overlaps another event',
+  words_short: 'Text too short',
+  words_long: 'Text too long',
+  blocked_words: 'Contains a blocked word',
+  off: 'Feature currently disabled',
+  digest_running: 'Summary in progress',
+  digest_nothing_new: 'No new reports',
   muted: 'Muted by the Game Master',
   needs_reason: 'Write a reason first',
   nothing_to_stop: 'Nothing to stop',
@@ -794,6 +828,9 @@ export const REFUSAL_WORDS = Object.freeze({
   party_leader: 'The party leader must start the hunt',
   /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
   bold_own: 'Each player must join a Bold hunt themselves',
+  /* 1912-party-told-before-bold.sql: a friend's running hunt plays another Risk than the page showed; a Start on Bold that is still telling the party. */
+  risk_changed: 'The Risk changed. Check it again.',
+  party_told: 'Party notified. Press again to enter.',
   nothing_to_carry_on: 'Every hero is busy. There is no hunt to continue.',
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */
@@ -981,7 +1018,7 @@ export const REFUSAL_WORDS = Object.freeze({
   too_many_links: 'Max 3 item links per message',
   bad_link: 'Invalid item link',
   no_player: 'No player by that name',
-  self: 'Same player',
+  self: 'This is your own hero.',
   unavailable: 'Player unavailable',
   /* 1682-contact-picks.sql: the player's own Whispers From and Invitations From shut the sender out. Never which of the two picks it is. */
   whispers_closed: 'This player is not accepting your whispers.',

@@ -12,8 +12,9 @@
 // damage for a Mage, a ranged move for a Ranger, one of a key already worn at that rank for nobody (src/data/traits.js: one key never stacks).
 //   heroFacts(cs)                     the hero as this file reads one, or null while the server has not said
 //   slotFor(item, hero)               the slot it goes in: an empty one of a pair first, then the one with the lower Item Level
+//   ringsOf(item, hero)               a third ring: [{ slot, worn }], each ring it could replace, the one slotFor picks first; [] with a finger free
 //   changesOf(item, hero, slot)       [{ key, delta, main }], the role's own numbers first
-//   verdictFor(item, hero)            one row          verdictsFor(item, heroes)   every row, `best` picked
+//   verdictFor(item, hero, at)        one row, in slot `at` or slotFor's          verdictsFor(item, heroes)   every row, `best` picked
 //   rowsFor(x, heroes, worn)          the same over the account's own sessions     bestHero(x, heroes, viewed)   the one it is Recommended for, or null
 // ONE ANSWER EVERYWHERE (review 2026-12-23 H76): Item Details, the Hunt Report, Storage's Equip Rare and the Market all read these rows.
 // `item`: { id, il, traits: [{ id, rank }], signature, piece (a Rare's own id, or null), worn: { hero slot, equip slot } | null }: itemOf makes one.
@@ -22,7 +23,7 @@
 import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
-import { ABILITIES, disciplineAbilities, pairedWith } from '../data/abilities.js';
+import { ABILITIES, disciplineAbilities, isMove, pairedWith } from '../data/abilities.js';
 import { shootsItem, shotArmOf, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
 import { armorSetBonus } from '../core/combat.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
@@ -83,6 +84,15 @@ export function slotFor(item, hero) {
   return all.find((k) => !hero.eq[k]) || all.slice().sort((a, b) => wornIn(hero, a).il - wornIn(hero, b).il)[0] || null;
 }
 
+/** The pieces of a full pair `item` could take the place of, for the player to pick from (a third ring went over the one just put on, played
+    2026-12-24: the one with the lower Item Level). Never a copy of itself, and two of one kind are one choice. */
+export function ringsOf(item, hero) {
+  const all = slotsOf(item.id), first = slotFor(item, hero);
+  if (all.length < 2 || item.worn || !all.every((k) => hero.eq[k])) return [];
+  const list = [first].concat(all.filter((k) => k !== first)).map((slot) => ({ slot, worn: wornIn(hero, slot) })), plain = (x) => (x.worn.piece ? null : x.worn.id);
+  return list.filter((x, i) => plain(x) === null || ((item.piece || plain(x) !== item.id) && list.findIndex((y) => plain(y) === plain(x)) === i));
+}
+
 /* the worn set once `item` is on in `slot`, two hands and all (bag-model.js equipOps) */
 function setAfter(item, hero, slot) {
   const ops = equipOps(slot, item.id, hero.eq), eq = Object.assign({}, hero.eq);
@@ -123,15 +133,16 @@ const seatOf = (tr) => (tr.signature ? ((SIGNATURES[tr.signature] || {}).best ||
 function plays(s, eq) {
   if (!s) return false;
   const has = disciplineAbilities(disciplineOf(wornRoleKey(eq, ITEMS))).map((id) => ABILITIES[id]);
-  const move = (id) => !id || has.some((a) => a.id === id);
+  /* a rule that names an ability is the weapon's own in that place too (data/abilities.js isMove); an `itself` rule is that ability alone */
+  const move = (id, itself) => !id || has.some((a) => (itself ? a.id === id : isMove(a.id, id)));
   const runes = (family, of) => has.filter((a) => a.rune && (ITEMS[a.rune] || {}).family === family && (of === 'heal' ? a.lane === 'heal' : of === 'shell' ? a.shieldPm > 0 : true));
   const rune = (family, of) => !family || runes(family, of).length > 0;
   /* a rule that starts from one element and pays in another (Stoker's Ring) needs both on one bar: a Bow's Flame Volley and Rime Volley are a pair, so it holds one */
   const both = (r) => !r.family || !s.family || r.family === s.family || runes(r.family, r.on).some((a) => runes(s.family).some((b) => pairedWith(a.id) !== b.id));
-  const aims = s.reacts.filter((r) => r.move), saves = s.saves || {}, raise = s.raise || {};
+  const named = s.reacts.filter((r) => r.of), aims = s.reacts.filter((r) => r.move), saves = s.saves || {}, raise = s.raise || {};
   /* "when a shield you cast breaks" names no ability: any shield cast will do, and `move` is only the picture it is drawn with (Grave Guard's Mail) */
-  const starts = s.reacts.some((r) => r.on === 'shield_break' && !r.of) ? has.some((a) => a.shieldPm > 0) : move(s.move);
-  return starts && s.reacts.every((r) => move(r.of) && rune(r.family, r.on) && both(r)) && (!aims.length || aims.some((r) => move(r.move)))
+  const starts = s.reacts.some((r) => r.on === 'shield_break' && !r.of) ? has.some((a) => a.shieldPm > 0) : named.length ? named.some((r) => move(r.of, r.itself)) : move(s.move);
+  return starts && s.reacts.every((r) => rune(r.family, r.on) && both(r)) && (!aims.length || aims.some((r) => move(r.move)))
     && rune(s.family, s.reacts.some((r) => r.on === 'heal') ? 'heal' : raise.of) && move(saves.of) && (!saves.ammo || has.some((a) => a.disciplines.includes('ranged') && !a.universal))
     && (!s.costs || s.costs.of !== 'spell' || has.some((a) => a.rune));
 }
@@ -172,8 +183,8 @@ export function unmetOf(id, hero) {
     ground's fight reads any more (gear check 2026-12-23: Iron Arrows over Mithril read as an Upgrade and hit 2.8% softer). None loaded, or the free rung: 0. */
 export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0);
 
-export function verdictFor(item, hero) {
-  const slot = slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
+export function verdictFor(item, hero, at = null) {
+  const slot = at || slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
   const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
   if (item.worn && item.worn.hero === hero.slot) { row.verdict = 'worn'; return row; }
   row.need = unmetOf(item.id, hero);

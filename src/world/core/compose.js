@@ -42,7 +42,6 @@ import { vertexGrid, tileKey } from './wang.js';
 import { OUTFITS } from '../../data/hunt-outfits.js';
 import { lookDyeKey } from '../../data/outfits.js';
 import { markShapes } from './mark-shapes.js';
-import { chainPixels, sweepPixels } from './reap-marks.js';
 import { atmosDraws } from './hunt-atmos.js';
 import { IMPACT_CHIPS, AIM_MARK } from '../../data/hunt-vfx.js';
 import { toneAt, varietyIndex } from './ground-variety.js';
@@ -555,10 +554,11 @@ export function composeFrame(map, book, state, view, tables, T) {
     return { cx, foot, top: foot - (s.height || 20) - (s.class === 'flier' ? s.hover || 0 : 0) };
   };
   /* PROPS come from state, not the map row (a home's furniture follows the rooms
-     you own): { id, x, y, ref, plate:{text,kind} }, placed exactly like objects. A plate's `text` is its name line and
+     you own): { id, x, y, ref, plate:{text,kind}, anim?, alpha? }, placed exactly like objects
+     (one with an `anim` plays it on the state's clock, as a unit's: the season's tree, src/world/town-season.js). A plate's `text` is its name line and
      its `title` (a hero's worn title, or none) the line under it (core/plates.js). */
   for (const o of state.props || []) {
-    const d = place(o.id, o.x, o.y, { ref: o.ref });
+    const d = place(o.id, o.x, o.y, o.anim ? { ref: o.ref, alpha: o.alpha, anim: o.anim, dir: 's', i: clipFrame(book, o.id, o.anim, 's', state.t || 0) } : { ref: o.ref });
     if (o.plate) { const hd = head(d); plates.push({ text: o.plate.text, kind: o.plate.kind, x: hd.cx, y: hd.top, alpha: 1, id: o.id, ref: o.ref || null }); }
   }
   /* A unit: { id, x, y, anim, dir, diag, age (ms into the clip) | frame (the clip frame itself, a
@@ -705,9 +705,8 @@ export function composeFrame(map, book, state, view, tables, T) {
       }
       continue;
     }
-    if (e.chain || e.sweep) {   // the Chain Scythe's pull and its full circle (reap-marks.js), from the chest
-      const mid = (x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))], [cx, cy] = mid(e.x, e.y);
-      chips.push(...(e.sweep ? sweepPixels(cx, cy, e.age, e.alpha) : chainPixels(...mid(e.hx, e.hy), cx, cy, e.age, e.alpha)));
+    if (e.pixels) {   // an effect drawn by its own rule, from the chest (the Chain Scythe's pull and circle: reap-marks.js, loaded with the hunt and never with the town)
+      chips.push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
       continue;
     }
     if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0 }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
@@ -732,7 +731,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       blend: s.blend === 'add' ? 'add' : 'over', angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
-  return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, vignette: map.outdoor, points },
+  return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
     plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true }) : null };

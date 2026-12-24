@@ -22,7 +22,7 @@ import '../../../data/text/late/tower.js';
 import { gold, whole } from '../../../render/format.js';
 import { rankWords } from '../../tower-words.js';
 import { leaderJobHolds } from '../../job-words.js';
-import { landingPicked, enterBlock, towerBeforeLines, climbHeroes } from '../tower.js';
+import { landingPicked, doorLevel, enterBlock, towerBeforeLines, climbHeroes } from '../tower.js';
 import { FLOOR } from './words.js';
 import { patchShaft, showFloor } from './shaft.js';
 import { patchPage, shaftOf, ruleRows, nextOf, keyName } from './parts.js';
@@ -40,14 +40,14 @@ const lockedHtml = (tw, gate, name) => IK.sec(t('ascent.entry')) + IK.row(t('asc
 /** Paint the tab; answers its tips. */
 export function patchClimb(pane, ctx, tw, sc) {
   const cs = ctx.character, peers = ctx.peers(), gate = towerGateOf(cs), name = nameOf(cs) || t('away.your_hero'), out = huntOf(cs), hunting = !!out && !out.ended;
-  const picked = landingPicked(sc, tw), party = !!partyMembershipOf(cs), block = enterBlock(cs, tw, picked, peers), run = tw.run ? tw.run.floor ?? tw.run.start : null;
+  const picked = landingPicked(sc, tw, doorLevel(cs)), party = !!partyMembershipOf(cs), block = enterBlock(cs, tw, picked, peers), run = tw.run ? tw.run.floor ?? tw.run.start : null;
   const locked = run === null && !!gate && gate.level !== null && gate.level < gate.need;
   const heroes = climbHeroes(cs, tw).map((h, i) => ({ ...h, id: h.who + i }));
   const p = {
     facts: null, cs, w: FLOOR, down: false, name, rank: rankWords(tw.field), best: tw.bestFloor, every: tw.rules.landingEvery, top: tw.rules.floorTop, next: nextOf(tw.bestFloor, tw.rules.landingEvery),
     limitMin: tw.rules.landingLimitMs / 60000, starts: tw.checkpoints, picked, party, run, hunting, keeperAt, keyAt: (f) => keyForLanding(tw, f),
     tiers: tw.chest ? tw.chest.keys.filter((k) => k.family === TOWER_KEY_FAMILY).slice().sort((a, b) => a.from - b.from) : [], tiersShown: true,
-    nextKey: nextKeyLanding(tw), gold: (f) => firstGold(f, tw), goldTip: (f) => (tw.firstPaid === null ? t('ascent.first_tip_hero', { name, floor: whole(f) }) : t('ascent.first_tip', { floor: whole(f) })), pays: tw.pays, before: towerBeforeLines(cs, tw), block, leaveParty: leaderJobHolds(cs, peers, block),
+    nextKey: nextKeyLanding(tw), gold: (f) => firstGold(f, tw), goldTip: (f) => (tw.firstPaid === null ? t('ascent.first_tip_hero', { name, floor: whole(f) }) : t('ascent.first_tip', { floor: whole(f) })), pays: tw.pays, before: towerBeforeLines(cs, tw, peers), block, leaveParty: leaderJobHolds(cs, peers, block),
     seatsShort: gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short.map((x) => t('tower.seat_level', { name: x.name, level: x.level })) : [],
   };
   p.facts = ruleRows(p, tw.rules.floorLimitMs);

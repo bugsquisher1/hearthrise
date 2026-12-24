@@ -24,7 +24,7 @@ import { bagOf, bankOf, shopOf, rulesOf as bagRulesOf, nameOf, presetsOf, goldOf
 import { refusalText } from '../../intent-words.js';
 import { marketList } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
-import { feeOf, netEachOf, netLotOf, evenAskOf, sellRowWords, goldWords, priceSample, ageWords } from '../../market-model.js';
+import { feeOf, netEachOf, netLotOf, evenListAsk, shopMatch, sellRowWords, goldWords, priceSample, ageWords } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { notListableWords, keptWords, keptWhy } from '../../market-words.js';
 import { viewOf, setView, readItem, readNamed, rereadAll, holdGesture, dropGesture } from './state.js';
@@ -32,7 +32,7 @@ import { sellPiecesHtml, patchSellPieces, actSellPieces } from './sell-pieces.js
 import { piecesOf } from '../../../session/piece-sections.js';
 import { sellBidWords, soldNowWords } from '../../market-wanted.js';
 import { t } from '../../../render/player-text.js';
-import { mw, ironOn } from './iron-words.js';
+import { mw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
 /** The Sell pane's skeleton. */
@@ -106,7 +106,7 @@ function setupNaming(cs, id) {
   return name ? t('market.in_s_setup_list_anyway', { nameOf: nameOf(cs) || t('market.hero'), name }) : '';
 }
 
-/** The sheet's first quantity (all of it) and price: the best Wanted where one beats the shop's `bid`, so List sells at once, else the
+/** The sheet's first quantity (all of it, and never again once the player cleared the box: `emptied`) and price: the best Wanted where one beats the shop's `bid`, so List sells at once, else the
     catalogue's once the server has said what it may be. Answers that Wanted's price each, or null. */
 export function fillPrice(sc, id, s, bids, bid, have) {
   const f = sc.sell, sug = suggested(id, s), bidEach = bids && (bid === null || bids.bestEach > bid) ? bids.bestEach : null;
@@ -170,7 +170,7 @@ function patchSheet(pane, v, have, source) {
     : locked ? t('market.item_locked')
     : !qty ? t('market.set_a_quantity') : qty > have.qty ? t('market.max', { n: whole(have.qty) })
     : !ask ? t('market.set_a_price')
-    : s && s.floor !== null && ask < s.floor ? t('market.minimum_price_each', { floor: whole(s.floor), whole: rules ? t('market.ask_to_match_the_shop', { rules: whole(evenAskOf(rules, s.floor)) }) : '' })
+    : s && s.floor !== null && ask < s.floor ? t('market.minimum_price_each', { floor: whole(s.floor), whole: rules ? t('market.ask_to_match_the_shop', { rules: whole(evenListAsk(rules, qty, s.floor)) }) : '' })
     : s && s.ceiling !== null && ask > s.ceiling ? t('market.maximum_price_each', { ceiling: whole(s.ceiling) })
     : '';
   const purse = goldOf(cs);
@@ -181,13 +181,16 @@ function patchSheet(pane, v, have, source) {
     ? t('market.listing_fee_kept_if_unsold_cut_per', { fee: goldWords(fee), cutBp: rules.cutBp / 100, rules: payWords(rules, qty, ask), ttlH: Math.round(rules.ttlH / 24) })
     : '');
   /* A sale that pays less than the shop would is the seller's call, and the sheet says so (a 1-gold ask nets 0 after the cut). */
-  const under = rules && ask && bid !== null && netEachOf(rules, ask) < bid ? t('market.below_shop_price_ask_to_match', { rules: whole(evenAskOf(rules, bid)) }) : '';
+  const match = rules && qty && ask && bid !== null ? shopMatch(rules, qty, ask, bid, bids) : null;
+  const under = match !== null ? t('market.below_shop_price_ask_to_match', { rules: whole(match) }) : '';
   text(foot.querySelector('.hw-mk-warn'), [under, setupNaming(cs, id)].filter(Boolean).join(' '));
-  text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);
+  /* a press whose answer was lost was judged by the server on what stood then: it goes again as it was, whatever the bag and purse hold now (iron-sell.js, the same) */
+  const stops = g ? '' : why || shortFee;
+  text(foot.querySelector('.hw-mk-why'), stops || f.msg);
   const press = foot.querySelector('[data-hs-act="ms-list"]');
-  text(press, g ? t('controls.try_again') : qty && ask ? t('market.list_for_each', { qty: whole(qty), ask: whole(ask) }) : t('controls.list'));
-  prop(press, 'disabled', v.off || !s || !!why || !!shortFee);
-  attr(press, 'data-off-why', v.offWhy || why || shortFee || null);
+  text(press, g && !sc.pending ? t('controls.try_again') : qty && ask ? t('market.list_for_each', { qty: whole(qty), ask: whole(ask) }) : t('controls.list'));
+  prop(press, 'disabled', v.off || !s || !!stops);
+  attr(press, 'data-off-why', v.offWhy || stops || null);
   prop(foot.querySelector('.hw-mk-forget'), 'hidden', !g);
 }
 
@@ -232,7 +235,8 @@ export function patchSell(v) {
   attr(pane.querySelector('.hw-mk-kept'), 'title', shown.length || kept.length ? keptWhy(kept.map((r) => ({ name: itemName(r.id), why: (sc.known.get(r.id) || {}).why }))) || null : null);
   cls(pane, 'is-paged', sc.paged && !!f.pick);
   cls(pane, 'is-bare', !shown.length);
-  patchSheet(pane, v, f.pick ? [...shown, ...kept].find((r) => r.id === f.pick) : null, source);
+  const held = sc.gesture && sc.gesture.kind === 'list' && sc.gesture.item === f.pick;   // its stack may be listed already: the sheet stays for Try Again
+  patchSheet(pane, v, f.pick ? [...shown, ...kept].find((r) => r.id === f.pick) || (held ? { id: f.pick, qty: 0 } : null) : null, source);
 }
 
 /* ONE PRESS, ONE KEY: a lost answer keeps the gesture, and the next press resends exactly it. */
@@ -274,14 +278,14 @@ export function actSell(o, action, ev, el) {
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
     if (ev.type !== 'click') return false;
     hideTip(ctx.doc);
-    if (f.pick !== id) { f.pick = id; f.qty = ''; f.ask = ''; f.filled = null; f.msg = ''; if (sc.gesture && sc.gesture.kind === 'list') dropGesture(sc); }
+    if (f.pick !== id) { f.pick = id; f.qty = ''; f.emptied = null; f.ask = ''; f.filled = null; f.msg = ''; if (sc.gesture && sc.gesture.kind === 'list') dropGesture(sc); }
     sc.paged = true;
     sc.msg = '';
     repaint();
     readItem(ctx, cs, sc, id);
     return true;
   }
-  if (action === 'ms-qty' && ev.type === 'input') { f.qty = el.value.slice(0, 12); f.emptied = !f.qty && ironOn() ? f.pick : null; repaint(); return false; }
+  if (action === 'ms-qty' && ev.type === 'input') { f.qty = el.value.slice(0, 12); f.emptied = f.qty ? null : f.pick; repaint(); return false; }
   if (action === 'ms-ask' && ev.type === 'input') { f.ask = el.value.slice(0, 12); f.filled = f.pick; f.typed = f.pick; repaint(); return false; }
   if (ev.type !== 'click') return false;
   if (action === 'ms-from') {

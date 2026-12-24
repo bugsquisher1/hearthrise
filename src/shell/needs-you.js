@@ -58,6 +58,19 @@ export function pressHeld(row, held) {
   return !!row && !!row.go && Number.isInteger(row.slot) && Array.isArray(held) && held.includes(row.go + ':' + row.slot);
 }
 
+/* one press of a row: hidden without words; while a press is out (`st.pending`) every one is off and the one pressed (`st.go`, any when not
+   said) says what it is doing */
+function patchDoor(b, d, st, held) {
+  const pending = !!(st && st.pending), mine = pending && (!st.go || (!!d && st.go === d.go));
+  text(b, !d ? '' : mine ? st.busy || t('heroes.sending') : !pending && st && st.armed && d.go === 'regear' ? st.armed : d.label || '');
+  prop(b, 'hidden', !d || !d.label || pressHeld(d, held));
+  prop(b, 'disabled', pending || !!(d && d.off));
+  attr(b, 'data-go', (d && d.go) || null);
+  attr(b, 'data-slot', d && Number.isInteger(d.slot) ? String(d.slot) : null);
+  attr(b, 'data-hunt', (d && d.hunt) || null);
+  attr(b, 'data-slots', d && Array.isArray(d.slots) ? d.slots.join(',') : null);
+}
+
 /** The block as the providers read now. Returns how many rows show. `st.armed`: what the Equip upgrades press reads while its ask stands (away.js);
     `st.ranked`: the rows already read this pass (rankNeeds), so no provider is asked twice. */
 export function patchNeeds(el, ctx, st) {
@@ -68,17 +81,15 @@ export function patchNeeds(el, ctx, st) {
   rows(el.querySelector('.haway-needs-list'), shown, {
     key: (r) => r.kind,
     build: () => element(ctx.doc, '<li class="haway-need"><span class="haway-need-text"></span>'
+      + '<span class="haway-need-note"></span><button type="button" class="hh-tool" data-hs-act="away-need"></button>'
       + '<button type="button" class="hh-tool" data-hs-act="away-need"></button></li>'),
     patch: (li, r) => {
       text(li.querySelector('.haway-need-text'), r.text);
-      const b = li.querySelector('[data-hs-act="away-need"]');
-      text(b, pending ? st.busy || t('heroes.sending') : st && st.armed && r.go === 'regear' ? st.armed : r.label || '');
-      prop(b, 'hidden', !r.label || pressHeld(r, held));
-      prop(b, 'disabled', pending);
-      attr(b, 'data-go', r.go || null);
-      attr(b, 'data-slot', Number.isInteger(r.slot) ? String(r.slot) : null);
-      attr(b, 'data-hunt', r.hunt || null);
-      attr(b, 'data-slots', Array.isArray(r.slots) ? r.slots.join(',') : null);
+      text(li.querySelector('.haway-need-note'), r.note || '');
+      /* a row with a second way through (`also`: { label, go, slot, slots }) says both, side by side */
+      const [first, second] = li.querySelectorAll('[data-hs-act="away-need"]');
+      patchDoor(first, r, st, held);
+      patchDoor(second, r.also || null, st, held);
     },
   });
   const m = el.querySelector('.haway-needs-more');

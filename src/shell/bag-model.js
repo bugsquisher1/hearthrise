@@ -131,6 +131,10 @@ let PARTS = null;
  * Material and never bulk-sold while the Artificing bench is dark; a part no row names is Junk and sells. From the rows, so a new row files its part.
  */
 export const plannedUse = (id) => (PARTS || (PARTS = imbuePartUses())).has(id);
+/* DROPS KEPT FOR RECIPES NOT BUILT YET (the economy audit, 2026-12-24): Sell All Junk had sold 2,903 of the 3,401 Magic Essence ever found, which the
+   next imbuements and the Artisan Library ask for, and the four boss pieces that lengthen an imbuement. SHRINK-ONLY: an id leaves this list the day a row
+   above spends it (tests/storage-view.mjs V6 fails until it does; Magic Essence's own row is the workstations', dark until their switch is on) */
+export const KEPT_PARTS = Object.freeze(['magic_essence', 'knotted_tails', 'grayjaw_whisker', 'coppercaps_tallow', 'rooks_moss_charm']);
 let CARRY_PARTS = null;
 /* CARRY OVER'S PARTS (fast-forward playtest 2026-12-06 E: Sell all junk sold them): the parts of every ground some Trait calls home, the
    server's hr_carry_parts by the one rule (src/data/carry-parts.js carryPartsOfGround, tools/gen-carry-over.mjs), read once */
@@ -171,12 +175,12 @@ export function kindOf(id) {
      Hold) is spent at the hall's door, not at a bench, so no bulk sale may sweep it */
   if (it.opens) return 'other';
   /* a monster's drop is junk when nothing spends it and a material when something does (a recipe, the House, a Tempering
-     rung: Big Bones, Silk Thread, pelts, raw meat) or will (an imbuement's ingredient), unless a hero can make or gather it
+     rung: Big Bones, Silk Thread, pelts, raw meat) or will (an imbuement's ingredient, KEPT_PARTS), unless a hero can make or gather it
      too (the bench cut, 09-crafting 4.17, left no tools) */
   if (madeSet().has(id)) return 'material';
   /* A RARE IS NEVER JUNK (audit 2026-11-18 A16: "Sell all junk" sold the Alpha Fang the away card had just called the Best find): a drop that is a
      Rare somewhere (isRareItem, the Best find's own test) files under Valuables, so no bulk sale sweeps it unasked */
-  if (dropSet().has(id) || RETIRED_DROPS.includes(id)) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
+  if (dropSet().has(id) || RETIRED_DROPS.includes(id)) return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
   if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';
   if (RARE_RUNGS.has(it.rarity)) return 'rare';
   return 'other';
@@ -461,7 +465,7 @@ export function statLines(id) {
     no stat, so where the two differ the step in item Level is said first (./iron-stats.js levelSwap). */
 export function compare(id, worn, hero, p = {}) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
-  const out = levelSwap(id, worn, p);
+  const out = /** @type {any[]} */ (levelSwap(id, worn, p));
   for (const [k, label, kind] of STATS) {
     /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */
@@ -572,8 +576,10 @@ export function styleWords(eq, ops) {
 
 /** The role the worn set `gear` plays (the weapon and the shield beside it), or null. */
 export function roleOfSet(gear) {
-  return gear && gear.weapon && ITEMS[gear.weapon] ? roleForWeapon(wornRoleKey(gear, ITEMS)) : null;
+  return weaponOfSet(gear) ? roleForWeapon(weaponOfSet(gear)) : null;
 }
+/** The role key the worn set `gear` plays (hunt-roles.js ROLE_KEYS), or null: what its hero is drawn holding. */
+export const weaponOfSet = (gear) => (gear && gear.weapon && ITEMS[gear.weapon] ? wornRoleKey(gear, ITEMS) : null);
 
 /**
  * The ammo to load for the worn set `gear`, or null: nothing when its role does not shoot or what is loaded can be shot.

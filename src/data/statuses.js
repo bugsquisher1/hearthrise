@@ -117,7 +117,7 @@ export const STATUS_KEYS = Object.freeze({
   measured: Object.freeze({ combine: 'strongest' }),
   deep_wound: Object.freeze({ combine: 'strongest' }),
   wagered: Object.freeze({ combine: 'strongest' }),
-  /* the Hammer's and the Crossbow's: blows kept for the next Crack Plate, a patch of caltrops, a crossbow loaded from cover */
+  /* the Hammer's and the Crossbow's: blows kept for the next Sunder Armor, a patch of caltrops, a crossbow loaded from cover */
   grudge: Object.freeze({ combine: 'strongest' }),
   caltrops: Object.freeze({ combine: 'strongest' }),
   dug_in: Object.freeze({ combine: 'strongest' }),
@@ -210,7 +210,7 @@ export const STATUSES = Object.freeze({
      Break, Weakened, Silenced and Sapped are shown: Roads options lay them, so a bar may test them (lane/roads-wave3; tests/hunt-core/
      talents.mjs bar-can-test) ── */
   /* POISON (15 #7 Floodwater Hatchets: "Rend also applies Poison, 20% of Rend's damage over 6 s"): a poison tick beside Bleed, a share of
-     the source's blow as Bleed's is. One stack; a new one restarts it. A Trait that reads a "poisoned" monster (Green Sickness's mark) reads
+     the source's blow as Bleed's is. One stack; a new one restarts it. A Trait that reads a "poisoned" monster (Pestilence's mark) reads
      this one too (`countsAs`, src/core/hunt/trait-rules.js). */
   poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 20, tierPermille: TIERS, damageType: 'poison' }),
@@ -249,7 +249,7 @@ export const STATUSES = Object.freeze({
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 10000, maxStacks: 6, blowPm: 30, tierPermille: TIERS, damageType: 'physical', deepens: true }),
   wagered: Object.freeze({ id: 'wagered', name: 'Red Wager', key: 'wagered', hidden: true, durationMs: 15000, maxStacks: 1, castPm: 500,
     castOf: Object.freeze(['harrow']) }),
-  /* THE HAMMER'S AND THE CROSSBOW'S (the same yes). GRUDGE: each blow the hero takes lays one more stack (`gathers`), and the next Crack Plate spends
+  /* THE HAMMER'S AND THE CROSSBOW'S (the same yes). GRUDGE: each blow the hero takes lays one more stack (`gathers`), and the next Sunder Armor spends
      them all. CALTROPS: a patch that cuts and slows what stands in it. HOBBLED: that slow, on Chill's key, so the two never add. LIMED (Limepot): Poison,
      on each monster struck. DUG IN: the crossbow loads twice as fast (`quickPm`) and the hero takes more. */
   grudge: Object.freeze({ id: 'grudge', name: 'Grudge', key: 'grudge', hidden: true, durationMs: 10000, maxStacks: 5, castPm: 300,
@@ -328,7 +328,7 @@ export const STATUSES = Object.freeze({
   /* KINDLED (15 #16 Lamplighter's Robe: "your next Fireball or Frost Lance deals 30% more damage"): spent on that cast; 30 s to use it */
   kindled: Object.freeze({ id: 'kindled', name: 'Kindled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,
     castOf: Object.freeze(['fireball', 'frost_lance']) }),
-  /* STEEPED (15 #20 Greened Bracers, lane/signatures-batch-3: "Green Sickness: your next Greater Mend heals 30% more"): Kindled's key, a
+  /* STEEPED (15 #20 Greened Bracers, lane/signatures-batch-3: "Pestilence: your next Greater Mend heals 30% more"): Kindled's key, a
      healer's next cast raised, spent on it; 30 s to use it */
   steeped: Object.freeze({ id: 'steeped', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,
     castOf: Object.freeze(['greater_mend']) }),

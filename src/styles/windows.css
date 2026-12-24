@@ -92,24 +92,6 @@
 .hw-goal-row .hw-ico { width: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); height: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); background: var(--bg-1); box-shadow: var(--hw-well); }
 .hw-goal-row .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 /* The one primary: the gold plate (shell.css, Forged Steel). Here only when it shows. */
-/* The Game Master window (windows/game-master-body.js): plain rows under Forged Steel section heads. */
-.gm-part { margin-bottom: 12px; }
-.gm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
-.gm-field { flex: 1 1 8em; min-width: 0; width: auto; box-sizing: border-box; }
-.gm-why, .gm-grant-why { display: block; width: 100%; margin: 4px 0; }
-.gm-list, .gm-more, .gm-reports { margin: 4px 0; padding: 0; list-style: none; max-height: 16em; overflow-y: auto; }
-.gm-pick { width: 100%; text-align: left; }
-.gm-facts, .gm-rfacts { margin: 4px 0; color: var(--ink); }
-.gm-more, .gm-rnote { color: var(--ink-2); font-size: var(--t-micro); }
-.gm-confirm { margin-top: 6px; }
-.gm-ask, .gm-rown { margin: 4px 0; color: var(--gold-2); }
-.gm-said { min-height: 1.4em; margin: 0; color: var(--gold-2); }
-.gm-none.is-on, .gm-rnone.is-on { display: block; }
-/* A report's line and its context (1326-player-reports.sql): the reported line in gold, the reported player's others in ink. */
-.gm-lines { margin: 4px 0; padding: 0 0 0 1.2em; max-height: 12em; overflow-y: auto; color: var(--ink-2); font-size: var(--t-small); }
-.gm-lines .is-subject { color: var(--ink); }
-.gm-lines .is-reported { color: var(--gold-2); }
-.gm-rown:empty { display: none; }
 .hw-primary { display: none; white-space: nowrap; cursor: pointer; }
 .hw-primary.is-on { display: inline-block; }
 .hw-primary:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
@@ -220,6 +202,7 @@
 }
 .hw-pocket:hover { background: var(--bg-2); }
 .hw-pocket:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
+.hw-ring-do { margin-top: 8px; }
 .hw-pocket.is-cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .hw-pocket[aria-selected="true"] { background: var(--gold-bg); box-shadow: inset 0 0 0 2px var(--ink); }
 .hw-pocket.is-drop, .hw-slot.is-drop { border-color: var(--gold-2); }
@@ -712,6 +695,11 @@
 .hw-after-wear[hidden] { display: none; }
 .hw-after-wear-name { min-width: 96px; font-size: var(--t-small); color: var(--ink-2); }
 .hw-after-wear .hh-seg { min-height: 32px; }
+/* the party's two lines: a long name over its two presses, each half the row */
+.hw-after-party { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 0; margin: 8px 0 0; }
+.hw-after-party[hidden] { display: none; }
+.hw-after-party .hw-after-wear-name { grid-column: 1 / -1; }
+.hw-after-party .hh-seg { min-height: 32px; }
 /* With a party: the way to one, from the ground that wants one. */
 .hw-hd-party[hidden] { display: none; }
 .hw-hd-party-why { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
@@ -771,7 +759,13 @@
 .hw-enter-why { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink); }
 .hw-enter-why:empty { display: none; }
 /* A message or a block reason takes its own row above the buttons, never squeezed to a word a line beside them (play pass 11-28). */
-.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }
+.hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; order: -1; }
+/* each reason with the press that ends it (../shell/stop-jobs.js) */
+.hw-enter-holds:not([hidden]) { flex: 1 0 100%; display: grid; gap: 4px; }
+.hw-enter-holds > div:not([hidden]) { display: flex; align-items: center; gap: 4px 10px; }
+.hw-enter-holds button { flex: none; }
+.hw-enter-holds > .is-two:not([hidden]) { flex-wrap: wrap; }
+.hw-enter-holds > .is-two > p { flex: 1 0 100%; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }
@@ -1143,15 +1137,20 @@
      as wide as the word it shows; the search keeps its glass and takes the row while typed in */
   .hs-win .hw-cats { display: none; }
   .hs-win .hw-catpick:not(.is-off) { display: block; flex: none; }
-  .hw-find:has(> .hw-catpick) :is(.hw-catpick, .hw-sort select) { field-sizing: content; }
+  .hw-find:has(> .hw-catpick) :is(.hw-catpick, .hw-sort .hh-select) { field-sizing: content; }
   [data-hs-win="inventory"] .hw-find { flex-wrap: wrap; }
   .hw-find:has(> .hw-catpick) .hw-search { min-width: 40px; }
   /* ...and its glass says it: the words had room for "Search iten" */
   .hw-find:has(> .hw-catpick) .hw-q::placeholder { opacity: 0; }
-  .hw-find:has(> .hw-catpick):has(.hw-q:focus) > :not(.hw-search) { display: none; }
+  .hw-find:has(> .hw-catpick):has(.hw-q:focus) > :is(.hw-catpick, .hw-sort, .hw-mk-rfind) { display: none; }
   /* THUMB-SIZED IN EVERY SHEET (panel 2026-11-01: Plant, Search, Add friend, the selects at 30 px; the close at 32). */
   .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .hcl-field, .hs-win .hcl-check, .hs-win .hr-who, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }
+  /* ...and its row takes what the foot can give, so the page over it keeps its room (PH-32: the hall's press was cut by 4 px) */
+  .hw-hd-foot:has(.hw-limit:not([hidden])) { row-gap: 2px; padding-block: 4px 6px; }
+  /* Bold's Depth Limit takes a thumb's 40 px in the gap over its row and the words under it: a taller row pushed the hall's press under Enter (PH-32) */
+  .hw-hd-foot .hw-limit .hh-seg { position: relative; min-width: 40px; }
+  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
   .hs-win .hw-work-row > .hw-job-amt { margin-right: 4px; }
@@ -1853,3 +1852,9 @@
 .hw-fx-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); color: var(--ink-3); }
 .hw-fx-mark:empty { display: none; }
 .hw-fx-mark .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
+
+/* Safari's engine only (it alone knows hanging-punctuation): its native list may paint white over the dark ground; :not(#_) outranks every select rule. */
+@supports (hanging-punctuation: first) {
+  select:not(#_) { appearance: none; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 11px center / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--gold) 50%, transparent 50%) right 6px center / 5px 5px no-repeat, var(--bg-0); }
+}

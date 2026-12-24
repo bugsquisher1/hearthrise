@@ -12,6 +12,7 @@
 //   partyResultRows(cs, cur, peers, summariesOf)  the rows (pure)
 //   mateCardsOf(cs, cur, peers, summariesOf)  the other own heroes' cards of the same hunt, for Top loot (pure)
 //   partySpotHead(hunt)  the run column's head ('' off a run)
+//   partyTimes(cs, cur, peers, summariesOf)  who left when and why, under the table (./hunt-times.js)
 //   partyResultHtml()  /  patchPartyResult(el, doc, rows, head)
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
@@ -24,6 +25,7 @@ import { sanitizeSummaries, goldKeptOf } from '../hunt-view/summary-model.js';
 import { rows, text, cls, element, prop } from '../render/paint.js';
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { timesOf, stillOut } from './hunt-times.js';
 
 /* a card's gold as its own result block says it: kept (coins less the store supplies paid), else the coins of an older record */
 const goldOf = (c) => { const k = goldKeptOf(c); return k ? k.net : c.gold; };
@@ -133,12 +135,19 @@ export function partySpotHead(hunt) {
   return !run ? '' : t(run.family === 'catacomb' ? 'summary.party_col_room' : 'summary.party_col_floor');
 }
 
+/** WHY A ROW READS A LOSS (playtest loop 23: a second climb read minus gold on every row, and nothing said why): under the table when a row's gold is below
+    zero, what the column counts, and on the Tower that floor gold is paid once an account. `head`: partySpotHead's. Pure. */
+export function partyGoldNote(list, head = '') {
+  if (!list.some((r) => r.gold !== null && r.gold < 0)) return '';
+  return t(head === t('summary.party_col_floor') ? 'summary.party_gold_loss_tower' : 'summary.party_gold_loss');
+}
+
 /** The block's skeleton, at the top of the card. */
 export function partyResultHtml() {
   return '<section class="hsum-party" hidden><h4 class="hw-ledger-head is-on">' + t('summary.party_head') + '</h4>'
     + '<table class="hsum-party-t"><thead><tr><th scope="col">' + t('summary.party_col_hero') + '</th><th scope="col">' + t('summary.party_col_level') + '</th>'
     + '<th scope="col" class="is-num hsum-party-spot" hidden></th>'
-    + '<th scope="col" class="is-num">' + t('summary.party_col_xp') + '</th><th scope="col" class="is-num">' + t('summary.party_col_gold') + '</th></tr></thead><tbody></tbody></table></section>';
+    + '<th scope="col" class="is-num">' + t('summary.party_col_xp') + '</th><th scope="col" class="is-num">' + t('summary.party_col_gold') + '</th></tr></thead><tbody></tbody></table><p class="hsum-party-note" hidden></p><h4 class="hw-ledger-head hsum-h-times is-on" hidden>' + t('summary.times_head') + '</h4><dl class="hsum-times"></dl></section>';
 }
 
 /** A row's Level cell: "5 → 6", "6", or a dash only when no Level is known. A hero whose start stamp was never taken (one not on screen
@@ -149,13 +158,26 @@ export const levelWords = (r) => (r.lvFrom === null ? (r.lvTo === null ? '–' :
 const spotWords = (r, head) => (r.spot === 'on' ? t(head === t('summary.party_col_room') ? 'summary.party_descending' : 'summary.party_climbing')
   : r.spot === null ? '–' : whole(r.spot));
 
-/** Patch the block with `list` (partyResultRows); hidden when it is empty. `head`: the run column's head (partySpotHead), '' for none. */
-export function patchPartyResult(el, doc, list, head = '') {
+/** A party hunt's Time in Hunt (./hunt-times.js) for the hero on screen: its own card, its mates' and who hunts on. */
+export const partyTimes = (cs, cur, peers, cardsOf) => {
+  if (!cs || !cur || cur.live) return [];
+  const mates = mateCardsOf(cs, cur, peers, cardsOf);
+  return timesOf({ cur, party: [{ name: nameOf(cs) || '', card: cur }, ...mates], out: stillOut(peers, cur, [cs, ...mates.map((m) => m.hero)]) });
+};
+
+/** Patch the block with `list` (partyResultRows); hidden when it is empty. `head`: the run column's head (partySpotHead), '' for none; `times`: partyTimes. */
+export function patchPartyResult(el, doc, list, head = '', times = []) {
   if (!el) return;
   el.hidden = !list.length;
+  prop(el.querySelector('.hsum-h-times'), 'hidden', !times.length);
+  rows(el.querySelector('.hsum-times'), times.map((r, i) => ({ r, i })), { key: (x) => String(x.i), build: () => element(doc, '<div><dt></dt><dd></dd></div>'),
+    patch: (row, { r }) => { text(row.children[0], r[0]); text(row.children[1], r[1]); } });
   const spotHead = el.querySelector('.hsum-party-spot');
   prop(spotHead, 'hidden', !head);
   text(spotHead, head);
+  const note = partyGoldNote(list, head), noteEl = el.querySelector('.hsum-party-note');
+  prop(noteEl, 'hidden', !note);
+  text(noteEl, note);
   rows(el.querySelector('tbody'), list, {
     key: (r) => String(r.seat),
     build: () => element(doc, '<tr><th scope="row"></th><td></td><td class="is-num hsum-party-spot"></td><td class="is-num"></td><td class="is-num"></td></tr>'),

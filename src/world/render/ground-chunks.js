@@ -10,6 +10,8 @@
 //   get       the chunk a frame draws, finishing whatever is left of it in place.
 // A chunk baked while one of its sheets is on its way (art.arrived; the town opens on its view) has a hole where those tiles go. A frame
 // shows it only when the hole is off screen (setsIn, per tile), and it is baked again once the sheet lands (stale).
+// THE SEASON'S SNOW (src/world/town-snow.js) lies in the chunk itself, over its tiles and so under everything a frame draws: laid as a decal
+// a tile a frame it was a third of the town's work (2026-12-24: some 700 tiles composed, compared and drawn 60 times a second).
 // A chunk is drawn only once whole, and its calls run in the same order however it is sliced, so
 // the pixels are the one-go bake's (tests/world-core.mjs W5).
 // ════════════════════════════════════════════════════════════════════════
@@ -71,6 +73,7 @@ export function createGroundChunks(o) {
   let chunks = new Map();   // key → a whole chunk (LRU: oldest first)
   let jobs = new Map();     // key → a chunk half-baked
   const holed = new Set();  // keys of the chunks baked with a sheet still on its way
+  let snow = null, drifts = new Map();   // the snow lying now (x, y, frame a tile), and its tiles by chunk key: frame, x, y (flat: a town has 17,000)
 
   function binsFor(m, a) {
     const kept = BINS.get(m);
@@ -105,7 +108,7 @@ export function createGroundChunks(o) {
     const g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
     /* placeholder tones (a town ahead of its ground art): one token per material and parity, read once per chunk */
-    return { c, g, own: binOf(key), holed: !complete(key), x0: cx * CHUNK, y0: cy * CHUNK, phase: 0, i: 0, tones: new Map() };
+    return { c, g, own: binOf(key), holed: !complete(key), x0: cx * CHUNK, y0: cy * CHUNK, phase: 0, i: 0, tones: new Map(), drift: drifts.get(key) || [] };
   }
   /* a job's paint calls, in order, until `until` (now()); true once the chunk is whole */
   function run(j, until) {
@@ -128,10 +131,18 @@ export function createGroundChunks(o) {
       }
       j.phase = 2; j.i = 0;
     }
-    for (const t = own.tiles; j.i < t.length; j.i += 5) {
+    if (j.phase === 2) {
+      for (const t = own.tiles; j.i < t.length; j.i += 5) {
+        if (spent()) return false;
+        const img = images[binned.names[t[j.i]]];
+        if (img) g.drawImage(img, t[j.i + 1], t[j.i + 2], T, T, t[j.i + 3] - x0, t[j.i + 4] - y0, T, T);
+      }
+      j.phase = 3; j.i = 0;
+    }
+    for (const d = j.drift; j.i < d.length; j.i += 3) {
       if (spent()) return false;
-      const img = images[binned.names[t[j.i]]];
-      if (img) g.drawImage(img, t[j.i + 1], t[j.i + 2], T, T, t[j.i + 3] - x0, t[j.i + 4] - y0, T, T);
+      const q = d[j.i], img = images[q.set];   // { set, sx, sy }, one a frame
+      if (img) g.drawImage(img, q.sx, q.sy, T, T, d[j.i + 1] - x0, d[j.i + 2] - y0, T, T);
     }
     return true;
   }
@@ -157,7 +168,29 @@ export function createGroundChunks(o) {
       binned = binsFor(m, art);
       images = art.images || {};
       arrived = art.arrived || EVERY_SHEET;
+      snow = null; drifts = new Map();
       drop();
+    },
+    /** The snow lying from now on (`flat`: x, y and frame of each tile, or null; `frameOf(i)`: that frame's { set, sx, sy }, its sheet in). True when
+        it changed: each chunk it lay or lies in is baked again. */
+    snowOn(flat, frameOf) {
+      const next = flat && flat.length ? flat : null;
+      if (next === snow) return false;
+      snow = next;
+      const was = drifts, frames = new Map();
+      drifts = new Map();
+      for (let i = 0; next && i < next.length; i += 3) {
+        const x = next[i], y = next[i + 1], n = next[i + 2], key = chunkKey(Math.floor((x * T) / CHUNK), Math.floor((y * T) / CHUNK));
+        if (!frames.has(n)) frames.set(n, frameOf(n));
+        if (!drifts.has(key)) drifts.set(key, []);
+        drifts.get(key).push(frames.get(n), x * T, y * T);
+      }
+      for (const key of new Set([...was.keys(), ...drifts.keys()])) {
+        if (chunks.has(key)) forget(key);
+        const j = jobs.get(key);
+        if (j) { release(j.c); jobs.delete(key); }
+      }
+      return true;
     },
     /** Bin map `m` ahead of its first frame: at once, or in slices (`sl`, compose.js sliced) → a promise. */
     prepare(m, art, sl) { return sl ? binsSliced(m, art, sl) : binsFor(m, art); },
@@ -207,6 +240,6 @@ export function createGroundChunks(o) {
       }
       return true;
     },
-    clear() { drop(); binned = EMPTY(); images = {}; arrived = EVERY_SHEET; },
+    clear() { snow = null; drifts = new Map(); drop(); binned = EMPTY(); images = {}; arrived = EVERY_SHEET; },
   };
 }

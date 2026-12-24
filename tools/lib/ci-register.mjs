@@ -27,6 +27,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { oneByOne, sideBySide } from './side-by-side.mjs';
 
 export const REGION_OPEN = '      # ── SELF-REGISTERED GUARDS: generated from each guard\'s `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──';
 export const REGION_CLOSE = '      # ── END SELF-REGISTERED GUARDS ──';
@@ -116,7 +117,7 @@ function aboveUploads(ls, head, last) {
  */
 export function generate(workflowText, steps) {
   const problems = [];
-  const ls = stripRegions(workflowText.split('\r\n').join('\n')).split('\n');
+  const ls = stripRegions(oneByOne(workflowText.split('\r\n').join('\n'))).split('\n');
   const jobsAt = ls.findIndex((l) => /^jobs:\s*$/.test(l));
   const heads = [];
   for (let i = jobsAt + 1; jobsAt >= 0 && i < ls.length; i++) {
@@ -141,7 +142,8 @@ export function generate(workflowText, steps) {
     last = aboveUploads(ls, heads[k].at, last);
     ls.splice(last + 1, 0, '', REGION_OPEN, ...mine.flatMap(render), REGION_CLOSE);
   }
-  return { text: ls.join('\n'), problems };
+  /* the jobs that run their guards side by side get their background and wait lines here (tools/lib/side-by-side.mjs) */
+  return { text: sideBySide(ls.join('\n')), problems };
 }
 
 /** The steps a region in `text` holds: [{ file, name, run }] (what CI-SHAPE-13 names when the file and the headers differ). */

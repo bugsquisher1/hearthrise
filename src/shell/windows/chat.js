@@ -31,6 +31,8 @@ import { refusalWords } from '../intent-words.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { isWhisperTab } from '../../social/whispers.js';
+import { HIDDEN_TAB, roomLines, shownTab, talksOf } from '../private-chat.js';
+import { streamerOn } from '../../render/streamer.js';
 import { linkLabel, partsAt } from '../../social/chat-lines.js';
 import { combatHtml, patchCombat, actCombat, keepPinned, isPinned } from './chat-combat.js';
 import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier-door.js';
@@ -49,7 +51,7 @@ import { serverNowOf } from '../../session/hunt-sections.js';
 
 const STATE = new WeakMap();
 /* A tab with no line yet names its own channel (owner 2026-12-22: "No party messages yet."); a whisper or a log tab reads the plain line. */
-const NONE_YET = Object.freeze({ party: 'social.no_party_messages', global: 'social.no_global_messages', clan: 'social.no_clan_messages' });
+const NONE_YET = Object.freeze({ party: 'social.no_party_messages', global: 'social.no_global_messages', clan: 'social.no_clan_messages', [HIDDEN_TAB]: 'social.whispers_hidden' });
 const ROW = Object.freeze(Object.fromEntries(CHAT_TABS.map((tt) => [tt.id, tt])));
 const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { tab: null, sending: false, msg: '', rev: -1 }; STATE.set(body, s); } return s; };
 /* ?ui=iron: this body's chat is the see-through box (./chat-iron.js), its pieces; null: today's window. */
@@ -62,7 +64,7 @@ function tabsOf(social) {
   /** @type {Array<{id: string, label: string, unread: number, whisper?: boolean, closes?: boolean}>} */
   const out = CHAT_TABS.filter((tt) => !tt.iron && social.chat.shows(tt.id))
     .map((tt) => ({ id: tt.id, label: tt.label, unread: tt.unread === false ? 0 : social.chat.unread(tt.id) }));
-  for (const c of social.whispers.conversations()) out.push({ id: c.tab, label: c.name, unread: c.unread, whisper: true });
+  for (const c of talksOf(social)) out.push({ id: c.tab, label: c.name, unread: c.unread, whisper: true, closes: c.tab !== HIDDEN_TAB });
   return out;
 }
 
@@ -85,7 +87,7 @@ export function renderChat(ctx) {
 function tabEl(doc, tt) {
   return element(doc, '<span class="hc-tab' + (tt.whisper ? ' is-whisper' : '') + '" role="presentation">'
     + '<button type="button" role="tab" class="ha-tab" data-hs-act="tab" data-tab="' + esc(tt.id) + '"><span class="hc-tab-label"></span><i class="hc-dot" aria-hidden="true"></i></button>'
-    + (tt.whisper || tt.closes ? '<button type="button" class="hc-x" data-hs-act="close-tab" data-tab="' + esc(tt.id) + '" aria-label="' + t('social.close_this_conversation') + '">×</button>' : '')
+    + (tt.closes ? '<button type="button" class="hc-x" data-hs-act="close-tab" data-tab="' + esc(tt.id) + '" aria-label="' + t('social.close_this_conversation') + '">×</button>' : '')
     + '</span>');
 }
 
@@ -174,7 +176,7 @@ renderChat.patch = function patchChat(body, ctx) {
   const iron = social ? ironOf(body) : null;
   const tabs = iron ? iron.ironChatTabs(social, st) : tabsOf(social);
   st.tab = iron ? iron.ironChatTab(tabs, social, st) : social ? openTabOf(tabs, social, st.tab) : tabs.some((tt) => tt.id === st.tab) ? st.tab : 'combat';
-  if (social && social.wanted && !iron) { st.tab = social.wanted; social.wanted = null; }
+  if (social && social.wanted && !iron) { st.tab = shownTab(social.wanted); social.wanted = null; }
   if (social) social.chatTab = st.tab;
   const tab = st.tab;
   rows(body.querySelector('.hc-tabs'), tabs, {
@@ -202,7 +204,7 @@ renderChat.patch = function patchChat(body, ctx) {
 function patchTalk(body, ctx, social, st, iron) {
   const tab = st.tab;
   const whisper = isWhisperTab(tab);
-  const lines = iron ? iron.ironChatLines(social, tab) : whisper ? social.whispers.lines(tab) : social.chat.lines(tab);
+  const lines = iron ? iron.ironChatLines(social, tab) : whisper ? social.whispers.lines(tab) : roomLines(social, tab);
   for (const el of body.querySelectorAll('.hc-log.is-talk')) cls(el, 'is-on', el.getAttribute('data-log') === tab);
   if (iron) iron.turnClean(body, ctx, st);
   const list = logOf(body, tab);
@@ -243,8 +245,8 @@ function patchInput(body, ctx, social, st) {
   const iron = social ? ironOf(body) : null, to = iron ? st.say : st.tab;   // the box speaks to the channel its button names, whatever tab is read
   const whisper = isWhisperTab(to);
   const row = ROW[to];
-  const can = !!social && (whisper || !!(row && row.send));
-  const place = iron ? iron.sayWords(social, to) : whisper ? WHISPER.placeholder(t('social.s_player', { name: social.whispers.nameOf(to) })) : row ? row.placeholder : '';
+  const can = !!social && to !== HIDDEN_TAB && (whisper || !!(row && row.send));
+  const place = to === HIDDEN_TAB ? t('social.whispers_hidden') : iron ? iron.sayWords(social, to) : whisper ? WHISPER.placeholder(t('social.s_player', { name: social.whispers.nameOf(to) })) : row ? row.placeholder : '';
   attr(field, 'placeholder', place);
   attr(field, 'aria-label', place);
   prop(field, 'disabled', !can);
@@ -279,19 +281,21 @@ async function doSend(ctx, body, st) {
   const refuse = (why) => { const w = COMMAND_WORDS[why]; st.sending = false; st.msg = keylessOn(ctx) ? withoutKeys(w) : w; renderChat.patch(body, ctx); };
   if (cmd && cmd.kind === 'refuse') { refuse(cmd.error); return; }
   const wh = cmd && cmd.kind === 'whisper' ? cmd : null;
+  if (wh && streamerOn()) { st.sending = false; st.msg = t('social.whispers_hidden'); renderChat.patch(body, ctx); return; }
   /* a name no conversation or friend holds goes to the server as a name, and its answer opens the conversation (chat-commands.js) */
   const tab = wh && wh.id ? social.whispers.open(wh.id, wh.name) : wh ? null : st.tab;
   if (wh && wh.id && !tab) { refuse('whisper_unknown'); return; }
   if (tab && wh) st.tab = tab;
   /* the box's channel button says where a line goes (./chat-iron.js); on today's window it is the tab */
   const room = ironOf(body) && !wh ? st.say : tab;
-  const store = isWhisperTab(room) ? social.whispers : social.chat;
-  const r = wh && !wh.id ? await sendNamed(social.whispers, wh) : await store.send(room, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
+  const whisper = !!wh || isWhisperTab(room), links = social.chat.draft.links;
+  const r = wh && !wh.id ? await sendNamed(social.whispers, wh) : await (whisper ? social.whispers : social.chat).send(room, wh ? wh.body : textNow, wh ? [] : links);
   st.sending = false;
   /* a "no player" note goes once the conversation proves that player exists (patchInput) */
   st.missing = !r.ok && wh ? wh.name : null;
   if (r.ok && r.tab) st.tab = r.tab;
-  if (r.ok) { social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 }; st.jump = true; }
+  /* a channel's line is taken out of the field by the store itself; a second time would take what was typed since */
+  if (r.ok) { if (whisper) social.chat.spent(textNow, links); st.jump = true; }
   else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? (room === 'trade' ? ironOf(body).tradeBusy(r.waitS) : SLOW_MODE_WORDS.wait(r.waitS)) : refusalWords(r.error, 'chat');
   renderChat.patch(body, ctx);
 }

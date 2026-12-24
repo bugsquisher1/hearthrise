@@ -34,7 +34,7 @@ const STORE_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
 const qtyOf = (bag, id) => (bag || []).reduce((n, l) => (l && l.id === id ? n + (Number(l.qty) || 0) : n), 0);
 /* May the store supply now (action-rules.js storeAllowed)? With no settings read (a catalogue list), the default: yes. */
 const storeOn = (set) => !set || set.supplySource === 'store' || set.onEmpty === 'switch';
-const priced = (r) => !!r && Number.isInteger(r.price) && r.price > 0;
+const priced = (r) => !!r && Number.isInteger(r.price) && r.price >= 0;   // 0 in a room whose supplies are free (bar-draft.js settingsInHunt)
 
 /**
  * THE CAST `a` (an ability slot's action, its `store` the store rune it names) MAKES FOR THIS HERO:

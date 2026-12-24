@@ -49,18 +49,31 @@
 //             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
 //   TL-FIRE   no flame of the Great Hearth's fire is cut flat (owner 2026-12-23, "flame is cut off?": every frame's tongue stopped at the frame's own top row,
 //             9 px wide and wider): in each frame the flames end in a point, and every fuel's fire has the plain one's shape
+//   TL-SEASON the season's decoration (src/data/world/season.js, src/world/town-season.js; Tyler 2026-12-23, "a christmas tree with some presents
+//             on the left side of the hearth"): it stands from its first instant to its last and never past it, and its art is asked for only
+//             then; it draws nothing until its art is in; it is never in the map (it blocks no step); it hides no hero at a stand and fades
+//             over your hero behind it; it stands on the Hearth's west side, over the log stack; its candles turn on the beat; a tap
+//             anywhere on it does what the same tap does without it
+//   TL-SNOW   the season's snow (src/world/town-snow.js): it lies in its dates only and never before its art is in; at most one frame a tile, each
+//             one the sheet has; none reaches over water, rock or a floor, and none but loose flakes lies on the Great Hearth's stands; it is
+//             baked into the ground's chunks (over the ground, under all a frame draws, untappable), never composed a frame, and goes as it melts
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SEASONS } from '../src/data/world/season.js';
+import { createTownSeason } from '../src/world/town-season.js';
+import { layTownSnow, FLAKES } from '../src/world/town-snow.js';
+import { SEE_THROUGH } from '../src/world/core/see-through.js';
 import { isMain } from './_is-main.mjs';
 import { harnessFail, verdict, report, exitOf } from './_mutant-verdict.mjs';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { createBook } from '../src/world/core/book.js';
 import { compileMap } from '../src/world/core/map-compile.js';
 import { composeFrame, hitsUnder } from '../src/world/core/compose.js';
+import { createGroundChunks } from '../src/world/render/ground-chunks.js';
 import { tapAction } from '../src/world/steer-local.js';
 import { TAP_OPENS, SITE_OPENS } from '../src/data/world/stations.js';
 import { SINK_TAPS } from '../src/data/world/sink-taps.js';
@@ -94,6 +107,15 @@ const VIEWS = Object.freeze({ harbour: [149, 86], hearth: [141, 41] });
 const POND = Object.freeze({ id: 'pond', name: 'Pond', kind: 'town', hunts: [], outdoor: true, light: 'day', ground: null, legend: { '.': 'grass', '~': 'water' },
   rows: Array.from({ length: 24 }, (_, y) => Array.from({ length: 24 }, (_, x) => (x >= 4 && x < 20 && y >= 4 && y < 20 ? '~' : '.')).join('')), objects: [], start: [1, 1] });
 
+/* the ground's real chunks (render/ground-chunks.js) over canvases that write down each drawImage */
+function snowBake(env, map, book, T) {
+  const canvas = () => { const log = []; return { log, width: 0, height: 0, getContext: () => ({ fillRect() {}, clearRect() {}, drawImage: (img, sx, sy, w, h, x, y) => { log.push([img, sx, sy, x, y].join()); } }) }; };
+  const ground = env.createGroundChunks({ doc: { createElement: canvas }, tone: () => '#000', now: () => 0 });
+  ground.use(map, { book, tables: { materials: MATERIALS }, images: Object.fromEntries(ATLAS_SETS.map((s) => [s, s])) });
+  const size = 16 * T, chunkOf = (o) => [Math.floor((o.x * T) / size), Math.floor((o.y * T) / size)];
+  return { ground, size, chunkOf, log: (o) => ground.get(...chunkOf(o)).log.slice() };
+}
+
 /** Every problem the town's life has, from the given implementation and data (a mutant passes its own). */
 export function problems(env) {
   const out = [];
@@ -120,6 +142,60 @@ export function problems(env) {
       const wide = [...Array(f.w).keys()].filter((x) => hot(x, y) && (hot(x - 1, y) || hot(x + 1, y))).length;
       if (y > 8 || wide > 4) bad('TL-FIRE', id + ' frame ' + n + ' does not end in a point: ' + wide + ' px wide on row ' + y);
     }
+  }
+
+  /* TL-SEASON */
+  for (const row of env.seasons) {
+    const asked = [], from = Date.parse(row.from), until = Date.parse(row.until), away = { x: town.start[0], y: town.start[1] };
+    const at = (t, hero = away, landed = true) => { const s = env.createTownSeason({ sprites: book.sprites, landed: (set) => { asked.push(set); return landed; } }); let r; for (let i = 0; i < 30; i++) r = s.frame(town, hero, t + i * 100); return r; };
+    if (at(from - 60000).length || at(until).length) bad('TL-SEASON', row.id + ' stands outside its dates');
+    if (asked.length) bad('TL-SEASON', row.id + ' fetches its art outside its dates');
+    if (at(from, away, false).length) bad('TL-SEASON', row.id + ' is drawn before its art is in');
+    const props = at(from);
+    if (props.length !== row.props.length || at(until - 60000).length !== row.props.length) { bad('TL-SEASON', row.id + ' does not stand through its dates'); continue; }
+    if (town.objects.some((o) => row.props.some(([id]) => id === o.id))) bad('TL-SEASON', row.id + ' is placed in the map: it would block a step and outlive its dates');
+    const hidden = STATIONS.flatMap((s) => s.stands.concat(s.overflow || []).map(([x, y]) => [s.id, x, y])).filter(([, x, y]) => at(from, { x, y })[0].alpha !== undefined);
+    if (hidden.length) bad('TL-SEASON', row.id + ' stands before a hero at ' + hidden.map((h) => h.join(' ')).join(', '));
+    const [tree] = props, pile = town.objects.find((o) => o.id === 'woodpile' && Math.abs(o.x - tree.x - 1) < 0.5 && o.y === tree.y);
+    if (!pile) { bad('TL-SEASON', row.id + ' is not over the Hearth\'s west log stack'); continue; }
+    if (at(from, { x: pile.x, y: pile.y - 2 })[0].alpha !== SEE_THROUGH || at(from, { x: pile.x, y: pile.y + 1 })[0].alpha !== undefined) bad('TL-SEASON', row.id + ' does not fade over a hero behind it, and only then');
+    const view = { ox: (pile.x - 8) * T, oy: (pile.y - 8) * T, w: 16 * T, h: 12 * T }, draw = (props1, t) => env.composeFrame(town, book, { t, props: props1 }, view, tables, T);
+    const step = 1000 / book.sprite(tree.id).anims.idle.fps, cells = [0, 1, 2, 3].map((n) => { const d = draw(props, n * step + 1).sprites.find((q) => q.id === tree.id); return d && d.sx; });
+    if (new Set(cells).size !== 4 || (LIFE_BEAT_FPS * step) % 1000) bad('TL-SEASON', row.id + '\'s candles do not turn on the beat (cells ' + cells.join() + ')');
+    const list = draw(props, 0), bare = draw([], 0), d = list.sprites.find((q) => q.id === tree.id), stack = list.sprites.findIndex((q) => q.id === 'woodpile' && q.tx === pile.x);
+    if (list.sprites.indexOf(d) < stack) bad('TL-SEASON', 'the log stack is drawn over ' + row.id);
+    const tap = (l, X, Y) => JSON.stringify(tapAction(town, { tile: [Math.floor(X / T), Math.floor(Y / T)], hits: env.hitsUnder(l, X, Y) }, { opens: Object.assign({}, TAP_OPENS, env.sinkTaps), sites: SITE_OPENS, maps: {} }));
+    let moved = 0;
+    for (let y = d.y; y < d.y + d.h; y += 8) for (let x = d.x; x < d.x + d.w; x += 8) if (tap(list, x, y) !== tap(bare, x, y)) moved++;
+    if (moved) bad('TL-SEASON', row.id + ' takes ' + moved + ' taps meant for what is under it');
+  }
+
+  /* TL-SNOW */
+  for (const row of env.seasons.filter((q) => q.snow)) {
+    const from = Date.parse(row.from), until = Date.parse(row.until), W = town.w;
+    const lying = (t, landed = true) => { const o = { sprites: book.sprites, landed: () => landed }; return (env.createTownSeason(o).snow || createTownSeason(o).snow)(t); };
+    if (lying(from - 60000).length || lying(until).length) bad('TL-SNOW', 'the snow lies outside its dates');
+    if (lying(from, false).length) bad('TL-SNOW', 'the snow is drawn before its art is in');
+    const flat = lying(from), snow = Array.from({ length: flat.length / 3 }, (_, n) => ({ x: flat[n * 3], y: flat[n * 3 + 1], i: flat[n * 3 + 2] })), cells = book.sprite('season_snow').anims.idle.dirs.s.length;
+    if (snow.length < 1000 || lying(until - 60000).length !== flat.length) { bad('TL-SNOW', 'the snow does not lie through its dates (' + snow.length + ' tiles)'); continue; }
+    if (new Set(snow.map((o) => o.y * W + o.x)).size !== snow.length) bad('TL-SNOW', 'two frames lie on one tile');
+    if (snow.some((o) => !(Number.isInteger(o.i) && o.i >= 0 && o.i < cells))) bad('TL-SNOW', 'a frame the sheet does not have');
+    const wrong = snow.filter((o) => !['grass', 'earth', 'cobble', 'flagstone'].includes(town.ground[o.y * W + o.x]));
+    if (wrong.length) bad('TL-SNOW', wrong.length + ' tiles of snow lie on ' + [...new Set(wrong.map((o) => town.ground[o.y * W + o.x]))].join(', '));
+    const front = STATIONS.find((q) => q.id === 'hearth').stands.filter(([x, y]) => snow.some((o) => o.i < FLAKES && o.x === x && o.y === y));
+    if (front.length) bad('TL-SNOW', 'snow lies before the fire at ' + front.join(' '));
+    /* it is baked into the ground: no frame composes it, so nothing of it stands, shades, takes a tap or is drawn over other ground art */
+    const o = snow[snow.length >> 1], view = { ox: (o.x - 12) * T, oy: (o.y - 8) * T, w: 24 * T, h: 16 * T }, draw = (l) => JSON.stringify(env.composeFrame(town, book, { t: 0, snow: l }, view, tables, T));
+    if (draw(flat) !== draw(new Int16Array(0))) bad('TL-SNOW', 'a frame composes the snow again: hundreds of tiles drawn 60 times a second');
+    const frameOf = (i) => book.frame('season_snow', 'idle', 's', i), laid = snowBake(env, town, book, T);
+    const plain = laid.log(o);
+    if (!laid.ground.snowOn(flat, frameOf) || laid.ground.snowOn(flat, frameOf)) bad('TL-SNOW', 'the snow does not bake once as it comes');
+    const under = laid.log(o), c = laid.chunkOf(o), here = snow.filter((q) => laid.chunkOf(q).join() === c.join());
+    const want = here.map((q) => { const f = frameOf(q.i); return [f.set, f.sx, f.sy, q.x * T - c[0] * laid.size, q.y * T - c[1] * laid.size].join(); });
+    if (!plain.length || under.slice(0, plain.length).join('|') !== plain.join('|')) bad('TL-SNOW', 'the snow is not laid over the whole ground');
+    if (under.slice(plain.length).sort().join('|') !== want.sort().join('|')) bad('TL-SNOW', 'a chunk\'s snow is not each of its frames once, on its own tile');
+    laid.ground.snowOn(null, frameOf);
+    if (laid.log(o).join('|') !== plain.join('|')) bad('TL-SNOW', 'the ground keeps its snow after it melts');
   }
 
   /* TL-SMOKE */
@@ -573,7 +649,7 @@ export function problems(env) {
 
 /* one frame of a hearth sprite: its size and its pixels */
 const fireFrame = (book, id, n) => { const f = book.frame(id, 'idle', 's', n), img = sheet(f.set); return { w: f.w, h: f.h, px: (x, y) => { const i = ((f.sy + y) * img.width + f.sx + x) * 4; return img.data.subarray(i, i + 4); } }; };
-const real = () => ({ fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
+const real = () => ({ seasons: SEASONS, createTownSeason, fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, createGroundChunks, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
 
 function selftest() {
   const ok = problems(real());
@@ -668,6 +744,25 @@ function selftest() {
     /* TL-TURN */
     'the wheel drawn from other pixels': { manifests: sprites('townlife', (s) => Object.assign(s, { mill_wheel: Object.assign({}, s.mill_wheel, { anims: { idle: Object.assign({}, s.mill_wheel.anims.idle, { dirs: s.water_flow.anims.idle.dirs }) } }) })) },
     'the wheel laid a pixel off': { emitters: Object.assign({}, EMITTERS, { mill: EMITTERS.mill.map((e) => (e.clip === 'mill_wheel' ? { clip: e.clip, at: [e.at[0] + 1, e.at[1]] } : e)) }) },
+    /* TL-SEASON */
+    'the tree never comes down': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => s.frame(m, h, Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
+    'the tree\'s art fetched all year': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => { o.landed('season'); return s.frame(m, h, t); } }; } },
+    'the tree drawn before its art is in': { createTownSeason: (o) => createTownSeason({ sprites: o.sprites, landed: (s) => o.landed(s) || true }) },
+    'the tree placed in the map': { town: Object.assign({}, TOWN, { objects: TOWN.objects.concat([{ id: 'season_tree', x: 134, y: 43 }]) }) },
+    'the tree over the square\'s west stands': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => s.frame(m, { x: h.x + 2, y: h.y }, t) }; } },
+    'the tree never fades': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => s.frame(m, null, t) }; } },
+    'the tree\'s candles stand still': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (...a) => s.frame(...a).map((p) => Object.assign({}, p, { anim: undefined })) }; } },
+    'the tree takes the taps': { sinkTaps: Object.assign({}, SINK_TAPS, { season_tree: { open: 'window', window: 'tally' } }) },
+    /* TL-SNOW */
+    'the snow never melts': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: s.frame, snow: (t) => s.snow(Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
+    'the snow drawn before its art is in': { createTownSeason: (o) => { const s = createTownSeason({ sprites: o.sprites, landed: () => true }); return { frame: createTownSeason(o).frame, snow: s.snow }; } },
+    'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
+    'snow on the river': { createTownSeason: (o) => { const s = createTownSeason(o), wet = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: Object.assign({ '~': 0.6 }, SEASONS[0].snow.cover) })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? wet : new Int16Array(0)) }; } },
+    'the snow composed each frame again': { composeFrame: (m, b, st, ...r) => { const l = composeFrame(m, b, st, ...r); return Object.assign({}, l, { decals: Array.from(st.snow || [], () => ({ id: 'season_snow' })).concat(l.decals) }); } },
+    'a chunk keeps its picture when the snow comes': { createGroundChunks: (o) => { const g = createGroundChunks(o); return Object.assign({}, g, { snowOn: (f) => !!f && !g.was && (g.was = true) }); } },
+    'the snow baked twice': { createGroundChunks: (o) => { const g = createGroundChunks(o); return Object.assign({}, g, { snowOn: (f, at) => g.snowOn(f && Int16Array.from([...f, ...f]), at) && !f }); } },
+    'the snow a tile east': { createGroundChunks: (o) => { const g = createGroundChunks(o), east = new Map(); return Object.assign({}, g, { snowOn: (f, at) => { if (f && !east.has(f)) east.set(f, f.map((v, i) => (i % 3 ? v : v + 1))); return g.snowOn(f && east.get(f), at); } }); } },
+    'the ground keeps its melted snow': { createGroundChunks: (o) => { const g = createGroundChunks(o); return Object.assign({}, g, { snowOn: (f, at) => !!f && g.snowOn(f, at) }); } },
     /* TL-GLANCE */
     'Tamsin stares south': { glanceOf: () => 's' },
     'Tamsin turns off the beat': { glanceOf: (id, x, y, t) => glanceOf(id, x, y, t + 37) },

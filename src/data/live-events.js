@@ -21,11 +21,16 @@
 // world boss, weekend 2 a ground's own (MM-42: three grounds take turns, one a cycle), weekend 4 quiet until the arena season is built. Later systems take an empty slot and never
 // move a live row. Open Halls is retired: Call out has cost no gold since 2026-11-20 (src/data/boss-calls.js), so it waived nothing.
 //
+// A HOLIDAY sits outside the cycle: `from` names its first instant instead of an offset. The server holds a window to 168 hours, so a longer one is
+// rows that meet exactly, each after the first naming the one before it (`joins`). They read as one event: the client merges them
+// (src/session/live-event-sections.js), and the generator marks the edges between them as already announced, so System says one start and one end.
+// The steps for the next one: docs/how-to-add-a-live-event.md.
+//
 // THE HEARTHRISE'S SIZE is never typed here: `pm: 'fire'` says the server reads it from the Great Hearth's fire once, at the instant it
 // lights (+10% on an empty fire, +3% a mark, +25% at five marks; src/data/hearth.js HEARTHRISE_FIRE). The catalogue stores the floor.
 //
 // THE WORDS: plain English, no semicolons, no dashes, no colon-joined clauses, XP is earned. `{pct}` is the dial as a percent (1250 reads
-// 25), `{ground}` a ground weekend's ground by name, `{start}`, `{end}` and `{next}` are server instants. The client shows them in the player's local time; the System lines the server
+// 25), `{ground}` a ground weekend's ground by name, `{last}` the day and time a holiday is over (its last row's end), `{start}`, `{end}` and `{next}` are server instants. The client shows them in the player's local time; the System lines the server
 // writes itself (start, end) name the time in UTC, since a chat line can't know the reader's clock.
 //
 // PURE ESM. Data only.
@@ -81,7 +86,19 @@ export const WORDS = Object.freeze({
     end: 'Hearthrise over. Next: {next}',
     hunts: '+{pct}% Level XP this weekend',
     page: '+{pct}% Level XP this weekend',
-    analyzer: 'Hearthrise',
+    analyzer: 'Event XP',   // a session's tally counts every event's in one number, so the row names none of them
+  }),
+  /* THE CHRISTMAS EVENT (Tyler 2026-12-24: "lets do a 25% level xp event", "all of this should end jan 1") */
+  christmas: Object.freeze({
+    name: 'Christmas Event',
+    soon: 'Christmas Event starts in {start}',
+    on: '+{pct}% Level XP on every hunt. Ends in {end}.',
+    chip: '+{pct}% Level XP',
+    start: 'Christmas Event: +{pct}% Level XP until {last}',
+    end: 'Christmas Event ended',
+    hunts: '+{pct}% Level XP',
+    page: '+{pct}% Level XP',
+    analyzer: 'Event XP',
   }),
   mossback: Object.freeze({
     name: 'Mossback',
@@ -103,6 +120,22 @@ export const WORDS = Object.freeze({
     page: '+{pct}% Rare Drop Chance this weekend',
     next: '+{pct}% Rare Drop Chance',
   }),
+  /* AN EVENT A GAME MASTER MADE on the Events page (2060-gm-events.sql): {name} is the server's own, in the languages it was given */
+  made_xp: Object.freeze({
+    soon: '{name} starts in {start}',
+    on: '+{pct}% Level XP on every hunt. Ends in {end}.',
+    chip: '+{pct}% Level XP',
+    hunts: '+{pct}% Level XP',
+    page: '+{pct}% Level XP',
+  }),
+  made_finds: Object.freeze({
+    soon: '+{pct}% Rare, Very Rare and Signature drop chance in {ground}. Starts in {start}.',
+    on: '+{pct}% Rare, Very Rare and Signature drop chance in {ground}. Ends in {end}.',
+    chip: '{ground}: +{pct}% Rare Drop Chance',
+    hunts: '+{pct}% Rare Drop Chance',
+    page: '+{pct}% Rare Drop Chance',
+    next: '+{pct}% Rare Drop Chance',
+  }),
 });
 
 /* WHEN THE PLATE SHOWS (display only, the mocks' decision, .claude/coordination/mocks/2026-11-10/SPEC.md §2): an event on now, or
@@ -115,8 +148,14 @@ export const LIVE_EVENT_SHOWN = Object.freeze({ soonMs: 24 * 3600000, endingMs: 
    accounts with a floor, so he works on day one); the fire needs time to fill, so the first Hearthrise comes two weeks after him.
    THE GROUND WEEKENDS take the weekend between the two: Mosslight Glade, Bellstone Cut, Coppercap Warrens, one a cycle, each back every
    third (84 days). A fourth ground is a row at offset 91 and `everyDays` 112 on all four; the range allows at most 90, so it takes a new
-   file of the server's CHECK too. */
+   file of the server's CHECK too.
+   CHRISTMAS runs through January 1, US Central, and ends as the square's tree comes down (src/data/world/season.js). Mossback's first weekend starts
+   in its last 18 hours: he moves no number (`beside`), so Level XP stays at +25%. */
 export const LIVE_EVENTS = Object.freeze({
+  christmas: Object.freeze({ type: 'xp_bonus', pm: 1250, scope: 'world',
+    from: '2026-12-25T06:00:00Z', hours: 96, everyDays: null, until: null, words: WORDS.christmas }),
+  christmas_rest: Object.freeze({ type: 'xp_bonus', pm: 1250, scope: 'world', joins: 'christmas', beside: Object.freeze(['mossback']),
+    from: '2026-12-29T06:00:00Z', hours: 96, everyDays: null, until: null, words: WORDS.christmas }),
   hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire', scope: 'world',
     offsetDays: 14, hours: 72, everyDays: 28, until: null, words: WORDS.hearthrise }),
   mossback: Object.freeze({ type: 'world_boss', boss: 'mossback', scope: 'world',
@@ -129,7 +168,8 @@ export const LIVE_EVENTS = Object.freeze({
     offsetDays: 63, hours: 72, everyDays: 84, until: null, words: WORDS.ground_weekend }),
 });
 
-/** The UTC instant (ISO) a row's first window starts: the anchor plus its offset in days. */
+/** The UTC instant (ISO) a row's first window starts: a holiday's own `from`, else the anchor plus its offset in days. */
 export function firstOf(row) {
+  if (row.from) return new Date(row.from).toISOString();
   return new Date(Date.parse(CALENDAR_ANCHOR) + row.offsetDays * 86400000).toISOString();
 }

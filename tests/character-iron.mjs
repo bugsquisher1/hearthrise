@@ -14,7 +14,7 @@
 //         every tab leaves the window the same height
 //   CI-2  every number is the server's: each fact row reads the envelope's figure, Level XP and Skill XP bonuses are never added together,
 //         and a figure the server did not send has no row
-//   CI-3  a pointer on a socket, a Trait and a fact opens that thing's card; a face shows that hero on the same tab
+//   CI-3  a pointer on a socket, a Trait and a fact opens that thing's card, and so does the keyboard; a face shows that hero on the same tab
 //   CI-4  the presses ask once, for this hero, at the server's price: a title, a look, a dye; a faction change asks before it sends
 //   CI-5  the switch off: today's window, with neither the new stylesheet nor the new code asked for
 //   CI-6  a new hero alone: no faces, no Faction tab, no invented row
@@ -172,7 +172,7 @@ async function checks(overrides, shots, opts) {
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());
         if (skills !== 'Melee 66 40,Ranged 9 40,Magic 12 40,Defense 61 40') fails.push('CI-2 the combat skills read ' + skills);
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
-        if (traits.length !== 3 || !/2\.5% more damage to bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
+        if (traits.length !== 3 || !/2\.5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
         const said = await page.$eval(W + '.ic-stats', (e) => e.innerText);
         const life = await page.evaluate(FACTS, W), own = { Hunts: '412', 'Total Hunting Time': '1284h', 'Rare Drops': '9', Deaths: '7' };
@@ -211,6 +211,12 @@ async function checks(overrides, shots, opts) {
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
           if (!says.test(card)) fails.push('CI-3 the pointer on ' + what + ' opens ' + JSON.stringify(card));
         }
+        /* the keyboard on a lit word or a face: its card, away with the focus */
+        await page.mouse.move(2, 2);
+        await page.waitForTimeout(350);
+        const keyed = await page.evaluate(async (w) => { const card = () => [...document.querySelectorAll('.hw-tip')].filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '), rest = () => new Promise((k) => setTimeout(k, 350)), n = document.querySelector(w + ':is(.ic-trait-does [tabindex="0"], button)[data-ic-tip]');
+          if (!n) return ['no Tab stop', '']; const was = card(); n.focus({ focusVisible: true }); await rest(); const on = card(); n.blur(); await rest(); return [was, on, card()]; }, W);
+        if (keyed[0] || !keyed[1] || keyed[2]) fails.push('CI-3 the keyboard opens ' + JSON.stringify(keyed));
         await tab(page, 'titles');
         await page.click(W + '.ic-face[data-slot="2"]');
         /* read twice: the window that leaves still shows the old tab for a moment */
@@ -391,7 +397,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(250);
         r = await panel();
         await shot(page, 'character-iron-' + at + '-rename-paid');
-        if (!r || !r.whole || r.rows !== 'Price=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || r.go !== 'Rename for 42,000 gp') say('the paid rename reads ' + JSON.stringify(r));
+        if (!r || !r.whole || r.rows !== 'Price=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || r.go !== 'Rename — 42,000 gp') say('the paid rename reads ' + JSON.stringify(r));
         next = 50000;
         const spent = names().length;
         await go('Wrenna');   // the server's price moved after the panel was drawn: whatever is sent is the price that was on the press
@@ -420,11 +426,12 @@ const MUTANTS = [
   ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 a knock-out in the Tower counts as a death', DIR + 'iron-facts.js', ' - runFallsOf(cs)', ''],
-  ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
+  ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: w.name", "kind: 'skill', name: w.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
   ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] ", ""],
-  ['CI-3 the cards never open', DIR + 'iron.js', "if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }", "if (ev.type === 'mouseover' || ev.type === 'mouseout') return false;"],
+  ['CI-3 the cards never open', DIR + 'iron.js', "if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }", "if (POINTS.includes(ev.type)) return false;"],
+  ['CI-3 the keyboard opens no card', DIR + 'iron.js', "['mouseover', 'mouseout', 'focusin', 'focusout']", "['mouseover', 'mouseout']"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
   ['CI-4 the titles held stand where the server sent them', DIR + 'iron-titles.js', '.slice().sort((a, b) => Number(b.held) - Number(a.held))', ''],
   ['CI-4 a Slayer title is put on in small letters', DIR + 'titles.js', "r.words.replace(/^the /, '')", 'r.words'],

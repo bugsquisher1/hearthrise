@@ -317,7 +317,7 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
   L('reroll.price', 'economy', 'global', 'Trait reroll: the price of another Trait', {
-    at: [at('src/data/group-sinks.js', '    Object.freeze({ from: 0, gold: Object.freeze([20000, 50000, 100000]) }),'), at('src/data/group-sinks.js', '    Object.freeze({ from: 40, gold: Object.freeze([25000, 50000, 100000]) }),'), at('src/data/group-sinks.js', '    Object.freeze({ from: 80, gold: Object.freeze([30000, 60000, 100000]) }),'), at('src/data/group-sinks.js', '    Object.freeze({ from: 120, gold: Object.freeze([40000, 80000, 125000]) }),'), at('src/data/group-sinks.js', '  offers: 2,'), at('src/data/group-sinks.js', '  dayMax: 60,')],
+    at: [at('src/data/group-sinks.js', '    Object.freeze({ from: 0, gold: Object.freeze([20000, 50000, 100000]) }),', { count: 4 }), at('src/data/group-sinks.js', '  offers: 2,'), at('src/data/group-sinks.js', '  dayMax: 60,')],
     def: 'a flat price in gold by the band of the piece\'s item Level and the Trait\'s rank, the same for every reroll; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse',
     range: 'half to twice each price, each rank 1.5 to 2 times the last, offers 1 to 3',
     touches: 'how long a good Rare lives, and where a full purse goes', out: GOLD, f: [],

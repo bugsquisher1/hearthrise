@@ -300,7 +300,7 @@ begin
      and not r.very_rare_banned && array[a.trait_id || '+' || t.trait_id, t.trait_id || '+' || a.trait_id]
      and exists (select 1 from public.hr_piece_grounds g where g.hunt_id = x.source)
    order by 1, 2, 3 limit 1;
-  select s.item_id into v_base from public.hr_item_slots s where s.slot = v_t and not exists (select 1 from public.hr_piece_fixed f where f.item_id = s.item_id) order by s.item_id limit 1;
+  select s.item_id into v_base from public.hr_piece_bases s where s.slot = v_t and not exists (select 1 from public.hr_piece_fixed f where f.item_id = s.item_id) order by s.item_id limit 1;
   if v_a is null or v_base is null then raise exception 'VERIFY: no pair of Traits to probe with'; end if;
   begin
     insert into auth.users (id) values (v_u);

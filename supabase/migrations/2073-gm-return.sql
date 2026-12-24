@@ -10,8 +10,9 @@
 --   about returning a player's own sold or broken down item). It covers what the server's journal says that player had, and nothing else.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
---   hr_gm_items(user, what, before)                what one account sold, broke down, found or traded in the last 90 days, thirty a page, each with whether it
---                                                  can come back (`what`: all, sold, broken)
+--   hr_gm_items(user, what, before)                what one account sold, broke down, found or traded, thirty a page, each with whether it can come back
+--                                                  (`what`: all, sold, broken). The journal keeps most lines 30 days (1611), so an item can be
+--                                                  returned for about 30 days; the 90 days in the reads below are only their bound
 --   hr_gm_return(user, row, item, reason, check, idem)   one line of that journal undone: the item to Storage, the gold it was sold for (or the parts it broke
 --                                                  into) taken back. `check` true judges it, says what would move and writes nothing. Verb `item_return`.
 --   hr_gm_return_undo(id, reason, idem)            that return undone, within a day, while the item still lies in Storage. Verb `item_undo`.

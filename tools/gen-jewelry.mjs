@@ -30,6 +30,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { HALLMARK_OFFERS, HALLMARK_DAY_LIMIT, JEWEL_CEILINGS, JEWEL_TIERS, JEWELRY_ITEMS, REFORGE_OFFERS, jewelSkillOf } from '../src/data/jewelry.js';
 import { ITEMS } from '../src/data/items.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a new number moves OUT_FILE to a forward file, like every generated catalogue.
@@ -97,7 +98,8 @@ export function problemsOf(offers, limit, ceilings, items = ITEMS, reforges = RE
 
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 
-export function build(offers = HALLMARK_OFFERS, limit = HALLMARK_DAY_LIMIT, ceilings = JEWEL_CEILINGS, reforges = REFORGE_OFFERS) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_FILE); }
+function buildRaw(offers = HALLMARK_OFFERS, limit = HALLMARK_DAY_LIMIT, ceilings = JEWEL_CEILINGS, reforges = REFORGE_OFFERS) {
   const problems = problemsOf(offers, limit, ceilings, ITEMS, reforges);
   if (problems.length) throw new Error('gen-jewelry: ' + problems.join('; '));
   /* AN EMPTY TABLE IS A STATE, NOT A MISTAKE since the bench cut: no piece is crafted, so no offer, reforge or ceiling may exist (problemsOf

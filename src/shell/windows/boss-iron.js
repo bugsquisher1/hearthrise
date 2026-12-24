@@ -2,12 +2,11 @@
 // src/shell/windows/boss-iron.js — CALL OUT AND BOSS HALL IN THE NEW HUNTS WINDOW (?ui=iron; the owner-approved prototype, 2026-12-23,
 // art/ui-concepts/2026-12-23/boss-fights).
 //
-// On a ground with a boss fight of its own, Preparation has two pages: Hunt, and the boss. The boss's page brings its own foot, so one Risk and one main press
-// stand at a time. From the top: the boss's room (./boss-room.js), what the boss does at each health mark, then
+// On a ground with a boss fight of its own the page has a Boss tab. It brings its own foot, so one Risk and one main press stand at a time. From the top: the boss's room (./boss-room.js), what the boss does at each health mark, then
 //   Call Out    the fights in a row and their Stamina, or the wins still owed; what needs attention; what a win can drop
 //   Boss Hall   the key, the day's loot and the chance of a piece; what needs attention; the pieces; the hall's measured advice
 // It draws only what the two panels of today's window already know (boss-call-pane.js and boss-hall-pane.js readOf: the server's quote, gate and day) and sends
-// their intents by their names, so the two interfaces play by one rule. ./boss-door.js loads it on the first ground that has a boss and keeps which page is up.
+// their intents by their names, so the two interfaces play by one rule. ./boss-door.js loads it on the first ground that has a boss.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/bossfight.js';
 import '../../data/text/late/depth.js';
@@ -96,8 +95,6 @@ function tipsOn(det, more) {
 }
 
 /* ── THE PAGE'S SKELETON ── */
-const plate = (side, inner) => '<button type="button" class="bf-side" data-hs-act="boss-side" data-side="' + side + '" aria-pressed="false">' + inner + '</button>';
-const switchHtml = () => '<div class="bf-switch" role="group" aria-label="' + esc(t('bossfight.pages')) + '" hidden>' + plate('hunt', '<span>' + esc(t('bossfight.hunt')) + '</span>') + plate('boss', '<img alt="" width="32" height="28"><span></span>') + '</div>';
 const figure = (k) => '<div class="bf-fig" data-bf="' + k + '" data-k="' + k + '" tabindex="0"><i class="bf-key" hidden></i><span class="bf-l"></span><b></b><small></small></div>';
 const pageHtml = () => '<section class="bf-page" hidden><div class="bf-room" aria-hidden="true"><canvas></canvas></div><div class="bf-name"><h4></h4><span></span></div><div class="bf-marks"></div>'
   + '<div class="bf-figs">' + figure('a') + figure('b') + figure('c') + '</div>'
@@ -111,12 +108,11 @@ const footHtml = () => '<section class="bf-foot" hidden><div class="hf-risk-head
   + penaltyHtml(true) + '<p class="hw-stance-note" role="status"></p><div class="hf-risks" role="group">' + STANCE_IDS.map(riskPlate).join('') + '</div>'
   + '<p class="bf-ask" role="status"></p><div class="bf-do"><button type="button" class="hw-primary is-on bf-go"></button><button type="button" class="hh-tool bf-no">' + esc(BOSS_CALL_WORDS.cancel) + '</button><div class="bf-cost"><b></b><span></span></div></div></section>';
 
-/* Put in once, beside the page's own: the two plates under the tabs, the page last in Preparation, its foot in the foot. */
+/* Put in once: the page in its tab, its foot in the foot. */
 function mount(det) {
-  if (det.querySelector('.bf-switch')) return;
+  if (det.querySelector('.bf-page')) return;
   const doc = det.ownerDocument;
-  det.insertBefore(element(doc, switchHtml()), det.querySelector('.hw-hd-page'));
-  det.querySelector('[data-pane="prepare"]').appendChild(element(doc, pageHtml()));
+  det.querySelector('[data-pane="boss"]').appendChild(element(doc, pageHtml()));
   det.querySelector('.hw-hd-foot').appendChild(element(doc, footHtml()));
   stepsOn(det.querySelector('.bf-slide'));
 }
@@ -370,23 +366,17 @@ function patchRoom(det, ctx, F, hunt, seats) {
 }
 
 /**
- * Write the boss's half of Preparation for ground `v.hunt`. `v`: { hunt, party, now, pending, other, tab, side ('hunt' | 'boss'), out (the leader's party still on a
+ * Write the Boss tab of ground `v.hunt`. `v`: { hunt, party, now, pending, other, tab, out (the leader's party still on a
  * hunt), job (what a job in the party holds it with, or ''), yard (the same of the hero's own training) }. The page's own rows stand under `is-boss` (boss-iron.css), so it is said on the page `det` itself.
  */
 export function patchBossPage(det, ctx, v) {
-  const F = fightOn(v.hunt), here = v.tab === 'prepare';
+  const F = fightOn(v.hunt), on = v.tab === 'boss' && !!F;
   mount(det);
-  const plates = det.querySelector('.bf-switch'), page = det.querySelector('.bf-page'), foot = det.querySelector('.bf-foot'), on = here && !!F && v.side === 'boss';
-  prop(plates, 'hidden', !here || !F); prop(page, 'hidden', !on); prop(foot, 'hidden', !on);
+  const page = det.querySelector('.bf-page'), foot = det.querySelector('.bf-foot');
+  prop(page, 'hidden', !on); prop(foot, 'hidden', !on);
   if (det.classList.contains('is-boss') !== on) { cls(det, 'is-boss', on); det.querySelector('.hw-hd-page').scrollTop = 0; }
-  if (!here || !F) return;
-  for (const b of plates.children) attr(b, 'aria-pressed', String((b.getAttribute('data-side') === 'boss') === on));
-  const face = plates.querySelector('img'), src = 'assets/icons-bundle/pixel/heads/' + (F.kind === 'call' ? F.row.of : F.boss) + '.png';
-  if (face.getAttribute('src') !== src) face.setAttribute('src', src);
-  text(plates.lastElementChild.lastElementChild, F.kind === 'call' ? t('bossfight.call') : BOSS_HALL_WORDS.heading);
-  /* the server's quote is asked for as Preparation opens, so the boss's page has its numbers when its plate is pressed */
-  const read = F.kind === 'call' ? readCall(ctx, { ...v, shown: true }) : readHall(ctx, v, F.row);
   if (!on) return;
+  const read = F.kind === 'call' ? readCall(ctx, { ...v, shown: true }) : readHall(ctx, v, F.row);
   const seats = stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name), all = { ...v, seats, risk: riskState(ctx, { room: F.room, sc: read.sc, party: v.party }).risk };
   text(page.querySelector('.bf-name > h4'), F.name);
   text(page.querySelector('.bf-name > span'), t('bossfight.level', { level: F.level }));

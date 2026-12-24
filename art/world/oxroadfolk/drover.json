@@ -118,9 +118,10 @@
     },
     "clips": {
       "attack": {
+        "n": "art/world-src/gen-2026-12-24-redraws/raw/drover/attack/n/r1 lay 0 1 6 3 4 8",
         "se": "art/world-src/gen-2026-12-05/d6-attacks/drover/south-east/script lay 0 1 2 3 4 8",
         "sw": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c3/drover/attack/south-west-r2 lay 0 2 3 4 5 8",
-        "ne": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c3/drover/attack/north-east-r1 lay 0 2 3 4 5 8",
+        "ne": "art/world-src/gen-2026-12-24-redraws/raw/drover/attack/ne/r1 lay 0 1 1 5 6 8",
         "nw": "art/world-src/gen-2026-12-05/d5-sx/drover/attack/north-west lay 0 2 3 4 5 8"
       },
       "hit": {

@@ -40,6 +40,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 import { GEOMETRIC_CURVE, geometricWalk } from './lib/geometric-curve.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1069-skill-time-parity (lane/skills-time-parity, 2026-11-23): the first cut, applied history. A new curve after an applied file is a
@@ -403,7 +404,8 @@ end $chk$;
 
 /** The file OUT_NAME holds: the whole cut (OUT_NAME is BODY_NAME) or a forward file's rows. */
 export function outSql(C, XP) {
-  return OUT_NAME === BODY_NAME ? buildSql(C, XP) : buildRowsSql(C, XP);
+  const f = OUT_NAME === BODY_NAME ? buildSql(C, XP) : buildRowsSql(C, XP);
+  return { ...f, sql: guardLists(f.sql, OUT_NAME) };
 }
 
 async function load(root) {

@@ -563,7 +563,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
 function againAsk(ctx, cs, hunt, how) {
-  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), their Stamina and their supplies */
+  /* ...and the Stamina and the supplies of the heroes it sends (go-ask.js goingOwn) */
   const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
   return goAskOf(cs, hunt, { party, rejoining, heroes, risk: rejoining ? againRiskOf(ctx, cs, hunt) : null, bold: how === 'enter' && boldJoin(ctx.account, cs, hunt), dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }

@@ -35,7 +35,8 @@ export const REROLL = Object.freeze({
   offers: 2,                       // the Traits a reroll shows beside the piece's own
   dayMax: 60,                      // a server fuse, not a balance number: an account's rerolls in a UTC day
   /* the weapon types (hr_hunt_weapons) a weapon Trait needs to do anything; any other Trait fits every piece of its slot */
-  only: Object.freeze({ long_draw: Object.freeze(['crossbow', 'ranged']), damped_down: Object.freeze(['staff']) }),
+  only: Object.freeze({ long_draw: Object.freeze(['crossbow', 'ranged']), damped_down: Object.freeze(['staff']),
+    spare_bolt: Object.freeze(['crossbow', 'ranged']) }),
 });
 
 export const GUIDES = Object.freeze({

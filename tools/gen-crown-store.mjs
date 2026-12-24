@@ -32,6 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '1261-crown-store-catalogue.generated.sql';
@@ -66,7 +67,8 @@ export function rowsOf(d) {
   return { rows, perDay: d.CROWN_STORE_RULE.perDay, priceMax: d.CROWN_PRICE_MAX, awaiting };
 }
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const values = r.rows.map((w) => `  ('${w.item}', '${w.kind}', '${w.look}', ${w.crowns}, ${w.ordinal})`).join(',\n');
   const digest = r.rows.map((w) => w.ordinal + ':' + w.item + ':' + w.kind + ':' + w.look + ':' + w.crowns).join(',');
   const ids = r.rows.map((w) => `'${w.item}'`).join(', ');

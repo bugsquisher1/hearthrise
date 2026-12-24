@@ -1,8 +1,5 @@
 // src/data/text/pt-BR/bossfight.js — CALL OUT AND BOSS HALL IN PORTUGUESE, row for row ../bossfight.js.
 export const BOSSFIGHT = Object.freeze({
-  pages: 'Caçada ou Luta contra o Chefe',
-  hunt: 'Caçada',
-  call: 'Chamar',
   level: 'Nível {level} · Chefe',
   hp: '{pct}% de Vida',
   enraged: 'Enfurecido',

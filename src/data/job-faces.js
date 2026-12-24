@@ -9,7 +9,7 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { IMBUE_RULES, imbueBandOf, imbueItemOf } from './imbue-rules.js';
+import { IMBUE, IMBUE_RULES, ESSENCE, imbueBandOf, imbueItemOf, imbueMade } from './imbue-rules.js';
 import { GEAR_STEPS } from './danger.js';
 
 /* THE REMAINS A BAND (imbue-rules.js: "the Remains good is one a band, and the job slice names its face"). JUDGMENT, the designer re-rules
@@ -38,13 +38,13 @@ export const STREAM_FACES = Object.freeze({ remains: Object.freeze(['bones', 'bo
 export const streamFaceOf = (stream, band) => (STREAM_FACES[stream] && STREAM_FACES[stream][band]) || null;
 
 /* THE IMBUEMENT JOBS (21 section 3.2, HANDOFFS 2026-11-26 tp-server-1): Artificing makes `imbue_<id>` (imbueItemOf) from its row's part
-   and the Remains of its band, one job row an imbuement. Its BAND is its part's (imbueBandOf, an entry Level) read as a gear band (tierSteps
-   a band), so a Fire Ward made from Ford weed is band 2 and a Brute Edge from a Pyre Field ferrule band 3. Its counts are imbueRecipe's (5
-   parts, 4 Remains), which is also what src/core/trades.js jobRecipes reads off the catalogue's hunted inputs (its hour-unit rule).
+   and the Remains of its band, one job row an imbuement that can still be made (a retired one has none). Its BAND is its tier's (imbueBandOf,
+   a Level) read as a gear band (tierSteps a band): 1, 2 and 5. `inputs` are the row's parts and the Magic Essence, counted; the Remains are
+   the catalogue's hunted input (src/core/trades.js jobRecipes, its hour-unit rule), so a set is exactly imbueRecipe's.
    JUDGMENT (CONFLICTS 2026-11-26 k1-job-slice): an imbuement opens at the kind's own rung, not at its band's (bandRung), because no
    imbuement sits under band 2 and a trade gated at Level 21 with nothing under it could never be trained. */
 export const imbueJobId = (imbue) => 'imbuement_' + imbue;
-export const IMBUE_JOBS = Object.freeze(Object.keys(IMBUE_RULES).filter((id) => imbueBandOf(id) !== null).map((id) => Object.freeze({
+export const IMBUE_JOBS = Object.freeze(Object.keys(IMBUE_RULES).filter(imbueMade).map((id) => Object.freeze({
   id: imbueJobId(id), imbue: id, kind: 'imbuement', band: Math.floor(imbueBandOf(id) / GEAR_STEPS.tierSteps),
-  name: 'Make ' + IMBUE_RULES[id].name, face: imbueItemOf(id), part: IMBUE_RULES[id].part,
+  name: 'Make ' + IMBUE_RULES[id].name, face: imbueItemOf(id), inputs: Object.freeze({ ...IMBUE_RULES[id].parts, [ESSENCE]: IMBUE.essence[IMBUE_RULES[id].tier - 1] }),
 })));

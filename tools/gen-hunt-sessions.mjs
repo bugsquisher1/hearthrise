@@ -176,6 +176,7 @@ import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
 import { isMain } from '../tests/_is-main.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The world fields SQL reads by name (hr_hunt_section_view / hr_hunt_settings_view, 2026-10-23-hunt-world-state.sql;
@@ -486,7 +487,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 2622-late-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23 13:48Z, batch two): 1931 and 1952-crossbow-bolts-hunt-sessions-catalogue are STAGED before it and this
    forward file carries it whole. hr_hunt_abilities gains the twenty-nine late abilities: four each for the Wand, the Bow, the Sword, the Sword and Shield
    and the Staff, three each for the Axes, the Hammer and the Crossbow (each the later half of a pair, the new column `pair`: the engine plays the first on the bar), hr_hunt_action_ids their ids; the world shape moves with their statuses. EDGE: before the engine. */
-export const OUT_NAME = '2622-late-abilities-hunt-sessions-catalogue.generated.sql';
+/* 2751-imbuements-hunt-sessions-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 2622 is staged before it and this forward file
+   carries it whole. Only the vendor's values move: the 25 made imbuements. ORDER: after 2750. EDGE-ORDER: either. */
+export const OUT_NAME = '2751-imbuements-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1255,7 +1258,8 @@ export function actionIdRows() {
   return ids.sort((a, b) => (a[0] + ':' + a[1] < b[0] + ':' + b[1] ? -1 : 1));
 }
 
-export function render(src) {
+export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
+function renderRaw(src) {
   const r = catalogueRows(src);
   const digest = createHash('sha256').update(JSON.stringify(r)).digest('hex');
   const actionIds = actionIdRows();

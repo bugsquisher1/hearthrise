@@ -423,7 +423,7 @@ async function runTests(mods) {
        under its foot; at 1440x900 it still needs 734 px against 558). The hunt summary no longer rises on a tall World (v0.2.141 gate: at 1440x900 it
        lay over the action bar with room above it): it leads with the result and keeps its presses in a sticky foot, and on a short World
        (DOCK_ROOM_PX) every window rises anyway, which is where the end card opened at 404 px of its 1,194 */
-    eq(SW.filter((r) => r.rise).map((r) => r.id), ['hunt-prep'], 'the windows that rise over the bar whenever they need it');
+    eq(SW.filter((r) => r.rise).map((r) => r.id), ['hunt-ready', 'hunt-prep'], 'the windows that rise over the bar whenever they need it');
   });
   /* With Back, ?, key and Close the band's controls leave a 380 window's title 133 px. Cinzel at .12em set "Gathering and crafting" on THREE
      lines there (v0.2.124); at .04em it takes two (measured 1280, 1440). Widening instead breaks the Party pairing (W18). Two lines, never three. */
@@ -2396,6 +2396,10 @@ async function runTests(mods) {
       const d = AL.createAlertCenter(Object.assign({}, acct, { character: (n) => left.find((o) => o.slot === n), characters: () => left }), { track: () => {}, clock: () => 0 });
       eq(said(d), [], 'a hero leaving too hunts on for nobody');
       d.destroy();
+      /* ONE LEAVE FOR THE PARTY (played through 2026-12-24): two are home, the third walks out at its own swing and no record says so yet; one of the two that left hours before is no party leaving */
+      const three = (gap) => { const list = pair(), at = iso(T0 - gap); for (const h of list) h.env.party.members = seats(true).concat([{ seat: 2, name: 'Bram', hunting: false, unit: null, ended: { why: 'left', at } }]);
+        const e = AL.createAlertCenter(Object.assign({}, acct, { character: (n) => list.find((o) => o.slot === n), characters: () => list }), { track: () => {}, clock: () => 0 }), out = said(e); e.destroy(); return out; };
+      eq([three(9000), three(3 * 60 * MIN)], [[], ['Alma: Left the hunt. Ferrin hunts on alone.']], 'the last of a party on its way home hunts on for nobody');
     });
 
     t('R9 the end card\'s Gold is what the purse kept, the away card\'s own reading, and a record with no spend says Coins (post-patch audit, end card)', () => {
@@ -2660,8 +2664,10 @@ const MUTANTS = [
   { test: 'R3h', file: 'src/shell/windows/away.js', from: 'whole(Math.abs(f.xp)), sub: netOfDeath(cs, f) }', to: "whole(Math.abs(f.xp)), sub: '' }" },
   /* QA pass 12 (lane/qa12-away): an idle card's one moment, a line the rest hunt on */
   { test: 'R3q', file: 'src/shell/away-recap.js', from: '  const at = idle ? h.endedAtMs : now;', to: '  const at = now;' },
+  { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'return at.length > 1 &&', to: 'return false &&' },
+  { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'return at.length > 1 && Math.max(...at) - Math.min(...at) <= LEFT_MS;', to: 'return at.length > 1;' },
   { test: 'R3u', file: 'src/shell/alerts.js', from: ' || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))', to: '' },
-  { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
+  { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0 ||', to: '(!h || h.ended ||' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'lvTo: lv.level, xp: lv.xp - was.xp,', to: 'lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),' },

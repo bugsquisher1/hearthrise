@@ -28,6 +28,7 @@ import { wholeViewOrRerun } from './pack/whole.mjs';
 import { FACTION_RULES, FACTION_OUTFITS, FACTIONS, FACTION_STOCK, STOCK_KINDS, validateFactions, stockOpen, stockPrice } from '../src/data/factions.js';
 import { STANDING_SIDES } from '../src/data/grounds/shape.js';
 import { OPEN_HUNTS, OPEN_HALL_HUNTS } from '../src/data/hunts.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue.
@@ -62,7 +63,8 @@ const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const KIND_IDS = Object.keys(STOCK_KINDS).map(lit).join(', ');
 const FREE_KINDS = Object.entries(STOCK_KINDS).filter(([, k]) => !k.paid).map(([id]) => lit(id)).join(', ');
 
-export function build(input) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_NAME); }
+function buildRaw(input) {
   const r = catalogueRows(input);
   const ids = r.sides.map((s) => lit(s.id)).join(', ');
   const groundRows = r.grounds.map((g) => `  (${lit(g.hunt)}, ${lit(g.side)})`).join(',\n');

@@ -31,6 +31,7 @@ import { REMAINS } from '../src/data/inner-flame.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMain } from '../tests/_is-main.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE OLD SKILL RETIRES (lane/cloud-retire-flame-skill, 2026-12-05): 2027-01-31 is APPLIED history; the rows lose xp and req_lv. */
@@ -64,7 +65,8 @@ export function ruleRow(rule = HEARTH_RULE) {
 
 const sq = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
-export function render(rows = namedRows(), rule = ruleRow()) {
+export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
+function renderRaw(rows = namedRows(), rule = ruleRow()) {
   const digest = createHash('sha256').update(JSON.stringify({ rows, rule })).digest('hex');
   const values = rows.map((r) => `  (${sq(r.item)}, ${sq(r.flame)}, ${r.secs})`).join(',\n');
   const ids = rows.map((r) => sq(r.item)).join(', ');

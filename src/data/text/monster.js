@@ -49,6 +49,7 @@ export const MONSTER_TEXT = Object.freeze({
   resist_axe: 'Axes and scythes: −{pct}% damage',
   resist_ranged: 'Bows, crossbows and javelins: −{pct}% damage',
   resist_magic: 'Magic: −{pct}% damage',
+  imbues: 'Useful Imbuements',
   takes: 'Elemental Damage Taken',
   takes_all: '100% from All Elements',
   el_less: '{element} −{pct}%',

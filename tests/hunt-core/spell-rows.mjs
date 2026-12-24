@@ -28,8 +28,8 @@ const V = (root) => sourceQuery(root);
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V(root));
-  M.MS = await imp('src/data/monster-spells.js');
-  M.AD = await imp('src/data/abilities.js');
+  M.MS = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.BC = await imp('src/data/boss-calls.js');
   return M;
 }

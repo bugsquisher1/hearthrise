@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '2625-javelin-roads-catalogue.generated.sql';
@@ -36,7 +37,8 @@ const WALKED = [2, 14, 15, 29, 30, 52, 61, 99, 100, 200, 300, 700, 1000];
 
 async function load(root) {
   const v = sourceQuery(root), imp = (p) => import(pathToFileURL(join(root, p)).href + v);
-  const [D, R, ab, roles, hr] = await Promise.all(['src/data/roads.js', 'src/core/roads.js', 'src/data/abilities.js', 'src/data/monster-roles.js', 'src/data/hunt-roles.js'].map(imp));
+  const [rows, checks, R, ab, roles, hr] = await Promise.all(['src/data/roads.js', 'src/data/checks/roads.js', 'src/core/roads.js', 'src/data/abilities.js', 'src/data/monster-roles.js', 'src/data/hunt-roles.js'].map(imp));
+  const D = { ...rows, ...checks };
   return { D, R, roads: D.ROADS, rules: D.ROAD_RULES, known: { weapons: ab.DISCIPLINE_IDS, roles: Object.keys(roles.MONSTER_ROLES) }, roleKeys: hr.ROLE_KEYS, autoSpend: R.autoSpend };
 }
 
@@ -57,7 +59,8 @@ export function rowsOf(d) {
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const texts = (a) => 'array[' + a.map(q).join(', ') + ']::text[]';
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const R = r.rules;
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE TALENTS' SERVER CATALOGUE  (GENERATED — DO NOT EDIT)

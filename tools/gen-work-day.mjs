@@ -24,13 +24,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '1059-company-trades-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 async function load(root) {
-  return import(pathToFileURL(join(root, 'src/data/work-day.js')).href + sourceQuery(root));
+  return { ...await import(pathToFileURL(join(root, 'src/data/work-day.js')).href + sourceQuery(root)), ...await import(pathToFileURL(join(root, 'src/data/checks/work-day.js')).href + sourceQuery(root)) };
 }
 
 /** The resolved row of the data, refused on a defect. */
@@ -45,7 +46,8 @@ export function rowOf(data) {
 
 const arr = (a) => `array[${a.map((x) => `'${x}'`).join(', ')}]::text[]`;
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE WORK-DAY CATALOGUE  (GENERATED — DO NOT EDIT)
 --

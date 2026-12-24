@@ -34,7 +34,7 @@
 //   AW-16 no void: with a window docked the whole town view stays on the map; a
 //         Storage press from town moves the whole stack with ONE hr_bank_move
 //   AW-30 THE WINDOW OPACITY (Tyler 2026-10-24): Settings > Interface > Window opacity at 70
-//         puts ONE residue `panelAlpha: 70`, fades a window's floor to 0.7 while its title
+//         puts ONE residue pick, `windowAlpha` 70 for every hero, fades a window's floor to 0.7 while its title
 //         stays solid, and after a reload the windows are still at 0.7 and the slider says 70%
 //   AW-93 A WINDOW OPENS WHOLE (Tyler 2026-11-11, the Hunts window at 1014x652: "when I open a menu, part of it shouldn't
 //         automatically be cut off"): at 1014x652, 1024x768 and 922x423, a Level 36 hero in town, Hunts, Inventory, Shop and Market each
@@ -555,10 +555,10 @@ async function checks(overrides, shots, opts) {
           if (now.root !== '0.7' || now.floor !== '0.7') fails.push('AW-30 the slider at 70 did not fade the window floor to 0.7: ' + JSON.stringify(now));
           if (now.title !== before.title || !/^1\|/.test(now.title || '')) fails.push('AW-30 the window title faded with its floor: ' + JSON.stringify([before.title, now.title]));
           /* The put is one per burst, after the residue debounce (src/session/config.js residueDebounceMs). */
-          const alphaOf = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {})).panelAlpha;
+          const alphaOf = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {})).windowAlpha?.v;
           for (let i = 0; i < 40 && !sent(s, 'hr_put_client_states').some((c) => alphaOf(c) === 70); i++) await page.waitForTimeout(100);
           const puts = sent(s, 'hr_put_client_states').map(alphaOf).filter((v) => v !== undefined);
-          if (puts[puts.length - 1] !== 70) fails.push('AW-30 the opacity was not put as residue panelAlpha 70: ' + JSON.stringify(puts));
+          if (puts[puts.length - 1] !== 70) fails.push('AW-30 the opacity was not put as residue windowAlpha 70: ' + JSON.stringify(puts));
           if (!(await reloadAndPlay(page))) fails.push('AW-30 the reload did not come back');
           else if (!(await toInterface())) fails.push('AW-30 after a reload Settings > Interface did not open');
           else {
@@ -880,8 +880,8 @@ const MUTANTS = [
   ['a hunt carries only part of its own stack', 'src/shell/hunt-list.js', '.map((r) => ({ item: r.id, qty: Math.min(PACK_QTY_MAX, r.qty) }))', '.map((r) => ({ item: r.id, qty: Math.min(PACK_QTY_MAX, r.qty, 10) }))'],
   ['a Shift-press in Storage moves one at a time', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", '{ id, dir: action, qty: 1 }'],
   ['the skills are one window again', 'src/shell/windows/work.js', "import { tradeLedger } from './skills.js';", "import { tradeLedger as tradeOnly, combatLedger } from './skills.js';\nconst tradeLedger = Object.assign(() => combatLedger() + tradeOnly(), { patch: (b, c) => { combatLedger.patch(b, c); tradeOnly.patch(b, c); } });"],
-  ['AW-30 the window opacity is not kept in the residue', 'src/session/residue.js', '  panelAlpha: sanitizePanelAlpha,', ''],
-  ['AW-30 the windows do not follow the opacity setting', 'src/shell/panel-alpha.js', '  return Number.isInteger(v) ? v : PANEL_ALPHA.initial;', '  return globalThis.__panelAlpha ?? PANEL_ALPHA.initial;'],
+  ['AW-30 the window opacity is not kept in the residue', 'src/session/residue.js', '  windowAlpha: valuePick(PANEL_ALPHA),', ''],
+  ['AW-30 the windows do not follow the opacity setting', 'src/shell/panel-alpha.js', 'switchValue(heroes, PANEL_ALPHA) / 100', 'PANEL_ALPHA.initial / 100'],
   ['AW-30 the opacity fades the whole window, words and all', 'src/styles/shell.css', '  image-rendering: pixelated; opacity: var(--panel-alpha);\n}', '  image-rendering: pixelated;\n}\n.hs-win { opacity: var(--panel-alpha); }'],
 ];
 

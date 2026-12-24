@@ -138,6 +138,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ROOT, bootReplay, inventory, CATEGORIES, manifest, QUERIES, chainFiles, closeReplays } from './schema-replay.mjs';
+import { secondApply } from './_second-apply.mjs';
 import { CHAIN_FILE } from '../tools/lib/apply-order.mjs';
 
 const BASELINE = join(ROOT, 'tests', 'schema-drift.baseline.json');
@@ -218,9 +219,16 @@ function localLevel1(inv) {
   return { cat, tbl };
 }
 
+/* THE BASELINE MERGES BY ITSELF (2026-12-24). It held a digest and a count of every list, two totals that every branch with a
+   migration moved, so 37 of the 130 joins that conflicted in a day conflicted there, and each needed a replay to settle. The
+   totals are derived here instead, the file is one object a line, and git keeps both sides' lines (.gitattributes merge=union;
+   the empty last entry of each list keeps the commas whole). Nothing is trusted to the merge: the replay is compared with the
+   merged list object by object, so a line a merge brought back, dropped or doubled wrongly is a difference, and red. */
+const LIST_END = '';
+const listOf = (list) => [...new Set(list || [])].filter((x) => x !== LIST_END).sort();
 const digest = (inv) =>
   createHash('sha256')
-    .update(CATEGORIES.map((c) => `${c}\n${inv[c].join('\n')}`).join('\n--\n'))
+    .update(CATEGORIES.map((c) => `${c}\n${listOf(inv[c]).join('\n')}`).join('\n--\n'))
     .digest('hex');
 
 // The file's own bystander canary, planted away by the three self-check
@@ -1057,6 +1065,10 @@ async function chainEnd(patches, extraSeeds, { raw = false } = {}) {
 // post-image, a catalogue that appends instead of rewriting, a counter that
 // advances on every apply: each is red here, named by file and object.
 //
+// AN OLDER WHOLE LIST RUN AFTER A NEWER ONE refuses on purpose (tools/lib/whole-list.mjs), and the refusal rolls the file back, so this
+// pass learns nothing about that file. Each one so excused is therefore run twice in a row at its own place in the order, before any later
+// list, and the database compared the same way (tests/_second-apply.mjs; its planted faults are in tests/whole-list.mjs, WL-8).
+//
 // ONE CLASS OF COLUMN IS LEFT OUT: a WRITE STAMP, a time-typed column whose
 // default is the clock (now(), current_timestamp, ...). It records when its row
 // was written, and a second write honestly records a second time. MEASURED on the
@@ -1065,33 +1077,6 @@ async function chainEnd(patches, extraSeeds, { raw = false } = {}) {
 // hr_catalogue_meta's stamp (2027-06-05-harder-monsters-items-catalogue). A time
 // column WITHOUT a clock default (an event's starts_at, a crop's planted_at) is
 // hashed like any other, so a re-apply that restarts a window is still red.
-const STAMP_DEFAULT = /\b(now|clock_timestamp|statement_timestamp|transaction_timestamp)\s*\(|\bcurrent_(timestamp|date)\b|\blocaltimestamp\b/i;
-async function stateDigest(db) {
-  const fns = (await db.query(`select p.oid::regprocedure::text as k, md5(pg_get_functiondef(p.oid)) as v
-      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'public' and p.prokind in ('f', 'p') order by 1`)).rows;
-  const cols = (await db.query(`select c.relname::text as t, a.attname::text as col, a.attnum,
-         format_type(a.atttypid, a.atttypmod) as ty, pg_get_expr(d.adbin, d.adrelid) as def
-      from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
-      left join pg_attrdef d on d.adrelid = c.oid and d.adnum = a.attnum
-     where n.nspname = 'public' and c.relkind = 'r' order by 1, 3`)).rows;
-  const byTable = new Map();
-  for (const r of cols) {
-    const stamp = /^(timestamp|date)/.test(r.ty) && STAMP_DEFAULT.test(r.def || '');
-    if (!byTable.has(r.t)) byTable.set(r.t, []);
-    if (!stamp) byTable.get(r.t).push(`"${r.col.replace(/"/g, '""')}"`);
-  }
-  const rows = [];
-  for (const [t, keep] of byTable) {
-    const q = `public."${t.replace(/"/g, '""')}"`;
-    const rowText = keep.length ? `row(${keep.map((c) => `x.${c}`).join(', ')})::text` : `''`;
-    const r = (await db.query(`select count(*)::int as n, coalesce(md5(string_agg(${rowText}, E'\\n' order by ${rowText})), '') as h from ${q} x`)).rows[0];
-    rows.push({ k: t, v: `${r.n}/${r.h}` });
-  }
-  return { fns, rows, inv: digest(await inventory(db)) };
-}
-
 async function stagedTail() {
   const { claimOf } = await import('./apply-order-honesty.mjs');
   const m = await manifest();
@@ -1103,28 +1088,12 @@ async function stagedTail() {
   return tail;
 }
 
-async function secondApply(db, tail) {
+/** The tail as { file, sql }, and the second apply of it (tests/_second-apply.mjs). An excused file runs twice at its own place too. */
+async function secondApplyOfTail(db, tail) {
   const files = new Map(await chainFiles());
-  const before = await stateDigest(db);
-  const problems = [];
-  for (const f of tail) {
-    const sql = (await readFile(files.get(f), 'utf8')).replace(/\r\n/g, '\n');
-    try { await db.exec(`begin;\n${sql}\ncommit;`); }
-    catch (e) {
-      await db.exec('rollback').catch(() => {});
-      problems.push(`${f}: the second apply RAISED: ${String(e && e.message || e).split('\n')[0].slice(0, 240)}`);
-    }
-  }
-  const after = await stateDigest(db);
-  if (after.inv !== before.inv) problems.push('the second apply moved the schema inventory');
-  const diff = (label, a, b) => {
-    const am = new Map(a.map((r) => [r.k, r.v])); const bm = new Map(b.map((r) => [r.k, r.v]));
-    for (const [k, v] of am) if (bm.get(k) !== v) problems.push(`${label} ${k} ${bm.has(k) ? 'moved' : 'vanished'}${label === 'table' && bm.has(k) ? ` (rows ${v.split('/')[0]} -> ${bm.get(k).split('/')[0]})` : ''}`);
-    for (const k of bm.keys()) if (!am.has(k)) problems.push(`${label} ${k} appeared`);
-  };
-  diff('function', before.fns, after.fns);
-  diff('table', before.rows, after.rows);
-  return problems;
+  const steps = [];
+  for (const f of tail) steps.push({ file: f, sql: (await readFile(files.get(f), 'utf8')).replace(/\r\n/g, '\n') });
+  return secondApply(db, steps, { at: async (f) => (await bootReplay({ upTo: f, raw: true })).db });
 }
 
 /**
@@ -1375,7 +1344,7 @@ async function main() {
           try {
             await writeFile(path, JSON.stringify(m.manifestPatch(JSON.parse(original)), null, 2));
             const inv = await fingerprint();
-            if (digest(inv) !== base.digest) caught = 'fingerprint';
+            if (digest(inv) !== digest(base.inventory)) caught = 'fingerprint';
           } catch (e) {
             caught = e.replay || e.harness ? 'replay' : 'replay';
           } finally {
@@ -1384,7 +1353,7 @@ async function main() {
         } else {
           const patches = new Map(m.patches);
           const inv = await fingerprint(patches, m.seedBefore);
-          if (digest(inv) !== base.digest) caught = 'fingerprint';
+          if (digest(inv) !== digest(base.inventory)) caught = 'fingerprint';
         }
       } catch (e) {
         if (e.harness && !e.replay) {
@@ -1433,12 +1402,11 @@ async function main() {
         'Regenerate ONLY with `node tests/schema-drift.mjs --write`, and only when the',
         'schema change was intended — the diff of this file is the review surface.',
         'What it can and cannot see is documented in the header of tests/schema-drift.mjs.',
+        'Two branches merge here by themselves (.gitattributes merge=union). If the merged list is not',
+        'what the merged migrations build, the check says which object, and --write settles it.',
       ],
-      generated: new Date().toISOString().slice(0, 10),
-      digest: d,
-      counts: Object.fromEntries(CATEGORIES.map((c) => [c, inv[c].length])),
       known_production_delta: prev.known_production_delta || null,
-      inventory: inv,
+      inventory: Object.fromEntries(CATEGORIES.map((c) => [c, [...inv[c], LIST_END]])),
     };
     await writeFile(BASELINE, `${JSON.stringify(out, null, 1)}\n`);
     console.log(`baseline written: ${d}`);
@@ -1449,15 +1417,15 @@ async function main() {
   let base;
   try { base = JSON.parse(await readFile(BASELINE, 'utf8')); }
   catch {
-    console.error('no baseline — run: node tests/schema-drift.mjs --write');
+    console.error('no readable baseline — run: node tests/schema-drift.mjs --write');
     process.exit(2);
   }
 
-  if (d === base.digest) {
+  if (d === digest(base.inventory)) {
     console.log(`schema-drift: OK — repo rebuilds to the committed fingerprint (${d.slice(0, 12)}…)`);
     const tail = await stagedTail();
     const t1 = Date.now();
-    const bad = await secondApply(end.db, tail);
+    const bad = await secondApplyOfTail(end.db, tail);
     if (bad.length) {
       console.error(`\nSECOND APPLY NOT BYTE-IDENTICAL on the staged tail (${tail.length} file(s), CLAUDE.md §4):`);
       for (const b of bad) console.error(`  - ${b}`);
@@ -1470,7 +1438,7 @@ async function main() {
     console.error('SCHEMA DRIFT: the repo no longer rebuilds to the committed baseline.\n');
     let n = 0;
     for (const c of CATEGORIES) {
-      const was = new Set(base.inventory[c] || []);
+      const was = new Set(listOf(base.inventory[c]));
       const now = new Set(inv[c]);
       const gone = [...was].filter((x) => !now.has(x));
       const added = [...now].filter((x) => !was.has(x));

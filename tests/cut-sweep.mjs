@@ -36,6 +36,7 @@
 //               ONE row of its units; the terms trigger is enabled after and still refuses a writer; the claim pays the task's gold and
 //               its pick as the catalogue reads it, never the cut item, and no sealed cache that was cut since the take (1555)
 //   CS-PIECE    a Trait piece of a cut base goes, free or worn (the worn one's base leaves the worn set in the held block): ONE row each
+//   CS-MOLD     a Hearth Mold with parts in it (a piece row whose base is no item) stays through a whole items list, its parts too
 //   CS-RETRY    each of the above: a second run of the block finds nothing and writes nothing
 //   CS-STRANDED the post-replace verify refuses a cut item left in each pending place, naming it
 //   CS-FK       A MONSTER: a held tally task's catalogue row (its monster) cannot be removed while a hero holds it (23503); one no hero
@@ -310,6 +311,22 @@ const ARMS = {
     return p;
   },
 
+  async 'CS-MOLD'(db, B, k) {
+    const p = [], real = await k.one("select to_regclass('public.hearth_molds') is not null");   // before 2672-hearth-molds.sql: a row with that base
+    const id = await k.one(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, kill_unit, at_ms, instance_id)
+                            values ($1, 0, 'hearth_mold', $2, 1, $3, $4::jsonb, 'mill_cellar', 0, 1, 0, 1, gen_random_uuid()) returning id::text`,
+      [U, real ? 'mold' : 'weapon', real ? 'mold' : 'rare', real ? '[]' : '["x"]']);
+    if (real) await k.q("insert into public.hearth_molds (piece_id, band, main, second, named, parts) select $1, m.band, m.type, 'beast', m.item_id, jsonb_build_object(m.item_id, 40) from public.hr_mold_parts m where m.named order by m.item_id limit 1", [id]);
+    const parts = () => k.one('select parts::text from public.hearth_molds where piece_id = $1', [id]);
+    const had = real ? await parts() : null, before = await k.ledAll(), v = await k.version();
+    const r = (await k.sweep(B)) || (await k.run(B.verify));
+    if (r) return [r];
+    if (!(await k.q('select 1 from public.trait_pieces where id = $1', [id])).length) p.push('an items list took a Hearth Mold');
+    if (real && (!had || await parts() !== had)) p.push('the parts in it were ' + had + ', now ' + await parts());
+    if (await k.ledAll() !== before || await k.version() !== v) p.push('the list journalled or moved a version for a mold it leaves alone');
+    return p;
+  },
+
   async 'CS-STRANDED'(db, B, k) {
     const p = [];
     const clean = await k.run(B.verify);
@@ -433,13 +450,17 @@ const MUTANTS = [
     w := replace(v, '(select i.item_id from public.hr_items i where i.item_id = t.cache_item) as cache_item', 't.cache_item');
     if w = v then raise exception 'HARNESS: the claim has no cache read to break'; end if; execute w; end $m$` }],
   ['CS-TALLY', 'P5 leaves the terms trigger off', [sub('pending', '    alter table public.hero_tally_tasks enable trigger hr_tally_task_terms;\n', '')]],
-  ['CS-PIECE', 'P6 skipped and the §4 off', [sub('pending', 'for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) loop',
+  ['CS-PIECE', 'P6 skipped and the §4 off', [sub('pending', 'for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) and t.base <> all (' + REG.OWN_BASES_SQL + ') loop',
     'for r in select distinct t.user_id from public.trait_pieces t where false loop'), ...off]],
   ['CS-PIECE', 'P6 takes only a free piece', [sub('pending', 'with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep)',
     'with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep) and t.worn_slot is null'), ...off]],
+  ['CS-MOLD', 'P6 takes a Hearth Mold as a cut base', [
+    sub('pending', "      'trait_pieces', 'h.base <> all ($1) and h.base <> all (" + REG.OWN_BASES_SQL.replace(/'/g, "''") + ")'", "      'trait_pieces', 'h.base <> all ($1)'"),
+    sub('pending', 'from public.trait_pieces t where t.base <> all (c_keep) and t.base <> all (' + REG.OWN_BASES_SQL + ') loop', 'from public.trait_pieces t where t.base <> all (c_keep) loop'),
+    sub('pending', 't.user_id = r.user_id and t.base <> all (c_keep) and t.base <> all (' + REG.OWN_BASES_SQL + ')', 't.user_id = r.user_id and t.base <> all (c_keep)')]],
   ['CS-QUIET', 'the block bumps every hero it can see', [sub('pending', 'where s.user_id = any (v_users);', 'where s.user_id = any (v_users) or true;')]],
   ['CS-STRANDED', 'the post-replace verify never refuses', [sub('verify', "    if v_n <> 0 then raise exception 'VERIFY: % pending row(s) of public.% name an item", "    if false then raise exception 'VERIFY: % pending row(s) of public.% name an item")]],
-  ['CS-STRANDED', 'the verify reads no Trait piece', [sub('verify', "      'trait_pieces', 'h.base <> all ($1)'", "      'trait_pieces', 'false'")]],
+  ['CS-STRANDED', 'the verify reads no Trait piece', [sub('verify', "      'trait_pieces', 'h.base <> all ($1) and h.base <> all (" + REG.OWN_BASES_SQL.replace(/'/g, "''") + ")'", "      'trait_pieces', 'false'")]],
   ['CS-PLACES', 'a pending place leaves the registry', { reg: (r) => ({ ...r, PENDING: r.PENDING.filter((x) => x.table !== 'hunt_equip_pending') }) }],
   ['CS-PLACES', 'an exempt reason leaves the registry', { reg: (r) => { const e = { ...r.EXEMPT }; delete e['hero_tally_asks.task_id']; return { ...r, EXEMPT: e }; } }],
   ['CS-PLACES', 'the registry names a column that is gone', { reg: (r) => ({ ...r, EXEMPT: { ...r.EXEMPT, 'hunt_bag.loot_line': 'x' } }) }],

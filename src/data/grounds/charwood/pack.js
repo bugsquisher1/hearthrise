@@ -117,7 +117,7 @@ export default definePack({
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value 2 gold a Level of its dropper, raw) */
   items: {
     soot_knot: { n: 'Soot Knot', icon: '⚫', v: 272, raw: true, part: true },
-    collier_rake_tine: { n: 'Rake Tine', icon: '🔩', v: 276, raw: true, part: true },
+    collier_rake_tine: { n: 'Charwood Rake Tine', icon: '🔩', v: 276, raw: true, part: true },
     reek_jar: { n: 'Reek Jar', icon: '🫙', v: 280, raw: true, part: true },
     char_oak_knot: { n: 'Char Oak Knot', icon: '🪵', v: 284, raw: true, part: true },
     smolder_coal: { n: 'Smolder\'s Coal', icon: '🔥', v: 294, raw: true, part: true },

@@ -42,14 +42,14 @@ const load = async (root) => {
   M.danger = await imp('src/core/hunt/danger.js');
   M.dangerData = await imp('src/data/danger.js');
   M.roleData = await imp('src/data/monster-roles.js');
-  M.spells = await imp('src/data/monster-spells.js');
+  M.spells = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
   M.bosses = await imp('src/data/bosses.js');
-  M.statuses = await imp('src/data/statuses.js');
+  M.statuses = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   M.tower = await imp('src/core/hunt/tower.js');
   M.towerSheet = await imp('src/data/balance-sheet.js');
   M.towerData = await imp('src/data/tower.js');
   M.tiers = await imp('src/core/hunt/dial.js');
-  M.grounds = await imp('src/data/hunt-grounds.js');
+  M.grounds = { ...await imp('src/data/hunt-grounds.js'), ...await imp('src/data/checks/hunt-grounds.js') };
   M.combat = await imp('src/core/combat.js');
   M.vitals = (await imp('src/data/core-model.js')).VITALS;
   M.root = root;

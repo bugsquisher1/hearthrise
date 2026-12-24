@@ -37,6 +37,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-02-07-level-curve-wickstead (lane/a-v0263-reds): Wickstead opened (8-18 solo, v0.2.63), so the pace was re-measured
@@ -80,7 +81,8 @@ function pinLevels(rows) {
 }
 
 /** The SQL for a curve, read through xp.js's own functions (`XP`: { levelCurveRows, charXpForLevel }). */
-export function buildSql(XP) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(XP) {
   const rows = XP.levelCurveRows();
   if (!rows.length || rows[0].from !== 1) throw new Error('gen-level-curve: the curve does not start at Level 1');
   const pins = pinLevels(rows).map((L) => [L, XP.charXpForLevel(L)]);

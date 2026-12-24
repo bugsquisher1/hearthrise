@@ -103,6 +103,9 @@ export const GEAR_STEPS = Object.freeze({
     'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'behind_the_bar+scorched_grip',
     'scorched_grip+slaked_lime', 'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'liquor_soak+packed_ice',
     'crag_shelter+slag_skin', 'long_burn+scorched_grip',
+    /* the eight of 2026-12-24 beside a Trait their hero cannot use (traits.js `users`) */
+    'pyre_tender+shoulder_to_shoulder', 'candle_stub+shoulder_to_shoulder', 'high_and_dry+shoulder_to_shoulder', 'empty_wagon+lingering_wounds',
+    'briar_salve+lingering_wounds', 'field_dressing+lingering_wounds', 'behind_the_bar+haul_in', 'haul_in+slaked_lime', 'haul_in+long_burn', 'damped_down+spare_bolt',
   ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)
@@ -187,5 +190,7 @@ const NO_TRAITS = Object.freeze([]);
 export const fixedTraitsOf = (itemId) => (typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS);
 
 const PLAIN_SIZE = Object.freeze({ steps: GEAR_STEPS.traitSteps, shown: GEAR_STEPS.shownPct.rank, slice: 'gear' });
-/** What Trait row `row` is worth by rank: { steps, shown (the percent its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
-export const traitSizeOf = (row) => (row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);
+/* an act's (traits.js `does`): its own amounts shown, a plain Trait's steps for what a rank costs */
+const ACT_SIZES = new Map(Object.values(TRAIT_ROWS).filter((t) => t.does).map((t) => [t, Object.freeze({ steps: PLAIN_SIZE.steps, shown: t.amounts, slice: PLAIN_SIZE.slice })]));
+/** What Trait row `row` is worth by rank: { steps, shown (what its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
+export const traitSizeOf = (row) => (row && row.does ? ACT_SIZES.get(row) || PLAIN_SIZE : row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);

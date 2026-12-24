@@ -152,7 +152,8 @@ export async function runAll({ mutate } = {}) {
     const bestOf = (type, field) => Object.keys(ITEMS)
       .filter((id) => ITEMS[id] && ITEMS[id].weaponType === type && ITEMS[id][field])
       .sort((a, b) => (ITEMS[b][field] || 0) - (ITEMS[a][field] || 0))[0];
-    const BOW = bestOf('ranged', 'rangeStrB');
+    /* the best BOW: a crossbow fires bolts only and a javelin throws itself, so neither runs dry of arrows (v0.3.48) */
+    const BOW = Object.keys(ITEMS).filter((id) => ITEMS[id].weaponType === 'ranged' && ITEMS[id].rangeStrB && !ITEMS[id].discipline).sort((a, b) => ITEMS[b].rangeStrB - ITEMS[a].rangeStrB)[0];
     /* The MAGE's weapon (Tyler 2026-10-19: Mage = wand + spellbook; a staff is the Healer's, who heals
        rather than spends runes on blows): the first destruction-discipline magic weapon, a wand. */
     const STAFF = Object.keys(ITEMS).find((id) => ITEMS[id] && ITEMS[id].weaponType === 'magic' && ITEMS[id].discipline === 'destruction');

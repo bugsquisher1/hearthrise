@@ -230,6 +230,7 @@ export const LEVER_MOVES = Object.freeze({
     ['~gear.armor', 'the same split, the armor slots\' side']],
   'gear.named-piece': [['+gear.weapon', 'a named Scarce piece keeps its own item Level, up to 5 over the ground base, and the power step reads it as it is (danger.js named)']],
   'gear.trait-budget': [['+gear.special', 'a Trait of rank r adds traitSteps[r] to the gear part while its condition holds (gear-steps.js)']],
+  'traits.acts': [['+gear.special', 'what the Traits that act do (traits.js `amounts`, trait-acts.js): the wider area, the longer bleed, the extra shot and the shields grow with their size']],
   'gear.trait-trade': [['+gear.special', 'a trade Trait adds tradeSteps to offense and takes traitSteps from defense while its condition holds (traits.js trade)']],
   'gear.trait-sizes': [['+gear.special', 'a Trait with a size adds that size\'s steps while its condition holds, in its own slice (gear-steps.js traitSizeOf)']],
   'gear.traits': [['~gear.special','each Trait\'s condition and source decide when its steps count and on which ground it rolls']],

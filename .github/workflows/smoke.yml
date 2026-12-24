@@ -1893,6 +1893,13 @@ jobs:
         run: |
           node tests/stamina-to-work.mjs
           node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
+      # tests/whole-list.mjs
+      - name: Whole lists - a generated list refuses to erase rows another branch added
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/whole-list.mjs
+          node tools/mutant-gate.mjs node tests/whole-list.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -2281,6 +2288,13 @@ jobs:
         run: |
           node tests/shop-to-storage.mjs
           node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest
+      # tests/steady-after-a-wipe.mjs
+      - name: Risk after a wipe - the heroes that died plan on Steady, and nobody else does
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/steady-after-a-wipe.mjs
+          node tools/mutant-gate.mjs node tests/steady-after-a-wipe.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -2828,6 +2842,13 @@ jobs:
         background: true
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/balance-readings.mjs
+      - name: Balance readings - which kept measurements are out of date (a warning), and none without a date
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/balance-readings.mjs
+          node tools/mutant-gate.mjs node tests/balance-readings.mjs --selftest
       # tests/boot-path-heavy.mjs
       - name: Boot path - the hunt summary, the Tally, Storage and the hunting grounds' maps load on need, never with the town
         if: ${{ !cancelled() }}
@@ -3050,6 +3071,13 @@ jobs:
         background: true
         run: |
           node tests/idle-jobs.mjs
+      # tests/imbue-hints.mjs
+      - name: Imbuement hints - the ground's line, the idle mark, the creature's page and the Hunt Report's words
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/imbue-hints.mjs
+          node tools/mutant-gate.mjs node tests/imbue-hints.mjs --mutate
       # tests/iron-chat-tasks.mjs
       - name: Iron chat and tasks - the see-through Chat and the Tasks list draw by their rules
         if: ${{ !cancelled() }}
@@ -3141,6 +3169,13 @@ jobs:
         run: |
           node tests/market-read-wait.mjs
           node tools/mutant-gate.mjs node tests/market-read-wait.mjs --mutate
+      # tests/merge-records.mjs
+      - name: Records merge by themselves - two branches' lines are both kept, and a security entry stands once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/merge-records.mjs
+          node tools/mutant-gate.mjs node tests/merge-records.mjs --selftest
       # tests/mounts-draw.mjs
       - name: Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
         if: ${{ !cancelled() }}
@@ -4822,8 +4857,15 @@ jobs:
         run: |
           node tests/ground-advice.mjs --keep-world
           node tools/mutant-gate.mjs node tests/ground-advice.mjs --mutate --reuse-world
+      # tests/imbue-supply.mjs
+      - name: Imbuement recipes take 4 to 10 hunted hours a hero to supply, each part from one monster, no two parts under one name
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/imbue-supply.mjs
+          node tools/mutant-gate.mjs node tests/imbue-supply.mjs --mutate
       # tests/imbue.mjs
-      - name: Imbuement rows (one of each kind a slot, a part from another open ground, no family keys), life, the fee, the worn set and the consumable slice's room
+      - name: Imbuement rows (nine made in 25 sizes, ten retired that lose nobody anything), exact sizes, life, the fee, the worn set, the slice's room, Thrift and the Leech
         if: ${{ !cancelled() }}
         background: true
         run: |
@@ -5273,6 +5315,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-ready.mjs
+      - name: Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-ready.mjs
+          node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
       # tests/hunts-iron.mjs
       - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
         if: ${{ !cancelled() }}

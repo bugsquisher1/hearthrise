@@ -128,12 +128,13 @@ const ARMS = {
   'TF-ROWS'(X) {
     const { T, D, STORE_KIT, cat } = X;
     const out = [];
-    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade', 'alt']);
+    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade', 'alt', 'early']);
     /* a tool fitting's hunted part is a named good and a whole count of it (09 4.22); where it drops is tests/kit-recipes.mjs KR-CLOSED's */
     const FITS = new Set(Object.values(D.WORK_FITS).map((f) => f.kind));
     for (const [id, k] of Object.entries(D.KINDS)) {
       for (const key of Object.keys(k)) if (!ALLOWED.has(key) && !(key === 'finds' && FITS.has(id) && Object.values(k.finds).every((n) => Number.isInteger(n) && n > 0))) out.push(`${id} types its own ${key}: a kind row holds shares, rungs and names only`);
-      for (const m of k.from || []) for (const key of Object.keys(m)) if (key !== 'kind' && key !== 'share') out.push(`${id}'s material ${m.kind} types its own ${key}`);
+      /* the early share (09 4.23) is a material's share, held as `from` is: never a count */
+      for (const m of [...(k.from || []), ...(k.early ? [k.early] : [])]) for (const key of Object.keys(m)) if (key !== 'kind' && key !== 'share') out.push(`${id}'s material ${m.kind} types its own ${key}`);
       for (const m of k.hunted || []) for (const key of Object.keys(m)) if (key !== 'stream' && key !== 'share') out.push(`${id}'s hunted ${m.stream} types its own ${key}`);
     }
     for (const k of Object.values(cat.kinds)) {
@@ -409,6 +410,7 @@ const JS_MUTANTS = [
   ['a refined good and a part pay the fee too', 'TF-09', 'src/core/trades.js', '  if (!kind.final) return 0;\n', ''],
   ['the raw unit holds the refine too', 'TF-09', 'src/core/trades.js', 'Math.round(budget(RAW_UNIT_OF) * S.gather)', 'Math.round(budget(RAW_UNIT_OF) * (S.gather + S.refine))'],
   ['a kit takes a counted hunted part, as only a fitting may', 'TF-ROWS', 'src/data/trades.js', "meal: freeze({ trade: 'cooking',", "meal: freeze({ finds: freeze({ rat_tail: 3 }), trade: 'cooking',"],
+  ['an early share types its own count', 'TF-ROWS', 'src/data/trades.js', "early: share('grain', 0.25)", "early: { kind: 'grain', share: 0.25, n: 37 }"],
   ['a kind row types its own time', 'TF-ROWS', 'src/data/trades.js', "meal: freeze({ trade: 'cooking',", "meal: freeze({ ms: 3000, trade: 'cooking',"],
   ['a hunted input ignores the kit-hours', 'TF-ROWS', 'src/core/trades.js', 'levers.cover[h.stream] * h.share * kitHours * 1000', 'levers.cover[h.stream] * h.share * 1000'],
   ['the rung ladder starts at Level 0', 'TF-ROWS', 'src/core/trades.js', 'R: 1 + (r - 1) * levers.rungs.span', 'R: (r - 1) * levers.rungs.span'],

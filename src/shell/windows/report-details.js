@@ -5,6 +5,7 @@
 // back 5 times, last when Barrow Pikeman took Una to 4% health" (the party's). Each fact is a row now, and says whose it is by where it stands:
 //   TIME IN HUNT        a row a hero, how long and what ended it, when they did not go home as one (../hunt-times.js)
 //   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  the Risk, where the hunt stood, the deepest and the last Retreat
+//   IMBUEMENTS          a row a worn imbuement, what it did for its hero
 //   XP GAINED           a row a hero   ·   HEALING SOURCES  the party's   ·   SUPPLY CONSUMPTION  the party's, what ran out and the cost an hour
 //   ABILITY USAGE       the hero picked on the stage: what fired, its share, and what never did with the reason
 // Display only, over the stored cards (./report-cards.js) and their reports (../../hunt-view/hunt-report.js): the server's counts. Today's card keeps
@@ -25,7 +26,7 @@ import { STANCE_IDS } from '../../session/danger-sections.js';
 import { changedSlot } from '../../hunt-view/hunt-report.js';
 import { sanitizeSummaries } from '../../hunt-view/summary-model.js';
 import { summariesOf } from '../../hunt-view/summary-recorder.js';
-import { firedByFood, healthPct, usedName } from '../hunt-report.js';
+import { firedByFood, healthPct, imbueDid, usedName } from '../hunt-report.js';
 import { abilityName, itemName, monsterName, skillName } from '../widgets/bits.js';
 import { timesOf, stillOut } from '../hunt-times.js';
 import { depthOf, longestOf, partsOf } from './report-cards.js';
@@ -76,6 +77,15 @@ function costRows(party, d) {
     .map(([depth, each]) => [t('early.rd_cost_at', { depth }), gold(each.reduce((n, x) => n + x[1], 0))]);
 }
 
+/* what each hero's imbuements did, its sessions of this hunt added up */
+function imbueRowsOf(party) {
+  return party.flatMap(({ name, card }) => {
+    const sum = new Map();
+    for (const c of partsOf(card)) for (const [im, n] of (c.report && c.report.imb) || []) sum.set(im, (sum.get(im) || 0) + n);
+    return imbueDid([...sum]).map(([imbue, did]) => [party.length > 1 ? name + ' · ' + imbue : imbue, did]);
+  });
+}
+
 /* the party's supplies, an item a row whoever used it, the most used first; then what ran out, for whom and when, and the cost an hour by Depth */
 function supplyRows(party, d) {
   const used = new Map();
@@ -111,6 +121,7 @@ export function detailsOf({ cur, party, hero, prev, d, out = [] }) {
     { id: 'depth', title: t('glossary.word_depth'), rows: depthRows(cur, d) },
     { id: 'xp', title: t('summary.ir_fig_xp'), rows: party.length > 1 ? xp.map((x) => [x.name, t('summary.ir_xp', { amount: whole(x.card.xp) })]) : [] },
     { id: 'heal', title: t('early.rd_heal'), rows: heal },
+    { id: 'imb', title: t('satchel.imbuements'), rows: imbueRowsOf(party) },
     { id: 'sup', title: t('hunting.supplies_used'), rows: supplyRows(party, d) },
     { id: 'use', title: t('report.rules_head'), of: party.length > 1 && who ? who.name : '', rows: who ? usageRows(who.card, prev) : [] },
   ].filter((s) => s.rows.length);

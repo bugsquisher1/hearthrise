@@ -34,22 +34,19 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Monster HP, damage, armor, resistances and behavior | 38 | 16 | 9 | 4 | 9 | 5 | 23 | 27 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
-| Equipment stats and progression | 32 | 12 | 5 | 12 | 3 | 0 | 19 | 23 |
+| Equipment stats and progression | 33 | 12 | 5 | 13 | 3 | 0 | 20 | 24 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
-| **All** | **287** | 159 | 30 | 70 | 28 | 25 | 158 | 178 |
+| **All** | **288** | 159 | 30 | 71 | 28 | 25 | 159 | 179 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
-| | Count |
+| | |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 979 (in 403 files, 44006 typed numbers) |
-| Claimed by a lever | 349 |
-| Claimed by a not-a-lever reason | 630 |
-| Unclaimed | 0 |
+| Top-level bindings in the rule code that hold a typed number, claimed and not | `node tools/balance-program/levers.mjs` prints today's. An unclaimed one is a red `--check` |
 | Exceptions, intentional and accidental | 19 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
 <!-- END GENERATED:CENSUS -->
@@ -240,8 +237,8 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `gear.step-tier` A gear tier in steps, and how far ahead gear is worn | Equipment stats and progression | the power step (R9) reads it. No engine path does yet |
 | not-built | `gear.trait-rank-gate` The highest Trait rank a ground rolls, by its entry Level | Equipment stats and progression | no roller reads it until wave 4 |
 | not-built | `guide.price` Party guide: the price and the gain of a share | Economy sources and sinks | bought in town, outside a hunted cell |
-| not-built | `imbue.parts` Imbuement parts | Imbuement effects | the Artificing bench that makes an imbuement from its part is the K1 job slice's. The switch imbuements is off |
-| not-built | `imbue.rules` Imbuements: 4 steps each, 20 hunted hours, no fee | Imbuement effects | the switch imbuements is off. The bench, the items and the fight conditions are owed (21 section 3.9) |
+| not-built | `imbue.parts` Imbuement parts | Imbuement effects | no measured run has made one yet (tests/imbue-supply.mjs counts the hours a recipe takes) |
+| not-built | `imbue.rules` Imbuements: 25 exact sizes, 20 hunted hours, no fee | Imbuement effects | no measured hunt has worn the nine yet (test hunts owed, 2026-12-24) |
 | not-built | `ledger.aura` Party auras: steps on every ally in reach while the move is slotted | Equipment stats and progression | no move names an aura yet (the Wraps stay hidden). The Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json) |
 | not-built | `ledger.ramp-slices` The power ledger: the ramp and the slice caps | Equipment stats and progression | no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4) |
 | not-built | `leech.rows` Spell leech and mana back | Life and mana leech | every leech row sits behind NECROTIC_STORM.live (false), and no default bar casts them |
@@ -253,6 +250,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `spell.status-keys` Stacking keys: how one effect's sources count | Spell coefficients, costs, cooldowns and areas | no hero carries an add-key status yet |
 | not-built | `spell.statuses-hidden` The hidden statuses (E2): Poison, Armor Break, Weakened, Silenced, Burning Ground, Guarded, Emboldened, Renewing, and the engine pieces: Mending, Echo, Sapped, Frozen Ground, Blunted, Kindled, Steeped, Stoked, Whetted, Braced | Spell coefficients, costs, cooldowns and areas | hidden: no move, Trait or Signature lands them yet (the Roads, the Wraps) |
 | not-built | `temper.steps` Temper on steps: ranks by Level, price in hours of wage, the re-seat | Equipment stats and progression | the switch temper_steps is off and the Temper Kit is not an item. T1 measured with tools/balance-program/candidates/temper-5.json |
+| not-built | `traits.acts` What the six Traits that do something are worth | Equipment stats and progression | the test hunts at Levels 97 to 200 are owed (2026-12-24) |
 | not-in-runs | `amount.ammo-steps` What arrows, bolts and whetstones add on a scaled ground | Base damage coefficients | the matrix kits carry the free ammo |
 | not-in-runs | `amount.blow-top` A hero's blow at a gap of 0, by weapon type | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
 | not-in-runs | `amount.cut-steps` What a gear cut moves on a scaled ground | Armor and mitigation | the matrix kits wear standard pieces, never a cut |

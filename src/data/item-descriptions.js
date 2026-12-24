@@ -9,8 +9,7 @@
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { WAVE3_DESC } from './wave3-uniques.js';
-import { SLOT_DESC } from './slot-ladders.js';
-import { LIB2_DESC } from './library2-items.js';
+import { SLOT_DESC, LIB2_DESC } from './item-lines.js';
 import { CHAMPION_DESC } from './champions.js';
 import { DRINK_DESC } from './drinks.js';
 import { IMBUE_DESC } from './imbuements.js';
@@ -338,15 +337,40 @@ export const ITEM_DESC = {
   'wolfram_ore': 'Heavy gray ore the vault cutters under Havora struck. The old name means wolf\'s foam. A smith smelts it into Wolfram Bars',
   'wolfram_bar': 'A bar of wolfram, heavier than it looks. The smith mixes three of them into the salts that temper Wolfram gear',
   'wolfram_temper_salts': 'Three Wolfram Bars ground down to a gray grit. The smith tempers Wolfram, Eelskin and Cerecloth gear with them',
-  'imbue_brute_ward': 'Wasp stings sewn under the lining of body armor. Brutes hit you a little softer for twenty hours of hunting',
-  'imbue_small_brute_edge': 'Kobold scale ground into a weapon\'s edge. It bites a little deeper into Brutes for twenty hours of hunting',
-  'imbue_small_life_leech': 'Bat fangs set inside a helmet. For twenty hours of hunting, each hit you land gives back a little health',
+  'imbue_human_slayer_1': 'A weapon imbuement made from what soldiers and outlaws leave behind. It finds the gaps in Human armor',
+  'imbue_human_slayer_2': 'Pike ferrules and brass tags, worked into a weapon. It knows where Human armor is thin',
+  'imbue_human_slayer_3': 'Briar hooks and a sower\'s bag, worked into a weapon. It slips past Human armor and catches on what is underneath',
+  'imbue_undead_slayer_2': 'A weapon imbuement of grave iron and bone tools. The dead are slower to get up from it',
+  'imbue_undead_slayer_3': 'A flesher\'s blade and a nose ring, worked into a weapon. The dead feel this one, and they feel little else',
+  'imbue_elemental_slayer_1': 'A weapon imbuement of glass and road charms. It bites into things that have no flesh to cut',
+  'imbue_elemental_slayer_2': 'Ford weed and toll tokens, worked into a weapon. It cuts what is made of fire, stone or water',
+  'imbue_elemental_slayer_3': 'Wisp glass and soldiers\' badges, worked into a weapon. It finds something to cut where there is no flesh',
+  'imbue_might_1': 'A weapon imbuement hammered from slag and rivets. It puts more weight behind every blow',
+  'imbue_might_2': 'Green rivets and barge nails, driven into a weapon. Every blow lands heavier',
+  'imbue_might_3': 'A slag core and a chalk heart, set into a weapon. Every blow lands as if you were twice as big',
+  'imbue_iron_ward_1': 'A body armor imbuement set with iron. It spreads a blow across the whole chest',
+  'imbue_iron_ward_2': 'Pike bands fixed across body armor. They take the weight out of a blow before it reaches your ribs',
+  'imbue_iron_ward_3': 'Rat tails and lime balls, worked into body armor. It sounds foolish until something hits you',
+  'imbue_fire_ward_1': 'A body armor imbuement made from the tools of people who work with fire. It keeps the heat off you',
+  'imbue_fire_ward_2': 'A mudlark\'s hook and banner cord, worked into body armor. Flames find less to hold on to',
+  'imbue_life_leech_1': 'A helmet imbuement of teeth and nails. It gives you back a little of every wound you deal',
+  'imbue_life_leech_2': 'Coffin nails and old spurs, worked into a helmet. A little of every wound you deal comes back to you',
+  'imbue_life_leech_3': 'Barrow nails and lookouts\' whistles, worked into a helmet. Every wound you deal feeds you a little',
+  'imbue_full_belly_1': 'A helmet imbuement that smells of the kitchen. Food and drinks do more for whoever wears it',
+  'imbue_full_belly_2': 'Green rivets and mud hooks, worked into a helmet. It is not pretty, but food and drinks do more for you',
+  'imbue_full_belly_3': 'Rake tines and jars of reek, worked into a helmet. It smells bad, but food and drinks do more for you',
+  'imbue_thrift_1': 'A helmet imbuement of quills and feathers. It steadies the hand, so fewer shots and runes go to waste',
+  'imbue_thrift_2': 'Rake tines and warrant seals, worked into a helmet. You waste fewer shots and runes',
+  'imbue_thrift_3': 'Bundles of bolts and gibbet feathers, worked into a helmet. More of your shots and runes last to the next fight',
+  'imbue_brute_ward': 'An imbuement nobody makes any more. Until its hours run out, it works like Iron Ward I',
+  'imbue_small_brute_edge': 'An imbuement nobody makes any more. Until its hours run out, it works like Might I',
+  'imbue_small_life_leech': 'An imbuement nobody makes any more. Until its hours run out, it works like Life Leech I',
   'imbue_small_mana_leech': 'Glowing moss tucked inside a helmet. For twenty hours of hunting, each hit you land gives back a little mana',
-  'imbue_swarm_edge': 'Thicket burrs pressed into a weapon\'s edge. It cuts a little deeper into Swarms for twenty hours of hunting',
-  'imbue_fire_ward': 'Ford weed bound with bones. Worked into body armor, it turns some of the fire aside for twenty hours of hunting',
-  'imbue_fire_edge': 'A rake tine from the Pyre Field, bound with grave dust. Worked into a weapon, it burns as it cuts for twenty hours of hunting',
-  'imbue_brute_edge': 'A pike ferrule bound with grave dust. Worked into a weapon, it bites deeper into Brutes for twenty hours of hunting',
-  'imbue_life_leech': 'A mudlark hook bound with bones. Worked into a helmet, it draws back some life for twenty hours of hunting',
+  'imbue_swarm_edge': 'An old imbuement for fighting swarms, and nobody makes it any more. Until its hours run out, it works like Might I',
+  'imbue_fire_ward': 'An imbuement nobody makes any more. Until its hours run out, it works like Fire Ward I',
+  'imbue_fire_edge': 'An old imbuement of fire, and nobody makes it any more. Until its hours run out, it works like Might II',
+  'imbue_brute_edge': 'An imbuement nobody makes any more. Until its hours run out, it works like Might II',
+  'imbue_life_leech': 'An imbuement nobody makes any more. Until its hours run out, it works like Life Leech II',
   'imbue_mana_leech': 'An urn shard bound with bones. Worked into a helmet, it draws back some mana for twenty hours of hunting',
   'iron_gauntlets': 'Iron gauntlets that save the knuckles in a brawl',
   'iron_helm': 'A plain iron helmet that\'ll turn a glancing hit',

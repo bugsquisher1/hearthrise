@@ -17,7 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
-import { catalogueTables, keepSql, backSql, BACK_STEPS, KEEP_SCHEMA } from '../tools/lib/step-back.mjs';
+import { catalogueTables, keepSql, backSql, giveBackSql, BACK_STEPS, KEEP_SCHEMA } from '../tools/lib/step-back.mjs';
 
 const U = '00000000-0000-4000-8000-00000057e9b0';
 /* the chain's end plus what the planted release will take away */
@@ -58,6 +58,7 @@ update public.hr_sb_row set kind = 'z', takes = 'q';
 insert into public.hr_sb_row (id, kind) values ('three', 'z');
 insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_bolts","name":"Planted Bolts"}')).* from public.hr_items i where i.item_id = 'planted_arrows';
 insert into public.hr_trade_recipes select (jsonb_populate_record(r, '{"recipe":"bolt_b9","kind":"bolt","face":"planted_bolts","name":"Fletch Planted Bolts"}')).* from public.hr_trade_recipes r where r.recipe = 'arrow_b9';
+insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_scythe","name":"Planted Scythe"}')).* from public.hr_items i where i.item_id = 'iron_sword';
 create function public.hr_sb_tell() returns trigger language plpgsql as $f$ begin return new; end $f$;
 create trigger sb_new after insert on public.hr_sb_row for each row execute function public.hr_sb_tell();
 alter table public.player_state add column sb_pick int;`;
@@ -67,6 +68,16 @@ update public.player_state set sb_pick = 4, level_xp = level_xp + 5000 where use
 update public.player_inventory set qty = qty + 9 where user_id = '${U}' and item_id = 'iron_arrows';
 insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'planted_bolts', 11);
 insert into public.account_bank (user_id, item_id, qty) values ('${U}', 'planted_bolts', 6);
+delete from public.player_equipment where user_id = '${U}' and equip_slot = 'weapon';
+insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ('${U}', 0, 'weapon', 'planted_scythe');
+insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'planted_scythe', 2);
+insert into public.account_bank (user_id, item_id, qty) values ('${U}', 'planted_scythe', 4);
+select public.hr_hunt_enter_for('${U}', 0, 'mosslight_glade', '[]'::jsonb, 0, null);
+insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, item_id, lands_at, intent_id)
+  select s.id, s.user_id, 0, 'weapon', 'planted_scythe', now(), gen_random_uuid() from public.hunt_sessions s where s.user_id = '${U}' and s.ended_at is null;
+set constraints all immediate;
+insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+  values ('${U}', 0, 'planted_scythe', 'weapon', 20, 'signature', '[]', 'x', 'mosslight_glade', 1, 1, gen_random_uuid(), 1, 1);
 insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
   select '${U}', 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 40, 1, 0, r.inputs, '{}', 7, now() - interval '9 hours', now() - interval '1 hour' from public.hr_trade_recipes r where r.recipe = 'bolt_b9';`;
 
@@ -117,6 +128,20 @@ export async function rehearse(db, k = {}) {
     if (wait !== '30s') bad.push(`every save would wait ${wait} for a step back that hangs, not 30s`);
     const lost = await one(`select (select count(*) from ${KEEP_SCHEMA}."lost:player_state")::int as p, (select count(*) from ${KEEP_SCHEMA}."lost:hr_sb_roads")::int as r`).catch((e) => ({ why: e.message }));
     if (lost.p !== 1 || lost.r !== 1) bad.push(`what the release added was not set aside: ${JSON.stringify(lost)}`);
+    /* an item with no twin leaves the old game whole, the hero is not left bare, and once its release is on again each comes to Storage, one time */
+    const has = async () => (await one(`select (select item_id from public.player_equipment where user_id = '${U}' and equip_slot = 'weapon') || ' ' || coalesce((select sum(qty) from public.player_inventory where user_id = '${U}' and item_id = 'planted_scythe'), 0) || ' '
+      || coalesce((select sum(qty) from public.account_bank where user_id = '${U}' and item_id = 'planted_scythe'), 0) || ' ' || (select count(*) from public.trait_pieces where user_id = '${U}' and base = 'planted_scythe') as h`)).h;
+    const without = await has();
+    if (without !== 'practice_club 0 0 0') bad.push(`a new item the old game has no row for: ${without}`);
+    const early = await db.exec('savepoint g').then(() => db.exec(giveBackSql())).then(() => 'ran', () => 'refused');
+    if (early !== 'refused') bad.push('items were given back into a game that has no row for them');
+    await db.exec(`rollback to savepoint g; insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_scythe","name":"Planted Scythe"}')).* from public.hr_items i where i.item_id = 'iron_sword'`);
+    for (const turn of ['first', 'second']) {
+      await db.exec(giveBackSql());
+      await db.exec('drop table pg_temp.sb_back');
+      const back = await has();
+      if (back !== 'practice_club 0 8 1') bad.push(`the ${turn} give back: ${back}, not the eight and the Rare in Storage`);
+    }
     const again = await db.exec(`savepoint s`).then(() => db.exec(backSql(k))).then(() => 'ran', () => 'refused');
     if (again !== 'refused') bad.push('a second step back ran');
   } finally { await db.exec('rollback'); }

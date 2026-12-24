@@ -32,6 +32,7 @@ export const SHELL_WINDOWS = {
   'Inspect': 'Inspecionar',
   'Settings': 'Ajustes',
   'Bestiary': 'Bestiário',
+  'Hunt Preparation': 'Preparação da Caçada',
   'Share Plan': 'Compartilhar Plano',
   'Report Player': 'Denunciar Jogador',
   'Cache': 'Baú',

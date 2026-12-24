@@ -1,8 +1,5 @@
 // src/data/text/pl-PL/bossfight.js — CALL OUT AND BOSS HALL IN POLISH, row for row ../bossfight.js.
 export const BOSSFIGHT = Object.freeze({
-  pages: 'Polowanie albo walka z bossem',
-  hunt: 'Polowanie',
-  call: 'Wyzwij',
   level: 'Poziom {level} · Boss',
   hp: '{pct}% HP',
   enraged: 'Rozwścieczony',

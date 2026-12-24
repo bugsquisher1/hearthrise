@@ -22,6 +22,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { TITLES, TITLE_WORDS } from '../src/data/titles.js';
 import { SLAYER_TITLES } from '../src/data/slayer-titles.js';
 import { MONSTERS } from '../src/data/monsters.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a new row moves OUT_FILE to a forward file, like every generated catalogue. */
@@ -71,7 +72,8 @@ export function problemsOf(titles, ctx = {}) {
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const texts = (a) => `array[${a.map(lit).join(', ')}]::text[]`;
 
-export function build(titles = ALL_TITLES) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_FILE); }
+function buildRaw(titles = ALL_TITLES) {
   const problems = problemsOf(titles);
   if (problems.length) throw new Error('gen-title-catalogue: ' + problems.join('; '));
   const rows = Object.entries(titles).map(([id, t], i) => `  (${lit(id)}, ${lit(t.words)}, ${t.price}, ${t.kills}, ${texts(t.monsters)}, ${i}, ${isSlayer(id)})`);

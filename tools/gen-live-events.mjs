@@ -34,6 +34,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE WORDS AS LABELS (lane/a-text-short, 2026-11-16, Tyler's labels ruling): 2027-03-22-live-events-catalogue is APPLIED history; the events'
@@ -218,7 +219,8 @@ export function fireRuleOf(F) {
 }
 
 /** The SQL for the catalogue `c` (catalogueOf). */
-export function buildSql(c) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(c) {
   const nq = (v) => (v === null ? 'null' : sq(v));
   const typeValues = c.types.map((t) => `  (${sq(t.id)}, ${sq(t.switchId)}, ${nq(t.dial)}, ${t.lo}, ${t.hi}, ${nq(t.stack)}, ${sq(t.scopeKind)})`).join(',\n');
   const eventValues = c.events.map((e) => `  (${sq(e.id)}, ${sq(e.type)}, ${e.pm}, ${nq(e.sizedBy)}, ${nq(e.boss)}, '{${e.scope.join(',')}}'::text[], ${sq(e.first)}::timestamptz, ${e.hours}, `

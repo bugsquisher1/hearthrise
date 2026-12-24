@@ -67,7 +67,7 @@ async function loadAll(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   return { root, play: await loadPlay(root),
     T: await import(u('src/data/training.js')),
-    G: await import(u('src/data/hunt-grounds.js')),
+    G: { ...await import(u('src/data/hunt-grounds.js')), ...await import(u('src/data/checks/hunt-grounds.js')) },
     S: await import(u('src/data/hunt-sessions.js')),
     H: await import(u('src/data/hunts.js')),
     M: await import(u('src/data/monsters.js')),

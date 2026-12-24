@@ -20,7 +20,7 @@ import '../../data/text/late/ironhud.js';
 import { text, prop, cls, attr, style } from '../../render/paint.js';
 import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { nameOf, bagRoomOf } from '../../session/item-sections.js';
+import { nameOf, bagRoomOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk, spareWords } from '../back-in-town.js';
@@ -55,9 +55,9 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   prop(purse, 'hidden', !says && q('.rp-unfit').hidden); prop(q('.rp-stam'), 'hidden', !says);
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
-  const bags = live ? [] : heroes.map((o) => ({ name: nameOf(o), r: bagRoomOf(o) })).filter((x) => x.r).sort((a, b) => b.r.used / b.r.cap - a.r.used / a.r.cap), most = bags.length && bags[0].r.near ? bags[0].r : null;
+  const bags = live ? [] : heroes.map((o) => ({ name: nameOf(o), r: bagRoomOf(o), l: lootRoomOf(o) })).filter((x) => x.r).sort((a, b) => b.r.used / b.r.cap - a.r.used / a.r.cap), most = bags.length && bags[0].r.near ? bags[0].r : null, shut = bags.some((x) => x.l && x.l.full);
   const usedOf = (r) => t('character.used_of', { used: whole(r.used), cap: whole(r.cap) });
-  prop(q('.rp-bag'), 'hidden', !most || !says); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', !!most && most.used >= most.cap);
+  prop(q('.rp-bag'), 'hidden', !most || !says); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', shut);
   attr(q('.rp-bag'), 'title', most && bags.length > 1 ? bags.map((x) => x.name + '  ' + usedOf(x.r)).join('\n') : null);
   prop(q('.rp-risk'), 'hidden', live || !risk || !says); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
   /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */
@@ -65,7 +65,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
   if (!asked) style(spare, 'min-width', '');
   prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null);   // every piece, before the yes
-  const room = now && !live ? bagRoomOf(ctx.character) : null, full = !!room && room.used >= room.cap;
+  const room = now && !live ? lootRoomOf(ctx.character) : null, full = !!room && room.full;
   const bag = q('.hsum-actions > [data-hs-act="bag"]');
   cls(root, 'is-full', full); cls(bag, 'is-primary', full); cls(bag, 'is-link', !full);
   prop(q('.rp-on'), 'hidden', !live || run);

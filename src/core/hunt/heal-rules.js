@@ -21,7 +21,8 @@
 import { STATUSES, harmful } from '../../data/statuses.js';
 import { makeEvent } from './events.js';
 import { healIn } from './heal-cut.js';
-import { offerShield, overflowShield } from './shields.js';
+import { offerShield, overflowShield, brim } from './shields.js';
+import { actOf } from './trait-acts.js';
 import { layStack, statusRow } from './status.js';
 import { outPmFor, nearFall } from './talent-rows.js';
 import { traitsField } from './trait-rules.js';
@@ -36,10 +37,18 @@ const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
 
 /* land `n` on `t` now through the heal door, capped at its missing HP; a `heal` event (its ability when named); answers what landed */
 function healNow(inst, sc, u, t, n, ability, surge) {
-  const got = Math.max(0, Math.min(healIn(inst, t, n), int(t.maxHp) - int(t.hp)));
+  const cut = healIn(inst, t, n), missing = Math.max(0, int(t.maxHp) - int(t.hp)), got = Math.max(0, Math.min(cut, missing));
+  brim(sc, t, cut - missing);
   t.hp = int(t.hp) + got;
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, ...(ability ? { ability } : {}), ...(surge ? { crit: true } : {}) }));
   return got;
+}
+
+/** A WORN `give_back` (trait-acts.js): caster `u` heals for its share of the `n` its heal or shield just gave `t`, another hero. No
+    cast: it sets nothing off. */
+export function giveBack(inst, sc, u, t, n) {
+  const a = actOf(u, 'give_back');
+  if (a.n && t !== u && u.alive === true && isHero(t) && n > 0 && (int(u.hp) < int(u.maxHp) || actOf(u, 'overheal').n)) healNow(inst, sc, u, u, Math.floor((n * a.n) / 100), a.id);
 }
 
 /** A HEAL OF `total` LAID OVER `ms` on `t` from `u`: a Mending stack (statuses.js) whose fixed tick is total / its ticks, at least 1. */
@@ -77,10 +86,12 @@ export function landHeal(u, t, n, sc, surge, row, piped, cast) {
     sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, ...(row && row.id ? { ability: row.id } : {}), ...(surge ? { crit: true } : {}), ...traitsField(cast && cast.tr) }));
     /* HEALING PAST FULL KEPT AS A SHIELD (a heal row's overShieldPm, High Tide): its overflow's share, under the one shield rule */
     if (row && row.overShieldPm) overflowShield(sc, u, t, cut, missing, row.overShieldPm);
+    brim(sc, t, cut - Math.max(0, missing));
     if (fx && fx.hotPm > 0 && fx.hotMs > 0) layOverTime(inst, sc, u, t, Math.floor((n * fx.hotPm) / 1000), fx.hotMs);
   }
   /* THE CAST LANDED ON `t` (a reaction's `heal` moment, Brewer's Apron): once a hero a cast, laid over time or not (a tick is no cast) */
   if (inst && row) queueOn(inst, u, 'heal', { t, ability: row.id, was, dmg: landed });
+  if (inst) giveBack(inst, sc, u, t, landed);
   /* (the cast keeps its heals for its own moment when its hero reacts to one, abilities.js effect: the heal's amount at the door, n) */
   if (cast && cast.healed) cast.healed.push([t, n]);
   if (fx) afterHeal(inst, sc, u, t, n, row, fx);
@@ -125,7 +136,7 @@ function cleanse(sc, t, n) {
 export function landShell(u, t, n, sc, row, cast) {
   const inst = cast.inst, fx = cast.fx;
   const s = Math.floor((n * outPmFor(inst, u, row, t)) / 1000);
-  if (s > 0) offerShield(sc, u, t, s);
+  if (s > 0 && offerShield(sc, u, t, s)) giveBack(inst, sc, u, t, s);
   if (fx.healOfShieldPm > 0 && t.alive === true && int(t.hp) < int(t.maxHp)) healNow(inst, sc, u, t, Math.floor((s * fx.healOfShieldPm) / 1000), row.id);
 }
 

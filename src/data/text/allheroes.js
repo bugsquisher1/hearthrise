@@ -77,7 +77,6 @@ export const ALLHEROES_TEXT = Object.freeze({
   imbue_short: 'Imbue',
   replace_short: 'Replace',
   imbue_cost: 'Cost',
-  imbue_ask: 'Replace {name}? Its remaining {left} will be lost.',
   imbue_left: '{left} Left',
   imbue_on: 'Imbue a Hero',
   imbue_kind: '{slot}, {hours}h of Hunting',

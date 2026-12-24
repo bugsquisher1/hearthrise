@@ -26,7 +26,7 @@ import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { itemNameFor, skillName } from './widgets/bits.js';
-import { shortfallWords } from './job-words.js';
+import { shortfallWords, madeWords } from './job-words.js';
 
 /** The line for the job `saw` (trade-sections.js openJobOf, as this page last read it running), or null: the record no longer holds it and its
     end has passed on the server's clock (a job stopped early has not reached it). `last`: the server's result of the hero's last job. */
@@ -40,7 +40,7 @@ export function jobDoneOf(cs, saw, last) {
   /* the new interface opens where the goods went (town review T118: "went to Storage" beside Open Inventory) */
   const go = uiIron(globalThis.document) ? { action: 'storage', button: t('away.needs_open_storage') } : null;
   return { id: 'job:' + saw.id, kind: 'work', session: null, ...go, text: r && r.face && r.trade
-    ? t('work.done_job', { who, name: saw.name, made: whole(made), item: itemNameFor(r.face, made), xp: whole(r.xp), trade: skillName(r.trade) }) + (short ? ' ' + short + '.' : '')
+    ? t('work.done_job', { who, name: saw.name, made: whole(made), item: madeWords(cs, r.face, made), xp: whole(r.xp), trade: skillName(r.trade) }) + (short ? ' ' + short + '.' : '')
     : t('work.done_job_plain', { who, name: saw.name }) };
 }
 

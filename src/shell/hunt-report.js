@@ -32,6 +32,7 @@ import { whole, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, monsterName, abilityName, skillName } from './widgets/bits.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
+import { IMBUE_RULES, imbueRuleOf } from '../data/imbue-rules.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { spanWords } from './after-hunt.js';
 import { nameOf, sourceName } from '../render/source-names.js';
@@ -44,6 +45,8 @@ import { STANCE_IDS } from '../session/danger-sections.js';
 const pct = (pm) => (pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0);
 /* what a slot uses or a heal came from: a move, a status (a heal over time), a Roads reaction (src/render/source-names.js), else an item */
 const what = (uses) => (nameOf(uses) ? sourceName(uses) : itemName(uses));
+/** WHAT EACH WORN IMBUEMENT DID, the server's counts [[imbuement, n]] as [its name, "18,420 extra damage"]. */
+export const imbueDid = (list) => (list || []).filter(([im]) => imbueRuleOf(im)).map(([im, n]) => [IMBUE_RULES[im].name, t('report.imb_' + imbueRuleOf(im).raises, { count: n, n: whole(n) })]);
 export { pct as healthPct, what as usedName };   // the new interface's Details say them too (./windows/report-details.js)
 /** The lowest-health words in the house's voice: "from a Rat" for a swing (`swing`, a text key), "from Barn Spider's Venom Spray" for a
     spell (`spell`); `low` { pm, by, blow }, `o` the line's other values. */
@@ -79,6 +82,7 @@ export function riskLines(r, xpH, rates, who = '') {
   for (const l of cause) out.push({ text: l });
   if (cause.length) for (const l of earnedParts(rates, r.depth)) out.push({ text: l });
   if (cause.length) for (const l of ledgerLines(r.depth)) out.push({ text: l });
+  for (const [name, did] of imbueDid(r.imb)) out.push({ text: t('report.imb_line', { name, did }) });
   return out;
 }
 

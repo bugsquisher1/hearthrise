@@ -14,6 +14,7 @@ export const SHELL_TEXT = Object.freeze({
   slot_takes_over: ': slot {slot} ({item}) takes over.',
   next_used: '. {item} is used next.',   // ?ui=iron: its action bar numbers no slot
   and_no_slot_takes_over_hunts_on: ', and no slot takes over: {name} hunts on without it.',
+  imbue_ran_out: ', and Storage has no other. {name} hunts on without it.',
   s_ran_out: '{name}’s {item} ran out{next}',
   out_of_stamina: 'Out of stamina',
   to: '{skill} {from} to {to}',
@@ -86,7 +87,7 @@ export const SHELL_TEXT = Object.freeze({
   is_too_low_a_level_for_that_hunt: 'is too low a Level for that hunt',
   cannot_go_while_hunts_are_paused: 'cannot go while hunts are paused',
   would_be_a_fifth_hero_playing_on_that: 'would be a fifth hero playing on that account',
-  has_a_full_bag: 'has a full bag',
+  has_a_full_bag: 'has no space left in the bag or Storage',
   is_still_hunting_in: 'is still hunting in {name}',
   is_not_ready: 'is not ready',
   nobody_went_in: 'Hunt not started. {waits}.',

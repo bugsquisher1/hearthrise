@@ -34,6 +34,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { wholeViewOrRerun, foldedPacks } from './pack/whole.mjs';
 import { packIds, GROUNDS_DIR } from './pack/files.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2026-12-23-tally-catalogue.generated.sql, 2027-02-21-tally-glade-steel.generated.sql (the Wickstead task, then the
@@ -152,7 +153,8 @@ export function groundPieces(ground, refs) {
 }
 
 /** The generated SQL for the data. Throws on anything the server would have to guess about. */
-export function buildSql(D) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_FILE); }
+function buildSqlRaw(D) {
   const { tally, monsters, items, hunts, grounds, armourWeight, ladder } = D;
   const { TALLY_TASKS, TALLY_RULES, validateTallyTasks, boardFacts } = tally;
   const problems = validateTallyTasks({ monsters, items, hunts }, TALLY_TASKS, TALLY_RULES);

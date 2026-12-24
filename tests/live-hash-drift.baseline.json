@@ -27,8 +27,8 @@
  "live_measured": "2026-12-24",
  "replay_ms": 26409,
  "counts": {
-  "tracked_names": 1584,
-  "entries": 1367
+  "tracked_names": 1588,
+  "entries": 1371
  },
  "functions": [
   {
@@ -3346,6 +3346,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_buyback_view()",
+   "name": "hr_buyback_view",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1992-store-buyback.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "7ec3181db981bfcfd8488a59164b6d80",
+    "norm_len": 547,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1992-store-buyback.sql, not applied; live has no such function until the Coordinator applies it."
   },
   {
    "sig": "hr_cache_day_left(p_user uuid)",
@@ -16273,6 +16291,25 @@
    "agree": true
   },
   {
+   "sig": "hr_item_give_many(p_slot integer, p_to_slot integer, p_items jsonb, p_idem uuid)",
+   "name": "hr_item_give_many",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1991-item-give-many.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "45fe90c920b604904408b43319352a61",
+    "norm_len": 8751,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1991-item-give-many.sql, not applied; live has no such function until the Coordinator applies it."
+  },
+  {
    "sig": "hr_item_lock(p_slot integer, p_item text, p_locked boolean, p_idem uuid)",
    "name": "hr_item_lock",
    "tracked_by": [
@@ -17678,10 +17715,12 @@
    "sig": "hr_life_rare()",
    "name": "hr_life_rare",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1533-lifetime-hunting.sql"
+    "1533-lifetime-hunting.sql",
+    "1992-store-buyback.sql"
    ],
    "live": {
     "md5": "681a42f8a41783c25b6673f75bc457f6",
@@ -17690,11 +17729,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "681a42f8a41783c25b6673f75bc457f6",
-    "norm_len": 634,
+    "md5": "1a80114f50422dbc1cec5c0224fcbe8e",
+    "norm_len": 795,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED (All Heroes, for v0.3.44): 1992-store-buyback.sql, not applied, adds one early return: a Rare bought back is not counted as found again. Live still equals 1533's body, which 1992 pins."
   },
   {
    "sig": "hr_live_event_windows(p_event text, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -21622,12 +21662,14 @@
    "sig": "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
    "name": "hr_piece_sell",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1072-piece-verbs.sql",
-    "1512-rare-storage.sql"
+    "1512-rare-storage.sql",
+    "1992-store-buyback.sql"
    ],
    "live": {
     "md5": "37fa04b15feb37273ac3bfb65601c5c7",
@@ -21636,11 +21678,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "37fa04b15feb37273ac3bfb65601c5c7",
-    "norm_len": 5699,
+    "md5": "7123a514a0de0836b723461403f8486e",
+    "norm_len": 5991,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED (All Heroes, for v0.3.44): 1992-store-buyback.sql, not applied, keeps step, instance, kill unit and reroll count in the sale's journal row, so the sale can be undone whole. Live still equals 1512's body, which 1992 pins."
   },
   {
    "sig": "hr_piece_store(p_slot integer, p_pieces uuid[], p_stored boolean)",
@@ -25341,6 +25384,25 @@
    "agree": true
   },
   {
+   "sig": "hr_store_buyback(p_slot integer, p_sale bigint, p_item text, p_idem uuid)",
+   "name": "hr_store_buyback",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1992-store-buyback.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "52ffaa9f98e2bb94dd90dd9146e8143b",
+    "norm_len": 5399,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1992-store-buyback.sql, not applied; live has no such function until the Coordinator applies it."
+  },
+  {
    "sig": "hr_store_price(p_basic text, p_step integer)",
    "name": "hr_store_price",
    "tracked_by": [
@@ -25394,6 +25456,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_store_sales_of(p_user uuid)",
+   "name": "hr_store_sales_of",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1992-store-buyback.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "911e0ea0d5ea445b2c14934f047e7eb3",
+    "norm_len": 2413,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED (All Heroes, for v0.3.44): new in 1992-store-buyback.sql, not applied; live has no such function until the Coordinator applies it."
   },
   {
    "sig": "hr_store_step(p_instance uuid, p_user uuid, p_slot integer)",

@@ -207,6 +207,7 @@ export const BAG = {
   iv_rule_coin: 'Abrir, Ficar com o Ouro',
   iv_level: 'Nível',
   iv_sort_value: 'Ordenar por Valor',
+  iv_heroes: 'Todos os Heróis',
   iv_sell_junk: 'Vender Tralha',
   iv_more: 'Mais',
   iv_hunt_loot: 'Espólios da Caçada',

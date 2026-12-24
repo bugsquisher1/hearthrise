@@ -259,6 +259,7 @@ export const BAG_TEXT = Object.freeze({
   iv_rule_coin: 'Open, Keep Gold',
   iv_level: 'Level',
   iv_sort_value: 'Sort by Value',
+  iv_heroes: 'All Heroes',
   iv_sell_junk: 'Sell Junk',
   iv_more: 'More',
   iv_hunt_loot: 'Hunt Loot',

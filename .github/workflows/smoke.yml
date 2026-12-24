@@ -1723,6 +1723,12 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/economy-watch.local.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/all-heroes-db.mjs
+      - name: All Heroes — stacks given together, and a sale bought back once at its own price
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/all-heroes-db.mjs
+          node tools/mutant-gate.mjs node tests/all-heroes-db.mjs --selftest
       # tests/cut-sweep.mjs
       - name: Cut sweep - a cut item's pending good (a carry, a piece, a key, a tally material, a job, a Trait piece) is cleared, journalled, and never delivered
         if: ${{ !cancelled() }}
@@ -8648,6 +8654,12 @@ jobs:
         run: |
           node tests/party-close-race.mjs
           node tools/mutant-gate.mjs node tests/party-close-race.mjs --mutate
+      # tests/store-buyback-race.mjs
+      - name: Store buyback races - one sale bought back twice at once, one lands (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/store-buyback-race.mjs
+          node tools/mutant-gate.mjs node tests/store-buyback-race.mjs --mutate
       # tests/tally-party-race.mjs
       - name: Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
         if: ${{ !cancelled() }}

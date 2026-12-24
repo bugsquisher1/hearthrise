@@ -88,6 +88,8 @@ export const CONTROLS = Object.freeze({
   'bt-lb': 'row', 'bt-wing': 'choice', 'bt-tier': 'row',
   // its Hearth Chest (tower-iron/chest-view.js, iron-chest.css): a key's plate is the picked choice
   'ic-key': 'choice',
+  // All Heroes (all-heroes/imbue.js, all-heroes.css): an imbuement in the list, its name and effect in words, is a row pressed whole
+  'ah-im': 'row',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

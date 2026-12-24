@@ -255,4 +255,4 @@ const MUTANTS = [
   ['DS-TOLD', 'any player closes it', 'public.hr_scroll_seen(integer)', 'd.user_id = v_uid and', ''],
   ['DS-REAL', 'the Level XP stays down', U, "h.level_xp + coalesce((s.xp->>'level')::bigint, 0)", 'h.level_xp'],
 ];
-play('gm-scrolls', ARMS, MUTANTS, setup).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });
+play('gm-scrolls', ARMS, MUTANTS, setup, process.argv.includes('--mutate')).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

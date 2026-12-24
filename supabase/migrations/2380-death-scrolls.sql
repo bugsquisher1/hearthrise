@@ -42,7 +42,7 @@ begin
   if to_regclass('public.hr_gm_powers') is null or to_regprocedure('public.hr_gm_own_account(uuid)') is null or to_regprocedure('public.hr_purse_move(uuid,bigint,bigint)') is null then
     raise exception '2380: apply 2072-gm-record.sql and 2073-gm-return.sql first'; end if;
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
-  if v_md5 is null or v_md5 not in ('ac48cce1bfab90065371402b2f4edf89', '8fb27b9bc936f93a768bf31f9d261f48') then
+  if v_md5 is null or v_md5 not in ('44ebb83afd9c71e91bbaf1b44b39211d', '24f0d4a96a1bc999896d1b5e1d81f112') then
     raise exception 'PIN: hr_notices_view is neither 2073''s body nor this file''s (md5 %): another file moved it', v_md5; end if;
 end $pre$;
 
@@ -81,8 +81,9 @@ on conflict (power) do update set verbs = excluded.verbs, per_day = excluded.per
 -- WHAT A PLAYER READS. RESTATED WHOLE from 2073: the same notices, and after them this account's own scrolls until they are used. A page that does not know
 -- the kind leaves it out, and reads the notices before it as it did.
 create or replace function public.hr_notices_view(p_user uuid, p_slot int)
-returns jsonb language sql stable security definer set search_path = public, pg_catalog as $fn$
-  select jsonb_agg(y.j order by y.kind desc, y.id desc) from (
+returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  return (select jsonb_agg(y.j order by y.kind desc, y.id desc) from (
     (select n.kind, n.id, jsonb_build_object('id', n.id, 'kind', n.kind, 'state', n.state, 'words', n.words, 'starts', n.starts_at,
                                       'until', n.starts_at + make_interval(mins => n.minutes), 'changed', n.changed_at) as j
       from (select * from public.hr_gm_notices x
@@ -100,8 +101,8 @@ returns jsonb language sql stable security definer set search_path = public, pg_
     -- DEATH-SCROLLS (2380-death-scrolls.sql): '' sorts after every other kind
     (select '', s.id, jsonb_build_object('id', s.id, 'kind', 'scroll', 'slot', s.slot, 'name', public.hr_character_name(s.user_id, s.slot), 'died', s.died_at, 'hunt', s.hunt_id, 'monster', s.monster,
                                       'xp', s.xp, 'blessing', s.blessing, 'level_from', s.level_from, 'level_to', s.level_to, 'seen', s.seen_at is not null, 'changed', s.given_at)
-      from public.hr_death_scrolls s where s.user_id = p_user and s.used_at is null and s.taken_at is null order by s.id limit 60)) y
-$fn$;
+      from public.hr_death_scrolls s where s.user_id = p_user and s.used_at is null and s.taken_at is null order by s.id limit 60)) y);
+end $fn$;
 
 -- ── §2 THE DEATHS ────────────────────────────────────────────────────────────
 -- One death as the server recorded it: what it took from the hero, and whether a Blessing went with it. No row for one that cost nothing, one older than

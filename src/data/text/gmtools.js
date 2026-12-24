@@ -203,7 +203,7 @@ export const GMTOOLS_TEXT = Object.freeze({
   pl_item_done: 'Item given.',
   pl_level_done: 'Level raised.',
   it_title: 'Item History',
-  it_days: 'Last 90 Days',
+  it_days: 'Last 30 Days',
   it_find: 'Item Name',
   it_all: 'All',
   it_sold: 'Sold',

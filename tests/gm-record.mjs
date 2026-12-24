@@ -144,4 +144,4 @@ const MUTANTS = [
   ['GO-STOP', 'a hero at work is looked up as in town', 'public.hr_gm_hero(text,integer)', 'when v_t.id is not null then', 'when false then'],
   ['GO-SECRET', 'the press key is shown', REC, "'reason', l.reason,", "'reason', l.reason, 'idem', l.idem,"],
 ];
-play('gm-record', ARMS, MUTANTS, setup).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });
+play('gm-record', ARMS, MUTANTS, setup, process.argv.includes('--mutate')).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

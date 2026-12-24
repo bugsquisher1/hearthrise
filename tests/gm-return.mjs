@@ -8,7 +8,7 @@
 //
 //   GR-DOOR    ★ everyone but the unlocked Game Master is refused by each call, nothing moves, no table or helper is open; a return and an undo take a new code
 //   GR-SOLD    ★ a stack of a sale of many: that stack alone to Storage, exactly its own gold out; a second press, a second key and a lost answer move nothing
-//   GR-RECORD  ★ another player's row, a row that sold nothing, an item not in it, a found item and a row past 90 days return nothing
+//   GR-RECORD  ★ another player's row, a row that sold nothing, an item not in it, a found item and a row past the read's 90-day bound return nothing
 //   GR-SHORT   ★ a purse or a bag that no longer holds the price: refused, and nothing moved
 //   GR-PIECE   ★ a sold piece returns as itself (id, Traits, Level, where found), and never beside itself
 //   GR-BROKEN  a broken piece returns for its parts, from Storage first and then the bag; a hunting hero's bag is not touched
@@ -266,4 +266,4 @@ const MUTANTS = [
   ['GR-TOLD', "everyone reads it", 'public.hr_notices_view(uuid,integer)', 'r.user_id = p_user and', ''],
   ['GR-LEDGER', 'the parts leave no row', R, "p_target, l.slot, 'admin', 'item_parts:' || l.id, k.part, -k.n", "p_target, l.slot, 'admin', 'item_parts:' || l.id, k.part, 0"],
 ];
-play('gm-return', ARMS, MUTANTS, setup).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });
+play('gm-return', ARMS, MUTANTS, setup, process.argv.includes('--mutate')).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

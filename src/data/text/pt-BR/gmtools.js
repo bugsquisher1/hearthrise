@@ -197,7 +197,7 @@ export const GMTOOLS = {
   pl_item_done: 'Item concedido.',
   pl_level_done: 'Nível aumentado.',
   it_title: 'Histórico de Itens',
-  it_days: 'Últimos 90 Dias',
+  it_days: 'Últimos 30 Dias',
   it_find: 'Nome do Item',
   it_all: 'Todos',
   it_sold: 'Vendidos',

@@ -55,6 +55,7 @@
       "mounts",
       "must_rename",
       "name",
+      "notices",
       "now",
       "ok",
       "outfit",
@@ -125,5 +126,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-23"
+  "generatedAt": "2026-12-24"
 }

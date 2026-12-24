@@ -392,7 +392,7 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 | 20 | `GF-ec7c82fb` | feeds | P01 / E17 | 13 | P01 writes hero.level and E17 reads it. The register holds no edge between them |
 | 21 | `GF-f13838cd` | feeds | P11 / E18 | 13 | P11 writes hero.maxMana and E18 reads it. The register holds no edge between them |
 | 22 | `GF-fe23c52f` | carrier | C-ARMOR-CHAIN / E18 | 13 | The register says C-ARMOR-CHAIN feeds E18, and C-ARMOR-CHAIN writes nothing E18 reads (C-ARMOR-CHAIN writes hero.mitigation) |
-| 23 | `GF-843e9c9d` | call | E20 / E18 | 13 | E18 reaches `consumeOrder` in the home of E20 (src/core/hunt/consumables.js:185), and no quantity is declared between them (E20 writes supplies.used) |
+| 23 | `GF-843e9c9d` | call | E20 / E18 | 13 | E18 reaches `consumeOrder` in the home of E20 (src/core/hunt/consumables.js:188), and no quantity is declared between them (E20 writes supplies.used) |
 | 24 | `GF-c6a7d6ac` | feeds | C-JEWEL-PERKS / C-HERO-POWER | 13 | C-JEWEL-PERKS writes hero.skill, hero.buff and C-HERO-POWER reads it. The register holds no edge between them |
 | 25 | `GF-de2b29ea` | carrier | E20 / E18 | 13 | The register says E20 feeds E18, and E20 writes nothing E18 reads (E20 writes supplies.used) |
 | 26 | `GF-09df4953` | carrier | C-MON-BLOW / E18 | 12 | The register says C-MON-BLOW feeds E18, and C-MON-BLOW writes nothing E18 reads (C-MON-BLOW writes mon.maxHit) |

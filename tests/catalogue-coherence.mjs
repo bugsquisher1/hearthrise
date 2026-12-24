@@ -135,12 +135,13 @@ import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../src/data/core-model.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
 import {
   itemSources, itemUses, skillConsumers, deadEffectKinds, obtainableItemIds,
-  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER, RETIRED_DROPS, RETIRED_IMBUES,
+  CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER, RETIRED_DROPS,
   reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, deepestBandOf,
   // The SAME data identities the module reads (see its re-export note).
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
 } from '../src/data/catalogue-coherence.js';
 
+import { IMBUE_RULES, imbueItemOf, imbueMade } from '../src/data/imbue-rules.js';
 import { jobFaces, STREAM_FACES, IMBUE_JOBS, KIT_FACES } from '../src/data/trades.js';
 import { jobRecipes, perInputCap } from '../src/core/trades.js';
 import { unclassifiedGrantIds } from '../src/data/item-authority.js';
@@ -161,6 +162,8 @@ import { GOLD_LADDER_OFFERS, GOLD_LADDER_UNLOCKS } from '../src/data/gold-ladder
 const TALLY_TASKS = tallyRows();
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+/* RETIRED IMBUEMENTS: nobody makes them any more, the made ones players own still go on and still work */
+const RETIRED_IMBUES = Object.keys(IMBUE_RULES).filter((id) => !imbueMade(id)).map(imbueItemOf);
 /* the module C11 judges: the shipped one, or a planted copy of the tree's (mutate() only: the bench cut's lists are frozen at load) */
 const LIVE = Object.freeze({ ITEMS, reachableSources, plannedDoors, UNREACHABLE_FATES, UNREACHABLE_CEILING });
 /* C17's jobs: the shipped ones, or planted ones (mutate() only; the data is frozen). */

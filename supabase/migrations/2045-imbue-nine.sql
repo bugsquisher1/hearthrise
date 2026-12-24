@@ -298,10 +298,7 @@ begin
       delete from public.hero_worn_imbue where user_id = p_user and slot = p_slot and equip_slot = w.equip_slot;
       insert into public.hunt_session_events (session_id, user_id, slot, type, at, data)
         values (p_session, p_user, p_slot, 'slot_dry', p_from + w.ms_left * interval '1 millisecond', jsonb_build_object('item', w.item_id));
-      -- ...and the Hunt Report too, beside the supplies that ran out (its key `dry`: item -> the instant in epoch ms)
-      update public.hunt_session_tally t set report = public.hr_hunt_report_add(coalesce(t.report, '{}'::jsonb), jsonb_build_object('dry',
-               jsonb_build_object(w.item_id, floor(extract(epoch from p_from) * 1000)::bigint + w.ms_left)))
-       where t.session_id = p_session;
+      -- (the Hunt Report reads `dry` from these rows, beside the supplies that ran out: hr_hunt_apply_member, 1053-hunt-report.sql)
     end if;
   end loop;
 end $fn$;

@@ -33,8 +33,10 @@ Its Imbuements tab reads `imbueSectionOf`, `imbueEffect`, `imbueBandOf` and `app
 3. The question before a replacement no longer warns of lost hours; the fee is 0, so no "for 0 gp" on the button.
 4. An effect name for `food` and `supply`; hours by quality, `imbueHours(quality)`.
 
-## Tests still owed (stopped on the PC 2026-12-24, for GitHub after v0.3.44)
+## Tests
 
-The whole suite, and by name because their last run was before an edit, stopped or never made: `mutant-anchors` (four anchors fixed since), `trade-jobs` whole and `--mutate`,
-`hunt-core/necrotic-storm`, `hunt-core/drop-tables`, `edge-bundle`, `worn-imbues-db --mutate`, `imbue-apply --mutate`, `imbue-hints --mutate`, `iron-item-look --mutate`.
-Red before this branch: `slot-doors-world` SD-3, `ledger-rollup` (1803), `selfcheck-no-global-dml` (1956).
+The whole suite ran on GitHub at 5d9b643d67 (run 51591216842): 68 parts green, 8 red. Fixed since, each checked on the PC: item lines that read the same (`item-flavour-coverage`),
+a dead export, the edge's size (raised by 4,712 bytes with its reason), `graph.json`, `cut-places` for `company_imbue_hours`, the room in `work-benches`, and four mutants
+(`tp-im-server`, `imbue-apply`, two in `worn-imbues-db`: a hunt's begin is now checked before the first window; the Hunt Report's `dry` came from the timeline's rows already, so 2045 no longer writes it twice).
+RED UNTIL THE RELEASE, by design: `live-hash-drift` (the baseline is the Coordinator's, after 2040-2045 are applied) and `edge-payload` (green once hr-accrue is deployed).
+Owed: a second whole run after v0.3.45's, the test hunts with the new weapons, the phone, Portuguese and Polish in the browser.

@@ -344,6 +344,12 @@ async function leech(boot, o = {}) {
    so. The second and fourth have nothing more: theirs run out as WI-2's do. */
 async function refill(boot) {
   const problems = [], got = [];
+  /* AS THE HUNT BEGINS, before a window settles: the first window is fought on what the hero holds here */
+  const begun = await door((await boot()).db, 'pieces', { lit: true, refill: true, enterOnly: true });
+  for (const [i, ms] of [[0, RUN_MS + LONG_MS], [2, RUN_MS + SAVED_MS]]) {
+    const got0 = Number(await one(begun.db, "select ms_left::text from public.hero_worn_imbue where user_id = $1 and slot = 0 and equip_slot = 'weapon'", [begun.users[i]]));
+    if (got0 !== ms) problems.push('WI-8 seat ' + (i + 1) + ' begins the hunt with ' + got0 + ' ms of its Edge, want ' + ms + ' (the next hours go on before the first window)');
+  }
   for (const [which, name] of [['fire', 'closed'], ['viewed', 'viewed']]) {
     const r = await door((await boot()).db, which, { lit: true, refill: true });
     if (Number(r.inst.refusals) !== 0) problems.push('WI-8 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
@@ -467,7 +473,7 @@ const MUTANTS = [
   { name: 'the timer runs an imbuement in another kind\'s slot', fn: 'public.hr_imbue_run(uuid,integer,uuid,timestamptz,bigint)',
     find: 'join public.hr_imbue_rules r on r.imbue_id = x.imbue_id and r.equip_slot = x.equip_slot', repl: 'join public.hr_imbue_rules r on r.imbue_id = x.imbue_id', want: /^WI-2/, test: bothPaths },
   { name: 'the report is never told the last one ran out', fn: 'public.hr_imbue_run(uuid,integer,uuid,timestamptz,bigint)',
-    find: "jsonb_build_object('dry',", repl: "jsonb_build_object('gone',", want: /^WI-2/, test: bothPaths },
+    find: "'slot_dry'", repl: "'stamina_low'", want: /^WI-2/, test: bothPaths },
   { name: 'a hunt begins without the next one', fn: 'public.hr_imbue_enter()', find: "if public.hr_flag_on('imbuements') then", repl: 'if false then', want: /^WI-8/, test: refill },
   { name: 'the saved hours never go on', fn: 'public.hr_imbue_restock(uuid,integer,text,bigint,boolean)', find: 'v_ms := coalesce(v_back, 0);', repl: 'v_ms := 0;', want: /^WI-8/, test: refill },
   { name: 'Storage is never read', fn: 'public.hr_imbue_restock(uuid,integer,text,bigint,boolean)', find: 'if v_n is not null then', repl: 'if false then', want: /^WI-8/, test: refill },

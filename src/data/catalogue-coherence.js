@@ -46,7 +46,7 @@ import { CACHE_DROPS } from './ground-caches.js';
 import { NAMED_FUELS } from './hearth.js';
 import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
-import { IMBUE_RULES, imbueItemOf, imbueMade, imbuePartUses } from './imbue-rules.js';
+import { IMBUE_RULES, imbueItemOf, imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
 import { jobFaces, TRADES, WORK_FITS, toolItemOf, fitItemOf } from './trades.js';
 import { BENCH_GOODS } from './bench-goods.js';
@@ -178,8 +178,6 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
 
 /* RETIRED DROPS: no body drops them, a bag may still hold them (src/data/retired-drops.js) */
 export { RETIRED_DROPS };
-/* RETIRED IMBUEMENTS: nobody makes them any more, the made ones players own still go on and still work (src/data/imbue-rules.js) */
-export const RETIRED_IMBUES = Object.freeze(Object.keys(IMBUE_RULES).filter((id) => !imbueMade(id)).map(imbueItemOf));
 
 /* ── AWAITING THE ROSTER — catalogued, kept, and deliberately unobtainable ───
    DEMOLITION (2026-10-14). Crafted gear, the dungeons and their chests were

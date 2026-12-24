@@ -75,6 +75,8 @@ export const EXEMPT = {
   'chest_opens.armor': 'an open\'s record, never a credit',
   'hearth_flames.item_id': 'the good a flame burned, consumed at the burn: the row is the flame on the map and is never handed back',
   'hero_worn_imbue.imbue_id': 'an imbuement consumed at its apply: the row is its timed effect, read through the imbue catalogue',
+  'company_imbue_hours.imbue_id': 'the unused hours of an imbuement a hero took off: a time by its catalogue id, never an item. They go back on only through '
+    + 'hr_imbue_rules, so a cut imbuement\'s hours reach no player',
   'player_item_rules.item_id': 'a hero\'s rule for an item (lock, loot rule, restock): it moves only goods the hero holds, re-read at each move',
   'player_hunt_presets.gear': 'a saved setup: applying it moves only goods the hero holds, re-checked at the apply',
   'player_hunt_presets.restock': 'a saved setup: a restock draws only what Storage holds',

@@ -252,7 +252,7 @@ async function bothPaths(boot, o = {}) {
 const MUTANTS = [
   { name: 'the switch goes back off', sql: "update public.hr_flags set enabled = false where key = 'imbuements'", want: /^IA-1/, test: press },
   { name: 'the section loses the band lock', fn: 'public.hr_imbues_view(uuid,integer)', find: "    'wearable', (select", repl: "    'wears', (select", want: /^IA-1/, test: press },
-  { name: 'the timer counts nothing', fn: 'public.hr_flame_temper_settle()', find: "  if public.hr_flag_on('imbuements') then\n", repl: '  if false then\n', want: /^IA-2/, test: bothPaths },
+  { name: 'the timer counts nothing', fn: 'public.hr_flame_temper_settle()', find: "  if public.hr_flag_on('imbuements') then perform", repl: '  if false then perform', want: /^IA-2/, test: bothPaths },
   { name: 'the press sends a price it never showed', edits: [['src/shell/windows/inventory/imbue-line.js', 'applyImbue(st.account, st.cs, r.id, slot, r.fee)', 'applyImbue(st.account, st.cs, r.id, slot, r.fee + 1)']], want: /^IA-1/, test: press },
   { name: 'a replaced imbuement\'s hours are lost', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)', find: 'if w.imbue_id is not null and not v_same then', repl: 'if false then', want: /^IA-1/, test: press },
   { name: 'the same one again starts over', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)', find: 'case when v_same then w.ms_left else 0 end', repl: '0', want: /^IA-1/, test: press },

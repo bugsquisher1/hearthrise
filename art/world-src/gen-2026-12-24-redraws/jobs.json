@@ -16,6 +16,22 @@
   "seed": 11
  },
  {
+  "key": "outfit_dawnward/attack/nw/r2",
+  "still": "stills/outfit_dawnward/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small flanged mace over the shoulder, then swings it down and forward so the small flanged mace points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The small flanged mace keeps the same shape the whole time and stays in one hand. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_dawnward/attack/nw/r3",
+  "still": "stills/outfit_dawnward/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small round-headed mace over the shoulder, then swings it down and forward so the small round-headed mace points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The small round-headed mace keeps the same shape the whole time and stays in one hand. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "outfit_dawnward/attack/sw/r1",
   "still": "stills/outfit_dawnward/idle-sw.png",
   "w": 64,
@@ -30,6 +46,22 @@
   "h": 64,
   "action": "raises the mace high, then brings it down in one hard clear strike to the right, the mace fully in view past the body at the blow, then returns to its stance, both feet planted. The shield stays held still. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "outfit_dawnward/attack/e/r2",
+  "still": "stills/outfit_dawnward/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small flanged mace over the shoulder, then swings it down and forward so the small flanged mace points to the right at arm's length, holds it there a moment, then brings it back to where it began. The small flanged mace keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_dawnward/attack/e/r3",
+  "still": "stills/outfit_dawnward/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small round-headed mace over the shoulder, then swings it down and forward so the small round-headed mace points to the right at arm's length, holds it there a moment, then brings it back to where it began. The small round-headed mace keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "outfit_dawnward/attack/se/r1",
@@ -56,6 +88,22 @@
   "seed": 11
  },
  {
+  "key": "outfit_bellfounder_staff/attack/se/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points down and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading down and to the right, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/se/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points down and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading down and to the right, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "outfit_bellfounder_staff/attack/e/r1",
   "still": "stills/outfit_bellfounder_staff/idle-e.png",
   "w": 64,
@@ -70,6 +118,22 @@
   "h": 64,
   "action": "draws the staff back, then thrusts its point hard and far up and to the right, the whole staff in view pointing up and to the right at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/ne/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/ne/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "outfit_bellfounder_staff/attack/n/r1",
@@ -88,12 +152,44 @@
   "seed": 11
  },
  {
+  "key": "outfit_bellfounder_staff/attack/nw/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/nw/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "outfit_bellfounder_staff/attack/w/r1",
   "still": "stills/outfit_bellfounder_staff/idle-w.png",
   "w": 64,
   "h": 64,
   "action": "draws the staff back, then thrusts its point hard and far to the left, the whole staff in view pointing to the left at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/w/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/w/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "outfit_bellfounder_staff/attack/sw/r1",
@@ -120,6 +216,22 @@
   "seed": 11
  },
  {
+  "key": "outfit_roost_drakehide/attack/w/r2",
+  "still": "stills/outfit_roost_drakehide/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the broad steel sword over the shoulder, then swings it down and forward so the broad steel sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The broad steel sword keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_roost_drakehide/attack/w/r3",
+  "still": "stills/outfit_roost_drakehide/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the broad steel sword over the shoulder, then swings it down and forward so the broad steel sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The broad steel sword keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "outfit_roost_drakehide/attack/nw/r1",
   "still": "stills/outfit_roost_drakehide/idle-nw.png",
   "w": 64,
@@ -134,6 +246,22 @@
   "h": 64,
   "action": "raises the iron poker high, then brings it down in one hard clear strike to the left, the iron poker fully in view past the body at the blow, then returns to its stance, both feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "outfit_pyre_stoker/attack/w/r2",
+  "still": "stills/outfit_pyre_stoker/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the thin black iron poker over the shoulder, then swings it down and forward so the thin black iron poker points to the left at arm's length, holds it there a moment, then brings it back to where it began. The thin black iron poker keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_pyre_stoker/attack/w/r3",
+  "still": "stills/outfit_pyre_stoker/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the thin straight black iron rod over the shoulder, then swings it down and forward so the thin straight black iron rod points to the left at arm's length, holds it there a moment, then brings it back to where it began. The thin straight black iron rod keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "outfit_pyre_stoker/attack/sw/r1",
@@ -264,6 +392,22 @@
   "seed": 11
  },
  {
+  "key": "bull_wyvern/hit/s/r2",
+  "still": "stills/bull_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "bull_wyvern/hit/s/r3",
+  "still": "stills/bull_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "bull_wyvern/hit/se/r1",
   "still": "stills/bull_wyvern/idle-se.png",
   "w": 64,
@@ -302,6 +446,22 @@
   "h": 64,
   "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/nw/r2",
+  "still": "stills/bull_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "bull_wyvern/hit/nw/r3",
+  "still": "stills/bull_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "bull_wyvern/hit/w/r1",
@@ -416,12 +576,44 @@
   "seed": 11
  },
  {
+  "key": "ledge_wyvern/hit/ne/r2",
+  "still": "stills/ledge_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "ledge_wyvern/hit/ne/r3",
+  "still": "stills/ledge_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "ledge_wyvern/hit/n/r1",
   "still": "stills/ledge_wyvern/idle-n.png",
   "w": 64,
   "h": 64,
   "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/n/r2",
+  "still": "stills/ledge_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "ledge_wyvern/hit/n/r3",
+  "still": "stills/ledge_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "ledge_wyvern/hit/nw/r1",
@@ -446,6 +638,22 @@
   "h": 64,
   "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/sw/r2",
+  "still": "stills/ledge_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "ledge_wyvern/hit/sw/r3",
+  "still": "stills/ledge_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "wyvern_fledgling/hit/s/r1",
@@ -696,6 +904,22 @@
   "seed": 11
  },
  {
+  "key": "lord_krell/attack/n/r2",
+  "still": "stills/lord_krell/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the robe, never hidden. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "lord_krell/attack/n/r3",
+  "still": "stills/lord_krell/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "lord_krell/attack/e/r1",
   "still": "stills/lord_krell/idle-e.png",
   "w": 64,
@@ -704,12 +928,44 @@
   "seed": 11
  },
  {
+  "key": "lord_krell/attack/e/r2",
+  "still": "stills/lord_krell/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points to the right at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the robe, never hidden. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "lord_krell/attack/e/r3",
+  "still": "stills/lord_krell/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points to the right at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "sergeant_brill/attack/n/r1",
   "still": "stills/sergeant_brill/idle-n.png",
   "w": 64,
   "h": 64,
   "action": "raises the short sword high, then brings it down in one hard clear strike up, away from the viewer, the short sword fully in view past the body at the blow, then returns to its stance, both feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "sergeant_brill/attack/n/r2",
+  "still": "stills/sergeant_brill/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the short sword over the shoulder, then swings it down and forward so the short sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The short sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the body, never hidden. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "sergeant_brill/attack/n/r3",
+  "still": "stills/sergeant_brill/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the short sword over the shoulder, then swings it down and forward so the short sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The short sword keeps the same shape the whole time and stays in one hand. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "sergeant_brill/attack/ne/r1",
@@ -752,12 +1008,44 @@
   "seed": 11
  },
  {
+  "key": "rat_king/attack/nw/r2",
+  "still": "stills/rat_king/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts one furry clawed hand and reaches it far out up and to the left past the edge of the robe, raking down, then draws it back under the robe. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "rat_king/attack/nw/r3",
+  "still": "stills/rat_king/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "stretches one long furry arm out up and to the left past the robe and rakes the claws downward, then draws it back. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "the_burnmaster/attack/nw/r1",
   "still": "stills/the_burnmaster/idle-nw.png",
   "w": 64,
   "h": 64,
   "action": "raises the hammer high, then brings it down in one hard clear strike up and to the left, the hammer fully in view past the body at the blow, then returns to its stance, both feet planted. The hammer lands in front, never behind. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "the_burnmaster/attack/nw/r2",
+  "still": "stills/the_burnmaster/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the big square stone hammer over the shoulder, then swings it down and forward so the big square stone hammer points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The big square stone hammer keeps the same shape the whole time and stays in one hand. The round iron shield stays on the other arm. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "the_burnmaster/attack/nw/r3",
+  "still": "stills/the_burnmaster/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the heavy square hammer over the shoulder, then swings it down and forward so the heavy square hammer points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The heavy square hammer keeps the same shape the whole time and stays in one hand. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "sister_marl/attack/w/r1",
@@ -782,6 +1070,22 @@
   "h": 64,
   "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "reek/death/se/r2",
+  "still": "stills/reek/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "slumps forward, sinks down and lies face down flat along the ground, limp, and stays there. In the last frames it lies completely flat. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "reek/death/se/r3",
+  "still": "stills/reek/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "falls slowly forward and lies flat on its front along the ground, and stays there. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "reek/death/e/r1",
@@ -832,6 +1136,22 @@
   "seed": 11
  },
  {
+  "key": "reek/death/sw/r2",
+  "still": "stills/reek/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "slumps forward, sinks down and lies face down flat along the ground, limp, and stays there. In the last frames it lies completely flat. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "reek/death/sw/r3",
+  "still": "stills/reek/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "falls slowly forward and lies flat on its front along the ground, and stays there. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "gray_whelp/death/e/r1",
   "still": "stills/gray_whelp/idle-e.png",
   "w": 48,
@@ -872,12 +1192,44 @@
   "seed": 11
  },
  {
+  "key": "greened_pikeman/attack/ne/r2",
+  "still": "stills/greened_pikeman/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the pike until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "greened_pikeman/attack/ne/r3",
+  "still": "stills/greened_pikeman/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long thin spear until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "greened_pikeman/attack/e/r1",
   "still": "stills/greened_pikeman/idle-e.png",
   "w": 64,
   "h": 64,
   "action": "draws the pike back, then thrusts its point hard and far to the right, the whole pike in view pointing to the right at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "greened_pikeman/attack/e/r2",
+  "still": "stills/greened_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the pike until it points to the right, slides it back, then pushes it forward to full reach with the sharp tip leading to the right, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "greened_pikeman/attack/e/r3",
+  "still": "stills/greened_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long thin spear until it points to the right, slides it back, then pushes it forward to full reach with the sharp tip leading to the right, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "greened_pikeman/attack/w/r1",
@@ -888,12 +1240,44 @@
   "seed": 11
  },
  {
+  "key": "greened_pikeman/attack/w/r2",
+  "still": "stills/greened_pikeman/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the pike until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "greened_pikeman/attack/w/r3",
+  "still": "stills/greened_pikeman/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long thin spear until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "frozen_pikeman/attack/e/r1",
   "still": "stills/frozen_pikeman/idle-e.png",
   "w": 64,
   "h": 64,
   "action": "draws the pike back, then thrusts its point hard and far to the right, the whole pike in view pointing to the right at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "frozen_pikeman/attack/e/r2",
+  "still": "stills/frozen_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stays standing upright inside its block of ice while its arm lowers the long pike to point to the right, pushes it forward to full reach, then lifts it upright again. The block of ice stays upright. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "frozen_pikeman/attack/e/r3",
+  "still": "stills/frozen_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands upright, a soldier in a tall block of ice. The block rocks forward a little and the pike tips down to point to the right, then both stand straight again. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "frozen_pikeman/attack/nw/r1",
@@ -928,12 +1312,44 @@
   "seed": 11
  },
  {
+  "key": "charred_pikeman/attack/nw/r2",
+  "still": "stills/charred_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the dark pike until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The dark pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "charred_pikeman/attack/nw/r3",
+  "still": "stills/charred_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black halberd until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The long black halberd is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "salt_boiler/attack/w/r1",
   "still": "stills/salt_boiler/idle-w.png",
   "w": 64,
   "h": 64,
   "action": "raises the long rake high, then brings it down in one hard clear strike to the left, the long rake fully in view past the body at the blow, then returns to its stance, both feet planted. The rake head lands in front, never behind. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "salt_boiler/attack/w/r2",
+  "still": "stills/salt_boiler/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points to the left at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "salt_boiler/attack/w/r3",
+  "still": "stills/salt_boiler/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points to the left at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "salt_boiler/attack/sw/r1",
@@ -944,12 +1360,44 @@
   "seed": 11
  },
  {
+  "key": "salt_boiler/attack/sw/r2",
+  "still": "stills/salt_boiler/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points down and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "salt_boiler/attack/sw/r3",
+  "still": "stills/salt_boiler/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points down and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "salt_boiler/attack/nw/r1",
   "still": "stills/salt_boiler/idle-nw.png",
   "w": 64,
   "h": 64,
   "action": "raises the long rake high, then brings it down in one hard clear strike up and to the left, the long rake fully in view past the body at the blow, then returns to its stance, both feet planted. The rake head lands in front, never behind. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "salt_boiler/attack/nw/r2",
+  "still": "stills/salt_boiler/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "salt_boiler/attack/nw/r3",
+  "still": "stills/salt_boiler/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "salt_boiler/attack/se/r1",
@@ -966,6 +1414,22 @@
   "h": 64,
   "action": "raises the sword high, then brings it down in one hard clear strike to the left, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. The sword strikes past the front edge of the shield. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "grave_guard/attack/w/r2",
+  "still": "stills/grave_guard/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the sword over the shoulder, then swings it down and forward so the sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The sword keeps the same shape the whole time and stays in one hand. The tall shield stays in front on the same side the whole time. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "grave_guard/attack/w/r3",
+  "still": "stills/grave_guard/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the straight sword over the shoulder, then swings it down and forward so the straight sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The straight sword keeps the same shape the whole time and stays in one hand. The tall shield does not move. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
  },
  {
   "key": "grave_guard/attack/nw/r1",
@@ -1080,6 +1544,22 @@
   "seed": 11
  },
  {
+  "key": "outfit_javelin/idle/e/r2",
+  "still": "stills/outfit_javelin/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands perfectly still, both feet planted, breathing gently: only the chest and shoulders rise and fall by a pixel. The upright javelin stands on the ground like a post and never moves, tilts or lifts. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_javelin/idle/e/r3",
+  "still": "stills/outfit_javelin/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands like a guard on duty, breathing slowly. The arms and the upright javelin are frozen; only the chest moves. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
   "key": "outfit_mosslight_stalker_bow/rest/s/r1",
   "still": "stills/outfit_mosslight_stalker_bow/attack-s.png",
   "w": 64,
@@ -1142,5 +1622,69 @@
   "h": 64,
   "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
   "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/s/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace down toward the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/se/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/se/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace down and to the right, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/e/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/e/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace to the right, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/ne/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/ne/r1/5.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace up and to the right, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/n/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/n/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace up, away from the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/nw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/nw/r1/6.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace up and to the left, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/w/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/w/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace to the left, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/sw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/sw/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace down and to the left, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
  }
 ]

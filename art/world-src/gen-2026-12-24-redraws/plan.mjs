@@ -7,6 +7,7 @@ const FACE = { s: 'It faces the viewer the whole time.', n: 'It is seen from beh
   se: 'It faces down and to the right the whole time.', sw: 'It faces down and to the left the whole time.', ne: 'It is seen from behind at an angle, facing up and to the right the whole time; its face never shows.', nw: 'It is seen from behind at an angle, facing up and to the left the whole time; its face never shows.' };
 const TOWARD = { s: 'down toward the viewer', n: 'up, away from the viewer', e: 'to the right', w: 'to the left', se: 'down and to the right', sw: 'down and to the left', ne: 'up and to the right', nw: 'up and to the left' };
 const KEEP = ' It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.';
+const CALM = ' It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.';
 const ALL = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'];
 const swing = (w) => `raises the ${w} high, then brings it down in one hard clear strike {to}, the ${w} fully in view past the body at the blow, then returns to its stance, both feet planted.`;
 const thrust = (w) => `draws the ${w} back, then thrusts its point hard and far {to}, the whole ${w} in view pointing {to} at full reach, then returns to its stance, both feet planted. The ${w} stays one straight unbroken pole.`;
@@ -51,14 +52,17 @@ export function still(set, id, from, f, k) {
   return crop(sheet, k * cw, r * ch, cw, ch);
 }
 const jobs = [];
+const REST = { s: 7, e: 7, n: 7, w: 7, se: 7, sw: 7, ne: 5, nw: 6 };
 const extra = existsSync(HERE('rerolls.json')) ? JSON.parse(readFileSync(HERE('rerolls.json'))) : [];
 for (const [set, id, clip, fs, act, from = 'idle', k = 0] of PIECES) for (const f of fs) {
   const im = still(set, id, from, f, k); mkdirSync(HERE(`stills/${id}/`), { recursive: true });
   const p = `stills/${id}/${from}-${f}.png`; writeFileSync(HERE(p), encodePNG(im));
-  const body = (a) => a.replaceAll('{to}', TOWARD[f]) + ' ' + FACE[f] + KEEP;
+  const body = (a, keep = KEEP) => a.replaceAll('{to}', TOWARD[f]) + ' ' + FACE[f] + keep;
   jobs.push({ key: `${id}/${clip}/${f}/r1`, still: p, w: im.width, h: im.height, action: body(act), seed: 11 });
-  for (const x of extra) if (x.key === `${id}/${clip}/${f}`) x.actions.forEach((a, i) => jobs.push({ key: `${x.key}/r${i + 2}`, still: p, w: im.width, h: im.height, action: a ? body(a) : body(act), seed: 23 + 12 * i }));
+  for (const x of extra) if (x.key === `${id}/${clip}/${f}`) x.actions.forEach((a, i) => jobs.push({ key: `${x.key}/r${i + 2}`, still: p, w: im.width, h: im.height, action: body(a, CALM), seed: 23 + 12 * i }));
 }
+for (const f of ALL) { const p = `raw/outfit_mosslight_stalker_bow/rest/${f}/r1/${REST[f]}.png`, im = decodePNG(readFileSync(HERE(p)));
+  jobs.push({ key: `outfit_mosslight_stalker_bow/walk/${f}/r1`, still: p, w: im.width, h: im.height, seed: 11, action: `walks in place at a steady pace ${TOWARD[f]}, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. ${FACE[f]}${CALM}` }); }
 if (new Set(jobs.map((j) => j.key)).size !== jobs.length) throw new Error('two jobs share a key');
 writeFileSync(HERE('jobs.json'), JSON.stringify(jobs, null, 1) + '\n');
 console.log(jobs.length, 'jobs', JSON.stringify(jobs.reduce((a, j) => ((a[j.w + 'x' + j.h] = (a[j.w + 'x' + j.h] || 0) + 1), a), {})), 'longest action', Math.max(...jobs.map((j) => j.action.length)));

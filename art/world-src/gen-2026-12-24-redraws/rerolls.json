@@ -1,0 +1,212 @@
+[
+ {
+  "key": "outfit_dawnward/attack/e",
+  "actions": [
+   "lifts the small flanged mace over the shoulder, then swings it down and forward so the small flanged mace points {to} at arm's length, holds it there a moment, then brings it back to where it began. The small flanged mace keeps the same shape the whole time and stays in one hand.",
+   "lifts the small round-headed mace over the shoulder, then swings it down and forward so the small round-headed mace points {to} at arm's length, holds it there a moment, then brings it back to where it began. The small round-headed mace keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "outfit_dawnward/attack/nw",
+  "actions": [
+   "lifts the small flanged mace over the shoulder, then swings it down and forward so the small flanged mace points {to} at arm's length, holds it there a moment, then brings it back to where it began. The small flanged mace keeps the same shape the whole time and stays in one hand.",
+   "lifts the small round-headed mace over the shoulder, then swings it down and forward so the small round-headed mace points {to} at arm's length, holds it there a moment, then brings it back to where it began. The small round-headed mace keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "outfit_pyre_stoker/attack/w",
+  "actions": [
+   "lifts the thin black iron poker over the shoulder, then swings it down and forward so the thin black iron poker points {to} at arm's length, holds it there a moment, then brings it back to where it began. The thin black iron poker keeps the same shape the whole time and stays in one hand.",
+   "lifts the thin straight black iron rod over the shoulder, then swings it down and forward so the thin straight black iron rod points {to} at arm's length, holds it there a moment, then brings it back to where it began. The thin straight black iron rod keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "outfit_roost_drakehide/attack/w",
+  "actions": [
+   "lifts the broad steel sword over the shoulder, then swings it down and forward so the broad steel sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The broad steel sword keeps the same shape the whole time and stays in one hand.",
+   "lifts the broad steel sword over the shoulder, then swings it down and forward so the broad steel sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The broad steel sword keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/nw",
+  "actions": [
+   "lowers the long dark staff with a golden bell-shaped head until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long black staff with a golden tip until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/se",
+  "actions": [
+   "lowers the long dark staff with a golden bell-shaped head until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long black staff with a golden tip until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/w",
+  "actions": [
+   "lowers the long dark staff with a golden bell-shaped head until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long black staff with a golden tip until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/ne",
+  "actions": [
+   "lowers the long dark staff with a golden bell-shaped head until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long black staff with a golden tip until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "outfit_javelin/idle/e",
+  "actions": [
+   "stands perfectly still, both feet planted, breathing gently: only the chest and shoulders rise and fall by a pixel. The upright javelin stands on the ground like a post and never moves, tilts or lifts.",
+   "stands like a guard on duty, breathing slowly. The arms and the upright javelin are frozen; only the chest moves."
+  ]
+ },
+ {
+  "key": "bull_wyvern/hit/nw",
+  "actions": [
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted.",
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted."
+  ]
+ },
+ {
+  "key": "bull_wyvern/hit/s",
+  "actions": [
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted.",
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted."
+  ]
+ },
+ {
+  "key": "ledge_wyvern/hit/n",
+  "actions": [
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted.",
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted."
+  ]
+ },
+ {
+  "key": "ledge_wyvern/hit/ne",
+  "actions": [
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted.",
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted."
+  ]
+ },
+ {
+  "key": "ledge_wyvern/hit/sw",
+  "actions": [
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted.",
+   "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted."
+  ]
+ },
+ {
+  "key": "lord_krell/attack/n",
+  "actions": [
+   "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the robe, never hidden.",
+   "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "lord_krell/attack/e",
+  "actions": [
+   "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the robe, never hidden.",
+   "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "rat_king/attack/nw",
+  "actions": [
+   "lifts one furry clawed hand and reaches it far out {to} past the edge of the robe, raking down, then draws it back under the robe.",
+   "stretches one long furry arm out {to} past the robe and rakes the claws downward, then draws it back."
+  ]
+ },
+ {
+  "key": "sergeant_brill/attack/n",
+  "actions": [
+   "lifts the short sword over the shoulder, then swings it down and forward so the short sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The short sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the body, never hidden.",
+   "lifts the short sword over the shoulder, then swings it down and forward so the short sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The short sword keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "the_burnmaster/attack/nw",
+  "actions": [
+   "lifts the big square stone hammer over the shoulder, then swings it down and forward so the big square stone hammer points {to} at arm's length, holds it there a moment, then brings it back to where it began. The big square stone hammer keeps the same shape the whole time and stays in one hand. The round iron shield stays on the other arm.",
+   "lifts the heavy square hammer over the shoulder, then swings it down and forward so the heavy square hammer points {to} at arm's length, holds it there a moment, then brings it back to where it began. The heavy square hammer keeps the same shape the whole time and stays in one hand."
+  ]
+ },
+ {
+  "key": "charred_pikeman/attack/nw",
+  "actions": [
+   "lowers the dark pike until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The dark pike is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long black halberd until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long black halberd is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "frozen_pikeman/attack/e",
+  "actions": [
+   "stays standing upright inside its block of ice while its arm lowers the long pike to point {to}, pushes it forward to full reach, then lifts it upright again. The block of ice stays upright.",
+   "stands upright, a soldier in a tall block of ice. The block rocks forward a little and the pike tips down to point {to}, then both stand straight again."
+  ]
+ },
+ {
+  "key": "greened_pikeman/attack/ne",
+  "actions": [
+   "lowers the pike until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long thin spear until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "greened_pikeman/attack/e",
+  "actions": [
+   "lowers the pike until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long thin spear until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "greened_pikeman/attack/w",
+  "actions": [
+   "lowers the pike until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end.",
+   "lowers the long thin spear until it points {to}, slides it back, then pushes it forward to full reach with the sharp tip leading {to}, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end."
+  ]
+ },
+ {
+  "key": "reek/death/se",
+  "actions": [
+   "slumps forward, sinks down and lies face down flat along the ground, limp, and stays there. In the last frames it lies completely flat.",
+   "falls slowly forward and lies flat on its front along the ground, and stays there."
+  ]
+ },
+ {
+  "key": "reek/death/sw",
+  "actions": [
+   "slumps forward, sinks down and lies face down flat along the ground, limp, and stays there. In the last frames it lies completely flat.",
+   "falls slowly forward and lies flat on its front along the ground, and stays there."
+  ]
+ },
+ {
+  "key": "grave_guard/attack/w",
+  "actions": [
+   "lifts the sword over the shoulder, then swings it down and forward so the sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The sword keeps the same shape the whole time and stays in one hand. The tall shield stays in front on the same side the whole time.",
+   "lifts the straight sword over the shoulder, then swings it down and forward so the straight sword points {to} at arm's length, holds it there a moment, then brings it back to where it began. The straight sword keeps the same shape the whole time and stays in one hand. The tall shield does not move."
+  ]
+ },
+ {
+  "key": "salt_boiler/attack/nw",
+  "actions": [
+   "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end.",
+   "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads."
+  ]
+ },
+ {
+  "key": "salt_boiler/attack/sw",
+  "actions": [
+   "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end.",
+   "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads."
+  ]
+ },
+ {
+  "key": "salt_boiler/attack/w",
+  "actions": [
+   "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end.",
+   "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points {to} at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads."
+  ]
+ }
+]

@@ -366,7 +366,7 @@ function startApp(win, site) {
     openWhy = null;
     roster = read;
     rosterSlots = roster.filter((r) => r.exists).map((r) => r.slot);
-    /* funnel: an account that got this far and has no hero yet is a new sign-up (telemetry only; the form itself has no account id to send under) */
+    /* funnel: no hero yet is a new sign-up (telemetry; the form has no account id to send under) */
     if (!unsure && roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
     if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;   // a hero to name: the list (R-24)
     if (!unsure && !was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
@@ -555,7 +555,7 @@ function startApp(win, site) {
 
   /* A HIDDEN PAGE ASKS NOTHING (AccountSession.setPageHidden): the hunts run on the server; shown again, one catch-up. */
   doc.addEventListener('visibilitychange', () => { if (account) account.setPageHidden(doc.hidden); });
-  /* A phone's tab may never run again once hidden, and a closed one goes now: what "While you were away" reads and any residue still in its debounce are written on the way out (alerts.js leaving). */
+  /* A phone's hidden tab may never run again, a closed one goes now: what "While you were away" reads and any residue still in its debounce are written on the way out (alerts.js leaving). */
   doc.addEventListener('visibilitychange', () => { if (alerts && doc.hidden) alerts.leaving({ hidden: true }); });
   /* ...and shown again, the return is judged on each hero's next read, the viewed one's too (alerts.js shown) */
   doc.addEventListener('visibilitychange', () => { if (alerts && !doc.hidden) alerts.shown(); });

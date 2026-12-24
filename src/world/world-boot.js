@@ -45,6 +45,7 @@ import { createSceneTurn } from './scene-turn.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
 import { createTownSeason } from './town-season.js';
+import { townHour } from './core/town-hour.js';
 import { createWornSets } from './worn-sets.js';
 import { entrySetsOf } from '../data/world/atlas-sets.js';
 import { prewarmedSets, stopPrewarm } from './prewarm.js';
@@ -58,7 +59,7 @@ import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
-import { huntOf } from '../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { createWalkScene } from './walk-scene.js';
@@ -379,6 +380,7 @@ export async function bootWorld(panel, opts) {
     f.units = worn.keep(f.units);
     worn.ride(f.hero);
     f.units.forEach(worn.ride);
+    if (map.kind === 'town') f.hour = townHour(serverNowOf(character));   // the sky every player in town stands under (core/town-hour.js)
     if (held && map.kind === 'town') {
       Object.assign(f, hearthState(map, f, now));
       /* THE HEARTH CHEST stands on the ledge only while the server sends the Burning Tower's section (src/data/world/town/sites.js AMBIENT) */

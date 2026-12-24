@@ -7,10 +7,11 @@
 //   ambient  the --world-light-<ambient> token multiplied over the frame in place of the map's light kind: a darker
 //            ground makes its torches' pools (terrain.js LIGHTS) read as pools
 //   shadow   the drop shadows' strength on this ground (in place of --world-shadow-alpha): a dim floor needs a deeper contact
-//   rim      the banded vignette: `at` are the elliptic distances from the World's middle (1 = the edge of the uncovered
+//   haze     [--world-haze-<name>, its share] laid on the floor alone, under every actor: it quiets a noisy ground
+//   rim      a cave's banded dark, in --world-void: `at` are the elliptic distances from the World's middle (1 = the edge of the uncovered
 //            World's half-size) where each band starts, `n` its darkness (of 16) laid over the bands inside it. Flat steps on
 //            whole art px, like the torches' pools: a hard-edged band, never a gradient
-// A ground with no row keeps its map's light kind and the outdoor vignette. A new ground is a row here.
+// A ground with no row keeps its map's light kind; one with no rim darkens at the corners (CORNERS). A new ground is a row here.
 //
 // EDGE_VEIL (every hunt): the ground drawn past the map (canvas-backend.js edgeFill) fades to --world-void over `tiles`
 // tiles in flat steps, slow at first (the first tile carries the ground on) and solid (`cap` 16) at the end, its line ragged
@@ -39,24 +40,43 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.82, 1.02, 1.22]), n: Object.freeze([2, 2, 2]) }),
   }),
-  /* the Pyre Field: day through smoke, a warm haze; a light rim so the ash field closes in */
+  /* the Pyre Field: day through smoke, a warm haze */
   pyre_field: row({
     ambient: 'pyre',
     shadow: 0.45,
-    rim: row({ at: Object.freeze([0.9, 1.15]), n: Object.freeze([2, 2]) }),
   }),
   /* the Thicket: green shade under the canopy */
   meadowbrook_thicket: row({
     ambient: 'thicket',
     shadow: 0.42,
-    rim: row({ at: Object.freeze([0.9, 1.15]), n: Object.freeze([1, 2]) }),
   }),
-  /* the Slake: a cool, overcast mudflat; the lightest rim */
+  /* the Slake: a cool, overcast mudflat */
   the_slake: row({
     ambient: 'slake',
     shadow: 0.36,
-    rim: row({ at: Object.freeze([0.95, 1.2]), n: Object.freeze([1, 2]) }),
   }),
+  /* the rest, each its own hour and air */
+  ash_gardens: row({ ambient: 'ash', haze: Object.freeze(['ash', 0.08]) }),
+  bellstone_cut: row({ ambient: 'bellstone' }),
+  burning_tower: row({ ambient: 'tower' }),
+  charwood: row({ ambient: 'charwood', haze: Object.freeze(['charwood', 0.12]) }),
+  cobalt_delvings: row({ ambient: 'cobalt' }),
+  gallowgate: row({ ambient: 'gallowgate', haze: Object.freeze(['gallowgate', 0.06]) }),
+  greenfire_smelter: row({ ambient: 'smelter' }),
+  hasks_ford: row({ ambient: 'ford' }),
+  krells_hold: row({ ambient: 'hold' }),
+  lime_kilns: row({ ambient: 'kilns' }),
+  mosslight_glade: row({ ambient: 'mosslight' }),
+  muster_barrows: row({ ambient: 'barrows' }),
+  quickthorn_maze: row({ ambient: 'maze' }),
+  sallow_moss: row({ ambient: 'moss', haze: Object.freeze(['moss', 0.14]) }),
+  the_icehouse: row({ ambient: 'icehouse' }),
+  the_tanyards: row({ ambient: 'tanyards' }),
+  wickstead: row({ ambient: 'wickstead' }),
 });
+
+/** The corners of every ground with no rim of its own, in --world-vignette: rings that start past the view's sides, so only its four corners take
+ *  them. A ring that crossed the open ground read as a line painted on it. The town and a home have none. */
+export const CORNERS = row({ at: Object.freeze([1.05, 1.22, 1.38]), n: Object.freeze([2, 2, 3]) });
 
 export const EDGE_VEIL = row({ tiles: 2, rag: 10, run: 4, cap: 16 });

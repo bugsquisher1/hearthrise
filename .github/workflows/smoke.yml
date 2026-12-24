@@ -2692,6 +2692,12 @@ jobs:
         run: |
           node tests/work-job-ready.mjs
           node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate
+      # tests/world-light.mjs
+      - name: The World's light - grounds stay readable, pools stop at walls, the town's hour is the server's, names and bars are never lit
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/world-light.mjs
+          node tools/mutant-gate.mjs node tests/world-light.mjs --selftest
       # tests/world-type.mjs
       - name: World type - names, damage and words drawn in the World's pixel type, whole scales, never under 12 px
         if: ${{ !cancelled() }}

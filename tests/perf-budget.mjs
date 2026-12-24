@@ -190,7 +190,7 @@ const MUTANTS = [
   ['the World reads its tokens off the live style on every draw (4.7 s of a 4-minute phone profile at 4x CPU)', 'src/world/world-boot.js',
     '  const css = (name) => { let v = tokens.get(name);', '  const css = (name) => { tokens.clear(); let v = tokens.get(name);', /^tokens/, 'scenario', 2],
   ["the light layer kept although the hero's lamp moved",'src/world/render/canvas-backend.js',
-    "for (const p of points) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + tone('light-' + p.tint);", "for (const p of points) sig += '|' + p.r;", /^PB-PIX/, 'pix'],
+    "for (const p of L.pools) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + p.tint + ',' + p.k;", "for (const p of L.pools) sig += '|' + p.r;", /^PB-PIX/, 'pix'],
   ['a still picture painted every frame (old-laptop player 10-31: 37% of a fast core, 99% at 4x CPU, the picture changing in 1% of samples)', 'src/world/render/canvas-backend.js',
     'const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);', /^PB-IDLE/, 'pix'],
   ['a frame held although the ground under it changed (its turn left out of the frame)', 'src/world/render/canvas-backend.js',

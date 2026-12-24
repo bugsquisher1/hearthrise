@@ -471,6 +471,8 @@
     "node tools/mutant-gate.mjs node tests/why-died.mjs --mutate": "client-guards",
     "node tests/work-job-ready.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate": "client-guards",
+    "node tests/world-light.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/world-light.mjs --selftest": "client-guards",
     "node tests/world-type.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/world-type.mjs --mutate": "client-guards",
     "node tools/mutant-gate.mjs node tools/deploy-edge.local.mjs --selftest": "client-guards",

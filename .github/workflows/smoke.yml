@@ -299,6 +299,8 @@ jobs:
   client-guards-8:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|client-guards-8|') }}
     timeout-minutes: 65
 
@@ -327,13 +329,15 @@ jobs:
         with:
           name: lineup-part-1
           path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ${{ github.event_name == 'schedule' && 'error' || 'warn' }}
+          if-no-files-found: ${{ (github.event_name == 'schedule' || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
           overwrite: true
           retention-days: 3
 
   client-guards-9:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|client-guards-9|') }}
     timeout-minutes: 65
 
@@ -362,13 +366,15 @@ jobs:
         with:
           name: lineup-part-2
           path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ${{ github.event_name == 'schedule' && 'error' || 'warn' }}
+          if-no-files-found: ${{ (github.event_name == 'schedule' || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
           overwrite: true
           retention-days: 3
 
   client-guards-10:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|client-guards-10|') }}
     timeout-minutes: 65
 
@@ -397,7 +403,7 @@ jobs:
         with:
           name: lineup-part-3
           path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ${{ github.event_name == 'schedule' && 'error' || 'warn' }}
+          if-no-files-found: ${{ (github.event_name == 'schedule' || needs.release-proven.outputs.sweep == 'true') && 'error' || 'warn' }}
           overwrite: true
           retention-days: 3
 
@@ -419,6 +425,8 @@ jobs:
   client-guards-6:
     runs-on: ubuntu-latest
     needs: [release-proven, client-guards-8, client-guards-9, client-guards-10]
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|client-guards-6|') }}
     timeout-minutes: 120
 
@@ -529,6 +537,8 @@ jobs:
   db-replay-2:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 95
     defaults:
@@ -658,6 +668,8 @@ jobs:
   in-page-19:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 94
 
@@ -714,6 +726,8 @@ jobs:
   in-page-24:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 92
 
@@ -766,6 +780,7 @@ jobs:
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 90
     env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
       HR_MUTANT_BATCHES: 3
 
     steps:
@@ -800,6 +815,8 @@ jobs:
   client-guards-2:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 88
     defaults:
@@ -1005,6 +1022,8 @@ jobs:
   in-page-40:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 85
 
@@ -1084,6 +1103,8 @@ jobs:
   in-page-10:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 82
 
@@ -1129,6 +1150,8 @@ jobs:
   db-replay-18:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|db-replay-18|') }}
     timeout-minutes: 80
     defaults:
@@ -1176,6 +1199,8 @@ jobs:
   in-page-13:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 80
 
@@ -1251,6 +1276,8 @@ jobs:
   db-replay-10:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 79
     defaults:
@@ -1310,6 +1337,8 @@ jobs:
   db-replay-14:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     # 21 + frame-push-revive and chat-broadcast (2026-10-23: ~3 min measured locally, x2 = 6, rounded to 25 with slack)
     # + server-perf (2026-10-24: ~1.5 min measured locally, x2 = 3) = 28
@@ -1465,6 +1494,8 @@ jobs:
   in-page-42:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-42|') }}
     timeout-minutes: 76
 
@@ -1506,6 +1537,8 @@ jobs:
   in-page-41:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-41|') }}
     timeout-minutes: 75
 
@@ -1542,6 +1575,8 @@ jobs:
   in-page-43:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-43|') }}
     timeout-minutes: 73
 
@@ -1589,6 +1624,8 @@ jobs:
   client-guards-4:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 71
     defaults:
@@ -1725,6 +1762,8 @@ jobs:
   economy-selftests-2:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 71
     defaults:
@@ -1903,6 +1942,8 @@ jobs:
   in-page-11:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 70
 
@@ -2052,6 +2093,8 @@ jobs:
   client-guards:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 70
     defaults:
@@ -3033,6 +3076,8 @@ jobs:
   client-guards-3:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 70
     defaults:
@@ -3146,6 +3191,8 @@ jobs:
   in-page-46:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 69
 
@@ -3190,6 +3237,8 @@ jobs:
   in-page-6:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 69
 
@@ -3290,6 +3339,8 @@ jobs:
   economy-selftests-4:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 69
     defaults:
@@ -3382,6 +3433,8 @@ jobs:
   in-page-7:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 68
 
@@ -3460,6 +3513,8 @@ jobs:
   db-replay-12:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 65
     defaults:
@@ -3575,6 +3630,8 @@ jobs:
   artisan-selftest:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 63
     defaults:
@@ -3625,6 +3682,8 @@ jobs:
   db-replay-16:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 63
     defaults:
@@ -3781,6 +3840,8 @@ jobs:
   in-page-2:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 62
 
@@ -3929,6 +3990,8 @@ jobs:
   db-replay-8:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 62
     defaults:
@@ -4152,6 +4215,8 @@ jobs:
   economy-selftests:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 62
     defaults:
@@ -4512,6 +4577,8 @@ jobs:
   in-page-70:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-70|') }}
     timeout-minutes: 60
 
@@ -4562,6 +4629,8 @@ jobs:
   in-page-71:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-71|') }}
     timeout-minutes: 60
 
@@ -4612,6 +4681,8 @@ jobs:
   in-page-72:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-72|') }}
     timeout-minutes: 60
 
@@ -4656,6 +4727,8 @@ jobs:
   in-page-73:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-73|') }}
     timeout-minutes: 60
 
@@ -4706,6 +4779,8 @@ jobs:
   in-page-74:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-74|') }}
     timeout-minutes: 60
 
@@ -4786,6 +4861,8 @@ jobs:
   in-page-75:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-75|') }}
     timeout-minutes: 60
 
@@ -4852,6 +4929,8 @@ jobs:
   in-page-22:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-22|') }}
     timeout-minutes: 60
 
@@ -4929,6 +5008,8 @@ jobs:
   in-page-57:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-57|') }}
     timeout-minutes: 57
 
@@ -4984,6 +5065,8 @@ jobs:
   in-page-3:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 56
 
@@ -5034,6 +5117,8 @@ jobs:
   in-page-25:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 55
 
@@ -5152,6 +5237,8 @@ jobs:
   perf:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 52
 
@@ -5191,6 +5278,8 @@ jobs:
   db-replay-15:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 52
     defaults:
@@ -5261,6 +5350,8 @@ jobs:
   db-replay-11:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 52
     defaults:
@@ -5402,6 +5493,8 @@ jobs:
   in-page-55:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-55|') }}
     timeout-minutes: 51
 
@@ -5431,6 +5524,8 @@ jobs:
   in-page-56:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-56|') }}
     timeout-minutes: 51
 
@@ -5503,6 +5598,8 @@ jobs:
   economy-selftests-3:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 49
     defaults:
@@ -5601,6 +5698,8 @@ jobs:
   in-page-9:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 48
 
@@ -5701,6 +5800,8 @@ jobs:
   in-page-8:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 48
 
@@ -5767,6 +5868,8 @@ jobs:
   client-guards-5:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 48
     defaults:
@@ -5930,6 +6033,8 @@ jobs:
   in-page-64:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-64|') }}
     timeout-minutes: 46
 
@@ -5956,6 +6061,8 @@ jobs:
   in-page-65:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-65|') }}
     timeout-minutes: 46
 
@@ -5982,6 +6089,8 @@ jobs:
   in-page-66:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-66|') }}
     timeout-minutes: 46
 
@@ -6011,6 +6120,8 @@ jobs:
   db-replay-13:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 45
     defaults:
@@ -6131,6 +6242,8 @@ jobs:
   in-page-20:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 45
 
@@ -6168,6 +6281,8 @@ jobs:
   in-page-47:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-47|') }}
     timeout-minutes: 45
 
@@ -6203,6 +6318,8 @@ jobs:
   in-page-48:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-48|') }}
     timeout-minutes: 45
 
@@ -6274,6 +6391,8 @@ jobs:
   db-replay-4:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 45
     defaults:
@@ -6424,6 +6543,8 @@ jobs:
   in-page-39:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 45
 
@@ -6481,6 +6602,8 @@ jobs:
   utc-midnight-replay:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 45
 
@@ -6508,6 +6631,8 @@ jobs:
   utc-midnight-replay-2:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-2|') }}
     timeout-minutes: 45
     defaults:
@@ -6561,6 +6686,8 @@ jobs:
   economy-selftests-6:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-6|') }}
     timeout-minutes: 45
 
@@ -6587,6 +6714,8 @@ jobs:
   economy-selftests-7:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-7|') }}
     timeout-minutes: 45
 
@@ -6613,6 +6742,8 @@ jobs:
   economy-selftests-8:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-8|') }}
     timeout-minutes: 45
 
@@ -6665,6 +6796,8 @@ jobs:
   db-replay-6:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     # 21 + frame-push-revive and chat-broadcast (2026-10-23: ~3 min measured locally, x2 = 6, rounded to 25 with slack)
     # + server-perf (2026-10-24: ~1.5 min measured locally, x2 = 3) = 28
@@ -6788,6 +6921,8 @@ jobs:
   in-page-12:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 43
 
@@ -6832,6 +6967,8 @@ jobs:
   in-page-16:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-16|') }}
     timeout-minutes: 42
 
@@ -6868,6 +7005,8 @@ jobs:
   perf-2:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-2|') }}
     timeout-minutes: 42
 
@@ -6903,6 +7042,8 @@ jobs:
   perf-3:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-3|') }}
     timeout-minutes: 42
 
@@ -6937,6 +7078,8 @@ jobs:
   perf-4:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-4|') }}
     timeout-minutes: 42
 
@@ -6971,6 +7114,8 @@ jobs:
   perf-5:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|perf-5|') }}
     timeout-minutes: 42
 
@@ -7008,6 +7153,8 @@ jobs:
   in-page-14:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-14|') }}
     timeout-minutes: 42
 
@@ -7081,6 +7228,8 @@ jobs:
   db-replay-7:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 42
     defaults:
@@ -7175,6 +7324,8 @@ jobs:
   in-page-4:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-4|') }}
     timeout-minutes: 41
 
@@ -7210,6 +7361,8 @@ jobs:
   in-page-5:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-5|') }}
     timeout-minutes: 41
 
@@ -7251,6 +7404,8 @@ jobs:
   in-page-26:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 41
 
@@ -7294,6 +7449,8 @@ jobs:
   in-page-50:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-50|') }}
     timeout-minutes: 41
 
@@ -7322,6 +7479,8 @@ jobs:
   in-page-44:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 41
 
@@ -7437,6 +7596,8 @@ jobs:
   db-replay:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     # 14.3 min measured on 43127106448 (8.5 on 43143204963) x2 = 29; 16 cancelled 43260108569 with no supabase/ change.
     timeout-minutes: 41
@@ -7559,6 +7720,8 @@ jobs:
   in-page-51:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-51|') }}
     timeout-minutes: 41
 
@@ -7588,6 +7751,8 @@ jobs:
   in-page-52:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-52|') }}
     timeout-minutes: 41
 
@@ -7617,6 +7782,8 @@ jobs:
   in-page-53:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-53|') }}
     timeout-minutes: 41
 
@@ -7657,6 +7824,8 @@ jobs:
   in-page-21:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 40
 
@@ -7714,6 +7883,8 @@ jobs:
   in-page-54:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-54|') }}
     timeout-minutes: 40
 
@@ -7761,6 +7932,7 @@ jobs:
     timeout-minutes: 40
 
     env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
       HR_PG_BIN: /usr/lib/postgresql/17/bin
       HR_PG_MAX_CONNECTIONS: '100'
 
@@ -7798,6 +7970,8 @@ jobs:
   in-page-67:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-67|') }}
     timeout-minutes: 40
 
@@ -7824,6 +7998,8 @@ jobs:
   in-page-68:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-68|') }}
     timeout-minutes: 40
 
@@ -7850,6 +8026,8 @@ jobs:
   in-page-69:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-69|') }}
     timeout-minutes: 40
 
@@ -7910,6 +8088,8 @@ jobs:
   db-replay-3:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 38
     defaults:
@@ -8047,6 +8227,8 @@ jobs:
   in-page-61:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 38
 
@@ -8079,6 +8261,8 @@ jobs:
   artisan-selftest-2:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|artisan-selftest-2|') }}
     timeout-minutes: 37
     defaults:
@@ -8117,6 +8301,8 @@ jobs:
   in-page-59:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 37
 
@@ -8160,6 +8346,8 @@ jobs:
   in-page-58:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 36
 
@@ -8200,6 +8388,8 @@ jobs:
   settle-properties:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 36
     defaults:
@@ -8239,6 +8429,8 @@ jobs:
   in-page-17:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 35
 
@@ -8284,6 +8476,8 @@ jobs:
   in-page-62:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-62|') }}
     timeout-minutes: 35
 
@@ -8348,6 +8542,8 @@ jobs:
   in-page:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 34
 
@@ -8407,6 +8603,8 @@ jobs:
   in-page-15:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-15|') }}
     timeout-minutes: 34
 
@@ -8478,6 +8676,8 @@ jobs:
   db-replay-5:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 31
     defaults:
@@ -8604,6 +8804,8 @@ jobs:
   db-replay-17:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 30
     defaults:
@@ -8782,6 +8984,8 @@ jobs:
   db-replay-9:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 30
     defaults:
@@ -8873,6 +9077,8 @@ jobs:
   in-page-23:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 30
 
@@ -8930,6 +9136,8 @@ jobs:
   in-page-45:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 30
 
@@ -8972,6 +9180,8 @@ jobs:
   economy-selftests-5:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 30
 
@@ -9003,6 +9213,8 @@ jobs:
   in-page-60:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 29
 
@@ -9057,6 +9269,7 @@ jobs:
     timeout-minutes: 26
 
     env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
       HR_PG_BIN: /usr/lib/postgresql/17/bin
 
     steps:
@@ -9107,6 +9320,8 @@ jobs:
   in-page-63:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 25
 
@@ -9182,6 +9397,7 @@ jobs:
     timeout-minutes: 23
 
     env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
       HR_PG_BIN: /usr/lib/postgresql/17/bin
 
     steps:
@@ -9286,6 +9502,8 @@ jobs:
   edge:
     runs-on: ubuntu-latest
     needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 6
 
@@ -9349,7 +9567,7 @@ jobs:
     needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-70, in-page-71, in-page-72, in-page-73, in-page-74, in-page-75, in-page-22, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-64, in-page-65, in-page-66, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, in-page-67, in-page-68, in-page-69, db-replay-3, in-page-61, artisan-selftest-2, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4

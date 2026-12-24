@@ -6,7 +6,7 @@
 //   node tests/settle-properties.mjs --seed N --runs N        replay a failure, or go wider (--db-runs N for the DB tier)
 //   node tests/settle-properties.mjs --seed N --path P        jump straight to the shrunk case a red run printed
 //   node tests/settle-properties.mjs --nightly                the nightly size: ten times the runs, a seed per UTC day
-//                                                             (also chosen when GITHUB_EVENT_NAME=schedule)
+//                                                             (also chosen on any full sweep: fullSweep())
 //   node tests/settle-properties.mjs --mutate                 every planted defect must be FOUND and SHRUNK small
 //   --only=engine | --only=db                                 one tier; --verbose prints what each tier exercised
 //
@@ -64,7 +64,7 @@
 //  a red SHRINKS the case and prints `--seed S --path P` to replay it. Any cut list == one window (TICK-1, AWAY-1), a
 //  window plays only itself, a lost or retried proposal moves nothing, nothing goes negative, a replayed key moves
 //  nothing twice, the ledger conserves gold and items, and a run that exercised too little is red. A fixed seed here;
-//  the nightly (schedule) runs ten times the hunts on a seed per UTC day. KNOWN-F1 (a survivor's default settings
+//  a full sweep (mutant-gate.mjs fullSweep) runs ten times the hunts on a seed per UTC day. KNOWN-F1 (a survivor's default settings
 //  switch at a settle-dependent instant when a partner's hunt ends) is reported and pinned until fixed. --mutate: 7
 //  engine + 3 database defects, each caught and shrunk to at most 2 heroes and 2 cuts, green on the clean tree (one is
 //  a hero frozen at its window's start Level, lane/settle-window-parity's engine bug: hunt-spawn.js heroAtLevel).
@@ -73,6 +73,7 @@ import fc from 'fast-check';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { fullSweep } from '../tools/mutant-gate.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ARGV = process.argv.slice(2);
@@ -91,7 +92,7 @@ const ONLY = valOf('--only');
    hunts 11 s, plus the chain's boot). Nightly: a seed per UTC day (deterministic for that night, printed, so a red
    replays) and ten times the runs. */
 const CI_SEED = 20261118;
-const NIGHTLY = has('--nightly') || process.env.GITHUB_EVENT_NAME === 'schedule';
+const NIGHTLY = has('--nightly') || fullSweep();
 const DAY_SEED = CI_SEED + Math.floor(Date.now() / 86400000);
 const SEED = intArg('--seed') ?? (NIGHTLY ? DAY_SEED : CI_SEED);
 const ENGINE_RUNS = intArg('--runs') ?? (NIGHTLY ? 2500 : 250);

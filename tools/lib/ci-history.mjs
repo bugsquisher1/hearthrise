@@ -178,6 +178,8 @@ export function provedBy(runs, { sha, own, repo }, rules = PROOF_RULES) {
    this workflow that went green on a STRICT ancestor of HEAD (a run of HEAD itself proves an empty diff again). The PROOF_RULES
    minus 'the same commit' decide what counts as green; `isAncestor(sha)` is git's answer, injectable for the selftest. */
 export const PREVIOUS_RULES = Object.freeze(PROOF_RULES.filter(([name]) => name !== 'the same commit'));
+/** Another push of a release, however it ended. */
+export const RELEASE_RULES = Object.freeze(PREVIOUS_RULES.filter(([name]) => name !== 'finished green'));
 
 /** { sha, id, branch } of the previous green release before `head`, or null. Pure but for `get` and `isAncestor`. */
 export function previousRelease({ head, own, repo, get, isAncestor }, rules = PREVIOUS_RULES) {
@@ -291,21 +293,21 @@ export function sweepCovers({ base, sweepSha, isAncestor, filesBetween }) {
 
 /* A RELEASE THAT WAS ITS OWN SWEEP (2026-12-24, tools/mutant-gate.mjs ownSweep). It proved its commit as a night on main does, and
    more strictly: every job of it ended green, the sweep-only ones too, which a push runs in no other case. So the next release may build
-   on it. A skipped, cancelled or cut-off job, or a sweep-only job it does not list, and it is an ordinary release run: no sweep. */
+   on it. A skipped, cancelled or cut-off job, or any job of its own smoke.yml (`all`) that GitHub does not list, and it is no sweep. */
 const RELEASE_SWEEPS = 5;
 /** Did this run's jobs all end green, the sweep-only jobs (`sweepJobs`, smoke.yml's) among them? Pure. */
-export function wasFull(jobs, sweepJobs, run) {
-  return sweepJobs.length > 0 && jobs.length > sweepJobs.length
+export function wasFull(jobs, sweepJobs, run, all) {
+  return sweepJobs.length > 0 && all.length > sweepJobs.length
     && jobs.every((j) => j.status === 'completed' && j.conclusion === 'success' && j.run_id === run.id && j.head_sha === run.head_sha)
-    && sweepJobs.every((name) => jobs.some((j) => j.name === name));
+    && [...sweepJobs, ...all].every((name) => jobs.some((j) => j.name === name));
 }
 /** The newest green release run that was a full sweep and saw the code at `base`: { id, sha, branch }, or null. */
-export function sweptRelease({ base, own, repo, get, sweepJobs, isAncestor, filesBetween }, rules = PREVIOUS_RULES, full = wasFull) {
+export function sweptRelease({ base, own, repo, get, sweepJobs, jobsAt, isAncestor, filesBetween }, rules = PREVIOUS_RULES, full = wasFull) {
   const runs = (get('/actions/workflows/smoke.yml/runs?event=push&status=success&per_page=50').workflow_runs || [])
     .filter((r) => rules.every(([, ok]) => ok(r, { own, repo })))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, RELEASE_SWEEPS);
   for (const r of runs) {
-    if (sweepCovers({ base, sweepSha: r.head_sha, isAncestor, filesBetween }) && full(runJobs(get, r.id, (jobs) => jobs.some((j) => j.conclusion !== 'success')), sweepJobs, r)) return { id: r.id, sha: r.head_sha, branch: r.head_branch };
+    if (sweepCovers({ base, sweepSha: r.head_sha, isAncestor, filesBetween }) && full(runJobs(get, r.id, (jobs) => jobs.some((j) => j.conclusion !== 'success')), sweepJobs, r, jobsAt(r.head_sha))) return { id: r.id, sha: r.head_sha, branch: r.head_branch };
   }
   return null;
 }

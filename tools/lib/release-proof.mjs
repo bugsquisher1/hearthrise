@@ -177,7 +177,7 @@ export function idleList(output) {
  * again on its own machine (tools/lib/idle-jobs.mjs): { idle: Map(job -> why), busy: Map(job -> why) }. A job release-proven named and
  * the gate cannot confirm is red; so is every one of them when the gate has no answer. { ok, problems }. Pure but for `confirm`.
  * NOR IS THE SWEEP. `owes()` is the gate's own answer to whether this release must be its own full sweep (tools/mutant-gate.mjs
- * ownSweep). One that must be and was not told so, or an answer nobody can work out, is red.
+ * ownSweep). release-proven's answer went to every job, so one that is not the gate's own, either way, is red; so is one nobody can work out.
  */
 export const GATE_RULES = Object.freeze({ jobClass, expected, exact: true, provenAnyEvent: false, confirmIdle: true, confirmSweep: true });
 export function gateVerdict({ needs, text, event, confirm = null, owes = () => ({ owed: false }) }, k = {}) {
@@ -206,8 +206,8 @@ export function gateVerdict({ needs, text, event, confirm = null, owes = () => (
   }
   const sweep = needs[PROOF_JOB]?.outputs?.sweep === 'true';
   if (sweep && (event !== 'push' || proven || idle.size)) problems.push('release-proven said this run is its own full sweep, and it is no push that runs every job');
-  if (!sweep && !proven && event === 'push' && K.confirmSweep) {
-    try { const o = owes(); if (o.owed) problems.push(`this release had to be its own full sweep and was not run as one: ${o.why}`); } catch (e) { problems.push(`the gate could not work out whether a sweep saw this release's base (${String(e.message || e).split('\n')[0].slice(0, 200)}): re-run this job`); }
+  if (!proven && event === 'push' && K.confirmSweep) {
+    try { const o = owes(); if (o.owed !== sweep) problems.push(sweep ? `this run was told it is its own full sweep and the gate does not confirm it: ${o.why}` : `this release had to be its own full sweep and was not run as one: ${o.why}`); } catch (e) { problems.push(`the gate could not work out whether a sweep saw this release's base (${String(e.message || e).split('\n')[0].slice(0, 200)}): re-run this job`); }
   }
   for (const j of jobs) {
     if (!(j in needs)) continue;

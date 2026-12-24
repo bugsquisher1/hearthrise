@@ -16,7 +16,7 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   loot: 'Gold and Loot',
   loot_none: 'None',
   supplies: 'Supplies',
-  supplies_full: 'Full price',
+  supplies_free: 'Free',
   rewards: 'Rewards',
   expire: 'Rewards Expire In',
   no_rewards: 'None in test events',

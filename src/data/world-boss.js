@@ -48,6 +48,9 @@ export const WORLD_BOSS_GROUNDS = freeze({
     pockets: freeze([freeze({ room: freeze([40, 1, 57, 8]), spawns: rows([WORLD_BOSS.monster, 50, 4]),
       adds: rows(['mossback_poacher', 44, 3], ['mossback_poacher', 56, 6]) })]),
     route: freeze([0]), respawnMs: 15000, pullDist: 1.5, groupFit: 'both',
+    /* food, drink, ammunition and runes cost nothing in his room and none leaves the bag: he pays no gold, so a party on its own supplies lost about 4,500 gp
+       an hour there (played 2026-12-23) while the Glade paid it 40,000 (src/core/action-rules.js FREE SUPPLIES) */
+    freeSupplies: true,
   }),
 });
 export const WORLD_BOSS_HUNTS = freeze([freeze({

@@ -458,3 +458,5 @@
 {"id":"ccda5e7d","on":"2026-12-24","move":{"town":{"gzipBytes":81}},"why":"Deposit Materials and shared supplies on the Hunt Report and the Tasks list, read at boot, joined with the runes' new prices (the v0.3.42 set)"}
 {"id":"a1c0fa86","on":"2026-12-23","move":{"town":{"gzipBytes":636}},"why":"a party is told before a Start on Bold and a join names the Risk it was shown (S-261, S-269): the asks, the countdown and their lines in three languages, across 40 modules of the town stage; and the fourth party card's fit (B21)"}
 {"id":"0c26e0f9","on":"2026-12-23","move":{"sign-in":{"gzipBytes":109},"town":{"gzipBytes":1405}},"why":"1823 the party's second choice and who left the hunt, when and why: party-leave.js, hunt-times.js and their words in three languages"}
+{"id":"1efc918a","on":"2026-12-23","move":{"town":{"gzipBytes":109}},"why":"free supplies in the world boss's room: the bar, the cost line and the low-supply notice read them (settingsInHunt)"}
+{"id":"51330125","on":"2026-12-23","move":{"town":{"gzipBytes":69}},"why":"a won Call Out counts for its boss's task: the bar and the task list read the called room (countsIn)"}

@@ -25,6 +25,7 @@ import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
 import { callOut } from '../../session/boss-intents.js';
 import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
+import { tallyOf, tallyLine, heldOn } from '../../session/tally-sections.js';
 import { holdAsks } from '../armed-ask.js';
 import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 import { t } from '../../render/player-text.js';
@@ -127,7 +128,7 @@ export function callHtml() {
     + '<label class="hw-call-pick"><span class="hw-call-pick-l"></span>'
     + '<input type="range" class="hw-call-n" min="1" max="1" step="1" value="1" data-hs-act="call-fights">'
     + '<b class="hw-call-count"></b></label>'
-    + '<ul class="hw-call-facts"><li class="hw-call-f-stamina"></li><li class="hw-call-f-cost"></li><li class="hw-call-f-limit"></li><li class="hw-call-f-pay"></li>'
+    + '<ul class="hw-call-facts"><li class="hw-call-f-stamina"></li><li class="hw-call-f-cost"></li><li class="hw-call-f-limit"></li><li class="hw-call-f-pay"></li><li class="hw-call-f-task" hidden></li>'
     + '<li class="hw-call-f-total"></li><li class="hw-call-f-covers"></li><li class="hw-call-f-heroes" hidden></li><li class="hw-call-f-ends"></li></ul>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary is-on" data-hs-act="call-go"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="call-no"></button></div></div></section>';
@@ -208,6 +209,10 @@ export function patchCall(det, ctx, at) {
     text(warn.querySelector('.hw-call-f-cost'), callWords(free ? S.costFree : S.cost, call, bill));
     text(warn.querySelector('.hw-call-f-limit'), callWords(S.limit, call, bill));
     text(warn.querySelector('.hw-call-f-pay'), S.drops + '. ' + S.none + '.');
+    /* Tamsin's task on him, the server's count: a win adds one to it (1943-tally-called-wins.sql), so the count to pick is in sight */
+    const task = heldOn(tallyOf(cs), call.hunt).find((x) => !x.done), taskLi = warn.querySelector('.hw-call-f-task');
+    prop(taskLi, 'hidden', !task);
+    text(taskLi, task ? putIn(S.task, { task: tallyLine(task) }) : '');
     text(warn.querySelector('.hw-call-f-total'), callWords(bill.gold === 0 ? S.totalFree : S.total, call, bill));
     text(warn.querySelector('.hw-call-f-covers'), callWords(q.covers === 0 ? S.covers.none : q.covers === 1 ? S.covers.one : S.covers.other, call, bill));
     const heroes = warn.querySelector('.hw-call-f-heroes');

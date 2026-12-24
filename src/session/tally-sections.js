@@ -13,6 +13,7 @@
 // Tally control stays off (fail safe).
 // ════════════════════════════════════════════════════════════════════════
 import { tallyTask } from '../data/tally-tasks.js';
+import { callOfHunt } from '../data/boss-calls.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
 import { namedMany } from '../data/plurals.js';
@@ -68,16 +69,24 @@ export function parseTally(raw) {
   return out;
 }
 
-/** The held tasks on one hunt ground (the hunt cards and the HUD during that hunt). */
-export function heldOn(tally, hunt) {
-  return tally ? tally.held.filter((h) => h.hunt === hunt) : [];
+/** Does held task `x` count in hunt `hunt`? On its own ground, and in the Call Out room of its boss: each fight won there is one kill of him
+    (1943-tally-called-wins.sql). Pure. */
+export function countsIn(x, hunt) {
+  const call = callOfHunt(hunt);
+  return x.hunt === hunt || (!!call && call.from === x.hunt && call.of === x.monster);
 }
+
+/** The held tasks that count in one hunt (the hunt cards and the HUD during that hunt). */
+export function heldOn(tally, hunt) {
+  return tally ? tally.held.filter((x) => countsIn(x, hunt)) : [];
+}
+
+/** A task's label opening a line ("The Rat King"), or its id. Pure. */
+export const labelOf = (task) => { const row = tallyTask(task); return row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : task; };
 
 /** "Gray Wolves 112/200" — the board's label of the task, the server's count. */
 export function tallyLine(h) {
-  const row = h ? tallyTask(h.task) : null;
-  const label = row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : t('link.tally');
-  return label + ' ' + h.kills + '/' + h.target;
+  return (tallyTask(h.task) ? labelOf(h.task) : t('link.tally')) + ' ' + h.kills + '/' + h.target;
 }
 
 /** What counts toward a task, as a label: its monster alone, not the ground's every kill (blind playtest 2026-10-31: "Every

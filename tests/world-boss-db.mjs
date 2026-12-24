@@ -20,6 +20,7 @@
 //             and nobody else sees him
 //   WB-POOL   two accounts, each its own four on the real engine: one hunts with the browser closed (the tick), one watches (the edge's settle). Each earns its
 //             own points, both come off one pool, their sum is what the pool lost, and he falls once: one fire mark, one System line
+//   WB-FREE   neither hunt costs its party a coin or a meal: the purse, the hunt bags and the journal's supply rows stand where they were (`freeSupplies`, src/data/world-boss.js)
 //   WB-PAID   each account claims once: the mark's buff, claw and cloak; the same key replays, a new key is refused, Storage and the journal hold one of each
 //   WB-LATE   points after the fall still count to the account's marks and move no second fall
 //   WB-REPORT each hunt keeps what it earned (1796-world-boss-hunt-points.sql, played 2026-12-23: the Hunt Report named no points and an event that ended read
@@ -43,6 +44,7 @@ import { normalisePerkState, permanentBonus } from '../src/core/perks.js';
 import { huntOf } from '../src/session/hunt-sections.js';
 import { endedSessionOf } from '../src/hunt-view/summary-model.js';
 import { afterDoneWords } from '../src/shell/hunt-after.js';
+import { huntGroundOf } from '../src/core/hunt-ground.js';
 import { jobRecipes } from '../src/core/trades.js';
 import { pressTold } from './_told-party.mjs';
 
@@ -53,6 +55,7 @@ const FROM = 'mosslight_glade';
 const SPAN = 90000;                                    // one closed settle's window
 const [A, B, C, D] = ['0a', '0b', '0c', '0d'].map((n) => '00000000-0000-4000-8000-0000001562' + n);
 const NAMES = { [A]: 'Aldor', [B]: 'Brena', [C]: 'Corin', [D]: 'Delwyn' };
+let GROUNDS;                                           // a planted fault's room: hunt-settle.js's own seam, undefined on the real one
 /* a four in Level 40 steel: tank, melee, ranger, healer */
 const PLATE = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword' });
 const CLOTH = Object.freeze({ helmet: 'scholar_helmet', body: 'scholar_body', pants: 'scholar_pants', boots: 'scholar_boots', weapon: 'willow_staff' });
@@ -134,10 +137,10 @@ async function hunt(db, M, uid, door, fromMs, minutes, after = null) {
     if (door === 'closed') {
       await db.query('delete from public.hunt_tick_lease');
       const hunts = (await q(db, 'select id, slot from public.hunt_sessions where user_id = $1 and ended_at is null order by slot', [uid])).map((s) => ({ user_id: uid, slot: s.slot, session_id: s.id }));
-      const r = (await M.TK.runTick({ exec, atMs: at, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: SPAN, hunts } })).body;
+      const r = (await M.TK.runTick({ exec, atMs: at, grounds: GROUNDS, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: SPAN, hunts } })).body;
       if (!r.hunts || r.hunts.settled < 1) throw new Error('harness: the tick settled nothing: ' + JSON.stringify(r.hunts || r).slice(0, 300));
     } else {
-      const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0 });
+      const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0, grounds: GROUNDS });
       if (v.outcome !== 'paid') throw new Error('harness: the viewed settle paid nothing: ' + JSON.stringify({ o: v.outcome, r: v.reason, d: v.body && v.body.detail }).slice(0, 300));
     }
     if (after) await after();
@@ -268,9 +271,16 @@ async function poolArm(boot) {
   if (await num(db, 'select count(*) from public.hr_world_boss_windows') !== 1) bad.push('WB-POOL two accounts opened more than one pool');
   const from = Math.floor(Date.now() / 1000) * 1000 - 100 * 60000;
   await backdate(db, A, from); await backdate(db, B, from);
+  /* WB-FREE: what a party holds before and after its hunt in his room, and every supply the database priced or took from it */
+  const holds = async (u) => ({ gold: await num(db, 'select gold from public.account_wallet where user_id = $1', [u]),
+    bag: await num(db, 'select coalesce(sum(b.qty_left), 0) from public.hunt_bag b join public.hunt_sessions h on h.id = b.session_id join public.hr_hunt_supplies p on p.item_id = b.item_id where h.user_id = $1', [u]),
+    billed: await num(db, "select count(*) from public.player_ledger where user_id = $1 and intent in ('supply_own', 'supply_buy')", [u]) });
+  const took = async (u, was, how) => { const now = await holds(u); if (!(was.bag > 0) || !same(now, was)) bad.push('WB-FREE ' + how + ' his room moved ' + JSON.stringify(was) + ' to ' + JSON.stringify(now)); };
+  const heldA = await holds(A), heldB = await holds(B);
   const milli = async (u) => num(db, 'select coalesce((select milli from public.hr_world_boss_shares where user_id = $1), 0)', [u]);
   const kept = [];
   await hunt(db, M, A, 'closed', from, 45, async () => { kept.push(await milli(A)); });
+  await took(A, heldA, 'with the browser closed');
   await one(db, 'select public.hr_world_boss_tick()');
   const pool = async () => (await q(db, 'select size, dealt, fell_at from public.hr_world_boss_windows'))[0];
   const a1 = await milli(A);
@@ -283,6 +293,7 @@ async function poolArm(boot) {
   await one(db, 'select public.hr_world_boss_tick()');
   if ((await pool()).fell_at) bad.push('WB-POOL he fell with health left');
   await hunt(db, M, B, 'viewed', from, 45);
+  await took(B, heldB, 'watched');
   const b1 = await milli(B);
   if (!(b1 > 0)) return [...bad, 'WB-POOL 45 minutes watched earned no points'];
   if (await milli(A) !== a1) bad.push('WB-POOL the second account\'s falls moved the first\'s points');
@@ -501,7 +512,10 @@ async function afterArm(boot) {
 const ARMS = { door: doorArm, pool: poolArm, report: reportArm, after: afterArm };
 
 const F = (n, a) => 'public.' + n + '(' + a + ')';
+/* his room as the engine reads it, but charging for supplies as any other does */
+const PRICED = () => { const g = huntGroundOf(ROOM); return { [ROOM]: { ...g, ground: { ...g.ground, freeSupplies: false } } }; };
 const MUTANTS = [
+  { name: 'his room charges for supplies', arm: 'pool', grounds: PRICED, want: /WB-FREE/ },
   { name: 'the switch is not asked', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: 'or not public.hr_feature_on(r.switch_id, p_user) then', repl: 'then', want: /WB-OFF/ },
   { name: 'a named account gets the real event', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: "and f.scope = 'everyone')", repl: "and f.scope <> 'off')", want: /WB-TEST/ },
   { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.world_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /WB-DOOR/ },
@@ -544,12 +558,14 @@ async function main() {
     for (const m of list) {
       const boot = async () => {
         const b = await bootReplay();
+        if (m.grounds) return b;
         const def = String(await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
         if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
         await b.db.exec(def.replace(m.find, () => m.repl));
         return b;
       };
       let got = [];
+      GROUNDS = m.grounds ? m.grounds() : undefined;
       try { got = await ARMS[m.arm](boot); } catch (e) { if (/HARNESS/.test(String(e.message))) throw e; got = ['WB-THREW ' + String(e && e.message).slice(0, 200)]; }
       await closeReplays();
       const hit = got.some((p) => m.want.test(p));

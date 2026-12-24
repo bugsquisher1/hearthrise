@@ -4,9 +4,11 @@ Goes into CHANGELOG.md under the set's version when it ships. Every line needs o
 
 **Every weapon type has its own abilities.** Swords, shields with a one-handed weapon, hammers, axes, bows, crossbows, wands and staves now each have their own set, with a recovery ability for every type but wands. An action bar saved earlier keeps its slots. An ability your weapon no longer has is replaced by the one that took its place. Every ability now says in a sentence or two what it does.
 
+Mend is gone. Its place goes to your weapon's own recovery: Stand Fast (Sword and Shield), Reprisal (Sword), Endure (Club or Hammer), Red Harvest (Axes), Bind Wounds (Bow), Take Cover (Crossbow) or Purifying Spring (Staff, from Level 8). A Mend slot on a wand's bar is crossed out and needs another ability. Turning Blow is now called Sweeping Blow, and Green Sickness is now Pestilence.
+
 **New Talents.** Each weapon type has three Roads of twelve steps, and every hero has six attributes on top, called the Hearth. All Talent Points are returned for free. A hero with Auto-Allocate on gets its points placed on a Road at once. Every other hero picks its Talents again.
 
-**Crossbows fire bolts.** Bows fire arrows only and crossbows fire bolts only. A hero with a crossbow gets a bolt for each of its arrows, also during a hunt. A hero who has a real bow keeps the arrows for it. Arrows in Storage stay arrows. If a bar names arrows for a crossbow, put bolts on it instead. A red ! on the ammo slot shows when a weapon has nothing it can fire.
+**Crossbows fire bolts.** Bows fire arrows only and crossbows fire bolts only. A hero with a crossbow gets a bolt for each of its arrows, also during a hunt. The arrows it wears always change. The other kinds in its bag stay arrows if the hero has a bow besides the Practice Bow, also one in Storage. Arrows in Storage stay arrows. If a bar names arrows for a crossbow, put bolts on it instead. A red ! on the ammo slot shows when a weapon has nothing it can fire.
 
 **Heroes share food and drink.** Food and drink left after a hunt go to Storage, where every hero on the account can use them. A running hunt can take a food or drink from Storage if it is on the hero's action bar. The food and drink already in bags move to Storage once, which can use the last free spaces there. Locked items stay in the bag.
 
@@ -40,7 +42,7 @@ Goes into CHANGELOG.md under the set's version when it ships. Every line needs o
 
 **Extra hunting hours cost 7.5% more gold.** Imbuements used to take that gold as a fee.
 
-**Pay.** The Sewer pays more than before to a hero over Level 9. Coppercap Warrens pays more gold.
+**Pay.** The Sewer pays more than before to a hero over Level 9. Coppercap Warrens pays more gold. Charwood, for Levels 136 to 150, paid well over other grounds of its Level and now pays about a quarter less gold.
 
 **A calmer view.** The view no longer jerks when a hero moves back and forth in a fight.
 

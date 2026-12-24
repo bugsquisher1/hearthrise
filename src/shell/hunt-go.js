@@ -24,7 +24,7 @@
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
-import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
+import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, lootRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName, bringable } from '../session/party-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
@@ -444,7 +444,7 @@ export function beforeLines(cs, o) {
      a full bag ends that hero's hunt): this hero's spaces, and each own hero the press sends (`o.going`, go-ask.js goingOwn) whose bag stands at
      the near-full line (hunt-sessions.js BAG_NEAR_FULL_PM), short from there; Enter asks once about the same bags (go-ask.js) */
   for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {
-    const room = bagRoomOf(h);
+    const room = lootRoomOf(h);
     if (!room || (h !== cs && !room.near)) continue;
     const vars = { name: nameOf(h) || '', used: whole(room.used), cap: whole(room.cap) };
     out.push({ id: h === cs ? 'bag' : 'bag:' + h.slot, text: h === cs ? t('prep.ready_bag', vars) : t('prep.go_bag_of', vars), short: room.near });

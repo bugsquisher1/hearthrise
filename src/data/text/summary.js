@@ -231,8 +231,8 @@ export const SUMMARY_TEXT = Object.freeze({
   bless_ask: 'Bless for {price}? The Blessing is consumed on death.',
   end_gold_gone_why: 'You ran out of gold. Supplies cost {spent} and monsters dropped {coins}.',
   end_gold_gone_floor: 'You ran out of gold, so you stopped buying supplies.',
-  /* the bag's last space taken (src/core/member.js addItem; the hunt ends bag_full): the card's Expand link sits beside it */
-  end_bag_full: 'The bag filled up',
+  /* the bag's last space taken with Storage full too (2580-hunt-loot-to-storage.sql; the hunt ends bag_full): the card's Expand link sits beside it */
+  end_bag_full: 'Bag and Storage full',
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
   end_hours: 'Hunt Duration reached',

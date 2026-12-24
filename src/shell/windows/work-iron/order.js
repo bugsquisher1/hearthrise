@@ -5,7 +5,7 @@
 //                    bag and Storage hold; a gathering job's tool), the workstation at the company's tier with this hero at it while it works,
 //                    what comes out; the job's bar along the board's foot while it works
 //   the order        BY AMOUNT (the owner 2026-12-22: "600 turnip juice instead of 2 hours of turnip juice"): 100, 500, 1,000 and Max, a typed
-//                    amount, Fewer and More by a lot; a bar of the hours it covers (a supply: the party's hunting day; goods: the hero's work
+//                    amount, Fewer and More by a lot, food and drink opened on about two hunting days of it (openOnDays); a bar of the hours it covers (a supply: the party's hunting day; goods: the hero's work
 //                    day), Work Duration, Skill XP with the Level it reaches, Party Hunting Supply, Shop Value (the Shop's bid), the tool, a Cost
 //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
 //                    that makes it, or Move to Storage when another hero in town holds enough. An order the server quotes open is never drawn short
@@ -90,6 +90,23 @@ export function pickFor(ctx, st, view, r, n, repaint) {
   view.asked = { id: r.id, n };
   n /= y;
   pick(ctx, st.cs, r, f, Math.ceil(n / Math.max(1, f.lot)) * Math.max(1, f.lot), repaint);
+}
+
+/* FOOD AND DRINK OPEN ON ABOUT TWO HUNTING DAYS (played through 2026-12-24: Cook Shrimp opened on 20,878, enough for 1006 hours): the row's order is asked
+   for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
+   two days opens on it, as every other job does; so does one the player put on Max, and one whose shorter order the server would not price. */
+const OPEN_DAYS = 2;
+function openOnDays(ctx, st, view, r, running) {
+  const cs = st.cs, o = rowOrderOf(cs, r), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '');
+  if (running || r.trade !== 'cooking' || o.picked || !o.order || view.opened === key) return;
+  if (view.asked && view.asked.id === r.id && view.asked.n >= o.whole.max) return;
+  const sup = supplyOf(st, r, o.order.made), day = STAMINA_MAX_MS[st.day && st.day.premium ? 'premium' : 'free'];
+  if (!sup) return;
+  view.opened = key;
+  const n = lotAmount(o.whole, (o.whole.max * OPEN_DAYS * day) / sup.ms);
+  if (!n || n >= o.whole.max) return;
+  const redraw = () => ctx.refresh('skills-trade');
+  pickAmount(ctx.account, cs, r.id, n, () => { const g = rowOrderOf(cs, r); if (g.picked && g.amount === n && !g.order) pickAmount(ctx.account, cs, r.id, o.whole.max, redraw); else redraw(); });
 }
 
 /* A START PRESSED OVER AN AMOUNT NOT YET IN: the press goes down first, the typed box's change then asks that amount, and the button is off while it is
@@ -287,7 +304,9 @@ export function patchBoard(board, ctx, st, view, r, v) {
   for (const part of board.querySelectorAll('.wk-name, .wk-conv, .wk-order')) prop(part, 'hidden', !r);
   text(board.querySelector('.wk-state'), t('bench.state_order'));
   if (!r) { prop(board.querySelector('.wk-run'), 'hidden', true); return; }
-  const f = factsOf(cs, r), running = !!v.job && v.job.recipe === r.id, done = running && !!v.job.due;
+  const running = !!v.job && v.job.recipe === r.id, done = running && !!v.job.due;
+  openOnDays(ctx, st, view, r, running);
+  const f = factsOf(cs, r);
   attr(board, 'data-id', r.id);
   attr(board, 'data-state', done ? 'done' : running ? 'run' : 'order');
   text(board.querySelector('.wk-state'), t(done ? 'bench.state_done' : running ? 'bench.state_run' : 'bench.state_order'));
@@ -514,7 +533,7 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
     repaint(); return true; } return false; }
   if (ev.type !== 'click') return false;
   if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n) }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
-  if (action === 'wamt-step') { view.asked = null; pick(ctx, cs, r, f, f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10), repaint); repaint(); return true; }
+  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }
   /* Stop asks first (the coordinator's 12-23 list: "Stop ends the job without asking"); its yes ends the job, Collect needs no ask */
   if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }

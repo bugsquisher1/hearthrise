@@ -393,7 +393,7 @@ const MUTANTS = [
   ['Delete sends at the first press', 'src/shell/windows/hunt-prep/setups.js', '    if (sc.arming !== setup.preset) { sc.arming = setup.preset; repaint(); return true; }\n', ''],
   ['Escape sends the rename', 'src/shell/inline-name.js', "ev.key === 'Escape' ? 'cancel'", "ev.key === 'Escape' ? 'commit'"],
   ['a refusal loses its reason', 'src/session/preset-intents.js', "error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused'", "error: 'refused'"],
-  ['the plaque ignores the server\'s set name', 'src/shell/widgets/action-bar.js', "text(nm.querySelector('.hs-name-t'), set ? set.name : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');", "text(nm.querySelector('.hs-name-t'), s ? t('widgets.set', { preset: s.preset + 1 }) : '–');"],
+  ['the plaque ignores the server\'s set name', 'src/shell/widgets/action-bar.js', "text(nm.querySelector('.hs-name-t'), set ? setName : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');", "text(nm.querySelector('.hs-name-t'), s ? t('widgets.set', { preset: s.preset + 1 }) : '–');"],
   ['the setup in use offers Delete', 'src/shell/windows/hunt-prep/setups.js', "cls(li, 'is-current', current);", "cls(li, 'is-current', false);"],
   ['Use and Save stay on in a hunt', 'src/shell/windows/hunt-prep/setups.js', "prop(li.querySelector('.hw-use'), 'disabled', sc.pending || (hunting && !swap.ok));", "prop(li.querySelector('.hw-use'), 'disabled', sc.pending);",
     'const noNew = sc.pending || !presets || full || hunting;', 'const noNew = sc.pending || !presets || full;', "prop(from, 'disabled', sc.pending || hunting || !pickedRow);", "prop(from, 'disabled', sc.pending || !pickedRow);"],

@@ -46,10 +46,10 @@ import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy, ownPressWords } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';
 import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
-import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, fullBagsOf, stakesOf, yardWords } from '../go-ask.js';
+import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, stakesOf, yardWords } from '../go-ask.js';
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
-import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, diedOnPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hunt-detail.js';
@@ -272,6 +272,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
      as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
   if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
+  if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;   // nor the ground it has just died on, until picked by hand again (played 2026-12-24)
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
@@ -394,7 +395,7 @@ function patchPage(det, ctx, sc, v) {
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move, sends = goingOwn(ctx.peers(), cs, party, back);
-  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt), full: fullBagsOf(sends), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
+  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
   if (sc.asked && !sc.pending && ![LEAVE_ASK, HOME_ASK].includes(sc.asked.key) && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
@@ -561,7 +562,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     /* THE ONE CONFIRM (a ground above the hero or a seat, or own heroes staying behind): the first press asks and arms "Enter anyway", the second goes
        (panel 2026-11-01, designer's list), and only while the ask still stands on screen (armed-ask.js, QA pass 9 F1). */
     const row = huntRows().find((x) => x.hunt === hunt) || null, sends = goingOwn(ctx.peers(), cs, lead, rejoining);
-    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? sends.length : 0, compared: moving && !!sc.versus, rejoining, bold: boldJoin(ctx.account, cs, hunt), full: fullBagsOf(sends), dry: dryWords(sends, hunt), yard: yardWords(sends) });
+    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? sends.length : 0, compared: moving && !!sc.versus, rejoining, bold: boldJoin(ctx.account, cs, hunt), dry: dryWords(sends, hunt), yard: yardWords(sends) });
     if (ask && !askStands(sc, ask.key)) {
       if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }

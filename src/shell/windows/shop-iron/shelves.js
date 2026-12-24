@@ -85,9 +85,9 @@ const dressed = (h) => ({ ...equipmentOf(h), ...upgradeOf(h).ops });
 export const upFor = (heroes, id, worn = heroes.map(dressed)) => heroes.some((h, i) => wantsIt(h, id, worn[i]) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)
   && !(bagOf(h) || []).some((r) => r.id === id && r.qty > 0));
 
-/** The offers the shelves mark with an arrow, for the counter's line on them. Pure. */
-export function markedOf(ctx, offers) {
-  const heroes = heroesOf(ctx), worn = heroes.map(dressed);
+/** The offers the shelves mark with an arrow, for the counter's line on them; `heroes`: for these alone. Pure. */
+export function markedOf(ctx, offers, heroes = heroesOf(ctx)) {
+  const worn = heroes.map(dressed);
   return offers.filter((o) => o.kind === 'gear' && !lockOf(o, heroes) && upFor(heroes, o.item, worn));
 }
 

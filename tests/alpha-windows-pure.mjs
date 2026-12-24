@@ -1049,6 +1049,10 @@ async function planRules(base) {
      Gloves and Bronze Belt and an Apprentice Hat wears the hat AND the gloves (B6 left the gloves bare); the heavy belt costs Magic Accuracy, so it
      stays off either way. A heavy hero's bare belt takes the medium Studded Leather Belt, or the Bronze Belt that beats it. */
   const bagOf = (ids) => ids.map((id) => ({ id, qty: 1 }));
+  /* over a practice weapon a tie is broken for the player (played 2026-12-24: "Choose Upgrade" over a Practice Sword at Level 32); over any other it is theirs */
+  const blades = (weapon) => { const p = UP.upgradePlan({ equipment: { weapon }, bag: bagOf(['palisade_sword', 'steel_sword', 'iron_sword']), skills: { ...lv1, defense: { level: 50 }, melee: { level: 50 } }, level: 50 });
+    return JSON.stringify([p.ops, p.choices.map((c) => c.ids)]); };
+  if (blades('practice_sword') !== '[{"weapon":"steel_sword"},[]]' || blades('bronze_sword') !== '[{},[["palisade_sword","steel_sword"]]]') fails.push('Equip Upgrades over a Practice Sword puts on ' + blades('practice_sword') + ', over a Bronze Sword ' + blades('bronze_sword'));
   const mage = UP.upgradePlan({ equipment: { weapon: 'practice_wand' }, bag: bagOf(['apprentice_helmet', 'leather_gloves', 'bronze_belt']), skills: lv1, level: 1, prefer: 'light', chosen: 'light' });
   if (ops2(mage) !== '{"gloves":"leather_gloves","helmet":"apprentice_helmet"}' || UP.upgradeWords(mage) !== 'Upgrade: Apprentice Hat (+2 Magic Accuracy) and Leather Gloves (+1 Medium Armor)')
     fails.push('AW-21 the Level 1 light Mage puts on ' + ops2(mage) + ': ' + UP.upgradeWords(mage) + ' (want the hat and the gloves, never the heavy belt)');
@@ -2071,6 +2075,7 @@ const MUTANTS = [
   ['item truth: panel: the line over her board goes', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');\n", "  return '';\n"],
   ['item truth: panel: the sale hides its rares', 'src/shell/item-lore.js', "rare.length ? t('item.sells_rares', { items: listWords(rare) }) : ''", "''"],
   ['item truth: panel: a coach card takes the window', 'src/shell/launcher-coach.js', "(line ? ' is-line' : '')", "''"],
+  ['a practice weapon waits on a tie', 'src/shell/upgrade-plan.js', 'pickUpgrades(pastPractice(o))', 'pickUpgrades(o)'],
   ['item truth: panel: a full bag says nothing', 'src/shell/windows/inventory/index.js', "  return used >= cap ? t('satchel.bag_full", "  return false ? t('satchel.bag_full"],
   ['item truth: panel: a request already answered still toasts (AW-61)', 'src/shell/social-watch.js', "(a.kind === 'friend' && !asked.has(a.id)) || ", ''],
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
@@ -2223,8 +2228,8 @@ const MUTANTS = [
   ['plans: AW-64 the loaded slot names a store shot it never buys', 'src/shell/cast-facts.js', "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? worn : a.id;", "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? 'steel_arrows' : a.id;"],
   ['plans: AW-64 ammo under its skill is said as what flies', 'src/shell/ammo-plan.js', "    if (short) { if (!locked.some((l) => l.id === id)) locked.push({ id, text: short.text }); continue; }\n", ''],
   ['plans: AW-64 a stack under its skill is offered as a spare', 'src/shell/hunt-go.js', ' && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));', ' && !plan.steps.some((x) => x.id === r.id));'],
-  ['plans: AW-70 spare gear sells the start kit', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && "],
-  ['plans: AW-70 an outgrown Klub is kept from Sell spare gear', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && !isStartKit(r.id) && r.id !== 'klappas_club' && "],
+  ['plans: AW-70 spare gear sells the start kit', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && ", "kindOf(r.id) === 'gear' && "],
+  ['plans: AW-70 an outgrown Klub is kept from Sell spare gear', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && ", "kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && r.id !== 'klappas_club' && "],
   ['plans: AW-70c spare gear sells a chest\'s find', 'src/shell/bag-model.js', ' && !soldByHand(r.id) && !wanted.has(r.id)', ' && !wanted.has(r.id)'],
   ['plans: AW-70c a Tower weapon alone is kept', 'src/shell/bag-model.js', 'it.towerKey || it.catacombTier || it.event', 'it.towerKey'],
   ['plans: AW-70c Sell All gear sells a chest\'s find', 'src/shell/windows/inventory/state.js', ' && !soldByHand(id));', ');'],

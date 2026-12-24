@@ -325,6 +325,14 @@ export function bagRoomOf(cs) {
   return bag && cap ? { used: bag.length, cap, near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM } : null;
 }
 
+/** THE ROOM A HUNT'S LOOT HAS (2580-hunt-loot-to-storage.sql): what the bag has no space for goes to Storage, and the hunt ends only with both full.
+    { used, cap } the bag's own, `near` when both stand at the near-full line (Storage counts what the Market holds a place for), `full` when neither
+    has a space, or null before the bag has come. With Storage not read yet, the bag alone speaks. */
+export function lootRoomOf(cs) {
+  const bag = bagRoomOf(cs), d = depotOf(cs), held = d ? d.used + d.reserved : 0;
+  return bag && { used: bag.used, cap: bag.cap, near: bag.near && (!d || held * 1000 >= d.cap * BAG_NEAR_FULL_PM), full: bag.used >= bag.cap && (!d || held >= d.cap) };
+}
+
 /** Can the bag take the stack `id`: one it already holds, or a free space? An unknown bag or cap never blocks (the server judges). */
 export function bagTakes(cs, id) {
   const bag = bagOf(cs) || [], cap = bagCapOf(cs);

@@ -254,8 +254,6 @@ export const HUNTS_TEXT = Object.freeze({
   enter_anyway_hint: 'Press again to go.',
   /* a friend's running hunt, before a hero joins it or goes back to it (go-ask.js boldJoin) */
   join_bold: 'This hunt is on Bold. Heroes can die.',
-  /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
-  bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* the purse at the Gold Reserve, which the store never spends (src/shell/hunt-go.js reserveWords): under Needs Attention, and asked before a hunt a supply is already out for */
   reserve_ends: 'No supplies can be bought below the {keep} Gold Reserve. The hunt ends when supplies run out.',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */

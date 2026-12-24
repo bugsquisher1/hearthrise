@@ -482,6 +482,7 @@
 {"id":"6236a052","on":"2026-12-24","move":{"town":{"gzipBytes":203}},"why":"The bar's Risk cell became a button that opens Hunts and an open bar menu now stands over Chat: about 0.2 KB of words and style in the bar every player already loads."}
 {"id":"b09b8f45","on":"2026-12-24","move":{"town":{"gzipBytes":1023}},"why":"The interface writes only what changed, ornaments step, closed windows are let go (calm-loops.js, while-open.js, coach-card.js): a four-hero hunt on a 4x-slowed processor 4 to 5 -> 20 to 24 fps"}
 {"id":"af339b59","on":"2026-12-24","move":{"town":{"gzipBytes":1242}},"why":"v0.3.46: ability priority on the action bar, in the town load with the rest of the bar"}
+{"id":"cdfdf59e","on":"2026-12-24","move":{"town":{"gzipBytes":83}},"why":"Popups are measured without what their lists gave up, and the creature's frame waits under one (Welcome Back bounced, owner 2026-12-24): under 0.1 KB in window-fit.js and iron-place.js"}
 {"id":"bb0feefe","on":"2026-12-24","move":{"town":{"gzipBytes":80}},"why":"v0.3.46: the Supplies rows' press and the Tally's Storage words on the joined town load"}
 {"id":"d4006242","on":"2026-12-24","move":{"town":{"gzipBytes":266}},"why":"the town camera fix (a window's coach card and a fading plate no longer move the World, WC-14) and Work Time counting down during a job"}
 {"id":"f61b107d","on":"2026-12-24","move":{"town":{"gzipBytes":154}},"why":"the Ammo window's offers of better ammo (Storage, the Shop, the Market, crafting): the action bar's own press"}

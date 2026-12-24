@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-24",
- "replay_ms": 4177,
+ "replay_ms": 4678,
  "counts": {
-  "tracked_names": 1585,
-  "entries": 1368
+  "tracked_names": 1593,
+  "entries": 1376
  },
  "functions": [
   {
@@ -3392,7 +3392,8 @@
     "restate"
    ],
    "touched_by": [
-    "1438-ground-caches.sql"
+    "1438-ground-caches.sql",
+    "2321-cache-steer-once.sql"
    ],
    "live": {
     "md5": "58174fe02e67cdb2d94b34097da949d3",
@@ -3401,11 +3402,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "58174fe02e67cdb2d94b34097da949d3",
-    "norm_len": 3213,
+    "md5": "8c33083417a4b7f81c67fe0626d254ee",
+    "norm_len": 4097,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 2321-cache-steer-once.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_cache_enter(p_verb text, p_user uuid, p_slot integer, p_idem uuid, p_key text)",
@@ -3436,7 +3438,8 @@
     "restate"
    ],
    "touched_by": [
-    "1438-ground-caches.sql"
+    "1438-ground-caches.sql",
+    "2321-cache-steer-once.sql"
    ],
    "live": {
     "md5": "2419132ab5cb4597e49e92f2feafdd58",
@@ -3445,11 +3448,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2419132ab5cb4597e49e92f2feafdd58",
-    "norm_len": 4751,
+    "md5": "0e13cb72f135b4cb2c514502262f9e7b",
+    "norm_len": 4922,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 2321-cache-steer-once.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_cache_open_many(p_slot integer, p_item text, p_fee bigint, p_idem uuid)",
@@ -3590,7 +3594,8 @@
     "restate"
    ],
    "touched_by": [
-    "1438-ground-caches.sql"
+    "1438-ground-caches.sql",
+    "2321-cache-steer-once.sql"
    ],
    "live": {
     "md5": "b9a47564cc9f72553a778b505a6a9e08",
@@ -3599,11 +3604,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b9a47564cc9f72553a778b505a6a9e08",
-    "norm_len": 956,
+    "md5": "d3d3d156c1aa1912e8fc86827ffc0f92",
+    "norm_len": 1093,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 2321-cache-steer-once.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_canon_display_name(p_name text)",
@@ -6771,7 +6777,8 @@
     "1056-danger-scale.sql",
     "1643-hunt-depth-records.sql",
     "1929-depth-limit.sql",
-    "1947-depth-at-the-end.sql"
+    "1947-depth-at-the-end.sql",
+    "1995-full-party-start.sql"
    ],
    "live": {
     "md5": "1cf024d087e1bab05e956dfe5613f4eb",
@@ -6780,11 +6787,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1cf024d087e1bab05e956dfe5613f4eb",
-    "norm_len": 3211,
+    "md5": "6c603db585b671bc0132865855d9f1b1",
+    "norm_len": 3584,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 1995-full-party-start.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_danger_ends(p_members jsonb)",
@@ -6823,7 +6831,8 @@
     "1105-first-hunt-floor.sql",
     "1117-boss-room-risk.sql",
     "1562-world-boss.sql",
-    "1929-depth-limit.sql"
+    "1929-depth-limit.sql",
+    "1995-full-party-start.sql"
    ],
    "live": {
     "md5": "368383f481ad488fdd4120ede2ce5eb9",
@@ -6832,11 +6841,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "368383f481ad488fdd4120ede2ce5eb9",
-    "norm_len": 4642,
+    "md5": "9ee35286d2fdb3698843d82ce3152c56",
+    "norm_len": 6140,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 1995-full-party-start.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_danger_hours_for(p_level integer)",
@@ -6951,6 +6961,25 @@
    "agree": true
   },
   {
+   "sig": "hr_danger_opens(p_user uuid, p_slot integer, p_party uuid, p_hunt text)",
+   "name": "hr_danger_opens",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1995-full-party-start.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "0825ca770b662c751e8c525e04b8b8da",
+    "norm_len": 1681,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for v0.3.46: new in 1995-full-party-start.sql, not applied; live has no such function until the release applies it."
+  },
+  {
    "sig": "hr_danger_prove(p_instance uuid, p_world text, p_window_ms bigint)",
    "name": "hr_danger_prove",
    "tracked_by": [
@@ -6978,13 +7007,15 @@
    "sig": "hr_danger_view(p_user uuid, p_slot integer)",
    "name": "hr_danger_view",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1056-danger-scale.sql",
     "1117-boss-room-risk.sql",
-    "1929-depth-limit.sql"
+    "1929-depth-limit.sql",
+    "1995-full-party-start.sql"
    ],
    "live": {
     "md5": "4691873fb712ea0ad4992d875915900d",
@@ -6993,11 +7024,31 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4691873fb712ea0ad4992d875915900d",
-    "norm_len": 2684,
+    "md5": "981799189dc623ad6c323989b07d8a90",
+    "norm_len": 3980,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 1995-full-party-start.sql, not applied: live still runs the body from before it and the replay holds the restated one."
+  },
+  {
+   "sig": "hr_danger_whole(p_party uuid, p_hunt text)",
+   "name": "hr_danger_whole",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1995-full-party-start.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "80badeb4e50972361d2c5e473cc48528",
+    "norm_len": 2414,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for v0.3.46: new in 1995-full-party-start.sql, not applied; live has no such function until the release applies it."
   },
   {
    "sig": "hr_danger_world(p_world text)",
@@ -7120,6 +7171,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_death_facts(p_session uuid)",
+   "name": "hr_death_facts",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2200-death-why.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "5e1be754736bdf1bcda5cbd2638156c9",
+    "norm_len": 4396,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for v0.3.46: new in 2200-death-why.sql, not applied; live has no such function until the release applies it."
   },
   {
    "sig": "hr_death_hours_xp(p_level integer, p_pm integer)",
@@ -10237,7 +10306,8 @@
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1944-weapon-abilities-gold-estimate.generated.sql",
+    "1996-full-party-start-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "ebf64516d332dbf81846a7b6dc765c8f",
@@ -10246,11 +10316,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ebf64516d332dbf81846a7b6dc765c8f",
-    "norm_len": 3587,
+    "md5": "57214abbc30468ea595e7de362aab5b5",
+    "norm_len": 3068,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 1996-full-party-start-gold-estimate.generated.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -10351,7 +10422,8 @@
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1944-weapon-abilities-gold-estimate.generated.sql",
+    "1996-full-party-start-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "6e20217a60d5cf05c8fb377283739b0c",
@@ -10360,11 +10432,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6e20217a60d5cf05c8fb377283739b0c",
+    "md5": "0d81cc7b4b532f9b47d434c1e7822cb9",
     "norm_len": 3221,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 1996-full-party-start-gold-estimate.generated.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -10392,7 +10465,8 @@
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1944-weapon-abilities-gold-estimate.generated.sql",
+    "1996-full-party-start-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "97e9db770c77b355419a46b51a2322b8",
@@ -10401,11 +10475,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "97e9db770c77b355419a46b51a2322b8",
+    "md5": "aa1f1f92a41afed17b1a6d5cbefc6029",
     "norm_len": 75464,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 1996-full-party-start-gold-estimate.generated.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -17684,7 +17759,8 @@
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1944-weapon-abilities-gold-estimate.generated.sql",
+    "1996-full-party-start-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "6c9daf38331132506aee3aefb539dbbc",
@@ -22687,6 +22763,24 @@
    "agree": true
   },
   {
+   "sig": "hr_rare_round_note()",
+   "name": "hr_rare_round_note",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2320-rare-rounds.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d0a7311d3e288e27653f72bf2e9af424",
+    "norm_len": 576,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for v0.3.46: new in 2320-rare-rounds.sql, not applied; live has no such function until the release applies it."
+  },
+  {
    "sig": "hr_rate_counters_prune(p_limit integer)",
    "name": "hr_rate_counters_prune",
    "tracked_by": [
@@ -23568,7 +23662,8 @@
     "1642-early-levels-gold-estimate.generated.sql",
     "1679-coin-by-depth-estimate.generated.sql",
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
-    "1944-weapon-abilities-gold-estimate.generated.sql"
+    "1944-weapon-abilities-gold-estimate.generated.sql",
+    "1996-full-party-start-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -31953,7 +32048,8 @@
    "touched_by": [
     "1071-trait-pieces.sql",
     "1074-inner-flame-luck.sql",
-    "1369-party-guide.sql"
+    "1369-party-guide.sql",
+    "2320-rare-rounds.sql"
    ],
    "live": {
     "md5": "423b45f3ab65455a5331fd0f174bdcb0",
@@ -31962,11 +32058,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "423b45f3ab65455a5331fd0f174bdcb0",
-    "norm_len": 2029,
+    "md5": "232c1e41358a2a7a8b0d5037244ada50",
+    "norm_len": 2599,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 2320-rare-rounds.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_trait_pieces_land(p_hunt text, p_user uuid, p_slot integer, p_session uuid, p_instance uuid, p_traits jsonb, p_meta jsonb, p_from timestamp with time zone, p_to timestamp with time zone)",

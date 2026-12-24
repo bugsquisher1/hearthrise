@@ -147,8 +147,8 @@ const slotName = (slot) => t('book.slot_' + slot);
 /* a Road is walked from its own panel: whatever its next point buys stands here with its press, and the panel stays for the one after */
 function roadPanel(v, sc, p, r) {
   const n = stepsOn(v.b, r.id), deep = deepRoads(v.b), extra = v.b.bonus[r.id] || 0, two = roadsOpen(v) > 1, full = n >= FULL;
-  const out = [head(['road', r.id], r.n, r.focus, n ? t(stepsOn(v.own, r.id) ? 'roads.learned' : 'roads.planned') : t('roads.available'), n ? (stepsOn(v.own, r.id) ? 'learned' : 'planned') : 'available'),
-    row(t('roads.invested'), t('roads.rank_max', { n, max: FULL }), { wide: true })];
+  const out = /** @type {any[]} */ ([head(['road', r.id], r.n, r.focus, n ? t(stepsOn(v.own, r.id) ? 'roads.learned' : 'roads.planned') : t('roads.available'), n ? (stepsOn(v.own, r.id) ? 'learned' : 'planned') : 'available'),
+    row(t('roads.invested'), t('roads.rank_max', { n, max: FULL }), { wide: true })]);
   if (full) out.push(row(t('roads.bonus_ranks'), whole(extra)), worthRow(extra), gap, sec(t('roads.each_rank')), ...fx(saysAll(r.rank, v.weapon)), ...changesFor(v, p, 'roads.after'), takeAct(v, p, t('roads.bonus_rank')));
   else if (isPick(n)) out.push(gap, sec(t('roads.choose_of', { road: pickName(r.id, STEPS[n]) })), ...pickParts(v, sc, p, r, n));
   else if (n === VOW) out.push(row(t('roads.vow'), r.vow.n), gap, ...vowParts(v, p, r));

@@ -839,6 +839,10 @@
 @keyframes hs-sending { 50% { outline-color: var(--gold-3); } }
 @media (prefers-reduced-motion: reduce) { .is-sending { animation: none; } }
 
+/* the death replay's two presses, outside any window (death-replay.css) */
+html:not([data-ui]) .dr-bar > .hh-tool { border: 2px solid var(--steel-btn); background: var(--bg-2); color: var(--ink); }
+html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-2); }
+
 /* ══ IRON · foundation: ONE BUTTON SYSTEM under ?ui=iron (src/render/ui-skin.js). Every window's presses, from one place (tests/button-system.mjs):
    .hh-tool is the iron press, .hh-tool.is-link the underlined link, .hw-primary the window's one gold press (the decision being made). Drawn by
    assets/ui/iron/btn-*.png. A lane never paints a press in its own block; it picks one of these classes. ══ */

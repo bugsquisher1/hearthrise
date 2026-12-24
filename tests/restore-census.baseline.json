@@ -1208,6 +1208,11 @@
    "note": "PLAYER VALUE, REAL MONEY (1263-crowns-book.sql): every movement of an account's Crowns, APPEND-ONLY by trigger (no UPDATE, DELETE or TRUNCATE, no retention window), kind spend only today (a CHECK), the balance after, what it bought, the press's key and the server's clock. No foreign key to the account: a payments record outlives an account's deletion. A rebuild returns it EMPTY and with it the only record of what each account paid and spent: restore it before account_crowns and account_looks (account_looks.journal_id references it). Empty today (the store is closed).",
    "replay": 0
   },
+  "death_replays": {
+   "class": "operational",
+   "wiped_at_cutover": true,
+   "note": "2700-death-replay.sql, ships EMPTY. One row per hero death: the last half minute of the fight, cut by the engine, for Watch Replay on the hunt report. Kept seven days. Display only: no gold, item, XP or ranking derives from it. Coming back EMPTY costs a week's reports their Watch Replay button and nothing else. RLS enabled, zero policies, zero grants."
+  },
   "display_names": {
    "class": "restore_only",
    "wiped_at_cutover": false,

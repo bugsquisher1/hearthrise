@@ -507,6 +507,14 @@ export const LINKS = [
     target: '2180-claude-spend.sql',
     patchIds: ['claude_spend'],
   },
+  /* Link 33 (claude/project-thread-eh27b3, 2026-12-24) — ONE INSERTION, NO REMOVAL. 2700-death-replay.sql gives the engine the door that keeps a
+     death's last half minute at the HEAD of c_engine_allow. Its declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is
+     link 32's TARGET. It is the new last toucher. */
+  {
+    base: '2180-claude-spend.sql',
+    target: '2700-death-replay.sql',
+    patchIds: ['death_replay'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -626,6 +634,19 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 33 — A DEATH'S LAST HALF MINUTE IS KEPT (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'death_replay',
+    name: 'the c_engine_allow array head (link 33, the replay of a death)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-24 — DEATH-REPLAY (2700-death-replay.sql) ──────────
+    -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES: a clip of blows and
+    -- tiles for a hunt instance the engine just settled, bounded in size, count
+    -- and age; no reader but the read that proves the caller hunted there.
+    'hr_death_replay_put(uuid,jsonb)',
+`,
+    where: 'after',
   },
   /* ── LINK 32 — THE CLAUDE API'S SPENDING DOORS (an insertion at the head of c_engine_allow) ── */
   {

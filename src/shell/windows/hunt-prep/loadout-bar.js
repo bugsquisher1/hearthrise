@@ -19,14 +19,15 @@ import { cls, markup } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { actionName, factsOf } from '../../action-facts.js';
+import { actionName } from '../../action-facts.js';
 import { barGroups, groupOffers } from '../../bar-groups.js';
 import { castOf } from '../../cast-facts.js';
 import { pieceName } from '../../piece-words.js';
-import { actionIconHtml, itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
+import { actionIconHtml, itemIconHtml, itemName } from '../../widgets/bits.js';
 import { KIND_NAME, foodTipHtml } from '../../widgets/iron-supplies.js';
 import { emptyTipHtml, whenRows } from '../../widgets/iron-waits.js';
-import { abilitySays, slotNumbers } from '../../widgets/iron-slots.js';
+import { slotNumbers } from '../../widgets/iron-slots.js';
+import { abilitySub, hintHtml, saysHtml } from '../../ability-says.js';
 import { gem } from '../character/iron-parts.js';
 import { showHtml, showTip, tipHtml } from '../item-tip.js';
 
@@ -160,7 +161,6 @@ export function patchBar(host, ctx, b, drag, off) {
   }
 }
 
-const p = (words) => (words ? '<p>' + esc(words) + '</p>' : '');
 /** The tooltip of slot `i`: what it does, then when it is used. No status: the loadout is not fighting. */
 export function slotTip(ctx, b, i) {
   const cs = ctx.character, sl = b.slots[i];
@@ -169,9 +169,8 @@ export function slotTip(ctx, b, i) {
   if (a.type === 'ability') {
     const k = castOf(a, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set });
     if (!k) return IK.tip({ name: actionName(a) }, off, whenRows(sl));
-    const f = factsOf(a, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set, role: b.role });
-    return IK.tip({ icon: ABILITY_ART.includes(a.id) ? ABILITY_DIR + a.id + '.png' : null, name: actionName(a), sub: t('ironhud.ability', { skill: skillName(k.skill) }) },
-      off + p(abilitySays(a.id)) + f.effect.filter((x) => !f.numbers.includes(x)).map(p).join('') + slotNumbers(k, null, b.store), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
+    return IK.tip({ icon: ABILITY_ART.includes(a.id) ? ABILITY_DIR + a.id + '.png' : null, name: actionName(a), sub: abilitySub(a.id) },
+      off + saysHtml(a.id) + slotNumbers(k, null, b.store) + hintHtml(a.id), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
   }
   const c = CONSUMABLES[a.id], n = b.counts.get(keyOfAction(a)) || 0;
   if (c) { const row = c.source === 'store' ? b.store.find((r) => r.id === a.id) : null; return foodTipHtml(ctx, { kind: c.kind === 'drink' ? 'drink' : 'food', id: a.id, n, price: row ? row.price : null }, (_, amount) => amount, sl); }

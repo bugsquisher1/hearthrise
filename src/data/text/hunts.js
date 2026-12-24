@@ -135,6 +135,9 @@ export const HUNTS_TEXT = Object.freeze({
      and waited for it to start */
   plan_saved: 'Next hunt: {ground}. Press Continue to start it.',
   ir_plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
+  /* ...set while the hero trains */
+  plan_train_saved: 'Next hunt: {ground}. Stop training, then start it.',
+  plan_train_tip: 'Sets the next hunt. Stop training, then start it.',
   plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',

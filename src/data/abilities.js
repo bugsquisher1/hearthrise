@@ -28,7 +28,7 @@
 //                 took over from it: as a share of the blow the hardest hitter would be the best self-healer)
 //     times the version's step (versions, runes.js RUNE_TIERS stepPm) and the store's share when a store rune pays. Each share was
 //     fitted so the cast lands today's Level 60 worth (tools/balance-sim/staged/spell-audit.mjs), the rows with no versions on
-//     21-combat B5's openings (Power Strike and Precision Shot 1.2 average swings), Turning Blow and Raking Shot on their built shares.
+//     21-combat B5's openings (Power Strike and Precision Shot 1.2 average swings), Sweeping Blow and Raking Shot on their built shares.
 //   base: THE FIRST HOURS, the beginner's floor (Tyler 2026-11-21, call 32-8: "the Level 10 one-shot goes, heals and first strikes are
 //     not cut in half", the first ten Levels not slower): the row's old version-I numbers, a hit's [lo, hi] or a heal's or shell's
 //     whole number, under which its share never lands. A Level 1 hero's blow is 3 or 4, so a share alone cut every first-hour cast in
@@ -260,15 +260,15 @@ export const ABILITIES = Object.freeze([
      axes and the hammer over the bar budget), so a new slot starts at the generic area trigger, "when it would hit at least 2"
      (ABILITY_RULES.areaMin). The tank gets nothing new (its job is holding). MEASURED before the merge (lane/d-turning-cut-melee, 2
      seeds): Normal moved at most +1.4% Level XP an hour; ALONE on Dangerous the sword gained +31% to +62%, a hammer +18% to +33%. */
-  ab({ id: 'turning_cut', n: 'Turning Blow', type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring', maxHits: 8, hitPm: 600 }),
+  ab({ id: 'turning_cut', n: 'Sweeping Blow', type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring', maxHits: 8, hitPm: 600 }),
   /* CRACK PLATE, THE HAMMER'S COUNTER (took over from Power Strike): one hit that breaks its target's armor, so the whole party hits an
      armored monster harder. DIG IN (from Mend): 24% of max Health over 8 s. */
-  ab({ id: 'crack_plate', n: 'Crack Plate', type: 'primary', counter: true, takes: 'power_strike', disciplines: ['club'], lane: 'offense', cdMs: 6000, mana: 6,
+  ab({ id: 'crack_plate', n: 'Sunder Armor', type: 'primary', counter: true, takes: 'power_strike', disciplines: ['club'], lane: 'offense', cdMs: 6000, mana: 6,
     target: 'enemy', hitPm: 660, base: [7, 13], status: 'armor_break' }),
-  ab({ id: 'dig_in', n: 'Dig In', type: 'recovery', takes: 'mend', disciplines: ['club'], lane: 'heal', cdMs: 15000, mana: 15, target: 'self', healHpPm: 240,
+  ab({ id: 'dig_in', n: 'Endure', type: 'recovery', takes: 'mend', disciplines: ['club'], lane: 'heal', cdMs: 15000, mana: 15, target: 'self', healHpPm: 240,
     fx: Object.freeze({ hotAll: true, hotMs: 8000 }), whenBelowPct: 60 }),
   /* ── the two axes: big groups, living off what they cut (owner 2026-12-23: "dense groups through bleeding and self-sustain"). ──
-     HARROW (from Turning Blow) hits everything beside the hero, 40% harder on what bleeds. RED HARVEST (from Mend) hits the same ring and
+     HARROW (from Sweeping Blow) hits everything beside the hero, 40% harder on what bleeds. RED HARVEST (from Mend) hits the same ring and
      gives 40% of what it took back as Health. */
   ab({ id: 'harrow', n: 'Harrow', type: 'area', takes: 'turning_cut', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
     maxHits: 8, hitPm: 500, vsStatus: { status: 'bleed', pm: 1400 } }),
@@ -279,9 +279,9 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'], lane: 'offense', cdMs: 6000, mana: 8, rune: 'chalked_rupture_rune', target: 'enemy',
     hitPm: 390, base: [2, 4], hits: 2, status: 'bleed', versions: [8, 10, 12, 14, 17] }),
   /* GASH, THE TWO AXES' CROWD MOVE (23-spell-audit.md sections 4 and 7, wave 3: 02 gives the axe "cut a crowd", which it did only through
-     the Turning Blow two other weapons share). Every monster beside the hero takes a light hit, 40% of the axes' own blow, and one Bleed
+     the Sweeping Blow two other weapons share). Every monster beside the hero takes a light hit, 40% of the axes' own blow, and one Bleed
      stack (statuses.js bleed, the RUPTURE family's, at the rune's tier). 8 s, 10 mana, its versions on the strikes' x1.2 ladder; its
-     beginner's floor is the family's first-hour hit, Rend's [2, 4] (at 390 to Gash's 400). Rend 6 s, Turning Blow 8 s and this 8 s fill 0.83
+     beginner's floor is the family's first-hour hit, Rend's [2, 4] (at 390 to Gash's 400). Rend 6 s, Sweeping Blow 8 s and this 8 s fill 0.83
      of the axes' offense lane (0.58 before, the emptiest bar). A new slot starts on the area rule, "when it would hit at least 2". */
   ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',
     target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
@@ -290,7 +290,7 @@ export const ABILITIES = Object.freeze([
      call 32-5: a rune choice from Level 1; Earth is the stone the hammer drives, never an element a monster resists), at 60% of the rune
      strike's share (840 of 1400, its beginner's floor 60% of [8, 14]), that ENDS its target's wind-up, a spell or a heavy blow
      (`interrupts`), and holds its next swing back 1 s (`pushMs`). Every 10 s. A new slot starts on "my target is winding up" (`trigger`).
-     Power Strike 6 s, Turning Blow 8 s and this 10 s fill 0.78 of the hammer's offense lane. Off the default bar, as every weapon's rune
+     Power Strike 6 s, Sweeping Blow 8 s and this 10 s fill 0.78 of the hammer's offense lane. Off the default bar, as every weapon's rune
      strike is: the player's pick. */
   ab({ id: 'stagger', n: 'Stagger', type: 'rune', disciplines: ['club'], lane: 'offense', cdMs: 10000, mana: 10, rune: 'chalked_earth_rune',
     target: 'enemy', hitPm: 840, base: [5, 8], interrupts: true, pushMs: 1000, magicXpMult: 250, versions: [10, 12, 14, 17, 21],
@@ -354,7 +354,7 @@ export const ABILITIES = Object.freeze([
   /* CLEAR SPRING, THE STAFF'S COUNTER (owner 2026-12-23): a small heal on the whole party that takes every harmful effect off it (a poison, a
      curse, a slow). MEASURED (four grounds, 1.5 h): no XP and 1.7% more supplies while nothing poisons the party; it is worth its slot where
      something does. */
-  ab({ id: 'clear_spring', n: 'Clear Spring', type: 'group_heal', counter: true, takes: 'mend', disciplines: ['restoration'], lane: 'heal', cdMs: 15000, mana: 35,
+  ab({ id: 'clear_spring', n: 'Purifying Spring', type: 'group_heal', counter: true, takes: 'mend', disciplines: ['restoration'], lane: 'heal', cdMs: 15000, mana: 35,
     rune: 'chalked_water_rune', unlock: 8, target: 'party', healPm: 900, base: 15, whenBelowPct: 80, minHurt: 2, radius: 8, fx: Object.freeze({ cleanse: 9 }),
     magicXpMult: 1600, versions: [35, 42, 50, 60, 72] }),
   /* SPRING TIDE (Tyler 2026-11-08: "instead of a healer area spell lets just do a party heal with a long cooldown", "and
@@ -375,7 +375,7 @@ export const ABILITIES = Object.freeze([
      lower-power area spell, and every monster it hits takes more from every blow for a while (statuses.js sickness,
      Bible §17: a fixed, non-stacking vulnerability that no rune tier raises). Its hits land double alone (aloneHitPm), in place of
      Undertow, cut (23 section 4). */
-  ab({ id: 'green_sickness', n: 'Green Sickness', type: 'area', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, rune: 'chalked_poison_rune',
+  ab({ id: 'green_sickness', n: 'Pestilence', type: 'area', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, rune: 'chalked_poison_rune',
     target: 'area', hitPm: 400, base: [3, 6], element: 'poison', status: 'sickness', aloneHitPm: 2000, magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   /* PROTECTIVE WARD (Bible §17: Restoration's friend shield; roadmap p22; the name is the Bible's, the designer's to
      keep): an EARTH rune spell that shields the ally its conditions name (else the lowest wounded one in reach)
@@ -502,10 +502,17 @@ export const movesNamed = (name) => NAMED[name] || (NAMED[name] = Object.freeze(
 const NAMED = Object.create(null);
 /** THE MOVE A HERO OF DISCIPLINE `d` CASTS FOR THE NAME `id` (a saved bar's, a rule's): `id` itself when its weapon holds it, else the
     weapon's own row out of the same old move (Power Strike and all that took over from it), else null. Both ways round, so a bar put
-    down with a hammer in hand (Crack Plate) reads right again with the sword and shield back on (Power Strike). */
+    down with a hammer in hand (Sunder Armor) reads right again with the sword and shield back on (Power Strike). */
 export function moveOf(d, id) {
   const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d);
   return own(id) ? id : movesNamed((ABILITIES[id] && ABILITIES[id].takes) || id).find(own) || null;
+}
+/** A saved slot's `action` as the move `to` plays it: its id, and no rune's words (`own`, `onEmpty`, `store`) on a move that spends none, which
+    the slot check refuses (a Staff's Clear Spring read as a shield's Stand Fast; the server's hr_hunt_place_bar does the same). */
+export function actionAs(action, to) {
+  const out = Object.assign({}, action, { id: to });
+  if (ABILITIES[to] && !ABILITIES[to].rune) { delete out.own; delete out.onEmpty; delete out.store; }
+  return out;
 }
 /** MOVES THAT ARE GONE, id -> the row a player knew one by. An old hunt's report and a saved slot this weapon has nothing for still name it,
     and its Talents still word themselves from it (every weapon's own recovery `takes` them). Nothing casts one: it is no row of ABILITIES. */

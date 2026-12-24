@@ -8,19 +8,21 @@ import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
+import { lightWords, statusCard } from '../../status-words.js';
 import { iconOf } from './iron-art.js';
 import { bonusesOf, panelOf } from './panel.js';
 import { footOf, popOf } from './pops.js';
 
-/* a sentence with its numbers lit */
-const lit = (line) => line.split(/(\d+(?:[.,]\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('');
+/* a sentence with its numbers and its status words lit; `book`: the words open their own card (not inside a button) */
+const lit = (line, book) => lightWords(litNumbers(line), book && ((id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"'));
+const litNumbers = (line) => line.split(/(\d+(?:[.,]\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('');
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const pic = (ctx, icon, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(iconOf(ctx.doc, icon)) + '" alt="" draggable="false">';
 
 /* one part: panel.js and pops.js name them */
 const DRAW = {
   head: (p, ctx) => '<div class="itl-head"><span class="ik-sock v0' + (p.eq ? ' is-eq' : '') + '">' + pic(ctx, p.icon, 'itl-art') + '</span><div><h3>' + esc(p.name) + '</h3><p class="itl-kind"><span>' + esc(p.kind) + '</span><b class="is-' + p.tone + '">' + esc(p.state) + '</b></p></div></div>',
-  fx: (p) => '<p class="itl-fx' + (p.cost ? ' is-cost' : '') + '">' + lit(p.text) + '</p>',
+  fx: (p, ctx, book) => '<p class="itl-fx' + (p.cost ? ' is-cost' : '') + '">' + lit(p.text, book) + '</p>',
   sec: (p) => IK.sec(p.text),
   gap: () => '<div class="itl-gap"></div>',
   none: (p) => '<p class="itl-none">' + esc(p.text) + '</p>',

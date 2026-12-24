@@ -418,7 +418,10 @@ function patchGear(li, ctx, o, p, v, max) {
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
-  const all = coming ? [] : swapFacts(o, p, row); const cut = all.length > max ? max - 1 : all.length;
+  const all = coming ? [] : swapFacts(o, p, row);
+  /* a low window has room for three: the Item Level gives way first, or the report grew 10 px at that hero and every square moved (EI-23) */
+  if (row && row.levels && all.length > (lowOf(ctx) ? Math.min(max, LINES[0] - 1) : max)) all.shift();
+  const cut = all.length > max ? max - 1 : all.length;
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
   const more = li.querySelector('.rr-more');
   prop(more, 'hidden', cut === all.length); text(more, cut < all.length ? t('summary.rp_more', { count: all.length - cut }) : '');

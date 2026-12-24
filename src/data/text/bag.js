@@ -71,6 +71,8 @@ export const BAG_TEXT = Object.freeze({
   /* ...and with Rares in the selection (?ui=iron, rare-picks.js): both named, as its sale is asked. A Rare is no stack. */
   put_away_all: 'Deposited {what}',
   rares_n: { one: '{count} Rare', other: '{count} Rares' },
+  very_rares_n: { one: '{count} Very Rare', other: '{count} Very Rares' },
+  signatures_n: { one: '{count} Signature', other: '{count} Signatures' },
   stacks_one: '{n} stack',
   rares_unpriced: { one: '{count} selected Rare can\'t be sold to the Shop.', other: '{count} selected Rares can\'t be sold to the Shop.' },
   storage_away: 'Storage can only be used in town.',

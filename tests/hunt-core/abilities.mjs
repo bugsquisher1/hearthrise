@@ -79,7 +79,7 @@ const cases = {
     for (const r of [{ id: 'zz_slam', target: 'ring', maxHits: 8, hitPm: 300, status: 'chill', party: true }, { id: 'zz_shell', target: 'party', radius: 8, shieldPm: 1000, base: 30, party: true },
       /* (one target that lands only its status, Parry; a strike that answers a wind-up, Stagger) */
       { id: 'zz_parry', target: 'enemy', status: 'parried' }, { id: 'zz_stagger', target: 'enemy', hitPm: 500, interrupts: true, pushMs: 1000 },
-      /* (a strike that lands double alone, Green Sickness's rule) */
+      /* (a strike that lands double alone, Pestilence's rule) */
       { id: 'zz_alone', target: 'area', hitPm: 500, aloneHitPm: 2000 }]) {
       if (plant(r).length) return 'a sound ' + r.id + ' was refused: ' + plant(r);
     }
@@ -739,9 +739,9 @@ const cases = {
     const [a, b, far] = x.w.units.filter((u) => u.side === 'mon');
     M.abilities.fire(x.inst, x.h, { row: gs, target: a, lines: [] }, x.sc);
     const sick = (u) => (u.statuses || []).filter((st) => st.s === row.id).length;
-    if (sick(a) !== 1 || sick(b) !== 1 || sick(far) !== 0) return 'Green Sickness marked ' + [sick(a), sick(b), sick(far)] + ' (want 1, 1, 0)';
+    if (sick(a) !== 1 || sick(b) !== 1 || sick(far) !== 0) return 'Pestilence marked ' + [sick(a), sick(b), sick(far)] + ' (want 1, 1, 0)';
     M.abilities.fire(x.inst, x.h, { row: gs, target: a, lines: [] }, x.sc);
-    if (sick(a) !== 1) return 'a second Green Sickness stacked its mark: ' + sick(a);
+    if (sick(a) !== 1) return 'a second Pestilence stacked its mark: ' + sick(a);
     const hit = (t) => M.damage.landHit(x.inst, x.sc, x.h, t, 100, null, null).dmg;
     const clean = hit(far), marked = hit(a);
     const want = Math.floor((clean * (1000 + row.takenPm)) / 1000);
@@ -1090,7 +1090,7 @@ const cases = {
     const greyed = aloneReason(sl, true);
     if (!greyed || greyed.code !== 'party_only' || greyed.text !== 'Party only' || !greyed.strike) return 'a party spell alone reads ' + JSON.stringify(greyed);
     if (aloneReason(sl, false) || aloneReason(sl, null)) return 'a party spell in a party (or unknown) is greyed';
-    /* (a strike under the alone rule, Green Sickness, never greys for the company it keeps) */
+    /* (a strike under the alone rule, Pestilence, never greys for the company it keeps) */
     const sick = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
     if (aloneReason(sick, true) || aloneReason(sick, false)) return 'a move with no party rule is greyed';
     return aloneNote(sl.action, 1) === 'Only works in a party. Alone it does nothing.' && aloneNote(sl.action, 2) === '' ? null : 'Configure action says ' + JSON.stringify([aloneNote(sl.action, 1), aloneNote(sl.action, 2)]);
@@ -1172,12 +1172,12 @@ const cases = {
     const at = reasonOf(sl, set, bag, null, 'bronze_arrows', { ranged: { level: 5, xp: 0 } }, null);
     if (at && at.code === 'unlock') return 'a slot at its unlock still waits: ' + JSON.stringify(at);
     if (reasonOf(sl, set, bag, null, 'bronze_arrows', null, null)) return 'with no skills read the slot claims a wait: ' + JSON.stringify(reasonOf(sl, set, bag, null, 'bronze_arrows', null, null));
-    /* a new pick takes its own starting rule when the slot still holds the last pick's untouched (Turning Blow, then a food), never
+    /* a new pick takes its own starting rule when the slot still holds the last pick's untouched (Sweeping Blow, then a food), never
        the player's own edits */
     const { conditionsAfterPick, startConditions } = M.shell.draft;
     const cutA = { type: 'ability', id: 'turning_cut' }, fish = { type: 'consume', id: 'cooked_shrimp' };
     const after = conditionsAfterPick(startConditions(cutA), cutA, fish), mine = [{ metric: 'enemies_in_aoe', op: 'gte', value: 4 }];
-    if (JSON.stringify(after) !== JSON.stringify(startConditions(fish)) || startConditions(fish)[0].metric !== 'self_hp_pct') return 'a food picked after Turning Blow keeps ' + JSON.stringify(after);
+    if (JSON.stringify(after) !== JSON.stringify(startConditions(fish)) || startConditions(fish)[0].metric !== 'self_hp_pct') return 'a food picked after Sweeping Blow keeps ' + JSON.stringify(after);
     if (conditionsAfterPick(mine, cutA, fish) !== mine) return 'a pick threw away the player’s own conditions';
     /* the area conditions, picked: each starts on a test that can hold, in plain words */
     const said = ['party_hp_pct', 'enemy_casting', 'in_fight', 'target_weak', 'target_resists'].map((id) => conditionWords(conditionFor(id)));
@@ -1206,9 +1206,9 @@ const cases = {
     for (const [key, row] of Object.entries(M.HR.ROLE_KEYS)) {
       const keeps = setupOf(key).slots.some((r) => r.slot.action.id === 'turning_cut');
       /* THE HAMMER'S OWN since 2026-12-23 (owner: "No weapons should share skills"): the sword's and the axes' saved slot plays the ring that took over */
-      if (keeps !== (row.discipline === 'club')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
+      if (keeps !== (row.discipline === 'club')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Sweeping Blow';
       const own = { sword: 'cross_cut', dual_axe: 'harrow' }[row.discipline];
-      if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Turning Blow does not play ' + own;
+      if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Sweeping Blow does not play ' + own;
     }
     const fight = (key, lv) => {
       const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
@@ -1221,18 +1221,18 @@ const cases = {
     const hits = club.events.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut');
     const [lo, top] = M.AD.blowShare(20, tc);
     if (JSON.stringify(casts(club)) !== '["turning_cut"]' || JSON.stringify(hits.map((e) => e.t).sort()) !== '[10,11,12]') return 'a club at Melee ' + tc.unlock + ' cast ' + JSON.stringify(casts(club)) + ', struck ' + JSON.stringify(hits.map((e) => e.t));
-    if (hits.some((e) => e.amount < lo || e.amount > top)) return 'a club\'s Turning Blow hit off its share [' + lo + ', ' + top + '] of the blow: ' + hits.map((e) => e.amount);
+    if (hits.some((e) => e.amount < lo || e.amount > top)) return 'a club\'s Sweeping Blow hit off its share [' + lo + ', ' + top + '] of the blow: ' + hits.map((e) => e.amount);
     const under = fight('hammer', tc.unlock - 1);
     if (casts(under).length || !under.events.some((e) => e.type === 'rule_wait' && e.why === 'level')) return 'a club under its unlock cast or did not wait: ' + JSON.stringify(casts(under));
-    if (casts(fight('shield', 40)).includes('turning_cut')) return 'a sword and shield cast Turning Blow';
+    if (casts(fight('shield', 40)).includes('turning_cut')) return 'a sword and shield cast Sweeping Blow';
     if (!M.shell) return null;
     const { factsOf, reasonOf } = M.shell.facts;
     const req = (id) => factsOf({ type: 'ability', id }).requires;
     /* each card names the one weapon type that casts it */
-    if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
+    if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Sweeping Blow reads ' + JSON.stringify(req('turning_cut'));
     for (const id of ['power_strike', 'flame_strike']) if (!/sword and shield/i.test(req(id)) || /axe|hammer/i.test(req(id))) return id + ', a sword and shield\'s, reads ' + JSON.stringify(req(id));
     const struck = reasonOf({ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and', usable: false }, { discipline: 'shield', role: 'tank', slots: [], store: [], supplySource: 'store', onEmpty: 'switch' }, [], null, null, null, null);
-    return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
+    return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Sweeping Blow slot reads ' + JSON.stringify(struck);
   },
   /* HERO AREA ABILITIES BY SHAPE (lane/b-area-engine; Tyler 2026-11-08 "our heros some more aoe spells"): a LINE from the hero
      through its best aim, a RING round the hero up to maxHits, a hitPm row hitting for a share of the hero's own largest blow,
@@ -1542,7 +1542,7 @@ const mutants = [
   { name: '[words] an element reads its id (as ember)', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', '{ element: elementName(r.element) }', '{ element: r.element }']] },
   { name: '[words] the Water rune leaves out Spring Tide', case: 'a-rune-names-its-spells', also: ['src'],
-    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal, Clear Spring and Spring Tide use', 'Greater Mend, Circle of Renewal and Clear Spring use']] },
+    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal, Purifying Spring and Spring Tide use', 'Greater Mend, Circle of Renewal and Purifying Spring use']] },
   { name: '[area-client] no unlock wording', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', 'effect, unlock: unlockLine(r),', 'effect, unlock: null,']] },
   { name: '[area-client] a slot under its unlock reads ready', case: 'configure-words', also: ['src'],

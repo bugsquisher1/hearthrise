@@ -192,7 +192,7 @@ const RACES = {
       const inst = idem();
       await w.db.query("insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values ($1, 'mill_cellar', 'solo', now(), now())", [inst]);
       await w.db.query("insert into public.hunt_sessions (id, user_id, slot, hunt_id, instance_id, entered_at, hunt_from, settled_to, next_swing_at) values ($1, $2, $3, 'mill_cellar', $4, now(), now(), now(), now())", [ids[slot], a.u, slot, inst]);
-      await w.db.query('insert into public.hunt_session_tally (session_id, loot) values ($1, $2::text::jsonb) on conflict (session_id) do update set loot = excluded.loot', [ids[slot], js({ [loot[slot]]: 2 })]);
+      await w.db.query('insert into public.hunt_session_tally (session_id, user_id, slot, loot) values ($1, $2, $3, $4::text::jsonb) on conflict (session_id) do update set loot = excluded.loot', [ids[slot], a.u, slot, js({ [loot[slot]]: 2 })]);
       await w.db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, 2)', [a.u, slot, loot[slot]]);
     }
     await w.P1.exec('begin');

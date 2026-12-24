@@ -78,7 +78,7 @@ export default definePack({
       role: 'shooter',
       drops: [{ id: 'magic_essence', everyHours: 0.163, ch: 0.271, band: 'common' }, { id: 'spitter_seed', everyHours: 0.4, ch: 0.111, band: 'uncommon' },
         { id: 'rune_sword', everyHours: 1, ch: 0.0442, band: 'scarce' },
-        { id: 'rune_helm', everyHours: 1.1, ch: 0.0402, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1.1, ch: 0.0402, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1.1, ch: 0.0402, band: 'scarce' }],
+        { id: 'rune_helm', everyHours: 1, ch: 0.0442, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1, ch: 0.0442, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1, ch: 0.0442, band: 'scarce' }],
       hp: 125, atk: 86, aim: 126, evasion: 35, def: 4, xp: 1315, gp: [18, 56], formula: true },
     ash_sower: {
       name: 'Ash Sower', icon: '🧑‍🌾', tier: 5, level: 94, cls: 'human', family: 'Human', speed: 3200,

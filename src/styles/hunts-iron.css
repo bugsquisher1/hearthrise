@@ -296,7 +296,7 @@
 :root[data-ui="iron"] .is-iron .hf-risk { position: relative; }
 :root[data-ui="iron"] .is-iron .hw-limit:not([hidden]) { display: flex; align-items: center; justify-content: space-between; column-gap: calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hw-limit > * { display: flex; align-items: center; column-gap: calc(2 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .is-iron .hw-limit > .hw-limit-set { position: absolute; right: 0; top: calc(-1 * var(--m-ap)); margin: 0; padding-left: calc(3 * var(--m-ap)); background: var(--k-body); }
+:root[data-ui="iron"] .is-iron .hw-limit > .hw-limit-set { position: absolute; right: 0; top: 0; margin: 0; padding-left: calc(3 * var(--m-ap)); background: var(--k-body); }
 /* a Risk's own answer stands on that line too: the Depth Limit keeps its number and its presses and lends the answer its label's room */
 :root[data-ui="iron"] .is-iron .hw-hd-foot:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hh-intent-msg[data-of="risk"] { right: calc(30 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hd-foot:has(> .hh-intent-msg[data-of="risk"]:not(:empty)) .hw-limit-set > span:first-child { display: none; }

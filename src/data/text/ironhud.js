@@ -190,7 +190,6 @@ export const IRONHUD_TEXT = Object.freeze({
   when_area: '{n}+ targets in range',
   party_only: 'Party Only',
   yes: 'Yes',
-  ability: '{skill} Ability',
   stamina: 'Stamina',
   food_used: 'Food Used',
   drink_used: 'Drink Used',

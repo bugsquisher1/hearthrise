@@ -182,7 +182,6 @@ export const IRONHUD = {
   when_area: '{n}+ celów w zasięgu',
   party_only: 'Tylko w drużynie',
   yes: 'Tak',
-  ability: 'Zdolność: {skill}',
   stamina: 'Wigor',
   food_used: 'Użycie jedzenia',
   drink_used: 'Użycie napoju',

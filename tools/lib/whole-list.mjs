@@ -38,13 +38,15 @@ export function guardedLists(sql) {
 
 /**
  * Is this refusal the right answer to an older list run AGAIN after a newer one? True when every list it names is written
- * by a file that comes later: the newer list holds those rows, and the older one must not take them back out.
+ * by a file that comes later (a whole list, or a ground pack's own rows): those rows are newer, and the older list must not take them
+ * back out.
  * tests/schema-drift.mjs asks it on the second apply of the staged tail.
  */
 export function newerListHolds(message, laterSqls) {
   const m = /whole list: this file would erase rows it does not know\.(.*)/s.exec(message);
   const named = m ? [...m[1].matchAll(/(\w+): \d+ row\(s\)/g)].map((x) => x[1]) : [];
-  const later = new Set(laterSqls.flatMap(guardedLists));
+  const adds = (sql) => [...sql.matchAll(/^insert into public\.(\w+)/gim)].map((x) => x[1].toLowerCase());
+  const later = new Set(laterSqls.flatMap((sql) => [...guardedLists(sql), ...adds(sql)]));
   return named.length > 0 && named.every((t) => later.has(t));
 }
 

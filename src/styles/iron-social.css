@@ -171,7 +171,8 @@
 :root[data-ui="iron"] .so-seg .hh-tool { padding-bottom: 3px; }   /* the picked one's ember runs under the word, not through it */
 /* invitations, as letters */
 :root[data-ui="iron"] .so-p-invites { flex: 1; display: grid; grid-template-columns: 1fr 232px; column-gap: 26px; min-height: 0; padding-top: 14px; }
-:root[data-ui="iron"] .so-letters { display: flex; align-items: flex-start; gap: 18px; }
+:root[data-ui="iron"] .so-letters { display: flex; align-items: flex-start; gap: 18px; min-width: 0; overflow: auto hidden; }   /* a third letter is a scroll away */
+:root[data-ui="iron"] .so-letters > .so-letter { flex: none; }
 :root[data-ui="iron"] .so-letter { box-sizing: border-box; display: flex; flex-direction: column; width: 260px; height: 328px; padding: 22px 24px 16px; background: url('../../assets/ui/iron/social/letter.png') 0 0 / 100% 100%; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--k-void) 45%, transparent)); color: var(--k-map-ink); }
 :root[data-ui="iron"] .so-letter > h4 { font: 700 var(--t-micro)/1.24 var(--f-label); letter-spacing: .1em; color: var(--k-map-wax); }
 :root[data-ui="iron"] .so-letter > h3 { margin: 2px 0 8px; font: 700 var(--t-h2)/1.33 var(--f-display); color: var(--k-map-ink); }

@@ -89,7 +89,7 @@ export function huntSupplyRows(cs) {
   const rows = carryRows(cs) || [], bag = bagOf(cs) || [], s = settingsOf(cs), worn = wornOf(cs);
   const bar = s ? s.slots.filter((sl) => !sl.empty && sl.enabled !== false).map((sl) => sl.action) : [];
   const only = (huntBagOf(cs) || []).filter((x) => SUPPLIES[x.id] && !rows.some((r) => r.id === x.id))
-    .map((x) => ({ id: x.id, have: (bag.find((b) => b.id === x.id) || {}).qty || 0, inHunt: x.qty, max: 0, named: bar.some((a) => spends(a, x.id, worn)), wait: null }));
+    .map((x) => ({ id: x.id, have: (bag.find((b) => b.id === x.id) || {}).qty || 0, inHunt: x.qty, max: 0, named: bar.some((a) => spends(a, x.id, worn, s.slots)), wait: null }));
   return rows.concat(only).sort((a, b) => Number(b.named) - Number(a.named) || b.inHunt - a.inHunt || b.have - a.have || (a.id < b.id ? -1 : 1));
 }
 

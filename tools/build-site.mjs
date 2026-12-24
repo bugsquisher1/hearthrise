@@ -61,6 +61,9 @@
 //           and the lawyer were on the player's screen (2026-12-18). The build takes every comment out as it copies them.
 //   SITE-15 A CLOSED GROUND'S SHEETS STAY HOME (tools/lib/closed-art.mjs): an atlas sheet only closed maps draw from is not published, and
 //           is with the first build that opens one of them. Their manifests are, since the game reads every one.
+//   SITE-16 WHAT A MODULE IMPORTS FOR ITS EFFECT RUNS BEFORE IT, as served. On v0.3.43 the Party window's chunk ran before the chunk that
+//           adds its words, so the guides had no names (Sentry 2026-12-24), and the House had lost two headings the same way. Every source
+//           test had the rows: only the bundle's order was wrong (tools/lib/site-delivery.mjs, WHAT A MODULE IMPORTS FOR ITS EFFECT).
 //
 // THE MERGE RULE (SITE-10's ceilings, lane/boot-path-merge 2026-12-10). The old tests/boot-path.baseline.json kept each stage's
 // ceiling as its LAST absolute row, so two lanes that each raised it appended two rows at one tail: a conflict on nearly every merge
@@ -113,7 +116,7 @@ import { strip } from '../tests/_js-strip.mjs';
 import { closedSheets } from './lib/closed-art.mjs';
 import { readBuild, stampFile, stripFile, stampKind, moduleSpecifiers, moduleStamps, pageTags } from './lib/version-stamp.mjs';
 import { loadEsbuild, minifiable, minifyModule, minifiableScript, minifyScript, bundleGame, gameListText, preloadBlock, moduleGraph, isEsm,
-  minifiableCss, minifyStylesheet, cssUnminified, cssRules, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, ENTRY } from './lib/site-delivery.mjs';
+  minifiableCss, minifyStylesheet, cssUnminified, cssRules, reaches, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, ENTRY } from './lib/site-delivery.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -620,6 +623,17 @@ export function deliveryProblems({ minified = new Map(), newUrl = [], missing = 
   return out;
 }
 
+/** SITE-16. Pure: `needs` is [module, what it imports for its effect] as the source has it, `inputs` module -> the served file that holds it, `graph` the served static imports. */
+export function orderProblems({ needs, inputs, graph }) {
+  const out = [], held = needs.filter(([a, b]) => inputs.has(a) && inputs.has(b) && inputs.get(a) !== inputs.get(b));
+  if (!held.length) return ['SITE-8 SITE-16 found no import for its effect that crosses two served files: its reader is not reading'];
+  const statics = new Map(Array.from(graph, ([f, g]) => [f, g.static]));
+  for (const [a, b] of held) {
+    if (!reaches(statics, inputs.get(a), inputs.get(b))) out.push('SITE-16 ' + a + ' (served in ' + inputs.get(a) + ') runs without waiting for ' + b + ' (' + inputs.get(b) + '), which it imports for its effect: a word it reads while loading is blank.');
+  }
+  return out;
+}
+
 const kb = (n) => (n / 1024).toFixed(1);
 const mb = (n) => (n / 1048576).toFixed(2);
 const reader = (root) => { const held = new Map(); return (p) => { if (!held.has(p)) held.set(p, readFileSync(join(root, p), 'utf8')); return held.get(p); }; };
@@ -699,6 +713,7 @@ async function build(out, deliver = DELIVERIES[0], moves = readMoves(readCeiling
     boot = bootPath(site, graph);
     const newUrl = got.needs.filter((n) => n.rule === 'SITE-2' && n.via === 'new URL').map((n) => n.path);
     got.problems.push(...deliveryProblems({ minified, newUrl, missing, bundled: !!bundled, sheets }));
+    if (bundled) got.problems.push(...orderProblems({ needs: bundled.needs, inputs: bundled.inputs, graph }));
     if (esbuild) got.problems.push(...stampProblems(site, Array.from(files.keys()), false));   // the served stamps; the floors read the site as written
     if (deliver === DELIVERIES[0]) got.problems.push(...bootPathProblems(boot, moves));
   }
@@ -915,6 +930,9 @@ async function deliveryCases(plan, read, clean) {
   const SHEET = 'src/styles/windows.css', sheet = sheets.get(SHEET) || { source: '', served: '' };
   const end = (k) => { let at = 0; for (let i = 0; i < k; i++) at = sheet.served.indexOf('}', at) + 1; return at; };   // past its k-th rule (its first rules are top-level)
   const [r1, r2, r3] = [end(1), end(2), end(3)], cut = (a, b) => sheet.served.slice(a, b);
+  /* SITE-16: the entry loads both chunks, as esbuild writes them; `waits` is what the guide's own chunk imports */
+  const order = (waits) => ({ needs: [['src/party-guide.js', 'src/late/sinks.js']], inputs: new Map([['src/party-guide.js', 'guide.js'], ['src/late/sinks.js', 'words.js']]),
+    graph: new Map([['party.js', { static: ['guide.js', 'words.js'] }], ['guide.js', { static: waits }], ['between.js', { static: ['words.js'] }], ['words.js', { static: [] }]]) });
   const servedAs = (text) => new Map(sheets).set(SHEET, { ...sheet, served: text });
   const cases = [
     ['CONTROL the boot path at its own measure', () => bootPathProblems(measured, pinAt()), null],
@@ -955,6 +973,9 @@ async function deliveryCases(plan, read, clean) {
     ['CONTROL import attributes survive the target (src/world/atlas.js)', () => deliveryProblems({ minified: minified('src/x.js', "export const j = (u) => import(u, { with: { type: 'json' } });") }), null],
     ['a minified module lost a specifier', () => deliveryProblems({ minified: new Map([['src/x.js', { before: "import './a.js?v=1';", after: '', drift: false }]]) }), 'SITE-11', 'lost or changed'],
     ['the served graph imports a file the site lacks', async () => deliveryProblems({ missing: (await moduleGraph(esbuild, planted, has, [ENTRY])).missing }), 'SITE-11', 'never-built.js'],
+    ['CONTROL a module\'s chunk waits for the words it imports, through another chunk', () => orderProblems(order(['between.js'])), null],
+    ['a chunk that runs before the words it imports (the Party window\'s guides, v0.3.43)', () => orderProblems(order([])), 'SITE-16', 'src/party-guide.js (served in guide.js) runs without waiting for src/late/sinks.js'],
+    ['an order reader that reads nothing', () => orderProblems({ ...order([]), needs: [] }), 'SITE-8', 'SITE-16'],
     ['CONTROL every published stylesheet as the delivery minifies it', () => (css.length >= 10 && sheet.source ? deliveryProblems({ sheets }) : ['HARNESS ' + css.length + ' stylesheets']), null],
     ['a stylesheet served as written (the minify step gone)', () => deliveryProblems({ sheets: servedAs(sheet.source) }), 'SITE-11', SHEET + ' is served as written'],
     ['a minified stylesheet that dropped a rule', () => deliveryProblems({ sheets: servedAs(cut(0, r1) + cut(r2)) }), 'SITE-11', 'rules where its source has'],

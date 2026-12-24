@@ -33,6 +33,7 @@
 // The metered body read and the escaped/capped staff embed live in bounds.js
 // (plain JS, so tests/bug-report-bridge-bounds.mjs drives the shipped bytes).
 import { MAX_BODY_BYTES, readBodyBytes, buildEmbed } from './bounds.js';
+import { relayToDiscord } from './relay.js';
 import { projectApiKey } from './api-key.js';
 
 const MAX_IMAGE_BYTES = 1_500_000;
@@ -42,7 +43,6 @@ const MAX_BUILD = 64;
 const MAX_ERRORS = 20;
 const MAX_ERROR_MSG = 500;
 const MAX_STATE_CHARS = 8000;
-const DISCORD_TIMEOUT_MS = 8000;
 
 const ALLOWED_ORIGINS = [
   'https://hearthrise.net',
@@ -70,13 +70,6 @@ function json(body: unknown, status: number, origin: string | null): Response {
 
 function clamp(v: unknown, max: number): string {
   return typeof v === 'string' ? v.slice(0, max) : '';
-}
-
-async function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
-  let t: number | undefined;
-  const timer = new Promise<T>((res) => { t = setTimeout(() => res(fallback), ms); });
-  try { return await Promise.race([p, timer]); }
-  finally { if (t !== undefined) clearTimeout(t); }
 }
 
 function decodeScreenshot(dataUrl: unknown): { bytes: Uint8Array; mime: string } | null {
@@ -279,34 +272,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     ...(shot ? { attachments: [{ id: 0, filename: 'screenshot.jpg', description: 'Bug report screenshot' }] } : {}),
   };
 
-  let relayed = false;
-  try {
-    let res: Response;
-    if (shot) {
-      const fd = new FormData();
-      fd.append('payload_json', JSON.stringify(payload));
-      fd.append('files[0]', new Blob([shot.bytes], { type: shot.mime }), 'screenshot.jpg');
-      res = await withTimeout(
-        fetch(webhook, { method: 'POST', body: fd }),
-        DISCORD_TIMEOUT_MS,
-        new Response(null, { status: 504 }),
-      );
-    } else {
-      res = await withTimeout(
-        fetch(webhook, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        }),
-        DISCORD_TIMEOUT_MS,
-        new Response(null, { status: 504 }),
-      );
-    }
-    relayed = res.ok;
-    if (!relayed) console.error('[bug-report-bridge] discord relay rejected, status', res.status);
-  } catch {
-    console.error('[bug-report-bridge] discord relay threw');
-  }
+  const relayed: boolean = await relayToDiscord({ webhook, payload, shot, reportId });
 
   return json({
     ok: true,

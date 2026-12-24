@@ -31,7 +31,7 @@ export function createTownSeason(o) {
     return over;
   }
   return {
-    /** The snow lying in town, laid once: x, y, frame of each tile for composeFrame's `snow`. */
+    /** The snow lying in town, laid once: x, y, frame of each tile, baked into the ground (render/ground-chunks.js snowOn). */
     snow(now) {
       const row = seasonAt(now);
       if (!row || !row.snow || !o.landed(row.set)) return BARE;

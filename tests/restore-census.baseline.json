@@ -2516,6 +2516,11 @@
    "replay": 12,
    "note": "Generated catalogue (1945-talent-roads-catalogue.generated.sql, tools/gen-roads.mjs from src/data/roads.js): a worn role key to its weapon type. Empty, no hero has a weapon type in hand and the Talents are not offered; no build is granted, no gold moves. Rebuilt from repo, never restored."
   },
+  "hr_talent_health": {
+   "class": "seeded",
+   "replay": 5,
+   "note": "Catalogue (2260-town-health-talents.sql, held to src/data/roads.js by tests/talent-roads.mjs TR-HEALTH): the Talents that move their hero's own maximum Health. Empty, town and the Character window show Health without Talents and a hunt still plays with them; no value moves. Rebuilt from repo, never restored."
+  },
   "hr_talent_roads": {
    "class": "seeded",
    "replay": 24,

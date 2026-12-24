@@ -47,7 +47,7 @@ function castViewOf({ world, ground, monsters, atMs }, u, id, version, pm) {
       : a.hit.map((n) => Math.max(1, Math.floor((n * mult) / 1000))) };
   } else if (a) {
     const n = a.heal || a.shield || 0, hp = !Number.isInteger(row.healPm) && Number.isInteger(row.healHpPm);
-    lands = { kind: a.heal ? 'heal' : 'shield', span: piped ? ends((rng) => healAmount(inst, u, n, { hp: !!a.heal && hp, rng, to: u })) : [n, n] };
+    lands = { kind: a.heal ? 'heal' : 'shield', span: piped ? ends((rng) => healAmount(inst, u, n, { hp: !!a.heal && hp, rng, to: u, shell: !a.heal, recovery: row.type === 'recovery' })) : [n, n] };
   }
   return { cdMs: row.cdMs, mana: manaOn(inst, u, v.mana, v.full), lands };
 }

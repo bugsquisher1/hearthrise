@@ -141,9 +141,9 @@ export function levelFor(b) {
   return lo;
 }
 
-/** AUTO-SPEND: build `b` with every point Level `level` gives placed along the Road it follows, a new build (`b` itself when nothing is
-    placed). The followed Road first (its own picks), then the other two to the seventh step, then Bonus Ranks on the followed Road; the
-    Hearth fills the Road's three attributes. A VOW IS NEVER TAKEN for a hero: from Level 30 one point waits for it. */
+/** AUTO-SPEND: build `b` with every point Level `level` gives placed, a new build (`b` itself when nothing is placed). The followed Road first
+    (its own picks), then the other two as far as the rules let each go (the seventh step; from Level 100 the first of them on to its last
+    rank), then Bonus Ranks on the followed Road; the Hearth fills the Road's three attributes. A VOW IS NEVER TAKEN for a hero: from Level 30 one point waits for it. */
 export function autoSpend(b, level) {
   const main = roadOf(b.follow);
   if (!main || main.weapon !== b.weapon) return b;

@@ -29,6 +29,9 @@
 //         work: no body is left on a stand it lacks, the released workers are noted and the
 //         next read sets each down on its activity's new station; a second apply moves nobody
 //   TS-7  A HERO THAT HIDES leaves the screens it was on once and is listed by no read after that (1653-hidden-hero-doors.sql)
+//   TS-8  THE TOWN READ KEEPS ITS PLANS (2220-town-plan-cache.generated.sql, 2221-town-bodies-read.sql): no function a town read calls each
+//         time is a SQL body PostgreSQL 17 plans again on every call, and hr_town_bodies_at answers what 1358-job-walk.sql's body answered,
+//         over a town of standing, walking, steered, working, hidden, visiting and released bodies, whole, since a cursor, and hero by hero
 //   TS-3  OUT AND BACK: a parked hero that starts a hunt is refused a keepalive and is
 //         `gone` from a delta read made with the real cursor; when the hunt ends it is
 //         set down on the arrival stand; once a cursor is more than the 5 s commit
@@ -465,6 +468,62 @@ async function hiders(db) {
   return fails;
 }
 
+/* TS-8: THE TOWN READ KEEPS ITS PLANS. The replay's PostgreSQL keeps a SQL function's plan, production's 17 does not, so the shape is what is held:
+   what a read reaches is plpgsql. The few SQL bodies left are not asked on an ordinary read. */
+const PLANNED_EACH_CALL = {
+  hr_town_look: 'once a minute a hero', hr_title_of: 'in the look', hr_town_lock: 'no table: one lock, only where a body is placed', hr_town_release: 'a hunter leaving town',
+  hr_town_back_at: 'a hunt that ended', hr_town_visit_hold: 'a visit begun', hr_town_visit_span: 'a hearth errand',
+};
+async function plans(db) {
+  const fails = [], fail = (m) => fails.push('TS-8 ' + m);
+  const sql = (await db.query(`with recursive f as (select p.proname, p.prosrc, l.lanname, p.proconfig is not null as cfg from pg_proc p join pg_language l on l.oid = p.prolang
+                                  where p.pronamespace = 'public'::regnamespace and l.lanname in ('sql', 'plpgsql')),
+      r as (select f.* from f where f.proname = 'hr_town_view' union select g.* from r join f g on r.prosrc ~ ('\\m' || g.proname || '\\('))
+    select distinct r.proname from r where r.lanname = 'sql' and r.cfg order by 1`)).rows.map((x) => x.proname);
+  const hot = sql.filter((n) => !PLANNED_EACH_CALL[n]);
+  if (hot.length) fail('a town read calls SQL bodies planned again each time (restate as plpgsql: tools/gen-plan-cache.mjs): ' + hot.join(', '));
+  /* the body it replaced, as 1358-job-walk.sql wrote it, under another name */
+  const old = (await readFile(join(ROOT, 'supabase/migrations/1358-job-walk.sql'), 'utf8')).replace(/\r\n/g, '\n');
+  const at = old.indexOf('create or replace function public.hr_town_bodies_at(');
+  const tag = at < 0 ? null : /as (\$\w*\$)/i.exec(old.slice(at));
+  if (!tag) return fails.concat('TS-8 HARNESS: 1358-job-walk.sql no longer holds the body');
+  const end = old.indexOf(tag[1], at + tag.index + tag[0].length) + tag[1].length;
+  await db.exec(old.slice(at, end).replace('public.hr_town_bodies_at(', 'public.zz_bodies_before('));
+  await people(db, 12);
+  for (let i = 1; i <= 11; i++) await as(db, U(i), "select public.hr_town_here(array[0], 'town_common')");
+  const inst = await one(db, 'select inst from public.town_bodies where user_id = $1', [U(1)]);
+  await db.query("update public.town_bodies set since = now() - interval '1 minute', changed_at = now() - interval '1 minute' where user_id = any ($1::uuid[])", [[1, 2, 3, 4, 5, 6].map(U)]);
+  await db.query("update public.town_bodies set from_x = 1, from_y = 1, since = now() + interval '1 hour' where user_id = $1", [U(2)]);
+  const me = (await view(db, U(3), 0, null, null)).me;
+  const step = await as(db, U(3), "select public.hr_town_move(0, 'town_common', $1::int, $2::int, $1::int, $2::int, 's')", [me.x, me.y]);
+  if (!step || step.ok !== true) return fails.concat('TS-8 HARNESS: the step answered ' + JSON.stringify(step).slice(0, 200));
+  await db.query("update public.town_positions set moved_at = now() + interval '1 hour', at = now() + interval '1 hour' where user_id = $1", [U(3)]);
+  await db.query(`insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+    select $1::uuid, 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 1, 1, 0, r.inputs, '{}'::jsonb, 1, now(), now() + interval '1 hour'
+      from public.hr_trade_recipes r where r.trade = 'mining' order by r.recipe limit 1`, [U(4)]);
+  await db.query('update public.player_state set presence_quiet = true where user_id = $1', [U(5)]);
+  await db.query("update public.town_seen set seen_at = now() - interval '5 minutes' where user_id = $1", [U(6)]);
+  await db.query("update public.town_bodies set station_id = null, stand_no = null, why = 'gone', changed_at = now() where user_id = $1", [U(7)]);
+  await db.query("update public.town_bodies set station_id = null, stand_no = null, why = 'gone', changed_at = now() - interval '2 days' where user_id = $1", [U(8)]);
+  await db.query("update public.town_seen set away_until = now() + interval '10 minutes' where user_id = $1", [U(9)]);
+  /* one statement a comparison: both images read one clock */
+  const rows = (f, args) => `(select coalesce(array_agg(x::text order by x::text), '{}') from public.${f}(${args}) x)`;
+  let bodies = 0;
+  for (const since of ['null', "now() - interval '30 seconds'", "now() - interval '1 day'", "'-infinity'::timestamptz"]) {
+    const args = `'town_common', ${inst}, ${since}`;
+    const a = (await db.query(`select ${rows('hr_town_bodies_at', args)} as now_, ${rows('zz_bodies_before', args)} as was`)).rows[0];
+    bodies = Math.max(bodies, a.was.length);
+    if (JSON.stringify(a.now_) !== JSON.stringify(a.was)) fail('the town since ' + since + ' reads differently: ' + JSON.stringify(a).slice(0, 400));
+  }
+  if (bodies < 11) fail('HARNESS: the town compared held ' + bodies + ' bodies');
+  for (let i = 1; i <= 12; i++) {
+    const args = `'town_common', ${inst}, null, '${U(i)}', 0`;
+    const a = (await db.query(`select ${rows('hr_town_bodies_at', args)} as now_, ${rows('zz_bodies_before', args)} as was`)).rows[0];
+    if (JSON.stringify(a.now_) !== JSON.stringify(a.was)) fail('hero ' + i + ' stands elsewhere: ' + JSON.stringify(a).slice(0, 400));
+  }
+  return fails;
+}
+
 /* ── THE MUTANTS: each plants one defect in the migration (the chain replays to it); a rule or its §6 must go red. ── */
 const MUTANTS = [
   ['a hunter keeps its stand', "      perform public.hr_town_release(r.user_id, r.slot);\n      delete from public.town_seen where user_id = r.user_id and slot = r.slot;", '      null;'],
@@ -509,7 +568,14 @@ const HIDE_MUTANTS = [
   ['a hero that hides stays on the screens it was on', VIEW, 'or (t.quiet and exists', 'or (false and exists'],
   ['hiding leaves no mark', 'public.hr_town_body_hid()', 'set hid_at = now()', 'set hid_at = null'],
 ];
-const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]));
+/* ...and in 2221-town-bodies-read.sql's (TS-8) */
+const BODIES = 'public.hr_town_bodies_at(text,integer,timestamp with time zone,uuid,integer)';
+const PLAN_MUTANTS = [
+  ['a released body is not read', BODIES, 't.station_id is null and t.changed_at > p_since', 't.station_id is null and false'],
+  ['every released body is read', BODIES, 't.station_id is null and t.changed_at > p_since', 't.station_id is null'],
+  ['one hero reads as its account', BODIES, 't.user_id = p_user and t.slot = p_slot', 't.user_id = p_user and false'],
+];
+const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]));
 /* every mutant as [name, migration file, from, to] */
 const ALL_MUTANTS = MUTANTS.map(([n, f, t]) => [n, FILE, f, t]).concat(NEXT_MUTANTS.map(([n, p, f, t]) => [n, p.split('/').pop(), f, t]));
 
@@ -549,7 +615,7 @@ async function main() {
     process.exit(fails.length ? 0 : 10);
   }
   if (process.argv.includes('--mutate')) {
-    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db)];
+    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db)];
     if (clean.length) { console.log('  ✗ clean control RED: ' + clean.join('; ')); process.exit(1); }
     console.log('  ✓ clean control green');
     /* the chain up to the migration under test, on disk once, so every mutant's process restores it instead of replaying it */
@@ -569,7 +635,7 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   const { db } = await bootReplay();
-  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db)];
+  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db)];
   for (const f of fails) console.log('  ✗ ' + f);
   if (process.argv.includes('--load')) {
     const { db: ldb } = await bootReplay();
@@ -583,7 +649,7 @@ async function main() {
     console.log('  load: 60 viewers x every 2 s = 30 reads/s needs < 33 ms a read on one backend; measured mean ' + (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1) + ' ms (PGlite WASM, one backend)');
   }
   console.log(fails.length ? 'town-stands: ' + fails.length + ' rule(s) RED'
-    : 'town-stands: closed-browser workers on their stands, never two on one; the viewed hero placed, steered, moved and sent to a counter; a hunt out (gone) and back (the arrival); an empty delta is empty; a job worked at its trade\'s station; the dead back at the Hearth, browser open or closed');
+    : 'town-stands: closed-browser workers on their stands, never two on one; the viewed hero placed, steered, moved and sent to a counter; a hunt out (gone) and back (the arrival); an empty delta is empty; a job worked at its trade\'s station; the dead back at the Hearth, browser open or closed; the read on plans it keeps');
   process.exit(fails.length ? 1 : 0);
 }
 

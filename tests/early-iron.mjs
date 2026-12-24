@@ -637,11 +637,13 @@ async function bestFindRule({ fails, open, shot }) {
 
 /* EI-23 ONE SELECTION ON THE REPORT (owner 2026-12-23: "i am trying to click other items and it's stuck on the apprentice robe top", a Rare already equipped):
    the square pressed last, a Rare's or one under Loot Kept, holds the sheet and the heroes' columns, before and after the Rare is put on; a second press puts it away; the squares stay where they are.
-   The heroes wear an Iron Helm, so the Rare changes four things: on a low window the Item Level gives way, judged by the lines (how far four push the squares is the machine's fonts: run 51560036644) */
-async function pickRule({ fails, open, shot }) {
+   The heroes wear an Iron Helm, so the Rare changes four things: on a low window the Item Level gives way, judged by the lines (how far four push the squares is the machine's fonts: run 51560036644).
+   Played again by casters the hat's Trait does nothing for: four changes with no Item Level among them, and still no square moves */
+async function pickRule(k) { await pickOnce(k, null); await pickOnce(k, 'practice_wand'); }
+async function pickOnce({ fails, open, shot }, wand) {
   const base = homeReport(false, 15120000);
   base.residue.huntSummaries[0].loot = [['bronze_helm', 1], ['rat_tail', 38]];
-  const o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
+  const o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); if (wand) { e.equipment = { weapon: wand, helmet: 'iron_helm' }; e.pieces.pieces[0].traits = []; } e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
   const rare = HS + '.rp-shelf [data-hs-act="rare-show"]', at = (it) => HS + '.rp-loot [data-it="' + it + '"]';
   /* what the report is on: the sheet's name, the squares ringed, whether the heroes compare it, the line under Loot Kept */
   const see = async () => { await o.page.waitForTimeout(350); return o.page.evaluate((w) => {
@@ -650,7 +652,7 @@ async function pickRule({ fails, open, shot }) {
       full: [...document.querySelectorAll(w + '.rr-facts dl')].map((d) => [...d.querySelectorAll('dt')].map((x) => x.textContent)).filter((l) => l.length > 3 && l.includes('Item Level')).map((l) => l.join(', '))[0] || '', at: Math.round(document.querySelector(w + '.rp-loot [data-it]').getBoundingClientRect().top) };
   }, HS); };
   let stood = null;
-  const want = async (when, v) => { const got = await see(); if (stood === null) stood = got.at; if (got.at !== stood) fails.push('EI-23 ' + when + ' the squares moved ' + (got.at - stood) + ' px');
+  const want = async (what, v) => { const got = await see(), when = (wand ? 'a caster, ' : '') + what; if (stood === null) stood = got.at; if (got.at !== stood) fails.push('EI-23 ' + when + ' the squares moved ' + (got.at - stood) + ' px');
     if (got.full) fails.push('EI-23 ' + when + ' a low window lists four changes, the Item Level among them: ' + got.full);
     for (const [k, x] of Object.entries(v)) if (typeof x === 'function' ? !x(got[k]) : got[k] !== x) { fails.push('EI-23 ' + when + ' the report shows ' + JSON.stringify(got)); return; } };
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, rare, 8000))) fails.push('EI-23 CONTROL: the report has no Rare');
@@ -658,6 +660,7 @@ async function pickRule({ fails, open, shot }) {
     const RARE_ON = { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat', weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
     if ((await see()).sheet !== 'Apprentice Hat') await o.page.click(rare);
     await want('with the Rare picked', RARE_ON);
+    if (wand) { const n = await o.page.$$eval(HS + '.rr-facts dl', (l) => Math.max(...l.map((d) => d.children.length))); if (n !== 4) fails.push('EI-23 CONTROL: a caster reads ' + n + ' changes, want 4'); }
     await o.page.click(at('bronze_helm'));
     await want('with a helm pressed after it', HELM);
     await shot(o.page, 'early-pick-gear');
@@ -1118,6 +1121,7 @@ const MUTANTS = [
   ['EI-21 a hero that cannot shoot is told in the old steps', 'src/shell/hunt-go.js', "return typeof document !== 'undefined' && uiIron(document) ? {", 'return false ? {'],
   ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
   ['EI-23 four changes under a hero make the report taller', 'src/shell/windows/report-stage.js', 'if (row && row.levels && all.length >', 'if (false && all.length >'],
+  ['EI-23 a fourth change sits no closer on a short window', 'src/styles/report.css', '{ margin-top: 0; line-height: 1; }', '{ }'],
   ['EI-23 a Rare keeps the sheet whatever is pressed', 'src/shell/windows/report-find.js', "st.side = again ? 'none' : 'loot';", 'st.side = null;'],
   ['EI-23 two squares are ringed', 'src/shell/windows/report-side.js', "on = side === 'loot' && r.it === st.loot", 'on = r.it === st.loot'],
   ['EI-23 a second press keeps the find', 'src/shell/windows/report-find.js', "again = st.side === 'loot' && st.loot === item", 'again = false'],

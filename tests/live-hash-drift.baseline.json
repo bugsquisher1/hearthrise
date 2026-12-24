@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-24",
- "replay_ms": 8113,
+ "replay_ms": 4177,
  "counts": {
-  "tracked_names": 1584,
-  "entries": 1367
+  "tracked_names": 1585,
+  "entries": 1368
  },
  "functions": [
   {
@@ -1739,7 +1739,8 @@
    "touched_by": [
     "1322-account-privacy.sql",
     "2026-10-21-closed-mode.sql",
-    "2027-03-13-gm-tools.sql"
+    "2027-03-13-gm-tools.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "044d90b8ad21589828dec7e38a7056f7",
@@ -1748,11 +1749,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "044d90b8ad21589828dec7e38a7056f7",
-    "norm_len": 754,
+    "md5": "d559db7937842a134ba43efdd2f49b0f",
+    "norm_len": 957,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_apply(p_user uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_delta jsonb)",
@@ -6194,7 +6196,8 @@
     "restate"
    ],
    "touched_by": [
-    "1051-company-start.sql"
+    "1051-company-start.sql",
+    "2161-friend-seat-kept.sql"
    ],
    "live": {
     "md5": "c911b9edf8a77771ae10a611d4249a0c",
@@ -6203,11 +6206,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c911b9edf8a77771ae10a611d4249a0c",
-    "norm_len": 1744,
+    "md5": "0aa7db0a01b87264ce6bf509ef6434a9",
+    "norm_len": 2233,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2161-friend-seat-kept.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2161-friend-seat-kept.sql."
   },
   {
    "sig": "hr_company_view(p_user uuid, p_slot integer)",
@@ -9301,10 +9305,12 @@
    "sig": "hr_friend_answer(p_target text, p_accept boolean)",
    "name": "hr_friend_answer",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "2026-10-25-social.sql"
+    "2026-10-25-social.sql",
+    "2160-friend-request-kept.sql"
    ],
    "live": {
     "md5": "f1792d70cb6240b6390e58f4ba620944",
@@ -9313,11 +9319,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f1792d70cb6240b6390e58f4ba620944",
-    "norm_len": 1545,
+    "md5": "796f872f10687f88a152441927e6f57d",
+    "norm_len": 1691,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2160-friend-request-kept.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2160-friend-request-kept.sql."
   },
   {
    "sig": "hr_friend_heroes(p_target text)",
@@ -11033,7 +11040,8 @@
     "restate"
    ],
    "touched_by": [
-    "1043-hearthrise.sql"
+    "1043-hearthrise.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "5c8f080ab90fd4b6b86f8db34d2be297",
@@ -11042,11 +11050,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5c8f080ab90fd4b6b86f8db34d2be297",
-    "norm_len": 612,
+    "md5": "b923e78c7446441d6f008ae94d2db089",
+    "norm_len": 816,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_hearth_fire_view(p_user uuid, p_slot integer)",
@@ -11196,7 +11205,8 @@
     "restate"
    ],
    "touched_by": [
-    "1043-hearthrise.sql"
+    "1043-hearthrise.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "aff24d21c149dbcd3ec12d3a1978ccc5",
@@ -11205,11 +11215,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "aff24d21c149dbcd3ec12d3a1978ccc5",
-    "norm_len": 526,
+    "md5": "3f49d3e900c3da5c4a6f0592766d404b",
+    "norm_len": 693,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_hearthrise_pm(p_event text, p_starts timestamp with time zone)",
@@ -11242,7 +11253,8 @@
     "restate"
    ],
    "touched_by": [
-    "1043-hearthrise.sql"
+    "1043-hearthrise.sql",
+    "2163-hearth-fire-late-saves.sql"
    ],
    "live": {
     "md5": "e4ee00517bcc82260c2e604488f59f72",
@@ -11251,11 +11263,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e4ee00517bcc82260c2e604488f59f72",
-    "norm_len": 1019,
+    "md5": "0be5c5720a69a284c99f083c6083be22",
+    "norm_len": 1185,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2163-hearth-fire-late-saves.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2163-hearth-fire-late-saves.sql."
   },
   {
    "sig": "hr_hero_chance(p_ch double precision, p_n integer, p_luck integer)",
@@ -14381,7 +14394,8 @@
    ],
    "touched_by": [
     "1181-prep-bar-one-rule.sql",
-    "1933-weapon-abilities-bar.sql"
+    "1933-weapon-abilities-bar.sql",
+    "2000-bar-counts-fit.sql"
    ],
    "live": {
     "md5": "3fb23b44a1b2a092180d9257ed6cda3f",
@@ -14390,11 +14404,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3fb23b44a1b2a092180d9257ed6cda3f",
-    "norm_len": 5748,
+    "md5": "2e09fcb8a8a496d67ae977c4628d6310",
+    "norm_len": 6646,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2000-bar-counts-fit.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2000-bar-counts-fit.sql."
   },
   {
    "sig": "hr_hunt_point(p_user uuid, p_slot integer, p_hunt text)",
@@ -15314,6 +15329,7 @@
     "1480-stamina-keep-out.sql",
     "1709-training-limits.sql",
     "1913-party-fall-together.sql",
+    "1997-runes-out-renamed.sql",
     "2026-10-21-hunt-sessions.sql",
     "2026-10-22-hunt-sessions-settle.sql",
     "2026-10-23-hunt-supply-ledger.sql",
@@ -15339,11 +15355,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "76987201da846704a5ce6ca635aa4ee0",
-    "norm_len": 28958,
+    "md5": "99e72518af2812b15ef5e33897b5e001",
+    "norm_len": 29317,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 1997-runes-out-renamed.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1997-runes-out-renamed.sql."
   },
   {
    "sig": "hr_hunt_setup_hold()",
@@ -19423,7 +19440,8 @@
     "restate"
    ],
    "touched_by": [
-    "2026-10-11-name-moderation.sql"
+    "2026-10-11-name-moderation.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "064de327049897f43117867be2caa55a",
@@ -19432,11 +19450,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "064de327049897f43117867be2caa55a",
-    "norm_len": 941,
+    "md5": "a14b9436b1cd4e45038a9bb34e8379a6",
+    "norm_len": 1145,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_name_guard()",
@@ -21234,7 +21253,8 @@
     "1051-company-start.sql",
     "1238-party-join-with.sql",
     "1707-party-closed-while-waiting.sql",
-    "2026-10-28-party-flow.sql"
+    "2026-10-28-party-flow.sql",
+    "2161-friend-seat-kept.sql"
    ],
    "live": {
     "md5": "b3a7409344739f54cbf09623ca5aba81",
@@ -21243,11 +21263,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b3a7409344739f54cbf09623ca5aba81",
-    "norm_len": 4054,
+    "md5": "380182f6e860c2a1787585d9253b62b5",
+    "norm_len": 4402,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2161-friend-seat-kept.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2161-friend-seat-kept.sql."
   },
   {
    "sig": "hr_party_seat_ready(p_party uuid, p_user uuid, p_slot integer, p_hunt text, p_leader uuid, p_joined timestamp with time zone)",
@@ -25578,10 +25599,12 @@
    "sig": "hr_talent_build_use(p_slot integer, p_id integer, p_price bigint, p_idem uuid)",
    "name": "hr_talent_build_use",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1946-talent-roads.sql"
+    "1946-talent-roads.sql",
+    "1998-saved-builds-once.sql"
    ],
    "live": {
     "md5": "71fad1756bc99c1063a1e56f824ec52b",
@@ -25590,11 +25613,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "71fad1756bc99c1063a1e56f824ec52b",
-    "norm_len": 6731,
+    "md5": "288efa0a982c336962c10e87df0b3664",
+    "norm_len": 7518,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 1998-saved-builds-once.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1998-saved-builds-once.sql."
   },
   {
    "sig": "hr_talent_builds(p_slot integer)",
@@ -25793,6 +25817,24 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_talent_hp_bp(p_user uuid, p_slot integer, p_level integer)",
+   "name": "hr_talent_hp_bp",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2260-town-health-talents.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "895c1968c61490baedd6a0dcad29f6c9",
+    "norm_len": 2717,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2260-town-health-talents.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2260-town-health-talents.sql."
   },
   {
    "sig": "hr_talent_keep(p_user uuid, p_slot integer, p_s jsonb, p_weapon text, p_name text, p_except integer, p_write boolean)",
@@ -28639,7 +28681,8 @@
    "touched_by": [
     "1183-presence-batch.sql",
     "1358-job-walk.sql",
-    "2027-01-28-town-stands.sql"
+    "2027-01-28-town-stands.sql",
+    "2221-town-bodies-read.sql"
    ],
    "live": {
     "md5": "bf64f7d1eb9da0e9260e2ddb6174ce0c",
@@ -28648,11 +28691,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "bf64f7d1eb9da0e9260e2ddb6174ce0c",
-    "norm_len": 2857,
+    "md5": "a0ce7eb6ec6af50b81568977331864e2",
+    "norm_len": 3277,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2221-town-bodies-read.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2221-town-bodies-read.sql."
   },
   {
    "sig": "hr_town_body_hid()",
@@ -28709,7 +28753,8 @@
     "restate"
    ],
    "touched_by": [
-    "1358-job-walk.sql"
+    "1358-job-walk.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "544ee65f798e590638bc6038bbaad4fe",
@@ -28718,11 +28763,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "544ee65f798e590638bc6038bbaad4fe",
-    "norm_len": 582,
+    "md5": "d8e41c4902edab5e6ff9b95ade75c7fd",
+    "norm_len": 749,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_errand()",
@@ -28758,7 +28804,8 @@
    "touched_by": [
     "1014-works-goal-sized.sql",
     "2027-02-27-gold-sinks-seams.sql",
-    "2027-03-04-town-works.sql"
+    "2027-03-04-town-works.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "0d5db7b76cff5d464f4c77d0044b2269",
@@ -28767,11 +28814,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0d5db7b76cff5d464f4c77d0044b2269",
-    "norm_len": 600,
+    "md5": "21228f76e697137f26005634270eb25e",
+    "norm_len": 804,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_go(p_slot integer, p_station text)",
@@ -28806,7 +28854,8 @@
    "touched_by": [
     "1183-presence-batch.sql",
     "1358-job-walk.sql",
-    "2027-01-28-town-stands.sql"
+    "2027-01-28-town-stands.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "5b8e868a76b4a142f9bb52a51f64f7b6",
@@ -28815,11 +28864,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5b8e868a76b4a142f9bb52a51f64f7b6",
-    "norm_len": 1139,
+    "md5": "64caad9c23fa64642097125cea4ffe76",
+    "norm_len": 1306,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_here(p_slots integer[], p_map text, p_away boolean)",
@@ -28878,7 +28928,8 @@
    "touched_by": [
     "1183-presence-batch.sql",
     "1358-job-walk.sql",
-    "2027-01-28-town-stands.sql"
+    "2027-01-28-town-stands.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "0eba50d393481d3e7b6ae9c32c4f8b9a",
@@ -28887,11 +28938,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0eba50d393481d3e7b6ae9c32c4f8b9a",
-    "norm_len": 879,
+    "md5": "b542818af1f950b98b2f7caab3227214",
+    "norm_len": 1083,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_live_of(p_kind text, p_seen timestamp with time zone, p_hunting boolean)",
@@ -28900,7 +28952,8 @@
     "restate"
    ],
    "touched_by": [
-    "2027-01-28-town-stands.sql"
+    "2027-01-28-town-stands.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "171e3e7060e704d78fd4ab94207e7095",
@@ -28909,11 +28962,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "171e3e7060e704d78fd4ab94207e7095",
-    "norm_len": 354,
+    "md5": "e1983d8b35bf2e8b29865ff9a8c6abff",
+    "norm_len": 558,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_lock(p_map text)",
@@ -28995,7 +29049,8 @@
     "restate"
    ],
    "touched_by": [
-    "2027-01-28-town-stands.sql"
+    "2027-01-28-town-stands.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "9e3ffb52a478e6e37fded5fdffbafdbc",
@@ -29004,11 +29059,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9e3ffb52a478e6e37fded5fdffbafdbc",
-    "norm_len": 689,
+    "md5": "9f6b9dc318ebb7e1c1e5892a5f77a2c3",
+    "norm_len": 893,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_merge_party(p_user uuid, p_map text)",
@@ -29416,12 +29472,14 @@
    "sig": "hr_town_shows_of(p_map text)",
    "name": "hr_town_shows_of",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "2027-02-27-gold-sinks-seams.sql",
-    "2027-02-27-town-shows.sql"
+    "2027-02-27-town-shows.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "4c45955b31af7216c5072ba92d57bb14",
@@ -29430,11 +29488,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4c45955b31af7216c5072ba92d57bb14",
-    "norm_len": 780,
+    "md5": "b69ba88e2bfa80f2dfd73e20084252e9",
+    "norm_len": 984,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_sink_price(p_user uuid, p_sink text, p_bought integer)",
@@ -29528,7 +29587,8 @@
     "2027-01-30-havora-yards.generated.sql",
     "2027-01-31-town-stations.generated.sql",
     "2027-02-09-town-stations.generated.sql",
-    "2027-02-23-town-stations.generated.sql"
+    "2027-02-23-town-stations.generated.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "1768152bb5d23488014488973f677f6d",
@@ -29537,11 +29597,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1768152bb5d23488014488973f677f6d",
-    "norm_len": 744,
+    "md5": "5c65282d139ed816d8e7612600084d17",
+    "norm_len": 948,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_view(p_slot integer, p_map text, p_cx integer, p_cy integer, p_cursor bigint, p_pcx integer, p_pcy integer)",
@@ -29648,12 +29709,14 @@
    "sig": "hr_town_work_kind(p_kind text)",
    "name": "hr_town_work_kind",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1358-job-walk.sql",
-    "2027-01-28-town-stands.sql"
+    "2027-01-28-town-stands.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "da076a9923cc58f73d01f0c71517771f",
@@ -29662,11 +29725,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "da076a9923cc58f73d01f0c71517771f",
-    "norm_len": 248,
+    "md5": "43717964e1d040f3daf40b333bb2b33a",
+    "norm_len": 452,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_works_fault(p_min bigint, p_per_day bigint, p_left bigint, p_given bigint, p_amount bigint)",
@@ -29745,7 +29809,8 @@
     "restate"
    ],
    "touched_by": [
-    "1014-works-goal-sized.sql"
+    "1014-works-goal-sized.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "0659a7f30173044f0d6248f99910798a",
@@ -29754,11 +29819,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "0659a7f30173044f0d6248f99910798a",
-    "norm_len": 706,
+    "md5": "13623b13518f9690a12a03633395f6ec",
+    "norm_len": 910,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_works_lead(p_user uuid, p_by bigint[])",
@@ -29858,7 +29924,8 @@
     "restate"
    ],
    "touched_by": [
-    "2027-03-04-town-works.sql"
+    "2027-03-04-town-works.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "9e6ae7644447e8c9bd8a1a0500e458ea",
@@ -29867,11 +29934,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9e6ae7644447e8c9bd8a1a0500e458ea",
-    "norm_len": 281,
+    "md5": "a0f139f731c502e57f697d7ac7354142",
+    "norm_len": 485,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_works_stages(p_at bigint[], p_goal bigint)",
@@ -29881,7 +29949,8 @@
     "restate"
    ],
    "touched_by": [
-    "1014-works-goal-sized.sql"
+    "1014-works-goal-sized.sql",
+    "2220-town-plan-cache.generated.sql"
    ],
    "live": {
     "md5": "f0037e423e4c7bc4d51cad48e104682d",
@@ -29890,11 +29959,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f0037e423e4c7bc4d51cad48e104682d",
-    "norm_len": 537,
+    "md5": "5a567024a910ede42efc6b14bedcb970",
+    "norm_len": 741,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
   },
   {
    "sig": "hr_town_works_view(p_slot integer)",
@@ -32193,7 +32263,8 @@
     "1155-retire-old-flame-regen.sql",
     "2026-10-27-core-bodies.sql",
     "2027-01-31-inner-flame.sql",
-    "2027-02-10-settle-plan-cache.generated.sql"
+    "2027-02-10-settle-plan-cache.generated.sql",
+    "2260-town-health-talents.sql"
    ],
    "live": {
     "md5": "40861c40a98157210a89ebe00a61e8b5",
@@ -32202,11 +32273,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "40861c40a98157210a89ebe00a61e8b5",
-    "norm_len": 1028,
+    "md5": "712e11b1fb5de7624823a66026626b69",
+    "norm_len": 1412,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.45 release by 2260-town-health-talents.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2260-town-health-talents.sql."
   },
   {
    "sig": "hr_wage(p_step integer)",

@@ -149,6 +149,7 @@ async function asking(ctx, el, run) {
 const said = (st, r, done, cs) => { st.said = r && r.ok ? done : refusalText(r || { error: 'network' }, cs); };
 
 async function readHero(ctx, st, target, slot) {
+  st.confirm = null;   // a confirm waits on the hero it names: looking at any hero ends it
   const r = await gmHero(ctx.account, target, slot);
   if (r.ok) st.hero = r.hero; else { st.hero = null; said(st, r, '', ctx.character); }
   return r;
@@ -163,10 +164,10 @@ async function reread(ctx, st, h) {
 }
 
 const CONFIRMS = Object.freeze({
-  'gm-stop': (h, m) => ({ ask: t('panes.stop_rewards_kept', { name: h.name }), yes: t('panes.stop', { name: h.name }), verb: 'stop', m }),
-  'gm-mute': (h, m) => ({ ask: t('panes.mute_s_account_for_chat_and_whispers', { name: h.name, m: m[1] }), yes: t('panes.mute_2', { name: h.name }), verb: 'mute', m }),
-  'gm-ban': (h, m) => ({ ask: t('panes.ban_s_account_and_sign_out_its_heroes', { name: h.name }), yes: t('panes.ban_2', { name: h.name }), verb: 'ban', m }),
-  'gm-rename': (h, m) => ({ ask: t('moderation.rename_ask', { name: h.name }), yes: t('moderation.rename_yes', { name: h.name }), verb: 'rename', m }),
+  'gm-stop': (h, m) => ({ ask: t('panes.stop_rewards_kept', { name: h.name }), yes: t('panes.stop', { name: h.name }), verb: 'stop', m, hero: h }),
+  'gm-mute': (h, m) => ({ ask: t('panes.mute_s_account_for_chat_and_whispers', { name: h.name, m: m[1] }), yes: t('panes.mute_2', { name: h.name }), verb: 'mute', m, hero: h }),
+  'gm-ban': (h, m) => ({ ask: t('panes.ban_s_account_and_sign_out_its_heroes', { name: h.name }), yes: t('panes.ban_2', { name: h.name }), verb: 'ban', m, hero: h }),
+  'gm-rename': (h, m) => ({ ask: t('moderation.rename_ask', { name: h.name }), yes: t('moderation.rename_yes', { name: h.name }), verb: 'rename', m, hero: h }),
 });
 
 /* The list again, and the picked report as the server has it now. */
@@ -178,7 +179,7 @@ async function readReports(ctx, st, all) {
 }
 
 async function runConfirmed(ctx, el, root, c, st) {
-  const h = st.hero, cs = ctx.character, why = root.querySelector('.gm-why').value;
+  const h = c.hero, cs = ctx.character, why = root.querySelector('.gm-why').value;
   st.confirm = null;
   if (c.verb === 'stop') {
     const r = await gmStop(cs, h.id, h.slot, why);

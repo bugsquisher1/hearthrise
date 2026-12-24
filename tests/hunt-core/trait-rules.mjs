@@ -154,8 +154,11 @@ const cases = {
     if (!key || key.length !== 1 || key[0].id !== 'full_wick') return 'the key rule kept ' + JSON.stringify(key) + ', not the larger';
     const plain = W([{ id: 'early_start', rank: 2 }, { id: 'first_blast', rank: 3 }]);
     if (!plain || plain.length !== 1 || plain[0].id !== 'first_blast') return 'the key rule kept ' + JSON.stringify(plain) + ', not the higher rank';
-    const tie = W([{ id: 'captains_due', rank: 3 }, { id: 'raised_colors', rank: 3 }]);
-    if (!tie || tie.length !== 1 || tie[0].id !== 'raised_colors') return 'a tie of one key kept ' + JSON.stringify(tie) + ', not the party-wide one';
+    /* a hero's own Trait and its party-wide one of a key are both kept, whatever their ranks: its allies still get the second */
+    for (const rank of [1, 2, 3]) {
+      const both = W([{ id: 'stand_between', rank }, { id: 'banded_oath', rank: 1 }]);
+      if (!both || both.map((x) => x.id).join() !== 'banded_oath,stand_between') return 'an own Trait at rank ' + rank + ' beside a party-wide one of its key kept ' + JSON.stringify(both);
+    }
     const lower = W([{ id: 'first_blast', rank: 2 }, { id: 'scatter_the_pack', rank: 2 }]);
     if (!lower || lower[0].id !== 'scatter_the_pack') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
     /* ring Traits: two rings, two a piece = 4; a fifth is past the pieces */
@@ -537,7 +540,8 @@ const VIEW_TREES = readdirSync(join(ROOT, 'src')).filter((d) => !['core', 'data'
 const mutants = [
   { name: 'synergy Traits fill the ordinary limit', case: 'families', edits: [[TR, 'raises, steps: n, slice: traitSizeOf(t).slice })', "raises, steps: n, slice: 'gear' })"]] },
   { name: 'one key counts in both limits', case: 'families', edits: [[TR, 'if (was >= 0 && rows[was].steps >= e.steps) return;', ''], [TR, 'if (was >= 0) rows.splice(was, 1);', '']] },
-  { name: 'the key rule keeps the first, not the larger', case: 'worn-list', edits: [[TR, '    if (!was || better(w, was)) byKey.set(t.key, w);', '    if (!was) byKey.set(t.key, w);']] },
+  { name: 'the key rule keeps the first, not the larger', case: 'worn-list', edits: [[TR, '    if (!was || better(w, was)) byKey.set(k, w);', '    if (!was) byKey.set(k, w);']] },
+  { name: 'an own Trait drops the party-wide one of its key', case: 'worn-list', edits: [[TR, "t.key + (isParty(id) ? ' party' : '')", 't.key']] },
   { name: 'a slot holds any number of Traits', case: 'worn-list', edits: [[TR, '    if (n >= roomOf(t.slot)) continue;\n', '']] },
   { name: 'heroSetup drops the worn list', case: 'worn-list', edits: [['src/core/hunt-spawn.js', '    ...(worn ? { wornTraits: worn } : {}),\n', '']] },
   { name: 'the pipeline never reads an offense Trait', case: 'every-trait', edits: [['src/core/hunt/amount.js', "withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)", "heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source))"]] },

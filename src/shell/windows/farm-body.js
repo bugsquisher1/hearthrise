@@ -51,7 +51,7 @@ import { rows, text, cls, attr, prop, style, element } from '../../render/paint.
 import { whole, gold, hoursWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
-import { runIntent, refusalText, paysFirst, payWord } from '../intent-words.js';
+import { runIntent, answerAges, refusalText, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 import { t, hasText } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
@@ -314,7 +314,8 @@ function harvestLine(r) {
 
 function run(sc, repaint, send, busy, done) {
   return runIntent(sc, repaint, async () => { const r = await send(); if (!r.ok) r.error = r.error || 'refused'; return r; }, busy, done)
-    .then((r) => { if (!r.ok) { sc.msg = farmWords(r); repaint(); } return r; });
+    /* its own words replace the general line runIntent put up, so they start their own clock (intent-words.js answerAges) */
+    .then((r) => { if (!r.ok) { sc.msg = farmWords(r); repaint(); answerAges(sc, repaint); } return r; });
 }
 
 /* "Plant N empty plots": ONE hr_farm_plant per plot of `order`, in order; the first refusal ends it and is handed back

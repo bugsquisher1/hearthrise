@@ -554,6 +554,7 @@ const WRITERS = [
                    died at 16:48. The engine now places the bar again at each boundary's Level (hunt-spawn.js heroAtLevel).
      sewer-2       a pair with spells, cooldowns and a heal: the world string's carry.
      glade-1-kite  a lone ranger buying store arrows by the sheaf: the session's carry.
+     warrens-1-poor  a lone mage on 200 gold: the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
    The mutants below drop one carried thing each and must break a cut (`cut: true`). */
 const XPM = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const CUTS = Object.freeze([10000, 60000, 600000, 0]);
@@ -562,17 +563,18 @@ const CUT_SCENARIOS = Object.freeze({
     equipment: { weapon: 'iron_warhammer', body: 'iron_platebody', helmet: 'iron_helm' }, start: () => ({ levelXp: XPM.charXpForLevel(15) - 50 }) },
   'sewer-2': { hunt: 'millrace_sewer', L: 20, roles: ['melee_dps', 'healer'], spanMs: 1200000 },
   'glade-1-kite': { hunt: 'mosslight_glade', L: 26, roles: ['ranger'], fullSet: true, spanMs: 1200000 },
+  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 26, roles: ['mage'], spanMs: 1200000, gold: 200, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
 });
 const canonical = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 /** One scenario at one cut (0 = one window): what the cut played. */
 function cutRun(P, sc, windowMs) {
   const events = [];
   const r = P.run(sc.hunt, sc.L, sc.roles, { spanMs: sc.spanMs, windowMs: windowMs || sc.spanMs, secret: SEED, dropEnded: true, xpFrac: true,
-    ...(sc.fullSet ? { fullSet: true } : {}), ...(sc.bar ? { bar: sc.bar } : {}), ...(sc.equipment ? { equipment: sc.equipment } : {}), ...(sc.start ? { start: sc.start } : {}),
+    ...(sc.fullSet ? { fullSet: true } : {}), ...(sc.bar ? { bar: sc.bar } : {}), ...(sc.equipment ? { equipment: sc.equipment } : {}), ...(sc.start ? { start: sc.start } : {}), ...(sc.gold ? { gold: sc.gold, plan: sc.plan } : {}),
     onWindow: (out) => { for (const e of out.events || []) events.push(e); } });
   return { kills: r.totals.kills, events: h12(JSON.stringify(events)), world: h12(String(r.world)),
     value: h12(canonical([r.totals, r.items, r.heroItems, r.heroXp, r.heroRares, r.rareRolls, r.killsBy, r.members, r.playedMs])),
-    said: 'kills ' + r.totals.kills + ', deaths ' + r.totals.falls + ', store ' + r.totals.store + ', buys ' + canonical(r.totals.buys) };
+    said: 'kills ' + r.totals.kills + ', deaths ' + r.totals.falls + ', store ' + r.totals.store + ', buys ' + canonical(r.totals.buys) + ', ended ' + r.totals.ended.join() };
 }
 /** Null when every cut of every named scenario plays the one hunt, else the first that does not. */
 function cutsDiffer(P, names) {
@@ -580,6 +582,7 @@ function cutsDiffer(P, names) {
     const sc = CUT_SCENARIOS[name];
     const one = cutRun(P, sc, 0);
     if (!(one.kills > 0)) return 'window-cut: ' + name + ' killed nothing in one window (a scenario that plays nothing proves nothing)';
+    if (sc.ends && !one.said.endsWith(' ' + sc.ends)) return 'window-cut: ' + name + ' no longer ends ' + sc.ends + ' in one window (' + one.said + ')';
     for (const ms of CUTS.filter((c) => c > 0)) {
       const got = cutRun(P, sc, ms);
       for (const k of ['events', 'world', 'value']) {

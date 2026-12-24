@@ -171,13 +171,13 @@ async function pure(base) {
     ok('MPC-3', poor.why === 'Listing fee: 300 gp', 'a fee the purse cannot pay does not stop the press: ' + JSON.stringify(poor));
     ok('MPC-3', sheet(30000, { purse: null }).why === '', 'an unread purse stops the press');
     const under = sheet(18886);
-    const even = M.evenAskOf(rules, 18886);
+    const even = M.evenListAsk(rules, 1, 18886);
     ok('MPC-3', under.why === '' && under.under === 'Below the Shop price of ' + even.toLocaleString('en-US') + '.', 'a sale netting less than the store does not warn with the matching ask: ' + JSON.stringify(under));
     ok('MPC-3', good.under === '', 'a sale netting more than the store warns');
     ok('MPC-3', P.pieceSheet({ rules, piece: Object.assign({}, piece, { sell: null }), ask: 30000, ceiling: null, purse: 200000 }).why !== '', 'a piece the store prices at nothing may be listed');
     const chips = P.pieceChips(rules, piece, 31000);
     ok('MPC-3', same(chips.map((c) => [c.chip, c.ask]), [['match', even], ['last', 31000]]), 'the chips are not the store-matching ask and the own last price: ' + JSON.stringify(chips));
-    ok('MPC-3', M.netEachOf(rules, even) >= 18886 && M.netEachOf(rules, even - 1) < 18886, 'the matching chip is not the least ask that nets the store\'s price: ' + even);
+    ok('MPC-3', [even, even - 1].map((a) => M.netEachOf(rules, a) - M.feeOf(rules, 1, a) >= 18886).join() === 'true,false', 'the matching chip is not the least ask that nets the store\'s price after the cut and the fee: ' + even);
     ok('MPC-3', same(P.pieceChips(rules, piece, null).map((c) => c.chip), ['match']), 'a chip shows with no own last price');
     const others = [{ mine: false, ask: 25000, piece: { slot: 'helmet', rarity: 'rare' } }, { mine: true, ask: 20000, piece: { slot: 'helmet', rarity: 'rare' } },
       { mine: false, ask: 19000, piece: { slot: 'helmet', rarity: 'very_rare' } }, { mine: false, ask: 18000, piece: { slot: 'boots', rarity: 'rare' } }];
@@ -282,7 +282,7 @@ const MUTANTS = [
   ['MPC-3 the sheet forgets the floor', 'src/shell/market-pieces.js', "    : ask < floor ? t('shop.piece_min', { floor: whole(floor) })\n", ''],
   ['MPC-3 the sheet nets the ask', 'src/shell/market-pieces.js', "t('shop.terms_net', { net: whole(netEachOf(rules, ask)) })", "t('shop.terms_net', { net: whole(ask) })"],
   ['MPC-3 a short purse may list', 'src/shell/market-pieces.js', 'purse !== null && purse !== undefined && purse < fee ?', 'false ?'],
-  ['MPC-3 the match chip is the store\'s own price', 'src/shell/market-pieces.js', '{ const a = fee ? evenListAsk(rules, 1, piece.sell) : evenAskOf(rules, piece.sell);', '{ const a = piece.sell;'],
+  ['MPC-3 the match chip is the store\'s own price', 'src/shell/market-pieces.js', '{ const a = evenListAsk(rules, 1, piece.sell);', '{ const a = piece.sell;'],
   ['MPC-3 the cheapest other reads one\'s own', 'src/shell/market-pieces.js', '(rows || []).filter((r) => !r.mine && r.piece.slot', '(rows || []).filter((r) => r.piece.slot'],
   ['MPC-3 the worn are not counted', 'src/shell/windows/market/sell-pieces.js', 'const worn = sec.pieces.filter((p) => p.worn).length,', 'const worn = 0,'],
   ['MPC-4 a short purse leaves Buy on', 'src/shell/windows/market/rares.js', 'off: !!short, why: short };', 'off: false, why: short };'],

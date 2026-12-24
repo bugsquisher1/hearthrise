@@ -9,11 +9,12 @@
 // its locks: nothing here is spendable, and a listing's price is the locked row's.
 //
 //   rulesOf(raw) · summaryOf(raw) · asksOf(raw) · listingOf(raw)
-//   feeOf / netEachOf / netLotOf / evenAskOf   the listing fee, what a sale pays, the ask that matches the shop
+//   feeOf / netEachOf / netLotOf / evenListAsk / shopMatch   the listing fee, what a sale pays, the ask that matches the shop
 //   planBuy(asks, want)   cheapest first across other accounts' listings, never own ones
 //   mostAffordable(asks, gold)   how many the purse covers, cheapest first
 //   searchIds(query, n)   the catalogue rows a search covers, listed or not
 //   browseRows(rows, o)   one category, one sort (the Inventory's kinds)
+//   twinKeys(keyOf)       a list's keys, two equal trades told apart
 //   priceSample(page)     the sales behind a price: how much a number can be trusted
 //   rowWords · noneWords · ageWords · sellRowWords · listingWords · historyWords   the plain-English lines
 // ════════════════════════════════════════════════════════════════════════
@@ -67,6 +68,15 @@ export function listingOf(raw) {
     for: typeof raw.for === 'string' && raw.for ? raw.for : null };
 }
 
+/**
+ * A list key that tells twins apart: one press can fill two equal lots at one instant (hr_market_want_place), and rows() draws a repeated key once.
+ * The first keeps `keyOf`, the next gets ':1' and so on. One call a paint. Counted per key, not by place in the list, so a new trade re-keys nothing else.
+ */
+export function twinKeys(keyOf) {
+  const seen = new Map();
+  return (x) => { const k = keyOf(x), n = seen.get(k) || 0; seen.set(k, n + 1); return n ? k + ':' + n : k; };
+}
+
 /** The listing fee for `qty` at `ask`: the server's percent of the whole ask, rounded up, never under its minimum. */
 export function feeOf(rules, qty, ask) {
   return Math.max(rules.feeMin, Math.ceil(qty * ask * rules.feeBp / 10000));
@@ -84,23 +94,22 @@ export function netLotOf(rules, qty, ask) {
   return total - Math.ceil(total * rules.cutBp / 10000);
 }
 
-/** The lowest ask that pays at least the shop's `bid` after the cut, the same test as the sheet's warning. */
-export function evenAskOf(rules, bid) {
-  if (rules.cutBp >= 10000) return Math.max(1, bid);
-  /* Starts just under the exact answer, so a big bid costs a paint a step or two, never a count from the bid. */
-  let ask = Math.max(1, Math.floor(bid * 10000 / (10000 - rules.cutBp)) - 1);
-  while (netEachOf(rules, ask) < bid) ask++;
-  return ask;
-}
-
 /** The cheapest ask at which listing `qty` leaves the seller at least what the store pays for them (`each`), the cut and the listing fee both
- *  paid: the new Sell sheet's Net Proceeds counts the fee, so its Match Shop does too (town review T77: 6,957 gp against the Shop's 7,031). */
+ *  paid (town review T77: a Match Shop that left the fee out paid 6,957 gp against the Shop's 7,031). Starts just under the exact answer. */
 export function evenListAsk(rules, qty, each) {
   const taken = rules.cutBp + rules.feeBp;
   if (taken >= 10000 || !(qty > 0)) return Math.max(1, each);
   let ask = Math.max(1, Math.floor(each * 10000 / (10000 - taken)) - 1);
   while (netLotOf(rules, qty, ask) - feeOf(rules, qty, ask) < qty * each) ask++;
   return ask;
+}
+
+/** What to ask to match the Shop's `each` when listing `qty` at `ask` would leave the seller less than the Shop pays, else null. One Wanted that
+    takes them all pays its own price and no fee (iron-sell.js saleOf); with several the server alone knows how far they reach. */
+export function shopMatch(rules, qty, ask, each, bids) {
+  const met = !!bids && bids.orders === 1 && ask <= bids.bestEach && qty <= bids.qty;
+  const left = met ? netLotOf(rules, qty, bids.bestEach) : netLotOf(rules, qty, ask) - feeOf(rules, qty, ask);
+  return left < qty * each ? evenListAsk(rules, qty, each) : null;
 }
 
 /**

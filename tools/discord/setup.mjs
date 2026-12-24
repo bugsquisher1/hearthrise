@@ -221,11 +221,12 @@ async function apply() {
 
   for (const [key, posts] of Object.entries(POSTS)) {
     if (!ids[key]) continue;
+    // 4: no link previews. 4096: a silent post, since every member gets a notice for each message here.
     const mine = (await get(`/channels/${ids[key]}/messages?limit=100`)).filter((m) => m.author.id === w.me.id && m.type === 0).reverse();
     for (const [i, p] of posts.entries()) {
       const content = p.text.replace(/\{#([\w-]+)\}/g, (_, k) => `<#${ids[k]}>`);
       if (content.length > 2000) stop(`the ${key} post is over 2000 characters`);
-      const body = { content, flags: 4, allowed_mentions: { parse: [] } };
+      const body = { content, flags: 4 | (mine[i] ? 0 : 4096), allowed_mentions: { parse: [] } };
       if (mine[i]) { if (mine[i].content !== content) { await send('PATCH', `/channels/${ids[key]}/messages/${mine[i].id}`, body); console.log(`post ${key} updated`); } } else {
         await send('POST', `/channels/${ids[key]}/messages`, body, p.picture ? [path.join(HERE, 'art', p.picture)] : undefined); console.log(`post ${key}`);
       }

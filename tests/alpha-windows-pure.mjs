@@ -1232,7 +1232,7 @@ async function planRules(base) {
      spends first (a rune spell spends every tier of its family); never gear or loot; none in town, on the way home or once it
      ended. A struck slot whose stock waits in the bag says so and that a press on the slot carries it in. */
   {
-    const { carryRows, carryFor, carryWords } = await imp('src/shell/carry-in.js');
+    const { carryRows, carryFor, carryWords, huntSupplyRows } = await imp('src/shell/carry-in.js');
     const { reasonOf } = await imp('src/shell/action-facts.js');
     const spell = { action: { type: 'ability', id: 'fireball' }, conditions: [], join: 'and', usable: false };
     const bar = [Object.assign(slot('consume', 'cooked_shrimp', 0), { usable: false, why: 'none_left' }), spell];
@@ -1256,6 +1256,11 @@ async function planRules(base) {
       hunt: { session_id: 's-1', hunt_id: 'mill_cellar', ended: false, session: { bag: [] } } });
     if (said(carryFor(ranger, loaded)) !== 'steel_arrows:500/0*' || said(carryRows(ranger)) !== 'steel_arrows:500/0* iron_arrows:9/0')
       fails.push('AW-65 the loaded shot on Steel Arrows offers ' + said(carryFor(ranger, loaded)) + ' of ' + said(carryRows(ranger)));
+    /* OFF MEANS OFF in Hunt Supplies too: Cooked Shrimp's own slot is Off and only the Shop's is On, so the bar eats none of it, with some left in the bag or none */
+    const twoSlots = [slot('consume', 'salted_shrimp', 0), Object.assign(slot('consume', 'cooked_shrimp', 1), { enabled: false })];
+    const spent = [3, 0].map((n) => huntSupplyRows(sess({ hunt_settings: { preset: 0, presets: [], slots: twoSlots, store: STORE }, inventory: n ? { cooked_shrimp: n } : {},
+      hunt: { session_id: 's-1', hunt_id: 'mill_cellar', ended: false, session: { bag: [{ item: 'cooked_shrimp', left: 5, loaded: 5 }] } } })).map((r) => r.id + ':' + r.named).join());
+    if (spent.join(' ') !== 'cooked_shrimp:false cooked_shrimp:false') fails.push('AW-65 Hunt Supplies on an Off slot reads ' + spent.join(' then ') + ' as the bag empties');
     if (carryWords({ max: 40 }) !== 'Carry 40 into this hunt' || carryWords({ max: 100000 }) !== 'Carry 100,000 into this hunt') fails.push('AW-65 the press reads ' + carryWords({ max: 40 }));
     const big = carryRows(hunting(open, { cooked_shrimp: 250000 }));
     if (!big || big[0].max !== 100000 || big[0].have !== 250000) fails.push('AW-65 a stack past one carry offers ' + JSON.stringify(big));

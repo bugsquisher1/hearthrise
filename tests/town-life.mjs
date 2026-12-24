@@ -54,6 +54,9 @@
 //             then; it draws nothing until its art is in; it is never in the map (it blocks no step); it hides no hero at a stand and fades
 //             over your hero behind it; it stands on the Hearth's west side, over the log stack; its candles turn on the beat; a tap
 //             anywhere on it does what the same tap does without it
+//   TL-SNOW   the season's snow (src/world/town-snow.js): it lies in its dates only and never before its art is in; at most one frame a tile, each
+//             one the sheet has; none reaches over water, rock or a floor, and none but loose flakes lies on the Great Hearth's stands; it is
+//             drawn under all other ground art, and a tap on it does what the same tap does without it
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -62,6 +65,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SEASONS } from '../src/data/world/season.js';
 import { createTownSeason } from '../src/world/town-season.js';
+import { layTownSnow, FLAKES } from '../src/world/town-snow.js';
 import { SEE_THROUGH } from '../src/world/core/see-through.js';
 import { isMain } from './_is-main.mjs';
 import { harnessFail, verdict, report, exitOf } from './_mutant-verdict.mjs';
@@ -154,6 +158,30 @@ export function problems(env) {
     let moved = 0;
     for (let y = d.y; y < d.y + d.h; y += 8) for (let x = d.x; x < d.x + d.w; x += 8) if (tap(list, x, y) !== tap(bare, x, y)) moved++;
     if (moved) bad('TL-SEASON', row.id + ' takes ' + moved + ' taps meant for what is under it');
+  }
+
+  /* TL-SNOW */
+  for (const row of env.seasons.filter((q) => q.snow)) {
+    const from = Date.parse(row.from), until = Date.parse(row.until), W = town.w;
+    const lying = (t, landed = true) => { const o = { sprites: book.sprites, landed: () => landed }; return (env.createTownSeason(o).snow || createTownSeason(o).snow)(t); };
+    if (lying(from - 60000).length || lying(until).length) bad('TL-SNOW', 'the snow lies outside its dates');
+    if (lying(from, false).length) bad('TL-SNOW', 'the snow is drawn before its art is in');
+    const flat = lying(from), snow = Array.from({ length: flat.length / 3 }, (_, n) => ({ x: flat[n * 3], y: flat[n * 3 + 1], i: flat[n * 3 + 2] })), cells = book.sprite('season_snow').anims.idle.dirs.s.length;
+    if (snow.length < 1000 || lying(until - 60000).length !== flat.length) { bad('TL-SNOW', 'the snow does not lie through its dates (' + snow.length + ' tiles)'); continue; }
+    if (new Set(snow.map((o) => o.y * W + o.x)).size !== snow.length) bad('TL-SNOW', 'two frames lie on one tile');
+    if (snow.some((o) => !(Number.isInteger(o.i) && o.i >= 0 && o.i < cells))) bad('TL-SNOW', 'a frame the sheet does not have');
+    const wrong = snow.filter((o) => !['grass', 'earth', 'cobble', 'flagstone'].includes(town.ground[o.y * W + o.x]));
+    if (wrong.length) bad('TL-SNOW', wrong.length + ' tiles of snow lie on ' + [...new Set(wrong.map((o) => town.ground[o.y * W + o.x]))].join(', '));
+    const front = STATIONS.find((q) => q.id === 'hearth').stands.filter(([x, y]) => snow.some((o) => o.i < FLAKES && o.x === x && o.y === y));
+    if (front.length) bad('TL-SNOW', 'snow lies before the fire at ' + front.join(' '));
+    const o = snow[snow.length >> 1], view = { ox: (o.x - 12) * T, oy: (o.y - 8) * T, w: 24 * T, h: 16 * T }, draw = (l) => env.composeFrame(town, book, { t: 0, snow: l }, view, tables, T);
+    const list = draw(flat), bare = draw(new Int16Array(0)), n = list.decals.findIndex((d) => d.id !== 'season_snow');
+    if (!list.decals.length || list.decals[0].id !== 'season_snow' || (n >= 0 && list.decals.slice(n).some((d) => d.id === 'season_snow'))) bad('TL-SNOW', 'the snow is not under all other ground art');
+    if (list.decals.some((d) => d.id === 'season_snow' && (d.x !== d.tx * T || d.y !== d.ty * T))) bad('TL-SNOW', 'a frame of snow is drawn off its tile');
+    if (list.sprites.length !== bare.sprites.length || list.shadows.length !== bare.shadows.length) bad('TL-SNOW', 'the snow stands or throws a shadow');
+    let moved = 0;
+    for (let y = view.oy; y < view.oy + view.h; y += 16) for (let x = view.ox; x < view.ox + view.w; x += 16) if (JSON.stringify(env.hitsUnder(list, x, y)) !== JSON.stringify(env.hitsUnder(bare, x, y))) moved++;
+    if (moved) bad('TL-SNOW', 'the snow takes ' + moved + ' taps meant for what is under it');
   }
 
   /* TL-SMOKE */
@@ -711,6 +739,13 @@ function selftest() {
     'the tree never fades': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => s.frame(m, null, t) }; } },
     'the tree\'s candles stand still': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (...a) => s.frame(...a).map((p) => Object.assign({}, p, { anim: undefined })) }; } },
     'the tree takes the taps': { sinkTaps: Object.assign({}, SINK_TAPS, { season_tree: { open: 'window', window: 'tally' } }) },
+    /* TL-SNOW */
+    'the snow never melts': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: s.frame, snow: (t) => s.snow(Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
+    'the snow drawn before its art is in': { createTownSeason: (o) => { const s = createTownSeason({ sprites: o.sprites, landed: () => true }); return { frame: createTownSeason(o).frame, snow: s.snow }; } },
+    'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
+    'snow on the river': { createTownSeason: (o) => { const s = createTownSeason(o), wet = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: Object.assign({ '~': 0.6 }, SEASONS[0].snow.cover) })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? wet : new Int16Array(0)) }; } },
+    'the snow takes the taps': { composeFrame: (...a) => { const l = composeFrame(...a); for (const d of l.decals) if (d.id === 'season_snow') d.kind = 'decal'; return l; } },
+    'the snow over the other ground art': { composeFrame: (...a) => { const l = composeFrame(...a); l.decals.reverse(); return l; } },
     /* TL-GLANCE */
     'Tamsin stares south': { glanceOf: () => 's' },
     'Tamsin turns off the beat': { glanceOf: (id, x, y, t) => glanceOf(id, x, y, t + 37) },

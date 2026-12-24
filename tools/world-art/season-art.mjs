@@ -8,6 +8,7 @@
 //                 `idle` 4 frames at a quarter of the town's beat (src/data/world/ambient-life.js LIFE_BEAT_FPS): only the candles
 //                 and the star change, so a frame is a few pixels
 //   season_gifts  the presents in front of it, one still
+//   season_snow   lying snow, a 32 px frame per tile shape, laid flat on the ground (src/data/world/season.js `snow` says where)
 // Hard pixels in hr-world-56-v2 colours, material `native`. When it stands and where: src/data/world/season.js.
 //
 //   node tools/world-art/season-art.mjs           write art/world/season/<id>.{png,json}
@@ -174,6 +175,45 @@ export function gifts() {
   return [px];
 }
 
+// ── THE SNOW ─────────────────────────────────────────────────────────────
+const SNOW = Object.freeze(['#8a9aa8', '#c4ccd2', '#c8e6e0']);
+/** THE SNOW, one 32 px frame per tile and shape. A tile's four corners (1 NW, 2 NE, 4 SW, 8 SE) are under snow or not, and its edge runs between
+    them where a smooth noise says: the noise repeats every 64 px (two tiles each way), so any two frames laid side by side meet pixel for
+    pixel and a drift reads as one. Frame = (shape - 1) * 4 + (x & 1) + 2 * (y & 1), then the last two: loose flakes where it has melted
+    (src/world/town-snow.js reads the same order). The lower edge has a line of shade; a few glints. */
+function snow() {
+  const rnd = rng(17), P = 64, T = 32, ease = (t) => t * t * (3 - 2 * t);
+  const noise = (cells) => {
+    const size = P / cells, grid = Array.from({ length: cells * cells }, rnd), g = (i, j) => grid[(((j % cells) + cells) % cells) * cells + (((i % cells) + cells) % cells)];
+    return (x, y) => { const X = x / size, Y = y / size, i = Math.floor(X), j = Math.floor(Y), u = ease(X - i), v = ease(Y - j);
+      return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v; };
+  };
+  const wide = noise(5), mid = noise(13), fine = noise(29), out = [];
+  for (let shape = 1; shape < 16; shape++) for (let at = 0; at < 4; at++) {
+    const px = blank(T, T), ox = (at & 1) * T, oy = (at >> 1) * T, c = [1, 2, 4, 8].map((b) => (shape & b ? 1 : 0));
+    const lies = (x, y) => {
+      const u = (x + 0.5) / T, v = (y + 0.5) / T, under = (c[0] * (1 - u) + c[1] * u) * (1 - v) + (c[2] * (1 - u) + c[3] * u) * v;
+      const stray = (wide(x + ox, y + oy) - 0.5) * 0.95 + (mid(x + ox, y + oy) - 0.5) * 0.5 + (fine(x + ox, y + oy) - 0.5) * 0.3;
+      return under + Math.max(-0.47, Math.min(0.47, stray)) > 0.5;   // held short of a half: a tile with all four corners under is whole
+    };
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (lies(x, y)) put(px, x, y, !lies(x, y + 1) ? SNOW[0] : hashed(x + ox, y + oy) < 0.016 ? SNOW[2] : hashed(x + ox, y + oy) > 0.996 ? SNOW[0] : SNOW[1]);
+    out.push(px);
+  }
+  return [...out, dust(71), dust(83)];
+}
+const hashed = (x, y) => rng(x * 131 + y * 7919 + 5)();
+/** Loose flakes where the snow is nearly gone. */
+function dust(seed) {
+  const rnd = rng(seed), px = blank(32, 32);
+  for (let i = 0; i < 20; i++) {
+    const a = rnd() * 6.283, d = Math.sqrt(rnd()), x = Math.round(16 + Math.cos(a) * d * 14), y = Math.round(16 + Math.sin(a) * d * 10);
+    put(px, x, y, SNOW[1]);
+    if (rnd() < 0.55) put(px, x + 1, y, SNOW[1]);
+    if (rnd() < 0.3) put(px, x, y + 1, SNOW[0]);
+  }
+  return px;
+}
+
 // ── THE SHEETS ───────────────────────────────────────────────────────────
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 function sheetOf(frames) {
@@ -183,6 +223,7 @@ function sheetOf(frames) {
 }
 const SPRITES = Object.freeze({
   season_tree: { cls: 'tree', fps: LIFE_BEAT_FPS / 4, draw: tree, anchor: [37, FOOT], footprint: [2, 1], notes: 'The square\'s Christmas tree: candles and star flicker on the town\'s beat.' },
+  season_snow: { cls: 'decal', fps: 0, draw: snow, anchor: [16, 31], footprint: [1, 1], notes: 'Snow lying on the town\'s ground, a frame per tile shape. Decoration only.' },
   season_gifts: { cls: 'gifts', fps: 0, draw: gifts, anchor: [33, 33], footprint: [2, 1], notes: 'The presents in front of the square\'s Christmas tree. Decoration only: nothing opens.' },
 });
 const sidecarOf = (id, frames) => ({ id, class: SPRITES[id].cls, style: 's1', drawn: 'tools/world-art/season-art.mjs', material: 'native', source: id + '.png',

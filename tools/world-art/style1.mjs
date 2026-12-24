@@ -35,7 +35,7 @@ const CODE_SPRITES = Object.freeze(['loot_bag', 'signpost']);
 const DRAWN_CLASSES = Object.freeze(['vfx', 'plume', 'glint', 'ripple', 'turning', 'stir']);
 /* THE SEASON'S TWO (Tyler 2026-12-23, the Christmas tree by the Hearth; no generation before January 14): the one standing art drawn by hand here, by
    name and by its own script (season-art.mjs, in the kit's pine's manner), up for ten days (src/data/world/season.js). Nothing else that stands may be. */
-const SEASON_DRAWN = Object.freeze({ script: 'tools/world-art/season-art.mjs', ids: Object.freeze(['season_tree', 'season_gifts']) });
+const SEASON_DRAWN = Object.freeze({ script: 'tools/world-art/season-art.mjs', ids: Object.freeze(['season_tree', 'season_gifts', 'season_snow']) });
 function isStyle1(sc, scripts = [], find = () => null) {
   if (!sc || sc.style !== 's1') return false;
   if (sc.class === 'terrain' && sc.kind === 'variety') {

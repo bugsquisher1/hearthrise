@@ -1,0 +1,31 @@
+{
+  "id": "season_snow",
+  "class": "decal",
+  "style": "s1",
+  "drawn": "tools/world-art/season-art.mjs",
+  "material": "native",
+  "source": "season_snow.png",
+  "frame": [
+    32,
+    32
+  ],
+  "anchor_px": [
+    16,
+    31
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": true,
+      "dirs": {
+        "s": 62
+      }
+    }
+  ],
+  "notes": "Snow lying on the town's ground, a frame per tile shape. Decoration only."
+}

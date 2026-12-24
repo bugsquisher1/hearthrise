@@ -10,6 +10,8 @@
 // light at now (`lit` says which).
 // ════════════════════════════════════════════════════════════════════════
 
+import { LIVE_EVENTS } from '../data/live-events.js';
+
 /* More rows than any week holds: a malformed section can't make the plate a wall. */
 const MAX_ROWS = 12;
 const DIALS = new Set(['xpPm', 'findPm']);
@@ -33,7 +35,20 @@ export function liveEventsOf(cs) {
     out.push({ id: e.id, type: e.type, dial, pm: e.pm, scope, startsMs, endsMs, live: e.live === true,
       sized: e.sized === 'fire' ? 'fire' : null, lit: e.lit === true, boss: dial === null ? e.boss : null });
   }
-  return out.length ? out : null;
+  return out.length ? joined(out) : null;
+}
+
+/* AN EVENT WRITTEN AS ROWS THAT MEET (src/data/live-events.js `joins`) is one event: the row that carries another on lengthens it and is not listed
+   itself. Once the first is over the server lists the last alone, under the same words. */
+function joined(list) {
+  const out = [], heads = new Map();
+  for (const e of list.slice().sort((a, b) => a.startsMs - b.startsMs)) {
+    const row = /** @type {{ joins?: string } | null} */ (Object.hasOwn(LIVE_EVENTS, e.id) ? LIVE_EVENTS[e.id] : null);
+    const head = row && row.joins ? heads.get(row.joins) : null;
+    if (head && head.endsMs === e.startsMs && head.pm === e.pm) { head.endsMs = e.endsMs; heads.set(e.id, head); continue; }
+    out.push(e); heads.set(e.id, e);
+  }
+  return out;
 }
 
 /**

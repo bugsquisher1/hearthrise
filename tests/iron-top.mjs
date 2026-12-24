@@ -1132,7 +1132,7 @@ async function narrowRule({ fails, open, shot }) {
     document.querySelector('.hs-launchers').style.minWidth = '200px';   // Tasks and six digits of gold
     host.style.width = host.offsetWidth - 1 + 'px';   // another size, so the row is fitted again
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
-    window.__five = () => { host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; };
+    window.__five = () => { say(allies[0], 'Nell'); host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; };
     return host.className;
   });
   const cut = await p.evaluate(WORDS_AT, '.char-strip'), stand = await bar();

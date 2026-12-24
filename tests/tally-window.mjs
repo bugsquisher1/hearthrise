@@ -438,7 +438,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const box = await page.evaluate((q) => { document.querySelector(q).scrollIntoView({ block: 'center' }); const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, W + '.ht-row[data-task="glade_poachers"] .ht-take');
         await page.mouse.click(box[0], box[1]);
         const bubble = await page.evaluate(() => { const e = document.querySelector('.hs-off-why'); return e ? e.textContent : null; });
-        if (bubble !== 'You can take more tasks in town.') fails.push('TW-5b a mouse press on the grey Take says ' + JSON.stringify(bubble));
+        if (bubble !== 'Tasks can only be taken in town.') fails.push('TW-5b a mouse press on the grey Take says ' + JSON.stringify(bubble));
         const hunting = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]'); const why = w.querySelector('.ht-board-why');
           return { why: why.classList.contains('is-on') ? why.querySelector('span').textContent : '', voice: w.querySelector('.ht-voice').textContent,
             done: w.querySelector('.ht-entry[data-task="cellar_giant_rats"] .ht-get').textContent, where: w.querySelector('.ht-entry[data-task="thicket_gray_wolves"] .ht-where').textContent }; });

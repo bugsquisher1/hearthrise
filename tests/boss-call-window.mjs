@@ -170,7 +170,15 @@ async function checks(overrides) {
       if (calls.length !== 1 || calls[0].body.p_price !== 50 || calls[0].body.p_fights !== 1 || calls[0].body.p_call !== 'rat_king') fails.push('BW-1 alone, the press sent ' + JSON.stringify(calls.map((c) => c.body)));
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (!/The Rat King answers, heading in/.test(msg) || /party/.test(msg)) fails.push('BW-1 alone, the answer reads ' + JSON.stringify(msg));
-      /* ...and a called fight over before the window saw it takes the answer down (playtest loop 17: lost in 18 s, "party on the way" stood after) */
+      await page.click('.hw-hunt[data-hunt="mill_cellar"]');
+      await page.waitForTimeout(200);
+      if (await shown(page, '.hw-hd-call')) fails.push('BW-1 a ground with no boss to call shows the section');
+      if (errors.length) fails.push('BW-1 console errors: ' + errors.join(' | ').slice(0, 300));
+      await ctx.close();
+    }
+    {
+      const { ctx, page, s } = await open({}, QUOTE({ seats: 1, alone: true }));
+      /* BW-12 a called fight over before the window saw it takes the answer down (playtest loop 17: lost in 18 s, "party on the way" stood after) */
       s.env.hunt = Object.assign(clone(BASE_ENV.hunt || {}), { session_id: 'called-1', hunt_id: 'millrace_sewer', ended: true, end_reason: 'party_fell' });
       await page.click('.hw-hd-call .hw-call-press');
       await page.waitForTimeout(200);
@@ -178,10 +186,6 @@ async function checks(overrides) {
       await page.waitForTimeout(800);
       const gone = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (gone !== '') fails.push('BW-12 a called fight already over still reads ' + JSON.stringify(gone));
-      await page.click('.hw-hunt[data-hunt="mill_cellar"]');
-      await page.waitForTimeout(200);
-      if (await shown(page, '.hw-hd-call')) fails.push('BW-1 a ground with no boss to call shows the section');
-      if (errors.length) fails.push('BW-1 console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
     }
     {

@@ -284,12 +284,12 @@ async function checks(overrides, shots, opts) {
         const read = () => page.$eval(W + '.wk-board', (b) => ({ line: b.querySelector('.wk-supply').hidden ? '' : b.querySelector('.wk-supply-w').textContent, press: [...b.querySelectorAll('.wk-go button')].map((e) => e.textContent).join(), start: !b.querySelector('.wk-start').disabled }));
         const was = await read();
         await shot(page, 'work-iron-held');
-        if (!/Turnip.*Berta holds 240$/.test(was.line) || was.press !== 'Move to Storage' || was.start) fails.push('WK-16 with 240 Turnips in Berta\'s bag the board reads ' + JSON.stringify(was));
+        if (!/Turnip.*Berta: 240$/.test(was.line) || was.press !== 'Move to Storage' || was.start) fails.push('WK-16 with 240 Turnips in Berta\'s bag the board reads ' + JSON.stringify(was));
         else {
           await click(page, '[data-hs-act="tjob-fetch"]', 100);
           const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, W + '.wk-start', 6000), sent = asked(s, 'hr_bank_move_many'), now = await read();
           if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"turnip","dir":"deposit"}]') fails.push('WK-16 the press sent ' + JSON.stringify(sent) + ', want Berta\'s Turnips to Storage, once');
-          if (!ok || now.press || /holds/.test(now.line)) fails.push('WK-16 with the Turnips in Storage the board reads ' + JSON.stringify(now));
+          if (!ok || now.press || /Berta/.test(now.line)) fails.push('WK-16 with the Turnips in Storage the board reads ' + JSON.stringify(now));
         }
       }
       await ctx.close();

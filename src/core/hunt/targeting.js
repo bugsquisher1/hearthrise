@@ -34,7 +34,7 @@ import { rangeOf, aimOf } from './shooters.js';
 import { reaimOf } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
 import { hasEffect, isBare } from './status-effects.js';
-import { guardPmOf } from './boss-phases.js';
+import { guardPmOf } from './boss-guard.js';
 
 /* holdMs: ms a Challenged monster stays on its challenger (no other Challenge takes it meanwhile).
    The Challenge's cooldown is the ability's own clock (abilities.js `cds`). leaderLast: the leader's last target (TG-04).
@@ -118,7 +118,7 @@ export function followed(inst, u) {
 }
 
 /* HOW FAR monster `m` counts from `u` when a Target setting ties: the squared distance, but A SHIELDED BOSS STANDS BEHIND HIS ADDS
-   (boss-phases.js guardPmOf): he counts at the corner of his ring of tiles, and an add as near goes first. Without it one tile decided a
+   (boss-guard.js guardPmOf): he counts at the corner of his ring of tiles, and an add as near goes first. Without it one tile decided a
    fight: Captain Hask beside a tank that stood at Krell's corner was fought or ignored to the end by which tile he had stopped on. */
 const farOf = (inst, u, m) => (isMonster(m) && guardPmOf(inst, m) < 1000 ? 2 * cheb(m, u) ** 2 + 1 : dist2(m, u));
 

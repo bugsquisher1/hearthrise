@@ -339,9 +339,10 @@ async function fightToEnd(db, M, door, uids, inst, anchorMs) {
 
 const JOBS = [
   { name: 'the kill', want: ['boss_felled'], level: 60, uids: [0, 1], paid: true },
-  { name: 'a death', want: ['died', 'party_member_died'], or: ['died'], level: 1, uids: [2, 3], gear: [{}, {}], rows: { [BOSS]: { hp: 100000 } } },
+  /* a room reads its monsters' own numbers (amount.js atOwnLevel), so the doomed pairs meet a boss who hits for more than bare heroes mend */
+  { name: 'a death', want: ['died', 'party_member_died'], or: ['died'], level: 1, uids: [2, 3], gear: [{}, {}], rows: { [BOSS]: { hp: 100000, atk: 200 } } },
   /* BR-1: the same doomed pair on Steady: turned back, the key spent, no death, no prize */
-  { name: 'a fall back', want: ['fell_back'], level: 1, uids: [7, 8], gear: [{}, {}], rows: { [BOSS]: { hp: 100000 } }, risk: 'steady' },
+  { name: 'a fall back', want: ['fell_back'], level: 1, uids: [7, 8], gear: [{}, {}], rows: { [BOSS]: { hp: 100000, atk: 200 } }, risk: 'steady' },
   { name: 'the limit', want: ['boss_time'], level: 60, uids: [4, 5], rows: { [BOSS]: { hp: 100000000, atk: 1, aim: 1 }, [NAMED]: { hp: 10000000, atk: 1, aim: 1 }, [ADD]: { hp: 10000000, atk: 1, aim: 1 } } },
   { name: 'a lone kill', want: ['boss_felled'], level: 60, uids: [6], lone: true, paid: true },
 ];

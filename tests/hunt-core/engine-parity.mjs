@@ -396,7 +396,9 @@ const SEED = '-4611686018427387904';
    more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
    rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
-   Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline. */
+   Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
+   RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
+   combat skill at their Level, so those with no shield stand over the usual Defense and the tank over the usual Melee (src/core/bands.js skillPartPm). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -557,7 +559,7 @@ const WRITERS = [
                    died at 16:48. The engine now places the bar again at each boundary's Level (hunt-spawn.js heroAtLevel).
      sewer-2       a pair with spells, cooldowns and a heal: the world string's carry.
      glade-1-kite  a lone ranger buying store arrows by the sheaf: the session's carry.
-     warrens-1-poor  a lone mage on 200 gold: the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
+     warrens-1-poor  a lone mage on 100 gold: the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
    The mutants below drop one carried thing each and must break a cut (`cut: true`). */
 const XPM = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const CUTS = Object.freeze([10000, 60000, 600000, 0]);
@@ -566,7 +568,7 @@ const CUT_SCENARIOS = Object.freeze({
     equipment: { weapon: 'iron_warhammer', body: 'iron_platebody', helmet: 'iron_helm' }, start: () => ({ levelXp: XPM.charXpForLevel(15) - 50 }) },
   'sewer-2': { hunt: 'millrace_sewer', L: 20, roles: ['melee_dps', 'healer'], spanMs: 1200000 },
   'glade-1-kite': { hunt: 'mosslight_glade', L: 26, roles: ['ranger'], fullSet: true, spanMs: 1200000 },
-  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 26, roles: ['mage'], spanMs: 1200000, gold: 200, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
+  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 26, roles: ['mage'], spanMs: 1200000, gold: 100, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
 });
 const canonical = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 /** One scenario at one cut (0 = one window): what the cut played. */

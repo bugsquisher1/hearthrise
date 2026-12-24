@@ -39,6 +39,7 @@ import { nameOf, roleOf } from '../../../session/item-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
+import { partyUse, kitHead } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
 import { setJobThen } from '../../../session/job-then-intents.js';
@@ -78,6 +79,14 @@ function pick(ctx, cs, r, f, n, repaint) {
   return pickCount(ctx.account, cs, r.id, Math.max(1, Math.round(n / lot)), repaint);
 }
 
+/** AN AMOUNT ASKED FROM OUTSIDE THE BOARD (./supplies.js): the row's order for `n`, held to what the server allows, as a preset asks it. */
+export function pickFor(ctx, st, view, r, n, repaint) {
+  const f = factsOf(st.cs, r);
+  if (!(f.max > 0) || !(n > 0)) return;
+  view.asked = { id: r.id, n };
+  pick(ctx, st.cs, r, f, Math.ceil(n / Math.max(1, f.lot)) * Math.max(1, f.lot), repaint);
+}
+
 /* A START PRESSED OVER AN AMOUNT NOT YET IN: the press goes down first, the typed box's change then asks that amount, and the button is off while it is
    asked. The press is held here, at its pointerdown, and goes once the server's order is in (work-jobs.js holdTyped, for today's window). */
 function holdStart(ctx, st, view, r, num, repaint) {
@@ -101,7 +110,7 @@ export function orderXp(st, r, ms = null) {
 /* THE BOARD: its heading (Work Order, At Work, Finished), the job's goods, the conversion on its trade's work surface, then the order or the job */
 function boardHtml(cs) {
   const row = (k, label, o) => IK.row(t(label), '', Object.assign({ attrs: { 'data-f': k } }, o));
-  return IK.sec('', { cls: 'wk-state' }) + '<h3 class="wk-name"></h3>'
+  return kitHead('', 'wk-state') + '<h3 class="wk-name"></h3>'
     + '<div class="wk-conv"><div class="wk-ins"></div>'
     + '<div class="wk-mid"><div class="wk-station"><i class="wk-glow" aria-hidden="true"></i>' + '<i class="wk-ember"></i>'.repeat(4)
     + '<span class="wk-who">' + faceHtml(cs, 16) + '<b class="wk-who-n"></b></span></div>'
@@ -202,10 +211,10 @@ function toolInHtml(g, st, trade, lenMs) {
 /* how long the goods keep the party hunting: the company's real use an hour when the read carries it, else the catalogue's one-hero estimate */
 function supplyOf(st, r, made) {
   /* only what a party eats or loads itself (a meal, a drink, a charge): ore or a bar is no hunting supply, however far down the chain it feeds one (town review) */
-  if (!(KINDS[r.kind] && ['meal', 'charge'].includes(KINDS[r.kind].line)) && !(st.list.use[r.face] > 0)) return null;
+  if (!(KINDS[r.kind] && ['meal', 'charge'].includes(KINDS[r.kind].line)) && !(partyUse(st.list.use, r.face) > 0)) return null;
   const est = hourGoodsOf(r.face);
-  if (!est && !st.list.use[r.face]) return null;
-  const real = st.list.use[r.face] > 0 ? st.list.use[r.face] : null, per = real || est;
+  /* the store's version of a supply counts with it: a party on store drinks uses drinks */
+  const real = partyUse(st.list.use, r.face) || null, per = real || est;
   if (!(per > 0) || !(made > 0)) return null;
   const ms = Math.max(60000, Math.round((made / per) * 3600000 / 60000) * 60000), hours = span(ms);
   return { ms, hours, words: t(real ? 'bench.supply_real' : 'bench.supply_est', { hours }), tip: t(real ? 'bench.supply_real_tip' : 'bench.supply_est_tip', { n: whole(Math.round(per)), item: itemNameFor(r.face, Math.round(per)) }) };

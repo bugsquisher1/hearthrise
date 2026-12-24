@@ -159,4 +159,18 @@ export const BENCH_TEXT = Object.freeze({
   then_train: 'Trains {skill}',
   then_rest: 'Rests in town',
   train_waited: 'Training did not start after the last job.',
+  /* PARTY SUPPLIES (work-iron/supplies.js): what the party uses an hour, what is owned, how long it lasts and what a hunting day still needs */
+  kit: 'Party Supplies',
+  kit_note: 'Supplies for {hours} of hunting, based on the last 7 days.',
+  kit_item: 'Supply',
+  kit_rate: 'Used / Hour',
+  kit_owned: 'Owned',
+  kit_lasts: 'Lasts',
+  kit_need: 'Needed',
+  kit_most: 'Materials for {n}',
+  kit_out: 'Out of Stock',
+  kit_full: 'Stocked',
+  kit_order: 'Set Order',
+  kit_view: 'View Job',
+  kit_none: 'No supplies used in the last 7 days.',
 });

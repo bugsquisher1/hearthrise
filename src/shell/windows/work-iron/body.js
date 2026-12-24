@@ -6,6 +6,7 @@
 //   the left      the trade's jobs, the trade's Level and XP (what the order on the board adds), and its workstation with the next tier
 //   the board     the job as a conversion on its work surface, the order under it, or the job the picked hero works (./order.js)
 //   the foot      the purse, the picked hero's work time left, when the day turns, Buy Job Time
+//   the supplies  what the party uses an hour of hunting and the job that makes it, over the main (./supplies.js)
 //   the ready     over a hunt on the smallest laptop screen, the jobs the hero can start after it (./after.js)
 //
 // ../work.js fetches this body, its words (src/data/text/late/bench.js) and its sheet (src/styles/iron-work.css) the first time the window is
@@ -37,14 +38,15 @@ import { leadRow, answerLine } from '../work-jobs.js';
 import { workBlocksPaneHtml } from '../time-rule-pane.js';
 import { paintFaces, faceHtml, heroesOf, span } from '../shop-iron/parts.js';
 import { typeWords } from '../inventory/item-facts.js';
-import { patchBoard, actBoard, orderXp } from './order.js';
+import { patchBoard, actBoard, orderXp, pickFor } from './order.js';
+import { suppliesHtml, patchSupplies } from './supplies.js';
 import { afterHtml, afterPress, patchAfter } from './after.js';
 import { tiersHtml, tiersAskHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
 
 /* THE RACK'S ORDER: the trades that ship, gathering first then making, as the prototype hung them */
 export const RACK = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'artificing', 'runecutting']);
 const GATHER = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming']);
-const viewOf = (sc) => sc.view || (sc.view = { hero: null, trade: null, pick: null, tiers: false, blocks: false, ask: null, typing: 0 });
+const viewOf = (sc) => sc.view || (sc.view = { hero: null, trade: null, pick: null, tiers: false, kit: false, blocks: false, ask: null, typing: 0 });
 
 /** The hero whose work the screen shows: the one picked in the crew while it is open in this tab, else the one on screen. */
 /** The window's ctx for the hero picked in the hero row: Buy Job Time and its pane act for that hero, never for the one on screen (town review T44). */
@@ -90,7 +92,7 @@ function build(root) {
     + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + afterPress() + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '</div>'
     + '<div class="wk-blocks" hidden>' + workBlocksPaneHtml() + '</div>'
     + '<section class="hw-hallmark" hidden></section>'
-    + tiersHtml() + tiersAskHtml()
+    + tiersHtml() + tiersAskHtml() + suppliesHtml()
     + '<p class="wk-said hh-intent-msg" role="status" aria-live="polite"></p>';
 }
 
@@ -275,7 +277,8 @@ export function patchIron(root, ctx, st0) {
   attr(root.querySelector('.wk-buytime'), 'aria-pressed', String(!!view.blocks));
   /* THE WORKSTATIONS panel over the main (./benches.js) */
   patchTiers(root.querySelector('.wk-tiers'), ctx, st, view, trade);
-  cls(root, 'is-tiers', !!view.tiers);
+  patchSupplies(root.querySelector('.wk-kit'), ctx, st, view, { goods: (x) => goodsName(x.face, x.name) });
+  cls(root, 'is-tiers', !!view.tiers || !!view.kit);
   patchAfter(root, ctx, st, view, { rack: RACK, goods: (x) => goodsName(x.face, x.name), what: (x) => whatOf(x.face) });
   cls(root, 'is-pending', !!sc.pending);
   text(root.querySelector('.wk-said'), answerLine(sc));
@@ -300,6 +303,15 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   if (action === 'wgoto') {
     const r = st.list.rows.find((x) => x.id === el.getAttribute('data-id'));
     if (r) { view.trade = r.trade; view.pick = r.id; sc.msg = ''; }
+    repaint();
+    return true;
+  }
+  if (action === 'wkit' || action === 'wkit-close') { view.kit = action === 'wkit'; view.ask = null; sc.msg = ''; repaint(); return true; }
+  /* a supply's job on the board, the amount the hunting day needs asked for: Start is the board's own (./supplies.js) */
+  if (action === 'wkit-go') {
+    const r = st.list.rows.find((x) => x.id === el.getAttribute('data-id'));
+    view.kit = false;
+    if (r) { view.trade = r.trade; view.pick = r.id; view.ask = null; sc.msg = ''; pickFor(ctx, st, view, r, Number(el.getAttribute('data-n')), repaint); }
     repaint();
     return true;
   }

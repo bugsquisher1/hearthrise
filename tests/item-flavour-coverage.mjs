@@ -54,7 +54,7 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 const DESC_PATH = join(ROOT, 'src', 'data', 'item-descriptions.js');
 
 /* The WAVE3 uniques whose lines were authored, and approved, ending in a
-   full stop before this guard existed (the Warband Bulwark left with its
+   full stop before this guard existed (the Warband Cloak left with its
    new line, a crafted cloak, 2026-11-18). Nothing NEW may end in one; these
    are grandfathered and must STAY grandfathered — an allowlisted id whose
    line no longer ends in '.' is a stale entry (FLV-8) just as much as a new

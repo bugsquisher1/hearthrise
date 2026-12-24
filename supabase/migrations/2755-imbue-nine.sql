@@ -15,8 +15,9 @@
 -- hr_imbue_apply (RESTATED WHOLE, signature, grant, gates and their order unchanged): the hours of what it replaces go to company_imbue_hours in
 --   the same transaction; the same imbuement again ADDS its hours; Fine and Master ones go on, at 25 and 30 hours.
 -- hr_imbue_extend(p_slot, p_equip_slot, p_piece, p_idem) (NEW, the player's): extend_pieces of ONE boss's piece (hr_imbue_pieces), from the bag
---   then Storage, add extend_hours to the imbuement worn in that slot. In town, like the apply. Refusals: bad_slot, bad_piece, bad_idem,
---   not_open, rate_limited, no_character, hunt_open, no_imbue, insufficient_item.
+--   then Storage, add extend_hours to the imbuement worn in that slot, when its band is one the piece works on (band_from to band_to: a boss near
+--   the imbuement's own Level). In town, like the apply. Refusals: bad_slot, bad_piece, bad_idem, not_open, rate_limited, no_character, hunt_open,
+--   no_imbue, piece_far, insufficient_item.
 -- hr_flame_temper_settle (the timer, RESTATED WHOLE) and hr_imbue_enter (NEW, AFTER INSERT ON hunt_sessions): a playing imbuement with less than
 --   ahead_hours (6, the longest window a settle plays: hr-accrue HUNT_MAX_WINDOW_MS) left takes its next hours from the account, so it never runs
 --   out inside a window while there is another. With none left it ends on its own instant, and the hunt's timeline says so (slot_dry). The hunt
@@ -224,6 +225,8 @@ begin
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'session', v_s.id)); end if;
   select * into w from public.hero_worn_imbue where user_id = v_uid and slot = p_slot and equip_slot = p_equip_slot;
   if w.imbue_id is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_imbue')); end if;
+  if not exists (select 1 from public.hr_imbue_pieces where item_id = p_piece and w.band between band_from and band_to) then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'piece_far')); end if;
   select * into v from public.hr_imbue_levers where id = 1;
   v_add := v.extend_hours::bigint * 3600000;
   begin
@@ -643,8 +646,8 @@ begin
       raise exception 'imbue-nine §5(c): a Master one did not go on first for 30 hours'; end if;
     delete from public.company_stock where user_id = v_u;
     -- (e)
-    select item_id into v_piece from public.hr_imbue_pieces order by 1 limit 1;
-    insert into public.account_bank (user_id, item_id, qty) values (v_u, v_piece, 3);
+    select item_id into v_piece from public.hr_imbue_pieces where band_from = 1 order by 1 limit 1;
+    insert into public.account_bank (user_id, item_id, qty) values (v_u, v_piece, 3), (v_u, (select max(item_id) from public.hr_imbue_pieces where band_from > 1), 2);
     v_idem := gen_random_uuid();
     v := public.hr_imbue_extend(0, 'weapon', v_piece, v_idem);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'imbue-nine §5(e): the pieces answered %', left(v::text, 300); end if;
@@ -652,7 +655,8 @@ begin
     if (select ms_left from public.hero_worn_imbue where user_id = v_u) <> 80 * v_h or (select qty from public.account_bank where user_id = v_u and item_id = v_piece) <> 1 then
       raise exception 'imbue-nine §5(e): two pieces and a replay did not add ten hours once'; end if;
     if public.hr_imbue_extend(0, 'weapon', v_piece, gen_random_uuid())->>'error' is distinct from 'insufficient_item' or public.hr_imbue_extend(0, 'body', v_piece, gen_random_uuid())->>'error' is distinct from 'no_imbue'
-       or public.hr_imbue_extend(0, 'weapon', 'iron_bar', gen_random_uuid())->>'error' is distinct from 'bad_piece' then raise exception 'imbue-nine §5(e): a refusal is wrong'; end if;
+       or public.hr_imbue_extend(0, 'weapon', 'iron_bar', gen_random_uuid())->>'error' is distinct from 'bad_piece'
+       or public.hr_imbue_extend(0, 'weapon', (select max(item_id) from public.hr_imbue_pieces where band_from > 1), gen_random_uuid())->>'error' is distinct from 'piece_far' then raise exception 'imbue-nine §5(e): a refusal is wrong'; end if;
     -- (d) one hour left, one in Storage: the hunt's begin takes it
     update public.hero_worn_imbue set ms_left = v_h where user_id = v_u;
     select h.hunt_id into v_hunt from public.hr_danger_grounds h order by h.ref_step, h.hunt_id limit 1;

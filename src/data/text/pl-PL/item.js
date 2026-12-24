@@ -104,6 +104,7 @@ export const ITEM = {
   tool_use: '{skill}: narzędzie na {hours} pracy',
   fit_use: 'Dodatek do narzędzia: {effect} przez {hours} pracy',
   imbue_use: 'Nasyca miejsce: {slot}, na {hours} h polowania. Nakładane w mieście.',
+  imbue_more: 'Użyj {n} sztuk, aby dodać {hours} h do nasycenia stopnia {tier} (na przykład: {name}) na noszonym przedmiocie.',
   way_used_in: 'Zastosowanie: {place}',
   place_house: 'Dom',
   place_tempering: 'Hartowanie',

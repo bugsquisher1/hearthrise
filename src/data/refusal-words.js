@@ -142,6 +142,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   imbue_extend: Object.freeze({
     not_open: 'Imbuements are not open yet',
     bad_piece: 'This item adds no hours',
+    piece_far: 'This item adds hours to imbuements of another Tier',
     hunt_open: 'Leave the hunt to add hours',
     no_imbue: 'This slot has no imbuement',
     insufficient_item: 'You do not have enough of this item',

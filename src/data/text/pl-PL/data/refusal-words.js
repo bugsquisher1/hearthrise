@@ -87,6 +87,7 @@ export const REFUSAL_WORDS = {
   'Not an imbuement': 'To nie jest nasycenie',
   'Wrong equipment slot': 'Niewłaściwe miejsce na wyposażenie',
   'This item adds no hours': 'Ten przedmiot nie dodaje godzin',
+  'This item adds hours to imbuements of another Tier': 'Ten przedmiot dodaje godziny do nasyceń innego stopnia',
   'Leave the hunt to add hours': 'Opuść polowanie, aby dodać godziny',
   'This slot has no imbuement': 'To miejsce nie ma nasycenia',
   'You do not have enough of this item': 'Masz za mało',

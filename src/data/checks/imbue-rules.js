@@ -4,7 +4,10 @@ import { GROUND_PACKS } from '../grounds/index.js';
 import { IMBUE_ITEMS } from '../imbuements.js';
 import { MONSTER_CLASSES } from '../monster-classes.js';
 import { ELEMENTS } from '../elements.js';
+import { MONSTERS } from '../monsters.js';
+import { GEAR_STEPS } from '../danger.js';
 import { IMBUE, IMBUE_SLOTS, IMBUE_RULES } from '../imbue-rules.js';
+import { EXTEND_TIERS } from '../imbue-extend.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 /* the ground whose pack carries an item: where a part comes from, and whether that ground is open. The first grounds are rows of hunts.js,
@@ -45,5 +48,22 @@ export function validateImbues(rows = IMBUE_RULES) {
   const keys = Object.values(rows).map((r) => r.key + ':' + (r.tier || 0));
   if (new Set(keys).size !== keys.length) out.push('two imbuements share a stacking key and a tier');
   for (const kind of Object.keys(IMBUE_SLOTS)) if (!Object.values(rows).some((r) => r.kind === kind && r.parts)) out.push('no ' + kind + ' row: a hero could not fill its three slots');
+  return out;
+}
+
+/** The bands tier `i`'s pieces work on, both ends counted: [from, to]. */
+export const extendBands = (i) => [i ? IMBUE.bands[i] : 1, i + 1 < IMBUE.bands.length ? IMBUE.bands[i + 1] - 1 : 999];
+
+/** Every boss's piece that adds hours outside its own tier (EXTEND_TIERS, or a planted copy), as text: each boss that drops it is from the Level that
+    tier is worn from up to the next tier's, the first tier from Level 1. */
+export function validateExtend(tiers = EXTEND_TIERS) {
+  const out = [], from = IMBUE.bands.map((b, i) => (i ? b - GEAR_STEPS.wearAhead : 1));
+  if (tiers.length !== IMBUE.bands.length) out.push(tiers.length + ' tiers of pieces for ' + IMBUE.bands.length + ' tiers of imbuements');
+  tiers.forEach((list, i) => { for (const id of list) {
+    const lv = /** @type {any[]} */ (Object.values(MONSTERS)).filter((m) => (m.drops || []).some((d) => d.id === id)).map((m) => m.level);
+    if (!lv.length) out.push(id + ': nothing drops it');
+    for (const l of lv) if (!(l >= from[i] && l < (from[i + 1] || Infinity))) out.push(id + ': a boss of Level ' + l + ' is not near tier ' + (i + 1));
+  } });
+  if (new Set(tiers.flat()).size !== tiers.flat().length) out.push('a piece stands in two tiers');
   return out;
 }

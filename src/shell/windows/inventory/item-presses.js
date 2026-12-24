@@ -24,7 +24,8 @@ import { busyWords } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { storeSpent } from '../../bag-model.js';
 import { imbueOfItem, imbueSlotOf } from '../../imbue-words.js';
-import { IMBUE, EXTEND_PIECES } from '../../../data/imbue-rules.js';
+import { IMBUE } from '../../../data/imbue-rules.js';
+import { EXTEND_TIERS, extendTierOf } from '../../../data/imbue-extend.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
 import { choicesFor, planBlock, planWords } from '../../loot-dispatch.js';
 import { gotoKey } from '../../goto.js';
@@ -108,7 +109,7 @@ export function actsHtml(st, ctx, sub, o) {
 /* does the account hold an imbuement for equip slot `slot` (bag or Storage, where hr_imbue_apply takes it from), its saved hours, or boss pieces that add hours to the worn one? Its list is the slot's own, as Change Equipment's is */
 function imbuesFor(cs, slot) {
   const sec = imbueSectionOf(cs), held = (bagOf(cs) || []).concat(bankOf(cs) || []);
-  return !!sec && (held.some((x) => imbueSlotOf(imbueOfItem(x.id)) === slot || (!!sec.worn[slot] && x.qty >= IMBUE.extendPieces && EXTEND_PIECES.includes(x.id)))
+  return !!sec && (held.some((x) => imbueSlotOf(imbueOfItem(x.id)) === slot || (!!sec.worn[slot] && x.qty >= IMBUE.extendPieces && EXTEND_TIERS[extendTierOf(sec.worn[slot].band)].includes(x.id)))
     || Object.keys(sec.hours).concat(Object.keys(sec.made)).some((id) => imbueSlotOf(id) === slot));
 }
 

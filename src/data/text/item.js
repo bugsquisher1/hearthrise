@@ -139,6 +139,7 @@ export const ITEM_TEXT = Object.freeze({
   tool_use: 'Lasts {hours} of work in {skill} jobs',
   fit_use: 'Tool Fitting: {effect} for {hours} of work',
   imbue_use: 'Imbues the {slot} slot for {hours}h of hunting. Applied in town.',
+  imbue_more: 'Use {n} to add {hours}h to a Tier {tier} imbuement, like {name}, on a worn item.',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',
   place_house: 'the House',

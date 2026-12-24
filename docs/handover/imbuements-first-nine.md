@@ -5,7 +5,7 @@ Rules and numbers: `src/data/imbue-rules.js`. Server: migrations 2750 to 2755. O
 
 ## What players get
 - Nine imbuements in 25 sizes: Human, Undead and Elemental Slayer, Might, Iron Ward, Fire Ward, Life Leech, Full Belly, Thrift.
-- Plain lasts 20 hunted hours, Fine 25, Master 30. Two pieces from one boss add 10 hours.
+- Plain lasts 20 hunted hours, Fine 25, Master 30. Two pieces from one boss add 10 hours, when that boss is near the imbuement's own Level (coordinator's call, 2026-12-24): bosses under Level 40 for tier I, 40 to 89 for II, 90 and over for III (`EXTEND_TIERS` in src/data/imbue-extend.js; the server refuses the rest with `piece_far`). The slot's line names the pieces that work.
 - Taking one off, or putting another over it, keeps its unused hours for the account.
 - With under 6 hours left, the next one comes from Storage by itself. With none left the hunt goes on and the Hunt Report says when it ran out.
 
@@ -43,3 +43,14 @@ a dead export, the edge's size (raised by 4,712 bytes with its reason), `graph.j
 (`tp-im-server`, `imbue-apply`, two in `worn-imbues-db`: a hunt's begin is now checked before the first window; the Hunt Report's `dry` came from the timeline's rows already, so 2755 no longer writes it twice).
 RED UNTIL THE RELEASE, by design: `live-hash-drift` (the baseline is the Coordinator's, after 2750-2755 are applied) and `edge-payload` (green once hr-accrue is deployed).
 Owed: a second whole run on the tree that holds the new weapons, the test hunts with the new weapons, the phone, Portuguese and Polish in the browser.
+
+## Test hunts, 2026-12-24
+Five grounds from Level 97 to 200, two parties each, 8 hunts of an hour a cell, tier III on all four heroes (`tools/balance-program/trait-hunts.mjs --imbues 1`). Nobody died, with or without.
+- Might, Iron Ward and Life Leech together: XP +2 to +7%, damage taken per XP -3 to -12%, food and supplies -16% on average.
+- Alone: Might +2% kills. Iron Ward -10% food. Thrift -5% supplies. Human Slayer +2 to +3.5% XP on human grounds. Life Leech and Full Belly about -3 to -4% food, near the noise.
+- Not measured: Elemental Slayer (no elementals on these grounds) and Fire Ward (almost no fire there).
+
+A boss's piece drops about once every 3 hours a hero, so four heroes on that boss's own ground find enough for about 7 hours of imbuement an hour. With all three slots full on four heroes they use 12, so pieces cover a little over half and parts are still needed; with one slot each they cover it. No cap on stored hours.
+
+## Undoing the release
+`tools/lib/step-back.mjs` sets aside worn new imbuements (`hero_worn_imbue`) and all saved hours (`company_imbue_hours`) by name; give-back returns them as saved hours. An imbuement still being made when the release is undone lands in Storage as an item the old game does not know, and is right again once the release is back.

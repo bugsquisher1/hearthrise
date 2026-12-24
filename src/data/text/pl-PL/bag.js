@@ -178,6 +178,7 @@ export const BAG = {
   imbue_replaces: 'Trwa {left}. Niewykorzystany czas zostaje zachowany: {name}, {kept}.',
   imbue_saved: 'Zachowane wcześniej: {left}.',
   imbue_piece: '{n} × {item}',
+  imbue_more: 'Aby dodać {hours} h, użyj {n} sztuk jednego z tych przedmiotów: {items}.',
   imbue_piece_note: 'Dodaje {hours} h: {name}. Masz {count}.',
   imbue_add: 'Dodaj {hours} h',
   imbue_plain: 'Nasyć',

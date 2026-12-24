@@ -945,6 +945,8 @@
     "node tools/mutant-gate.mjs node tests/gm-events.mjs --mutate": "db-replay-11",
     "node tests/gm-lock.mjs": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/gm-lock.mjs --mutate": "db-replay-11",
+    "node tests/gm-notices.mjs": "db-replay-11",
+    "node tools/mutant-gate.mjs node tests/gm-notices.mjs --mutate": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=1/2": "in-page-55",
     "node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=2/2": "in-page-56",
     "node tests/state-of-farm-projection.mjs": "economy-selftests-3",

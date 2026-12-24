@@ -329,7 +329,7 @@ const ARMS = {
     const bad = [], now = await clock(db), log = (verb) => one(db, `select count(*)::int from public.hr_gm_log where actor = $1 and verb = $2 and outcome = 'ok'`, [GM, verb]);
     const a = await make(db, { from: now + HOUR, to: now + 3 * HOUR });
     for (let i = 0; i < 29; i++) { const r = await end(db, a.event.id, now + (4 + (i % 2)) * HOUR); if (!r || r.ok !== true) { bad.push('change ' + (i + 2) + ' of the day was answered ' + js(r)); break; } }
-    if ((await log('event_make')) !== 1 || (await log('event_end')) !== 29) bad.push('the log holds ' + (await log('event_make')) + ' made and ' + (await log('event_end')) + ' moved');
+    if ((await log('event_make')) !== 1 || (await log('event_end')) + (await log('event_move')) !== 29) bad.push('the log holds ' + (await log('event_make')) + ' made and ' + (await log('event_end')) + ' moved');
     await db.query('delete from public.hr_rate_counters');
     const b = await make(db, { from: now + 9 * HOUR, to: now + 12 * HOUR }), m = await end(db, a.event.id, now + 6 * HOUR), s = await end(db, a.event.id, null);
     if (!b || b.error !== 'day_limit') bad.push('the thirty-first change was answered ' + js(b));

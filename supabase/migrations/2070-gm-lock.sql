@@ -60,7 +60,9 @@ begin
     raise exception '2070: the Game Master tools, the account map or the alert relay is missing'; end if;
   for r in select * from (values
     ('public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', '0c5bfb659fcb6df18e16ef06f66ae511', 'dd0b1012330dfae2d54ea7b3b6e9eb26'),
-    ('public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', '8803d6b54b40a3d1c67c35561f7ed8de', '681b8ebefe4d000fd9819a64d0181680')) t(fn, pre, own) loop
+    ('public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', '8803d6b54b40a3d1c67c35561f7ed8de', '681b8ebefe4d000fd9819a64d0181680'),
+    ('public.hr_gm_event_day_full(uuid)', 'e26b89fc32abb6ce201fe0c95f5f6ffb', '8a70801fe4ee7361cabeaad086553b59'),
+    ('public.hr_gm_event_end(text,timestamp with time zone,uuid)', 'a79a7be533977469a4a244d5e79ea124', 'b1aeab9a68ec9c1ea6d8d691b30cd999')) t(fn, pre, own) loop
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure(r.fn);
     if v_md5 is null or v_md5 not in (r.pre, r.own) then
       raise exception 'PIN: % is neither the body this file was written over nor its own (md5 %): another file moved it', r.fn, v_md5; end if;
@@ -87,7 +89,8 @@ create table if not exists public.hr_gm_risky_verbs (
   why  text not null check (length(why) between 1 and 120)
 );
 insert into public.hr_gm_risky_verbs (verb, why) values
-  ('ban', 'shuts a player out'), ('event_make', 'moves Level XP and Rare drops for everyone')
+  ('ban', 'shuts a player out'), ('event_make', 'moves Level XP and Rare drops for everyone'),
+  ('event_move', 'makes a bonus last longer')   -- a plain stop (event_end) never waits for a code
 on conflict (verb) do update set why = excluded.why;
 alter table public.hr_gm_lock enable row level security;
 alter table public.hr_gm_unlocks enable row level security;
@@ -271,6 +274,61 @@ begin
   return new;
 end $fn$;
 create or replace trigger hr_gm_lock_flip before update on public.hr_gm_lock for each row execute function public.hr_gm_lock_flip();
+
+-- ── §3b A MOVED END IS A VERB OF ITS OWN (2060's two bodies, restated) ───────
+create or replace function public.hr_gm_event_day_full(p_actor uuid)
+returns boolean language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare c_day constant int := 30;
+begin
+  if (select count(*) from public.hr_gm_log l where l.actor = p_actor and l.verb in ('event_make', 'event_end', 'event_move') and l.outcome = 'ok'
+         and l.at >= public.hr_utc_day_start(now())) < c_day then return false; end if;
+  insert into public.maintenance_alerts (source, ref, severity, message, detail)
+  values ('gm', 'gm-day-cap:' || p_actor::text || ':event:' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD'), 'critical',
+          format('A Game Master reached the day''s bound of %s event changes: refused until 00:00 UTC. If that was not you, sign the GM account out everywhere and change its password.', c_day),
+          jsonb_build_object('actor', p_actor, 'verb', 'event', 'per_day', c_day))
+  on conflict (ref) do nothing;
+  return true;
+end $fn$;
+create or replace function public.hr_gm_event_end(p_event text, p_ends timestamptz, p_idem uuid)
+returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
+declare
+  v_uid uuid := auth.uid(); v_no jsonb; v_row public.hr_gm_events; v_lead timestamptz; v_to timestamptz; v_err text; v_verb text := case when p_ends is null then 'event_end' else 'event_move' end; v_with jsonb; r record;
+begin
+  -- GM-LOCK (2070-gm-lock.sql): RESTATED WHOLE. A moved end is a verb of its own, so it can ask for a new code while a stop never does.
+  v_no := public.hr_gm_open(v_uid, v_verb, null, null, null, p_idem);
+  -- a key that already answered for another event stops nothing: it may not read as a yes
+  if v_no->>'ok' = 'true' and v_no->'event'->>'id' is distinct from p_event then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
+  if v_no is not null then return v_no; end if;
+  if p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
+  if not public.hr_rate_ok(v_uid, 'gm:act', 60, interval '1 minute') then
+    return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('hr:gm:events', 0));
+  select * into v_row from public.hr_gm_events g where g.event_id = p_event for update;
+  if not found then return public.hr_gm_close(v_uid, v_verb, null, null, null, p_idem, jsonb_build_object('ok', false, 'error', 'no_event')); end if;
+  v_lead := public.hr_gm_event_lead();
+  if v_row.ends_at <= v_lead or v_row.ends_at = v_row.starts_at then v_err := 'event_over';
+  elsif p_ends is null then
+    v_to := case when v_row.starts_at >= v_lead then v_row.starts_at else v_lead end;   -- one that has not started is cancelled whole
+  elsif not isfinite(p_ends) or date_trunc('minute', p_ends) < v_lead or date_trunc('minute', p_ends) <= v_row.starts_at then v_err := 'event_end_past';
+  else
+    v_to := date_trunc('minute', p_ends);
+    if v_to > v_row.starts_at + interval '336 hours' then v_err := 'event_too_long';
+    elsif v_to > v_row.ends_at then
+      select x.* into r from (
+        select g.names->>'en' as name, g.starts_at as starts, g.ends_at as ends from public.hr_gm_events g
+         where g.id <> v_row.id and tstzrange(g.starts_at, g.ends_at) && tstzrange(v_row.ends_at, v_to)
+        union all select c.name, c.starts, c.ends from public.hr_gm_event_clash(v_row.ends_at, v_to) c) x order by x.starts limit 1;
+      if found then v_err := 'event_clash'; v_with := jsonb_build_object('with', jsonb_build_object('name', r.name, 'starts', r.starts, 'ends', r.ends)); end if;
+    end if;
+  end if;
+  -- a stop is never held by the day's bound: only a moved end is
+  if v_err is null and p_ends is not null and public.hr_gm_event_day_full(v_uid) then v_err := 'day_limit'; end if;
+  if v_err is not null then
+    return public.hr_gm_close(v_uid, v_verb, null, null, left(v_row.names->>'en', 200), p_idem,
+                              jsonb_build_object('ok', false, 'error', v_err) || coalesce(v_with, '{}'::jsonb)); end if;
+  update public.hr_gm_events set ends_at = v_to where id = v_row.id returning * into v_row;
+  return public.hr_gm_close(v_uid, v_verb, null, null, left(v_row.names->>'en', 200), p_idem, jsonb_build_object('ok', true, 'event', public.hr_gm_event_row(v_row)));
+end $fn$;
 
 -- ── §4 THE FOUR CALLS ────────────────────────────────────────────────────────
 create or replace function public.hr_gm_lock_state()

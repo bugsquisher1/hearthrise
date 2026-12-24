@@ -169,7 +169,11 @@ const ARMS = {
     const c = await ban(db, gmClaims(GM), key());
     if (!c || c.ok !== true) bad.push('the next code was answered ' + js(c));
     const verbs = (await q(db, 'select verb from public.hr_gm_risky_verbs order by 1')).map((r) => r.verb);
-    for (const v of ['ban', 'event_make']) if (!verbs.includes(v)) bad.push(v + ' asks for no new code');
+    for (const v of ['ban', 'event_make', 'event_move']) if (!verbs.includes(v)) bad.push(v + ' asks for no new code');
+    const end = (ends) => call(db, 'select public.hr_gm_event_end($1, $2::timestamptz, $3::uuid)', ['gm_0', ends, key()], { claims: second });
+    const stop = await end(null), move = await end(new Date(Date.now() + 864e5).toISOString());
+    if (!stop || stop.error !== 'no_event') bad.push('a stop was held for a code: ' + js(stop));
+    if (!move || move.error !== 'gm_code') bad.push('a moved end asked for no code: ' + js(move));
     return bad;
   },
   'GL-LOG': async (db) => {

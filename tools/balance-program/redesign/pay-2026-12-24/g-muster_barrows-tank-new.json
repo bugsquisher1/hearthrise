@@ -1,0 +1,373 @@
+{
+ "ground": "muster_barrows",
+ "levels": [
+  60,
+  63,
+  65
+ ],
+ "seeds": 4,
+ "hours": 5,
+ "settleFromH": 2,
+ "levers": {
+  "DANGER": {
+   "powerStep": 0.0035,
+   "pullStep": 0.00175,
+   "pullMax": 8,
+   "respawnMs": 15000,
+   "stepMax": 4000,
+   "readyPm": 800,
+   "startMargin": 20,
+   "woundsMs": 60000
+  },
+  "CLIMB": {
+   "cleanRun": 2,
+   "climbMax": 8,
+   "fallSteps": 18,
+   "deathSteps": 120,
+   "coolPulls": 10
+  },
+  "RISKS": {
+   "careful": {
+    "fallPm": 450,
+    "cleanPm": 650,
+    "afterDeath": "careful"
+   },
+   "steady": {
+    "fallPm": 250,
+    "cleanPm": 450,
+    "afterDeath": "careful"
+   },
+   "bold": {
+    "fallPm": 80,
+    "cleanPm": 300,
+    "afterDeath": "steady",
+    "breakOff": false,
+    "lastPm": 70,
+    "findPm": 1250
+   }
+  }
+ },
+ "cells": {
+  "base:steady": {
+   "id": "base:steady",
+   "variant": "base",
+   "risk": "steady",
+   "L": 60,
+   "start": 0,
+   "seedsRead": 4,
+   "payX": {
+    "mean": 1.9411,
+    "sd": 0.0068,
+    "n": 4,
+    "perSeed": [
+     1.9469,
+     1.937,
+     1.9337,
+     1.9469
+    ],
+    "exact": [
+     1.94693,
+     1.93697,
+     1.93365,
+     1.94693
+    ],
+    "fromH": 2,
+    "windowH": 3
+   },
+   "held": {
+    "mean": 730,
+    "sd": 0,
+    "se": 0,
+    "perSeed": [
+     730,
+     730,
+     730,
+     730
+    ]
+   },
+   "drift": 0,
+   "within10": 100,
+   "within20": 100,
+   "changesPerH": 0,
+   "fallsPerH": 0,
+   "reachH": 1.7,
+   "pullsPerH": 64.1,
+   "killsPerH": 433,
+   "xpPerHeroH": 468427,
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 29963,
+     "sd": 182,
+     "n": 4
+    },
+    "incomePerHeroH": {
+     "mean": 32452,
+     "sd": 201,
+     "n": 4
+    },
+    "storePerHeroH": {
+     "mean": 2481,
+     "sd": 10,
+     "n": 4
+    },
+    "commonPerHeroH": {
+     "mean": 352,
+     "sd": 3,
+     "n": 4
+    },
+    "uncommonPerHeroH": {
+     "mean": 235,
+     "sd": 6,
+     "n": 4
+    },
+    "scarcePerHeroH": {
+     "mean": 402,
+     "sd": 38,
+     "n": 4
+    },
+    "otherPerHeroH": {
+     "mean": 1500,
+     "sd": 238,
+     "n": 4
+    }
+   },
+   "kit": {
+    "meal": 3,
+    "drink": 739,
+    "charge": 906,
+    "shot": 832
+   },
+   "kitIds": {
+    "plain_fire_rune": 86.5,
+    "salted_lobster": 0.2,
+    "plain_mithril_arrows": 416.2,
+    "plain_earth_rune": 0.2,
+    "plain_scored_fire_rune": 40.6,
+    "plain_scored_ice_rune": 85.4,
+    "thin_carrot_juice": 73.9,
+    "plain_water_rune": 103.2,
+    "plain_etched_earth_rune": 34,
+    "plain_etched_poison_rune": 33.7
+   },
+   "deaths": 0,
+   "wipes": 0,
+   "seedsWithADeath": 0,
+   "huntedH": 5,
+   "fourH": 3,
+   "firstDeathH": [],
+   "nearWipes": 0,
+   "nearWithDeath": 0,
+   "nearWarned": 0,
+   "nearFellAfter": 0,
+   "whys": {
+    "hold": 640,
+    "climb": 637
+   },
+   "takenShare": [
+    {
+     "style": "tank",
+     "mean": 0.896
+    },
+    {
+     "style": "bow",
+     "mean": 0.002
+    },
+    {
+     "style": "mage",
+     "mean": 0.002
+    },
+    {
+     "style": "healer",
+     "mean": 0.1
+    }
+   ],
+   "causes": {},
+   "seats": [
+    {
+     "style": "tank",
+     "dps": 12.26,
+     "landedPct": 59,
+     "dmgPerSwing": 24.89,
+     "swingsPerH": 6624.25,
+     "takenPerH": 164897.5,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_strike": 421.5,
+      "power_strike": 408.9,
+      "challenge": 272,
+      "stand_fast": 7.2
+     },
+     "dealtByRole": {
+      "brute": 404,
+      "swarm": 367,
+      "stalker": 229
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    },
+    {
+     "style": "bow",
+     "dps": 25.72,
+     "landedPct": 79.97,
+     "dmgPerSwing": 46.7,
+     "swingsPerH": 6.75,
+     "takenPerH": 311,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_volley": 270.5,
+      "hunters_mark": 285.4,
+      "precision_shot": 429.4,
+      "raking_shot": 234.2
+     },
+     "dealtByRole": {
+      "stalker": 389,
+      "swarm": 367,
+      "brute": 244
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    },
+    {
+     "style": "mage",
+     "dps": 30.48,
+     "landedPct": 72.5,
+     "dmgPerSwing": 35.89,
+     "swingsPerH": 11,
+     "takenPerH": 390.5,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "arcane_barrier": 1.2,
+      "fireball": 324.5,
+      "frost_lance": 445.7,
+      "hoarfrost": 237.7
+     },
+     "dealtByRole": {
+      "swarm": 415,
+      "brute": 386,
+      "stalker": 199
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    },
+    {
+     "style": "healer",
+     "dps": 13.03,
+     "landedPct": 83.1,
+     "dmgPerSwing": 25.26,
+     "swingsPerH": 732.25,
+     "takenPerH": 18492.75,
+     "healOutPerH": 146194.75,
+     "castsPerH": {
+      "circle_of_renewal": 98.6,
+      "protective_ward": 271.8,
+      "green_sickness": 269.4,
+      "greater_mend": 711.3,
+      "spring_tide": 15.2
+     },
+     "dealtByRole": {
+      "brute": 463,
+      "swarm": 344,
+      "stalker": 192
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    }
+   ],
+   "kinds": {
+    "barrow_pikeman": {
+     "role": "swarm",
+     "killsPerH": 225.5,
+     "ttkS": 27.7,
+     "takenPerKill": 374
+    },
+    "cairn_wight": {
+     "role": "stalker",
+     "killsPerH": 102.5,
+     "ttkS": 34.3,
+     "takenPerKill": 256
+    },
+    "muster_knight": {
+     "role": "brute",
+     "killsPerH": 96.5,
+     "ttkS": 49.8,
+     "takenPerKill": 650
+    },
+    "captain_hask": {
+     "role": "brute",
+     "killsPerH": 8,
+     "ttkS": 102.6,
+     "takenPerKill": 1368
+    }
+   },
+   "abs": {
+    "level": 80,
+    "depth": 20
+   },
+   "sustain": {
+    "freePm": 179,
+    "spellPm": 867,
+    "foodPm": 1,
+    "takenPmS": 16.15
+   }
+  }
+ },
+ "wallS": 34,
+ "candidate": "C0",
+ "worn": [
+  "fang_studs",
+  "maple_bow",
+  "maple_spellbook",
+  "maple_staff",
+  "maple_wand",
+  "mithril_belt",
+  "mithril_boots",
+  "mithril_faced_shield",
+  "mithril_gauntlets",
+  "mithril_helm",
+  "mithril_platebody",
+  "mithril_platelegs",
+  "mithril_sword",
+  "seam_jasper_band",
+  "snakeskin_belt",
+  "snakeskin_body",
+  "snakeskin_boots",
+  "snakeskin_gloves",
+  "snakeskin_helmet",
+  "snakeskin_pants",
+  "warband_bulwark",
+  "warlock_belt",
+  "warlock_body",
+  "warlock_boots",
+  "warlock_gloves",
+  "warlock_helmet",
+  "warlock_pants",
+  "wolfbone_torc"
+ ],
+ "moves": {
+  "levels:careful": null,
+  "weapon:careful": null,
+  "armor:careful": null,
+  "back:careful": null,
+  "up:careful": null,
+  "high:careful": null,
+  "skill:careful": null,
+  "levels:steady": null,
+  "weapon:steady": null,
+  "armor:steady": null,
+  "back:steady": null,
+  "up:steady": null,
+  "high:steady": null,
+  "skill:steady": null,
+  "levels:bold": null,
+  "weapon:bold": null,
+  "armor:bold": null,
+  "back:bold": null,
+  "up:bold": null,
+  "high:bold": null,
+  "skill:bold": null
+ }
+}

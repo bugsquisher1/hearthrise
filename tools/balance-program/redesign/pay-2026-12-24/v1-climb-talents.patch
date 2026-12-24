@@ -1,0 +1,28 @@
+--- a/v1-climb.mjs
++++ b/v1-climb.mjs
+@@ -152,6 +152,16 @@
+   }
+   return { rates, taken: taken.map((v) => (v.length ? avg(v) : 0)) };
+ })();
++/* --learn first|<road,road,road,road> : each seat's Talents, every point its Level gives auto-spent along that Road */
++const LEARN_ARG = arg('learn');
++const LEARN = LEARN_ARG ? await (async () => {
++  const { autoBuild, stored } = await imp('tests/_talents.mjs');
++  const { ROADS, FIRST_ROAD } = await imp('src/data/roads.js');
++  const W = { tank: 'shield', hammer: 'club', axes: 'dual_axe', bow: 'ranged', mage: 'destruction', healer: 'restoration' };
++  const ids = (LEARN_ARG === 'first' ? STYLES.map(() => 'first') : LEARN_ARG.split(',')).map((r, i) => (r === 'first' ? FIRST_ROAD[W[STYLES[i]]] : r));
++  return (L) => STYLES.map((x, i) => { if (ids[i] === '-') return null; if (!ROADS.some((r) => r.id === ids[i] && r.weapon === W[x])) throw new Error('no Road ' + ids[i] + ' for ' + x);
++    const b = autoBuild(W[x], L, ids[i]); return { weapons: { [W[x]]: stored(b) }, hearth: b.hearth, favored: null }; });
++})() : null;
+ const jobs = [], cells = [];
+ for (const v of variants) for (const risk of v.risks) {
+   const id = v.id + ':' + risk;
+@@ -162,6 +172,8 @@
+   const traitsBySeat = TRAITS_KIND ? await K.traitPlans(TRAITS_KIND, b.plans, { ...(census || {}), pool: TRAIT_POOL || undefined, perPiece: PER_PIECE || undefined }) : null;
+   const cell = { ...b.cell, options: { risk, danger: start }, hours: HOURS, seeds: 1, trace: true, ...(HOLD_LEVEL ? { holdLevel: true } : {}),
+     ...(AS_LEVEL ? { startBySeat: asLevel(b.cell), gearBySeat: pinnedKits(b.cell, v.L) } : {}), ...(traitsBySeat ? { traitsBySeat } : {}),
++    ...(argv.includes('--personal') ? { personalLoot: true } : {}),
++    ...(LEARN ? { learnedBySeat: LEARN(v.L) } : {}),
+     ...(SIGS ? { signatureBySeat: SIGS } : {}), ...(ADD_MOVES ? { addMovesBySeat: ADD_MOVES } : {}) };
+   for (const it of wornOf(b.plans.map((p) => p.kit))) WORN.add(it);
+   cells.push({ id, variant: v.id, risk, L: v.L, start, ...(traitsBySeat ? { traitsBySeat } : {}) });

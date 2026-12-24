@@ -147,3 +147,43 @@ Settled already and nothing here argues against it: the wage curve, the price of
 ## 8. How to repeat it
 
 `tools/balance-program/redesign/sinks/{ledger,stages,town-benches}.mjs`, `src/data/ground-pay.js`, `src/data/catalogue-coherence.js` (`itemUses`), and read-only counts of `player_ledger`, `account_bank` and `player_inventory`. Work benches switch: `hr_flags.work_benches`, off.
+
+## Hunt pay measured again with the new Talents and abilities (2026-12-24)
+
+A proposal only. Nothing in the game was changed. Measured on deb164034f, against live (2ead1fb0e6, v0.3.43).
+
+**How.** `v1-climb.mjs` with two additions (`tools/balance-program/redesign/pay-2026-12-24/v1-climb-talents.patch`: `--learn` gives each seat its Talents, auto-spent along its first Road; `--personal` plays the loot rule players get). Muster Barrows, Level 60, middle gear, 8 seeds x 10 h, `--settle 4 --personal --hold-level`. Runs with Talents also put Stagger and Bind Wounds on the bars. The tool alone plays the new abilities but gives nobody Talents, so the pay check judges a party without any.
+
+| Muster Barrows, hammer, bow, mage, healer | Steady gold / wage | Careful gold / wage | Careful XP / Steady XP | Steady XP / hours table |
+|---|---|---|---|---|
+| Band | 0.95 to 1.05 | 0.75 to 1.33 | 0.55 to 0.70 | |
+| Dec 23 reading (4 seeds x 7 h, one roll for the party) | 1.075 | 0.87 | 0.73 | 1.10 |
+| Big update, no Talents | 1.23 | 0.85 | 0.706 | 1.20 |
+| Big update, Talents | 2.60 | 1.75 | 0.685 | 2.29 |
+
+Seeds spread about 2% on gold and 1.5% on XP, so Steady's miss is real and Careful's 0.706 is not one. With one roll for the party, the kept reading's rule, the big update without Talents reads 1.28 and 0.72.
+
+**Live against the big update, both with auto-spent Talents.** Steady, 4 seeds x 5 h, gold a hero an hour before supplies:
+
+| Ground, Level | Hammer party: gold | XP | Tank party: gold | XP |
+|---|---|---|---|---|
+| Mosslight Glade, 23 | 20,300 to 22,200 (+9%) | -1% | 22,100 to 22,800 (+3%) | -5% |
+| Coppercap Warrens, 41 | 20,000 to 20,800 (+4%) | +16% | 21,000 to 17,900 (-15%) | -3% |
+| Muster Barrows, 60 | 22,600 to 37,900 (+68%) | +64% | 27,800 to 32,500 (+17%) | +19% |
+| Pyre Field, 80 | 25,000 to 34,600 (+39%) | +30% | 28,000 to 29,300 (+5%) | 0% |
+| Cobalt Delvings, 142 | 29,600 to 38,200 (+29%) | +17% | 29,900 to 37,100 (+24%) | +15% |
+
+Why: at Muster, Pyre and Cobalt both parties now stop at Depth 20 on Steady, inside two hours (live: Depth 8 for the hammer party at Muster). Gold rises 1.2% a step up to the reference hold, so a party that used to sit under it gains twice. On its own the hammer's Talents add 48% gold at Muster, the healer's 34%, the mage's 14%, the bow's 5% (within noise). All three Roads of every weapon land within 3% of each other.
+
+**Proposed.**
+1. Muster Barrows `coinPm` 9900 to 8300. COMPUTED (gold a kill is proportional): Steady without Talents 1.23 to 1.04, the tank party about as live pays now, the hammer party still about 40% over live. 7900 was played and read 0.999, but it cuts further than the band asks. Careful without Talents falls to 0.73, under its 0.75; with Talents it stays far over. No coin number puts both in band.
+2. Careful: no change.
+3. No coin change on the other grounds: at Pyre and Coppercap the tank party would drop under what it earns today.
+4. The Depth 20 stop is the larger question, and it is Depth range, not pay: C-10 asks 1 to 3 days to reach a ground's top. A higher top would pay more still, so the two are set together, with coin and `refKillsHead` read again after.
+5. Keep two readings for the pay check from here on, one without Talents and one with.
+
+**Gold at Levels 111 to 120** (party-sweep tool, seed 1, 3 h). Confirmed: Levels 113 to 117 net 11,800 an hour against 19,700 to 22,100 at 98 to 107. The Lime Kilns fade from Level 113 and the next open ground starts at 118; 128 to 135 has the same gap after Sallow Moss. Played on a scratch copy, same parties and dice: Lime Kilns `topLevel` 112 to 117 gives 11,800 to 16,300 net and XP 0.90 to 1.16; Sallow Moss `topLevel` 127 to 135 gives 14,800 to 21,300 and 0.96 to 1.33. Proposed for the Kilns; at the Moss 131 is a guess at the middle, not played. Opening Carter's Rest and the Ox Road would fill the first gap instead.
+
+**The Charwood against Cobalt Delvings.** Confirmed after the late Charwood change: 45 parties played on both, Steady, Charwood 5,400 less net gold an hour a hero (standard error 600), lower in 43 of 45. Against the wage: 0.91 and 1.15. The Charwood's coin cannot rise (its mixed four's first two hours pay 1.04, NG-12 allows 1.05), and cutting Cobalt would take its own under. It needs a change to the Charwood's monsters, not to pay.
+
+**Not measured:** Traits, bought gear beyond the middle kit, Vows, hand-picked Talents, parties under four at Muster.

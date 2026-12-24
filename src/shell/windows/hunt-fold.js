@@ -2,6 +2,7 @@
 // src/shell/windows/hunt-fold.js — THE HUNTS LIST'S FOLD, split from hunts.js: on today's look the grounds far above the hero wait behind one
 // line at the list's foot. The new interface (./hunts-iron.js) folds nothing. Display only: a press opens the fold, and any hero may enter any ground.
 // ════════════════════════════════════════════════════════════════════════
+import { revealInWindow } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
 
 /* A ground whose first Level is more than this above the hero waits behind one line of the list (2026-12-18: a Level 1 hero read 18 grounds to
@@ -19,3 +20,9 @@ export function foldRows(list, level, keep = new Set(), advised = new Set()) {
 /** The line over the folded grounds: how many, from which Level; pressed again it hides them. Pure. */
 export const foldWords = (far, open) => t(open ? 'hunts.far_hide' : 'hunts.far_more', { count: far.length, level: Math.min(...far.map((r) => r.band[0])) });
 export const FOLD = Object.freeze({ hunt: '~far' });
+/** The picked line in view as the window opens on it; `beside`: with the grounds on both sides of it, the easier and the harder. A line pressed in the list never moves (hunts.js marks it shown). */
+export function showLine(root, hunt, beside) {
+  const lines = [...root.querySelectorAll('.hw-hunt[data-hunt]:not([hidden])')].filter((e) => e.closest('.hw-hunt-list')), i = lines.findIndex((e) => e.getAttribute('data-hunt') === hunt);
+  if (i < 0) return;
+  for (const li of beside ? [lines[i + 1], lines[i - 1], lines[i]] : [lines[i]]) if (li) revealInWindow(li);
+}

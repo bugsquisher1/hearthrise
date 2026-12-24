@@ -76,7 +76,7 @@ import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
-import { foldRows, foldWords, FOLD } from './hunt-fold.js';
+import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
 import { scratchSlot, leadCtx, coachedTab } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
@@ -336,13 +336,7 @@ renderHunts.patch = function patchHunts(body, shown) {
     });
   }
   /* The line the window opens on stands in view: it can be the last on the list (openingPick). */
-  if (sc.shown !== sc.pick) {
-    sc.shown = sc.pick;
-    const at = root.querySelector('.hw-hunt[data-hunt="' + sc.pick + '"]');
-    /* ...with the grounds on both sides of it, the easier and the harder; a line pressed in the list never moves (its press marks it shown) */
-    revealInWindow(at);
-    if (iron && at) { const all = [...at.parentElement.querySelectorAll('.hw-hunt')], i = all.indexOf(at); for (const li of [all[i + 1], all[i - 1], at]) if (li) revealInWindow(li); }
-  }
+  if (sc.shown !== sc.pick) { sc.shown = sc.pick; showLine(root, sc.pick, iron); }
   const r = list.find((x) => x.hunt === sc.pick) || null;
   cls(root, 'is-paged', sc.paged && !!r);
   const det = root.querySelector('.hw-hunt-detail');

@@ -16,7 +16,7 @@ import { rowLines } from '../live-events-view.js';
 import { patchParts } from '../goto.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { chartHtml, patchChart, chartRegionOf, regionOf, lastDepthReached } from './hunt-chart.js';
+import { chartHtml, patchChart, regionOf, lastDepthReached } from './hunt-chart.js';
 import { ironPageHtml } from './hunt-iron-page.js';
 import { modeBest, depthFacts, ofDepths, hover, tipCard, tipLine, tipRow } from './depth-bits.js';
 import { fitSay } from './hunt-iron-face.js';

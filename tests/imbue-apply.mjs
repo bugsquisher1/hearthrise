@@ -260,7 +260,7 @@ const MUTANTS = [
   { name: 'the answer\'s envelope is dropped', edits: [['src/session/imbue-intents.js', 'await cs.load(isObj(b.envelope) ? b.envelope : null);', 'void 0;']], want: /^IA-1/, test: press },
   { name: 'the press goes to another slot', edits: [['src/shell/windows/inventory/imbue-line.js', 'applyImbue(st.account, st.cs, r.id, slot, r.fee)', "applyImbue(st.account, st.cs, r.id, 'helmet', r.fee)"]], want: /^IA-1/, test: press },
   { name: 'the line offers Imbue mid-hunt', edits: [['src/shell/windows/inventory/imbue-line.js', 'const hunting = !!h && !h.ended;', 'const hunting = false;']], want: /^IA-3/, test: press },
-  { name: 'a refusal loses the verb\'s words', edits: [['src/session/imbue-intents.js', 'return Object.assign(refusalOf(ans || {}), { verb: VERB });', 'return refusalOf(ans || {});']], want: /^IA-3/, test: press },
+  { name: 'a refusal loses the verb\'s words', edits: [['src/session/imbue-intents.js', 'return Object.assign(refusalOf(ans || {}), { verb });', 'return refusalOf(ans || {});']], want: /^IA-3/, test: press },
 ];
 
 async function main() {

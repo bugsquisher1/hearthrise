@@ -508,7 +508,7 @@ async function checks(overrides, shots, opts) {
 const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
   ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
-  ['IL-21 Imbue shows with none held', INV + 'item-presses.js', 'return !!id && imbueSlotOf(id) === slot; });', 'return false; }) || !!imbueSectionOf(cs);'],
+  ['IL-21 Imbue shows with none held', INV + 'item-presses.js', '  return !!sec && (held.some((x) => imbueSlotOf(', '  return !!sec && (true || held.some((x) => imbueSlotOf('],
   ['IL-21 Work\'s sheet takes the names of every list', 'src/styles/work.css', '.hw-job-fit-name { display: block;', '.hw-fit-name { display: block;'],
   ['IL-11 the two rows are read off squares a page hides', INV + 'iron.js', "root.querySelector('.iv-view').offsetHeight * 24", "((root.querySelector('.iv-cells .hw-pocket') || root).offsetHeight ? root.querySelector('.iv-view').offsetHeight : 0) * 24"],
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],

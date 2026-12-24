@@ -93,8 +93,14 @@ const held = async (w, u, item) => Number(await w.val('select coalesce(sum(qty),
 /* the edge's own sale of the six, at seven each */
 async function sell(w, { u, item }) {
   const v = await w.val('select version::text from public.player_state where user_id = $1 and slot = 0', [u]);
-  const r = await w.val('select public.hr_apply($1, 0, $2, gen_random_uuid(), $3::jsonb)', [u, v, js({ gold: 42, items: { [item]: -6 },
-    journal: { kind: 'shop', intent: 'vendor_sell_many:1:0123456789abcdef', meta: { lines: { [item]: [6, 7] } } } })]);
+  await w.db.exec('begin');   // the edge's own role: anyone else asking for an account is forbidden_impersonation
+  let r;
+  try {
+    await w.db.exec('set local role hr_engine');
+    r = await w.val('select public.hr_apply($1, 0, $2, gen_random_uuid(), $3::jsonb)', [u, v, js({ gold: 42, items: { [item]: -6 },
+      journal: { kind: 'shop', intent: 'vendor_sell_many:1:0123456789abcdef', meta: { lines: { [item]: [6, 7] } } } })]);
+    await w.db.exec('commit');
+  } catch (e) { await w.db.exec('rollback').catch(() => {}); throw e; }
   if (!r || r.ok !== true) throw harness('the sale answered ' + js(r));
   const id = await w.val("select id::text from public.player_ledger where user_id = $1 and gold = 42 order by id desc limit 1", [u]);
   return { sale: id, item };

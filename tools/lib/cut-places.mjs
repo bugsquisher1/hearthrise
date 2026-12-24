@@ -28,6 +28,11 @@ export const OWNER_COLUMNS = ['user_id', 'clan_id', 'session_id'];
 /** 1085's seven places, in its block's order (gen-catalogues.mjs heldGoodsBlock c_tabs; the generator refuses a mismatch). */
 export const HELD = ['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'];
 
+/** Bases of trait_pieces that are no hr_items row and never were (2672-hearth-molds.sql: a Hearth Mold is a piece row with a base of its
+    own): no items list can cut them, so P6 and its checks leave them alone. By name, so a list written before that file reads the same. */
+export const OWN_BASES = ['hearth_mold'];
+export const OWN_BASES_SQL = `array[${OWN_BASES.map((b) => `'${b}'`).join(', ')}]::text[]`;
+
 /** The pending block's places, in its run order. `pred` names a row holding a cut id, with $1 the kept ids (the census, the §4 and the
     post-replace verify all read it). `step` is the block's marker for the place. */
 export const PENDING = [
@@ -41,8 +46,8 @@ export const PENDING = [
     pred: 'h.item_id <> all ($1)' },
   { table: 'hero_tally_tasks', cols: ['reward_item'], step: 'P5', does: 'a held task keeps its count and gold; its frozen material is cleared',
     pred: 'h.reward_item <> all ($1)' },
-  { table: 'trait_pieces', cols: ['base'], step: 'P6', does: 'a Trait piece of a cut base is deleted, worn or free',
-    pred: 'h.base <> all ($1)' },
+  { table: 'trait_pieces', cols: ['base'], step: 'P6', does: 'a Trait piece of a cut base is deleted, worn or free (OWN_BASES stay)',
+    pred: `h.base <> all ($1) and h.base <> all (${OWN_BASES_SQL})` },
 ];
 
 /** A removal the database itself refuses while a hero holds the row: the column, the catalogue it references, and why that holds. */

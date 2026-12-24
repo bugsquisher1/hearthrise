@@ -4,7 +4,6 @@
 //
 //   moldBandOf(itemLevel)       the index of the band an item Level is in
 //   moldParts()                 every part a pile may take: [{ item, type, band, ground, hours, named }], sorted by item. `named`: may be asked for by name
-//   moldTypes(ground, parts)    the types a ground's own parts are of, sorted: the main pile of a mold found there is one of them
 //   partsToAdd(mold, held, opts)   what the next press of Add Parts would put in
 //   forgeFee({ itemLevel, rarity, traits })  the gold one forging costs, or null for an item no mold takes
 //
@@ -46,9 +45,6 @@ export function moldParts({ grounds = OPEN_GROUNDS, danger = DANGER_GROUNDS, mon
     .sort((a, b) => (a.item < b.item ? -1 : 1));
 }
 
-/** The types of a ground's own parts, sorted. */
-export const moldTypes = (ground, parts = moldParts()) => [...new Set(parts.filter((p) => p.ground === ground).map((p) => p.type))].sort();
-
 /** The gold one forging costs: the rarity's rerolls at the price of the item's best Trait; null for an item no mold takes. */
 export function forgeFee({ itemLevel, rarity, traits }) {
   const n = own(MOLD.rerolls, rarity) ? MOLD.rerolls[rarity] : 0, rank = Math.max(0, ...(traits || []).map((t) => t.rank));
@@ -83,6 +79,3 @@ export function partsToAdd(mold, held, { spare = new Set(), all = false, parts =
   }
   return { items, asked };
 }
-
-/** What `items` count for on a mold's three piles together, and how full it is: { have, need }. */
-export const moldTotal = (mold) => mold.piles.reduce((a, p) => ({ have: a.have + p.have, need: a.need + p.need }), { have: 0, need: 0 });

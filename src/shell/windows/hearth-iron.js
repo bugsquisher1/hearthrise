@@ -153,7 +153,8 @@ export function patchIron(root, ctx, sc, repaint) {
   const forge = FORGE.forging(s.cs, sc), top = root.querySelector('.ti-top');
   markup(top, FORGE.tabsHtml(s.cs, sc));
   cls(top, 'is-on', !!top.firstChild); cls(root, 'is-forge', forge);
-  Object.assign(fire, { full, keep: s.flame.keep });
+  /* a forging has the fire roaring, whatever stands in it */
+  Object.assign(fire, { full: forge ? 1 : full, forge, keep: s.flame.keep });
   if (w && h) {
     keepingFocus(scene, () => markup(scene.querySelector('.ti-over'), forge ? FORGE.sceneHtml(ctx, sc) : sceneHtml(ctx, s, w, h)));
     paintScene(ctx.doc, scene.querySelector('.ti-canvas'), 'hearth', w + 'x' + h, (host) => drawFirebox(host, w, h, fire));

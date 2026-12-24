@@ -3007,6 +3007,13 @@ jobs:
         run: |
           node tests/ground-dressing.mjs
           node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      # tests/hearth-forge-client.mjs
+      - name: Hearth Molds and the forging in the browser - the read, the parts, the four presses, off until the server confirms
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hearth-forge-client.mjs
+          node tools/mutant-gate.mjs node tests/hearth-forge-client.mjs --mutate
       # tests/home-tiers.mjs
       - name: Home tiers - each property rung its own bigger home
         if: ${{ !cancelled() }}
@@ -9072,6 +9079,15 @@ jobs:
         run: |
           node tests/farm-company.mjs
           node tools/mutant-gate.mjs node tests/farm-company.mjs --mutate
+      # tests/hearth-molds-db.mjs
+      - name: Hearth Molds - found on both paths, filled, forged, and the third Trait everywhere (2460, 2462)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/gen-hearth-molds.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-hearth-molds.mjs --selftest
+          node tests/hearth-molds-db.mjs
+          node tools/mutant-gate.mjs node tests/hearth-molds-db.mjs --mutate
       # tests/hearth-storage.mjs
       - name: Hearth fuel from Storage - the race and its key, a full bag spends nothing, the depot before the purse
         if: ${{ !cancelled() }}

@@ -123,6 +123,7 @@ export function tipHtml(id, o) {
   const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';
   const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
   if (src.length) h += '<p class="hw-tip-line"><small>' + t('panes.comes_from') + '</small>' + esc(src.join('. ')) + '</p>';
+  if (opt.partType) h += '<p class="hw-tip-line"><small>' + t('item.part_type') + '</small>' + esc(opt.partType) + '</p>';
   if (!worn) h += '<p class="hw-tip-line"><small>' + t('panes.used_for') + '</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an
      item the bag doesn't hold (a Buy row) just has no value line. A Trait piece is priced as ITSELF: the server's `sell`, what

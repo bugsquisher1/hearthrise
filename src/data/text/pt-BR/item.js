@@ -9,6 +9,8 @@ export const ITEM = {
   qty_item: '{qty} {item}',
   rarity_very_rare: 'Muito Raro',
   rarity_hearthforged: 'Forjado na Fogueira',
+  forged_by: 'Forjado Por',
+  part_type: 'Tipo de Parte',
   rarity_signature: 'Exclusivo',
   rarity_mold: 'Molde',
   hearth_mold: 'Molde da Fogueira',

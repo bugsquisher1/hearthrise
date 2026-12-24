@@ -219,14 +219,14 @@ const nameKey = (id) => fold(itemName(id));
 /**
  * One view of the bag: category, search and sort.
  * @param {{id:string, qty:number}[]} items
- * @param {{cat?:string, query?:string, sort?:string, bids?:Map, seen?:object}} o
+ * @param {{cat?:string, query?:string, sort?:string, bids?:Map, seen?:object, also?:(id:string)=>string}} o   `also`: more words a search finds an item by
  */
 export function view(items, o) {
   const cat = o.cat || 'all';
   const q = fold(o.query).trim();
   const bids = o.bids || new Map();
   const seen = o.seen || {};
-  const rows = items.filter((r) => (cat === 'all' || kindOf(r.id) === cat) && (!q || nameKey(r.id).includes(q) || kindOf(r.id).includes(q)));
+  const rows = items.filter((r) => (cat === 'all' || kindOf(r.id) === cat) && (!q || nameKey(r.id).includes(q) || kindOf(r.id).includes(q) || (!!o.also && fold(o.also(r.id)).includes(q))));
   const byName = (a, b) => nameKey(a.id).localeCompare(nameKey(b.id));
   const worth = (r) => (bids.has(r.id) ? bids.get(r.id) * r.qty : -1);
   const at = (r) => (isNew(seen, r.id, r.qty) ? Number.MAX_SAFE_INTEGER : seen[r.id][1]);

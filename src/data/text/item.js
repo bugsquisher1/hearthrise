@@ -12,6 +12,8 @@ export const ITEM_TEXT = Object.freeze({
   rarity_rare: 'Rare',
   rarity_very_rare: 'Very Rare',
   rarity_hearthforged: 'Hearthforged',
+  forged_by: 'Forged By',
+  part_type: 'Part Type',
   rarity_signature: 'Signature',
   rarity_mold: 'Mold',
   hearth_mold: 'Hearth Mold',

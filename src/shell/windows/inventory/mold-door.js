@@ -4,15 +4,17 @@
 // A mold takes no bag slot and never stacks: one square each, how full it is in a small bar. There only while the server's `pieces` section holds one. A
 // press opens the panel (./mold.js, loaded with its sheet the first time), as a scroll's square does (./scroll-door.js).
 //   moldSquaresHtml() / moldPanelHtml() / patchMolds(root, st, ctx)   the squares and the panel; answers how many squares stand
+//   partTypeOf(id)          a part's type, for Item Details, the hover card and the search
 //   actMold(st, action, el, repaint, send)          `mold-open`, `mold-close` and the panel's own presses
 // ════════════════════════════════════════════════════════════════════════
 import { attr, cls, element, prop, rows, style } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { PIXEL_DIR } from '../../../data/item-art.js';
-import { moldsOf } from '../../../session/piece-sections.js';
+import { forgeOpen, moldsOf } from '../../../session/piece-sections.js';
 import { bodyLoader } from '../../body-loader.js';
 import { lazySheet } from '../../lazy-sheet.js';
 
+export const MOLD_ART = PIXEL_DIR + 'hearth_mold.png';
 const panel = bodyLoader(new URL('./mold.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
   lazySheet(new URL('../../../styles/forge.css', import.meta.url).href + new URL(import.meta.url).search, 'forge'));
 
@@ -20,7 +22,9 @@ const panel = bodyLoader(new URL('./mold.js', import.meta.url).href + new URL(im
 export const moldSquaresHtml = () => '<div class="hm-squares" hidden></div>';
 export const moldPanelHtml = () => '<div class="hm-host" hidden><p class="hh-empty is-on" role="status"></p></div>';
 
-const square = '<button type="button" class="m-socket hh-tool hm-square" data-hs-act="mold-open"><img src="' + PIXEL_DIR + 'hearth_mold.png" alt="" width="32" height="32" draggable="false"><i class="hm-fill"><i></i></i></button>';
+const square = '<button type="button" class="m-socket hh-tool hm-square" data-hs-act="mold-open"><img src="' + MOLD_ART + '" alt="" width="32" height="32" draggable="false"><i class="hm-fill"><i></i></i></button>';
+/** A monster part's type in a mold's words ("Raider Parts"), while the Great Hearth forges and the panel's file is here; else ''. */
+export const partTypeOf = (id) => (panel.body ? panel.body.typeWords(id) : '');
 /** How full a mold is, 0 to 1: its piles counted together. Pure. */
 export const fillOf = (m) => (m.unopened ? 0 : m.mold.piles.reduce((n, p) => n + p.have, 0) / m.mold.piles.reduce((n, p) => n + p.need, 0));
 
@@ -39,8 +43,10 @@ export function patchMolds(root, st, ctx) {
     },
   });
   prop(host, 'hidden', !open);
+  /* the parts say their type (partTypeOf) while there are molds to fill */
+  if ((list.length || forgeOpen(st.cs)) && !panel.body) panel.load(() => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
   if (!open) return shown.length;
-  if (!panel.body) { panel.load(() => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); }); const p = host.querySelector('.hh-empty'); if (p) p.textContent = panel.words(); return shown.length; }
+  if (!panel.body) { const p = host.querySelector('.hh-empty'); if (p) p.textContent = panel.words(); return shown.length; }
   panel.body.patchMoldPanel(host, st, ctx, open);
   return shown.length;
 }

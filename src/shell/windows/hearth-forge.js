@@ -15,12 +15,10 @@
 import '../../data/text/late/forge.js';
 import '../../data/text/late/details.js';
 import { MOLD } from '../../data/hearth-molds.js';
-import { PIXEL_DIR } from '../../data/item-art.js';
 import { IK } from '../../render/iron-kit.js';
 import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { goldOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { forgeOpen, freePiecesOf, moldsOf, pieceById, piecesOf } from '../../session/piece-sections.js';
 import { forgePiece, pickForged } from '../../session/hearth-forge.js';
@@ -29,6 +27,7 @@ import { pieceName, standingWord, traitRules, traitWords } from '../piece-words.
 import { needGoldWords, purseShort, runIntent } from '../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../armed-ask.js';
 import { busyWords } from '../training-words.js';
+import { MOLD_ART } from './inventory/mold-door.js';
 import { fitsWords, ownWords } from '../mold-words.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
@@ -49,10 +48,12 @@ const askKey = (s) => 'forge:' + s.mold.id + ':' + s.item.id + ':' + s.item.forg
 /* why the paid press is off, or '' */
 const offWhy = (s) => (s.out ? busyWords(s.cs, t('forge.forge')) : !s.mold ? t('forge.pick_mold') : !isFull(s.mold) ? t('forge.not_full') : !s.item ? t('forge.pick_item') : purseShort(s.cs, s.item.forgeFee) ? needGoldWords(s.item.forgeFee) : '');
 
-export const forging = (cs, sc) => sc.forge === true && forgeOpen(cs);
-export const tabsHtml = (cs, sc) => (forgeOpen(cs) ? IK.tabs([['fire', false], ['forge', true]].map(([id, on]) => IK.tab(t('forge.' + id), { act: 'forge-tab', on: (sc.forge === true) === on, attrs: { 'data-tab': id } })).join('')) : '');
+/* an item waiting for its Trait opens the window on the Forge */
+const onForge = (cs, sc) => sc.forge ?? (piecesOf(cs)?.pieces || []).some((p) => p.forge);
+export const forging = (cs, sc) => onForge(cs, sc) && forgeOpen(cs);
+export const tabsHtml = (cs, sc) => (forgeOpen(cs) ? IK.tabs([['fire', false], ['forge', true]].map(([id, on]) => IK.tab(t('forge.' + id), { act: 'forge-tab', on: onForge(cs, sc) === on, attrs: { 'data-tab': id } })).join('')) : '');
 
-const moldPic = '<img src="' + PIXEL_DIR + 'hearth_mold.png" alt="" width="32" height="32" draggable="false">';
+const moldPic = '<img src="' + MOLD_ART + '" alt="" width="32" height="32" draggable="false">';
 const well = (html, words) => '<span class="hg-well"><span class="hg-ico">' + html + '</span><b>' + esc(words) + '</b></span>';
 const traitHtml = (r, extra = '', c = '') => '<li class="hg-trait' + c + '"><b>' + esc(r.head) + '</b><span>' + esc(r.text) + '</span>' + extra + '</li>';
 
@@ -66,7 +67,7 @@ export function sceneHtml(ctx, sc) {
   if (done) {
     const last = done.traits.length - 1;
     return '<div class="hg-offer hg-done is-' + esc(done.rarity) + '">' + well(itemIconHtml(ctx.glyphs, done), pieceName(done)) + '<small>' + esc(standingWord(done)) + '</small><ul class="hg-list">'
-      + traitRules(done).map((r, i) => traitHtml(r, '', i === last ? ' is-new' : '')).join('') + '</ul>' + (done.forgedBy ? IK.row(t('forge.forged_by'), done.forgedBy) : '') + '</div>';
+      + traitRules(done).map((r, i) => traitHtml(r, '', i === last ? ' is-new' : '')).join('') + '</ul>' + (done.forgedBy ? IK.row(t('item.forged_by'), done.forgedBy) : '') + '</div>';
   }
   return '<div class="hg-set">' + well(s.mold ? moldPic : '', t('forge.mold')) + well(s.item ? itemIconHtml(ctx.glyphs, s.item) : '', s.item ? pieceName(s.item) : t('forge.item')) + '</div>';
 }

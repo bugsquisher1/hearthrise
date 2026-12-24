@@ -68,6 +68,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { unlockRing, pickRingKey, depositRingKey } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
+import { partTypeOf } from './mold-door.js';
 import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
@@ -120,6 +121,7 @@ export function bagTipOpts(st, id) {
     bid: st.shop ? (st.shop.bids.has(id) ? st.shop.bids.get(id) : null) : undefined,
     worn: slot ? (st.eq[slot] || null) : undefined,
     wornPiece: slot ? wornPieceOf(st.cs, slot) : null,
+    partType: partTypeOf(id),
     locked: !!(st.rules && st.rules.locked.has(id)),
     rule: st.rules ? (st.rules.loot[id] || 'keep') : null,
     offers: st.shop ? st.shop.offers : null,

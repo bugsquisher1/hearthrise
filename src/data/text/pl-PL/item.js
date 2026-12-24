@@ -9,6 +9,8 @@ export const ITEM = {
   qty_item: '{qty} {item}',
   rarity_very_rare: 'Bardzo Rzadki',
   rarity_hearthforged: 'Wykuty w Palenisku',
+  forged_by: 'Wykute przez',
+  part_type: 'Rodzaj części',
   rarity_signature: 'Unikatowy',
   rarity_mold: 'Forma',
   hearth_mold: 'Forma z Paleniska',

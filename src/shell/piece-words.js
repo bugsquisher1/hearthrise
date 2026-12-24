@@ -79,7 +79,7 @@ export const ruleWords = (p) => (p && p.signature && own(SIGNATURES, p.signature
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
 const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));
 export function foundWords(p) {
-  return p ? [levelWords(p), whereWords(p)].filter(Boolean).join(' · ') : '';
+  return p ? [levelWords(p), whereWords(p), p.forgedBy ? t('item.forged_by') + ': ' + p.forgedBy : ''].filter(Boolean).join(' · ') : '';
 }
 /** Where a piece was found alone, no Level: "Muster Barrows, depth 3" ('' with none). A row that says the Level elsewhere reads this. */
 export function whereWords(p) {

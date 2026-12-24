@@ -312,6 +312,13 @@
 [data-hs-win="inventory"] .hw-inv > * { flex: none; }
 [data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; }
 [data-hs-win="inventory"] .ds-square:not([hidden]) { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+[data-hs-win="inventory"] .hm-squares:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.hm-square { position: relative; }
+.hm-square > img { display: block; image-rendering: pixelated; }
+.hm-square.is-shut > img { opacity: .6; }
+.hm-fill { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 4px; background: var(--k-void, var(--line-soft)); }
+.hm-fill > i { display: block; height: 100%; background: var(--rar-legendary); }
+.hm-square.is-full .hm-fill > i { background: var(--green); }
 /* the column beside the doll: the bag gives way first (to two rows), then the column scrolls on its own, the doll standing still beside it */
 [data-hs-win="inventory"] .hw-inv-side { align-self: stretch; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
 [data-hs-win="inventory"] .hw-inv-side > * { flex: none; }

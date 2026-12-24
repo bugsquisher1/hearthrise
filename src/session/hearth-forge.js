@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/hearth-forge.js — THE HEARTH MOLD'S FOUR PRESSES (2462-hearth-molds.sql, docs/design/hearthforged.md).
 //   fillMold(account, cs, mold, items)       hr_mold_fill: `items` { item: how many }, taken from this hero's bag, then Storage
-//   emptyMold(account, cs, mold)             hr_mold_empty: every part back in Storage
+//   emptyMold(account, cs, mold)             hr_mold_empty: every part back
 //   forgePiece(account, cs, mold, piece)     hr_forge at the fee the section showed (piece.forgeFee); the item is then held with two Traits to choose from
 //   pickForged(account, cs, piece, trait)    hr_forge_pick: one of the two (piece.forge.offer)
 // ONE PRESS, ONE KEY: a lost answer keeps its key, and the same press again asks with it, so nothing is taken or paid twice. An ok answer IS the

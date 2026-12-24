@@ -9,7 +9,7 @@
 //     [Add 96 Parts] [Take Parts Back]                       an empty one: Sell, and Give to a friend who was in its hunt
 // The part drawn beside a type's pile is the one this account holds most of. What Add Parts puts in is worked out by the server's own rule
 // (src/core/hearth-mold.js partsToAdd) from this hero's bag and Storage; the counts move only from the answer. A part imbuements use is left out of it
-// and has a press of its own that names it and asks once.
+// and has a press of its own, once nothing else fits, that names it and asks once.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/forge.js';
 import { markup } from '../../../render/paint.js';
@@ -19,7 +19,6 @@ import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { moldParts, partsToAdd } from '../../../core/hearth-mold.js';
 import { imbuePartUses } from '../../../data/imbue-rules.js';
-import { PIXEL_DIR } from '../../../data/item-art.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { bagOf, bankOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
@@ -30,6 +29,7 @@ import { emptyMold, fillMold } from '../../../session/hearth-forge.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { busyWords } from '../../training-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
+import { MOLD_ART } from './mold-door.js';
 import { fitsWords, ownWords, pileName } from '../../mold-words.js';
 
 const PARTS = moldParts(), ROW = new Map(PARTS.map((p) => [p.item, p])), SPARE = new Set(imbuePartUses().keys());
@@ -37,6 +37,8 @@ const heldOf = (cs) => { const out = {}; for (const r of [...(bagOf(cs) || []), 
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 /* the part that stands for a type: the one held most, else the first by name */
 const faceOf = (p, held) => (p.kind === 'named' ? p.what : PARTS.filter((x) => x.type === p.what).sort((a, b) => (held[b.item] || 0) - (held[a.item] || 0))[0].item);
+/** "Raider Parts" for a part a mold may take, '' for anything else. */
+export const typeWords = (id) => (ROW.has(id) ? t('forge.type_' + ROW.get(id).type) : '');
 const inMold = (m) => sum(m.mold.parts);
 const askKey = (m, what) => 'mold:' + what + ':' + m.id;
 
@@ -56,17 +58,16 @@ function pressesHtml(st, m, held) {
   const why = out ? '<p class="hm-why">' + esc(busyWords(st.cs, t('forge.mold'))) + '</p>' : m.escrow ? '<p class="hm-why">' + esc(t('forge.listed')) + '</p>' : '';
   if (m.unopened) return why + '<div class="hm-do">' + act(t('forge.open'), 'mold-unseal', { primary: true }) + '</div>';
   if (m.escrow) return why;
-  const { add, spare } = addsOf(m.mold, held), n = sum(add), left = Object.keys(spare), any = inMold(m) > 0, full = m.mold.piles.every((p) => p.have >= p.need), asking = askStands(st.sc, askKey(m, 'spare'));
-  return why + (left.length && !full ? '<div class="hm-spare">' + IK.row(t('forge.spare'), left.map((id) => itemName(id) + ' ×' + whole(spare[id])).join(', ')) + '</div>' : '')
-    + '<div class="hm-do">' + (full ? '<b class="hm-ready">' + esc(t('forge.full')) + '</b>' : act(n ? t('forge.add', { n: whole(n) }) : t('forge.add_none'), 'mold-add', { primary: n > 0, off: !n }))
-    + (left.length && !full ? act(asking ? t('controls.sure') : t('forge.add_spare'), 'mold-spare', { primary: asking }) : '')
+  const { add, spare } = addsOf(m.mold, held), n = sum(add), left = n ? [] : Object.keys(spare), any = inMold(m) > 0, full = m.mold.piles.every((p) => p.have >= p.need), asking = askStands(st.sc, askKey(m, 'spare'));
+  return why + '<div class="hm-do">' + (left.length && !full ? '<div class="hm-spare">' + IK.row(t('forge.spare'), left.map((id) => itemName(id) + ' ×' + whole(spare[id])).join(', ')) + '</div>' : '') + (full ? '<b class="hm-ready">' + esc(t('forge.full')) + '</b>' : left.length ? '' : act(n ? t('forge.add', { n: whole(n) }) : t('forge.add_none'), 'mold-add', { primary: n > 0, off: !n }))
+    + (left.length && !full ? act(asking ? t('controls.sure') : t('forge.add', { n: whole(sum(spare)) }), 'mold-spare', { primary: asking }) : '')
     + (any ? act(t('forge.take'), 'mold-take') : (m.sell === null ? '' : act(askStands(st.sc, askKey(m, 'sell')) ? t('controls.sure') : t('forge.sell', { gold: gold(m.sell) }), 'mold-sell'))
       + (m.give ? m.give.to.map((g, i) => act(t('forge.give', { name: g.name }), 'mold-give', { attrs: { 'data-to': i } })).join('') : '')) + '</div>';
 }
 
 export function patchMoldPanel(host, st, ctx, m) {
   const held = m.unopened ? {} : heldOf(st.cs);
-  markup(host, '<div class="hm"><div class="hm-head"><img src="' + PIXEL_DIR + 'hearth_mold.png" alt="" width="64" height="64" draggable="false"><div><h4 class="hm-title">' + esc(t('item.hearth_mold')) + '</h4>'
+  markup(host, '<div class="hm"><div class="hm-head"><img src="' + MOLD_ART + '" alt="" width="32" height="32" draggable="false"><div><h4 class="hm-title">' + esc(t('item.hearth_mold')) + '</h4>'
     + (m.unopened ? '' : IK.row(t('forge.fits'), fitsWords(m.mold))) + '</div></div>' + (m.unopened ? '' : '<ul class="hm-piles">' + m.mold.piles.map((p) => pileHtml(ctx, p, held)).join('') + '</ul>') + pressesHtml(st, m, held)
     + '<p class="hm-said" role="status" aria-live="polite">' + esc(st.sc.msgAt === 'mold' ? st.sc.msg : '') + '</p></div>');
 }

@@ -62,20 +62,20 @@ export const gmEventMake = (account, e) => event(account, 'gm_event_make', () =>
 export const gmEventEnd = (account, id, ends) => event(account, 'gm_event_end', () => account.server.rpc('hr_gm_event_end', { p_event: id, p_ends: ends, p_idem: key() }));
 
 /* The Record, the Players page, Return Item, the Switches and Find the Game Master: an answer's own numbers stay beside a refusal's code. */
-const rpcOf = (account, verb, name, args) => { const said = /** @type {any} */ ({}); return ask(account, verb, async () => { const a = await account.server.rpc(name, args); said.body = a && a.body; return a; })
+const rpcOf = (account, verb, send) => { const said = /** @type {any} */ ({}); return ask(account, verb, async () => { const a = await send(account.server); said.body = a && a.body; return a; })
   .then((r) => (r.ok || !said.body || typeof said.body !== 'object' ? r : { ...said.body, ...r })); };
-export const gmRecord = (account, before, all) => rpcOf(account, 'gm_record', 'hr_gm_record', { p_before: before || null, p_all: all === true });
-export const gmAccount = (account, target) => rpcOf(account, 'gm_account', 'hr_gm_account', { p_target: target });
-export const gmItems = (account, target, what, before) => rpcOf(account, 'gm_items', 'hr_gm_items', { p_target: target, p_what: what, p_before: before || null });
+export const gmRecord = (account, before, all) => rpcOf(account, 'gm_record', (server) => server.rpc('hr_gm_record', { p_before: before || null, p_all: all === true }));
+export const gmAccount = (account, target) => rpcOf(account, 'gm_account', (server) => server.rpc('hr_gm_account', { p_target: target }));
+export const gmItems = (account, target, what, before) => rpcOf(account, 'gm_items', (server) => server.rpc('hr_gm_items', { p_target: target, p_what: what, p_before: before || null }));
 const returnArgs = (target, row, item, reason, check) => ({ p_target: target, p_row: row, p_item: item, p_reason: reason, p_check: check, p_idem: check ? null : key() });
-export const gmReturnCheck = (account, target, row, item) => rpcOf(account, 'gm_item_check', 'hr_gm_return', returnArgs(target, row, item, null, true));
-export const gmReturn = (account, target, row, item, reason) => rpcOf(account, 'gm_item_return', 'hr_gm_return', returnArgs(target, row, item, reason, false));
-export const gmReturnUndo = (account, id, reason) => rpcOf(account, 'gm_item_undo', 'hr_gm_return_undo', { p_id: id, p_reason: reason, p_idem: key() });
-export const gmSwitches = (account) => rpcOf(account, 'gm_switches', 'hr_gm_switches', {});
-export const gmSwitch = (account, name, on, reason) => rpcOf(account, 'gm_switch', 'hr_gm_switch', { p_key: name, p_on: on, p_reason: reason, p_idem: key() });
-export const gmFinds = (account) => rpcOf(account, 'gm_finds', 'hr_gm_find_state', {});
-export const gmFindStart = (account, slot) => rpcOf(account, 'gm_find_start', 'hr_gm_find_start', { p_slot: slot, p_idem: key() });
-export const gmFindEnd = (account, id) => rpcOf(account, 'gm_find_end', 'hr_gm_find_end', { p_id: id, p_idem: key() });
+export const gmReturnCheck = (account, target, row, item) => rpcOf(account, 'gm_item_check', (server) => server.rpc('hr_gm_return', returnArgs(target, row, item, null, true)));
+export const gmReturn = (account, target, row, item, reason) => rpcOf(account, 'gm_item_return', (server) => server.rpc('hr_gm_return', returnArgs(target, row, item, reason, false)));
+export const gmReturnUndo = (account, id, reason) => rpcOf(account, 'gm_item_undo', (server) => server.rpc('hr_gm_return_undo', { p_id: id, p_reason: reason, p_idem: key() }));
+export const gmSwitches = (account) => rpcOf(account, 'gm_switches', (server) => server.rpc('hr_gm_switches', {}));
+export const gmSwitch = (account, name, on, reason) => rpcOf(account, 'gm_switch', (server) => server.rpc('hr_gm_switch', { p_key: name, p_on: on, p_reason: reason, p_idem: key() }));
+export const gmFinds = (account) => rpcOf(account, 'gm_finds', (server) => server.rpc('hr_gm_find_state', {}));
+export const gmFindStart = (account, slot) => rpcOf(account, 'gm_find_start', (server) => server.rpc('hr_gm_find_start', { p_slot: slot, p_idem: key() }));
+export const gmFindEnd = (account, id) => rpcOf(account, 'gm_find_end', (server) => server.rpc('hr_gm_find_end', { p_id: id, p_idem: key() }));
 
 /* What the game and Discord are told (2071-gm-notices.sql), by the Announce page (game-master-announce.js). */
 const noticeArgs = (n, check) => ({ p_kind: n.kind, p_words: n.words, p_starts: n.starts, p_minutes: n.minutes, p_game: n.game, p_discord: n.discord, p_check: check, p_idem: check ? null : key() });

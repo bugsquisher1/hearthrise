@@ -22,7 +22,7 @@ export const verbWords = (v) => (hasText('gmtools.rc_v_' + v) ? t('gmtools.rc_v_
 /** A row's reason; a switch's begins with the server's own key, said here by its name. Pure. */
 export const reasonOf = (r) => { const m = /^switch_/.test(r.verb) && /^([a-z_]+): (.*)$/.exec(r.reason || ''); return m ? switchName(m[1]) + ': ' + m[2] : r.reason || ''; };
 const SKELETON = () => '<div class="gr"><div class="gr-list"><h3 class="ik-sec">' + esc(t('gmtools.tab_record')) + '</h3><div class="gt gr-table"><div class="gt-head"><span>'
-  + ['when', 'action', 'player', 'reason'].map((k) => esc(t('gmtools.' + k))).join('</span><span>') + '</span></div><ul class="gt-rows gr-rows"></ul></div><p class="hh-empty gr-none"></p>'
+  + ['gmtools.when', 'gmtools.action', 'gmtools.player', 'gmtools.reason'].map((k) => esc(t(k))).join('</span><span>') + '</span></div><ul class="gt-rows gr-rows"></ul></div><p class="hh-empty gr-none"></p>'
   + '<div class="gm-row">' + IK.btn(t('gmtools.older'), { act: 'gr-more', cls: 'gr-more' }) + IK.btn(t('gmtools.refresh'), { act: 'gr-read' }) + IK.btn(t('gmtools.rc_all'), { act: 'gr-all' }) + '</div>'
   + '<p class="gl-note">' + esc(t('gmtools.rc_kept')) + '</p><p class="gr-said" role="status" aria-live="polite"></p></div>'
   + '<div class="gr-side"><h3 class="ik-sec">' + esc(t('gmtools.tab_access')) + '</h3><div class="gr-access"></div><h3 class="ik-sec">' + esc(t('gmtools.rc_today')) + '</h3><div class="gr-today"></div><div class="gm-access"></div></div></div>';

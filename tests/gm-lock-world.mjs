@@ -26,7 +26,7 @@ const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recu
 const WIN = '[data-hs-win="game-master"]', act = (a) => WIN + ' [data-hs-act="' + a + '"]';
 const seen = (page, q) => page.waitForSelector(WIN + ' ' + q, { state: 'visible', timeout: 20000 }).then(() => true, () => false);
 const said = (page, re) => page.waitForFunction(([w, src]) => new RegExp(src).test((document.querySelector(w + ' .gl-said') || {}).textContent || ''), [WIN, re.source], { timeout: 20000 }).then(() => true, () => false);
-const isOpen = (page) => page.evaluate((w) => !!document.querySelector(w + ' .gl-tools:not([hidden]) .gm-part'), WIN);
+const isOpen = (page) => page.evaluate((w) => !!document.querySelector(w + ' .gl-tools:not([hidden]) .gm-page:not([hidden])'), WIN);
 async function openWindow(page, o) {
   for (let i = 0; i < 30 && !(await menuLines(page, groupOf('game-master'), o).catch(() => [])).includes('game-master'); i++) await page.waitForTimeout(700);
   await pressBar(page, 'game-master', o);

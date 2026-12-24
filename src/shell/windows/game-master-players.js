@@ -7,6 +7,7 @@
 // naming the hero. What the walled Game Master account may be given stands on that account's own page alone.
 //   accountsOf(heroes, now)   the list's rows, an account each, in their groups. Pure
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/gmevents.js';
 import '../../data/text/late/gmtools.js';
 import { attr, cls, element, markup, prop, rows, text } from '../../render/paint.js';
 import { IK } from '../../render/iron-kit.js';
@@ -202,7 +203,7 @@ async function runConfirmed(ctx, st, c, why) {
     const r = await gmBan(account, id, why);
     said(ctx, st, r, t('gmtools.pl_ban_done', { name }));
     /* A town job needs the engine: each one the server named stops by the player's own path. */
-    if (r && r.ok) for (const j of r.jobs || []) await gmStop(account, ctx.character, id, j.slot, why);
+    if (r && r.ok) for (const j of r.jobs || []) { const s = await gmStop(account, ctx.character, id, j.slot, why); if (!s.ok) refused(ctx, st, s); }
   }
   await reread(ctx, st);
 }

@@ -30,7 +30,7 @@ const WHATS = Object.freeze([['all', 'gmtools.it_all'], ['sold', 'gmtools.it_sol
 export const linesOf = (list) => (list || []).flatMap((r) => (r.lines || []).filter((l) => HOWS.includes(l.how)).map((l) => ({ ...l, row: r.row, at: Date.parse(r.at), hero: r.hero, key: r.row + ':' + l.item })));
 /* the server lets one be given back again after an undo, once */
 const returned = (l) => !!l.returned && !l.returned.undone;
-const returnable = (l) => (l.how === 'sold' || l.how === 'broken') && !returned(l);
+export const returnable = (l) => (l.how === 'sold' || l.how === 'broken') && !returned(l);
 const partsWords = (parts) => Object.entries(parts || {}).map(([id, n]) => whole(Number(n)) + ' ' + itemName(id)).join(', ');
 /** What came of it: gold in, gold out, parts, or what became of a return. Pure. */
 export function resultOf(l) {
@@ -42,7 +42,7 @@ export function resultOf(l) {
 const SKELETON = () => '<div class="gi"><div class="gi-list"><div class="gi-head">' + IK.btn(t('gmtools.back'), { act: 'gi-back' }) + '<h3 class="gi-name"></h3><span class="gi-what">' + esc(t('gmtools.it_days')) + '</span></div>'
   + '<div class="gi-tools">' + IK.search({ placeholder: t('gmtools.it_find'), label: t('gmtools.it_find'), attrs: { 'data-hs-act': 'gi-find' } })
   + '<div class="ik-choices" role="group">' + WHATS.map(([id, label]) => IK.btn(t(label), { act: 'gi-kind', attrs: { 'data-id': id } })).join('') + '</div></div>'
-  + '<div class="gt gi-table"><div class="gt-head"><span>' + ['when', 'action', 'item', 'hero', 'result'].map((k) => esc(t('gmtools.' + k))).join('</span><span>') + '</span></div><ul class="gt-rows gi-rows"></ul></div>'
+  + '<div class="gt gi-table"><div class="gt-head"><span>' + ['gmtools.when', 'gmtools.action', 'gmtools.item', 'gmtools.hero', 'gmtools.result'].map((k) => esc(t(k))).join('</span><span>') + '</span></div><ul class="gt-rows gi-rows"></ul></div>'
   + '<p class="hh-empty gi-none"></p>' + IK.btn(t('gmtools.older'), { act: 'gi-more', cls: 'gi-more' }) + '</div>'
   + '<div class="gi-side"><h4 class="ik-sec">' + esc(t('gmtools.it_return')) + '</h4><p class="gl-note gi-pick">' + esc(t('gmtools.it_pick')) + '</p>'
   + '<div class="gi-one" hidden><div class="gi-card"></div><div class="gi-facts"></div><input class="hh-num gm-field gi-why" type="text" maxlength="200" aria-label="' + esc(t('gmtools.reason')) + '" placeholder="' + esc(t('gmtools.reason')) + '">'

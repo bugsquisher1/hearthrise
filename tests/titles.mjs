@@ -46,6 +46,7 @@ import { OUT_FILE, WAS_FILE, ALL_TITLES } from '../tools/gen-title-catalogue.mjs
 import { SLAYER_TITLES, slayerTitleId } from '../src/data/slayer-titles.js';
 import { MASTERY, masteryKills } from '../src/data/mastery.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
+import { FINDERS_TITLE } from '../src/data/titles.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,6 +57,8 @@ const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')
 const CATALOGUE = OUT_FILE;   // the generator's current forward file: an older catalogue file is applied history and re-running it after its successor would roll the words back
 const OLD_CATALOGUE = WAS_FILE;   // the one in force where TT-AGAIN stands
 const SLAYER_FILE = '1678-slayer-titles.sql';
+/* THE ONE TITLE NOTHING BUYS (2075-gm-find.sql): marked with the Slayer's so it is sent only to who holds it; tests/gm-find.mjs is its guard */
+const WON = Object.freeze({ keen_eyed: Object.freeze({ words: FINDERS_TITLE, price: 0, kills: 1, monsters: ['game_master'] }) });
 const FILE = '2027-02-28-titles.sql';
 const COLORS = '2027-03-05-hero-colors.sql';   // restates hr_title_wear: a second apply of this file is followed by that one's, as the chain orders them
 const BUY = 'public.hr_title_buy(integer,text,bigint,uuid)';
@@ -149,10 +152,10 @@ const ARMS = {
   'TT-RULES': async (db, X) => {
     const out = [];
     const rows = await titles(db);
-    const want = Object.keys(ALL_TITLES), plain = Object.keys(X.T.TITLES);
+    const want = Object.keys(ALL_TITLES).concat(Object.keys(WON)), plain = Object.keys(X.T.TITLES);
     if (rows.map((r) => r.title_id).join() !== want.join()) out.push(`the table holds ${rows.map((r) => r.title_id)}, the data file ${want}`);
     for (const r of rows) {
-      const d = ALL_TITLES[r.title_id];
+      const d = ALL_TITLES[r.title_id] || WON[r.title_id];
       if (!d) continue;
       if (r.words !== d.words || r.price !== d.price || r.kills !== d.kills || r.monsters.join() !== d.monsters.join()) out.push(`${r.title_id} differs from the data file: ` + JSON.stringify(r));
       /* the words survive the seam's own filters */
@@ -412,7 +415,7 @@ const ARMS = {
   'TT-SLAYER': async (db, X, mutant) => {
     const out = [];
     const all = await q(db, 'select title_id, words, price, kills, monsters, slayer from public.hr_titles order by ord');
-    const mine = all.filter((r) => r.slayer), SLAYER = MASTERY.findIndex((r) => r.id === 'slayer');
+    const mine = all.filter((r) => r.slayer && !WON[r.title_id]), SLAYER = MASTERY.findIndex((r) => r.id === 'slayer');
     const live = [...new Set(Object.values(OPEN_GROUNDS).flatMap((g) => g.pockets.flatMap((p) => [...p.spawns, ...(p.pack || [])].map((s) => s.monster))))].sort();
     if (mine.map((r) => r.monsters.join()).sort().join() !== live.join()) out.push('the Slayer titles are not one a creature on the open grounds: ' + mine.length + ' for ' + live.length);
     for (const r of mine) if (r.title_id !== slayerTitleId(r.monsters[0]) || Number(r.price) !== 0 || Number(r.kills) !== masteryKills(r.monsters[0])[SLAYER]) out.push('the row reads ' + JSON.stringify(r));
@@ -424,7 +427,7 @@ const ARMS = {
     await kills(db, 1, 'gray_wolf', need * 3);
     await kills(db, 0, 'gray_wolf', need - 1);
     let s = await section(db, 0);
-    if (s.slayer !== true || s.rows.some((r) => r.id.startsWith('slayer_')) || s.rows.length !== all.length - mine.length) out.push('a hero holding none is sent ' + JSON.stringify([s.slayer, s.rows.map((r) => r.id)]).slice(0, 300));
+    if (s.slayer !== true || s.rows.some((r) => r.id.startsWith('slayer_')) || s.rows.length !== all.length - mine.length - Object.keys(WON).length) out.push('a hero holding none is sent ' + JSON.stringify([s.slayer, s.rows.map((r) => r.id)]).slice(0, 300));
     /* one kill short, with another hero of the account far past it */
     let r = await buy(db, 0, wolf, 0);
     if (!r || r.error !== 'title_kills' || Number(r.have) !== need - 1 || Number(r.need) !== need) out.push('one kill short answered ' + JSON.stringify(r).slice(0, 300));
@@ -445,8 +448,9 @@ const ARMS = {
     if ((await section(db, 0, B)).rows.some((x) => x.id === wolf)) out.push('another account\'s hero is sent it');
     r = await wear(db, 0, wolf);
     if (!r || r.ok !== true || (await one(db, `select public.hr_title_of($1::uuid, 0)`, [A])) !== 'the Gray Wolf Slayer' || (await section(db, 0)).worn !== wolf) out.push('wearing it answered ' + JSON.stringify(r).slice(0, 300));
-    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section */
-    const now = async () => JSON.stringify([await q(db, 'select * from public.hr_titles order by title_id'), await one(db, 'select md5(pg_get_functiondef($1::regprocedure))', [VIEW]), await q(db, 'select * from public.player_titles order by 1, 2, 3')]);
+    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section. The catalogue file empties the table
+       first, so 2075's own row goes with it and 2075 puts it back (its note says so; tests/gm-find.mjs) */
+    const now = async () => JSON.stringify([await q(db, "select * from public.hr_titles where title_id <> 'keen_eyed' order by title_id"), await one(db, 'select md5(pg_get_functiondef($1::regprocedure))', [VIEW]), await q(db, 'select * from public.player_titles order by 1, 2, 3')]);
     const before = await now();
     await db.exec('savepoint slayer');
     try {

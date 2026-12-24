@@ -28,13 +28,13 @@ export const asker = (stateOf, patch) => async function run(root, ctx, go) {
   try { await go(st); } finally { st.pending = false; if (root.isConnected) patch(root, ctx); }
 };
 
-const OWN = Object.freeze({ no_record: 'it_no_record', own_account: 'it_own_account', item_retired: 'it_retired', already_returned: 'it_already', no_return: 'it_no_return', undo_late: 'it_undo_late', item_used: 'it_used',
-  no_switch: 'sw_none', switch_not_ready: 'sw_not_ready', switch_same: 'sw_same', find_offline: 'fi_offline', find_busy: 'fi_busy', find_hidden: 'fi_hidden', find_on: 'fi_on', no_find: 'fi_none' });
+const OWN = Object.freeze({ no_record: 'gmtools.it_no_record', own_account: 'gmtools.it_own_account', item_retired: 'gmtools.it_retired', already_returned: 'gmtools.it_already', no_return: 'gmtools.it_no_return', undo_late: 'gmtools.it_undo_late', item_used: 'gmtools.it_used',
+  no_switch: 'gmtools.sw_none', switch_not_ready: 'gmtools.sw_not_ready', switch_same: 'gmtools.sw_same', find_offline: 'gmtools.fi_offline', find_busy: 'gmtools.fi_busy', find_hidden: 'gmtools.fi_hidden', find_on: 'gmtools.fi_on', no_find: 'gmtools.fi_none' });
 /** What a refusal of this window's calls says, the numbers it names in it. */
 export function gmRefusal(r, cs) {
   if (r.error === 'parts_gone') return t('gmtools.it_parts_gone', { item: itemName(r.item), need: whole(r.need), have: whole(r.have) });
   if (r.error === 'gold_gone') return t('gmtools.it_gold_gone', { need: gold(r.need), have: gold(r.have) });
-  return Object.hasOwn(OWN, r.error) ? t('gmtools.' + OWN[r.error]) : refusalText(r, cs);
+  return Object.hasOwn(OWN, r.error) ? t(OWN[r.error]) : refusalText(r, cs);
 }
 
 export const groundName = (id) => { const g = huntFor(id); return g && g.name ? g.name : String(id).replace(/_/g, ' '); };

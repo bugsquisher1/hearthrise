@@ -240,6 +240,8 @@ begin
   insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, gold_in, xp_in, qty_in, gems_in, meta)
     values (p_target, l.slot, 'admin', 'item_return:' || l.id || ':' || left(p_item, 40), p_item, x.qty, -x.gold, 0, 0, x.qty, 0,
             jsonb_build_object('reason', 'gm_return', 'row', l.id, 'return', v_id, 'returned', 'storage', 'sold_at', l.at) || case when x.piece is not null then jsonb_build_object('piece', x.piece, 'rarity', x.rarity, 'traits', x.traits) else '{}'::jsonb end);
+  -- every hero of the account open on a screen reads itself: the Storage and the purse are the account's
+  perform public.hr_hero_nudge(s.user_id, s.slot) from public.player_state s where s.user_id = p_target;
   return public.hr_gm_close(v_uid, c_verb, p_target, l.slot, v_reason, p_idem, v_more || jsonb_build_object('id', v_id));
 end $fn$;
 
@@ -288,6 +290,7 @@ begin
   update public.hr_gm_returns g set undone_at = clock_timestamp(), seen_at = null where g.id = r.id;
   insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, gold_in, xp_in, qty_in, gems_in, meta)
     values (r.user_id, r.slot, 'admin', 'item_undo:' || r.id, r.item_id, -r.qty, r.gold, r.gold, 0, 0, 0, jsonb_build_object('reason', 'gm_undo', 'return', r.id, 'row', r.ledger_id));
+  perform public.hr_hero_nudge(s.user_id, s.slot) from public.player_state s where s.user_id = r.user_id;
   return public.hr_gm_close(v_uid, c_verb, r.user_id, r.slot, v_reason, p_idem, jsonb_build_object('ok', true, 'id', r.id, 'item', r.item_id, 'qty', r.qty, 'gold', r.gold));
 end $fn$;
 

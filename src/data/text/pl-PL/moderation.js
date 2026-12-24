@@ -1,9 +1,7 @@
 // src/data/text/pl-PL/moderation.js — src/data/text/moderation.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const MODERATION = {
   close: 'Zamknij',
-  rename: 'Zmień nazwę',
   list_refresh: 'Odśwież',
-  rename_yes: 'Zmień imię: {name}',
   sending: 'Wysyłanie…',
   send: 'Wyślij zgłoszenie',
   who: 'Zgłoś: {name}',
@@ -24,7 +22,6 @@ export const MODERATION = {
   list_title: 'Zgłoszenia',
   list_open: '(otwarte: {count})',
   list_closed_too: 'Także zamknięte',
-  list_ask: 'Kliknij Odśwież, aby zobaczyć zgłoszenia.',
   list_none: 'Brak oczekujących zgłoszeń.',
   row: '{reason}, dotyczy: {name}, zgłasza {by}, {at}',
   row_closed: '{reason}, dotyczy: {name}, zgłasza {by}, {at}, zamknięte',
@@ -42,6 +39,4 @@ export const MODERATION = {
   close_note: 'Notatka zamknięcia',
   close_note_hint: 'Notatka zamknięcia, zapisywana',
   closed: 'Zgłoszenie zamknięte.',
-  rename_ask: 'Odebrać imię {name}? Zostanie zastrzeżone, a gracz wybierze nowe.',
-  renamed: 'Imię {name} zostało odebrane.',
 };

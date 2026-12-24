@@ -344,9 +344,8 @@ export class CharacterSession {
       p_hours: Number.isInteger(a.hours) ? a.hours : null, p_idem: newIdem(), ...shownRisk(a.risk) }));
   }
 
-  /** An item intent through the engine (EDGE_INTENTS fields only); the screen changes only from the server's envelope, the
-      engine's answer applied as it stands, ONE round trip (r16). `read`: a market read (no envelope, nothing applied:
-      edgeRead hands back the server's answer). The server prices it. `intentId`: a gesture's own key, resent after a lost answer (market-intents.js). */
+  /** An item intent through the engine (EDGE_INTENTS fields only), priced there; the screen changes only from its envelope, ONE round trip (r16).
+      `read`: no envelope, edgeRead hands back the answer. `intentId`: a gesture's own key, resent after a lost answer (market-intents.js). */
   async edgeIntent(verb, fields, read, intentId) {
     if (this._closed) return { ok: false, error: 'closed' };
     const body = edgeBody(this.slot, verb, fields, intentId || newIdem());
@@ -359,7 +358,6 @@ export class CharacterSession {
   lockItem(item, locked) { const a = this._closed ? null : lockAsk(this.slot, item, locked); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   setLootRule(item, rule) { const a = this._closed ? null : lootRuleAsk(this.slot, item, rule); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   savePreset(preset, name) { const a = this._closed ? null : presetSaveAsk(this.slot, preset, name); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
-  /** Close the line about an item the Game Master gave back (2073-gm-return.sql). */
   returnSeen(id) { return this._closed ? badIntent() : this._ask('return_seen', () => this._server.rpc('hr_return_seen', { p_slot: this.slot, p_id: id })); }
   applyPreset(preset) { const a = this._closed ? null : presetApplyAsk(this.slot, preset); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
 

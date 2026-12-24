@@ -25,7 +25,7 @@ const SKELETON = () => '<div class="gf"><div class="gf-round"><h3 class="gp-name
   + '<div class="gf-side"><section class="gf-now" hidden><h3 class="ik-sec">' + esc(t('gmtools.fi_now')) + '</h3><div class="gf-state"></div>' + IK.btn(t('gmtools.fi_end'), { act: 'gf-end', cls: 'gl-full' }) + '</section>'
   + '<h3 class="ik-sec">' + esc(t('gmtools.fi_past')) + '</h3><ul class="gf-past"></ul><p class="hh-empty gf-none"></p></div></div>';
 
-const found = (r) => (r.finders.length ? r.finders.map((f) => f.place + '. ' + f.name).join(', ') : t('gmtools.fi_nobody'));
+const foundBy = (r) => (r.finders.length ? r.finders.map((f) => f.place + '. ' + f.name).join(', ') : t('gmtools.fi_nobody'));
 export function patchFind(root, ctx) {
   const st = stateOf(ctx), $ = (q) => root.querySelector(q), now = Date.now();
   if (!root.firstChild) root.innerHTML = SKELETON();
@@ -37,7 +37,7 @@ export function patchFind(root, ctx) {
     + IK.row(t('gmtools.fi_state'), on.away ? gmRefusal({ ok: false, error: on.away }, ctx.character) : t('gmtools.fi_open'), { tone: on.away ? 'loss' : 'gain' })
     + (on.finders.length ? on.finders.map((f) => IK.row(t('gmtools.fi_place', { n: f.place }), f.name)).join('') : IK.row(t('gmtools.fi_found'), t('gmtools.fi_nobody'))));
   const past = list.filter((r) => !r.on);
-  rows($('.gf-past'), past, { key: (r) => r.id, build: () => element(ctx.doc, '<li class="ik-row"><span></span><b></b></li>'), patch: (li, r) => { text(li.firstChild, localWhen(Date.parse(r.starts), now)); text(li.lastChild, found(r)); } });
+  rows($('.gf-past'), past, { key: (r) => r.id, build: () => element(ctx.doc, '<li class="ik-row"><span></span><b></b></li>'), patch: (li, r) => { text(li.firstChild, localWhen(Date.parse(r.starts), now)); text(li.lastChild, foundBy(r)); } });
   text($('.gf-none'), st.rounds ? t('gmtools.fi_no_past') : t('gmtools.reading')); cls($('.gf-none'), 'is-on', !past.length);
   prop($('[data-hs-act="gf-start"]'), 'disabled', st.pending || !!on); prop($('[data-hs-act="gf-end"]'), 'disabled', st.pending);
   text($('.gf-said'), st.said);

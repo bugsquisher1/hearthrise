@@ -5,7 +5,7 @@
 //   node tests/player-report-client.mjs            the rules
 //   node tests/player-report-client.mjs --mutate   every planted defect must turn a rule RED
 //
-// mutant-anchors: src/social/player-report.js src/social/social-session.js src/shell/context-menu.js src/shell/windows/chat.js src/data/report-reasons.js src/session/gm-intents.js src/shell/windows/game-master-body.js
+// mutant-anchors: src/social/player-report.js src/social/social-session.js src/shell/context-menu.js src/shell/windows/chat.js src/data/report-reasons.js src/session/gm-intents.js src/shell/windows/game-master-reports.js
 //
 // Node, no browser: a fake server link records every RPC.
 //   PRC-1  the reasons the window lists are the server's own list, in both places 1326 names them
@@ -60,12 +60,12 @@ const MUTANTS = [
   ['close-unkeyed', 'src/session/gm-intents.js',
     "{ p_report: id, p_note: note, p_idem: key() }",
     "{ p_report: id, p_note: note }"],
-  ['own-open', 'src/shell/windows/game-master-body.js',
+  ['own-open', 'src/shell/windows/game-master-reports.js',
     "'disabled', st.pending || r.own || r.status === 'closed');",
     "'disabled', st.pending || r.status === 'closed');"],
-  ['shared-class', 'src/shell/windows/game-master-body.js',
+  ['shared-class', 'src/shell/windows/game-master-reports.js',
     '<ul class="gm-reports"></ul>',
-    '<ul class="gm-list gm-reports"></ul>'],
+    '<ul class="gm-reports gm-lines"></ul>'],
 ];
 
 function fakeServer(answer) {
@@ -159,13 +159,13 @@ async function rules(base) {
     if (!l || l[0] !== 'hr_gm_reports' || l[1].p_open !== true) return 'the list asked ' + JSON.stringify(l);
     if (!c || c[0] !== 'hr_gm_report_close' || c[1].p_report !== 7 || c[1].p_note !== 'warned' || !UUID.test(c[1].p_idem || '')) return 'Close asked ' + JSON.stringify(c);
     if (!n || n[0] !== 'hr_gm_rename' || n[1].p_target !== THEM || n[1].p_slot !== 2 || n[1].p_reason !== 'offensive name' || !UUID.test(n[1].p_idem || '')) return 'the rename asked ' + JSON.stringify(n);
-    const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
-    if (!/data-hs-act="gm-rename">' \+ esc\(t\('moderation\.rename'\)\) \+ '<\/button>/.test(body) || !/'gm-rename': \(h, m\) => \(\{ ask:/.test(body)) return 'the window offers no Rename that asks first';
+    const page = (f) => readFileSync(join(base, 'src/shell/windows/' + f), 'utf8').replace(/\r/g, ''), body = page('game-master-reports.js'), players = page('game-master-players.js');
+    if (!/act\('gm-rename', 'gmtools\.pl_rename'\)/.test(players) || !/'gm-rename': \(n\) => \(\{ ask:/.test(players)) return 'the window offers no Rename that asks first';
     return /prop\(root\.querySelector\('\[data-hs-act="' \+ a \+ '"\]'\), 'disabled', st\.pending \|\| r\.own \|\| r\.status === 'closed'\);/.test(body)
       || 'a report the GM is part of is not held shut';
   });
   await t('PRC-6', () => {
-    const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
+    const body = readFileSync(join(base, 'src/shell/windows/game-master-reports.js'), 'utf8').replace(/\r/g, '');
     const count = {};
     for (const m of body.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/).filter(Boolean)) count[c] = (count[c] || 0) + 1;
     const found = [...new Set([...body.matchAll(/root\.querySelector(?:All)?\('\.([a-z0-9-]+)'\)/g)].map((m) => m[1]))];

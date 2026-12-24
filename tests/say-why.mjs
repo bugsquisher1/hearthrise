@@ -74,7 +74,8 @@ async function sources(over) {
 }
 
 /* ── SW-1 ─────────────────────────────────────────────────────────────── */
-const SPEAK = ['runIntent', 'refusalText', 'refusalWords'];
+/* gmRefusal (game-master-parts.js) is refusalText with the Game Master's own refusals before it */
+const SPEAK = ['runIntent', 'refusalText', 'refusalWords', 'gmRefusal'];
 /* Calls that are not a player's action (nothing to refuse to a press), each with why. */
 const QUIET = Object.freeze({
   settleTownActivity: 'a best-effort collect before a start; the start itself is the intent that answers',
@@ -82,6 +83,7 @@ const QUIET = Object.freeze({
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',
   'try { await readOffers(account, cs); } catch': 'the trade offers\' background read (offer-watch.js, on an inbox nudge or a hero opening); a refusal leaves the lines as they are, and the next nudge, (re)join or open reads again',
   'r = await carryOnPlan(ctx.account, cs, null); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
+  'Promise.resolve(c.returnSeen(n.id))': 'a line about a returned item, put away: it is gone from the page at once, and a refused close brings it back with the next answer',
   'm.readRoster(account)': 'the clan invites\' background read (social-watch.js, once a page while the Clan door is shut); a refusal leaves the door as it is',
   'm.clanWaits(r)': 'no ask: the roster that read brought, turned into alerts (clan-intents.js clanWaits, pure); a refused read makes none',
   /* THE FIRST MINUTE (src/app/first-entry.js): sent once for a hero just made, not for a press of these verbs */
@@ -685,7 +687,18 @@ export const REASONS = Object.freeze({
     { cond: "b === 'gb-switch' && !p", words: "t('gmbugs.reading')", where: 'Turn On before the first answer: the page reads "Loading…", or the refusal' },
     { cond: "x.state !== 'done'", words: "d.state === 'failed' ? whyNot(d.reason)", where: 'a summary that was not made: its own line in All Summaries says why' },
   ],
-  'src/shell/windows/game-master-body.js': [
+  'src/shell/windows/game-master-announce.js': [
+    { cond: '!toGame', words: "attr($('.gn-own'), 'hidden', own && toGame ? null : '')", where: 'the ready message is the game\'s: with Game unticked its box right under reads empty, and only Discord\'s own field is left' },
+    { cond: '!list.discord', words: "text($('.gn-no-hook')", where: 'Discord: the words beside its box read Not set up' },
+  ],
+  'src/shell/windows/game-master-find.js': [
+    { cond: 'st.pending || !!on', words: "attr($('.gf-now'), 'hidden', on ? null : '')", where: 'Start Now while a round is on: Active Round stands beside it with its time left and End Early' },
+  ],
+  'src/shell/windows/game-master-items.js': [
+    { cond: '!may || st.pending', words: "t('gmtools.it_h_' + l.how)", where: 'a row that was neither sold nor broken down is no choice: its Action column says what it was, and the side says which rows can be picked' },
+    { cond: 'st.pending || !st.check', words: "text($('.gi-said'), st.said)", where: 'Return Item until the server says what it would do: a refused check is in the line under the button' },
+  ],
+  'src/shell/windows/game-master-reports.js': [
     { cond: "st.pending || r.own || r.status === 'closed'", words: "t('moderation.own')", where: 'Open hero and Close on a report: the line above them says the GM is part of it, or the report\'s note line reads Closed: with its note' },
   ],
   'src/shell/windows/friends-iron.js': [

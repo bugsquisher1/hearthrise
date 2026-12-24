@@ -2333,6 +2333,12 @@ jobs:
         run: |
           node tests/gm-notices-page.mjs
           node tools/mutant-gate.mjs node tests/gm-notices-page.mjs --mutate
+      # tests/gm-pages-page.mjs
+      - name: The Game Master's pages - their asks, their words, people's text only as text, and no player's page loads them
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-pages-page.mjs
+          node tools/mutant-gate.mjs node tests/gm-pages-page.mjs --mutate
       # tests/gold-estimate.mjs
       - name: Gold an hour - the Hunts window shows records and never an estimate, the report and the return card what the hunt earned
         if: ${{ !cancelled() }}

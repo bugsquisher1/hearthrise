@@ -71,8 +71,6 @@ async function main() {
     const done = await has(page, WIN + ' .gi-said', /returned to Storage/);
     const after = { gold: await gold(), held: await held() };
     await shot(page, 'returned');
-    /* a player's notices come with the next answer the server gives its page */
-    await p.reload().catch(() => {});
     const heard = await has(p.page, 'body', /Returned by the Game Master/);
     await shot(p.page, 'player-told');
     step('GP-2 a sold item comes back once a new code is typed, and the player is told', told && still && done && after.gold === before.gold - 40 && after.held === before.held + 1 && heard, { told, still, done, before, after, heard, said: await words(page, WIN + ' .gi-said') });

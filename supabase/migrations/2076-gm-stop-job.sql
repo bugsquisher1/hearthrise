@@ -84,6 +84,7 @@ begin
     select t.face into v_id from public.trade_jobs t where t.user_id = p_user and t.slot = p_slot and t.settled_at is null;
     if found then
       v_job := public.hr_trade_job_close(p_user, p_slot, now(), true);
+      perform public.hr_hero_nudge(p_user, p_slot);   -- the player's open page reads itself
       return public.hr_gm_close(p_gm, 'stop', p_user, p_slot, v_reason, p_idem, case when coalesce(v_job->>'ok', 'false') = 'true'
         then jsonb_build_object('ok', true, 'kind', 'job', 'ended', true, 'job', 'work', 'job_id', v_id)
         else jsonb_build_object('ok', false, 'error', coalesce(v_job->>'error', 'nothing_to_stop')) end); end if;

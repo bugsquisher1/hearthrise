@@ -24,6 +24,7 @@ export const SHELL = {
   character: 'Bohater {slot}',
   invites_to_their_party: '{from} zaprasza do drużyny: {name}.',
   tamsin_paid_and_for: 'Tamsin płaci, {name}: {gold} i {p} ({label}).',
+  tamsin_stored: 'Wysłano do Magazynu: {items}.',
   tamsin_paid_cache_for: 'Tamsin płaci. {name} otrzymuje: {gold}, {p} i {cache} ({label}).',
   a_tally: 'zlecenie',
   is_out_of: '{name}: skończył się zapas, {item}.',

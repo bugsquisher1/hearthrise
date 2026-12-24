@@ -10,11 +10,13 @@
 //                  near board, and no Level goes three days without a near task that pays a cache; off, it is the board of before.
 //   TD-2  OFF      the switch off: her view names no new task, no `daily`, no cache; a take on the road is refused; a new task is not_posted.
 //   TD-3  POSTED   on: her view is today's board; a task sitting today out is refused not_posted, and nothing is written.
-//   TD-4  CACHE    on a cache day the first pay brings the ground's cache (bag, its own ledger row, the claim); the second that day does not;
-//                  a bag with room for one new stack and not two pays nothing (bag_full) and moves nothing.
+//   TD-4  CACHE    on a cache day the first pay brings the ground's cache (bag, its own ledger row, the claim); the second that day does not.
 //   TD-5  ON HUNT  a task taken during a hunt: the window the take fell in counts nothing, the next one counts, with the hunt viewed and with
 //                  the browser closed; it is paid in town, never on the hunt.
 //   TD-6  ENTRY    the opening hunt's own take is still the Cellar's rats, switch on or off; elsewhere it takes a task posted today.
+//   TD-8  STORAGE  (2340-tally-to-storage.sql) her pick and the cache with no slot in the bag go to Storage, the pick first into the bag's last slot; one
+//                  of each, journalled as gone there, said by the section; Storage full too: nothing moves, and the next ask after room is made pays once.
+//   TD-9  HUNT END a hunt that ends with a full bag pays into Storage, with the hunt viewed and with the browser closed.
 //   TD-7  CLIENT   her window's readers: the row's cache, the daily answer, the paid row's cache; the near grounds first only on the daily board.
 // ci-step: economy-selftests | Tally daily - Tamsin's board changes each day, pays one cache a day and is taken from on a hunt
 // ci-run: node tests/tally-daily.mjs
@@ -126,13 +128,6 @@ const ARMS = {
     if (pays.length < 2) return ['CONTROL: today\'s board has fewer than two tasks that pay a cache'];
     for (const t of pays) { const r = await accept(db, U, t.id); if (!r || r.ok !== true) out.push(`CONTROL: ${t.id} was refused ` + JSON.stringify(r)); await finish(db, U, t.id); }
     await db.query("update public.hero_tally_tasks set done_at = done_at + interval '1 second' where user_id = $1 and task_id = $2", [U, pays[1].id]);
-    /* room for one new stack: the piece and the cache are two */
-    const stacks = Number(await one(db, 'select count(*)::text from public.player_inventory where user_id = $1 and slot = 0', [U]));
-    await db.query('savepoint td4');
-    await db.query('update public.player_state set bank_cap = $2 where user_id = $1 and slot = 0', [U, stacks + 1]);
-    const tight = await rpc(db, U, 'select public.hr_tally_claim($1, 0, null)', [U]);
-    if (!tight || tight.paid.length || tight.wait !== 'bag_full' || await caches(db, U)) out.push(`with room for one new stack of two she paid ${JSON.stringify(tight)}`);
-    await db.query('rollback to savepoint td4');
     const v = await collect(db, U);
     if (!v || !v.paid || v.paid.length !== 2) return out.concat('CONTROL: the visit answered ' + JSON.stringify(v));
     const want = await one(db, 'select cache_item from public.hr_tally_tasks where task_id = $1', [pays[0].id]);
@@ -223,8 +218,88 @@ const ARMS = {
     if (plain.map((r) => r.task).join() !== raw.board.filter((r) => !r.held && plain.some((p) => p.task === r.task)).map((r) => r.task).join()) out.push('off, the board changed its order');
     return out;
   },
+
+  'TD-8': async (db, M, X) => {
+    const out = [], U = X.H.UIDS[0];
+    await turnOn(db);
+    await X.H.character(db, M, U, {});
+    await atLevel(db, M, U, 34);
+    const task = boardOf(await today(db)).find((t) => t.cache).id;
+    await accept(db, U, task);
+    await finish(db, U, task);
+    const pick = await one(db, 'select public.hr_tally_held_pick($1, 0, $2)', [U, task]);
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.item_id like 'bronze\\_%' order by i.item_id limit 3 on conflict do nothing", [U, pick.item]);
+    const cache = (await held(db, U, task)).cache_item, gold = Number(await one(db, 'select gold from public.hero_tally_tasks where user_id = $1', [U]));
+    const stacks = Number(await one(db, 'select count(*)::text from public.player_inventory where user_id = $1 and slot = 0', [U]));
+    const cap = (n) => db.query('update public.player_state set bank_cap = $2 where user_id = $1 and slot = 0', [U, n]);
+    const at = async () => ({ bag: await one(db, "select coalesce(jsonb_object_agg(item_id, qty), '{}') from public.player_inventory where user_id = $1 and slot = 0 and item_id = any ($2)", [U, [pick.item, cache]]),
+      storage: await one(db, "select coalesce(jsonb_object_agg(item_id, qty), '{}') from public.account_bank where user_id = $1 and item_id = any ($2)", [U, [pick.item, cache]]),
+      gold: Number(await one(db, 'select public.hr_purse_of($1)::text', [U])), claims: Number(await one(db, 'select count(*)::text from public.hero_tally_claims where user_id = $1', [U])) });
+    const g0 = (await at()).gold;
+    /* free slots in the bag; what then sits in the bag and in Storage */
+    for (const [free, bag, storage, stored] of [
+      [2, { [pick.item]: pick.qty, [cache]: 1 }, {}, null],
+      [1, { [pick.item]: pick.qty }, { [cache]: 1 }, [cache]],
+      [0, {}, { [pick.item]: pick.qty, [cache]: 1 }, [pick.item, cache]],
+      [-1, {}, { [pick.item]: pick.qty, [cache]: 1 }, [pick.item, cache]]]) {
+      await db.query('savepoint td8');
+      await cap(stacks + free);
+      const v = await collect(db, U), again = await collect(db, U), a = await at();
+      const same = (x, y) => JSON.stringify(Object.entries(x).sort()) === JSON.stringify(Object.entries(y).sort());
+      if (!v.paid || v.paid.length !== 1 || again.paid.length || a.claims !== 1 || a.gold !== g0 + gold) out.push(`${free} free: she paid ${JSON.stringify([v.paid, again.paid])}, ${a.gold - g0} gp of ${gold}`);
+      if (!same(a.bag, bag) || !same(a.storage, storage)) out.push(`${free} free: the bag got ${JSON.stringify(a.bag)} and Storage ${JSON.stringify(a.storage)}`);
+      const said = X.S.parseTally(await one(db, "select public.hr_state_of($1, 0)->'tally'", [U])).recent[0].stored;
+      if (JSON.stringify(said) !== JSON.stringify(stored || [])) out.push(`${free} free: the window is told ${JSON.stringify(said)}`);
+      const led = await q(db, "select item_id, meta->>'to' as dest from public.player_ledger where user_id = $1 and intent ~ '^tally_(pay|cache):' and item_id = any ($2)", [U, [pick.item, cache]]);
+      if (led.length !== 2 || led.some((l) => (l.dest === 'storage') !== (stored || []).includes(l.item_id))) out.push(`${free} free: the ledger says ${JSON.stringify(led)}`);
+      await db.query('rollback to savepoint td8');
+    }
+    /* STORAGE FULL TOO: room for one kind and two are owed, then none; nothing moves; then room, and one pay */
+    await db.query('delete from public.account_bank where user_id = $1', [U]);
+    await db.query('delete from public.account_storage_chests where user_id = $1', [U]);
+    await cap(stacks);
+    for (const room of [1, 0]) {
+      await db.query('delete from public.account_bank where user_id = $1', [U]);
+      await db.query("insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> all ($2) order by i.item_id limit public.hr_storage_room_cap($1) - $3::int", [U, [pick.item, cache], room]);
+      const v = await collect(db, U), a = await at(), h = await one(db, 'select wait from public.hero_tally_tasks where user_id = $1', [U]);
+      if (v.paid.length || v.wait !== 'bag_full' || h !== 'bag_full' || a.claims || a.gold !== g0 || Object.keys({ ...a.bag, ...a.storage }).length) out.push(`Storage with room for ${room} of two: ${JSON.stringify([v.paid, v.wait, h, a])}`);
+    }
+    await db.query('delete from public.account_bank where user_id = $1', [U]);
+    const v = await collect(db, U), a = await at();
+    if (v.paid.length !== 1 || a.storage[pick.item] !== pick.qty || a.storage[cache] !== 1 || a.claims !== 1) out.push('once Storage had room she paid ' + JSON.stringify([v, a]));
+    return out;
+  },
+
+  'TD-9': async (db, M, X) => {
+    const out = [], H = X.H, U = H.UIDS[0];
+    const h = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 12, beforeEnter: async () => {
+      const r = await accept(db, U, CELLAR);
+      if (!r || r.ok !== true) out.push('CONTROL: the take answered ' + JSON.stringify(r));
+    } });
+    const exec = H.makeExec(db);
+    await db.query('savepoint td9');
+    for (const door of ['closed', 'viewed']) {
+      const go = (t) => M.HS.settleHunt({ exec, user: U, slot: 0, grounds: H.groundsOf(M), atMs: t,
+        ...(door === 'closed' ? { mode: 'tick', session: h.sid } : { mode: 'settle', bucket: null, project: true, live: true, minWindowMs: 0 }) });
+      await go(h.from + 2 * 60000);
+      await finish(db, U, CELLAR);
+      const pick = await one(db, 'select public.hr_tally_held_pick($1, 0, $2)', [U, CELLAR]);
+      const left = await rpc(db, U, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
+      if (!left || left.ok !== true) out.push(`${door}: CONTROL: the Leave answered ` + JSON.stringify(left));
+      await db.query('update public.player_state set bank_cap = 1 where user_id = $1 and slot = 0', [U]);
+      await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.kind is distinct from 'supply' order by i.item_id limit 2 on conflict do nothing", [U, pick.item]);
+      for (let m = 4; m <= 12 && !(await one(db, 'select ended_at from public.hunt_sessions where id = $1', [h.sid])); m += 2) await go(h.from + m * 60000);
+      if (!(await one(db, 'select ended_at from public.hunt_sessions where id = $1', [h.sid]))) out.push(`${door}: CONTROL: the hunt did not end`);
+      const n = Number(await one(db, 'select coalesce(sum(qty), 0)::text from public.account_bank where user_id = $1 and item_id = $2', [U, pick.item]));
+      const claims = await q(db, 'select stored_items, session_id from public.hero_tally_claims where user_id = $1', [U]);
+      if (n !== pick.qty || claims.length !== 1 || claims[0].session_id !== h.sid || (claims[0].stored_items || []).join() !== pick.item) out.push(`${door}: Storage holds ${n} ${pick.item} of ${pick.qty}, the claims read ${JSON.stringify(claims)}`);
+      await db.query('rollback to savepoint td9');
+    }
+    return out;
+  },
 };
 
+const CLAIM = 'public.hr_tally_claim(uuid,integer,uuid)';
 /* fn, find, repl on the live body; the arm that must go red. */
 export const MUTANTS = {
   board_never_turns: { arm: 'TD-1', why: 'every task is posted every day', db: ['public.hr_tally_board(boolean,integer)', 'else mod(p_day + t.ground_ord, t.turns) <> t.sits end', 'else true end'] },
@@ -233,8 +308,13 @@ export const MUTANTS = {
   off_takes_on_hunt: { arm: 'TD-2', why: 'the switch off lets a task be taken on a hunt', db: ['public.hr_tally_blocker(uuid,integer,text,text,boolean)', "p_hunting := p_hunting and not public.hr_feature_on('tally_daily', p_user);", 'p_hunting := false;'] },
   takes_unposted: { arm: 'TD-3', why: 'a task sitting the day out is taken', db: ['public.hr_tally_accept(integer,text,text,uuid)', 'where d.task_id = p_task and not d.posted', 'where false'] },
   cache_every_pay: { arm: 'TD-4', why: 'the second pay of the day brings a cache too (the unique index or the count refuses it)', db: ['public.hr_tally_claim(uuid,integer,uuid)', 'and k.day = v_day and k.cache_item is not null)', 'and false)'] },
-  cache_unjournalled: { arm: 'TD-4', why: 'the cache moves with no ledger row', db: ['public.hr_tally_claim(uuid,integer,uuid)', "    if v_cache is not null then\n      insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (p_user, p_slot, v_cache, 1)\n        on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n", "    if v_cache is not null then\n      insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (p_user, p_slot, v_cache, 1)\n        on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n    end if;\n    if false then\n"] },
-  bag_counts_one: { arm: 'TD-4', why: 'the bag check forgets the cache is a stack', db: ['public.hr_tally_claim(uuid,integer,uuid)', 'if v_stacks + v_new > coalesce(v_cap, 0) then', 'if v_stacks + 1 > coalesce(v_cap, 0) then'] },
+  cache_unjournalled: { arm: 'TD-4', why: 'the cache moves with no ledger row', db: [CLAIM, "      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, qty_in, meta, session_id)\n", "    end if;\n    if false then\n      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, qty_in, meta, session_id)\n"] },
+  storage_doubles: { arm: 'TD-8', why: 'what went to Storage lands in the bag too', db: [CLAIM, "    if v_pick->>'item' = any (v_stored) then\n", "    if v_pick->>'item' = any (v_stored) then\n      insert into public.player_inventory (user_id, slot, item_id, qty) values (p_user, p_slot, v_pick->>'item', 1) on conflict do nothing;\n"] },
+  storage_loses_cache: { arm: 'TD-8', why: 'the cache with no slot goes nowhere', db: [CLAIM, 'values (p_user, v_cache, 1, now())', 'select p_user, v_cache, 1, now() where false'] },
+  slot_forgotten: { arm: 'TD-8', why: 'a free slot is not used: both go to Storage', db: [CLAIM, 'v_stored := v_new[greatest(0, coalesce(v_cap, 0) - v_stacks) + 1 : ];', 'v_stored := v_new;'] },
+  storage_over_room: { arm: 'TD-8', why: 'a full Storage is written past its room', db: [CLAIM, '> greatest(public.hr_storage_room_cap(p_user), public.hr_storage_room_used(p_user)) then', '> 100000 then'] },
+  storage_unsaid: { arm: 'TD-8', why: 'the section never says what went to Storage', db: ['public.hr_tally_section(uuid,integer)', "case when k.stored_items is null then '{}'::jsonb", "case when true then '{}'::jsonb"] },
+  settle_waits_again: { arm: 'TD-9', why: 'a hunt that ends with a full bag leaves its pay waiting', db: [CLAIM, "then v_why := 'storage_busy'; continue; end if;", "or p_session is not null then v_why := 'storage_busy'; continue; end if;"] },
   counts_before_take: { arm: 'TD-5', why: 'kills made before the take are paid for', db: ['public.hr_tally_count(uuid,integer,uuid,jsonb)', 'and (t.taken_in is distinct from p_session or v_from >= t.taken_at)', ''] },
   never_counts: { arm: 'TD-5', why: 'a task taken on a hunt never counts in it', db: ['public.hr_tally_count(uuid,integer,uuid,jsonb)', 'or v_from >= t.taken_at)', 'or false)'] },
   entry_takes_unposted: { arm: 'TD-6', why: 'the entry takes the ground\'s first task whether posted or not', db: ['public.hr_tally_take_on_entry(uuid,integer,text)', 'on d.task_id = t.task_id and d.posted', 'on d.task_id = t.task_id and not d.posted'] },

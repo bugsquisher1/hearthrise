@@ -24,6 +24,7 @@ export const SHELL = {
   not_read_yet: 'Ainda não carregado',
   invites_to_their_party: '{from} convida {name} para o grupo.',
   tamsin_paid_and_for: 'A Tamsin pagou {gold} e {p} a {name} por {label}.',
+  tamsin_stored: 'Enviado para o Depósito: {items}.',
   tamsin_paid_cache_for: 'A Tamsin pagou {gold}, {p} e {cache} a {name} por {label}.',
   a_tally: 'uma contagem',
   is_out_of: 'Acabou {item} de {name}.',

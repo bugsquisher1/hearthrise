@@ -8648,6 +8648,12 @@ jobs:
         run: |
           node tests/tally-party-race.mjs
           node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
+      # tests/tally-storage-race.mjs
+      - name: Tally pay into Storage - two presses, a busy Storage and two heroes at once (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-storage-race.mjs
+          node tools/mutant-gate.mjs node tests/tally-storage-race.mjs --mutate
       # tests/time-offer-race.mjs
       - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
         if: ${{ !cancelled() }}

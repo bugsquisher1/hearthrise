@@ -4,6 +4,7 @@ export const SHELL_TEXT = Object.freeze({
   character: 'Hero {slot}',
   invites_to_their_party: '{from} invites {name} to their party.',
   tamsin_paid_and_for: 'Tamsin paid {name} {gold} and {p} for {label}.',
+  tamsin_stored: 'Sent to Storage: {items}.',
   tamsin_paid_cache_for: 'Tamsin paid {name} {gold}, {p} and {cache} for {label}.',
   a_tally: 'a tally',
   is_out_of: '{name} is out of {item}.',

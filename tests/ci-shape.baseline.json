@@ -1397,6 +1397,8 @@
     "node tools/mutant-gate.mjs node tests/party-close-race.mjs --mutate": "pg17",
     "node tests/tally-party-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate": "pg17",
+    "node tests/tally-storage-race.mjs": "pg17",
+    "node tools/mutant-gate.mjs node tests/tally-storage-race.mjs --mutate": "pg17",
     "node tests/time-offer-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/time-offer-race.mjs --mutate": "pg17",
     "node tests/training-chest-race.mjs": "pg17",

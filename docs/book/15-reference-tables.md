@@ -268,7 +268,7 @@ Heavy pieces: Helm, Platebody, Platelegs, Boots, Gauntlets, Belt. Medium: Hood, 
 | Poison | Chalked Poison Rune | Scored Poison Rune | Etched Poison Rune | Carved Poison Rune | Graven Poison Rune |
 | Rupture | Chalked Rupture Rune | Scored Rupture Rune | Etched Rupture Rune | Carved Rupture Rune | Graven Rupture Rune |
 
-Each grade is about 10% stronger than the one before. Storm runes are hidden. Store prices today: 1, 2, 2, 3 and 5 gold.
+Each grade is about 10% stronger than the one before. Storm runes are hidden. Store prices for two casts: 1, 3, 5, 8 and 12 gold.
 
 ## 15.6 Traits
 **[New in 0.3]** (15 roll in 0.3, the rest when their ground opens)

@@ -374,8 +374,8 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('cons.rune-price', 'consumables', 'archetype', 'Store rune price by tier', {
     at: [at('src/data/supply-basics.js', 'export const STORE_RUNE_PRICE = ')],
-    def: 'the store\'s rune ladder by tier, DERIVED (econ.store-kit): 1 / 2 / 2 / 3 / 5 gold a cast (was the hand-typed 1 / 8 / 12 / 28 / 44)',
-    range: 'whole, never falling (B6)',
+    def: 'the store\'s rune ladder by tier, DERIVED (econ.store-kit) and held up by econ.rune-ladder: 1 / 3 / 5 / 8 / 12 gold a buy of two casts (Tyler 2026-12-23)',
+    range: 'whole, climbing with the grade (B6)',
     touches: 'the caster\'s and the axes\' supply bill (Rend spends a 1 g rune a cast on the default bar)', out: GOLD, f: ['E18'],
     perturb: P(),
     flags: [flag('contradictory', 'A default bar that spends gold (Rend on the two-axe default)', '44 X-REND-DEFAULT, CONFIRMED')],
@@ -602,6 +602,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/supplies-catalogue.mjs', 'B1: a shot at least the premium x its partner\'s book'], ['tests/econ-levers.mjs', 'EL-PRICE']], testReads: ['BASIC_AMMO_PREMIUM'],
     perturb: P(),
     ev: 'was 1 before lane/econ-levers. MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows from a held start, 6 seeds x 8 h, seeds 1000-1005: tools/balance-program/redesign/econ/after-muster-L60.json): shots 1,519 and runes 969 gold a hero-hour of the Steady four at Level 60 (2 g a mithril arrow and an Etched rune)' }),
+  L('econ.rune-ladder', 'economy', 'global', 'The least a store rune costs, by grade', {
+    at: [at('src/data/supply-basics.js', 'export const STORE_RUNE_FLOOR = Object.freeze([1, 3, 5, 8, 12]);')],
+    names: ['STORE_RUNE_FLOOR'],
+    def: 'one buy (CHARGE_SHEAF casts) of a store rune costs at least STORE_RUNE_FLOOR[grade - 1] gold, Chalked to Graven (store-kit.js storeTerms `least`)',
+    range: 'RULED (Tyler 2026-12-23): 1, 3, 5, 8 and 12. It must climb: the book floor sold Scored and Etched at one price, and deep Danger lifted Chalked to it',
+    touches: 'the caster\'s and the healer\'s store bill', out: GOLD, f: ['E18'],
+    tests: [['tests/econ-levers.mjs', 'EL-RUNES: the ladder is the ruling and climbs at every store step to 200']], testReads: ['STORE_RUNE_FLOOR'],
+    perturb: P(),
+    ev: 'MEASURED (lane/rune-prices 2026-12-23, v1-climb.mjs Muster Barrows Level 60, 4 seeds x 7 h: tools/balance-program/redesign/econ/rune-prices-muster-L60.json): the four\'s kit is 0.15 / 0.18 / 0.20 of pay on Careful / Steady / Bold (Steady 0.16 at the old prices)' }),
   L('econ.charge-sheaf', 'economy', 'global', 'Shots or casts one store charge buy gives', {
     at: [at('src/data/supply-basics.js', 'export const CHARGE_SHEAF = 2;')],
     names: ['CHARGE_SHEAF'],

@@ -191,6 +191,7 @@ export const LEVER_MOVES = Object.freeze({
   'event.world-boss-room': [['+mon.hp', 'hpPm raises Mossback\'s health over the boss role\'s (monster-formula.js)'], ['+mon.atk', 'bossBlowPm the same, his blows']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
   'econ.store-kit': [['+shop.price', 'every store row\'s price is store-kit.js storePrice: its share of the wage at the row\'s step over the reference hour\'s use, floored by the crafted partner']],
+  'econ.rune-ladder': [['+shop.price', 'the least a buy of a store rune costs, by grade (store-kit.js storeTerms `least`)']],
   'econ.ammo-floor': [['+shop.price', 'a store shot or cast costs at least this x its crafted partner\'s book (store-kit.js storePrice\'s charge floor)']],
   /* MONSTER ROLES (src/data/monster-roles.js, lane/w2-roles-rows): who takes the blows, not how many */
   'roles.table': [['~tier.dmg', 'a role moves which hero a monster\'s blow lands on (reach) and adds a share of it on heroes beside the target (splash): the damage a seat takes, so the held step']],

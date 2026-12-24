@@ -32,7 +32,7 @@
 //      no store row names a hunt tier (Tyler 2026-10-19: the player's slot picks
 //      the store item, never the hunt)
 //   B6 THE RUNE LADDER (Tyler 2026-11-05): every rune of a family a spell spends has exactly one store row, each row costs its tier's price in
-//      STORE_RUNE_PRICE, and a deeper tier never costs less than the one under it; NO_STORE_PARTNER lists no rune
+//      STORE_RUNE_PRICE, and a deeper tier costs more than the one under it (Tyler 2026-12-23); NO_STORE_PARTNER lists no rune
 //   B5 every packed heal, drink and ammo line has a store row behind it, or is
 //      listed in supply-basics.js NO_STORE_PARTNER with its reason, never both
 //      (Tyler 2026-10-23: "like anything else the arrows should then be bought
@@ -285,7 +285,7 @@ function checkBasics(d, f) {
     else if (rows[0].price !== d.runePrices[runeTierOf(d.items[id]) - 1]) f('B6', `'${rows[0].id}' costs ${rows[0].price} g a cast, the ladder's tier ${runeTierOf(d.items[id])} says ${d.runePrices[runeTierOf(d.items[id]) - 1]}`);
     if (own(d.noPartner, id)) f('B6', `NO_STORE_PARTNER lists the rune '${id}'`);
   }
-  for (let i = 1; i < d.runePrices.length; i++) if (!(d.runePrices[i] >= d.runePrices[i - 1])) f('B6', `the ladder falls at tier ${i + 1}: ${d.runePrices.join(' / ')}`);
+  for (let i = 1; i < d.runePrices.length; i++) if (!(d.runePrices[i] > d.runePrices[i - 1])) f('B6', `the ladder does not climb at tier ${i + 1}: ${d.runePrices.join(' / ')}`);
   for (const k of ['heal', 'mana']) {
     const key = k === 'heal' ? 'heals' : 'mana';
     const ladder = d.basics.filter((b) => b.kind === k).sort((a, b) => a[key] - b[key]);

@@ -285,6 +285,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     no_job: 'No job running',
     not_due: 'Not done yet',
   }),
+  /* loot the bag can't hold goes to Storage (2580-hunt-loot-to-storage.sql), so only both full keep a hero home */
+  hunt_enter: Object.freeze({ bag_full: 'Bag and Storage full' }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
   key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */

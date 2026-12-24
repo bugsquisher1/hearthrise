@@ -59,6 +59,6 @@ export const BARE_WORDS = {
   'Your party returned to town. {member} couldn\'t land a hit.': 'O grupo voltou à cidade. {member} não acertou nenhum golpe.',
   'Your party returned to town. No kills in #m.': 'O grupo voltou à cidade. Nenhum abate em # min.',
   'Your party returned to town. {member} outgrew this ground.': 'O grupo voltou à cidade. A área ficou fácil demais para {member}.',
-  'Your party returned to town. {member}’s bag is full.': 'O grupo voltou à cidade. A bolsa de {member} está cheia.',
+  'Your party returned to town. {member}’s bag and Storage are full.': 'O grupo voltou à cidade. A bolsa de {member} e o Depósito estão cheios.',
   'Your party returned to town. The game had to stop {member}’s hunt.': 'O grupo voltou à cidade. O jogo precisou parar a caçada de {member}.',
 };

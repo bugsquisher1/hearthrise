@@ -44,10 +44,11 @@ export function ownLeadOf(account, cs) {
   return all.find((o) => { const q = o !== cs && o.status !== 'closed' ? partyMembershipOf(o) : null; return !!q && q.id === p.id && q.isLeader; }) || null;
 }
 
-export function afterHtml() {
-  return '<section class="hw-after" aria-label="' + esc(t('away.when_ends')) + '"><h4 class="hw-hd-h">' + esc(t('away.when_ends')) + '</h4>'
+/** `party`: the party's and the company's lines alone, under that name: Hunt Preparation has a hero's own choice in its column (./hunt-ready-hero.js). */
+export function afterHtml(party = '') {
+  return '<section class="hw-after" aria-label="' + esc(party || t('away.when_ends')) + '">' + (party ? '' : '<h4 class="hw-hd-h">' + esc(t('away.when_ends')) + '</h4>'
     + '<select class="hh-select hw-after-pick" data-hs-act="after" aria-label="' + esc(t('away.when_ends')) + '"></select>'
-    + '<p class="hw-after-note"></p>'
+    + '<p class="hw-after-note"></p>')
     + PARTY_LINES.map((l) => '<div class="hw-after-party" data-line="' + l.act + '" role="group" hidden><span class="hw-after-wear-name"></span>'
       + [['on', 'away.line_hunt_on'], ['off', 'away.line_all_home']].map(([v, k]) => '<button type="button" class="hh-seg" data-hs-act="' + l.act + '" data-value="' + v + '" aria-pressed="false">' + esc(t(k)) + '</button>').join('')
       + '</div>').join('')
@@ -82,6 +83,17 @@ function patchParty(sec, ctx, v) {
   }
 }
 
+/** A hero's choice as a select: `c` is afterChoices'. */
+export function patchPick(pick, doc, c, off) {
+  rows(pick, c.options, {
+    key: (o) => o.value,
+    build: (o) => element(doc, '<option value="' + esc(o.value) + '"></option>'),
+    patch: (el, o) => text(el, o.label),
+  });
+  if (pick.value !== c.picked) pick.value = c.picked;
+  prop(pick, 'disabled', off);
+}
+
 /** `v.off`: a press is in flight. `v.now`: a hunt is running (its plan is fixed). `v.road`: a road ground's page (the Hunts window), where Keep going shows. */
 export function patchAfter(det, ctx, v) {
   const sec = det.querySelector('.hw-after');
@@ -91,14 +103,8 @@ export function patchAfter(det, ctx, v) {
   prop(sec, 'hidden', !c);
   if (!c) return;
   const pick = sec.querySelector('.hw-after-pick');
-  rows(pick, c.options, {
-    key: (o) => o.value,
-    build: (o) => element(ctx.doc, '<option value="' + esc(o.value) + '"></option>'),
-    patch: (el, o) => text(el, o.label),
-  });
-  if (pick.value !== c.picked) pick.value = c.picked;
-  prop(pick, 'disabled', !!v.off || !!v.now);
-  text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
+  if (pick) patchPick(pick, ctx.doc, c, !!v.off || !!v.now);
+  if (pick) text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
   patchParty(sec, ctx, v);
   /* the company's Wear upgrades, as the server holds it; shown once the section has come, off while a press is out */
   const co = companyPlanOf(ctx.character), wear = sec.querySelector('.hw-after-wear:not(.hw-after-keep)'), keep = sec.querySelector('.hw-after-keep');

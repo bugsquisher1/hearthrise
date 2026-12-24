@@ -344,6 +344,14 @@ async function clanRules(open, fails) {
     await n.asks(async () => { await n.act('cl-found'); await n.page.waitForTimeout(400); }, /Found Ash Company for 100,000 gp\?/, /^hr_clan_found/, (b) => JSON.stringify(b).includes('Ash Company') && JSON.stringify(b).includes('100000'));
   }
   await n.done();
+  /* played 2026-12-24: with no clan in the world the first look was an empty list, the way to found one behind a tab */
+  const e = await up(open, fails, 'SO-4', 'clan', rich, { rpc: { hr_clan_roster: { ...S.clanless, invites: [], requests: [] }, hr_clan_browser: { ...S.clans, clans: [] } } });
+  if (e.ok) {
+    if (!(await wait(e.page, (q) => { const x = document.querySelector(q); return !!x && x.getClientRects().length > 0; }, w('clan') + '[name="tag"]', 6000))) fails.push('SO-4 with no clan to browse the window opens on ' + JSON.stringify((await e.words('.so')).slice(0, 200)));
+    await e.click('[data-tab="find"]');
+    if (!/No clans/i.test(await e.words('.so-cl-list'))) fails.push('SO-4 Browse can\'t be opened with no clan in it: ' + JSON.stringify(await e.words('.so-cl-list')));
+  }
+  await e.done();
 }
 
 const RPC_OK = Object.fromEntries(['call', 'enter', 'claim', 'collect'].map((v) => ['hr_clan_boss_' + v, v === 'collect' ? { ok: true, paid: { item: 'cache_hasks_ford', qty: 1 } } : { ok: true }]));
@@ -700,6 +708,7 @@ const MUTANTS = [
   ['SO-13 a withdrawal claims the piece again', 'src/shell/windows/clan-boss-pane.js', "{ 'data-n': s.n } : { 'data-n': 'none', title: t('clanboss.auto_tip') } })", "{ 'data-n': s.n } : { 'data-n': s.n } })"],
   ['SO-13 a member out of fight time is sent', 'src/shell/windows/clan-boss-pane.js', "if (b.mine && b.mine.ms >= b.capMs) return refusalWords('clan_boss_hours');", ''],
   ['SO-13 every member may call', 'src/shell/windows/clan-boss-pane.js', "m.call = b.canCall ? { off: false } : null;", 'm.call = { off: false };'],
+  ['SO-4 the first look is an empty list of clans', 'src/shell/windows/clan-iron.js', "!st.query && !r.invites.length ? 'found' : 'find'", "!st.query && !r.invites.length ? 'find' : 'find'"],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],
   ['SO-5 the wrong board is read', 'src/shell/windows/honor-iron.js', "pick(el.getAttribute('data-board'));", "pick('skill:magic');"],
   ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],

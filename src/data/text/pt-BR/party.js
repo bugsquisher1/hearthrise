@@ -36,7 +36,7 @@ export const PARTY = {
   rule_read: 'Quando o Vigor ou os Suprimentos Acabarem (Definido por {name})',
   rule_tip: 'A mesma escolha vale quando um herói chega à reserva de ouro, cumpre uma condição de parada ou fica forte demais para a área. Um herói retirado da caçada sempre volta sozinho.',
   down_read: 'Quando um Herói Morrer ou a Bolsa Encher (Definido por {name})',
-  down_tip: 'Todos Voltam encerra a caçada do grupo inteiro na primeira morte ou bolsa cheia. Isso sempre vale nas salas de chefe e nunca na Torre Ardente nem nas Catacumbas.',
+  down_tip: 'Todos Voltam encerra a caçada do grupo inteiro na primeira morte, ou quando a bolsa de um herói e o Depósito ficam cheios. Isso sempre vale nas salas de chefe e nunca na Torre Ardente nem nas Catacumbas.',
   leave_own_both: 'Sair da Caçada (os Dois)',
   leave_own_three: 'Sair da Caçada (os 3)',
   leave_own_four: 'Sair da Caçada (os 4)',

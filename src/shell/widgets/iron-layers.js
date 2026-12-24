@@ -40,7 +40,10 @@ export function openLayer(el, kind, node, { doc, go = null, keeps = null, onClos
   doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('pointerdown', onDown, true);
   if (!LAYERS.has(el)) LAYERS.set(el, new Map());
+  const page = doc.documentElement;
+  if (page) cls(page, 'is-bar-menu', true);   // the screen's own notices go under it (iron-hud.css)
   LAYERS.get(el).set(kind, () => {
+    if (page && !LAYERS.get(el).size) cls(page, 'is-bar-menu', false);
     doc.removeEventListener('keydown', onKey, true);
     doc.removeEventListener('pointerdown', onDown, true);
     cls(node, 'is-open', false);

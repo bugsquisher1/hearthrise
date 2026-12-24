@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 760e58be9c83c4b2bb436a0e5028e298573d13d7ff3c0196de91942c7c88a05a
+--   digest: 88d04c7ebb5eb6f71618695fe27c2b1fe50a64df5a753de76df0945c3c2afd7d
 --   68 supplies, 236 hunts (named + training), 46 limits, 23 end reasons,
 --   1537 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 37 hunt grounds
@@ -983,7 +983,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('bog_vine', 42, 209, '{"willow_log":1,"silk_thread":1,"moonbloom":1,"steel_gauntlets":1}'::jsonb),
   ('briarcoat_wolf', 10, 90, '{"wolf_pelt":1,"bones":1,"briar_burr":1,"bronze_platelegs":1,"leather_pants":1,"apprentice_pants":1,"bronze_gauntlets":1,"apprentice_gloves":1,"cache_meadowbrook_thicket":1}'::jsonb),
   ('broodmother', 572, 1728, '{"silk_thread":1,"spider_eye":1,"void_chitin":1,"swarm_heart":1,"shadow_thread":1,"chitinweave_cloak":1}'::jsonb),
-  ('brook_bear', 26, 311, '{"raw_bear_meat":1,"bear_pelt":1,"brook_bear_tooth":1,"bear_claw":1,"cache_mosslight_glade":1}'::jsonb),
+  ('brook_bear', 26, 311, '{"raw_bear_meat":1,"bear_pelt":1,"brook_bear_tooth":1,"iron_javelin":1,"bear_claw":1,"cache_mosslight_glade":1}'::jsonb),
   ('cairn_wight', 49, 1500, '{"grave_dust":1,"urn_shard":1,"mithril_platelegs":1,"snakeskin_pants":1,"warlock_pants":1,"maple_staff":1,"maple_wand":1,"maple_spellbook":1,"maple_grimoire":1,"cache_muster_barrows":1}'::jsonb),
   ('captain_hask', 401, 13319, '{"big_bones":1,"grave_dust":1,"hasks_coin":1,"mithril_javelin":1,"mithril_belt":1,"snakeskin_belt":1,"warlock_belt":1,"maple_bow":1,"maple_crossbow":1}'::jsonb),
   ('carnivorous_plant', 100, 465, '{"maple_log":1,"moonbloom":1,"goldenroot":1,"emberfruit":1}'::jsonb),
@@ -1112,7 +1112,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('orchard_boar', 15, 143, '{"bones":1,"orchard_boar_tusk":1,"cache_wickstead":1}'::jsonb),
   ('panther', 210, 828, '{"shadow_pelt":1,"razor_claw":1,"ruby":1,"ruby_signet":1}'::jsonb),
   ('peat_brute', 119, 3313, '{"magic_essence":1,"bog_oak_root":1,"dawn_helm":1,"dawn_platebody":1,"dawn_platelegs":1,"dawn_boots":1,"dawn_gauntlets":1,"dawn_belt":1,"dawnhide_helmet":1,"dawnhide_body":1,"dawnhide_pants":1,"dawnhide_boots":1,"dawnhide_gloves":1,"dawnhide_belt":1,"duskweave_helmet":1,"duskweave_body":1,"duskweave_pants":1,"duskweave_boots":1,"duskweave_gloves":1,"duskweave_belt":1,"dawn_sword":1,"dawn_warhammer":1,"duskwood_bow":1,"duskwood_staff":1,"duskwood_wand":1,"dawn_hatchets":1,"duskwood_crossbow":1,"dawn_javelin":1,"dawn_scythe":1,"duskwood_grimoire":1,"duskwood_codex":1,"dawn_shield":1,"cache_sallow_moss":1}'::jsonb),
-  ('pit_drowned', 31, 482, '{"bones":1,"grave_dust":1,"pit_silt":1,"iron_javelin":1,"cache_bellstone_cut":1}'::jsonb),
+  ('pit_drowned', 31, 482, '{"bones":1,"grave_dust":1,"pit_silt":1,"cache_bellstone_cut":1}'::jsonb),
   ('pit_rat', 61, 1432, '{"bone_chips":1,"pit_rat_tail":1,"ember_boots":1,"dragonhide_boots":1,"archmage_boots":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_the_tanyards":1}'::jsonb),
   ('plague_swarm', 82, 360, '{"plague_ichor":1,"swarm_heart":1}'::jsonb),
   ('provost', 103, 2326, '{"big_bones":1,"grave_dust":1,"warrant_seal":1,"rune_platebody":1,"wyvernhide_body":1,"sorcerer_body":1,"yew_bow":1,"cache_pyre_field":1}'::jsonb),
@@ -4229,7 +4229,6 @@ begin
     ('bellstone_cut', 'iron_gauntlets', 1),
     ('bellstone_cut', 'iron_hatchets', 1),
     ('bellstone_cut', 'iron_helm', 1),
-    ('bellstone_cut', 'iron_javelin', 1),
     ('bellstone_cut', 'iron_platebody', 1),
     ('bellstone_cut', 'iron_platelegs', 1),
     ('bellstone_cut', 'ironbound_shield', 1),
@@ -4691,6 +4690,7 @@ begin
     ('mosslight_glade', 'iron_gauntlets', 1),
     ('mosslight_glade', 'iron_hatchets', 1),
     ('mosslight_glade', 'iron_helm', 1),
+    ('mosslight_glade', 'iron_javelin', 1),
     ('mosslight_glade', 'iron_platebody', 1),
     ('mosslight_glade', 'iron_platelegs', 1),
     ('mosslight_glade', 'iron_sword', 1),
@@ -5163,10 +5163,6 @@ begin
     ('iron_helm_reinforced'),
     ('iron_helm_fitted'),
     ('iron_helm_fine'),
-    ('iron_javelin'),
-    ('iron_javelin_true'),
-    ('iron_javelin_heavy'),
-    ('iron_javelin_fine'),
     ('iron_platebody'),
     ('iron_platebody_reinforced'),
     ('iron_platebody_fitted'),
@@ -5952,6 +5948,10 @@ begin
     ('cache_mosslight_glade'),
     ('crow_quill'),
     ('houndskin_cloak'),
+    ('iron_javelin'),
+    ('iron_javelin_true'),
+    ('iron_javelin_heavy'),
+    ('iron_javelin_fine'),
     ('iron_sword'),
     ('iron_sword_true'),
     ('iron_sword_heavy'),

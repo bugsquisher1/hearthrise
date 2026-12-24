@@ -91,7 +91,7 @@ export const SHELL = {
   is_too_low_a_level_for_that_hunt: 'tem Nível baixo demais para essa caçada',
   cannot_go_while_hunts_are_paused: 'não pode ir enquanto as caçadas estão pausadas',
   would_be_a_fifth_hero_playing_on_that: 'seria o quinto herói jogando nessa conta',
-  has_a_full_bag: 'está com a bolsa cheia',
+  has_a_full_bag: 'está sem espaço na bolsa e no Depósito',
   is_still_hunting_in: 'ainda está caçando em {name}',
   is_not_ready: 'ainda não pode ir',
   nobody_went_in: 'A caçada não começou. {waits}.',

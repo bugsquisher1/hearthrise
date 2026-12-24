@@ -83,9 +83,9 @@ async function checks(overrides, shots, opts) {
           await page.keyboard.press('c');
         }
         if (runs('HN-2') && town) {
-          const open2 = await openWin(page, 'h', 'hunts') && await wait(page, () => !!document.querySelector('[data-hs-win="hunts"] [data-tab="prepare"]'));
-          if (open2) { await page.click('[data-hs-win="hunts"] [data-tab="prepare"]'); await page.waitForTimeout(500); }
-          const row = await page.evaluate(NAME, ['[data-hs-win="hunts"] .hp-who b', '[data-hs-win="hunts"] .hp-cell:not(.is-none) .ik-sock']);
+          const open2 = await openWin(page, 'h', 'hunts') && await wait(page, () => !!document.querySelector('[data-hs-win="hunts"] [data-hs-act="to-ready"]'));
+          if (open2) { await page.click('[data-hs-win="hunts"] [data-hs-act="to-ready"]'); await wait(page, () => { const e = document.querySelector('.rdy-name h3'); return !!e && !!e.textContent && e.getClientRects().length > 0; }); await page.waitForTimeout(500); }
+          const row = await page.evaluate(NAME, ['.rdy-name h3', '.rdy-name > span, .rdy-plate .hi-face']);
           if (!whole(row, name)) fails.push('HN-2 Preparation: ' + at + ' ' + JSON.stringify(row));
           await shot(page, 'name-prep-' + width + '-' + i);
         }
@@ -169,7 +169,7 @@ const MUTANTS = [
   ['HN-6 a long name keeps the wide type in the Heroes list', 'src/shell/windows/characters-iron.js', "'is-long', sum.name.length > LONG_NAME);", "'is-long', false);"],
   ['HN-1 the name over the hero is cut to one line', 'src/styles/iron-inventory.css', 'text-align: center; text-wrap: balance; overflow-wrap: anywhere;', 'text-align: center; white-space: nowrap; overflow: hidden;'],
   ['HN-1 a long name runs down over the short set', 'src/styles/iron-inventory.css', 'top: auto; bottom: 100%; left: auto; right: 0;', 'top: calc(-16 * var(--m-ap)); left: auto; right: 0;'],
-  ['HN-2 Preparation cuts the name', 'src/styles/hunts-iron.css', 'text-wrap: balance; overflow-wrap: anywhere; }\n:root[data-ui="iron"] .is-iron .hp-who b.is-long', 'white-space: nowrap; overflow: hidden; }\n:root[data-ui="iron"] .is-iron .hp-who b.is-long'],
+  ['HN-2 Preparation cuts the name', 'src/styles/hunt-ready.css', 'color: var(--k-head); overflow-wrap: anywhere; }', 'color: var(--k-head); max-width: 60px; white-space: nowrap; overflow: hidden; }'],
   ['HN-2 the Character screen cuts the name', 'src/styles/iron-character.css', 'letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; }', 'letter-spacing: 0; white-space: nowrap; overflow: hidden; }'],
   ['HN-3 the Food tab leaves the carried food out', SUP, "  if (!carried || (group === 'all' && !query)) return [];", '  if (true) return [];'],
   ['HN-3 every tab shows every supply', SUP, 'carried.filter((r) => inGroup(r.id, group))', 'carried'],

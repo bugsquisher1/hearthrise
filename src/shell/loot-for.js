@@ -19,11 +19,12 @@ import { itemLevelOf } from '../core/hunt/danger.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
-import { spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
+import { KIT_SPARE_LEVEL, spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
+import { levelOf as heroLevelOf } from '../session/character-sections.js';
 import { itemName } from './widgets/bits.js';
 import { itemTraits } from '../render/source-names.js';
 import { t } from '../render/player-text.js';
@@ -134,12 +135,12 @@ export function offWeightKept(equipment, id) {
 /**
  * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale) over what
  * keepsOf leaves of each stack, never a Rare or a locked one. One sale's plan. `heroes`: the account's open heroes, `cs` among them (a hood
- * the mage would wear is no spare of the tank's: 2026-12-18). A hero the page does not have open is not read.
+ * the mage would wear is no spare of the tank's: 2026-12-18). From KIT_SPARE_LEVEL on the practice gear goes too; what a loadout wears stays. A hero the page does not have open is not read.
  */
 export function spareOf(cs, bag, rules, shop, heroes) {
   const keeps = keepsOf(cs, bag, heroes);
   const over = bag.map((r) => ({ id: r.id, qty: r.qty - (keeps.get(r.id) || 0) })).filter((r) => r.qty > 0);
-  return spareSale(over, equipmentOf(cs) || {}, rules, shop, { wanted: upgradeWanted(upgradeOf(cs)), isRare: isRareOnly });
+  return spareSale(over, equipmentOf(cs) || {}, rules, shop, { wanted: upgradeWanted(upgradeOf(cs)), isRare: isRareOnly, kit: ((heroLevelOf(cs) || {}).level || 0) >= KIT_SPARE_LEVEL });
 }
 
 /* Is a worn set with numbers `a` no better than one with `b` anywhere, and worse somewhere? Perks, banes and resistances count. */

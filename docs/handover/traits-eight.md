@@ -11,8 +11,8 @@ Approved by the owner on 2026-12-24, from the audit of 17. Built on claude/rares
 | Haul In | Gloves | The Slake | Party: +2.5 / 3.5 / 4.5% damage vs enemies you Challenged or pulled in the last 4s | Tank, Melee damage |
 | Shoulder to Shoulder | Body | Krell's Hold | 4 / 5.5 / 7% less damage while another hero stands in the front row with you | Tank, Melee damage |
 | Reciprocity | Necklace | Lime Kilns | Healing or shielding another hero heals you for 4 / 5 / 6% of it | Healer |
-| Brimful | Body | The Slake | Healing past full health becomes a shield of up to 2 / 3 / 4% max health | everyone |
-| Crust of Ice | Boots | The Icehouse | 1 / 1.5 / 2% of damage dealt becomes a shield of up to 5% max health | everyone |
+| Brimful | Body | The Slake | Healing past full health becomes a shield of up to 8 / 12 / 16% max health | everyone |
+| Crust of Ice | Boots | The Icehouse | 5 / 7.5 / 10% of damage dealt becomes a shield of up to 5% max health | everyone |
 | Spare Bolt | Weapon | Krell's Hold | After every 12 / 9 / 7 basic shots that hit, an extra shot that also uses ammo | bow, crossbow |
 
 Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody could have found it.

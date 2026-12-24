@@ -250,14 +250,6 @@ function sanitizeWinPlace(v) {
   return { at: v.at, to: Object.fromEntries(ok.slice(0, WIN_SIZE.windows).map(([id, p]) => [id, p.map((n) => Math.max(0, Math.min(WIN_SIZE.max, Math.round(n))))])) };
 }
 
-/* The window opacity (src/shell/panel-alpha.js): a whole percent from the floor to solid, on the setting's steps.
-   Anything else is no setting at all (the windows stay solid). */
-function sanitizePanelAlpha(v) {
-  if (!Number.isFinite(v)) return undefined;
-  const { min, max, step } = PANEL_ALPHA;
-  return Math.max(min, Math.min(max, Math.round(v / step) * step));
-}
-
 /* The coach line's fold (src/shell/launcher-coach.js coachFoldOf): folded or not, and the card id the player last had in
    front of them (a goal id joins its parts, so it may run long). What the coach has TAUGHT is the account's, not this hero's
    (src/session/account-coach.js, 1039-account-coach.sql); and `back`, the hunt session the player last came back to after an absence, with `backAt`, the stamp it was told from (src/shell/away-recap.js);
@@ -360,7 +352,7 @@ const SANITIZERS = Object.freeze({
   huntStart: sanitizeHuntStart,     // display state: the server's Level and skill levels as the hunt began, for the end card (src/hunt-view/summary-recorder.js); gates and spends nothing
   winSize: sanitizeWinSize,         // display preference: a resizable window's size (src/shell/window-sizes.js); gates and spends nothing
   winPlace: sanitizeWinPlace,       // display preference: where the player put Chat, one for every hero (src/shell/window-sizes.js); gates and spends nothing
-  panelAlpha: sanitizePanelAlpha,   // display preference: the window opacity, a percent (src/shell/panel-alpha.js); gates and spends nothing
+  windowAlpha: valuePick(PANEL_ALPHA), // display preference: the window opacity, a percent, one for every hero (src/shell/panel-alpha.js); gates and spends nothing
   coach: sanitizeCoach,             // display state: the coach line folded to its title, this visit's hides, the return mark (src/shell/launcher-coach.js); gates and spends nothing
   marketView: sanitizeMarketView,   // display preference: the market window's category, sort, delivery and source; the server still decides each press
   jobsDone: sanitizeJobsDone,       // display state: how many of each job kind finished, so the Work window folds its help (src/shell/windows/work-why.js); gates and spends nothing

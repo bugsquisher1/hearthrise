@@ -59,6 +59,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/action-iron/facts.js': 'Configure Action\'s runes and ammunition: a tier above the hero\'s skill stands dim with its Level in place of a count or price, and its tooltip and the facts beside the list say Requires (rune-supply.js and action-facts.js needs)',
   'src/shell/windows/action-iron/page.js': 'Configure Action\'s one carried item: in the bag already, used from it, so it asks nothing here',
   'src/shell/windows/hunt-prep/loadouts.js': 'Hunt Supplies: food, drink and ammunition out of the hero\'s bag, used from it, so it asks nothing here',
+  'src/shell/windows/hunt-ready-pick.js': 'Hunt Preparation\'s menus: only the ammunition the hero\'s skill allows is listed (shotsFor `short`), food and drink ask nothing, and an upgrade is one the hero can wear now (upgrade-plan.js)',
   'src/shell/windows/hunt-iron-prep.js': 'the food, drink and shots each hero\'s bar uses already: no press; what the store sells is a name and a price',
   'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js huntHold), and a hero short of its Level reads Requires Level; a loot row\'s one press is Deposit',
   'src/shell/windows/report-stage.js': 'an opened Rare: each hero short of it reads Requires Level N or its skill in place of a verdict (verdictsOf, item-verdicts.js needOf), its Equip off with it',

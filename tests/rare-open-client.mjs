@@ -145,6 +145,8 @@ async function pure(base) {
   const LF = await load('src/shell/loot-for.js'), found = [[['rat_tail', 3]], [['bat_wing', 2]]], from = (at) => LF.topLoot([], found[at], [{ hero: { slot: 1 - at }, name: 'b', loot: found[1 - at] }], 'a', at).map((r) => r.it);
   /* H160: "Net XP Gained −730,069" stood over "406,673 XP/h", the rate before the death */
   const netOf = (xp, lost) => D.figures([{ ms: 3600000 * 3, xp, xpH: xp / 3, kills: 9, balance: 0, balanceH: 0 }], lost).figs.find((f) => f[0] === 'xp').slice(2);
+  /* played 2026-12-24: half the hunt's XP and gold for 20 s, until the last hero was in town */
+  is('RC-6 the sums wait for the hero still on its way', (({ figs, net, loot }) => [figs.map((f) => [f[0], f[2], f[3]]), net, loot])(D.uncounted(D.figures([three], 0))), [[['ms', '1h 38m', ''], ['xp', '\u2014', ''], ['net', '\u2014', ''], ['kills', '\u2014', '']], null, null]);
   is('RC-6 a death\'s loss is off the rate too', [netOf(1200, 0), netOf(1200, 300), netOf(1200, 2100)], [['1,200', '400 XP/h'], ['900', '300 XP/h'], ['−900', '−300 XP/h']]);
   /* H176: the leader fell, rejoined a few seconds before the end, and its short part took every hourly figure off a 30 minute hunt */
   const half = { ms: 1800000, xp: 1000, xpH: 2000, kills: 60, balance: 500, balanceH: 1000 }, brief = { ms: 20000, xp: 50, xpH: null, kills: 1, balance: 5, balanceH: null }, rates = (l) => D.figures(l, 0).figs.slice(1).map((f) => f[3]);
@@ -235,6 +237,9 @@ async function pure(base) {
   is('RC-11 none opens in a hunt', opens(1, 1, true).slice(1), [false, '']);
   const last = { pick: ID(9), card: 'earlier', opened: [ID(9)] };
   is('RC-10 a new report starts over', [G.stagePick(last, SID, [], [], []), last.opened], [null, []]);
+  /* played 2026-12-24: the report opened from one hero's screen with another hero lit, the one lit in an earlier report */
+  const lit = (card, again) => { const s = { card: SID, hero: 2, suited: ID(8) }; G.stagePick(s, card, [], [], [], again); return s.hero; };
+  is('RC-10 the hero lit in an earlier report is not lit in this one', [lit(ID(1), false), lit(SID, true), lit(SID, false)], [null, null, 2]);
   const four = [0, 1, 2, 3].map((slot) => ({ slot })), says = (m) => new Map(Object.entries(m).map(([k, key]) => [Number(k), { key }]));
   is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'best' }), four[0]), G.heroFor(four, says({ 0: 'side', 3: 'side' }), four[0]),
     G.heroFor(four, says({ 0: 'down', 1: 'side', 3: 'side' }), four[0]), G.heroFor(four, says({ 0: 'down' }), four[0])], [3, 0, 1, 0]);
@@ -283,6 +288,9 @@ const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW 
 const MUTANTS = [
   ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', " && !((v.row || {}).score < 0)", ''],
   ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],
+  ['RC-10 the hero lit in an earlier report stays lit', RS, 'st.card = card; st.hero = null;', 'st.card = card;'],
+  ['RC-10 a report opened again lights the last hero', RS, 'if (again) { st.hero = null; st.suited = null; }', ''],
+  ['RC-6 half the hunt is told as all of it', RD, "k === 'ms' ? v : '\\u2014'", 'v'],
   ['RC-6 a running hunt says its deepest Depth', 'src/shell/windows/report-cards.js', 'live && d.held ? d.held : ', ''],
   ['RC-12 the figures stand over a new Seal', 'src/shell/windows/report-stage.js', 'st.pick === undefined || st.pick === null || gone', 'st.pick === undefined || gone'],
   ['RC-13 the Seal a larger window led with stays open', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', '(again && st.pick === st.led)'],

@@ -325,3 +325,5 @@
 {"id":"3fbe1a70","on":"2026-12-24","fn":"hr-accrue","bytes":-5441,"why":"cut locked in (5441 bytes)"}
 {"id":"4c19d7cc","on":"2026-12-24","fn":"hr-accrue","bytes":78438,"why":"v0.3.49's join: the nine imbuements' rules and counts, and the eight Traits that act; with v0.3.48's own growth where it is not raised yet"}
 {"id":"22a3b2d8","on":"2026-12-24","fn":"hr-accrue","bytes":-55749,"why":"cut locked in (55749 bytes)"}
+{"id":"081d6df3","on":"2026-12-24","fn":"hr-accrue","bytes":6776,"why":"v0.3.48 joins the three new weapons (53 abilities, their pull, hook, curse and spin rules) after their row checks left the upload: 6,776 bytes over the ceiling v0.3.47 lowered; Supabase's own limit is 5 MB"}
+{"id":"027875f7","on":"2026-12-24","fn":"hr-accrue","bytes":-6769,"why":"cut locked in (6769 bytes)"}

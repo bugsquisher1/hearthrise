@@ -148,6 +148,18 @@ export function ownSeatEnd(cs, home = () => false) {
   return { id: seatEndId(p, s), text: on.length > 1 ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
 }
 
+/* One press of Leave: how far apart its heroes' own ends may stand (a leave lands at the server's settle). */
+const LEFT_MS = 60000;
+
+/** THE LAST OF A PARTY ON ITS WAY HOME (played through 2026-12-24: one Leave for all four, and "Brannoc hunts on alone." twice while Brannoc walked home too): each
+    leaves at its own swing, so for some seconds one seat still hunts with no word of its leave on its record. Seat `seat` of party `p` is the only one
+    hunting and two others or more left within one press of each other (LEFT_MS). Asked of an own hero's seat alone (alerts.js homeSeat). Pure. */
+export function lastToLeave(p, seat) {
+  if (!p || p.seats.some((s) => s.hunting !== (s.seat === seat))) return false;
+  const at = p.seats.filter((s) => s.ended && (s.ended.why === 'left' || s.ended.why === 'party_member_left')).map((s) => Date.parse(s.ended.at || '')).filter(Number.isFinite);
+  return at.length > 1 && Math.max(...at) - Math.min(...at) <= LEFT_MS;
+}
+
 /** A FAR PICK'S LINE ENDS WITH THE PICK (played 2026-12-02: "on Bold" beside "on Steady" for two minutes, and only one was the plan): line `a` is a far pick's
     and this read's lines (`now`, the notices newest first) hold another one first, or none: the server lists the party's pick while it stands
     (1115-far-pick-taken-back.sql). A hero sits in one party, so the newest pick is its party's. Pure. */
@@ -174,9 +186,6 @@ export function partyEndFold(cs, h) {
   const why = sent && h.endWhy ? seatEndWords(h.endWhy, h.huntId) : whyEnded(h);
   return { fold: 'partyend:' + p.id + ':' + h.huntId, foldText: t('summary.party_ended', { why: lowerFirst(why) }), main: !sent };
 }
-
-/* One press of Leave: how far apart its heroes' own ends may stand (a leave lands at the server's settle). */
-const LEFT_MS = 60000;
 
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
     say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's

@@ -359,7 +359,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/market/sell.js': [
     { cond: 'sug === null', words: "!s ? '…'", where: 'Suggested: off only until the server has said the item\'s floor and ceiling; the facts read … until then' },
-    { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
+    { cond: '!s || !!stops', words: "text(foot.querySelector('.hw-mk-why'), stops || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
     { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
   /* Single pieces on the Weighhouse (1271-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */

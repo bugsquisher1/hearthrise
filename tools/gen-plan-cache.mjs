@@ -163,7 +163,10 @@ export const FNS3 = [
 const MAPS = `select x from (select map_id from public.hr_town_maps union select unnest(array[null, 'nope'])) t(x)`;
 const KINDS = `select x from (select distinct kind from public.hr_activities union select unnest(array[null, 'idle', 'trade', 'combat', 'nope'])) t(x)`;
 const LADDERS = `select x from (select stage_at from public.hr_town_works union select unnest(array[null, '{}'::bigint[]::text, '{0}', '{0,10}', '{0,7,100}', '{0,0}'])::bigint[]) t(x)`;
+/* Amounts, given and asked for, never the players' own: two such arguments are every pair, and a pair a player squared is minutes on live. */
+const AMOUNTS = `select x from unnest(array[null, -5, 0, 1, 7, 49, 50, 99, 100, 101, 5000, 200000000]::bigint[]) x`;
 const PROBE3 = {
+  hr_hearth_fire_size: [AMOUNTS, AMOUNTS, `select x from unnest(array[null, -1, 0, 1, 2, 5, 1000]::int[]) x`],
   hr_admitted: [`select x from (select id from auth.users union select user_id from public.player_state union select user_id from public.hr_bans
            union select user_id from public.hr_account_deletions union select unnest(array[null, ${ZERO}])) t(x)`],
   hr_name_fold: [`select x from (select name from public.character_names union select display_name from public.profiles
@@ -175,8 +178,8 @@ const PROBE3 = {
   hr_town_station_for: [MAPS, KINDS, `select x from (select activity_id from public.hr_activities where kind <> 'combat' union select unnest(array[null, 'nope'])) t(x)`],
   hr_town_work_kind: [KINDS],
   hr_town_works_goal: [`select x from (select project_id from public.hr_town_works union select unnest(array[null, 'nope'])) t(x)`],
-  hr_town_works_stage: [LADDERS],
-  hr_town_works_stages: [LADDERS],
+  hr_town_works_stage: [LADDERS, AMOUNTS],
+  hr_town_works_stages: [LADDERS, AMOUNTS],
 };
 
 const md5 = (s) => createHash('md5').update(s.replace(/\r/g, ''), 'utf8').digest('hex');

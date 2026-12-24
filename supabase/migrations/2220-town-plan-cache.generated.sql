@@ -540,9 +540,7 @@ as $sqlpre$
    where r.id
 $sqlpre$$pre$;
     execute $probe$select count(*)::int as n, min(concat_ws(' / ', coalesce(p0.x::text, 'null'), coalesce(p1.x::text, 'null'), coalesce(p2.x::text, 'null'))) as example
-            from (select x from (select unnest(array[null, -5, 0, 1, 50, 83, 100, 1000, 5000, 13363, 123456, 1210421, 13034431, 200000000]::bigint[])
-           union select level_xp from public.player_state) t(x)) p0(x) cross join (select x from (select unnest(array[null, -5, 0, 1, 50, 83, 100, 1000, 5000, 13363, 123456, 1210421, 13034431, 200000000]::bigint[])
-           union select level_xp from public.player_state) t(x)) p1(x) cross join (select x from unnest(array[null, -1, 0, 1, 2, 3, 4, 5, 9, 10, 15, 20, 30, 45, 50, 60, 75, 99, 100, 120, 150, 1000]::int[]) x) p2(x)
+            from (select x from unnest(array[null, -5, 0, 1, 7, 49, 50, 99, 100, 101, 5000, 200000000]::bigint[]) x) p0(x) cross join (select x from unnest(array[null, -5, 0, 1, 7, 49, 50, 99, 100, 101, 5000, 200000000]::bigint[]) x) p1(x) cross join (select x from unnest(array[null, -1, 0, 1, 2, 5, 1000]::int[]) x) p2(x)
            where public.hr_hearth_fire_size(p0.x, p1.x, p2.x)::text is distinct from pg_temp.hrpc_hr_hearth_fire_size(p0.x, p1.x, p2.x)::text$probe$ into v_n, v_ex;
     if v_n <> 0 then raise exception '2220 §2(b): hr_hearth_fire_size answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
     v_total := v_total + 1;
@@ -845,8 +843,7 @@ as $sqlpre$
   select count(*)::int - 1 from unnest(p_at) a where a <= greatest(coalesce(p_total, 0), 0)
 $sqlpre$$pre$;
     execute $probe$select count(*)::int as n, min(concat_ws(' / ', coalesce(p0.x::text, 'null'), coalesce(p1.x::text, 'null'))) as example
-            from (select x from (select stage_at from public.hr_town_works union select unnest(array[null, '{}'::bigint[]::text, '{0}', '{0,10}', '{0,7,100}', '{0,0}'])::bigint[]) t(x)) p0(x) cross join (select x from (select unnest(array[null, -5, 0, 1, 50, 83, 100, 1000, 5000, 13363, 123456, 1210421, 13034431, 200000000]::bigint[])
-           union select level_xp from public.player_state) t(x)) p1(x)
+            from (select x from (select stage_at from public.hr_town_works union select unnest(array[null, '{}'::bigint[]::text, '{0}', '{0,10}', '{0,7,100}', '{0,0}'])::bigint[]) t(x)) p0(x) cross join (select x from unnest(array[null, -5, 0, 1, 7, 49, 50, 99, 100, 101, 5000, 200000000]::bigint[]) x) p1(x)
            where public.hr_town_works_stage(p0.x, p1.x)::text is distinct from pg_temp.hrpc_hr_town_works_stage(p0.x, p1.x)::text$probe$ into v_n, v_ex;
     if v_n <> 0 then raise exception '2220 §2(b): hr_town_works_stage answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
     v_total := v_total + 1;
@@ -866,8 +863,7 @@ as $sqlpre$
   end
 $sqlpre$$pre$;
     execute $probe$select count(*)::int as n, min(concat_ws(' / ', coalesce(p0.x::text, 'null'), coalesce(p1.x::text, 'null'))) as example
-            from (select x from (select stage_at from public.hr_town_works union select unnest(array[null, '{}'::bigint[]::text, '{0}', '{0,10}', '{0,7,100}', '{0,0}'])::bigint[]) t(x)) p0(x) cross join (select x from (select unnest(array[null, -5, 0, 1, 50, 83, 100, 1000, 5000, 13363, 123456, 1210421, 13034431, 200000000]::bigint[])
-           union select level_xp from public.player_state) t(x)) p1(x)
+            from (select x from (select stage_at from public.hr_town_works union select unnest(array[null, '{}'::bigint[]::text, '{0}', '{0,10}', '{0,7,100}', '{0,0}'])::bigint[]) t(x)) p0(x) cross join (select x from unnest(array[null, -5, 0, 1, 7, 49, 50, 99, 100, 101, 5000, 200000000]::bigint[]) x) p1(x)
            where public.hr_town_works_stages(p0.x, p1.x)::text is distinct from pg_temp.hrpc_hr_town_works_stages(p0.x, p1.x)::text$probe$ into v_n, v_ex;
     if v_n <> 0 then raise exception '2220 §2(b): hr_town_works_stages answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
     v_total := v_total + 1;

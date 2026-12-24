@@ -10,19 +10,19 @@
 --   hr_town_bodies_at(map, inst, since, user, slot)   the same name, arguments, columns, volatility, rights and rows. The bodies are picked first, by one
 --     of two plain reads (the one hero, or the town's standing bodies and those released since the cursor, each on its own index), and the rest is
 --     looked up for exactly those. The function plans for no particular values (plan_cache_mode, its own setting), so its plans are kept.
--- CONCURRENCY / IDEMPOTENCY. Reads only, one snapshot (STABLE), as before. A second apply finds its own image.
+-- CONCURRENCY / IDEMPOTENCY. Reads only, one snapshot (STABLE), as before. A second apply finds its own image, to the byte; a later file's is refused.
 -- WHAT A PLAYER SEES. The same town, sooner.   MONEY SURFACE: none.   SECURITY SURFACE: none added (still no browser role may call it).
 -- COST. A town read and a placement: the note has the measure.
 -- UNDO. Restate 1358-job-walk.sql's body as it stood.
 -- GUARDS: tests/town-stands.mjs (TS-8 holds the two images to one answer), this self-check.
 
 do $$
-declare v_md5 text; v_src text;
+declare v_md5 text;
 begin
-  select md5(replace(p.prosrc, chr(13), '')), p.prosrc into v_md5, v_src
+  select md5(replace(p.prosrc, chr(13), '')) into v_md5
     from pg_proc p where p.oid = to_regprocedure('public.hr_town_bodies_at(text,integer,timestamp with time zone,uuid,integer)');
   if v_md5 is null then raise exception '2221 PRECONDITION: hr_town_bodies_at is missing'; end if;
-  if v_md5 <> '9c0bfe2355b5f038456d5cc04ea07b84' and position('2221-town-bodies-read.sql' in v_src) = 0 then
+  if v_md5 not in ('9c0bfe2355b5f038456d5cc04ea07b84', '285ac1f6c7c594bf91bb35da0143675b') then
     raise exception '2221 PIN: hr_town_bodies_at is neither the image this was written over nor its own (%) - another file moved it; re-derive', v_md5; end if;
 end $$;
 
@@ -81,6 +81,8 @@ begin
                   where p.oid = f::regprocedure and l.lanname = 'plpgsql' and p.provolatile = 's' and not p.prosecdef and p.proretset
                     and p.proconfig @> array['plan_cache_mode=force_generic_plan']) then
     raise exception '2221: hr_town_bodies_at is not the kept-plan read'; end if;
+  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = f::regprocedure) <> '285ac1f6c7c594bf91bb35da0143675b' then
+    raise exception '2221: hr_town_bodies_at is not the image this file pins as its own'; end if;
   for r in select rolname from pg_roles where rolname in ('anon', 'authenticated') loop
     if has_function_privilege(r.rolname, f, 'execute') then raise exception '2221: % may call %', r.rolname, f; end if; end loop;
   -- the image before (1358-job-walk.sql's, verbatim). Every town there is, whole and since three cursors, and every hero with a body: the same rows as the image before

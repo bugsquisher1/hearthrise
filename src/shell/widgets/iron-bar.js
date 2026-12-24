@@ -304,7 +304,7 @@ function tipFor(el, action, hit) {
     const k = hit.getAttribute('data-kind');
     return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of, p.dry, p.arm); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
   }
-  if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
+  if (action === 'hi-item' || (action === 'hi-rule' && (['edit', 'pick'].includes(hit.getAttribute('data-x')) || hit.closest('.is-eq')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);
   if (action === 'hi-fx') return effectTip(el, hit);
   if (action === 'hi-head' && hit.getAttribute('data-x') !== 'equipped') return () => tipOfHead(el, hit.getAttribute('data-x'));
@@ -431,6 +431,9 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
     SAYS.set(el, t('bag.equipping'));
     repaint();
     answerWithin(() => wearAmmo(cs, hit.getAttribute('data-id'), hit.getAttribute('data-from')), 3 * BAR_ANSWER_MS).then(say);   // up to three asks: out of Storage, on, the bar
+  } else if (x === 'choose') {   // the equipped one pressed: on to what can take its place
+    const first = win.querySelector('.is-pick button.hi-r-edit');
+    if (first) { first.scrollIntoView({ block: 'nearest' }); first.focus({ preventScroll: true }); }
   } else if (x === 'edit') { if (leave(ctx, el)) openOn(ctx, slot); }
   else if (win.classList.contains('is-equip')) {   // an ammunition rule changes at once, as Equip does
     const bar = serverBar(cs), next = bar && withPress(bar, x, slot, NOW.get(el).plan.supplies.ammo);

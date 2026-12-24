@@ -116,20 +116,25 @@ export const emptySocketTip = (of, dry = false, arm = null) => IK.tip({ name: la
 export function patchEquip(pane, ctx, n, msg) {
   const cs = ctx.character, p = n.plan, worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, qty = (id) => ((n.bag || []).find((r) => r.id === id) || { qty: 0 }).qty;
   const hunting = gearLocked(cs), shoots = shootsItem(n.role, { slot: 'ammo', reqSkill: 'ranged' }), onBar = new Set(p.rules.map((r) => r.sl.action.id));
-  const row = (id, from, under, stock, end) => '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '" data-from="' + from + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, id) + '</span><span class="hi-r-edit"><b>' + esc(itemName(id)) + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span>'
-    + givesHtml(id) + (stock ? '<span class="hi-stock"><b>' + stock[0] + '</b><small>' + stock[1] + '</small></span>' : '') + '<span class="hi-eq-end">' + end + '</span></li>';
+  /* `go`: { x, say } of a row that is one press, picture to count (owner 2026-12-24: press the thing itself, its picture too), lit whole under the pointer */
+  const row = (id, from, under, stock, end, go = null) => { const key = ' data-x="' + (go && go.x) + '" data-n="' + from + ':' + esc(id) + '" data-id="' + esc(go && go.id) + '" data-from="' + from + '"';
+    return '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '" data-from="' + from + '">'
+      + (go ? '<button type="button" tabindex="' + (end ? -1 : 0) + '" class="hi-r-edit" data-hs-act="hi-rule"' + key + ' aria-label="' + esc(go.say) + '">' : '<span class="hi-r-edit">')
+      + '<span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, id) + '</span><span class="hi-r-name"><b>' + esc(itemName(id)) + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span>' + givesHtml(id) + (stock ? '<span class="hi-stock"><b>' + stock[0] + '</b><small>' + stock[1] + '</small></span>' : '')
+      + (go ? '</button>' : '</span>') + '<span class="hi-eq-end">' + end + '</span></li>'; };
   const need = (id) => '<small class="hi-eq-need">' + esc(needOf(id, skillsOf(cs), null).brief) + '</small>', town = '<small class="hi-eq-need">' + esc(t('details.why_town')) + '</small>';
-  const press = (r) => { const go = t(hunting || r.store ? 'ironhud.use' : 'ironhud.equip');
-    return hunting && (!shoots || r.from === 'storage') ? town : hunting && onBar.has(r.id) ? '' : IK.btn(go, { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': r.id, 'data-from': r.from, 'aria-label': go + ': ' + itemName(r.store ? r.store.id : r.id) } }); };
-  const offer = (r) => { const sheaf = r.store ? sheafOfStore(r.store) : 1;
-    return row(r.store ? r.store.id : r.id, r.from, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.store ? [gold(r.store.price), sheaf > 1 ? t('ironhud.shop_shots', { n: sheaf }) : t('ironhud.shop_each')] : [whole(r.n), t(r.from === 'storage' ? 'bag.store_in_storage' : 'hud.ir_carried')], r.short ? need(r.id) : press(r)); };
+  /* what a press on an available one does, or null: in a hunt a whetstone and Storage wait for town, and one the bar has is in use */
+  const goOf = (r) => (r.short || (hunting && (!shoots || r.from === 'storage' || onBar.has(r.id))) ? null : { x: 'wear', id: r.id, word: t(hunting || r.store ? 'ironhud.use' : 'ironhud.equip') });
+  const offer = (r) => { const sheaf = r.store ? sheafOfStore(r.store) : 1, shown = r.store ? r.store.id : r.id, go = goOf(r), say = go && go.word + ': ' + itemName(shown);
+    const end = r.short ? need(r.id) : go ? IK.btn(go.word, { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': r.id, 'data-from': r.from, 'aria-label': say } }) : !shoots || r.from === 'storage' ? town : '';
+    return row(shown, r.from, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.store ? [gold(r.store.price), sheaf > 1 ? t('ironhud.shop_shots', { n: sheaf }) : t('ironhud.shop_each')] : [whole(r.n), t(r.from === 'storage' ? 'bag.store_in_storage' : 'hud.ir_carried')], end, go && { ...go, say }); };
   /* where to get one: the job that makes it, then the Market on it */
   const ways = (id) => wherePlaces(id).map((p) => linkHtml(p.words, targetOf(p.place))).concat(linkHtml(t('panes.market'), { ...targetOf({ kind: 'market' }), find: id })).join('');
   const { list, get } = ammoOffers({ role: n.role, arm: n.arm, bag: n.bag, bank: bankOf(cs), worn, skills: skillsOf(cs), set: n.set, hunting, onBar }), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
   const uses = !!worn && !!p.next && p.next.id === worn;
-  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried')], '') + '</ol>' : none(t('ironhud.none')))
+  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried')], '', list.some(goOf) ? { x: 'choose', id: worn, say: itemName(worn) + ': ' + t('ironhud.fits_slot') } : null) + '</ol>' : none(t('ironhud.none')))
     + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
-    + (list.length || !get.length ? IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq">' + list.map(offer).join('') + '</ol>' : none(t('ironhud.no_' + p.of))) : '')
+    + (list.length || !get.length ? IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq is-pick">' + list.map(offer).join('') + '</ol>' : none(t('ironhud.no_' + p.of))) : '')
     + (get.length ? IK.sec(t('ironhud.not_owned')) + '<ol class="is-eq is-get">' + get.map((r) => row(r.id, 'none', '', null, r.short ? need(r.id) : ways(r.id))).join('') + '</ol>' : '');
   attr(pane, 'aria-label', lastSlotName(p.of));
   text(pane.querySelector('.ik-plate'), lastSlotName(p.of));

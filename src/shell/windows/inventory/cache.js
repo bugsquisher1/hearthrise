@@ -21,6 +21,7 @@ import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
+import { busyWords } from '../../training-words.js';
 import { refusalWords, purseShort, needGoldWords } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
@@ -47,7 +48,7 @@ export function cacheLineHtml() {
 export function cacheOffWhy(st, c, item) {
   /* the server refuses an open while the hero's hunt is open (1438 hunt_open): the press is off from the first look, on the server's hunt section */
   const h = huntOf(st.cs);
-  if (h && !h.ended) return refusalWords('hunt_open', VERB);
+  if (h && !h.ended) return busyWords(st.cs, refusalWords('hunt_open', VERB));
   if (c.loading) return t('sinks.asking');
   if (c.off || !c.q) return refusalWords(c.why, VERB);
   if (!c.q.caches[item]) return refusalWords('no_cache', VERB);

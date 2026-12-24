@@ -396,12 +396,13 @@ function tryCast(inst, hero, h, row, slot, cx, sc, react) {
     const v = versionOf(row, s.version);
     /* (on the scale the version's mana is its share of the reference: amount.js manaOn) */
     const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana, v.full);
+    const train = mana > 0 && hero.roads && hero.roads.mana ? manaOn(inst, hero, v.mana, v.full, true) : mana;
     if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };
     const pm = Math.floor((v.outPm * s.pm) / 1000);
     /* A self-shield recasts only to land MORE than its standing shell (a full shell waits; a stronger version, or a
        chipped shell, recasts and refunds the rest: shieldRefund). */
     if (row.target === 'self' && shells(row) && int(hero.shield) >= landsShield(hero, row, pm, inst)) return { why: 'no_target' };
-    return { row, target: t, lines: s.lines, version: s.version, mana, pm, ...(react && react.free ? { free: true } : {}) };
+    return { row, target: t, lines: s.lines, version: s.version, mana, train, pm, ...(react && react.free ? { free: true } : {}) };
 }
 
 /**
@@ -671,7 +672,7 @@ export function fire(inst, u, pick, sc) {
   const raise = spendCastPm(u, row.id, sc) + (typeof u.signature === 'string' ? castRaiseOf(u, row) : 0);
   const pm = Math.floor(((Number.isInteger(pick.pm) ? pick.pm : 1000) * (1000 + raise)) / 1000);
   /* THE MANA THE CAST COSTS: its version's, less a self-shield's refund of the shell it replaces (shieldRefund). The
-     cast event carries the NET (Magic XP is paid on the mana spent, xp-share.js magicXpFor: a refunded point pays none). */
+     cast event carries the NET (Magic XP is paid on it, xp-share.js magicXpFor: a refunded point pays none). */
   const written = Number.isInteger(pick.mana) ? pick.mana : manaOn(inst, u, row.mana, row.manaFull);
   /* A CAST A WORN SIGNATURE PAYS ANOTHER WAY (signature-costs.js castCostOf, lane/signatures-batch-4: Ledger Ring, Lychgate Leggings, Pyre
      Priest's Hood): its mana, or none, or health for it, and the counts, window and clock it writes; a hero with none pays as written */
@@ -680,8 +681,10 @@ export function fire(inst, u, pick, sc) {
   /* MAGIC XP ON THE WRITTEN MANA (lane/signatures-batch-5; 15 "Batch 4's calls", HANDOFFS 2026-11-28 designer-sig-batch5 item 1): a
      Signature changes what a cast costs, never what it trains. A cast paid another way trains what the same cast trains with no Signature:
      its written mana less the cast's own refunds of it (a shell's, a ward's, read before the cast lands as theirs are; a Storm spell's mana
-     back, read after). `plain` is what the plain cast spends; undefined when the cast paid as written (the event's `mana` is the basis) */
-  const plain = paid !== written ? written - shieldRefund(u, row, written, pm, inst) - wardRefund(u, row, written, pm, inst, pick.target) : undefined;
+     back, read after). A TALENT'S SHARE OF MANA COSTS IS THE SAME (2026-12-24: a Still Water mage trained a third less for the same casts, a Fire Focus
+     one a quarter more): `full`, the cost with no Talent. `plain` is what the plain cast spends; undefined when the cast paid it (the event's `mana` is the basis) */
+  const full = Number.isInteger(pick.train) ? pick.train : Number.isInteger(pick.mana) ? pick.mana : manaOn(inst, u, row.mana, row.manaFull, true);
+  const plain = paid !== full ? full - shieldRefund(u, row, full, pm, inst) - wardRefund(u, row, full, pm, inst, pick.target) : undefined;
   if (cost) {
     if (cost.hp > 0) u.hp = int(u.hp) - cost.hp;
     u.cds = Object.assign({}, u.cds || {}, cost.writes);
@@ -737,7 +740,7 @@ export function fire(inst, u, pick, sc) {
     ...(rune ? { supply: rune, version, power: pm } : pick.saved ? { saved: pick.saved, version, power: pm } : {}),
     ...(refund + wardBack > 0 ? { refund: refund + wardBack } : {}),
     ...(cost && cost.hp > 0 ? { paidHp: cost.hp } : {}),
-    /* (the Magic XP basis apart from the mana spent, when a worn Signature changed what the cast paid: hunt-rewards.js reads it) */
+    /* (the Magic XP basis apart from the mana spent, when a worn Signature or a Talent changed what the cast paid: hunt-rewards.js reads it) */
     ...(xpMana !== undefined ? { xpMana } : {}),
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),

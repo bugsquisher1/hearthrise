@@ -112,7 +112,6 @@ export const BENCH = {
   tier_label: 'Estágio {tier} · {name}',
   tier_recipes: 'Receitas do Nível {from} ao {to}',
   tier_recipes_up: 'Receitas do Nível {from} em diante',
-  tier_needs_gold: '{trade} {level} · {gold}',
   tier_upgrade: 'Melhorar · {gold}',
   gathering: 'Coleta',
   tool_only: 'Requer Ferramenta',

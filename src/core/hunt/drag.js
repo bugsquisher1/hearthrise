@@ -16,11 +16,10 @@ import { isBossRow } from '../../data/bosses.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { STATUSES, SWING_MAX } from '../../data/statuses.js';
 import { makeEvent, trackStep } from './events.js';
-import { cheb, dist2, los, tileKey, walkable } from './grid.js';
+import { cheb, dist2, los, tileKey } from './grid.js';
 import { healTaken } from './heal-cut.js';
-import { leashAllows } from './leash.js';
 import { roleIdOf } from './monster-roles.js';
-import { occupancy, setDown, standable, unitById } from './movement.js';
+import { landable, occupancy, setDown, standable, unitById } from './movement.js';
 import { roadShare } from './road-rows.js';
 import { offerShield } from './shields.js';
 import { isMonster } from './sides.js';
@@ -45,15 +44,14 @@ export function dragTo(inst, u, m, sc) {
   const { mon, hero } = occupancy(inst);
   let best = null;
   for (let r = 1; r <= 2 && !best; r++) for (let y = u.y - r; y <= u.y + r; y++) for (let x = u.x - r; x <= u.x + r; x++) {
-    if (cheb({ x, y }, u) !== r || !walkable(inst.grid, x, y) || !leashAllows(inst, m, x, y) || !los(inst.grid, u, { x, y })) continue;
+    if (cheb({ x, y }, u) !== r || !landable(inst, m, x, y) || !los(inst.grid, u, { x, y })) continue;
     const k = tileKey(inst.grid, x, y);
     if ((mon.get(k) && mon.get(k) !== m) || (hero.get(k) || 0) > 0) continue;
     const d = dist2({ x, y }, m);
     if (!best || d < best.d) best = { x, y, d };
   }
   if (!best) return false;
-  m.queued = false;
-  setDown(inst, m, best.x, best.y);
+  setDown(inst, m, best.x, best.y); m.queued = false;
   applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
   sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
   return true;
@@ -80,8 +78,7 @@ export function hookTo(inst, u, m, sc) {
     if (!best || d < best.d) best = { x, y, d };
   }
   if (!best) return false;
-  u.target = m.id;
-  setDown(inst, u, best.x, best.y);
+  setDown(inst, u, best.x, best.y); u.target = m.id;
   sc.track(trackStep(u.id, u.x, u.y, sc.atMs));
   return true;
 }

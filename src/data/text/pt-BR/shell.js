@@ -34,6 +34,7 @@ export const SHELL = {
   slot_takes_over: ': o espaço {slot} ({item}) assume.',
   next_used: '. Em uso agora: {item}.',
   and_no_slot_takes_over_hunts_on: ', e nenhum espaço assume: {name} segue caçando sem isso.',
+  imbue_ran_out: ', e não há outra no Depósito. {name} segue caçando sem isso.',
   s_ran_out: 'Acabou {item} de {name}{next}',
   to: '{skill} {from} para {to}',
   level_to: 'Nível {from} para {level}',

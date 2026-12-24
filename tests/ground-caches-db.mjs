@@ -358,7 +358,7 @@ const OPEN = 'public.hr_cache_open(integer,text,bigint,uuid)', PICK = 'public.hr
 const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)', UP = 'public.hr_cache_upgrade_for(uuid,integer,text,text[])';
 const MUTANTS = [
   { name: 'no upgrade is guaranteed', fn: DRAW, find: '  if v_up is not null then\n    select array', repl: '  if false then\n    select array', want: /^GC-5 a bare hero was offered no gear/, test: upgrades },
-  { name: 'gear always drawn', fn: DRAW, find: '   where u.hero is not null order by', repl: '   where true order by', want: /^GC-5 (a hero who outwears|a bare hero was offered \w+, no upgrade)/, test: upgrades },
+  { name: 'gear always drawn', fn: DRAW, find: 'public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys) as hero', repl: 'coalesce(public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys), p_slot) as hero', want: /^GC-5 (a hero who outwears|a bare hero was offered \w+, no upgrade)/, test: upgrades },
   { name: 'the Level is not read', fn: UP, find: 'and public.hr_item_requirement_unmet(p_user, h.slot, p_item) is null', repl: 'and true', want: /^GC-5 \S+ \(above Level 60\)/, test: upgrades },
   { name: 'the same item Level is an upgrade', fn: UP, find: '), -1) < l.item_level)', repl: '), -1) <= l.item_level)', want: /^GC-5 (\S+ is an upgrade over itself|a level 60 kit)/, test: upgrades },
   { name: 'the same upgrade every cache', fn: UP, find: 'and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item and cs.led)', repl: '', want: /^GC-7 .* (still lead|of the next)/, test: steered },

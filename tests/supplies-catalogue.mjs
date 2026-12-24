@@ -17,7 +17,7 @@
 //   S7 heal and buff values are the item's own, never a copy
 //   S8 every buff type is sorted into COMBAT or IDLE, and only once
 //   S9 HEAL_ORDER is every heal, cheapest first
-//   M1 every drink is a mana item a Cooking job makes from one crop (the bench cut: src/data/trades.js jobFaces),
+//   M1 every drink is a mana item a Cooking job makes from its own crop, and past the first drink the first crop too (the bench cut: src/data/trades.js jobFaces),
 //      a flavour line, and one drink never sells to the NPC for more than 5x its crop (both at vendorPriceOf: one crop is one drink)
 //      plus the floor's pay for the press work one drink carries (a crop the vendor does not buy still leaves the press's work)
 //   K1 heal, mana and ammo each have a shop supply paid per use
@@ -77,7 +77,7 @@ import { HERO_KIT } from '../src/data/start-kit.js';
 import { isRune, runeTierOf } from '../src/data/runes.js';
 import { FOOD_HEAL_SCALE } from '../src/data/core-model.js';
 import { DRINK_ITEMS, DRINK_DESC } from '../src/data/drinks.js';
-import { jobFaces, TRADE_LEVERS } from '../src/data/trades.js';
+import { jobFaces, faceOf, earlyFaceOf, TRADE_LEVERS } from '../src/data/trades.js';
 import { tradeCatalogue, jobRecipes, valueAt, bandStep } from '../src/core/trades.js';
 import { TARGET_MODES, HUNT_STANCES, ROLE_DEFAULTS, ACTION_SET_LIMITS } from '../src/data/rule-subjects.js';
 import { CONSUMABLE_RULES } from '../src/data/consumables.js';
@@ -223,11 +223,13 @@ function checkDrinks(d, f) {
     if (kind !== 'mana' || supplyKindOf(it) !== 'mana' || essential !== false) f('M1', `'${id}' is not a non-essential mana supply`);
     if (staged.has(id) && own(ITEMS, id) && !d.rows.some((r) => r[1] === id)) f('M1', `'${id}' is in ITEMS but still staged: move it into SUPPLY_ROWS`);
     if (!own(DRINK_DESC, id)) f('M1', `'${id}' has no flavour line`);
-    /* made by a Cooking job since the bench cut (09-crafting 4.17: src/data/trades.js jobFaces), one drink an attempt */
+    /* made by a Cooking job since the bench cut (09-crafting 4.17: src/data/trades.js jobFaces), one drink an attempt: its own crop, and past the
+       first drink the first band's crop beside it (09 4.23) */
     const r = d.drinkJobs.find((x) => x.output === id);
     if (!r) { f('M1', `'${id}' has no Cooking job`); continue; }
     const ins = r.inputs;
-    if (ins.length !== 1 || !crops.has(ins[0])) f('M1', `'${id}' is not made from one Farming crop`);
+    const early = earlyFaceOf('drink', r.band), want = [faceOf('grain', r.band), ...(early ? [early] : [])];
+    if (ins.join() !== want.join() || !ins.every((c) => crops.has(c))) f('M1', `'${id}' is made from ${ins.join(' and ')}, not ${want.join(' and ')}`);
     /* what the NPC PAYS, both sides (lane/job-input-ratio): a drink's book is never its sale, the edge caps a job good at its set's share
        (vendorPriceOf), and one crop presses into one drink, so the faucet is the drink's sale against its crop's */
     const cropVendor = d.vend(ITEMS, ins[0]), drinkVendor = d.vend({ ...ITEMS, ...d.drinks }, id), work = PRESS[r.id] || 0;
@@ -476,6 +478,7 @@ function selftest() {
     }],
     ['B3', 'a big shop heal cheaper per point than a small one (Lobster 3.3 g vs Trout 4.0 g)', (d) => { withBasic(d, 'salted_lobster', { price: 60 }); }],
     ['M1', 'a drink that sells for over 5x its crop (the job cap stops holding it)', (d) => { const real = d.vend; d.vend = (items, id) => (id === 'turnip_juice' ? 100 : real(items, id)); }],
+    ['M1', 'a drink past the first made from its own crop alone (09 4.23)', (d) => { d.drinkJobs = d.drinkJobs.map((r) => (r.output === 'tomato_juice' ? { ...r, inputs: ['tomato'] } : r)); }],
     ['M1', 'a drink no Cooking job makes', (d) => { d.drinkJobs = d.drinkJobs.filter((r) => r.output !== 'pumpkin_cider'); }],
     ['M1', 'a drink from a crop the vendor does not buy paid three times its press\'s work (the work share swallows the faucet)', (d) => {
       const real = d.vend; d.vend = (items, id) => (id === 'carrot_juice' ? 3 * Math.max(1, PRESS.drink_b1 || 0) : real(items, id)); }],

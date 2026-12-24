@@ -67,7 +67,6 @@ export const ALLHEROES = {
   imbue_short: 'Nasyć',
   replace_short: 'Zastąp',
   imbue_cost: 'Koszt',
-  imbue_ask: 'Zastąpić: {name}? Pozostały czas ({left}) przepadnie.',
   imbue_left: 'Zostało {left}',
   imbue_on: 'Nasyć ekwipunek bohatera',
   imbue_kind: '{slot}, {hours} h polowania',

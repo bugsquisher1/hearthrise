@@ -42,6 +42,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1055 made the tables (applied or staged, it is history now); lane/r10-more-grounds's grounds and bands were 1061
@@ -63,7 +64,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1937-weapon-abilities-danger-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1928 is STAGED before it and this forward file carries it whole: the kill
    bounds of Wickstead (refKillsHead 140 -> 143) and the Mill Cellar (120 -> 124), since each weapon type's own abilities kill faster. EDGE: before the engine. */
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the Great Drain's row, whole after 1937, which is before it. */
-export const OUT_NAME = '2663-clan-boss-danger-catalogue.generated.sql';
+export const OUT_NAME = '2783-clan-boss-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -219,7 +220,8 @@ function deepRulesOf(data, core) {
 
 const lit = (x) => String(x);
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const R = r.rules;
   const stanceValues = r.stances.map((s) => `  ('${s.id}', ${s.rank}, ${s.fall}, ${s.clean}, '${s.after}', ${s.breakOff})`).join(',\n');
   const groundValues = r.ground.map((g) => `  ('${g.id}', ${g.ref}, ${g.floor}, ${g.sharePm}, ${g.coinPm}, ${g.killXpPm}, ${g.bossXpPm}, ${g.top}, ${g.deep})`).join(',\n');

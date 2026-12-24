@@ -29,6 +29,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { AFTER_CHOICES, AFTER_DEFAULT, JOB_GRACE_S, validateAfter, validateJobNexts, validateRest, validateNeeds } from '../src/data/hunt-after.js';
 import { TRAINING_PLACES } from '../src/data/training.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
@@ -46,7 +47,8 @@ export function catalogueRows({ choices = AFTER_CHOICES, def = AFTER_DEFAULT, gr
 
 const lit = (s) => (s === null || s === undefined ? 'null' : "'" + String(s).replace(/'/g, "''") + "'");
 
-export function build(input) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_NAME); }
+function buildRaw(input) {
   const r = catalogueRows(input);
   const ids = r.choices.map((c) => lit(c.id)).join(', ');
   const rows = r.choices.map((c) => `  (${lit(c.id)}, ${c.ord}, ${lit(c.runs)}, ${lit(c.place)})`).join(',\n');

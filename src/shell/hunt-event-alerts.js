@@ -12,6 +12,7 @@ import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { huntName } from '../session/party-sections.js';
 import { itemName } from './widgets/bits.js';
+import { imbueOfItem } from './imbue-words.js';
 import { uiIron } from '../render/ui-skin.js';
 
 /** The hero's name, or "Character N" for one the server has not named. */
@@ -44,8 +45,10 @@ export function rareOf(cs, ev, known) {
 export function runOutOf(cs, ev) {
   if (!ev || ev.type !== 'slot_dry' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
   const h = huntOf(cs);
-  if (!h || !h.hero || !Number.isInteger(ev.u) || ev.u !== h.hero.unit) return null;
-  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)
+  /* an imbuement's end is the server's own row of this hero's session (2755-imbue-nine.sql hr_imbue_run): it names no unit */
+  const imbue = imbueOfItem(ev.item) !== null;
+  if (!h || !h.hero || (!Number.isInteger(ev.u) || ev.u !== h.hero.unit) && !(imbue && ev.u === undefined)) return null;
+  const then = imbue ? t('shell.imbue_ran_out', { name: who(cs) }) : typeof ev.next === 'string' && Number.isInteger(ev.slot)
     ? t(typeof document !== 'undefined' && uiIron(document) ? 'shell.next_used' : 'shell.slot_takes_over', { slot: ev.slot, item: itemName(ev.next) })
     : t('shell.and_no_slot_takes_over_hunts_on', { name: who(cs) });
   return { id: 'out:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'low', session: h.sessionId, item: ev.item,

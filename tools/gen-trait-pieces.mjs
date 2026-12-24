@@ -40,6 +40,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1137 (lane/traits-live) is applied history. lane/personal-loot-live (2026-12-05) moved it to 1139: personal loot's pityBasePm moved to 341
@@ -69,7 +70,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hr_piece_traits: Ash Walker, Liquor Soak and Den Watch have a stacking key of their own. hr_piece_rules: the ten banned pairs measured again. */
 /* 1938-weapon-abilities-trait-pieces-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1924 is STAGED before it and this forward file carries it whole:
    the pity step a kill on Wickstead and the Mill Cellar follows their new kill rates, so a Rare still takes the same hours. */
-export const OUT_NAME = '2625-javelin-trait-pieces-catalogue.generated.sql';
+/* 2756-traits-that-act-trait-pieces-catalogue (feat/traits-eight, 2026-12-24): the file before it is staged and this forward file carries it whole:
+   eight Traits join the pools of six grounds, for the seats that can use them (traits.js `users`). */
+export const OUT_NAME = '2756-traits-that-act-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -187,7 +190,8 @@ export function rowsOf(d) {
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const chunk = (rows, n = 8) => { const out = []; for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join(', ')); return out.join(',\n  '); };
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const R = r.rules;
   const arr = (xs) => `array[${xs.map(q).join(', ')}]::text[]`;
   return `-- ════════════════════════════════════════════════════════════════════════

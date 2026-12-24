@@ -6,7 +6,7 @@ import { suite, groundRow, ROOT } from './fixtures/h1.js';
 import { loadApplyOrder } from '../../tools/lib/apply-order.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
-const MS = await import(pathToFileURL(join(ROOT, 'src/data/monster-spells.js')).href + sourceQuery(ROOT));
+const MS = { ...await import(pathToFileURL(join(ROOT, 'src/data/monster-spells.js')).href + sourceQuery(ROOT)), ...await import(pathToFileURL(join(ROOT, 'src/data/checks/monster-spells.js')).href + sourceQuery(ROOT)) };
 
 /* The last migration in the apply order that writes hr_hunt_stats_of: the server's analyzer body. */
 function statsBody() {
@@ -168,7 +168,7 @@ const mutants = [
   { name: 'the client says per hour after 5 min (the server waits 10)', case: 'analyzer-rate-window',
     edits: [['src/data/hunt-sessions.js', 'export const ANALYZER_RATE_AFTER_MS = 10 * 60000;', 'export const ANALYZER_RATE_AFTER_MS = 5 * 60000;']] },
   { name: 'spawns are not checked against their room', case: 'grounds-refuse-bad-rows',
-    edits: [['src/data/hunt-grounds.js', ' || !inRect(r, s.x, s.y)) bad(', ') bad(']] },
+    edits: [['src/data/checks/hunt-grounds.js', ' || !inRect(r, s.x, s.y)) bad(', ') bad(']] },
 ];
 
 await suite('hunt-core/hunt-data', cases, mutants);

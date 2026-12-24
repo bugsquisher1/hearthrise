@@ -41,7 +41,7 @@ async function load(root) {
   M.FA.ATTACK_SWITCH.live = true;   // the switch ships off; every case here plays it on, for every boss ('switch' turns it back, and holds the waiting ones off)
   M.FA.ATTACK_SWITCH.waiting = [];
   M.DG = await imp('src/data/danger.js');
-  M.MS = await imp('src/data/monster-spells.js');
+  M.MS = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
   M.AD = await imp('src/data/abilities.js');
   M.ST = await imp('src/data/statuses.js');
   M.G = await imp('src/data/hunt-grounds.js');

@@ -138,6 +138,14 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_item: 'None held',
     insufficient_gold: 'Not enough gold',
   }),
+  /* A boss's pieces for more hours (hr_imbue_extend, 2755-imbue-nine.sql) */
+  imbue_extend: Object.freeze({
+    not_open: 'Imbuements are not open yet',
+    bad_piece: 'This item adds no hours',
+    hunt_open: 'Leave the hunt to add hours',
+    no_imbue: 'This slot has no imbuement',
+    insufficient_item: 'You do not have enough of this item',
+  }),
   /* A Temper rank and a re-seat on a gear slot (hr_temper_rank, hr_temper_seat: 1071-tp-im-server.sql, 1130-lever-sweep.sql;
      src/session/temper-intents.js): the server's reasons. A bag and Storage short of the band's salts reads as the server's counts
      (intent-words.js insufficient_item). */
@@ -181,7 +189,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
-  /* A workstation's next tier (1502-work-benches.sql hr_bench_buy, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
+  /* A workstation's next tier (2392-early-goods-orders.sql hr_bench_buy_shown, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
      (src/shell/windows/work-bench.js, work-iron/benches.js). */
   bench_buy: Object.freeze({
     not_open: 'Workstations aren\'t open yet',
@@ -857,7 +865,7 @@ export const REFUSAL_WORDS = Object.freeze({
   world_boss_level: 'Level too low for the world boss',
   world_boss_party_level: 'Party member\'s Level too low for the world boss',
   nothing_to_claim: 'No rewards to claim',
-  /* The Clan Boss (2665-clan-boss.sql: hr_clan_boss_call, _enter, _claim and _collect; the ordinary door answers clan_boss_only for his room). */
+  /* The Clan Boss (2785-clan-boss.sql: hr_clan_boss_call, _enter, _claim and _collect; the ordinary door answers clan_boss_only for his room). */
   clan_boss_only: 'Enter from the Clan window',
   clan_boss_closed: 'Clan Boss not active',
   clan_boss_none: 'The Rat King has not been called',

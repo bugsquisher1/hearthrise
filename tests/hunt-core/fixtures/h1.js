@@ -32,7 +32,7 @@ export async function loadCore(root) {
   M.rng = await imp('src/core/rng.js');
   M.tuning = await imp('src/data/hunt-tuning.js');
   M.coreModel = await imp('src/data/core-model.js');
-  M.grounds = await imp('src/data/hunt-grounds.js');
+  M.grounds = { ...await imp('src/data/hunt-grounds.js'), ...await imp('src/data/checks/hunt-grounds.js') };
   M.MONSTERS = (await imp('src/data/monsters.js')).MONSTERS;
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
   M.HUNTS = (await imp('src/data/hunts.js')).HUNT_INDEX;
@@ -42,7 +42,7 @@ export async function loadCore(root) {
   M.huntSessions = await imp('src/data/hunt-sessions.js');
   M.rewards = await imp('src/core/hunt-rewards.js');
   M.member = await imp('src/core/member.js');
-  M.huntRoles = await imp('src/data/hunt-roles.js');
+  M.huntRoles = { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') };
   M.SB = await imp('src/data/supply-basics.js');
   M.XP = await imp('src/core/xp.js');
   M.root = root;

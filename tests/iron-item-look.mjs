@@ -478,7 +478,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '1"]');
         await shot(page, 'item-signature-' + what.replace(/ /g, '-').toLowerCase());
         const row = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on .it-needs'), v = e && e.lastElementChild; return e && { words: e.innerText.replace(/\s+/g, ' '), red: v.classList.contains('is-loss'), whole: e.scrollWidth <= e.clientWidth + 1 }; }, B);
-        if (!row || !/Kindled Edge \(Sword\)/.test(row.words) || /Flame Strike/.test(row.words) !== (weapon !== 'iron_sword') || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
+        if (!row || !/Kindled Edge or Rimed Edge \(Sword\)/.test(row.words) || /Flame Strike or Rime Strike/.test(row.words) !== (weapon !== 'iron_sword') || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
         else if (row.red !== red) fails.push('IL-17 Kobold Idol with ' + what + ' is ' + (row.red ? 'red' : 'not red') + ': ' + row.words);
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '2"]');
         const none = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { effect: /Signature Effect/i.test(e.innerText), row: !!e.querySelector('.it-needs') }; }, B);
@@ -532,7 +532,7 @@ const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventor
 const MUTANTS = [
   ['IL-22 Give picks the next item', INV + 'item-acts.js', "action === 'm-give' ? HANDED : null", 'null'],
   ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
-  ['IL-21 Imbue shows with none held', INV + 'item-presses.js', 'return !!id && imbueSlotOf(id) === slot; });', 'return false; }) || !!imbueSectionOf(cs);'],
+  ['IL-21 Imbue shows with none held', INV + 'item-presses.js', '  return !!sec && (held.some((x) => imbueSlotOf(', '  return !!sec && (true || held.some((x) => imbueSlotOf('],
   ['IL-21 Work\'s sheet takes the names of every list', 'src/styles/work.css', '.hw-job-fit-name { display: block;', '.hw-fit-name { display: block;'],
   ['IL-11 the two rows are read off squares a page hides', INV + 'iron.js', "root.querySelector('.iv-view').offsetHeight * 24", "((root.querySelector('.iv-cells .hw-pocket') || root).offsetHeight ? root.querySelector('.iv-view').offsetHeight : 0) * 24"],
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],

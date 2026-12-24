@@ -31,6 +31,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1081-bench-cut-store-terms-catalogue (lane/bench-cut-assembled, 2026-11-29; 09 4.17): a FORWARD FILE carrying 1061 (STAGED, frozen at the
@@ -42,7 +43,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1297-six-grounds-store-terms-catalogue.generated.sql is history; 1605-early-levels-store-terms-catalogue (v0.3.39): the Sewer's price Level 12 to 7. */
 /* THE SECOND CHOICES (2026-12-23): 1605 ships before it; the Quickthorn Maze's and the Greenfire Smelter's price Levels, both grounds closed. A ground opened with no row here has no store depth. */
 /* 1953-crossbow-bolts-store-terms-catalogue is APPLIED history. THE CLAN BOSS (owner 2026-12-24): no price moves; its check knows his room is an event room with no store depth. */
-export const OUT_NAME = '2664-clan-boss-store-terms-catalogue.generated.sql';
+export const OUT_NAME = '2784-clan-boss-store-terms-catalogue.generated.sql';
 export const CARRIES = '1061-store-step-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* The steps every row's twin is pinned at: the bottom, the Levels the econ lane measured (46, 60, 63, 70), Muster's held band in the
@@ -95,7 +96,8 @@ export function rowsOf(data) {
 
 const sq = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const values = r.rows.map((x) => `  (${sq(x.id)}, ${sq(x.line)}, '${String(x.coef)}'::float8, ${x.amount}, ${x.per}, ${x.floor})`).join(',\n');
   const groundValues = r.grounds.map((g) => `  (${sq(g.hunt)}, ${g.refWageStep})`).join(',\n');
   const pinValues = r.pins.map((p) => `    (${sq(p.id)}, ${p.s}, ${p.price}::bigint)`).join(',\n');

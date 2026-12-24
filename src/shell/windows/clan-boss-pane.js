@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/clan-boss-pane.js — THE CLAN BOSS, A TAB OF THE CLAN WINDOW (supabase/migrations/2665-clan-boss.sql; the owner's pick, 2026-12-24).
+// src/shell/windows/clan-boss-pane.js — THE CLAN BOSS, A TAB OF THE CLAN WINDOW (supabase/migrations/2785-clan-boss.sql; the owner's pick, 2026-12-24).
 //
 //   hasBoss(cs)                 is there a tab at all: the server sends the section, to a clan's member or to an account it still owes caches
 //   bossModel(cs, peers, now)   the page as facts, the one source of both looks. Pure over the section (session/clan-boss.js)

@@ -43,6 +43,12 @@ export function roleIdOf(inst, m) {
   return roleOf(inst, m) ? (inst.monsters || MONSTERS)[m.kind].role : null;
 }
 
+/** The class of monster unit `m` ('undead', src/data/monster-classes.js), or null: what a worn Slayer reads (src/core/imbue.js), on every ground. */
+export function familyOf(inst, m) {
+  const row = isMonster(m) ? ((inst && inst.monsters) || MONSTERS)[m.kind] : null;
+  return row && typeof row.cls === 'string' ? row.cls : null;
+}
+
 /** A hero's row ('front' or 'back'): its own `row` setting when it names one, else front for a role that fights beside its target
     (hunt-roles.js `melee`), back for any other. A hero with no role row stands in the front. */
 export function rowOf(u) {

@@ -44,6 +44,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '1930-hunting-block-price-catalogue.generated.sql';
@@ -61,8 +62,8 @@ export const PIN_LEVELS = Object.freeze([1, 10, 20, 50, 60, 63, 70, 200, 300, 40
 async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
-  const [blocks, wageData, danger, core] = await Promise.all([imp('src/data/time-blocks.js'), imp('src/data/wage.js'), imp('src/data/danger.js'), imp('src/core/wage.js')]);
-  return { TIME_BLOCKS: blocks.TIME_BLOCKS, EARNS_PM: blocks.EARNS_PM, STANDING: blocks.STANDING, validate: blocks.validate, WAGE: wageData.WAGE,
+  const [blocks, checks, wageData, danger, core] = await Promise.all([imp('src/data/time-blocks.js'), imp('src/data/checks/time-blocks.js'), imp('src/data/wage.js'), imp('src/data/danger.js'), imp('src/core/wage.js')]);
+  return { TIME_BLOCKS: blocks.TIME_BLOCKS, EARNS_PM: blocks.EARNS_PM, STANDING: blocks.STANDING, validate: checks.validate, WAGE: wageData.WAGE,
     stepMax: danger.DANGER.stepMax, wage: core.wage, blockPriceOf: core.blockPriceOf };
 }
 
@@ -109,7 +110,8 @@ export function rowsOf(data) {
   return { rows, pins, wagePins, standing, wage: { base: W.wageBase, step: W.payStepCoin, stepMax: data.stepMax } };
 }
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const values = r.rows.map((x) => `  ('${x.kind}', ${x.blockMin}, ${x.perDay}, ${x.growthNum}, ${x.growthDen}, ${x.priceHourPm}, ${x.earnsPm}, ${x.leadMin})`).join(',\n');
   const rowValues = r.rows.map((x) => `    ('${x.kind}', ${x.blockMin}, ${x.perDay}, ${x.growthNum}, ${x.growthDen}, ${x.priceHourPm}, ${x.earnsPm}, ${x.leadMin})`).join(',\n');
   const st = r.standing;

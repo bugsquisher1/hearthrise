@@ -36,6 +36,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* The dated file this generator writes. A NEW catalogue (a new town) is a new dated file; an applied one stays as
@@ -211,7 +212,8 @@ export function catalogue(D, walkable) {
 }
 
 /** The generated SQL for the data. Throws on anything the server would have to guess about. */
-export function buildSql(D, walkable) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_FILE); }
+function buildSqlRaw(D, walkable) {
   const C = catalogue(D, walkable);
   const I = C.instance;
   const mapIds = 'array[' + C.maps.map((m) => lit(m.id)).join(', ') + ']::text[]';

@@ -230,7 +230,7 @@ function addCounts(a, b, deep) {
  */
 export function addReport(a, b) {
   const x = isMap(a) ? a : emptyReport(), y = isMap(b) ? b : emptyReport();
-  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, held?: number, died?: object, heal?: object, took?: object, attacks?: object, countered?: object, sup?: object }} */
+  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, held?: number, died?: object, heal?: object, took?: object, attacks?: object, countered?: object, sup?: object, imb?: object }} */
   const out = { low: lower(x.low, y.low), close: (nat(x.close) || 0) + (nat(y.close) || 0),
     fired: addCounts(x.fired, y.fired, false), waits: addCounts(x.waits, y.waits, true) };
   for (const k of ['bar', 'gear']) { const v = k in y ? y[k] : x[k]; if (v !== undefined) out[k] = v; }
@@ -246,6 +246,7 @@ export function addReport(a, b) {
   const held = [x.held, y.held].filter((v) => nat(v) !== null), died = laterDeath(x.died, y.died);
   if (held.length) out.held = Math.max(...held);
   if (died) out.died = died;
+  if (isMap(x.imb) || isMap(y.imb)) out.imb = addCounts(x.imb, y.imb, false);
   /* THE LEDGER (absent off the scale): the counts added, the supplies' gold and time added bucket by bucket */
   for (const k of ['heal', 'took', 'attacks', 'countered']) if (isMap(x[k]) || isMap(y[k])) out[k] = addCounts(x[k], y[k], false);
   if (isMap(x.sup) || isMap(y.sup)) {
@@ -309,7 +310,7 @@ const capped = (m, key, max) => Object.fromEntries(Object.entries(isMap(m) ? m :
   .sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, max));
 
 /** A window's report as the settle proposes it, in the database's shape: only what holds something (an empty map or no low is left out). */
-export function reportProposal(r, bar, gear) {
+export function reportProposal(r, bar, gear, imb = null) {
   const out = {};
   if (!isMap(r)) r = emptyReport();
   const l = r.low;
@@ -324,6 +325,9 @@ export function reportProposal(r, bar, gear) {
   }
   if (Object.keys(waits).length) out.waits = waits;
   if (Array.isArray(bar)) out.bar = bar;
+  /* WHAT EACH WORN IMBUEMENT DID (imbue-tally.js imbueCounts; the database's hr_hunt_report_ok `imb`): at most 6 ids, a hero wears three */
+  const worn = capped12(imb, ID64, 6);
+  if (Object.keys(worn).length) out.imb = worn;
   if (isMap(gear)) out.gear = { w: Math.min(nat(gear.w) || 0, 9999), a: Math.min(nat(gear.a) || 0, 9999), n: Math.min(nat(gear.n) || 0, 9999) };
   /* THE DANGER SCALE'S (1057-danger-falls.sql hr_hunt_report_ok): the deepest step, and the last falls each at or under it, never
      climbing, read under a stance's trigger, a seat of one digit */

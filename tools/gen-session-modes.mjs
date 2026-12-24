@@ -39,6 +39,7 @@ import { OPEN_GROUNDS, CALLED_GROUNDS, OPEN_HALL_GROUNDS, TRAINING_GROUNDS, TOWE
 import { WORLD_BOSS, WORLD_BOSS_GROUNDS } from '../src/data/world-boss.js';
 import { CLAN_BOSS } from '../src/data/clan-boss.js';
 import { TOWER_RULES, RUN_GROUNDS } from '../src/data/tower.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
@@ -51,7 +52,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-05-08-catacombs-session-modes-catalogue is APPLIED history. 1559-world-boss-session-modes-catalogue (Mossback, 2026-12-22): the `world_boss`
    mode and his room naming it: a hunt in every way but the Bestiary and the counters. */
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the `clan_boss` mode and his room naming it, whole after 1559. */
-export const OUT_NAME = '2662-clan-boss-session-modes-catalogue.generated.sql';
+export const OUT_NAME = '2782-clan-boss-session-modes-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* Every ground a hunt can be entered on: the open grounds, the called rooms, the open keyed halls, the training grounds, the Tower and the world boss's room. */
@@ -80,7 +81,8 @@ export function catalogueRows({ modes = SESSION_MODES, def = DEFAULT_SESSION_MOD
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const bool = (b) => (b ? 'true' : 'false');
 
-export function build(input) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_NAME); }
+function buildRaw(input) {
   const r = catalogueRows(input);
   const def = r.modes.find((m) => m.isDefault);
   const ids = r.modes.map((m) => lit(m.id)).join(', ');
@@ -92,7 +94,7 @@ export function build(input) {
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json. A FORWARD FILE: 2027-05-08-catacombs-session-modes-catalogue (applied) whole, plus the
 --   \`world_boss\` mode (a hunt's death, stamina and XP; no coin, drops or Bestiary) and the Mill Pond naming it (src/data/world-boss.js).
 --   Plus \`clan_boss\` (a hunt's death and stamina, XP at 800, coin; no drops or Bestiary) and the Great Drain naming it (src/data/clan-boss.js).
---   ORDER: after 1559 and 2661-clan-boss-hunt-sessions-catalogue.generated.sql (both rooms must be served), before 2665-clan-boss.sql (the Clan Boss's door). No
+--   ORDER: after 1559 and 2781-clan-boss-hunt-sessions-catalogue.generated.sql (both rooms must be served), before 2785-clan-boss.sql (the Clan Boss's door). No
 --   function body; no instance plays the new mode until that door opens one, behind its switch.
 -- A row moves no value. hr_session_modes is upserted (an instance's frozen mode points at it: a mode in use refuses to go);
 -- hr_ground_session_modes is rewritten whole: one row for each open ground that names a mode, the Burning Tower's, the Catacombs' wings' and the world boss's room (every other

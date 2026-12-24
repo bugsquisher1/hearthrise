@@ -33,6 +33,7 @@ import { WEAPON_FAMILIES } from '../src/data/gear-tiers.js';
 import { TOWER_RULES } from '../src/data/tower.js';
 import { ITEMS } from '../src/data/items.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
@@ -104,7 +105,8 @@ export function catalogueRows({ keys = HEARTH_CHEST_KEYS, luck = CHEST_LUCK, ite
 
 const lit = (s) => (s === null || s === undefined ? 'null' : "'" + String(s).replace(/'/g, "''") + "'");
 
-export function build(input) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_NAME); }
+function buildRaw(input) {
   const r = catalogueRows(input);
   const L = r.luck;
   const keyRows = r.keys.map((k) => `  (${lit(k.id)}, ${lit(k.family)}, ${lit(k.item)}, ${lit(k.name)}, ${k.from}, ${k.weaponPm}, ${k.weaponTier}, ${k.skillPlus}, ${k.cinders}, ${lit(k.salts)}, ${k.saltsQty}, ${lit(k.food)}, ${k.foodQty}, ${lit(k.ground)}, ${lit(k.gear)}, ${k.helmetPm === null ? 'null' : k.helmetPm})`).join(',\n');

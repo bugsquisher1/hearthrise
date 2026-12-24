@@ -37,6 +37,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1143 is applied history: lane loot-choices (2026-12-12) moved it to 1230, the six grounds under Level 45 becoming Trait homes (their parts
@@ -51,7 +52,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Team at the Icehouse until Hobb's Fell and the Ox Road open, so those grounds' rare parts pay their carry (the self-check's two rows). */
 /* 1905-open-quickthorn-maze-carry-over-catalogue ships in v0.3.41; 1948-trait-tops-carry-over-catalogue (claude/project-thread-m51mlm, 2026-12-24): a Trait
    that stops growing before rank III (gear-steps.js traitSizes `top`) is carried, and charged for, no higher: hr_carry_tops. */
-export const OUT_NAME = '1948-trait-tops-carry-over-catalogue.generated.sql';
+/* 2757-traits-that-act-carry-over-catalogue (feat/traits-eight, 2026-12-24): the file before it is staged and this forward file carries it whole:
+   eight Traits can be carried, each paid in its own ground's parts. */
+export const OUT_NAME = '2757-traits-that-act-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot
@@ -146,7 +149,8 @@ const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const chunk = (rows, n) => { const out = []; for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join(', ')); return out.join(',\n  '); };
 const jsonOf = (o) => q(JSON.stringify(o)) + '::jsonb';
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — CARRY-OVER'S CATALOGUE: THE TIER RULE, THE SLOTS, EVERY HOME GROUND'S PARTS  (GENERATED — DO NOT EDIT)
 --

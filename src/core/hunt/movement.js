@@ -143,6 +143,9 @@ export function setGoal(inst, u, gx, gy, avoid = null) {
   u.path = plan(inst, u, gx, gy, avoid) || [];
 }
 
+/** May monster or hero `u` be set down on (x, y): open ground its leash allows. */
+export const landable = (inst, u, x, y) => walkable(inst.grid, x, y) && leashAllows(inst, u, x, y);
+
 export function clearGoal(u) {
   u.goal = null;
   u.path = [];

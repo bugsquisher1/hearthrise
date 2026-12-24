@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/clan-boss-db.mjs — THE CLAN BOSS ON THE REPLAYED CHAIN WITH THE SHIPPED ENGINE (supabase/migrations/2665-clan-boss.sql).
+// tests/clan-boss-db.mjs — THE CLAN BOSS ON THE REPLAYED CHAIN WITH THE SHIPPED ENGINE (supabase/migrations/2785-clan-boss.sql).
 // ci-step: db-replay-4 | The Clan Boss - one Health bar two members empty, an attack broken once for all, Spoils rolled once, off means nothing
 // ci-run: node tests/clan-boss-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/clan-boss-db.mjs --mutate
@@ -8,7 +8,7 @@
 //   node tests/clan-boss-db.mjs            the guard
 //   node tests/clan-boss-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/2665-clan-boss.sql src/data/clan-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
+// mutant-anchors: supabase/migrations/2785-clan-boss.sql src/data/clan-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
 //
 //   CB-DATA    the server's rule, his attacks and the points of a fall are the data's, number for number
 //   CB-OFF     the switch as it ships: no section, every verb refuses clan_boss_closed, his room is refused at the other doors, nothing written; closed again

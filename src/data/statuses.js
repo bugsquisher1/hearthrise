@@ -67,6 +67,7 @@
 //   stallsMs      on a hero: its next Counter pull makes each monster it pulls wait this much longer for its next swing, and spends the stack
 //   keepPm       the permille of every hero blow and tick a monster still takes while it lasts (damage.js: a plain share of the amount, on the
 //                 scale too, never one of its capped steps): a hard shell
+//   mark         true: it does nothing of its own; a Trait's rule asks whether its unit carries it, and from whom (trait-rules.js `hauled`)
 // A MODIFIER (no effect of its own):
 //   pulled        true on the mark a pull leaves (drag.js dragTo): it does nothing itself; status-effects.js wasPulled reads it, and a row's `vsStatus`
 //   affliction    true on a status that ticks its holder: Turn the Page copies it and Blood Ledger drinks from it
@@ -167,6 +168,7 @@ export const STATUS_KEYS = Object.freeze({
   foe_curse: Object.freeze({ combine: 'strongest' }),
   foe_choke: Object.freeze({ combine: 'strongest' }),
   foe_colors: Object.freeze({ combine: 'strongest' }),
+  hauled: Object.freeze({ combine: 'strongest' }),     // the last hero to haul a monster holds it
 });
 
 /* The most every short effect together takes off a blow at a hero, permille (Stand Fast 15%, Guarded's key 30%, Braced half): PROVISIONAL */
@@ -348,6 +350,9 @@ export const STATUSES = Object.freeze({
      the axes' next Rend raised, spent on it; 30 s to use it */
   whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,
     castOf: Object.freeze(['rend']) }),
+  /* HAULED (a Trait's, src/data/traits.js `hauled`): the monsters its wearer Challenges or pulls, for 4 s. It does nothing of its own: the Trait's rule reads whose
+     it is (`src`, src/core/hunt/trait-rules.js) and pays the party. Laid only by a hero that wears the Trait */
+  hauled: Object.freeze({ id: 'hauled', name: 'Hauled', key: 'hauled', hidden: true, durationMs: 4000, maxStacks: 1, mark: true }),
   /* BRACED (15 #33 Teamster's Mitts, lane/signatures-batch-5: "Power Strike: the next blow you take lands at half"): Blunted's mirror on a
      hero, the next blow AT it at half, spent once that blow has landed (status.js spendOnce on the taken side, damage.js landHit); its
      own key, so it adds to Guarded's and never replaces it; 10 s if no blow comes */
@@ -413,13 +418,13 @@ const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled', 'keepPm', 'mirrors', 'counter']);
-/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, keepPm. */
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
+/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, mark, keepPm. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, 'mark']) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -442,7 +447,7 @@ export function validateStatus(row) {
   for (const k of ['durationMs', 'maxStacks']) posInt(k);
   onGrid('durationMs');
   const fx = effectsOf(row);
-  if (!fx.length && row.pulled !== true) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, bares, burstPm, drinksPm, linkPm, feedsPm, shellsPm or stallsMs or keepPm or mirrors)');
+  if (!fx.length && row.pulled !== true) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, bares, burstPm, drinksPm, linkPm, feedsPm, shellsPm, stallsMs, mark, keepPm or mirrors)');
   /* ONE SCALE A STACK: a tick's (its source's blow), a tiered slow's (its rune tier) or a guarded heal cut's (the hero's guard) */
   const scaled = [row.tick !== undefined, row.slowPm !== undefined && row.tierPermille !== undefined, row.healCutPm !== undefined].filter(Boolean).length;
   if (scaled > 1) out.push(at + 'a tick, a tiered slow and a heal cut each fix a stack\'s scale: one a row');
@@ -468,6 +473,7 @@ export function validateStatus(row) {
   if (row.keepPm !== undefined && (!Number.isInteger(row.keepPm) || row.keepPm < 1 || row.keepPm > 999)) out.push(at + 'keepPm must be an integer 1..999 (a shell never takes a whole blow)');
   if (row.mirrors !== undefined && !(isElement(row.mirrors) && row.counter !== undefined)) out.push(at + 'mirrors is an element, on a status with a counter');
   if (row.counter !== undefined && !(typeof row.counter === 'string' && ID.test(row.counter))) out.push(at + 'counter is an ability id');
+  if (row.mark !== undefined && row.mark !== true) out.push(at + 'mark is true or absent');
   /* COUNTS AS ANOTHER STATUS where a Trait asks for that one (trait-rules.js statusOn): one step, never itself */
   if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');
   /* A NEXT CAST RAISED (castPm, kindled): a whole permille and the moves whose cast spends it */
@@ -522,32 +528,6 @@ export function validateStatus(row) {
     if (row.tick === undefined || row.heals !== undefined) out.push(at + 'a ground status ticks damage (or lays a status)');
     if (fx.some((k) => k !== 'tick' && k !== 'ground')) out.push(at + 'a ground status only ticks (its holder carries nothing else)');
     if (row.refresh !== 'keep') out.push(at + 'a ground status keeps each patch (refresh keep)');
-  }
-  return out;
-}
-
-/** Every problem with the table, as strings. Empty = valid. */
-/** @param {Record<string, any>} [rows] */
-export function validate(rows = /** @type {Record<string, any>} */ (STATUSES)) {
-  const out = [];
-  const byKey = new Map();
-  for (const [key, row] of Object.entries(rows)) {
-    if (!row || row.id !== key) out.push('status key ' + key + ' must equal its row id');
-    out.push(...validateStatus(row));
-    if (row && row.lays !== undefined && !(Object.prototype.hasOwnProperty.call(rows, row.lays) && !rows[row.lays].ground)) out.push('status ' + key + ': lays ' + row.lays + ', no status row that is not a ground');
-    if (row && Object.prototype.hasOwnProperty.call(STATUS_KEYS, row.key)) { if (!byKey.has(row.key)) byKey.set(row.key, []); byKey.get(row.key).push(row); }
-  }
-  /* ONE KEY, ONE EFFECT: rows sharing a key do the same things (so "the stronger" compares like with like), stack to the same count,
-     and either all tick or none do */
-  for (const [key, list] of byKey) {
-    const shape = (r) => effectsOf(r).join() + '|' + r.maxStacks + '|' + (r.refresh || 'restart');
-    if (new Set(list.map(shape)).size > 1) out.push('stacking key ' + key + ': its rows ' + list.map((r) => r.id).join(', ') + ' differ in effect, maxStacks or refresh');
-  }
-  for (const [key, kRow] of Object.entries(STATUS_KEYS)) {
-    /** @type {any} */ const k = kRow;
-    if (!ID.test(key)) out.push('stacking key ' + key + ' is not [a-z0-9_]');
-    if (!k || (k.combine !== 'strongest' && k.combine !== 'add')) out.push('stacking key ' + key + ': combine is strongest or add');
-    if (k && k.capPm !== undefined && !(k.combine === 'add' && Number.isInteger(k.capPm) && k.capPm > 0 && k.capPm <= 1000)) out.push('stacking key ' + key + ': capPm is an add key\'s whole cap 1..1000');
   }
   return out;
 }

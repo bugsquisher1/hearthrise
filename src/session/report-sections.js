@@ -6,6 +6,7 @@
 // tally.report, with the damage by ability and the healing by source) and in the free analyzer's session block (an earlier hunt's
 // read, src/session/past-hunt.js). This reads either into one typed shape; anything malformed reads as missing, never invented.
 //
+//   (`imb` {imbuement: n}: what each worn imbuement did, src/core/hunt/imbue-tally.js)
 //   reportFrom(raw)    the server's report object, typed: { low {pm, by, blow, atMs} | null, close, fired {rule: n}, waits {rule:
 //                      {why: n}}, bar [[rule, uses, place]], gear {w, a, n} | null, dry {item: atMs}, dealt {id: n}, healed {id: n},
 //                      deep step | null, falls [{ at, from, to, pm, monster, name }] }, or null when there is none. `deep` and `falls`
@@ -60,6 +61,13 @@ function supOf(v) {
   return out;
 }
 
+/* the engine counts an imbuement in thousandths (src/core/hunt/imbue-tally.js): whole units here, once, and none of what did under one */
+function wholes(/** @type {any} */ m) {
+  const out = {};
+  for (const k of Object.keys(m)) { const n = Math.floor(m[k] / 1000); if (n > 0) out[k] = n; }
+  return out;
+}
+
 /** The server's report object, typed (see the header), or null when it holds nothing. */
 export function reportFrom(raw) {
   if (!isObj(raw) || !Object.keys(raw).length) return null;
@@ -77,7 +85,7 @@ export function reportFrom(raw) {
     gear: g && nat(g.w) !== null && nat(g.a) !== null && nat(g.n) !== null ? { w: g.w, a: g.a, n: g.n } : null,
     dry: counts(raw.dry, 32), dealt: counts(raw.dealt, 64), healed: counts(raw.healed, 64),
     deep: nat(raw.deep), falls: fallsOf(raw.falls),
-    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), attacks: counts(raw.attacks, 16), countered: counts(raw.countered, 16),
+    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), imb: wholes(counts(raw.imb, 6)), attacks: counts(raw.attacks, 16), countered: counts(raw.countered, 16),
   };
 }
 

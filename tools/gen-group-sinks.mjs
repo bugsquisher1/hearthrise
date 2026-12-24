@@ -26,11 +26,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2030-flat-rerolls-group-sinks-catalogue (claude/flat-rerolls, 2026-12-24) carries 1367 and 1934 whole. The reroll's price is flat gold by item Level
    and rank: hr_reroll_terms gives way to hr_reroll_rules and hr_reroll_prices, and hr_reroll_fee loses its count. */
-export const OUT_NAME = '2030-flat-rerolls-group-sinks-catalogue.generated.sql';
+/* 2759-traits-that-act-group-sinks-catalogue (feat/traits-eight, 2026-12-24): the file before it is staged and this forward file carries it whole:
+   Spare Bolt is offered in a reroll only to a bow or a crossbow. */
+export const OUT_NAME = '2759-traits-that-act-group-sinks-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 /* hr_apply's c_max_gold_delta: no price may reach it */
@@ -95,7 +98,8 @@ export function rowsOf(src) {
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const chunk = (rows, n) => { const out = []; for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join(', ')); return out.join(',\n  '); };
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const { R, G } = r;
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE TRAIT REROLL'S AND THE PARTY GUIDE'S CATALOGUE  (GENERATED — DO NOT EDIT)

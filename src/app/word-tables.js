@@ -93,12 +93,13 @@ import { CALLED_HUNTS as data_hunts_CALLED_HUNTS, HALL_HUNTS as data_hunts_HALL_
 import { IMBUE_RULES as data_imbue_rules_IMBUE_RULES } from '../data/imbue-rules.js';
 import { IMBUE_DESC as data_imbuements_IMBUE_DESC, IMBUE_ITEMS as data_imbuements_IMBUE_ITEMS } from '../data/imbuements.js';
 import { ITEM_DESC as data_item_descriptions_ITEM_DESC } from '../data/item-descriptions.js';
+import { LIB2_DESC as data_item_lines_LIB2_DESC, SLOT_DESC as data_item_lines_SLOT_DESC } from '../data/item-lines.js';
 import { ITEMS as data_items_ITEMS } from '../data/items.js';
 import { JEWEL_PERKS as data_jewelry_JEWEL_PERKS } from '../data/jewelry.js';
 import { IMBUE_JOBS as data_job_faces_IMBUE_JOBS } from '../data/job-faces.js';
 import { JOB_WHYS as data_job_whys_JOB_WHYS } from '../data/job-whys.js';
 import { JOURNEYMAN_DESC as data_journeyman_pieces_JOURNEYMAN_DESC, JOURNEYMAN_ITEMS as data_journeyman_pieces_JOURNEYMAN_ITEMS } from '../data/journeyman-pieces.js';
-import { LIB2_DESC as data_library2_items_LIB2_DESC, LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
+import { LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
 import { LIVE_EVENTS as data_live_events_LIVE_EVENTS, WORDS as data_live_events_WORDS } from '../data/live-events.js';
 import { LOOT_GROUPS as data_loot_bands_LOOT_GROUPS } from '../data/loot-bands.js';
 import { MONSTER_CLASSES as data_monster_classes_MONSTER_CLASSES } from '../data/monster-classes.js';
@@ -126,7 +127,7 @@ import { SIGNATURES as data_signatures_SIGNATURES } from '../data/signatures.js'
 import { SKILL_GUIDE as data_skill_guide_SKILL_GUIDE, TRADE_ABOUT as data_skill_guide_TRADE_ABOUT } from '../data/skill-guide.js';
 import { SKILLS_DEF as data_skills_SKILLS_DEF } from '../data/skills.js';
 import { SLAYER_TITLES as data_slayer_titles_SLAYER_TITLES } from '../data/slayer-titles.js';
-import { SLOT_DESC as data_slot_ladders_SLOT_DESC, SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
+import { SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
 import { MENU_ENTRIES as data_social_menu_MENU_ENTRIES } from '../data/social-menu.js';
 import { SOCIAL_SETTINGS as data_social_settings_SOCIAL_SETTINGS } from '../data/social-settings.js';
 import { SPECIAL_SAMPLE as data_special_attributes_SPECIAL_SAMPLE } from '../data/special-attributes.js';
@@ -263,12 +264,13 @@ export const WORD_TABLES = [
   data_imbue_rules_IMBUE_RULES,
   data_imbuements_IMBUE_DESC, data_imbuements_IMBUE_ITEMS,
   data_item_descriptions_ITEM_DESC,
+  data_item_lines_LIB2_DESC, data_item_lines_SLOT_DESC,
   data_items_ITEMS,
   data_jewelry_JEWEL_PERKS,
   data_job_faces_IMBUE_JOBS,
   data_job_whys_JOB_WHYS,
   data_journeyman_pieces_JOURNEYMAN_DESC, data_journeyman_pieces_JOURNEYMAN_ITEMS,
-  data_library2_items_LIB2_DESC, data_library2_items_LIB2_ITEMS,
+  data_library2_items_LIB2_ITEMS,
   data_live_events_LIVE_EVENTS, data_live_events_WORDS,
   data_loot_bands_LOOT_GROUPS,
   data_monster_classes_MONSTER_CLASSES,
@@ -296,7 +298,7 @@ export const WORD_TABLES = [
   data_skill_guide_SKILL_GUIDE, data_skill_guide_TRADE_ABOUT,
   data_skills_SKILLS_DEF,
   data_slayer_titles_SLAYER_TITLES,
-  data_slot_ladders_SLOT_DESC, data_slot_ladders_SLOT_ITEMS,
+  data_slot_ladders_SLOT_ITEMS,
   data_social_menu_MENU_ENTRIES,
   data_social_settings_SOCIAL_SETTINGS,
   data_special_attributes_SPECIAL_SAMPLE,

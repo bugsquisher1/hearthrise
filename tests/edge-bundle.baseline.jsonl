@@ -323,3 +323,5 @@
 {"id":"bf49e94d","on":"2026-12-24","fn":"hr-accrue","bytes":1172,"why":"v0.3.46's join: a full party's start, the Rare rounds and the Magic cost in the engine together"}
 {"id":"31a69708","on":"2026-12-24","fn":"hr-accrue","bytes":524,"why":"the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"}
 {"id":"3fbe1a70","on":"2026-12-24","fn":"hr-accrue","bytes":-5441,"why":"cut locked in (5441 bytes)"}
+{"id":"4c19d7cc","on":"2026-12-24","fn":"hr-accrue","bytes":78438,"why":"v0.3.49's join: the nine imbuements' rules and counts, and the eight Traits that act; with v0.3.48's own growth where it is not raised yet"}
+{"id":"22a3b2d8","on":"2026-12-24","fn":"hr-accrue","bytes":-55749,"why":"cut locked in (55749 bytes)"}

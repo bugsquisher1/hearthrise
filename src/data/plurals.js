@@ -25,6 +25,8 @@ export function manyName(name, n) {
   if (other !== null) return other;
   /* a roast is counted as meat: "23 Roast Wolf" (blind player 2026-12-20: "Roast Wolfs") */
   if (/^Roast /.test(String(name))) return name;
+  /* a name with its tier keeps it: "2 Might II", never "Might IIs" */
+  if (/ I{1,3}$/.test(String(name))) return name;
   /* "Bundle of Bolts": the counted word is the one before "of" ("Bundles of Bolts"), whatever the rest is */
   const of = /^(.+?) of (.+)$/.exec(String(name));
   if (of) return manyName(of[1]) + ' of ' + of[2];

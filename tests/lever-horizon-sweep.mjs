@@ -119,6 +119,8 @@ export const ACCEPTED = Object.freeze([
     why: 'the first Rare\'s seed (1409-first-rare-hours.sql hr_first_rare_pity, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a pity row already there' },
   /* ── THE COMMIT'S READS (side 'apply', Security 2026-12-06 R-5): columns only hr_hunt_apply_instance's closure reads. None is played by the
      engine: the window was rolled by the read, so a write here can move what the commit LANDS or does after the fight, never the fight. ── */
+  { col: 'company_stock.*', side: 'apply', verbs: ['hr_trade_job_end', 'hr_trade_job_land'],
+    why: 'the account\'s Fine and Master imbuements, read by the commit\'s refill only (2755-imbue-nine.sql hr_imbue_restock): the window was rolled on the worn hours the read handed it, and a refill adds hours after it, for a LATER window. A job landing one mid-hunt can keep an imbuement on from the next window, by spending that good; it moves no window played, no end and no roll' },
   { col: 'company_flame.*', side: 'apply', verbs: ['hr_flame_burn', 'hr_hearth_burn'],
     why: 'the company fire, read by the commit\'s walk only (hr_flame_settle: where the window\'s Remains burn; a fuller fire burns fewer) and by a session a swap opens, which freezes its own luck at its insert as an Enter does (hr_flame_session_freeze). Luck is read from hunt_flame alone, frozen per hunt: a hand burn or a named burst mid-hunt moves the fire, never the running hunt\'s luck, an end or a roll (Security 2026-12-06 SF-3). The stoke rule answers hunt_open (hr_flame_stoke_set)' },
   ...['user_id', 'buff_until', 'buff_from'].map((c) => ({ col: 'hr_world_boss_accounts.' + c, verbs: ['hr_world_boss_claim'],

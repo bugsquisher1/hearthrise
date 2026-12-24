@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1437-ground-caches-catalogue is APPLIED history; 1697-capes-and-jewelry-ground-caches-catalogue (claude/project-thread-m51mlm, 2026-12-23): capes and
@@ -35,7 +36,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1931), so it is an upgrade for a hero who fights with one. */
 /* 1935-weapon-abilities-ground-caches-catalogue is staged before the Trait list; 1949-eight-traits-ground-caches-catalogue (claude/project-thread-m51mlm,
    2026-12-24): the eight Traits of Levels 32 to 50 are in their grounds' caches, so it stands after 1938 (a cache offers only what a hunt can drop). */
-export const OUT_NAME = '2626-javelin-ground-caches-catalogue.generated.sql';
+/* 2758-traits-that-act-ground-caches-catalogue (feat/imbuements-first-nine and feat/traits-eight joined for v0.3.49, 2026-12-24): 2626 is staged before it and this forward file carries it
+   whole: the made imbuements take the retired ones' places, and eight Traits join their grounds' caches, so it stands after 2750 and 2756. */
+export const OUT_NAME = '2758-traits-that-act-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 
@@ -87,7 +90,8 @@ const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const chunk = (rows, n) => { const out = []; for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join(', ')); return out.join(',\n  '); };
 const TABLES = ['hr_cache_terms', 'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans'];
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const { C } = r, arr = `array[${TABLES.map(q).join(', ')}]`;
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE GROUND CACHES' CATALOGUE  (GENERATED — DO NOT EDIT)

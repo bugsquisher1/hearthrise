@@ -87,7 +87,7 @@ export const WORK = {
   job_short_item: 'Falta {item}',
   job_fee: 'Custo: {fee}',
   job_fee_short: 'Custo: {fee} (faltam {short})',
-  job_imbue: '{effect} por {hours} horas de caça',
+  job_imbue: '{effect} Dura {hours} horas de caça',
   job_inputs: 'Cada um usa {list}',
   job_inputs_kit: 'Um lote de {per} {item} usa {list}',
   job_last: 'Último serviço: {made} {name} no Depósito (+{xp} XP de {trade})',

@@ -43,6 +43,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1063-trade-formulas-catalogue is APPLIED history; 1258-new-grounds-trade-formulas-catalogue (lane/v0312-grounds, 2026-12-14): the trade ground bands of Bellstone Cut,
@@ -56,7 +57,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1606-early-salts-trade-formulas-catalogue (systems audit item 16, 2026-12-22): Tempering Salts from Smithing 11; ships after 1521. */
 /* 1615-full-price-tools-trade-formulas-catalogue (09 4.19): the nine tools and their haft at a whole work-hour, `ships` 'tools': shut until hr_flags work_benches is lit. */
 /* 1691-tool-fittings-trade-formulas-catalogue (09 4.20): the three fittings, `ships` 'tools' as the tools are; a job's pace may pass 1200 with one. ORDER: after 1690. */
-export const OUT_NAME = '1954-crossbow-bolts-trade-formulas-catalogue.generated.sql';
+/* 2390-early-goods-trade-formulas-catalogue (09 4.23, the owner 2026-12-24): the drinks past the first,
+   Tempering Salts and Tool Hafts take a share of their material as the first band's good. */
+/* 2753-imbuements-trade-formulas-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): the 25 recipes; the ten retired leave the list (a job
+   already running lands from its own row). ORDER: after 2750. */
+export const OUT_NAME = '2753-imbuements-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed
@@ -220,7 +225,8 @@ const FUNS = [
 ];
 const TABLES = ['hr_trade_levers', 'hr_trade_kinds', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands'];
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const L = r.lever;
   const cols = Object.keys(L);
   const kindRows = r.kinds.map((k) => `  (${lit(k.id)}, ${lit(k.trade)}, ${lit(k.stage)}, ${lit(k.line)}, ${k.opens}, ${lit(k.ships)}, ${lit(k.rolls)}, ${k.lifePm}, ${k.final}, ${k.workUh}, ${k.ownUh}, `

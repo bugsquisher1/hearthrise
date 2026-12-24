@@ -6,6 +6,7 @@
 //   Supplies              a hero a row: Food, Drink, Ammo or Runes and the Blessing, each the first stock in use and its count, else the store's price,
 //                         a press on it goes where it is changed: that hero's bar slot or Inventory, or the Shop's Blessings (2026-12-24: they answered no press),
 //                         and under a food or drink what one restores (owner 2026-12-22: "i have no idea how much any of this heals for")
+//   Imbuements            what each hero wears with its hunted hours left (the server's), marked where it does nothing on this ground (../imbue-hints.js)
 //   Automatic Purchases   what the store sells once a stock is out, and the Gold Reserve it never spends
 // The server says how much is carried, never how fast it goes, so no duration and no cost an hour stands here. The words of a line are hunt-go.js's.
 // Heroes another account plays are left out: the server does not send what they carry. This module draws, and sends nothing.
@@ -14,20 +15,22 @@ import '../../data/text/late/depth.js';
 import '../../data/text/late/ironhud.js';
 import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { gold, listWords, whole, capital } from '../../render/format.js';
+import { gold, hoursWords, listWords, whole, capital } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { paintName } from '../../render/name-fit.js';
 import { dec } from '../../data/lang.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
 import { levelOf } from '../../session/character-sections.js';
-import { nameOf, blessingsOf } from '../../session/item-sections.js';
+import { nameOf, blessingsOf, imbuesOf } from '../../session/item-sections.js';
 import { settingsOf, staminaOf, goldFloorOf, huntBestsOf } from '../../session/hunt-sections.js';
 import { restoresOn } from '../../hunt-view/cast-view.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { loadoutName } from '../widgets/iron-slots.js';
 import { beforeLines, reserveWords, storeBuysOf, supplyCells } from '../hunt-go.js';
+import { imbueEffect } from '../imbue-words.js';
+import { idleOn } from '../imbue-hints.js';
 import { patchDo, heroOf } from './hunt-detail.js';
 import { openSlot } from '../bar-draft.js';
 import { resetConfigureView } from './configure-action-door.js';
@@ -47,6 +50,7 @@ export const prepHtml = (after = '') => '<p class="hi-note hw-hunt-pack"></p><di
   + '<div class="hp-cost ik-row" tabindex="0"><span>' + esc(t('depth.supply_cost')) + '</span><b></b></div>'
   + '<section class="hp-needs">' + h4('depth.needs') + IK.btn(t('depth.add_all'), { act: 'prep-all', link: true, cls: 'hp-all', attrs: { hidden: true } }) + '<ul class="hi-lines"></ul></section>' + after
   + '<section class="hp-supplies">' + '<div class="hp-heads">' + h4('depth.supplies') + COLS.map(([, k]) => '<span>' + esc(t(k)) + '</span>').join('') + '</div><div class="hp-table"></div></section>'
+  + '<section class="hp-imbues">' + h4('satchel.imbuements') + '<dl class="hf-rows"></dl></section>'
   + '<section class="hi-store">' + h4('depth.auto_buys') + '<dl class="hf-rows"></dl></section>';
 
 /* A LINE AS A LABEL AND A VALUE (CLAUDE.md §11): hunt-go.js writes "<Label>: <value>", then what is wrong with it after a full stop. A line of
@@ -199,6 +203,10 @@ export function patchHeroes(det, ctx, v) {
     },
   });
   patchTable(det.querySelector('.hp-table'), ctx, heroes, v.r.hunt);
+  const worn = heroes.flatMap((h) => Object.values(imbuesOf(h) || {}).map((x) => ({ x, idle: idleOn(x.id, v.r.hunt), name: heroes.length > 1 ? nameOf(h) || t('away.your_hero') : '', level: (levelOf(h) || {}).level }))), imb = det.querySelector('.hp-imbues');
+  prop(imb, 'hidden', !worn.length);
+  patchRows(imb.querySelector('.hf-rows'), ctx, worn.map(({ x, idle, name, level }) => ['~' + [name, x.name].filter(Boolean).join(' · '),
+    idle ? t('hunts.imbue_idle', { left: hoursWords(x.msLeft) }) : hoursWords(x.msLeft), idle ? 'warn' : '', imbueEffect(x.id, x.band, level)]));
   /* what the store sells the heroes going, an item once: each hero's own bar and stock, and what one restores to them (from the least to the most) */
   const sold = new Map();
   for (const h of heroes) for (const b of v.other && h === cs ? [] : storeBuysOf(h, v.r.hunt)) {

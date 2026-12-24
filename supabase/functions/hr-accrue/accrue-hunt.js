@@ -25,6 +25,7 @@ import { memberSide, sharePurses } from '../../../src/core/member.js';
 import { encodeText, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';
 import { tallyEvents } from '../../../src/core/hunt/tally.js';
 import { reportProposal, barPlayedOf, gearWornOf } from '../../../src/core/hunt/report.js';
+import { imbueCounts } from '../../../src/core/hunt/imbue-tally.js';
 import { dangerOn } from '../../../src/core/hunt/danger.js';
 import { BOSS_CALLS } from '../../../src/data/boss-calls.js';
 import { roomOf } from '../../../src/core/hunt/boss-room.js';
@@ -97,7 +98,7 @@ function analyzerOf(tally, unitId, side) {
   if (!t) return null;
   const hero = side && side.member && side.member.hero;
   return { dealt: t.dealt, taken: t.taken, healed: t.healed,
-    report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null)) };
+    report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null), imbueCounts(side && side.hs ? side.hs.tally : null)) };
 }
 
 /* THE RECORD OF A ROOM'S FIGHT, called or a keyed hall (Tyler 2026-11-05: a losing line naming the phase; hunt_session_tally.fight), display only: where the boss stood when this

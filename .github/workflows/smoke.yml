@@ -1893,6 +1893,13 @@ jobs:
         run: |
           node tests/stamina-to-work.mjs
           node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
+      # tests/whole-list.mjs
+      - name: Whole lists - a generated list refuses to erase rows another branch added
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/whole-list.mjs
+          node tools/mutant-gate.mjs node tests/whole-list.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -3057,6 +3064,13 @@ jobs:
         background: true
         run: |
           node tests/idle-jobs.mjs
+      # tests/imbue-hints.mjs
+      - name: Imbuement hints - the ground's line, the idle mark, the creature's page and the Hunt Report's words
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/imbue-hints.mjs
+          node tools/mutant-gate.mjs node tests/imbue-hints.mjs --mutate
       # tests/iron-chat-tasks.mjs
       - name: Iron chat and tasks - the see-through Chat and the Tasks list draw by their rules
         if: ${{ !cancelled() }}
@@ -4826,8 +4840,15 @@ jobs:
         run: |
           node tests/ground-advice.mjs --keep-world
           node tools/mutant-gate.mjs node tests/ground-advice.mjs --mutate --reuse-world
+      # tests/imbue-supply.mjs
+      - name: Imbuement recipes take 4 to 10 hunted hours a hero to supply, each part from one monster, no two parts under one name
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/imbue-supply.mjs
+          node tools/mutant-gate.mjs node tests/imbue-supply.mjs --mutate
       # tests/imbue.mjs
-      - name: Imbuement rows (one of each kind a slot, a part from another open ground, no family keys), life, the fee, the worn set and the consumable slice's room
+      - name: Imbuement rows (nine made in 25 sizes, ten retired that lose nobody anything), exact sizes, life, the fee, the worn set, the slice's room, Thrift and the Leech
         if: ${{ !cancelled() }}
         background: true
         run: |

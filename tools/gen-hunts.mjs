@@ -37,6 +37,7 @@ import { WORLD_BOSS_HUNTS } from '../src/data/world-boss.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMain } from '../tests/_is-main.mjs';
 import { wholeViewOrRerun } from './pack/whole.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2026-10-20 and 2026-10-24-hunts-catalogue.generated.sql are APPLIED history (the Sewer hunt
@@ -77,8 +78,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1252-new-grounds-hunts-catalogue is APPLIED history. THE WORLD BOSS'S ROOM (2026-12-22, src/data/world-boss.js) joins in 1563 with no spawn row, once
    1562-world-boss.sql's door stands: a ground with no hr_hunts row reads as Level 0, so every check that takes "the lowest ground" took his closed room. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1563-world-boss-hunts-catalogue.generated.sql is history; the hunt grounds whole: bands Sewer 5 to 9, Meadowbrook Thicket 8 to 14, Wickstead 12 to 18. */
-/* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): his room joins hr_hunts, once 2665-clan-boss.sql's door stands, whole after 1633. */
-export const OUT_NAME = '2666-clan-boss-hunts-catalogue.generated.sql';
+/* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): his room joins hr_hunts, once 2785-clan-boss.sql's door stands, whole after 1633. */
+export const OUT_NAME = '2786-clan-boss-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -130,7 +131,8 @@ export function huntRows(hunts, monsters) {
 }
 
 /* A STAGED hunt (hunts.js `staged`: built, art pending) is not served: hr_hunts never names it. */
-export function render(hunts = [...OPEN_HUNTS, ...CALLED_HUNTS, ...OPEN_HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS, ...WORLD_BOSS_HUNTS], monsters = MONSTERS) {
+export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
+function renderRaw(hunts = [...OPEN_HUNTS, ...CALLED_HUNTS, ...OPEN_HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS, ...WORLD_BOSS_HUNTS], monsters = MONSTERS) {
   const r = huntRows(hunts, monsters);
   /* THE TOWER'S DOOR FIRST (2027-04-24-tower-climb.sql): its hunt is in hr_hunts only where hr_hunt_admit already sends it to hr_tower_start */
   const towers = hunts.filter((h) => h.tower === true).map((h) => `'${h.id}'`);
@@ -151,7 +153,7 @@ begin
      or strpos(coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_admit(uuid,integer,text)')), ''), 'world_boss_only') = 0
      or to_regprocedure('public.hr_clan_boss_enter(integer,uuid)') is null
      or strpos((select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_admit(uuid,integer,text)')), 'clan_boss_only') = 0 then
-    raise exception 'PRECONDITION: apply 1562-world-boss.sql and 2665-clan-boss.sql first: an event room joins hr_hunts only once its one door stands'; end if;
+    raise exception 'PRECONDITION: apply 1562-world-boss.sql and 2785-clan-boss.sql first: an event room joins hr_hunts only once its one door stands'; end if;
 end $$;
 
 ` : '';
@@ -174,7 +176,7 @@ end $$;
 -- THE BURNING TOWER (lane/c-tower-climb, 2026-11-15): its hunt joins with no spawn row, and only once its one door stands (the check below).
 -- THE UNMARKED CATACOMBS' WINGS (lane/c-catacombs, 2026-11-18): the descent's two run hunts join the same way, once hr_catacomb_start stands.
 -- THE WORLD BOSS'S ROOM (2026-12-22): his one door is hr_world_boss_enter, so it joins with no spawn row too. 
--- THE CLAN BOSS'S ROOM (2026-12-24): his one door is hr_clan_boss_enter, so it joins with no spawn row as well. ORDER: right AFTER 2665-clan-boss.sql (1562 is long before it).
+-- THE CLAN BOSS'S ROOM (2026-12-24): his one door is hr_clan_boss_enter, so it joins with no spawn row as well. ORDER: right AFTER 2785-clan-boss.sql (1562 is long before it).
 -- ════════════════════════════════════════════════════════════════════════
 
 ${doorFirst}${bossFirst}create table if not exists public.hr_hunts (

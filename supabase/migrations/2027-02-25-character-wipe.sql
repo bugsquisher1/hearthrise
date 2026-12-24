@@ -248,6 +248,10 @@ declare
     'hr_live_event_types', 'hr_live_events',
     /* the events a Game Master made (2060-gm-events.sql): no account id, and never deleted */
     'hr_gm_events',
+    /* the Claude API's prices, caps and call log (2180-claude-spend.sql): no account id */
+    'hr_ai_models', 'hr_ai_features', 'hr_ai_budget', 'hr_ai_calls',
+    /* the bug report summaries (2181-bug-digest.sql): the team's triage, as bug_reports is */
+    'hr_bug_digests', 'hr_bug_groups', 'hr_bug_sorted',
     /* combat training's catalogues (2027-04-16-combat-training-hunt-sessions-catalogue.generated.sql): the rules and the grounds */
     'hr_training_rules', 'hr_training_grounds',
     /* the training items' catalogue (2027-04-23-training-gear-hunt-sessions-catalogue.generated.sql): skill, hours, bound, price */

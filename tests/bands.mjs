@@ -17,7 +17,7 @@
 //   BD-2  skillLevelPm never falls as the skill rises, reads a skill under 1 as Level 1, and Inner Flame (its own curve), a capped skill
 //         or a value that is not a number read null
 //   BD-3  THE RATING (04 section 1): a hero with every part at its Level rates its Level; a gear part under it counts at weightGearBelowPm,
-//         over it at weightGearPm, a skill Level at weightSkillPm, the weights the engine's own (src/data/danger.js POWER)
+//         over it at weightGearPm, a skill part as it is (skillPartPm: weightSkillPm a level, then weightSkillPastPm), the weights the engine's own (src/data/danger.js POWER)
 //   BD-4  THE BAND IS A FORMULA of the row: every scale ground's bandAbs is the rating of its three companies (a fresh four one tier back at
 //         the entry Level, the reference at refLevel, a strong four one tier ahead at its hunt's top Level; a ground whose band sits inside
 //         its own base tier, both in its own kit: 29-tuning-pass.md 7.5, insideOneTier), recomputed here by hand, and ordered floor <
@@ -57,7 +57,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const { feedersOf } = await imp('tools/lib/danger-band.mjs');
-const { BAND_ABS } = await imp('src/data/bands.js');
+const { BAND_ABS, USUAL_SKILL } = await imp('src/data/bands.js');
 const CM = await imp('src/data/core-model.js');
 const XP = await imp('src/core/xp.js');
 const { DANGER_GROUNDS, DEPTHS, POWER, BAND_RULE, DEEP, DEPTH_LIMIT } = await imp('src/data/danger.js');
@@ -109,7 +109,7 @@ if (process.argv.includes('--mutate')) {
   ['tests/bands.mjs', 'the top wears a tier its Level cannot', [['src/core/bands.js', 'Math.min(g.gearLevel + T * BAND_ABS.topTiersAhead, wearableTierLevel(top))', 'g.gearLevel + T * BAND_ABS.topTiersAhead']]],
   ['tests/bands.mjs', 'the top Level past the hunt\'s exit', [['src/core/bands.js', 'return gr && Number.isInteger(gr.endsAtLevel) ? Math.min(top, gr.endsAtLevel - 1) : top;', 'return top;']]],
   ['tests/bands.mjs', 'one gear weight both sides', [['src/core/bands.js', 'const wG = gGap < 0 ? POWER.weightGearBelowPm : POWER.weightGearPm;', 'const wG = POWER.weightGearPm;']]],
-  ['tests/bands.mjs', 'the skill weight dropped from the rating', [['src/core/bands.js', 'gGap * wG + sGap * POWER.weightSkillPm', 'gGap * wG']]],
+  ['tests/bands.mjs', 'the skill weight dropped from the rating', [['src/core/bands.js', 'div(gGap * wG, 1000) + skillPm', 'div(gGap * wG, 1000)']]],
   ['tests/bands.mjs', 'the browser cuts its own depth', [['src/session/danger-sections.js', '  const depth = depthAt(hunt, s), past', '  const g = DANGER_GROUNDS[hunt], span = Math.max(1, g.topStep - g.floorStep);\n  const depth = Math.max(1, Math.min(DEPTHS, 1 + Math.round(((s - g.floorStep) / span) * (DEPTHS - 1)))), past']]],
   ['tests/bands.mjs', 'a skill reads half a Level over the clock', [['src/core/bands.js', '  if (pacePm === 1000) return 1000 * s;', '  if (pacePm === 1000) return 1000 * s + 500;']]],
   ['tests/bands.mjs', 'the pace read upside down', [['src/core/bands.js', '  const want = (pacePm * hoursTo(s)) / 1000;', '  const want = (1000 * hoursTo(s)) / pacePm;']]],
@@ -176,7 +176,15 @@ ok(B.skillLevelPm('inner_flame', 50) === null && B.skillLevelPm('mining', 50) ==
 ok(B.ratingPm({ levelPm: 60000 }) === 60000, 'BD-3 every part at Level 60 does not rate 60');
 ok(B.ratingPm({ levelPm: 60000, gearPm: 40000 }) === 60000 - (20000 * POWER.weightGearBelowPm) / 1000, 'BD-3 a gear part 20 under is not at the weight under');
 ok(B.ratingPm({ levelPm: 60000, gearPm: 80000 }) === 60000 + (20000 * POWER.weightGearPm) / 1000, 'BD-3 a gear part 20 over is not at the weight over');
-ok(B.ratingPm({ levelPm: 60000, skillLevelPm: 70000 }) === 60000 + (10000 * POWER.weightSkillPm) / 1000, 'BD-3 a skill Level 10 over is not at the skill weight');
+ok(B.ratingPm({ levelPm: 60000, skillPm: 7000 }) === 67000, 'BD-3 a skill part of 7 does not add 7');
+const full = POWER.skillFullLevels;
+ok(B.skillPartPm(60, 60000) === 0 && B.skillPartPm(60 + full, 60000) === full * POWER.weightSkillPm && B.skillPartPm(60 - full, 60000) === -full * POWER.weightSkillPm, 'BD-3 the first ' + full + ' levels either way are not at the skill weight');
+ok(B.skillPartPm(65 + full, 60000) === full * POWER.weightSkillPm + 5 * POWER.weightSkillPastPm, 'BD-3 a level past the first ' + full + ' is not at the weight past them');
+ok(B.skillPartPm(65 + full, 60000, 4) - B.skillPartPm(65 + full, 60000) === 4 * POWER.weightSkillPm, 'BD-3 worn +skill past the first ' + full + ' is not whole');
+ok(['weapon', 'defense'].every((k) => B.usualSkillPm(k, 60, true) === 60 * USUAL_SKILL[k].shield && B.usualSkillPm(k, 60, false) === 60 * USUAL_SKILL[k].none), 'BD-3 the usual skill is not its share of the Level');
+ok(USUAL_SKILL.weapon.shield < USUAL_SKILL.weapon.none && USUAL_SKILL.defense.shield > USUAL_SKILL.defense.none, 'BD-3 a shield does not trade the usual weapon skill for Defense');
+/* owner 2026-12-24, "as strong as a gear tier": ten levels of skill are 0.7 to 1.3 of a tier of gear on a whole kit */
+ok(full * POWER.weightSkillPm >= 0.7 * GEAR_STEPS.tierSteps * POWER.weightGearPm && full * POWER.weightSkillPm <= 1.3 * GEAR_STEPS.tierSteps * POWER.weightGearPm, 'BD-3 ten levels of skill are not about a tier of gear');
 
 /* BD-4 */
 const T = GEAR_STEPS.tierSteps;

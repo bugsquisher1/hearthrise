@@ -10,6 +10,7 @@ import { dec } from '../data/lang.js';
 import { whole, MINUS } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { baneKindName } from './bag-model.js';
+import { plusWorth, signedShare } from './skill-worth.js';
 
 const NAMES = Object.freeze({ defB: 'satchel.defense', atkB: 'bag.iv_attack', strB: 'bag.iv_strength', rangeAtkB: 'bag.iv_ranged', rangeStrB: 'bag.iv_ranged_str', magicAtkB: 'bag.iv_magic', magicStrB: 'bag.iv_magic_str',
   critB: 'details.crit_chance', mightPm: 'details.damage_healing', steadyPm: 'details.damage_reduction', meleePlus: 'bag.stat_melee_plus', rangedPlus: 'bag.stat_ranged_plus', magicPlus: 'bag.stat_magic_plus', defensePlus: 'bag.stat_defense_plus', hp: 'details.hp', mana: 'details.mana', damage: 'sheet.damage' });
@@ -21,8 +22,10 @@ export function statName(key) {
   if (k === 'bane') return t('item.stat_bane', { kind: baneKindName(kind) });
   return t(NAMES[k]);
 }
-/** Strength of each kind is read by the old maximum hit alone (core/combat.js), so a hunting ground's fight never sees it: its row's tip says where it counts, or ''. */
-export const statTip = (key) => (key === 'strB' || key === 'rangeStrB' || key === 'magicStrB' ? t('details.strength_tip') : '');
+/** Strength of each kind is read by the old maximum hit alone (core/combat.js), so a hunting ground's fight never sees it: its row's tip says where it counts. A +skill's says
+    what each of its levels does there (skill-worth.js, the engine's rule). Else ''. */
+export const statTip = (key) => (key === 'strB' || key === 'rangeStrB' || key === 'magicStrB' ? t('details.strength_tip') : plusTip(key));
+const plusTip = (key) => { const w = plusWorth(key, 1); return !w ? '' : w.taken === undefined ? t('details.plus_dealt', { pct: signedShare(w.dealt) }) : t('details.plus_taken', { pct: signedShare(w.taken) }); };
 /** "+4", "−1.5%"; a resistance is damage not taken, so more of it reads as less. */
 export function statText(key, v) {
   const k = key.split('.')[0], up = k === 'resistPm' ? v < 0 : v > 0, n = Math.abs(v);

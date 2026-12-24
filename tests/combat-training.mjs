@@ -166,7 +166,8 @@ async function guard(X) {
   }
 
   /* CT-WORTH: what a yard night (12 hours) of Defense and of the weapon skill buy the reference hero, in the danger scale's steps (Defense
-     through the monster's landed chance; the weapon skill through the hero's and its rating, out and in: member.js skillGapPm feeds both),
+     through the monster's landed chance and what it lands, the weapon skill through the hero's landed chance and what it lands: each rating's skill
+     part, member.js skillOffPm and skillDefPm, the first ten levels at POWER.weightSkillPm),
      and what each night's fee asks (each hour at its skill's level then): the price of a night is its hours and its gold */
   {
     const { TH, XP, DG } = X;
@@ -184,7 +185,7 @@ async function guard(X) {
       const aim = TH.aimFor(0.7, L), ev = TH.evasionFor(0.85, L);
       const mon = (d) => TH.heldToHit(TH.toHitRatio(aim, TH.TO_HIT.base + d)), hero = (m) => TH.heldToHit(TH.toHitRatio(TH.TO_HIT.base + m + r.accuracy, ev));
       const D = night('defense', d0, defRate), M = night('melee', m0, T.trainingXpPerHour(false, 'melee'));
-      const wd = Math.log(mon(d0) / mon(d0 + D.gain)) / lnS, wm = Math.log(hero(m0 + M.gain) / hero(m0)) / lnS + 2 * M.gain * DG.POWER.weightSkillPm / 1000;
+      const wd = Math.log(mon(d0) / mon(d0 + D.gain)) / lnS + D.gain * DG.POWER.weightSkillPm / 1000, wm = Math.log(hero(m0 + M.gain) / hero(m0)) / lnS + M.gain * DG.POWER.weightSkillPm / 1000;
       const hour = wd / wm, coin = (wd / D.gold) / (wm / M.gold);
       return { hour, coin, both: Math.sqrt(hour * coin) };
     };

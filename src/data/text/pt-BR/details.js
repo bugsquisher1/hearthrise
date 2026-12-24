@@ -103,6 +103,8 @@ export const DETAILS = {
   damage_healing: 'Dano e Cura',
   damage_reduction: 'Redução de Dano',
   strength_tip: 'Aumenta o dano apenas nos Salões, na Torre Ardente e nas Catacumbas.',
+  plus_dealt: '{pct} de dano e cura por nível nas áreas de caça.',
+  plus_taken: '{pct} de dano sofrido por nível nas áreas de caça.',
   equip_on: 'Equipar em {hero}',
   replace: 'Substituir {item}',
   sell_one: 'Vender Um',

@@ -2354,9 +2354,14 @@
    "note": "Generated catalogue (1367-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Traits only one kind of weapon can use. Empty, a reroll could show Long Draw on a sword. Rebuilt from repo, never restored.",
    "replay": 3
   },
-  "hr_reroll_terms": {
+  "hr_reroll_prices": {
    "class": "seeded",
-   "note": "Generated catalogue (1367-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Trait reroll's one row of terms (price by rank, growth, Traits shown, the day's cap). Empty, every reroll is refused. Rebuilt from repo, never restored.",
+   "note": "Generated catalogue (2030-flat-rerolls-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the gold one Trait reroll costs, by band of item Level and Trait rank. Empty, every reroll is refused. Rebuilt from repo, never restored.",
+   "replay": 12
+  },
+  "hr_reroll_rules": {
+   "class": "seeded",
+   "note": "Generated catalogue (2030-flat-rerolls-group-sinks-catalogue.generated.sql, tools/gen-group-sinks.mjs from src/data/group-sinks.js): the Trait reroll's one row of rules (Traits shown, the day's cap). Empty, every reroll is refused. Rebuilt from repo, never restored.",
    "replay": 1
   },
   "hr_return_anchor": {

@@ -11,7 +11,7 @@ export const SINKS = {
   reroll_ask_again: 'Zapłacić {gold}? Pokazane teraz Cechy zostaną zastąpione.',
   rerolling: 'Losowanie…',
   reroll_pick: 'Weź nową Cechę albo zostaw swoją.',
-  reroll_pick_one: 'Weź nową Cechę albo zostaw swoją. Druga Cecha, {trait}, się nie zmienia.',
+  reroll_pick_one: 'Weź nową Cechę albo zostaw swoją. Druga Cecha, {trait}, nie zmienia się.',
   reroll_take: 'Weź',
   reroll_keep: 'Zostaw',
   reroll_current: 'Twoja obecna: {rule}',

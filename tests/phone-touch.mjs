@@ -1466,7 +1466,7 @@ async function titlesBalance(page, sel, tag, fails) {
     /* the card's drawing itself (launcher-coach.js coachHtml) on a title of three words or more: the 12-21 titles are short, so the open
        card may show two words and prove nothing on its own */
     const { coachHtml } = await import(new URL('src/shell/launcher-coach.js?v=' + v, location.href).href);
-    const drawn = (coachHtml({ read: () => undefined, record: { residue: {} } }, { id: 'ph27', title: list[0][1], text: 'x' }).match(/<b>([^<]*)<\/b>/) || [])[1] || '';
+    const drawn = (coachHtml({ read: () => undefined, record: { residue: {} } }, { id: 'ph27', title: list[0][1], text: 'x' }).match(/<b class="hs-coach-title">([^<]*)<\/b>/) || [])[1] || '';
     if (!/\u00a0\S+$/.test(drawn)) bad.push('the card draws its title "' + drawn + '" without holding its last two words together');
     let wrapped = 0;
     /* At the card's own width, and at 150 px: the guards' fallback face is narrower than Cinzel and wraps no title at 260 px. */

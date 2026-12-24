@@ -6,7 +6,7 @@
 //
 //   groupMs                 kills within this long of the first are ONE "+XP"
 //                           number (XP-03, DECIDED Tyler 10-16: 1 s)
-//   magicXpPermillePerMana  Magic XP per mana spent, permille, before the
+//   magicXpPermillePerMana  Magic XP per written mana, permille, before the
 //                           ability's own multiplier (AB-04, designer 10-15: 1.5)
 //
 // The per-hero multiplier (bestiary mastery, boosts) is not a number here: it

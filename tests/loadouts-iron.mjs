@@ -36,7 +36,7 @@
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
-// ci-step: in-page-71 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
+// ci-step: in-page-76 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/loadouts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js

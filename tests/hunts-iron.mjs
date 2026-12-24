@@ -282,8 +282,11 @@ async function checks(overrides, shots, opts) {
         if (!(await seen(page, '.hf-pen'))) fails.push('HU-3 what a death takes is not under Bold on ' + tab + size);
       }
       /* on a ground never hunted, Bold's words say its Depths go past the 20 the bar beside them runs through (playtest 2026-12-24) */
-      const told = await page.evaluate((w) => { const e = document.querySelector(w + '.hd-intro'); return e.textContent; }, W);
-      if (!/Bold Risk can go past them|return at Depth/.test(told)) fails.push('HU-3 Bold\'s bar runs past Depth 20 and its words end there' + size + ': ' + told.slice(0, 120));
+      await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');   // its words are written while its page is in view
+      if (!(await pick(page, 'bellstone_cut'))) fails.push('HU-3 CONTROL: a ground never hunted did not open' + size);
+      await page.waitForTimeout(400);
+      const told = await page.evaluate((w) => { const e = document.querySelector(w + '.hd-intro'); return e.getClientRects().length ? e.textContent : 'not in view'; }, W);
+      if (!/Bold Risk can go past them/.test(told)) fails.push('HU-3 Bold\'s bar runs past Depth 20 and its words end there' + size + ': ' + told.slice(0, 120));
       for (const { region } of HUNT_CHART) {
         await page.click(W + '.hmap-tab[data-region="' + region + '"]');
         await page.waitForTimeout(500);

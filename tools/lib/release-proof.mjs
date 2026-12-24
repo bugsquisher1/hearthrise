@@ -26,7 +26,7 @@ export const PROOF_JOB = 'release-proven';
    (workflow-delta.mjs), holds the job's own name: a job with nothing to run on this commit is skipped (idle-jobs.mjs). */
 export const JOB_IFS = Object.freeze({
   push: "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}",
-  sweep: "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+  sweep: "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}",
   proof: "${{ github.event_name != 'pull_request' }}",
   gate: '${{ always() }}',
 });
@@ -125,6 +125,17 @@ export function yields(env) {
   return env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/main';
 }
 
+/**
+ * May this run give the machines up to a release and play only the tests its branch touches? (2026-12-24: feature runs of 70 machines
+ * and releases of 110 stood in one line for the account's 40.) Only a run nothing reads as proof: one started by hand on a branch that is
+ * not main, next, a release or a set, and that did not ask for the full sweep or another interface by name. Never a push. Pure.
+ */
+export function mayNarrow(env) {
+  const branch = /^refs\/heads\/(.+)$/.exec(env.GITHUB_REF || '')?.[1];
+  return env.GITHUB_EVENT_NAME === 'workflow_dispatch' && !!branch && !/^(main|next)$|^(release|set)\//.test(branch)
+    && (env.HR_MUTANT_GATE_RANGE || '') !== 'full' && !env.HR_SITE_UI;
+}
+
 /* ── smoke.yml gate: ONE VERDICT ON THE WHOLE RUN ────────────────────── */
 /** smoke.yml's jobs and each one's job-level if: (undefined when it has none), in file order. Pure. */
 export function jobIfs(text) {
@@ -151,12 +162,13 @@ export function jobClass(ifText, name) {
   return cls;
 }
 
-/** The results a job of this class may end with on this event; `idle`: release-proven named it as having nothing to run. Pure. */
-export function expected(cls, event, proven, idle = false) {
+/** The results a job of this class may end with on this event; `idle`: release-proven named it as having nothing to run; `sweep`: it said
+    this release is its own full sweep. Pure. */
+export function expected(cls, event, proven, idle = false, sweep = false) {
   if (cls === 'proof') return event === 'pull_request' ? ['skipped'] : ['success'];
   if (cls === 'push') return proven ? ['skipped'] : ['success'];
   if (cls === 'idle') return proven || idle ? ['skipped'] : ['success'];
-  if (cls === 'sweep') return event === 'schedule' || event === 'workflow_dispatch' ? ['success'] : ['skipped'];
+  if (cls === 'sweep') return !proven && (event === 'schedule' || event === 'workflow_dispatch' || sweep) ? ['success'] : ['skipped'];
   return [];
 }
 
@@ -175,9 +187,11 @@ export function idleList(output) {
  * THAT LAST ONE IS NEVER TAKEN ON release-proven's WORD. `confirm(pin)` is this gate's own answer to the same question, worked out
  * again on its own machine (tools/lib/idle-jobs.mjs): { idle: Map(job -> why), busy: Map(job -> why) }. A job release-proven named and
  * the gate cannot confirm is red; so is every one of them when the gate has no answer. { ok, problems }. Pure but for `confirm`.
+ * NOR IS THE SWEEP. `owes()` is the gate's own answer to whether this release must be its own full sweep (tools/mutant-gate.mjs
+ * ownSweep). release-proven's answer went to every job, so one that is not the gate's own, either way, is red; so is one nobody can work out.
  */
-export const GATE_RULES = Object.freeze({ jobClass, expected, exact: true, provenAnyEvent: false, confirmIdle: true });
-export function gateVerdict({ needs, text, event, confirm = null }, k = {}) {
+export const GATE_RULES = Object.freeze({ jobClass, expected, exact: true, provenAnyEvent: false, confirmIdle: true, confirmSweep: true, confirmNarrow: true });
+export function gateVerdict({ needs, text, event, confirm = null, owes = () => ({ owed: false }), narrow = false }, k = {}) {
   const K = { ...GATE_RULES, ...k };
   const problems = [];
   if (!needs || typeof needs !== 'object' || Array.isArray(needs)) return { ok: false, problems: ['no needs context to judge (NEEDS is not a JSON object)'] };
@@ -189,7 +203,10 @@ export function gateVerdict({ needs, text, event, confirm = null }, k = {}) {
     for (const j of Object.keys(needs)) if (!ifs.has(j) || j === GATE_JOB) problems.push(`the needs context names ${j}, which smoke.yml does not run`);
   }
   const proven = needs[PROOF_JOB]?.outputs?.proven === 'true';
-  if (proven && event !== 'push' && !K.provenAnyEvent) problems.push(`release-proven said proven on a ${event} event, where it never may`);
+  /* `narrow` is the gate's own mayNarrow: a run that may stand for something never skips its jobs for a release's sake */
+  const touched = needs[PROOF_JOB]?.outputs?.touched === 'true';
+  if (touched && (!K.confirmNarrow || narrow)) { if (!proven) problems.push('release-proven said this run plays only the tests its branch touches, and did not skip its jobs'); } else if (touched) problems.push('release-proven cut this run to the tests its branch touches, and it is no run by hand on a feature branch');
+  else if (proven && event !== 'push' && !K.provenAnyEvent) problems.push(`release-proven said proven on a ${event} event, where it never may`);
   if (proven && needs[PROOF_JOB]?.result !== 'success') problems.push('release-proven said proven and did not succeed');
   const named = idleList(needs[PROOF_JOB]?.outputs?.idle);
   if (!named) problems.push('release-proven\'s list of jobs with nothing to run cannot be read');
@@ -201,12 +218,17 @@ export function gateVerdict({ needs, text, event, confirm = null }, k = {}) {
     try { now = confirm && confirm(needs[PROOF_JOB].outputs.idle_pin); } catch (e) { problems.push(`the gate could not work out for itself which jobs have nothing to run (${String(e.message || e).split('\n')[0].slice(0, 200)}): re-run this job`); }
     for (const j of idle) if (!now?.idle?.has(j)) problems.push(`job ${j} was skipped as having nothing to run, and the gate does not confirm it: ${now?.busy?.get(j) || 'it has no answer of its own'}`);
   }
+  const sweep = needs[PROOF_JOB]?.outputs?.sweep === 'true';
+  if (sweep && (event !== 'push' || proven || idle.size)) problems.push('release-proven said this run is its own full sweep, and it is no push that runs every job');
+  if (!proven && event === 'push' && K.confirmSweep) {
+    try { const o = owes(); if (o.owed !== sweep) problems.push(sweep ? `this run was told it is its own full sweep and the gate does not confirm it: ${o.why}` : `this release had to be its own full sweep and was not run as one: ${o.why}`); } catch (e) { problems.push(`the gate could not work out whether a sweep saw this release's base (${String(e.message || e).split('\n')[0].slice(0, 200)}): re-run this job`); }
+  }
   for (const j of jobs) {
     if (!(j in needs)) continue;
     const result = needs[j]?.result;
     const cls = K.jobClass(ifs.get(j), j);
     if (!cls) { problems.push(`job ${j} carries an if: the gate cannot judge (${ifs.get(j) ?? 'none'}): add its class to JOB_IFS`); continue; }
-    const want = K.expected(cls, event, proven, idle.has(j));
+    const want = K.expected(cls, event, proven, idle.has(j), sweep);
     if (!want.includes(result)) problems.push(`job ${j} (${cls}) ended ${result || 'with no result'}, want ${want.join(' or ')}`);
   }
   return { ok: problems.length === 0, problems };

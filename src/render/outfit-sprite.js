@@ -28,8 +28,10 @@ const ART = new Map();
 export const FIGURE = Object.freeze([13, 15, 42, 45]);
 
 /* THE WIDE LOOKS: wardrobe looks whose drawn idle is wider than FIGURE (the Roost Drakehide's wings span x 6..57), shown cropped to the body in a
-   portrait by design (lane/wardrobe-art 2026-12-14); so are three all-weapon versions whose two-handed axe or longbow is held out past it (2026-12-15). CW-10 skips them and refuses a listed look that no longer overflows. */
-export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);
+   portrait by design (lane/wardrobe-art 2026-12-14); so are three all-weapon versions whose two-handed axe or longbow is held out past it (2026-12-15), and the
+   Chain Scythe looks and the javelin, whose blade or point stands over the head (2026-12-24). CW-10 skips them and refuses a listed look that no longer overflows. */
+export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand',
+  'outfit_reaper', 'outfit_javelin', 'outfit_barrow_king_scythe', 'outfit_pyre_sworn_scythe', 'outfit_mosslight_stalker_scythe']);
 
 /** The hero sets drawing `sprites` takes (src/data/world/atlas-sets.js heroSetsFor: every set a first open has, and a worn set, the
     faction looks', only for a sprite drawn from it), each loaded once a page: Promise<{ sets: [{manifest, image}] }>, the sets that loaded

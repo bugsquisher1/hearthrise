@@ -568,6 +568,7 @@ export const MORE_WORDS = {
   'Armor Break': 'Rozbity Pancerz',
   Weakened: 'Osłabienie',
   Silenced: 'Uciszenie',
+  Stunned: 'Ogłuszenie',
   'Burning': 'Podpalenie',
   'Burning Ground': 'Płonąca Ziemia',
   Guarded: 'Ochrona',

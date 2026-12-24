@@ -263,7 +263,7 @@ export const CATALOGUE_COHERENCE = {
   'Graypelt Cloak': 'Płaszcz z Szarej Skóry',
   'Woollen Cloak': 'Wełniany Płaszcz',
   'Houndskin Cloak': 'Płaszcz z Psiej Skóry',
-  'Warband Bulwark': 'Puklerz Watahy',
+  'Warband Cloak': 'Płaszcz Watahy',
   'Spidersilk Cape': 'Peleryna z Pajęczego Jedwabiu',
   'Dawnlit Mantle': 'Opończa Świtu',
   'Wolfbone Necklace': 'Naszyjnik z Wilczych Kości',

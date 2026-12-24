@@ -66,11 +66,12 @@ function tierHtml(trade, tier, b, lv) {
   const speed = tier > 1 ? t('bench.tier_speed', { pct: whole(row ? pct(row.pacePm) : Math.round(WORK_BENCHES.speedStep * 100 * (tier - 1))) }) : '';
   const recipes = upTo ? t('bench.tier_recipes', { from: whole(opens), to: whole(upTo) }) : t('bench.tier_recipes_up', { from: whole(opens) });
   /* a price never breaks inside itself ("1,600,000" over "gp": town review T87) */
-  const nw = (g) => '<span class="wk-nw">' + esc(g) + '</span>', HOLE = '\u0001';
+  const nw = (g) => '<span class="wk-nw">' + esc(g) + '</span>';
+  /* a locked tier's Level and its price stand a line each: joined, "Cooking 61 ·" ended a line on its dot at 1366 */
+  const needs = esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) }));
   /* a tier whose recipes wait for a hunting ground says how many work today; its question names the ground */
   const now = usableWords(next);
-  const state = owned ? esc(t('bench.tier_owned')) : press ? '' : row && b.lit ? esc(t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: HOLE })).replace(HOLE, nw(gold(row.price)))
-    : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) }));
+  const state = owned ? esc(t('bench.tier_owned')) : press ? '' : row && b.lit ? needs + '<br> ' + nw(gold(row.price)) : needs;
   return '<div class="wk-tc' + (owned ? ' is-own' : press ? ' is-next' : reached ? '' : ' is-lock') + '" data-tier="' + tier + '">'
     + '<span class="wk-tc-art" style="background-image:url(' + benchArt(trade, tier) + ')">' + (owned ? '<i class="wk-tc-chk" aria-hidden="true"></i>' : !reached ? '<i class="wk-tc-pad" aria-hidden="true"></i>' : '') + '</span>'
     + '<b>' + esc(t('bench.tier_label', { tier: whole(tier), name: t('bench.tier_' + tier) })) + '</b><small' + (speed ? ' title="' + esc(speed) + '"' : '') + '>'

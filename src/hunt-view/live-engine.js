@@ -266,7 +266,7 @@ export function createLiveEngine(o) {
     const tl = Object.assign(huntTimeline(sim.track, sim.events.filter(predicted), at, sim.nextSwingAtMs, at, sim.units), { endUnits, gone: /** @type {{u: number, atMs: number}[]} */ ([]) });
     tl.gone = goneOf(before, s.world ? s.world.units : [], tl.hunt_track, tl.hunt_events, s.next);
     const alive = new Set();
-    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, u.speed); alive.add(u.id); } markPulls(tl.hunt_track, tl.hunt_events);
+    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, u.speed); alive.add(u.id); } markPulls(tl.hunt_track, tl.hunt_events, s.drawn);
     timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);
     for (const id of s.drawn.keys()) if (!alive.has(id)) s.drawn.delete(id);
     return tl;

@@ -2034,6 +2034,8 @@ async function main() {
   await plantFuelRuns(db);
   await H.pinDice(db);
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
+  /* the jobs with a fee, as they run with Workstations off (2370's undo); tests/work-benches.mjs plays them with Workstations on */
+  await db.query("update public.hr_flags set enabled = false where key = 'work_benches'");
   if (MUTATE) {
     let bad = 0;
     const clean = await runArms(db, only), mine = MUTANTS.filter((m) => !only || only.includes(m.arm));

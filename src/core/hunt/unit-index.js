@@ -26,8 +26,8 @@
 //                  clearCorpses (the list is replaced)
 //   leash.js       resetPack (the pack's target)
 //   targeting.js   retarget (a monster's target)
-// A hero's own `target` (targeting.js chooseTargets, roles.js closeIn, pull-cycle.js
-// fallen's regroup) is written without one, so NO KEPT ANSWER READS IT: a side's
+// A hero's own `target` (targeting.js chooseTargets, roles.js closeIn, drag.js hookTo,
+// pull-cycle.js fallen's regroup) is written without one, so NO KEPT ANSWER READS IT: a side's
 // engaged and targeted lists are kept only while no hero stands in it, and read fresh
 // otherwise (in a hunt the heroes' side is never asked for them). A list replaced or
 // grown under the index is caught on the next read as well (its identity and its

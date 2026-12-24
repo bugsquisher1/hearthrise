@@ -93,7 +93,8 @@
 //             nearest loose ones beside it with it (targeting.js turnFrom)
 //     reach: tiles; the farthest this row of a melee weapon reaches, with a clear line, in place of the weapon's one
 //     drags: how many monsters the cast hits and sets down beside the caster (src/core/hunt/drag.js: whom, and where); within `reach`. Nothing to
-//             pull: it is not cast, or with `close: true` it strikes one in reach where it stands (Far Hook)
+//             pull: it is not cast
+//     hooks: true = the cast lands the caster beside its target, up to `reach` tiles off (Far Hook; drag.js hookTo, hookAim)
 //     links: tiles; its status lands on the target and on the healthiest monster that near it (Shackle)
 //     hastens: { move, ms } each monster the shape hits takes that much off that move's cooldown (Harvest Ring)
 //     few: { n, pm } the hits land pm permille while at most n monsters are in the fight (Cross Cut)
@@ -440,7 +441,7 @@ export const ABILITIES = Object.freeze([
     selfStatus: 'gather_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* THE CHAIN SCYTHE'S LATE FOUR, each the later half of a pair */
   ab({ id: 'far_hook', n: 'Far Hook', type: 'primary', pair: 'long_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, unlock: 25, target: 'enemy', reach: 5,
-    drags: 1, close: true, hitPm: 600 }),
+    hooks: true, hitPm: 600, status: 'stunned' }),
   ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35, target: 'ring',
     maxHits: 8, hitPm: 450, hastens: { move: 'reap', ms: 1000 } }),
   ab({ id: 'tangle', n: 'Tangle', type: 'control', pair: 'shackle', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 50, target: 'self',
@@ -781,7 +782,7 @@ export function validate(rows = ABILITIES) {
     if (r.turns !== undefined && !(r.turnsMs && permille(r.turns, 2, 3))) bad('turns is 2..3 monsters beside turnsMs');
     if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');
     if (r.drags !== undefined && !(r.reach && permille(r.drags, 1, 4) && landsBlow(r))) bad('drags is 1..4 monsters on a row with a reach that lands blows');
-    if (r.close !== undefined && !(r.close === true && r.drags)) bad('close is true on a row that drags');
+    if (r.hooks !== undefined && !(r.hooks === true && r.reach && !r.drags && landsBlow(r))) bad('hooks is true on a row with a reach that lands blows and drags nothing');
     if (r.links !== undefined && !(r.target === 'enemy' && permille(r.links, 1, 6) && STATUSES[r.status] && STATUSES[r.status].linkPm)) bad('links is 1..6 tiles on a row whose status chains (linkPm)');
     if (r.hastens !== undefined && !(r.hastens && rows[r.hastens.move] && Number.isInteger(r.hastens.ms) && r.hastens.ms > 0 && r.hastens.ms % step === 0 && AREA_TARGETS.includes(r.target))) bad('hastens is { move, ms } on a shape');
     if (r.opens !== undefined && !(permille(r.opens, 1, 1000) && landsBlow(r))) bad('opens is a whole permille 1..1000 on a row that lands blows');

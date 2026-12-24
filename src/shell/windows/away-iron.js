@@ -48,11 +48,13 @@ export function nextHuntOf(heroes) {
   const free = heroes.filter((h) => now || !h.busy), busy = heroes.filter((h) => !now && h.busy);
   const byMs = free.slice().sort((a, b) => (a.ms ?? -1) - (b.ms ?? -1));
   const ready = byMs.filter((h) => h.ms !== null && (now || h.ms >= READY_MS));
-  const first = ready.length ? ready[0] : null;
+  const next = ready.length ? ready[0] : null;
+  /* heroes with the same time left come home together: none of them is first (played 2026-12-24: "First to Return Rowan" over four heroes at 12h) */
+  const first = next && ready.length > 1 && ready[ready.length - 1].ms - next.ms < 60000 ? null : next;
   const status = (h) => (h.busy === 'hunt' ? (h.training ? 'train' : 'busy') : h.busy === 'work' ? 'work' : h.ms === null || h.ms < READY_MS ? 'rest' : h.short ? 'short' : 'ready');
   const out = byMs.concat(busy).map((h) => ({ name: h.name, ms: h.ms, st: status(h), first: h === first }));
   const ground = (heroes.find((h) => h.hunt) || {}).hunt || null;
-  return { rows: out, first: first ? first.name : null, timeMs: first ? first.ms : null, ground, now };
+  return { rows: out, first: first ? first.name : null, timeMs: next ? next.ms : null, ground, now };
 }
 
 const MOMENT = '<section class="ir-moment m-parchment" hidden><i class="m-clip tl"></i><i class="m-clip tr"></i><i class="m-clip bl"></i><i class="m-clip br"></i>'

@@ -317,6 +317,8 @@ const ASKVIA_SITES = Object.freeze({
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
   'src/session/piece-intents.js': { rule: 2 },
   'src/session/storage-chests.js': { rule: 1 },
+  /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
+  'src/session/buyback-intents.js': { rule: 1 },
   /* lane/hunt-equip (1175-hunt-equip.sql): an upgrade put on in a hunt, one askVia on the one rule */
   'src/session/hunt-equip-intents.js': { rule: 1 },
   /* lane/imbue-live (1136-imbue-live.sql lights hr_imbue_apply): an imbuement onto a slot at the shown fee, one askVia on the one rule */
@@ -395,6 +397,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   }],
   ['src/session/carry-on-intents.js', 'setCompanyLine', 'hr_company_line_set', ['wear_upgrades', 'off']],
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
+  ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '41', item: 'rat_tail' }]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
   ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],

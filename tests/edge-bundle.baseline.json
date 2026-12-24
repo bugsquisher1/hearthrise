@@ -1610,6 +1610,11 @@
         "bytes": 1802523,
         "on": "2026-12-24",
         "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
+      },
+      {
+        "bytes": 1797082,
+        "on": "2026-12-24",
+        "why": "cut locked in (5441 bytes)"
       }
     ]
   }

@@ -1,10 +1,13 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/core/hunt/drag.js — THE CHAIN SCYTHE'S PULL, ITS LINK AND WHAT ITS NEXT SWING BRINGS (owner's yes 2026-12-24)
 //
-// A PULL (src/data/abilities.js `drags`, Reap and Far Hook) sets a monster down on a free tile beside the hero, in one step. It takes the ones that
+// A PULL (src/data/abilities.js `drags`, Reap) sets a monster down on a free tile beside the hero, in one step. It takes the ones that
 // shoot and cast first, then the farthest. It never takes a boss, a Brute or a Warder, what already stands beside the hero, what the
 // hero has no clear line to, or what is not in the fight; and never out of the monster's own area (leash.js). A pulled monster holds `pulled` for a
 // while (statuses.js; status-effects.js wasPulled is the one question for it).
+// A HOOK (`hooks`, Far Hook; owner 2026-12-24: "hook you to the enemy and stun for a second or something") goes the other way: the HERO lands on a free
+// tile beside the monster, any monster, a boss too. A hero with Chase off holds its position, and one whose leader is still walking its pull in
+// takes only what stands beside it.
 // A LINK (statuses.js `linkPm`, Shackle) and A READIED SWING (statuses.js `feedsPm`, `shellsPm`, `stallsMs`: Gather In, Last Sheaf, Tangle).
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random: nothing here draws a die.
@@ -17,7 +20,7 @@ import { cheb, dist2, los, tileKey, walkable } from './grid.js';
 import { healTaken } from './heal-cut.js';
 import { leashAllows } from './leash.js';
 import { roleIdOf } from './monster-roles.js';
-import { clearGoal, occupancy } from './movement.js';
+import { clearGoal, occupancy, standable, unitById } from './movement.js';
 import { roadShare } from './road-rows.js';
 import { offerShield } from './shields.js';
 import { isMonster } from './sides.js';
@@ -53,6 +56,33 @@ export function dragTo(inst, u, m, sc) {
   clearGoal(m); occupancy(inst);
   applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
   sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
+  return true;
+}
+
+/** The monster a hook of `row` by hero `u` takes: the one it fights when that stands off, else one that shoots or casts and stands off, else the
+    nearest that stands off, else what stands beside it; null for none. `skip(m)`: what its slot leaves alone. */
+export function hookAim(inst, u, row, skip) {
+  const lead = unitById(inst, inst.world.leader), waits = !!lead && lead !== u && lead.alive === true && lead.path.length > 0;
+  const off = (m) => cheb(u, m) > 1;
+  const at = engaged(inst, u).filter((m) => m.alive && !(skip && skip(m)) && (!off(m) || (!waits && dist2(u, m) <= row.reach * row.reach && los(inst.grid, u, m))));
+  const rank = (m) => (off(m) ? (m.id === u.target ? 0 : is(inst, m, FAR) ? 1 : 2) : m.id === u.target ? 3 : 4);
+  return at.sort((a, b) => (rank(a) - rank(b)) || (dist2(a, u) - dist2(b, u)) || (a.id - b.id))[0] || null;
+}
+
+/** Hero `u` onto the free tile nearest it beside monster `m`, which it fights from there. False when it stands beside it, holds its position or no tile is free. */
+export function hookTo(inst, u, m, sc) {
+  if (cheb(u, m) <= 1 || u.chase !== true) return false;
+  occupancy(inst);
+  let best = null;
+  for (let y = m.y - 1; y <= m.y + 1; y++) for (let x = m.x - 1; x <= m.x + 1; x++) {
+    if (!standable(inst, u, m.pocket, x, y) || !los(inst.grid, u, { x, y })) continue;
+    const d = dist2({ x, y }, u);
+    if (!best || d < best.d) best = { x, y, d };
+  }
+  if (!best) return false;
+  u.x = u.fx = best.x; u.y = u.fy = best.y; u.prog = 0; u.target = m.id;
+  clearGoal(u); occupancy(inst);
+  sc.track(trackStep(u.id, u.x, u.y, sc.atMs));
   return true;
 }
 

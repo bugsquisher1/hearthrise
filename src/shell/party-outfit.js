@@ -12,7 +12,7 @@
 // The total is on the button before the press, as on every Buy. Every price is the server's and the server judges every buy; the first
 // refusal stops the buying and is the answer, and what was bought before it still goes on.
 // ════════════════════════════════════════════════════════════════════════
-import { nameOf } from '../session/item-sections.js';
+import { bagTakes, nameOf } from '../session/item-sections.js';
 import { huntEquip } from '../session/hunt-equip-intents.js';
 import { gearPicksOf } from './next-buy.js';
 import { gearLockWhy, huntGear, huntPlan } from './gear-gate.js';
@@ -54,13 +54,15 @@ export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) 
 /** The row's words: whose gear it is, and what the purse keeps. */
 export const outfitWords = (plan) => t('shop.outfit_words', { who: listWords(plan.names, 4), left: gold(plan.left) });
 
-/* The buys of `plan`, one after another; `got` gathers each hero's new pieces (hero -> buys), `tick(n)` says which is out. The first refusal ends it. */
+/* The buys of `plan`, one after another; `got` gathers each hero's new pieces (hero -> buys), `tick(n)` says which is out. The first refusal ends it, and so does
+   a full bag: these are bought to be worn, and the server would send one the bag has no space for to Storage (2346-shop-to-storage.sql). */
 async function buyEach(plan, heroAt, got, tick) {
   let n = 0;
   for (const [i, b] of plan.buys.entries()) {
     const h = heroAt(b.slot);
     if (!h) continue;
     tick(i + 1);
+    if (!bagTakes(h, b.id)) return { ok: false, error: 'bag_full', verb: 'shop_buy', bought: n };
     const r = await h.edgeIntent('shop_buy', { offer: b.offer, qty: 1, shown: b.gold });
     if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });
     got.set(h, (got.get(h) || []).concat(b)); n += 1;

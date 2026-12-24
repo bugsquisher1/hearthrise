@@ -101,7 +101,7 @@ export const HALLMARK_DAY_LIMIT = 10;
 
 /* ── THE PIECES A BENCH CRAFTS: NONE (the bench cut, lane/bench-cut-data, 2026-11-28; 09-crafting.md 4.13 and 4.17). The jewelry bench is
    gone with every bench. Its 15 perk grades (the Banded Signet's, the Fang Studs' and the Seam Jasper Band's) left ITEMS with their Hallmark
-   and reforge offers, the plain pieces stay in the Shop (JEWEL_SHOP_PRICE), and the Warband Bulwark is a drop of Hask's Ford's pikemen. No
+   and reforge offers, the plain pieces stay in the Shop (JEWEL_SHOP_PRICE), and the Warband Cloak is a drop of Hask's Ford's pikemen. No
    crafted piece comes back: a jewel with a Trait drops from monsters like every other Rare (owner, 2026-12-23; slot-ladders.js TRAIT_LADDER). The
    tables below derive empty from this one; the engine and window halves that read them (the roll, the Hallmark pane) retire with their
    lanes. ── */

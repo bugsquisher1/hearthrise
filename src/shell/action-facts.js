@@ -195,6 +195,7 @@ function targetLine(r) {
   if (r.target === 'enemy' && !landsBlow(r) && r.status) return t('bar.target_status_enemy_' + r.status);
   if (spec && spec.shape === 'line') return t('bar.target_line', { len: spec.len });
   if (r.drags) return t('bar.target_drags');
+  if (r.hooks) return t('bar.target_hooks');
   /* a strike that picks its mark (`prefers`): the roles it takes first, by their own names (monster-roles.js) */
   if (r.target === 'enemy' && Array.isArray(r.prefers)) return t('bar.target_prefers', { roles: r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ') });
   if (spec && spec.shape === 'ring') {
@@ -235,7 +236,7 @@ function statusLine(st, tier) {
   if (!st.durationMs) return t('bar.effect_status', { status });
   if (st.tick && !st.heals) return t(st.pierces ? 'bar.effect_status_for_pierces' : 'bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
   if (st.burstPm) return t('bar.effect_status_for_burst', { secs: secs(st.durationMs), n: BURST_TILES, pct: st.burstPm / 10 });
-  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : st.bares ? ['_bares', 0] : null;
+  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.stuns ? ['_stuns', 0] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : st.bares ? ['_bares', 0] : null;
   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 
@@ -279,7 +280,8 @@ export function factsOf(a, ctx) {
     if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
     if (self && self.drinksPm) numbers.push(t('bar.effect_drinks', { pct: self.drinksPm / 10, secs: secs(self.durationMs) }));
     if (r.spreads) numbers.push(t('bar.effect_spreads', { n: r.spreads }));
-    if (r.drags) numbers.push(t(r.drags > 1 ? 'bar.effect_drags' : 'bar.effect_drag_one', { n: r.drags, tiles: r.reach }));
+    if (r.drags) numbers.push(t('bar.effect_drags', { n: r.drags, tiles: r.reach }));
+    if (r.hooks) numbers.push(t('bar.effect_hooks', { tiles: r.reach }));
     if (r.hastens) numbers.push(t('bar.effect_hastens', { action: moveName(r.hastens.move), secs: secs(r.hastens.ms) }));
     if (self && (self.feedsPm || self.shellsPm)) numbers.push(t(self.feedsPm ? 'bar.effect_feeds' : 'bar.effect_shells', { action: ownName(r, (a) => a.target === 'ring'), secs: secs(self.durationMs), pct: (self.feedsPm || self.shellsPm) / 10, n: SWING_MAX }));
     if (self && self.stallsMs) numbers.push(t('bar.effect_stalls', { action: ownName(r, (a) => a.counter && a.drags), secs: secs(self.durationMs), delay: secs(self.stallsMs) }));

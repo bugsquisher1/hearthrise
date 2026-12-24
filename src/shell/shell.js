@@ -63,7 +63,7 @@ import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } fro
 import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
-import { leftDockOf, clearPart, softPart, plateUnder, nameUnder, PLATE_RISE, cornersOf, slideBar } from './iron-place.js';
+import { leftDockOf, clearPart, softPart, plateUnder, nameUnder, framesUnder, PLATE_RISE, cornersOf, slideBar } from './iron-place.js';
 import { settleDoneJob, settleNewDay, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
 import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
@@ -353,7 +353,7 @@ export function mountShell(root, o) {
     const box = (w) => { const r = w.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, z: Number(w.style.zIndex) || 0 }; };   // a centred window is placed by a transform
     const modals = iron ? wins.filter((w) => w.classList.contains('is-modal')).map(box) : [];
     for (const w of wins) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals)); if (iron) nameUnder(worldHud.querySelector('.hi-medal'), wins.map(box));
-    const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]'); if (bar) bar.classList.toggle('is-plate-under', iron && !fightOn(opts) && plateUnder(box(clearPart(bar)), wins.filter((w) => w.matches('.is-modal, .is-centred')).map(box), PLATE_RISE));   // ...and the hunt's bar in town, its name over the window's own; in a hunt it holds Leave Hunt, and windows stand under it
+    framesUnder(worldHud.querySelectorAll('.hi-target'), modals); const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]'); if (bar) bar.classList.toggle('is-plate-under', iron && !fightOn(opts) && plateUnder(box(clearPart(bar)), wins.filter((w) => w.matches('.is-modal, .is-centred')).map(box), PLATE_RISE));   // ...and the hunt's bar in town, its name over the window's own; in a hunt it holds Leave Hunt, and windows stand under it
   }
   function capDock() {
     slideBar(doc, worldHud, DOCK_GAP);

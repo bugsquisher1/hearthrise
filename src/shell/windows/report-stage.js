@@ -397,8 +397,10 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
 /* the piece on its way to this hero in a hunt (the server's `hunt_equip` section), or null */
 const comingOf = (o, p) => huntEquipOf(o).find((x) => x.piece === p.id) || null;
 const wearsIt = (o, p) => !!comingOf(o, p) || (!!p.worn && p.worn.slot === o.slot);
+/* a hero out hunting off screen sends no Equipment: the verdict beside it already read its hunt's gear (../item-verdicts.js heroFacts), so its square reads the same piece ("Empty" over worn legs, played 2026-12-24) */
+const wornInHunt = (v) => { const w = v && v.row && v.row.worn; return w ? w.piece || w.id : null; };
 /* what a hero wears where the open Rare goes: the Rare itself, another piece, an item id, or null for an empty slot */
-const wornFor = (o, p, v) => { const slot = (v && v.row && v.row.slot) || slotOf(p); return wearsIt(o, p) ? p : wornPieceOf(o, slot) || (equipmentOf(o) || {})[slot] || null; };
+export const wornFor = (o, p, v) => { const slot = (v && v.row && v.row.slot) || slotOf(p); return wearsIt(o, p) ? p : wornPieceOf(o, slot) || (equipmentOf(o) || {})[slot] || wornInHunt(v) || null; };
 const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : pieceName(worn)) : t('summary.rr_empty'));
 /* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
 const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };

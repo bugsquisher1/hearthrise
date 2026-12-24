@@ -1052,7 +1052,7 @@ async function run(mutate) {
     await client(A, 'select public.hr_hunt_leave(0, $1::uuid) r', [uuid()]);
   });
 
-  // ══ M31 · A BUY INTO THE BAG: the hero's bag, bag_full at its cap ══════════
+  // ══ M31 · A BUY INTO THE BAG: the hero's bag; at its cap, Storage; both at their caps, refused ══════════
   await leg(async () => {
     await stock();
     const l = await list({ user: A, item: ITEM, qty: 3, ask: ASK });
@@ -1071,8 +1071,29 @@ async function run(mutate) {
               order by i.item_id
               limit greatest(0, (select bank_cap from public.player_state where user_id = $1 and slot = 0)
                               - (select count(*) from public.player_inventory where user_id = $1 and slot = 0))`, [C, [ITEM, ITEM2, ITEM3]]);
+    /* and Storage at its cap too (2344-market-to-storage.sql): refused, nothing paid */
+    await q(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> all($2::text[])
+               and not exists (select 1 from public.account_bank b where b.user_id = $1 and b.item_id = i.item_id)
+              order by i.item_id limit greatest(0, public.hr_storage_room_cap($1) - public.hr_storage_room_used($1))`, [C, [ITEM, ITEM2, ITEM3]]);
+    await q('delete from public.account_bank where user_id = $1 and item_id = $2', [C, ITEM]);
+    await q(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> all($2::text[])
+               and not exists (select 1 from public.account_bank b where b.user_id = $1 and b.item_id = i.item_id)
+              order by i.item_id limit greatest(0, public.hr_storage_room_cap($1) - public.hr_storage_room_used($1))`, [C, [ITEM, ITEM2, ITEM3]]);
+    const f0 = await snap();
     const full = await buy({ user: C, listing: l.listed.listing_id, qty: 1, max: ASK, deliver: 'bag' });
-    ok(full && full.error === 'bag_full', `M31: a delivery into a full bag answered ${brief(full)}`);
+    const f1 = await snap();
+    ok(full && full.error === 'bag_and_storage_full' && f1.store[C] === f0.store[C] && f1.version[`${C}:0`] === f0.version[`${C}:0`],
+      `M31: a delivery with the bag and Storage full answered ${brief(full)}`);
+    conserved(f0, f1, 'M31 refused');
+    /* one space in Storage: the same buy lands there, the bag as it was, the answer says where, the key's replay moves nothing */
+    await q('delete from public.account_bank where user_id = $1 and item_id = (select min(item_id) from public.account_bank where user_id = $1 and item_id <> all($2::text[]))', [C, [ITEM, ITEM2, ITEM3]]);
+    const g0 = await snap();
+    const sent = await buy({ user: C, listing: l.listed.listing_id, qty: 1, max: ASK, deliver: 'bag' });
+    const g1 = await snap();
+    ok(sent && sent.ok === true && sent.bought.deliver === 'storage' && g1.store[C] === (g0.store[C] || 0n) + 1n && g1.bag[`${C}:0`] === g0.bag[`${C}:0`],
+      `M31: a delivery into a full bag with room in Storage answered ${brief(sent && (sent.bought || sent))}, Storage ${g0.store[C]} -> ${g1.store[C]}`);
+    conserved(g0, g1, 'M31 to Storage');
+    await q('delete from public.account_bank where user_id = $1 and qty = 1 and item_id <> all($2::text[])', [C, [ITEM, ITEM2, ITEM3]]);
     await q('delete from public.player_inventory where user_id = $1 and slot = 0 and qty = 1 and item_id <> all($2::text[])', [C, [ITEM, ITEM2, ITEM3]]);
   });
 

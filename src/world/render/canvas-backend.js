@@ -671,6 +671,13 @@ export function createCanvasBackend(o) {
     if (map && !ground.bake(ring, win.performance.now() + AHEAD_MS, true)) aheadId = later(bakeAhead);
   }
 
+  /* The season's snow lies in the ground's chunks (ground-chunks.js): when it comes or goes they are baked again, and the ground with them. */
+  function snowfall(state) {
+    if (!ground.snowOn(state.snow || null, (i) => book.frame('season_snow', 'idle', 's', i))) return false;
+    repaint(); floorGood = false;
+    return true;
+  }
+
   /* Does this frame draw anything the canvas does not already show? Everything a paint reads: the list (walked whole),
      where it lands, and which of its sheets have arrived (a stub box gives way to its art). */
   function frameChanged(list, fv) {
@@ -800,6 +807,7 @@ export function createCanvasBackend(o) {
   function draw(state) {
     const t0 = win.performance.now();
     if (dirty) measure();
+    snowfall(state);
     const fv = viewOf(state, t0);
     lastCam = fv.cam;
     const { view, plan } = fv;
@@ -919,6 +927,7 @@ export function createCanvasBackend(o) {
         if (dirty) measure();
         autoZoom(state, win.performance.now(), true);
       }
+      if (map && canvas && snowfall(state)) hold = true;   // baked a slice a frame, the picture before it standing meanwhile
       if ((!hold && !ground.stale()) || !map || !canvas) return true;
       if (dirty) measure();
       const t0 = win.performance.now();

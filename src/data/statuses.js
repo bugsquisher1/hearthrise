@@ -64,9 +64,13 @@
 //                 SWING_MAX of them, and spends the stack (drag.js bringIn). Fixed
 //   shellsPm      the same swing lays a shield of that share instead
 //   stallsMs      on a hero: its next Counter pull makes each monster it pulls wait this much longer for its next swing, and spends the stack
+//   keepPm       the permille of every hero blow and tick a monster still takes while it lasts (damage.js: a plain share of the amount, on the
+//                 scale too, never one of its capped steps): a hard shell
 // A MODIFIER (no effect of its own):
 //   pulled        true on the mark a pull leaves (drag.js dragTo): it does nothing itself; status-effects.js wasPulled reads it, and a row's `vsStatus`
 //   affliction    true on a status that ticks its holder: Turn the Page copies it and Blood Ledger drinks from it
+// A MODIFIER (no effect of its own):
+//   counter       the one ability id whose cast takes it off (src/data/foe-attacks.js, src/core/hunt/foe-attacks.js counterLands)
 //   once          true: what the row does holds for its unit's NEXT BLOW only, and the stack is spent once that blow has landed (status.js
 //                 spendOnce: damage.js resolveAttacks after a swing and its splash, monster-spells.js after a wind-up's landing). A tick
 //                 is no blow (15 #1: "the first blow from each monster you taunt lands at half")
@@ -153,12 +157,18 @@ export const STATUS_KEYS = Object.freeze({
   mending: Object.freeze({ combine: 'add' }),          // a heal laid over time: each caster's its own stack
   echo: Object.freeze({ combine: 'add' }),             // a second hit a few seconds later
   frozen_ground: Object.freeze({ combine: 'strongest' }),
+  /* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js): what a monster lays on the party, and on itself */
+  foe_poison: Object.freeze({ combine: 'strongest' }),
+  hard_shell: Object.freeze({ combine: 'strongest' }),
+  feed: Object.freeze({ combine: 'strongest' }),
 });
 
 /* The most every short effect together takes off a blow at a hero, permille (Stand Fast 15%, Guarded's key 30%, Braced half): PROVISIONAL */
 export const HERO_CUT_CAP_PM = 500;
 
 const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);
+/* a monster casts no rune: its status has one tier */
+const ONE_TIER = Object.freeze([1000]);
 
 /* The five rune tiers (src/data/runes.js): Rend's bleed lands +10% a tier above Chalked, the step every rune spell takes
    (runes.js RUNE_TIERS stepPm), so a Graven Rupture Rune's bleed ticks 1.4x a Chalked one's.
@@ -335,15 +345,28 @@ export const STATUSES = Object.freeze({
      hero, the next blow AT it at half, spent once that blow has landed (status.js spendOnce on the taken side, damage.js landHit); its
      own key, so it adds to Guarded's and never replaces it; 10 s if no blow comes */
   braced: Object.freeze({ id: 'braced', name: 'Braced', key: 'braced', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -500, once: true }),
+  /* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js, owner 2026-12-23), each taken off by its one ability. Hidden: the bar has a
+     condition for each (condition-metrics.js party_poisoned, enemy_in_shell, enemy_healing), never the effect picker. The poisons tick
+     for `blowPm` permille of the blow the attack hands them (its tickPm); a feeding monster's tick is a share of its own health (layStack) */
+  sewer_fever: Object.freeze({ id: 'sewer_fever', name: 'Sewer Fever', key: 'foe_poison', hidden: true, counter: 'clear_spring',
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 12000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, damageType: 'poison' }),
+  venom: Object.freeze({ id: 'venom', name: 'Venom', key: 'foe_poison', hidden: true, counter: 'clear_spring',
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, damageType: 'poison' }),
+  thick_skin: Object.freeze({ id: 'thick_skin', name: 'Thick Skin', key: 'hard_shell', hidden: true, counter: 'crack_plate', durationMs: 6000, maxStacks: 1, keepPm: 600 }),
+  feed: Object.freeze({ id: 'feed', name: 'Feed', key: 'feed', hidden: true, counter: 'rend',
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, heals: true }),
 });
 
 /** True when a row ticks (damage or heal over time; a ground patch ticks too). */
 export const ticks = (row) => Array.isArray(row.tick);
 
-/** A HARMFUL row on a hero (a cleanse takes it off, src/core/hunt/heal-rules.js): a damage tick, a heal cut, a slow, a silence, more
-    taken, less dealt, less armor. A ground patch is its holder's, never on it. */
-export const harmful = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true
+/** Does row `row` do its bearer harm: a damage tick, a heal cut, a slow, a silence, more taken, less dealt, less armor? A ground patch is its
+    holder's, never on it. */
+export const hurts = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true
   || row.parry === true || row.takenPm > 0 || row.dealtPm < 0 || row.armorPm < 0);
+
+/** A HARMFUL row on a hero (a cleanse takes it off, src/core/hunt/heal-rules.js). A row with a `counter` goes for that ability alone. */
+export const harmful = (row) => hurts(row) && !row.counter;
 
 /** A SLOWING STACK'S SLOW, permille, at its fixed `scale` (status.js stackScale: the landing's tier share, 1000 with none):
     round(slowPm x scale / 1000). One formula for the engine (damage.js slowed) and the bar's words. 0 for a row that slows nothing. */
@@ -371,13 +394,13 @@ const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled']);
-/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns. */
+  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled', 'keepPm', 'counter']);
+/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, keepPm. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -400,7 +423,7 @@ export function validateStatus(row) {
   for (const k of ['durationMs', 'maxStacks']) posInt(k);
   onGrid('durationMs');
   const fx = effectsOf(row);
-  if (!fx.length && row.pulled !== true) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, bares, burstPm, drinksPm, linkPm, feedsPm, shellsPm or stallsMs)');
+  if (!fx.length && row.pulled !== true) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, bares, burstPm, drinksPm, linkPm, feedsPm, shellsPm or stallsMs or keepPm)');
   /* ONE SCALE A STACK: a tick's (its source's blow), a tiered slow's (its rune tier) or a guarded heal cut's (the hero's guard) */
   const scaled = [row.tick !== undefined, row.slowPm !== undefined && row.tierPermille !== undefined, row.healCutPm !== undefined].filter(Boolean).length;
   if (scaled > 1) out.push(at + 'a tick, a tiered slow and a heal cut each fix a stack\'s scale: one a row');
@@ -422,6 +445,8 @@ export function validateStatus(row) {
   if (row.each !== undefined && !(row.each === true && row.once === true)) out.push(at + 'each is true on a once status, or absent');
   if (row.deepens !== undefined && !(row.deepens === true && row.tick && !row.heals && !row.ground && row.maxStacks > 1)) out.push(at + 'deepens is true on a status that ticks its holder in stacks, or absent');
   if (row.gathers !== undefined && !(row.gathers === true && row.castPm && row.maxStacks > 1)) out.push(at + 'gathers is true on a raised next cast in stacks, or absent');
+  if (row.keepPm !== undefined && (!Number.isInteger(row.keepPm) || row.keepPm < 1 || row.keepPm > 999)) out.push(at + 'keepPm must be an integer 1..999 (a shell never takes a whole blow)');
+  if (row.counter !== undefined && !(typeof row.counter === 'string' && ID.test(row.counter))) out.push(at + 'counter is an ability id');
   /* COUNTS AS ANOTHER STATUS where a Trait asks for that one (trait-rules.js statusOn): one step, never itself */
   if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');
   /* A NEXT CAST RAISED (castPm, kindled): a whole permille and the moves whose cast spends it */

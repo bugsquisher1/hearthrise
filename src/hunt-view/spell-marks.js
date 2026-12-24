@@ -25,10 +25,12 @@ export const MARK_TIMING = Object.freeze({ steps: 8, graceMs: 1000 });
 
 export function createSpellMarks() {
   const live = new Map();   // caster unit -> { tiles, group, start, lands } (client ms)
+  const hid = new Map();    // caster unit -> [from, to] (client ms): an attack that hides it (src/data/foe-attacks.js `hides`)
   let gridOf = null, grid = null;
   return {
     /** A `spell` event, played at client instant `start` on hunt `huntId`'s ground. Answers whether it marks anything. */
     open(ev, start, huntId) {
+      if (ev.hide === true && Number.isInteger(ev.u) && Number.isFinite(start)) hid.set(ev.u, [start, start + ev.ms]);
       if (gridOf !== huntId) { gridOf = huntId; const g = huntId ? huntGroundOf(huntId) : null; grid = g ? g.grid : null; }
       const m = markOfEvent(ev, grid);
       if (!m || !Number.isInteger(m.caster) || !Number.isFinite(start) || !(m.landsAtMs > m.fromMs)) return false;
@@ -36,9 +38,11 @@ export function createSpellMarks() {
       return true;
     },
     /** The caster's spell is over (spell_end) or the caster is (kill). */
-    close(caster) { return live.delete(caster); },
+    close(caster) { hid.delete(caster); return live.delete(caster); },
+    /** Is `caster` hiding at client instant `now`: nothing hits it, and the scene draws it faintly. */
+    hiding(caster, now) { const h = hid.get(caster); return !!h && now >= h[0] && now < h[1]; },
     /** A restart of the live view found these units alive: a mark whose caster is not among them is gone. */
-    keep(alive) { for (const u of live.keys()) if (!alive.has(u)) live.delete(u); },
+    keep(alive) { for (const m of [live, hid]) for (const u of m.keys()) if (!alive.has(u)) m.delete(u); },
     /**
      * The marks to draw at client instant `now`: { kind: 'ground', tiles, fill, alpha } for a marked spell, and
      * { kind: 'group', x, y, fill, alpha } on every hero in `o.heroes` ({ x, y } in tiles) for a group one.

@@ -42,15 +42,20 @@ import { SHAPE_KINDS, shapeProblem } from './shape-kinds.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { WORLD_BOSS_SPELLS } from './world-boss.js';
+import { FOE_ATTACK_SPELLS, FOE_ATTACKS } from './foe-attacks.js';
 
 /* The shapes a monster may cast (a 'square' is an aimed footprint, a hero's); every one but 'group' and 'mend' is MARKED. A 'mend'
-   is no shapes.js shape: it lands on one packmate, never on ground. */
-export const SPELL_SHAPES = Object.freeze(['group', 'ring', 'blast', 'cone', 'line', 'mend']);
+   is no shapes.js shape: it lands on one packmate, never on ground; nor are an attack's 'strike' (one hero) and 'self' (its caster), the two
+   shapes only an attack with a Counter has (src/data/foe-attacks.js). */
+export const SPELL_SHAPES = Object.freeze(['group', 'ring', 'blast', 'cone', 'line', 'mend', 'strike', 'self']);
 /** Is `row` a mend (it heals a packmate and strikes nobody)? Every reader that prices a monster's blows (pull-cycle.js
     biggestBlowOn) passes over one. */
 export const mends = (row) => !!row && row.shape === 'mend';
+/** Is `row` an attack with a Counter: the one ability that stops it (src/data/foe-attacks.js)? */
+export const hasCounter = (row) => !!row && typeof row.counter === 'string';
+const UNPLACED = Object.freeze(['mend', 'strike', 'self']);
 /** Is `row` a marked spell (its tiles filled before it lands, stepped off by a free ranged hero)? */
-export const marked = (row) => !!row && row.shape !== 'group' && !mends(row);
+export const marked = (row) => !!row && row.shape !== 'group' && !UNPLACED.includes(row.shape);
 
 /* THE FAIR WARNING (the design's rule: a free hero can always step off a mark): the least windup is baseMs for a
    radius-1 mark (from its middle a hero walks 2 tiles off, 0.63 s at 3.2 tiles a second) and perRadiusMs more for each
@@ -88,6 +93,10 @@ export const SPELL_BOUNDS = Object.freeze({
   cdMs: Object.freeze([2000, 120000]),
   hitPm: Object.freeze([100, 4000]),
 });
+/* ...AND AN ATTACK WITH A COUNTER'S (src/data/foe-attacks.js): it may hit harder, and hide for longer, because one ability stops it. */
+export const ATTACK_BOUNDS = Object.freeze({ ...SPELL_BOUNDS, windupMs: Object.freeze([FAIR_WARNING.baseMs, 8000]), hitPm: Object.freeze([100, 12000]) });
+/** The bounds row `row` is held to. */
+export const boundsOf = (row) => (hasCounter(row) ? ATTACK_BOUNDS : SPELL_BOUNDS);
 
 /** THE FAIR WARNING (a wiki formula): the least windup a spell row may have, with r its radius (1 for a cone, a line or
     a group spell):  minWindup = FAIR_WARNING.baseMs + FAIR_WARNING.perRadiusMs x (r - 1). */
@@ -145,6 +154,8 @@ export const MONSTER_SPELLS = {
 /* GROUND PACKS (lane/b-pack-fields): a pack's own spell rows (its `spells`) join this table, a copy each, as its monsters join
    MONSTERS. An id already taken is refused: a pack adds. Still the one table every reader and validate see. */
 Object.assign(MONSTER_SPELLS, foldRows('spell', MONSTER_SPELLS, GROUND_PACKS, (p) => Object.fromEntries(Object.entries(p.spells || {}).map(([k, v]) => [k, { ...v }]))));
+/* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js), the same: their rows are that file's, their caster the monster it lists. */
+for (const [k, v] of Object.entries(FOE_ATTACK_SPELLS)) MONSTER_SPELLS[k] = { ...v };
 /* THE WORLD BOSS'S (src/data/world-boss.js), the same. */
 for (const [k, v] of Object.entries(WORLD_BOSS_SPELLS)) MONSTER_SPELLS[k] = { ...v };
 
@@ -175,7 +186,7 @@ export const SPELL_SWITCH = { live: true };
 /** The spell ids monster row `m` casts NOW: its list while the switch is on, none while it is off. The engine's one read. */
 export const castsOf = (m) => (SPELL_SWITCH.live === true ? spellsOf(m).concat(derivedSpellsOf(m)) : []);
 
-/** The shape spec a row casts ({ shape, r }, { shape, len } or { shape } for a group spell). */
+/** The shape spec a row casts ({ shape, r }, { shape, len } or { shape } for one that reads neither). */
 export const specOf = (row) => {
   const p = SHAPE_KINDS[row.shape] && SHAPE_KINDS[row.shape].param;
   return p ? { shape: row.shape, [p]: row[p] } : { shape: row.shape };
@@ -196,13 +207,18 @@ export function validateSpell(row, id) {
     /* A mend lands on one packmate: no tiles, so no r or len, and it heals, so no element. */
     for (const p of ['r', 'len']) if (row[p] !== undefined) out.push(at + 'mend reads no ' + p);
     if (row.element !== null) out.push(at + 'a mend has no element (null), got ' + row.element);
+  } else if (UNPLACED.includes(row.shape)) {
+    for (const p of ['r', 'len']) if (row[p] !== undefined) out.push(at + row.shape + ' reads no ' + p);
+    if (!hasCounter(row)) out.push(at + row.shape + ' is an attack\'s shape: it needs a counter');
   } else {
     const bad = shapeProblem(specOf(row));
     if (bad) out.push(at + bad);
     /* The parameter its shape does not read is a typo, never ignored (`n` is the row's name: a monster casts no square). */
     for (const p of ['r', 'len']) if (p !== SHAPE_KINDS[row.shape].param && row[p] !== undefined) out.push(at + row.shape + ' reads no ' + p);
   }
-  for (const [k, [lo, hi]] of Object.entries(SPELL_BOUNDS)) {
+  for (const [k, [lo, hi]] of Object.entries(boundsOf(row))) {
+    /* (an attack that only lays a status lands no hit of its own) */
+    if (k === 'hitPm' && row.lays !== undefined && row.hitPm === undefined) continue;
     if (!Number.isInteger(row[k]) || row[k] < lo || row[k] > hi) out.push(at + k + ' must be an integer ' + lo + '..' + hi + ', got ' + row[k]);
   }
   for (const k of ['windupMs', 'cdMs']) if (Number.isInteger(row[k]) && row[k] % HUNT_TUNING.stepMs) out.push(at + k + ' is not a whole number of ' + HUNT_TUNING.stepMs + ' ms sub-steps');
@@ -227,6 +243,7 @@ export function validate(monsters) {
     }
     for (const s of list) { if (!own(s)) out.push('monster ' + id + ' names spell ' + s + ', which no row holds'); else cast.add(s); }
   }
+  for (const list of Object.values(FOE_ATTACKS)) for (const a of list) cast.add(a.id);
   /* A row no monster casts is content nothing plays (every row has a use). */
   for (const key of Object.keys(MONSTER_SPELLS)) if (!cast.has(key)) out.push('spell ' + key + ' is cast by no monster');
   return out;

@@ -33,6 +33,33 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
+### 2026-12-23 Attacks with a Counter: the Rat King and the Sewer (owner, "Yes, start with the Sewer"): BUILT, `2080` to `2082` STAGED, played on local-world
+
+**How it plays.** The Rat King now has three attacks of his own, and each of the Sewer's five regular monsters has one. An attack is named over the monster as it winds up. One weapon type's ability is its Counter: cast in time it says "Countered", any other interrupt says "No Effect", and an attack left alone lands at full strength. Hunts play themselves, so a Counter is an action bar slot with a condition ("an enemy is hiding"), and it works the same with the browser closed. The Bestiary keeps the Counter to itself until it is learned.
+
+**The rule** (`src/data/foe-attacks.js`, `src/core/hunt/foe-attacks.js`).
+
+| Creature | Attack | What it does | Counter | Learned by |
+|---|---|---|---|---|
+| Rat King | Drain Ambush | hides, then bites from behind | Hunter's Mark (Bow) | a win on Careful |
+| Rat King | Sewer Fever | poisons the whole party | Clear Spring (Staff) | a win on Steady |
+| Rat King | Tail Lash | heavy damage in front | Stand Fast (Sword and Shield) | a win on Bold |
+| Culvert Bat | Roost | hides, then bites from behind | Hunter's Mark | 1,000 kills |
+| Drain Rat | Feed | restores Health | Rend (Axes) | 1,000 kills |
+| Sump Slime | Thick Skin | reduces damage taken | Crack Plate (Hammer) | 1,000 kills |
+| Sewer Kobold | Hook Swing | heavy damage to one hero | Stand Fast | 1,000 kills |
+| Cistern Spider | Venom | poisons the whole party | Clear Spring | 200 kills |
+
+One regular monster in a fight uses its trick at a time, 12 s apart (eight at once halved XP even with every Counter). Learning is the account's, from the hero with the most; it adds no damage. Careful and Steady keep their no-death rule. No monster Health moved.
+
+**Three rules added on 2026-12-23.** (1) *A Counter is always ready for the attack it stops*: on a slot whose condition found that attack, its cooldown is not waited on; its mana is paid and its cooldown starts again (`foe-attacks.js` `answers`). A slot with no condition waits as ever, so the starting bars still leave the puzzle. Why: saving Siege Bolt and Crack Plate for Chief Coppercap cost their own damage, 8% less XP than never answering; ready for him, 8% more, level with a hunt that has no attacks (lab, Level 40, 4 seeds). (2) *The conditions about an enemy aim, they don't hold a slot back* (`aims` in condition-metrics.js): "it is ready, first on an enemy healing itself". Why: held back, Rend or Crack Plate saved for its attack lost its own damage, 8 to 13% less XP than never answering; aimed, 3 to 5% more (10 seeds a cell). (3) *Careful: attacks with a Counter deal a quarter of their damage* (`RISKS.careful.attackPm` 250). Why: Careful goes deeper only while every hero stays over 65% Health, and one unanswered attack ended that. At half, three parties still lost 11% on average there, at a quarter 7%; the rest is the time an attack takes. Tricks half as often on Careful changed nothing.
+
+**Measured on the finished weapon abilities** (7dde8886b9, with v0.3.39's party order; Sewer, Level 8, 1.5 h hunts, XP an hour against no attacks): Steady 5 to 6% less on untouched starting bars (6 seeds a party) and level to 5% less with the Counters each party holds; Careful 2 to 10% less, 7% on average (8 to 14 seeds). Chief Coppercap at 40 and Captain Hask at 63 (4 seeds, lab rows): 5 and 8% less on Steady, level with their Counters set, 1 to 3% less on Bold. No death on Careful or Steady. Roost is 3 s, 1.5 blows, every 20 s (it was 4 s, 2.5, 16 s and cost half of the loss alone).
+
+**For the next bosses.** Siege Bolt and Parry need a condition that aims at the monster using the attack, and doesn't hold the slot back, as `enemy_hiding`, `enemy_in_shell` and `enemy_healing` do: on "my target is winding up" Siege Bolt stopped 1 of Coppercap's charges in 5.
+
+**Next.** The owner plays it; then Rook the Poacher, Chief Coppercap, Captain Hask and Smolder. Final numbers after the Talent rework.
+
 ### 2026-12-11 Gold is worth earning: the goal line walks the bands (game-designer, lane/gold-economy, on 82969ec084): RULED and BUILT (client only, no price moved, no migration)
 
 **How it plays.** The Shop's "For your gold" opens with two rows. **Next buy** is what the purse should buy now. **Saving for** is the next thing it cannot buy yet, with "Need N more". At Level 7 with 21,590 it reads "Next buy: Iron Warhammer (21,000 gp, Level 10)" and "Saving for: House (26,000 gp)". On day two with 341,000 it no longer says a 4,000 gp bag rung or a 13,000 Garden: it names the Root Cellar (80,000), and once the deed, the dummy and the rooms are all in reach it saves for the hero's Weapon glow. By week two, with a full House, it saves for the hero's Ember Glow and the hall's next work. A Key Ring is named the day a key lands in the bag.

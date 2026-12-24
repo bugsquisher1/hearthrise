@@ -574,7 +574,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
    led back to the edge that killed the first; under Bold's own thresholds a three without its front re-climbed and died, a wipe in 2 to 5
    of 8 days) */
 export const RISKS = Object.freeze({
-  careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
+  careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful', attackPm: 250 }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
   bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),
 });
@@ -594,6 +594,10 @@ export const RISKS = Object.freeze({
    the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
    Bold's `foeBlowPm` 1150 (monsters hit 15% harder at the same health and pay) is gone (owner 2026-12-23: Bold pays the same as Steady or more): Bold's price
    is the deeper fight and its deaths, not a tax that put it under Steady at every Depth. */
+/* Careful's `attackPm` 250 (2026-12-23): an attack with a Counter (src/data/foe-attacks.js) deals that share of its damage there, its hit and each
+   tick, read as it lands (core/hunt/monster-spells.js). Careful goes deeper only while every hero stays over 65%, so one attack left alone ended
+   the climb. MEASURED (the Sewer, Level 8, three parties on their starting bars, 8 to 14 seeds x 1.5 h, XP an hour against no attacks): 3 to 19%
+   less at 500, 2 to 10% at 250 (7% on average, Steady's is 5 to 6%). Tricks half as often there changed nothing. */
 
 /* THE HOLDER'S LINE (docs/design/redesign/23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while
    others fall back at 25%"): the hero holding the Challenge (the lap's holding tank, src/core/hunt/targeting.js holderTank) reads every

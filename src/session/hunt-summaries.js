@@ -116,7 +116,8 @@ function depthOf(v) {
     /* THE LEDGER (19-power-ledger L7, hunt-report.js ledgerFacts): healing by source, damage taken by seat, supplies an hour by depth */
     heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),
     took: pairs(v.took, (p) => (Array.isArray(p) && typeof p[0] === 'string' && nat(p[1]) !== null && p[1] <= 9 && pm(p[2]) ? [p[0].slice(0, 40), p[1], p[2]] : null), 10),
-    sup: pairs(v.sup, (p) => (Array.isArray(p) && depthNo(p[0], v.of) !== null && nat(p[1]) !== null ? [p[0], p[1]] : null), 4) };
+    sup: pairs(v.sup, (p) => (Array.isArray(p) && depthNo(p[0], v.of) !== null && nat(p[1]) !== null ? [p[0], p[1]] : null), 4),
+    ...(Array.isArray(v.attacks) ? { attacks: pairs(v.attacks, (p) => (Array.isArray(p) && id(p[0]) && nat(p[1]) !== null && nat(p[2]) !== null ? [p[0], p[1], p[2]] : null), 16) } : {}) };
 }
 const pm = (n) => nat(n) !== null && n <= 1000;
 

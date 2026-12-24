@@ -224,14 +224,15 @@ function inPatch(unit, m, st, r) {
 
 /* A HEAL TICK of `n` on `unit` from stack `st`: through the one heal door (heal-rules.js healIn: its cut, and the healing it receives),
    never past its max; a `status_tick` always, a `heal` naming the status when any landed, and its healer: none (u null) once the source
-   has left the world, as landHit names no dealer (a dead healer's Mending froze its party's settle, live 2026-12-08) */
+   has left the world, as landHit names no dealer (a dead healer's Mending froze its party's settle, live 2026-12-08). A MONSTER healed by its
+   own attack (foe-attacks.js healPm) names it as a mend does, by its `spell`: no hero's work, so no hero's count reads it (tally.js) */
 function healTick(inst, sc, unit, st, n, traits) {
   const got = Math.max(0, Math.min(healIn(inst, unit, n), Math.floor(Number(unit.maxHp) || 0) - Math.floor(Number(unit.hp) || 0)));
   sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: got, heals: true }));
   if (got > 0) {
     unit.hp = Math.floor(Number(unit.hp) || 0) + got;
     const u = st.src === null ? unit.id : inst.world.units.some((x) => x.id === st.src) ? st.src : null;
-    sc.emit(makeEvent('heal', sc.atMs, { u, t: unit.id, amount: got, ability: st.s, ...traitsField(traits) }));
+    sc.emit(makeEvent('heal', sc.atMs, { u, t: unit.id, amount: got, ...(isHero(unit) ? { ability: st.s } : { spell: st.s }), ...traitsField(traits) }));
   }
 }
 

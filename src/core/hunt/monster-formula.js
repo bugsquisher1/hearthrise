@@ -37,6 +37,7 @@ import { HUNT_GROUNDS, WORLD_BOSS_GROUNDS, monstersOn } from '../../data/hunt-gr
 import { aimFor, evasionFor } from '../../data/to-hit.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { spellsOf, spellRow, mends, SPELL_ROLL, SPELL_BOUNDS } from '../../data/monster-spells.js';
+import { attacksOf } from '../../data/foe-attacks.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { powStep, formulaBasePull, formulaStepOf, REF_HEROES } from './danger.js';
 
@@ -123,10 +124,11 @@ export function roleStats(roleId, g, kind = 'pull', own = {}) {
 
 /**
  * THE DERIVED ROW for monster row `row` on ground `groundId` (null when the switch is off or the row names no role): the row at step 0 of
- * the ground, so the dial's growth puts it at roleStats at the reference step. Content stays the row's.
+ * the ground, so the dial's growth puts it at roleStats at the reference step. Content stays the row's. `kindId` its MONSTERS id: the attacks
+ * with a Counter that creature has (src/data/foe-attacks.js) join its spells, as they are written.
  */
-export function formulaRow(row, groundId) {
-  return derivedRow(row, groundId);
+export function formulaRow(row, groundId, kindId) {
+  return derivedRow(row, groundId, kindId);
 }
 
 /**
@@ -142,7 +144,7 @@ export function formulaAt(roleId, level, tier, kind = 'pull') {
     armorPm: s.armorPm, spells: s.spells };
 }
 
-function derivedRow(row, groundId) {
+function derivedRow(row, groundId, kindId) {
   const g = formulaGround(groundId);
   if (!g || !row || typeof row.role !== 'string' || !own(MONSTER_ROLES, row.role)) return null;
   const kind = row.boss === true ? 'boss' : 'pull';
@@ -158,10 +160,14 @@ function derivedRow(row, groundId) {
   const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm / 1000)), atk: r3((s.maxHit / m / scaleOf(row)) * (bossBlowPm / 1000)), level: L,
     aim: Math.max(1, Math.round(aimFor(F.REF.hit, L))), evasion: Math.max(1, Math.round(evasionFor(F.REF.heroHit, L, 1))),
     def: Math.max(0, Math.round(F.REF.defPerLevel * L)), armorPm: s.armorPm, formula: 'role' };
-  const ids = Object.keys(s.spells);
+  /* ITS ATTACKS WITH A COUNTER (src/data/foe-attacks.js), their numbers as written: a share of the blow derived here. A crushing blow
+     (`bracePm`) stands in for the role's own wind-up, so one monster never winds up two heavy blows */
+  const attacks = attacksOf(kindId).map((a) => [a.id, spellRow(a.id)]);
+  const spells = Object.fromEntries(Object.entries(s.spells).filter(([, r]) => mends(r) || !attacks.some(([, o]) => o.bracePm > 0)).concat(attacks));
+  const ids = Object.keys(spells);
   /* an event room's boss keeps his other spells as written, a share of the blow derived here */
   if (g.onePull) for (const [id] of mine) if (!ids.includes(id)) ids.push(id);
-  if (ids.length) { out.spells = ids; out.spellRows = s.spells; } else delete out.spells;
+  if (ids.length) { out.spells = ids; out.spellRows = Object.freeze(spells); } else delete out.spells;
   return Object.freeze(out);
 }
 
@@ -186,7 +192,7 @@ export function formulaTable(groundId, base) {
   const ground = own(HUNT_GROUNDS, groundId) ? HUNT_GROUNDS[groundId] : own(WORLD_BOSS_GROUNDS, groundId) ? WORLD_BOSS_GROUNDS[groundId] : null;
   if (!ground) return null;
   const table = Object.assign({}, base);
-  for (const id of monstersOn(ground)) { const r = formulaRow(base[id], groundId); if (r) table[id] = r; }
+  for (const id of monstersOn(ground)) { const r = formulaRow(base[id], groundId, id); if (r) table[id] = r; }
   if (TABLES.size < 64) TABLES.set(groundId, { base, table });
   return table;
 }

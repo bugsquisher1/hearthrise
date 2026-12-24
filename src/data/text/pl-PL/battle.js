@@ -25,6 +25,8 @@ export const BATTLE = {
   dies: '{b} ginie.',
   defeats: '{a} pokonuje: {b}.',
   boss_falls: '{name} pada!',
+  countered: 'Skontrowano',
+  no_effect: 'Brak efektu',
   dropped: '{b} upuszcza {x}.',
   task_done_collect_from_tamsin_in_town: 'Zlecenie wykonane: {x}. Odbierz zapłatę u Tamsin w mieście.',
   the_killing_blow: 'Śmiertelny cios',

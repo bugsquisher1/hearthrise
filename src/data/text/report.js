@@ -80,6 +80,7 @@ export const REPORT_TEXT = Object.freeze({
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Seat {n}',
   ledger_sup: 'Supplies bought per hour at Depth {depth}: {gold}',
+  ledger_attack: '{attack}: Landed {landed}, Countered {countered}',
 
   /* THE RULES BLOCK */
   rules_head: 'Ability Usage',

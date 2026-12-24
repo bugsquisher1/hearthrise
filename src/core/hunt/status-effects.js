@@ -94,6 +94,14 @@ export const wasPulled = (u) => Array.isArray(u.statuses) && u.statuses.some((st
 
 /** Is monster `u`'s every resistance gone now (statuses.js `bares`: Unwrite)? */
 export const isBare = (u) => Array.isArray(u.statuses) && u.statuses.some((st) => { const r = rowOfStack(st); return !!r && r.bares === true && st.left > 0; });
+
+/** The permille of a blow unit `u` still takes under its hard shells (statuses.js keepPm: the smallest live one), 1000 with none. */
+export function keptPmOf(u) {
+  const list = u && Array.isArray(u.statuses) ? u.statuses : NO_STACKS;
+  let pm = 1000;
+  for (const st of list) { const row = rowOfStack(st); if (row && row.keepPm < pm && st.left > 0) pm = row.keepPm; }
+  return pm;
+}
 /* one standing effect into the keys map (effectPm): its slot as a row of its key, the larger by size kept */
 function foldStanding(keys, e) {
   if (!e || !Number.isInteger(e.v) || e.v === 0 || !own(STATUS_KEYS, e.key)) return keys;

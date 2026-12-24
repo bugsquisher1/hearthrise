@@ -96,7 +96,7 @@ const STACKING = Object.freeze(Object.values(/** @type {Record<string, any>} */ 
 const STACKS = Object.freeze(Object.fromEntries(STACKING.map((s) => [s.id, s.name + ' stacks'])));
 const STACK_MAX = STACKING.reduce((n, s) => Math.max(n, s.maxStacks), 1);
 /** @typedef {{ id: string, say: string, tip?: string, unit?: string | readonly string[], subjectAfter?: boolean, value: string, ops: readonly string[],
-    range?: readonly number[], subject?: Readonly<Record<string, string>>, slotOnly?: boolean }} Metric */
+    range?: readonly number[], subject?: Readonly<Record<string, string>>, slotOnly?: boolean, aims?: boolean }} Metric */
 /** @type {readonly Metric[]} */
 export const METRICS = Object.freeze([
   Object.freeze({ id: 'self_hp_pct', say: 'your HP', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
@@ -134,6 +134,14 @@ export const METRICS = Object.freeze([
   /* THE WIND-UP ANSWERS' TEST (docs/design/redesign/23-spell-audit.md section 7, wave 3: Stagger and Parry start on it): the hero's own
      target is winding up a spell or a heavy blow now (monster-spells.js `cast`, persisted with the world), the moment either answers */
   Object.freeze({ id: 'target_winding_up', say: 'your target is winding up', tip: 'Target is winding up', value: 'bool', ops: Object.freeze(['eq']) }),
+  /* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js, owner 2026-12-23): what an attack looks like while its Counter still works. The
+     three about an enemy AIM (`aims`): the slot goes to that enemy first, whoever the hero is fighting (conditions.js foeWhere), and is
+     never held back while there is none. MEASURED (Sewer, Level 8): held back, a saved Rend or Crack Plate cost its own damage, 8 to 13%
+     less XP than never answering, so working the attack out was punished; aimed, 5% more. A stop rule has nothing to aim */
+  Object.freeze({ id: 'enemy_hiding', say: 'it is ready, first on a hiding enemy', tip: 'First on a hiding enemy', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true }),
+  Object.freeze({ id: 'enemy_in_shell', say: 'it is ready, first on an enemy with a hardened shell', tip: 'First on an enemy with a hardened shell', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true }),
+  Object.freeze({ id: 'enemy_healing', say: 'it is ready, first on an enemy healing itself', tip: 'First on an enemy healing itself', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true }),
+  Object.freeze({ id: 'party_poisoned', say: 'the party is poisoned', tip: 'Party poisoned', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the stacks of one stacking status on the hero's own target: "your target has at least 3 Bleed stacks" */
   Object.freeze({ id: 'target_stacks', say: 'your target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
     range: Object.freeze([0, STACK_MAX]), subject: STACKS }),

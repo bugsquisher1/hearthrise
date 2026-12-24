@@ -32,6 +32,7 @@ import { fightOf, fightersOn, rowsOn, damageTypesOn, dropMods, signaturesOn } fr
 import { DEPTHS } from '../data/danger.js';
 import { depthOf } from '../core/drop-rate.js';
 import { castsOf } from '../data/monster-spells.js';
+import { isAttack } from '../data/foe-attacks.js';
 import { onScale } from '../session/danger-sections.js';
 import { shownBand } from './hunt-list.js';
 import { ELEMENTS } from '../data/elements.js';
@@ -106,7 +107,7 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
     hp: fight.hp,
     maxHit: fight.maxHit,
     swingMs: COMBAT_BALANCE.tickMs,
-    casts: castsOf(fightersOn(g)[id] || row).map((s) => nameOf(s) || s),
+    casts: castsOf(fightersOn(g)[id] || row).filter((s) => !isAttack(s)).map((s) => nameOf(s) || s),
     deals: damageTypesOn(g, [id]),
     weak: weak.matched ? { weapon: row.weaponWeak, damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct: pctOf(weak.accuracyMult) } : null,
     resists: (row.weaponResist || []).map((weapon) => ({ weapon, damagePct: -pctOf(WEAKNESS_BONUS.resist) })),

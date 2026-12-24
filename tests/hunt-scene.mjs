@@ -133,6 +133,7 @@ async function load(base) {
     S: await u('src/hunt-view/scene.js'),
     H: await u('src/hunt-view/clip-hook.js'),
     F: await u('src/hunt-view/float-prefs.js'),
+    SH: await u('src/hunt-view/shells.js'),
     X: await u('src/data/hunt-vfx.js'),
     R: await u('src/data/hunt-roles.js'),
     O: await u('src/data/hunt-outfits.js'),
@@ -1067,6 +1068,39 @@ async function rules(M) {
     ok('SC-16', v.at(at(S0 + 4100)).marks.length === 0, 'the group strike\'s spell_end clears every hero\'s mark');
   }
 
+  { // SC-16b: AN ATTACK WITH A COUNTER (src/data/foe-attacks.js): the rat hides (drawn faintly from its start to its end, then whole), its
+    // attack is named over it, and what met it says Countered or No Effect.
+    const clock = { t: C0 }, e = envelope(7, S0);
+    e.hunt_events.push({ id: 'k:h1', type: 'spell', atMs: S0 + 200, u: 103, t: 1, spell: 'drain_ambush', shape: 'strike', x: 15, y: 7, dx: 0, dy: 0, r: 0, len: 0, ms: 4000, hide: true },
+      { id: 'k:h2', type: 'counter', atMs: S0 + 1000, u: 1, t: 103, spell: 'drain_ambush', ability: 'stagger', ok: false },
+      { id: 'k:h3', type: 'counter', atMs: S0 + 1800, u: 2, t: 103, spell: 'drain_ambush', ability: 'hunters_mark', ok: true },
+      { id: 'k:h4', type: 'spell_end', atMs: S0 + 1800, u: 103, spell: 'drain_ambush', why: 'countered' });
+    const cs = session(M, clock, [e]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const [before, named, no, hidden, yes] = [100, 300, 1100, 1700, 1900].map((ms) => { const f = v.at(at(S0 + ms)); return { a: (unitOf(f, 103) || {}).alpha, said: f.floats.map((x) => x.text) }; });
+    ok('SC-16', before.a === 1 && named.a > 0 && named.a < 0.5 && hidden.a === named.a && yes.a === 1, 'a hiding monster is drawn faintly while it hides, no longer: ' + JSON.stringify([before.a, named.a, hidden.a, yes.a]));
+    ok('SC-16', named.said.includes('Drain Ambush') && no.said.includes('No Effect') && !no.said.includes('Countered') && yes.said.includes('Countered'),
+      'an attack and what met it are said over its monster: ' + JSON.stringify([named.said, no.said, yes.said]));
+  }
+
+  { // SC-16c: A HARD SHELL SHOWS (src/hunt-view/shells.js): the bubble stands on the monster from its Thick Skin to the break, on it alone,
+    // and a shell whose end never arrives stops by its own length.
+    const clock = { t: C0 }, e = envelope(7, S0);
+    e.hunt_events.push({ id: 'k:sh1', type: 'status_on', atMs: S0 + 300, t: 103, u: 103, status: 'thick_skin', stacks: 1 }, { id: 'k:sh2', type: 'status_on', atMs: S0 + 300, t: 101, u: 1, status: 'bleed', stacks: 1 },
+      { id: 'k:sh3', type: 'status_off', atMs: S0 + 1500, t: 103, status: 'thick_skin' });
+    const cs = session(M, clock, [e]);
+    await cs.load();
+    const v = viewer(M, cs), bubbles = (ms) => { const f = v.at(at(S0 + ms)), foe = unitOf(f, 103); return f.fx.filter((x) => x.id === 'fx_arcane_barrier').map((x) => !!foe && x.x === foe.x && x.y === foe.y); };
+    const got = [100, 600, 1400, 1600].map(bubbles);
+    ok('SC-16', JSON.stringify(got) === '[[],[true],[true],[]]', 'the shell bubble stands on the hardened monster alone, from its start to its break: ' + JSON.stringify(got));
+    const lone = new Map();
+    M.SH.shellSeen(lone, { type: 'status_on', t: 5, status: 'thick_skin' }, 1000);
+    const shows = (now) => M.SH.shellsAt(lone, [{ unit: 5, id: 'x', x: 1, y: 1 }], now, () => 1).length;
+    ok('SC-16', shows(6900) === 1 && shows(7100) === 0 && M.SH.shellsAt(lone, [{ unit: 5, id: 'x', x: 1, y: 1, under: true }], 2000, () => 1).length === 0,
+      'a shell with no end seen stops by its own length, and a corpse wears none');
+  }
+
   { // SC-30: COMBAT FEEDBACK (lane/hunt-atmosphere 12-06). The boss (103) targets the viewed tank (1), then the ranger (2): its aim
     // names the engine's hero; a blow taking a quarter of the rat's max HP prints heavy, a light one does not; a landed blow throws chips
     const clock = { t: C0 };
@@ -1439,7 +1473,11 @@ const MUTANTS = [
   ['a monster wears the hero\'s spark (SC-14)', 'src/hunt-view/scene.js', 'isHero(ev.t) ? GLANCE_FX.hero : GLANCE_FX.monster', 'GLANCE_FX.hero'],
   ['a barrier floats a 0 (SC-14)', 'src/hunt-view/scene.js', 'if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(', 'num('],
   ['the spark names art the atlas lacks (SC-5)', 'src/data/hunt-vfx.js', "hero: 'fx_glance_spark'", "hero: 'fx_glance_sparks'"],
-  ['a spell draws no mark (SC-16)', 'src/hunt-view/scene.js', "      case 'spell': marks.open(ev, start, read.huntId); break;\n", ''],
+  ['a spell draws no mark (SC-16)', 'src/hunt-view/scene.js', "      case 'spell': marks.open(ev, start, read.huntId); if", "      case 'spell': if"],
+  ['a hard shell shows nothing (SC-16)', 'src/hunt-view/scene.js', "shields.concat(shellsAt(shells, units, now, alphaOf))", 'shields'],
+  ['a broken shell stays on the monster (SC-16)', 'src/hunt-view/shells.js', "  if (held) shells.set(ev.t, [held[0], Math.min(held[1], start)]);\n", ''],
+  ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
+  ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
   ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); break;\n", ''],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
   ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],

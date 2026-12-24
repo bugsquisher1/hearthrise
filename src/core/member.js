@@ -22,6 +22,7 @@ import { charLevelFromXp, levelsOf, levelOf, skillXpForLevel } from './xp.js';
 import { vitalsOf, wearsArmour, holdsShield } from './vitals.js';
 import { newHuntSession, takeLine } from './action-rules.js';
 import { makeGoalCounter, makeBestiaryCounter, makeCollectionCounter } from './goals.js';
+import { makeWinCounter } from './attack-lore.js';
 import { MONSTERS } from '../data/monsters.js';
 import { honeOf, honeWornAt, ammoPerShot, ammoStrength } from './ammo.js';
 import { shotArmOf } from '../data/hunt-roles.js';
@@ -242,6 +243,7 @@ export function memberSide(mi, ctx) {
   const bonus = bonusFor(mi.perks, liveBuffHost(() => state.buffs));
   const goals = makeGoalCounter();
   const bestiary = makeBestiaryCounter();
+  const bossWins = makeWinCounter();
   const collection = makeCollectionCounter();
   const itemDelta = Object.create(null);
   const events = [];
@@ -341,6 +343,7 @@ export function memberSide(mi, ctx) {
     updateQuest(type, amt, meta) {
       goals.quest(type, amt == null ? 1 : amt);
       bestiary.record(type, amt == null ? 1 : amt, meta);
+      bossWins.record(type, amt == null ? 1 : amt, meta);
     },
   };
   const h = mi.hero || {};
@@ -398,7 +401,7 @@ export function memberSide(mi, ctx) {
     return playerCombatRolls(m || NEUTRAL_FOE, Object.assign({ eq: l.eq, equipment: l.equipment, items, skills: state.skills, bonus, setBonus: l.setBonus, profile: l.profile }, share));
   };
   return {
-    mi, hs, state, fx, eq, skills0, levelXp0, levelGained: () => levelGained, xpFrac0, catalogue: items, goals, bestiary, collection, itemDelta, events, xpGained, finds,
+    mi, hs, state, fx, eq, skills0, levelXp0, levelGained: () => levelGained, xpFrac0, catalogue: items, goals, bestiary, bossWins, collection, itemDelta, events, xpGained, finds,
     member: {
       key: mi.key, seat: mi.seat, unitId: Number.isInteger(mi.unitId) ? mi.unitId : null, hs, state, fx,
       /* WHAT IT WEARS (the server's equipment): the Trait roller draws a found piece's base of the kind worn in its slot (trait-roll.js) */

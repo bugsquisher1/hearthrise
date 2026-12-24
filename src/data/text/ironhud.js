@@ -239,6 +239,9 @@ export const IRONHUD_TEXT = Object.freeze({
   coach_food_order_both: 'Open Supplies, set {item} to {pct}% health, then move it below {own}.',
   coach_juice: 'Open Supplies and add {item}.',
   /* the effects on the viewed hero, beside the Level (widgets/iron-effects.js) */
+  fx_switch: 'Status Effects',
+  fx_on: 'On',
+  fx_off: 'Off',
   fx_good: 'Positive Effect',
   fx_bad: 'Negative Effect',
   fx_all_good: 'Positive Effects',

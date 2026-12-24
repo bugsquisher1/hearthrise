@@ -7,6 +7,7 @@
 //                         state  'on' (at work, its time or its shield left), 'wait' (a Signature on its cooldown), 'ready' (one that can work now)
 //   tellEffect(x, n)      what an effect does, in the player's words, off its own row
 //   effectsHtml · patchEffects(el, ctx, hero) · effectTip(el, hit)
+//   flipEffects(cs)       the switch beside the Level, in every hunt (owner 2026-12-23: "a very obvious toggle switch"): the same pick as Settings'
 // A worn Signature with a cooldown keeps its place next to the Level whether it works or waits, so nothing moves as it triggers. Five a side, then a
 // count. Display only: every span is the live prediction's, read at the instant on screen (src/hunt-view/effect-ledger.js).
 // ════════════════════════════════════════════════════════════════════════
@@ -103,7 +104,11 @@ export function effectTipHtml(c, names, unit) {
 /* the cells past the fifth, by name */
 const moreTipHtml = (list, side) => IK.tip({ name: t(side === 'bad' ? 'ironhud.fx_all_bad' : 'ironhud.fx_all_good') }, list.map((c) => IK.row(nameOf(c.x), c.n === null ? t('ironhud.st_ready') : c.kind === 'shield' ? whole(c.n) : secs(c.n))).join(''));
 
-export const effectsHtml = () => ['good', 'bad'].map((s) => '<div class="hi-fx is-' + s + '" role="group" data-side="' + s + '" aria-label="' + t(s === 'bad' ? 'ironhud.fx_all_bad' : 'ironhud.fx_all_good') + '" hidden></div>').join('');
+export const effectsHtml = () => ['good', 'bad'].map((s) => '<div class="hi-fx is-' + s + '" role="group" data-side="' + s + '" aria-label="' + t(s === 'bad' ? 'ironhud.fx_all_bad' : 'ironhud.fx_all_good') + '" hidden></div>').join('')
+  + '<button type="button" role="switch" aria-checked="false" class="hi-fx-sw" data-hs-act="hi-fx-switch" aria-label="' + t('ironhud.fx_switch') + '" hidden><i aria-hidden="true"></i><span>' + t('ironhud.fx_switch') + '</span><b></b></button>';
+
+const shownOn = (cs) => ((cs.record && cs.record.residue) || {})[STATUS_FX.field] === true;
+export const flipEffects = (cs) => cs.setResidue(STATUS_FX.field, !shownOn(cs));
 
 const cellHtml = (c) => '<span class="hi-fx-c" tabindex="0" role="img" data-hs-act="hi-fx" data-x="' + esc(c.key) + '"><i class="hi-fx-i"></i><u aria-hidden="true"><i></i></u><b aria-hidden="true"></b></span>';
 function patchFx(el, c, ctx) {
@@ -120,7 +125,10 @@ function patchFx(el, c, ctx) {
 
 /** Draw the viewed hero's effects over the bar: none with the setting off, in town, or with no fight being played. */
 export function patchEffects(el, ctx, hero) {
-  const cs = ctx.character, on = !!hero && ((cs.record && cs.record.residue) || {})[STATUS_FX.field] === true, tl = cs.timeline;
+  const cs = ctx.character, picked = shownOn(cs), on = !!hero && picked, tl = cs.timeline, sw = el.querySelector('.hi-fx-sw');
+  prop(sw, 'hidden', !hero);
+  attr(sw, 'aria-checked', String(picked));
+  text(sw.lastChild, t(picked ? 'ironhud.fx_on' : 'ironhud.fx_off'));
   const at = on && tl ? tl.serverNowAt(cs.now()) - tl.delayMs() : null;
   const fx = at !== null && cs.live && typeof cs.live.effects === 'function' ? cs.live.effects(hero.unit, at) : null;
   const seen = fx && fx.list.some((x) => x.kind === 'shield') ? liveHeroOf(cs, hero.unit) : null;

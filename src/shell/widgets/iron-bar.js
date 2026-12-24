@@ -53,7 +53,7 @@ import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patch
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
-import { effectsHtml, patchEffects, effectTip } from './iron-effects.js';
+import { effectsHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -463,6 +463,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));
+  if (action === 'hi-fx-switch') { flipEffects(cs); repaint(); }
   if (action === 'hi-pct') { setFold(cs, 'hb.pct', !foldOpen(cs, 'hb.pct')); repaint(); }
   if (action === 'hi-fold') {
     const key = hit.getAttribute('data-x');

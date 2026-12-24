@@ -7,7 +7,7 @@
 //   node tests/farm-company.mjs            the guard (the whole replayed chain, every verb as the signed-in player)
 //   node tests/farm-company.mjs --mutate   the proof: each planted defect turns its arm red
 //
-// mutant-anchors: none — a mutant is planted in a live body read from the replayed chain (pg_get_functiondef), in memory, and put back
+// mutant-anchors: none — a mutant is planted in a live body read from the replayed chain (pg_get_functiondef), in memory, and put back supabase/migrations/2342-farm-to-storage.sql
 //
 // ci-step: db-replay-17 | Farm at the chain end - company Farming XP adds, the crop pays once, the gates read the company, the journal sums to the store, the day's fuse
 // ci-run: node tests/farm-company.mjs
@@ -35,10 +35,11 @@
 //   FC-TERMS   A PLOT PAYS ITS PLANTING'S TERMS (Security part B, B-1; 1129-terms-at-start.sql): a turnip planted by hr_farm_plant freezes
 //              146 crops a try on the plot; the catalogue moved x10 under the growing plot, the harvest pays tries x 146 and journals per_try
 //              146; a planting after the re-render takes the new terms; a growing plot's per_try cannot be rewritten on its crop (HRF22)
-//   FC-ROOM    NO CROP OR SEED TAKES THE BAG PAST ITS CAP (Security part B, B-2): a bag at its cap without turnips refuses a ripe turnip by
-//              the harvest, harvest-clear and harvest-replant doors (bag_full {cap, item}), nothing moves, the crop stays ripe; one space
-//              and it lands at the cap; a replant whose seed it would buy answers replant bag_full and buys none; a Tend whose seeds a full
-//              bag cannot take buys none, plants none, charges nothing and says each plot plant/bag_full; one space and the same bill plants
+//   FC-ROOM    NO CROP OR SEED TAKES THE BAG PAST ITS CAP (Security part B, B-2); IT GOES TO STORAGE (2342-farm-to-storage.sql). The bag and Storage at
+//              their caps without turnips: the harvest, harvest-clear and harvest-replant doors refuse bag_and_storage_full {cap, item}, nothing
+//              moves, the crop stays ripe; with a space in Storage each door lands it there once, says so and journals it; one space in the bag and
+//              it lands at the cap. A replant or a Tend whose seeds neither can take buys none, plants none, charges nothing and says so; with a
+//              space in Storage the seeds go there and straight into the ground
 //   FC-GRANTS  anon reaches no farm verb, a client reaches no plan, view or lock
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 harness.
 //
@@ -458,19 +459,62 @@ const ARMS = {
         order by i.item_id limit greatest(0, $2 - (select count(*) from public.player_inventory where user_id = $1 and slot = 0))`, [U, cap]);
     };
     const freeOne = () => db.query("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = (select item_id from public.player_inventory where user_id = $1 and slot = 0 and item_id not in ('turnip', 'turnip_seed') order by item_id limit 1)", [U]);
+    /* Storage at its cap with no turnips or seed, less `free` spaces */
+    const store = async (free = 0) => {
+      await db.query('delete from public.account_bank where user_id = $1', [U]);
+      await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id not in ('turnip', 'turnip_seed')
+        order by i.item_id limit public.hr_storage_room_cap($1) - $2::int`, [U, free]);
+    };
+    const stored = () => t.num('select count(*)::text from public.account_bank where user_id = $1', [U]);
     await t.stock(SEED, 0, 0);
-    /* (1) THE HARVEST, by three doors: a bag at its cap without turnips refuses bag_full, the crop stays ripe, nothing moves */
+    /* (1) THE HARVEST, by three doors: the bag and Storage at their caps without turnips refuse, the crop stays ripe, nothing moves */
     await fill();
+    await store();
     if (await kinds() !== cap) return ['CONTROL: the bag holds ' + await kinds() + ' of ' + cap];
     await t.sow(0, 2000);
     for (const [door, press] of [['harvest', () => t.harvest(0)], ['harvest-clear', () => t.as(U, 'select public.hr_farm_harvest_clear(0, 0, $1::uuid)', [key()])],
       ['harvest-replant', () => t.as(U, 'select public.hr_farm_harvest_replant(0, 0, $1::uuid)', [key()])]]) {
       const was = await t.all();
       const r = await press();
-      if (!r || r.error !== 'bag_full' || r.cap !== cap || r.item !== CROP) p.push(door + ' into a full bag answered ' + js(r));
+      if (!r || r.error !== 'bag_and_storage_full' || r.cap !== cap || r.item !== CROP) p.push(door + ' into a full bag answered ' + js(r));
       if (await t.all() !== was) p.push(door + ' into a full bag moved something');
     }
-    /* CONTROL: one space, the harvest lands and the bag stands at its cap */
+    /* THE SAME THREE DOORS with one space in Storage: the crop lands there once, the bag as it was, the answer and the journal say so */
+    for (const [door, press] of [['harvest', (k) => t.harvest(0, { key: k })], ['harvest-clear', (k) => t.as(U, 'select public.hr_farm_harvest_clear(0, 0, $1::uuid)', [k])],
+      ['harvest-replant', (k) => t.as(U, 'select public.hr_farm_harvest_replant(0, 0, $1::uuid)', [k])]]) {
+      await store(1);
+      await t.stock(CROP, 0, 0);
+      await t.sow(0, 2000);
+      const n0 = await t.num("select count(*)::text from public.player_ledger where user_id = $1 and meta->>'to' = 'storage'", [U]), k = key();
+      const r = await press(k), got = await t.sto(CROP);
+      const again = await press(k);
+      if (!r || r.ok !== true || !(got > 0) || js((r.harvest || r).stored) !== js({ [CROP]: got }) || await kinds() !== cap || await t.bag(CROP) !== 0) p.push(door + ' with room in Storage answered ' + js(r && { ok: r.ok, error: r.error, stored: (r.harvest || r).stored }) + ', Storage holds ' + got);
+      if (!again || await t.sto(CROP) !== got || await t.num("select count(*)::text from public.player_ledger where user_id = $1 and meta->>'to' = 'storage'", [U]) !== n0 + 1) p.push(door + ' pressed twice under one key paid Storage again');
+    }
+    await store();
+    await db.query('delete from public.account_farm_plots where user_id = $1', [U]);
+    await t.sow(0, 2000);
+    /* Tend the Field's harvest too: two ripe plots, one entry a plot, each saying what went to Storage */
+    await store(2);
+    await t.stock(CROP, 0, 0);
+    await t.sow(0, 2000);
+    await t.sow(1, 2000);
+    const bill = await t.one('select public.hr_farm_tend_plan($1, 0, null, (select gold from public.account_wallet where user_id = $1))', [U]);
+    const th = await t.as(U, 'select public.hr_farm_tend(0, null, $1::bigint, $2::uuid)', [bill.gold, key()]);
+    if (!th || th.ok !== true || th.harvested.length !== 2 || th.harvested.some((x) => !x.stored || x.stored[CROP] !== x.qty) || await t.sto(CROP) !== th.harvested.reduce((n, x) => n + x.qty, 0)) p.push('a Tend\'s harvest with room in Storage answered ' + js(th && (th.harvested || th)));
+    await store();
+    await db.query('delete from public.account_farm_plots where user_id = $1', [U]);
+    await t.sow(0, 2000);
+    /* A BAG OVER ITS CAP (a hunt's bag comes home unchecked) still has the one space a caller empties; and Storage takes only the game's own items */
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where i.item_id not in ('turnip', 'turnip_seed') and not exists (select 1 from public.player_inventory x where x.user_id = $1 and x.slot = 0 and x.item_id = i.item_id) order by i.item_id limit 1", [U]);
+    const over = async (freed) => t.one("select public.hr_room_split($1, 0, '{\"turnip\": 3}'::jsonb, $2)", [U, freed]);
+    if (await kinds() !== cap + 1 || await over(0) !== null || js((await over(1) || {}).bag) !== js({ [CROP]: 3 })) p.push('a bag one over its cap, one stack emptied, split ' + js(await over(1)) + ' and, none emptied, ' + js(await over(0)));
+    await store(2);
+    const odd = await t.one("select public.hr_storage_land($1, 0, '{\"no_such_item\": 1}'::jsonb, 'farm', 'farm_harvest', '{}'::jsonb)", [U]);
+    if (!odd || odd.error !== 'unknown_item' || await t.sto('no_such_item') !== 0) p.push('Storage answered an item the game does not have with ' + js(odd));
+    await store();
+    await freeOne();
+    /* CONTROL: one space in the bag, the harvest lands there and the bag stands at its cap */
     await freeOne();
     const h = await t.harvest(0);
     if (!h || h.ok !== true || await kinds() !== cap) p.push('one space free, the harvest answered ' + js(h) + ' and left ' + await kinds() + ' of ' + cap);
@@ -478,8 +522,17 @@ const ARMS = {
     await t.sow(0, 2000);
     const g0 = await t.num('select gold::text from public.account_wallet where user_id = $1', [U]);
     const rp = await t.as(U, 'select public.hr_farm_harvest_replant(0, 0, $1::uuid)', [key()]);
-    if (!rp || rp.ok !== true || !rp.replant || rp.replant.error !== 'bag_full' || rp.replant.seed !== SEED) p.push('a replant into a full bag answered ' + js(rp && { ok: rp.ok, error: rp.error, replant: rp.replant }));
+    if (!rp || rp.ok !== true || !rp.replant || rp.replant.error !== 'bag_and_storage_full' || rp.replant.seed !== SEED) p.push('a replant into a full bag answered ' + js(rp && { ok: rp.ok, error: rp.error, replant: rp.replant }));
     if (await kinds() !== cap || await t.bag(SEED) !== 0 || await t.num('select gold::text from public.account_wallet where user_id = $1', [U]) !== g0) p.push('the replant into a full bag bought a seed or passed the cap (' + await kinds() + ' of ' + cap + ')');
+    /* one space in Storage: the seed is bought there and goes into the ground */
+    await store(1);
+    await t.sow(0, 2000);
+    const rs = await t.as(U, 'select public.hr_farm_harvest_replant(0, 0, $1::uuid)', [key()]);
+    if (!rs || rs.ok !== true || !rs.replant || rs.replant.ok !== true || await t.sto(SEED) !== 0 || await t.bag(SEED) !== 0 || await kinds() !== cap
+      || await t.num('select count(*)::text from public.account_farm_plots where user_id = $1 and plot_idx = 0', [U]) !== 1) p.push('a replant with room in Storage answered ' + js(rs && { ok: rs.ok, error: rs.error, replant: rs.replant }));
+    const seedTo = (intent) => t.one("select meta->>'to' from public.player_ledger where user_id = $1 and intent = $2 and qty > 0 order by id desc limit 1", [U, intent]);
+    if (await seedTo('farm_replant_seed') !== 'storage') p.push('the journal does not say a replant\'s seed went to Storage');
+    await store();
     /* (3) THE TEND'S SEEDS: two empty plots of turnips, no seed held, a full bag: the tend buys none, plants none, charges nothing */
     await db.query('delete from public.account_farm_plots where user_id = $1', [U]);
     const plan = await t.one('select public.hr_farm_tend_plan($1, 0, $2, (select gold from public.account_wallet where user_id = $1))', [U, CROP]);
@@ -487,10 +540,18 @@ const ARMS = {
     const was = await t.all();
     const td = await t.as(U, 'select public.hr_farm_tend(0, $1, $2::bigint, $3::uuid)', [CROP, plan.gold, key()]);
     const plots = plan.plant.map((x) => x.i);
-    if (!td || td.ok !== false || td.error !== 'bag_full' || !Array.isArray(td.failed) || js(td.failed.map((f) => [f.i, f.step, f.error])) !== js(plots.map((i) => [i, 'plant', 'bag_full']))) {
+    if (!td || td.ok !== false || td.error !== 'bag_and_storage_full' || !Array.isArray(td.failed) || js(td.failed.map((f) => [f.i, f.step, f.error])) !== js(plots.map((i) => [i, 'plant', 'bag_and_storage_full']))) {
       p.push('a Tend into a full bag answered ' + js(td)); }
     if (await t.all() !== was) p.push('a Tend into a full bag moved something');
-    /* CONTROL: one space, the same bill buys the seeds, plants every plot and leaves the bag where it was (the seeds go straight in) */
+    /* one space in Storage: the same bill buys the seeds there and plants every plot */
+    await store(1);
+    await db.query('savepoint fc_room');
+    const s0 = await stored(), ts = await t.as(U, 'select public.hr_farm_tend(0, $1, $2::bigint, $3::uuid)', [CROP, plan.gold, key()]);
+    if (!ts || ts.ok !== true || ts.planted.length !== plots.length || ts.gold !== plan.gold || await kinds() !== cap || await stored() !== s0 || await t.sto(SEED) !== 0) p.push('a Tend with room in Storage answered ' + js(ts && (ts.ok ? { planted: ts.planted, gold: ts.gold, failed: ts.failed } : ts)) + ', Storage ' + s0 + ' -> ' + await stored());
+    if (await seedTo('farm_tend_seed') !== 'storage') p.push('the journal does not say a Tend\'s seeds went to Storage');
+    await db.query('rollback to savepoint fc_room');
+    await store();
+    /* CONTROL: one space in the bag, the same bill buys the seeds, plants every plot and leaves the bag where it was (the seeds go straight in) */
     await freeOne();
     const k0 = await kinds();
     const ok = await t.as(U, 'select public.hr_farm_tend(0, $1, $2::bigint, $3::uuid)', [CROP, plan.gold, key()]);
@@ -517,7 +578,7 @@ const ARMS = {
   },
 };
 
-const H = 'public.hr_farm_harvest(integer,integer,uuid)', P = 'public.hr_farm_plant(integer,integer,text,uuid)', W = 'public.hr_farm_water(integer,integer,uuid)';
+const H = 'public.hr_farm_harvest(integer,integer,uuid)', SPLIT = 'public.hr_room_split(uuid,integer,jsonb,integer)', LAND = 'public.hr_storage_land(uuid,integer,jsonb,text,text,jsonb)', P = 'public.hr_farm_plant(integer,integer,text,uuid)', W = 'public.hr_farm_water(integer,integer,uuid)';
 const UP = 'public.hr_farm_upgrade_plot(integer,uuid,integer)', PLAN = 'public.hr_farm_tend_plan(uuid,integer,text,bigint)', VIEW = 'public.hr_farm_tend_view(uuid,integer)';
 const TERMS = 'public.hr_farm_plot_terms()', TEND = 'public.hr_farm_tend(integer,text,bigint,uuid)', REPLANT = 'public.hr_farm_harvest_replant(integer,integer,uuid)';
 const heroGate = (u, what = "'farming'") => [`public.hr_trade_level_of(${u}, 'farming')`,
@@ -538,9 +599,16 @@ const MUTANTS = [
     "  v_per_try := coalesce((select max(r.out) from public.hr_trade_recipes r where r.trade = 'farming' and r.face = v_crop.prod_item), 1);"],
   ['FC-TERMS', TERMS, 'the planting freezes one crop a try', 'where c.crop_id = new.crop_id), 1);', 'where c.crop_id = new.crop_id), 1) * 0 + 1;'],
   ['FC-TERMS', TERMS, 'a plot\'s terms may be rewritten on its own crop', '  elsif new.per_try is distinct from old.per_try then', '  elsif false then'],
-  ['FC-ROOM', H, 'THE HARVEST NEVER COUNTS THE BAG (B-2)', 'and (select count(*) from public.player_inventory i where i.user_id = v_uid and i.slot = p_slot) >= v_state.bank_cap then', 'and false then'],
-  ['FC-ROOM', TEND, 'the Tend buys seeds into a full bag', '           >= (select s.bank_cap from public.player_state s where s.user_id = v_uid and s.slot = p_slot) then', '           >= 1000000 then'],
-  ['FC-ROOM', REPLANT, 'the replant buys a seed into a full bag', '            >= (select s.bank_cap from public.player_state s where s.user_id = v_uid and s.slot = p_slot) then', '            >= 1000000 then'],
+  ['FC-ROOM', SPLIT, 'THE BAG IS NEVER COUNTED (B-2)', 'v_free := greatest(0, coalesce(v_cap, 0) - v_stacks) + coalesce(p_freed, 0);', 'v_free := 1000000;'],
+  ['FC-ROOM', SPLIT, 'a bag over its cap loses the space its caller empties', 'v_free := greatest(0, coalesce(v_cap, 0) - v_stacks) + coalesce(p_freed, 0);', 'v_free := greatest(0, coalesce(v_cap, 0) - v_stacks + coalesce(p_freed, 0));'],
+  ['FC-ROOM', LAND, 'Storage takes an item the game does not have', "return jsonb_build_object('ok', false, 'error', 'unknown_item'); end if;", 'null; end if;'],
+  ['FC-ROOM', TEND, 'the journal forgets where a Tend\'s seeds went', "then jsonb_build_object('to', 'storage')", "then '{}'::jsonb"],
+  ['FC-ROOM', REPLANT, 'the journal forgets where a replant\'s seed went', "then jsonb_build_object('to', 'storage')", "then '{}'::jsonb"],
+  ['FC-ROOM', SPLIT, 'Storage is never counted', '     > greatest(v_used, public.hr_storage_room_cap(p_user)) then return null; end if;', '     > 1000000 then return null; end if;'],
+  ['FC-ROOM', H, 'a crop sent to Storage lands in the bag too', "    perform public.hr_storage_put(v_uid, v_room->'storage');\n  else\n", "    perform public.hr_storage_put(v_uid, v_room->'storage');\n  end if;\n  if true then\n"],
+  ['FC-ROOM', H, 'the answer forgets Storage', "jsonb_build_object('stored', v_room->'storage')", "'{}'::jsonb"],
+  ['FC-ROOM', TEND, 'the Tend buys seeds that fit nowhere', '    if v_room is null then\n', "    if v_room is null then v_room := jsonb_build_object('bag', '{}'::jsonb, 'storage', '{}'::jsonb); end if;\n    if false then\n"],
+  ['FC-ROOM', REPLANT, 'the replant buys a seed that fits nowhere', '      if v_rep is null and v_room is null then', "      if v_room is null then v_room := jsonb_build_object('bag', '{}'::jsonb, 'storage', '{}'::jsonb); end if;\n      if false then"],
   ['FC-HARVEST', H, 'the bag\'s stack is replaced', 'do update set qty = inv.qty + excluded.qty', 'do update set qty = excluded.qty'],
   ['FC-HARVEST', H, 'a harvest pays the hero\'s own Farming too', "  -- the company's XP row last", "  insert into public.player_skills as s (user_id, slot, skill_id, xp) values (v_uid, p_slot, 'farming', v_xp) on conflict (user_id, slot, skill_id) do update set xp = s.xp + excluded.xp;\n  -- the company's XP row last"],
   ['FC-HARVEST', H, 'the item budget is not spent', "            v_qty, null, jsonb_build_object('crop'", "            0, null, jsonb_build_object('crop'"],

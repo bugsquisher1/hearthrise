@@ -153,6 +153,10 @@ export function checkDuplicates(dir, ids, twins = KNOWN_TWINS) {
   return out;
 }
 
+/** Pictures of what the bag shows from a server row and never as an item, so ITEMS has no key for them; every item rule holds them too.
+    scroll_of_wrongful_death: 2380-death-scrolls.sql, drawn by src/shell/windows/inventory/scroll-door.js. */
+const SERVER_ROW_ART = Object.freeze(['scroll_of_wrongful_death']);
+
 /** The supply icons in `dir` against BASIC_SUPPLIES' ids `sids`: the item rules, plus no shared art. */
 export function checkSupplies(dir, sids) {
   return [...checkIcons(dir, sids), ...checkDuplicates(dir, sids)];
@@ -324,7 +328,7 @@ async function loadIds() {
   const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
   const { ITEM_ART_AHEAD } = await import(pathToFileURL(join(ROOT, 'src/data/item-art.js')).href);
   // icons drawn ahead of their row must exist too; once the row lands the id is in ITEMS and counted once
-  return [...new Set([...Object.keys(ITEMS), ...ITEM_ART_AHEAD])];
+  return [...new Set([...Object.keys(ITEMS), ...ITEM_ART_AHEAD, ...SERVER_ROW_ART])];
 }
 
 /** The head lists against the creature rows (`monsterIds`): a live head belongs to a creature, and no id sits in both lists (an AHEAD id whose row has landed may stay until moved). */

@@ -109,12 +109,18 @@ export function underTarget(top, left, right, h, soft, floor, gap) {
 /** how far a window's title plate stands over its frame (iron.css .hs-win-title: five art pixels), and a little air */
 export const PLATE_RISE = 12;
 
-/** Does a centred window over `box` (`modals`: boxes with their z) stand across the column of its title plate, so the plate, which rises above
+/** Does a centred window over `box` (`modals`: boxes with their z; a box with none lies under them all) stand across the column of its title plate, so the plate, which rises above
  *  the frame, would show over that window's edge (final play-through 2026-12-22 r05: "INVENTORY" over the Hunt Report at 1920)? `rise`: how far
  *  the window's own plate stands over its frame, for what it must not cover (review T135: HEROES over "Last hunt"'s Report at 1080). Pure. */
 export function plateUnder(box, modals, rise = 0) {
   const mid = box.left + box.width / 2;
-  return modals.some((m) => m.z > box.z && m.left <= mid && mid <= m.left + m.width && m.top - rise < box.top + box.height && box.top < m.top + m.height);
+  return modals.some((m) => !(m.z <= box.z) && m.left <= mid && mid <= m.left + m.width && m.top - rise < box.top + box.height && box.top < m.top + m.height);
+}
+
+/** A creature's or a boss's frame under the hunt's bar waits while a centred window (`modals`: boxes) lies on it: its top half stood out over the window's
+ *  title (owner 2026-12-24, Welcome Back). One hidden between fights keeps its answer, so it never flashes as the next creature comes. */
+export function framesUnder(frames, modals) {
+  for (const e of frames) { const q = e.getBoundingClientRect(); if (!modals.length || q.height) e.classList.toggle('is-plate-under', plateUnder(q, modals, PLATE_RISE)); }
 }
 
 /** The hero's name and XP over the medallion wait while a window (`wins`: boxes) lies on them: half of each stood out of the frame's foot

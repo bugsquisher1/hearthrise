@@ -6,6 +6,7 @@ import { MONSTERS } from '../../data/monsters.js';
 import { runRulesOf } from '../../data/tower.js';
 import { formulaOn, formulaTable } from './monster-formula.js';
 import { hallTable } from './hall-formula.js';
+import { CLAN_BOSS } from '../../data/clan-boss.js';
 import { callAttacksOf } from '../../data/foe-attacks.js';
 
 /**
@@ -62,6 +63,20 @@ function groundDropsOn(groundId, base) {
 
 /* On the Danger scale on a formula ground (monster-formula.js) every monster on its role's derived row (rewards read play.monsters: a
    derived row keeps its drops, coin and XP); anywhere else the play's own (null: the catalogue). */
-export function swingRows(groundId, play, onScale) {
-  return onScale && formulaOn(groundId) ? formulaTable(groundId, play.monsters || MONSTERS) : play.monsters;
+export function swingRows(groundId, play, onScale, broken) {
+  const rows = onScale && formulaOn(groundId) ? formulaTable(groundId, play.monsters || MONSTERS) : play.monsters;
+  return Array.isArray(broken) && broken.length ? withoutBroken(rows, broken) : rows;
+}
+
+/* THE CLAN BOSS WITH HIS BROKEN ATTACKS LEFT OUT (src/data/clan-boss.js; `broken`: the attack ids the server read for this clan's fight): one he
+   is winding up as it breaks ends as a cast its row no longer lists does (monster-spells.js). Built once for each table and list. */
+const WITHOUT = new WeakMap();
+function withoutBroken(rows, broken) {
+  const row = rows && rows[CLAN_BOSS.monster];
+  if (!row || !Array.isArray(row.spells)) return rows;
+  const key = broken.slice().sort().join(' ');
+  let had = WITHOUT.get(rows);
+  if (!had) WITHOUT.set(rows, had = new Map());
+  if (!had.has(key)) had.set(key, Object.assign({}, rows, { [CLAN_BOSS.monster]: Object.freeze({ ...row, spells: row.spells.filter((id) => !broken.includes(id)) }) }));
+  return had.get(key);
 }

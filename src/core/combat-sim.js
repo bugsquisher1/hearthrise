@@ -320,7 +320,7 @@ export function simulateHuntInstance(inst, ctx) {
   let world = inst.world || null;
   /* THE GROUND'S ROWS (huntPlayOf): a hall's table or the ground's own drop rows, the same for every swing of this span. */
   const play = huntPlayOf(ctx.ground.id);
-  const monsOf = (onScale) => swingRows(ctx.ground.id, play, onScale);
+  const monsOf = (onScale) => swingRows(ctx.ground.id, play, onScale, ctx.broken);   // `broken`: the clan boss's attacks the server says are Broken
   /* A TRAINING GROUND (src/core/hunt/training.js): its one dummy as built at any pick, the trained skill its only pay, and no stamina
      spent or proposed (the server's pool rests while the hero trains): the same for every member, from the ground, never stored. */
   const train = trainOf(ctx.ground);

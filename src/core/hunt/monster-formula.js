@@ -37,7 +37,7 @@ import { HUNT_GROUNDS, WORLD_BOSS_GROUNDS, monstersOn } from '../../data/hunt-gr
 import { aimFor, evasionFor } from '../../data/to-hit.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { spellsOf, spellRow, mends, SPELL_ROLL, SPELL_BOUNDS } from '../../data/monster-spells.js';
-import { attacksOf } from '../../data/foe-attacks.js';
+import { attacksOf, callAttacksOf } from '../../data/foe-attacks.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { powStep, formulaBasePull, formulaStepOf, REF_HEROES } from './danger.js';
 
@@ -162,7 +162,8 @@ function derivedRow(row, groundId, kindId) {
     def: Math.max(0, Math.round(F.REF.defPerLevel * L)), armorPm: s.armorPm, formula: 'role' };
   /* ITS ATTACKS WITH A COUNTER (src/data/foe-attacks.js), their numbers as written: a share of the blow derived here. A crushing blow
      (`bracePm`) stands in for the role's own wind-up, so one monster never winds up two heavy blows */
-  const attacks = attacksOf(kindId).map((a) => [a.id, spellRow(a.id)]);
+  const copy = callAttacksOf(kindId);   // a stronger copy's own numbers (the clan boss)
+  const attacks = copy ? copy.spells.map((id) => [id, copy.spellRows[id]]) : attacksOf(kindId).map((a) => [a.id, spellRow(a.id)]);
   const spells = Object.fromEntries(Object.entries(s.spells).filter(([, r]) => mends(r) || !attacks.some(([, o]) => o.bracePm > 0)).concat(attacks));
   const ids = Object.keys(spells);
   /* an event room's boss keeps his other spells as written, a share of the blow derived here */

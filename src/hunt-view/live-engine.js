@@ -234,6 +234,7 @@ export function createLiveEngine(o) {
     /* A LIVE EVENT and A TAVERN ROUND (hunt_live.instance.live_xp, .round_bonus): each member's windows by key, the server's own */
     const [lx, rb] = [live.instance.live_xp, live.instance.round_bonus].map((w) => (w && typeof w === 'object' ? w : null));
     const s = {
+      broken: Array.isArray(live.instance.broken_attacks) ? live.instance.broken_attacks.map(String) : null,   // the clan boss's Broken attacks, the server's own
       towerFloor, sessionMode: typeof where.ground.mode === 'string' ? where.ground.mode : undefined,
       instance: String(live.instance.id),
       world, next: Number(live.instance.next_swing_at_ms), where, sides, items: fight,
@@ -277,7 +278,7 @@ export function createLiveEngine(o) {
       worldSwing: s.worldSwing },
     { toMs: at + 1, tickMs: COMBAT_BALANCE.tickMs, seed, ground: s.where.ground, grid: s.where.grid, monsters, items: s.items,
       ...(s.xpMultOf ? { xpMultOf: s.xpMultOf } : {}), ...(s.dmgPmOf ? { dmgPmOf: s.dmgPmOf } : {}), ...(s.sessionMode ? { sessionMode: s.sessionMode } : {}),
-      ...(s.towerFloor !== null ? { towerFloor: s.towerFloor } : {}) });
+      ...(s.towerFloor !== null ? { towerFloor: s.towerFloor } : {}), ...(s.broken ? { broken: s.broken } : {}) });
     /* THE INSTANCE HAS ENDED (every member left: a death and the party's end with it, a leave, stamina):
        the engine runs no swing and its clock stands. A prediction that kept calling it never caught up:
        64 empty swings a frame, then a catch-up whose loop never ended (live v0.2.22, Andy: the tab froze

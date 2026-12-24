@@ -23,7 +23,7 @@ export default Object.freeze({
   id: grid.id,
   name: 'The Sewer',
   kind: 'hunt',
-  hunts: Object.freeze(['millrace_sewer', 'millrace_sewer_called']),
+  hunts: Object.freeze(['millrace_sewer', 'millrace_sewer_called', 'great_drain']),
   outdoor: false,
   light: 'cellar',
   ground: 'sewer_ground',

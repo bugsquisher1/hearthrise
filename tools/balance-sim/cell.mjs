@@ -81,6 +81,7 @@ export async function loadCellRunner(root) {
   const CORE_COMBAT = await import(u('src/core/combat.js') + v);
   const { monsterLevelOf } = await import(u('src/data/monsters.js') + v);
   const G = await import(u('src/data/hunt-grounds.js'));
+  const { ATTACK_SWITCH } = await import(u('src/data/foe-attacks.js'));
   const { HUNT_INDEX } = await import(u('src/data/hunts.js'));
   const { START_BAR } = await import(u('src/data/start-kit.js'));
   const { startBarAt } = await import(u('src/core/store-food.js') + v);
@@ -159,6 +160,8 @@ export async function loadCellRunner(root) {
 
   /** Play one cell; answers its measured metrics (per hero and per party). */
   function runCell(cell) {
+    /* cell.attacks: play the attacks with a Counter (their switch ships off). One worker plays them on or off, never both: a room's rows are built once */
+    if (cell.attacks) ATTACK_SWITCH.live = true;
     /* cell.tower { floor }: A RUN (the Burning Tower, a Catacomb wing; tower-curve.mjs) from that floor, in the run ground's own session mode, as the
        server runs it: an ended hero is settled no more, and the climb is ONE segment a seed (a death or a floor's time ends it, nothing re-enters).
        Every encounter (one floor's room, pull to pull) is tagged with its floor: heroes[i].towerEnc [[floor, low HP %]], and the party's
@@ -472,6 +475,11 @@ export async function loadCellRunner(root) {
             else x.cur = Math.min(x.max, x.cur + n);
           }
           winFrom = winTo;
+          if (cell.attacks) for (const e of out.events || []) {
+            const a = P.attacks || (P.attacks = { met: {}, countered: {} });
+            if (e.type === 'spell') a.met[e.spell] = (a.met[e.spell] || 0) + 1;
+            if (e.type === 'counter' && e.ok) a.countered[e.spell] = (a.countered[e.spell] || 0) + 1;
+          }
           for (const p of out.members) {
             const h = byKey[p.key], x = live[p.key], d = p.delta || {}, hu = p.hunt || {};
             h.hours += (hu.paid_ms || 0) / 3600000;
@@ -562,6 +570,7 @@ export async function loadCellRunner(root) {
         /* a what-if on the ground's own row (respawnMs, pockets ...): a copy, never the frozen table */
         if (cell.groundPatch) opts.ground = { ...ground, ...cell.groundPatch };
         /* THE WORLD BOSS'S ROOM (src/data/world-boss.js): on no list, in its own session mode */
+        if (Array.isArray(cell.broken)) opts.broken = cell.broken;
         if (ground.worldBoss) Object.assign(opts, { ground: opts.ground || ground, sessionMode: ground.mode });
         if (run) Object.assign(opts, { ground: opts.ground || ground, sessionMode: ground.mode, tower: { floor: run.floor }, dropEnded: true });
         /* cell.resolveOnly: the seats this runner would field, played by nobody (resolvedOf): Balance Lab v3 plays the same seats in the browser */
@@ -682,6 +691,8 @@ export async function loadCellRunner(root) {
         ...(P.tower ? { tower: P.tower } : {}),
         /* the Danger scale's pull log (absent off the scale) */
         ...(P.danger ? { danger: P.danger } : {}),
+        /* cell.attacks: the attacks with a Counter met and countered in the run (src/data/foe-attacks.js) */
+        ...(P.attacks ? { attacks: P.attacks } : {}),
         /* cell.killGaps: the longest gaps between kills, [seconds, seed, the minute it ended], and the longest tail since a hunt's last kill */
         ...(cell.killGaps ? { killGaps: { top: (P.killGaps || []).map(([ms, sd, at]) => [Math.round(ms / 1000), sd, Math.round(at / 6000) / 10]), tailS: Math.round((P.killTail || 0) / 1000) } } : {}),
         /* time to kill by monster kind: [ms summed, kills timed] (seeds merge by adding) */

@@ -216,6 +216,8 @@ export async function loadPlay(root) {
       const out = AC.accrueHunt({ instance: { id: IID, nextSwingAtMs: next, world }, window: { fromMs: t, toMs: Math.min(T0 + span, t + WIN) },
         secret, ground, grid, items: ITEMS, monsters, members: playing, ...(opts.sessionMode ? { sessionMode: opts.sessionMode } : {}),
         ...(opts.tower ? { towerFloor: towerTop === null ? opts.tower.floor : towerTop + 1 } : {}),
+        /* opts.broken: the clan boss's Broken attacks, as the server's read hands them (hunt-settle.js brokenOf) */
+        ...(opts.broken ? { broken: opts.broken } : {}),
         /* opts.personalLoot: the instance's frozen personal loot rule, as the server's read hands it (src/core/hunt-rewards.js payPersonal) */
         ...(opts.personalLoot === true ? { personalLoot: true } : {}),
         /* opts.signatureDrops: the Signature roll as the server's read hands it (hunt-settle.js signatureDropsOf: { found }, a test's `hours` dial

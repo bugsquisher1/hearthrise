@@ -62,7 +62,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* BOLD PAST DEPTH 20 (owner 2026-12-23): 1661 is staged before it; the deep rows (danger.js DEEP) and each ground's top, whole. */
 /* 1937-weapon-abilities-danger-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1928 is STAGED before it and this forward file carries it whole: the kill
    bounds of Wickstead (refKillsHead 140 -> 143) and the Mill Cellar (120 -> 124), since each weapon type's own abilities kill faster. EDGE: before the engine. */
-export const OUT_NAME = '1937-weapon-abilities-danger-catalogue.generated.sql';
+/* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the Great Drain's row, whole after 1937, which is STAGED before it. */
+export const OUT_NAME = '2282-clan-boss-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -480,9 +481,10 @@ async function selftest() {
   tryRows('an event room split over no kills', (d) => ({ EVENT_GROUNDS: { mill_pond: { ...d.EVENT_GROUNDS.mill_pond, refKillsHead: 0 } } }));
   tryRows('an event room that is no world boss\'s', (d) => ({ EVENT_GROUNDS: { ...d.EVENT_GROUNDS, nowhere: { ...d.EVENT_GROUNDS.mill_pond } } }));
   tryRows('an event room that is a hunting ground too', (d) => ({ EVENT_GROUNDS: { ...d.EVENT_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows } } }));
-  /* every hunting ground's kill pays inside the scale's own ceiling; only the event room carries more, 120 / 9 of it */
+  /* every hunting ground's kill pays inside the scale's own ceiling; only the event rooms carry more, 120 / 9 of it */
   { const r = rowsOf(base).ground, over = r.filter((g) => g.killXpPm !== 1000).map((g) => g.id + ' ' + g.killXpPm).join();
-    if (over !== 'mill_pond ' + Math.ceil(1000 * base.data.PAY.refKillsHead / base.data.EVENT_GROUNDS.mill_pond.refKillsHead)) bites.push('the ceilings over the scale are [' + over + ']'); }
+    const ceil = (id) => id + ' ' + Math.ceil(1000 * base.data.PAY.refKillsHead / base.data.EVENT_GROUNDS[id].refKillsHead);
+    if (over !== Object.keys(base.data.EVENT_GROUNDS).sort().map(ceil).join()) bites.push('the ceilings over the scale are [' + over + ']'); }
   /* a staged ground is judged, never served: the wings are in the data and out of the rows */
   { const r = rowsOf(base); if (r.ground.some((g) => g.id.startsWith('catacomb_'))) bites.push('a staged ground was written to the catalogue'); }
   tryRows('a pay step no whole ppm', (d) => ({ PAY: { ...d.PAY, payStepXp: 0.0070001 } }));

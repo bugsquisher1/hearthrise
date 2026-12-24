@@ -139,6 +139,8 @@ function frozenAt(inst, members) {
   const items = fightItems(ITEMS, (huntGroundOf(String(inst.hunt)) || {}).ground, members);
   return { world, tower, row: (m) => frozenOf(memberSide(m, { items }), kinds || (kinds = kindsOf(inst, world, tower)), atMs, rows) };
 }
+/* The clan boss's Broken attacks (src/data/clan-boss.js), the read's own (hr_hunt_instance_read `broken_attacks`); null for any other hunt */
+const brokenOf = (inst) => (Array.isArray(inst.broken_attacks) && inst.broken_attacks.length ? inst.broken_attacks.map(String) : null);
 export function huntLive(inst, members, user, slot) {
   const from = Math.max(0, Math.floor(Number(inst.world_swing) || 0));
   const { world, tower, row } = frozenAt(inst, members);
@@ -147,6 +149,8 @@ export function huntLive(inst, members, user, slot) {
     instance: { id: String(inst.id), hunt: String(inst.hunt), world, world_hash: worldHash(world),
       settled_to_ms: Number(inst.settled_to_ms), next_swing_at_ms: Number(inst.next_swing_at_ms), world_swing: from,
       ...(tower !== null ? { tower_floor: tower } : {}),
+      /* THE CLAN BOSS: his Broken attacks, so the browser's fight leaves them out as this settle does */
+      ...(brokenOf(inst) ? { broken_attacks: brokenOf(inst) } : {}),
       /* A LIVE EVENT: each member's Level XP windows by member key (src/core/live-events.js), so the browser's prediction earns what the server will */
       ...(members.some((m) => m.liveXp) ? { live_xp: Object.fromEntries(members.filter((m) => m.liveXp).map((m) => [m.key, m.liveXp])) } : {}),
       /* A TAVERN ROUND: each member's bought hours by member key, so the browser's blows land what the server's will */
@@ -1029,6 +1033,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
     sessionMode: inst.session_mode,
     /* the Tower's floor, the read's own (readHuntSettle proposes nothing on the Tower without one) */
     ...(towerOf(where.ground) ? { towerFloor: inst.tower_floor } : {}),
+    ...(brokenOf(inst) ? { broken: brokenOf(inst) } : {}),
     ...(drops ? { traitDrops: drops } : {}),
     ...(sigs ? { signatureDrops: sigs } : {}),
     ...(flame ? { flameDrops: flame } : {}),

@@ -51,6 +51,9 @@ export const FOE_ATTACKS = Object.freeze({
 export const CALL_ATTACKS = Object.freeze({
   rat_king_called: Object.freeze({ of: 'rat_king', rows: Object.freeze({
     drain_ambush: Object.freeze({ hitPm: 1000, windupMs: 4000 }), sewer_fever: Object.freeze({ tickPm: 100 }), crushing_lash: Object.freeze({ hitPm: 1500 }) }) }),
+  /* the clan's (src/data/clan-boss.js): on the scale, so his blow is its room's (danger.js bossBlowPm) and a Broken one is left out (play-rows.js) */
+  rat_king_clan: Object.freeze({ of: 'rat_king', rows: Object.freeze({
+    drain_ambush: Object.freeze({ hitPm: 1000, windupMs: 4000 }), sewer_fever: Object.freeze({ tickPm: 100 }), crushing_lash: Object.freeze({ hitPm: 1500 }) }) }),
 });
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

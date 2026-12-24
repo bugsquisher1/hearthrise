@@ -30,7 +30,8 @@ import { findHtml } from './settings-iron/find.js';
 import { actDesk, deskHtml, patchDesk } from './settings-iron/desk.js';
 import { patchSize } from './settings-iron/size.js';
 import { actPrivacy, patchPrivacy, privacyHtml } from './settings-iron/privacy.js';
-import { actDiscord, discordHtml, discordSig, patchDiscord, pressDiscord } from './settings-iron/discord.js';
+import { discordHtml, discordSig, patchDiscord } from './settings-iron/discord.js';
+import { actDiscord, pressDiscord } from './settings-discord.js';
 import { previewHtml, mountPreview } from './settings-iron/preview.js';
 
 const VIEW = new WeakMap();   // the window's root -> this opening's state

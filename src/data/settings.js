@@ -67,7 +67,7 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('combat_text', 'Combat text', 'What pops up over monsters and heroes.'),
   cat('effects', 'Effects', 'How strongly spells, hits and danger marks show in a hunt.'),
   cat('sound', 'Sound', 'Sound effects and their volume.'),
-  cat('chat_social', 'Chat & Social', 'Blocked players.'),
+  cat('chat_social', 'Chat & Social', 'Privacy and Discord.'),
   cat('controls', 'Controls', 'Keys.'),
   cat('account', 'Account', 'Your data, and deleting your account.'),
   cat('help', 'Help', 'How Hearthrise works, and how to report a problem.'),

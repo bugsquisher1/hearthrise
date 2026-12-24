@@ -21,6 +21,7 @@
 //   ST-10 in the background: what ended, died, was found or filled is told once each, as the alert picks say, and only with the browser's leave
 //   ST-13 Show Online Status, Whispers From and Invitations From: not to be pressed before the server has said how they
 //         stand ("Connecting…"); a press asks, moves only with the answer, and a refusal puts it back and says so; Friends shows the same Show Online Status
+//   ST-16 the classic window on a phone has the same two: Show in Discord turns off with the server's answer, and an account links and unlinks
 //   ST-15 the Discord section: only where the server knows it; the switch moves with the answer; a linking code shows once asked for and goes
 //         when the account is linked, when the page is left, and when the server says no
 //   ST-14 the team's switch and the player's own: turned on for everyone (status.json `ui`), a computer that never picked opens the new interface at
@@ -459,6 +460,35 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-16')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 844, height: 390 }, mutateEnv: (e) => { town(e); e.presence = { quiet: false }; } });
+      if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-16 the classic Settings did not open on a phone');
+      else {
+        const { pushEnvelope } = await import('./_alpha-windows.mjs');
+        const seen = () => page.evaluate((w) => { const q = (x) => { const e = document.querySelector(w + x); return e && e.offsetParent ? e : null; }, sw = q('[data-sid="social.discord"]'), b = q('[data-hs-act="discord"]'), c = q('[data-code]'); return [sw ? String(sw.checked) : 'none', b ? b.textContent.trim() : 'none', c ? c.textContent : ''].join('|') + ' ' + ((q('[data-said="discord"]') || {}).textContent || ''); }, W);
+        const want = async (what, is) => { const r = await seen(); if (!(is instanceof RegExp ? is.test(r) : r.trim() === is)) fails.push('ST-16 ' + what + ': ' + JSON.stringify(r)); };
+        const press = async (q) => { await page.click(W + q); await page.waitForTimeout(400); };
+        await press('.st-tab[data-cat="chat_social"]'); await want('a server that does not know Discord', 'none|none|');
+        Object.assign(s.env.presence, { discord: true, discord_linked: false });
+        await pushEnvelope(page, s); await page.waitForTimeout(300); await want('as the server says', 'true|Get Linking Code|');
+        let no = true;
+        const answers = (put) => (b) => (no ? { ok: false, error: 'rate_limited' } : Object.assign({ ok: true }, put(b)));
+        s.answer = Object.assign({}, s.answer, { hr_discord_show_set: answers((b) => { s.env.presence.discord = b.p_on; return { envelope: s.next() }; }), hr_discord_code_new: answers(() => ({ code: 'ABCD2345' })),
+          hr_discord_unlink: answers(() => { s.env.presence.discord_linked = false; return { envelope: s.next() }; }) });
+        await press('[data-sid="social.discord"]'); await want('a refusal keeps the server\'s word', /^true\|Get Linking Code\| \S/);
+        no = false; await press('[data-sid="social.discord"]'); await want('turned off', 'false|Get Linking Code|');
+        await press('[data-hs-act="discord"]'); await want('a code asked for', 'false|Get Linking Code|ABCD2345');
+        await page.locator(W + '[data-code]').scrollIntoViewIfNeeded();
+        await shot(page, 'settings-discord-phone');
+        const small = await page.evaluate((w) => ['[data-sid="social.discord"]', '[data-hs-act="discord"]'].map((x) => document.querySelector(w + x).closest('.st-line').getBoundingClientRect().height).some((h) => h < 44), W);
+        if (small) fails.push('ST-16 a Discord row is under a thumb\'s height');
+        s.env.presence.discord_linked = true; await pushEnvelope(page, s); await page.waitForTimeout(300); await want('linked in Discord', 'false|Unlink|');
+        await press('[data-hs-act="discord"]'); await want('unlinked', 'false|Get Linking Code|');
+      }
+      if (errors.length) fails.push('ST-16 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
     if (runs('ST-14')) {
       let said = 'iron';
       const { ctx, page, errors, up } = await open({ viewport: SIZES[0], mutateEnv: town, before: async (pg) => {
@@ -497,6 +527,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['ST-16 the classic window has no Discord switch', 'src/shell/windows/settings.js', 'if (actDiscord(ctx, keptOf(root), r, el.checked, () => renderSettings.patch(body, ctx))) return renderSettings.patch(body, ctx);', ''],
+  ['ST-16 the classic window keeps the code once linked', 'src/shell/windows/settings-discord.js', 'code = !linked(ctx) && v.code', 'code = v.code'],
   ['ST-15 the code stays once the account is linked', 'src/shell/windows/settings-iron/discord.js', 'v.code && !linked(ctx)', 'v.code'],
   ['ST-15 a server that has no Discord yet shows the section', 'src/shell/windows/settings-iron.js', "p.sections.filter((s) => s.part !== 'discord' || s.rows.every((id) => visible(ctx, ROWS[id])))", 'p.sections'],
   ['ST-2 Viewed Hero Only shows everyone', 'src/hunt-view/scene-read.js', "textFrom !== 'me' ||", "textFrom !== 'nobody' ||"],

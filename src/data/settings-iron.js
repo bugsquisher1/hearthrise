@@ -16,6 +16,7 @@
 // PURE ESM DATA.
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS } from './settings.js';
+import { discordLinked, discordShown } from './social-settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
 import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
@@ -71,8 +72,8 @@ const NEW_ROWS = [
   ...['whispers', 'invites'].map((f) => served('social.' + f, f, 'choice', (p) => p[f], {
     options: ['everyone', 'friends', 'nobody'].map((value) => Object.freeze({ value, k: 'from_' + value })), visibleWhen: (ctx) => { const p = presenceOf(ctx); return !!p && typeof p[f] === 'string'; } })),
   /* the game's Discord server (settings-iron/discord.js): shown there or not, and the account linked to it. `link` is drawn by its part */
-  served('social.discord', 'dshow', 'toggle', (p) => p.discord === true, { visibleWhen: (ctx) => { const p = presenceOf(ctx); return !!p && typeof p.discord === 'boolean'; } }),
-  served('social.link', 'dlink', 'action', (p) => p.discord_linked === true, { visibleWhen: (ctx) => { const p = presenceOf(ctx); return !!p && typeof p.discord_linked === 'boolean'; } }),
+  served('social.discord', 'dshow', 'toggle', null, { shown: discordShown, visibleWhen: LIVE.get('social.discord').visibleWhen }),
+  served('social.link', 'dlink', 'action', null, { shown: discordLinked, visibleWhen: LIVE.get('social.link').visibleWhen }),
   here('alert.desk', 'desk', 'toggle', { default: false, visibleWhen: (ctx) => !!ctx.doc.defaultView.Notification }),
 ];
 

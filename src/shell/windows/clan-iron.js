@@ -168,8 +168,10 @@ function patchMine(root, ctx, st, r, admin) {
   settle(root, ctx, tab);
 }
 
+/* the tab a player in no clan stands on: the one picked, else Browse, or Found while there is no clan to browse and no invitation (played 2026-12-24: the first look was an empty list) */
+export const noneTab = (st, r) => (['find', 'invites', 'found'].includes(st.tab) ? st.tab : Array.isArray(st.list) && !clansOf(st, r).length && !st.query && !r.invites.length ? 'found' : 'find');
 function patchNone(root, ctx, st, r) {
-  const $ = (q) => root.querySelector(q), card = cardsOf(root), tab = ['invites', 'found'].includes(st.tab) ? st.tab : 'find';
+  const $ = (q) => root.querySelector(q), card = cardsOf(root), tab = noneTab(st, r);
   draw($('.so-tabs'), tabsHtml([['find', t('crew.cl_browse')], ['invites', t('crew.invitations'), r.invites.length], ['found', t('crew.cl_found')]], tab, 'cl-tab'));
   patchField(root, IK.btn(t('clan.search_go'), { act: 'cl-search', off: st.pending }));
   if (tab === 'found') {

@@ -39,9 +39,10 @@ const COLS = Object.freeze([['food', 'hunting.food'], ['drink', 'hunting.drink']
 const BUYS = ['food', 'drink', 'rune', 'ammo'];
 const LOW_MS = 2 * 3600000;   // Stamina under this is said in the warning color, as hunt-go.js's own line is
 
-export const prepHtml = () => '<p class="hi-note hw-hunt-pack"></p><div class="hp-stamina ik-row" tabindex="0"><span>' + esc(t('depth.low_stamina')) + '</span><b></b></div>'
+/** The tab's first blocks. `after`: what a hero does after the hunt (./hunt-after-pane.js), over the supplies. */
+export const prepHtml = (after = '') => '<p class="hi-note hw-hunt-pack"></p><div class="hp-stamina ik-row" tabindex="0"><span>' + esc(t('depth.low_stamina')) + '</span><b></b></div>'
   + '<div class="hp-cost ik-row" tabindex="0"><span>' + esc(t('depth.supply_cost')) + '</span><b></b></div>'
-  + '<section class="hp-needs">' + h4('depth.needs') + '<ul class="hi-lines"></ul></section>'
+  + '<section class="hp-needs">' + h4('depth.needs') + '<ul class="hi-lines"></ul></section>' + after
   + '<section class="hp-supplies">' + '<div class="hp-heads">' + h4('depth.supplies') + COLS.map(([, k]) => '<span>' + esc(t(k)) + '</span>').join('') + '</div><div class="hp-table"></div></section>'
   + '<section class="hi-store">' + h4('depth.auto_buys') + '<dl class="hf-rows"></dl></section>';
 

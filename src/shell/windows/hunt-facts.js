@@ -89,8 +89,7 @@ export const penaltyHtml = (room = false) => '<div class="hf-pen' + (room ? ' is
 
 /** THE HUNTING RISK, in the page's fixed foot on every tab: three plates, each with the Health it retreats at and whether a hero can die (company-pane.js
     patchStance: which is on, off or why). The tank's lines and what a death takes are in the tooltip (riskTip). */
-export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div class="hf-risk-head">' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
-  + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
+export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div class="hf-risk-head">' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } }) + '</div>'
   /* what Bold costs and the note stand over the plates: they come and go, and the plates stay where the pointer is (review 2026-12-23 H35) */
   + penaltyHtml()
   + '<p class="hw-stance-note"></p>'
@@ -99,7 +98,7 @@ export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div cl
     + esc(t('depth.short_' + id)) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
   + '</div></section>';
 
-/* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow on the Hunting Risk head says so and goes there
+/* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow at the page's cut edge says so and goes there
    (a scrollbar a system hides says nothing). A block is read row by row, a grid or a flex line is one row, and a heading never ends the page. */
 const HEADING = '.ik-sec, .hd-head, .hw-hd-h, .hl-sec, .hp-heads, .dg-h', FULL = 0.6;
 /* a boss's drops (./boss-iron.js) are a grid of cells: its rows end the page one by one */

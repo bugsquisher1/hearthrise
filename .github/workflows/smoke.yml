@@ -5007,6 +5007,12 @@ jobs:
         run: |
           node tests/bug-digest.mjs
           node tools/mutant-gate.mjs node tests/bug-digest.mjs --mutate
+      # tests/discord-bot.mjs
+      - name: The Discord bot - only Discord gets in, quiet channels stay quiet, no private data in an answer
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/discord-bot.mjs
+          node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
       # tests/gm-events.mjs
       - name: The Events page - Game Master only, the cap, one at a time, and no change moves XP already paid
         if: ${{ !cancelled() }}

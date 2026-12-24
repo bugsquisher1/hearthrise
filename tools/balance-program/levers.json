@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "39ba1ec103fef1f2",
+ "authored": "56b86f5c9f1e7b56",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -121,39 +121,10 @@
   "typed": 43344,
   "files": 397,
   "lever": 345,
-  "notLever": 621,
-  "unclaimed": 7
+  "notLever": 628,
+  "unclaimed": 0
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/why-died.js#WEIGHT:27 holds 11 typed number(s) [45 65 90 45 65 90 ...] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/why-died.js#NAMED:36 holds 1 typed number(s) [15] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/why-died.js#NEARLY:37 holds 1 typed number(s) [0.6] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/why-died.js#STARVED:38 holds 1 typed number(s) [0.3] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/why-died.js#stepsUnder:78 holds 1 typed number(s) [3] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/hunt/why-died.js#whyDied:87 holds 2 typed number(s) [4 0.7] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/trait-roll.js#SEEN_KEPT:141 holds 1 typed number(s) [12] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -20106,6 +20077,10 @@
    "why": "the hunt report's counters and the shape the database accepts (32 rules, 8 reasons a rule, counts under 999,999,999, gear under 9,999): display counters, no value moves on them (its header)"
   },
   {
+   "at": "src/core/hunt/why-died.js#*",
+   "why": "how \"Why did we die?\" words a finished hunt: which fault it names and in what order. It reads the record of a death that already happened; no fight, purse or clock reads it"
+  },
+  {
    "at": "src/data/hunt-report.js#HUNT_REPORT",
    "why": "the hunt report's reading thresholds (a close call under 25% HP, near death, the bar's length, the rules shown, the Danger scale's falls one report keeps): src/core/hunt/report.js words the fight with them, no fight, purse or clock reads them"
   },
@@ -20188,6 +20163,10 @@
   {
    "at": "src/data/danger.js#DEPTHS",
    "why": "how many depths a ground's band is cut into for the player's \"Depth N of 20\" words (12-targets 3.1): display, the server and the engine read steps"
+  },
+  {
+   "at": "src/core/trait-roll.js#SEEN_KEPT",
+   "why": "how many past finds the memory keeps (hr_rare_seen), above the cells of any ground: a round treats every find alike, so the size changes no chance"
   },
   {
    "at": "src/core/hunt/danger.js#stepRatio",

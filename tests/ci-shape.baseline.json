@@ -967,6 +967,8 @@
     "node tools/mutant-gate.mjs node tests/kill-daily-credit.mjs --selftest": "db-replay-11",
     "node tests/bug-digest.mjs": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/bug-digest.mjs --mutate": "db-replay-11",
+    "node tests/discord-bot.mjs": "db-replay-11",
+    "node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate": "db-replay-11",
     "node tests/gm-events.mjs": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/gm-events.mjs --mutate": "db-replay-11",
     "node tests/gm-find.mjs": "db-replay-11",

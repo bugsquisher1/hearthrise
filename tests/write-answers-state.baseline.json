@@ -12,6 +12,8 @@
   "hr_action_set_rename(p_slot integer, p_preset integer, p_name text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_bank_move(p_slot integer, p_item text, p_qty bigint, p_dir text, p_idem uuid, p_chest text)": "moved 2026-12-22 from the 5-argument row pinned 2026-11-19 (1540-storage-chests-apart.sql added p_chest; the same write, the same answer)",
   "hr_bank_move_many(p_slot integer, p_items jsonb, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
+  "hr_bot_link(p_key text, p_discord text, p_code text)": "added by hand 2026-12-24 (2242-discord-link.sql): the Discord bot's own call, behind its key, with no player signed in and no hero on a screen: there is nobody to hand an envelope to, and no client re-reads after it",
+  "hr_bot_roles_take(p_key text, p_done jsonb)": "added by hand 2026-12-24 (2242-discord-link.sql): the Discord bot's own call, behind its key, with no player signed in and no hero on a screen: there is nobody to hand an envelope to, and no client re-reads after it",
   "hr_catacomb_start(p_slot integer, p_wing text, p_landing integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_character_name_set(p_slot integer, p_name text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_companion_equip(p_slot integer, p_companion text, p_unequip boolean)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",

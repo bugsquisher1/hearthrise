@@ -1,6 +1,6 @@
 # Polityka prywatności — Hearthrise
 
-**Ostatnia aktualizacja:** 22 grudnia 2026
+**Ostatnia aktualizacja:** 24 grudnia 2026
 
 **Obowiązuje:** od 4 listopada 2026, dla otwartych testów Hearthrise w przeglądarce. Nowa data pojawi się tutaj, gdy gra trafi na Steam.
 
@@ -33,6 +33,10 @@ Jeśli mieszkasz w Europejskim Obszarze Gospodarczym, jesteśmy administratorem 
 **Twoja gra.** Serwer przechowuje twoje postacie oraz wszystko, co mają i czego dokonały: imiona, poziomy, umiejętności, przedmioty, złoto, sprzęt, domy i farmy, polowania, historię polowań (każda postać zachowuje około 20 ostatnich) oraz ustawienia wyświetlania (na przykład wielkość okien i położenie paneli). Przechowuje też listę znajomych i zaproszenia, zablokowanych graczy, twoje wiadomości na czacie i prywatne, oferty i sprzedaże na Targu oraz rejestr każdego ruchu złota i przedmiotów, który prowadzimy, aby wykrywać oszustwa i naprawiać błędy. O tym, co dzieje się w grze, decyduje serwer, także wtedy, gdy cię nie ma. Przeglądarka przechowuje tylko twoje preferencje i to, co jest na ekranie.
 
 **Co widzą inni gracze.** Imię, tytuł, poziom, strój, założony sprzęt (z jego Cechami i Hartem), maksymalne zdrowie i manę oraz poziomy umiejętności bojowych twojej postaci (gdy ktoś ją ogląda), miejsce postaci we wspólnym świecie, to, czy jesteś online (znajomi), twoje wiadomości na czacie i miejsce w rankingach. Wiadomości prywatne trafiają tylko do gracza, do którego je wysyłasz, ale są przechowywane tam, gdzie nasz zespół ma techniczny dostęp, i możemy je czytać, gdy badamy nadużycia lub oszustwa.
+
+**Co pokazuje nasz bot na Discordzie.** Nic z imieniem postaci, dopóki nie włączysz opcji **Pokazuj na Discordzie** w Ustawieniach, w części Czat i społeczność. Gdy jest włączona, bot na naszym serwerze Discord może pokazać każdemu, kto tam jest, imię, tytuł, poziom, rolę, umiejętności, strój, założony sprzęt, najgłębsze polowanie i miejsce w rankingach twojej postaci. Publikuje też ważne chwile z imieniem postaci: bardzo rzadkie łupy i miejsce ich zdobycia, zabitych bossów, rekordy głębokości i kolejne progi poziomu. Nigdy nie pokazuje twojego adresu e-mail ani identyfikatora konta. Możesz ją wyłączyć w każdej chwili. Opublikowana wiadomość zostaje na Discordzie.
+
+**Łączenie konta Discord.** Jest dobrowolne. Jeśli połączysz konto, przechowujemy jego identyfikator Discord razem z twoim kontem i używamy go tylko do nadawania ci ról na naszym serwerze. Role pokazują, czego dokonały twoje postacie: osiągnięty poziom, pokonanych bossów, znalezioną Sygnaturę albo rekord. Widzi je każdy na serwerze, nawet gdy opcja **Pokazuj na Discordzie** jest wyłączona. Inni gracze nie widzą w grze tego połączenia. Odłączysz je w tym samym miejscu albo poleceniem /unlink na Discordzie.
 
 **Twój adres sieciowy, w zaszyfrowanej postaci.** Hearthrise ogranicza liczbę bohaterów grających jednocześnie, na konto i na sieć. Aby to policzyć, serwer przechowuje solony skrót SHA-256 twojego adresu IP (w przypadku IPv6: prefiksu sieci), nigdy samego adresu. Przechowujemy jedną wartość dla konta i po jednej dla każdego bohatera, a nowa zastępuje starą, gdy łączysz się z innego miejsca. Ta sama wartość służy do tego, by handel między dwoma kontami w jednej sieci nie wpływał na historię cen na Targu. Zanim się zalogujesz, serwer przez krótki czas używa też zaszyfrowanej postaci adresu sieciowego, aby spowolnić automatyczne nadużycia.
 
@@ -82,7 +86,7 @@ Te usługi pracują dla nas. Supabase, PostHog, Sentry i GitHub Pages widzą tw�
 * **PostHog** (Stany Zjednoczone) otrzymuje zdarzenia analityczne i nagrania sesji.
 * **Sentry** (Stany Zjednoczone) otrzymuje zgłoszenia błędów.
 * **GitHub Pages** dostarcza pliki gry do twojej przeglądarki.
-* **Discord** otrzymuje zgłoszenia problemów (na kanale dla naszego zespołu). Serwer naszej społeczności też jest na Discordzie i obowiązują tam zasady Discorda.
+* **Discord** otrzymuje zgłoszenia problemów (na kanale dla naszego zespołu). Serwer naszej społeczności też jest na Discordzie i obowiązują tam zasady Discorda. Nasz bot pokazuje tam postacie i ważne chwile graczy, którzy to włączyli (sekcja 2) oraz nadaje role połączonym kontom.
 
 Możemy udostępnić dane, jeśli wymaga tego prawo albo aby chronić bezpieczeństwo graczy lub innych osób.
 
@@ -100,6 +104,7 @@ Nasi dostawcy mogą przetwarzać dane w Stanach Zjednoczonych i innych krajach. 
 * **Dziennik próśb odrzuconych przez serwer:** 180 dni.
 * **Zgłoszenia problemów:** tak długo, jak trzeba, aby naprawić problem.
 * **Nagrania sesji:** usuwane po 30 dniach.
+* **Połączenie z Discordem:** do odłączenia lub usunięcia konta. Jeśli bot ma jeszcze odebrać role, identyfikator Discord zostaje do tego czasu, najwyżej 30 dni.
 * **Zgłoszenia błędów i zdarzenia analityczne:** przechowywane przez Sentry i PostHog według limitów, które u nich ustawiliśmy.
 * **Twój adres sieciowy w zaszyfrowanej postaci:** tak długo, jak istnieje konto.
 * **Próby założenia konta:** 90 dni.

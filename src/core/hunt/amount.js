@@ -16,7 +16,7 @@
 // rounded once, at least 1. A ground's reference company sits at a gap of 0 on its reference step (refRatingPm), so the reference fight
 // starts where it was and every other company is so many steps from it.
 //
-//   stepsOn(inst)                    is the pipeline on for this hunt? (on the Danger scale, on a ground that names its reference Level)
+//   stepsOn(inst)                    is the pipeline on for this hunt? (on the Danger scale, on a ground that names its reference Level, or atOwnLevel)
 //   refHealth(L), refMana(L)         the display curves (core-model.js VITALS with no armor bonus)
 //   refRatingPm(ground)              R: the reference company's rating on the ground, thousandths of a Level
 //   offensePm(u), defensePm(u, ward) a hero's two ratings (its armor or its ward), thousandths of a Level
@@ -29,7 +29,7 @@
 //   THE REFERENCE OUTPUT stage 4 (monster-formula) reads: a basic blow of weapon type w at a gap of 0 against a monster of Level L lands
 //   AMOUNT.blowTopBp[w] / 10000 x refHealth(L) / 2 HP on its mean (its top over the old 1-to-max roll), every move a share of that
 //
-// Off the scale nothing here is read: damage.js, abilities.js, status.js and monster-spells.js play the old chain.
+// A CALLED BOSS'S ROOM AND A TRAINING DUMMY still play the old chain (damage.js, abilities.js, status.js, monster-spells.js).
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random, no Math.log or Math.pow: multiplications, one division and Math.round.
 // ============================================================
 
@@ -82,8 +82,14 @@ export function underEntrySteps(inst, u) {
 }
 const underEntryTaken = (inst, u) => (inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0);
 
-/** Is the pipeline on for `inst`? On the Danger scale, on a ground whose row names the Level it was built for. */
-export const stepsOn = (inst) => !!inst && dangerOn(inst.world) && refLevelOf(inst.ground) !== null;
+/** A ROOM READ AT EVERYONE'S OWN LEVEL (Tyler 2026-12-24): the Burning Tower, the Catacombs' descent (both `tower`) and a keyed hall (`hall`)
+    stand on no Danger step, so no reference company stands between the two sides. A hero's blow is its weapon's share of its OWN Level's reference
+    health, moved by its rating over its Level (as a heal is everywhere), and a monster's blow is its row's own number, which the hero's health and
+    rating answer: a floor or a boss is as hard as its row says, for every Level. Mana, food and drink are the item's own numbers there. */
+export const atOwnLevel = (ground) => !!ground && (ground.tower === true || typeof ground.hall === 'string');
+const onScale = (inst) => dangerOn(inst.world) && refLevelOf(inst.ground) !== null;
+/** Is the pipeline on for `inst`? On the Danger scale, on a ground whose row names the Level it was built for, and in a room read at own Levels. */
+export const stepsOn = (inst) => !!inst && (atOwnLevel(inst.ground) || onScale(inst));
 
 const R_PM = new Map();
 /** R: the reference company's rating on `ground` (src/core/bands.js bandAbs refPm: the ground's refLevel in its base kit), thousandths. */
@@ -158,7 +164,7 @@ export function protectionPct(snap, ward) {
   return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
 /** ONE BASIC ATTACK, for the hero sheet, before the monster's armor: `ground` { min, max } on a hunting ground at a monster of the hero's Level,
-    as blowAmount counts it; `hall` off the scale (halls, Tower, Catacombs), before a critical hit. Traits and Talents are not in either. */
+    as blowAmount counts it; `hall` on the old chain (a called boss), before a critical hit. Traits and Talents are not in either. */
 export function damageRange(snap, critMult) {
   const u = { ...snap, heroLv: snap.level }, L = u.heroLv, might = mightSteps(u);
   const base = 0.5005 * (topBpOf(u) / 10000) * refHealth(L);
@@ -273,7 +279,10 @@ const heldMult = (pm) => (pm ? ratioOf(held(stepsOf(Math.max(1, 1000 + pm) / 100
  */
 export function blowAmount(inst, c) {
   const { source, target } = c;
-  const R = refRatingPm(inst.ground), L0 = refLevelOf(inst.ground);
+  /* the hero's side of the blow, read against the ground's reference, or against its own Level (atOwnLevel) */
+  const plain = atOwnLevel(inst.ground), hero = isMonster(target) ? source : target;
+  const Lh = lvOf(isHero(hero) || !plain ? hero : inst.world.units.find(isHero));
+  const R = plain ? 1000 * Lh : refRatingPm(inst.ground), L0 = plain ? Lh : refLevelOf(inst.ground);
   const mult = (Number.isFinite(c.mult) ? c.mult : 1000) / 1000;
   let base, gap = 0, cond = 0;
   if (isMonster(target)) {
@@ -292,8 +301,7 @@ export function blowAmount(inst, c) {
     cond += stepsOf(c.el / 1000);
   } else {
     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
-    const L = lvOf(target);
-    base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(L) / refHealth(L0));
+    base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
     if (target.roads) base *= roadTaken(inst, target, { party: heldMult(int(c.guardedPm)), foes: heldMult(Math.min(0, int(c.dealerPm))) / heldMult(int(c.slowPm)) });
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
     cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
@@ -342,7 +350,7 @@ export function healAmount(inst, u, mean, c) {
     cast trains Magic on (abilities.js fire). */
 export function manaOn(inst, u, n, full, plain) {
   const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;
-  if (!(n > 0) || !stepsOn(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
+  if (!(n > 0) || !onScale(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground);
   const at = (m) => Math.max(1, Math.round((m * k * refMana(lvOf(u))) / refMana(L0)));
   return full > n ? Math.max(1, Math.min(at(n), at(full) - 1)) : at(n);
@@ -350,7 +358,7 @@ export function manaOn(inst, u, n, full, plain) {
 /** A FOOD'S OR A DRINK'S RESTORE as a share of the reference (D-5): HP of the ground's Level's health, mana of its mana, read at the hero's. */
 export function supplyOn(inst, u, stat, n) {
   const k = u.roads && u.roads.food ? roadShare(u, 'food') : 1;
-  if (!(n > 0) || !stepsOn(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
+  if (!(n > 0) || !onScale(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground), L = lvOf(u);
   return Math.max(1, Math.round((stat === 'mana' ? (n * refMana(L)) / refMana(L0) : (n * refHealth(L)) / refHealth(L0)) * k));
 }

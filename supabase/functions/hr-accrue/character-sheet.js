@@ -127,7 +127,7 @@ export function characterSheetOf(env, perks, nowMs) {
     ward: mit.ward,
     steady_pct: round(steadyPmOf(eq, bonus) / 10, 1),
     /* WHAT THE GEAR REALLY KEEPS OFF THE HERO in a hunt (amount.js protectionPct): a plain hit, and an elemental one. The four lines above are
-       the boss halls' and the Tower's chain, which no hunting ground reads (owner 2026-12-22), so the sheet shows these two. */
+       the called bosses' old chain, which nothing else reads (owner 2026-12-22, 2026-12-24), so the sheet shows these two. */
     physical_pct: round(protectionPct(snap, false), 1),
     elemental_pct: round(protectionPct(snap, true), 1),
     set: setBonus ? { tier: setBonus.tier, pieces: setBonus.pieces } : null,

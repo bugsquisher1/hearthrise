@@ -31,13 +31,15 @@ const load = async (root) => {
 };
 const HUNT = 'krells_hold_hall';
 const OFF = ['src/data/grounds/krells_hold/pack.js', '    formula: true,\n', ''];
-const STATS = ['hp', 'atk', 'aim', 'evasion', 'def'];
+const STATS = ['hp', 'armorPm', 'atk', 'aim', 'evasion', 'def'];
 const CONTENT = ['name', 'level', 'tier', 'cls', 'xp', 'gp', 'drops', 'spells', 'phases', 'elements', 'speed', 'bossKind', 'boss', 'add'];
 
 /* the formula's stats for row `row` at boss kind `kind` (the test's own reading of the rule, not the module's) */
 function want(M, row, kind) {
   const base = M.BS.MONSTER_ROLES[M.bosses.BOSS_KINDS[kind].role];
-  return M.BS.formulaStats({ level: row.level, role: 'k', tier: row.tier, floor: 85, fit: 'party', ground: HUNT }, { roles: { ...M.BS.MONSTER_ROLES, k: M.bosses.bossRole(base, kind) } });
+  const armorPm = M.bosses.BOSS_KINDS[kind].armorPm, s = M.BS.formulaStats({ level: row.level, role: 'k', tier: row.tier, floor: 85, fit: 'party', ground: HUNT }, { roles: { ...M.BS.MONSTER_ROLES, k: M.bosses.bossRole(base, kind) } });
+  /* his kind's armor, a share of a hero's blow (Tyler 2026-12-24), and his health written net of it */
+  return { ...s, armorPm, hp: Math.round((s.hp * (1000 - armorPm)) / 1000) };
 }
 
 const CASES = {
@@ -107,7 +109,8 @@ const MUTANTS = [
   { name: 'the switch is always on', case: 'off', off: true, edits: [['src/core/hunt/hall-formula.js', 'return !!r && r.hall.formula === true;', 'return !!r;']] },
   { name: 'the switch never reaches the hall row', case: 'derive', edits: [['src/data/boss-halls.js', "...(p.hall.formula === true ? { formula: true } : {})", '...{}']] },
   { name: 'the door skips the hall table', case: 'door', edits: [['src/core/hunt/play-rows.js', 'monsters: hallTable(groundId, MONSTERS) || groundDropsOn(groundId, MONSTERS)', 'monsters: groundDropsOn(groundId, MONSTERS)']] },
-  { name: 'a derived row drops its content', case: 'derive', edits: [['src/core/hunt/hall-formula.js', 'return Object.freeze({ ...row, hp: s.hp,', 'return Object.freeze({ tier: row.tier, hp: s.hp,']] },
+  { name: 'his armor is never read', case: 'derive', edits: [['src/core/hunt/hall-formula.js', '/ 1000)), armorPm, atk', '/ 1000)), atk']] },
+  { name: 'a derived row drops its content', case: 'derive', edits: [['src/core/hunt/hall-formula.js', 'return Object.freeze({ ...row, hp: Math.max(', 'return Object.freeze({ tier: row.tier, hp: Math.max(']] },
   { name: 'the hall reads the ground boss kind', case: 'derive', edits: [['src/core/hunt/hall-formula.js', "role: 'kind:' + kind,", "role: 'kind:ground',"]] },
   { name: 'the formula ignores the room\'s groupFit', case: 'derive', edits: [['src/core/hunt/hall-formula.js', "fit: r.ground.groupFit || 'party',", "fit: 'both',"]] },
   { name: 'a plain add is derived', case: 'derive', edits: [['src/core/hunt/hall-formula.js', 'const kind = bossKindOf(row);', "const kind = bossKindOf(row) || 'add';"]] },

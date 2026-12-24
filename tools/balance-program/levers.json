@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 979,
-  "typed": 43995,
+  "typed": 44002,
   "files": 402,
   "lever": 349,
   "notLever": 630,
@@ -8136,13 +8136,13 @@
     },
     {
      "file": "src/data/tower.js",
-     "line": 201,
+     "line": 205,
      "text": "export const CATACOMB_RULES = Object.freeze({",
      "binding": "CATACOMB_RULES"
     },
     {
      "file": "src/data/tower.js",
-     "line": 104,
+     "line": 108,
      "text": "export const TOWER_MIXES = Object.freeze([",
      "binding": "TOWER_MIXES"
     }
@@ -8206,7 +8206,7 @@
    "sites": [
     {
      "file": "src/data/tower.js",
-     "line": 88,
+     "line": 92,
      "text": "export const TOWER_FIRST_GOLD = Object.freeze([",
      "binding": "TOWER_FIRST_GOLD"
     }
@@ -8257,7 +8257,7 @@
    "sites": [
     {
      "file": "src/data/bosses.js",
-     "line": 42,
+     "line": 45,
      "text": "export const BOSS_KINDS = Object.freeze({",
      "binding": "BOSS_KINDS"
     }
@@ -23465,8 +23465,10 @@
   "src/data/tower.js#TOWER_RULES": {
    "pin": "count",
    "keys": [
+    "blowPm",
     "depthPm",
     "floorLimitMs",
+    "hpPm",
     "landingEvery",
     "landingLimitMs",
     "minLevel",
@@ -23475,7 +23477,7 @@
     "roomSize",
     "stairMs"
    ],
-   "typed": 9,
+   "typed": 11,
    "bindings": 1
   },
   "src/data/tower.js#CATACOMB_RULES": {
@@ -23511,6 +23513,7 @@
   "src/data/bosses.js#BOSS_KINDS": {
    "pin": "count",
    "keys": [
+    "armorPm",
     "blowPpm",
     "defensePm",
     "floorCapPm",
@@ -23520,7 +23523,7 @@
     "rampPm",
     "xpPpm"
    ],
-   "typed": 25,
+   "typed": 29,
    "bindings": 1
   },
   "src/data/boss-halls.js#BOSS_HALL_RULES": {

@@ -210,7 +210,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('CI-3 CONTROL: the window did not open');
       else {
         for (const [what, at, says] of [['a worn piece', '.ic-doll > [data-slot="weapon"]', /Mithril/i], ['an empty slot', '.ic-doll > [data-slot="cape"]', /^Cape$/], ['a Trait', '.ic-trait', /Worrier/i], ['a fact', '.ic-hero-facts [data-ic-tip="Health"], .ic-hero-facts .ik-row', /Rises with Level/],
-          ['Damage', '.ik-row:has-text("Damage")', /on hunting grounds, before armor[^]*Halls, Tower, Catacombs\s*1–214/]]) {
+          ['Damage', '.ik-row:has-text("Damage")', /on hunting grounds, before armor[^]*Summoned Bosses\s*1–214/]]) {
           await page.hover(W + at);
           await page.waitForTimeout(350);
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));

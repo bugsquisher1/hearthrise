@@ -72,7 +72,7 @@ export const CHARACTER = {
   tip_item_level_2: 'Um Nível de Item maior aumenta o dano causado e reduz o dano sofrido.',
   tip_damage: 'A faixa de dano de um ataque básico contra um alvo sem armadura. Depende do Nível, da habilidade de combate e da arma.',
   tip_damage_2: 'A maioria das habilidades causa uma parte deste dano.',
-  damage_halls: 'Salões, Torre, Catacumbas',
+  damage_halls: 'Chefes Invocados',
   tip_hit: 'A chance de um ataque básico acertar uma criatura do mesmo Nível. Depende da habilidade de combate e do equipamento.',
   tip_hit_2: 'Criaturas com mais defesa são mais difíceis de acertar.',
   tip_crit: 'A chance de um ataque básico causar 50% a mais de dano. Depende do equipamento.',

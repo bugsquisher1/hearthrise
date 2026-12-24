@@ -543,7 +543,7 @@ const ARMS = {
       const boss = { id: 2, side: 'mon', kind: BOSS, pocket: 0, alive: true, hp: 1000000, maxHp: 1000000, x: 55, y: 23, statuses: [] };
       const cap = { id: 3, side: 'mon', kind: NAMED, pocket: 0, alive: up, hp: up ? 100 : 0, maxHp: 600, x: 56, y: 23, statuses: [] };
       const inst = { world: { units: [boss, cap], packs: [{}] }, ground: X.ground, heroes: {} };
-      return X.D.landHit(inst, { atMs: 0, emit: () => {}, rng: null }, null, boss, 100000, null, null).dmg;
+      return X.D.landHit(inst, { atMs: 0, emit: () => {}, rng: { int: (a) => a, chance: () => false } }, null, boss, 100000, null, null).dmg;
     };
     const up = blow(true), down = blow(false);
     if (!(up < down && Math.abs(up * 1000 - down * ROWS[BOSS].phases.guardPm) <= 1000)) bad.push('HL-NAMED the named add shields him to ' + up + ' of ' + down);

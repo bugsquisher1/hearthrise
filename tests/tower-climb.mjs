@@ -85,7 +85,7 @@ async function load(root) {
   return { ...(await H.loadEdge(root)), T: await import(u('src/core/hunt/tower.js') + V), TD: await import(u('src/data/tower.js') + V),
     MON: await import(u('src/data/monsters.js') + V), BS: await import(u('src/data/balance-sheet.js') + V), CB: await import(u('src/core/combat.js') + V),
     G: await import(u('src/data/hunt-grounds.js') + V), SMD: await import(u('src/data/session-modes.js') + V), CH: await import(u('src/data/chests.js') + V), HG: await import(u('src/core/hunt-ground.js')),
-    DD: await import(u('src/data/danger.js') + V), DZ: await import(u('src/core/hunt/danger.js') + V), BO: await import(u('src/data/bosses.js') + V),
+    DD: await import(u('src/data/danger.js') + V), DZ: await import(u('src/core/hunt/danger.js') + V), MR: { REACH_ROLES: (await import(u('src/data/monster-roles.js') + V)).MONSTER_ROLES }, BO: await import(u('src/data/bosses.js') + V),
     BP: await import(u('src/core/hunt/boss-phases.js') + V),
     P: await loadPlay(root), root };
 }
@@ -124,8 +124,11 @@ async function roomArm(db, M) {
       const s = M.BS.formulaStats({ level: L, role: keeper ? 'keeper' : mix.role, tier: base.tier, floor: L, fit: R.fit, ground: R.hunt }, { roles });
       const k = ratioAt(F) * (keeper ? 1 : share);
       /* HP and blow: the formula's x the depth x the room's share (within a point: the oracle's power walks another order); the rest the formula's */
-      if (Math.abs(row.hp - Math.max(1, Math.round(s.hp * k))) > 1 || Math.abs(row.atk - Math.max(1, Math.round(s.atk * k))) > 1) {
-        bad.push(`TC-ROOM floor ${F}: ${id} stands ${row.hp} HP / atk ${row.atk}, not the formula's ${keeper ? 'keeper' : mix.role} at Level ${L} x ${k.toFixed(4)} (${Math.round(s.hp * k)} / ${Math.round(s.atk * k)})`); }
+      /* its armor is its reach's, a share of a hero's blow (Tyler 2026-12-24), and its health is written net of it */
+      const armor = M.MR.REACH_ROLES[mix.reach].armor, hp = (s.hp * k * R.hpPm * (1 - armor)) / 1000, atk = (s.atk * k * R.blowPm) / 1000;
+      if (row.armorPm !== Math.round(1000 * armor)) bad.push(`TC-ROOM floor ${F}: ${id} wears armor ${row.armorPm}, not its reach's ${1000 * armor}`);
+      if (Math.abs(row.hp - Math.max(1, Math.round(hp))) > 1 || Math.abs(row.atk - Math.max(1, Math.round(atk))) > 1) {
+        bad.push(`TC-ROOM floor ${F}: ${id} stands ${row.hp} HP / atk ${row.atk}, not the formula's ${keeper ? 'keeper' : mix.role} at Level ${L} x ${k.toFixed(4)} (${Math.round(hp)} / ${Math.round(atk)})`); }
       if (row.def !== s.def || row.aim !== s.aim || row.evasion !== s.evasion || row.xp !== s.xp) bad.push(`TC-ROOM floor ${F}: ${id}'s defense, aim, evasion or XP is not the formula's at Level ${L}`);
       if (row.xp > towerXpMax(F)) bad.push(`TC-ROOM floor ${F}: ${id} carries ${row.xp}, over the floor's bound ${towerXpMax(F)}`);
     }
@@ -163,7 +166,7 @@ async function engineArm(db, M) {
   if (floors.some((f, i) => f !== i + 1)) bad.push(`TC-ENGINE the floors cleared are not 1, 2, 3, ... from the server's floor: ${floors.slice(0, 20)}`);
   if (!r.ended.some((e) => / died$/.test(e))) bad.push(`TC-ENGINE the climb ended ${JSON.stringify(r.ended)}, not died`);
   /* A KNOCK-OUT IS THE HERO'S OWN, under Everyone Returns too (1913-party-fall-together.sql: the party's line never ends a climb) */
-  const two = climbOf(M, { level: [20, 1], roles: ['tank', 'melee_dps'], fall: true, spanMs: 1200000 });
+  const two = climbOf(M, { level: [20, 1], roles: ['tank', 'melee_dps'], fall: true, spanMs: 2400000 });
   if (!two.ended.some((e) => /melee_dps died$/.test(e))) bad.push(`TC-ENGINE CONTROL: the weak climber was not knocked out first: ${JSON.stringify(two.ended)}`);
   if (two.ended.some((e) => /party_member/.test(e))) bad.push(`TC-ENGINE a knock-out ended the others' climb under Everyone Returns: ${JSON.stringify(two.ended)}`);
   if (r.totals.coin || Object.keys(r.items).length) bad.push(`TC-ENGINE the Tower paid coin ${r.totals.coin} or items ${JSON.stringify(r.items)}`);
@@ -389,8 +392,8 @@ async function doorsArm(db, M) {
   const runs = {};
   for (const door of ['closed', 'viewed']) {
     const r = await H.inTx(db, async () => {
-      /* a bare Level 20 (a bare Level 12 tops out at floor 9 on the formulas' floors, lane/tower-boss-formula): it crosses a landing */
-      const h = await climber(db, M, { level: 20 });
+      /* a bare Level 14 (on the hunting grounds' damage a bare Level 20 is still climbing when the span runs out): it crosses a landing */
+      const h = await climber(db, M, { level: 14 });
       const s0 = await rows(db, h);
       try { await drive(db, M, door, h); } catch (e) { return { err: String(e.message).slice(0, 400) }; }
       return { s0, s1: await rows(db, h) };

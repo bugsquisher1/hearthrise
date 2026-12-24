@@ -77,7 +77,7 @@ const RULES = {
   /* a weapon's damage number moves no blow on an open ground (its item Level does), so its row names the old arenas where it counts */
   'IT-6': (M) => {
     const bad = [], rows = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id].slot === 'weapon').flatMap((id) => M.BM.statLines(id).filter((s) => ['strB', 'rangeStrB', 'magicStrB'].includes(s.key)).map((s) => [id, s.label]));
-    for (const [id, label] of rows) if (!/Halls, Tower, Catacombs/.test(label)) bad.push(id + ' says "' + label + '"');
+    for (const [id, label] of rows) if (!/Summoned Bosses/.test(label)) bad.push(id + ' says "' + label + '"');
     if (rows.length < 20) bad.push('CONTROL: only ' + rows.length + ' damage rows');
     const mean = (off) => { const its = M.ITEMS, w = M.P.kitFor(100, 'melee_dps', true).weapon, was = its[w].strB; if (off) its[w].strB = 0; try { return hits(M, 'muster_barrows', 100, 1, kit(M, 1, 100, {})); } finally { its[w].strB = was; } };
     const gap = more(mean(false), mean(true));
@@ -190,7 +190,7 @@ const RULES = {
 
 const A = 'src/core/hunt/amount.js', D = 'src/core/hunt/damage.js';
 const MUTANTS = [
-  { name: 'the damage row names no place', rule: 'IT-6', edits: [['src/data/text/shell.js', "melee_damage: 'Melee damage (Halls, Tower, Catacombs)'", "melee_damage: 'Melee damage'"]] },
+  { name: 'the damage row names no place', rule: 'IT-6', edits: [['src/data/text/shell.js', "melee_damage: 'Melee Damage (Summoned Bosses)'", "melee_damage: 'Melee Damage'"]] },
   { name: 'the scale reads no ammo again', rule: 'IT-1', edits: [[A, '+ (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);', '+ mightSteps(source);']] },
   { name: 'the card says the old bane', rule: 'IT-2', edits: [['src/core/upgrade-pick.js', 'export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));', 'export const banePctOf = (mult) => Math.round((mult - 1) * 100);']] },
   { name: 'bane adds nothing', rule: 'IT-2', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },

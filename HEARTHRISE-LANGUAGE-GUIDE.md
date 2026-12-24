@@ -512,7 +512,7 @@ Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/
 - **Gear cuts:** on hunting grounds Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
 
 **Since v0.3.37 (live 2026-12-22).** These are the words and the facts:
-- **Physical Protection** and **Elemental Protection** replace Absorb, Dodge, Ward and Damage Reduction on the hero sheet. Each is how much less damage a hit does on hunting grounds than with no gear. Boss halls, the Burning Tower and the Unmarked Catacombs keep the older rules, so the tooltip names hunting grounds.
+- **Physical Protection** and **Elemental Protection** replace Absorb, Dodge, Ward and Damage Reduction on the hero sheet. Each is how much less damage a hit does on hunting grounds than with no gear. Boss halls, the Burning Tower and the Unmarked Catacombs use the same rules since 2026-12-24, read at the hero's own Level. Only called bosses and training dummies keep the older rules (Max Hit).
 - Heavy armor protects most from physical hits, Light from elemental hits, Medium evenly. A piece's line reads "+9 Heavy armor".
 - Reinforced: more protection, less accuracy. Fitted: the reverse. Heavy (weapon): more damage, less accuracy. True: the reverse.
 - Capes give the full number shown, 1% to 5%, and boots add to it. A meal adds up to 1.7%, and its card shows the real number.

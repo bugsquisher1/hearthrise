@@ -319,7 +319,15 @@ function dropOnSlot(ctx, el, ev, hit) {
   if (fromSlot) {
     const from = Number(ev.dataTransfer.getData(SLOT_DRAG));
     const bar = serverBar(ctx.character);
-    if (!bar || from === to || !bar[from] || iron?.mayDrop(el, from, hit) === false) return true;
+    if (!bar || !bar[from]) return true;
+    /* The new interface: one priority order through both groups. An empty cell is the last priority; an ability asks Swap or its priority. */
+    if (iron) {
+      const d = iron.dropAt(el, from, hit);
+      if (!d || d.slot === from || !d.plan(bar)) return true;
+      if (d.slot === null) runDrop(ctx, el, d.plan); else openDropMenu(ctx, el, hit, from, d.slot, bar, d);
+      return true;
+    }
+    if (from === to) return true;
     /* Onto an empty slot it just moves; onto an action, the player chooses: swap or insert. */
     if (!bar[to]) runDrop(ctx, el, (b) => movePlan(b, from, to));
     else openDropMenu(ctx, el, hit, from, to, bar);
@@ -372,23 +380,25 @@ function setPanel(ctx, el, open) {
 }
 
 /* THE DROP MENU (Tyler 10-19): dropped onto an action, the dragged action's name, Swap with <target>,
-   Insert here (it shifts the rest along) — off when there is no empty slot to shift into — and Cancel; Escape or a
+   Insert here (it shifts the rest along) — off when there is no empty slot to shift into — and Cancel; on the new interface's bar (`prio`,
+   iron-bar.js dropAt) the second press names the priority it gives, and always has room; Escape or a
    press anywhere else cancels. Nothing moves until the server confirms the one intent a choice sends. */
-function openDropMenu(ctx, el, li, from, to, bar) {
+function openDropMenu(ctx, el, li, from, to, bar, prio = null) {
   closeDropMenu(el);
   const menu = el.querySelector('.hb-drop');
   text(menu.querySelector('.hb-drop-t'), actionName(bar[from].action));
   text(menu.querySelector('[data-x="swap"]'), t('widgets.swap_with', { action: actionName(bar[to].action) }));
-  menu.querySelector('[data-x="insert"]').disabled = !insertPlan(bar, from, to);
+  menu.querySelector('[data-x="insert"]').disabled = !prio && !insertPlan(bar, from, to);
+  if (prio) text(menu.querySelector('[data-x="insert"]'), prio.says);
   const b = el.querySelector('.hb-bar').getBoundingClientRect(), r = li.getBoundingClientRect();
-  menu.style.left = Math.round(Math.max(0, Math.min(b.width - 240, r.left - b.left - 90))) + 'px';
   cls(menu, 'is-on', true);
+  menu.style.left = Math.round(Math.max(0, Math.min(b.width - menu.offsetWidth, r.left - b.left - 90))) + 'px';
   const doc = ctx.doc;
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDropMenu(el); } };
   const onDown = (e) => { if (!menu.contains(e.target)) closeDropMenu(el); };
   doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('pointerdown', onDown, true);
-  DROP.set(el, { from, to, off: () => { doc.removeEventListener('keydown', onKey, true); doc.removeEventListener('pointerdown', onDown, true); } });
+  DROP.set(el, { from, to, insert: prio ? prio.plan : (b) => insertPlan(b, from, to), off: () => { doc.removeEventListener('keydown', onKey, true); doc.removeEventListener('pointerdown', onDown, true); } });
   menu.querySelector('[data-x="swap"]').focus();
 }
 function closeDropMenu(el) {
@@ -487,7 +497,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
     const x = hit.getAttribute('data-x');
     closeDropMenu(el);
     if (d && x === 'swap') runDrop(ctx, el, (b) => swapPlan(b, d.from, d.to));
-    else if (d && x === 'insert') runDrop(ctx, el, (b) => insertPlan(b, d.from, d.to));
+    else if (d && x === 'insert') runDrop(ctx, el, d.insert);
     return;
   }
   if (action !== 'slot') return;

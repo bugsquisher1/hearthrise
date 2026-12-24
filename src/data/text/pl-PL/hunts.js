@@ -73,6 +73,8 @@ export const HUNTS = {
   plan_here: 'Ustaw jako następne',
   plan_saved: 'Następne polowanie: {ground}. Kliknij Dalej, aby je rozpocząć.',
   ir_plan_saved: 'Następne polowanie: {ground}. Rozpoczniesz je przyciskiem „Dalej” w Raporcie z polowania.',
+  plan_train_saved: 'Następne polowanie: {ground}. Zatrzymaj trening, a potem je rozpocznij.',
+  plan_train_tip: 'Ustawia następne polowanie. Zatrzymaj trening, a potem je rozpocznij.',
   plan_undone: 'Następne polowanie: to samo co ostatnio',
   setup_saved: 'Zestaw dla: {ground}',
   head_before: 'Przed wejściem',

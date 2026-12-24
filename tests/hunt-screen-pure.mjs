@@ -338,13 +338,13 @@ async function pure(base) {
     S.role = 'healer'; S.discipline = 'restoration';
     cs = characterOf(env);
     const wrong = whyOf(M, cs, 0) || {};
-    /* slot 0's Power Strike and a slot holding Turning Blow each name the one worn set that casts it (action-facts.js weaponsFor): since
+    /* slot 0's Power Strike and a slot holding Sweeping Blow each name the one worn set that casts it (action-facts.js weaponsFor): since
        2026-12-23 no two weapon types share a move, and the staff has nothing in either's place */
     if (wrong.text !== 'Requires Sword and shield' || !wrong.strike || !wrong.glyph) fails.push('HS-20 the wrong-weapon slot reads ' + JSON.stringify(wrong));
     const strike0 = env.hunt_settings.slots[0];
     env.hunt_settings.slots[0] = Object.assign({}, strike0, { action: { type: 'ability', id: 'turning_cut' } });
     const cut = whyOf(M, characterOf(env), 0) || {};
-    if (cut.text !== 'Requires Club, hammer or bare hands' || !cut.strike || !cut.glyph) fails.push('HS-20 the Turning Blow slot reads ' + JSON.stringify(cut));
+    if (cut.text !== 'Requires Club, hammer or bare hands' || !cut.strike || !cut.glyph) fails.push('HS-20 the Sweeping Blow slot reads ' + JSON.stringify(cut));
     env.hunt_settings.slots[0] = strike0;
     sweep(cs, 'the healer bar');
     /* A SLOT THIS PARTY CAN'T FIRE: wanting more hurt heroes than the party holds never holds. Not struck: it says so, and the

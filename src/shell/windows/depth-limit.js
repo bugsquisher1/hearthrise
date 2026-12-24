@@ -21,7 +21,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 
 const step = (by, words) => '<button type="button" class="hh-seg" data-hs-act="limit" data-by="' + by + '" aria-label="' + esc(t(words)) + '" title="' + esc(t(words)) + '">' + (by < 0 ? '−' : '+') + '</button>';
 
-export const limitHtml = () => '<div class="hw-limit" hidden><div class="hw-limit-set"><span>' + esc(t('depth.limit')) + '</span><span class="hh-step">'
+export const limitHtml = () => '<div class="hw-limit" hidden><div class="hw-limit-set"><span class="hw-limit-name">' + esc(t('depth.limit')) + '</span><span class="hh-step">'
   + step(-1, 'depth.limit_less') + '<b class="hh-step-val" aria-live="polite"></b>' + step(1, 'depth.limit_more') + '</span></div>'
   + '<p data-k="best" title="' + esc(t('depth.best_depth_tip')) + '"><span>' + esc(t('depth.best_depth')) + '</span><b></b></p><p data-k="death"><span>' + esc(t('depth.last_death')) + '</span><b></b></p></div>';
 

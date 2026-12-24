@@ -60,6 +60,7 @@ export const TRAINING = {
   busy_storage: 'Zatrzymaj trening, aby użyć Magazynu',
   busy_hunts: '{doing} {at}. Zatrzymaj trening, aby wybrać polowanie.',
   hold: '{list} [trenuje|trenują|trenują]. Najpierw zatrzymaj trening.',
+  hold_next: '{name} trenuje. Zatrzymaj trening, a potem rozpocznij następne polowanie.',
   press_stop: 'Zatrzymaj trening',
   stop_tip: 'Opłacona godzina nie jest zwracana.',
   in_party: 'Niedostępne w drużynie.',

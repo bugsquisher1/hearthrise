@@ -512,7 +512,7 @@ const MUTANTS = [
   ['AC-1 the conditions take the room of the foot', 'src/styles/iron-action.css', '.cfa-list { flex: 1; min-height: 0;', '.cfa-list { flex: none; height: 330px;'],
   ['AC-1 Leave Hunt stands beside five tiers', 'src/styles/iron-action.css', '.cfa-out { display: flex;', '.cfa-out { width: 420px; display: flex;'],
   ['AC-1 the window grows with what it shows', 'src/styles/iron-action.css', '[data-hs-win="configure-action"] { height: 552px; }', '[data-hs-win="configure-action"] { height: auto; }'],
-  ['AC-1 the mana and the cooldown stand below the other facts', DIR + 'facts.js', '  return row(\'ironhud.mana_cost\',', '  return row(\'configure.targets\', targetsOf(r)).repeat(3) + row(\'ironhud.mana_cost\','],
+  ['AC-1 the mana and the cooldown stand below the other facts', 'src/shell/windows/action-iron/facts.js', "  return (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',", "  return row('configure.targets', targetsOf(r)) + effectRows(k) + statusRows(r, k.version) + (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown',"],
   ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 450px) {', '@container cfa (max-height: 40px) {'],
   ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
   ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],

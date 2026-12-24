@@ -1680,7 +1680,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.waitForTimeout(300);
         const wrong = await why(0);
         /* slot 0's Power Strike names the one worn set that casts it (action-facts.js weaponsFor): since 2026-12-23 no two weapon types share
-           a move. hunt-screen-pure HS-20 reads Turning Blow's label too. */
+           a move. hunt-screen-pure HS-20 reads Sweeping Blow's label too. */
         if (wrong.text !== 'Requires Sword and shield' || !wrong.off || !wrong.glyph) fails.push('HS-20 the wrong-weapon slot reads ' + JSON.stringify(wrong));
         await sweep('the healer bar');
         /* A SLOT THIS PARTY CAN'T FIRE (lane/a-silent-triggers): wanting more hurt heroes than the party holds never holds. Not struck: it says

@@ -21,10 +21,10 @@ import { applyImbue } from '../../../session/imbue-intents.js';
 import { giveItem } from '../../../session/storage-intents.js';
 
 import { imbueEffect, imbueHours, imbuePct, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { purseShort, needGoldWords, runIntent } from '../../intent-words.js';
 import { itemIconHtml } from '../../widgets/bits.js';
-import { hasRoom, heroesOf, heroName, isOut } from './state.js';
+import { hasRoom, heroesOf, heroName } from './state.js';
 import { emptySlotHtml, slotLabel } from './cells.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
@@ -101,11 +101,11 @@ export function imbueOff(ctx, cs, id) {
   if (lv && imbuePct(id, band, lv.level) === null) return imbueEffect(id, band, lv.level);
   if (!own.total && !own.hours) return t('allheroes.imbue_not_owned');
   if (!(equipmentOf(cs) || {})[slot]) return t('allheroes.imbue_equip');
-  if (isOut(cs)) return t('details.why_town');
+  if (outHunting(cs)) return t('details.why_town');
   if (!s || s.wearable[id] !== true || fee === undefined) return t('allheroes.imbue_not_owned');
   if (purseShort(cs, fee)) return needGoldWords(fee);
-  const mine = own.stored || own.hours || own.bags.some((x) => x.cs === cs), from = own.bags.find((x) => !isOut(x.cs));
-  if (!mine && !from) return busyWords(own.bags[0].cs, t('details.why_hunting', { hero: heroName(own.bags[0].cs) }), 'details.why_hero_training', { hero: heroName(own.bags[0].cs) });
+  const mine = own.stored || own.hours || own.bags.some((x) => x.cs === cs), from = own.bags.find((x) => !outHunting(x.cs));
+  if (!mine && !from) return t('details.why_hunting', { hero: heroName(own.bags[0].cs) });
   return mine || hasRoom(cs, imbueItemOf(id)) ? '' : t('allheroes.why_full');
 }
 /** Its button. One that takes another's place asks nothing: the hours left on the old one are kept (2755-imbue-nine.sql); the same one again adds its hours. */
@@ -120,7 +120,7 @@ export function imbueNow(ctx, sc, cs, id, repaint) {
   const s = imbueSectionOf(cs), slot = imbueSlotOf(id);
   if (sc.pending || imbueOff(ctx, cs, id)) return;
   sc.ask = null; sc.undo = null;
-  const own = ownedOf(ctx, id), item = imbueItemOf(id), from = own.stored || own.hours || own.bags.some((x) => x.cs === cs) ? null : own.bags.find((x) => !isOut(x.cs)).cs, fee = s.fees[id];
+  const own = ownedOf(ctx, id), item = imbueItemOf(id), from = own.stored || own.hours || own.bags.some((x) => x.cs === cs) ? null : own.bags.find((x) => !outHunting(x.cs)).cs, fee = s.fees[id];
   runIntent(sc, repaint, async () => {
     const a = from ? await giveItem(ctx.account, from, item, 1, cs) : { ok: true };
     return a.ok ? applyImbue(ctx.account, cs, id, slot, fee) : a;

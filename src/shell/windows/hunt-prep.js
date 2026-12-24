@@ -28,7 +28,6 @@
 // place; every control is off while an intent is in flight, and changes show only from the re-read envelope.
 // ════════════════════════════════════════════════════════════════════════
 import { heroTitle } from '../hero-title.js';
-import { huntOf } from '../../session/hunt-sections.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { carryRows, carryWords, askCarry } from '../carry-in.js';
 import { itemName } from '../widgets/bits.js';
@@ -43,6 +42,7 @@ import { runIntent } from '../intent-words.js';
 import { ironDoor } from './social-iron/door.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { askBeforeShut } from '../start-open.js';
+import { outHunting } from '../training-words.js';
 
 /* a food or a drink: a bar slot of its own eats or drinks it (bar-assign.js barKind) */
 const barConsume = (id) => { const k = barKind(id); return k === 'food' || k === 'drink'; };
@@ -96,8 +96,7 @@ renderHuntPrep.patch = function patchHuntPrep(body, ctx) {
   const host = body.querySelector('.ld-host');
   if (host) { IRON.patch(host, repaint, (m) => m.patchLoadouts(host, ctx, sc, repaint)); return; }
   const root = body.querySelector('.hw-prep');
-  const h = huntOf(cs);
-  const hunting = !!h && !h.ended;
+  const hunting = outHunting(cs);
   patchSetups(root, ctx, sc, hunting);
   patchCarry(root, ctx, cs, sc, hunting);
   patchBuilder(root, ctx, sc, hunting, repaint);

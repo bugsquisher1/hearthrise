@@ -1308,7 +1308,7 @@ const MUTANTS = [
   ['AW-22 a held Start is never sent', 'src/shell/windows/work-jobs.js', 'if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint();', 'repaint();'],
   ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', '  if (!r || !startable(r, v)) {', '  if (!r || !r.quote) {'],
   ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) : ', ' : '],
-  ['jobs: a job names a hero out hunting (AW-J2c)', 'src/shell/job-words.js', 'o !== cs && !(huntOf(o) && !huntOf(o).ended)', 'o !== cs'],
+  ['jobs: a job names a hero out hunting (AW-J2c)', 'src/shell/job-words.js', 'o !== cs && !outHunting(o)', 'o !== cs'],
   ['jobs: a job names the first holder, not the fullest (AW-J2c)', 'src/shell/job-words.js', 'b.qty - a.qty || a.slot - b.slot', 'a.slot - b.slot'],
   ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'purse, job, off: list.off, why: startJobBlock(cs),', "purse, job, off: list.off, why: '',"],

@@ -17,6 +17,9 @@ Rules and numbers: `src/data/imbue-rules.js`. Server: migrations 2750 to 2755. O
 - Live on 2026-12-24: none worn, about 34 made ones in three stacks.
 
 ## Order
+0. FIRST 2670, 2672 and 2730 (training in town). 2755 restates `hr_imbue_apply` and `hr_flame_temper_settle` over 2730's bodies and pins them, so it refuses without 2730.
+   2755 keeps 2730's rule in all four of its functions: a hero in training imbues and adds hours, its training uses up none and its start takes none out of Storage; a hero out hunting is refused.
+   Proof: `node tests/training-in-town-db.mjs --mutate` and 2755's own check (h).
 1. 2750, 2751, 2753, 2754, 2755, then the hr-accrue deploy, then the live baseline (`node tests/live-hash-drift.mjs --live --write`, Coordinator only), then the site. 2755 must be in before the engine: an older report check refuses the key `imb`.
    `edge-payload` and `live-hash-drift` are red on this branch until those steps are done, and must be green before the push.
    Shipped together with the eight Traits: 2750 to 2755, the deploy, 2756 to 2759, the baseline, the site.

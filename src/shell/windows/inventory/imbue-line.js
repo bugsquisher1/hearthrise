@@ -20,14 +20,13 @@ import { EXTEND_TIERS, extendTierOf } from '../../../data/imbue-extend.js';
 import { REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
 import { lifeMs } from '../../../core/imbue.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { applyImbue, extendImbue } from '../../../session/imbue-intents.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { runIntent } from '../../intent-words.js';
 
 import { imbueEffect, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
@@ -62,12 +61,11 @@ export function imbueLineOf(st) {
   if (!ids.length) return null;
   const lv = levelOf(st.cs);
   const level = lv ? lv.level : null;
-  const h = huntOf(st.cs);
-  const hunting = !!h && !h.ended;
+  const hunting = outHunting(st.cs);
   const worn = sec.worn[slot] || null;
   const list = ids.map((id) => {
     const band = imbueBandOf(id), fee = Object.prototype.hasOwnProperty.call(sec.fees, id) ? sec.fees[id] : null;
-    const why = hunting ? busyWords(st.cs, REFUSAL_VERB_WORDS.imbue_apply.hunt_open)
+    const why = hunting ? REFUSAL_VERB_WORDS.imbue_apply.hunt_open
       : fee === null ? t('bag.imbue_needs_piece')
         : sec.wearable[id] !== true ? t('bag.imbue_needs_level', { level: imbueWornFrom(id, band) }) : '';
     const better = sec.made[id] || [0, 0], held = heldCount(st.cs, imbueItemOf(id)) + better[0] + better[1], saved = sec.hours[id] || 0;
@@ -76,7 +74,7 @@ export function imbueLineOf(st) {
   if (!worn && !list.length) return null;
   const stored = worn ? inList(bankOf(st.cs), imbueItemOf(worn.id)) + (sec.made[worn.id] || [0, 0]).reduce((a, b) => a + b, 0) + (sec.hours[worn.id] || 0) : 0;
   const fits = worn ? EXTEND_TIERS[extendTierOf(worn.band)] : [];   // the pieces of the bosses near its own Level; the server refuses any other
-  const more = fits.map((piece) => ({ piece, held: heldCount(st.cs, piece), why: hunting ? busyWords(st.cs, REFUSAL_VERB_WORDS.imbue_extend.hunt_open) : '' }))
+  const more = fits.map((piece) => ({ piece, held: heldCount(st.cs, piece), why: hunting ? REFUSAL_VERB_WORDS.imbue_extend.hunt_open : '' }))
     .filter((r) => r.held >= IMBUE.extendPieces);
   return { worn: worn ? { ...worn, effect: imbueEffect(worn.id, worn.band, level) } : null, next: stored > 0, list, more, fits };
 }

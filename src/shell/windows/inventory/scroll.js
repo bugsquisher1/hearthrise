@@ -24,10 +24,9 @@ import { charLevelFromXp } from '../../../core/xp.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { blessingsOf } from '../../../session/item-sections.js';
 import { heroScrollsOf } from '../../../session/scroll-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { huntName } from '../../../session/party-sections.js';
 import { monsterName, skillName } from '../../widgets/bits.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { SCROLL_ART } from './scroll-door.js';
 
 export const scrollPanelBody = () => '<div class="ds"><div class="ds-head"><img src="' + SCROLL_ART + '" alt="" width="64" height="64" draggable="false"><div><h4 class="ds-name">' + esc(t('bag.scroll')) + '</h4><p class="ds-lore">'
@@ -45,10 +44,10 @@ export function givesBack(s, level, blessed) {
 
 const holdsBlessing = (cs) => { const b = blessingsOf(cs); return !!b && b.tiers.some((x) => x.held); };
 /* what holds Use Scroll back: a hunt, or a Blessing on a hero whose scroll has only its own left to give */
-export const whyNot = (st, s, out, blessed) => (out ? busyWords(st.cs, t('notices.sc_town')) : blessed && s.blessing && !Object.keys(s.xp).length ? t('notices.sc_blessed') : '');
+export const whyNot = (st, s, out, blessed) => (out ? t('notices.sc_town') : blessed && s.blessing && !Object.keys(s.xp).length ? t('notices.sc_blessed') : '');
 
 export function patchScrollPanel(host, st, list) {
-  const h = huntOf(st.cs), out = !!h && !h.ended, blessed = holdsBlessing(st.cs), level = levelOf(st.cs), now = Date.now();
+  const out = outHunting(st.cs), blessed = holdsBlessing(st.cs), level = levelOf(st.cs), now = Date.now();
   if (Number(host.getAttribute('data-n')) !== list.length) { host.setAttribute('data-n', String(list.length)); host.parentElement.scrollTop = 0; }
   markup(host.querySelector('.ds-list'), list.map((s) => { const why = whyNot(st, s, out, blessed); return '<li class="ds-one"><div class="ds-facts">'
     + (s.monster ? IK.row(t('notices.sc_slain'), monsterName(s.monster)) : '') + (s.hunt ? IK.row(t('notices.sc_where'), huntName(s.hunt)) : '') + IK.row(t('notices.sc_when'), localWhen(s.diedMs, now)) + '</div><div class="ds-gives">'

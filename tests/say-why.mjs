@@ -430,7 +430,7 @@ export const REASONS = Object.freeze({
     { cond: 'rules && !no && !sc.pending', words: 'held.concat(rules ?', where: 'the Loot Rule\'s choices: why one is off, and the rules still loading, stand under the group' },
   ],
   'src/shell/windows/inventory/grid.js': [
-    { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null, rares), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
+    { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null, rares), depWhy]", where: 'Deposit: out hunting the selection line beside it says Storage is in town (storage-model.js storeOffWhy)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
     { cond: '!st.shop', words: "t('satchel.loading_shop_prices')", where: 'Sell Selected / Sell All: off only before the shop section loads; the tools row value line says so' },
     { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? (unplanned ? tw('shop.dispatch_none_set') : dWhy) : '', false);", where: 'Apply Loot Rules: its own line in the foot (out hunting, reading the bag, no plan set); gone with no plan set, and under ?ui=iron gone in a hunt and always there in town (P2-15)' },
@@ -444,12 +444,12 @@ export const REASONS = Object.freeze({
     { cond: 'purseShort(st.cs, ring.offer.gold)', words: "payWord(st.sc, 'ring', ring.offer.gold,", where: 'Unlock the Key Ring with a purse the server says is short: the press itself reads "Need 25,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/windows/inventory/doll.js': [
-    /* the yard turns every gear press off; in a hunt nothing comes off alone (Tyler 2026-12-06, gear-gate.js huntWearWhy) */
-    { cond: '!worn || !!offWhy', words: 'said ? sc.msg : offWhy', where: 'the slot line says why: the yard is running, or in a hunt gear comes off in town' },
-    { cond: 'locked || !!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
-    { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: offWhy })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, the hunt\'s rule for it (huntWearWhy) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
+    /* in a hunt nothing comes off alone (Tyler 2026-12-06, gear-gate.js huntWearWhy) */
+    { cond: '!worn || !!offWhy', words: 'said ? sc.msg : offWhy', where: 'the slot line says why: in a hunt gear comes off in town' },
+    { cond: '!!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
+    { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: rule })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level or the hunt\'s rule for it (huntWearWhy); where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
-    { cond: 'sc.pending || !bw || !!bw.off', words: 'bw.text + (bw.off && !o.locked ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says, or the yard, which the row\'s need line says (pieceFitLines), and a press says it (data-off-why)' },
+    { cond: 'sc.pending || !bw || !!bw.off', words: 'bw.text + (bw.off ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says' },
     { cond: 'sc.pending || !!storeWhy', words: "(storeWhy ? ' · ' + storeWhy : '')", where: 'a Trait piece\'s Deposit (1627-rare-storage-town.sql): off in a hunt, which the button says' },
     { cond: 'sc.pending || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
@@ -501,7 +501,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/storage.js': [
     { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow-why'), grow && grow.next ? gWhy : '');", where: 'Expand bag in Storage: the line under it says the gold is being read, or how much more gold (expandBlock); before the bag size is read, and at the largest, the press is not drawn' },
     { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt; with no plan set the press is not drawn)' },
-    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ?", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
+    { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ||", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
   ],
   'src/shell/windows/services.js': [
     /* a bought hunting block (1058-hunting-blocks.sql): the quote line's words live in the text home (shop.block_full, block_used, block_quote_short) */
@@ -544,7 +544,7 @@ export const REASONS = Object.freeze({
     { cond: '!!why', words: ".hb-buy-why'), why", where: 'the bar\'s refill panel line' },
   ],
   'src/shell/widgets/upgrade-line.js': [
-    { cond: '!show || !!opt.locked', words: 'GEAR_HUNT_WORDS.upgrades', where: 'the upgrade line\'s why' },
+    { cond: '!pick) || !show', words: "'.hw-upgrade-q'), show ? upgradeWords(plan)", where: 'the upgrade line\'s own words: with only choices left they say which' },
   ],
   'src/shell/windows/hunts.js': [
     { cond: 'follower', words: "t('hunts.lead_follower')", where: 'the page lead for a party member' },

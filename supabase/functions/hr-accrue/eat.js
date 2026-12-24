@@ -67,7 +67,7 @@ import { INTENT_ERRORS, intentNameOf, catalogueGet, requiresKey, guardStampKeys 
 import { ITEMS } from '../../../src/data/items.js';
 import { gateAndRead, applyDelta, refusalBody } from './spend.js';
 import { settleBeforeMutate } from './settle-first.js';
-import { huntOpenOf } from './hunt-settle.js';
+import { huntOpenOf, trainsIn } from './hunt-settle.js';
 import { decidedFirst } from './press-decided.js';
 
 /** The verb's own name. */
@@ -246,8 +246,8 @@ async function eatOnce(o, press) {
 
   /* (1a) ON A HUNT? REFUSED (Security, reopen review 2026-10-19). In a hunt HP lives on the instance's
      unit and the next settle writes it back over player_state.hp, so a manual eat here would be lost (and
-     paid for). The ONE engine eats in a hunt: the bar's food slots (src/core/hunt/consumables.js). */
-  if (await huntOpenOf(exec, user, slot)) {
+     paid for). The ONE engine eats in a hunt: the bar's food slots (src/core/hunt/consumables.js). A hero in training is in town. */
+  if (!trainsIn(read.env) && await huntOpenOf(exec, user, slot)) {
     return { status: 409, body: await refusalBody({ exec, user, slot, verb: VERB,
       refusal: { error: INTENT_ERRORS.HUNT_OPEN }, fallback: read.env }) };
   }
@@ -265,8 +265,10 @@ async function eatOnce(o, press) {
   const env = settled.env;
   const collected = settled.collected;
   const st = env.state || {};
-  const serverHp = Number(st.hp) || 0;
   const maxHp = Number(st.max_hp) || 0;
+  /* IN TRAINING the HP on the row is the dummy's sparring, which the next settle writes back and the session's end makes whole
+     (hr_hunt_close): the hero stands at full HP as one in town does, so a plain food is refused rather than eaten for a heal that can't last. */
+  const serverHp = trainsIn(env) ? maxHp : Number(st.hp) || 0;
 
   /* (2) AT FULL HP, AN EAT THAT WOULD BRING NOTHING IS REFUSED (see the header): no HP to heal and no buff to
      give (a plain food, or any food the auto-eater sends) keeps the food and says why. A food that carries a buff

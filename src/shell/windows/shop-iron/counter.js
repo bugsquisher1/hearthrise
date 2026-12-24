@@ -21,7 +21,6 @@ import { toolEffect } from '../../item-lore.js';
 import { outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
 import { gearPicksOf, savingsOf } from '../../next-buy.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
-import { gearLockWhy } from '../../gear-gate.js';
 import { targetOf, gotoKey } from '../../goto.js';
 import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
@@ -52,7 +51,7 @@ export const headHtml = (name, type, back, cls = '') => '<header class="sp-hd"><
 export function partyWants(ctx, st) {
   const cs = ctx.character, heroes = heroesOf(ctx), plan = outfitPlan(outfitHeroes(cs, heroes.filter((h) => h !== cs)), st.gold);
   const inPlan = new Set((plan ? plan.buys : []).map((b) => b.slot + ':' + b.id));
-  const all = heroes.filter((h) => !gearLockWhy(h)).flatMap((h) => gearPicksOf(h, upgradeOf(h), Number.MAX_SAFE_INTEGER).map((p) => ({ name: nameOf(h) || '', slot: h.slot, id: p.id, offer: p.offer, gold: p.gold })));
+  const all = heroes.flatMap((h) => gearPicksOf(h, upgradeOf(h), Number.MAX_SAFE_INTEGER).map((p) => ({ name: nameOf(h) || '', slot: h.slot, id: p.id, offer: p.offer, gold: p.gold })));
   return { plan, next: all.filter((p) => !inPlan.has(p.slot + ':' + p.id)).sort((a, b) => a.gold - b.gold)[0] || null };
 }
 

@@ -20,7 +20,6 @@ import { EQUIP_SLOTS, EQUIP_SLOT_META } from '../../data/gathering.js';
 import { REFUSAL_VERB_WORDS } from '../../data/refusal-words.js';
 import { temperStepsOf, equipmentOf, bagOf, bankOf, goldOf } from '../../session/item-sections.js';
 import { wornPiecesOf } from '../../session/piece-sections.js';
-import { huntOf } from '../../session/hunt-sections.js';
 import { rankTemper, seatTemper } from '../../session/temper-intents.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
@@ -30,7 +29,7 @@ import { plusOf } from '../iron-stats.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { wherePlaces } from '../item-lore.js';
 import { placesParts, patchParts } from '../goto.js';
-import { busyWords } from '../training-words.js';
+import { outHunting } from '../training-words.js';
 import { runIntent, purseShort, needGoldWords, sayOff } from '../intent-words.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
@@ -62,8 +61,7 @@ export function temperPaneOf(cs) {
   const all = Object.values(steps);
   if (all.every((r) => r.cap === 0 && r.rank === 0)) return { rows: [], opensAt: Math.min(...all.map((r) => r.nextAt || Infinity)) };
   const worn = equipmentOf(cs) || {}, pieces = wornPiecesOf(cs);
-  const h = huntOf(cs);
-  const hunting = !!h && !h.ended;
+  const hunting = outHunting(cs);
   const slots = ORDER.filter((s) => steps[s]).concat(Object.keys(steps).filter((s) => !ORDER.includes(s)).sort());
   const out = [];
   for (const slot of slots) {
@@ -76,7 +74,7 @@ export function temperPaneOf(cs) {
     const verb = kind === 'seat' ? 'temper_seat' : 'temper_rank';
     const why = kind === 'locked' || kind === 'full' ? ''
       : kind === 'owed' ? REFUSAL_VERB_WORDS.temper_rank.kits_owed
-        : hunting ? busyWords(cs, REFUSAL_VERB_WORDS[verb].hunt_open)
+        : hunting ? REFUSAL_VERB_WORDS[verb].hunt_open
           : kind === 'rank' && held < q.kits ? t('shop.temper_kits_short', { more: whole(q.kits - held), kit: itemName(kit) }) : '';
     /* the piece's rarity and its rank both stand over its tier, as Item Details adds them up */
     const base = r.itemLevel + plusOf(item, pieces[slot]);

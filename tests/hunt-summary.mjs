@@ -1901,7 +1901,7 @@ const MUTANTS = [
   { test: 'T10', file: 'src/shell/company-chores.js', from: "    spent += (town.steps.find((s) => s.id === 'sell' && !s.done) || {}).storeGold || 0;\n", to: '' },
   { test: 'T10', file: TOWN, from: 'store: lessSpent(store, o && o.spent) });', to: 'store });' },
   { test: 'T10', file: CHORES, from: '.concat(open.map((p) => p.step.day).find(Boolean) || [])', to: '' },
-  { test: 'T10', file: CHORES, from: ' && !(huntOf(o) && !huntOf(o).ended)', to: '' },
+  { test: 'T10', file: CHORES, from: ' && !outHunting(o)', to: '' },
   { test: 'T10', file: CHORES, from: 'worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);', to: 'worth = Number(open[0].step.gold) || 0;' },
   { test: 'T10', file: CHORES, from: '  const per = s.per.map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);', to: '  const per = s.per.slice(0, 1).map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);' },
   { test: 'T10', file: CHORES, from: "      if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };", to: '      if (!a) continue;' },

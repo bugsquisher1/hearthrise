@@ -18,7 +18,6 @@ export const ROSTER = {
   row_cost: 'Custo',
   row_available: 'Disponível',
   after_hunt: 'Após a Caçada',
-  after_training: 'Após o Treino',
   price_free: 'Grátis',
   row_limit: 'Limite de Renomeação',
   row_limit_v: '1 por dia',

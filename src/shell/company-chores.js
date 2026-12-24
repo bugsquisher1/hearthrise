@@ -27,6 +27,7 @@ import { wearPlan } from './widgets/upgrade-line.js';
 import { gold, whole, listWords } from '../render/format.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { outHunting } from './training-words.js';
 
 /* The rows every hero of the company does in one press: each hero's own step, the counts and values summed. */
 const FOLD = Object.freeze(['equip', 'choose', 'sell', 'spare', 'always', 'deposit', ...RELIEF]);
@@ -36,12 +37,12 @@ const CREW_UNIT = Object.freeze({ equip: 'summary.crew_pieces', choose: 'summary
 /* ...each hero's count kept whole on its line (a wrap never parts "Mirela" from "6 pieces"), the house's dot between them (format.js sepHtml) */
 const NBSP = ' ';
 
-/** THE ACCOUNT'S OTHER HEROES HOME FROM `cs`'S PARTY: open heroes (`peers`, the account's sessions) seated in the same party, with no hunt
-    open, in slot order; [] for a hero in no party. Pure over the sections. */
+/** THE ACCOUNT'S OTHER HEROES HOME FROM `cs`'S PARTY: open heroes (`peers`, the account's sessions) seated in the same party and not out
+    hunting, in slot order; [] for a hero in no party. Pure over the sections. */
 export function crewOf(peers, cs) {
   const p = partyMembershipOf(cs);
   if (!p || !Array.isArray(peers)) return [];
-  return peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === p.id && !(huntOf(o) && !huntOf(o).ended)).sort((a, b) => a.slot - b.slot);
+  return peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === p.id && !outHunting(o)).sort((a, b) => a.slot - b.slot);
 }
 
 /** The card's rows for `heroes` (the viewed one first). THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql), so each

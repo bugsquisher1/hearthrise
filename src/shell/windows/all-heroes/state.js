@@ -11,9 +11,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { bagOf, bagCapOf, bagTakes, bankOf, equipmentOf, nameOf, rulesOf, shopOf } from '../../../session/item-sections.js';
 import { freePiecesOf, storedPiecesOf, wornPieceOf, piecesOf } from '../../../session/piece-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { chestStoreOf, STARTER } from '../../../session/storage-chests.js';
-import { gearLocked, huntGear } from '../../gear-gate.js';
 import { kindOf } from '../../bag-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, traitWords } from '../../piece-words.js';
@@ -42,9 +40,6 @@ export const heroesOf = (ctx) => (typeof ctx.peers === 'function' ? ctx.peers() 
 export const heroAt = (ctx, slot) => heroesOf(ctx).find((c) => c.slot === Number(slot)) || null;
 export const heroName = (cs) => nameOf(cs) || '';
 
-/** Is this hero out (a hunt or the Training Yard)? Nothing moves in or out of its bag then. */
-export const isOut = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
-export const atYard = (cs) => gearLocked(cs) && !huntGear(cs);
 
 const own = (list, id) => (list || []).find((r) => r.id === id) || null;
 

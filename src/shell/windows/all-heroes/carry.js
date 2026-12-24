@@ -18,7 +18,8 @@ import { pieceName } from '../../piece-words.js';
 import { refusalWords, runIntent } from '../../intent-words.js';
 import { pieceGem } from '../inventory/iron-item.js';
 import { carryOffWhy, carryRows, traitHtml } from '../inventory/carry.js';
-import { heroesOf, heroName, isOut } from './state.js';
+import { heroesOf, heroName } from './state.js';
+import { outHunting } from '../../training-words.js';
 import '../../../data/text/late/allheroes.js';
 
 const STATE = Object.freeze({ '': 0, gold: 1, parts: 2 });
@@ -26,7 +27,7 @@ const STATE = Object.freeze({ '': 0, gold: 1, parts: 2 });
 export function targetsOf(ctx, p) {
   const best = new Map();
   let waits = false, why = null;
-  for (const cs of heroesOf(ctx).filter((c) => !isOut(c))) {
+  for (const cs of heroesOf(ctx).filter((c) => !outHunting(c))) {
     const c = carryOf(cs, p.id);
     if (c.loading) { waits = true; continue; }
     if (c.off || c.pieceWhy) { why = c.pieceWhy || c.why; continue; }
@@ -40,7 +41,7 @@ export function targetsOf(ctx, p) {
 }
 /** Ask each hero's quote when one is owed. */
 export function askAll(ctx, p, opened, repaint) {
-  for (const cs of heroesOf(ctx).filter((c) => !isOut(c))) askCarry(ctx.account, cs, p.id, opened, repaint);
+  for (const cs of heroesOf(ctx).filter((c) => !outHunting(c))) askCarry(ctx.account, cs, p.id, opened, repaint);
 }
 const place = (x) => (x.quote.bag > 0 ? t('allheroes.carry_bag', { hero: heroName(x.cs) }) : t('allheroes.carry_storage'));
 const askKey = (p, x) => 'carry:' + p.id + ':' + x.key;

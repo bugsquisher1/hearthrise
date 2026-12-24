@@ -23,10 +23,11 @@ async function load(root) {
   Object.assign(M, await loadData(M));
   const v = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + v);
-  M.EL = await imp('src/data/elements.js');
-  M.AD = await imp('src/data/abilities.js');
+  M.EL = { ...await imp('src/data/elements.js'), ...await imp('src/data/checks/elements.js') };
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.MC = await imp('src/data/monster-classes.js');
-  M.ST = await imp('src/data/statuses.js');
+  M.MA = await imp('src/data/monster-audit.js');
+  M.ST = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   M.VX = await imp('src/data/hunt-vfx.js');
   M.CE = await imp('src/core/elements.js');
   return M;
@@ -38,7 +39,7 @@ const BLOW = 40;
 const cases = {
   /* Every element-bearing table names only elements.js ids; the list has one copy. */
   'one-vocabulary': (M) => {
-    const bad = [...M.EL.validate(), ...M.AD.validate(), ...M.MC.auditRoster(M.MONSTERS), ...M.ST.validate()];
+    const bad = [...M.EL.validate(), ...M.AD.validate(), ...M.MA.auditRoster(M.MONSTERS), ...M.ST.validate()];
     for (const k of Object.keys(M.VX.HIT_FX.element)) if (!M.EL.isElement(k)) bad.push('hunt-vfx HIT_FX.element names ' + k);
     if (M.CE.ELEMENTS !== M.EL.ELEMENTS || M.MC.ELEMENTS !== M.EL.ELEMENTS) bad.push('a second ELEMENTS list exists');
     const spells = Object.values(M.AD.ABILITIES).filter((r) => r.element);
@@ -49,7 +50,7 @@ const cases = {
   'unknown-element-refused': (M) => {
     const rk = M.MONSTERS.rat_king;
     /* the whole roster (the audit also checks class coverage), the Rat King's problems only */
-    const roster = (o) => M.MC.auditRoster(Object.assign({}, M.MONSTERS, { rat_king: Object.assign({}, rk, o) }))
+    const roster = (o) => M.MA.auditRoster(Object.assign({}, M.MONSTERS, { rat_king: Object.assign({}, rk, o) }))
       .filter((p) => p.startsWith('rat_king:') && p.includes('is not an element'));
     if (roster({}).length) return 'the Rat King fixture itself is refused: ' + roster({}).join('; ');
     if (!roster({ elements: { fire: 25 } }).length) return 'a monster resisting "fire" passed the audit';
@@ -61,7 +62,7 @@ const cases = {
   /* NO IMMUNITY IN DATA: an element is a percentage inside ELEMENT_PCT, never 100; the retired list fields are refused. */
   'no-immunity-in-data': (M) => {
     const rk = M.MONSTERS.rat_king;
-    const roster = (o) => M.MC.auditRoster(Object.assign({}, M.MONSTERS, { rat_king: Object.assign({}, rk, o) }))
+    const roster = (o) => M.MA.auditRoster(Object.assign({}, M.MONSTERS, { rat_king: Object.assign({}, rk, o) }))
       .filter((p) => p.startsWith('rat_king:'));
     if (roster({}).length) return 'the Rat King fixture itself is refused: ' + roster({}).join('; ');
     if (M.EL.ELEMENT_PCT.max >= 100) return 'ELEMENT_PCT lets a monster shrug off a whole element (max ' + M.EL.ELEMENT_PCT.max + ')';
@@ -152,17 +153,17 @@ const mutants = [
   { name: 'a cast drops its element', case: 'fireball-resisted-by-rat-king',
     edits: [['src/core/hunt/abilities.js', '  const el = row.element || null;', '  const el = null;']] },
   { name: 'the monster audit stops checking profiles', case: 'unknown-element-refused',
-    edits: [['src/data/monster-classes.js', "    for (const why of elementProfileProblems(p.elements)) problems.push(id + ': ' + why);", '']] },
+    edits: [['src/data/monster-audit.js', "    for (const why of elementProfileProblems(p.elements)) problems.push(id + ': ' + why);", '']] },
   { name: 'a profile may name any word', case: 'unknown-element-refused',
-    edits: [['src/data/elements.js', "    if (!isElement(e)) out.push('elements \"' + e + '\" is not an element');", "    if (false) out.push('');"]] },
+    edits: [['src/data/checks/elements.js', "    if (!isElement(e)) out.push('elements \"' + e + '\" is not an element');", "    if (false) out.push('');"]] },
   { name: 'an immunity is allowed again (ELEMENT_PCT max 100)', case: 'no-immunity-in-data',
     edits: [['src/data/elements.js', 'export const ELEMENT_PCT = Object.freeze({ min: -100, max: 75 });', 'export const ELEMENT_PCT = Object.freeze({ min: -100, max: 100 });']] },
   { name: 'the profile values are not bounded', case: 'no-immunity-in-data',
-    edits: [['src/data/elements.js', ' || pct < ELEMENT_PCT.min || pct > ELEMENT_PCT.max) {', ') {']] },
+    edits: [['src/data/checks/elements.js', ' || pct < ELEMENT_PCT.min || pct > ELEMENT_PCT.max) {', ') {']] },
   { name: 'a fraction passes the profile check', case: 'no-immunity-in-data',
-    edits: [['src/data/elements.js', 'else if (!Number.isInteger(pct) || pct === 0', 'else if (pct === 0']] },
+    edits: [['src/data/checks/elements.js', 'else if (!Number.isInteger(pct) || pct === 0', 'else if (pct === 0']] },
   { name: 'the retired list fields pass unread', case: 'no-immunity-in-data',
-    edits: [['src/data/monster-classes.js', "    for (const k of RETIRED_ELEMENT_FIELDS) if (has(m, k)) problems.push(", "    for (const k of []) if (has(m, k)) problems.push("]] },
+    edits: [['src/data/monster-audit.js', "    for (const k of RETIRED_ELEMENT_FIELDS) if (has(m, k)) problems.push(", "    for (const k of []) if (has(m, k)) problems.push("]] },
   { name: 'the reader trusts a 100% row', case: 'no-immunity-in-data',
     edits: [['src/core/elements.js', '  return 1000 - Math.min(ELEMENT_PCT.max, Math.max(ELEMENT_PCT.min, pct)) * 10;', '  return 1000 - pct * 10;']] },
   /* the class table's own check: no dragon inherits the Dragon class's profile, so only it can see these */
@@ -179,7 +180,7 @@ const mutants = [
   { name: 'a hit effect keyed by an old name', case: 'one-vocabulary',
     edits: [['src/data/hunt-vfx.js', "element: Object.freeze({ ember: 'fx_hit_fire',", "element: Object.freeze({ fire: 'fx_hit_fire',"]] },
   { name: 'a second ELEMENTS list', case: 'one-vocabulary',
-    edits: [['src/data/monster-classes.js', "import { ELEMENTS, elementProfileProblems } from './elements.js", "const ELEMENTS = Object.freeze(['ember', 'frost', 'poison']);\nimport { elementProfileProblems } from './elements.js"]] },
+    edits: [['src/data/monster-classes.js', "import { ELEMENTS } from './elements.js';", "const ELEMENTS = Object.freeze(['ember', 'frost', 'poison']);"]] },
   { name: 'resist pays nothing', case: 'resist-in-hurt',
     edits: [['src/core/elements.js', '  return 1000 - Math.min(ELEMENT_PCT.max, Math.max(ELEMENT_PCT.min, pct)) * 10;', '  return pct < 0 ? 1000 - pct * 10 : 1000;']] },
   { name: 'the hunt hurt() skips the element table', case: 'fireball-resisted-by-rat-king',

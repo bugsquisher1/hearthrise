@@ -203,8 +203,7 @@ async function loadReal() {
   const { ITEMS } = await import('../src/data/items.js');
   const { ITEM_DESC } = await import('../src/data/item-descriptions.js');
   const { WAVE3_DESC } = await import('../src/data/wave3-uniques.js');
-  const { SLOT_DESC } = await import('../src/data/slot-ladders.js');
-  const { LIB2_DESC } = await import('../src/data/library2-items.js');
+  const { SLOT_DESC, LIB2_DESC } = await import('../src/data/item-lines.js');
   const srcText = readFileSync(DESC_PATH, 'utf8');
   const spreadKeys = new Set([...Object.keys(WAVE3_DESC), ...Object.keys(SLOT_DESC), ...Object.keys(LIB2_DESC)]);
   const { MONSTERS } = await import('../src/data/monsters.js');

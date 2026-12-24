@@ -67,11 +67,11 @@ async function loadAll(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   return { root, play: await loadPlay(root),
     T: await import(u('src/data/training.js')),
-    G: await import(u('src/data/hunt-grounds.js')),
+    G: { ...await import(u('src/data/hunt-grounds.js')), ...await import(u('src/data/checks/hunt-grounds.js')) },
     S: await import(u('src/data/hunt-sessions.js')),
     H: await import(u('src/data/hunts.js')),
     M: await import(u('src/data/monsters.js')),
-    MC: await import(u('src/data/monster-classes.js')),
+    MA: await import(u('src/data/monster-audit.js')),
     BE: await import(u('src/data/bestiary.js')),
     /* CT-WORTH's formulas: the to-hit contest, the skill clock and the danger scale's step */
     TH: await import(u('src/data/to-hit.js')),
@@ -100,7 +100,7 @@ function yard(X, skill, role, o = {}) {
 
 async function guard(X) {
   const bad = [];
-  const { T, G, H, M, MC, BE } = X;
+  const { T, G, H, M, MA, BE } = X;
   const rate = T.TRAINING_RULES.xpPerHour, item = T.trainingXpPerHour(true);
 
   /* CT-ROW */
@@ -111,7 +111,7 @@ async function guard(X) {
   if (d.cls || d.weaponWeak || (d.weaponResist && d.weaponResist.length) || (d.elements && Object.keys(d.elements).length)) bad.push('CT-ROW the dummy has a class or a weak spot: ' + JSON.stringify({ cls: d.cls, weak: d.weaponWeak }));
   if (M.monsterSpeedOf(d) !== 0) bad.push('CT-ROW the dummy walks at ' + M.monsterSpeedOf(d));
   if (BE.buildBestiary(M.MONSTERS)[dId]) bad.push('CT-ROW the Bestiary lists the dummy');
-  const audit = MC.auditRoster(M.MONSTERS).filter((p) => p.startsWith(String(dId)));
+  const audit = MA.auditRoster(M.MONSTERS).filter((p) => p.startsWith(String(dId)));
   if (audit.length) bad.push('CT-ROW the roster audit says ' + audit.join('; '));
   const want = Object.keys(T.TRAINING_PLACES).flatMap((p) => T.TRAINING_SKILLS.map((s) => T.trainingHuntId(p, s)));
   if (JSON.stringify(Object.keys(G.TRAINING_GROUNDS).sort()) !== JSON.stringify([...want].sort())) bad.push('CT-ROW the training grounds are ' + Object.keys(G.TRAINING_GROUNDS).join(','));

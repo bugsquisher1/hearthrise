@@ -83,7 +83,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
   const [flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC] = await Promise.all([
     imp('src/data/inner-flame.js'), imp('src/core/inner-flame.js'), imp('src/data/temper.js'), imp('src/core/temper-steps.js'),
-    imp('src/data/imbue-rules.js'), imp('src/core/imbue.js'), imp('src/data/party.js'), imp('src/core/personal-loot.js'),
+    (async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/data/party.js'), imp('src/core/personal-loot.js'),
     imp('src/data/danger.js'), imp('src/core/carry-over.js'), imp('src/data/items.js'), imp('src/data/power-ledger.js'), imp('src/core/trades.js')]);
   return { flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC };
 }

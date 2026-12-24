@@ -331,7 +331,7 @@ export const BOOK = Object.freeze({
   tip_target: 'Qual criatura o herói ataca primeiro, como a mais próxima ou a mais forte.',
   tip_temper: 'Adiciona graus a um espaço de equipamento, e cada grau vale +2 Níveis de Item. Os graus ficam no espaço, mas um item de categoria superior os desativa até serem restaurados por uma taxa.',
   tip_level: 'A força geral de um herói. Sobe matando criaturas. Não há máximo.',
-  tip_roads: '1 ponto por Nível do {level} ao {steady}, e com menos frequência depois. Gasto em Caminhos ou n’A Fogueira. Cada Tipo de Arma tem 3 Caminhos.',
+  tip_roads: '1 ponto por Nível do {level} ao {steady}, e com menos frequência depois. Gasto nos 3 Caminhos de cada Tipo de Arma ou n’A Fogueira.',
   tip_vows: 'O último Talento de um Caminho: um bônus grande com uma desvantagem permanente. Desbloqueia no Nível {level}.',
   tip_defense: 'Reduz a chance de ser atingido. Aumenta conforme o herói recebe golpes usando armadura.',
   tip_party: 'Até {size} heróis caçando juntos.',

@@ -33,8 +33,8 @@
 //              src/core/hunt.js (STANCES / Vigour) — and combat-sim.js < 600 lines.
 //   MAXHP      a Level gained in the window raises max HP from the next swing, and never
 //              lowers it (max HP is derived from Level and armour, src/core/vitals.js).
-//   WEAKNESS   a basic swing is priced against its monster (accuracy over its
-//              defence, the weapon weakness paid): a hammer on an ooze out-hits neutral.
+//   WEAKNESS   a basic swing is priced against its monster: the weapon type it is weak to
+//              and a bane on its class hit harder, and one that dodges better is missed more.
 //   CRIT       crit is gear and buffs: crit blows land and journal the lifetime `crits`.
 //   EVENT-IDS  every playback event has a stable id (<atMs>.<k>) and its server
 //              instant, identical however the windows are cut.
@@ -805,28 +805,42 @@ const ENGINE_ARMS = {
     return problems;
   },
 
-  /* WEAKNESS: a basic swing is priced AGAINST its monster (accrual.js rollsVs =
-     combat.js playerCombatRolls): a hammer on an ooze (weak to hammer, 33 HP)
-     lands blows above what the unit's neutral max hit allows after the ooze's
-     defence — the x1.2 the Fight screen quotes is paid. A level-60 hero, so no
-     level-up moves its max hit inside the window; an empty bar, so every blow is
-     a basic swing (abilities price their own hits). */
+  /* WEAKNESS: a basic swing is priced AGAINST its monster, each part measured against the same hunt (same seeds) without it. (1) THE WEAPON'S
+     TYPE: a hammer on an ooze (weak to hammer) lands a harder best blow than on an ooze weak to nothing (damage.js typePm: paid on every hit
+     since 2026-12-23, so a swing with no rolls still pays it). THE ROLLS THE SETTLE HANDS THE SWING (member.js rollsVs = combat.js
+     playerCombatRolls) carry the rest: (2) a hammer with a bane on the ooze's class lands a harder best blow, (3) an ooze that dodges better is
+     missed more often. A level-60 hero, so no level-up moves its max hit inside the window; an empty bar, so every blow is a basic swing. */
   WEAKNESS: async (M) => {
     const problems = [];
     const ground = { id: 'ooze_room', hunt: 'mill_cellar', map: 'ooze_room', start: [[2, 8]],
       pockets: [{ room: [10, 1, 18, 6], spawns: [{ monster: 'ooze', x: 14, y: 3 }, { monster: 'ooze', x: 15, y: 4 }] }],
       route: [0], respawnMs: 2000, pullDist: 1.5 };
-    const mem = memberIn(M, 'a', { level: 60, empty: 'end', equipment: { weapon: 'stone_maul' }, weaponType: 'hammer',
-      options: { stance: 'balanced' } });
-    mem.hero = { ...mem.hero, bar: [] };
-    const o = M.AC.accrueHunt(instIn(M, [mem], 300000, { ground }));
-    if (!o.accrued || !o.world) return [`CONTROL: the hammer hunt settled nothing (${o.reason})`];
-    const hero = M.WS.decode(JSON.parse(o.world)).units.find((x) => x.side === 'hero');
-    const blows = o.events.filter((e) => e.type === 'dmg' && e.u === hero.id && e.ability === 'basic');
-    const top = blows.reduce((a, e) => Math.max(a, e.amount), 0);
-    const neutral = hero.maxHit - M.C.defenceReduction(M.MONSTERS.ooze);
-    if (!(blows.length > 30)) problems.push(`CONTROL: only ${blows.length} basic blows on the oozes`);
-    else if (!(top > neutral)) problems.push(`a hammer's best blow on an ooze is ${top}, never above the neutral ${neutral} — the weapon weakness is not paid`);
+    const OOZE = M.MONSTERS.ooze, MAUL = M.ITEMS.stone_maul;
+    if (OOZE.weaponWeak !== 'hammer' || MAUL.bane) return [`CONTROL: an ooze is weak to ${OOZE.weaponWeak}, not hammer, or the plain hammer has a bane`];
+    /* the fight reads the catalogue's own row (damage.js rowOf), so the ooze is changed there and put back; 5,000 HP, so no blow is cut to what is left */
+    const fight = (ooze, maul) => {
+      const was = { ...OOZE };
+      Object.assign(OOZE, { hp: 5000 }, ooze);
+      try { return hunt(maul); } finally { for (const k of Object.keys(OOZE)) if (!(k in was)) delete OOZE[k]; Object.assign(OOZE, was); }
+    };
+    const hunt = (maul) => {
+      const mem = memberIn(M, 'a', { level: 60, empty: 'end', equipment: { weapon: 'stone_maul' }, weaponType: 'hammer', options: { stance: 'balanced' } });
+      mem.hero = { ...mem.hero, bar: [] };
+      const o = M.AC.accrueHunt(instIn(M, [mem], 300000, { ground,
+        items: { ...M.ITEMS, stone_maul: { ...MAUL, ...maul } } }));
+      if (!o.accrued || !o.world) throw new Error(`CONTROL: the hammer hunt settled nothing (${o.reason})`);
+      const id = M.WS.decode(JSON.parse(o.world)).units.find((x) => x.side === 'hero').id;
+      const blows = o.events.filter((e) => e.type === 'dmg' && e.u === id && e.ability === 'basic');
+      const missed = o.events.filter((e) => e.type === 'miss' && e.u === id).length;
+      if (!(missed + blows.length > 30)) problems.push(`CONTROL: only ${missed + blows.length} basic swings at the oozes`);
+      return { top: blows.reduce((a, e) => Math.max(a, e.amount), 0), missPct: Math.round((100 * missed) / (missed + blows.length)) };
+    };
+    const plain = fight({ weaponWeak: null }), matched = fight();
+    if (!(matched.top > plain.top)) problems.push(`a hammer's best blow on an ooze is ${matched.top}, on one weak to nothing ${plain.top}: the weapon weakness is not paid`);
+    const bane = fight({}, { bane: { class: OOZE.cls, mult: 1.4 } });
+    if (!(bane.top > matched.top)) problems.push(`a hammer with a bane on the ooze's class lands ${bane.top} at best, without it ${matched.top}: the bane is not paid`);
+    const nimble = fight({ evasion: OOZE.evasion * 20 });
+    if (!(nimble.missPct > matched.missPct + 5)) problems.push(`an ooze that dodges twenty times better is missed ${nimble.missPct}% of the time, the plain one ${matched.missPct}%: the swing never reads its monster's evasion`);
     return problems;
   },
 
@@ -3190,8 +3204,9 @@ const DB_ARMS = {
      bronze helm) worn in the helmet slot, an iron helm pressed over it: at the landing the Rare goes back to the account's free pieces, its
      base never reaches the bag (hr_apply's PIECE-VERBS rule, 1072) and no unit is made. A plain bronze helm over it is the same swap
      (1716-plain-over-rare.sql: the press compared names and answered no_change).
-     (3) THE RULES READ THE PIECES ON THEIR WAY: a two-handed weapon on its way takes no shield after it (two_handed), so no
-     landing order can leave a two-handed weapon with an off-hand. */
+     (3) THE RULES READ THE PIECES ON THEIR WAY: a two-handed weapon on its way takes no shield after it (two_handed), so no landing order can
+     leave one with an off-hand. A bow for a crossbow was the catalogue's one such swap; each fires its own ammo now (1956-crossbow-bolts-only.sql),
+     so it is refused, and the worn hammer's one hand is planted here. */
   'HUNT-EQUIP-SEC': async (db, M) => {
     const problems = [];
     const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
@@ -3300,12 +3315,13 @@ const DB_ARMS = {
       if (!land || land.piece !== pid || land.was !== 'bronze_helm') problems.push(`${rare}: the landing's journal does not name the Rare it took off (${JSON.stringify(land)})`);
     });
 
-    /* (3) THE PIECES ON THEIR WAY: a two-handed hammer on its way, then a shield (a bow for a crossbow until 2026-12-23: they are two weapon
-       types now, so the press is refused as any other weapon type's) */
+    /* (3) THE PIECES ON THEIR WAY: a two-handed hammer on its way, then a shield. Every hammer in the catalogue is two-handed, so the worn one is
+       planted one-handed: with both two-handed the shield is refused off the worn one, and the arm says nothing of the piece on its way. */
     await inTx(db, async () => {
       await pinNow(FROM);
       const h = await hunter(db, M, { ...STRONG, level: 45, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, practice_club: 1, practice_bow: 1, practice_shield: 1 }, beforeEnter: async () => {
         await db.query('delete from public.player_equipment where user_id = $1 and slot = 0', [UID]);
+        await db.query("update public.hr_items set two_handed = false where item_id = 'rat_stick'");
         for (const [k, v] of Object.entries({ weapon: 'rat_stick', body: 'bronze_platebody' })) {
           await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [UID, k, v]);
         }
@@ -7123,11 +7139,13 @@ const MUTANTS = [
     from: '  state.playerMaxHp = Math.max(state.playerMaxHp || 0, v.maxHp);', to: '  state.playerMaxHp = v.maxHp - 1;' },
   { arm: 'ECON-1', name: 'the T1 store drink back at the heal\'s 15 g a point (72 mana for 1080 g): a fresh melee hero ends gold_out', file: 'src/data/supply-basics.js',
     from: "const mana = (id, n, partner, restores) => Object.freeze({ id, kind: 'mana', n, partner, mana: restores, price: restorePrice(partner, restores, 'mana') });", to: "const mana = (id, n, partner, restores) => Object.freeze({ id, kind: 'mana', n, partner, mana: restores, price: partner === 'turnip_juice' ? 1080 : restorePrice(partner, restores, 'mana') });" },
-  { arm: 'WEAKNESS', name: 'a basic swing is priced on the neutral snapshot (the matched weapon pays nothing)', file: 'src/core/hunt/damage.js',
+  { arm: 'WEAKNESS', name: 'a basic swing is priced on the neutral snapshot (no bane, no evasion)', file: 'src/core/hunt/damage.js',
     from: "  const vs = h && isMonster(t) && typeof h.rollsVs === 'function' ? h.rollsVs(rowOf(inst, t.kind), t.kind) : null;",
     to: "  const vs = null;" },
   { arm: 'WEAKNESS', name: 'the settle hands the swing no per-monster rolls', file: 'src/core/combat-sim.js',
     from: ' range: m.hero.range, rollsVs: m.rollsVs,', to: ' range: m.hero.range,' },
+  { arm: 'WEAKNESS', name: 'the matched weapon pays nothing', file: 'src/core/hunt/damage.js',
+    from: 'isMonster(target) && source.weaponType ? typePmOf(rowOf(inst, target.kind), source.weaponType) : 1000);', to: 'isMonster(target) && source.weaponType ? 1000 : 1000);' },
   { arm: 'CRIT', name: 'a hero blow never crits', file: 'src/core/hunt/damage.js',
     from: '    vs ? Number(vs.critChance) || 0 : 0);', to: '    0);' },
   { arm: 'CRIT', name: 'a crit is not journalled as the lifetime stat', file: join(FN, 'accrue-hunt.js'),
@@ -7583,16 +7601,16 @@ const DB_MUTANTS = [
   /* LEAVE TOGETHER (2026-12-18-party-leave-together.sql): each server rule goes red on its own defect. */
   /* the box's one reading since 1025-own-heroes-apart.sql: hr_party_leave_together_of (said, else on only beside another account's hero) */
   { arm: 'PARTY-LEAVE', name: '[leave together] a cascade end is proven for an unticked hero', fn: SS,
-    find: "      when 'party_member_left' then public.hr_party_leave_together_of(p_user, p_slot, v_s.instance_id)",
-    replace: "      when 'party_member_left' then true or public.hr_party_leave_together_of(p_user, p_slot, v_s.instance_id)" },
+    find: "      when 'party_member_left' then (public.hr_party_leave_together_of(p_user, p_slot, v_s.instance_id)",
+    replace: "      when 'party_member_left' then (true or public.hr_party_leave_together_of(p_user, p_slot, v_s.instance_id)" },
   { arm: 'PARTY-LEAVE-KICK', name: '[leave together] the engine read never flags the kick', fn: 'public.hr_hunt_instance_read(uuid,integer)',
     find: "'kicked', exists (select 1 from public.hunt_parties p where p.id = v_i.id)", replace: "'kicked', false and exists (select 1 from public.hunt_parties p where p.id = v_i.id)" },
   { arm: 'PARTY-LEAVE', name: '[leave together] the engine read carries no box', fn: 'public.hr_hunt_instance_read(uuid,integer)',
     find: "'leave_together', public.hr_party_leave_together_of(h.user_id, h.slot, v_i.id),", replace: '' },
   { arm: 'PARTY-LEAVE', name: '[leave together] the party section shows a box that is not the hero\'s', fn: 'public.hr_hunt_party_view(uuid,integer)',
     /* (1130-lever-sweep.sql: the section shows the leader's pick) */
-    find: "    'leave_together', public.hr_party_leave_together_pick(p_user, p_slot, v_pid));",
-    replace: "    'leave_together', true);" },
+    find: "    'leave_together', public.hr_party_leave_together_pick(p_user, p_slot, v_pid),",
+    replace: "    'leave_together', true," },
   { arm: 'PARTY-ROLE-WORN', name: '[party truth] the party section shows a fixed weapon over the world that pays the worn one', fn: 'public.hr_hunt_party_view(uuid,integer)',
     find: 'public.hr_hunt_weapon_of(m.user_id, m.slot) as weapon, h.id as sid,', replace: "'shield'::text as weapon, h.id as sid," },
   { arm: 'PARTY-LEAVE', name: '[leave together] a cascaded hero names another cascaded hero as the one who left', fn: 'public.hr_hunt_view(uuid)',

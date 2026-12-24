@@ -32,7 +32,7 @@ const PLACE_ICONS_PX = 150, GO_AIR_PX = 10;
 /* ...and what the hourglass and the crest keep, which go last (.is-bare) */
 const GLASS_PX = 18, CREST_PX = 42;
 
-const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
+const FACE_HTML = '<span class="it-face"><img alt="" aria-hidden="true" draggable="false"><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
 
 /** What a hero's second line is: its Stamina while it stands idle in town, else what it is doing (a hunt, a job, training). Pure. */
@@ -136,7 +136,7 @@ export function dressStrip(host, heroes, recruits) {
     }
     const lv = (levelOf(cs) || {}).level || null, name = tab.querySelector('.char-tab-name');
     cls(name, 'is-long', name.textContent.length > LONG_NAME);
-    if (cs.record) paintHead(doc, tab.querySelector('.it-face > canvas'), cs, HEAD_ART_PX);
+    if (cs.record) paintHead(doc, tab.querySelector('.it-face > img'), cs, HEAD_ART_PX);
     text(tab.querySelector('.it-face > b'), lv ? String(lv) : '');
     const rests = restsNow(x);
     cls(tab, 'is-resting', rests);

@@ -53,7 +53,7 @@
 // ============================================================
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
-import { ABILITIES, suggestedTrigger, areaSpec, isMove } from '../../data/abilities.js';
+import { ABILITIES, suggestedTrigger, areaSpec, isMove, actionAs } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
@@ -379,10 +379,10 @@ export function heroSlots(stored, role, allowed, level = 1) {
 
 /** heroSlots' rows and `fresh`: it placed the start bar, whose store food its Level decides (hunt-spawn.js heroAtLevel). */
 export function placeBar(stored, role, allowed, level = 1) {
-  /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the move that took over from it (abilities.js moveOf), all else kept */
+  /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the move that took over from it (abilities.js moveOf, actionAs) */
   const named = (s) => {
     const to = s && s.action.type === 'ability' && allowed ? allowed(s.action.id) : null;
-    return typeof to === 'string' && to !== s.action.id ? Object.assign({}, s, { action: Object.assign({}, s.action, { id: to }) }) : s;
+    return typeof to === 'string' && to !== s.action.id ? Object.assign({}, s, { action: actionAs(s.action, to) }) : s;
   };
   const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || !!allowed(s.action.id));
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e').map(named);

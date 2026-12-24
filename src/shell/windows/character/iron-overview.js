@@ -18,6 +18,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t, hasText } from '../../../render/player-text.js';
 import { DOLL } from '../inventory/doll.js';
 import { wornItemLevel } from '../inventory/iron-sums.js';
+import { lightWords, statusCard } from '../../status-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { bestiaryOf } from '../hunt-log.js';
 import { bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
@@ -134,7 +135,7 @@ function traitsHtml(cs, book, glyphs) {
   return IK.sec(t('character.sec_traits')) + list.slice(0, SHOWN_TRAITS).map((x, i) => {
     const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text] })['data-ic-tip'];
     return '<div class="ic-trait" data-ic-tip="' + tip + '"><span class="ik-sock v' + (i % 3) + gem(x.piece, x.item) + '"><span class="hw-ico">' + itemIconHtml(glyphs, x.piece || x.item) + '</span></span>'
-      + '<span>' + (x.name ? '<b class="rr-trait-name" data-r="' + x.tone + '">' + esc(x.name) + '</b>' : '') + '<span class="ic-trait-does">' + numbers(x.text) + '</span></span></div>';
+      + '<span>' + (x.name ? '<b class="rr-trait-name" data-r="' + x.tone + '">' + esc(x.name) + '</b>' : '') + '<span class="ic-trait-does">' + lightWords(numbers(x.text), (id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"') + '</span></span></div>';
   }).join('');
 }
 

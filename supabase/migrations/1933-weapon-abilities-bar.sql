@@ -51,7 +51,7 @@ begin
   if not public.hr_hunt_rune_spells() ? 'kindled_edge' then
     raise exception 'PRECONDITION: apply 1932-weapon-abilities-rune-spells.generated.sql first'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)');
-  if v_md5 is null or v_md5 not in ('c5bbd717019bb5ebba0c38321b61758d', '37d2b29448320a2f6efcaea686e5a920') then
+  if v_md5 is null or v_md5 not in ('c5bbd717019bb5ebba0c38321b61758d', '9d677837437f772e6d963843a806ae66') then
     raise exception 'PIN: hr_hunt_place_bar is neither 1181-prep-bar-one-rule.sql''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_slot_check(jsonb)');
   if v_md5 is null or v_md5 not in ('50d1ca916c66898d9fc21c0d0b97be69', '710e35c9c2047ca5e2e8807800a37793') then
@@ -185,9 +185,12 @@ begin
     v_d := public.hr_hunt_slot_check(v_e);
     v_d := case when (v_d->>'ok')::boolean then v_d->'slot' else 'null'::jsonb end;
     -- WEAPON-ABILITIES (2026-12-23): a slot naming a move the worn weapon does not hold is READ as the weapon's own that
-    -- took over from it (conditions.js placeBar `named`), its place, id, conditions and rune kept; the stored slot is never rewritten.
+    -- took over from it (conditions.js placeBar `named`), its place, id and conditions kept, and its rune when that one spends one; the stored slot is never rewritten.
     if v_d->'action'->>'type' = 'ability' then
       v_d := jsonb_set(v_d, '{action,id}', to_jsonb(coalesce(public.hr_hunt_move_of(p_disc, v_d->'action'->>'id'), v_d->'action'->>'id')));
+      -- ...and one that spends no rune keeps no rune's words (a Staff's Clear Spring read as a shield's Stand Fast): slot_check refuses them on it.
+      if not public.hr_hunt_rune_spells() ? (v_d->'action'->>'id') then
+        v_d := jsonb_set(v_d, '{action}', (v_d->'action') - array['own', 'onEmpty', 'store']); end if;
     end if;
     v_list := v_list || jsonb_build_array(v_d);
   end loop;
@@ -305,8 +308,8 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
 do $chk$
 declare v_fn text;
 begin
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure) is distinct from '37d2b29448320a2f6efcaea686e5a920' then
-    raise exception 'VERIFY: hr_hunt_place_bar did not land on this file''s image (want 37d2b29448320a2f6efcaea686e5a920)'; end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure) is distinct from '9d677837437f772e6d963843a806ae66' then
+    raise exception 'VERIFY: hr_hunt_place_bar did not land on this file''s image (want 9d677837437f772e6d963843a806ae66)'; end if;
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_slot_check(jsonb)'::regprocedure) is distinct from '710e35c9c2047ca5e2e8807800a37793' then
     raise exception 'VERIFY: hr_hunt_slot_check did not land on this file''s image (want 710e35c9c2047ca5e2e8807800a37793)'; end if;
   foreach v_fn in array array['public.hr_hunt_move_of(text,text)', 'public.hr_hunt_slot_check(jsonb)', 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'] loop
@@ -403,6 +406,17 @@ begin
   if coalesce(v_r->>'ok', '') <> 'true' then raise exception 'VERIFY(d): the save of the shown bar answered %', v_r; end if;
   if (select a.slots->0->'action'->>'id' from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = v_set) is distinct from v_want then
     raise exception 'VERIFY(d): the saved bar is %', (select a.slots from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = v_set); end if;
+  -- a slot saved with a Staff in hand: its Clear Spring carries the runes it spends. Read with another weapon it is that weapon's own recovery, with no
+  -- rune's words on it, and the bar as shown is a save the server takes.
+  v_bar := jsonb_build_array(public.hr_hunt_slot_check('{"action":{"type":"ability","id":"clear_spring"},"conditions":[]}'::jsonb)->'slot');
+  if not coalesce(v_bar->0->'action' ?& array['own', 'onEmpty', 'store'], false) then raise exception 'VERIFY(d): CONTROL: a Clear Spring slot carries no rune supply: %', v_bar; end if;
+  update public.player_action_sets set slots = v_bar where user_id = v_u and slot = 0 and preset = v_set;
+  v_view := public.hr_hunt_settings_view(v_u, 0)->'slots';
+  if v_view->0->'action' is distinct from jsonb_build_object('type', 'ability', 'id', v_want) then
+    raise exception 'VERIFY(d): a Staff''s Clear Spring on a % reads %', v_disc, v_view->0; end if;
+  v_r := public.hr_action_set_options(0, v_set, jsonb_build_object('slots', jsonb_build_array(jsonb_build_object('action', v_view->0->'action', 'conditions', v_view->0->'conditions', 'join', 'and'))),
+                                      '000000c0-0000-4000-a000-0000169100a3');
+  if coalesce(v_r->>'ok', '') <> 'true' then raise exception 'VERIFY(d): the save of a Staff''s bar on a % answered %', v_disc, v_r; end if;
   raise exception 'WEAPON-ABILITIES-PROBE-ROLLBACK' using errcode = 'P0001';
 exception when raise_exception then
   if sqlerrm <> 'WEAPON-ABILITIES-PROBE-ROLLBACK' then raise; end if;

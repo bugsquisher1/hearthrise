@@ -25,7 +25,7 @@ const RULES = [
   { id: 'no-agent-deploy', test: (c, cwd) => inWorktree(cwd) && /supabase(@[\w.]+)?\s+functions\s+deploy|deploy-edge\.local\.mjs[^\n]*--deploy/.test(c),
     why: 'CLAUDE.md §3.3: edge deploys are the Coordinator\'s. Report `pack-edge --hash` instead.' },
   /* the ship and the rollback move production (applies, the edge, main, the site) through child processes this hook never sees */
-  { id: 'no-agent-ship', test: (c, cwd) => inWorktree(cwd) && /(ship-release|rollback)\.local\.mjs[^\n;|&]*\s--go\b/.test(c),
+  { id: 'no-agent-ship', test: (c, cwd) => inWorktree(cwd) && /(ship-release|rollback|step-back)\.local\.mjs[^\n;|&]*\s--(go|try)\b/.test(c),
     why: 'CLAUDE.md §3.1: shipping and rolling back production are the Coordinator\'s. Run it without --go for the dry run.' },
 ];
 
@@ -51,6 +51,7 @@ if (process.argv.includes('--selftest')) {
     ['node tools/apply-migration.mjs x.sql', wt, 'no-agent-apply'], ['npx supabase@latest functions deploy hr-accrue', wt, 'no-agent-deploy'],
     ['node tools/ship-release.local.mjs 0.3.16 --go', wt, 'no-agent-ship'], ['node tools/rollback.local.mjs functions --go', wt, 'no-agent-ship'],
     ['node tools/rollback.local.mjs --ship v0.3.16 edge --to abc --go', wt, 'no-agent-ship'],
+    ['node tools/step-back.local.mjs back --try', wt, 'no-agent-ship'], ['node tools/step-back.local.mjs keep --go', wt, 'no-agent-ship'], ['node tools/step-back.local.mjs status', wt, null],
     // must pass
     ['node tools/ship-release.local.mjs 0.3.16', wt, null], ['node tools/rollback.local.mjs edge', wt, null], ['node tools/ship-release.local.mjs 0.3.16 --go', main, null],
     ['git push origin main', main, null], ['git push -q origin lane/a-x', wt, null], ['git status', wt, null],

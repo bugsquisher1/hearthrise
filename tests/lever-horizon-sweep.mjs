@@ -137,7 +137,7 @@ export const ACCEPTED = Object.freeze([
     why: 'Storage\'s room (hr_storage_room_fits counts the kinds listed), read only for a hunt this settle ENDED: it decides whether its leftovers go to Storage or stay in the bag, after the fight' })),
   /* 2340-tally-to-storage.sql: the commit pays a finished Tally task, to the bag or, with no slot left there, to Storage */
   ...['id', 'slot', 'qty'].map((c) => ({ col: 'market_listings.' + c, side: 'apply', verbs: ['hr_offer_decline', 'hr_offer_send'],
-    why: 'a listing is read by its owner and its item alone, to see which kinds of a Tally pay Storage already counts: it decides whether that pay goes to the bag, to Storage or waits, after the fight, never a fight, an end or an amount' })),
+    why: 'a listing is read by its owner and its item alone, to see which kinds of a Tally pay Storage already counts: it decides whether that pay goes to the bag, to Storage or waits, after the fight, never a fight, an end, the gold or the item\'s quantity' })),
   ...['user_id', 'chest_id'].map((c) => ({ col: 'account_storage_chests.' + c, side: 'apply', verbs: ['hr_storage_chest_build'],
     why: 'Storage\'s room and which chest a new kind goes into, for an ENDED hunt\'s leftovers, as market_listings above' })),
   { col: 'player_hunt_presets.name', side: 'apply', verbs: ['hr_action_set_rename', 'hr_hunt_preset_rename'],

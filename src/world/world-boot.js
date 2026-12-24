@@ -677,8 +677,7 @@ export async function bootWorld(panel, opts) {
     step: () => step(0),
     stats: () => Object.assign({ running, frames, scene: scene && scene.map, kind: scene && scene.kind, hunt: lastHunt, walk: walkStats() }, backend.snapshot()),
     screenOf: (x, y) => backend.screenOf(x, y),
-    /** The town view on screen, for the hero picked next (opts.held), or null in a hunt or at home. */
-    viewNow: () => (scene && scene.kind === 'town' ? backend.viewNow() : null),
+    viewNow: () => (scene && scene.kind === 'town' ? backend.viewNow() : null),   // the town view on screen, for the hero picked next (opts.held); null in a hunt or at home
     /** The client point over the viewed hero as it is drawn, or null before the first frame. */
     heroAt: () => (heroNow ? backend.screenOf(heroNow.x, heroNow.y) : null),
     /**

@@ -611,7 +611,7 @@ const DB_ARMS = {
       return (await q(db, `select body from public.chat_messages where channel = 'system' order by body`)).map((r) => r.body).join(' / ');
     };
     const heard = [await said(START), await said(JOIN), await said(END)];
-    const want = ['Christmas Event: +25% Level XP until Saturday 02 January at 06:00 UTC', '', 'Christmas Event over'];
+    const want = ['Christmas Event: +25% Level XP until Saturday 02 January at 06:00 UTC', '', 'Christmas Event ended'];
     if (JSON.stringify(heard) !== JSON.stringify(want)) bad.push('System said ' + JSON.stringify(heard));
     return bad;
   },

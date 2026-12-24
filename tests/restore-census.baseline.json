@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -2182,7 +2182,7 @@
   },
   "hr_live_events": {
    "class": "seeded",
-   "replay": 5,
+   "replay": 7,
    "note": "Generated catalogue (2027-03-22-live-events-catalogue.generated.sql from src/data/live-events.js): the live events' schedule (first window, hours, repeat, until) and their System lines. A guard trigger holds each row's dial inside its type's range. Nothing is live unless its type's switch (hr_feature_switches) is on. Rebuilt from repo, never restored."
   },
   "hr_loot_rules": {

@@ -23,7 +23,9 @@
 -- Idempotent: the tables are made if absent, the shape's constraints dropped and re-made, every row rewritten whole, so a second apply is
 -- byte-identical. No begin/commit.
 -- REVERSIBLE: re-apply 1582-ground-weekends-live-events-catalogue.generated.sql (the rows as they were). To stop a running XP event at once
--- without a file: set hr_feature_switches event_xp_bonus to off.
+-- without a file: set hr_feature_switches event_xp_bonus to off (it holds the Hearthrise too: on again before the next one). Either way Level XP
+-- already settled stays, kills not yet settled are paid without the event, and the event's own end line is never said.
+-- If two rows that meet are ever cut back to one, delete the notice row at their join, or its end goes unsaid.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -127,8 +129,8 @@ insert into public.hr_live_event_types (type_id, switch_id, dial, lo, hi, stack,
   ('xp_bonus', 'event_xp_bonus', 'xpPm', 1100, 1250, 'add', 'grounds');
 insert into public.hr_live_events (event_id, type_id, pm, sized_by, boss, scope, first_at, hours, every_days, until_at, name, start_words, end_words) values
   ('bellstone_weekend', 'ground_finds', 1250, null, null, '{bellstone_cut}'::text[], '2027-02-05T12:00:00.000Z'::timestamptz, 72, 84, null, 'Bellstone Cut Weekend', 'Bellstone Cut Weekend: +{pct}% Rare Drop Chance until {end}', 'Bellstone Cut Weekend over'),
-  ('christmas', 'xp_bonus', 1250, null, null, '{world}'::text[], '2026-12-25T06:00:00.000Z'::timestamptz, 96, null, null, 'Christmas Event', 'Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC', 'Christmas Event over'),
-  ('christmas_rest', 'xp_bonus', 1250, null, null, '{world}'::text[], '2026-12-29T06:00:00.000Z'::timestamptz, 96, null, null, 'Christmas Event', 'Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC', 'Christmas Event over'),
+  ('christmas', 'xp_bonus', 1250, null, null, '{world}'::text[], '2026-12-25T06:00:00.000Z'::timestamptz, 96, null, null, 'Christmas Event', 'Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC', 'Christmas Event ended'),
+  ('christmas_rest', 'xp_bonus', 1250, null, null, '{world}'::text[], '2026-12-29T06:00:00.000Z'::timestamptz, 96, null, null, 'Christmas Event', 'Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC', 'Christmas Event ended'),
   ('glade_weekend', 'ground_finds', 1250, null, null, '{mosslight_glade}'::text[], '2027-01-08T12:00:00.000Z'::timestamptz, 72, 84, null, 'Mosslight Glade Weekend', 'Mosslight Glade Weekend: +{pct}% Rare Drop Chance until {end}', 'Mosslight Glade Weekend over'),
   ('hearthrise', 'xp_bonus', 1100, 'fire', null, '{world}'::text[], '2027-01-15T12:00:00.000Z'::timestamptz, 72, 28, null, 'Hearthrise', 'Hearthrise: +{pct}% Level XP until {end}', 'Hearthrise over. Next: {next}'),
   ('mossback', 'world_boss', 1000, null, 'mossback', '{world}'::text[], '2027-01-01T12:00:00.000Z'::timestamptz, 72, 28, null, 'Mossback', 'Mossback is at the Mill Pond until {end}', 'Mossback went back up the brook. Next: {next}'),
@@ -159,8 +161,8 @@ begin
   if (select count(*) from public.hr_live_events) <> 7
      or exists (select 1 from (values
       ('bellstone_weekend','ground_finds',1250,null::text,null::text,array['bellstone_cut'],'2027-02-05T12:00:00.000Z',72,84,null::timestamptz,md5('Bellstone Cut Weekend|Bellstone Cut Weekend: +{pct}% Rare Drop Chance until {end}|Bellstone Cut Weekend over')),
-      ('christmas','xp_bonus',1250,null::text,null::text,array['world'],'2026-12-25T06:00:00.000Z',96,null::int,null::timestamptz,md5('Christmas Event|Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC|Christmas Event over')),
-      ('christmas_rest','xp_bonus',1250,null::text,null::text,array['world'],'2026-12-29T06:00:00.000Z',96,null::int,null::timestamptz,md5('Christmas Event|Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC|Christmas Event over')),
+      ('christmas','xp_bonus',1250,null::text,null::text,array['world'],'2026-12-25T06:00:00.000Z',96,null::int,null::timestamptz,md5('Christmas Event|Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC|Christmas Event ended')),
+      ('christmas_rest','xp_bonus',1250,null::text,null::text,array['world'],'2026-12-29T06:00:00.000Z',96,null::int,null::timestamptz,md5('Christmas Event|Christmas Event: +{pct}% Level XP until Saturday 02 January at 06:00 UTC|Christmas Event ended')),
       ('glade_weekend','ground_finds',1250,null::text,null::text,array['mosslight_glade'],'2027-01-08T12:00:00.000Z',72,84,null::timestamptz,md5('Mosslight Glade Weekend|Mosslight Glade Weekend: +{pct}% Rare Drop Chance until {end}|Mosslight Glade Weekend over')),
       ('hearthrise','xp_bonus',1100,'fire',null::text,array['world'],'2027-01-15T12:00:00.000Z',72,28,null::timestamptz,md5('Hearthrise|Hearthrise: +{pct}% Level XP until {end}|Hearthrise over. Next: {next}')),
       ('mossback','world_boss',1000,null::text,'mossback',array['world'],'2027-01-01T12:00:00.000Z',72,28,null::timestamptz,md5('Mossback|Mossback is at the Mill Pond until {end}|Mossback went back up the brook. Next: {next}')),

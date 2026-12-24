@@ -95,7 +95,7 @@ export const WORDS = Object.freeze({
     on: '+{pct}% Level XP on every hunt. Ends in {end}.',
     chip: '+{pct}% Level XP',
     start: 'Christmas Event: +{pct}% Level XP until {last}',
-    end: 'Christmas Event over',
+    end: 'Christmas Event ended',
     hunts: '+{pct}% Level XP',
     page: '+{pct}% Level XP',
     analyzer: 'Event XP',

@@ -264,7 +264,9 @@ insert into public.hr_live_event_notices (event_id, window_start, edge, lines) v
 -- Idempotent: the tables are made if absent, the shape's constraints dropped and re-made, every row rewritten whole, so a second apply is
 -- byte-identical. No begin/commit.
 -- REVERSIBLE: re-apply 1582-ground-weekends-live-events-catalogue.generated.sql (the rows as they were). To stop a running XP event at once
--- without a file: set hr_feature_switches event_xp_bonus to off.
+-- without a file: set hr_feature_switches event_xp_bonus to off (it holds the Hearthrise too: on again before the next one). Either way Level XP
+-- already settled stays, kills not yet settled are paid without the event, and the event's own end line is never said.
+-- If two rows that meet are ever cut back to one, delete the notice row at their join, or its end goes unsaid.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

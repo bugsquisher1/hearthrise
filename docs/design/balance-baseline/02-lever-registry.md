@@ -46,9 +46,9 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 956 (in 390 files, 41515 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 957 (in 391 files, 43033 typed numbers) |
 | Claimed by a lever | 345 |
-| Claimed by a not-a-lever reason | 611 |
+| Claimed by a not-a-lever reason | 612 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -299,7 +299,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `gear.traits` Traits: the rule, its condition and its source | Equipment stats and progression | live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql). The matrix cells wear none: v1-climb --traits plays them |
 | not-in-runs | `level.hours` Hours a Level takes | Level scaling | a design target the pay is derived from: a move changes Levels an hour by construction, never what a company holds (tools/balance-program/redesign/hours/fit.mjs reads it back) |
 | not-in-runs | `level.mode-share` Session mode XP share (the Tower, the Catacombs) | Level scaling | no matrix run plays a run ground (tools/balance-sim/tower-climb.mjs fits it apart) |
-| not-in-runs | `level.xp-event` The Hearthrise XP weekend and its fire | Level scaling | no run schedules an event. The level_xp cell variant (buff:caps) stands in for a timed Level XP bonus. The fire is read by SQL (1043-hearthrise.sql), never by the engine |
+| not-in-runs | `level.xp-event` The Hearthrise XP weekend and its fire, and the Christmas event | Level scaling | no run schedules an event. The level_xp cell variant (buff:caps) stands in for a timed Level XP bonus. The fire is read by SQL (1043-hearthrise.sql), never by the engine |
 | not-in-runs | `loot.first-rare` A new hero's first Rare: the pity it starts owed | Rare-drop probabilities | the matrix reads no Trait find. Life.mjs --rares plays it (newHeroRoll) |
 | not-in-runs | `loot.ground-weekend` A ground weekend: Rares come likelier on one ground | Equipment stats and progression | no run schedules an event. The switch event_ground_finds is off |
 | not-in-runs | `loot.pity` Personal loot pity: growth and the base share | Rare-drop probabilities | lit by 1140-arm-personal-loot.sql. The matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it |

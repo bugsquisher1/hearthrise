@@ -265,10 +265,10 @@ export const COMBAT = [
     perturb: NP('not-in-runs', 'no matrix run plays a run ground (tools/balance-sim/tower-climb.mjs fits it apart)'),
     flags: [flag('contradictory', 'The Catacombs\' mode row is a copy of the Tower\'s, marked ASSUMED', '44 P-X15, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
-  L('level.xp-event', 'level-scaling', 'exception-intentional', 'The Hearthrise XP weekend and its fire', {
-    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s floor'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
+  L('level.xp-event', 'level-scaling', 'exception-intentional', 'The Hearthrise XP weekend and its fire, and the Christmas event', {
+    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', "christmas: Object.freeze({ type: 'xp_bonus', pm: 1250"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s floor'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
     names: ['LIVE_EVENTS', 'LIVE_EVENT_TYPES', 'HEARTHRISE_FIRE'],
-    def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day',
+    def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day. Once, 2026-12-25 to 2027-01-02 06:00 UTC, the Christmas event: +25% for 192 hours, two rows of 96 that meet (Tyler 2026-12-24)',
     range: 'permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)',
     touches: 'Level pace on event weekends; Hearth fuel demand', out: [], f: ['P27'],
     rows: rows('the fire\'s reference day, its bones-an-hour unit and the schedule helper', [home('src/data/hearthrise.js#FIRE_REFERENCE_DAY', 'count'), home('src/data/hearthrise.js#BONES_PER_HOUR', 'count'), home('src/data/live-events.js#firstOf', 'count')]),

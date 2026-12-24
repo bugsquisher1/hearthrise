@@ -36,9 +36,8 @@ export function keepPinned(list) {
     else if (top < last) PINNED.set(list, false);
     last = top;
   }, { passive: true });
-  /* pinned a frame after the size moved: inside the callback Safari's engine reports a ResizeObserver loop as Chat opens on a phone or tablet */
-  const win = list.ownerDocument.defaultView, RO = win && win.ResizeObserver;
-  if (typeof RO === 'function') new RO(() => win.requestAnimationFrame(() => { if (PINNED.get(list)) list.scrollTop = list.scrollHeight; })).observe(list);
+  const RO = list.ownerDocument.defaultView && list.ownerDocument.defaultView.ResizeObserver;
+  if (typeof RO === 'function') new RO(() => { if (PINNED.get(list)) list.scrollTop = list.scrollHeight; }).observe(list);
 }
 
 function prefsOf(cs) {

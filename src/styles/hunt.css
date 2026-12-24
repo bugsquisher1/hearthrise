@@ -310,7 +310,7 @@
 .hb-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hb-slot.is-drop { outline: 2px solid var(--gold); outline-offset: -2px; }
 .hb-slot-ico { width: 100%; height: 100%; display: grid; place-items: center; }
-/* 3.9, not 4: a phone's 36 px slot leaves exactly three steps of 10.667 px, and Chromium rounded that 32 down to 21 (Safari's engine drew 32) */
+/* 3.9, not 4: at 4 Chromium rounds a phone's 32 px icon down to 21 */
 .hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 3.9px, var(--icon-step)); height: round(down, 100% - 3.9px, var(--icon-step)); }
 .hb-slot .hh-icon.is-glyph .hs-glyph { width: 50%; height: 50%; color: var(--ink-2); }
 .hb-slot small { position: absolute; font-size: var(--t-micro); font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; paint-order: stroke; -webkit-text-stroke: 3px var(--bg-0); }

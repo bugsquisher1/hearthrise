@@ -87,6 +87,20 @@ const readDrawn = (page, id, webkit) => page.evaluate(([id, webkit]) => {
   return { lists, spilled, small };
 }, [id, webkit]);
 
+/** A ResizeObserver loop names no file, so each observer keeps where it was made and the log names those that ran in the looping frame. */
+function nameTheLoop() {
+  const Real = window.ResizeObserver, at = [];
+  window.ResizeObserver = class extends Real {
+    constructor(run) {
+      const made = (new Error().stack || '').split('\n').map((l) => (/src\/[^?\s)]+(\?[^:]*)?:\d+/.exec(l) || [''])[0].replace(/\?[^:]*/, '')).filter(Boolean)[0] || '?';
+      super((list, ro) => { at.push([performance.now(), made + ' on ' + [...new Set(list.map((e) => e.target.className || e.target.tagName))].join(', ')]); if (at.length > 40) at.shift(); run(list, ro); });
+    }
+  };
+  window.addEventListener('error', (e) => {
+    if (/ResizeObserver loop/.test(e.message)) console.log('RO-LOOP ' + [...new Set(at.filter(([t]) => performance.now() - t < 60).map(([, s]) => s))].join(' | '));
+  });
+}
+
 /* ── THE RULES, pure ────────────────────────────────────────────────── */
 /** Playwright refuses what leaves the machine (telemetry, push), and the browser logs each refusal: the harness's own noise. */
 const NOISE = /ERR_FAILED|ERR_BLOCKED|due to access control checks|Blocked by|cancelled|Load cannot follow|sentry|posthog/i;
@@ -151,6 +165,7 @@ async function walk(engine, name) {
   const p = await world.play({ account: 'settled', engine, device: devices[name], shots });
   const page = p.page;
   page.setDefaultTimeout(30000);
+  await page.addInitScript(nameTheLoop);
   const ready = async () => {
     const play = await page.$('[data-app="play"][data-slot="0"]');
     if (play) await press(page, '[data-app="play"][data-slot="0"]');
@@ -165,6 +180,7 @@ async function walk(engine, name) {
   note(worldFaults('town', await readWorld(page)));
   note(panFaults('in town', await sideways(page)));
 
+  page.on('console', (m) => { if (m.text().startsWith('RO-LOOP')) { say(m.text()); note(['SW-1 a layout loop: ' + m.text().slice(8, 260)]); } });
   let heard = p.errors.length;
   for (const w of SHELL_WINDOWS.filter((x) => !NOT_ALONE.has(x.id))) {
     const asked = await page.evaluate((id) => {

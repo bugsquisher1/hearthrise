@@ -73,12 +73,11 @@ import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
-import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor } from './slot-doors.js';
+import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor, actBagDoor } from './slot-doors.js';
 import { depositChest } from '../../open-chest.js';
 import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
 import { pressRareSquare } from '../../rare-square.js';
-import { actScroll } from './scroll-door.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -541,8 +540,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;
   if (action === 'all-heroes') { hideTip(ctx.doc); ctx.show('all-heroes'); return true; }
-  if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
-  if (action.startsWith('scroll-')) return actScroll(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
+  if (/^(cache|scroll)-/.test(action)) return actBagDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
     case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;

@@ -33,6 +33,7 @@ import { sideOf, isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
 import { reaimOf } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
+import { hasEffect, isBare } from './status-effects.js';
 
 /* holdMs: ms a Challenged monster stays on its challenger (no other Challenge takes it meanwhile).
    The Challenge's cooldown is the ability's own clock (abilities.js `cds`). leaderLast: the leader's last target (TG-04).
@@ -52,9 +53,12 @@ export const roleOf = (u) => (isHero(u) && HUNT_ROLES[u.role]) || null;
     once a sub-step in a swing). In a hunt a hero's foes are the monsters. */
 export const engaged = (inst, u) => engagedFoesOf(inst, sideOf(u));
 
+/** A monster's answer `pm` to a blow, permille, its resistance gone while it is bare (statuses.js `bares`); a weakness stays. */
+export const bared = (unit, pm) => (pm < 1000 && isBare(unit) ? 1000 : pm);
+
 /** What a blow of `element` is worth against `unit`, in permille (core/elements.js; never 0). A hero takes it less by
     its own resistance to it (`resistPm`, from its gear: combat-sim.js syncUnit), in full with none (every hero today). */
-export const elementOn = (unit, element) => (isMonster(unit) ? elementPermille(MONSTERS[unit.kind], element) : heroElementPermille(unit.resistPm, element));
+export const elementOn = (unit, element) => (isMonster(unit) ? bared(unit, elementPermille(MONSTERS[unit.kind], element)) : heroElementPermille(unit.resistPm, element));
 
 /** Can hero `u` hit monster `m` from where it stands? Melee: adjacent. Ranged: range + line of sight (TG-02). */
 export function inRange(inst, u, m) {
@@ -175,7 +179,7 @@ export function retarget(inst, m, id, sc) {
 export function peel(inst, sc, hero) {
   const row = roleOf(hero);
   const k = leaderOf(inst);
-  if (!row || !row.peel || !k || k === hero) return null;
+  if (!row || !row.peel || !k || k === hero || hasEffect(hero, 'unseen')) return null;
   const free = engaged(inst, hero).filter((m) => m.target === k.id && m.queued && !(m.holdMs > 0) && cheb(m, k) > 1);
   if (!free.length || sc.rng.int(1, 1000) > row.peel) return null;
   retarget(inst, free[0], hero.id, sc);
@@ -270,6 +274,40 @@ export function challengeFrom(inst, sc, k) {
   if (took.length) sc.emit(makeEvent('challenge', sc.atMs, { u: k.id }));
   if (took.length) queueOn(inst, k, 'taunt', { n: took.length, list: took });
   return took.length;
+}
+
+/**
+ * SLIP AWAY'S EFFECT (abilities.js `sheds`): every engaged monster on hero `u` that no Challenge holds turns on whom it
+ * would take without `u` (its role's reach, else the holding tank, else the nearest hero standing). Alone, nothing turns. Answers how many turned.
+ */
+export function shedFrom(inst, sc, u) {
+  const others = livingHeroesOf(inst).filter((h) => h !== u && isAlly(u, h));
+  if (!others.length) return 0;
+  const tank = holderTank(inst);
+  let n = 0;
+  for (const m of engaged(inst, u)) {
+    if (m.target !== u.id || m.holdMs > 0) continue;
+    const near = tank && tank !== u ? tank : others.reduce((a, b) => (dist2(b, m) < dist2(a, m) ? b : a));
+    const id = aimOf(inst, m, near.id);
+    if (id === null || id === u.id) continue;
+    retarget(inst, m, id, sc); m.queued = false; n++;
+  }
+  return n;
+}
+
+/** Is monster `m` loose on an ally of hero `u` that is no tank, held by nothing (abilities.js `turnsMs`: what Pinning Throw takes first)? */
+export function looseOnAlly(inst, u, m) {
+  const on = m.holdMs > 0 || m.target === u.id ? null : unitById(inst, m.target);
+  return !!on && on.alive === true && isAlly(u, on) && !isTank(on);
+}
+
+/** PINNING THROW'S EFFECT (abilities.js `turnsMs`, `turns`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`;
+    so do the nearest loose ones within TURN_TILES of it, up to `n` in all. */
+const TURN_TILES = 3;
+export function turnFrom(inst, sc, u, m, ms, n) {
+  const loose = (o) => o.alive && looseOnAlly(inst, u, o);
+  const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
+  for (const o of [...(loose(m) ? [m] : []), ...more].slice(0, n || 1)) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
 }
 
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots

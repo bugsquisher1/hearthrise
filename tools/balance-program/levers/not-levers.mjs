@@ -97,6 +97,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/crown-store.js#crownStoreProblems', why: 'the store rows\' validator: its bounds (1 to 500 rows, perDay 1 to 100) are the valid range of the non-lever tables above' },
   { at: 'src/data/lang.js#formFor', why: 'the plural rule of a language (words)' }, { at: 'src/data/server-words.js#WEEK_MS', why: 'the length of a week' }, { at: 'src/data/server-words.js#whenMs', why: 'the parts of a date as the server writes it (words)' }, { at: 'src/data/clans.js#*', why: 'clan names, tags, the member limit, and the days an invite, a request and an absent leader wait: who is in a clan and who leads it, never gold, items or XP (the founding gold is econ.clans)' },
   { at: 'src/data/danger.js#DEPTHS', why: 'how many depths a ground\'s band is cut into for the player\'s "Depth N of 20" words (12-targets 3.1): display, the server and the engine read steps' },
+  { at: 'src/core/hunt/drag.js#hookAim', why: 'the order Far Hook picks its monster in (0 first to 4 last): ranks, no size reads them; its reach, blow and stun are its ability and status rows' },
   { at: 'src/core/hunt/danger.js#stepRatio', why: 'a memo bound (4096 power-step ratios kept): a cache size, no outcome reads it' },
   { at: 'src/core/hunt/why-died.js#WEIGHT', why: 'how heavily each cause of a death counts when the Hunt Report picks which one to name: read after the hunt, no fight or payout reads it' },
   { at: 'src/core/hunt/why-died.js#NAMED', why: 'the least a cause must weigh to earn a sentence in the Hunt Report: words only' },
@@ -146,7 +147,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/statuses.js#slowAt', why: 'rounding (+500 / 1000)' }, { at: 'src/core/hunt/heal-cut.js#healCutPmOf', why: 'a bound: a heal cut never takes a heal whole (999 of 1000)' }, { at: 'src/data/gear-tiers.js#round5', why: 'rounding to fives' },
   /* the Talents: units */
   { at: 'src/core/hunt/road-rows.js#BP', why: 'a unit: hundredths of a percent in one' },
-  { at: 'src/core/hunt/road-rows.js#counterMods', why: 'a unit conversion (hundredths of a percent in permille)' },
+  { at: 'src/core/hunt/road-rows.js#moveModsOf', why: 'a unit conversion (hundredths of a percent in permille)' },
   { at: 'src/core/hunt/talent-rows.js#healInPm', why: 'a unit conversion (hundredths of a percent in permille)' },
   { at: 'src/data/trades.js#KIT_BATCH_MAX', why: 'a content process bound: at most 20 named kit recipes a batch, each batch on its own (CLAUDE.md section 10; 09 4.13), no outcome reads it' },
   { at: 'src/data/trades.js#KIT_BATCHES', why:'content rows: each named recipe band is which metal it is, a row, never a size (the Temper kits a band, Iron to Dawnsteel; its work and price are derived, src/core/trades.js)' },

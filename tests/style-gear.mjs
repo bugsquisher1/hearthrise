@@ -31,7 +31,7 @@
 //         every bow, crossbow, wand and staff carried a Melee pair copying its own numbers, which combat never read, but the item card
 //         called it "Melee accuracy/damage" and the doll ranked on it, so an Oak Wand (7/8) read better than an Iron Sword (7/6)
 //   SG-10 EVERY weapon in the catalogue fills as many hands as its kind's practice weapon, named finds and staged rows too (SG-2 reads the
-//         ladder's rungs only; the hands ARE what tells a bow from a crossbow, so tests/hunt-core/roles.mjs holds those two by name). Lazlo's Maul, the Heartgarnet Maul, the Rat Stick and the Banishing Censer were one-handed until 2026-12-23,
+//         ladder's rungs only; a crossbow is told from a bow by its `discipline`, and tests/hunt-core/roles.mjs holds the two by name). Lazlo's Maul, the Heartgarnet Maul, the Rat Stick and the Banishing Censer were one-handed until 2026-12-23,
 //         so the two-handed rule (hr_apply, hr_hunt_equip, gear-gate.js) let a shield on beside a hammer or a staff
 //
 //   node tests/style-gear.mjs            the shipped data

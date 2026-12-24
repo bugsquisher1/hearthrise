@@ -82,7 +82,7 @@ export default definePack({
       role: 'stalker',
       drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.833, band: 'common' }, { id: 'willow_log', everyHours: 0.11, ch: 0.303, band: 'common' }, { id: 'cutters_tongs', everyHours: 0.25, ch: 0.133, band: 'uncommon' },
         { id: 'steel_helm', everyHours: 1.5, ch: 0.0222, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.5, ch: 0.0222, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.5, ch: 0.0222, band: 'scarce' },
-        { id: 'cutters_mitts', everyHours: 25, ch: 0.00133, band: 'rare' }],
+        { id: 'steel_scythe', everyHours: 1.5, ch: 0.0222, band: 'scarce' }, { id: 'cutters_mitts', everyHours: 25, ch: 0.00133, band: 'rare' }],
       hp: 70, atk: 29, aim: 59, evasion: 20, def: 2, xp: 469, gp: [10, 31], formula: true },
     sleet_sprite: {
       name: 'Sleet Sprite', icon: '❄️', tier: 4, level: 49, cls: 'elemental', family: 'Elemental', speed: 3400,

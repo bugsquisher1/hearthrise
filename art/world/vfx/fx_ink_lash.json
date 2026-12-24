@@ -1,0 +1,32 @@
+{
+  "id": "fx_ink_lash",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_ink_lash.png",
+  "frame": [
+    42,
+    27
+  ],
+  "anchor_px": [
+    21,
+    13
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Ink Lash: a whip of ink cracks and splashes. PixelLab, art/world-src/gen-2026-12-24-fx/raw/ink_lash-p, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

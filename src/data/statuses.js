@@ -41,6 +41,7 @@
 //   slowPm        permille LONGER its unit's next swing interval and its next spell windup run, fixed as each one starts (damage.js
 //                 slowed: the swing clock; monster-spells.js: the windup). A slowing row may carry tierPermille (its slow by the rune
 //                 tier of the cast that landed it, the tank rune spells 2026-11-19): slow = round(slowPm x tierPermille[tier-1] / 1000)
+//   stuns         true: a monster neither moves, swings nor starts a spell while it lasts, and its wind-up ends as it lands (Far Hook). A boss is never stunned
 //   silence       true: its unit starts no spell while it lasts (monster-spells.js: its cooldowns still run; a windup already started
 //                 still lands, ending one is Stagger's, 23 section 4)
 //   parry         true: its unit's NEXT BLOW lands nothing, and the stack is spent on it (damage.js resolveAttacks: a swing and its
@@ -50,11 +51,29 @@
 //                 the one reader). guard (optional): an element; a HERO's resistance to it lowers the hero's cut by the same percent,
 //                 fixed as the stack lands: cut = floor(healCutPm.hero x taken / 1000). A monster's cut is never guarded
 //   castPm       permille MORE of what its unit's next cast of a move in `castOf` (a list of move ids) lands, and the stack is spent on
-//                 that cast (abilities.js fire: the cast's output, as a version's step, so a hit and a heal both read it; 15 #16). Fixed
+//                 that cast (abilities.js fire: the cast's output, as a version's step, so a hit and a heal both read it; 15 #16). Fixed.
+//                 `castElement` in castOf's place: a rune spell of that element
+//   quickPm      permille MORE basic attacks in the same time while it lasts: the wait of a swing that starts under it is ms x 1000 / (1000 + quickPm),
+//                 up to a whole sub-step (damage.js restart). Fixed
+//   bares         true: a monster resists nothing while it lasts, no element and no weapon type; a weakness stays (targeting.js elementOn)
+//   burstPm       a monster that dies under it: this share of its max Health lands on every monster in the fight within BURST_TILES of it, an exact
+//                 amount from the hero who laid it, which sets off nothing (damage.js burstOf). Fixed
+//   drinksPm      a hero under it heals this share of what its own Afflictions tick for (damage.js drinkBack), through healTaken. Fixed
+//   linkPm        two monsters chained by one hero: this share of what one loses lands on the other, an exact amount from that hero that never crosses
+//                 back and sets off nothing (damage.js crossLink; drag.js linkOf). Fixed
+//   feedsPm       on a hero: its next ring swing heals every living hero of its party this share of their own max Health for each monster it hits, at most
+//                 SWING_MAX of them, and spends the stack (drag.js bringIn). Fixed
+//   shellsPm      the same swing lays a shield of that share instead
+//   stallsMs      on a hero: its next Counter pull makes each monster it pulls wait this much longer for its next swing, and spends the stack
 // A MODIFIER (no effect of its own):
+//   pulled        true on the mark a pull leaves (drag.js dragTo): it does nothing itself; status-effects.js wasPulled reads it, and a row's `vsStatus`
+//   affliction    true on a status that ticks its holder: Turn the Page copies it and Blood Ledger drinks from it
 //   once          true: what the row does holds for its unit's NEXT BLOW only, and the stack is spent once that blow has landed (status.js
 //                 spendOnce: damage.js resolveAttacks after a swing and its splash, monster-spells.js after a wind-up's landing). A tick
 //                 is no blow (15 #1: "the first blow from each monster you taunt lands at half")
+//   thorns        true: each blow its unit takes lands blowPm of the caster's own blow, at the rune's tier, as damageType on what dealt it (damage.js landHit); it
+//                 has no tick of its own. A tick answers nothing
+//   gathers       true, on a castPm row in stacks: each blow its unit takes lays one more, ending with the first, and the cast spends them all (status.js)
 // THE KEYS' COUNT (status-effects.js effectPm): a unit's value of one effect is, over its keys, the key's value summed:
 //   strongest  the largest (by size) live stack of the key counts, alone (15: "doesn't stack, the largest counts")
 //   add        the strongest stack of each ROW of the key counts, the rows added, held to the key's capPm (15: "different sources add")
@@ -87,6 +106,40 @@ export const STATUS_KEYS = Object.freeze({
   burning: Object.freeze({ combine: 'strongest' }),
   pot_fire: Object.freeze({ combine: 'strongest' }),
   standing_fast: Object.freeze({ combine: 'strongest' }),
+  /* the late abilities' (the same day): the bow's barbs and its slip, the wand's bed of embers */
+  barbed: Object.freeze({ combine: 'strongest' }),
+  slipped: Object.freeze({ combine: 'strongest' }),
+  ember_bed: Object.freeze({ combine: 'strongest' }),
+  /* the Sword's and the Axes': a guard held for three blows, a wound that deepens, an area hit raised */
+  measured: Object.freeze({ combine: 'strongest' }),
+  deep_wound: Object.freeze({ combine: 'strongest' }),
+  wagered: Object.freeze({ combine: 'strongest' }),
+  /* the Hammer's and the Crossbow's: blows kept for the next Sunder Armor, a patch of caltrops, a crossbow loaded from cover */
+  grudge: Object.freeze({ combine: 'strongest' }),
+  caltrops: Object.freeze({ combine: 'strongest' }),
+  dug_in: Object.freeze({ combine: 'strongest' }),
+  /* the Javelin and Shield's: two guards, a spear that stays in */
+  shield_braced: Object.freeze({ combine: 'strongest' }),
+  ground_held: Object.freeze({ combine: 'strongest' }),
+  spear_barb: Object.freeze({ combine: 'strongest' }),
+  /* the Grimoire's: the resistances gone, its two Afflictions, the page that waits for a death, the ledger on the writer */
+  unwritten: Object.freeze({ combine: 'strongest' }),
+  slow_rot: Object.freeze({ combine: 'strongest' }),
+  kindling_page: Object.freeze({ combine: 'strongest' }),
+  last_page: Object.freeze({ combine: 'strongest' }),
+  blood_ledger: Object.freeze({ combine: 'strongest' }),
+  /* the Chain Scythe's: the mark of a pull, two monsters on one chain, and what the next swing or pull brings */
+  pulled: Object.freeze({ combine: 'strongest' }),
+  stunned: Object.freeze({ combine: 'strongest' }),
+  shackled: Object.freeze({ combine: 'strongest' }),
+  gather_in: Object.freeze({ combine: 'strongest' }),
+  last_sheaf: Object.freeze({ combine: 'strongest' }),
+  tangle: Object.freeze({ combine: 'strongest' }),
+  /* the shield's and the staff's: a hero that hurts what hits it, a patch of nettles, a party that takes less */
+  bristling: Object.freeze({ combine: 'strongest' }),
+  thorned: Object.freeze({ combine: 'strongest' }),
+  nettles: Object.freeze({ combine: 'strongest' }),
+  held_breath: Object.freeze({ combine: 'strongest' }),
   /* (lane/signatures-batch-2) a monster's next blow, cut (15 #1 Bannerman's Pavise): its own key, so it adds to Weakened and never
      replaces it; and a hero's next cast of a named move, raised (15 #16 Lamplighter's Robe) */
   blunted: Object.freeze({ combine: 'strongest' }),
@@ -165,8 +218,72 @@ export const STATUSES = Object.freeze({
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 55, tierPermille: TIERS, damageType: 'ember' }),
   /* POT FIRE (the crossbow's Firepot): the ground it breaks on burns for 6 s; it is most of what the pot does */
   pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',
-    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 95,
+    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 75,
     tierPermille: TIERS, damageType: 'ember' }),
+  /* THE LATE ABILITIES' FIVE (owner's yes 2026-12-23). BARBED (Barbed Arrow): a bleed of its own for 8 s that reads
+     no armor (`pierces`), where every other tick is cut by it.
+     SMOLDER (Ember Dart): Burning, lighter than a sword's. EMBER BED: the ground burns for 6 s. HUSHED (Hush): Silenced for 6 s. SLIPPED (Slip
+     Away): 40% less damage taken for 6 s, and `unseen`: no monster turns on it while another hero stands (monster-roles.js reachPick). */
+  barbed: Object.freeze({ id: 'barbed', name: 'Barbed', key: 'barbed', hidden: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 8000, maxStacks: 1, blowPm: 26, tierPermille: TIERS, damageType: 'physical', pierces: true }),
+  smolder: Object.freeze({ id: 'smolder', name: 'Burning', key: 'burning', hidden: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 42, tierPermille: TIERS, damageType: 'ember' }),
+  ember_bed: Object.freeze({ id: 'ember_bed', name: 'Burning Ground', key: 'ember_bed', hidden: true, refresh: 'keep',
+    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 50,
+    tierPermille: TIERS, damageType: 'ember' }),
+  hushed: Object.freeze({ id: 'hushed', name: 'Silenced', key: 'silenced', hidden: true, durationMs: 6000, maxStacks: 1, silence: true }),
+  slipped: Object.freeze({ id: 'slipped', name: 'Slip Away', key: 'slipped', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -400, unseen: true }),
+  /* THE SWORD'S AND THE AXES' (the same yes). MEASURED (Measured Guard): the next three blows land at half, one stack a blow (`each`). DEEP WOUND
+     (Butcher's Cut): each of the hero's own blows on it lays one more stack (`deepens`), six at most. WAGERED (Red Wager): the next area move
+     lands harder, spent on it. */
+  measured: Object.freeze({ id: 'measured', name: 'Measured Guard', key: 'measured', hidden: true, durationMs: 10000, maxStacks: 3, takenPm: -500, once: true, each: true }),
+  deep_wound: Object.freeze({ id: 'deep_wound', name: 'Deep Wound', key: 'deep_wound', hidden: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 10000, maxStacks: 6, blowPm: 30, tierPermille: TIERS, damageType: 'physical', deepens: true }),
+  wagered: Object.freeze({ id: 'wagered', name: 'Red Wager', key: 'wagered', hidden: true, durationMs: 15000, maxStacks: 1, castPm: 500,
+    castOf: Object.freeze(['harrow']) }),
+  /* THE HAMMER'S AND THE CROSSBOW'S (the same yes). GRUDGE: each blow the hero takes lays one more stack (`gathers`), and the next Sunder Armor spends
+     them all. CALTROPS: a patch that cuts and slows what stands in it. HOBBLED: that slow, on Chill's key, so the two never add. LIMED (Limepot): Poison,
+     on each monster struck. DUG IN: the crossbow loads twice as fast (`quickPm`) and the hero takes more. */
+  grudge: Object.freeze({ id: 'grudge', name: 'Grudge', key: 'grudge', hidden: true, durationMs: 10000, maxStacks: 5, castPm: 300,
+    castOf: Object.freeze(['crack_plate']), gathers: true }),
+  caltrops: Object.freeze({ id: 'caltrops', name: 'Caltrops', key: 'caltrops', hidden: true, refresh: 'keep',
+    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 3, blowPm: 36,
+    tierPermille: TIERS, damageType: 'physical', lays: 'hobbled' }),
+  hobbled: Object.freeze({ id: 'hobbled', name: 'Slowed', key: 'chill', hidden: true, durationMs: 2000, maxStacks: 1, slowPm: 200 }),
+  limed: Object.freeze({ id: 'limed', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 8000, maxStacks: 1, blowPm: 40, tierPermille: TIERS, damageType: 'poison' }),
+  dug_in: Object.freeze({ id: 'dug_in', name: 'Dug In', key: 'dug_in', hidden: true, durationMs: 6000, maxStacks: 1, quickPm: 1000, takenPm: 250 }),
+  /* THE JAVELIN AND SHIELD'S (the same yes): SHIELD BRACE short and strong, HOLD GROUND longer and lighter, BARBED SPEAR's wound. */
+  shield_braced: Object.freeze({ id: 'shield_braced', name: 'Shield Brace', key: 'shield_braced', hidden: true, durationMs: 7000, maxStacks: 1, takenPm: -500 }),
+  ground_held: Object.freeze({ id: 'ground_held', name: 'Hold Ground', key: 'ground_held', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -300 }),
+  spear_barb: Object.freeze({ id: 'spear_barb', name: 'Barbed', key: 'spear_barb', hidden: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 90, tierPermille: TIERS, damageType: 'physical' }),
+  /* THE GRIMOIRE'S (the same yes; the numbers test-hunted 2026-12-23: +4% over a Bow, +8% over a Hammer). */
+  unwritten: Object.freeze({ id: 'unwritten', name: 'Unwritten', key: 'unwritten', hidden: true, durationMs: 8000, maxStacks: 1, bares: true }),
+  slow_rot: Object.freeze({ id: 'slow_rot', name: 'Slow Rot', key: 'slow_rot', hidden: true, affliction: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 10000, maxStacks: 1, blowPm: 58, tierPermille: TIERS, damageType: 'poison' }),
+  kindling_page: Object.freeze({ id: 'kindling_page', name: 'Kindling Page', key: 'kindling_page', hidden: true, affliction: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 10000, maxStacks: 1, blowPm: 58, tierPermille: TIERS, damageType: 'ember' }),
+  last_page: Object.freeze({ id: 'last_page', name: 'Last Page', key: 'last_page', hidden: true, durationMs: 16000, maxStacks: 1, burstPm: 50 }),
+  blood_ledger: Object.freeze({ id: 'blood_ledger', name: 'Blood Ledger', key: 'blood_ledger', hidden: true, durationMs: 8000, maxStacks: 1, drinksPm: 250 }),
+  /* THE CHAIN SCYTHE'S (owner's yes 2026-12-24; the numbers test-hunted the same day). SHACKLED's share was 350: the party with no tank earned 22% more. */
+  pulled: Object.freeze({ id: 'pulled', name: 'Pulled', key: 'pulled', hidden: true, durationMs: 6000, maxStacks: 1, pulled: true }),
+  stunned: Object.freeze({ id: 'stunned', name: 'Stunned', key: 'stunned', hidden: true, durationMs: 1000, maxStacks: 1, stuns: true }),
+  shackled: Object.freeze({ id: 'shackled', name: 'Shackled', key: 'shackled', hidden: true, durationMs: 8000, maxStacks: 1, linkPm: 200 }),
+  gather_in: Object.freeze({ id: 'gather_in', name: 'Gather In', key: 'gather_in', hidden: true, durationMs: 12000, maxStacks: 1, feedsPm: 25 }),
+  last_sheaf: Object.freeze({ id: 'last_sheaf', name: 'Last Sheaf', key: 'last_sheaf', hidden: true, durationMs: 12000, maxStacks: 1, shellsPm: 30 }),
+  tangle: Object.freeze({ id: 'tangle', name: 'Tangle', key: 'tangle', hidden: true, durationMs: 14000, maxStacks: 1, stallsMs: 2000 }),
+  /* THE SHIELD'S AND THE STAFF'S (the same yes). BASHED (Shield Bash): Weakened's key, so the two never add. BRISTLING and THORNED (Bristle, Thorn Ward):
+     each blow the hero takes lands one tick's worth on what dealt it (`thorns`), a share of the blow of the hero who cast it. NETTLES: a patch that
+     poisons. HELD BREATH: less taken by every hero it lands on. */
+  bashed: Object.freeze({ id: 'bashed', name: 'Weakened', key: 'monster_deals_less', hidden: true, durationMs: 6000, maxStacks: 1, dealtPm: -100 }),
+  bristling: Object.freeze({ id: 'bristling', name: 'Bristle', key: 'bristling', hidden: true, durationMs: 8000, maxStacks: 1, thorns: true, blowPm: 250,
+    tierPermille: TIERS, damageType: 'physical' }),
+  thorned: Object.freeze({ id: 'thorned', name: 'Thorn Ward', key: 'thorned', hidden: true, durationMs: 8000, maxStacks: 1, thorns: true, blowPm: 60,
+    tierPermille: TIERS, damageType: 'physical' }),
+  nettles: Object.freeze({ id: 'nettles', name: 'Nettles', key: 'nettles', hidden: true, refresh: 'keep',
+    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 3, blowPm: 30, tierPermille: TIERS, damageType: 'poison' }),
+  held_breath: Object.freeze({ id: 'held_breath', name: 'Held Breath', key: 'held_breath', hidden: true, durationMs: 5000, maxStacks: 1, takenPm: -350 }),
   /* STANDING FAST (the shield's Counter, Stand Fast): 15% less damage taken for 6 s, on its own key, so it adds to Guarded's. MEASURED at 25%
      (2026-12-23, fours with Talents, four grounds, 2 seeds of 2 h on Steady): a second Wand in the Staff's place earned 12% more XP than the Staff,
      at 15% it is 7%, and a four with a Staff earns the same at both */
@@ -209,9 +326,10 @@ export const STATUSES = Object.freeze({
   steeped: Object.freeze({ id: 'steeped', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,
     castOf: Object.freeze(['greater_mend']) }),
   /* STOKED (15 #24 Stoker's Ring, lane/designer-sig-batch4: "Ice rune spells: your next Fire rune spell deals 45% more damage"): Kindled's
-     key, a hero's next cast raised, on the three Fire rune spells, spent on it; 30 s to use it */
+     key, a hero's next cast raised, on a Fire rune spell, spent on it; 30 s to use it. By its element and not its name: Hailfall, an Ice spell,
+     answers to Fireball's (abilities.js `pair`) and spent on itself what it had just laid */
   stoked: Object.freeze({ id: 'stoked', name: 'Stoked', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 450,
-    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley']) }), // (their own weapons' rows too: abilities.js isMove)
+    castElement: 'ember' }),
   /* WHETTED (15 Troll Picker's Hooks, lane/signatures-batch-5: "Gash hits 3 or more: your next Rend deals 40% more damage"): Kindled's key,
      the axes' next Rend raised, spent on it; 30 s to use it */
   whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,
@@ -227,7 +345,7 @@ export const ticks = (row) => Array.isArray(row.tick);
 
 /** A HARMFUL row on a hero (a cleanse takes it off, src/core/hunt/heal-rules.js): a damage tick, a heal cut, a slow, a silence, more
     taken, less dealt, less armor. A ground patch is its holder's, never on it. */
-export const harmful = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true
+export const harmful = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true || row.stuns === true
   || row.parry === true || row.takenPm > 0 || row.dealtPm < 0 || row.armorPm < 0);
 
 /** A SLOWING STACK'S SLOW, permille, at its fixed `scale` (status.js stackScale: the landing's tier share, 1000 with none):
@@ -245,17 +363,24 @@ export function slowScaleAt(row, tier) {
 }
 
 const ID = /^[a-z0-9_]{1,32}$/;
+/** How far a `burstPm` reaches from the monster that fell, tiles. */
+export const BURST_TILES = 2;
+/** The most monsters a readied swing counts (`feedsPm`, `shellsPm`). */
+export const SWING_MAX = 5;
+
 /* the effect fields, and the fields a ticking effect owns */
 const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
+/* the Chain Scythe's (the header) */
+const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'once', 'countsAs']);
-/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm, castPm. */
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled']);
+/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'castPm']) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -278,7 +403,7 @@ export function validateStatus(row) {
   for (const k of ['durationMs', 'maxStacks']) posInt(k);
   onGrid('durationMs');
   const fx = effectsOf(row);
-  if (!fx.length) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm or castPm)');
+  if (!fx.length && row.pulled !== true) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, bares, burstPm, drinksPm, linkPm, feedsPm, shellsPm or stallsMs)');
   /* ONE SCALE A STACK: a tick's (its source's blow), a tiered slow's (its rune tier) or a guarded heal cut's (the hero's guard) */
   const scaled = [row.tick !== undefined, row.slowPm !== undefined && row.tierPermille !== undefined, row.healCutPm !== undefined].filter(Boolean).length;
   if (scaled > 1) out.push(at + 'a tick, a tiered slow and a heal cut each fix a stack\'s scale: one a row');
@@ -287,13 +412,26 @@ export function validateStatus(row) {
     if (row[k] !== undefined && (!Number.isInteger(row[k]) || row[k] === 0 || row[k] < -999 || row[k] > 1000)) out.push(at + k + ' must be a non-zero integer -999..1000');
   }
   if (row.slowPm !== undefined && (!Number.isInteger(row.slowPm) || row.slowPm <= 0 || row.slowPm > 1000)) out.push(at + 'slowPm must be an integer 1..1000');
+  if (row.quickPm !== undefined && !(Number.isInteger(row.quickPm) && row.quickPm > 0 && row.quickPm <= 1000 && row.slowPm === undefined)) out.push(at + 'quickPm must be an integer 1..1000, never beside a slow');
   if (row.silence !== undefined && row.silence !== true) out.push(at + 'silence is true or absent');
+  if (row.stuns !== undefined && row.stuns !== true) out.push(at + 'stuns is true or absent');
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');
+  if (row.bares !== undefined && row.bares !== true) out.push(at + 'bares is true or absent');
+  if (row.pulled !== undefined && row.pulled !== true) out.push(at + 'pulled is true or absent');
+  if (row.stallsMs !== undefined && !(Number.isInteger(row.stallsMs) && row.stallsMs > 0 && row.stallsMs % HUNT_TUNING.stepMs === 0)) out.push(at + 'stallsMs is whole sub-steps');
+  for (const k of ['burstPm', 'drinksPm', 'linkPm', 'feedsPm', 'shellsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
+  if (row.affliction !== undefined && !(row.affliction === true && row.tick && !row.heals && !row.ground)) out.push(at + 'affliction is true on a status that ticks its holder, or absent');
+  if (row.unseen !== undefined && row.unseen !== true) out.push(at + 'unseen is true or absent');
+  if (row.pierces !== undefined && !(row.pierces === true && row.tick && !row.heals && !row.ground)) out.push(at + 'pierces is true on a status that ticks its holder, or absent');
+  if (row.each !== undefined && !(row.each === true && row.once === true)) out.push(at + 'each is true on a once status, or absent');
+  if (row.deepens !== undefined && !(row.deepens === true && row.tick && !row.heals && !row.ground && row.maxStacks > 1)) out.push(at + 'deepens is true on a status that ticks its holder in stacks, or absent');
+  if (row.gathers !== undefined && !(row.gathers === true && row.castPm && row.maxStacks > 1)) out.push(at + 'gathers is true on a raised next cast in stacks, or absent');
   /* COUNTS AS ANOTHER STATUS where a Trait asks for that one (trait-rules.js statusOn): one step, never itself */
   if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');
   /* A NEXT CAST RAISED (castPm, kindled): a whole permille and the moves whose cast spends it */
   if (row.castPm !== undefined && (!Number.isInteger(row.castPm) || row.castPm <= 0 || row.castPm > 1000)) out.push(at + 'castPm must be an integer 1..1000');
-  if ((row.castPm === undefined) !== (row.castOf === undefined)) out.push(at + 'castPm and castOf come together (the share and the moves that spend it)');
+  if ((row.castPm === undefined ? 0 : 1) !== (row.castOf === undefined ? 0 : 1) + (row.castElement === undefined ? 0 : 1)) out.push(at + 'castPm and castOf (or castElement) come together (the share and the moves that spend it)');
+  if (row.castElement !== undefined && !isElement(row.castElement)) out.push(at + 'castElement is an element');
   if (row.castOf !== undefined && !(Array.isArray(row.castOf) && row.castOf.length && row.castOf.every((m) => typeof m === 'string' && ID.test(m)))) out.push(at + 'castOf is a list of move ids');
   /* ONCE: a blow's effect (more or less dealt, or, on a hero, taken: Braced), spent on the next blow; one side a row, nothing that ticks,
      slows or lies on the ground */
@@ -306,7 +444,10 @@ export function validateStatus(row) {
   }
   if (row.guard !== undefined && (row.healCutPm === undefined || !isElement(row.guard))) out.push(at + 'guard is an element id on a heal-cutting status');
   /* tierPermille: a ticking row's (required) or a slowing row's (optional), never a fixed one's (Bible §17) */
-  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined) out.push(at + 'only a ticking or a slowing status has a tierPermille');
+  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined && !row.thorns) out.push(at + 'only a ticking, a slowing or a thorned status has a tierPermille');
+  /* THORNS: a tick's own numbers (blowPm, tierPermille, damageType), landed for each blow taken in place of each second */
+  if (row.thorns !== undefined && !(row.thorns === true && row.tick === undefined && row.ground === undefined && row.slowPm === undefined && Number.isInteger(row.blowPm) && row.blowPm >= 1 && row.blowPm <= 1000
+    && row.tierPermille !== undefined && (row.damageType === PHYSICAL || isElement(row.damageType)))) out.push(at + 'thorns is true beside a blowPm 1..1000, a tierPermille and a damageType, on a status that neither ticks nor slows');
   if (row.tierPermille !== undefined) {
     const p = tierListProblem(row.tierPermille);
     if (p) out.push(at + p);
@@ -323,13 +464,15 @@ export function validateStatus(row) {
     if (row.tierPermille === undefined) out.push(at + 'tierPermille must be a non-empty list of integers >= 1000');
     /* a tick hurts as 'physical' or an element (src/data/elements.js, contract §1.5), or heals: one or the other */
     if (row.heals !== undefined && (row.heals !== true || row.damageType !== undefined)) out.push(at + 'a tick heals (heals: true) or deals a damageType, never both');
-    /* LAYS (frozen ground): a ground patch whose tick lays a status on every enemy in it instead of dealing damage */
+    /* LAYS (frozen ground): a ground patch whose tick lays a status on every enemy in it, instead of dealing damage or, with a damageType, before
+       it does (caltrops) */
     if (row.lays !== undefined) {
-      if (row.ground === undefined || row.damageType !== undefined || row.heals !== undefined) out.push(at + 'a patch that lays a status is a ground status with no damageType');
+      if (row.ground === undefined || row.heals !== undefined) out.push(at + 'a patch that lays a status is a ground status that heals nothing');
       if (typeof row.lays !== 'string' || !ID.test(row.lays) || row.lays === row.id) out.push(at + 'lays names another status id');
-    } else if (row.heals === undefined && row.damageType !== PHYSICAL && !isElement(row.damageType)) out.push(at + 'damageType must be physical or an element id, got ' + row.damageType);
+    }
+    if (row.heals === undefined && !(row.lays !== undefined && row.damageType === undefined) && row.damageType !== PHYSICAL && !isElement(row.damageType)) out.push(at + 'damageType must be physical or an element id, got ' + row.damageType);
   } else {
-    for (const k of TICK_FIELDS) if (row[k] !== undefined) out.push(at + 'a status that does not tick has no ' + k);
+    for (const k of TICK_FIELDS) if (row[k] !== undefined && !(row.thorns && (k === 'blowPm' || k === 'damageType'))) out.push(at + 'a status that does not tick has no ' + k);
   }
   if (row.ground !== undefined) {
     const g = row.ground;

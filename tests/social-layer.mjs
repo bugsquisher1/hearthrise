@@ -368,7 +368,7 @@ const ARMS = {
     await as(db, A, 'select public.hr_friend_answer($1, true)', [B]);
     const all = await heroes();
     const keys = [...new Set((all.heroes || []).flatMap((h) => Object.keys(h)))].sort().join();
-    if (Object.keys(all).sort().join() !== 'clan,heroes,id,ok' || keys !== 'colors,level,name,outfit,role,slot') bad.push('the answer carries ' + Object.keys(all) + ' / ' + keys);
+    if (Object.keys(all).sort().join() !== 'clan,heroes,id,ok' || keys !== 'colors,level,name,outfit,role,slot,weapon') bad.push('the answer carries ' + Object.keys(all) + ' / ' + keys);
     if (all.heroes.map((h) => h.slot).join() !== '0,1,2') bad.push('a friend shows heroes ' + all.heroes.map((h) => h.slot));
     if (all.heroes[0].outfit !== free || all.heroes[0].colors?.feet !== 4) bad.push('the worn outfit reads ' + JSON.stringify(all.heroes[0]));
     if (all.heroes[1].outfit !== null) bad.push('an outfit no longer owned still shows: ' + all.heroes[1].outfit);
@@ -463,7 +463,7 @@ const ARMS = {
       for (const r of (v && v.top) || []) {
         read++;
         const k = r.look ? Object.keys(r.look).sort().join() : null;
-        if (k !== (r.rank <= 3 ? 'colors,outfit,role' : null)) bad.push(b + ' rank ' + r.rank + ' carries look ' + k);
+        if (k !== (r.rank <= 3 ? 'colors,outfit,role,weapon' : null)) bad.push(b + ' rank ' + r.rank + ' carries look ' + k);
         if (r.rank <= 3 && !r.look?.role) bad.push(b + ' rank ' + r.rank + ' has no role to draw');
       }
       if (new RegExp([A, B, C].join('|')).test(JSON.stringify(v))) bad.push(b + ' carries an account id');

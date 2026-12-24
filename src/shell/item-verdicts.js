@@ -23,7 +23,7 @@
 import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
-import { ABILITIES, disciplineAbilities, isMove } from '../data/abilities.js';
+import { ABILITIES, disciplineAbilities, isMove, pairedWith } from '../data/abilities.js';
 import { shootsItem, shotArmOf, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
 import { armorSetBonus } from '../core/combat.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
@@ -48,6 +48,7 @@ const CASTER = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 
 export const ROLE_KEYS = Object.freeze({
   tank: Object.freeze(['defB', 'hp', 'steadyPm', 'mightPm', 'defensePlus', 'strB', 'atkB', 'meleePlus', 'critB']),
   melee_dps: Object.freeze(['atkB', 'strB', 'meleePlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
+  skirmisher: Object.freeze(['rangeAtkB', 'rangeStrB', 'defB', 'hp', 'rangedPlus', 'mightPm', 'critB', 'steadyPm']),
   ranger: Object.freeze(['rangeAtkB', 'rangeStrB', 'rangedPlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
   mage: CASTER,
   healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'steadyPm', 'mana', 'hp']),
@@ -124,7 +125,7 @@ function helps(tr, hero, others) {
   if (!u || others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank)) return false;
   if (u.raises === 'defense') return true;
   if (u.raises === 'heal') return r === 'healer';
-  return u.move === 'spell' ? r === 'mage' : u.move === 'ranged' ? r === 'ranger' : r !== 'healer';
+  return u.move === 'spell' ? r === 'mage' : u.move === 'ranged' ? r === 'ranger' || r === 'skirmisher' : r !== 'healer';
 }
 const seatOf = (tr) => (tr.signature ? ((SIGNATURES[tr.signature] || {}).best || {}).seat || null : traitSeat(tr.id));
 /* CAN THE WORN SET PLAY THIS SIGNATURE (gear check 2026-12-23 G4: by seat alone, Riverstone Earrings helped a Tank with no Water heal and Pikeman's Gauntlets a
@@ -134,11 +135,14 @@ function plays(s, eq) {
   const has = disciplineAbilities(disciplineOf(wornRoleKey(eq, ITEMS))).map((id) => ABILITIES[id]);
   /* a rule that names an ability is the weapon's own in that place too (data/abilities.js isMove); an `itself` rule is that ability alone */
   const move = (id, itself) => !id || has.some((a) => (itself ? a.id === id : isMove(a.id, id)));
-  const rune = (family, of) => !family || has.some((a) => a.rune && (ITEMS[a.rune] || {}).family === family && (of === 'heal' ? a.lane === 'heal' : of === 'shell' ? a.shieldPm > 0 : true));
+  const runes = (family, of) => has.filter((a) => a.rune && (ITEMS[a.rune] || {}).family === family && (of === 'heal' ? a.lane === 'heal' : of === 'shell' ? a.shieldPm > 0 : true));
+  const rune = (family, of) => !family || runes(family, of).length > 0;
+  /* a rule that starts from one element and pays in another (Stoker's Ring) needs both on one bar: a Bow's Flame Volley and Rime Volley are a pair, so it holds one */
+  const both = (r) => !r.family || !s.family || r.family === s.family || runes(r.family, r.on).some((a) => runes(s.family).some((b) => pairedWith(a.id) !== b.id));
   const named = s.reacts.filter((r) => r.of), aims = s.reacts.filter((r) => r.move), saves = s.saves || {}, raise = s.raise || {};
   /* "when a shield you cast breaks" names no ability: any shield cast will do, and `move` is only the picture it is drawn with (Grave Guard's Mail) */
   const starts = s.reacts.some((r) => r.on === 'shield_break' && !r.of) ? has.some((a) => a.shieldPm > 0) : named.length ? named.some((r) => move(r.of, r.itself)) : move(s.move);
-  return starts && s.reacts.every((r) => rune(r.family, r.on)) && (!aims.length || aims.some((r) => move(r.move)))
+  return starts && s.reacts.every((r) => rune(r.family, r.on) && both(r)) && (!aims.length || aims.some((r) => move(r.move)))
     && rune(s.family, s.reacts.some((r) => r.on === 'heal') ? 'heal' : raise.of) && move(saves.of) && (!saves.ammo || has.some((a) => a.disciplines.includes('ranged') && !a.universal))
     && (!s.costs || s.costs.of !== 'spell' || has.some((a) => a.rune));
 }
@@ -195,7 +199,7 @@ export function verdictFor(item, hero, at = null) {
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;
-  /* a bow counts for both hands (gear check G13: a crossbow of its Tier in its place read as a fair trade, and an iron sword over a maul as an Upgrade) */
+  /* a two-handed weapon counts for both hands (gear check G13: an iron sword over a maul read as an Upgrade) */
   row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
   row.changes = changesOf(item, hero, slot);
   /* a rarity's item Levels stand in no attribute: where the two pieces' differ, the whole step in item Level is said and weighed beside them */

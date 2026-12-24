@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/shop-iron/compare.js — WHAT A PIECE IS TO EACH HERO OF THE PARTY (?ui=iron): the Equipment Comparison at the counter.
 //
-// One verdict a hero, and it is Item Details' own (../../item-verdicts.js; gear check G14: a shield for a crossbow's free hand was a Different Build here
+// One verdict a hero, and it is Item Details' own (../../item-verdicts.js; gear check G14: a shield for a wand's free hand was a Different Build here
 // and Recommended there), under the counter's shorter names:
 //   up      an Upgrade          best   the hero it is Recommended for, with the number that says so      side   a Trade-off      down   a Downgrade
 //   role    a Different Build: another role, or no weapon in hand                no     over the hero's Level, or no weapon that uses it

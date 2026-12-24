@@ -838,7 +838,7 @@ export function createCanvasBackend(o) {
     light(g, list, view, fv);
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
-    pixels(g, (list.chips || []).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: 16 })), view);
+    pixels(g, (/** @type {any[]} */ (list.chips || [])).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: c.n || 16 })), view);
     ctx.imageSmoothingEnabled = false;
     /* a tile of overscan on every side (core/camera.js frameView): this covers the whole canvas, so nothing is cleared */
     ctx.drawImage(comp.c, plan.dx, plan.dy, view.w * z, view.h * z);

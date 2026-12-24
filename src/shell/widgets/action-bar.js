@@ -41,7 +41,7 @@ import { actionIconHtml } from './bits.js';
 import { hubHtml, patchHub, spendable } from './vitals-hub.js';
 import { staminaBuyHtml, patchStaminaBuy, actStaminaBuy } from './stamina-buy.js';
 import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin, settingsInHunt } from '../bar-draft.js';
-import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
+import { actionName, carried, hoverLines, conflictsOf, lastCast, noteCast } from '../action-facts.js';
 import { whyFacts, slotWhy } from '../slot-waits.js';
 import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
 import { resetConfigureView } from '../windows/configure-action-door.js';
@@ -65,7 +65,7 @@ const KINDS = new Set(Object.keys(ATTACK_KINDS));
 const PRESS = new WeakMap();   // the bar element -> { timer, held }
 const DROP = new WeakMap();    // the bar element -> { from, to, off } while the drop menu is open
 const PANEL = new WeakMap();   // the bar element -> the open sheet's listener cleanup (phone)
-const CASTS = new WeakMap();   // the CharacterSession -> { at: Map(ability -> client ms of the hero's last cast) }
+const CASTS = new WeakMap();   // the CharacterSession -> its cast clocks (action-facts.js noteCast)
 const RENAMING = new WeakSet(); // the bar elements whose set rename is with the server (its name control stays off)
 
 /* THE COOLDOWN EMBER (the sim's, Tyler 10-19): when the server's timeline plays the viewed hero's
@@ -79,23 +79,18 @@ function watchCasts(ctx) {
   const cs = ctx.character;
   const w = cs ? CASTS.get(cs) : null;
   if (w) return w;
-  const at = new Map();
+  const out = { at: new Map(), struck: new Map() };
   const tl = cs && cs.timeline;
   if (tl && typeof tl.subscribe === 'function') tl.subscribe((ev) => {
     const h = huntOf(cs);
-    const ate = ev && (ev.type === 'eat' || ev.type === 'drink');   // food and drink share one cooldown (the new bar's Supplies)
-    if (!ev || !(ate || (ev.type === 'cast' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;
-    const c = typeof tl.clientAt === 'function' ? tl.clientAt(ev.atMs) : null;
-    at.set(ate ? 'supply' : ev.ability, Number.isFinite(c) ? c : performance.now());   // never ctx.now: it is a closure of the shell's own scope, and keeps the whole HUD
+    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === 'function' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : performance.now(); });   // never ctx.now: it is a closure of the shell's own scope, and keeps the whole HUD
   });
-  const out = { at };
   if (cs) CASTS.set(cs, out);
   return out;
 }
 
 function patchCooldown(li, s, casts, now) {
-  const r = !s.empty && s.action.type === 'ability' ? ABILITIES[s.action.id] : null;
-  const t0 = r ? casts.at.get(s.action.id) : undefined;
+  const [id, t0] = !s.empty && s.action.type === 'ability' ? lastCast(s.action.id, casts.at) : [null, undefined], r = ABILITIES[id];
   const left = r && Number.isFinite(t0) ? r.cdMs - (now - t0) : 0;
   const on = left > 0;
   cls(li, 'is-cooling', on);

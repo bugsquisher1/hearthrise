@@ -255,6 +255,7 @@ export const COACH_TEXT = Object.freeze({
   sewer_role_tank: 'Tank ({name})',
   sewer_role_melee_dps: 'Melee DPS ({name})',
   sewer_role_ranger: 'Ranged DPS ({name})',
+  sewer_role_skirmisher: 'Off-Tank ({name})',
   sewer_role_mage: 'Magic DPS ({name})',
   sewer_role_healer: 'Healer ({name})',
   /* what a tank is for (owner 2026-12-23), then the bag's first lesson with a party: Item Details' own comparison */

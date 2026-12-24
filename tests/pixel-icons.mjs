@@ -229,7 +229,7 @@ export function weaponKind(it) {
   if (it.slot !== 'weapon') return null;
   if (it.weaponType === 'magic') return { restoration: 'staff', destruction: 'wand' }[it.discipline] || it.discipline;
   if (it.weaponType === 'ranged') return it.discipline || (it.twoHanded ? 'bow' : 'crossbow');
-  return it.weaponType;
+  return it.discipline === 'scythe' ? 'scythe' : it.weaponType;   // (a Chain Scythe hits as an axe does)
 }
 /** id -> kind for every picture the looks and bowshape rules hold: the items but their cuts (the cuts rule has those), and the weapon Signatures. */
 export function weaponKinds(items, cutOf, signatures) {

@@ -24,6 +24,7 @@ import {
 import { elementMultFor, MAX_TOTAL_DAMAGE_MULT, resistProfile } from './elements.js';
 import { ARMOUR_WEIGHT, SKILL_PLUS_FIELDS } from '../data/core-model.js';
 import { TO_HIT, toHitRatio, heldToHit } from '../data/to-hit.js';
+import { ammoStrength } from './ammo.js';
 /* The bestiary CHARM and TROPHY combat multipliers are gone (closed rebuild,
    demolition safety review item 9: trophies stay as claims and display; the
    ladders no longer price a fight). A monster's drops are its own row's. */
@@ -397,7 +398,7 @@ export function playerCombatRolls(monster, ctx) {
     if (!it) return;
     const share = slot === 'ammo' ? ammoShare : 1;
     accBonus += (it[profile.accuracyBonusField] || 0) * share;
-    strBonus += (it[profile.strengthBonusField] || 0) * share;
+    strBonus += (slot === 'ammo' ? ammoStrength(it, c.equipment, items, profile) : it[profile.strengthBonusField] || 0) * share;
   });
   /* the skill a blow reads, with what the worn gear adds to it (+SKILL, above) */
   const accLvl = levelOf(skills, profile.accuracySkill) + skillPlusOf(eq, profile.accuracySkill);

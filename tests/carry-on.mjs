@@ -2491,7 +2491,7 @@ const MUTANTS = [
   { name: 'a pin is not held', arm: 'lead', want: /^CO-LEAD (the pin|a pinned)/, fn: 'public.hr_party_lead_of(uuid)',
     find: '  if v_p.lead_pin_user is not null and exists', replace: '  if false and exists' },
   { name: 'the role order drifts from ROLE_ORDER', arm: 'lead', want: /^CO-LEAD hr_role_rank/, fn: 'public.hr_role_rank(text)',
-    find: "array['tank', 'melee_dps', 'ranger', 'mage', 'healer']", replace: "array['melee_dps', 'tank', 'ranger', 'mage', 'healer']" },
+    find: "array['tank', 'skirmisher', 'melee_dps', 'ranger', 'mage', 'healer']", replace: "array['skirmisher', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']" },
   { name: 'the card\'s Equip upgrades takes the heroes out of the hunt', arm: 'equiphunt', want: /^CO-EQUIP/, src: ['src/shell/needs-you/press.js',
     '      const r = await equipInHunt(ctx.account, slots);', '      const went = await regear(ctx.account, ctx.character, slots), r = { on: went.ok ? slots.length : 0, stop: went.ok ? null : went };'] },
   { name: 'the visiting press never leaves (the hunt is never over)', arm: 'regear', want: /^CO-REGEAR/, src: ['src/session/carry-on-intents.js',

@@ -28,7 +28,7 @@ import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { gold, whole, MINUS, capital } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { roleOfSet } from '../../bag-model.js';
+import { roleOfSet, weaponOfSet } from '../../bag-model.js';
 import { barKind, addWeaponMoves } from '../../bar-assign.js';
 import { huntSupplyRows } from '../../carry-in.js';
 import { setupsOf } from '../../hunt-go.js';
@@ -55,9 +55,9 @@ const STANDS = ACTION_SET_LIMITS.presets;
 const TALL = Object.freeze([56, 45, 45, 45]);
 /* which weapons a combat role takes, for the role's tooltip */
 /** @type {ReadonlyArray<[string, () => string]>} */
-const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_shoots')], ['mage', () => t('annex.ld_arm_destruction')],
+const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['skirmisher', () => t('annex.ld_arm_javelin')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_shoots')], ['mage', () => t('annex.ld_arm_casts')],
   ['healer', () => t('annex.ld_arm_restoration')]]);
-const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'ranged', 'crossbow', 'destruction', 'restoration']);
+const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'scythe', 'javelin', 'ranged', 'crossbow', 'destruction', 'grimoire', 'restoration']);
 const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: () => t('annex.ld_rd_weapon'), ammo: () => t('annex.ld_rd_ammo'), stamina: () => t('annex.ld_rd_stamina'),
   food_weak: () => t('annex.ld_rd_food_weak') });
 
@@ -84,7 +84,7 @@ function readOf(ctx, sc, repaint) {
 }
 const lookFor = (s, x) => {
   const outfit = outfitOf(s.cs);
-  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role), dye: heroDye(s.cs) };
+  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role, weaponOfSet((x.row || {}).gear)), dye: heroDye(s.cs) };
 };
 /* the loadout in use, its own gear on: after a swap in a hunt the bar alone is its (setups.js midHuntUse) */
 const isWorn = (x) => x.inUse && !!x.row && x.row.wearing !== false;

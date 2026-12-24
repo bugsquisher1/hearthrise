@@ -29,7 +29,7 @@ export function stripSeats(cs, peers) {
     const o = s.seat === party.me ? cs : mates.find((x) => { const p = partyMembershipOf(x); return !!p && p.id === party.id && p.me === s.seat; });
     if (o) return { key: 's' + s.seat, ...own(o), name: s.name };
     const m = crew ? crew.members.find((x) => x.seat === s.seat) : null, who = people.get(s.seat);
-    return { key: 's' + s.seat, name: s.name, level: s.level, staminaMs: m ? m.staminaMs : null, cs: null, look: m ? { outfit: m.outfit, role: m.role, dye: who ? who.dye : null } : null };
+    return { key: 's' + s.seat, name: s.name, level: s.level, staminaMs: m ? m.staminaMs : null, cs: null, look: m ? { outfit: m.outfit, role: m.role, weapon: m.weapon, dye: who ? who.dye : null } : null };
   }) : [{ key: 'me', ...own(cs) }];
   for (let i = seats.length; i < PARTY.maxSize; i++) seats.push({ key: 'e' + i });
   return seats;

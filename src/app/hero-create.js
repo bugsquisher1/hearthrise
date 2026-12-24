@@ -29,7 +29,7 @@ import { STARTER_SETS } from '../data/start-kit.js';
 import { escapeHtml as esc, roveStep } from '../utils/dom.js';
 import { whole } from '../render/format.js';
 import { BASE_REGIONS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS, lookColors, startColors, swatchColors } from '../data/outfits.js';
-import { OUTFITS, ROLE_OUTFIT } from '../data/hunt-outfits.js';
+import { OUTFITS, ROLE_OUTFIT, WEAPON_OUTFIT } from '../data/hunt-outfits.js';
 import { refusalWords } from '../shell/intent-words.js';
 import { outfitArt, outfitMasks, drawOutfit, drawFigure, outfitHead } from '../render/outfit-sprite.js';
 import { createWorldType, typeCovers, typeWidth, typeScale } from '../render/world-type.js';
@@ -43,7 +43,7 @@ export const PREVIEW_SCALE = 3;
 export const START_OUTFIT = ROLE_OUTFIT.tank;
 /* The way to fight a starter set plays (HOW_YOU_FIGHT: its role), so the preview wears that way's outfit. Pure. */
 const styleOf = (set) => HOW_YOU_FIGHT.find((r) => r.weapons.includes((STARTER_SETS[set] || [])[0])) || null;
-export const outfitFor = (set) => { const st = styleOf(set); return (st && ROLE_OUTFIT[st.role]) || START_OUTFIT; };
+export const outfitFor = (set) => { const st = styleOf(set); return WEAPON_OUTFIT[set] || (st && ROLE_OUTFIT[st.role]) || START_OUTFIT; };
 /* NO GEAR BEFORE A PICK (designer re-read 2026-12-11: the knight's sword and shield stood in the preview before the player picked anything):
    until a way to fight is picked the preview is a BLANK FIGURE, a flat silhouette in the hint ink with its weapon's pixels cut away
    (render/outfit-sprite.js drawFigure; the weapon key set BLANK_CUT). The berserker's body, whose weapons are the smallest cut. */
@@ -52,6 +52,9 @@ export const BLANK_CUT = 'hunt-weapons';
 const BLANK_ALPHA = 0.5;
 /** What the big preview draws for `set` (the way picked, or null): { sprite, blank }. Pure. */
 export const previewLook = (set) => (set ? { sprite: OUTFITS[outfitFor(set)], blank: false } : { sprite: OUTFITS[BLANK_OUTFIT], blank: true });
+
+/** Every sprite this step draws, named to the loader: a new weapon's hero is in a wardrobe set, which loads only for a sprite drawn from it. */
+export const CARD_SPRITES = Object.freeze([...new Set([BLANK_OUTFIT, ...STARTER_PICKS.map((r) => outfitFor(r.set))].map((id) => OUTFITS[id]))]);
 
 const NAME_REASON = Object.freeze({
   short: 'heroes.name_short',
@@ -222,8 +225,8 @@ function previewer(card, picks, colorOf, pickedOf, nameOf) {
     for (const c of card.querySelectorAll('[data-hero-outfit]')) { const id = c.getAttribute('data-hero-outfit'); drawOutfit(c, art, OUTFITS[id], { dir: 's', scale: 1, dyes: dyesOn(id), masks }); }
   };
   if (big) {
-    outfitArt(doc, version).then((a) => { art = a; repaint(); }).catch(() => { /* the canvases stay blank */ });
-    outfitMasks(doc, version).then((m) => { masks = m; repaint(); }).catch(() => { /* drawn as it is */ });
+    outfitArt(doc, version, CARD_SPRITES).then((a) => { art = a; repaint(); }).catch(() => { /* the canvases stay blank */ });
+    outfitMasks(doc, version, CARD_SPRITES).then((m) => { masks = m; repaint(); }).catch(() => { /* drawn as it is */ });
     loadAtlasSet({ doc, version }, BLANK_CUT).then((k) => { cut = k; repaint(); }).catch(() => { /* the blank keeps its weapon's outline */ });
   }
   return repaint;

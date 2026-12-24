@@ -47,7 +47,7 @@ import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
-import { ABILITIES, DISCIPLINES, heals, isMove, moveOf } from '../data/abilities.js';
+import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, pairedWith } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { wornRoleKey, disciplineOf, roleWeaponOf, SHIELD_ARM } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
@@ -151,6 +151,10 @@ function typesInHand(base) {
     ones that took over from them (abilities.js isMove, as the engine reads a react); a react marked `itself` is that ability alone. */
 export function startsRule(s, a) {
   if (s.needs === 'any_shield') return a.shieldPm > 0;
+  /* (a rule on a wind-up ended waits for an ability that ends one, and a rule on a broken shield for one that casts it: Anvil Drop in Stagger's
+     place and Hush in Arcane Barrier's do neither) */
+  const waits = (on) => s.reacts.length > 0 && s.reacts.every((r) => r.on === on);
+  if ((a.interrupts !== true && waits('interrupt')) || (!(a.shieldPm > 0) && waits('shield_break'))) return false;
   const own = s.reacts.filter((r) => r.itself === true).map((r) => r.of);
   return own.includes(a.id) || [s.move, ...s.reacts.map((r) => r.of)].some((of) => of && !own.includes(of) && isMove(a.id, of));
 }
@@ -164,12 +168,13 @@ const RUNE_KINDS = { cast: () => true, heal: heals, shell: (x) => x.shieldPm > 0
 function needOfRule(s) {
   if (s.needs === 'any_shield') return { any: [RUNE_KINDS.shell], words: t('item.sig_any_shield') };
   if (s.move) return { any: [(x) => startsRule(s, x)], words: '' };
-  if (s.saves && s.saves.of) return { any: [(x) => isMove(x.id, s.saves.of)], words: '' };
+  /* (the late half of a pair may ask for another rune: The Cold Candle saves an Ice one, and Ember Dart asks for Fire) */
+  if (s.saves && s.saves.of) return { any: [(x) => isMove(x.id, s.saves.of) && familyOf(x) === s.saves.family], words: '' };
   if (!s.family) return null;
   const r = s.reacts[0], kind = s.raise ? s.raise.of : r ? r.on : 'cast', family = r && r.family ? r.family : s.family;
-  const next = r && r.do === 'boon' ? STATUSES[r.status].castOf : null;
+  const next = r && r.do === 'boon' ? STATUSES[r.status].castElement : null;
   const first = (x) => familyOf(x) === family && RUNE_KINDS[kind](x);
-  return { any: next ? [first, (x) => next.some((m) => isMove(x.id, m))] : [first], words: t('item.sig_rune_' + (next ? 'then_' : kind + '_') + family) };
+  return { any: next ? [first, (x) => !!x.rune && x.element === next] : [first], words: t('item.sig_rune_' + (next ? 'then_' : kind + '_') + family) };
 }
 
 /**
@@ -186,8 +191,10 @@ export function signatureNeedOf(id, piece, hero) {
   const base = piece && ITEMS[piece.base] ? piece.base : null, inHand = s.slot === 'weapon' && base;
   const seats = inHand ? typesInHand(base) : Object.keys(DISCIPLINES);
   const by = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d));
-  const ready = (list) => need.any.every((fits) => list.some((a) => !!a && fits(a)));
-  const bare = s.slot === 'shield' || (inHand && seats.length === 1), on = (ability, d) => (bare ? ability : t('item.sig_needs_on', { ability, weapon: t('item.sig_on_' + d) }));
+  /* (a bar plays one of a pair, so two halves of one are never both abilities a rule needs: a Bow's Flame Volley and Rime Volley) */
+  const ready = (list, [fits, ...rest] = need.any, held = null) => list.some((a) => !!a && fits(a) && !(held && pairedWith(held.id) === a.id) && (!rest.length || ready(list, rest, a)));
+  /* (a shield piece two weapon types can start names both: Bannerman's Pavise, Sword and Shield or Javelin and Shield) */
+  const bare = (s.slot === 'shield' && seats.filter((d) => ready(by(d))).length === 1) || (inHand && seats.length === 1), on = (ability, d) => (bare ? ability : t('item.sig_needs_on', { ability, weapon: t('item.sig_on_' + d) }));
   /* one line for a kind of ability, with its weapon when only one plays it; else each weapon's own abilities */
   const said = (ds) => {
     if (need.words) { const all = seats.filter((d) => ready(by(d))); return all.length === 1 ? on(need.words, all[0]) : need.words; }

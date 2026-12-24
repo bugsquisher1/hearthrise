@@ -23,7 +23,7 @@ import { vitalsOf, wearsArmour, holdsShield } from './vitals.js';
 import { newHuntSession, takeLine } from './action-rules.js';
 import { makeGoalCounter, makeBestiaryCounter, makeCollectionCounter } from './goals.js';
 import { MONSTERS } from '../data/monsters.js';
-import { honeOf, honeWornAt, ammoPerShot } from './ammo.js';
+import { honeOf, honeWornAt, ammoPerShot, ammoStrength } from './ammo.js';
 import { shotArmOf } from '../data/hunt-roles.js';
 import { armourValues, steadyPmOf } from './mitigation.js';
 import { isRune } from '../data/runes.js';
@@ -157,11 +157,13 @@ export function heroSnapshot(state, c) {
      chainSteps: they read no item Level), each only on a hero that has it */
   const ammo = c.equipment && c.equipment.ammo, ammoRow = ammo && c.items ? c.items[ammo] : null;
   /* (ammo the worn weapon has no use for, a whetstone on a bow, adds nothing, as its typed bonus does not) */
-  const ammoSt = ammoRow && ammoRow[(c.profile || DEFAULT_PROFILE).strengthBonusField] > 0 ? ammoStepsOf(ammo) : 0;
+  const ammoSt = ammoRow && ammoStrength(ammoRow, c.equipment, c.items, c.profile || DEFAULT_PROFILE) > 0 ? ammoStepsOf(ammo) : 0;
   const bare = defenseGearPm(c.equipment, c.items, null, false);
   const temperPm = { offense: gearPm - gearPartPm(c.equipment, c.items, null, false), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm };
   const wt = (c.eq && c.eq.weaponType) || 'neutral';
-  const blowBp = Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, wt) ? AMOUNT.blowTopBp[wt] : AMOUNT.blowTopBp.neutral;
+  /* a grimoire is a magic weapon with a smaller blow of its own (its curses are the rest of its damage); a scythe an axe with a heavier one */
+  const held = c.equipment && c.equipment.weapon && c.items ? c.items[c.equipment.weapon] : null, blowKey = held && (held.discipline === 'grimoire' || held.discipline === 'scythe') ? held.discipline : wt;
+  const blowBp = Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, blowKey) ? AMOUNT.blowTopBp[blowKey] : AMOUNT.blowTopBp.neutral;
   const critPm = Math.round((Number(roll.critChance) || 0) * 1000);
   const buffDmgPm = Math.round((Number(typeof c.bonus === 'function' ? c.bonus('damage') : 0) || 0) * 1000);
   return { acc: Math.round(roll.accuracy * 1000), maxHit: Math.max(1, Math.floor(roll.maxHit)), def, armour: armourValues(c.equipment, c.items), level,
@@ -405,8 +407,8 @@ export function memberSide(mi, ctx) {
       wear,
       /* THE XP ROUTE INPUTS (hunt-rewards.js): the weapon family, whether any armour
          is worn (Defense trains only then; a shield counts) and whether the hero holds a
-         shield in its off-hand (its blocks train extra), whatever its role: a crossbow
-         Ranger behind a shield blocks too (Tyler 2026-10-23). */
+         shield in its off-hand (its blocks train extra), whatever its role: a Mage
+         behind a shield blocks too (Tyler 2026-10-23). */
       family: eq.weaponType,
       armoured: wearsArmour(equipment, items),
       shield: holdsShield(equipment, items),

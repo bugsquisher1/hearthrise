@@ -158,7 +158,7 @@ const trainTip = () => IK.tip({ name: t('bench.train_after'), sub: t('bench.trai
 /* the switch as the server holds it; hidden on a server without the setting */
 /* the skill a first switch-on picks: the one the hero's worn weapon fights with (the server's `role`), Melee for none (town review: a healer
    started on Melee) */
-const ROLE_SKILL = Object.freeze({ healer: 'magic', mage: 'magic', ranger: 'ranged', tank: 'defense', melee_dps: 'melee' });
+const ROLE_SKILL = Object.freeze({ healer: 'magic', mage: 'magic', ranger: 'ranged', tank: 'defense', skirmisher: 'ranged', melee_dps: 'melee' });
 const roleSkill = (cs) => { const r = roleOf(cs), k = r && Object.hasOwn(ROLE_SKILL, r.id) ? ROLE_SKILL[r.id] : null; return k && TRAINING_SKILLS.includes(k) ? k : TRAINING_SKILLS[0]; };
 
 function patchTrain(order, cs, sc) {

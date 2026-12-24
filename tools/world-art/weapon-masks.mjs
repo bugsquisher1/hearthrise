@@ -26,6 +26,7 @@ export const PX = (x, y) => ['px', x, y];
 
 /* OWED: the five all-weapon looks (skin-looks.mjs, 2026-12-15) hold a weapon in each of their four versions, twenty keys to draw by eye. Until they are, none ships and the glow is not drawn on them. */
 const ALL_WEAPON = 'its four weapon versions are imported without weapon keys (2026-12-15): the keys are owed, so no glow rings its weapon yet';
+const NEW_WEAPON = 'imported without a weapon key (2026-12-24): the key is owed, so no glow rings its weapon yet';
 export const NO_WEAPON = Object.freeze({
   sweeps_coat: 'the keeper carries nothing in hand: a coat, a hood and a key on a chain',
   flamebearer: 'the Flamebearer is drawn unarmed: plate and a tabard',
@@ -36,6 +37,9 @@ export const NO_WEAPON = Object.freeze({
   pyre_sworn: ALL_WEAPON,
   mosslight_stalker: ALL_WEAPON,
   frost_reaver: ALL_WEAPON,
+  reaper: NEW_WEAPON,
+  javelin: NEW_WEAPON,
+  grimoire: NEW_WEAPON,
 });
 
 /* the shipped heroes' keys, then the sixteen wardrobe looks' (wardrobe-weapons.mjs) */

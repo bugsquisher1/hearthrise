@@ -28,8 +28,10 @@ const ART = new Map();
 export const FIGURE = Object.freeze([13, 15, 42, 45]);
 
 /* THE WIDE LOOKS: wardrobe looks whose drawn idle is wider than FIGURE (the Roost Drakehide's wings span x 6..57), shown cropped to the body in a
-   portrait by design (lane/wardrobe-art 2026-12-14); so are three all-weapon versions whose two-handed axe or longbow is held out past it (2026-12-15). CW-10 skips them and refuses a listed look that no longer overflows. */
-export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);
+   portrait by design (lane/wardrobe-art 2026-12-14); so are three all-weapon versions whose two-handed axe or longbow is held out past it (2026-12-15), and the
+   Chain Scythe looks and the javelin, whose blade or point stands over the head (2026-12-24). CW-10 skips them and refuses a listed look that no longer overflows. */
+export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand',
+  'outfit_reaper', 'outfit_javelin', 'outfit_barrow_king_scythe', 'outfit_pyre_sworn_scythe', 'outfit_mosslight_stalker_scythe']);
 
 /** The hero sets drawing `sprites` takes (src/data/world/atlas-sets.js heroSetsFor: every set a first open has, and a worn set, the
     faction looks', only for a sprite drawn from it), each loaded once a page: Promise<{ sets: [{manifest, image}] }>, the sets that loaded
@@ -139,12 +141,32 @@ export function drawFigure(canvas, art, sprite, o) {
 }
 
 /** Where the sprite's head stands in its frame, art px { cx, top }, as the World reads it for a name plate (world/core/compose.js head);
-    null before its set has landed. */
-export function outfitHead(art, sprite) {
+    null before its set has landed. With `doc`, `top` is THE HEAD'S OWN TOP: the art's stated height is its tallest pixel, and an ax raised over the
+    shoulder is taller than the helmet (five looks showed the tip of a hat in an empty square, 2026-12-23), so it is the first row with ink over the
+    neck itself, never above what the art states. A scythe's blade hangs over the head: ink that breaks off within a head's height is the blade, and
+    the head starts under it (2026-12-24). */
+const tops = {};
+/** That row in frame canvas `c`, over the neck at `cx`. */
+export function headRow(c, cx) {
+  const px = c.getContext('2d').getImageData(Math.round(cx) - 3, 0, 7, c.height).data;
+  const ink = (y) => { let n = 0; for (let x = 0; x < 7; x++) if (px[(y * 7 + x) * 4 + 3] > 40) n++; return n; };
+  let y = 0, end, under;
+  while (ink(y) < 3 && y < c.height) y++;
+  for (end = y; ink(end) > 1;) end++;
+  for (under = end; ink(under) < 2 && under < c.height;) under++;
+  return end < y + 14 && under < c.height ? under : y;
+}
+export function outfitHead(art, sprite, doc) {
   const set = setsOf(art).find((a) => a && a.manifest && a.manifest.sprites && a.manifest.sprites[sprite]);
   const row = set ? set.manifest.sprites[sprite] : null;
   if (!row || !Array.isArray(row.anchor)) return null;
-  return { cx: row.anchor[0], top: row.anchor[1] - (row.height || 20) };
+  const cx = row.anchor[0], top = row.anchor[1] - (row.height || 20);
+  if (doc && !tops[sprite]) {
+    const c = doc.createElement('canvas');
+    if (!drawOutfit(c, art, sprite)) return { cx, top };
+    tops[sprite] = Math.max(top, headRow(c, cx));
+  }
+  return { cx, top: doc ? tops[sprite] : top };
 }
 
 /** Four colors as the renderer wants them: per BASE_REGIONS index, the dye token's colour or null. */

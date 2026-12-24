@@ -208,6 +208,9 @@ const WARDROBE_DYED = Object.freeze({
   pyre_sworn: { colours: { skin: false, rules: [['head', [345, 15, 0.55, 1, 0.3, 1]], ['legs', [195, 250, 0.18, 1, 0.18, 0.6]], ['body', [0, 360, 0, 0.18, 0.13, 0.42]]] } },
   mosslight_stalker: { colours: { skin: false, rules: [['legs', [60, 160, 0.22, 1, 0.15, 0.8]], ['body', [8, 45, 0.3, 1, 0.15, 0.8]]] } },
   frost_reaver: { colours: { skin: false, rules: [['legs', [0, 360, 0, 0.12, 0.72, 1]], ['body', [190, 240, 0.15, 0.7, 0.13, 0.62]]] } },
+  /* the new weapon types' own looks (2026-12-24): one cloth each */
+  javelin: { colours: { skin: true, rules: [['legs', [165, 215, 0.25, 1, 0.13, 0.62]]] } },
+  grimoire: { colours: { skin: true, rules: [['body', [340, 15, 0.45, 1, 0.12, 1]]] } },
 });
 Object.assign(OUTFIT_MASKS, WARDROBE_DYED);
 Object.freeze(OUTFIT_MASKS);
@@ -216,6 +219,7 @@ Object.freeze(OUTFIT_MASKS);
 const WARDROBE_HELD = 'a wardrobe look whose colour areas are not clean keeps its drawn colors (lane/wardrobe-dyes 2026-12-15): no mask is drawn';
 export const HELD = Object.freeze({
   ...Object.fromEntries(WARDROBE_LOOKS.map((l) => l.id.slice('outfit_'.length)).filter((k) => !OUTFIT_MASKS[k]).map((k) => [k, WARDROBE_HELD])),
+  reaper: 'the shroud is the same dark cloth as the robe under it and the bone is not cloth: no color area is clean, so it keeps its drawn colors',
 });
 
 /* ── 1. MATERIAL ─────────────────────────────────────────────────────────────────────────────────── */

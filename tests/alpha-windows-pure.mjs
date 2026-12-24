@@ -2238,7 +2238,7 @@ const MUTANTS = [
   ['plans: AW-70 a sale past the engine\'s line cap', 'src/shell/bag-model.js', '    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n', ''],
   ['plans: AW-21 a better weapon stays in the bag', 'src/core/upgrade-pick.js', "const STYLE_SLOTS = new Set(['shield', 'ammo']);", "const STYLE_SLOTS = new Set(['weapon', 'shield', 'ammo']);"],
   ['plans: AW-21 Equip upgrades changes the style', 'src/core/upgrade-pick.js', "      && !(slot === 'weapon' && !sameHands(id, cur, worn)) && ", "      && "],
-  ['plans: AW-21 a bow turns into a crossbow', 'src/core/upgrade-pick.js', 'roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur]) && ', "ITEMS[id].weaponType === 'ranged' && !!cur && ITEMS[cur].weaponType === 'ranged' || roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur]) && "],
+  ['plans: AW-21 a bow turns into a crossbow', 'src/core/upgrade-pick.js', 'roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur])\n  && wornRoleKey(', 'ITEMS[id].weaponType === ITEMS[cur].weaponType\n  || wornRoleKey('],
   ['plans: AW-64 a slot switched Off is said as spending', 'src/shell/hunt-go.js', 'if (!sl || sl.empty || sl.enabled === false) return null;', 'if (!sl || sl.empty) return null;'],
   ['plans: Hunt prep says stamina with no amount', 'src/shell/readiness.js', "t('prep.ready_stamina', { left: hoursWords(st.shownMs) })", "'Stamina left'"],
   ['plans: Hunt prep calls the last hunt this hunt', 'src/shell/readiness.js', "t(h && !h.ended ? 'prep.gold_spend_now' : 'prep.gold_spend_last', vars)", "t('prep.gold_spend_now', vars)"],

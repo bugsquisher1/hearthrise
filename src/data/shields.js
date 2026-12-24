@@ -4,9 +4,9 @@
 //
 // THE SHIELD MAKES THE TANK (Tyler 2026-10-23, SHIELDS): a one-hand melee
 // weapon and a shield play the tank (src/data/hunt-roles.js ROLE_KEYS: the
-// worn set's key turns `shield`); a sword alone plays Melee damage; a bow
-// fills both hands (items.js / gear-tiers.js `twoHanded`), so it never wears
-// one; a crossbow and a shield play a Ranger WITH GUARD, never a tank.
+// worn set's key turns `shield`); a sword alone plays Melee damage; a bow and
+// a crossbow fill both hands (items.js / gear-tiers.js `twoHanded`; the
+// crossbow since 2026-12-23), so neither wears one.
 //
 // GUARD is a shield's `defB`: the to-hit defence of gear outside the armour
 // weights (src/core/combat.js equipmentStats guardB, ruling K7), so each guard
@@ -14,7 +14,7 @@
 // against (src/data/to-hit.js, monsterAccuracy). A heavy shield's ATTACK penalty is the
 // same number off every style's attack roll (atkB, rangeAtkB, magicAtkB:
 // playerCombatRolls reads the one its weapon's profile names), so the trade
-// holds for a crossbow or a wand behind it too.
+// holds for a wand behind it too.
 // A WORN SHIELD COUNTS AS ARMOUR for Defense XP (src/core/vitals.js
 // wearsArmour), and a blow it turns aside (a miss on a shield-holder) trains
 // Defense COMBAT_XP.blockMult times over (src/core/hunt-rewards.js; Tyler

@@ -563,7 +563,7 @@ export function handsDropped(slot, ops, equipment) {
   return other && ops && ops[slot] && ops[other] === null && eq[other] ? eq[other] : null;
 }
 
-const STYLE_NAME = Object.freeze({ tank: t('shell.a_shield_tank'), melee_dps: t('shell.a_melee_hero'), ranger: t('shell.a_ranger'), mage: t('shell.a_mage'), healer: t('shell.a_healer') });
+const STYLE_NAME = Object.freeze({ tank: t('shell.a_shield_tank'), melee_dps: t('shell.a_melee_hero'), skirmisher: t('shell.an_off_tank'), ranger: t('shell.a_ranger'), mage: t('shell.a_mage'), healer: t('shell.a_healer') });
 /**
  * What a press of Equip changed about how the hero fights, in words, or null when the style is the same: the bar's
  * moves follow the weapon with no other sign on screen (first-hour play 2026-10-31). `eq`: the worn set; `ops`: the delta.
@@ -575,9 +575,9 @@ export function styleWords(eq, ops) {
 }
 
 /** The role the worn set `gear` plays (the weapon and the shield beside it), or null. */
-export function roleOfSet(gear) {
-  return gear && gear.weapon && ITEMS[gear.weapon] ? roleForWeapon(wornRoleKey(gear, ITEMS)) : null;
-}
+export const roleOfSet = (gear) => (weaponOfSet(gear) ? roleForWeapon(weaponOfSet(gear)) : null);
+/** The role key the worn set `gear` plays (hunt-roles.js ROLE_KEYS), or null: what its hero is drawn holding. */
+export const weaponOfSet = (gear) => (gear && gear.weapon && ITEMS[gear.weapon] ? wornRoleKey(gear, ITEMS) : null);
 
 /**
  * The ammo to load for the worn set `gear`, or null: nothing when its role does not shoot or what is loaded can be shot.

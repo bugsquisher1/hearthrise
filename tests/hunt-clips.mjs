@@ -21,6 +21,7 @@
 //         the blow's own instant, winds up only while the blow is queued, and ends with its frames; a blow a rebase drops
 //         takes its wind-up with it; a status tick and a heal on a friend move nobody, a follow-through swings nobody; a
 //         fall starts at its kill, never before, and lies as its corpse in a facing the fall has.
+//   HC-8  AN ABILITY'S OWN CLIP (clip-hook.js H8): the scythe's pull and spin play a look's `reap` and `circle` where it has them.
 //   HC-7  THE KNIGHT STRIKES WITH THE SWORD (Tyler 2026-12-20: "the animation attacks with the shield more than the sword in some angles"):
 //         its south-east and south-west swings are the a1 r1 sword thrusts (the r2 rolls punched out the shield arm and flung the shield),
 //         and it draws no north-west swing (both rolls punched with an empty hand), so a foe there swings through north or west. The
@@ -177,6 +178,19 @@ async function rules(M) {
     ok('HC-6', sk && onBlow && onBlow.anim === 'skill' && onBlow.frame === sk.hit, 'the berserker\'s skill plays its own cross-slash clip on its blow frame: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
     ok('HC-6', basic && basic.anim === 'attack', 'a basic blow keeps the swing: ' + JSON.stringify(basic && basic.anim));
   }
+  { // HC-8 (H8): a look drawn with an ability's own clip plays it for that ability, on its own blow frame; a look without it swings as ever
+    const T = S0 + 2000, bz = M.book.sprite('outfit_berserker').anims, spun = { ...bz.attack, fps: 16, hit: 0 };
+    const own = { ...M.book, sprite: (id) => { const s = M.book.sprite(id); return id === 'outfit_berserker' ? { ...s, anims: { ...s.anims, reap: bz.attack, circle: spun } } : s; },
+      frames: (id, a, d) => M.book.frames(id, id === 'outfit_berserker' && (a === 'reap' || a === 'circle') ? 'attack' : a, d) };
+    const at = (book, ability, now) => unit(fight(Object.assign({}, M, { book }), [{ u: 101, kind: 'rat', x: 11, y: 10 }],
+      [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability, element: null }], { outfit: 'berserker', role: 'melee_dps' }).at(now), 1);
+    const seen = (d) => d && d.anim + ' ' + d.frame, got = [at(own, 'reap', T + 1), at(own, 'far_hook', T - 5), at(own, 'full_circle', T + 1), at(own, 'harvest_ring', T + 130), at(own, 'full_circle', T - 20)].map(seen);
+    const hit = bz.attack.hit;
+    ok('HC-8', got[0] === 'reap ' + hit && got[1] === 'reap ' + (hit - 1) && got[2] === 'circle 0' && got[3] === 'circle 2' && !/circle/.test(got[4]),
+      'the pull and the spin play their own clips, each blow frame on its event: ' + JSON.stringify(got));
+    const plain = [at(own, 'cleave', T + 1), at(M.book, 'reap', T + 1), at(own, 'basic', T + 1)].map((d) => d && d.anim);
+    ok('HC-8', plain[0] === 'skill' && plain[1] === 'skill' && plain[2] === 'attack', 'another ability, or a look without the clip, plays as before: ' + JSON.stringify(plain));
+  }
     const knight = k(T + 1);
     ok('HC-3', knight && knight.anim === 'hit' && knight.frame === 0 && M.book.sprite('outfit_knight').anims.hit.dirs[drawn(knight)],
       'the knight flinches from the blow\'s instant in a facing its flinch has: ' + JSON.stringify(knight && [knight.anim, knight.frame, drawn(knight)]));
@@ -231,6 +245,9 @@ const MUTANTS = [
   ['the reach is not held (HC-1)', 'src/world/core/facing.js', 'for (let k = 1; k <= Math.min(4, reach); k++) {', 'for (let k = 1; k <= 4; k++) {'],
   ['a dropped blow keeps its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', '    look(now) {\n      ahead = new Map();', '    look(now) {\n      ahead = ahead || new Map();'],
   ['a swing starts on its blow, not before it (HC-3)', 'src/hunt-view/clip-hook.js', 'const lead = c ? Math.min(CLIP_RULES.leadCapMs, ((use ? k : hit) * 1000) / c.fps) : 0;', 'const lead = 0;'],
+  ['the pull plays no clip of its own (HC-8)', 'src/hunt-view/scene.js', 'clip: (ev) => (isHero(ev.u) && ABILITY_CLIP[ev.ability]) || null', 'clip: () => null'],
+  ['a queued pull winds up as a plain blow (HC-8)', 'src/hunt-view/clip-hook.js', 'push({ t: ev.t, at, seq: seqOf(u, ev), clip: clipFor(ev) });', 'push({ t: ev.t, at, seq: seqOf(u, ev) });'],
+  ['a look without the clip is asked for it (HC-8)', 'src/hunt-view/clip-hook.js', 'clip && clipOf(id, clip) ? clip', 'clip ? clip'],
   ['a skill swings as a basic blow (HC-5)', 'src/hunt-view/clip-hook.js', "(isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null)", 'null'],
   ['a skill lands its blow at the end of its order (HC-5)', 'src/hunt-view/clip-hook.js', 'const k = seq ? seq.indexOf(hit) : -1;', 'const k = seq ? seq.length - 1 : -1;'],
   ['a status tick flinches (HC-3)', 'src/hunt-view/clip-hook.js', '&& ev.amount > 0 && !ev.dot ? ev.t : null;', '&& ev.amount > 0 ? ev.t : null;'],

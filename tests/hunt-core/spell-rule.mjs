@@ -68,7 +68,7 @@ function play(M, id, maxHit, o) {
     M.status.tickStatuses(inst, sc);
   }
   const casts = sc.events.filter((e) => e.type === 'cast' && e.ability === id);
-  return { row, casts, dmg: sc.events.filter((e) => e.type === 'dmg' && e.ability === id).map((e) => e.amount),
+  return { row, casts, dmg: sc.events.filter((e) => e.type === 'dmg' && e.ability === id && !e.dot).map((e) => e.amount),   // (a patch's own ticks are no blow of the cast)
     heal: sc.events.filter((e) => e.type === 'heal' && e.u === 1).map((e) => e.amount), shield: sc.events.filter((e) => e.type === 'shield' && e.u === 1).map((e) => e.amount), sc, inst };
 }
 
@@ -78,7 +78,8 @@ const cases = {
     if (rows.length < 8) return 'fixture: only ' + rows.length + ' damage rows to cast';
     for (const row of rows) {
       const avg = [];
-      for (const maxHit of [20, 80]) {
+      /* (a cast that is mostly the patch it leaves, Ember Bed, lands 2 or 3 of a blow of 20: whole numbers hide its share there) */
+      for (const maxHit of topOf(20, row.hitPm) < 5 ? [80, 320] : [20, 80]) {
         /* (a party-only row never casts alone: Frost Slam) */
         const got = play(M, row.id, maxHit, row.party === true ? { ally: true } : null);
         if (!got.casts.length || !got.dmg.length) return row.id + ' at max hit ' + maxHit + ': no cast landed (' + JSON.stringify(got.casts.slice(0, 1)) + ')';
@@ -156,8 +157,9 @@ const cases = {
     const q = A.ABILITIES.stagger;
     if (A.ABILITIES.quarry_blow || !q || JSON.stringify(q.disciplines) !== '["club"]' || q.rune !== 'chalked_earth_rune' || !A.landsBlow(q) || q.unlock || q.hitPm !== 840) return 'Stagger is no club-only Earth rune strike from Level 1 at 840: ' + JSON.stringify(q);
     /* (Mend is gone, each weapon its own recovery, owner 2026-12-23: a share of max HP, or of the damage it does) */
-    const rec = Object.values(A.ABILITIES).filter((r) => r.type === 'recovery');
-    if (A.ABILITIES.mend || rec.length !== 6 || rec.some((r) => r.takes !== 'mend' || !(r.healHpPm || r.leechPm || r.shieldPm))) return 'the recovery abilities: ' + JSON.stringify(rec.map((r) => r.id));
+    /* (the later half of a pair, `pair`, is judged by its own cases: tests/hunt-core/late-abilities.mjs) */
+    const rec = Object.values(A.ABILITIES).filter((r) => r.type === 'recovery' && !r.pair);
+    if (A.ABILITIES.mend || rec.length !== 8 || rec.some((r) => r.takes !== 'mend' || !(r.healHpPm || r.leechPm || r.shieldPm || (M.ST.STATUSES[r.selfStatus] || {}).drinksPm))) return 'the recovery abilities: ' + JSON.stringify(rec.map((r) => r.id));
     return null;
   },
   'power-strike-beats-a-swing': async (M) => {
@@ -186,7 +188,10 @@ const cases = {
     /* (a Recovery ability on the offense lane, Reprisal and Red Harvest, waits for a hurt hero, about a dozen casts an hour measured: no part of the steady bar) */
     const CAP = { '*': 0.85, shield: 0.6, restoration: 0.3 };
     for (const d of M.AD.DISCIPLINE_IDS) {
-      const fill = Object.values(M.AD.ABILITIES).filter((r) => r.lane === 'offense' && !r.replaces && r.type !== 'recovery' && r.disciplines.includes(d)).reduce((s, r) => s + M.AD.ABILITY_LANES.offense / r.cdMs, 0);
+      /* (a bar plays one of a pair, so each pair fills what the busier of its two would) */
+      const own = Object.values(M.AD.ABILITIES).filter((r) => r.lane === 'offense' && !r.replaces && r.type !== 'recovery' && r.disciplines.includes(d));
+      const share = (r) => M.AD.ABILITY_LANES.offense / r.cdMs;
+      const fill = own.filter((r) => !r.pair).reduce((s, r) => s + Math.max(share(r), ...own.filter((x) => x.pair === r.id).map(share)), 0);
       if (fill > (CAP[d] ?? CAP['*']) + 1e-9) return d + ' fills ' + fill.toFixed(2) + ' of its offense lane, its cap ' + (CAP[d] ?? CAP['*']);
     }
     return null;

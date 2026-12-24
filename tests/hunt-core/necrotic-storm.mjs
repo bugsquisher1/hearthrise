@@ -424,7 +424,7 @@ const mutants = [
   { name: 'a stand-in strike starts no strike\'s cooldown (an addition to the bar)', case: 'strike-clocks',
     edits: [['src/core/hunt/abilities.js', ', took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});', ');']] },
   { name: 'a stand-in strike fires on its own cooldown alone', case: 'strike-clocks',
-    edits: [['src/core/hunt/abilities.js', '  if (readyAt(hero.cds, row.id) > atMs || clockOf(hero, row, atMs) === null) return \'cooldown\';', '  if (readyAt(hero.cds, row.id) > atMs) return \'cooldown\';']] },
+    edits: [['src/core/hunt/abilities.js', '  if (readyAt(hero.cds, row.id) > atMs || readyAt(hero.cds, pairedWith(row.id)) > atMs || clockOf(hero, row, atMs) === null) return \'cooldown\';', '  if (readyAt(hero.cds, row.id) > atMs) return \'cooldown\';']] },
   { name: 'a stand-in strike starts the clock for its own cooldown', case: 'strike-clocks',
     edits: [['src/core/hunt/abilities.js', 'took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {}', 'took ? { [took]: sc.atMs + row.cdMs } : {}']] },
   { name: 'validate takes a strike replacing one off its lists', case: 'strike-clocks',

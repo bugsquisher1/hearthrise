@@ -3,7 +3,8 @@
 
 import { spin } from './combat-juice.js';
 import { fallPose } from './loot-fall.js';
-import { HIT_FX, LOOT_FX } from '../data/hunt-vfx.js';
+import { HIT_FX, HOOKS, LOOT_FX, SWEEPS } from '../data/hunt-vfx.js';
+import { REAP_LOOK, chainPixels, sweepPixels } from '../render/reap-marks.js';
 
 /* The bright ones: a find, a crit, a boss's blow. With Flashing Effects off (`soft`) each fades in over the first half of its play. */
 const BRIGHT = new Set([LOOT_FX.fx, HIT_FX.crit, HIT_FX.boss]);
@@ -15,6 +16,13 @@ export function fxLifeOf(book, id, lifeMs) {
   if (!clip || !clip.fps) return lifeMs || 500;
   if (clip.loop) return lifeMs || 1000;
   return Math.round((book.frames(id, 'play', 's') * 1000) / clip.fps);
+}
+
+/** What a Chain Scythe's event draws of its own: the chain from the hero to each monster its hook strikes, the blade's run round it on a full circle. */
+export function reapFx(ev, start) {
+  const own = { start, lift: HIT_FX.lift, by: ev.u };
+  if ((ev.type === 'dmg' || ev.type === 'miss') && HOOKS.has(ev.ability) && Number.isInteger(ev.u)) return [{ ...own, chain: ev.u, follow: ev.t, life: REAP_LOOK.chainMs }];
+  return ev.type === 'cast' && SWEEPS.has(ev.ability) ? [{ ...own, sweep: true, follow: ev.u, life: REAP_LOOK.sweepMs }] : [];
 }
 
 /** Where effect `e` stands at `now`: a free one at its own spot; one that follows a unit, at that unit as DRAWN this frame (`drawn`: unit ->
@@ -41,6 +49,11 @@ export function effectsAt(fx, now, o) {
     if (alpha <= 0) continue;
     if (e.drop) { out.push({ drop: e.drop, rare: e.rare, beam: e.beam ? age : 0, x: e.x, y: e.y, ...fallPose(age, e.lies) }); continue; }   // an item falling from a body (loot-fall.js)
     if (e.chip) { const p = age < e.show && placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
+    if (e.chain !== undefined || e.sweep) {   // the Chain Scythe (src/render/reap-marks.js): a chain between two units, or a sweep round one
+      const p = placeOfFx(e, o.drawn, o.tl, now), h = e.sweep ? p : placeOfFx({ follow: e.chain }, o.drawn, o.tl, now);
+      if (p && h) out.push({ x: p.x, y: p.y, age, lift: e.lift, alpha, pixels: (mid) => (e.sweep ? sweepPixels(...mid(p.x, p.y), age, alpha) : chainPixels(...mid(h.x, h.y), ...mid(p.x, p.y), age, alpha)) });
+      continue;
+    }
     if (e.tx !== undefined) {
       const k = Math.min(1, age / e.life);
       out.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha });

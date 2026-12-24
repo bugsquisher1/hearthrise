@@ -63,4 +63,9 @@ export const ROAD_SAYS = {
   Barrier: 'Barreira',
   Composure: 'Compostura',
   'Shields, lower mana costs': 'Escudos, custos de mana menores',
+  'Damage to slowed enemies': 'Dano a inimigos com Lentidão',
+  'Damage to pulled enemies': 'Dano a inimigos puxados',
+  'Curse damage': 'Dano de maldições',
+  'Damage to Unwritten enemies': 'Dano a inimigos Apagados',
+  'Self-healing': 'Autocura',
 };

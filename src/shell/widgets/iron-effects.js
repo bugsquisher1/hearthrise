@@ -76,7 +76,16 @@ export function tellEffect(x, n) {
   if (x.kind === 'clock') return SIGNATURES[x.id].tip + '.';
   if (x.kind === 'free') return t('ironhud.fx_free');
   const r = STATUSES[x.id], pm = Number.isInteger(x.pw) ? x.pw : 1000, pct = (v) => dec(Math.round(Math.abs(v) * pm / 1000) / 10);
-  if (r.castPm) return t(r.castOf.every((m) => heals(ABILITIES[m])) ? 'ironhud.fx_next_heal' : 'ironhud.fx_next', { moves: listWords(r.castOf.map(sourceName), 3, 'or'), n: pct(r.castPm) });
+  const next = (ids) => listWords(ids.map(sourceName), 3, 'or'), own = Object.values(ABILITIES).filter((a) => a.disciplines.includes('scythe'));
+  if (r.castPm) {
+    const of = r.castOf || Object.values(ABILITIES).filter((a) => a.rune && a.element === r.castElement).map((a) => a.id);
+    return t(of.every((m) => heals(ABILITIES[m])) ? 'ironhud.fx_next_heal' : 'ironhud.fx_next', { moves: next(of), n: pct(r.castPm) });
+  }
+  /* a readied swing (core/hunt/drag.js): a ring spends the first two, the pull that is the Counter the third */
+  if (r.feedsPm || r.shellsPm) return t(r.feedsPm ? 'ironhud.fx_feeds' : 'ironhud.fx_shells', { moves: next(own.filter((a) => a.target === 'ring').map((a) => a.id)), n: pct(r.feedsPm || r.shellsPm) });
+  if (r.stallsMs) return t('ironhud.fx_stalls', { moves: next(own.filter((a) => a.drags && a.counter).map((a) => a.id)), n: dec(r.stallsMs / 1000) });
+  if (r.drinksPm) return t('ironhud.fx_drinks', { n: pct(r.drinksPm) });
+  if (r.thorns) return t('ironhud.fx_thorns');
   if (r.heals) return x.amt ? t('ironhud.fx_heals', { n: whole(x.amt) }) : t('ironhud.fx_heals_some');
   if (r.tick) return t('ironhud.fx_hurts');
   if (r.takenPm) return t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) });

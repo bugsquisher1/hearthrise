@@ -347,7 +347,7 @@ export function patchIron(root, ctx, sc, tab) {
 }
 
 /* the shapes of the heroes still to be recruited, by the weapon sets the server names (src/data/start-kit.js STARTER_SETS) */
-const SET_ROLE = Object.freeze({ tank: 'tank', dual_axes: 'melee_dps', club: 'melee_dps', mage: 'mage', ranger: 'ranger', healer: 'healer' });
+const SET_ROLE = Object.freeze({ tank: 'tank', javelin: 'skirmisher', dual_axes: 'melee_dps', club: 'melee_dps', scythe: 'melee_dps', mage: 'mage', grimoire: 'mage', ranger: 'ranger', healer: 'healer' });
 function ghostsOf(rec, from) {
   const out = [];
   rec.slots.forEach((_, k) => { out[from + k] = SET_ROLE[rec.sets[k]] || 'tank'; });

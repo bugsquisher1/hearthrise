@@ -273,8 +273,8 @@ async function pure(base) {
   const dressed = (eq) => ({ slot: 0, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment: eq, inventory: {}, skills: {}, level: { xp: 1, level: 31, into: 0, need: 100 }, state: { gold: 5, name: 'Hollis' } })[k] });
   const SETS = [{ weapon: 'iron_sword', body: 'banded_platebody', pants: 'banded_platelegs' }, { weapon: 'oak_staff', body: 'banded_robe_body' }, { weapon: 'longbow', body: 'leather_body', helmet: 'banded_helm' }];
   const NAMED = { best: 'best', up: 'upgrade', side: 'tradeoff', down: 'downgrade', role: 'build', no: 'cannot', worn: 'worn', same: 'same' }, parted = [];
-  const { fitsOf } = await imp('src/shell/windows/shop-iron/compare.js'), CROSS = { weapon: 'maple_crossbow', body: 'leather_body', ammo: 'iron_bolts' };
-  const FOUR = [...SETS, CROSS].map((eq, slot) => ({ ...dressed(eq), slot }));
+  const { fitsOf } = await imp('src/shell/windows/shop-iron/compare.js'), WAND = { weapon: 'maple_wand', body: 'banded_robe_body' };
+  const FOUR = [...SETS, WAND].map((eq, slot) => ({ ...dressed(eq), slot }));
   let pairs = 0;
   for (const id of Object.keys(ITEMS).filter((k) => ITEMS[k].slot)) {
     const own = V.rowsFor(id, FOUR), shop = fitsOf(FOUR, id);
@@ -282,14 +282,14 @@ async function pure(base) {
       if (s.verdict !== 'worn' && s.diffs.length && s.diffs.filter((d) => / [+\u2212]\d/.test(d.text)).length !== own[i].changes.filter((c) => c.main).length + (own[i].levels ? 1 : 0)) parted.push(id + ' shows ' + s.diffs.map((d) => d.text).join()); });
     if (shop.filter((s) => s.verdict === 'best').length > 1) parted.push(id + ' twice Recommended');
   }
-  const free = fitOf({ ...dressed(CROSS), slot: 3 }, 'bronze_rimmed_shield');
-  if (free.verdict !== 'up' || free.why) fails.push('SH-10 a shield for the hand a crossbow leaves free reads ' + JSON.stringify([free.verdict, free.why]));
+  const free = fitOf({ ...dressed(WAND), slot: 3 }, 'bronze_rimmed_shield');
+  if (free.verdict !== 'up' || free.why) fails.push('SH-10 a shield for the hand a wand leaves free reads ' + JSON.stringify([free.verdict, free.why]));
   /* the Recommended row says its reason only where no other hero gains as much */
   const said1 = fitsOf(FOUR, 'bronze_boots').find((s) => s.verdict === 'best'), twins = fitsOf([dressed(SETS[0]), { ...dressed(SETS[0]), slot: 1 }], 'bronze_boots');
   if (said1.say !== 'Largest Max Health gain in the party.' || twins.map((s) => s.verdict + s.say).join() !== 'best,up') fails.push('SH-10 the Recommended row says ' + JSON.stringify([said1.say, twins.map((s) => s.verdict + s.say)]));
   /* a one-handed weapon for a two-handed one names the hand it leaves empty (gear check G13) */
-  const over = fitOf(dressed({ weapon: 'longbow', body: 'leather_body' }), 'oak_crossbow');
-  if (over.verdict !== 'down' || !over.diffs.some((d) => d.text === 'Offhand Empty' && !d.up)) fails.push('SH-10 a crossbow for a bow reads ' + JSON.stringify([over.verdict, over.diffs]));
+  const over = fitOf(dressed({ weapon: 'stone_maul', body: 'leather_body' }), 'iron_sword');
+  if (over.verdict !== 'side' || !over.diffs.some((d) => d.text === 'Offhand Empty' && !d.up)) fails.push('SH-10 a sword for a maul reads ' + JSON.stringify([over.verdict, over.diffs]));
   if (pairs < 2000 || parted.length) fails.push('SH-10 of ' + pairs + ' pieces the Shop and Item Details part on ' + parted.length + ': ' + parted.slice(0, 5).join(', '));
   /* a Trade-off names what is gained and what is lost, however few numbers its row has room for (three losses read as a mistake) */
   const { rowHtml } = await imp('src/shell/windows/inventory/iron-item.js'), oneWay = [];

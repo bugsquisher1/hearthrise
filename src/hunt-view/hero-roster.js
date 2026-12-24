@@ -12,6 +12,7 @@
 //        hero unit outside it has left (scene.js S11), whatever the prediction still runs until its next start point.
 // ════════════════════════════════════════════════════════════════════════
 import { heroSprite } from '../session/hero-look.js';
+import { outfitSprite, WEAPON_OUTFIT } from '../data/hunt-outfits.js';
 
 /**
  * YOUR OWN OTHER HEROES IN THE PARTY (seat -> sprite id): each wears what its own session holds from
@@ -41,6 +42,8 @@ function ownLooks(cs, peers, people) {
  */
 export function heroesOf(cs, p, people, live, peers) {
   const looks = ownLooks(cs, peers, people);
+  /* a member whose weapon has a look of its own (hunt-outfits.js WEAPON_OUTFIT: the scythe) is drawn holding it, as its own player sees it */
+  for (const m of p ? p.members : []) if (!looks.has(m.seat) && m.weapon && Object.hasOwn(WEAPON_OUTFIT, m.weapon)) looks.set(m.seat, outfitSprite(m.outfit, m.role, m.weapon));
   const heroes = new Map();
   for (const m of p ? p.members : []) if (m.unit !== null) heroes.set(m.unit, looks.has(m.seat) ? Object.assign({}, m, { look: looks.get(m.seat) }) : m);
   for (const x of live) {

@@ -215,7 +215,7 @@ async function load(base) {
     ITEMS: (await import(u('src/data/items.js'))).ITEMS,
     LEVEL_REQ: (await import(u('src/data/gear-tiers.js'))).LEVEL_REQ,
     /* a skill's bar (SKL-1, SKL-2) */
-    SW: await import(u('src/shell/windows/skills.js')),
+    SW: { ...await import(u('src/shell/windows/skills.js')), ...await import(u('src/shell/skill-bar.js')) },
     /* the priced presses outside the session (QUOTE-1) */
     TI: await import(u('src/session/training-intents.js')),
     HI: await import(u('src/session/home-intents.js')),
@@ -4123,12 +4123,12 @@ const MUTANTS = [
   ['a client module takes the Level curve again', 'src/session/party-sections.js', "import { heroVitalsOf } from './character-sections.js", "import { charLevelFromXp } from '../core/xp.js';\nimport { heroVitalsOf } from './character-sections.js"],
   ['a client module reads level_xp again', 'src/session/tutorial-sections.js', '  const lv = levelOf(cs);\n  if (!lv) return null;\n', "  const lv = levelOf(cs);\n  if (!lv || !(cs.read('state').level_xp >= 0)) return null;\n"],
   /* lane/c-skills-from-server: the skill bars' bug itself (the client curve restored in the caller), then each way back to it */
-  ['a skill bar is filled from its XP on this build\'s curve (the bug)', 'src/shell/windows/skills.js',
+  ['a skill bar is filled from its XP on this build\'s curve (the bug)', 'src/shell/skill-bar.js',
     'const levelProgress = (r, extra) => (mastered(r) ? 1 : Math.max(0, Math.min(1, (r.into + extra) / r.need)));',
-    "import { xpForLevel as mutXp } from '../../core/xp.js';\nconst levelProgress = (r, extra) => (mastered(r) ? 1 : Math.max(0, Math.min(1, (r.xp + extra - mutXp(r.level)) / (mutXp(r.level + 1) - mutXp(r.level)))));"],
-  ['a skill\'s "XP to" words are worked out of its XP, not the server\'s marks', 'src/shell/windows/skills.js', 'whole(Math.max(0, r.need - r.into - a))', 'whole(Math.max(0, r.need - (r.xp % r.need) - a))'],
-  ['"Mastered" is this build\'s cap, not the server\'s word', 'src/shell/windows/skills.js', 'const mastered = (r) => r.need === 0;', 'const mastered = (r) => r.level >= 99;'],
-  ['pending XP runs a skill bar past the server\'s level', 'src/shell/windows/skills.js', 'Math.min(1, (r.into + extra) / r.need)', '(r.into + extra) / r.need'],
+    "import { xpForLevel as mutXp } from '../core/xp.js';\nconst levelProgress = (r, extra) => (mastered(r) ? 1 : Math.max(0, Math.min(1, (r.xp + extra - mutXp(r.level)) / (mutXp(r.level + 1) - mutXp(r.level)))));"],
+  ['a skill\'s "XP to" words are worked out of its XP, not the server\'s marks', 'src/shell/skill-bar.js', 'whole(Math.max(0, r.need - r.into - a))', 'whole(Math.max(0, r.need - (r.xp % r.need) - a))'],
+  ['"Mastered" is this build\'s cap, not the server\'s word', 'src/shell/skill-bar.js', 'const mastered = (r) => r.need === 0;', 'const mastered = (r) => r.level >= 99;'],
+  ['pending XP runs a skill bar past the server\'s level', 'src/shell/skill-bar.js', 'Math.min(1, (r.into + extra) / r.need)', '(r.into + extra) / r.need'],
   ['the ledger\'s reader works the marks out of `skills` on this build\'s curve', 'src/session/item-sections.js',
     "export function skillLevelsOf(cs) {\n  const sk = read(cs, 'skill_levels');\n",
     "import { skillXpForLevel as mutXp, skillLevelFromXp as mutLv } from '../core/xp.js';\nexport function skillLevelsOf(cs) {\n  const mutSk = read(cs, 'skills');\n"

@@ -1,0 +1,32 @@
+{
+  "id": "fx_unwrite",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_unwrite.png",
+  "frame": [
+    36,
+    39
+  ],
+  "anchor_px": [
+    18,
+    19
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Unwrite: a ring of runes goes black and breaks. PixelLab, art/world-src/gen-2026-12-24-fx/raw/unwrite-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

@@ -61,4 +61,8 @@ export const OUTFITS = {
   Moss: 'Mech',
   'Frost Reaver': 'Mroźny Łupieżca',
   Fur: 'Futro',
+  'Reaper’s Shroud': 'Całun Żniwiarza',
+  'Wolf Pelt': 'Wilcza Skóra',
+  'Skirt': 'Spódnica',
+  'Crimson Robe': 'Karmazynowa Szata',
 };

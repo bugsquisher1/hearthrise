@@ -87,6 +87,8 @@ export function walkerOf(w) {
     id: w.id.toLowerCase(), slot: Number.isInteger(w.slot) ? w.slot : null, name: w.name.slice(0, 24),
     level: Number.isInteger(w.level) && w.level >= 0 ? w.level : null,
     role: typeof w.role === 'string' && ROLE.test(w.role) ? w.role : null,
+    /* the weapon it holds (hr_town_look `weapon`, a hunt-roles.js role key), or null: some weapons have a look of their own */
+    weapon: typeof w.weapon === 'string' && ROLE.test(w.weapon) ? w.weapon : null,
     title: typeof w.title === 'string' && TITLE.test(w.title) ? say(w.title) : null,
     colors: colorsOf(w.colors),
     /* the same four as the look's key: dye indices only (src/world/hero-dye.js draws them from the token sheet), null when none */

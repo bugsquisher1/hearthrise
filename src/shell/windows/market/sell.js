@@ -183,11 +183,13 @@ function patchSheet(pane, v, have, source) {
   /* A sale that pays less than the shop would is the seller's call, and the sheet says so (a 1-gold ask nets 0 after the cut). */
   const under = rules && ask && bid !== null && netEachOf(rules, ask) < bid ? t('market.below_shop_price_ask_to_match', { rules: whole(evenAskOf(rules, bid)) }) : '';
   text(foot.querySelector('.hw-mk-warn'), [under, setupNaming(cs, id)].filter(Boolean).join(' '));
-  text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);
+  /* a press whose answer was lost was judged by the server on what stood then: it goes again as it was, whatever the bag and purse hold now (iron-sell.js, the same) */
+  const stops = g ? '' : why || shortFee;
+  text(foot.querySelector('.hw-mk-why'), stops || f.msg);
   const press = foot.querySelector('[data-hs-act="ms-list"]');
   text(press, g && !sc.pending ? t('controls.try_again') : qty && ask ? t('market.list_for_each', { qty: whole(qty), ask: whole(ask) }) : t('controls.list'));
-  prop(press, 'disabled', v.off || !s || !!why || !!shortFee);
-  attr(press, 'data-off-why', v.offWhy || why || shortFee || null);
+  prop(press, 'disabled', v.off || !s || !!stops);
+  attr(press, 'data-off-why', v.offWhy || stops || null);
   prop(foot.querySelector('.hw-mk-forget'), 'hidden', !g);
 }
 
@@ -232,7 +234,8 @@ export function patchSell(v) {
   attr(pane.querySelector('.hw-mk-kept'), 'title', shown.length || kept.length ? keptWhy(kept.map((r) => ({ name: itemName(r.id), why: (sc.known.get(r.id) || {}).why }))) || null : null);
   cls(pane, 'is-paged', sc.paged && !!f.pick);
   cls(pane, 'is-bare', !shown.length);
-  patchSheet(pane, v, f.pick ? [...shown, ...kept].find((r) => r.id === f.pick) : null, source);
+  const held = sc.gesture && sc.gesture.kind === 'list' && sc.gesture.item === f.pick;   // its stack may be listed already: the sheet stays for Try Again
+  patchSheet(pane, v, f.pick ? [...shown, ...kept].find((r) => r.id === f.pick) || (held ? { id: f.pick, qty: 0 } : null) : null, source);
 }
 
 /* ONE PRESS, ONE KEY: a lost answer keeps the gesture, and the next press resends exactly it. */

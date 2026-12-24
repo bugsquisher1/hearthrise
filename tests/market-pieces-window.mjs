@@ -32,9 +32,11 @@
 //               piece is back, and Sell's Rares offers it again
 //   MPW-TWINS   a Wanted filled from two equal lots in one press writes two trades alike at one instant: History and an item's recent sales show both
 //   MPW-BLANK   a quantity cleared on Sell or in an offer is no quantity: the press is off and says nothing of the whole stack; picked again, the stack is full
+//   MPW-RETRY   a listing the server made whose answer was lost: with the stack, or the Rare, gone and the purse short of a second fee, Try Again is
+//               still there and sends the same listing with the same key
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-import { pageRun, plain, mutate, shardPlan, wait, openWin, sent } from './_alpha-windows.mjs';
+import { pageRun, plain, mutate, shardPlan, wait, openWin, sent, pushEnvelope } from './_alpha-windows.mjs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './_client-harness.mjs';
@@ -201,6 +203,37 @@ async function checks(overrides, shots, opts) {
       }
       await S.ctx.close();
     }
+    if (runs('MPW-RETRY')) for (const [what, left] of [['part of a stack', 10], ['a whole stack', 0], ['a Rare', 0]]) {
+      const rare = what === 'a Rare', verb = rare ? 'market_piece_list' : 'market_list', go = W + '[data-hs-act="' + (rare ? 'mp-list' : 'ms-list') + '"]';
+      const S = await open({ mutateEnv: (e) => { inTown(clone(SELLER_PIECES), 5000)(e); e.bank = { wolf_pelt: 30 }; } }), p = S.page, base = stackStub(S.s, {});
+      S.s.answer = { 'hr-accrue': (b) => (b.verb === verb ? { ok: false, verb, error: 'unanswered' } : base(b)) };
+      if (!S.up) fails.push('MPW-RETRY the town did not mount');
+      else {
+        await openWin(p, 'm', 'market');
+        await tab(p, 'sell');
+        await p.click(W + '[data-hs-act="ms-from"][data-from="' + (rare ? 'pieces' : 'storage') + '"]');
+        await p.click(rare ? '.hw-mk-plist [data-piece="' + HELM + '"]' : W + '.hw-mk-sell .hw-mk-row[data-item="wolf_pelt"]');
+        await p.waitForTimeout(500);
+        if (rare) await p.fill('#hw-mk-pask', '30000'); else await p.fill('#hw-mk-qty', String(30 - left));
+        await p.waitForTimeout(200);
+        await p.click(go);
+        const again = (sel) => { const b = document.querySelector(sel); return !!b && b.offsetWidth > 0 && !b.disabled && /^Try again$/i.test(b.textContent.trim()); };
+        if (!(await wait(p, again, go, 5000))) fails.push('MPW-RETRY CONTROL: ' + what + ', a lost answer offers no Try Again');
+        /* the server did it: the goods are listed and the fee is paid */
+        S.s.env.bank = left ? { wolf_pelt: left } : {};
+        if (rare) S.s.env.pieces.pieces.find((x) => x.id === HELM).escrow = 'market';
+        S.s.env.state.gold = 0;
+        await pushEnvelope(p, S.s);
+        if (!(await p.evaluate(again, go))) fails.push('MPW-RETRY ' + what + ' listed and its answer lost: Try Again reads ' + JSON.stringify(await p.evaluate((x) => { const b = document.querySelector(x); return [b.textContent, b.disabled, b.offsetWidth > 0, b.getAttribute('data-off-why')]; }, go)));
+        else {
+          await p.click(go);
+          await p.waitForTimeout(700);
+          const asks = sent(S.s, 'hr-accrue', verb).map((c) => JSON.stringify([c.body.intentId, c.body.market]));
+          if (asks.length !== 2 || asks[0] !== asks[1]) fails.push('MPW-RETRY ' + what + ': Try Again did not send the same listing once more: ' + asks.join(' then '));
+        }
+      }
+      await S.ctx.close();
+    }
     if (!runs('MPW-SELL', 'MPW-BROWSE', 'MPW-BOOKS')) return;
     const book = { listings: [], history: { seller: [], buyer: [] }, bought: [] };
     const A = await open({ mutateEnv: inTown(clone(SELLER_PIECES)) });
@@ -320,6 +353,9 @@ async function checks(overrides, shots, opts) {
 
 const TWINS = "twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'))";
 const MUTANTS = [
+  ['MPW-RETRY Try Again is off on a smaller stack', 'src/shell/windows/market/sell.js', "const stops = g ? '' : why || shortFee;", 'const stops = why || shortFee;'],
+  ['MPW-RETRY the sheet leaves with the whole stack listed', 'src/shell/windows/market/sell.js', '(held ? { id: f.pick, qty: 0 } : null)', 'null'],
+  ['MPW-RETRY the sheet leaves with the Rare listed', 'src/shell/windows/market/sell-pieces.js', '(held && held === f.piece ?', '(false ?'],
   ['MPW-BLANK a cleared quantity lists the whole stack', 'src/shell/windows/market/sell.js', 'f.emptied = f.qty ? null : f.pick;', 'f.emptied = null;'],
   ['MPW-BLANK a cleared stack stays blank when picked again', 'src/shell/windows/market/sell.js', "f.qty = ''; f.emptied = null;", "f.qty = '';"],
   ['MPW-BLANK a cleared offer sends the whole stack', 'src/shell/windows/market/offers.js', ' && f.cleared !== f.item)', ')'],

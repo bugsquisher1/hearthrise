@@ -9,9 +9,10 @@
 import { SEASONS } from '../data/world/season.js';
 import { WEST } from '../data/world/town/plan.js';
 import { createSeeThrough } from './core/see-through.js';
+import { layTownSnow } from './town-snow.js';
 
-const NONE = Object.freeze([]);
-const ROWS = SEASONS.map((s) => ({ set: s.set, from: Date.parse(s.from), until: Date.parse(s.until), props: /** @type {[string, number, number][]} */ (/** @type {unknown} */ (s.props)) }));
+const NONE = Object.freeze([]), BARE = new Int16Array(0);
+const ROWS = SEASONS.map((s) => ({ set: s.set, from: Date.parse(s.from), until: Date.parse(s.until), props: /** @type {[string, number, number][]} */ (/** @type {unknown} */ (s.props)), snow: s.snow }));
 
 /** The row standing at `now` (ms), or null. */
 export const seasonAt = (now) => ROWS.find((s) => now >= s.from && now < s.until) || null;
@@ -19,7 +20,7 @@ export const seasonAt = (now) => ROWS.find((s) => now >= s.from && now < s.until
 /** @param {{sprites: object, landed: (set: string) => boolean}} o  the atlas book's sprites; landed: is a set in (asked for when it is not) */
 export function createTownSeason(o) {
   const fade = createSeeThrough();
-  let of = null, over = null, last = 0;
+  let of = null, over = null, last = 0, laid = null, snowOf = null;
   /* what the see-through reads of a map: the first prop's box and front row */
   function coverOf(map, row) {
     if (over && of === row) return over;
@@ -30,6 +31,13 @@ export function createTownSeason(o) {
     return over;
   }
   return {
+    /** The snow lying in town, laid once: x, y, frame of each tile for composeFrame's `snow`. */
+    snow(now) {
+      const row = seasonAt(now);
+      if (!row || !row.snow || !o.landed(row.set)) return BARE;
+      if (snowOf !== row) { snowOf = row; laid = layTownSnow(row.snow); }
+      return laid;
+    },
     /** The props to draw this frame: [{ id, x, y, anim, alpha? }]. */
     frame(map, hero, now) {
       const row = seasonAt(now);

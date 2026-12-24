@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "5c6fb1d9f388c191",
+ "authored": "b1233a6fac3332cc",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 958,
-  "typed": 42962,
+  "typed": 42973,
   "files": 392,
   "lever": 345,
   "notLever": 613,
@@ -2187,17 +2187,23 @@
   {
    "id": "level.xp-event",
    "category": "level-scaling",
-   "name": "The Hearthrise XP weekend and its fire",
+   "name": "The Hearthrise XP weekend and its fire, and the Christmas event",
    "sites": [
     {
      "file": "src/data/live-events.js",
-     "line": 120,
+     "line": 143,
      "text": "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire', scope: 'world',",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 45,
+     "line": 139,
+     "text": "christmas: Object.freeze({ type: 'xp_bonus', pm: 1250, scope: 'world',",
+     "binding": "LIVE_EVENTS"
+    },
+    {
+     "file": "src/data/live-events.js",
+     "line": 50,
      "text": "range: Object.freeze([1100, 1250]),  // the Hearthrise's floor (+10%, CE-8) to the ruled ceiling (+25%, 27-5)",
      "binding": "LIVE_EVENT_TYPES"
     },
@@ -2208,7 +2214,7 @@
      "binding": "HEARTHRISE_FIRE"
     }
    ],
-   "definition": "every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day",
+   "definition": "every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day. Once, 2026-12-25 to 2027-01-02 06:00 UTC, the Christmas event: +25% for 192 hours, two rows of 96 that meet (Tyler 2026-12-24)",
    "range": "permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)",
    "touches": "Level pace on event weekends; Hearth fuel demand",
    "outcomes": [],
@@ -12581,7 +12587,7 @@
      "tests/balance-calibration.mjs",
      "tests/book-iron.mjs"
     ],
-    "mentionCount": 82,
+    "mentionCount": 83,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12650,7 +12656,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 70,
+    "mentionCount": 71,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14629,25 +14635,25 @@
    "sites": [
     {
      "file": "src/data/live-events.js",
-     "line": 124,
+     "line": 147,
      "text": "glade_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['mosslight_glade']),",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 126,
+     "line": 149,
      "text": "bellstone_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['bellstone_cut']),",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 128,
+     "line": 151,
      "text": "warrens_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['coppercap_warrens']),",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 64,
+     "line": 69,
      "text": "range: Object.freeze([1100, 1250]),  // the Hearthrise's own floor and the ruled ceiling (+25%, 27-5)",
      "binding": "LIVE_EVENT_TYPES"
     }
@@ -21975,7 +21981,7 @@
     "offsetDays",
     "pm"
    ],
-   "typed": 17,
+   "typed": 21,
    "bindings": 1
   },
   "src/data/live-events.js#LIVE_EVENT_TYPES": {

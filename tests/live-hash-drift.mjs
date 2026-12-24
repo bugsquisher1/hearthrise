@@ -795,6 +795,8 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over three bodies' },
   '1716-plain-over-rare.sql': { patches: ['hr_apply', 'hr_hunt_equip'],
     why: 'the same loop as 1705, over two bodies (one equip line each, md5-pinned before and after)' },
+  '1913-party-fall-together.sql': { patches: ['hr_hunt_instance_read', 'hr_hunt_party_view', 'hr_hunt_settle_session', 'hr_hunt_view'],
+    why: 'the same loop as 1705, over four bodies (three md5-pinned before and after); its other functions are plain create or replace' },
   '1911-party-hunt-risk.sql': { patches: ['hr_hunt_party_view', 'hr_party_invites_view'],
     why: 'the same loop as 1705, over two bodies; hr_party_hunt_risk is a plain create or replace' },
   '1912-party-told-before-bold.sql': { patches: ['hr_hunt_party_start', 'hr_world_boss_enter', 'hr_boss_call', 'hr_boss_hall_enter', 'hr_hunt_party_warn', 'hr_hunt_enter',

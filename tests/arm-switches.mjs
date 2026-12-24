@@ -100,7 +100,7 @@ const ARM_FNS = {
     const view = HS.analyzerFrom(csOf(e, await nowMs(db)), e.hunt_analyzer);
     if (!view || view.hero.eventXp !== ev || !(view.hero.levelXp >= ev)) bad.push('the analyzer reads the event\'s part as ' + (view && view.hero.eventXp) + ', the tally ' + ev);
     const T = await import(pathToFileURL(join(ROOT, 'src/data/live-events.js')).href + V);
-    if (T.LIVE_EVENTS.hearthrise.words.analyzer !== 'Hearthrise') bad.push('the weekend\'s analyzer row is named ' + T.LIVE_EVENTS.hearthrise.words.analyzer);
+    if (T.LIVE_EVENTS.hearthrise.words.analyzer !== 'Event XP') bad.push('the weekend\'s analyzer row is named ' + T.LIVE_EVENTS.hearthrise.words.analyzer);
     const W = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href + V);
     /* playtest 2026-12-01: a short label that still says every bonus (the event's too) is left out */
     if (!/\(no bonuses\)$/.test(W.t('hud.an_raw_xp_h'))) bad.push('the raw Level XP line reads "' + W.t('hud.an_raw_xp_h') + '", silent on the event');

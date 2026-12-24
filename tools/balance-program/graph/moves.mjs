@@ -140,6 +140,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.sale-rates': ['+sale.rate'],
   'econ.blessing-price': ['+blessing.price'],
   'econ.house': ['+sink.house', '~perk.permanent'],
+  'gear.hearth-molds': [['+sink.other', 'a dearer forging takes more gold and parts for each Trait added (hearth-molds.js MOLD.rerolls)']],
   'econ.training': ['+hero.skillXp', '+sink.other'],
   'econ.town-work': ['~town.skill', '~hero.skillXp'],
   'econ.jewelry-crafting': ['+sink.other', '~gear.perk'],
@@ -149,7 +150,6 @@ export const LEVER_MOVES = Object.freeze({
      in inst.tier), so its levers move C-TIER's quantities; the pay is the scale's own and is named with its reason */
   'danger.power-step': ['+tier.hp', '+tier.dmg'],
   'danger.pull': ['+pull.size'],
-  'danger.usual-skill': [['~tier.hp', 'a higher usual skill reads every trained hero as less ahead of its Level (bands.js usualSkillPm)'], ['~tier.dmg', 'the same, on the blows taken']],
   'danger.start': ['-tier.hp', '-tier.dmg'],
   'danger.climb': ['~tier.hp', '~tier.dmg'],
   'danger.stances': ['~tier.hp', '~tier.dmg'],
@@ -177,6 +177,8 @@ export const LEVER_MOVES = Object.freeze({
   'danger.loot-step': [['+pull.rows', 'deeper than the reference a kill rolls its own table at dropPm over 1000 (danger.js dangerDial dropPm, drops.js effectiveDropChance): more rows of the pull drop']],
   'danger.power-skill': [['-tier.dmg', 'on the scale a skill over its career line divides a blow at the hero by (1 + powerStep)^steps of the skill part (danger.js skillSteps)'],
     ['-tier.hp', 'and multiplies the hero\'s blow at a monster by the same ratio, the same as less health to take']],
+  'danger.usual-skill': [['+tier.dmg', 'a higher usual skill puts every hero further behind it, so its skill part is smaller and a blow at it larger (src/core/bands.js usualSkillPm)'],
+    ['+tier.hp', 'and its own blow at a monster smaller, the same as more health to take']],
   /* (lane/far-above-danger, lane/qa9-far) one-sided: 0 for a hero at or over its ground's entryLevel, so only the under-entry hero moves */
   'danger.under-entry': [['+tier.dmg', 'on Bold each Level a hero under its ground\'s entryLevel falls short in gear and skill, past underKitFree, adds underKitSteps steps to a blow at it (amount.js underEntryTaken, blowAmount)'],
     ['+tier.hp', 'and on every stance takes as many steps off the hero\'s own blow at a monster (the same as more health to take), its heals and its shields']],

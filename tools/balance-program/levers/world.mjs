@@ -184,13 +184,13 @@ export const WORLD = [
     ev: 'CONFIRMED (tests/tower-chest.mjs --arm=first on the replayed chain)' }),
   L('mon.boss-kinds', 'monster-stats', 'archetype', 'Boss kinds and the ramp', {
     at: [at('src/data/bosses.js', 'export const BOSS_KINDS')],
-    def: 'a boss is its base stat role (the elite) x its encounter\'s row: ground and keeper HP x3.125, blow x1.1, the elite\'s to-hit, a blow held to 33% of the floor hero; hall (a keyed hall\'s boss on its switch, src/core/hunt/hall-formula.js) HP x27, blow x2.05, to-hit +0.45, defense and evasion x2.3, held to 65%; add (a hall\'s named add) HP x0.5, blow x2, to-hit +0.45, defense and evasion x2, held to 40%; armorPm 500 takes half of every blow, a hall\'s HP written net of it; XP x1.043 of the elite for every kind; and its blow ramps rampPm a minute of fight to rampCapPm (ground 40 to x1.4, hall 200 to x3, keeper 100 to x1.8, add none)',
+    def: 'a boss is its base stat role (the elite) x its encounter\'s row: ground and keeper HP x3.125, blow x1.1, the elite\'s to-hit, a blow held to 33% of the floor hero; hall (a keyed hall\'s boss on its switch, src/core/hunt/hall-formula.js) HP x28.5, blow x3.3, to-hit +0.45, defense and evasion x2.3, held to 65%; add (a hall\'s named add) HP x0.5, blow x2, to-hit +0.45, defense and evasion x2, held to 40%; armorPm 500 takes half of every blow, a hall\'s HP written net of it; XP x1.043 of the elite for every kind; and its blow ramps rampPm a minute of fight to rampCapPm (ground 40 to x1.4, hall 60 to x1.6, keeper 100 to x1.8, add none)',
     range: 'ppm 100000..50000000 on HP, blow and XP; hitPm -500..600; defensePm 250..5000; armorPm 0..800; rampPm 0..500, rampCapPm 1000..3000 (validateBosses)',
     touches: 'every boss fight and the Tower\'s landings', out: [...KILL, ...SURVIVE], f: ['C-MON-STATS'],
     tests: [['tests/tower-climb.mjs', 'TC-BOSS'], ['tests/hunt-core/hall-formula.mjs', 'derive']], testReads: ['BOSS_KINDS'],
     perturb: NP('not-in-runs', 'the matrix plays no boss room; tools/balance-program/redesign/halls/hall-bench.mjs fits halls apart'),
     flags: [flag('contradictory', 'The boss blow is held to a third of the FLOOR hero\'s HP however deep he lives: a designer rule, never ruled by Tyler', '44 X-BOSS-FLOOR-CAP, CONFIRMED')],
-    ev: 'MEASURED (tools/balance-program/redesign/halls/hall-bench.mjs, Krell\'s Hall at its floor 85, heroes at the usual skill, 60 seeds a cell: a tank, healer, hammer and mage 93 to 95%, one gear tier under 3 to 7%, an untouched bar 2%, four damage dealers 0%, other damage pairs 30 to 100%; one combat math, 2026-12-24)' }),
+    ev: 'MEASURED (tools/balance-program/redesign/halls/hall-bench.mjs, Krell\'s Hall at its floor 85, heroes at the usual skill, 60 seeds a cell: a tank, healer, hammer and mage 78%, one gear tier under 8%, an untouched bar and four damage dealers 0%, other damage pairs 20 to 100%; one combat math, 2026-12-24)' }),
   L('mon.boss-rooms', 'monster-stats', 'exception-intentional', 'Boss room clocks (halls and called bosses)', {
     at: [at('src/data/boss-halls.js', 'limitMs: 10 * 60000'), at('src/data/boss-calls.js', 'limitMs: 10 * 60000')],
     rows: rows('the called bosses, their call items and hunts', [home('src/data/boss-calls.js#BOSS_CALLS', 'count'), home('src/data/boss-calls.js#CALL_ITEMS', 'open'), home('src/data/hunts.js#CALLED_HUNTS', 'keys')]),
@@ -531,9 +531,9 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by the V1 probe'),
     ev: 'MEASURED (live heroes, 2026-12-24)' }),
   L('danger.under-entry', 'monster-stats', 'global', 'The power step under a ground\'s entry Level', {
-    at: [at(DZ, 'underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });')],
+    at: [at(DZ, 'underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });')],
     def: 'one-sided, 0 at or over the entry: a hero under its ground\'s entryLevel whose gear and skill (the middle of the two) are more than underKitFree Levels short of a starting company\'s (src/core/bands.js entryReadyPm) reads underKitSteps power steps against it for each Level past them, at most underEntrySteps a Level under the entry, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount)',
-    range: 'STATED 40 past 5 free, at most 14 a Level under (owner 2026-12-22, gear and skill and never the Level alone; 14 a Level was the whole rule from 2026-12-01). underKitSteps 40 or more: 28 breaks FG-2 at Level 30; 0 turns it off and breaks FG-1',
+    range: 'STATED 46 past 5 free (40 until a skill level was worth 2 steps, 2026-12-24: a lone hero\'s Defense paid a Level 30 at Muster Barrows 0.89 of its own ground), at most 14 a Level under (owner 2026-12-22, gear and skill and never the Level alone; 14 a Level was the whole rule from 2026-12-01). underKitSteps 46 or more: 40 breaks FG-1 and FG-2 at Level 30, 28 breaks FG-2 at Level 30; 0 turns it off and breaks FG-1',
     touches: 'only a hero under its ground\'s entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
     tests: [['tests/hunt-core/amount.mjs', 'under: gear and skill decide it, the free Levels, the ceiling, every stance'], ['tests/far-ground.mjs', 'FG-1 to FG-4: a far ground never pays a hero more than its own']], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played by held-four on under-entry cells (tests/far-ground.mjs)'),

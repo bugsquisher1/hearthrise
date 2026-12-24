@@ -92,7 +92,9 @@ function expected(id, hunt) {
   const perTier = COMBAT_BALANCE.monsterDamageScaleByTier[row.tier] || COMBAT_BALANCE.monsterAttackDamageScale;
   const most = Math.max(1, Math.floor(fights.atk * perTier)), role = MONSTER_ROLES[fights.role];
   const blow = role && role.maxHitPm ? Math.max(1, Math.floor((most * role.maxHitPm) / 1000)) : most;
-  const gap = (refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm }, false)) / 1000;
+  /* the Defense skill's part: against 35% of the Level (this hero holds no shield), 2 a level for the first ten and a quarter past them */
+  const over = 1000 * BASE_ENV.skill_levels.defense.level - 350 * level, skillDefPm = 2 * Math.min(over, 10000) + Math.floor(Math.max(0, over - 10000) / 4);
+  const gap = (refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm, skillDefPm }, false)) / 1000;
   const top = ((blow + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(level) / refHealth(scale.refLevel)) * ratioAt(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000);
   const gp = row.gp.map((n) => Math.floor(((n * dial.coinPm) / 1000) * coinLevelRatio(ground, step, level)));
   const els = ELEMENTS.filter((e) => row.elements && row.elements[e]).map((e) => t(row.elements[e] > 0 ? 'monster.el_less' : 'monster.el_more',

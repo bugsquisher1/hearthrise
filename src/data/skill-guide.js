@@ -20,7 +20,7 @@ export const SKILL_GUIDE = Object.freeze({
   melee: row('uiSword', 'Melee accuracy and damage', 'Damage with swords, hatchets, hammers, clubs and scythes'),
   ranged: row('uiBow', 'Ranged accuracy and damage', 'Damage with bows, crossbows and javelins'),
   magic: row('uiStaff', 'Spell accuracy, damage and healing', 'Normal mana cost of spells cast'),
-  defense: row('uiShield', 'Hit avoidance and damage reduction', 'Hits taken in armor, counted double for a shield block'),
+  defense: row('uiShield', 'Evasion and damage reduction', 'Hits taken in armor, counted double for a shield block'),
   /* the trades (src/data/trades.js TRADES that ship): every one is worked as jobs in the Work window */
   mining: row('uiPickaxe', 'Ore for Smithing and essence for Runecutting', 'Mine jobs in the Work window.'),
   woodcutting: row('uiAxe', 'Logs for Woodcrafting', 'Chop jobs in the Work window.'),

@@ -585,7 +585,7 @@ export const MORE_WORDS = {
   'Melee accuracy and damage': 'Celność i obrażenia wręcz',
   'Ranged accuracy and damage': 'Celność i obrażenia dystansowe',
   'Spell accuracy, damage and healing': 'Celność czarów, obrażenia i leczenie',
-  'Hit avoidance and damage reduction': 'Unikanie ciosów i redukcja obrażeń',
+  'Evasion and damage reduction': 'Unikanie ciosów i redukcja obrażeń',
   'Ore for Smithing and essence for Runecutting': 'Ruda do Kowalstwa i esencja do Runotwórstwa',
   'Mining digs ore for Smithing and essence for Runecutting. Train it with Mine jobs': 'Górnictwo wydobywa rudę dla Kowalstwa i esencję dla Runotwórstwa. Ćwiczysz je przy wydobyciu',
   'Woodcutting fells trees, and the logs go to Woodcrafting. Train it with Chop jobs': 'Drwalstwo ścina drzewa, a kłody trafiają do Stolarstwa. Ćwiczysz je przy rąbaniu',

@@ -272,9 +272,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
      as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
   if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
-  /* ...and the ground this hero has just died on (played 2026-12-24: after a wipe Hunts opened on Gallowgate again, Start lit), once a death: picked by hand
-     again it stays */
-  if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;
+  if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;   // nor the ground it has just died on, until picked by hand again (played 2026-12-24)
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;

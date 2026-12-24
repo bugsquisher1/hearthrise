@@ -2667,7 +2667,7 @@ const MUTANTS = [
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'return at.length > 1 &&', to: 'return false &&' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'return at.length > 1 && Math.max(...at) - Math.min(...at) <= LEFT_MS;', to: 'return at.length > 1;' },
   { test: 'R3u', file: 'src/shell/alerts.js', from: ' || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))', to: '' },
-  { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
+  { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0 ||', to: '(!h || h.ended ||' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'lvTo: lv.level, xp: lv.xp - was.xp,', to: 'lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),' },

@@ -104,8 +104,7 @@ function madeSet() {
 /* What every new hero starts with (src/data/start-kit.js, the source of the server's hr_start_inventory): the Weighhouse won't list it. */
 const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQUIPMENT)]);
 export const isStartKit = (id) => KIT.has(id);
-/* ...of which the gear is spare from this Level on (played 2026-12-24: six practice weapons stood in the bag at Level 60) */
-export const KIT_SPARE_LEVEL = 10;
+export const KIT_SPARE_LEVEL = 10;   // its gear is spare from this Level on (played 2026-12-24: six practice weapons in the bag at Level 60)
 export const soldByHand = (id) => { const it = ITEMS[id] || {}; return !!(it.towerKey || it.catacombTier || it.event); };   // a Hearth Chest find (Tower weapon, Catacombs armor) or a world boss's: no bulk sale takes it
 
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held

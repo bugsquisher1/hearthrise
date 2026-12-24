@@ -57,7 +57,7 @@
 //   HU-11 on Preparation a hero's Food and Drink each say what one restores, on the cell and in its tooltip (owner 2026-12-22): the engine's own number for
 //         the picked ground and the hero's Level, so it is the action bar's in the hunt (H149: +96 here, +74 there); HU-20 reads the same on Automatic Purchases
 //   HU-28 the leader in training and another own hero at a job, in three languages: both reasons stand by name right over Start Hunt, whole and in view, each
-//         with the press that ends it; Stop Training sends one leave, Stop Job one end, and with both gone Start is on (owner 2026-12-23: "no indication
+//         with the press that ends it; Set as Next Hunt works meanwhile and says what has to end first, sending one plan and starting nothing; Stop Training sends one leave, Stop Job one end, and with both gone Start is on (owner 2026-12-23: "no indication
 //         on the screen why i can't start the hunt?"); in today's look too
 //   HU-29 the scroll bar (owner 2026-12-23: "i didnt even notice the scroll bar"): no sheet of the new look draws its own, it stands out from its slot and the page, dark
 //         and paper, and is 10 px wide; at 1366x641 (a browser on a small laptop) what a hero does after the hunt is in view on Preparation with no scroll, and the arrow lies on the page's cut edge
@@ -133,6 +133,7 @@ const heldParty = (on) => (e, slot) => {
     const id = '00000000-0000-4000-a000-0000000000b0', hunt = 'training_yard_melee';
     e.hunt = Object.assign(JSON.parse(JSON.stringify(FIXTURE.hunt)), { session_id: id, hunt_id: hunt, ended: false, session: { id, hunt, phase: 'hunting' } });
   }
+  e.company = Object.assign({ wear_upgrades: false, if_one_falls: 'all_home', heroes: 2 }, on.plan ? { plan_hunt: on.plan } : {});
   e.trade_jobs = tradeJobsFixture(e.now);
   e.trade_jobs.job = slot === 1 && on.job ? { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false } : null;
 };
@@ -612,11 +613,11 @@ async function checks(overrides, shots, opts) {
       if (sent.length !== 1 || ids[0] !== 'power_strike' || ids[1] !== 'hunters_mark' || ids[2] !== 'flame_strike' || !ids.includes('precision_shot') || left.length) fails.push(at + 'Add Abilities ' + JSON.stringify([sent.length, ids, left]));
       await done('HU-24', it);
     }));
-    if (runs('HU-28')) await Promise.all([['en', SIZES[0]], ['en', SIZES[1]], ['pt-BR', SIZES[0]], ['pl-PL', SIZES[0]], ['today', SIZES[0]]].map(async ([lang, viewport]) => {
+    if (runs('HU-28')) for (const two of [[['en', SIZES[0]], ['en', SIZES[1]]], [['pt-BR', SIZES[0]], ['pl-PL', SIZES[0]]], [['today', SIZES[0]]]]) await Promise.all(two.map(async ([lang, viewport]) => {
       const at = 'HU-28 ' + lang + ' at ' + viewport.width + ': ', old = lang === 'today', on = { train: true, job: true }, each = heldParty(on);
       const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
       if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
-      s.onCall = (name) => { if (name === 'hr_hunt_leave') on.train = false; if (name === 'hr_trade_job_end') on.job = false; };
+      s.onCall = (name, body) => { if (name === 'hr_hero_plan_set') on.plan = body.p_hunt; if (name === 'hr_hunt_leave') on.train = false; if (name === 'hr_trade_job_end') on.job = false; };
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push(at + 'CONTROL: the window did not open'); await it.ctx.close(); return; }
       await wait(page, (w) => [...document.querySelectorAll(w + '.hw-enter-holds > div')].filter((e) => e.getClientRects().length).length === 2, W, 6000);
       const read = () => page.evaluate((w) => {
@@ -630,6 +631,12 @@ async function checks(overrides, shots, opts) {
       if (!was.off || was.rows.length !== 2 || !was.rows[0].says.includes('Aldric') || !was.rows[1].says.includes('Brannoc') || was.rows.some((x) => !x.press || x.cut) || !(was.gap >= 0 && was.gap <= 24)) fails.push(at + 'why Start is off reads ' + JSON.stringify(was));
       else {
         const press = (act) => page.click(W + '.hw-enter-holds [data-hs-act="' + act + '"]', { timeout: 4000 }), stands = (n) => wait(page, ([w, k]) => [...document.querySelectorAll(w + '.hw-enter-holds > div')].filter((e) => e.getClientRects().length).length === k, [W, n], 8000);
+        const set = W + '[data-hs-act="plan-here"]', then = { 'pt-BR': /Pare o treino e depois/, 'pl-PL': /Zatrzymaj trening, a potem/ }[lang] || /Stop the training, then start the next hunt/;
+        await page.click(set, { timeout: 4000 }).catch(() => fails.push(at + 'Set as Next Hunt cannot be pressed during training'));
+        const planned = await wait(page, (q) => document.querySelector(q).getAttribute('aria-pressed') === 'true', set, 8000), held = await read();
+        await shot(page, 'hunts-iron-held-next-' + lang + '-' + viewport.width);
+        const went = s.calls.slice(from).filter((c) => /^hr_(hero_plan_set|hunt_enter|hunt_leave|party_start)$/.test(c.name)).map((c) => c.name + ' ' + c.body.p_hunt);
+        if (!planned || went.join() !== 'hr_hero_plan_set mosslight_glade' || !held.off || held.rows.length !== 2 || !then.test(held.rows[0].says) || held.rows.some((x) => x.cut)) fails.push(at + 'Set as Next Hunt during training ' + JSON.stringify([planned, went, held]));
         await press('stop-training');
         const one = await stands(1), left = await read();
         if (!one || !left.off || !left.rows[0].says.includes('Brannoc')) fails.push(at + 'after Stop Training the page reads ' + JSON.stringify(left));
@@ -915,6 +922,8 @@ async function planted(over) {
 const MUTANTS = [
   ['HU-28 a leader in training is told nothing', 'src/shell/stop-jobs.js', "line(first, v.only || yard,", "line(first, v.only,"],
   ['HU-28 the job waits behind the training', 'src/shell/stop-jobs.js', "line(second, v.only ? '' : v.job,", "line(second, v.only || v.yard ? '' : v.job,"],
+  ['HU-28 no next hunt can be set during training', 'src/shell/windows/hunts.js', "yard ? 'plan-here' : ''", "''"],
+  ['HU-28 a next hunt set reads as if it starts by itself', 'src/shell/stop-jobs.js', 'co && hunt && co.planHunt === hunt', 'false'],
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
   ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],

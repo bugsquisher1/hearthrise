@@ -296,8 +296,9 @@ create or replace function public.hr_mold_gate(p_verb text, p_key text, p_slot i
 returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
 declare v_uid uuid := auth.uid(); v_r jsonb; v_try int;
 begin
-  -- HEARTH-MOLDS (2462-hearth-molds.sql): the four presses' one way in: who, whether it is open, the key, the rate, the hero's lock, the key again under it (a second
+  -- HEARTH-MOLDS (2462-hearth-molds.sql): the four presses' one way in: who, whether it is open, the key, the hero's lock, the key again under it (a second
   -- press of one key that waited answers the first one's decision), a hero in town. null: go on, the hero locked. p_open: a press the switch does not shut.
+  -- The rate is each press's own first line, where hr_assert_grant_hygiene reads it.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
   if not p_open and not public.hr_flag_on('hearth_molds') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
@@ -310,7 +311,6 @@ begin
       return public.hr_note_rejection(p_verb, p_slot, v_r || jsonb_build_object('replayed', true));
     end if;
     exit when v_try = 2;
-    if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
     perform public.hr_hunt_lock(v_uid, p_slot);
   end loop;
   if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
@@ -336,6 +336,7 @@ declare
   v_r jsonb; v_ver bigint; v_p public.trait_pieces%rowtype; v_m public.hearth_molds%rowtype; e record; v_room bigint; v_take jsonb; v_a jsonb;
 begin
   -- HEARTH-MOLDS (2462-hearth-molds.sql §5): the parts named, from the bag then Storage, onto the mold. Contract: that file's header.
+  if v_uid is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_mold_gate(c_verb, v_verb, p_slot, p_idem, false);
   if v_r is not null then return v_r; end if;
   if p_mold is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'unknown_mold')); end if;
@@ -378,6 +379,7 @@ declare
   v_uid uuid := auth.uid(); v_verb text := 'mold_empty:' || p_mold; v_r jsonb; v_ver bigint; v_p public.trait_pieces%rowtype; v_m public.hearth_molds%rowtype; v_a jsonb;
 begin
   -- HEARTH-MOLDS (2462-hearth-molds.sql §5): every part in the mold back into hero p_slot's bag, whole or not at all.
+  if v_uid is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_mold_gate(c_verb, v_verb, p_slot, p_idem, true);
   if v_r is not null then return v_r; end if;
   select * into v_p from public.trait_pieces where id = p_mold and user_id = v_uid for update;
@@ -407,6 +409,7 @@ declare
   v_o public.trait_pieces%rowtype; v_p public.trait_pieces%rowtype; v_m public.hearth_molds%rowtype; v_top int; v_fee bigint; v_rank int; v_offer text[]; v_a jsonb;
 begin
   -- HEARTH-MOLDS (2462-hearth-molds.sql §5): THE PAID PRESS. Contract: that file's header.
+  if v_uid is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_mold_gate(c_verb, v_verb, p_slot, p_idem, false);
   if v_r is not null then return v_r; end if;
   if p_fee is null or p_fee < 1 or p_fee > 1000000000000 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
@@ -465,6 +468,7 @@ declare
   v_p public.trait_pieces%rowtype; v_f public.hearth_forgings%rowtype; v_to text; v_traits jsonb; v_a jsonb;
 begin
   -- HEARTH-MOLDS (2462-hearth-molds.sql §5): THE FREE PRESS: one of the two Traits onto the item, which climbs one rarity and is free again.
+  if v_uid is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_mold_gate(c_verb, v_verb, p_slot, p_idem, true);
   if v_r is not null then return v_r; end if;
   select * into v_p from public.trait_pieces where id = p_piece and user_id = v_uid for update;
@@ -730,5 +734,6 @@ begin
      or has_function_privilege('authenticated', 'public.hr_mold_gate(text,text,integer,uuid,boolean)', 'execute')
      or has_function_privilege('anon', 'public.hr_forge(integer,uuid,uuid,bigint,uuid)', 'execute')
      or not has_function_privilege('authenticated', 'public.hr_forge(integer,uuid,uuid,bigint,uuid)', 'execute') then raise exception 'VERIFY(e): the grants are wrong'; end if;
+  perform public.hr_assert_grant_hygiene(true);
   raise notice 'hearth-molds: the drop, the parts, the forging and the dark presses all green';
 end $$;

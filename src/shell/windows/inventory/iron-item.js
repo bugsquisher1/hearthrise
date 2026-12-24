@@ -43,7 +43,7 @@ import { actsHtml } from './item-presses.js';
 /** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
 export const gemOf = (id) => { const s = standingOf(id); return s ? ' ' + pieceGem({ rarity: s }) : ''; };
 /** The kit's rarity class for a Rare, by its standing. */
-export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity === 'very_rare' ? 'r-epic' : 'r-rare');
+export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity === 'hearthforged' ? 'r-legendary' : p.rarity === 'very_rare' ? 'r-epic' : 'r-rare');
 
 export function itemHtml() {
   return IK.win('<div class="it-body"><div class="it-head"></div><div class="it-facts"></div><div class="it-heroes"></div><div class="it-below"></div><div class="it-acts"></div>'

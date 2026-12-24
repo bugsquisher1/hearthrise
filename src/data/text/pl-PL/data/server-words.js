@@ -9,6 +9,8 @@ export const SERVER_WORDS = {
   'found a {rarity} Seal.': 'ma nową zdobycz: {rarity:f} pieczęć.',
   'found the {item} in the Hearth Chest ({key})': 'otwiera Skrzynię Paleniska ({key}): {item}',
   'fed the Great Hearth a {item}.': 'dokłada do Wielkiego Paleniska: {item}.',
+  'found a Hearth Mold in {place}.': 'znajduje Formę z Paleniska. Łowy: {place}.',
+  'forged a Hearthforged {item} at the Great Hearth.': 'wykuwa w Wielkim Palenisku przedmiot wykuty w Palenisku: {item}.',
   'threw {show} on the Great Hearth.': 'wrzuca do Wielkiego Paleniska: {show}.',
   'stood a round at the Tavern.': 'stawia kolejkę w Tawernie.',
   'and party called out {boss} and brought him down.': 'i drużyna wyzywają {boss:acc} i zwyciężają.',

@@ -22,9 +22,9 @@ export const percent = (n) => dec(Math.round(n * 10) / 10) + '%';
 export const bonus = (f) => (f > 0 ? '+' : '') + percent(f * 100);
 
 /** A socket's rarity class for what is in it: the Rare `piece`'s own standing, else the item's (' r-rare'); '' for common. */
-export const gem = (piece, item) => (piece ? ' r-' + (piece.rarity === 'signature' ? 'unique' : piece.rarity === 'very_rare' ? 'epic' : 'rare') : gemOf(item));
+export const gem = (piece, item) => (piece ? ' r-' + (piece.rarity === 'signature' ? 'unique' : piece.rarity === 'hearthforged' ? 'legendary' : piece.rarity === 'very_rare' ? 'epic' : 'rare') : gemOf(item));
 
-/** One card's inside: { name, sub, lines: [text], rows: [[label, value]], tone (a standing: 'rare' | 'very_rare' | 'signature') }. */
+/** One card's inside: { name, sub, lines: [text], rows: [[label, value]], tone (a standing: 'rare' | 'very_rare' | 'hearthforged' | 'signature') }. */
 export function cardHtml(c) {
   return '<b class="hw-tip-name' + (c.tone ? ' is-' + c.tone : '') + '">' + esc(c.name) + '</b>' + (c.sub ? '<span class="hw-tip-kind">' + esc(c.sub) + '</span>' : '')
     + (c.lines || []).filter(Boolean).map((l) => '<p class="hw-tip-line">' + esc(l) + '</p>').join('')

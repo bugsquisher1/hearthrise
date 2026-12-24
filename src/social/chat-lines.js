@@ -35,9 +35,9 @@ import { inLang, timeLeft } from '../render/format.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
-const LINK = /\[\[(item|hunt|rare|very_rare|signature|trait):([a-z0-9_]{1,64})(?::([1-9]))?\]\]/g;
+const LINK = /\[\[(item|hunt|rare|very_rare|hearthforged|signature|trait):([a-z0-9_]{1,64})(?::([1-9]))?\]\]/g;
 /* the markers only a server notice carries (2026-11-24-rare-broadcast.sql, 1207-piece-drop-notice.sql); in a player's line each stays as typed */
-const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);
+const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'hearthforged', 'signature', 'trait']);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
 const spelled = (id) => id.replace(/_/g, ' ');
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

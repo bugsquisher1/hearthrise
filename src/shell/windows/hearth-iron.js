@@ -28,6 +28,7 @@ import { hearthModel, tenth } from '../hearth-model.js';
 import { heroesOf, holdersOf, allRemains } from './hearth.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, actsHtml, iconHtml } from './town-iron/frame.js';
+import * as FORGE from './hearth-forge.js';
 import { drawFirebox, gaugeAt, throwIn, sparks } from './town-iron/firebox.js';
 
 const AP = 4;
@@ -149,18 +150,21 @@ export function patchIron(root, ctx, sc, repaint) {
   /* a burn the server answered: the fire it raised throws its sparks */
   if (sc.fed && !sc.pending) { if (s.flame.height > sc.fed.height) { sparks(scene); countFuel(ctx, sc, s.cs); } sc.fed = null; }
   s.counting = counting(sc, s.cs);
+  const forge = FORGE.forging(s.cs, sc), top = root.querySelector('.ti-top');
+  markup(top, FORGE.tabsHtml(s.cs, sc));
+  cls(top, 'is-on', !!top.firstChild); cls(root, 'is-forge', forge);
   Object.assign(fire, { full, keep: s.flame.keep });
   if (w && h) {
-    keepingFocus(scene, () => markup(scene.querySelector('.ti-over'), sceneHtml(ctx, s, w, h)));
+    keepingFocus(scene, () => markup(scene.querySelector('.ti-over'), forge ? FORGE.sceneHtml(ctx, sc) : sceneHtml(ctx, s, w, h)));
     paintScene(ctx.doc, scene.querySelector('.ti-canvas'), 'hearth', w + 'x' + h, (host) => drawFirebox(host, w, h, fire));
     if (fire.draw) fire.draw();
   }
   cls(root, 'is-pending', sc.pending);
   keepingFocus(root, () => {
-    markup(root.querySelector('.ti-pan'), panHtml(ctx, s));
-    markup(root.querySelector('.ti-foot'), pressHtml(s));
+    markup(root.querySelector('.ti-pan'), forge ? FORGE.panHtml(ctx, sc) : panHtml(ctx, s));
+    markup(root.querySelector('.ti-foot'), forge ? actsHtml(FORGE.pressHtml(ctx, sc)) : pressHtml(s));
   });
-  fit(root);
+  if (forge) root.removeAttribute('data-low'); else fit(root);
 }
 /* NO ROW OF THE PANEL IS CUT (town review T51). Where its rows need more than the window has (a low screen, a hunt's lower window, longer words), it gives up room in
    steps until they fit (src/styles/iron-town.css [data-low]): the Luck on one line, the Hearthrise's date, its bonus, then the Hearthrise, which Havora shows whole.
@@ -197,6 +201,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return true; }
   if (ev.type !== 'click') return true;
+  if (action.startsWith('forge-')) return FORGE.actForge(ctx, sc, action, el, repaint, () => sparks(body.querySelector('.ti-scene')));
   if (action === 'flame-tip') return true;
   if (action === 'flame-pick') { if (!sc.pending) { sc.pick = el.getAttribute('data-item'); sc.msg = ''; repaint(); } return true; }
   const s = readOf(ctx, sc);

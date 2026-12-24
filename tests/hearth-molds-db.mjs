@@ -89,8 +89,8 @@ const fast = (more = []) => edgeWith([['src/data/hearth-molds.js', 'everyHours: 
 const rareStep = async (db) => db.query('update public.hr_piece_grounds set pity_step_rare = pity_step_rare * 400 where hunt_id = $1', [MUSTER]);
 const withRares = (boot) => async () => { const b = await boot(); await rareStep(b.db); return b; };
 
-async function dark(boot) {
-  const problems = [], edge = fast();
+async function dark(boot, more = []) {
+  const problems = [], edge = fast(more);
   try {
     const r = await door(withRares(boot), 'fire', false, edge.root);
     if (await one(r.db, "select enabled from public.hr_flags where key = 'hearth_molds'") !== false) problems.push('HM-1 the chain ends with the switch on');
@@ -106,6 +106,9 @@ async function dark(boot) {
     if (p.commit.members.some((m) => 'mold' in m)) problems.push('HM-1 the edge proposed a mold on a dark read');
     const res = await M.HS.commitHuntSettle(exec, { ...p.commit, project: null, members: p.commit.members.map((m, i) => (i ? m : { ...m, mold: { found: [], pity: 0 } })) });
     if (!res || res.error !== 'molds_dark') problems.push('HM-1 a dark commit carrying a mold answered ' + brief(res));
+  } catch (e) {
+    if (/HARNESS|plant:/.test(String(e && e.message))) throw e;
+    problems.push('HM-1 the hunt could not be saved: ' + String(e && e.message).slice(0, 160));
   } finally { edge.done(); }
   return problems;
 }
@@ -129,6 +132,9 @@ async function found(boot, more = []) {
         or (select count(*) from public.hunt_session_events e where e.type = 'rare_drop' and e.data->>'piece' = p.id::text) <> 1
         or not exists (select 1 from public.hr_world_notices w join public.chat_messages c on c.id = w.message_id where w.item_id = 'hearth_mold' and c.body = 'found a Hearth Mold in [[hunt:muster_barrows]].'))`);
     if (bad.rows.length) problems.push('HM-2 a mold breaks its recipe, journal, event or line: ' + brief(bad.rows[0]));
+  } catch (e) {
+    if (/HARNESS|plant:/.test(String(e && e.message))) throw e;
+    problems.push('HM-2 the hunt could not be saved: ' + String(e && e.message).slice(0, 160));
   } finally { edge.done(); }
   return problems;
 }
@@ -194,7 +200,7 @@ async function parts(boot) {
   await refused(db, a, problems, 'HM-3', [
     ['too_many', () => fill(db, a, m, { [b0]: 551 })], ['too_many', () => fill(db, a, m, { [r0]: 1 })], ['wrong_part', () => fill(db, a, m, { [other]: 5 })],
     ['wrong_part', () => fill(db, a, m, { wolf_pelt: 5 })], ['bad_parts', () => fill(db, a, m, { [b0]: 0 })], ['bad_parts', () => fill(db, a, m, { [b0]: -5 })], ['bad_parts', () => fill(db, a, m, { [b0]: 1.5 })],
-    ['bad_parts', () => fill(db, a, m, {})], ['unknown_mold', () => fill(db, a, theirs, { [b0]: 5 })], ['piece_sealed', () => fill(db, a, shut, { [b0]: 5 })], ['unknown_mold', () => empty(db, a, theirs)],
+    ['bad_parts', () => fill(db, a, m, {})], ['unknown_mold', () => fill(db, a, theirs, { [b0]: 5 })], ['unknown_mold', () => fill(db, a, null, { [b0]: 5 })], ['unknown_mold', () => empty(db, a, null)], ['piece_sealed', () => fill(db, a, shut, { [b0]: 5 })], ['unknown_mold', () => empty(db, a, theirs)],
     ['mold_holds_parts', () => client(db, a, 'select public.hr_piece_sell(0, $1::uuid, 1, $2::uuid)', [m, idem()])], ['mold_empty', async () => { const x = await mold(db, a); const out = await empty(db, a, x); await db.query('delete from public.hearth_molds where piece_id = $1', [x]); await db.query('delete from public.trait_pieces where id = $1', [x]); return out; }],
   ]);
   /* (these two journal the refusal: nothing but the count moves) */
@@ -348,7 +354,9 @@ const MUTANTS = [
   { name: 'the maker is forgotten', fn: F.facts, find: "jsonb_build_object('forged_by', v_f.maker)", repl: "'{}'::jsonb", want: /^HM-4 the second pick/, test: forging },
   { name: 'the settle writes no recipe', fn: F.land, find: 'insert into public.hearth_molds (piece_id, band, main, second, named) values (v_id, v_r.band, v_r.main, v_r.second, v_r.named);', repl: '', want: /^HM-2 a mold breaks/, test: found },
   { name: 'a kill makes a Rare and a mold', edits: [['src/core/hunt-rewards.js', 'if (!had.has(key) && rollMoldFor(', 'if (rollMoldFor(']], want: /^HM-2/, test: found },
-  { name: 'the mold rolls on the Rare\'s dice', edits: [['src/core/combat-sim.js', "'m:' +", "'t:' +"]], want: /^HM-2/, test: found },
+  /* two locks: the switch, and a read that says no room. Both picked */
+  { name: 'the engine rolls with the switch off', edits: [['supabase/functions/hr-accrue/hunt-settle.js', 'if (!inst || inst.hearth_molds !== true) return null;', 'if (!inst) return null;'],
+    ['supabase/functions/hr-accrue/hunt-settle.js', 'full[m.key] = d.room !== true;', 'full[m.key] = false;']], want: /^HM-1/, test: dark },
 ];
 
 async function main() {

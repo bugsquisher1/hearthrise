@@ -540,14 +540,14 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;
   if (action === 'all-heroes') { hideTip(ctx.doc); ctx.show('all-heroes'); return true; }
-  if (/^(cache|scroll)-/.test(action)) return actBagDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
+  if (/^(cache|scroll|mold)-/.test(action)) return actBagDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
     case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
     /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
     case 'rare-square': pressRareSquare(ctx); return true;
-    case 'item-close': sc.cursor = null; sc.cache = null; sc.scroll = false; clearSelection(sc); dropAsk(sc); repaint(); return true;
+    case 'item-close': sc.cursor = null; sc.cache = null; sc.scroll = false; sc.mold = null; clearSelection(sc); dropAsk(sc); repaint(); return true;
     case 'advanced-close': setPref(st.cs, 'advanced', false); return true;
     case 'sort-value': setPref(st.cs, 'sort', st.prefs.sort === 'value' ? 'type' : 'value'); return true;
     case 'sort-by': setPref(st.cs, 'sort', el.getAttribute('data-sort')); return true;

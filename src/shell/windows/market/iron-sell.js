@@ -14,12 +14,12 @@ import { itemName } from '../../widgets/bits.js';
 import { pieceName, nameWithTraits } from '../../piece-words.js';
 import { notListableWords } from '../../market-words.js';
 import { bagOf, bankOf, goldOf, rulesOf as bagRulesOf, nameOf } from '../../../session/item-sections.js';
-import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
+import { piecesOf } from '../../../session/piece-sections.js';
 import { feeOf, netEachOf, netLotOf, evenListAsk } from '../../market-model.js';
 import { pieceChips, lowestOther } from '../../market-pieces.js';
 import { viewOf, readItem, readNamed, readLow, readWants, wantEach, stackPick } from './state.js';
 import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
-import { lastPieceAsk, keptPieces } from './sell-pieces.js';
+import { lastPieceAsk, keptPieces, freeToSell } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
 import { gp, whole0, shopBid, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, wantedAt } from './iron-parts.js';
 
@@ -62,7 +62,7 @@ export function patchStacks(v) {
 }
 
 export function patchOwnRares(v) {
-  const { cs, sc, root, ctx } = v, f = sc.sell, free = freePiecesOf(cs);
+  const { cs, sc, root, ctx } = v, f = sc.sell, free = freeToSell(cs);
   if (!sc.pending && f.piece && free.length && !free.some((p) => p.id === f.piece)) { f.piece = null; f.rest = true; f.pask = ''; }
   if (!sc.pending && !f.piece && !f.rest) { f.piece = free.length ? free[0].id : null; f.pask = ''; }
   rows(root.querySelector('[data-l="own"]'), free, {
@@ -80,7 +80,7 @@ export const sellHtml = () => headHtml() + marketHtml() + dealHtml(field(t('mark
   + field(t('market.price_each'), well('ms-ask', { label: t('market.price_each') }) + press('', 'ms-chip', { 'data-chip': 'suggested' }) + press('', 'ms-chip', { 'data-chip': 'last' })));
 export function sellMode(v) {
   const f = v.sc.sell;
-  return f.source === 'pieces' ? (freePiecesOf(v.cs).some((p) => p.id === f.piece) ? 'psell' : '') : stackPick(v.sc) ? 'sell' : '';
+  return f.source === 'pieces' ? (freeToSell(v.cs).some((p) => p.id === f.piece) ? 'psell' : '') : stackPick(v.sc) ? 'sell' : '';
 }
 
 /* the terms every listing shares: the sale, the cut, the fee, then what stands in its way or how long it is listed */
@@ -128,7 +128,7 @@ export function patchSellSheet(v) {
 /* ── A RARE'S SHEET ── */
 export const sellRareHtml = () => headHtml() + pieceColsHtml() + dealHtml(field(t('shop.piece_price'), well('mp-ask', { label: t('shop.piece_price') }) + press('', 'mp-chip', { 'data-chip': 'match' }) + press('', 'mp-chip', { 'data-chip': 'last' })));
 export function patchSellRare(v) {
-  const { cs, sc, ctx, sheet } = v, f = sc.sell, free = freePiecesOf(cs), p = free.find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
+  const { cs, sc, ctx, sheet } = v, f = sc.sell, free = freeToSell(cs), p = free.find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
   readLow(ctx, cs, sc, p);
   readWants(ctx, cs, sc, p.id, free);
   const chips = pieceChips(r, p, last), chip = (c) => chips.find((x) => x.chip === c);

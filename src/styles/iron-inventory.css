@@ -98,8 +98,9 @@
 :root[data-ui="iron"] .it-pic { flex: none; display: grid; place-items: center; width: 80px; height: 80px; background: var(--k-void); box-shadow: inset 0 0 0 var(--m-ap) var(--it-rar, var(--k-rule-dark)); }
 :root[data-ui="iron"] .it-pic > * { display: block; width: 64px; height: 64px; }
 :root[data-ui="iron"] .it-pic .hh-icon { width: 64px; height: 64px; image-rendering: pixelated; }
-:root[data-ui="iron"] .it-body :is(.r-rare, .r-epic, .r-unique) { --it-rar: var(--rar-rare); }
+:root[data-ui="iron"] .it-body :is(.r-rare, .r-epic, .r-legendary, .r-unique) { --it-rar: var(--rar-rare); }
 :root[data-ui="iron"] .it-body .r-epic { --it-rar: var(--rar-epic); }
+:root[data-ui="iron"] .it-body .r-legendary { --it-rar: var(--rar-legendary); }
 :root[data-ui="iron"] .it-body .r-unique { --it-rar: var(--rar-unique); }
 :root[data-ui="iron"] .it-name { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .it-name > b { display: block; padding-right: calc(33 * var(--m-ap)); font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .04em; color: var(--it-rar, var(--k-value)); overflow-wrap: anywhere; }

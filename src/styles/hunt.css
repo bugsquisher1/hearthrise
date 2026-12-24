@@ -45,6 +45,7 @@
 .hh-std::before { content: ''; position: absolute; inset: calc(-1 * var(--art-px)); pointer-events: none; border: var(--art-3) solid transparent;
   border-image: url('../../assets/ui/std-frame-rare.png') 3 / var(--art-3) stretch; image-rendering: pixelated; }
 .hh-std.is-very_rare::before { border-width: var(--art-4); border-image: url('../../assets/ui/std-frame-very-rare.png') 4 / var(--art-4) stretch; }
+.hh-std.is-hearthforged::before { border-width: var(--art-4); border-image: url('../../assets/ui/std-frame-hearthforged.png') 4 / var(--art-4) stretch; }
 .hh-std.is-signature::before { border-width: var(--art-4); border-image: url('../../assets/ui/std-frame-signature.png') 4 / var(--art-4) stretch; }
 .hh-std > .hh-std-art, .hh-std > .hs-glyph { position: relative; }
 .hh-std > .hh-std-art { width: 100%; height: 100%; image-rendering: pixelated; }
@@ -742,6 +743,7 @@ select.ca-token { field-sizing: content; }
 .hc-link { padding: 0; border: 0; background: none; font: inherit; color: var(--rar-common); cursor: help; }
 .hc-link.is-rare, .hc-std.is-rare { color: var(--rar-rare); }
 .hc-link.is-very_rare, .hc-std.is-very_rare { color: var(--rar-epic); }
+.hc-link.is-hearthforged, .hc-std.is-hearthforged { color: var(--rar-legendary); }
 .hc-link.is-signature, .hc-std.is-signature { color: var(--rar-unique); }
 .hc-std { font-weight: 600; }
 .hc-link:hover { text-decoration: underline; }
@@ -794,6 +796,7 @@ select.ca-token { field-sizing: content; }
 .hi-name { font-size: var(--t-small); font-weight: 400; color: var(--ink); overflow-wrap: anywhere; }
 .hi-name.is-rare { color: var(--rar-rare); }
 .hi-name.is-very_rare { color: var(--rar-epic); }
+.hi-name.is-hearthforged { color: var(--rar-legendary); }
 .hi-name.is-signature { color: var(--rar-unique); }
 .hi-more { font-size: var(--t-micro); color: var(--ink-2); }
 .hi-act { margin-top: 10px; }

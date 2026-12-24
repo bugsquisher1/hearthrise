@@ -16,6 +16,7 @@ import { LEVEL_REQ } from '../../../data/gear-tiers.js';
 import { statLines } from '../../bag-model.js';
 import { signatureRuleOf } from '../../item-lore.js';
 import { pieceName, traitRules, traitWords, whereWords, pieceLevel, standingWord } from '../../piece-words.js';
+import { pileWords, recipeRows, fitsWords } from '../../mold-words.js';
 import { slotPicks, rarityPicks, slotWords, pieceAskStep } from '../../market-pieces.js';
 import { WANT_RARITIES, wantHold } from '../../market-wanted.js';
 import { bestHero } from '../../item-verdicts.js';
@@ -33,7 +34,7 @@ const RANKS = Object.freeze([1, 2, 3]);
 export const needLevel = (p) => { const it = ITEMS[p.base]; return it && it.reqSkill === LEVEL_REQ && it.reqLv > 1 ? it.reqLv : null; };
 export const levelCell = (p) => { const n = needLevel(p); return n === null ? '–' : whole(n); };
 /** A piece's small line: its Traits, or its rarity (a Signature's name is its rule). */
-export const pieceSmall = (p) => traitWords(p) || standingWord(p);
+export const pieceSmall = (p) => (p.mold ? p.mold.piles.map((x) => pileWords(x)).join(' · ') : traitWords(p) || standingWord(p));
 
 export const raresLeaf = () => leafHtml('rares', [[t('market.mi_item')], [t('market.mi_level'), 'r'], [t('market.mi_expires'), 'r'], [t('shop.piece_price'), 'r is-acct']], 'rares',
   { pick: true, cls: 'is-two', label: t('bag.piece_strip'), more: '<button type="button" class="mk-ink mk-more" data-hs-act="mr-more" hidden>' + esc(t('shop.rares_more')) + '</button>' });
@@ -41,7 +42,7 @@ export const raresLeaf = () => leafHtml('rares', [[t('market.mi_item')], [t('mar
 /** The Rares row's lists: slot, rarity, and (from a server that filters by it) Trait with its lowest rank.
  * @returns {{ id: string, label: string, short?: string, opts: readonly (readonly string[])[], on: string }[]} */
 export function raresDrops(sc) {
-  const f = sc.rares, slots = slotPicks(), rar = rarityPicks(), at = (list, v) => (list.find(([x]) => x === v) || list[0])[1];
+  const f = sc.rares, slots = slotPicks(), rar = rarityPicks(sc.rares.forging), at = (list, v) => (list.find(([x]) => x === v) || list[0])[1];
   const name = (word, v) => (f.trait && !v ? word : '');   // four lists at once: an unset one shows its name alone
   /** @type {{ id: string, label: string, short?: string, opts: readonly (readonly string[])[], on: string }[]} */
   const out = [{ id: 'slot', label: at(slots, f.slot), short: name(t('market.want_slot'), f.slot), opts: slots, on: f.slot }, { id: 'rarity', label: at(rar, f.rarity), short: name(t('market.want_rarity'), f.rarity), opts: rar, on: f.rarity }];
@@ -81,12 +82,14 @@ export function patchRareList(v) {
 /* ── A PIECE'S TWO COLUMNS: what it is, and the caller's facts about it ── */
 const traitHtml = (head, body) => '<div class="mk-trait">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span>' + esc(body) + '</span></div>';
 export function pieceLeftHtml(p) {
+  if (p.mold) return IK.sec(t('market.mi_statistics')) + rowsHtml([[t('forge.fits'), fitsWords(p.mold)]]);
   const stats = statLines(p.base).map((s) => [s.label, s.text]), il = pieceLevel(p), need = needLevel(p);
   return IK.sec(t('market.mi_statistics')) + rowsHtml(stats.concat([il ? [t('market.mi_item_level'), whole(il)] : null, need ? [t('market.mi_req_level'), whole(need)] : null].filter(Boolean)));
 }
 /* what the piece does: beside the facts, so a Trait is never under the fold of a long statistics list */
 function pieceDoesHtml(p) {
   const sig = p.signature ? signatureRuleOf(p.base, p) : '', traits = traitRules(p);
+  if (p.mold) return IK.sec(t('forge.recipe')) + rowsHtml(recipeRows(p.mold));
   return (sig ? IK.sec(t('market.mi_signature')) + traitHtml('', sig) : '') + (traits.length ? IK.sec(t('market.mi_traits')) + traits.map((x) => traitHtml(x.head, x.text)).join('') : '');
 }
 export const pieceColsHtml = () => '<div class="mk-cols mk-piece"><div class="mk-scr" data-p="l"></div><div class="mk-scr" data-p="r"></div></div>';
@@ -101,7 +104,7 @@ export const originSec = (p) => [t('market.mi_origin'), [whereWords(p) ? [t('mar
 export function partySec(v, p) { const best = bestHero(p, heroesOf(v.ctx, v.cs), v.cs); return best ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), best.name]]] : null; }
 /** "Rare Helmet": each language puts the two words in its own order. */
 export const kindWords = (rarity, slot) => (rarity && slot ? t('market.mi_piece_kind', { rarity, slot }) : rarity || slot);
-export const pieceKind = (p) => kindWords(standingWord(p), slotWords(p.slot));
+export const pieceKind = (p) => (p.rarity === 'mold' ? standingWord(p) : kindWords(standingWord(p), slotWords(p.slot)));
 
 export const rareHtml = () => headHtml() + pieceColsHtml() + dealHtml();
 export const rareMode = (sc) => (sc.wform.piece ? 'pwant' : picked(sc) ? 'rare' : '');

@@ -80,6 +80,7 @@
 :root[data-ui="iron"] .ah-h, :root[data-ui="iron"] .ah-it h3 { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .02em; color: var(--k-title); }
 :root[data-ui="iron"] .ah-it h3.r-rare { color: var(--rar-rare); }
 :root[data-ui="iron"] .ah-it h3.r-epic { color: var(--rar-epic); }
+:root[data-ui="iron"] .ah-it h3.r-legendary { color: var(--rar-legendary); }
 :root[data-ui="iron"] .ah-it h3.r-unique { color: var(--rar-unique); }
 :root[data-ui="iron"] .ah-it { display: flex; align-items: center; gap: 10px; }
 :root[data-ui="iron"] .ah-it > div { min-width: 0; }

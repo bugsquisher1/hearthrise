@@ -14,7 +14,7 @@ import { flameOf, STOKE_KEEPS } from '../../session/flame-sections.js';
 import { bagOf, bankOf } from '../../session/item-sections.js';
 import { burnRemainsOfAll, setStoke, setSellRest } from '../../session/flame-intents.js';
 import { hearthModel } from '../hearth-model.js';
-import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
+import { rows, text, cls, attr, prop, style, element, markup } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
@@ -24,12 +24,16 @@ import '../../data/text/late/hearth.js';
 import { glossHtml } from '../../render/gloss.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
-import { lazySheet } from '../lazy-sheet.js';
+import { lazySheet, sheets } from '../lazy-sheet.js';
+import { forgeOpen } from '../../session/piece-sections.js';
 
+const forgeSheet = lazySheet(new URL('../../styles/forge.css', import.meta.url).href + new URL(import.meta.url).search, 'forge');
 /* THE NEW INTERFACE (?ui=iron): the Hearth as a look into its fire (./hearth-iron.js), its words and its sheet fetched with it the first time it is
    drawn. The presses below stay the only ones that send anything. */
 const IRON = bodyLoader(new URL('./hearth-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
-  lazySheet(new URL('../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'));
+  sheets(lazySheet(new URL('../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'), forgeSheet));
+/* ...and in the other look the forging stands under the fire, fetched once the Great Hearth forges */
+const FORGE = bodyLoader(new URL('./hearth-forge.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading', forgeSheet);
 
 const SCRATCH = new WeakMap();
 /* Display scratch per CharacterSession: a press in flight and the last answer's words (never a number the server owns). */
@@ -73,7 +77,7 @@ export function renderHearth(ctx) {
     + '<p class="hs-note hfl-stoke">' + glossHtml('stoke', t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
     + segs + '</span></p><p class="hs-note hfl-sell"><button type="button" class="hh-seg" data-hs-act="flame-sell-rest">' + esc(t('hearth.sell_rest')) + '</button></p>'
     + '<p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>')
-    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
+    + '<section class="hfl-forge" hidden></section><p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 
 renderHearth.patch = function patchHearth(body, ctx) {
@@ -124,6 +128,10 @@ renderHearth.patch = function patchHearth(body, ctx) {
   attr(sell, 'aria-pressed', String(m.sellRest.on));
   /* off only while a press is in flight, as the stoke targets (act reads sellRest.can) */
   prop(sell, 'disabled', sc.pending);
+  const forge = root.querySelector('.hfl-forge'), on = forgeOpen(cs);
+  prop(forge, 'hidden', !on);
+  if (on && !FORGE.body) FORGE.load(() => ctx.refresh('hearth'));
+  if (on && FORGE.body) markup(forge, FORGE.body.wholeHtml(ctx, sc));
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
 
@@ -133,6 +141,7 @@ Object.defineProperty(renderHearth, 'events', { get: () => (IRON.body ? ['mouseo
 renderHearth.act = function actHearth(ctx, body, action, ev, el) {
   const cs = ctx.character;
   if (cs && body.querySelector('.hw-hearth.is-iron') && (!IRON.body || IRON.body.actIron(ctx, body, scratchOf(cs), action, ev, el, () => ctx.refresh('hearth')))) return true;
+  if (cs && action.startsWith('forge-')) return !FORGE.body || ev.type !== 'click' || FORGE.body.actForge(ctx, scratchOf(cs), action, el, () => ctx.refresh('hearth'));
   if (!cs || (action !== 'flame-burn' && action !== 'flame-keep' && action !== 'flame-sell-rest')) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('hearth');

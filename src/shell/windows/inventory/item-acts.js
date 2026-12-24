@@ -126,6 +126,7 @@ function open(sc, what) {
 /* Escape: the slot's list, the question, then the window. An arrow walks the stacks, so a Rare or a worn piece lets go. Enter is the lit press. */
 function keyItem(ctx, st, ev, el, repaint) {
   const { sc } = st, sub = subjectOf(st), typing = el && el.classList && el.classList.contains('hw-q');
+  if (ev.key === 'Escape' && sc.mold && !typing) { sc.mold = null; repaint(); return true; }
   if (ev.key === 'Escape' && sc.scroll && !typing) { sc.scroll = false; repaint(); return true; }
   /* a slot's list shuts before the window, with an item open or none (H13) */
   if (ev.key === 'Escape' && sc.slot && !(sc.menu || sc.confirm || sc.cache || sc.carry || (typing && sc.query))) { Object.assign(sc, { slot: null, reroll: null }); repaint(); return true; }

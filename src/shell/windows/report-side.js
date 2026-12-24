@@ -48,7 +48,7 @@ const DONE = Object.freeze({ train: 'early.re_done_train', climb: 'early.re_done
 const fin = Number.isFinite;
 const signed = (v) => (v < 0 ? '−' : v > 0 ? '+' : '') + gold(Math.abs(v));   // nothing has no sign: "0 gp", never "−0 gp"
 /* a piece's rarity as the kit's gem: Very Rare violet, a Signature red wax */
-export const gemOf = (r) => ({ rare: 'rare', very_rare: 'epic', signature: 'unique' }[r] || 'rare');
+export const gemOf = (r) => ({ rare: 'rare', very_rare: 'epic', hearthforged: 'legendary', signature: 'unique' }[r] || 'rare');
 
 /** The header, the column's own groups and the foot's facts, put in once beside the card's nodes (hunt-summary-iron.js columns moved those). */
 export function dressReport(root, ctx) {

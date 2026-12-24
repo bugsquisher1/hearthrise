@@ -529,7 +529,7 @@ export const MORE_WORDS = {
   'Melee accuracy and damage': 'Precisão e dano corpo a corpo',
   'Ranged accuracy and damage': 'Precisão e dano à distância',
   'Spell accuracy, damage and healing': 'Precisão, dano e cura das magias',
-  'Hit avoidance and damage reduction': 'Evasão e redução de dano',
+  'Evasion and damage reduction': 'Evasão e redução de dano',
   'Ore for Smithing and essence for Runecutting': 'Minério para Forja e essência para Entalhe Rúnico',
   'Mining digs ore for Smithing and essence for Runecutting. Train it with Mine jobs': 'A Mineração extrai minério para a Forja e essência para o Entalhe Rúnico. Treine minerando',
   'Woodcutting fells trees, and the logs go to Woodcrafting. Train it with Chop jobs': 'O Corte de Lenha derruba árvores, e as toras vão para a Marcenaria. Treine cortando árvores',

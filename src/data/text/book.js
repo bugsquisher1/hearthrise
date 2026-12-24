@@ -225,7 +225,7 @@ export const BOOK_TEXT = Object.freeze({
   trains_magic: 'Normal mana cost of spells cast',
   feeds_magic: 'Spell accuracy, damage and healing',
   trains_defense: 'Hits taken in armor, counted double for a shield block',
-  feeds_defense: 'Hit avoidance and damage reduction',
+  feeds_defense: 'Evasion and damage reduction',
 
   /* FORMULAS */
   formula_rating: 'Rating',

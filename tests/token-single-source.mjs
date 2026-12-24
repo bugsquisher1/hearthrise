@@ -97,6 +97,8 @@ const COMPONENT_SCOPED = {
   '--hi-core': 'the Hunting HUD\'s action bar: the medallion\'s room between the groups; local to .hi-bar',
   '--hi-in': 'the Hunting HUD\'s action bar: the drawn frame\'s own edge, which the rows stand inside; local to .hi-bar',
   '--hi-up': 'the Hunting HUD\'s action bar: how far its content rises into the frame\'s top edge; local to .hi-bar',
+  '--fx-rim': 'the Hunting HUD\'s status effects: one cell\'s edge, gold at work, red for a bad effect, plain while it waits, side by side at once; local to .hi-fx-c',
+  '--fx-bar': 'the Hunting HUD\'s status effects: one cell\'s draining bar and its flare, gold or red by that cell\'s effect; local to .hi-fx-c',
   '--rr-line': 'the Hunt Report: one line of a hero\'s name under the canvas; local to .rr-row, tighter on a short screen',
   '--rr-figs': 'the Hunt Report: how tall the heroes\' pictures stand in their row; local to .rr-row, taller for one hero alone',
   '--rr-floor': 'the Hunt Report: the room the facts under the heroes keep, so the window never grows for a name on two lines; local to .rr-row',

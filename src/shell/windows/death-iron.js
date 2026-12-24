@@ -26,7 +26,7 @@ import { leadPlays } from '../go-ask.js';
 import { RISKS } from '../../data/danger.js';
 import { wayBackOf, rejoinAndSay, diedWords } from '../fallen.js';
 import { rejoinIronAsk, whereNow } from '../widgets/iron-fallen.js';
-import { asksFirst, askStands, dropAsk, holdAsks } from '../armed-ask.js';
+import { asksFirst, askStands, askUpOf, dropAsk, holdAsks } from '../armed-ask.js';
 import { blessAll } from '../bless-all.js';
 import { runIntent } from '../intent-words.js';
 import { monsterName } from '../widgets/bits.js';
@@ -129,7 +129,7 @@ export function patchDeathCard(body, ctx) {
   paintRows(q('.dc-party .dc-rows'), ctx.doc, party.list);
   text(q('.dc-note'), party.note);
   /* ── the presses ── */
-  const go = q('[data-hs-act="death-way"]'), on = way ? t(askStands(sc, 'back') ? 'early.dc_anyway' : 'early.dc_rejoin') : deathWayWords(cs, d) ? t('early.dc_ground') : '';
+  const go = q('[data-hs-act="death-way"]'), on = way ? t(askUpOf(sc, 'back:') ? 'early.dc_anyway' : 'early.dc_rejoin') : deathWayWords(cs, d) ? t('early.dc_ground') : '';
   text(go, on); prop(go, 'hidden', !on); prop(go, 'disabled', sc.pending);
   const bless = q('[data-hs-act="death-bless"]'), cost = blessCost(cs), purse = goldOf(cs), short = cost > 0 && purse !== null && purse < cost ? cost - purse : 0;
   const why = short ? t('early.cb_short', { gold: whole(short) }) : '';
@@ -161,7 +161,7 @@ export function actDeathCard(ctx, body, action, ev) {
   const way = d && d.fresh ? wayOf(ctx, cs) : null;
   if (!way) { dropAsk(sc); ctx.wm.close('death'); ctx.show('hunts'); return true; }
   const ask = rejoinIronAsk(ctx.account, cs, way);
-  if (asksFirst(sc, ask && { key: 'back', words: ask.words })) { again(); return true; }
+  if (asksFirst(sc, ask && { key: 'back:' + ask.key, words: ask.words })) { again(); return true; }
   runIntent(sc, again, () => rejoinAndSay(ctx, cs), t('death.going_back', { name }), () => '', cs).then((r) => { if (r.ok) ctx.wm.close('death'); });
   return true;
 }

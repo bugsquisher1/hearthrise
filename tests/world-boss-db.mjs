@@ -8,13 +8,14 @@
 //   node tests/world-boss-db.mjs            the guard
 //   node tests/world-boss-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1562-world-boss.sql supabase/migrations/1796-world-boss-hunt-points.sql supabase/migrations/1801-world-boss-after.sql src/data/world-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
+// mutant-anchors: supabase/migrations/1562-world-boss.sql supabase/migrations/1796-world-boss-hunt-points.sql supabase/migrations/1801-world-boss-after.sql src/data/world-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs supabase/migrations/1912-party-told-before-bold.sql
 //
 //   WB-DATA   the server's rule, marks, cloaks and points of a fall are the data's, number for number
 //   WB-OFF    the switch off: no section, both verbs refuse world_boss_closed, his room is refused at every other door too, and nothing is written; on
 //             January 1 with it off the town's event list and the announcer say nothing of him
 //   WB-DOOR   the ordinary door and a party's Start refuse his room by name; under Level 13, a member under it, a member's own press and a party out hunting
 //             are each refused, nobody in
+//   WB-TOLD   another player's hero in the party is told of his room, by name and ten seconds ahead, before the leader's press takes it in
 //   WB-TEST   the switch on one named account while his calendar window is open: a test event, its points counted, no mark, claim, fire mark or System line,
 //             and nobody else sees him
 //   WB-POOL   two accounts, each its own four on the real engine: one hunts with the browser closed (the tick), one watches (the edge's settle). Each earns its
@@ -43,14 +44,15 @@ import { huntOf } from '../src/session/hunt-sections.js';
 import { endedSessionOf } from '../src/hunt-view/summary-model.js';
 import { afterDoneWords } from '../src/shell/hunt-after.js';
 import { jobRecipes } from '../src/core/trades.js';
+import { pressTold } from './_told-party.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const ROOM = WORLD_BOSS.hunt;
 const FROM = 'mosslight_glade';
 const SPAN = 90000;                                    // one closed settle's window
-const [A, B, C] = ['0a', '0b', '0c'].map((n) => '00000000-0000-4000-8000-0000001562' + n);
-const NAMES = { [A]: 'Aldor', [B]: 'Brena', [C]: 'Corin' };
+const [A, B, C, D] = ['0a', '0b', '0c', '0d'].map((n) => '00000000-0000-4000-8000-0000001562' + n);
+const NAMES = { [A]: 'Aldor', [B]: 'Brena', [C]: 'Corin', [D]: 'Delwyn' };
 /* a four in Level 40 steel: tank, melee, ranger, healer */
 const PLATE = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword' });
 const CLOTH = Object.freeze({ helmet: 'scholar_helmet', body: 'scholar_body', pants: 'scholar_pants', boots: 'scholar_boots', weapon: 'willow_staff' });
@@ -215,6 +217,20 @@ async function doorArm(boot) {
   if (v.ok !== true || v.replayed !== true || await num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and hunt_id = $2', [A, ROOM]) !== 4) bad.push('WB-DOOR the same key again answered ' + short(v));
   v = await enter(db, A);
   if (v.error !== 'party_hunting') bad.push('WB-DOOR a second press in his room answered ' + short(v));
+  /* WB-TOLD (1912-party-told-before-bold.sql): another player's hero is told of his room before the leader's press takes it there; nobody is in until then */
+  await hero0(db, M, D, { level: 20, inv: { cooked_shrimp: 50 }, gold: 1000 });
+  await db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0', [C, M.XP.charXpForLevel(20)]);
+  await as(db, D, 'select public.hr_character_name_set(0, $1, $2::uuid)', [NAMES[D], idem()]);
+  v = await as(db, C, 'select public.hr_hunt_party_invite(0, $1, $2::uuid)', [NAMES[D], idem()]);
+  if (v.ok !== true) throw new Error('harness: the invite answered ' + short(v));
+  v = await as(db, D, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [await one(db, 'select id from public.hunt_party_invites where to_user = $1', [D]), idem()]);
+  if (v.ok !== true) throw new Error('harness: the accept answered ' + short(v));
+  v = await as(db, C, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['bold', idem()]);
+  if (v.ok !== true) throw new Error('harness: the Risk answered ' + short(v));
+  const told = await pressTold(db, () => enter(db, C), async () => [await inRoom(db, C), await inRoom(db, D)]);
+  if (told.wrong) bad.push('WB-TOLD ' + told.wrong);
+  if (told.made.ok !== true || await inRoom(db, C) !== 1 || await inRoom(db, D) !== 1) bad.push('WB-TOLD the press after the wait answered ' + short(told.made) + ' with ' + await inRoom(db, C) + ' and ' + await inRoom(db, D) + ' in');
+
   /* the switch closes: the tick sends the four home, as a Leave does */
   await scope(db, 'off');
   await one(db, 'select public.hr_world_boss_tick()');
@@ -489,6 +505,8 @@ const MUTANTS = [
   { name: 'the switch is not asked', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: 'or not public.hr_feature_on(r.switch_id, p_user) then', repl: 'then', want: /WB-OFF/ },
   { name: 'a named account gets the real event', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: "and f.scope = 'everyone')", repl: "and f.scope <> 'off')", want: /WB-TEST/ },
   { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.world_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /WB-DOOR/ },
+  { name: 'his room opens before the party is told', arm: 'door', fn: F('hr_party_told_ms', 'uuid,integer,uuid,integer,text,text'), find: 'select case when min(n.at) is null then null', repl: 'select case when true then 0', want: /WB-TOLD the party was not told first/ },
+  { name: 'his door takes back what it told', arm: 'door', fn: F('hr_world_boss_enter', 'integer,uuid'), find: "    if v_r->>'error' = 'party_told' then return v_r; end if;\n", repl: '', want: /WB-TOLD it left/ },
   { name: 'only the leader\'s Level is read', arm: 'door', fn: F('hr_world_boss_enter', 'integer,uuid'), find: 'where m.party_id = v_party and l.lv < r.min_level', repl: 'where false', want: /WB-DOOR a member under/ },
   { name: 'a fall pays by a flat rate', arm: 'door', fn: F('hr_world_boss_points', 'integer,integer'), find: 'least(d.gap_max, p_step - public.hr_world_boss_called(p_level))', repl: '0', want: /WB-DATA a fall/ },
   { name: 'a closed switch leaves heroes in his room', arm: 'door', fn: F('hr_world_boss_tick', ''), find: 'perform public.hr_hunt_leave_pending(s.user_id, s.slot);', repl: 'null;', want: /WB-OFF a four stayed/ },

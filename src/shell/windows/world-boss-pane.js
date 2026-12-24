@@ -145,7 +145,7 @@ function paidWords(r) {
 export function actWorldBoss(ctx, action, repaint, run) {
   if (action !== 'boss-enter' && action !== 'boss-claim') return false;
   const cs = ctx.character;
-  if (action === 'boss-enter') run(() => enterWorldBoss(ctx.account, cs), t('boss.entering'), () => '', true);
+  if (action === 'boss-enter') run((told) => enterWorldBoss(ctx.account, cs, told), t('boss.entering'), () => '', true);
   else run(() => claimWorldBoss(ctx.account, cs), t('boss.claiming'), paidWords, false);
   repaint();
   return true;

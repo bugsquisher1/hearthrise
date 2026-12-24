@@ -1063,7 +1063,7 @@ const MUTANTS = [
      (each alone is proved in confirm-press CP-AWAY), so this real-page mutant takes both down */
   ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];\n  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away')", '  const all = ctx.alerts ? ctx.alerts.list()'],
   ['the summary stays under the away card (HR-12)', 'src/shell/windows/away.js', "if (at === 'away' && ctx.wm.isOpen('hunt-summary') && top && list.some(", 'if (false && list.some('],
-  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session); }', 'try { r = { ok: true }; }'],
+  ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId)); }', 'try { r = { ok: true }; }'],
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    else if (open && !up) { dismissAll(ctx, at !== \'away\'); at = \'away\'; }\n', '    else if (open && !up) { at = \'away\'; }\n'],
   ['the card\'s one press is gone on a phone (HR-13)', 'src/styles/summary.css', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }', '  .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; display: none; }'],

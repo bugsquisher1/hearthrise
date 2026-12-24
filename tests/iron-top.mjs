@@ -35,6 +35,8 @@
 //   IT-25 in a hunt the Party's cards open with DPS, HPS and Stamina (owner 2026-12-23), four of them, a friend's too, whole over the action bar with a tip under them and the loot list full; on a page
 //         under 800 px high they are the short ones, which leave the tips and Chat their room; a pick of either holds; Remove stands behind Party Settings
 //   IT-22 a party on a laptop page 641 px high is drawn one step out, + and − step from there at once, 768 px keeps x2, and a tip that waits unseen moves no World (H169)
+//   IT-30 a party whose tanks each have a line under their bars stands whole at 1366x641 and 1280x593, its cards closer together, and as it was with the room
+//         for it (awkward moments B21: the fourth card was off the panel)
 //   IT-26 Party Settings in the head of the cards, whole and short alike, in a hunt: its panel stands beside the cards, clear of the hunt's plate and on the screen, the choices
 //         first, Leave Party and Disband Party under a line of their own; Escape, a press outside and the press itself shut it (owner 2026-12-23)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
@@ -864,6 +866,34 @@ async function slimAt({ page }, where, fails, shot) {
   if (JSON.stringify(back) !== JSON.stringify(wide)) fails.push('IT-23 ' + where + ' the menu and the bar do not come back at 1280: ' + JSON.stringify([wide, back]));
 }
 
+/* IT-30: `n` tanks' lines, as the engine writes them (party-hold.js turnWords), drawn by a style so they stand still */
+const LINES = (n) => '.hp-m:nth-child(-n+' + n + ') .hp-turn { display: block !important; } .hp-m:nth-child(-n+' + n + ') .hp-turn::before { content: "Holds next lap"; }';
+async function wholeRule({ fails, open, shot }) {
+  for (const [width, height, n, close] of [[1366, 641, 2, true], [1366, 641, 4, true], [1280, 593, 2, true], [1920, 1080, 4, false]]) {
+    const at = width + 'x' + height + ' with ' + n + ' lines', o = await open({ viewport: { width, height }, before: iron, shippedFonts: true, mutateEnv: FOUR });
+    if (!o.up || !(await wait(o.page, () => document.querySelectorAll('.hp-party .hp-m').length === 4, null, 8000))) { fails.push('IT-30 CONTROL: no party of four at ' + at); await o.ctx.close(); continue; }
+    await o.page.evaluate(() => document.fonts.ready);
+    const style = await o.page.addStyleTag({ content: LINES(n) });
+    await o.page.waitForTimeout(700);
+    await shot(o.page, 'party-whole-' + width + '-' + n);
+    const read = () => o.page.evaluate(() => {
+      const el = document.querySelector('.hp-party'), body = el.querySelector('.hh-panel-body'), b = body.getBoundingClientRect(), bars = Math.min(...[...document.querySelectorAll('.hi-bar')].map((e) => e.getBoundingClientRect().top));
+      return { out: [...el.querySelectorAll('.hp-m')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 40 || r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5 || r.bottom > innerHeight; }).length, scroll: body.scrollHeight - body.clientHeight, close: el.classList.contains('is-snug'), lines: [...el.querySelectorAll('.hp-turn')].filter((e) => e.offsetHeight > 10).length, bars };
+    });
+    const r = await read();
+    if (r.lines !== n) fails.push('IT-30 CONTROL: ' + at + ' draws ' + r.lines);
+    if (r.out || r.scroll > 1 || r.close !== close) fails.push('IT-30 the party\'s cards at ' + at + ' read ' + JSON.stringify(r));
+    if (close && n === 2 && width === 1366) {
+      await style.evaluate((e) => e.remove());
+      await o.page.waitForTimeout(700);
+      const back = await read();
+      if (back.close || back.out) fails.push('IT-30 with the lines gone the cards stay close: ' + JSON.stringify(back));
+    }
+    if (o.errors.length) fails.push('IT-30 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+}
+
 /* IT-29 A HUNT UNDER 1280 px WITH ITS WHOLE PLATE AND NEWS: Depth, Risk, the time, Report and Leave Hunt (All 4) are 504 px wide, and the cards stand beside
    it only short (at 1100x800 two of four were in view); the menu is a row over the bar, and a notice lay under it with its press (town review T166, T167) */
 const PLAYED = (e) => { LOOTED(e); NEWS(e); e.danger = { risk: 'steady', held: {}, playing: { hunt: e.hunt.hunt_id, from: 'steady', risk: 'steady', start: 0, step: 3 } }; };
@@ -920,6 +950,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-22')) await turnRule(k);
     if (k.runs('IT-23')) await smallRule(k);
     if (k.runs('IT-29')) await plateNewsRule(k);
+    if (k.runs('IT-30')) await wholeRule(k);
   });
 }
 
@@ -1159,6 +1190,8 @@ const MUTANTS = [
   ['IT-12 a climb takes a hero back in', 'src/shell/widgets/iron-fallen.js', '!way || !takesBack(way.hunt)', '!way'],
   ['IT-12 Rejoin Party goes nowhere', 'src/shell/widgets/hunt-topbar.js', "if (action === 'way-back')", "if (action === 'no-way')"],
   ['IT-15 the HUD\'s words select under a drag', 'src/styles/iron-hud.css', '.app.is-game { -webkit-user-select: none; user-select: none; }', '.app.is-game { }'],
+  ['IT-30 no card moves closer', 'src/shell/hud-room.js', 'if (!phone && uiIron(el.ownerDocument)) fitCards(el, body, avail);', ''],
+  ['IT-30 the cards stay close for good', 'src/shell/hud-room.js', 'void (at(0) || at(1) || at(2));', 'void (at(1) || at(2));'],
   ['IT-15 the Analyzer stays under Tasks and the gold', 'src/shell/widget-move.js', 'if (onCorner(el)) hud.putBack(id); else ', ''],
   ['IT-15 Hunts is named over the Inventory\'s icon', 'src/styles/iron-hud.css', '{ --dock-up: 56px; }', '{ --dock-up: 0px; }'],
   ['IT-16 R never shuts Services', 'src/shell/shell.js', 'onTab: (id, tab) => uiIron(doc) && tabShown(layer, id, tab), ', ''],

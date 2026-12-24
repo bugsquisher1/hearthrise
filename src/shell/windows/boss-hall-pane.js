@@ -228,9 +228,9 @@ export function actHall(ctx, action, repaint, run, el) {
   if (!sc.warned || sc.pending) return true;   // only while the question is up
   /* a key of this hero's own, or one the server says the open would take from another seat of its party */
   if (!hall || (keysOf(cs, hall) < 1 && !seatKeyOf(hallStateOf(cs, hall.id), partyMembershipOf(cs)))) return true;
-  sc.warned = false;
-  run(() => openHall(ctx.account, cs, hall.id), hallWords(BOSS_HALL_WORDS.opening, hall),
+  sc.warned = false; sc.out = true;   // what it told stands while the Start waits for the friends told (room-risk.js)
+  run((told) => openHall(ctx.account, cs, hall.id, told), hallWords(BOSS_HALL_WORDS.opening, hall),
     (r) => hallWords(r && r.alone === false ? BOSS_HALL_WORDS.opened.party : BOSS_HALL_WORDS.opened.alone, hall))
-    .then(() => repaint());
+    .then(() => { sc.out = false; repaint(); });
   return true;
 }

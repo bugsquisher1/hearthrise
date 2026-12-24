@@ -46,7 +46,7 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
 import { runIntent, refusalWords } from '../intent-words.js';
-import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
+import { ASK_STANDS_MS, asksFirst, askStands, askUpOf, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { ironHud, drawnHud } from './iron-door.js';
 import { short, whole } from '../../render/format.js';
@@ -319,7 +319,7 @@ export function heroIsAlone(cs, account = null) {
 function patchFallen(el, list, sc, ctx) {
   const ul = el.querySelector('.hp-fallen'), doc = ctx.doc;
   if (ul.classList.contains('is-cards')) {
-    drawnHud().patchFallenCards(ul, list, { ctx, pending: sc.pending, asked: (x) => askStands(sc, BACK_ASK + x.slot), said: (x) => (sc.fellAt === x.slot ? sc.msg : '') });
+    drawnHud().patchFallenCards(ul, list, { ctx, pending: sc.pending, asked: (x) => askUpOf(sc, BACK_ASK + x.slot + ':'), said: (x) => (sc.fellAt === x.slot ? sc.msg : '') });
     return;
   }
   prop(ul, 'hidden', !list.length);
@@ -336,7 +336,7 @@ function patchFallen(el, list, sc, ctx) {
       const b = li.querySelector('button');
       attr(b, 'data-slot', String(x.slot));
       prop(b, 'disabled', sc.pending || !x.back);
-      text(b, t(askStands(sc, BACK_ASK + x.slot) ? 'controls.enter_anyway' : 'death.rejoin'));
+      text(b, t(askUpOf(sc, BACK_ASK + x.slot + ':') ? 'controls.enter_anyway' : 'death.rejoin'));
       const said = li.querySelector('.hp-fell-msg'), words = sc.fellAt === x.slot ? sc.msg : '', fresh = words && said.textContent !== words;
       text(said, words);
       if (fresh) said.scrollIntoView({ block: 'nearest' });
@@ -350,7 +350,7 @@ function backAct(ctx, sc, repaint, btn) {
   if (!x || sc.pending) return;
   sc.fellAt = x.slot;   // its words stand under the press: the foot scrolls out of sight
   const ask = (btn.closest('.is-cards') ? drawnHud().rejoinIronAsk : rejoinAsk)(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
-  if (asksFirst(sc, ask && { key: BACK_ASK + x.slot, words: ask.words })) { repaint(); return; }
+  if (asksFirst(sc, ask && { key: BACK_ASK + x.slot + ':' + ask.key, words: ask.words })) { repaint(); return; }
   runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);
 }
 

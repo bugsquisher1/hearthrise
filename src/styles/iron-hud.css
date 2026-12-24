@@ -303,6 +303,11 @@
 :root[data-ui="iron"] .hp-party .hh-panel-body { padding: 0; font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hp-members { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .hp-m.is-card { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; padding: 2px 8px 4px 4px; background-color: transparent; }
+/* a room too short for every card (hud-room.js fitCards): closer together, then a low mana bar */
+:root[data-ui="iron"] .is-snug .hp-members { gap: 2px; }
+:root[data-ui="iron"] .is-snug .hp-m.is-card { padding-block: 1px 2px; }
+:root[data-ui="iron"] .is-low .hp-m .hp-main { gap: 1px; }
+:root[data-ui="iron"] .is-low .hp-m .hh-gauge.is-mana { height: 4px; padding-block: 1px; }
 :root[data-ui="iron"] .hp-m.is-own { cursor: pointer; }
 :root[data-ui="iron"] .hp-m.is-own:hover { filter: brightness(1.15); }
 :root[data-ui="iron"] .hp-m.is-self { border-image-source: url('../../assets/ui/iron/kit/panel-sel.png'); }

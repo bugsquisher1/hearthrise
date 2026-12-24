@@ -7,7 +7,10 @@
 //   presetSaveAsk(slot, preset, name)  hr_hunt_preset_save: the current action set and gear as a hunt preset (the server snapshots its own state)
 //   presetApplyAsk(slot, preset)     hr_hunt_preset_apply: a saved preset back on, its gear from the bag and its action set
 //
-// Each answers { verb, send(server) } for CharacterSession's one tracked ask (lockItem, setLootRule, savePreset, applyPreset: this._ask),
+//   shownRisk(risk)                  hr_hunt_enter's and hr_hunt_restart's p_risk (1912-party-told-before-bold.sql): the Risk the page showed for a friend's running hunt
+//                                    (src/shell/go-ask.js friendRisk), refused by the server when it plays another now; nothing for any other hunt
+//
+// Each of the first four answers { verb, send(server) } for CharacterSession's one tracked ask (lockItem, setLootRule, savePreset, applyPreset: this._ask),
 // or null for a malformed word, which is refused there as `bad_intent` and never sent. Each names the hero's slot and its own words only.
 // Pure but for the idempotency key.
 // ════════════════════════════════════════════════════════════════════════
@@ -17,6 +20,8 @@ import { newIdem } from './catch-up.js';
 export const ITEM = /^[a-z0-9_]{1,64}$/;
 const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore', 'open_gear', 'open_parts', 'open_coin']);
 const presetOk = (preset) => Number.isInteger(preset) && preset >= 0 && preset <= 7;
+
+export const shownRisk = (risk) => (typeof risk === 'string' && risk ? { p_risk: risk } : null);
 
 export function lockAsk(slot, item, locked) {
   if (!ITEM.test(String(item))) return null;

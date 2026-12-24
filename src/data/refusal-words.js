@@ -785,6 +785,9 @@ export const REFUSAL_WORDS = Object.freeze({
   party_leader: 'The party leader must start the hunt',
   /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
   bold_own: 'Each player must join a Bold hunt themselves',
+  /* 1912-party-told-before-bold.sql: a friend's running hunt plays another Risk than the page showed; a Start on Bold that is still telling the party. */
+  risk_changed: 'The Risk changed. Check it again.',
+  party_told: 'Party notified. Press again to enter.',
   nothing_to_carry_on: 'Every hero is busy. There is no hunt to continue.',
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */

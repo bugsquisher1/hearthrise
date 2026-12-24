@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1684-invites-closed.sql supabase/migrations/1388-own-party-stays.sql supabase/migrations/1205-full-bag-stays-home.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1322-account-privacy.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1684-invites-closed.sql supabase/migrations/1388-own-party-stays.sql supabase/migrations/1205-full-bag-stays-home.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1322-account-privacy.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql supabase/migrations/1912-party-told-before-bold.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -77,6 +77,10 @@
 //   PF-OWN-PARTY (1116-party-nudge-own.sql, QA pass 11) a party verb reaches every own seat's open clients, the caller's other devices
 //               included: an own invite, the party's rule, a Start, a disband; a replayed key, a refusal and every read a nudged page
 //               makes send none (no loop); never a hero open in no client, never with frames off
+//   PF-TOLD     (1912-party-told-before-bold.sql) a Start on Bold tells each friend first and opens nothing: the friend reads the ground and the
+//               Risk, the leader's page counts ten seconds down and presses again by itself; Steady, a friend whose game is closed and one who leaves meanwhile hold
+//               nobody; a pick already told is not waited on twice
+//   PF-SHOWN    (1912) a join names the Risk its page showed; the running hunt on another refuses it risk_changed with the Risk as it is, nobody in
 //   PF-PICK     (1115-far-pick-taken-back.sql, 12-targets 12) a far pick's notice goes with the pick: a ground the member is not under and a
 //               dropped pick (p_hunt null) take it back and nudge that seat once; a replayed drop takes nothing newer; only the leader's
 //               own ground_warn goes; it is listed while its leader leads the hero's party, two minutes at most
@@ -108,6 +112,7 @@ import { isMain } from './_is-main.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
+import { pressTold } from './_told-party.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 /* The real client modules PF-MENU drives (the town walker reader, the menu, its providers). */
@@ -142,7 +147,6 @@ const TRUTH = '2027-02-18-party-truth.sql';
    and 1025-own-heroes-apart.sql splices its leave_together line in place: those mutants plant in the chain end's live body (`fn`). */
 /* 2027-02-20-party-leader-starts.sql restated hr_hunt_enter (only the leader starts); 1106-party-pending-start.sql restates it and
    hr_hunt_party_start last (a pending seat joins at the next Start): their mutants plant there. */
-const PENDING = '1106-party-pending-start.sql';
 /* 1183-boot-one-read.sql restates hr_hunt_party_start last (1127's away-seat rule, verbatim, and the caller's envelopes): its mutants plant there. */
 const AWAY = '1183-boot-one-read.sql';
 /* hr_hunt_enter_for: 1127-storage-first.sql writes it last whole and 1176-hunt-restock-storage.sql SPLICES it (the top-up after the draw): PF-RESTART's
@@ -222,6 +226,23 @@ async function world(db) {
   if (!n || n.ok !== true) throw new Error('HARNESS: naming C/1 refused: ' + JSON.stringify(n));
   await db.query('delete from public.hr_rate_counters');
   return { hunt, other };
+}
+
+/* A page loads a named hero only (hr_load `needs_name`): the first heroes take their account's own name. */
+const named = (db, uids) => db.query("insert into public.character_names (user_id, slot, name, canonical) select id, 0, display_name, lower(display_name) from public.profiles where id = any($1::uuid[])", [uids]);
+
+/* The real page's heroes of `uid` over the chain, each loaded; every verb they send is noted in `sent`. */
+async function pages(db, uid, slots, sent = []) {
+  const C = await client('src/session/character-session.js');
+  const rpc = async (name, args) => {
+    sent.push(name); await db.query('delete from public.hr_rate_counters');
+    const keys = Object.keys(args || {}), vals = keys.map((k) => (args[k] && typeof args[k] === 'object' ? JSON.stringify(args[k]) : args[k]));
+    return { ok: true, status: 200, closed: false, body: await as(db, uid, 'select public.' + name + '(' + keys.map((k, n) => k + ' => $' + (n + 1)).join(', ') + ')', vals) };
+  };
+  const server = { rpc, accrue: async () => ({ ok: false, status: 0, closed: false, error: 'network' }) };
+  const cs = slots.map((slot) => new C.CharacterSession({ slot, uid, server, setTimer: () => 0, clearTimer: () => {}, viewed: slot === slots[0] }));
+  for (const c of cs) await c.load();
+  return { cs, server };
 }
 
 /* A and its own second character, then B by invite + accept: a party of three, A leading. */
@@ -1218,7 +1239,7 @@ const ARMS = {
     await db.query('delete from public.hr_rate_counters');
     await risk(A, 'bold');
     await want('a leader back on bold', on, 'bold', 'Bold');
-    const st = await start(db, A, on);
+    const st = await pressTold(db, () => start(db, A, on));
     const froze = await one(db, 'select risk from public.hunt_instances where id = $1', [await partyOf(db, A)]);
     if (err(st) !== 'ok' || froze !== 'bold') p.push('warned on Bold, the Start answered ' + JSON.stringify(st).slice(0, 160) + ' and froze ' + froze);
     /* no client role runs an internal, or writes the table */
@@ -1230,6 +1251,166 @@ const ARMS = {
         if (await one(db, 'select has_table_privilege($1, $2, $3)', [role, 'public.party_notices', right])) p.push(role + ' can ' + right + ' party_notices');
       }
     }
+    return p;
+  },
+
+  /* TOLD BEFORE THE HUNT (1912-party-told-before-bold.sql): the leader's Start on Bold went at once, and the friend beside it read of the Risk with its hero in the fight */
+  'PF-TOLD': async (db) => {
+    const p = [];
+    const { hunt, other } = await world(db);
+    await named(db, [B]);
+    const [GI, PS, PW] = [await client('src/session/party-intents.js'), await client('src/session/party-sections.js'), await client('src/data/party-words.js')];
+    const risk = (r) => as(db, A, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const party = async () => { p.push(...await threeOf(db)); return partyOf(db, A); };
+    const out = async () => (await db.query('select user_id, slot from public.hunt_sessions where ended_at is null')).rows.map((h) => 'ABC'[U.indexOf(h.user_id)] + h.slot).sort().join();
+    const read = async () => { const body = await one(db, 'select public.hr_state_of($1, 0)', [B]);
+      return PS.noticesOf({ read: (k) => body[k] }).filter((n) => n.kind === 'ground_warn').map((n) => PW.noticeWords(n, { name: 'Flow B', ground: PS.huntName(n.hunt), under: false })).join('|'); };
+    const later = (sec) => db.query("update public.party_notices set at = at - make_interval(secs => $1::int), read_at = read_at - make_interval(secs => $1::int) where kind = 'ground_warn'", [sec]);
+    const home = async () => {
+      await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.ended_at is null");
+      await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now()");
+      await db.query('delete from public.party_notices'); await db.query('delete from public.hr_rate_counters');
+    };
+    const line = 'Flow A picked ' + PS.huntName(hunt) + ' on Bold. Flow B can die there.';
+    /* B's open page: the nudge a line sends makes it load that hero, and that read is the receipt (party_notices.read_at) */
+    const loads = async (via = 'load') => { const r = await as(db, B, via === 'boot' ? "select public.hr_boot(array[0], 0, false)" : 'select public.hr_load(0)');
+      if (!r || r.ok === false || (via === 'boot' && !(r.heroes[0] && r.heroes[0].party_notices))) p.push('HARNESS: B\'s page read nothing: ' + JSON.stringify(r).slice(0, 160)); };
+    await party();
+
+    /* THE PRESS: nobody goes in, the friend reads the Risk, and the leader is told who and how long */
+    if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Bold was refused');
+    let v = await start(db, A, hunt);
+    if (err(v) !== 'party_told' || v.wait_ms !== 10000 || JSON.stringify((v.seats || []).map((s) => s.name)) !== '["Flow B"]' || await out()) p.push('a Start on Bold with a friend seated answered ' + JSON.stringify(v).slice(0, 200) + ', out ' + await out());
+    if (await read() !== line) p.push('the friend reads ' + JSON.stringify(await read()) + ', want ' + JSON.stringify(line));
+    await later(4);
+    v = await start(db, A, hunt);
+    if (err(v) !== 'party_told' || v.wait_ms !== 6000 || (await read()).includes('|')) p.push('pressed again after four seconds: ' + JSON.stringify(v).slice(0, 120) + ', the friend reads ' + await read());
+    /* the ten seconds are the friend's own, from its page's read: read a moment before the leader's next press, it gets them whole (safety read 2026-12-23) */
+    await later(5); await loads();
+    v = await start(db, A, hunt);
+    if (err(v) !== 'party_told' || v.wait_ms !== 10000 || await out()) p.push('read a second before its line\'s ten were up: ' + JSON.stringify(v).slice(0, 120) + ', out ' + await out());
+    await later(10);
+    v = await start(db, A, hunt);
+    if (err(v) !== 'ok' || await out() !== 'A0,A1,B0') p.push('ten seconds after it was read: ' + JSON.stringify(v).slice(0, 160) + ', out ' + await out());
+
+    /* A LINE NOBODY READ (safety read 2026-12-23): the friend shut the page a moment ago, or has another hero open, and is not `away` for another minute. The seat stays in
+       town and the leader goes; a page that loads the hero in time, by its nudge or a reload, goes in */
+    for (const [how, reads, want] of [['no page read it', null, 'A0,A1'], ['another hero is open', () => db.query('select public.hr_party_told_read($1, array[1])', [B]), 'A0,A1'], ['the page reloaded', () => loads('boot'), 'A0,A1,B0'],
+      ['eight newer lines stand over it', async () => { await db.query("insert into public.party_notices (user_id, slot, kind, actor_user, actor_slot, at) select $1, 0, 'left', $2, 0, now() from generate_series(1, 8)", [B, C]); await loads(); }, 'A0,A1']]) {
+      await home(); await start(db, A, hunt); await later(3); if (reads) await reads(); await later(10);
+      v = await start(db, A, hunt);
+      const left = ((v && v.left) || []).map((s) => s.name + ' ' + s.error).join();
+      if (err(v) !== 'ok' || await out() !== want || left !== (want.includes('B0') ? '' : 'Flow B away')) p.push('told ten seconds ago, ' + how + ': ' + JSON.stringify(v).slice(0, 120) + ', left ' + left + ', out ' + await out());
+    }
+    /* ONE PICK STANDS: a page is sent the newest lines only, so a leader's Start on a second ground takes back what the first told */
+    await home(); await start(db, A, hunt); await start(db, A, other);
+    if (await read() !== line.replace(PS.huntName(hunt), PS.huntName(other))) p.push('two grounds told one after the other: the friend reads ' + await read());
+
+    /* ANOTHER GROUND OR A LINE THAT IS GONE is told again; a pick already told is not waited on twice (the leader's own question, hr_hunt_party_warn) */
+    await home();
+    if (err(await as(db, A, 'select public.hr_hunt_party_warn(0, $1, $2::uuid)', [hunt, idem()])) !== 'ok' || await read() !== line) p.push('the pick on Bold told a friend in range ' + JSON.stringify(await read()));
+    await loads(); await later(10);
+    if (err(v = await start(db, A, hunt)) !== 'ok') p.push('told with the pick ten seconds ago, the Start still waits: ' + JSON.stringify(v).slice(0, 120));
+    await home();
+    await start(db, A, hunt); await later(121);
+    if (err(v = await start(db, A, hunt)) !== 'party_told' || v.wait_ms !== 10000) p.push('a line two minutes old still counts: ' + JSON.stringify(v).slice(0, 120));
+
+    /* NOBODY TO TELL, NOTHING TO WAIT FOR: a hunt nobody dies in; a friend whose game is closed, left in town as before */
+    await home(); await risk('steady');
+    if (err(v = await start(db, A, hunt)) !== 'ok' || await out() !== 'A0,A1,B0' || await read()) p.push('a Start on Steady: ' + JSON.stringify(v).slice(0, 120) + ', out ' + await out() + ', the friend reads ' + await read());
+    await home(); await risk('bold'); await seen(db, B, '3 hours'); await joined(db, B, '3 hours');
+    if (err(v = await start(db, A, hunt)) !== 'ok' || await out() !== 'A0,A1') p.push('a friend whose game is closed holds the Start: ' + JSON.stringify(v).slice(0, 160) + ', out ' + await out());
+
+    /* THE PAGE: one press, a countdown, and it goes by itself; a friend that leaves meanwhile holds nobody */
+    await home(); await seen(db, B, '0 seconds');
+    const page = async (between) => {
+      const sent = [], shown = [];
+      const { cs, server } = await pages(db, A, [0, 1], sent);
+      const r = await GI.startPartyHunt({ server, character: (s) => cs[s] || null, characters: () => cs }, cs[0], hunt, (n) => shown.push(n), async (ms) => { await later(ms / 1000); if (between) await between(shown.length); });
+      return { r, sent: sent.filter((n) => n === 'hr_hunt_party_start').length, shown: shown.filter((n) => n > 0).join() };
+    };
+    let pg = await page((n) => (n === 1 ? loads() : null));
+    if (!pg.r.ok || pg.sent !== 3 || pg.shown !== '10,9,8,7,6,5,4,3,2,1,1' || await out() !== 'A0,A1,B0') p.push('one press of the page: ' + JSON.stringify([pg.r.error || pg.r.ok, pg.sent, pg.shown]) + ', out ' + await out());
+    await home();
+    pg = await page(async (n) => { if (n === 3) await leave(db, B); });
+    if (!pg.r.ok || await out() !== 'A0,A1') p.push('a friend who left while told: ' + JSON.stringify([pg.r.error || pg.r.ok, pg.sent]) + ', out ' + await out());
+    return p;
+  },
+
+  /* THE RISK SHOWN IS THE RISK PLAYED (1912): Join Hunt named one Risk, and the hero walked into whatever the hunt was on by then */
+  'PF-SHOWN': async (db) => {
+    const p = [];
+    const { hunt } = await world(db);
+    await named(db, [C]);
+    p.push(...await threeOf(db));
+    const risk = (r) => as(db, A, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const join = (shown) => as(db, B, "select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid, $3)", [hunt, idem(), shown]);
+    const inHunt = async () => Number(await one(db, 'select count(*) from public.hunt_sessions where user_id = $1 and ended_at is null', [B]));
+    const home = async (who) => { await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.ended_at is null and h.user_id = any($1::uuid[])", [who]);
+      await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now() where user_id = any($1::uuid[])", [who]); await db.query('delete from public.hr_rate_counters'); };
+    for (const [on, wrong, above] of [['bold', ['steady', 'careful', 'none'], []], ['steady', ['careful', 'none'], ['bold']]]) {
+      await home([A, B]);
+      if (err(await risk(on)) !== 'ok') p.push('HARNESS: ' + on + ' was refused');
+      const st = await pressTold(db, () => start(db, A, hunt));
+      if (err(st) !== 'ok') p.push('HARNESS: the Start on ' + on + ' answered ' + JSON.stringify(st).slice(0, 120));
+      await home([B]);
+      for (const shown of wrong) {
+        const v = await join(shown);
+        if (err(v) !== 'risk_changed' || v.risk !== on || await inHunt()) p.push('shown ' + shown + ', into a hunt on ' + on + ': ' + JSON.stringify(v).slice(0, 160) + ', in ' + await inHunt());
+      }
+      let v = await join(on);
+      if (err(v) !== 'ok' || await inHunt() !== 1) p.push('shown ' + on + ' as it is: ' + JSON.stringify(v).slice(0, 160));
+      await home([B]);
+      /* a hunt that fell to a lower Risk since is one the player agreed to: the press goes */
+      for (const shown of above) { if (err(v = await join(shown)) !== 'ok' || await inHunt() !== 1) p.push('shown ' + shown + ', into a hunt now on ' + on + ': ' + JSON.stringify(v).slice(0, 160)); await home([B]); }
+      /* a press that names none: into a hunt nobody dies in, never into one on Bold */
+      v = await join(null);
+      if (on === 'bold' ? err(v) !== 'risk_changed' || await inHunt() : err(v) !== 'ok' || await inHunt() !== 1) p.push('a page that names no Risk, into ' + on + ': ' + JSON.stringify(v).slice(0, 160) + ', in ' + await inHunt());
+      /* THE PAGE'S OWN PRESSES (Join Hunt, Rejoin Party, and Hunt Again on a member's end card) say the Risk they are given */
+      await home([B]);
+      const { cs: [me] } = await pages(db, B, [0]);
+      for (const [what, go] of [['Join Hunt', (r) => me.enterHunt(hunt, [], 0, r)], ['Hunt Again', (r) => me.huntAgain({ hunt, bag: [], preset: 0, hours: null, risk: r })]]) {
+        const no = await go(wrong[0]), stood = await inHunt(), yes = await go(on);
+        if (no.ok || no.error !== 'risk_changed' || stood || !yes.ok || await inHunt() !== 1) p.push('the page\'s ' + what + ' into ' + on + ': ' + JSON.stringify([no.error || no.ok, stood, yes.error || yes.ok, await inHunt()]));
+        await home([B]); await me.load();
+      }
+    }
+    /* A HERO PLANNED BESIDE ITS OWN (1106): C's first hero sits in A's party and hunts, its second waits in town for it, and that one's own Enter or Hunt Again takes its seat
+       in the friend's hunt. It is in no party until then, so the page named no Risk and nothing was asked (safety read 2026-12-23) */
+    await home([A, B, C]); await leave(db, B);
+    await invite(db, A, 'Flow C'); await accept(db, C);
+    await db.query('insert into public.hero_plans (user_id, slot, party_with) values ($1, 1, 0) on conflict (user_id, slot) do update set party_with = 0', [C]);
+    if (err(await risk('bold')) !== 'ok' || err(await pressTold(db, () => start(db, A, hunt))) !== 'ok') p.push('HARNESS: the Start on bold with C was refused');
+    const GA = await client('src/shell/go-ask.js'), second = async () => [await partyOf(db, C, 1), Number(await one(db, 'select count(*) from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [C]))];
+    const { cs: [c0, c1] } = await pages(db, C, [0, 1]), acct = { characters: () => [c0, c1], character: (s) => [c0, c1][s] };
+    const shown = GA.friendRisk(acct, c1, hunt), asks = (GA.goAskOf(c1, hunt, { bold: GA.boldJoin(acct, c1, hunt) }) || {}).words || '';
+    if (shown !== 'bold' || !/^This hunt is on Bold\. Heroes can die\./.test(asks) || GA.friendRisk(acct, c1, 'no_such_ground') !== null) p.push('the page of a hero planned into a hunt on Bold shows ' + JSON.stringify([shown, asks]));
+    const planned = async (what, go) => {
+      const no = await go(null), stood = await second(), yes = await go(shown), now = await second();
+      if (no.ok || no.error !== 'risk_changed' || stood[0] || stood[1] || !yes.ok || now[1] !== 1) p.push('a planned hero\'s ' + what + ' into a friend\'s hunt on Bold: ' + JSON.stringify([no.error || no.ok, stood, yes.error || yes.ok, now]));
+      const last = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 order by entered_at desc limit 1', [C]);
+      await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.slot = 1 and h.ended_at is null", [C]);
+      await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 1", [C]);
+      await leave(db, C, 1); await db.query('update public.hero_plans set party_with = 0 where user_id = $1 and slot = 1', [C]); await db.query('delete from public.hr_rate_counters'); await c1.load();
+      return last;
+    };
+    const last = await planned('Enter', (r) => c1.enterHunt(hunt, [], 0, r));
+    await planned('Start Again', (r) => c1.restartHunt(last, r));
+
+    /* A HERO JUST FELL: the world is saved as it dies, still on Bold, and the engine lowers the Risk one step later (danger.js pullEnds). The way back reads the Risk the
+       death leaves the hunt on, as the death's own card does (played 2026-12-23: "Risk Bold to Steady" beside "This hunt is on Bold") */
+    await home([A, B, C]); await leave(db, C); await invite(db, A, 'Flow B'); await accept(db, B);
+    if (err(await risk('bold')) !== 'ok' || err(await pressTold(db, () => start(db, A, hunt))) !== 'ok') p.push('HARNESS: the last Start on bold was refused');
+    const pid = await partyOf(db, A), says = async () => [await one(db, "select public.hr_hunt_party_view($1, 0)->>'hunt_risk'", [B]), await one(db, 'select public.hr_party_hunt_risk($1)', [pid])].join();
+    await db.query(`update public.hunt_instances set settled_to = date_trunc('milliseconds', now()), next_swing_at = date_trunc('milliseconds', now()), world = (select jsonb_build_object('v', s.version, 's', s.shape, 'w',
+        (select jsonb_agg(case when g = (s.fields->'world'->>'risk')::int then to_jsonb('bold'::text) else 'null'::jsonb end order by g)
+           from generate_series(0, (select max(x.value::int) from jsonb_each_text(s.fields->'world') x)) g))::text from public.hr_hunt_world_shape s where s.id) where id = $1`, [pid]);
+    await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.ended_at is null and h.user_id = $1", [B]);
+    if (await says() !== 'bold,bold') p.push('a hunt on Bold nobody died in reads ' + await says());
+    await db.query("update public.hunt_sessions set end_reason = 'died', ended_at = (select settled_to from public.hunt_instances where id = $1) where id = (select id from public.hunt_sessions where user_id = $2 order by entered_at desc, ended_at desc limit 1)", [pid, B]);
+    if (await says() !== 'steady,steady') p.push('saved as the hero died on Bold, the hunt reads ' + await says());
+    await db.query("update public.hunt_instances set settled_to = settled_to + interval '2 seconds', next_swing_at = next_swing_at + interval '2 seconds' where id = $1", [pid]);
+    if (await says() !== 'bold,bold') p.push('a later save on Bold reads an older death: ' + await says());
     return p;
   },
 
@@ -1530,9 +1711,9 @@ const MUTANTS = [
     find: "      || case when jsonb_array_length(v_left) > 0 then jsonb_build_object('left', v_left) else '{}'::jsonb end;", repl: ';' },
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'a here seat that cannot go is left behind too',
     find: '      if coalesce(v_r->>\'ok\', \'false\') = \'true\' then v_n := v_n + 1;\n      else v_not', repl: '      if true then v_n := v_n + 1;\n      else v_not' },
-  { arm: 'PF-LEADER', file: PENDING, why: 'a member opens the party\'s ground with nobody on it',
+  { arm: 'PF-LEADER', fn: 'hr_hunt_enter', why: 'a member opens the party\'s ground with nobody on it',
     find: "         and not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot)\n", repl: "         and false\n" },
-  { arm: 'PF-LEADER', file: PENDING, why: 'a member cannot join a hunt the party is on',
+  { arm: 'PF-LEADER', fn: 'hr_hunt_enter', why: 'a member cannot join a hunt the party is on',
     find: "         and not exists (select 1 from public.hunt_sessions h where h.instance_id = v_party and h.ended_at is null) then\n        return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_party_leader')); end if;",
     repl: "         then\n        return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_party_leader')); end if;" },
   { arm: 'PF-KEEP', why: 'the sweep drops a seat the moment it is away',
@@ -1633,50 +1814,86 @@ MUTANTS.push(
     find: 'p_risk text DEFAULT NULL::text)', repl: "p_risk text DEFAULT 'bold'::text)" },
   { arm: 'PF-NOTICE', fn: 'hr_party_notices_view', why: 'the section shows a notice past its hour',
     find: "where n.user_id = p_user and n.slot = p_slot and n.at > now() - public.hr_party_notice_keep(n.kind)", repl: 'where n.user_id = p_user and n.slot = p_slot' },
-  { arm: 'PF-WARN', file: ROOMR, why: 'a member can warn the party',
+  { arm: 'PF-WARN', fn: 'hr_hunt_party_warn', why: 'a member can warn the party',
     find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
-  { arm: 'PF-WARN', file: ROOMR, why: 'a seat at the floor is warned',
-    find: '    elsif v_lv < v_floor then\n', repl: '    elsif v_lv <= v_floor then\n' },
-  { arm: 'PF-WARN', file: ROOMR, why: 'the seat under the floor is never told',
-    find: "'level', v_lv));\n      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt, v_risk);\n", repl: "'level', v_lv));\n" },
+  { arm: 'PF-WARN', fn: 'hr_hunt_party_warn', why: 'a seat at the floor is warned',
+    find: '       or (not v_kills and v_lv < v_floor) then\n', repl: '       or (not v_kills and v_lv <= v_floor) then\n' },
+  { arm: 'PF-WARN', fn: 'hr_hunt_party_warn', why: 'the seat under the floor is never told',
+    find: '       or (not v_kills and v_lv < v_floor) then\n', repl: '       or false then\n' },
+  /* 1912-party-told-before-bold.sql: a ground on Bold is told whatever the Level */
+  { arm: 'PF-TOLD', fn: 'hr_hunt_party_warn', why: 'a friend in range hears nothing of a pick on Bold',
+    find: '    if (v_kills and not exists (select 1 from public.hunt_sessions h', repl: '    if (false and not exists (select 1 from public.hunt_sessions h' },
   /* the Risk in the notice (1112-party-notice-risk.sql, 12-targets 12) */
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'the Risk is read from the member\'s plan',
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'the Risk is read from the member\'s plan',
     find: 'where hp.user_id = v_p.leader_user and hp.slot = v_p.leader_slot;', repl: 'where hp.user_id <> v_uid and hp.user_id in (select m.user_id from public.hunt_party_members m where m.party_id = v_pid) limit 1;' },
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a leader who named no stance tells no Risk',
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a leader who named no stance tells no Risk',
     find: '    if v_risk is null then select r.default_risk into v_risk from public.hr_danger_rules r where r.id; end if;\n', repl: '' },
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a stance the catalogue does not hold reaches a member',
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a stance the catalogue does not hold reaches a member',
     find: '    if not exists (select 1 from public.hr_danger_stances s where s.risk = v_risk) then v_risk := null; end if;\n', repl: '' },
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a ground off the scale names a Risk',
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a ground off the scale names a Risk',
     find: '  if exists (select 1 from public.hr_danger_grounds g where g.hunt_id = p_hunt) then\n', repl: '  if true then\n' },
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'the notice is written without its Risk',
-    find: "'level', v_lv));\n      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt, v_risk);\n", repl: "'level', v_lv));\n      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt);\n" },
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'the notice is written without its Risk',
+    find: "v_uid, p_slot, p_hunt, v_risk);\n", repl: 'v_uid, p_slot, p_hunt);\n' },
   /* a boss room (1117-boss-room-risk.sql, BR-1) */
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a room on Bold tells nobody',
-    find: '  v_kills := exists (select 1 from public.hr_danger_stances s where s.risk = v_room and not s.break_off);\n', repl: '  v_kills := false;\n' },
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a room on a safe Risk warns',
-    find: 's.risk = v_room and not s.break_off);\n  -- FAR-PICK', repl: 's.risk = v_room);\n  -- FAR-PICK' },
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a room\'s notice names the ground\'s Risk',
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a room on Bold tells nobody',
+    find: '  v_kills := exists (select 1 from public.hr_danger_stances s where s.risk = v_risk and not s.break_off);\n', repl: '  v_kills := false;\n' },
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a room on a safe Risk warns',
+    find: 's.risk = v_risk and not s.break_off);\n  -- FAR-PICK', repl: 's.risk = v_risk);\n  -- FAR-PICK' },
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a room\'s notice names the ground\'s Risk',
     find: '  v_risk := coalesce(v_room, v_risk);\n', repl: '' },
   { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a member sets the room\'s Risk',
     find: "  if v_party is not null and not exists (select 1 from public.hunt_parties p where p.id = v_party and p.leader_user = v_uid and p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
   { arm: 'PF-WARN-RISK', fn: 'hr_party_notices_view', why: 'the section drops the Risk',
     find: "'hunt', n.hunt_id, 'risk', n.risk) as j", repl: "'hunt', n.hunt_id) as j" },
+  /* 1912-party-told-before-bold.sql: the Start waits for the friend it told; a join on a higher Risk than it was shown is refused */
+  { arm: 'PF-TOLD', fn: 'hr_party_told_ms', why: 'the Start goes before the friend is told',
+    find: 'select case when min(n.at) is null then null', repl: 'select case when min(n.at) is null then 0' },
+  { arm: 'PF-TOLD', fn: 'hr_party_told_ms', why: 'a line that is gone still counts',
+    find: " and n.at > now() - interval '2 minutes'", repl: '' },
+  { arm: 'PF-TOLD', fn: 'hr_party_told_ms', why: 'the friend has no time to read it',
+    find: "when coalesce(min(n.read_at), min(n.at)) + interval '10 seconds' > now() then", repl: "when min(n.at) + interval '0 seconds' > now() then" },
+  { arm: 'PF-TOLD', fn: 'hr_party_told_ms', why: 'the ten seconds run from the writing, not the reading',
+    find: "when coalesce(min(n.read_at), min(n.at)) + interval '10 seconds' > now() then", repl: "when min(n.at) + interval '10 seconds' > now() then" },
+  { arm: 'PF-TOLD', fn: 'hr_party_told_ms', why: 'a friend whose page never read it is taken in',
+    find: 'when min(n.read_at) is null then -1 else 0 end', repl: 'else 0 end' },
+  { arm: 'PF-TOLD', fn: 'hr_party_told_read', why: 'another hero\'s page is taken for this one\'s',
+    find: ' and n.slot = any (p_slots)', repl: '' },
+  { arm: 'PF-TOLD', fn: 'hr_party_told_read', why: 'a line eight newer ones pushed off the page counts as read',
+    find: "x->>'id' = n.id::text", repl: 'true' },
+  { arm: 'PF-TOLD', fn: 'hr_load', why: 'the read a line\'s nudge makes is no receipt',
+    find: '  perform public.hr_party_told_read(v_uid, array[coalesce(p_slot, 0)]);', repl: '' },
+  { arm: 'PF-TOLD', fn: 'hr_boot', why: 'a page that reloaded has read nothing',
+    find: '  perform public.hr_party_told_read(v_uid, v_open);', repl: '' },
+  { arm: 'PF-TOLD', fn: 'hr_hunt_party_start', why: 'a second ground\'s line stands beside the first',
+    find: "      delete from public.party_notices n where n.user_id = v_m.user_id and n.slot = v_m.slot and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot;\n", repl: '' },
+  { arm: 'PF-SHOWN', fn: 'hr_hunt_enter', why: 'a join is let in on a Risk it was not shown',
+    find: 'if public.hr_party_risk_above(v_party, v_uid, p_risk) then', repl: 'if false then' },
+  { arm: 'PF-SHOWN', fn: 'hr_hunt_restart', why: 'a planned hero\'s Hunt Again asks no Risk',
+    find: 'if public.hr_party_risk_above(public.hr_hunt_party_of(v_uid, p_slot), v_uid, p_risk) then', repl: 'if false then' },
+  { arm: 'PF-SHOWN', fn: 'hr_party_risk_above', why: 'a hunt that fell to a lower Risk is refused',
+    find: 's.rank > coalesce(k.rank, -1)', repl: 's.rank <> coalesce(k.rank, -1)' },
+  { arm: 'PF-SHOWN', fn: 'hr_party_risk_above', why: 'a press that names no Risk is never judged',
+    find: '(p_shown is not null or not s.break_off)', repl: 'p_shown is not null' },
+  { arm: 'PF-SHOWN', fn: 'hr_party_hunt_risk', why: 'the hunt a hero just died in still says Bold',
+    find: "and d.end_reason = 'died' and d.ended_at >= i.settled_to", repl: 'and false' },
+  { arm: 'PF-SHOWN', fn: 'hr_party_hunt_risk', why: 'every death the hunt ever saw lowers it again',
+    find: ' and d.ended_at >= i.settled_to', repl: '' },
   /* 1115-far-pick-taken-back.sql: the pick and its notice are one */
-  { arm: 'PF-PICK', file: ROOMR, why: 'a pick the member is not under takes nothing back (the bug)',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'a pick the member is not under takes nothing back (the bug)',
     find: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot\n", repl: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot and false\n" },
-  { arm: 'PF-PICK', file: ROOMR, why: 'a notice taken back never reaches the seat\'s open screen',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'a notice taken back never reaches the seat\'s open screen',
     find: '      perform public.hr_party_nudge(v_m.user_id, v_m.slot);\n', repl: '      null;\n' },
-  { arm: 'PF-PICK', file: ROOMR, why: 'every seat at the floor is nudged by every pick',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'every seat at the floor is nudged by every pick',
     find: '    elsif v_m.seat = any (v_back) then\n', repl: '    else\n' },
-  { arm: 'PF-PICK', file: ROOMR, why: 'dropping the pick is refused as no ground',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'dropping the pick is refused as no ground',
     find: '  if p_hunt is not null and not exists (select 1 from public.hr_hunt_grounds', repl: '  if not exists (select 1 from public.hr_hunt_grounds' },
-  { arm: 'PF-PICK', file: ROOMR, why: 'a drop takes every kind of notice the leader wrote',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'a drop takes every kind of notice the leader wrote',
     find: "       and n.kind = 'ground_warn' and n.actor_user = v_uid", repl: '       and n.actor_user = v_uid' },
-  { arm: 'PF-PICK', file: ROOMR, why: 'a drop takes another actor\'s notice',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'a drop takes another actor\'s notice',
     find: ' and n.actor_user = v_uid and n.actor_slot = p_slot\n', repl: '\n' },
-  { arm: 'PF-PICK', file: ROOMR, why: 'a member can drop the leader\'s pick',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'a member can drop the leader\'s pick',
     find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
-  { arm: 'PF-PICK', file: ROOMR, why: 'a replayed drop takes a newer pick back',
+  { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'a replayed drop takes a newer pick back',
     find: "  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n", repl: "  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n" },
   { arm: 'PF-PICK', fn: 'hr_party_notices_view', why: 'a pick outlives its line',
     find: "(n.at > now() - interval '2 minutes'\n            and exists", repl: '(exists' },

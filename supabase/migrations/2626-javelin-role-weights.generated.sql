@@ -18,7 +18,7 @@ create table if not exists public.hr_role_weights (
   weight text not null check (weight in ('heavy', 'medium', 'light'))
 );
 alter table public.hr_role_weights enable row level security;
-comment on table public.hr_role_weights is '2426-javelin-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
+comment on table public.hr_role_weights is '2626-javelin-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
 
 delete from public.hr_role_weights;
 insert into public.hr_role_weights (role, weight) values

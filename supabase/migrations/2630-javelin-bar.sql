@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2430-javelin-bar.sql — THE OFF-TANK'S DEFAULT BAR (Javelin and Shield)
+-- supabase/migrations/2630-javelin-bar.sql — THE OFF-TANK'S DEFAULT BAR (Javelin and Shield)
 --
--- STATUS: supabase/migration-notes/2430-javelin-bar.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 2422-late-abilities-hunt-sessions-catalogue (the javelin's abilities) and 1933.
+-- STATUS: supabase/migration-notes/2630-javelin-bar.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 2622-late-abilities-hunt-sessions-catalogue (the javelin's abilities) and 1933.
 -- WHAT: hr_hunt_role_rules, ⟦role-rules⟧ full replace: the skirmisher's six slots, the grimoire's six after the wand's in the mage's, and the chain scythe's five after the axes' in the Melee set. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
 -- NO PLAYER ROW MOVES. A hero with no bar of its own reads these as defaults. REVERSIBLE: re-apply 1933's block. EDGE: either.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -11,7 +11,7 @@
 do $mig$
 begin
   if not exists (select 1 from public.hr_hunt_abilities where ability_id = 'pinning_throw') then
-    raise exception 'PRECONDITION: apply 2422-late-abilities-hunt-sessions-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: apply 2622-late-abilities-hunt-sessions-catalogue.generated.sql first'; end if;
 end $mig$;
 
 delete from public.hr_hunt_role_rules;

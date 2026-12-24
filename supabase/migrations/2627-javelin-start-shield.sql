@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2427-javelin-start-shield.sql — A HERO WHO STARTS WITH THE JAVELIN WEARS THE PRACTICE SHIELD TOO
+-- supabase/migrations/2627-javelin-start-shield.sql — A HERO WHO STARTS WITH THE JAVELIN WEARS THE PRACTICE SHIELD TOO
 --
--- STATUS: supabase/migration-notes/2427-javelin-start-shield.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, so after 2425-javelin-kit-lines, whose
+-- STATUS: supabase/migration-notes/2627-javelin-start-shield.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, so after 2625-javelin-kit-lines, whose
 --   practice line for the Practice Shield names the javelin set in `sets`.
 -- WHY: every new hero owns one of each practice item. The Javelin and Shield is one weapon type, and its shield is the tank's practice
 --   shield, so the picked set wears its own lines and the ones it shares. Nothing else of hr_create_character__as moves: it is restated whole from the
@@ -18,7 +18,7 @@ begin
   if to_regprocedure('public.hr_create_character__as(integer,text)') is null then
     raise exception 'PRECONDITION: hr_create_character__as is absent'; end if;
   if not exists (select 1 from public.hr_start_kit_lines where kit = 'practice' and item_id = 'practice_shield' and worn and 'javelin' = any(sets)) then
-    raise exception 'PRECONDITION: the Practice Shield''s line does not name the javelin set (2425-javelin-kit-lines)'; end if;
+    raise exception 'PRECONDITION: the Practice Shield''s line does not name the javelin set (2625-javelin-kit-lines)'; end if;
   -- (the whole body is written below: it is the chain's before this file or EXACTLY this file's own after it; any other text is a later file's, and stays)
   v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_create_character__as(integer,text)'));
   if v_md5 not in ('d59d6cf9a844b275822db5c20548cce7', '8dc7d0d93d92b93567e1fb5e5518bd51') then
@@ -129,7 +129,7 @@ begin
   insert into public.player_equipment (user_id, slot, equip_slot, item_id)
     select v_uid, v_slot, l.equip_slot, l.item_id
       from public.hr_start_kit_lines l
-     where l.kit = 'practice' and l.worn and (l.set_id = v_set or v_set = any(coalesce(l.sets, '{}'::text[])));  -- JAVELIN-START (2427): a set also wears a piece another set's line shares with it
+     where l.kit = 'practice' and l.worn and (l.set_id = v_set or v_set = any(coalesce(l.sets, '{}'::text[])));  -- JAVELIN-START (2627): a set also wears a piece another set's line shares with it
   insert into public.player_inventory (user_id, slot, item_id, qty)
     select v_uid, v_slot, l.item_id, l.qty
       from public.hr_start_kit_lines l

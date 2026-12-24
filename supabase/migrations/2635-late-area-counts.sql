@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2435-late-area-counts.sql: THE LATE AND NEW WEAPONS' AREA ABILITIES FIT A SAVED BAR'S "THIS MANY MONSTERS" TOO
+-- supabase/migrations/2635-late-area-counts.sql: THE LATE AND NEW WEAPONS' AREA ABILITIES FIT A SAVED BAR'S "THIS MANY MONSTERS" TOO
 --
--- STATUS: supabase/migration-notes/2435-late-area-counts.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name. After 2000-bar-counts-fit.sql, whose list of sizes this widens, and 2422 (the abilities).
+-- STATUS: supabase/migration-notes/2635-late-area-counts.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name. After 2000-bar-counts-fit.sql, whose list of sizes this widens, and 2622 (the abilities).
 --
 -- WHY: 2000 names the most each area ability can hit, for the abilities of its day. The late abilities, the javelin's, the grimoire's and the scythe's came after
 --   it, so a crossbow's Siege Bolt saved at "3 or more" and played by a javelin as Impale, which hits 2 at most, would never be cast.

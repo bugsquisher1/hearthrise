@@ -65,7 +65,8 @@ const REROLL_WORDS = Object.freeze({
   not_open: 'Trait rerolls aren\'t open yet.',
   hunt_open: 'Traits can\'t be rerolled during a hunt.',
   signature: 'Signature pieces keep their own Trait.',
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  no_trait: 'There\'s no Trait to reroll.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   piece_worn: 'Another hero is wearing this. Take it off first.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
@@ -487,6 +488,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
+  piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
   sell_day_cap: 'Daily Shop sales limit reached',
   store_budget: 'Daily limit on town goods reached',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
@@ -509,7 +511,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_parts: 'Not enough parts',
   carry_day_cap: 'Daily carry-over limit reached',
   /* The Trait reroll and the party guide (1368, 1369), for a reader with no verb to go by */
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
   reroll_day_cap: 'Daily reroll limit reached',

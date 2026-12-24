@@ -375,9 +375,9 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
   /* each presses only at a held quote, so its own read is answered first */
   ['src/session/trait-reroll.js', 'rerollTrait', 'hr_trait_reroll', async (cs, mod) => {
-    mod.askReroll(quoting({ ok: true, why: null, trait: 'first_rank', rank: 1, fee: 5, shows: 2, offer: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
+    mod.askReroll(quoting({ ok: true, why: null, traits: [{ trait: 'first_rank', rank: 1, fee: 5, shows: 2 }], offer: null, offer_for: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
     await new Promise((r) => setTimeout(r, 0));
-    return ['11111111-1111-4111-8111-111111111111'];
+    return ['11111111-1111-4111-8111-111111111111', 'first_rank'];
   }],
   ['src/session/ground-caches.js', 'openCache', 'hr_cache_open', async (cs, mod) => {
     mod.askCaches(quoting({ ok: true, caches: { cache_mill_cellar: { fee: 5, coin: 1 } }, offer: null, day: { done: 0, max: 3 }, press: 5 }), cs, true, null);

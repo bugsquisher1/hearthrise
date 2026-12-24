@@ -98,6 +98,9 @@ async function door(db, which, o = {}) {
   let town = null;
   const run = await prepare({ heroes: 4, windows: o.windows || 3, windowMs: o.windowMs || 90000, hunt: MUSTER, door: which, still: true, db, level: LEVEL, anchorMs: ANCHOR, gear: REF_KIT,
     beforeEnter: async ({ db: d, uids, asUser, one: q, idem }) => {
+      /* (no Talents learned: with a Level 60 hero's own the four never falls back, v0.3.44; as danger-db.mjs planWith) */
+      await d.query('update public.player_state set talent_auto = false where user_id = any($1::uuid[]) and slot = 0', [uids]);
+      await d.query('delete from public.hero_talents where user_id = any($1::uuid[]) and slot = 0', [uids]);
       for (const uid of uids) {
         await d.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, DEEP]);
         await asUser(uid);

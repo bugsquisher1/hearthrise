@@ -145,8 +145,8 @@ async function run(base) {
      Thicket's old top (170 -> 215) at its band's top Level, and the re-measured rows tell it 972 there against Wickstead's 896 (v0.3.12: 797 and 848).
      ground-advice GA-NEW and GA-BACK play the rows told; the rule above (the best paid) is unchanged.
      (2026-12-22, the new-player test) and to Wickstead again: its pay was raised so that moving on from the Thicket pays (src/data/danger.js)
-     (2026-12-23) with Quickthorn Maze open (18 to 27), a four of 20 is sent there: the higher ground, at 97% of the Glade's pay
-     (2026-12-24) and a three of 19 too: v0.3.42's pay rows tell it 880 there against the Glade's 874 */
+     (2026-12-23) with Quickthorn Maze open (18 to 27), a four of 20 is sent there: the higher ground, at 97% of the Glade's pay; a three of 19 stays
+     (2026-12-24, v0.3.44) and a three of 19 too: the Maze pays it 880 an hour now, the Glade 874 */
   const past = rows.some((r) => r.hunt === 'quickthorn_maze') ? 'quickthorn_maze' : 'mosslight_glade';
   ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === past && three19.row.hunt === past && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);

@@ -308,7 +308,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const rel = relTo(screenHud);
     const panels = worldEls().filter((e) => e.offsetWidth && !isBar(e) && hud.layoutOf(idOf(e)).anchor !== 'tc' && !e.classList.contains('is-under-dock'));
     const opened = Array.from(worldHud.querySelectorAll(BAR_PANELS)).filter((e) => e.offsetWidth);
-    return panels.concat(opened, windowsUp()).map(rel);
+    return panels.concat(opened, windowsUp()).map((e) => Object.assign(rel(e), { id: idOf(e) }));
   }
 
   /* THE TOWN'S COACH CARD IN ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached the Town and
@@ -499,7 +499,10 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     for (const plate of plates) {
       if (!plate.offsetHeight) { plate.classList.remove('is-under-dock'); continue; }   // Chat, small, while its window is open: no box
       holdFeed(plate, bars);
-      const q = rel(plate), to = slideClear(q, way, width, gap);
+      /* the live event's line stands right over the count, both where their rows put them, closer than `gap`: it is never in the count's way
+         (owner 2026-12-24: a Christmas line a day ahead took "6 Players Online" off every computer) */
+      const paired = idOf(plate) === 'online' && !hud.isMoved('online') && !hud.isMoved('events');
+      const q = rel(plate), to = slideClear(q, paired ? way.filter((r) => r.id !== 'events') : way, width, gap);
       const onBar = to !== null && to > Math.round(q.left) && bars.some((b) => to < b.left + b.width && b.left < to + q.width && q.top < b.top + b.height && b.top < q.top + q.height);
       /* the loot feed keeps its corner: with a window over it, it waits (its lines printed across Item Details beside the Inventory; review H51) */
       const kept = plate.querySelector('.hi-feed:not(.is-town)') && to !== null && to !== Math.round(q.left);

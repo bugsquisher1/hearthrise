@@ -28,7 +28,7 @@
 -- COST: per envelope, the party's seats (at most 5: a Level, a role and a set each), one pass of hr_danger_grounds and one array read a ground (a second, the own bar's,
 -- on a ground its Level is measured on and only where a hero plays a bar of its own). Every function is plpgsql: PostgreSQL 17 re-plans a SET-clause SQL body on every call
 -- (tests/settle-budget.mjs SB-3). No row written.
--- REVERSIBLE: re-apply 1060; drop hr_ground_pay and hr_ground_pay_rows.
+-- REVERSIBLE: re-apply 1910-open-quickthorn-maze-gold-estimate.generated.sql, before anything 1995-full-party-start.sql made is dropped.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

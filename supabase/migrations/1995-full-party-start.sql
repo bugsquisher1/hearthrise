@@ -12,7 +12,8 @@
 --     the start it has today, and
 --     a margin under the step THE SAME HEROES, all of them and nobody else, last stood at together on this ground: the step as the first of them left, died
 --     or filled a bag (hunt_sessions.danger_end of that session; for a death the step of the fight it died in, not the Depths the death then cost the others).
---   Any other company keeps today's rule: a hero more, a hero fewer, another hero in a seat, a hero alone, a party whose seats go in one by one.
+--   Any other company keeps today's rule: a hero more, a hero fewer, another hero in a seat, a hero alone, a party whose seats go in one by one, and a party
+--   whose newest hunt there had somebody else in it, until it has hunted there by itself again.
 --   hunt_sessions.party_end  NEW: how many heroes stood in the hunt as this one left, stamped by the end.
 --   hr_danger_whole(party, hunt)               NEW, internal: that step, for each ground or one.
 --   hr_danger_opens(user, slot, party, hunt)   NEW, internal: where a company opens on each ground. The section and the gold estimate read it.
@@ -22,9 +23,11 @@
 -- EXPLOIT DELTA. No verb, no argument, no client value. Ending a whole party at that step opens the next hunt at the same place today, so letting a hero die
 --   or leave buys no deeper start than bringing everyone home. The heroes left behind keep their own steps for any other company.
 -- RETENTION. A hero keeps its last 20 hunts (hr_hunt_limit sessions_kept): past them the party opens by today's rule.
--- COST. The start: one read, once a hunt. The section, in a party only: the seats' kept hunts (at most 20 a hero, hunt_sessions_char_recent). One count an end.
+-- COST. The start: one read, once a hunt. The section and the gold estimate, in a party only: the seats' kept hunts (at most 20 a hero, hunt_sessions_char_recent),
+--   read once and joined to themselves: 3 to 5 ms on a state read of a four with 20 kept hunts each (PGlite, the security review's run). One count an end.
 -- EDGE: none, the engine plays the step it is handed. CLIENT: either order; without the key the window reads its own hero's step, as today.
--- REVERSIBLE: restate the three images §0 names; drop the two functions and the column.
+-- REVERSIBLE, IN THIS ORDER: re-apply 1910-open-quickthorn-maze-gold-estimate.generated.sql first (1996's gold estimate reads hr_danger_opens, and a state read throws
+--   without it), then restate the three images §0 names, then drop the two functions and the column.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 THE PINS: each body the image this file was written over, or this file's own (a second apply) ──
@@ -53,28 +56,34 @@ create or replace function public.hr_danger_whole(p_party uuid, p_hunt text defa
 returns table (hunt_id text, step int)
 language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
-declare v_n int;
+declare v_n int; v_now timestamptz := date_trunc('milliseconds', now());
 begin
   -- FULL-PARTY-START (1995-full-party-start.sql): the step this party's heroes, all of them and nobody else, last stood at together on each ground: the end of the
-  -- first of them to go (danger_end). The newest such hunt counts, not the deepest. A party of one has none.
+  -- first of them to go (danger_end). The newest hunt every seat stood in decides, not the deepest: one that had somebody else in it too gives no step, and
+  -- never hands over to an older, deeper one. A party of one has none.
   select count(*) into v_n from public.hunt_party_members m where m.party_id = p_party;
   if v_n < 2 then return; end if;
   return query
-  select distinct on (e.hunt_id) e.hunt_id, e.danger_end
-    from public.hunt_party_members a
-    join public.hunt_sessions e on e.user_id = a.user_id and e.slot = a.slot
-   where a.party_id = p_party and (p_hunt is null or e.hunt_id = p_hunt)
-     and e.ended_at is not null and e.danger_end is not null and coalesce(e.party_end, v_n) = v_n
-     -- every seat stood there as it ended
-     and not exists (select 1 from public.hunt_party_members b where b.party_id = p_party
-                        and not exists (select 1 from public.hunt_sessions o where o.user_id = b.user_id and o.slot = b.slot and o.instance_id = e.instance_id
-                                           and o.hunt_id = e.hunt_id and o.entered_at < e.ended_at and coalesce(o.ended_at, 'infinity'::timestamptz) >= e.ended_at))
-     -- and nobody else: party_end counted them; a hunt from before it is read off the sessions still held
-     and (e.party_end is not null
-          or not exists (select 1 from public.hunt_sessions o where o.instance_id = e.instance_id and o.hunt_id = e.hunt_id
-                            and o.entered_at < e.ended_at and coalesce(o.ended_at, 'infinity'::timestamptz) >= e.ended_at
-                            and not exists (select 1 from public.hunt_party_members b where b.party_id = p_party and b.user_id = o.user_id and b.slot = o.slot)))
-   order by e.hunt_id, e.ended_at desc, e.danger_end;
+  with s as materialized (
+    -- the seats' kept hunts; one still open that this very press opened is not a hunt anyone has stood in
+    select h.hunt_id, h.instance_id, h.user_id, h.slot, h.entered_at, h.ended_at, h.danger_end, h.party_end
+      from public.hunt_party_members a join public.hunt_sessions h on h.user_id = a.user_id and h.slot = a.slot
+     where a.party_id = p_party and (p_hunt is null or h.hunt_id = p_hunt) and (h.ended_at is not null or h.entered_at < v_now)),
+  w as (
+    -- the newest end every seat stood at, whoever else stood there
+    select distinct on (e.hunt_id) e.hunt_id, e.instance_id, e.ended_at, e.danger_end, e.party_end
+      from s e join s o on o.instance_id = e.instance_id and o.hunt_id = e.hunt_id and o.entered_at < e.ended_at and coalesce(o.ended_at, 'infinity'::timestamptz) >= e.ended_at
+     where e.ended_at is not null and e.danger_end is not null
+     group by e.hunt_id, e.instance_id, e.ended_at, e.danger_end, e.party_end, e.user_id, e.slot
+    having count(distinct (o.user_id, o.slot)) = v_n
+     order by e.hunt_id, e.ended_at desc, e.party_end desc nulls last, e.danger_end)
+  -- ...and nobody else did
+  select w.hunt_id, w.danger_end from w
+   where coalesce(w.party_end, v_n) = v_n
+     and (w.party_end is not null
+          or not exists (select 1 from public.hunt_sessions o where o.instance_id = w.instance_id and o.hunt_id = w.hunt_id
+                            and o.entered_at < w.ended_at and coalesce(o.ended_at, 'infinity'::timestamptz) >= w.ended_at
+                            and not exists (select 1 from public.hunt_party_members b where b.party_id = p_party and b.user_id = o.user_id and b.slot = o.slot)));
 end $fn$;
 
 create or replace function public.hr_danger_opens(p_user uuid, p_slot int, p_party uuid, p_hunt text default null)
@@ -330,4 +339,118 @@ begin
   end loop;
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'full-party-start: a full party opens a margin under where it last stood together, every other company as before; all green';
+end $chk$;
+
+-- the security review's cases (S-295), each said by its letter: (i) a newer hunt with a guest in it decides, (j) a hero seated in the very press never stood there,
+-- (k) seats that go in one by one, (l) a seat still home, (m) own steps deeper than the shared one, (n) a party of one
+do $chk$
+declare
+  c_u constant uuid[] := array['000000c0-0000-4000-a000-000000019951', '000000c0-0000-4000-a000-000000019952', '000000c0-0000-4000-a000-000000019953', '000000c0-0000-4000-a000-000000019954']::uuid[];
+  v jsonb; v_g text := 'coppercap_warrens'; v_pid uuid; v_old uuid := gen_random_uuid(); v_new uuid := gen_random_uuid(); v_margin int; i int; v_at int; v_red text[] := '{}';
+begin
+  select x.start_margin into v_margin from public.hr_danger_rules x where x.id;
+  begin
+    update public.hr_hunt_config set enabled = true where id;
+    for i in 1 .. 4 loop
+      insert into auth.users (id) values (c_u[i]) on conflict (id) do nothing;
+      insert into public.profiles (id, display_name) values (c_u[i], 'Probe More ' || i) on conflict (id) do update set display_name = excluded.display_name;
+      insert into public.hr_access_allowlist (user_id, note) values (c_u[i], 'full-party-start probe') on conflict (user_id) do nothing;
+      perform set_config('request.jwt.claim.sub', c_u[i]::text, true);
+      v := public.hr_create_character(0);
+      update public.player_state set active_kind = 'idle', active_id = null, level_xp = public.hr_char_xp_for_level(60) where user_id = c_u[i] and slot = 0;
+    end loop;
+    v_pid := public.hr_party_open(c_u[1], 0);
+    perform public.hr_party_seat_into(v_pid, c_u[2], 0);
+    perform public.hr_party_seat_into(v_pid, c_u[3], 0);
+    -- the hunt that held at 171, the first of the three to go counted three
+    insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values (v_old, v_g, 'party', now(), now()), (v_new, v_g, 'party', now(), now());
+    for i in 1 .. 3 loop
+      insert into public.hunt_sessions (user_id, slot, hunt_id, instance_id, seat, entered_at, hunt_from, settled_to, next_swing_at, ended_at, end_reason, risk_end, danger_end, party_end)
+        select c_u[i], 0, v_g, v_old, i - 1, now() - interval '20 hours', now() - interval '20 hours', t.fin, t.fin, t.fin, 'left', 'bold', (array[171, 24, 6])[i], 4 - i
+          from (select now() - make_interval(hours => (array[18, 16, 15])[i]) as fin) t;
+      insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values (c_u[i], 0, v_g, 0, (array[171, 24, 6])[i])
+        on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held;
+    end loop;
+    perform set_config('request.jwt.claim.sub', c_u[1]::text, true);
+
+    -- (i) a NEWER hunt of the three, shallower, that a fourth hero walked into before the first of them went: the 171 no longer decides
+    begin
+      for i in 1 .. 3 loop
+        insert into public.hunt_sessions (user_id, slot, hunt_id, instance_id, seat, entered_at, hunt_from, settled_to, next_swing_at, ended_at, end_reason, risk_end, danger_end, party_end)
+          select c_u[i], 0, v_g, v_new, i - 1, now() - interval '10 hours', now() - interval '10 hours', t.fin, t.fin, t.fin, 'left', 'bold', 60, 5 - i
+            from (select now() - make_interval(hours => (array[8, 7, 6])[i]) as fin) t;
+      end loop;
+      insert into public.hunt_sessions (user_id, slot, hunt_id, instance_id, seat, entered_at, hunt_from, settled_to, next_swing_at, ended_at, end_reason, risk_end, danger_end, party_end)
+        values (c_u[4], 0, v_g, v_new, 3, now() - interval '9 hours', now() - interval '9 hours', now() - interval '5 hours', now(), now() - interval '5 hours', 'left', 'bold', 40, 1);
+      select w.step into v_at from public.hr_danger_whole(v_pid, v_g) w;
+      if v_at is not null then v_red := v_red || format('(i) a newer hunt a fourth hero stood in is skipped, and the three still open under %s', v_at); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+
+    -- (j) a hero who never stood there takes the third seat; the three it replaces ended a second ahead of the press
+    begin
+      update public.hunt_sessions set ended_at = date_trunc('milliseconds', now()) + interval '1 second', party_end = 3, danger_end = 171 where instance_id = v_old;
+      insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values (v_pid, v_g, 'party', now(), now()) on conflict (id) do nothing;
+      update public.hunt_sessions set instance_id = v_pid where instance_id = v_old;
+      delete from public.hunt_party_members where party_id = v_pid and user_id = c_u[3];
+      perform public.hr_party_seat_into(v_pid, c_u[4], 0);
+      v := public.hr_hunt_party_start(0, v_g, gen_random_uuid());
+      select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
+      if (v->>'entered')::int is distinct from 3 then v_red := v_red || format('(j) CONTROL: the Start answered %s', left(v::text, 120)); end if;
+      if v_at >= 171 - v_margin then v_red := v_red || format('(j) a hero who never stood there opened the party at %s', v_at); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+
+    -- (k) the leader goes in alone, the other two a second later by their own press: today's rule
+    begin
+      update public.hunt_parties set hunt_id = v_g where id = v_pid;
+      v := public.hr_hunt_enter(0, v_g, '[]'::jsonb, 0, null, gen_random_uuid());
+      update public.hunt_sessions set entered_at = entered_at - interval '1 second' where instance_id = v_pid and ended_at is null;
+      for i in 2 .. 3 loop
+        perform set_config('request.jwt.claim.sub', c_u[i]::text, true);
+        v := public.hr_hunt_enter(0, v_g, '[]'::jsonb, 0, null, gen_random_uuid());
+        if coalesce(v->>'ok', '') <> 'true' then v_red := v_red || format('(k) CONTROL: hero %s was refused: %s', i, left(v::text, 120)); end if;
+      end loop;
+      select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
+      if v_at is distinct from 0 then v_red := v_red || format('(k) seats that went in one by one opened at %s', v_at); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+    perform set_config('request.jwt.claim.sub', c_u[1]::text, true);
+
+    -- (l) two of the three go in on one press, the third is still home
+    begin
+      update public.hunt_parties set hunt_id = v_g where id = v_pid;
+      v := public.hr_hunt_enter(0, v_g, '[]'::jsonb, 0, null, gen_random_uuid());
+      perform set_config('request.jwt.claim.sub', c_u[2]::text, true);
+      v := public.hr_hunt_enter(0, v_g, '[]'::jsonb, 0, null, gen_random_uuid());
+      if coalesce(v->>'ok', '') <> 'true' then v_red := v_red || format('(l) CONTROL: %s', left(v::text, 120)); end if;
+      select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
+      if v_at is distinct from 0 then v_red := v_red || format('(l) two of the three opened at %s', v_at); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+    perform set_config('request.jwt.claim.sub', c_u[1]::text, true);
+
+    -- (m) their own steps are deeper than the one they last held together: never opened shallower than today
+    begin
+      update public.hunt_density set danger_held = 400 where user_id = any (c_u[1:3]) and hunt_id = v_g;
+      v := public.hr_hunt_party_start(0, v_g, gen_random_uuid());
+      select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
+      if v_at is distinct from 400 - v_margin then v_red := v_red || format('(m) three whose own steps are 400 opened at %s', v_at); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+
+    -- (n) a party of one has no whole party, whatever its own last hunt counted
+    begin
+      update public.hunt_sessions set party_end = 1 where user_id = c_u[1] and instance_id = v_old;
+      delete from public.hunt_party_members where party_id = v_pid and user_id in (c_u[2], c_u[3]);
+      select w.step into v_at from public.hr_danger_whole(v_pid, v_g) w;
+      if v_at is not null then v_red := v_red || format('(n) a party of one opens under %s', v_at); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+    raise exception using errcode = 'HR950', message = 'back';
+  exception when sqlstate 'HR950' then null;
+  end;
+  perform set_config('request.jwt.claim.sub', '', true);
+  if exists (select 1 from auth.users where id = any (c_u)) then raise exception 'full-party-start: a probe account leaked'; end if;
+  if cardinality(v_red) > 0 then raise exception 'full-party-start §4: %', array_to_string(v_red, ' | '); end if;
 end $chk$;

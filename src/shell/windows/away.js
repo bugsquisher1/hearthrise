@@ -58,7 +58,7 @@ import { boldJoin, friendRisk, goAskOf } from '../go-ask.js';
 import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, bossLineOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
 import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
-import { patchIronAway, ironAwayTitle } from './away-iron.js'; import { pressRareSquare } from '../rare-square.js';
+import { patchIronAway, ironAwayTitle, rowsShown } from './away-iron.js'; import { pressRareSquare } from '../rare-square.js';
 
 /* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook
    job takes (../cook-next.js), as { slot, job, raw, n, store }; null for none */
@@ -279,7 +279,7 @@ renderAway.patch = function patchAway(body, ctx) {
   text(root.querySelector('.haway-gone'), awayFor(one));
   text(root.querySelector('.haway-lead'), endedLineOf(list, own));
   /* a row a hero, hunters and workers alike (../away-party.js heroesOf): what it is doing now, then what the absence changed */
-  rows(root.querySelector('.haway-rows'), heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }, own), {
+  rows(root.querySelector('.haway-rows'), rowsShown(ctx, list, heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }, own)), {
     key: (r) => r.key,
     build: () => element(ctx.doc, '<li class="haway-row"><b></b><span class="haway-said"></span><small class="haway-nums"></small></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.name); text(li.querySelector('.haway-said'), r.said); text(li.querySelector('.haway-nums'), r.nums); },

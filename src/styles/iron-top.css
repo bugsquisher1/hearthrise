@@ -94,6 +94,9 @@
 /* ...and where that is still short: no crest, and the time without its hourglass */
 :root[data-ui="iron"] .app.is-game > .char-strip.is-bare { grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 108px), 1fr) auto minmax(var(--it-r, 290px), 1fr); }
 :root[data-ui="iron"] .char-strip.is-bare :is(.world-title, .it-stam > i) { display: none; }
+/* still short with a 20-letter name among five: the long name alone gives way, whole on its hover, and every second line stands (IT-24) */
+:root[data-ui="iron"] .is-bare .it-heroes .char-tab-row:not(.is-ally) { min-width: min-content; }
+:root[data-ui="iron"] .is-bare .it-heroes .char-tab-row:not(.is-ally) .char-tab-name { width: 0; min-width: 100%; }
 
 /* ── Tasks, Heroes and the gold ── */
 :root[data-ui="iron"] .hs-widget.is-launchers:has(.it-go) { top: 8px; right: 14px; left: auto; }

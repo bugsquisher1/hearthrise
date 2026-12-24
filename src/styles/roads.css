@@ -72,7 +72,7 @@
 .rw-act b { color: var(--ink); }
 .rw-acts { flex: none; display: flex; justify-content: flex-end; gap: 8px; }
 /* two presses share a narrow side: they shrink and take a second line, never the Road list's room */
-.rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0; padding: 0 6px; font-family: var(--f-ui); font-size: var(--t-micro); letter-spacing: 0; line-height: 1.1; white-space: normal; }
+.rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: var(--t-micro); letter-spacing: 0; line-height: 1.1; white-space: normal; }
 .rw-build { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
 .rw-build input { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 0 8px; border: 0; background: var(--bg-0); box-shadow: var(--steel-well); color: var(--ink); font: inherit; }
 

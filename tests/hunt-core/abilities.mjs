@@ -1542,7 +1542,7 @@ const mutants = [
   { name: '[words] an element reads its id (as ember)', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', '{ element: elementName(r.element) }', '{ element: r.element }']] },
   { name: '[words] the Water rune leaves out Spring Tide', case: 'a-rune-names-its-spells', also: ['src'],
-    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal, Purifying Spring and Spring Tide use', 'Greater Mend, Circle of Renewal and Purifying Spring use']] },
+    edits: [['src/data/item-descriptions.js', 'Each cast of Greater Mend, Circle of Renewal, Purifying Spring or Spring Tide uses', 'Each cast of Greater Mend, Circle of Renewal or Purifying Spring uses']] },
   { name: '[area-client] no unlock wording', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', 'effect, unlock: unlockLine(r),', 'effect, unlock: null,']] },
   { name: '[area-client] a slot under its unlock reads ready', case: 'configure-words', also: ['src'],

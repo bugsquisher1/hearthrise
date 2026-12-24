@@ -88,7 +88,7 @@
 //   THE SITUATIONS A HIT READS (src/core/hunt/abilities.js situationPm), each raising what the row's hits land, never its base:
 //     few: { n, pm } the hits land pm permille while at most n monsters are in the fight (Cross Cut)
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
-//     opens: pm more of everything the hero lands on this row's target, until the hero strikes another first (Lunge; amount.js openPmOn)
+//     opens: pm more of everything the hero lands on this row's target, until the row lands on another first (Lunge; damage.js openPmOn)
 //   selfStatus: a status a `self` row lays on its caster (Stand Fast); patch: a ground status a shape leaves on its middle (Firepot)
 //   fx: the heal pieces a row is born with ({ hotAll, hotMs, cleanse }: heal-rules.js), under a talent's own (talent-rows.js moddedRow)
 //   unlock: a level in the row's own skill (abilitySkill) the ability waits for: a slot set up
@@ -233,7 +233,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'stand_fast', n: 'Stand Fast', type: 'recovery', counter: true, takes: 'mend', disciplines: ['shield'], lane: 'heal', cdMs: 12000, mana: 8,
     target: 'self', healHpPm: 80, selfStatus: 'standing_fast', whenBelowPct: 60 }),
   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──
-     LUNGE opens a monster up: the hero lands 40% more on it until it strikes another first, so the longer the duel the more it gives.
+     LUNGE opens a monster up: the hero lands 40% more on it until Lunge strikes another first, so the longer the duel the more it gives.
      CROSS CUT reaches three and lands 60% harder with three or fewer monsters in the fight. Neither raises a base number. MEASURED (two
      swords, 1.5 h, Warrens 41, Muster 60, Krell's 87, Roost 76, against the mean of six weapon pairs): +10% XP on one monster a pull, +9%
      on two, 0% on eight (the axes +3, +2, +7). KINDLED EDGE burns; REPRISAL gives half its hit back as Health. */

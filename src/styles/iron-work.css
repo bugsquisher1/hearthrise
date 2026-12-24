@@ -216,7 +216,7 @@
   background: var(--k-body); box-shadow: 0 -1px 0 var(--k-groove), 0 -6px 12px color-mix(in srgb, var(--k-void) 70%, transparent); }   /* over the board's foot, just above Buy Job Time, so its question and buttons stay in the window (town review T43) */
 :root[data-ui="iron"] .wk-blocks .hw-work-blocks { position: relative; }
 :root[data-ui="iron"] .wk-blocks .hw-confirm.is-on { position: static; }   /* the question takes the pane's place rather than lying over its first line */
-:root[data-ui="iron"] .wk-blocks .hw-work-blocks:has(> .hw-confirm.is-on) > :not(.hw-confirm) { display: none; }
+:root[data-ui="iron"] .wk-blocks .hw-work-blocks.is-asking > :not(.hw-confirm) { display: none; }
 :root[data-ui="iron"] .wk-said { min-height: calc(9 * var(--m-ap)); margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-xp-0); }
 :root[data-ui="iron"] .wk-said:empty { display: none; }
 

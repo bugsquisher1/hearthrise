@@ -2907,7 +2907,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "'shop', true, 'services'),", "'services', true),"]] },
   /* iron play-test P2-7: an open card's one way out is Got it; the cross is the folded tab's alone */
   { name: 'an open card loses the cross beside Got it', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', `esc(t('coach.minimize')) + '"></button>' + close + '<b>'`, `esc(t('coach.minimize')) + '"></button><b>'`]] },
+    edits: [['src/shell/launcher-coach.js', `esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">'`, `esc(t('coach.minimize')) + '"></button><b class="hs-coach-title">'`]] },
 ];
 
 /* fixtures/h1.js `plant`, widened to the world engine and its manifests (the map cases read them):

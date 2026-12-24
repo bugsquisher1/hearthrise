@@ -699,7 +699,9 @@ for (const [id, row] of Object.entries(foldRows('item', {}, GROUND_PACKS, (p) =>
 for (const j of IMBUE_JOBS) {
   if (Object.prototype.hasOwnProperty.call(ITEMS, j.face)) throw new Error('made imbuement ' + j.face + ' is already an item');
   const set = [...Object.entries(j.inputs), [streamFaceOf('remains', j.band), IMBUE.remains]];
-  if (set.some(([id]) => !ITEMS[id])) throw new Error('made imbuement ' + j.face + ': a part, its essence or its band\'s Remains is no item');
+  /* a whole-catalogue generator may read a view with some ground packs left out (tools/pack/whole.mjs): no part there, no item there. In the
+     game itself every pack is in, and validateImbues refuses a part on no open ground (tests/imbue.mjs IM-3) */
+  if (set.some(([id]) => !ITEMS[id])) continue;
   ITEMS[j.face] = { n: IMBUE_RULES[j.imbue].name, icon: '🔮', v: set.reduce((a, [id, n]) => a + n * (ITEMS[id].v || 0), 0), raw: true, tag: 'imbue' };
 }
 const RETIRED_IMBUE_VALUE = Object.freeze({ fire_edge: 1120, brute_edge: 1080, small_brute_edge: 134, swarm_edge: 104, fire_ward: 504, brute_ward: 114, life_leech: 524, small_life_leech: 154,

@@ -484,7 +484,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
    (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. Carried whole by the
    crossbow bolts' own file, which applies after it. */
-export const OUT_NAME = '1952-crossbow-bolts-hunt-sessions-catalogue.generated.sql';
+/* 2041-imbuements-hunt-sessions-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 1952 is staged before it and this forward file
+   carries it whole. Only the vendor's values move: the 25 made imbuements. ORDER: after 2040. EDGE-ORDER: either. */
+export const OUT_NAME = '2041-imbuements-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

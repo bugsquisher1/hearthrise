@@ -50,7 +50,17 @@ export const IMBUE = Object.freeze({
   /* work-hours of an Artificing hero a make, in permille (09 4.3: 0.53 work-hours each for 20 hunted hours) */
   workPm: 530,
   qualities: Object.freeze(['plain', 'fine', 'master']),
+  /* a worn imbuement with less than this left takes its next one from Storage by itself (the longest window a settle plays, so it never runs out
+     inside one while Storage holds another) */
+  aheadHours: 6,
+  /* so many of ONE boss's piece add these hours to a worn imbuement */
+  extendPieces: 2,
+  extendHours: 10,
 });
+/* the bosses' own pieces, any of which adds hours (hr_imbue_extend) */
+export const EXTEND_PIECES = Object.freeze(['knotted_tails', 'grayjaw_whisker', 'orchard_boar_tusk', 'rooks_moss_charm', 'sluice_crust', 'yew_plume', 'brills_tally',
+  'coppercaps_tallow', 'furnace_hinge', 'coldwell_key', 'hasks_coin', 'marls_thorn_crown', 'brannocks_tallow', 'kiln_door_hinge', 'sallows_cotton', 'smolder_coal',
+  'nibbs_ore', 'crales_noose']);
 export const ESSENCE = 'magic_essence';
 
 /* the equip slot each kind sits in: one of each a hero, a new one takes the old one's place and its unused hours come back */
@@ -67,7 +77,7 @@ export const IMBUE_RULES = Object.freeze({
   ...family('human_slayer', { name: 'Human Slayer', kind: 'edge', raises: 'offense', when: slays('human'), key: 'slay_human', tip: 'You deal {pct}% more damage to Humans.' }, [30, 40, 50],
     [{ maze_ticket: 15, hawthorn_sprig: 10 }, { pike_ferrule: 20, kennel_tag: 4 }, { briar_hook: 20, sowers_bag: 10 }]),
   ...family('undead_slayer', { name: 'Undead Slayer', kind: 'edge', raises: 'offense', when: slays('undead'), key: 'slay_undead', tip: 'You deal {pct}% more damage to Undead.' }, [null, 40, 50],
-    [null, { ice_shard: 25, cutters_tongs: 10 }, { flesher_blade: 15, nose_ring: 3 }]),
+    [null, { ice_shard: 15, cutters_tongs: 15 }, { flesher_blade: 15, nose_ring: 3 }]),
   ...family('elemental_slayer', { name: 'Elemental Slayer', kind: 'edge', raises: 'offense', when: slays('elemental'), key: 'slay_elemental', tip: 'You deal {pct}% more damage to Elementals.' }, [30, 40, 50],
     [{ glowing_copper_fleck: 15, foremans_lash: 2 }, { ford_weed: 20, toll_token: 5 }, { wisp_glass: 15, soldiers_badge: 7 }]),
   ...family('might', { name: 'Might', kind: 'edge', raises: 'offense', key: 'might', tip: 'You deal {pct}% more damage.' }, [15, 20, 25],

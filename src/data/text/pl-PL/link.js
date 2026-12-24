@@ -14,7 +14,7 @@ export const LINK = {
   in: '{label} {where:w}',
   done_tamsin_pays_for_tasks_a_day_so: 'Tamsin płaci za {perDay} [zlecenie|zlecenia|zleceń] dziennie, więc za to zapłaci {left}.',
   after_the_reset_in: 'po odnowieniu za {left}',
-  done_make_room_in_your_bag_for_what: 'Zrób w torbie miejsce na nagrodę od Tamsin.',
+  done_make_room_in_your_bag_for_what: 'Za mało miejsca w torbie i Magazynie, by odebrać.',
   done_tamsin_pays_when_you_are_back_in: 'Nagroda po powrocie do miasta',
   done_visit_tamsin_to_be_paid: 'Idź do Tamsin po zapłatę.',
   an_item: '{item}',

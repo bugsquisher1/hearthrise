@@ -1091,7 +1091,7 @@ async function nodeRules(M) {
   }
 
   { // LV-31 ANDY'S OWN PARTY SWITCHED BACK (#65, live v0.2.45: four heroes of one account at Coppercap Warrens, toggled
-    // between). The viewer (the tank) is away 40 s to 70 s; the heroes viewed meanwhile settle and push frames (`unview`).
+    // between). The viewer (the tank) is away 30 s to 60 s; the heroes viewed meanwhile settle and push frames (`unview`).
     // A monster an earlier pose placed alive and the newest snapshot holds dead must not stand once the screen reaches the
     // snapshot (it stood about half a second at its last drawn HP, then fell anew when the catch-up revived the scene).
     const roles = ['tank', 'ranger', 'mage', 'healer'];
@@ -1109,7 +1109,7 @@ async function nodeRules(M) {
         bar: [], partyRoles: roles, leaveTogether: true, lead: i === 0 });
       return mi;
     });
-    const SW = [LIVE_H.T0 + 40000, LIVE_H.T0 + 70000];
+    const SW = [LIVE_H.T0 + 30000, LIVE_H.T0 + 60000];   // (from 40 s the four's v0.3.44 fights left the planted stand-up nothing to show)
     const r = { deadSeen: 0, stood: 0, stoodIds: new Set(), unnamed: 0, frames: 0 };
     const warn = console.warn; console.warn = () => { r.unnamed++; };
     try {
@@ -1355,6 +1355,7 @@ async function nodeRules(M) {
         r.frames(ask.at + 400);
         console.log(`  LV-44 a death: asked ${ask.at - r.hit} ms from its last blow on the canvas, ${end.at - ask.at} ms before its boundary, as ${ask.kind} in ${ask.ms} ms`);
         ok('LV-44', Math.abs(ask.at - r.hit) <= 200, `a death was asked ${ask.at - r.hit} ms from its last blow on the canvas`);
+        ok('LV-44', end.at - ask.at >= 100, `a death was asked ${end.at - ask.at} ms before its boundary, want it at the last blow of the swing it falls in`);
         ok('LV-44', ask.kind === 'end' && ask.ms === askMs, `a death on screen was asked as ${ask.kind} in ${ask.ms} ms (want 'end' in ${askMs})`);
         const c = r.srv.commit(ask.at);
         ok('LV-44', !!c && c.ends.length === 1 && c.ends[0].reason === 'died' && r.srv.inst.settled_to_ms === end.at, `the server's engine at that instant: ${JSON.stringify(c && c.ends)}, settled to ${r.srv.inst.settled_to_ms - end.at} ms of the boundary`);

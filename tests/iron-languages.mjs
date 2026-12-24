@@ -243,7 +243,13 @@ async function checks(overrides, shots, opts) {
       if (runs('IL-4')) {
         if (!(await openWin(page, 'c', 'character')) || !(await wait(page, (x) => !!document.querySelector(x), CHARACTER + '.ic-skill', 6000))) fails.push('IL-4 the Character did not open' + at);
         else { await page.waitForTimeout(500); say('IL-4', await page.evaluate(FIT, { sel: CHARACTER + ':is(.ic-skill > span, .ic-under .ik-row > :first-child)', apart: CHARACTER + '.ic-skill > span' }));
-          if (viewport.width === 1366) say('IL-4', await page.evaluate(ONE_LINE, CHARACTER + '.ic[data-form="short"] :is(.ic-hero-facts .ik-row > :first-child, .ic-over .ik-sec)')); await shot(page, 'character-' + lang + '-' + viewport.width); }
+          await shot(page, 'character-' + lang + '-' + viewport.width);
+          if (viewport.width === 1366) {   // the short form: at 1366 x 768 the whole one fits since v0.3.44, so on a laptop's page under its browser's bars
+            await page.setViewportSize({ width: 1366, height: 641 }); await page.waitForTimeout(900);
+            if (!(await page.$(CHARACTER + '.ic[data-form="short"]'))) fails.push('IL-4 CONTROL: the Character is not in its short form' + at + ' x 641');
+            say('IL-4', (await page.evaluate(FIT, { sel: CHARACTER + '.ic-skill > span', apart: CHARACTER + '.ic-skill > span' })).concat(await page.evaluate(ONE_LINE, CHARACTER + '.ic[data-form="short"] :is(.ic-hero-facts .ik-row > :first-child, .ic-over .ik-sec)')));
+            await shot(page, 'character-short-' + lang); await page.setViewportSize(viewport); await page.waitForTimeout(600);
+          } }
       }
       if (runs('IL-5')) {
         if (!(await openWin(page, 'o', 'characters')) || !(await wait(page, () => !!document.querySelector('.hz-acts > button'), null, 6000))) fails.push('IL-5 the Heroes did not open' + at);
@@ -347,7 +353,7 @@ async function checks(overrides, shots, opts) {
       if (!C.up || !(await openWin(C.page, 'h', 'hunts')) || !(await wait(C.page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt-name').length > 5, null, 8000))) fails.push('IL-10 Hunts did not open in ' + lang);
       else {
         await C.page.evaluate(() => document.fonts.ready); await C.page.waitForTimeout(400);
-        await C.page.evaluate(() => { document.querySelector('[data-hs-win="hunts"] .hw-hunt-name').closest('.hw-hunt').style.width = '222px'; });   // the row beside a drawn scrollbar, which this browser hides
+        await C.page.evaluate(() => { for (const e of document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt-name')) e.closest('.hw-hunt').style.width = '222px'; });   // each row beside a drawn scrollbar, which this browser hides
         const bad = await C.page.evaluate(FIT, { sel: '[data-hs-win="hunts"] .hw-hunt-name' });
         if (bad.length) fails.push('IL-10 in ' + lang + ': ' + bad.slice(0, 3).join(' | '));
         await shot(C.page, 'hunts-' + lang + '-1366');
@@ -365,7 +371,7 @@ async function checks(overrides, shots, opts) {
         const byId = (id) => page.evaluate(async (i) => { const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove();
           for (let k = 0; k < 30 && !document.querySelector('[data-hs-win="' + i + '"]:not(.is-leaving) .hs-win-name'); k++) await new Promise((r) => setTimeout(r, 100)); }, id);
         const shut = () => page.evaluate(() => document.querySelectorAll('[data-hs-close]').forEach((b) => { if (b.offsetParent) b.click(); }));
-        for (const id of ['hearth', 'tally', 'friends']) {
+        for (const id of ['hearth', 'tally', 'friends', 'report']) {   // since v0.3.44 the first three have the room; Report a Problem does not
           await byId(id); await page.waitForTimeout(400);
           const bad = await page.evaluate(TITLE, id);
           if (bad) fails.push('IL-8' + at + ' ' + id + ' ' + bad);
@@ -448,9 +454,9 @@ const MUTANTS = [
   ['IL-12 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
   ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
   ['IL-13 a long weapon is written in the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }', '  '],
-  ['IL-13 the weapon type under the padlock is cut', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; font-weight: 500; }', ''],
+  ['IL-13 the weapon type under the padlock is cut', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; font-weight: 500; }', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: 0; }'],
   ['IL-13 the padlock keeps its size over two lines', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }', ''],
-  ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
+  ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(44 * var(--m-tp)) calc(12 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }', ''],
   ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }', ''],
   ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 76px', 'minmax(0, 1fr) 96px 186px 76px'],
   ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 76px 42px', '148px 186px 40px 42px'],

@@ -129,7 +129,7 @@ export const OPENINGS = Object.freeze({
       drover: ['Walks the dead teams up the road. When one falls over, he swears at it until it gets up.', 'Leva os bois mortos estrada acima. Quando um cai, ele xinga até o bicho levantar.', 'Prowadzi martwe zaprzęgi pod górę. Kiedy któryś padnie, klnie na niego, aż wstanie.'],
       wagonmaster: ['Still on the box of the lead wagon, holding the waybill. He wants a signature.', 'Continua sentado na primeira carroça, com a guia de carga na mão. Quer uma assinatura.', 'Wciąż siedzi na pierwszym wozie i trzyma list przewozowy. Chce podpisu.'],
     } },
-  carters_rest: { chart: ['morrow_hills', 92, 326, [112, 0, 52, 44]], light: [0xc08a3a, 0xffb85a], owes: 'tests/hunt-core/danger.mjs opens this ground unmeasured to prove its Trait craft rule: once it is open, that mutant needs another ground',
+  carters_rest: { chart: ['morrow_hills', 92, 326, [112, 0, 52, 44]], light: [0xc08a3a, 0xffb85a],
     en: ['Innkeeper\'s Mead Barrel', 'The trolls drank the mead and left everything else'],
     'pt-BR': ['Barril de Hidromel do Estalajadeiro', 'Os trolls beberam o hidromel e deixaram todo o resto'],
     'pl-PL': ['Beczka Miodu Karczmarza', 'Trolle wypiły miód, a całą resztę zostawiły'],

@@ -1419,7 +1419,7 @@ const MUTANTS = [
   /* the designer's ruling (a), 2026-11-29: the real rows a release would move (a pack opened as `tools/pack.mjs ship` opens it: a named file).
      An open ground's gearLevel cannot be planted deeper (danger.js refuses a piece dropped at two item Levels at load), so the band reading
      past the real rows is the case's fixtures' */
-  { name: 'a band 5 ground opens before the Trait craft', case: 'traitorder', edits: [['src/data/grounds/carters_rest/pack.js', "  status: 'staged',\n  sql: null,", "  status: 'open',\n  sql: '2099-01-01-pack-carters_rest.generated.sql',"]] },
+  { name: 'a piece the band 5 grounds were measured in loses its open drop', case: 'traitorder', edits: [['src/data/grounds/hasks_ford/pack.js', ", { id: 'warband_bulwark', everyHours: 15, ch: 0.000524, band: 'rare' }", '']] },
   { name: 'a ground off the scale opens', case: 'traitorder', edits: [['src/data/grounds/unmarked_catacombs/pack.js', "  status: 'staged',\n  sql: null,", "  status: 'open',\n  sql: '2099-01-01-pack-unmarked_catacombs.generated.sql',"]] },
 ];
 

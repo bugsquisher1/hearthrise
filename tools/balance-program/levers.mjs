@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/balance-program/levers.mjs — THE BALANCE LEVER REGISTRY (Tyler's baseline directive of 2026-11-21, deliverable 2; lane BL-2).
 //
-//   node tools/balance-program/levers.mjs              the counts, the problems, and how many lines and values moved since --write
+//   node tools/balance-program/levers.mjs              the counts, the problems, and how many values moved since --write
 //   node tools/balance-program/levers.mjs --write      writes tools/balance-program/levers.json (every lever, its 8 fields, the binding pins)
 //                                                      and the generated tables in docs/design/balance-baseline/02-lever-registry.md. Stamps
 //                                                      the baseline commit (the overhaul's starting build, 861ae52e3) and whether this
@@ -10,7 +10,7 @@
 //   node tools/balance-program/levers.mjs --check      exit 1 on a STRUCTURAL problem: a top-level binding in the rule code that holds a typed
 //                                                      number and no lever row or not-a-lever reason claims; a NEW typed number or a new key in
 //                                                      a pinned binding; a lever site whose anchor is gone; a knob, patch or test a row names
-//                                                      that does not hold; levers.json not written from today's rows. A moved line or value is
+//                                                      that does not hold; levers.json not written from today's rows. A moved value is
 //                                                      NOT a failure (a balance lane moves values): it is counted and --write re-reads it
 //   node tools/balance-program/levers.mjs --selftest   plants files in memory; each structural problem must be caught and a value change
 //                                                      must not be
@@ -28,6 +28,12 @@
 // field), `open` (nothing: a table keyed by content ids). Numbers 0, 1, 2, 100 and 1000 are invisible to the count (census's rule), so a
 // lever written in them (the blow's base 2, SHOP_PREMIUM 2) is listed by hand. SQL catalogues are listed by hand too: --check proves each
 // named SQL anchor still exists, never that no new SQL constant appeared.
+//
+// levers.json MERGES BY ITSELF where two branches moved different levers (2026-12-24). It held a census of the rule code, a hash of every
+// authored row together, each site's line number and each lever's list of tests that mention it: totals and addresses any branch moves, so 31
+// of the 130 joins that conflicted in a day conflicted there and 27 in the doc's copy. They are read from the tree when this file runs (the
+// first command prints them) and no longer kept. What the check compares is kept: the pins, and a hash a lever row, so a row edited without
+// --write is still a failure, and now named.
 //
 // Exit: 0 ran / clean · 1 a --check problem or a --selftest proof failed · 2 a bad argument.
 // mutant-anchors: none — --selftest plants on an in-memory file map and in-memory rows; no tracked file is patched
@@ -183,7 +189,7 @@ export function buildModel(ctx) {
       sites: sites.map(({ patchable, ...s }) => s),
       definition: L.def, range: L.range, touches: L.touches, outcomes: L.out || [], formulas: f, reach: reachOf(f),
       class: L.cls, change: L.change || changeOf(L.at || []),
-      tests: { asserts, mentions: mentions.slice(0, 8), mentionCount: mentions.length, verdict: asserts.length ? 'asserted' : mentions.length ? 'mentioned only' : 'none' },
+      tests: { asserts, mentions, verdict: asserts.length ? 'asserted' : mentions.length ? 'mentioned only' : 'none' },
       perturb: { ...p, ...(p.kind === 'patch' && sites.length ? { from: sites.map((s) => s.file + ': ' + s.text) } : {}),
         existingPatches: [...new Set([...patchesOf(sites), ...(p.knob ? knobPatches(p.knob) : [])])].sort() },
       ...(L.rows ? { rows: { what: L.rows.what, homes: L.rows.homes.map((h) => h.at) } } : {}),
@@ -209,7 +215,7 @@ export function buildModel(ctx) {
     const mine = bindings.filter((b) => h.re.test(key(b)));
     if (!mine.length) { bad('home', h.pattern + ' (' + [...h.levers].join(', ') + ') matches no binding that holds a typed number'); continue; }
     const keys = [...new Set(mine.flatMap((b) => b.keys))].sort();
-    pins[h.pattern] = h.pin === 'open' ? { pin: 'open', bindings: mine.length } : h.pin === 'keys' ? { pin: 'keys', keys, bindings: mine.length } : { pin: 'count', keys, typed: mine.reduce((a, b) => a + b.typed.length, 0), bindings: mine.length };
+    pins[h.pattern] = h.pin === 'open' ? { pin: 'open' } : h.pin === 'keys' ? { pin: 'keys', keys } : { pin: 'count', keys, typed: mine.reduce((a, b) => a + b.typed.length, 0) };
   }
   if (ctx.pins) {
     for (const [pattern, now] of Object.entries(pins)) {
@@ -271,8 +277,23 @@ function baselineStamp(root) {
   return { ref: BASELINE.ref, commit, ruleCodeSameAsBaseline: same };
 }
 
-/* the fields a person writes: the registry is stale when they move and --write was not run */
-const authoredHash = (levers, notLevers) => sha(JSON.stringify([levers.map(({ rows, ...L }) => ({ ...L, rows: rows ? { what: rows.what, homes: rows.homes } : null })), notLevers]));
+/* the fields a person writes, a hash a row: the registry is stale when one moves and --write was not run */
+const authoredHash = ({ rows, ...L }) => sha(JSON.stringify({ ...L, rows: rows ? { what: rows.what, homes: rows.homes } : null }));
+/** Every authored row that levers.json was not written from: { kind: 'stale', what } each. Pure. */
+export function authoredProblems(stored, levers, notLevers) {
+  const out = [], stale = (what) => out.push({ kind: 'stale', what: what + ' since ' + LEVERS_FILE + ' was written: run --write' });
+  const was = new Map();
+  for (const L of stored.levers || []) { if (was.has(L.id)) stale('lever ' + L.id + ' stands twice (a merge kept both), so it moved'); was.set(L.id, L.authored); }
+  for (const L of levers) if (!was.has(L.id)) stale('lever ' + L.id + ' is new'); else if (was.get(L.id) !== authoredHash(L)) stale('lever ' + L.id + '\'s row moved');
+  const now = new Set(levers.map((L) => L.id));
+  for (const id of was.keys()) if (!now.has(id)) stale('lever ' + id + ' went');
+  const key = (n) => JSON.stringify([n.at, n.why]), a = new Set((stored.notLevers || []).map(key)), b = new Set(notLevers.map(key));
+  for (const n of notLevers) if (!a.has(key(n))) stale('NOT_LEVERS ' + n.at + ' is new or moved');
+  for (const n of stored.notLevers || []) if (!b.has(key(n))) stale('NOT_LEVERS ' + n.at + ' went or moved');
+  return out;
+}
+/** A lever as levers.json keeps it: no line numbers and no list of the tests that mention it (any branch moves those). */
+const kept = (L, src) => ({ ...L, sites: L.sites.map(({ line, ...s }) => (void line, s)), tests: { asserts: L.tests.asserts, verdict: L.tests.verdict }, authored: authoredHash(src) });
 
 async function write(root) {
   const ctx = treeCtx(root, null);
@@ -281,26 +302,25 @@ async function write(root) {
   const baseline = baselineStamp(root);
   const doc = {
     schema: SCHEMA, generatedBy: 'tools/balance-program/levers.mjs --write', baseline,
-    authored: authoredHash(LEVERS, NOT_LEVERS),
     fields: FIELDS, categories: CATEGORIES, classes: CLASSES, perturbKinds: PERTURB_KINDS, gaps: GAPS,
-    counts: countsOf(m), census: m.census, problems: m.problems,
-    levers: m.levers,
+    problems: m.problems,
+    levers: m.levers.map((L) => kept(L, LEVERS.find((x) => x.id === L.id))),
     notLevers: NOT_LEVERS.map(({ at, why }) => ({ at, why })),
     pins: m.pins,
   };
   writeFileSync(join(root, LEVERS_FILE), JSON.stringify(doc, null, 1) + '\n');
-  writeDoc(root, doc);
-  return doc;
+  writeDoc(root, { ...doc, counts: countsOf(m) });
+  return { ...doc, counts: countsOf(m), census: m.census };
 }
 
 export const FIELDS = Object.freeze({
-  sites: '1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)',
+  sites: '1. where it lives: file, the source line, the binding (resolved from an anchor by --write; no line number, every branch moves those)',
   definition: '2. its value or definition (the source line is the value as written today)',
   range: '3. valid range and constraints (validators, caps, rulings)',
   touches: '4. the systems and outcomes it moves (outcomes: balance-matrix METRICS ids where the matrix measures them; reach: formulas downstream in formulas-architecture.json)',
   class: '5. global coefficient, archetype parameter, content attribute, or an exception (intentional, or accidental per 44 class 4)',
   change: '6. data or config, code, or SQL',
-  tests: '7. a test that asserts it (authored, checked to read the lever), and every test file that names its binding',
+  tests: '7. a test that asserts it (authored, checked to read the lever), and whether any test file names its binding',
   perturb: '8. how the simulator perturbs it: a knobs.json knob, a patch edit balance-matrix.mjs can apply, a matrix cell variant, or NOT PLAYABLE with the gap',
 });
 
@@ -326,8 +346,7 @@ export function docTables(doc) {
   });
   t.COUNTS = ['| Category | Levers | Global | Archetype | Content | Exception | On a knob | Not playable | A test asserts it |', '|---|---|---|---|---|---|---|---|---|', ...catRows,
     '| **All** | **' + c.levers + '** | ' + (c.byClass.global || 0) + ' | ' + (c.byClass.archetype || 0) + ' | ' + (c.byClass.content || 0) + ' | ' + ((c.byClass['exception-intentional'] || 0) + (c.byClass['exception-accidental'] || 0)) + ' | ' + (c.byPerturb.knob || 0) + ' | ' + Object.entries(c.byPerturb).filter(([k]) => k.startsWith('not-playable')).reduce((a, [, n]) => a + n, 0) + ' | ' + (c.byTest.asserted || 0) + ' |'].join('\n');
-  t.CENSUS = ['| | Count |', '|---|---|', '| Top-level bindings in the rule code that hold a typed number | ' + doc.census.bindings + ' (in ' + doc.census.files + ' files, ' + doc.census.typed + ' typed numbers) |',
-    '| Claimed by a lever | ' + doc.census.lever + ' |', '| Claimed by a not-a-lever reason | ' + doc.census.notLever + ' |', '| Unclaimed | ' + doc.census.unclaimed + ' |',
+  t.CENSUS = ['| | |', '|---|---|', '| Top-level bindings in the rule code that hold a typed number, claimed and not | `node tools/balance-program/levers.mjs` prints today\'s. An unclaimed one is a red `--check` |',
     '| Exceptions, intentional and accidental | ' + (c.byClass['exception-intentional'] || 0) + ' and ' + (c.byClass['exception-accidental'] || 0) + ' |',
     '| Values read at | ' + String(doc.baseline.commit || 'unknown').slice(0, 9) + ' (' + doc.baseline.ref + '). Rule code and migrations the same as the baseline: ' + (doc.baseline.ruleCodeSameAsBaseline ? 'yes' : 'NO') + ' |'].join('\n');
   const flagRows = [];
@@ -361,19 +380,18 @@ function check(root, { strict }) {
   if (!stored) problems.push({ kind: 'stale', what: LEVERS_FILE + ' is missing: run --write' });
   else {
     if (stored.schema !== SCHEMA) problems.push({ kind: 'stale', what: LEVERS_FILE + ' is ' + stored.schema + ', not ' + SCHEMA });
-    if (stored.authored !== authoredHash(LEVERS, NOT_LEVERS)) problems.push({ kind: 'stale', what: 'the lever rows or NOT_LEVERS moved since ' + LEVERS_FILE + ' was written: run --write' });
+    problems.push(...authoredProblems(stored, LEVERS, NOT_LEVERS));
   }
   /* drift is information, not a failure */
-  let moved = 0, valued = 0;
+  let valued = 0;
   if (stored) for (const L of m.levers) {
     const was = stored.levers.find((x) => x.id === L.id);
     if (!was) continue;
-    if (L.sites.map((s) => s.line).join() !== was.sites.map((s) => s.line).join()) moved++;
     if (L.sites.map((s) => s.text).join() !== was.sites.map((s) => s.text).join()) valued++;
   }
   console.log('levers: ' + m.levers.length + ' levers; ' + m.census.bindings + ' bindings hold a typed number (' + m.census.lever + ' claimed by a lever, ' + m.census.notLever + ' by a not-a-lever reason, ' + m.census.unclaimed + ' unclaimed)');
-  if (stored) console.log('  since --write: ' + moved + ' lever(s) moved line, ' + valued + ' changed their source line (a value or its text). --write re-reads both' + (strict ? ' (--strict: a failure)' : ''));
-  if (strict && (moved || valued)) problems.push({ kind: 'stale', what: moved + ' moved, ' + valued + ' changed since --write' });
+  if (stored) console.log('  since --write: ' + valued + ' lever(s) changed their source line (a value or its text). --write re-reads it' + (strict ? ' (--strict: a failure)' : ''));
+  if (strict && valued) problems.push({ kind: 'stale', what: valued + ' changed since --write' });
   for (const p of problems) console.error('  ✗ [' + p.kind + '] ' + p.what);
   return problems.length ? 1 : 0;
 }
@@ -440,8 +458,17 @@ function selftest() {
   ok(has(run({}, { notLevers: [...NOT, { at: 'src/data/gone.js#X', why: 'x' }] }), 'stale', 'gone.js'), 'a reason that matches nothing is caught');
   ok(has(run({}, { levers: [...base(), base()[0]] }), 'lever', 'listed twice'), 'a lever listed twice is caught');
   ok(patternRe('src/data/grounds/*/pack.js#default').test('src/data/grounds/hasks_ford/pack.js#default') && !patternRe('src/data/*.js#X').test('src/data/world/a.js#X'), 'a * is one segment, never a folder');
+  /* PLANT 9: the registry not written from today's rows, row by row, and what a merge can leave */
+  const wrote = (levers, notLevers = NOT) => ({ levers: levers.map((L) => ({ id: L.id, authored: authoredHash(L) })), notLevers });
+  const told = (stored, levers = base(), notLevers = NOT) => authoredProblems(stored, levers, notLevers);
+  ok(told(wrote(base())).length === 0, 'control: rows as written are current');
+  ok(told(wrote(base()), base().map((L) => (L.id === 'econ.fee' ? { ...L, range: 'above 0' } : L))).some((p) => p.what.includes('econ.fee')), 'an edited row is caught and named');
+  ok(told(wrote(base().slice(1))).some((p) => p.what.includes(base()[0].id + ' is new')), 'a row levers.json was not written with is caught');
+  ok(told(wrote(base()), base().slice(1)).some((p) => p.what.includes('went')), 'a row taken out is caught');
+  ok(told(wrote([...base(), base()[0]])).some((p) => p.what.includes('twice')), 'a row a merge kept twice is caught');
+  ok(told(wrote(base()), base(), [{ ...NOT[0], why: 'another reason' }, ...NOT.slice(1)]).length === 2, 'a reason that moved is caught on both sides');
   for (const f of fails) console.error('  ✗ ' + f);
-  console.log(fails.length ? 'levers --selftest: ' + fails.length + ' proof(s) FAILED' : 'levers --selftest: ' + proofs + ' proofs hold (unclaimed, new key, new number, new field, lost anchor, bad knob, bad patch, bad gap, bad test, stale reason; a new row and a moved value pass)');
+  console.log(fails.length ? 'levers --selftest: ' + fails.length + ' proof(s) FAILED' : 'levers --selftest: ' + proofs + ' proofs hold (unclaimed, new key, new number, new field, lost anchor, bad knob, bad patch, bad gap, bad test, stale reason, a registry not written from today\'s rows; a new row and a moved value pass)');
   return fails.length ? 1 : 0;
 }
 

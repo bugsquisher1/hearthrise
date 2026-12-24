@@ -1729,6 +1729,12 @@ jobs:
         run: |
           node tests/cut-sweep.mjs
           node tools/mutant-gate.mjs node tests/cut-sweep.mjs --mutate
+      # tests/edge-comments.mjs
+      - name: The engine ships without its comments and is the same program (tests/edge-comments.mjs)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/edge-comments.mjs
+          node tools/mutant-gate.mjs node tests/edge-comments.mjs --selftest
       # tests/item-give.mjs
       - name: Item give — a stack moves between two of one account's heroes in one call
         if: ${{ !cancelled() }}

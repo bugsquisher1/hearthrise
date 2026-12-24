@@ -344,7 +344,7 @@ async function selftest() {
   const packIn = async (id, scratch) => {
     const t = await treeOf(readCandidate(id, reg), reg, { scratch });
     try {
-      for (const f of ['tools/pack-edge.mjs', 'tests/_is-main.mjs']) { mkdirSync(dirname(join(t.root, f)), { recursive: true }); cpSync(join(ROOT, f), join(t.root, f)); }
+      for (const f of ['tools/pack-edge.mjs', 'tools/strip-comments.mjs', 'tests/_is-main.mjs']) { mkdirSync(dirname(join(t.root, f)), { recursive: true }); cpSync(join(ROOT, f), join(t.root, f)); }
       return await bundleVariantProblems(t.root);
     } finally { t.done(); }
   };

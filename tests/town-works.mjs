@@ -38,6 +38,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { sqlHelpers, plannedHelpers } from './_plan-cache.mjs';
 import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
@@ -883,8 +884,10 @@ const ARMS = {
     const before = await inventory();
     /* SIZED pins its own view, and REMEMBERS splices it: the view goes back to SIZED's text first and is spliced again after, as a replay does */
     const own = MIG(SIZED), at = own.indexOf('create or replace function public.hr_town_works_view(');
+    await sqlHelpers(db);
     await db.exec(own.slice(at, own.indexOf('$fn$;', at) + 5));
     for (const f of [CATALOGUE, SIZED, REMEMBERS]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
+    await plannedHelpers(db);
     if ((await inventory()) !== before) out.push('a second apply moved a body');
     if ((await total(db)) !== 1000) out.push('a second apply lost the total: ' + (await total(db)));
     if (Number(await one(db, 'select gold from public.town_works_gifts where user_id = $1', [A])) !== 1000) out.push('a second apply lost the gifts');

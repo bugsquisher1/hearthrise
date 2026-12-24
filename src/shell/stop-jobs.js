@@ -3,7 +3,7 @@
 //
 // The Hunts page's foot says it right over Start: a hero in training with Stop Training, heroes at jobs with Stop Job. A job's Stop is one a hero,
 // the server's, as the Work window's own (trade-intents.js stopTradeJobs): the goods made stay, the rest comes back with its fee. Training's is
-// the Training window's own (training-intents.js stopTraining). Neither asks first there, nor here. Start is then the player's to press.
+// the hunt's own leave, as the Training window's (training-intents.js stopTraining, kept off the first load). Neither asks first there, nor here. Start is then the player's to press.
 //   holdsHtml()                              the lines (built once, in the foot)
 //   yardHold(cs)                             "Fingerguns is training. Stop the training first.", or ''. Pure
 //   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending }
@@ -19,7 +19,6 @@ import { text, prop, attr } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { trainingOf } from '../data/training.js';
 import { stopTradeJobs } from '../session/trade-intents.js';
-import { stopTraining } from '../session/training-intents.js';
 
 export const holdsHtml = () => '<div class="hw-enter-holds" hidden>' + ['stop-training', 'stop-jobs'].map((act) => '<div hidden><p class="hw-enter-why"></p><button type="button" class="hh-tool" data-hs-act="' + act + '" hidden></button></div>').join('') + '</div>';
 
@@ -50,7 +49,7 @@ export function patchHolds(det, ctx, v) {
 }
 
 export function actStopTraining(ctx, sc, repaint) {
-  runIntent(sc, repaint, () => stopTraining(ctx.character), t('training.busy_stop'), () => '', ctx.character);
+  runIntent(sc, repaint, () => ctx.character.leaveHunt(), t('training.busy_stop'), () => '', ctx.character);
 }
 
 export function actStopJobs(ctx, sc, repaint, party) {

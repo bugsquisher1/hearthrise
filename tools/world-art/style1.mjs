@@ -33,6 +33,9 @@ const CODE_SPRITES = Object.freeze(['loot_bag', 'signpost']);
 /** Is this sidecar style 1, with a style-1 source? (`find`: 'set/id' -> that sidecar, for a variety's sources) */
 /* the classes a drawing script may make: nothing in them stands in the world (art-budget.js CLASSES) */
 const DRAWN_CLASSES = Object.freeze(['vfx', 'plume', 'glint', 'ripple', 'turning', 'stir']);
+/* THE SEASON'S TWO (Tyler 2026-12-23, the Christmas tree by the Hearth; no generation before January 14): the one standing art drawn by hand here, by
+   name and by its own script (season-art.mjs, in the kit's pine's manner), up for ten days (src/data/world/season.js). Nothing else that stands may be. */
+const SEASON_DRAWN = Object.freeze({ script: 'tools/world-art/season-art.mjs', ids: Object.freeze(['season_tree', 'season_gifts']) });
 function isStyle1(sc, scripts = [], find = () => null) {
   if (!sc || sc.style !== 's1') return false;
   if (sc.class === 'terrain' && sc.kind === 'variety') {
@@ -46,10 +49,11 @@ function isStyle1(sc, scripts = [], find = () => null) {
      building's own locked pixels moved inside their outline,
      Art Director 2026-11-16): anything that stands in the world comes from the kit. */
   const fromScript = DRAWN_CLASSES.includes(sc.class) && typeof sc.drawn === 'string' && scripts.includes(sc.drawn);
+  const fromSeason = SEASON_DRAWN.ids.includes(sc.id) && sc.drawn === SEASON_DRAWN.script && scripts.includes(sc.drawn);
   /* A TWIN of style-1 art drawn by a script here (`of`: set/id, town-life.mjs sway: its locked pixels with the cloth moved) */
   const fromTwin = typeof sc.of === 'string' && typeof sc.drawn === 'string' && scripts.includes(sc.drawn) && sc.class !== 'terrain'
     && (() => { const o = find(sc.of); return !!o && !o.of && isStyle1(o, scripts, find); })();
-  return fromLab || fromSim || fromScript || fromTwin;
+  return fromLab || fromSim || fromScript || fromSeason || fromTwin;
 }
 
 /**

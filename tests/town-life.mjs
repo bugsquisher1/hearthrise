@@ -49,12 +49,20 @@
 //             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
 //   TL-FIRE   no flame of the Great Hearth's fire is cut flat (owner 2026-12-23, "flame is cut off?": every frame's tongue stopped at the frame's own top row,
 //             9 px wide and wider): in each frame the flames end in a point, and every fuel's fire has the plain one's shape
+//   TL-SEASON the season's decoration (src/data/world/season.js, src/world/town-season.js; Tyler 2026-12-23, "a christmas tree with some presents
+//             on the left side of the hearth"): it stands from its first instant to its last and never past it, and its art is asked for only
+//             then; it draws nothing until its art is in; it is never in the map (it blocks no step); it hides no hero at a stand and fades
+//             over your hero behind it; it stands on the Hearth's west side, over the log stack; its candles turn on the beat; a tap
+//             anywhere on it does what the same tap does without it
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SEASONS } from '../src/data/world/season.js';
+import { createTownSeason } from '../src/world/town-season.js';
+import { SEE_THROUGH } from '../src/world/core/see-through.js';
 import { isMain } from './_is-main.mjs';
 import { harnessFail, verdict, report, exitOf } from './_mutant-verdict.mjs';
 import { decodePNG } from '../tools/world-art/png.mjs';
@@ -120,6 +128,32 @@ export function problems(env) {
       const wide = [...Array(f.w).keys()].filter((x) => hot(x, y) && (hot(x - 1, y) || hot(x + 1, y))).length;
       if (y > 8 || wide > 4) bad('TL-FIRE', id + ' frame ' + n + ' does not end in a point: ' + wide + ' px wide on row ' + y);
     }
+  }
+
+  /* TL-SEASON */
+  for (const row of env.seasons) {
+    const asked = [], from = Date.parse(row.from), until = Date.parse(row.until), away = { x: town.start[0], y: town.start[1] };
+    const at = (t, hero = away, landed = true) => { const s = env.createTownSeason({ sprites: book.sprites, landed: (set) => { asked.push(set); return landed; } }); let r; for (let i = 0; i < 30; i++) r = s.frame(town, hero, t + i * 100); return r; };
+    if (at(from - 60000).length || at(until).length) bad('TL-SEASON', row.id + ' stands outside its dates');
+    if (asked.length) bad('TL-SEASON', row.id + ' fetches its art outside its dates');
+    if (at(from, away, false).length) bad('TL-SEASON', row.id + ' is drawn before its art is in');
+    const props = at(from);
+    if (props.length !== row.props.length || at(until - 60000).length !== row.props.length) { bad('TL-SEASON', row.id + ' does not stand through its dates'); continue; }
+    if (town.objects.some((o) => row.props.some(([id]) => id === o.id))) bad('TL-SEASON', row.id + ' is placed in the map: it would block a step and outlive its dates');
+    const hidden = STATIONS.flatMap((s) => s.stands.concat(s.overflow || []).map(([x, y]) => [s.id, x, y])).filter(([, x, y]) => at(from, { x, y })[0].alpha !== undefined);
+    if (hidden.length) bad('TL-SEASON', row.id + ' stands before a hero at ' + hidden.map((h) => h.join(' ')).join(', '));
+    const [tree] = props, pile = town.objects.find((o) => o.id === 'woodpile' && Math.abs(o.x - tree.x - 1) < 0.5 && o.y === tree.y);
+    if (!pile) { bad('TL-SEASON', row.id + ' is not over the Hearth\'s west log stack'); continue; }
+    if (at(from, { x: pile.x, y: pile.y - 2 })[0].alpha !== SEE_THROUGH || at(from, { x: pile.x, y: pile.y + 1 })[0].alpha !== undefined) bad('TL-SEASON', row.id + ' does not fade over a hero behind it, and only then');
+    const view = { ox: (pile.x - 8) * T, oy: (pile.y - 8) * T, w: 16 * T, h: 12 * T }, draw = (props1, t) => env.composeFrame(town, book, { t, props: props1 }, view, tables, T);
+    const step = 1000 / book.sprite(tree.id).anims.idle.fps, cells = [0, 1, 2, 3].map((n) => { const d = draw(props, n * step + 1).sprites.find((q) => q.id === tree.id); return d && d.sx; });
+    if (new Set(cells).size !== 4 || (LIFE_BEAT_FPS * step) % 1000) bad('TL-SEASON', row.id + '\'s candles do not turn on the beat (cells ' + cells.join() + ')');
+    const list = draw(props, 0), bare = draw([], 0), d = list.sprites.find((q) => q.id === tree.id), stack = list.sprites.findIndex((q) => q.id === 'woodpile' && q.tx === pile.x);
+    if (list.sprites.indexOf(d) < stack) bad('TL-SEASON', 'the log stack is drawn over ' + row.id);
+    const tap = (l, X, Y) => JSON.stringify(tapAction(town, { tile: [Math.floor(X / T), Math.floor(Y / T)], hits: env.hitsUnder(l, X, Y) }, { opens: Object.assign({}, TAP_OPENS, env.sinkTaps), sites: SITE_OPENS, maps: {} }));
+    let moved = 0;
+    for (let y = d.y; y < d.y + d.h; y += 8) for (let x = d.x; x < d.x + d.w; x += 8) if (tap(list, x, y) !== tap(bare, x, y)) moved++;
+    if (moved) bad('TL-SEASON', row.id + ' takes ' + moved + ' taps meant for what is under it');
   }
 
   /* TL-SMOKE */
@@ -573,7 +607,7 @@ export function problems(env) {
 
 /* one frame of a hearth sprite: its size and its pixels */
 const fireFrame = (book, id, n) => { const f = book.frame(id, 'idle', 's', n), img = sheet(f.set); return { w: f.w, h: f.h, px: (x, y) => { const i = ((f.sy + y) * img.width + f.sx + x) * 4; return img.data.subarray(i, i + 4); } }; };
-const real = () => ({ fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
+const real = () => ({ seasons: SEASONS, createTownSeason, fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
 
 function selftest() {
   const ok = problems(real());
@@ -668,6 +702,15 @@ function selftest() {
     /* TL-TURN */
     'the wheel drawn from other pixels': { manifests: sprites('townlife', (s) => Object.assign(s, { mill_wheel: Object.assign({}, s.mill_wheel, { anims: { idle: Object.assign({}, s.mill_wheel.anims.idle, { dirs: s.water_flow.anims.idle.dirs }) } }) })) },
     'the wheel laid a pixel off': { emitters: Object.assign({}, EMITTERS, { mill: EMITTERS.mill.map((e) => (e.clip === 'mill_wheel' ? { clip: e.clip, at: [e.at[0] + 1, e.at[1]] } : e)) }) },
+    /* TL-SEASON */
+    'the tree never comes down': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => s.frame(m, h, Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
+    'the tree\'s art fetched all year': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => { o.landed('season'); return s.frame(m, h, t); } }; } },
+    'the tree drawn before its art is in': { createTownSeason: (o) => createTownSeason({ sprites: o.sprites, landed: (s) => o.landed(s) || true }) },
+    'the tree placed in the map': { town: Object.assign({}, TOWN, { objects: TOWN.objects.concat([{ id: 'season_tree', x: 134, y: 43 }]) }) },
+    'the tree over the square\'s west stands': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => s.frame(m, { x: h.x + 2, y: h.y }, t) }; } },
+    'the tree never fades': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (m, h, t) => s.frame(m, null, t) }; } },
+    'the tree\'s candles stand still': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: (...a) => s.frame(...a).map((p) => Object.assign({}, p, { anim: undefined })) }; } },
+    'the tree takes the taps': { sinkTaps: Object.assign({}, SINK_TAPS, { season_tree: { open: 'window', window: 'tally' } }) },
     /* TL-GLANCE */
     'Tamsin stares south': { glanceOf: () => 's' },
     'Tamsin turns off the beat': { glanceOf: (id, x, y, t) => glanceOf(id, x, y, t + 37) },

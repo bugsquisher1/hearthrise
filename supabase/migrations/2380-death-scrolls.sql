@@ -10,7 +10,8 @@
 --   tool to "Give to all players who died in the last 24 hours".
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
---   hr_gm_deaths(hours)                    the deaths of the last so many hours that cost something, newest first, each with what it cost and its scroll
+--   hr_gm_deaths(hours, taking)            the deaths of the last so many hours that cost something, each with what it cost and its scroll: first those a press can
+--                                          still name (no scroll yet; when `taking`, an unused one), newest first, and how many of these the page leaves out
 --   hr_gm_scroll_give(deaths, reason, idem)   one scroll for each of the deaths named. Verb `scroll_give`.
 --   hr_gm_scroll_take(deaths, reason, idem)   the unused scrolls of the deaths named, taken back. Verb `scroll_take`.
 --   hr_scroll_use(slot, id)                the PLAYER uses its hero's scroll: the Level XP, the skill XP and the Blessing that death took. Answers the envelope.
@@ -23,10 +24,11 @@
 -- - A death of the last 30 days that cost something. 500 a press, 20 presses a UTC day, a new code and a reason each. The caller names the deaths it was
 --   shown, so what is given is what was read.
 -- - Never to a Game Master account, nor to a player account of the same person (hr_gm_own_account).
--- - A hero already holding a Blessing gets the gold it paid for that one instead of a second.
+-- - A hero holds one Blessing. Used while it holds one, a scroll gives its XP and stays, with its own Blessing in it, until the hero can take that one.
+--   No gold moves, ever.
 --
 -- ── CONCURRENCY ──────────────────────────────────────────────────────────────
--- A use takes the hero's own lock (hr_hunt_lock), then its scroll, then the purse: the order of a hunt's start and of hr_blessing_buy. Two presses wait on
+-- A use takes the hero's own lock (hr_hunt_lock), then its scroll: the order of a hunt's start and of hr_blessing_buy. Two presses wait on
 -- the first, and the second reads the scroll used and answers the same envelope. A use and a take back wait on the scroll's row.
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
@@ -39,10 +41,10 @@
 do $pre$
 declare v_md5 text;
 begin
-  if to_regclass('public.hr_gm_powers') is null or to_regprocedure('public.hr_gm_own_account(uuid)') is null or to_regprocedure('public.hr_purse_move(uuid,bigint,bigint)') is null then
+  if to_regclass('public.hr_gm_powers') is null or to_regprocedure('public.hr_gm_own_account(uuid)') is null then
     raise exception '2380: apply 2072-gm-record.sql and 2073-gm-return.sql first'; end if;
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
-  if v_md5 is null or v_md5 not in ('44ebb83afd9c71e91bbaf1b44b39211d', '24f0d4a96a1bc999896d1b5e1d81f112') then
+  if v_md5 is null or v_md5 not in ('44ebb83afd9c71e91bbaf1b44b39211d', 'c48d505a2f596ea87f0deff6eb78bfe3') then
     raise exception 'PIN: hr_notices_view is neither 2073''s body nor this file''s (md5 %): another file moved it', v_md5; end if;
 end $pre$;
 
@@ -61,15 +63,16 @@ create table if not exists public.hr_death_scrolls (
   level_to   int,
   given_at   timestamptz not null default clock_timestamp(),
   seen_at    timestamptz,
+  xp_at      timestamptz,
   used_at    timestamptz,
   taken_at   timestamptz,
-  check (used_at is null or taken_at is null),
+  check (used_at is null or (taken_at is null and xp_at is not null)),
   constraint hr_death_scrolls_hero_fk foreign key (user_id, slot) references public.player_state (user_id, slot) on delete cascade
 );
 create index if not exists hr_death_scrolls_held on public.hr_death_scrolls (user_id, slot) where used_at is null and taken_at is null;
 create index if not exists hunt_session_events_deaths on public.hunt_session_events (at) where type = 'death';
 alter table public.hr_death_scrolls enable row level security;
-comment on table public.hr_death_scrolls is '2380-death-scrolls.sql: one row a death the Game Master gave a scroll for, with what that death cost. Written by hr_gm_scroll_give and hr_gm_scroll_take; used_at and seen_at by its owner (hr_scroll_use, hr_scroll_seen).';
+comment on table public.hr_death_scrolls is '2380-death-scrolls.sql: one row a death the Game Master gave a scroll for, with what that death cost. Written by hr_gm_scroll_give and hr_gm_scroll_take; xp_at (its XP given), used_at (all of it given) and seen_at by its owner (hr_scroll_use, hr_scroll_seen).';
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
   ('hr_death_scrolls', 'user_id', 'fk', 'withheld', '{}', '{}', 'What a hero''s deaths cost, held for giving back. The ledger, which is exported, carries the same movement. Goes with the hero by its foreign key.')
 on conflict do nothing;
@@ -100,7 +103,7 @@ begin
     union all
     -- DEATH-SCROLLS (2380-death-scrolls.sql): '' sorts after every other kind
     (select '', s.id, jsonb_build_object('id', s.id, 'kind', 'scroll', 'slot', s.slot, 'name', public.hr_character_name(s.user_id, s.slot), 'died', s.died_at, 'hunt', s.hunt_id, 'monster', s.monster,
-                                      'xp', s.xp, 'blessing', s.blessing, 'level_from', s.level_from, 'level_to', s.level_to, 'seen', s.seen_at is not null, 'changed', s.given_at)
+                                      'xp', case when s.xp_at is null then s.xp else '{}'::jsonb end, 'blessing', s.blessing, 'level_from', s.level_from, 'level_to', s.level_to, 'seen', s.seen_at is not null, 'changed', s.given_at)
       from public.hr_death_scrolls s where s.user_id = p_user and s.used_at is null and s.taken_at is null order by s.id limit 60)) y);
 end $fn$;
 
@@ -122,25 +125,28 @@ language sql stable security definer set search_path = public, pg_catalog as $fn
    where d.xp <> '{}'::jsonb or d.blessing
 $fn$;
 
-create or replace function public.hr_gm_deaths(p_hours int)
+create or replace function public.hr_gm_deaths(p_hours int, p_taking boolean)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
-declare c_page constant int := 500; v_uid uuid := auth.uid(); v_no jsonb; v_rows jsonb;
+declare c_page constant int := 500; c_want constant text := case when p_taking then 'given' else 'new' end; v_uid uuid := auth.uid(); v_no jsonb; v_rows jsonb; v_rest int;
 begin
   v_no := public.hr_gm_open(v_uid, 'deaths', null, null, null, null);
   if v_no is not null then return v_no; end if;
   if not public.hr_rate_ok(v_uid, 'gm:read', 120, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   if p_hours is null or p_hours < 1 or p_hours > 720 then
     return public.hr_gm_close(v_uid, 'deaths', null, null, null, null, jsonb_build_object('ok', false, 'error', 'bad_time')); end if;
-  with died as (
+  with died as materialized (
     select e.id, c.* from public.hunt_session_events e cross join lateral public.hr_death_cost(e.id) c
-     where e.type = 'death' and e.at > now() - make_interval(hours => p_hours) order by e.at desc, e.id desc limit c_page + 1),
-  own as (select u.user_id, public.hr_gm_own_account(u.user_id) as own from (select distinct d.user_id from died d) u)
-  select coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'at', d.died_at, 'player', d.user_id, 'hero', public.hr_character_name(d.user_id, d.slot), 'hunt', d.hunt_id, 'monster', d.monster,
-           'xp', d.xp, 'blessing', d.blessing, 'level_from', d.level_from, 'level_to', d.level_to,
-           'state', case when s.used_at is not null then 'used' when s.id is not null and s.taken_at is null then 'given' when o.own then 'own' else 'new' end) order by d.died_at desc, d.id desc), '[]'::jsonb)
-    into v_rows from died d join own o on o.user_id = d.user_id left join public.hr_death_scrolls s on s.event_id = d.id;
-  return public.hr_gm_close(v_uid, 'deaths', null, null, null, null, jsonb_build_object('ok', true, 'more', jsonb_array_length(v_rows) > c_page,
-    'rows', case when jsonb_array_length(v_rows) > c_page then v_rows - c_page else v_rows end));
+     where e.type = 'death' and e.at > now() - make_interval(hours => p_hours)),
+  own as (select u.user_id, public.hr_gm_own_account(u.user_id) as own from (select distinct d.user_id from died d) u),
+  told as (select d.*, case when s.used_at is not null then 'used' when s.id is not null and s.taken_at is null then 'given' when o.own then 'own' else 'new' end as state
+             from died d join own o on o.user_id = d.user_id left join public.hr_death_scrolls s on s.event_id = d.id),
+  -- the ones a press can still name stand first: with more than a page of them, the next page is there once these are done
+  put as (select t.*, row_number() over (order by (t.state = c_want) desc, t.died_at desc, t.id desc) as n from told t)
+  select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'at', p.died_at, 'player', p.user_id, 'hero', public.hr_character_name(p.user_id, p.slot), 'hunt', p.hunt_id, 'monster', p.monster,
+           'xp', p.xp, 'blessing', p.blessing, 'level_from', p.level_from, 'level_to', p.level_to, 'state', p.state) order by p.n) filter (where p.n <= c_page), '[]'::jsonb),
+         count(*) filter (where p.n > c_page and p.state = c_want)
+    into v_rows, v_rest from put p;
+  return public.hr_gm_close(v_uid, 'deaths', null, null, null, null, jsonb_build_object('ok', true, 'rest', v_rest, 'rows', v_rows));
 end $fn$;
 
 -- ── §3 GIVE, TAKE BACK, USE ──────────────────────────────────────────────────
@@ -208,10 +214,10 @@ begin
   return public.hr_gm_close(v_uid, c_verb, null, null, v_reason, p_idem, jsonb_build_object('ok', true, 'for', v_for, 'taken', v_taken));
 end $fn$;
 
--- THE PLAYER uses it. A repeat of a press whose answer was lost finds the scroll used and answers the same envelope: nothing moves twice.
+-- THE PLAYER uses it. While the hero holds a Blessing the scroll gives its XP and keeps its own Blessing for a later press. A repeat of a press whose answer was lost finds the scroll used and answers the same envelope: nothing moves twice.
 create or replace function public.hr_scroll_use(p_slot int, p_id bigint)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
-declare v_uid uuid := auth.uid(); v_no jsonb; s public.hr_death_scrolls%rowtype; k record; v_paid bigint := 0; v_blessed boolean := false;
+declare v_uid uuid := auth.uid(); v_no jsonb; s public.hr_death_scrolls%rowtype; k record; v_blessed boolean := false;
 begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
@@ -225,28 +231,26 @@ begin
   v_no := public.hr_hunt_open_refusal('scroll_use', v_uid, p_slot);
   if v_no is not null then return v_no; end if;
   if public.hr_playing(v_uid, p_slot) then return public.hr_note_rejection('scroll_use', p_slot, jsonb_build_object('ok', false, 'error', 'hero_busy')); end if;
-  update public.hr_death_scrolls d set used_at = clock_timestamp(), seen_at = coalesce(d.seen_at, clock_timestamp()) where d.id = s.id;
-  update public.player_state h set level_xp = h.level_xp + coalesce((s.xp->>'level')::bigint, 0), version = h.version + 1 where h.user_id = v_uid and h.slot = p_slot;
-  for k in select e.key as skill, e.value::bigint as n from jsonb_each_text(s.xp) e where e.key <> 'level' order by 1 loop
-    update public.player_skills p set xp = p.xp + k.n where p.user_id = v_uid and p.slot = p_slot and p.skill_id = k.skill;
-    if not found then raise exception '2380: the hero has no skill %', k.skill; end if;
-  end loop;
   if s.blessing then
     insert into public.player_blessings (user_id, slot, tier, paid, bought_at) values (v_uid, p_slot, 1, 0, now()) on conflict (user_id, slot, tier) do nothing;
     v_blessed := found;
-    if not v_blessed then
-      -- bought again since: that one cost what it says, and is now the one given back
-      update public.player_blessings b set paid = 0 from (select x.paid from public.player_blessings x where x.user_id = v_uid and x.slot = p_slot and x.tier = 1 for update) was
-       where b.user_id = v_uid and b.slot = p_slot and b.tier = 1 returning was.paid into v_paid;
-      if v_paid > 0 then
-        perform public.hr_purse_lock(v_uid);
-        if public.hr_purse_move(v_uid, v_paid, 0) is null then raise exception '2380: the purse took no gold'; end if;
-      end if;
-    end if;
   end if;
+  -- its XP was given before and the hero still holds a Blessing: there is nothing to give yet
+  if s.xp_at is not null and not v_blessed then return public.hr_state_of(v_uid, p_slot); end if;
+  update public.hr_death_scrolls d set xp_at = coalesce(d.xp_at, clock_timestamp()), seen_at = coalesce(d.seen_at, clock_timestamp()),
+         used_at = case when v_blessed or not d.blessing then clock_timestamp() end where d.id = s.id;
+  if s.xp_at is null then
+    update public.player_state h set level_xp = h.level_xp + coalesce((s.xp->>'level')::bigint, 0) where h.user_id = v_uid and h.slot = p_slot;
+    for k in select e.key as skill, e.value::bigint as n from jsonb_each_text(s.xp) e where e.key <> 'level' order by 1 loop
+      update public.player_skills p set xp = p.xp + k.n where p.user_id = v_uid and p.slot = p_slot and p.skill_id = k.skill;
+      if not found then raise exception '2380: the hero has no skill %', k.skill; end if;
+    end loop;
+  end if;
+  update public.player_state h set version = h.version + 1 where h.user_id = v_uid and h.slot = p_slot;
   insert into public.player_ledger (user_id, slot, kind, intent, gold, gold_in, xp_in, qty_in, gems_in, meta)
-    values (v_uid, p_slot, 'admin', 'death_scroll:' || s.id, v_paid, v_paid, 0, 0, 0,
-            jsonb_build_object('reason', 'death_scroll', 'scroll', s.id, 'death', s.event_id, 'died_at', s.died_at, 'xp', s.xp, 'blessing', case when v_blessed then 'given' when s.blessing then 'gold' else 'none' end));
+    values (v_uid, p_slot, 'admin', 'death_scroll:' || s.id, 0, 0, 0, 0, 0,
+            jsonb_build_object('reason', 'death_scroll', 'scroll', s.id, 'death', s.event_id, 'died_at', s.died_at, 'xp', case when s.xp_at is null then s.xp else '{}'::jsonb end,
+                               'blessing', case when v_blessed then 'given' when s.blessing then 'kept' else 'none' end));
   perform public.hr_hero_nudge(h.user_id, h.slot) from public.player_state h where h.user_id = v_uid and h.slot <> p_slot;
   return public.hr_state_of(v_uid, p_slot);
 end $fn$;
@@ -272,14 +276,14 @@ begin
     execute format('revoke all on public.hr_death_scrolls from %I', r.rolname);
     execute format('revoke all on sequence public.hr_death_scrolls_id_seq from %I', r.rolname);
   end loop;
-  foreach f in array array['public.hr_notices_view(uuid,integer)', 'public.hr_death_cost(bigint)', 'public.hr_gm_scroll_asked(bigint[])', 'public.hr_gm_deaths(integer)', 'public.hr_gm_scroll_give(bigint[],text,uuid)',
+  foreach f in array array['public.hr_notices_view(uuid,integer)', 'public.hr_death_cost(bigint)', 'public.hr_gm_scroll_asked(bigint[])', 'public.hr_gm_deaths(integer,boolean)', 'public.hr_gm_scroll_give(bigint[],text,uuid)',
                            'public.hr_gm_scroll_take(bigint[],text,uuid)', 'public.hr_scroll_use(integer,bigint)', 'public.hr_scroll_seen(integer)'] loop
     execute 'revoke execute on function ' || f || ' from public';
     for r in select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick') loop
       execute format('revoke execute on function %s from %I', f, r.rolname);
     end loop;
   end loop;
-  grant execute on function public.hr_gm_deaths(int) to authenticated;
+  grant execute on function public.hr_gm_deaths(int, boolean) to authenticated;
   grant execute on function public.hr_gm_scroll_give(bigint[], text, uuid) to authenticated;
   grant execute on function public.hr_gm_scroll_take(bigint[], text, uuid) to authenticated;
   grant execute on function public.hr_scroll_use(int, bigint) to authenticated;
@@ -287,7 +291,7 @@ begin
 end $grants$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_gm_deaths', 'hr_gm_scroll_give', 'hr_gm_scroll_take', 'hr_scroll_use', 'hr_scroll_seen');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_gm_deaths', 'p_hours integer', 'authenticated', 'added 2380-death-scrolls.sql: the deaths of the last so many hours and what each cost; refuses anyone but an unlocked GM account; journalled'),
+  ('hr_gm_deaths', 'p_hours integer, p_taking boolean', 'authenticated', 'added 2380-death-scrolls.sql: the deaths of the last so many hours and what each cost; refuses anyone but an unlocked GM account; journalled'),
   ('hr_gm_scroll_give', 'p_deaths bigint[], p_reason text, p_idem uuid', 'authenticated',
    'added 2380-death-scrolls.sql: XP - one scroll for each recorded death named, once a death; refuses anyone but an unlocked GM account with a new code; twenty presses a day; never to the GM''s own accounts'),
   ('hr_gm_scroll_take', 'p_deaths bigint[], p_reason text, p_idem uuid', 'authenticated', 'added 2380-death-scrolls.sql: unused scrolls taken back; refuses anyone but an unlocked GM account with a new code'),
@@ -307,7 +311,7 @@ begin
   foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     continue when not exists (select 1 from pg_roles where rolname = v_role);
     if has_table_privilege(v_role, 'public.hr_death_scrolls', 'select,insert,update,delete,truncate') then raise exception '2380 §5(a): % reaches hr_death_scrolls', v_role; end if;
-    foreach f in array array['hr_gm_deaths(integer)', 'hr_gm_scroll_give(bigint[],text,uuid)', 'hr_gm_scroll_take(bigint[],text,uuid)', 'hr_scroll_use(integer,bigint)', 'hr_scroll_seen(integer)'] loop
+    foreach f in array array['hr_gm_deaths(integer,boolean)', 'hr_gm_scroll_give(bigint[],text,uuid)', 'hr_gm_scroll_take(bigint[],text,uuid)', 'hr_scroll_use(integer,bigint)', 'hr_scroll_seen(integer)'] loop
       if has_function_privilege(v_role, 'public.' || f, 'execute') <> (v_role = 'authenticated') then raise exception '2380 §5(a): % and % are wrong', v_role, f; end if;
     end loop;
     foreach f in array array['hr_death_cost(bigint)', 'hr_gm_scroll_asked(bigint[])', 'hr_notices_view(uuid,integer)'] loop
@@ -333,7 +337,7 @@ begin
     v_gm := json_build_object('sub', c_gm, 'role', 'authenticated', 'aal', 'aal2', 'session_id', c_s, 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', v_now)));
     -- (b)
     perform set_config('request.jwt.claim.sub', c_p::text, true), set_config('request.jwt.claims', json_build_object('sub', c_p, 'role', 'authenticated')::text, true);
-    if public.hr_gm_scroll_give(array[v_e], 'mine', gen_random_uuid())->>'error' is distinct from 'refused' or public.hr_gm_deaths(24)->>'error' is distinct from 'refused'
+    if public.hr_gm_scroll_give(array[v_e], 'mine', gen_random_uuid())->>'error' is distinct from 'refused' or public.hr_gm_deaths(24, false)->>'error' is distinct from 'refused'
        or public.hr_gm_scroll_take(array[v_e], 'mine', gen_random_uuid())->>'error' is distinct from 'refused' then raise exception '2380 §5(b): a stranger got through'; end if;
     -- (c)
     insert into public.hr_gm_unlocks (user_id, session_id, until_at, spent_at) values (c_gm, c_s, clock_timestamp() + interval '10 minutes', 0);

@@ -376,7 +376,7 @@ export const GMTOOLS_TEXT = Object.freeze({
   ds_limit: 'Limit',
   ds_once: 'One per Death',
   ds_none: 'No deaths',
-  ds_more: 'Latest {n} deaths',
+  ds_rest: 'Deaths Not Listed: {n}',
   ds_no_deaths: 'Those deaths already have scrolls.',
   ds_no_scrolls: 'Those scrolls were already used or taken back.',
   rc_p_scroll: 'Death Scrolls',

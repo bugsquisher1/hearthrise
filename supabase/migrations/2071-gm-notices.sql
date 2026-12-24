@@ -109,7 +109,7 @@ do $view$
 declare v_md5 text;
 begin
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
-  if v_md5 in ('44ebb83afd9c71e91bbaf1b44b39211d', '24f0d4a96a1bc999896d1b5e1d81f112') then return; end if;
+  if v_md5 in ('44ebb83afd9c71e91bbaf1b44b39211d', 'c48d505a2f596ea87f0deff6eb78bfe3') then return; end if;
   if v_md5 is not null and v_md5 <> '85203c9d90da7329098daa749970ff2f' then
     raise exception 'PIN: hr_notices_view is neither this file''s body nor 2073''s (md5 %): another file moved it', v_md5; end if;
   execute $body$

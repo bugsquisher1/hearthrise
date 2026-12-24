@@ -14,7 +14,8 @@
 //   DS-USE     ★ Level XP, skill XP and the Blessing back as they were before the death; a second press moves nothing; one ledger row says it
 //   DS-MINE    ★ another player, another hero of the same player and a scroll taken back use nothing
 //   DS-BUSY    ★ not while the hero hunts or trains, and the scroll is still there after
-//   DS-BLESSED a hero Blessed again gets what it paid for that one, once
+//   DS-BLESSED a hero that holds a Blessing gets the XP alone and the scroll keeps its own, until the hero has none; no gold moves
+//   DS-MANY    with 520 deaths, pressing again reaches the ones the first page left out; taking back lists the given ones first
 //   DS-TAKE    taken back while unused; a used one stays used; one taken back can be given again
 //   DS-OWN     ★ never to the Game Master's own accounts: the walled one, nor one of the same mailbox
 //   DS-DAY     twenty presses a day
@@ -33,7 +34,7 @@ let S1, S2;   // two combat skills a death can cost
 const GROUND = 'mosslight_glade';
 const give = (db, ids, o = {}) => call(db, 'hr_gm_scroll_give', [['bigint[]', ids], ['text', o.why === undefined ? 'a fault in the game' : o.why], ['uuid', o.idem === undefined ? key() : o.idem]], o);
 const take = (db, ids, o = {}) => call(db, 'hr_gm_scroll_take', [['bigint[]', ids], ['text', 'given by mistake'], ['uuid', o.idem || key()]], o);
-const deaths = (db, hours, o = {}) => call(db, 'hr_gm_deaths', [['int', hours]], o);
+const deaths = (db, hours, o = {}) => call(db, 'hr_gm_deaths', [['int', hours], ['boolean', o.taking === true]], o);
 const use = (db, id, o = {}) => call(db, 'hr_scroll_use', [['int', o.slot || 0], ['bigint', id]], { uid: o.uid || P });
 const seen = (db, uid) => call(db, 'hr_scroll_seen', [['int', 0]], { uid });
 const view = (db, u) => one(db, 'select public.hr_notices_view($1::uuid, 0)', [u]);
@@ -76,13 +77,14 @@ const ARMS = {
     await died(db, null); await died(db, { level: 9 }, { type: 'cover' });
     await give(db, [b]);
     const r = await deaths(db, 24), rows = r.rows || [];
-    if (js(rows.map((x) => [x.id, x.state, x.blessing])) !== js([[b, 'given', false], [a, 'new', true]]) || r.more !== false) bad.push('the last day reads ' + js(r));
-    if (rows[1] && (js(rows[1].xp) !== js({ level: 300, [S1]: 40 }) && js(rows[1].xp) !== js({ [S1]: 40, level: 300 }) || rows[1].hunt !== GROUND || rows[1].monster !== 'wolf' || rows[1].level_from !== 9 || rows[1].level_to !== 8)) bad.push('a death reads ' + js(rows[1]));
+    if (js(rows.map((x) => [x.id, x.state, x.blessing])) !== js([[a, 'new', true], [b, 'given', false]]) || r.rest !== 0) bad.push('the last day reads ' + js(r));
+    const d = rows[0];
+    if (d && (js(d.xp) !== js({ level: 300, [S1]: 40 }) && js(d.xp) !== js({ [S1]: 40, level: 300 }) || d.hunt !== GROUND || d.monster !== 'wolf' || d.level_from !== 9 || d.level_to !== 8)) bad.push('a death reads ' + js(d));
     const two = (await deaths(db, 48)).rows.map((x) => x.id);
-    if (js(two) !== js([b, a, old])) bad.push('the last two days read ' + js(two));
+    if (js(two) !== js([a, old, b])) bad.push('the last two days read ' + js(two));
     for (const h of [0, 721, null]) if ((await deaths(db, h)).error !== 'bad_time') bad.push(h + ' hours were answered');
     await use(db, (await mine(db, Q))[0].id, { uid: Q });
-    if ((await deaths(db, 24)).rows[0].state !== 'used') bad.push('a used scroll is not said');
+    if ((await deaths(db, 24)).rows[1].state !== 'used') bad.push('a used scroll is not said');
     return bad;
   },
   'DS-GIVE': async (db) => {
@@ -156,15 +158,34 @@ const ARMS = {
   'DS-BLESSED': async (db) => {
     const bad = [], a = await died(db, { level: 300 }, { blessed: true }), b = await died(db, { level: 10 }, { blessed: true });
     await give(db, [a, b]);
-    await db.query('insert into public.player_blessings (user_id, slot, tier, paid) values ($1, 0, 1, 250)', [P]);
-    const [x, y] = (await mine(db)).map((n) => n.id).sort((m, n) => m - n);
-    await use(db, x);
-    let h = await hero(db);
-    if (js(h[2]) !== js([{ tier: 1, paid: 0 }]) || h[3] !== 1250) bad.push('a hero Blessed again holds ' + js(h));
-    const l = await one(db, 'select gold::int from public.player_ledger where intent = $1', ['death_scroll:' + x]);
-    if (l !== 250) bad.push('the journal says ' + js(l) + ' gold');
-    await use(db, y); h = await hero(db);
-    if (js(h[2]) !== js([{ tier: 1, paid: 0 }]) || h[3] !== 1250) bad.push('one Blessing was paid back twice: ' + js(h));
+    const [x, y] = (await mine(db)).map((n) => n.id).sort((m, n) => m - n), gone = () => db.query('delete from public.player_blessings where user_id = $1', [P]);
+    await use(db, x); await use(db, y);
+    let h = await hero(db), left = await mine(db);
+    if (h[0] !== 9310 || js(h[2]) !== js([{ tier: 1, paid: 0 }]) || h[3] !== 1000) bad.push('two scrolls left ' + js(h));
+    if (left.length !== 1 || left[0].id !== y || left[0].blessing !== true || js(left[0].xp) !== '{}') bad.push('the second Blessing is not kept: ' + js(left));
+    const lines = () => one(db, "select count(*)::int from public.player_ledger where user_id = $1 and intent like 'death_scroll:%'", [P]);
+    const n = await lines(), r = await use(db, y);
+    if (r.ok !== true || js(await hero(db)) !== js(h) || (await mine(db)).length !== 1 || await lines() !== n) bad.push('pressed while Blessed it moved something: ' + js(await hero(db)));
+    // taken back and given again it still holds the Blessing alone
+    await take(db, [b]); await give(db, [b]);
+    if (js((await mine(db)).map((m) => m.xp)) !== '[{}]') bad.push('given again it holds ' + js(await mine(db)));
+    await gone(); await use(db, y); h = await hero(db);
+    if (h[0] !== 9310 || js(h[2]) !== js([{ tier: 1, paid: 0 }]) || h[3] !== 1000 || (await mine(db)).length) bad.push('the kept Blessing was not given: ' + js(h));
+    await gone(); await use(db, y);
+    if ((await hero(db))[2].length) bad.push('one Blessing was given twice');
+    return bad;
+  },
+  'DS-MANY': async (db) => {
+    const bad = [], h = await hunt(db);
+    await db.query(`insert into public.hunt_session_events (session_id, user_id, slot, type, at, data) select $1, $2, 0, 'death', now() - make_interval(secs => g), '{"monster":"wolf","xp_lost":{"level":5}}' from generate_series(1, 520) g`, [h, P]);
+    const one1 = await deaths(db, 24), page = one1.rows.map((d) => d.id);
+    if (page.length !== 500 || one1.rest !== 20) return ['the first page reads ' + page.length + ' with ' + one1.rest + ' left'];
+    if ((await give(db, page)).given !== 500) bad.push('the first press did not give 500');
+    const two = await deaths(db, 24), next = two.rows.filter((d) => d.state === 'new').map((d) => d.id);
+    if (next.length !== 20 || two.rest !== 0 || js(two.rows.slice(0, 20).map((d) => d.id)) !== js(next)) return bad.concat('pressed again the list offers ' + next.length + ' with ' + two.rest + ' left');
+    if ((await give(db, next)).given !== 20 || await one(db, 'select count(*)::int from public.hr_death_scrolls') !== 520) bad.push('the rest were not given');
+    const back = await deaths(db, 24, { taking: true });
+    if (back.rows.some((d) => d.state !== 'given') || back.rest !== 20) bad.push('taking back lists ' + js([back.rows.length, back.rest]));
     return bad;
   },
   'DS-TAKE': async (db) => {
@@ -233,14 +254,14 @@ const G = 'public.hr_gm_scroll_give(bigint[],text,uuid)', T = 'public.hr_gm_scro
 const MUTANTS = [
   ['DS-DOOR', 'the give asks nobody who they are', G, 'if v_no is not null then return v_no; end if;', ''],
   ['DS-DOOR', 'the take back asks nobody who they are', T, 'if v_no is not null then return v_no; end if;', ''],
-  ['DS-DOOR', 'the list asks nobody who they are', 'public.hr_gm_deaths(integer)', 'if v_no is not null then return v_no; end if;', ''],
-  ['DS-LIST', 'the stretch is not kept', 'public.hr_gm_deaths(integer)', "and e.at > now() - make_interval(hours => p_hours)", ''],
+  ['DS-DOOR', 'the list asks nobody who they are', 'public.hr_gm_deaths(integer,boolean)', 'if v_no is not null then return v_no; end if;', ''],
+  ['DS-LIST', 'the stretch is not kept', 'public.hr_gm_deaths(integer,boolean)', "and e.at > now() - make_interval(hours => p_hours)", ''],
   ['DS-GIVE', 'a death makes a scroll each time it is asked', G, 'where s.taken_at is not null and s.used_at is null', ''],
   ['DS-GIVE', 'a key answers for another list', G, "if v_no->>'ok' = 'true' and v_no->>'for' is distinct from v_for then", 'if false then'],
   ['DS-RECORD', 'any event is a death', C, "and e.type = 'death'", ''],
   ['DS-RECORD', 'the 30 days are not kept', C, "and e.at > now() - interval '30 days'", ''],
   ['DS-RECORD', 'a death that cost nothing makes a scroll', C, "where d.xp <> '{}'::jsonb or d.blessing", ''],
-  ['DS-USE', 'a scroll is used as often as pressed', U, 'if s.used_at is not null then return public.hr_state_of(v_uid, p_slot); end if;', ''],
+  ['DS-BLESSED', 'a used scroll gives its Blessing again', U, 'if s.used_at is not null then return public.hr_state_of(v_uid, p_slot); end if;', ''],
   ['DS-USE', 'the skills stay down', U, 'set xp = p.xp + k.n', 'set xp = p.xp'],
   ['DS-USE', 'the Blessing stays gone', U, 'if s.blessing then', 'if false then'],
   ['DS-MINE', "any player's scroll will do", U, 'and d.user_id = v_uid and d.slot = p_slot', ''],
@@ -248,7 +269,9 @@ const MUTANTS = [
   ['DS-MINE', 'a scroll taken back still works', U, 'or s.taken_at is not null', ''],
   ['DS-BUSY', 'a hunting hero uses it', U, 'if v_no is not null then return v_no; end if;', ''],
   ['DS-BUSY', 'a hero at an activity uses it', U, 'if public.hr_playing(v_uid, p_slot) then', 'if false then'],
-  ['DS-BLESSED', 'one Blessing is paid back every time', U, 'set paid = 0 from', 'set paid = b.paid from'],
+  ['DS-BLESSED', 'the second Blessing is lost', U, 'used_at = case when v_blessed or not d.blessing then clock_timestamp() end', 'used_at = clock_timestamp()'],
+  ['DS-BLESSED', 'a kept scroll gives its XP again', U, 'if s.xp_at is null then\n    update', 'if true then\n    update'],
+  ['DS-MANY', 'the newest stand first, given or not', 'public.hr_gm_deaths(integer,boolean)', '(t.state = c_want) desc, ', ''],
   ['DS-TAKE', 'a used scroll is taken back', T, 'and s.used_at is null and s.taken_at is null', 'and s.taken_at is null'],
   ['DS-OWN', 'the Game Master gives to itself', G, 'where not public.hr_gm_own_account(u.user_id)', ''],
   ['DS-DAY', 'no bound a day', G, '>= c_day then', '>= 1000 then'],

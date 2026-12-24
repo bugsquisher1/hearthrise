@@ -30,9 +30,11 @@ export const NOTICES = {
   sc_skill_xp: 'XP de {skill}',
   sc_blessing: 'Bênção',
   sc_restored: 'Restaurada',
-  sc_refunded: 'Reembolsada em Ouro',
+  sc_kept: 'Fica no Pergaminho',
+  sc_blessed: 'Já Abençoado',
   sc_town: 'Disponível na Cidade',
   sc_use: 'Usar Pergaminho',
   sc_using: 'Usando o pergaminho…',
   sc_used: 'Pergaminho usado. Perdas recuperadas.',
+  sc_used_kept: 'XP recuperado. A Bênção fica no pergaminho até a atual ser usada.',
 };

@@ -48,6 +48,7 @@ const MUTANTS = [
   ['GP-9', 'an unticked death is given one', SCROLLS, ' && !off.has(d.id)', ''],
   ['GP-9', 'a death given one is asked for again', SCROLLS, "d.state === (taking ? 'given' : 'new')", "d.state !== 'own'"],
   ['GP-9', 'a closed line comes back', 'src/session/notice-sections.js', '.filter((s) => !s.seen)', ''],
+  ['GP-9', 'a scroll with nothing to give yet can be pressed', 'src/shell/windows/inventory/scroll.js', "? t('notices.sc_blessed') : ''", "? '' : ''"],
   ['GP-9', "another hero's scroll stands in the bag", 'src/session/scroll-sections.js', '(s) => s.slot === cs.slot', '() => true'],
 ];
 
@@ -148,7 +149,9 @@ async function rules(base) {
     const told = N.noticesOf(of(row(), row({ id: 8, slot: 1, name: 'Tansy' }), row({ id: 9, seen: true })));
     if (told.length !== 1 || told[0].count !== 2 || js(told[0].names) !== '["Aldric","Tansy"]' || N.noticesOf(of(row({ seen: true }))).length) return 'the line reads ' + js(told);
     const gives = V.givesBack(H.scrollsOf(of(row()))[0], { xp: 0, level: 1 }, true).map((r) => r.slice(0, 2).join(' '));
-    return (gives[0] === 'Level XP +300' && /^Level 1 → [2-9]$/.test(gives[1]) && / XP \+40$/.test(gives[2]) && gives[3] === 'Blessing Refunded in Gold') || 'it gives back ' + js(gives);
+    const [full, kept] = H.scrollsOf(of(row(), row({ id: 8, xp: {} }))), off = [[full, true], [kept, true], [kept, false]].map(([x, blessed]) => V.whyNot({ cs: null }, x, false, blessed));
+    if (js(off) !== js(['', 'Already Blessed', ''])) return 'Use Scroll is held back by ' + js(off);
+    return (gives[0] === 'Level XP +300' && /^Level 1 → [2-9]$/.test(gives[1]) && / XP \+40$/.test(gives[2]) && gives[3] === 'Blessing Kept in Scroll') || 'it gives back ' + js(gives);
   });
   return fails;
 }

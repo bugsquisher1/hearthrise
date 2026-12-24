@@ -369,7 +369,7 @@ export const GMTOOLS = {
   ds_limit: 'Limite',
   ds_once: 'Um por Morte',
   ds_none: 'Nenhuma morte',
-  ds_more: 'Últimas {n} mortes',
+  ds_rest: 'Mortes Não Listadas: {n}',
   ds_no_deaths: 'Essas mortes já têm pergaminhos.',
   ds_no_scrolls: 'Esses pergaminhos já foram usados ou retirados.',
   rc_p_scroll: 'Pergaminhos de Morte',

@@ -73,7 +73,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_find_state: 'nothing: the rounds of Find the Game Master',
   hr_gm_find_start: 'the Game Master\'s own hero and a key: the length, the winners and the title are the server\'s',
   hr_gm_find_end: 'a round\'s id and a key',
-  hr_gm_deaths: 'a number of hours, 1 to 720',
+  hr_gm_deaths: 'a number of hours, 1 to 720, and whether the page gives or takes back',
   hr_gm_scroll_give: 'the ids of deaths the server recorded, a reason and a key; whose they were and what each cost are the server\'s',
   hr_gm_scroll_take: 'the same ids, a reason and a key',
   hr_scroll_use: 'the caller\'s own hero slot and one scroll\'s id; what it gives back is the server\'s record of that death',

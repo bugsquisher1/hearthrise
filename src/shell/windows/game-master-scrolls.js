@@ -2,7 +2,7 @@
 // src/shell/windows/game-master-scrolls.js — THE GAME MASTER WINDOW'S DEATHS PAGE (2380-death-scrolls.sql): a Scroll of Wrongful Death for each death the
 // game caused.
 //
-// Pick how far back to look: every death of that stretch that cost something, all of them ticked. Untick any, or type a hero, a monster or a ground to see
+// Pick how far back to look: every death of that stretch that cost something, all of them ticked, the ones without a scroll first (500 a page: after a press the list brings the next). Untick any, or type a hero, a monster or a ground to see
 // some of them; what is listed and ticked is what the press gives, death by death, as the count beside it says. A death already given is said and never given again.
 // The amounts are the server's record; none is typed here. Give and Take Back each ask for a new two-step code.
 // ════════════════════════════════════════════════════════════════════════
@@ -18,7 +18,7 @@ import { asker, gmRefusal, groundName, pageState } from './game-master-parts.js'
 
 const SPANS = Object.freeze([[1, 'gmtools.ds_1h'], [6, 'gmtools.ds_6h'], [24, 'gmtools.ds_24h'], [72, 'gmtools.ds_3d'], [168, 'gmtools.ds_7d'], [720, 'gmtools.ds_30d']]);
 const STATES = Object.freeze({ new: '', given: 'gmtools.ds_s_given', used: 'gmtools.ds_s_used', own: 'gmtools.ds_s_own' });
-const stateOf = pageState(() => ({ hours: 24, filter: '', list: null, more: false, off: new Set(), taking: false }));
+const stateOf = pageState(() => ({ hours: 24, filter: '', list: null, rest: 0, off: new Set(), taking: false }));
 
 const skillXp = (d) => Object.entries(d.xp || {}).reduce((s, [k, n]) => s + (k === 'level' ? 0 : Number(n)), 0);
 const levelXp = (d) => Number((d.xp || {}).level) || 0;
@@ -65,7 +65,7 @@ export function patchScrollsPage(root, ctx) {
   });
   const all = $('.gd-all');
   prop(all, 'checked', can.length > 0 && picked.length === can.length); prop(all, 'indeterminate', picked.length > 0 && picked.length < can.length); prop(all, 'disabled', !can.length || st.pending);
-  text($('.gd-none'), !st.list ? t('gmtools.reading') : !shown.length ? t('gmtools.ds_none') : st.more ? t('gmtools.ds_more', { n: whole(st.list.length) }) : ''); cls($('.gd-none'), 'is-on', !st.list || !shown.length || st.more);
+  text($('.gd-none'), !st.list ? t('gmtools.reading') : !shown.length ? t('gmtools.ds_none') : st.rest ? t('gmtools.ds_rest', { n: whole(st.rest) }) : ''); cls($('.gd-none'), 'is-on', !st.list || !shown.length || st.rest > 0);
   markup($('.gd-facts'), factsHtml(picked, st.taking));
   const go = $('[data-hs-act="gd-go"]');
   text(go, t(st.taking ? 'gmtools.ds_take_n' : 'gmtools.ds_give_n', { count: picked.length, n: whole(picked.length) })); prop(go, 'disabled', st.pending || !picked.length);
@@ -74,9 +74,9 @@ export function patchScrollsPage(root, ctx) {
 const run = asker(stateOf, patchScrollsPage);
 
 async function read(ctx, st) {
-  const r = await gmDeaths(ctx.account, st.hours);
+  const r = await gmDeaths(ctx.account, st.hours, st.taking);
   if (!r.ok) { st.said = gmRefusal(r, ctx.character); return; }
-  st.list = r.rows || []; st.more = r.more === true;
+  st.list = r.rows || []; st.rest = Number(r.rest) || 0;
 }
 /* a refusal of these calls in this page's words */
 const refused = (r, ctx) => (r.error === 'no_deaths' ? t('gmtools.ds_no_deaths') : r.error === 'no_scrolls' ? t('gmtools.ds_no_scrolls') : gmRefusal(r, ctx.character));

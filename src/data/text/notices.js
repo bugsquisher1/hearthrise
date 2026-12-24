@@ -36,9 +36,11 @@ export const NOTICES_TEXT = Object.freeze({
   sc_skill_xp: '{skill} XP',
   sc_blessing: 'Blessing',
   sc_restored: 'Restored',
-  sc_refunded: 'Refunded in Gold',
+  sc_kept: 'Kept in Scroll',
+  sc_blessed: 'Already Blessed',
   sc_town: 'Available in Town',
   sc_use: 'Use Scroll',
   sc_using: 'Using Scroll…',
   sc_used: 'Scroll used. Losses restored.',
+  sc_used_kept: 'XP restored. The Blessing stays in the scroll until the current one is used.',
 });

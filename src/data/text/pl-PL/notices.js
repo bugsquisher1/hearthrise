@@ -30,9 +30,11 @@ export const NOTICES = {
   sc_skill_xp: 'XP: {skill}',
   sc_blessing: 'Błogosławieństwo',
   sc_restored: 'Przywrócone',
-  sc_refunded: 'Zwrot w Złocie',
+  sc_kept: 'Zostaje w Zwoju',
+  sc_blessed: 'Już Pobłogosławiony',
   sc_town: 'Dostępne w mieście',
   sc_use: 'Użyj Zwoju',
   sc_using: 'Używanie zwoju…',
   sc_used: 'Zwój użyty. Straty odzyskane.',
+  sc_used_kept: 'XP odzyskane. Błogosławieństwo zostaje w zwoju do czasu zużycia obecnego.',
 };

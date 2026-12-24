@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-24",
- "digest": "8fa576cacc2e3c91aa20aa2da08e1f11350bc0b41248f1beeddd286a80a57f3c",
+ "digest": "62dfce9212f021c247cbe9eabe292cd97fbad29b8d04f2202a59b97a84dad82f",
  "counts": {
   "relations": 501,
   "functions": 1447,
@@ -15,7 +15,7 @@
   "indexes": 734,
   "triggers": 182,
   "constraints": 2371,
-  "columns": 3031,
+  "columns": 3032,
   "rls": 454,
   "event_triggers": 1
  },
@@ -936,7 +936,7 @@
    "hr_gm_close(p_actor uuid, p_verb text, p_target uuid, p_slot integer, p_reason text, p_idem uuid, p_answer jsonb)",
    "hr_gm_code_at(p_actor uuid)",
    "hr_gm_code_fresh(p_actor uuid)",
-   "hr_gm_deaths(p_hours integer)",
+   "hr_gm_deaths(p_hours integer, p_taking boolean)",
    "hr_gm_event_clash(p_from timestamp with time zone, p_to timestamp with time zone)",
    "hr_gm_event_day_full(p_actor uuid)",
    "hr_gm_event_end(p_event text, p_ends timestamp with time zone, p_idem uuid)",
@@ -6309,6 +6309,7 @@
    "hr_death_scrolls.used_at timestamp with time zone",
    "hr_death_scrolls.user_id uuid NOT NULL",
    "hr_death_scrolls.xp jsonb NOT NULL",
+   "hr_death_scrolls.xp_at timestamp with time zone",
    "hr_depot_config.base_stacks integer NOT NULL",
    "hr_depot_config.only_row boolean NOT NULL",
    "hr_equip_slots.equip_slot text NOT NULL",

@@ -44,7 +44,7 @@ begin
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trait_pieces' and column_name = 'chest_id') then
     raise exception '2073: apply 2072-gm-record.sql and 1540-storage-chests-apart.sql first'; end if;
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
-  if v_md5 is null or v_md5 not in ('85203c9d90da7329098daa749970ff2f', '44ebb83afd9c71e91bbaf1b44b39211d', '24f0d4a96a1bc999896d1b5e1d81f112') then
+  if v_md5 is null or v_md5 not in ('85203c9d90da7329098daa749970ff2f', '44ebb83afd9c71e91bbaf1b44b39211d', 'c48d505a2f596ea87f0deff6eb78bfe3') then
     raise exception 'PIN: hr_notices_view is neither 2071''s body, this file''s nor 2380''s (md5 %): another file moved it', v_md5; end if;
 end $pre$;
 
@@ -81,7 +81,7 @@ on conflict (power) do update set verbs = excluded.verbs, per_day = excluded.per
 -- Applied again after 2380-death-scrolls.sql, which restates it, this file leaves that body where it is.
 do $view$
 begin
-  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)')) = '24f0d4a96a1bc999896d1b5e1d81f112' then return; end if;
+  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)')) = 'c48d505a2f596ea87f0deff6eb78bfe3' then return; end if;
   execute $body$
 create or replace function public.hr_notices_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$

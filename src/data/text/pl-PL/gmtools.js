@@ -369,7 +369,7 @@ export const GMTOOLS = {
   ds_limit: 'Limit',
   ds_once: 'Jeden na Śmierć',
   ds_none: 'Brak śmierci',
-  ds_more: 'Ostatnie śmierci: {n}',
+  ds_rest: 'Śmierci Spoza Listy: {n}',
   ds_no_deaths: 'Te śmierci mają już zwoje.',
   ds_no_scrolls: 'Te zwoje już użyto lub wycofano.',
   rc_p_scroll: 'Zwoje Śmierci',

@@ -297,7 +297,7 @@ const MUTANTS = [
   ['MPC-5 a piece\'s fee reads as a buy', 'src/shell/market-words.js', "r.verb === 'market_list' || r.verb === 'market_piece_list' ?", "r.verb === 'market_list' ?"],
   ['MPC-6 a sale pays the price', 'src/shell/market-model.js', "price: goldWords(h.each || 0), got: goldWords(h.gold) }),", "price: goldWords(h.each || 0), got: goldWords(h.each || 0) }),"],
   ['MPC-6 History reads a piece as a stack', 'src/shell/market-model.js', '  if (h.piece) return { line: pieceHistory(h), when };\n', ''],
-  ['MPC-6 the sale notice forgets the piece', 'src/shell/market-news.js', "text: s.piece ? t('shop.news_sold_piece'", "text: false ? t('shop.news_sold_piece'"],
+  ['MPC-6 the sale notice forgets the piece', 'src/shell/market-news.js', "r.piece && n === 1 ? t('shop.news_sold_piece'", "false ? t('shop.news_sold_piece'"],
   ['MPC-7 a ring reads with its number', 'src/shell/market-pieces.js', "meta.label.replace(/\\s+\\d+$/, '')", 'meta.label'],
   ['MPC-7 a rarity is left out', 'src/shell/market-pieces.js', '...PIECE_RARITIES.map((r) =>', '...PIECE_RARITIES.slice(0, 2).map((r) =>'],
 ];

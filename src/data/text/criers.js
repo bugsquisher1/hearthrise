@@ -34,7 +34,7 @@ export const CRIERS_TEXT = Object.freeze({
   go_stamina: 'Open Work',
   say_slots: 'The Action Bar is checked from left to right. Put what matters most in the first slot.',
   go_slots: 'Open the Book',
-  say_own_food: 'Every bite of store food costs gold during a hunt. Food a hero brings along is eaten first, for free.',
+  say_own_food: 'Every bite of store food costs gold during a hunt. Food from your Storage is eaten first, for free.',
   go_own_food: 'Open Work',
   say_bold: 'Bold finds {finds}% more Rares. It\'s also the only Risk that can kill a hero.',
   go_bold: 'Open Hunts',
@@ -75,7 +75,7 @@ export const CRIERS_TEXT = Object.freeze({
   /* the smith's */
   say_defense: 'Defense only rises while a hero wears armor and takes hits. Bare skin learns nothing.',
   go_defense: 'Open Inventory',
-  say_spare: 'The Sell Spare Gear button only takes what\'s too weak for you. Rares and anything a hero is wearing are never sold.',
+  say_spare: 'Sell Spare Gear clears out weak gear and extra copies, and keeps one of each piece a hero can use. Rares are never sold.',
   go_spare: 'Open the Shop',
   say_loot_rule: 'Mark an item Sell or Deposit once. From then on, one press in town clears it out of the bag.',
   go_loot_rule: 'Open Inventory',

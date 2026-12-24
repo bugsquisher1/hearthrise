@@ -223,7 +223,7 @@ export function patchCall(det, ctx, at) {
     text(warn.querySelector('.hw-call-f-limit'), callWords(S.limit, call, bill));
     text(warn.querySelector('.hw-call-f-pay'), S.drops + '. ' + S.none + '.');
     /* Tamsin's task on him, the server's count: a win adds one to it (1943-tally-called-wins.sql), so the count to pick is in sight */
-    const task = heldOn(tallyOf(cs), call.hunt).find((x) => !x.done), taskLi = warn.querySelector('.hw-call-f-task');
+    const task = heldOn(tallyOf(ctx.character), call.hunt).find((x) => !x.done), taskLi = warn.querySelector('.hw-call-f-task');
     prop(taskLi, 'hidden', !task);
     text(taskLi, task ? putIn(S.task, { task: tallyLine(task) }) : '');
     text(warn.querySelector('.hw-call-f-total'), callWords(bill.gold === 0 ? S.totalFree : S.total, call, bill));

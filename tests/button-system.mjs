@@ -103,8 +103,8 @@ export const CONTROLS = Object.freeze({
   'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
   // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
   'cfa-ab': 'row', 'cfa-row': 'row',
-  // the new Hunts window: a supply in Preparation's table (2026-12-24)
-  'hp-cell': 'row',
+  // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)
+  'hi-seat': 'row', 'hp-cell': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
   'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card

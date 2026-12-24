@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/hunt-loot.js — THE LOOT TAB OF THE NEW HUNTS WINDOW (?ui=iron; the owner's final prototype, 2026-12-22).
 //
-// Every chance is read at one Depth: the party's own until another is previewed on the bar (the same preview the Overview's bar holds, sc.seen).
+// Every chance is read at one Depth: the party's own until another is previewed on the bar (sc.seen, this tab's own).
 //   Seals        the ground's Rare Seal: its chance, the slots and Traits it may hold and the Trait Rank odds, then the Signature Seals
 //   Rare Drops   items one creature alone carries, under that creature
 //   Equipment, Materials   what any kill here can drop. A piece no hero of the party can land stands apart, with no chance

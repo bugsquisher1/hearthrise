@@ -218,6 +218,9 @@ const ARMS = {
     /* the demo is open, so the hold is on and can't come off; it stays when the demo closes, until it is turned off by itself */
     const hold = () => one(db, "select enabled from public.hr_flags where key = 'wipe_announced'");
     const off = async () => { await db.query('savepoint off'); try { await db.query("update public.hr_flags set enabled = false where key = 'wipe_announced'"); return true; } catch { await db.query('rollback to savepoint off'); return false; } };
+    await db.query("update public.hr_flags set enabled = false where key = 'steam_demo'");
+    if (!await off()) { no('with the demo closed the hold could not come off'); return; }
+    await db.query("update public.hr_flags set enabled = true where key = 'steam_demo'");
     if (await hold() !== true) no('the demo is open with its accounts free to trade once bought');
     if (await off()) { no('the hold came off under an open demo'); return; }
     await db.query("update public.hr_flags set enabled = false where key = 'steam_demo'");

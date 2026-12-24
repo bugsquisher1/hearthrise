@@ -85,8 +85,9 @@ returns trigger language plpgsql security definer set search_path = public, pg_c
 begin
   -- STEAM-DEMO (2521-steam-demo.sql): the demo never stands open with the accounts it makes free to gather goods and carry them past a wipe.
   if new.key = 'steam_demo' and new.enabled then
-    insert into public.hr_flags (key, enabled) values ('wipe_announced', true)
-    on conflict (key) do update set enabled = true, updated_at = clock_timestamp() where not hr_flags.enabled;
+    update public.hr_flags set enabled = true, updated_at = clock_timestamp() where key = 'wipe_announced' and not enabled;
+    if not public.hr_flag_on('wipe_announced') then
+      raise exception 'steam_demo can''t open: wipe_announced is not there to hold its accounts from trade' using errcode = 'check_violation'; end if;
   elsif new.key = 'wipe_announced' and not new.enabled and public.hr_flag_on('steam_demo') then
     raise exception 'wipe_announced stays on while steam_demo is on: close the demo first' using errcode = 'check_violation';
   end if;

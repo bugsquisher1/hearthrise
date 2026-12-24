@@ -420,6 +420,7 @@ export const REASONS = Object.freeze({
     { cond: '!cur', words: "cls(pick, 'is-on', !!cur)", where: 'More sits on the picked line, which shows only with a stack picked' },
   ],
   'src/shell/windows/inventory/key-ring.js': [
+    { cond: '!!why', words: "ring.keys.length ? why : t('bag.ring_empty')", where: 'Deposit a key: the line under the keys says Storage is in town while the hero hunts' },
     { cond: 'purseShort(st.cs, ring.offer.gold)', words: "payWord(st.sc, 'ring', ring.offer.gold,", where: 'Unlock the Key Ring with a purse the server says is short: the press itself reads "Need 25,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/windows/inventory/doll.js': [

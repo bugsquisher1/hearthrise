@@ -66,7 +66,7 @@ import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
-import { unlockRing } from './key-ring.js';
+import { unlockRing, pickRingKey, depositRingKey } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
 import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
@@ -401,6 +401,7 @@ function onKey(ctx, body, st, ev, el, repaint) {
     if (k === ' ' && st.group) { toggleSelect(sc, 'rare:' + el.getAttribute('data-piece')); sc.piece = null; repaint(); el.focus(); } else el.click();
     return true;
   }   // a free Rare's cell (?ui=iron)
+  if (el.getAttribute('data-hs-act') === 'ring-key') { if (/^(Enter| )$/.test(k)) { ev.preventDefault(); el.click(); return true; } return false; }
   if (selectKey(sc, k, mods, st.shown)) { repaint(); return true; }   // Escape: none; Ctrl+A: all shown, or none
   if (ev.ctrlKey || ev.metaKey || ev.altKey || sc.menu) return false;
   /* an arrow moves the cursor; with Shift it also takes the range from the anchor (or the cursor it left) to there */
@@ -567,6 +568,8 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade, st.account); return true;
     case 'choose-upgrade': { const l = st.upgrade.choices, n = l[(l.findIndex((c) => c.slot === sc.slot) + 1) % l.length]; Object.assign(sc, { slot: n.slot, menu: null, msg: '', msgAt: null }); repaint(); return true; }
     case 'ring-unlock': unlockRing(st, repaint); return true;
+    case 'ring-key': pickRingKey(st, el.getAttribute('data-item'), repaint); return true;
+    case 'ring-store': depositRingKey(st, repaint); return true;
     case 'inv': closeMenu(ctx, st); return false;
     default: break;
   }

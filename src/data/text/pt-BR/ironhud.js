@@ -211,6 +211,8 @@ export const IRONHUD = {
   top_health: 'Vida: {n}',
   top_mana: 'Mana: {n}',
   stamina_left: 'Vigor Restante',
+  work_time: 'Tempo de Serviço',
+  work_time_tip: 'Tempo diário para serviços na cidade. A caça usa Vigor.\nTempo de Serviço Restante: {left} de {cap}\nReinicia em {reset}',
   your_heroes: 'Seus Heróis',
   slain: 'Morreu',
   now_idle: 'Sem Atividade',

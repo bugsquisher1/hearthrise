@@ -220,6 +220,9 @@ export const IRONHUD_TEXT = Object.freeze({
   top_health: 'Health: {n}',
   top_mana: 'Mana: {n}',
   stamina_left: 'Stamina Remaining',
+  /* the bar under Stamina in town: what is left of the day's town jobs, and its hover */
+  work_time: 'Work Time',
+  work_time_tip: 'Daily time for town jobs. Hunting uses Stamina instead.\nWork Time Remaining: {left} of {cap}\nResets in {reset}',
   /* a slain hero's card under the party's (widgets/iron-fallen.js): where it is now is "{place} · {what}" */
   your_heroes: 'Your Heroes',
   slain: 'Slain',

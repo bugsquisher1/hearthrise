@@ -56,11 +56,13 @@ import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from '.
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
 import { hudSheet } from './iron-hud-sheet.js';
+import { bodyLoader } from '../body-loader.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
 const CHARMS = false;
 const POPS = Object.freeze(['target', 'stance', 'preset', 'move', 'more']);
 const GLYPH = Object.freeze({ target: 'target', stance: 'style', preset: 'preset', move: 'move', more: 'more' });
+const SETS = bodyLoader(new URL('./iron-loadouts.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');   // the Loadout menu's lines, fetched as it first opens
 const NOW = new WeakMap();      // the bar widget -> what its last patch read: { ctx, set, slots, groups, supplies, count, view(i) }
 const PLAN = new WeakMap();     // a group's rows -> the key of the cells they hold
 const SAYS = new WeakMap();     // the bar widget -> the Supplies window's own line
@@ -84,7 +86,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   hudSheet(ctx.doc);
   const vital = (k, name) => '<button type="button" class="hi-vital is-' + k + '" data-hs-act="hi-pct" title="' + name + '"><i aria-hidden="true"></i><span data-v="' + k + '"><b></b><small></small></span></button>';
   const railL = popHtml('target', t('widgets.target'), targetButtonsHtml()) + popHtml('stance', t('prep.stance'), stanceButtonsHtml(), 'stance');
-  const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
+  const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span><div class="hi-sets"></div>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
     + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsRowHtml() + effectsDoorHtml(), '', 'is-wide');
@@ -118,6 +120,8 @@ function patchControlsRail(el, cs, s) {
   word('preset', set ? loadoutName(set.name) : s ? t('ironhud.loadout_n', { n: s.preset + 1 }) : '–');
   word('move', !s ? '–' : s.chase ? t('widgets.chase') : t('hud.keep_distance', { n: s.distance }));
   word('more', t('hud.more'));
+  const pop = el.querySelector('.hi-pop.is-preset');
+  if (SETS.body && pop.classList.contains('is-open')) SETS.body.patchLoadouts(pop.querySelector('.hi-sets'), NOW.get(el).ctx);
 }
 
 /**
@@ -319,7 +323,11 @@ export const closePop = (el) => closeLayer(el, 'pop');
 function openPop(ctx, el, id) {
   const pop = POPS.includes(id) ? el.querySelector('.hi-pop.is-' + id) : null, was = !!pop && pop.classList.contains('is-open');
   closePop(el);
-  if (pop && !was) openLayer(el, 'pop', pop, { doc: ctx.doc, go: pop.querySelector('.hi-pop-go') });
+  if (!pop || was) return;
+  openLayer(el, 'pop', pop, { doc: ctx.doc, go: pop.querySelector('.hi-pop-go') });
+  if (id !== 'preset') return;
+  const draw = () => { if (SETS.body && NOW.has(el)) SETS.body.patchLoadouts(pop.querySelector('.hi-sets'), NOW.get(el).ctx); };
+  if (SETS.body) draw(); else SETS.load(draw);
 }
 
 function openMenu(ctx, el, li) {
@@ -330,7 +338,7 @@ function openMenu(ctx, el, li) {
   attr(menu, 'data-slot', i);
   attr(menu, 'data-id', v.sl.action.id);
   text(menu.firstChild, actionName(v.sl.action));
-  word('edit', t('ironhud.configure'));
+  word('edit', t('ironhud.change_ability'));
   word('toggle', t(v.sl.enabled === false ? 'ironhud.enable' : 'ironhud.disable'));
   prop(menu.querySelector('[data-x="toggle"]'), 'hidden', v.st.k === 'lock');
   word('clear', t('ironhud.clear'));
@@ -482,6 +490,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));
+  if (action === 'hi-loadout' && SETS.body) { closePop(el); SETS.body.wearLoadout(ctx, Number(hit.getAttribute('data-preset')), repaint, (w) => barSay(el, w)); }
   if (action === 'hi-fx-switch') { flipEffects(cs); repaint(); }
   if (action === 'hi-pct') { setFold(cs, 'hb.pct', !foldOpen(cs, 'hb.pct')); repaint(); }
   if (action === 'hi-fold') {

@@ -202,6 +202,13 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  /* the clicking pass (2026-12-24): the bar's Loadout menu, a hero's card and Preparation's press for everybody */
+  'src/shell/widgets/iron-loadouts.js': [
+    { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },
+  ],
+  'src/shell/windows/hunt-iron-acts.js': [
+    { cond: "id === 'remove' && sc.pending", words: "t('prep.putting_on_bar')", where: 'Remove from Party in a hero\'s menu while the Hunts window\'s own press is on its way: the window\'s line says which' },
+  ],
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
   ],

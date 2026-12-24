@@ -287,15 +287,18 @@
    Analyzer, its Gold Reserve and ground hidden): the widgets stack in page order, so the bar's widget rises while one is open */
 :root[data-ui="iron"] .hs-widget:has(.hi-pop.is-open) { z-index: 5; }
 :root[data-ui="iron"] .hi-pop-h { padding: 3px 0 4px; border-bottom: 1px solid var(--k-groove); margin-bottom: 2px; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-head); }
-:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu) > .hh-seg { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; text-align: left; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; }
-:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu) > .hh-seg[hidden] { display: none; }
-:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu) > .hh-seg::before { content: ''; flex: none; width: 6px; height: 6px; margin: 0 2px; transform: rotate(45deg); background: var(--k-vdiv); box-shadow: 0 0 0 1px var(--k-void); }
-:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu) > .hh-seg[aria-pressed="true"] { color: var(--k-btn-sel); font-weight: 700; }
-:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu) > .hh-seg[aria-pressed="true"]::before { background: var(--k-ember-2); }
-:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu) > .hh-seg:hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu, .hi-sets) > .hh-seg { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; text-align: left; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu, .hi-sets) > .hh-seg[hidden] { display: none; }
+:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu, .hi-sets) > .hh-seg::before { content: ''; flex: none; width: 6px; height: 6px; margin: 0 2px; transform: rotate(45deg); background: var(--k-vdiv); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu, .hi-sets) > .hh-seg[aria-pressed="true"] { color: var(--k-btn-sel); font-weight: 700; }
+:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu, .hi-sets) > .hh-seg[aria-pressed="true"]::before { background: var(--k-ember-2); }
+:root[data-ui="iron"] :is(.hi-pop-list, .hi-menu, .hi-sets) > .hh-seg:hover { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .hi-pop-list .hb-label { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .hi-pop-list .hb-dist { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 6px; border-top: 1px solid var(--k-groove); }
 :root[data-ui="iron"] .hi-pop-list .hb-set { color: var(--k-value); }
+/* two saved loadouts or more: the lines name the one in use, so its name over them goes (Loadouts renames it) */
+:root[data-ui="iron"] .hi-pop-list:has(> .hi-sets > button) > .hb-set { display: none; }
+:root[data-ui="iron"] .hi-sets { display: grid; gap: 2px; }
 :root[data-ui="iron"] .hi-pop-list .hb-pl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
 :root[data-ui="iron"] .hi-controls > .hh-intent-msg { position: absolute; left: 50%; bottom: calc(100% + 96px); z-index: 8; transform: translateX(-50%); padding: 4px 10px; white-space: nowrap; }
 :root[data-ui="iron"] .hi-controls > .hh-intent-msg:empty { display: none; }

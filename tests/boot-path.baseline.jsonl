@@ -478,3 +478,4 @@
 {"id":"3bc79d53","on":"2026-12-24","move":{"town":{"gzipBytes":3129}},"why":"v0.3.46 on v0.3.45: both releases' town loads together, each measured alone (the find hold, the newer lines, Streamer Mode, the lighting, All Heroes' door)"}
 {"id":"fb5bcc79","on":"2026-12-24","move":{"town":{"gzipBytes":497}},"why":"v0.3.46: Everyone Returns in Completion Settings and the Rare and cache words on the joined town load"}
 {"id":"6c438660","on":"2026-12-24","move":{"town":{"gzipBytes":65}},"why":"v0.3.46: the players online line's own rule and the Status Effects row on the joined town load"}
+{"id":"6236a052","on":"2026-12-24","move":{"town":{"gzipBytes":203}},"why":"The bar's Risk cell became a button that opens Hunts and an open bar menu now stands over Chat: about 0.2 KB of words and style in the bar every player already loads."}

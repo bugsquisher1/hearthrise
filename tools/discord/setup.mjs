@@ -108,24 +108,25 @@ function placing(w) {
   if (!value('map')) stop('--map <file> is needed');
   const map = JSON.parse(fs.readFileSync(value('map'), 'utf8'));
   const by = new Map(w.channels.map((c) => [c.id, c]));
-  // "hidden": Discord leaves private channels out of the list a bot gets, so the bot cannot reach this one at all.
+  // Discord leaves private channels out of the list a bot gets, so the bot may not see this one at all.
   // Then no category from before may be edited either, because the hidden channel sits in one of them.
-  if (map.huntera !== 'hidden' && !by.has(map.huntera)) stop('the map does not name an existing Huntera channel');
-  if (map.huntera !== 'hidden') huntera = map.huntera; else if (w.channels.some((c) => guess(c) === 3)) stop('the Huntera channel is in the list, name it');
-  const keep = map.huntera === 'hidden' ? Object.keys(map.place || {}).filter((id) => by.get(id)?.type === CATEGORY) : [];
+  if (!/^\d+$/.test(map.huntera || '')) stop('the map does not name the Huntera channel');
+  if (!by.has(map.huntera) && w.channels.some((c) => guess(c) === 3)) stop('another channel looks like the Huntera channel');
+  huntera = map.huntera;
+  const keep = by.has(huntera) ? [] : Object.keys(map.place || {}).filter((id) => by.get(id)?.type === CATEGORY);
   if (keep.length) stop('with the Huntera channel hidden, no earlier category may be placed');
   const want = new Map(CATEGORIES.flatMap((cat) => [[cat.key, { ...cat, type: CATEGORY, cat: null }], ...cat.channels.map((c) => [c.key, { type: TEXT, ...c, staff: cat.staff, cat: cat.key }])]));
   const at = new Map();
   const put = (key, c) => {
     const x = want.get(key); if (!x) stop(`the layout has no "${key}"`);
     if (at.has(key)) stop(`two channels are placed at "${key}"`);
-    if (huntera && (c.id === huntera || c.id === by.get(huntera).parent_id)) stop('the Huntera channel and its category stay as they are');
+    if (c.id === huntera || c.id === by.get(huntera)?.parent_id) stop('the Huntera channel and its category stay as they are');
     const text = (t) => t === TEXT || t === NEWS;
     if (c.type !== x.type && !(text(c.type) && text(x.type))) stop(`#${c.name} is ${TYPE[c.type]}, "${key}" is ${TYPE[x.type]}`);
     at.set(key, c);
   };
   for (const [id, key] of Object.entries(map.place || {})) { if (!by.has(id)) stop(`no channel ${id}`); put(key, by.get(id)); }
-  const placed = new Set([...at.values()].map((c) => c.id)), left = new Set([...(huntera ? [huntera] : []), ...(map.leave || [])]);
+  const placed = new Set([...at.values()].map((c) => c.id)), left = new Set([huntera, ...(map.leave || [])]);
   const lost = [];
   for (const c of w.channels) {
     if (placed.has(c.id) || left.has(c.id)) continue;
@@ -230,14 +231,15 @@ async function apply() {
     }
   }
 
-  // The filter covers a whole server, so it waits until the Huntera channel's id is known and can be left out of it.
-  const spare = huntera || value('spare'), rules = await get(`/guilds/${g.id}/auto-moderation/rules`);
-  if (!spare) console.log('word filter left off: it needs the Huntera channel\'s id (--spare <id>)');
-  for (const f of spare ? FILTER : []) {
+  // The filter covers a whole server. A rule is made switched off, and goes on only once Discord confirms the Huntera channel is left out.
+  const rules = await get(`/guilds/${g.id}/auto-moderation/rules`);
+  for (const f of FILTER) {
     if (rules.some((r) => r.name === f.name || (f.trigger_type !== 1 && r.trigger_type === f.trigger_type))) continue;
-    await send('POST', `/guilds/${g.id}/auto-moderation/rules`, { name: f.name, event_type: 1, trigger_type: f.trigger_type, trigger_metadata: f.trigger_metadata, enabled: true,
-      actions: [{ type: 1, metadata: { custom_message: f.say } }, { type: 2, metadata: { channel_id: ids['mod-log'] } }], exempt_channels: [spare], exempt_roles: [roles.dev, roles.mod] });
-    console.log(`filter ${f.name}`);
+    const rule = await send('POST', `/guilds/${g.id}/auto-moderation/rules`, { name: f.name, event_type: 1, trigger_type: f.trigger_type, trigger_metadata: f.trigger_metadata, enabled: false,
+      actions: [{ type: 1, metadata: { custom_message: f.say } }, { type: 2, metadata: { channel_id: ids['mod-log'] } }], exempt_channels: [huntera], exempt_roles: [roles.dev, roles.mod] });
+    if (!rule.exempt_channels?.includes(huntera)) { console.log(`filter ${f.name}: LEFT OFF, Discord did not keep the Huntera exception`); continue; }
+    await send('PATCH', `/guilds/${g.id}/auto-moderation/rules/${rule.id}`, { enabled: true });
+    console.log(`filter ${f.name}: on, Huntera channel left out`);
   }
 
   const emoji = await get(`/guilds/${g.id}/emojis`), png = (f) => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`;

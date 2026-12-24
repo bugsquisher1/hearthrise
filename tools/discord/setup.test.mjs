@@ -46,7 +46,8 @@ const server = http.createServer(async (q, r) => {
   if ((x = /^POST \/channels\/(\d+)\/messages$/.exec(k))) { const o = { id: id(), type: 0, author: { id: '8' }, timestamp: '', content: body.content }; (S.messages[x[1]] ||= []).push(o); return out(200, o); }
   if ((x = /^PATCH \/channels\/(\d+)\/messages\/(\d+)$/.exec(k))) return out(200, Object.assign(S.messages[x[1]].find((o) => o.id === x[2]), { content: body.content }));
   if (k === 'GET /guilds/1/auto-moderation/rules') return out(200, S.rules);
-  if (k === 'POST /guilds/1/auto-moderation/rules') { S.rules.push(body); return out(200, body); }
+  if (k === 'POST /guilds/1/auto-moderation/rules') { x = { ...body, id: id(), exempt_channels: S.forget ? [] : body.exempt_channels }; S.rules.push(x); return out(200, x); }
+  if ((x = /^PATCH \/guilds\/1\/auto-moderation\/rules\/(\d+)$/.exec(k))) return out(200, Object.assign(S.rules.find((o) => o.id === x[1]), body));
   if (k === 'GET /guilds/1/emojis') return out(200, S.emojis);
   if (k === 'POST /guilds/1/emojis') { S.emojis.push({ name: body.name }); return out(201, {}); }
   if (k === 'PATCH /guilds/1') return out(200, {});
@@ -75,16 +76,16 @@ assert.equal(byName('clan-recruitment').parent_id, byName('Archive').id);
 S.guild.features = ['COMMUNITY', 'NEWS'];
 r = await run('apply', '--map', mapFile, '--onboarding', '--icon'); assert.equal(r.code, 0, r.out);
 assert.equal(byName('patch-notes').type, 5); assert.equal(S.messages[byName('welcome').id].length, 1);
-assert(S.onboarding.default_channel_ids.every(Boolean)); assert(S.rules.length === 4 && S.rules.every((x) => x.exempt_channels[0] === '103'));
+assert(S.onboarding.default_channel_ids.every(Boolean)); assert(S.rules.length === 4 && S.rules.every((x) => x.enabled && x.exempt_channels[0] === '103'));
 const n = S.channels.length, w0 = wrote.length; r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 assert.equal(S.channels.length, n); assert.deepEqual(wrote.slice(w0).map((x) => x.k.replace(/\d+$/, '')).sort(), ['PATCH /guilds/1/channels', 'PUT /guilds/1/members/7/roles/'], 'a second run changed something');
 assert.deepEqual(S.channels.find((c) => c.id === '103'), hunt); assert(wrote.every((x) => !x.k.startsWith('DELETE')));
 r = await run('undo', '--backup', backup); assert.equal(r.code, 0, r.out);
 for (const c of start) assert.deepEqual(S.channels.find((x) => x.id === c.id), c);
-// A private Huntera channel the list leaves out: no earlier category is edited, and the word filter waits for the id.
-S.channels = copy(start).filter((c) => c.id !== '103'); S.rules = []; S.guild.features = [];
-map({ huntera: 'hidden', place: { 101: 'town', 102: 'general' }, leave: ['104', '105', '106', '107', '108'] }); r = await run('apply', '--map', mapFile); assert.match(r.out, /no earlier category/);
-map({ huntera: 'hidden', place: { 102: 'general' }, leave: ['101', '104', '105', '106', '107', '108'] }); r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
-assert.equal(S.rules.length, 0); assert.deepEqual(S.channels.find((c) => c.id === '101'), start[0]);
+// A private Huntera channel the list leaves out: no earlier category is edited, and a filter rule that forgets it stays off.
+S.channels = copy(start).filter((c) => c.id !== '103'); S.rules = []; S.guild.features = []; S.forget = true;
+map({ huntera: '103', place: { 101: 'town', 102: 'general' }, leave: ['104', '105', '106', '107', '108'] }); r = await run('apply', '--map', mapFile); assert.match(r.out, /no earlier category/);
+map({ huntera: '103', place: { 102: 'general' }, leave: ['101', '104', '105', '106', '107', '108'] }); r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
+assert(S.rules.length === 4 && S.rules.every((x) => !x.enabled)); assert.deepEqual(S.channels.find((c) => c.id === '101'), start[0]);
 server.close(); fs.rmSync(home, { recursive: true });
 console.log(`ok: ${wrote.length} writes, none to the Huntera channel, second run changed nothing, undo put every earlier channel back`);

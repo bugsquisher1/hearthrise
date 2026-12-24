@@ -336,6 +336,11 @@ async function pure(base) {
     const cs = heroWith(perks, { earrings: 'copper_studs' }), ctx = { character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} };
     const line = /Upgrades for Sale (\S+)/.exec(restHtml(ctx, { gold: 90000, shop: { offers: perks } }, {}).pan.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')), marked = markedOf(ctx, perks).length;
     if (marked < 2 || gearPicksOf(cs, upgradeOf(cs)).length || !line || line[1] !== String(marked)) fails.push('SH-10 ' + marked + ' of ' + perks.length + ' earrings to choose from carry the arrow and the counter says ' + (line && line[1]));
+    /* and the pieces it counts stand under it, in the row of the hero each is for, each a press (played through 2026-12-24: "9" and no word of which) */
+    const taken = { ...cs, slot: 1, read: (k) => (k === 'name' ? 'Bram' : k === 'equipment' ? { ...cs.read(k), earrings: perks[0].item } : cs.read(k)) }, two = { ...ctx, peers: () => [cs, taken], account: { characters: () => [cs, taken] } };
+    const rowsOf = restHtml(two, { gold: 90000, shop: { offers: perks } }, {}).pan.split('sp-pu is-choice').slice(1).map((r) => (/<b>([^<]*)</.exec(r) || [])[1] + ' ' + (r.match(/data-hs-act="ware"/g) || []).length + (/sp-more/.test(r) ? '+' : ''));
+    const want = [cs, taken].map((h) => { const n = markedOf(two, perks, [h]).length; return n ? h.read('name') + ' ' + (n > 5 ? '4+' : n) : ''; }).filter(Boolean);
+    if (!rowsOf.length || rowsOf.join() !== want.join()) fails.push('SH-10 the pieces for sale are listed ' + JSON.stringify(rowsOf) + ', wanted ' + JSON.stringify(want));
     const bare = heroWith(ring, { ring1: null, ring2: null }), fingers = gearPicksOf(bare, upgradeOf(bare)).map((p) => p.slot + ':' + p.id).sort().join();
     if (fingers !== 'ring1:copper_ring,ring2:copper_ring') fails.push('SH-10 two bare fingers are offered ' + (fingers || 'nothing'));
   }
@@ -399,6 +404,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['SH-10 the pieces for sale are counted and not listed', 'src/shell/windows/shop-iron/counter.js', "+ choicesHtml(ctx, open);", ';'],
   ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) return", "if (false) return"],
   ['a party buy\'s receipt names no piece', 'src/shell/party-outfit.js', ", ...plan.title.split('\\n')]", ']'],
   ['a party buy fills one hand', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1 })), equipment: o.equipment, skills: o.skills, level: o.level", 'qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level'],

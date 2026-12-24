@@ -25,7 +25,8 @@
 //        apply     node tools/apply-migration.mjs <file>            one per file, in order; each saves what it replaces first
 //        edge      node tools/deploy-edge.local.mjs --deploy        when the engine moved; it verifies the live hash itself
 //        hash      the live payload_sha256 read again               = node tools/pack-edge.mjs hr-accrue --hash
-//        back      node tools/step-back.local.mjs back --try      with --try-back only: the way back proven on live, or it stops before the site
+//        back      node tools/step-back.local.mjs back --try      with --try-back only: the way back proven on live, or it stops before the site;
+//                                                                  the copy it needs must be kept before anything is applied
 //        push      git push origin HEAD:main                        only if main is still where the run saw it
 //        site      https://hearthrise.net/src/build-info.js          until it serves X.Y.Z, or pages.yml refuses
 //   3. THE GAP: seconds from the first change to production (an apply, else the edge) to the site serving the version.
@@ -57,7 +58,7 @@ export const inWorktree = (cwd) => /[\\/]\.claude[\\/]worktrees[\\/]/.test(`${cw
 export const SHIP_RULES = Object.freeze({
   worktreeRefusesGo: true, version: true, branch: true, clean: true, onOrigin: true, mainUnder: true, proof: true,
   stagedOnly: true, unknownRefuses: true, token: true, keepFirst: true, edgeBeforePush: true, mainStill: true, stopAtFirst: true,
-  edgeOrder: true, edgePlanRefuses: true, retryLocks: true, backBeforePush: true,
+  edgeOrder: true, edgePlanRefuses: true, retryLocks: true, backBeforePush: true, keptFirst: true,
 });
 
 /* A file that lost a lock race with the running world (deadlock 40P01, lock timeout 55P03) rolled back whole, as every apply is one
@@ -106,6 +107,8 @@ export function problems(f, k = {}) {
     if (K.unknownRefuses && m.state === 'unknown') out.push(`${m.file} is added by this release but is in no apply order (node tools/new-migration.mjs names its place)`);
     if (K.stagedOnly && m.state === 'other') out.push(`${m.file}'s note says neither STAGED nor APPLIED: read it before anything is applied`);
   }
+  /* a way back needs its copy from before the first server file: taken later it holds the new game */
+  if (K.keptFirst && f.tryBack && !(f.kept && !f.kept.back_at && f.kept.release === `v${f.ver}`)) out.push(`--try-back: ${f.kept ? `the kept copy is for ${f.kept.release}${f.kept.back_at ? ', already stepped back' : ''}, not v${f.ver}` : `no copy is kept (${f.keptWhy || 'none on the database'})`}: node tools/step-back.local.mjs keep --release v${f.ver} --from ${String(f.mainSha).slice(0, 12)} --to ${String(f.head).slice(0, 12)} --go`);
   const db = (f.migrations || []).some((m) => m.state === 'STAGED');
   const edge = f.edge?.want && f.edge.want !== f.edge.live;
   if (K.token && (db || edge) && !f.tokenFile) out.push('~/.supabase-token is missing');
@@ -264,6 +267,12 @@ export async function readFacts(ver, { go = false, from = null, tryBack = false 
     f.edgePlan = { edgeAfter: p.edgeAfter, refusals: p.refusals, plan: p.plan.map((x) => ({ file: x.file, edge: x.edge })), files: p.files.map((x) => ({ file: x.file, edge: x.edge })) };
   } catch (e) { f.edgePlan = null; f.edgePlanError = String(e?.message || e); }
   f.tokenFile = existsSync(join(homedir(), '.supabase-token'));
+  if (tryBack) {
+    const r = spawnSync(process.execPath, ['tools/step-back.local.mjs', 'status'], { cwd: ROOT, encoding: 'utf8' });
+    const at = (r.stdout || '').match(/^kept: (\{.*\})$/m);
+    f.kept = at ? JSON.parse(at[1]) : null;
+    if (r.status !== 0) f.keptWhy = `unread: ${(r.stderr || '').trim().split('\n').pop()}`;
+  }
   const want = (execFileSync('node', ['tools/pack-edge.mjs', 'hr-accrue', '--hash'], { cwd: ROOT, encoding: 'utf8' }).match(/[0-9a-f]{64}/) || [])[0] || '';
   f.edge = { want, live: await liveEdge() };
   f.site = await liveSite();
@@ -390,6 +399,10 @@ export async function shipChecks(k = {}) {
     [{ migrations: [{ file: '1300-x.sql', state: 'unknown' }] }, 'unknown migration'], [{ migrations: [{ file: '1300-x.sql', state: 'other' }] }, 'odd note'], [{ tokenFile: false }, 'no token']]) {
     want(problems(plantedFacts(o), k).length > 0, `a release with ${what} is shipped`);
   }
+  const kept = { release: 'v9.9.9', kept_at: '2026-12-24', back_at: null };
+  want(problems(plantedFacts({ tryBack: true, kept }), k).length === 0, 'a release with its copy kept is refused');
+  for (const [o, what] of [[null, 'no copy kept'], [{ ...kept, release: 'v9.9.8' }, 'another release\'s copy'], [{ ...kept, back_at: '2026-12-24' }, 'a copy already used']])
+    want(problems(plantedFacts({ tryBack: true, kept: o }), k).length > 0, `--try-back ships with ${what}`);
   /* the plan */
   const steps = plan(f, k);
   const ids = steps.map((s) => s.id);

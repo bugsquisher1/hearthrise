@@ -19,14 +19,21 @@ const rows = (...list) => freeze(list.map(([monster, x, y]) => freeze({ monster,
 export const CLAN_BOSS = freeze({
   switch: 'clan_boss', hunt: 'great_drain', monster: 'rat_king_clan', mode: 'clan_boss', of: 'rat_king',
   minLevel: 10,
-  /* how long he stays, and how long before he goes no new member may join the fight (it would add health they can't help remove) */
+  /* how long he stays, and how long before he goes no new member may join the fight (it would add health they can't help remove). Once he has fallen his room stays
+     open to the last hour and anyone may still join: the time earns caches and a claim, and the Spoils are laid at the end, so who plays late misses nothing */
   hours: 72, joinCloseHours: 24,
   /* a party hour is 1,000 points: what a four with nothing set for him makes. With each Counter set for its sign it makes about 1,600 (tools/balance-program/clan-boss.mjs) */
   pointsPartyHour: 1000, fallPoints: 22,
-  /* his health grows by this many party hours for each member's full party as it first joins, a smaller party by its share of four */
-  hoursEach: 4, partyFull: 4,
+  /* his health grows by this many party hours for each member's full party as it first joins, a smaller party by its share of four.
+     3 (was 4 for a day, 2026-12-24): simulated clans of 2, 4, 10 and 30 whose members play 1 to 4 hours, half of them with their Counters set, win 51, 67, 83 and
+     94% (at 4: 26, 36, 40 and 32%); at 2 to 8 hours 88, 98, 100 and 100%. */
+  hoursEach: 3, partyFull: 4,
+  /* ...and builds up over that member's first so many minutes of fighting, so a party that enters and leaves adds next to nothing */
+  weighMinutes: 60,
   /* the most one member may fight; the time that earns a claim on the Spoils, and one sealed cache each time it passes again */
   capHours: 8, rewardHours: 2,
+  /* a claim also needs this many falls of him by the member's own party, before the clan's fall or after it: a hero alone makes about 12 in the two hours */
+  claimFalls: 6,
   /* the times each attack must be countered to be Broken, for each full party in the fight: a little over an hour each if every party counters it */
   breakEach: freeze({ drain_ambush: 150, sewer_fever: 150, crushing_lash: 250 }),
   /* THE SPOILS: `of` pieces for every `per` members who earned a claim, rounded down (a member alone takes caches), on the table claimHours */

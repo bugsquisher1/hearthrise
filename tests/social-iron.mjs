@@ -118,7 +118,7 @@ const LOOK = (q) => {
 async function looks(open, shot, fails) {
   const camp = S.party(), VIEWS = [['hunt-party', camp, {}, ['[data-tab="more"]', '[data-tab="invites"]']], ['hunt-party', S.invited, {}, ['[data-tab="invites"]']], ['friends', S.party(), {}, ['[data-tab="requests"]', '[data-tab="blocked"]']],
     ['clan', S.alone, {}, ['[data-tab="requests"]', '[data-tab="sent"]']], ['clan', rich, { hr_clan_roster: S.clanless }, ['[data-tab="found"]']], ['honor', S.alone, {}, ['[data-board="gold_given"]', '[data-board="trade:mining"]']],
-    ['clan', S.clanBoss('idle'), {}, ['[data-tab="boss"]']], ['clan', S.clanBoss('live'), {}, ['[data-tab="boss"]']], ['clan', S.clanBoss('fell'), {}, ['[data-tab="boss"]']]];
+    ['clan', S.clanBoss('idle'), {}, ['[data-tab="boss"]']], ['clan', S.clanBoss('live'), {}, ['[data-tab="boss"]']], ['clan', S.clanBoss('fell'), {}, ['[data-tab="boss"]']], ['clan', S.clanBoss('open'), {}, ['[data-tab="boss"]']]];
   /* town at each size, then a hunt at the two smallest: the window starts under the hunt's plate, 86 px shorter. Two pages at a time (each is a
      browser context of its own), so the sizes cost half the wait */
   const jobs = [...[...SIZES, ...BETWEEN].map((v) => [v, false]), [SMALL, true], [BETWEEN[1], true]].flatMap(([viewport, hunt]) => VIEWS.map((view, i) => ({ viewport, hunt, view, i })))
@@ -287,7 +287,7 @@ async function bossRules(open, fails, shot) {
   const l = await at('live', {}, { min_level: 1 });
   if (l.ok) {
     const page = await l.words('.so-cb');
-    for (const re of [/Broken by Wren/, /310 \/ 500/, /Tail Lash Counter: Unknown/, /Heroes Fighting 12/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
+    for (const re of [/Broken by Wren/, /310 \/ 500/, /Tail Lash Counter: Unknown/, /Heroes Fighting 12/, /Rat King Defeats 4 \/ 6/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
     await shot(l.page, 'social-iron-clan-boss-send');
     await one(l, () => l.act('cb-enter'), /^hr_clan_boss_enter$/, (b) => b.p_slot === 0 && !!b.p_idem, 'Send');
   }
@@ -295,6 +295,16 @@ async function bossRules(open, fails, shot) {
   const spent = await at('live', {}, { min_level: 1, mine: { ms: 8 * 3600000, points: 1, heroes: 1, may_claim: false, piece: null } });
   if (spent.ok && (!/No fight time left this week/.test(await spent.words('.so-foot')) || !await spent.has('[data-hs-act="cb-enter"]:disabled'))) fails.push('SO-13 a member out of fight time reads ' + JSON.stringify(await spent.words('.so-foot')));
   await spent.done();
+
+  /* he has fallen and his room is still open: who plays late can be sent, and nothing can be claimed yet */
+  const p = await at('open', {}, { min_level: 1, mine: null });
+  if (p.ok) {
+    const page = await p.words('.so-cb');
+    for (const re of [/Defeated/, /Claims Open In 1d 7h/, /2 pieces for every 3 members/]) if (!re.test(page)) fails.push('SO-13 the open room reads ' + JSON.stringify(page) + ', no ' + re);
+    if (await p.has('[data-hs-act="cb-claim"]') || /No pieces/.test(page)) fails.push('SO-13 the open room offers a claim, or says there are no pieces');
+    await one(p, () => p.act('cb-enter'), /^hr_clan_boss_enter$/, () => true, 'Send after the fall');
+  }
+  await p.done();
 
   const f = await at('fell');
   if (f.ok) {
@@ -304,6 +314,13 @@ async function bossRules(open, fails, shot) {
     if (!/Sent to Storage: Hask's Toll Chest ×1/.test(await f.words('.so-foot'))) fails.push('SO-13 Collect Reward says ' + JSON.stringify(await f.words('.so-foot')));
   }
   await f.done();
+  /* a member who claimed nothing is entered, or passes */
+  const n = await at('fell', {}, { mine: { ms: 8 * 3600000, points: 1, heroes: 1, falls: 40, passed: false, may_claim: true, piece: null } });
+  if (n.ok) {
+    if (!/Claimed Piece Automatic/.test(await n.words('.so-cb'))) fails.push('SO-13 a member with no claim reads ' + JSON.stringify(await n.words('.so-cb')));
+    await one(n, () => n.act('cb-claim', '[data-n="none"]'), /^hr_clan_boss_claim$/, (b) => b.p_piece === null, 'Pass on Spoils');
+  }
+  await n.done();
   /* today's window (phones): the same facts and presses over the members */
   const o = await at('fell', { iron: false });
   if (o.ok) {

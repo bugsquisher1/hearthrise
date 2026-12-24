@@ -4,10 +4,11 @@
 //   hasBoss(cs)                 is there a tab at all: the server sends the section, to a clan's member or to an account it still owes caches
 //   bossModel(cs, peers, now)   the page as facts, the one source of both looks. Pure over the section (session/clan-boss.js)
 //   patchBossIron / patchBoss   ...drawn under the new interface, and in today's plain window (phones)
-//   actBoss                     its presses: Call (asks first), Send Party, Claim, Withdraw, Collect Reward
+//   actBoss                     its presses: Call (asks first), Send Party, Claim, Withdraw, Pass, Collect Reward
 //
 // THREE STANDS, ONE PAGE: none called (what a fight is, and the Call), a fight (his Health, each attack and how near the clan is to Breaking it, who
-// fought), and after his fall the Spoils with the claims on them. Every number is the server's; the window decides nothing.
+// fought), and after his fall the room that
+// stays open to the 72nd hour for who plays late, then the Spoils with the claims on them. Every number is the server's; the window decides nothing.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/boss.js';
 import '../../data/text/late/clan.js';
@@ -43,7 +44,7 @@ export function hasBoss(cs) {
 const pieceOf = (s) => ({ id: String(s.n), base: s.base, slot: s.slot || '', rarity: s.rarity, traits: s.traits, signature: s.signature, il: s.il });
 
 const pressWords = (s) => (s.press === 'claim' ? t('clanboss.claim') : t('clanboss.withdraw'));
-const claimTip = () => t('clanboss.claim_tip', { time: hoursTime(CLAN_BOSS.rewardHours * 3600000) });
+const claimTip = () => t('clanboss.claim_tip', { time: hoursTime(CLAN_BOSS.rewardHours * 3600000), n: whole(CLAN_BOSS.claimFalls) });
 
 /** Why this hero can't be sent now, or ''. The server decides again. */
 function sendWhy(cs, b, peers, now) {
@@ -54,7 +55,7 @@ function sendWhy(cs, b, peers, now) {
 }
 
 /**
- * The page: { stand: 'idle' | 'live' | 'fell' | 'left', facts: [[label, value, tone]], health, attacks, members, spoils, claims, call, send, collect }.
+ * The page: { stand: 'idle' | 'live' | 'fell' | 'left', facts: [[label, value, tone]], pass, health, attacks, members, spoils, claims, call, send, collect }.
  * A press reads null when it is not there, else { off, why }. Pure.
  */
 export function bossModel(cs, peers, now) {
@@ -64,39 +65,42 @@ export function bossModel(cs, peers, now) {
   const waits = b.nextCallMs !== null && b.nextCallMs > now;
   const f = b.fight && (!b.fight.closed || waits || !b.clan) ? b.fight : null, stand = !f ? 'idle' : f.live ? 'live' : f.fellMs !== null ? 'fell' : 'left';
   const time = t('clanboss.of_time', { time: hoursTime(b.mine ? b.mine.ms : 0), cap: hoursTime(b.capMs) }), next = waits ? [[t('clanboss.next_call'), timeLeft(b.nextCallMs - now)]] : [];
-  const m = { stand, attacks: [], members: [], spoils: null, claims: [], health: null, call: null, send: null, collect: b.owed ? { item: b.owed.item, qty: b.owed.qty } : null,
+  const m = { stand, attacks: [], members: [], spoils: null, claims: [], health: null, call: null, send: null, pass: false, collect: b.owed ? { item: b.owed.item, qty: b.owed.qty } : null,
     facts: /** @type {any[]} */ ([]) };
   if (!f) {
     m.facts = [[t('clanboss.duration'), hoursTime(b.hours * 3600000)], [t('clanboss.level'), whole(b.minLevel)], [t('clanboss.each_time'), t('clanboss.each_time_value', { time: hoursTime(b.capMs) })],
       [t('clanboss.called_by'), t('clanboss.called_by_value')], ...next];
     m.call = b.canCall ? { off: false } : null;
   } else {
-    const dealt = f.size - f.left, claims = stand === 'fell' && !f.closed && f.claimsMs !== null && f.claimsMs > now;
-    m.health = { frac: f.left / f.size, words: stand === 'fell' ? t('clanboss.defeated') : share(f.left, f.size) };
+    const dealt = f.size - f.left, claims = stand === 'fell' && !f.closed && f.claimsMs !== null && f.claimsMs > now, waiting = f.claimsFromMs !== null;
+    m.health = { frac: f.size ? f.left / f.size : 1, words: stand === 'fell' ? t('clanboss.defeated') : f.size ? share(f.left, f.size) : pct(1) };
+    /* what a claim asks for beside the time, while it can still be earned */
+    const felled = b.mine && b.claimFalls && (stand === 'live' || waiting) ? [[t('clanboss.defeats'), t('clanboss.of_time', { time: whole(Math.min(b.mine.falls, b.claimFalls)), cap: whole(b.claimFalls) }), null, claimTip()]] : [];
     m.members = f.members.map((x) => ({ name: x.name, me: x.me, level: t('clan.level', { level: whole(x.level) }), time: t('clanboss.of_time', { time: hoursTime(x.ms), cap: hoursTime(b.capMs) }), part: share(x.points, f.size) }));
-    m.attacks = f.attacks.map((a) => { const row = FOE_ATTACK_SPELLS[a.id]; return { id: a.id, name: row ? row.n : a.id, counter: a.counter, says: a.counter ? t('clanboss.counter', { ability: abilityName(a.counter) }) : t('clanboss.counter_unknown'),
+    m.attacks = stand === 'fell' ? [] : f.attacks.map((a) => { const row = FOE_ATTACK_SPELLS[a.id]; return { id: a.id, name: row ? row.n : a.id, counter: a.counter, says: a.counter ? t('clanboss.counter', { ability: abilityName(a.counter) }) : t('clanboss.counter_unknown'),
       broken: !!a.by, frac: a.by ? 1 : a.need ? a.n / a.need : 0, words: a.by ? t('clanboss.broken_by', { name: a.by }) : t('clanboss.of_time', { time: whole(Math.min(a.n, a.need)), cap: whole(a.need) }) }; });
     if (stand === 'live') {
       m.facts = [[t('clanboss.time_left'), f.endsMs === null ? '' : timeLeft(f.endsMs - now)], ...(!b.mine && f.joinMs !== null && f.joinMs > now ? [[t('clanboss.joining'), timeLeft(f.joinMs - now)]] : []),
-        [t('clanboss.heroes'), whole(f.members.reduce((n, x) => n + x.heroes, 0))], [t('clanboss.fight_time'), time]];
-      const why = sendWhy(cs, b, peers, now);
-      m.send = { off: !!why, why, party: !!partyMembershipOf(cs) };
+        [t('clanboss.heroes'), whole(f.members.reduce((n, x) => n + x.heroes, 0))], [t('clanboss.fight_time'), time], ...felled];
     } else {
-      m.facts = [...(stand === 'left' ? [[t('clanboss.result'), t('clanboss.escaped')], [t('clanboss.health_lost'), share(dealt, f.size)]] : []), [t('clanboss.fight_time'), time], ...next];
+      m.facts = [...(stand === 'left' ? [[t('clanboss.result'), t('clanboss.escaped')], [t('clanboss.health_lost'), share(dealt, f.size)]] : []), [t('clanboss.fight_time'), time], ...felled,
+        ...(waiting ? [[t('clanboss.claims_open'), timeLeft(Math.max(60000, f.claimsFromMs - now))]] : []), ...next];
     }
-    if (stand === 'fell') {
+    if (stand === 'live' || f.open) { const why = sendWhy(cs, b, peers, now); m.send = { off: !!why, why, party: !!partyMembershipOf(cs) }; }
+    if (stand === 'fell' && !waiting) {
       const mine = b.mine ? b.mine.piece : null;
       m.spoils = f.spoils.map((s) => ({ n: s.n, piece: pieceOf(s), won: s.winner ? [t('clanboss.won_by', { name: s.winner }), s.roll ? t('clanboss.roll', { n: whole(s.roll) }) : ''] : null, claims: s.claims, mine: s.n === mine,
         press: claims && b.mine && b.mine.mayClaim && !s.winner ? (s.n === mine ? 'withdraw' : 'claim') : null }));
       if (claims) {
         const p = m.spoils.find((s) => s.mine);
-        m.claims = [[t('clanboss.claims_close'), timeLeft(f.claimsMs - now)], [t('clanboss.your_claim'), p ? pieceName(p.piece) : b.mine && !b.mine.mayClaim ? t('clanboss.short', { time: hoursTime(b.rewardMs) }) : t('clanboss.none')],
+        m.pass = !!b.mine && b.mine.mayClaim && !p && !b.mine.passed && m.spoils.length > 0;
+        m.claims = [[t('clanboss.claims_close'), timeLeft(f.claimsMs - now)], [t('clanboss.your_claim'), p ? pieceName(p.piece) : !b.mine ? t('clanboss.none') : !b.mine.mayClaim ? t('clanboss.short', { time: hoursTime(b.rewardMs), n: whole(b.claimFalls) }) : t(b.mine.passed ? 'clanboss.passed' : 'clanboss.auto'), null, t('clanboss.auto_tip')],
           [t('clanboss.roll_bonus'), '+' + whole(b.luck), null, t('clanboss.roll_tip', { max: CLAN_BOSS.rollMax, each: CLAN_BOSS.luckEach })]];
       }
     }
   }
-  /* what a fight pays, before it is called: [label, what, the picture's item, its rarity] */
-  m.rewards = stand === 'idle' ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip()]] : [];
+  /* what a fight pays, before it is called and while his room is open after the fall: [label, what, the picture's item, its rarity] */
+  m.rewards = stand === 'idle' || (f && f.claimsFromMs !== null) ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip()]] : [];
   return m;
 }
 
@@ -121,10 +125,10 @@ function spoilHtml(ctx, s, off) {
   const p = s.piece, sub = [standingWord(p), levelWords(p)].filter(Boolean).join(' · '), says = s.won ? s.won.filter(Boolean).join(' · ') : s.claims.length ? s.claims.join(', ') : t('clanboss.no_claims');
   return '<div class="so-sp' + (s.mine ? ' is-mine' : '') + '" data-hs-act="cb-piece" data-n="' + s.n + '">' + IK.sock({ icon: srcOf(ctx, p.base), rarity: TIER[p.rarity], v: 0 }) + '<div><b class="is-' + p.rarity + '">' + esc(pieceName(p)) + '</b><small>' + esc(sub) + '</small></div>'
     + '<span title="' + esc(s.won ? '' : t('clanboss.claimed_by')) + '">' + esc(says) + '</span><span class="so-sp-a">'
-    + (s.press ? IK.btn(pressWords(s), { act: 'cb-claim', off, attrs: { 'data-n': s.press === 'claim' ? s.n : 'none' } }) : '') + '</span></div>';
+    + (s.press ? IK.btn(pressWords(s), { act: 'cb-claim', off, attrs: s.press === 'claim' ? { 'data-n': s.n } : { 'data-n': 'none', title: t('clanboss.auto_tip') } }) : '') + '</span></div>';
 }
 const rewardHtml = (ctx, [label, says, item, rarity, tip]) => '<div class="so-at is-pay"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + IK.sock({ icon: srcOf(ctx, item), rarity, v: 0 }) + '<div><b>' + esc(label) + '</b><small>' + esc(says) + '</small></div></div>';
-const rewardRow = (c) => IK.sec(t('clanboss.your_reward')) + IK.row(itemName(c.item), '×' + whole(c.qty), { tone: 'gold' });
+const rewardRow = (c, bare) => (bare ? '' : IK.sec(t('clanboss.your_reward'))) + IK.row(itemName(c.item), '×' + whole(c.qty), { tone: 'gold' });
 
 /** The page into its host; `foot(own, idle)` draws the window's foot with this page's presses. */
 export function patchBossIron(host, ctx, st, foot, chatBtn) {
@@ -137,10 +141,11 @@ export function patchBossIron(host, ctx, st, foot, chatBtn) {
   const attacks = m.attacks.length ? IK.sec(t('clanboss.attacks'), { attrs: { title: t('clanboss.attack_tip') } }) + m.attacks.map(attackHtml).join('') : '';
   const members = m.stand === 'idle' ? '' : IK.sec(t('clanboss.members')) + (m.members.map(fighterHtml).join('') || '<p class="so-none">' + esc(t('clanboss.no_members')) + '</p>');
   const spoils = m.spoils ? IK.sec(t('clanboss.spoils'), { attrs: { title: claimTip() } }) + (m.spoils.map((s) => spoilHtml(ctx, s, st.pending)).join('') || '<p class="so-none">' + esc(t('clanboss.no_spoils')) + '</p>') + (m.claims.length ? IK.sec(t('clanboss.claims')) + rowsHtml(m.claims) : '') : '';
-  const reward = m.collect ? rewardRow(m.collect) : '';
-  draw(host.querySelector('.so-cb-list'), m.stand === 'idle' ? IK.sec(t('clanboss.rewards')) + m.rewards.map((r) => rewardHtml(ctx, r)).join('') + reward : spoils + reward + (m.spoils ? '' : attacks) + members);
+  const reward = m.collect ? rewardRow(m.collect, m.rewards.length > 0) : '';
+  const pays = m.rewards.length ? IK.sec(t('clanboss.rewards')) + m.rewards.map((r) => rewardHtml(ctx, r)).join('') : '';
+  draw(host.querySelector('.so-cb-list'), m.stand === 'idle' ? pays + reward : pays + reward + spoils + (m.spoils ? '' : attacks) + members);
   const press = (label, act, off, primary) => IK.btn(label, { act, off: off || st.pending, primary });
-  foot(chatBtn + (m.collect ? press(t('clanboss.collect'), 'cb-collect', false, !m.send) : '') + (m.call ? press(t('clanboss.call'), 'cb-call', false, !m.collect) : '')
+  foot(chatBtn + (m.pass ? IK.btn(t('clanboss.pass'), { act: 'cb-claim', off: st.pending, attrs: { 'data-n': 'none', title: t('clanboss.auto_tip') } }) : '') + (m.collect ? press(t('clanboss.collect'), 'cb-collect', false, !m.send) : '') + (m.call ? press(t('clanboss.call'), 'cb-call', false, !m.collect) : '')
     + (m.send ? press(t(m.send.party ? 'clanboss.send_party' : 'clanboss.send_hero'), 'cb-enter', m.send.off, true) : ''), m.send && m.send.why ? '<span class="so-say">' + esc(m.send.why) + '</span>' : '');
 }
 
@@ -159,12 +164,12 @@ export function patchBoss(host, ctx, st, callWords) {
   const off = st.pending;
   draw(host, head(monsterName(CLAN_BOSS.of)) + dl([...(m.health ? [[t('clanboss.health'), m.health.words]] : []), ...m.facts, ...m.rewards])
     + (m.spoils ? head(t('clanboss.spoils')) + listOf(m.spoils.map((s) => line(pieceName(s.piece), [standingWord(s.piece), traitWords(s.piece), s.won ? s.won.filter(Boolean).join(' · ') : s.claims.join(', ') || t('clanboss.no_claims')].filter(Boolean).join(' · '),
-      s.press ? tool(pressWords(s), 'cb-claim', off, ' data-n="' + (s.press === 'claim' ? s.n : 'none') + '"') : ''))) + (m.claims.length ? dl(m.claims) : '')
+      s.press ? tool(pressWords(s), 'cb-claim', off, ' data-n="' + (s.press === 'claim' ? s.n : 'none" title="' + esc(t('clanboss.auto_tip'))) + '"') : ''))) + (m.claims.length ? dl(m.claims) : '')
       : m.attacks.length ? head(t('clanboss.attacks')) + listOf(m.attacks.map((a) => line(a.name, a.says + ' · ' + a.words))) : '')
     + (m.members.length ? head(t('clanboss.damage')) + listOf(m.members.map((x) => line(x.name, x.level + ' · ' + x.time + ' · ' + x.part))) : '')
     + (m.collect ? dl([[itemName(m.collect.item), '×' + whole(m.collect.qty)]]) : '') + (m.send && m.send.why ? '<p class="hcl-explain">' + esc(m.send.why) + '</p>' : '')
     + '<div class="hcl-line">' + (m.send ? tool(t(m.send.party ? 'clanboss.send_party' : 'clanboss.send_hero'), 'cb-enter', off || m.send.off) : '') + (m.call ? tool(callWords || t('clanboss.call'), 'cb-call', off) : '')
-    + (m.collect ? tool(t('clanboss.collect'), 'cb-collect', off) : '') + '</div>');
+    + (m.pass ? tool(t('clanboss.pass'), 'cb-claim', off, ' data-n="none"') : '') + (m.collect ? tool(t('clanboss.collect'), 'cb-collect', off) : '') + '</div>');
 }
 
 /* ── the presses ── */

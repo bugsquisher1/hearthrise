@@ -15,16 +15,25 @@ const FOUR = [{ ...PLATE, shield: 'coppercap_shield' }, PLATE, PLATE, CLOTH];
 export const idem = () => crypto.randomUUID();
 export const num = async (db, sql, p) => Number(await one(db, sql, p));
 
-export async function as(db, uid, sql, params) {
+/* A transaction of its own, or a savepoint inside `whatIf` */
+const HELD = new WeakSet();
+const open = (db) => db.query(HELD.has(db) ? 'savepoint step' : 'begin'), done = (db) => db.query(HELD.has(db) ? 'release savepoint step' : 'commit'), undo = (db) => db.query(HELD.has(db) ? 'rollback to savepoint step' : 'rollback');
+/** `fn` played and taken back: nothing it did stays. */
+export async function whatIf(db, fn) {
   await db.query('begin');
+  HELD.add(db);
+  try { await fn(); } finally { HELD.delete(db); await db.query('rollback'); }
+}
+export async function as(db, uid, sql, params) {
+  await open(db);
   await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid]);
   await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
-  try { const v = await one(db, sql, params); await db.query('commit'); return v; } catch (e) { await db.query('rollback'); throw e; }
+  try { const v = await one(db, sql, params); await done(db); return v; } catch (e) { await undo(db); throw e; }
 }
 
 export function bossFour({ room: ROOM, names: NAMES }) {
   const inRoom = (db, uid) => num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and hunt_id = $2 and ended_at is null', [uid, ROOM]);
-  const hero0 = async (db, M, uid, o) => { await db.query('begin'); await H.character(db, M, uid, o); await db.query('commit'); };
+  const hero0 = async (db, M, uid, o) => { await open(db); await H.character(db, M, uid, o); await done(db); };
   /* one account's four, named, in steel, its party led by the hero in slot 0 */
   async function four(db, M, uid, { level = 40, levels = [], heroes = 4 } = {}) {
     await hero0(db, M, uid, { level, inv: { cooked_shrimp: 400 }, gold: 200000 });

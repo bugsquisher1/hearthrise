@@ -829,9 +829,10 @@ export const REFUSAL_WORDS = Object.freeze({
   clan_boss_join_over: 'Too late to join this fight',
   clan_boss_hours: 'No fight time left this week',
   clan_boss_other_clan: 'Already fought in another clan this week',
+  clan_boss_one_hunt: 'Already hunting in the Great Drain',
   clan_boss_own_party: 'Party has another player\'s heroes',
   clan_boss_no_claims: 'Claims are closed',
-  clan_boss_short: 'Not enough fight time to claim',
+  clan_boss_short: 'Not enough fight time or Rat King defeats to claim',
   clan_boss_no_piece: 'That piece is not in the Spoils',
   /* The Unmarked Catacombs' descent (2027-05-08-catacombs.sql: hr_catacomb_start, the wing row's Level). Drafts for the Catacombs tab's lane. */
   catacomb_level: 'Level too low for the Catacombs',

@@ -34,7 +34,7 @@ import { CLAN_BOSS } from '../src/data/clan-boss.js';
 import { CALL_ATTACKS, FOE_ATTACKS, FOE_ATTACK_SPELLS } from '../src/data/foe-attacks.js';
 import { EVENT_GROUNDS } from '../src/data/danger.js';
 import { pointsOfFall, calledStep } from '../tools/balance-program/world-boss-points.mjs';
-import { H, as, bossFour, idem, num } from './_boss-four.mjs';
+import { H, as, bossFour, idem, num, whatIf } from './_boss-four.mjs';
 
 const { one, q } = H;
 const ROOM = CLAN_BOSS.hunt;
@@ -79,7 +79,7 @@ async function doorArm(boot) {
   const g = EVENT_GROUNDS[ROOM], c = CLAN_BOSS;
   const r = (await q(db, 'select * from public.hr_clan_boss_rule where id'))[0];
   const want = { switch_id: c.switch, hunt_id: ROOM, monster_id: c.monster, mode_id: c.mode, of_monster: c.of, min_level: c.minLevel, hours: c.hours, join_close_hours: c.joinCloseHours, hour_points: c.pointsPartyHour,
-    fall_points: c.fallPoints, hours_each: c.hoursEach, party_full: c.partyFull, cap_hours: c.capHours, reward_hours: c.rewardHours, spoils_of: c.spoils.of, spoils_per: c.spoils.per, claim_hours: c.spoils.claimHours,
+    fall_points: c.fallPoints, hours_each: c.hoursEach, party_full: c.partyFull, weigh_minutes: c.weighMinutes, claim_falls: c.claimFalls, cap_hours: c.capHours, reward_hours: c.rewardHours, spoils_of: c.spoils.of, spoils_per: c.spoils.per, claim_hours: c.spoils.claimHours,
     roll_max: c.rollMax, luck_each: c.luckEach, signature_one_in: c.signatureOneIn, ref_step: g.refStep, ref_level: g.refLevel, level_steps: g.levelSteps };
   for (const [k, v] of Object.entries(want)) if (!same(typeof v === 'number' ? Number(r[k]) : r[k], v)) bad.push('CB-DATA the rule\'s ' + k + ' is ' + r[k] + ', the data says ' + v);
   const mine = (await q(db, 'select attack_id, counter, risk, break_each from public.hr_clan_boss_attacks order by attack_id')).map((a) => [a.attack_id, a.counter, a.risk, a.break_each]);
@@ -129,20 +129,29 @@ async function doorArm(boot) {
   v = await enter(db, A, k);
   if (v.ok !== true || v.entered !== 4 || await inRoom(db, A) !== 4) return [...bad, 'CB-DOOR the four answered ' + short(v)];
   v = await enter(db, A, k);
-  if (v.replayed !== true || await num(db, 'select size from public.hr_clan_boss_fights') !== c.hoursEach * c.pointsPartyHour) bad.push('CB-DOOR the same key again answered ' + short(v) + ', his Health ' + await num(db, 'select size from public.hr_clan_boss_fights'));
+  if (v.replayed !== true || await num(db, 'select size + (select count(*) from public.hr_clan_boss_fighters) from public.hr_clan_boss_fights') !== 1) bad.push('CB-DOOR the same key again answered ' + short(v) + ', his Health ' + await num(db, 'select size from public.hr_clan_boss_fights'));
+
+  await refuse('a second hunt of one account', enter(db, A), 'clan_boss_one_hunt');
 
   /* A CLAN DISBANDED AND FOUNDED AGAIN is not a second fight that week, and what its fall left is still its members' */
-  await db.query('begin');
-  await db.query('delete from public.clans where id = $1', [clan]);
-  await db.query('delete from public.clan_members where user_id in ($1, $2, $3)', [A, B, C]);
-  await clanOf(db, A);
-  if ((await call(db, A)).ok !== true) bad.push('CB-REFOUND the new clan\'s Call was refused');
-  await refuse('a member of a disbanded clan, in its new one', enter(db, A), 'clan_boss_other_clan');
-  await db.query('update public.hr_clan_boss_fighters set fight_ms = $1, milli = 5000', [2 * HOUR]);
-  await db.query('update public.hr_clan_boss_fights set size = 1 where clan_id is null');
-  await tick(db);
-  if (await num(db, 'select count(*) from public.hr_clan_boss_fights where clan_id is null and fell_at is not null') !== 1 || await num(db, 'select count(*) from public.hr_clan_boss_fighters where may_claim') !== 1) bad.push('CB-REFOUND a disbanded clan\'s fight was lost');
-  await db.query('rollback');
+  await whatIf(db, async () => {
+    await db.query('delete from public.clans where id = $1', [clan]);
+    await db.query('delete from public.clan_members where user_id in ($1, $2, $3)', [A, B, C]);
+    await clanOf(db, A);
+    if ((await call(db, A)).ok !== true) bad.push('CB-REFOUND the new clan\'s Call was refused');
+    await refuse('a member of a disbanded clan, in its new one', enter(db, A), 'clan_boss_other_clan');
+    await db.query('update public.hr_clan_boss_fighters set fight_ms = $1, falls = $2, weight = 4000, milli = 100000000', [2 * HOUR, c.claimFalls]);
+    await db.query("update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '16 minutes' where clan_id is null");
+    await tick(db);
+    if (await num(db, 'select count(*) from public.hr_clan_boss_fights where clan_id is null and fell_at is not null') !== 1 || await num(db, 'select count(*) from public.hr_clan_boss_fighters where may_claim') !== 1) bad.push('CB-REFOUND a disbanded clan\'s fight was lost');
+  });
+
+  /* NO FIGHT OPEN ANYWHERE: a hunt left in his room is still sent home */
+  await whatIf(db, async () => {
+    await db.query('update public.hr_clan_boss_fights set closed_at = now()');
+    await tick(db);
+    if (await num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and ended_at is null and leave_at is null', [A])) bad.push('CB-HOME a party stays in his room after the last fight closed');
+  });
 
   await scope(db, 'off');
   await closed('closed under a hunt');
@@ -163,7 +172,7 @@ async function fightArm(boot) {
   const from = Math.floor(Date.now() / 1000) * 1000 - 100 * 60000;
   await db.query('update public.hr_clan_boss_fights set starts = to_timestamp($1::bigint)', [from / 1000 - 600]);
   for (const u of [A, B]) { const v = await enter(db, u); if (v.ok !== true) return ['CB-FIGHT ' + NAMES[u] + ' did not get in: ' + short(v)]; await backdate(db, u, from); }
-  if (await num(db, 'select size from public.hr_clan_boss_fights') !== 2 * c.hoursEach * c.pointsPartyHour) bad.push('CB-FIGHT two fours made his Health ' + await num(db, 'select size from public.hr_clan_boss_fights'));
+  if (await num(db, 'select size from public.hr_clan_boss_fights')) bad.push('CB-WEIGHT two fours at the door already made his Health ' + await num(db, 'select size from public.hr_clan_boss_fights'));
   await hunt(db, M, A, 'closed', from, 30);
   const a1 = await fighter(db, A);
   if (!(a1.milli > 0) || a1.fight_ms < 25 * 60000 || a1.fight_ms > 31 * 60000 || !(a1.countered[FIRST] > 0)) return [...bad, 'CB-FIGHT 30 minutes with the browser closed read ' + JSON.stringify(a1)];
@@ -191,31 +200,76 @@ async function fightArm(boot) {
   }
   if ((await viewOf(db, A)).fight.attacks.find((a) => a.id === FIRST).counter === null) bad.push('CB-BROKEN a broken attack\'s Counter is still hidden');
 
-  /* CB-FALL */
-  await db.query('update public.hr_clan_boss_fighters set fight_ms = case when user_id = $1 then $2::bigint else $3::bigint end', [A, 4.5 * HOUR, HOUR]);
-  await db.query('update public.hr_clan_boss_fights set size = dealt + 1');
-  /* one hour is no claim for a member already home as he falls; it is one for a member still in his room */
-  await db.query('begin');
-  await db.query('update public.hunt_sessions set leave_at = now() where user_id = $1 and ended_at is null', [B]);
   await tick(db);
-  const early = await q(db, 'select user_id from public.hr_clan_boss_fighters where may_claim');
-  await db.query('rollback');
-  if (!same(early.map((x) => x.user_id), [A])) bad.push('CB-FALL a member an hour in and already home may claim, or the other may not: ' + JSON.stringify(early));
+  if (!(a1.weight > 1500 && a1.weight < 2200) || await num(db, 'select size from public.hr_clan_boss_fights') !== Math.floor((a3.weight + b3.weight) * c.hoursEach * c.pointsPartyHour / 1000 / c.partyFull) || !(a3.weight > 3500 && a3.weight <= 4000))
+    bad.push('CB-WEIGHT a four half an hour in weighs ' + a1.weight + ', an hour in ' + a3.weight + ', his Health ' + await num(db, 'select size from public.hr_clan_boss_fights'));
+  if (!(a3.falls >= c.claimFalls)) bad.push('CB-FIGHT an hour of a four reads ' + a3.falls + ' falls of its own');
+
+  /* CB-FALL: he falls once, his room stays open, and what a member does there after it is time and nothing else */
+  /* another clan's fight that cannot be read is an alert, and this one goes on */
+  await db.query('update public.hr_clan_boss_fighters set milli = milli + 100000000 where user_id = $1', [A]);
+  await hero0(db, M, C, { level: 40, inv: { cooked_shrimp: 50 }, gold: 1000 });
+  await db.query(`with k as (insert into public.clans (id, name, created_by) values (gen_random_uuid(), 'Brokenwatch', $1) returning id),
+    x as (insert into public.hr_clan_boss_fights (id, clan_id, week, ends) select '00000000-0000-4000-8000-000000000001', k.id, public.hr_clan_week_start(now()), now() + interval '9 hours' from k returning id, week)
+    insert into public.hr_clan_boss_fighters (fight_id, user_id, week, slot, level, heroes, countered) select x.id, $1, x.week, 0, 40, 1, '{"sewer_fever": "none"}' from x`, [C]);
   await tick(db); await tick(db);
-  const f = await fight();
+  if (await num(db, "select count(*) from public.maintenance_alerts where ref like 'clan-boss:fight:%'") !== 1) bad.push('CB-ALONE a fight that cannot be read raised ' + await num(db, "select count(*) from public.maintenance_alerts where ref like 'clan-boss:fight:%'") + ' alerts, want 1');
+  await db.query("delete from public.clans where name = 'Brokenwatch'"); await db.query("delete from public.hr_clan_boss_fights where clan_id is null");
+  let f = await fight();
   if (!f.fell_at || await lines(db, 'fell in the Great Drain%') !== 1) return [...bad, 'CB-FALL he lost all his Health and stands, or fell ' + await lines(db, 'fell in the Great Drain%') + ' times'];
-  if (await num(db, 'select count(*) from public.hunt_sessions where user_id in ($1, $2) and ended_at is null and leave_at is null', [A, B])) bad.push('CB-FALL a hunt stays in his room after he fell');
   const pieces = () => q(db, 'select * from public.hr_clan_boss_spoils order by n');
-  if ((await pieces()).length !== 1) return [...bad, 'CB-FALL two fighters left ' + (await pieces()).length + ' pieces, want 1'];
-  if ((await call(db, A)).error !== 'clan_boss_open' || (await enter(db, A)).ok === true) bad.push('CB-FALL a fallen boss can be entered or called');
+  if (f.claims_end || f.closed_at || (await pieces()).length || await inRoom(db, A) !== 4 || await inRoom(db, B) !== 4) bad.push('CB-FALL the fall closed his room or laid the Spoils');
+  if ((await claim(db, A, 1)).error !== 'clan_boss_no_claims') bad.push('CB-FALL a piece was claimed before the Spoils were laid');
+  const open = (await viewOf(db, A)).fight;
+  if (open.live !== false || open.open !== true || open.join_until !== open.ends) bad.push('CB-FALL the section reads ' + JSON.stringify({ live: open.live, open: open.open, join_until: open.join_until, ends: open.ends }));
+  const b4 = await fighter(db, B);
+  await hunt(db, M, B, 'closed', from + 60 * 60000, 20); await hunt(db, M, A, 'viewed', from + 60 * 60000, 20);
+  const b5 = await fighter(db, B);
+  if (!(Number(b5.fight_ms) > Number(b4.fight_ms) + 15 * 60000) || Number(b5.milli) !== Number(b4.milli) || !same(b5.countered, b4.countered)) bad.push('CB-FALL twenty minutes after the fall read ' + JSON.stringify(b5) + ', before ' + JSON.stringify(b4));
+  /* a member who plays late: refused while he stands past the last hour to join, let in once he has fallen, and adds no Health */
+  await whatIf(db, async () => {
+    await db.query("insert into public.clan_members (clan_id, user_id, role, joined_at) select clan_id, $1, 'member', starts - interval '1 hour' from public.hr_clan_boss_fights", [C]);
+    await db.query("update public.hr_clan_boss_fights set ends = now() + interval '3 hours', fell_at = null");
+    const early = await enter(db, C);
+    await db.query('update public.hr_clan_boss_fights set fell_at = now()');
+    const late = await enter(db, C);
+    await tick(db);
+    if (early.error !== 'clan_boss_join_over' || late.ok !== true || Number((await fight()).size) !== Number(f.size)) bad.push('CB-LATE a member in the last hours was answered ' + short(early) + ' with him standing, ' + short(late) + ' after the fall, his Health ' + (await fight()).size + ' of ' + f.size);
+  });
+  /* the 72 hours end: two hours of time are the only way to a claim, and everyone goes home */
+  await db.query('update public.hr_clan_boss_fighters set fight_ms = case when user_id = $1 then $2::bigint else $3::bigint end', [A, 4.5 * HOUR, HOUR]);
+  await db.query("update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '16 minutes'");
+  const may = [];
+  for (const [ms, falls] of [[HOUR, 99], [2 * HOUR, c.claimFalls - 1]]) {
+    await db.query('update public.hr_clan_boss_fighters set fight_ms = $2, falls = $3 where user_id = $1', [B, ms, falls]);
+    await whatIf(db, async () => {
+      await tick(db);
+      may.push((await q(db, 'select user_id from public.hr_clan_boss_fighters where may_claim')).map((x) => x.user_id));
+    });
+  }
+  if (!same(may, [[A], [A]])) bad.push('CB-FALL a member an hour in, or a fall short, may claim, or the other may not: ' + JSON.stringify(may));
+  await db.query('update public.hr_clan_boss_fighters set fight_ms = $2, falls = $3 where user_id = $1', [B, 2 * HOUR, c.claimFalls]);
+  await tick(db); await tick(db);
+  f = await fight();
+  if (await num(db, 'select count(*) from public.hunt_sessions where user_id in ($1, $2) and ended_at is null and leave_at is null', [A, B])) bad.push('CB-FALL a hunt stays in his room after the end');
+  if (!f.claims_end || (await pieces()).length !== 1 || await lines(db, 'left 1 piece%') !== 1) return [...bad, 'CB-FALL two fighters left ' + (await pieces()).length + ' pieces, ' + await lines(db, 'left 1 piece%') + ' lines, want 1'];
+  if ((await call(db, A)).error !== 'clan_boss_open' || (await enter(db, A)).ok === true) bad.push('CB-FALL a room that closed can be entered, or he called again');
 
   /* CB-SPOILS */
   for (const u of [A, B]) { const v = await claim(db, u, 1); if (v.ok !== true || v.clan_boss.mine.piece !== 1) bad.push('CB-SPOILS ' + NAMES[u] + '\'s claim answered ' + short(v)); }
   if (!same((await viewOf(db, A)).fight.spoils[0].claims.length, 2)) bad.push('CB-SPOILS the piece names ' + JSON.stringify((await viewOf(db, A)).fight.spoils[0]));
   let v = await claim(db, A, null);
   if (v.ok !== true || v.clan_boss.mine.piece !== null) bad.push('CB-SPOILS a withdrawal answered ' + short(v));
+  /* a withdrawal is a pass: with both passing nobody is given the piece, or a bonus */
+  await whatIf(db, async () => {
+    await claim(db, B, null);
+    await db.query('update public.hr_clan_boss_fights set claims_end = now()');
+    await tick(db);
+    if ((await pieces())[0].winner || await num(db, 'select count(*) from public.hr_clan_boss_luck') || (await fight()).closed_at === null || v.clan_boss.mine.passed !== true) bad.push('CB-PASS two members who passed: ' + JSON.stringify((await pieces())[0]));
+  });
   await claim(db, A, 1);
-  if ((await claim(db, A, 2)).error !== 'clan_boss_no_piece') bad.push('CB-SPOILS a piece that is not there was claimed');
+  const none = await claim(db, A, 2);
+  if (none.error !== 'clan_boss_no_piece') bad.push('CB-SPOILS a piece that is not there was answered ' + short(none));
   await tick(db);
   if ((await pieces())[0].winner) bad.push('CB-SPOILS a piece was given before the claims closed');
   await db.query('update public.hr_clan_boss_fights set claims_end = now()');
@@ -223,6 +277,8 @@ async function fightArm(boot) {
   const p = (await pieces())[0], lost = p.winner === A ? B : A;
   const held = await num(db, 'select count(*) from public.trait_pieces where instance_id = $1', [f.id]), rows = await num(db, "select count(*) from public.player_ledger where intent = 'clan_boss_spoils'");
   if (![A, B].includes(p.winner) || held !== 1 || rows !== 1 || await lines(db, 'won %') !== 1) bad.push('CB-SPOILS the piece reads ' + JSON.stringify(p) + ', ' + held + ' held, ' + rows + ' journal rows');
+  const alerts = await q(db, "select detail from public.maintenance_alerts where ref like 'clan-boss:%' and ref not like '%:00000000-0000-4000-8000-000000000001:%'");
+  if (alerts.length || !p.winner) return [...bad, 'CB-ALONE a fight that is well raised ' + JSON.stringify(alerts)];
   const luck = async (u) => (await viewOf(db, u)).luck;
   if (await luck(lost) !== c.luckEach || await luck(p.winner) !== 0) bad.push('CB-SPOILS the bonuses read ' + await luck(lost) + ' for the loser and ' + await luck(p.winner) + ' for the winner');
   if ((await claim(db, lost, 1)).error !== 'clan_boss_no_claims') bad.push('CB-SPOILS a claim after the rolls was taken');
@@ -238,8 +294,8 @@ async function fightArm(boot) {
   /* CB-HOURS: the next week's fight, and one member's eight hours */
   if ((await call(db, A)).error !== 'clan_boss_called') bad.push('CB-DOOR a second fight in one week was called');
   for (const [u, door] of [[A, 'closed'], [B, 'viewed']]) {
-    await db.query('update public.hunt_sessions set leave_at = to_timestamp($2::bigint) where user_id = $1 and ended_at is null', [u, from / 1000 + 61 * 60]);
-    await hunt(db, M, u, door, from + 60 * 60000, 6);
+    await db.query('update public.hunt_sessions set leave_at = to_timestamp($2::bigint) where user_id = $1 and ended_at is null', [u, from / 1000 + 81 * 60]);
+    await hunt(db, M, u, door, from + 80 * 60000, 6);
     if (await inRoom(db, u)) bad.push('CB-FALL ' + NAMES[u] + '\'s hunt did not end');
   }
   await db.query("update public.hr_clan_boss_fights set week = week - interval '7 days', starts = starts - interval '7 days'");
@@ -270,12 +326,20 @@ const MUTANTS = [
   { name: 'a fall pays by a flat rate', arm: 'door', fn: F('hr_clan_boss_points', 'integer,integer'), find: 'p_step - public.hr_clan_boss_called(p_level)', repl: '0', want: /CB-DATA a fall/ },
   { name: 'a closed switch leaves heroes in his room', arm: 'door', fn: TICK, find: 'perform public.hr_hunt_leave_pending(s.user_id, s.slot);', repl: 'null;', want: /CB-OFF a four stayed/ },
   { name: 'a settle forgets the points before it', arm: 'fight', fn: CREDIT, find: 'set milli = h.milli + ', repl: 'set milli = ', want: /CB-/ },
-  { name: 'the eighth hour is not the last', arm: 'fight', fn: CREDIT, find: 'least(v_ms, r.cap_hours * 3600000::bigint - x.fight_ms)', repl: 'v_ms', want: /CB-HOURS past/ },
+  { name: 'the eighth hour is not the last', arm: 'fight', fn: CREDIT, find: ', r.cap_hours * 3600000::bigint - x.fight_ms);', repl: ');', want: /CB-HOURS past/ },
   { name: 'the engine is not told what is broken', arm: 'fight', fn: F('hr_clan_boss_broken', 'uuid'), find: "e.value->'id' order by", repl: "'\"none\"'::jsonb order by", want: /CB-BROKEN/ },
   { name: 'an attack breaks every minute', arm: 'fight', fn: TICK, find: "or f.broken @> jsonb_build_array(jsonb_build_object('id', a.attack_id))", repl: '', want: /CB-BROKEN one break|more than one row/ },
-  { name: 'he falls again every minute', arm: 'fight', fn: TICK, find: 'fell_at = least(now(), q.ends)', repl: 'fell_at = null', want: /CB-FALL|hr_clan_boss_spoils_pkey/ },
-  { name: 'only two hours make a claim', arm: 'fight', fn: TICK, find: 'or (x.milli > 0 and', repl: 'or (x.milli < 0 and', want: /CB-FALL|CB-SPOILS/ },
-  { name: 'who left early claims too', arm: 'fight', fn: TICK, find: 'or (x.milli > 0 and', repl: 'or (x.milli > 0 or', want: /CB-FALL a member an hour/ },
+  { name: 'he falls again every minute', arm: 'fight', fn: TICK, find: 'fell_at = f.fell_at, claims_end', repl: 'fell_at = null, claims_end', want: /CB-FALL|hr_clan_boss_spoils_pkey/ },
+  { name: 'an hour makes a claim', arm: 'fight', fn: TICK, find: 'x.fight_ms >= r.reward_hours * 3600000::bigint and', repl: '', want: /CB-FALL a member an hour/ },
+  { name: 'the Spoils are laid at the fall', arm: 'fight', fn: TICK, find: "if f.ends < now() - interval '15 minutes' and f.fell_at is not null then", repl: 'if f.fell_at is not null then', want: /CB-FALL the fall closed/ },
+  { name: 'who plays late is shut out', arm: 'fight', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'when x.user_id is null and f.fell_at is null and now()', repl: 'when x.user_id is null and now()', want: /CB-LATE/ },
+  { name: 'his Health is there at the door', arm: 'fight', fn: CREDIT, find: 'h.weight + v_m.n * 1000 * v_left / (r.weigh_minutes * 60000)', repl: 'v_m.n * 1000', want: /CB-WEIGHT/ },
+  { name: 'who never felled him may claim', arm: 'fight', fn: TICK, find: 'and x.falls >= r.claim_falls', repl: '', want: /CB-FALL a member an hour/ },
+  { name: 'who passed is given a piece', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'and c.user_id = x.user_id and c.n is null)', repl: 'and false)', want: /CB-PASS/ },
+  { name: "one fight's error stops the rest", arm: 'fight', fn: TICK, find: "exception when others then perform public.hr_clan_boss_alert('fight', f.id, sqlstate, sqlerrm); end;", repl: 'end;', want: /CB-THREW|CB-ALONE/ },
+  { name: 'the last fight closed strands a party', arm: 'door', fn: TICK, find: 'and not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', repl: 'and (true or not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', also: { find: 'and h.leave_at is null and h.change_at is null) then', repl: 'and h.leave_at is null and h.change_at is null)) then' }, want: /CB-HOME/ },
+  { name: 'one account in two hunts', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: "if exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id", repl: 'if false and exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id', want: /CB-DOOR a second hunt/ },
+  { name: 'a fall after the fall pays points', arm: 'fight', fn: CREDIT, find: 'if x.fell_at is not null then', repl: 'if false then', want: /CB-FALL twenty/ },
   { name: 'a lost roll leaves no bonus', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'set bonus = l.bonus + excluded.bonus', repl: 'set bonus = 0', also: { find: 'select c.user_id, r.luck_each', repl: 'select c.user_id, 0' }, want: /CB-SPOILS the bonuses/ },
   { name: 'the caches are paid on every press', arm: 'fight', fn: F('hr_clan_boss_collect', 'integer,uuid'), find: 'set caches = q.caches + v_due', repl: 'set caches = q.caches', want: /CB-CACHE/ },
 ];

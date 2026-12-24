@@ -65,14 +65,14 @@ export const roster = (role, absent) => ({ ok: true, me: UID, role, price: 10000
 /** THE CLAN BOSS as hr_clan_boss_view sends him (2285-clan-boss.sql), over `alone`: 'idle' none called, 'live' the third day, 'fell' his Spoils open. */
 export const clanBoss = (stand, more = {}) => (e) => {
   alone(e);
-  const H = 3600000, now = Date.parse(e.now) || Date.now(), at = (h) => new Date(now + h * H + 20 * 60000).toISOString(), live = stand === 'live', who = (name, level, hours, points, me = false) => ({ name, level, heroes: hours ? 4 : 0, ms: hours * H, points, me });
+  const H = 3600000, now = Date.parse(e.now) || Date.now(), at = (h) => new Date(now + h * H + 20 * 60000).toISOString(), live = stand === 'live', open = stand === 'open', who = (name, level, hours, points, me = false) => ({ name, level, heroes: hours ? 4 : 0, ms: hours * H, points, me });
   const spoil = (n, base, slot, rarity, claims, more = {}) => ({ n, base, slot, il: 41, rarity, claims, ...more });
-  e.clan_boss = { hunt: 'great_drain', monster: 'rat_king_clan', min_level: 10, hours: 72, clan: true, can_call: stand === 'idle', next_call: stand === 'idle' ? null : at(88), cap_ms: 8 * H, reward_ms: 2 * H, luck: 20, last: null,
-    fight: stand === 'idle' ? null : { id: id(90), live, starts: at(-41), ends: at(31), join_until: at(7), size: 21000, left: live ? 8610 : 0, fell: live ? null : at(-5), claims_end: live ? null : at(19), closed: false,
+  e.clan_boss = { hunt: 'great_drain', monster: 'rat_king_clan', min_level: 10, hours: 72, clan: true, can_call: stand === 'idle', next_call: stand === 'idle' ? null : at(88), cap_ms: 8 * H, reward_ms: 2 * H, claim_falls: 6, luck: 20, last: null,
+    fight: stand === 'idle' ? null : { id: id(90), live, open: live || open, starts: at(-41), ends: at(31), join_until: at(7), size: 21000, left: live ? 8610 : 0, fell: live ? null : at(-5), claims_end: live || open ? null : at(19), claims_from: open ? at(31) : null, closed: false,
       attacks: [{ id: 'drain_ambush', n: 500, need: 500, by: 'Wren', counter: 'hunters_mark' }, { id: 'sewer_fever', n: 310, need: 500, by: null, counter: 'clear_spring' }, { id: 'crushing_lash', n: 151, need: 834, by: null, counter: null }],
       members: [who('Wren', 41, 4, 7560), who('Maela', 14, 2, 3570, true), who('Hesk', 41, 1, 1260), who('Orla', 39, 0, 0)],
-      spoils: live ? [] : [spoil(1, 'iron_sword', 'weapon', 'signature', ['Maela', 'Wren'], { signature: 'barrow_knights_blade' }), spoil(2, 'steel_helm', 'helmet', 'very_rare', ['Hesk'], { traits: [{ id: 'bailey_stand', rank: 2 }, { id: 'first_rank', rank: 1 }] })] },
-    mine: stand === 'idle' ? null : { ms: 2 * H, points: 3570, heroes: 4, may_claim: !live, piece: live ? null : 1 }, owed: live || stand === 'idle' ? null : { item: 'cache_hasks_ford', qty: 1 }, ...more };
+      spoils: live || open ? [] : [spoil(1, 'iron_sword', 'weapon', 'signature', ['Maela', 'Wren'], { signature: 'barrow_knights_blade' }), spoil(2, 'steel_helm', 'helmet', 'very_rare', ['Hesk'], { traits: [{ id: 'bailey_stand', rank: 2 }, { id: 'first_rank', rank: 1 }] })] },
+    mine: stand === 'idle' ? null : { ms: 2 * H, points: 3570, heroes: 4, falls: 4, passed: false, may_claim: !live && !open, piece: live || open ? null : 1 }, owed: live || stand === 'idle' ? null : { item: 'cache_hasks_ford', qty: 1 }, ...more };
 };
 /** ...and for a hero in none: an invitation waits, one request is out. */
 export const clanless = { ok: true, me: UID, role: null, clan: null, price: 100000, members: [], invited: [], leadership: null,

@@ -270,7 +270,7 @@ export const ROADS = {
   auto: 'Distribuição Automática',
   off: 'Desligada',
   on: 'Ligada',
-  auto_tip: 'Gasta os pontos atuais e futuros em um Caminho e nos atributos que combinam com ele, mesmo com o jogo fechado. Juramentos são escolhidos manualmente.',
+  auto_tip: 'Gasta os pontos atuais e futuros primeiro no Caminho escolhido e nos atributos que combinam com ele, depois nos outros Caminhos, mesmo com o jogo fechado. Juramentos são escolhidos manualmente.',
   follow: 'Seguir um Caminho',
   follow_road: 'Seguir Caminho',
   strength: 'Ponto Forte',

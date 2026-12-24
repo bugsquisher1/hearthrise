@@ -284,7 +284,7 @@ export const ROADS_TEXT = Object.freeze({
   auto: 'Auto-Allocate Points',
   off: 'Off',
   on: 'On',
-  auto_tip: 'Spends available and future points along one Road and its matching attributes, even while offline. Vows must be chosen manually.',
+  auto_tip: 'Spends available and future points on the chosen Road and its matching attributes first, then on the other Roads, even while offline. Vows must be chosen manually.',
   follow: 'Follow a Road',
   follow_road: 'Follow Road',
   strength: 'Strength',

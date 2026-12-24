@@ -348,7 +348,8 @@ function setupWords(w) {
 /* A slot that heals its own hero: a food, or a self spell that heals. */
 function healsSelf(a) {
   if (a.type === 'consume') return !!CONSUMABLES[a.id] && CONSUMABLES[a.id].kind === 'food';
-  return a.type === 'ability' && !!ABILITIES[a.id] && ABILITIES[a.id].target === 'self' && !!ABILITIES[a.id].heal;
+  const r = a.type === 'ability' ? ABILITIES[a.id] : null;
+  return !!r && r.target === 'self' && (r.healPm > 0 || r.healHpPm > 0);
 }
 
 /**

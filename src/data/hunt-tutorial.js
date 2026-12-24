@@ -58,7 +58,7 @@
 //   interface, src/session/tutorial-sections.js pointerCardOf's second argument): read (Set of read card ids), hid (Set of the
 //   cards a server fact finishes that the player hid with Got it: passed by, see WHICH CARD IS UP),
 //   roster [{ slot, level, name, open, hunting }], slotsOwned, playLimit, sellable (stacks Sell all loot sells
-//   now), upgrades ([item] Equip upgrades would put on), back (the hunt the player came back to after an absence), slotCost (the next hero slot's price).
+//   now), upgrades ([item] Equip upgrades would put on), back (the hunt the player came back to after an absence).
 //
 // No number is restated here: floors are read from hunts.js, pockets from hunt-grounds.js, the turnip's hours from
 // gathering.js, Tamsin's task from tally-tasks.js, prices from the server's store rows, Blessings from the server's
@@ -658,12 +658,6 @@ export const HUNT_TUTORIAL = Object.freeze([
     'action_bar', { kind: 'drink_slot', item: 'turnip_juice' }, { reactive: true, dayOne: true,
       when: [{ kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'carries', item: 'turnip_juice' }] }, { kind: 'any', of: [{ kind: 'stored_item', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }] }),
   /* (KLAPPA'S KLUB DROPS since the bench cut: a Gray Wolf Pup's Scarce row in the Thicket, worn by the Equip upgrades card like any drop) */
-  /* GOLD WITH NOWHERE TO GO (designer's 10-31 pass ruled it a FIX; blind panel 11-03, hour 11, 15k banked: "nothing says what's next"): What next carries it in a line, but What next only
-     speaks with every window shut and no card up, and a return lands on the Hunt summary. So once the purse is a real start on the next hero, one card names what exists at the server's
-     prices; the summary's Next opens the House. Read once: the What next line keeps saying it. */
-  step('purse_goal', 'Spending Gold',
-    t('coach.purse_goal'),
-    'house', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'purse_saving_hero' }] }),
   /* THE DAY-ONE TOWN CARDS WAIT FOR THE FIRST STAMINA END (plan L08, retention R3: a lone hero sent to the rocks at Level 7 left the hunt,
      and the job never ended): they speak when the latest hunt ended on stamina, when a town job costs the hunt nothing, and the home card
      sets the job's count (SAY.home: the material still short, then the hero waits in town). */
@@ -980,9 +974,6 @@ const FACTS = Object.freeze({
   unblessed: (p, f) => known(f.blessings, (b) => b.held < b.of),
   below_free: (p, f) => known(f.blessings, (b) => Number.isInteger(b.freeUntil) && f.charLevel < b.freeUntil),
   at_free: (p, f) => known(f.blessings, (b) => Number.isInteger(b.freeUntil) && f.charLevel >= b.freeUntil),
-  /* the purse holds the price of the next hero slot the server offers; none on offer: never (unknown until the account's offer is read) */
-  /* The purse is a real start on the next hero (the What next line's own share): at 400,000 gp for the second (Tyler 2026-11-20) that is 200,000 gp; the first house speaks until then (lane/c-slots-lower). */
-  purse_saving_hero: (p, f) => (Number.isSafeInteger(f.gold) && Number.isInteger(f.slotsOwned) ? Number.isSafeInteger(f.slotCost) && f.slotCost > 0 && f.gold >= f.slotCost * SAVING_FROM : null),
   /* the server's recruit press is ready (the `recruits` section, tutorial-sections.js recruitFact): no section reads as no press, never a guess */
   recruits_ready: (p, f) => (f.recruits === undefined ? null : !!f.recruits && f.recruits.ready === true),
   /* more than one hero (the account's roster, from the shell) */
@@ -1395,11 +1386,6 @@ const SAY = Object.freeze({
     if (f.grouped) return { text: f.grouped.juice(name('turnip_juice')), ...(st < 0 ? {} : { barSlot: st }) };
     return st < 0 ? { text: t('coach.juice_slot', { item: name('turnip_juice') }) } : { text: t('coach.juice_slot_before', { item: name('turnip_juice'), slot: spot(f, st) }), barSlot: st };
   },
-  /* the hero and the House; unstated with no offer */
-  purse_goal: (f) => {
-    if (!ORDINAL[(Number(f.slotsOwned) || 0) + 1] || !Number.isSafeInteger(f.slotCost) || !Number.isSafeInteger(f.gold)) return null;
-    return { text: t('coach.purse_goal') };
-  },
   home: (f) => {
     const deed = f.home && f.home.next;
     if (!deed || !Array.isArray(deed.items) || deed.items.some((x) => !name(x.id))) return null;
@@ -1478,9 +1464,6 @@ function readyWords(ready) {
   };
 }
 
-/* Below this share of the next hero's price that slot is too far off to be a goal (purse_saving_hero above). */
-const SAVING_FROM = 0.5;
-const ORDINAL = loc(Object.freeze(['', 'first', 'second', 'third', 'fourth', 'fifth']));
 const gp = (n) => n.toLocaleString(locale()) + ' gp';
 /* THE RECRUITS (Tyler RD-Q6 a, 1053-recruits.sql): once the server's recruit press is ready, the rest of the company is the best thing on the
    line, doubling what the account earns for no gold. An empty slot alone says nothing: a hero is never made there by hand. */

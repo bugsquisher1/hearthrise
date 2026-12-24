@@ -2099,7 +2099,7 @@ const mutants = [
   /* (lane/designer-sig-batch5: the Ledger's count as set, every fourth; at the every fifth it was, the case's fourth cast pays) */
   { name: 'the Ledger frees every fifth', case: 'cast-every-free', edits: [[SG, "costs: { of: 'spell', pay: 'none', every: 4 }", "costs: { of: 'spell', pay: 'none', every: 5 }"]] },
   { name: 'every is never counted', case: 'cast-every-free', edits: [[SCO, '    if (n !== 0) paysOther = false;\n', '']] },
-  { name: 'a free cast waits on the mana gate', case: 'cast-every-free', edits: [[AB, "  if (int(hero.mana) < row.mana && !paysWithoutMana(hero, row, row.mana, atMs)) return 'mana';", "  if (int(hero.mana) < row.mana) return 'mana';"]] },
+  { name: 'a free cast waits on the mana gate', case: 'cast-every-free', edits: [[AB, "  if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, atMs)) return 'mana';", "  if (int(hero.mana) < mana) return 'mana';"]] },
   { name: 'a window never shuts', case: 'heal-window', edits: [[SCO, "const open = readyAt(u.cds, '~w:' + s.id) > atMs;", "const open = readyAt(u.cds, '~w:' + s.id) > 0;"]] },
   { name: 'the Leggings\' clock at 5 s', case: 'heal-window', edits: [[SG, 'ms: 5000, clockMs: 40000 }', 'ms: 5000, clockMs: 5000 }']] },
   /* (lane/designer-sig-batch5: the line as it was, 30% mana, read 3.0 coin steps: the healer drinks before it gets there) */

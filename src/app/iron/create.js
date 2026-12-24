@@ -51,8 +51,8 @@ export function firstAbilities(set) {
 }
 /** What a new hero with `set` wears and holds: item ids. Pure. */
 export const firstGear = (set) => STARTER_SETS[set].concat(set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : [], START_BODY[set]);
-/** Everything the account's first hero is given beside its gear: [item, count], food first. Pure. */
-export const firstSupplies = () => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT));
+/** Everything the account's first hero with `set` is given beside its gear: [item, count], food first; a whetstone only to a weapon it hones, as the server pays it. Pure. */
+export const firstSupplies = (set) => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT)).filter(([id]) => ITEMS[id].reqSkill !== 'melee' || ['tank', 'club', 'dual_axes'].includes(set));
 
 const itemIcon = (id) => PIXEL_DIR + id + '.png';
 const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
@@ -181,7 +181,7 @@ export function createScreen(win, stage, o) {
 
   function supplies() {
     const all = Object.values(STARTER_SETS).flat();
-    const box = node(doc, '<div>' + IK.sec(t('entry.supplies_all')) + firstSupplies().map(([id, n]) => '<div class="id-kitrow">' + IK.sock({ icon: itemIcon(id), alt: '', q: whole(n), v: 0 }) + '<span><b>' + esc(itemName(id)) + '</b>' + esc(t('entry.use_' + id)) + '</span></div>').join('')
+    const box = node(doc, '<div>' + IK.sec(t('entry.supplies_all')) + firstSupplies(set).map(([id, n]) => '<div class="id-kitrow">' + IK.sock({ icon: itemIcon(id), alt: '', q: whole(n), v: 0 }) + '<span><b>' + esc(itemName(id)) + '</b>' + esc(t('entry.use_' + id)) + '</span></div>').join('')
       + IK.row(t('entry.gold'), gold(START_GOLD)) + IK.sec(t('entry.practice')) + '<div class="id-socks">' + all.map((id) => IK.sock({ icon: itemIcon(id), alt: itemName(id), tag: 'button', attrs: { 'data-id-item': id } })).join('') + '</div><p class="id-says">' + esc(t('entry.practice_all')) + '</p></div>');
     stage.over({ title: t('entry.supplies'), width: 460, height: 560, body: box });
     tips(box);

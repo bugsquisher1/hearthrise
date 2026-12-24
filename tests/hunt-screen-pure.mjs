@@ -105,6 +105,7 @@ async function modulesOf(base) {
     CS: await imp('src/session/character-session.js'),
     SW: await imp('src/shell/slot-waits.js'),
     AF: await imp('src/shell/action-facts.js'),
+    AB: await imp('src/data/abilities.js'),
     AT: await imp('src/shell/action-table.js'),
     CA: await imp('src/shell/windows/configure-action.js'),
     BD: await imp('src/shell/bar-draft.js'),
@@ -303,6 +304,15 @@ async function pure(base) {
       await settle();
       if (srv.sent.length !== n0 + 2) fails.push('HS-19 after a timeout the next drop sent nothing (still pending)');
     } finally { clock.restore(); }
+  }
+
+  { // HS-34 the heal warning reads a heal spell as it reads a food: every self heal of the catalogue, by the fields the engine heals from
+    const AB = Object.values(M.AB.ABILITIES).filter((r) => r.lane === 'heal' && r.target === 'self');
+    const at = (action, value) => JSON.stringify(M.AF.healRisk({ action, conditions: [{ metric: 'self_hp_pct', op: 'lt', value }] }, { hit: 300 }, 1000));
+    if (AB.length < 3) fails.push('HS-34 HARNESS: the catalogue holds ' + AB.length + ' self heals');
+    for (const a of [{ type: 'consume', id: 'cooked_shrimp' }, ...AB.map((r) => ({ type: 'ability', id: r.id }))])
+      if (at(a, 20) !== '{"hit":300,"at":200}' || at(a, 40) !== 'null') fails.push('HS-34 ' + a.id + ' below 20% of 1,000 HP against a 300 hit warns ' + at(a, 20) + ', below 40% ' + at(a, 40));
+    if (at({ type: 'ability', id: 'power_strike' }, 20) !== 'null') fails.push('HS-34 Power Strike is warned as a heal');
   }
 
   { // HS-20 every struck slot says why: the server's reason first (action-facts.js reasonOf through slot-waits.js slotWhy)

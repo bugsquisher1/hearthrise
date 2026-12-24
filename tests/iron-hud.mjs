@@ -29,6 +29,7 @@
 //   IH-17 a percent's press goes to the next five, never past 5 or 95
 //   IH-18 Add Supply offers every food carried or sold that has no rule, each with what it restores and its count or price, carried first; half of
 //         it lands at once and the rest over six seconds (owner 2026-12-22: "no idea how much any of this heals for")
+//   IH-35 a rule for ammunition the Shop sells has its tooltip: three quarters of the crafted shot's numbers and the Shop's price (Sentry 2026-12-23)
 //   IH-19 the last slot (Ammo or Whetstone, by the weapon) offers only what the weapon uses, never food (owner 2026-12-22: "clicked equipment, and it took me to fish")
 //   IH-20 the Supplies window's presses change a copy of the bar, never the bar
 //   IH-21 the target frame follows the hero's plain blows, never a skill or a follow-up, and a creature that fell stays an empty bar for a moment
@@ -66,6 +67,8 @@ import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/gr
 import { isRareItem } from '../src/core/rare-items.js';
 import { GROUND_LOOT } from '../src/session/residue.js';
 import { ITEMS } from '../src/data/items.js';
+import { shotOf, equipTipHtml } from '../src/shell/widgets/iron-equip.js';
+import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
 import { lootOrder, withGold, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
 import { LOOT_FALL } from '../src/data/hunt-vfx.js';
 import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-target.js';
@@ -320,6 +323,12 @@ export function check(M) {
   /* IH-17 */
   ok('IH-17', M.stepPct(60, 1) === 65 && M.stepPct(60, -1) === 55 && M.stepPct(62, 1) === 65 && M.stepPct(62, -1) === 60, '62% goes to ' + M.stepPct(62, -1) + ' and ' + M.stepPct(62, 1));
   ok('IH-17', M.stepPct(95, 1) === 95 && M.stepPct(5, -1) === 5, 'the percent leaves 5 to 95');
+  /* IH-35: ammunition the Shop sells has no item row of its own (Sentry 2026-12-23: a hover over its rule threw and showed nothing) */
+  const sold35 = BASIC_SUPPLIES.filter((b) => b.kind === 'ammo' && /_(arrows|bolts)$/.test(b.id));
+  const tip35 = (id, ...a) => { try { return (M.equipTipHtml || equipTipHtml)({ character: null }, id, ...a); } catch (e) { return 'threw ' + e.message; } };
+  const bad35 = sold35.filter((b) => { const s = shotOf(b.id), whole35 = shotOf(b.partner), tip = tip35(b.id, 0, '1 gp each'); return !s || s.str !== whole35.str * 0.75 || !tip.includes(b.n) || !tip.includes('+' + s.str) || !tip.includes('1 gp each'); });
+  ok('IH-35', sold35.length > 5 && !bad35.length, 'the Shop\'s ammunition has no tooltip, or not its own numbers: ' + bad35.map((b) => b.id + ' ' + tip35(b.id, 0, '1 gp each').slice(0, 80)));
+  ok('IH-35', tip35('iron_arrows', 40).includes('+3') && tip35('iron_arrows', 40).includes('40') && !tip35('no_such_shot', 1).startsWith('threw'), 'a carried arrow reads ' + tip35('iron_arrows', 40));
   /* IH-18 */
   const carried = [{ id: 'cooked_trout', qty: 9 }, { id: 'cooked_shark', qty: 2 }], shop = [{ id: 'salted_shrimp', amount: 72, price: 3 }, { id: 'salted_shark', amount: 396, price: 44 }, { id: 'thin_turnip_juice', amount: 72, price: 6 }];
   const off = M.offersOf('food', { ...SET, store: shop }, carried);
@@ -513,6 +522,7 @@ const MUTANTS = [
   ['IH-18', 'an offer lost what it restores', { offersOf: (...a) => offersOf(...a).map((o) => ({ ...o, amount: null })) }],
   ['IH-18', 'the shop stands before the bag', { offersOf: (...a) => offersOf(...a).reverse() }],
   ['IH-18', 'all of it lands at once', { splitOf: (n) => ({ now: n, rest: 0 }) }],
+  ['IH-35', 'the Shop\'s ammunition is read as an item', { equipTipHtml: (c, id, ...a) => { if (!ITEMS[id]) throw new TypeError('rangeAtkB'); return equipTipHtml(c, id, ...a); } }],
   ['IH-19', 'the Equipment slot offers food', { carriedFor: (role, bag, worn) => bag.filter((r) => r.id !== worn).map((r) => ({ ...r, short: null })) }],
   ['IH-19', 'a Wand hero has a whetstone slot', { lastSlotOf: (r) => lastSlotOf(r) || 'whetstone' }],
   ['IH-19', 'a worn whetstone is not shown', { supplyPlan: (k, ...a) => ({ ...supplyPlan(k, ...a), ...(k === 'ammo' ? { next: null } : {}) }) }],

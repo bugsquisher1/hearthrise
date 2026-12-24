@@ -67,7 +67,7 @@ export const FORMULA_IO = Object.freeze({
   'C-STATUS': f(['src/core/hunt/status.js#stackScale,tickAmount,stacksOf,countOf,applyStatus,tickStatuses'], ['+hero.maxHit>status.tick', '+hero.castPower', '-hero.resist'],
     ['status.tick', ['status.mark', 'a marking status is a row with takenPm, landed by applyStatus'], ['status.wither', 'a heal-cutting status is a row with healCutPm, landed by applyStatus'], ['unit.slow', 'a slowing status is a row with slowPm, landed by applyStatus']],
     { as: { maxHit: 'hero.maxHit', runeTier: 'hero.castPower', landHit: 'status.tick', resistPm: 'hero.resist', healCutPm: 'status.wither' } }),
-  'C-HEAL-CUT': f(['src/core/hunt/heal-cut.js#healCutPmOf,healTaken'], [['+status.wither', 'read through the status reader, src/core/hunt/status-effects.js effectPm'], ['-hero.resist', 'a hero\'s necrotic resistance shortens the cut, read where Withered lands']], ['heal.cut']),
+  'C-HEAL-CUT': f(['src/core/hunt/heal-cut.js#healCutPmOf,healTaken,healIn'], [['+status.wither', 'read through the status reader, src/core/hunt/status-effects.js effectPm'], ['-hero.resist', 'a hero\'s necrotic resistance shortens the cut, read where Withered lands']], ['heal.cut']),
   'C-LEECH': f(['src/core/hunt/abilities.js#leechBack,manaBack', 'src/core/hunt/damage.js#focusBack', EFFECT], [['+dmg.toMon', 'the HP a hit took arrives as the argument'], '-heal.cut', '+hero.maxMana'], ['hero.leech'],
     { as: { hp: 'hero.leech', maxHp: 'hero.leech', mana: 'hero.leech', manaBack: 'hero.leech' } }),
   'C-AREA': f(['src/core/hunt/abilities.js#effect', 'src/data/abilities.js#areaSpec', 'src/core/hunt/damage.js#followThrough'],

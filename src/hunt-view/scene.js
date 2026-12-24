@@ -50,7 +50,7 @@
 //   S15 A HERO IS ALWAYS DRAWN: in its last look while a new one's art is on its way (wardrobe.js).
 // ════════════════════════════════════════════════════════════════════════
 import { showsOnGround } from './ground-loot.js';
-import { createLootFall, dropsOf } from './loot-fall.js';
+import { createLootFall, dropsOf, sealId } from './loot-fall.js';
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, STATUS_FX, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
@@ -272,7 +272,7 @@ export function createHuntScene(o) {
         if (!isHero(ev.t)) {
           const iron = !!(o.falls && o.falls()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
           const spot = iron ? fixed(ev.t, start) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
-          if (spot) fx.push(...dropsOf([...lootFall.seal(), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
+          if (spot) fx.push(...dropsOf([...lootFall.seal(start), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
           else if (loot.length) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start, false, false, read.viewed);
@@ -470,16 +470,16 @@ export function createHuntScene(o) {
   /* THE LEVEL-UP MOMENT (designer 2026-10-22: Levels 2 to 5 changed one number in the medallion and
      nothing else). When the SERVER's Level for the viewed hero rises, "Level N" rises over the hero, in
      the Level XP gold, bigger and slower than a "+XP". The first Level seen is the baseline, so a mount,
-     a reload or a switch of character never plays one; it is the server's number, never predicted.
+     a reload or a Level gained unwatched never plays one; it is the server's number, never predicted.
      The same rise rings the level-up chime (Tyler 2026-12-20: "no level up ding?"). The engine sends no
      `level` event, so the cue is raised here, from the server's Level, whatever the float toggle says. */
   let lastLevel = null;
-  function levelMoment(now) {
+  function levelMoment(now, watched) {
     const lv = read.level;
     if (!Number.isInteger(lv)) return;
     const up = lastLevel !== null && lv > lastLevel;
     lastLevel = lv;
-    if (!up || read.viewed === null) return;
+    if (!up || !watched || read.viewed === null) return;
     huntCue({ type: 'level', u: read.viewed, skill: 'level', level: lv }, { start: now, now, drawnAt, read, isHero, isBoss, kindOf });
     if (!read.shown('level', false)) return;
     const p = tl.positionAt(read.viewed, now);
@@ -492,8 +492,8 @@ export function createHuntScene(o) {
    */
   function frame(now) {
     read = fresh();
-    levelMoment(now);
-    const watched = drawnAt !== null && now - drawnAt <= SCENE_TIMING.staleMs; lootFall.see(read.huntFromMs, read.loot, now, watched, read.coins, read.pays); lootFall.found(read.huntFromMs, read.seals, watched);
+    const watched = drawnAt !== null && now - drawnAt <= SCENE_TIMING.staleMs;
+    levelMoment(now, watched); lootFall.see(read.huntFromMs, read.loot, now, watched, read.coins, read.pays); lootFall.found(read.huntFromMs, read.seals, watched);
     let hero = null;
     const units = [];
     const ids = tl.units();
@@ -557,7 +557,7 @@ export function createHuntScene(o) {
     const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
     /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
     const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
-    return { hero, units, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    return { hero, units, finds: o.falls && o.falls() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

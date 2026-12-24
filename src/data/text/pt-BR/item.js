@@ -110,6 +110,7 @@ export const ITEM = {
   place_bench: 'Bancadas',
   sell_it: 'Venda na loja',
   keep_only: 'A loja não compra',
+  kept_part: 'Mantido ao Vender Toda a Tralha',
   ammo_rune: 'Usada por feitiços',
   ammo_whetstone: 'Espaço de munição: afia uma arma corpo a corpo, gasta a cada {swings} golpes',
   ammo_shot_bow: 'Munição de arco. Cada tiro gasta uma.',

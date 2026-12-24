@@ -42,9 +42,9 @@ export function dropDraft(sc) {
   sc.draft = null; sc.draftFor = null; sc.base = ''; sc.read = null; sc.stale = false; sc.sorted = false; sc.cleared = false; sc.basic = false; sc.roleHint = null; sc.drag = null;
 }
 
-/** Pick setup `n` for editing (the draft of the old pick is thrown away). */
+/** Pick setup `n` for editing (the draft of the old pick is thrown away). A press on the one picked asks again for a read that was refused. */
 export function pickSetup(sc, n) {
-  if (sc.picked === n) return;
+  if (sc.picked === n) { if (sc.read && sc.read.state === 'refused') sc.read = null; return; }
   sc.picked = n;
   dropDraft(sc);
 }

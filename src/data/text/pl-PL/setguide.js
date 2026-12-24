@@ -23,7 +23,7 @@ export const SETGUIDE = {
   top_depth_v3: 'Idzie głębiej. Bohaterowie mogą zginąć.',
   top_talents: 'Talenty',
   top_talents_1: 'Każdy Poziom od {opens} do {steady} daje 1 punkt talentu do wydania na Drogach używanej broni lub w Palenisku. Później punkty przychodzą rzadziej.',
-  top_talents_2: 'Automatyczny przydział wydaje każdy punkt na wybranej Drodze, także offline.',
+  top_talents_2: 'Automatyczny przydział wydaje punkty najpierw na wybraną Drogę, potem na pozostałe Drogi, także offline.',
   top_talents_3: 'Talenty można zresetować w mieście. Resety są darmowe do Poziomu {resetFree}.',
   top_weapon: 'Broń i role',
   top_weapon_1: 'Nie ma klas. Rola bohatera zależy od założonej broni. Załóż inną broń, aby zmienić rolę.',

@@ -171,7 +171,6 @@ export const COACH_TEXT = Object.freeze({
   /* ...or the first time a hero is home after its first town job (lane/work-discovery): the same count, for the house */
   home_job_first: '{verb} {n} {item} to build the first house.',
   home_buy: 'Open House and buy the {deed}.',
-  purse_goal: 'Buy a House deed.',
   /* NEXT STEPS: a press the player can make now, one a line (hunt-tutorial.js nextGoal) */
   goal_armor: 'Buy gloves or a belt in the Shop to train Defense',
   goal_recruits: { one: 'Open Heroes and recruit 1 hero', other: 'Open Heroes and recruit {count} heroes' },

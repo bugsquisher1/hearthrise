@@ -98,7 +98,7 @@
 //     hastens: { move, ms } each monster the shape hits takes that much off that move's cooldown (Harvest Ring)
 //     few: { n, pm } the hits land pm permille while at most n monsters are in the fight (Cross Cut)
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
-//     opens: pm more of everything the hero lands on this row's target, until the hero strikes another first (Lunge; amount.js openPmOn)
+//     opens: pm more of everything the hero lands on this row's target, until the row lands on another first (Lunge; damage.js openPmOn)
 //   selfStatus: a status a `self` row lays on its caster (Stand Fast); patch: a ground status a shape leaves on its middle (Firepot)
 //   pair: THE EARLY ROW THIS LATE ONE STANDS IN A PAIR WITH (owner 2026-12-23: "give all classes more spells and some of them are the same
 //     "type" so they can only choose one at a time"): both of its weapon type and its `type`. A bar plays ONE of a pair, the first that stands
@@ -264,7 +264,7 @@ export const ABILITIES = Object.freeze([
     rune: 'chalked_ice_rune', target: 'enemy', hitPm: 1200, base: [8, 14], element: 'frost', vsStatus: Object.freeze({ status: 'chill', pm: 1250 }), magicXpMult: 250,
     versions: [10, 12, 14, 17, 21] }),
   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──
-     LUNGE opens a monster up: the hero lands 40% more on it until it strikes another first, so the longer the duel the more it gives.
+     LUNGE opens a monster up: the hero lands 40% more on it until Lunge strikes another first, so the longer the duel the more it gives.
      CROSS CUT reaches three and lands 60% harder with three or fewer monsters in the fight. Neither raises a base number. MEASURED (two
      swords, 1.5 h, Warrens 41, Muster 60, Krell's 87, Roost 76, against the mean of six weapon pairs): +10% XP on one monster a pull, +9%
      on two, 0% on eight (the axes +3, +2, +7). KINDLED EDGE burns; REPRISAL gives half its hit back as Health. */

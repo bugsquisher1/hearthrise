@@ -53,7 +53,7 @@
 // ============================================================
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
-import { ABILITIES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
@@ -379,12 +379,20 @@ export function heroSlots(stored, role, allowed, level = 1) {
   return placeBar(stored, role, allowed, level).rows;
 }
 
+/** The slot `s` as the move `to` plays it: its action (actionAs), and a "this many monsters or more" the smaller area could hardly ever meet (the most
+    it can hit, or more: a bow's Raking Shot at 3, read as a crossbow's Skewer) reads as that move's suggested count. hr_hunt_place_bar does the same. */
+export function slotAs(s, to) {
+  const out = Object.assign({}, s, { action: actionAs(s.action, to) }), top = areaTopOf(out, null);
+  if (top > 1 && Array.isArray(s.conditions)) out.conditions = s.conditions.map((c) => (c.metric === 'enemies_in_aoe' && c.op === 'gte' && c.value >= top ? Object.assign({}, c, { value: ABILITY_RULES.areaMin }) : c));
+  return out;
+}
+
 /** heroSlots' rows and `fresh`: it placed the start bar, whose store food its Level decides (hunt-spawn.js heroAtLevel). */
 export function placeBar(stored, role, allowed, level = 1) {
-  /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the move that took over from it (abilities.js moveOf, actionAs) */
+  /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the move that took over from it (abilities.js moveOf, slotAs) */
   const named = (s) => {
     const to = s && s.action.type === 'ability' && allowed ? allowed(s.action.id) : null;
-    return typeof to === 'string' && to !== s.action.id ? Object.assign({}, s, { action: actionAs(s.action, to) }) : s;
+    return typeof to === 'string' && to !== s.action.id ? slotAs(s, to) : s;
   };
   const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || !!allowed(s.action.id));
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e').map(named);

@@ -61,7 +61,7 @@ async function load(root) {
   Object.assign(M, await loadData(M));
   Object.assign(M, { EL: await imp('src/data/elements.js'), MC: await imp('src/data/monster-classes.js'), RS: await imp('src/data/rule-subjects.js'),
     NS: await imp('src/data/necrotic-storm.js'), cut: await imp('src/core/hunt/heal-cut.js'), MS: await imp('src/data/monster-spells.js'),
-    spells: await imp('src/core/hunt/monster-spells.js'), xpshare: await imp('src/core/hunt/xp-share.js'), SW: await imp('src/shell/slot-waits.js'), root });
+    spells: await imp('src/core/hunt/monster-spells.js'), xpshare: await imp('src/core/hunt/xp-share.js'), SW: await imp('src/shell/slot-waits.js'), RR: await imp('src/core/hunt/road-rows.js'), root });
   return M;
 }
 
@@ -83,6 +83,25 @@ function strikeFight(M, role, bar, ms, ally) {
 const wither = (M, inst, u) => M.status.applyStatus(inst, u, M.ST.STATUSES.withered, { u: null }, { atMs: 0, emit: () => {} });
 
 const cases = {
+  /* A LEECH IS A HEAL: Healing Power and Recovery Talents raise what Reprisal gives back, a Vow's Healing Received cuts it, Reave has no Recovery */
+  'leech-talents': (X) => {
+    const M = X.M;
+    const cast = (id, self) => {
+      const x = oneHero(M, { hp: 10, maxHp: 100000, maxHit: 4000, mana: 100 }, { bar: [slot(id)], skills: { melee: M.XP.skillXpForLevel('melee', 60) },
+        hs: supplySession(M, { bag: { etched_bone_rune: { loaded: 10 } } }) }, [{ x: 13, y: 3, hp: 500000, maxHp: 500000 }]);
+      x.sc.rng = rngOf(M, 9);
+      if (self) x.h.roads = M.RR.partyRoads([{ self, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }])[0];
+      M.abilities.castAbilities(x.inst, x.sc);
+      const d = of(x.sc, 'dmg').find((e) => e.ability === id), h = of(x.sc, 'heal').find((e) => e.ability === id);
+      return d && h ? h.amount / d.amount : 0;
+    };
+    for (const [id, pm, self, x] of [['reprisal', 500, null, 1], ['reprisal', 500, { heal: 1000 }, 1.1], ['reprisal', 500, { heal: 1000, recov: 2500 }, 1.35],
+      ['reprisal', 500, { healIn: -2000 }, 0.8], ['reave', 300, { heal: 1000, recov: 2500 }, 1.1]]) {
+      const got = cast(id, self), want = (pm * x) / 1000;
+      if (Math.abs(got - want) > 0.002) return id + ' with ' + JSON.stringify(self) + ' gave back ' + got.toFixed(4) + ' of its damage, want ' + want;
+    }
+    return null;
+  },
   dark: (X) => {
     const S = X.shipped, leaks = [];
     if (S.NS.NECROTIC_STORM.live !== false) leaks.push('the switch is on');
@@ -417,7 +436,11 @@ const mutants = [
   { name: 'a spell heals a Withered target whole', case: 'withered-cuts',
     edits: [['src/core/hunt/heal-rules.js', '    const cut = healIn(inst, t, n);\n', '    const cut = n;\n']] },
   { name: 'the leech is never cut', case: 'withered-cuts',
-    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * ', 'Math.min(((_u, n) => n)(u, Math.floor((took * row.leechPm * ']] },
+    edits: [['src/core/hunt/abilities.js', 'Math.min(healIn(inst, u, Math.floor((took * row.leechPm * ', 'Math.min(((_i, _u, n) => n)(inst, u, Math.floor((took * row.leechPm * ']] },
+  { name: 'Healing Power raises no leech', case: 'leech-talents',
+    edits: [['src/core/hunt/abilities.js', "roadHeal(u, { to: u, recovery: row.type === 'recovery' })", '1']] },
+  { name: 'a leech skips the healing its hero receives', case: 'leech-talents',
+    edits: [['src/core/hunt/abilities.js', 'Math.min(healIn(inst, u, Math.floor((took * row.leechPm * ', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * '], ['src/core/hunt/abilities.js', "import { healIn } from './heal-cut.js';", "import { healTaken } from './heal-cut.js';"]] },
   { name: 'a worn Life Leech is never cut', case: 'withered-cuts',
     edits: [['src/core/hunt/imbue-leech.js', 'Math.min(healTaken(u, pay.back), int(u.maxHp)', 'Math.min(pay.back, int(u.maxHp)']] },
   { name: 'the own heal is never cut', case: 'withered-cuts',
@@ -447,7 +470,7 @@ const mutants = [
   { name: 'mana back fills past the pool', case: 'returns',
     edits: [['src/core/hunt/abilities.js', '  const got = Math.max(0, Math.min(want, int(u.maxMana) - int(u.mana)));', '  const got = Math.max(0, want);']] },
   { name: 'the leech rolls on the wall clock\'s dice, so two cuts disagree', case: 'both-paths',
-    edits: [['src/core/hunt/abilities.js', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * ', 'Math.min(healTaken(u, Math.floor((took * row.leechPm * (1 + Math.random()) * ']] },
+    edits: [['src/core/hunt/abilities.js', 'Math.min(healIn(inst, u, Math.floor((took * row.leechPm * ', 'Math.min(healIn(inst, u, Math.floor((took * row.leechPm * (1 + Math.random()) * ']] },
 ];
 
 const R = makeReport('hunt-core/necrotic-storm');

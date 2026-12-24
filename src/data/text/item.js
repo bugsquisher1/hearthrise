@@ -146,6 +146,7 @@ export const ITEM_TEXT = Object.freeze({
   place_bench: 'Workstations',
   sell_it: 'Sell it at the shop',
   keep_only: 'Shop won\'t buy it',
+  kept_part: 'Kept by Sell All Junk',
   ammo_rune: 'Used by spells',
   ammo_whetstone: 'Ammo slot: sharpens a melee weapon, wears out every {swings} swings',
   /* a crossbow fires bolts only, a bow arrows only (items.js firedBy) */

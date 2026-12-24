@@ -23,6 +23,7 @@ export const ROSTER = {
   row_limit_v: '1 dziennie',
   row_length: 'Długość imienia',
   job_left: 'Pozostało {left}',
+  talent_points: '{n} [punkt talentu|punkty talentów|punktów talentów]',
   time_hunted: 'Sesja {time}',
   stamina_bar: 'Wigor {time}',
   confirm_q: 'Zmienić imię {name} na {typed}?',

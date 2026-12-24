@@ -112,6 +112,7 @@ export const HEROES_TEXT = Object.freeze({
   /* THE STRIP'S TOOLS (src/app/character-strip.js) */
   strip_all: 'Heroes',
   strip_all_title: 'All heroes on one screen (O)',
+  strip_key: 'Shift+{n}',
   strip_all_short: 'Heroes',
   strip_characters: 'Heroes',
   /* a hero's alert number (src/app/character-strip.js badgeTitle): its hover lists the waiting lines, then says what a click does */

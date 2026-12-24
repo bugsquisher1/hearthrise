@@ -3,7 +3,7 @@
 // Heroes prototype, 2026-12-22: art/ui-concepts/2026-12-21/heroes on claude/project-thread-f5rq57).
 //
 // One row a hero: its face in its own colors with its Level, its role, what it is doing, its readiness, its party and three
-// bars, with View and Rename. Beside the list, the picked hero's page: Hero (its numbers, Invite, View Character), Rename (the server's
+// bars, with View Hero, its unspent Talent Points and its four windows (a press shows the hero with that window open). Beside the list, the picked hero's page: Hero (its numbers, Invite, View Character), Rename (the server's
 // quote, ./characters.js's one rename panel) and Alerts (its waiting lines, Mark All Read, which kinds it sends). Heroes this tab has not
 // open stand in the list with Play, as the strip lists them. The recruit press (./recruits-pane.js) stands under the rows.
 // ./characters.js owns every press and intent; this file draws and says which hero and tab are picked. Every number is the server's
@@ -20,6 +20,8 @@ import { PARTY } from '../../data/party.js';
 import { levelOf } from '../../session/character-sections.js';
 import { goldOf, renameOf } from '../../session/item-sections.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
+import { talentsOf, leftOf } from '../../session/talent-sections.js';
+import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { openJobOf } from '../../session/trade-sections.js';
 import '../../data/text/late/roster.js';
 import { lazySheet } from '../lazy-sheet.js';
@@ -82,15 +84,19 @@ export function heroesIronHtml(parts) {
     + '</section></div>';
 }
 
-function heroRow(doc) {
+/* a hero's own windows, by the menu's names and icons; Rename stands in its tab (four-hero review 2026-12-24: the rarest job had a big press on every row) */
+const DOORS = Object.freeze(['inventory', 'character', 'talents', 'skills-trade'].map((id) => SHELL_WINDOWS.find((w) => w.id === id)));
+const doorsHtml = (glyphs) => '<div class="hz-doors">' + DOORS.map((w) => '<button type="button" class="hh-tool" data-hs-act="hero-open" data-win="' + w.id + '" title="' + esc(w.label) + '" aria-label="' + esc(w.label) + '">' + glyphSvg(glyphs, w.glyph) + '</button>').join('') + '</div>';
+
+function heroRow(doc, glyphs) {
   return element(doc, '<li class="hz-row ik-panel">'
     + '<button type="button" class="hz-pick" data-hs-act="hero-pick"></button>'
     + face(FACE_ROW) + '<b class="hz-lv"></b>'
     + '<div class="hz-who"><p class="hz-line"><b class="hz-name"></b><span class="hz-role"></span></p>'
-    + '<p class="hz-doing"></p><p class="hz-facts"><span class="hz-ready"></span><span class="hz-clock"></span><span class="hz-party"></span></p></div>'
+    + '<p class="hz-doing"></p><p class="hz-facts"><span class="hz-ready"></span><span class="hz-clock"></span><button type="button" class="hh-tool is-link hz-points" data-hs-act="hero-open" data-win="talents" hidden></button><span class="hz-party"></span></p></div>'
     + '<div class="hz-bars">' + IK.bar('hp', 0, '-') + IK.bar('mp', 0, '-') + IK.bar('xp', 0, '-') + '</div>'
     + '<div class="hz-acts"><button type="button" class="hh-tool hw-char-show" data-hs-act="show">' + esc(t('roster.view')) + '</button>'
-    + '<button type="button" class="hh-tool hz-ren" data-hs-act="rename">' + esc(t('controls.rename')) + '</button></div>'
+    + doorsHtml(glyphs) + '</div>'
     + '<span class="hz-tag"></span></li>');
 }
 
@@ -156,7 +162,6 @@ function patchHero(li, x, ctx, sc) {
   cls(ready, 'is-ready', sum.ready);
   cls(ready, 'is-short', sum.loaded && !sum.ready);
   text(li.querySelector('.hz-clock'), at.hunted ? t('roster.time_hunted', { time: at.hunted }) : at.left ? t('roster.job_left', { left: at.left }) : '');
-  text(li.querySelector('.hz-party'), sum.party && !sum.party.isLeader ? t('roster.party_in') : partyWords(sum.party));   // whose party it is, whole, is the page's row beside: a leader's name was cut here
   const [hp, mp, st] = li.querySelectorAll('.ik-bar');
   patchBar(hp, t('heroes.gauge_health'), v.hp, v.hpMax, v.hp === null ? t('heroes.hp_unknown') : vital(v.hp, v.hpMax));
   patchBar(mp, t('heroes.gauge_mana'), v.mana, v.manaMax, v.mana === null ? t('heroes.mana_unknown') : vital(v.mana, v.manaMax));
@@ -166,9 +171,11 @@ function patchHero(li, x, ctx, sc) {
   attr(show, 'title', viewed ? null : t('roster.view_tip'));
   attr(show, 'aria-pressed', viewed ? 'true' : 'false');   // the hero on screen is the lit one
   prop(show, 'hidden', !ctx.goTo);
-  const ren = li.querySelector('[data-hs-act="rename"]');
-  attr(ren, 'data-slot', slot);
-  prop(ren, 'disabled', sc.pending);
+  const tl = talentsOf(cs), points = tl ? leftOf(tl) : 0, spend = li.querySelector('.hz-points');
+  text(spend, points ? t('roster.talent_points', { count: points, n: whole(points) }) : '');
+  prop(spend, 'hidden', !points);
+  text(li.querySelector('.hz-party'), points ? '' : sum.party && !sum.party.isLeader ? t('roster.party_in') : partyWords(sum.party));   // whose party it is, whole, is the page's row beside: a leader's name was cut here; points to spend take its place on the line
+  for (const b of li.querySelectorAll('[data-hs-act="hero-open"]')) attr(b, 'data-slot', slot);
   text(li.querySelector('.hz-tag'), sum.alerts ? t('roster.alert_count', { count: sum.alerts }) : '');
 }
 
@@ -244,7 +251,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   dress(root, ctx);
   const hunt = huntOf(ctx.character);
   cls(root, 'is-hunting', !!hunt && !hunt.ended);   // the hunt bar takes room over the window: heroes.css closes the rows up on a short screen
-  rows(root.querySelector('.hz-list'), sums, { key: (x) => String(x.sum.slot), build: () => heroRow(ctx.doc), patch: (li, x) => patchHero(li, x, ctx, sc) });
+  rows(root.querySelector('.hz-list'), sums, { key: (x) => String(x.sum.slot), build: () => heroRow(ctx.doc, ctx.glyphs), patch: (li, x) => patchHero(li, x, ctx, sc) });
   const shut = ctx.account && typeof ctx.account.notOpen === 'function' ? ctx.account.notOpen() : [];
   rows(root.querySelector('.hz-shut'), shut, { key: (h) => String(h.slot), build: () => shutRow(ctx.doc), patch: patchShut });
   const foot = (k, v) => text(root.querySelector('[data-foot="' + k + '"] dd'), v);

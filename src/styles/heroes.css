@@ -52,6 +52,10 @@
 :root[data-ui="iron"] .hz-bars .ik-bar > span { word-spacing: .18em; white-space: pre; }
 :root[data-ui="iron"] .hz-acts { position: relative; display: flex; flex-direction: column; width: 104px; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-acts > .hh-tool { padding-inline: var(--m-ap); }
+:root[data-ui="iron"] .hz-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--m-ap); }
+:root[data-ui="iron"] .hz-doors > .hh-tool { min-width: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+:root[data-ui="iron"] .hz-doors .hs-glyph { width: 14px; height: 14px; }
+:root[data-ui="iron"] .hz-points { position: relative; min-height: 0; padding: 0; pointer-events: auto; }
 :root[data-ui="iron"]:not(:lang(en)) .hz-acts { width: 142px; }
 :root[data-ui="iron"]:not(:lang(en)) .hz .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 136px auto; }
 :root[data-ui="iron"]:not(:lang(en)) .hz-role { letter-spacing: .02em; }
@@ -129,8 +133,8 @@
   :root[data-ui="iron"] .hz.is-hunting .hz-acts { gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }
   /* the row's three bars already say these three, and the page keeps its press in view */
   :root[data-ui="iron"] .hz.is-hunting .hz-pane :is([data-row="hp"], [data-row="mana"], [data-row="stamina"], :has(+ [data-row="hp"])) { display: none; }
-  /* a row is two lines and one press, and Rename stays one press away in its tab */
-  :root[data-ui="iron"] .hz.is-hunting :is(.hz-ren, .hz-row .hz-party) { display: none; }
+  /* a row is two lines and one press; its windows are the menu's, once the hero is shown */
+  :root[data-ui="iron"] .hz.is-hunting :is(.hz-doors, .hz-row .hz-party) { display: none; }
   /* the bars stand as tall as their figures (16 px): they close up to the face's 48, so four rows still stand whole */
   :root[data-ui="iron"] .hz.is-hunting .hz-bars { gap: 0; }
   /* the second line is the activity, then its time where both fit: a time with no room folds under the row whole, never cut to "Session 2h …" (the page beside says it too) */
@@ -138,13 +142,17 @@
   :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) .hz-line { flex: 0 0 100%; height: calc(1.25 * var(--t-lead)); }   /* and so does a role */
   :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) .hz-doing { white-space: nowrap; }
   :root[data-ui="iron"] .hz.is-hunting .hz-facts { flex: none; }
+  /* Talent Points to spend stand at the end of the name's line, in the role's place: under the activity they folded out of the row */
+  :root[data-ui="iron"] .hz.is-hunting .hz-who:has(.hz-points:not([hidden])) { position: relative; }
+  :root[data-ui="iron"] .hz.is-hunting .hz-who:has(.hz-points:not([hidden])) :is(.hz-role, .hz-clock, .hz-ready) { display: none; }
+  :root[data-ui="iron"] .hz.is-hunting .hz-facts:has(.hz-points:not([hidden])) { position: absolute; right: 0; top: calc(2 * var(--m-ap)); }
 }
 
-/* A NARROW WINDOW (a browser on half the screen; review T134): a row gives the name its room, and Rename stays one press away in its tab */
+/* A NARROW WINDOW (a browser on half the screen; review T134): a row gives the name its room, and its windows stay in the menu */
 :root[data-ui="iron"] .hs-win[data-hs-win="characters"] .hs-win-body:has(.hz) { container: heroes / inline-size; }
 @container heroes (max-width: 940px) {
   :root[data-ui="iron"] .hz { grid-template-columns: minmax(0, 1fr) 312px; column-gap: calc(6 * var(--m-ap)); }
   :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .hz .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 114px auto; column-gap: calc(4 * var(--m-ap)); }
-  :root[data-ui="iron"] .hz-ren { display: none; }
+  :root[data-ui="iron"] .hz-doors { display: none; }
   :root[data-ui="iron"] .hz-foot { flex-wrap: wrap; row-gap: 0; }
 }

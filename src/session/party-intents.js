@@ -420,6 +420,18 @@ export async function leaveParty(account, cs) {
 }
 
 /**
+ * THE LEADER'S PARTY GOES WITHOUT ITS OWN HEROES AT JOBS: each of `heroes` leaves the party by its own Leave (hr_hunt_party_leave), its job untouched, then
+ * every seat is read again. The first refusal stops it and is the answer; those already out stay out.
+ */
+export async function leaveAtJobs(account, cs, heroes) {
+  if (!usable(account, cs) || !heroes.length || heroes.includes(cs)) return { ok: false, error: 'bad_intent' };
+  return afterLeave(account, cs, async () => {
+    for (const o of heroes) { const r = await o.leaveParty(); if (!r || !r.ok) return r || { ok: false, error: 'network' }; }
+    return { ok: true };
+  });
+}
+
+/**
  * A CharacterSession party verb (`send()`, which re-reads `cs` itself), then the
  * account's other characters that sat in that party re-read too.
  */

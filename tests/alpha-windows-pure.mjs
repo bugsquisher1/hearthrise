@@ -918,6 +918,9 @@ async function planRules(base) {
       const { t: tx } = await imp('src/render/player-text.js');
       const out = summaryOf({ slot: 0, read: (k) => (k === 'state' ? { active_kind: 'combat', active_id: 'mill_cellar' } : null), record: { residue: {} } });
       if (out.doing.kind !== 'hunting' || out.readyLine !== '' || !out.doing.text || out.bagValue !== null) fails.push('AW-21 a hunting hero\'s card reads ' + JSON.stringify([out.doing.kind, out.readyLine, out.bagValue]));
+      /* nor "Ready to Hunt" at a job, which holds its hunt back (four-hero review 2026-12-24) */
+      const T0 = '2026-12-24T06:00:00Z', atJob = summaryOf({ slot: 0, read: (k) => (k === 'state' ? { active_kind: 'idle', active_id: null } : k === 'trade_jobs' ? { trades: {}, recipes: [], job: { id: 'j1', recipe: 'ore_b0', name: 'Mine Copper Ore', trade: 'mining', count: 9, started_at: T0, ends_at: '2026-12-24T09:00:00Z', due: false } } : null), record: { residue: {} } });
+      if (atJob.readyLine !== '' || !/Mine Copper Ore/.test(atJob.doing.text)) fails.push('AW-21 a hero at a job reads ' + JSON.stringify([atJob.doing, atJob.readyLine]));
       if (tx('hunts.party_lead', { count: 1 }) !== 'Party leader, 1 hero') fails.push('AW-21 a party of one reads ' + tx('hunts.party_lead', { count: 1 }));
       const cmp = JSON.stringify(BM.compare('banded_legguards', 'dawn_platelegs'));
       if (cmp !== '[{"label":"Physical Damage Taken","delta":30,"text":"−3%"}]') fails.push('AW-21 the Banded Legguards against Dawnsteel Platelegs read ' + cmp + ', not the 3% alone');

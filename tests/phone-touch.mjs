@@ -1990,7 +1990,8 @@ async function fourTabs(o, tag, fails, phone) {
     const tabs = Array.from(document.querySelectorAll('.char-tab'));
     for (const b of tabs) { const g = b.querySelector('.char-badge'); g.textContent = '2'; g.classList.add('is-on'); }
     const box = window.__r('.char-tabs');
-    return { box, names: tabs.map((b) => b.querySelector('.char-tab-name').textContent).join(), tabs: tabs.map((b) => { const r = window.__r(b), bars = window.__r(b.querySelector('.char-bars')), main = window.__r(b.querySelector('.char-tab-main'));
+    const now = document.querySelector('.char-tool-now'), said = now.getClientRects().length > 0 ? now.textContent : '';   // is-glyphs: the press to every hero names the one on screen
+    return { box, said, names: tabs.map((b) => b.querySelector('.char-tab-name').textContent).join(), tabs: tabs.map((b) => { const r = window.__r(b), bars = window.__r(b.querySelector('.char-bars')), main = window.__r(b.querySelector('.char-tab-main'));
       return { name: b.querySelector('.char-tab-name').textContent, w: Math.round(r.width), in: r.left >= box.left - 0.5 && r.right <= box.right + 0.5, hits: window.__hits(b), shown: b.classList.contains('is-shown'),
         read: whole(b.querySelector('.char-tab-name')), doing: whole(b.querySelector('.char-tab-doing')), bars: !bars || (bars.right <= main.right + 0.5 && bars.width >= 8) }; }),
       place: Array.from(document.querySelectorAll('.char-place .world-scene')).map((b) => window.__hits(b)),
@@ -1999,13 +2000,19 @@ async function fourTabs(o, tag, fails, phone) {
   if (f.tabs.length !== 4 || f.names !== 'Aldous,Wenna,Corliss,Kip') { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.names); return; }
   for (const t of f.tabs) {
     if (!t.in || !t.hits || (phone && t.w < 44)) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s tab is under the place\'s presses, cut or too narrow: ' + JSON.stringify(t));
-    if ((!phone || t.shown) && !t.read) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s name is cut: ' + JSON.stringify(t));
+    if ((!phone || t.shown) && !t.read && !(phone && f.said === t.name)) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s name is cut: ' + JSON.stringify(t));
     if (!phone && (!t.doing || !t.bars)) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s line is cut, or its bars run out of its tab: ' + JSON.stringify(t));
   }
   if (f.place.length !== 2 || f.place.some((x) => !x)) fails.push('PH-36 [' + tag + '] Town or Home cannot be pressed: ' + JSON.stringify(f.place));
   /* no account word takes the names' room: Character list is the Menu's at every size (8b.4) */
   if (f.tools.some((a) => a !== 'all')) fails.push('PH-36 [' + tag + '] an account word still stands in the strip: ' + f.tools.join());
   if (phone) await placeMarks(page, tag, fails, 'uiCastle');
+  /* a press on a hero moves no other: the glyphs carry no name, so a hero that changes place is a press on the wrong one (four-hero review 2026-12-24) */
+  await page.evaluate(() => document.querySelector('.char-tab[data-slot="2"]').click());
+  await wait(page, () => document.querySelector('.char-tab.is-shown[data-slot="2"]'));
+  await page.waitForTimeout(400);
+  const order = await page.evaluate(() => Array.from(document.querySelectorAll('.char-tab')).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map((b) => b.getAttribute('data-slot')).join());
+  if (order !== '0,1,2,3') fails.push('PH-36 [' + tag + '] with the third hero on screen the heroes stand ' + order);
   const menu = await menuAccount(page, phone ? 44 : 1);
   if (menu.characters !== 'ok') fails.push('PH-36 [' + tag + '] the Menu holds no Character list in reach: ' + menu.characters);
 }
@@ -2068,7 +2075,8 @@ async function fourInHunt(o, tag, fails, names, view) {
   await placeMarks(page, tag, fails, 'attack');
 }
 
-/* PH-36 with the longest names the game takes: whole, whichever hero is on screen */
+/* PH-36 with the longest names the game takes: whole, whichever hero is on screen, and no tab over another; on a phone whose row can't hold
+   the viewed hero's name, the press to every hero says it instead (is-glyphs, as in a hunt) */
 const LONG_NAMES = ['Wenna Holt', 'Torrinvald Holtstead', 'Ysoldewyn Marshfield', 'Corrabelle Wintermos'];
 async function longNames(o, tag, fails, phone) {
   const { page } = o;
@@ -2080,17 +2088,19 @@ async function longNames(o, tag, fails, phone) {
     const f = await page.evaluate(() => {
       const box = window.__r('.char-tabs'), strip = window.__r('.char-strip');
       for (const g of document.querySelectorAll('.char-tab > .char-badge')) { g.textContent = '2'; g.classList.add('is-on'); }   // the next patch puts the server's back
-      return Array.from(document.querySelectorAll('.char-tab')).map((b) => {
+      const now = document.querySelector('.char-tool-now'), said = now.getClientRects().length > 0 ? now.textContent : '', all = Array.from(document.querySelectorAll('.char-tab'));
+      return all.map((b) => {
         const n = b.querySelector('.char-tab-name'), g = document.createRange(), r = window.__r(b), seen = n.getClientRects().length > 0;
         g.selectNodeContents(n);
         const t = g.getBoundingClientRect(), nb = n.getBoundingClientRect();   // its words against its own box: scrollWidth rounds a fraction up
-        return { name: n.textContent, shown: b.classList.contains('is-shown'), seen, w: Math.round(r.width), in: r.left >= box.left - 0.5 && r.right <= box.right + 0.5,
+        return { name: n.textContent, shown: b.classList.contains('is-shown'), seen, said: said === n.textContent, under: all.some((o) => o !== b && window.__cross(r, window.__r(o))), w: Math.round(r.width), in: r.left >= box.left - 0.5 && r.right <= box.right + 0.5,
           badge: !seen || b.querySelector('.char-badge').getBoundingClientRect().right <= t.left + 1, at: [t.right - nb.right, t.bottom - nb.bottom, r.right - t.right].map((x) => Math.round(x * 10) / 10), whole: seen && t.right <= nb.right + 0.5 && t.bottom <= nb.bottom + 1 && t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= strip.bottom + 0.5 };
       });
     });
     if (f.map((t) => t.name).sort().join() !== LONG_NAMES.slice().sort().join()) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.map((t) => t.name)); return; }
     for (const t of f) {
-      if ((!phone || t.shown) && !t.whole) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen "' + t.name + '" is cut: ' + JSON.stringify(t));
+      if ((!phone || t.shown) && !t.whole && !(phone && !t.seen && t.said)) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen "' + t.name + '" is cut: ' + JSON.stringify(t));
+      if (t.under) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen another tab lies over "' + t.name + '"');
       if (!t.badge) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen the badge covers the first letter of "' + t.name + '"');
       if (!t.in) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen "' + t.name + '"\'s tab runs out of the strip: ' + JSON.stringify(t));
     }
@@ -3397,7 +3407,9 @@ const MUTANTS = [
   ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', "      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(", "      if (false) for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match("],
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', '.char-strip.is-tight .char-bars { width: auto; }', '.char-strip.is-tight .char-bars { width: 160px; max-width: none; }'],
   ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', iron: 'heroes.hero_list', glyph: 'uiPeople' }),\n", ''],
-  ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-unit:has(.is-shown) { order: -1; }'],
+  ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { flex: 0 1 auto; }\n', ''],
+  ['PH-36 the hero on screen jumps to the front', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', ['four']],
+  ['PH-36 the next tab lies over the viewed hero\'s name', 'src/styles/app.css', '  .is-names .char-unit:has(.is-shown) { flex: none; }', '  .is-names .char-unit:has(.is-shown) { flex: 0 1 auto; }', ['longfour']],
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
   ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],

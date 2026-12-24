@@ -61,6 +61,8 @@
 //         on the screen why i can't start the hunt?"); in today's look too
 //   HU-29 the scroll bar (owner 2026-12-23: "i didnt even notice the scroll bar"): no sheet of the new look draws its own, it stands out from its slot and the page, dark
 //         and paper, and is 10 px wide; at 1366x641 (a browser on a small laptop) what a hero does after the hunt is in view on Preparation with no scroll, and the arrow lies on the page's cut edge
+//   HU-30 two at jobs hold the party's hunt: Start Without 2 Heroes, named over it, takes those two out of the party by their own Leave (no job ended) and starts the
+//         hunt for the rest, one press; whole in three languages and in today's look (four-hero review 2026-12-24: it was ten presses)
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -127,7 +129,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
 };
 /* the leader trains at the yard and Brannoc, the account's second hero, chops wood; `on` says which still stands */
 const heldParty = (on) => (e, slot) => {
-  Object.assign(e, { hero_slots: [0, 1], account: { ...e.account, max_concurrent: 4 }, name: ['Aldric', 'Brannoc'][slot] || 'Hero ' + slot });
+  Object.assign(e, { hero_slots: on.all ? [0, 1, 2] : [0, 1], account: { ...e.account, max_concurrent: 4 }, name: ['Aldric', 'Brannoc', 'Maela'][slot] || 'Hero ' + slot });
   e.party = Object.assign({}, e.party, { self_seat: slot });
   if (slot === 0 && on.train) {
     const id = '00000000-0000-4000-a000-0000000000b0', hunt = 'training_yard_melee';
@@ -135,7 +137,7 @@ const heldParty = (on) => (e, slot) => {
   }
   e.company = Object.assign({ wear_upgrades: false, if_one_falls: 'all_home', heroes: 2 }, on.plan ? { plan_hunt: on.plan } : {});
   e.trade_jobs = tradeJobsFixture(e.now);
-  e.trade_jobs.job = slot === 1 && on.job ? { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false } : null;
+  e.trade_jobs.job = (slot === 1 || (on.all && slot === 2)) && on.job ? { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false } : null;
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const pick = async (page, hunt) => {
@@ -647,6 +649,25 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-28', it);
     }));
+    if (runs('HU-30')) await Promise.all(['en', 'pt-BR', 'pl-PL', 'today'].map(async (lang) => {
+      const at = 'HU-30 ' + lang + ': ', old = lang === 'today', viewport = SIZES[0], gone = new Set();
+      const each = (e, slot) => { heldParty({ job: true, all: true })(e, slot); if (gone.has(slot)) delete e.party; else e.party.members = e.party.members.filter((m) => !gone.has(m.seat)); };
+      const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
+      if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
+      s.onCall = (name, body) => { if (name === 'hr_hunt_party_leave') gone.add(body.p_slot); };
+      const go = W + '[data-hs-act="start-without"]';
+      if (!it.ok || !(await pick(page, 'mosslight_glade')) || !(await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled; }, go, 8000))) { fails.push(at + 'no way to start without the heroes at jobs'); await done('HU-30', it); return; }
+      const read = await page.evaluate((q) => { const b = document.querySelector(q), row = b.parentElement, win = row.closest('.hs-win').getBoundingClientRect();
+        return { says: row.querySelector('p').innerText, press: b.innerText.trim(), tip: b.title, cut: [...row.children].filter((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > win.right + 1 || r.bottom > win.bottom; }).length }; }, go);
+      await shot(page, 'hunts-iron-without-' + lang);
+      if (!/Brannoc/.test(read.says) || !/Maela/.test(read.says) || !/2/.test(read.press) || (/^(en|today)$/.test(lang) && (read.press.toLowerCase() !== 'start without 2 heroes' || read.says !== 'Brannoc and Maela are working.')) || !read.tip || read.cut) fails.push(at + 'the way out reads ' + JSON.stringify(read));
+      const from = s.calls.length;
+      await page.click(go, { timeout: 4000 });
+      for (let i = 0; i < 80 && !s.calls.slice(from).some((c) => c.name === 'hr_hunt_party_start'); i++) await page.waitForTimeout(100);
+      const sent = s.calls.slice(from).filter((c) => /^hr_(hunt_party_leave|hunt_party_start|trade_job_end|hunt_enter|hunt_leave)$/.test(c.name)).map((c) => c.name + ' ' + c.body.p_slot + (c.body.p_hunt ? ' ' + c.body.p_hunt : ''));
+      if (sent.join() !== 'hr_hunt_party_leave 1,hr_hunt_party_leave 2,hr_hunt_party_start 0 mosslight_glade') fails.push(at + 'the press sent ' + JSON.stringify(sent));
+      await done('HU-30', it);
+    }));
     if (runs('HU-22')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 108, paid: 600864 }), { page } = it;
       const read = () => page.evaluate((w) => { const all = (s) => [...document.querySelectorAll(w + '.hw-hunt-list ' + s)], go = document.querySelector(w + '.hw-fold-go'), box = (e) => e.getBoundingClientRect();
@@ -920,6 +941,8 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-30 the party waits for its heroes at jobs', 'src/shell/stop-jobs.js', "!heroes.includes(cs) ? heroes : [];", "false ? heroes : [];"],
+  ['HU-30 the heroes leave and nobody starts', 'src/shell/stop-jobs.js', "if (r && r.ok) go();", ""],
   ['HU-28 a leader in training is told nothing', 'src/shell/stop-jobs.js', "line(first, v.only || yard,", "line(first, v.only,"],
   ['HU-28 the job waits behind the training', 'src/shell/stop-jobs.js', "line(second, v.only ? '' : v.job,", "line(second, v.only || v.yard ? '' : v.job,"],
   ['HU-28 no next hunt can be set during training', 'src/shell/windows/hunts.js', "yard ? 'plan-here' : ''", "''"],

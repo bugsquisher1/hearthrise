@@ -143,7 +143,8 @@ export const ACCEPTED = Object.freeze([
   { col: 'trait_piece_seats.*', side: 'apply', verbs: ['hr_chest_open', 'hr_piece_give'],
     why: 'who may receive a Rare (1267-piece-give.sql), read at the commit only by the seats trigger hr_piece_seats_note as the land writes a Rare: its prune deletes the finder\'s seats past their time (user_id, until_at) FOR UPDATE SKIP LOCKED, so it never waits on a row a give or a Chest holds, and its insert keys a NEW piece (piece_id, to_user, to_slot; base and item_level are only written). No fight, end, landing or pay reads a seat: a give empties its own live piece\'s rows; a Chest\'s piece seats nobody (no session in its instance) and prunes only its account\'s expired rows' },
   /* 1970-supplies-home-to-storage.sql (S-290): the commit moves an ENDED hunt's leftover food and drink to Storage, and may start a line on its way to a running one */
-  ...['user_id', 'item_id'].map((c) => ({ col: 'market_listings.' + c, side: 'apply', verbs: ['hr_offer_decline', 'hr_offer_send'],
+  /* 2340-tally-to-storage.sql asks the same for a task's pay; its body reads user_id and item_id alone, and the words id, qty and slot in it are other tables' */
+  ...['user_id', 'item_id', 'id', 'qty', 'slot'].map((c) => ({ col: 'market_listings.' + c, side: 'apply', verbs: ['hr_offer_decline', 'hr_offer_send'],
     why: 'Storage\'s room (hr_storage_room_fits counts the kinds listed), read only for a hunt this settle ENDED: it decides whether its leftovers go to Storage or stay in the bag, after the fight' })),
   ...['user_id', 'chest_id'].map((c) => ({ col: 'account_storage_chests.' + c, side: 'apply', verbs: ['hr_storage_chest_build'],
     why: 'Storage\'s room and which chest a new kind goes into, for an ENDED hunt\'s leftovers, as market_listings above' })),

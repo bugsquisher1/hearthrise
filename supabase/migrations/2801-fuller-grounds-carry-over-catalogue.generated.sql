@@ -8,7 +8,7 @@
 -- WHAT (lane/carry-over, backend-architect, 2026-12-05; 21-flame-temper-imbue-loot.md section 2.3, D-6): what 1144-carry-over.sql states the
 -- rule with, so none is typed twice: hr_carry_terms (one row: tier_steps 20, tier_min 0, day_max 60), hr_carry_slots
 -- (13 rows), hr_carry_parts (130 parts of 27 home grounds), rewritten whole; hr_carry_need(traits) and
--- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 332 quotes
+-- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 356 quotes
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
 -- A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20): hr_carry_ranks (3 rows), the two raise prices on hr_carry_terms, and
 -- hr_carry_tops (3 rows: the Traits that stop growing), and hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at 174 quotes of the core.
@@ -305,6 +305,7 @@ begin
   ('[{"id":"bolting_team","rank":1}]'::jsonb, '{"the_icehouse":3}'::jsonb, 4), ('[{"id":"bolting_team","rank":2}]'::jsonb, '{"the_icehouse":4}'::jsonb, 7), ('[{"id":"bolting_team","rank":3}]'::jsonb, '{"the_icehouse":5}'::jsonb, 10),
   ('[{"id":"bottom_of_the_quiver","rank":1}]'::jsonb, '{"wyvern_roost":3}'::jsonb, 4), ('[{"id":"bottom_of_the_quiver","rank":2}]'::jsonb, '{"wyvern_roost":4}'::jsonb, 7), ('[{"id":"bottom_of_the_quiver","rank":3}]'::jsonb, '{"wyvern_roost":5}'::jsonb, 10),
   ('[{"id":"briar_salve","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"briar_salve","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"briar_salve","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
+  ('[{"id":"brimful","rank":1}]'::jsonb, '{"the_slake":3}'::jsonb, 4), ('[{"id":"brimful","rank":2}]'::jsonb, '{"the_slake":4}'::jsonb, 7), ('[{"id":"brimful","rank":3}]'::jsonb, '{"the_slake":5}'::jsonb, 10),
   ('[{"id":"burial_detail","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"burial_detail","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"burial_detail","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
   ('[{"id":"candle_stub","rank":1}]'::jsonb, '{"cobalt_delvings":3}'::jsonb, 4), ('[{"id":"candle_stub","rank":2}]'::jsonb, '{"cobalt_delvings":4}'::jsonb, 7), ('[{"id":"candle_stub","rank":3}]'::jsonb, '{"cobalt_delvings":5}'::jsonb, 10),
   ('[{"id":"captains_due","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"captains_due","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"captains_due","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
@@ -316,6 +317,7 @@ begin
   ('[{"id":"cracked_ore","rank":1}]'::jsonb, '{"coppercap_warrens":3}'::jsonb, 4), ('[{"id":"cracked_ore","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 7), ('[{"id":"cracked_ore","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 10),
   ('[{"id":"crag_shelter","rank":1}]'::jsonb, '{"wyvern_roost":3}'::jsonb, 4), ('[{"id":"crag_shelter","rank":2}]'::jsonb, '{"wyvern_roost":4}'::jsonb, 7), ('[{"id":"crag_shelter","rank":3}]'::jsonb, '{"wyvern_roost":5}'::jsonb, 10),
   ('[{"id":"crowded_ford","rank":1}]'::jsonb, '{"hasks_ford":3}'::jsonb, 4), ('[{"id":"crowded_ford","rank":2}]'::jsonb, '{"hasks_ford":4}'::jsonb, 7), ('[{"id":"crowded_ford","rank":3}]'::jsonb, '{"hasks_ford":5}'::jsonb, 10),
+  ('[{"id":"crust_of_ice","rank":1}]'::jsonb, '{"the_icehouse":3}'::jsonb, 4), ('[{"id":"crust_of_ice","rank":2}]'::jsonb, '{"the_icehouse":4}'::jsonb, 7), ('[{"id":"crust_of_ice","rank":3}]'::jsonb, '{"the_icehouse":5}'::jsonb, 10),
   ('[{"id":"cut_down","rank":1}]'::jsonb, '{"gallowgate":3}'::jsonb, 4), ('[{"id":"cut_down","rank":2}]'::jsonb, '{"gallowgate":4}'::jsonb, 7), ('[{"id":"cut_down","rank":3}]'::jsonb, '{"gallowgate":5}'::jsonb, 10),
   ('[{"id":"damped_down","rank":1}]'::jsonb, '{"charwood":3}'::jsonb, 4), ('[{"id":"damped_down","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 7), ('[{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 10),
   ('[{"id":"deadheading","rank":1}]'::jsonb, '{"quickthorn_maze":3}'::jsonb, 4), ('[{"id":"deadheading","rank":2}]'::jsonb, '{"quickthorn_maze":4}'::jsonb, 7), ('[{"id":"deadheading","rank":3}]'::jsonb, '{"quickthorn_maze":5}'::jsonb, 10),
@@ -342,6 +344,7 @@ begin
   ('[{"id":"hangmans_knot","rank":1}]'::jsonb, '{"gallowgate":3}'::jsonb, 4), ('[{"id":"hangmans_knot","rank":2}]'::jsonb, '{"gallowgate":4}'::jsonb, 7), ('[{"id":"hangmans_knot","rank":3}]'::jsonb, '{"gallowgate":5}'::jsonb, 10),
   ('[{"id":"hard_frost","rank":1}]'::jsonb, '{"quickthorn_maze":3}'::jsonb, 4), ('[{"id":"hard_frost","rank":2}]'::jsonb, '{"quickthorn_maze":4}'::jsonb, 7), ('[{"id":"hard_frost","rank":3}]'::jsonb, '{"quickthorn_maze":5}'::jsonb, 10),
   ('[{"id":"hasks_bargain","rank":1}]'::jsonb, '{"hasks_ford":3}'::jsonb, 4), ('[{"id":"hasks_bargain","rank":2}]'::jsonb, '{"hasks_ford":4}'::jsonb, 7), ('[{"id":"hasks_bargain","rank":3}]'::jsonb, '{"hasks_ford":5}'::jsonb, 10),
+  ('[{"id":"haul_in","rank":1}]'::jsonb, '{"the_slake":3}'::jsonb, 4), ('[{"id":"haul_in","rank":2}]'::jsonb, '{"the_slake":4}'::jsonb, 7), ('[{"id":"haul_in","rank":3}]'::jsonb, '{"the_slake":5}'::jsonb, 10),
   ('[{"id":"hayloft","rank":1}]'::jsonb, '{"wickstead":3}'::jsonb, 4), ('[{"id":"hayloft","rank":2}]'::jsonb, '{"wickstead":4}'::jsonb, 7), ('[{"id":"hayloft","rank":3}]'::jsonb, '{"wickstead":5}'::jsonb, 10),
   ('[{"id":"held_stair","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"held_stair","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"held_stair","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
   ('[{"id":"high_and_dry","rank":1}]'::jsonb, '{"millrace_sewer":3}'::jsonb, 4), ('[{"id":"high_and_dry","rank":2}]'::jsonb, '{"millrace_sewer":4}'::jsonb, 7), ('[{"id":"high_and_dry","rank":3}]'::jsonb, '{"millrace_sewer":5}'::jsonb, 10),
@@ -354,6 +357,7 @@ begin
   ('[{"id":"last_muster","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"last_muster","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"last_muster","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
   ('[{"id":"ledge_footing","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"ledge_footing","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"ledge_footing","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"lime_pit","rank":1}]'::jsonb, '{"catacomb_flooded_wing":3}'::jsonb, 4), ('[{"id":"lime_pit","rank":2}]'::jsonb, '{"catacomb_flooded_wing":4}'::jsonb, 7), ('[{"id":"lime_pit","rank":3}]'::jsonb, '{"catacomb_flooded_wing":5}'::jsonb, 10),
+  ('[{"id":"lingering_wounds","rank":1}]'::jsonb, '{"the_tanyards":3}'::jsonb, 4), ('[{"id":"lingering_wounds","rank":2}]'::jsonb, '{"the_tanyards":4}'::jsonb, 7), ('[{"id":"lingering_wounds","rank":3}]'::jsonb, '{"the_tanyards":5}'::jsonb, 10),
   ('[{"id":"liquor_soak","rank":1}]'::jsonb, '{"the_tanyards":3}'::jsonb, 4), ('[{"id":"liquor_soak","rank":2}]'::jsonb, '{"the_tanyards":4}'::jsonb, 7), ('[{"id":"liquor_soak","rank":3}]'::jsonb, '{"the_tanyards":5}'::jsonb, 10),
   ('[{"id":"long_burn","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"long_burn","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"long_burn","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"long_draw","rank":1}]'::jsonb, '{"the_tanyards":3}'::jsonb, 4), ('[{"id":"long_draw","rank":2}]'::jsonb, '{"the_tanyards":4}'::jsonb, 7), ('[{"id":"long_draw","rank":3}]'::jsonb, '{"the_tanyards":5}'::jsonb, 10),
@@ -373,12 +377,14 @@ begin
   ('[{"id":"raised_colors","rank":1}]'::jsonb, '{"krells_hold":3}'::jsonb, 4), ('[{"id":"raised_colors","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 7), ('[{"id":"raised_colors","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 10),
   ('[{"id":"rams_head","rank":1}]'::jsonb, '{"coppercap_warrens":3}'::jsonb, 4), ('[{"id":"rams_head","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 7), ('[{"id":"rams_head","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 10),
   ('[{"id":"rat_catcher","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"rat_catcher","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"rat_catcher","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
+  ('[{"id":"reciprocity","rank":1}]'::jsonb, '{"lime_kilns":3}'::jsonb, 4), ('[{"id":"reciprocity","rank":2}]'::jsonb, '{"lime_kilns":4}'::jsonb, 7), ('[{"id":"reciprocity","rank":3}]'::jsonb, '{"lime_kilns":5}'::jsonb, 10),
   ('[{"id":"red_vein","rank":1}]'::jsonb, '{"coppercap_warrens":3}'::jsonb, 4), ('[{"id":"red_vein","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 7), ('[{"id":"red_vein","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 10),
   ('[{"id":"rising_heat","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"rising_heat","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"rising_heat","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"scatter_the_pack","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"scatter_the_pack","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"scatter_the_pack","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"scorched_grip","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"scorched_grip","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"scorched_grip","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"seam_sense","rank":1}]'::jsonb, '{"cobalt_delvings":3}'::jsonb, 4), ('[{"id":"seam_sense","rank":2}]'::jsonb, '{"cobalt_delvings":4}'::jsonb, 7), ('[{"id":"seam_sense","rank":3}]'::jsonb, '{"cobalt_delvings":5}'::jsonb, 10),
   ('[{"id":"short_drop","rank":1}]'::jsonb, '{"gallowgate":3}'::jsonb, 4), ('[{"id":"short_drop","rank":2}]'::jsonb, '{"gallowgate":4}'::jsonb, 7), ('[{"id":"short_drop","rank":3}]'::jsonb, '{"gallowgate":5}'::jsonb, 10),
+  ('[{"id":"shoulder_to_shoulder","rank":1}]'::jsonb, '{"krells_hold":3}'::jsonb, 4), ('[{"id":"shoulder_to_shoulder","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 7), ('[{"id":"shoulder_to_shoulder","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 10),
   ('[{"id":"slack_water","rank":1}]'::jsonb, '{"the_slake":3}'::jsonb, 4), ('[{"id":"slack_water","rank":2}]'::jsonb, '{"the_slake":4}'::jsonb, 7), ('[{"id":"slack_water","rank":3}]'::jsonb, '{"the_slake":5}'::jsonb, 10),
   ('[{"id":"slag_skin","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"slag_skin","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"slag_skin","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"slaked_lime","rank":1}]'::jsonb, '{"lime_kilns":3}'::jsonb, 4), ('[{"id":"slaked_lime","rank":2}]'::jsonb, '{"lime_kilns":4}'::jsonb, 7), ('[{"id":"slaked_lime","rank":3}]'::jsonb, '{"lime_kilns":5}'::jsonb, 10),
@@ -388,6 +394,7 @@ begin
   ('[{"id":"snuffed","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 4), ('[{"id":"snuffed","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 7), ('[{"id":"snuffed","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 10),
   ('[{"id":"soft_scale","rank":1}]'::jsonb, '{"mosslight_glade":3}'::jsonb, 4), ('[{"id":"soft_scale","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 7), ('[{"id":"soft_scale","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 10),
   ('[{"id":"sour_vault","rank":1}]'::jsonb, '{"catacomb_flooded_wing":3}'::jsonb, 4), ('[{"id":"sour_vault","rank":2}]'::jsonb, '{"catacomb_flooded_wing":4}'::jsonb, 7), ('[{"id":"sour_vault","rank":3}]'::jsonb, '{"catacomb_flooded_wing":5}'::jsonb, 10),
+  ('[{"id":"spare_bolt","rank":1}]'::jsonb, '{"krells_hold":3}'::jsonb, 4), ('[{"id":"spare_bolt","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 7), ('[{"id":"spare_bolt","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 10),
   ('[{"id":"spent_liquor","rank":1}]'::jsonb, '{"the_tanyards":3}'::jsonb, 4), ('[{"id":"spent_liquor","rank":2}]'::jsonb, '{"the_tanyards":4}'::jsonb, 7), ('[{"id":"spent_liquor","rank":3}]'::jsonb, '{"the_tanyards":5}'::jsonb, 10),
   ('[{"id":"splitting_wedge","rank":1}]'::jsonb, '{"charwood":3}'::jsonb, 4), ('[{"id":"splitting_wedge","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 7), ('[{"id":"splitting_wedge","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 10),
   ('[{"id":"spore_dust","rank":1}]'::jsonb, '{"mosslight_glade":3}'::jsonb, 4), ('[{"id":"spore_dust","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 7), ('[{"id":"spore_dust","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 10),
@@ -403,6 +410,7 @@ begin
   ('[{"id":"timbered_back","rank":1}]'::jsonb, '{"cobalt_delvings":3}'::jsonb, 4), ('[{"id":"timbered_back","rank":2}]'::jsonb, '{"cobalt_delvings":4}'::jsonb, 7), ('[{"id":"timbered_back","rank":3}]'::jsonb, '{"cobalt_delvings":5}'::jsonb, 10),
   ('[{"id":"walled_in","rank":1}]'::jsonb, '{"lime_kilns":3}'::jsonb, 4), ('[{"id":"walled_in","rank":2}]'::jsonb, '{"lime_kilns":4}'::jsonb, 7), ('[{"id":"walled_in","rank":3}]'::jsonb, '{"lime_kilns":5}'::jsonb, 10),
   ('[{"id":"watering_round","rank":1}]'::jsonb, '{"ash_gardens":3}'::jsonb, 4), ('[{"id":"watering_round","rank":2}]'::jsonb, '{"ash_gardens":4}'::jsonb, 7), ('[{"id":"watering_round","rank":3}]'::jsonb, '{"ash_gardens":5}'::jsonb, 10),
+  ('[{"id":"wide_embers","rank":1}]'::jsonb, '{"pyre_field":3}'::jsonb, 4), ('[{"id":"wide_embers","rank":2}]'::jsonb, '{"pyre_field":4}'::jsonb, 7), ('[{"id":"wide_embers","rank":3}]'::jsonb, '{"pyre_field":5}'::jsonb, 10),
   ('[{"id":"worrier","rank":1}]'::jsonb, '{"pyre_field":3}'::jsonb, 4), ('[{"id":"worrier","rank":2}]'::jsonb, '{"pyre_field":4}'::jsonb, 7), ('[{"id":"worrier","rank":3}]'::jsonb, '{"pyre_field":5}'::jsonb, 10),
   ('[{"id":"ash_collar","rank":1},{"id":"pyre_tender","rank":3}]'::jsonb, '{"pyre_field":8}'::jsonb, 14), ('[{"id":"ash_collar","rank":3},{"id":"ash_walker","rank":2}]'::jsonb, '{"pyre_field":5,"charwood":4}'::jsonb, 17)) p(traits, parts, steps) loop
     if public.hr_carry_need(v_r.traits) is distinct from v_r.parts or public.hr_carry_steps(v_r.traits) is distinct from v_r.steps then
@@ -509,7 +517,7 @@ begin
   if public.hr_carry_raised('[{"id": "no_such_trait", "rank": 1}]'::jsonb, 80) is not null or public.hr_carry_fee_at('[]'::jsonb, 80) is not null
      or public.hr_carry_need_at('[{"id": "file_breaker", "rank": 1}]'::jsonb, null) is not null then
     raise exception 'VERIFY(d): a list that is no Trait list, or no item Level, was raised'; end if;
-  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes and % raises; all green', 13, 130, 27, 332, 174;
+  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes and % raises; all green', 13, 130, 27, 356, 174;
 end $mig$;
 
 -- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.

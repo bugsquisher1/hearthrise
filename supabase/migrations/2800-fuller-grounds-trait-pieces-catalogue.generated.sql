@@ -5,7 +5,7 @@
 --   drop-rate.js (depthOf, traitBasesOf) and src/data/signatures.js. Any hand edit FAILS `node tools/gen-trait-pieces.mjs --check`.
 --
 -- WHAT (lane/t1-traits-drop, backend-architect, 2026-11-26; 12-targets.md 3.3 / 8 / 8.1): the numbers 1071-trait-pieces.sql re-proves a
--- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (110), hr_piece_fixed (47), hr_piece_grounds (22),
+-- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (118), hr_piece_fixed (47), hr_piece_grounds (22),
 -- hr_piece_depths (440), hr_piece_bases (581), hr_piece_signatures (52), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at 518 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
@@ -209,7 +209,7 @@ end $wl$;
 
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
-  (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'bottom_of_the_quiver+going_under', 'bottom_of_the_quiver+watering_round', 'candle_stub+short_drop', 'crag_shelter+slag_skin', 'cut_down+last_muster', 'damped_down+long_draw', 'dunns_warning+last_muster', 'evergreen+last_muster', 'fresh_ash+liquor_soak', 'hard_frost+smoke_sight', 'high_and_dry+short_drop', 'last_muster+quench', 'liquor_soak+packed_ice', 'liquor_soak+throw_line', 'long_burn+scorched_grip', 'pyre_tender+short_drop', 'scorched_grip+slaked_lime', 'smoke_sight+stair_bearer']::text[], 20, 32);
+  (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+haul_in', 'behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'bottom_of_the_quiver+going_under', 'bottom_of_the_quiver+watering_round', 'briar_salve+lingering_wounds', 'candle_stub+short_drop', 'candle_stub+shoulder_to_shoulder', 'crag_shelter+slag_skin', 'cut_down+last_muster', 'damped_down+long_draw', 'damped_down+spare_bolt', 'dunns_warning+last_muster', 'empty_wagon+lingering_wounds', 'evergreen+last_muster', 'field_dressing+lingering_wounds', 'fresh_ash+liquor_soak', 'green_wood+lingering_wounds', 'hard_frost+smoke_sight', 'haul_in+long_burn', 'haul_in+slaked_lime', 'high_and_dry+short_drop', 'high_and_dry+shoulder_to_shoulder', 'last_muster+quench', 'last_muster+reciprocity', 'liquor_soak+packed_ice', 'liquor_soak+throw_line', 'long_burn+scorched_grip', 'pyre_tender+short_drop', 'pyre_tender+shoulder_to_shoulder', 'scorched_grip+slaked_lime', 'smoke_sight+stair_bearer']::text[], 20, 32);
 delete from public.hr_piece_fixed;
 delete from public.hr_piece_traits;
 insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) values
@@ -224,6 +224,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('bolting_team', 39, 'earrings', 'rally', 'the_icehouse', 'self'),
   ('bottom_of_the_quiver', 36, 'ring', 'quiver', 'wyvern_roost', 'self'),
   ('briar_salve', 62, 'pants', 'rescue', 'meadowbrook_thicket', 'self'),
+  ('brimful', 95, 'body', 'overheal', 'the_slake', 'self'),
   ('burial_detail', 118, 'gloves', 'last_blows', 'muster_barrows', 'self'),
   ('candle_stub', 51, 'body', 'rescue', 'cobalt_delvings', 'self'),
   ('captains_due', 27, 'cape', 'boss', 'muster_barrows', 'self'),
@@ -235,6 +236,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('cracked_ore', 86, 'boots', 'broken', 'coppercap_warrens', 'self'),
   ('crag_shelter', 29, 'cape', 'dry_guard', 'wyvern_roost', 'self'),
   ('crowded_ford', 88, 'shield', 'held_crowd', 'hasks_ford', 'self'),
+  ('crust_of_ice', 97, 'boots', 'crust', 'the_icehouse', 'self'),
   ('cut_down', 116, 'necklace', 'rescue', 'gallowgate', 'self'),
   ('damped_down', 55, 'weapon', 'forewarn', 'charwood', 'self'),
   ('deadheading', 77, 'gloves', 'execute', 'quickthorn_maze', 'self'),
@@ -261,6 +263,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('hangmans_knot', 53, 'shield', 'party_hurt', 'gallowgate', 'self'),
   ('hard_frost', 79, 'earrings', 'execute', 'quickthorn_maze', 'self'),
   ('hasks_bargain', 37, 'ring', 'bargain', 'hasks_ford', 'self'),
+  ('haul_in', 94, 'gloves', 'haul', 'the_slake', 'party'),
   ('hayloft', 67, 'helmet', 'mark', 'wickstead', 'self'),
   ('held_stair', 59, 'helmet', 'cover', 'mill_cellar', 'self'),
   ('high_and_dry', 65, 'body', 'dry_heal', 'millrace_sewer', 'self'),
@@ -273,6 +276,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('last_muster', 117, 'necklace', 'execute', 'muster_barrows', 'self'),
   ('ledge_footing', 19, 'boots', 'unhurt', 'meadowbrook_thicket', 'self'),
   ('lime_pit', 30, 'necklace', 'poison', 'catacomb_flooded_wing', 'self'),
+  ('lingering_wounds', 99, 'pants', 'linger', 'the_tanyards', 'self'),
   ('liquor_soak', 46, 'boots', 'soak', 'the_tanyards', 'self'),
   ('long_burn', 84, 'gloves', 'rescue', 'greenfire_smelter', 'self'),
   ('long_draw', 45, 'weapon', 'fresh', 'the_tanyards', 'self'),
@@ -292,12 +296,14 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('raised_colors', 28, 'cape', 'boss', 'krells_hold', 'party'),
   ('rams_head', 3, 'weapon', 'weakness', 'coppercap_warrens', 'self'),
   ('rat_catcher', 58, 'helmet', 'execute', 'mill_cellar', 'self'),
+  ('reciprocity', 100, 'necklace', 'give_back', 'lime_kilns', 'self'),
   ('red_vein', 85, 'gloves', 'bleed', 'coppercap_warrens', 'self'),
   ('rising_heat', 83, 'boots', 'caster_hunt', 'greenfire_smelter', 'self'),
   ('scatter_the_pack', 61, 'helmet', 'fresh', 'meadowbrook_thicket', 'self'),
   ('scorched_grip', 21, 'gloves', 'desperate', 'meadowbrook_thicket', 'self'),
   ('seam_sense', 52, 'gloves', 'execute', 'cobalt_delvings', 'self'),
   ('short_drop', 54, 'body', 'desperate', 'gallowgate', 'self'),
+  ('shoulder_to_shoulder', 93, 'body', 'front_pair', 'krells_hold', 'self'),
   ('slack_water', 13, 'pants', 'unhurt', 'the_slake', 'self'),
   ('slag_skin', 81, 'cape', 'low_hp', 'greenfire_smelter', 'self'),
   ('slaked_lime', 47, 'gloves', 'weakness', 'lime_kilns', 'self'),
@@ -307,6 +313,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('snuffed', 5, 'weapon', 'chill', 'bellstone_cut', 'party'),
   ('soft_scale', 2, 'weapon', 'weakness', 'mosslight_glade', 'self'),
   ('sour_vault', 40, 'earrings', 'status_guard', 'catacomb_flooded_wing', 'self'),
+  ('spare_bolt', 96, 'weapon', 'repeat', 'krells_hold', 'self'),
   ('spent_liquor', 105, 'cape', 'mana', 'the_tanyards', 'self'),
   ('splitting_wedge', 112, 'belt', 'execute', 'charwood', 'self'),
   ('spore_dust', 71, 'helmet', 'poison', 'mosslight_glade', 'self'),
@@ -322,6 +329,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('timbered_back', 113, 'cape', 'party_hurt', 'cobalt_delvings', 'self'),
   ('walled_in', 107, 'shield', 'fresh', 'lime_kilns', 'self'),
   ('watering_round', 104, 'ring', 'mass_heal', 'ash_gardens', 'self'),
+  ('wide_embers', 98, 'gloves', 'wide', 'pyre_field', 'self'),
   ('worrier', 4, 'weapon', 'bleed', 'pyre_field', 'self');
 insert into public.hr_piece_fixed (item_id, trait_id, rank) values
   ('barrowking_mantle', 'captains_due', 1),
@@ -760,7 +768,7 @@ revoke execute on function public.hr_piece_top_rank(text, int) from public, anon
 do $mig$
 declare v_r record;
 begin
-  if (select count(*) from public.hr_piece_rules) <> 1 or (select count(*) from public.hr_piece_traits) <> 110
+  if (select count(*) from public.hr_piece_rules) <> 1 or (select count(*) from public.hr_piece_traits) <> 118
      or (select count(*) from public.hr_piece_grounds) <> 22 or (select count(*) from public.hr_piece_depths) <> 440
      or (select count(*) from public.hr_piece_bases) <> 581 or (select count(*) from public.hr_piece_fixed) <> 47
      or (select count(*) from public.hr_piece_signatures) <> 52 then
@@ -912,7 +920,7 @@ begin
     if public.hr_piece_top_rank(v_r.hunt, v_r.depth) is distinct from v_r.top then
       raise exception 'VERIFY(c): % depth % opens rank % in SQL, % in the engine', v_r.hunt, v_r.depth, public.hr_piece_top_rank(v_r.hunt, v_r.depth), v_r.top; end if;
   end loop;
-  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 110, 22, 581, 518;
+  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 118, 22, 581, 518;
 end $mig$;
 
 -- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.

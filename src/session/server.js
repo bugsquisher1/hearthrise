@@ -14,11 +14,10 @@
 //
 // THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, an
 // account not let in gets HTTP 403 {"code":"hr_closed"} from every
-// Data-API request, marked `closed: true` here so the app shows the closed notice.
+// Data-API request, marked `closed: true` here.
 // The token is asked for on every call (auth.freshToken); no token, no request: 'offline' or 'auth_unavailable' while the login is
 // held and cannot be renewed, 'no_token' once it is over. A 401 renews it once
-// (auth.renewToken) and retries that call once; a session that cannot be renewed
-// sends nothing more.
+// (auth.renewToken) and retries that call; one not renewed sends nothing more.
 //
 // A STALE CLIENT (Tyler, 2026-10-22): an old tab can ask in a shape the server no
 // longer has: PGRST202, `unknown_verb`, `version_conflict` / `*_mismatch`. Such an answer calls

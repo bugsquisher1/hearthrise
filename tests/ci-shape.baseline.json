@@ -4,6 +4,7 @@
   "commands": {
     "node tools/release-proven.mjs": "release-proven",
     "node tools/release-proven.mjs --records": "release-proven",
+    "node tools/release-proven.mjs --touched": "release-proven",
     "node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=1/3": "client-guards-8",
     "node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=2/3": "client-guards-9",
     "node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=3/3": "client-guards-10",

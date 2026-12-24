@@ -270,6 +270,7 @@ jobs:
       idle: ${{ steps.look.outputs.idle }}
       idle_pin: ${{ steps.look.outputs.idle_pin }}
       sweep: ${{ steps.look.outputs.sweep }}
+      touched: ${{ steps.look.outputs.touched }}
 
     steps:
       - uses: actions/checkout@v4
@@ -291,6 +292,19 @@ jobs:
       - name: The record checks an apply's notes need
         if: ${{ steps.look.outputs.records == 'true' }}
         run: node tools/release-proven.mjs --records
+
+      # A feature branch's own run behind a release (release-proof.mjs mayNarrow): its touched tests, and no other job.
+      - name: Install Playwright + Chromium
+        if: ${{ steps.look.outputs.touched == 'true' }}
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Shared test database
+        if: ${{ steps.look.outputs.touched == 'true' }}
+        uses: ./.github/actions/db-cache
+
+      - name: Only the tests this branch touches
+        if: ${{ steps.look.outputs.touched == 'true' }}
+        run: node tools/release-proven.mjs --touched
 
   # client-guards-8, -9, -10: the first readings of Lineups (V4), a third of the grounds each, for client-guards-6 to judge (2026-12-23). They
   # were 59 of its 73 minutes (51234447550), the longest job of the night. A third is about 21 min and setup 0.5; x3 = 65, since the pace
@@ -8088,7 +8102,7 @@ jobs:
   pg17-lt:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}
     timeout-minutes: 40
 
     env:
@@ -9323,7 +9337,7 @@ jobs:
   pg17-load:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}
     timeout-minutes: 26
 
     env:

@@ -1,0 +1,5 @@
+import { readFileSync } from 'node:fs'; import { decodePNG } from '../../../tools/world-art/png.mjs';
+const [f, x0, y0, x1, y1] = process.argv.slice(2), im = decodePNG(readFileSync(f));
+const K = { '0b0a0c': 'K', '17141a': 'k', '2c2e33': 'i', '3a3a3e': 'g', '4a4d54': 'I', '6e727a': 'S', '969aa1': 's', c4ccd2: 'W', c9bfa0: 'b', e6dcbc: 'B', '8a867d': 'd', '3d2a1d': 'r', '6e4c30': 'R', '7a4f26': 'O', '231d1f': 'q', '2f2723': 'Q', aaa49a: 'D', '3a4652': 't', '2e4a52': 'T', '4f7a80': 'U', '2a1c14': '1', '553a26': '2', '8a6440': '3', a8743a: '4', b5835f: '5', dcae86: '6', '6a6865': '7', '3e1216': 'v', '5e1a1f': 'V', '8e1f1f': 'X', '4a2e18': '8', cfa25c: '9' };
+console.log('    ' + [...Array(+x1 - +x0 + 1)].map((_, i) => (+x0 + i) % 10).join(''));
+for (let y = +y0; y <= +y1; y++) console.log(String(y).padStart(3), [...Array(+x1 - +x0 + 1)].map((_, i) => { const s = (y * im.width + +x0 + i) * 4; return im.data[s + 3] ? K[[0, 1, 2].map((c) => im.data[s + c].toString(16).padStart(2, '0')).join('')] || '?' : '.'; }).join(''));

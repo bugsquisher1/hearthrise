@@ -1,0 +1,373 @@
+{
+ "reaper": {
+  "keep": "The skull face, hood, cloak and iron armor stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout.",
+  "idle": {
+   "action": "frozen in place and menacing, both feet planted and never lifting, only breathing, the ragged hem of the cloak stirring slightly, the scythe held still upright."
+  },
+  "walk": {
+   "action": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand.",
+   "dirs": {
+    "north": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "attack": {
+   "action": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it.",
+   "dirs": {
+    "north": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "hit": {
+   "action": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance.",
+   "dirs": {
+    "north": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "reap": {
+   "action": "winds the scythe back over the shoulder, then hurls it forward so the curved blade flies off the top of the pole and out of the picture, leaving only the bare brown pole in its hands, then leans back and hauls hard on the chain with both arms."
+  },
+  "circle": {
+   "action": "holds the great scythe out flat at waist height with both hands and spins its whole body once all the way around, the blade sweeping in a full circle, the cloak flaring out."
+  },
+  "haul": {
+   "from": "bare",
+   "action": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end.",
+   "dirs": {
+    "north": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "death": {
+   "action": "is slain: drops to its knees, slumps forward and collapses flat on the ground in a heap of torn black cloak, the skull and one gauntlet showing, the scythe fallen flat beside it, and lies completely still."
+  },
+  "attackback": {
+   "action": " Seen strictly from behind the whole time, like a figure walking away from the viewer: only the back of the black pointed hood and the back of the long black cloak are visible, the skull is never visible. Swings the great scythe away from the viewer: lifts it over the shoulder, then sweeps the one curved steel blade down and across in front of itself, then returns to its stance. The scythe has a single blade on one end of the pole. No white arc, no trail, no blur."
+  },
+  "deathflat": {
+   "action": "is slain: drops to its knees and lets go of the scythe, which drops flat on the ground behind it, then slumps down and collapses in a low heap of torn black cloak on the same spot, the skull showing, and lies completely still. Everything stays close to the middle of the picture."
+  }
+ },
+ "javelin": {
+  "keep": "The wolf pelt hood, scale armor, teal kilt and round shield stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout.",
+  "idle": {
+   "action": "frozen in place and alert, both feet planted and never lifting, only breathing, the javelin held still upright, the shield still.",
+   "dirs": {
+    "north": "frozen in place and alert, both feet planted and never lifting, only breathing, the javelin held still upright, the shield still. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-east": "frozen in place and alert, both feet planted and never lifting, only breathing, the javelin held still upright, the shield still. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-west": "frozen in place and alert, both feet planted and never lifting, only breathing, the javelin held still upright, the shield still. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen."
+   }
+  },
+  "walk": {
+   "action": "walks forward at a light quick pace, legs stepping one after the other, the javelin carried upright in the same hand and the shield at its side.",
+   "dirs": {
+    "north": "walks forward at a light quick pace, legs stepping one after the other, the javelin carried upright in the same hand and the shield at its side. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-east": "walks forward at a light quick pace, legs stepping one after the other, the javelin carried upright in the same hand and the shield at its side. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-west": "walks forward at a light quick pace, legs stepping one after the other, the javelin carried upright in the same hand and the shield at its side. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen."
+   }
+  },
+  "attack": {
+   "action": "throws the javelin: draws the throwing arm far back behind the head with the javelin level and the shield raised in front, holds that pose, then hurls the javelin hard forward so it leaves the hand and flies out of the picture, the empty hand following through, then takes a new javelin from the back.",
+   "dirs": {
+    "north": "throws the javelin: draws the throwing arm far back behind the head with the javelin level and the shield raised in front, holds that pose, then hurls the javelin hard forward so it leaves the hand and flies out of the picture, the empty hand following through, then takes a new javelin from the back. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-east": "throws the javelin: draws the throwing arm far back behind the head with the javelin level and the shield raised in front, holds that pose, then hurls the javelin hard forward so it leaves the hand and flies out of the picture, the empty hand following through, then takes a new javelin from the back. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-west": "throws the javelin: draws the throwing arm far back behind the head with the javelin level and the shield raised in front, holds that pose, then hurls the javelin hard forward so it leaves the hand and flies out of the picture, the empty hand following through, then takes a new javelin from the back. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen."
+   }
+  },
+  "hit": {
+   "action": "is struck and flinches back behind the shield, shoulders hunching, then settles back into its stance.",
+   "dirs": {
+    "north": "is struck and flinches back behind the shield, shoulders hunching, then settles back into its stance. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-east": "is struck and flinches back behind the shield, shoulders hunching, then settles back into its stance. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-west": "is struck and flinches back behind the shield, shoulders hunching, then settles back into its stance. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen."
+   }
+  },
+  "guard": {
+   "action": "crouches slightly with the round shield raised in front of the body and the javelin held level at the shoulder, ready to throw, holding the pose and only breathing.",
+   "dirs": {
+    "north": "crouches slightly with the round shield raised in front of the body and the javelin held level at the shoulder, ready to throw, holding the pose and only breathing. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-east": "crouches slightly with the round shield raised in front of the body and the javelin held level at the shoulder, ready to throw, holding the pose and only breathing. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen.",
+    "north-west": "crouches slightly with the round shield raised in front of the body and the javelin held level at the shoulder, ready to throw, holding the pose and only breathing. It is seen from behind the whole time: its back stays toward the viewer and the face is never seen."
+   }
+  },
+  "death": {
+   "action": "is slain: staggers, drops the javelin, falls and lies flat on the ground on its back, limp, the round shield fallen on the ground beside it, and lies completely still."
+  },
+  "draw": {
+   "end": "rot/wind",
+   "n": 4,
+   "action": "draws the throwing arm back behind the head, bringing the javelin level, and raises the shield, knees bending, into a throwing stance."
+  },
+  "recover": {
+   "from": "free",
+   "end": "rot/final",
+   "n": 4,
+   "action": "straightens up from the lunge, takes a new javelin from the back and returns to the upright stance with the javelin held upright."
+  }
+ },
+ "grimoire": {
+  "keep": "The long silver hair, long robe and open book stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout.",
+  "idle": {
+   "action": "frozen in place, both feet planted and never lifting, only breathing, reading the open book held still in both hands.",
+   "dirs": {
+    "north": "frozen in place, both feet planted and never lifting, only breathing, reading the open book held still in both hands. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-east": "frozen in place, both feet planted and never lifting, only breathing, reading the open book held still in both hands. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-west": "frozen in place, both feet planted and never lifting, only breathing, reading the open book held still in both hands. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen."
+   }
+  },
+  "walk": {
+   "action": "walks forward with slow steps, the long robe swaying, the open book held steady in front of the chest.",
+   "dirs": {
+    "north": "walks forward with slow steps, the long robe swaying, the open book held steady in front of the chest. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-east": "walks forward with slow steps, the long robe swaying, the open book held steady in front of the chest. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-west": "walks forward with slow steps, the long robe swaying, the open book held steady in front of the chest. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen."
+   }
+  },
+  "attack": {
+   "action": "casts from the book: holds the open book out in one hand and raises the other hand high above the open pages with the fingers spread, holds that pose, then throws the raised hand forward toward the target, then brings the hand back to the book.",
+   "dirs": {
+    "north": "casts from the book: holds the open book out in one hand and raises the other hand high above the open pages with the fingers spread, holds that pose, then throws the raised hand forward toward the target, then brings the hand back to the book. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-east": "casts from the book: holds the open book out in one hand and raises the other hand high above the open pages with the fingers spread, holds that pose, then throws the raised hand forward toward the target, then brings the hand back to the book. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-west": "casts from the book: holds the open book out in one hand and raises the other hand high above the open pages with the fingers spread, holds that pose, then throws the raised hand forward toward the target, then brings the hand back to the book. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen."
+   }
+  },
+  "hit": {
+   "action": "is struck and flinches back, shoulders hunching, clutching the open book, then settles back into its stance.",
+   "dirs": {
+    "north": "is struck and flinches back, shoulders hunching, clutching the open book, then settles back into its stance. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-east": "is struck and flinches back, shoulders hunching, clutching the open book, then settles back into its stance. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen.",
+    "north-west": "is struck and flinches back, shoulders hunching, clutching the open book, then settles back into its stance. She is seen from behind the whole time: her back stays toward the viewer and the face is never seen."
+   }
+  },
+  "death": {
+   "action": "is slain: drops to the knees, falls and lies flat on the ground in the long robe, limp, the long silver hair spread out and the open book fallen on the ground beside it, and lies completely still."
+  },
+  "deathback": {
+   "action": "is slain: drops to the knees, tips over sideways and falls down flat on the ground, ending as a low heap of dark red robe and long silver hair lying on the floor, no taller than a pillow, completely still. The hands are empty. "
+  }
+ },
+ "slim": {
+  "keep": "The skull face, hood, cloak and iron armor stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout.",
+  "idle": {
+   "action": "frozen in place and menacing, both feet planted and never lifting, only breathing, the ragged hem of the cloak stirring slightly, the scythe held still upright."
+  },
+  "walk": {
+   "action": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand.",
+   "dirs": {
+    "north": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "attack": {
+   "action": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it.",
+   "dirs": {
+    "north": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid steel, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "hit": {
+   "action": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance.",
+   "dirs": {
+    "north": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "reap": {
+   "action": "winds the scythe back over the shoulder, then hurls it forward so the curved blade flies off the top of the pole and out of the picture, leaving only the bare brown pole in its hands, then leans back and hauls hard on the chain with both arms."
+  },
+  "circle": {
+   "action": "holds the great scythe out flat at waist height with both hands and spins its whole body once all the way around, the blade sweeping in a full circle, the cloak flaring out."
+  },
+  "haul": {
+   "from": "bare",
+   "action": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end.",
+   "dirs": {
+    "north": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-east": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen.",
+    "north-west": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the black cloak stay toward the viewer, the pointed hood hides the head, and the face is never seen."
+   }
+  },
+  "death": {
+   "action": "is slain: drops to its knees, slumps forward and collapses flat on the ground in a heap of torn black cloak, the skull and one gauntlet showing, the scythe fallen flat beside it, and lies completely still."
+  },
+  "attackback": {
+   "action": " Seen strictly from behind the whole time, like a figure walking away from the viewer: only the back of the black pointed hood and the back of the long black cloak are visible, the skull is never visible. Swings the great scythe away from the viewer: lifts it over the shoulder, then sweeps the one curved steel blade down and across in front of itself, then returns to its stance. The scythe has a single blade on one end of the pole. No white arc, no trail, no blur."
+  },
+  "deathflat": {
+   "action": "is slain: drops to its knees and lets go of the scythe, which drops flat on the ground behind it, then slumps down and collapses in a low heap of torn black cloak on the same spot, the skull showing, and lies completely still. Everything stays close to the middle of the picture."
+  }
+ },
+ "barrow_king": {
+  "keep": "The crown, pale bone armor, cream cloak and scythe stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout.",
+  "idle": {
+   "action": "frozen in place and menacing, both feet planted and never lifting, only breathing, the ragged hem of the cloak stirring slightly, the scythe held still upright."
+  },
+  "walk": {
+   "action": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand.",
+   "dirs": {
+    "north": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "attack": {
+   "action": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it.",
+   "dirs": {
+    "north": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "hit": {
+   "action": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance.",
+   "dirs": {
+    "north": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "reap": {
+   "action": "winds the scythe back over the shoulder, then hurls it forward so the curved blade flies off the top of the pole and out of the picture, leaving only the bare brown pole in its hands, then leans back and hauls hard on the chain with both arms."
+  },
+  "circle": {
+   "action": "holds the great scythe out flat at waist height with both hands and spins its whole body once all the way around, the blade sweeping in a full circle, the cloak flaring out."
+  },
+  "haul": {
+   "from": "bare",
+   "action": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end.",
+   "dirs": {
+    "north": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   },
+   "keep": "The crown, pale bone armor, cream cloak stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout. There is no blade, no hook and no axe head anywhere in the picture: both ends of the pole are plain round wood or metal."
+  },
+  "death": {
+   "action": "is slain: drops to its knees, slumps forward and collapses flat on the ground in a heap of cloak, the helm and one hand showing, the scythe fallen flat beside it, and lies completely still."
+  },
+  "attackback": {
+   "action": " Seen strictly from behind the whole time, like a figure walking away from the viewer: only the back of the head and the back of the long cloak are visible, the face is never visible. Swings the great scythe away from the viewer: lifts it over the shoulder, then sweeps the one curved blade down and across in front of itself, then returns to its stance. The scythe has a single blade on one end of the pole. No white arc, no trail, no blur."
+  },
+  "deathflat": {
+   "action": "is slain: drops to its knees and lets go of the scythe, which drops flat on the ground behind it, then slumps down and collapses in a low heap of cloak on the same spot, the helm showing, and lies completely still. Everything stays close to the middle of the picture."
+  }
+ },
+ "pyre_sworn": {
+  "keep": "The black helmet with its red crest, black armor, grey cloak with its burning hem and the scythe stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout.",
+  "idle": {
+   "action": "frozen in place and menacing, both feet planted and never lifting, only breathing, the ragged hem of the cloak stirring slightly, the scythe held still upright."
+  },
+  "walk": {
+   "action": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand.",
+   "dirs": {
+    "north": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "attack": {
+   "action": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it.",
+   "dirs": {
+    "north": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "hit": {
+   "action": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance.",
+   "dirs": {
+    "north": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "reap": {
+   "action": "winds the scythe back over the shoulder, then hurls it forward so the curved blade flies off the top of the pole and out of the picture, leaving only the bare brown pole in its hands, then leans back and hauls hard on the chain with both arms."
+  },
+  "circle": {
+   "action": "holds the great scythe out flat at waist height with both hands and spins its whole body once all the way around, the blade sweeping in a full circle, the cloak flaring out."
+  },
+  "haul": {
+   "from": "bare",
+   "action": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end.",
+   "dirs": {
+    "north": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   },
+   "keep": "The black helmet with its red crest, black armor, grey cloak with its burning hem stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout. There is no blade, no hook and no axe head anywhere in the picture: both ends of the pole are plain round wood or metal."
+  },
+  "death": {
+   "action": "is slain: drops to its knees, slumps forward and collapses flat on the ground in a heap of cloak, the helm and one hand showing, the scythe fallen flat beside it, and lies completely still."
+  },
+  "attackback": {
+   "action": " Seen strictly from behind the whole time, like a figure walking away from the viewer: only the back of the head and the back of the long cloak are visible, the face is never visible. Swings the great scythe away from the viewer: lifts it over the shoulder, then sweeps the one curved blade down and across in front of itself, then returns to its stance. The scythe has a single blade on one end of the pole. No white arc, no trail, no blur."
+  },
+  "deathflat": {
+   "action": "is slain: drops to its knees and lets go of the scythe, which drops flat on the ground behind it, then slumps down and collapses in a low heap of cloak on the same spot, the helm showing, and lies completely still. Everything stays close to the middle of the picture."
+  }
+ },
+ "mosslight_stalker": {
+  "keep": "The green hood and cloak with small pale mushrooms and the scythe stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout.",
+  "idle": {
+   "action": "frozen in place and menacing, both feet planted and never lifting, only breathing, the ragged hem of the cloak stirring slightly, the scythe held still upright."
+  },
+  "walk": {
+   "action": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand.",
+   "dirs": {
+    "north": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "walks forward with slow heavy steps, legs stepping one after the other, the torn cloak swaying behind, the scythe carried upright in the same hand. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "attack": {
+   "action": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it.",
+   "dirs": {
+    "north": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the huge blade down and across in a wide reaping cut at the target in front, then returns to its stance. The blade itself stays solid and keeps its colours, with no white arc and no trail behind it. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "hit": {
+   "action": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance.",
+   "dirs": {
+    "north": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "is struck and flinches back, shoulders hunching and head jerking, the scythe held tight, then settles back into its stance. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   }
+  },
+  "reap": {
+   "action": "winds the scythe back over the shoulder, then hurls it forward so the curved blade flies off the top of the pole and out of the picture, leaving only the bare brown pole in its hands, then leans back and hauls hard on the chain with both arms."
+  },
+  "circle": {
+   "action": "holds the great scythe out flat at waist height with both hands and spins its whole body once all the way around, the blade sweeping in a full circle, the cloak flaring out."
+  },
+  "haul": {
+   "from": "bare",
+   "action": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end.",
+   "dirs": {
+    "north": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-east": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen.",
+    "north-west": "grips the bare wooden pole in both hands, thrusts it hard forward at arm's length toward the target, then digs in its heels and leans far back, hauling the pole back against a heavy weight with both arms straining. The pole stays a plain stick with nothing on its end. It is seen from behind the whole time: its back and the cloak stay toward the viewer and the face is never seen."
+   },
+   "keep": "The green hood and cloak with small pale mushrooms stay the same. It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. No glow, no sparks, no motion lines, no effects, nothing new appears in the frame. The same colours throughout. There is no blade, no hook and no axe head anywhere in the picture: both ends of the pole are plain round wood or metal."
+  },
+  "death": {
+   "action": "is slain: drops to its knees, slumps forward and collapses flat on the ground in a heap of cloak, the helm and one hand showing, the scythe fallen flat beside it, and lies completely still."
+  },
+  "attackback": {
+   "action": " Seen strictly from behind the whole time, like a figure walking away from the viewer: only the back of the head and the back of the long cloak are visible, the face is never visible. Swings the great scythe away from the viewer: lifts it over the shoulder, then sweeps the one curved blade down and across in front of itself, then returns to its stance. The scythe has a single blade on one end of the pole. No white arc, no trail, no blur."
+  },
+  "deathflat": {
+   "action": "is slain: drops to its knees and lets go of the scythe, which drops flat on the ground behind it, then slumps down and collapses in a low heap of cloak on the same spot, the helm showing, and lies completely still. Everything stays close to the middle of the picture."
+  }
+ }
+}

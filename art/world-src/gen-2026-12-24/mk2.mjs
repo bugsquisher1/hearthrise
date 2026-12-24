@@ -1,0 +1,10 @@
+import { writeFileSync } from 'node:fs';
+const A='R:/the game/new-weapons/art/world-src/gen-2026-12-14/skins5/';
+const small='Full body game hero sprite standing still, facing straight toward the viewer. The figure is small: from hood to boots it takes up only the lower two thirds of the picture, and the scythe rises far above it to the top edge. ';
+const body='A menacing grim reaper: a pale bone skull face under a tall pointed black hood, eye sockets black, a ribcage breastplate of old bone on the chest, broad shoulders, a torn layered charcoal black cloak spreading wide into ragged strips at the hem, iron gauntlets, heavy iron chain wrapped around one forearm. ';
+const wep='One gauntlet holds a tall harvest scythe upright, dark wooden pole, a huge thick curved steel blade sweeping out over the hood, bright steel with a white cutting edge. The iron chain hangs in a loop from the pole to the other hand. Crisp hard pixels, one dark outline, few flat shades, high contrast. Plain empty background, no glow, no ground shadow.';
+const b1={image:{$file:'reaper/stills/r1b.png'},size:{width:64,height:64},usage_description:'This is the same character: keep its skull face, bone ribcage, torn cloak, chain and scythe. Draw it smaller, with cleaner and fewer shades.'};
+const py={image:{$file:A+'pyre_sworn/clean/twohand/idle/south/0.png'},size:{width:48,height:48},usage_description:'Match only the pixel art style: the body size in pixels, chunky proportions, clean dark single outline, hard flat shades and camera angle. Do not copy the character or the weapon.'};
+const mk=(st,seed,w,h,extra='')=>({path:'/create-image-pro-flash',body:{description:small+body+extra+wep,image_size:{width:w,height:h},no_background:true,seed,style_image:st,style_options:{color_palette:st===b1,outline:true,detail:true,shading:true}}});
+const jobs={r2a:mk(b1,11,64,64),r2b:mk(b1,12,60,60),r2c:mk(py,13,64,64),r2d:mk(py,14,56,56),r2e:mk(py,15,60,60,'Two small cold white glints in the eye sockets. ')};
+writeFileSync('r2.json',JSON.stringify(jobs));

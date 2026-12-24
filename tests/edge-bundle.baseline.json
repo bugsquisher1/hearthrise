@@ -1533,6 +1533,11 @@
         "bytes": 4291665,
         "on": "2026-12-23",
         "why": "v0.3.41's two grounds joined under the weapon abilities (their rows, words and Traits)"
+      },
+      {
+        "bytes": 4223699,
+        "on": "2026-12-23",
+        "why": "cut locked in (67966 bytes)"
       }
     ]
   }

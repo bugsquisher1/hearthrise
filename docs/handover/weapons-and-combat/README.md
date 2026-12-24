@@ -8,7 +8,7 @@ Building is paused on the owner's word (2026-12-23 20:38Z: "hold on everything e
 
 | What | State | Where |
 |---|---|---|
-| The fifteen first abilities, eight Counters | BUILT, joined with release 1 and v0.3.41 | `claude/project-thread-b3aj5x`, 1931 to 1939, S-272. You already moved it on to 71ffad60b3 |
+| The fifteen first abilities, eight Counters | BUILT, joined with release 1 and v0.3.41 | `claude/project-thread-b3aj5x`, 1931 to 1939, S-272. You already moved it on to 1bc8214a8e |
 | Two-handed crossbow | BUILT, **only in `lab/joined/abilities.bundle`** | `refs/save/crossbow` 62a4f7866d, 1940 and 1941 |
 | The 29 late abilities | BUILT, **only in the bundle**, never pushed as a branch | `refs/save/late-rest` 997968d1c4, 1950 to 1952 (temporary numbers) |
 | Javelin and Shield | FIRST ENGINE HALF, **only in the bundle** | `refs/save/javelin` f9ae837fd2 |
@@ -167,7 +167,7 @@ Owed: rebase onto the branch, regenerate, renumber, `schema-drift --write`, a fr
 | Where | Result |
 |---|---|
 | Branch at 5bbe48c12a (this account's last) | run-smoke green but for the live-server check, which had no network. drop-tables 12 red, forest-cave 1 red. live-hash-drift red as expected (Coordinator's file). About 105 page tests not played |
-| Branch at 71ffad60b3 (yours) | Your commits say: danger-db green both ways, the six grounds measured again and open, content-coherence green, twelve drop rows changed with drop-tables waiting for GitHub. Still owed there: gen-gold-estimate on the Charwood, Level pay |
+| Branch at 1bc8214a8e (yours) | Your commits say: danger-db green both ways, the six grounds measured again and open, content-coherence green, twelve drop rows changed with drop-tables waiting for GitHub. Still owed there: gen-gold-estimate on the Charwood, Level pay, and BD-9 red on three arriving parties until the final measurement |
 | Two-handed crossbow | 20 of 22, see above |
 | Late abilities | Their own tests green when built. Not run on the joined branch |
 | Javelin and Shield | Hunts only. No test written yet |

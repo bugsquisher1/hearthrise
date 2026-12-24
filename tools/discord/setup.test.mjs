@@ -37,7 +37,7 @@ const server = http.createServer(async (q, r) => {
   if (k === 'PATCH /guilds/1/roles') return out(200, S.guild.roles);
   if (/^PUT \/guilds\/1\/members\/7\/roles\//.test(k)) return out(204);
   if (k === 'POST /guilds/1/channels') {
-    if ([5, 15].includes(body.type) && !S.guild.features.includes('COMMUNITY')) return out(400, { message: 'needs Community' });
+    if (body.type === 5 && !S.guild.features.includes('COMMUNITY')) return out(400, { message: 'needs Community' });
     x = { topic: null, position: 99, ...body, id: id() }; S.channels.push(x); return out(201, x);
   }
   if (k === 'PATCH /guilds/1/channels') { for (const o of body) S.channels.find((c) => c.id === o.id).position = o.position; return out(204); }
@@ -65,16 +65,16 @@ let r = await run('read'); assert.equal(r.code, 0, r.out); assert.match(r.out, /
 map({ place: {} }); r = await run('apply', '--map', mapFile); assert.equal(r.code, 1); assert.match(r.out, /Huntera/);
 map({ huntera: '103' }); r = await run('apply', '--map', mapFile); assert.match(r.out, /place these/);
 map({ huntera: '103', place: { 103: 'general' }, leave: ['101'] }); r = await run('apply', '--map', mapFile); assert.match(r.out, /stay as they are/);
-map({ huntera: '103', place: { 102: 'general', 104: 'patch-notes', 105: 'game-reports', 106: 'hearthside', 108: 'clan-recruitment' }, leave: ['101', '107'] });
-r = await run('plan', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.match(r.out, /BECOMES PRIVATE/); assert.match(r.out, /webhook Changelog/); assert.equal(wrote.length, 0, 'something was written before apply');
+map({ huntera: '103', place: { 102: 'general', 104: 'patch-notes', 105: 'bug-reports', 106: 'hearthside', 108: 'clan-recruitment' }, leave: ['101', '107'] });
+r = await run('plan', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.match(r.out, /clan-recruitment  BECOMES PRIVATE/); assert.match(r.out, /webhook Changelog/); assert.equal(wrote.length, 0, 'something was written before apply');
 r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 const backup = /backup (.+)/.exec(r.out)[1].trim();
-assert.equal(S.channels.find((c) => c.id === '104').name, 'patch-notes'); assert(!byName('help')); assert(!S.messages[byName('welcome').id][0].content.includes('stuck'));
+assert.equal(S.channels.find((c) => c.id === '104').name, 'patch-notes'); assert(!S.messages[byName('welcome').id][0].content.includes('{#')); assert.equal(byName('patch-notes').type, 0);
 assert.notEqual(BigInt(byName('staff-chat').permission_overwrites.find((o) => o.id === '1').deny) & 1024n, 0n);
-assert.equal(byName('clan-recruitment').parent_id, byName('Havora').id);
+assert.equal(byName('clan-recruitment').parent_id, byName('Archive').id);
 S.guild.features = ['COMMUNITY', 'NEWS'];
 r = await run('apply', '--map', mapFile, '--onboarding', '--icon'); assert.equal(r.code, 0, r.out);
-assert(byName('help')); assert.equal(byName('patch-notes').type, 5); assert.equal(S.messages[byName('welcome').id].length, 1); assert(S.messages[byName('welcome').id][0].content.includes('stuck'));
+assert.equal(byName('patch-notes').type, 5); assert.equal(S.messages[byName('welcome').id].length, 1);
 assert(S.onboarding.default_channel_ids.every(Boolean)); assert(S.rules.length === 4 && S.rules.every((x) => x.exempt_channels[0] === '103'));
 const n = S.channels.length, w0 = wrote.length; r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 assert.equal(S.channels.length, n); assert.deepEqual(wrote.slice(w0).map((x) => x.k.replace(/\d+$/, '')).sort(), ['PATCH /guilds/1/channels', 'PUT /guilds/1/members/7/roles/'], 'a second run changed something');

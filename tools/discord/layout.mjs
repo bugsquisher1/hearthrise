@@ -17,7 +17,7 @@ export const ROLES = [   // top to bottom
 ];
 
 // readOnly: members read, react and nothing else. staff: only Moderators and the bot see it.
-// community: needs Discord's Community switch. optional: only used when an existing channel is placed there.
+// news: becomes an announcement channel once Discord's Community switch is on. optional: only used when an existing channel is placed there.
 export const CATEGORIES = [
   { key: 'start', name: 'Start Here', channels: [
     { key: 'welcome', name: 'welcome', readOnly: true, topic: 'What Hearthrise is and where to find things.' },
@@ -27,23 +27,14 @@ export const CATEGORIES = [
   ] },
   { key: 'town', name: 'Havora', channels: [
     { key: 'general', name: 'general', topic: 'Anything Hearthrise. Or not Hearthrise.' },
-    { key: 'game-discussion', name: 'game-discussion', optional: true, topic: 'Builds, Depths, bosses, what to do next.' },
-    { key: 'find-a-party', name: 'find-a-party', topic: 'Looking for people to hunt with. Say your Level, your weapon and when you play.' },
-    { key: 'clan-recruitment', name: 'clan-recruitment', optional: true, topic: 'Clans looking for members, and members looking for clans.' },
+    { key: 'find-a-party', name: 'find-a-party', topic: 'Looking for people to hunt with, or a clan. Say your Level, your weapon and when you play.' },
     { key: 'screenshots', name: 'screenshots', topic: 'Drops, builds, wipes, weird stuff.' },
-    { key: 'hall-of-fame', name: 'hall-of-fame', optional: true, readOnly: true, topic: 'Firsts, records and things worth bragging about.' },
     { key: 'bot-commands', name: 'bot-commands', topic: 'Look up heroes, items and hunting grounds without filling up general.' },
   ] },
   { key: 'feedback', name: 'Help and Feedback', channels: [
-    { key: 'help', name: 'help', type: 15, community: true, emoji: '👍',
-      topic: 'Ask anything about the game. One question per post, so the next person can find the answer.',
-      tags: ['Getting Started', 'Hunting', 'Gear', 'Trades', 'Account', '!Answered'] },
-    { key: 'bug-reports', name: 'bug-reports', type: 15, community: true, emoji: '🐛',
-      topic: 'One bug per post. Say what you did, what happened, and add a screenshot if you can. Report exploits by private message, not here.',
-      tags: ['Hunting', 'Town', 'Trades', 'Chat', 'Phone', 'Text', '!Looking Into It', '!Fixed', '!Not a Bug'] },
-    { key: 'suggestions', name: 'suggestions', type: 15, community: true, emoji: '🔥',
-      topic: 'One idea per post. Tell me the problem first, then your fix. React 🔥 on the ones you want.',
-      tags: ['Hunting', 'Gear', 'Trades', 'Interface', 'Social', '!Planned', '!Added', '!Not Planned'] },
+    { key: 'help', name: 'help', topic: 'Stuck? Ask anything about the game.' },
+    { key: 'bug-reports', name: 'bug-reports', topic: 'Say what you did, what happened, and add a screenshot if you can. Reports sent from inside the game land here too. Exploits go to Tyler by private message, not here.' },
+    { key: 'suggestions', name: 'suggestions', topic: 'One idea per message. React to the ones you want.' },
   ] },
   { key: 'languages', name: 'Languages', channels: [
     { key: 'portugues', name: 'português', topic: 'Hearthrise em português.' },
@@ -56,15 +47,12 @@ export const CATEGORIES = [
   { key: 'staff', name: 'Staff', staff: true, channels: [
     { key: 'staff-chat', name: 'staff-chat', topic: 'Moderators and Discord\'s own notices.' },
     { key: 'mod-log', name: 'mod-log', topic: 'Messages the word filter stopped.' },
-    { key: 'game-reports', name: 'game-reports', optional: true, topic: 'Reports sent from inside the game.' },
-    { key: 'game-alerts', name: 'game-alerts', optional: true, topic: 'Automatic server alerts.' },
   ] },
   // Channels from before that players no longer need. Hidden, with every message still in them.
   { key: 'archive', name: 'Archive', staff: true, optional: true, channels: [
     { key: 'clan-leaders', name: 'clan-leaders', optional: true },
-    { key: 'old-rules', name: 'old-rules-and-info', optional: true },
-    { key: 'old-bug-reports', name: 'old-bug-reports', optional: true },
-    { key: 'old-suggestions', name: 'old-suggestions', optional: true },
+    { key: 'clan-recruitment', name: 'clan-recruitment', optional: true },
+    { key: 'hall-of-fame', name: 'hall-of-fame', optional: true },
   ] },
 ];
 // Twitch, later: a "Streamer" role and #streams under Havora, once the game's stream feature exists.
@@ -84,7 +72,7 @@ Play it here, it's free while it's in beta: <${RULES_AND_LINKS.game}>
 {#rules} is short, please read it
 {#patch-notes} is what I changed and {#announcements} is the big stuff
 {#general} is for hanging out
-{#find-a-party} if your heroes need friends
+{#find-a-party} if your heroes need friends or a clan
 {#help} if you're stuck
 {#bug-reports} when something's broken, {#suggestions} when you've got an idea
 {#portugues} and {#polski} if English isn't your thing

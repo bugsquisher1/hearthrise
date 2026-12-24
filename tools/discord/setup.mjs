@@ -153,8 +153,6 @@ function overwrites(x, old, w, roles) {
 }
 const same = (a, b) => { const k = (l) => JSON.stringify((l || []).map((o) => [o.id, o.type, String(o.allow), String(o.deny)]).sort()); return k(a) === k(b); };
 
-const tags = (x) => (x.tags || []).map((t) => ({ name: t.replace('!', ''), moderated: t.startsWith('!') }));
-
 async function plan() {
   const w = await world(), { want, at } = placing(w), hunt = w.channels.find((c) => c.id === huntera);
   console.log(hunt ? `LEFT ALONE  #${hunt.name} (Huntera guild chat)` : 'LEFT ALONE  the Huntera guild chat, which is private and out of the bot\'s reach');
@@ -162,7 +160,7 @@ async function plan() {
     const c = at.get(key), pad = x.cat ? '    ' : '';
     if (c) console.log(`${pad}keep   ${c.name === x.name ? x.name : `${c.name} -> ${x.name}`}${x.staff && !hidden(c, w.guild) ? '  BECOMES PRIVATE' : ''}`);
     else if (x.optional && !(want.has(key) && [...want].some(([k, y]) => y.cat === key && at.has(k)))) continue;
-    else console.log(`${pad}${x.community && !w.community ? 'later ' : 'new   '} ${x.name}${x.community && !w.community ? '  (needs Community)' : ''}`);
+    else console.log(`${pad}new    ${x.name}`);
   }
   // What posts into the channels already there, by looking at who sent the latest messages. Never the Huntera channel.
   for (const c of w.channels.filter((x) => (x.type === TEXT || x.type === NEWS) && x.id !== huntera)) {
@@ -194,14 +192,13 @@ async function apply() {
   const news = g.features.includes('NEWS'), ids = {};
   for (const [key, x] of want) {
     const c = at.get(key);
-    if (!c && ((x.optional && ![...want].some(([k, y]) => y.cat === key && at.has(k))) || (x.community && !w.community))) continue;
+    if (!c && x.optional && ![...want].some(([k, y]) => y.cat === key && at.has(k))) continue;
     const parent = x.cat ? ids[x.cat] : null, type = x.news && news ? NEWS : x.type;
     const perms = overwrites(x, c?.permission_overwrites, w, roles);
     if (!c) {
       const body = { name: x.name, type, permission_overwrites: perms, parent_id: parent };
       if (x.topic) body.topic = x.topic;
       if (x.limit) body.user_limit = x.limit;
-      if (x.type === 15) Object.assign(body, { available_tags: tags(x), default_reaction_emoji: { emoji_name: x.emoji }, default_forum_layout: 1 });
       ids[key] = (await send('POST', `/guilds/${g.id}/channels`, body)).id;
       console.log(`new  ${x.name}`);
       continue;
@@ -224,7 +221,7 @@ async function apply() {
     if (!ids[key]) continue;
     const mine = (await get(`/channels/${ids[key]}/messages?limit=100`)).filter((m) => m.author.id === w.me.id && m.type === 0).reverse();
     for (const [i, p] of posts.entries()) {
-      const content = p.text.split('\n').filter((l) => [...l.matchAll(/\{#([\w-]+)\}/g)].every((m) => ids[m[1]])).join('\n').replace(/\{#([\w-]+)\}/g, (_, k) => `<#${ids[k]}>`);
+      const content = p.text.replace(/\{#([\w-]+)\}/g, (_, k) => `<#${ids[k]}>`);
       if (content.length > 2000) stop(`the ${key} post is over 2000 characters`);
       const body = { content, flags: 4, allowed_mentions: { parse: [] } };
       if (mine[i]) { if (mine[i].content !== content) { await send('PATCH', `/channels/${ids[key]}/messages/${mine[i].id}`, body); console.log(`post ${key} updated`); } } else {

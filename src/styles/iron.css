@@ -1032,10 +1032,10 @@
 
 /* THE SCROLL BAR of every window (owner 2026-12-23: "make the scroll bar easier to see"): a bronze bolt in a dark slot, brown ink on paper, 10 px wide.
    No other sheet draws one (tests/hunts-iron.mjs HU-28). A browser with no -webkit- parts draws its thin bar in the same colors. */
-:where(:root[data-ui="iron"], :root[data-ui="iron"] *) { scrollbar-width: thin; scrollbar-color: var(--k-bronze) var(--k-void); }
-:where(:root[data-ui="iron"]) :where(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row) { scrollbar-color: var(--m-ink-2) var(--m-paper-3); }
+:root[data-ui="iron"], :root[data-ui="iron"] :where(*) { scrollbar-width: thin; scrollbar-color: var(--k-bronze) var(--k-void); }
+:root[data-ui="iron"] :where(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row) { scrollbar-color: var(--m-ink-2) var(--m-paper-3); }
 @supports selector(::-webkit-scrollbar) {
-  :where(:root[data-ui="iron"], :root[data-ui="iron"] *) { scrollbar-width: auto; scrollbar-color: auto; }
+  :root[data-ui="iron"], :root[data-ui="iron"] :where(*) { scrollbar-width: auto; scrollbar-color: auto; }
   :root[data-ui="iron"] ::-webkit-scrollbar { width: 10px; height: 10px; }
   :root[data-ui="iron"] ::-webkit-scrollbar-track, :root[data-ui="iron"] ::-webkit-scrollbar-corner { background: var(--k-void); }
   :root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-bronze); box-shadow: inset 2px 2px 0 var(--k-head); }

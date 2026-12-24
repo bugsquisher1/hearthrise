@@ -50,7 +50,7 @@ const MUTANTS = [
     "    p_line_kind: target.line ? target.line.kind : null, p_line: target.line ? target.line.id : null,",
     "    p_line_kind: null, p_line: null,"],
   ['report-self', 'src/social/social-session.js',
-    "      reports: { report: { when: (t) => other(t), run:",
+    "      reports: { report: { when: (t) => other(t) && !!t.id, run:",
     "      reports: { report: { when: (t) => t.kind === 'player', run:"],
   ['menu-line-lost', 'src/shell/context-menu.js',
     "  const line = lineId && UUID.test(lineId) && (lineKind === 'chat' || lineKind === 'whisper') ? { kind: lineKind, id: lineId } : null;",

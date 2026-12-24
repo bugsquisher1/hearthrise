@@ -12,6 +12,7 @@ import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { refusalWords } from './intent-words.js';
 import { uiIron } from '../render/ui-skin.js';
 import { lowerFirst } from '../render/format.js';
 import { runRulesOf } from '../data/tower.js';
@@ -51,7 +52,7 @@ export function staminaLines(p, session, hero, ownSeat) {
     named by `who` (a new leader or a friend's Carry on is said to every hero of the party too, 1587 and 1588), and the key alerts.js fire folds the party's line by (`party`, `seat`); null for any other notice or a hero in no party. Pure. */
 export function warnedOf(account, cs, n, who) {
   if (n.kind === 'room') return steppedOutOf(account, cs, n, who);
-  const p = n.kind === 'ground_warn' || n.kind === 'led' || n.kind === 'brought' ? partyMembershipOf(cs) : null;
+  const p = n.kind === 'ground_warn' || n.kind === 'led' || n.kind === 'brought' || n.kind === 'stayed' ? partyMembershipOf(cs) : null;
   if (!p) return null;
   const same = (m) => m.kind === n.kind && m.who === n.who && m.hunt === n.hunt && m.risk === n.risk;
   const heroes = account.characters().filter((o) => o === cs || (noticesOf(o) || []).some(same)).sort((a, b) => a.slot - b.slot);
@@ -65,8 +66,10 @@ export function allUnder(heroes, hunt) {
   return floor === null || heroes.every((o) => { const lv = levelOf(o); return !lv || lv.level < floor; });
 }
 
-/** Notice `n` as `heroes` read it, `name` their names: the alert's line and the desktop's (desk-news.js); '' for a kind this client does not know. Pure. */
-export const noticeLine = (n, name, heroes) => noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null, under: allUnder(heroes, n.hunt) });
+/** Notice `n` as `heroes` read it, `name` their names: the alert's line and the desktop's (desk-news.js); '' for a kind this client does not know. A hero a leader's
+    Start left in town after its death (`stayed`, 2130-party-start-rules.sql) reads that it stays and that its own Join is the way in, in the lines the Start and the refusal use. Pure. */
+export const noticeLine = (n, name, heroes) => n.kind === 'stayed' ? t(heroes.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: name }) + '. ' + (n.hunt && roomOfHunt(n.hunt) ? t('hunts.stay_room', { names: name }) : refusalWords('bold_own') + '.')
+  : noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null, under: allUnder(heroes, n.hunt) });
 
 /** ONE JOIN, ONE LINE (friends flow 2026-12-13: two heroes stepped out for a friend read two lines): for a `room` notice of hero `cs`, the own
     heroes seated with it that hold the same notice (the friend who joined), named in slot order, the party's fold key, and `go`: the slot of

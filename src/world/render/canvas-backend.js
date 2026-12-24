@@ -43,7 +43,7 @@ const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged ve
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
-/* ...and a step CLOSER only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite
+/* ...and the CLOSE-UP only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite
    fitted the close-up between two pulls and not in them, and the World cut between x2 and x3 every 11 seconds in Bellstone Cut. */
 const ZOOM_IN_HOLD_MS = 20000;
 const ZOOM_FADE_MS = 140;    // the World fades out this long, takes the step, and fades back (world.css .is-zoom-cut)       // a new map's first view: ground baked per frame while the last frame stays
@@ -634,7 +634,7 @@ export function createCanvasBackend(o) {
     return Object.assign({}, fv, { plan: Object.assign({}, fv.plan, { dx: fv.plan.dx + k.x * z, dy: fv.plan.dy + k.y * z }) });
   }
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
-     only after it has been wanted for ZOOM_HOLD_MS (a closer one ZOOM_IN_HOLD_MS), under a short fade of the World (a cut, never a scale between steps) */
+     only after it has been wanted for ZOOM_HOLD_MS (the close-up ZOOM_IN_HOLD_MS), under a short fade of the World (a cut, never a scale between steps) */
   function autoZoom(state, t0, settle) {
     const base = zoomFor(win.innerWidth * size, 1, GRIDS.base);   // the screen class's CSS px per art px
     /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
@@ -646,7 +646,7 @@ export function createCanvasBackend(o) {
        so a ground opens at the zoom it keeps; it used to open at the screen class's step and cut ZOOM_HOLD_MS later */
     if (settle) { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; return; }
     if (zoomWant !== want) { zoomWant = want; zoomWantAt = t0; return; }
-    if (t0 - zoomWantAt < (want > (autoPick ?? base) ? ZOOM_IN_HOLD_MS : ZOOM_HOLD_MS) || zoomCut) return;
+    if (t0 - zoomWantAt < (want > base ? ZOOM_IN_HOLD_MS : ZOOM_HOLD_MS) || zoomCut) return;
     const cut = () => { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; };
     if (reduceMotion()) { cut(); return; }
     zoomCut = true;

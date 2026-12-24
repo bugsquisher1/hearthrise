@@ -88,7 +88,7 @@ export function createCanvasBackend(o) {
   /* THE FRAME AND THE GROUND ARE KEPT (frame-sig.js): what is on the canvas, and what the ground layer holds. */
   const frameSig = createFrameSig(), floorSig = createFrameSig();
   let floorGood = false, paintedAt = -Infinity;
-  const kept = { painted: 0, held: 0, floorMade: 0, floorKept: 0 };
+  const kept = { painted: 0, read: 0, held: 0, floorMade: 0, floorKept: 0 };
   const repaint = () => { frameSig.forget(); };
   /* a canvas the browser lost and gave back is blank: draw its mask (and so the frame) again */
   shade.c.addEventListener('contextrestored', () => { shadeSig = null; repaint(); });
@@ -678,9 +678,16 @@ export function createCanvasBackend(o) {
     return true;
   }
 
+  /* A FIGHT IS NOT READ EVERY FRAME (2026-12-24: the walk below was a hunt's dearest script, and answered "changed" each time). After MOVING_FRAMES
+     changed in a row, UNREAD_FRAMES are painted unread, then two are read again: one to stand by, one to compare. A scene that comes to rest is
+     held a few frames later; what is shown is the same, since an unread frame is painted. */
+  const MOVING_FRAMES = 12, UNREAD_FRAMES = 6;
+  let moving = 0, unread = 0;
   /* Does this frame draw anything the canvas does not already show? Everything a paint reads: the list (walked whole),
      where it lands, and which of its sheets have arrived (a stub box gives way to its art). */
   function frameChanged(list, fv) {
+    if (unread > 0) { if (!--unread) repaint(); return true; }
+    kept.read++;
     const s = frameSig;
     s.begin();
     s.add(W); s.add(H); s.add(z); s.add(fv.view.ox); s.add(fv.view.oy); s.add(fv.view.w); s.add(fv.view.h);
@@ -690,7 +697,10 @@ export function createCanvasBackend(o) {
     if (dyes) for (const d of list.sprites) if (d.dye) s.add(dyes.has(d.id, d.dye));
     if (glow) for (const d of list.sprites) if (d.glow) s.add(glow.ready(d.id));
     if (pours) for (const l of [list.sprites, list.raised]) for (const d of l) if (d.pour) s.add(pours.has(d.id, d.pour));
-    return s.end();
+    const changed = s.end();
+    moving = changed ? moving + 1 : 0;
+    if (moving >= MOVING_FRAMES) { moving = MOVING_FRAMES - 2; unread = UNREAD_FRAMES; }
+    return changed;
   }
 
   /* THE FRAME'S COLORS (hero-dye.js, monster-pour.js): every dyed unit and every poured unit's sheet it draws, then at most one bake of each, before the paint decides: a held frame still bakes, and a look landing changes the picture. Not baked: drawn as the art is. */

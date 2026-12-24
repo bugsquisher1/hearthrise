@@ -259,12 +259,22 @@ export function heldStep(ctx) {
 }
 
 export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return hud ? hud.stepCard(ctx, c) : c; };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+/* The server's card, worked out once a display tick: the ring, the icon row, the hunt bar and an open window each ask for it in one pass, and it
+   reads the whole hero (2026-12-24: a quarter of a phone's tick). Asked again at once when the server's answer or the shell's facts change. */
+const CARD_MS = 200, CARDS = new WeakMap();
+function cardNow(ctx, cs, sh) {
+  const at = typeof ctx.now === 'function' ? ctx.now() : null, had = cs && at !== null ? CARDS.get(cs) : null;
+  if (had && had.sh === sh && had.record === cs.record && at >= had.at && at - had.at < CARD_MS) return had.card;
+  const card = pointerCardOf(cs, sh);
+  if (cs && cs.record && at !== null) CARDS.set(cs, { sh, record: cs.record, at, card });
+  return card;
+}
 function serverCard(ctx) {
   const cs = ctx.character;
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pastRested(ctx, pointerCardOf(cs, sh), (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) })), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
+  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pastRested(ctx, cardNow(ctx, cs, sh), (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) })), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
   if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }   // the card a Got it raised waits for its own moment
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;

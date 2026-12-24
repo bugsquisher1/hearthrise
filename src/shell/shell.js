@@ -41,6 +41,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { styleOffered } from '../render/ui-style.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js';
+import { calmLoops } from './calm-loops.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, tabShown, pressDetails, createPressHold, createQuickPress } from './top-press.js';
@@ -455,7 +456,7 @@ export function mountShell(root, o) {
   /* The ring's boxes: the World shell, the screen layer, then the whole screen around them (the character strip's
      Characters button and hero tabs, src/app/character-strip.js). */
   const ringRoots = [shell, screen, opts.screen || doc.body];
-  const offWm = wm.subscribe(onWm), offAsks = followAsks(wm, () => uiIron(doc));
+  const offLoops = calmLoops(doc), offWm = wm.subscribe(onWm), offAsks = followAsks(wm, () => uiIron(doc));
   wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row))); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
   const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });
@@ -584,7 +585,7 @@ export function mountShell(root, o) {
     menu: ctx.menu,
     destroy() {
       /* a hero switch closes no summary, only Close does (summaryClosedBy, onWm): the hunt bar stays the way back (QA pass 9) */
-      offDeaths(); offPlayCap(); offFaction(); offAway(); offWm(); offAsks(); offHud(); offMoves();
+      offDeaths(); offPlayCap(); offFaction(); offAway(); offLoops(); offWm(); offAsks(); offHud(); offMoves();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);

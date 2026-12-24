@@ -90,7 +90,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH } = mods;
+  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -509,6 +509,19 @@ async function runTests(mods) {
     eq([events.length - at, events[events.length - 1].open], [1, ['skills-trade']], 'a window taking another\'s place is told once, when both are done');
     wm.dismiss('skills-trade');
     eq([events.length - at, events[events.length - 1].open], [2, ['character']], 'a window shut, and the one it replaced back, is told once');
+  });
+  t('L1 a looping ornament is stepped in the pictures it has, a quick or stepless one left alone (2026-12-24: seven were most of a hunt\'s styling)', () => {
+    const f = (...e) => e.map((easing, i) => ({ easing, computedOffset: i / (e.length - 1) })), loop = (duration, o) => Object.assign({ iterations: Infinity, easing: 'linear', duration }, o), n = CL.stepsOf;
+    eq([n(loop(1500), f('steps(12)', 'linear')), n(loop(1200), f('steps(1)', 'steps(1)', 'steps(1)')), n(loop(23000), f('ease-in-out', 'ease-in-out', 'ease-in-out'))], [12, 2, 230], 'the hearth, the ring and a slow glow');
+    eq([n(loop(900), f('ease-in-out', 'linear')), n(loop(5000), f('steps(8, jump-none)', 'linear')), n(loop(5000, { iterations: 1 }), f('linear', 'linear')), n(loop(5000, { easing: 'steps(3)' }), f('linear', 'linear'))], [0, 0, 0, 0],
+      'a quick fade, steps of another kind, one play and one already stepped');
+    const heard = {}, anim = (name) => { const a = { animationName: name, effect: { getTiming: () => loop(4000, { easing: a.easing || 'linear' }), getKeyframes: () => f('ease', 'ease'), updateTiming: (t) => { a.easing = t.easing; } } }; return a; };
+    const early = anim('glow'), late = anim('coal'), other = anim('glow');
+    const off = CL.calmLoops({ getAnimations: () => [early], addEventListener: (k, fn) => { heard[k] = fn; }, removeEventListener: (k) => { delete heard[k]; } });
+    heard.animationstart({ animationName: 'coal', target: { getAnimations: () => [late, other] } });
+    eq([early.easing, late.easing, other.easing], ['steps(40)', 'steps(40)', undefined], 'one running at the start, one that starts, and only that one');
+    off();
+    eq(Object.keys(heard), [], 'the shell let go listens no more');
   });
   t('H-FOLD the fold width is read off the page once (2026-12-24: a style read a widget, in the middle of each paint)', () => {
     let reads = 0;
@@ -2430,6 +2443,7 @@ async function load(base) {
     WM: await import(u(WM_FILE)),
     WS: await import(u('src/shell/window-sizes.js')),
     HUD: await import(u(HUD_FILE)),
+    CL: await import(u('src/shell/calm-loops.js')),
     SH: await import(u('src/shell/shell-hud.js')),
     CS: await import(u('src/session/residue.js')),
     AR: await import(u('src/shell/away-recap.js')),
@@ -2524,6 +2538,8 @@ const MUTANTS = [
   { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
   { test: 'W46', file: WM_FILE, from: 'if (held) { owed = true; return; }', to: '' },
+  { test: 'L1', file: 'src/shell/calm-loops.js', from: 'if (n) a.effect', to: 'if (false) a.effect' },
+  { test: 'L1', file: 'src/shell/calm-loops.js', from: ' t.duration < SLOW_MS ||', to: '' },
   { test: 'H-FOLD', file: 'src/shell/shell-hud.js', from: 'foldBelow = foldBelow || parseFloat', to: 'foldBelow = parseFloat' },
   { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && turns(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
   { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x) || roomBeside(id, x)).pop();", to: "      const partner = null;" },

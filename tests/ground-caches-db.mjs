@@ -21,7 +21,8 @@
 //        hero is offered a piece above its Level or over a plain piece of the same item Level.
 //
 //   GC-6 ONCE EACH (2280-cache-steer-once.sql; a player was offered one pair of gloves in 11 caches of 11): a hero with one slot behind is led to
-//        its piece by the first cache and not by the ones after, a bare hero to each upgrade once, and a cache nobody paid for is not counted.
+//        its piece by the first cache and not by the ones after, a bare hero to each upgrade once, and a cache nobody paid for is not counted. With none
+//        left, the pieces of the opener's role take turns: none comes again before the others have.
 //
 // mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2280-cache-steer-once.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
@@ -284,7 +285,7 @@ async function upgrades(boot) {
 async function steered(boot) {
   const problems = [], { db } = await boot(), { a } = await heroes(db);
   const draw = async () => ((await one(db, 'select public.hr_cache_draw($1, 0, $2)', [a, CACHE_ID])) || []);
-  const memory = async () => (await db.query('select item_id from public.cache_steered where user_id = $1 order by item_id', [a])).rows.map((r) => r.item_id);
+  const memory = async () => (await db.query('select item_id from public.cache_steered where user_id = $1 and led order by item_id', [a])).rows.map((r) => r.item_id);
   const ups = async () => (await db.query("select c.item_id, (select s.equip_slot from public.hr_item_slots s where s.item_id = c.item_id order by 1 limit 1) as slot from public.hr_cache_rows c where c.cache = $2 and c.kind = 'gear' and public.hr_cache_upgrade_for($1, 0, c.item_id, c.keys) is not null order by c.item_id", [a, CACHE_ID])).rows;
   await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot <> 'weapon'", [a]);
   /* a bare hero: each upgrade once, then the plain dice */
@@ -303,6 +304,12 @@ async function steered(boot) {
   for (let i = 0; i < 30 && first === null; i++) { const o = await draw(); if (o.some((x) => x.item === lone[0].item_id)) first = i; else if (!o.some((x) => x.kind === 'trait')) { problems.push('GC-6 a cache led nowhere with ' + lone[0].item_id + ' due'); break; } }
   for (let i = 0; i < N; i++) if ((await draw()).some((x) => x.item === lone[0].item_id)) after++;
   if (after > N / 2) problems.push('GC-6 ' + lone[0].item_id + ' stood in ' + after + ' of the next ' + N + ' caches');
+  /* with nothing left to lead to, the role's pieces take turns: any run as long as the role has pieces holds each once, several caches of one press too */
+  const mine = (await db.query("select item_id from public.hr_cache_rows c where c.cache = $1 and c.kind = 'gear' and public.hr_hunt_weapon_of($2::uuid, 0) = any (c.keys)", [CACHE_ID, a])).rows.length, run = [];
+  if (mine < 4 || (await ups()).length) return [...problems, 'GC-6 CONTROL: ' + mine + ' pieces of the role, ' + (await ups()).length + ' upgrades left'];
+  for (let i = 0; i < 25; i++) for (const row of (await db.query('select public.hr_cache_draw($1, 0, $2) as o from generate_series(1, 4)', [a, CACHE_ID])).rows) run.push(...row.o.filter((x) => x.kind === 'gear').map((x) => x.item));
+  if (run.length < mine * 3) problems.push('GC-6 CONTROL: ' + run.length + ' gear offers in 100 caches');
+  for (let i = 0; i + mine <= run.length; i++) if (new Set(run.slice(i, i + mine)).size !== mine) { problems.push('GC-6 a piece came again before the role\'s ' + mine + ' had: ' + run.slice(i, i + mine).join()); break; }
   return problems;
 }
 
@@ -313,8 +320,9 @@ const MUTANTS = [
   { name: 'gear always drawn', fn: DRAW, find: '   where u.hero is not null order by', repl: '   where true order by', want: /^GC-5 (a hero who outwears|a bare hero was offered \w+, no upgrade)/, test: upgrades },
   { name: 'the Level is not read', fn: UP, find: 'and public.hr_item_requirement_unmet(p_user, h.slot, p_item) is null', repl: 'and true', want: /^GC-5 \S+ \(above Level 60\)/, test: upgrades },
   { name: 'the same item Level is an upgrade', fn: UP, find: '), -1) < l.item_level)', repl: '), -1) <= l.item_level)', want: /^GC-5 (\S+ is an upgrade over itself|a level 60 kit)/, test: upgrades },
-  { name: 'the same upgrade every cache', fn: UP, find: 'and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item)', repl: '', want: /^GC-6 .* (still lead|of the next)/, test: steered },
-  { name: 'nothing is remembered', fn: DRAW, find: "insert into public.cache_steered (user_id, slot, item_id) values (p_user, v_hero, v_up->>'item') on conflict do nothing;", repl: '', want: /^GC-6 \S+ was shown as an upgrade/, test: steered },
+  { name: 'the same upgrade every cache', fn: UP, find: 'and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item and cs.led)', repl: '', want: /^GC-6 .* (still lead|of the next)/, test: steered },
+  { name: 'nothing is remembered', fn: DRAW, find: "insert into public.cache_steered (user_id, slot, item_id, led) values (p_user, v_hero, v_up->>'item', true)\n        on conflict (user_id, slot, item_id) do update set led = true, at = excluded.at;", repl: '', want: /^GC-6 \S+ was shown as an upgrade/, test: steered },
+  { name: 'the role\'s pieces are drawn afresh', fn: DRAW, find: "case when c.kind = 'gear' then (select cs.at", repl: "case when false then (select cs.at", want: /^GC-6 a piece came again/, test: steered },
   { name: 'an unpaid cache is remembered', fn: OPEN, find: "    if public.hr_cache_day_left(v_uid) < 1 then raise", repl: "    null; exception when others then null; end;\n  perform public.hr_cache_draw(v_uid, p_slot, p_item);\n  begin\n    if public.hr_cache_day_left(v_uid) < 1 then raise", want: /^GC-2 a refused (cache_day_cap|insufficient_gold) moved/, test: refusals },
   { name: 'the fee is never compared', fn: OPEN, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^GC-2 want quote_changed/, test: refusals },
   { name: 'the day fuse is cut', fn: OPEN, find: 'if public.hr_cache_day_left(v_uid) < 1 then raise', repl: 'if false then raise', want: /^GC-2 want cache_day_cap/, test: refusals },

@@ -9,7 +9,8 @@
 -- WHY: 1438 always offers a gear row that is an upgrade for a hero of the company. A hero with one slot behind had one such row, so every cache
 --   offered it until it was worn: a healer the same belt in 6 caches, a ranger the same gloves in 11 of 11 (the live journal, 2026-12-24).
 -- THE RULE: a row a cache has led to for a hero is remembered (cache_steered) and is no upgrade for that hero from then on. The next cache leads
---   to the next upgrade, or, with none left, draws as it does for a hero with none: any kind, any row the opener's role wears.
+--   to the next upgrade, or, with none left, draws as it does for a hero with none: any kind, and of the gear the opener's role wears the piece
+--   it has not been shown, or was shown longest ago, so the others come up before one comes again. Each is shown as often as the next.
 -- WHAT IT DOES NOT MOVE: the kinds, the rows, the quantities, the fee, the coin, the Trait odds. Gear stands in fewer offers and coin in more: at
 --   most what a hero with nothing to upgrade already sees (S-140's own worst case).
 -- THE DRAW NOW STANDS INSIDE hr_cache_open's subtransaction, since it writes: a refused payment takes the memory back with the offer.
@@ -31,17 +32,18 @@ create table if not exists public.cache_steered (
   user_id uuid not null,
   slot    int  not null,
   item_id text not null check (item_id ~ '^[a-z0-9_]{1,64}$'),
-  at      timestamptz not null default now(),
+  led     boolean not null,                               -- as an upgrade; false: only as a piece of the opener's role
+  at      timestamptz not null default clock_timestamp(),  -- last shown: several caches opened in one press are one transaction
   primary key (user_id, slot, item_id),
   foreign key (user_id, slot) references public.player_state (user_id, slot) on delete cascade
 );
 alter table public.cache_steered enable row level security;
 revoke all on table public.cache_steered from public, anon, authenticated, service_role;
-comment on table public.cache_steered is '2280-cache-steer-once.sql: the upgrades a cache has already led one hero to, each once. Server only.';
+comment on table public.cache_steered is '2280-cache-steer-once.sql: the gear caches have shown one hero, when last, and whether as an upgrade (each leads once). Server only.';
 
 -- WHAT AN ACCOUNT'S DELETION AND EXPORT DO WITH IT (1322-account-privacy.sql)
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
-  ('cache_steered', 'user_id', 'fk', 'own', '{}', '{}', 'Which upgrades a cache already showed one of their heroes. Goes with the hero by its foreign key.')
+  ('cache_steered', 'user_id', 'fk', 'own', '{}', '{}', 'Which gear caches already showed one of their heroes. Goes with the hero by its foreign key.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
 -- ── §2 THE DRAW, THE UPGRADE, THE PAID PRESS (1438's bodies) ─────────────────
@@ -82,13 +84,20 @@ begin
     if i = v_at then v_one := v_trait;
     elsif v_kinds[i] = 'coin' then v_one := jsonb_build_object('kind', 'coin', 'qty', g.coin);
     elsif v_kinds[i] = 'gear' and v_up is not null then v_one := v_up;
-      insert into public.cache_steered (user_id, slot, item_id) values (p_user, v_hero, v_up->>'item') on conflict do nothing;
+      insert into public.cache_steered (user_id, slot, item_id, led) values (p_user, v_hero, v_up->>'item', true)
+        on conflict (user_id, slot, item_id) do update set led = true, at = excluded.at;
     else
       select jsonb_build_object('kind', c.kind, 'item', c.item_id, 'qty', c.qty) into strict v_one from public.hr_cache_rows c
        where c.cache = p_item and c.kind = v_kinds[i]
        order by (c.kind <> 'gear' or v_key = any (c.keys)) desc,
+                -- 2280: of the gear the opener's role wears, what a cache has not shown the hero, then what it showed longest ago
+                case when c.kind = 'gear' then (select cs.at from public.cache_steered cs where cs.user_id = p_user and cs.slot = p_slot and cs.item_id = c.item_id) end nulls first,
                 (c.kind <> 'bench' or not exists (select 1 from public.hr_imbue_rules r where r.item_id = c.item_id and r.band > v_lv)) desc,
                 gen_random_uuid() limit 1;
+      if v_kinds[i] = 'gear' then
+        insert into public.cache_steered (user_id, slot, item_id, led) values (p_user, p_slot, v_one->>'item', false)
+          on conflict (user_id, slot, item_id) do update set at = excluded.at;
+      end if;
     end if;
     v_out := v_out || jsonb_build_array(v_one);
   end loop;
@@ -101,7 +110,7 @@ returns int language sql stable set search_path = public, pg_catalog as $fn$
   select h.slot from public.player_state h
    where h.user_id = p_user and public.hr_hunt_weapon_of(p_user, h.slot) = any (p_keys)
      and public.hr_item_requirement_unmet(p_user, h.slot, p_item) is null
-     and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item)
+     and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item and cs.led)
      and exists (select 1 from public.hr_item_slots s join public.hr_item_levels l on l.item_id = s.item_id
                   where s.item_id = p_item
                     and not exists (select 1 from public.trait_pieces tp where tp.user_id = p_user and tp.worn_slot = h.slot and tp.worn_equip_slot = s.equip_slot)

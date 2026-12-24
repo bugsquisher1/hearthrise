@@ -1568,6 +1568,11 @@
         "bytes": 4243761,
         "on": "2026-12-24",
         "why": "the Light Harness Vow lowers the maximum Health it costs (road-rows.js syncRoads, 152 bytes)"
+      },
+      {
+        "bytes": 4246049,
+        "on": "2026-12-24",
+        "why": "The Rare's round (2320): trait-roll.js unseenOf and the settle's read of it, so a ground's other Rares come up before one comes again"
       }
     ]
   }

@@ -445,6 +445,8 @@
     "node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest": "client-guards",
     "node tests/rare-open-client.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate": "client-guards",
+    "node tests/rare-rounds.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/rare-rounds.mjs --mutate": "client-guards",
     "node tests/read-receipts.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/read-receipts.mjs --selftest": "client-guards",
     "node tests/return-card.mjs": "client-guards",

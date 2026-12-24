@@ -100,7 +100,7 @@ export const EXEMPT = {
   'hr_tick_probe.input': 'a probe\'s recorded input, never applied',
   'cache_offers.item_id': 'the sealed cache an open consumed (1438-ground-caches.sql): read only for the pick\'s journal and its Trait piece\'s '
     + 'ground, never credited; the offer a pick takes goes through hr_apply, which refuses an unknown item',
-  'cache_steered.item_id': 'an upgrade a cache already showed a hero (2280-cache-steer-once.sql): read only to not lead there again, never a credit',
+  'cache_steered.item_id': 'gear a cache already showed a hero (2280-cache-steer-once.sql): read only to show the others first, never a credit',
   'market_wanted.item_id': 'a Wanted order names the item it buys (1457-market-wanted.sql): a fill moves only goods a seller holds (a cut item\'s '
     + 'are deleted by the held block), and hr_market_expire refunds the held gold of an item order whose item is no longer listable',
 };

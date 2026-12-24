@@ -61,6 +61,7 @@
 //                 public rooms stay at 24 hours; an answered conversation is left out of the sign-in read and opened a page at a time; a block hides both reads
 //                 and the table; a third account, and a line's id tried on another conversation, read nothing; the message can be reported; a deleted account
 //                 takes both sides' lines
+//   SL-FULL-LIST  (2160-friend-request-kept.sql) Accept on a full friends list refuses and the request waits; with room again it is accepted; a full list still declines
 //   SL-LEDGER     D-5: an account in no clan, a removed member and anon read none of a clan's journal; its member reads all of it
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -237,6 +238,30 @@ const ARMS = {
   },
 
   /* 1586-friend-main-hero.sql: one account, one name, whichever hero is on screen */
+  'SL-FULL-LIST': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Probe Full', 24 * 30]]);
+    const other = "('000000c0-0000-4000-b000-' || lpad(n::text, 12, '0'))::uuid";
+    await db.query(`insert into auth.users (id) select ${other} from generate_series(1, 200) n on conflict (id) do nothing`);
+    const fill = (from) => db.query(`insert into public.friend_links (user_lo, user_hi) select least($1::uuid, ${other}), greatest($1::uuid, ${other}) from generate_series($2::int, 200) n`, [B, from]);
+    const waiting = async () => Number(await one(db, 'select count(*) from public.friend_requests where from_id = $1 and to_id = $2', [A, B])) === 1;
+    const answer = (yes) => as(db, B, 'select public.hr_friend_answer($1, $2)', [A, yes]);
+    await fill(1);
+    await as(db, A, 'select public.hr_friend_request($1)', [B]);
+    const full = await answer(true);
+    if (!full || full.error !== 'too_many') bad.push('Accept on a full list answered ' + JSON.stringify(full));
+    if (!await waiting()) bad.push('Accept on a full list took the request away');
+    await db.query(`delete from public.friend_links where $1::uuid in (user_lo, user_hi) and '000000c0-0000-4000-b000-000000000200'::uuid in (user_lo, user_hi)`, [B]);
+    const yes = await answer(true);
+    if (!yes || yes.state !== 'friends' || await waiting()) bad.push('with room again Accept answered ' + JSON.stringify(yes));
+    await as(db, A, 'select public.hr_friend_remove($1)', [B]);
+    await fill(200);
+    await as(db, A, 'select public.hr_friend_request($1)', [B]);
+    const no = await answer(false);
+    if (!no || no.state !== 'declined' || await waiting()) bad.push('Decline on a full list answered ' + JSON.stringify(no));
+    return bad;
+  },
+
   'SL-ONE-NAME': async (db) => {
     const bad = [];
     await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Probe Asked', 24 * 30]]);
@@ -1073,6 +1098,7 @@ const MUTANTS = [
   { arm: 'SL-HIDER', name: 'an invite with no slot names the hidden hero on screen', sql: () => planted('public.hr_hunt_party_invite_player(integer,uuid,integer,uuid)', 'if p_target_slot is null and not public.hr_hero_shows_to(v_uid, p_target, v_ts) then', 'if false then') },
   { arm: 'SL-HIDER', name: 'the invite from a hunt names a hidden hero (the bug)', sql: () => planted('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', '    if not public.hr_hero_shows_to(v_uid, v_tu, v_ts) then', '    if false then') },
   { arm: 'SL-HIDER', name: 'the invite from a hunt by name asks the hiding rule', sql: () => planted('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', 'public.hr_party_invite_known(p_slot', 'public.hr_hunt_party_invite_player(p_slot') },
+  { arm: 'SL-FULL-LIST', name: 'a full list takes the request away (the bug)', sql: () => planted('public.hr_friend_answer(text,boolean)', '  if p_accept and (select count(*)', '  delete from public.friend_requests where from_id = v_t and to_id = v_uid;\n  if p_accept and (select count(*)') },
   /* SL-NUDGE (1091-social-nudge.sql): the bug itself, then each rule of the sender, planted into its own body */
   { arm: 'SL-NUDGE', name: 'an ask waits for the poll: no nudge on a request (P-09)', sql: 'drop trigger hr_social_nudge_request on public.friend_requests' },
   { arm: 'SL-NUDGE', name: 'a removal reaches nobody: no nudge on a friendship', sql: 'drop trigger hr_social_nudge_link on public.friend_links' },

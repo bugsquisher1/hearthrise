@@ -878,6 +878,9 @@ function rules(M) {
       return mi;
     });
     const boxes = [];
+    /* a monster out of his reach at two commits running (2 s apart) is queued there; one seen once is still walking round to its place (2026-12-24, the new
+       abilities: the first commit caught the eighth between two steps, and every later one found all eight beside him) */
+    let far = []; const queued = [];
     /* the holder's tiles while pocket 2's pull is on him (lane/sweep-reds-1211): since the way round (movement.js wayRound, 12-07) a
        ring pulled from its short side re-gathers while the holder re-plants, so the beside/on boxes read full either way (full sweep
        48671811780: the walled-pull mutant ESCAPED). Pulled from the roomy side he holds one tile for the whole pull; the mutant
@@ -892,10 +895,12 @@ function rules(M) {
       const on = k ? w.units.filter((u) => u.side === 'mon' && u.alive && u.target === k.id) : [];
       if (k && w.packs.indexOf(pk) === 1) stands.add(k.x + ',' + k.y);
       if (w.packs.indexOf(pk) !== 1 || on.length < 5 || on.some((u) => u.path.length)) return;
-      boxes.push(on.filter((u) => Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) <= 1).length + '/' + on.length);
+      const out = on.filter((u) => Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) > 1).map((u) => u.id);
+      queued.push(...out.filter((id) => far.includes(id))); far = out;
+      boxes.push((on.length - out.length) + '/' + on.length);
     } });
     console.log(`  LV-RING Warrens pocket 2 (index 1), a tank and a healer at density 8: the server's commits with the pull at rest on the holder held ${JSON.stringify(boxes)} beside him; ${r.verdicts.filter((x) => x.v === 'match').length} of ${r.verdicts.length} commits matched the prediction`);
-    ok('LV-RING', boxes.length >= 3 && boxes.every((b) => b.split('/')[0] === b.split('/')[1]), `browser closed: the server's commits held ${JSON.stringify(boxes)} (beside / on him) of the pull at rest on the holder, want every one beside him (none queued out of reach; at least 3 commits with 5 or more on him)`);
+    ok('LV-RING', boxes.length >= 3 && !far.length && !queued.length, `browser closed: the server's commits held ${JSON.stringify(boxes)} (beside / on him) of the pull at rest on the holder, want every one beside him (none queued out of reach at two commits running, or at the last; at least 3 commits with 5 or more on him)`);
     ok('LV-RING', stands.size === 1, `browser closed: the holder stood on ${JSON.stringify([...stands])} while pocket 2's pull was on him, want one tile (pulled from the ring's roomy side, never re-planted)`);
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     ok('LV-RING', r.verdicts.length >= 30 && bad.length === 0, `viewed: the browser's prediction of the ring's pull diverged at ${bad.length} of ${r.verdicts.length} commits`);

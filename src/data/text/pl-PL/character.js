@@ -163,7 +163,7 @@ export const CHARACTER = {
   tr_guard_party: 'Zmniejsza obrażenia otrzymywane przez drużynę o {p} {cond}.',
   tr_trade: 'Zadaje o {gain} więcej obrażeń {cond}, ale otrzymuje o {p} więcej obrażeń.',
   tr_trade_heal: 'Zadaje o {gain} więcej obrażeń, ale leczenie i tarcze są o {p} słabsze.',
-  tr_deal_shielded: 'Członkowie drużyny pod osłoną zadają o {p} więcej obrażeń.',
+  tr_deal_shielded: 'Członkowie drużyny z aktywną tarczą zadają o {p} więcej obrażeń.',
   tr_deal_spell: 'Zaklęcia zadają o {p} więcej obrażeń {cond}.',
   tr_deal_ranged: 'Ataki dystansowe zadają o {p} więcej obrażeń {cond}.',
   tr_deal_area: 'Ataki obszarowe zadają o {p} więcej obrażeń przy trafieniu co najmniej {count} wrogów.',

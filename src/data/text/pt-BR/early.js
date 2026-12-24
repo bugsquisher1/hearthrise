@@ -171,7 +171,7 @@ export const EARLY = {
   gs_close_talents: 'Feche Talentos para continuar.',
   gs_close_tally: 'Feche a janela Contagem para continuar.',
   gs_talents: 'Abra Talentos. O número no botão mostra os Pontos de Talento disponíveis.',
-  gs_tree: 'Cada Nível do Nível {level} ao Nível {to} concede um Ponto de Talento. Gaste pontos para liberar talentos e fortalecer habilidades.',
+  gs_tree: 'Do Nível {level} ao Nível {to}, cada novo Nível concede um Ponto de Talento. Gaste pontos para liberar talentos e fortalecer habilidades.',
   gs_on: 'Avançar',
   gs_auto: 'Ative a Distribuição Automática de Pontos e escolha um Caminho. Ela gasta seus pontos nesse Caminho, agora e a cada novo Nível. Redefinir é grátis até o Nível {level}.',
   gs_tasks: 'Abra Tarefas e pressione Quadro de Tarefas.',

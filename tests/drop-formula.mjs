@@ -604,7 +604,7 @@ const MUTANTS = [
     /* by its slot, not its ground: Early Start goes home the day Hobb's Fell opens */
     ['src/data/traits.js', "name: 'Early Start', slot: 'necklace'", "name: 'Early Start', slot: 'ring'"],
     /* the closed grounds' necklaces too, so the mutant still bites once they open */
-    ['src/data/traits.js', "key: 'mass_heal', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'mass_heal', size: 'synergy', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
     ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },

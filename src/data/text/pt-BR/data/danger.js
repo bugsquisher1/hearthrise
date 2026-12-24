@@ -145,7 +145,7 @@ export const DANGER = {
   'Crowded Ford': 'Vau Lotado',
   'Pike Wall': 'Muralha de Piques',
   'Thaw': 'Degelo',
-  'Clean Break': 'Quebra Limpa',
+  'Clean Break': 'Corte Limpo',
   'Thin Ice': 'Gelo Fino',
   '+{pct}% damage vs targets with 2+ Bleed stacks': '+{pct}% de dano contra alvos com 2+ acúmulos de Sangramento',
   '+{pct}% damage vs targets with Armor Break': '+{pct}% de dano contra alvos com Armadura Quebrada',

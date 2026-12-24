@@ -1427,7 +1427,7 @@
   "hr_cache_traits": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): the rank I Traits a cache may offer as a piece, by ground and slot. Empty, no cache ever offers a Trait piece; rebuilt from repo, never restored.",
-   "replay": 78
+   "replay": 86
   },
   "hr_carry_parts": {
    "class": "seeded",
@@ -1453,6 +1453,10 @@
    "class": "seeded",
    "replay": 1,
    "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/gear-steps.js and src/data/carry-ranks.js): carry-over's tier rule, its price a rank raised and its day fuse an account. Empty, every carry and read is refused (no rule). Rebuilt from repo, never restored."
+  },
+  "hr_carry_tops": {
+   "class": "seeded",
+   "replay": 3
   },
   "hr_castle_buildings": {
    "class": "seeded",
@@ -2284,7 +2288,7 @@
   },
   "hr_piece_traits": {
    "class": "seeded",
-   "replay": 84,
+   "replay": 92,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): every Trait's slot, key, home ground and scope. Empty, every found piece is refused (piece_traits). Rebuilt from repo, never restored."
   },
   "hr_piece_value_hours": {

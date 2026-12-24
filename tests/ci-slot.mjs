@@ -22,7 +22,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,8 +70,9 @@ async function judge(script) {
   await step('cat tests/.pglite-cache/k > "$SEEN/cache"');
   if (said('cache') !== 'kept') fails.push('SLOT-6 the next step did not find what one stored in the cache');
 
-  await step('echo mine > "${TMPDIR:-/tmp}/hr-ci-slot-probe"');
-  await step('[ ! -e "${TMPDIR:-/tmp}/hr-ci-slot-probe" ] && touch "$SEEN/own-temp"; rm -f /tmp/hr-ci-slot-probe');
+  const probe = '"${TMPDIR:-/tmp}/' + basename(dir) + '-probe"';   // a name of this run's own: the mutants run at the same time
+  await step('echo mine > ' + probe);
+  await step('[ ! -e ' + probe + ' ] && touch "$SEEN/own-temp"; rm -f ' + probe);
   if (said('own-temp') === null) fails.push('SLOT-7 a step read what another kept in the temp folder');
 
   /* a machine that refuses the overlay: a `mount` first on the path that says no to it */

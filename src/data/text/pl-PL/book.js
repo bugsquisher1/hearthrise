@@ -331,6 +331,8 @@ export const BOOK = Object.freeze({
   tip_target: 'Które stworzenie bohater atakuje najpierw, na przykład najbliższe albo najsilniejsze.',
   tip_temper: 'Dodaje rangi do miejsca na sprzęt, a każda podnosi Poziom przedmiotu o 2. Rangi zostają na miejscu, ale przedmiot wyższego stopnia je wyłącza, dopóki nie przywrócisz ich za opłatą.',
   tip_level: 'Ogólna siła bohatera. Rośnie od zabijania stworzeń. Nie ma maksimum.',
+  tip_roads: '1 punkt za każdy Poziom od {level} do {steady}, później rzadziej. Do wydania na 3 Drogach każdego rodzaju broni lub w Palenisku.',
+  tip_vows: 'Ostatni Talent Drogi: duża premia ze stałą wadą. Odblokowuje się na Poziomie {level}.',
   tip_defense: 'Zmniejsza szansę na otrzymanie trafienia. Rozwija się dzięki ciosom przyjętym w pancerzu.',
   tip_party: 'Do {size} bohaterów polujących razem.',
   tip_hunting_block: '{hours} h polowania więcej, za złoto. Do kupienia do {perDay} razy dziennie, za każdym razem drożej.',

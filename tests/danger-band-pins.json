@@ -370,7 +370,7 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-held.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-deep.json"
    ],
-   "hand": "the designer 2026-12-22 (owner: the Sewer first, for the Rat King): Levels 5 to 9, refLevel 12 -> 7. refStep 51 keeps the four's Level XP and gold an hour near where they were at 7 to 9; no entrySteps of its own since 2026-12-23: at 10 the eight pace careers took 2.30x as long on Level 6 as on Level 5, without them 2.17x (level-curve C6 allows 2.2x), and reach Level 10 at 2.04 h against 2.02 h; the Rat King's fight 98 to 102 s, was 95 to 100. The top stays the mixed four's 135 (the depth four tops out at 90), so no four is capped under its own hold. fadeSteps 55 -> 10 (2026-12-23): 55 was cut for a band that topped at 19; from a top of 9 a twelve-hour night started at Level 7 paid 0.61 of v0.3.38's Level XP and 0.44 of its gold, at 10 0.92 and 0.91, and the Thicket still pays 1.08 of the Sewer's night (tests/ground-advice.mjs GA-NIGHT)",
+   "hand": "the designer 2026-12-22 (owner: the Sewer first, for the Rat King): Levels 5 to 9, refLevel 12 -> 7. refStep 51 keeps the four's Level XP and gold an hour near where they were at 7 to 9; no entrySteps of its own since 2026-12-23: at 10 the eight pace careers took 2.30x as long on Level 6 as on Level 5, without them 2.17x (level-curve C6 allows 2.2x), and reach Level 10 at 2.04 h against 2.02 h; the Rat King's fight 98 to 102 s, was 95 to 100. The top stays the mixed four's 135 (the depth four tops out at 90), so no four is capped under its own hold. fadeSteps 55 -> 10 (2026-12-23): 55 was cut for a band that topped at 19; from a top of 9 a twelve-hour night started at Level 7 paid 0.61 of v0.3.38's Level XP and 0.44 of its gold, at 10 0.92 and 0.91, and the Thicket still pays 1.08 of the Sewer's night (tests/ground-advice.mjs GA-NIGHT). fadeSteps 10 -> 6 (2026-12-23): on the gold by Depth engine a twelve-hour hunt from Level 7 paid 0.86 to 0.94 of v0.3.38's Level XP at 10, 0.94 to 1.04 at 6 (starter and best-geared fours, with and without a Mage); no deaths; nothing moves at Levels 5 to 9",
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured",
    "coinByDepth": "coin-by-depth 2026-12-23: coinPm 7540 -> 5900, by hand, at the new Levels, on the engine whose ranged heroes keep out of the ring (12-targets section 42: the four now holds the Sewer's top step). A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured.",
    "batsKeepTarget": "2026-12-23 (owner, \"just the bats\"): Culvert Bats keep the hero they are on (e969b01e18). Measured there: the Sewer's Level XP -5% to +2%, no deaths, so the band stands and only its print moves"
@@ -628,10 +628,10 @@
   "charwood": {
    "refStep": 90,
    "floorStep": 50,
-   "topStep": 145,
+   "topStep": 150,
    "refKillsHead": 125,
    "refHeld": 75,
-   "coinPm": 2800,
+   "coinPm": 3030,
    "print": "343ac84687e56909",
    "verdict": "OPEN",
    "levels": {
@@ -647,13 +647,13 @@
     "tools/balance-program/redesign/grounds/charwood-held.json",
     "tools/balance-program/redesign/grounds/charwood-deep.json"
    ],
-   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 2330 kept by hand, not the measured 1300: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 2330 -> 2800, the mixed four's first 2 h from the floor pay the wage (6 seeds).",
+   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 2330 kept by hand, not the measured 1300: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 2330 -> 2800, the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24 (the review: the four with a shield earned 0.87 of the wage): coinPm 2800 -> 3030, the most the first hours allow; topStep 145 -> 150, where the mixed four in its best kit holds (148; a top never caps a four under its own hold, as the Sewer's).",
    "firstHours": {
     "level": 142,
     "hours": 2,
     "seeds": 6,
-    "coinPm": 2800,
-    "wagePm": 979
+    "coinPm": 3030,
+    "wagePm": 1035
    }
   },
   "the_icehouse": {

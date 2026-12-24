@@ -5,7 +5,7 @@
 -- STATUS: supabase/migration-notes/1956-crossbow-bolts-only.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1950-1955 (the bolts' own rows; §0 refuses without them).
 -- EDGE-ORDER: before. The engine that enforces the rule deploys AFTER this file: the engine it replaces already fires bolts from a
---   crossbow, so a hero moved onto bolts here never stops shooting. Applied first, the rule would leave every crossbow empty.
+--   crossbow (Iron Bolts; the others came with 1950). Between 1931 (the new world shape) and that deploy no hunt is played at all.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- WHAT
@@ -17,9 +17,10 @@
 --                                  mid-hunt, so the swap would leave the hero with nothing to fire.
 -- THE HEROES (§3), once:
 --   a hero who fights with a crossbow and wears arrows wears the same rung's bolts instead, and the arrows of that kind in its bag become as
---     many bolts (every paid arrow in the bag when it carries no bow). Storage is not touched: it may feed another hero's bow.
---   in a hunt the bolts go on at the seed horizon, as every mid-hunt change does (1175-hunt-equip.sql), and what it needs in its hunt bag lands with
---     them (1129-carry-horizon.sql): as many bolts as that bag has arrows left, the worn one among them, ONCE A HERO; those arrows come home with
+--     many bolts (every paid arrow in the bag when it has no bow but the Practice Bow every hero is given: none in its bag, its hand or in Storage, no Rare one free on the account). Storage is not touched: it may feed another hero's bow.
+--   in a hunt the bolts go on at once, from its last save on, and what it needs in its hunt bag with them: the engine that follows plays all the time
+--     the hunt still owes, and would play it with nothing to fire. (A player's own change waits for the seed horizon so that no death already
+--     shown can be dodged; nobody presses this one.) As many bolts as that bag has arrows left, the worn one among them, ONCE A HERO; those arrows come home with
 --     the hunt. One already paid so, on Bronze Arrows, or down to its last arrow gets 2 free Bronze Bolts (one worn, one in the bag keeps it loaded).
 --     A FULL HUNT BAG gives up a used-up line first (the arrows' own before another). With all ten in use the arrows themselves become the bolts, a
 --     last arrow or the free rung goes home for a Bronze Bolt, and with no arrow line at all the store goes on selling the worn kind.
@@ -28,8 +29,8 @@
 --   Bars are not touched: a slot that names an arrow is skipped by a crossbow and marked on the bar.
 --
 -- LOCKS: hr_hunt_lock a hero (the lock its settle, hr_apply and every hunt verb take), in (user, slot) order.
--- APPLY TWICE: apply; wait over 2 minutes; deploy the engine; apply once more. A hunting hero's bolts land 34 to 94 s after the swap (the seed
---   horizon), so an apply right before the deploy would leave it nothing to fire until they do. The second apply catches who changed gear between.
+-- APPLY TWICE: right after 1955; deploy the engine at once; apply once more when no hunt is behind any longer (about 10 minutes later) and before
+--   1980. The second apply catches who changed gear between, or came home from a hunt with arrows still on.
 -- IDEMPOTENT: a second apply finds only heroes who put arrows back on a crossbow. In town theirs change one for one; in a hunt they are never paid twice.
 -- JOURNAL: player_ledger kind 'admin', intent 'crossbow_bolts', one row an item moved.
 -- EXPLOIT SURFACE DELTA: none. No client grant, no verb, no price. The one value created is a hunting hero's bolts, once a hero, never more than its hunt bag
@@ -414,7 +415,14 @@ begin
     return null; end if;
   select e.item_id into v_arrow from public.player_equipment e
    where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'ammo' and e.item_id like '%\_arrows';
-  v_bow := exists (select 1 from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and public.hr_shot_arm(v.item_id) = 'bow');
+  v_bow := exists (select 1 from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and public.hr_shot_arm(v.item_id) = 'bow'
+                      and v.item_id <> 'practice_bow')   -- every hero is given one, and its free arrows are never touched below
+    -- a Rare or Signature bow is no bag row (trait_pieces, the account's own), and a hero may still wear its bow while a crossbow is on the way
+    or exists (select 1 from public.trait_pieces t where t.user_id = p_user and t.worn_slot is null and public.hr_shot_arm(t.base) = 'bow')
+    -- a plain bow put away in Storage still fires them (the second read, 2026-12-24): this keeps arrows, and a wrong change could not be undone
+    or exists (select 1 from public.account_bank b where b.user_id = p_user and b.qty > 0 and public.hr_shot_arm(b.item_id) = 'bow' and b.item_id <> 'practice_bow')
+    or exists (select 1 from public.player_equipment e where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'weapon'
+                and public.hr_shot_arm(e.item_id) = 'bow' and e.item_id <> 'practice_bow');
   -- arrows of that kind still on their way into the hunt bag go back to the bag first, and change with it: they would land as an eleventh line
   with d as (delete from public.hunt_bag_pending p where p.session_id = v_s.id and p.item_id = v_arrow returning p.qty),
        n as (select sum(d.qty)::bigint as qty from d having sum(d.qty) > 0),
@@ -447,7 +455,7 @@ begin
               jsonb_build_object('side', 'worn', 'ops', jsonb_build_array(jsonb_build_object('slot', 'ammo', 'item', v_bolt, 'was', v_arrow))));
     v_did := 'worn';
   elsif not exists (select 1 from public.hunt_equip_pending p where p.session_id = v_s.id and p.equip_slot = 'ammo') then
-    -- IN A HUNT: on at the seed horizon, with bolts beside it in the hunt bag (the free rung too: one there keeps it loaded, abilities.js payBasic)
+    -- IN A HUNT: on at once, from the hunt's last save, with bolts beside it in the hunt bag (the free rung too: one there keeps it loaded, abilities.js payBasic)
     select b.qty_left into v_left from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_arrow;
     select b.qty_left into v_have from public.hunt_bag b where b.session_id = v_s.id and b.item_id = v_bolt;
     v_left := coalesce(v_left, 0); v_have := coalesce(v_have, 0);
@@ -491,8 +499,11 @@ begin
       -- ten lines in use and no arrow among them: the store alone feeds this shot, and sells the worn bolt's kind as it sold the arrow's
       v_how := 'store'; v_made := 1; v_land := 0;
     end if;
-    v_at := public.hr_hunt_lever_at(p_user, p_slot);
-    v_at := date_trunc('milliseconds', v_at) + case when v_at > date_trunc('milliseconds', v_at) then interval '1 millisecond' else interval '0' end;
+    -- FROM THE START OF WHAT THE HUNT STILL OWES: the engine that comes with this file plays everything since the last save, and an arrow on a crossbow
+    -- fires nothing there. A hero still wearing a bow keeps it, and its arrows, until the crossbow on its way goes on.
+    v_at := date_trunc('milliseconds', v_s.settled_to);
+    if public.hr_shot_arm((select e.item_id from public.player_equipment e where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'weapon')) is distinct from 'crossbow' then
+      v_at := greatest(v_at, (select p.lands_at from public.hunt_equip_pending p where p.session_id = v_s.id and p.equip_slot = 'weapon')); end if;
     insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, item_id, lands_at, intent_id)
       values (v_s.id, p_user, p_slot, 'ammo', v_bolt, v_at, gen_random_uuid());
     if v_land > 0 then
@@ -503,6 +514,8 @@ begin
       values (p_user, p_slot, 'admin', 'crossbow_bolts', v_bolt, v_made,
               jsonb_build_object('to', 'hunt', 'how', v_how, 'was', v_arrow, 'session', v_s.id, 'lands_at', v_at));
     update public.hunt_sessions set carry_at = least(coalesce(carry_at, v_at), v_at), version = version + 1 where id = v_s.id;
+    -- the landing (1490, hr_hunt_carry_land) runs when settled_to is written, moved or not: what is due goes on now, before the next window is read
+    update public.hunt_sessions set settled_to = settled_to where id = v_s.id;
     v_did := 'hunt';
   end if;
   update public.player_state set version = version + 1, updated_at = now() where user_id = p_user and slot = p_slot;

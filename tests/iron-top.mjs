@@ -1349,7 +1349,7 @@ const MUTANTS = [
   ['IT-22 every page draws the party one step out', 'src/world/core/camera.js', 'export const AUTO_WIDE_TILES = 7.5;', 'export const AUTO_WIDE_TILES = 9;'],
   ['IT-22 + does nothing on a short page', 'src/world/world-boot.js', 'zoom.zoomOf(sc.kind), zoom.own());\n    zoom.show', 'zoom.zoomOf(sc.kind));\n    zoom.show'],
   ['IT-22 the control steps from x2 on a short page', 'src/world/town-zoom.js', "(over === 'hunt' && o.wide && o.wide())", 'null'],
-  ['IT-22 a tip waiting unseen pushes the World down', 'src/shell/shell.js', ':not(.is-coach-tight, .is-coach-waiting)', ':not(.is-coach-tight)'],
+  ['IT-22 a tip waiting unseen pushes the World down', 'src/shell/shell.js', 'const card = bar && phoneMq.matches ? shown(', 'const card = bar ? shown('],
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],

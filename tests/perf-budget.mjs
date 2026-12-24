@@ -236,8 +236,8 @@ const MUTANTS = [
   ['ONE ask from a hidden tab, 5 s past the grace (a timer armed on the way out): the budget is 0, so a lone ask is red', 'src/session/page-away.js',
     '    cs._dropChannel();\n    return null;', '    cs._dropChannel();\n    if (cs._viewed) setTimeout(() => cs.hello(), 5000);\n    return null;', /^hidden: the page asked the server 1 time/, 'scenario', 2, 40000],
   ['each bar watches the timeline with its ctx (old-laptop player 10-31: ~1,080 nodes and 35 listeners a hop, never freed)', 'src/shell/widgets/action-bar.js',
-    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const at = new Map();\n  const tl = cs && cs.timeline;\n  const clock = ctx.now;   // the clock alone, never the ctx\n',
-    '  if (ctx.__casts) return ctx.__casts;\n  const at = new Map();\n  ctx.__casts = { at };\n  const tl = cs && cs.timeline;\n  const clock = () => ctx.now();\n', /^leak/, 'leak'],
+    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const out = { at: new Map(), struck: new Map() };\n  const tl = cs && cs.timeline;\n  const clock = ctx.now;   // the clock alone, never the ctx\n',
+    '  if (ctx.__casts) return ctx.__casts;\n  const out = { at: new Map(), struck: new Map() };\n  ctx.__casts = out;\n  const tl = cs && cs.timeline;\n  const clock = () => ctx.now();\n', /^leak/, 'leak'],
   ['a window\'s loader keeps the last screen that asked for it, its file long here (12-23: ~1,050 nodes and 42 listeners held after a hero switch)', 'src/shell/body-loader.js',
     '      if (door.body || (failed', '      if (then) told = then;\n      if (door.body || (failed', /^leak/, 'leak'],
 ];

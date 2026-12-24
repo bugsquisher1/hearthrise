@@ -66,7 +66,7 @@ async function load(base) {
   return {
     T: await u('src/hunt-view/timeline.js'),
     P: await u('src/hunt-view/pulls.js'),
-    RM: await u('src/world/core/reap-marks.js'),
+    RM: await u('src/render/reap-marks.js'),
     FX: await u('src/hunt-view/scene-fx.js'),
     C: await u('src/session/character-session.js'),
     H: await u('src/session/hunt-sections.js'),
@@ -622,7 +622,7 @@ const MUTANTS = [
   ['a client clock that stood is eased in like skew (TL-7)', 'src/hunt-view/timeline.js', '    if (offset !== null && m <= offset - CLOCK_STOOD_MS) offset = null;', ''],
   ['the clock offset jumps to each batch', 'src/hunt-view/timeline.js', 'offset = offset === null ? m : offset + (m - offset) * cfg.skew;', 'offset = m;'],
   ['a new envelope clears the timeline', 'src/session/character-session.js', '  _play(body, asked) {\n', '  _play(body, asked) {\n    this.timeline = createTimeline();\n'],
-  ['a gap invents motion', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / roll);', 'const f = (t - cur.atMs) / roll;'],
+  ['a gap invents motion', 'src/hunt-view/timeline.js', 'const k = Math.min(1, (t - cur.atMs) / roll), f', 'const k = (t - cur.atMs) / roll, f'],
   ['a pose teleports', 'src/hunt-view/timeline.js', 'const at = last ? Math.max(pose.at_ms, last.atMs + cfg.tileMs) : pose.at_ms;', 'if (a) a.length = 0;\n      const at = pose.at_ms;'],
   ['the timeline lands in the record', 'src/session/envelope.js', '!TIMELINE_KEYS.includes(k) && ', ''],
   ['the analyzer is merged, not replaced', 'src/session/hunt-sections.js', "  const a = section(cs, 'hunt_analyzer');\n", "  const a = section(cs, 'hunt_analyzer') || globalThis.__lastA;\n  globalThis.__lastA = a;\n"],

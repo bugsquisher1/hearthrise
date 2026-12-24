@@ -209,7 +209,7 @@ export const IMPACT_CHIPS = row({
    long and once a monster; an area attack sets none (owner 2026-12-18). Its own, never a party member's. */
 export const TARGET_FX = row({ fx: 'fx_target_lock', lift: FEET, lifeMs: 1600 });
 
-/* The Chain Scythe (src/world/core/reap-marks.js), beside each hit's own cut: the abilities that throw the chain, and those that swing the blade round the hero. */
+/* The Chain Scythe (src/render/reap-marks.js), beside each hit's own cut: the abilities that throw the chain, and those that swing the blade round the hero. */
 export const HOOKS = new Set(['reap', 'far_hook']);
 export const SWEEPS = new Set(['full_circle', 'harvest_ring']);
 

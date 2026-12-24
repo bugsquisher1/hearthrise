@@ -5,7 +5,7 @@
 //
 // Sources: art/world-src/gen-2026-12-24/<look>/clips/<clip>/<facing>/<n>.png (its ledger.json has every paid call, words.json and clips.json the prompts).
 // LAYS names, for a clip and a facing, the raw frames in order: 3 is that clip's own frame 3, 'draw/3' another folder's, '@se/attack/5' another facing's.
-// `reap` is the swing's wind-up and then the haul on a bare pole (the game draws the flying blade and its chain, src/world/core/reap-marks.js).
+// `reap` is the swing's wind-up and then the haul on a bare pole (the game draws the flying blade and its chain, src/render/reap-marks.js).
 // `circle` is the swing's blow pose turned through all eight facings, clockwise. A facing in MIRROR is its twin flipped.
 // Every frame of a facing moves by one whole-pixel step, so its still's feet stand on the class anchor row. Exit 0 · 2 harness error.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';

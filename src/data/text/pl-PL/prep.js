@@ -35,7 +35,7 @@ export const PREP = {
   needs_crossbow: 'Ten zestaw wymaga kuszy. Założysz go tylko w mieście.',
   needs_destruction: 'Ten zestaw wymaga różdżki. Założysz go tylko w mieście.',
   needs_grimoire: 'Ten zestaw wymaga grymuaru. Założysz go tylko w mieście.',
-  needs_scythe: 'Ten zestaw wymaga kosy. Założysz ją tylko w mieście.',
+  needs_scythe: 'Ten zestaw wymaga kosy. Założysz go tylko w mieście.',
   needs_javelin: 'Ten zestaw wymaga oszczepu. Założysz go tylko w mieście.',
   needs_restoration: 'Ten zestaw wymaga kostura. Założysz go tylko w mieście.',
   needs_weapon: 'Ten zestaw wymaga innej broni. Założysz go tylko w mieście.',

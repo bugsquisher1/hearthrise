@@ -103,5 +103,5 @@ export const SIGNATURES = {
   'Grave Lantern': 'Lanterna de Cova',
   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Quando um bando ataca seu grupo: um escudo de #% da sua vida máxima por monstro do bando, até #%',
   'Quarry Chain': 'Corrente da Pedreira',
-  'When hit while # or more monsters attack you: take #% less damage for #s (once every #s). Casting Reap also does this': 'Ao ser atingido enquanto # ou mais monstros atacam o herói: recebe #% menos dano por #s (uma vez a cada #s). Usar Ceifar também faz isso',
+  'When hit while # or more monsters attack you: take #% less damage for #s (once every #s). Casting Reap also does this': 'Ao ser atingido enquanto # ou mais monstros atacam o herói: recebe #% menos dano por # s (uma vez a cada # s). Usar Ceifar também faz isso',
 };

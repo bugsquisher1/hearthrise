@@ -1,4 +1,4 @@
-// src/world/core/reap-marks.js - THE CHAIN SCYTHE'S PULL AND SWEEP AS HARD PIXELS (2026-12-24).
+// src/render/reap-marks.js - THE CHAIN SCYTHE'S PULL AND SWEEP AS HARD PIXELS (2026-12-24).
 //
 // PURE. Two effects no sprite can hold, since one is as long as the pull and the other turns with its age:
 //   chain   from the hero's hand to the monster on the hook, link by link, with the blade's crescent at the monster's end. It shortens as the

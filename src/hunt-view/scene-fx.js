@@ -4,7 +4,7 @@
 import { spin } from './combat-juice.js';
 import { fallPose } from './loot-fall.js';
 import { HIT_FX, HOOKS, LOOT_FX, SWEEPS } from '../data/hunt-vfx.js';
-import { REAP_LOOK, chainPixels, sweepPixels } from '../world/core/reap-marks.js';
+import { REAP_LOOK, chainPixels, sweepPixels } from '../render/reap-marks.js';
 
 /* The bright ones: a find, a crit, a boss's blow. With Flashing Effects off (`soft`) each fades in over the first half of its play. */
 const BRIGHT = new Set([LOOT_FX.fx, HIT_FX.crit, HIT_FX.boss]);
@@ -49,7 +49,7 @@ export function effectsAt(fx, now, o) {
     if (alpha <= 0) continue;
     if (e.drop) { out.push({ drop: e.drop, rare: e.rare, beam: e.beam ? age : 0, x: e.x, y: e.y, ...fallPose(age, e.lies) }); continue; }   // an item falling from a body (loot-fall.js)
     if (e.chip) { const p = age < e.show && placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
-    if (e.chain !== undefined || e.sweep) {   // the Chain Scythe (src/world/core/reap-marks.js): a chain between two units, or a sweep round one
+    if (e.chain !== undefined || e.sweep) {   // the Chain Scythe (src/render/reap-marks.js): a chain between two units, or a sweep round one
       const p = placeOfFx(e, o.drawn, o.tl, now), h = e.sweep ? p : placeOfFx({ follow: e.chain }, o.drawn, o.tl, now);
       if (p && h) out.push({ x: p.x, y: p.y, age, lift: e.lift, alpha, pixels: (mid) => (e.sweep ? sweepPixels(...mid(p.x, p.y), age, alpha) : chainPixels(...mid(h.x, h.y), ...mid(p.x, p.y), age, alpha)) });
       continue;

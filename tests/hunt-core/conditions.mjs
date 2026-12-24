@@ -245,7 +245,8 @@ function starterWorn(M) {
 /* The hunt's bag as Enter packs it (hunt-list.js packFor): every hunt supply in the kit. */
 const kitBag = (M) => Object.fromEntries(Object.entries(M.kit.START_INVENTORY).filter(([id]) => M.SUP.SUPPLIES[id]).map(([id, n]) => [id, { loaded: n }]));
 /* Why a default slot may never cast alone at the Thicket's floor. Add an ability here only with its reason. */
-const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank', circle_of_renewal: 'it needs two hurt heroes, and this hero is alone' });
+const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank', circle_of_renewal: 'it needs two hurt heroes, and this hero is alone',
+  reap: 'every monster at the Thicket runs up to the hero, so none stands off to be pulled (starter-bar-fires proves it at the Sewer, among archers)' });
 /* Skill-unlock moves RULED OFF every default bar, each with its ruling. The new-spell prompt offers them at their unlock (src/shell/spell-news.js).
    Add an ability here only with its ruling: area-moves-default holds every other such move ON its default bar, and every one listed here OFF. */
 const OFF_THE_DEFAULT_BAR = Object.freeze({
@@ -1124,7 +1125,13 @@ const cases = {
       const idle = abilities.filter((a) => !earned.casts[a.id] && !WAITS_FOR_OTHERS[a.id] && !M.AD.ABILITIES[a.id].unlock).map((a) => a.id);
       if (idle.length) return name + ': in 30 minutes at the Thicket\'s floor ' + idle.join(', ') + ' never cast (' + JSON.stringify(earned.casts) + ')';
     }
-    return null;
+    /* REAP WHERE ARCHERS STAND OFF: a new scythe hero's untouched bar in a party of four at the Sewer */
+    let pulls = 0;
+    const four = ['tank', 'melee_dps', 'healer', 'mage'], scythe = starterWorn(M).find((w) => w.weapon === 'practice_scythe');
+    if (!scythe) return 'CONTROL: no starter set holds the practice scythe';
+    M.play.run('millrace_sewer', 14, four, { spanMs: 10 * 60000, windowMs: 60000, secret: '42', bar: () => [], onWindow: (w) => { for (const e of w.events || []) if (e.type === 'cast' && e.ability === 'reap') pulls++; },
+      equipment: (role, i, L) => (role === 'melee_dps' ? Object.assign({}, scythe) : M.play.kitFor(L, role)) });
+    return pulls > 0 ? null : 'practice_scythe: in 10 minutes among the Sewer\'s archers, in a party of four, reap never cast';
   },
   /* BOTH PATHS (CLAUDE.md §4): a new caster's bar, watched (the 10 s settle the open client asks for) and with the browser closed (the world tick's long window):
      one settle, one result: the same casts at the same moments, the same store bill, gold, XP and bag. A guard on the rows, so a bar that buys has its proof.

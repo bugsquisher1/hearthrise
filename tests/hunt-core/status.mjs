@@ -161,7 +161,7 @@ const mutants = [
   { name: '[tank runes] a slowing tier list is never checked', case: 'statuses-valid',
     edits: [['src/data/statuses.js', "    const p = tierListProblem(row.tierPermille);\n", "    const p = null;\n"]] },
   { name: '[tank runes] a marking status takes a tier list', case: 'statuses-valid',
-    edits: [['src/data/statuses.js', "  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined) out.push(", "  if (false) out.push("]] },
+    edits: [['src/data/statuses.js', "  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined && !row.thorns) out.push(", "  if (false) out.push("]] },
   { name: 'the ruling drifts to 6 stacks', case: 'bleed-max-5',
     edits: [['src/data/statuses.js', 'durationMs: 6000, maxStacks: 5,', 'durationMs: 6000, maxStacks: 6,']] },
   { name: 'bleed deals ember', case: 'bleed-is-physical',

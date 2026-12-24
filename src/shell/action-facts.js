@@ -231,7 +231,7 @@ function statusLine(st, tier) {
   if (!st.durationMs) return t('bar.effect_status', { status });
   if (st.tick && !st.heals) return t(st.pierces ? 'bar.effect_status_for_pierces' : 'bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
   if (st.burstPm) return t('bar.effect_status_for_burst', { secs: secs(st.durationMs), n: BURST_TILES, pct: st.burstPm / 10 });
-  const does = st.bares ? ['_bares', 0] : st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : null;
+  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : st.bares ? ['_bares', 0] : null;
   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 

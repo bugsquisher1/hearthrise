@@ -7,8 +7,8 @@
 -- WHAT (owner approved 2026-12-23): the rows the Talent verbs check every build against, so the server never trusts a client's Road, Talent
 -- or point count.
 --   hr_talent_config       1 row: live true (THE SWITCH: false projects nothing and every verb refuses talents_closed)
---   hr_talent_roads        27 Roads, three a weapon type
---   hr_talent_disciplines  13 role keys
+--   hr_talent_roads        30 Roads, three a weapon type
+--   hr_talent_disciplines  14 role keys
 -- ORDER: the sequence in its name; before the file that reads it. The old map's tables stay until that file drops them, so nothing is broken in
 -- between. Idempotent: tables made if missing and their rows rewritten whole, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. Catalogue tables, RLS on, no policy, no grant to any client role.
@@ -95,7 +95,10 @@ insert into public.hr_talent_roads (id, weapon, ord, c1, c2, picks, hearth, firs
   ('withering', 'restoration', 24, array['heavy_limbs', 'thin_blood']::text[], array['creeping_rot', 'dull_claws']::text[], array[0, 0], array['mana', 'healing', 'crit']::text[], false),
   ('wildfire', 'destruction', 25, array['spreading_flame', 'white_heat']::text[], array['burn_out', 'flashpoint']::text[], array[0, 0], array['crit', 'mana', 'health']::text[], true),
   ('deep_frost', 'destruction', 26, array['numb_hands', 'brittle_frost']::text[], array['black_ice', 'long_winter']::text[], array[0, 1], array['mana', 'crit', 'health']::text[], false),
-  ('still_water', 'destruction', 27, array['thick_barrier', 'glass_calm']::text[], array['clear_mind', 'even_flow']::text[], array[0, 1], array['mana', 'health', 'crit']::text[], false);
+  ('still_water', 'destruction', 27, array['thick_barrier', 'glass_calm']::text[], array['clear_mind', 'even_flow']::text[], array[0, 1], array['mana', 'health', 'crit']::text[], false),
+  ('spreading_ink', 'grimoire', 28, array['heavy_ink', 'loose_leaves']::text[], array['margin_notes', 'quick_reader']::text[], array[0, 0], array['crit', 'mana', 'health']::text[], true),
+  ('broken_seals', 'grimoire', 29, array['plain_reading', 'long_curse']::text[], array['final_chapter', 'opening_line']::text[], array[0, 0], array['crit', 'health', 'mana']::text[], false),
+  ('red_ledger', 'grimoire', 30, array['interest_owed', 'fine_quill']::text[], array['shared_page', 'hard_cover']::text[], array[0, 1], array['health', 'mana', 'healing']::text[], false);
 insert into public.hr_talent_disciplines (role_key, discipline) values
   ('shield', 'shield'),
   ('sword', 'sword'),
@@ -109,13 +112,14 @@ insert into public.hr_talent_disciplines (role_key, discipline) values
   ('ranged', 'ranged'),
   ('javelin', 'javelin'),
   ('staff', 'restoration'),
-  ('wand', 'destruction');
+  ('wand', 'destruction'),
+  ('grimoire', 'grimoire');
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED ───────────────────────────────────
 do $chk$
 begin
-  if (select count(*) from public.hr_talent_roads) <> 27 or (select count(*) from public.hr_talent_config) <> 1
-     or (select count(*) from public.hr_talent_disciplines) <> 13 then
+  if (select count(*) from public.hr_talent_roads) <> 30 or (select count(*) from public.hr_talent_config) <> 1
+     or (select count(*) from public.hr_talent_disciplines) <> 14 then
     raise exception 'VERIFY(a): the catalogue''s counts are not the generator''s'; end if;
   -- three Roads a weapon type, one of them offered first, and every weapon type a hero can hold has them
   if exists (select 1 from public.hr_talent_roads group by weapon having count(*) <> 3 or count(*) filter (where first_offer) <> 1)

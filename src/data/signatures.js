@@ -226,8 +226,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'kill', of: 'fireball', do: 'burst', pm: 300, r: 1 }] }),
   catacomb_shroud: sig({ id: 'catacomb_shroud', n: 15, name: 'Catacomb Shroud', slot: 'body', move: 'hoarfrost',
     home: { kind: 'monster', id: 'shrouded_pauper' }, best: { seat: 'mage', ground: 'krells_hold' },
-    tip: 'Hoarfrost or Ember Bed: monsters it hits are Silenced for 3s',
-    reacts: [{ on: 'hit', of: 'hoarfrost', do: 'status', status: 'silenced', ms: 3000 }] }),
+    tip: 'Hoarfrost, Ember Bed or Unwrite: monsters it hits are Silenced for 3s',
+    reacts: [{ on: 'hit', of: 'hoarfrost', do: 'status', status: 'silenced', ms: 3000 }, { on: 'hit', of: 'unwrite', do: 'status', status: 'silenced', ms: 3000 }] }),
   lamplighters_robe: sig({ id: 'lamplighters_robe', n: 16, name: 'Lamplighter\'s Robe', slot: 'body', move: 'arcane_barrier',
     home: { kind: 'chest', id: 'bronze' }, best: { seat: 'mage', ground: 'pyre_field' },
     tip: 'When your Arcane Barrier breaks: your next Fireball, Hailfall, Frost Lance or Ember Dart deals 30% more damage',
@@ -373,26 +373,27 @@ export const SIGNATURES = Object.freeze({
   /* the Tanyards: Mother Brannock's strop, the leather she hones the flesher's knives on (base dragonhide_belt) */
   fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
     home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
-    tip: 'Precision Shot, Barbed Arrow, Siege Bolt, Impale or Barbed Spear: hits again for 70% of its damage',
-    reacts: [{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }] }),
+    tip: 'Precision Shot, Barbed Arrow, Siege Bolt, Impale, Barbed Spear or Ink Lash: hits again for 70% of its damage',
+    reacts: [{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }, { on: 'hit', of: 'ink_lash', do: 'echo', pm: 700, ms: 500 }] }),
   /* the Lime Kilns: the Burnmaster's tally of the dead he burned for lime (base ember_necklace). Quicklime and water: a Fireball on a
      chilled monster cracks it */
   burnmasters_tally: sig({ id: 'burnmasters_tally', n: 50, name: 'Burnmaster\'s Tally', slot: 'necklace', move: 'fireball',
     home: { kind: 'monster', id: 'the_burnmaster' }, best: { seat: 'mage', ground: 'lime_kilns' },
-    tip: 'Fireball or Hailfall on a Chilled monster: hits again for 100% of its damage, and your party takes 10% less damage for 10s',
+    tip: 'Fireball or Hailfall on a Chilled monster: hits again for 100% of its damage, and your party takes 10% less damage for 10s. Last Page: your party takes 10% less damage for 10s',
     reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 },
-      { on: 'hit', of: 'fireball', has: 'chill', do: 'boon', to: 'party', status: 'guarded', ms: 10000 }] }),
+      { on: 'hit', of: 'fireball', has: 'chill', do: 'boon', to: 'party', status: 'guarded', ms: 10000 },
+      { on: 'hit', of: 'last_page', do: 'boon', to: 'party', status: 'guarded', ms: 10000 }] }),
   /* Sallow Moss: a wreath of bog cotton off Old Sallow, who grew out of the drowned (base duskweave_helmet) */
   sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
     home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },
-    tip: 'Green Sickness or Nettle Field: every hero of your party heals 3.5% of max health',
-    reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }] }),
+    tip: 'Green Sickness, Nettle Field or Turn the Page: every hero of your party heals 3.5% of max health',
+    reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }, { on: 'cast', of: 'turn_the_page', do: 'heal', to: 'party', pm: 35 }] }),
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
     /* (the tip says 7%, not Emboldened's 10%: a hunt holds a bonus like it to 20 power steps, amount.js heldMorePct) */
-    tip: 'Casting Flame Strike, Rime Strike, Kindled Edge or Rimed Edge increases your party\'s damage by 7% for 4s',
-    reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
+    tip: 'Casting Flame Strike, Rime Strike, Kindled Edge, Rimed Edge, Slow Rot or Kindling Page increases your party\'s damage by 7% for 4s',
+    reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }, { on: 'cast', of: 'slow_rot', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
   grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',
     home: { kind: 'monster', id: 'hangman_crale' }, best: { seat: 'tank', ground: 'gallowgate' },

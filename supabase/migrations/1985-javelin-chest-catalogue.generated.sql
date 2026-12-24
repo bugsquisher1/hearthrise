@@ -12,8 +12,8 @@
 --   open a UTC week and the held limit past which a new key of it does not drop); hr_chest_keys (12 rows: each in a family; the open
 --   table, a Tower landing's key is the highest Tower row at or under it); hr_chest_stokes (3: a stoke count's multiplier and its price
 --   in keys' worth of Cinders); hr_chest_luck (one row: the warmth step and cap, the own-family weight, the per-call clamp);
---   hr_chest_families (the 8 weapon families, the "types"); hr_chest_weapons (each key's
---   weapon a family: 32 rows; a key short of its 8 is refused chest_not_ready); hr_chest_weapon_families (330
+--   hr_chest_families (the 9 weapon families, the "types"); hr_chest_weapons (each key's
+--   weapon a family: 36 rows; a key short of its 9 is refused chest_not_ready); hr_chest_weapon_families (367
 --   weapon items and their family); hr_chest_outfits (12: the super-rare outfits, each outfit's bundle item and its chance on every
 --   key in permille, src/data/chests.js CHEST_OUTFITS; lane/c-sweeps-coat-drop, the Sweep's Coat). All rewritten whole: no player row
 --   points at any of them (the key, Cinders and bundle items are hr_items rows).
@@ -213,7 +213,8 @@ insert into public.hr_chest_families (family, ord) values
   ('wand', 5),
   ('hatchets', 6),
   ('crossbow', 7),
-  ('javelin', 8);
+  ('javelin', 8),
+  ('grimoire', 9);
 insert into public.hr_chest_weapons (key_id, family, item_id) values
   ('bronze', 'sword', 'palisade_sword'),
   ('bronze', 'warhammer', 'millwrights_mallet'),
@@ -223,6 +224,7 @@ insert into public.hr_chest_weapons (key_id, family, item_id) values
   ('bronze', 'hatchets', 'westwood_hatchets'),
   ('bronze', 'crossbow', 'orchard_keepers_crossbow'),
   ('bronze', 'javelin', 'eelwater_javelin'),
+  ('bronze', 'grimoire', 'ratcatchers_grimoire'),
   ('silver', 'sword', 'tollkeepers_sword'),
   ('silver', 'warhammer', 'quarry_maul'),
   ('silver', 'bow', 'ferrymans_bow'),
@@ -231,6 +233,7 @@ insert into public.hr_chest_weapons (key_id, family, item_id) values
   ('silver', 'hatchets', 'raftwright_hatchets'),
   ('silver', 'crossbow', 'drovers_crossbow'),
   ('silver', 'javelin', 'fordmark_javelin'),
+  ('silver', 'grimoire', 'well_wardens_grimoire'),
   ('gold', 'sword', 'bierguard_sword'),
   ('gold', 'warhammer', 'passing_bell_hammer'),
   ('gold', 'bow', 'vigil_bow'),
@@ -239,6 +242,7 @@ insert into public.hr_chest_weapons (key_id, family, item_id) values
   ('gold', 'hatchets', 'cordwood_hatchets'),
   ('gold', 'crossbow', 'lychgate_crossbow'),
   ('gold', 'javelin', 'last_bearer_javelin'),
+  ('gold', 'grimoire', 'death_roll_grimoire'),
   ('platinum', 'sword', 'coalbearers_sword'),
   ('platinum', 'warhammer', 'hearth_masons_maul'),
   ('platinum', 'bow', 'steeplejacks_bow'),
@@ -246,7 +250,8 @@ insert into public.hr_chest_weapons (key_id, family, item_id) values
   ('platinum', 'wand', 'kindling_wand'),
   ('platinum', 'hatchets', 'firstfell_hatchets'),
   ('platinum', 'crossbow', 'flue_watch_crossbow'),
-  ('platinum', 'javelin', 'plumb_line_javelin');
+  ('platinum', 'javelin', 'plumb_line_javelin'),
+  ('platinum', 'grimoire', 'sootbound_grimoire');
 delete from public.hr_chest_weapon_families;
 insert into public.hr_chest_weapon_families (item_id, family) values
   ('apprentice_staff', 'staff'),
@@ -301,6 +306,7 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('dawn_warhammer_fine', 'warhammer'),
   ('dawn_warhammer_heavy', 'warhammer'),
   ('dawn_warhammer_true', 'warhammer'),
+  ('death_roll_grimoire', 'grimoire'),
   ('demoncaller_staff', 'staff'),
   ('drovers_crossbow', 'crossbow'),
   ('duskwood_bow', 'bow'),
@@ -311,6 +317,10 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('duskwood_crossbow_fine', 'crossbow'),
   ('duskwood_crossbow_heavy', 'crossbow'),
   ('duskwood_crossbow_true', 'crossbow'),
+  ('duskwood_grimoire', 'grimoire'),
+  ('duskwood_grimoire_fine', 'grimoire'),
+  ('duskwood_grimoire_heavy', 'grimoire'),
+  ('duskwood_grimoire_true', 'grimoire'),
   ('duskwood_staff', 'staff'),
   ('duskwood_staff_fine', 'staff'),
   ('duskwood_staff_heavy', 'staff'),
@@ -370,6 +380,10 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('juniper_crossbow_fine', 'crossbow'),
   ('juniper_crossbow_heavy', 'crossbow'),
   ('juniper_crossbow_true', 'crossbow'),
+  ('juniper_grimoire', 'grimoire'),
+  ('juniper_grimoire_fine', 'grimoire'),
+  ('juniper_grimoire_heavy', 'grimoire'),
+  ('juniper_grimoire_true', 'grimoire'),
   ('juniper_staff', 'staff'),
   ('juniper_staff_fine', 'staff'),
   ('juniper_staff_heavy', 'staff'),
@@ -397,6 +411,10 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('maple_crossbow_fine', 'crossbow'),
   ('maple_crossbow_heavy', 'crossbow'),
   ('maple_crossbow_true', 'crossbow'),
+  ('maple_grimoire', 'grimoire'),
+  ('maple_grimoire_fine', 'grimoire'),
+  ('maple_grimoire_heavy', 'grimoire'),
+  ('maple_grimoire_true', 'grimoire'),
   ('maple_staff', 'staff'),
   ('maple_staff_fine', 'staff'),
   ('maple_staff_heavy', 'staff'),
@@ -429,6 +447,10 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('oak_crossbow_fine', 'crossbow'),
   ('oak_crossbow_heavy', 'crossbow'),
   ('oak_crossbow_true', 'crossbow'),
+  ('oak_grimoire', 'grimoire'),
+  ('oak_grimoire_fine', 'grimoire'),
+  ('oak_grimoire_heavy', 'grimoire'),
+  ('oak_grimoire_true', 'grimoire'),
   ('oak_practice_blade', 'sword'),
   ('oak_staff', 'staff'),
   ('oak_staff_fine', 'staff'),
@@ -446,6 +468,7 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('practice_bow', 'bow'),
   ('practice_club', 'warhammer'),
   ('practice_crossbow', 'crossbow'),
+  ('practice_grimoire', 'grimoire'),
   ('practice_hatchets', 'hatchets'),
   ('practice_javelin', 'javelin'),
   ('practice_staff', 'staff'),
@@ -454,6 +477,7 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('quarry_maul', 'warhammer'),
   ('raftwright_hatchets', 'hatchets'),
   ('rat_stick', 'warhammer'),
+  ('ratcatchers_grimoire', 'grimoire'),
   ('rowan_bow', 'bow'),
   ('rowan_bow_fine', 'bow'),
   ('rowan_bow_heavy', 'bow'),
@@ -462,6 +486,10 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('rowan_crossbow_fine', 'crossbow'),
   ('rowan_crossbow_heavy', 'crossbow'),
   ('rowan_crossbow_true', 'crossbow'),
+  ('rowan_grimoire', 'grimoire'),
+  ('rowan_grimoire_fine', 'grimoire'),
+  ('rowan_grimoire_heavy', 'grimoire'),
+  ('rowan_grimoire_true', 'grimoire'),
   ('rowan_staff', 'staff'),
   ('rowan_staff_fine', 'staff'),
   ('rowan_staff_heavy', 'staff'),
@@ -494,6 +522,10 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('runewood_crossbow_fine', 'crossbow'),
   ('runewood_crossbow_heavy', 'crossbow'),
   ('runewood_crossbow_true', 'crossbow'),
+  ('runewood_grimoire', 'grimoire'),
+  ('runewood_grimoire_fine', 'grimoire'),
+  ('runewood_grimoire_heavy', 'grimoire'),
+  ('runewood_grimoire_true', 'grimoire'),
   ('runewood_staff', 'staff'),
   ('runewood_staff_fine', 'staff'),
   ('runewood_staff_heavy', 'staff'),
@@ -507,6 +539,7 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('shortbow', 'bow'),
   ('sir_yews_sword', 'sword'),
   ('smolders_poker', 'staff'),
+  ('sootbound_grimoire', 'grimoire'),
   ('steel_hatchets', 'hatchets'),
   ('steel_hatchets_fine', 'hatchets'),
   ('steel_hatchets_heavy', 'hatchets'),
@@ -530,11 +563,16 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('vigil_bow', 'bow'),
   ('void_censer', 'staff'),
   ('wasp_sting', 'wand'),
+  ('well_wardens_grimoire', 'grimoire'),
   ('westwood_hatchets', 'hatchets'),
   ('willow_crossbow', 'crossbow'),
   ('willow_crossbow_fine', 'crossbow'),
   ('willow_crossbow_heavy', 'crossbow'),
   ('willow_crossbow_true', 'crossbow'),
+  ('willow_grimoire', 'grimoire'),
+  ('willow_grimoire_fine', 'grimoire'),
+  ('willow_grimoire_heavy', 'grimoire'),
+  ('willow_grimoire_true', 'grimoire'),
   ('willow_longbow', 'bow'),
   ('willow_longbow_fine', 'bow'),
   ('willow_longbow_heavy', 'bow'),
@@ -571,6 +609,10 @@ insert into public.hr_chest_weapon_families (item_id, family) values
   ('yew_crossbow_fine', 'crossbow'),
   ('yew_crossbow_heavy', 'crossbow'),
   ('yew_crossbow_true', 'crossbow'),
+  ('yew_grimoire', 'grimoire'),
+  ('yew_grimoire_fine', 'grimoire'),
+  ('yew_grimoire_heavy', 'grimoire'),
+  ('yew_grimoire_true', 'grimoire'),
   ('yew_staff', 'staff'),
   ('yew_staff_fine', 'staff'),
   ('yew_staff_heavy', 'staff'),
@@ -615,8 +657,8 @@ begin
                  or (b.gear = 'weapon' and b.skill_plus <= a.skill_plus) or b.gear <> a.gear or b.helmet_pm is distinct from a.helmet_pm) then
     raise exception 'chest-catalogue §4: a higher key is no better than the one under it in its family'; end if;
   if (select count(*) from public.hr_chest_stokes) <> 3 or (select count(*) from public.hr_chest_luck) <> 1
-     or (select count(*) from public.hr_chest_families) <> 8 or (select count(*) from public.hr_chests) <> 1
-     or (select count(*) from public.hr_chest_weapons) <> 32 then
+     or (select count(*) from public.hr_chest_families) <> 9 or (select count(*) from public.hr_chests) <> 1
+     or (select count(*) from public.hr_chest_weapons) <> 36 then
     raise exception 'chest-catalogue §4: the stokes, the luck row, the families, the chests or the tower weapons are not the data''s'; end if;
   -- THE CATACOMB KEYS (lane/c-catacombs): each key's ground a run ground minting its family; the armor the data's, each piece of its key's
   -- slot and weight, a tradeable hr_items row; a weapon key no armor and an armor key no weapon

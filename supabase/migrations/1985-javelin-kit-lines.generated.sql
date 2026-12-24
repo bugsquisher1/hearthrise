@@ -5,10 +5,10 @@
 --   src/data/items.js (each practice item's one equip slot). Any hand edit here is reverted by the next generation and FAILS
 --   `node tools/gen-catalogues.mjs --check`, a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
---   catalogue digest: d8e0a5b777cc3bfeac3179354d64b2c96f34cf715220c4a3916ed5aa1ebd1955
---   16 lines · sets: club, dual_axes, healer, javelin, mage, ranger, tank · default set: tank · loads: ranger bronze_arrows
+--   catalogue digest: ec52f40073ac51260cdee7d195d701247283e9f3909eeb5caeaecf3e2da73613
+--   17 lines · sets: club, dual_axes, grimoire, healer, javelin, mage, ranger, tank · default set: tank · loads: ranger bronze_arrows
 --   hero kit by set, and a practice piece another set wears too: bronze_arrows ranger, bronze_bolts ranger, coarse_whetstone club/dual_axes/tank, practice_shield javelin
---   hr_start_body digest: 59a754b03f8dcddddb45cb85322edeee1240fef30f4fc4c0df487da362411e17 · club bronze_platebody, dual_axes bronze_platebody, healer apprentice_body, javelin leather_body, mage apprentice_body, ranger leather_body, tank bronze_platebody
+--   hr_start_body digest: a87108a5d46b98b1586d50b65e348356b1a49aa4524d1a0c6876dfe00e391695 · club bronze_platebody, dual_axes bronze_platebody, grimoire apprentice_body, healer apprentice_body, javelin leather_body, mage apprentice_body, ranger leather_body, tank bronze_platebody
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
@@ -60,6 +60,7 @@ insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, wo
   ('practice_shield','practice',1,'tank','shield',true,true,null,array['javelin']::text[]),
   ('practice_club','practice',1,'club','weapon',true,false,null,null),
   ('practice_hatchets','practice',1,'dual_axes','weapon',true,false,null,null),
+  ('practice_grimoire','practice',1,'grimoire','weapon',true,false,null,null),
   ('practice_staff','practice',1,'healer','weapon',true,false,null,null),
   ('practice_javelin','practice',1,'javelin','weapon',true,false,null,null),
   ('practice_wand','practice',1,'mage','weapon',true,false,null,null),
@@ -79,6 +80,7 @@ delete from public.hr_start_body;
 insert into public.hr_start_body (set_id, item_id, equip_slot) values
   ('club','bronze_platebody','body'),
   ('dual_axes','bronze_platebody','body'),
+  ('grimoire','apprentice_body','body'),
   ('healer','apprentice_body','body'),
   ('javelin','leather_body','body'),
   ('mage','apprentice_body','body'),
@@ -93,8 +95,8 @@ revoke all on public.hr_start_body from public, anon, authenticated;
 do $$
 declare v_bad text;
 begin
-  if (select count(*) from public.hr_start_kit_lines) <> 16 then
-    raise exception 'hr_start_kit_lines holds % lines, the generator emitted 16', (select count(*) from public.hr_start_kit_lines);
+  if (select count(*) from public.hr_start_kit_lines) <> 17 then
+    raise exception 'hr_start_kit_lines holds % lines, the generator emitted 17', (select count(*) from public.hr_start_kit_lines);
   end if;
   select string_agg(l.item_id, ', ') into v_bad from public.hr_start_kit_lines l
    where not exists (select 1 from public.hr_items i where i.item_id = l.item_id)
@@ -135,10 +137,10 @@ begin
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
   end if;
   -- the body each set wears: one row a practice set, a known item legal in that slot, a slot the set's practice items leave free
-  if (select count(*) from public.hr_start_body) <> 7
+  if (select count(*) from public.hr_start_body) <> 8
      or exists (select 1 from (select distinct set_id from public.hr_start_kit_lines where kit = 'practice') s
                  where not exists (select 1 from public.hr_start_body b where b.set_id = s.set_id)) then
-    raise exception 'hr_start_body holds % rows, the generator emitted 7, or a set wears no body', (select count(*) from public.hr_start_body);
+    raise exception 'hr_start_body holds % rows, the generator emitted 8, or a set wears no body', (select count(*) from public.hr_start_body);
   end if;
   select string_agg(b.set_id || ':' || b.item_id, ', ') into v_bad from public.hr_start_body b
    where not exists (select 1 from public.hr_item_slots s where s.item_id = b.item_id and s.equip_slot = b.equip_slot)
@@ -147,5 +149,5 @@ begin
   if has_table_privilege('anon', 'public.hr_start_body', 'select') or has_table_privilege('authenticated', 'public.hr_start_body', 'select,insert,update,delete') then
     raise exception 'hr_start_body is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — 16 lines, digest d8e0a5b777cc3bfeac3179354d64b2c96f34cf715220c4a3916ed5aa1ebd1955; hr_start_body OK — 7 rows, digest 59a754b03f8dcddddb45cb85322edeee1240fef30f4fc4c0df487da362411e17';
+  raise notice 'hr_start_kit_lines OK — 17 lines, digest ec52f40073ac51260cdee7d195d701247283e9f3909eeb5caeaecf3e2da73613; hr_start_body OK — 8 rows, digest a87108a5d46b98b1586d50b65e348356b1a49aa4524d1a0c6876dfe00e391695';
 end $$;

@@ -13,7 +13,7 @@
 --   hr_temper_kits (8 rows, lane/tp-server-1: the Temper kit a band, 21 D-14; a band with no row, or whose kit is no hr_items row
 --     yet, is refused kits_owed, never sold for gold alone). hr_temper_rules.kit_item, 1063's one kit column, is no longer written: it
 --     stays a null column with no reader while 1063-flame-temper-catalogue.generated.sql (STAGED) is in the replay, since that file writes it.
---   hr_item_levels (1131 gear rows: the iL a scale ground's drop carries, else its Level requirement)
+--   hr_item_levels (1168 gear rows: the iL a scale ground's drop carries, else its Level requirement)
 --   hr_imbue_rules (10 rows), hr_imbue_levers (1 row), hr_loot_rules (1 row), hr_carry_rules (1 row)
 --     hr_imbue_levers.ramp_level has no reader once 1078-imbue-fee-timer.sql lands (the fee reads the band, 21 D-19). It stays, written,
 --     while 1063-flame-temper-catalogue.generated.sql (STAGED) is in the replay: that file's insert names it (not null) and its piece and
@@ -558,6 +558,7 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('dawnhide_pants_fitted', 120),
   ('dawnhide_pants_reinforced', 120),
   ('dawnlit_mantle', 120),
+  ('death_roll_grimoire', 100),
   ('demoncaller_staff', 68),
   ('dockhands_boots', 60),
   ('dragon_gem_earrings', 140),
@@ -645,6 +646,10 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('duskwood_crossbow_fine', 123),
   ('duskwood_crossbow_heavy', 120),
   ('duskwood_crossbow_true', 120),
+  ('duskwood_grimoire', 120),
+  ('duskwood_grimoire_fine', 123),
+  ('duskwood_grimoire_heavy', 120),
+  ('duskwood_grimoire_true', 120),
   ('duskwood_staff', 120),
   ('duskwood_staff_fine', 123),
   ('duskwood_staff_heavy', 120),
@@ -795,6 +800,10 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('juniper_crossbow_fine', 143),
   ('juniper_crossbow_heavy', 140),
   ('juniper_crossbow_true', 140),
+  ('juniper_grimoire', 140),
+  ('juniper_grimoire_fine', 143),
+  ('juniper_grimoire_heavy', 140),
+  ('juniper_grimoire_true', 140),
   ('juniper_staff', 140),
   ('juniper_staff_fine', 143),
   ('juniper_staff_heavy', 140),
@@ -849,6 +858,10 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('maple_crossbow_fine', 63),
   ('maple_crossbow_heavy', 60),
   ('maple_crossbow_true', 60),
+  ('maple_grimoire', 60),
+  ('maple_grimoire_fine', 63),
+  ('maple_grimoire_heavy', 60),
+  ('maple_grimoire_true', 60),
   ('maple_spellbook', 60),
   ('maple_staff', 60),
   ('maple_staff_fine', 63),
@@ -921,6 +934,10 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('oak_crossbow_fine', 23),
   ('oak_crossbow_heavy', 20),
   ('oak_crossbow_true', 20),
+  ('oak_grimoire', 20),
+  ('oak_grimoire_fine', 23),
+  ('oak_grimoire_heavy', 20),
+  ('oak_grimoire_true', 20),
   ('oak_practice_blade', 1),
   ('oak_spellbook', 20),
   ('oak_staff', 20),
@@ -942,6 +959,7 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('practice_bow', 1),
   ('practice_club', 1),
   ('practice_crossbow', 1),
+  ('practice_grimoire', 1),
   ('practice_hatchets', 1),
   ('practice_javelin', 1),
   ('practice_shield', 1),
@@ -952,6 +970,7 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('quarry_maul', 60),
   ('raftwright_hatchets', 60),
   ('rat_stick', 40),
+  ('ratcatchers_grimoire', 20),
   ('ratters_hood', 20),
   ('rose_wreath', 20),
   ('rowan_bow', 160),
@@ -963,6 +982,10 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('rowan_crossbow_fine', 163),
   ('rowan_crossbow_heavy', 160),
   ('rowan_crossbow_true', 160),
+  ('rowan_grimoire', 160),
+  ('rowan_grimoire_fine', 163),
+  ('rowan_grimoire_heavy', 160),
+  ('rowan_grimoire_true', 160),
   ('rowan_staff', 160),
   ('rowan_staff_fine', 163),
   ('rowan_staff_heavy', 160),
@@ -1023,6 +1046,10 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('runewood_crossbow_fine', 103),
   ('runewood_crossbow_heavy', 100),
   ('runewood_crossbow_true', 100),
+  ('runewood_grimoire', 100),
+  ('runewood_grimoire_fine', 103),
+  ('runewood_grimoire_heavy', 100),
+  ('runewood_grimoire_true', 100),
   ('runewood_staff', 100),
   ('runewood_staff_fine', 103),
   ('runewood_staff_heavy', 100),
@@ -1116,6 +1143,7 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('snakeskin_pants_fitted', 60),
   ('snakeskin_pants_reinforced', 60),
   ('soapboilers_boots', 100),
+  ('sootbound_grimoire', 120),
   ('sorcerer_belt', 80),
   ('sorcerer_belt_fine', 83),
   ('sorcerer_belt_fitted', 80),
@@ -1257,11 +1285,16 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('watchknight_gloves', 80),
   ('watchknight_helmet', 80),
   ('watchknight_pants', 80),
+  ('well_wardens_grimoire', 60),
   ('westwood_hatchets', 20),
   ('willow_crossbow', 40),
   ('willow_crossbow_fine', 43),
   ('willow_crossbow_heavy', 40),
   ('willow_crossbow_true', 40),
+  ('willow_grimoire', 40),
+  ('willow_grimoire_fine', 43),
+  ('willow_grimoire_heavy', 40),
+  ('willow_grimoire_true', 40),
   ('willow_longbow', 40),
   ('willow_longbow_fine', 43),
   ('willow_longbow_heavy', 40),
@@ -1356,6 +1389,10 @@ insert into public.hr_item_levels (item_id, item_level) values
   ('yew_crossbow_fine', 83),
   ('yew_crossbow_heavy', 80),
   ('yew_crossbow_true', 80),
+  ('yew_grimoire', 80),
+  ('yew_grimoire_fine', 83),
+  ('yew_grimoire_heavy', 80),
+  ('yew_grimoire_true', 80),
   ('yew_spellbook', 80),
   ('yew_staff', 80),
   ('yew_staff_fine', 83),
@@ -1667,7 +1704,7 @@ do $mig$
 declare v_r record; v_j jsonb; v_t text;
 begin
   if (select count(*) from public.hr_flame_levels) <> 99 or (select count(*) from public.hr_flame_fuel) <> 6
-     or (select count(*) from public.hr_temper_slots) <> 13 or (select count(*) from public.hr_item_levels) <> 1131
+     or (select count(*) from public.hr_temper_slots) <> 13 or (select count(*) from public.hr_item_levels) <> 1168
      or (select count(*) from public.hr_imbue_rules) <> 10 or (select sum(slot_pm) from public.hr_temper_slots) <> 1000
      or (select count(*) from public.hr_temper_kits) <> 8 then
     raise exception 'VERIFY(a): a catalogue table is not the data''s'; end if;
@@ -2154,5 +2191,5 @@ begin
   if has_function_privilege('authenticated', 'public.hr_temper_kit_at(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_imbue_wearable(integer,integer)', 'execute') then
     raise exception 'VERIFY(r): a client role runs the kit or band-lock twin'; end if;
-  raise notice 'gen-flame-temper: 99 Flame Levels, 6 fuels, 13 Temper slots, 8 Temper kits, 1131 item Levels, 10 imbuements; every twin pinned; all green';
+  raise notice 'gen-flame-temper: 99 Flame Levels, 6 fuels, 13 Temper slots, 8 Temper kits, 1168 item Levels, 10 imbuements; every twin pinned; all green';
 end $mig$;

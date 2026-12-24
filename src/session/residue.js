@@ -387,6 +387,7 @@ const SANITIZERS = Object.freeze({
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing
   textFrom: (v) => (TEXT_FROM.values.includes(v) ? v : undefined), // display preference: whose combat text this hero's screen shows (src/hunt-view/scene-read.js); gates and spends nothing
+  statusFx: (v) => (typeof v === 'boolean' ? v : undefined),       // display preference: whether this hero's effects show beside the action bar (src/shell/widgets/iron-effects.js); gates and spends nothing
   textSize: wordPick(TEXT_SIZE),    // display preference: the combat text's size, one for every hero (src/shell/play-prefs.js); gates and spends nothing
   markColor: wordPick(MARK_COLOR),  // display preference: the danger marks' color, one for every hero (src/shell/play-prefs.js); gates and spends nothing
   flashFx: sanitizeSwitch,          // display preference: bright flashes, or a fade in their place, one for every hero (src/shell/play-prefs.js); gates and spends nothing

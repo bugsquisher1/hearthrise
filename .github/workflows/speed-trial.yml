@@ -1,0 +1,1152 @@
+name: speed-trial
+on:
+  push:
+    branches: [claude/project-thread-h59yby]
+    paths: ['.github/workflows/speed-trial.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  HR_GATE_TOKEN: ${{ github.token }}
+  HR_RELEASE_PROOFS: protected-only
+  HR_MUTANT_GATE: all
+jobs:
+  in-page-74:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash tools/ci-slot.sh {0}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hero-names-iron.mjs
+          node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate
+      - name: Interface Size - offered where it fits, drawn by one game, whole art px, no word cut at 140%
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/interface-size.mjs
+          node tools/mutant-gate.mjs node tests/interface-size.mjs --mutate
+      - name: The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-centre.mjs
+          node tools/mutant-gate.mjs node tests/iron-centre.mjs --mutate
+      - name: An item under the new interface - its comparison, its menu and its hover card read whole and alike
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-item-look.mjs
+          node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
+      - name: The new interface in Portuguese and Polish - no word cut off, none over its neighbor
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-languages.mjs
+          node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
+      - name: The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-steady.mjs
+          node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
+      - name: The top bar and the see-through Analyzer under the new interface
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-top.mjs
+          node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
+      - name: Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/pictures-back.mjs
+          node tools/mutant-gate.mjs node tests/pictures-back.mjs --mutate
+      - name: Every guard above has ended
+        wait-all:
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-74
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  db-replay-14:
+    runs-on: ubuntu-latest
+    timeout-minutes: 78
+    defaults:
+      run:
+        shell: bash tools/ci-slot.sh {0}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        shell: bash
+        run: npm install --no-audit --no-fund
+
+      - name: Shared test database
+        uses: ./.github/actions/db-cache
+
+      - name: Frame self-echo — own writes not echoed, tick + others + forged still sent (base + mutate)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/frame-self-echo.mjs
+          node tools/mutant-gate.mjs node tests/frame-self-echo.mjs --mutate
+
+      - name: Frame push revive — settles and writes push the whole character once, to an open client (base + mutate)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/frame-push-revive.mjs
+          node tools/mutant-gate.mjs node tests/frame-push-revive.mjs --mutate
+
+      - name: Watched settle cost — own off-screen frames at a dial, the slim floor answer, identical rows (base + mutate)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/watched-settle-cost.mjs
+          node tools/mutant-gate.mjs node tests/watched-settle-cost.mjs --mutate
+
+      - name: Chat broadcast — every line and whisper to exactly who may hear it (base + mutate)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/chat-broadcast.mjs
+          node tools/mutant-gate.mjs node tests/chat-broadcast.mjs --mutate
+
+      - name: Server perf — per-hero accrue budget, rosters on live presence, cron history kept a week (base + mutate)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/server-perf.mjs
+          node tools/mutant-gate.mjs node tests/server-perf.mjs --mutate
+
+      - name: Live-hash drift — the repo's belief about deployed bodies
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/live-hash-drift.mjs
+          node tools/mutant-gate.mjs node tests/live-hash-drift.mjs --selftest
+          node tools/mutant-gate.mjs node tests/live-hash-drift.mjs --mutate
+
+      - name: Apply-order honesty — the deployment record vs the measurement
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/apply-order-honesty.mjs
+          node tools/mutant-gate.mjs node tests/apply-order-honesty.mjs --selftest
+          node tests/migration-names.mjs
+          node tools/mutant-gate.mjs node tests/migration-names.mjs --selftest
+          node tools/mutant-gate.mjs node tools/apply-order-convert.mjs --selftest
+          node tools/mutant-gate.mjs node tools/new-migration.mjs --selftest
+          node tools/mutant-gate.mjs node tools/migration-note.mjs --selftest
+          node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
+
+      - name: Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/engine-db-bounds.mjs
+          node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
+      - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-engine-fault.mjs
+          node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate
+      - name: Hunt look-ahead - a watched hunt simulated once between saves plays, checks and pays exactly the same hunt
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-look.mjs
+          node tools/mutant-gate.mjs node tests/hunt-look.mjs --mutate
+      - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/keep-going.mjs
+          node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
+          node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
+      - name: Market pieces - a Rare listed, bought whole at the locked ask, cancelled, expired, every gate (1271)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/market-pieces-db.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-db.mjs --mutate
+      - name: Market pieces edge - the three piece verbs through hr-accrue, their keys and their shapes (1271)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/market-pieces-edge.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-edge.mjs --mutate
+      - name: Market Wanted orders - an order rests, fills both ways, Dispatch sells into it, cancel and expiry refund (1457)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/market-wanted-db.mjs
+          node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate
+      - name: Stamina to work - a hero out of stamina goes back to its last town job, once, for no more gold
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/stamina-to-work.mjs
+          node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
+
+      - name: Every guard above has ended
+        wait-all:
+
+  client-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: bash tools/ci-slot.sh {0}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        shell: bash
+        run: npm install --no-audit --no-fund
+
+      - name: Shared test database
+        uses: ./.github/actions/db-cache
+
+      - name: CI shape - every guard command in exactly one job
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/ci-shape.mjs --selftest
+          node tests/ci-shape.mjs
+
+      - name: CI-local soft parity - continue-on-error lands on its own step only
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tests/run-ci-local.mjs --selftest
+
+      - name: Verdict cache - a green is keyed by its inputs, a red is never kept
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tools/verdict-cache.mjs --selftest
+
+      - name: Board-from-git - CRLF-safe generated block, never a silent no-op
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tools/board-from-git.mjs --selftest
+
+      - name: Parse check - every shipped script still parses
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/parse-check.mjs
+          node tools/mutant-gate.mjs node tests/parse-check.mjs --selftest
+
+      - name: Vitals world-tick - the STALL restatement matches the function's rule
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tools/vitals.mjs --selftest
+
+      - name: Retired capability copy - no sentence promises a local save
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/retired-capability-copy.mjs --selftest
+          node tests/retired-capability-copy.mjs
+
+      - name: Bestiary trophy ladder - every monster has one, every bonus is tiny
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tests/bestiary-ladder.mjs --selftest
+
+      - name: Bestiary trophy ladder - base run
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tests/bestiary-ladder.mjs
+
+      - name: Cache-buster invariant
+        background: true
+        run: bash bump-version.sh --check
+
+      - name: Hearthfind mint guard - no gold, no market, no multiplier
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hearthfind-mint-guard.mjs
+          node tools/mutant-gate.mjs node tests/hearthfind-mint-guard.mjs --selftest
+
+      - name: Cache-buster invariant — mutation proof
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tools/bump-version.mjs --selftest
+
+      - name: Arm-flag honesty — no comment may contradict its flag's value
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/arm-flag-honesty.mjs --selftest
+          node tests/arm-flag-honesty.mjs
+
+      - name: Old-client rewards stay cut
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/old-rewards-gone.mjs
+          node tools/mutant-gate.mjs node tests/old-rewards-gone.mjs --selftest
+
+      - name: Demolition absence — the demolished systems stay gone
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/demolition-absence.mjs
+          node tools/mutant-gate.mjs node tests/demolition-absence.mjs --selftest
+
+      - name: Item flavour coverage - every item has a line
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/item-flavour-coverage.mjs
+          node tools/mutant-gate.mjs node tests/item-flavour-coverage.mjs --selftest
+
+      - name: Recovery relief - nothing in any catalogue sells a way off the floor
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/recovery-relief-guard.mjs
+          node tools/mutant-gate.mjs node tests/recovery-relief-guard.mjs --selftest
+
+      - name: W0 - ammo runs dry, Runecrafting starts alone, Prayer wards every path
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/w0e-ammo-runecraft-prayer.mjs
+          node tools/mutant-gate.mjs node tests/w0e-ammo-runecraft-prayer.mjs --selftest
+
+      - name: Presentation floor - colour and !important ratchet
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/css-literal-ratchet.mjs --report
+          node tools/mutant-gate.mjs node tests/css-literal-ratchet.mjs --selftest
+          node tools/make-ui-steel-art.mjs --check
+          node tools/mutant-gate.mjs node tools/make-ui-steel-art.mjs --selftest
+
+      - name: Type and bug-class ratchet
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/typecheck-ratchet.mjs
+          node tools/mutant-gate.mjs node tests/typecheck-ratchet.mjs --selftest
+
+      - name: Presentation floor - one set of breakpoints
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/breakpoint-guard.mjs --report
+          node tools/mutant-gate.mjs node tests/breakpoint-guard.mjs --selftest
+
+      - name: Every root page moves http to https first
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/https-upgrade.mjs
+          node tools/mutant-gate.mjs node tests/https-upgrade.mjs --selftest
+
+      - name: Presentation floor - copy reads like a person wrote it
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/copy-lint.mjs --report
+          node tools/mutant-gate.mjs node tests/copy-lint.mjs --selftest
+
+      - name: Presentation floor - player text lives in one table
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/text-home.mjs
+          node tools/mutant-gate.mjs node tests/text-home.mjs --mutate
+
+      - name: Presentation floor - one source for design tokens
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/token-single-source.mjs --report
+          node tools/mutant-gate.mjs node tests/token-single-source.mjs --selftest
+
+      - name: Cleanup slice 3 - dead export census
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/dead-exports.mjs --selftest
+          node tests/dead-exports.mjs
+
+      - name: Imports point one way - layering
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/layering.mjs --selftest
+          node tests/layering.mjs
+
+      - name: Cleanup slice 3 - dead CSS class census
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/dead-css.mjs --selftest
+          node tests/dead-css.mjs
+
+      - name: Platform seam - web storage only through src/platform/storage.js
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/platform-seam.mjs --selftest
+          node tests/platform-seam.mjs
+
+      - name: Vendor/shop arbitrage - no offer is cheaper than its vendor bid
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/vendor-shop-arbitrage.mjs --selftest
+          node tests/vendor-shop-arbitrage.mjs
+
+      - name: Catalogue coherence - every item has a source and a use
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/catalogue-coherence.mjs --mutate
+          node tests/catalogue-coherence.mjs
+
+      - name: Coverage bot - its map, brain and verdicts
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tools/qa/coverage/run.mjs --selftest
+
+      - name: Style gear - every way to fight climbs
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/style-gear.mjs --mutate
+          node tests/style-gear.mjs
+
+      - name: Craft wages - what a skill row pays at the shop
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/craft-wages.mjs --mutate
+          node tests/craft-wages.mjs
+
+      - name: Supplies catalogue - hunt bag, action bar and end card data
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/supplies-catalogue.mjs --selftest
+          node tests/supplies-catalogue.mjs
+
+      - name: Refusal words - every refusal code reads in plain English
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/refusal-words.mjs --mutate
+          node tests/refusal-words.mjs
+
+      - name: No client XP mint — every addXp is a prediction or a server value
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/no-client-xp-mint.mjs --selftest
+          node tests/no-client-xp-mint.mjs
+
+      - name: Guard anchors — every proof guard's anchor set is known, and lane-done re-proves it
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/guard-anchors.mjs --selftest
+          node tools/guard-anchors.mjs
+
+      - name: Hunt screen shard plan — every mutant in exactly one shard, every shard in budget
+        background: true
+        run: node tests/hunt-screen.mjs --shard-plan
+      - name: Alpha windows shard plans — every mutant in exactly one shard, every shard in budget
+        background: true
+        run: |
+          node tests/alpha-windows-inventory.mjs --shard-plan
+          node tests/alpha-windows-frame.mjs --shard-plan
+          node tests/alpha-windows-hunts.mjs --shard-plan
+          node tests/alpha-windows-return.mjs --shard-plan
+          node tests/alpha-windows-work.mjs --shard-plan
+          node tests/alpha-windows-storage.mjs --shard-plan
+          node tests/alpha-windows-pure.mjs --shard-plan
+      - name: Alpha windows cross-window pure rules (no browser)
+        background: true
+        run: |
+          node tests/alpha-windows-pure.mjs
+          node tools/mutant-gate.mjs node tests/alpha-windows-pure.mjs --mutate --shard=1/1
+      - name: Mutant times — the shard plans' seconds are read off real runs
+        background: true
+        run: node tools/mutant-gate.mjs node tools/mutant-times.mjs --selftest
+
+      - name: Catch by rule — a mutant is caught by a named rule, never by a crash
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/_mutant-verdict.mjs --selftest
+          node tests/_mutant-verdict.mjs
+
+      - name: Mutant gate — a push re-proves what its diff touches, the nightly everything
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/mutant-gate.mjs --selftest
+
+      - name: Preflight - the plan is read from this workflow, a red and a timeout are never green
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tools/preflight.local.mjs --selftest
+
+      - name: Release preflight, release-proven and the nightly line - their own proofs
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/release-preflight.local.mjs --selftest
+          node tools/mutant-gate.mjs node tools/release-proven.mjs --selftest
+          node tools/mutant-gate.mjs node tools/lib/nightly-health.mjs --selftest
+
+      - name: Guards-for and player-read - the local tools' own proofs
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/guards-for.local.mjs --selftest
+          node tools/mutant-gate.mjs node tools/player-read.local.mjs --selftest
+          node tools/mutant-gate.mjs node tools/balance-program/real-players.local.mjs --selftest
+
+      - name: PITR drill - the recovery-point verdict and the refusals, offline
+        if: ${{ !cancelled() }}
+        background: true
+        run: node tools/mutant-gate.mjs node tools/pitr-drill.local.mjs --selftest
+
+      - name: Cleanup slice 3 - window globals census
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/window-globals-exist.mjs --selftest
+          node tests/window-globals-exist.mjs
+
+      - name: Comment-ratio ratchet — prose may not outgrow code
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/comment-ratio-ratchet.mjs --selftest
+          node tests/comment-ratio-ratchet.mjs --report
+
+      - name: Patch-chain guard — no new patch onto a chain 2+ deep
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/patch-chain-guard.mjs --selftest
+          node tests/patch-chain-guard.mjs --report
+
+      - name: hr_apply final body — the restatement's pins still bite
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hr-apply-final-body.mjs
+          node tools/mutant-gate.mjs node tests/hr-apply-final-body.mjs --selftest
+
+      - name: hr_state_of final body — the envelope restatement's pins still bite
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hr-state-of-final-body.mjs
+          node tools/mutant-gate.mjs node tests/hr-state-of-final-body.mjs --selftest
+
+      - name: No client copy of a server projection
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/no-client-copy-of-projection.mjs --selftest
+          node tests/no-client-copy-of-projection.mjs
+
+      - name: W0 fun content - boss forge, trophies, champions, crop XP
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/w0f-fun-content.mjs
+          node tools/mutant-gate.mjs node tests/w0f-fun-content.mjs --selftest
+
+      - name: Apt mirror pick - a slow mirror goes behind one that answers, within its deadline, none dropped
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/apt-mirror-pick.mjs
+      - name: Boot path - the hunt summary, the Tally, Storage and the hunting grounds' maps load on need, never with the town
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/boot-path-heavy.mjs
+          node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest
+      - name: Presentation floor - one button system
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/button-system.mjs
+          node tools/mutant-gate.mjs node tests/button-system.mjs --selftest
+      - name: Carry-over in the browser - the read, the press, every Carry over off until the server confirms
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/carry-over-client.mjs
+          node tools/mutant-gate.mjs node tests/carry-over-client.mjs --mutate
+      - name: Client boot rules that need no browser (the boot's pure half)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/client-boot-pure.mjs
+          node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
+      - name: Coach card needs - a docked town card is never blank
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/coach-needs.mjs
+      - name: Casting rules read as sentences - every condition, in three languages
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/condition-sentences.mjs
+          node tools/mutant-gate.mjs node tests/condition-sentences.mjs --mutate
+      - name: Every shipped icon, font and library is credited (Credits page)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/credits.mjs
+          node tools/mutant-gate.mjs node tests/credits.mjs --selftest
+      - name: Depth guide - the engine's own numbers, and a glow once an account
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/depth-guide.mjs
+          node tools/mutant-gate.mjs node tests/depth-guide.mjs --mutate
+      - name: Door-aware waits - a page test waits for a window through waitWin, never on data-hs-built alone
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/door-aware-waits.mjs
+          node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest
+      - name: A fallen hero - who killed it, what it does now, one press back to its party
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/fallen-hero.mjs
+          node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate
+      - name: First minute - a new hero stands at the Hearth with its task taken, its task and steps in the hunt bar
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/first-minute.mjs
+      - name: First screen - Chat small, Character list and Sign out in the Menu
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/first-screen.mjs
+      - name: Inner Flame in the browser - the flame section's reader and the return card's line
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/flame-client.mjs
+          node tools/mutant-gate.mjs node tests/flame-client.mjs --mutate
+      - name: FX pixel-clean - no blur, glow, gradient or smooth ellipse in world and hunt drawing
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/fx-pixel-clean.mjs
+          node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest
+      - name: Gold an hour - the Hunts window shows records and never an estimate, the report and the return card what the hunt earned
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/gen-gold-estimate.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest
+          node tests/gold-estimate.mjs
+          node tools/mutant-gate.mjs node tests/gold-estimate.mjs --mutate
+      - name: The Trait reroll and the party guide in the browser - the read, the press, off until the server confirms
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gold-sinks-client.mjs
+          node tools/mutant-gate.mjs node tests/gold-sinks-client.mjs --mutate
+      - name: Ground caches in the browser - the read, Open off until the server confirms, the open plans a cache's alone
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ground-caches-client.mjs
+          node tools/mutant-gate.mjs node tests/ground-caches-client.mjs --mutate
+      - name: Ground dressing - no floor repeats one tile, every ground dressed, clustered, on legal cells, never on a step
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ground-dressing.mjs
+          node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      - name: Home tiers - each property rung its own bigger home
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/home-tiers.mjs
+          node tools/mutant-gate.mjs node tests/home-tiers.mjs --selftest
+      - name: World - the hunting grounds load behind the town, and a lost file is asked for again
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-door.mjs
+          node tools/mutant-gate.mjs node tests/hunt-door.mjs --selftest
+      - name: Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-event-names.mjs
+          node tools/mutant-gate.mjs node tests/hunt-event-names.mjs --mutate
+      - name: Hunt list Traits - every ground's line names the Traits the server rolls there
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-list-traits.mjs
+          node tools/mutant-gate.mjs node tests/hunt-list-traits.mjs --mutate
+      - name: The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-report.mjs
+          node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
+      - name: Hunt screen rules that need no browser (the hunt screen's pure half)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-screen-pure.mjs
+          node tools/mutant-gate.mjs node tests/hunt-screen-pure.mjs --mutate
+      - name: Jobs with nothing to run - a skip is earned, never assumed
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/idle-jobs.mjs
+      - name: Iron chat and tasks - the see-through Chat and the Tasks list draw by their rules
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-chat-tasks.mjs
+          node tools/mutant-gate.mjs node tests/iron-chat-tasks.mjs --selftest
+      - name: The new first screens - sign-in answers, starting kits, hero names, a hero's time away
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-entry.mjs
+          node tools/mutant-gate.mjs node tests/iron-entry.mjs --mutate
+      - name: Iron HUD - the Hunting HUD behind its switch draws by its rules
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-hud.mjs
+          node tools/mutant-gate.mjs node tests/iron-hud.mjs --selftest
+      - name: Iron inventory - its tabs, its sums, its docks and its words
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/iron-inventory.mjs
+          node tools/mutant-gate.mjs node tests/iron-inventory.mjs --selftest
+      - name: Item Details - its verdicts, its place and its words
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/item-details.mjs
+          node tools/mutant-gate.mjs node tests/item-details.mjs --selftest
+      - name: Presentation floor - the Rare and Signature frame
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/item-standing.mjs
+          node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate
+      - name: Job whys - every town job says why, plainly, with the server's numbers
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/job-whys.mjs
+          node tools/mutant-gate.mjs node tests/job-whys.mjs --selftest
+      - name: Language pack - the game reads in Portuguese and in Polish, whole
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/lang-pack.mjs --selftest
+          node tests/lang-pack.mjs
+      - name: Language toggle - picked once, kept on the device and by the account, the emails follow
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/lang-toggle.mjs --selftest
+          node tests/lang-toggle.mjs
+      - name: Lost answers - one press is one key until the server says what it did, one charge, never "nothing changed" over a press that landed
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/lost-answers.mjs
+          node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate
+      - name: World picture lists - written in runs, read whole, by every reader
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/manifest-runs.mjs
+          node tools/mutant-gate.mjs node tests/manifest-runs.mjs --selftest
+      - name: Rares on the Weighhouse in the browser - ids and the seller's price only, the server's band on the sheet, rows ask once, refusals name their number
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/market-pieces-client.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-client.mjs --mutate
+      - name: A refused market read waits instead of asking again on every repaint
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/market-read-wait.mjs
+          node tools/mutant-gate.mjs node tests/market-read-wait.mjs --mutate
+      - name: Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/mounts-draw.mjs
+          node tools/mutant-gate.mjs node tests/mounts-draw.mjs --mutate
+          node tools/world-art/import-mounts-2026-12-22.mjs --check
+      - name: Mutant anchors - every mutant anchor matches its file exactly once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/mutant-anchors.mjs --selftest
+          node tests/mutant-anchors.mjs
+      - name: Needs you on the return card - three at most, ranked, one row a kind, providers by kind
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/needs-you.mjs
+          node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
+      - name: What waits for the night - plain tests and edited protected proofs never do
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/night-proofs.mjs
+      - name: Open-ground flinches - every body from Mill Cellar to Krell's Hold flinches in every facing it is drawn in
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/open-ground-flinches.mjs
+          node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      - name: Own heroes hunting one ground apart - said once, one press makes them a party, a close is kept
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/own-party-split.mjs
+          node tools/mutant-gate.mjs node tests/own-party-split.mjs --mutate
+      - name: Page mutant shards - every mutant of a sharded page suite in exactly one shard, each job within budget
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/page-mutant-shards.mjs
+      - name: A party reads as one unit (the top bar's frame, the town formation, one end line, the party's summary rows)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/party-one-unit-pure.mjs
+          node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
+      - name: Path reveal - the top bar by the Path, the welcome back totals
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/path-reveal.mjs
+      - name: Perk rows - an item's card says each stat as a label and a value
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/perk-rows.mjs
+          node tools/mutant-gate.mjs node tests/perk-rows.mjs --mutate
+      - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/piece-client.mjs
+          node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
+      - name: Give a Rare in the browser - the section's heroes, the press asks then gives, ids only, the gift said once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/piece-give-client.mjs
+          node tools/mutant-gate.mjs node tests/piece-give-client.mjs --mutate
+      - name: Plain words - no line reads like a machine wrote it, in three languages
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/plain-words.mjs
+          node tools/mutant-gate.mjs node tests/plain-words.mjs --selftest
+      - name: The play gate's words - the party block's ask names who is not covered, a stopped job, one Blessed
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/play-gate-words.mjs
+          node tools/mutant-gate.mjs node tests/play-gate-words.mjs --selftest
+      - name: Report a player - the menu entry, the server's own line, one intent, the Game Master's asks
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/player-report-client.mjs
+          node tools/mutant-gate.mjs node tests/player-report-client.mjs --mutate
+      - name: Portrait frame - every creature portrait is its first idle frame facing front, standing, on its own sheet
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/portrait-frame.mjs
+          node tools/mutant-gate.mjs node tests/portrait-frame.mjs --mutate
+      - name: Premium words - the Services tab says Premium is on, when it ends and what it gives, from the server and the data
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/premium-words.mjs
+          node tools/mutant-gate.mjs node tests/premium-words.mjs --mutate
+      - name: QA pass 11 words - the death cost, a far ground's gold, store prices, out of gold and the home's signs read as they happen
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/qa11-words.mjs
+          node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate
+      - name: QA pass 12 words - a death's one unit, the dummy's price once, carried up, rooms on the return card, System by time, party controls
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/qa12-words.mjs
+          node tools/mutant-gate.mjs node tests/qa12-words.mjs --mutate
+      - name: QA pass 13 words - what a piece asks on its row, Rejoin's ground, one line an end, a boss room's finds, the regear countdown, plain words
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/qa13-words.mjs
+          node tools/mutant-gate.mjs node tests/qa13-words.mjs --mutate
+      - name: QA pass 15 words - per-food bar recap, store supplies, Help true, stamina day, goods named, one minus, Level XP, farm pick, keyless Help
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/qa15-words.mjs
+          node tools/mutant-gate.mjs node tests/qa15-words.mjs --mutate
+      - name: QA pass 7 - Bless all blesses every hero, a tank unit is drawn, the leader in the party ask, /w whispers, phone hunt bar, max health in the compare
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/qa7-ui.mjs
+          node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      - name: unopened Rares in the browser - a sealed one is a rarity and a count, never among what can be worn or sold, one ask a press
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/rare-open-client.mjs
+          node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
+      - name: Read receipts - a fresh reader passed every player line
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/read-receipts.mjs
+          node tools/mutant-gate.mjs node tests/read-receipts.mjs --selftest
+      - name: Return card - one results screen, one press, the party's lines once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/return-card.mjs
+      - name: Shop window rules that need no browser (the server's seed gates on a Buy row, a refused press clears Paid)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/shop-window-pure.mjs
+          node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      - name: The deploy and outage notice says what is true (status.json)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/site-status.mjs
+          node tools/mutant-gate.mjs node tests/site-status.mjs --mutate
+      - name: Sound - effects for the big moments, only when switched on, heard and asked for
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/sound.mjs
+      - name: Stale chunk - a window file lost to a release asks for the Reload banner
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/stale-chunk-reload.mjs
+      - name: A tally task fits the kills its ground gives before it ends itself
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/tally-first-task-fits.mjs
+          node tools/mutant-gate.mjs node tests/tally-first-task-fits.mjs --mutate
+      - name: Tally window rules that need no browser (the tally's pure half)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/tally-window-pure.mjs
+          node tools/mutant-gate.mjs node tests/tally-window-pure.mjs --mutate
+      - name: Training forecast - the window's figures against the engine's own ticks and fees
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/training-forecast.mjs
+          node tools/mutant-gate.mjs node tests/training-forecast.mjs --mutate
+      - name: Type tokens - every window size is a --t-* step over the 14.5 px floor, every face a --f-* token
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/type-tokens.mjs
+          node tools/mutant-gate.mjs node tests/type-tokens.mjs --mutate
+      - name: UI skin - the new interface stays behind its switch, and its windows fit
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ui-skin.mjs
+          node tools/mutant-gate.mjs node tests/ui-skin.mjs --selftest
+      - name: UTC midnight replay shards - every arm and every proof in exactly one shard, each job within budget
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/utc-midnight-shards.mjs
+      - name: Weapon glow - drawn from the projection (hero, walker, seat), its code loaded only on a glowing hero (GL-3)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/weapon-glow-draw.mjs
+      - name: Weapon glow - rings follow the weapon key, palette colours, dev flag local only
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/weapon-glow.mjs
+      - name: Work job ready - Collect only on the server's done, no "0 m" countdown
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/work-job-ready.mjs
+          node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate
+      - name: World type - names, damage and words drawn in the World's pixel type, whole scales, never under 12 px
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/world-type.mjs
+          node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      - name: Edge deploy - every live copy of the engine rides every deploy, and an unread one stops it
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/deploy-edge.local.mjs --selftest
+      - name: Launch wipe tool - every refusal it makes before the wipe
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/launch-wipe.local.mjs --selftest
+      - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest
+      - name: Test verdicts - a reused green holds only while every byte the test read holds (guards-for's cache)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest
+      - name: Nightly gate - a release builds only on swept code
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs --nightly-gate
+      - name: Ship and rollback - the release stops at its first failure and says what production holds
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/ship-release.local.mjs --selftest
+          node tools/mutant-gate.mjs node tools/rollback.local.mjs --selftest
+      - name: Anim audit - every hero and monster clip keeps its feet, facings, frames and weapon
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/world-art/anim-audit.mjs --check
+          node tools/mutant-gate.mjs node tools/world-art/anim-audit.mjs --selftest
+
+      - name: Every guard above has ended
+        wait-all:
+
+  in-page-71:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash tools/ci-slot.sh {0}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunts-iron.mjs
+          node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
+      - name: Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/loadouts-iron.mjs
+          node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
+      - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/settings-iron.mjs
+          node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
+      - name: Every guard above has ended
+        wait-all:
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-71
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+

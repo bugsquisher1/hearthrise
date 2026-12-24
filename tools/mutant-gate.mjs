@@ -1856,6 +1856,7 @@ if (isMain(import.meta.url)) {
     if (argv[0] === 'node' || argv[0] === 'bash') code = gate(argv);
     else if (argv.includes('--selftest')) code = await selftest();
     else if (argv.includes('--nightly-gate')) code = nightlyStep(process.env);
+    else if (argv[0] === '--plan') { planFor(process.env); code = 0; }   /* tools/ci-slot.sh: the job's one plan, before its steps start side by side */
     else if (argv.includes('--explain')) code = explain(argv);
     /* loaded here only: no gating decision reads it, so it is not the gate's own (workflow-delta GATE_OWN) */
     else if (argv[0] === '--rules-from') code = (await import('./lib/rules-from.mjs')).rulesFrom(argv.slice(1), { root: ROOT });

@@ -273,7 +273,7 @@ function doSell(st, repaint) {
   const lines = c.plan.lines, rares = c.rares ? c.rares.list : [];
   st.sc.confirm = null;
   send(st, repaint, () => sellPicked(st, lines, rares), t('bag.selling'), (r) => {
-    if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + ' ' + refusalText(r.stopped, st.cs);   // what is left stays picked
+    if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + '. ' + refusalText(r.stopped, st.cs);   // what is left stays picked
     clearSelection(st.sc);   // the action is done with it
     return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
@@ -300,7 +300,7 @@ function doDeposit(st, repaint, only) {
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
   bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),
-    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, r.pieces) }) + (r.stopped ? ' ' + refusalText(r.stopped, st.cs) : '') : 'bag.put_away');
+    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, r.pieces) }) + (r.stopped ? '. ' + refusalText(r.stopped, st.cs) : '') : 'bag.put_away');
 }
 
 /* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */

@@ -479,7 +479,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s); await page.waitForTimeout(300);
         await go(page, cell(1), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl);
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
-        want(await see(), { rares: 1, msg: /^Deposited 1 stack .*full/i }, 'a Deposit stopped half way');
+        want(await see(), { rares: 1, msg: /^Deposited 1 stack\. .*full/i }, 'a Deposit stopped half way');
         await page.keyboard.press('Escape'); await page.waitForTimeout(200);
         /* Sell: asked with the Rares named, nothing sent before the yes; the second refused, so the first is said as sold and the square is still picked */
         await go(page, cell(1), ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
@@ -489,7 +489,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
         const sold = sent(s, 'hr_piece_sell').map((x) => x.body.p_piece.slice(-1) + ':' + x.body.p_gold).join();
         if (sold !== '2:1000,1:1000') fails.push('IY-11 the yes sent ' + sold);
-        want(await see(), { rares: 1, msg: /1,000 gp.+limit/ }, 'a sale stopped half way');
+        want(await see(), { rares: 1, msg: /1,000 gp\. .*limit/ }, 'a sale stopped half way');
       }
       if (errors.length) fails.push('IY-11 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();

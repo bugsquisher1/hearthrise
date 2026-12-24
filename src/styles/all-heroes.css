@@ -1,0 +1,175 @@
+/* ════════════════════════════════════════════════════════════════════════
+   all-heroes.css — ALL HEROES, THE FULL SCREEN INVENTORY (?ui=iron; src/shell/windows/all-heroes/*), from the owner-approved design (2026-12-23).
+   Linked the first time it opens, after iron.css (the kit: .ik-*). One art px is --m-ap (2 screen px). The window takes the whole World; the World's own
+   width sets the panel's and the squares fill what each column has, so three heroes stand wider than four.
+   ════════════════════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] .hs-win[data-hs-win="all-heroes"] { height: calc(100% - 20px); max-height: none; margin-top: 2px; }
+:root[data-ui="iron"] .hs-win[data-hs-win="all-heroes"] > .hs-win-body { flex: 1; min-height: 0; height: 100%; overflow: hidden; padding: 0; container: all-heroes / size; }
+:root[data-ui="iron"] .ah [hidden] { display: none; }
+:root[data-ui="iron"] .ah { --ah-aside: 392px; box-sizing: border-box; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ah :is(p, h3, ul) { margin: 0; padding: 0; }
+:root[data-ui="iron"] .ah ul { list-style: none; }
+
+/* ── the row across the top ── */
+:root[data-ui="iron"] .ah-top { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 6px; }
+:root[data-ui="iron"] .ah-top > .ik-tabs { flex: none; border: 0; }
+:root[data-ui="iron"] .ah-top > .ik-search { flex: 0 1 260px; min-width: 130px; }
+:root[data-ui="iron"] .ah-top > button { flex: none; }
+:root[data-ui="iron"] .ah-msg { flex: 1; min-width: 0; text-align: right; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ah-gold { flex: none; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-gold); font-variant-numeric: lining-nums tabular-nums; }
+
+/* ── the heroes over Storage and the Rares, the panel beside them ── */
+:root[data-ui="iron"] .ah-main { display: grid; grid-template-columns: minmax(0, 1fr) var(--ah-aside); gap: 10px; min-height: 0; }
+:root[data-ui="iron"] .ah-left { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-height: 0; min-width: 0; }
+:root[data-ui="iron"] .ah-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; min-height: 0; }
+:root[data-ui="iron"] .ah .ik-panel { box-sizing: border-box; min-width: 0; position: relative; }
+:root[data-ui="iron"] .ah .ik-sock { padding: 0; cursor: pointer; }
+:root[data-ui="iron"] .ah .ik-sock.is-empty { cursor: default; }
+:root[data-ui="iron"] .ah .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; pointer-events: none; }
+:root[data-ui="iron"] .ah .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .ah :is(.ah-worn, .ah-bag > .ik-grid, .ah-well > .ik-grid, .ah-picked) { grid-template-columns: repeat(auto-fill, calc(22 * var(--m-ap))); justify-content: center; }
+:root[data-ui="iron"] .ah .hw-need { position: absolute; left: calc(2 * var(--m-ap)); top: auto; bottom: var(--m-ap); font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--k-loss); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); pointer-events: none; }
+:root[data-ui="iron"] .ah-lock { position: absolute; left: 5px; bottom: 6px; width: 8px; height: 7px; background: var(--k-gold); box-shadow: 0 0 0 1px var(--k-void); pointer-events: none; }
+:root[data-ui="iron"] .ah-lock::before { content: ''; position: absolute; left: 1px; bottom: 7px; width: 6px; height: 4px; box-sizing: border-box; border: 2px solid var(--k-gold); border-bottom: 0; }
+
+/* ── a hero's column ── */
+:root[data-ui="iron"] .ah-hero { display: flex; flex-direction: column; min-height: 0; padding: 8px 4px; }
+:root[data-ui="iron"] .ah-hh { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-bottom: 6px; padding: 0 4px; }
+:root[data-ui="iron"] .ah-face { flex: none; width: 44px; height: 44px; image-rendering: pixelated; background: var(--k-void); }
+:root[data-ui="iron"] .ah-who { flex: 1; min-width: 0; }
+:root[data-ui="iron"] .ah-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ah-nm > b { font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .ah-nm > small { margin-left: 6px; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .ah-st { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ah-st.is-hunt { color: var(--k-ember-3); }
+:root[data-ui="iron"] .ah-st.is-work { color: var(--k-head); }
+:root[data-ui="iron"] .ah .ah-worn > .ah-up { grid-column: span 4; align-self: center; min-width: 0; padding-inline: 4px; }
+:root[data-ui="iron"] .ah-roll { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .ah-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .ah-bh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 12px 0 5px; padding: 0 5px; }
+:root[data-ui="iron"] .ah-bh > b { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-head); }
+:root[data-ui="iron"] .ah-bh > span { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); white-space: nowrap; }
+:root[data-ui="iron"] .ah-bh > .is-full { color: var(--k-warn); font-weight: 700; }
+:root[data-ui="iron"] .ah-held { padding: 0 5px 5px; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-ember-3); }
+:root[data-ui="iron"] .ah-held:empty { display: none; }
+:root[data-ui="iron"] .ah-bag { flex: 1; min-height: 0; overflow-y: auto; }
+:root[data-ui="iron"] .ah-hero.is-out .ah-bag { opacity: .5; }
+:root[data-ui="iron"] .ah-none { padding: 6px; text-align: center; color: var(--k-count); }
+:root[data-ui="iron"] .ah-none:empty { display: none; }
+
+/* ── Storage and the Rares ── */
+:root[data-ui="iron"] .ah-shelf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 28%); gap: 8px; }
+:root[data-ui="iron"] .ah-shelf > .ik-panel { display: flex; flex-direction: column; padding: 6px 4px 8px; }
+:root[data-ui="iron"] .ah-shelf .ah-bh { margin-top: 0; }
+:root[data-ui="iron"] .ah-chests:empty { display: none; }
+:root[data-ui="iron"] .ah-chests { margin-bottom: 6px; padding: 0 4px; }
+:root[data-ui="iron"] .ah-well { height: 188px; overflow-y: auto; }
+:root[data-ui="iron"] .ah-well > .ik-grid { justify-content: start; padding: 0 0 0 4px; }
+:root[data-ui="iron"] .ah-seals { display: block; margin: 0 auto 6px; }
+
+/* ── while something is dragged ── */
+:root[data-ui="iron"] .ah-say { position: absolute; z-index: 4; left: 10px; right: 10px; bottom: 10px; padding: 8px; text-align: center; font-weight: 700; color: var(--k-tab-on); background: var(--k-void); box-shadow: 0 0 0 1px var(--k-ember-1); pointer-events: none; }
+:root[data-ui="iron"] .ah-say:empty { display: none; }
+:root[data-ui="iron"] .ah .is-can { outline: 1px dashed var(--k-bronze-d); outline-offset: -3px; }
+:root[data-ui="iron"] .ah .is-drop { outline: 2px solid var(--k-ember-2); outline-offset: -2px; }
+:root[data-ui="iron"] .ah .is-no > :not(.ah-say) { opacity: .4; }
+:root[data-ui="iron"] .ah .is-no > .ah-say { font-weight: 500; color: var(--k-ink); box-shadow: 0 0 0 1px var(--k-bronze-dd); }
+
+/* ── the panel ── */
+:root[data-ui="iron"] .ah-aside { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 12px; }
+:root[data-ui="iron"] .ah-h, :root[data-ui="iron"] .ah-it h3 { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .02em; color: var(--k-title); }
+:root[data-ui="iron"] .ah-it h3.r-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .ah-it h3.r-epic { color: var(--rar-epic); }
+:root[data-ui="iron"] .ah-it h3.r-unique { color: var(--rar-unique); }
+:root[data-ui="iron"] .ah-it { display: flex; align-items: center; gap: 10px; }
+:root[data-ui="iron"] .ah-it > div { min-width: 0; }
+:root[data-ui="iron"] .ah-it p, :root[data-ui="iron"] .ah-where, :root[data-ui="iron"] .ah-hint { color: var(--k-count); }
+:root[data-ui="iron"] .ah-trait > b { color: var(--k-title); }
+:root[data-ui="iron"] .ah-fx { color: var(--k-gain); font-weight: 700; }
+:root[data-ui="iron"] .ah-cr { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ah-cr:first-child { border-top: 0; }
+:root[data-ui="iron"] .ah-w { font: 700 var(--t-small)/1.25 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .ah-w > em { margin-left: 6px; font: 700 var(--t-micro)/1 var(--f-ui); font-style: normal; color: var(--k-count); white-space: nowrap; }
+:root[data-ui="iron"] .ah-w > :is(.v-best, .v-upgrade) { color: var(--k-gain); }
+:root[data-ui="iron"] .ah-w > .v-tradeoff { color: var(--k-gold); }
+:root[data-ui="iron"] .ah-w > :is(.v-downgrade, .v-cannot) { color: var(--k-loss); }
+:root[data-ui="iron"] .ah-d { font-size: var(--t-micro); line-height: 1.35; color: var(--k-label); }
+:root[data-ui="iron"] .ah-d > * { display: inline-block; margin-right: 8px; font-weight: 500; }
+:root[data-ui="iron"] .ah-d > .is-gain, :root[data-ui="iron"] .ah-imw > i { color: var(--k-gain); }
+:root[data-ui="iron"] .ah-d > .is-loss, :root[data-ui="iron"] .ah-co .is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .ah-d > u { display: block; text-decoration: none; color: var(--k-count); }
+:root[data-ui="iron"] .ah-cr.is-pick { cursor: pointer; padding: 6px; }
+:root[data-ui="iron"] .ah-cr.is-on { outline: 1px solid var(--k-ember-2); outline-offset: -1px; }
+:root[data-ui="iron"] .ah-cr.is-off { opacity: .6; }
+:root[data-ui="iron"] .ah-end { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+:root[data-ui="iron"] :is(.ah-mv, .ah-foot) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+:root[data-ui="iron"] .ah :is(.ah-mv, .ah-foot) > .hh-tool { min-width: 0; padding-inline: 4px; }
+:root[data-ui="iron"] .ah-col { display: grid; gap: 6px; }
+:root[data-ui="iron"] .ah-back { display: flex; align-items: center; gap: 10px; }
+:root[data-ui="iron"] .ah-back > b { color: var(--k-title); }
+:root[data-ui="iron"] .ah-amt { display: flex; align-items: center; gap: 6px; }
+:root[data-ui="iron"] .ah .ah-amt > .hh-tool { flex: none; min-width: 34px; padding-inline: 8px; }
+:root[data-ui="iron"] .ah-amt > span { flex: 1; color: var(--k-label); }
+:root[data-ui="iron"] .ah-amt > input { box-sizing: border-box; width: 76px; height: 30px; padding: 0 8px; text-align: right; border: 1px solid var(--k-bronze-dd); outline: none; background: var(--k-void); color: var(--k-value); font: 700 var(--t-small)/1 var(--f-ui); }
+:root[data-ui="iron"] .ah-amt > input:focus { border-color: var(--k-bronze); }
+:root[data-ui="iron"] .ah-picked { max-height: 188px; overflow-y: auto; }
+
+/* ── Carry Over ── */
+:root[data-ui="iron"] .ah-co { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; text-align: center; }
+:root[data-ui="iron"] .ah-co > div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+:root[data-ui="iron"] .ah-co > i { align-self: center; font: 700 var(--t-num)/1 var(--f-ui); color: var(--k-head); }
+:root[data-ui="iron"] .ah-co b { color: var(--k-value); }
+:root[data-ui="iron"] .ah-co u { text-decoration: none; font-size: var(--t-micro); color: var(--k-count); }
+
+:root[data-ui="iron"] .ah .hw-co-trait { padding-top: 8px; border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ah .hw-co-trait-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .ah .hw-co-ranks { display: inline-flex; gap: 6px; color: var(--k-gain); }
+:root[data-ui="iron"] .ah .hw-co-ranks > s { color: var(--k-count); text-decoration: none; }
+:root[data-ui="iron"] .ah .hw-co-ranks > i { font-style: normal; color: var(--k-count); }
+:root[data-ui="iron"] .ah .hw-co-up { font-size: var(--t-micro); color: var(--k-count); }
+
+/* ── Imbuements ── */
+:root[data-ui="iron"] .ah.is-imbue .ah-left { grid-template-rows: auto minmax(0, 1fr); }
+:root[data-ui="iron"] .ah-imb > li { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 3px 8px; color: var(--k-count); }
+:root[data-ui="iron"] .ah-imb > li > div > * { display: block; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .ah-imb b { color: var(--k-value); }
+:root[data-ui="iron"] .ah-imb b.is-none { font-weight: 500; color: var(--k-count); }
+:root[data-ui="iron"] .ah-imb u { text-decoration: none; font-size: var(--t-micro); }
+:root[data-ui="iron"] .ah-ims { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; padding: 10px 12px; }
+:root[data-ui="iron"] .ah-imf { display: flex; align-items: center; gap: 12px; }
+:root[data-ui="iron"] .ah-imf .ik-tabs { border: 0; }
+:root[data-ui="iron"] .ah-sp { flex: 1; }
+:root[data-ui="iron"] .ah-imn { color: var(--k-count); }
+:root[data-ui="iron"] .ah-iml { min-height: 0; overflow-y: auto; }
+:root[data-ui="iron"] .ah-img { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px 10px; margin-bottom: 8px; }
+:root[data-ui="iron"] .ah-im { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 6px; font: inherit; color: inherit; text-align: left; }
+:root[data-ui="iron"] .ah-im:hover { background: var(--k-void); }
+:root[data-ui="iron"] .ah-im:is(.is-on, :focus-visible) { outline: 1px solid var(--k-ember-2); outline-offset: -1px; }
+:root[data-ui="iron"] .ah-im.is-none > .ik-sock > .hh-icon { opacity: .45; }
+:root[data-ui="iron"] .ah-imw { min-width: 0; line-height: 1.3; }
+:root[data-ui="iron"] .ah-imw > * { display: block; }
+:root[data-ui="iron"] .ah-imw > b { font-size: var(--t-body); color: var(--k-value); }
+:root[data-ui="iron"] .ah-imw > i { font-style: normal; }
+:root[data-ui="iron"] .ah-imw > u { text-decoration: none; font-size: var(--t-micro); color: var(--k-count); }
+
+/* ── a laptop, and a wide monitor ── */
+@container all-heroes (max-width: 1499px) {
+  :root[data-ui="iron"] .ah { --ah-aside: 296px; gap: 5px; }
+  :root[data-ui="iron"] .ah-top { gap: 8px; }
+  :root[data-ui="iron"] .ah .ah-worn > .ah-up { grid-column: span 2; font-size: var(--t-micro); letter-spacing: 0; padding-inline: 0; }
+  :root[data-ui="iron"] .ah :is(.ah-mv, .ah-foot, .ah-amt) > .hh-tool { font-size: var(--t-micro); padding-inline: 2px; }
+  :root[data-ui="iron"] .ah .ah-amt > .hh-tool { min-width: 30px; }
+  :root[data-ui="iron"] .ah-imb u { display: none; }
+  :root[data-ui="iron"] .ah-well { height: 92px; }
+  :root[data-ui="iron"] .ah-aside { padding: 8px 9px; }
+  :root[data-ui="iron"] .ah-cr { gap: 7px; }
+}
+/* a low screen: the worn set and the bag scroll as one, so the bag is never a sliver */
+@container all-heroes (max-height: 780px) {
+  :root[data-ui="iron"] .ah-roll { display: block; overflow-y: auto; }
+  :root[data-ui="iron"] .ah-bag { overflow: visible; }
+}
+@container all-heroes (min-width: 2300px) {
+  :root[data-ui="iron"] .ah { --ah-aside: 520px; }
+  :root[data-ui="iron"] .ah-well { height: 236px; }
+}

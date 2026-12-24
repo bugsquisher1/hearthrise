@@ -1,0 +1,222 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/all-heroes-world.mjs — ALL HEROES, THE FULL SCREEN INVENTORY, PLAYED (?ui=iron; claude/full-inventory).
+//
+//   node tests/all-heroes-world.mjs [--shots DIR] [--only part,part]     exit 0 green, 1 red, 2 harness
+//
+// tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a fresh account of four heroes, only this process's in-memory
+// database moves. Every step presses or drags in the window and reads what the server then holds.
+// mutant-anchors: none — a manual walk of the real game
+// ════════════════════════════════════════════════════════════════════════
+import { mkdirSync } from 'node:fs';
+import { resolve as resolvePath } from 'node:path';
+import { openWorld } from '../tools/qa/local-world.mjs';
+
+const args = process.argv.slice(2), arg = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
+const shots = arg('--shots') ? resolvePath(arg('--shots')) : null, only = arg('--only') ? arg('--only').split(',') : null;
+if (shots) mkdirSync(shots, { recursive: true });
+const fails = [], t0 = Date.now();
+const step = (name, ok, got) => { console.log((ok ? '✓ ' : '✗ ') + name + (ok ? '' : ' :: ' + String(typeof got === 'string' ? got : JSON.stringify(got)).slice(0, 500)) + '  (' + Math.round((Date.now() - t0) / 1000) + ' s)'); if (!ok) fails.push(name); };
+
+const LEVELS = [44, 41, 40, 38];
+const WORN = [
+  { weapon: 'steel_sword', shield: 'ironbound_shield', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', ring1: 'copper_ring', cape: 'woolen_cloak' },
+  { weapon: 'willow_staff', body: 'adept_body', helmet: 'adept_helmet', pants: 'adept_pants', necklace: 'spidersilk_choker' },
+  { weapon: 'willow_longbow', ammo: 'steel_arrows', body: 'studded_body', pants: 'studded_pants', gloves: 'studded_gloves' },
+  { weapon: 'iron_hatchets', body: 'iron_platebody', earrings: 'fang_studs' },
+];
+const BAGS = [
+  { steel_platebody: 1, mithril_platebody: 1, iron_sword: 1, cooked_trout: 730, oak_log: 214, granary_whisker: 12, imbue_brute_edge: 1, iron_ore: 88, wolfbone_torc: 1, longbow: 1, apprentice_body: 1, copper_ore: 41 },
+  { steel_warhammer: 1, cooked_shrimp: 60, iron_helm: 1, imbue_fire_ward: 2, coal: 120, scored_fire_rune: 900, willow_wand: 1, tusker_charm: 1 },
+  { bronze_platebody: 1, bronze_arrows: 900, willow_log: 77, cooked_trout: 50, boarhide_body: 1, boarhide_helmet: 1, flint_ring: 1 },
+  { iron_boots: 1, rune_platebody: 1, coal: 40, iron_ore: 12, steel_hatchets: 1, steel_helm: 1, graypelt_cloak: 1 },
+];
+const BANK = { oak_log: 5200, iron_ore: 1430, coal: 990, mithril_helm: 1, steel_gauntlets: 1, imbue_life_leech: 1, cooked_trout: 300, willow_log: 61, gold_ore: 210, scholar_body: 1, steel_belt: 1 };
+
+const world = await openWorld({ tickMs: false });
+let code = 0;
+try {
+  const sql = async (q, p) => (await world.db.query(q, p || [])).rows;
+  const known = new Set((await sql('select item_id from public.hr_items')).map((r) => r.item_id));
+  const real = (o) => Object.entries(o).filter(([, v]) => known.has(typeof v === 'string' ? v : '') || typeof v === 'number').filter(([k, v]) => typeof v === 'string' || known.has(k));
+  const missing = [...WORN.flatMap((w) => Object.values(w)), ...BAGS.flatMap(Object.keys), ...Object.keys(BANK)].filter((id) => !known.has(id));
+  if (missing.length) console.log('not in the catalogue: ' + [...new Set(missing)].join(' '));
+  const a = await world.play({ account: 'quartermaster', viewport: { width: 1920, height: 1080 }, shots });
+  const { page } = a;
+  await a.createHero('Aldric');
+  await page.waitForSelector('.hs-launchers');
+  const uid = (await sql("select user_id from public.character_names where name = 'Aldric'"))[0].user_id;
+  await sql("update public.hr_flags set enabled = true where key = any (array['imbuements', 'trait_pieces', 'carry_over'])");
+  /* three more heroes, copied from the first as the server keeps one */
+  for (const [slot, name] of [[1, 'Maren'], [2, 'Tobin'], [3, 'Brannoc']]) {
+    const cols = (await sql("select column_name c from information_schema.columns where table_schema = 'public' and table_name = 'player_state' and is_generated = 'NEVER' order by ordinal_position")).map((r) => r.c).filter((c) => c !== 'slot');
+    await sql('insert into public.player_state (slot, ' + cols.join(', ') + ') select ' + slot + ', ' + cols.join(', ') + ' from public.player_state where user_id = $1 and slot = 0 on conflict do nothing', [uid]);
+    await sql('insert into public.character_names (user_id, slot, name, canonical) values ($1, $2, $3, lower($3)) on conflict do nothing', [uid, slot, name]);
+  }
+  for (let s = 0; s < 4; s++) {
+    await sql('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = $3', [uid, LEVELS[s], s]);
+    await sql('delete from public.player_equipment where user_id = $1 and slot = $2', [uid, s]);
+    await sql('delete from public.player_inventory where user_id = $1 and slot = $2', [uid, s]);
+    for (const [k, id] of real(WORN[s])) await sql('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, $2, $3, $4)', [uid, s, k, id]);
+    for (const [id, n] of real(BAGS[s])) await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, $4)', [uid, s, id, n]);
+  }
+  for (const [id, n] of real(BANK)) await sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict (user_id, item_id) do update set qty = excluded.qty', [uid, id, n]);
+  await sql('update public.account_wallet set gold = 412380 where user_id = $1', [uid]);
+  const rare = (base, slot, rarity, trait, n) => sql(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms, escrow)
+    values ($1, 0, $2, $3, 40, $4, $5::jsonb, null, 'wickstead', 600, 1, gen_random_uuid(), $6, $7, null)`, [uid, base, slot, rarity, JSON.stringify(trait.split(' ').map((id) => ({ id, rank: 1 }))), n, Date.now() - n * 1000]);
+  await rare('steel_platebody', 'body', 'rare', 'first_rank', 1);
+  await rare('steel_sword', 'weapon', 'very_rare', 'first_rank file_breaker', 2);
+  await page.goto(page.url().replace(/[?#].*$/, '') + '?ui=iron');
+  await page.waitForSelector('.hs-launchers', { timeout: 60000 });
+  await page.waitForTimeout(2500);
+
+  const W = '.hs-win[data-hs-win="all-heroes"] ', qty = async (s, id) => Number(((await sql('select qty from public.player_inventory where user_id = $1 and slot = $2 and item_id = $3', [uid, s, id]))[0] || { qty: 0 }).qty);
+  const bank = async (id) => Number(((await sql('select qty from public.account_bank where user_id = $1 and item_id = $2', [uid, id]))[0] || { qty: 0 }).qty);
+  const worn = async (s, k) => ((await sql('select item_id from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = $3', [uid, s, k]))[0] || { item_id: null }).item_id;
+  const cell = (key) => page.locator(W + '[data-key="' + key + '"]').first(), msg = () => page.locator(W + '.ah-msg').textContent(), idle = async () => { await page.waitForTimeout(250); await page.waitForFunction((w) => !/…$/.test(document.querySelector(w + '.ah-msg').textContent), W, { timeout: 20000 }); await page.waitForTimeout(300); };
+  const part = async (name, fn) => { if (only && !only.includes(name)) return; try { await fn(); } catch (e) { step(name + ' ran to its end', false, String(e && e.message || e)); await a.shot('stuck-' + name).catch(() => null); } };
+
+  await page.keyboard.press('b');
+  await page.waitForTimeout(1500);
+  await a.shot('inventory');
+  await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click();
+  await page.waitForSelector(W + '.ah-hero', { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  step('AH-1 every hero stands with its bag', await page.locator(W + '.ah-hero').count() === 4, await page.locator(W + '.ah-hero').count());
+  await a.shot('open');
+
+  await part('sizes', async () => {
+    for (const [w, h] of [[1366, 768], [1366, 641], [1920, 1080], [2560, 1440]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(700);
+      await a.shot('open-' + w + 'x' + h);
+      const over = await page.evaluate((sel) => { const out = []; for (const e of document.querySelectorAll(sel + '.ah *')) { const cs = getComputedStyle(e); if (/hidden|auto|scroll/.test(cs.overflowX)) continue; if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && !e.closest('.ik-sock')) out.push(e.className + ' ' + e.scrollWidth + '>' + e.clientWidth); } return [...new Set(out)].slice(0, 8); }, W);
+      step('AH-2 nothing runs out of its box at ' + w + 'x' + h, !over.length, over);
+    }
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.waitForTimeout(500);
+  });
+
+  await part('move', async () => {
+    await cell('b:0:cooked_trout').click();
+    await page.waitForTimeout(300);
+    await a.shot('stack-open');
+    await page.fill(W + '.ah-amt input', '130');
+    await page.locator(W + '[data-hs-act="ah-move"][data-to="1"]').click();
+    await idle();
+    step('AH-3 part of a stack goes to another hero', await qty(0, 'cooked_trout') === 600 && await qty(1, 'cooked_trout') === 130, [await qty(0, 'cooked_trout'), await qty(1, 'cooked_trout'), await msg()]);
+    await page.locator(W + '[data-hs-act="ah-undo"]').click();
+    await idle();
+    step('AH-3 ...and Undo brings it back', await qty(0, 'cooked_trout') === 730 && await qty(1, 'cooked_trout') === 0, [await qty(0, 'cooked_trout'), await msg()]);
+    await cell('b:0:oak_log').dragTo(page.locator(W + '.ah-hero[data-slot="2"] .ah-bag'));
+    await idle();
+    step('AH-4 a stack dragged to a hero lands in its bag', await qty(2, 'oak_log') === 214 && await qty(0, 'oak_log') === 0, [await qty(2, 'oak_log'), await msg()]);
+    await cell('b:2:oak_log').dragTo(page.locator(W + '.ah-store .ah-well'));
+    await idle();
+    step('AH-4 ...and dragged to Storage it joins the stack there', await bank('oak_log') === 5414, [await bank('oak_log'), await msg()]);
+    await cell('s:steel_gauntlets').dragTo(page.locator(W + '.ah-hero[data-slot="0"] .ah-worn'));
+    await idle();
+    step('AH-5 gear from Storage dropped on a worn set goes on', await worn(0, 'gloves') === 'steel_gauntlets', [await worn(0, 'gloves'), await msg()]);
+    await page.locator(W + '[data-hs-act="ah-undo"]').click();
+    await idle();
+    step('AH-5 ...and Undo puts both back', !(await worn(0, 'gloves')) && await bank('steel_gauntlets') === 1, [await worn(0, 'gloves'), await bank('steel_gauntlets'), await msg()]);
+    const body = await worn(3, 'body');
+    await cell('w:3:body').dragTo(page.locator(W + '.ah-hero[data-slot="1"] .ah-bag'));
+    await idle();
+    step('AH-6 worn gear dragged to another hero comes off and goes over', !(await worn(3, 'body')) && await qty(1, body) === 1, [await worn(3, 'body'), await qty(1, body), await msg()]);
+  });
+
+  await part('group', async () => {
+    const before = [await qty(0, 'iron_ore'), await qty(0, 'copper_ore'), await qty(3, 'iron_ore')];
+    await cell('b:0:iron_ore').click();
+    await cell('b:0:copper_ore').click({ modifiers: ['Control'] });
+    await page.waitForTimeout(300);
+    await a.shot('group');
+    await cell('b:0:copper_ore').dragTo(page.locator(W + '.ah-hero[data-slot="3"] .ah-bag'));
+    await idle();
+    step('AH-7 a group goes to another hero in one call', await qty(3, 'iron_ore') === before[2] + before[0] && await qty(3, 'copper_ore') === before[1], [before, await qty(3, 'iron_ore'), await qty(3, 'copper_ore'), await msg()]);
+    await page.locator(W + '[data-hs-act="ah-undo"]').click();
+    await idle();
+    step('AH-7 ...and Undo brings all of it back', await qty(0, 'iron_ore') === before[0] && await qty(3, 'iron_ore') === before[2], [await qty(0, 'iron_ore'), await qty(3, 'iron_ore'), await msg()]);
+  });
+
+  await part('rare', async () => {
+    await page.locator(W + '.ah-rares [data-key]').first().click();
+    await page.waitForTimeout(400);
+    await a.shot('rare-compare');
+    await page.locator(W + '.ah-aside [data-view="carry"]').click();
+    await page.waitForTimeout(2500);
+    await a.shot('carry');
+    const go = page.locator(W + '[data-hs-act="ah-carry-go"]');
+    step('AH-8 Carry Over lists items across the heroes', await page.locator(W + '[data-hs-act="ah-carry-pick"]').count() > 0, await page.locator(W + '.ah-aside').innerText());
+    if (await go.count() && await go.isEnabled()) { await go.click(); await page.waitForTimeout(300); await go.click(); await idle(); step('AH-8 ...and carries it', (await sql("select count(*)::int c from public.player_ledger where user_id = $1 and intent like '%carry%'", [uid]))[0].c > 0, await msg()); }
+  });
+
+  await part('imbue', async () => {
+    await page.locator(W + '[data-tab="imbue"]').click();
+    await page.waitForTimeout(500);
+    await a.shot('imbuements');
+    await page.locator(W + '[data-im="fire_ward"].ah-im').click();
+    await page.waitForTimeout(300);
+    await a.shot('imbuement-open');
+    await page.locator(W + '[data-hs-act="ah-imbue"][data-slot="0"]').click();
+    await idle();
+    step('AH-9 an imbuement in another hero\'s bag goes on this one', (await sql("select count(*)::int c from public.hero_worn_imbue where user_id = $1 and slot = 0", [uid]))[0].c === 1, await msg());
+    await page.locator(W + '[data-tab="all"]').click();
+    await cell('w:0:weapon').click();
+    await page.waitForTimeout(400);
+    await a.shot('weapon-open');
+    step('AH-9 ...and a worn weapon lists the owned ones that fit', await page.locator(W + '.ah-aside [data-im="brute_edge"]').count() === 1, await page.locator(W + '.ah-aside').innerText());
+  });
+
+  await part('sell', async () => {
+    const gold = async () => Number((await sql('select gold from public.account_wallet where user_id = $1', [uid]))[0].gold), had = await gold(), n = await qty(1, 'coal');
+    await cell('b:1:coal').click();
+    await page.locator(W + '.ah-aside [data-view="sell"]').click();
+    await page.waitForTimeout(300);
+    await a.shot('sell');
+    await page.locator(W + '[data-hs-act="ah-sell"]').click();
+    await idle();
+    step('AH-10 a stack in another hero\'s bag sells to the Shop', await qty(1, 'coal') === 0 && n > 0 && await gold() > had, [n, await qty(1, 'coal'), had, await gold(), await msg()]);
+    await page.locator(W + '[data-hs-act="ah-buyback"][data-item="coal"]').first().waitFor();
+    const all = page.locator(W + '[data-hs-act="ah-buyback"][data-item="coal"]'), back = all.first(), many = await all.count();
+    await a.shot('sold');
+    await back.click();
+    await idle();
+    step('AH-10 ...and buys back whole at the same price', await qty(1, 'coal') === n && await gold() === had && await all.count() === many - 1, [await qty(1, 'coal'), had, await gold(), await msg()]);
+    /* a Rare: the same row again, its Traits with it */
+    const rares = async () => JSON.stringify(await sql('select id, base, item_level, rarity, traits, hunt_id, step, instance_id, kill_unit from public.trait_pieces where user_id = $1 order by id', [uid])), was = await rares();
+    await page.locator(W + '.ah-rares [data-key]').last().click();
+    await page.locator(W + '.ah-aside [data-view="sell"]').click();
+    await page.locator(W + '[data-hs-act="ah-sell"]').click();
+    await idle();
+    step('AH-11 a Rare sells', await rares() !== was, await msg());
+    await page.locator(W + '[data-hs-act="ah-buyback"]').first().click();
+    await idle();
+    step('AH-11 ...and comes back as it was', await rares() === was && await gold() === had, [await rares(), was, await msg()]);
+  });
+
+  await part('hunt', async () => {
+    await page.locator('.hs-win[data-hs-win="all-heroes"] [data-hs-close]').first().click();
+    await a.enterHunt('mill_cellar');
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('b');
+    await page.waitForTimeout(800);
+    await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click();
+    await page.waitForTimeout(1200);
+    await a.shot('hunting');
+    const out = page.locator(W + '.ah-hero.is-out');
+    step('AH-12 a hunting hero says why its items stay', await out.count() >= 1 && /hunt ends/.test(await out.first().innerText()), await page.locator(W + '.ah-cols').innerText());
+  });
+
+  step('AH-13 no console errors', a.errors.length === 0, a.errors.join(' | '));
+  step('AH-13 nothing left the machine', a.offsite.length === 0, a.offsite.join(' '));
+} catch (e) {
+  console.error('all-heroes-world: harness', e && e.stack || e);
+  code = 2;
+} finally {
+  await world.close();
+}
+if (!code) code = fails.length ? 1 : 0;
+console.log(code === 0 ? 'all-heroes-world: green' : 'all-heroes-world: RED (' + fails.length + ')');
+process.exit(code);

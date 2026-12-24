@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/full-inventory, 2026-12-23; the full screen Inventory, for v0.3.44): NEW CLIENT VERB hr_item_give_many(p_slot, p_to_slot, p_items, p_idem) gives several bag stacks from one of the caller's heroes to another in one call, all or none. MONEY SURFACE (value-neutral, one account only; pre-EA Security list). hr_item_give's rules, and item_locked. After 1456-item-give.sql. EDGE: none. CLIENT: the All Heroes window (storage-intents.js giveMany), same branch: ships after the apply."
+}

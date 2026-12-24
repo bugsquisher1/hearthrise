@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/full-inventory, 2026-12-23; the full screen Inventory, for v0.3.44): BUY BACK what the account sold to the store in the last hour (its last ten lines), each once, at the price it was sold for. NEW CLIENT VERBS hr_buyback_view() (read) and hr_store_buyback(p_slot, p_sale, p_item, p_idem). MONEY SURFACE (pre-EA Security list): gold out and the same units in through hr_apply; the sale is read from the append-only ledger, the client names no count or price. Restates hr_piece_sell over 1512's image: its journal also keeps step, instance, kill unit and reroll count. After 1512 and 1368. EDGE: none. CLIENT: src/session/buyback-intents.js, same branch: ships after the apply."
+}

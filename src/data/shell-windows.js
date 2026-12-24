@@ -166,6 +166,9 @@ export const SHELL_WINDOWS = Object.freeze([
   /* RECRUIT HEROES (?ui=iron; owner-approved prototype 2026-12-22): the recruit press with each hero's weapon and name (src/shell/windows/recruit.js). Every
      recruit door opens it under the new interface (src/shell/goto.js `recruits`); today's stands in All characters. */
   Object.freeze({ id: 'recruit', label: 'Recruit Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 960, object: 'ledger', launcher: false, modal: true }),
+  /* ALL HEROES (?ui=iron; owner-approved 2026-12-23): the full screen Inventory, every hero's bag at once (src/shell/windows/all-heroes/index.js). `full`: it takes
+     the whole World, the one window the owner's rule "windows over the world, never full-screen" lets do so. The Inventory's All Heroes press opens it, on computers. */
+  Object.freeze({ id: 'all-heroes', label: 'All Heroes', key: null, noShortcut: true, glyph: 'uiPeople', width: 1280, object: 'ledger', launcher: false, modal: true, full: true }),
   /* THE CACHE (?ui=iron; owner-approved prototype 2026-12-22; 1438-ground-caches.sql): a ground's sealed cache, its price and its three rewards
      (src/shell/windows/cache.js). The bag's Open leads here under the new interface; today's panel stands under the picked line. */
   Object.freeze({ id: 'cache', label: 'Cache', key: null, noShortcut: true, glyph: 'uiChest', width: 760, object: 'ledger', launcher: false, modal: true }),

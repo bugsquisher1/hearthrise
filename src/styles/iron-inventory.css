@@ -277,6 +277,8 @@
 :root[data-ui="iron"] .iv-foot > .hw-tab[aria-pressed="true"] { color: var(--k-ember-3); text-decoration-color: var(--k-ember-2); }
 :root[data-ui="iron"] .iv-foot > .ik-search { flex: 0 1 calc(76 * var(--m-tp)); width: auto; min-width: calc(46 * var(--m-tp)); margin-left: auto; }
 :root[data-ui="iron"] .iv-foot > .hh-tool { flex: none; }
+/* All Heroes takes a whole computer screen: no press for it where it could not stand */
+@media (hover: none), (max-width: 1239px) { :root[data-ui="iron"] .iv-foot > .iv-heroes { display: none; } }
 /* two or more picked: their line stands in the foot, over the foot's own presses, so no row of the bag is given up to it (owner 2026-12-23) */
 :root[data-ui="iron"] .iv-foot > .hw-bulk { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; flex-wrap: nowrap; gap: calc(3 * var(--m-ap)); background: none; box-shadow: none; }
 :root[data-ui="iron"] .iv-foot.is-picking > :not(.hw-bulk) { visibility: hidden; }

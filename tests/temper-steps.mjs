@@ -125,9 +125,9 @@ const MUTANTS = [
   ['the fee is the whole price', 'src/core/temper-steps.js', 'fee: Math.ceil((mh * (1000 - T.kitSharePm) * w) / 1000000),', 'fee: Math.ceil((mh * 1000 * w) / 1000000),'],
   ['slot weights ignored in the price', 'src/core/temper-steps.js', 'return Math.ceil((T.hoursPm * SLOTS.length * GEAR_STEPS.slotPm[slot] * r) / (1000 * RANK_SUM));', 'return Math.ceil((T.hoursPm * r) / RANK_SUM);'],
   ['the re-seat costs the whole ranks', 'src/core/temper-steps.js', 'Math.ceil((mh * T.carryPm * wage(whole(itemLevel) || 1)) / 1000000)', 'Math.ceil((mh * 1000 * wage(whole(itemLevel) || 1)) / 1000000)'],
-  ['the gear part reads no Temper', 'src/core/hunt/danger.js', 'return il > 0 ? il + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0;', 'return il > 0 ? il + weaponCutSteps(it) : 0;'],
-  ['an empty slot takes its rank', 'src/core/hunt/danger.js', 'return il > 0 ? il + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0;', 'return il + temperLevelsOn(temperSteps, slot);'],
-  ['the snapshot drops the ranks', 'src/core/member.js', 'const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps);', 'const gearPm = gearPartPm(c.equipment, c.items);'],
+  ['the gear part reads no Temper', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };', 'il + plus(slot) + weaponCutSteps(it) : 0; };'],
+  ['an empty slot takes its rank', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : temperLevelsOn(temperSteps, slot); };'],
+  ['the snapshot drops the ranks', 'src/core/member.js', 'const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const gearPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);'],
   ['a rank past 5 counts', 'src/core/temper-steps.js', 'return temperSteps && own(temperSteps, slot) ? Math.min(T.ranks, whole(temperSteps[slot])) * T.ilPerRank : 0;', 'return temperSteps && own(temperSteps, slot) ? whole(temperSteps[slot]) * T.ilPerRank : 0;'],
   ['carry onto a lower tier', 'src/core/carry-over.js', "t.tier - f.tier < GEAR_STEPS.carryOver.tierMin) return { ok: false, why: 'lower_tier' };", "t.tier - f.tier < -9) return { ok: false, why: 'lower_tier' };"],
   ['carry onto a piece with a Trait', 'src/core/carry-over.js', "if (Array.isArray(t.traits) && t.traits.length > 0) return { ok: false, why: 'not_plain' };", ''],
@@ -139,7 +139,7 @@ const MUTANTS = [
   ['a rank gained costs no gold', 'src/core/carry-over.js', ' + raiseFee(gained, t.itemLevel)', ''],
   ['the parts ignore rank', 'src/core/carry-over.js', 'CARRY.partsBase + rank;', 'CARRY.partsBase + 1;'],
   ['a rank takes the kit of the band below', 'src/core/trades.js', "export const temperKitAt = (itemLevel) => faceOf('temper_kit', bandOf(itemLevel));", "export const temperKitAt = (itemLevel) => faceOf('temper_kit', Math.max(0, bandOf(itemLevel) - 1));"],
-  ['the defense part reads no Temper', 'src/core/hunt/amount.js', '    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot);', '    const il = itemLevelOf(it);'],
+  ['the defense part reads no Temper', 'src/core/hunt/amount.js', '    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot) +', '    const il = itemLevelOf(it) +'],
   ['a forged rank counts past 5 on the defense part', 'src/core/temper-steps.js', 'return temperSteps && own(temperSteps, slot) ? Math.min(T.ranks, whole(temperSteps[slot])) * T.ilPerRank : 0;', 'return temperSteps && own(temperSteps, slot) ? Math.min(9, whole(temperSteps[slot])) * T.ilPerRank : 0;'],
 ];
 

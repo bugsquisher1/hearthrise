@@ -402,7 +402,7 @@ const MUTANTS = [
   ['the arrow marks a piece far behind the hero', 'src/shell/windows/shop-iron/shelves.js', 'wantsIt(h, id, worn[i]) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)', 'wantsIt(h, id, worn[i])'],
   ['the arrow does not see the bag\'s own pieces', 'src/shell/windows/shop-iron/shelves.js', '...upgradeOf(h).ops }', '}'],
   ['the arrow stands on a ring the bag holds', 'src/shell/windows/shop-iron/shelves.js', '=> r.id === id && r.qty > 0)', '=> false)'],
-  ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
+  ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) + plusOf(id) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
   ['the counter says where a piece is worn, not what it is', 'src/shell/windows/shop-iron/kinds.js', 'if (it.slot) return gearWords(id);', 'if (it.slot) return it.slot;'],
   ['a number the role does not fight with makes a trade', 'src/shell/windows/shop-iron/compare.js', '.filter((c) => c.main).map(', '.map('],
   ['the counter calls a trade another build', 'src/shell/windows/shop-iron/compare.js', "tradeoff: 'side'", "tradeoff: 'role'"],

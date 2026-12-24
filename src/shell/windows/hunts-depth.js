@@ -27,7 +27,7 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { readingAt } from '../depth-math.js';
 import { dropAsk } from '../armed-ask.js';
-import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
+import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, returnWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
 import { drawScene, drawMark, sceneFit } from './depth-scene.js';
 import { riskTip, pageOn } from './hunt-facts.js';
 import { patchLoot } from './hunt-loot.js';
@@ -109,7 +109,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   const first = !HELD.has(box);
   HELD.set(box, { f, sc, ctx });
   /* on a return the readings say the sentence over the picture in numbers: where the page is too short for both, it is their tooltip (hunts-iron.css) */
-  if (first) hover(box.querySelector('.hd-trip'), () => { const g = HELD.get(box).f; return g.last === null || g.live ? '' : tipCard(t('depth.head'), '', tipLine(t('depth.returns', { last: g.last, start: g.start }))); });
+  if (first) hover(box.querySelector('.hd-trip'), () => { const g = HELD.get(box).f; return g.last === null || g.live ? '' : tipCard(t('depth.head'), '', tipLine(returnWords(g))); });
   if (first) hover(box.querySelector('.hd-read'), () => { const h = HELD.get(box); return tipCard(t('depth.tip_title'), t('depth.tip_sub'), tipLine(t('depth.tip_rows')) + tipLine(previewWords(h.f))); });
   /* a hidden tab has no width: its picture waits for the tab */
   const wide = Math.floor(box.clientWidth / 2);
@@ -137,7 +137,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   cls(box, 'is-back', visited);
   /* a first visit reads what Depth is, a return where the last hunt ended and the next opens; in a hunt the readings say it all */
   prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
-  text(box.querySelector('.hd-intro'), visited ? t('depth.returns', { last: f.last, start: f.start }) : t('depth.intro', { of: DEPTHS }));
+  text(box.querySelector('.hd-intro'), visited ? returnWords(f) : t('depth.intro', { of: DEPTHS }));
   /* another Depth is read, never set: the line says where the hunt really starts */
   const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.of) }) : t('depth.stays_start', { at: ofDepths(at0, f.of) });
   const say = (d) => {

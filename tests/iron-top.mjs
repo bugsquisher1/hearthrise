@@ -846,11 +846,12 @@ async function slimAt({ page }, where, fails, shot) {
     const need = ['bar', 'medal', 'dock', 'zoom'].concat(hunt ? ['feed', 'stats', 'party', 'name', 'purse'] : ['stamina', 'online']), lost = need.filter((k) => !b[k] || !inside(b[k], width));
     const met = need.flatMap((k, i) => need.slice(i + 1).filter((m) => !(k === 'bar' && m === 'medal') && b[k] && b[m] && over(b[k], b[m])).map((m) => k + '/' + m));
     if (lost.length || met.length) fails.push(at + ' missing or off the screen: ' + (lost.join() || 'none') + ', one on another: ' + (met.join() || 'none') + ': ' + JSON.stringify(b));
-    /* a party of four stands whole over the loot list with all its lines in */
-    const four = !hunt ? 4 : await page.evaluate(() => { const list = document.querySelector('.hi-feed-l.is-loot'); for (let i = list.children.length; i < 6; i++) list.insertAdjacentHTML('beforeend', '<li class="hi-feed-i" data-try><i></i><span><i class="hi-feed-n">Bone</i></span><b>65 gp</b></li>');
+    /* a party of four stands whole over the loot list with all its lines in, and no Mana bar squeezed thin to make the room (hud-room.js fitCards) */
+    const [four, thin] = !hunt ? [4, 0] : await page.evaluate(() => { const list = document.querySelector('.hi-feed-l.is-loot'); for (let i = list.children.length; i < 6; i++) list.insertAdjacentHTML('beforeend', '<li class="hi-feed-i" data-try><i></i><span><i class="hi-feed-n">Bone</i></span><b>65 gp</b></li>');
       const top = document.querySelector('.hi-feed').getBoundingClientRect().top, body = document.querySelector('.hp-members').parentElement.getBoundingClientRect();
-      const n = [...document.querySelectorAll('.hp-members > *')].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom <= body.bottom + 1 && r.bottom <= top; }).length; list.querySelectorAll('[data-try]').forEach((e) => e.remove()); return n; });
+      const n = [...document.querySelectorAll('.hp-members > *')].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom <= body.bottom + 1 && r.bottom <= top; }).length; const m = [...document.querySelectorAll('.hp-members .hh-gauge.is-mana')].filter((e) => e.offsetHeight < 10).length; list.querySelectorAll('[data-try]').forEach((e) => e.remove()); return [n, m]; });
     if (four !== 4) fails.push(at + ' ' + four + ' of the four seats stand whole over the loot list');
+    if (thin) fails.push(at + ' ' + thin + ' of the four Mana bars are squeezed thin over the loot list');
     const words = await page.evaluate(() => [...document.querySelectorAll('.hi-dock-g .hs-launch-word')].map((e) => (e.getClientRects().length && e.scrollWidth <= e.clientWidth + 1 ? e.textContent : '')).join());
     if (words !== 'Town,Social,Menu') fails.push(at + ' the menu\'s words read ' + JSON.stringify(words));
     /* the end headings (Supplies, and Ammo or Whetstone) keep off the frame's corner braces, 30 px wide at the words' height */
@@ -1206,7 +1207,7 @@ const MUTANTS = [
   ['IT-29 a long name runs under the gold on half a screen (T167)', 'src/styles/iron-hud.css', '@container hud (max-width: 1060px)', '@container hud (max-width: 106px)'],
   ['IT-29 the longest name runs under the gold on a laptop (T169)', 'src/shell/widgets/hunt-topbar.js', 'name.textContent.length > 20', 'name.textContent.length > 200'],
   ['IT-29 the tall cards open beside a wide plate at 1100x800 (T167)', 'src/shell/widgets/party-panel.js', 'SLIM_CARDS_ROOM = 1000', 'SLIM_CARDS_ROOM = 800'],
-  ['IT-23 a low half screen shows three of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
+  ['IT-23 a low half screen squeezes the Mana bars of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
   ['IT-23 half a screen cuts Character to the room over the menu', 'src/shell/window-fit.js', ' || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity))', ''],
   ['IT-23 the purse lies on the ground\'s name on half a screen', 'src/styles/iron-top.css', '  :root[data-ui="iron"]:not([data-hud-slim]) .app', '  :root[data-ui="iron"] .app'],
   ['IT-23 the menu lies on the Hunts window on half a screen', 'src/shell/window-fit.js', "w.classList.contains('is-modal') || slimHud(w))", "w.classList.contains('is-modal'))"],

@@ -122,6 +122,9 @@ export const SETWIN_TEXT = Object.freeze({
   row_hud_act: 'Action Bar',
   row_hud_act_h: 'Shows the abilities and supplies used during hunts.',
   row_hud_act_s: 'Actions',
+  row_hud_fx: 'Status Effects',
+  row_hud_fx_h: 'Shows active effects beside the Action Bar during hunts.',
+  row_hud_fx_s: 'Effects',
   hud_find: '{name} Panel',
 
   /* Combat Text */

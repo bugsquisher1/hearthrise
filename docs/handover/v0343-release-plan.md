@@ -1,4 +1,6 @@
-# v0.3.42: release plan
+# v0.3.43: release plan
+
+(This set was called v0.3.42 until 2026-12-24, when the Christmas tree shipped under that number.)
 
 Branch: `claude/rares-multi-select`. It ships after v0.3.41.
 

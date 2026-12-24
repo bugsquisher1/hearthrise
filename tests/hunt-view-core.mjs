@@ -519,7 +519,7 @@ async function rules(M) {
       }
     };
     look(join(M.base, 'src'));
-    const readouts = ['src/hunt-view/scene-read.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/iron-target.js', 'src/shell/widgets/party-panel.js'];   // iron-target: whom the hero has turned to, the target frame under ?ui=iron
+    const readouts = ['src/hunt-view/scene-read.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/iron-effects.js', 'src/shell/widgets/iron-target.js', 'src/shell/widgets/party-panel.js'];   // iron-effects: a shield's points left, on its icon; iron-target: whom the hero has turned to, the target frame under ?ui=iron
     ok('HUD-3', readers.sort().join() === readouts.join(), 'what plays between saves is read by ' + readers.join(', ') + ' (only the readouts may)');
     const own = readFileSync(join(M.base, 'src/shell/hud-predict.js'), 'utf8');
     ok('HUD-3', !/\b(rpc|accrue|edgeIntent)\(|intents\.js/.test(own), 'the prediction module asks the server something');
@@ -607,7 +607,7 @@ const MUTANTS = [
   ['gold counts unsold loot at its shop price (SEC-1, Brannoc 10-22)', 'src/session/hunt-sections.js', 'gold: num(v.coins),', 'gold: num(v.gold),'],
   ['the hunt bag reads what was loaded, not what is left (SEC-4)', 'src/session/hunt-sections.js', 'int(l.left) !== null && l.left > 0 ? { id: l.item, qty: l.left }', 'int(l.loaded) !== null && l.loaded > 0 ? { id: l.item, qty: l.loaded }'],
   ['a training row reads Level XP', 'src/session/hunt-sections.js', "Object.entries(m).filter(([k]) => k !== 'level')", 'Object.entries(m)'],
-  ['the session clock runs from each answer (SEC-3, live v0.2.23)', 'src/session/hunt-sections.js', 'return a.sessionMs + Math.max(0, serverNowMs - a.settledMs);', 'return a.sessionMs;'],
+  ['the session clock runs from each answer (SEC-3, live v0.2.23)', 'src/session/hunt-clock.js', 'return a.sessionMs + Math.max(0, serverNowMs - a.settledMs);', 'return a.sessionMs;'],
   ['a role read off the outfit', 'src/session/hunt-sections.js', 'role: roleForWeapon(str(m.weapon), str(m.role_pick)),', "role: roleForWeapon(str(m.weapon) || (m.outfit ? 'shield' : null), str(m.role_pick)),"],
   ['the bleed badge defaults on for monsters', 'src/data/combat-text.js', "label: 'Bleed stack count', on: on(false, true)", "label: 'Bleed stack count', on: on(true, true)"],
   ['a forged toggle passes', 'src/session/residue.js', "for (const k of ['regular', 'boss']) if (typeof r[k] === 'boolean') e[k] = r[k];", 'Object.assign(e, r);'],

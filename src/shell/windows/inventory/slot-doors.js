@@ -109,6 +109,7 @@ export function patchReroll(line, st, ctx, o) {
   const open = st.sc.reroll;
   if (open && open.slot !== st.sc.slot) st.sc.reroll = null;
   const on = !!st.sc.reroll;
+  cls(line, 'is-reroll', on);   // ?ui=iron: the panel stands alone in the line
   if (drawn(line, ctx, 'hw-reroll-host', on, on, reroll, 'rerollLineHtml')) reroll.body.patchReroll(line, st, ctx, o);
 }
 

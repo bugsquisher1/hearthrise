@@ -73,7 +73,7 @@ function headHtml(st, ctx, sub, price, sold) {
   const link = ctx.account && ctx.account.social && !piece ? small('m-link', 'uiChat', t('details.link'), false) : '';
   const lock = piece || sub.slot ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, !st.rules || st.sc.pending);
   return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'
-    + '<div class="it-name"><b class="' + (piece ? pieceGem(piece) : '') + '">' + esc(piece ? pieceName(piece) : itemName(id)) + '</b>'
+    + '<div class="it-name"><b class="it-title ' + (piece ? pieceGem(piece) : '') + '">' + esc(piece ? pieceName(piece) : itemName(id)) + '</b>'
     + '<small>' + (piece ? '<i class="' + pieceGem(piece) + '">' + esc(standingWord(piece)) + '</i> ' : '') + esc(typeWords(id, piece)) + '</small>'
     + '<div class="it-two">' + out.join('') + '</div></div><div class="it-tools">' + lock + link + '</div>';
 }

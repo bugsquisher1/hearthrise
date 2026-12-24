@@ -37,10 +37,18 @@
 // a late sheet may not name a class that windows.css rules and that more than one
 // window builds: name the element for its window, or scope the rule.
 //
+// A :has() RULE NAMES WHAT IT STYLES (2026-12-23)
+// ----------------------------------------------
+// Tyler, live v0.3.40: selecting Inventory items "feels a bit laggy". A browser keeps ONE list of what the :has()
+// rules style, and restyles all of it under the shell when a class any of them asks about (is-on) changes anywhere.
+// Three rules ended in "> :not(.x)", which is every element: each press restyled the whole screen, about 1,440
+// elements, four times, 88 ms of code against 20 ms on the old look. So the last part of a rule with a :has()
+// before it names a class or an id: never :not() alone, a bare tag or an attribute.
+//
 // USAGE
-//   node tests/dead-css.mjs            # guard: fail if a dead class rule or a leaking one exists
+//   node tests/dead-css.mjs            # guard: fail if a dead class rule, a leaking one or a costly :has() exists
 //   node tests/dead-css.mjs --report   # print the census
-//   node tests/dead-css.mjs --selftest # mutation proof: plant a dead rule, then a leaking one -> red
+//   node tests/dead-css.mjs --selftest # mutation proof: plant a dead rule, a leaking one, a costly :has() -> red
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -208,8 +216,49 @@ function leaks() {
   return out;
 }
 
+/* `s` split at the top-level characters `seps` holds (none inside brackets or quotes). */
+function splitTop(s, seps) {
+  const out = [];
+  let depth = 0, quote = '', at = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) { if (c === quote) quote = ''; } else if (c === '"' || c === "'") quote = c;
+    else if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') depth--;
+    else if (!depth && seps.includes(c)) { out.push(s.slice(at, i)); at = i + 1; }
+  }
+  return out.concat(s.slice(at)).map(x => x.trim()).filter(Boolean);
+}
+
+/* Does the compound `c` name a class or an id it must have (every choice of an :is() naming one counts)? */
+function names(c) {
+  let own = '';
+  for (let i = 0; i < c.length;) {
+    const fn = /^::?([\w-]+)\(/.exec(c.slice(i));
+    if (!fn && c[i] !== '[') { own += c[i++]; continue; }
+    let j = i + (fn ? fn[0].length : 1), depth = 1;
+    for (; j < c.length && depth; j++) { if (c[j] === '(' || c[j] === '[') depth++; else if (c[j] === ')' || c[j] === ']') depth--; }
+    if (fn && /^(is|where)$/.test(fn[1]) && splitTop(c.slice(i + fn[0].length, j - 1), ',').every(x => names(splitTop(x, ' >+~\n').at(-1)))) return true;
+    i = j;
+  }
+  return /[.#][\w-]/.test(own);
+}
+
+/** The rules whose :has() stands before a last part that names no class or id: one class change restyles far more than they mean. */
+function costly() {
+  const out = [];
+  for (const rel of sheets()) {
+    const css = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    for (const r of rules(css)) for (const b of splitTop(r.prelude, ',')) {
+      const parts = splitTop(b, ' >+~\n');
+      if (parts.slice(0, -1).some(p => p.includes(':has(')) && !names(parts.at(-1))) out.push(rel + ':' + css.slice(0, r.preludeStart).split('\n').length + '  ' + b.replace(/\s+/g, ' '));
+    }
+  }
+  return out;
+}
+
 function main() {
-  const rows = census(), leaking = leaks();
+  const rows = census(), leaking = leaks(), slow = costly();
   if (process.argv.includes('--report')) {
     console.log('dead class rules: ' + rows.length);
     for (const r of rows) console.log('  ' + r.file + ':' + r.line + '  ' + r.selector);
@@ -227,7 +276,13 @@ function main() {
     console.error('Give the element a class of its own window, or scope the rule to the window.');
     return 1;
   }
-  console.log('PASS dead-css: every class rule across ' + sheets().length + ' stylesheets is named by shipped JS or HTML, and no window\'s own sheet restyles another.');
+  if (slow.length) {
+    console.error('FAIL dead-css: ' + slow.length + ' rule(s) with a :has() end in a part that names no class or id, so one class change restyles the screen.');
+    for (const l of slow) console.error('  ' + l);
+    console.error('End the rule in the class of what it styles, or have the script that knows the state put a class on the box.');
+    return 1;
+  }
+  console.log('PASS dead-css: every class rule across ' + sheets().length + ' stylesheets is named by shipped JS or HTML, no window\'s own sheet restyles another, and every :has() rule names what it styles.');
   return 0;
 }
 
@@ -252,6 +307,15 @@ function selftest() {
   try { fs.writeFileSync(work, was + '\n.hs-win .hw-fit-name { display: none; }\n'); leaked = leaks().length; } finally { fs.writeFileSync(work, was); }
   if (leaked !== 1) { console.error('SELFTEST FAIL: the planted leak read ' + leaked + ' rule(s), not 1.'); return 1; }
   console.log('SELFTEST PASS dead-css: a leaking rule in work.css -> RED, removed -> GREEN.');
+  // the rules v0.3.40 shipped, and the shapes beside them; the named ones stay green
+  if (costly().length) { console.error('SELFTEST INCONCLUSIVE: a costly :has() rule stands already.'); return 1; }
+  const bad = ['.wk:has(.wk-x.is-on) > :not(.wk-y)', '.wk:has(.wk-x) .wk-y > *', '.wk:has(.wk-x) .wk-y > span', '.wk:has(.wk-x) [data-hs-act="wk"]', '.wk:has(.wk-x) > :is(.wk-y, b)'];
+  const good = ['.wk:has(.wk-x) > .wk-y:not(.is-on)', '.wk:has(.wk-x) > :is(.wk-y, .wk-z)', '.wk .wk-y:has(> b)', '.wk.is-on > :not(.wk-y)'];
+  let found = [];
+  try { fs.writeFileSync(work, was + '\n' + bad.concat(good).map(x => x + ' { color: red; }').join('\n') + '\n'); found = costly(); } finally { fs.writeFileSync(work, was); }
+  const missed = bad.filter(x => !found.some(l => l.endsWith('  ' + x)));
+  if (missed.length || found.length !== bad.length) { console.error('SELFTEST FAIL: the costly :has() check missed ' + JSON.stringify(missed) + ' and read ' + JSON.stringify(found)); return 1; }
+  console.log('SELFTEST PASS dead-css: ' + bad.length + ' costly :has() rules in work.css -> RED, ' + good.length + ' named ones -> GREEN.');
   return 0;
 }
 

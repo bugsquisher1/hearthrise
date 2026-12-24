@@ -45,7 +45,7 @@ import { foodStockOf } from './vitals-hub.js';
 import { nameEditorHtml } from '../inline-name.js';
 import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, followOf } from './settings-intent.js';
 import { firstTargetHtml } from './first-target.js';
-import { staminaRowHtml } from './iron-stamina.js';
+import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
@@ -53,6 +53,7 @@ import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patch
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
+import { effectsHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -99,7 +100,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
     + rows('r') + DIVIDER + equipped + '</div>'
     + suppliesHtml() + equipHtml()
     + '<div class="ik-panel hi-menu" role="menu"><b class="hi-pop-h"></b>' + ['edit', 'toggle', 'clear'].map((x) => '<button type="button" class="hh-seg" role="menuitem" data-hs-act="hi-menu" data-x="' + x + '"></button>').join('') + '</div>'
-    + '<div class="hb-tip" role="tooltip"></div><div class="ik-panel hi-town">' + staminaRowHtml() + '</div>'
+    + effectsHtml() + '<div class="hb-tip" role="tooltip"></div><div class="ik-panel hi-town">' + staminaRowHtml() + workRowHtml() + '</div>'
     + '<div class="hb-drop" role="menu" aria-label="' + t('widgets.drop_the_action') + '"><b class="hb-drop-t"></b>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="swap"></button>'
     + '<button type="button" class="hh-tool" role="menuitem" data-hs-act="drop" data-x="insert">' + t('widgets.insert_here') + '</button>'
@@ -179,6 +180,7 @@ export function patchIronBar(el, ctx, b) {
   patchMedal(el.querySelector('.hi-medal'), bar, cs, { hp, mana, xp, level: v.level, name: nameOf(cs), lines }, b.now);
   attr(bar, 'style', '--hi-heat:' + Math.round((xp || 0) * 50) / 50);
   cls(bar, 'is-idle', !hero);   // home from a hunt: Stamina stands here, not in the Analyzer
+  if (!hero) patchWorkRow(el, ctx);
   const says = (k, cur, max, f) => {
     const at = el.querySelector('[data-v="' + k + '"]'), known = Number.isFinite(cur) && Number.isFinite(max);
     text(at.firstChild, !known ? '–' : pct ? Math.round(f * 100) + '%' : whole(cur));
@@ -218,6 +220,7 @@ export function patchIronBar(el, ctx, b) {
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
+  patchEffects(el, ctx, hero);
   patchControlsRail(el, cs, set);
   /* the rail's presses stand once the hero's settings section has come (hidden before it, never an off press with no reason: tests/say-why.mjs SW-2) */
   for (const p of el.querySelectorAll('.hi-rail > .hi-pop')) prop(p, 'hidden', !set);
@@ -299,6 +302,7 @@ function tipFor(el, action, hit) {
   }
   if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);
+  if (action === 'hi-fx') return effectTip(el, hit);
   if (action === 'hi-head' && hit.getAttribute('data-x') !== 'equipped') return () => tipOfHead(el, hit.getAttribute('data-x'));
   return null;
 }
@@ -460,6 +464,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));
+  if (action === 'hi-fx-switch') { flipEffects(cs); repaint(); }
   if (action === 'hi-pct') { setFold(cs, 'hb.pct', !foldOpen(cs, 'hb.pct')); repaint(); }
   if (action === 'hi-fold') {
     const key = hit.getAttribute('data-x');

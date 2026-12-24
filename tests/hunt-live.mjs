@@ -152,6 +152,7 @@
 //   LV-R  RECONCILE: a prediction forced off the server's world is judged
 //         `diverged` at the next commit, and the reseed eases every unit onto its true
 //         tile with no frame moving a unit more than one tile.
+//   LV-FX THE EFFECTS BESIDE THE LEVEL (owner 2026-12-23): each effect stands from its blow to its end, names the item that laid it, and the item's own wait
 //   LV-HUD THE HUD BETWEEN SAVES (lane/c-settle-flush): the prediction's ledger of the viewer's Level XP between two saved points is
 //         what the save reaching the second credits, window for window, and it counts the kills the viewer stood in the world for.
 //   LV-CLASS PARTY LEVEL XP (Tyler 2026-10-31: better only with different classes): a mixed pair earns the table's
@@ -637,6 +638,19 @@ function rules(M) {
     ok('LV-U', aheadXp.join() === nextXp.join(), 'the prediction past the last commit shows ' + aheadXp + ', the next commit pays ' + nextXp);
   }
 
+  { /* LV-FX THE EFFECTS BESIDE THE LEVEL (owner 2026-12-23; src/hunt-view/effect-ledger.js): a tank in Quarry Chain. Each Guarded the hunt plays is a span
+       from its blow to its end, laid by the item, with the item's own wait beside it; a start point in the middle keeps what stood; asking moves nothing */
+    const mi = memberOf(M, 'a', 0, 'tank', 12), seen = [];
+    mi.hero = Object.assign({}, mi.hero, { wornSignature: 'quarry_chain' });
+    const r = run(M, [mi], 96000, { onTick: ({ t, E }) => { const x = E.effects(E.selfUnit(), t); if (x) seen.push({ t, sig: x.signature, on: x.list.filter((e) => e.id === 'guarded'), wait: x.list.filter((e) => e.kind === 'clock') }); } });
+    const ons = r.fed.events.filter((e) => e.type === 'status_on' && e.status === 'guarded').map((e) => e.atMs), offs = r.fed.events.filter((e) => e.type === 'status_off' && e.status === 'guarded').map((e) => e.atMs);
+    const stood = (t) => ons.some((a, i) => a <= t && t < (offs[i] ?? Infinity)), wrong = seen.filter((x) => (x.on.length > 0) !== stood(x.t));
+    ok('LV-FX', ons.length > 1 && seen.every((x) => x.sig === 'quarry_chain'), 'CONTROL: Quarry Chain set off ' + ons.length + ' times');
+    ok('LV-FX', wrong.length === 0, 'the effects say otherwise than the hunt at ' + wrong.slice(0, 4).map((x) => x.t - T0).join() + ' ms (on at ' + ons.map((x) => x - T0).join() + ')');
+    ok('LV-FX', seen.every((x) => x.on.every((e) => e.src && e.src.k === 'signature' && e.src.id === 'quarry_chain' && e.by === r.E.selfUnit() && e.ms <= 4000)), 'Guarded does not name Quarry Chain: ' + JSON.stringify((seen.find((x) => x.on.length) || {}).on));
+    ok('LV-FX', ons.every((a) => seen.filter((x) => x.t >= a && x.t < a + 6000).every((x) => x.wait.length === 1 && x.wait[0].from === a)), 'the item\'s own wait is not the 6 s from its blow');
+    ok('LV-FX', r.verdicts.every((x) => x.v === 'match'), 'asking for the effects moved the prediction');
+  }
   { // LV-HUD: THE HUD BETWEEN SAVES (lane/c-settle-flush; src/hunt-view/hud-ledger.js, src/shell/hud-predict.js): what the prediction says the
     // viewer gained between two saved points is, Level XP for Level XP, what the save that reaches the second one credits; and it counts the kills.
     const mis = [memberOf(M, 'a', 0, 'melee_dps', 12), memberOf(M, 'b', 1, 'tank', 14)];
@@ -2463,6 +2477,9 @@ const MUTANTS = [
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
   ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'levelNow: lowest });', 'levelNow: endsAt === null ? null : charLevelFromXp(m.state.levelXp) });', /^LV-OUTGROWN-TWO: browser closed/],
   ['a party-only spell casts alone (LV-TANK)', 'src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '', /^LV-TANK: a tank alone: browser closed/],
+  ['an effect ends when its length says, never when it goes (LV-FX)', 'src/hunt-view/effect-ledger.js', "    if (was) was.to = ev.atMs;\n", '', /^LV-FX: the effects say otherwise/],
+  ['an effect names no source (LV-FX)', 'src/hunt-view/effect-ledger.js', "{ k: 'signature', id: ids[0] } : null;", 'null : null;', /^LV-FX: Guarded does not name/],
+  ['a Signature shows no wait (LV-FX)', 'src/hunt-view/effect-ledger.js', "  readClocks(book, units, at);\n", '', /^LV-FX: the item's own wait/],
   /* LV-HUD (lane/c-settle-flush): the HUD's ledger, each half planted away */
   ['the HUD ledger never counts the viewer\'s Level XP (LV-HUD)', 'src/hunt-view/hud-ledger.js', "lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx", 'lx: last.lx', /^LV-HUD: the prediction between saves/],
   ['the HUD ledger counts no kill (LV-HUD)', 'src/hunt-view/hud-ledger.js', "      const row = ev.type === 'kill' && sim.units ? sim.units[ev.t] : null;", "      const row = null;", /^LV-HUD: the ledger counted no kill/],

@@ -45,7 +45,7 @@ const LOW_MS = 2 * 3600000;   // Stamina under this is said in the warning color
 /** The tab's first blocks. `after`: what a hero does after the hunt (./hunt-after-pane.js), over the supplies. */
 export const prepHtml = (after = '') => '<p class="hi-note hw-hunt-pack"></p><div class="hp-stamina ik-row" tabindex="0"><span>' + esc(t('depth.low_stamina')) + '</span><b></b></div>'
   + '<div class="hp-cost ik-row" tabindex="0"><span>' + esc(t('depth.supply_cost')) + '</span><b></b></div>'
-  + '<section class="hp-needs">' + h4('depth.needs') + '<ul class="hi-lines"></ul></section>' + after
+  + '<section class="hp-needs">' + h4('depth.needs') + IK.btn(t('depth.add_all'), { act: 'prep-all', link: true, cls: 'hp-all', attrs: { hidden: true } }) + '<ul class="hi-lines"></ul></section>' + after
   + '<section class="hp-supplies">' + '<div class="hp-heads">' + h4('depth.supplies') + COLS.map(([, k]) => '<span>' + esc(t(k)) + '</span>').join('') + '</div><div class="hp-table"></div></section>'
   + '<section class="hi-store">' + h4('depth.auto_buys') + '<dl class="hf-rows"></dl></section>';
 
@@ -184,6 +184,10 @@ export function patchHeroes(det, ctx, v) {
   /* Storage and the bar are a town's: during a hunt its lines wait for the next one */
   const needs = v.now ? [] : needsOf(cs, heroes, v.r.hunt, v.other), box = det.querySelector('.hp-needs');
   prop(box, 'hidden', !needs.length);
+  /* the same press on several heroes' lines is one press too (2026-12-24: four heroes, four presses); a Withdraw stays a hero's own, Storage being one stock for all */
+  const all = box.querySelector('.hp-all'), { pending } = v;
+  prop(all, 'hidden', needs.filter((l) => l.bar).length < 2);
+  prop(all, 'disabled', pending);
   rows(box.querySelector('.hi-lines'), needs, {
     key: (l) => l.key,
     build: () => element(ctx.doc, '<li class="hp-need"><b></b><span></span><span class="hi-line-do"></span></li>'),

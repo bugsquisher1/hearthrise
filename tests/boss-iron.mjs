@@ -23,7 +23,7 @@
 //   BI-9  no answer from the server: the press stays off, first loading, then not available
 //   BI-10 the switch off: today's two panels, and neither this module nor its sheet is asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+// ci-step: in-page-45 | Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
 // ci-run: node tests/boss-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/boss-iron.js src/shell/windows/boss-door.js src/shell/windows/boss-call-pane.js src/shell/windows/hunt-facts.js src/styles/boss-iron.css src/data/boss-rooms.js src/data/monsters.js src/data/text/pl-PL/plurals.js

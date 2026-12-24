@@ -108,7 +108,9 @@ try {
     console.log('a new hero read, the settled one standing in town: ' + took());
     for (const [size, width, height] of SIZES) {
       await p.page.setViewportSize({ width, height });
-      await town();   // each size from a fresh page: no tab left open, no crier's line that came while another size was read
+      await town();   // each size from a fresh page: no tab left open
+      /* a town crier speaks when and what chance picks, so Chat is scored without them; the first and the last walk read them */
+      await p.page.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('.hc-line.is-npc { display: none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; });
       walks.push([size, await read({})]);
       if (IDS.includes('monster')) walks.push([size + ' creature', await creatures(read)]);
       console.log(size + ' read: ' + took());

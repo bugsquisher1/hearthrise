@@ -16,6 +16,10 @@ on:
         description: 'What to compare the branch with (a branch name). Empty = main.'
         required: false
         default: ''
+      before_release:
+        description: 'yes = a joined release branch before its first full run: every test and planted fault it touches, on 12 machines for about an hour (tools/before-release.local.mjs).'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -26,6 +30,7 @@ concurrency:
 
 jobs:
   touched:
+    if: ${{ inputs.before_release != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -78,3 +83,42 @@ jobs:
             tests/**/*.png
             tests/**/*.log
           if-no-files-found: ignore
+
+  # Each machine takes every 12th check of the same list, quickest first. Its reds are printed as they come; what its time had no room for
+  # is named at the end and leaves the job green (exit 3), because the release's own full run judges it.
+  before:
+    if: ${{ inputs.before_release == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    env:
+      BASE: ${{ inputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.machine == 2 && '26' || '20' }}
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Shared test database
+        uses: ./.github/actions/db-cache
+
+      - name: Install PostgreSQL 17
+        if: ${{ matrix.machine == 1 }}
+        uses: ./.github/actions/postgres-17
+
+      - name: What this branch touches, quickest first
+        run: |
+          git fetch -q origin "refs/heads/${BASE:-main}"
+          rc=0
+          node tools/before-release.local.mjs --shard=${{ matrix.machine }}/12 --jobs 3 --base "$(git merge-base FETCH_HEAD HEAD)" || rc=$?
+          [ "$rc" = 3 ] || exit "$rc"

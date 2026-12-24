@@ -137,6 +137,9 @@
 :root[data-ui="iron"] .is-iron .hi-face canvas { position: absolute; left: var(--m-ap); top: var(--m-ap); width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); image-rendering: pixelated; }
 /* the name has the seat's whole width and wraps before it is ever cut (walkthrough 2026-12-22: "Branno…"); Stamina and the fit word take the card's whole width: beside the face neither has room on a small screen */
 :root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "name name" "face lv" "st st" "fit fit"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
+:root[data-ui="iron"] .is-iron .hi-seat { text-align: left; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hi-seat:hover :is(.hi-seat-name, .hi-seat-open) { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .is-iron .hi-seat:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-face { grid-area: face; }
 :root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; margin-top: var(--m-ap); overflow: hidden; text-overflow: ellipsis; }
@@ -238,7 +241,8 @@
 :root[data-ui="iron"] .hd-trip:not(.is-one) > div:not([hidden]) { display: grid; grid-template-rows: 1fr auto; }
 :root[data-ui="iron"] .hd-trip b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hd-trip [data-read="start"] b { color: var(--k-ember-3); }
-:root[data-ui="iron"] .dp-bar { width: max-content; cursor: pointer; }
+:root[data-ui="iron"] .dp-bar { width: max-content; }
+:root[data-ui="iron"] .dp-bar[role="slider"] { cursor: pointer; }
 :root[data-ui="iron"] .dp-bar:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 1px; }
 :root[data-ui="iron"] .dp-ends { position: relative; height: 15px; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .dp-ends > span { position: absolute; transform: translateX(-50%); }
@@ -262,7 +266,7 @@
 :root[data-ui="iron"] .is-iron .hf-risk-head > .ik-sec::after { display: none; }
 :root[data-ui="iron"] .is-iron .hf-risk-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--k-bronze-dd), transparent); }
 /* MORE BELOW (hunt-facts.js wholeRows): the page ends on a whole row, and this arrow, there only then, goes to the rest and back */
-:root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more { position: absolute; left: 0; top: 0; width: 100%; height: calc(5 * var(--m-ap)); border-top: 1px solid var(--k-bronze); background: color-mix(in srgb, var(--k-bronze) 22%, var(--k-body)); }
+:root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more { position: absolute; left: 0; top: 0; width: 100%; height: calc(4 * var(--m-ap)); border-top: 1px solid var(--k-bronze); background: color-mix(in srgb, var(--k-bronze) 22%, var(--k-body)); }
 :root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more:hover { background: color-mix(in srgb, var(--k-bronze) 40%, var(--k-body)); }
 :root[data-ui="iron"] .is-iron .hf-more { display: none; flex: none; width: calc(10 * var(--m-ap)); height: calc(7 * var(--m-ap)); min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--k-head); cursor: pointer; }
 :root[data-ui="iron"] .is-iron .is-more .hf-more { display: grid; place-items: center; }

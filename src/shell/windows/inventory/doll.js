@@ -50,6 +50,8 @@ import { bestHero } from '../../item-verdicts.js';
 import { breakParts } from '../../../core/break-down.js';
 import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over page and a Rare's Give load when a line can show them (slot-doors.js) */
+import { linkHtml, targetOf } from '../../goto.js';
+import { SHELL_WINDOWS } from '../../../data/shell-windows.js';
 import { patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
@@ -140,7 +142,9 @@ export function slotLineHtml() {
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
     + '<ul class="hw-fits hw-piece-fits"></ul>' + rerollLineHtml()
-    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
+    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p>'
+    /* ...and where to get one (2026-12-24: the line was a dead end) */
+    + '<p class="hh-empty hw-nofit-go">' + ['shop', 'storage', 'market'].map((kind) => linkHtml(SHELL_WINDOWS.find((w) => w.id === kind).label, targetOf({ kind }))).join(' · ') + '</p></div>';
 }
 
 /** A FIT ROW'S CHANGE AGAINST THE WORN PIECE, as markup: each stat it moves (bag-model.js compare), a gain or a loss; with none, "Same as worn"
@@ -283,7 +287,7 @@ export function patchSlotLine(root, st, ctx) {
   const pieces = patchPieceFits(line, st, ctx, { locked, lockWhy: locked ? lockWhy : '', hunt, away: busyAll ? lockWhy : null, skills, level: lv ? lv.level : null, eq });
   patchCarry(root, st, ctx, { locked: busyAll, lockWhy, pieces, needOf: (id) => needOf(id, skills, lv ? lv.level : null) });
   patchReroll(line, st, ctx, { locked: busyAll, lockWhy });
-  cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
+  for (const p of line.querySelectorAll('.hw-nofit, .hw-nofit-go')) cls(p, 'is-on', !fits.length && !pieces.length);
   patchImbueLine(line, st, ctx);
 }
 

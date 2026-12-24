@@ -99,7 +99,7 @@ async function pure(base) {
     const { traitHits } = await u('src/shell/windows/inventory/elsewhere.js');
     const hits = traitHits(csOf({ pieces: SECTION }), [], 'first r');
     const want = [A, B, D, E].join();
-    if (hits.map((h) => h.id).join() !== want || !/, This hero, Worn$/.test(hits[0].where) || !/^First Rank III, Not worn$/.test(hits[1].where)) out.push('PC-TS a Trait search finds ' + JSON.stringify(hits));
+    if (hits.map((h) => h.id).join() !== want || !/, This hero, Worn$/.test(hits[0].where) || !/^First Rank III, Not Equipped$/.test(hits[1].where)) out.push('PC-TS a Trait search finds ' + JSON.stringify(hits));
     if (traitHits(csOf({ pieces: SECTION }), [], 'first r', true).some((h) => !/Worn$/.test(h.where))) out.push('PC-TS under the new bag a free piece is listed twice');
     if (traitHits(csOf({ pieces: SECTION }), [], 'worrier').length) out.push('PC-TS a Trait no piece has finds a piece');
   }

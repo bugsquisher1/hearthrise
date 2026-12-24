@@ -52,7 +52,7 @@ export const TALLY = {
   board_hunting: 'Tarefas só podem ser aceitas na cidade.',
   board_full: 'Limite de tarefas atingido ({n}). Termine ou abandone uma antes.',
   board_spent: 'As {n} tarefas pagas de hoje já foram aceitas. Novas tarefas pagam depois do reinício diário.',
-  board_last: 'Resta 1 tarefa paga hoje, além das que você já tem.',
+  board_last: 'Você pode aceitar mais 1 tarefa paga hoje.',
   board_after_reset: 'Pagamento diário esgotado. Tarefas aceitas agora pagam depois do reinício diário.',
   far_ask: 'Tarefa muito acima do Nível do herói. Pressione Aceitar de novo para confirmar.',
   take_held_why: 'Já aceita',

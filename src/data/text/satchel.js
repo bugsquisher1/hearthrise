@@ -43,7 +43,7 @@ export const SATCHEL_TEXT = Object.freeze({
   ammo: 'Ammo',
   belt: 'Belt',
   worn: 'Worn',
-  piece_free: 'Not worn',
+  piece_free: 'Not Equipped',
   armor_worn: 'Equipped Armor',
   nothing_in_bag_fits_here: 'Nothing in bag fits here',
   in_the_bag: 'in the bag',

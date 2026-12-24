@@ -150,7 +150,7 @@ export const BAR = {
   food_weak: '{food} leczy tu za słabo. Użyj: {want}.',
   food_weak_hp: '{food} leczy tylko {heal} z twoich {hp} HP. Użyj: {want}.',
   out_store_off: 'Brak zapasu. To miejsce jest ustawione na zakończenie polowania.',
-  out_no_store: 'Nie masz już ani jednej sztuki, a Sklep jej nie sprzedaje.',
+  out_no_store: 'Zapas się skończył, a Sklep nie sprzedaje tego przedmiotu.',
   col_heals: 'Leczy',
   col_per_hp: 'gp za HP',
   col_carry: 'Masz',

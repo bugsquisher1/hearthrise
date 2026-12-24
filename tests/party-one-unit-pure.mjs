@@ -272,7 +272,7 @@ async function pure(base) {
     /* PU-LOSS (playtest loop 23): a row below zero says why under the table, on the Tower with its first-climb rule; none at or above zero */
     const loss = [{ gold: -81 }, { gold: 20 }], even = [{ gold: 0 }, { gold: null }];
     const notes = [M.PR.partyGoldNote(loss, 'Floor'), M.PR.partyGoldNote(loss, ''), M.PR.partyGoldNote(even, 'Floor')];
-    if (notes[0] !== 'Gold: coins found, less supplies bought. Floor gold is paid once per account.' || notes[1] !== 'Gold: coins found, less supplies bought.' || notes[2] !== '') fails.push('PU-LOSS the loss lines read ' + JSON.stringify(notes));
+    if (notes[0] !== 'Gold: coins found minus the cost of supplies. Floor gold is paid once per account.' || notes[1] !== 'Gold: coins found minus the cost of supplies.' || notes[2] !== '') fails.push('PU-LOSS the loss lines read ' + JSON.stringify(notes));
     const said = rows.map((r) => [r.name, r.spot, r.xp === null ? '–' : r.xp].join(':')).join(' ');
     if (said !== 'Brenna:30:2841 Ferrin:30:2841 Alma:34:2841 Rhea:on:–') fails.push('PU-4 a climb\'s rows read ' + said + ', want every hero with its own floor (Rhea still climbing)');
     if (M.PR.partySpotHead(TOWER) !== 'Floor' || M.PR.partySpotHead('unmarked_bone_wing') !== 'Room') fails.push('PU-4 the run column heads read ' + M.PR.partySpotHead(TOWER) + ' / ' + M.PR.partySpotHead('unmarked_bone_wing'));

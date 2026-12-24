@@ -273,10 +273,11 @@ for (const g of ids) {
   for (const t of Object.values(TRAITS)) if (t.movesTo === g) edit('docs/design/redesign/14-trait-candidates.md', (s) => s.replace(new RegExp('^(\\*\\*' + t.n + '\\. .*\\*\\* · ).*$', 'm'), '$1' + home));
 }
 
-/* the Very Rare pairs no one hero can use, now that both halves drop */
+/* the Very Rare pairs no one hero can use: banned the day either half's ground opens, since the other ground's own pool rolls the pair
+   while it is still staged (tests/drop-formula.mjs DF-4 plays the staged pools too) */
 {
-  const drops = (/** @type {string} */ id) => ids.includes(TRAITS[id].movesTo || TRAITS[id].source) || !!OPEN_GROUNDS[TRAITS[id].source], WORDS = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
-  const dead = Object.values(OPENINGS).flatMap((o) => o.deadPairs || []).filter((p) => p.split('+').some((id) => ids.includes(TRAITS[id].source)) && p.split('+').every(drops));
+  const WORDS = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
+  const dead = Object.values(OPENINGS).flatMap((o) => o.deadPairs || []).filter((p) => p.split('+').some((id) => ids.includes(TRAITS[id].source)));
   for (const p of dead) if (edit('src/data/gear-steps.js', (s) => s.includes(quote(p)) ? s : s.replace(/(veryRareBanned: Object\.freeze\(\[\n(?: {4}.*\n)+)/, '$1    ' + quote(p) + ',\n'))) {
     edit('docs/design/redesign/12-targets.md', (s) => s.replace(new RegExp('\\*\\*(' + WORDS.join('|') + ') banned\\*\\* \\(`gear-steps'), (all, w) => all.replace(w, WORDS[WORDS.indexOf(w) + 1])));
   }

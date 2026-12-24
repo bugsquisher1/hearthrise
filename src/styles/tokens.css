@@ -51,39 +51,12 @@
   --steel:#7a8791;         /* cool neutral accent */
   --accent:#c9a24a;        /* = gold: the single interactive accent */
 
-  /* b227: the rail holds nothing but text, so it scales with the UI-scale
-     dial. Without this, 130% pushed the wordmark flush against the left edge
-     and wrapped "Bounty Board" onto two lines — the dial was making the type
-     bigger without giving it anywhere to go. At 100% this computes to exactly
-     the 180px it has always been. The 64px icon-rail below is deliberately
-     NOT scaled: it shows no labels, so its width is an icon measurement. */
-  --nav-w:calc(180px * var(--ui-scale, 1));
-  --top-h:54px;
   --gap:10px;
   --r-sm:8px;
   --r:12px;
   --r-lg:16px;
   --tap:44px;            /* min touch target */
 }
-
-/* ── legacy.css · tablet dial — the nav collapses to a 64px icon rail
-   · 1 token ── */
-@media (max-width: 1180px) {
-  :root {--nav-w:64px}
-}
-
-/* ── legacy.css · Steam Deck / short-landscape dial
-   · 2 tokens ── */
-@media (min-width: 1280px) and (max-height: 800px) {
-  :root {--nav-w:calc(170px * var(--ui-scale, 1));--top-h:48px}
-}
-
-/* ── legacy.css · ultra-wide dial
-   · 1 token ── */
-@media (min-width: 1900px) {
-  :root {--nav-w:calc(220px * var(--ui-scale, 1))}
-}
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    2 · from theme-cozy.css — Cozy Day (the retired secondary) and the HEARTHLIGHT base block that puts dark on :root so a token
@@ -101,7 +74,6 @@
        moments (welcome modal title, key callouts). */
   --f-display:  'Cinzel', 'Cormorant Garamond', 'Georgia', serif;
   --f-ui:       'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --f-accent:   'Caveat', 'Patrick Hand', cursive;
 
   /* Surfaces — parchment ramp */
   --bg-0:        #f4e4bc;             /* outermost wash */
@@ -227,7 +199,6 @@ body[data-theme="hearthlight"] {
      and about its width, with nothing moved. */
   --f-ui-aspect: .46;
   --f-label: 'Alegreya Sans SC', 'Alegreya Sans', system-ui, sans-serif;
-  --f-accent: 'Alegreya Sans SC', 'Alegreya Sans', system-ui, sans-serif;
 
   /* One scale, eight steps. If a size isn't on this list it shouldn't exist.
      b218 raised the whole ramp ~13% (body 14 -> 16). Tyler said it was STILL
@@ -670,7 +641,7 @@ body[data-theme="hearthlight"] {
 }
 
 /* WEB FONTS (self-hosted 2026-11-19, architecture audit item 4; tests/_test-fonts.mjs swaps this block for the guards' faces).
-   The faces --f-display, --f-ui, --f-label and --f-accent name, from assets/fonts/ (SIL Open Font License 1.1, the OFL-*.txt
+   The faces --f-display, --f-ui and --f-label name, from assets/fonts/ (SIL Open Font License 1.1, the OFL-*.txt
    files beside them, copied from the @fontsource packages): the weights Google's sheet served the pages (Cinzel 400, 600, 700;
    Alegreya Sans 400, 500, 700; Alegreya Sans SC 500, 700), font-display: swap as that sheet asked, and the latin and latin-ext
    subsets, each fetched only when the page draws a letter in its range. No third party is asked for anything: the game draws

@@ -604,7 +604,7 @@ async function rules(M) {
 }
 
 const MUTANTS = [
-  ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = REAP_LOOK.slideMs;', ''],
+  ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
   ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = cur.pull ? k * k * (3 - 2 * k) : k;', 'f = k;'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],

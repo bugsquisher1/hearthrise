@@ -43,7 +43,7 @@ import { foldButtonHtml } from '../widget-move.js';
 import { thenValue } from '../hunt-after.js';
 import { trainingNowOf } from '../training-now.js';
 import { skillLevelsOf } from '../../session/item-sections.js';
-import { skillBarHtml, patchSkillProgress } from '../windows/skills.js';
+import { skillBarHtml, patchSkillProgress } from '../skill-bar.js';
 import { t } from '../../render/player-text.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
 import { heroNow, partyNow } from '../hud-predict.js';

@@ -468,3 +468,4 @@
 {"id":"1b6ea146","on":"2026-12-24","move":{"town":{"gzipBytes":237}},"why":"the Christmas event's words and the join of its two rows (Tyler 2026-12-24); it leaves with the event's rows after January"}
 {"id":"9bf81591","on":"2026-12-24","move":{"town":{"gzipBytes":664}},"why":"The snow on Havora's ground through January 1 (src/world/town-snow.js), 0.6 KB of code the town stage draws; its art waits behind the first view."}
 {"id":"155156a0","on":"2026-12-24","move":{"town":{"gzipBytes":106}},"why":"Set as Next Hunt works while a hero trains, and says what has to end first: three lines of text"}
+{"id":"8ba6fa18","on":"2026-12-24","move":{"sign-in":{"gzipBytes":-33},"town":{"gzipBytes":-4978}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -33; town gzipBytes -4978"}

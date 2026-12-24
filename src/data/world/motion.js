@@ -22,3 +22,6 @@ export const IDLE_MOTION = Object.freeze({
   reducedOn: false,
   label: 'Idle animations',
 });
+
+/** How long the Chain Scythe's pull slides a monster, ms: the engine times the step by it (src/hunt-view/pulls.js), the chain is drawn over it (src/render/reap-marks.js). */
+export const PULL_SLIDE_MS = 320;

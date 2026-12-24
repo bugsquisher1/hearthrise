@@ -6,8 +6,10 @@
 //   sweep   a full circle: the blade runs round the hero once, a bright edge with a long tail behind it, wide enough to pass over the eight
 //           tiles beside the hero, and outlined, so it reads on snow and on ash (owner's clip 2026-12-24: "easier to see")
 // A pixel is { x, y, tone, n }: art px, a --world-chip-* tone (tokens.css), n of 16 of the 4 x 4 order set (the owner's Effects slider and the fade).
+import { PULL_SLIDE_MS } from '../data/world/motion.js';
+
 export const REAP_LOOK = Object.freeze({
-  slideMs: 320,                 // the pull itself (live-engine.js times the monster's step by it)
+  slideMs: PULL_SLIDE_MS,       // the pull itself (live-engine.js times the monster's step by it)
   chainMs: 560,                 // the chain: the slide, then this much less holding and thinning out
   sweepMs: 620, turnShare: 0.7, // one sweep, and the share of it the blade is turning in; the rest thins out
   sweepR: 42, squash: 0.68, thick: 9, tail: 1.6,   // art px out from the hero, how flat the circle lies, the blade's depth, the tail in radians

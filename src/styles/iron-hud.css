@@ -753,7 +753,7 @@
 :root[data-ui="iron"][data-hud-slim] #panel-world .world-zoom { right: calc(14px + 332px + 8 * var(--m-ap)); bottom: 256px; }
 :root[data-ui="iron"][data-hud-slim] .hi-town { right: calc(50% - 50cqi + 5px); bottom: calc(100% + 164px); }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch-menu { max-height: calc(100vh - 330px); }
-:root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip */
+:root[data-ui="iron"]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip, at 1366x768 too (played 2026-12-24: the tip lay over Shop) */
 :root[data-ui="iron"][data-hud-slim] .hi-feed { width: 290px; }
 :root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > .hi-feed-i:nth-last-child(n+4) { display: none; }
 :root[data-ui="iron"][data-hud-slim="low"] .hi-feed-l.is-combat { height: 102px; }

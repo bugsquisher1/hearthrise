@@ -53,7 +53,7 @@ const server = http.createServer(async (q, r) => {
   if ((x = /^DELETE \/guilds\/1\/emojis\/(\d+)$/.exec(k))) { S.emojis = S.emojis.filter((e) => e.id !== x[1]); return out(204); }
   if ((x = /^GET \/channels\/(\d+)\/webhooks$/.exec(k))) return S.hooks ? out(200, []) : out(403, { code: 50013 });
   if ((x = /^POST \/channels\/(\d+)\/webhooks$/.exec(k))) return out(200, { id: id(), token: 'hook-secret', user: { id: '8' } });
-  if (k === 'PATCH /guilds/1') return out(200, {});
+  if (k === 'PATCH /guilds/1') { const { icon, splash, ...o } = body; Object.assign(S.guild, o); return out(200, {}); }
   if (k === 'PUT /guilds/1/onboarding') { S.onboarding = body; return out(200, body); }
   return out(404, { k });
 }).listen(0, '127.0.0.1');
@@ -78,9 +78,11 @@ assert.equal(byName('patch-notes').id, '104'); assert(!/\{[#:]/.test(JSON.string
 assert(!seen('town-crier') && !seen('leaderboard') && seen('welcome')); S.hooks = true; assert.equal(byName('patch-notes').type, 0);
 assert.notEqual(BigInt(byName('staff-chat').permission_overwrites.find((o) => o.id === '1').deny) & 1024n, 0n);
 assert.equal(byName('clan-recruitment').parent_id, byName('Archive').id);
-S.guild.features = ['COMMUNITY', 'NEWS'];
+S.guild.features = ['COMMUNITY', 'NEWS']; S.guild.rules_channel_id = '109'; S.channels.push(ch('109', 'rules', 0));
+r = await run('apply', '--map', mapFile); assert.match(r.out, /place these/);
+map({ ...JSON.parse(fs.readFileSync(mapFile)), place: { ...JSON.parse(fs.readFileSync(mapFile)).place, [byName('rules').id]: 'rules', 109: 'rules-spare' } });
 r = await run('apply', '--map', mapFile, '--onboarding', '--icon'); assert.equal(r.code, 0, r.out);
-assert.equal(byName('patch-notes').type, 5); assert.equal(S.messages[byName('welcome').id].length, 1);
+assert.equal(byName('patch-notes').type, 5); assert.equal(S.guild.rules_channel_id, byName('rules').id); assert.equal(S.guild.public_updates_channel_id, byName('staff-chat').id); assert(!seen('rules-spare') && seen('rules')); assert.equal(S.messages[byName('welcome').id].length, 1);
 assert(fs.readFileSync(path.join(home, '.hearthrise', 'discord-feed-webhook'), 'utf8').endsWith('hook-secret'));
 assert(S.onboarding.default_channel_ids.every(Boolean)); assert(S.rules.length === 4 && S.rules.every((x) => x.enabled && x.exempt_channels[0] === '103'));
 const n = S.channels.length, w0 = wrote.length; r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);

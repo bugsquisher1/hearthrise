@@ -56,6 +56,7 @@ export const CATEGORIES = [
     { key: 'clan-leaders', name: 'clan-leaders', optional: true },
     { key: 'clan-recruitment', name: 'clan-recruitment', optional: true },
     { key: 'hall-of-fame', name: 'hall-of-fame', optional: true },
+    { key: 'rules-spare', name: 'rules-spare', optional: true },   // the second #rules Discord's Community setup made
   ] },
 ];
 // Twitch, later: a "Streamer" role and #streams under Havora, once the game's stream feature exists.

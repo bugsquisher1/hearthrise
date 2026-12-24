@@ -99,7 +99,7 @@ function show(w) {
 async function read() {
   const w = await world(), g = w.guild;
   console.log(`server ${g.id} "${g.name}"\napplication id ${w.app.id}\npublic key ${w.app.verify_key}\npublic bot ${w.app.bot_public}`);
-  console.log(`Community ${w.community ? 'on' : 'off'} · verification level ${g.verification_level} · boost level ${g.premium_tier} from ${g.premium_subscription_count || 0} boosts · 2FA for moderators ${g.mfa_level ? 'on' : 'off'} · default notifications ${g.default_message_notifications ? 'mentions' : 'all'} · join messages in ${g.system_channel_id || 'no channel'}`);
+  console.log(`Community ${w.community ? 'on' : 'off'} · verification level ${g.verification_level} · boost level ${g.premium_tier} from ${g.premium_subscription_count || 0} boosts · 2FA for moderators ${g.mfa_level ? 'on' : 'off'} · default notifications ${g.default_message_notifications ? 'mentions' : 'all'} · join messages in ${g.system_channel_id || 'no channel'} · rules ${g.rules_channel_id} · Discord notices ${g.public_updates_channel_id}`);
   console.log(`features ${g.features.join(' ') || 'none'}\nroles ${[...g.roles].sort((a, b) => b.position - a.position).map((r) => `${r.name}(${r.position})`).join(' ')}\n`);
   show(w);
   const ask = async (route) => { try { return await get(route); } catch (e) { return { error: e.message.slice(0, 200) }; } };
@@ -197,6 +197,11 @@ async function apply() {
   // New roles share position 1 with the bot's own, and Discord then ranks the older role higher: the bot first, ours in the order made.
   // So they are already in order, and moving them would push them above the bot, which Discord refuses.
   await send('PUT', `/guilds/${g.id}/members/${g.owner_id}/roles/${roles.dev}`).catch((e) => console.log(`give the Developer role by hand: ${e.message}`));
+
+  // Community names one rules channel and one for Discord's own notices. Point both at ours first: a named channel cannot be hidden.
+  const ours = { rules_channel_id: at.get('rules')?.id, public_updates_channel_id: at.get('staff-chat')?.id };
+  for (const k of Object.keys(ours)) if (!ours[k] || g[k] === ours[k]) delete ours[k];
+  if (w.community && Object.keys(ours).length) { await send('PATCH', `/guilds/${g.id}`, ours); console.log(Object.keys(ours).map((k) => `${k} ${g[k]} -> ${ours[k]}`).join('\n')); }
 
   const news = g.features.includes('NEWS'), ids = {};
   for (const [key, x] of want) {

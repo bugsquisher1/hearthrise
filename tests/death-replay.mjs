@@ -17,7 +17,7 @@
 // ci-step: client-guards | Death replay - a clip holds the fight and no more, plays to the death it is of, and its press shows only where there is one
 // ci-run: node tests/death-replay.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/death-replay.mjs --mutate
-// mutant-anchors: src/core/hunt/death-clip.js src/hunt-view/death-playback.js src/shell/death-replay.js
+// mutant-anchors: supabase/functions/hr-accrue/death-replay.js src/core/hunt/death-clip.js src/hunt-view/death-playback.js src/shell/death-replay.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,6 +55,10 @@ async function pure(base) {
   say(js(one[0].data.heroes) === js({ 1: [0, 'sword', 'tank'], 2: [1, 'staff', 'healer'] }), 'RP-HOLDS: each hero with its seat, weapon and role, got ' + js(one[0].data.heroes));
   say(C.clipsOf({ ...saved(60000), members: [{ key: 'a', summary: { unitIdEver: 1 }, hunt: { hints: {} } }] }, MEMBERS).length === 0, 'RP-HOLDS: a save nobody died in has no clip');
   say(C.openClip({ ...one[0].data, v: 99 }, 0, 1) === null, 'RP-HOLDS: a clip of another version is not read');
+
+  const { keepDeaths } = await from('supabase/functions/hr-accrue/death-replay.js'), puts = [];
+  for (const tower_floor of [null, 7]) await keepDeaths(async (_, [id]) => { puts.push(id); }, { inst: { id: tower_floor ? 'climb' : 'hunt', tower_floor }, members: MEMBERS }, saved(60000));
+  say(js(puts) === '["hunt"]', 'RP-HOLDS: a hunt\'s death is kept and a climb\'s knockout is not, kept ' + js(puts));
 
   /* ── RP-PLAYS and RP-CLOCK ── */
   let t = 5000;
@@ -101,6 +105,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a climb keeps its knockout', 'supabase/functions/hr-accrue/death-replay.js', 'if (Number.isInteger(plan.inst.tower_floor)) return;', ''],
   ['every field of a blow is kept', 'src/core/hunt/death-clip.js', 'Object.fromEntries(keep.filter((k) => e[k] !== undefined && e[k] !== null).map((k) => [k, e[k]]))', '{ ...e }'],
   ['every death has a clip of its own', 'src/core/hunt/death-clip.js', 'if (g && d.at - g[g.length - 1].at <= CLIP_LEAD_MS) g.push(d); else groups.push([d]);', 'groups.push([d]);'],
   ['a wounded hero opens whole', 'src/core/hunt/death-clip.js', 'if (t < at) hp += d;', ''],
@@ -113,4 +118,4 @@ const MUTANTS = [
 ];
 
 process.exitCode = await runPureGuard({ guard: 'tests/death-replay.mjs', green: 'a real death plays from its clip to the fall, and its press shows only where there is one',
-  pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') });
+  pure, mutants: MUTANTS, copy: ['supabase/functions'], mutate: process.argv.includes('--mutate') });

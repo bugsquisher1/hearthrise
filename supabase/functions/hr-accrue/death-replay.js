@@ -18,8 +18,9 @@ async function pack(data) {
   return btoa(s);
 }
 
-/** Keeps every death of a settled window (`out`). Never throws. */
+/** Keeps every death of a settled window (`out`). Never throws. A climb (the Tower, a Catacomb) ends knocked out, never in a death: none is kept. */
 export async function keepDeaths(exec, plan, out) {
+  if (Number.isInteger(plan.inst.tower_floor)) return;
   try {
     const clips = clipsOf(out, plan.members);
     if (!clips.length) return;

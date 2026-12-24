@@ -66,6 +66,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { whyHtml, patchWhy, askWhy } from '../why-died.js';
+import { watchHtml, patchWatch, openWatch } from '../death-replay.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
@@ -184,7 +185,7 @@ export function renderHuntSummary() {
     /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat below the fold at 1440x900): a Very Rare or a Signature, over the result */
     + '<ul class="hsum-finds hsum-list"></ul>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1): the Level line, the three figures, then why it ended (../result-block.js, the away card's block too) */
-    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>' + whyHtml()
+    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>' + whyHtml(watchHtml())
     + climbCardHtml()
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. Over Top loot (2026-12-18: under the fold at 1366x657). */
@@ -319,7 +320,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     itemLines(root.querySelector('.hsum-sup'), ctx, sup);
     cls(root.querySelector('.hsum-h-deaths'), 'is-on', cur.deaths.length > 0);
     lines(root.querySelector('.hsum-deaths'), ctx.doc, cur.deaths);
-    patchWhy(root, cur, [cur, ...mates.map((m) => m.card).filter(Boolean)]);
+    const parts = [cur, ...mates.map((m) => m.card).filter(Boolean)];
+    patchWhy(root, cur, parts);
+    patchWatch(ctx, root, cur, parts);
     /* a climb or a descent starts only at its own door, the Tower window: Hunt again has nothing to send for one */
     const again = runRulesOf(cur.hunt) ? null : huntAgainOf(cur);
     const route = again ? againRoute(partyMembershipOf(cs), again.hunt) : null;
@@ -511,6 +514,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const repaint = () => renderHuntSummary.patch(body, ctx);
   if (actIronReport(ctx, body, action, el, repaint, ev, sc)) return true;
   if (action === 'why') { askWhy(ctx, body, () => ctx.refresh('hunt-summary')); return true; }
+  if (action === 'watch') { openWatch(ctx, el); return true; }
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));

@@ -77,7 +77,7 @@ function endsOf(out) {
 /**
  * The clips of a settled window (accrue-hunt.js accrueHunt's answer): none when nobody died.
  * @param {any} out
- * @param {{key: string, seat: number, _weaponType?: string}[]} members  the settle's members (hunt-settle.js memberInput)
+ * @param {{key: string, seat: number, _weaponType?: string, hero?: any}[]} members  the settle's members (hunt-settle.js memberInput)
  */
 export function clipsOf(out, members) {
   const deaths = deathsIn(out);
@@ -89,7 +89,7 @@ export function clipsOf(out, members) {
   }
   const track = out.track || [], events = out.events || [], start = track.length ? track[0].atMs : deaths[0].at, health = healthOf(out, endsOf(out));
   const heroes = {};
-  for (const m of out.members) { const u = m.summary && m.summary.unitIdEver, who = members.find((x) => x.key === m.key); if (Number.isInteger(u) && who) heroes[u] = [who.seat, who._weaponType || null]; }
+  for (const m of out.members) { const u = m.summary && m.summary.unitIdEver, who = members.find((x) => x.key === m.key); if (Number.isInteger(u) && who) heroes[u] = [who.seat, who._weaponType || null, (who.hero && who.hero.role) || null]; }
   return groups.map((g) => {
     const at = g[g.length - 1].at, from = Math.max(start, g[0].at - CLIP_LEAD_MS), to = Math.max(at + 1, Math.min(out.settledTo, at + CLIP_TAIL_MS));
     /* where each unit stood as the clip opens: its last step before it, unless it was dead by then */

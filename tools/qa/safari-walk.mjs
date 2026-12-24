@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/qa/safari-walk.mjs — THE GAME IN SAFARI'S ENGINE, ON AN IPHONE AND AN IPAD (2026-12-24).
+// tools/qa/safari-walk.mjs — THE GAME IN SAFARI'S ENGINE, ON AN IPHONE AND TWO IPADS, ONE HELD UPRIGHT (2026-12-24).
 //
 //   node tools/qa/safari-walk.mjs                       WebKit, every device below; exit 0 clean, 1 a fault, 2 harness
 //   node tools/qa/safari-walk.mjs --engines chromium    the same walk where WebKit is not installed (a check of the walk itself)
@@ -35,7 +35,7 @@ import { SHELL_WINDOWS } from '../../src/data/shell-windows.js';
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
 const ENGINES = opt('--engines', 'webkit').split(',');
-const DEVICES = opt('--devices', 'iPhone 15 landscape,iPad Pro 11 landscape').split(',').map((s) => s.trim());
+const DEVICES = opt('--devices', 'iPhone 15 landscape,iPad Pro 11 landscape,iPad Mini').split(',').map((s) => s.trim());
 const OUT = resolve(opt('--out', join(tmpdir(), 'safari-walk')));
 const HUNT = 'millrace_sewer';
 /* no icon and no word of their own here: the return card needs an absence, and Configure action is a page of Hunt Preparation with its own Back */

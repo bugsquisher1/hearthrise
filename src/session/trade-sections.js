@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { foldWork, isWorkKind, utcDayStart, workStateOf } from '../core/work-day.js';
+import { ITEMS } from '../data/items.js';
 import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -19,11 +20,14 @@ const id = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,64}$/.test(v) ? v : nu
 const ms = (v) => { const n = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(n) ? n : null; };
 const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : undefined);
 
+/* A job begun on a recipe since retired (the ten old imbuements) keeps running and pays its goods; the catalogue names it no more, its item does. */
+const oldName = (recipe) => { const it = ITEMS[recipe.replace(/^imbuement_/, 'imbue_')]; return it ? say(it.n) : recipe; };
+
 function jobOf(j) {
   if (!isObj(j) || typeof j.id !== 'string' || !id(j.recipe) || !count(j.count)) return null;
   const startedAt = ms(j.started_at), endsAt = ms(j.ends_at);
   if (startedAt === null || endsAt === null) return null;
-  return { id: j.id, recipe: j.recipe, name: typeof j.name === 'string' ? say(j.name) : j.recipe, face: id(j.face), trade: id(j.trade), band: count(j.band),
+  return { id: j.id, recipe: j.recipe, name: typeof j.name === 'string' ? say(j.name) : oldName(j.recipe), face: id(j.face), trade: id(j.trade), band: count(j.band),
     count: j.count, fee: count(j.fee), amount: count(j.amount), startedAt, endsAt, attemptMs: count(j.attempt_ms), due: j.due === true,
     /* null on a server without 1365: nothing is asked and nothing is said */
     landed: isObj(j.landed) && count(j.landed.tries) !== null ? { tries: j.landed.tries, made: count(j.landed.made) ?? 0 } : null };

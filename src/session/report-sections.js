@@ -61,6 +61,9 @@ function supOf(v) {
   return out;
 }
 
+/* the engine counts an imbuement in thousandths (src/core/hunt/imbue-tally.js): whole units here, once, and none of what did under one */
+const wholes = (m) => Object.fromEntries(Object.entries(m).map(([k, n]) => [k, Math.floor(n / 1000)]).filter(([, n]) => n > 0));
+
 /** The server's report object, typed (see the header), or null when it holds nothing. */
 export function reportFrom(raw) {
   if (!isObj(raw) || !Object.keys(raw).length) return null;
@@ -78,7 +81,7 @@ export function reportFrom(raw) {
     gear: g && nat(g.w) !== null && nat(g.a) !== null && nat(g.n) !== null ? { w: g.w, a: g.a, n: g.n } : null,
     dry: counts(raw.dry, 32), dealt: counts(raw.dealt, 64), healed: counts(raw.healed, 64),
     deep: nat(raw.deep), falls: fallsOf(raw.falls),
-    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), imb: counts(raw.imb, 6),
+    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), imb: wholes(counts(raw.imb, 6)),
   };
 }
 

@@ -16,7 +16,7 @@
 // ci-step: client-guards | Imbuement hints - the ground's line, the idle mark, the creature's page and the Hunt Report's words
 // ci-run: node tests/imbue-hints.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/imbue-hints.mjs --mutate
-// mutant-anchors: src/shell/imbue-hints.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js
+// mutant-anchors: src/shell/imbue-hints.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/shell/hunt-event-alerts.js
 // ════════════════════════════════════════════════════════════════════════
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,7 +30,7 @@ export async function check(root = ROOT) {
   const H = await at('src/shell/imbue-hints.js'), R = await at('src/data/imbue-rules.js'), M = (await at('src/data/monsters.js')).MONSTERS;
   const G = Object.values((await at('src/data/hunt-grounds.js')).HUNT_GROUNDS), F = await at('src/shell/hunt-ground-facts.js'), D = await at('src/shell/ground-fight.js');
   const B = await at('src/shell/widgets/bits.js'), HR = await at('src/shell/hunt-report.js'), RS = await at('src/session/report-sections.js');
-  const HV = await at('src/hunt-view/hunt-report.js'), HS = await at('src/session/hunt-summaries.js');
+  const HS = await at('src/session/hunt-summaries.js'), AL = await at('src/shell/hunt-event-alerts.js');
   const out = [];
   const rules = Object.entries(R.IMBUE_RULES);
   /* does creature `id` of ground `g` meet rule `r`'s condition: read off its own row, never through the hints */
@@ -62,9 +62,17 @@ export async function check(root = ROOT) {
   const did = HR.imbueDid([...said.map(([id, n]) => [id, n]), ['gone_from_the_catalogue', 5]]);
   if (JSON.stringify(did) !== JSON.stringify(said.map(([, , n, w]) => [n, w]))) out.push('IH-4 the words are ' + JSON.stringify(did));
   const raw = Object.fromEntries(said.map(([id, n]) => [id, n]));
-  const sect = RS.reportFrom({ imb: raw });
+  const sect = RS.reportFrom({ imb: { ...Object.fromEntries(said.map(([id, n]) => [id, n * 1000 + 999])), might_1: 999 } });
   if (!sect || JSON.stringify(sect.imb) !== JSON.stringify(raw)) out.push('IH-4 the report section keeps ' + JSON.stringify(sect && sect.imb));
-  return { out, HV, HS };
+  const sum = (HS.sanitizeSummary({ id: 's1', report: { word: 'safe', imb: said.map(([id, n]) => [id, n]) } }) || {}).report;
+  if (!sum || JSON.stringify(sum.imb) !== JSON.stringify(said.map(([id, n]) => [id, n]))) out.push('IH-4 the kept report holds ' + JSON.stringify(sum && sum.imb));
+  /* IH-5: the server's own row of this hero's session names no unit; a row that names another hero's says nothing */
+  const cs = { slot: 0, read: (k) => (k === 'hunt' ? { session_id: 's1', hunt_id: 'mill_cellar', hero: { unit: 3, name: 'Wenna' } } : undefined) };
+  const dry = (more) => AL.runOutOf(cs, { type: 'slot_dry', key: 'k', item: 'imbue_undead_slayer_2', ...more });
+  const end = dry({});
+  if (!end || !/Undead Slayer II ran out, and Storage has no other\. .+ hunts on without it\.$/.test(end.text)) out.push('IH-5 the end reads ' + JSON.stringify(end));
+  if (dry({ u: 4 })) out.push('IH-5 another hero\'s imbuement is told: ' + JSON.stringify(dry({ u: 4 })));
+  return { out };
 }
 
 const MUTANTS = [
@@ -72,7 +80,10 @@ const MUTANTS = [
   { name: 'the idle mark reads backwards', rule: 'IH-2', edits: [['src/shell/imbue-hints.js', 'f.classes.length > 0 && !meets(', 'f.classes.length > 0 && meets(']] },
   { name: 'a creature\'s page names a retired one', rule: 'IH-3', edits: [['src/shell/imbue-hints.js', 'if (imbueMade(im) && r.when && meets(', 'if (r.when && !meets(']] },
   { name: 'every imbuement says extra damage', rule: 'IH-4', edits: [['src/shell/hunt-report.js', "'report.imb_' + imbueRuleOf(im).raises", "'report.imb_offense'"]] },
-  { name: 'the section drops the counts', rule: 'IH-4', edits: [['src/session/report-sections.js', 'imb: counts(raw.imb, 6),', 'imb: null,']] },
+  { name: 'the section drops the counts', rule: 'IH-4', edits: [['src/session/report-sections.js', 'imb: wholes(counts(raw.imb, 6)),', 'imb: null,']] },
+  { name: 'thousandths are read as whole ones', rule: 'IH-4', edits: [['src/session/report-sections.js', 'Math.floor(n / 1000)', 'n']] },
+  { name: 'the kept report drops them', rule: 'IH-4', edits: [['src/session/hunt-summaries.js', "...(Array.isArray(v.imb) ? {", "...(Array.isArray(v.none) ? {"]] },
+  { name: 'the end is never told', rule: 'IH-5', edits: [['src/shell/hunt-event-alerts.js', '!(imbue && ev.u === undefined)', 'true']] },
 ];
 
 if (isMain(import.meta.url)) {

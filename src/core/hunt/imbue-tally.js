@@ -6,7 +6,8 @@
 //   offense  of a blow it raised, the part it added: took x pm / (1000 + pm)       defense  of a blow it cut, what it kept off: x pm / (1000 - pm)
 //   heal     the HP it gave back        food  its part of what food and drinks restored        supply  the shots and runes that cost nothing
 // The part is worked out from the size, so beside a damage meal at the slice's cap Might reads its size (hunt/amount.js caps the blow itself).
-// The names are the WORN ids (a retired imbuement is named as itself). imbueCounts turns the thousandths into the report's whole numbers.
+// The names are the WORN ids (a retired imbuement is named as itself). The report keeps the thousandths too: a hunt is
+// settled in windows, and rounding each one lost up to a unit a window, so the same hunt viewed and closed told two totals. The client rounds once.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
@@ -53,9 +54,9 @@ export function noteThrift(inst, u) {
   for (const [w, r] of playedImbues(u.imbues, u.heroLv)) if (r.raises === 'supply') credit(inst, u, w.id, 1000);
 }
 
-/** The report's `imb`: whole numbers off a tally's thousandths, each at least 1; null with none. */
+/** The report's `imb`: a tally's thousandths as they stand; null with none. */
 export function imbueCounts(tally) {
   const out = {};
-  for (const [id, milli] of Object.entries((tally && tally.imb) || {})) if (Math.floor(milli / 1000) > 0) out[id] = Math.floor(milli / 1000);
+  for (const [id, milli] of Object.entries((tally && tally.imb) || {})) if (milli > 0) out[id] = milli;
   return Object.keys(out).length ? out : null;
 }

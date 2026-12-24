@@ -16,7 +16,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
 //
 //   TJ-DATA    the server's recipes are src/core/trades.js jobRecipes (kind, band, rung, face, inputs a set); each imbuement job takes
-//              exactly imbueRecipe's set (5 of its part, 4 Remains of its band) at its part's band; every face and input is an item on
+//              exactly imbueRecipe's set (its row's parts, 4 Remains of its band) at its band; every face and input is an item on
 //              both sides; every Danger scale ground's band is its gearLevel over tierSteps
 //   TJ-TWIN    the server's roller is settleJob to the last good: hr_trade_mulberry is mulberry32's draw at 2,000 states,
 //              hr_trade_roll is settleJob for every recipe at several Levels, times and seeds (and with Mastery and a bench, quality
@@ -190,11 +190,12 @@ const sorted = (o) => (o && typeof o === 'object' ? (Array.isArray(o) ? o.map(so
 const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 const record = (db, u, g, slot = 0) => db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, $3, $2, 1, 10) on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u, g, slot]);
 const setTrade = (db, u, trade, level) => db.query('insert into public.company_trade_xp as x (user_id, trade_id, xp) values ($1, $2, (select xp from public.hr_trade_xp where level = $3)) on conflict (user_id, trade_id) do update set xp = excluded.xp', [u, trade, level]);
-/* every recipe open and fed: Level 99, a record on every ground, a full Storage */
+/* every recipe open and fed: Level 99, a record on every ground, every input in Storage. Of the imbuements' only the two this file makes: the parts of
+   all twenty-five are more kinds than Storage has room for. */
 async function openAll(db, u) {
   await db.query("insert into public.company_trade_xp as x (user_id, trade_id, xp) select $1::uuid, t.trade, (select xp from public.hr_trade_xp where level = 99) from (select distinct trade from public.hr_trade_kinds) t on conflict (user_id, trade_id) do update set xp = excluded.xp", [u]);
   await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) select $1::uuid, 0, hunt_id, 1, 10 from public.hr_trade_ground_bands on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u]);
-  await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) on conflict (user_id, item_id) do update set qty = 5000', [u]);
+  await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) where r.imbue is null or r.imbue in (\'fire_ward_2\', \'might_3\') on conflict (user_id, item_id) do update set qty = 5000', [u]);
 }
 /* what a press may move: the purse, the hero, its goods, its jobs, its ledger */
 const snapshot = async (db, u) => js5(await q(db, `select (select gold::text from public.account_wallet where user_id = $1) as purse,
@@ -293,9 +294,9 @@ const ARMS = {
       }
       if (r.imbue) {
         const want = imbueRecipe(r.imbue);
-        const part = Object.keys(want.inputs)[0];
-        const rem = Object.keys(r.inputs).find((k) => k !== part);
-        if (r.inputs[part] !== want.inputs[part] || r.inputs[rem] !== want.remains || r.band !== T.bandOf(want.band) || r.face !== want.item) {
+        const parts = Object.keys(want.inputs);
+        const rem = Object.keys(r.inputs).filter((k) => !parts.includes(k));
+        if (parts.some((k) => r.inputs[k] !== want.inputs[k]) || rem.length !== 1 || r.inputs[rem[0]] !== want.remains || r.band !== T.bandOf(want.band) || r.face !== want.item) {
           p.push(r.id + ' takes ' + js(r.inputs) + ' at band ' + r.band + '; imbueRecipe says ' + js(want));
         }
       }

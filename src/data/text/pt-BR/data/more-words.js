@@ -353,7 +353,7 @@ export const MORE_WORDS = {
   'You deal {pct}% more damage.': 'Você causa {pct}% mais dano.',
   'You take {pct}% less Physical damage.': 'Você sofre {pct}% menos dano Físico.',
   'You take {pct}% less Fire damage.': 'Você sofre {pct}% menos dano de Fogo.',
-  'You heal for {pct}% of the damage you deal.': 'Você cura {pct}% do dano que causa.',
+  'You heal for {pct}% of the damage you deal.': 'Você recupera Vida igual a {pct}% do dano que causa.',
   'Food and drinks restore {pct}% more.': 'Comida e bebida restauram {pct}% mais.',
   'You use {pct}% fewer arrows, bolts and runes.': 'Você gasta {pct}% menos flechas, virotes e runas.',
   'You restore Mana equal to {pct}% of the damage you deal.': 'Você restaura Mana igual a {pct}% do dano que causa.',

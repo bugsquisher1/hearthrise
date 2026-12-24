@@ -360,7 +360,7 @@ async function refill(boot) {
     }
     got.push({ world: r.inst.world, heroes: await stateOf(r.db), told: JSON.stringify([await toldOf(r.db, r.users[0]), third]) });
   }
-  for (const k of ['world', 'heroes', 'told']) if (got[0][k] !== got[1][k]) problems.push('WI-8 the doors stored different ' + k);
+  for (const k of ['world', 'heroes', 'told']) if (got[0][k] !== got[1][k]) problems.push('WI-8 the doors stored different ' + k + (k === 'told' ? ': ' + got[0].told + ' closed, ' + got[1].told + ' viewed' : ''));
   EVIDENCE.push('WI-8 the leader\'s next Edge came from Storage as the hunt began and the third\'s saved hours went on first, the same on both doors; the third was told ' + got[0].told.slice(0, 200));
   return problems;
 }

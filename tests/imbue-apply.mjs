@@ -104,7 +104,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   const row = line && line.list.find((r) => r.id === EDGE), oldRow = line && line.list.find((r) => r.id === OLD);
   const effect = C.W.imbueEffect(EDGE, 1, 60);
   if (!line) { out.push('IA-1 the weapon line offers no imbuement (the section ' + JSON.stringify(tank.cs.read('imbues')) + ')'); return; }
-  if (line.worn || line.more.length || !row || !oldRow || line.list.length !== 2 || row.held !== 3 || row.fee !== fee || row.gives !== life || row.why !== '' || row.effect !== effect || effect !== 'You deal 2% more damage.') {
+  if (line.worn || line.more.length || !row || !oldRow || line.list.length !== 2 || row.held !== 3 || row.fee !== fee || row.gives !== life || row.why !== '' || row.effect !== effect || effect !== 'You deal 1.5% more damage.') {
     out.push('IA-1 the weapon line reads ' + JSON.stringify(line) + ', want Might I held 3 at ' + fee + ' gp, ' + effect + ', open, beside the old Brute Edge');
   }
   const g0 = C.IS.goldOf(tank.cs);
@@ -148,7 +148,7 @@ async function townPresses(C, { db, uids }, out, ev) {
     out.push('IA-1 the press from Storage left ' + JSON.stringify({ worn: hw, storage: await one(db, 'select qty from public.account_bank where user_id = $1 and item_id = $2', [uids[1], EDGE_ITEM]), line: hammer.st.sc.msg }));
   }
   for (const c of [tank, again, hammer]) c.cs.close();
-  ev.push('IA-1 the line offered Brute Edge at ' + fee + ' gp (' + effect + '); a press put it on for ' + life + ' ms, a second added its hours, an old Brute Edge over it lost none, the saved hours went back on, two boss pieces added ' + IMBUE.extendHours + ' hours, a reload reads it, the hammer\'s came from Storage');
+  ev.push('IA-1 the line offered Might I at ' + fee + ' gp (' + effect + '); a press put it on for ' + life + ' ms, a second added its hours, an old Brute Edge over it lost none, the saved hours went back on, two boss pieces added ' + IMBUE.extendHours + ' hours, a reload reads it, the hammer\'s came from Storage');
 }
 
 /* the stance and the held step (danger-db's planWith), then the presses */

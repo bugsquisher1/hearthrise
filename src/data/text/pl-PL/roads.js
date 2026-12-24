@@ -75,7 +75,7 @@ export const ROADS = {
   do_heal_low_up: 'Zwiększa o {p} leczenie sojuszników poniżej 70% zdrowia.',
   do_heal_in_up: 'Zwiększa otrzymywane leczenie o {p}.',
   do_heal_in_down: 'Zmniejsza otrzymywane leczenie o {p}.',
-  do_shield_up: 'Zwiększa osłony o {p}.',
+  do_shield_up: 'Zwiększa tarcze o {p}.',
   do_recov_up: 'Zdolności regeneracji przywracają o {p} więcej zdrowia.',
   do_mana_up: 'Zwiększa koszty many o {p}.',
   do_mana_down: 'Zmniejsza koszty many o {p}.',

@@ -97,7 +97,7 @@ export const IRONHUD = {
   of_dealt: '{pct}% do Dano Causado',
   few: '{n} Inimigos ou Menos',
   versus: 'Inimigos com {status}',
-  same_target: 'Até Trocar de Alvo',
+  same_target: 'Alvo Principal',
   more_damage: '+{pct}% de Dano',
   taken: 'Dano Sofrido',
   taken_less: '−{pct}% por {secs} s',

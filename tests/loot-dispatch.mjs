@@ -459,9 +459,13 @@ const ARMS = {
       await db.exec(mig('1618-hunt-look-ahead.sql'));
       /* 1705-wanted-top-quantity.sql edits the item page and the Wanted read after 1618 */
       await db.exec(mig('1705-wanted-top-quantity.sql'));
+      /* 1804-market-word-push.sql edited 1550's hr_market_mine, so it is laid after it */
+      await db.exec(mig('1804-market-word-push.sql'));
       /* and 1565-talent-test.sql, whose engine grant was taken back above */
       await db.exec(mig('1565-talent-test.sql'));
       await db.exec(mig('1912-party-told-before-bold.sql'));
+      /* 1913-party-fall-together.sql edited 1911's hr_hunt_party_view, so it is laid after them */
+      await db.exec(mig('1913-party-fall-together.sql'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     if (before === after) return [];

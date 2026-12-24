@@ -31,7 +31,7 @@ export const ROADS = {
   Crosswind: 'Vento Cruzado',
   'Area Damage': 'Dano em Área',
   'Light Harness': 'Armadura Leve',
-  'Wide Stance': 'Postura Aberta',
+  'Wide Cut': 'Corte Amplo',
   'Turning Step': 'Passo Giratório',
   'Flat of the Blade': 'Chapa da Lâmina',
   'Back Cut': 'Corte de Volta',

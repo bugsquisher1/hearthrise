@@ -392,6 +392,9 @@ const SEED = '-4611686018427387904';
    default 5 -> 3 and the Mage's 6 -> 4 (src/data/rule-subjects.js, 1826). Proved: with 5 and 6 put back every pin holds. */
 /* RE-PINNED 2026-12-23 (the weapon abilities joined with main 9a5d855792, v0.3.40): both sides above, together. Proved: with main's Distances
    (rule-subjects.js) and its Culvert Bat (monster-roles.js, monsters.js) put back to the abilities' own, all five pins of 5bbe48c12a hold. */
+/* RE-PINNED 2026-12-24 (v0.3.44's set), RULES AND DATA MEANT TO MOVE THEM, every kill count held: muster-steps-4 (601cf116f2: heavy armor keeps
+   more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
+   rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

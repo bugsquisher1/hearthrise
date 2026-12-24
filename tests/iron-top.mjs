@@ -833,11 +833,12 @@ async function slimAt({ page }, where, fails, shot) {
     const need = ['bar', 'medal', 'dock', 'zoom'].concat(hunt ? ['feed', 'stats', 'party', 'name', 'purse'] : ['stamina', 'online']), lost = need.filter((k) => !b[k] || !inside(b[k], width));
     const met = need.flatMap((k, i) => need.slice(i + 1).filter((m) => !(k === 'bar' && m === 'medal') && b[k] && b[m] && over(b[k], b[m])).map((m) => k + '/' + m));
     if (lost.length || met.length) fails.push(at + ' missing or off the screen: ' + (lost.join() || 'none') + ', one on another: ' + (met.join() || 'none') + ': ' + JSON.stringify(b));
-    /* a party of four stands whole over the loot list with all its lines in */
-    const four = !hunt ? 4 : await page.evaluate(() => { const list = document.querySelector('.hi-feed-l.is-loot'); for (let i = list.children.length; i < 6; i++) list.insertAdjacentHTML('beforeend', '<li class="hi-feed-i" data-try><i></i><span><i class="hi-feed-n">Bone</i></span><b>65 gp</b></li>');
+    /* a party of four stands whole over the loot list with all its lines in, and no Mana bar squeezed thin to make the room (hud-room.js fitCards) */
+    const [four, thin] = !hunt ? [4, 0] : await page.evaluate(() => { const list = document.querySelector('.hi-feed-l.is-loot'); for (let i = list.children.length; i < 6; i++) list.insertAdjacentHTML('beforeend', '<li class="hi-feed-i" data-try><i></i><span><i class="hi-feed-n">Bone</i></span><b>65 gp</b></li>');
       const top = document.querySelector('.hi-feed').getBoundingClientRect().top, body = document.querySelector('.hp-members').parentElement.getBoundingClientRect();
-      const n = [...document.querySelectorAll('.hp-members > *')].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom <= body.bottom + 1 && r.bottom <= top; }).length; list.querySelectorAll('[data-try]').forEach((e) => e.remove()); return n; });
+      const n = [...document.querySelectorAll('.hp-members > *')].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom <= body.bottom + 1 && r.bottom <= top; }).length; const m = [...document.querySelectorAll('.hp-members .hh-gauge.is-mana')].filter((e) => e.offsetHeight < 10).length; list.querySelectorAll('[data-try]').forEach((e) => e.remove()); return [n, m]; });
     if (four !== 4) fails.push(at + ' ' + four + ' of the four seats stand whole over the loot list');
+    if (thin) fails.push(at + ' ' + thin + ' of the four Mana bars are squeezed thin over the loot list');
     const words = await page.evaluate(() => [...document.querySelectorAll('.hi-dock-g .hs-launch-word')].map((e) => (e.getClientRects().length && e.scrollWidth <= e.clientWidth + 1 ? e.textContent : '')).join());
     if (words !== 'Town,Social,Menu') fails.push(at + ' the menu\'s words read ' + JSON.stringify(words));
     /* the end headings (Supplies, and Ammo or Whetstone) keep off the frame's corner braces, 30 px wide at the words' height */
@@ -1070,8 +1071,8 @@ async function narrowRule({ fails, open, shot }) {
   const p = o.page;
   if (!o.up || !(await wait(p, (go) => document.querySelectorAll('.it-heroes .is-ally').length === 3 && !!document.querySelector(go), GO, 8000))) { fails.push('IT-24 no party in the top bar'); await o.ctx.close(); return; }
   await p.evaluate(() => document.fonts.ready);
-  const bar = () => p.evaluate(() => { const q = (s) => document.querySelector(s), box = (s) => q(s).getBoundingClientRect(), place = box('.char-place'), row = box('.it-heroes'), right = box('.hs-launchers'), go = q('.it-go');
-    return { icons: q('.char-strip').classList.contains('is-icons'), order: row.right <= place.left && place.right <= right.left && right.right <= innerWidth, says: [...document.querySelectorAll('.world-scene:not([hidden])')].map((b) => b.title === b.textContent).join(), go: go.offsetWidth <= 44 && !!go.getAttribute('aria-label') }; });
+  const BAR = () => { const q = (s) => document.querySelector(s), box = (s) => q(s).getBoundingClientRect(), place = box('.char-place'), row = box('.it-heroes'), right = box('.hs-launchers'), go = q('.it-go');
+    return { icons: q('.char-strip').classList.contains('is-icons'), order: row.right <= place.left && place.right <= right.left && right.right <= innerWidth, says: [...document.querySelectorAll('.world-scene:not([hidden])')].map((b) => b.title === b.textContent).join(), go: go.offsetWidth <= 44 && !!go.getAttribute('aria-label') }; }, bar = () => p.evaluate(BAR);
   for (const size of NARROW) {
     const at = ' at ' + size.width;
     await p.setViewportSize(size);
@@ -1089,24 +1090,35 @@ async function narrowRule({ fails, open, shot }) {
       await wait(p, (i) => !document.querySelector('[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
     }
   }
-  /* a friend's hero beside the player's four on half a screen: every time and every name of the player's stands whole, "11 h 59 min" in Polish is the long one (T168) */
+  /* a friend's hero beside the player's four on half a screen: every time and every name of the player's stands whole, "11 h 59 min" in Polish is the long one (T168). The bar repaints
+     its own heroes whenever an answer lands, which put a 20-letter name back among the staged ones (GitHub 51560036644), so it is staged and read in one step */
   await p.setViewportSize({ width: 955, height: 936 });
+  await p.evaluate(`window.__words = ${WORDS_AT}; window.__bar = ${BAR};`);
   const five = await p.evaluate(async () => {
-    const host = document.querySelector('.char-strip'), lis = [...host.querySelectorAll('.char-tab-row')], own = lis.find((li) => li.querySelector('.it-face')), allies = lis.filter((li) => li.classList.contains('is-ally'));
+    const host = document.querySelector('.char-strip'), lis = [...host.querySelectorAll('.char-tab-row')], own = lis.find((li) => li.querySelector('.it-face'));
     const say = (li, name) => { const n = li.querySelector('.char-tab-name'), stam = li.querySelector('.it-stam > b'); n.textContent = name; n.classList.remove('is-long'); if (stam) stam.textContent = '11 h 59 min'; };
-    allies.slice(1).forEach((li) => li.remove());
-    say(allies[0], 'Nell');
-    say(own, 'Vera Holt');
-    for (const name of ['Ivo', 'Edda', 'Nell']) { const li = own.cloneNode(true); say(li, name); own.parentElement.append(li); }
+    const more = ['Ivo', 'Edda', 'Nell'].map((name) => { const li = own.cloneNode(true); say(li, name); own.parentElement.append(li); return li; });
     document.querySelector('.hs-launchers').style.minWidth = '200px';   // Tasks and six digits of gold
-    host.style.width = host.offsetWidth - 1 + 'px';   // another size, so the row is fitted again
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
-    window.__five = () => { host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; };
-    return host.className;
+    window.__five = () => { host.style.width = document.querySelector('.hs-launchers').style.minWidth = ''; more.forEach((li) => li.remove()); };
+    const wide = host.offsetWidth, staged = (mine) => { const now = [...host.querySelectorAll('.char-tab-row')]; return now.length === 5 && ['Nell', mine, 'Ivo', 'Edda', 'Nell'].every((n) => now.some((li) => li.querySelector('.char-tab-name').textContent === n)) && [...host.querySelectorAll('.it-stam > b')].every((b) => b.textContent === '11 h 59 min'); };
+    const fit = async (mine, from) => { for (let k = from; k < from + 20; k++) {
+      [...host.querySelectorAll('.char-tab-row.is-ally')].slice(1).forEach((li) => li.remove());
+      say(host.querySelector('.char-tab-row.is-ally'), 'Nell');
+      say(own, mine);
+      own.querySelector('.char-tab-name').classList.toggle('is-long', mine.length > 12);
+      own.parentElement.append(...more);
+      host.style.width = wide - k + 'px';   // another size, so the row is fitted again
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+      if (staged(mine)) return { cut: window.__words('.char-strip'), stand: window.__bar(), cls: host.className };
+    }
+    return { cut: ['CONTROL: the five heroes were never on the bar together'], stand: {}, cls: host.className }; };
+    return { ...await fit('Vera Holt', 1), long: (await fit('Bartholomew Ashgrove', 21)).cut };
   });
-  const cut = await p.evaluate(WORDS_AT, '.char-strip'), stand = await bar();
   await shot(p, 'narrow-five');
-  if (cut.length || !stand.order) fails.push('IT-24 five heroes in the top bar on half a screen: ' + cut.join(' | ') + ' ' + JSON.stringify(stand) + ' ' + five);
+  if (five.cut.length || !five.stand.order) fails.push('IT-24 five heroes in the top bar on half a screen: ' + five.cut.join(' | ') + ' ' + JSON.stringify(five.stand) + ' ' + five.cls);
+  /* a 20-letter name does not fit there: it alone gives way, never a time or another hero */
+  const pushed = five.long.filter((x) => !/^(cut|wider than its press): "Bartholomew Ashgrove"$|^"Bartholomew Ashgrove" under /.test(x));
+  if (pushed.length) fails.push('IT-24 a 20-letter name among five heroes on half a screen pushes the others: ' + pushed.join(' | '));
   await p.evaluate(() => window.__five());
   const out = await p.evaluate(async () => { const { BED, fieldPlan } = await import('/src/shell/windows/town-iron/field.js');
     return [441, 508, 640, 830].map((w) => { const f = fieldPlan(w, 720, 12, 8), n = 12 + f.lots; return [w, f.cols, Array.from({ length: n }, (_, i) => f.at(i)).filter(([x, y]) => x < 0 || x + BED.w > f.w || y + BED.h > f.h).length].join(':'); }).join(); });
@@ -1154,10 +1166,11 @@ const MUTANTS = [
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],
   ['IT-24 five heroes cut each other\'s time on half a screen (T168)', 'src/shell/widgets/iron-top.js', 'bare = small.over;', 'bare = false;'],
+  ['IT-24 a 20-letter name pushes the others\' times on half a screen', 'src/styles/iron-top.css', '.char-tab-row:not(.is-ally) { min-width: min-content; }', '.char-tab-row:not(.is-ally) { min-width: 76px; }'],
   ['IT-29 a notice lies under the menu\'s row (T166)', 'src/shell/hud-room.js', "      way.push(...dockBars(worldHud.ownerDocument, rel));", '      '],
   ['IT-29 a long name runs under the gold on half a screen (T167)', 'src/styles/iron-hud.css', '@container hud (max-width: 1060px)', '@container hud (max-width: 106px)'],
   ['IT-29 the tall cards open beside a wide plate at 1100x800 (T167)', 'src/shell/widgets/party-panel.js', 'SLIM_CARDS_ROOM = 1000', 'SLIM_CARDS_ROOM = 800'],
-  ['IT-23 a low half screen shows three of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
+  ['IT-23 a low half screen squeezes the Mana bars of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
   ['IT-23 half a screen cuts Character to the room over the menu', 'src/shell/window-fit.js', ' || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity))', ''],
   ['IT-23 the purse lies on the ground\'s name on half a screen', 'src/styles/iron-top.css', '  :root[data-ui="iron"]:not([data-hud-slim]) .app', '  :root[data-ui="iron"] .app'],
   ['IT-23 the menu lies on the Hunts window on half a screen', 'src/shell/window-fit.js', "w.classList.contains('is-modal') || slimHud(w))", "w.classList.contains('is-modal'))"],

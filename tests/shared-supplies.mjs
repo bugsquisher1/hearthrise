@@ -36,6 +36,10 @@ const HOME = 'public.hr_hunt_supplies_home(uuid)', REST = 'public.hr_hunt_depot_
 const ONCE = readFileSync(new URL('../supabase/migrations/1971-bag-supplies-to-storage.sql', import.meta.url), 'utf8');
 const harness = (m) => Object.assign(new Error(m), { harness: true });
 const one = async (db, q, v = []) => Object.values((await db.query(q, v)).rows[0] || {})[0];
+/* THE SAME DICE IN EVERY HUNT, so a hunt with food landed plays the fight of the one without, and a planted fault the guard's own (run
+   51560036644: the dice ran on from fault to fault, one drew a hunt that ate nothing after minute 8, and its fault went unjudged). */
+const DICE = 1000;
+const rewind = (db) => db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [DICE]);
 const clockOf = (db) => (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
 const ghouls = () => { const g = H.mixedRow(); return { ...g, pockets: g.pockets.map((p) => ({ ...p, spawns: p.spawns.map((s) => ({ ...s, monster: 'ghoul' })) })) }; };
 const bagOf = (db, slot = 0) => one(db, `select coalesce(jsonb_object_agg(item_id, qty), '{}') from public.player_inventory where user_id = $1 and slot = $2`, [U, slot]);
@@ -52,6 +56,7 @@ const leave = async (db) => { await asU(db); const r = await one(db, 'select pub
 const hunt = (db, M, stepMs, { pack, before = null, after = null }) => H.inTx(db, async () => {
   const clock = clockOf(db);
   await clock(T0);
+  await rewind(db);
   const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: pack, bag: Object.entries(pack).map(([item, qty]) => ({ item, qty })), gold: 100000 });
   const kept = await bagOf(db);
   if (before) await before();
@@ -115,11 +120,12 @@ function keepRed({ mixed: m, full: f }) {
   return out;
 }
 
-const LANDS = 4 * MIN, SPAN = 14 * MIN, FRESH = 60;
+const LANDS = 4 * MIN, SPAN = 24 * MIN, FRESH = 60;
 async function freshReading(db, M, { both = true } = {}) {
   const play = (step, land, fill = false, old = false, tie = false) => H.inTx(db, async () => {
     const clock = clockOf(db);
     await clock(T0);
+    await rewind(db);
     const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: {}, bag: [], gold: 100000 });
     if (fill) await db.query(`insert into public.hunt_bag (session_id, user_id, slot, item_id, qty_loaded, qty_left, essential)
       select $1, $2, 0, q.item_id, 1, 1, false from public.hr_hunt_supplies q where q.item_id not in ($3, $4)

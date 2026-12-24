@@ -13,6 +13,7 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 const V = sourceQuery(ROOT);
 const shellOf = (p) => import(pathToFileURL(join(ROOT, p)).href + V);
 const SHELL = { table: await shellOf('src/shell/action-table.js'), draft: await shellOf('src/shell/bar-draft.js'), facts: await shellOf('src/shell/action-facts.js') };
+const { partyRoads } = await shellOf('src/core/hunt/road-rows.js');
 
 const casts = (sc) => sc.events.filter((e) => e.type === 'cast').map((e) => e.ability);
 const cast = (M) => (inst, sc) => M.abilities.castAbilities(inst, sc);
@@ -137,7 +138,12 @@ const cases = {
     if (casts(a.sc).length) return 'cast with ' + (need - 1) + ' of ' + need + ' mana';
     const b = melee(M, ['power_strike'], { mana: need, maxMana: 0 });
     M.abilities.castAbilities(b.inst, b.sc);
-    return casts(b.sc).length === 1 && b.h.mana === 0 ? null : 'a cast with exactly its mana left ' + b.h.mana;
+    if (casts(b.sc).length !== 1 || b.h.mana !== 0) return 'a cast with exactly its mana left ' + b.h.mana;
+    /* the cost the hero PAYS is the one it waits for: 20% off by its Talents, cast on exactly that, refused on 1 less */
+    const pays = Math.round(need * 0.8), [roads] = partyRoads([{ self: { mana: -2000 }, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }]);
+    const at = (mana) => { const x = melee(M, ['power_strike'], { mana, maxMana: 0 }); x.h.roads = roads; M.abilities.castAbilities(x.inst, x.sc); return casts(x.sc).length + ' cast, ' + x.h.mana + ' mana left'; };
+    if (!(pays < need) || at(pays) !== '1 cast, 0 mana left') return 'a hero that pays ' + pays + ' of ' + need + ' mana and holds it: ' + at(pays);
+    return at(pays - 1) === '0 cast, ' + (pays - 1) + ' mana left' ? null : 'a hero 1 mana short of the cost it pays: ' + at(pays - 1);
   },
   /* AB-05: a rune comes from the carried line first, then the store rune the SLOT names (Tyler 2026-10-19:
      the player picks the store item); a slot that names none spends carried runes only (designer 2026-10-21:
@@ -1494,7 +1500,9 @@ const mutants = [
   { name: 'a cast does not set its cooldown', case: 'cd-set',
     edits: [['src/core/hunt/abilities.js', "  if (readyAt(hero.cds, row.id) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';", '']] },
   { name: 'mana is not checked', case: 'no-mana-no-cast',
-    edits: [['src/core/hunt/abilities.js', "  if (int(hero.mana) < row.mana && !paysWithoutMana(hero, row, row.mana, atMs)) return 'mana';", ''], ['src/core/hunt/abilities.js', "    if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };", '']] },
+    edits: [['src/core/hunt/abilities.js', "  if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, atMs)) return 'mana';", ''], ['src/core/hunt/abilities.js', "    if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };", '']] },
+  { name: 'the gate waits for the listed mana', case: 'no-mana-no-cast',
+    edits: [['src/core/hunt/abilities.js', 'const mana = inst ? manaOn(inst, hero, row.mana, row.manaFull) : row.mana;', 'const mana = row.mana;']] },
   { name: 'a rune is never taken from the bag', case: 'rune-own-then-store',
     edits: [['src/core/hunt/abilities.js', '  for (const l of pick.lines) if (!takeLine(h.hs, l, sc.atMs)) { h.hs.goldOut = true; return false; }', '']] },
   { name: 'the action set skips nothing', case: 'action-set-skips',

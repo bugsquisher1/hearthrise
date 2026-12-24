@@ -175,7 +175,7 @@
         "se": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/charred_pikeman/attack/south-east lay 3 3 3 3 4 5",
         "sw": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/charred_pikeman/attack/south-west lay 0 1 2 3 4 5",
         "ne": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/charred_pikeman/attack/north-east lay 0 1 2 3 4 5",
-        "nw": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/charred_pikeman/attack/north-west lay 0 0 0 4 5 0"
+        "nw": "art/world-src/gen-2026-12-24-redraws/raw/charred_pikeman/attack/nw/r3 lay 0 1 2 4 5 8"
       },
       "death": {
         "s": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/charred_pikeman/death-seated/south",

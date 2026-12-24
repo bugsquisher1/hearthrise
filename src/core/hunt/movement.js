@@ -129,6 +129,12 @@ export function wayRound(inst, u, gx, gy, slack) {
   u.path = round && round.length <= plain.length + slack ? round : plain;
 }
 
+/** Unit `u` set down on tile (x, y) in one step, its walk forgotten (drag.js: a pull, a hook). The caller asked that the tile is free and in its area. */
+export function setDown(inst, u, x, y) {
+  u.x = u.fx = x; u.y = u.fy = y; u.prog = 0;
+  clearGoal(u); occupancy(inst);
+}
+
 /** Aim `u` at (gx, gy). The same goal keeps its path (MV-01); no path = stand. `avoid(x, y)` (optional) refuses more tiles on the
     way (roles.js: a ranged hero's walk keeps off the tiles beside a monster). */
 export function setGoal(inst, u, gx, gy, avoid = null) {

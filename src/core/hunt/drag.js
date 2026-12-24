@@ -20,7 +20,7 @@ import { cheb, dist2, los, tileKey, walkable } from './grid.js';
 import { healTaken } from './heal-cut.js';
 import { leashAllows } from './leash.js';
 import { roleIdOf } from './monster-roles.js';
-import { clearGoal, occupancy, standable, unitById } from './movement.js';
+import { occupancy, setDown, standable, unitById } from './movement.js';
 import { roadShare } from './road-rows.js';
 import { offerShield } from './shields.js';
 import { isMonster } from './sides.js';
@@ -52,8 +52,8 @@ export function dragTo(inst, u, m, sc) {
     if (!best || d < best.d) best = { x, y, d };
   }
   if (!best) return false;
-  m.x = m.fx = best.x; m.y = m.fy = best.y; m.prog = 0; m.queued = false;
-  clearGoal(m); occupancy(inst);
+  m.queued = false;
+  setDown(inst, m, best.x, best.y);
   applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
   sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
   return true;
@@ -80,8 +80,8 @@ export function hookTo(inst, u, m, sc) {
     if (!best || d < best.d) best = { x, y, d };
   }
   if (!best) return false;
-  u.x = u.fx = best.x; u.y = u.fy = best.y; u.prog = 0; u.target = m.id;
-  clearGoal(u); occupancy(inst);
+  u.target = m.id;
+  setDown(inst, u, best.x, best.y);
   sc.track(trackStep(u.id, u.x, u.y, sc.atMs));
   return true;
 }

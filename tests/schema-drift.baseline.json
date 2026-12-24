@@ -4,21 +4,10 @@
   "produce when replayed in the apply order (tools/lib/apply-order.mjs).",
   "Regenerate ONLY with `node tests/schema-drift.mjs --write`, and only when the",
   "schema change was intended — the diff of this file is the review surface.",
-  "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
+  "What it can and cannot see is documented in the header of tests/schema-drift.mjs.",
+  "Two branches merge here by themselves (.gitattributes merge=union). If the merged list is not",
+  "what the merged migrations build, the check says which object, and --write settles it."
  ],
- "generated": "2026-12-24",
- "digest": "2a5449046874c1ccbbd4247699f1d78b579270bc9f5b24a44cd3c6f08985a806",
- "counts": {
-  "relations": 517,
-  "functions": 1488,
-  "policies": 127,
-  "indexes": 755,
-  "triggers": 188,
-  "constraints": 2424,
-  "columns": 3101,
-  "rls": 469,
-  "event_triggers": 1
- },
  "known_production_delta": null,
  "inventory": {
   "relations": [
@@ -538,7 +527,8 @@
    "r trait_rerolls",
    "r world_finds",
    "v hr_gm_action_day",
-   "v hr_market_items"
+   "v hr_market_items",
+   ""
   ],
   "functions": [
    "beta_invite_check(p_code text)",
@@ -2028,7 +2018,8 @@
    "hr_xp_for_level(p_level integer)",
    "market_sales_prune(p_older interval)",
    "rls_auto_enable()",
-   "sync_profile_clan()"
+   "sync_profile_clan()",
+   ""
   ],
   "policies": [
    "account_bank :: account_bank own read",
@@ -2157,7 +2148,8 @@
    "tower_progress :: tower_progress own read",
    "tower_runs :: tower_runs own read",
    "trait_pieces :: trait_pieces_own",
-   "world_finds :: world_finds_read"
+   "world_finds :: world_finds_read",
+   ""
   ],
   "indexes": [
    "account_bank_pkey",
@@ -2914,7 +2906,8 @@
    "world_finds_at_idx",
    "world_finds_char_idx",
    "world_finds_item_idx",
-   "world_finds_pkey"
+   "world_finds_pkey",
+   ""
   ],
   "triggers": [
    "account_bank :: hr_bank_row_chest",
@@ -3104,7 +3097,8 @@
    "trait_pieces :: hr_piece_unopened_found",
    "trait_pieces :: hr_piece_unopened_used",
    "trait_pieces :: hr_rare_round_found",
-   "world_finds :: hr_gm_wall"
+   "world_finds :: hr_gm_wall",
+   ""
   ],
   "constraints": [
    "account_bank :: account_bank_chest",
@@ -5530,7 +5524,8 @@
    "trait_rerolls :: trait_rerolls_user_id_fkey",
    "world_finds :: world_finds_one_in_check",
    "world_finds :: world_finds_pkey",
-   "world_finds :: world_finds_source_kind_check"
+   "world_finds :: world_finds_source_kind_check",
+   ""
   ],
   "columns": [
    "account_bank.chest_id text",
@@ -8633,7 +8628,8 @@
    "world_finds.slot integer NOT NULL",
    "world_finds.source_id text NOT NULL",
    "world_finds.source_kind text NOT NULL",
-   "world_finds.user_id uuid NOT NULL"
+   "world_finds.user_id uuid NOT NULL",
+   ""
   ],
   "rls": [
    "account_bank rls=true force=false",
@@ -9104,10 +9100,12 @@
    "trait_piece_seats rls=true force=false",
    "trait_pieces rls=true force=false",
    "trait_rerolls rls=true force=false",
-   "world_finds rls=true force=false"
+   "world_finds rls=true force=false",
+   ""
   ],
   "event_triggers": [
-   "ensure_rls on ddl_command_end"
+   "ensure_rls on ddl_command_end",
+   ""
   ]
  }
 }

@@ -140,10 +140,12 @@ function plays(s, eq) {
   const rune = (family, of) => !family || runes(family, of).length > 0;
   /* a rule that starts from one element and pays in another (Stoker's Ring) needs both on one bar: a Bow's Flame Volley and Rime Volley are a pair, so it holds one */
   const both = (r) => !r.family || !s.family || r.family === s.family || runes(r.family, r.on).some((a) => runes(s.family).some((b) => pairedWith(a.id) !== b.id));
-  const named = s.reacts.filter((r) => r.of), aims = s.reacts.filter((r) => r.move), saves = s.saves || {}, raise = s.raise || {};
+  const saves = s.saves || {}, raise = s.raise || {};
+  /* one rule the hero can play is enough: Bannerman's Pavise hears a Challenge or a Pinning Throw. */
   /* "when a shield you cast breaks" names no ability: any shield cast will do, and `move` is only the picture it is drawn with (Grave Guard's Mail) */
-  const starts = s.reacts.some((r) => r.on === 'shield_break' && !r.of) ? has.some((a) => a.shieldPm > 0) : named.length ? named.some((r) => move(r.of, r.itself)) : move(s.move);
-  return starts && s.reacts.every((r) => rune(r.family, r.on) && both(r)) && (!aims.length || aims.some((r) => move(r.move)))
+  const starts = s.reacts.some((r) => r.on === 'shield_break' && !r.of) ? has.some((a) => a.shieldPm > 0)
+    : s.reacts.length ? s.reacts.some((r) => move(r.of || s.move, r.itself) && move(r.move)) : move(s.move);
+  return starts && s.reacts.every((r) => rune(r.family, r.on) && both(r))
     && rune(s.family, s.reacts.some((r) => r.on === 'heal') ? 'heal' : raise.of) && move(saves.of) && (!saves.ammo || has.some((a) => a.disciplines.includes('ranged') && !a.universal))
     && (!s.costs || s.costs.of !== 'spell' || has.some((a) => a.rune));
 }

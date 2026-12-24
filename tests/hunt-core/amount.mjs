@@ -538,7 +538,7 @@ const mutants = [
   { name: 'a practice counts kept shots', case: 'helmet', edits: [['src/core/hunt/abilities.js', 'hs && hs.free !== true ? thriftPm', 'hs ? thriftPm']] },
   { name: 'Full Belly restores nothing more', case: 'helmet', edits: [[A, '1 + bellyPm(u.imbues, u.heroLv) / 1000', '1']] },
   { name: 'the report counts the whole blow', case: 'helmet', edits: [['src/core/hunt/imbue-tally.js', '(took * r.pm * 1000) / (1000 + r.pm));\n    }\n  }\n  if (target', 'took * 1000);\n    }\n  }\n  if (target']] },
-  { name: 'a blow a Trait set off leeches', case: 'helmet', edits: [['src/core/hunt/damage.js', '!(ability && ability.dot) && !inst.reacting && r.dmg > 0 ?', '!(ability && ability.dot) && r.dmg > 0 ?']] },
+  { name: 'a blow a Trait set off leeches', case: 'helmet', edits: [['src/core/hunt/damage.js', 'plain && !inst.reacting && r.dmg > 0 ?', 'plain && r.dmg > 0 ?']] },
   { name: 'the leech never reaches the blow', case: 'leech', edits: [['src/core/hunt/damage.js', '&& r.dmg > 0 ? leechOn(source, target, r.dmg) : null;', '&& r.dmg > 0 ? null : null;']] },
   { name: 'a status tick leeches', case: 'leech', edits: [['src/core/hunt/damage.js', 'source.imbues && plain && !inst.reacting && r.dmg > 0 ?', 'source.imbues && r.dmg > 0 ?']] },
   { name: 'the leech heals with no event', case: 'leech', edits: [['src/core/hunt/damage.js', "  if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));\n", '']] },

@@ -171,11 +171,11 @@
         "s": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack/south lay 1 2 3 4 5 6",
         "e": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack/east lay 1 2 3 4 5 6",
         "n": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack3/north lay 1 2 3 4 5 6",
-        "w": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack2/west lay 1 2 3 4 5 6",
+        "w": "art/world-src/gen-2026-12-24-redraws/raw/grave_guard/attack/w/r3 lay 0 1 2 4 5 8",
         "se": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack2/south-east lay 1 2 3 4 5 6",
         "sw": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack/south-west lay 1 2 3 4 5 6",
         "ne": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack3/north-east lay 1 2 3 4 5 6",
-        "nw": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/attack2/north-west lay 1 2 3 4 5 6"
+        "nw": "art/world-src/gen-2026-12-24-redraws/raw/grave_guard/attack/nw/r1 lay 0 1 4 6 7 0"
       },
       "death": {
         "s": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/death/south lay 1 2 3 4 5 6",

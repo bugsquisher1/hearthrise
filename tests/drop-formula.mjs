@@ -309,7 +309,8 @@ const CASES = {
       const cut = kits.bellstone_cut;
       let tanks = 0;
       for (const pc of hunted('bellstone_cut')) {
-        const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;
+        /* (a Very Rare is judged by the Trait it is fitted to: Covering Shot with Shoulder to Shoulder is the tank's, who can use both) */
+        const seat = M.GS.TRAITS[M.TR.fitTraitOf(pc.traits.map((t) => t.id))].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;
         if (seat === 'tank') tanks += 1;
         if (oneKind(M, pc.slot)) continue;
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot] || w.body])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
@@ -610,6 +611,7 @@ const MUTANTS = [
     ['src/data/traits.js', "name: 'Early Start', slot: 'necklace'", "name: 'Early Start', slot: 'ring'"],
     /* the closed grounds' necklaces too, so the mutant still bites once they open */
     ['src/data/traits.js', "key: 'mass_heal', size: 'synergy', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "name: 'Reciprocity', slot: 'necklace'", "name: 'Reciprocity', slot: 'ring'"],
     ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"],
     ['src/data/traits.js', "key: 'shielded', size: 'synergy7Late', source: 'hasks_ford'", "key: 'shielded', size: 'synergy7Late', source: 'catacomb_bone_wing'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },

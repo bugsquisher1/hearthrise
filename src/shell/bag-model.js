@@ -133,8 +133,8 @@ let PARTS = null;
 export const plannedUse = (id) => (PARTS || (PARTS = imbuePartUses())).has(id);
 /* DROPS KEPT FOR RECIPES NOT BUILT YET (the economy audit, 2026-12-24): Sell All Junk had sold 2,903 of the 3,401 Magic Essence ever found, which the
    next imbuements and the Artisan Library ask for, and the four boss pieces that lengthen an imbuement. SHRINK-ONLY: an id leaves this list the day a row
-   above spends it (tests/storage-view.mjs V6 fails until it does; Magic Essence's own row is the workstations', dark until their switch is on) */
-export const KEPT_PARTS = Object.freeze(['magic_essence', 'knotted_tails', 'grayjaw_whisker', 'coppercaps_tallow', 'rooks_moss_charm']);
+   above spends it (tests/storage-view.mjs V6 fails until it does) */
+export const KEPT_PARTS = Object.freeze(['knotted_tails', 'grayjaw_whisker', 'coppercaps_tallow', 'rooks_moss_charm']);
 let CARRY_PARTS = null;
 /* CARRY OVER'S PARTS (fast-forward playtest 2026-12-06 E: Sell all junk sold them): the parts of every ground some Trait calls home, the
    server's hr_carry_parts by the one rule (src/data/carry-parts.js carryPartsOfGround, tools/gen-carry-over.mjs), read once */

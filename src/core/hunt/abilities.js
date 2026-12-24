@@ -637,7 +637,7 @@ function effect(inst, u, row, t, sc, v) {
             strike(m);
             if (m.alive !== true) continue;
             dragTo(inst, u, m, sc);
-            /* (a worn Haul In: what a pull brings in pays the party, as a Challenge's does) */
+            /* (a hero that `hauls`: what a pull brings in pays the party, as a Challenge's does) */
             if (hauls(u)) applyStatus(inst, m, statusRow('hauled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
             if (held) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + held.stallsMs;
             answer(m);

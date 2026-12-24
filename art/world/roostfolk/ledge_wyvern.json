@@ -75,6 +75,21 @@
       }
     },
     {
+      "name": "hit",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 5,
+        "e": 5,
+        "n": 5,
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
+      }
+    },
+    {
       "name": "corpse",
       "fps": 0,
       "loop": false,
@@ -171,10 +186,20 @@
         "sw": "art/world-src/gen-2026-12-05/d3-b50/ledge_wyvern/clips/death/south-west lay 0 2 3 4 5 6",
         "ne": "art/world-src/gen-2026-12-05/d3-b50/ledge_wyvern/clips/death/north-east lay 0 2 3 4 5 6",
         "nw": "art/world-src/gen-2026-12-05/d3-b50/ledge_wyvern/clips/death/north-west lay 0 2 3 4 5 6"
+      },
+      "hit": {
+        "s": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/s/r1 lay 0 2 3 4 1",
+        "e": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/e/r1 lay 0 4 5 6 1",
+        "n": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/n/r3 lay 0 2 4 5 7",
+        "w": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/w/r1 lay 0 1 2 3 1",
+        "se": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/se/r1 lay 0 2 4 5 8",
+        "sw": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/sw/r2 lay 0 2 4 5 7",
+        "ne": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/ne/r2 lay 0 2 4 5 7",
+        "nw": "art/world-src/gen-2026-12-24-redraws/raw/ledge_wyvern/hit/nw/r1 lay 0 1 2 3 1"
       }
     }
   },
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object a47fa97e-384c-416c-96da-9f19017f0bdf (style 1, 52 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Combat clips (attack, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn.",
+  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object a47fa97e-384c-416c-96da-9f19017f0bdf (style 1, 52 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Combat clips (attack, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Combat clips (attack, death, hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn.",
   "rim": {
     "steps": 1
   }

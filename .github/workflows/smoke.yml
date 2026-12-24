@@ -4253,6 +4253,12 @@ jobs:
         run: |
           node tests/social-iron.mjs
           node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
+      # tests/streamer-mode.mjs
+      - name: Streamer Mode - no email, whisper, friend note or Game Master window on screen while it is on
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/streamer-mode.mjs
+          node tools/mutant-gate.mjs node tests/streamer-mode.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
       - name: Upload failure artifacts

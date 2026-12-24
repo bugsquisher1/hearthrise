@@ -832,6 +832,8 @@
     "node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate": "in-page-73",
     "node tests/social-iron.mjs": "in-page-73",
     "node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate": "in-page-73",
+    "node tests/streamer-mode.mjs": "in-page-73",
+    "node tools/mutant-gate.mjs node tests/streamer-mode.mjs --mutate": "in-page-73",
     "node tests/hero-names-iron.mjs": "in-page-74",
     "node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate": "in-page-74",
     "node tests/interface-size.mjs": "in-page-74",

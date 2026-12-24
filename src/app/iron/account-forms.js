@@ -7,6 +7,7 @@
 // The server never says whether an address has an account, and neither does any line here.
 // ════════════════════════════════════════════════════════════════════════
 import { AUTH_COPY, EMAIL_WAIT_S } from '../../net/auth.js';
+import { shownEmail, streamerOn } from '../../render/streamer.js';
 import { PASSWORD_MIN_LENGTH } from '../../data/account-rules.js';
 import { LANGUAGES, pageLang } from '../../data/lang.js';
 import { BUILD } from '../../build-info.js';
@@ -41,7 +42,7 @@ function field(name, label, type, auto, small = '') {
 }
 const rule = () => t('entry.password_rule', { count: PASSWORD_MIN_LENGTH });
 const FIELDS = {
-  email: (auto) => field('email', t('entry.email'), 'email', auto),
+  email: (auto) => field('email', t('entry.email'), 'email', auto, streamerOn() ? t('entry.email_hidden') : ''),
   password: () => field('password', t('entry.password'), 'password', 'current-password'),
   fresh: (label) => field('password', label, 'password', 'new-password', rule()),
   confirm: () => field('confirm', t('entry.confirm_password'), 'password', 'new-password'),
@@ -71,7 +72,7 @@ const FORMS = {
 
 /* the two screens that end on an email */
 function mailScreen(S, mode) {
-  const sent = mode === 'sent', email = '<b>' + esc(S.typed.email) + '</b>';
+  const sent = mode === 'sent', email = '<b>' + esc(shownEmail(S.typed.email)) + '</b>';
   return { title: t(sent ? 'entry.confirm_email' : 'entry.reset'),
     html: '<p class="id-para">' + t(sent ? 'entry.confirm_sent' : 'entry.reset_sent', { email }) + '</p>' + '<p class="id-para">' + t('entry.check_spam') + '</p>' + '<div class="id-gap"></div>'
       + (sent ? messageHtml() + wide(t('entry.resend'), { 'data-id-resend': '' }) + or(t('entry.have_account')) + wide(t('entry.sign_in'), { 'data-id-go': 'sign-in' }) : back()) };

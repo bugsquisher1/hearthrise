@@ -163,6 +163,7 @@ export const SHELL = {
   waits_on_a_lone_monster: 'To miejsce czeka, gdy potwór jest sam.',
   waits_under_monsters_in_its_area: 'To miejsce czeka, gdy w swoim obszarze ma mniej niż {need} [potwora|potwory|potworów].',
   whisper_from: 'Szept od: {name}',
+  whisper_new: 'Nowy szept',
   sent_a_friend_request: '{name} zaprasza cię do znajomych',
   armor_2: 'pancerza ({label})',
   accuracy: 'celności ({style})',

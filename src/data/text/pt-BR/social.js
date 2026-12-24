@@ -34,6 +34,8 @@ export const SOCIAL = {
   no_party_messages: 'Nenhuma mensagem do grupo ainda.',
   no_global_messages: 'Nenhuma mensagem no Global ainda.',
   no_clan_messages: 'Nenhuma mensagem do clã ainda.',
+  whispers: 'Sussurros',
+  whispers_hidden: 'Os sussurros ficam ocultos no Modo Streamer.',
   s_player: 'jogador de {name}',
   hunting_in: 'caçando em {hunt}',
   doing_by: '{doing} ({name})',

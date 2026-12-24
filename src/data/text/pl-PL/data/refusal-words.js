@@ -70,6 +70,7 @@ export const REFUSAL_WORDS = {
   'Listing expired': 'Oferta wygasła',
   'Own listing': 'To twoja oferta',
   'Storage full': 'Magazyn pełny',
+  'Bag and Storage full': 'Torba i Magazyn pełne',
   'Chest full': 'Skrzynia pełna',
   'Daily spending limit reached': 'Dzienny limit wydatków osiągnięty',
   'That listing isn\'t available. Try the next one.': 'Ta oferta jest niedostępna. Spróbuj następnej.',

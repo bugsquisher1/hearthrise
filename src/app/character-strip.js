@@ -99,9 +99,9 @@ const STRIP_HTML = '<ol class="char-tabs"></ol>'
   + '<button type="button" class="char-tool is-all" data-app="all" aria-label="' + t('heroes.strip_all') + '" title="' + t('heroes.strip_all_title') + '"><span class="char-tool-now"></span><span class="char-tool-wide">' + t('heroes.strip_all') + '</span><span class="char-tool-short">' + t('heroes.strip_all_short') + '</span><span class="char-badge char-all-badge"></span></button></span>';
 
 /* WHERE A HERO IS, ON ITS ROLE GLYPH (QA phone pass 2026-12-11: a phone's tabs are glyphs alone, so after the leader's Leave nothing on screen
-   said the other three hunt on): a sword pip for a fight, the Town group's castle for town; drawn where the doing line is not (app.css). */
+   said the other three hunt on): a sword pip for a fight, a target for training, the Town group's castle for town; drawn where the doing line is not (app.css). */
 const ROLE_HTML = '<span class="char-role" aria-hidden="true"><span class="char-roleglyph"></span><i class="char-where" hidden></i></span>';
-const WHERE_GLYPH = Object.freeze({ hunting: 'attack', idle: 'uiCastle', busy: 'uiCastle' });
+const WHERE_GLYPH = Object.freeze({ hunting: 'attack', training: 'uiTarget', idle: 'uiCastle', busy: 'uiCastle' });
 
 const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab" data-app="show">'
   + ROLE_HTML

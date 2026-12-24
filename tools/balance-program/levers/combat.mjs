@@ -586,8 +586,8 @@ export const COMBAT = [
     ev: 'MEASURED (2026-12-24: Shackled at 350 earned a party with no tank 22% more, so 200); the last balance hunts wait for the release' }),
   L('spell.moves-monsters', 'spells', 'content', 'How far and how many an ability moves or turns: drags, reach, links, turnsMs', {
     at: [at('src/core/hunt/targeting.js', 'const TURN_TILES = 3;')],
-    rows: rows('drags, reach, links and turnsMs on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'drags'), field(ABIL, 'ABILITIES', 'reach'), field(ABIL, 'ABILITIES', 'links'), field(ABIL, 'ABILITIES', 'turnsMs'), field(ABIL, 'ABILITIES', 'low.*'))),
-    def: 'Reap pulls 3 from 6 tiles, Far Hook 1 from 5; Long Cut lands from 3; Shackle links a monster within 4; Pinning Throw turns loose monsters within TURN_TILES 3 onto the hero for turnsMs; low { pm, pct }: Finishing Throw lands more under that health',
+    rows: rows('drags, hooks, reach, links and turnsMs on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'drags'), field(ABIL, 'ABILITIES', 'reach'), field(ABIL, 'ABILITIES', 'links'), field(ABIL, 'ABILITIES', 'turnsMs'), field(ABIL, 'ABILITIES', 'low.*'))),
+    def: 'Reap pulls 3 from 6 tiles, Far Hook takes the hero to one 5 tiles off (hooks); Long Cut lands from 3; Shackle links a monster within 4; Pinning Throw turns loose monsters within TURN_TILES 3 onto the hero for turnsMs; low { pm, pct }: Finishing Throw lands more under that health',
     range: 'whole tiles 1..12, whole ms',
     touches: 'whom the pack hits, how fast a spread pull comes together', out: [...KILL, ...SURVIVE], f: ['C-TARGET'],
     tests: [['tests/hunt-core/late-abilities.mjs', 'each does what its row says']], testReads: ['ABILITIES'],

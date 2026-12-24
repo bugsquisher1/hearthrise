@@ -68,7 +68,7 @@
 //         there is no option here"): Storage's bolts come out and go on, the Shop's go on the bar in the old pick's place, and one nobody has opens its job or the Market
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
-// ci-step: in-page-74 | The top bar and the see-through Analyzer under the new interface
+// ci-step: in-page-3 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
 // mutant-anchors: src/shell/widgets/iron-elsewhere.js src/shell/hero-keys.js src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs src/shell/widgets/iron-bar.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-equip.js src/shell/widgets/iron-party.js src/shell/widgets/iron-bleed.js src/shell/widgets/iron-fallen.js src/styles/iron-shop.css src/data/hud-widgets.js
@@ -133,6 +133,13 @@ async function townRule({ fails, open, shot, runs }) {
     /* standing in town, its Stamina counts on by itself (hunting review 2026-12-23 H141: three minutes behind the plate over the action bar) */
     await o.page.$eval('.it-heroes .char-tab.is-shown .it-stam > b', (e) => { e.textContent = 'old'; });
     if (!(await wait(o.page, () => document.querySelector('.it-heroes .char-tab.is-shown .it-stam > b').textContent !== 'old', null, 8000))) fails.push('IT-1 the Stamina in the top bar stands still while nothing else changes');
+    /* the Town menu open at 1366x768: the town's tip leaves, it lay over Shop, the menu's first entry (played 2026-12-24); shut, the tip is back */
+    const tip = (press) => o.page.evaluate(async (go) => { let row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>');
+      if (go) { document.querySelector('.hi-dock-g [data-hs-group]').click(); await new Promise((r) => setTimeout(r, 300)); row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>'); }
+      row.classList.remove('is-coach-waiting'); row.closest('.hs-widget')?.classList.remove('is-coach-waiting');
+      const said = !!document.querySelector('.hi-dock-g .is-menu') + ' ' + getComputedStyle(row.querySelector(':scope > .hs-pointer')).visibility; row.querySelectorAll('[data-try]').forEach((e) => e.remove()); return said; }, press);
+    const tips = [await tip(false), await tip(true), await tip(true)].join(', ');
+    if (tips !== 'false visible, true hidden, false visible') fails.push('IT-1 the town\'s tip with the Town menu shut, open, shut: ' + tips);
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
@@ -1430,6 +1437,7 @@ const MUTANTS = [
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],
+  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer'],
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],

@@ -26,6 +26,7 @@ import { openJobOf } from '../../session/trade-sections.js';
 import '../../data/text/late/roster.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { paintFace } from '../face-socket.js';
+import { trainsNow } from '../training-words.js';
 import { roleName } from '../role-name.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { ironMarks } from '../widgets/hunt-topbar.js';
@@ -58,7 +59,7 @@ export function heroesIronHtml(parts) {
   const tab = (id) => IK.tab(t('roster.tab_' + id), { act: 'hero-tab', n: id === 'alerts' ? '' : null, attrs: { 'data-tab': id } });
   return '<div class="hw-command hz">'
     + '<div class="hz-main"><div class="hz-scroll"><ul class="hz-list"></ul><ul class="hz-shut"></ul>' + parts.recruits + '</div>'
-    + '<dl class="hz-foot">' + ['heroes', 'party', 'hunting', 'working', 'gold'].map((k) => fact(k, t('roster.foot_' + k))).join(IK.vdiv()) + '</dl></div>'
+    + '<dl class="hz-foot">' + ['heroes', 'party', 'hunting', 'training', 'working', 'gold'].map((k) => fact(k, t('roster.foot_' + k))).join(IK.vdiv()) + '</dl></div>'
     + '<section class="hz-side"><header class="hz-head">' + face(FACE_PAGE) + '<div><h3 class="hz-head-name"></h3><p class="hz-head-sub"></p></div></header>'
     + IK.tabs(HERO_TABS.map(tab).join(''))
     + '<div class="hz-pane" data-pane="hero">'
@@ -121,7 +122,7 @@ const clockOf = (ctx, cs) => { const at = [cs, ctx.character, ...ctx.peers()].ma
 /** What a hero's activity adds, from its own record: { depth, hunted, left } in words, '' for each the server did not say. `now`: the server's clock. Pure. */
 export function activityFacts(cs, doing, now = serverNowOf(cs)) {
   const out = { depth: '', hunted: '', left: '' };
-  const h = doing.kind === 'hunting' ? huntOf(cs) : null;
+  const h = doing.kind === 'hunting' || doing.kind === 'training' ? huntOf(cs) : null;
   if (h && !h.ended) {
     const ms = sessionClockMs(analyzerOf(cs), now);
     out.depth = ironMarks(cs, h.huntId).depth;
@@ -259,6 +260,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   foot('heroes', (n + shut.length) + '/' + HERO_SLOTS.count);
   foot('party', of((s) => s.party) + '/' + n);
   foot('hunting', whole(of((s) => s.doing.kind === 'hunting')));
+  foot('training', whole(of((s) => s.doing.kind === 'training')));
   foot('working', whole(of((s) => s.doing.kind === 'busy')));
   foot('gold', gold(goldOf(ctx.character)));
 
@@ -299,7 +301,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   const q = renameOf(cs), price = !q ? '' : q.moderated || q.free ? t('roster.price_free') : gold(q.price);
   /* in a hunt the tab says when a rename opens, and has no field to fill */
   const later = !!q && !q.moderated && !q.available && q.why === 'hunt_open', pane = root.querySelector('[data-pane="rename"]');
-  setRow(root, 'available', later ? t('roster.after_hunt') : '');
+  setRow(root, 'available', later ? t(trainsNow(cs) ? 'roster.after_training' : 'roster.after_hunt') : '');
   setRow(root, 'price', price);
   setRow(root, 'next', q && q.free ? gold(q.fullPrice) : '');
   setRow(root, 'limit', q && q.moderated ? '' : t('roster.row_limit_v'));

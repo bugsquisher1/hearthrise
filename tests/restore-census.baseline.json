@@ -1198,7 +1198,7 @@
   "death_replays": {
    "class": "operational",
    "wiped_at_cutover": true,
-   "note": "2560-death-replay.sql, ships EMPTY. One row per hero death: the last half minute of the fight, cut by the engine, for Watch Replay on the hunt report. Kept seven days. Display only: no gold, item, XP or ranking derives from it. Coming back EMPTY costs a week's reports their Watch Replay button and nothing else. RLS enabled, zero policies, zero grants."
+   "note": "2700-death-replay.sql, ships EMPTY. One row per hero death: the last half minute of the fight, cut by the engine, for Watch Replay on the hunt report. Kept seven days. Display only: no gold, item, XP or ranking derives from it. Coming back EMPTY costs a week's reports their Watch Replay button and nothing else. RLS enabled, zero policies, zero grants."
   },
   "display_names": {
    "class": "restore_only",

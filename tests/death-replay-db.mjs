@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/death-replay-db.mjs — A HERO'S LAST HALF MINUTE IS KEPT, AND TOLD TO THE RIGHT PLAYER AT THE RIGHT TIME
-// (supabase/functions/hr-accrue/death-replay.js, supabase/migrations/2560-death-replay.sql, src/core/hunt/death-clip.js)
+// (supabase/functions/hr-accrue/death-replay.js, supabase/migrations/2700-death-replay.sql, src/core/hunt/death-clip.js)
 //
 //   node tests/death-replay-db.mjs             the guard: a party on Bold too deep for it, on the replayed chain with the shipped edge
 //   node tests/death-replay-db.mjs --fixture   write tests/death-replay.fixture.json, the answer a page gets, which tests/death-replay.mjs plays
@@ -10,12 +10,12 @@
 //   DR-KEPT    ★ the hunt played with the game closed (the world tick) and with it open (the look-ahead's stored save): every death on record has its
 //              replay at its own millisecond, with that hero's own fall in it, and the owner's hr_death_replay answers it
 //   DR-EARLY   ★ a death the look-ahead already knows and no save has told is not told by the replay either
-//   DR-WORTH   ★ a save is never held up: with the replay's door failing, or a database without 2560, the hunt holds every row it holds with it
+//   DR-WORTH   ★ a save is never held up: with the replay's door failing, or a database without 2700, the hunt holds every row it holds with it
 //   DR-MINE    ★ another account is told no_death, and a page can neither read the table nor write a replay
 //   DR-MATE    ★ in a party of two accounts, a mate that dies 25 s later: each is told the clip of its own death and nothing of the other's
 //   DR-GONE    ★ a week later the daily prune deletes it, and an old one is not told
 //
-// mutant-anchors: supabase/functions/hr-accrue/hunt-settle.js supabase/functions/hr-accrue/death-replay.js supabase/migrations/2560-death-replay.sql src/core/hunt/death-clip.js
+// mutant-anchors: supabase/functions/hr-accrue/hunt-settle.js supabase/functions/hr-accrue/death-replay.js supabase/migrations/2700-death-replay.sql src/core/hunt/death-clip.js
 // ci-step: db-replay-14 | Death replay - the half minute before a hero dies is kept with the game open or closed, told to its own player only, never early
 // ci-run: node tests/death-replay-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/death-replay-db.mjs --mutate
@@ -155,7 +155,11 @@ export async function suite(M, db, { quick = false } = {}) {
         await inPlace('mate', async () => {
           const d = deaths[deaths.length - 1], at = Number(d.ms), next = at + 25000, mate = h.sids.find((s) => !deaths.some((x) => x.sid === s));
           await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [OTHER]);
-          await db.query("update public.hunt_sessions set user_id = $2, ended_at = to_timestamp($3::numeric / 1000), end_reason = 'died' where id = $1", [mate, OTHER, next]);
+          await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'death-replay') on conflict (user_id) do nothing", [OTHER]);
+          await claim(db, OTHER);
+          const hero = await one(db, 'select public.hr_create_character(0)');
+          if (!hero || hero.ok !== true) throw new Error('the mate has no hero: ' + js(hero));
+          await db.query("update public.hunt_sessions set user_id = $2, slot = 0, ended_at = to_timestamp($3::numeric / 1000), end_reason = 'died' where id = $1", [mate, OTHER, next]);
           await db.query("insert into public.hunt_session_events (session_id, user_id, slot, type, at, data) select id, user_id, slot, 'death', to_timestamp($2::numeric / 1000), '{}' from public.hunt_sessions where id = $1", [mate, next]);
           const clip = (await one(db, "select encode(clip, 'base64') from public.death_replays limit 1")).replace(/\n/g, '');
           await db.query('select public.hr_death_replay_put($1::uuid, $2::jsonb)', [d.inst, JSON.stringify([{ from: next - 30000, to: next + 2000, at: next, clip }])]);
@@ -201,7 +205,7 @@ const MUTANTS = [
 
 async function mutate(db, only = '') {
   let survived = 0;
-  const sql = readFileSync(join(ROOT, 'supabase/migrations/2560-death-replay.sql'), 'utf8');
+  const sql = readFileSync(join(ROOT, 'supabase/migrations/2700-death-replay.sql'), 'utf8');
   const from = sql.indexOf('create or replace function public.hr_death_replay('), body = sql.slice(from, sql.indexOf('$fn$;', from) + 5);
   for (const [what, path, find, repl] of MUTANTS) {
     if (!what.includes(only)) continue;

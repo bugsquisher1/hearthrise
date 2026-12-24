@@ -2,7 +2,7 @@
 // src/shell/death-replay.js — THE HUNT REPORT'S "WATCH REPLAY" (Tyler 2026-12-24): the half minute before a hero died, played back.
 //
 // Stands beside "Why did we die?" (./why-died.js) on every report whose hunt lost a hero, a boss room's too. The report asks the server
-// once for the death's replay (hr_death_replay, 2560-death-replay.sql) and the press shows only when there is one: a death older than a week, or from
+// once for the death's replay (hr_death_replay, 2700-death-replay.sql) and the press shows only when there is one: a death older than a week, or from
 // before the server kept them, shows none. The window that plays it (./death-replay-view.js) comes with the first press.
 // Display only: nothing is written, and the answer stays on its report until the page goes.
 // ════════════════════════════════════════════════════════════════════════

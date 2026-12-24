@@ -27,7 +27,7 @@ export const PICKS = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'b-icons',
 export const ITEM_PICK_IDS = Object.freeze([
   /* rings and earrings */ 'copper_ring', 'cobalt_ring', 'cobalt_earrings', 'wolfram_ring', 'wolfram_earrings', 'ember_ring', 'ember_earrings',
   'dawn_ring', 'dawn_earrings', 'dragon_gem_earrings', 'spellstone_ring',
-  /* cerecloth */ 'cerecloth_helmet', 'cerecloth_body', 'cerecloth_cloak', 'cerecloth_gloves', 'cerecloth_belt', 'cerecloth_pants', 'cerecloth_boots',
+  /* cerecloth */ 'cerecloth_helmet', 'cerecloth_body', 'cerecloth_cloak', 'cerecloth_gloves', 'cerecloth_belt', 'cerecloth_pants' /* c48 since 2026-12-24: the first pick was a cloak */, 'cerecloth_boots',
   /* eelskin */ 'eelskin_helmet', 'eelskin_body', 'eelskin_gloves', 'eelskin_belt', 'eelskin_pants', 'eelskin_boots',
   /* samite */ 'samite_helmet', 'samite_body', 'samite_cloak', 'samite_gloves', 'samite_belt', 'samite_pants', 'samite_boots',
 ]);

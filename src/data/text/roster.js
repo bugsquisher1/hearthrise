@@ -21,6 +21,7 @@ export const ROSTER_TEXT = Object.freeze({
   row_cost: 'Cost',
   row_available: 'Available',
   after_hunt: 'After the Hunt',
+  after_training: 'After Training',
   price_free: 'Free',
   row_limit: 'Rename Limit',
   row_limit_v: '1 per day',
@@ -48,6 +49,7 @@ export const ROSTER_TEXT = Object.freeze({
   foot_heroes: 'Heroes',
   foot_party: 'In a Party',
   foot_hunting: 'Hunting',
+  foot_training: 'Training',
   foot_working: 'Working',
   foot_gold: 'Account Gold',
   /* the row's own states: at rest in town, ready, and its party ({name} the leader) */

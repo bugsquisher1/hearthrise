@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════
 // src/hunt-view/death-playback.js — A STORED DEATH, PLAYED BACK (Tyler 2026-12-24).
 //
-// The server keeps the half minute before a hero died (2560-death-replay.sql, src/core/hunt/death-clip.js). This makes of it a character the World can
+// The server keeps the half minute before a hero died (2700-death-replay.sql, src/core/hunt/death-clip.js). This makes of it a character the World can
 // show: its own record, its own timeline and a clock that pauses, slows and moves. The World draws it as it draws a live hunt, and nothing here
 // touches the real hero, its timeline or the server.
 //

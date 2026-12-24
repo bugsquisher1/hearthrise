@@ -1,5 +1,5 @@
 // ============================================================================
-// supabase/functions/hr-accrue/death-replay.js — A DEATH'S LAST HALF MINUTE IS KEPT (2560-death-replay.sql; src/core/hunt/death-clip.js)
+// supabase/functions/hr-accrue/death-replay.js — A DEATH'S LAST HALF MINUTE IS KEPT (2700-death-replay.sql; src/core/hunt/death-clip.js)
 //
 // Called once a save has landed (hunt-settle.js), and where a watched hunt's look-ahead stored a save that holds a death: that save lands later
 // with no engine run, and the database shows no replay before its death is on record. Its own statement, never the save's: a replay that fails, or a

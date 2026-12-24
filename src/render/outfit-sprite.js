@@ -146,6 +146,16 @@ export function drawFigure(canvas, art, sprite, o) {
     neck itself, never above what the art states. A scythe's blade hangs over the head: ink that breaks off within a head's height is the blade, and
     the head starts under it (2026-12-24). */
 const tops = {};
+/** That row in frame canvas `c`, over the neck at `cx`. */
+export function headRow(c, cx) {
+  const px = c.getContext('2d').getImageData(Math.round(cx) - 3, 0, 7, c.height).data;
+  const ink = (y) => { let n = 0; for (let x = 0; x < 7; x++) if (px[(y * 7 + x) * 4 + 3] > 40) n++; return n; };
+  let y = 0, end, under;
+  while (ink(y) < 3 && y < c.height) y++;
+  for (end = y; ink(end) > 1;) end++;
+  for (under = end; ink(under) < 2 && under < c.height;) under++;
+  return end < y + 14 && under < c.height ? under : y;
+}
 export function outfitHead(art, sprite, doc) {
   const set = setsOf(art).find((a) => a && a.manifest && a.manifest.sprites && a.manifest.sprites[sprite]);
   const row = set ? set.manifest.sprites[sprite] : null;
@@ -154,13 +164,7 @@ export function outfitHead(art, sprite, doc) {
   if (doc && !tops[sprite]) {
     const c = doc.createElement('canvas');
     if (!drawOutfit(c, art, sprite)) return { cx, top };
-    const px = c.getContext('2d').getImageData(Math.round(cx) - 3, 0, 7, c.height).data;
-    const ink = (y) => { let n = 0; for (let x = 0; x < 7; x++) if (px[(y * 7 + x) * 4 + 3] > 40) n++; return n; };
-    let y = 0, end, under;
-    while (ink(y) < 3 && y < c.height) y++;
-    for (end = y; ink(end) > 1;) end++;
-    for (under = end; ink(under) < 2 && under < c.height;) under++;
-    tops[sprite] = Math.max(top, end < y + 14 && under < c.height ? under : y);
+    tops[sprite] = Math.max(top, headRow(c, cx));
   }
   return { cx, top: doc ? tops[sprite] : top };
 }

@@ -18,6 +18,7 @@
 // Every button is ONE rpc and stays off until the server answered.
 // ════════════════════════════════════════════════════════════════════════
 import { refusalWords } from '../intent-words.js';
+import { trainingPhrase } from '../../session/training-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { skillName } from '../widgets/bits.js';
 import { lowerFirst } from '../../render/format.js';
@@ -42,7 +43,8 @@ const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { pending: fa
     (WORKING-HEROES, Tyler 2026-12-20: "these characters are mining why are they showing offline?"). */
 export function doingWords(f) {
   const d = f.doing;
-  const at = d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
+  const yard = d && d.kind === 'hunting' ? trainingPhrase(d.hunt) : null;   // a hero at the Training Yard trains (Tyler 2026-12-24)
+  const at = yard ? lowerFirst(yard.doing) + ' ' + yard.at : d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
     : d && d.kind === 'working' && d.trade ? lowerFirst(skillName(d.trade)) : '';
   const busy = at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at;   // another of the account's heroes is at it (1586-friend-main-hero.sql)
   if (!f.online && busy) return upperFirst(busy);

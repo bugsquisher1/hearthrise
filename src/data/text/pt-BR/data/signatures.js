@@ -70,7 +70,7 @@ export const SIGNATURES = {
   'Single-target hits on a brute below half health deal double damage': 'Golpes de alvo único em um brutamontes abaixo de metade da vida causam o dobro do dano',
   'Ledger Ring': 'Anel do Livro-caixa',
   'Every fourth spell you cast costs no mana': 'Cada quarto feitiço que você conjura não custa mana',
-  'Sergeant\'s Sash': 'Faixa do Sargento',
+  'Sergeant\'s Cape': 'Capa do Sargento',
   'Party aura: +#% mana regeneration within # tiles': 'Aura de grupo: +#% de regeneração de mana a até # casas',
   'Gatekeeper\'s Plate': 'Couraça do Guardião do Portão',
   'Aura: you and allies within # tiles take #% less damage': 'Aura: você e os aliados a até # casas sofrem #% menos dano',

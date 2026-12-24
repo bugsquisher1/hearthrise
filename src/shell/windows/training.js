@@ -21,6 +21,7 @@ import { trainingOf, quoteFor, runForMs, yardHoursCovered, purseShare, gearFor, 
 import '../../data/text/late/sinks.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
+import { heroTitle } from '../hero-title.js';
 import { equipmentOf, goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
@@ -418,4 +419,4 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
 
 /* the pointer over a plaque, a figure or an hour (./training-iron.js, under the new interface; today's window answers clicks alone) */
 renderTraining.events = Object.freeze(['mouseover', 'mouseout']);
-renderTraining.title = (ctx) => (ctx && uiIron(ctx.doc) ? t('training.an_title') : null);
+renderTraining.title = (ctx) => (ctx && uiIron(ctx.doc) ? heroTitle(ctx, t('training.an_title')) : null);

@@ -14,6 +14,7 @@ export const CREW = {
   player: 'Jogador',
   player_leader: 'Jogador, Líder do Grupo',
   st_hunting: 'Caçando',
+  st_training: 'Treinando',
   st_eating: 'Comendo',
   st_drinking: 'Bebendo',
   st_away: 'Ausente',

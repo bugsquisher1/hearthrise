@@ -456,7 +456,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     /* Another ground's page opens at its top, not where the last one was scrolled to. */
     const page = body.querySelector('.hw-hd-page');
     if (sc.pick !== hunt && page && page.scrollTop) page.scrollTop = 0;
-    if (iron && el.classList.contains('hw-hunt')) sc.shown = hunt;
+    if (uiIron(ctx.doc) && el.classList.contains('hw-hunt')) sc.shown = hunt;
     sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();
     return true;
   }

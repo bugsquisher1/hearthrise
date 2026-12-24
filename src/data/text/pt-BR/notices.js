@@ -34,5 +34,5 @@ export const NOTICES = {
   sc_town: 'Disponível na Cidade',
   sc_use: 'Usar Pergaminho',
   sc_using: 'Usando o pergaminho…',
-  sc_used: 'Pergaminho usado. Perdas restauradas.',
+  sc_used: 'Pergaminho usado. Perdas recuperadas.',
 };

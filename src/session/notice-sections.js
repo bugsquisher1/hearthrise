@@ -26,7 +26,7 @@ export function noticeOf(n) {
   if (startsMs === null || untilMs === null || untilMs <= startsMs || (n.kind === 'notice' && !text)) return null;
   return { id: n.id, kind: n.kind, state: n.state, text, startsMs, untilMs, changedMs: at(n.changed) || 0 };
 }
-/* the scrolls its owner has not been told of yet, as one line: whose they are and how many (2380-death-scrolls.sql) */
+/** the scrolls its owner has not been told of yet, as one line: whose they are and how many (2380-death-scrolls.sql). @returns {any[]} */
 function scrollsNotice(cs) {
   const fresh = scrollsOf(cs).filter((s) => !s.seen);
   return fresh.length ? [{ id: Math.max(...fresh.map((s) => s.id)), kind: 'scroll', state: 'on', count: fresh.length, names: [...new Set(fresh.map((s) => s.name).filter(Boolean))], startsMs: 0, untilMs: Infinity, changedMs: 0 }] : [];

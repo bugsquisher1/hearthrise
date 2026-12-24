@@ -211,7 +211,7 @@ end $fn$;
 -- THE PLAYER uses it. A repeat of a press whose answer was lost finds the scroll used and answers the same envelope: nothing moves twice.
 create or replace function public.hr_scroll_use(p_slot int, p_id bigint)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
-declare v_uid uuid := auth.uid(); s public.hr_death_scrolls%rowtype; k record; v_paid bigint := 0; v_blessed boolean := false;
+declare v_uid uuid := auth.uid(); v_no jsonb; s public.hr_death_scrolls%rowtype; k record; v_paid bigint := 0; v_blessed boolean := false;
 begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
@@ -222,6 +222,8 @@ begin
   if s.id is null or s.taken_at is not null then return public.hr_note_rejection('scroll_use', p_slot, jsonb_build_object('ok', false, 'error', 'no_scroll')); end if;
   if s.used_at is not null then return public.hr_state_of(v_uid, p_slot); end if;
   -- a hunt's numbers were drawn from the hero as it set out
+  v_no := public.hr_hunt_open_refusal('scroll_use', v_uid, p_slot);
+  if v_no is not null then return v_no; end if;
   if public.hr_playing(v_uid, p_slot) then return public.hr_note_rejection('scroll_use', p_slot, jsonb_build_object('ok', false, 'error', 'hero_busy')); end if;
   update public.hr_death_scrolls d set used_at = clock_timestamp(), seen_at = coalesce(d.seen_at, clock_timestamp()) where d.id = s.id;
   update public.player_state h set level_xp = h.level_xp + coalesce((s.xp->>'level')::bigint, 0), version = h.version + 1 where h.user_id = v_uid and h.slot = p_slot;

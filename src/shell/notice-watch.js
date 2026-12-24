@@ -42,7 +42,7 @@ export function mountNoticeWatch(win, account) {
     asking = true;
     Promise.all([lateImport(BAR_URL), sheet()]).then(([m]) => {
       if (gone) return;
-      bar = m.createNoticeBar(win.document, (n) => { const c = viewed(); closed.add(closedKey(n, c ? c.serverNow() : Date.now())); if (c && n.kind === 'returned') Promise.resolve(c.returnSeen(n.id)).catch(() => {}); if (c && n.kind === 'scroll') Promise.resolve(c.scrollsSeen()).catch(() => {}); paint(); });
+      bar = m.createNoticeBar(win.document, (n) => { const c = viewed(); closed.add(closedKey(n, c ? c.serverNow() : Date.now())); if (c && (n.kind === 'returned' || n.kind === 'scroll')) Promise.resolve(c.noticeSeen(n)).catch(() => {}); paint(); });
       paint();
     }, () => { asking = false; });
   }

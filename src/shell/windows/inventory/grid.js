@@ -50,7 +50,7 @@ import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { pickedRares, planStands } from './rare-picks.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
-import { scrollSquareHtml, scrollPanelHtml, patchScrolls } from './scroll-door.js';
+import { scrollPressHtml, scrollPanelHtml, patchScrolls } from './scroll-door.js';
 
 /* The This hunt row's choices: the three plans, then the pickup filter (loot-dispatch.js). */
 const optionsOf = (group) => lootChoices().filter((c) => !group || c[2] === group).map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('');
@@ -76,7 +76,7 @@ export function toolbarHtml(g) {
 
 /** The grid column: the bag pane's pockets and the hunt pane's loot list. */
 export function gridHtml() {
-  return '<section class="hw-pane" data-pane="bag">' + scrollSquareHtml('hh-tool') + scrollPanelHtml()
+  return '<section class="hw-pane" data-pane="bag">' + scrollPressHtml() + scrollPanelHtml()
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul>'
     + '<p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + huntPaneHtml() + ringPaneHtml();

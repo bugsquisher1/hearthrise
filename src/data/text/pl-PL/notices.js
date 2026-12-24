@@ -34,5 +34,5 @@ export const NOTICES = {
   sc_town: 'Dostępne w mieście',
   sc_use: 'Użyj Zwoju',
   sc_using: 'Używanie zwoju…',
-  sc_used: 'Zwój użyty. Straty przywrócone.',
+  sc_used: 'Zwój użyty. Straty odzyskane.',
 };

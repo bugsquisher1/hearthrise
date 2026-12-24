@@ -145,7 +145,7 @@ const ARMS = {
     const bad = [], a = await died(db, { level: 300 }), was = js(await hero(db));
     await give(db, [a]);
     const id = (await mine(db))[0].id, h = await hunt(db, { open: true });
-    if ((await use(db, id)).error !== 'hero_busy' || js(await hero(db)) !== was) bad.push('a hunting hero used it');
+    if ((await use(db, id)).error !== 'hunt_open' || js(await hero(db)) !== was) bad.push('a hunting hero used it');
     await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where id = $1", [h]);
     await db.query("update public.player_state set active_kind = 'gather', active_id = 'oak_log' where user_id = $1 and slot = 0", [P]);
     if ((await use(db, id)).error !== 'hero_busy' || js(await hero(db)) !== was) bad.push('a hero at an activity used it');
@@ -246,7 +246,8 @@ const MUTANTS = [
   ['DS-MINE', "any player's scroll will do", U, 'and d.user_id = v_uid and d.slot = p_slot', ''],
   ['DS-MINE', "any of the player's heroes will do", U, 'and d.slot = p_slot', ''],
   ['DS-MINE', 'a scroll taken back still works', U, 'or s.taken_at is not null', ''],
-  ['DS-BUSY', 'a hunting hero uses it', U, 'if public.hr_playing(v_uid, p_slot) then', 'if false then'],
+  ['DS-BUSY', 'a hunting hero uses it', U, 'if v_no is not null then return v_no; end if;', ''],
+  ['DS-BUSY', 'a hero at an activity uses it', U, 'if public.hr_playing(v_uid, p_slot) then', 'if false then'],
   ['DS-BLESSED', 'one Blessing is paid back every time', U, 'set paid = 0 from', 'set paid = b.paid from'],
   ['DS-TAKE', 'a used scroll is taken back', T, 'and s.used_at is null and s.taken_at is null', 'and s.taken_at is null'],
   ['DS-OWN', 'the Game Master gives to itself', G, 'where not public.hr_gm_own_account(u.user_id)', ''],

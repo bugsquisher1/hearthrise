@@ -3,7 +3,7 @@
 //
 // A scroll is a row on the server, never a stack: it takes no bag slot, and nothing sells, stores, lists or drops it. The hero's scrolls stack in one square
 // at the front of the bag, there only while the server says it holds one; a press opens the panel (./scroll.js, loaded with its sheet the first time).
-//   scrollSquareHtml() / patchScrolls(root, st, ctx)   the square and the panel; answers whether the square stands
+//   scrollSquareHtml() / scrollPressHtml() / patchScrolls(root, st, ctx)   the square and the panel; answers whether the square stands
 //   actScroll(st, action, el, repaint, send)           `scroll-open` and the panel's own presses
 // ════════════════════════════════════════════════════════════════════════
 import { attr, cls, prop, text } from '../../../render/paint.js';
@@ -18,8 +18,10 @@ const panel = bodyLoader(new URL('./scroll.js', import.meta.url).href + new URL(
   lazySheet(new URL('../../../styles/scroll.css', import.meta.url).href + new URL(import.meta.url).search, 'scroll'));
 export const SCROLL_ART = PIXEL_DIR + 'scroll_of_wrongful_death.png';
 
-/* `look`: the square of the new interface's grid, or the other look's press with its name */
-export const scrollSquareHtml = (look = 'm-socket') => '<button type="button" class="' + look + ' ds-square" data-hs-act="scroll-open" hidden><img src="' + SCROLL_ART + '" alt="" width="32" height="32" draggable="false"><b></b><span class="n"></span></button>';
+const SQUARE = ' data-hs-act="scroll-open" hidden><img src="' + SCROLL_ART + '" alt="" width="32" height="32" draggable="false"><b></b><span class="n"></span></button>';
+/** The square in the new interface's grid; in the other look, a press with its name over the bag. */
+export const scrollSquareHtml = () => '<button type="button" class="m-socket ds-square"' + SQUARE;
+export const scrollPressHtml = () => '<button type="button" class="hh-tool ds-square"' + SQUARE;
 export const scrollPanelHtml = () => '<div class="ds-host" hidden><p class="hh-empty is-on" role="status"></p></div>';
 
 export function patchScrolls(root, st, ctx) {
@@ -45,5 +47,6 @@ export function actScroll(st, action, el, repaint, send) {
     if (!sc.pending) { Object.assign(sc, { scroll: action === 'scroll-open' && !sc.scroll, menu: null, slot: null, cache: null, msg: '', msgAt: null }); repaint(); }
     return true;
   }
-  return panel.body ? panel.body.actScrollPanel(st, action, el, send) : true;
+  if (!panel.body) return true;
+  return panel.body.actScrollPanel(st, action, el, send);
 }

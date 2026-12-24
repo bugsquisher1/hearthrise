@@ -198,7 +198,11 @@ try {
 
   await part('hunt', async () => {
     await page.locator('.hs-win[data-hs-win="all-heroes"] [data-hs-close]').first().click();
-    await a.enterHunt('mill_cellar');
+    await page.click('[data-hs-open="hunts"]');
+    await page.click('.hw-hunt[data-hunt="hasks_ford"]');
+    await page.click('.hw-hunt-enter');
+    await page.getByRole('button', { name: 'Enter Alone' }).click();   // one hero out, three in town
+    await page.waitForSelector('[data-hs-act="leave"]');
     await page.waitForTimeout(1500);
     await page.keyboard.press('b');
     await page.waitForTimeout(800);

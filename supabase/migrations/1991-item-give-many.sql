@@ -172,11 +172,11 @@ revoke execute on function public.hr_item_give_many(integer, integer, jsonb, uui
 revoke execute on function public.hr_item_give_many(integer, integer, jsonb, uuid) from anon, service_role;
 grant  execute on function public.hr_item_give_many(integer, integer, jsonb, uuid) to authenticated;
 do $mig$
-declare v_role text;
+declare v_role text; v_sig text := 'public.hr_item_give_many(integer, integer, jsonb, uuid)';
 begin
   foreach v_role in array array['hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_role) then
-      execute format('revoke execute on function public.hr_item_give_many(integer, integer, jsonb, uuid) from %I', v_role); end if;
+      execute format('revoke execute on function %s from %I', v_sig, v_role); end if;
   end loop;
 end $mig$;
 

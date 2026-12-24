@@ -50,7 +50,7 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
   ('skirmisher', 1, '{"id":"d_impale","action":{"type":"ability","id":"impale"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'::jsonb),
   ('skirmisher', 2, '{"id":"d_spear_volley","action":{"type":"ability","id":"spear_volley"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('skirmisher', 3, '{"id":"d_hunters_resolve","action":{"type":"ability","id":"hunters_resolve"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":70}],"join":"and"}'::jsonb),
-  ('skirmisher', 4, '{"id":"d_shield_brace","action":{"type":"ability","id":"shield_brace"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}'::jsonb),
+  ('skirmisher', 4, '{"id":"d_shield_brace","action":{"type":"ability","id":"shield_brace"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":75}],"join":"and"}'::jsonb),
   ('skirmisher', 5, '{"id":"d_finishing_throw","action":{"type":"ability","id":"finishing_throw"},"conditions":[{"metric":"target_hp_pct","op":"lt","value":35}],"join":"and"}'::jsonb),
   ('tank', 0, '{"id":"d_challenge","action":{"type":"ability","id":"challenge"},"conditions":[{"metric":"self_hp_pct","op":"gte","value":60}],"join":"and"}'::jsonb),
   ('tank', 1, '{"id":"d_power_strike","action":{"type":"ability","id":"power_strike"},"conditions":[],"join":"and"}'::jsonb),

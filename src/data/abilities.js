@@ -420,20 +420,20 @@ export const ABILITIES = Object.freeze([
   /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
      away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
      death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
-  ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 20, target: 'enemy', hitPm: 800, base: [12, 18],
+  ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 9000, mana: 20, target: 'enemy', hitPm: 1000, base: [12, 18],
     magicXpMult: 1600 }),
-  ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 8000, mana: 20, target: 'enemy',
+  ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 11000, mana: 20, target: 'enemy',
     hitPm: 500, base: [5, 9], status: 'unwritten', magicXpMult: 1600 }),
-  ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
+  ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
     hitPm: 150, base: [2, 3], element: 'poison', status: 'slow_rot', magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
-  ab({ id: 'turn_the_page', n: 'Turn the Page', type: 'area', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 22, unlock: 5, target: 'enemy',
+  ab({ id: 'turn_the_page', n: 'Turn the Page', type: 'area', disciplines: ['grimoire'], lane: 'offense', cdMs: 15000, mana: 22, unlock: 5, target: 'enemy',
     hitPm: 150, base: [2, 3], spreads: 2, magicXpMult: 1600, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }] }),
   ab({ id: 'blood_ledger', n: 'Blood Ledger', type: 'recovery', takes: 'mend', disciplines: ['grimoire'], lane: 'support', cdMs: 16000, mana: 15, target: 'self',
     selfStatus: 'blood_ledger', whenBelowPct: 75 }),
-  ab({ id: 'last_page', n: 'Last Page', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 12000, mana: 22, unlock: 18, target: 'enemy',
+  ab({ id: 'last_page', n: 'Last Page', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 18000, mana: 22, unlock: 18, target: 'enemy',
     hitPm: 200, base: [2, 3], status: 'last_page', magicXpMult: 1600 }),
   /* THE GRIMOIRE'S LATE ONE, Slow Rot's pair */
-  ab({ id: 'kindling_page', n: 'Kindling Page', type: 'rune', pair: 'slow_rot', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 15, unlock: 25,
+  ab({ id: 'kindling_page', n: 'Kindling Page', type: 'rune', pair: 'slow_rot', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, unlock: 25,
     rune: 'chalked_fire_rune', target: 'enemy', hitPm: 150, element: 'ember', status: 'kindling_page', magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
   /* staff — Mage (destruction) */
   /* Fireball is a FIRE rune spell (Tyler 2026-10-23, the approved spell map: "gold per cast covers heroes without

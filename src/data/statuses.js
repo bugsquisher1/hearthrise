@@ -246,10 +246,10 @@ export const STATUSES = Object.freeze({
   /* THE GRIMOIRE'S (the same yes; the numbers test-hunted 2026-12-23: +4% over a Bow, +8% over a Hammer). */
   unwritten: Object.freeze({ id: 'unwritten', name: 'Unwritten', key: 'unwritten', hidden: true, durationMs: 8000, maxStacks: 1, bares: true }),
   slow_rot: Object.freeze({ id: 'slow_rot', name: 'Slow Rot', key: 'slow_rot', hidden: true, affliction: true,
-    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 65, tierPermille: TIERS, damageType: 'poison' }),
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 10000, maxStacks: 1, blowPm: 65, tierPermille: TIERS, damageType: 'poison' }),
   kindling_page: Object.freeze({ id: 'kindling_page', name: 'Kindling Page', key: 'kindling_page', hidden: true, affliction: true,
-    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 65, tierPermille: TIERS, damageType: 'ember' }),
-  last_page: Object.freeze({ id: 'last_page', name: 'Last Page', key: 'last_page', hidden: true, durationMs: 12000, maxStacks: 1, burstPm: 35 }),
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 10000, maxStacks: 1, blowPm: 65, tierPermille: TIERS, damageType: 'ember' }),
+  last_page: Object.freeze({ id: 'last_page', name: 'Last Page', key: 'last_page', hidden: true, durationMs: 16000, maxStacks: 1, burstPm: 50 }),
   blood_ledger: Object.freeze({ id: 'blood_ledger', name: 'Blood Ledger', key: 'blood_ledger', hidden: true, durationMs: 8000, maxStacks: 1, drinksPm: 250 }),
   /* THE SHIELD'S AND THE STAFF'S (the same yes). BASHED (Shield Bash): Weakened's key, so the two never add. BRISTLING and THORNED (Bristle, Thorn Ward):
      each blow the hero takes lands one tick's worth on what dealt it (`thorns`), a share of the blow of the hero who cast it. NETTLES: a patch that

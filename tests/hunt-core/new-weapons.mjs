@@ -7,11 +7,11 @@
 //   resolve-feeds     Hunter's Resolve gives back half of what it deals, never past full Health
 //   finishing-throw   harder on a monster under 35% of its Health than on a whole one
 //   braces            Shield Brace cuts more than Hold Ground, Hold Ground lasts longer
-//   slow-rot-ticks    a curse ticks each second for 6 s, in its own damage type
+//   slow-rot-ticks    a curse ticks each second for 10 s, in its own damage type
 //   unwrite-bares     a monster's resistance is gone while it is Unwritten and back after; a weakness stays
 //   turn-the-page     the caster's curses land on every monster within 2 tiles, none farther, nobody else's; never cast with no curse to copy
 //   blood-ledger      the caster's own curse ticks feed it a quarter, only while it stands; another hero's never do
-//   last-page         a marked monster's fall hurts those beside it by 8% of its maximum Health, once; an unmarked one's does not
+//   last-page         a marked monster's fall hurts those beside it by 5% of its maximum Health, once; an unmarked one's does not
 //   both-paths        the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -76,18 +76,18 @@ const cases = {
     return low > whole * 1.5 && low < whole * 1.7 ? null : 'it deals ' + low + ' to a monster at 34% and ' + whole + ' to a whole one';
   },
   'braces': (M) => {
-    const taken = (id) => { const x = facing(M, [{ x: 13, y: 3 }], { role: 'skirmisher', ...BIG }); if (id) x.cast(id); const at = (ms) => { x.run(ms); const was = x.h.hp; M.damage.landHit(x.inst, x.sc, x.mons[0], x.h, 1000, null, { id: 't' }); return was - x.h.hp; }; return [at(100), at(5900)]; };
+    const taken = (id) => { const x = facing(M, [{ x: 13, y: 3 }], { role: 'skirmisher', ...BIG }); if (id) x.cast(id); const at = (ms) => { x.run(ms); const was = x.h.hp; M.damage.landHit(x.inst, x.sc, x.mons[0], x.h, 1000, null, { id: 't' }); return was - x.h.hp; }; return [at(100), at(7900)]; };
     const none = taken(null), brace = taken('shield_brace'), held = taken('hold_ground');
     if (!(brace[0] < held[0] && held[0] < none[0])) return 'a blow of ' + none[0] + ' lands at ' + brace[0] + ' under Shield Brace and ' + held[0] + ' under Hold Ground';
-    return brace[1] === none[1] && held[1] === held[0] ? null : 'after 6 s a blow lands at ' + brace[1] + ' and ' + held[1];
+    return brace[1] === none[1] && held[1] === held[0] ? null : 'after 8 s a blow lands at ' + brace[1] + ' and ' + held[1];
   },
   'slow-rot-ticks': (M) => {
     for (const [id, type] of [['slow_rot', 'poison'], ['kindling_page', 'ember']]) {
       const x = facing(M, [{ x: 15, y: 3 }], { maxHit: 1000 }); x.cast(id);
       if (!holds(x.mons[0], id)) return id + ' laid no curse';
       if (M.status.statusRow(id).damageType !== type) return id + ' deals ' + M.status.statusRow(id).damageType;
-      let ticks = 0; for (let t = 0; t < 80; t++) { const was = x.mons[0].hp; x.run(100); if (x.mons[0].hp < was) ticks++; }
-      if (ticks !== 6) return id + ' ticked ' + ticks + ' times in 8 s, want 6';
+      let ticks = 0; for (let t = 0; t < 120; t++) { const was = x.mons[0].hp; x.run(100); if (x.mons[0].hp < was) ticks++; }
+      if (ticks !== 10) return id + ' ticked ' + ticks + ' times in 12 s, want 10';
     }
     return null;
   },
@@ -137,7 +137,7 @@ const cases = {
       return x.mons.slice(1).map((m) => BIG.hp - m.hp).join();
     };
     if (fall(false) !== '0,0') return 'an unmarked monster burst: ' + fall(false);
-    return fall(true) === '400,0' ? null : 'a marked monster of 5000 Health hurt its neighbors by ' + fall(true) + ', want 400,0';
+    return fall(true) === '250,0' ? null : 'a marked monster of 5000 Health hurt its neighbors by ' + fall(true) + ', want 250,0';
   },
   'both-paths': async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);

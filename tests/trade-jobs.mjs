@@ -985,12 +985,15 @@ const ARMS = {
       const spent = (KIT_FACES[r.kind] || []).map(rate).filter((x) => x > 0);
       const per = rate(r.face) || (spent.length ? Math.min(...spent) : 0);
       /* lane/job-input-ratio: a material lands one catalogue unit of what its consumer spends (Catch Shrimp 146, Mine Rune Essence 50) */
-      const unit = CAT.named.flatMap((nm) => nm.inputs.filter((i) => i.face === r.face).map((i) => (RECIPES.find((x) => x.id === nm.id) || { inputs: {} }).inputs[r.face] / i.n)).find((x) => x > 0);
+      /* a recipe that takes a share of it as the first band's good (KINDS `early`, 09 4.23) stood for a whole set of it: a drink its own count, a bar or a plank both faces' */
+      const setOf = (x, face) => (!x.early ? x.inputs[face] : KINDS[x.kind].line === 'meal' ? x.out : Object.values(x.inputs).reduce((a, n) => a + n, 0));
+      const unit = CAT.named.flatMap((nm) => nm.inputs.filter((i) => i.face === r.face).map((i) => setOf(RECIPES.find((x) => x.id === nm.id) || { inputs: {} }, r.face) / i.n)).find((x) => x > 0);
       const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount))
         : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : unit || 1;
       const s = rows.find((x) => x.recipe === r.id);
       if (r.out !== want || !s || s.out !== want) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
-      if (k.line === 'meal' && Object.values(r.inputs).some((n) => n !== r.out)) p.push(r.id + ' spends ' + js(r.inputs) + ' for ' + r.out + ': a cook is one raw good for one');
+      /* the early share's own goods are tests/kit-recipes.mjs KR-EARLY's and catalogue-coherence C21's: here its own crop is the set less that share */
+      if (k.line === 'meal' && Object.entries(r.inputs).some(([id, n]) => id !== r.early && n !== (r.early ? Math.round(r.out * (1 - k.early.share)) : r.out))) p.push(r.id + ' spends ' + js(r.inputs) + ' for ' + r.out + ': a cook is one raw good for one');
       if (k.line === 'charge' && per > 0) {
         /* (2b) a charge: one set's fee a shot under the store's shot (its use price over the sheaf) at the band's step */
         const basic = BASIC_SUPPLIES.find((b) => b.partner === r.face);

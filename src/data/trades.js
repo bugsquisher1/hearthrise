@@ -139,7 +139,10 @@ export const TRADES = Object.freeze({
    arrowhead is half an arrow: 09 3.3's join). `from` lists town materials by share of the material work; `parts` lists parts the kind
    takes whole; `hunted` lists hunting streams by share of the stream's cover. `rolls` marks a finished good that rolls quality:
    'step' (Fine and Master are item steps, 09 4.4) or 'life' (a tool's and an imbuement's quality is life, 09 3.7 and 21 D-7; `life` names whose rung). `opens` is the rung (JUDGMENT: the
-   first day's kinds at rung 1, as 09's walk-through has it; the rest staggered so a trade opens a kind every few rungs). */
+   first day's kinds at rung 1, as 09's walk-through has it; the rest staggered so a trade opens a kind every few rungs).
+   `early` (09 4.23; the owner 2026-12-24: "you outgrow turnip juice pretty quickly"): the share of a town material that every band past the
+   first takes as the FIRST band's good (a Carrot Juice batch: Carrots, and Turnips for a quarter of it), so early crops, bars and planks keep a
+   use. A batch of any band's raw good, bar or plank is the same work, so the swap moves no work, XP, fee or value. */
 const raw = (trade) => Object.freeze({ trade, stage: 'gather', opens: 1, ships: TRADES[trade].ships });
 const refined = (trade, of) => Object.freeze({ trade, stage: 'refine', opens: 1, from: Object.freeze([Object.freeze({ kind: of, share: 1 })]), ships: 'v030' });
 const share = (kind, s) => Object.freeze({ kind, share: s });
@@ -161,7 +164,7 @@ const BASE_KINDS = {
   cut_stone: refined('runecutting', 'rune_stone'),
   /* THE MEAL LINE (09 3.2: a meal and a drink, the only things that restore health and mana, CR-Q2 a). JUDGMENT: half the line each */
   meal: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.5, effect: 1, opens: 1, from: [share('fish', 1)], rolls: 'step', ships: 'v030' }),
-  drink: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.5, effect: 1, opens: 1, from: [share('grain', 1)], rolls: 'step', ships: 'v030' }),
+  drink: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.5, effect: 1, opens: 1, from: [share('grain', 1)], early: share('grain', 0.25), rolls: 'step', ships: 'v030' }),
   /* THE ROAST (lane/hunt-drops-2, 2026-12-20; the hunt-drops design: every Common a hunt drops feeds a trade): a meal cooked from the meat a hunt
      brings home, one cut a meal, so no hour of fishing goes into it. `alt`: it stands in for the meal and adds nothing to the line's split. A
      fifth of a meal's set, so an evening's meat fills one. Its work is the cook's share alone: the hunt did the gathering (`hunted` meat is its
@@ -181,10 +184,10 @@ const BASE_KINDS = {
   camp_pot: freeze({ trade: 'cooking', stage: 'make', line: 'draught', split: 1, effect: 4, opens: 5, from: [share('grain', 1)], hunted: [hunted('common_part', 1)], rolls: 'step', ships: 'later' }),
   /* DURABLE WORK (21 2.2: half a Temper rank is kits at the piece's band; v0.3.0 has no salvage, so no scrap here yet) */
   /* rung 2, Smithing 11: Temper's first rank opens at hero Level 15 (temper.js firstAt), and rung 3 asked Smithing 21 of its salts */
-  temper_kit: freeze({ trade: 'smithing', stage: 'make', budget: 'temperKit', opens: 2, from: [share('bar', 1)], ships: 'v030' }),
+  temper_kit: freeze({ trade: 'smithing', stage: 'make', budget: 'temperKit', opens: 2, from: [share('bar', 1)], early: share('bar', 1 / 3), ships: 'v030' }),
   /* TOOLS (09 3.7, 4.19): a smithed head on a haft from Woodcrafting, "the arrow turned around". SHIPS 'tools': their jobs open with the
      server's switch hr_flags 'work_benches' (1522-work-tools.sql) and are in no list while it is off */
-  haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], ships: 'tools' }),
+  haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], early: share('shaft', 0.5), ships: 'tools' }),
   /* THE FITTINGS (09 4.22), half a tool's work each, in three trades. `finds`: whole hunted goods a set takes, the common part of one ground that nothing
      else asks for, about what a party of four brings home in an hour there. The gauge is of band 2, whose first ground drops its part */
   fit_quick: fitting('smithing', 'bar', { deserters_buckle: 15 }),
@@ -265,6 +268,7 @@ export function validate(L = TRADE_LEVERS, kinds = KINDS, trades = TRADES, lines
       if (!(m.share > 0)) out.push(id + ': material ' + m.kind + ' has no share');
     }
     if ((k.from || []).length && Math.abs(sum(Object.fromEntries(k.from.map((m) => [m.kind, m.share]))) - 1) > 1e-9) out.push(id + ': material shares do not sum to 1');
+    if (k.early && !((k.from || []).some((m) => m.kind === k.early.kind) && k.early.share > 0 && k.early.share < 1)) out.push(id + ': its early material ' + k.early.kind + ' is no part of one it takes');
     for (const p of k.parts || []) {
       const pk = kinds[p];
       const host = pk && pk.budget && typeof pk.budget === 'object' ? pk.budget.of : null;
@@ -410,7 +414,8 @@ export function jobFaces({ tools = false } = {}) {
     const k = KINDS[r.kind];
     const ins = [...(k.parts || []), ...(k.from || []).map((m) => m.kind)].map((kind) => faceOf(kind, r.band));
     const hunt = (k.hunted || []).map((h) => streamFaceOf(h.stream, r.band));
-    return Object.freeze({ id: r.id, trade: k.trade, band: r.band, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt, ...Object.keys(k.finds || {})]) });
+    const early = earlyFaceOf(r.kind, r.band);
+    return Object.freeze({ id: r.id, trade: k.trade, band: r.band, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...(early ? [early] : []), ...hunt, ...Object.keys(k.finds || {})]) });
   });
   for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, band: j.band, output: j.face, inputs: Object.freeze([j.part, streamFaceOf('remains', j.band)]) }));
   return Object.freeze(out);
@@ -420,6 +425,8 @@ export function jobFaces({ tools = false } = {}) {
 export const recipeId = (kind, band) => kind + '_b' + band;
 /** The item a kind is at `band` (null: no face named yet). */
 export const faceOf = (kind, band) => (KIT_FACES[kind] && KIT_FACES[kind][band]) || null;
+/** The first band's good a recipe of `kind` also takes at `band` (KINDS `early`); null at the first band, and for a kind that takes none. */
+export const earlyFaceOf = (kind, band) => (band > 0 && KINDS[kind] && KINDS[kind].early ? faceOf(KINDS[kind].early.kind, 0) : null);
 const kitRow = (kind, band, name) => Object.freeze({ id: recipeId(kind, band), kind, band, name });
 
 /* THE BATCHES (CLAUDE.md section 10: content lands in batches of 20 or fewer, each read for repetition before the next). A batch is the

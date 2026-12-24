@@ -1283,7 +1283,7 @@ No step needs a depth record, a bench or a good only the store makes. The walk f
 - **A new company's tools do not wear out (2026-12-23, `TOOL_WEARS_FROM`, `src/data/bench-goods.js`).** Until a hero reaches Level 15 a job adds no wear. Played without it: four heroes fishing on the first night wore out three rods, 14,784 gp for a purse of 4,400, and Fishing was shut the next morning. Read on live, ten companies: the poorest purse at Level 10 was 14,700 gp, at 12 it was 18,100, at 15 it was 173,600, about 8 to 18 hours of hunting in. Work trades climb too fast to hold the line themselves: one night takes a trade from Level 1 to 37. A slower worn tool was the other choice: it would bill a new company the same tools later and ask every quote for a second pace. From Level 15 on nothing changes, so middle and top companies pay what they did.
 - **A tier says what it opens today.** Beside its price the next tier shows how many of its recipes the account's hunting grounds allow now, and the ground that opens more. The third tier's recipes wait for grounds near Level 70.
 
-- **Why a crafter makes tools.** A made tool saves the Shop's price, works a quarter longer, and sells on the Market to companies that do not smith. Woodcrafting saws a Tool Haft (4 Oak Planks), Smithing puts 4 Iron Bars on it: ten recipes, all at trade Level 11, one item a trade (Pickaxe, Woodcutter's Axe, Fishing Rod, Hoe, Kitchen Knife, Smithing Hammer, Handsaw, Stone Chisel, Graver). No quality yet: a Fine tool would land where a start does not look, so quality waits until a start reads it. Only Storage is read, never a bag, because every hero shares it.
+- **Why a crafter makes tools.** A made tool saves the Shop's price, works a quarter longer, and sells on the Market to companies that do not smith. Woodcrafting saws a Tool Haft (2 Oak Planks and 2 Normal Planks, 4.23), Smithing puts 4 Iron Bars on it: ten recipes, all at trade Level 11, one item a trade (Pickaxe, Woodcutter's Axe, Fishing Rod, Hoe, Kitchen Knife, Smithing Hammer, Handsaw, Stone Chisel, Graver). No quality yet: a Fine tool would land where a start does not look, so quality waits until a start reads it. Only Storage is read, never a bag, because every hero shares it.
 
 **Two lines of the first proposal the numbers moved.** (1) A tool a company makes itself burns no gold, so tools cannot replace the fee. With tools alone the reference company burns 83.6% (all made) or 83.9% (all bought), under its 85% floor. The benches carry the gold, and the tools are there to give Smithing and Woodcrafting a buyer. (2) A tool at a full work-hour of goods, all bought, takes 8% of what a company hunting 2 hours a day mints, over three times the fee it pays today, and 4% if it makes half of them. The owner chose that price on 2026-12-22, knowing it falls hardest on light players: it is also what makes a crafted tool worth making.
 
@@ -1328,7 +1328,7 @@ A company past a gate at the apply buys the tier before it works those recipes a
 
 | Tier | Kitchen | Forge | Workshop | Library |
 |---|---|---|---|---|
-| Sturdy | 45 Iron Bars, 45 Oak Planks, 120 Silk Thread | 60 Iron Bars, 30 Oak Planks, 150 Wolf Pelts | 30 Iron Bars, 60 Oak Planks, 60 Snare Wire | 30 Iron Bars, 60 Oak Planks, 120 Crow Quills |
+| Sturdy (4.23) | 25 Iron Bars, 20 Bronze Bars, 25 Oak Planks, 20 Normal Planks, 120 Silk Thread, 1,460 Turnip Juice, 1,460 Cooked Shrimp | 35 Iron Bars, 25 Bronze Bars, 15 Oak Planks, 15 Normal Planks, 150 Wolf Pelts | 15 Iron Bars, 15 Bronze Bars, 35 Oak Planks, 25 Normal Planks, 60 Snare Wire | 15 Iron Bars, 15 Bronze Bars, 35 Oak Planks, 25 Normal Planks, 120 Crow Quills |
 | Artisan | 80 Steel Bars, 80 Willow Planks, 60 Dented Copper Pots | 110 Steel Bars, 50 Willow Planks, 40 Bear Pelts | 50 Steel Bars, 110 Willow Planks, 80 Bowman's Fletching | 50 Steel Bars, 110 Willow Planks, 200 Magic Essence |
 | Masterwork | 130 Rune Bars, 130 Yew Planks, 200 Ice Shards | 175 Rune Bars, 85 Yew Planks, 150 Cutter's Tongs | 85 Rune Bars, 175 Yew Planks, 90 Barge Nails | |
 | Hearthforged | 180 Dawn Bars, 180 Duskwood Planks, 180 Pike Ferrules | 240 Dawn Bars, 120 Duskwood Planks, 60 Rake Tines | | |
@@ -1402,6 +1402,30 @@ So past Krell's Hold no open ground has a better cape or jewel until one of thos
 **Measured.** Gold spent over gold made, the reference company at day 180, floor 85%: no tool 86.6, crafted tools 87.6, Shop tools 88.1, Quick on every trade all day 86.1. So Quick needs no gold price of its own. Trade Level 41, 61 and 99 are reached at 50.6, 150 and 918 worked hours, and at 42.1, 125 and 765 with Keen on every one of them. ASSUMED, not measured: how players will split their choices. Nobody has played it live.
 
 **Built, dark (2026-12-23), for the Work release after v0.3.39.** `WORK_FITS` in `src/data/trades.js`; `1690` (the items), `1691` (their recipes, and a job's pace bounded at 1320), `1692` (`hr_work_fits`, generated), `1693` (the choice, the pool, a job's own terms and `hr_work_fit_set`, S-231) and `1793` (vendor values), all under 4.19's switch. Proven by `tests/work-benches.mjs` WB-FIT and WB-FIT-DO and `tests/alpha-windows-work.mjs` AW-FIT.
+
+### 4.23 Early goods keep a use (2026-12-24, game designer; the owner: "a lot of the early level crafting stuff is kind of useless cause you outgrow turnip juice pretty quickly", then "Both")
+
+**How it plays.** Turnips, Bronze Bars and Normal Planks go into better goods for as long as a company makes them, and into the first workstation it buys.
+
+**Why.** MEASURED on live, 24 December, 13 accounts: 171,842 Turnips pulled and 39,274 pressed. Five accounts moved past turnip drinks at hero Levels 16 to 32, and past its first recipe no early good but Rune Essence had a steady buyer. Rune Essence is the model: every rune of every band starts from it.
+
+**Recipes** (`early` on a kind, `src/data/trades.js`). A share of a kind's material is taken as the first band's good at every later band. A batch of a raw good, a bar or a plank is the same work at every band, so work, XP, value, the shop's price and what a job makes stay as they are.
+
+| Makes | Its own material | Early good |
+|---|---|---|
+| 83 Carrot Juice | 62 Carrots | 37 Turnips |
+| 47 Tomato Juice | 35 Tomatoes | 37 Turnips |
+| 36 Pumpkin Cider | 27 Pumpkins | 37 Turnips |
+| 27 Goldenroot Tea | 20 Goldenroot | 37 Turnips |
+| 22 Emberfruit Cordial | 17 Emberfruit | 37 Turnips |
+| 1 Tempering Salts, any band | 2 bars | 1 Bronze Bar |
+| 1 Tool Haft | 2 Oak Planks | 2 Normal Planks |
+
+About 1,400 Turnips a day for an account that presses the mana the median active one drinks (530,000).
+
+**Workstations.** The second tier of all four takes Bronze Bars and Normal Planks for part of its iron and oak, 90 in all as before. The Kitchen's also takes ten batches each of Turnip Juice and Cooked Shrimp, up to about 3 hours of work for a company that has none. Once an account; later tiers keep their goods.
+
+**Rejected.** Opening Carrots earlier makes Turnips useless sooner. Server: `2390`, `2391`, S-350. Proven by KR-EARLY and C21.
 
 ## 5. The supply and demand lifecycle
 

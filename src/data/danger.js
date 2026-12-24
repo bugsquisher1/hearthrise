@@ -168,7 +168,7 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       is a share of the hero's own health, so with none a Level 44 took twice its own ground's gold from Krell's Hold (12-targets 11)
 export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits, a tier's item Level (chests.js reads it), an item's fixed Traits */
-export { GEAR_STEPS, CARRY, TRAITS, tierLevel, fixedTraitsOf } from './gear-steps.js';
+export { GEAR_STEPS, CARRY, TRAITS, tierLevel, fixedTraitsOf, traitSizeOf } from './gear-steps.js';
 
 /* a scale ground's row, with the highest Trait rank its entry Level lets its pool roll (19-power-ledger.md section 2, lane L3; gear-steps.js
    maxRankAt): entryLevel is its hunt's band floor (tests/gear-steps.mjs GS-5 holds the two equal). Muster Barrows (55) and Hask's Ford (45)

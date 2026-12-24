@@ -5,7 +5,7 @@
 --   drop-rate.js (depthOf, traitBasesOf) and src/data/signatures.js. Any hand edit FAILS `node tools/gen-trait-pieces.mjs --check`.
 --
 -- WHAT (lane/t1-traits-drop, backend-architect, 2026-11-26; 12-targets.md 3.3 / 8 / 8.1): the numbers 1071-trait-pieces.sql re-proves a
--- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (84), hr_piece_fixed (35), hr_piece_grounds (22),
+-- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (92), hr_piece_fixed (35), hr_piece_grounds (22),
 -- hr_piece_depths (440), hr_piece_bases (551), hr_piece_signatures (52), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at 519 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
@@ -207,9 +207,12 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('candle_stub', 51, 'body', 'rescue', 'cobalt_delvings', 'self'),
   ('captains_due', 27, 'cape', 'boss', 'muster_barrows', 'self'),
   ('carters_flight', 20, 'boots', 'retreat', 'hasks_ford', 'self'),
+  ('clean_break', 91, 'body', 'alone', 'the_icehouse', 'self'),
   ('clear_head', 42, 'helmet', 'clear', 'the_icehouse', 'self'),
   ('covering_shot', 72, 'body', 'cover', 'bellstone_cut', 'self'),
+  ('cracked_ore', 86, 'boots', 'broken', 'coppercap_warrens', 'self'),
   ('crag_shelter', 29, 'cape', 'dry_guard', 'wyvern_roost', 'self'),
+  ('crowded_ford', 88, 'shield', 'held_crowd', 'hasks_ford', 'self'),
   ('damped_down', 55, 'weapon', 'forewarn', 'charwood', 'self'),
   ('deadheading', 77, 'gloves', 'execute', 'quickthorn_maze', 'self'),
   ('deep_roots', 44, 'pants', 'rooted', 'ash_gardens', 'self'),
@@ -220,7 +223,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('early_start', 32, 'necklace', 'fresh', 'the_slake', 'self'),
   ('empty_wagon', 12, 'pants', 'dry_heal', 'wickstead', 'self'),
   ('evergreen', 76, 'necklace', 'mass_heal', 'quickthorn_maze', 'self'),
-  ('field_dressing', 74, 'pants', 'mass_heal', 'bellstone_cut', 'self'),
+  ('field_dressing', 74, 'pants', 'rescue', 'bellstone_cut', 'self'),
   ('file_breaker', 1, 'weapon', 'crowd', 'muster_barrows', 'self'),
   ('first_blast', 73, 'helmet', 'fresh', 'bellstone_cut', 'self'),
   ('first_bloom', 75, 'ring', 'fresh', 'quickthorn_maze', 'self'),
@@ -253,12 +256,15 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('numbed', 25, 'belt', 'status_guard', 'the_slake', 'self'),
   ('packed_ice', 41, 'boots', 'whole', 'the_icehouse', 'self'),
   ('paupers_share', 17, 'helmet', 'dry_healer', 'catacomb_bone_wing', 'self'),
+  ('pike_wall', 89, 'necklace', 'shielded', 'hasks_ford', 'self'),
+  ('pit_prop', 87, 'pants', 'shielded', 'coppercap_warrens', 'party'),
   ('pruning_cut', 43, 'weapon', 'prune', 'ash_gardens', 'self'),
   ('pyre_tender', 11, 'body', 'mass_heal', 'pyre_field', 'self'),
   ('quench', 80, 'necklace', 'chill', 'greenfire_smelter', 'self'),
   ('raised_colors', 28, 'cape', 'boss', 'krells_hold', 'party'),
   ('rams_head', 3, 'weapon', 'weakness', 'coppercap_warrens', 'self'),
   ('rat_catcher', 58, 'helmet', 'execute', 'mill_cellar', 'self'),
+  ('red_vein', 85, 'gloves', 'bleed', 'coppercap_warrens', 'self'),
   ('rising_heat', 83, 'boots', 'caster_hunt', 'greenfire_smelter', 'self'),
   ('scatter_the_pack', 61, 'helmet', 'fresh', 'meadowbrook_thicket', 'self'),
   ('scorched_grip', 21, 'gloves', 'desperate', 'meadowbrook_thicket', 'self'),
@@ -277,6 +283,8 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('stand_between', 69, 'shield', 'party_hurt', 'mosslight_glade', 'self'),
   ('strike_hot', 82, 'ring', 'fresh', 'greenfire_smelter', 'self'),
   ('tarred_through', 9, 'body', 'casting', 'millrace_sewer', 'self'),
+  ('thaw', 90, 'pants', 'burn', 'the_icehouse', 'self'),
+  ('thin_ice', 92, 'body', 'thin', 'the_icehouse', 'self'),
   ('worrier', 4, 'weapon', 'bleed', 'pyre_field', 'self');
 insert into public.hr_piece_fixed (item_id, trait_id, rank) values
   ('barrowking_mantle', 'captains_due', 1),
@@ -693,7 +701,7 @@ revoke execute on function public.hr_piece_top_rank(text, int) from public, anon
 do $mig$
 declare v_r record;
 begin
-  if (select count(*) from public.hr_piece_rules) <> 1 or (select count(*) from public.hr_piece_traits) <> 84
+  if (select count(*) from public.hr_piece_rules) <> 1 or (select count(*) from public.hr_piece_traits) <> 92
      or (select count(*) from public.hr_piece_grounds) <> 22 or (select count(*) from public.hr_piece_depths) <> 440
      or (select count(*) from public.hr_piece_bases) <> 551 or (select count(*) from public.hr_piece_fixed) <> 35
      or (select count(*) from public.hr_piece_signatures) <> 52 then
@@ -845,5 +853,5 @@ begin
     if public.hr_piece_top_rank(v_r.hunt, v_r.depth) is distinct from v_r.top then
       raise exception 'VERIFY(c): % depth % opens rank % in SQL, % in the engine', v_r.hunt, v_r.depth, public.hr_piece_top_rank(v_r.hunt, v_r.depth), v_r.top; end if;
   end loop;
-  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 84, 22, 551, 519;
+  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 92, 22, 551, 519;
 end $mig$;

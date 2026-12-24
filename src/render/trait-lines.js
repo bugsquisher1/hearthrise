@@ -7,7 +7,7 @@
 // no "your" is the one struck or the one striking; a healing Trait raises shields too. Pure; the words are data/text/character.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/character.js';
-import { TRAITS, GEAR_STEPS } from '../data/gear-steps.js';   // the Traits through their one door (tests/gear-steps.mjs GS-6)
+import { TRAITS, GEAR_STEPS, traitSizeOf } from '../data/gear-steps.js';   // the Traits through their one door (tests/gear-steps.mjs GS-6)
 import { dec } from '../data/lang.js';
 import { t } from './player-text.js';
 
@@ -28,6 +28,7 @@ const SIDED = Object.freeze({
 const WAYS = Object.freeze({
   bleed: { to: 'character.c_to_bleed', from: 'character.c_from_bleed' },
   chill: { to: 'character.c_to_chill', from: 'character.c_from_chill' },
+  armor_break: { to: 'character.c_to_armor_break' },
   sickness: { to: 'character.c_to_sickness', from: 'character.c_from_sickness' },
   boss: { to: 'character.c_to_boss', from: 'character.c_from_boss' },
 });
@@ -52,10 +53,15 @@ function condition(w, tr) {
       return w.subject === 'tank' ? at('tank') : w.subject === 'healer' ? at('healer') : null;
     case 'enemy_casting': return w.op === 'eq' ? t('character.c_none_casting') : w.subject === 'self' ? t('character.c_casting_you')
       : w.value > 1 ? t('character.c_many_casting', { count: w.value }) : t('character.c_casting');
-    case 'effect_missing': return Object.hasOwn(WAYS, w.value) && w.value !== 'boss' ? t(WAYS[w.value][way]) : null;
+    case 'effect_missing': return Object.hasOwn(WAYS, w.value) && w.value !== 'boss' && WAYS[w.value][way] ? t(WAYS[w.value][way]) : null;
     case 'target_weak': return t('character.c_to_weak');
     case 'target_resists': return t('character.c_to_resists');
     case 'target_is_boss': return t(WAYS.boss[way]);
+    case 'target_stacks': return w.subject === 'bleed' ? t('character.c_to_bleed_stacks', { count: w.value }) : null;
+    case 'attackers': return t('character.c_attackers', { count: w.value });
+    case 'own_shield': return t('character.c_own_shield');
+    case 'on_fire': return t('character.c_to_burning');
+    case 'own_alone': return t('character.c_own_alone');
     case 'item_qty': return t('character.c_ammo', { count: w.value });
     default: return null;
   }
@@ -63,11 +69,13 @@ function condition(w, tr) {
 
 /** The sentence of Trait `id` at `rank` (1 to 3), or '' for a Trait or a condition this build has no words for. */
 export function traitSentence(id, rank) {
-  const tr = Object.hasOwn(TRAITS, id) ? TRAITS[id] : null, shown = GEAR_STEPS.shownPct.rank[rank - 1];
+  const tr = Object.hasOwn(TRAITS, id) ? TRAITS[id] : null, shown = tr ? traitSizeOf(tr).shown[rank - 1] : undefined;
   if (!tr || shown === undefined) return '';
   const w = tr.when, p = pct(shown), party = tr.scope === 'party';
   if (w.metric === 'enemies_in_aoe') return tr.move === 'area' && tr.raises === 'offense' ? t('character.tr_deal_area', { p, count: w.value }) : '';
   if (w.metric === 'target_weak' && tr.move === 'spell') return t('character.tr_deal_spell_weak', { p });
+  if (tr.trade === 'heal') return t('character.tr_trade_heal', { gain: pct(GEAR_STEPS.shownPct.tradeGain[rank - 1]), p });
+  if (w.metric === 'shielded' && party) return t('character.tr_deal_shielded', { p });
   const cond = condition(w, tr);
   if (cond === null) return '';
   if (tr.trade) return t('character.tr_trade', { gain: pct(GEAR_STEPS.shownPct.tradeGain[rank - 1]), p, cond });

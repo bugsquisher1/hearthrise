@@ -40,7 +40,7 @@ import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { STATUSES } from '../data/statuses.js';
 import { SIGNATURES } from '../data/signatures.js';
-import { TRAITS, GEAR_STEPS, fixedTraitsOf } from '../data/gear-steps.js';
+import { TRAITS, GEAR_STEPS, fixedTraitsOf, traitSizeOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
@@ -85,21 +85,21 @@ export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
     key (Traits of one key never stack), party (one copy counts for the whole party) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
 export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key, party: TRAITS[id].scope === 'party' } : null);
 
-/** Each rank's percent as its tips show it, in order (the Book's table of ranks). */
-export const rankPercents = () => GEAR_STEPS.shownPct.rank.map(dec);
+/** Each rank's percent over the Traits `ids`, as their tips show it, in order (the Book's table of ranks): "1.5", or "1.5–4" where they differ in size. */
+export const rankPercents = (ids) => GEAR_STEPS.traitSteps.map((_, i) => { const all = ids.map((id) => traitSizeOf(TRAITS[id]).shown[i]), lo = dec(Math.min(...all)), hi = dec(Math.max(...all)); return lo === hi ? lo : lo + '–' + hi; });
 
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {
   if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
   const shown = GEAR_STEPS.shownPct, i = Math.max(0, Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1);
-  return TRAITS[id].tip.replace('{pct}', dec(shown.rank[i])).replace('{gain}', dec(shown.tradeGain[i]));
+  return TRAITS[id].tip.replace('{pct}', dec(traitSizeOf(TRAITS[id]).shown[i])).replace('{gain}', dec(shown.tradeGain[i]));
 }
 
 /** traitRule for a piece that may roll any of `ranks`: "+1.5/2.5% damage", one percent a rank. */
 export function traitRuleOver(id, ranks) {
   if (!Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
   const shown = GEAR_STEPS.shownPct, over = (list) => [...new Set(ranks.map((r) => dec(list[r - 1])))].join('/');
-  return TRAITS[id].tip.replace('{pct}', over(shown.rank)).replace('{gain}', over(shown.tradeGain));
+  return TRAITS[id].tip.replace('{pct}', over(traitSizeOf(TRAITS[id]).shown)).replace('{gain}', over(shown.tradeGain));
 }
 
 /** The first signed percent of Trait `id`'s sentence at `rank` (the header's traitGain), or null. */

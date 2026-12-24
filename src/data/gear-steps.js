@@ -69,6 +69,22 @@ export const GEAR_STEPS = Object.freeze({
   /* THE PERCENT A TRAIT CARD SHOWS (the Coordinator 2026-11-22: clean numbers). The steps above are the source: traitSteps at powerStep
      0.35% are 1.41 / 2.48 / 3.55%, tradeSteps 2.48 / 4.65 / 6.49%. These round them, each within a quarter of a point (GS-3) */
   shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),
+  /* A TRAIT'S OWN SIZE (owner 2026-12-24; a row's `size`, else traitSteps and shownPct above). A Trait that waits on a party member or an
+     ability is on for about a third of a hunt, so it is worth more while it is: `synergy`, or `synergyParty` where the whole party gains it, in
+     the ledger's own synergy slice (power-ledger.js synergyStepsMax), so ordinary Traits never fill its room. `rarely` is on for under about a
+     seventh. Averaged over a hunt each is worth about what an ordinary Trait is, so a carry and the upgrade pick still price a rank alone */
+  traitSizes: Object.freeze({
+    synergy: Object.freeze({ steps: Object.freeze([11, 15, 19]), shown: Object.freeze([4, 5.5, 7]), slice: 'synergy' }),
+    synergyParty: Object.freeze({ steps: Object.freeze([7, 10, 13]), shown: Object.freeze([2.5, 3.5, 4.5]), slice: 'synergy' }),
+    /* the eight of Levels 32 to 50 (owner 2026-12-23), each at the percent agreed on the rank its home drops: at most 7%, the synergy limit, so one
+       that starts there grows no further. `top`: the last rank that adds anything; a carry raises it no higher and charges for no more */
+    synergy6: Object.freeze({ steps: Object.freeze([17, 18, 19]), shown: Object.freeze([6, 6.5, 7]), slice: 'synergy' }),
+    synergy7: Object.freeze({ steps: Object.freeze([19, 19, 19]), shown: Object.freeze([7, 7, 7]), slice: 'synergy', top: 1 }),
+    synergy7Late: Object.freeze({ steps: Object.freeze([15, 19, 19]), shown: Object.freeze([5.5, 7, 7]), slice: 'synergy', top: 2 }),
+    synergy6Late: Object.freeze({ steps: Object.freeze([14, 17, 19]), shown: Object.freeze([5, 6, 7]), slice: 'synergy' }),
+    synergy5Late: Object.freeze({ steps: Object.freeze([11, 14, 17]), shown: Object.freeze([4, 5, 6]), slice: 'synergy' }),
+    rarely: Object.freeze({ steps: Object.freeze([8, 11, 14]), shown: Object.freeze([3, 4, 5]), slice: 'gear' }),
+  }),
   /* a Trait's slot (src/data/traits.js) and the equip slots it sits in: a ring Trait fits either ring */
   traitSlots: Object.freeze({
     weapon: Object.freeze(['weapon']), shield: Object.freeze(['shield']), body: Object.freeze(['body']), pants: Object.freeze(['pants']),
@@ -169,3 +185,7 @@ for (const [id, t] of Object.entries(TRAIT_ROWS).sort(([, a], [, b]) => a.n - b.
 const NO_TRAITS = Object.freeze([]);
 /** The Traits plain item `itemId` always carries, [{ id, rank }] ([] for none: a plain piece rolls its Traits, never carries one). */
 export const fixedTraitsOf = (itemId) => (typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS);
+
+const PLAIN_SIZE = Object.freeze({ steps: GEAR_STEPS.traitSteps, shown: GEAR_STEPS.shownPct.rank, slice: 'gear' });
+/** What Trait row `row` is worth by rank: { steps, shown (the percent its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
+export const traitSizeOf = (row) => (row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);

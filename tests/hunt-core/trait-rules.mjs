@@ -114,6 +114,15 @@ function scene(M, id) {
     last_move: (on) => { s.w.lastMove = { any: on ? c.value : 'power_strike' }; },
     /* a ranger's mark still running on the hero's own target: Hayloft */
     target_marked: (on) => { s.w.target = s.mon.id; s.mon.markPm = on ? 100 : 0; s.mon.markUntil = on ? 1000 : 0; },
+    target_stacks: (on) => { s.mon.statuses = Array.from({ length: on ? c.value : c.value - 1 }, () => ({ s: c.subject })); },
+    attackers: (on) => { for (let i = 0; i < (on ? c.value : c.value - 1); i++) s.extra.push(monU('barrow_pikeman', { target: w.id })); },
+    shielded: (on) => { w.shield = on ? 40 : 0; w.shieldBy = tank.id; },
+    /* (failing: a shell another hero cast) */
+    own_shield: (on) => { w.shield = 40; w.shieldBy = on ? w.id : healer.id; },
+    on_fire: (on) => { s.mon.statuses = on ? [{ s: 'burning' }] : []; },
+    /* (failing: an ally on it too) */
+    own_alone: (on) => { w.target = s.mon.id; tank.target = on ? null : s.mon.id; },
+    in_fight: (on) => { s.phase = on ? 'fight' : 'walk'; s.mon.target = tank.id; },
     effect_missing: (on) => { s.mon.statuses = on ? [{ s: c.value }] : []; },
     item_qty: (on) => { s.h = { hs: { bag: { bronze_arrows: { loaded: 2 * c.value, left: on ? c.value : c.value + 20 } } }, ammo: 'bronze_arrows' }; },
   };
@@ -126,7 +135,7 @@ function scene(M, id) {
 function condOf(M, s, channel, worn, tag) {
   M.TRR.syncTraits(s.w, worn.length ? { wornTraits: worn } : {});
   for (const u of s.party) if (u !== s.w) M.TRR.syncTraits(u, {});
-  const inst = { world: { risk: 'steady', units: [...s.party, s.mon, ...s.extra] }, ground: { id: G }, monsters: s.rows || M.MONSTERS, tier: null,
+  const inst = { world: { risk: 'steady', phase: s.phase, units: [...s.party, s.mon, ...s.extra] }, ground: { id: G }, monsters: s.rows || M.MONSTERS, tier: null,
     heroes: { [s.w.id]: s.h }, atMs: 0 };
   const tr = {};
   if (channel === 'offense') M.A.blowAmount(inst, { source: s.w, target: s.mon, mean: 1000, el: s.el, rng: LOW, critMult: 1.5, tag: tag || s.tag, trace: tr });
@@ -142,11 +151,13 @@ const cases = {
     if (W([]) !== null || W(null) !== null || W([{ id: 'nope', rank: 1 }]) !== null) return 'an empty or unknown list was not none';
     if (W([{ id: 'last_file', rank: 0 }]) || W([{ id: 'last_file', rank: 4 }]) || W([{ id: 'last_file', rank: 1.5 }])) return 'a rank outside 1 to 3 was kept';
     const key = W([{ id: 'full_wick', rank: 2 }, { id: 'banked_coals', rank: 3 }]);
-    if (!key || key.length !== 1 || key[0].id !== 'banked_coals') return 'the key rule kept ' + JSON.stringify(key) + ', not the higher rank';
+    if (!key || key.length !== 1 || key[0].id !== 'full_wick') return 'the key rule kept ' + JSON.stringify(key) + ', not the larger';
+    const plain = W([{ id: 'early_start', rank: 2 }, { id: 'first_blast', rank: 3 }]);
+    if (!plain || plain.length !== 1 || plain[0].id !== 'first_blast') return 'the key rule kept ' + JSON.stringify(plain) + ', not the higher rank';
     const tie = W([{ id: 'captains_due', rank: 3 }, { id: 'raised_colors', rank: 3 }]);
     if (!tie || tie.length !== 1 || tie[0].id !== 'raised_colors') return 'a tie of one key kept ' + JSON.stringify(tie) + ', not the party-wide one';
-    const lower = W([{ id: 'ledge_footing', rank: 2 }, { id: 'slack_water', rank: 2 }]);
-    if (!lower || lower[0].id !== 'slack_water') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
+    const lower = W([{ id: 'first_blast', rank: 2 }, { id: 'scatter_the_pack', rank: 2 }]);
+    if (!lower || lower[0].id !== 'scatter_the_pack') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
     /* ring Traits: two rings, two a piece = 4; a fifth is past the pieces */
     const rings = Object.keys(T).filter((id) => T[id].slot === 'ring').map((id) => ({ id, rank: 1 }));
     if (rings.length < 5) return 'CONTROL: ' + rings.length + ' ring Traits';
@@ -164,7 +175,7 @@ const cases = {
       const s = scene(M, id);
       if (s.err) return s.err;
       const t = s.t, worn = [{ id, rank: RANK }];
-      const want = t.trade ? { offense: S.tradeSteps[RANK - 1], defense: -S.traitSteps[RANK - 1] } : { [t.raises]: S.traitSteps[RANK - 1] };
+      const want = t.trade ? { offense: S.tradeSteps[RANK - 1], [t.trade === 'heal' ? 'heal' : 'defense']: -S.traitSteps[RANK - 1] } : { [t.raises]: M.GS.traitSizeOf(t).steps[RANK - 1] };
       for (const [ch, steps] of Object.entries(want)) {
         s.set(true);
         const on = condOf(M, s, ch, worn) - condOf(M, s, ch, []);
@@ -239,6 +250,22 @@ const cases = {
     const three = [{ id: 'early_start', rank: 3 }, { id: 'worrier', rank: 3 }, { id: 'slack_water', rank: 3 }];
     const capped = condOf(M, f, 'offense', three) - condOf(M, f, 'offense', []);
     if (capped !== S.conditionalStepsMax) return 'three rank 3 Traits that hold made ' + capped + ' steps, not the cap ' + S.conditionalStepsMax;
+    /* THE SECOND LIMIT (owner 2026-12-24): Traits that wait on a party member or an ability have 19 of their own beside those 20 */
+    f.mon = { ...f.mon, statuses: [{ s: 'bleed' }, { s: 'sickness' }, { s: 'chill' }] };
+    f.party.find((u) => u.role === 'tank').hp = Math.floor(f.party.find((u) => u.role === 'tank').maxHp * 0.65);
+    const SYN = [{ id: 'spore_dust', rank: 3 }, { id: 'covering_shot', rank: 3 }], BIG = [{ id: 'early_start', rank: 3 }, { id: 'worrier', rank: 3 }];
+    const only = condOf(M, f, 'offense', SYN) - condOf(M, f, 'offense', []), both = condOf(M, f, 'offense', [...SYN, ...BIG]) - condOf(M, f, 'offense', []);
+    if (only !== 19) return 'two rank 3 synergy Traits that hold made ' + only + ' steps, not their limit of 19';
+    if (both !== 19 + S.conditionalStepsMax) return 'synergy and ordinary Traits together made ' + both + ' steps, not both limits, ' + (19 + S.conditionalStepsMax);
+    /* one key across the two limits (Banded Oath lent by the tank, a healer's own Barred Door): the larger alone */
+    const o = scene(M, 'banded_oath');
+    o.set(true);
+    const mate = o.party.find((u) => u.role === 'healer');
+    const held = (own) => { for (const u of o.party) M.TRR.syncTraits(u, u === o.w ? { wornTraits: [{ id: 'banded_oath', rank: 3 }] } : u === mate && own ? { wornTraits: own } : {});
+      for (const u of o.party) u.hp = Math.floor(u.maxHp * 0.6);
+      return M.TRR.withTraits([], { world: { units: [...o.party, o.mon] }, heroes: {}, atMs: 0 }, mate, 'defense', { source: o.mon, tag: null }).map((r) => r.slice + r.steps).join(); };
+    if (held(null) !== 'synergy13') return 'Banded Oath gave an ally ' + held(null);
+    if (held([{ id: 'barred_door', rank: 3 }]) !== 'synergy13') return 'two Traits of one key counted together across the two limits: ' + held([{ id: 'barred_door', rank: 3 }]);
     const hb = scene(M, 'hasks_bargain');
     hb.set(true);
     const cost = condOf(M, hb, 'defense', [{ id: 'hasks_bargain', rank: 3 }, { id: 'first_rank', rank: 3 }]) - condOf(M, hb, 'defense', [{ id: 'first_rank', rank: 3 }]);
@@ -377,7 +404,7 @@ const cases = {
      Steady cell read a state the reference company meets. Each holds where the old rule failed and fails just past the new line; every
      Trait's tooltip says the number its `when` reads */
   'wider-whens': (M) => {
-    const T = M.GS.TRAITS, R3 = M.GS.GEAR_STEPS.traitSteps[2];
+    const T = M.GS.TRAITS;
     /* [id, channel, put the world in the state (on: true = the new line holds, the old one failed; false = just past the new line)] */
     const PIN = [
       ['last_file', 'defense', (s, on) => pctHp(s.w, on ? 60 : 75)],
@@ -390,6 +417,7 @@ const cases = {
       const s = scene(M, id);
       if (s.err) return s.err;
       if (T[id].raises !== ch) return 'CONTROL: ' + id + ' raises ' + T[id].raises;
+      const R3 = M.GS.traitSizeOf(T[id]).steps[2];
       for (const on of [true, false]) {
         s.set(false);
         put(s, on);
@@ -465,7 +493,7 @@ const cases = {
     const ids = Object.keys(M.GS.TRAITS).filter((id) => M.GS.TRAITS[id].when.metric === 'effect_missing' && M.GS.TRAITS[id].when.value === 'sickness');
     if (ids.length < 3) return 'CONTROL: ' + ids.length + ' Traits read a poisoned monster';
     for (const id of ids) {
-      const s = scene(M, id), ch = s.t.raises, steps = M.GS.GEAR_STEPS.traitSteps[RANK - 1], worn = [{ id, rank: RANK }];
+      const s = scene(M, id), ch = s.t.raises, steps = M.GS.traitSizeOf(M.GS.TRAITS[id]).steps[RANK - 1], worn = [{ id, rank: RANK }];
       for (const [status, want] of [['poison', steps], ['sickness', steps], ['chill', 0]]) {
         s.set(false);
         s.mon.statuses = [{ s: status }];
@@ -507,6 +535,8 @@ const TD = 'src/data/traits.js';
 /* (every client tree: the log reads the shell's widgets, which read the DOM helpers) */
 const VIEW_TREES = readdirSync(join(ROOT, 'src')).filter((d) => !['core', 'data', 'render'].includes(d) && statSync(join(ROOT, 'src', d)).isDirectory()).map((d) => 'src/' + d);
 const mutants = [
+  { name: 'synergy Traits fill the ordinary limit', case: 'families', edits: [[TR, 'raises, steps: n, slice: traitSizeOf(t).slice })', "raises, steps: n, slice: 'gear' })"]] },
+  { name: 'one key counts in both limits', case: 'families', edits: [[TR, 'if (was >= 0 && rows[was].steps >= e.steps) return;', ''], [TR, 'if (was >= 0) rows.splice(was, 1);', '']] },
   { name: 'the key rule keeps the first, not the larger', case: 'worn-list', edits: [[TR, '    if (!was || better(w, was)) byKey.set(t.key, w);', '    if (!was) byKey.set(t.key, w);']] },
   { name: 'a slot holds any number of Traits', case: 'worn-list', edits: [[TR, '    if (n >= roomOf(t.slot)) continue;\n', '']] },
   { name: 'heroSetup drops the worn list', case: 'worn-list', edits: [['src/core/hunt-spawn.js', '    ...(worn ? { wornTraits: worn } : {}),\n', '']] },

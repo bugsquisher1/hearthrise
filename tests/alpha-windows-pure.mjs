@@ -1031,9 +1031,35 @@ async function planRules(base) {
   const { upgradeOf } = await imp('src/shell/widgets/upgrade-line.js');
   const bare = { state: { level_xp: 200 }, level: levelBlock(200), inventory: { bronze_helm: 1, leather_helmet: 1 }, equipment: { weapon: 'practice_club' }, hunt_settings: { preset: 0, role: 'melee_dps', slots: [] }, skills: { melee: { xp: 0, level: 1 }, defense: { xp: 0, level: 1 } } };
   if (upgradeOf({ read: (k) => bare[k] }).ops.helmet !== 'bronze_helm') fails.push('AW-21 a hammer hero with no pick would put on ' + JSON.stringify(upgradeOf({ read: (k) => bare[k] }).ops));
-  /* its role's weight settles it, not the piece that guards most: the same hero played as a ranger */
-  const ranger = { ...bare, hunt_settings: { preset: 0, role: 'ranger', slots: [] } };
+  /* its role's weight settles it, not the piece that guards most: the same hero as a ranger with no weapon on (with one, the weapon's role is the weight: dressWeight) */
+  const ranger = { ...bare, equipment: {}, hunt_settings: { preset: 0, role: 'ranger', slots: [] } };
   if (upgradeOf({ read: (k) => ranger[k] }).ops.helmet !== 'leather_helmet') fails.push('AW-21 a ranger with no pick would put on ' + JSON.stringify(upgradeOf({ read: (k) => ranger[k] }).ops));
+  /* A HERO IS DRESSED IN ITS ROLE'S WEIGHT WHATEVER TAMSIN PAYS IT IN (every role: Tyler 2026-12-23) (live 2026-12-23: a Level 34 sword and shield with light picked there; the company's Start took off
+     the heavy pieces it had put on by hand). The browser's pick and the server's, over one hero's sections: a worn light piece goes for the heavy one, a
+     worn heavy one stays, a bare slot with only medium in the bag still takes it (light costs Melee Accuracy, so it never beats bare); with no weapon a worn piece keeps its weight. */
+  {
+    const { wearInputOf, pickUpgrades } = await imp('src/core/upgrade-pick.js');
+    const TANK = { weapon: 'iron_sword', shield: 'ironbound_shield' };
+    const wears = (equipment, inventory, weight) => {
+      const env = { state: { level_xp: 5045775 }, level: levelBlock(5045775), inventory, equipment, hunt_settings: { preset: 0, role: { iron_sword: equipment.shield ? 'tank' : 'melee_dps', practice_bow: 'ranger', practice_wand: 'mage', practice_staff: 'healer' }[equipment.weapon] || null, slots: [] },
+        skills: { melee: { xp: 0, level: 1 }, defense: { xp: 0, level: 1 } }, tally: { held: [], recent: [], order: [], paid_today: 0, per_day: 3, held_max: 3, weight } };
+      return ops2(upgradeOf({ read: (k) => env[k] })) + ops2(pickUpgrades(wearInputOf((k) => env[k], 0)));
+    };
+    const both = (o) => JSON.stringify(o) + JSON.stringify(o), helm = both({ helmet: 'iron_helm' });
+    for (const [what, got, want] of [
+      ['worn light, heavy in the bag', wears({ ...TANK, helmet: 'adept_helmet' }, { iron_helm: 1 }, 'light'), helm],
+      ['worn light, no pick at Tamsin\'s', wears({ ...TANK, helmet: 'adept_helmet' }, { iron_helm: 1 }, null), helm],
+      ['worn heavy, light in the bag', wears({ ...TANK, helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({})],
+      ['bare, both in the bag', wears(TANK, { iron_helm: 1, adept_helmet: 1 }, 'light'), helm],
+      ['bare, only light in the bag', wears(TANK, { adept_helmet: 1 }, 'light'), both({})],
+      ['bare, only medium in the bag', wears(TANK, { studded_helmet: 1 }, 'light'), both({ helmet: 'studded_helmet' })],
+      ['no shield, light picked', wears({ weapon: 'iron_sword', helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({})],
+      ['a bow, heavy picked', wears({ weapon: 'practice_bow', helmet: 'iron_helm' }, { studded_helmet: 1 }, 'heavy'), both({ helmet: 'studded_helmet' })],
+      ['a wand, heavy picked', wears({ weapon: 'practice_wand', helmet: 'adept_helmet' }, { iron_helm: 1 }, 'heavy'), both({})],
+      ['a staff, heavy picked', wears({ weapon: 'practice_staff', helmet: 'iron_helm' }, { adept_helmet: 1 }, 'heavy'), both({ helmet: 'adept_helmet' })],
+      ['no weapon, light picked', wears({ helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({})],
+    ]) if (got !== want) fails.push('AW-21 a hero, ' + what + ', puts on ' + got + ', wanted ' + want);
+  }
   /* A TIER STEP (designer ruling 2026-10-31, played: Marlow, Level 16 in a full Bronze plate set, wore none of ten Iron
      Platebodies, since each one alone broke the set's +1% critical chance): the next tier of the worn weight goes on, and
      the line names the set bonus it ends. */
@@ -2034,7 +2060,9 @@ const MUTANTS = [
   ['plans: AW-21 the server wears a locked stack', 'src/core/upgrade-pick.js', " && !locked.has(id)).map(", ").map("],
   ['plans: AW-21 a worn piece off the chosen weight moves to a lower tier (ruling 2b)', 'src/core/upgrade-pick.js', " && notLower(it, cur);\n", ";\n"],
   ['plans: AW-21 a move to the chosen weight hides what it gives up (ruling 2b)', 'src/shell/upgrade-plan.js', '.concat((p.costs || []).slice(0, gains))', ''],
-  ['plans: AW-21 the window never reads the role', 'src/shell/widgets/upgrade-line.js', "prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };", "prefer: t ? t.weight : null };"],
+  ['plans: AW-21 the window never reads the role', 'src/shell/widgets/upgrade-line.js', "prefer: preferredWeight(chosen, eq, s ? s.role : null) };", "prefer: chosen };"],
+  ['plans: AW-21 the server dresses a hero in the weight Tamsin pays it in', 'src/core/upgrade-pick.js', "const chosen = dressWeight(equipment);", "const chosen = (read('tally') || {}).weight || null;"],
+  ['plans: AW-21 only a tank is dressed in its role\'s weight', 'src/core/upgrade-pick.js', "WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;", "({ tank: 'heavy' })[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;"],
   ['plans: Equip upgrades lets a set bonus hold a hero below the next tier', 'src/core/upgrade-pick.js', '  const set = !fits.some((id) => tierStep(ITEMS[id], curIt)) && !free.some((p) => tierStep(ITEMS[p.base], curIt));', '  const set = true;'],
   ['plans: AW-21 a piece\'s resistance is not on its card (lane/c-krell-uniques)', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });\n", ''],
   ['plans: AW-21 the card reads a resistance as a tenth of itself', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });", "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v / 10) });"],

@@ -10,7 +10,7 @@
 // Display only: every envelope replaces these, every press re-reads, and the server decides every job. The seed never reaches here.
 // ════════════════════════════════════════════════════════════════════════
 
-import { foldWork, isWorkKind, workStateOf } from '../core/work-day.js';
+import { foldWork, isWorkKind, utcDayStart, workStateOf } from '../core/work-day.js';
 import { say } from '../data/lang.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -49,15 +49,32 @@ export function workDayOf(cs) {
  * envelope's section replaces it. Off town work, or with no watermark, the server's left_ms as it stands. Null with no work day.
  */
 export function workDayLeftAt(cs, nowMs) {
+  const day = workDayAt(cs, nowMs);
+  return day && day.leftMs;
+}
+
+/**
+ * THE SAME WITH ITS DAY'S CAP: { capMs, leftMs }, or null. A hero standing in town gets no answer from the server, so past its UTC midnight the
+ * section is yesterday's: the new day is the hero's base day, whole, with no block bought on it yet, less what a job still running spent of it.
+ */
+export function workDayAt(cs, nowMs) {
   const day = workDayOf(cs);
   if (!day) return null;
-  const st = read(cs, 'state');
   const w = workStateOf(read(cs, 'work_day'));
+  const turned = !!w && Number.isFinite(nowMs) && utcDayStart(nowMs) > w.todayMs;
+  const spent = workedTo(cs, w, nowMs);
+  if (turned) return { capMs: w.baseMs, leftMs: spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : w.baseMs };
+  return { capMs: day.capMs, leftMs: spent ? spent.leftMs : day.leftMs };
+}
+
+/* The server's day with the work it will count from its watermark to `nowMs` folded on, or null with none running. */
+function workedTo(cs, w, nowMs) {
+  const st = read(cs, 'state');
   const from = isObj(st) ? ms(st.accrued_to) : null;
-  if (!w || !isObj(st) || !isWorkKind(st.active_kind) || from === null || !Number.isFinite(nowMs) || nowMs <= from) return day.leftMs;
+  if (!w || !isObj(st) || !isWorkKind(st.active_kind) || from === null || !Number.isFinite(nowMs) || nowMs <= from) return null;
   const jobs = tradeJobsOf(cs);
   const to = jobs && jobs.job ? Math.min(nowMs, Math.max(from, jobs.job.endsAt)) : nowMs;
-  return foldWork(w, from, to).leftMs;
+  return foldWork(w, from, to);
 }
 
 /** The hero's kit-trade jobs as the server holds them, or null (the switch is off, or a server without the job slice: the pane hides). */

@@ -53,6 +53,10 @@ export function subjectOf(st) {
   return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
 }
 
+/** Handed to another hero or a friend: afterIt's `worn` for no slot in view, so the window shuts. A neighbor picked in its place set its own press, often
+    Equip, under the hand that had just pressed Give (new-player review 2026-12-23). */
+export const HANDED = Object.freeze({ slot: null });
+
 /** Before an action that takes `sub` out of the bag: what is picked once it is gone. A piece put on is followed, never swapped for its neighbor (H79:
     the window read as if the neighbor had been put on): `worn` { slot } is where it goes, the slot null on a hero not in view. */
 export function afterIt(st, sub, worn = null) {

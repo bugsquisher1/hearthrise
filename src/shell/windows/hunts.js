@@ -259,6 +259,8 @@ renderHunts.patch = function patchHunts(body, shown) {
     /* ...and Tamsin's board, however it was opened: the coach rings it before the first Enter, and it lay over the hero (QA pass 13) */
     queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });
   }
+  /* ...and one over before it was seen takes its answer down (playtest loop 17: a called Rat King lost in 18 s, "party on the way" stood after) */
+  if (sc.closeOnHunt && h && h.ended && h.sessionId !== sc.pressedOn) { sc.closeOnHunt = false; sc.msg = ''; }
   const level = levelOf(cs);
   const party = partyMembershipOf(cs);
   const size = party ? party.seats.length : 1;
@@ -516,7 +518,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     return true;
   }
   /* An Enter the server took closes this window once its hunt section shows the hunt (patchHunts). */
-  const thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } }, told = toldWait(sc, repaint);   // (a friend hears of Bold first: go-ask.js)
+  const was = (huntOf(cs) || {}).sessionId, thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; sc.pressedOn = was; repaint(); } }, told = toldWait(sc, repaint);   // (a friend hears of Bold first: go-ask.js)
   if (actWorldBoss(ctx, action, repaint, (send, busy, done, close) => runIntent(sc, repaint, () => send(told), busy, done, cs).then(close ? thenClose : undefined))) return true;
   /* A CONFIRM OPENS IN VIEW (QA audit 2026-11-18 N3: the call-out's warning opened under the press, below the page's fold and cut by the
      Enter foot): the press brings it in view, its buttons at least (press-ack.js askToView, one rule for every window's question). */

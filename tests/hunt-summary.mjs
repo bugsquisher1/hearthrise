@@ -2053,7 +2053,7 @@ const MUTANTS = [
   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill') || covered.find((r) => r.waits)", to: "!r.waits && r.kind !== 'refill')" },
   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "r.kind !== 'refill')" },
   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "!r.waits)" },
-  { test: 'T5', file: NEXT, from: '    const p = now[0] || later[0];', to: '    const p = later[0] || now[0];' },
+  { test: 'T5', file: NEXT, from: 'const p = now.concat(later).find(', to: 'const p = later.concat(now).find(' },
   { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)) : []);", to: '&& false) : []);' },
   { test: 'T5', file: NEXT, from: '.concat((p.costs || []).slice(0, 1))', to: '' },
   { test: 'T5', file: NEXT, from: 'price.has(p.id) && fitsLevel(ITEMS[p.id], o.level)', to: 'price.has(p.id)' },

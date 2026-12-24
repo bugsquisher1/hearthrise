@@ -151,7 +151,7 @@ async function pure(base) {
   /* the figure over the party's XP is the party's, one hero's is not called that (Fable review 2026-12-23 A3) */
   is('RC-6 the hourly XP says whose it is', [rates([half])[0], rates([half, half])[0]], ['2,000 XP/h', '4,000 Party XP/h']);
   is('RC-6 a hero back for the last seconds takes no rate away (H176)', [rates([half, half, brief]), rates([brief, brief])], [['4,100 Party XP/h', '2,010 gp/h', '120 kills/h'], ['', '', '']]);
-  const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
+  const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['drain_rat'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
   /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */
   const HS = await load('src/session/hunt-summaries.js'), ten = Array.from({ length: 10 }, (_, i) => ['kind_' + i, i + 1]), kept10 = HS.sanitizeSummary({ id: 's', loot: ten }).loot, all = LF.topLoot([], kept10, [], 'a', 0);
@@ -163,6 +163,8 @@ async function pure(base) {
   is('RC-6 ...and before an everyday upgrade', LF.topLoot([geared(1, 'Nell', { weapon: 'practice_sword' })], [['bronze_helm', 1], ...boss], [], 'Nell', 1).map((r) => r.it), ['kingsgrate', 'bronze_helm', 'bones', 'copper_ore']);
   is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
+  /* six kinds killed for the first time and room for four: the Rat King was the one left out (2026-12-23) */
+  is('RC-6 a boss leads the first kills', D.highlightsOf({}, new Map([[0, { first: ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'rat_king'] }]]), []).map((x) => x[1])[0], D.highlightsOf({}, new Map([[0, { first: ['rat_king'] }]]), [])[0][1]);
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
   is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
@@ -322,6 +324,7 @@ const MUTANTS = [
   ['RC-6 a boss\'s drop stands after every trade-off (H171)', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? -0.5 : f && f.verdict in RANK ? RANK[f.verdict] : ', 'f && f.verdict in RANK ? RANK[f.verdict] : at !== null && isRareOnly(it) ? 2.5 : '],
   ['RC-6 today\'s Top Loot moves too', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? -0.5 : ', 'isRareOnly(it) ? -0.5 : '],
   ['RC-6 a trade-off is told as an upgrade (H171)', 'src/shell/windows/report-wear.js', "row.verdict === 'best' ? 'summary.for_upgrade'", "row ? 'summary.for_upgrade'"],
+  ['RC-6 a boss killed for the first time is left out', RD, '.sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss))', ''],
   ['RC-6 one short part takes the rates away (H176)', 'src/shell/windows/report-side.js', 'rated = list.some(has);', 'rated = list.every(has);'],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],

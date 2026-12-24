@@ -98,6 +98,8 @@ const WALK_KEYS = Object.freeze({
    keyBelongsToField). Presses: the shell's windows sit inside the stage, so the World
    acts only on a press whose target IS its canvas, never one on a window or widget. */
 const LONG_PRESS_MS = 500;
+/* made out here: a live scene outlives the pane that opened it (live-scene.js), and an arrow made in the pane keeps the whole pane, shell and all */
+const fallsOn = (doc) => () => uiIron(doc);
 const onWorld = (e) => !!(e && e.target && e.target.classList && e.target.classList.contains('world-canvas'));
 
 /** The fight as the view holds it, for a fight with no live `hunt` section (no swing beats arrive). */
@@ -298,7 +300,7 @@ export async function bootWorld(panel, opts) {
   function liveState(sc) {
     const tl = character.timeline;
     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: () => uiIron(doc) });
+    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc) });
     const now = character.now();
     /* the live view's engine runs to now first (src/session/live-link.js) */
     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);

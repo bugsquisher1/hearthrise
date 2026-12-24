@@ -275,6 +275,9 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-12', tradeLevelUpOf(lvCs(12, wTbl[11] + 10), 'fishing', 20) === 12 && tradeLevelUpOf(lvCs(12, wTbl[11] + 30), 'fishing', 20) === null && tradeLevelUpOf(lvCs(12, wTbl[11]), 'fishing', 0) === null,
     'a job that crossed into its trade\'s Level says it, one that stayed inside it says nothing');
   check('RC-12', heroesOf(day).length === 5 && heroesOf(day)[4].name === 'Brask' && heroesOf(day)[4].nums === 'Reached Level 9 and earned 1,000 gp.', 'a hunter stands in the same list, with its Levels and gold (' + JSON.stringify(heroesOf(day)[4]) + ')');
+  /* RC-12 NOW (playtest loop 21): a card raised before the return's last settle reads the Level the hero holds now, not its own */
+  const late = heroesOf([day[4]], () => ({ ended: false, level: 10 }))[0];
+  check('RC-12', late.nums === 'Reached Level 10 and earned 1,000 gp.', 'the card reads the Level now (' + JSON.stringify(late) + ')');
   const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
   check('RC-12', JSON.stringify([span(86460000, 86430000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,44160000,1800000,1800000,0]',
     'one head for the party: the span they share (stamps one pace apart are one), else the player\'s own, the shortest');

@@ -673,6 +673,12 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page); await page.waitForTimeout(400);
       const low = await marksOf(page, '[data-hs-win="tower"] .tt-climb-stage');
       if (low.ms.length !== 4 || low.lost.length) fails.push('TW-12 four heroes on floor 1 read ' + JSON.stringify(low.lost.length ? low.lost : low.ms));
+      /* playtest loop 18: four heroes on Floors 40 and 41, the stack's last marker opened under the stage's foot, one climber "missing" */
+      s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], party: HOLTS.map((p, i) => Object.assign({}, p, { floor: i === 2 ? 41 : 40 })) });
+      await replay(page); await openTower(page); await page.waitForTimeout(400);
+      const seen = await page.evaluate(() => { const st = document.querySelector('[data-hs-win="tower"] .tt-climb-stage'), b = st.getBoundingClientRect();
+        return Array.from(st.querySelectorAll('.tt-mk')).map((m) => { const r = m.querySelector('.tt-mk-who').getBoundingClientRect(); return r.bottom <= b.bottom + 0.5 && r.top >= b.top - 0.5; }); });
+      if (seen.length !== 4 || seen.includes(false)) fails.push('TW-12 four heroes on Floors 40 and 41 open in view ' + JSON.stringify(seen));
       /* the end card */
       const hunt = Object.assign(clone(BASE_ENV.hunt), { hunt_id: 'the_burning_tower', ended: true, session_id: SID, session: Object.assign({}, BASE_ENV.hunt.session || {}, { end_reason: 'died', ended_at: new Date().toISOString() }) });
       s.env = Object.assign(clone(BASE_ENV), { hunt, name: 'Corrabelle Wintermos' });
@@ -1226,6 +1232,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
+  ['TW-12 a stacked marker opens out of view', 'src/shell/tower-stage.js', '  if (ys.length && Math.max(...ys) + MK_H - Math.min', '  if (false && Math.max(...ys) + MK_H - Math.min'],
   ['TW-2 the first-climb gold is never said', 'src/shell/windows/tower.js', "  prop(pay, 'hidden', !first);", "  prop(pay, 'hidden', true);"],
   ['TW-2 the first-climb gold is offered twice', 'src/shell/windows/tower.js', '(tw.firstPaid === null ? tw.bestFloor : tw.firstPaid)', 'tw.bestFloor'],
   ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
@@ -1259,8 +1266,8 @@ const MUTANTS = [
   ['TW-4 the key tip hides the outfit\'s chance', 'src/session/tower-sections.js', '    outfits: Object.freeze(outfits),', '    outfits: Object.freeze([]),'],
   ['TW-1 the Havora door shows with the switch off', 'src/shell/windows/havora/index.js', "  prop(root.querySelector('.hv-tower'), 'hidden', !towerOf(cs));", "  prop(root.querySelector('.hv-tower'), 'hidden', false);"],
   ['TW-3 the parser keeps a forged checkpoint', 'src/session/tower-sections.js', '  const out = v.slice(0, max).map((x) => (Number.isSafeInteger(x) && x >= 0 ? x : null));', '  const out = v.slice(0, max);'],
-  ['TW-3 a dropped checkpoint is still sent', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];'],
-  ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[0];'],
+  ['TW-3 a dropped checkpoint is still sent', 'src/shell/windows/tower.js', '  if (sc.landing !== null && tw.checkpoints.includes(sc.landing)) return sc.landing;', '  if (sc.landing !== null) return sc.landing;'],
+  ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return fit.length ? fit[fit.length - 1] : tw.checkpoints[0];', '  return tw.checkpoints[0];'],
   ['TW-3 a party seat that does not lead may press Enter', 'src/shell/windows/tower.js', "  if (party && !starterOf(cs, peers)) return t('tower.off_leader');", '  if (false) return \'\';'],
   ['TW-13 the window stays over the climb it started', 'src/shell/windows/tower.js', '  if (sc.closeOnHunt && hunting) {', '  if (sc.closeOnHunt && !hunting) {'],
   ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);\n      /* ...and what else lay open: the Hunts window under this one came back over the climb (playtest loop 3, 2026-12-20) */\n      if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
@@ -1289,7 +1296,7 @@ const MUTANTS = [
   ['TW-4 a repaint replays the reveal', 'src/shell/windows/tower-chest.js', '  if (SHOWN.get(host) === r) return;\n', '\n'],
   /* direction A (Tyler 2026-11-16): the tower drawn, the chest beside the fire, the reveal at the chest, the end card's run */
   ['TW-4 a double-click selects a window\'s words again (audit A19)', 'src/styles/shell.css', '  -webkit-user-select: none; user-select: none;\n}\n.hs-win :is(', '}\n.hs-win :is('],
-  ['TW-2 Enter says nothing of the store\'s food again (audit A5)', 'src/shell/windows/tower.js', "  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw), {", "  rows(root.querySelector('.tt-before'), [], {"],
+  ['TW-2 Enter says nothing of the store\'s food again (audit A5)', 'src/shell/windows/tower.js', "  rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw, peers), {", "  rows(root.querySelector('.tt-before'), [], {"],
   ['TW-2 Kill XP says no "of what" again (audit A5)', 'src/data/text/tower.js', "  xp_pct: '{pct}% of hunting',", "  xp_pct: '{pct}%',"],
   ['TW-4 a stoke\'s price names no unit again (audit A5)', 'src/shell/windows/tower-chest.js', "r.n ? t('tower.stoke_cost', { cost: whole(r.cost) }) : ''", "r.n ? whole(r.cost) : ''"],
   ['TW-2 a landing over the record is a press', 'src/shell/tower-stage.js', '  const press = (l) => pressable && !!l.pickable;', '  const press = (l) => pressable;'],

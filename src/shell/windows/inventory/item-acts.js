@@ -34,7 +34,7 @@ import { MENU } from './menu.js';
 import { pieceSlotOf } from './doll.js';
 import { hideTip } from '../item-tip.js';
 import { offerForSale } from '../market-door.js';
-import { subjectOf, afterIt, huntHold } from './item-facts.js';
+import { subjectOf, afterIt, huntHold, HANDED } from './item-facts.js';
 import { friendSeats } from './item-presses.js';
 import { tw } from './iron-words.js';
 import { actAtStore } from './store-side.js';
@@ -87,7 +87,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   if (action === 'it-close') { open(sc, {}); repaint(); return true; }
   const sub = subjectOf(st);
   if (!sub || el.disabled) return false;
-  if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub); sc.ask = null; } return false; }
+  if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub, action === 'm-give' ? HANDED : null); sc.ask = null; } return false; }
   if (sc.pending) return true;
   const D = itemDoors, send = (fn, busy, done, at) => speak(st, repaint, fn, busy, done, at);
   switch (action) {
@@ -231,6 +231,6 @@ function sayYes(st, sub, repaint, send) {
   }
   const seat = a.kind === 'friend' ? friendSeats(st, p).find((x) => x.user + ':' + x.slot === a.to) : null;
   if (!seat) { repaint(); return; }
-  afterIt(st, sub);
+  afterIt(st, sub, HANDED);
   send(() => givePiece(st.account, st.cs, p, seat), t('bag.giving'), () => tw('bag.piece_given_to', { name: seat.name }), null);
 }

@@ -52,7 +52,7 @@ export const TALLY = {
   board_hunting: 'Zlecenia można przyjmować tylko w mieście.',
   board_full: 'Limit zleceń osiągnięty ({n}). Najpierw ukończ albo porzuć jedno.',
   board_spent: 'Wszystkie płatne zlecenia na dziś wzięte ({n}). Nowe płacą po dziennym odnowieniu.',
-  board_last: 'Na dziś zostało 1 płatne zlecenie.',
+  board_last: 'Na dziś zostało 1 płatne zlecenie poza tymi, które już masz.',
   board_after_reset: 'Dzienna wypłata wyczerpana. Zlecenia wzięte teraz płacą po dziennym odnowieniu.',
   far_ask: 'Znacznie powyżej Poziomu bohatera. Kliknij Weź ponownie, aby potwierdzić.',
   take_held_why: 'Już wzięte',

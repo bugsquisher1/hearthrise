@@ -11,7 +11,7 @@
 // ci-step: in-page-21 | Account privacy client (play.html)
 // ci-run: node tests/account-privacy-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
-// mutant-anchors: src/shell/windows/account.js src/session/account-privacy.js src/session/server.js src/app/boot.js src/app/account-leaving.js src/data/settings.js
+// mutant-anchors: src/shell/windows/account.js src/session/account-privacy.js src/session/server.js src/app/boot.js src/app/account-leaving.js src/data/settings.js src/shell/windows/settings-iron/account.js
 //
 // play.html in a real Chromium with supabase-js and the REST paths stubbed (tests/_client-harness.mjs), the character in town.
 //   APC-1  Settings, Account lists Download my data and Delete account, and each opens the Account window
@@ -25,12 +25,13 @@
 //   APC-7  nothing on the page threw
 //   APC-8  on the phone sheet (922x423) Delete my account can be reached
 //   APC-9  past its 7 days, with the purge begun, Keep is refused purge_started: the card says so in plain words and offers no Keep
+//   APC-10 in the new interface: Download, a refused deletion, the deletion and Keep, from its own Settings page (played 2026-12-23, tested by nothing)
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar } from './_bar.mjs';
 import { judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -50,7 +51,7 @@ const shot = async (pg, name) => { if (SHOTS) await pg.screenshot({ path: join(S
 
 /* play.html at `viewport`, signed in and in town. The stub answers the three account verbs from `io` and records each ask; once
    io.leaving is set, every other Data-API call gets the door's 403 hr_account_leaving, as 1322's hr_access_check answers it. */
-async function openGame(browser, port, viewport, io, fails) {
+async function openGame(browser, port, viewport, io, fails, look = '') {
   const ctx = await browser.newContext({ viewport, acceptDownloads: true });
   const pg = await ctx.newPage();
   pg.on('pageerror', (e) => io.errors.push(e.message));
@@ -76,11 +77,8 @@ async function openGame(browser, port, viewport, io, fails) {
     }
     return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' });
   });
-  await pg.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load' });
-  await wait(pg, () => document.querySelector('form[data-auth="sign-in"]'));
-  await pg.fill('input[name=email]', 'qa@example.test');
-  await pg.fill('input[name=password]', 'not-a-real-password');
-  await pg.click('.auth-submit');
+  await pg.goto('http://127.0.0.1:' + port + '/play.html' + look, { waitUntil: 'load' });
+  await signIn(pg);
   if (io.leaving) {   /* an account already set to be deleted signs in to the way back */
     if (!(await wait(pg, () => document.querySelector('[data-account-leaving]')))) { fails.push('APC-9 a leaving account\'s sign-in did not land on the way back'); return null; }
     return { ctx, pg };
@@ -159,6 +157,46 @@ async function startedChecks(browser, port, fails) {
   if (keeps.length !== 1) fails.push('APC-9 hr_account_keep asked ' + keeps.length + ' time(s), want once');
   await shot(pg, 'leaving-started-desktop');
   if (io.errors.length) fails.push('APC-7 page errors (started): ' + io.errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
+/* APC-10: the same in the new interface, whose Settings keeps Account & Privacy on a page of its own (src/shell/windows/settings-iron/account.js). */
+async function ironChecks(browser, port, fails) {
+  const io = { answers: { hr_account_export: [{ status: 200, body: EXPORT }], hr_account_keep: [{ status: 200, body: { ok: true } }],
+    hr_account_delete_request: [{ status: 200, body: { ok: false, error: 'hunt_open', slots: [0] } }, { status: 200, body: { ok: true, purge_at: PURGE } }] }, asked: [], errors: [], leaving: false };
+  const g = await openGame(browser, port, { width: 1366, height: 768 }, io, fails, '?ui=iron');
+  if (!g) return;
+  const { ctx, pg } = g, S = '[data-hs-win="settings"] ', sent = (n) => io.asked.filter((a) => a.name === n);
+  const said = (id) => pg.evaluate((q) => { const e = document.querySelector(q); return e ? e.textContent : null; }, S + '[data-said="' + id + '"]');
+  const off = () => pg.evaluate((q) => document.querySelector(q).disabled, S + '[data-hs-act="acc-delete"]');
+  await pressBar(pg, 'settings');
+  if (!(await wait(pg, (q) => document.querySelector(q), S + '[data-hs-act="cat"][data-cat="account"]'))) { fails.push('APC-10 the new Settings has no Account page'); await ctx.close(); return; }
+  await pg.click(S + '[data-hs-act="cat"][data-cat="account"]');
+  const dl = pg.waitForEvent('download', { timeout: 8000 }).catch(() => null);
+  await pg.click(S + '[data-hs-act="acc-export"]');
+  const file = await dl, path = file && await file.path(), got = path ? JSON.parse(await readFile(path, 'utf8')) : null;
+  if (JSON.stringify(got) !== JSON.stringify(EXPORT)) fails.push('APC-10 Download saved ' + JSON.stringify(got).slice(0, 80) + ', want the server\'s answer');
+  await pg.click(S + '[data-hs-act="acc-ask"]');
+  await pg.fill(S + '[name="acc-password"]', 'pw');
+  if (!(await off())) fails.push('APC-10 Delete Account is on before the word is typed');
+  await pg.fill(S + '[name="acc-word"]', 'DELETE');
+  await shot(pg, 'account-iron-delete');
+  await pg.evaluate(() => localStorage.removeItem('sb-stub-auth-token'));
+  await pg.click(S + '[data-hs-act="acc-delete"]');
+  if (!(await wait(pg, (q) => /Nothing was deleted/.test((document.querySelector(q) || {}).textContent), S + '[data-said="delete"]'))) fails.push('APC-10 a refused deletion reads ' + JSON.stringify(await said('delete')));
+  if (!(await pg.evaluate(() => localStorage.getItem('sb-stub-auth-token')))) fails.push('APC-10 the request went without signing in again with the password');
+  await pg.fill(S + '[name="acc-password"]', 'pw');
+  await pg.click(S + '[data-hs-act="acc-delete"]');
+  if (!(await wait(pg, () => document.querySelector('[data-account-leaving] [data-leaving="keep"]')))) fails.push('APC-10 the yes did not turn the page into the way back');
+  else {
+    await shot(pg, 'account-iron-leaving');
+    await pg.click('[data-leaving="keep"]');
+    if (!(await wait(pg, () => !document.querySelector('[data-account-leaving]'), null, 15000))) fails.push('APC-10 Keep did not bring the game back');
+  }
+  const asks = sent('hr_account_delete_request');
+  if (asks.length !== 2 || new Set(asks.map((a) => a.body.p_idem)).size !== 2 || asks.some((a) => a.body.p_confirm !== 'DELETE')) fails.push('APC-10 the deletion was asked ' + JSON.stringify(asks));
+  if (sent('hr_account_export').length !== 1 || sent('hr_account_keep').length !== 1) fails.push('APC-10 the download or Keep was not asked once');
+  if (io.errors.length) fails.push('APC-7 page errors (new interface): ' + io.errors.slice(0, 2).join(' | '));
   await ctx.close();
 }
 
@@ -274,6 +312,7 @@ async function checks(overrides) {
 
     await phoneChecks(browser, port, fails);
     await startedChecks(browser, port, fails);
+    await ironChecks(browser, port, fails);
   } finally {
     await browser.close();
     server.close();
@@ -282,6 +321,9 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
+  ['the new Settings deletes before the word', 'src/shell/windows/settings-iron/account.js', "!ctx.account || !wordTyped(typed(page, 'acc-word')) ||", '!ctx.account ||'],
+  ['the new Settings sends a refused key again', 'src/shell/windows/settings-iron/account.js', "if (r.code !== 'network') { v.idem = '';", "if (r.code !== 'network') {"],
+  ['the new Settings saves no file', 'src/shell/windows/settings-iron/account.js', 'if (r.ok) save(ctx.doc, r.data); v.said', 'v.said'],
   ['Settings has no Delete account', 'src/data/settings.js', "id: 'account.delete', category: 'account',", "id: 'account.delete', category: 'help',"],
   ['Delete is on before the word', 'src/shell/windows/account.js', "|| !wordTyped(word.value) || !pass.value);", '|| !pass.value);'],
   ['the download saves nothing', 'src/shell/windows/account.js', '  if (r.ok) save(ctx.doc, r.data);', ''],

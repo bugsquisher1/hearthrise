@@ -150,8 +150,10 @@ export const TOWN_TEXT = Object.freeze({
     key_family: '{name} Keys',
     /* Why Use is off (the screen's own knowledge of the server's numbers; the server still judges). */
     off_no_key: 'Key not owned',
+    before_idle: '{name}: {qty} {item}, not in use',
     /* ...and right after the press that used it, under its loot */
     off_last_key: 'Last key used',
+    off_others: 'Key not owned. Keys on other heroes: {count}.',
     off_week: 'Weekly limit reached ({max})',
     /* The weapon families, as a label names them (gear-tiers.js WEAPON_FAMILIES keys; the crush family is "Hammer", Tyler 10-24). */
     family_sword: 'Sword',

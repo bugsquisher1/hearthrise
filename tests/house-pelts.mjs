@@ -356,6 +356,9 @@ async function wordsFails(root, fill = false) {
   if (!there.test(src)) out.push('the tip\'s Comes from reads: ' + src);
   if (!there.test(shortLine.where) || !shortLine.short) out.push('the House\'s short pelt line reads: ' + shortLine.where);
   const heldLine = costLines(step, 50000, [{ id: 'bear_pelt', qty: 5 }], []).lines.find((l) => l.key === 'bear_pelt');
+  /* the cache tester: what is out on the hunt is named beside a short line, never counted (the server builds from bag and Storage) */
+  const outLine = costLines({ gold: 1, items: [{ id: 'cooked_shrimp', qty: 10 }] }, 9, [], [], [{ id: 'cooked_shrimp', qty: 144 }]).lines.find((l) => l.key === 'cooked_shrimp');
+  if (!outLine || !outLine.short || !/none in bag or Storage, 144 in the hunt bag/.test(outLine.label)) out.push('a short line with 144 on the hunt reads ' + JSON.stringify(outLine && outLine.label));
   if (heldLine.where) out.push('the House tells a hero holding the pelts where to get them: ' + heldLine.where);
   if (page !== '' || F.bigPullParts(GLADE, () => null).length) out.push('the Glade\'s page still says a harder hunt summons the bear: ' + page);
   const { ITEM_DESC } = await imp('src/data/item-descriptions.js');
@@ -409,6 +412,7 @@ async function wordsFails(root, fill = false) {
 }
 const WORD_TREES = ['src/shell', 'src/render', 'src/session', 'src/utils', 'src/net', 'src/platform', 'src/app', 'src/social', 'src/world', 'src/hunt-view'];
 const WORD_MUTANTS = [
+  { name: 'the House forgets what is out on the hunt', edits: [['src/shell/windows/house.js', 'held: short && out.get(it.id) ?', 'held: false ?']] },
   { name: 'the source lists every catalogue creature again', edits: [['src/shell/hunt-ground-facts.js', "return droppedByWords(first.names, groundName(first.g))", "return 'Dropped by ' + listWords(Object.values(MONSTERS).filter((m) => (m.drops || []).some((d) => d && d.id === item)).map((m) => m.name), 99) + ' at ' + groundName(first.g)"]] },
   { name: 'the tip drops the harder hunt (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return t('hunting.only_a_harder_hunt_at_summons_the'", "return '' && t('hunting.only_a_harder_hunt_at_summons_the'"]] },
   { name: 'the tip says a party summons it again (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return t('hunting.only_a_harder_hunt_at_summons_the'", "return 'Only a party or a harder hunt at ' + t('hunting.only_a_harder_hunt_at_summons_the'"]] },

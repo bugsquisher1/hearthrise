@@ -375,6 +375,12 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (cl.length !== 1 || Object.keys(cl[0].body).sort().join() !== 'p_idem,p_slot' || cl[0].body.p_slot !== 0) fails.push('TW-2 the visit sent ' + JSON.stringify(cl.map((c) => c.body)));
         if ((await txt(page, W + '.hh-intent-msg')) !== 'Tamsin paid for 1 task') fails.push('TW-2 after the visit the line reads ' + JSON.stringify(await txt(page, W + '.hh-intent-msg')));
         // TW-3: Take
+        /* TW-23 THE NEXT ROW STAYS UNDER THE POINTER (playtest loop 23: the take grew her tallies above, the board slid, the next press took
+           the wrong task): the server's answer holds the task, so her tallies grow and the row leaves her board, and the row below stays put */
+        const topOf = (task) => page.evaluate((q) => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="' + q + '"]'); return li ? li.getBoundingClientRect().top : null; }, task);
+        const nextBefore = await topOf('wickstead_turncoats');
+        s.env.tally = clone(TALLY3);
+        s.board = Object.assign(clone(BOARD), { tally: clone(TALLY3), board: BOARD.board.map((r) => (r.task === 'glade_poachers' ? Object.assign(clone(r), { held: true }) : r)) });
         await press(page, W + '.ht-row[data-task="glade_poachers"] .ht-take', 'TW-3');
         await page.waitForTimeout(60);
         if (!(await off(page, W + '[data-hs-act="weight"]'))) fails.push('TW-3 a control stayed on while the take was in flight');
@@ -382,6 +388,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const tk = sent(s, 'hr_tally_accept');
         if (tk.length !== 1 || tk[0].body.p_task !== 'glade_poachers' || tk[0].body.p_slot !== 0 || tk[0].body.p_weight !== null
           || Object.keys(tk[0].body).sort().join() !== 'p_idem,p_slot,p_task,p_weight') fails.push('TW-3 Take sent ' + JSON.stringify(tk.map((c) => c.body)));
+        const grown = await wait(page, () => document.querySelectorAll('[data-hs-win="tally"] .ht-entry').length === 3 && !document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'), null, 4000);
+        await page.waitForTimeout(150);
+        const nextAfter = await topOf('wickstead_turncoats');
+        if (!grown || nextBefore === null || nextAfter === null || Math.abs(nextAfter - nextBefore) > 2) fails.push('TW-23 after a Take the next row moved from ' + nextBefore + ' to ' + nextAfter + ' px (her tallies grown: ' + grown + ')');
         // TW-6: the HUD and the hunt list
         const hud = await page.evaluate(() => [...document.querySelectorAll('.hs-tally-row span:first-child')].map((e) => e.textContent));
         if (!hud.includes('Gray Wolves 112/200')) fails.push('TW-6 the HUD tally reads ' + JSON.stringify(hud));
@@ -424,6 +434,11 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await page.waitForTimeout(500);
         if (!(await off(page, W + '.ht-row[data-task="glade_poachers"] .ht-take'))) fails.push('TW-5 Take is on while hunting');
         if (sent(s, 'hr_tally_collect').length) fails.push('TW-5 a done task was handed in mid-hunt');
+        /* TW-5b A MOUSE PRESS ON THE GREY TAKE SAYS WHY (playtest loop 24: it "did nothing", the why-line out of the eye's way) */
+        const box = await page.evaluate((q) => { document.querySelector(q).scrollIntoView({ block: 'center' }); const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, W + '.ht-row[data-task="glade_poachers"] .ht-take');
+        await page.mouse.click(box[0], box[1]);
+        const bubble = await page.evaluate(() => { const e = document.querySelector('.hs-off-why'); return e ? e.textContent : null; });
+        if (bubble !== 'You can take more tasks in town.') fails.push('TW-5b a mouse press on the grey Take says ' + JSON.stringify(bubble));
         const hunting = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]'); const why = w.querySelector('.ht-board-why');
           return { why: why.classList.contains('is-on') ? why.querySelector('span').textContent : '', voice: w.querySelector('.ht-voice').textContent,
             done: w.querySelector('.ht-entry[data-task="cellar_giant_rats"] .ht-get').textContent, where: w.querySelector('.ht-entry[data-task="thicket_gray_wolves"] .ht-where').textContent }; });
@@ -1112,6 +1127,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['TW-5b: a mouse press on a grey button says nothing', 'src/shell/off-why.js', '  function onPress(e) {\n', '  function onPress(e) {\n    if (!e.touches && e.pointerType === \'mouse\') return;\n'],
+  ['TW-23: the row under the pointer slides after a Take', 'src/shell/windows/tally.js', '  keepHeld(root, sc);\n', ''],
   /* TW-25 to TW-27 (played 2026-12-23) */
   ['the shell never asks about a day that ended (TW-25)', 'src/shell/shell.js', ' settleNewDay(p);', ''],
   ['a new day keeps yesterday\'s board (TW-25)', 'src/shell/windows/tally.js', 'if (sc.day !== null) { sc.stale = true; sc.paidNow = false; }', ''],

@@ -14,7 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../../render/player-text.js';
 import { itemName } from '../../widgets/bits.js';
-import { pieceName, standingWord } from '../../piece-words.js';
+import { pieceName, standingWord, traitWords } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { sellPiece, storePieces } from '../../../session/piece-intents.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
@@ -29,11 +29,11 @@ export const rareKey = (id) => RARE + id;
 
 const free = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs) : []);
 
-/** The free Rares the open tab shows (All and Gear), by name when a search is on: they stand in the bag's grid, before the stacks. */
+/** The free Rares the open tab shows (All and Gear), by name or Trait when a search is on: they stand in the bag's grid, before the stacks. */
 export function rareShown(st) {
   const { list, n } = stackPieces(free(st));
   const q = st.sc.query.trim().toLowerCase(), on = st.group === 'all' || st.group === 'gear';
-  return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base)).toLowerCase().includes(q)) : [] };
+  return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base) + ' ' + traitWords(p)).toLowerCase().includes(q)) : [] };
 }
 
 export const orderOf = (st) => (st.group ? rareShown(st).list.map((p) => ({ id: rareKey(p.id) })).concat(st.shown) : st.shown);

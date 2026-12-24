@@ -189,6 +189,8 @@ export const SUMMARY_TEXT = Object.freeze({
   party_col_level: 'Level',
   party_col_xp: 'Level XP',
   party_col_gold: 'Gold',
+  party_gold_loss: 'Gold: coins found, less supplies bought.',
+  party_gold_loss_tower: 'Gold: coins found, less supplies bought. Floor gold is paid once per account.',
   /* a run ground's column (qa-mid-1211 e): where each hero's own run ended, or that it still runs */
   party_col_floor: 'Floor',
   party_col_room: 'Room',

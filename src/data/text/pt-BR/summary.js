@@ -6,6 +6,8 @@ export const SUMMARY = {
   party_col_level: 'Nível',
   fig_gold: 'Ouro',
   party_col_gold: 'Ouro',
+  party_gold_loss: 'Ouro: moedas encontradas, menos os suprimentos comprados.',
+  party_gold_loss_tower: 'Ouro: moedas encontradas, menos os suprimentos comprados. O ouro dos andares é pago uma vez por conta.',
   tower_title: 'Subir a Torre Ardente',
   tower_words: 'Cada andar é mais difícil que o anterior. Se você perder uma luta, não perde nenhum XP.',
   tower_go: 'Subir',

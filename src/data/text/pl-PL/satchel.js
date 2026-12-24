@@ -33,6 +33,7 @@ export const SATCHEL = {
   the_shop_paid: 'Sklep zapłacił {paid}.',
   sold: 'Sprzedano.',
   worn: 'Założone',
+  piece_free: 'Niezałożone',
   eating: 'Jedzenie w toku…',
   saving_dont_pick_it_up: 'Zapisywanie zasad łupów…',
   saving_the_loot_plan: 'Zapisywanie zasady łupu…',

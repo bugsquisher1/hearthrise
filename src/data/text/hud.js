@@ -271,6 +271,7 @@ export const HUD_TEXT = Object.freeze({
   an_per_hour: '{n}/h',
   an_next_in: 'next Level in {time}',
   an_from_bag: 'from bag',
+  an_idle: 'Not in use',
   /* an own supply's time left in the hunt bag at this hunt's rate (analyzer.js ownSuppliesLast) */
   an_lasts: 'lasts about {time}',
   an_store_paid: 'Store total',

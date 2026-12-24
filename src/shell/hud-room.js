@@ -236,7 +236,10 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const L = hud.layoutOf(idOf(e)), moved = hud.isMoved(idOf(e));
       if (L.anchor === BOTTOM_BAR || (!moved && (L.anchor[0] !== 't' || L.anchor[1] === 'c'))) continue;
       const q = rel(e);
-      take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));
+      /* ?ui=iron: the open Chat is a floor for a panel a window pushed aside (shell.js is-beside): in town the Inventory moves the Tasks list over
+         the Chat, and its last rows stood under the messages (first half hour 2026-12-23). A Chat pulled up so far that no list would fit is none. */
+      const chat = e.matches('.is-beside') && layer.querySelector('[data-hs-win="chat"]'), c = chat && rel(chat);
+      take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, c && c.top > q.top + DOCK_CAP_MIN_PX ? [...bars, c] : bars, height, gap));
     }
     for (const [el, r] of room) setRoom(el, r);
     holdSeats(phone);

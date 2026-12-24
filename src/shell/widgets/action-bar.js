@@ -81,13 +81,12 @@ function watchCasts(ctx) {
   if (w) return w;
   const at = new Map();
   const tl = cs && cs.timeline;
-  const clock = ctx.now;   // the clock alone, never the ctx
   if (tl && typeof tl.subscribe === 'function') tl.subscribe((ev) => {
     const h = huntOf(cs);
     const ate = ev && (ev.type === 'eat' || ev.type === 'drink');   // food and drink share one cooldown (the new bar's Supplies)
     if (!ev || !(ate || (ev.type === 'cast' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;
     const c = typeof tl.clientAt === 'function' ? tl.clientAt(ev.atMs) : null;
-    at.set(ate ? 'supply' : ev.ability, Number.isFinite(c) ? c : clock());
+    at.set(ate ? 'supply' : ev.ability, Number.isFinite(c) ? c : performance.now());   // never ctx.now: it is a closure of the shell's own scope, and keeps the whole HUD
   });
   const out = { at };
   if (cs) CASTS.set(cs, out);

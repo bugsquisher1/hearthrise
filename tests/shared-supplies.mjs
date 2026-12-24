@@ -12,7 +12,7 @@
 //   SS-FRESH  ★ BOTH PATHS: a hunt that left with no food; at minute 4 a job lands 60 in Storage: the hunt takes them, eats
 //             them and buys none from minute 8 on (CONTROL, nothing lands: it buys to the end). Food the bar doesn't name is never taken; at bag_lines none is
 //             A Storage row untouched for ten minutes doesn't have the bar read again (Security F3, the cost of a settle)
-//   SS-ONCE   1971 (and another account's hero picking up food meanwhile doesn't stop it): unlocked food and drink of every hero go to Storage, the locked, the ammo and the runes stay, a second apply moves nothing
+//   SS-ONCE   1971 (and another account's hero picking up food meanwhile doesn't stop it): unlocked food and drink of every hero go to Storage, the locked, the ammo and the runes stay, a second apply moves nothing; short of locks, it refuses
 //
 //   node tests/shared-supplies.mjs            the guard
 //   node tests/shared-supplies.mjs --mutate   planted SQL bodies must each turn their own arm red
@@ -181,6 +181,11 @@ async function onceReading(db) {
     await db.query(`create function public.zz_ss_other() returns trigger language plpgsql as $f$ begin
       if new.user_id = '${U}' then insert into public.player_inventory (user_id, slot, item_id, qty) values ('${B}', 0, '${FOOD}', 3) on conflict do nothing; end if; return null; end $f$`);
     await db.query('create trigger zz_ss_other after insert on public.account_bank for each row execute function public.zz_ss_other()');
+    /* THE LOCK ROOM: with none to spare it refuses, and nothing has moved (the full arm below reads the bags) */
+    const room = ONCE.replace(')::bigint) / 4;', ')::bigint) * 0;');
+    if (room === ONCE) throw harness('SS-ONCE: the lock room is not in the file as read');
+    const full = await db.query(room).then(() => 'it ran', (e) => String(e.message));
+    if (!/locks to hold/.test(full)) throw harness('SS-ONCE: no lock room, and ' + full);
     await db.query(ONCE);
     await db.query('drop trigger zz_ss_other on public.account_bank');
     const other = Number(await one(db, 'select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1', [B]));

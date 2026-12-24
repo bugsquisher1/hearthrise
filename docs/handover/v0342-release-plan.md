@@ -23,7 +23,9 @@ Branch: `claude/rares-multi-select`. It ships after v0.3.41.
 
 ## Security reads
 - Abilities stack at d318c9a776: GO, but 1946 GO-WITH-CHANGES (a free respec without end). The files that change are read again.
-- 1803, 1804, 1813, 1911, 1912, 1913, 1970, 1971: a read is under way. 1943: GO on record.
+- 1803, 1804, 1813, 1911, 1912, 1913, 1943, 1970: GO (2026-12-23). 1971: GO-WITH-CHANGES, and the change is in: it counts its locks first and refuses over a quarter of the lock table.
+- Quiet minute for 1804 (holds the ledger's writes to its commit) and 1913 (holds player_state to its commit) as well.
+- Later, small: 1970 line 218 stamps updated_at on a debit, so a settle can read the bar (about 4 ms) more often than its header says.
 
 ## Left out, for the release after: what remains of `v0342-ui-wip`
 Saved on `claude/project-thread-096rfw`, `docs/handover/2026-12-23/v0342-ui-wip/` (README, bundle, patch). Its boss windows and small-fires fix are in by other branches. Check each of these against the game first:

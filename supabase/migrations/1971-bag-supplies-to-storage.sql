@@ -23,11 +23,21 @@ declare
   v_left  int := 0;
   v_was   numeric;
   v_is    numeric;
+  v_locks bigint;
+  v_room  bigint;
 begin
   if to_regprocedure('public.hr_hunt_supplies_home(uuid)') is null then
     raise exception '1971 PRECONDITION: 1970-supplies-home-to-storage.sql has not run'; end if;
   if coalesce(obj_description('public.hr_hunt_supplies_home(uuid)'::regprocedure, 'pg_proc'), '') like '%1971-bag-supplies-to-storage.sql ran%' then
     raise notice '1971: already ran, nothing moved'; return; end if;
+  -- LOCK ROOM (security review 2026-12-23): one lock a hero and one an account stand to the commit, in the table every player's transaction shares. More
+  -- than a quarter of it and nothing moves: a player's own press could fail for want of a lock. Then this has to be cut into batches first.
+  select count(*) + count(distinct ps.user_id) into v_locks from public.player_state ps
+   where exists (select 1 from public.player_inventory i join public.hr_hunt_supplies q on q.item_id = i.item_id
+                  where i.user_id = ps.user_id and i.qty > 0 and q.kind in ('heal', 'mana'));
+  v_room := current_setting('max_locks_per_transaction')::bigint * (current_setting('max_connections')::bigint + current_setting('max_prepared_transactions')::bigint) / 4;
+  if v_locks > v_room then
+    raise exception '1971: % locks to hold, over the % this may take at once; move the accounts in batches', v_locks, v_room; end if;
   for v_u in select distinct i.user_id from public.player_inventory i join public.hr_hunt_supplies q on q.item_id = i.item_id
               where i.qty > 0 and q.kind in ('heal', 'mana') order by i.user_id loop
     for v_r in select ps.slot from public.player_state ps where ps.user_id = v_u.user_id order by ps.slot loop

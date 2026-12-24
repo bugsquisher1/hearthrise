@@ -21,7 +21,7 @@
 -- A FAILED SEND NEVER FAILS THE SALE OR THE SWEEP: one exception block, as in 1803; what rolls back tells nobody.
 -- COST: the WHEN clause on every ledger row (five text prefixes after an equality; player_ledger already runs one such trigger for parties), and for a row it
 --   takes: one row in realtime.messages and one read of the wallet by its key. No statement, row write or ledger row on any settle.
--- LOCK: create trigger holds player_ledger against writes for the instant it takes; a second apply finds the trigger and takes no lock.
+-- LOCK: create trigger holds player_ledger against writes until this file commits, its self-check included (0.2 to 0.6 s on a test database): apply at a quiet minute; a second apply finds the trigger and takes no lock.
 -- EDGE: none (market_mine's answer is handed on whole). CLIENT: after this file; an older page takes the event for a sale only when the row says so.
 -- REVERSIBLE: drop the trigger and the function, and take `via` out of hr_market_mine. No table, column, price or player value is touched.
 -- ════════════════════════════════════════════════════════════════════════

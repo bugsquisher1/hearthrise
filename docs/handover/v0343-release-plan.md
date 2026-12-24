@@ -19,14 +19,15 @@ Branch: `claude/rares-multi-select`. It ships after v0.3.41.
 2. 1924 to 1930. 1929 locks live tables: a quiet minute. If it rolls back on a deadlock, run it again.
 3. 1931 to 1949 and the hr-accrue deploy IN ONE GO, at a quiet minute. 1931 changes the world shape, so running hunts do not settle (Leave included) until the new engine is up. Nothing is lost.
    1931 and 1946 hold locks on live tables as well.
-4. 1950 to 1956, BEFORE the engine deploy (or crossbow heroes stop shooting): apply 1956, wait over 2 minutes, deploy the engine, apply 1956 once more. It refuses once 1980 (claude/new-weapons) is on, so the second apply happens in this release. 1952, 1953 and 1955 carry the rune prices; regenerate them after the last join. Then 1970 and 1971. Shared supplies wants a quiet minute and `tests/hunt-restock-race.mjs` green first.
+4. 1950 to 1956, BEFORE the engine deploy (or crossbow heroes stop shooting): apply 1956 right after 1955 and deploy the engine at once, with no wait (a hunting hero's bolts go on from its last save).
+   **THEN, BY HAND: apply 1956 a second time about 10 minutes after the deploy, when no hunt is behind, and before 1980. `ship-release` neither does it nor reminds anyone.** It refuses once 1980 (claude/new-weapons) is on, so the second apply happens in this release. 1952, 1953 and 1955 carry the rune prices; regenerate them after the last join. Then 1970 and 1971. Shared supplies wants a quiet minute and `tests/hunt-restock-race.mjs` green first.
 - `2027-02-25-character-wipe.sql` is NEVER applied. It clears every hero on every account. The edit to it is for its own test only.
 - 1075, 1681, 1795 and `1304-beta-close` stay out, as before.
 
 ## Security reads
 - Abilities stack at d318c9a776: GO, but 1946 GO-WITH-CHANGES (a free respec without end). The files that change are read again.
 - Abilities stack re-read at c7198d60ec: 1929 GO, the wipe edit GO (the file is never applied), 1946 NO-GO until a Saved Build is free only when it is full at the hero's current Level (Tyler decides).
-- 1950 to 1955 GO at 78846e10d4; 1956 GO at 8f5ea2d725. Its second apply, after the engine deploy, is mandatory.
+- 1950 to 1955 GO at 78846e10d4; 1956 GO at 8f5ea2d725, then changed (bolts from the last save; a Rare bow keeps its arrows): read again, GO WITH ONE CHANGE, which is in. Its second apply, after the engine deploy, is mandatory.
 - 1803, 1804, 1813, 1911, 1912, 1913, 1943, 1970: GO (2026-12-23). 1971: GO-WITH-CHANGES, and the change is in: it counts its locks first and refuses over a quarter of the lock table.
 - Quiet minute for 1804 (holds the ledger's writes to its commit) and 1913 (holds player_state to its commit) as well.
 - Later, small: 1970 line 218 stamps updated_at on a debit, so a settle can read the bar (about 4 ms) more often than its header says.
@@ -46,3 +47,19 @@ contain that release before it ships.
 
 THE EVENT CATALOGUE IS REWRITTEN WHOLE. Any later branch that runs `tools/gen-live-events.mjs` must already hold 1915, or its file deletes the
 Christmas rows. Checked 2026-12-24: this set, claude/new-weapons and claude/project-thread-m51mlm do not touch the catalogue.
+
+## Rolling back this set (release order review, 2026-12-24)
+
+1946 is the point of no return.
+- After 1946 never run `rollback.local.mjs functions`. It puts back bodies such as `hr_talents_view` that read tables 1946 drops, and still
+  prints "verified". Every hero's load then fails.
+- `rollback.local.mjs edge` alone stops every hunt: the old engine does not know the new world shape. If the new engine must come off, put the
+  old one back AND apply 1909 again. A stopgap only: no Talents, and only Iron Bolts fire.
+- Before 1946: 1909 plus the saved bodies go back. After it: fix forward.
+- A failed engine deploy is tried again. Never go back to the old engine for it.
+
+Deploy when no called or keyed boss fight is running: the boss returns to full Health while its 10-minute limit keeps counting.
+Open hunts start once more at their starting Depth (the stored world's shape changes). XP and loot already saved are safe. Say so in the notes.
+Heroes with Auto-Allocate on get their Talent Points placed on a Road at once; every other hero sees them refunded. Say so in the notes.
+
+For the release after: claude/party-start (1995, then 1996, after 1929, 1944 and 1947, at a quiet minute).

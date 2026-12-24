@@ -5,7 +5,7 @@
 // the server's, as the Work window's own (trade-intents.js stopTradeJobs): the goods made stay, the rest comes back with its fee. Training's is
 // the hunt's own leave, as the Training window's (training-intents.js stopTraining, kept off the first load). Neither asks first there, nor here. Start is then the player's to press.
 //   holdsHtml()                              the lines (built once, in the foot)
-//   yardHold(cs)                             "Fingerguns is training. Stop the training first.", or ''. Pure
+//   yardHold(cs, hunt)                       "Fingerguns is training. Stop the training first.", or ''; with `hunt` set as its next hunt, that it starts after. Pure
 //   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending }
 //   actStopJobs(ctx, sc, repaint, party) / actStopTraining(ctx, sc, repaint)     the presses
 // ════════════════════════════════════════════════════════════════════════
@@ -13,6 +13,7 @@ import { jobHolders } from './job-words.js';
 import { trainsNow } from './training-words.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
+import { companyPlanOf } from '../session/company-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { runIntent } from './intent-words.js';
 import { text, prop, attr } from '../render/paint.js';
@@ -24,8 +25,10 @@ export const holdsHtml = () => '<div class="hw-enter-holds" hidden>' + ['stop-tr
 
 const leaves = (cs) => typeof cs.leaveAt === 'function' && cs.leaveAt() !== null;
 
-export function yardHold(cs) {
-  return !trainsNow(cs) ? '' : leaves(cs) ? t('training.busy_stop') : t('training.hold', { count: 1, list: nameOf(cs) || t('away.your_hero') });
+export function yardHold(cs, hunt) {
+  const co = companyPlanOf(cs);
+  return !trainsNow(cs) ? '' : leaves(cs) ? t('training.busy_stop') : co && hunt && co.planHunt === hunt ? t('training.hold_next', { name: nameOf(cs) || t('away.your_hero') })
+    : t('training.hold', { count: 1, list: nameOf(cs) || t('away.your_hero') });
 }
 
 function line(box, words, press) {

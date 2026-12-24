@@ -267,7 +267,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     return { dmg: 0, absorbed: 0, killed: false, dodged: true };
   }
   /* A MARKED target (abilities.js: Hunter's Mark) takes markPm permille more from every blow until
-     markUntil, and a target under a status that moves what it takes (status-effects.js takenPm: Green Sickness +, a hero's guard -)
+     markUntil, and a target under a status that moves what it takes (status-effects.js takenPm: Pestilence +, a hero's guard -)
      that much more or less, added together and folded into the one multiplier hurt applies (`ability.mult`). A DEALER under a status
      that moves what it deals (dealtPm: Weakened -, a boon +) moves it after, its own factor (never under 1 permille). */
   const markPm = (Number.isInteger(target.markPm) && target.markPm > 0 && target.markUntil > sc.atMs ? target.markPm : 0) + takenPmOf(target, inst);

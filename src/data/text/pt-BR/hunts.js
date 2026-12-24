@@ -70,6 +70,8 @@ export const HUNTS = {
   edit_loadouts: 'Editar Predefinições',
   plan_saved: 'Próxima caçada: {ground}. Pressione Continuar para começar.',
   ir_plan_saved: 'Próxima caçada: {ground}. Inicie-a com "Continuar" no Relatório da Caçada.',
+  plan_train_saved: 'Próxima caçada: {ground}. Pare o treino e depois inicie-a.',
+  plan_train_tip: 'Define a próxima caçada. Pare o treino e depois inicie-a.',
   plan_undone: 'Próxima caçada: igual à última',
   setup_saved: 'Montagem definida para {ground}',
   head_before: 'Antes de Entrar',

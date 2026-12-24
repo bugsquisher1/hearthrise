@@ -1546,6 +1546,11 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           const short = await page.evaluate(() => document.querySelector('.auth-message').textContent);
           if (o.created.length || !/3 to 20 characters/.test(short)) fails.push('B-9 the creation step sent ' + JSON.stringify(o.created) + ' / said "' + short + '" for an empty name');
           await page.fill('.hero-name', 'Fennick');
+          /* every card draws its hero, from whichever set holds it (2026-12-24: the three new weapons' cards stood empty, their set never asked for) */
+          const bare = () => [...document.querySelectorAll('canvas[data-hero-outfit]')].filter((c) => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0)).map((c) => c.getAttribute('data-hero-outfit'));
+          let empty = await page.evaluate(bare);
+          for (let i = 0; i < 100 && empty.length; i++) { await page.waitForTimeout(100); empty = await page.evaluate(bare); }
+          if (empty.length) fails.push('B-9 a starting weapon\'s card draws no hero: ' + empty.join(', '));
           await page.click('.hero-way[data-hero-set="tank"]');
           await page.click('.hero-confirm');
         }
@@ -1910,6 +1915,7 @@ const MUTANTS = [
     ['const recovering = /type=recovery/.test(win.location.hash);', 'const recovering = false;']]],
   ['the hunt panels never mount', 'src/data/hud-widgets.js', 'min: Object.freeze([320, 64]), opacity: 1, visible: true', 'min: Object.freeze([320, 64]), opacity: 1, visible: false'],
   ['every hero is "Character N" again', 'src/app/character-list.js', "(r.exists ? esc(r.name || t('slots.unnamed'))", "(r.exists ? 'Character ' + (r.slot + 1)"],
+  ['a new weapon\'s hero is never asked for at creation (B-9)', 'src/app/hero-create.js', 'outfitArt(doc, version, CARD_SPRITES)', 'outfitArt(doc, version)'],
   ['an empty owned slot offers no Create', 'src/app/character-list.js', `: 'data-app="create"') + ' data-slot="'`, `: 'data-app="nothing"') + ' data-slot="'`],
   ['Create skips the name and colours step', 'src/app/boot.js', "else if (what === 'create') showCreate(slot);",
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],

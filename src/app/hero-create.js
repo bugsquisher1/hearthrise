@@ -53,6 +53,9 @@ const BLANK_ALPHA = 0.5;
 /** What the big preview draws for `set` (the way picked, or null): { sprite, blank }. Pure. */
 export const previewLook = (set) => (set ? { sprite: OUTFITS[outfitFor(set)], blank: false } : { sprite: OUTFITS[BLANK_OUTFIT], blank: true });
 
+/** Every sprite this step draws, named to the loader: a new weapon's hero is in a wardrobe set, which loads only for a sprite drawn from it. */
+export const CARD_SPRITES = Object.freeze([...new Set([BLANK_OUTFIT, ...STARTER_PICKS.map((r) => outfitFor(r.set))].map((id) => OUTFITS[id]))]);
+
 const NAME_REASON = Object.freeze({
   short: 'heroes.name_short',
   long: 'heroes.name_long',
@@ -222,8 +225,8 @@ function previewer(card, picks, colorOf, pickedOf, nameOf) {
     for (const c of card.querySelectorAll('[data-hero-outfit]')) { const id = c.getAttribute('data-hero-outfit'); drawOutfit(c, art, OUTFITS[id], { dir: 's', scale: 1, dyes: dyesOn(id), masks }); }
   };
   if (big) {
-    outfitArt(doc, version).then((a) => { art = a; repaint(); }).catch(() => { /* the canvases stay blank */ });
-    outfitMasks(doc, version).then((m) => { masks = m; repaint(); }).catch(() => { /* drawn as it is */ });
+    outfitArt(doc, version, CARD_SPRITES).then((a) => { art = a; repaint(); }).catch(() => { /* the canvases stay blank */ });
+    outfitMasks(doc, version, CARD_SPRITES).then((m) => { masks = m; repaint(); }).catch(() => { /* drawn as it is */ });
     loadAtlasSet({ doc, version }, BLANK_CUT).then((k) => { cut = k; repaint(); }).catch(() => { /* the blank keeps its weapon's outline */ });
   }
   return repaint;

@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-24",
- "digest": "b4b7b6926bb5159d9468f2b0127183fe36b34dd57997a859ea920c98a3d38417",
+ "digest": "9333e109c1dd44d677e05047e826e9a0d9148808ea43149d8f4205de10dc28be",
  "counts": {
   "relations": 473,
-  "functions": 1367,
+  "functions": 1368,
   "policies": 127,
   "indexes": 698,
   "triggers": 178,
@@ -791,6 +791,7 @@
    "hr_day_budget_limits()",
    "hr_day_budget_used(p_user uuid, p_slot integer, p_at timestamp with time zone)",
    "hr_db_sample(p_top integer)",
+   "hr_death_facts(p_session uuid)",
    "hr_death_hours_xp(p_level integer, p_pm integer)",
    "hr_death_log_view(p_user uuid, p_slot integer)",
    "hr_death_xp_max(p_skill text, p_xp bigint)",

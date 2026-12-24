@@ -29,6 +29,10 @@
 .hsum-reason { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink); line-height: 1.4; }
 .hsum-reason:empty { display: none; }
 .hsum-loss { margin: 4px 0 8px; color: var(--gold-2); font-size: var(--t-micro); white-space: pre-line; }
+/* "Why did we die?" and its answer (../shell/why-died.js) */
+.hsum-why { margin: 0 2px 10px; }
+.hsum-why > p { margin: 6px 0 0; font-size: var(--t-small); line-height: 1.45; color: var(--ink); }
+.hsum-why.is-told > p { margin-top: 0; }
 /* a Call out series: fights, wins and what the server charged, under the reason */
 .hsum-series { margin: 0 2px 8px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
 .hsum-series[hidden] { display: none; }
@@ -250,7 +254,8 @@
   .hsum { display: block; }
   .hsum-card.is-on { display: flex; flex-direction: column; }
   .hsum-card > * { order: 3; }
-  .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason { order: 0; }
+  .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason, .hsum-card > .hsum-why { order: 0; }
+  .hsum-why > .hh-tool { min-height: 44px; }
   /* the steps come before the foot (the same list, stacked), so the first open step's gold press is the first thing under the reason */
   .hsum-card > .hsum-town { order: 1; }
   .hsum-foot { position: static; order: 1; margin: 0 0 8px; padding: 0; background: none; }

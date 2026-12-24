@@ -1686,5 +1686,133 @@
   "h": 64,
   "seed": 11,
   "action": "walks in place at a steady pace down and to the left, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/s/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/s/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/s/r2",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 23,
+  "action": "walks in place at a steady pace down toward the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the horned hood staying the same, a seamless loop. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/s/r3",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 35,
+  "action": "walks in place at a steady pace down toward the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the horned hood staying the same, a seamless loop. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/se/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/se/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/se/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/se/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/e/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/e/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/e/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/e/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/ne/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/ne/r1/5.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/n/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/n/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/n/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/n/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/nw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/nw/r1/6.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/nw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/nw/r1/6.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/w/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/w/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/w/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/w/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/sw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/sw/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
  }
 ]

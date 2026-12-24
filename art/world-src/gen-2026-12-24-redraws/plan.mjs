@@ -63,6 +63,12 @@ for (const [set, id, clip, fs, act, from = 'idle', k = 0] of PIECES) for (const 
 }
 for (const f of ALL) { const p = `raw/outfit_mosslight_stalker_bow/rest/${f}/r1/${REST[f]}.png`, im = decodePNG(readFileSync(HERE(p)));
   jobs.push({ key: `outfit_mosslight_stalker_bow/walk/${f}/r1`, still: p, w: im.width, h: im.height, seed: 11, action: `walks in place at a steady pace ${TOWARD[f]}, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. ${FACE[f]}${CALM}` }); }
+// third round: the bow look's flinch and fall from the same rest frames (theirs held the staff), and its south walk again, from a rest with a clean crown
+for (const f of ALL) { const k = f === 's' ? 8 : REST[f], p = `raw/outfit_mosslight_stalker_bow/rest/${f}/r1/${k}.png`, im = decodePNG(readFileSync(HERE(p)));
+  const add = (key, action, seed = 11) => jobs.push({ key: `outfit_mosslight_stalker_bow/${key}`, still: p, w: im.width, h: im.height, seed, action: `${action} ${FACE[f]}${CALM}` });
+  add(`hit/${f}/r1`, 'is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time.');
+  if ('senw'.includes(f)) add(`death/${f}/r1`, 'slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright.');
+  if (f === 's') for (const [r, seed] of [[2, 23], [3, 35]]) add(`walk/s/r${r}`, 'walks in place at a steady pace down toward the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the horned hood staying the same, a seamless loop.', seed); }
 if (new Set(jobs.map((j) => j.key)).size !== jobs.length) throw new Error('two jobs share a key');
 writeFileSync(HERE('jobs.json'), JSON.stringify(jobs, null, 1) + '\n');
 console.log(jobs.length, 'jobs', JSON.stringify(jobs.reduce((a, j) => ((a[j.w + 'x' + j.h] = (a[j.w + 'x' + j.h] || 0) + 1), a), {})), 'longest action', Math.max(...jobs.map((j) => j.action.length)));

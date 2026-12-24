@@ -163,7 +163,6 @@
 :root[data-ui="iron"] .is-equip .is-eq > .hi-rule { grid-template-columns: 40px minmax(0, 1fr) 126px 90px 130px; }
 :root[data-ui="iron"] .is-equip .is-get > .hi-rule { grid-template-columns: 40px minmax(0, 1fr) 126px 226px; }
 :root[data-ui="iron"] .is-get .hi-eq-end { flex-direction: column; align-items: flex-end; gap: 5px; }
-:root[data-ui="iron"] .is-get .hs-goto { font: 600 var(--t-micro)/1.2 var(--f-ui); color: var(--k-btn-hover); }
 :root[data-ui="iron"] .is-equip .is-eq > .hi-rule > .hi-r-edit { display: grid; grid-column: 1 / -2; grid-template-columns: subgrid; align-items: center; align-self: stretch; }   /* the picture to the count: one press where a press stands, lit with its whole row */
 :root[data-ui="iron"] .is-equip .is-eq > .hi-rule:has(> button.hi-r-edit):is(:hover, :focus-within) { background: var(--k-rule-dark); }
 :root[data-ui="iron"] .is-equip .is-eq > .hi-rule:has(> button.hi-r-edit):is(:hover, :focus-within) .hi-r-name > b { color: var(--k-btn-hover); }

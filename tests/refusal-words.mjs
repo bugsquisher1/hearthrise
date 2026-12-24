@@ -203,7 +203,7 @@ const CLAIMS = {
     if (M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) }) !== 'Hunt not started. Tess is away.') out.push('RW7 the party start reads ' + JSON.stringify(M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) })));
     /* 1205-full-bag-stays-home.sql (fast-forward round 3 pass G): a seat at its bag cap holds the Start back, by name */
     const full = M.IW.refusalText({ error: 'not_ready', seats: [{ seat: 1, name: 'Gil', error: 'bag_full' }] });
-    if (full !== 'Hunt not started. Gil has a full bag and Storage is full.') out.push('RW7 a full bag holding the start back reads ' + JSON.stringify(full));
+    if (full !== 'Hunt not started. Gil has no space left in the bag or Storage.') out.push('RW7 a full bag holding the start back reads ' + JSON.stringify(full));
     return out;
   },
   RW10: (M) => {

@@ -14,7 +14,9 @@
 //   BR3 CROSS   a harvest that replants a bought seed holds Storage and waits for the purse while another hero's buy waits for Storage: no deadlock, both land
 //   BR5 SHOP    two heroes' Shop purchases, one space left in Storage (2346-shop-to-storage.sql, S-344): one lands, the other is refused with its gold unspent
 //   BR6 PURSE   a purchase holds Storage and waits for the purse while another hero's waits for Storage: no deadlock, both land
-// mutant-anchors: supabase/migrations/2342-farm-to-storage.sql supabase/migrations/2344-market-to-storage.sql supabase/migrations/2346-shop-to-storage.sql
+//   BR7 HUNT    two heroes' hunts send loot home, one space left in Storage (2580-hunt-loot-to-storage.sql, S-345): neither waits, one lands, the other's
+//               stays in its bag until a later settle finds room, and Storage is never over its room
+// mutant-anchors: supabase/migrations/2342-farm-to-storage.sql supabase/migrations/2344-market-to-storage.sql supabase/migrations/2346-shop-to-storage.sql supabase/migrations/2580-hunt-loot-to-storage.sql
 // ci-step: pg17 | Full bags and Storage - two heroes at once for its last space (PostgreSQL 17)
 // ci-run: node tests/bag-room-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate
@@ -25,7 +27,7 @@ import { answerVerdict, caseMiss } from './_mutant-verdict.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-const SPLIT = 'public.hr_room_split(uuid,integer,jsonb,integer)', BUY = 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,bigint,text)';
+const HOME = 'public.hr_hunt_loot_home(uuid,integer,uuid)', SPLIT = 'public.hr_room_split(uuid,integer,jsonb,integer)', BUY = 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,bigint,text)';
 const CROP = 'turnip', SEED = 'turnip_seed', KEY = "hashtextextended('hr:depot:' || $1::text, 0)";
 const js = JSON.stringify, idem = () => crypto.randomUUID();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,6 +39,8 @@ const MUTANTS = {
     edits: [[SPLIT, "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0));\n", '']] },
   shop_unkeyed: { race: 'BR5', why: 'a purchase counts Storage\'s room without its key',
     edits: [[SPLIT, "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0));\n", '']] },
+  hunt_unkeyed: { race: 'BR7', why: 'a hunt counts Storage\'s room without its key',
+    edits: [[HOME, "if not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0)) then return null; end if;", '']] },
   buy_unkeyed: { race: 'BR1', why: 'a buy sent to Storage counts its room without its key', edits: [[BUY, "  if v_to = 'storage' then\n    perform pg_advisory_xact_lock(", "  if p_deliver = 'storage' then\n    perform pg_advisory_xact_lock("]] },
   crop_paid_twice: { race: 'BR2', why: 'the plot is read before the farm is held, and the account\'s press counter lets two through', edits: [
     ['public.hr_rpc_gate(text)', '  perform public.hr_access_check();\n', '  return true;\n'],
@@ -181,6 +185,24 @@ const RACES = {
     await w.gate.exec('rollback');
     const r = await Promise.all([p1, p2]), got = await has(w, a);
     return w1 && r.every((x) => x.ok && x.stored) && got.crop === 1 && got.goods === 1 && got.gold === 800 ? [] : [`BR6 two purchases answered ${js(r)}, the account has ${js(got)}`];
+  },
+  BR7: async (w) => {
+    const a = await account(w, 1), ids = [idem(), idem()], loot = [CROP, a.item], home = (c, slot) => one(c, 'select public.hr_hunt_loot_home($1::uuid, $2, $3::uuid) r', [a.u, slot, ids[slot]]);
+    for (const slot of [0, 1]) {
+      const inst = idem();
+      await w.db.query("insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values ($1, 'mill_cellar', 'solo', now(), now())", [inst]);
+      await w.db.query("insert into public.hunt_sessions (id, user_id, slot, hunt_id, instance_id, entered_at, hunt_from, settled_to, next_swing_at) values ($1, $2, $3, 'mill_cellar', $4, now(), now(), now(), now())", [ids[slot], a.u, slot, inst]);
+      await w.db.query('insert into public.hunt_session_tally (session_id, loot) values ($1, $2::text::jsonb) on conflict (session_id) do update set loot = excluded.loot', [ids[slot], js({ [loot[slot]]: 2 })]);
+      await w.db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, 2)', [a.u, slot, loot[slot]]);
+    }
+    await w.P1.exec('begin');
+    const first = await home(w.P1, 0), p2 = home(w.P2, 1), waited = await parked(w, w.P2, p2), second = await p2;
+    await w.P1.exec('commit');
+    const full = await home(w.P2, 1), then = await has(w, a);
+    await w.db.query('delete from public.account_bank where user_id = $1 and item_id = (select min(item_id) from public.account_bank where user_id = $1 and item_id <> $2)', [a.u, CROP]);
+    const late = await home(w.P2, 1), got = await has(w, a);
+    return !waited && first && !second && !full && then.over <= 0 && then.crop === 2 && then.goods === 0 && then.bags === 3 && late && got.over <= 0 && got.crop === 2 && got.goods === 2 && got.bags === 2 ? []
+      : [`BR7 two hunts (waited ${waited}) sent ${js([first, second, full, late])}, the account had ${js(then)} and has ${js(got)}`];
   },
 };
 

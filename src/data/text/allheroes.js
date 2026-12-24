@@ -30,7 +30,6 @@ export const ALLHEROES_TEXT = Object.freeze({
   full: 'Full: {used} of {cap}',
   town: 'In Town',
   held_hunt: 'Items can\'t move until the hunt ends.',
-  held_yard: 'Items can\'t move until training ends.',
   bag_empty: 'Inventory Empty',
   no_match: 'No Items Found',
   equip_all_n: 'Equip Upgrades ({n})',

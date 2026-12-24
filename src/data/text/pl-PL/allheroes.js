@@ -22,7 +22,6 @@ export const ALLHEROES = {
   full: 'Pełny: {used} z {cap}',
   town: 'W mieście',
   held_hunt: 'Przedmiotów nie można przenosić do końca polowania.',
-  held_yard: 'Przedmiotów nie można przenosić do końca treningu.',
   bag_empty: 'Pusty Ekwipunek',
   no_match: 'Nie znaleziono przedmiotów',
   equip_all_n: 'Załóż ulepszenia ({n})',

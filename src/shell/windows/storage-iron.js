@@ -15,7 +15,6 @@ import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { bagOf, bankOf } from '../../session/item-sections.js';
-import { huntOf } from '../../session/hunt-sections.js';
 import { storedPiecesOf } from '../../session/piece-sections.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
 import { setSharedView } from '../../session/shared-view.js';
@@ -25,7 +24,7 @@ import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
 import { nameWithTraits, standingWord } from '../piece-words.js';
 import { depositChest, noteOpenChest } from '../open-chest.js';
-import { markStored, storeAwayWords } from '../storage-model.js';
+import { markStored, storeOffWhy } from '../storage-model.js';
 import { hideTip, showTip } from './item-tip.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { patchCount, patchNeed, pocketHtml } from './inventory/pockets.js';
@@ -35,6 +34,7 @@ import { rareHtml } from './storage-rares.js';
 import { KINDS, SORTS, fillOf, fullName, nameWhy, prefsOf, shortName, shownIn, spacesIn, standsOn, tidyName } from './storage-iron/model.js';
 import { askHtml, equipHtml, growLabel, nextHtml, nextNeeds, renameHtml } from './storage-iron/over.js';
 import { bringIn, buyChest, dropOn, equipOn, moveRareOut, moveTo, saveName, startDrag } from './storage-iron/carry.js';
+import { outHunting } from '../training-words.js';
 
 /** The line a finished move answers with, for ./storage.js's queue. */
 export function movedWords(dir, id, n, cs) {
@@ -48,7 +48,6 @@ function otherChest(cs, id) {
 }
 export const movedStacks = (dir, n) => t(dir === 'withdraw' ? 'chests.withdrawn_n' : 'chests.deposited_n', { count: n });
 
-const away = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
 const viewOf = (cs) => prefsOf(residueOf(cs).storeView);
 
 function build(root, sc) {
@@ -136,7 +135,7 @@ export function patchIron(root, ctx, sc, repaint) {
   askDemand(cs, 'storage', bank.concat(bag).map((r) => r.id), []);
   const marks = markStored(residueOf(cs).storeSeen || null, bank, STORE_SEEN_MAX);
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
-  const prefs = viewOf(cs), hunt = away(cs), at = standsOn(store, prefs, { query: sc.query.trim(), next: sc.next }), fill = fillOf(store, bank);
+  const prefs = viewOf(cs), hunt = outHunting(cs), at = standsOn(store, prefs, { query: sc.query.trim(), next: sc.next }), fill = fillOf(store, bank);
   if (at.mode !== 'next') sc.next = false;
   const o = { cat: prefs.cat, sort: prefs.sort, query: sc.query, seen: marks || residueOf(cs).storeSeen || {} };
   const shown = shownIn(store, at.mode === 'next' ? [] : bank, at.mode === 'next' ? [] : storedPiecesOf(cs), at, o);
@@ -195,7 +194,7 @@ function patchFoot(root, cs, sc, store, prefs, at, hunt, bank) {
   cls(g, 'is-on', ok);
   const say = root.querySelector('.stg-say'), many = store.apart && store.chests.filter((c) => c.built).length > 1;
   const keys = [t('chests.key_stack'), t('chests.key_some'), t('chests.key_options')].concat(at.mode === 'chest' && many ? [t('chests.key_drag')] : []);
-  const said = sc.msg || (hunt ? storeAwayWords(cs) : store.reserved ? t('chests.reserved', { n: whole(store.reserved) }) : '');
+  const said = sc.msg || (hunt ? storeOffWhy(cs) : store.reserved ? t('chests.reserved', { n: whole(store.reserved) }) : '');
   markup(say, said ? esc(said) : keys.map((k) => '<span>' + esc(k) + '</span>').join(''));
   cls(say, 'is-answer', !!sc.msg);
   cls(say, 'is-said', !sc.msg && (hunt || !!store.reserved));
@@ -220,9 +219,9 @@ function optionsMenu(ctx, body, sc, at, thing, repaint) {
   if (!store || (!row && !p)) return;
   const here = p ? p.chest || STARTER : store.chestOf(row.id), list = [];
   if (p) list.push(['m-equip', t('controls.equip')]);
-  if (!away(cs)) list.push(['m-out', t('controls.withdraw')]);
+  if (!outHunting(cs)) list.push(['m-out', t('controls.withdraw')]);
   if (row && row.qty > 1) list.push(['m-some', t('chests.some')]);
-  if (store.apart && !away(cs)) for (const c of store.chests) if (c.built && c.id !== here) list.push(['m-to', t('chests.move_to', { chest: shortName(c) }), ' data-chest="' + esc(c.id) + '"']);
+  if (store.apart && !outHunting(cs)) for (const c of store.chests) if (c.built && c.id !== here) list.push(['m-to', t('chests.move_to', { chest: shortName(c) }), ' data-chest="' + esc(c.id) + '"']);
   hideTip(ctx.doc);
   openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(p ? standingWord(p) + ' ' + nameWithTraits(p) : itemName(row.id)) + '</b>' + MENU(list), at, {
     label: t('chests.options'), alive: () => body.isConnected, onClose: () => {},
@@ -248,7 +247,7 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   const cs = ctx.character, piece = el.getAttribute('data-piece'), thing = piece ? { piece } : { item: el.getAttribute('data-item') }, type = ev.type;
   if (type === 'mouseover') { tipAt(ctx, sc, root, el, thing); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
-  if (type === 'contextmenu') { ev.preventDefault(); if (piece || !away(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(cs, sc, repaint); return true; }
+  if (type === 'contextmenu') { ev.preventDefault(); if (piece || !outHunting(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(cs, sc, repaint); return true; }
   if (type === 'dragstart') { hideTip(ctx.doc); startDrag(ctx, sc, ev, thing, repaint); return false; }
   if (type === 'keydown') {
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); return true; }
@@ -257,7 +256,7 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   }
   if (type !== 'click') return false;
   hideTip(ctx.doc);
-  if (away(cs)) { sayHeld(cs, sc, repaint); return true; }
+  if (outHunting(cs)) { sayHeld(cs, sc, repaint); return true; }
   if (piece) { const p = storedPiecesOf(cs).find((x) => x.id === piece); if (p) moveRareOut(ctx, sc, repaint, p); return true; }
   const row = (bankOf(cs) || []).find((r) => r.id === thing.item);
   if (!row) return true;
@@ -265,7 +264,7 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   press(ctx.account, cs, sc, repaint, { id: row.id, dir: 'withdraw', qty: ev.shiftKey || viewOf(cs).press === 'all' ? 'all' : 1 });
   return true;
 }
-const sayHeld = (cs, sc, repaint) => { if (!sc.pending) { sc.msg = storeAwayWords(cs); repaint(); } };
+const sayHeld = (cs, sc, repaint) => { if (!sc.pending) { sc.msg = storeOffWhy(cs); repaint(); } };
 
 function actOver(ctx, root, sc, action, el, repaint) {
   const cs = ctx.character, f = root.querySelector('.stg-name > input');

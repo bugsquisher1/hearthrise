@@ -16,14 +16,13 @@
 import { IMBUE_RULES, imbueBandOf, imbueItemOf } from '../../../data/imbue-rules.js';
 import { REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { applyImbue } from '../../../session/imbue-intents.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml } from '../../widgets/bits.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { runIntent } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { imbueEffect, imbueHours, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
@@ -52,12 +51,11 @@ export function imbueLineOf(st) {
   if (!ids.length) return null;
   const lv = levelOf(st.cs);
   const level = lv ? lv.level : null;
-  const h = huntOf(st.cs);
-  const hunting = !!h && !h.ended;
+  const hunting = outHunting(st.cs);
   const worn = sec.worn[slot] || null;
   const list = ids.map((id) => {
     const band = imbueBandOf(id), fee = Object.prototype.hasOwnProperty.call(sec.fees, id) ? sec.fees[id] : null;
-    const why = hunting ? busyWords(st.cs, REFUSAL_VERB_WORDS.imbue_apply.hunt_open)
+    const why = hunting ? REFUSAL_VERB_WORDS.imbue_apply.hunt_open
       : fee === null ? t('bag.imbue_needs_piece')
         : sec.wearable[id] !== true ? t('bag.imbue_needs_level', { level: imbueWornFrom(id, band) }) : '';
     return { id, name: IMBUE_RULES[id].name, band, held: heldCount(st.cs, imbueItemOf(id)), fee, effect: imbueEffect(id, band, level), why };

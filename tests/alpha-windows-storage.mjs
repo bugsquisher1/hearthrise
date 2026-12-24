@@ -541,7 +541,7 @@ const MUTANTS = [
   ['AW-65 an answer that leaves takes its room with it', 'src/shell/window-fit.js', "{ display: 'block', minWidth:", '{ minWidth:'],
   ['AW-65 a press mid-hunt says nothing', 'src/shell/windows/storage.js', 'if (off || !row) { sayAway(cs, sc, repaint); return true; }', 'if (off || !row) return true;'],
   ['AW-65 a right-click mid-hunt says nothing', 'src/shell/windows/storage.js', '    else sayAway(cs, sc, repaint);\n', ''],
-  ['AW-65 the why stays up in town', 'src/shell/windows/storage.js', "  if (!away && (sc.msg === STORE_AWAY || sc.msg === STORE_TRAINING)) sc.msg = '';   // back in town, it no longer holds\n", ''],
+  ['AW-65 the why stays up in town', 'src/shell/windows/storage.js', "  if (!away && sc.msg === STORE_AWAY) sc.msg = '';   // back in town, it no longer holds\n", ''],
   ['AW-113 Move all moves one', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", "{ id, dir: action, qty: ev.shiftKey ? 'all' : 1 }"],
   ['a press in Storage moves the whole stack', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", "{ id, dir: action, qty: 'all' }"],
   ['AW-18r the Inventory never hears Deposit', 'src/shell/windows/inventory/actions.js', "'unequip', ...PIECE_ACTS,", "'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'break-piece',"],

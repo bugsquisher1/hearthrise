@@ -28,7 +28,6 @@ import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
@@ -59,6 +58,7 @@ export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
 import { settleAtStore } from './store-side.js';
 import { roomOver } from '../../iron-place.js';
+import { outHunting } from '../../training-words.js';
 
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
 export const COLS = 8;
@@ -127,11 +127,9 @@ function patchCells(root, st, ctx, rare) {
   text(none, !empty ? '' : st.sc.query ? t('satchel.no_matches') : st.group === 'all' ? t('satchel.bag_empty') : t('bag.iv_no_kind', { kind: label }));
 }
 
-const hunting = (st) => { const h = huntOf(st.cs); return !!h && !h.ended; };
-
 /* The hunt's page is left when its hunt starts or ends under it: what it lists is another thing then */
 function leavePage(st) {
-  const { sc } = st, out = hunting(st);
+  const { sc } = st, out = outHunting(st.cs);
   if (sc.tab === 'hunt' && sc.pageOut !== undefined && sc.pageOut !== out) sc.tab = 'bag';
   sc.pageOut = sc.tab === 'hunt' ? out : undefined;
 }
@@ -146,7 +144,7 @@ function patchTabs(root, st, ctx, rare) {
   }
   /* what a hunt is bringing in is a hunt's page; in town the same rows are the loot rules, behind More (Tyler 2026-12-22: "clicking 'this hunt' in
      town is confusing") */
-  const out = hunting(st);
+  const out = outHunting(st.cs);
   prop(root.querySelector('.hw-tab[data-tab="hunt"]'), 'hidden', !out);
   patchRing(root, st, ctx.doc, ctx.glyphs);
   /* a page over the bag says which it is and leads back */
@@ -170,7 +168,7 @@ function patchFoot(root, st, ctx, overWords, rares) {
   const q = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== q) prop(q, 'value', st.sc.query);
   attr(root.querySelector('[data-hs-act="sort-value"]'), 'aria-pressed', String(st.prefs.sort === 'value'));
-  patchMore(root, st, hunting(st));
+  patchMore(root, st, outHunting(st.cs));
 }
 
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */

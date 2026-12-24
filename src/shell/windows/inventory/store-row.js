@@ -14,12 +14,12 @@ import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { bagExpandOf, bankOf, depotOf, goldOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
 import { matchingIds, materialsToStore } from '../../storage-model.js';
 import { depositChest } from '../../open-chest.js';
 import { runIntent } from '../../intent-words.js';
 import { stateOf } from './state.js';
+import { outHunting } from '../../training-words.js';
 
 export const storeRowHtml = () => '<div class="iv-store" hidden></div>';
 
@@ -43,8 +43,8 @@ function askHtml(b) {
 
 /** Shown while the hero is in town; more of it while the Storage window is open. */
 export function patchStoreRow(root, st, ctx) {
-  const row = root.querySelector('.iv-store'), h = huntOf(st.cs), sc = st.sc, busy = !!sc.pending;
-  const on = st.loaded && !(h && !h.ended), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage'), b = beside ? bagStep(st.cs) : null;
+  const row = root.querySelector('.iv-store'), sc = st.sc, busy = !!sc.pending;
+  const on = st.loaded && !outHunting(st.cs), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage'), b = beside ? bagStep(st.cs) : null;
   if (sc.bagAsk && !(b && b.offer === sc.bagAsk.offer && b.gold === sc.bagAsk.gold)) sc.bagAsk = null;
   prop(row, 'hidden', !on);
   markup(row, !on ? '' : sc.bagAsk && b ? askHtml(b) : press(t('chests.materials'), 'put-materials', busy || !materialsOf(st).length)

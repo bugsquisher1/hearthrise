@@ -888,6 +888,20 @@ function bodyOf(f, fn) {
 /* A later file that refuses to go in before another one, which restates no watched body itself: the retry lays that one first, whole, as a
    retry of the staged tail does (2341 calls the Tally's claim as 2340 left it, and an older file of the replay has just put its own back). */
 const NEEDS_FIRST = Object.freeze({ '2341-carry-on-tally-room.sql': '2340-tally-to-storage.sql' });
+/* 2730-training-in-town.sql splices lines into bodies older files of the replay restate or pin (hr_party_invite_core, hr_hunt_enter_for): its lines come out first,
+   inside the rolled-back transaction, as those files' retries met the bodies before it; 2730, laid last, puts them back. Answers hr_hunt_enter_for as 2730 met it (1687's), which no replayed
+   file writes after 1203's goes back for 1127. */
+const SPLICED = '2730-training-in-town.sql';
+async function unsplice(db, f) {
+  const rows = Array.from(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').matchAll(/\('(public\.[^']+)',\s+\$o\$([\s\S]*?)\$o\$,\s+\$n\$([\s\S]*?)\$n\$\)/g));
+  if (!rows.length) throw new Error('CO-APPLY HARNESS: ' + f + ' holds no spliced lines');
+  for (const [, sig, was, now] of rows) {
+    const [{ d }] = (await db.query('select pg_get_functiondef($1::regprocedure) as d', [sig])).rows;
+    if (d.split(now).length !== 2) throw new Error('CO-APPLY HARNESS: ' + sig + ' does not hold ' + f + "'s lines once");
+    await db.exec(d.replace(now, () => was));
+  }
+  return (await db.query("select pg_get_functiondef('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure) as d")).rows[0].d;
+}
 export async function applyReplay(owners = APPLY_OWNERS) {
   const chain = (await chainFiles()).map(([f]) => f);
   const at = owners.map((f) => chain.indexOf(f));
@@ -911,10 +925,10 @@ async function applyArm(db) {
        1203's own body goes back first, inside the rolled-back transaction, as 1127's retry met it before 1654 */
     /* ...and 1912-party-told-before-bold.sql's two presses, which take one argument more, go, as 1051's and 1107's retries met them before 1912 (hr_hunt_restart is
        1107's own); 1912, laid last, makes both again */
-    try { await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
+    try { const enter = await unsplice(db, SPLICED); await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
       await db.exec(bodyOf('1107-start-packs-the-bag.sql', 'hr_hunt_restart'));
       await db.exec("grant execute on function public.hr_hunt_restart(integer,uuid,uuid) to authenticated; update public.hr_client_rpc_baseline set identity_args = 'p_slot integer, p_session uuid, p_idem uuid' where proname = 'hr_hunt_restart'");
-      await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for')); for (const f of files) await db.exec(layOf(f)); }
+      await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for')); for (const f of files) { if (f === SPLICED) await db.exec(enter); await db.exec(layOf(f)); } }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];

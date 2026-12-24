@@ -23,6 +23,7 @@ import { itemName } from '../widgets/bits.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { trainingOf } from '../../data/training.js';
 import { runRulesOf } from '../../data/tower.js';
+import { outHunting } from '../training-words.js';
 
 /* A hunt the Start can send a hero back to by its plan: never a boss room, a training session or a run (the away card's own rule). */
 const regearable = (hunt) => !!hunt && !roomOfHunt(hunt) && !trainingOf(hunt) && !runRulesOf(hunt);
@@ -36,7 +37,7 @@ const press = (label, go, slots) => ({ label, go, slot: slots[0], slots });
 const slotsOf = (list) => list.map((u) => u.cs.slot);
 /* a piece put on in the hunt that has not landed yet: by its own instant, for a hero off screen is not told of the landing */
 const putting = (cs) => { const now = serverNowOf(cs) ?? Date.now(); return huntEquipOf(cs).some((p) => p.landsAtMs > now); };
-const outOf = (cs) => { const h = huntOf(cs); return h && !h.ended ? h : null; };
+const outOf = (cs) => (outHunting(cs) ? huntOf(cs) : null);
 
 /** THE HEROES OUT HUNTING WITH SOMETHING BETTER IN THE BAG, null for none: `count` of them, the slots of those who can put a piece on now (`now`), of those with
     one still on its way (`coming`), of those a Start would dress (`town`) and of those the hunt keeps a piece from (`held`), that said (`note`, at

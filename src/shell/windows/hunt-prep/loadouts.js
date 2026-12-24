@@ -18,7 +18,7 @@ import '../../../data/text/late/roads.js';
 import { GOLD_FLOOR } from '../../../data/hunt-sessions.js';
 import { ACTION_SET_LIMITS, HERO_DISTANCE, HUNT_STANCES } from '../../../data/rule-subjects.js';
 import { heroDye, heroSprite } from '../../../session/hero-look.js';
-import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
+import { settingsOf } from '../../../session/hunt-sections.js';
 import { openJobOf } from '../../../session/trade-sections.js';
 import { bagRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { levelOf, outfitOf } from '../../../session/character-sections.js';
@@ -49,6 +49,7 @@ import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup,
 import { awayOf, changesOf, differs, freeTip, gearHtml, gearOfLoadout, gearTip, onHands, patchBar, readBar, slotTip } from './loadout-bar.js';
 import { openChoice } from '../../company-chores.js';
 import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js';
+import { outHunting } from '../../training-words.js';
 
 const STANDS = ACTION_SET_LIMITS.presets;
 /* the boards' height at each step of room (fit below), art px; the figures stand on the step's front */
@@ -63,7 +64,7 @@ const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: (
 
 /* ── WHAT IS SO: the hero's loadouts, the picked one, and what the page is asking ── */
 function readOf(ctx, sc, repaint) {
-  const cs = ctx.character, set = settingsOf(cs), saved = presetsOf(cs), h = huntOf(cs), hunting = !!h && !h.ended, inUse = set ? set.preset : null;
+  const cs = ctx.character, set = settingsOf(cs), saved = presetsOf(cs), hunting = outHunting(cs), inUse = set ? set.preset : null;
   keepPick(sc, saved, inUse);
   const rowOf = (n) => (saved || []).find((p) => p.preset === n) || null;
   /* the one in use stands on the boards too when the server keeps no loadout for it, except in town with none saved: there the form asks for the first */

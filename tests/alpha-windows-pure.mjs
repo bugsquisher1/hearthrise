@@ -193,11 +193,10 @@ async function planRules(base) {
   const bagCs = (inventory, loot) => ({ read: (k) => ({ inventory, bag_rules: { locked: [], loot } })[k] });
   const ran = dispatchBlock(bagCs({ bones: 3 }, { rat_tail: 'sell', wolf_pelt: 'deposit' })), none = dispatchBlock(bagCs({ bones: 3 }, {})), ready = dispatchBlock(bagCs({ rat_tail: 3 }, { rat_tail: 'sell' }));
   if (!/^Nothing left to move/.test(ran) || !/^No loot rules set/.test(none) || ready !== '') fails.push('AW-32 the Dispatch loot why reads ' + JSON.stringify([ran, none, ready]));
-  /* AW-32 THE YARD IS THE REASON, NOT A HUNT (post-140 audit C7: at the Training Yard Equip upgrades said "Leave the hunt to put these on.", the chest's
-     Use "Not available while hunting", Dispatch loot "works in town"). A training session is a hunt session, so the server refuses each of these
-     during it (hr_hunt_lock's open session, equip.js hunt_open) and the control stays off; it says the training. In a hunt each town-only one keeps the hunt's words. */
+  /* AW-32 THE TRAINING YARD IS IN TOWN (Tyler 2026-12-24, 2730-training-in-town.sql): a hero that trains uses every town control. On a hunt each says the hunt's
+     words. Another job, climb or Catacombs run waits, and says the training (post-140 audit C7). */
   {
-    const { gearLockWhy, wearBlock, huntSwapWords } = await imp('src/shell/gear-gate.js');
+    const { wearBlock, huntSwapWords } = await imp('src/shell/gear-gate.js');
     /* a club hero's refusal names its own weapon (blind newcomer audit v0.3.10: "Only another hammer while hunting"); a sword's stays (CONTROL) */
     const clubWhy = huntSwapWords({ error: 'hunt_weapon_type', wears: 'hammer' }), swordWhy = huntSwapWords({ error: 'hunt_weapon_type', wears: 'sword' });
     if (clubWhy !== 'Only another club or hammer can be equipped during a hunt.' || swordWhy !== 'Only another sword can be equipped during a hunt.') fails.push('AW-32 the hunt\'s weapon rule reads ' + JSON.stringify([clubWhy, swordWhy]));
@@ -210,19 +209,18 @@ async function planRules(base) {
     /* keys on the other heroes are said (playtest loop 14: "Last key used" with 3 held), and never this hero's own other keys */
     const others = (own) => useBlock({ read: () => null }, { chest: { families: [{ family: 'tower', held: 3 }], keys: [{ heldAll: own }] } }, { heldAll: 0, family: 'tower' }, true);
     if (others(0) !== 'Key not owned. Keys on other heroes: 3.' || others(1) !== 'Last key used') fails.push('AW-PURE the other heroes\' keys read ' + others(0) + ' | ' + others(1));
-    const said = (cs) => [gearLockWhy(cs), gearLockWhy(cs, 'upgrades'), wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true })];
+    const said = (cs) => [wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true })];
     const yard = said(at('training_yard_melee')), hunt = said(at('wickstead'));
-    const busy = 'Not available while training';
-    if (JSON.stringify(yard) !== JSON.stringify(['Stop training to change gear', 'Stop training to equip', 'Stop training to change gear', busy, busy])
+    if (yard.join('') !== ''
       /* IN A HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql) gear is not off whole: each press says the hunt's own rule; a bare-handed hero
          takes up a weapon in town (its type would change) */
-      || JSON.stringify(hunt) !== JSON.stringify(['', '', 'Unarmed heroes can equip a weapon only in town.', 'Loot rules can be applied only in town',
+      || JSON.stringify(hunt) !== JSON.stringify(['Unarmed heroes can equip a weapon only in town.', 'Loot rules can be applied only in town',
         'Not available while hunting']))
       fails.push('AW-32 the town controls\' why at the yard and on a hunt read ' + JSON.stringify({ yard, hunt }));
-    /* Storage's note, its press's answer and the bag's Deposit (storage-model.js storeAwayWords): "Storage is in town" read as if the hero had left town */
-    const { storeAwayWords } = await imp('src/shell/storage-model.js');
-    const store = [storeAwayWords(at('training_yard_melee')), storeAwayWords(at('wickstead'))];
-    if (JSON.stringify(store) !== JSON.stringify(['Stop training to use Storage', 'Storage can only be used in town.'])) fails.push('AW-32 Storage\'s why at the yard and on a hunt reads ' + JSON.stringify(store));
+    /* Storage's note, its press's answer and the bag's Deposit (storage-model.js storeOffWhy) */
+    const { storeOffWhy } = await imp('src/shell/storage-model.js');
+    const store = [storeOffWhy(at('training_yard_melee')), storeOffWhy(at('wickstead'))];
+    if (JSON.stringify(store) !== JSON.stringify(['', 'Storage can only be used in town.'])) fails.push('AW-32 Storage\'s why at the yard and on a hunt reads ' + JSON.stringify(store));
   }
   /* AW-106 A HERO AT THE TRAINING YARD TRAINS, AND IS SAID NOWHERE TO HUNT (Tyler 2026-12-24, "separate hunting and training": the Heroes window
      counted one under Hunting, the Party window and today's friend and clan lists read "Hunting"). The same heroes in a hunt are the CONTROL. */
@@ -251,9 +249,9 @@ async function planRules(base) {
     if (seats !== '1|0|' || PP.stateWords({ training: true, hunting: false }) !== 'Training') fails.push('AW-106 the seats at the yard are ' + seats);
     const camps = [camp(crew), camp([heroAt(0, YARD)]), camp([heroAt(0, CELLAR)])].join('|');
     if (!/^[^,]*Havora,Training\|Training\|Hunting$/.test(camps)) fails.push('AW-106 the Party window reads ' + camps);
-    /* a press held shut by another hero's session names what that hero does */
-    const held = [YARD, CELLAR].map((g) => TW.busyWords(heroAt(1, g), 'Bo is hunting', 'bag.piece_suit_training', { name: 'Bo' })).join();
-    if (held !== 'Bo is training,Bo is hunting') fails.push('AW-106 a held press reads ' + held);
+    /* a press a session holds shut names what the hero does */
+    const held = [YARD, CELLAR].map((g) => TW.busyWords(heroAt(1, g), 'Bo is hunting')).join();
+    if (held !== 'Not available while training,Bo is hunting') fails.push('AW-106 a held press reads ' + held);
   }
   /* AW-104 THE DOLL'S WEAPON LIST, BY THE HERO'S OWN STYLE (post-140 audit C6: to an Iron Sword hero an Oak Wand read +2, above a worse sword, its
      magic numbers summed against the sword's melee ones): swords by their melee gain, then the other styles (a staff is magic too, with the wand) */
@@ -2148,13 +2146,12 @@ const MUTANTS = [
   ['plans: AW-27 store food too weak for the ground goes unsaid', 'src/shell/hunt-go.js', '    const weak = weakFoodLine(s, o && o.hunt, v.level, v.hpMax);\n    if (weak) out.push(weak);\n', ''],
   ['plans: AW-27 a store food just under the floor reads as enough', 'src/shell/weak-food.js', 'if (food === null || heal === null || heal >= want) return null;', 'if (food === null || heal === null || heal * 2 >= want) return null;'],
   ['plans: AW-27 a floor speaks under its band (139 audit B2)', 'src/shell/weak-food.js', 'return !Number.isInteger(level) || !Array.isArray(band) || level >= band[0];', 'return true;'],
-  /* post-140 audit C5: Hunt prep's checklist says the weak food the ground's page says; C7: at the yard every town control says the training */
+  /* post-140 audit C5: Hunt prep's checklist says the weak food the ground's page says; a hero at the yard is in town */
   ['plans: AW-27 Hunt prep\'s checklist reads ready over a weak store food (post-140 C5)', 'src/shell/readiness.js', "    if (weak) { checks.push({ id: weak.id, ok: false, text: weak.text }); short.push(t('prep.ready_short_food_weak')); }\n", ''],
   ['plans: AW-27 Hunt prep judges the bar with no Level (post-140 C5)', 'src/shell/readiness.js', 'const weak = weakFoodLine(s, ground || null, v.level, v.hpMax);', 'const weak = weakFoodLine(s, ground || null, null, v.hpMax);'],
-  ['plans: AW-32 the yard reads as a hunt (post-140 C7)', 'src/shell/training-words.js', '  return h && !h.ended && trainedBy(h.huntId) ? t(key, o) : huntWords;', '  return huntWords;'],
-  ['plans: AW-32 the yard reads as a hunt to the gear (post-140 C7)', 'src/shell/gear-gate.js', "  return which === 'upgrades' ? busyWords(cs, GEAR_HUNT_WORDS.upgrades, 'training.busy_upgrades') : busyWords(cs, GEAR_HUNT_WORDS.one, 'training.busy_gear');", "  return which === 'upgrades' ? GEAR_HUNT_WORDS.upgrades : GEAR_HUNT_WORDS.one;"],
-  ['plans: AW-32 Dispatch loot at the yard says in town (post-140 C7)', 'src/shell/loot-dispatch.js', "  if (h && !h.ended) return busyWords(cs, t('shell.dispatch_loot_works_in_town'));", "  if (h && !h.ended) return 'Loot rules can be applied only in town';"],
-  ['plans: AW-32 Storage at the yard says in town (post-140 C7)', 'src/shell/storage-model.js', "  return busyWords(cs, t('bag.storage_away'), 'training.busy_storage');", "  return t('bag.storage_away');"],
+  ['plans: AW-32 a hero at the yard is out of town', 'src/shell/training-words.js', '  return !!h && !h.ended && !trainedBy(h.huntId);', '  return !!h && !h.ended;'],
+  ['plans: AW-32 a hunt is in town', 'src/shell/training-words.js', '  return !!h && !h.ended && !trainedBy(h.huntId);', '  return false;'],
+  ['plans: AW-106 the yard reads as a hunt (post-140 C7)', 'src/shell/training-words.js', "(trainsNow(cs) ? t('training.busy') : huntWords)", 'huntWords'],
   ['plans: AW-106 training counts as hunting', 'src/session/party-sections.js', '  if (!trainingPhrase(huntId)) return', '  if (true) return'],
   ['plans: AW-106 a hero at the yard is ready to hunt', 'src/shell/command-model.js', "out = hunting || doing.kind === 'training'", 'out = hunting'],
   ['plans: AW-106 the hero list drops a hero that trains', 'src/session/roster-read.js', "['hunting', 'training', 'busy']", "['hunting', 'busy']"],
@@ -2164,7 +2161,6 @@ const MUTANTS = [
   ['plans: AW-106 an own seat at the yard reads in town', 'src/shell/training-words.js', '  return new Set(own.filter(trainsNow)', '  return new Set([].filter(trainsNow)'],
   ['plans: AW-106 the Party window says a trainee hunts', 'src/shell/windows/party-iron.js', '!!mine && trainsNow(mine)', 'false'],
   ['plans: AW-104 the doll\'s weapon list sums every style (post-140 C6)', 'src/shell/bag-model.js', "  if (slot !== 'weapon') return fits.slice().sort((a, b) => sum(b) - sum(a));", "  if (true) return fits.slice().sort((a, b) => sum(b) - sum(a));"],
-  ['plans: AW-32 the chest at the yard says hunting (post-140 C7)', 'src/shell/windows/tower-chest.js', "  if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));", "  if (h && !h.ended) return t('tower.off_hunting');"],
   ['plans: AW-27 the weak food line names no slot', 'src/shell/weak-food.js', "return t('prep.food_weak' + hp, Object.assign(vars, { where }));", "return t('prep.food_weak' + hp, Object.assign(vars, { where: '' }));"],
   ['plans: AW-27 a heal read from the client copy when the server sent none', 'src/shell/weak-food.js', 'return r && Number.isInteger(r.amount) ? r.amount : null;', "return r && Number.isInteger(r.amount) ? r.amount : ((CONSUMABLES[id] || {}).amount || null);"],
   ['plans: AW-27 every Level is told the first food', 'src/shell/weak-food.js', 'storeFoodAt(level) : null', 'storeFoodAt(1) : null'],

@@ -51,7 +51,6 @@ import { lazySheet } from '../lazy-sheet.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
-import { huntOf } from '../../session/hunt-sections.js';
 import { sharedView, setSharedView } from '../../session/shared-view.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
@@ -62,7 +61,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
 import { kindPickHtml, kindRowHtml, patchKinds, catShown, kindsHeld } from './kind-row.js';
 import { raresShown, rareHtml, patchRare, rareTip, moveRare } from './storage-rares.js';
-import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
+import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeOffWhy } from '../storage-model.js';
 import { runIntent, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 import { pocketHtml, patchCount, patchNeed } from './inventory/pockets.js';
@@ -129,14 +128,13 @@ export function renderStorage(ctx) {
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 
-/* The one sentence the bag's Deposit says too (storage-model.js storeAwayWords): on a hunt STORE_AWAY, at the yard STORE_TRAINING. */
+/* The one sentence the bag's Deposit says too (storage-model.js storeOffWhy). */
 const STORE_AWAY = t('bag.storage_away');
-const STORE_TRAINING = t('training.busy_storage');
 
 /* SAY WHY: a press on a stack with the hero out hunting moves nothing, and the note that says so has scrolled away by the time the bag is in reach. */
 function sayAway(cs, sc, repaint) {
-  const h = huntOf(cs);
-  if (h && !h.ended && !sc.pending) { sc.msg = storeAwayWords(cs); repaint(); }
+  const why = storeOffWhy(cs);
+  if (why && !sc.pending) { sc.msg = why; repaint(); }
 }
 
 /* Why Expand is off, in words, or '' when it can be pressed. Every number is the server's: the cap, the offer, the price and the purse. */
@@ -236,10 +234,9 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const bank = bankOf(cs), bag = bagOf(cs);
   /* what other players want of what it shows: one read an opening (market-demand.js) */
   if (bank && bag) askDemand(cs, 'storage', bank.concat(bag).map((r) => r.id), []);
-  const h = huntOf(cs);
-  const away = !!(h && !h.ended);
+  const away = storeOffWhy(cs);
   /* a press while another is out is queued, never dropped: the stacks stay pressable then (the window is is-pending) */
-  const off = away || !bank || !bag;
+  const off = !!away || !bank || !bag;
   const prefs = storePrefsOf(residueOf(cs)), all = prefs.press === 'all';
   /* "Recently added": mark the stacks in storage now; one residue put only when a mark changed. */
   const marks = bank ? markStored(residueOf(cs).storeSeen || null, bank, STORE_SEEN_MAX) : null;
@@ -252,8 +249,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
   prop(root.querySelector('[data-hs-act="press-moves"]'), 'value', prefs.press);
   patchKinds(root, o.cat, kindsHeld(both));
-  text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
-    : !bank ? t('bag.store_reading') : '');
+  text(root.querySelector('.hw-store-note'), away || (bank ? '' : t('bag.store_reading')));
   text(root.querySelector('.hw-store-help'), (keylessOn(ctx) ? t(all ? 'bag.store_help_touch_all' : 'bag.store_help_touch') : t(all ? 'bag.store_help_mouse_all' : 'bag.store_help_mouse')));
   const depot = depotOf(cs);
   const phone = !!(ctx.isPhone && ctx.isPhone());
@@ -297,7 +293,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   text(root.querySelector('.hw-store-mats-why'), away || !mats.left ? '' : t('bag.store_mats_left', { count: mats.left }));
   cls(root, 'is-pending', sc.pending);
   cls(root, 'is-off', off);
-  if (!away && (sc.msg === STORE_AWAY || sc.msg === STORE_TRAINING)) sc.msg = '';   // back in town, it no longer holds
+  if (!away && sc.msg === STORE_AWAY) sc.msg = '';   // back in town, it no longer holds
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   fitWells(root);
 };

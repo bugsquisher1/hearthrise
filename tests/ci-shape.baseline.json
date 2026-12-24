@@ -806,6 +806,8 @@
     "node tools/mutant-gate.mjs node tests/envelope-contract.mjs --mutate": "db-replay-8",
     "node tests/chest-odds.mjs": "db-replay-8",
     "node tools/mutant-gate.mjs node tests/chest-odds.mjs --mutate": "db-replay-8",
+    "node tests/training-in-town-db.mjs": "db-replay-8",
+    "node tools/mutant-gate.mjs node tests/training-in-town-db.mjs --mutate": "db-replay-8",
     "node tests/training-limits-db.mjs": "db-replay-8",
     "node tools/mutant-gate.mjs node tests/training-limits-db.mjs --mutate": "db-replay-8",
     "node tests/training-reserve-db.mjs": "db-replay-8",

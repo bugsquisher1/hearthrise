@@ -20,12 +20,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { isStartKit } from './bag-model.js';
 import { bagOf, rulesOf, shopOf } from '../session/item-sections.js';
-import { huntOf } from '../session/hunt-sections.js';
 import { whole, gold } from '../render/format.js';
 import { dispatchLoot } from '../session/loot-intents.js';
 import { runIntent, refusalWords, storeWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
-import { busyWords } from './training-words.js';
+import { outHunting } from './training-words.js';
 import { cacheGroundOf } from '../data/ground-caches.js';
 import { plannedCaches } from '../session/cache-plans.js';
 import { lateImport } from '../utils/late-import.js';
@@ -73,8 +72,7 @@ export function planBlock(id, plan, bids, held = true) {
 
 /** Why Dispatch loot is off for this hero now, or '' (from the server's bag, rules and hunt; nothing planned = off). */
 export function dispatchBlock(cs) {
-  const h = huntOf(cs);
-  if (h && !h.ended) return busyWords(cs, t('shell.dispatch_loot_works_in_town'));
+  if (outHunting(cs)) return t('shell.dispatch_loot_works_in_town');
   const rules = rulesOf(cs), bag = bagOf(cs);
   if (!rules || !bag) return t('shell.loading_bag');
   const planned = bag.some((r) => MOVES.has(rules.loot[r.id]) && !rules.locked.has(r.id) && !(rules.loot[r.id] === 'sell' && isStartKit(r.id))) || plannedCaches(cs).length > 0;

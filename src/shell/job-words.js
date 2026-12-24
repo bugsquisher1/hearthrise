@@ -33,7 +33,7 @@ import { wherePlaces } from './item-lore.js';
 /* an imbuement's job says what it will do (work-jobs.js reads a job's words here) */
 export { imbueJobLine } from './imbue-words.js';
 import { dropHuntsOf } from './hunt-ground-facts.js';
-import { busyWords, trainsNow } from './training-words.js';
+import { busyWords, outHunting, trainsNow } from './training-words.js';
 
 const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
 
@@ -211,7 +211,7 @@ export function shortOf(r, held) {
  */
 export function holderOf(peers, cs, short) {
   if (!short || !Array.isArray(peers)) return null;
-  const has = peers.filter((o) => o && o !== cs && !(huntOf(o) && !huntOf(o).ended)).map((o) => {
+  const has = peers.filter((o) => o && o !== cs && !outHunting(o)).map((o) => {
     const r = (bagOf(o) || []).find((x) => x.id === short.item);
     return { slot: o.slot, name: nameOf(o) || '', qty: r ? r.qty : 0, item: short.item };
   }).filter((h) => h.name && h.qty >= short.lack);

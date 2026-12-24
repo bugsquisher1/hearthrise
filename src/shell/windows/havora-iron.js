@@ -9,7 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/estate.js';
 import { goldOf } from '../../session/item-sections.js';
-import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { towerOf } from '../../session/tower-sections.js';
 import { fireOf } from '../../session/live-event-sections.js';
 import { SHOW_FLAMES, SINK_RULES } from '../../data/gold-sinks.js';
@@ -32,6 +32,7 @@ import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, a
 import { drawFor } from './town-iron/brush.js';
 import { drawHearth, drawHall, pennant, pennantPole, bowl, flamePip, crest, corner, tankardSign } from './town-iron/havora-scene.js';
 import { drawTavern, signsAt } from './town-iron/tavern-scene.js';
+import { outHunting } from '../training-words.js';
 
 const TABS = Object.freeze(['hearth', 'round', 'works']);
 const { powder: POWDERS, round: ROUNDS } = SINK_RULES;
@@ -75,7 +76,6 @@ function patchTicks(root, now) {
 }
 const dot = (flame) => '<i class="ti-dot" data-flame="' + esc(flame) + '"></i>';
 const none = (list) => (list.length ? '' : IK.row(t('estate.none'), ''));
-const isOut = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
 const fact = (id, value, o) => IK.row(t(id), value, o);
 const desc = (words) => '<p class="ti-note">' + esc(words) + '</p>';
 const head = (name) => '<h3 class="ti-nm">' + esc(name) + '</h3>';
@@ -83,7 +83,7 @@ const head = (name) => '<h3 class="ti-nm">' + esc(name) + '</h3>';
 /* ── THE FOOT EVERY SHOW IS BOUGHT FROM: the purse, what it leaves, and the press; while its question stands (index.js paysFirst), the question
    with Cancel and the press by name, never "Sure?" on the same button (town review 2026-12-23: a double press spent 5,000 gp) ── */
 function buyFoot(cs, sc, what, price, { words, ask, yes }) {
-  const purse = goldOf(cs), out = isOut(cs), short = price !== null && purse !== null && price > purse;
+  const purse = goldOf(cs), out = outHunting(cs), short = price !== null && purse !== null && price > purse;
   const row = price === null ? '' : out ? fact('estate.status', t('estate.in_town'), { tone: 'loss' }) : afterHtml(purse, price);
   const off = !sc.sinks || sc.pending || price === null || out || short;
   if (!off && askStands(sc, what + price)) return { ask: true, foot: askHtml({ q: t(ask, { flame: words.flame, price: gold(price) }), act: what, no: 'pay-no', yes: t(yes), rows: purse === null ? [] : [[t('estate.gold_after'), gold(purse - price)]] }, sc.pending) };

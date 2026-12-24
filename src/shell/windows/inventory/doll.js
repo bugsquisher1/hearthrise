@@ -28,10 +28,9 @@ import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { compare, sortFits } from '../../bag-model.js';
 import { needOf } from '../../item-lore.js';
-import { gearLocked, huntGear, huntWearWhy, wearBlock } from '../../gear-gate.js';
+import { huntGear, huntWearWhy, wearBlock } from '../../gear-gate.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
-import { busyWords, trainsNow } from '../../training-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -240,15 +239,12 @@ export function patchSlotLine(root, st, ctx) {
      plain item that always carries a Trait (a Tower weapon) names it the same way */
   const wornIs = wornPiece || worn;
   text(wr.querySelector('.hw-worn-name'), wornIs ? nameWithTraits(wornIs) : '');
-  /* The Training Yard turns every gear press here off (gear-gate.js: the server refuses it), and the line says why (training-words.js
-     busyWords, post-140 audit C7). IN A HUNT (Tyler 2026-12-06) each press stands by the hunt's rules (gear-gate.js huntWearWhy: armor
+  /* IN A HUNT (Tyler 2026-12-06) each press stands by the hunt's rules (gear-gate.js huntWearWhy: armor
      freely, the weapon only for one of its type, nothing off alone): an off one says its rule, a Rare's too (Tyler 2026-12-21). Else the line
      holds its last press's answer. */
-  const busyAll = gearLocked(st.cs);
   const hunt = huntGear(st.cs);
-  const locked = busyAll && !hunt;
-  const lockWhy = busyAll ? busyWords(st.cs, REFUSAL_WORDS.hunt_open, 'training.busy_gear') : '';
-  const offWhy = locked ? lockWhy : hunt && worn ? huntWearWhy(st.cs, sc.slot, null) : '';
+  const lockWhy = hunt ? REFUSAL_WORDS.hunt_open : '';
+  const offWhy = hunt && worn ? huntWearWhy(st.cs, sc.slot, null) : '';
   prop(wr.querySelector('button'), 'disabled', sc.pending || !worn || !!offWhy);
   attr(wr.querySelector('button'), 'data-off-why', offWhy || null);
   /* the Rare worn here: its Reroll, the panel under the line (reroll.js); in a hunt the panel says why it waits */
@@ -278,15 +274,15 @@ export function patchSlotLine(root, st, ctx) {
       const rule = hunt ? huntWearWhy(st.cs, sc.slot, f.id) : '';
       text(li.querySelector('.hw-fit-need'), short ? need.text : rule);
       text(li.querySelector('button'), equipWord(sc, sc.slot, f.id));
-      const off = fitOffWhy({ copy: f.id === worn, need: short ? need.text : '', lockWhy: locked ? lockWhy : '', rule });
-      prop(li.querySelector('button'), 'disabled', sc.pending || locked || !!off);
+      const off = fitOffWhy({ copy: f.id === worn, need: short ? need.text : '', rule });
+      prop(li.querySelector('button'), 'disabled', sc.pending || !!off);
       attr(li.querySelector('button'), 'data-off-why', off || null);
     },
   });
   /* a Trait piece goes on in a hunt by the hunt's rules, as the bag's do; Break down, Carry over and Reroll wait for town (`away`) */
-  const pieces = patchPieceFits(line, st, ctx, { locked, lockWhy: locked ? lockWhy : '', hunt, away: busyAll ? lockWhy : null, skills, level: lv ? lv.level : null, eq });
-  patchCarry(root, st, ctx, { locked: busyAll, lockWhy, pieces, needOf: (id) => needOf(id, skills, lv ? lv.level : null) });
-  patchReroll(line, st, ctx, { locked: busyAll, lockWhy });
+  const pieces = patchPieceFits(line, st, ctx, { hunt, away: hunt ? lockWhy : null, skills, level: lv ? lv.level : null, eq });
+  patchCarry(root, st, ctx, { locked: hunt, lockWhy, pieces, needOf: (id) => needOf(id, skills, lv ? lv.level : null) });
+  patchReroll(line, st, ctx, { locked: hunt, lockWhy });
   for (const p of line.querySelectorAll('.hw-nofit, .hw-nofit-go')) cls(p, 'is-on', !fits.length && !pieces.length);
   patchImbueLine(line, st, ctx);
 }
@@ -388,7 +384,7 @@ function freeActsHtml(p) {
     + giveHtml() + '</span></li>';
 }
 
-/** A piece fit row's two lines: `need`, an unmet need (the Level it asks, the hunt's rule or the yard's hold), the red why-line; `from`, where it was
+/** A piece fit row's two lines: `need`, an unmet need (the Level it asks, the hunt's rule), the red why-line; `from`, where it was
     found, plain, only while nothing stops it (blind newcomer audit v0.3.10: "Item Level 20" read red as a requirement). Pure. */
 export function pieceFitLines(p, need, o) {
   const short = !!need && need.short;
@@ -399,10 +395,10 @@ export function pieceFitLines(p, need, o) {
 /** WHO A FREE RARE SUITS, ON ITS ROW (../../piece-suits.js; blind playthrough 2026-12-13: a healer's Rare was sold off the archer's screen): `line`
     "Suits Wenna" before where it was found; `press` "Equip on Wenna", only when that is another hero, off while her hunt's rules refuse it;
     `ask` the Sell press's second words, her name first. `suit`: pieceGoesOn's answer or null; `away`: that hero's hunt refuses it. Pure. */
-export function pieceSuitWords(suit, sellGold, away, trains = false) {
+export function pieceSuitWords(suit, sellGold, away) {
   if (!suit || !suit.name) return { line: '', press: '', off: null, ask: t('bag.piece_sell_ask', { gold: sellGold }) };
   return { line: t('bag.piece_suits', { name: suit.name }), press: suit.mine ? '' : t('bag.piece_wear_on', { name: suit.name }),
-    off: !suit.mine && away ? t(trains ? 'bag.piece_suit_training' : 'bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
+    off: !suit.mine && away ? t('bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
 }
 
 /** The hero a free Rare's row names and its "Equip on" press dresses, or null: under the new screens the one Item Details calls Recommended, so the two never
@@ -428,15 +424,15 @@ function patchPieceFits(line, st, ctx, o) {
       if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;
-      /* the Level it asks, the hunt's rule for it or the yard's hold, in the need's red; else where it was found, plain (pieceFitLines) */
-      const rule = o.hunt ? huntWearWhy(st.cs, sc.slot, p.base, p.id) : '', off = o.locked || !!rule, offWhy = rule || o.lockWhy;
-      const fit = pieceFitLines(p, need, { locked: off, lockWhy: offWhy });
+      /* the Level it asks, or the hunt's rule for it, in the need's red; else where it was found, plain (pieceFitLines) */
+      const rule = o.hunt ? huntWearWhy(st.cs, sc.slot, p.base, p.id) : '', off = !!rule;
+      const fit = pieceFitLines(p, need, { locked: off, lockWhy: rule });
       text(li.querySelector('.hw-fit-need'), fit.need);
       /* who of the account it suits: said first on the found line, with the press that puts it on them (pieceSuitWords) */
       const suit = suitOf(st, p);
       /* in a hunt it goes on her by the hunt's rules: off only when they refuse it, the hover saying which */
       const onWhy = suit && !suit.mine && huntGear(suit.cs) ? wearBlock(suit.cs, p.base, suit.slot || pieceSlotOf(p), p.id) : '';
-      const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy, !!suit && trainsNow(suit.cs));
+      const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy);
       text(li.querySelector('.hw-fit-from'), [p.stored ? t('bag.store_in_storage') : '', sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
       prop(onB, 'hidden', !sw.press);
@@ -446,7 +442,7 @@ function patchPieceFits(line, st, ctx, o) {
       attr(onB, 'data-off-why', sw.off && onWhy);
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || off || short);
-      attr(wearB, 'data-off-why', short ? need.text : off ? offWhy : null);
+      attr(wearB, 'data-off-why', short ? need.text : rule || null);
       /* Deposit is in town, as a stack's is (1627-rare-storage-town.sql) */
       const storeB = li.querySelector('[data-hs-act="store-piece"]'), storeWhy = storeOffWhy(st.cs);
       text(storeB, t(p.stored ? 'controls.withdraw' : 'controls.deposit') + (storeWhy ? ' · ' + storeWhy : ''));   // in a hunt the button says why, as Break down does
@@ -470,7 +466,7 @@ function patchPieceFits(line, st, ctx, o) {
       if (breakB) {
         const bw = breakWords(p, sc.breakPiece === p.id, o.away, suit && suit.name);
         prop(breakB, 'hidden', !bw);
-        text(breakB, bw ? bw.text + (bw.off && !o.locked ? ' · ' + bw.off : '') : '');   // in a hunt the button says why; the yard's need line does
+        text(breakB, bw ? bw.text + (bw.off ? ' · ' + bw.off : '') : '');   // in a hunt the button says why
         cls(breakB, 'is-primary', !!bw && !bw.off && sc.breakPiece === p.id);
         prop(breakB, 'disabled', sc.pending || !bw || !!bw.off);
         attr(breakB, 'data-off-why', bw ? bw.off : null);

@@ -38,7 +38,6 @@ export const HEROES = {
   rename_quote: 'Renomear no Nível {level}: {price}',
   rename_quote_free: 'A primeira troca de nome é grátis. As próximas custam {price} no Nível {level}.',
   rename_hunting: '{name} está caçando. Renomeie depois da caçada.',
-  rename_training: '{name} está treinando. Renomeie depois do treino.',
   rename_today: '{name} já trocou de nome hoje. Só dá para renomear 1 vez por dia.',
   rename_cant: 'Não dá para renomear {name} agora.',
   rename_price: 'Renomear — {price}',

@@ -10,7 +10,8 @@ import '../../data/text/late/ironhud.js';
 import { rows, text, attr, prop, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { presetsOf } from '../../session/item-sections.js';
-import { huntOf, settingsOf } from '../../session/hunt-sections.js';
+import { settingsOf } from '../../session/hunt-sections.js';
+import { outHunting } from '../training-words.js';
 import { loadoutName } from './iron-slots.js';
 import { midHuntUse, useSetup } from '../windows/hunt-prep/setups.js';
 
@@ -18,7 +19,7 @@ const ASKED = new WeakMap();   // a character session -> { pending, msg } of its
 
 /** The menu's lines: [{ preset, name, on, off, why }], none with fewer than two saved. Pure over the sections. */
 export function loadoutLines(cs) {
-  const saved = presetsOf(cs) || [], set = settingsOf(cs), h = huntOf(cs), hunting = !!h && !h.ended;
+  const saved = presetsOf(cs) || [], set = settingsOf(cs), hunting = outHunting(cs);
   if (!set || saved.length < 2) return [];
   return saved.map((p) => {
     const on = p.preset === set.preset, may = hunting && !on ? midHuntUse(p, set.preset, set) : null;

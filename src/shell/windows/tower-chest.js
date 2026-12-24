@@ -27,7 +27,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import { keyRow, stokeRow, familyRow } from '../../session/tower-sections.js';
 import { openChest, saveStokes } from '../../session/tower-intents.js';
-import { huntOf } from '../../session/hunt-sections.js';
 import { CHESTS, CINDERS, TOWER_KEY_FAMILY, CHEST_KEYS } from '../../data/chests.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../../data/signatures.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
@@ -37,7 +36,7 @@ import { whole, timeLeft } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
-import { busyWords } from '../training-words.js';
+import { outHunting } from '../training-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { itemName, itemIconHtml, revealInWindow } from '../widgets/bits.js';
@@ -117,8 +116,7 @@ export function useBlock(cs, tw, k, opened = false) {
   const others = c && !(c.keys || []).some((x) => x.heldAll > 0) && Array.isArray(c.families) ? c.families.reduce((n, f) => n + (f.held || 0), 0) : 0;
   if (c && (!k || k.heldAll < 1) && others > 0) return t('tower.off_others', { count: whole(others) });
   if (!c || !k || k.heldAll < 1) return t(opened ? 'tower.off_last_key' : 'tower.off_no_key');
-  const h = huntOf(cs);
-  if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));
+  if (outHunting(cs)) return t('tower.off_hunting');
   if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');
   const f = familyRow(tw, k);
   if (f && f.openedWeek >= f.maxWeek) return t('tower.off_week', { max: f.maxWeek });

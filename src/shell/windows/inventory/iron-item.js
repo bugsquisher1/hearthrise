@@ -26,7 +26,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { temperStepsOf, imbuesOf, nameOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
+import { barAbilities } from '../../../session/hunt-sections.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
 import { traitName, traitUse } from '../../../render/source-names.js';
@@ -39,6 +39,7 @@ import { placeItem, seatItem, tellHud } from './item-place.js';
 import { bothWays, statTip } from '../../stat-names.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
+import { outHunting } from '../../training-words.js';
 
 /** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
 export const gemOf = (id) => { const s = standingOf(id); return s ? ' ' + pieceGem({ rarity: s }) : ''; };
@@ -201,8 +202,8 @@ export function patchItem(root, st, ctx) {
   if (!sub || (sc.ask && sc.ask.key !== sub.key)) sc.ask = null;
   if (!sub) { placeItem(root, pane, ctx, false); versus(root, null); tellHud(pane, ctx); return; }
   const gear = isWorn(sub.id), rows = gear ? heroRows(st, sub) : [], mine = rows.find((r) => r.hero.slot === st.cs.slot) || null;
-  const lv = levelOf(st.cs), h = huntOf(st.cs), at = placeItem(root, pane, ctx, true);
-  const s = Object.assign({}, st, { level: lv ? lv.level : null, away: !!(h && !h.ended) });
+  const lv = levelOf(st.cs), at = placeItem(root, pane, ctx, true);
+  const s = Object.assign({}, st, { level: lv ? lv.level : null, away: outHunting(st.cs) });
   sub.itemLevel = gear && ITEMS[sub.id].slot !== 'ammo' ? itemLevel(sub, s) : null;
   sub.unmet = mine && mine.need;
   sub.levels = mine ? mine.levels : 0;

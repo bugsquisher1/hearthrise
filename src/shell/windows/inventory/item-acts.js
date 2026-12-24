@@ -12,7 +12,6 @@ import { ITEMS } from '../../../data/items.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { nameOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { sellPiece, breakPiece, givePiece } from '../../../session/piece-intents.js';
 import { lateImport } from '../../../utils/late-import.js';
 import { breakParts } from '../../../core/break-down.js';
@@ -39,6 +38,7 @@ import { friendSeats } from './item-presses.js';
 import { tw } from './iron-words.js';
 import { actAtStore } from './store-side.js';
 import { toFoot } from './item-place.js';
+import { outHunting } from '../../training-words.js';
 
 /** A plain stack whose sale comes to this or more is asked about first. */
 export const ASK_FROM = 5000;
@@ -188,8 +188,8 @@ function putOnHero(st, sub, cs, repaint, sure = false, at = null) {
 
 /* a cell of identical Rares goes whole, as a stack does */
 function depositRare(st, sub, send) {
-  const p = sub.piece, h = huntOf(st.cs), chest = depositChest();
-  if (!p || (h && !h.ended)) return;
+  const p = sub.piece, chest = depositChest();
+  if (!p || outHunting(st.cs)) return;
   afterIt(st, sub);
   send(() => putAway(st, [], sub.same, chest), t('bag.store_putting'), null, null);
 }

@@ -249,7 +249,7 @@ export const MUTANTS = {
   show_every_frame: { arm: 'TS-SHOW', why: 'a shell moves on every frame, so a show repaints the town at the screen\'s rate', js: ['src/world/town-shows.js', [['const t = Math.floor((now - round.startedAt) / beatMs) * beatMs;', 'const t = now - round.startedAt;']]] },
   hearth_claims_the_square: { arm: 'TS-WINDOW', why: 'the Hearth tab promises a color the square never shows', js: ['src/data/text/town-windows.js', [["'Effect: Colored Flames on the Great Hearth\\n", "'Effect: Colored Flames on Hearth Square\\n"]]] },
   powder_over_purse_on: { arm: 'TS-WINDOW', why: 'a powder the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/index.js', [["prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);", "prop(buyPowder, 'disabled', sc.pending || pPrice === null);"]]] },
-  show_on_while_hunting: { arm: 'TS-WINDOW', why: 'a hero out can press Throw and Stand a round and is refused after it (QA pass 11 B)', js: ['src/shell/windows/havora/index.js', [["  if (h && !h.ended) return busyWords(cs, refusalWords('hunting', verb));\n", '']]] },
+  show_on_while_hunting: { arm: 'TS-WINDOW', why: 'a hero out can press Throw and Stand a round and is refused after it (QA pass 11 B)', js: ['src/shell/windows/havora/index.js', [["  if (outHunting(cs)) return refusalWords('hunting', verb);\n", '']]] },
   visit_job_write_moves: { arm: 'TS-VISIT', why: 'a gather tick\'s pointer write takes the woodcutter off the fire mid-walk',
     db: ['public.hr_town_moves_settle(text,integer,uuid,integer)', "and b.why = 'visit' and b.visit_until > now()) then", 'and false) then'] },
   visit_never_ends: { arm: 'TS-VISIT', why: 'a woodcutter stays at the fire for good once he threw a powder',
@@ -1000,13 +1000,13 @@ const ARMS = {
     if (flush.powder.off || flush.round.off || flush.powder.line || flush.round.line || flush.powder.why !== null) out.push('with 29,000 gp the buys read ' + JSON.stringify(flush));
     if (unsaid.powder.off || unsaid.round.off) out.push('with no purse stated a buy is off: ' + JSON.stringify(unsaid));
     /* A HERO OUT BUYS NO SHOW (QA pass 11 B: Throw and Stand a round stayed on while hunting, then refused): off before the press with the server's own
-       refusal words (hr_town_show `hunting`), at the yard the training row's; home again, on */
+       refusal words (hr_town_show `hunting`); at the yard, which is in town (2730), and home again, on */
     const openHunt = (hunt_id, ended) => ({ session_id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt_id, ended, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt: hunt_id, phase: ended ? 'ended' : 'hunt' } });
     const out9 = await buysOf(X, view, 29000, openHunt('mill_cellar', false)), yard = await buysOf(X, view, 29000, openHunt('training_yard_melee', false)), home = await buysOf(X, view, 29000, openHunt('mill_cellar', true));
     if (!out9.powder.off || out9.powder.why !== 'Great Hearth is in town' || out9.powder.line !== 'Great Hearth is in town') out.push('with the hero hunting the powder reads ' + JSON.stringify(out9.powder));
     if (!out9.round.off || out9.round.why !== 'Tavern is in town' || out9.round.line !== 'Tavern is in town') out.push('with the hero hunting the round reads ' + JSON.stringify(out9.round));
     if (home.powder.off || home.round.off || home.powder.line || home.round.line) out.push('with the hunt over the buys read ' + JSON.stringify(home));
-    if (!yard.powder.off || !/raining/.test(yard.powder.why || '')) out.push('at the yard the powder reads ' + JSON.stringify(yard.powder));
+    if (yard.powder.off || yard.round.off || yard.powder.line || yard.round.line) out.push('at the yard, which is in town, the buys read ' + JSON.stringify(yard));
     /* THE TAVERN OPENS ITS ROUND TAB */
     const row = X.ST.SINK_TAPS.havora_tavern;
     const act = row ? X.SL.tapAction({ id: 'town', exits: [] }, { tile: [62, 20], hits: [{ id: 'havora_tavern', tx: 62, ty: 20, ref: null }] }, { opens: X.ST.SINK_TAPS, maps: {} }) : null;

@@ -28,7 +28,7 @@ import { t } from '../../render/player-text.js';
 import { attr, text } from '../../render/paint.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { gearLocked, wearBlock } from '../gear-gate.js';
+import { huntGear, wearBlock } from '../gear-gate.js';
 import { needOf, shortOf, wherePlaces } from '../item-lore.js';
 import { pickShot } from '../bar-assign.js';
 import { serverBar, storeOf } from '../bar-draft.js';
@@ -115,7 +115,7 @@ export const emptySocketTip = (of, dry = false, arm = null) => IK.tip({ name: la
  */
 export function patchEquip(pane, ctx, n, msg) {
   const cs = ctx.character, p = n.plan, worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, qty = (id) => ((n.bag || []).find((r) => r.id === id) || { qty: 0 }).qty;
-  const hunting = gearLocked(cs), shoots = shootsItem(n.role, { slot: 'ammo', reqSkill: 'ranged' }), onBar = new Set(p.rules.map((r) => r.sl.action.id));
+  const hunting = huntGear(cs), shoots = shootsItem(n.role, { slot: 'ammo', reqSkill: 'ranged' }), onBar = new Set(p.rules.map((r) => r.sl.action.id));
   /* `go`: { x, say } of a row that is one press, picture to count (owner 2026-12-24: press the thing itself, its picture too), lit whole under the pointer */
   const row = (id, from, under, stock, end, go = null) => { const key = ' data-x="' + (go && go.x) + '" data-n="' + from + ':' + esc(id) + '" data-id="' + esc(go && go.id) + '" data-from="' + from + '"';
     return '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '" data-from="' + from + '">'
@@ -158,7 +158,7 @@ async function useOnBar(cs, id, add) {
  */
 /* (iron-bar.js actSupplies says a refusal on the window's own line) */
 export async function wearAmmo(cs, id, from = 'bag') {
-  const shot = shootsItem('ranger', ITEMS[id]), out = gearLocked(cs);
+  const shot = shootsItem('ranger', ITEMS[id]), out = huntGear(cs);
   if (out && (!shot || from === 'storage')) return { ok: false, words: t('details.why_town') };
   if (out || from === 'shop') return useOnBar(cs, id, true);
   const why = wearBlock(cs, id, 'ammo');

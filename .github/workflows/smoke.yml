@@ -4637,6 +4637,13 @@ jobs:
         run: |
           node tests/chest-odds.mjs
           node tools/mutant-gate.mjs node tests/chest-odds.mjs --mutate
+      # tests/training-in-town-db.mjs
+      - name: Training in town - a training hero has every town verb, and its pay never moves
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/training-in-town-db.mjs
+          node tools/mutant-gate.mjs node tests/training-in-town-db.mjs --mutate
       # tests/training-limits-db.mjs
       - name: Training limits - hours, target level and Gold Reserve end a session at one instant on both doors
         if: ${{ !cancelled() }}

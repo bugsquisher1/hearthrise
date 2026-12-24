@@ -2,7 +2,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/all-heroes-world.mjs — ALL HEROES, THE FULL SCREEN INVENTORY, PLAYED (?ui=iron; claude/full-inventory).
 //
-//   node tests/all-heroes-world.mjs [--shots DIR] [--only part,part]     exit 0 green, 1 red, 2 harness
+//   node tests/all-heroes-world.mjs [--shots DIR] [--only part,part] [--training]     exit 0 green, 1 red, 2 harness
+//   --training: all four heroes train at the yard first, and every press still works (2730-training-in-town.sql: the yard is in town)
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a fresh account of four heroes, only this process's in-memory
 // database moves. Every step presses or drags in the window and reads what the server then holds.
@@ -66,6 +67,13 @@ try {
     values ($1, 0, $2, $3, 40, $4, $5::jsonb, null, 'wickstead', 600, 1, gen_random_uuid(), $6, $7, null)`, [uid, base, slot, rarity, JSON.stringify(trait.split(' ').map((id) => ({ id, rank: 1 }))), n, Date.now() - n * 1000]);
   await rare('steel_platebody', 'body', 'rare', 'first_rank', 1);
   await rare('steel_sword', 'weapon', 'very_rare', 'first_rank file_breaker', 2);
+  const trains = args.includes('--training');
+  if (trains) for (let s = 0; s < 4; s++) {
+    const claims = JSON.stringify({ sub: uid, role: 'authenticated' });
+    const [{ v }] = await sql(`with me as materialized (select set_config('request.jwt.claims', $1, false), set_config('request.jwt.claim.sub', $2, false))
+      select public.hr_training_start($3, 'melee', 'yard', (public.hr_training_quote($2::uuid, $3, 'melee', 'yard')->>'price')::bigint, gen_random_uuid()) as v from me`, [claims, uid, s]);
+    if (!v || v.ok !== true) throw new Error('the yard refused hero ' + s + ': ' + JSON.stringify(v).slice(0, 300));
+  }
   await page.goto(page.url().replace(/[?#].*$/, '') + '?ui=iron');
   await page.waitForSelector('.hs-launchers', { timeout: 60000 });
   await page.waitForTimeout(2500);
@@ -273,6 +281,7 @@ try {
     step('AH-12 a hunting hero says why its items stay', await out.count() >= 1 && /hunt ends/.test(await out.first().innerText()), await page.locator(W + '.ah-cols').innerText());
   });
 
+  if (trains) { const n = (await sql("select count(*)::int c from public.hunt_sessions where user_id = $1 and ended_at is null and hunt_id = 'training_yard_melee'", [uid]))[0].c; step('AH-14 all four still train', n === 4, n); }
   step('AH-13 no console errors', a.errors.length === 0, a.errors.join(' | '));
   step('AH-13 nothing left the machine', a.offsite.length === 0, a.offsite.join(' '));
 } catch (e) {

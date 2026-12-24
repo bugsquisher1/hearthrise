@@ -78,7 +78,6 @@ export const SHELL = {
   ready_to_hunt: 'Tudo Pronto para Caçar',
   actions_for: 'Ações para {title}',
   failed_try_again: 'Ação não concluída. Tente de novo.',
-  leave_the_hunt_to_equip: 'Saia da caçada para equipar',
   requires: 'Requer {name} {need}{have}',
   now: ', agora {have}',
   is_away: 'está ausente',

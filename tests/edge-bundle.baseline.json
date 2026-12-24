@@ -1568,6 +1568,11 @@
         "bytes": 4243761,
         "on": "2026-12-24",
         "why": "the Light Harness Vow lowers the maximum Health it costs (road-rows.js syncRoads, 152 bytes)"
+      },
+      {
+        "bytes": 4244635,
+        "on": "2026-12-24",
+        "why": "the review's small faults: a recovery off a blow heals through the hero's healing Talents, a party Trait beside the hero's own, a saved monster count that fits the weapon's own ability"
       }
     ]
   }

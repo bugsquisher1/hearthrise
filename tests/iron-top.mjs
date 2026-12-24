@@ -1023,6 +1023,14 @@ async function workTimeRule({ fails, open, shot }) {
     const b = await boxes(o.page, { plate: '.hi-town', dock: '.hi-dock', bar: '.hi-bar', online: '.hs-online', zoom: '.world-zoom', tasks: '.hi-tasks', chat: '.hi-feed' }), met = Object.keys(b).filter((k) => k !== 'plate' && over(b.plate, b[k]));
     if (!inside(b.plate, 1366) || b.plate.b > 768 || met.length) fails.push('IT-31 at 1366 in ' + lang + ' the plate meets ' + (met.join() || 'the edge') + ': ' + JSON.stringify(b));
     if (lang === 'en') {
+      /* A JOB COUNTS DOWN ON SCREEN (Tyler 2026-12-24: it stood still for a whole job): the hero stands `idle`, its job runs, and the minute falls with no answer from the server */
+      const began = (await o.page.evaluate(() => window.__viewed.serverNow())) - 170000, on = new Date(began).toISOString().slice(0, 10);
+      Object.assign(o.s.env.work_day, { today: on, day: on });
+      o.s.env.trade_jobs = { trades: {}, job: { id: 'j1', recipe: 'meal_b0', name: 'Cooked Shrimp', count: 9, started_at: new Date(began).toISOString(), ends_at: new Date(began + 5 * H).toISOString() } };
+      await pushEnvelope(o.page, o.s);
+      const reads = (min) => wait(o.page, ([q, m]) => new RegExp('^8.*h.*' + m + '.*m').test(document.querySelector(q + ' b').textContent), [ROW, min], 20000);
+      if (!(await reads(27)) || !(await reads(26))) fails.push('IT-31 Work Time does not count down while a job runs: ' + JSON.stringify(await o.page.evaluate((q) => document.querySelector(q + ' b').textContent, ROW)));
+      o.s.env.trade_jobs.job = null;
       delete o.s.env.work_day;
       await pushEnvelope(o.page, o.s);
       if (!(await wait(o.page, (q) => !document.querySelector(q).offsetHeight, ROW, 5000))) fails.push('IT-31 Work Time stands on a server without a work day');

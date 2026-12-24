@@ -694,6 +694,23 @@ const cases = {
     if (JSON.stringify(bled.map((e) => [e.t, e.stacks])) !== '[[10,1],[11,1],[12,1]]') return 'Gash bled ' + JSON.stringify(bled.map((e) => [e.t, e.stacks])) + ', want one stack on each of the three';
     return null;
   },
+  /* THE HAMMER'S TWO BLOWS LAND THEIR SHARE (Tyler 2026-12-24: a Hammer hero hit far under a mage beside it): Sunder Armor 90% and Sweeping Blow 76% of
+     the hero's own largest blow, typed here, so a drift back to 66% and 60% is red. The largest of many casts is that share, and none is over it. */
+  'hammer-blows-land': (M) => {
+    for (const [id, want] of [['crack_plate', 90], ['turning_cut', 76]]) {
+      let most = 0;
+      for (let seed = 1; seed <= 300; seed++) {
+        const x = oneHero(M, { role: 'melee_dps', acc: 1000, maxHit: 100, target: 10 }, { bar: [id] }, [{ x: 13, y: 3, hp: 5000, maxHp: 5000 }, { x: 11, y: 3, hp: 5000, maxHp: 5000 }]);
+        x.sc.rng = rngOf(M, seed);
+        M.abilities.castAbilities(x.inst, x.sc);
+        const hits = x.sc.events.filter((e) => e.type === 'dmg' && e.ability === id);
+        if (hits.length !== (id === 'crack_plate' ? 1 : 2)) return id + ' struck ' + hits.length + ' of two monsters beside the hammer';
+        for (const e of hits) most = Math.max(most, e.amount);
+      }
+      if (most !== want) return id + "'s largest hit is " + most + ' of a 100 blow, want ' + want;
+    }
+    return null;
+  },
   /* WAVE 3, BOTH PATHS (CLAUDE.md §4): a sword with Parry, a hammer with Stagger and two axes with Gash beside a healer in the Millrace
      Sewer at Level 12 (its Kobold Toshers and the Rat King wind up), on the real settle: 10-minute windows (the hunt with the browser
      closed) and 100-second windows (the viewed hunt's cut) play one hunt, and each move plays its part in it: Parry nulls a blow, Stagger
@@ -1170,7 +1187,7 @@ const cases = {
     /* (the words are the text home's, src/data/text/bar.js: the shipped target lines, a line's and a ring's own beside them) */
     const rows = [
       ['raking_shot', 'Hits every monster on a 4-tile line', ['Each monster in the line: 120% of basic attack damage'], 'Unlocks at Ranged 5'],
-      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster in range: 90% of basic attack damage'], 'Unlocks at Melee 5'],
+      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster in range: 114% of basic attack damage'], 'Unlocks at Melee 5'],
       /* THE SPELL RULE: a share of the hero's blow, said against its basic attack; the element by its own word, never its id */
       ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 80% of basic attack damage as Ice', 'Causes chill for 4s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
       ['spring_tide', 'Hero and nearby allies', ['Heals for 1902% of basic attack damage'], 'Unlocks at Magic 20'],
@@ -1371,6 +1388,8 @@ const mutants = [
   { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? near : near.filter((m) => !holds(m, row.status));', '      const fresh = near;']] },
   { name: 'Parried outlives its 2s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 4000,"]] },
   { name: 'Parried misses a 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
+  { name: 'Sunder Armor back at 66% of the blow', case: 'hammer-blows-land', edits: [['src/data/abilities.js', "target: 'enemy', hitPm: 900, base: [7, 13], status: 'armor_break'", "target: 'enemy', hitPm: 660, base: [7, 13], status: 'armor_break'"]] },
+  { name: 'Sweeping Blow back at 60% of the blow', case: 'hammer-blows-land', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 760", "target: 'ring', maxHits: 8, hitPm: 600"]] },
   { name: 'Gash bleeds nothing', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed',", "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4],"]] },
   { name: 'the real settle ends no wind-up', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true) interrupt(m, sc);\n', '']] },

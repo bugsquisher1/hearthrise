@@ -64,6 +64,8 @@
 //         a press shows that hero, and in town the list is gone (the hero strip is back). A full party of friends leaves each one line, every seat whole
 //   IT-35 a live event a day ahead stands over the players online and never puts the count away, in town and in a hunt, from 955 to 3440 px (owner 2026-12-24:
 //         "Lost player numbers?" under the Christmas Event's line)
+//   IT-36 the Ammo window offers better ammo than the hero wears, each in one press (Tyler 2026-12-24: "i want to switch what i want to use to something better, but
+//         there is no option here"): Storage's bolts come out and go on, the Shop's go on the bar in the old pick's place, and one nobody has opens its job or the Market
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-74 | The top bar and the see-through Analyzer under the new interface
@@ -1121,6 +1123,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-32')) await heroKeyRule(k);
     if (k.runs('IT-33')) { await elsewhereRule(k); await crowdRule(k); }
     if (k.runs('IT-35')) await onlineRule(k);
+    if (k.runs('IT-36')) await betterAmmoRule(k);
   });
 }
 
@@ -1191,6 +1194,76 @@ async function lastSlotRule({ fails, open, shot }) {
     await o.ctx.close();
   }
   if (new Set(seen).size !== 1) fails.push('IT-27 the slots stand at ' + seen.join(', '));
+}
+
+/* IT-36 BETTER AMMO IN ONE PRESS. The stub moves what the server would: Storage to the bag, the bag to the ammo slot, the bar as sent. */
+async function betterAmmoRule({ fails, open, shot }) {
+  const bolts = { type: 'attack_with_item', id: 'iron_bolts' }, rung = (id, price) => ({ id: 'plain_' + id, kind: 'ammo', partner: id, heals: 0, mana: 0, price });
+  const go = async (hunting, size = VIEW.viewport) => {
+    const o = await open({ viewport: size, shippedFonts: true, oneHero: true, before: iron, mutateEnv: (e) => {
+      if (!hunting) inTown(e);
+      e.skills.ranged = { xp: 9e5, level: 45, frac: 0 };
+      e.equipment = { ...e.equipment, weapon: 'oak_crossbow' };
+      Object.assign(e.inventory, { bronze_bolts: 51 });
+      e.bank = { ...e.bank, steel_bolts: 900 };
+      Object.assign(e.hunt_settings, { role: 'ranger', store: [rung('iron_bolts', 1), rung('steel_bolts', 1), rung('mithril_bolts', 2), rung('rune_bolts', 4)], slots: [{ action: bolts, conditions: [], join: 'and', enabled: true }] });
+    } }), p = o.page, env = o.s.env;
+    o.s.onCall = (name, b) => {
+      if (name === 'hr_bank_move') { env.bank[b.p_item] -= b.p_qty; env.inventory[b.p_item] = (env.inventory[b.p_item] || 0) + b.p_qty; }
+      if (name === 'hr_action_set_options') env.hunt_settings.slots = b.p_opts.slots;
+      if (b.verb === 'equip') env.equipment.ammo = b.equip.ammo;
+    };
+    if (!o.up || !(await wait(p, () => !!document.querySelector('.hi-row .hi-sup'), null, 9000))) { fails.push('IT-36 no action bar'); await o.ctx.close(); return null; }
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+    await p.click('.hi-sup[data-kind="ammo"]'); await p.waitForTimeout(300);
+    return o;
+  };
+  const rows = (p) => p.evaluate(() => [...document.querySelectorAll('.is-equip .is-eq > li')].map((li) => [li.dataset.id, li.dataset.from, li.querySelector('.hi-eq-end').innerText.replace(/\s+/g, ' ').trim()].join(' ')));
+  const cut = (p) => p.evaluate(() => { const w = document.querySelector('.is-equip').getBoundingClientRect(); return [...document.querySelectorAll('.is-equip :is(b, small, button)')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > w.right || r.left < w.left || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.textContent); });
+  const want = (what, got, exp) => { if (JSON.stringify(got) !== JSON.stringify(exp)) fails.push('IT-36 ' + what + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(exp)); };
+
+  const o = await go(false);
+  if (o) {
+    const p = o.page, ids = () => o.s.env.hunt_settings.slots.map((x) => x && x.action.id).filter((x) => x);
+    await shot(p, 'better-ammo-town');
+    want('in town the window offers', await rows(p), ['steel_bolts storage Equip', 'plain_mithril_bolts shop Use', 'bronze_bolts bag Equip', 'mithril_bolts none Made with Woodcrafting 31 Market', 'rune_bolts none Requires Ranged 66']);
+    want('words cut in town', await cut(p), []);
+    /* the row is the press, its picture too, and lights whole (owner 2026-12-24) */
+    const lit = () => p.evaluate(() => [...document.querySelectorAll('.is-equip .is-eq > li')].map((li) => getComputedStyle(li).backgroundColor !== 'rgba(0, 0, 0, 0)' ? li.dataset.id : '').filter((x) => x).join());
+    for (const part of ['.hi-r-ico', '.hi-gives', '.hi-stock', '.hi-eq-end']) { await p.hover('.is-equip .is-pick [data-from="storage"] ' + part); await p.waitForTimeout(250); want('the pointer on ' + part + ' lights', await lit(), 'steel_bolts'); }
+    await shot(p, 'better-ammo-lit');
+    await p.hover('.is-equip .is-get .hi-r-ico'); await p.waitForTimeout(250);
+    want('a row with no press lights', await lit(), '');
+    await p.click('.is-equip .is-pick [data-from="storage"] .hi-r-ico');
+    if (!(await wait(p, () => /steel_bolts/.test((document.querySelector('.is-equip .is-eq > li') || { dataset: {} }).dataset.id), null, 6000))) fails.push('IT-36 one press on Storage\'s bolts did not equip them: ' + (await rows(p)).join(' | '));
+    await wait(p, () => !document.querySelector('.is-equip button[disabled]'), null, 3000); await p.waitForTimeout(700);
+    want('the press sent', [sent(o.s, 'hr_bank_move').map((c) => [c.body.p_item, c.body.p_qty, c.body.p_dir].join()), o.s.env.equipment.ammo, ids()], [['steel_bolts,500,withdraw'], 'steel_bolts', ['steel_bolts']]);
+    await shot(p, 'better-ammo-equipped');
+    await p.click('.is-equip .is-eq > li .hi-r-ico'); await p.waitForTimeout(250);
+    want('the equipped one pressed leads to', await p.evaluate(() => (document.activeElement.closest('.is-pick > li') || { dataset: {} }).dataset.id), 'plain_mithril_bolts');
+    await p.click('.is-equip [data-from="shop"][data-id="plain_mithril_bolts"] .hi-eq-end button'); await p.waitForTimeout(1200);
+    want('a press on the Shop\'s bolts leaves on the bar', ids(), ['mithril_bolts']);
+    const link = async (n, win) => {   // (the job's own link: tests/work-iron.mjs WK-17)
+      if (!(await p.evaluate(() => document.querySelector('.is-equip').classList.contains('is-open')))) await p.click('.hi-sup[data-kind="ammo"]');
+      await p.click('.is-equip .is-get [data-hs-goto] >> nth=' + n);
+      if (!(await wait(p, (w) => { const e = document.querySelector('[data-hs-win="' + w + '"]'); return !!e && getComputedStyle(e).visibility === 'visible' && !e.closest('.is-behind') && e.innerText.toLowerCase().includes('mithril bolts') && !document.querySelector('.is-equip').classList.contains('is-open'); }, win, 6000))) fails.push('IT-36 the link to ' + win + ' does not show Mithril Bolts');
+      await shot(p, 'better-ammo-' + win);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    };
+    await link(1, 'market');
+    if (o.errors.length) fails.push('IT-36 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+  /* in a hunt the slot is fixed: the bar takes the pick, Storage waits for town */
+  const h = await go(true);
+  if (h) {
+    await shot(h.page, 'better-ammo-hunt');
+    want('in a hunt the window offers', await rows(h.page), ['steel_bolts storage Available in Town', 'plain_mithril_bolts shop Use', 'plain_steel_bolts shop Use', 'bronze_bolts bag Use', 'mithril_bolts none Made with Woodcrafting 31 Market', 'rune_bolts none Requires Ranged 66']);
+    await h.page.click('.is-equip [data-id="plain_mithril_bolts"] .hi-r-ico'); await h.page.waitForTimeout(1200);
+    want('a press in a hunt sent', [h.s.env.hunt_settings.slots.map((x) => x && x.action.id).filter((x) => x), h.s.calls.filter((c) => c.body.verb === 'equip').length], [['mithril_bolts'], 0]);
+    if (h.errors.length) fails.push('IT-36 console errors in a hunt: ' + h.errors.slice(0, 2).join(' | '));
+    await h.ctx.close();
+  }
 }
 
 /* IT-24 A WINDOW WITH LITTLE WIDTH (town review T134) */
@@ -1314,6 +1387,9 @@ async function countRule({ fails, open, shot }) {
 }
 
 const MUTANTS = [
+  ['IT-36 Storage\'s bolts are not offered (the window Tyler had)', 'src/shell/widgets/iron-equip.js', "if (stored > 0) list.push", "if (false) list.push"],
+  ['IT-36 the bar keeps the old bolts first', 'src/shell/widgets/iron-equip.js', "return useOnBar(cs, id, false);", "return { ok: true };"],
+  ['IT-36 the Market opens on nothing', 'src/shell/windows/market/index.js', "if (find) browseOn(ctx, cs, sc, find);", ""],
   ['IT-33 a hero at a job is nowhere in a hunt', 'src/shell/widgets/iron-elsewhere.js', "  prop(ul, 'hidden', !list.length);", "  prop(ul, 'hidden', true);"],
   ['IT-33 a full party leaves the heroes at home no line', 'src/styles/iron-hud.css', '.is-snug .hp-else .hp-portrait { display: none; }', '.is-snug .hp-else .hp-portrait { display: block; }'],
   ['IT-33 a job says no time left', 'src/shell/widgets/iron-elsewhere.js', "    text(state, left);", "    text(state, '');"],
@@ -1331,7 +1407,8 @@ const MUTANTS = [
   ['IT-26 the ways out stand with the choices', 'src/styles/iron-hud.css', '.hp-manage > .hp-out { order: 2; margin-top: 10px; padding-top: 10px;', '.hp-manage > .hp-out { order: 0; margin-top: 0; padding-top: 0;'],
   ['IT-27 a Wand hero keeps an empty slot', 'src/shell/widgets/iron-bar.js', "cls(bar, 'has-no-last', !of && !CHARMS);", ''],
   ['IT-27 the slot is Ammo for every weapon', 'src/shell/widgets/iron-supplies.js', "if (r && r.melee) return 'whetstone';", "if (r) return 'ammo';"],
-  ['IT-27 a whetstone in a hunt says nothing', 'src/shell/widgets/iron-equip.js', "hunting && !shoots ? '<small", "hunting && !shoots ? '' : false ? '<small"],
+  ['IT-27 a whetstone in a hunt says nothing', 'src/shell/widgets/iron-equip.js', "!shoots || r.from === 'storage' ? town : ''", "r.from === 'storage' ? town : ''"],
+  ['IT-36 the picture of an available one is no press', 'src/shell/widgets/iron-equip.js', "go && { ...go, say })", 'null)'],
   ['IT-27 its window keeps the last name', 'src/shell/widgets/iron-equip.js', "  text(pane.querySelector('.ik-plate'), lastSlotName(p.of));", ''],
   ['IT-28 the frame says nothing of his Bleed', 'src/shell/widgets/iron-boss.js', "v.fell ? 0 : bleedOn(cs, null, v.monster)", '0'],
   ['IT-28 a pointer on the World\'s mark says nothing', 'src/app/world-pane.js', 'personOf, onScene, onMark });', 'personOf, onScene });'],

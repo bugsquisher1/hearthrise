@@ -15,7 +15,7 @@
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
 //   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
 //   a NEW verb raises the company fire, a NEW verb writes the task board, a NEW verb raises a standing take (1203's hero_tally_asks row is
-//   scoped by verb)); the play's: a talent press in a hunt holds nothing, or a Reset is taken there (1366, 1810); no tracked file is patched
+//   scoped by verb)); the play's: a talent press in a hunt holds nothing, or a Reset is taken there (1366, 1810), or the town Health trigger heals a hero in a hunt (2260); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -385,7 +385,9 @@ export async function play(db) {
       await db.query('savepoint held');
       await db.query('delete from public.hunt_setup_holds');
       const shown = await reads();
+      await db.query('update public.player_state set hp = 7 where user_id = $1 and slot = 0', [U]);
       const r = await ask(sql, args());
+      if (await one('select hp from public.player_state where user_id = $1 and slot = 0', [U]) !== 7) problems.push(`${verb}: pressed in a hunt it moved the hero's Health (2260: a hero in a hunt is left alone)`);
       if (!r || r.ok !== true) problems.push(`${verb}: with the hero's hunt open it answered ${JSON.stringify(r).slice(0, 200)}, not ok`);
       if (await reads() !== shown) problems.push(`${verb}: pressed in a hunt it moved the build the engine plays before the horizon`);
       if (await one('select public.hr_talents_live_of($1::uuid, 0)::text', [U]) === shown) problems.push(`${verb}: CONTROL: the press changed nothing`);
@@ -411,6 +413,8 @@ const PLAY_PLANTS = [
     fn: 'public.hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_talent_auto_set holds nothing (1366)',
     fn: 'public.hr_talent_auto_set(integer,text,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+  { name: 'the town Health trigger asks for no open hunt (2260: a Talent learned in a hunt heals the hero)', fn: 'public.hr_town_hp_whole()',
+    find: '  if exists (select 1 from public.hunt_sessions h where h.user_id = v_user and h.slot = v_slot and h.ended_at is null) then\n    return null;\n  end if;\n', replace: '' },
   { name: 'hr_talent_reset is taken in a hunt (1810, the approved table: in town)',
     fn: 'public.hr_talent_reset(integer,bigint,uuid)', find: "  v_r := public.hr_hunt_open_refusal('talent_reset', v_uid, p_slot);\n", replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',

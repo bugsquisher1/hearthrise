@@ -34,6 +34,7 @@ import { HUD } from './hud.js';
 import { HUNTS } from './hunts.js';
 import { ITEM } from './item.js';
 import { LOG } from './log.js';
+import { GMBUGS } from './gmbugs.js';
 import { GMEVENTS } from './gmevents.js';
 import { MODERATION } from './moderation.js';
 import { MONSTER } from './monster.js';
@@ -154,6 +155,7 @@ const SURFACES = {
   hunts: HUNTS,
   item: ITEM,
   log: LOG,
+  gmbugs: GMBUGS,
   gmevents: GMEVENTS,
   moderation: MODERATION,
   monster: MONSTER,

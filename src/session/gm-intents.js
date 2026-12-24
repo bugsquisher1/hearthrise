@@ -15,6 +15,8 @@
 //   gmEvents(account)                         the live events: scheduled, past and built in (2060-gm-events.sql)
 //   gmEventCheck / gmEventMake(account, e)    judge an event and write nothing, or schedule it
 //   gmEventEnd(account, id, ends)             end one early or cancel it (ends null), or move its end
+//   gmBugDigest(account)                      the summaries of bug reports, and what they cost (2181-bug-digest.sql)
+//   gmBugDigestRun / gmBugDigestSet(.., on)   ask for one now, or turn the daily one on or off
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
@@ -47,6 +49,10 @@ export const gmEvents = (account) => event(account, 'gm_event_list', () => accou
 export const gmEventCheck = (account, e) => event(account, 'gm_event_check', () => account.server.rpc('hr_gm_event_make', eventArgs(e, true)));
 export const gmEventMake = (account, e) => event(account, 'gm_event_make', () => account.server.rpc('hr_gm_event_make', eventArgs(e, false)));
 export const gmEventEnd = (account, id, ends) => event(account, 'gm_event_end', () => account.server.rpc('hr_gm_event_end', { p_event: id, p_ends: ends, p_idem: key() }));
+
+export const gmBugDigest = (account) => ask(account, 'gm_bug_digest', () => account.server.rpc('hr_gm_bug_digest', {}));
+export const gmBugDigestRun = (account) => ask(account, 'gm_bug_digest_run', () => account.server.rpc('hr_gm_bug_digest_run', { p_idem: key() }));
+export const gmBugDigestSet = (account, on) => ask(account, 'gm_bug_digest_set', () => account.server.rpc('hr_gm_bug_digest_set', { p_on: on === true, p_idem: key() }));
 
 /** The stop: a read through the engine, so no envelope lands on the hero this session views. */
 export async function gmStop(cs, target, slot, reason) {

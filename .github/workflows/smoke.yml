@@ -2240,6 +2240,12 @@ jobs:
         run: |
           node tests/boot-path-heavy.mjs
           node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest
+      # tests/bug-digest-page.mjs
+      - name: The Bug Reports page - its asks, its words, strangers' text only as text, and no player's page loads it
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/bug-digest-page.mjs
+          node tools/mutant-gate.mjs node tests/bug-digest-page.mjs --mutate
       # tests/button-system.mjs
       - name: Presentation floor - one button system
         if: ${{ !cancelled() }}

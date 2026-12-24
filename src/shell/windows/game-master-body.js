@@ -6,12 +6,13 @@
 // everyone, and what this account's own walled hero may be given. A report this account is part of offers nothing (the server refuses
 // it too). Every number and name is the server's answer; a press is one ask, and its buttons stay off
 // until the server answers. A stop, a mute and a ban ask once more, naming the target. Refusals read through refusalText, never a code.
-// THE PAGES of the window are the rows of PAGES below, one tab each: Players here, the live events in game-master-events.js. A new page is a
+// THE PAGES of the window are the rows of PAGES below, one tab each: Players here, the live events in game-master-events.js, the bug reports' daily summary in game-master-bugs.js. A new page is a
 // module of its own (its patch, its act, an action prefix no other page has) and a row. It holds no rule: each of its calls opens with the
 // server's own door (hr_gm_open, 2027-03-13-gm-tools.sql), which refuses every account but a Game Master's and journals what it lets in.
 // One component, shown as a window on a desktop and a sheet on a phone (CLAUDE.md §1). The words of Reports and Rename:
 // src/data/text/moderation.js.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/gmbugs.js';
 import '../../data/text/late/gmevents.js';
 import { attr, cls, element, prop, rows, text } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
@@ -21,12 +22,14 @@ import { refusalText } from '../intent-words.js';
 import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline, gmRename, gmReportClose, gmReports, gmSay, gmStop, gmUnban, gmUnmute } from '../../session/gm-intents.js';
 import { holdAsks } from '../armed-ask.js';
 import { reasonLabel } from '../../data/report-reasons.js';
+import { actBugs, patchBugs } from './game-master-bugs.js';
 import { actEvents, patchEvents } from './game-master-events.js';
 
 const MUTE_MINUTES = Object.freeze([[15, t('panes.t_15_minutes')], [60, t('panes.t_1_hour')], [1440, t('panes.t_1_day')], [10080, t('panes.t_1_week')]]);
 const PAGES = Object.freeze([
   { id: 'players', label: 'gmevents.tab_players', acts: 'gm-', html: () => SKELETON, patch: (root, ctx) => patchPlayers(root, ctx), act: null },
   { id: 'events', label: 'gmevents.tab_events', acts: 'ge-', html: () => '', patch: patchEvents, act: actEvents },
+  { id: 'bugs', label: 'gmbugs.tab', acts: 'gb-', html: () => '', patch: patchBugs, act: actBugs },
 ]);
 const OPEN = new WeakMap();   // an account -> the page its window shows
 const pageOf = (ctx) => OPEN.get(ctx.account) || PAGES[0].id;

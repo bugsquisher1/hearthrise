@@ -40,13 +40,17 @@ export function poolLevels({ r, steps = POOL.steps, rag = POOL.rag, squash = POO
       if (m === 2 || into > deep) { reach[i] = d; break; }
     }
   }
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const dx = x - r, dy = y - ry, ey = dy - from, flat = Math.hypot(dx, ey), d = Math.hypot(dx, dy * squash);
-    if (d > r + rag) continue;
-    const turn = (v) => Math.floor(((Math.atan2(v, dx) + Math.PI) / (Math.PI * 2)) * RAYS) % RAYS, i = turn(dy);
-    if (flat > reach[from ? turn(ey) : i]) continue;
-    const s = Math.ceil(steps * (1 - (d + wander[i]) / r));
-    out[y * w + x] = Math.max(0, Math.min(steps, s));
+  /* a view opens on several pools at once, so a px costs a root and an angle, no more */
+  const far = (r + rag) * (r + rag), turn = (dy, dx) => Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * RAYS) % RAYS;
+  for (let y = 0; y < h; y++) {
+    const dy = y - ry, ey = dy - from, sy = dy * squash;
+    for (let x = 0; x < w; x++) {
+      const dx = x - r, q = dx * dx + sy * sy;
+      if (q > far) continue;
+      const i = turn(dy, dx);
+      if (wall && Math.sqrt(dx * dx + ey * ey) > reach[from ? turn(ey, dx) : i]) continue;
+      out[y * w + x] = Math.max(0, Math.min(steps, Math.ceil(steps * (1 - (Math.sqrt(q) + wander[i]) / r))));
+    }
   }
   return { w, h, r, ry, at: out };
 }

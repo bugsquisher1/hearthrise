@@ -889,7 +889,7 @@ export function createCanvasBackend(o) {
       if (dirty) measure();
       const t0 = win.performance.now();
       const shown = chunksOf(viewOf(state, t0).view, 0);
-      if (ground.whole(shown)) { hold = false; return true; }
+      if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < t0 + WARM_MS); return !hold; }
       ground.bake(shown, t0 + WARM_MS);
       return false;
     },

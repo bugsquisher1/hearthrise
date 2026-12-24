@@ -5,6 +5,7 @@
 // where red clips, and black rock stays black. Pools meet by the brighter one, never by a sum. Whole px, flat steps, no blur.
 // The canvas backend calls it in order, and keeps the pools' mask by its own signature:
 //   lightFor(list, map, state, view, T)   the frame's light, for the draw list: what changes in it repaints the frame
+//   warm(map, state, view, T, more)       a new view's pools, baked before it is first drawn
 //   haze(g, light, view)                  on the ground, under every actor
 //   panes(g, d, view, dusk)               a building's lit windows
 //   mask(light, view, map, T)             the pools, made again
@@ -14,7 +15,7 @@ import { POOL, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
 import { poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
 import { lightOf } from '../core/hunt-light.js';
 
-const KEEP = 96;   // baked pools kept
+const KEEP = 48;   // baked pools kept
 /* the town's sky by its hour (core/town-hour.js): day, evening, night */
 const SKIES = Object.freeze(['light-day', 'light-evening', 'light-night']);
 
@@ -36,9 +37,11 @@ export function createLightPaint({ doc, tone, art, restored }) {
     return a.map((v, k) => v + (b[k] - v) * q);
   }
 
+  const keyOf = (p, map) => p.tint + '|' + p.r + '|' + p.seed + (p.walls ? '|' + map.id + '|' + p.x + ',' + p.y : '');
+
   /** A pool baked once: its steps as px of light on nothing, cut at the walls round it when it has any. */
   function pool(p, map, T) {
-    const { tint, r, seed, x, y } = p, key = tint + '|' + r + '|' + seed + (p.walls ? '|' + map.id + '|' + x + ',' + y : '');
+    const { tint, r, seed, x, y } = p, key = keyOf(p, map);
     let b = pools.get(key);
     if (b) { pools.delete(key); pools.set(key, b); return b; }
     const { materials } = art().tables, rock = (px, py) => rockAt(map, materials, Math.floor((x + px) / T), Math.floor((y + py) / T));
@@ -109,6 +112,18 @@ export function createLightPaint({ doc, tone, art, restored }) {
       const hour = map.kind === 'town' && state.hour > 0 ? Math.min(2, state.hour) : 0, dusk = Math.min(1, hour), sky = skyOf(map, hour), own = lightOf(map);
       const dim = 0.3 * sky[0] + 0.59 * sky[1] + 0.11 * sky[2] < POOL.dim;
       return { sky, dusk, haze: (own && own.haze) || null, pools: poolsOf({ map, state, sprites: list.sprites, points: list.lights.points, view, T, dusk, dim }) };
+    },
+    /** A new view's pools, baked a slice a frame before it is first drawn (at least one a call, then while `more`()): true once every one is in. */
+    warm(map, state, view, T, more) {
+      const points = (map.lights || []).map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint }));
+      let baked = 0;
+      for (const p of poolsOf({ map, state, sprites: [], points, view, T, dusk: Math.min(1, state.hour || 0) })) {
+        if (pools.has(keyOf(p, map))) continue;
+        if (baked && !more()) return false;
+        pool(p, map, T);
+        baked++;
+      }
+      return true;
     },
     haze(g, light, view) {
       if (!light.haze) return;

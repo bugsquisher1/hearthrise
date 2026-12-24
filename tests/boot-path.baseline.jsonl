@@ -478,3 +478,4 @@
 {"id":"3bc79d53","on":"2026-12-24","move":{"town":{"gzipBytes":3129}},"why":"v0.3.46 on v0.3.45: both releases' town loads together, each measured alone (the find hold, the newer lines, Streamer Mode, the lighting, All Heroes' door)"}
 {"id":"fb5bcc79","on":"2026-12-24","move":{"town":{"gzipBytes":497}},"why":"v0.3.46: Everyone Returns in Completion Settings and the Rare and cache words on the joined town load"}
 {"id":"edb462db","on":"2026-12-24","move":{"sign-in":{"gzipBytes":443}},"why":"the Bug Reports page's rules in windows.css (tests/bug-digest-page.mjs), over the Events page's (2060)"}
+{"id":"6c438660","on":"2026-12-24","move":{"town":{"gzipBytes":65}},"why":"v0.3.46: the players online line's own rule and the Status Effects row on the joined town load"}

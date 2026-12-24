@@ -27,7 +27,7 @@ const BUGS = 'src/shell/windows/game-master-bugs.js', ASKS = 'src/session/gm-int
 const MUTANTS = [
   ['BP-2', 'the switch forgets its key', ASKS, "{ p_on: on === true, p_idem: key() }", '{ p_on: on === true }'],
   ['BP-3', 'a reason has no words', BUGS, "no_credit: 'no_credit', ", ''],
-  ['BP-3', 'a refusal reads as another', BUGS, "    case 'digest_nothing_new': return t('gmbugs.nothing_new');\n", ''],
+  ['BP-3', 'a refusal reads as another', BUGS, "case 'digest_nothing_new': return t('gmbugs.nothing_new');", "case 'digest_nothing_new': return t('gmbugs.running');"],
   ['BP-4', 'a report is drawn as markup', BUGS, "text(li.querySelector('.gb-words'), r.text || '');", "li.querySelector('.gb-words').innerHTML = r.text || '';"],
   ['BP-4', 'a title is built into the row', BUGS, '<b class="gb-name"></b>', "<b class=\"gb-name\">' + g.title + '</b>"],
   ['BP-5', 'a small sum reads as nothing', BUGS, "n > 0 && n < 10000 ? '<$0.01' : ", ''],
@@ -60,7 +60,9 @@ async function rules(base) {
     for (const c of known.concat('no_url', 'no_post', 'no_answer')) { const w = P.whyNot(c); if (!w || w === plain || w.includes('_')) return c + ' reads ' + js(w); }
     const other = P.bugsRefusal({ ok: false, error: 'zz_none' });
     for (const c of ['off', 'digest_running', 'digest_nothing_new', 'refused', 'rate_limited']) { const w = P.bugsRefusal({ ok: false, error: c }); if (!w || w.includes('_') || (w === other && c !== 'refused')) return 'a refusal ' + c + ' reads ' + js(w); }
-    return true;
+    /* the shared refusal table words these codes too, so each is also held apart from the next */
+    const said = ['off', 'digest_running', 'digest_nothing_new'].map((c) => P.bugsRefusal({ ok: false, error: c }));
+    return new Set(said).size === said.length || 'two refusals read alike: ' + js(said);
   });
   await rule('BP-4', () => {
     const page = read(BUGS), html = [...page.matchAll(/\.innerHTML\s*=\s*([^;]+);/g)].map((m) => m[1]);

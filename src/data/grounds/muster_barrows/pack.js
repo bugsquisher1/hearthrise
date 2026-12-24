@@ -145,7 +145,7 @@ export default definePack({
       drops: [{ id: 'grave_dust', everyHours: 0.111, ch: 0.3, band: 'common' }, { id: 'urn_shard', everyHours: 0.4167, ch: 0.08, band: 'uncommon' },
         { id: 'mithril_platelegs', everyHours: 0.694, ch: 0.048, band: 'scarce' }, { id: 'snakeskin_pants', everyHours: 0.694, ch: 0.048, band: 'scarce' }, { id: 'warlock_pants', everyHours: 0.694, ch: 0.048, band: 'scarce' },
         { id: 'maple_staff', everyHours: 0.694, ch: 0.048, band: 'scarce' },
-        { id: 'maple_wand', everyHours: 10.1, ch: 0.0033, band: 'rare' }, { id: 'maple_spellbook', everyHours: 10.1, ch: 0.0033, band: 'rare' }],
+        { id: 'maple_wand', everyHours: 10.1, ch: 0.0033, band: 'rare' }, { id: 'maple_spellbook', everyHours: 10.1, ch: 0.0033, band: 'rare' }, { id: 'maple_grimoire', everyHours: 10.1, ch: 0.0033, band: 'rare' }],
       hp: 207, atk: 34, aim: 41, evasion: 24, def: 2, xp: 1189, gp: [16, 49], formula: true },
     muster_knight: {
       name: 'Barrow Knight', icon: '⚔️', tier: 5, level: 66, cls: 'undead', family: 'Undead', speed: 3000,

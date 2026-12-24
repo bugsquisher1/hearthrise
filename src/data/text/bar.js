@@ -61,6 +61,7 @@ export const BAR_TEXT = Object.freeze({
   target_enemy: 'Hits the target',
   target_prefers: 'Hits the target. Goes for {roles} first.',
   target_drags: 'Pulls archers and casters first. Bosses, Brutes and Warders can\'t be pulled',
+  target_hooks: 'Archers and casters out of reach first. Bosses can\'t be stunned',
   target_status_enemy_shackled: 'Two enemies close together',
   target_area: 'Hits monsters around the target',
   /* a line says how long it is, a ring how far it reaches and how many it can hit (the area abilities: Raking Shot, Sweeping Blow) */
@@ -126,7 +127,7 @@ export const BAR_TEXT = Object.freeze({
   effect_spreads: 'Copies this hero\'s curses on the target to enemies within {n} tiles',
   effect_drinks: 'For {secs}s, this hero heals for {pct}% of the damage its curses deal',
   effect_drags: 'Pulls up to {n} enemies to this hero from up to {tiles} tiles away',
-  effect_drag_one: 'Pulls the target to this hero from up to {tiles} tiles away',
+  effect_hooks: 'Pulls this hero to a target up to {tiles} tiles away',
   effect_links: 'Chains the target to another enemy within {n} tiles for {secs}s. When one takes damage, the other takes {pct}% of it',
   effect_hastens: 'Each enemy hit takes {secs}s off the cooldown of {action}',
   effect_feeds: 'Next {action} within {secs}s: heals each party member for {pct}% of max HP per enemy hit, up to {n} enemies',
@@ -140,6 +141,7 @@ export const BAR_TEXT = Object.freeze({
   effect_patch: '{status} for {secs}s: {pct}% of basic attack damage per second',
   effect_status_for_pierces: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second, ignores armor',
   effect_status_for_silence: 'Causes {status} for {secs}s: enemy can\'t use abilities',
+  effect_status_for_stuns: 'Enemy is {status} for {secs}s: it can\'t move, attack or use abilities',
   effect_shed: 'Enemies attack other heroes for {secs}s',
   /* THE ALONE RULE (abilities.js aloneHitPm: Pestilence): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',

@@ -123,6 +123,10 @@ async function rules(M) {
     const track = [{ u: 2, x: 0, y: 0, atMs: 9000 }, { u: 2, x: 1, y: 0, atMs: 10000 }, { u: 2, x: 5, y: 0, atMs: 10000 }, { u: 3, x: 4, y: 4, atMs: 10000 }];
     M.P.markPulls(track, [{ type: 'status_on', atMs: 10000, t: 2, status: 'pulled' }, { type: 'status_on', atMs: 10000, t: 3, status: 'bleed' }]);
     ok('TL-17', track.length === 3 && track[1].x === 5 && track[1].pull === true && track[2].pull === undefined, 'a pull must take the place of a walk in the same instant, got ' + JSON.stringify(track));
+    /* A HOOK moves the hero: the cast's own instant and the tiles between; a step on foot in a cast that did not move it stays a walk */
+    const leap = [{ u: 1, x: 1, y: 0, atMs: 500 }, { u: 1, x: 5, y: 0, atMs: 500 }, { u: 1, x: 6, y: 0, atMs: 900 }], cast = (atMs) => ({ type: 'cast', atMs, u: 1, ability: 'far_hook' });
+    M.P.markPulls(leap, [cast(500), cast(900)], new Map([[1, { x: 0, y: 0 }]]));
+    ok('TL-17', leap.map((s) => s.x + ':' + (s.pull === true)).join() === '5:true,6:false', 'a hook slides the hero and only then, got ' + JSON.stringify(leap));
     const tl = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
     tl.ingest({ serverNowMs: 10000, track }, 50000);
     const ms = M.RM.REAP_LOOK.slideMs, p = (k) => tl.positionAt(2, 50000 + ms * k);

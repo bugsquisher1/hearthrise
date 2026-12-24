@@ -40,7 +40,9 @@ import { landHit } from './damage.js';
 import { stepsOn, healAmount, chainHeal } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { healIn } from './heal-cut.js';
-import { isHero, isEnemy } from './sides.js';
+import { isHero, isEnemy, isMonster } from './sides.js';
+import { isBossRow } from '../../data/bosses.js';
+import { MONSTERS } from '../../data/monsters.js';
 import { cheb } from './grid.js';
 import { ABILITIES, isMove } from '../../data/abilities.js';
 
@@ -177,6 +179,8 @@ export function spendFlag(unit, flag, sc) {
  */
 export function applyStatus(inst, unit, row, source, sc) {
   if (!unit || unit.alive !== true) return null;
+  /* (a boss is never stunned) */
+  if (row && row.stuns && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
   const bad = validateStatus(row);
   if (bad.length) throw new Error('applyStatus: ' + bad.join('; '));
   if (statusRow(row.id) !== row) throw new Error('applyStatus: ' + row.id + ' is not the statuses.js row');

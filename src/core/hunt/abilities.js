@@ -80,7 +80,8 @@ import { sideOf, isAlly, isHero } from './sides.js';
 import { healIn } from './heal-cut.js';
 import { offerShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
-import { bringIn, dragTo, pullable, takeReadied } from './drag.js';
+import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
+import { hasEffect } from './status-effects.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -143,8 +144,9 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     case 'enemy': {
       /* (Turn the Page: only a monster that holds an Affliction of the caster's, so a cast never copies nothing) */
       if (row.spreads) { const b = cx && cx.aim && cx.aim.alive ? { aim: cx.aim } : spreadAim(inst, hero, h.range, row, cx && cx.slot); return b ? b.aim : null; }
-      /* A PULL (`drags`, drag.js): what it may take, first in its order; one that also strikes what stands beside the hero (`close`) falls through */
-      if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); if (p.length) return p[0]; if (!row.close) return null; }
+      /* A PULL (`drags`, drag.js): what it may take, first in its order; with nothing to pull it is not cast. A HOOK (`hooks`) has its own order */
+      if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); return p[0] || null; }
+      if (row.hooks) return hookAim(inst, hero, row, (m) => ignores(cx && cx.slot, m));
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
       const at = row.reach ? mons.filter((m) => inReach(inst, hero, row.reach, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero)) : near;
       if (row.links) return mons.some((m) => holds(m, row.status)) ? null : at.find((m) => secondOf(inst, hero, row, m)) || null;
@@ -592,6 +594,7 @@ function effect(inst, u, row, t, sc, v) {
     if (!m || m.alive !== true) return;
     const winding = !!m.cast;
     if (row.interrupts === true) interrupt(m, sc);
+    if (hasEffect(m, 'stuns')) interrupt(m, sc);
     if (winding && !m.cast) ended++;
     if (row.pushMs > 0) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + Math.min(row.pushMs, ABILITY_RULES.pushMaxMs);
   };
@@ -616,7 +619,7 @@ function effect(inst, u, row, t, sc, v) {
       if (row.drags) {
         const pulls = pullable(inst, u, row, null);
         if (pulls.length) {
-          const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = row.counter ? takeReadied(u, 'stallsMs', sc) : null;
+          const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = takeReadied(u, 'stallsMs', sc);
           hitTag.area = got.length;
           for (const m of got) {
             strike(m);
@@ -630,6 +633,8 @@ function effect(inst, u, row, t, sc, v) {
       }
       for (let i = 0; i < (row.hits || 1); i++) {
         if (landsBlow(row)) strike(t);
+        /* (A HOOK takes the hero to what still stands, then its stun lands) */
+        if (row.hooks && t.alive === true) hookTo(inst, u, t, sc);
         afflict(t);
       }
       if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs, row.turns);

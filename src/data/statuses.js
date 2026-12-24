@@ -41,6 +41,7 @@
 //   slowPm        permille LONGER its unit's next swing interval and its next spell windup run, fixed as each one starts (damage.js
 //                 slowed: the swing clock; monster-spells.js: the windup). A slowing row may carry tierPermille (its slow by the rune
 //                 tier of the cast that landed it, the tank rune spells 2026-11-19): slow = round(slowPm x tierPermille[tier-1] / 1000)
+//   stuns         true: a monster neither moves, swings nor starts a spell while it lasts, and its wind-up ends as it lands (Far Hook). A boss is never stunned
 //   silence       true: its unit starts no spell while it lasts (monster-spells.js: its cooldowns still run; a windup already started
 //                 still lands, ending one is Stagger's, 23 section 4)
 //   parry         true: its unit's NEXT BLOW lands nothing, and the stack is spent on it (damage.js resolveAttacks: a swing and its
@@ -129,6 +130,7 @@ export const STATUS_KEYS = Object.freeze({
   blood_ledger: Object.freeze({ combine: 'strongest' }),
   /* the Chain Scythe's: the mark of a pull, two monsters on one chain, and what the next swing or pull brings */
   pulled: Object.freeze({ combine: 'strongest' }),
+  stunned: Object.freeze({ combine: 'strongest' }),
   shackled: Object.freeze({ combine: 'strongest' }),
   gather_in: Object.freeze({ combine: 'strongest' }),
   last_sheaf: Object.freeze({ combine: 'strongest' }),
@@ -266,6 +268,7 @@ export const STATUSES = Object.freeze({
   blood_ledger: Object.freeze({ id: 'blood_ledger', name: 'Blood Ledger', key: 'blood_ledger', hidden: true, durationMs: 8000, maxStacks: 1, drinksPm: 250 }),
   /* THE CHAIN SCYTHE'S (owner's yes 2026-12-24; the numbers test-hunted the same day). SHACKLED's share was 350: the party with no tank earned 22% more. */
   pulled: Object.freeze({ id: 'pulled', name: 'Pulled', key: 'pulled', hidden: true, durationMs: 6000, maxStacks: 1, pulled: true }),
+  stunned: Object.freeze({ id: 'stunned', name: 'Stunned', key: 'stunned', hidden: true, durationMs: 1000, maxStacks: 1, stuns: true }),
   shackled: Object.freeze({ id: 'shackled', name: 'Shackled', key: 'shackled', hidden: true, durationMs: 8000, maxStacks: 1, linkPm: 200 }),
   gather_in: Object.freeze({ id: 'gather_in', name: 'Gather In', key: 'gather_in', hidden: true, durationMs: 12000, maxStacks: 1, feedsPm: 25 }),
   last_sheaf: Object.freeze({ id: 'last_sheaf', name: 'Last Sheaf', key: 'last_sheaf', hidden: true, durationMs: 12000, maxStacks: 1, shellsPm: 30 }),
@@ -342,7 +345,7 @@ export const ticks = (row) => Array.isArray(row.tick);
 
 /** A HARMFUL row on a hero (a cleanse takes it off, src/core/hunt/heal-rules.js): a damage tick, a heal cut, a slow, a silence, more
     taken, less dealt, less armor. A ground patch is its holder's, never on it. */
-export const harmful = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true
+export const harmful = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true || row.stuns === true
   || row.parry === true || row.takenPm > 0 || row.dealtPm < 0 || row.armorPm < 0);
 
 /** A SLOWING STACK'S SLOW, permille, at its fixed `scale` (status.js stackScale: the landing's tier share, 1000 with none):
@@ -371,13 +374,13 @@ const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled']);
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -411,6 +414,7 @@ export function validateStatus(row) {
   if (row.slowPm !== undefined && (!Number.isInteger(row.slowPm) || row.slowPm <= 0 || row.slowPm > 1000)) out.push(at + 'slowPm must be an integer 1..1000');
   if (row.quickPm !== undefined && !(Number.isInteger(row.quickPm) && row.quickPm > 0 && row.quickPm <= 1000 && row.slowPm === undefined)) out.push(at + 'quickPm must be an integer 1..1000, never beside a slow');
   if (row.silence !== undefined && row.silence !== true) out.push(at + 'silence is true or absent');
+  if (row.stuns !== undefined && row.stuns !== true) out.push(at + 'stuns is true or absent');
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');
   if (row.bares !== undefined && row.bares !== true) out.push(at + 'bares is true or absent');
   if (row.pulled !== undefined && row.pulled !== true) out.push(at + 'pulled is true or absent');

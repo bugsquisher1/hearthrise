@@ -5,7 +5,7 @@
 //   pinning-throw     the monster it hits is slowed and turns on the thrower, off the ally it was on, and one more loose one near it; a third never does
 //   reap-pulls        three monsters land beside the hero, the ones that shoot first, each on a tile of its own and marked as pulled; never a Brute, a
 //                     boss, one behind a wall, or one past its reach, and with none of those left it is not cast
-//   far-hook          pulls one; with nothing to pull it strikes the one beside the hero where it stands
+//   far-hook          takes the hero to its target and stuns it for a second, a boss never stunned; it stands with Chase off, and waits for the leader's pull
 //   full-circle       hits what was just pulled 1.6 times as hard, for 6 s
 //   shackle           chains two, the second the healthiest near; a fifth of what one loses the other loses, once, from the hero that chained them
 //   gather-in         the next swing heals every hero 2.5% of its Health for each monster hit, at most five, once; Last Sheaf shields them instead
@@ -91,13 +91,32 @@ const cases = {
     return null;
   },
   'far-hook': (M) => {
-    const x = facing(M, [{ x: 13, y: 3 }, { x: 16, y: 3 }], { role: 'melee_dps' }); x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
-    const aim = () => M.abilities.targetFor(x.inst, x.h, { ...x.inst.heroes[1], range: 1 }, M.AD.ABILITIES.far_hook, x.sc, null);
-    if (aim() !== x.mons[1]) return 'with one four tiles away it does not take it';
-    x.cast('far_hook', 1); if (x.mons[1].x > 13 || !holds(x.mons[1], 'pulled')) return 'the one four tiles away was not pulled';
-    if (!aim()) return 'with both beside the hero it is not cast';
-    const hp = x.mons[0].hp, was = [x.mons[0].x, x.mons[0].y].join(); x.cast('far_hook', 0);
-    return x.mons[0].hp < hp && [x.mons[0].x, x.mons[0].y].join() === was ? null : 'the one beside the hero was not struck where it stood';
+    const F = M.AD.ABILITIES.far_hook, at = (mons, over) => { const x = facing(M, mons, { role: 'melee_dps', chase: true, ...over }); x.sc.rng = { int: (lo, hi) => hi, chance: () => true }; return x; };
+    const aim = (x) => { const t = M.abilities.targetFor(x.inst, x.h, { ...x.inst.heroes[1], range: 1 }, F, x.sc, null); return t ? x.mons.indexOf(t) : null; };
+    const x = at([{ x: 13, y: 3 }, { x: 16, y: 3, swingLeftMs: 500 }]);
+    x.h.target = x.mons[1].id; if (aim(x) !== 1) return 'its own target four tiles away is not what it takes';
+    x.h.target = x.mons[0].id; if (aim(x) !== 0) return 'it leaves the one it fights for one that is no archer';
+    x.cast('far_hook', 1);
+    if (x.h.x !== 15 || x.h.y !== 3 || x.mons[1].x !== 16) return 'the hero landed on ' + x.h.x + ',' + x.h.y + ' and the monster stands on ' + x.mons[1].x;
+    if (x.h.target !== x.mons[1].id || x.sc.trackSteps.length !== 1) return 'it fights ' + x.h.target + ' after ' + x.sc.trackSteps.length + ' steps on the track';
+    if (!(x.mons[1].hp < BIG.hp) || !holds(x.mons[1], 'stunned') || holds(x.mons[1], 'pulled')) return 'it was not struck and stunned, or it counts as pulled';
+    M.damage.resolveAttacks(x.inst, x.sc); if (x.mons[1].swingLeftMs !== 500) return 'a stunned monster\'s swing came nearer, ' + x.mons[1].swingLeftMs + ' ms';
+    x.run(1000); if (holds(x.mons[1], 'stunned')) return 'it is still stunned after a second';
+    M.damage.resolveAttacks(x.inst, x.sc); if (x.mons[1].swingLeftMs !== 400) return 'after the stun its swing does not come, ' + x.mons[1].swingLeftMs + ' ms';
+    /* Chase off holds the position; beside it nothing moves */
+    for (const [why, y] of [['with Chase off', at([{ x: 16, y: 3 }], { chase: false })], ['beside its target', at([{ x: 13, y: 3 }])]]) {
+      y.cast('far_hook'); if (y.h.x !== 12 || !holds(y.mons[0], 'stunned')) return why + ' it stands on ' + y.h.x + (holds(y.mons[0], 'stunned') ? '' : ', not stunned');
+    }
+    /* the stun ends a wind-up */
+    const c = at([{ x: 14, y: 3 }]); c.mons[0].cast = { s: 'x', left: 900 }; c.cast('far_hook'); if (c.mons[0].cast) return 'its wind-up runs on through the stun';
+    /* a boss is hooked, never stunned */
+    const b = at([{ x: 15, y: 3, kind: 'boss' }]); b.inst.monsters = { boss: { role: 'swarm', boss: true } }; b.cast('far_hook'); if (b.h.x !== 14 || holds(b.mons[0], 'stunned')) return 'on a boss it stands on ' + b.h.x + (holds(b.mons[0], 'stunned') ? ', and stunned it' : '');
+    /* out of reach, behind a wall, or while the leader still walks its pull in: none */
+    if (aim(at([{ x: 18, y: 6 }])) !== null) return 'it takes one seven tiles away';
+    if (aim(at([{ x: 8, y: 1 }])) !== null) return 'it takes one behind a wall';
+    const w = at([{ x: 15, y: 3 }]), lead = hero(M, 2, 17, 5, { ...BIG, role: 'tank' }); w.w.units.push(lead); w.w.leader = 2;
+    if (aim(w) !== 0) return 'with the leader standing it does not hook';
+    lead.path = [[17, 6]]; return aim(w) === null ? null : 'it hooks out while the leader still walks';
   },
   'full-circle': (M) => {
     const hit = (mark, wait = 0) => { const x = facing(M, [{ x: 13, y: 3 }], { role: 'melee_dps', maxHit: 1000 }); x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
@@ -265,13 +284,15 @@ const mutants = [
   { name: 'the second loose monster stays', case: 'pinning-throw', edits: [['src/data/abilities.js', 'turns: 2 }),', 'turns: 1 }),']] },
   { name: 'Reap takes a Brute', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', ' && !is(inst, m, HEAVY)', '']] },
   { name: 'Reap takes a boss', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', '!isBoss(inst, m) && ', '']] },
-  { name: 'Reap pulls through a wall', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', ' && los(inst.grid, u, m))', ')']] },
+  { name: 'Reap pulls through a wall', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', 'cheb(u, m) > 1 && dist2(u, m) <= row.reach * row.reach && los(inst.grid, u, m))', 'cheb(u, m) > 1 && dist2(u, m) <= row.reach * row.reach)']] },
   { name: 'pulled monsters pile on one tile', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', "(mon.get(k) && mon.get(k) !== m) || ", '']] },
-  { name: 'Far Hook needs something to pull', case: 'far-hook', edits: [['src/data/abilities.js', 'drags: 1, close: true,', 'drags: 1,']] },
+  { name: 'Far Hook moves a hero with Chase off', case: 'far-hook', edits: [['src/core/hunt/drag.js', 'cheb(u, m) <= 1 || u.chase !== true', 'cheb(u, m) <= 1']] },
+  { name: 'Far Hook runs out ahead of the pull', case: 'far-hook', edits: [['src/core/hunt/drag.js', '(!waits && dist2', '(dist2']] },
+  { name: 'a stunned monster swings', case: 'far-hook', edits: [['src/core/hunt/damage.js', "if (u.statuses && hasEffect(u, 'stuns')) continue;", '']] },
+  { name: 'a boss is stunned', case: 'far-hook', edits: [['src/core/hunt/status.js', 'row && row.stuns && isMonster(unit)', 'row && false']] },
   { name: 'the pull leaves no mark', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', "applyStatus(inst, m, statusRow('pulled')", "0 && applyStatus(inst, m, statusRow('pulled')"]] },
   { name: 'the chain echoes back and forth', case: 'shackle', edits: [['src/core/hunt/damage.js', ' && !(ability && ability.link)', ' && !(ability && ability.link && r.dmg < 100)']] },
   { name: 'the swing heals without end', case: 'gather-in', edits: [['src/core/hunt/drag.js', '  u.statuses = u.statuses.filter((s) => s !== st);', '']] },
-  { name: 'any pull spends Tangle', case: 'tangle', edits: [['src/core/hunt/abilities.js', 'row.counter ? takeReadied', 'true ? takeReadied']] },
   { name: 'Harvest Ring gives one second in all', case: 'harvest-ring', edits: [['src/core/hunt/abilities.js', 'row.hastens.ms * reached.length', 'row.hastens.ms']] },
   { name: 'Impale stops at one', case: 'impale-line', edits: [['src/data/abilities.js', "maxHits: 2, hitPm: ", "maxHits: 1, hitPm: "]] },
 ];

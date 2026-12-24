@@ -474,6 +474,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
+  piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
   sell_day_cap: 'Daily Shop sales limit reached',
   store_budget: 'Daily limit on town goods reached',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much

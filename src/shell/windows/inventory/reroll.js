@@ -101,7 +101,9 @@ export function patchReroll(line, st, ctx, o) {
   text(box.querySelector('.hw-carry-head'), t('sinks.reroll_head', { trait: own ? ruleOf(own.trait, own.rank).head : pieceName(p) }));
   text(box.querySelector('.hw-reroll-why'), sc.msgAt === 'reroll' && sc.msg ? sc.msg : off || saysOf(c.q, own));
   const payWords = (key, id, fee) => (askStands(sc, askKey(p.id, id)) ? t('controls.sure') : t(key, { gold: gold(fee) }));
-  rows(box.querySelector('.hw-reroll-offer'), list, {
+  const listEl = box.querySelector('.hw-reroll-offer');
+  cls(listEl, 'is-prices', !own);
+  rows(listEl, list, {
     key: (x) => x.id,
     build: (x) => element(ctx.doc, '<li class="hw-fit" data-trait="' + esc(x.id) + '"><span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small></span>'
       + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="reroll-take" data-trait="' + esc(x.id) + '"></button></span></li>'),
@@ -155,7 +157,7 @@ export function actReroll(st, action, el, repaint, send) {
     return true;
   }
   dropAsk(sc);
-  send(() => rerollTrait(st.account, st.cs, p.id, id), t('sinks.rerolling'), () => t('sinks.reroll_pick'), 'reroll');
+  send(() => rerollTrait(st.account, st.cs, p.id, id), t('sinks.rerolling'), () => { const now = rerollOf(st.cs, p.id).q; return saysOf(now, openRow(now)) || t('sinks.reroll_pick'); }, 'reroll');
   return true;
 }
 

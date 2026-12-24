@@ -7,7 +7,7 @@
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. Applied as ONE transaction by the
 --   apply tool; never begin/commit here. Ends with its §4 self-check. EDGE: the new function steam-sign-in calls it; apply this first.
 --   hr-accrue is untouched. CLIENT: none has to land first.
--- ON THE EA SECURITY LIST (S-350, docs/design/redesign/13-security-list.md): AUTHENTICATION, and the box's door. The switch stays off
+-- ON THE EA SECURITY LIST (S-370, docs/design/redesign/13-security-list.md): AUTHENTICATION, and the box's door. The switch stays off
 --   until Security has read it.
 --
 -- ── THE CONTRACT ───────────────────────────────────────────────────────────
@@ -151,7 +151,7 @@ create trigger hr_steam_sign_ins_no_truncate before truncate on public.steam_sig
   for each statement execute function public.hr_steam_sign_ins_frozen();
 
 insert into public.hr_feature_switches (switch_id, scope, note) values
-  ('steam_sign_in', 'off', '2520-steam-sign-in.sql: signing in with Steam from the desktop app. off = Steam is never asked and nothing is written. accounts/testers may link and sign in; only everyone may create an account. Opens after Security reads S-350.')
+  ('steam_sign_in', 'off', '2520-steam-sign-in.sql: signing in with Steam from the desktop app. off = Steam is never asked and nothing is written. accounts/testers may link and sign in; only everyone may create an account. Opens after Security reads S-370.')
   on conflict (switch_id) do nothing;
 insert into public.hr_flags (key, enabled) values ('steam_demo', false) on conflict (key) do nothing;
 
@@ -331,7 +331,7 @@ declare
   c_engine_allow constant text[] := array[
     -- ── ADDED 2026-12-17 — STEAM-SIGN-IN (2520-steam-sign-in.sql) ────────
     -- At the HEAD, an INSERTION: it removes nothing, so link 33's declared
-    -- removals are EMPTY. Each claim derived for S-350:
+    -- removals are EMPTY. Each claim derived for S-370:
     --
     -- moves no value: it reads two switches and counts a knock by salted network
     -- hash. The address is hashed, never kept.

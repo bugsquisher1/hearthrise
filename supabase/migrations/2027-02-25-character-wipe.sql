@@ -31,6 +31,12 @@
 --     (a character wipe doesn't forgive a ban), the friend link's two tables (the friend graph), the three Steam sign-in tables (an
 --     account's way in), Global's batch cursor, and the Great
 --     Hearth's fire row (its fuel and boss marks reset to an unlit count: they were earned by heroes the wipe clears) and its lit windows.
+--   THE STEAM DEMO'S ACCOUNTS KEEP THEIR HEROES (Tyler, 2026-12-24: demo heroes carry over to the full game). An account the demo made
+--     (steam_links.made_by_demo, 2520-steam-sign-in.sql), bought since or not, keeps every row of its own on the tables above: heroes, names,
+--     bags, gold, Storage, house, journal and finished hunts. Its rows are set aside, the tables truncated for everyone, and its rows put
+--     back as they were (no trigger runs on them, every key is checked). A NEW TABLE with a user_id is kept for them unless it is on
+--     c_shared: what belongs to a group or to the moment (clans, parties, chat, presence, the town's gifts, the tick's rows), which goes
+--     for them too. Refused while one of them hunts, or has goods or gold on the Market: neither can be put back whole.
 --   MUST ALREADY BE EMPTY (c_market): market_listings is the escrow, so its own file empties it first; this file refuses otherwise.
 --   NAMES NO PLAYER (c_no_player): catalogues, config, baselines, operator logs. Counted before and after.
 --   ALSO: every row of leaderboard_ranked (a refresh), private frames in realtime.messages (no page can read them back).
@@ -196,6 +202,16 @@ declare
     /* what a Game Master gave back (2073-gm-return.sql), which reads as rows of the journal cleared here, the scrolls of deaths it clears (2380-death-scrolls.sql), and the rounds of Find
        the Game Master (2075-gm-find.sql) */
     'hr_gm_returns', 'hr_death_scrolls', 'hr_gm_finds', 'hr_gm_finders'];
+  /* On c_wipe with a user_id, and gone for the Steam demo's accounts too: shared with others, or true only of the moment. */
+  c_shared constant text[] := array[
+    'account_play_net', 'character_presence', 'chat_messages', 'chat_whispers',
+    'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_requests', 'clan_withdrawals', 'clan_work_labour',
+    'hearth_bursts', 'hearth_flames', 'hearthfind_log', 'hero_play_net', 'hero_tally_asks', 'hr_account_export_log', 'hr_bot_feed', 'hr_frame_memo',
+    'hr_gm_finders', 'hr_hearth_fire_day', 'hr_rate_counters', 'hr_rejections', 'hr_tick_enrolment', 'hr_tick_horizon_log', 'hr_tick_ownership',
+    'hr_tick_probe', 'hr_tick_shadow', 'hr_world_boss_hunts', 'hr_world_boss_shares', 'hr_world_notices', 'hunt_guides', 'hunt_leave_plans',
+    'hunt_party_members', 'hunt_watch', 'party_guide_shares', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member',
+    'party_notices', 'party_seekers', 'party_settle_boundary', 'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions',
+    'town_seen', 'town_shows', 'town_works_gifts', 'world_finds'];
   -- hr_account_deletions is lane/c-account-delete's, if it lands first: a waiting deletion belongs to the account, which stays.
   c_keep constant text[] := array[
     'beta_invites', 'beta_signup_log', 'bug_reports', 'chat_blocks', 'friend_links', 'friend_requests', 'profiles', 'hr_access_allowlist',
@@ -339,6 +355,13 @@ declare
   v_item    text;
   v_ok      boolean;
   v_colors  jsonb;
+  v_demo    uuid[] := '{}';   -- the accounts the Steam demo made
+  v_aside   text[] := '{}';   -- the tables whose rows of theirs are set aside
+  v_wait    text[];
+  v_cols    text;
+  v_where   text;
+  v_want    text;
+  v_got     text;
   t         text;
 begin
   -- THE FENCE FIRST: a re-apply answers before any precondition, so it stays a no-op with the market back on.
@@ -389,6 +412,13 @@ begin
                             or k.confrelid in (select w.oid from pg_class w where w.relnamespace = 'public'::regnamespace and w.relname = any (c_wipe)))));
   if v_bad is not null then raise exception 'wipe §0: on the no-player list but naming a player: %', v_bad; end if;
 
+  select string_agg(x, ', ') into v_bad from unnest(c_shared) x where x <> all (c_wipe);
+  if v_bad is not null then raise exception 'wipe §0: on c_shared but not on c_wipe: %', v_bad; end if;
+
+  -- THE STEAM DEMO'S ACCOUNTS (header). The game is closed, so none is made from here on.
+  if to_regclass('public.steam_links') is not null then
+    execute 'select coalesce(array_agg(user_id), ''{}'') from public.steam_links where made_by_demo' into v_demo; end if;
+
   -- ── §1 THE SNAPSHOT AND THE WIPE ───────────────────────────────────────────
   set local lock_timeout = '10s';
   foreach t in array c_wipe loop
@@ -410,6 +440,31 @@ begin
   -- A settle takes a party, then an instance, then a hero, then the purse: taken here in that order it finishes first and the next one waits,
   -- rather than meeting this file halfway through the alphabet. A deadlock or a held lock fails the file whole, and it can be run again.
   lock table public.hunt_parties, public.hunt_instances, public.hunt_sessions, public.player_state, public.account_wallet, public.account_bank, public.player_ledger in access exclusive mode;
+  -- SET ASIDE: every row of a demo account's own. Read under the locks above, so no settle moves one after.
+  if cardinality(v_demo) > 0 then
+    if exists (select 1 from public.hunt_sessions where user_id = any (v_demo) and ended_at is null) then
+      raise exception 'PRECONDITION: a Steam demo account is hunting: a hunt under way cannot be kept whole, so wait until it ends'; end if;
+    foreach t in array array['hunt_bag_pending', 'hunt_equip_pending', 'market_piece_listings', 'market_wanted'] loop
+      if to_regclass('public.' || t) is not null then
+        execute format('select count(*) from public.%I where user_id = any ($1)', t) into v_n using v_demo;
+        if v_n > 0 then raise exception 'PRECONDITION: public.% holds % row(s) of a Steam demo account: wait until they are settled or returned', t, v_n; end if;
+      end if;
+    end loop;
+    foreach t in array v_present loop
+      v_where := case
+        when t = any (c_shared) then null
+        when t = 'hunt_instances' then 'x.id in (select s.instance_id from public.hunt_sessions s where s.user_id = any ($1))'
+        when t in ('trait_piece_seats', 'trait_rerolls') then 'x.piece_id in (select p.id from public.trait_pieces p where p.user_id = any ($1))'
+        when t = 'trait_piece_gifts' then 'x.from_user = any ($1) or x.to_user = any ($1)'
+        when t = 'hr_ledger_hours_state' then 'cardinality($1) > 0'   -- where the journal's fold is: their journal stays, so it does
+        when exists (select 1 from pg_attribute a where a.attrelid = to_regclass('public.' || t) and a.attname = 'user_id' and not a.attisdropped) then 'x.user_id = any ($1)'
+      end;
+      if v_where is not null then
+        execute format('create temp table %I on commit drop as select x.* from public.%I x where %s', 'aside_' || t, t, v_where) using v_demo;
+        v_aside := v_aside || t;
+      end if;
+    end loop;
+  end if;
   -- A TRUNCATE refuses a table with pending trigger events, and a deferred constraint trigger on a wiped table (1126-frame-at-commit.sql's
   -- commit hook on player_state, 2026-11-04-hunt-bests.sql's on hunt_sessions) holds one for any row written earlier in this transaction: each
   -- runs now, on the rows about to go, and waits for the commit again after.
@@ -424,10 +479,31 @@ begin
   execute 'truncate table ' || (select string_agg(format('public.%I', x), ', ') from unnest(v_present) x) || ' continue identity restrict';
   alter table public.player_ledger enable trigger hr_ledger_no_truncate;
 
+  -- PUT BACK, a table after the ones its keys name. A trigger would stamp, pay, tell or refuse an old row as if it were new, so each that is on is
+  -- off for its table's one insert; the keys' own checks are not the user's triggers and stay on, so a row that points at a wiped one stops the file.
+  v_wait := v_aside;
+  while cardinality(v_wait) > 0 loop
+    select x into t from unnest(v_wait) x
+     where not exists (select 1 from pg_constraint k where k.contype = 'f' and k.conrelid = to_regclass('public.' || x) and k.confrelid <> k.conrelid
+                         and k.confrelid in (select to_regclass('public.' || y) from unnest(v_wait) y))
+     order by x limit 1;
+    if t is null then raise exception 'wipe §1: the kept rows name each other in a circle: %', v_wait; end if;
+    select string_agg(quote_ident(a.attname), ', ' order by a.attnum) into v_cols
+      from pg_attribute a where a.attrelid = to_regclass('public.' || t) and a.attnum > 0 and not a.attisdropped and a.attgenerated = '';
+    v_wait := array_remove(v_wait, t);
+    select coalesce(jsonb_agg(g.tgname), '[]') into v from pg_trigger g
+     where g.tgrelid = to_regclass('public.' || t) and not g.tgisinternal and g.tgenabled = 'O';
+    for v_bad in select jsonb_array_elements_text(v) loop execute format('alter table public.%I disable trigger %I', t, v_bad); end loop;
+    execute format('insert into public.%I (%s) overriding system value select %s from pg_temp.%I', t, v_cols, v_cols, 'aside_' || t);
+    for v_bad in select jsonb_array_elements_text(v) loop execute format('alter table public.%I enable trigger %I', t, v_bad); end loop;
+  end loop;
+
   -- A fresh signup's shape: no name, no clan.
   update public.profiles
      set display_name = null, clan_id = null, name_state = 'ok', must_rename = false, updated_at = now()
-   where display_name is not null or clan_id is not null or name_state <> 'ok' or must_rename;
+   where id <> all (v_demo) and (display_name is not null or clan_id is not null or name_state <> 'ok' or must_rename);
+  -- A demo account keeps its name; its clan is gone with the rest.
+  update public.profiles set clan_id = null, updated_at = now() where id = any (v_demo) and clan_id is not null;
   -- The tick's cursors pointed at characters that no longer exist.
   update public.hr_tick_shard_cursor set cursor_user = null, cursor_slot = null, cursor_at = null
    where cursor_user is not null or cursor_slot is not null or cursor_at is not null;
@@ -455,8 +531,14 @@ begin
   insert into public.hr_wipe_log (wipe_key, removed, kept) values (c_key, v_removed, v_kept || jsonb_build_object('auth.users', v_users));
 
   -- ── §2 SELF-CHECK (CLAUDE.md §4), EXECUTED ─────────────────────────────────
-  -- k1 every wiped table is empty.
+  -- k1 every wiped table is empty, but for the rows a demo account had, each as it was.
   foreach t in array v_present loop
+    if t = any (v_aside) then
+      execute format('select count(*) || '' '' || coalesce(sum(hashtextextended(x::text, 0)::numeric), 0) from pg_temp.%I x', 'aside_' || t) into v_want;
+      execute format('select count(*) || '' '' || coalesce(sum(hashtextextended(x::text, 0)::numeric), 0) from public.%I x', t) into v_got;
+      if v_got is distinct from v_want then raise exception 'wipe k1: public.% does not hold the demo accounts'' rows as they were (% against %)', t, v_got, v_want; end if;
+      continue;
+    end if;
     execute format('select count(*) from public.%I', t) into v_n;
     if v_n <> 0 then raise exception 'wipe k1: public.% still holds % row(s)', t, v_n; end if;
   end loop;
@@ -471,7 +553,7 @@ begin
   -- k3 accounts and access survive, unmoved; every profile is a fresh signup's.
   if (select count(*) from auth.users) <> v_users then raise exception 'wipe k3: auth.users moved'; end if;
   if (select count(*) from public.hr_access_allowlist) <> v_allow then raise exception 'wipe k3: the allowlist moved'; end if;
-  if exists (select 1 from public.profiles where display_name is not null or clan_id is not null or name_state <> 'ok' or must_rename) then
+  if exists (select 1 from public.profiles where clan_id is not null or (id <> all (v_demo) and (display_name is not null or name_state <> 'ok' or must_rename))) then
     raise exception 'wipe k3: a profile still carries an old name or clan'; end if;
   if not coalesce((select enabled from public.hr_flags where key = 'closed_mode'), false) then raise exception 'wipe k3: closed_mode moved'; end if;
   -- k4 the ledger keeps both of its locks.
@@ -479,7 +561,7 @@ begin
        and tgname in ('hr_ledger_immutable', 'hr_ledger_no_truncate')) <> 2 then
     raise exception 'wipe k4: a player_ledger immutability trigger is missing or disabled'; end if;
   -- k5 the boards and the cursors describe nobody; no hold has an owner.
-  if exists (select 1 from public.leaderboard_ranked) then raise exception 'wipe k5: leaderboard_ranked still ranks someone'; end if;
+  if exists (select 1 from public.leaderboard_ranked where user_id <> all (v_demo)) then raise exception 'wipe k5: leaderboard_ranked still ranks someone'; end if;
   if exists (select 1 from public.hr_tick_shard_cursor where cursor_user is not null) or exists (select 1 from public.hr_tick_config where cursor_user is not null) then
     raise exception 'wipe k5: a tick cursor still names a character'; end if;
   if to_regclass('public.hr_hearth_fire') is not null then
@@ -487,9 +569,9 @@ begin
       raise exception 'wipe k5: the Great Hearth''s fire still counts fuel or boss marks from before'; end if;
   end if;
   if exists (select 1 from public.hr_name_holds where user_id is not null) then raise exception 'wipe k5: a name hold still names its owner'; end if;
-  -- k6 EVERY ACCOUNT OWNS THE CATALOGUE'S STARTERS, NOTHING BOUGHT SURVIVES.
+  -- k6 EVERY ACCOUNT OWNS THE CATALOGUE'S STARTERS, NOTHING BOUGHT SURVIVES (but a demo account's).
   select jsonb_agg(s order by s) into v_slots from (select 0 as s union select slot_id from public.hr_hero_slots where starter) q;
-  select string_agg(u.id::text, ', ') into v_bad from auth.users u where public.hr_hero_slots_of(u.id) is distinct from v_slots;
+  select string_agg(u.id::text, ', ') into v_bad from auth.users u where u.id <> all (v_demo) and public.hr_hero_slots_of(u.id) is distinct from v_slots;
   if v_bad is not null then raise exception 'wipe k6: account(s) own other than %: %', v_slots, v_bad; end if;
 
   -- k7 THE WAY BACK IN, AND THE DOOR STILL SHUT, ON A PROBE THAT ROLLS BACK: a new hero makes it to a hunt, and every job a tick runs
@@ -535,9 +617,10 @@ begin
   perform set_config('request.jwt.claims', '', true);
   perform set_config('request.headers', '', true);
   -- k8 the probe left nothing, and the fence stands.
-  if exists (select 1 from public.player_state) or exists (select 1 from public.hunt_sessions) or exists (select 1 from auth.users where id in (c_probe, c_stranger)) then
+  if exists (select 1 from public.player_state where user_id <> all (v_demo)) or exists (select 1 from public.hunt_sessions where user_id <> all (v_demo)) or exists (select 1 from auth.users where id in (c_probe, c_stranger)) then
     raise exception 'wipe k8: the probe leaked a row'; end if;
   if not exists (select 1 from public.hr_wipe_log where wipe_key = c_key) then raise exception 'wipe k8: the one-shot fence was not written'; end if;
+  raise notice 'character wipe: % Steam demo account(s) kept their heroes', cardinality(v_demo);
   raise notice 'character wipe: % tables emptied, % rows removed; apply 2027-02-20-market-wipe-resume.sql next',
     cardinality(v_present), (select sum(value::bigint) from jsonb_each_text(v_removed));
 end $mig$;

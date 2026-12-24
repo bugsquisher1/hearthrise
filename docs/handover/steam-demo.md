@@ -26,14 +26,16 @@ heroes. It goes live with the demo, not before, in all three languages.
 
 The Privacy Policy also needs one line that signing in with Steam stores the player's Steam account number, and that Steam is asked to confirm it.
 
-This is a promise: after the demo opens, no wipe may touch an account whose `steam_links.made_by_demo` is true. The wipe file does not know that
-yet. It must skip those accounts before it is ever run again.
+This is a promise, and the wipe keeps it: `2027-02-25-character-wipe.sql` leaves every account with `steam_links.made_by_demo` its heroes, names,
+gold, items, house, journal and finished hunts, whether or not it has bought the game. Its clan, party and chat lines go with everyone's. The
+wipe refuses to run while a demo account is hunting or has goods on the Market (CW-DEMO in `tests/char-wipe.mjs`). That file runs
+once a database, so on one it has already wiped the next wipe is a new file with a new key: copy it from this one.
 
 ## Switching it on
 
 1. Steam: the game's App ID, the demo's App ID and a publisher Web API key. Put both ids in `src/data/steam-sign-in.js` and the key in the
    function's `STEAM_WEB_API_KEY` secret, never in the repo.
-2. Security reads S-350 and S-351.
+2. Security reads S-370 and S-371.
 3. Apply 2520 (after 2180 and 2181), then 2521, and re-measure live-hash.
 4. Deploy the edge function `steam-sign-in`. `tools/deploy-edge.local.mjs` deploys `hr-accrue` only.
 5. Open the feature switch `steam_sign_in`, then the Game Master switch Steam Demo. Turning Steam Demo off closes the demo at once: a hunt under way

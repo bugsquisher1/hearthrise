@@ -3419,7 +3419,7 @@
   "steam_links": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "Which Steam account signs in as which Hearthrise account (2520-steam-sign-in.sql, S-350), one to one both ways. An account made with Steam has no email and no password, so this row is its ONLY way in: lose it and everything the player owns is there and unreachable, and signing in with Steam would make a second account. Written only by hr_steam_sign_in, never by a client. Only a backup has the rows. made_by_demo and game_at say whether the free demo made the account and whether the full game has signed it in (2521-steam-demo.sql reads them): lost, a bought account could be held to the demo's limits until its next sign-in.",
+   "note": "Which Steam account signs in as which Hearthrise account (2520-steam-sign-in.sql, S-370), one to one both ways. An account made with Steam has no email and no password, so this row is its ONLY way in: lose it and everything the player owns is there and unreachable, and signing in with Steam would make a second account. Written only by hr_steam_sign_in, never by a client. Only a backup has the rows. made_by_demo and game_at say whether the free demo made the account and whether the full game has signed it in (2521-steam-demo.sql reads them): lost, a bought account could be held to the demo's limits until its next sign-in.",
    "replay": 0
   },
   "steam_sign_ins": {

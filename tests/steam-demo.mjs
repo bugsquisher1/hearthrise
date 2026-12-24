@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/steam-demo.mjs — THE FREE STEAM DEMO ENDS AT ITS LEVEL, TRADES WITH NOBODY, CLOSES WITH ONE SWITCH, AND BUYING THE GAME LIFTS ALL OF IT
-//   (supabase/migrations/2521-steam-demo.sql, src/shell/windows/play-cap-door.js; Tyler 2026-12-24; S-351).
+//   (supabase/migrations/2521-steam-demo.sql, src/shell/windows/play-cap-door.js; Tyler 2026-12-24; S-371).
 //
 //   node tests/steam-demo.mjs            the guard (every arm), on the replayed chain, through the verbs a player calls
 //   node tests/steam-demo.mjs --mutate   each planted break in a live body turns its arm red

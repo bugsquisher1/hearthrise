@@ -7,7 +7,7 @@
 //   node tests/char-wipe.mjs --mutate   every planted defect must turn its arm red
 //   node tests/char-wipe.mjs --preflight-sql   read-only SQL for the Coordinator to run on live before step 1 of the procedure
 //
-// mutant-anchors: supabase/migrations/2027-02-25-character-wipe.sql
+// mutant-anchors: supabase/migrations/2027-02-25-character-wipe.sql, supabase/migrations/2027-02-20-market-wipe.sql
 //
 // The file is STAGED in `excluded`, so this replays the chain, CLOSES the game as the procedure's step 0 does (the chain lands open since
 // 1135-open-signups.sql, as production is), and runs each file of the procedure itself, inside one transaction that rolls back. The page half (a real browser reloading after it, the real engine) is tests/char-wipe-world.mjs.
@@ -30,6 +30,9 @@
 //   CW-BOARDS   the boards rank nobody
 //   CW-RESUME   the sweep comes back as it was and the market opens
 //   CW-ONCE     a second apply is a no-op: the new hero is untouched
+//   CW-DEMO     an account the Steam demo made, bought since or not, keeps every row of its own as it was and plays on, while everyone else's
+//               go and so does what it shared; refused while it hunts or has goods on the Market; every trigger is as it was
+//   CW-DEMO-LISTS  a wiped table with no user_id is one somebody ruled on: a new one could hold a demo hero's goods under another name
 //
 // Exit: 0 green · 1 red · 2 harness.
 //
@@ -37,7 +40,7 @@
 //  The declared character wipe (2027-02-25-character-wipe.sql, STAGED in `excluded`): replayed CLOSED, a played account goes
 //  through the whole procedure in order. Refused with the market on or full, the sweep on, the game open, or any public
 //  table on no list; after it nothing but its account and social rows names it, read as text from every relation; two
-//  slots; every scheduled job answers on the empty world; it plays again. --mutate: 14 SQL mutants, one replay.
+//  slots; every scheduled job answers on the empty world; it plays again. --mutate: the SQL mutants, one replay.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -75,7 +78,17 @@ async function namesIn(db, id) {
   return { hits, read: rels.length };
 }
 
-async function scenario(db, wipeSql) {
+/* The wiped tables with no user_id, ruled on for the Steam demo's accounts (Tyler, 2026-12-24: demo heroes carry over). `kept`: the file has a
+   rule of its own for them; the rest hold nothing that is one account's own. A new one is red until it is on one of the two. */
+const NO_USER_ID = {
+  kept: ['hr_ledger_hours_state', 'hunt_instances', 'trait_piece_gifts'],
+  goes: ['clan_order_votes', 'clan_stores', 'clan_tavern', 'clan_work_orders', 'clans', 'hearthfind_ordinal', 'hr_bot_record', 'hr_gm_finds', 'hr_hearth_fire_boss',
+    'hr_live_event_notices', 'hr_town_works_goals', 'hr_world_boss_windows', 'hunt_instance_faults', 'hunt_look', 'hunt_parties', 'hunt_party_invites', 'hunt_scale_holds',
+    'hunt_setup_holds', 'hunt_tick_lease', 'market_piece_sales', 'party', 'party_guides', 'party_hunt', 'party_tick_lease', 'town_snapshot', 'town_works_totals', 'chat_messages', 'chat_whispers'],
+};
+
+/** @param {boolean} [demo] the Steam demo's arms alone (CW-DEMO, CW-DEMO-LISTS), on their own accounts */
+async function scenario(db, wipeSql, demo = false, mWipeSql = SRC.mWipe) {
   const red = new Map();
   const arm = (id, ok, good, bad) => { if (!MUTATE) console.log(ok ? `  ✓ ${id} — ${good}` : `  ✗ ${id} — ${bad}`); if (!ok) red.set(id, bad); };
   const one = async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; };
@@ -102,6 +115,91 @@ async function scenario(db, wipeSql) {
     await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'char-wipe guard') on conflict (user_id) do nothing`, [u]);
   };
 
+  /* THE STEAM DEMO'S ACCOUNTS: D plays the demo, E bought the game since, N is an ordinary player in D's party. */
+  async function demoArms() {
+    const D = uid(11), E = uid(12), N = uid(13), KEPT = [D, E], bad = [];
+    const goes = new Set(listOf('wipe', wipeSql)), shared = new Set(listOf('shared', wipeSql));
+    const cols = (await db.query(`select c.relname t, bool_or(a.attname = 'user_id') u from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+      where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and c.relname = any ($1) group by 1`, [[...goes]])).rows;
+    const ruled = new Set([...NO_USER_ID.kept, ...NO_USER_ID.goes]);
+    const unruled = cols.filter((c) => !c.u && !ruled.has(c.t)).map((c) => c.t);
+    const lost = [...shared].filter((t) => /^(player_|account_(?!play_net)|company_|hero_t[ae][ml]|trait_|character_names|hunt_sessions)/.test(t) && t !== 'hero_tally_asks');
+    arm('CW-DEMO-LISTS', !unruled.length && !lost.length, `${ruled.size} wiped tables with no user_id are ruled on, and ${shared.size} shared ones hold no hero's own`, js({ unruled, lost }));
+
+    for (const [i, u] of [D, E, N].entries()) { await allow(u); await hero(u, 0, ['Halden', 'Ottilie', 'Brisco'][i]); }
+    await hero(D, 1, 'Wickham');
+    await db.query("insert into public.steam_links (steam_id, user_id, made_by_demo, game_at) values ('76561198000000011', $1, true, null), ('76561198000000012', $2, true, now()), ('76561198000000013', $3, false, now())", [D, E, N]);
+    await db.query("insert into public.player_progress (user_id, slot, kind, key, value, period_key) values ($1, 0, 'flag', 'character_slot:1', 1, '') on conflict do nothing", [D]);
+    const item = (await db.query('select m.item_id, m.floor_each::text f from public.hr_market_items m where m.listable and m.floor_each > 1 and m.ceiling_each < 1000000000 and m.item_id not in (select item_id from public.hr_item_slots) order by 1 limit 1')).rows[0];
+    const chest = await one('select min(chest_id) from public.hr_storage_chests');
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(19), stamina_ms = 28800000, stamina_at = now() where user_id = any ($1) and slot = 0', [[D, E, N]]);
+    for (const u of [D, E, N]) {
+      await db.query('update public.account_wallet set gold = 4321 where user_id = $1', [u]);
+      await db.query('insert into public.account_storage_chests (user_id, chest_id, built_slot) values ($1, $2, 0)', [u, chest]);
+      await db.query('insert into public.account_bank (user_id, item_id, qty, chest_id) values ($1, $2, 7, $3)', [u, item.item_id, chest]);
+      await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 30)', [u, item.item_id]);
+      await db.query('insert into public.company_plans (user_id, wear_upgrades) values ($1, false)', [u]);
+      await db.query(`insert into public.chat_messages (channel, from_id, from_name, body) values ('global', $1, 'x', 'hello')`, [u]);
+      /* a Rare in its chest: a table keyed on another kept one, with rows of its own beside it */
+      await db.query(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms, chest_id, stored)
+        values ($1, 0, 'iron_sword', 'weapon', 10, 'rare', '["cw_trait"]', 'millrace_sewer', 0, 1, gen_random_uuid(), 0, 1000, $2, true)`, [u, chest]);
+    }
+    await db.query(`update public.profiles set display_name = 'Halden' where id = $1`, [D]);
+    await claims(D);
+    const party = await one('select public.hr_party_open($1::uuid, 0)', [D]);
+    await one('select public.hr_party_seat_into($1::uuid, $2::uuid, 0)', [party, N]);
+    await claims(null);
+    const ground = await one("select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id where public.hr_hunt_admit($1::uuid, 0, g.hunt_id) is null order by coalesce(h.band_min, 0), 1 limit 1", [E]);
+    const went = await ask(E, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, gen_random_uuid())`, [ground]);
+    if (!went || went.ok !== true) throw Object.assign(new Error('demo hr_hunt_enter: ' + js(went)), { harness: true });
+
+    /* refused: goods on the Market (its own file, as they are the only copy), then a hunt under way */
+    await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 7) on conflict (user_id, item_id) do nothing', [E, item.item_id]);
+    await claims(E);
+    const listed = await one(`select public.hr_market_list($1::uuid, 0, (select version from public.player_state where user_id = $1 and slot = 0), $2::uuid, 'storage', $3, 3::bigint, $4::bigint)`, [E, key(), item.item_id, item.f]);
+    await claims(null);
+    if (!listed || listed.ok !== true) throw Object.assign(new Error('demo hr_market_list: ' + js(listed)), { harness: true });
+    await must('market-off', SRC.off);
+    const rMarket = await apply(mWipeSql);
+    if (!/Steam demo account/.test(rMarket || '')) bad.push('the market wipe took a demo account\'s listing: ' + rMarket);
+    await db.query('delete from public.market_listings where user_id = $1', [E]);
+    if (rMarket) await must('market-wipe', mWipeSql);
+    const rHunt = await apply(wipeSql);
+    if (!/demo account is hunting/.test(rHunt || '')) bad.push('the wipe ran over a demo account\'s hunt: ' + rHunt);
+    if (rHunt === null) { arm('CW-DEMO', false, '', bad.join('; ')); return; }
+    await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where user_id = $1 and ended_at is null", [E]);
+    await db.query('update public.player_state set active_kind = \'idle\', active_id = null where user_id = $1', [E]);
+
+    /* what each account holds on every table that goes, read as text, before and after */
+    /* the rule from the file on disk, so a mutant that moves a table off it is seen */
+    const apart = new Set(listOf('shared'));
+    const own = cols.filter((c) => c.u && !apart.has(c.t)).map((c) => c.t);
+    const read = async (u) => Object.fromEntries((await db.query(own.map((t) => `select '${t}' t, count(*)::int n, md5(coalesce(string_agg(x::text, '|' order by x::text), '')) h from public.${t} x where user_id = $1`).join(' union all '), [u])).rows.filter((r) => r.n).map((r) => [r.t, r.n + ' ' + r.h]));
+    const switches = () => one(`select md5(string_agg(tgrelid::text || tgname || tgenabled::text, ',' order by tgrelid, tgname)) from pg_trigger`);
+    const was = [await read(D), await read(E)], wasSwitches = await switches();
+    const instances = await one('select count(distinct instance_id)::int from public.hunt_sessions where user_id = $1', [E]);
+    for (const t of ['player_state', 'player_inventory', 'account_wallet', 'account_bank', 'account_storage_chests', 'character_names', 'company_plans', 'player_ledger', 'trait_pieces', 'hunt_sessions'])
+      if (!was[1][t]) throw Object.assign(new Error('the demo account holds no ' + t + ' to keep'), { harness: true });
+    const eWipe = await apply(wipeSql);
+    if (eWipe) { arm('CW-DEMO', false, '', [...bad, 'the file refused: ' + eWipe].join('; ')); return; }
+    const now = [await read(D), await read(E)];
+    for (const [i, who] of ['the demo account', 'the one that bought the game'].entries())
+      for (const t of own) if (now[i][t] !== was[i][t]) bad.push(who + ' lost or changed its ' + t + ': ' + was[i][t] + ' -> ' + now[i][t]);
+    if (await switches() !== wasSwitches) bad.push('a trigger was left off, or on');
+    if (await one('select count(*)::int from public.hunt_instances') !== instances) bad.push('the finished hunt lost its instance, or another\'s stayed');
+    const gone = Object.keys(await read(N));
+    if (gone.length) bad.push('an ordinary account kept ' + gone.join(', '));
+    for (const t of apart) if (await one('select to_regclass($1) is not null', ['public.' + t]) && await one(`select count(*)::int from public.${t}`)) bad.push('shared rows stayed in ' + t);
+    const names = (await db.query('select id, display_name from public.profiles where id = any ($1) and display_name is not null', [[D, N]])).rows.map((x) => x.id);
+    if (names.length !== 1 || names[0] !== D) bad.push('profile names kept: ' + js(names));
+    const ranked = (await db.query('select distinct user_id from public.leaderboard_ranked')).rows.map((x) => x.user_id);
+    if (ranked.some((u) => !KEPT.includes(u))) bad.push('the boards rank a wiped account');
+    /* and it plays on, over the journal's own numbering */
+    const again = await ask(E, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, gen_random_uuid())`, [ground]);
+    if (!again || again.ok !== true) bad.push('the kept hero cannot hunt: ' + js(again));
+    arm('CW-DEMO', !bad.length, `two demo accounts kept ${Object.keys(was[0]).length} and ${Object.keys(was[1]).length} tables' rows as they were and play on; the ordinary one kept none; refused over a hunt or a listing`, bad.join('; '));
+  }
+
   await db.exec('begin');
   try {
     const dye = await one('select min(idx) from public.hr_outfit_dyes');
@@ -113,6 +211,7 @@ async function scenario(db, wipeSql) {
     await db.query(`update public.hr_flags set enabled = true where key = 'closed_mode'`);
     await db.query('update public.hr_hunt_config set enabled = true where id');
     await must('market-on', SRC.on);
+    if (demo) { await demoArms(); return red; }
     await allow(A); await allow(B);
     await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [C]);
 
@@ -418,13 +517,21 @@ const MUTANTS = [
   { id: 'deferred_hooks_left_pending', arm: 'CW-APPLY-SELF', why: 'a commit hook queued earlier in the transaction (1126) blocks the truncate',
     edits: [["    execute format('set constraints %I.%I immediate', v_con.nspname, v_con.conname);\n", '']] },
   { id: 'ledger_guard_left_off', arm: 'CW-APPLY-SELF', why: 'the ledger comes out without its truncate guard', edits: [['  alter table public.player_ledger enable trigger hr_ledger_no_truncate;\n', '']] },
-  { id: 'profile_not_reset', arm: 'CW-APPLY-SELF', why: 'a profile keeps its old name', edits: [["     set display_name = null, clan_id = null, name_state = 'ok', must_rename = false, updated_at = now()\n   where display_name is not null or clan_id is not null or name_state <> 'ok' or must_rename;", "     set updated_at = now() where false;"]] },
+  { id: 'profile_not_reset', arm: 'CW-APPLY-SELF', why: 'a profile keeps its old name', edits: [["     set display_name = null, clan_id = null, name_state = 'ok', must_rename = false, updated_at = now()\n   where id <> all (v_demo) and (display_name is not null or clan_id is not null or name_state <> 'ok' or must_rename);", "     set updated_at = now() where false;"]] },
   { id: 'cursor_kept', arm: 'CW-APPLY-SELF', why: 'the tick resumes from a hero that no longer exists', edits: [["  update public.hr_tick_config set cursor_user = null, cursor_slot = null, cursor_at = null\n   where cursor_user is not null or cursor_slot is not null or cursor_at is not null;\n", '']] },
   { id: 'board_stale', arm: 'CW-APPLY-SELF', why: 'the boards still rank old heroes', edits: [['  refresh materialized view public.leaderboard_ranked;\n', '']] },
   { id: 'holds_named', arm: 'CW-APPLY-SELF', why: 'a moderated name keeps its old owner', edits: [['  update public.hr_name_holds set user_id = null where user_id is not null;\n', '']] },
   { id: 'allowlist_wiped', arm: 'CW-APPLY-SELF', why: 'the wipe takes the allowlist', edits: [["'account_bank', 'account_farm', 'account_farm_plots',", "'hr_access_allowlist', 'account_bank', 'account_farm', 'account_farm_plots',"], ["'hr_access_allowlist',\n    'hr_lb_hidden',", "\n    'hr_lb_hidden',"]] },
   { id: 'no_fence', arm: 'CW-ONCE', why: 'a re-apply wipes the new heroes', edits: [["  if exists (select 1 from public.hr_wipe_log where wipe_key = c_key) then\n    raise notice", "  if false then\n    raise notice"], ["  if not coalesce((select enabled from public.hr_flags where key = 'closed_mode'), false) then raise exception 'wipe k3", "  if false then raise exception 'wipe k3"]] },
   { id: 'one_table_left_full', arm: 'CW-APPLY', why: 'one table of rows is left behind (on a list, skipped by the truncate)', edits: [["unnest(v_present) x) || ' continue identity restrict';", "unnest(v_present) x where x not in ('hr_rejections')) || ' continue identity restrict';"], ["    if v_n <> 0 then raise exception 'wipe k1: public.% still holds % row(s)', t, v_n; end if;", '    null;']] },
+  { id: 'demo_wiped', arm: 'CW-DEMO', why: 'the Steam demo\'s heroes go with everyone\'s', edits: [["from public.steam_links where made_by_demo' into v_demo", "from public.steam_links where false' into v_demo"]] },
+  { id: 'demo_buyer_wiped', arm: 'CW-DEMO', why: 'a demo account loses its heroes for buying the game', edits: [["where made_by_demo' into v_demo", "where made_by_demo and game_at is null' into v_demo"]] },
+  { id: 'demo_everyone_kept', arm: 'CW-DEMO', why: 'every Steam account is kept, the demo\'s or not', edits: [["where made_by_demo' into v_demo", "' into v_demo"]] },
+  { id: 'demo_one_table_lost', arm: 'CW-DEMO', why: 'a kept account\'s gold is not put back', edits: [["    'account_play_net', 'character_presence', 'chat_messages', 'chat_whispers',\n    'clan_bans'", "    'account_wallet', 'account_play_net', 'character_presence', 'chat_messages', 'chat_whispers',\n    'clan_bans'"]] },
+  { id: 'demo_triggers_fire', arm: 'CW-DEMO', why: 'an old row is stamped, paid or refused as a new one', edits: [["execute format('alter table public.%I disable trigger %I', t, v_bad); end loop;", 'null; end loop;']] },
+  { id: 'demo_triggers_left_off', arm: 'CW-DEMO', why: 'the kept tables come out with their guards off', edits: [["execute format('alter table public.%I enable trigger %I', t, v_bad); end loop;", 'null; end loop;']] },
+  { id: 'demo_hunt_cut', arm: 'CW-DEMO', why: 'the wipe runs over a demo account\'s open hunt', edits: [["where user_id = any (v_demo) and ended_at is null) then", 'where false) then']] },
+  { id: 'demo_listing_lost', file: 'mWipe', arm: 'CW-DEMO', why: 'the market wipe takes a demo account\'s only copy of its goods', edits: [['where s.made_by_demo\'', 'where false\'']] },
 ];
 
 function plant(sql, edits) {
@@ -463,7 +570,7 @@ async function main() {
       const ok = !inOrder && /\bSTAGED\b/.test(note) && /Tyler's word/.test(note) && ['2027-02-14-market-off.sql', '2027-02-20-market-wipe.sql', '2027-02-20-market-wipe-resume.sql', '2027-02-14-market-on.sql'].every((f) => note.includes(f));
       console.log(ok ? `  ✓ CW-ORDER — ${FILE} is STAGED in \`excluded\`, never replayed, its note naming the whole order` : '  ✗ CW-ORDER — it must be in `excluded` with a STAGED note naming the order, and not in `order`');
       let red;
-      try { red = await scenario(db, SRC.wipe); }
+      try { red = await scenario(db, SRC.wipe); for (const [k, v] of await scenario(db, SRC.wipe, true)) red.set(k, v); }
       catch (e) { console.error(`char-wipe: HARNESS — ${String(e.message).split('\n')[0]}`); process.exit(2); }
       const n = red.size + (ok ? 0 : 1);
       console.log(n ? `\nchar-wipe: RED (${n})` : '\nchar-wipe: green');
@@ -474,11 +581,12 @@ async function main() {
     let survived = 0;
     const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
     for (const mu of MUTANTS.filter((x) => !only || x.id === only)) {
-      let sql = SRC.wipe;
-      try { if (!CONTROL) sql = plant(SRC.wipe, mu.edits); }
+      let sql = SRC[mu.file || 'wipe'];
+      try { if (!CONTROL) sql = plant(SRC[mu.file || 'wipe'], mu.edits); }
       catch (e) { console.error(`char-wipe: HARNESS — ${e.message}`); process.exit(2); }
       let red;
-      try { red = await scenario(db, sql); }
+      const of = mu.file || 'wipe';
+      try { red = await scenario(db, of === 'wipe' ? sql : SRC.wipe, mu.arm.startsWith('CW-DEMO'), of === 'mWipe' ? sql : SRC.mWipe); }
       catch (e) {
         if (e.harness) { console.error(`char-wipe: HARNESS — ${mu.id}: ${String(e.message).split('\n')[0]}`); process.exit(2); }
         throw e;

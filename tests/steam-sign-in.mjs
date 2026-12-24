@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ══════════════════════════════════════════════════════════════
 // tests/steam-sign-in.mjs — STEAM SAYS WHO IT IS, ONCE; ONE STEAM ACCOUNT IS ONE PLAYER; AND WHILE THE SWITCH IS OFF NOTHING HAPPENS
-//   (supabase/functions/steam-sign-in, 2520-steam-sign-in.sql, src/data/steam-sign-in.js; lane/steam-1217, 2026-12-17; S-350).
+//   (supabase/functions/steam-sign-in, 2520-steam-sign-in.sql, src/data/steam-sign-in.js; lane/steam-1217, 2026-12-17; S-370).
 //
 //   node tests/steam-sign-in.mjs            the guard (every arm)
 //   node tests/steam-sign-in.mjs --mutate   the proof: each planted break (in a copy of the function, or in the live SQL body) turns its arm red

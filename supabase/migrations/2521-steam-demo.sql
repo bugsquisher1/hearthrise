@@ -4,7 +4,7 @@
 --
 -- STATUS: supabase/migration-notes/2521-steam-demo.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 2520-steam-sign-in.sql (steam_links.made_by_demo, game_at). One transaction by the apply tool; never begin/commit here.
---   Ends with its §4 self-check. EDGE: none. ON THE EA SECURITY LIST (S-351): it decides who may trade.
+--   Ends with its §4 self-check. EDGE: none. ON THE EA SECURITY LIST (S-371): it decides who may trade.
 --
 -- ── THE CONTRACT ───────────────────────────────────────────────────────────
 --   A DEMO ACCOUNT (hr_demo_account) is one the demo made (steam_links.made_by_demo) that the full game has never signed in (game_at null).

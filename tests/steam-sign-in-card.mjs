@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ══════════════════════════════════════════════════════════════
 // tests/steam-sign-in-card.mjs — THE SIGN-IN CARD IS THE EMAIL FORM UNTIL THE SERVER SAYS STEAM IS OPEN, AND STEAM NEVER SIGNS IN BY A GUESS
-//   (src/app/steam-door.js, src/app/boot.js showAuth, src/net/steam.js; lane/steam-1217, 2026-12-17; S-350).
+//   (src/app/steam-door.js, src/app/boot.js showAuth, src/net/steam.js; lane/steam-1217, 2026-12-17; S-370).
 //
 //   node tests/steam-sign-in-card.mjs            the guard (every arm)
 //   node tests/steam-sign-in-card.mjs --mutate   the proof: each planted break, served in place of the file, turns its arm red

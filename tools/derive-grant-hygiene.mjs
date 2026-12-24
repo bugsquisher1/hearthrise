@@ -642,7 +642,7 @@ export const PATCHES = [
     find: '  c_engine_allow constant text[] := array[\n',
     add: `    -- ── ADDED 2026-12-17 — STEAM-SIGN-IN (2520-steam-sign-in.sql) ────────
     -- At the HEAD, an INSERTION: it removes nothing, so link 33's declared
-    -- removals are EMPTY. Each claim derived for S-350:
+    -- removals are EMPTY. Each claim derived for S-370:
     --
     -- moves no value: it reads two switches and counts a knock by salted network
     -- hash. The address is hashed, never kept.

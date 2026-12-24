@@ -76,6 +76,12 @@ begin
   set local lock_timeout = '10s';
   lock table public.market_listings, public.market_sales, public.market_item_daily in access exclusive mode;
 
+  -- An account the Steam demo made keeps its goods (2027-02-25-character-wipe.sql, header), and a listing is the only copy of them.
+  if to_regclass('public.steam_links') is not null then
+    execute 'select count(*) from public.market_listings l join public.steam_links s on s.user_id = l.user_id where s.made_by_demo' into v_n;
+    if v_n <> 0 then raise exception 'PRECONDITION: % listing(s) belong to a Steam demo account, which keeps its goods: wait until the sweep returns them', v_n; end if;
+  end if;
+
   foreach t in array c_tables loop
     execute format('select count(*) from public.%I', t) into v_n;
     v_removed := v_removed || jsonb_build_object(t, v_n);

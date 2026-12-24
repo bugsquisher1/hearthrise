@@ -735,10 +735,10 @@ const ALSO_LINTED = [
   /* WHAT A CLAUDE API CALL MAY COST (claude/project-thread-m03fem, 2026-12-24): link 32 of HR_GRANT_HYGIENE_CHAIN, four server-only tables and
      the engine's two doors: their revokes. */
   '2180-claude-spend.sql',
-  /* SIGNING IN WITH STEAM (lane/steam-1217, 2026-12-17; S-350): link 33 of HR_GRANT_HYGIENE_CHAIN, the three sealed tables and the two
+  /* SIGNING IN WITH STEAM (lane/steam-1217, 2026-12-17; S-370): link 33 of HR_GRANT_HYGIENE_CHAIN, the three sealed tables and the two
      engine doors (the rate, the decision that can open a session) are linted here. */
   '2520-steam-sign-in.sql',
-  /* WHERE THE STEAM DEMO ENDS (claude/project-thread-se15db, 2026-12-24; S-351): three owner-only functions, a trigger and one sealed table: their revokes. */
+  /* WHERE THE STEAM DEMO ENDS (claude/project-thread-se15db, 2026-12-24; S-371): three owner-only functions, a trigger and one sealed table: their revokes. */
   '2521-steam-demo.sql',
 ];
 
@@ -1161,7 +1161,7 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // link 32 (claude/project-thread-m03fem, 2026-12-24) — the Claude API's spending doors and the bug summary's two: four engine entries INSERTED at the
   // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 31's TARGET. It is the new last toucher.
   '2180-claude-spend.sql',
-  // link 33 (lane/steam-1217, S-350) — signing in with Steam: two engine entries (the rate, the decision) INSERTED at the head of
+  // link 33 (lane/steam-1217, S-370) — signing in with Steam: two engine entries (the rate, the decision) INSERTED at the head of
   // c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 32's TARGET. It is the new last toucher.
   '2520-steam-sign-in.sql',
 ];

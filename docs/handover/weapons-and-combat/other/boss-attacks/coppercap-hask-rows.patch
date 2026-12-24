@@ -1,0 +1,24 @@
+--- /home/user/bossmerge/src/data/foe-attacks.js	2026-12-23 05:32:58.711884432 +0000
++++ src/data/foe-attacks.js	2026-12-23 05:49:49.469072563 +0000
+@@ -40,6 +40,12 @@
+   sewer_fever: row({ n: 'Sewer Fever', shape: 'group', range: 6, windupMs: 1200, cdMs: 25000, lays: 'sewer_fever', tickPm: 340, element: 'poison', counter: 'clear_spring' }),
+   /* (it stands in for his role's own wind-up, monster-formula.js derivedRow: the Rat King's Hall keeps `tail_lash`) */
+   crushing_lash: row({ n: 'Tail Lash', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, bracePm: 250, counter: 'stand_fast' }),
++  /* LAB: Coppercap (without the element shell) and Hask, as the lab measured them */
++  cc_shell: row({ n: 'Slag Crust', shape: 'self', range: 6, windupMs: 1200, cdMs: 25000, lays: 'cc_shell', counter: 'crack_plate' }),
++  cc_charge: row({ n: 'Slag Pour', shape: 'group', range: 8, windupMs: 4000, cdMs: 25000, hitPm: 8500, element: 'fire', counter: 'siege_bolt' }),
++  hk_hide: row({ n: 'Behind the File', shape: 'strike', aim: 'back', range: 6, windupMs: 8000, cdMs: 25000, hitPm: 1500, hides: true, counter: 'hunters_mark' }),
++  hk_curse: row({ n: 'Hasks Price', shape: 'group', range: 8, windupMs: 1200, cdMs: 25000, lays: 'hk_curse', tickPm: 250, counter: 'clear_spring' }),
++  hk_blow: row({ n: 'Officers Cut', shape: 'strike', aim: 'back', range: 8, windupMs: 2000, cdMs: 14000, hitPm: 2000, counter: 'parry' }),
+   /* ── The Sewer's pulls ── */
+   roost: row({ n: 'Roost', shape: 'strike', aim: 'back', range: 6, windupMs: 4000, cdMs: 16000, hitPm: 2500, hides: true, turns: true, counter: 'hunters_mark' }),
+   feed: row({ n: 'Feed', shape: 'self', range: 6, windupMs: 1200, cdMs: 20000, belowPm: 600, lays: 'feed', healPm: 20, turns: true, counter: 'rend' }),
+@@ -56,6 +62,8 @@
+     attack('sewer_fever', 'Poisons the whole party', { risk: 'steady' }),
+     attack('crushing_lash', 'Heavy damage to one hero', { risk: 'bold' }),
+   ]),
++  chief_coppercap: Object.freeze([attack('cc_shell', 'x', { risk: 'careful' }), attack('cc_charge', 'x', { risk: 'bold' })]),
++  captain_hask: Object.freeze([attack('hk_hide', 'x', { risk: 'careful' }), attack('hk_curse', 'x', { risk: 'steady' }), attack('hk_blow', 'x', { risk: 'bold' })]),
+   culvert_bat: Object.freeze([attack('roost', 'Cannot be hit, then bites from behind', { kills: 1000 })]),
+   drain_rat: Object.freeze([attack('feed', 'Restores Health', { kills: 1000 })]),
+   sump_slime: Object.freeze([attack('thick_skin', 'Reduces damage taken', { kills: 1000 })]),

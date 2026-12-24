@@ -68,6 +68,11 @@ export const BAG_TEXT = Object.freeze({
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
   putting_away: 'Depositing…',
   put_away: { one: 'Deposited {count} stack', other: 'Deposited {count} stacks' },
+  /* ...and with Rares in the selection (?ui=iron, rare-picks.js): both named, as its sale is asked. A Rare is no stack. */
+  put_away_all: 'Deposited {what}',
+  rares_n: { one: '{count} Rare', other: '{count} Rares' },
+  stacks_one: '{n} stack',
+  rares_unpriced: { one: '{count} selected Rare can\'t be sold to the Shop.', other: '{count} selected Rares can\'t be sold to the Shop.' },
   storage_away: 'Storage can only be used in town.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',
@@ -171,6 +176,8 @@ export const BAG_TEXT = Object.freeze({
   hunt_type_axe: 'pair of axes',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',
+  hunt_type_bow: 'bow',
+  hunt_type_crossbow: 'crossbow',
   hunt_role: 'That would change your role. Swap it in town.',
   hunt_vitals_health: 'That would lower your max health. Swap it in town.',
   hunt_vitals_mana: 'That would lower your max mana. Swap it in town.',
@@ -216,20 +223,18 @@ export const BAG_TEXT = Object.freeze({
   piece_gives_spent: 'Daily gift limit reached',
   giving: 'Giving…',
   /* THE IMBUEMENTS on a worn slot's line (inventory/imbue-line.js; 21-flame-temper-imbue-loot.md 3.6): what the slot wears, each one held
-     with what it does for this hero, what it replaces, and Imbue at the server's fee. {effect} is the card's own line (shell/imbue-words.js) */
+     with what it does for this hero, what it replaces, and Imbue. {effect} is the card's own line (shell/imbue-words.js) */
   imbue_head: 'Imbuement',
   imbue_none: 'None',
   imbue_worn: '{name}: {effect} ({left} left)',
   imbue_have: 'Lasts {hours}h. You have {count}.',
   imbue_replaces: 'Lasts {hours}h. Replaces {name} ({left} left).',
-  imbue_press: 'Imbue for {gold}',
   imbue_plain: 'Imbue',
-  imbue_ask: 'Replace {name} for {gold}?',
+  imbue_ask: 'Replace {name}?',
   imbue_busy: 'Imbuing…',
   imbue_done: '{name} applied for {hours}h.',
   imbue_needs_level: 'Requires Level {level}',
   imbue_needs_piece: 'Equip an item in this slot first',
-  imbue_short_gold: 'Not enough gold',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',
   carry: 'Carry over',

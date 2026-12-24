@@ -14,7 +14,8 @@
 //   client-words   the bar and Configure action say why such a slot never fires (the engine's rule, in words).
 //   shot-spell-words a shot spell the engine never casts is struck on the bar with its reason (Andy #62, v0.2.34:
 //                   Precision Shot and Flame Volley read ready and never fired): eleven Ranger setups on the real settle,
-//                   the bar's reason (action-facts.js reasonOf) strikes Precision Shot exactly when the engine casts it 0 times.
+//                   the bar's reason (action-facts.js reasonOf) strikes the shot spell exactly when the engine casts it 0 times;
+//                   then every arrow and bolt rung on a bow and on a crossbow, each with its own free shot.
 //   under-skill     a slot's ammo the hero's skill can't use yet (Mithril Arrows at its Ranged gate; a hero three under it was on them):
 //                   carried, it is not shot; from the store, it is not bought; a shot spell passes it over; the next
 //                   slot flies, the wait is said (rule_wait level), and at the level the same bar fires it, nothing pressed.
@@ -206,7 +207,7 @@ async function clientWords(root) {
 async function shotSpellWords(root) {
   const P = await loadPlay(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
-  const F = await imp('src/shell/action-facts.js'), SB = await imp('src/data/supply-basics.js');
+  const F = await imp('src/shell/action-facts.js'), SB = await imp('src/data/supply-basics.js'), HR = await imp('src/data/hunt-roles.js');
   const store = SB.BASIC_SUPPLIES.map((b) => ({ id: b.id, kind: b.kind, partner: b.partner, price: b.price }));
   const off = { supplySource: 'mine', onEmpty: 'end' };
   const CASES = [
@@ -219,30 +220,46 @@ async function shotSpellWords(root) {
     ['a Iron slot, none carried, store off', null, {}, [atk('iron_arrows')], off],
     ['a whetstone slot, carried', null, { coarse_whetstone: { loaded: 50 } }, [atk('coarse_whetstone')], {}],
     ['Iron Arrows carried, neither worn nor on the bar', null, { iron_arrows: { loaded: 50 } }, [], {}],
-    ['an Iron Bolts slot, carried', null, { iron_bolts: { loaded: 50 } }, [atk('iron_bolts')], {}],
+    ['an Iron Bolts slot on a bow, carried', null, { iron_bolts: { loaded: 50 } }, [atk('iron_bolts')], {}],
     ['a Mithril slot, carried, under its Ranged', null, { mithril_arrows: { loaded: 50 } }, [atk('mithril_arrows')], {}],
-  ];
+  ].map((c) => [...c, null, 'precision_shot', 20]);
+  /* A BOW LOOSES ARROWS, A CROSSBOW BOLTS (shotArmOf, 2026-12-23): every rung of both on each weapon, with that weapon's own free shot. The
+     right one casts it all hunt, the wrong one never does. Level 125 is over every rung's gate. */
+  const RUNGS = ['bronze', 'iron', 'steel', 'mithril', 'rune', 'emberhead', 'dawnpoint'];
+  const PAIRS = new Map();
+  for (const [weapon, move, right] of [['longbow', 'precision_shot', 'arrows'], ['oak_crossbow', 'siege_bolt', 'bolts']]) {
+    for (const kind of ['arrows', 'bolts']) for (const rung of RUNGS) {
+      const id = rung + '_' + kind, label = weapon + ' with a ' + id + ' slot';
+      PAIRS.set(label, kind === right);
+      CASES.push([label, null, { [id]: { loaded: 200 } }, [atk(id)], off, weapon, move, 125]);
+    }
+  }
   const bad = [];
   let cast = 0, struck = 0;
-  for (const [label, ammo, bag, extra, sess] of CASES) {
-    let n = 0, unit = null;
-    P.run('millrace_sewer', 20, ['ranger', 'tank'], {
-      spanMs: 300000, session: { ...sess },
-      equipment: (role, seat, L) => { const k = P.kitFor(L, role); if (role === 'ranger') { delete k.ammo; if (ammo) k.ammo = ammo; } return k; },
+  for (const [label, ammo, bag, extra, sess, weapon, move, level] of CASES) {
+    let n = 0, unit = null, arm = null;
+    P.run('millrace_sewer', level, ['ranger', 'tank'], {
+      spanMs: weapon ? 60000 : 300000, session: { ...sess },
+      equipment: (role, seat, L) => {
+        const k = P.kitFor(L, role);
+        if (role === 'ranger') { delete k.ammo; if (ammo) k.ammo = ammo; if (weapon) { k.weapon = weapon; delete k.shield; } arm = HR.shotArmOf(P.ITEMS[k.weapon]); }
+        return k;
+      },
       bag: (role) => (role === 'ranger' ? JSON.parse(JSON.stringify(bag)) : {}),
-      bar: (role) => (role === 'ranger' ? [ab('precision_shot'), ...extra] : []),
+      bar: (role) => (role === 'ranger' ? [ab(move), ...extra] : []),
       onWindow: (out) => {
         const r = out.members.find((p) => p.key === P.memberKey('ranger', 0));
         unit = r.hunt.unit_id ?? unit;
-        for (const e of out.events || []) if (e.u === unit && e.type === 'cast' && e.ability === 'precision_shot') n++;
+        for (const e of out.events || []) if (e.u === unit && e.type === 'cast' && e.ability === move) n++;
       },
     });
-    const set = { role: 'ranger', discipline: 'ranged', supplySource: sess.supplySource || 'mine', onEmpty: sess.onEmpty || 'switch', store,
-      slots: [ab('precision_shot'), ...extra].map((x) => ({ empty: false, enabled: true, usable: true, ...x })) };
-    const why = F.reasonOf(set.slots[0], set, Object.entries(bag).map(([id, l]) => ({ id, qty: l.loaded })), null, ammo, { ranged: { xp: 0, level: 20 } });
+    const set = { role: 'ranger', arm, discipline: arm === 'crossbow' ? 'crossbow' : 'ranged', supplySource: sess.supplySource || 'mine', onEmpty: sess.onEmpty || 'switch', store,
+      slots: [ab(move), ...extra].map((x) => ({ empty: false, enabled: true, usable: true, ...x })) };
+    const why = F.reasonOf(set.slots[0], set, Object.entries(bag).map(([id, l]) => ({ id, qty: l.loaded })), null, ammo, { ranged: { xp: 0, level } });
     const off2 = !!why && why.strike;
     if (n > 0) cast++; else struck++;
-    if ((n > 0) === off2 || (off2 && why.code !== 'ammo')) bad.push(label + ': the engine cast Precision Shot ' + n + ' times, the bar reads ' + JSON.stringify(why));
+    if ((n > 0) === off2 || (off2 && why.code !== 'ammo')) bad.push(label + ': the engine cast ' + move + ' ' + n + ' times, the bar reads ' + JSON.stringify(why));
+    if (PAIRS.has(label) && (n >= 3) !== PAIRS.get(label)) bad.push(label + ': ' + move + ' cast ' + n + ' times in a minute (want ' + (PAIRS.get(label) ? '3+' : 'none') + ')');
   }
   if (!cast || !struck) return 'CONTROL: ' + cast + ' setup(s) cast and ' + struck + ' never did (want both)';
   return bad.length ? bad.join(' | ') : null;
@@ -279,7 +296,7 @@ const SHOT_MUTANTS = [
   { name: 'the bar reads a shot spell with no shot as ready (Andy #62)', edits: [['src/shell/action-facts.js', '    if (r.ammo > 0 && set && !hasShot(set, bag, worn, skills)) {', '    if (false) {']] },
   { name: 'the bar counts the store behind an arrow while the store is off', edits: [['src/shell/action-facts.js', '    if (storeOn && storeOf({ type: \'attack_with_item\', id }, set.store)) return true;', '    if (storeOf({ type: \'attack_with_item\', id }, set.store)) return true;']] },
   { name: 'the bar forgets the worn ammo', edits: [['src/shell/action-facts.js', '  const ids = new Set([worn]);', '  const ids = new Set();']] },
-  { name: 'the bar counts a shot under its skill for a shot spell', edits: [['src/shell/action-facts.js', 'if (!id || !shootsItem(set.role, ITEMS[id]) || shortOf(id, skills, null)) continue;', 'if (!id || !shootsItem(set.role, ITEMS[id])) continue;']] },
+  { name: 'the bar counts a shot under its skill for a shot spell', edits: [['src/shell/action-facts.js', 'if (!id || !shootsItem(set.role, ITEMS[id], set.arm) || shortOf(id, skills, null)) continue;', 'if (!id || !shootsItem(set.role, ITEMS[id], set.arm)) continue;']] },
 ];
 for (const mu of SHOT_MUTANTS) {
   const p = plant(mu.edits, ['src', ...PLAY_TREES]);
@@ -291,13 +308,13 @@ for (const mu of SHOT_MUTANTS) {
 }
 const CLIENT_MUTANTS = [
   { name: 'the bar shows a bow\'s whetstone slot as ready',
-    edits: [['src/shell/action-facts.js', "  if (shot) return { code: shootsItem(set && set.role, ITEMS[a.id]) ? 'skill' : 'weapon', text: shot, glyph: 'uiLock', strike: true };\n", '']] },
+    edits: [['src/shell/action-facts.js', "  if (shot) return { code: shootsItem(set && set.role, ITEMS[a.id], set && set.arm) ? 'skill' : 'weapon', text: shot, glyph: 'uiLock', strike: true };\n", '']] },
   { name: 'the bag puts a whetstone on the bar (Andy a41)',
     edits: [['src/shell/bar-assign.js', "  if (k === 'ammo' && !attackItem(id)) return null;", "  if (k === 'ammo' && /_rune$/.test(id)) return null;"]] },
   { name: 'the bar shows a shot under its skill as ready',
-    edits: [['src/shell/action-facts.js', "if (shootsItem(role, it)) { const need = shortOf(a.id, skills, null); return need ? t('bar.shot_waits', { need: need.text }) : ''; }", "if (shootsItem(role, it)) return '';"]] },
+    edits: [['src/shell/action-facts.js', "if (shootsItem(role, it, arm)) { const need = shortOf(a.id, skills, null); return need ? t('bar.shot_waits', { need: need.text }) : ''; }", "if (shootsItem(role, it, arm)) return '';"]] },
   { name: 'the Ammo run does not lock a shot under its skill',
-    edits: [['src/shell/action-table.js', '(!shootsItem(c.role, ITEMS[id]) || !!short)', '!shootsItem(c.role, ITEMS[id])']] },
+    edits: [['src/shell/action-table.js', '(!shootsItem(c.role, ITEMS[id], c.set && c.set.arm) || !!short)', '!shootsItem(c.role, ITEMS[id], c.set && c.set.arm)']] },
   { name: 'Configure action offers whetstones as shots',
     edits: [['src/shell/action-table.js', "r.kind === 'ammo' && roles.some((k) => shootsItem(k, ITEMS[r.id]))", "r.kind === 'ammo'"]] },
 ];
@@ -313,7 +330,7 @@ for (const mu of CLIENT_MUTANTS) {
 /* The rule's own proof: each half of the live bug, planted back, turns it red (live v0.2.35 is both at once). */
 const MUTANTS = [
   { name: 'a bow shoots the whetstone an attack slot names (1,012 spent live)',
-    edits: [['src/core/hunt/damage.js', '    if (!shootsItem(u.role, itemRow(h, id))) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
+    edits: [['src/core/hunt/damage.js', '    if (!shootsItem(u.role, itemRow(h, id), h.arm)) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
   { name: 'a shot ability reads only the worn ammo (Precision Shot never cast live)',
     edits: [['src/core/hunt/abilities.js', "    const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;", '    const id = h.ammo;']] },
 ];

@@ -25,15 +25,15 @@
 //         Traits are hidden, red once GEAR_STEPS.traitsLive is true (the wave-4 roller sets it: a live Trait nobody can find is the
 //         item-with-no-source class tests/catalogue-coherence.mjs C11 closes for items)
 //   CC-4  every live move (src/data/abilities.js ABILITIES, active) has an icon (src/data/item-art.js ABILITY_ART)
-//   CC-5  every live move has its road on the Roads (src/data/talents.js TALENT_NODES: at least ROAD.rank rank stones, ROAD.crossroads
-//         crossroads of at least two options each, 17-talent-tree.md section 2) and its Signature (src/data/signatures.js SIGNATURES, a
+//   CC-5  every weapon type has its Roads on the Talents window (src/data/roads.js ROADS, ROADS_A_TYPE of them: a new weapon type is added
+//         with them), every live move has its Signature (src/data/signatures.js SIGNATURES, a
 //         row whose `move` is it), and every rune family (src/data/runes.js RUNE_FAMILIES, not hidden) its Signature (`family`).
 //         WARN while the system is hidden (its module missing, or its RULES.live false), RED once it is live
 //   CC-6  every Signature has one home that exists: { kind: 'ground' | 'monster' | 'chest', id } in HUNT_GROUNDS, MONSTERS or the
 //         Hearth Chest keys (src/data/chests.js HEARTH_CHEST_KEYS); its move or family is a live one. Red whether live or not: a row
 //         is data the day it is written
-//   CC-7  every Roads node names what exists: a move node a live move, a vow a country (DISCIPLINES, or 'hearth').
-//         Red whether live or not
+//   (CC-7, a node that names no live move, went with the old talent map: a Road names a type of ability, and tests/hunt-core/roads.mjs
+//   the-rows-are-whole holds every type it names to one its weapon type has)
 //   CC-8  every Trait can roll at its home: a Rare rolls its slot first (the piece that dropped), then a Trait of its (ground, slot)
 //         cell (GEAR_STEPS.traitRoll, G8), so a Trait whose home never drops its slot (no monster or ground drop row of an item in that
 //         slot) is one nobody can find. A warning while Traits are hidden, red once GEAR_STEPS.traitsLive is true. No ground drops a plain
@@ -47,8 +47,7 @@
 //         the record) or is not a scale ground, an opening move onto a staged or unknown ground, off the band keys, or one that moves
 //         nothing. CC-1 judges every ground's fair pool as it stands today AND once the moves land (an open home keeps a fair pool
 //         after its Traits leave, a staged ground is fair with the Traits that arrive). Red whether live or not
-// The contract for talents.js and signatures.js (CC-5..CC-7) is 24-content-pipeline.md section 4, written so the Roads sample lane
-// (20-v030-the-roads.md R-S) builds to it. Until then both read as missing, and CC-5 warns once per system.
+// The contract for roads.js and signatures.js (CC-5, CC-6) is 24-content-pipeline.md section 4.
 // ════════════════════════════════════════════════════════════════════════
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -60,8 +59,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const optional = async (p) => (existsSync(join(ROOT, p)) ? imp(p) : null);
 
-/* A move's road (17-talent-tree.md section 2): 3 rank stones, crossroads I, 2 rank stones, crossroads II, then the open road. */
-export const ROAD = Object.freeze({ rank: 5, crossroads: 2, options: 2 });
+/* The Roads a weapon type has (src/data/roads.js). */
+export const ROADS_A_TYPE = 3;
 export const SIGNATURE_HOMES = Object.freeze(['ground', 'monster', 'chest']);
 
 /** The data, read once. Every function here is pure on it, so --mutate plants on a copy. */
@@ -76,7 +75,7 @@ export async function real() {
   const { ABILITY_ART } = await imp('src/data/item-art.js');
   const { RUNE_FAMILIES } = await imp('src/data/runes.js');
   const { HEARTH_CHEST_KEYS } = await imp('src/data/chests.js');
-  const talents = await optional('src/data/talents.js');
+  const roads = await imp('src/data/roads.js');
   const sigs = await optional('src/data/signatures.js');
   const pinsFile = join(ROOT, 'tests', 'danger-band-pins.json');
   const pins = existsSync(pinsFile) ? JSON.parse(readFileSync(pinsFile, 'utf8')).grounds : {};
@@ -100,10 +99,11 @@ export async function real() {
     traits: plain(TRAITS), traitsLive: GEAR_STEPS.traitsLive === true, prints, pins: plain(pins),
     /* CC-9: the grounds not open yet (src/data/hunts.js staged) and the band numbers they move on open grounds the day they open */
     staged: Object.keys(HUNT_INDEX).filter((g) => HUNT_INDEX[g] && HUNT_INDEX[g].staged === true).sort(), opening: plain(OPENING_MOVES || {}), bandKeys: [...BAND_KEYS],
-    moves: Object.values(ABILITIES).filter((a) => a.active).map((a) => a.id), art: [...ABILITY_ART],
+    /* `takes`: a node or a Signature may still name the shared move a live row took over from (abilities.js) */
+    moves: Object.values(ABILITIES).filter((a) => a.active).map((a) => a.id), takes: Object.fromEntries(Object.values(ABILITIES).filter((a) => a.active && a.takes).map((a) => [a.id, a.takes])), art: [...ABILITY_ART],
     families: Object.entries(RUNE_FAMILIES).filter(([, f]) => !f.hidden).map(([id]) => id),
-    countries: [...DISCIPLINE_IDS, 'hearth'],
-    talents: talents ? { live: !!(talents.TALENT_RULES && talents.TALENT_RULES.live), nodes: plain(Object.values(talents.TALENT_NODES || {})) } : null,
+    weaponTypes: [...DISCIPLINE_IDS],
+    talents: { live: !!roads.ROAD_RULES.live, roads: plain(roads.ROADS.map((r) => ({ id: r.id, weapon: r.weapon }))) },
     signatures: sigs ? { live: !!(sigs.SIGNATURE_RULES && sigs.SIGNATURE_RULES.live), rows: plain(sigs.SIGNATURES || {}) } : null,
   };
 }
@@ -197,19 +197,19 @@ export function problems(d) {
   /* CC-4 */
   for (const m of d.moves) if (!has(d.art, m)) reds.push('CC-4 move ' + m + ': no icon (src/data/item-art.js ABILITY_ART)');
   /* CC-5 */
+  /* the shared move a live one took over from: its road and its Signature are this move's too (src/data/abilities.js `takes`) */
+  const was = (m) => (d.takes || {})[m];
   const owe = (sys, live, msg) => (live ? reds : warns).push('CC-5 ' + msg + (live ? '' : ' (hidden: ' + sys + ')'));
-  if (!d.talents) warns.push('CC-5 the Roads are owed: no src/data/talents.js, so no move has its rank stones or crossroads yet (' + d.moves.length + ' moves)');
-  else for (const m of d.moves) {
-    const mine = d.talents.nodes.filter((n) => n.move === m);
-    const ranks = mine.filter((n) => n.kind === 'rank').length;
-    const xs = mine.filter((n) => n.kind === 'crossroads' && Array.isArray(n.options) && n.options.length >= ROAD.options).length;
-    if (ranks < ROAD.rank) owe('talents', d.talents.live, 'move ' + m + ': ' + ranks + ' rank stones of ' + ROAD.rank);
-    if (xs < ROAD.crossroads) owe('talents', d.talents.live, 'move ' + m + ': ' + xs + ' crossroads of ' + ROAD.crossroads);
+  for (const w of d.weaponTypes) {
+    const n = d.talents.roads.filter((r) => r.weapon === w).length;
+    if (n !== ROADS_A_TYPE) owe('talents', d.talents.live, 'weapon type ' + w + ': ' + n + ' Roads of ' + ROADS_A_TYPE);
   }
   if (!d.signatures) warns.push('CC-5 Signatures are owed: no src/data/signatures.js (' + d.moves.length + ' moves, ' + d.families.length + ' rune families)');
   else {
     const rows = Object.values(d.signatures.rows);
-    for (const m of d.moves) if (!rows.some((s) => s.move === m)) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
+    /* (a Signature works with a move it names, or one its rules listen to by name: the Brewer's Apron and both of the Staff's party heals) */
+    const hears = (s, m) => s.move === m || (s.move && s.move === was(m)) || (s.reacts || []).some((r) => r.of === m);
+    for (const m of d.moves) if (!rows.some((s) => hears(s, m))) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
     for (const f of d.families) if (!rows.some((s) => s.family === f)) owe('signatures', d.signatures.live, 'rune family ' + f + ': no Signature');
   }
   /* CC-6 */
@@ -218,14 +218,8 @@ export function problems(d) {
     const list = h.kind === 'ground' ? d.grounds : h.kind === 'monster' ? d.monsters : h.kind === 'chest' ? d.chests : null;
     if (!list) reds.push(at + 'home kind ' + h.kind + ' is not one of ' + SIGNATURE_HOMES.join(', '));
     else if (!has(list, h.id)) reds.push(at + 'home ' + h.kind + ' ' + h.id + ' does not exist');
-    if (s.move !== undefined && !has(d.moves, s.move)) reds.push(at + 'move ' + s.move + ' is not a live move');
+    if (s.move !== undefined && !has(d.moves, s.move) && !Object.values(d.takes || {}).includes(s.move)) reds.push(at + 'move ' + s.move + ' is not a live move');
     if (s.family !== undefined && !has(d.families, s.family)) reds.push(at + 'rune family ' + s.family + ' is not a family');
-  }
-  /* CC-7 */
-  if (d.talents) for (const n of d.talents.nodes) {
-    const at = 'CC-7 node ' + n.id + ': ';
-    if (n.move !== undefined && !has(d.moves, n.move)) reds.push(at + 'move ' + n.move + ' is not a live move');
-    if (n.kind === 'vow' && n.country !== undefined && !has(d.countries, n.country)) reds.push(at + 'country ' + n.country + ' does not exist');
   }
   return { reds, warns };
 }
@@ -233,8 +227,7 @@ export function problems(d) {
 /* THE MUTANTS: each plants one defect on a copy and must be caught by the tag it names. */
 const first = (d) => Object.keys(d.danger)[0];
 const sample = (d, live) => {
-  d.talents = { live, nodes: d.moves.flatMap((m) => [1, 2, 3, 4, 5].map((i) => ({ id: m + '_r' + i, kind: 'rank', move: m }))
-    .concat([1, 2].map((i) => ({ id: m + '_x' + i, kind: 'crossroads', move: m, options: ['a', 'b', 'c'] })))) };
+  d.talents.live = live;
   d.signatures = { live, rows: Object.fromEntries(d.moves.map((m) => ['sig_' + m, { move: m, home: { kind: 'ground', id: first(d) } }])
     .concat(d.families.map((f) => ['sig_' + f, { family: f, home: { kind: 'chest', id: d.chests[0] } }]))) };
 };
@@ -248,7 +241,7 @@ export const MUTANTS = [
   ['CC-1 two drop homes', (d) => { const r = d.danger[first(d)]; r.ladderTier = 3; r.named = 'catacomb'; }],
   ['CC-1 no Trait pool at all', (d) => { delete d.danger[first(d)].traits; }],
   ['CC-1 an empty pool', (d) => { d.danger[first(d)].traits = []; }],
-  ['CC-1 a pool only on slots the ground never drops', (d) => { d.dropSlots.hasks_ford = ['cape']; }],
+  ['CC-1 a pool only on slots the ground never drops', (d) => { d.dropSlots.hasks_ford = ['cape']; d.rungs.hasks_ford = []; }],   // (the rungs too: the Ford's ring and necklace roll on the ladder)
   ['CC-1 a pool of one seat', (d) => { for (const id of d.danger.hasks_ford.traits) d.traits[id].best.seat = 'tank'; }],
   /* lane/scale-early-grounds: a ground under rank 1's entry Level holds no pool */
   /* (lane loot-choices, 2026-12-12: every open ground rolls rank 1 from Level 1, gear-steps.js rankFrom, so no real ground rolls none; the
@@ -266,15 +259,15 @@ export const MUTANTS = [
   /* (lane/scale-grounds-sweep: every Trait home is on the scale now, so the plant homes one on a ground off it) */
   ['CC-3 live Traits, one homed off the scale', (d) => { d.traitsLive = true; d.traits[Object.keys(d.traits)[0]].source = Object.keys(d.grounds).find((g) => !Object.prototype.hasOwnProperty.call(d.danger, g)); }],
   ['CC-4 a live move with no icon', (d) => { d.art = d.art.filter((m) => m !== d.moves[0]); }],
-  ['CC-5 live Roads, a move short a rank stone', (d) => { sample(d, true); const i = d.talents.nodes.findIndex((n) => n.kind === 'rank'); d.talents.nodes.splice(i, 1); }],
-  ['CC-5 live Roads, a crossroads of one option', (d) => { sample(d, true); d.talents.nodes.find((n) => n.kind === 'crossroads').options = ['a']; }],
+  ['CC-5 live Roads, a weapon type short one', (d) => { sample(d, true); d.talents.roads.splice(0, 1); }],
+  ['CC-5 live Roads, a new weapon type with none', (d) => { sample(d, true); d.weaponTypes.push('spear'); }],
   ['CC-5 live Signatures, a move with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.moves[0]]; }],
+  /* (Clear Spring is a recovery too, so Ferry Pennies counts for it, `takes` mend: the plant leaves it the Brewer's Apron alone, then stops that) */
+  ['CC-5 live Signatures, a move its only Signature stopped listening to', (d) => { delete d.takes.clear_spring; for (const s of Object.values(d.signatures.rows)) if (s.reacts) s.reacts = s.reacts.filter((r) => r.of !== 'clear_spring'); }],
   ['CC-5 live Signatures, a rune family with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.families[0]]; }],
   ['CC-6 a Signature homed nowhere', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'monster', id: 'nobody' }; }],
   ['CC-6 a Signature with a made-up home kind', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'shop', id: 'x' }; }],
   ['CC-6 a Signature on a move that is not live', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].move = 'brand'; }],
-  ['CC-7 a node on a move that is not live', (d) => { sample(d, false); d.talents.nodes.push({ id: 'x', kind: 'rank', move: 'brand' }); }],
-  ['CC-7 a vow in no country', (d) => { sample(d, false); d.talents.nodes.push({ id: 'v', kind: 'vow', country: 'spear' }); }],
   ['CC-8 live Traits, a cape on a home whose item Level reaches no cape', (d) => { d.traitsLive = true; for (const g of Object.keys(d.dropSlots)) d.dropSlots[g] = [...new Set([...d.dropSlots[g], 'weapon', 'shield', 'body', 'pants', 'helmet', 'boots', 'gloves', 'belt'])]; d.rungs.muster_barrows = d.rungs.muster_barrows.filter((s) => s !== 'cape'); }],
   ['CC-8 live Traits, one on a slot its home never drops', (d) => { d.traitsLive = true; for (const g of Object.keys(d.dropSlots)) d.dropSlots[g] = [...new Set([...d.dropSlots[g], 'cape', 'necklace', 'ring', 'earrings'])]; d.dropSlots.hasks_ford = d.dropSlots.hasks_ford.filter((s) => s !== 'pants'); }],   // (the Ford's Goaded rolls on its legs; it homes no belt Trait)
   /* CC-9 and the pools once the moves land (lane/v0312-grounds-design) */

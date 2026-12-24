@@ -47,7 +47,7 @@ export const COMBAT = [
     ev: 'CONFIRMED' }),
   L('blow.weakness-damage', 'base-damage', 'global', 'Weapon weakness damage', {
     at: [at('src/core/combat.js', 'export const WEAKNESS_BONUS = ')],
-    def: 'WEAKNESS_BONUS.damage 1.20: a basic blow from the weapon family a monster is weak to (its weaponWeak) deals x1.2',
+    def: 'WEAKNESS_BONUS.damage 1.25: a basic blow from the weapon family a monster is weak to (its weaponWeak) deals x1.25',
     range: 'above 1. The damage product (weakness x bane x weapon element) is held to MAX_TOTAL_DAMAGE_MULT 1.90',
     touches: 'kill speed of the matching weapon on each ground (189 of 190 monsters carry a weaponWeak), so which way is best where', out: KILL, f: ['C-WEAKNESS'],
     tests: [['tests/monster-facts.mjs', 'the bestiary\'s weakness line']],
@@ -55,6 +55,14 @@ export const COMBAT = [
     flags: [flag('ineffective', 'Spells do not read it: a cast is a share of the NEUTRAL blow, so a caster gets nothing from a weakness', '44 X-SPELLS-SKIP-WEAKNESS, CONFIRMED (that it is unintended is a HYPOTHESIS)'),
       flag('ineffective', 'The hatchets (weaponType axe) match no monster: WEAPON_AXES has no axe side, so the axes way never gets this bonus', '52-review-combat H1 and patches/combat-1.json, CONFIRMED there')],
     ev: 'CONFIRMED (read)' }),
+  L('blow.weapon-resist', 'base-damage', 'global', 'Weapon resistance damage', {
+    at: [at('src/core/combat.js', 'export const WEAKNESS_BONUS = ')],
+    def: 'WEAKNESS_BONUS.resist 0.80: a basic blow from a weapon family a monster resists (its weaponResist) deals x0.8; its to-hit does not move',
+    range: '0.7 to 0.9: under 0.7 one weapon type is shut out of a ground, over 0.9 nobody notices',
+    touches: 'kill speed of the resisted weapon types on each ground, so which party suits which ground', out: KILL, f: ['C-WEAKNESS'],
+    tests: [['tests/monster-facts.mjs', 'the bestiary\'s weakness and resistance lines']],
+    perturb: P('the knob weaknessDamage picks only the damage number on this line'),
+    ev: 'MEASURED (the decision audit\'s combined run, 2026-12-23, S-266: an ordinary four on Steady within 3% of what it earned before)' }),
   L('blow.weakness-accuracy', 'base-damage', 'global', 'Weapon weakness accuracy', {
     at: [at('src/core/combat.js', 'export const WEAKNESS_BONUS = ')],
     def: 'WEAKNESS_BONUS.accuracy 1.15: the matching weapon\'s to-hit ratio x1.15',
@@ -265,10 +273,10 @@ export const COMBAT = [
     perturb: NP('not-in-runs', 'no matrix run plays a run ground (tools/balance-sim/tower-climb.mjs fits it apart)'),
     flags: [flag('contradictory', 'The Catacombs\' mode row is a copy of the Tower\'s, marked ASSUMED', '44 P-X15, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
-  L('level.xp-event', 'level-scaling', 'exception-intentional', 'The Hearthrise XP weekend and its fire', {
-    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s floor'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
+  L('level.xp-event', 'level-scaling', 'exception-intentional', 'The Hearthrise XP weekend and its fire, and the Christmas event', {
+    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', "christmas: Object.freeze({ type: 'xp_bonus', pm: 1250"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s floor'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
     names: ['LIVE_EVENTS', 'LIVE_EVENT_TYPES', 'HEARTHRISE_FIRE'],
-    def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day',
+    def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day. Once, 2026-12-25 to 2027-01-02 06:00 UTC, the Christmas event: +25% for 192 hours, two rows of 96 that meet (Tyler 2026-12-24)',
     range: 'permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)',
     touches: 'Level pace on event weekends; Hearth fuel demand', out: [], f: ['P27'],
     rows: rows('the fire\'s reference day, its bones-an-hour unit and the schedule helper', [home('src/data/hearthrise.js#FIRE_REFERENCE_DAY', 'count'), home('src/data/hearthrise.js#BONES_PER_HOUR', 'count'), home('src/data/live-events.js#firstOf', 'count')]),
@@ -339,7 +347,7 @@ export const COMBAT = [
     ev: 'CONFIRMED (read)' }),
   L('spell.alone', 'spells', 'content', 'The alone rule: a strike lands harder alone', {
     rows: rows('aloneHitPm on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'aloneHitPm')),
-    def: 'a row\'s hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Green Sickness 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast\'s power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)',
+    def: 'a row\'s hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Pestilence 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast\'s power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)',
     range: 'whole permille 1001..4000 on a non-party row that lands blows (abilities.js validate)',
     touches: 'a lone hero\'s kill speed on the moves that carry it; no party moves', out: KILL, f: ['C-SPELL-HIT'],
     tests: [['tests/hunt-core/silent-triggers.mjs', 'alone-rule'], ['tests/hunt-core/conditions.mjs', 'alone-rule-both-paths']], testReads: ['ABILITIES', 'alonePmOf'],
@@ -436,7 +444,7 @@ export const COMBAT = [
     def: 'status rows no move lands yet: a tick (blowPm of the source\'s blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster\'s defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled\'s key, 15 #20, lane/signatures-batch-3), each for durationMs',
     range: 'permille: takenPm, dealtPm, armorPm non-zero -999..1000; blowPm 1..1000; durations whole sub-steps (validate). PROVISIONAL, 15, 22 and 23\'s numbers',
     touches: 'nothing while hidden; then the party\'s damage (Poison, Burning Ground, Armor Break, Emboldened), blows taken (Weakened, Guarded), monster spells (Silenced) and healing (Renewing)', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
-    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/talent-effects.mjs', 'heal-over-time, status-strength, echo-and-carry'], ['tests/hunt-core/monster-spells.mjs', 'silenced-starts-nothing']], testReads: ['STATUSES', 'STATUS_KEYS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/signature-rules.mjs', 'the statuses a Signature lays'], ['tests/hunt-core/monster-spells.mjs', 'silenced-starts-nothing']], testReads: ['STATUSES', 'STATUS_KEYS'],
     perturb: NP('not-built', 'hidden: no move, Trait or Signature lands them yet (the Roads, the Wraps)'),
     ev: 'CONFIRMED (read; tests/hunt-core/status-effects.mjs)' }),
   L('spell.status-keys', 'spells', 'global', 'Stacking keys: how one effect\'s sources count', {
@@ -472,6 +480,31 @@ export const COMBAT = [
     perturb: P('a player can change it; the cells play the default'),
     ev: 'CONFIRMED (read)' }),
 
+  L('spell.when-more', 'spells', 'content', 'What a weapon type\'s own ability earns when its moment comes', {
+    rows: rows('few, vsStatus and opens on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'few.*'), field(ABIL, 'ABILITIES', 'vsStatus.*'), field(ABIL, 'ABILITIES', 'opens'))),
+    def: 'few { n, pm }: the hits land pm permille while at most n monsters are in reach (Cross Cut 1600 at 3 or fewer). vsStatus { status, pm }: on a monster that carries the status (Harrow 1400 on a Bleeding one). opens: permille more of everything the hero lands on the target until it strikes another first (Lunge 400)',
+    range: 'few.n 1..7, few.pm and vsStatus.pm 1001..3000 (abilities.js validate)',
+    touches: 'which weapon type wins against few monsters, a dense group or one target', out: KILL, f: ['C-SPELL-HIT'],
+    tests: [['tests/hunt-core/spell-rows.mjs', 'the rows']], testReads: ['ABILITIES'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
+    ev: 'CONFIRMED (read)' }),
+  L('spell.own-effects', 'spells', 'content', 'Effects typed on a row itself (fx)', {
+    rows: rows('fx on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'fx.*')),
+    def: 'the keys a Talent can add, on the row from the start: Endure gives its heal over 8 s (hotAll, hotMs), Purifying Spring takes every harmful effect off each hero it heals (cleanse 9)',
+    range: 'as src/core/hunt/heal-rules.js and the ally kit read the key',
+    touches: 'how even a heal is, and which boss effects a party can clear', out: SURVIVE, f: ['C-SPELL-HEAL'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
+    ev: 'CONFIRMED (read)' }),
+  L('spell.weapon-statuses', 'spells', 'content', 'The statuses the weapon types\' own abilities lay: Burning, Pot Fire, Standing Fast', {
+    at: [at('src/data/statuses.js', "  burning: Object.freeze({ id: 'burning'"), at('src/data/statuses.js', "  pot_fire: Object.freeze({ id: 'pot_fire'"),
+      at('src/data/statuses.js', "  standing_fast: Object.freeze({ id: 'standing_fast'")],
+    def: 'Burning (Kindled Edge): 1..3 a second of blowPm 55, 6 s, one a monster. Pot Fire (Firepot): the burning ground, blowPm 95 a second, 6 s. Standing Fast (Stand Fast): takenPm -150 for 6 s, on its own key',
+    range: 'permille above 0 on the ticks; takenPm -999..0',
+    touches: 'the Sword\'s and the crossbow\'s damage over time; the damage the hero in front takes', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps']], testReads: ['STATUSES'],
+    perturb: P(),
+    ev: 'MEASURED (Standing Fast, 2026-12-23: fours with Talents, 2 h on Steady: at -250 a second Wand in the Staff\'s place earned 12% more XP than the Staff, at -150 7%)' }),
+
   /* ── 6. HEALING AND SHIELDING ──────────────────────────────────────────────────────────────────────────────────────────────── */
   L('heal.shares', 'healing-shielding', 'content', 'Heal and shell shares of the blow', {
     rows: rows('healPm and shieldPm on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'healPm'), field(ABIL, 'ABILITIES', 'shieldPm'))),
@@ -481,12 +514,12 @@ export const COMBAT = [
     perturb: P(),
     flags: [flag('contradictory', 'Heal spells fall behind health from about Level 185 (both grow, at different rates)', '44 summary, Level 185 row, MEASURED there')],
     ev: 'CONFIRMED (read)' }),
-  L('heal.mend', 'healing-shielding', 'exception-intentional', 'Mend heals a share of max HP', {
-    at: [at(ABIL, 'healHpPm: 110')],
-    def: 'Mend heals floor(maxHp x 110 / 1000) x power, cast below 50% HP, 15 mana, 6 s',
-    range: 'permille. RULED: ~11% of max HP (Tyler 32-4, 2026-11-21)',
-    touches: 'every hero\'s own heal (universal)', out: SURVIVE, f: ['C-SPELL-HEAL'],
-    perturb: P(),
+  L('heal.own', 'healing-shielding', 'exception-intentional', 'A weapon type\'s own heal is a share of max HP', {
+    rows: rows('healHpPm on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'healHpPm')),
+    def: 'floor(maxHp x healHpPm / 1000) x power on the caster alone: Stand Fast 80 (Sword and Shield, below 60% Health), Bind Wounds 220 (Bow, below 50%), Endure 240 given over fx.hotMs (Hammer). They took the place of Mend, which every weapon type shared (owner, 2026-12-23: no weapons share skills)',
+    range: 'permille 1..1000 (abilities.js validate). Mend was ruled ~11% of max HP every 6 s (Tyler 32-4, 2026-11-21); these are slower and larger',
+    touches: 'how long the hero who casts it stands, so falls on Bold and food bought', out: SURVIVE, f: ['C-SPELL-HEAL'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
     ev: 'CONFIRMED (read)' }),
 
   /* ── 7. ARMOR AND MITIGATION ───────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -527,6 +560,14 @@ export const COMBAT = [
     def: 'a worn shield takes 30% off a marked monster spell',
     range: 'permille 0..1000',
     touches: 'the shield tank\'s damage taken from casters', out: SURVIVE, f: ['C-MON-SPELL'],
+    perturb: P(),
+    ev: 'CONFIRMED (read)' }),
+
+  L('armor.hero-cut-cap', 'armor-mitigation', 'global', 'The most short effects together take off a blow at a hero', {
+    at: [at('src/data/statuses.js', 'export const HERO_CUT_CAP_PM = 500;')],
+    def: 'Stand Fast (150), Guarded and Braced (500) each have their own key and add up; together they never take more than 500 permille (src/core/hunt/damage.js takenPmOf)',
+    range: 'permille 0..999. PROVISIONAL',
+    touches: 'a hero with every protective effect at once; nothing below the cap', out: SURVIVE, f: ['C-VULN'],
     perturb: P(),
     ev: 'CONFIRMED (read)' }),
 
@@ -685,9 +726,9 @@ export const COMBAT = [
     perturb: NP('not-in-runs', 'played by the V1 probe (stage3 cells); no matrix run plans a stance'),
     ev: 'MEASURED (lane/stage3-pipeline: the Muster four at Level 60 on Steady holds about its reference step at 450 with today\'s roll to hit)' }),
   L('amount.defense-split', 'armor-mitigation', 'global', 'Armor and ward by armor weight', {
-    at: [at('src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 }),'), at('src/data/amount.js', 'light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),')],
-    def: 'a worn armor piece adds armorSteps to its item Level on the armor rating and wardSteps on the ward rating (x its slot weight): heavy more armor, light more ward, medium even; a plain blow reads armor, an elemental one ward. In steps, never a share of the item Level (a share grew with it: the scale test failed on it)',
-    range: 'steps, 0 to tierSteps (20) either way. 15 is the share 1.25 / 0.75 read at the reference (item Level 60)',
+    at: [at('src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15,'), at('src/data/amount.js', 'light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),')],
+    def: 'a worn armor piece adds armorSteps to its item Level on the armor rating and wardSteps on the ward rating (x its slot weight): heavy more armor (shieldArmorSteps beside a shield), light more ward, medium even; a plain blow reads armor, an elemental one ward. In steps, never a share of the item Level (a share grew with it: the scale test failed on it)',
+    range: 'steps, 0 to tierSteps (20) either way; shieldArmorSteps 15 (no more than any hero) to 60. 15 is the share 1.25 / 0.75 read at the reference (item Level 60)',
     touches: 'which seat a monster\'s blow costs most, so the front hero\'s share of the bill and heavy against light on a ground of casters', out: SURVIVE, f: ['C-TIER'],
     tests: [['tests/hunt-core/amount.mjs', 'slope: armor reads a plain blow, ward an elemental one, the split in steps']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),

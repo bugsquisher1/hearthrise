@@ -6,7 +6,7 @@
 //   node tests/boss-call-db.mjs            the guard
 //   node tests/boss-call-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/1912-party-told-before-bold.sql supabase/migrations/1943-tally-called-wins.sql
 //
 // TYLER'S RULING, 2026-11-14 ("BOSS CALL = option B with your adjustments"): a slider to fight the called boss N times in a row, on the one engine; each fight
 // costs stamina plus a small gold fee; no daily cap (stamina is the limit); pays only his drops, only on a win. This guard plays it on both doors.
@@ -33,6 +33,10 @@
 //   BD-BOTH    one fight: the kill, a death (by his blows, and with his spells on), the limit, each with the browser closed (the tick) and the hunt viewed
 //              (index.ts's settle): the same end on the same instant, no hunt left open; a hero ALONE, the kill and a death, on both doors the same
 //   BD-PAID    after each: no XP, no coin; loot only on the kill and only off his table; every seat's purse down its own fee and store bill; no Bestiary row
+//   BD-TALLY   (1943-tally-called-wins.sql, Tyler 2026-12-23) Tamsin's Rat King task takes ONE from each won fight, for every hero in the room who holds
+//              it, through both doors, alone and in a party, each fight of a series; a death, a fall back and the limit add nothing. A series that finishes
+//              it is paid once, as the hunt ends, and its later wins add nothing; a task taken after he fell waits for the next win; a kill of his in
+//              the Sewer still counts one
 //   BD-SERIES  N fights in a row through both doors: each win rolls his table once, each fight is charged once to each hero (stamina and fee), the room's time
 //              drains and rests nothing, it ends at its count; a pair the same; the session shows the server's count
 //   BD-RISK    (BR-1, 1117-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
@@ -63,6 +67,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { pressTold } from './_told-party.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -415,6 +420,11 @@ async function fightToEnd(db, M, door, uids, room, anchorMs, { fights = 1, stop 
                          from public.hunt_sessions h join public.hunt_session_tally t on t.session_id = h.id where h.instance_id = $1 and h.hunt_id = $2 order by h.seat`, [room, KING.hunt]));
 }
 
+/* HER RAT KING TASK (BD-TALLY), `kills` done of its catalogue count, taken at `atMs` in the hero's open hunt, or in town with none: a millisecond
+   into the first fight in the series arm, so a win read against the last save's clock instead of the instant he fell counts nothing. */
+const holdKing = (db, uids, atMs, kills = 0) => db.query(`insert into public.hero_tally_tasks (user_id, slot, place, task_id, target, kills, taken_at, taken_in)
+    select u, 0, 1, c.task_id, c.target, $4::int, to_timestamp($3::double precision / 1000), (select h.id from public.hunt_sessions h where h.user_id = u and h.slot = 0 and h.ended_at is null) from unnest($1::uuid[]) u, public.hr_tally_tasks c where c.monster_id = $2`, [uids, KING.of, atMs, kills]);
+const kingTask = async (db, uid) => { const r = await one(db, 'select kills from public.hero_tally_tasks where user_id = $1 and slot = 0', [uid]); return r === null || r === undefined ? null : Number(r); };
 const JOBS = [
   { name: 'the kill', want: ['boss_felled'], level: 60, uids: [0, 1], row: null },
   /* A DEATH BY HIS BLOWS: one hero falls and the other's hunt ends with it. His spells are off this row for the arm, because a cast
@@ -470,7 +480,11 @@ async function bothDoors(door, boot) {
     const inv0 = await bagOf(db, uids);
     const sheet0 = await q(db, 'select public.hr_character_sheet_view(u, 0)->$2 as b from unnest($1::uuid[]) u', [uids, 'bestiary']);
     await pickRisk(db, uids[0], job.risk);
-    const made = await call(db, uids[0], 1, FEE);
+    await holdKing(db, uids, anchorMs + 1);
+    /* TOLD FIRST (1912): the other player's hero is told of a room on a Risk that can kill; that press opens nothing and charges nobody */
+    const told = lone || (job.risk === undefined ? 'bold' : job.risk) !== 'bold' ? null : await pressTold(db, () => call(db, uids[0], 1, FEE), async () => [await purse(db, uids[0]), await purse(db, uids[1]), await openIn(db, party0)]);
+    if (told && told.wrong) bad.push(`BD-BOTH ${door} ${job.name}: TOLD ${told.wrong}`);
+    const made = told ? told.made : await call(db, uids[0], 1, FEE);
     if (made.ok !== true) { bad.push(`BD-BOTH ${door} ${job.name}: the call answered ${JSON.stringify(made)}`); continue; }
     /* the room's instance: the party's, or a lone hero's own session (a solo session is its own instance) */
     const pid = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], KING.hunt]) : party0;
@@ -505,6 +519,15 @@ async function bothDoors(door, boot) {
     const got1 = gained(inv0, inv1);
     ends[job.name] = got.map((g) => g.end_reason + '@' + new Date(g.ended_at).toISOString()).concat(recs.map((r) => JSON.stringify(r.fight)), [JSON.stringify(got1)]);
     if (job.want[0] === 'boss_time' && !got.every((g) => new Date(g.ended_at).getTime() === anchorMs + BOSS_CALL_RULES.limitMs)) bad.push(`BD-BOTH ${door} the limit ended at ${got.map((g) => g.ended_at)}`);
+    /* BD-TALLY: one for every hero of a room that felled him, none for any other end; and CONTROL, the same row counts his own kill on his ground
+       (a lone hero of this test never hunted there) */
+    for (const [i, uid] of uids.entries()) if (await kingTask(db, uid) !== (felled ? 1 : 0)) bad.push(`BD-TALLY ${door} ${job.name}: seat ${i}'s task reads ${await kingTask(db, uid)}, want ${felled ? 1 : 0}`);
+    if (felled && !lone) {
+      const ground = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 limit 1', [uids[0], KING.from]);
+      if (!ground) throw new Error('harness: no hunt on ' + KING.from);
+      await db.query('select public.hr_tally_count($1::uuid, 0, $2::uuid, $3::jsonb)', [uids[0], ground, JSON.stringify({ kills: 1, km: { [KING.of]: 1 } })]);
+      if (await kingTask(db, uids[0]) !== 2) bad.push(`BD-TALLY ${door} ${job.name}: a kill of his in the Sewer left her task at ${await kingTask(db, uids[0])}, want 2`);
+    }
     /* BD-PAID: never XP, coin or a kill in the tally; loot only on the kill, only off his table, at most one of a row; the bag gains exactly it */
     for (const g of got) {
       if (Number(g.coins) !== 0 || Number(g.kills) !== 0 || Object.entries(g.xp || {}).some(([, n]) => Number(n) > 0)) bad.push(`BD-PAID ${door} ${job.name}: the tally reads ${JSON.stringify({ c: g.coins, k: g.kills, x: g.xp })}`);
@@ -609,8 +632,9 @@ async function seriesDoors(door, boot) {
     for (const uid of uids) pool0.push(await poolNow(db, uid));
     const inv0 = await bagOf(db, uids);
     await pickRisk(db, uids[0], job.risk);
-    const made = await call(db, uids[0], job.fights, FEE);
+    const made = await pressTold(db, () => call(db, uids[0], job.fights, FEE));
     if (made.ok !== true) { bad.push(`${tag}: the call answered ${JSON.stringify({ ...made, boss_call: null })}`); continue; }
+    await holdKing(db, uids, anchorMs + 1);
     const pid = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], KING.hunt]) : party0;
     /* the pool after the press: the arrival's reading, less the first fight (it never moves again but by a fight) */
     const pool1 = [];
@@ -662,6 +686,7 @@ async function seriesDoors(door, boot) {
       /* the title's counter: once a win this hero stood in */
       const n = Number(await one(db, `select coalesce(max(value), 0) from public.player_progress where user_id = $1 and slot = 0 and kind = 'stat' and period_key = '' and key = 'ev:kill_monster:' || $2`, [uid, KING.monster]));
       if (n !== job.won) bad.push(`${tag}: seat ${i}'s counter reads ${n}, want ${job.won}`);
+      if (await kingTask(db, uid) !== job.won) bad.push(`BD-TALLY ${tag}: seat ${i}'s task reads ${await kingTask(db, uid)}, want ${job.won}`);
       const seen = await one(db, `select public.hr_hunt_view($1::uuid)->'call'`, [g.id]);
       if (!seen || seen.fights !== job.fights || seen.fight !== job.paid[i] || seen.won !== job.won || seen.paid_gold !== job.paid[i] * FEE || seen.paid_stamina_ms !== job.paid[i] * STAM) bad.push(`${tag}: seat ${i}'s view reads ${JSON.stringify(seen)}`);
       if (Number(g.coins) !== 0 || Number(g.kills) !== 0 || Object.entries(g.xp || {}).some(([, x]) => Number(x) > 0)) bad.push(`${tag}: seat ${i}'s tally reads ${JSON.stringify({ c: g.coins, k: g.kills, x: g.xp })}`);
@@ -742,7 +767,7 @@ async function reuseDoors(door, boot) {
     if (w.pick) await pickRisk(db, uid, w.pick);
     for (const u of uids) await db.query("update public.player_state set hp = 1000000, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0", [u]);
     let made;
-    try { made = w.on === 'ground' ? await start(db, uid, KING.from) : await call(db, uid, w.fights || 1, FEE); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }
+    try { made = await pressTold(db, () => (w.on === 'ground' ? start(db, uid, KING.from) : call(db, uid, w.fights || 1, FEE))); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }
     const at = await stands(db, pid), hunt = w.on === 'ground' ? KING.from : KING.hunt;
     if (made.ok !== true || await openIn(db, pid) !== 2) { bad.push(`${tag}: answered ${JSON.stringify({ ...made, boss_call: null }).slice(0, 240)}, the instance reads ${JSON.stringify(at)}`); return { bad, ends }; }
     if (at.hunt_id !== hunt || at.risk !== w.risk || at.room_risk !== w.room || (at.danger === null) !== (w.risk === null) || at.danger_top !== at.danger) {
@@ -776,7 +801,8 @@ async function forged(boot) {
   const M = await H.loadEdge(H.ROOT);
   await db.query('update public.hr_hunt_config set enabled = true where id');
   const uids = UIDS.slice(0, 2);
-  const pid = await party(db, M, uids, { level: 60, names: 'Bossf' });
+  /* Level 42: with its Talents (1946-talent-roads.sql) a Level 60 pair fells him at 80 s, inside the first window */
+  const pid = await party(db, M, uids, { level: 42, names: 'Bossf' });
   const made = await call(db, uids[0], 2, FEE);
   if (made.ok !== true) return ['BD-FORGED the call answered ' + JSON.stringify(made)];
   const anchorMs = Date.UTC(2026, 9, 25, 12, 0, 0);
@@ -917,7 +943,50 @@ async function forged(boot) {
   return bad;
 }
 
+/* BD-TALLY, THE PAY: a series of three won with two left to do. The task finishes on the second win, the third adds nothing, and one payment lands as the
+   hunt ends: her gold, once, on one claim. A lone hero whose task was taken after the last of its wins keeps it at nothing. */
+async function tallyDoors(door, boot) {
+  const bad = [], { db } = await boot();
+  await H.pinDice(db);
+  const M = await H.loadEdge(H.ROOT);
+  await db.query('update public.hr_hunt_config set enabled = true where id');
+  const row = EM[KING.monster], ADD = EM[ADD_ID], keep = { hp: row.hp, atk: row.atk, aim: row.aim, spells: row.spells }, keepAdd = { hp: ADD.hp, atk: ADD.atk, aim: ADD.aim };
+  const task = (await q(db, 'select task_id, target, gold::int as gold from public.hr_tally_tasks where monster_id = $1', [KING.of]))[0];
+  const anchorMs = Date.UTC(2026, 9, 25, 12, 0, 0);
+  /* Both takes carry one clock, an hour past the fights: only where it was taken tells them apart. */
+  const play = async (uid, name, inTown, kills) => {
+    await solo(db, M, uid, { name });
+    if (inTown) await holdKing(db, [uid], anchorMs + 3600000, kills);
+    const made = await call(db, uid, 3, FEE);
+    if (made.ok !== true) throw new Error('harness: the call answered ' + JSON.stringify({ ...made, boss_call: null }));
+    const room = await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and ended_at is null', [uid]);
+    await backdate(db, room, anchorMs);
+    if (!inTown) await holdKing(db, [uid], anchorMs + 3600000, kills);
+    const got = await fightToEnd(db, M, door, [uid], room, anchorMs, { fights: 3 });
+    if (got.length !== 1 || got[0].call_won !== 3) throw new Error('harness: the series reads ' + JSON.stringify(got.map((g) => [g.end_reason, g.call_won])));
+  };
+  for (const inst of [row, PM[KING.monster]]) Object.assign(inst, SOFT);
+  for (const inst of [ADD, PM[ADD_ID]]) Object.assign(inst, SOFT_ADD);
+  try {
+    const [done, late] = [UIDS[36], UIDS[37]];
+    await play(done, 'Tala', true, task.target - 2);
+    const paid = await q(db, `select gold, gold_in from public.player_ledger where user_id = $1 and intent = 'tally_pay:' || $2`, [done, task.task_id]);
+    const claims = await q(db, 'select ordinal, kills, gold from public.hero_tally_claims where user_id = $1', [done]);
+    if (paid.length !== 1 || Number(paid[0].gold) !== task.gold) bad.push(`BD-TALLY ${door}: the finished task paid ${JSON.stringify(paid)}, want one row of ${task.gold}`);
+    if (claims.length !== 1 || claims[0].ordinal !== 1 || claims[0].kills !== task.target) bad.push(`BD-TALLY ${door}: the finished task's claims read ${JSON.stringify(claims)}`);
+    if (await kingTask(db, done) !== null) bad.push(`BD-TALLY ${door}: a paid task is still held, at ${await kingTask(db, done)}`);
+    if (await purse(db, done) !== 200000 - 3 * FEE + task.gold) bad.push(`BD-TALLY ${door}: the purse reads ${await purse(db, done)}, want ${200000 - 3 * FEE + task.gold}`);
+    await play(late, 'Talb', false, 0);
+    if (await kingTask(db, late) !== 0) bad.push(`BD-TALLY ${door}: a task taken after he fell reads ${await kingTask(db, late)}, want 0`);
+  } finally {
+    for (const inst of [row, PM[KING.monster]]) Object.assign(inst, keep);
+    for (const inst of [ADD, PM[ADD_ID]]) Object.assign(inst, keepAdd);
+  }
+  return bad;
+}
+
 const ARMS = {
+  tally: async (boot) => [...await tallyDoors('fire', boot), ...await tallyDoors('viewed', boot)],
   verb: async (boot) => { const { db } = await boot(); await H.pinDice(db); const M = await H.loadEdge(H.ROOT); await db.query('update public.hr_hunt_config set enabled = true where id'); return verbArms(db, M); },
   forged,
   reuse: async (boot) => {
@@ -938,18 +1007,19 @@ const ARMS = {
   },
 };
 
-const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uuid,integer,text)', apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)', quote: 'public.hr_boss_call_quote(uuid,integer,text)',
+const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uuid,integer,text)', apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)', told: 'public.hr_party_told_ms(uuid,integer,uuid,integer,text,text)', quote: 'public.hr_boss_call_quote(uuid,integer,text)',
   settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', best: 'public.hr_bestiary_of(uuid,integer)', closed: 'public.hr_boss_call_closed()', felled: 'public.hr_boss_call_felled()',
   pays: 'public.hr_boss_call_pays(jsonb,text)', plan: 'public.hr_boss_call_plan(uuid,jsonb,timestamp with time zone)', step: 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)',
-  inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
+  inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', tally: 'public.hr_tally_called_win(uuid,integer,uuid,text,timestamp with time zone)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
 const MUTANTS = [
   /* BD-REUSE (QA pass 12): 1117's freeze as it landed first wrote the room's Risk ahead of clearing the ground's (hunt_instances_room_risk_ck) */
   { name: 'the freeze writes the room\'s Risk while the last ground\'s still stands', fn: FN.freeze, find: 'v_ls, new.slot), v_i.hunt_id);\n',
     repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n', arm: 'reuse', want: /BD-REUSE fire 2 .*room_risk_ck/ },
   { name: 'a room called again keeps its first Risk', fn: FN.freeze, find: 'or v_i.room_risk is distinct from v_room then', repl: 'or (v_room is not null and v_i.room_risk is null) then', arm: 'reuse', want: /BD-REUSE fire 5 .*the instance reads/ },
-  { name: 'the next ground keeps the room\'s Risk', fn: FN.freeze, find: 'danger_top = v_start, room_risk = null where', repl: 'danger_top = v_start where', arm: 'reuse', want: /BD-REUSE fire 3 .*room_risk_ck/ },
-  /* 1093-party-rule.sql: a called room is ONE fight, so its cascade is proven whatever the leader's line says (the engine's roomOf) */
-  { name: 'a room\'s cascade end is refused under The rest hunt on', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+  { name: 'the next ground keeps the room\'s Risk', fn: FN.freeze, find: 'depth_limit = v_limit, room_risk = null where', repl: 'depth_limit = v_limit where', arm: 'reuse', want: /BD-REUSE fire 3 .*room_risk_ck/ },
+  /* 1093-party-rule.sql: a called room is ONE fight, so its cascade is proven whatever the leader's line says (the engine's roomOf). Since
+     1913-party-fall-together.sql a death in the room is proven by the fall line alone, a leave by either line: the plant is in the one that stands alone */
+  { name: 'a room\'s cascade end is refused under The rest hunt on', fn: 'public.hr_party_fall_together_of(uuid,integer,uuid)',
     find: '                    and (exists (select 1 from public.hr_boss_calls c where c.hunt_id = s.hunt_id)',
     repl: '                    and false and (exists (select 1 from public.hr_boss_calls c where c.hunt_id = s.hunt_id)', arm: 'doors', want: /BD-|THREW/ },
   { name: 'the settle takes a forged record', fn: FN.apply, find: "(p_analyzer ? 'fight' and not public.hr_boss_fight_ok(p_analyzer->'fight', v_s.hunt_id))", repl: 'false', arm: 'forged', want: /BD-RECORD/ },
@@ -995,6 +1065,9 @@ const MUTANTS = [
   { name: 'the press spends no stamina', fn: FN.verb, find: 'set stamina_ms = v_stam - v_c.fight_stamina_ms, stamina_at = v_m.hunt_from,', repl: 'set stamina_ms = v_stam, stamina_at = v_m.hunt_from,', arm: 'verb', want: /BD-ALONE|BD-CHARGE/ },
   { name: 'a hero with no stamina may call', fn: FN.quote, find: "if v_m.user_id = p_user and v_m.slot = p_slot then v_why := 'call_stamina';", repl: 'if v_m.user_id = p_user and v_m.slot = p_slot then v_why := null;', arm: 'verb', want: /BD-SHORT/ },
   { name: 'a member with no stamina is taken along', fn: FN.quote, find: "else v_why := 'party_stamina'; v_who := public.hr_character_name(v_m.user_id, v_m.slot); end if;", repl: 'end if;', arm: 'verb', want: /BD-SHORT/ },
+  /* TOLD FIRST (1912-party-told-before-bold.sql) */
+  { name: 'a Call Out opens before the party is told', fn: FN.told, find: 'select case when min(n.at) is null then null', repl: 'select case when true then 0', arm: 'doors', want: /BD-BOTH .*TOLD the party was not told first/ },
+  { name: 'a Call Out takes back what it told', fn: FN.verb, find: "    if v_r->>'error' = 'party_told' then return v_r; end if;\n", repl: '', arm: 'doors', want: /BD-BOTH .*TOLD it left/ },
   { name: 'the next fight is free', fn: FN.step, find: 'v_g := public.hr_purse_move(p_user, -v_s.call_fee, 0);', repl: 'v_g := public.hr_purse_of(p_user);', arm: 'series', want: /BD-SERIES/ },
   { name: 'the next fight costs no stamina', fn: FN.step, find: 'set stamina_ms = stamina_ms - v_s.call_stamina_ms, stamina_at = v_at', repl: 'set stamina_ms = stamina_ms, stamina_at = v_at', arm: 'series', want: /BD-SERIES/ },
   { name: 'the next fight is charged twice', fn: FN.step, find: 'set stamina_ms = stamina_ms - v_s.call_stamina_ms, stamina_at = v_at', repl: 'set stamina_ms = stamina_ms - 2 * v_s.call_stamina_ms, stamina_at = v_at', arm: 'series', want: /BD-SERIES|BD-STAM|THREW/ },
@@ -1004,6 +1077,13 @@ const MUTANTS = [
   { name: 'the series never ends at its count', fn: FN.plan, find: 'where h.id is null or h.call_fights is null or h.call_fight >= h.call_fights) then return null; end if;', repl: 'where h.id is null or h.call_fights is null) then return null; end if;', arm: 'series', want: /BD-SERIES|THREW/ },
   { name: 'the series stops after one fight', fn: FN.settle, find: "elsif v_end = 'boss_felled' and nullif(current_setting('hr.boss_plan', true), '') is not null", repl: "elsif false and nullif(current_setting('hr.boss_plan', true), '') is not null", arm: 'series', want: /BD-SERIES/ },
   { name: 'a win is not counted', fn: FN.step, find: 'update public.hunt_sessions set call_won = call_won + 1 where id = p_session;', repl: 'null;', arm: 'series', want: /BD-SERIES/ },
+  /* ── HER TASK (1943-tally-called-wins.sql) ── */
+  { name: 'a called win leaves her task where it was', fn: FN.step, find: 'perform public.hr_tally_called_win(p_user, p_slot, p_session, v_c.call_id, coalesce(v_s.ended_at, v_s.settled_to));', repl: 'null;', arm: 'tally', want: /BD-TALLY/ },
+  { name: 'every window in the room counts for her task', fn: FN.step, find: "v_end := p_h->>'ended'; v_held := p_h->>'held';", repl: "v_end := p_h->>'ended'; v_held := p_h->>'held'; perform public.hr_tally_called_win(p_user, p_slot, p_session, v_c.call_id, coalesce(v_s.ended_at, v_s.settled_to));", arm: 'doors', want: /BD-TALLY/ },
+  { name: 'a win is read against the start of its fight', fn: FN.step, find: 'coalesce(v_s.ended_at, v_s.settled_to));', repl: 'v_s.fight_from);', arm: 'series', want: /BD-TALLY/ },
+  { name: 'a task taken in town waits on the clock', fn: FN.tally, find: 't.taken_in is distinct from p_session or ', repl: '', arm: 'tally', want: /BD-TALLY/ },
+  { name: 'a win before the take counts', fn: FN.tally, find: ' and (t.taken_in is distinct from p_session or t.taken_at <= p_at)', repl: '', arm: 'tally', want: /BD-TALLY/ },
+  { name: 'only the leader\'s task counts', fn: FN.tally, find: 't.user_id = p_user and', repl: "t.user_id = p_user and p_user = (select p.leader_user from public.hunt_parties p join public.hunt_party_members m on m.party_id = p.id where m.user_id = p_user) and", arm: 'doors', want: /BD-TALLY/ },
   { name: 'stamina never stops the series', fn: FN.plan, find: "if public.hr_stamina_of(v_m.user_id, v_m.slot, v_m.settled_to) < v_m.call_stamina_ms then v_short := 'stamina'; end if;", repl: '', arm: 'series', want: /BD-STAM|THREW/ },
   { name: 'gold never stops the series', fn: FN.plan, find: "if coalesce(v_p, 0) - v_b - v_f < v_floor then v_short := 'gold_out'; end if;", repl: '', arm: 'series', want: /BD-GOLD|THREW/ },
   { name: 'the series spends the hero\'s "Keep at least"', fn: FN.plan, find: "v_floor := greatest(0, coalesce((public.hr_hunt_supply_of(v_m.user_id, v_m.slot, v_m.preset)->>'gold_floor')::bigint, 0));", repl: 'v_floor := 0;', arm: 'series', want: /BD-GOLD/ },

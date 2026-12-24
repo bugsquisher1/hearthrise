@@ -148,11 +148,11 @@ const BARS = {
   good: { eat: 75, tmode: 'weakest', spells: {
     tank: [['challenge'], ['power_strike']],
     healer: [['circle_of_renewal', [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_80' }]], ['greater_mend', [under_('ally_hp_pct', 85, 'lowest')]]],
-    /* (the spell rule, Tyler 32-2 and 32-3: Cleave merged into Turning Blow, the axes' strike is Rend) */
+    /* (the spell rule, Tyler 32-2 and 32-3: Cleave merged into Sweeping Blow, the axes' strike is Rend) */
     hammer: [['turning_cut', []], ['power_strike']], axes: [['turning_cut', []], ['rend']],
     mage: { rat_king: [['fireball', [aoe(3)]], ['frost_lance']], chief_coppercap: [['fireball', []]], krells_hold: [['fireball', [aoe(3)]], ['frost_lance']] }, bow: [['flame_volley', [aoe(2)]], ['precision_shot']] } },
 };
-/* DOES EACH QUESTION BITE? The good bar with one answer taken away. At the Chief the Mage keeps Fireball, his one spell he doesn't resist, so "no area slot" there is the hammer's Turning Blow. */
+/* DOES EACH QUESTION BITE? The good bar with one answer taken away. At the Chief the Mage keeps Fireball, his one spell he doesn't resist, so "no area slot" there is the hammer's Sweeping Blow. */
 const without = (spells) => ({ ...BARS.good, spells: { ...BARS.good.spells, ...spells } });
 BARS.noChallenge = without({ tank: [['power_strike']] });
 BARS.noArea = without({ hammer: [['power_strike']], mage: { rat_king: [['frost_lance']], chief_coppercap: [['fireball', []]], krells_hold: [['frost_lance']] } });
@@ -234,7 +234,7 @@ function tryOnce(call, c, seed) {
     ground, spanMs: (call.hall ? BOSS_HALL_RULES : BOSS_CALL_RULES).limitMs + 30000, windowMs: TRACE ? 10000 : 30000, secret: secretOf(seed), equipment: (role, i) => kits[i],
     bar, leaveTogether: true, ...(RISK ? { plan: { risk: RISK, danger: 0 } } : {}), ...(c.temperSteps ? { temperSteps: c.temperSteps } : {}),
     ...(named ? { options: (role) => (role === 'tank' || role === 'healer' || !named.tmode ? {} : { target_mode: named.tmode }) } : {}),
-    bag: (role, i) => (kits[i].ammo === 'bronze_arrows' ? { bronze_arrows: { loaded: 1 } } : {}),
+    bag: (role, i) => (/^bronze_(arrows|bolts)$/.test(kits[i].ammo) ? { [kits[i].ammo]: { loaded: 1 } } : {}),
     onWindow: (o) => {
       if (TRACE) traceWindow(o, roles);
       for (const [id, r] of Object.entries(o.units || {})) units[id] = r;

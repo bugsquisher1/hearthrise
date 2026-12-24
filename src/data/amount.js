@@ -44,6 +44,9 @@
 //                  at item Level 60 and 75 at 300, and the scale test failed on it (MEASURED, stage3 scale cells). 15 is the share's size at
 //                  the reference (1.25 x 60). A blow with an element (a spell, a necrotic or storm swing) reads ward; a plain blow reads
 //                  armor. A piece with no weight (a weapon, jewelry, a shield, a cape) counts its item Level on both
+//                  shieldArmorSteps (owner 2026-12-23: a full heavy set on a tank takes 10 to 12% off a hit, 5 to 7% before): heavy's armor on a
+//                  hero that wears a shield with a one-hand weapon. MEASURED on the full set over light: 10.0%, all Reinforced 12.1%; on Bold the
+//                  party held the same step on 8 grounds, 0 deaths in 108 party-hours before and after, Level XP within 1.3%
 //   cutSteps       THE GEAR CUTS ON THE SCALE (owner 2026-12-22: Reinforced and Heavy cost accuracy and gave nothing back here, Fitted and
 //                  True the reverse): item Levels a cut adds to its piece's part of ONE rating, as defenseSplit does. Reinforced and Fitted
 //                  move both defense ratings (src/core/hunt/amount.js defenseGearPm), Heavy and True the offense rating (danger.js gearPartPm).
@@ -67,7 +70,7 @@ export const AMOUNT = Object.freeze({
   blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, ranged: 600, magic: 820, neutral: 580 }),
   pressurePm: 450,
   defenseSplit: Object.freeze({
-    heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 }),
+    heavy: Object.freeze({ armorSteps: 15, wardSteps: -15, shieldArmorSteps: 52 }),
     medium: Object.freeze({ armorSteps: 0, wardSteps: 0 }),
     light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),
   }),
@@ -77,7 +80,7 @@ export const AMOUNT = Object.freeze({
   }),
   ammoSteps: Object.freeze({
     iron_arrows: 4, steel_arrows: 8, mithril_arrows: 12, rune_arrows: 15, emberhead_arrows: 18, dawnpoint_arrows: 20,
-    iron_bolts: 4,
+    iron_bolts: 4, steel_bolts: 8, mithril_bolts: 12, rune_bolts: 15, emberhead_bolts: 18, dawnpoint_bolts: 20,
     iron_whetstone: 4, steel_whetstone: 8, mithril_whetstone: 12, rune_whetstone: 15, ember_whetstone: 18, dawn_whetstone: 20,
   }),
 });

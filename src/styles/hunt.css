@@ -86,7 +86,7 @@
 .ht-pips > i { display: block; width: 8px; height: 8px; background: var(--steel-sep); }
 .ht-pips > i.is-on { background: var(--gold); }
 .ht-pips > i > b { display: block; height: 100%; background: var(--gold-2); }
-.ht-steps:has(.ht-pips > i:nth-child(9)) .ht-pips > i { width: 4px; }
+.ht-steps:has(.ht-pips > i:nth-child(9)) .ht-pip { width: 4px; }
 .ht-end { font-size: var(--t-micro); color: var(--gold-2); white-space: nowrap; }
 /* A training session's hour fee follows its time left (hunt-topbar.js): the rule before the buttons moves to the fee. */
 .ht-bar:has(.ht-fee:not([hidden])) .ht-clock { padding-right: 0; margin-right: 0; border-right: 0; }
@@ -486,6 +486,10 @@
 .hb-socket.is-ammo { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
 .hb-socket.is-ammo:hover .hb-socket-ico, .hb-socket.is-ammo:focus-visible .hb-socket-ico { box-shadow: var(--steel-well), inset 0 0 0 1px var(--gold); }
 .hb-socket.is-ammo.is-dry .hb-socket-k { color: var(--hud-hp-ink); }
+/* the red ! of a weapon with nothing it can fire, on the picture's corner (a phone has no picture: before the words) */
+.hb-socket.is-ammo { position: relative; }
+.hb-socket-mark { display: none; }
+.hb-socket.is-marked > .hb-socket-mark { display: grid; place-items: center; position: absolute; top: -5px; right: 50%; margin-right: calc(clamp(40px, 10.15625vw - 62px, 68px) / -2 - 5px); width: 18px; height: 18px; border-radius: 50%; background: var(--red); color: var(--bg-0); font: 800 var(--t-small)/1 var(--f-ui); pointer-events: none; }
 .hb-socket-ico { width: clamp(40px, 10.15625vw - 62px, 68px); height: clamp(40px, 10.15625vw - 62px, 68px); display: grid; place-items: center; background: var(--bg-1); box-shadow: var(--steel-well); }
 .hb-socket-ico .hh-icon.is-glyph .hs-glyph, .hb-socket-ico > .hs-glyph { width: 40%; height: 40%; color: var(--ink-3); }
 .hb-socket-k { font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
@@ -913,6 +917,7 @@ label.st-line { cursor: pointer; }
   /* the Ammo socket is a fifth line under Food, its words only (a hero that shoots nothing has none, and the row takes no room) */
   .hb-socket.is-ammo { grid-area: ammo; flex-direction: row; align-self: auto; line-height: 1.15; min-height: 0; }
   .hb-socket.is-ammo .hb-socket-ico { display: none; }
+  .hb-socket.is-marked > .hb-socket-mark { position: static; margin: 0; width: 14px; height: 14px; font-size: var(--t-micro); }
   /* The fight panel in two rows of thumb-sized controls: stance and Chase; the setup corner (its name, the saved
      setups, the sliders) and distance. */
   .hb-plaque { width: auto; align-self: center; display: grid; grid-template-columns: minmax(clamp(46px, calc((100vw - 667px) * .5), 64px), auto) auto auto auto auto; grid-template-rows: 36px 36px; gap: 3px 2px; grid-template-areas: "stance stance stance stance chase" "set prep more dist dist"; padding-left: 4px; }
@@ -1028,7 +1033,7 @@ label.st-line { cursor: pointer; }
   /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): where the hunt is, then how deep beside the way out of it (QA pass 13,
      844x390: name, depth, clock and presses on three rows stood over the hero); the clock, Details and Summary wait for the sheet to close. */
   .hs-widget.is-squeezed .ht-bar { flex-wrap: wrap; row-gap: 0; }
-  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]),
+  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, .hh-tool[data-hs-act="details"], .hh-tool[data-hs-act="summary"]),
   .hs-widget.is-squeezed .ht-bar:has(> .ht-leaving:not([hidden])) .ht-mark { display: none; }
   .app .hs-widget.is-squeezed .ht-bar .ht-ground { display: contents; }
   /* ...and the name its own line in it, whole (QA pass 4: "The S..." at 66 of 99 px): it wraps at its words rather than give way to an ellipsis. */

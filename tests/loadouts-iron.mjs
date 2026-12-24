@@ -29,6 +29,8 @@
 //         its own bar; in a hunt it is what the hunt plays
 //   LD-16 a hero whose Action Bar is all for another weapon type is not Ready: its row in Party Readiness is Add Abilities, whole beside a name of twenty
 //         letters, its tooltip says why; the press sends one intent for that hero that fills empty slots alone, and the row reads Ready
+//   LD-17 a ring fits either hand (gear review G16): the worn pair saved the other way round is nothing to change and nothing missing, a shared ring stays
+//         on, and only the ring that is new is marked, put on, or said to be missing (1813-setup-ring-hands.sql puts them on by the same rule)
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -38,10 +40,11 @@
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
 // mutant-anchors: src/shell/windows/hunt-prep.js src/shell/windows/hunt-prep/builder.js src/styles/iron-loadouts.css src/shell/widgets/action-bar.js src/shell/windows/hunt-iron-page.js
-// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js src/shell/readiness.js
+// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js src/shell/readiness.js src/shell/bar-draft.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
+import { moveOf } from '../src/data/abilities.js';   // the axes' small heal is saved as the bow's own
 
 const DIR = 'src/shell/windows/hunt-prep/';
 const W = '[data-hs-win="hunt-prep"] ';
@@ -270,10 +273,12 @@ async function drags(open, fails) {
   const bar = () => page.evaluate((w) => [...document.querySelectorAll(w + '.ld-grp')].map((g) => [...g.querySelectorAll('.ld-cell[data-tip^="slot."]')].map((c) => c.getAttribute('aria-label').split(',')[0]).join('>')), W);
   const mid = (g, n) => page.evaluate(([w, i, k]) => { const e = document.querySelectorAll(w + '.ld-grp')[i].querySelectorAll('.ld-cell')[k], b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, [W, g, n]);
   const drag = async (a, b) => { await page.mouse.move(...a); await page.mouse.down(); await page.mouse.move(a[0] + 8, a[1] + 3); await page.mouse.move(...b, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(400); };
+  /* (which bar slot holds what: a group lists its tiles in slot order, so two groups can trade slots and read the same) */
+  const held = () => page.evaluate((w) => [...document.querySelectorAll(w + '.ld-cell[data-tip^="slot."]')].map((c) => c.getAttribute('data-slot') + ' ' + c.getAttribute('aria-label').split(',')[0]).join('>'), W);
   s.calls.length = 0;
-  const was = await bar();
+  const was = await bar(), stood = await held();
   await drag(await mid(0, 0), await mid(1, 1));
-  if (JSON.stringify(await bar()) !== JSON.stringify(was)) fails.push('LD-7 a supply dropped among the abilities moved: ' + JSON.stringify([was, await bar()]));
+  if (await held() !== stood) fails.push('LD-7 a supply dropped among the abilities moved: ' + JSON.stringify([stood, await held()]));
   await drag(await mid(0, 0), await mid(0, 1));
   const now = await bar(), a = was[0].split('>'), b = now[0].split('>');
   if (b[0] !== a[1] || b[1] !== a[0] || now[1] !== was[1]) fails.push('LD-7 a tile dragged onto the next one does not trade places: ' + JSON.stringify([was, now]));
@@ -393,7 +398,7 @@ async function locked(open, shot, fails) {
     await shot(page, 'loadouts-locked-bar-' + (lang || 'en'));
     await act(page, 'ld-moves'); await page.waitForTimeout(600);
     const after = await row(), now = held(), opts = sent(s, 'hr_action_set_options'), added = now.filter((id, i) => id !== was[i]);
-    if (wrote(s).join() !== 'set_options:0' || opts.length !== 1 || !added.includes('precision_shot') || was.some((id, i) => id && id !== now[i])) fails.push(at + 'Add Abilities sent ' + JSON.stringify([wrote(s), added, now]));
+    if (wrote(s).join() !== 'set_options:0' || opts.length !== 1 || !added.includes('precision_shot') || was.some((id, i) => id && id !== now[i] && moveOf('ranged', id) !== now[i])) fails.push(at + 'Add Abilities sent ' + JSON.stringify([wrote(s), added, now]));
     if (after.says !== say[2] || after.press) fails.push(at + 'after it the row reads ' + JSON.stringify(after));
     await close(r, fails, at);
   }
@@ -453,6 +458,33 @@ async function away(open, shot, fails) {
     if (await says(r.page) !== want) fails.push('LD-14 refused for ' + body.error + ', it says ' + JSON.stringify(await says(r.page)));
   }
   await close(r, fails, 'LD-14');
+}
+
+/* A RING FITS EITHER HAND: the hero wears copper and jasper; Packs, in use, and Boss Nights were saved with the pair turned (Boss Nights as
+   it is worn, the second time), Long Shots with jasper and a signet */
+async function rings(open, fails) {
+  const hands = (bag) => (e) => {
+    L.kits()(e);
+    Object.assign(e.equipment, { ring1: 'copper_ring', ring2: 'seam_jasper_band' });
+    if (bag) e.inventory.banded_signet = 1;
+    e.hunt_presets.forEach((p, i) => Object.assign(p.gear, i === 2 ? { ring1: 'seam_jasper_band', ring2: 'banded_signet' } : i === 1 && !bag ? { ring1: 'copper_ring', ring2: 'seam_jasper_band' } : { ring1: 'seam_jasper_band', ring2: 'copper_ring' }));
+  };
+  const read = (page) => page.evaluate((w) => { const all = (q) => [...document.querySelectorAll(w + '.ld-gear > ' + q)].map((e) => e.getAttribute('data-tip')).filter((t) => /ring/.test(t)).join(), b = document.querySelector(w + '[data-hs-act="apply"]');
+    return { note: (document.querySelector(w + '.ld-note') || {}).textContent || '', fresh: all('.is-new'), gone: all('.is-gone'), rings: [...document.querySelectorAll(w + '.ld-gear > [data-tip^="gear.ring"]')].map((e) => e.getAttribute('aria-label')).join('|'), off: !b || b.disabled }; }, W);
+  for (const bag of [true, false]) {
+    const r = await window1(open, hands(bag), SIZES[0]), at = 'LD-17 ' + (bag ? '' : 'with no signet in the bag ');
+    if (!r.ok) { fails.push(at + 'Loadouts did not open'); await r.ctx.close(); continue; }
+    const { page, s } = r, used = await read(page);
+    if (/Unsaved/.test(used.note) || used.fresh || used.gone) fails.push(at + 'the loadout in use, its rings turned, reads ' + JSON.stringify(used));
+    await stand(page, 2); await page.waitForTimeout(400);
+    const pair = await read(page);
+    if (pair.fresh || pair.gone || pair.off) fails.push(at + 'the worn pair saved ' + (bag ? 'the other way round' : 'as it is worn') + ' reads ' + JSON.stringify(pair));
+    await stand(page, 3); await page.waitForTimeout(400);
+    const one = await read(page);
+    if (one.fresh !== 'gear.ring1' || !/Banded Signet.*Seam Jasper Band/.test(one.rings) || one.gone !== (bag ? '' : 'gear.ring1') || one.off === bag) fails.push(at + 'one shared ring on the other hand reads ' + JSON.stringify(one));
+    if (bag) { s.calls.length = 0; await act(page, 'apply'); await page.waitForTimeout(400); if (sent(s, 'hr_hunt_preset_apply').length !== 1) fails.push(at + 'Equip Loadout sent ' + JSON.stringify(wrote(s))); }
+    await close(r, fails, 'LD-17');
+  }
 }
 
 /* A LOADOUT KEEPS WHAT WAS SAVED IN IT (1794-setup-keeps-gear.sql): the one in use, its hero wearing something else, draws its own gear, marks what is
@@ -584,6 +616,7 @@ async function checks(overrides, shots, opts) {
     if (runs('LD-15')) await keeps(open, shot, fails);
     if (runs('LD-16')) await locked(open, shot, fails);
     if (runs('LD-17')) await trimmed(open, fails);
+    if (runs('LD-17')) await rings(open, fails);
   });
 }
 const MUTANTS = [
@@ -626,7 +659,7 @@ const MUTANTS = [
   ['LD-14 a Rare in Storage is marked', DIR + 'loadout-bar.js', ': p.escrow ? t(', ': p.stored || p.escrow ? t('],
   ['LD-14 the hero who wears it is not named', DIR + 'setups.js', '.then((r) => heldBy(r, ctx))', ''],
   ['LD-14 the missing piece is not read from the answer', 'src/session/refusal.js', "b.error === 'missing_item' && typeof b.item", 'false && typeof b.item'],
-  ['LD-15 the loadout in use draws what is worn, not what it saved', DIR + 'loadouts.js', '!on.row || (mine && hunting), gear', '!on.row || mine, gear'],
+  ['LD-15 the loadout in use draws what is worn, not what it saved', DIR + 'loadouts.js', '!on.row || (mine && hunting), worn =', '!on.row || mine, worn ='],
   ['LD-15 Overwrite is not offered on it', DIR + 'loadouts.js', "(isWorn(x) && !s.unsaved && !sold ? '' :", "(isWorn(x) && !sold ? '' :"],
   ['LD-15 Equip Loadout is lit over the player\'s own change', DIR + 'loadouts.js', "{ act: 'apply', primary: !worn && !s.reading && !lacks, off:", "{ act: 'apply', primary: !s.reading && !lacks, off:"],
   ['LD-15 a sold weapon is said as a fault of the one in use', DIR + 'loadouts.js', ": requires && !worn ? [requires, ' is-bad']", ": requires ? [requires, ' is-bad']"],
@@ -635,10 +668,13 @@ const MUTANTS = [
   ['LD-15 its own bar is read once and never again', DIR + 'builder.js', "at = inUse ? draftKey(draftFrom(live)) : '';", "at = '';"],
   ['LD-15 a hunt with another weapon type says nothing of it', DIR + 'loadouts.js', 'unsaved = mine && (hunting ? other : differs(gear, worn))', 'unsaved = mine && !hunting && differs(gear, worn)'],
   ['LD-15 Equip Loadout is offered and changes nothing', DIR + 'loadout-bar.js', '|| (!!g && !!now && !g.piece && !g.gone && g.id === now.id)', ''],
-  ['LD-15 in a hunt it draws the set at home', DIR + 'loadouts.js', '!on.row || (mine && hunting), gear', '!on.row, gear'],
+  ['LD-15 in a hunt it draws the set at home', DIR + 'loadouts.js', '!on.row || (mine && hunting), worn =', '!on.row, worn ='],
+  ['LD-17 a ring is looked for on the hand it was saved on', DIR + 'loadout-bar.js', 'return same(turned) > same(gear) ? turned : gear;', 'return gear;'],
+  ['LD-17 the pair is always turned', DIR + 'loadout-bar.js', 'return same(turned) > same(gear) ? turned : gear;', 'return turned;'],
   ['LD-16 a bar of another weapon type offers no press', DIR + 'loadouts.js', "bar = !!c && c.id === 'bar';", 'bar = false;'],
   ['LD-16 Add Abilities does nothing', DIR + 'loadouts.js', "if (to) runIntent(sc, repaint, () => addWeaponMoves(to)", "if (to) runIntent(sc, repaint, async () => ({ ok: true })"],
   ['LD-16 the hero reads Ready', 'src/shell/readiness.js', 'bar = s && barLine(cs, s);', 'bar = null;'],
+  ['LD-16 the small heal alone makes a bar fit the weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'],
   ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
 ];
 async function main() {

@@ -848,9 +848,11 @@ const cases = {
        Help page wait for the Sewer (owner 2026-12-22: it comes before the Thicket), where a hero has time to read, and Decide once for the second return */
     /* TAMSIN FIRST (designer 2026-11-10, the first ten minutes): her rats before the first hunt, her count while it runs, "Tamsin owes you" when it is
        done, the helmet worn in town, then back down, and "After the Cellar" only on that second trip */
+    /* (no "Add to your bar" card since 2026-12-23: a sword and shield starts with its own recovery, Stand Fast, on the bar; tutorial-once.mjs
+       TO-15 plays the card for a weapon whose recovery is not on its starting bar) */
     /* PLANT YOUR LAND IN TOWN (audit 2026-11-18 A4): home from the first hunt, before back down, never two minutes into it */
     const want = ['tamsins_rats', 'to_the_cellar', 'first_kill', 'first_level', 'bar_intro', 'rats_count', 'tamsin_owes', 'styles', 'equip_upgrades', 'plant_land', 'back_down', 'earn_the_thicket',
-      'leave_cellar', 'sell_loot', 'add_skill', 'weighhouse', /* the Sewer */ 'food_when', 'first_spell', 'help_page',
+      'leave_cellar', 'sell_loot', 'weighhouse', /* the Sewer */ 'food_when', 'first_spell', 'help_page',
       'loot_rules', 'tamsins_task', 'into_the_thicket', 'tamsin_pays', 'cook_catch', 'save_setup', 'own_runes', null];
     if (order.join() !== want.join()) return 'a sword-and-shield hero walks ' + order.join(' > ') + ', wanted ' + want.join(' > ');
     /* NO SOLO WALL: paid, a solo hero at the Sewer's floor is done (What next), at any Level up to the Sewer's top. */
@@ -1724,7 +1726,7 @@ const cases = {
     if (!below || below.id !== 'go_below') return 'a four just gathered in town is shown ' + (below && below.id) + ', want Into the sewer, together';
     const pick = M.tut.currentCard(deep());
     const ps = pick && M.tut.cardFor(pick, deep());
-    if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Open Hunts, pick ' + ground.name + ' and choose a Risk.' || ps.textIn !== 'On Steady, heroes cannot die. On Bold, Rares are 25% more likely, but monsters hit 15% harder and heroes can die.') return 'at Level ' + L + ' the Risk card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);
+    if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Open Hunts, pick ' + ground.name + ' and choose a Risk.' || ps.textIn !== 'On Steady, heroes cannot die. On Bold, Rares are 25% more likely and the party can go past Depth 20, but heroes can die.') return 'at Level ' + L + ' the Risk card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);
     if (id(deep({ danger: { risk: 'steady', held: {}, playing: null } })) === 'risk_pick') return 'a Risk picked, the Risk card is still up';
     /* (lane/scale-early-grounds) the gate is a party ground ON THE SCALE at the hero's Level: read at the first Level from the recruits' on that no
        open scale ground's band holds (the Thicket's band now starts at the recruits' 5, so the Sewer's floor is no longer such a Level) */
@@ -2596,7 +2598,7 @@ const mutants = [
   { name: 'the Talent card stands over the first fight', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }],", "{ kind: 'talents_left' }],"]] },
   { name: 'the Talent card opens the Character window on its sheet, not its Talents tab', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "then its two ways', 'character', true, 'talents'),", "then its two ways', 'character', true),"]] },
+    edits: [['src/data/hunt-tutorial.js', "then the tab', 'character', true, 'talents'),", "then the tab', 'character', true),"]] },
   { name: 'a hero on Steady is asked to bless (only Bold dies)', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "    : !!f.death || (!!f.danger && (f.danger.risk === 'bold' ||", "    : true || (!!f.danger && (f.danger.risk === 'bold' ||"]] },
   { name: 'a company home from the Sewer is sent to the wolves under the Thicket', case: 'first-hour-roads',
@@ -2907,7 +2909,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "'shop', true, 'services'),", "'services', true),"]] },
   /* iron play-test P2-7: an open card's one way out is Got it; the cross is the folded tab's alone */
   { name: 'an open card loses the cross beside Got it', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', `esc(t('coach.minimize')) + '"></button>' + close + '<b>'`, `esc(t('coach.minimize')) + '"></button><b>'`]] },
+    edits: [['src/shell/launcher-coach.js', `esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">'`, `esc(t('coach.minimize')) + '"></button><b class="hs-coach-title">'`]] },
 ];
 
 /* fixtures/h1.js `plant`, widened to the world engine and its manifests (the map cases read them):

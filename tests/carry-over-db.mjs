@@ -377,7 +377,7 @@ const hunt = ({ worn }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   await asUser(lead);
 };
 async function door(db, which, o) {
-  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: hunt(o) });
+  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: hunt(o) });
   await run.warm();
   const worlds = [];
   for (let w = 2; w <= WINDOWS + 1; w++) {
@@ -575,7 +575,7 @@ const MUTANTS = [
   { name: 'a refusal carries no fresh quote', fn: OVER, find: "when v_q->>'error' in ('no_base', 'short_parts')", repl: "when false", want: /^CO-[34] .*(no_base|short_parts)/, test: refusals },
   { name: 'a rule refusal is let through to the take', fn: OVER, find: "  if coalesce(v_q->>'ok', 'false') <> 'true' then\n", repl: "  if false then\n", want: /^CO-3/, test: refusals },
   { name: 'a carried Trait keeps its rank', fn: OVER, find: ", traits = v_q->'traits' where id = v_p.id", repl: ' where id = v_p.id', want: /^CO-8 the press wrote/, test: grows },
-  { name: 'a carry lowers a rank', fn: RAISED, find: "greatest((t->>'rank')::int, v_top)", repl: 'v_top', want: /^CO-8 rank 3 onto/, test: grows },
+  { name: 'a carry lowers a rank', fn: RAISED, find: "greatest((t->>'rank')::int, least(v_top", repl: 'coalesce(least(v_top', want: /^CO-8 rank 3 onto/, test: grows },
   { name: 'a rank gained is free', fn: FEE_AT, find: 't.raise_hours_pm', repl: '0', want: /^CO-8 rank 1 onto/, test: grows },
   /* CO-7: each trigger Security named, as a catalogue row the replay is given (no body moves) */
   /* (lane/carry-rank, 2026-12-20) a rank gained burns its own gold, so the edge the sweep finds fell from 588 to 353. (2026-12-23) 1655 cut a Very

@@ -12,7 +12,6 @@ export const LOG = {
   heal_with: '{who} cura {target} em {n} com {source}.',
   heal_self_with: '{who} se cura em {n} com {source}.',
   heal_party: '{who}, com {source}, cura {target} em {n}.',
-  guard: '{target} protege um aliado e sofre {n}.',
   status_on: '{who} está sob efeito de {status}.',
   status_on_good: '{who} ganha {status}.',
   status_on_ground: '{who} deixa {status} para trás.',

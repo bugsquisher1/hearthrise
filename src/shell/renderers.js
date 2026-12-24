@@ -71,7 +71,6 @@ const renderHuntSummary = windowDoor('hunt-summary', new URL('./windows/hunt-sum
 const renderTally = windowDoor('tally', new URL('./windows/tally.js', import.meta.url).href + stamp, (m) => m.renderTally);
 const renderStorage = windowDoor('storage', new URL('./windows/storage.js', import.meta.url).href + stamp, (m) => m.renderStorage);
 const renderShop = windowDoor('shop', new URL('./windows/shop.js', import.meta.url).href + stamp, (m) => m.renderShop);
-const renderTalentAsk = windowDoor('talent-ask', new URL('./windows/talent-ask.js', import.meta.url).href + stamp, (m) => m.renderTalentAsk, sheets(summarySheet, characterSheet));
 const renderCharacters = windowDoor('characters', new URL('./windows/characters.js', import.meta.url).href + stamp, (m) => m.renderCharacters);
 /* the early game's windows under ?ui=iron share one sheet (src/styles/early.css) */
 const earlySheet = lazySheet(new URL('../styles/early.css', import.meta.url).href + stamp, 'early');
@@ -124,7 +123,6 @@ export const WINDOW_RENDERERS = Object.freeze({
   death: renderDeath,
   'play-cap': renderPlayCap,
   'faction-join': renderFactionJoin,
-  'talent-ask': renderTalentAsk,
   chat: renderChat,
   friends: renderFriends,
   clan: renderClan,

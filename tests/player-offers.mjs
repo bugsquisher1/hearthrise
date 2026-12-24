@@ -35,6 +35,9 @@
 //              reservation changed or cleared under the table
 //   PO-PANEL   the Trade tab's presses (src/shell/windows/market/offers.js actOffers) on the real session layer: Offer sends what
 //              the form holds; an answer lost on the way back keeps its key, so the second press is replayed (one listing)
+//   PO-ASK     Take asks first, as Buy does (played 2026-12-23: one press paid the whole offer, and the row said only the price each): the
+//              first press moves nothing and names the total, the second takes it; Cancel, or an offer that moved, asks anew; a lost
+//              answer's retry does not ask twice
 //   PO-SURFACE the grants: the three verbs the signed-in player's only, on the client baseline; the one body nobody's
 //   PO-ORACLE  a key decided for B, resent with the seller's read budget spent, answers B's name, B's other hero, B's account id, a name
 //              nobody has and a stranger's id ALIKE and moves nothing (1129-press-keys-hold.sql; the pre-EA Security review 2026-12-04
@@ -118,6 +121,12 @@ const MUTANTS = {
     patches: [['src/session/offer-intents.js', '    if (cs.status !== \'closed\') await cs.load(b);\n', '']] },
   panel_new_key_each_press: { why: 'a press after a lost answer sends a NEW key, so the server lists the offer twice',
     patches: [['src/shell/windows/market/offers.js', '  const g = f.gesture || holdGesture(f, {', '  const g = holdGesture(f, {']] },
+  take_pays_at_one_press: { why: 'Take pays the whole offer at its first press, the total never said',
+    patches: [['src/shell/windows/market/offers.js', "    if (row && takeAsks(sc, o.cs, row, uiIron(o.ctx.doc))) repaint(); else runRow(o, 'take', id);", "    runRow(o, 'take', id);"]] },
+  take_asks_for_another_count: { why: 'an offer that moved after the question is taken on the old answer (the total asked is not the total paid)',
+    patches: [['src/shell/windows/market/offers.js', "const takeKey = (o) => 'take:' + o.id + ':' + o.qty + ':' + o.each;", "const takeKey = (o) => 'take:' + o.id;"]] },
+  take_retry_asks_again: { why: 'the retry of a lost answer asks again instead of sending the press it already confirmed',
+    patches: [['src/shell/windows/market/offers.js', "  if (sc.offers.keys.has('take:' + o.id)) return false;\n", '']] },
   decided_key_resolves_name_free: { why: 'a decided key resolves the name typed with no read token (F2): a spent budget tells which names are the recipient\'s heroes',
     patches: [['supabase/migrations/' + HOLD, '    if v_read then v_for := public.hr_social_resolve(v_to); end if;\n    if not v_read or v_for = v_was then\n',
       '    v_for := public.hr_social_resolve(v_to);\n    if v_for = v_was then\n']] },
@@ -499,6 +508,49 @@ async function legs(db, { req, mk, ei, mi, oi, mm, st, pane, tx }) {
     ok(sc.msg === tx.t('shop.offer_sent', { qty: '3', item: (await import(pathToFileURL(join(ROOT, 'src/shell/widgets/bits.js')).href)).itemNameFor(ITEM, 3), name: NAMEB }),
       `PO-PANEL: the press said ${brief(sc.msg)}`);
     ok(await store(A) === 37, 'PO-PANEL: the offer did not take exactly 3 from Storage');
+  });
+
+  // ══ PO-ASK ════════════════════════════════════════════════════════════
+  await leg('PO-ASK', async () => {
+    await stock();
+    const { itemNameFor } = await import(pathToFileURL(join(ROOT, 'src/shell/widgets/bits.js')).href);
+    const sc = st.marketScratch(pB.cs);
+    const o = { ctx: { account: pB.account, refresh() {}, character: pB.cs }, cs: pB.cs, sc, repaint() {} };
+    let id = null;
+    const press = async (act) => {
+      pane.actOffers(o, act, { type: 'click' }, { disabled: false, getAttribute: () => id });
+      await until(() => !sc.pending);
+      await until(() => sc.busy.size === 0);
+    };
+    const left = async () => Number((await one('select coalesce(sum(qty), 0)::int n from public.market_listings where id = $1', [id])).n);
+    const send = async (n) => {
+      const r = await offer(pA, { qty: n, to: NAMEB });
+      id = r && r.ok ? r.body.listed.listing_id : null;
+      await oi.readOffers(pB.account, pB.cs);
+    };
+    const asks = (n) => tx.t('shop.market_buy_ask', { count: String(n), name: itemNameFor(ITEM, n), price: tx.t('market.gold', { n: (n * FLOOR).toLocaleString('en-US') }) });
+    await send(4);
+    const g0 = await purse(B);
+    await press('of-take');
+    ok(await left() === 4 && await purse(B) === g0, `PO-ASK: the first press on Take left ${await left()} of 4 and paid ${g0 - await purse(B)}`);
+    ok(sc.msg === asks(4), `PO-ASK: the first press said ${brief(sc.msg)}, not the total`);
+    await press('of-keep');
+    ok(sc.msg === '' && !pane.takeAsked(sc, { id, qty: 4, each: FLOOR }), 'PO-ASK: Cancel left the question up');
+    await press('of-take');
+    ok(await left() === 4, 'PO-ASK: after Cancel one press takes the offer');
+    await mi.marketBuy(pB.account, pB.cs, { listing: id, qty: 1, maxEach: FLOOR, deliver: 'storage', key: uuid() });   // one of them taken on another device
+    await oi.readOffers(pB.account, pB.cs);
+    ok(await left() === 3, `PO-ASK: the fixture's own buy left ${await left()} of 4`);
+    const g1 = await purse(B);
+    await press('of-take');
+    ok(await left() === 3 && await purse(B) === g1 && sc.msg === asks(3), `PO-ASK: an offer that moved was not asked anew (left ${await left()}, said ${brief(sc.msg)})`);
+    const real = pB.cs.edgeIntent;
+    pB.cs.edgeIntent = async () => { pB.cs.edgeIntent = real; return { ok: false, status: 0, error: 'network' }; };
+    await press('of-take');   // confirmed; the answer is lost
+    ok(sc.msg === tx.t('shop.offer_lost') && await left() === 3, `PO-ASK: a lost answer said ${brief(sc.msg)}`);
+    await press('of-take');
+    ok(await left() === 0 && await purse(B) === g1 - 3 * FLOOR, `PO-ASK: the retry left ${await left()} and paid ${g1 - await purse(B)}, not ${3 * FLOOR}`);
+    ok(sc.msg === tx.t('shop.offer_taken', { qty: '3', item: itemNameFor(ITEM, 3), name: await nameOf(A) }), `PO-ASK: the take said ${brief(sc.msg)}`);
   });
 
   // ══ PO-SURFACE ════════════════════════════════════════════════════════

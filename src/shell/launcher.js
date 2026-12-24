@@ -11,7 +11,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
 import { pathShows } from '../session/path-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
-import { talentsOf } from '../session/talent-sections.js';
+import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
@@ -53,7 +53,7 @@ export function launcherRows(ctx) {
 
 /* TALENT POINTS TO SPEND, ON CHARACTER'S ICON (Tyler 2026-12-18: "There is no indication that i have points to spend"): the server's points
    less the spent (talent-sections.js), for the hero on screen. The coach's card says it once, and only with tips on. */
-const pointsFor = (ctx, r) => { const tl = r.id === (uiIron(ctx.doc) ? 'talents' : 'character') ? talentsOf(ctx.character, null, 'party') : null; return tl ? tl.left : 0; };
+const pointsFor = (ctx, r) => { const tl = r.id === (uiIron(ctx.doc) ? 'talents' : 'character') ? talentsOf(ctx.character) : null; return tl ? leftOf(tl) : 0; };
 /* BETTER GEAR WAITING IN THE BAG, ON INVENTORY'S (audit 2026-12-18): what its Equip upgrades would put on, in town, where gear goes on. */
 const betterFor = (ctx, r) => { const h = r.id === 'inventory' ? huntOf(ctx.character) : null; return r.id === 'inventory' && !(h && !h.ended) ? (coachFactsOf(ctx.character, ctx.account).upgrades || []).length : 0; };
 /** What waits behind a row's icon: { n, words }, n 0 for nothing. */
@@ -107,7 +107,7 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
    counted here; nothing when the server has not said it. Display only. ══ */
 function purseHtml(ctx) {
   const g = goldOf(ctx.character);
-  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b>' + whole(g) + '</b></span>';
+  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b class="hs-purse-n">' + whole(g) + '</b></span>';
 }
 
 /** The `launchers` widget body: one button per window row that has a launcher, and one per group (its menu under it while open).

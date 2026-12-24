@@ -62,8 +62,8 @@ const wornOf = (cs) => (equipmentOf(cs) || {}).ammo || null;
 
 /* The engine's rule for a shot under its skill (abilities.js shotLine: neither shot nor bought), in words, or null. Only a
    shot the worn weapon looses: a rune's version is its spell's (the server's `rune_level`), and food has no such gate. */
-function waitOf(id, role, skills) {
-  const need = shootsItem(role, ITEMS[id]) ? shortOf(id, skills, null) : null;
+function waitOf(id, role, skills, arm) {
+  const need = shootsItem(role, ITEMS[id], arm) ? shortOf(id, skills, null) : null;
   return need ? need.text : null;
 }
 
@@ -79,7 +79,7 @@ export function carryRows(cs) {
   const skills = skillsOf(cs);
   return bag.filter((r) => SUPPLIES[r.id] && r.qty > 0)
     .map((r) => ({ id: r.id, have: r.qty, inHunt: (hunt.find((x) => x.id === r.id) || {}).qty || 0,
-      max: Math.min(r.qty, CARRY_MAX), named: bar.some((a) => spends(a, r.id, worn, s.slots)), wait: s ? waitOf(r.id, s.role, skills) : null }))
+      max: Math.min(r.qty, CARRY_MAX), named: bar.some((a) => spends(a, r.id, worn, s.slots)), wait: s ? waitOf(r.id, s.role, skills, s.arm) : null }))
     .sort((a, b) => Number(b.named) - Number(a.named) || b.have - a.have || (a.id < b.id ? -1 : 1));
 }
 

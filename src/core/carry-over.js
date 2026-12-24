@@ -11,7 +11,7 @@
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Nothing rolls: no failure, no reroll (02 package 2).
 // ════════════════════════════════════════════════════════════════════════
-import { GEAR_STEPS, CARRY, TRAITS } from '../data/danger.js';
+import { GEAR_STEPS, CARRY, TRAITS, traitSizeOf } from '../data/danger.js';
 import { CARRY_RAISE, rankHeldAt } from '../data/carry-ranks.js';
 import { wage, wagePrice } from '../data/wage.js';
 
@@ -49,7 +49,8 @@ export function carryQuote(from, to) {
     const row = tr && own(TRAITS, tr.id) ? TRAITS[tr.id] : null;
     const was = tr ? Math.floor(Number(tr.rank)) : 0;
     if (!row || !(was >= 1 && was <= GEAR_STEPS.traitSteps.length)) return { ok: false, why: 'bad_trait' };
-    const rank = Math.max(was, rankHeldAt(t.itemLevel));
+    /* (never past the last rank that adds anything: traitSizeOf `top`) */
+    const rank = Math.max(was, Math.min(rankHeldAt(t.itemLevel), traitSizeOf(row).top || GEAR_STEPS.traitSteps.length));
     after.push({ id: tr.id, rank });
     gained += rank - was;
     parts[row.source] = (parts[row.source] || 0) + (rank - was) * CARRY_RAISE.parts + CARRY.partsBase + rank;

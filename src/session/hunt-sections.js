@@ -1,13 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/hunt-sections.js — THE HUNT'S ENVELOPE SECTIONS, READ SAFELY.
 //
-// PURE. HUNT_SCREEN_SPEC §1.5: the server projects six hunt sections into a
-// character's envelope (hunt, hunt_analyzer, hunt_settings, party, premium,
-// stamina). Each one is REPLACED whole by every envelope (src/session/envelope.js
-// E1/E2); this module only READS the record the CharacterSession holds and
-// answers each section in the shape the panels draw, or null when the server
-// did not send it or sent something malformed. Null always means "show
-// nothing", never "show a default": a missing number is not invented.
+// PURE. HUNT_SCREEN_SPEC §1.5: the server projects six hunt sections into a character's envelope (hunt, hunt_analyzer, hunt_settings, party,
+// premium, stamina). Each one is REPLACED whole by every envelope (src/session/envelope.js E1/E2); this module only READS the record the
+// CharacterSession holds and answers each section in the shape the panels draw, or null when the server did not send it or sent something
+// malformed. Null always means "show nothing", never "show a default": a missing number is not invented.
 //
 // The shapes below are the SERVER's (lane S1: hr_hunt_section_view,
 // hr_hunt_settings_view, hr_hunt_analyzer_view, hr_hunt_party_view,
@@ -16,7 +13,9 @@
 // A field this reader does not know is ignored; a field it needs and cannot read makes that ROW null, not the whole section.
 // ════════════════════════════════════════════════════════════════════════
 
-import { roleForWeapon } from '../data/hunt-roles.js';
+import { roleForWeapon, shotArmOf } from '../data/hunt-roles.js';
+import { ITEMS } from '../data/items.js';
+import { playedSlot } from './played-slot.js';
 import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
@@ -212,9 +211,11 @@ export function huntBagOf(cs) {
     .sort((a, b) => b.qty - a.qty || (a.id < b.id ? -1 : 1));
 }
 
-/** `hunt_settings`: the per-hero options of the active preset, and its bar. */
+/** `hunt_settings`: the per-hero options of the active preset, and its bar. `arm`: the worn weapon's kind (hunt-roles.js shotArmOf), whose own ammo alone it fires. */
 export function settingsOf(cs) {
-  return settingsView(section(cs, 'hunt_settings'));
+  const v = settingsView(section(cs, 'hunt_settings')), eq = section(cs, 'equipment');
+  if (v && isObj(eq)) v.arm = shotArmOf(ITEMS[str(eq.weapon)]);
+  return v;
 }
 
 /** A settings section in the panels' shape, from the raw object the server sent (the envelope's `hunt_settings`, or one saved
@@ -228,6 +229,7 @@ export function settingsView(s) {
        never the role (a sword alone and a club are both Melee, on their own lists). */
     role: str(s.role),
     discipline: str(s.discipline),
+    arm: /** @type {string | null} */ (null),   // the worn weapon's, set by settingsOf: a saved setup's view names none
     presets: list(s.presets, (p) => (isObj(p) && int(p.preset) !== null && str(p.name) ? { preset: p.preset, name: presetName(p.name) } : null), 8),
     targetMode: str(s.target_mode), stance: str(s.stance), distance: int(s.distance),
     chase: typeof s.chase === 'boolean' ? s.chase : null,
@@ -239,7 +241,7 @@ export function settingsView(s) {
     gatherShare: int(s.gather_share), gatherInert: s.gather_inert === true,
     stopRules: list(s.stop_rules, (r) => (isObj(r) && Array.isArray(r.conditions) ? { conditions: list(r.conditions, conditionOf, 4), join: JOIN.test(String(r.join)) ? r.join : 'and', forMs: int(r.forMs) || 0 } : null), 3),
     grounds: list(s.grounds, (g) => str(g), 32),
-    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map(slotOf) : [],
+    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map((x) => playedSlot(slotOf(x), str(s.discipline))) : [],
     /* The bar as the player SAVED it (hunt_settings.bar; empty for a new hero, whose shown bar is the start kit's). */
     storedBar: Array.isArray(s.bar) ? s.bar.slice(0, 20).filter(isObj) : [],
     /* THE STORE the slots may buy from, as the SERVER prices it (hr_hunt_basic_supplies via
@@ -584,17 +586,4 @@ export function watchedOf(cs) {
   return out;
 }
 
-/**
- * THE HUNT'S SESSION CLOCK (ms) at the server instant `serverNowMs` (CharacterSession.serverNow): the
- * server's `hunt_ms` is the time hunted up to its last settle (`settled_to`), so the clock runs on from
- * THAT instant on the server's clock. Every answer restates the same instant, so the clock never steps
- * back (live v0.2.23, Andy: it ran from the answer's arrival and fell back by the settle lag, up to 10 s,
- * on every answer between settles). An ended hunt, or no server clock yet, reads `hunt_ms` as sent. Pure.
- * @param {ReturnType<typeof analyzerOf>} a
- * @param {number|null} serverNowMs
- */
-export function sessionClockMs(a, serverNowMs) {
-  if (!a || a.sessionMs === null) return null;
-  if (a.ended || a.settledMs === null || !Number.isFinite(serverNowMs)) return a.sessionMs;
-  return a.sessionMs + Math.max(0, serverNowMs - a.settledMs);
-}
+export { sessionClockMs } from './hunt-clock.js';

@@ -233,12 +233,14 @@ export class AccountSession {
 
   /* A hero's answer stated the purse: keep it if newer (raise-only), and every OTHER open hero re-renders with it (their envelopes
      hold the older copy until their next answer). Every answer is this account's own, so a version is compared only with its wallet's. */
-  _notePurse(cs) {
-    const next = newerPurse(this._purse, newerPurse(purseOf(cs), purseOf(stripView(cs))));   // a glance states the purse too (glance.js)
+  _notePurse(cs) { this.tellPurse(newerPurse(purseOf(cs), purseOf(stripView(cs))), cs); }   // a glance states the purse too (glance.js)
+
+  /** The server's purse, { gold, v }: a hero's answer (`from`), or a Market sale it pushed (1803-market-sale-push.sql; social-session.js). */
+  tellPurse(next, from = null) {
     /* Raise-only by VERSION, never by identity: two heroes re-rendering each other stop at once. */
     if (!next || (this._purse && next.v <= this._purse.v)) return;
     this._purse = next;
-    for (const other of this._chars.values()) if (other !== cs && typeof other.notePurse === 'function') other.notePurse();
+    for (const other of this._chars.values()) if (other !== from && typeof other.notePurse === 'function') other.notePurse();
   }
 
   /* A hero's NEW answer (a `bank` this account has not seen: each envelope brings its own copy) stated the Storage at

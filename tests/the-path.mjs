@@ -11,7 +11,7 @@
 //        leave it null
 //   P-6  rule 3, the coverage: with every row counted whose Level reads today (way rows never count), each Level L from 1 to 30 has a
 //        next thing at L+1 to L+3. Rule 4: a hole on PATH_HOLES_FOR_HARDER_TIERS prints and passes until FB-7 lands. Any other hole
-//        fails. FB-11 landed (src/data/talents.js, a Talent point every Level, RD-Q4 a), so its holes list is gone and the talent_points
+//        fails. FB-11 landed (src/data/roads.js, a Talent Point every Level, RD-Q4 a), so its holes list is gone and the talent_points
 //        row alone fills every Level: the coverage mutants plant on the Path without that row and name their own hole exactly
 //
 //   node tests/the-path.mjs            the guard
@@ -96,7 +96,7 @@ export function checkPath(rows, mods, o = {}) {
   return { out, holes };
 }
 
-/* THE PATH WITHOUT ITS EVERY-LEVEL ROW: a Talent point every Level (talent_points, src/data/talents.js pointLevels) names a next thing at
+/* THE PATH WITHOUT ITS EVERY-LEVEL ROW: a Talent point every Level (talent_points, src/core/roads.js pointsAt) names a next thing at
    each Level by itself, so no other row's loss can open a hole while it stands. The coverage mutants plant on the Path without it, where
    each Level's next thing is the rows the designer placed, and each expects its OWN hole by its exact Level (a trailing space: Level 1 is
    not Level 12). Holes this Path already has (17, 18, 22 to 24; 16, 25, 26 excused for FB-7) never match another mutant's Level. */

@@ -7,11 +7,12 @@
 //                                   press in one row (built once)
 //   patchRisk(box, ctx, o)          { room: the room's hunt, sc, party, now, off }: draws the pick and the lines, answers { risk, lines, safe }; a
 //                                   member of a party picks nothing (its leader's Risk plays) and reads whose it is
+//   riskState(ctx, o)               the same pick's facts, for the new interface's own plates (./boss-iron.js)
 //   riskPress(action, el, hall)     is it this panel's pick that was pressed?
 //   whileOut(v, sc)                 the page's facts, pending while the panel's own press is out
 //   actRisk(ctx, sc, repaint, el, room)   a press of the pick: ONE hr_hunt_room_risk_set, the panel's warning taken down (it asked about another Risk)
 //   warnFirst(ctx, sc, repaint, room, party)  a leader's press of the panel on a Risk that can kill: the other accounts' seats hear it first
-//                                   (hr_hunt_party_warn), and the warning opens only once they were told, who are told no longer once it is over (armed-ask.js toldDrawn); a hero with no such seat opens it at once
+//                                   (hr_hunt_party_warn), and the warning opens only once they were told, who are told no longer once it is over and its press (`sc.out`, a Start that waits for them) answered (armed-ask.js toldDrawn); a hero with no such seat opens it at once
 // `sc` the panel's scratch. The buttons are off while a press is out and until the server's section has come, each saying why under the pick.
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls, rows, element } from '../../render/paint.js';
@@ -44,16 +45,23 @@ function pickerOf(ctx, party) {
   return peers.find((p) => { const m = p ? partyMembershipOf(p) : null; return !!m && m.id === party.id && m.isLeader; }) || null;
 }
 
+/** The Risk room `room` would open on for this hero or its party, or null (the server's section has not come, or another account's leader picks it). */
+export const riskOfRoom = (ctx, party, room) => { const who = pickerOf(ctx, party); return who ? roomRiskOf(who, room) : null; };
+
+/** THE PICK AS IT STANDS, for this row and the new interface's plates (./boss-iron.js): { risk, member, off, said }: which is on, whether the presses are off, and why. */
+export function riskState(ctx, o) {
+  const member = !!o.party && !o.party.isLeader, risk = riskOfRoom(ctx, o.party, o.room);
+  return { risk, member, off: risk === null || member || !!o.sc.pending || !!o.off, said: o.sc.msg || (member ? t('hunts.stance_leader') : risk === null ? t('hunts.stance_reading') : '') };
+}
+
 export function patchRisk(box, ctx, o) {
-  const { room, sc, party } = o, member = !!party && !party.isLeader;
-  const who = pickerOf(ctx, party), risk = who ? roomRiskOf(who, room) : null;
+  const { party } = o, { risk, member, off, said } = riskState(ctx, o);
   const pick = box.querySelector('.hw-room-risk');
   prop(pick, 'hidden', !!o.now);
   for (const b of pick.querySelectorAll('[data-risk]')) {
     attr(b, 'aria-pressed', String(risk === b.getAttribute('data-risk')));
-    prop(b, 'disabled', risk === null || member || !!sc.pending || !!o.off);
+    prop(b, 'disabled', off);
   }
-  const said = sc.msg || (member ? t('hunts.stance_leader') : risk === null ? t('hunts.stance_reading') : '');
   text(pick.querySelector('.hw-stance-note'), said);
   prop(pick.querySelector('.hw-stance-note'), 'hidden', !said);
   /* (nothing is said before the server's section has come: the line under the pick says it is being read) */
@@ -67,7 +75,7 @@ export function patchRisk(box, ctx, o) {
 export const whileOut = (v, sc) => (sc.pending ? Object.assign({}, v, { pending: true }) : v);
 
 /** Is this press the pick of the hall's panel (`hall`) or of Call out's? Both panels name one control, each in its own section. */
-export const riskPress = (action, el, hall) => action === 'room-risk' && !!el && typeof el.closest === 'function' && !!el.closest('.hw-hd-hall') === hall;
+export const riskPress = (action, el, hall) => action === 'room-risk' && !!el && typeof el.closest === 'function' && !!el.closest('.hw-hd-hall, .bf-foot[data-kind="hall"]') === hall;
 
 export function actRisk(ctx, sc, repaint, el, room) {
   const cs = ctx.character, risk = el ? el.getAttribute('data-risk') : null;
@@ -90,5 +98,5 @@ export function warnFirst(ctx, sc, repaint, room, party) {
   if (sc.pending) return;
   if (!party || !party.isLeader || !roomRiskKills(roomRiskOf(ctx.character, room)) || !strangersIn(ctx, party)) { open(); return; }
   runIntent(sc, repaint, () => warnPartyGround(ctx.account, ctx.character, room), t('hunts.telling'), () => t('hunts.room_warned'), ctx.character)
-    .then((r) => { if (r && r.ok) { toldDrawn(sc, ctx.character, () => !!sc.warned, () => dropPartyPick(ctx.account, ctx.character)); open(); } else repaint(); });
+    .then((r) => { if (r && r.ok) { toldDrawn(sc, ctx.character, () => !!sc.warned || !!sc.out, () => dropPartyPick(ctx.account, ctx.character)); open(); } else repaint(); });
 }

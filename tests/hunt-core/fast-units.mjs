@@ -12,14 +12,16 @@
 //                     by computed name is the one that turns a dictionary, so `made` reads after it in the clean run)
 //   made              makeUnit and makeWorld answer fast objects (read first in its own mutants' processes)
 //   span-stays-fast   a party plays a span cut into windows, the world JSON-decoded at every cut as the settle stores it, and at the
-//                     end of every window each unit and the world are still fast. The tank wears a Roads build that grants every
-//                     unit rule (talent-rows.js) and a Signature that plays no reaction (signature-rules.js, which wrote `reacts` and
+//                     end of every window each unit and the world are still fast. The tank has Talents that write every field
+//                     they own (road-rows.js) and a Signature that plays no reaction (signature-rules.js, which wrote `reacts` and
 //                     deleted it at every boundary: a dictionary on this V8, though no mutant holds that, since a V8 that undoes the
 //                     last field's transition on a delete would read it fast), so both boundary writes run.
 // A dictionary is sticky, so a window's last answer covers every write in it. ONE PROCESS A MUTANT (judgeMutants per 1): once one
 // copy of the engine has built a field chain by name, a second copy's computed-name builder follows it and stays fast, so a shared
 // batch would hide every mutant after the first. Each mutant puts one old write back.
 import { setFlagsFromString } from 'node:v8';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant, loadCore, spanFixture, member, T0, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { casesDone } from '../_mutant-batch.mjs';
@@ -30,12 +32,15 @@ const fastProps = /** @type {(o: object) => boolean} */ (new Function('o', 'retu
 /* The objects of `w` V8 holds as a dictionary, named. */
 const slowIn = (w) => [...(fastProps(w) ? [] : ['the world']), ...w.units.filter((u) => !fastProps(u)).map((u) => u.side + ' ' + u.id)];
 
-/* A Roads build of the Shield road whose two vows grant every unit rule (talent-rows.js UNIT_RULES: Hold Fast's noSwitch, Bodyguard's
-   guardPm and guardR), frozen as standingBuild answers one */
-const SHIELD_BUILD = Object.freeze({ 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold',
-  'vow.hold_fast': true, 'vow.bodyguard': true });
+/* Talents that write every field the boundary gives them (road-rows.js syncRoads: `roads`, and `moveMods` for the Counters' cooldown) */
+const TALENTS = Object.freeze({ weapons: { shield: { steps: { shieldwall: 12 }, picks: { 'shieldwall.c1': 'ready_guard' } } }, hearth: { health: 5 }, favored: 'swarm' });
 /* a Signature that plays no reaction (signature-rules.js: its `reacts` is never written) */
 const QUIET_SIGNATURE = 'throwers_ring';
+
+async function load(root) {
+  const imp = (p) => import(pathToFileURL(join(root, p)).href);
+  return Object.assign(await loadCore(root), { RC: await imp('src/core/roads.js') });
+}
 
 const cases = {
   'decoded': (M) => {
@@ -53,7 +58,7 @@ const cases = {
   },
   'span-stays-fast': (M) => {
     const tank = member(M, 'a', { unitId: 1, seat: 0, role: 'tank', hp: 400, maxHp: 400 });
-    Object.assign(tank.hero, { talents: SHIELD_BUILD, discipline: 'shield', wornSignature: QUIET_SIGNATURE });
+    Object.assign(tank.hero, { roads: M.RC.buildOn(TALENTS, 'shield'), wornSignature: QUIET_SIGNATURE });
     const fx = spanFixture(M, 7, { spanMs: 60000, members: [tank, member(M, 'b', { unitId: 2, seat: 1, hp: 400, maxHp: 400 })] });
     const { inst, ctx } = fx;
     let world = inst.world; let next = inst.nextSwingAtMs; let monsters = 0;
@@ -67,7 +72,7 @@ const cases = {
       monsters = Math.max(monsters, world.units.filter((u) => u.side === 'mon').length);
     }
     const t = world.units.find((u) => u.id === 1);
-    if (!t || t.noSwitch !== true || !(t.guardPm > 0) || !(t.guardR > 0) || t.signature !== QUIET_SIGNATURE) return 'the tank never took its unit rules and Signature: the test would prove nothing';
+    if (!t || !t.roads || !t.moveMods || t.signature !== QUIET_SIGNATURE) return 'the tank never took its Talents and Signature: the test would prove nothing';
     return monsters ? null : 'no monster stood in the world: the test would prove nothing';
   },
 };
@@ -81,16 +86,13 @@ const mutants = [
     edits: [[WS, '  return Object.fromEntries(FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()]));',
       '  const out = {};\n  for (const [name, kind] of FIELDS[part]) out[name] = o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank();\n  return out;']] },
   { name: 'the boundary writes the pipeline fields by computed name', case: 'span-stays-fast',
-    edits: [['src/core/combat-sim.js', "  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');",
-      "  for (const k of ['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']) u[k] = pipeOf(snap, k);"]] },
-  { name: 'the unit rules are written by computed name', case: 'span-stays-fast',
-    edits: [['src/core/hunt/talent-rows.js', '  for (const k of UNIT_RULES) UNIT_RULE_WRITE[k](u, g.unit[k]);',
-      '  for (const k of UNIT_RULES) if (g.unit[k] !== undefined) u[k] = g.unit[k]; else if (u[k] !== undefined) delete u[k];']] },
+    edits: [['src/core/combat-sim.js', "  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral'; u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');",
+      "  for (const k of ['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']) u[k] = pipeOf(snap, k); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral';"]] },
 ];
 
 const R = makeReport('hunt-core/fast-units');
 if (!inMutantBatch()) {
-  const M = await loadCore(ROOT);
+  const M = await load(ROOT);
   for (const [name, fn] of Object.entries(cases)) {
     let why = null;
     try { why = fn(M); } catch (e) { why = 'threw ' + ((e && e.stack) || e); }
@@ -100,7 +102,7 @@ if (!inMutantBatch()) {
 casesDone(R);
 const whys = await judgeMutants(mutants, async (mu) => {
   const p = plant(mu.edits);
-  try { return cases[mu.case](await loadCore(p.root)); } finally { p.done(); }
+  try { return cases[mu.case](await load(p.root)); } finally { p.done(); }
 }, { per: 1 });
 mutants.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + mutants.length + ' mutants caught (one process each)');

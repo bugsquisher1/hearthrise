@@ -5,8 +5,8 @@
 //   sceneFit(wide, high)     which of a ground's pictures fits a place (src/data/depth-scenes.js SCENE_SIZES)
 //   drawScene(cv, fit, o)    that picture, a ground cut open (tools/make-depth-scenes.mjs): the way in, then its creature at Depths 1, 10 and 20 with
 //                            the heap of pay growing. o: { hunt, sprite, pay (three factors), after (called when the picture has come) }
-//   drawBar(cv, w, o)        the 20-segment bar: lit to `start`, dim to `deep` with a pennant on it, a pin under `last`, a frame on `sel` or
-//                            `hover`; `end`: closed by the Depth 20 medallion, lit (true) or cold (false); `paper`: in ink
+//   drawBar(cv, w, o)        the bar, `of` segments (20, or on Bold to its Depth Limit): lit to `start`, dim to `deep` with a pennant on it, a pin under `last`, a frame on `sel` or
+//                            `hover`; `end`: closed by the last Depth's medallion, lit (true) or cold (false); `paper`: in ink
 //   drawCurve(cv, w, h, o)   one column a Depth: o { v, on: [a, b], hover, foe }
 //   drawLines(cv, w, o)      a Risk's Health bar: under the retreat line, holding, over the advance line
 //   drawSpread(cv, w, h)     the open book the guide is written in; answers its page edges in screen px
@@ -116,18 +116,18 @@ export function drawScene(cv, fit, o) {
   });
 }
 
-/* ── THE 20-SEGMENT BAR ───────────────────────────────────────────────────── */
+/* ── THE BAR, A SEGMENT A DEPTH ───────────────────────────────────────────────────── */
 
 const DARK = Object.freeze({ bg: 'k-void', key: 'k-bronze-d', seg: 'k-mk-iron-1', off: 'k-mk-front-lo', keyTop: 'k-mk-tool', segTop: 'k-mk-shade-0', on: ['m-coal-1', 'k-ember-2', 'm-coal-3'], sel: 'k-value' });
 const PAPER = Object.freeze({ bg: 'k-map-ink', key: 'k-mk-sack-0', seg: 'm-paper-4', off: 'm-paper-2', keyTop: 'k-mk-sack-0', segTop: 'm-paper-4', on: ['k-bronze-dd', 'k-mk-sack-1', 'k-fit-above'], sel: 'k-mk-plate-ink' });
 
-/** The bar's segment under screen x (from the canvas's left edge), 1 to 20. Pure. */
-export const segAt = (cv, x) => Math.max(1, Math.min(SEGS, 1 + Math.floor(x / 2 / (cv.width / SEGS))));
+/** The segment of a bar of `of` under screen x (from the canvas's left edge), from 1. Pure. */
+export const segAt = (cv, x, of = SEGS) => Math.max(1, Math.min(of, 1 + Math.floor(x / 2 / (cv.width / of))));
 
 export function drawBar(cv, w, o) {
-  const s = Math.floor(w / SEGS), top = o.deep ? 8 : 'end' in o ? 3 : 1, K = o.paper ? PAPER : DARK, { P } = sheet(cv, s * SEGS, top + 9 + (o.last ? 6 : 1));
-  for (let i = 0; i < SEGS; i++) {
-    const x = i * s, d = i + 1, key = d === 1 || d === 10 || d === SEGS;
+  const n = o.of || SEGS, s = Math.floor(w / n), top = o.deep ? 8 : 'end' in o ? 3 : 1, K = o.paper ? PAPER : DARK, { P } = sheet(cv, s * n, top + 9 + (o.last ? 6 : 1));
+  for (let i = 0; i < n; i++) {
+    const x = i * s, d = i + 1, key = d === 1 || d === 10 || d === SEGS || d === n;
     P(K.bg, x, top, s, 9); P(key ? K.key : K.seg, x, top + 8, s - 1, 1); P(key ? K.keyTop : K.segTop, x, top, s - 1, 1); P(K.off, x + 1, top + 1, s - 3, 6);
     if (o.start && d <= o.start) {
       P(K.on[0], x + 1, top + 1, s - 3, 6); P(K.on[1], x + 1, top + 1, s - 3, 3); P(K.on[2], x + 1, top + 1, s - 3, 1);
@@ -137,8 +137,8 @@ export function drawBar(cv, w, o) {
   }
   const mid = (d) => (d - 1) * s + Math.floor(s / 2) - 1;
   if (o.deep) { const x = mid(o.deep); P('k-mk-brass', x, 0, 1, 9); P('k-mk-wax-hot', x + 1, 1, 5, 4); P('k-mk-seal-hi', x + 1, 1, 5, 1); P('k-void', x + 5, 2, 1, 2); }
-  /* the bar ends in the Depth 20 medallion, framed while its Depth is the one read */
-  if ('end' in o) stampSeal(P, s * SEGS - 12, top - 3, o.end, o.hover === SEGS || o.sel === SEGS ? K.sel : null);
+  /* the bar ends in its last Depth's medallion, framed while its Depth is the one read */
+  if ('end' in o) stampSeal(P, s * n - 12, top - 3, o.end, o.hover === n || o.sel === n ? K.sel : null);
   if (o.last) { const x = mid(o.last), y = top + 10; P('k-btn', x, y); P('k-btn', x - 1, y + 1, 3); P('k-btn', x - 2, y + 2, 5, 2); P('k-meta', x - 2, y + 4, 5); }
 }
 
@@ -157,12 +157,12 @@ export const CURVE_TOP = 9;
 export const columnTop = (h, share) => CURVE_TOP + h - Math.max(2, Math.round(share * (h - 2)));
 
 export function drawCurve(cv, w, h, o) {
-  const s = Math.floor(w / SEGS), { P } = sheet(cv, s * SEGS, h + CURVE_TOP + 1), most = Math.max(...o.v), hue = o.foe ? ['k-map-wax', 'k-mk-seal-hi'] : ['m-leaf-3', 'm-leaf-5'];
+  const n = o.v.length, s = Math.floor(w / n), { P } = sheet(cv, s * n, h + CURVE_TOP + 1), most = Math.max(...o.v), hue = o.foe ? ['k-map-wax', 'k-mk-seal-hi'] : ['m-leaf-3', 'm-leaf-5'];
   o.v.forEach((v, i) => {
     const y = columnTop(h, v / most), H = CURVE_TOP + h - y, x = i * s, on = o.on.includes(i + 1);
     P('k-map-ink', x, y - 1, s - 1, H + 1); P(on ? hue[0] : o.hover === i + 1 ? 'k-mk-sack-1' : 'k-paper-e1', x + 1, y, s - 3, H); P(on ? hue[1] : 'k-mk-fleck', x + 1, y, s - 3, 1);
   });
-  P('k-map-ink', 0, CURVE_TOP + h, s * SEGS, 1);
+  P('k-map-ink', 0, CURVE_TOP + h, s * n, 1);
 }
 
 /** Where `pct` of a hero's Health falls on the bar, in art px. Pure. */

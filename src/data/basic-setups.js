@@ -6,9 +6,9 @@
 // ROLE_KEYS) and the server projects (hunt_settings.discipline). One row per discipline:
 //   role    the role rule set its moves come from (rule-subjects.js ROLE_RULES): the moves the server already plays
 //           for a bar left empty, in that order, each with its own measured trigger, keeping only the rows this
-//           discipline holds (a sword alone gets Power Strike and Turning Blow from the Melee set, never Cleave)
-//   heal    the heal added after the moves (Mend, every loadout's self-heal), or null when the rule set heals already
-//           (the Healer's Greater Mend comes first in its own set)
+//           discipline holds (a sword alone gets Lunge and Cross Cut from the Melee set)
+//   heal    the weapon's own recovery, added after the moves, or null when it has none (a wand: its Arcane Barrier) or the rule set
+//           heals already (the Healer's Greater Mend comes first in its own set)
 //   food    the store food behind the hero's own food (bought each bite once the hero's own runs out)
 //   drink   the store drink, the same
 // Nothing clever: no tier picked for a ground, no "best" item. src/shell/basic-setup.js resolves a row against the
@@ -28,12 +28,13 @@ const setup = (role, heal) => Object.freeze({ role, heal, food: 'salted_shrimp',
 
 /* discipline -> its basic setup. */
 export const BASIC_SETUPS = Object.freeze({
-  shield: setup('tank', 'mend'),
-  sword: setup('melee_dps', 'mend'),
-  dual_axe: setup('melee_dps', 'mend'),
-  club: setup('melee_dps', 'mend'),
-  ranged: setup('ranger', 'mend'),
-  destruction: setup('mage', 'mend'),
+  shield: setup('tank', 'stand_fast'),
+  sword: setup('melee_dps', 'reprisal'),
+  dual_axe: setup('melee_dps', 'red_harvest'),
+  club: setup('melee_dps', 'dig_in'),
+  ranged: setup('ranger', 'bind_wounds'),
+  crossbow: setup('ranger', 'take_cover'),
+  destruction: setup('mage', null),
   restoration: setup('healer', null),
 });
 
@@ -48,7 +49,7 @@ export function validate() {
     if (!Object.values(ROLE_KEYS).some((k) => k.discipline === d && k.roles.includes(row.role))) bad('role ' + row.role + ' is not one its weapons play');
     if (!ROLE_RULES[row.role] || !ROLE_RULES[row.role].some((s) => ABILITIES[s.action.id] && ABILITIES[s.action.id].disciplines.includes(d))) bad('role ' + row.role + ' has no move this discipline holds');
     const h = row.heal === null ? null : ABILITIES[row.heal];
-    if (row.heal !== null && !(h && h.lane === 'heal' && (h.universal || h.disciplines.includes(d)) && !h.unlock)) bad('heal ' + row.heal + ' is not a heal this discipline casts from Level 1');
+    if (row.heal !== null && !(h && h.takes === 'mend' && h.disciplines.includes(d) && !h.unlock)) bad('heal ' + row.heal + ' is not the recovery this discipline casts from Level 1');
     if (!(BASIC_INDEX[row.food] && BASIC_INDEX[row.food].kind === 'heal')) bad('food ' + row.food + ' is not a store food');
     if (!(BASIC_INDEX[row.drink] && BASIC_INDEX[row.drink].kind === 'mana')) bad('drink ' + row.drink + ' is not a store drink');
   }

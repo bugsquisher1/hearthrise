@@ -135,6 +135,9 @@ export const HUNTS_TEXT = Object.freeze({
      and waited for it to start */
   plan_saved: 'Next hunt: {ground}. Press Continue to start it.',
   ir_plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
+  /* ...set while the hero trains */
+  plan_train_saved: 'Next hunt: {ground}. Stop training, then start it.',
+  plan_train_tip: 'Sets the next hunt. Stop training, then start it.',
   plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',
@@ -217,8 +220,6 @@ export const HUNTS_TEXT = Object.freeze({
   stance_under_steady: 'No Death · Safe Depth',
   stance_under_bold: 'Death Risk · Rares +25%',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Death Risk · Rares +25%',
-  bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',
   stance_next_is: 'Your next hunt is on {stance}.',
@@ -234,7 +235,7 @@ export const HUNTS_TEXT = Object.freeze({
   depth_new: 'Starts at Depth 1',
   /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
   depth_how: 'Depth Rules',
-  depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',
+  depth_how_moves: 'Every ground has {of} Depths, and a party on Bold Risk can go past them. Your party goes deeper by itself while fights go well, and backs off when a fight gets too dangerous.',
   depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
   depth_how_low: 'Heroes near a hunting ground\'s lowest Level earn extra XP there. The bonus shrinks with each Level a hero is under it, and is gone at 10 Levels under. Heroes whose gear and skills are far too weak for the ground also deal less damage and heal less.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
@@ -242,6 +243,8 @@ export const HUNTS_TEXT = Object.freeze({
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party.',
   telling: 'Notifying party…',
+  /* a Start on Bold with a friend seated: the friend is told first, and the hunt goes when the seconds are up (1912-party-told-before-bold.sql) */
+  told_wait: 'Party notified. Hunt starts in {n}s.',
   party_warned: 'Party notified. Press again to enter.',
   /* the same under the new interface (?ui=iron): the press already reads Enter Anyway */
   party_warned_iron: 'Party notified.',
@@ -249,6 +252,8 @@ export const HUNTS_TEXT = Object.freeze({
   party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go.',
+  /* a friend's running hunt, before a hero joins it or goes back to it (go-ask.js boldJoin) */
+  join_bold: 'This hunt is on Bold. Heroes can die.',
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
   bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* the purse at the Gold Reserve, which the store never spends (src/shell/hunt-go.js reserveWords): under Needs Attention, and asked before a hunt a supply is already out for */

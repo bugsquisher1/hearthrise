@@ -448,6 +448,8 @@ const ARMS = {
     const fitOf = (equipment, level) => { const fn = PF.prizeFitOf(rows, { equipment, level }); return fn ? rows.filter(fn).map((d) => d.id).sort().join() : null; };
     const ranger = { weapon: 'duskwood_bow', helmet: 'dawnhide_helmet', body: 'dawnhide_body' };
     if (fitOf(ranger, 100) !== ['dawnhide_body', 'dawnhide_helmet', 'duskwood_bow', 'duskwood_crossbow'].sort().join()) bad.push('HL-FIT a Level 100 ranger fits ' + fitOf(ranger, 100));
+    /* bows and crossbows are one way (one skill, Ranged), though each has its own abilities since 2026-12-23 */
+    if (fitOf({ ...ranger, weapon: 'duskwood_crossbow' }, 100) !== fitOf(ranger, 100)) bad.push('HL-FIT a Level 100 crossbow fits ' + fitOf({ ...ranger, weapon: 'duskwood_crossbow' }, 100) + ', a bow ' + fitOf(ranger, 100));
     if (fitOf({}, 100) !== null || fitOf(null, 100) !== null) bad.push('HL-FIT a hero with no weapon reads a way: ' + fitOf({}, 100));
     if (fitOf({ weapon: 'oak_staff' }, 50) !== ['duskweave_body', 'duskweave_helmet', 'duskwood_staff'].sort().join()) bad.push('HL-FIT a staff with no armor fits ' + fitOf({ weapon: 'oak_staff' }, 50));
     /* the Level narrows when a piece of the way is worn now: a fixture table with a Level 30 piece beside his Level 110 ones */
@@ -660,6 +662,7 @@ const MUTANTS = [
   { name: 'a fit nothing passes empties the sure roll', edits: [['src/core/drops.js', '  if (fit && !list.some((d) => d.sure && d.ok)) for (const d of list) d.ok = true;\n', '']], want: /HL-FIT a fit nothing passes/ },
   { name: 'the Level never narrows', edits: [['src/core/prize-fit.js', 'for (const fit of [byBoth, byWay])', 'for (const fit of [byWay])']], want: /HL-FIT a sword hero at the steel Level/ },
   { name: 'armor fits every way (the ranger\'s plate legs)', edits: [['src/core/prize-fit.js', '  return w ? w === way.weight : true;', '  return true;']], want: /HL-FIT/ },
+  { name: 'a bow hero finds no crossbow', edits: [['src/core/prize-fit.js', 'return RANGED_KIN[d] || d;', 'return d;']], want: /HL-FIT a Level 100 ranger fits/ },
   { name: 'a weapon fits on its weapon type (the healer\'s wand)', edits: [['src/core/prize-fit.js', "  if (it.type === 'weapon' || it.slot === 'weapon') return weaponDiscipline(it) === way.discipline;", "  if (it.type === 'weapon' || it.slot === 'weapon') return it.weaponType === (way.weaponType || it.weaponType);"]], want: /HL-FIT/ },
   { name: 'Krell\'s standard pieces are not marked for the first win', edits: [['src/data/grounds/krells_hold/pack.js', "ch: 0.4 / 14, band: 'rare', first: true })),", "ch: 0.4 / 14, band: 'rare' })),"]], want: /HL-DAILY Krell's first-win roll reads/ },
   { name: 'every prize row rolls for itself', edits: [['src/core/drops.js', '    if (u < edge) return hit(list[i]);', '    if (rng.next() < Number(list[i].ch)) return hit(list[i]);']], want: /HL-DAILY/ },

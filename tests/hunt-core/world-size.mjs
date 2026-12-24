@@ -26,8 +26,8 @@ const FREE = 0.25;
 /** The four's hunt on `root`'s engine: { windows settled, largest world in bytes, the engine's bound }. */
 async function play(root) {
   const [{ loadPlay }, { loadKits }] = await Promise.all([imp(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs', ''), imp(ROOT, 'tools/balance-program/grid-kit.mjs', '')]);
-  const [P, K, A, HR, C, T, XP, I, D, TUN] = await Promise.all([loadPlay(root), loadKits(ROOT), imp(root, 'src/data/abilities.js'), imp(root, 'src/data/hunt-roles.js'),
-    imp(root, 'src/core/hunt/conditions.js'), imp(root, 'src/core/talents.js'), imp(root, 'src/core/xp.js'), imp(root, 'src/data/items.js'), imp(root, 'src/data/danger.js'),
+  const [P, K, A, HR, C, T, RD, XP, I, D, TUN] = await Promise.all([loadPlay(root), loadKits(ROOT), imp(root, 'src/data/abilities.js'), imp(root, 'src/data/hunt-roles.js'),
+    imp(root, 'src/core/hunt/conditions.js'), imp(root, 'src/core/roads.js'), imp(root, 'src/data/roads.js'), imp(root, 'src/core/xp.js'), imp(root, 'src/data/items.js'), imp(root, 'src/data/danger.js'),
     imp(root, 'src/data/hunt-tuning.js')]);
   const kits = SEATS.map(([style]) => K.kitFor(LEVEL, 'mid', style, { ground: GROUND }));
   const worn = (seat) => Object.fromEntries(Object.entries(kits[seat].kit).filter(([, id]) => id));
@@ -37,11 +37,16 @@ async function play(root) {
     const action = { type: 'ability', id: r.id };
     return { id: 'x_' + r.id, action, conditions: C.suggestedConditions(action), join: 'and' };
   }), ...P.refBar(GROUND)];
+  /* every point a hero of the Level has, spent as Auto-Allocate spends them along its weapon's first Road */
+  const learned = (role, seat) => {
+    const weapon = listOf(seat), { steps, picks, both, bonus, hearth } = T.autoSpend(T.cleanBuild({ weapon, follow: RD.FIRST_ROAD[weapon] }), LEVEL);
+    return { weapons: { [weapon]: { steps, picks, both, bonus } }, hearth };
+  };
   let windows = 0, largest = 0;
   P.run(GROUND, LEVEL, SEATS.map(([, role]) => role), { spanMs: SPAN, windowMs: WINDOW, holdLevel: true, xpFrac: true, dropEnded: true, gold: 5e6,
     plan: { risk: 'steady', danger: D.DANGER_GROUNDS[GROUND].refStep }, equipment: (role, seat) => worn(seat), temperSteps: kits[0].temperSteps,
     start: () => ({ levelXp: XP.charXpForLevel(LEVEL), skills: Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, XP.skillXpForLevel(k, LEVEL)])) }),
-    roads: (role, seat) => T.spendSuggested(null, listOf(seat), 'party', LEVEL), bar,
+    learned, bar,
     onWindow: (out) => { windows++; largest = Math.max(largest, Buffer.byteLength(out.world || '', 'utf8')); } });
   return { windows, largest, bound: TUN.HUNT_TUNING.worldMaxBytes };
 }

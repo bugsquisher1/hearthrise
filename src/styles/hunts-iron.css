@@ -19,7 +19,7 @@
 
 /* ── THE GROUNDS: one plaque a ground, the picked one bronze-lit ── */
 :root[data-ui="iron"] .is-iron .hw-hunts-now { margin: 0 0 calc(3 * var(--m-ap)); color: var(--k-value); }
-:root[data-ui="iron"] .is-iron .hw-hunt-list { flex: 1; overflow-x: hidden; background: none; border: 0; padding: 0 var(--m-ap) 0 0; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .is-iron .hw-hunt-list { flex: 1; overflow-x: hidden; background: none; border: 0; padding: 0 var(--m-ap) 0 0; }
 :root[data-ui="iron"] .is-iron .hw-hunt-head { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hunt-head:first-child { margin-top: 0; }
 :root[data-ui="iron"] .is-iron .hw-hunt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 calc(4 * var(--m-ap)); align-items: baseline; margin: 0 0 calc(2.5 * var(--m-ap)); padding: var(--m-ap) calc(3 * var(--m-ap)) calc(1.5 * var(--m-ap)); background: none; box-shadow: none; }
@@ -164,14 +164,14 @@
 :root[data-ui="iron"] .hw-hd-tab:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 0; }
 /* something on Preparation stops or strips the hunt: a square mark after its word */
 :root[data-ui="iron"] .hw-hd-tab[data-tone="warn"]::before { content: ''; position: absolute; right: var(--m-ap); top: calc(3 * var(--m-ap)); width: calc(2 * var(--m-ap)); height: calc(2 * var(--m-ap)); background: var(--k-warn); }
-:root[data-ui="iron"] .is-iron .hw-hd-page { overflow-x: hidden; padding: 0 calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) var(--m-ap); scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; scrollbar-gutter: stable; }
+:root[data-ui="iron"] .is-iron .hw-hd-page { overflow-x: hidden; padding: 0 calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) var(--m-ap); scrollbar-gutter: stable; }
 :root[data-ui="iron"] .hw-hd-page[data-tab="overview"] > .hw-hd-pane:not([data-pane="overview"]),
 :root[data-ui="iron"] .hw-hd-page[data-tab="creatures"] > .hw-hd-pane:not([data-pane="creatures"]),
 :root[data-ui="iron"] .hw-hd-page[data-tab="loot"] > .hw-hd-pane:not([data-pane="loot"]),
 :root[data-ui="iron"] .hw-hd-page[data-tab="prepare"] > .hw-hd-pane:not([data-pane="prepare"]) { display: none; }
-/* the page ends in a line while the pane runs on past it (the arrow on the Hunting Risk head: hunt-facts.js) */
+/* while the pane runs on past the page, a lit strip across its cut edge holds the arrow (hunt-facts.js pageOn) */
 :root[data-ui="iron"] .hw-hd-more { flex: none; position: relative; height: 0; }
-:root[data-ui="iron"] .hw-hunt-detail.is-more .hw-hd-more { box-shadow: 0 1px 0 var(--k-bronze-dd); }
+:root[data-ui="iron"] .hw-hunt-detail.is-more .hw-hd-more { z-index: 1; }
 /* every section head on the page is the kit's: small caps in bronze over a rule that fades out */
 :root[data-ui="iron"] .is-iron .hw-hunt-detail .hw-hd-h { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(6 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; text-transform: none; color: var(--k-head); }
 :root[data-ui="iron"] .is-iron .hw-hunt-detail .hw-hd-h::after { content: ''; position: static; flex: 1; width: auto; height: 1px; opacity: 1; background: linear-gradient(90deg, var(--k-bronze-dd), transparent); }
@@ -261,7 +261,9 @@
 :root[data-ui="iron"] .is-iron .hf-risk-head > .ik-sec { flex: none; margin: 0; }
 :root[data-ui="iron"] .is-iron .hf-risk-head > .ik-sec::after { display: none; }
 :root[data-ui="iron"] .is-iron .hf-risk-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--k-bronze-dd), transparent); }
-/* MORE BELOW (hunt-facts.js wholeRows): the page above ends on a whole row, and this arrow, there only then, goes to the rest and back */
+/* MORE BELOW (hunt-facts.js wholeRows): the page ends on a whole row, and this arrow, there only then, goes to the rest and back */
+:root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more { position: absolute; left: 0; top: 0; width: 100%; height: calc(5 * var(--m-ap)); border-top: 1px solid var(--k-bronze); background: color-mix(in srgb, var(--k-bronze) 22%, var(--k-body)); }
+:root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more:hover { background: color-mix(in srgb, var(--k-bronze) 40%, var(--k-body)); }
 :root[data-ui="iron"] .is-iron .hf-more { display: none; flex: none; width: calc(10 * var(--m-ap)); height: calc(7 * var(--m-ap)); min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--k-head); cursor: pointer; }
 :root[data-ui="iron"] .is-iron .is-more .hf-more { display: grid; place-items: center; }
 :root[data-ui="iron"] .is-iron .hf-more > i { width: calc(6 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: linear-gradient(currentColor 0 0) 0 0 / 100% var(--m-ap) no-repeat, linear-gradient(currentColor 0 0) 50% var(--m-ap) / calc(4 * var(--m-ap)) var(--m-ap) no-repeat, linear-gradient(currentColor 0 0) 50% calc(2 * var(--m-ap)) / calc(2 * var(--m-ap)) var(--m-ap) no-repeat; }
@@ -289,6 +291,22 @@
 :root[data-ui="iron"] .is-iron .hf-pen [data-tone="ok"] b { color: var(--k-gain); }
 :root[data-ui="iron"] .is-iron .hf-pen [data-tone="warn"] b { color: var(--k-warn); }
 :root[data-ui="iron"] .is-iron .hf-pen:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
+/* HOW DEEP BOLD MAY GO stands on the Hunting Risk head's own line, so it takes no height from the page above; how deep this party has been is a line of
+   label and value under what a death takes, where the window has the height (else the Depth Limit's tooltip says it: windows/depth-limit.js) */
+:root[data-ui="iron"] .is-iron .hf-risk { position: relative; }
+:root[data-ui="iron"] .is-iron .hw-limit:not([hidden]) { display: flex; align-items: center; justify-content: space-between; column-gap: calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hw-limit > * { display: flex; align-items: center; column-gap: calc(2 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-limit > .hw-limit-set { position: absolute; right: 0; top: 0; margin: 0; padding-left: calc(3 * var(--m-ap)); background: var(--k-body); }
+/* a Risk's own answer stands on that line too: the Depth Limit keeps its number and its presses and lends the answer its label's room */
+:root[data-ui="iron"] .is-iron .hw-hd-foot:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hh-intent-msg[data-of="risk"] { right: calc(30 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-hd-foot:has(> .hh-intent-msg[data-of="risk"]:not(:empty)) .hw-limit-name { display: none; }
+:root[data-ui="iron"] .is-iron .hw-limit > [hidden], :root[data-ui="iron"] .is-iron.is-fight .hw-limit > p { display: none; }
+:root[data-ui="iron"] .is-iron .hw-limit b { font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step { background: none; box-shadow: none; }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val { min-width: calc(10 * var(--m-ap)); font-size: var(--t-small); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-seg { min-width: 0; min-height: 0; width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); margin: 0; padding: 0; border: 1px solid var(--k-bronze-dd); border-image: none; background: var(--k-mk-hide-1); box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-btn); cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-seg:not(:disabled):is(:hover, :focus-visible) { color: var(--k-btn-hover); border-color: var(--k-btn-sel); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-seg:disabled { opacity: .4; cursor: default; }
 :root[data-ui="iron"] .is-iron .hw-stance-note { margin: 0 0 calc(1.5 * var(--m-ap)); font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hw-stance-note:empty { display: none; }
 
@@ -427,7 +445,10 @@
 :root[data-ui="iron"] .is-iron .hw-hd-foot { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); margin: auto 0 0; padding: calc(4 * var(--m-ap)) 0 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > p { flex: 1 0 100%; margin: 0; font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--k-value); white-space: pre-line; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > p:empty { display: none; }
-:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-enter-why { color: var(--k-warn); }
+/* why Start Hunt is off, right over it (owner 2026-12-23: over the Hunting Risk nobody read it as the reason) */
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-enter-holds { order: 1; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-enter-why { font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--k-warn); }
+:root[data-ui="iron"] .is-iron .hw-enter-holds button { margin: 0; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > button { margin: 0; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-hunt-enter { order: 1; flex: 1 1 0; width: auto; }
 :root[data-ui="iron"] .is-iron .hw-hunt-enter::after { content: none; }
@@ -490,6 +511,7 @@
   :root[data-ui="iron"]:lang(pl) .is-iron .hw-hd-foot > button { padding-inline: var(--m-ap); font-size: var(--t-micro); letter-spacing: 0; }
   :root[data-ui="iron"] .is-iron .hf-risk-head { margin-bottom: var(--m-ap); }
   :root[data-ui="iron"] .is-iron .hf-risk-go { line-height: 1.15; }
+  :root[data-ui="iron"] .is-iron .hw-limit > p { display: none; }
   :root[data-ui="iron"] .is-iron .hf-pen:not([hidden]) { margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg[data-of="risk"] { top: calc(2 * var(--m-ap)); padding-block: 0; }
   :root[data-ui="iron"] .is-iron .hf-risk-go :is(b, span) { line-height: 1.15; }

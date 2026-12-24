@@ -6,6 +6,7 @@
 // then the bar's other ammo, then the worn ammo, each on what the hero carries of it and then its store partner before the next.
 // A row with no condition that can fire is the last one anything flies from: a free stack never runs out, and a priced one falls to
 // the store behind it. Read by Before you go's ammo line (hunt-go.js) and the bar's Ammo socket (widgets/vitals-hub.js).
+// The ammo slot's red ! is no main shot, in both looks (noShot, and patchAmmo in place).
 // No DOM, no clock, no state.
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
@@ -27,7 +28,7 @@ export function shotPlan(set, worn, carried, skills) {
   const order = [], locked = [];
   for (const r of attackOrder(rows.concat([DEFAULT_ATTACK_ROW]))) {
     const id = r.slot.action.id === 'loaded' ? worn : r.slot.action.id;
-    if (!id || !shootsItem(set.role, ITEMS[id])) continue;
+    if (!id || !shootsItem(set.role, ITEMS[id], set.arm)) continue;
     const short = shortOf(id, skills, null);
     if (short) { if (!locked.some((l) => l.id === id)) locked.push({ id, text: short.text }); continue; }
     const ruled = (r.slot.conditions || []).length > 0, seen = order.find((o) => o.id === id);
@@ -48,3 +49,7 @@ export function shotPlan(set, worn, carried, skills) {
 
 /** The step a shot takes when no condition holds (the plan's last), or null: nothing to shoot. */
 export const mainShot = (plan) => (plan.steps.length && !plan.steps[plan.steps.length - 1].ruled ? plan.steps[plan.steps.length - 1] : null);
+
+/** Does the hero's weapon shoot with nothing it can fire (Tyler 2026-12-23: "need a red ! point on the ammo slot")? The engine's own rule, so a
+    whetstone left on after a sword is swapped for a bow is marked, arrows left on for a crossbow are, and ammo that does fire never is. False until the bag has come. */
+export const noShot = (set, worn, carried, skills) => !!set && !!carried && shootsItem(set.role, { slot: 'ammo', reqSkill: 'ranged' }) && !mainShot(shotPlan(set, worn, carried, skills));

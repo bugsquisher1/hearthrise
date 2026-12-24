@@ -45,24 +45,7 @@ export function crop(img, x0, y0, n) {
   return out;
 }
 
-/** One facing of one clip on a body's sheet: { rgba(i, x, y) reads, put(i, x, y, rgba) writes, n frames }, x and y inside frame i's own box. */
-export function facingOf(img, cell, side, anim, dir) {
-  let row = 0;
-  for (const a of side.anims) for (const d of ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw']) {
-    if (!a.dirs[d]) continue;
-    if (a.name === anim && d === dir) {
-      const o = (i, x, y) => ((row * cell + y) * img.width + i * cell + x) * 4, in_ = (x, y) => x >= 0 && y >= 0 && x < cell && y < cell;
-      return { n: a.dirs[d], cell, rgba: (i, x, y) => (in_(x, y) ? [...img.data.subarray(o(i, x, y), o(i, x, y) + 4)] : [0, 0, 0, 0]), put: (i, x, y, c) => { if (in_(x, y)) img.data.set(c, o(i, x, y)); } };
-    }
-    row++;
-  }
-  throw new Error('no ' + anim + ' ' + dir + ' on this sheet');
-}
-/** The frame's first row with a solid pixel. */
-export const topOf = (f, i) => { for (let y = 0; y < f.cell; y++) for (let x = 0; x < f.cell; x++) if (f.rgba(i, x, y)[3] >= ALPHA_CUT) return y; return f.cell; };
-
-/** Every file a re-pour writes: path -> bytes. `bodies` { id: { from: 'set/id', pour, after?(img, cell), steady?(img, cell, side): a clip the source draws
-    unsteadily, put right (its words go in `steadied`, for the sidecar), headAt?: [x, y], rim?: its own rim light in place of
+/** Every file a re-pour writes: path -> bytes. `bodies` { id: { from: 'set/id', pour, after?(img, cell), headAt?: [x, y], rim?: its own rim light in place of
     the source's (build.mjs), plain?: the pour leaves none of
     the colours the source's restyle moves, so the body carries none } }, `icons` { id: [from, pour] },
     `props` { id: ['set/id', pour] }, written to `propSet`. */
@@ -78,8 +61,7 @@ export function repours({ set, ground, tool, bodies, icons, props = {}, propSet 
     const side = JSON.parse(readFileSync(abs(`art/world/${b.from}.json`), 'utf8')), img = readArt(`art/world/${b.from}.png`);
     const cell = img.height / side.anims.reduce((n, a) => n + Object.keys(a.dirs).length, 0), after = b.after || ((x) => x);
     const p = after(pour(img, b.pour, cell), cell);
-    if (b.steady) b.steady(p, cell, side);
-    const note = `${ground}'s ${id} (staged): ${b.from} re-poured by ${tool}, colours only; never moved, scaled or redrawn` + (b.steadied ? `, but for ${b.steadied}.` : '.');
+    const note = `${ground}'s ${id} (staged): ${b.from} re-poured by ${tool}, colours only; never moved, scaled or redrawn.`;
     out.set(`art/world/${set}/${id}.png`, encodePNG(p));
     const own = { ...side, id, source: id + '.png', material: 'native', notes: note + ' Source sidecar: ' + side.notes };
     if (b.plain) delete own.restyle;

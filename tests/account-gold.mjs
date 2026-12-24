@@ -100,6 +100,8 @@ const TALLY = '2026-12-23-tally-tasks.sql';
    (1536-best-with-the-end.sql restated it whole over 1071-trait-pieces.sql's image; its self-check reads one line no plant here touches.) */
 const LAST = '1536-best-with-the-end.sql';
 const CHAIN_END = (await manifest()).order.at(-1);
+/* hr_purse_of's last author: the same body as plpgsql, so its mutant is planted THERE and G12 judges the chain end too (huntArms). */
+const PURSE_READ = '1939-weapon-abilities-purse-plan-cache.sql';
 
 /* §0's pins (G9 re-applies the MUTATED file, whose own bodies are not its pinned post-images) and §7's
    self-check are blinded so the arms below, not the migration, judge each mutant. */
@@ -121,6 +123,7 @@ const LATER_BLIND = {
   [CUT]: [['  v_txt  text;\n  v_code text;\nbegin\n', '  v_txt  text;\n  v_code text;\nbegin\n  if true then return; end if;   -- selftest: §4 short-circuited\n']],
   [CUTS]: [['  v_txt   text;\n  v_code  text;\nbegin\n  -- (a) GONE, AND NOTHING KEPT NAMES THEM.\n',
     '  v_txt   text;\n  v_code  text;\nbegin\n  if true then return; end if;   -- selftest: §7 short-circuited\n  -- (a) GONE, AND NOTHING KEPT NAMES THEM.\n']],
+  [PURSE_READ]: [['declare v_bad bigint; v_txt text;\nbegin\n', 'declare v_bad bigint; v_txt text;\nbegin\n  if true then return; end if;   -- selftest: §4 short-circuited\n']],
   /* the last author's own self-check reads where the fold stands in the body, which no plant here moves */
   [LAST]: [["declare v_src text;\nbegin\n", "declare v_src text;\nbegin\n  if true then return; end if;   -- selftest: §2 short-circuited\n"]],
 };
@@ -177,9 +180,9 @@ const SQL_MUTANTS = {
      pickup, so there is no hunt sale left to unstamp; G7 now asserts none happens, and a sell plan acting at pickup
      is alpha-server's A-LOOT-ATTENDED mutant, planted in 01-23's body. */
   read_makes_the_purse: {
+    file: PURSE_READ,
     why: 'hr_purse_of makes the purse it reads: a STABLE read writes, and PostgREST\'s read-only call raises 25006',
-    pairs: [['  select coalesce((select w.gold from public.account_wallet w where w.user_id = p_user), 0)::bigint\n',
-      '  select public.hr_wallet_ensure(p_user);\n  select coalesce((select w.gold from public.account_wallet w where w.user_id = p_user), 0)::bigint\n']],
+    pairs: [['begin return (select hr_q.v from (\n', 'begin perform public.hr_wallet_ensure(p_user); return (select hr_q.v from (\n']],
   },
   helper_client_grant: {
     why: 'authenticated may call hr_purse_move: a client moves its own purse',
@@ -512,6 +515,29 @@ async function noPerHeroRead(d, tag) {
   ok(!staleViews.length, `${tag}: a view reads player_state gold: ${staleViews.map((v) => v.relname + ' ' + perHeroGold(v.def).join(','))}`);
 }
 
+/** G12 A READ NEVER WRITES: every STABLE reader of the purse (`only`: that one), called in a READ ONLY transaction for an account with none. */
+async function readsNeverWrite(db, d, tag, only = null) {
+  const readers = (await d.q(`select p.oid::regprocedure::text as f, p.pronargs::int as n,
+        p.prosrc ~ 'hr_purse_move|hr_purse_lock|hr_wallet_ensure' as writes
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.prokind = 'f' and p.provolatile in ('s', 'i')
+       and p.prosrc ~ 'account_wallet|hr_purse_|hr_wallet_' order by 1`)).filter((r) => only === null || r.f === only);
+  ok(readers.some((r) => r.f === 'hr_purse_of(uuid)'), tag + ' CONTROL: the scan found no STABLE purse reader (hr_purse_of is one)');
+  for (const r of readers) ok(!r.writes, `${tag}: STABLE ${r.f} calls a purse writer`);
+  const nobody = await d.one('select gen_random_uuid()');
+  for (const r of readers) {
+    const call = r.n === 1 ? `select public.${r.f.replace(/\(.*$/, '')}($1::uuid)` : r.n === 2 ? `select public.${r.f.replace(/\(.*$/, '')}($1::uuid, 0)` : null;
+    if (!call) { ok(false, `${tag}: no read-only call shape for ${r.f}`); continue; }
+    await db.exec('begin read only');
+    let err = null, v;
+    try { v = await d.one(call, [nobody]); } catch (e) { err = String(e.message).split('\n')[0]; }
+    await db.exec('rollback');
+    ok(err === null, `${tag}: ${r.f} raised in a READ ONLY transaction: ${err}`);
+    if (r.f === 'hr_purse_of(uuid)') ok(Number(v) === 0, `${tag}: a missing purse reads ${v}, not 0`);
+  }
+  ok(!(await d.one('select exists (select 1 from public.account_wallet where user_id = $1)', [nobody])), tag + ': a read made a purse row');
+}
+
 // ── G2, G3, G7 (the purse half), G8-G12: this file as of itself (its re-apply, G9, is defined here) ──
 async function purseArms(mutate) {
   const { db } = await bootReplay({ patches: sqlPairs(mutate).length ? new Map([[MIG, sqlPairs(mutate)]]) : undefined, upTo: MIG });
@@ -577,26 +603,7 @@ async function purseArms(mutate) {
   const mv = (await d.one("select prosrc from pg_proc where oid = to_regprocedure('public.hr_purse_move(uuid,bigint,bigint)')"));
   ok(/v := public\.hr_purse_lock\(p_user\);[\s\S]*update public\.account_wallet/.test(mv), 'G10: hr_purse_move does not lock the purse before it moves it');
 
-  // G12 A READ NEVER WRITES.
-  const readers = await d.q(`select p.oid::regprocedure::text as f, p.pronargs::int as n,
-        p.prosrc ~ 'hr_purse_move|hr_purse_lock|hr_wallet_ensure' as writes
-      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'public' and p.prokind = 'f' and p.provolatile in ('s', 'i')
-       and p.prosrc ~ 'account_wallet|hr_purse_|hr_wallet_' order by 1`);
-  ok(readers.some((r) => r.f === 'hr_purse_of(uuid)'), 'G12 CONTROL: the scan found no STABLE purse reader (hr_purse_of is one)');
-  for (const r of readers) ok(!r.writes, `G12: STABLE ${r.f} calls a purse writer`);
-  const nobody = await d.one('select gen_random_uuid()');
-  for (const r of readers) {
-    const call = r.n === 1 ? `select public.${r.f.replace(/\(.*$/, '')}($1::uuid)` : r.n === 2 ? `select public.${r.f.replace(/\(.*$/, '')}($1::uuid, 0)` : null;
-    if (!call) { ok(false, `G12: no read-only call shape for ${r.f}`); continue; }
-    await db.exec('begin read only');
-    let err = null, v;
-    try { v = await d.one(call, [nobody]); } catch (e) { err = String(e.message).split('\n')[0]; }
-    await db.exec('rollback');
-    ok(err === null, `G12: ${r.f} raised in a READ ONLY transaction: ${err}`);
-    if (r.f === 'hr_purse_of(uuid)') ok(Number(v) === 0, `G12: a missing purse reads ${v}, not 0`);
-  }
-  ok(!(await d.one('select exists (select 1 from public.account_wallet where user_id = $1)', [nobody])), 'G12: a read made a purse row');
+  await readsNeverWrite(db, d, 'G12');
 
   // G9 RE-APPLY IS A NO-OP.
   const fp = JSON.stringify(await inventory(db));
@@ -640,9 +647,10 @@ async function huntArms(mutate, M) {
     };
   }
 
-  // G2 and G8 AT THE CHAIN END: the envelope's last author still projects one purse, and no body reads a per-hero one.
+  // G2, G8 and G12 AT THE CHAIN END: the envelope's last author still projects one purse, no body reads a per-hero one, no read writes.
   await onePurse(d, 'G2 (chain end)');
   await noPerHeroRead(d, 'G8 (chain end)');
+  await readsNeverWrite(db, d, 'G12 (chain end)', 'hr_purse_of(uuid)');
 
   // G4 TWO HUNTS RACE ON ONE PURSE — both doors.
   for (const door of ['tick', 'settle']) {

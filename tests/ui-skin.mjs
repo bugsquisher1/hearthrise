@@ -27,7 +27,7 @@
 //         window is measured for the room under the target's frame at its content's height, its cap kept (window-fit.js needed)
 //   US-9  today's interface names its own controls (the check of 2026-12-23: "Hunt Report" stood on the press that opens Hunt summary): with
 //         the switch off no part it draws holds a word only the new interface has, with it on those parts do; a line that sends the player to a
-//         press or a tab says its name as it is drawn, in English, Portuguese and Polish; a talent's choice never lists a figure of 0
+//         press or a tab says its name as it is drawn, in English, Portuguese and Polish; a Talent never lists a figure of 0
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | UI skin - the new interface stays behind its switch, and its windows fit
 // ci-run: node tests/ui-skin.mjs
@@ -44,7 +44,7 @@ import { ironWidth, IRON_L_MAX } from '../src/shell/iron-sizes.js';
 import * as WM from '../src/shell/window-manager.js';
 import { footRoom as FOOT, needed as NEEDED } from '../src/shell/window-fit.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
-import '../src/data/text/late/talents.js';
+import '../src/data/text/late/roads.js';
 import '../src/data/text/late/ironhud.js';
 import { TEXT } from './_text-table.mjs';
 import { t } from '../src/data/player-text.js';
@@ -52,8 +52,8 @@ import { PACK as PT } from '../src/data/text/pt-BR/pack.js';
 import { PACK as PL } from '../src/data/text/pl-PL/pack.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { HELP_NOTES } from '../src/data/how-to-play.js';
-import { NODE_INDEX } from '../src/data/talents.js';
-import { effectRows } from '../src/shell/talent-tips.js';
+import { ROADS } from '../src/data/roads.js';
+import { saysAll } from '../src/shell/windows/talents/reading.js';
 import { coachWords } from '../src/shell/key-words.js';
 import { reportWord } from '../src/shell/piece-words.js';
 import { alertDoor } from '../src/shell/widgets/alerts.js';
@@ -61,7 +61,6 @@ import { renderHuntTopbar } from '../src/shell/widgets/hunt-topbar.js';
 import { renderActionBar } from '../src/shell/widgets/action-bar.js';
 import { goHtml } from '../src/shell/windows/hunt-detail.js';
 import { patchPlan } from '../src/shell/windows/company-pane.js';
-import { renderTalentAsk } from '../src/shell/windows/talent-ask.js';
 import { renderDeath } from '../src/shell/windows/death.js';
 import { renderAway } from '../src/shell/windows/away.js';
 
@@ -131,15 +130,14 @@ const card = (id) => HUNT_TUTORIAL.find((c) => c.id === id);
 /** Every word of the parts both interfaces draw, as `iron` draws them. */
 export function partWords(iron) {
   const doc = page(iron), character = { slot: 0, read: (k) => (k === 'company' ? { wear_upgrades: true } : null) }, ctx = { doc, character, glyphs: {}, peers: () => [] };
-  const plan = box(), ask = box(), run = { action: 'restart', session: null, button: 'x' };
+  const plan = box(), run = { action: 'restart', session: null, button: 'x' };
   patchPlan(plan, ctx, { hunt: 'mill_cellar', armed: false, pending: false });
-  renderTalentAsk.patch(ask, ctx);
-  const says = [reportWord(doc), alertDoor(ctx, run, false).words, ...plan.said(), ...ask.said(), ...[false, true].map((inWin) => coachWords({ ...card('talent_point'), textIn: card('talent_point').inWindow }, inWin, false, iron).text)];
+  const says = [reportWord(doc), alertDoor(ctx, run, false).words, ...plan.said(), ...[false, true].map((inWin) => coachWords({ ...card('talent_point'), textIn: card('talent_point').inWindow }, inWin, false, iron).text)];
   /* these draw the new interface by other code, so only today's is asked of them here */
   return iron ? says : says.concat([renderHuntTopbar({}), renderActionBar({ glyphs: {} }), goHtml(), renderDeath({}), renderAway()].flatMap(wordsIn));
 }
-const NEW_ONLY = ['summary.ir_title', 'hud.ir_report', 'hunts.ir_plan_tip', 'hunts.ir_go_as', 'talents.ir_ask_later', 'coach.iron_talents', 'ironhud.combat_settings', 'ironhud.combat_more'];
-const BOTH_WAYS = ['summary.ir_title', 'hunts.ir_plan_tip', 'talents.ir_ask_later', 'coach.iron_talents'];
+const NEW_ONLY = ['summary.ir_title', 'hud.ir_report', 'hunts.ir_plan_tip', 'hunts.ir_go_as', 'coach.iron_talents', 'ironhud.combat_settings', 'ironhud.combat_more'];
+const BOTH_WAYS = ['summary.ir_title', 'hunts.ir_plan_tip', 'coach.iron_talents'];
 /* a line, and the names it must hold: an id of the table, or a sentence of the data (found in a pack by its English) */
 const help = HELP_NOTES.find((n) => n.id === 'loot');
 const NAMES = [
@@ -154,7 +152,7 @@ const row = (id) => { const [surface, key] = id.split('.'); return TEXT[surface]
 const READ = { en: (s) => (isId(s) ? row(s) : s), 'pt-BR': (s) => (isId(s) ? PT.rows[s] : PT.src[hashed(s)] || PT.src[s]), 'pl-PL': (s) => (isId(s) ? PL.rows[s] : PL.src[hashed(s)] || PL.src[s]) };
 
 /** US-9 over the words given: [what is wrong]. */
-export function ownNames({ words = partWords, read = READ, rows = effectRows } = {}) {
+export function ownNames({ words = partWords, read = READ, rows = saysAll } = {}) {
   const bad = [], off = words(false), on = words(true);
   for (const id of NEW_ONLY) if (off.includes(t(id))) bad.push('with the switch off a part reads "' + t(id) + '" (' + id + '), a name only the new interface has');
   for (const id of BOTH_WAYS) if (!on.includes(t(id))) bad.push('with the switch on no part reads "' + t(id) + '" (' + id + ')');
@@ -163,12 +161,12 @@ export function ownNames({ words = partWords, read = READ, rows = effectRows } =
     if (!s || !name || !s.toLowerCase().includes(name.toLowerCase())) bad.push(lang + ': "' + (s || line) + '" does not name "' + (name || n) + '" as it is drawn');
   }
   let read0 = 0;
-  for (const n of Object.values(NODE_INDEX)) for (const o of n.options || []) for (const level of [2, 7, 20, 60, 200]) {
-    const r = rows(n, o, level);
-    if (r) read0++;
-    if (/(^|[^\d.,])0(s|%|$|[^\d.,])/m.test(r)) { bad.push('the choice ' + o.n + ' at Level ' + level + ' lists a figure of 0: ' + r.replace(/\n/g, ' / ')); break; }
+  for (const r of ROADS) for (const o of [...r.c1, ...r.c2, { n: r.n, fx: r.rank }, { n: r.vow.n, fx: r.vow.fx.concat(r.vow.cost) }]) {
+    const said = rows(o.fx, r.weapon).join(' / ');
+    if (said) read0++;
+    if (/(^|[^\d.,])0(s|%|$|[^\d.,])/m.test(said)) bad.push('the Talent ' + o.n + ' lists a figure of 0: ' + said);
   }
-  if (read0 < 40) bad.push('only ' + read0 + ' choices of talents list their figures');
+  if (read0 < ROADS.length * 6) bad.push('only ' + read0 + ' Talents list their figures');
   return bad;
 }
 
@@ -331,8 +329,8 @@ function selftest() {
   say(own({ words: () => partWords(false) }), 'US-9: the new interface with today\'s names is red');
   for (const id of NEW_ONLY) say(own({ words: (iron) => partWords(iron).concat(iron ? [] : t(id)) }), 'US-9: "' + t(id) + '" on a part of today\'s is red');
   for (const lang of Object.keys(READ)) for (const [line, names] of NAMES) for (const nm of names) say(own({ read: { [lang]: (s) => (s === nm ? 'Another Name' : READ[lang](s)) } }), 'US-9: ' + lang + ', ' + nm + ' renamed under "' + String(READ[lang](line)).split('\n')[0].slice(0, 40) + '" is red');
-  say(own({ rows: (nd, p, l) => effectRows(nd, p, l) || 'Cooldown 0s' }), 'US-9: a choice that lists "Cooldown 0s" is red');
-  say(own({ rows: () => '' }), 'US-9: choices that list no figure at all are red');
+  say(own({ rows: () => ['Cooldown 0s'] }), 'US-9: a Talent that lists "Cooldown 0s" is red');
+  say(own({ rows: () => [] }), 'US-9: Talents that list no figure at all are red');
   console.log(n ? `ui-skin selftest: ${n} FAILED` : 'ui-skin selftest: ok');
   return n ? 1 : 0;
 }

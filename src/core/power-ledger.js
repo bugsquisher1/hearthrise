@@ -4,7 +4,7 @@
 //
 // The numbers are src/data/power-ledger.js's (the ramp, the slices) and the gear table's conditionalStepsMax (src/data/gear-steps.js,
 // read through src/data/danger.js, its one importer). A LEDGER ROW is one source's steps that hold at this instant:
-//   { slice: 'gear' | 'build' | 'consumable' | 'temper', raises: 'offense' | 'defense' | 'heal', steps, key?, scope?: 'self' | 'party', worn? }
+//   { slice: 'gear' | 'synergy' | 'build' | 'consumable' | 'temper', raises: 'offense' | 'defense' | 'heal', steps, key?, scope?: 'self' | 'party', worn? }
 //   steps  a gain (> 0) or a cost (< 0), in power steps (DANGER.powerStep)
 //   key    no stacking: rows of one key in one slice and channel count the largest gain (and the deepest cost), never both (04 guard 3)
 //   scope  'party' with worn false: an ally's party-wide row, counted once a party and IN THE WEARER'S SLICE (19 section 3), so it reaches

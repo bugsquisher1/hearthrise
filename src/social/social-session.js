@@ -78,6 +78,9 @@ export class SocialSession {
     this._nudgeFns = new Set();   // onNudge: who else answers the burst
     this._clanFns = new Set(); this._offClan = null;   // onClan: a clan's invite or removal of this account (1127-clan-nudge.sql)
     this.clanWords = 0;   // how many clan words arrived: an open Clan window reads its roster again when this moves (windows/clan.js)
+    this._saleFns = new Set(); this._offSale = null;   // onSale: a Market sale of this account's goods (1803-market-sale-push.sql)
+    this.sales = 0;   // how many sales arrived: an open Market reads its listings again when this moves (windows/market/state.js)
+    this.hearsSales = false;   // the inbox was joined, so the server tells of each sale (shell/market-watch.js asks far less often)
     this.clanInvites = new Set();   // the clans inviting this account, as the server last said (its ids): the Clan window's door (clanDoor)
     this._readSent = 0; this._readShown = 0;   // the reads' send order: an older answer never replaces a newer one
     this._gate = new JoinGate(); this._subscribed = false;   // the joins' catch-ups (JoinGate); the topics subscribed (prejoin or start)
@@ -127,6 +130,9 @@ export class SocialSession {
     const nudged = () => this._nudged();
     if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, nudged, this._gate.wrap(nudged));
     if (this._rt && typeof this._rt.clan === 'function' && typeof uid === 'string') this._offClan = this._rt.clan(uid, (w) => this._clanWord(w));
+    if (this._rt && typeof this._rt.sales === 'function' && typeof uid === 'string') {
+      this._offSale = this._rt.sales(uid, (s) => this._sold(s), () => { this.hearsSales = true; this._tellSale(null); });
+    }
     this.chat.prejoin();
   }
 
@@ -183,6 +189,18 @@ export class SocialSession {
     for (const fn of Array.from(this._clanFns)) { try { fn(w); } catch (e) { console.error('[social] a clan listener failed', e); } }
   }
 
+  /* A MARKET SALE (1803-market-sale-push.sql): the gold it brought is every open hero's at once, before anyone says it. */
+  _sold(sale) {
+    if (this._dead || !sale) return;
+    this.sales += 1;
+    if (sale.purse && typeof this._account.tellPurse === 'function') this._account.tellPurse(sale.purse);
+    this._tellSale(sale);
+  }
+  _tellSale(sale) {
+    if (this._dead) return;
+    for (const fn of Array.from(this._saleFns)) { try { fn(sale); } catch (e) { console.error('[social] a sale listener failed', e); } }
+  }
+
   /** THE CLAN'S DOOR (first-hour audit 2026-12-18: a Level 1 account joined a clan by its invite and had no Clan icon, so no roster and no
       Leave): in a clan (the server's chat channel says so) or invited to one, the Clan window shows ahead of the Path. Display only. */
   get clanDoor() { return !!this.chat.clan || this.clanInvites.size > 0; }
@@ -192,6 +210,10 @@ export class SocialSession {
 
   /** A clan's invite of this account or removal of it: fn({ kind, clan, tag, clanId, by }). @returns {() => void} */
   onClan(fn) { this._clanFns.add(fn); return () => this._clanFns.delete(fn); }
+
+  /** A Market sale of this account's goods as it happens: fn({ row, purse }) (realtime.js saleOf), or fn(null) after every (re)join of the
+      inbox, when one may have been missed. @returns {() => void} */
+  onSale(fn) { this._saleFns.add(fn); return () => this._saleFns.delete(fn); }
 
   /** The inbox's nudge, once per coalesced burst (and after every (re)join), with nothing in it. @returns {() => void} */
   onNudge(fn) { this._nudgeFns.add(fn); return () => this._nudgeFns.delete(fn); }
@@ -291,6 +313,7 @@ export class SocialSession {
     this._dead = true;
     if (this._offNudge) this._offNudge();
     if (this._offClan) this._offClan();
+    if (this._offSale) this._offSale();
     this._clanFns.clear();
     this._nudgeFns.clear();
     for (const off of this._offs) off();

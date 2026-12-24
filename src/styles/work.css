@@ -335,6 +335,6 @@
    scroll, its foot and Start lost under the window's edge. The sheet now shrinks to its column and scrolls inside its own border, ending on a
    whole row (window-fit.js trimEnds). */
 :root[data-ui="iron"] .hw-jobs-detail { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { flex: 0 1 auto; min-height: 0; overflow: hidden auto; align-content: flex-start; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; }
+:root[data-ui="iron"] .hw-jobs-detail > .hw-work-row { flex: 0 1 auto; min-height: 0; overflow: hidden auto; align-content: flex-start; }
 /* ...and while no job can start (a hunt: the why says so over the board) what the job is worth comes before its off Start */
 :root[data-ui="iron"] .hw-jobs.is-out .hw-jobs-detail > .hw-work-row > :is(.hw-job-spans, .hw-job-amt, .hw-work-go) { order: 11; }

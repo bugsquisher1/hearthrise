@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .bt-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .bt-chest { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; }
 :root[data-ui="iron"] .bt-cols { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / calc(177 * var(--m-ap) + 18px) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
-:root[data-ui="iron"] .bt-side { min-height: 0; padding-right: 2px; overflow: hidden auto; scrollbar-width: thin; }
+:root[data-ui="iron"] .bt-side { min-height: 0; padding-right: 2px; overflow: hidden auto; }
 :root[data-ui="iron"] .bt-side .ik-sec { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 /* the wings stand over the Catacombs' page: its sections close up, so Descent starts in view */
 :root[data-ui="iron"] .bt-pane[data-pane="catacomb"] .bt-side .ik-sec { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
@@ -30,7 +30,7 @@
 
 /* ── THE SHAFT ── one picture: its floors, marks and heroes stand at px of a 354 px wide drawing, zoomed as a whole to whole device px an art px
    (--art-z), and its words keep the size they have beside it */
-:root[data-ui="iron"] .bt-shaft { position: relative; min-height: 0; margin: var(--m-ap); overflow: hidden auto; background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void); scrollbar-width: thin; outline: none; }
+:root[data-ui="iron"] .bt-shaft { position: relative; min-height: 0; margin: var(--m-ap); overflow: hidden auto; background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void); outline: none; }
 :root[data-ui="iron"] .bt-in { --bt-micro: calc(var(--t-micro) / var(--art-z)); --bt-small: calc(var(--t-small) / var(--art-z)); position: relative; zoom: var(--art-z); width: 354px; overflow: clip; background: 0 var(--bt-at, 0) / 354px auto no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-in > * { --art-z: 1; --m-ap: 2px; --t-micro: var(--bt-micro); --t-small: var(--bt-small); }
 :root[data-ui="iron"] .bt-in[data-art="tower"], :root[data-ui="iron"] .bt-in[data-art="tower"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-tower.webp'); }

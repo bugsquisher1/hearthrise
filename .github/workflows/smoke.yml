@@ -2626,7 +2626,7 @@ jobs:
           node tests/hunt-door.mjs
           node tools/mutant-gate.mjs node tests/hunt-door.mjs --selftest
       # tests/hunt-event-names.mjs
-      - name: Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
+      - name: Every hunt event reaches the screen named (a played hunt's log lines, floats and report names, every status, Signature and piece)
         if: ${{ !cancelled() }}
         background: true
         run: |
@@ -2785,6 +2785,13 @@ jobs:
         run: |
           node tests/open-ground-flinches.mjs
           node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      # tests/outage-watch.mjs
+      - name: The hourly outside check pages when the site, the sign-in server or the database is shut
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/outage-watch.mjs
+          node tools/mutant-gate.mjs node tests/outage-watch.mjs --mutate
       # tests/own-party-split.mjs
       - name: Own heroes hunting one ground apart - said once, one press makes them a party, a close is kept
         if: ${{ !cancelled() }}
@@ -4554,6 +4561,13 @@ jobs:
         run: |
           node tools/gen-first-rare.mjs --check
           node tools/mutant-gate.mjs node tools/gen-first-rare.mjs --selftest
+      # tools/gen-roads.mjs
+      - name: The Talent catalogue - generated from src/data/roads.js, every refusal bites (gen-roads)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/gen-roads.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-roads.mjs --selftest
       # tools/gen-skill-curve.mjs
       - name: The skill curves - generated from src/data/core-model.js, the Level clock and Inner Flame's, every refusal bites (gen-skill-curve)
         if: ${{ !cancelled() }}
@@ -4561,13 +4575,6 @@ jobs:
         run: |
           node tools/gen-skill-curve.mjs --check
           node tools/mutant-gate.mjs node tools/gen-skill-curve.mjs --selftest
-      # tools/gen-talents.mjs
-      - name: The Roads catalogue - generated from src/data/talents.js, every refusal bites (gen-talents)
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/gen-talents.mjs --check
-          node tools/mutant-gate.mjs node tools/gen-talents.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -4952,6 +4959,12 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-iron.mjs
+      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boss-iron.mjs
+          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
       # tests/chest-iron.mjs
       - name: Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
         if: ${{ !cancelled() }}
@@ -4982,12 +4995,6 @@ jobs:
         run: |
           node tests/storage-iron.mjs
           node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
-      # tests/talents-iron.mjs
-      - name: Talents under the new interface - the server's numbers, one ask a press, today's window with the switch off
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/talents-iron.mjs
-          node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
       - name: Upload failure artifacts
@@ -5730,6 +5737,12 @@ jobs:
         run: |
           node tests/chest-signatures-db.mjs
           node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
+      # tests/crossbow-bolts.mjs
+      - name: A crossbow fires bolts only - the rule in both paths, and the bolts for heroes already out hunting
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/crossbow-bolts.mjs
+          node tools/mutant-gate.mjs node tests/crossbow-bolts.mjs --mutate
       # tests/early-pace.mjs
       - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
         if: ${{ !cancelled() }}
@@ -5754,6 +5767,12 @@ jobs:
         run: |
           node tests/party-storage-draw.mjs
           node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
+      # tests/shared-supplies.mjs
+      - name: Shared supplies - a hunt's leftovers go to Storage and a running hunt picks up food it left without, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shared-supplies.mjs
+          node tools/mutant-gate.mjs node tests/shared-supplies.mjs --mutate
       # tests/signature-drop.mjs
       - name: Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
@@ -6028,8 +6047,7 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  # in-page-64, -65, -66: the Roads window's mutants, a third each (2026-12-23; tests/roads-window.mjs --shard). All 63 held in-page-23 for 67
-  # min of the night (51234447550). Here: setup 0.7 + the clean control 1 + 21 mutants 21 = 23 min; x2 = 46.
+  # in-page-64: the Talents window's mutants (tests/talents-iron.mjs --mutate). Here: setup 0.7 + the clean control 2 + 20 mutants 15 = 18 min; x2 = 36.
   in-page-64:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -6051,67 +6069,11 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/roads-window.mjs
-      - name: Roads window, mutants shard 1 of 3 (play.html)
+      # tests/talents-iron.mjs
+      - name: The Talents window, mutants (play.html)
         if: ${{ !cancelled() }}
         run: |
-          node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=1/3
-      # ── END SELF-REGISTERED GUARDS ──
-
-  in-page-65:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-65|') }}
-    timeout-minutes: 46
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/roads-window.mjs
-      - name: Roads window, mutants shard 2 of 3 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=2/3
-      # ── END SELF-REGISTERED GUARDS ──
-
-  in-page-66:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-66|') }}
-    timeout-minutes: 46
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/roads-window.mjs
-      - name: Roads window, mutants shard 3 of 3 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=3/3
+          node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-13: the last steps of db-replay-5, from "World tick — each channel arms alone" on, split out 2026-11-18 (lane/ci-speed). db-replay-5 took up to 35.9 min
@@ -7690,7 +7652,7 @@ jobs:
           node tests/rare-open-db.mjs
           node tools/mutant-gate.mjs node tests/rare-open-db.mjs --mutate
       # tests/recruit-company.mjs
-      - name: The recruited company's first party hunt - the bow shoots and Talent points are spent as suggested or on the saved plan, both doors (1038, 1069, 1073)
+      - name: The recruited company's first party hunt - the bow shoots and auto-spend places each Talent point, both doors (1038, 1810)
         if: ${{ !cancelled() }}
         background: true
         run: |
@@ -7710,6 +7672,13 @@ jobs:
         run: |
           node tests/store-day-budget.mjs
           node tools/mutant-gate.mjs node tests/store-day-budget.mjs --mutate
+      # tests/talent-roads.mjs
+      - name: The Talents on the server - its points, builds and auto-spend are the game's own, and every press costs and refuses what the approved table says (1810)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/talent-roads.mjs
+          node tools/mutant-gate.mjs node tests/talent-roads.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -9050,6 +9019,13 @@ jobs:
         run: |
           node tests/release-rollback.mjs
           node tools/mutant-gate.mjs node tests/release-rollback.mjs --selftest
+      # tests/step-back.mjs
+      - name: Step back - a release that drops tables is undone whole, and play since it stays
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/step-back.mjs
+          node tools/mutant-gate.mjs node tests/step-back.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -9072,8 +9048,7 @@ jobs:
   # 2026-12-19 (lane/v0324): CANCELLED at its own 44 on the full sweep 50458126177, still inside the Roads window (41 min: its mutants grew,
   # and the sweep ran beside a release run). setup 1.0 + Test fonts 1.4 + Call out plain 1.2 + Keyed hall 0.8 + Roads window 40 = 44.4; x2 = 88.
   # 2026-12-20: timeout 88 -> 120, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
-  # 2026-12-23: the Roads window's mutants left for in-page-64, -65 and -66. setup 0.7 + Test fonts 0.1 + Keyed hall 0.7 + Call out 1 + Roads
-  # 1 = 3.5 min; 30, for a slow apt.
+  # 2026-12-23: setup 0.7 + Test fonts 0.1 + Keyed hall 0.7 + Call out 1 + the Talents window 3 = 5.5 min; its mutants stand in in-page-64.
   in-page-23:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -9112,11 +9087,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/boss-call-window.mjs
-      # tests/roads-window.mjs
-      - name: Roads window - the Talents map zooms Country Road Node, previews a route with its cost and spends only from the server's state
+      # tests/talents-iron.mjs
+      - name: The Talents window in both looks - the server's numbers, one ask a press, whole at both sizes and in three languages
         if: ${{ !cancelled() }}
         run: |
-          node tests/roads-window.mjs
+          node tests/talents-iron.mjs
       # ── END SELF-REGISTERED GUARDS ──
 
       - name: Upload failure artifacts
@@ -9463,7 +9438,7 @@ jobs:
           node tests/market-race.mjs
           node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
       # tests/party-close-race.mjs
-      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing (PostgreSQL 17)
+      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing, a join behind a hunt ending (PostgreSQL 17)
         if: ${{ !cancelled() }}
         run: |
           node tests/party-close-race.mjs
@@ -9564,7 +9539,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-70, in-page-71, in-page-72, in-page-73, in-page-74, in-page-75, in-page-22, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-64, in-page-65, in-page-66, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, in-page-67, in-page-68, in-page-69, db-replay-3, in-page-61, artisan-selftest-2, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-70, in-page-71, in-page-72, in-page-73, in-page-74, in-page-75, in-page-22, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-64, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, in-page-67, in-page-68, in-page-69, db-replay-3, in-page-61, artisan-selftest-2, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

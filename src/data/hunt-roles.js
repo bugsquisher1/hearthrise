@@ -64,9 +64,10 @@ export const WEIGHT_FOR_ROLE = Object.freeze({ tank: 'heavy', melee_dps: 'heavy'
    SHIELD_ARM key when a shield is worn beside it. This table is the ONE weapon -> role source: the
    server (hr_hunt_weapon_roles, generated, with the shield arm), hunt-spawn heroSetup and the client
    (import roleForWeapon, never a copy). items.js weaponType stays the COMBAT style (accuracy skill,
-   weakness), so the rows are mapped here, not renamed. Bows and crossbows ship as `ranged` (a bow is
-   two-handed: items.js `twoHanded`, so it never wears a shield). The `bow`, `crossbow`, `dual_axe` and
-   `club` keys name a weapon no item plays by that name (WEAPON_WORDS words them). */
+   weakness), so the rows are mapped here, not renamed. Bows and crossbows both ship as `ranged`: the
+   two-handed one is a bow (it never wears a shield) and keeps that key, the one-handed one is a `crossbow`,
+   its own list since 2026-12-23 (roleWeaponOf). The `bow`, `dual_axe` and `club` keys name a weapon no item
+   plays by that name (WEAPON_WORDS words them). */
 const key = (roles, discipline) => Object.freeze({ roles: Object.freeze(roles), discipline });
 export const ROLE_KEYS = Object.freeze({
   /* a one-hand melee weapon with a shield: the anchor, the tank (Tyler 2026-10-23: the SHIELD makes the tank) */
@@ -82,7 +83,7 @@ export const ROLE_KEYS = Object.freeze({
   /* bare hands: Melee damage on the club's blunt list (no rune spell, no bleed) */
   neutral: key(['melee_dps'], 'club'),
   bow: key(['ranger'], 'ranged'),
-  crossbow: key(['ranger'], 'ranged'),
+  crossbow: key(['ranger'], 'crossbow'),
   ranged: key(['ranger'], 'ranged'),
   staff: key(['healer'], 'restoration'),
   wand: key(['mage'], 'destruction'),
@@ -102,13 +103,14 @@ export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });
 const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff' });
 
 /** The WEAPON_ROLES key an equipped weapon item plays: a magic weapon by its discipline
- *  (wand / staff), any other by its weaponType; 'neutral' for no weapon. Every magic weapon
+ *  (wand / staff), a one-handed ranged one 'crossbow', any other by its weaponType; 'neutral' for no weapon. Every magic weapon
  *  names its discipline (roadmap p23, m03: the Demoncaller staff and the Banishing Censer heal, the
  *  Whispering Codex and the Voidmaw Scepter strike; tests/hunt-core/roles.mjs holds it); one
  *  that named none would fall to the Mage. */
 export function roleWeaponOf(item) {
   if (!item) return 'neutral';
   if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';
+  if (item.weaponType === 'ranged' && item.twoHanded !== true) return 'crossbow';
   return item.weaponType || 'neutral';
 }
 
@@ -167,8 +169,10 @@ export const SPOT = Object.freeze({
    corridor mouth and was held there by the pack). */
 export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });
 
-/* How often a monster re-picks its surround slot, and the ring extras queue on (RO-02). */
-export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2 });
+/* How often a monster re-picks its surround slot, and the ring extras queue on (RO-02). `wayRound`: how many tiles more than the
+   straight way a Melee hero walks to a tile beside a monster (roles.js closeIn). No way round measured on the other grounds is longer;
+   past 40 it is a lap of the Catacombs, begun while a monster stood in the short way and left again half a second later. */
+export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2, wayRound: 20 });
 
 /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "fix pathing so that the tank doesn't stand next to the wall. During an
    8 box it ruins the whole point"). A holding tank whose pack is still walking in, more of it than his tile's box
@@ -192,14 +196,19 @@ export function roleForWeapon(weaponType, pick) {
    a shot, from an attack slot ahead of his arrows): an AMMO item whose own `reqSkill` is the role's
    shot skill. A bow or crossbow shoots Ranged ammo (arrows, bolts); a staff or wand shoots nothing (its
    basic spends mana and a rune fuels spells only: Tyler 2026-10-23, COMBAT AUDIT ANSWERS), nor does a Melee
-   hero. A whetstone is Melee ammo: it sharpens a blade worn in the ammo slot (src/core/ammo.js honeOf) and is
+   hero. A CROSSBOW FIRES BOLTS ONLY (Tyler 2026-12-23: "they should fire bolts only") and a bow arrows only: each
+   ammo row names the weapon that fires it (items.js `firedBy`). A whetstone is Melee ammo: it sharpens a blade worn in the ammo slot (src/core/ammo.js honeOf) and is
    no one's shot. */
 const SHOT_SKILL = Object.freeze({ ranger: 'ranged' });
 
-/** Can a hero of `role` loose `item` (an items.js row) as a shot? */
-export function shootsItem(role, item) {
+/** What a worn weapon item fires with: 'bow' (two-handed), 'crossbow' (one-handed), or null for a weapon that shoots nothing. */
+export const shotArmOf = (weapon) => (weapon && weapon.weaponType === 'ranged' ? (weapon.twoHanded === true ? 'bow' : 'crossbow') : null);
+
+/** Can a hero of `role` loose `item` (an items.js row) as a shot? `arm` is the worn weapon's (shotArmOf): its own ammo alone. With
+    none named (null), whether any weapon of the role can. */
+export function shootsItem(role, item, arm = null) {
   const skill = Object.prototype.hasOwnProperty.call(SHOT_SKILL, role) ? SHOT_SKILL[role] : null;
-  return !!skill && !!item && item.slot === 'ammo' && item.reqSkill === skill;
+  return !!skill && !!item && item.slot === 'ammo' && item.reqSkill === skill && (!arm || !item.firedBy || item.firedBy === arm);
 }
 
 /** Every problem with the tables, as strings. Empty = valid. */
@@ -244,6 +253,7 @@ export function validate() {
   if (!Number.isInteger(CHALLENGE.holderMinHpPm) || CHALLENGE.holderMinHpPm < 0 || CHALLENGE.holderMinHpPm > 1000) out.push('CHALLENGE.holderMinHpPm is permille 0..1000');
   for (const [k, v] of Object.entries(AI_REPATH_MS)) if (!Number.isInteger(v) || v <= 0 || v % 100 !== 0) out.push('AI_REPATH_MS.' + k + ' must be a whole number of sub-steps');
   if (!Number.isInteger(SURROUND.repathMs) || SURROUND.repathMs % 100 !== 0) out.push('SURROUND.repathMs must be a whole number of sub-steps');
+  if (!Number.isInteger(SURROUND.wayRound) || SURROUND.wayRound < 1) out.push('SURROUND.wayRound must be whole tiles, at least 1');
   if (!Number.isInteger(OPEN_GROUND.steps) || OPEN_GROUND.steps < 0 || OPEN_GROUND.steps > 4) out.push('OPEN_GROUND.steps must be whole moves 0..4, a small step');
   if (!Number.isInteger(OPEN_GROUND.wayRound) || OPEN_GROUND.wayRound < 2 || OPEN_GROUND.wayRound > 8) out.push('OPEN_GROUND.wayRound must be whole tiles 2..8, box and ring at least');
   if (!(SPOT.hysteresis >= 0)) out.push('SPOT.hysteresis must be >= 0');

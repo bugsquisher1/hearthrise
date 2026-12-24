@@ -24,7 +24,8 @@ import { huntGear } from '../../gear-gate.js';
 import { isWorn } from './item-facts.js';
 import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
-import { clearSelection } from './selection.js';
+import { clearSelection, pressSelect } from './selection.js';
+import { orderOf, rareKey } from './rare-picks.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
 import { itemDoors } from './actions.js';
 import { putOn } from './piece-acts.js';
@@ -52,17 +53,29 @@ const shut = (sc) => Object.assign(sc, { piece: null, worn: null, ask: null, itN
 /* the button's own attributes, for a door that reads them off the element pressed */
 const asEl = (o) => ({ disabled: false, getAttribute: (k) => (k in o ? o[k] : null) });
 
+/* Ctrl or Shift on a Rare's cell selects it as it does a stack (selection.js), and so does a finger's tap once a selection stands. True when it did. */
+function pickRare(st, ev, el) {
+  const { sc } = st, ctrl = ev.ctrlKey || ev.metaKey || (!!sc.touch && sc.sel.size > 0);
+  if (!el.classList.contains('hw-pocket') || (!ctrl && !ev.shiftKey)) return false;
+  shut(sc);
+  pressSelect(sc, rareKey(el.getAttribute('data-piece')), orderOf(st), { ctrl, shift: ev.shiftKey });
+  Object.assign(sc, { cursor: null, slot: null, menu: null, confirm: null });
+  return true;
+}
+
 export function actItem(ctx, action, ev, el, repaint) {
   const st = stateOf(ctx), { sc } = st, type = ev.type;
   /* the tooltip says less than the window open on the same thing: it stays down there */
   if (type === 'mouseover' && el.matches('.is-cur, .is-picked') && !st.sc.slot && subjectOf(st)) { hideTip(ctx.doc); return true; }
   if (st.door && actAtStore(ctx, st, action, ev, el, repaint)) return true;
   if (type === 'keydown') return keyItem(ctx, st, ev, el, repaint);
+  if (type === 'pointerdown' && action === 'piece-open') sc.touch = !!ev.pointerType && ev.pointerType !== 'mouse';   // a finger has no Ctrl
   if (type !== 'click') return false;
   if (/^(pocket|piece-open|slot)$/.test(action)) hideTip(ctx.doc);
   /* what opens it: a stack (the bag's own press goes on), a Rare, a filled slot; an empty slot opens its list, as before */
   if (action === 'pocket') { shut(sc); return false; }
-  if (action === 'piece-open') { const was = sc.piece === el.getAttribute('data-piece'); open(sc, was ? {} : { piece: el.getAttribute('data-piece') }); repaint(); return true; }
+  if (action === 'piece-open' && pickRare(st, ev, el)) { repaint(); el.focus(); return true; }
+  if (action === 'piece-open') { const was = sc.piece === el.getAttribute('data-piece'); open(sc, was ? {} : { piece: el.getAttribute('data-piece') }); sc.anchor = rareKey(el.getAttribute('data-piece')); sc.picking = false; repaint(); return true; }
   if (action === 'slot') {
     const s = el.getAttribute('data-slot');
     if (sc.slot && el.matches('.is-close')) return false;   // the list's own X: Item Details stays, as it does on Escape

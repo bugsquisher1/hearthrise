@@ -67,8 +67,8 @@ function factsOf(cs, b, ref) {
     fell ? { id: 'until', l: t('boss.points_end'), v: timeLeft(b.endsMs - ref) } : null,
     gone && b.due > 0 && b.nextMs !== null ? { id: 'expire', l: t('boss.expire'), v: timeLeft(b.nextMs - ref) } : null,
     !away && !gone ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,
-    /* his room pays nothing back for them (played 2026-12-23: a Level 25 four spent 52,876 gp in 11 h 37 min and nothing had said so) */
-    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_full') } : null,
+    /* played 2026-12-23: a Level 25 four spent 52,876 gp in 11 h 37 min in a room that pays no gold. His room asks nothing for them now (world-boss.js `freeSupplies`) */
+    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_free') } : null,
     b.buffMs !== null && b.buffMs > ref ? { id: 'buff', l: t('boss.active_buff'), v: t('boss.active_until', { pct: BUFF_PCT, left: timeLeft(b.buffMs - ref) }) } : null,
   ].filter(Boolean);
 }
@@ -85,7 +85,7 @@ export function offWhy(cs, b, peers) {
   if (job) return job;
   const seated = party ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === party.id) : [];
   const yard = [cs, ...seated].filter((p) => trainingOf(openHunt(p)));
-  if (yard.length) return t('boss.off_training', { count: yard.length, list: listWords(yard.map((p) => nameOf(p) || t('away.your_hero')), yard.length) });
+  if (yard.length) return t('training.hold', { count: yard.length, list: listWords(yard.map((p) => nameOf(p) || t('away.your_hero')), yard.length) });
   if (party && party.anyHunting) return refusalWords('party_hunting');
   /* the server wants every seat at his Level, and `levelOf` is the Level's bar, not a number: read as one, this reason never showed at all */
   const under = lv && lv.level < b.minLevel ? { name: nameOf(cs) } : party ? party.seats.find((s) => s.level !== null && s.level < b.minLevel) : null;
@@ -145,7 +145,7 @@ function paidWords(r) {
 export function actWorldBoss(ctx, action, repaint, run) {
   if (action !== 'boss-enter' && action !== 'boss-claim') return false;
   const cs = ctx.character;
-  if (action === 'boss-enter') run(() => enterWorldBoss(ctx.account, cs), t('boss.entering'), () => '', true);
+  if (action === 'boss-enter') run((told) => enterWorldBoss(ctx.account, cs, told), t('boss.entering'), () => '', true);
   else run(() => claimWorldBoss(ctx.account, cs), t('boss.claiming'), paidWords, false);
   repaint();
   return true;

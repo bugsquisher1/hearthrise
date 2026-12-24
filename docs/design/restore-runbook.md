@@ -1,27 +1,13 @@
 # Restore runbook — production is gone at 3am
 
 **Owner:** Reliability Engineer.
-**Status of the thing this document is about:** **NO RESTORE HAS EVER BEEN TESTED.**
-Everything below is either measured (marked ✅ with the date) or staged and unexecuted
-(marked **NOT EXECUTED**). Nothing in here has been proven end to end, and until §9 has
-been run once, this is a plan and not a capability.
 
-> **DRILL ATTEMPTED 2026-08-15 ~21:15–21:40 UTC — BLOCKED AT THE CLONE, WHICH HAS NO API.**
-> Authorised, priced at ~$0.04, pre-flight green, every gate that does not need a restored
-> database re-run and passing, and the last inferred line in the document (the pooler
-> username shape) closed by execution — **but no clone was created, so $0.00 was billed, no
-> RTO was measured, and the restore mechanism is still 0% proven.** It now rests on a single
-> ~90-second dashboard click, written out step by step in **§9**. Results: **§9a**.
-
-**Last re-verified against live production: 2026-08-15 ~21:3x UTC** (backups, health, disk,
-pooler, roles, cron, row counts, grant hygiene — all re-measured for the drill attempt; the
-prior pass at ~20:55 UTC is superseded). That earlier pass re-measured
-backups, health, disk, pooler, roles, cron, row counts and object counts; it corrected the
-schema digest, the seeded-table count, the Edge Function version, the `player_*` row
-inventory and the method used to check role passwords; and it added §6a (custom-role
-recovery) and the connection-headroom model in §11. **Restore-readiness: the schema half and
-the inventory half are proven by execution; the restore mechanism itself remains 0% proven.
-See §12.**
+> **Status, 2026-12-24.** Start at section A. Backups: 7 daily, all complete, newest 20 h old, so a restore loses up to a
+> day of play (point-in-time restore is off). **Proven:** production's rows can be read out, loaded into a database built
+> from this repository and served to a player (`tools/restore-drill.local.mjs`, on production's rows 2026-11-14; its
+> `--selftest` on a stand-in 2026-12-24, 17.6 s, every proof green). The site's rollback has a dry run that names the right
+> target. **Not proven:** opening a Supabase backup (one dashboard click and about $0.06, section 9), and a rollback with
+> `--go`. Numbered sections below keep the date they were measured on; where one disagrees with this box or section A, this wins.
 
 **Why this exists.** Today the database losing everything is survivable: every player's
 browser holds a copy of their save and `game_saves` is a cache of it. **After cutover that
@@ -30,6 +16,128 @@ stops being true.** `player_state` / `player_skills` / `player_inventory` /
 copy by design (CLAUDE.md, "Server authority"), and a repo rebuild returns all of them
 **empty**. From that moment the only thing standing between a bad day and every player
 losing everything is a backup that nobody has ever restored.
+
+---
+
+## A. A bad day, in order
+
+Work from the newest checkout of `main` on the Coordinator's PC. Take one step at a time and check it before the next.
+
+### A1. What is broken?
+
+| Look at | It means |
+|---|---|
+| `https://hearthrise.net/play.html` does not open | The site. Check [GitHub's status](https://www.githubstatus.com), then the last run of the `pages` workflow |
+| The site opens and nobody can sign in, or every hero says "Reconnecting" | The server. Check [Supabase's status](https://status.supabase.com), then the project's page in its dashboard |
+| Everything opens, and one thing is wrong since the last release | The release. Go to A3 |
+| Hunts freeze or lag for everyone | The hunt engine is full. `node tools/hunt-health.local.mjs`, then A5 |
+| Items, gold or heroes are gone or wrong for many players | Data. Go to A4 before anything else changes |
+
+### A2. Tell the players
+
+```bash
+node tools/site-status.mjs set outage --for 60        # or: set deploy --in 0 --for 30
+git add status.json && git commit -m "notice: outage" && git push origin main
+gh workflow run pages.yml --ref main -f emergency_reason="outage notice for players"
+```
+
+Open pages read it within 3 minutes of the site serving it. It ends by itself (6 h at most). `node tools/site-status.mjs clear`,
+committed and deployed the same way, ends it early. If the site itself is down, post in Discord.
+
+### A3. Undo a release
+
+1. `node tools/rollback.local.mjs` is a dry run. It names the newest release and what each part goes back to.
+2. Run only the part that broke, in this order: `client --go`, then `edge --go`, then `functions --go`. Section R says what each does.
+3. If the save rounds are on (A5), run `select public.hr_tick_rounds(0, 0);` before `edge --go`.
+4. Reload the game, start a hunt, reload again. Then fix forward: the next push to `main` serves the bad release again.
+
+**A release that dropped or reshaped tables** cannot be undone with step 2: the old functions would read tables that are gone. It needs a copy
+taken before it, and then it is one command. `tools/step-back.local.mjs` does both; without `--go` each command only says what it would do.
+
+*Before the release's first server file:*
+
+```bash
+node tools/deploy-edge.local.mjs --pack <the live engine's hash>        # dry run: the old engine is kept on this PC and can go back
+node tools/step-back.local.mjs keep --release vX.Y.Z --from <live main> --to <release sha> --go
+```
+
+`--release` is the version as `vX.Y.Z`: `ship-release --try-back` reads the copy before the first server file and refuses without one of that name.
+
+Then the server files, the engine and the site, as always. `back --try` afterwards runs the way back, checks it and rolls it back: about a second in
+which saves wait, and nothing changes. It is the proof that the way back fits the live game.
+
+*To undo it:*
+
+1. Tell the players (A2, `deploy`).
+2. If the save rounds are on (A5), turn them off: `select public.hr_tick_rounds(0, 0);`
+3. `node tools/step-back.local.mjs back --go`. One transaction. It refuses whole, and changes nothing, if anything would not read back as kept. A refusal
+   for a lock wait, or for passing its limit of 30 seconds, is safe to run again a minute later. **After a network error, run `status` first**: it may
+   have finished. A `back_at` that is not null means it did, so go to step 4.
+4. At once: `node tools/rollback.local.mjs edge --go`. Until the old engine is up, hunts wait and lose nothing.
+5. `node tools/rollback.local.mjs client --go`. **Never** `functions --go` here: the step back has put every function back.
+6. Reload, open a hero, look at its Talents, start a hunt, reload again.
+
+*What players keep:* all play since the release: Levels, gold, items, trades, heroes. *What does not come back:* choices only the new game has (its Talents,
+saved builds and settings), which are set aside in `hr_stepback."lost:<table>"`, not deleted; an item only the new game has becomes its old twin, one for
+one, one listed on the Market goes to Storage, and a job still making one makes the twin; an ability saved on the action bar that the old game lacks
+leaves its slot empty; a Rare keeps a new Trait that does nothing in the old game; each open hunt starts its current fight again.
+
+*Rehearsed on the real files* (2026-12-24, local copies only: PostgreSQL 17, the replayed chain of `2ead1fb0e6`, 40 heroes in the database, 24 of them
+hunting on the old engine, then every server file of the big update but the character wipe, then play on the new engine and planted new-game rows: Talents,
+saved builds, bolts in every place a hero holds them, then the step back and the old engine again):
+
+| Tip of `claude/rares-multi-select` | Definitions and game data | Heroes | Play after it, on the old engine |
+|---|---|---|---|
+| `a53fedb79a` | as kept, on a database with no heroes | none | not played |
+| `4b42c6f0ab` | as kept | 24/24 old Talents, 12/12 builds, gold, XP and item totals equal, 40/40 load | hunts settle, 0 refusals |
+| `eac8922b20` | as kept | the same, 40/40 load, and an open Steel Bolts job settles into Steel Arrows | 50 of 50 hunts settle, 0 refusals |
+| `56a41a0adb` | as kept | the same | 50 of 50 hunts settle, 0 refusals |
+| `deb164034f`, the final one | as kept | the same | 50 of 50 hunts settle, 0 refusals, none over 99 s behind |
+
+Timed at live's row counts (2,182 rows of bags, 1,074 of Talent log, 289 jobs, 48,000 of ledger): `keep` 0.3 s, `back` 1.1 s; 1.3 s at most in any run. One difference stays: `hero_talent_log_verb_check` comes back `NOT VALID`, because the log keeps rows with the new game's verbs.
+Never run on the live game, and `--try` there is still the proof that it fits.
+
+The release can go out again later: `drop --go`, `keep` again, then its files. Once a release has stood for a few days, `drop --go` deletes the copy.
+
+A release that lost rows and has no copy is A4.
+
+### A4. Bring data back
+
+1. **Stop and classify** (section 4a). An outage is not a data loss, and a bad function is A3.
+2. **Keep a copy of what is there now**, while the database still answers: `node tools/restore-drill.local.mjs --keep <dir>`.
+3. **Restore to a NEW project**, never over the live one: Supabase, Database, Backups, the newest complete backup from before the
+   damage, "Restore to a New Project". The live game keeps running and the clone can be deleted, so this step can be undone.
+   The plain "Restore" button writes over the live game and cannot be undone.
+4. **Disarm the clone before anything else**: `select cron.unschedule(jobname) from cron.job;` on the clone. Its jobs point at the live game.
+5. **Prove it**: `node tools/restore-drill.local.mjs --ref <clone>`. Every line must read green.
+6. **Decide with the owner:** copy the lost rows back into the live game, or move the game to the clone (sections 5 to 6a). Moving
+   loses everything played since the backup.
+
+### A5. Too many players at once
+
+The first thing to fill is the hunt engine, not the database. Its measured sizes are in `supabase/migrations/1700-tick-rounds.sql`; past them hunts lag for
+everyone. The switch is built and off:
+
+```bash
+node tools/deploy-edge.local.mjs --copies 3 --deploy  # the copies must be live and read VERIFIED first
+select public.hr_tick_rounds(3, 2);                   # on:  3 copies, a round every 2 s
+select public.hr_tick_rounds(0, 0);                   # off: today's settings
+```
+
+Never name more copies than are live.
+Then the database's compute size, if its own alarm says so ("Capacity: ..." in the alert channel): under 2 minutes of downtime.
+
+### A6. Who notices
+
+| What fails | Who says so | How soon |
+|---|---|---|
+| Hunts stall, a job keeps failing, a limit fills | The database's own watch, to Discord | 3 to 35 minutes, by kind |
+| The whole server or the site is down | An outside uptime monitor, once one is set up | 5 to 15 minutes |
+| The same, as a backstop | `keep-supabase-warm`, hourly, to Discord | an hour, and GitHub can start it hours late |
+| A player's page crashes | Sentry | at once, by email if its alert is on |
+
+The monitor's address, a plain GET that answers 200 only when the database answered a read (both values are the public ones the
+site ships, `src/net/supabase-bootstrap.js`): `<project URL>/rest/v1/rpc/hr_chat_history_floor?apikey=<publishable key>`.
 
 ---
 

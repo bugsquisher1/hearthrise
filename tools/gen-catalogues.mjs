@@ -244,7 +244,7 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    earlier items catalogue. EDGE: with the engine, whose item rows carry the same four (either first: no hero owns one). */
 /* 1690-tool-fittings-items-catalogue (09-crafting 4.22, 2026-12-23): 1665 is STAGED before it and this forward file carries it whole. Three rows are
    added, the fittings of a trade's tool; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1691 and 1692. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1906-open-quickthorn-maze-items-catalogue.generated.sql');
+const OUT = join(ROOT, 'supabase', 'migrations', '1950-crossbow-bolts-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -1946,8 +1946,11 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    (the axes'), both reading Melee; every other spell unchanged, the same create or replace.
    UNDERTOW CUT (lane/undertow-road, 2026-12-05; 23-spell-audit.md section 4, the alone rule): 1069-wave3-moves-rune-spells is APPLIED history; the
    forward file comes after 1148-undertow-cut-hunt-sessions-catalogue (whose hr_hunt_abilities loses Undertow: its self-check compares the two at its
-   own place): Undertow leaves the Water family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1149-undertow-cut-rune-spells.generated.sql');
+   own place): Undertow leaves the Water family; every other spell unchanged, the same create or replace.
+   EACH WEAPON'S OWN (claude/project-thread-b3aj5x, 2026-12-23; owner: "no weapons share skills anymore"): 1149-undertow-cut-rune-spells is APPLIED history; the
+   forward file comes after 1931-weapon-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Kindled Edge (the sword's) and
+   Firepot (the crossbow's) join the Fire family, Clear Spring (the staff's) the Water family; every other spell unchanged, the same create or replace. */
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1932-weapon-abilities-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -1984,14 +1987,13 @@ const sqlRuneSpells = `-- ══════════════════
 -- WHAT THIS IS FOR. hr_hunt_rune_state (2027-02-21-hunt-carry-in.sql) and hr_hunt_rune_store_state + hr_hunt_slot_check
 -- (2027-03-08-rune-ladder-slots.sql), which hr_hunt_settings_view's \`usable\` reads: { ability: { skill,
 -- runes: { item: the level in that skill its version needs }, store: { store row: the level its version needs } } }.
--- Server-only. New in this file (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md
--- section 4): Undertow leaves (cut into the alone rule, Green Sickness's), so a Healer's slot naming it is refused and a stored one reads
--- empty. Carried from 1069-wave3-moves-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows, unchanged (Quarry
--- Blow out; Stagger on the Earth family and Gash on the Rupture family, both reading Melee).
+-- Server-only. New in this file (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"): Kindled
+-- Edge (the sword's, reading Melee) and Firepot (the crossbow's, reading Ranged) join the Fire family, Clear Spring (the staff's, reading
+-- Magic) the Water family. Carried from 1149-undertow-cut-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows,
+-- unchanged.
 --
--- APPLY ORDER: after 1148-undertow-cut-hunt-sessions-catalogue.generated.sql (its hr_hunt_abilities has no Undertow, and this file's
---              self-check compares the two), before 1150-undertow-cut.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN
---              (create or replace).
+-- APPLY ORDER: after 1931-weapon-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
+--              it), before 1933-weapon-abilities-bar.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()
@@ -2052,7 +2054,7 @@ end $$;
    hr_start_inventory and hr_start_equipment stay what they were (the whole kit a no-pick first hero holds, read by the sell and
    market rules as "a kit item"); the generator proves the two views agree. */
 const { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET } = await imp('src/data/start-kit.js');
-const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '1037-first-hour-kit-lines.generated.sql');
+const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '1951-crossbow-bolts-kit-lines.generated.sql');
 const kitLines = [];
 for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   for (const id of Object.keys(rows).sort()) {
@@ -2107,17 +2109,17 @@ const kitFor = (l, set) => !l.sets || l.sets.includes(set);
      bag-model.js shotToLoad picks one. Written on the set's worn weapon line as `loads`; hr_create_character__as (1038-start-kits.sql)
      moves one unit of it from the bag to the ammo slot when the bag holds it. */
   if (Object.keys(START_SKILL_XP).length) die('START_SKILL_XP is no longer empty: the shot a set loads must read the new hero\'s skill levels');
-  const { wornRoleKey, roleForWeapon, shootsItem } = await imp('src/data/hunt-roles.js');
+  const { wornRoleKey, roleForWeapon, shootsItem, shotArmOf } = await imp('src/data/hunt-roles.js');
   for (const set of Object.keys(STARTER_SETS).sort()) {
     const lines = kitLines.filter((l) => l.set_id === set && l.worn);
     const gear = Object.fromEntries(lines.map((l) => [l.equip_slot, l.item_id]));
-    const role = roleForWeapon(wornRoleKey(gear, ITEMS));
+    const role = roleForWeapon(wornRoleKey(gear, ITEMS)), arm = shotArmOf(ITEMS[gear.weapon]);
     /* only a shot this set's kit is paid (kitFor): the account's, and the hero lines that name it */
     const shots = [...new Set(kitLines.filter((l) => (l.kit === 'account' || l.kit === 'hero') && kitFor(l, set)).map((l) => l.item_id))].sort();
     let best = null;
     for (const id of shots) {
       const need = Number(ITEMS[id].reqLv) || 1;
-      if (shootsItem(role, ITEMS[id]) && need <= 1 && (!best || need > best.need)) best = { id, need };
+      if (shootsItem(role, ITEMS[id], arm) && need <= 1 && (!best || need > best.need)) best = { id, need };
     }
     if (best) {
       if (!(legalSlots.get(best.id) || new Set()).has('ammo')) die(`STARTER_SETS.${set} would load "${best.id}", which is not worn in the ammo slot`);

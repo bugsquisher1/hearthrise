@@ -10,7 +10,7 @@
 :root[data-ui="iron"] .ic-chest :is(p, i, em) { margin: 0; font-style: normal; }
 :root[data-ui="iron"] .ic-chest[data-view="keys"] > :is(.ic-loot, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="loot"] > :is(.ic-cols, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="play"] > :is(.ic-cols, .ic-loot) { display: none; }
 :root[data-ui="iron"] .ic-cols { flex: 1; display: grid; grid-template-columns: calc(168 * var(--m-tp)) minmax(0, 1fr); gap: calc(9 * var(--m-ap)); min-height: 0; }
-:root[data-ui="iron"] .ic-left, :root[data-ui="iron"] .ic-right { min-width: 0; min-height: 0; padding-right: var(--m-ap); overflow: hidden auto; scrollbar-width: thin; }
+:root[data-ui="iron"] .ic-left, :root[data-ui="iron"] .ic-right { min-width: 0; min-height: 0; padding-right: var(--m-ap); overflow: hidden auto; }
 :root[data-ui="iron"] .ic-left > *, :root[data-ui="iron"] .ic-loot { min-width: 0; }
 :root[data-ui="iron"] .ic-chest .ik-sec { gap: calc(4 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0 calc(2 * var(--m-ap)); line-height: 1.1; }
 :root[data-ui="iron"] .ic-chest .ik-row { gap: calc(3 * var(--m-ap)); font-size: var(--t-micro); line-height: 1.4; }

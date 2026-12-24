@@ -21,13 +21,13 @@ import { connection } from '../../net/connection.js';
 import { t } from '../../render/player-text.js';
 import { trainingNowOf } from '../training-now.js';
 import { patchTowerBar } from './tower-bar.js';
-import { dangerOf, depthOf } from '../../session/danger-sections.js';
+import { dangerOf, depthNow } from '../../session/danger-sections.js';
 import { HOTKEYS } from '../../data/hunt-hud.js';
 import { keylessOn } from '../key-words.js';
 import { levelOf } from '../../session/character-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { tipOf } from '../../render/gloss.js';
-import { tallyOf } from '../../session/tally-sections.js';
+import { tallyOf, heldOn, labelOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { taskKills } from '../hud-predict.js';
@@ -96,7 +96,7 @@ function ironTopbar(hud) {
     `danger` section, as depthMark reads it. Pure. */
 export function ironMarks(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { risk: '', after: false, depth: '', at: 0 };
 }
 /** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
@@ -249,7 +249,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
     server's `danger` section ("Steady, Depth 7 of 20"), never the raw step; '' off the scale. */
 export function depthMark(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
   return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
 }
@@ -257,11 +257,10 @@ export function depthMark(cs, hunt) {
 /** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's
     kills on screen since that save (hud-predict.js; it stood still 90 s beside a Kills line that rose), one short of done until the server says done. */
 export function taskLine(cs, hunt) {
-  const tl = hunt ? tallyOf(cs) : null;
-  const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
-  const row = x ? tallyTask(x.task) : null;
-  if (!x || !row) return '';
-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: taskKills(cs, x), of: x.target });
+  const on = heldOn(tallyOf(cs), hunt), x = on.find((r) => !r.done) || on[0];
+  if (!x || !tallyTask(x.task)) return '';
+  const label = labelOf(x.task);
+  return x.done ? t('hud.task_done', { label }) : t('hud.task_line', { label, n: taskKills(cs, x), of: x.target });
 }
 
 /**
@@ -280,7 +279,7 @@ export function groundSteps(cs, hunt) {
     return { pips, on, end: t('hud.steps_level', { n: ends }), words: t('hud.steps_level_aria', { n: ends, at: lv.level }) };
   }
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   if (!at) return null;
   return { pips: at.of, on: at.depth, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
 }
@@ -305,8 +304,8 @@ function patchSteps(el, cs, hunt) {
   box.textContent = '';
   for (let i = 0; i < s.pips; i++) {
     const fill = Math.max(0, Math.min(1, s.on - i)), pip = box.ownerDocument.createElement('i');
-    if (fill >= 1) pip.className = 'is-on';
-    else if (fill > 0) { const b = pip.appendChild(box.ownerDocument.createElement('b')); b.style.width = Math.round(fill * 100) + '%'; }
+    pip.className = fill >= 1 ? 'ht-pip is-on' : 'ht-pip';
+    if (fill > 0 && fill < 1) { const b = pip.appendChild(box.ownerDocument.createElement('b')); b.style.width = Math.round(fill * 100) + '%'; }
     box.appendChild(pip);
   }
 }

@@ -89,12 +89,21 @@ export const SLOT_ITEMS = withGearStats({
      THESE ARE SPENT: the one hunt engine pays `ammoPerShot` per shot from the
      hunt's bag (src/core/hunt/abilities.js) and wears a hone per swing
      (src/core/member.js), watched or not.  */
-  bronze_arrows:    { n: 'Bronze Arrows',      icon: '🏹', v: 0,  type: 'ammo', slot: 'ammo', tier: 1, rarity: 'common',    reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[0], madeLv: 1,  rangeAtkB: 2, rangeStrB: 2,  ammoPerShot: 0 },
-  steel_arrows:     { n: 'Steel Arrows',       icon: '🏹', v: 1,  type: 'ammo', slot: 'ammo', tier: 3, rarity: 'rare',      reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[2], madeLv: 30, rangeAtkB: 4, rangeStrB: 5,  critB: 0.01,  ammoPerShot: 1 },
-  mithril_arrows:   { n: 'Mithril Arrows',     icon: '🏹', v: 4,  type: 'ammo', slot: 'ammo', tier: 4, rarity: 'epic',      reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[3], madeLv: 45,               rangeStrB: 8,  critB: 0.01,  ammoPerShot: 1 },
-  rune_arrows:      { n: 'Rune Arrows',        icon: '🏹', v: 6,  type: 'ammo', slot: 'ammo', tier: 5, rarity: 'legendary', reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[4], madeLv: 60,               rangeStrB: 11, critB: 0.015, ammoPerShot: 1 },
-  emberhead_arrows: { n: 'Emberhead Arrows',   icon: '🏹', v: 9,  type: 'ammo', slot: 'ammo', tier: 6, rarity: 'legendary', reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[5], madeLv: 75,               rangeStrB: 14, critB: 0.02,  ammoPerShot: 1 },
-  dawnpoint_arrows: { n: 'Dawnpoint Arrows',   icon: '🏹', v: 12, type: 'ammo', slot: 'ammo', tier: 7, rarity: 'mythic',    reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[6], madeLv: 88,               rangeStrB: 18, critB: 0.03,  ammoPerShot: 1 },
+  bronze_arrows:    { n: 'Bronze Arrows',      icon: '🏹', v: 0,  type: 'ammo', slot: 'ammo', tier: 1, rarity: 'common',    reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[0], madeLv: 1,  rangeAtkB: 2, rangeStrB: 2,  ammoPerShot: 0, firedBy: 'bow' },
+  steel_arrows:     { n: 'Steel Arrows',       icon: '🏹', v: 1,  type: 'ammo', slot: 'ammo', tier: 3, rarity: 'rare',      reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[2], madeLv: 30, rangeAtkB: 4, rangeStrB: 5,  critB: 0.01,  ammoPerShot: 1, firedBy: 'bow' },
+  mithril_arrows:   { n: 'Mithril Arrows',     icon: '🏹', v: 4,  type: 'ammo', slot: 'ammo', tier: 4, rarity: 'epic',      reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[3], madeLv: 45,               rangeStrB: 8,  critB: 0.01,  ammoPerShot: 1, firedBy: 'bow' },
+  rune_arrows:      { n: 'Rune Arrows',        icon: '🏹', v: 6,  type: 'ammo', slot: 'ammo', tier: 5, rarity: 'legendary', reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[4], madeLv: 60,               rangeStrB: 11, critB: 0.015, ammoPerShot: 1, firedBy: 'bow' },
+  emberhead_arrows: { n: 'Emberhead Arrows',   icon: '🏹', v: 9,  type: 'ammo', slot: 'ammo', tier: 6, rarity: 'legendary', reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[5], madeLv: 75,               rangeStrB: 14, critB: 0.02,  ammoPerShot: 1, firedBy: 'bow' },
+  dawnpoint_arrows: { n: 'Dawnpoint Arrows',   icon: '🏹', v: 12, type: 'ammo', slot: 'ammo', tier: 7, rarity: 'mythic',    reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[6], madeLv: 88,               rangeStrB: 18, critB: 0.03,  ammoPerShot: 1, firedBy: 'bow' },
+  /* THE BOLTS (Tyler 2026-12-23: a crossbow "should fire bolts only"). One a rung beside its arrow, at the arrow's gate, made-at Level, book
+     and damage steps (src/data/amount.js ammoSteps), so a crossbow gives nothing up for its shield. Bronze is the crossbow's free rung, as
+     the arrow is the bow's. Iron Bolts are src/data/items.js's. */
+  bronze_bolts:     { n: 'Bronze Bolts',        icon: '🏹', v: 0,  type: 'ammo', slot: 'ammo', tier: 1, rarity: 'common',    reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[0], madeLv: 1,  rangeAtkB: 1, rangeStrB: 3,  ammoPerShot: 0, firedBy: 'crossbow' },
+  steel_bolts:      { n: 'Steel Bolts',         icon: '🏹', v: 1,  type: 'ammo', slot: 'ammo', tier: 3, rarity: 'rare',      reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[2], madeLv: 30, rangeAtkB: 2, rangeStrB: 7,  critB: 0.01,  ammoPerShot: 1, firedBy: 'crossbow' },
+  mithril_bolts:    { n: 'Mithril Bolts',       icon: '🏹', v: 4,  type: 'ammo', slot: 'ammo', tier: 4, rarity: 'epic',      reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[3], madeLv: 45,               rangeStrB: 8,  critB: 0.01,  ammoPerShot: 1, firedBy: 'crossbow' },
+  rune_bolts:       { n: 'Rune Bolts',          icon: '🏹', v: 6,  type: 'ammo', slot: 'ammo', tier: 5, rarity: 'legendary', reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[4], madeLv: 60,               rangeStrB: 11, critB: 0.015, ammoPerShot: 1, firedBy: 'crossbow' },
+  emberhead_bolts:  { n: 'Emberhead Bolts',     icon: '🏹', v: 9,  type: 'ammo', slot: 'ammo', tier: 6, rarity: 'legendary', reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[5], madeLv: 75,               rangeStrB: 14, critB: 0.02,  ammoPerShot: 1, firedBy: 'crossbow' },
+  dawnpoint_bolts:  { n: 'Dawnpoint Bolts',     icon: '🏹', v: 12, type: 'ammo', slot: 'ammo', tier: 7, rarity: 'mythic',    reqSkill: 'ranged', reqLv: SUPPLY_GATES.ranged[6], madeLv: 88,               rangeStrB: 18, critB: 0.03,  ammoPerShot: 1, firedBy: 'crossbow' },
 
   /* ══ EARRINGS — the precision slot ══════════════════════════════════════
      A brand-new lane needs an identity that is not "more of what the necklace
@@ -241,6 +250,12 @@ export const SLOT_DESC = {
   rune_arrows: 'Arrows with rune-carved points. They hit a lot harder than you\'d expect from something so light',
   emberhead_arrows: 'Arrows with emberforged heads that never fully cool down. They\'re still glowing when they hit',
   dawnpoint_arrows: 'Arrows with dawnsteel points. They\'re the best arrows there are, and you\'ll burn through them by the quiverful',
+  bronze_bolts: 'Plain bolts with blunt bronze heads. They\'re free, and you never run out of them',
+  steel_bolts: 'Short bolts with hard steel points. A crossbow drives them deep',
+  mithril_bolts: 'Light mithril bolts, hard enough to go through a shield',
+  rune_bolts: 'Heavy bolts with rune-carved points. Few monsters stand up after one',
+  emberhead_bolts: 'Bolts with emberforged heads, still glowing when they hit',
+  dawnpoint_bolts: 'Bolts with dawnsteel points, the best a crossbow can fire',
 
   copper_studs: 'Two small copper earrings, the kind a village smith makes for weddings. Fighters wear them for luck in a scrap',
   fang_studs: 'Wolf fangs capped in bronze and worn as earrings. Trackers wear them for an edge in every fight',

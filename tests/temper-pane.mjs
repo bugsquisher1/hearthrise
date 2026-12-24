@@ -210,7 +210,7 @@ const fixture = (C, out, ev) => async (f) => {
 async function door(db, which, C, o) {
   const windowMs = which === 'viewed' ? 30000 : 90000;
   const windows = SPAN_MS / windowMs - 1;
-  const run = await prepare({ heroes: 2, windows, windowMs, hunt: GROUND, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: fixture(C, o.out, o.ev) });
+  const run = await prepare({ heroes: 2, windows, windowMs, hunt: GROUND, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: fixture(C, o.out, o.ev) });
   if (o.enterOnly) return { run, db, users: run.users };
   await run.warm();
   for (let w = 2; w <= windows + 1; w++) await run.step(w);

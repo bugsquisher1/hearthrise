@@ -20,14 +20,14 @@
 :root[data-ui="iron"] .id-win { position: absolute; padding: calc(13 * var(--m-ap)) calc(13 * var(--m-ap)) calc(10 * var(--m-ap)); box-sizing: border-box; }
 :root[data-ui="iron"] .id-win > .ik-plate { max-width: calc(100% - 60 * var(--m-ap)); }   /* no cell beside it but a second window's Close */
 :root[data-ui="iron"] .id-body { position: relative; }
-:root[data-ui="iron"] .id-tall > .id-body { height: 100%; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .id-tall > .id-body { height: 100%; display: flex; flex-direction: column; overflow: hidden auto; }
 :root[data-ui="iron"] .id-tall > .id-body > * { flex: none; }
 :root[data-ui="iron"] .id-body p { margin: 0; }
 
 /* a second window over the first: the notes, the supplies, the pages to read */
 :root[data-ui="iron"] .id-over { position: absolute; inset: 0; z-index: 5; background: color-mix(in srgb, var(--k-void) 62%, transparent); }
 :root[data-ui="iron"] .id-over[hidden], :root[data-ui="iron"] .id-tip[hidden] { display: none; }
-:root[data-ui="iron"] .id-reader, :root[data-ui="iron"] .idoor .auth-doc-body { height: 100%; overflow: auto; padding: 0 calc(6 * var(--m-ap)) 0 0; outline: none; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent;
+:root[data-ui="iron"] .id-reader, :root[data-ui="iron"] .idoor .auth-doc-body { height: 100%; overflow: auto; padding: 0 calc(6 * var(--m-ap)) 0 0; outline: none;
   font: 500 var(--t-small)/1.5 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .id-reader p { margin: 0 0 calc(4.5 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.id-reader, .auth-doc-body) strong { color: var(--k-value); }
@@ -137,7 +137,7 @@
 
 /* ── HERO CREATION ── what a short window cannot show scrolls over the footer: Enter is never cut */
 :root[data-ui="iron"] .id-tall > .id-create { overflow: visible; }
-:root[data-ui="iron"] .id-tall > .id-create > .id-fill { flex: 1 1 auto; min-height: 0; margin: calc(-2 * var(--m-ap)); padding: calc(2 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .id-tall > .id-create > .id-fill { flex: 1 1 auto; min-height: 0; margin: calc(-2 * var(--m-ap)); padding: calc(2 * var(--m-ap)); overflow: hidden auto; }
 :root[data-ui="iron"] .id-create .ik-sec { margin: calc(5 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-fill:has(> .id-msg:not(:empty)) > .ik-sec, :root[data-ui="iron"] .id-fill:has(> .id-msg:not(:empty)) > .id-supplies > .ik-sec { margin-top: calc(4 * var(--m-ap)); }   /* a refusal's line finds its room between the sections */
 :root[data-ui="iron"] .id-create :is(.id-rule, .id-two > div) > .ik-sec { margin-top: 0; }
@@ -166,6 +166,9 @@
 :root[data-ui="iron"] .id-two > :last-child { flex: 1; }
 :root[data-ui="iron"] .id-socks { display: flex; flex-wrap: wrap; gap: 3px; }
 :root[data-ui="iron"] .id-socks > .ik-sock { padding: 0; border: 0; cursor: default; }
+/* the Ranger's five pieces (both kinds of ammo) beside four abilities: 40 px sockets, or the last ability is cut off the window */
+:root[data-ui="iron"] .id-two:has(.ik-sock:nth-child(5)) .id-socks { gap: 0; }
+:root[data-ui="iron"] .id-two:has(.ik-sock:nth-child(5)) .ik-sock { width: 40px; height: 40px; background-size: 100% 100%; }
 :root[data-ui="iron"] .id-colors { display: grid; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-colors > div { display: contents; }
 :root[data-ui="iron"] .id-colors:has([role]) { grid-template-columns: 1fr auto; column-gap: var(--m-ap); align-items: center; color: var(--k-label); }

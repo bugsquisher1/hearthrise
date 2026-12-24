@@ -140,7 +140,7 @@ export async function loadCellRunner(root) {
      free Bronze Arrow carries one (ammoPerShot 0: it never runs out). */
   const bagFor = (huntId, supply, kit, also) => {
     const bag = {};
-    if (kit.ammo === 'bronze_arrows') bag.bronze_arrows = { loaded: 1 };
+    if (/^bronze_(arrows|bolts)$/.test(kit.ammo)) bag[kit.ammo] = { loaded: 1 };
     /* cell.bagByRole { role: { item: n } }: carried stock beside the supply policy (a self-bound caster's own runes) */
     for (const [id, n] of Object.entries(also || {})) bag[id] = { loaded: n };
     if (supply === 'own') {
@@ -550,9 +550,9 @@ export async function loadCellRunner(root) {
         if (cell.traitDrops) opts.traitDrops = cell.traitDrops;
         /* cell.talentsBySeat [{ force, footing, grit, reserve } | null]: each seat's Talents (tools/balance-program/talents.mjs), on m.perks.talents */
         if (Array.isArray(cell.talentsBySeat)) opts.talents = (role, i) => cell.talentsBySeat[i] || null;
-        /* cell.roadsBySeat [{ nodeId: value } | null]: each seat's Roads build (src/core/talents.js; tools/balance-program/redesign/roads/
-           alloc-run.mjs), handed to heroSetup as the settle hands hr_talents_view's nodes (play-ground.mjs opts.roads) */
-        if (Array.isArray(cell.roadsBySeat)) opts.roads = (role, i) => cell.roadsBySeat[i] || null;
+        /* cell.learnedBySeat [{ weapons, hearth, favored } | null]: each seat's learned Talents, handed to heroSetup as the settle hands
+           hr_talents_live_of's (src/core/roads.js buildOn; play-ground.mjs opts.learned) */
+        if (Array.isArray(cell.learnedBySeat)) opts.learned = (role, i) => cell.learnedBySeat[i] || null;
         /* the worn Traits (above): cell.traitsBySeat [[{ id, rank }] | null], the Traits each seat's pieces carry (tools/balance-program/
            trait-kits.mjs), with every named piece's own, handed as play-ground.mjs opts.traits (the engine plays them, src/core/hunt/trait-rules.js) */
         if (worn.some(Boolean)) opts.traits = (role, i) => worn[i];

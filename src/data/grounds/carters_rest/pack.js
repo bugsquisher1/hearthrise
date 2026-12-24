@@ -80,7 +80,7 @@ export default definePack({
       /* the heavy: the big one that sleeps in the stable and swings the water trough */
       spells: ['trough_swing'],
       drops: [{ id: 'big_bones', everyHours: 0.0724, ch: 0.604, band: 'common' }, { id: 'troll_hide', everyHours: 0.0724, ch: 0.604, band: 'common' }, { id: 'stable_bit', everyHours: 0.4526, ch: 0.0966, band: 'uncommon' },
-        { id: 'ember_platelegs', everyHours: 1.4, ch: 0.0312, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 1.4, ch: 0.0312, band: 'scarce' }, { id: 'archmage_pants', everyHours: 1.4, ch: 0.0312, band: 'scarce' }],
+        { id: 'ember_platelegs', everyHours: 1.75, ch: 0.025, band: 'scarce' }, { id: 'dragonhide_pants', everyHours: 1.75, ch: 0.025, band: 'scarce' }, { id: 'archmage_pants', everyHours: 1.75, ch: 0.025, band: 'scarce' }],
       hp: 253, atk: 106, aim: 96, evasion: 65, def: 28, xp: 2578, gp: [37, 112], formula: true },
     troll_brewer: {
       name: 'Troll Brewer', icon: '🧌', tier: 6, level: 119, cls: 'humanoid', family: 'Troll', speed: 3000,
@@ -94,7 +94,7 @@ export default definePack({
       role: 'brute',
       /* the elite and the rare carrier: the biggest troll, in the innkeeper's apron, sitting on the cellar. He has the last ore wagon's Dawnstone. */
       drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'dawnstone_ore', everyHours: 0.9998, ch: 0.394, band: 'common' }, { id: 'cellar_tally', everyHours: 3, ch: 0.131, band: 'uncommon' },
-        { id: 'ember_belt', everyHours: 80, ch: 0.00492, band: 'rare' }, { id: 'dragonhide_belt', everyHours: 80, ch: 0.00492, band: 'rare' }, { id: 'archmage_belt', everyHours: 80, ch: 0.00492, band: 'rare' }],
+        { id: 'ember_belt', everyHours: 100, ch: 0.00393, band: 'rare' }, { id: 'dragonhide_belt', everyHours: 100, ch: 0.00393, band: 'rare' }, { id: 'archmage_belt', everyHours: 100, ch: 0.00393, band: 'rare' }],
       hp: 354, atk: 138, aim: 133, evasion: 74, def: 39, xp: 3847, gp: [52, 156], formula: true },
   },
   roster: { troll_picker: 'swarm', slate_thrower: 'glass', stable_troll: 'heavy', troll_brewer: 'regular', the_landlord: 'elite' },

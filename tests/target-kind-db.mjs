@@ -68,7 +68,7 @@ ENGINE_MONSTERS[HEALER].spells = [MEND];
 /* One hero at the Cellar naming the healer first, through one door: the boundaries where a Slime was in the fight, those where the
    hero was on one, the world it stored and the Level XP it paid. */
 async function door(db, which) {
-  const run = await prepare({ heroes: 1, windows: WINDOWS, windowMs: WINDOW_MS, hunt: CELLAR, door: which, db, level: 30, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: 1, windows: WINDOWS, windowMs: WINDOW_MS, hunt: CELLAR, door: which, still: true, db, level: 30, anchorMs: ANCHOR, gear: GEAR,
     beforeEnter: async ({ uids, asUser: as, one: q, idem: key }) => {
       await as(uids[0]);
       /* Target on Weakest: on its own the order takes the Giant Rats (60 HP) before the Slime (80), so only the First target puts the hero on it */

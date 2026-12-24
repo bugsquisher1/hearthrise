@@ -145,9 +145,10 @@ async function run(base) {
      Thicket's old top (170 -> 215) at its band's top Level, and the re-measured rows tell it 972 there against Wickstead's 896 (v0.3.12: 797 and 848).
      ground-advice GA-NEW and GA-BACK play the rows told; the rule above (the best paid) is unchanged.
      (2026-12-22, the new-player test) and to Wickstead again: its pay was raised so that moving on from the Thicket pays (src/data/danger.js)
-     (2026-12-23) with Quickthorn Maze open (18 to 27), a four of 20 is sent there: the higher ground, at 97% of the Glade's pay; a three of 19 stays */
+     (2026-12-23) with Quickthorn Maze open (18 to 27), a four of 20 is sent there: the higher ground, at 97% of the Glade's pay; a three of 19 stays
+     (2026-12-24, v0.3.44) and a three of 19 too: the Maze pays it 880 an hour now, the Glade 874 */
   const past = rows.some((r) => r.hunt === 'quickthorn_maze') ? 'quickthorn_maze' : 'mosslight_glade';
-  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === past && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
+  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === past && three19.row.hunt === past && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
   /* ...never DOWN a ground it has outgrown (lane/ladder-10-30, C-11): a four of 20 past Wickstead's band, the Sewer paying NEXT_BAND_PM of it and the Glade
      under, was sent back to the Sewer, whose band (to 19) it has outgrown too. Planted pays: the road names no ground whose band's top is under the company.
@@ -268,6 +269,9 @@ async function run(base) {
   ok('G3', onRisk('careful') === 'Wren picked Mosslight Glade on Careful, above Sorrel’s Level' && onRisk('steady') === 'Wren picked Mosslight Glade on Steady, above Sorrel’s Level',
     'on a safe Risk the member is told ' + JSON.stringify([onRisk('careful'), onRisk('steady')]));
   ok('G3', onRisk('bold') === 'Wren picked Mosslight Glade on Bold, above Sorrel’s Level. Sorrel can die there.', 'on Bold the member is told ' + JSON.stringify(onRisk('bold')));
+  /* a pick on Bold is told to every friend, in range too (1912-party-told-before-bold.sql): the Level is said only of a hero under it */
+  const inRange = (risk) => PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade', under: false });
+  ok('G3', inRange('bold') === 'Wren picked Mosslight Glade on Bold. Sorrel can die there.' && inRange(null) === told, 'a hero in range is told ' + JSON.stringify([inRange('bold'), inRange(null)]));
   ok('G3', [null, undefined, 'no_such_stance', 'toString', 7].every((r) => onRisk(r) === told) && onRisk('bold', 'left') === 'Wren left the party',
     'with no Risk it knows the member is told ' + JSON.stringify([null, 'no_such_stance', 'toString'].map((r) => onRisk(r))) + ', a leave ' + JSON.stringify(onRisk('bold', 'left')));
   /* QA pass 9 F8: no Level XP held, none to lose ("Death: about −0 Level XP") */
@@ -297,7 +301,7 @@ async function run(base) {
     if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You outgrew this ground at Level 5. Pick a harder one.' && HL.seatsOutgrown(cellar, null, 4).length === 0
       && HL.seatsOutgrown(rows.find((r) => r.hunt === 'meadowbrook_thicket'), duo, 5).length === 0, 'alone, or a ground with no exit, reads wrong');
     /* ...the leader's Move party here too (party-move.js, newcomer audit 2026-12-11 #3): its line holds the outgrown seat as Enter's does */
-    ok('G9', win.includes('const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? busyWords(cs, t(\'work.block_hunt\')) : \'\') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);') && win.includes('if (off) prop(enter, \'disabled\', true);'),
+    ok('G9', win.includes('const only = first || (hunts && !move ? \'\' : outgrownWords(r, grown, party));') && win.includes('if (only || trains || job) prop(enter, \'disabled\', true);'),
       'the Hunts window does not turn Enter off for an outgrown seat');
     const IW = await import(pathToFileURL(join(base, 'src/shell/intent-words.js')).href + '?t=' + Math.random());
     const said = IW.refusalText({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Wren', error: 'outgrown', hunt: 'mill_cellar' }] });
@@ -368,6 +372,55 @@ async function run(base) {
   }
   ok('W2', asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }) }) === null && asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }), rejoining: true }) !== null, 'a member\'s Enter (the leader\'s) or its Rejoin asks wrong');
   ok('W2', /:alone$/.test((asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] }) || {}).key || '') && asks({ level: 20, free: [{ slot: 1, name: 'Kett' }], rejoining: true }) === null, 'a hero leaving its own in town is asked ' + JSON.stringify(asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] })));
+  /* A FRIEND'S RUNNING HUNT ON BOLD (1911-party-hunt-risk.sql): only Bold can kill, and the friend picked it, so the press into it asks once, in range too; a hunt
+     this account's own hero leads, one on another Risk, and one the server says nothing of ask nothing more */
+  {
+    const member = { isLeader: false, me: 1, seats: [] }, P = '00000000-0000-4000-8000-0000000000ab';
+    const bold = asks({ level: 20, party: member, rejoining: true, bold: true }), low = asks({ party: member, rejoining: true, bold: true }), full = asks({ level: 20, party: member, rejoining: true, bold: true, full: [{ name: 'Kett', used: 97, cap: 100 }] });
+    ok('W2', !!bold && bold.words === 'This hunt is on Bold. Heroes can die. Press again to go.' && /:bold$/.test(bold.key) && !bold.tell && asks({ level: 20, party: member, rejoining: true }) === null, 'a press into a friend\'s hunt on Bold is asked ' + JSON.stringify(bold));
+    ok('W2', !!low && /:me:bold$/.test(low.key) && /^This hunt is on Bold/.test(low.words) && !!full && /^This hunt is on Bold.*97 of 100/.test(full.words), 'with another ask beside it: ' + JSON.stringify([low, full]));
+    const seat = (n, name, hunting) => ({ seat: n, name, level: 20, weapon: 'sword', hunting });
+    const friends = (risk, o = {}) => {
+      const members = [seat(0, 'Rook', !o.home), seat(1, 'Kett', !!o.kett), seat(2, 'Wren', false)], hero = (slot, self, playing) => ({ slot, read: (k) => ({ party: { id: P, hunt: 'mosslight_glade', max: 4, leader_seat: o.own ? 2 : 0, self_seat: self, members, hunt_risk: playing ? null : risk },
+        danger: { risk: 'steady', held: {}, playing: playing || null }, name: slot ? 'Wren' : 'Kett' })[k] });
+      const kett = hero(0, 1, o.kett ? { hunt: 'mosslight_glade', from: 'bold', risk: o.kett, start: 0, step: 0, cool: 0 } : null), wren = hero(1, 2);
+      const at = [{ characters: () => [kett, wren] }, o.kett || o.own ? wren : kett, o.at || 'mosslight_glade'];
+      shown.push(HW.friendRisk(...at));
+      return HW.boldJoin(...at);
+    };
+    const shown = [];
+    const got = [friends('bold'), friends('bold', { kett: 'bold' }), friends(null, { kett: 'steady' }), friends('steady'), friends(null), friends('bold', { own: true }), friends('bold', { home: true }), friends('bold', { at: 'mill_cellar' }), friends('reckless')].map(Number).join('');
+    ok('W2', got === '110000000', 'a friend\'s hunt on Bold (told, played by an own hero), then settled to Steady, on Steady, unsaid, led from here, home, another ground, an unknown Risk: ' + got);
+    /* ...and the Risk the press carries is the one the page read (1912 p_risk): none said where the page was told of none, nothing for a hunt that is no friend's */
+    ok('W2', JSON.stringify(shown) === '["bold","bold","steady","steady","none",null,null,"none","none"]', 'the Risk each of those presses carries: ' + JSON.stringify(shown));
+    const card = read('src/shell/windows/hunt-summary.js');
+    ok('W2', win.includes('const shown = friendRisk(ctx.account, cs, hunt);') && win.includes('packFor(bagOf(cs)), preset, shown)), !rejoining)') && card.includes('risk: friendRisk(ctx.account, cs, args.hunt) })'), 'Join Hunt and the end card\'s Rejoin do not both carry the Risk they showed');
+    /* THE WAIT (1912 party_told): a Start on Bold is asked again once the friends had their seconds, each second said; one that is told for ever gives up and says so */
+    const PI = await import(pathToFileURL(join(base, 'src/session/party-intents.js')).href + '?t=' + Math.random());
+    const wait = async (answers) => { const said = [], slept = [];
+      const last = await PI.toldFirst(async () => ({ ok: true, body: answers.length > 1 ? answers.shift() : answers[0] }), (n) => said.push(n), async (ms) => { slept.push(ms); });
+      return JSON.stringify([last.body.ok === true ? 'went' : last.body.error, said.join(), slept.reduce((a, b) => a + b, 0)]); };
+    const told1 = { ok: false, error: 'party_told', wait_ms: 2500 }, waits = [await wait([told1, { ok: true }]), await wait([{ ok: false, error: 'not_ready' }]), await wait([{ ...told1, wait_ms: 1000 }]), await wait([{ ...told1, wait_ms: 9e9 }, { ok: true }])];
+    ok('W2', waits[0] === '["went","3,2,1",2500]' && waits[1] === '["not_ready","",0]' && waits[2] === '["party_told","1,1",2000]' && waits[3].endsWith(',15000]'), 'told, refused, told for ever, a wait past all sense: ' + waits.join(' '));
+    { const T1 = await import(pathToFileURL(join(base, 'src/shell/go-ask.js')).href), sc = { pending: true, msg: 'going' }; let drawn = 0; T1.toldWait(sc, () => { drawn++; })(9); const on = sc.msg; sc.pending = false; sc.msg = 'gone'; T1.toldWait(sc, () => { drawn++; })(8);
+      ok('W2', on === 'Party notified. Hunt starts in 9s.' && sc.msg === 'gone' && drawn === 1, 'the window counts ' + JSON.stringify([on, sc.msg, drawn])); }
+    ok('W2', win.includes('rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt),') && win.includes('rejoining, bold: boldJoin(ctx.account, cs, hunt),') && card.includes("bold: how === 'enter' && boldJoin(ctx.account, cs, hunt),"), 'the page, its press and the end card do not all ask of a friend\'s hunt on Bold');
+    /* A HERO PLANNED BESIDE ITS OWN (1106 `joins`): in no party yet, and its press takes its seat in the friend's hunt. An alert's Start Again and the return's ask it, and carry the Risk */
+    {
+      const sent = [], marks = [], S = 's-1';
+      const kett = { slot: 0, read: (k) => ({ party: { id: P, hunt: 'mosslight_glade', max: 4, leader_seat: 0, self_seat: 1, members: [seat(0, 'Rook', true), seat(1, 'Kett', false)], hunt_risk: 'bold' }, name: 'Kett' })[k] };
+      const wren = (joins, hunt) => ({ slot: 1, read: (k) => ({ company: { wear_upgrades: true, joins, plan_hunt: null }, name: 'Wren', hunt: { session_id: S, hunt_id: hunt, ended: true } })[k], restartHunt: async (...a) => { sent.push(a); return { ok: true }; } });
+      const act = async (cs) => { sent.length = marks.length = 0; const el = {}, a = { key: 'k', action: 'restart', session: S, slot: 1 };
+        const ctx = { account: { characters: () => [kett, cs] }, alerts: { list: () => [a], mark() {}, dismiss() {} }, peers: () => [kett, cs], refresh() {} };
+        const press = async () => { await AL.renderAlerts.act(ctx, el, 'alert-do', { type: 'click' }, { getAttribute: () => 'k' }); return JSON.stringify(sent); };
+        return [await press(), await press()]; };
+      const AL = await import(pathToFileURL(join(base, 'src/shell/widgets/alerts.js')).href); AL.renderAlerts.patch = () => {};
+      const into = await act(wren({ slot: 0, name: 'Kett' }, 'mosslight_glade')), alone = await act(wren(null, 'mosslight_glade')), away = await act(wren({ slot: 0, name: 'Kett' }, 'mill_cellar'));
+      ok('W2', into[0] === '[]' && into[1] === '[["s-1","bold"]]' && alone[0] === '[["s-1",null]]' && away[0] === '[["s-1",null]]', 'Start Again of a hero planned into a hunt on Bold, of one planned nowhere, of one on other ground sends ' + JSON.stringify([into, alone, away]));
+      const back = read('src/shell/windows/away.js');
+      ok('W2', back.includes('goAskOf(cs, h.huntId, { bold: boldJoin(ctx.account, cs, h.huntId) })') && back.includes('cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId))'), 'the return\'s Hunt again does not ask of a friend\'s hunt on Bold, or carries no Risk');
+    }
+  }
   ok('W2', win.includes('if (ask && !askStands(sc, ask.key)) {') && win.includes('const armed = !!ask && askStands(sc, ask.key);') && win.includes("text(enter, page && back ? page.backWords(party, armed) : armed ? askedPressWords(ask) :"), 'the press and the page do not read the one ask');
   {
     const sc = { msg: '' };
@@ -392,7 +445,7 @@ async function run(base) {
       const s8 = read(f);
       tells += (s8.match(/=> warnPartyGround\(/g) || []).length;
       ok('W2', (s8.match(/=> warnPartyGround\(/g) || []).length === (s8.match(/=> warnPartyGround\(ctx\.account, cs, hunt\), t\('hunts\.telling'\), \(\) => ask\.words, cs\)\.then\(\(r\) => \{ armTold\(sc, ask, r, cs, \(\) => dropPartyPick\(ctx\.account, cs\)\); repaint\(\); \}\);/g) || []).length
-        + (s8.match(/=> warnPartyGround\(ctx\.account, ctx\.character, room\), t\('hunts\.telling'\), \(\) => t\('hunts\.room_warned'\), ctx\.character\)\s*\.then\(\(r\) => \{ if \(r && r\.ok\) \{ toldDrawn\(sc, ctx\.character, \(\) => !!sc\.warned, \(\) => dropPartyPick\(ctx\.account, ctx\.character\)\); open\(\); \} else repaint\(\); \}\);/g) || []).length,
+        + (s8.match(/=> warnPartyGround\(ctx\.account, ctx\.character, room\), t\('hunts\.telling'\), \(\) => t\('hunts\.room_warned'\), ctx\.character\)\s*\.then\(\(r\) => \{ if \(r && r\.ok\) \{ toldDrawn\(sc, ctx\.character, \(\) => !!sc\.warned \|\| !!sc\.out, \(\) => dropPartyPick\(ctx\.account, ctx\.character\)\); open\(\); \} else repaint\(\); \}\);/g) || []).length,
         f + ' tells the party and arms its ask whatever the answer, or never takes it back');
     }
     ok('W2', tells === 3, 'CONTROL: ' + tells + ' presses tell the party, want Enter, Hunt again and a boss panel');
@@ -532,6 +585,18 @@ const CONTROLS = [
   ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
+  /* a friend's running hunt on Bold (1911-party-hunt-risk.sql) */
+  ['a press into a friend\'s hunt on Bold is not asked', 'src/shell/go-ask.js', "bold ? t('hunts.join_bold') : ''", "''"],
+  ['the hunt the party\'s Risk is told of is any ground', 'src/shell/go-ask.js', "return (leadPlays(account, c.slot, hunt) || {}).risk || 'none';", "return (leadPlays(account, c.slot, 'mosslight_glade') || {}).risk || 'none';"],
+  /* 1912-party-told-before-bold.sql: the Risk a press carries, the wait for the friends told, a line that says a Level the hero is not under */
+  ['Join Hunt says no Risk where none was told', 'src/shell/go-ask.js', "(leadPlays(account, c.slot, hunt) || {}).risk || 'none';", '(leadPlays(account, c.slot, hunt) || {}).risk || null;'],
+  ['the Start gives up while its friends read', 'src/session/party-intents.js', "if (!b || b.error !== 'party_told' || i >= TOLD_ROUNDS) return ans;", 'return ans;'],
+  ['the Start asks for ever', 'src/session/party-intents.js', ' || i >= TOLD_ROUNDS) return ans;', ' || i >= 50) return ans;'],
+  ['a hero planned into a friend\'s hunt is asked nothing', 'src/shell/go-ask.js', "const joins = own ? null : (companyPlanOf(cs) || {}).joins", 'const joins = null'],
+  ['Start Again asks nothing of a friend\'s hunt on Bold', 'src/shell/widgets/alerts.js', '{ bold: boldJoin(ctx.account, cs, h.huntId) }', '{}'],
+  ['Start Again carries no Risk', 'src/shell/widgets/alerts.js', 'cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId))', 'cs.restartHunt(a.session)'],
+  ['the wait is not said', 'src/session/party-intents.js', "if (typeof onWait === 'function') onWait(Math.ceil(left / 1000));", ''],
+  ['a hero in range is told it is under the Level', 'src/data/party-words.js', "ctx.under === false ? 'risk' : 'under'", "'under'"],
   /* W7 (2026-12-23): a companion taken out of its training unasked, and one named whose training is over */
   ['Enter ends a companion\'s training unasked', 'src/shell/go-ask.js', "o.yard, r.hunt)", "'', r.hunt)"],
   ['a finished training is asked about', 'src/shell/training-words.js', 'return !!h && !h.ended && !!trainedBy(', 'return !!h && !!trainedBy('],
@@ -552,7 +617,7 @@ const MUTANTS = [
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
   ['past a band the road sends a four down to a ground it has outgrown too (C-11, lane/ladder-10-30)', 'src/shell/hunt-list.js', 'r.band[1] > best.band[1] && (r.band[0] >= best.band[0] || r.band[1] >= lo) && pays', 'r.band[1] > best.band[1] && pays'],
   ['the advice keeps a ground the leader has outgrown','src/shell/hunt-list.js', 'const open = rows.filter(', 'const open = true ? rows : rows.filter('],
-  ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', 'enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);', "enterOffWords(party, rejoin, r.hunt) || job || '';"],
+  ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', "(hunts && !move ? '' : outgrownWords(r, grown, party));", "'';"],
   ['an outgrown seat reads "is not ready"', 'src/shell/intent-words.js', ": x.error === 'outgrown'\n", ": x.error === 'never'\n"],
   ['the leader is left out of who outgrew it', 'src/shell/hunt-list.js', 'level: s.seat === party.me ? level : s.level, me:', 'level: s.seat === party.me ? null : s.level, me:'],
   /* G1 / G4 ONE KIND OF HUNT (Tyler 2026-12-12): the road keeps a ground from a hero alone again (the Warrens under 45, the Sewer's hall) */

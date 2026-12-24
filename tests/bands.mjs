@@ -60,7 +60,7 @@ const { feedersOf } = await imp('tools/lib/danger-band.mjs');
 const { BAND_ABS } = await imp('src/data/bands.js');
 const CM = await imp('src/data/core-model.js');
 const XP = await imp('src/core/xp.js');
-const { DANGER_GROUNDS, DEPTHS, POWER, BAND_RULE } = await imp('src/data/danger.js');
+const { DANGER_GROUNDS, DEPTHS, POWER, BAND_RULE, DEEP, DEPTH_LIMIT } = await imp('src/data/danger.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
 const { HUNT_INDEX } = await imp('src/data/hunts.js');
 const B = await imp('src/core/bands.js');
@@ -110,13 +110,13 @@ if (process.argv.includes('--mutate')) {
   ['tests/bands.mjs', 'the top Level past the hunt\'s exit', [['src/core/bands.js', 'return gr && Number.isInteger(gr.endsAtLevel) ? Math.min(top, gr.endsAtLevel - 1) : top;', 'return top;']]],
   ['tests/bands.mjs', 'one gear weight both sides', [['src/core/bands.js', 'const wG = gGap < 0 ? POWER.weightGearBelowPm : POWER.weightGearPm;', 'const wG = POWER.weightGearPm;']]],
   ['tests/bands.mjs', 'the skill weight dropped from the rating', [['src/core/bands.js', 'gGap * wG + sGap * POWER.weightSkillPm', 'gGap * wG']]],
-  ['tests/bands.mjs', 'the browser cuts its own depth', [['src/session/danger-sections.js', '  const depth = depthAt(hunt, s);', '  const g = DANGER_GROUNDS[hunt], span = Math.max(1, g.topStep - g.floorStep);\n  const depth = Math.max(1, Math.min(DEPTHS, 1 + Math.round(((s - g.floorStep) / span) * (DEPTHS - 1))));']]],
+  ['tests/bands.mjs', 'the browser cuts its own depth', [['src/session/danger-sections.js', '  const depth = depthAt(hunt, s), past', '  const g = DANGER_GROUNDS[hunt], span = Math.max(1, g.topStep - g.floorStep);\n  const depth = Math.max(1, Math.min(DEPTHS, 1 + Math.round(((s - g.floorStep) / span) * (DEPTHS - 1)))), past']]],
   ['tests/bands.mjs', 'a skill reads half a Level over the clock', [['src/core/bands.js', '  if (pacePm === 1000) return 1000 * s;', '  if (pacePm === 1000) return 1000 * s + 500;']]],
   ['tests/bands.mjs', 'the pace read upside down', [['src/core/bands.js', '  const want = (pacePm * hoursTo(s)) / 1000;', '  const want = (1000 * hoursTo(s)) / pacePm;']]],
   ['tests/bands.mjs', 'the curve counts the next Level\'s health', [['src/core/xp.js', '(TIME_NUM * N * N * BigInt(refHealthOf(n)))', '(TIME_NUM * N * N * BigInt(refHealthOf(n + 1)))']]],
   ['tests/bands.mjs', 'a supply gate drifts from the Level the career reached it', [['src/data/core-model.js', 'ranged: Object.freeze([1, 9, 19, 39, 66, 100, 120]),', 'ranged: Object.freeze([1, 9, 19, 39, 60, 100, 120]),']]],
   ['tests/bands.mjs', 'a rung past its band\'s Level (the career\'s 142, not the band\'s 120)', [['src/data/core-model.js', 'ranged: Object.freeze([1, 9, 19, 39, 66, 100, 120]),', 'ranged: Object.freeze([1, 9, 19, 39, 66, 100, 142]),']]],
-  ['tests/bands.mjs', 'the Iron Arrows keep rung 1\'s gate on rung 2\'s stats (09 4.18 call 5)', [['src/data/items.js', "rangeStrB:3,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1]", "rangeStrB:3,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[0]"]]],
+  ['tests/bands.mjs', 'the Iron Arrows keep rung 1\'s gate on rung 2\'s stats (09 4.18 call 5)', [['src/data/items.js', "rangeStrB:3,ammoPerShot:1,firedBy:'bow',reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1]", "rangeStrB:3,ammoPerShot:1,firedBy:'bow',reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[0]"]]],
   ['tests/bands.mjs', 'a rune\'s spell version reads its old skill gate', [['src/data/runes.js', '  return RUNE_TIERS[tier - 1] && Number.isInteger(gates[tier - 1]) ? gates[tier - 1] : Infinity;', '  return RUNE_TIERS[tier - 1] ? RUNE_TIERS[tier - 1].level : Infinity;']]],
   ['tests/bands.mjs', 'the bridge misses its reference point', [['src/core/bands.js', 'const [[a, A], [b, B]] = s <= p[1][0] ? [p[0], p[1]] : [p[1], p[2]];', 'const [[a, A], [b, B]] = [p[0], p[2]];']]],
   ['tests/sustain.mjs', 'a share starts outside its band', [['src/data/sustain.js', 'freePm: lever(150, [100, 250]),', 'freePm: lever(300, [100, 250]),']]],
@@ -232,7 +232,9 @@ for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
     ok(a >= lastAbs, 'BD-5 ' + id + ' absolute step falls at ' + s);
     ok(d >= lastD && d >= 1 && d <= DEPTHS, 'BD-6 ' + id + ' depth ' + d + ' at ' + s);
     const c = clientDepth(id, s);
-    ok(c && c.depth === d && c.of === DEPTHS, 'BD-6 ' + id + ' the browser reads depth ' + (c && c.depth) + ' at ' + s + ', depthAt ' + d);
+    /* past the top (Bold under a Depth Limit) the browser reads on, a Depth every DEEP.stepsPerDepth steps to DEPTH_LIMIT.max; the drop odds stay the top's */
+    const past = s - g.topStep, deep = past > 0 ? Math.min(DEPTH_LIMIT.max, DEPTHS + Math.floor(past / DEEP.stepsPerDepth + 0.5)) : d;
+    ok(c && c.depth === deep && c.of === (deep > DEPTHS ? DEPTH_LIMIT.max : DEPTHS), 'BD-6 ' + id + ' the browser reads depth ' + (c && c.depth) + ' of ' + (c && c.of) + ' at ' + s + ', want ' + deep);
     ok(edgeDepth(id, s) === d, 'BD-6 ' + id + ' the edge reads depth ' + edgeDepth(id, s) + ' at ' + s + ', depthAt ' + d);
     lastAbs = a; lastD = d;
   }

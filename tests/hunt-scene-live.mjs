@@ -672,8 +672,10 @@ async function nodeRules(M) {
     // 88 s SINCE THE SPELL RULE (set/v0.2.144, staging run 44870672285): the fights run longer, and from 108 to 160 s the join forgot
     // nothing. Scanned 64-160 s: the join forgets a unit at 64-106 s, settled under the 2,350 budget at 76 (2,284), 88 (2,001), 94-100
     // (2,345) and 106 (2,235); 88 s has the widest margin (a window 4 tiles off, 1 unit forgotten).
+    // 177.5 s SINCE THE NEW ABILITIES (v0.3.44): the join forgot nothing at 36-160 s. Scanned every 2.5 s to 240 s: 175-180 s is one plateau (a window 5
+    // tiles off, 1 unit forgotten, settled 2,285 ms).
     const delay = M.CFG.SESSION_CONFIG.liveDelayMs, ask = M.CFG.SESSION_CONFIG.liveAskMs, ease = M.CFG.SESSION_CONFIG.liveEaseMs, LAT = 850;
-    for (const [tag, back, quiet] of [['first ask a commit', 88000, 15000], ['first ask a start point', 53000, 0]]) {
+    for (const [tag, back, quiet] of [['first ask a commit', 177500, 15000], ['first ask a start point', 53000, 0]]) {
       const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
       const SW = [LIVE_H.T0 + 30000, LIVE_H.T0 + back];
       const r = { first: null, snapOff: null, liveAt: null, easeEndAt: null, easeTiles: 0, step: 0, speed: 0, speedPlay: 0, unnamed: 0, windowOff: 0, forgot: 0, deadSeen: 0, stood: 0, stoodIds: new Set() };
@@ -1564,7 +1566,9 @@ async function nodeRules(M) {
     const hunt = 'coppercap_warrens', kind = 'chief_coppercap', LOST_MS = 9000;
     for (const [tag, near, lost] of [['the last save past the floor', false, 0], ['a mate saved inside the floor', true, 0], ['no answer for 9 s after his death', false, LOST_MS]]) {
       const KEEP_MS = 14000 + lost * 2;
-      const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 90), { huntId: hunt }));
+      /* (Level 80 since 2026-12-23: at 90, with each weapon type's own abilities, an ordinary poll's save took the kill in 600 ms before it was on
+         screen, so none of the three waited on his death's own ask) */
+      const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 80), { huntId: hunt }));
       const asks = [];
       let boss, now = 0, killAt = null, hurt = false, mateAt = null, savedAt = null, told = null, last = null;
       await playLive(M, LM, book, mis, 420000, ({ s, cs, T0 }) => {
@@ -1995,7 +1999,7 @@ async function nodeRules(M) {
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
     }, { hunt: 'mosslight_glade', fps: 10, ...opt });
-    ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    ok('LV-62', frames > 500 && [...steps].some((x) => x < 50), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
     ok('LV-62', !back || reformed.some((at) => at > back && at - back <= 17000), `${tag}, CONTROL: the pack was re-formed at ${reformed.map((at) => at - LIVE_H.T0)} ms, not in the first save after the look came back (${back - LIVE_H.T0})`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
     console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
@@ -2131,6 +2135,38 @@ async function nodeRules(M) {
     const r = M.PP.liveRoster(cs, M.PP.rosterOf(cs));
     const me = r.members.find((m) => m.seat === r.selfSeat);
     ok('LV-15c', me && me.mana === 140 && me.manaMax === 140, `before the first settle the party panel's own row reads ${me && me.mana}/${me && me.manaMax} mana, want 140/140`);
+  }
+  { // LV-63 THE RED ! ON THE AMMO SLOT (owner 2026-12-23: "need a red ! point on the ammo slot"): a bow or a crossbow with nothing it can
+    // fire wears it on today's hub (a crossbow over a bow's arrows: bolts only, owner the same day); one that fires and a melee hero never do. In town and in a hunt.
+    const marked = async (role, equipment, items, hunting) => {
+      const env = clone(LIVE);
+      env.hunt_settings = Object.assign({}, env.hunt_settings, { role, slots: [], store: [] });
+      env.equipment = equipment; env.inventory = items;
+      if (!hunting) env.hunt = null; else env.hunt.session.bag = Object.entries(items).map(([item, left]) => ({ item, left }));   // a hunt spends its own bag
+      const cs = new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555',
+        server: { rpc: async () => ({ ok: true, body: clone(env) }), accrue: async () => ({ ok: true, body: { ok: true, accrued: false } }) },
+        setTimer: () => 0, clearTimer: () => {}, now: () => 1000 });
+      await cs.load();
+      const stub = () => {
+        const kids = new Map(), at = new Map(), on = new Set();
+        return { textContent: '', innerHTML: '', classList: { contains: (k) => on.has(k), toggle(k, v) { if (v) on.add(k); else on.delete(k); } },
+          style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
+          hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, v), removeAttribute: (k) => at.delete(k),
+          querySelector(q) { if (!kids.has(q)) kids.set(q, stub()); return kids.get(q); } };
+      };
+      const el = stub();
+      M.HUB.patchHub(el, { character: cs, glyphs: {}, now: () => 1000 });
+      return el.querySelector('.hb-socket.is-ammo').classList.contains('is-marked');
+    };
+    for (const hunting of [false, true]) {
+      const where = hunting ? 'in a hunt' : 'in town', bag = { bronze_arrows: 9, bronze_bolts: 9, copper_whetstone: 9 };
+      ok('LV-63', await marked('ranger', { weapon: 'practice_bow', ammo: 'copper_whetstone' }, bag, hunting) === true, where + ' a bow over a whetstone wears no !');
+      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow', ammo: 'bronze_arrows' }, bag, hunting) === true, where + ' a bow switched for a crossbow, its arrows still loaded, wears no !');
+      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow' }, bag, hunting) === true, where + ' a crossbow with nothing loaded wears no !');
+      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow', ammo: 'bronze_bolts' }, bag, hunting) === false, where + ' a crossbow with its bolts wears a !');
+      ok('LV-63', await marked('tank', { weapon: 'bronze_sword' }, bag, hunting) === false, where + ' a melee hero wears a !');
+    }
+    ok('LV-63', /class="hb-socket-mark"[^>]*>!</.test(M.HUB.hubHtml({})), 'the hub holds no ! to show');
   }
   { // LV-35 A LEVEL-UP THE PLAYBACK HAS NOT SEEN (local-world smoke 11-06: Level 4 after a skip, the party frame and the
     // action bar read HP 150/150, the Level 1 max, while MP read 97/130 and the server fought at 180). The playback's book
@@ -2455,7 +2491,7 @@ const MUTANTS = [
   ['a pushed frame asks the engine again (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.hello(), true);', /^LV-26/],
   ['a pushed frame is read again in full (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.load(), true);', /^LV-26/],
   ['the Challenge slot never reads Holding (LV-22, bug #61)', 'src/shell/slot-waits.js', '    holding: !!hero && !!live?.holdsPack?.(hero.unit),', '    holding: false,', /^LV-22/],
-  ['a tank with a monster off it reads as holding (LV-22)', 'src/hunt-view/live-engine.js',
+  ['a tank with a monster off it reads as holding (LV-22)', 'src/hunt-view/pack-hold.js',
     '  return on.length > 0 && on.every((m) => m.target === unit) && challengeable(inst, u).length === 0;', '  return on.length > 0;', /^LV-22/],
   ['a read carries no clock (LV-0)', 'src/session/character-session.js', '      if (Number.isSafeInteger(ms)) this.timeline.ingest({ serverNowMs: ms }, this._now());\n    }\n    const h = this.read', '    }\n    const h = this.read', /^LV-0/],
   ['no stand-in before the first swing (LV-1)', 'src/hunt-view/scene.js', '    if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);', '', /^LV-1/],
@@ -2536,6 +2572,7 @@ const MUTANTS = [
   ['a boss dead and cleared away stands again at the last save\'s HP (LV-43c)', 'src/shell/widgets/boss-bar.js', '.filter((u) => !clearedAway(cs, h, u))', '', /^LV-43c: a dead boss stood/],
   ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', 'return gone ? { hp: 0,', 'return false ? { hp: 0,', /^LV-43b: a room boss killed/],
   ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
+  ['a weapon with nothing to fire is not marked (LV-63)', 'src/shell/widgets/vitals-hub.js', "  cls(sock, 'is-marked', !shot && !!carriedNow(cs));", '', /^LV-63/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */

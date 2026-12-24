@@ -486,9 +486,9 @@ const mutants = [
   /* Two doors keep a whetstone slot from a bow (Andy a41): the bar refuses to hold one (conditions.js attackItem, the
      server's hr_hunt_action_ids) and the swing passes over what this hero cannot shoot. The live bug was both open. */
   { name: 'a bow shoots the whetstone an attack slot names (Andy 10-23)', case: 'no-shot-the-weapon-cannot-loose',
-    edits: [[D, '    if (!shootsItem(u.role, itemRow(h, id))) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
+    edits: [[D, '    if (!shootsItem(u.role, itemRow(h, id), h.arm)) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
   { name: 'a bow shoots the whetstone it wears', case: 'no-shot-the-weapon-cannot-loose',
-    edits: [[D, '      const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo));', '      const fits = !!h && !!h.ammo;']] },
+    edits: [[D, '      const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo), h.arm);', '      const fits = !!h && !!h.ammo;']] },
   /* the old order back (Andy #63's carried-first passes, the worn ammo ahead of the bar): Tyler's Steel never fires */
   { name: 'the carried stock of every row before any store (the old two passes)', case: 'the-picked-ammo-fires',
     edits: [['src/core/hunt/conditions.js', "  return pickSlot(inst, u, h, rows, act, sc, 'attack');", "  return pickSlot(inst, u, h, rows, (s, cx, r) => { const own = h && h.hs && h.hs.bag && h.hs.bag[s.action.id === 'loaded' ? h.ammo : s.action.id]; return own && own.left > 0 ? act(s, cx, r) : null; }, null, 'attack', sc && sc.atMs) || pickSlot(inst, u, h, rows, act, sc, 'attack');"]] },

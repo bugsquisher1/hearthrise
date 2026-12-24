@@ -20,7 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { createImage } from './png.mjs';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
-import { R, INK, lum, hueSat, at, same, readArt, repours, runRepour, facingOf } from './repour.mjs';
+import { R, INK, lum, hueSat, at, same, readArt, repours, runRepour } from './repour.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 /* ── the pours: a source colour (and its place in the frame) to a palette colour ── */
@@ -130,19 +130,6 @@ function leafPlume(img, cell) {
   }
   return img;
 }
-/* walking north-west, the source's sword jumps out from behind the cloak for four steps of six, and standing that way it isn't there at all: his body
-   and cloak hide it on every step (tools/world-art/anim-audit.mjs, read frame by frame 2026-12-23). A row that reaches further out than a hand is
-   blade; a row with none beside it is what was left of its outline */
-const REACH = 5;
-function sheathe(img, cell, side) {
-  const f = facingOf(img, cell, side, 'walk', 'nw'), solid = (i, x, y) => f.rgba(i, x, y)[3] >= ALPHA_CUT, cloak = (i, x, y) => solid(i, x, y) && CLOAK.some((c) => same(c, f.rgba(i, x, y)));
-  /* how far row y stands out left of the cloak: [first solid pixel, first cloak pixel] */
-  const out = (i, y) => { let x = 0; while (x < cell && !solid(i, x, y)) x++; let c = x; while (c < cell && !cloak(i, c, y)) c++; return c < cell ? [x, c] : [0, 0]; };
-  for (let i = 0; i < f.n; i++) for (const blade of [(y, n) => n(y) > REACH, (y, n) => n(y) > 1 && n(y - 1) < 2 && n(y + 1) < 2]) {
-    const rows = Array.from({ length: cell }, (_, y) => out(i, y)), n = (y) => (rows[y] ? rows[y][1] - rows[y][0] : 0);
-    for (let y = 28; y < 48; y++) if (blade(y, n)) { for (let x = rows[y][0]; x < rows[y][1] - 1; x++) f.put(i, x, y, [0, 0, 0, 0]); f.put(i, rows[y][1] - 1, y, [...INK, 255]); }
-  }
-}
 /* ── the icons: [the icon it is poured from, the pour] ── */
 const ICONS = Object.freeze({
   hawthorn_sprig: ['mosslight_tendril', (c) => { const [h, s] = hueSat(c); return s > 0.5 && h < 0.24 && lum(c) > 0.35 ? (lum(c) > 0.6 ? R.blood[1] : R.blood[0]) : c; }],
@@ -185,7 +172,6 @@ export function hedgeFace(w = 128, h = 20) {
 
 /** Every file this writes: path -> bytes. */
 export const outputs = () => repours({ set: SET, ground: 'Quickthorn Maze', tool: 'tools/world-art/quickthorn-maze-2026-12-23.mjs', icons: ICONS,
-  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, b]) => [id, { from: b.from, pour: POURS[id], headAt: b.headAt, plain: b.plain, lift: b.lift, after: b.clip ? (img, cell) => clip(b.plume ? leafPlume(img, cell) : img, cell, b.berries || 0) : undefined,
-    ...(id === 'sir_yew' ? { steady: sheathe, steadied: 'the sword his north-west walk showed on four steps of six' } : {}) }])) });
+  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, b]) => [id, { from: b.from, pour: POURS[id], headAt: b.headAt, plain: b.plain, lift: b.lift, after: b.clip ? (img, cell) => clip(b.plume ? leafPlume(img, cell) : img, cell, b.berries || 0) : undefined }])) });
 
 if (isMain(import.meta.url)) process.exit(runRepour('quickthorn-maze', outputs()));

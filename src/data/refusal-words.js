@@ -13,6 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { MAX_CONDITIONS, MAX_IGNORED } from './condition-metrics.js';
+import { ROAD_RULES } from './roads.js';
 
 export const REFUSAL_FALLBACK = 'The action failed. Nothing changed.';
 
@@ -49,7 +50,14 @@ const PIECE_MARKET_WORDS = Object.freeze({
 
 /* The Talents verbs' own lines (src/session/talent-intents.js, each verb its askVia name) */
 const TALENT_WORDS = Object.freeze({
-  not_offered: 'Not offered here',
+  hunt_open: 'Talents can only be switched in town.',
+  bad_name: 'Name must be 1 to 24 characters',
+});
+/* and a reset's and a saved build's, which cost gold (hr_talent_reset, hr_talent_build_use): the price is the server's quote, re-read when it moved */
+const TALENT_PRICE_WORDS = Object.freeze({
+  quote_changed: 'The price changed. Check it again.',
+  reset_limit: 'No more resets today',
+  insufficient_gold: 'Not enough gold',
 });
 
 /* The Trait reroll's own lines (1368-trait-reroll.sql) */
@@ -240,15 +248,12 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     hunting: 'Loot Rules can only be applied in town.',
     storage_full: 'Storage is full, so nothing was stored.',
   }),
-  /* The Roads (1064-roads-sample.sql hr_talent_spend_problem): a pick the map does not offer is not_offered, which
-     reads as the shop's line everywhere else (src/session/talent-intents.js names its verb; the Talents card reads the same table) */
-  talent_spend: TALENT_WORDS,
-  talent_suggested: TALENT_WORDS,
+  /* The Talents (1946-talent-roads.sql): the codes of their own are REFUSAL_WORDS', these are the ones another verb says differently */
+  talent_learn: TALENT_WORDS,
   talent_auto: TALENT_WORDS,
   talent_build: TALENT_WORDS,
-  talent_plan: TALENT_WORDS,
-  /* Reset (1063-level-costs.sql hr_talent_reset): the price is the server's quote, re-read when it moved */
-  talent_reset: Object.freeze({ quote_changed: 'The price changed. Check it again.', reset_limit: 'No more resets today', insufficient_gold: 'Not enough gold' }),
+  talent_reset: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Talents can only be reset in town.' }),
+  talent_use: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Builds can only be changed in town.' }),
   /* A kit-trade job (1073-k1-job-slice.sql hr_trade_job_start / hr_trade_job_end): the server's own reasons, in its order. */
   trade_job: Object.freeze({
     /* 1645-work-amounts.sql hr_trade_order_start: an amount that is not whole lots of the good (the screen rounds to lots, so rarely seen) */
@@ -461,7 +466,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The factions (2027-04-22-faction-standing.sql, 2027-04-23-faction-section.sql). The ones with the server's numbers are
      src/shell/faction-words.js's. feature_off is every switched-off feature's line (the training items' too), written once. */
   feature_off: 'Not open yet',
-  /* The Talents (1064-roads-sample.sql): the verbs' switch, and hr_talent_spend_problem's codes (src/core/talents.js spendProblem). */
+  /* The Talents' switch (1946-talent-roads.sql hr_talent_config); their other codes are further down */
   talents_closed: 'Not open yet',
   /* The Trait pieces (1072-piece-verbs.sql: hr_piece_wear, hr_piece_sell, hr_apply's piece op; 1267-piece-give.sql: a give to a friend). quote_changed is the sale's own line. */
   pieces_dark: 'Not open yet',
@@ -503,19 +508,23 @@ export const REFUSAL_WORDS = Object.freeze({
   guide_full: 'All shares bought',
   equip_slot_needed: 'Pick a slot',
   owned: 'Already learned',
-  not_reachable: 'Requires the previous talent',
+  /* The Talents (1946-talent-roads.sql hr_talent_build_problem and the verbs; core/roads.js buildProblems says the same) */
   no_points: 'No Talent Points available',
   vow_level: 'Requires a higher Level',
-  vow_slots: 'No Vow Slot available',
+  both_level: 'Requires a higher Level',
+  favored_level: 'Unlocks at Level ' + ROAD_RULES.favoredLevel,
+  one_road: 'Only one Road can pass step ' + ROAD_RULES.half + ' before Level ' + ROAD_RULES.secondRoadLevel,
+  hearth_full: 'The Hearth is full at ' + ROAD_RULES.hearthPoints + ' points',
+  needs_reset: 'Requires a Reset. Learned Talents stay learned until then.',
+  build_empty: 'No Talents learned',
+  build_active: 'Build already in use',
+  no_build: 'That build is no longer saved',
+  too_many_builds: 'Saved Build limit reached',
+  /* A ground's cache (1438-ground-caches.sql) with nothing planned */
+  no_plan: 'No plan for this hunt',
   /* Testing a talent build (supabase/functions/hr-accrue/talent-test.js) */
   test_no_fight: 'The test fight didn\'t start. No enemy was found.',
   test_busy: 'The test didn\'t finish. Try again in a moment.',
-  needs_crossroads: 'Requires a talent from each weapon',
-  borrow_max: 'Borrowed talent limit reached',
-  /* Spend on plan (1073-talents-plan-server.sql hr_talent_spend_plan) */
-  no_plan: 'No plan for this hunt',
-  plan_changed: 'Plan changed',
-  plan_done: 'Plan done',
   join_locked: 'Requires a Lord Krell kill',
   already_joined: 'Already on a side',
   same_faction: 'Already on that side',
@@ -785,6 +794,9 @@ export const REFUSAL_WORDS = Object.freeze({
   party_leader: 'The party leader must start the hunt',
   /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
   bold_own: 'Each player must join a Bold hunt themselves',
+  /* 1912-party-told-before-bold.sql: a friend's running hunt plays another Risk than the page showed; a Start on Bold that is still telling the party. */
+  risk_changed: 'The Risk changed. Check it again.',
+  party_told: 'Party notified. Press again to enter.',
   nothing_to_carry_on: 'Every hero is busy. There is no hunt to continue.',
   activity_locked: 'Level too low for that hunt',
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */
@@ -955,7 +967,7 @@ export const REFUSAL_WORDS = Object.freeze({
   too_many_links: 'Max 3 item links per message',
   bad_link: 'Invalid item link',
   no_player: 'No player by that name',
-  self: 'Same player',
+  self: 'This is your own hero.',
   unavailable: 'Player unavailable',
   /* 1682-contact-picks.sql: the player's own Whispers From and Invitations From shut the sender out. Never which of the two picks it is. */
   whispers_closed: 'This player is not accepting your whispers.',

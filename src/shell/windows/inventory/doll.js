@@ -159,13 +159,13 @@ export function fitOffWhy(o) {
 }
 
 /* Bag stacks that fit an equip slot, best first by the change against what is worn (bag-model.js sortFits: a weapon by its gain in the
-   style it fights in, the hero's own style first). */
-export function fitsFor(slot, bag, eq, level) {
+   style it fights in, the hero's own style first). `on`: the Rare worn in the slot, or null. */
+export function fitsFor(slot, bag, eq, level, on = null) {
   const hero = Number.isInteger(level) ? { level, equipment: eq } : null;
-  const fits = sortFits(slot, bag.filter((r) => fitsSlot(r.id, slot)).map((r) => ({ id: r.id, qty: r.qty, delta: compare(r.id, eq[slot] || null) })), eq[slot] || null);
+  const fits = sortFits(slot, bag.filter((r) => fitsSlot(r.id, slot)).map((r) => ({ id: r.id, qty: r.qty, delta: compare(r.id, eq[slot] || null, null, { worn: on }) })), eq[slot] || null);
   /* each row says the Max health and Max mana the swap moves too (QA pass 9 F2: the tooltip said it, the doll's list did not); the order stays the
      gear's own stats, as a hundred health is not a hundred armor */
-  return fits.map((f) => ({ ...f, delta: compare(f.id, eq[slot] || null, hero) }));
+  return fits.map((f) => ({ ...f, delta: compare(f.id, eq[slot] || null, hero, { worn: on }) }));
 }
 
 /* "Going on: Rare Iron Helm": a piece on its way in a hunt (hunt-equip-sections.js), a Trait piece by its own name */
@@ -256,7 +256,7 @@ export function patchSlotLine(root, st, ctx) {
   whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy || (way ? goingWords(st.cs, way) : ''), said);
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
-  const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);
+  const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null, wornPieceOf(st.cs, sc.slot));
   /* its own name: the Imbue block's and the Rares' lists stand over it and are .hw-fits too (first session 2026-12-17: no slot listed the bag's pieces) */
   rows(line.querySelector('.hw-bag-fits'), fits, {
     key: (f) => f.id,
@@ -319,15 +319,16 @@ export function patchPieceStrip(root, st, ctx) {
 }
 
 /** IDENTICAL RARES STAND AS ONE ROW: free pieces alike in base, step, Traits, item Level and price, counted; a press acts on the newest.
-    { list: the first of each kind, n: Map(id -> count) }. Pure. */
+    { list: the first of each kind, n: Map(id -> count), of: Map(id -> its pieces) }. Pure. */
 export function stackPieces(pieces) {
-  const first = new Map(), n = new Map(), list = [];
+  const first = new Map(), n = new Map(), of = new Map(), list = [];
   for (const p of pieces || []) {
     const k = [p.base, p.rarity, p.signature || '', p.il, p.sell, (p.traits || []).map((x) => x.id + ':' + x.rank).join()].join('|');
-    if (!first.has(k)) { first.set(k, p.id); n.set(p.id, 0); list.push(p); }
+    if (!first.has(k)) { first.set(k, p.id); n.set(p.id, 0); of.set(p.id, []); list.push(p); }
     n.set(first.get(k), n.get(first.get(k)) + 1);
+    of.get(first.get(k)).push(p);
   }
-  return { list, n };
+  return { list, n, of };
 }
 /* " ×3" after a stacked piece's name, '' for one */
 const timesOf = (n, p) => (n.get(p.id) > 1 ? ' ×' + n.get(p.id) : '');
@@ -419,7 +420,7 @@ function patchPieceFits(line, st, ctx, o) {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
       /* its base's change against the worn piece, as a plain row says it, then its Traits, or what its Signature does (fitDeltaHtml) */
       const worn = o.eq[sc.slot] || null;
-      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null), p.base === worn, traitWords(p) || ruleWords(p));
+      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null, { piece: p, worn: wornPieceOf(st.cs, sc.slot) }), p.base === worn, traitWords(p) || ruleWords(p));
       if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;
@@ -495,7 +496,7 @@ export function dollTip(ctx, st, el, action) {
   const pid = el.getAttribute('data-piece');
   const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
   showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq, bar: barAbilities(st.cs),
-    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece, free: action !== 'slot' && !!piece,
+    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece, free: action !== 'slot' && !!piece, wornPiece: action === 'slot' ? null : wornPieceOf(st.cs, slot),
     /* another player's Wanted this free piece would fill (market-demand.js), never a worn one's */
     want: piece && action !== 'slot' ? pieceDemandOf(st.cs, piece.id) : null,
     /* a worn slot's Temper and imbuement, the server's (item-tip.js) */

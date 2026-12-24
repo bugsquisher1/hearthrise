@@ -1812,7 +1812,7 @@ async function darkBeforeTheCut(plant = false) {
 const MUTANTS = [
   { arm: 'TJ-BUSY', name: 'the hunt door does not see a trade job', fn: 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)',
     find: '  if exists (select 1 from public.trade_jobs j where j.user_id = p_uid and j.slot = p_slot and j.settled_at is null) then', repl: '  if false then' },
-  { arm: 'TJ-BUSY', name: 'Carry on lets HRJ01 stop the press for all', fn: 'public.hr_carry_on(integer[],bigint,uuid)',
+  { arm: 'TJ-BUSY', name: 'Carry on lets HRJ01 stop the press for all', fn: 'public.hr_carry_on(integer[],bigint,uuid,jsonb)',
     find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", repl: "    exception when sqlstate 'HRC70' then" },
   { arm: 'TJ-BUSY', name: 'Burn all runs with no server count', sql: 'alter table public.player_state disable trigger hr_work_run_count', undo: 'alter table public.player_state enable trigger hr_work_run_count' },
   { arm: 'TJ-TWIN', name: 'the draw ORs 63 where mulberry32 ORs 61', fn: 'public.hr_trade_mulberry(bigint)',

@@ -12,7 +12,6 @@
     "src/core/ammo.js readAmmo",
     "src/core/away.js utcDaySegments",
     "src/core/buffs.js BUFF_DRAIN_RULE",
-    "src/core/drops.js prizeChance",
     "src/core/farm.js canPlantCrop",
     "src/core/farm.js plotUpgradeCheck",
     "src/core/goals.js UNCOUNTED_EVENTS",

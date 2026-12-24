@@ -128,7 +128,7 @@ const ENDS = [
   ['training, Seals waiting', sealsWait, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
   ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
-  ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with adds alive, boss at 48% HP: ', 'Area attacks cast: 0', 'Tip: Turning Blow, Fireball or Target on Lowest HP clears adds'] }, '.rp-kick'],
+  ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with adds alive, boss at 48% HP: ', 'Area attacks cast: 0', 'Tip: Use area abilities or set Target to Lowest HP to clear adds'] }, '.rp-kick'],
   ['world boss', bossOver, { title: 'Hunt Report', why: 'Event ended', bossHead: 'World Boss', boss: ['Event Points: +420', 'Rewards: Ready'], shut: ['Hunt Again', 'Event ended'] }, '.rp-kick'],
   ['world boss still on', bossOn, { title: 'Hunt Report', bossHead: 'World Boss', boss: ['Event Points: +420'] }, '.rp-kick'],
   ['climb still on', climbing, { title: 'Climb Report', kick: 'Climbing', keys: [], presses: ['Close'] }, '.rp-kick'],

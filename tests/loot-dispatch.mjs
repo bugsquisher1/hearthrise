@@ -386,6 +386,8 @@ const ARMS = {
       await db.exec(mig('1587-friends-stay-grouped.sql'));
       /* 1706-party-invite-cancel.sql added the invitations inside 1587's view, so it is laid after it */
       await db.exec(mig('1706-party-invite-cancel.sql'));
+      /* 1911-party-hunt-risk.sql added the running hunt's Risk inside 1706's view, so it is laid after it */
+      await db.exec(mig('1911-party-hunt-risk.sql'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
       /* 1575-stamina-to-work.sql patched hr_hunt_resume and three after-hunt bodies after 1186, whose §0 accepts only its own images: 1575's one
@@ -407,7 +409,16 @@ const ARMS = {
         update public.hr_road_grounds set ord = 2, band_hi = 19 where hunt_id = 'millrace_sewer';
         update public.hr_road_grounds set ord = 1, band_lo = 5, band_hi = 15 where hunt_id = 'meadowbrook_thicket';
         update public.hr_road_grounds set band_lo = 10 where hunt_id = 'wickstead'`);
+      /* 1912-party-told-before-bold.sql gave hr_carry_on one more argument, and 1186's precondition and self-check name it under the three it had: it stands
+         under those while 1186 is laid (its own body, naming no Risk), then it is itself again, and 1912, laid last, gives it back its grant. */
+      const press = (await db.query("select pg_get_functiondef('public.hr_carry_on(integer[],bigint,uuid,jsonb)'::regprocedure) as d")).rows[0].d;
+      const before1912 = press.replace(', p_risks jsonb DEFAULT NULL::jsonb)', ')').replaceAll('p_risks', 'null::jsonb');
+      if (before1912.includes('p_risks') || before1912 === press) return ['HARNESS: hr_carry_on no longer takes p_risks as 1912 wrote it'];
+      await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb)');
+      await db.exec(before1912);
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
+      await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid)');
+      await db.exec(press);
       await db.exec(work);
       /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645;
          1689-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all, and 1800-tools-wear-from.sql the job's close after it;
@@ -448,8 +459,13 @@ const ARMS = {
       await db.exec(mig('1618-hunt-look-ahead.sql'));
       /* 1705-wanted-top-quantity.sql edits the item page and the Wanted read after 1618 */
       await db.exec(mig('1705-wanted-top-quantity.sql'));
+      /* 1804-market-word-push.sql edited 1550's hr_market_mine, so it is laid after it */
+      await db.exec(mig('1804-market-word-push.sql'));
       /* and 1565-talent-test.sql, whose engine grant was taken back above */
       await db.exec(mig('1565-talent-test.sql'));
+      await db.exec(mig('1912-party-told-before-bold.sql'));
+      /* 1913-party-fall-together.sql edited 1911's hr_hunt_party_view, so it is laid after them */
+      await db.exec(mig('1913-party-fall-together.sql'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     if (before === after) return [];
@@ -502,6 +518,10 @@ function selfCheckOff(file = FILE) {
   return [m[1] + '\n' + m[2], m[1] + '\ncreate or replace function pg_temp.ld_selfcheck_off() returns void language plpgsql as $' + m[3] + '$'];
 }
 
+/* LD-IDEM lays the older files again as a retry of the tail would. The Talents of today (1809, 1810) dropped the tables and the presses those files
+   write, so it runs on the chain as it stood before them; what 1810 itself moves is its own guard's (tests/talent-roads.mjs, tests/schema-drift.mjs). */
+const BEFORE = Object.freeze({ 'LD-IDEM': '1939-weapon-abilities-purse-plan-cache.sql' });
+
 async function runArms(db, ctx, only) {
   const out = [];
   for (const [name, fn] of Object.entries(ARMS)) {
@@ -521,7 +541,13 @@ async function main() {
     let db;
     try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 400)); process.exit(1); }
     await ctx.H.pinDice(db);
-    const res = await runArms(db, ctx);
+    const res = await runArms(db, ctx, Object.keys(ARMS).filter((name) => !BEFORE[name]));
+    await db.close().catch(() => {});
+    for (const [name, upTo] of Object.entries(BEFORE)) {
+      const old = (await bootReplay({ upTo })).db;
+      res.push(...await runArms(old, ctx, [name]));
+      await old.close().catch(() => {});
+    }
     let bad = 0;
     for (const r of res) {
       if (r.problems.length) { bad++; for (const x of r.problems) console.error(`✗ ${r.name}: ${x}`); }

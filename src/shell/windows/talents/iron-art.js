@@ -1,74 +1,51 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/talents/iron-art.js — THE NEW TALENTS WINDOW'S PICTURES (?ui=iron): one sheet of small marks and stonework, and the talent
-// icons made from it.
+// src/shell/windows/talents/iron-art.js — THE TALENTS WINDOW'S PICTURES: two sheets of small marks and stonework, and the icons made from them.
 //
-// assets/ui/iron/talents/sheet.png (art px, drawn once from the approved picture, 2026-12-22): 28 marks (what a talent changes) with the plate
-// each stands on at 32 and 24, the Vow's plate and corners, the seat and basin of the map in their states, the lock, the ember, the signpost, the
-// hearth, its glow and coals, and the two ramps the fire is painted with (so no color is named in code).
-//   loadArt(doc)               once per page: the sheet and the ability icons (data/item-art.js ABILITY_ART); resolves when they can be drawn
-//   talentIcon(n, pick, small) a talent's icon as a data URL: its ability cut from the bar's own icon, on its mark's plate, the mark in the corner
+// assets/ui/iron/talents/sheet.png (art px, drawn once from the approved picture, 2026-12-22): 28 marks (what a Talent changes) with the plate
+// each stands on, the Vow's plate and corners, the seat and basin of the map in their states, the lock, the ember, the hearth, its glow and
+// coals, and the two ramps the fire is painted with (so no color is named in code). emblems.png beside it: the six attributes, the Favored
+// Enemies, and the weapons that stand where no ability does (approved 2026-12-23).
+//   loadArt(doc)               once per page: the sheets and the ability icons (data/item-art.js ABILITY_ART); resolves when they can be drawn
+//   roadIcon(doc, id)          a Road's picture, the bar's own icon of the ability it stands for
+//   talentIcon(doc, id, at, i) a Talent's: that ability cut from its tile, on its mark's plate, the mark in the corner. `at` 'c1' | 'c2' | 'vow'
+//   emblem(doc, id)            an attribute's or a Favored Enemy's; typeIcon(doc, weapon) a weapon type's
 //   piece(g, name, x, y, k)    one piece of the sheet drawn at (x, y); ramp(name) a ramp's colors as [r, g, b]; pieceUrl(doc, name)
-// AN ABILITY HAS ONE ICON everywhere: a new picture under its name changes the bar, the map and every talent of it at once.
+// AN ABILITY HAS ONE ICON everywhere: a new picture under its name changes the bar, the map and every Talent of it at once.
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
 import { rng } from '../market/iron-art.js';
 
 const MARKS = Object.freeze(['mana', 'time', 'power', 'echo', 'guard', 'crack', 'sick', 'weak', 'chill', 'mute', 'area', 'single', 'heal', 'heart', 'skull', 'blood', 'fireland', 'iceland', 'range', 'two', 'more', 'bubble', 'rally', 'calm', 'people', 'shout', 'ring', 'clean', 'hand']);
-const BY_MARK = Object.freeze({
-  mana: ['light_mend', 'light_mending', 'light_circle', 'lasting_ward', 'cheap_strike', 'cheap_flame', 'calm_parry', 'sure_blow', 'mana_shot',
-    'calm_mark', 'thrifty_rake', 'mana_lance', 'small_fireball', 'mana_barrier', 'mend.w1', 'greater_mend.w2', 'circle_of_renewal.w1',
-    'spring_tide.w1', 'green_sickness.w2', 'power_strike.w2', 'flame_strike.w2', 'parry.w1', 'turning_cut.w2', 'stagger.w1', 'rend.w2', 'gash.w1',
-    'precision_shot.w2', 'hunters_mark.w1', 'raking_shot.w2', 'flame_volley.w1', 'frost_lance.w2', 'fireball.w1', 'hoarfrost.w1', 'arcane_barrier.w1',
-    'vow.still_mind'],
-  time: ['steady_mend', 'long_hold', 'long_frost', 'steady_shelter', 'lingering_mending', 'lasting_circle', 'rising_tide', 'lingering_sickness',
-    'quick_ward', 'long_parry', 'deep_cuts', 'deep_gash', 'quick_mark', 'slow_burn', 'deep_hoarfrost', 'quick_barrier', 'shelter.w1', 'spring_tide.w2',
-    'green_sickness.w1', 'parry.w2', 'rend.w1', 'hunters_mark.w2', 'hoarfrost.w2'],
-  power: ['heavy_strike', 'bright_flame', 'riposte', 'heavy_turn', 'heavy_stagger', 'hunters_focus', 'heavy_volley', 'deep_lance', 'heavy_fireball',
-    'charged_barrier', 'power_strike.w1', 'flame_strike.w1', 'gash.w2', 'precision_shot.w1', 'raking_shot.w1', 'flame_volley.w2', 'frost_lance.w1',
-    'fireball.w2',
-    'vow.battle_healer', 'vow.heavy_hand', 'vow.marked_prey', 'vow.heavy_casting'],
-  echo: ['echoing_challenge', 'driving_strike', 'smoldering_strike', 'double_shot', 'twice_raked', 'echoing_volley', 'splintering_lance',
-    'reforming_barrier', 'vow.pressing_attack', 'vow.barrier_mage'],
-  guard: ['hard_challenge', 'stone_wall', 'front_circle', 'tank_ward', 'guard_strike', 'answering', 'guarded_turn', 'stalking_mark', 'warding_barrier',
-    'challenge.w2', 'vow.duelists_guard', 'vow.braced'],
-  crack: ['breaking_strike', 'brittle_frost', 'stagger.w2', 'vow.crushing_blows'],
-  sick: ['searing_strike', 'laid_open', 'jagged_rend', 'searing_volley'],
-  weak: ['ebb_tide', 'weakening_sickness', 'cowing_flame', 'disarming_parry', 'shaken', 'crippling_cuts', 'crippling_gash', 'wounding_rake',
-    'sapping_lance', 'numbing_frost', 'vow.parrying_stance'],
-  chill: ['long_stagger', 'pinning_shot', 'crippling_rake', 'chilling_lance', 'hard_freeze', 'frost_slam.w1',
-    'vow.cold_iron', 'vow.quake', 'vow.cold_focus'],
-  mute: ['slowing_frost', 'hushing_blow'],
-  area: ['wide_slam', 'wide_sickness', 'wide_volley', 'wide_fireball', 'wide_hoarfrost', 'vow.fire_focus'],
-  single: ['pinning_frost', 'tight_circle', 'single_dose', 'close_turn', 'aimed_shot', 'pinning_rake', 'focused_volley', 'focused_fireball',
-    'vow.single_combat', 'vow.point_blank'],
-  heal: ['deep_mend', 'mended', 'bright_shelter', 'deep_tide', 'draining_sickness', 'mending_ward', 'mending_turn', 'mend.w2', 'circle_of_renewal.w2'],
-  heart: ['second_wind', 'ready_shelter', 'deep_mending', 'rallying_circle', 'turning_tide', 'bloodletting', 'feeding_gash', 'rend.w4',
-    'vow.last_stand', 'vow.lifeline'],
-  skull: ['reaping_turn', 'carrying_gash', 'piercing_shot', 'ready_mark', 'through_lance', 'vow.frenzy', 'vow.clean_cuts'],
-  blood: ['deep_wounds', 'red_gash', 'barbed_shot', 'bleeding_rake',
-    'rend.w3', 'vow.open_wounds', 'vow.bleed_out'],
-  fireland: ['burning_volley', 'scorching_fireball'],
-  iceland: ['cold_ground', 'frozen_field'],
-  range: ['reaching_mending', 'wide_turn', 'wide_gash', 'challenge.w1', 'frost_slam.w2', 'greater_mend.w1', 'vow.long_range'],
-  two: ['deep_shelter', 'split_mending', 'twin_ward', 'vow.hail_of_arrows'],
-  more: ['turning_cut.w1'],
-  bubble: ['long_shelter', 'high_tide', 'deep_ward', 'thick_barrier', 'shelter.w2', 'protective_ward.w1', 'protective_ward.w2', 'arcane_barrier.w2'],
-  rally: ['quick_slam', 'fast_sickness', 'rallying_strike', 'quick_parry', 'quick_rend', 'sharp_mark'],
-  calm: ['thrifty_mending', 'mana_circle', 'mana_flame', 'vow.watchful_healing'],
-  people: ['shared_mend', 'guarding_challenge', 'vow.bodyguard'],
-  ring: ['bright_mend'],
-  clean: ['clearing_tide'],
-  hand: ['drawing_challenge', 'vow.hold_fast'],
+/* HOW A ROAD LOOKS: the ability (or the weapon) in its pictures, its own mark, then the marks of its first pair, its second pair and its Vow */
+const LOOK = Object.freeze({
+  gatehouse: ['shelter', 'guard', 'people+heart', 'heal+bubble', 'hand'],
+  vanguard: ['power_strike', 'power', 'echo+fireland', 'calm+blood', 'skull'],
+  shieldwall: ['challenge', 'people', 'people+time', 'rally+heal', 'guard'],
+  siege: ['warhammer', 'power', 'single+echo', 'skull+rally', 'power'],
+  landslide: ['turning_cut', 'area', 'weak+area', 'people+time', 'crack'],
+  anvil: ['stagger', 'guard', 'heart+heal', 'heal+blood', 'guard'],
+  long_shot: ['precision_shot', 'single', 'calm+skull', 'echo+single', 'range'],
+  arrow_storm: ['flame_volley', 'area', 'two+range', 'mana+time', 'two'],
+  pathfinder: ['hunters_mark', 'people', 'skull+shout', 'rally+hand', 'power'],
+  hearthkeeper: ['greater_mend', 'heal', 'heart+mana', 'people+time', 'calm'],
+  reckoning: ['staff', 'power', 'power+fireland', 'skull+rally', 'power'],
+  withering: ['green_sickness', 'sick', 'weak+blood', 'sick+mute', 'blood'],
+  wildfire: ['fireball', 'power', 'area+single', 'skull+rally', 'fireland'],
+  deep_frost: ['hoarfrost', 'chill', 'weak+crack', 'power+time', 'chill'],
+  still_water: ['arcane_barrier', 'mana', 'bubble+power', 'time+mana', 'echo'],
+  duel: ['lunge', 'single', 'range+fireland', 'rally+time', 'single'],
+  crosswind: ['cross_cut', 'area', 'area+guard', 'weak+echo', 'two'],
+  blood_debt: ['reprisal', 'blood', 'heart+guard', 'blood+hand', 'blood'],
+  bloodletting: ['rend', 'blood', 'blood+fireland', 'weak+time', 'blood'],
+  thresher: ['harrow', 'area', 'area+echo', 'people+skull', 'power'],
+  old_scars: ['red_harvest', 'guard', 'heart+guard', 'heal+blood', 'guard'],
+  breach: ['siege_bolt', 'crack', 'single+crack', 'skull+time', 'power'],
+  firing_line: ['skewer', 'area', 'range+fireland', 'calm+weak', 'fireland'],
+  long_watch: ['take_cover', 'mana', 'mana+hand', 'bubble+guard', 'hand'],
 });
-const VOW_ABILITY = Object.freeze({ single_combat: 'power_strike', duelists_guard: 'parry', pressing_attack: 'flame_strike',
-  parrying_stance: 'parry', hold_fast: 'challenge', bodyguard: 'shelter', cold_iron: 'frost_slam', last_stand: 'challenge',
-  watchful_healing: 'greater_mend', still_mind: 'spring_tide', battle_healer: 'green_sickness', lifeline: 'mend', crushing_blows: 'stagger',
-  quake: 'turning_cut', braced: 'stagger', heavy_hand: 'turning_cut', open_wounds: 'gash', frenzy: 'rend', bleed_out: 'rend', clean_cuts: 'gash',
-  long_range: 'precision_shot', point_blank: 'precision_shot', marked_prey: 'hunters_mark', hail_of_arrows: 'flame_volley',
-  cold_focus: 'frost_lance', fire_focus: 'fireball', barrier_mage: 'arcane_barrier', heavy_casting: 'hoarfrost' });
-const MARK_OF = Object.freeze(Object.fromEntries(Object.entries(BY_MARK).flatMap(([mark, ids]) => ids.map((id) => [id, MARKS.indexOf(mark)]))));
-/** Has talent `id` (an option, a passive or a Vow) its own mark: tests/talents-iron.mjs asks it of every one. */
-export const hasMark = (id) => Object.prototype.hasOwnProperty.call(MARK_OF, id);
+/* emblems.png, one 32 px tile after another; `cut_`: the weapon alone, for a Talent's plate */
+const EMBLEMS = Object.freeze(['crit', 'health', 'guard', 'healing', 'mana', 'provisions', 'swarm', 'brutes', 'hunters', 'warhammer', 'staff', 'cut_warhammer', 'cut_staff', 'blade', 'ember_blade', 'bow']);
+const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', restoration: 'staff', destruction: 'fireball' });
 
 /* where each piece lies on the sheet: [x, y, w, h] */
 const PIECES = Object.freeze({
@@ -76,9 +53,9 @@ const PIECES = Object.freeze({
   hearth: [160, 71, 72, 60], coals: [240, 71, 54, 9], glow: [240, 87, 54, 42], seat0: [320, 70, 80, 80], seat1: [400, 70, 80, 80], seat2: [480, 70, 80, 80],
 });
 const RAMPS = Object.freeze({ lava: [128, 71, 8], fire: [128, 73, 10] });
-const PLATE_Y = 0, SMALL_Y = 32, MARK_Y = 56, MARK_PX = 14, VOW_COL = 29, CORNER_COL = 30;
+const PLATE_Y = 0, MARK_Y = 56, MARK_PX = 14, VOW_COL = 29, CORNER_COL = 30;
 
-let SHEET = null, asked = null;
+let SHEET = null, EMBLEM = null, asked = null;
 /** @type {Record<string, number[][]>} */
 const COLORS = {};
 const CUTS = {}, ICONS = new Map(), URLS = {};
@@ -110,8 +87,10 @@ function cutOut(doc, im) {
 export function loadArt(doc) {
   if (SHEET) return Promise.resolve();
   if (!asked) {
-    asked = Promise.all([picture(doc, 'assets/ui/iron/talents/sheet.png'), ...ABILITY_ART.map((id) => picture(doc, abilityIcon(id)))]).then(([sheet, ...tiles]) => {
+    asked = Promise.all([picture(doc, 'assets/ui/iron/talents/sheet.png'), picture(doc, 'assets/ui/iron/talents/emblems.png'), ...ABILITY_ART.map((id) => picture(doc, abilityIcon(id)))]).then(([sheet, emblems, ...tiles]) => {
       tiles.forEach((im, i) => { CUTS[ABILITY_ART[i]] = cutOut(doc, im); });
+      EMBLEM = emblems;
+      for (const id of ['warhammer', 'staff']) CUTS[id] = tileOf(doc, 'cut_' + id);
       const c = canvasOf(doc, sheet.width, sheet.height), g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(sheet, 0, 0);
       for (const [name, [x, y, n]] of Object.entries(RAMPS)) { const d = g.getImageData(x, y, n, 1).data; COLORS[name] = Array.from({ length: n }, (_, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); }
@@ -133,30 +112,31 @@ export function pieceUrl(doc, name) {
   return URLS[name];
 }
 
-/* the ability a talent changes: its road's, else the one its own rule names */
-function abilityOf(n, o) {
-  if (n.move) return n.move;
-  if (n.kind === 'vow' && Object.prototype.hasOwnProperty.call(VOW_ABILITY, n.id.slice(4))) return VOW_ABILITY[n.id.slice(4)];
-  for (const e of ((o || n).effects || [])) for (const m of [e.move, e.of, String(e.when || '').split(':')[1]]) if (m && ABILITY_ART.includes(m)) return m;
-  return null;
-}
+const tileOf = (doc, id) => { const c = canvasOf(doc, TILE, TILE); c.getContext('2d').drawImage(EMBLEM, EMBLEMS.indexOf(id) * TILE, 0, TILE, TILE, 0, 0, TILE, TILE); return c; };
+const kept = (key, make) => { if (!ICONS.has(key)) ICONS.set(key, make().toDataURL()); return ICONS.get(key); };
+/** An attribute, a Favored Enemy or a weapon with no ability of its own; '' until the pictures land (every icon here). */
+export const emblem = (doc, id) => (!SHEET ? '' : kept('emblem|' + id, () => tileOf(doc, id)));
+const pictureOf = (doc, id) => (EMBLEMS.includes(id) ? emblem(doc, id) : abilityIcon(id));
+export const roadIcon = (doc, id) => pictureOf(doc, LOOK[id][0]);
+export const typeIcon = (doc, weapon) => pictureOf(doc, TYPE_LOOK[weapon]);
 
-/** The icon of talent `n` (with option row `o` of a choice), 32 art px or 24 when `small`; '' until the pictures land. */
-export function talentIcon(doc, n, o = null, small = false) {
-  if (!SHEET) return '';
-  const id = o ? o.id : n.id, key = id + (small ? '|s' : '');
-  if (ICONS.has(key)) return ICONS.get(key);
-  const px = small ? 24 : TILE, y = small ? SMALL_Y : PLATE_Y, c = canvasOf(doc, px, px), g = c.getContext('2d'), mark = hasMark(id) ? MARK_OF[id] : MARKS.indexOf('power');
-  g.drawImage(SHEET, (n.kind === 'vow' ? VOW_COL : mark) * TILE, y, px, px, 0, 0, px, px);
-  const cut = CUTS[abilityOf(n, o)], at = small ? -6 : -3;
-  /* a talent that casts or hits twice shows its figure twice */
-  if (cut && [MARKS[3], MARKS[19]].includes(MARKS[mark])) { g.globalAlpha = 0.38; g.drawImage(cut, at + 5, at - 1); g.globalAlpha = 1; }
-  if (cut) g.drawImage(cut, at, at);
-  if (n.kind === 'vow') g.drawImage(SHEET, CORNER_COL * TILE, y, px, px, 0, 0, px, px);
-  g.drawImage(SHEET, mark * TILE, MARK_Y, MARK_PX, MARK_PX, px - MARK_PX, px - MARK_PX, MARK_PX, MARK_PX);
-  const url = c.toDataURL();
-  ICONS.set(key, url);
-  return url;
+/** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type]. */
+export const iconOf = (doc, [kind, id, at, i]) => (kind === 'road' ? roadIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+
+/** The icon of a Talent of Road `id`: the `i`th of the pair `at`, or its Vow. */
+export function talentIcon(doc, id, at, i = 0) {
+  const look = LOOK[id], vow = at === 'vow', mark = MARKS.indexOf(vow ? look[4] : look[at === 'c1' ? 2 : 3].split('+')[i]);
+  if (!SHEET || mark < 0) return '';   // (no such mark: no picture, which tests/talents-iron.mjs TI-0 sees)
+  return kept(id + '|' + at + i, () => {
+    const c = canvasOf(doc, TILE, TILE), g = c.getContext('2d'), cut = CUTS[look[0]];
+    g.drawImage(SHEET, (vow ? VOW_COL : mark) * TILE, PLATE_Y, TILE, TILE, 0, 0, TILE, TILE);
+    /* one that strikes twice shows its figure twice */
+    if (cut && ['echo', 'two'].includes(MARKS[mark])) { g.globalAlpha = 0.38; g.drawImage(cut, 2, -4); g.globalAlpha = 1; }
+    if (cut) g.drawImage(cut, -3, -3);
+    if (vow) g.drawImage(SHEET, CORNER_COL * TILE, PLATE_Y, TILE, TILE, 0, 0, TILE, TILE);
+    g.drawImage(SHEET, mark * TILE, MARK_Y, MARK_PX, MARK_PX, TILE - MARK_PX, TILE - MARK_PX, MARK_PX, MARK_PX);
+    return c;
+  });
 }
 
 // ── THE HEARTH ──────────────────────────────────────────────────────────

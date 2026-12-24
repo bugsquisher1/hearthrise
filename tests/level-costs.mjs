@@ -29,17 +29,17 @@
 //   LC-BLESS    THE PURCHASE, AS THE CLIENT MAKES IT: a new hero's section is one Blessing at 0 gold and buys it free; a Level 40 hero's
 //               section quotes the JS price, a wrong price is quote_changed and moves nothing, the right one moves exactly it (one shop
 //               row), a replayed key charges nothing, a second is already_blessed, a tier 2 is unknown_tier, anon cannot buy
-//   LC-RESET    THE RESET, BEHIND THE TALENTS SWITCH (1064-roads-sample.sql opens it to the signed-in client, refused talents_closed while
-//               hr_talent_rules.live is false: nothing charged, nothing counted); anon may not run it, no client may read its quote; with
+//   LC-RESET    THE RESET, BEHIND THE TALENTS SWITCH (1946-talent-roads.sql opens it to the signed-in client, refused talents_closed while
+//               hr_talent_config.live is false: nothing charged, nothing counted); anon may not run it, no client may read its quote; with
 //               the switch on inside the arm's rolled-back transaction
 //               the first is free, the next is the JS price at the hero's Level, a wrong price is quote_changed, the one after costs
 //               the JS x growth, Premium's first of the day is free and not counted (the next still at one paid), a replay charges nothing
 //   LC-RESET-FREE FREE UNTIL LEVEL 40 (Tyler 2026-12-21; 1473-talent-reset-free.sql), as the signed-in client presses it: one Level under
 //               the line, the section's quote is free 'level' at 0; five resets on five keys are each free 'level', charge nothing and leave
 //               the day's paid count at 0; a press that names a price is quote_changed; a replayed key writes nothing; with Premium on, a
-//               reset there is still 'level' and Premium's free one is still there at the line. AT the line, the rule as before: the first
-//               reset ever is spent (made under the line), so the first paid one costs the JS price, then x growth; one Level back under
-//               it (a death took a Level) is free again and the paid count holds
+//               reset there is still 'level' and Premium's free one is still there at the line. AT the line, the first reset
+//               is free 'first' (the ones under the line do not use it up: the approved Talents, 2026-12-23), the next costs the JS price,
+//               then x growth; one Level back under it (a death took a Level) is free again and the paid count holds
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -62,6 +62,7 @@ import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { goldOf } from './_gold.mjs';
+import { FIRST_ROAD } from '../src/data/roads.js';
 
 const MUTATE = process.argv.includes('--mutate');
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
@@ -158,6 +159,13 @@ function deathReading(name, s, blessed, p) {
     if (s.held !== 0) p.push(`${name}: the Blessing is still held after the death`);
   } else if (kept !== 0) p.push(`${name}: an unblessed death kept ${kept}`);
   return { paid, before };
+}
+
+/* one rank learned, so there is something to give back: a reset with nothing learned is refused (1810's build_empty) */
+async function learnOne(db) {
+  await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
+  const r = await asOwner(db, UID, "select public.hr_talent_learn(0, 'sword', $1::jsonb, '{}'::jsonb, null, $2::uuid)", [JSON.stringify({ steps: { [FIRST_ROAD.sword]: 1 } }), idem()]);
+  if (!r || r.ok !== true) throw new Error('CONTROL: a rank could not be learned: ' + JSON.stringify(r).slice(0, 200));
 }
 
 const ARMS = {
@@ -279,7 +287,7 @@ const ARMS = {
     await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
     await db.query('update public.player_state set premium_until = null where user_id = $1 and slot = 0', [UID]);
     /* THE GATE as shipped: the switch off, the signed-in client's press is refused and moves nothing; anon is never let in */
-    await db.query('update public.hr_talent_rules set live = false where id');
+    await db.query('update public.hr_talent_config set live = false where id');
     const closed = await as(db, UID, 'select public.hr_talent_reset(0, 0::bigint, $1::uuid) as r', [idem()], 'authenticated');
     const cr = closed;
     if (!cr || cr.error !== 'talents_closed') p.push('a signed-in reset with the Talents switch off answered ' + JSON.stringify(closed).slice(0, 160));
@@ -294,7 +302,7 @@ const ARMS = {
       if (!qr || !qr.thrown || !/permission denied/.test(qr.thrown)) p.push(`${role} reached the reset's quote: ${JSON.stringify(qr).slice(0, 160)}`);
     }
     /* THE PRICE with the switch on (rolled back with the arm): the server's own path */
-    await db.query('update public.hr_talent_rules set live = true where id');
+    await db.query('update public.hr_talent_config set live = true where id');
     const reset = async (price, key = idem()) => {
       await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
       return asOwner(db, UID, 'select public.hr_talent_reset(0, $1::bigint, $2::uuid)', [price, key]);
@@ -306,15 +314,20 @@ const ARMS = {
     r = await reset(r0 + 1);
     if (!r || r.error !== 'quote_changed') p.push('a wrong price answered ' + JSON.stringify(r));
     await db.query('update public.account_wallet set gold = $2 where user_id = $1', [UID, r0 + r1]);
+    r = await reset(r0);
+    if (!r || r.error !== 'build_empty' || await purse(db) !== r0 + r1) p.push(`a reset with nothing learned answered ${JSON.stringify(r).slice(0, 160)} and left ${await purse(db)}`);
     const key = idem();
+    await learnOne(db);
     r = await reset(r0, key);
     if (!r || r.ok !== true || await purse(db) !== r1) p.push(`the paid reset answered ${JSON.stringify(r)} and left ${await purse(db)}`);
     r = await reset(r0, key);
     if (await purse(db) !== r1) p.push('a replayed paid reset charged again');
     await db.query("update public.hr_flags set enabled = true where key = 'beta_premium'");
+    await learnOne(db);
     r = await reset(0);
     if (!r || r.ok !== true || r.free !== 'premium') p.push('Premium\'s first of the day answered ' + JSON.stringify(r));
     if (!r || !r.talent_reset || r.talent_reset.price !== r1 || r.talent_reset.paid_today !== 1) p.push(`after Premium's free one the quote is ${JSON.stringify(r && r.talent_reset)}, the JS ${r1} at one paid`);
+    await learnOne(db);
     r = await reset(r1);
     if (!r || r.ok !== true || await purse(db) !== 0) p.push(`the second paid reset answered ${JSON.stringify(r)} and left ${await purse(db)}`);
     const n = Number(await one(db, 'select resets from public.player_talent_resets where user_id = $1 and slot = 0', [UID]));
@@ -329,9 +342,9 @@ const ARMS = {
     await setLevel(db, F - 1);
     await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
     await db.query('update public.player_state set premium_until = null where user_id = $1 and slot = 0', [UID]);
-    await db.query('update public.hr_talent_rules set live = true where id');
+    await db.query('update public.hr_talent_config set live = true where id');
     await db.query('update public.account_wallet set gold = 100 where user_id = $1', [UID]);
-    /* as the client presses it (the switch on, 1064 granted the verb to the signed-in client) */
+    /* as the client presses it (the switch on, 1810 grants the verb to the signed-in client) */
     const reset = async (price, key = idem()) => {
       await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
       return as(db, UID, 'select public.hr_talent_reset(0, $1::bigint, $2::uuid) as r', [price, key], 'authenticated');
@@ -345,6 +358,7 @@ const ARMS = {
     if (!r || r.error !== 'quote_changed' || await rows('talent\\_reset%') !== 0) p.push('a priced press under the line answered ' + JSON.stringify(r).slice(0, 200));
     const key = idem();
     for (let i = 1; i <= 5; i++) {
+      if (i > 1) await learnOne(db);   // the first gives back what auto-spend placed
       r = await reset(0, i === 1 ? key : idem());
       if (!r || r.ok !== true || r.free !== 'level' || r.gold !== 0 || !r.talent_reset || r.talent_reset.paid_today !== 0 || r.talent_reset.free !== 'level') {
         p.push(`free reset ${i} under Level ${F} answered ${JSON.stringify(r && { ...r, envelope: undefined }).slice(0, 240)}`); break; }
@@ -353,20 +367,28 @@ const ARMS = {
     if (await purse(db) !== 100 || await rows('talent\\_reset:paid:%') !== 0 || await levelFree() !== 5) {
       p.push(`five free resets and a replayed key left ${await purse(db)} gold, ${await rows('talent\\_reset:paid:%')} paid rows, ${await levelFree()} free 'level' rows (want 100, 0, 5)`); }
     await db.query("update public.hr_flags set enabled = true where key = 'beta_premium'");
+    await learnOne(db);
     r = await reset(0);
     if (!r || r.ok !== true || r.free !== 'level') p.push('with Premium on, a reset under the line answered ' + JSON.stringify(r && r.free));
     await setLevel(db, F);
+    q = await quote();
+    if (!q || q.free !== 'first' || q.price !== 0 || q.resets !== 0) p.push(`at Level ${F} the first reset past the line is not free: ${JSON.stringify(q)}`);
+    await learnOne(db);
+    r = await reset(0);
+    if (!r || r.ok !== true || r.free !== 'first') p.push(`the first reset at Level ${F} answered ${JSON.stringify(r && r.free)}`);
     q = await quote();
     if (!q || q.free !== 'premium' || q.price !== 0) p.push(`at Level ${F} with Premium, the day's free one is used up under the line: ${JSON.stringify(q)}`);
     await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
     const r0 = WG.resetPrice(F, 0), r1 = WG.resetPrice(F, 1);
     q = await quote();
-    if (!q || q.free !== null || q.price !== r0 || q.paid_today !== 0 || q.level !== F) p.push(`at Level ${F} (its first spent under the line) the section quotes ${JSON.stringify(q)}, the JS ${r0}`);
+    if (!q || q.free !== null || q.price !== r0 || q.paid_today !== 0 || q.level !== F) p.push(`at Level ${F} with its first one spent the section quotes ${JSON.stringify(q)}, the JS ${r0}`);
     await db.query('update public.account_wallet set gold = $2 where user_id = $1', [UID, r0 + 3]);
+    await learnOne(db);
     r = await reset(r0);
     if (!r || r.ok !== true || await purse(db) !== 3 || await rows('talent\\_reset:paid:' + r0) !== 1 || !r.talent_reset || r.talent_reset.price !== r1 || r.talent_reset.paid_today !== 1) {
       p.push(`the first paid reset at Level ${F} answered ${JSON.stringify(r && r.talent_reset)} and left ${await purse(db)}`); }
     await setLevel(db, F - 1);
+    await learnOne(db);
     r = await reset(0);
     if (!r || r.ok !== true || r.free !== 'level' || !r.talent_reset || r.talent_reset.paid_today !== 1 || await purse(db) !== 3) {
       p.push(`one Level back under the line a reset answered ${JSON.stringify(r && r.talent_reset)} and left ${await purse(db)}`); }
@@ -410,7 +432,7 @@ const MUTANTS = [
   { arm: 'LC-RESET', name: 'Premium\'s free reset every time (not once a day)', fn: 'public.hr_talent_reset_quote(uuid,integer)',
     find: 'and not v_prem_used then', repl: 'then' },
   { arm: 'LC-RESET', name: 'a press at a stale price is charged the server\'s new one (no quote_changed)', fn: 'public.hr_talent_reset(integer,bigint,uuid)',
-    find: 'if v_price <> p_price then', repl: 'if false then' },
+    find: "if (v_q->>'price')::bigint <> p_price then", repl: 'if false then' },
   /* FREE UNTIL LEVEL 40 (1472, 1473): the twin's free line, the quote's, the line one Level off, and Premium's free one used up under it */
   { arm: 'LC-TWINS', name: 'the twin charges under the free Level', fn: 'public.hr_talent_reset_price(integer,integer)',
     find: 'if v_l < c.reset_free_until then return 0; end if;', repl: 'perform 1;' },
@@ -421,9 +443,9 @@ const MUTANTS = [
   { arm: 'LC-RESET-FREE', name: 'Premium\'s free one read first (used up under the Level)', fn: 'public.hr_talent_reset_quote(uuid,integer)',
     find: "v_free := case when v_lv < c.reset_free_until then 'level'",
     repl: "v_free := case when public.hr_premium_active(p_user, p_slot, now()) and not v_prem_used then 'premium' when v_lv < c.reset_free_until then 'level'" },
-  /* the Talents switch (1064-roads-sample.sql): a reset that ignores it is reachable by any signed-in client while the Roads are dark */
+  /* the Talents switch (1946-talent-roads.sql): a reset that ignores it is reachable by any signed-in client while the Talents are off */
   { arm: 'LC-RESET', name: 'the reset ignores the Talents switch', fn: 'public.hr_talent_reset(integer,bigint,uuid)',
-    find: "if not coalesce((select live from public.hr_talent_rules where id), false) then", repl: 'if false then' },
+    find: "if not coalesce((select live from public.hr_talent_config where id), false) then", repl: 'if false then' },
 ];
 
 async function main() {

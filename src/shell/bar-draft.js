@@ -19,8 +19,9 @@ import { isRune } from '../data/supplies.js';
 import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
-import { settingsOf, wireSlot } from '../session/hunt-sections.js';
-import { ABILITIES, abilitySkill } from '../data/abilities.js';
+import { huntOf, settingsOf, wireSlot } from '../session/hunt-sections.js';
+import { groundOfHunt } from '../data/hunt-grounds.js';
+import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
 import { t, hasText } from '../render/player-text.js';
@@ -39,15 +40,15 @@ const HOST = new WeakMap();      // CharacterSession -> the host
 
 /** A move the worn weapon (`discipline`, the server's hunt_settings) can't use: the engine drops it (conditions.js heroSlots), so it never fires and spends nothing. */
 export function moveOffWeapon(discipline, abilityId) {
-  const r = ABILITIES[abilityId];
-  return !!r && !!discipline && !r.universal && !r.disciplines.includes(discipline);
+  return !!discipline && moveName(abilityId) !== null && moveOf(discipline, abilityId) === null;
 }
 
 /** THE BAR OF ANOTHER WEAPON TYPE: `set`'s bar (settingsOf) holds abilities that need a weapon type, and the worn weapon can use none of them (2026-12-23: a bow
-    put on over a tank's loadout read Ready, and the hunt locked every ability of the bar). A slot switched Off never fires, so it asks for nothing. */
+    put on over a tank's loadout read Ready, and the hunt locked every ability of the bar). A slot switched Off never fires, so it asks for nothing. The small
+    heal does not count: every weapon type has its own (Red Harvest reads as Bind Wounds with a bow on), so it plays on while every attack is locked. */
 export function barForAnother(set) {
   const held = set && set.discipline ? set.slots.filter((/** @type {any} */ sl) => sl && !sl.empty && sl.enabled !== false && sl.action.type === 'ability').map((/** @type {any} */ sl) => sl.action.id) : [];
-  const typed = held.filter((id) => ABILITIES[id] && !ABILITIES[id].universal);
+  const typed = held.filter((id) => ABILITIES[id] && !ABILITIES[id].universal && !isMove(id, 'mend'));
   return typed.length > 0 && typed.every((id) => moveOffWeapon(set.discipline, id));
 }
 
@@ -135,7 +136,7 @@ export function startConditions(a) {
 
 /**
  * The conditions a slot keeps when its pick changes from `was` to `next`: the player's own, unless they are none or still
- * exactly `was`'s starting conditions untouched, which become `next`'s. A food picked after Turning Blow never keeps "the
+ * exactly `was`'s starting conditions untouched, which become `next`'s. A food picked after Sweeping Blow never keeps "the
  * monsters it would hit is at or above 3", a rule written for the spell and never read by a food (area spells, 2026-11-08).
  */
 export function conditionsAfterPick(conds, was, next) {
@@ -149,13 +150,22 @@ export function blankCondition() {
   return { metric: m.id, op: m.ops[0], value: startValue(m) };
 }
 
+/** The values a NAMED test offers (condition-metrics.js VALUE_IDS), or null for a number or a yes/no: every effect, and of the moves
+    only the worn weapon's own (`discipline`, the server's), since no other can be this hero's last one, with `now`, the one picked. */
+export function valueIds(m, discipline, now) {
+  const all = VALUE_IDS[m.value] || null;
+  if (m.value !== 'move' || !discipline) return all;
+  const own = disciplineAbilities(discipline).filter((id) => ABILITIES[id].active);
+  return now && !own.includes(now) && all.includes(now) ? [now, ...own] : own;
+}
+
 /** A condition re-pointed at another test: that test's first comparison, first subject and lowest value. A count starts at
     "at least 1" (any at all: "the pack has at least 1 monster casting at me"), never "fewer than 0", which never holds. */
-export function conditionFor(metric) {
+export function conditionFor(metric, discipline) {
   const m = METRIC.get(metric);
   if (!m) return null;
-  const any = m.value === 'count' && m.ops.includes('gte');
-  const c = { metric: m.id, op: any ? 'gte' : m.ops[0], value: VALUE_IDS[m.value] ? VALUE_IDS[m.value][0] : any ? Math.max(1, m.range[0]) : startValue(m) };
+  const any = m.value === 'count' && m.ops.includes('gte'), ids = valueIds(m, discipline);
+  const c = { metric: m.id, op: any ? 'gte' : m.ops[0], value: ids ? ids[0] : any ? Math.max(1, m.range[0]) : startValue(m) };
   if (m.subject) c.subject = Object.keys(m.subject)[0];
   return c;
 }
@@ -184,6 +194,13 @@ export function storeOf(a, rows) {
   if (a.type === 'attack_with_item' && (a.id === 'loaded' || isRune(ITEMS[a.id]))) return null;
   const b = rows.find((r) => r.partner === a.id);
   return b ? row(b) : null;
+}
+
+/** THE SETTINGS AS THE HUNT ON SCREEN SPENDS THEM: in a room whose supplies are free (world-boss.js `freeSupplies`, the engine's `hs.free`) the store
+    serves whatever the hero saved and its rows cost nothing, so no tag, tooltip or warning names gold; anywhere else, settingsOf. Never sent. */
+export function settingsInHunt(cs) {
+  const set = settingsOf(cs), h = set && huntOf(cs), g = h && !h.ended ? groundOfHunt(h.huntId) : null;
+  return g && g.freeSupplies === true ? { ...set, free: true, supplySource: 'store', store: set.store.map((r) => ({ ...r, price: 0 })) } : set;
 }
 
 /* A store row's name (a label only: every number is the server's row). */
@@ -249,8 +266,7 @@ export function unitWords(m, value) {
 
 /** A NAMED VALUE's name (condition-metrics.js VALUE_IDS): an effect's status name, a move's ability name; the id itself for an unknown one. */
 export function valueName(m, id) {
-  const row = m && m.value === 'move' ? ABILITIES[id] : m && m.value === 'effect' ? STATUSES[id] : null;
-  return (row && (row.n || row.name)) || String(id);
+  return (m && m.value === 'move' ? moveName(id) : m && m.value === 'effect' && STATUSES[id] ? STATUSES[id].name : null) || String(id);
 }
 
 /* Whose effect, as the subject of a sentence (an effect test reads "your target lacks Burn", "you have Shielded"). */

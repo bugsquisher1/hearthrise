@@ -67,7 +67,7 @@ export const ROLE_DEFAULTS = Object.freeze({
    suggestedTrigger: a self-shield under its whenBelowPct, an ally heal under it for
    the lowest ally, an area at areaMin monsters, a party heal at minHurt allies),
    unless the row names its own. The HEALER attacks only when nobody needs healing
-   (Tyler P1, the solo healer): Green Sickness waits while any ally in reach is
+   (Tyler P1, the solo healer): Pestilence waits while any ally in reach is
    under 70%, so its mana goes to Greater Mend first; its basic attack never waits.
    NO DEFAULT BAR HOLDS A SPELL IT CAN'T CAST (designer 2026-11-05, lane/d-caster-first-fights; Tyler: a preconfigured
    bar is fine for the tutorial and early game only). The kit carries no rune (Tyler 2026-10-23), so every default rune
@@ -84,7 +84,7 @@ const slot = (id, conditions, join) => Object.freeze({ id: 'd_' + id,
 /* THE MANA GATES: a default store-fed spell behind a core one fires only at the top of a fight, so the core spell always
    has its mana. Measured on the real settle, 6-seed medians, against first-grounds-net-chain and drop-tables (raise a gate before
    touching a ground's coin if another row turns the chain red):
-   Green Sickness 40 (the alone rule fires: lane/talents-ux, QA pass 18 P2-8): at 78 a Healer healing itself never got there (0.5 to 6
+   Pestilence 40 (the alone rule fires: lane/talents-ux, QA pass 18 P2-8): at 78 a Healer healing itself never got there (0.5 to 6
    casts an hour alone). 78 -> 40, default bar, Steady, 6 paired seeds x 2 h: alone +9.3% (Ford L50) to +23.6% Level XP, Wickstead L15
    24,670 -> 28,955; a four +3.7 to +6.0%. The rest: 1153-sickness-alone-gate.sql. */
 const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);
@@ -101,32 +101,32 @@ const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 
    (the area moves' place, below), its rune the family's Plain one at 1 g. */
 /* THE MAGE'S TWO GATES ARE OUT (the decision audit, 2026-12-22): Frost Lance and Hoarfrost waited for 70% mana, which a four's Mage rarely had,
    so it stood on basics. A four, Steady, 4 paired seeds x 2 h: Level XP +12.9% (Thicket L12), +17.0% (Glade L22), +15.2% (Warrens L41), +13.9%
-   (Muster L60), net gold up as much, no death. With the styles in ROLE_DEFAULTS +30% to +34% on all four. The suggested route still walks
-   their roads after Fireball's (ROUTE_LATE, core/talents.js). */
-export const ROUTE_LATE = Object.freeze(['frost_lance', 'hoarfrost']);
+   (Muster L60), net gold up as much, no death. With the styles in ROLE_DEFAULTS +30% to +34% on all four. */
 /* THE AREA MOVES (playtest v0.2.127, P1: a Level 14 sword, a Level 24 mage and a Level 36 party never saw one): each style's
    area move stands LAST on its default set, so a bar the player never edited holds it. Each waits for its skill level
    (abilities.js `unlock`: the engine skips it and the bar strikes it until then) and fires on its own trigger; the server keeps
-   only the slots of the hero's discipline (Turning Blow is every melee weapon's but the tank's). */
+   only the slots of the hero's discipline. */
 /* Raking Shot spends two shots, so a default bar looses it only at 3+ in its line (designer 2026-11-13, measured: at 2+ the
    crossbow + shield Ranger at the Sewer floor read +18.2% over its bill, under drop-tables' +25%, and a Thicket full mix
    32% over alone against the Party window's 45%; at 3+ +27.5% and both green). */
 const RAKING_WHEN =Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
 export const ROLE_RULES = Object.freeze({
-  tank: Object.freeze([slot('challenge'), slot('power_strike')]),
-  /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds): a sword alone
-     and a club or hammer cast Power Strike and Turning Blow (roadmap p15; Turning Blow on every melee weapon without a shield, Tyler
-     2026-11-16), two axes Turning Blow and REND (THE SPELL RULE, lane/c-spell-rule: Tyler 2026-11-21, call 32-3, the axes lose Power
-     Strike and Cleave merges into Turning Blow, call 32-2, so Rend is the axes' one strike at one target and an unedited axes bar holds
-     it, on its Plain Rupture Rune, own runes first; the hammer's Quarry Blow stays the player's pick, as the sword's Flame Strike).
-     WAVE 3'S ANSWERS (23-spell-audit.md section 4: Stagger, Quarry Blow reworked; the sword's Parry; the axes' Gash) are the player's picks
-     too, each starting on its own condition (abilities.js `trigger`, or the area rule): no default bar moves, so no bar a player never
-     edited changes under them. */
-  melee_dps: Object.freeze([slot('power_strike'), slot('turning_cut'), slot('rend')]),
-  ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley')]),
+  /* EVERY DEFAULT BAR HOLDS ITS WEAPON'S COUNTER (abilities.js `counter`, owner 2026-12-23), last, so a boss's one answer is on a bar nobody edited:
+     Stand Fast, Parry and Purifying Spring joined the five that stood here. A four on default bars, Steady, 5 grounds from Level 12 to 80, with a
+     Mage and with a Bow, 2 seeds x 2 h: the three together +2.8% XP and more gold on 9 of 10, no one of them a cost. */
+  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),
+  /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds). Each weapon type casts
+     its own moves (owner 2026-12-23, "No weapons should share skills"): a strike at one target and one at the whole fight, so a sword alone
+     holds Lunge and Cross Cut, a club or hammer Sunder Armor and Sweeping Blow, two axes Harrow and Rend (its one strike at one target, on its
+     Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Endure, Red Harvest, Stagger, Gash), each
+     starting on its own condition (abilities.js `trigger`, or the area rule). */
+  melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend'), slot('parry')]),
+  /* (the bow's four, then the crossbow's three: its own list since 2026-12-23) */
+  ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley'),
+    slot('siege_bolt'), slot('skewer'), slot('firepot')]),
   mage: Object.freeze([slot('fireball'), slot('frost_lance'), slot('arcane_barrier'), slot('hoarfrost')]),
-  /* (Undertow, the strike it cast only alone, is CUT: Green Sickness carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
-  healer: Object.freeze([slot('greater_mend'), slot('circle_of_renewal'), slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),
+  /* (Undertow, the strike it cast only alone, is CUT: Pestilence carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
+  healer: Object.freeze([slot('greater_mend'), slot('circle_of_renewal'), slot('green_sickness', SICKNESS_WHEN), slot('spring_tide'), slot('clear_spring')]),
 });
 
 /* An action set: up to `presets` per character, each a bar of up to `slots`

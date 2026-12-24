@@ -82,6 +82,9 @@ async function pure(base) {
     const q = C.carryQuote({ slot: 'weapon', tier: 0, traits: [{ id: a, rank }] }, { slot: 'weapon', tier: 4, traits: [], itemLevel: il });
     if (!q.ok || q.traits[0].rank !== want || q.gained !== want - rank) out.push('TS-5 rank ' + rank + ' onto item Level ' + il + ' lands at ' + JSON.stringify(q.traits) + ', want rank ' + want);
   }
+  /* a Trait that adds nothing past rank I (gear-steps.js traitSizes `top`) is carried, and paid for, at rank I */
+  const flat = C.carryQuote({ slot: 'boots', tier: 0, traits: [{ id: 'cracked_ore', rank: 1 }] }, { slot: 'boots', tier: 4, traits: [], itemLevel: 160 });
+  if (!flat.ok || flat.traits[0].rank !== 1 || flat.gained !== 0) out.push('TS-5 Cracked Ore onto item Level 160 is ' + JSON.stringify(flat));
   const q2 = C.carryQuote({ slot: 'weapon', tier: 3, traits: [{ id: a, rank: 3 }, { id: b, rank: 3 }] }, { slot: 'weapon', tier: 3, traits: [], itemLevel: 80 });
   const parts2 = Object.values(q2.parts || {}).reduce((x, y) => x + y, 0);
   if (!q2.ok || q2.steps !== 20 || parts2 !== 10 || q2.fee !== feeOf(20)) out.push('TS-5 a Very Rare\'s two rank 3 Traits quote ' + JSON.stringify(q2) + ', want both, 10 parts, ' + (20 * pm / 1000) + ' h');
@@ -125,21 +128,22 @@ const MUTANTS = [
   ['the fee is the whole price', 'src/core/temper-steps.js', 'fee: Math.ceil((mh * (1000 - T.kitSharePm) * w) / 1000000),', 'fee: Math.ceil((mh * 1000 * w) / 1000000),'],
   ['slot weights ignored in the price', 'src/core/temper-steps.js', 'return Math.ceil((T.hoursPm * SLOTS.length * GEAR_STEPS.slotPm[slot] * r) / (1000 * RANK_SUM));', 'return Math.ceil((T.hoursPm * r) / RANK_SUM);'],
   ['the re-seat costs the whole ranks', 'src/core/temper-steps.js', 'Math.ceil((mh * T.carryPm * wage(whole(itemLevel) || 1)) / 1000000)', 'Math.ceil((mh * 1000 * wage(whole(itemLevel) || 1)) / 1000000)'],
-  ['the gear part reads no Temper', 'src/core/hunt/danger.js', 'return il > 0 ? il + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0;', 'return il > 0 ? il + weaponCutSteps(it) : 0;'],
-  ['an empty slot takes its rank', 'src/core/hunt/danger.js', 'return il > 0 ? il + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0;', 'return il + temperLevelsOn(temperSteps, slot);'],
-  ['the snapshot drops the ranks', 'src/core/member.js', 'const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps);', 'const gearPm = gearPartPm(c.equipment, c.items);'],
+  ['the gear part reads no Temper', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };', 'il + plus(slot) + weaponCutSteps(it) : 0; };'],
+  ['an empty slot takes its rank', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : temperLevelsOn(temperSteps, slot); };'],
+  ['the snapshot drops the ranks', 'src/core/member.js', 'const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const gearPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);'],
   ['a rank past 5 counts', 'src/core/temper-steps.js', 'return temperSteps && own(temperSteps, slot) ? Math.min(T.ranks, whole(temperSteps[slot])) * T.ilPerRank : 0;', 'return temperSteps && own(temperSteps, slot) ? whole(temperSteps[slot]) * T.ilPerRank : 0;'],
   ['carry onto a lower tier', 'src/core/carry-over.js', "t.tier - f.tier < GEAR_STEPS.carryOver.tierMin) return { ok: false, why: 'lower_tier' };", "t.tier - f.tier < -9) return { ok: false, why: 'lower_tier' };"],
   ['carry onto a piece with a Trait', 'src/core/carry-over.js', "if (Array.isArray(t.traits) && t.traits.length > 0) return { ok: false, why: 'not_plain' };", ''],
   ['a Very Rare carries one Trait', 'src/core/carry-over.js', '  for (const tr of traits) {', '  for (const tr of traits.slice(0, 1)) {'],
   ['the carry fee ignores its dial', 'src/core/carry-over.js', 'Math.ceil((s * CARRY.hoursPerStepPm * wage(', 'Math.ceil((s * 500 * wage('],
   ['the carry fee ignores the new base\'s Level', 'src/core/carry-over.js', 'wage(Math.max(1, Math.floor(Number(itemLevel) || 1)))', 'wage(60)'],
-  ['a carried Trait never grows', 'src/core/carry-over.js', 'Math.max(was, rankHeldAt(t.itemLevel))', 'was'],
-  ['a carry lowers a rank', 'src/core/carry-over.js', 'Math.max(was, rankHeldAt(t.itemLevel))', 'rankHeldAt(t.itemLevel)'],
+  ['a carried Trait never grows', 'src/core/carry-over.js', 'Math.max(was, Math.min(rankHeldAt(t.itemLevel), traitSizeOf(row).top || GEAR_STEPS.traitSteps.length))', 'was'],
+  ['a carry lowers a rank', 'src/core/carry-over.js', 'Math.max(was, Math.min(rankHeldAt(t.itemLevel), traitSizeOf(row).top || GEAR_STEPS.traitSteps.length))', 'rankHeldAt(t.itemLevel)'],
+  ['a Trait at its most is charged for more ranks', 'src/core/carry-over.js', 'traitSizeOf(row).top || GEAR_STEPS', 'GEAR_STEPS'],
   ['a rank gained costs no gold', 'src/core/carry-over.js', ' + raiseFee(gained, t.itemLevel)', ''],
   ['the parts ignore rank', 'src/core/carry-over.js', 'CARRY.partsBase + rank;', 'CARRY.partsBase + 1;'],
   ['a rank takes the kit of the band below', 'src/core/trades.js', "export const temperKitAt = (itemLevel) => faceOf('temper_kit', bandOf(itemLevel));", "export const temperKitAt = (itemLevel) => faceOf('temper_kit', Math.max(0, bandOf(itemLevel) - 1));"],
-  ['the defense part reads no Temper', 'src/core/hunt/amount.js', '    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot);', '    const il = itemLevelOf(it);'],
+  ['the defense part reads no Temper', 'src/core/hunt/amount.js', '    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot) +', '    const il = itemLevelOf(it) +'],
   ['a forged rank counts past 5 on the defense part', 'src/core/temper-steps.js', 'return temperSteps && own(temperSteps, slot) ? Math.min(T.ranks, whole(temperSteps[slot])) * T.ilPerRank : 0;', 'return temperSteps && own(temperSteps, slot) ? Math.min(9, whole(temperSteps[slot])) * T.ilPerRank : 0;'],
 ];
 

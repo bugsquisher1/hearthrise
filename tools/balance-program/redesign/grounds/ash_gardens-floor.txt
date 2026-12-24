@@ -1,31 +1,31 @@
 
 V1 on ash_gardens (4 seeds x 12 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70,"findPm":1250}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady        47.2 +- 10.7     6.4  83.5  97.3    5.6    0.3     1.5     70.8      0     0  0 (0/0/0)                       8  {"hold":3052,"climb":330,"fall":12}
+base:steady        39.2 +- 8.1     -2.9  65.6  97.1    7.5    0.4       1     72.3      0     0  0 (0/0/0)                       8  {"hold":3052,"climb":394,"fall":17}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady       0.967x  sd 0.0971  n 4  window 8 h  seeds 0.8219 1.0072 1.0122 1.0267
+  base:steady       0.9088x  sd 0.0737  n 4  window 8 h  seeds 0.9758 0.9301 0.926 0.8036
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L90  coin 13410 +- 1703  income 14843 +- 1812  store 2484  kit share 0.17 (meal 521, drink 1375, charge 589, shot 0)  loot by band: common 337, uncommon 257, scarce 393, other 446  n 4
+  base:steady       L90  coin 11464 +- 802  income 13118 +- 837  store 2394  kit share 0.18 (meal 455, drink 1352, charge 587, shot 0)  loot by band: common 296, uncommon 260, scarce 255, other 843  n 4
 
 power moves (paired seeds): the held step at the changed power minus at base
 
 the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.476  bow 0.156  mage 0.136  healer 0.232
+  base:steady       hammer 0.463  bow 0.166  mage 0.132  healer 0.24
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 23.98 land 69.3% hit 57.32 (3800.75/h) | bow dps 26.59 land 89.78% hit 49.88 (1435.5/h) | mage dps 37.49 land 87.28% hit 47.62 (1308.5/h) | healer dps 17.28 land 87.33% hit 45.69 (2323.75/h)
-                    ash_briar(swarm) 245.7/h 19.1 s 447 | ash_carrier(brute) 83.1/h 25.8 s 679 | ash_sower(caster) 127.1/h 30.7 s 1976 | seed_spitter(shooter) 79.3/h 30.6 s 494 | sister_marl(warder) 8.8/h 11.7 s 107
-                    broke off by: fall:ash_briar@0 7, fall:ash_carrier@0 3, fall:ash_sower@0 2
+  base:steady       hammer dps 24.02 land 69.38% hit 57.04 (3613.75/h) | bow dps 26.76 land 88.85% hit 45.18 (1638/h) | mage dps 37.13 land 86.75% hit 43.28 (1358/h) | healer dps 17.04 land 86.98% hit 42.74 (2497.25/h)
+                    ash_briar(swarm) 244.3/h 18.4 s 436 | ash_carrier(brute) 81.8/h 22.7 s 586 | ash_sower(caster) 126.4/h 30 s 1973 | seed_spitter(shooter) 80.8/h 30.8 s 505 | sister_marl(warder) 9/h 10.8 s 98
+                    broke off by: fall:ash_sower@3 7, fall:ash_briar@0 5, fall:ash_carrier@0 2, fall:ash_sower@0 2, fall:ash_sower@2 1
 
 what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
-  base:steady       hammer dealt {"swarm":431,"caster":217,"brute":184,"shooter":146,"warder":21} taken {"none":1000} | bow dealt {"caster":336,"swarm":332,"shooter":184,"brute":134,"warder":14} taken {"none":1000} | mage dealt {"swarm":369,"caster":269,"shooter":186,"brute":158,"warder":19} taken {"none":1000} | healer dealt {"swarm":326,"caster":290,"brute":195,"shooter":167,"warder":22} taken {"none":1000}
+  base:steady       hammer dealt {"swarm":432,"caster":210,"brute":170,"shooter":167,"warder":21} taken {"none":1000} | bow dealt {"caster":428,"swarm":277,"shooter":150,"brute":132,"warder":12} taken {"none":1000} | mage dealt {"swarm":395,"caster":226,"shooter":197,"brute":162,"warder":21} taken {"none":1000} | healer dealt {"swarm":347,"caster":243,"brute":195,"shooter":191,"warder":24} taken {"none":1000}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 82.7 (depth 3)  free 147  spell 795  food 58  taken 28.55 pm/s
+  base:steady       abs 82.7 (depth 3)  free 147  spell 801  food 52  taken 27.8 pm/s
 
-wall 24 s
+wall 105 s

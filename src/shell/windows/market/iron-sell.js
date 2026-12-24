@@ -17,7 +17,7 @@ import { bagOf, bankOf, goldOf, rulesOf as bagRulesOf, nameOf } from '../../../s
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { feeOf, netEachOf, netLotOf, evenListAsk } from '../../market-model.js';
 import { pieceChips, lowestOther } from '../../market-pieces.js';
-import { viewOf, readItem, readNamed, readLow, stackPick } from './state.js';
+import { viewOf, readItem, readNamed, readLow, readWants, wantEach, stackPick } from './state.js';
 import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
 import { lastPieceAsk, keptPieces } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
@@ -128,23 +128,25 @@ export function patchSellSheet(v) {
 /* ── A RARE'S SHEET ── */
 export const sellRareHtml = () => headHtml() + pieceColsHtml() + dealHtml(field(t('shop.piece_price'), well('mp-ask', { label: t('shop.piece_price') }) + press('', 'mp-chip', { 'data-chip': 'match' }) + press('', 'mp-chip', { 'data-chip': 'last' })));
 export function patchSellRare(v) {
-  const { cs, sc, ctx, sheet } = v, f = sc.sell, p = freePiecesOf(cs).find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
+  const { cs, sc, ctx, sheet } = v, f = sc.sell, free = freePiecesOf(cs), p = free.find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
   readLow(ctx, cs, sc, p);
+  readWants(ctx, cs, sc, p.id, free);
   const chips = pieceChips(r, p, last, true), chip = (c) => chips.find((x) => x.chip === c);
   /* the first price: this piece's own last one, else the one that matches the Shop. Once: a field the player cleared stays clear. */
   if (f.pfor !== p.id && chips.length) { f.pfor = p.id; if (f.pask === '') f.pask = String((chip('last') || chip('match') || chips[0]).ask); }
   const g = sc.gesture && sc.gesture.kind === 'plist' && sc.gesture.piece === p.id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
   patchWell(sheet, ctx.doc, 'mp-ask', g ? g.ask : f.pask, off);
   patchChip(sheet, 'match', chip('match') ? t('market.mi_match_shop', { n: whole(chip('match').ask) }) : '', off); patchChip(sheet, 'last', chip('last') ? t('market.mi_my_last', { n: whole(chip('last').ask) }) : '', off);
-  const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null;
+  const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null, best = wantEach(sc, p.id);
   patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
   patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('market.mi_nothing_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
-    [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)]);
-  const ask = g ? g.ask : whole0(f.pask), cut = r ? ask - netEachOf(r, ask) : 0, fee = r && ask ? feeOf(r, 1, ask) : 0;
+    [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)]);
+  /* a Wanted at this price or over takes the Rare at once, at its own price and with no fee, as a stack's does (saleOf) */
+  const ask = g ? g.ask : whole0(f.pask), sold = best !== null && ask > 0 && ask <= best, pays = sold ? best : ask, cut = r ? pays - netEachOf(r, pays) : 0, fee = r && ask && !sold ? feeOf(r, 1, ask) : 0;
   const why = p.sell === null ? [t('market.mi_untradeable'), null, 'warn'] : !ask ? [t('market.mi_enter_price'), null, 'warn'] : ask < p.sell ? [t('market.mi_min_price'), gp(p.sell), 'warn'] : top !== null && ask > top ? [t('market.mi_max_price'), gp(top), 'warn']
     : purse !== null && purse < fee ? [t('market.mi_not_enough'), t('market.mi_short', { gold: gp(fee - purse) }), 'warn'] : null;
-  const warn = closedRow(sc) || gateRow(sc) || why || (r && ask - cut - fee < p.sell ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenListAsk(r, 1, p.sell)) }), 'warn'] : null);
-  patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, null, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note_rare'), label: t('market.mi_net'), amount: gp(Math.max(0, ask - cut - fee)),
-    back: lost ? { act: 'mp-forget', label: t('controls.cancel') } : null, go: { act: 'mp-list', label: lost ? t('controls.try_again') : ask ? t('market.mi_list_one', { gold: gp(ask) }) : t('controls.list'), off: v.off || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
-  weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: ask, price: ask, typical: null });
+  const warn = closedRow(sc) || gateRow(sc) || why || (r && pays - cut - fee < p.sell ? [t('market.mi_shop_more'), t('market.mi_match', { gold: gp(evenListAsk(r, 1, p.sell)) }), 'warn'] : null);
+  patchDeal(sheet, { terms: lost ? lostRows(t('market.mi_listing')) : listTerms(sc, null, cut, fee, warn), note: lost ? '' : t('market.mi_fee_note_rare'), label: t('market.mi_net'), amount: gp(Math.max(0, pays - cut - fee)),
+    back: lost ? { act: 'mp-forget', label: t('controls.cancel') } : null, go: { act: 'mp-list', label: lost ? t('controls.try_again') : ask ? t(sold ? 'shop.piece_sell_for' : 'market.mi_list_one', { gold: gp(pays) }) : t('controls.list'), off: v.off || (!g && !!why), why: v.offWhy || (why ? why[0] : null) } });
+  weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: pays, price: pays, typical: null });
 }

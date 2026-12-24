@@ -15,6 +15,7 @@ import { OFFER_NAME_MAX } from '../../../session/offer-intents.js';
 import { feeOf, netLotOf } from '../../market-model.js';
 import { offersView, readNamed, readItem, cancelAsked } from './state.js';
 import { listTerms } from './iron-sell.js';
+import { takeAsked } from './offers.js';
 import { gp, whole0, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, needRow, closedRow, lostRows, purseRows } from './iron-parts.js';
 
 const heads = (first) => [[first], [t('market.how_many'), 'r'], [t('market.price_each'), 'r'], [t('market.mi_expires'), 'r'], [t('market.mi_total'), 'r is-acct']];
@@ -62,9 +63,12 @@ export function patchOfferSheet(v) {
   patchHead(sheet, itemName(o.item), t(inn ? 'market.mi_offer_from' : 'market.mi_offer_to', { name: o.who }));
   patchMarket(sheet, v, o.item, page, null);
   const facts = [[t('market.how_many'), whole(o.qty)], [t('market.price_each'), gp(o.each), 'gold'], [t('market.mi_expires'), leftShort(o.expiresAt, now)]], data = { listing: o.id };
+  /* Accept asks first (offers.js of-take): the line under the sheet names the total, the press answers it, and Cancel stands where Decline was */
+  const asked = inn && takeAsked(sc, o);
   const held = ['take', 'decline', 'cancel'].some((k) => sc.offers.keys.has(k + ':' + o.id)) && !sc.pending;
   if (inn) patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, needRow(cs, o.item), ...(closedRow(sc) ? [closedRow(sc)] : gateRow(sc) ? [gateRow(sc)] : purseRows(v.ctx, cs, tot))], label: t('market.mi_total_cost'), amount: gp(tot),
-    back: { act: 'of-decline', data, label: t('controls.decline'), off: sc.pending }, go: { act: 'of-take', data, label: t('market.mi_accept'), off: v.off || short0, why: v.offWhy || (short0 ? t('market.need_more', { left: gp(tot - purse) }) : null) } });
+    back: asked ? { act: 'of-keep', data, label: t('controls.cancel') } : { act: 'of-decline', data, label: t('controls.decline'), off: sc.pending },
+    go: { act: 'of-take', data, label: t(asked ? 'market.mi_confirm' : 'market.mi_accept'), sel: asked, off: v.off || short0, why: v.offWhy || (short0 ? t('market.need_more', { left: gp(tot - purse) }) : null) } });
   else {
     const asked = cancelAsked(sc, o.id), r = sc.rules, net = r ? netLotOf(r, o.qty, o.each) - feeOf(r, o.qty, o.each) : 0;
     patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, [t('market.ir_fee'), t('market.mi_no_refund')]], label: t('market.mi_net'), amount: gp(Math.max(0, net)),

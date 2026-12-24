@@ -30,7 +30,7 @@
 :root[data-ui="iron"] .bk-pages { flex: 1; position: relative; min-height: 0; }
 :root[data-ui="iron"] .bk-pages > canvas { position: absolute; left: 0; top: 0; }
 :root[data-ui="iron"] .bk-pages > .bk-turn { z-index: 6; pointer-events: none; }
-:root[data-ui="iron"] .bk :is(.bk-index, .bk-leaf) { position: absolute; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; }
+:root[data-ui="iron"] .bk :is(.bk-index, .bk-leaf) { position: absolute; overflow: hidden auto; }
 :root[data-ui="iron"] .bk-foot { position: absolute; display: flex; align-items: center; gap: calc(5 * var(--m-ap)); height: calc(11 * var(--m-ap)); font-weight: 700; color: var(--k-map-mark); white-space: nowrap; }
 :root[data-ui="iron"] .bk-foot.is-right { justify-content: flex-end; }
 :root[data-ui="iron"] .bk .bk-pages :is(.bk-step, .bk-more) { flex: none; width: calc(11 * var(--m-ap)); height: calc(10 * var(--m-ap)); background: var(--bk-arrow, none) center / calc(7 * var(--m-ap)) calc(7 * var(--m-ap)) no-repeat; image-rendering: pixelated; }

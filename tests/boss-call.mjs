@@ -660,7 +660,7 @@ const MUTANTS = [
   { name: 'the kill never reaches the title', edits: [['src/core/hunt-rewards.js', "for (const m of members.values()) call(m.fx, 'updateQuest', 'kill_monster', 1, { target: t.kind });", '']], want: /BC-PAY/ },
   { name: 'the kill ends nothing', edits: [['src/core/combat-sim.js', "for (const m of members) if (!m.left) m.hs.bossFelled = true;", '']], want: /BC-PAY|BC-FELLED/ },
   { name: 'the kill ends only the window it fell in', edits: [['src/core/action-rules.js', '  || hs.died === true || hs.bossFelled === true || hs.fellBack === true;', '  || hs.died === true || hs.fellBack === true;']], want: /BC-FELLED/ },
-  { name: 'a death leaves the unticked friend in the room', edits: [['src/core/combat-sim.js', 'm.hero = Object.assign({}, m.hero, { leaveTogether: true });', '']], want: /BC-DEATH/ },
+  { name: 'a death leaves the unticked friend in the room', edits: [['src/core/combat-sim.js', 'm.hero = Object.assign({}, m.hero, { leaveTogether: true, fallTogether: true });', '']], want: /BC-DEATH/ },
   /* THE RISK IN THE ROOM (BR-1) */
   { name: 'a room plays no Risk: Steady dies', edits: [['src/core/hunt/room-fall.js', "return st && st.breakOff !== false ?", 'return st && false ?']], want: /BC-RISK/ },
   { name: 'Bold falls back too', edits: [['src/core/hunt/room-fall.js', "return st && st.breakOff !== false ?", 'return st ?']], want: /BC-RISK/ },

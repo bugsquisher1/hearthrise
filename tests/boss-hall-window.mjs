@@ -311,7 +311,7 @@ async function checks(overrides) {
     /* BH-1 one food a hero: the door names the stronger of the hall's floor and the hero's Level's food, and a party hero under it is told */
     const kd = r.krellTable.door;
     if (kd.card85 !== 'Bring Salted Swordfish or better on every bar\nStrategy' || !/^Salted Lobster in Mender's slot 1 .* Use Salted Swordfish\.$/.test(kd.food85 || '')
-      || kd.card5 !== 'Bring Salted Lobster or better on every bar\nStrategy') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
+      || kd.card5 !== 'Bring Salted Trout or better on every bar\nStrategy') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
     if (!/^Salted Lobster in Mender's slot 1 [^.]+\. Use Salted Swordfish\. Salted Lobster in Piet's slot 1 [^.]+\. Use Salted Swordfish\.$/.test(kd.two || '')) fails.push('BH-1 two heroes under the food read ' + JSON.stringify(kd.two));
     /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
        and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */
@@ -344,23 +344,23 @@ const MUTANTS = [
   { name: 'a windup reads as a countdown', file: 'src/shell/widgets/boss-bar.js', from: "  if (live.casting !== null) return { name: sp.n, s: 0, casting: true, fill: 1000 };\n", to: '', want: /BH-3/ },
   { name: 'the named add never shows', file: 'src/shell/widgets/boss-bar.js', from: 'const add = wave ? namedAddOf(cs, h) : null;', to: 'const add = null;', want: /BH-4/ },
   { name: 'a fallen named add still shows', file: 'src/shell/widgets/boss-bar.js', from: 'if (pm !== null && pm > 0) return { name: row.name, pm, row };', to: 'if (pm !== null) return { name: row.name, pm, row };', want: /BH-4/ },
-  { name: 'the press is on with no key', file: 'src/shell/windows/boss-hall-pane.js', from: 'const open = (keys > 0 || !!seatKey) && !v.now && !v.pending && !member;', to: 'const open = !v.now && !v.pending && !member;', want: /BH-1/ },
-  { name: 'a member may press', file: 'src/shell/windows/boss-hall-pane.js', from: 'const member = !!v.party && !v.party.isLeader;', to: 'const member = false;', want: /BH-1/ },
+  { name: 'the press is on with no key', file: 'src/shell/windows/boss-hall-pane.js', from: 'open: (keys > 0 || !!seatKey) && !v.now && !v.pending && !member };', to: 'open: !v.now && !v.pending && !member };', want: /BH-1/ },
+  { name: 'a member may press', file: 'src/shell/windows/boss-hall-pane.js', from: 'member = !!v.party && !v.party.isLeader, st = ', to: 'member = false, st = ', want: /BH-1/ },
   { name: 'the first press opens the hall', file: 'src/shell/windows/boss-hall-pane.js', from: "if (action === 'hall-warn') { warnFirst(ctx, sc, repaint, room, sc.party); return true; }", to: "if (action === 'hall-warn') { run(() => openHall(ctx.account, cs, sc.hall.id), '', () => ''); return true; }", want: /BH-2/ },
-  { name: 'a bar buying Salted Shrimp is never told at the hall door', file: 'src/shell/windows/boss-hall-pane.js', from: '  if (mine) out.push(mine);', to: '', want: /BH-1/ },
+  { name: 'a bar buying Salted Shrimp is never told at the hall door', file: 'src/shell/windows/boss-hall-pane.js', from: 'return said(cs, weakFoodOf(settingsOf(cs), groundFloor(v.hunt, heroVitalsOf(cs).level)))', to: 'return []', want: /BH-1/ },
   { name: 'the hall names a slot the ground\'s line already named (139 audit B2)', file: 'src/shell/windows/boss-hall-pane.js', from: 'hallFloor(hall, lv.level)), ground)', to: 'hallFloor(hall, lv.level)), null)', want: /BH-1/ },
   { name: 'the hall\'s floor speaks under its band (139 audit B2)', file: 'src/shell/windows/boss-hall-pane.js', from: 'weakFoodOf(settingsOf(p), hallFloor(hall, lv.level))', to: 'weakFoodOf(settingsOf(p), hall.storeFloor)', want: /BH-1/ },
   { name: 'the door names the hall floor under the hero Level food (set-reds-1203g)', file: 'src/shell/windows/boss-hall-pane.js', from: 'storeName(hallFood(hall, heroVitalsOf(cs).level))', to: 'storeName(hall.storeFloor)', want: /BH-1/ },
   { name: 'a party hero is held to the hall floor, not their Level food', file: 'src/shell/weak-food.js', from: 'inBand(hall.hunt, level) ? hallFood(hall, level) : null', to: 'inBand(hall.hunt, level) ? hall.storeFloor : null', want: /BH-1/ },
   { name: 'the hall judges the bar on now while another setup goes in', file: 'src/shell/windows/boss-hall-pane.js', from: 'hall.storeFloor && !v.other ? foodShortWords(', to: 'hall.storeFloor ? foodShortWords(', want: /BH-1/ },
-  { name: 'two heroes under the food read with two full stops (H168)', file: 'src/shell/windows/boss-hall-pane.js', from: "return out.join(' ');", to: "return out.join('. ');", want: /BH-1/ },
-  { name: 'the food line reads only the viewed hero\'s bar', file: 'src/shell/windows/boss-hall-pane.js', from: '    if (theirs) out.push(theirs);', to: '    if (false) out.push(theirs);', want: /BH-1/ },
+  { name: 'two heroes under the food read with two full stops (H168)', file: 'src/shell/windows/boss-hall-pane.js', from: "null : x.name)).join(' ');", to: "null : x.name)).join('. ');", want: /BH-1/ },
+  { name: 'the food line reads only the viewed hero\'s bar', file: 'src/shell/windows/boss-hall-pane.js', from: '.flatMap((p) => said(p, null)));', to: '.flatMap(() => []));', want: /BH-1/ },
   { name: 'the hall lists none of the changes that win', file: 'src/shell/windows/boss-hall-pane.js', from: "rows(box.querySelector('.hw-hall-tips'), tipLines(hall, v.party),", to: "rows(box.querySelector('.hw-hall-tips'), [],", want: /BH-1/ },
   { name: 'the hall never says what wins', file: 'src/shell/windows/boss-hall-pane.js', from: "  prop(bars, 'hidden', !advice);", to: "  prop(bars, 'hidden', true);", want: /BH-1/ },
   { name: 'the page never says where a key comes from', file: 'src/data/boss-halls.js', from: "none: 'Requires {key}{source}'", to: "none: 'Requires {key}'", want: /BH-1/ },
   { name: 'a member holding a key is not told it counts', file: 'src/shell/windows/boss-hall-pane.js', from: '(keys > 0 ? W.memberKey : held || W.refused.hall_leader)', to: '(held || W.refused.hall_leader)', want: /BH-1/ },
   /* ANY SEAT'S KEY AND THE DAILY PRIZE (lane/c-krell-daily): every line from the server's `boss_halls` section */
-  { name: 'a leader whose party holds the key in another seat cannot press', file: 'src/shell/windows/boss-hall-pane.js', from: 'const open = (keys > 0 || !!seatKey) &&', to: 'const open = keys > 0 &&', want: /BH-5/ },
+  { name: 'a leader whose party holds the key in another seat cannot press', file: 'src/shell/windows/boss-hall-pane.js', from: 'open: (keys > 0 || !!seatKey) &&', to: 'open: keys > 0 &&', want: /BH-5/ },
   { name: 'the press reads another seat\'s key with no party', file: 'src/shell/windows/boss-hall-pane.js', from: 'const seatKeyOf = (st, party) => (party && st && st.key && st.key.own !== true ? st.key : null);', to: 'const seatKeyOf = (st) => (st && st.key ? st.key : null);', want: /BH-5/ },
   { name: 'the confirm never sends for another seat\'s key', file: 'src/shell/windows/boss-hall-pane.js', from: 'if (!hall || (keysOf(cs, hall) < 1 && !seatKeyOf(hallStateOf(cs, hall.id), partyMembershipOf(cs)))) return true;', to: 'if (!hall || keysOf(cs, hall) < 1) return true;', want: /BH-5/ },
   { name: 'the warning says the key is yours when it is a seat\'s', file: 'src/shell/windows/boss-hall-pane.js', from: "const whose = keys > 0 || !seatKey ? W.whose.own : W.whose.seat.replace('{name}', seatKey.name || W.someHero);", to: 'const whose = W.whose.own;', want: /BH-5/ },

@@ -1,9 +1,9 @@
 // ============================================================
 // src/core/hunt/reactions.js — WHAT A REACTION DOES: the queue react-queue.js fills, drained after every hook of a sub-step (world-step.js)
-// (lane/talent-effects; docs/design/redesign/15 "New engine pieces" and "Stacking keys", 16, 17). The Roads, Signatures and Traits share
-// these pieces: a reaction is a data row ({ id, on, do, ... }, src/data/talents.js REACT_ON / REACT_DO), never code of its own.
+// (lane/talent-effects; docs/design/redesign/15 "New engine pieces" and "Stacking keys"). Signatures and Traits share these pieces: a
+// reaction is a data row ({ id, on, do, ... }, checked by tests/hunt-core/fixtures/react-check.mjs), never code of its own.
 //
-// A ROW'S FILTERS: `of` (the moment's move: Draining Sickness reads only Green Sickness's hits), `row` (an ally hit only in that row:
+// A ROW'S FILTERS: `of` (the moment's move: Draining Sickness reads only Pestilence's hits), `row` (an ally hit only in that row:
 // Guarding Challenge's back row), `melee` (a hit taken only from beside), and a clock (`clockMs`, per target with per 'target': Lifeline's
 // 10 s an ally), kept on the hero's cooldowns as '~r:<id>[:<target>]' (persisted with them, so a settle cut keeps it).
 //
@@ -40,12 +40,12 @@
 // the party ('party'). A status lands on the moment's monsters when it names them (`list`: a pull's pack, a Challenge's taunted).
 // ONCE EVERY `every` MOMENTS (lane/signatures-batch-3): the moments that pass a row's filters counted on the hero's cooldowns, the row
 // doing its work on each `every`-th (a chance played with no dice).
-// Numbers that can land (heal, shield, mana, echo, carry) are x ramp(L) already (src/core/talents.js grantsOf).
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
 import { STATUSES } from '../../data/statuses.js';
+import { isMove, movesNamed } from '../../data/abilities.js';
 import { castNow } from './abilities.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { stepsOn } from './amount.js';
@@ -77,7 +77,7 @@ export function drainReactions(inst, sc) {
 /* one queued reaction: its filters, its clock, what it does */
 function runOne(inst, sc, { u, row, ctx }) {
   if (!u || u.alive !== true) return;
-  if (row.of && ctx.ability !== row.of) return;
+  if (row.of && !(row.itself ? ctx.ability === row.of : isMove(ctx.ability, row.of))) return;
   if (row.row && !(ctx.t && standsIn(ctx.t) === row.row)) return;
   if (row.melee && !ctx.melee) return;
   /* (lane/signatures-batch-5) a count floor on a moment that counts (Troll Picker's Hooks: a Gash that hits 3 or more), and the moment's
@@ -123,6 +123,9 @@ export function cutCooldown(u, move, ms, capMs, atMs) {
   u.cds = Object.assign({}, u.cds, { [move]: next, [key]: orig });
   return true;
 }
+
+/* `f` on every row that answers to the move `name` (abilities.js movesNamed: the weapon's own row that took over from it); whether any moved */
+const onMove = (name, f) => movesNamed(name).map(f).some(Boolean);
 
 /* THE BLOW A REACTION'S TICKING STATUS READS (statuses.js blowPm): the hero's own largest blow, on the scale its top, as a cast's status
    reads it (abilities.js effect: the spell rule), so a Bleed from a reaction ticks as a Bleed from Rend */
@@ -173,7 +176,7 @@ const DO = Object.freeze({
   /* (lane/signatures-batch-5) a one-target strike takes the moment's monster or casts nothing (abilities.js castNow `foe`): Ledgehide
      Breeches' Parry at the monster winding up */
   cast: (inst, sc, u, row, ctx) => castNow(inst, sc, u, row.move, { target: ctx.t || null, foe: monsterOf(ctx), free: row.free === true }),
-  reset: (inst, sc, u, row) => cutCooldown(u, row.move, row.ms, row.capMs || row.ms, sc.atMs),
+  reset: (inst, sc, u, row) => onMove(row.move, (m) => cutCooldown(u, m, row.ms, row.capMs || row.ms, sc.atMs)),
   mana: (inst, sc, u, row, ctx) => {
     /* (lane/signatures-batch-3) to 'target': pm of the moment's amount (a heal's HP landed) on the moment's hero (Riverstone Earrings) */
     if (row.to === 'target') return manaTo(ctx.t && ctx.t.alive === true && (ctx.t === u || isAlly(u, ctx.t)) ? ctx.t : null, Math.floor((int(ctx.dmg) * row.pm) / 1000));
@@ -246,7 +249,7 @@ const DO = Object.freeze({
     const m = ctx.src, n = Math.floor((int(ctx.dmg) * row.pm) / 1000);
     return !!m && m.alive === true && isMonster(m) && n > 0 && landHit(inst, sc, u, m, n, null, { id: 'reflect', dot: true, exact: true }).dmg > 0;
   },
-  ready: (inst, sc, u, row) => readyNow(u, row.move, sc.atMs),
+  ready: (inst, sc, u, row) => onMove(row.move, (m) => readyNow(u, m, sc.atMs)),
   /* (lane/signatures-batch-4) the moment's monster, on another hero of the wearer's side, turns on the wearer, held `ms` (tauntOne) */
   taunt: (inst, sc, u, row, ctx) => tauntOne(inst, sc, u, ctx.t, row.ms),
   pass: (inst, sc, u, row, ctx) => passOn(inst, sc, u, row.what, ctx),
@@ -297,8 +300,7 @@ const STEP = HUNT_TUNING.stepMs;
 /**
  * A ONE-MONSTER TAUNT (a reaction's `taunt`, lane/signatures-batch-4: Teamster's Mitts, "Power Strike on a monster attacking an ally: it
  * turns on you for 4 s"): monster `m`, engaged on another living hero of `u`'s side and held by no Challenge (the Challenge's own rule:
- * targeting.js challengeable takes none that is held), turns on `u`, leaves its queue and is held `ms`, on the step grid. Hold Fast keeps it
- * where it is (targeting.js retarget). Answers whether it turned. Here, not in targeting.js, so it loads on need (the town reads that).
+ * targeting.js challengeable takes none that is held), turns on `u`, leaves its queue and is held `ms`, on the step grid. Answers whether it turned. Here, not in targeting.js, so it loads on need (the town reads that).
  */
 export function tauntOne(inst, sc, u, m, ms) {
   if (!m || m.alive !== true || !isMonster(m) || !u || u.alive !== true || !isHero(u) || m.holdMs > 0) return false;

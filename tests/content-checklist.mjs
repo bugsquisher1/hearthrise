@@ -9,8 +9,8 @@
 //   CL-1  every live move: its row, its icon and its words are ticked; a default-bar move names its role; a rune move names its family
 //   CL-2  a move nobody wrote ticks nothing the data answers
 //   CL-3  every discipline: its row, its role keys, its moves and its weapon line (a native weapon) are ticked, and its skill
-//   CL-4  the Roads and Signature steps stay open while src/data/talents.js and src/data/signatures.js do not exist, and tick once a
-//         full road and a Signature are planted (the contract of 24 section 4)
+//   CL-4  the Signature step stays open while src/data/signatures.js does not exist and ticks once one is planted; the Roads step ticks
+//         for every weapon type of today and not for one a Road short
 //   CL-5  the render marks each step [x], [ ], [-] or [?] and counts them
 // ════════════════════════════════════════════════════════════════════════
 import { load, moveSteps, weaponSteps, render } from '../tools/content-checklist.mjs';
@@ -41,14 +41,12 @@ for (const [id, d] of Object.entries(c.disciplines)) {
 }
 ok(weaponSteps(c, 'spear').every((s) => s.done !== true), 'CL-3 an unwritten weapon ticked');
 /* CL-4 */
-const roadStep = (cc) => find(moveSteps(cc, 'fireball'), /^Its road/).done, sigStep = (cc) => find(moveSteps(cc, 'fireball'), /^Its Signature/).done;
-if (!c.nodes) ok(roadStep(c) === false, 'CL-4 a road ticked with no talents.js');
+const roadStep = (cc) => find(weaponSteps(cc, 'sword'), /^Its Roads/).done, sigStep = (cc) => find(moveSteps(cc, 'fireball'), /^Its Signature/).done;
+for (const id of Object.keys(c.disciplines)) ok(find(weaponSteps(c, id), /^Its Roads/).done === true, 'CL-4 ' + id + ' has its three Roads and they did not tick');
 if (!c.signatures) ok(sigStep(c) === false, 'CL-4 a Signature ticked with no signatures.js');
-const planted = { ...c,
-  nodes: [1, 2, 3, 4, 5].map((i) => ({ id: 'fb_r' + i, kind: 'rank', move: 'fireball' })).concat([1, 2].map((i) => ({ id: 'fb_x' + i, kind: 'crossroads', move: 'fireball', options: ['a', 'b', 'c'] }))),
-  signatures: [{ id: 'hall_fire_wand', move: 'fireball', home: { kind: 'monster', id: 'x' } }] };
-ok(roadStep(planted) === true && sigStep(planted) === true, 'CL-4 a full road and a Signature did not tick');
-ok(roadStep({ ...planted, nodes: planted.nodes.slice(1) }) === false, 'CL-4 four rank stones ticked the road');
+const planted = { ...c, signatures: [{ id: 'hall_fire_wand', move: 'fireball', home: { kind: 'monster', id: 'x' } }] };
+ok(sigStep(planted) === true, 'CL-4 a Signature did not tick');
+ok(roadStep({ ...c, roads: c.roads.filter((r, i, all) => r !== all.find((x) => x.weapon === 'sword')) }) === false, 'CL-4 two Roads ticked a weapon type');
 /* CL-5 */
 const out = render('move', 'fireball', moveSteps(c, 'fireball'));
 ok(/- \[x\] The row/.test(out) && /- \[\?\] Its share fitted/.test(out) && /steps the data can answer are done/.test(out), 'CL-5 render:\n' + out);

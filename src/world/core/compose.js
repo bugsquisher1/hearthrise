@@ -42,7 +42,6 @@ import { vertexGrid, tileKey } from './wang.js';
 import { OUTFITS } from '../../data/hunt-outfits.js';
 import { lookDyeKey } from '../../data/outfits.js';
 import { markShapes } from './mark-shapes.js';
-import { chainPixels, sweepPixels } from './reap-marks.js';
 import { atmosDraws } from './hunt-atmos.js';
 import { IMPACT_CHIPS, AIM_MARK } from '../../data/hunt-vfx.js';
 import { toneAt, varietyIndex } from './ground-variety.js';
@@ -705,9 +704,8 @@ export function composeFrame(map, book, state, view, tables, T) {
       }
       continue;
     }
-    if (e.chain || e.sweep) {   // the Chain Scythe's pull and its full circle (reap-marks.js), from the chest
-      const mid = (x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))], [cx, cy] = mid(e.x, e.y);
-      chips.push(...(e.sweep ? sweepPixels(cx, cy, e.age, e.alpha) : chainPixels(...mid(e.hx, e.hy), cx, cy, e.age, e.alpha)));
+    if (e.pixels) {   // an effect drawn by its own rule, from the chest (the Chain Scythe's pull and circle: reap-marks.js, loaded with the hunt and never with the town)
+      chips.push(...e.pixels((x, y) => [Math.round((x + 0.5) * T), Math.round((y + 1) * T - 1 - 20 * (e.lift || 0))]));
       continue;
     }
     if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0, beam: e.beam || 0 }); continue; }   // an item on the ground (hunt-view/loot-fall.js)

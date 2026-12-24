@@ -28,6 +28,7 @@ export const HOW_TO_PLAY = {
   'Wand and Spellbook': 'Różdżka i księga zaklęć',
   'Casts spells': 'Rzuca zaklęcia',
   'Uses mana and drinks': 'Zużywa manę i napoje',
+  'Uses mana and Poison runes': 'Zużywa manę i runy Trucizny',
   'Heals the party': 'Leczy drużynę',
   'Up close, blows that bleed': 'Z bliska, ciosy, po których wróg krwawi',
   'Up close, heavy crushing blows': 'Z bliska, ciężkie miażdżące ciosy',

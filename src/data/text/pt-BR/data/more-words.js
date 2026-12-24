@@ -12,7 +12,6 @@ export const MORE_WORDS = {
   'No hero is on this board yet.': 'Nenhum herói neste quadro ainda.',
   'Every skill level counts toward this board.': 'Todo nível de habilidade conta para este quadro.',
   'Fighting': 'Luta',
-  'Damage with swords, hatchets, hammers and clubs': 'Dano com espadas, machadinhas, martelos e clavas',
   'No Melee entries yet': 'Nenhum registro de Corpo a Corpo ainda',
   'Train Melee to earn a place.': 'Treine Corpo a Corpo para ganhar um lugar.',
   'No Ranged entries yet': 'Nenhum registro de Pontaria ainda',

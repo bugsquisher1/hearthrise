@@ -28,6 +28,7 @@ export const HOW_TO_PLAY = {
   'Wand and Spellbook': 'Varinha e Grimório',
   'Casts spells': 'Conjura feitiços',
   'Uses mana and drinks': 'Usa mana e bebidas',
+  'Uses mana and Poison runes': 'Usa mana e runas de Veneno',
   'Heals the party': 'Cura o grupo',
   'Up close, blows that bleed': 'De perto, golpes que sangram',
   'Up close, heavy crushing blows': 'De perto, golpes pesados que esmagam',

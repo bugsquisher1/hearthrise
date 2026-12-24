@@ -12,7 +12,6 @@ export const MORE_WORDS = {
   'No hero is on this board yet.': 'W tym rankingu nie ma jeszcze żadnego bohatera.',
   'Every skill level counts toward this board.': 'W tym rankingu liczy się każdy poziom umiejętności.',
   Fighting: 'Walka',
-  'Damage with swords, hatchets, hammers and clubs': 'Obrażenia zadane mieczem, toporkami, młotem lub maczugą',
   'No Melee entries yet': 'Brak wpisów: Walka wręcz',
   'Train Melee to earn a place.': 'Trenuj Walkę wręcz, aby trafić do rankingu.',
   'No Ranged entries yet': 'Brak wpisów: Strzelectwo',

@@ -44,7 +44,7 @@ end $mig$;
 
 revoke all on function public.hr_create_character__as(integer, text) from public, anon, authenticated;
 
--- ── §4 SELF-CHECK (CLAUDE.md §4): properties asserted by EXECUTING, on two probe accounts, rolled back ─────────
+-- ── §4 SELF-CHECK (CLAUDE.md §4): properties asserted by EXECUTING, on three probe accounts, rolled back ─────────
 do $check$
 declare
   c_a   uuid := gen_random_uuid();

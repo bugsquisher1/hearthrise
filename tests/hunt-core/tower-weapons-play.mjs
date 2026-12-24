@@ -185,7 +185,7 @@ const cases = {
         n++;
       }
     }
-    if (n !== 32) return n + ' tower weapons carry a Trait, not 32';
+    if (n !== 40) return n + ' tower weapons carry a Trait, not 40';
     /* the settle: the same four, the same dice, with and without the Traits; the events agree (a Trait's own mark `tr` aside) until a blow
        a worn Trait held on, which lands harder */
     const roles = ['tank', 'ranger', 'healer', 'mage'];

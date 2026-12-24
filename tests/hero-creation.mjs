@@ -56,7 +56,7 @@ import { renderHuntPrep } from '../src/shell/windows/hunt-prep.js';
 const MIG = '2026-11-02-hero-creation.sql';
 const SHOP_MIG = '2026-11-02-shop-no-supplies.sql';
 /* What each starter set's weapon plays (hunt-roles.js), the set's purpose. */
-const SET_ROLE = { tank: 'tank', dual_axes: 'melee_dps', club: 'melee_dps', mage: 'mage', ranger: 'ranger', healer: 'healer' };
+const SET_ROLE = { tank: 'tank', dual_axes: 'melee_dps', club: 'melee_dps', mage: 'mage', ranger: 'ranger', healer: 'healer', javelin: 'skirmisher', scythe: 'melee_dps', grimoire: 'mage' };
 
 // ── H-D ─────────────────────────────────────────────────────────────────────
 export function checkData({ items = ITEMS, inv = START_INVENTORY, eq = START_EQUIPMENT, sets = STARTER_SETS, sql } = {}) {
@@ -64,7 +64,7 @@ export function checkData({ items = ITEMS, inv = START_INVENTORY, eq = START_EQU
   const m = /array\[([^\]]*)\]::text\[\]/.exec(sql || '');
   const server = m ? m[1].split(',').map((s) => s.trim().replace(/'/g, '')) : null;
   if (JSON.stringify(server) !== JSON.stringify(BASE_REGIONS)) out.push(`H-D1 hr_base_regions() ${JSON.stringify(server)} != BASE_REGIONS ${JSON.stringify(BASE_REGIONS)}`);
-  if (Object.keys(sets).length !== 6) out.push(`H-D2 ${Object.keys(sets).length} starter sets, not six`);
+  if (Object.keys(sets).length !== 9) out.push(`H-D2 ${Object.keys(sets).length} starter sets, not nine`);
   const owned = new Set([...Object.keys(inv).filter((k) => inv[k] > 0), ...Object.values(eq)]);
   for (const [set, ids] of Object.entries(sets)) {
     for (const id of ids) {
@@ -279,7 +279,9 @@ export async function checkServer(mutant) {
     if (BASE_REGIONS.some((g) => base[g] !== colors[g]) || Object.keys(base).length !== BASE_REGIONS.length) out.push(`H-S1 the colours read back ${JSON.stringify(load && load.outfit)}`);
     const held = new Set((await q(`select item_id from public.player_inventory where user_id = $1 and slot = 0 and qty > 0
       union select item_id from public.player_equipment where user_id = $1 and slot = 0`, [A])).map((x) => x.item_id));
-    for (const [set, ids] of Object.entries(STARTER_SETS)) for (const id of ids) if (!held.has(id)) out.push(`H-S2 the new hero lacks ${set}: ${id}`);
+    /* this replay stops at the shop file: the three weapons that came later (1987) are held on the whole chain by start-kits K-PICK, which walks every set */
+    const LATER = new Set(['javelin', 'scythe', 'grimoire']);
+    for (const [set, ids] of Object.entries(STARTER_SETS)) for (const id of ids) if (!LATER.has(set) && !held.has(id)) out.push(`H-S2 the new hero lacks ${set}: ${id}`);
     // H-S3 no name, no world: an unnamed character (the old door) answers needs_name with the owned slots.
     const B = await mk('hc-b');
     await as(B, 'select public.hr_create_character(0) as r');

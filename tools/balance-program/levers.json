@@ -11062,9 +11062,9 @@
       "trophy"
      ],
      "rows": 525,
-     "distinct": 157,
+     "distinct": 156,
      "low": 0.0005,
-     "high": 0.0767
+     "high": 0.05
     }
    },
    "flags": [
@@ -12822,7 +12822,7 @@
    "sites": [
     {
      "file": "src/data/traits.js",
-     "text": "does: 'overheal', amounts: A(2, 3, 4), when: ALWAYS, tip: 'Healing past full health becomes a shield of up to {pct}% max health' }),",
+     "text": "does: 'overheal', amounts: A(8, 12, 16), when: ALWAYS, tip: 'Healing past full health becomes a shield of up to {pct}% max health' }),",
      "binding": "TRAITS"
     },
     {
@@ -12832,7 +12832,7 @@
     },
     {
      "file": "src/data/traits.js",
-     "text": "does: 'crust', amounts: A(1, 1.5, 2), capPct: 5, when: ALWAYS, tip: '{pct}% of damage dealt becomes a shield of up to 5% max health' }),",
+     "text": "does: 'crust', amounts: A(5, 7.5, 10), capPct: 5, when: ALWAYS, tip: '{pct}% of damage dealt becomes a shield of up to 5% max health' }),",
      "binding": "TRAITS"
     },
     {
@@ -12857,7 +12857,7 @@
     }
    ],
    "definition": "a rank each: Brimful's shield cap in percent of max health; Spare Bolt's count of landed shots; Crust of Ice's percent of damage and its cap; Wide Embers' percent of an area hit one tile out; Lingering Wounds' percent of time; Reciprocity's percent of a heal; and how long a hauled monster pays the party (4 s)",
-   "range": "Spare Bolt 14 to 6; Wide Embers 8 to 25 (a whole hit at 92% was worth 26 to 40% to Axes); Crust 0.5 to 3 with a cap 3 to 8; Brimful 2 to 6; the rest within a third of their row",
+   "range": "Spare Bolt 14 to 6; Wide Embers 8 to 25 (a whole hit at 92% was worth 26 to 40% to Axes); Crust 2 to 12 with a cap 3 to 8; Brimful 4 to 20; the rest within a third of their row",
    "touches": "a Trait's worth on the kill or the wound, beside the ordinary ones' 1.5 to 7%",
    "outcomes": [
     "dps",
@@ -12907,7 +12907,7 @@
    },
    "flags": [],
    "evidence": "STATED (owner 2026-12-24: the audit of 17)",
-   "authored": "e4318d6fdaa8c408"
+   "authored": "d0c7a84ccfba240f"
   },
   {
    "id": "gear.trait-sizes",

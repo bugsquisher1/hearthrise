@@ -6,16 +6,27 @@
 // envelope on screen, with what plays between saves (../hud-predict.js). DISPLAY ONLY: no press reads them, and the ended hunt's cards replace them.
 //
 //   toldOf(ctx, cur, cards)  the cards the header and Net Profit sum, and the loot rows to count by   ·   evenOf(cards)  whether they were saved together
+//   comingHome(ctx, cur)  whether a hero of the party is still on its way out, so its part is missing
 //   counted(card)  whether the server has counted that hero yet   ·   allOwn(ctx)  whether every seat of the party is this account's   ·   readMates(ctx, cur, cards)  the player's other heroes read again after a save
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { heroNow, mateNow, partyNow } from '../hud-predict.js';
+import { liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { partsOf } from './report-cards.js';
 
 /* saves this far apart are one moment's: a party's settle is one, its heroes' answers land seconds apart */
 const TOGETHER_MS = 60000;
+
+/* a party the player called home lands a hero at a time, up to a flush apart; past this a hero still out hunts on alone, and the figures stand without it */
+const COMING_MS = 40000;
+/** True while a hero of the player's own party is still on its way out of the hunt `cur` tells: its part is not counted, so the totals and Net Profit wait
+ *  (played 2026-12-24: half the hunt's XP and gold for 20 s, then the rest). */
+export const comingHome = (ctx, cur) => !!cur && !cur.live && cur.reason === 'left' && (serverNowOf(ctx.character) ?? Date.now()) - cur.at < COMING_MS && ctx.peers().some((o) => {
+  const p = partyMembershipOf(ctx.character), c = o !== ctx.character && p && (partyMembershipOf(o) || {}).id === p.id ? liveSummaryOf(o) : null;
+  return !!c && c.hunt === cur.hunt;
+});
 
 /* an analyzer view as the figures of a card (../../hunt-view/summary-model.js buildSummary) */
 const asCard = (v, ms) => ({ ms, kills: v.kills, xp: v.levelXp, gold: v.gold, lootValue: v.lootValue, balance: v.balance, xpH: v.perHour.levelXp, balanceH: v.perHour.balance });

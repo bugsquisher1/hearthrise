@@ -2288,6 +2288,13 @@ jobs:
         run: |
           node tests/shop-to-storage.mjs
           node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest
+      # tests/steady-after-a-wipe.mjs
+      - name: Risk after a wipe - the heroes that died plan on Steady, and nobody else does
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/steady-after-a-wipe.mjs
+          node tools/mutant-gate.mjs node tests/steady-after-a-wipe.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -5298,6 +5305,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-ready.mjs
+      - name: Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-ready.mjs
+          node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
       # tests/hunts-iron.mjs
       - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
         if: ${{ !cancelled() }}

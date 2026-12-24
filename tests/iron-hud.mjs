@@ -117,7 +117,7 @@ import { costLine } from '../src/shell/cast-facts.js';
 import { lowItems } from '../src/shell/low-supply.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
 import { pickShot } from '../src/shell/bar-assign.js';
-import { fitsSlot, carriedFor, emptySocketTip, ammoOffers, takeOf } from '../src/shell/widgets/iron-equip.js';
+import { fitsSlot, carriedFor, emptySocketTip, ammoOffers, takeOf, firingFor } from '../src/shell/widgets/iron-equip.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
@@ -185,7 +185,7 @@ function underIron(run) {
 }
 
 const SETTING33 = ROWS33['panel.effects'];
-const REAL = { ammoOffers, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -363,6 +363,10 @@ export function check(M) {
   const picked = (bar, id, add = false) => { const next = M.pickShot(bar, id, add); return next && next.map((w) => (w ? w.action.id : '-')).join(); };
   ok('IH-36', picked([null, slot36('iron_bolts'), slot36('steel_bolts')], 'steel_bolts') === '-,steel_bolts,iron_bolts' && picked([slot36('rune_bolts', when), slot36('iron_bolts', [], false), slot36('iron_bolts')], 'steel_bolts') === 'rune_bolts,iron_bolts,steel_bolts', 'the pressed one is not the first used: ' + picked([null, slot36('iron_bolts'), slot36('steel_bolts')], 'steel_bolts') + ' and ' + picked([slot36('rune_bolts', when), slot36('iron_bolts', [], false), slot36('iron_bolts')], 'steel_bolts'));
   ok('IH-36', picked([null, slot36('loaded')], 'steel_bolts') === '-,loaded' && picked([null, null], 'steel_bolts') === '-,-' && picked([null, null], 'steel_bolts', true) === 'steel_bolts,-' && picked([slot36('rune_bolts', when)], 'steel_bolts', true) === null, 'worn ammo needs no slot, and the Shop\'s needs one');
+  /* a worn kind that ran out: the Shop's kind that flies for it stands first in the Ammo window (played through 2026-12-24), never while the worn one is carried or a rule names what flies */
+  const flying = (qty, slots = []) => { const at = { count: () => 0, worn: 'steel_bolts', bag: qty ? [{ id: 'steel_bolts', qty }] : [], skills: { ranged: { level: 45 } } }, set = { ...SET, role: 'ranger', arm: 'crossbow', supplySource: 'mine', onEmpty: 'switch', store: [rung('steel_bolts', 1)], slots };
+    const f = M.firingFor(M.supplyPlan('ammo', slots.map((_, i) => i), set, at), 'steel_bolts', qty); return f && f.id + ' ' + f.price; };
+  ok('IH-36', flying(0) === 'plain_steel_bolts 1' && flying(9) === null && flying(0, [slot36('steel_bolts')]) === null, 'worn bolts that ran out show as fired ' + JSON.stringify([flying(0), flying(9), flying(0, [slot36('steel_bolts')])]));
   /* ...and is named by what the weapon spends (owner 2026-12-23: "Equipment" said nothing): every role in the game */
   const spent = Object.keys(HUNT_ROLES).map((r) => r + ' ' + M.lastSlotOf(r)).sort().join();
   ok('IH-19', spent === 'healer null,mage null,melee_dps whetstone,ranger ammo,skirmisher null,tank whetstone' && M.lastSlotOf(null) === null && M.lastSlotOf('toString') === null, 'the last slot is ' + spent);
@@ -550,6 +554,7 @@ const MUTANTS = [
   ['IH-18', 'all of it lands at once', { splitOf: (n) => ({ now: n, rest: 0 }) }],
   ['IH-35', 'the Shop\'s ammunition is read as an item', { equipTipHtml: (c, id, ...a) => { if (!ITEMS[id]) throw new TypeError('rangeAtkB'); return equipTipHtml(c, id, ...a); } }],
   ['IH-36', 'only what is carried is offered (the window Tyler had)', { ammoOffers: (n) => ({ list: carriedFor(n.role, n.bag, n.worn, n.skills, n.arm).map((r) => ({ ...r, from: 'bag' })), get: [] }) }],
+  ['IH-36', 'worn ammunition that ran out reads as the one fired', { firingFor: () => null }],
   ['IH-36', 'the weakest stands first', { ammoOffers: (n) => { const x = ammoOffers(n); return { ...x, list: x.list.reverse() }; } }],
   ['IH-36', 'the bar keeps its old ammo first', { pickShot: (bar) => bar }],
   ['IH-36', 'a slot with a condition is overwritten', { pickShot: (bar, id, add) => pickShot(bar.map((w) => w && { ...w, conditions: [] }), id, add) }],

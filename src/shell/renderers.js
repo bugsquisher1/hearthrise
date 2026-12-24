@@ -80,6 +80,7 @@ const renderRecruit = windowDoor('recruit', new URL('./windows/recruit.js', impo
 const heroesSheet = lazySheet(new URL('../styles/all-heroes.css', import.meta.url).href + stamp, 'all-heroes');
 const renderAllHeroes = windowDoor('all-heroes', new URL('./windows/all-heroes/index.js', import.meta.url).href + stamp, (m) => m.renderAllHeroes, heroesSheet);
 const renderCache = windowDoor('cache', new URL('./windows/cache.js', import.meta.url).href + stamp, (m) => m.renderCache, earlySheet);
+const renderHuntReady = windowDoor('hunt-ready', new URL('./windows/hunt-ready.js', import.meta.url).href + stamp, (m) => m.renderHuntReady, lazySheet(new URL('../styles/hunt-ready.css', import.meta.url).href + stamp, 'hunt-ready'));
 const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);
 const renderInventory = windowDoor('inventory', new URL('./windows/inventory/index.js', import.meta.url).href + stamp, (m) => m.renderInventory);
 const renderCharacter = windowDoor('character', new URL('./windows/character/index.js', import.meta.url).href + stamp, (m) => m.renderCharacter, characterSheet);
@@ -113,6 +114,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   training: renderTraining,
   tower: renderTower,
   talents: renderTalents,
+  'hunt-ready': renderHuntReady,
   'hunt-prep': renderHuntPrep,
   'hunt-party': renderParty,
   recruit: renderRecruit,

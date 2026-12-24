@@ -206,8 +206,14 @@ export const REASONS = Object.freeze({
   'src/shell/widgets/iron-loadouts.js': [
     { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },
   ],
+  /* Hunt Preparation: a loadout, a place in the party */
+  'src/shell/windows/hunt-ready-hero.js': [
+    { cond: 'v.off && x[0] !== \'party-invite\'', words: "text(el.querySelector('p'), t('hunts.strip_open'))", where: 'Bring in an open spot while a press is out: the foot\'s own line says which press' },
+    { cond: '!!off', words: "' · ' + off.why", where: 'a loadout of another weapon type during a hunt: its own line in the list says what it needs' },
+    { cond: 'v.off || list.length < 2', words: "loadoutName(p.name)", where: 'Loadout: with one saved the box reads its name, there is nothing to change to; while a press is out the foot\'s line says which' },
+  ],
   'src/shell/windows/hunt-iron-acts.js': [
-    { cond: "id === 'remove' && sc.pending", words: "t('prep.putting_on_bar')", where: 'Remove from Party in a hero\'s menu while the Hunts window\'s own press is on its way: the window\'s line says which' },
+    { cond: "id === 'remove' && sc.pending", words: "t('widgets.removing')", where: 'Remove from Party in a hero\'s menu while the Hunts window\'s own press is on its way: the window\'s line says which' },
   ],
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },

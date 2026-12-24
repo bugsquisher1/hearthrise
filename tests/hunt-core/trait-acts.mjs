@@ -127,8 +127,8 @@ const cases = {
     wear(X, x.h, ['brimful', 3]);
     X.SH.brim(x.sc, x.h, 30);
     if (x.h.shield !== 30) return 'a 30 overheal made a shield of ' + x.h.shield;
-    X.SH.brim(x.sc, x.h, 30);
-    if (x.h.shield !== 40 || x.h.shieldBy !== null) return 'the cap of 4% of 1,000 held ' + x.h.shield + ' by ' + x.h.shieldBy;
+    X.SH.brim(x.sc, x.h, 200);
+    if (x.h.shield !== 160 || x.h.shieldBy !== null) return 'the cap of 16% of 1,000 held ' + x.h.shield + ' by ' + x.h.shieldBy;
     X.SH.brim(x.sc, x.h, -5);
     const evs = x.sc.events.filter((e) => e.type === 'shield');
     if (evs.length !== 1 || evs[0].tr !== 'brimful') return 'it said ' + JSON.stringify(evs);
@@ -144,9 +144,9 @@ const cases = {
     exact(M, x, m, 1000, { id: 'bleed', dot: true });
     exact(M, x, m, 1000, { act: 'spare_bolt', extra: true });
     if (x.h.shield) return 'a status tick or a fired shot built ' + x.h.shield;
-    /* 1.5% of 100: 1, then 2 with the half kept, then 1 */
+    /* 7.5% of 100: 7, then 8 with the half kept, then 7 */
     const got = [100, 100, 100].map((n) => { const was = x.h.shield || 0; exact(M, x, m, n); return x.h.shield - was; });
-    if (got.join() !== '1,2,1') return 'three blows of 100 built ' + got + ', want 1,2,1';
+    if (got.join() !== '7,8,7') return 'three blows of 100 built ' + got + ', want 7,8,7';
     exact(M, x, m, 50000);
     return x.h.shield === 50 && x.h.shieldBy === null ? null : 'the cap of 5% of 1,000 held ' + x.h.shield;
   },

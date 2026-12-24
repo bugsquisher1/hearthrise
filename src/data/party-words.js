@@ -54,7 +54,7 @@ const CAME_HOME_BECAUSE = loc(Object.freeze({
   no_kills: 'Your party returned to town. No kills in ' + NO_KILL_END_MIN + 'm.',
   outgrown: 'Your party returned to town. {member} outgrew this ground.',
   /* a full bag sends only that hero home (hunt-sessions.js ENDS_ALONE): the party comes home for it only from a boss room, one fight */
-  bag_full: 'Your party returned to town. {member}’s bag is full.',
+  bag_full: 'Your party returned to town. {member}’s bag and Storage are full.',
   server: 'Your party returned to town. The game had to stop {member}’s hunt.',
 }));
 

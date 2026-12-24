@@ -45,6 +45,8 @@
 //   WK-19 THE ORDER SAYS BEFORE START what the server would do: job time that daily buying pays for (rule_ms) as whole blocks at the server's price, gone when the amount fits
 //         the time left; Storage short of slots for the goods and materials, which holds Start off with the reason only when the server must refuse it (kinds kept for Market listings
 //         may cover it, and `depot` says how many, not which). Both whole in three languages at 1366x768 and on half a screen
+//   WK-20 FOOD OPENS ON ABOUT TWO HUNTING DAYS of the party's own use (played through 2026-12-24: 20,878 shrimp, enough for 1006 hours), its order the server's; Max is one press
+//         away and stays; the next visit to the job keeps the player's Max; a job that is no food opens on its max, and one the server will not price for two days opens on its max
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -56,6 +58,7 @@ import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-wi
 import { inHunt } from './_social-scenes.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
+import { whole } from '../src/render/format.js';
 import { charXpForLevel } from '../src/core/xp.js';
 import { tradeXpTable, tradeLevel, xpPm } from '../src/core/trades.js';
 
@@ -666,8 +669,9 @@ async function checks(overrides, shots, opts) {
           await click(page, '.wk-kit-go:visible', 300); await click(page, '.wk-kit-list [data-id="drink_b1"] button', 400);
           const y = asked(s, 'hr_trade_order_quote').pop();
           if (!y || y.p_recipe !== 'drink_b1' || y.p_amount !== 600) fails.push('WK-18 a job that fails one in four is asked for ' + JSON.stringify(y) + ', not 600 for 450');
+          const quotes = () => asked(s, 'hr_trade_order_quote').map((q) => q.p_recipe).join(), before = quotes();
           await click(page, '.wk-kit-go:visible', 300); await click(page, '.wk-kit-list [data-id="rune_fire_b1"] button', 400);
-          if ((await page.evaluate(LOOK, W)).job !== 'rune_fire_b1' || asked(s, 'hr_trade_order_quote').length !== 2) fails.push('WK-18 View Job asked the server for a job it refuses, or opened another trade');
+          if ((await page.evaluate(LOOK, W)).job !== 'rune_fire_b1' || quotes() !== before) fails.push('WK-18 View Job asked the server for a job it refuses, or opened another trade (' + before + ' then ' + quotes() + ')');
         }
         if (errors.length) fails.push('WK-18 console' + at + ': ' + errors.slice(0, 2).join(' | '));
         await ctx.close();
@@ -742,6 +746,33 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-19 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('WK-20')) for (const priced of [true, false]) {
+      const at = priced ? '' : ' (unpriced)', MAX = 20878;
+      const { ctx, page, s, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => {
+        account(e);
+        e.inventory = { shrimp: MAX, copper_ore: 14 };
+        e.trade_jobs.recipes[0].order = order(MAX, MAX, 1, MAX, { shrimp: MAX }, e.now, 1.7);
+      } });
+      s.answer = { hr_trade_order_quote: (b) => (priced ? { ok: true, at: s.env.now, recipe: b.p_recipe, order: order(b.p_amount, b.p_amount, 1, MAX, { shrimp: b.p_amount }, s.env.now, 1.7) } : { ok: false, error: 'rate_limited' }) };
+      if (!up || !(await openWork(page))) { fails.push('WK-20 the Work window did not open' + at); await ctx.close(); continue; }
+      const amount = () => page.$eval(W + '.wk-num', (e) => e.value), sent = () => [...new Set(asked(s, 'hr_trade_order_quote').map((q) => q.p_amount))].join();   // asked again when the hero's record moves on
+      const wants = priced ? '2,120' : whole(MAX);   // 106 an hour, two days of 10 hours
+      if (!(await wait(page, (q) => { const e = document.querySelector(q + '.wk-num'); return !!e && e.value === '2,120'; }, W, 4000)) && priced) fails.push('WK-20 Cook Shrimp opens on ' + (await amount()));
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(LOOK, W);
+      await shot(page, 'work-iron-two-days' + (priced ? '' : '-unpriced'));
+      if ((await amount()) !== wants || sent() !== '2120' || !r || !r.start || (priced && !/^Enough for 20h /.test(r.supply))) fails.push('WK-20 the food' + at + ' reads ' + JSON.stringify({ n: await amount(), sent: sent(), start: r && r.start, supply: r && r.supply }));
+      if (priced) {
+        await click(page, '[data-hs-act="wamt"][data-n="max"]', 500);
+        if ((await amount()) !== whole(MAX) || sent() !== '2120') fails.push('WK-20 Max shows ' + (await amount()) + ' and asked ' + sent());
+        await click(page, '.wk-tool[data-trade="smithing"]', 400);
+        const bars = await amount();
+        await click(page, '.wk-tool[data-trade="cooking"]', 600);
+        if (bars !== '7' || (await amount()) !== whole(MAX) || sent() !== '2120') fails.push('WK-20 bars open on ' + bars + ', the food after Max on ' + (await amount()) + ', asked ' + sent());
+      }
+      if (errors.length) fails.push('WK-20 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -787,6 +818,9 @@ const MUTANTS = [
     ['WK-2 Stop ends the job without asking', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; sc.msg = ''; repaint(); return true; }", "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; return actBoard(ctx, body, st, view, 'confirm-yes', ev, el, repaint); }"],
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
+    ['WK-20 food opens on the most the ingredients make', 'src/shell/windows/work-iron/order.js', "running || r.trade !== 'cooking' ||", "running || r.trade !== 'none' ||"],
+    ['WK-20 Max goes back to two days on the next visit', 'src/shell/windows/work-iron/order.js', "if (view.asked && view.asked.id === r.id && view.asked.n >= o.whole.max) return;", ""],
+    ['WK-20 an amount the server will not price holds Start off', 'src/shell/windows/work-iron/order.js', "if (g.picked && g.amount === n && !g.order) pickAmount(", "if (false) pickAmount("],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
     ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
     ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderOf(", "const holder = false ? holderOf("],

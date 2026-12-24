@@ -36,7 +36,7 @@ export const PARTY = {
   rule_read: 'Gdy skończy się wigor lub zapasy (ustawia {name})',
   rule_tip: 'Ten sam wybór działa, gdy bohaterowi zostanie tylko rezerwa złota, zadziała ustawiony warunek zakończenia albo łowisko stanie się dla niego za łatwe. Bohater odwołany z polowania zawsze wraca sam.',
   down_read: 'Gdy bohater polegnie lub zapełni torbę (ustawia {name})',
-  down_tip: 'Wszyscy wracają: cała drużyna kończy polowanie, gdy ktoś polegnie lub zapełni torbę. Tak jest zawsze w komnatach bossów, a nigdy w Płonącej Wieży i Katakumbach.',
+  down_tip: 'Wszyscy wracają: cała drużyna kończy polowanie, gdy ktoś polegnie albo gdy czyjaś torba i Magazyn są pełne. Tak jest zawsze w komnatach bossów, a nigdy w Płonącej Wieży i Katakumbach.',
   leave_own_both: 'Opuść polowanie (obaj)',
   leave_own_three: 'Opuść polowanie (wszyscy 3)',
   leave_own_four: 'Opuść polowanie (wszyscy 4)',

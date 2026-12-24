@@ -229,9 +229,10 @@ export function ironFacts(det, ctx, v) {
   const b = blessingsOf(ctx.character), next = b && Array.isArray(b.tiers) ? b.tiers.find((x) => !x.held) : null, all = { ...v, nextBlessing: next ? next.price : null,
     seats: stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name) };
   FACTS.set(det, all);
-  patchThreat(det, all);
   const pen = det.querySelector('.hf-risk .hf-pen');
   if (pen) patchPenalty(det, pen, all.risk === 'bold');
+  if (!det.querySelector('.hf-threat')) return;   // Hunt Preparation (./hunt-ready.js): the Risk and its penalty alone
+  patchThreat(det, all);
   const list = groundFacts(all).share, dl = det.querySelector('.hf');
   prop(dl, 'hidden', !list.length);
   patchRows(dl, ctx, list);

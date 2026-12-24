@@ -508,6 +508,19 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-22', heroTitle(ctx(4), 'Training') === 'Training · Aldric' && heroTitle(ctx(1), 'Training') === 'Training', 'a hero\'s own window names it, unless it is the only one (' + JSON.stringify([heroTitle(ctx(4), 'Training'), heroTitle(ctx(1), 'Training')]) + ')');
   const piece = { id: 'p1', base: 'iron_platelegs', rarity: 'rare', traits: [] }, far = { slot: 1, read: () => null }, row = { slot: 'legs', worn: { id: 'bronze_platelegs', piece: null } };
   check('RC-22', wornFor(far, piece, { row }) === 'bronze_platelegs' && wornFor(far, piece, { row: { slot: 'legs', worn: null } }) === null, 'a hero hunting off screen: the Hunt Report shows the legs its verdict read, and Empty only when bare');
+  /* the same ten hours made 20,878 shrimp for one hero and 149 logs for another: the count says its worth at the Shop, nothing where the Shop does not buy */
+  const { madeWords } = await import('../src/shell/job-words.js');
+  const shop = { read: (k) => (k === 'shop' ? { offers: [], bids: { log: 268, cooked_shrimp: 2 } } : null) }, made = [madeWords(shop, 'log', 149), madeWords(shop, 'cooked_shrimp', 20878), madeWords(shop, 'raw_shrimp', 3), madeWords({ read: () => null }, 'log', 149)];
+  check('RC-22', made[0].endsWith(' (39,932 gp)') && made[1] === 'Cooked Shrimp (41,756 gp)' && !/\(/.test(made[2] + made[3]), 'the goods a job made carry their Shop value (' + JSON.stringify(made) + ')');
+  /* a climb over and read before the player left leads nothing over the jobs that finished since; alone, its end is still the headline; and it names no hunting ground */
+  const night = line(3, 'Brannoc', { idle: true }), fell = () => hero(3, { reason: 'died', hunt: TOWER_RULES.hunt }), jobs = [{ slot: 0, key: 'w0', work: 'town:job:j0', facts: { name: 'Hale', job: 'x' } }, night];
+  check('RC-22', endedLineOf(jobs, fell) === '' && /Brannoc|Knocked out/.test(endedLineOf([night], fell)), 'old news over finished jobs (' + JSON.stringify([endedLineOf(jobs, fell), endedLineOf([night], fell)]) + ')');
+  const { climbOf } = await import('../src/shell/away-party.js'), { heroesFor } = await import('../src/shell/windows/away-iron.js');
+  const climb = '00000000-0000-4000-8000-000000000009', ran = { slot: 3, read: (k) => (k === 'tower' ? { hunt: TOWER_RULES.hunt, best_floor: 44, rules: { room_size: 1, landing_every: 10, floor_limit_ms: 1000, landing_limit_ms: 1000, floor_top: 200 }, chest: { keys: [] },
+    last: { session: climb, start: 1, top: 44, floors: 44, end_reason: 'died', ended_at: '2026-12-07T10:00:00.000Z', first_gold: 0, keys: [] } } : undefined) };
+  check('RC-22', climbOf({ ...night, session: climb }, ran) === null && climbOf(line(3, 'Brannoc', {}, { session: climb }), ran) !== null, 'the floors of a climb already read are told again');
+  const seen = heroesFor({ peers: () => [fell()], character: fell(), account: { characters: () => [fell()] } }, [night]).map((h) => h.hunt), ground = heroesFor({ peers: () => [hero(3, { reason: 'stamina' })], character: hero(3, {}), account: { characters: () => [] } }, [night]).map((h) => h.hunt);
+  check('RC-22', seen[0] === null && ground[0] === 'meadowbrook_thicket', 'the next hunt names ' + JSON.stringify([seen, ground]));
   check('RC-22', targetOf({ kind: 'house', tab: 'works' }).tab === 'works' && targetOf({ kind: 'house' }).tab === null, 'the Hall Works offer opens the House on Hall Works');
 }
 

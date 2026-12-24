@@ -98,6 +98,25 @@ begin
 end $mig$;
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
+-- WHOLE-LIST GUARD: hr_flame_rules, hr_flame_levels, hr_flame_fuel, hr_temper_rules, hr_temper_slots, hr_temper_kits, hr_item_levels, hr_imbue_rules, hr_imbue_levers, hr_imbue_pieces, hr_loot_rules, hr_carry_rules
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_flame_rules', 'hr_flame_levels', 'hr_flame_fuel', 'hr_temper_rules', 'hr_temper_slots', 'hr_temper_kits', 'hr_item_levels', 'hr_imbue_rules', 'hr_imbue_levers', 'hr_imbue_pieces', 'hr_loot_rules', 'hr_carry_rules']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_flame_rules;
 insert into public.hr_flame_rules (id, decay_ppm1, decay_ppm99, level_max, cover_pm, luck_max_pm, luck_half_mpts, top_rank_pm, top_rank_max_pm,
                                    burst_pm, fuel_ref, stoke_buy_max, stoke_cap_hours_pm, power_step, keeps) values
@@ -2284,3 +2303,23 @@ begin
     raise exception 'VERIFY(r): a client role runs the kit or band-lock twin'; end if;
   raise notice 'gen-flame-temper: 99 Flame Levels, 6 fuels, 13 Temper slots, 8 Temper kits, 1205 item Levels, 35 imbuements; every twin pinned; all green';
 end $mig$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

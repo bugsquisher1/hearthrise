@@ -182,6 +182,25 @@ insert into public.hr_trade_kinds (kind, trade, stage, line, opens, ships, rolls
 on conflict (kind) do update set trade = excluded.trade, stage = excluded.stage, line = excluded.line, opens = excluded.opens,
   ships = excluded.ships, rolls = excluded.rolls, life_pm = excluded.life_pm, final = excluded.final, work_uh = excluded.work_uh, own_uh = excluded.own_uh,
   inputs = excluded.inputs, hunted = excluded.hunted;
+-- WHOLE-LIST GUARD: hr_trade_recipes, hr_trade_kinds, hr_trade_ground_bands
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_trade_recipes', 'hr_trade_kinds', 'hr_trade_ground_bands']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_trade_recipes where recipe <> all (array['ore_b0', 'meal_b0', 'rune_fire_b0', 'log_b0', 'fish_b0', 'rune_stone_b0', 'grain_b0', 'bar_b0', 'shaft_b0', 'cut_stone_b0', 'honing_stone_b0', 'drink_b0', 'temper_kit_b1', 'temper_kit_b2', 'temper_kit_b3', 'temper_kit_b4', 'temper_kit_b5', 'temper_kit_b6', 'rune_earth_b0', 'rune_water_b0', 'rune_ice_b0', 'rune_poison_b0', 'rune_rupture_b0', 'ore_b1', 'log_b1', 'fish_b1', 'grain_b1', 'bar_b1', 'shaft_b1', 'meal_b1', 'drink_b1', 'honing_stone_b1', 'arrowhead_b1', 'arrow_b1', 'bolt_b1', 'rune_earth_b1', 'rune_water_b1', 'rune_fire_b1', 'rune_ice_b1', 'rune_poison_b1', 'rune_rupture_b1', 'ore_b2', 'log_b2', 'fish_b2', 'grain_b2', 'bar_b2', 'shaft_b2', 'meal_b2', 'drink_b2', 'honing_stone_b2', 'arrowhead_b2', 'arrow_b2', 'bolt_b2', 'rune_earth_b2', 'rune_water_b2', 'rune_fire_b2', 'rune_ice_b2', 'rune_poison_b2', 'rune_rupture_b2', 'ore_b3', 'log_b3', 'fish_b3', 'grain_b3', 'bar_b3', 'shaft_b3', 'meal_b3', 'drink_b3', 'honing_stone_b3', 'arrowhead_b3', 'arrow_b3', 'bolt_b3', 'rune_earth_b3', 'rune_water_b3', 'rune_fire_b3', 'rune_ice_b3', 'rune_poison_b3', 'rune_rupture_b3', 'ore_b4', 'log_b4', 'fish_b4', 'grain_b4', 'bar_b4', 'shaft_b4', 'meal_b4', 'drink_b4', 'honing_stone_b4', 'arrowhead_b4', 'arrow_b4', 'bolt_b4', 'rune_earth_b4', 'rune_water_b4', 'rune_fire_b4', 'rune_ice_b4', 'rune_poison_b4', 'rune_rupture_b4', 'ore_b5', 'log_b5', 'fish_b5', 'grain_b5', 'bar_b5', 'shaft_b5', 'meal_b5', 'drink_b5', 'arrowhead_b5', 'arrow_b5', 'bolt_b5', 'honing_stone_b5', 'ore_b6', 'log_b6', 'fish_b6', 'bar_b6', 'shaft_b6', 'meal_b6', 'honing_stone_b6', 'arrowhead_b6', 'arrow_b6', 'bolt_b6', 'ore_b7', 'bar_b7', 'temper_kit_b7', 'fish_b7', 'meal_b7', 'ore_b8', 'bar_b8', 'temper_kit_b8', 'fish_b8', 'meal_b8', 'roast_b0', 'roast_b1', 'haft_b1', 'tool_pick_b1', 'tool_axe_b1', 'tool_rod_b1', 'tool_hoe_b1', 'tool_knife_b1', 'tool_hammer_b1', 'tool_saw_b1', 'tool_chisel_b1', 'tool_graver_b1', 'fit_quick_b1', 'fit_precise_b2', 'fit_keen_b1', 'imbuement_human_slayer_1', 'imbuement_human_slayer_2', 'imbuement_human_slayer_3', 'imbuement_undead_slayer_2', 'imbuement_undead_slayer_3', 'imbuement_elemental_slayer_1', 'imbuement_elemental_slayer_2', 'imbuement_elemental_slayer_3', 'imbuement_might_1', 'imbuement_might_2', 'imbuement_might_3', 'imbuement_iron_ward_1', 'imbuement_iron_ward_2', 'imbuement_iron_ward_3', 'imbuement_fire_ward_1', 'imbuement_fire_ward_2', 'imbuement_life_leech_1', 'imbuement_life_leech_2', 'imbuement_life_leech_3', 'imbuement_full_belly_1', 'imbuement_full_belly_2', 'imbuement_full_belly_3', 'imbuement_thrift_1', 'imbuement_thrift_2', 'imbuement_thrift_3']);
 insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, face, name, inputs, imbue, out) values
   ('ore_b0', 'ore', 'mining', 0, 1, 1, 'copper_ore', 'Mine Copper Ore', '{}'::jsonb, null, 1),
@@ -3112,3 +3131,23 @@ begin
   raise notice 'gen-trades: % kinds, % Levels, % recipes, the twins pinned at % points, % settles admitted, % rolled exactly; all green', 41, 99,
     167, 1359, 15, 683;
 end $mig$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_trade_recipes', 'imbuement_brute_edge'), ('hr_trade_recipes', 'imbuement_brute_ward'), ('hr_trade_recipes', 'imbuement_fire_edge'), ('hr_trade_recipes', 'imbuement_fire_ward'), ('hr_trade_recipes', 'imbuement_life_leech'), ('hr_trade_recipes', 'imbuement_mana_leech'), ('hr_trade_recipes', 'imbuement_small_brute_edge'), ('hr_trade_recipes', 'imbuement_small_life_leech'), ('hr_trade_recipes', 'imbuement_small_mana_leech'), ('hr_trade_recipes', 'imbuement_swarm_edge')$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

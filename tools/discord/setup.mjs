@@ -149,7 +149,9 @@ function overwrites(x, old, w, roles) {
     const o = set.get(id) || { id, type: 0, allow: 0n, deny: 0n };
     set.set(id, { ...o, allow: (o.allow | allow) & ~deny, deny: (o.deny | deny) & ~allow });
   };
-  let deny = bits('MENTION_EVERYONE');
+  // Once @everyone has lost this for the whole server, nobody needs it denied here, and Discord refuses a new channel that tries.
+  const everyone = w.guild.roles.find((r) => r.id === w.guild.id);
+  let deny = BigInt(everyone.permissions || 0) & bits('MENTION_EVERYONE');
   if (x.readOnly) deny |= bits('SEND', 'PUBLIC_THREADS', 'SEND_IN_THREADS');
   if (x.staff || x.soon) deny |= bits('VIEW');
   add(w.guild.id, 0n, deny);

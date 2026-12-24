@@ -53,7 +53,7 @@ No fact is copied. The formulas and their edges stay in `formulas-architecture.j
 | Typed edges (one writes what another reads) | 325 |
 | Edges the formula register declares | 191 |
 | Calls between formula homes, read from the code | 41 |
-| Levers joined, and knobs | 279, 29 |
+| Levers joined, and knobs | 286, 29 |
 | Targets joined, and how many reach a measured outcome | 100, 37 |
 <!-- /graph:counts -->
 
@@ -215,7 +215,7 @@ CAREER      over many hunts, through earned XP becoming Levels and skill, it als
 <!-- graph:source -->
 Measured data: sensitivity-matrix, GitHub run 44969087150,44971044252,44972398698,44976040886, tree 0,1,2,3, 68 cells, 0+4 seeds. Rule: the sensitivity lane's own rule: an effect is resolved beyond Student's t times its standard error over the seeds, and beyond half a percent.
 
-Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 254 of 279.
+Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 261 of 286.
 <!-- /graph:source -->
 
 **How a direction is predicted.** A quantity's depth is the fewest mechanics between the lever and it. Its predicted direction is the direction of its shortest paths. If two shortest paths disagree the answer is "mixed" and the graph does not call it. A longer path that disagrees is kept and printed as the counter-path. This is a reading of a graph. It knows directions, never sizes.
@@ -379,37 +379,37 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 | 7 | `GF-88907c52` | carrier | C-MON-STATS / C-BOSS-ROOM | 21 | The register says C-MON-STATS feeds C-BOSS-ROOM, and C-MON-STATS writes nothing C-BOSS-ROOM reads (C-MON-STATS writes mon.hp, mon.atk, mon.aim, mon.evasion, mon.def) |
 | 8 | `GF-f278d21d` | writers | C-BOSS-PHASE / C-MON-STATS | 21 | C-BOSS-PHASE and C-MON-STATS both write mon.atk, mon.aim. The register holds no edge between them |
 | 9 | `GF-12adb5f8` | feeds | C-JEWEL-PERKS / E18 | 15 | C-JEWEL-PERKS writes hero.regen and E18 reads it. The register holds no edge between them |
-| 10 | `GF-31fd7de7` | carrier | P22 / C-RUN-ROOM | 14 | The register says P22 feeds C-RUN-ROOM, and P22 writes nothing C-RUN-ROOM reads (P22 writes xp.share) |
-| 11 | `GF-79a35d6a` | writers | P22 / P25 | 14 | P22 and P25 both write xp.share. The register holds no edge between them |
-| 12 | `GF-7fe0b651` | writers | P22 / P23 | 14 | P22 and P23 both write xp.share. The register holds no edge between them |
-| 13 | `GF-6be2c714` | writers | P21 / P25 | 14 | P21 and P25 both write xp.share. The register holds no edge between them |
-| 14 | `GF-9cebc99a` | writers | P21 / P23 | 14 | P21 and P23 both write xp.share. The register holds no edge between them |
-| 15 | `GF-01b793ed` | feeds | P01 / C-REF-HERO | 13 | P01 writes hero.level and C-REF-HERO reads it. The register holds no edge between them |
-| 16 | `GF-87f815b0` | feeds | P01 / E36 | 13 | P01 writes hero.level and E36 reads it. The register holds no edge between them |
-| 17 | `GF-a6696e80` | feeds | C-GEAR-WEAPON / C-WEAKNESS | 13 | C-GEAR-WEAPON writes gear.weapon and C-WEAKNESS reads it. The register holds no edge between them |
-| 18 | `GF-a93c54fe` | carrier | P02 / C-REF-HERO | 13 | The register says P02 feeds C-REF-HERO, and P02 writes nothing C-REF-HERO reads (P02 writes pace.contract) |
-| 19 | `GF-ec7c82fb` | feeds | P01 / E17 | 13 | P01 writes hero.level and E17 reads it. The register holds no edge between them |
-| 20 | `GF-c6a7d6ac` | feeds | C-JEWEL-PERKS / C-HERO-POWER | 13 | C-JEWEL-PERKS writes hero.skill, hero.buff and C-HERO-POWER reads it. The register holds no edge between them |
-| 21 | `GF-18d7bc15` | feeds | P01 / O-HOURS | 12 | P01 writes level.cost and O-HOURS reads it. The register holds no edge between them |
-| 22 | `GF-52cf6242` | writers | C-WEAKNESS / E44 | 12 | C-WEAKNESS and E44 both write drop.chance. The register holds no edge between them |
-| 23 | `GF-5b325892` | carrier | C-BASIC-BLOW / E18 | 12 | The register says C-BASIC-BLOW feeds E18, and C-BASIC-BLOW writes nothing E18 reads (C-BASIC-BLOW writes hero.blow) |
-| 24 | `GF-f13838cd` | feeds | P11 / E18 | 12 | P11 writes hero.maxMana and E18 reads it. The register holds no edge between them |
-| 25 | `GF-fe23c52f` | carrier | C-ARMOR-CHAIN / E18 | 12 | The register says C-ARMOR-CHAIN feeds E18, and C-ARMOR-CHAIN writes nothing E18 reads (C-ARMOR-CHAIN writes hero.mitigation) |
-| 26 | `GF-21c102d6` | feeds | P01 / P37 | 12 | P01 writes hero.level and P37 reads it. The register holds no edge between them |
-| 27 | `GF-3bf19fff` | writers | C-RESIST-HERO / C-STATUS | 12 | C-RESIST-HERO and C-STATUS both write status.wither. The register holds no edge between them |
-| 28 | `GF-843e9c9d` | call | E20 / E18 | 12 | E18 reaches `consumeOrder` in the home of E20 (src/core/hunt/consumables.js:185), and no quantity is declared between them (E20 writes supplies.used) |
-| 29 | `GF-b4a6d538` | feeds | C-RESIST-HERO / C-STATUS | 12 | C-RESIST-HERO writes hero.resist and C-STATUS reads it. The register holds no edge between them |
-| 30 | `GF-de2b29ea` | carrier | E20 / E18 | 12 | The register says E20 feeds E18, and E20 writes nothing E18 reads (E20 writes supplies.used) |
-| 31 | `GF-09df4953` | carrier | C-MON-BLOW / E18 | 11 | The register says C-MON-BLOW feeds E18, and C-MON-BLOW writes nothing E18 reads (C-MON-BLOW writes mon.maxHit) |
-| 32 | `GF-2bcdd401` | feeds | C-SPELL-SHELL / E18 | 10 | C-SPELL-SHELL writes hero.manaCost and E18 reads it. The register holds no edge between them |
-| 33 | `GF-3c842d04` | feeds | P19 / C-WEAKNESS | 10 | P19 writes gear.special and C-WEAKNESS reads it. The register holds no edge between them |
-| 34 | `GF-6ee0cbba` | feeds | C-WEAKNESS / E45 | 10 | C-WEAKNESS writes drop.chance and E45 reads it. The register holds no edge between them |
-| 35 | `GF-e4a95bed` | feeds | E55 / C-STATUS | 10 | E55 writes hero.resist and C-STATUS reads it. The register holds no edge between them |
-| 36 | `GF-c1facf18` | feeds | C-WEAKNESS / C-HERO-TOHIT | 10 | C-WEAKNESS writes hero.weakFactor and C-HERO-TOHIT reads it. The register holds no edge between them |
-| 37 | `GF-e5134636` | carrier | E10 / E12 | 10 | The register says E10 feeds E12, and E10 writes nothing E12 reads (E10 writes pull.rows) |
-| 38 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 9 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
-| 39 | `GF-095e2551` | carrier | P11 / C-SPELL-HIT | 9 | The register says P11 feeds C-SPELL-HIT, and P11 writes nothing C-SPELL-HIT reads (P11 writes hero.maxHp, hero.maxMana) |
-| 40 | `GF-167b8a1b` | call | C-REGEN / E12 | 9 | E12 reaches `tickHeroes` in the home of C-REGEN (src/core/hunt/pull-cycle.js:456), and no quantity is declared between them (C-REGEN writes hero.regen) |
+| 10 | `GF-3bf19fff` | writers | C-RESIST-HERO / C-STATUS | 15 | C-RESIST-HERO and C-STATUS both write status.wither. The register holds no edge between them |
+| 11 | `GF-b4a6d538` | feeds | C-RESIST-HERO / C-STATUS | 15 | C-RESIST-HERO writes hero.resist and C-STATUS reads it. The register holds no edge between them |
+| 12 | `GF-31fd7de7` | carrier | P22 / C-RUN-ROOM | 14 | The register says P22 feeds C-RUN-ROOM, and P22 writes nothing C-RUN-ROOM reads (P22 writes xp.share) |
+| 13 | `GF-79a35d6a` | writers | P22 / P25 | 14 | P22 and P25 both write xp.share. The register holds no edge between them |
+| 14 | `GF-7fe0b651` | writers | P22 / P23 | 14 | P22 and P23 both write xp.share. The register holds no edge between them |
+| 15 | `GF-6be2c714` | writers | P21 / P25 | 14 | P21 and P25 both write xp.share. The register holds no edge between them |
+| 16 | `GF-9cebc99a` | writers | P21 / P23 | 14 | P21 and P23 both write xp.share. The register holds no edge between them |
+| 17 | `GF-01b793ed` | feeds | P01 / C-REF-HERO | 13 | P01 writes hero.level and C-REF-HERO reads it. The register holds no edge between them |
+| 18 | `GF-5b325892` | carrier | C-BASIC-BLOW / E18 | 13 | The register says C-BASIC-BLOW feeds E18, and C-BASIC-BLOW writes nothing E18 reads (C-BASIC-BLOW writes hero.blow) |
+| 19 | `GF-87f815b0` | feeds | P01 / E36 | 13 | P01 writes hero.level and E36 reads it. The register holds no edge between them |
+| 20 | `GF-a6696e80` | feeds | C-GEAR-WEAPON / C-WEAKNESS | 13 | C-GEAR-WEAPON writes gear.weapon and C-WEAKNESS reads it. The register holds no edge between them |
+| 21 | `GF-a93c54fe` | carrier | P02 / C-REF-HERO | 13 | The register says P02 feeds C-REF-HERO, and P02 writes nothing C-REF-HERO reads (P02 writes pace.contract) |
+| 22 | `GF-e4a95bed` | feeds | E55 / C-STATUS | 13 | E55 writes hero.resist and C-STATUS reads it. The register holds no edge between them |
+| 23 | `GF-ec7c82fb` | feeds | P01 / E17 | 13 | P01 writes hero.level and E17 reads it. The register holds no edge between them |
+| 24 | `GF-f13838cd` | feeds | P11 / E18 | 13 | P11 writes hero.maxMana and E18 reads it. The register holds no edge between them |
+| 25 | `GF-fe23c52f` | carrier | C-ARMOR-CHAIN / E18 | 13 | The register says C-ARMOR-CHAIN feeds E18, and C-ARMOR-CHAIN writes nothing E18 reads (C-ARMOR-CHAIN writes hero.mitigation) |
+| 26 | `GF-843e9c9d` | call | E20 / E18 | 13 | E18 reaches `consumeOrder` in the home of E20 (src/core/hunt/consumables.js:185), and no quantity is declared between them (E20 writes supplies.used) |
+| 27 | `GF-c6a7d6ac` | feeds | C-JEWEL-PERKS / C-HERO-POWER | 13 | C-JEWEL-PERKS writes hero.skill, hero.buff and C-HERO-POWER reads it. The register holds no edge between them |
+| 28 | `GF-de2b29ea` | carrier | E20 / E18 | 13 | The register says E20 feeds E18, and E20 writes nothing E18 reads (E20 writes supplies.used) |
+| 29 | `GF-09df4953` | carrier | C-MON-BLOW / E18 | 12 | The register says C-MON-BLOW feeds E18, and C-MON-BLOW writes nothing E18 reads (C-MON-BLOW writes mon.maxHit) |
+| 30 | `GF-18d7bc15` | feeds | P01 / O-HOURS | 12 | P01 writes level.cost and O-HOURS reads it. The register holds no edge between them |
+| 31 | `GF-52cf6242` | writers | C-WEAKNESS / E44 | 12 | C-WEAKNESS and E44 both write drop.chance. The register holds no edge between them |
+| 32 | `GF-21c102d6` | feeds | P01 / P37 | 12 | P01 writes hero.level and P37 reads it. The register holds no edge between them |
+| 33 | `GF-2bcdd401` | feeds | C-SPELL-SHELL / E18 | 11 | C-SPELL-SHELL writes hero.manaCost and E18 reads it. The register holds no edge between them |
+| 34 | `GF-057157d5` | feeds | E18 / O-MANAWAIT | 10 | E18 writes supplies.used and O-MANAWAIT reads it. The register holds no edge between them |
+| 35 | `GF-27240a11` | feeds | C-HURT / E18 | 10 | C-HURT writes dmg.toHero and E18 reads it. The register holds no edge between them |
+| 36 | `GF-3c842d04` | feeds | P19 / C-WEAKNESS | 10 | P19 writes gear.special and C-WEAKNESS reads it. The register holds no edge between them |
+| 37 | `GF-6872e027` | feeds | E18 / O-SUSTAIN | 10 | E18 writes supplies.used and O-SUSTAIN reads it. The register holds no edge between them |
+| 38 | `GF-6bf926a5` | feeds | E18 / O-REGENSHARE | 10 | E18 writes supplies.used and O-REGENSHARE reads it. The register holds no edge between them |
+| 39 | `GF-6ee0cbba` | feeds | C-WEAKNESS / E45 | 10 | C-WEAKNESS writes drop.chance and E45 reads it. The register holds no edge between them |
+| 40 | `GF-8bdca139` | feeds | E18 / O-STORE | 10 | E18 writes supplies.cost and O-STORE reads it. The register holds no edge between them |
 
 228 ghost edges in all. The rest: `node tools/balance-program/graph.mjs --findings`.
 <!-- /graph:ghosts -->
@@ -443,7 +443,7 @@ The rank is the number of levers on the pair: the more numbers an agent can tune
 - **Rule code outside every formula's home.**
 
 <!-- graph:unhomed -->
-381 top-level bindings in 242 files of the rule code write a field that is a quantity's token and sit in no formula's home. The largest: `src/data/grounds/krells_hold/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/greenfire_smelter/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/unmarked_catacombs/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/wyvern_roost/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/carters_rest/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ox_road/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/pyre_field/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/the_slake/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/charwood/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ash_gardens/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/bellstone_cut/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/cobalt_delvings/pack.js#default` (pull, respawnMs, level, ch, hp, ...).
+388 top-level bindings in 243 files of the rule code write a field that is a quantity's token and sit in no formula's home. The largest: `src/data/grounds/krells_hold/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/greenfire_smelter/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/unmarked_catacombs/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/wyvern_roost/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/carters_rest/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ox_road/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/pyre_field/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/the_slake/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/charwood/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/ash_gardens/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/bellstone_cut/pack.js#default` (pull, respawnMs, level, ch, hp, ...), `src/data/grounds/cobalt_delvings/pack.js#default` (pull, respawnMs, level, ch, hp, ...).
 <!-- /graph:unhomed -->
 
   These are mostly content tables (ground packs, the ability rows, the monster rows) and the plumbing that carries a hero's stats onto a unit. The check does not read them. A number added there is caught by the lever registry's check, not by this one.

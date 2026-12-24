@@ -137,7 +137,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/statuses.js#slowAt', why: 'rounding (+500 / 1000)' }, { at: 'src/core/hunt/heal-cut.js#healCutPmOf', why: 'a bound: a heal cut never takes a heal whole (999 of 1000)' }, { at: 'src/data/gear-tiers.js#round5', why: 'rounding to fives' },
   /* the Talents: units */
   { at: 'src/core/hunt/road-rows.js#BP', why: 'a unit: hundredths of a percent in one' },
-  { at: 'src/core/hunt/road-rows.js#counterMods', why: 'a unit conversion (hundredths of a percent in permille)' },
+  { at: 'src/core/hunt/road-rows.js#moveModsOf', why: 'a unit conversion (hundredths of a percent in permille)' },
   { at: 'src/core/hunt/talent-rows.js#healInPm', why: 'a unit conversion (hundredths of a percent in permille)' },
   { at: 'src/data/trades.js#KIT_BATCH_MAX', why: 'a content process bound: at most 20 named kit recipes a batch, each batch on its own (CLAUDE.md section 10; 09 4.13), no outcome reads it' },
   { at: 'src/data/trades.js#KIT_BATCHES', why:'content rows: each named recipe band is which metal it is, a row, never a size (the Temper kits a band, Iron to Dawnsteel; its work and price are derived, src/core/trades.js)' },

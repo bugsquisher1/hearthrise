@@ -46,9 +46,9 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 958 (in 392 files, 42977 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 959 (in 392 files, 43061 typed numbers) |
 | Claimed by a lever | 345 |
-| Claimed by a not-a-lever reason | 613 |
+| Claimed by a not-a-lever reason | 614 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -241,8 +241,8 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `gear.step-tier` A gear tier in steps, and how far ahead gear is worn | Equipment stats and progression | the power step (R9) reads it. No engine path does yet |
 | not-built | `gear.trait-rank-gate` The highest Trait rank a ground rolls, by its entry Level | Equipment stats and progression | no roller reads it until wave 4 |
 | not-built | `guide.price` Party guide: the price and the gain of a share | Economy sources and sinks | bought in town, outside a hunted cell |
-| not-built | `imbue.parts` Imbuement parts | Imbuement effects | the Artificing bench that makes an imbuement from its part is the K1 job slice's. The switch imbuements is off |
-| not-built | `imbue.rules` Imbuements: 4 steps each, 20 hunted hours, no fee | Imbuement effects | the switch imbuements is off. The bench, the items and the fight conditions are owed (21 section 3.9) |
+| not-built | `imbue.parts` Imbuement parts | Imbuement effects | no measured run has made one yet (tests/imbue-supply.mjs counts the hours a recipe takes) |
+| not-built | `imbue.rules` Imbuements: 25 exact sizes, 20 hunted hours, no fee | Imbuement effects | no measured hunt has worn the nine yet (test hunts owed, 2026-12-24) |
 | not-built | `ledger.aura` Party auras: steps on every ally in reach while the move is slotted | Equipment stats and progression | no move names an aura yet (the Wraps stay hidden). The Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json) |
 | not-built | `ledger.ramp-slices` The power ledger: the ramp and the slice caps | Equipment stats and progression | no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4) |
 | not-built | `leech.rows` Spell leech and mana back | Life and mana leech | every leech row sits behind NECROTIC_STORM.live (false), and no default bar casts them |

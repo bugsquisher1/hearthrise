@@ -69,7 +69,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hr_piece_traits: Ash Walker, Liquor Soak and Den Watch have a stacking key of their own. hr_piece_rules: the ten banned pairs measured again. */
 /* 1938-weapon-abilities-trait-pieces-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1924 is STAGED before it and this forward file carries it whole:
    the pity step a kill on Wickstead and the Mill Cellar follows their new kill rates, so a Rare still takes the same hours. */
-export const OUT_NAME = '1938-weapon-abilities-trait-pieces-catalogue.generated.sql';
+/* 2046-traits-that-act-trait-pieces-catalogue (feat/traits-eight, 2026-12-24): the file before it is staged and this forward file carries it whole:
+   eight Traits join the pools of six grounds, for the seats that can use them (traits.js `users`). */
+export const OUT_NAME = '2046-traits-that-act-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

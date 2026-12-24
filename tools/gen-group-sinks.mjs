@@ -29,7 +29,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1934-weapon-abilities-group-sinks-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1367 is APPLIED history and this forward file carries it whole.
    One row joins hr_reroll_only: Long Draw helps a crossbow as it helps a bow, and a crossbow is a weapon type of its own (1931). */
-export const OUT_NAME = '1934-weapon-abilities-group-sinks-catalogue.generated.sql';
+/* 2049-traits-that-act-group-sinks-catalogue (feat/traits-eight, 2026-12-24): the file before it is staged and this forward file carries it whole:
+   Spare Bolt is offered in a reroll only to a bow or a crossbow. */
+export const OUT_NAME = '2049-traits-that-act-group-sinks-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 /* hr_apply's c_max_gold_delta: no price may reach it (at the scale's last step a wage is past it alone, so the pins stop at PIN_TOP) */

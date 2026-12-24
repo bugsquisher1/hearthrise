@@ -51,6 +51,7 @@
 //                 fixed as the stack lands: cut = floor(healCutPm.hero x taken / 1000). A monster's cut is never guarded
 //   castPm       permille MORE of what its unit's next cast of a move in `castOf` (a list of move ids) lands, and the stack is spent on
 //                 that cast (abilities.js fire: the cast's output, as a version's step, so a hit and a heal both read it; 15 #16). Fixed
+//   mark         true: it does nothing of its own; a Trait's rule asks whether its unit carries it, and from whom (trait-rules.js `hauled`)
 // A MODIFIER (no effect of its own):
 //   once          true: what the row does holds for its unit's NEXT BLOW only, and the stack is spent once that blow has landed (status.js
 //                 spendOnce: damage.js resolveAttacks after a swing and its splash, monster-spells.js after a wind-up's landing). A tick
@@ -102,6 +103,7 @@ export const STATUS_KEYS = Object.freeze({
   mending: Object.freeze({ combine: 'add' }),          // a heal laid over time: each caster's its own stack
   echo: Object.freeze({ combine: 'add' }),             // a second hit a few seconds later
   frozen_ground: Object.freeze({ combine: 'strongest' }),
+  hauled: Object.freeze({ combine: 'strongest' }),     // the last hero to haul a monster holds it
 });
 
 /* The most every short effect together takes off a blow at a hero, permille (Stand Fast 15%, Guarded's key 30%, Braced half): PROVISIONAL */
@@ -216,6 +218,9 @@ export const STATUSES = Object.freeze({
      the axes' next Rend raised, spent on it; 30 s to use it */
   whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,
     castOf: Object.freeze(['rend']) }),
+  /* HAULED (a Trait's, src/data/traits.js `hauled`): the monsters its wearer Challenges or pulls, for 4 s. It does nothing of its own: the Trait's rule reads whose
+     it is (`src`, src/core/hunt/trait-rules.js) and pays the party. Laid only by a hero that wears the Trait */
+  hauled: Object.freeze({ id: 'hauled', name: 'Hauled', key: 'hauled', hidden: true, durationMs: 4000, maxStacks: 1, mark: true }),
   /* BRACED (15 #33 Teamster's Mitts, lane/signatures-batch-5: "Power Strike: the next blow you take lands at half"): Blunted's mirror on a
      hero, the next blow AT it at half, spent once that blow has landed (status.js spendOnce on the taken side, damage.js landHit); its
      own key, so it adds to Guarded's and never replaces it; 10 s if no blow comes */
@@ -249,13 +254,13 @@ const ID = /^[a-z0-9_]{1,32}$/;
 const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'once', 'countsAs']);
-/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm, castPm. */
+  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'once', 'countsAs', 'mark']);
+/** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm, castPm, mark. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'castPm']) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'castPm', 'mark']) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -278,7 +283,7 @@ export function validateStatus(row) {
   for (const k of ['durationMs', 'maxStacks']) posInt(k);
   onGrid('durationMs');
   const fx = effectsOf(row);
-  if (!fx.length) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm or castPm)');
+  if (!fx.length) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm, castPm or mark)');
   /* ONE SCALE A STACK: a tick's (its source's blow), a tiered slow's (its rune tier) or a guarded heal cut's (the hero's guard) */
   const scaled = [row.tick !== undefined, row.slowPm !== undefined && row.tierPermille !== undefined, row.healCutPm !== undefined].filter(Boolean).length;
   if (scaled > 1) out.push(at + 'a tick, a tiered slow and a heal cut each fix a stack\'s scale: one a row');
@@ -289,6 +294,7 @@ export function validateStatus(row) {
   if (row.slowPm !== undefined && (!Number.isInteger(row.slowPm) || row.slowPm <= 0 || row.slowPm > 1000)) out.push(at + 'slowPm must be an integer 1..1000');
   if (row.silence !== undefined && row.silence !== true) out.push(at + 'silence is true or absent');
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');
+  if (row.mark !== undefined && row.mark !== true) out.push(at + 'mark is true or absent');
   /* COUNTS AS ANOTHER STATUS where a Trait asks for that one (trait-rules.js statusOn): one step, never itself */
   if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');
   /* A NEXT CAST RAISED (castPm, kindled): a whole permille and the moves whose cast spends it */

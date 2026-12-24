@@ -86,7 +86,8 @@ export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
 export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key, party: TRAITS[id].scope === 'party' } : null);
 
 /** Each rank's percent over the Traits `ids`, as their tips show it, in order (the Book's table of ranks): "1.5", or "1.5–4" where they differ in size. */
-export const rankPercents = (ids) => GEAR_STEPS.traitSteps.map((_, i) => { const all = ids.map((id) => traitSizeOf(TRAITS[id]).shown[i]), lo = dec(Math.min(...all)), hi = dec(Math.max(...all)); return lo === hi ? lo : lo + '–' + hi; });
+/* (an act's amount is no percent of damage: traits.js `does`) */
+export const rankPercents = (list, ids = list.filter((id) => !TRAITS[id].does)) => GEAR_STEPS.traitSteps.map((_, i) => { const all = ids.map((id) => traitSizeOf(TRAITS[id]).shown[i]), lo = dec(Math.min(...all)), hi = dec(Math.max(...all)); return lo === hi ? lo : lo + '–' + hi; });
 
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {

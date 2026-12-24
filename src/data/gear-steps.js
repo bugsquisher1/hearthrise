@@ -187,5 +187,7 @@ const NO_TRAITS = Object.freeze([]);
 export const fixedTraitsOf = (itemId) => (typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS);
 
 const PLAIN_SIZE = Object.freeze({ steps: GEAR_STEPS.traitSteps, shown: GEAR_STEPS.shownPct.rank, slice: 'gear' });
-/** What Trait row `row` is worth by rank: { steps, shown (the percent its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
-export const traitSizeOf = (row) => (row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);
+/* an act's (traits.js `does`): its own amounts shown, a plain Trait's steps for what a rank costs */
+const ACT_SIZES = new Map(Object.values(TRAIT_ROWS).filter((t) => t.does).map((t) => [t, Object.freeze({ steps: PLAIN_SIZE.steps, shown: t.amounts, slice: PLAIN_SIZE.slice })]));
+/** What Trait row `row` is worth by rank: { steps, shown (what its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
+export const traitSizeOf = (row) => (row && row.does ? ACT_SIZES.get(row) || PLAIN_SIZE : row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);

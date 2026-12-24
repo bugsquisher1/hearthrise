@@ -78,8 +78,10 @@ import { shootsItem } from '../../data/hunt-roles.js';
 import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
 import { healTaken } from './heal-cut.js';
-import { offerShield } from './shields.js';
-import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
+import { offerShield, castShield } from './shields.js';
+import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
+import { actOf, justPast } from './trait-acts.js';
+import { hauls } from './trait-rules.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -169,7 +171,7 @@ function targetFor(inst, hero, h, row, sc, cx) {
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
          row's own more (fx.range: Long Reach); whom it takes first, the row's pick (allyOrder: the lowest share of health, or most held). */
       const reach = reachOf(h, row);
-      const ok = (a) => (!!a && a.alive && isAlly(hero, a) && pct(a) < 100 && (heals(row) || !(int(a.shield) > 0))
+      const ok = (a) => (!!a && a.alive && isAlly(hero, a) && pct(a) < 100 && (heals(row) || !castShield(a))
         && (a === hero || inReach(inst, hero, reach, a))) || recastable(inst, hero, row, a, reach);
       if (cx && cx.ally) return ok(cx.ally) ? cx.ally : null;
       return allyOrder(inst, hero, row, allies(inst, hero).filter(ok))[0] || null;
@@ -179,7 +181,7 @@ function targetFor(inst, hero, h, row, sc, cx) {
     case 'party': {
       if (!shells(row)) return allies(inst, hero).some((a) => pct(a) < 100) ? hero : null;
       const r2 = row.radius * row.radius;
-      return allies(inst, hero).some((a) => pct(a) < 100 && !(int(a.shield) > 0) && (a === hero || dist2(a, hero) <= r2)) ? hero : null;
+      return allies(inst, hero).some((a) => pct(a) < 100 && !castShield(a) && (a === hero || dist2(a, hero) <= r2)) ? hero : null;
     }
     default: return null;
   }
@@ -570,8 +572,16 @@ function effect(inst, u, row, t, sc, v) {
   /* (a hero that reacts to its own cast keeps the heals it lands, [hero, the heal's amount] in order: heal-rules.js landHeal writes them,
      a reaction's heal 'again' reads them, lane/signatures-batch-5: Brewer's Apron) */
   if (tally) cast.healed = tally.healed;
+  /* one plain shield of the cast on ally `a`, and what a worn `give_back` gives back of it */
+  const shell = (a) => { const n = amount().shield; if (offerShield(sc, u, a, n)) giveBack(inst, sc, u, a, n); };
   switch (row.target) {
-    case 'taunt': challengeFrom(inst, sc, u); break;
+    /* (a worn Trait on hauled monsters marks what the Challenge took: statuses.js hauled, trait-rules.js) */
+    case 'taunt': {
+      const took = hauls(u) ? challengeable(inst, u) : [];
+      challengeFrom(inst, sc, u);
+      for (const m of took) applyStatus(inst, m, statusRow('hauled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+      break;
+    }
     case 'mark':
       /* The marked target takes bonusPct more damage from every blow until markUntil (damage.landHit). */
       t.markPm = row.bonusPct * 10; t.markUntil = sc.atMs + row.durMs;
@@ -598,6 +608,12 @@ function effect(inst, u, row, t, sc, v) {
         afflict(m);
       }
       for (const m of reached) answer(m);
+      /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast */
+      const wide = reached.length && !(row.fx && row.fx.pick === 'target') ? actOf(u, 'wide') : null;
+      if (wide && wide.n) for (const m of engaged(inst, u).filter((o) => justPast(s, o.x, o.y)).sort((a, b) => a.id - b.id)) {
+        const share = Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * situationPm(inst, u, row, m) * wide.n) / 100000);
+        if (m.alive === true) landHit(inst, sc, u, m, dmg(), el, Object.assign({}, hitTag, { mult: share, act: wide.id }), sg);
+      }
       /* A PATCH THE ROW ITSELF LEAVES (`patch`, Firepot): its tick a share of the caster's blow at the version's rune tier */
       if (row.patch) applyStatus(inst, u, statusRow(row.patch), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1, at: row.target === 'ring' ? [u.x, u.y] : [t.x, t.y] }, sc);
       /* A PATCH LEFT BEHIND (fx.ground, Cold Ground): a ground status held by the caster on the shape's middle (the hero's tile for a ring) */
@@ -619,7 +635,7 @@ function effect(inst, u, row, t, sc, v) {
       if (heals(row)) { for (const o of allyTargets(inst, u, row, t)) healOne(u, o, amount(o).heal, sc, sg, row, piped, cast); break; }
       if (fx) { for (const o of allyTargets(inst, u, row, t)) landShell(u, o, amount(o).shield, sc, row, cast); break; }
       to = t;
-      offerShield(sc, u, t, amount().shield);
+      shell(t);
       break;
     /* A PARTY row: every living hero within its radius, the caster too, in id order (with fx.limit only that many, by its pick: Deep
        Shelter's two lowest). A heal lands its whole share on each (a Tempering rung's part of a point is its only draw); a shield (Shelter)
@@ -630,7 +646,7 @@ function effect(inst, u, row, t, sc, v) {
         to = a;
         if (heals(row)) { healOne(u, a, amount().heal, sc, sg, row, piped, cast); continue; }
         if (fx) { landShell(u, a, amount().shield, sc, row, cast); continue; }
-        offerShield(sc, u, a, amount().shield);
+        shell(a);
       }
       break;
     default: break;

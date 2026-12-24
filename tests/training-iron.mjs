@@ -17,6 +17,7 @@
 //   TI-5  the items: Buy asks first (Cancel sends nothing, the yes sends one purchase at the price shown), the switch and Open send one intent each, the
 //         day's limit and a short purse turn Buy off and say why
 //   TI-6  why Start is off is said: hunting, under its Level, no gold, the dummy in use
+//   TI-12  at a job, Stop Job stands beside Start: one end sent, then Start is on (2026-12-24: the reason stood there with no way to end it)
 //   TI-11  it opens on the equipped weapon's skill: Start trains Magic for a staff, Ranged for a bow, Melee for a sword
 //   TI-7  the switch off: the live window as it was, and the new drawing, its sheet and its words never asked for
 //   TI-10  the server's Gold Reserve (1790-training-gold-reserve.sql): the yard's reserve opens at the quote's own and Start sends it, None sends 0 (a
@@ -37,6 +38,7 @@
 import { readFileSync } from 'node:fs';
 import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
+import { tradeJobsFixture } from './_client-harness.mjs';
 import { charXpForLevel, skillXpForLevel, skillLevelFromXp } from '../src/core/xp.js';
 import { trainingFee, trainingXpPerHour, TRAINING_GEAR, TRAINING_GEAR_ITEMS, TRAINING_SKILLS } from '../src/data/training.js';
 
@@ -72,6 +74,8 @@ const account = (o = {}) => (e) => {
 };
 const ITEMS = { banked: 4 * H + 20 * 60000 };
 const running = (stop, o = {}) => (now) => ({ skill: 'melee', where: 'yard', since: iso(now - 3.4 * H), fee_h: 2700, paid: 10800, boosted: true, boost_ms: ITEMS.banked, ...(stop ? { stop } : {}), ...o });
+
+const JOB = (now) => ({ id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: now, ends_at: iso(Date.parse(now) + 4 * H), attempt_ms: 1440000, due: false });
 
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openTraining = async (page) => { try { await pressBar(page, 'training'); } catch { return false; } return wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e.closest('.tr')).display === 'flex' && getComputedStyle(e).display === 'grid'; }, W + '.tr-cols', 8000); };
@@ -363,6 +367,20 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('TI-12')) {
+      const { ctx, page, s, errors, ready } = await on({ ...ITEMS, limits: true, max: null, env: (e) => { e.trade_jobs = tradeJobsFixture(e.now); e.trade_jobs.job = JOB(e.now); } });
+      if (!ready) fails.push('TI-12 CONTROL: the window did not open');
+      else {
+        s.onCall = (name) => { if (name === 'hr_trade_job_end') s.env.trade_jobs.job = null; };
+        const was = await said(page, '.tr-why'), off = !!(await page.$(W + '[data-hs-act="train-start"]:disabled'));
+        await shot(page, 'training-at-a-job-1366');
+        await page.click(W + '.tr-acts [data-hs-act="stop-jobs"]', { timeout: 4000 }).catch((e) => fails.push('TI-12 ' + e.message.split('\n')[0]));
+        const free = await wait(page, (w) => !!document.querySelector(w + '[data-hs-act="train-start"]:not([disabled])') && !document.querySelector(w + '[data-hs-act="stop-jobs"]'), W, 6000);
+        if (!off || !/Stop the job/.test(was || '') || !free || sent(s, 'hr_trade_job_end').length !== 1) fails.push('TI-12 at a job it reads ' + JSON.stringify([was, off, free, sent(s, 'hr_trade_job_end').length]));
+      }
+      if (errors.length) fails.push('TI-12 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('TI-7')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account({ ...ITEMS, limits: true }) });
       let there = false;
@@ -398,6 +416,7 @@ const MUTANTS = [
   ['TI-10 None leaves the reserve to the server', 'src/shell/windows/training-iron.js', "stop.reserve === null ? { ...stop, reserve: 0 } : stop;", "stop.reserve === null ? stop : stop;"],
   ['TI-10 the others are left out of the cost', 'src/shell/windows/training-iron/results.js', "rate(feeH + o.feeH)]] : []);", "rate(feeH)]] : []);"],
   ['TI-11 every hero opens on Melee', 'src/shell/windows/training.js', "  s.own = weaponSkill(cs);\n", ''],
+  ['TI-12 the job is ended only in Work', 'src/shell/windows/training-iron.js', "(stop ? IK.btn(stop, { act: 'stop-jobs', off: sc.pending }) : '')", "''"],
   ['TI-7 the new window is drawn for everyone', 'src/shell/windows/training.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (ctx) return '<div"],
 ];
 

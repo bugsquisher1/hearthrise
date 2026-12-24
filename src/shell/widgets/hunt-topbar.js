@@ -79,7 +79,7 @@ function ironTopbar(hud) {
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
     + hud.depthHtml()
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
-    + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
+    + '<button type="button" class="ht-fact is-risk" data-hs-act="risk" title="' + t('party.open_hunts') + '"><span class="ht-k">' + t('hud.risk') + '</span><b class="ht-mark"></b></button>'
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
     + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
@@ -118,7 +118,7 @@ function patchIron(el, cs, h, train) {
   cls(name.parentElement, 'is-long', name.textContent.length > 20);   // on a laptop it starts at the plate's left, clear of the gold (iron-hud.css, town review T169)
   const mark = el.querySelector('.ht-mark'), depth = el.querySelector('.ht-depth');
   text(mark, m.risk);
-  attr(mark, 'title', m.after ? t('hud.risk_after') : tipOf('depth'));
+  attr(mark, 'title', m.after ? t('hud.risk_after') : null);
   cls(mark, 'is-after', m.after);
   text(depth, m.depth);
   drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
@@ -322,6 +322,8 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return;
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
+  /* Risk is changed on this ground's page (2026-12-24: beside Depth, a press, it answered none) */
+  if (action === 'risk') { ctx.show('hunts'); return; }
   if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }
   /* A TOGGLE (QA phone playtest 10-24: one press showed the analyzer over the bar for good): shows it, or hides it.
      A folded analyzer (it starts so below --hud-fold-below) opens on the press: hiding its title would read as nothing happening. */

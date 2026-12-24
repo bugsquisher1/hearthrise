@@ -130,7 +130,7 @@
 :root[data-ui="iron"] .hs-widget:has(.hi-menu.is-open, .hi-supwin.is-open) { z-index: 5; }
 /* Supplies, a menu and a tooltip of the bar lie over Chat, never under it; a window that Supplies would open behind is out of sight until it closes (iron-layers.js standAlone) */
 :root[data-ui="iron"] .hs-win.is-behind { visibility: hidden; opacity: 0; pointer-events: none; }
-:root[data-ui="iron"] .hs-shell:not(:has(.hs-win:not(.is-leaving, .is-home, .is-behind, [data-hs-win="chat"]))) > .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open, .hb-tip.is-on) { z-index: 7; }
+:root[data-ui="iron"] .hs-shell:not(:has(.hs-win:not(.is-leaving, .is-home, .is-behind, [data-hs-win="chat"]))) > .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open, .hi-pop.is-open, .hb-tip.is-on) { z-index: 7; }
 :root[data-ui="iron"] .hi-bar > .hb-tip.is-iron { width: max-content; max-width: 340px; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; z-index: 40; pointer-events: none; }
 :root[data-ui="iron"] .hi-bar > .hb-tip.is-iron p { margin: 2px 0; max-width: 300px; white-space: normal; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
 
@@ -437,8 +437,8 @@
 :root[data-ui="iron"] .ht-facts > :not([hidden]) ~ :not([hidden]), :root[data-ui="iron"] .ht-tools > :not([hidden]) { box-shadow: inset 1px 0 0 var(--k-vdiv), inset 2px 0 0 var(--k-vdiv-lo); }
 :root[data-ui="iron"] .ht-fact { display: inline-flex; align-items: baseline; gap: 7px; }
 /* Depth opens the guide, and lights for an account's first advance and first retreat (widgets/depth-glow.js) */
-:root[data-ui="iron"] .ht-fact.is-depth { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-:root[data-ui="iron"] .ht-fact.is-depth:hover > b { color: var(--k-gold); }
+:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-risk) { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-risk):hover > b { color: var(--k-gold); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow] { animation: ht-depth-glow 1.6s steps(8) 8 alternate; --ht-glow: var(--k-gold); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow="retreat"] { --ht-glow: var(--k-ember-2); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow] > * { color: var(--ht-glow); }

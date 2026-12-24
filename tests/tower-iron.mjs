@@ -20,6 +20,7 @@
 //         lists is a press that moves the pick, one it does not is none
 //   TI-6  a climb under way: its floor, Watch and Leave Climb in the foot; Leave asks first, Cancel sends nothing, the yes sends one Leave
 //   TI-7  off is said: not the leader, a seat under the Level by name; under the Level alone the page is what the door asks, with no press
+//   TI-12 a job holds the door: Stop Job stands beside the reason in both tabs, sends one end, and then Enter is on (2026-12-24)
 //   TI-8  the Hearth Chest tab loads its own body; the Story opens over any tab and closes
 //   TI-11 a display between two sizes (Windows at 125%, Interface Size at 140%): the shaft is drawn as one picture on whole device px, its labels, Keepers and
 //         heroes stand on it, and it opens with the viewed hero in view (2026-12-23: the walls ran out under them)
@@ -37,7 +38,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
-import { ROOT } from './_client-harness.mjs';
+import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
 import { pressBar } from './_bar.mjs';
 
 const W = '[data-hs-win="tower"] ', HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -266,6 +267,16 @@ async function checks(overrides, shots, opts) {
       await play('TI-7', world({ short: [{ seat: 3, name: 'Tamsin', level: 9 }] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-low-seat'); if (r.go !== 'off' || !/Level 10.*Tamsin: Level 9/.test(r.why) || r.seen.length) fails.push('TI-7 a seat under the Level reads ' + JSON.stringify([r.go, r.why, r.seen])); });
       await play('TI-7', world({ me: 0, others: [], level: 8, paid: 0 }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-locked'); if (r.go || r.plates.length || !/Required Level10.*Level 8.*Floor 103,400 gp.*Floor 4015,000 gp and Bronze Key/.test(r.facts)) fails.push('TI-7 under the Level reads ' + JSON.stringify([r.go, r.facts])); });
     }
+    if (runs('TI-12')) for (const id of ['climb', 'catacomb']) await play('TI-12', (e) => { world({ others: [] })(e); e.trade_jobs = tradeJobsFixture(e.now); e.trade_jobs.job = { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false }; }, null, async (page, s, look) => {
+      s.onCall = (name) => { if (name === 'hr_trade_job_end') s.env.trade_jobs.job = null; };
+      if (id !== 'climb') await tab(page, id);
+      await page.waitForTimeout(400);
+      const was = await look();
+      await shot(page, 'tower-iron-at-a-job-' + id);
+      await page.click(W + '.bt-pane:not([hidden]) [data-hs-act="stop-jobs"]', { timeout: 4000 }).catch((e) => fails.push('TI-12 ' + id + ': ' + e.message.split('\n')[0]));
+      const free = await wait(page, (w) => { const p = document.querySelector(w + '.bt-pane:not([hidden])'), b = p.querySelector('.bt-go'); return !b.disabled && !p.querySelector('[data-hs-act="stop-jobs"]').getClientRects().length; }, W, 6000), n = sent(s, 'hr_trade_job_end').length;
+      if (was.go !== 'off' || !free || n !== 1) fails.push('TI-12 ' + id + ' at a job ' + JSON.stringify([was.go, was.why, free, n]));
+    });
     if (runs('TI-8')) await play('TI-8', world(), null, async (page) => {
       await tab(page, 'chest');
       if (!(await wait(page, (w) => { const c = document.querySelector(w + '.bt-chest'); return c && c.hasAttribute('data-built') && c.textContent.length > 40; }, W, 5000))) fails.push('TI-8 the Hearth Chest did not load');
@@ -351,6 +362,7 @@ const MUTANTS = [
   ['TI-10 its report never says a reward waits', 'src/shell/windows/report-side.js', '(worldBossOf(cs) || {}).due > 0 ?', 'false ?'],
   ['TI-10 a world boss hunt names no points', 'src/shell/windows/report-side.js', 'if (event) fight.unshift(', 'if (false) fight.unshift('],
   ['TI-10 the event\'s end reads as a Leave', 'src/session/world-boss-sections.js', 'b && b.sentHome ? EVENT_OVER : why', 'why'],
+  ['TI-12 the job is ended only in Work', PARTS, "prop(stop, 'hidden', on || !p.stopJob);", "prop(stop, 'hidden', true);"],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) {', 'if (ctx) {'],
 ];
 

@@ -7,6 +7,7 @@
 //   holdsHtml()                              the lines (built once, in the foot)
 //   yardHold(cs, hunt)                       "Fingerguns is training. Stop the training first.", or ''; with `hunt` set as its next hunt, that it starts after. Pure
 //   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending }
+//   stopJobWords(cs, peers, party)          the Stop Job press's words for another door held by a job (Training, the Tower, the Catacombs), or '' with no own job to end. Pure
 //   actStopJobs(ctx, sc, repaint, party) / actStopTraining(ctx, sc, repaint)     the presses
 //   startsWithout(cs, heroes)                the heroes a leader's party can start without: at jobs, the leader free; else none. Pure
 //   actStartWithout(ctx, sc, repaint, go)    THE OTHER WAY OUT (four-hero review 2026-12-24: two at work kept two from hunting unless each left the party by hand, ten presses):
@@ -42,6 +43,10 @@ export function startsWithout(cs, heroes) {
   return !!mine && mine.isLeader && !heroes.includes(cs) ? heroes : [];
 }
 
+const allDone = (heroes) => heroes.length > 0 && heroes.every((h) => openJobOf(h).due);
+const pressWords = (heroes) => (heroes.length ? t(allDone(heroes) ? 'work.block_collect' : 'work.block_stop', { count: heroes.length }) : '');
+export const stopJobWords = (cs, peers, party) => pressWords(jobHolders(cs, peers, party));
+
 function line(box, words, press) {
   const b = box.children[1];
   prop(box, 'hidden', !words);
@@ -52,11 +57,11 @@ function line(box, words, press) {
 
 export function patchHolds(det, ctx, v) {
   const box = det.querySelector('.hw-enter-holds'), [first, second] = box.children, cs = ctx.character;
-  const yard = v.only ? '' : v.yard, heroes = !v.only && v.job ? jobHolders(cs, ctx.peers(), v.party) : [], n = heroes.length;
+  const yard = v.only ? '' : v.yard, heroes = !v.only && v.job ? jobHolders(cs, ctx.peers(), v.party) : [];
   /* every one of them finished: the press collects (town review: "Stop job" offered on a job already done) */
-  const done = n > 0 && heroes.every((h) => openJobOf(h).due);
+  const done = allDone(heroes);
   line(first, v.only || yard, yard && !leaves(cs) ? t('training.press_stop') : '');
-  line(second, v.only ? '' : v.job, n ? t(done ? 'work.block_collect' : 'work.block_stop', { count: n }) : '');
+  line(second, v.only ? '' : v.job, pressWords(heroes));
   const rest = v.party && !done ? startsWithout(cs, heroes) : [], without = second.lastElementChild, who = (h) => nameOf(h) || t('away.your_hero');
   if (rest.length) text(second.firstElementChild, t('work.block_without_why', { count: rest.length, list: andWords(rest.map(who)) }));   // two ways on, so no "Stop their jobs first"
   cls(second, 'is-two', rest.length > 0);
@@ -74,7 +79,7 @@ function actStopTraining(ctx, sc, repaint) {
 
 export function actStopJobs(ctx, sc, repaint, party) {
   const cs = ctx.character, heroes = jobHolders(cs, ctx.peers(), party);
-  const done = heroes.length > 0 && heroes.every((h) => openJobOf(h).due);
+  const done = allDone(heroes);
   runIntent(sc, repaint, () => stopTradeJobs(ctx.account, heroes), t(done ? 'work.job_collecting' : 'work.job_stopping'), () => t(done ? 'work.job_collected' : 'work.job_stopped'), cs);
 }
 

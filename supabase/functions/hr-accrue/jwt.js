@@ -191,6 +191,7 @@ async function verifySignature(token, jwk, alg, subtle) {
  * @param opts.fetchImpl   injectable for tests; defaults to global fetch
  * @param opts.subtle      injectable; defaults to globalThis.crypto.subtle
  * @param opts.nowMs       injectable clock; defaults to Date.now()
+ * @param opts.seen        optional object: its `session` is set to the verified token's session_id (a uuid) or null, after the signature held
  * @returns the verified `sub` (a uuid)
  * @throws  Error whose message is a machine code from JWT_ERR
  */
@@ -232,6 +233,8 @@ export async function verifyJwt(token, opts) {
      claim did so on bytes that had not yet been proven; everything the caller
      receives has been. */
   assertClaims(claims, o.issuer, nowMs);
+  /* only a sign-in with its second step: the one reader is the Game Master's lock */
+  if (o.seen) o.seen.session = claims.aal === 'aal2' && UUID_RE.test(String(claims.session_id || '')) ? String(claims.session_id) : null;
   return String(claims.sub);
 }
 

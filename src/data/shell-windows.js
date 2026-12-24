@@ -232,5 +232,5 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'monster', size: 'm', label: 'Bestiary', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 420, height: 560, home: 'bl', object: 'book',
     pageOf: Object.freeze(['hunts']) }),
   /* The owner's tools (2027-03-13-gm-tools.sql). No key: nobody else's keyboard reaches an empty window; the icon is the way in. */
-  Object.freeze({ id: 'game-master', label: 'Game Master', key: null, group: 'menu', gm: true, glyph: 'uiTarget', width: 520, object: 'ledger' }),
+  Object.freeze({ id: 'game-master', size: 'l', label: 'Game Master', key: null, group: 'menu', gm: true, glyph: 'uiTarget', width: 520, object: 'ledger' }),
 ]);

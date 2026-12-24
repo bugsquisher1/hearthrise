@@ -197,12 +197,13 @@ import { stripComments } from './strip-comments.mjs';
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const FUNCTIONS = join(ROOT, 'supabase', 'functions');
 
-/* The only two roots a function may vendor from. Anything else is a mistake we
+/* The only roots a function may vendor from: src's two, and the one folder functions share (`_shared`, whose name Supabase never deploys). Anything else is a mistake we
    want to hear about at pack time, not at deploy time: `src/features/*` is not
    DOM-free and `src/legacy.js` is the monolith. */
 const VENDOR_ROOTS = [
   { repo: join('src', 'core'), packed: 'vendor/core' },
   { repo: join('src', 'data'), packed: 'vendor/data' },
+  { repo: join('supabase', 'functions', '_shared'), packed: 'vendor/shared' },
 ];
 
 const toPosix = (p) => p.split(sep).join('/');
@@ -285,21 +286,23 @@ export function variantProblems(files) {
   return out;
 }
 
-/** Apply the two — and only two — prefix substitutions, then the strip. */
+/** Apply the three — and only three — prefix substitutions, then the strip. */
 export function rewriteFunctionSource(src) {
   return stripVersionQueries(
     src
       .replaceAll('../../../src/core/', './vendor/core/')
-      .replaceAll('../../../src/data/', './vendor/data/'));
+      .replaceAll('../../../src/data/', './vendor/data/')
+      .replaceAll("'../_shared/", "'./vendor/shared/"));
 }
 
-/** The INVERSE of the two substitutions. Exists so `--check` can verify a
+/** The INVERSE of the three substitutions. Exists so `--check` can verify a
     ROUND TRIP against the bytes on disk instead of re-running the forward
     transform and comparing it to itself (review S10). */
 export function unrewriteFunctionSource(packed) {
   return packed
     .replaceAll('./vendor/core/', '../../../src/core/')
-    .replaceAll('./vendor/data/', '../../../src/data/');
+    .replaceAll('./vendor/data/', '../../../src/data/')
+    .replaceAll("'./vendor/shared/", "'../_shared/");
 }
 
 // ── The payload fingerprint ─────────────────────────────────────────────────
@@ -513,6 +516,7 @@ export async function check(fnName) {
     if (f.content.includes('../../../src/')) {
       out.push(`${f.name}: an unrewritten '../../../src/' path survived packing`);
     }
+    if (f.content.includes("'../_shared/")) out.push(`${f.name}: an unrewritten '../_shared/' path survived packing`);
   }
   return out;
 }

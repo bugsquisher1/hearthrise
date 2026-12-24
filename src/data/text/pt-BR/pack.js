@@ -34,6 +34,10 @@ import { HUD } from './hud.js';
 import { HUNTS } from './hunts.js';
 import { ITEM } from './item.js';
 import { LOG } from './log.js';
+import { GMBUGS } from './gmbugs.js';
+import { GMEVENTS } from './gmevents.js';
+import { GMTOOLS } from './gmtools.js';
+import { NOTICES } from './notices.js';
 import { MODERATION } from './moderation.js';
 import { MONSTER } from './monster.js';
 import { PARTY } from './party.js';
@@ -154,6 +158,10 @@ const SURFACES = {
   hunts: HUNTS,
   item: ITEM,
   log: LOG,
+  gmbugs: GMBUGS,
+  gmevents: GMEVENTS,
+  gmtools: GMTOOLS,
+  notices: NOTICES,
   moderation: MODERATION,
   monster: MONSTER,
   party: PARTY,

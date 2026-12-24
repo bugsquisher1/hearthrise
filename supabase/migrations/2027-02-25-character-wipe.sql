@@ -189,7 +189,9 @@ declare
     'hero_weapon_glows', 'hero_weapon_glow_pick',
     /* the town mounts an account bought and the one each hero rides (1569-mounts.sql): paid with gold the wipe also clears */
     'account_mounts', 'hero_mount_pick',
-    'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions', 'town_seen', 'town_snapshot', 'world_finds'];
+    'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions', 'town_seen', 'town_snapshot', 'world_finds',
+    /* what a Game Master gave back (2073-gm-return.sql), which reads as rows of the journal cleared here, and the rounds of Find the Game Master (2075-gm-find.sql) */
+    'hr_gm_returns', 'hr_gm_finds', 'hr_gm_finders'];
   -- hr_account_deletions is lane/c-account-delete's, if it lands first: a waiting deletion belongs to the account, which stays.
   c_keep constant text[] := array[
     'beta_invites', 'beta_signup_log', 'bug_reports', 'chat_blocks', 'friend_links', 'friend_requests', 'profiles', 'hr_access_allowlist',
@@ -214,7 +216,13 @@ declare
        character wipe keeps them (a refund is a decision of its own, never a side effect of a wipe) */
     'account_crowns', 'crowns_journal', 'account_looks',
     /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */
-    'hr_hearth_fire', 'hr_hearthrise_lit'];
+    'hr_hearth_fire', 'hr_hearthrise_lit',
+    /* the events a Game Master made (2060-gm-events.sql): no account id, and never deleted */
+    'hr_gm_events',
+    /* the Game Master's lock, its open sign-ins and its notices (2070-gm-lock.sql, 2071-gm-notices.sql): the owner's, never progress */
+    'hr_gm_lock', 'hr_gm_unlocks', 'hr_gm_notices', 'hr_gm_notice_posts',
+    /* the Claude API's call log (2180-claude-spend.sql) and the bug report summaries (2181-bug-digest.sql): the team's, as bug_reports is */
+    'hr_ai_calls', 'hr_bug_digests', 'hr_bug_groups', 'hr_bug_sorted'];
   c_market constant text[] := array['market_listings', 'market_sales', 'market_item_daily'];
   c_no_player constant text[] := array[
     /* where each account id lives (1322-account-privacy.sql): table and column names, no person */
@@ -246,6 +254,10 @@ declare
     'hr_scaled_hunt_rule', 'hr_scaled_grounds', 'hr_scaled_kill_bounds',
     /* the live events' catalogues (2027-03-22-live-events-catalogue.generated.sql): the types and the schedule */
     'hr_live_event_types', 'hr_live_events',
+    /* the Claude API's prices and caps (2180-claude-spend.sql): no account id */
+    'hr_ai_models', 'hr_ai_features', 'hr_ai_budget',
+    /* the Game Master tools' catalogues (2070-gm-lock.sql, 2072-gm-record.sql, 2074-gm-switches.sql) */
+    'hr_gm_risky_verbs', 'hr_gm_powers', 'hr_gm_switch_list',
     /* combat training's catalogues (2027-04-16-combat-training-hunt-sessions-catalogue.generated.sql): the rules and the grounds */
     'hr_training_rules', 'hr_training_grounds',
     /* the training items' catalogue (2027-04-23-training-gear-hunt-sessions-catalogue.generated.sql): skill, hours, bound, price */

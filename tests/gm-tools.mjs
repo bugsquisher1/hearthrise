@@ -67,6 +67,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, manifest, ROOT } from './schema-replay.mjs';
 import { pressMade } from './_slots.mjs';
+import { gmPass } from './_gm-lock.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
@@ -96,10 +97,13 @@ const js = (v) => JSON.stringify(v === undefined ? null : v);
 const harness = (m) => Object.assign(new Error(m), { harness: true });
 
 /* ── THE CALLS ─────────────────────────────────────────────────────────── */
+/* What a request of this account's carries: the Game Master's is unlocked with a fresh code (tests/gm-lock.mjs is the lock's own guard). */
+const claimsOf = async (db, u) => (u === GM ? gmPass(db, u) : { sub: u, role: 'authenticated' });
+
 function kit(db) {
   const one = async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; };
-  const claims = (u, path, ip) => db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.headers', $3, true), set_config('request.path', $4, true)`,
-    [u || '', u ? js({ sub: u, role: 'authenticated' }) : '', ip === null ? '' : js({ 'cf-connecting-ip': ip || IP }), path || '']);
+  const claims = async (u, path, ip) => db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.headers', $3, true), set_config('request.path', $4, true)`,
+    [u || '', u ? js(await claimsOf(db, u)) : '', ip === null ? '' : js({ 'cf-connecting-ip': ip || IP }), path || '']);
   /* As PostgREST: the subject, the path, the role. `door`: the pre-request hook runs first, as it does on production. */
   const call = async (u, sql, params, o = {}) => {
     const m = /public\.(hr_[a-z0-9_]+)\(/.exec(sql);
@@ -134,12 +138,12 @@ function kit(db) {
     catch (e) { await db.exec('rollback'); return { raised: String(e.message).split('\n')[0], sqlstate: e.code }; }
   };
   const fresh = () => db.query('delete from public.hr_rate_counters');
-  return { one, call, past, engine, row, fresh };
+  return { db, one, call, past, engine, row, fresh };
 }
 
 const gold = (k, u) => k.one('select coalesce((select gold from public.account_wallet where user_id = $1), 0)::bigint', [u]);
 const qty = (k, u, slot, item) => k.one('select coalesce((select qty from public.player_inventory where user_id = $1 and slot = $2 and item_id = $3), 0)::bigint', [u, slot, item]);
-const stopOf = (k, gm, target, slot, reason, intentId) => runGmStop({ exec: k.engine, gm, stop: { target, slot, reason }, intentId: intentId === undefined ? key() : intentId });
+const stopOf = async (k, gm, target, slot, reason, intentId) => runGmStop({ exec: k.engine, gm, session: (await claimsOf(k.db, gm)).session_id, stop: { target, slot, reason }, intentId: intentId === undefined ? key() : intentId });
 
 async function world(db) {
   await plantFuelRuns(db);
@@ -885,7 +889,7 @@ async function rolledBack(k, fn) {
 /* Inside rolledBack: one statement as a request role (PostgREST's subject, path and role), back to the owner after. */
 async function asRole(k, u, sql, params, o = {}) {
   await k.db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.path', $3, true)`,
-    [u || '', u ? js({ sub: u, role: 'authenticated' }) : '', o.path || '']);
+    [u || '', u ? js(await claimsOf(k.db, u)) : '', o.path || '']);
   await k.db.exec(`set local role ${o.role || 'authenticated'}`);
   const r = await k.one(sql, params);
   await k.db.exec('reset role');
@@ -1026,6 +1030,7 @@ const END_ARMS = {
       await plantLog(k, 'stop', 100, DAY_AT);
       await plantLog(k, 'unban', 200, DAY_AT);
       const mute = await asRole(k, GM, 'select public.hr_gm_mute($1::uuid, 60, $2, $3::uuid)', [B, 'a mute to count', key()], { path: '/rpc/hr_gm_mute' });
+      await k.one(`select set_config('hr.gm_session', $1, true)`, [(await claimsOf(k.db, GM)).session_id || '']);   // the engine's word on whose session asks
       const stop = await asRole(k, null, 'select public.hr_gm_stop_gate($1::uuid, $2::uuid, 0, $3, $4::uuid)', [GM, A, 'a stop to count', key()], { role: 'hr_engine' });
       const unban = await asRole(k, GM, 'select public.hr_gm_unban($1::uuid, $2, $3::uuid)', [B, 'an unban to count', key()], { path: '/rpc/hr_gm_unban' });
       return { mute, stop, unban, muted: await k.one('select count(*)::int from public.hr_chat_mutes where user_id = $1', [B]), pages: [await capRef('mute'), await capRef('stop')] };

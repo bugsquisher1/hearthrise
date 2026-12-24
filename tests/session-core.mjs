@@ -346,7 +346,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/honor-roll.js': { read: 1 },
   /* 1325-mod-force-rename-heroes.sql: the free name of a hero on a moderator's placeholder, one askVia on the one rule */
   'src/session/name-intents.js': { rule: 1 },
-  'src/session/gm-intents.js': { account: 1 },
+  /* 2070-gm-lock.sql: every Game Master ask goes through the lock, and the lock's own calls: an account's asks, no hero to re-read */
+  'src/session/gm-lock.js': { account: 2 },
   'src/social/blocks.js': { account: 1 },
   'src/social/chat-store.js': { account: 2 },
   'src/social/friends.js': { account: 1 },

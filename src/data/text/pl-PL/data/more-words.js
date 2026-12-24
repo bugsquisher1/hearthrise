@@ -426,6 +426,7 @@ export const MORE_WORDS = {
   'Christmas Event starts in {start}': 'Wydarzenie świąteczne zaczyna się za {start}',
   'Christmas Event: +{pct}% Level XP until {last}': 'Wydarzenie świąteczne: +{pct}% XP Poziomu, koniec: {last}',
   'Christmas Event ended': 'Koniec wydarzenia świątecznego',
+  '{name} starts in {start}': '{name}: początek za {start}',
   '+{pct}% Level XP this weekend': '+{pct}% XP Poziomu w ten weekend',
   Mossback: 'Mossback',
   'Mossback comes to the Mill Pond in {start}': 'Mossback pojawi się przy Młyńskim Stawie za {start}',
@@ -752,4 +753,5 @@ export const MORE_WORDS = {
   'An old war banner lined with Mossback\'s fur, cut short to free the sword arm': 'Stary sztandar wojenny podbity futrem Mossbacka, o krótkim kroju, który nie krępuje ramienia z mieczem',
   'An old war banner lined with Mossback\'s fur, slit at the side to clear a quiver': 'Stary sztandar wojenny podbity futrem Mossbacka, z rozcięciem z boku na kołczan',
   'An old war banner lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Stary sztandar wojenny podbity futrem Mossbacka, z obrębkiem z mchu, który pachnie deszczem',
+  'the Keen-Eyed': 'Sokole Oko',
 };

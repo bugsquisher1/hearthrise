@@ -54,6 +54,7 @@ export const REFUSED = {
 
 /** Never a source of a credit after a cut. Each reason says why a cut id there reaches no player. */
 export const EXEMPT = {
+  'hr_gm_returns.item_id': 'an item the Game Master returned (2073-gm-return.sql), a record: a return of a cut item is refused (item_retired), and an undo only takes the item back out of Storage',
   'player_ledger.item_id': 'the journal: a record of a move, never read to make one',
   'clan_ledger.item_id': 'the clan journal: a record of a move, never read to make one',
   'hr_faction_ledger.piece_id': 'the faction journal (a faction outfit piece, not an item)',

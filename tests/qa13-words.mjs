@@ -37,6 +37,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const NO_ROW = Object.freeze({
   'src/shell/widgets/bits.js': 'the icon itself',
   'src/shell/widgets/vitals-hub.js': 'the food in the bar',
+  'src/shell/windows/game-master-items.js': 'what a player sold or broke down, as the Game Master reads it: no hero of the viewer\'s',
   'src/shell/windows/farm-body.js': 'a crop and its seed (the seed\'s needs are its own line)',
   'src/shell/windows/inspect.js': 'what another player wears',
   'src/shell/windows/tally.js': 'Tamsin\'s reward',

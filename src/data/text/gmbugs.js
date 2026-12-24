@@ -1,0 +1,53 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/text/gmbugs.js — THE GAME MASTER WINDOW'S BUG REPORTS PAGE (src/shell/windows/game-master-bugs.js, 2181-bug-digest.sql): every word of it.
+//
+// Read by t('gmbugs.<key>') once its door (./late/gmbugs.js) is open; no player's page loads it. {spent} and {cap} are money, {when} and {date} times in this
+// computer's own zone, {why} one of the why_ rows. The summary's own text and the reports' are what the server answered, in the words they were written in.
+// ════════════════════════════════════════════════════════════════════════
+
+export const GMBUGS_TEXT = Object.freeze({
+  tab: 'Bug Reports',
+  title: 'Bug Report Summary',
+  daily: 'Daily Summary',
+  waiting: 'New Reports',
+  today: 'Spent Today',
+  month: 'Spent This Month',
+  on: 'On',
+  off: 'Off',
+  of: '{spent} of {cap}',
+  run: 'Summarize Now',
+  turn_on: 'Turn On',
+  turn_off: 'Turn Off',
+  refresh: 'Refresh',
+  reading: 'Loading…',
+  none: 'No summaries yet',
+  running: 'Summary in progress',
+  nothing_new: 'No new reports',
+  failed: 'No summary at {when}: {why}. New reports are kept for the next one.',
+  why_no_key: 'API key missing',
+  why_bad_key: 'API key refused',
+  why_no_credit: 'API credit used up',
+  why_off: 'Daily Summary is off',
+  why_cap_day: 'daily spending limit reached',
+  why_cap_month: 'monthly spending limit reached',
+  why_calls_day: 'daily summary limit reached',
+  why_no_reply: 'Claude did not answer',
+  why_not_started: 'the summary did not start',
+  why_unreadable: 'the answer could not be read',
+  why_failed: 'unknown error',
+  summary_of: 'Summary: {date} · Reports: {n}',
+  urgent: 'Urgent',
+  kind_bug: 'Bug',
+  kind_idea: 'Suggestion',
+  kind_question: 'Question',
+  kind_unclear: 'Unclear',
+  reports: 'Reports: {n}',
+  first: 'New',
+  again: 'Total Reports: {total} since {date}',
+  show: 'Show Reports',
+  phone: 'Phone',
+  computer: 'Computer',
+  unsorted: 'Not Sorted: {n}',
+  unsorted_note: 'Reports not assigned to a group in the summary',
+  earlier: 'All Summaries',
+});

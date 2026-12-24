@@ -1,0 +1,21 @@
+// src/data/text/pt-BR/notices.js — src/data/text/notices.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs).
+export const NOTICES = {
+  shutdown: 'Desligamento do Servidor',
+  starts_in: 'Começa em',
+  starts_at: 'Horário Local',
+  length: 'Duração Prevista',
+  back_in: 'Volta em',
+  about: 'Cerca de {time}',
+  soon: 'Em Breve',
+  canceled: 'Desligamento Cancelado',
+  online: 'Servidor no Ar',
+  notice: 'Aviso',
+  returned: 'Item Devolvido pelo Mestre do Jogo',
+  return_undone: 'Devolução de Item Cancelada',
+  item: 'Item',
+  placed: 'Colocado Em',
+  storage: 'Depósito',
+  gold_taken: 'Ouro Retirado',
+  gold_back: 'Ouro Devolvido',
+  close: 'Fechar',
+};

@@ -90,6 +90,10 @@ export const CONTROLS = Object.freeze({
   'ic-key': 'choice',
   // All Heroes (all-heroes/imbue.js, all-heroes.css): an imbuement in the list, its name and effect in words, is a row pressed whole
   'ah-im': 'row',
+  // the Game Master window (game-master-*.js, game-master.css): a player, a hero of theirs and a line of a table are rows pressed whole
+  'gm-pick': 'row', 'gp-hero': 'row', 'gt-row': 'row',
+  // a notice over the World (src/shell/notice-bar.js): its close is the bare mark in its corner
+  'nb-close': 'head',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

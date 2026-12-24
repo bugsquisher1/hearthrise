@@ -43,6 +43,7 @@
 //          new Target reaches the prediction within the live ask, not a poll later; Tyler 12-20)
 //   HUNT-4 the push is the feed: an unviewed hunter fed a frame every 10 s makes no call; a lost channel brings
 //          the re-read at once (not a whole deferral later), a flapping one asks once, a quiet one keeps its minute
+//   HUNT-5 a hero not on screen whose hunt ended while its channel was down reads it once when the channel is back
 //   ASK-1  one character sustains at most 6 engine asks a minute (the accrue budget is the ACCOUNT's 30): a
 //          frame never asks (it is the whole character) and a re-join while hunting asks nothing (the armed
 //          re-read restates it), a refusal holds the asking, in town one hello is in flight and a re-join storm
@@ -1014,6 +1015,36 @@ async function rules(M) {
     if (quiet.length) return 'with the channel back and quiet the unviewed hunter read ' + quiet.length + ' time(s) in three minutes (none): ' + quiet.map((c) => c.name + '@' + (c.at - back)).join(',');
     ver++; hub.send(topic, { t: 'state', frame: ver, env: open(ver) });
     return cs.record.version === ver || 'the frame after the quiet did not bring the record to the server\'s ' + ver + ' (at ' + cs.record.version + ')';
+  });
+  /* HUNT-5: a hero NOT on screen whose hunt ended while its channel was down (the end's frame went to nobody, and no later frame comes):
+     the join after the loss reads it once. A first join reads nothing. */
+  await t('HUNT-5', async () => {
+    let ver = 5, ended = false, st = null;
+    const calls = [];
+    const body = () => env(ver, { hunt: { session_id: 'h1', hunt_id: 'mill_cellar', ended } });
+    const srv = { rpc: async (name) => { calls.push(name); return { ok: true, status: 200, body: name === 'hr_load' ? body() : { ok: true }, closed: false }; },
+      accrue: async () => { calls.push('accrue'); return { ok: true, status: 200, body: body(), closed: false }; } };
+    let clock = 0, seq = 0;
+    const armed = new Map();
+    const settle = async () => { for (let k = 0; k < 12; k++) await new Promise((r) => setImmediate(r)); };
+    const until = async (to) => { for (; clock <= to; clock += 100) for (const [id, a] of Array.from(armed)) if (a.at <= clock && armed.delete(id)) { a.fn(); await settle(); } };
+    const cs = new C.CharacterSession({ slot: 1, uid: UID, server: srv, viewed: false, now: () => clock,
+      channel: (topic, onMsg, onStatus) => { st = { onMsg, onStatus }; return () => {}; },
+      setTimer: (fn, ms) => { armed.set(++seq, { fn, at: clock + ms }); return seq; }, clearTimer: (id) => { armed.delete(id); } });
+    const reads = () => calls.filter((c) => c !== 'hr_frame_rebase').join(',');
+    await cs.load(); cs.connect();
+    calls.length = 0;
+    st.onStatus('SUBSCRIBED'); await settle();
+    if (reads()) return 'a first join read a hunting hero: ' + reads();
+    ver = 6; st.onMsg({ t: 'state', frame: 6, env: body() });
+    st.onStatus('OFFLINE'); await until(1000);   // the loss's own read: the hunt is still open
+    ended = true; ver = 7;
+    await until(8000);
+    if (cs.read('hunt').ended) return 'the case no longer builds its situation: the end was read before the join';
+    calls.length = 0;
+    st.onStatus('SUBSCRIBED'); await settle(); await until(clock + 60000);
+    if (cs.read('hunt').ended !== true) return 'a minute after the rejoin the hero still reads as hunting';
+    return reads() === 'hr_load' || 'the join after a loss read ' + (reads() || 'nothing') + ' (want one hr_load)';
   });
   /* ASK-1 (live 10-23, Andy's four-hero party: 1,906 `rate_limited` refusals in a day). hr_rate_gate's accrue
      budget, 30 a minute, is the ACCOUNT's (hr_rate_counters is keyed on user and bucket), so ONE character
@@ -3846,7 +3877,9 @@ const MUTANTS = [
   ['[NET-DOORS] doors taken back still hold the page', 'src/session/server.js', '    door = open.length ?', '    if (open.length) door = open.length ?'],
   ['the region is not the database\'s', 'src/net/supabase-bootstrap.js', "functionRegion: 'us-west-2',", "functionRegion: 'us-east-2',"],
   ['closed game ignored', 'src/session/server.js', "return status === CLOSED_STATUS && !!body", "return false && !!body"],
-  ['a join sends no hello', 'src/session/character-session.js', "if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }", "if (st === 'SUBSCRIBED') { this._attempt = 0; return; }"],
+  ['a join sends no hello', 'src/session/character-session.js', "if (!this._huntOpen()) this.hello(); else if (lost", "if (lost"],
+  ['[HUNT-5] a join after a loss reads no hero off screen', 'src/session/character-session.js', ' else if (lost && !this._viewed) this.resync();', ''],
+  ['[HUNT-5] a first join reads a hunting hero off screen', 'src/session/character-session.js', 'else if (lost && ', 'else if ('],
   ['a leave inside the channel callback recurses', 'src/session/character-session.js', "    const leave = this._leave;\n    this._leave = null;\n    if (leave) { try { leave(); } catch (e) { /* already gone */ } }", "    if (this._leave) { try { this._leave(); } catch (e) { /* already gone */ } this._leave = null; }"],
   ['a dropped channel is never re-joined', 'src/session/character-session.js', "this._retry = this._setTimer(() => { this._retry = null; this.connect(); }, reconnectDelay(++this._attempt));", "this._retry = null;"],
   ['a version gap asks the engine', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    if (f.env && this._record && f.env.version > this._record.version + 1) this.hello();\n    return f.env !== null && this._take(f.env, FRAME_EVENT);'],
@@ -3859,7 +3892,7 @@ const MUTANTS = [
   ['an open hunt is never re-read', 'src/session/character-session.js', "    this._emit(why);\n    this._armHuntPoll(why === FRAME_EVENT);", "    this._emit(why);"],
   ['a frame does not mark the record whole', 'src/session/character-session.js', 'this._record = r.record; this._wholeAt = r.record.version;', 'this._record = r.record; if (why !== FRAME_EVENT) this._wholeAt = r.record.version;'],
   /* ASK-1 (live 10-23, the accrue storm): the per-frame hello, a join's hello while hunting, the budget, one in flight, the hold */
-  ['a join while hunting asks its own hello', 'src/session/character-session.js', "{ this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }", "{ this._attempt = 0; this.hello(); return; }"],
+  ['a join while hunting asks its own hello', 'src/session/character-session.js', "if (!this._huntOpen()) this.hello(); else if (lost", "this.hello(); if (lost"],
   ['a hello is sent over the budget', 'src/session/character-session.js', "    if (this._pace.waitMs() > 0) { if (!this._huntOpen()) this._pace.owe(() => this.hello()); return Promise.resolve(false); }\n", ''],
   ['an ask spends no budget', 'src/session/ask-pacer.js', '  sent() { this._fill(); this._tokens -= 1; }', '  sent() { this._fill(); }'],
   ['an ask over the budget is dropped, never owed', 'src/session/ask-pacer.js', '    this._owed = this._set(() => { this._owed = null; fn(); }, this.waitMs());', '    void fn;'],

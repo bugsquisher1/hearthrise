@@ -86,6 +86,7 @@ const QUIET = Object.freeze({
   'm.clanWaits(r)': 'no ask: the roster that read brought, turned into alerts (clan-intents.js clanWaits, pure); a refused read makes none',
   /* THE FIRST MINUTE (src/app/first-entry.js): sent once for a hero just made, not for a press of these verbs */
   'const r = await takeTask(account, cs, FIRST_TASK': 'the first minute\'s courtesy take of Tamsin\'s rat task: the game opens without it, and her card in town offers the task again with its own Take, which speaks',
+  askSales: 'All Heroes\' Recent Sales read (buyback.js readSales) on opening and after a sale, never a press: a refusal leaves the list unshown, and Buy Back itself speaks',
   /* Wanted demand (market-demand.js, lane/market-wanted-client): the bag's and Storage's one read per opening, never a press */
   askDemand: 'the bag\'s and Storage\'s demand read on opening (market-demand.js): a refusal leaves the tips on the shop\'s value, waits five minutes, and the next opening asks again',
 });

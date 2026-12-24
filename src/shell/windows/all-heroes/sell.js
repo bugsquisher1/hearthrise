@@ -44,27 +44,35 @@ export const marketOff = (ctx, x) => (x.locked ? t('details.why_locked') : tradi
 
 const paidOf = (r, guess) => (r && Number.isSafeInteger(r.paid) ? r.paid : guess);
 
+/* each answers { ok, gold }: what the Shop paid, or the refusal as it came */
+async function vend(cs, lines) {
+  const r = await cs.edgeIntent('vendor_sell_many', { lines });
+  return r && r.ok ? { ok: true, gold: paidOf(r, 0) } : r || FAIL;
+}
+async function vendRare(ctx, cs, piece) {
+  if (piece.stored) { const out = await storePieces(ctx.account, cs, [piece], false); if (!out.ok) return out; }
+  const r = await sellPiece(ctx.account, cs, piece);
+  return r && r.ok ? { ok: true, gold: piece.sell } : r || FAIL;
+}
+async function vendStored(ctx, cs, rows) {
+  const out = await moveStorageMany(ctx.account, cs, rows.map((x) => x.id), 'withdraw');
+  if (!out.ok) return out;
+  return vend(cs, rows.slice(0, 64).map((x) => ({ item: x.id, qty: x.qty })));
+}
+async function vendPart(cs, id, qty) {
+  const out = await cs.moveStorage(id, qty, 'withdraw');
+  return out.ok ? vend(cs, [{ item: id, qty }]) : out;
+}
+
 /** Sell `qty` of the one thing now. */
-export function sellNow(ctx, sc, x, qty, repaint) {
+export function sellOne(ctx, sc, x, qty, repaint) {
   const cs = sellerOf(ctx, x);
   if (sc.pending || sellOff(ctx, x) || !cs) return;
   let paid = 0;
   sc.view = null; sc.undo = null;
-  runIntent(sc, repaint, async () => {
-    if (x.piece) {
-      const out = x.piece.stored ? await storePieces(ctx.account, cs, [x.piece], false) : { ok: true };
-      if (!out.ok) return out;
-      paid = x.piece.sell;
-      const s = await sellPiece(ctx.account, cs, x.piece);
-      readSales(ctx, sc, repaint);
-      return s;
-    }
-    if (x.kind === 's') { const out = await cs.moveStorage(x.id, qty, 'withdraw'); if (!out.ok) return out; }
-    const r = await cs.edgeIntent('vendor_sell_many', { lines: [{ item: x.id, qty }] });
-    paid = paidOf(r, 0);
-    readSales(ctx, sc, repaint);
-    return r;
-  }, t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), cs);
+  const go = () => (x.piece ? vendRare(ctx, cs, x.piece) : x.kind === 's' ? vendPart(cs, x.id, qty) : vend(cs, [{ item: x.id, qty }]));
+  runIntent(sc, repaint, async () => { const r = await go(); if (r.ok) paid = r.gold; readSales(ctx, sc, repaint); return r; },
+    t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), cs);
 }
 
 /** The Market's Sell tab on it: the hero that holds it is the one shown. */
@@ -90,31 +98,13 @@ export function sellAll(ctx, sc, xs, repaint) {
   if (sc.pending || !plan.n) return;
   let paid = 0;
   sc.view = null; sc.undo = null;
+  const from = plan.stored.length ? sellerOf(ctx, plan.stored[0]) : null;
+  const go = plan.plans.map((p) => () => vend(p.cs, p.lines))
+    .concat(plan.stored.length ? [() => (from ? vendStored(ctx, from, plan.stored) : Promise.resolve(FAIL))] : [], plan.rares.map((x) => () => vendRare(ctx, sellerOf(ctx, x), x.piece)));
   runIntent(sc, repaint, async () => {
-    let r = /** @type {any} */ (FAIL);
-    for (const p of plan.plans) {
-      r = await p.cs.edgeIntent('vendor_sell_many', { lines: p.lines });
-      if (!r || !r.ok) return r || FAIL;
-      paid += paidOf(r, 0);
-    }
-    if (plan.stored.length) {
-      const cs = sellerOf(ctx, plan.stored[0]);
-      if (!cs) return FAIL;
-      r = await moveStorageMany(ctx.account, cs, plan.stored.map((x) => x.id), 'withdraw');
-      if (!r.ok) return r;
-      r = await cs.edgeIntent('vendor_sell_many', { lines: plan.stored.slice(0, 64).map((x) => ({ item: x.id, qty: x.qty })) });
-      if (!r || !r.ok) return r || FAIL;
-      paid += paidOf(r, 0);
-    }
-    for (const x of plan.rares) {
-      const cs = sellerOf(ctx, x);
-      if (x.piece.stored) { r = await storePieces(ctx.account, cs, [x.piece], false); if (!r.ok) return r; }
-      r = await sellPiece(ctx.account, cs, x.piece);
-      if (!r.ok) return r;
-      paid += x.piece.sell;
-    }
+    for (const f of go) { const r = await f(); if (!r.ok) { readSales(ctx, sc, repaint); return r; } paid += r.gold; }
     sc.sel.clear();
     readSales(ctx, sc, repaint);
-    return r;
+    return { ok: true };
   }, t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), ctx.character);
 }

@@ -36,7 +36,7 @@ export function idList(items) {
 }
 
 /** ONE ask of `verb`: the server's ok body, or its refusal with the verb named. */
-export function ask(account, cs, verb, send, after, onOk) {
+export function askStorage(account, cs, verb, send, after, onOk) {
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
   return askVia(cs, verb, async () => {
     const ans = await send();
@@ -60,7 +60,7 @@ export function ask(account, cs, verb, send, after, onOk) {
 export function moveStorageMany(account, cs, items, dir, chest) {
   const verb = 'bank_move_many', into = dir === 'deposit' && chest ? { chest } : null;
   if (!idList(items) || (into && !CHEST.test(String(chest))) || (dir !== 'deposit' && dir !== 'withdraw')) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
-  return ask(account, cs, verb,
+  return askStorage(account, cs, verb,
     () => account.server.rpc('hr_bank_move_many', { p_slot: cs.slot, p_items: items.map((item) => Object.assign({ item, dir }, into)), p_idem: newIdem() }),
     () => cs.resync(),
     (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
@@ -74,7 +74,7 @@ export function moveStorageMany(account, cs, items, dir, chest) {
 export function lockItems(account, cs, items, locked) {
   const verb = 'item_lock_many';
   if (!idList(items)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
-  return ask(account, cs, verb,
+  return askStorage(account, cs, verb,
     () => account.server.rpc('hr_item_lock_many', { p_slot: cs.slot, p_items: items, p_locked: locked === true, p_idem: newIdem() }),
     null,
     (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
@@ -89,7 +89,7 @@ export function giveItem(account, cs, item, qty, to) {
   const verb = 'item_give';
   if (typeof item !== 'string' || !ITEM.test(item) || !Number.isSafeInteger(qty) || qty < 1 || qty > 1000000
     || !to || to === cs || !Number.isInteger(to.slot) || (cs && to.slot === cs.slot)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
-  return ask(account, cs, verb,
+  return askStorage(account, cs, verb,
     () => account.server.rpc('hr_item_give', { p_slot: cs.slot, p_to_slot: to.slot, p_item: item, p_qty: qty, p_idem: newIdem() }),
     () => cs.resync(),
     async (body) => {

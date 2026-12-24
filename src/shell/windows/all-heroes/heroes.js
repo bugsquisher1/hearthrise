@@ -38,7 +38,7 @@ const doing = (sum) => (sum.doing.kind === 'idle' ? t('allheroes.town') : sum.do
 
 /* the plan is read only when the hero's sections changed: it weighs every stack of the bag */
 const PLANS = new WeakMap();
-export function planOf(cs) {
+export function upgradesFor(cs) {
   const eq = equipmentOf(cs), had = PLANS.get(cs), at = cs.record;
   if (had && had.at === at && had.eq === eq) return had.plan;
   const plan = eq ? upgradeOf(cs) : null;
@@ -52,7 +52,7 @@ const wornHtml = (ctx, sc, cs) => {
 };
 /* Equip Upgrades stands at the end of the worn set, in the places left over there */
 function upHtml(sc, cs) {
-  const plan = planOf(cs), n = plan ? plan.picks.length : 0, lock = gearLockWhy(cs, 'upgrades');
+  const plan = upgradesFor(cs), n = plan ? plan.picks.length : 0, lock = gearLockWhy(cs, 'upgrades');
   return !n ? '' : IK.btn(t(sc.narrow ? 'allheroes.equip_all_short' : 'allheroes.equip_all_n', { n: whole(n) }), { act: 'ah-upgrades', cls: 'ah-up', off: !!(sc.pending || lock), attrs: { 'data-slot': cs.slot, 'data-off-why': lock || null } });
 }
 /* the Imbuements tab shows, in place of the worn set, what each slot that takes one holds: its item, the imbuement in words and the hunting left */

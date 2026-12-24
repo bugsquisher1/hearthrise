@@ -278,7 +278,7 @@
 :root[data-ui="iron"] .iv-foot > .ik-search { flex: 0 1 calc(76 * var(--m-tp)); width: auto; min-width: calc(46 * var(--m-tp)); margin-left: auto; }
 :root[data-ui="iron"] .iv-foot > .hh-tool { flex: none; }
 /* All Heroes takes a whole computer screen: no press for it where it could not stand */
-@media (hover: none), (max-width: 1239px) { :root[data-ui="iron"] .iv-foot > .iv-heroes { display: none; } }
+:root[data-ui="iron"] .iv:not(.has-heroes) .iv-foot > .iv-heroes { display: none; }
 /* two or more picked: their line stands in the foot, over the foot's own presses, so no row of the bag is given up to it (owner 2026-12-23) */
 :root[data-ui="iron"] .iv-foot > .hw-bulk { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; flex-wrap: nowrap; gap: calc(3 * var(--m-ap)); background: none; box-shadow: none; }
 :root[data-ui="iron"] .iv-foot.is-picking > :not(.hw-bulk) { visibility: hidden; }
@@ -324,7 +324,7 @@
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .ik-search { flex: 1 1 calc(100 * var(--m-ap)); margin-left: 0; }
 :root[data-ui="iron"]:not(:lang(en)) .iv.is-folded .iv-foot > .ik-search { flex-basis: calc(70 * var(--m-ap)); }
 /* the search gives its room to All Heroes, so the foot stays two rows */
-@media (hover: hover) and (min-width: 1240px) { :root[data-ui="iron"] .iv.is-folded .iv-foot > .ik-search.ik-search { flex-basis: calc(46 * var(--m-tp)); min-width: calc(30 * var(--m-tp)); } }
+:root[data-ui="iron"] .iv.is-folded.has-heroes .iv-foot > .ik-search.ik-search { flex-basis: calc(46 * var(--m-tp)); min-width: calc(30 * var(--m-tp)); }
 :root[data-ui="iron"] .iv.is-folded .iv-store { flex-wrap: wrap; }
 :root[data-ui="iron"] .iv.is-folded .iv-store > button { flex: 1 1 auto; padding-inline: calc(3 * var(--m-ap)); }
 @media (max-height: 899px) { :root[data-ui="iron"] .iv.is-folded { margin-block: calc(-5 * var(--m-ap)) calc(-2 * var(--m-ap)); } }

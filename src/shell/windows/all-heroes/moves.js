@@ -70,61 +70,66 @@ export function holdWhy(ctx, x, place) {
 
 /* ── the steps: each answers { r, back } ── */
 const send = async (fn, back) => { const r = await fn(); return { r, back: r && r.ok ? back : null }; };
-const bank = (ctx, cs, id, qty, dir, chest) => send(() => cs.moveStorage(id, qty, dir, chest || undefined), () => cs.moveStorage(id, qty, dir === 'deposit' ? 'withdraw' : 'deposit'));
-const give = (ctx, from, to, id, qty) => send(() => giveItem(ctx.account, from, id, qty, to), () => giveItem(ctx.account, to, id, qty, from));
+const bankStep = (ctx, cs, id, qty, dir, chest) => send(() => cs.moveStorage(id, qty, dir, chest || undefined), () => cs.moveStorage(id, qty, dir === 'deposit' ? 'withdraw' : 'deposit'));
+const giveStep = (ctx, from, to, id, qty) => send(() => giveItem(ctx.account, from, id, qty, to), () => giveItem(ctx.account, to, id, qty, from));
 
 /* what hero `cs` wore in `slots`, put back: plain pieces in one equip, a Rare by its own verb */
-async function restore(ctx, cs, slots, was, rares) {
+async function wearBack(ctx, cs, slots, was, rares) {
   const ops = {};
   for (const k of slots) if (!rares[k]) ops[k] = was[k] || null;
-  let r = Object.keys(ops).length ? await cs.edgeIntent('equip', { equip: ops }) : { ok: true };
-  for (const k of slots) if (r && r.ok && rares[k]) r = await wearPiece(ctx.account, cs, rares[k], k);
-  return r;
+  if (Object.keys(ops).length) { const r = await cs.edgeIntent('equip', { equip: ops }); if (!r || !r.ok) return r; }
+  for (const k of slots) if (rares[k]) { const r = await wearPiece(ctx.account, cs, rares[k], k); if (!r || !r.ok) return r; }
+  return { ok: true };
+}
+/* several stacks moved one by one, each by its own count; the first refusal ends it */
+async function moveEach(cs, rows, dir) {
+  for (const l of rows) { const r = await cs.moveStorage(l.item, l.qty, dir); if (!r || !r.ok) return r; }
+  return { ok: true };
 }
 function wornNow(cs, slots) {
   const eq = Object.assign({}, equipmentOf(cs) || {}), rares = wornPiecesOf(cs);
   return { eq, rares: Object.fromEntries(slots.filter((k) => rares[k]).map((k) => [k, rares[k]])) };
 }
-function takeOff(ctx, cs, slot) {
+function offStep(ctx, cs, slot) {
   const { eq, rares } = wornNow(cs, [slot]);
-  return send(() => cs.edgeIntent('equip', { equip: { [slot]: null } }), () => restore(ctx, cs, [slot], eq, rares));
+  return send(() => cs.edgeIntent('equip', { equip: { [slot]: null } }), () => wearBack(ctx, cs, [slot], eq, rares));
 }
 /* put on `x`, a stack of the hero's own bag or a Rare: in a hunt by the hunt's rules, with no way back */
-function wear(ctx, cs, x, slot) {
+function wearStep(ctx, cs, x, slot) {
   if (x.piece) {
     if (huntGear(cs)) return send(() => putOn(ctx.account, cs, x.piece, slot), null);
     const ops = Object.keys(equipOps(slot, x.id, equipmentOf(cs))), { eq, rares } = wornNow(cs, ops);
-    return send(() => putOn(ctx.account, cs, x.piece, slot), () => restore(ctx, cs, ops, eq, rares));
+    return send(() => putOn(ctx.account, cs, x.piece, slot), () => wearBack(ctx, cs, ops, eq, rares));
   }
   if (huntGear(cs)) return send(() => huntEquip(ctx.account, cs, huntOps(slot, x.id, huntBase(cs))), null);
   const ops = equipOps(slot, x.id, equipmentOf(cs)), { eq, rares } = wornNow(cs, Object.keys(ops));
-  return send(() => cs.edgeIntent('equip', { equip: ops }), () => restore(ctx, cs, Object.keys(ops), eq, rares));
+  return send(() => cs.edgeIntent('equip', { equip: ops }), () => wearBack(ctx, cs, Object.keys(ops), eq, rares));
 }
-const store = (ctx, p, on) => send(() => storePieces(ctx.account, ctx.character, [p], on), () => storePieces(ctx.account, ctx.character, [p], !on));
+const storeStep = (ctx, p, on) => send(() => storePieces(ctx.account, ctx.character, [p], on), () => storePieces(ctx.account, ctx.character, [p], !on));
 
 /* The steps one thing takes to its place, each a function so the next reads what the last one left */
-function stepsOf(ctx, x, place, qty) {
+function moveSteps(ctx, x, place, qty) {
   const to = place.cs, chest = place.store || null, freed = () => pieceById(ctx.character, x.piece.id) || x.piece;
   if (place.wear !== undefined || (to && x.piece && !(x.kind === 'w' && x.cs === to))) {
-    const slot = place.wear || slotOn(to, x), on = () => wear(ctx, to, x.piece ? Object.assign({}, x, { piece: freed() }) : x, slot);
-    if (x.kind === 'w') return x.piece ? [() => takeOff(ctx, x.cs, x.slot), on] : [() => takeOff(ctx, x.cs, x.slot), () => give(ctx, x.cs, to, x.id, 1), on];
+    const slot = place.wear || slotOn(to, x), on = () => wearStep(ctx, to, x.piece ? Object.assign({}, x, { piece: freed() }) : x, slot);
+    if (x.kind === 'w') return x.piece ? [() => offStep(ctx, x.cs, x.slot), on] : [() => offStep(ctx, x.cs, x.slot), () => giveStep(ctx, x.cs, to, x.id, 1), on];
     if (x.piece || x.cs === to) return [on];
-    return [x.kind === 's' ? () => bank(ctx, to, x.id, 1, 'withdraw') : () => give(ctx, x.cs, to, x.id, 1), on];
+    return [x.kind === 's' ? () => bankStep(ctx, to, x.id, 1, 'withdraw') : () => giveStep(ctx, x.cs, to, x.id, 1), on];
   }
   if (x.kind === 'w') {
-    const off = () => takeOff(ctx, x.cs, x.slot);
-    if (to) return to === x.cs ? [off] : [off, () => give(ctx, x.cs, to, x.id, 1)];
+    const off = () => offStep(ctx, x.cs, x.slot);
+    if (to) return to === x.cs ? [off] : [off, () => giveStep(ctx, x.cs, to, x.id, 1)];
     if (place.rares) return [off];
-    return [off, x.piece ? () => store(ctx, freed(), true) : () => bank(ctx, x.cs, x.id, 1, 'deposit', chest)];
+    return [off, x.piece ? () => storeStep(ctx, freed(), true) : () => bankStep(ctx, x.cs, x.id, 1, 'deposit', chest)];
   }
   if (x.kind === 'p') {
-    if (place.rares) return [() => store(ctx, x.piece, false)];
-    const has = !x.piece.stored ? [() => store(ctx, x.piece, true)] : [];
+    if (place.rares) return [() => storeStep(ctx, x.piece, false)];
+    const has = !x.piece.stored ? [() => storeStep(ctx, x.piece, true)] : [];
     return chest ? has.concat(() => send(() => putInChest(ctx.account, ctx.character, chest, { pieces: [x.piece.id] }), null)) : has;
   }
-  if (x.kind === 's') return to ? [() => bank(ctx, to, x.id, qty, 'withdraw')]
+  if (x.kind === 's') return to ? [() => bankStep(ctx, to, x.id, qty, 'withdraw')]
     : [() => { const was = chestStoreOf(ctx.character).chestOf(x.id); return send(() => putInChest(ctx.account, ctx.character, chest, { items: [x.id] }), () => putInChest(ctx.account, ctx.character, was, { items: [x.id] })); }];
-  return to ? [() => give(ctx, x.cs, to, x.id, qty)] : [() => bank(ctx, x.cs, x.id, qty, 'deposit', chest)];
+  return to ? [() => giveStep(ctx, x.cs, to, x.id, qty)] : [() => bankStep(ctx, x.cs, x.id, qty, 'deposit', chest)];
 }
 
 /* Several stacks one way are one ask a hero (all of them or none); Rares, worn pieces and a stack that splits go one by one. */
@@ -135,17 +140,16 @@ function bulkSteps(ctx, xs, place) {
   }
   for (const [from, list] of bags) {
     const lines = list.map((x) => ({ item: x.id, qty: x.qty })), ids = list.map((x) => x.id), to = place.cs;
-    if (list.length === 1) steps.push(...stepsOf(ctx, list[0], place, list[0].qty));
+    if (list.length === 1) rest.push(list[0]);
     else if (to) steps.push(() => send(() => giveMany(ctx.account, from, lines, to), () => giveMany(ctx.account, to, lines, from)));
     /* Storage may have held some of these kinds before, so each count goes back by itself */
-    else steps.push(() => send(() => moveStorageMany(ctx.account, from, ids, 'deposit', place.store || undefined), async () => { let r = { ok: true }; for (const l of lines) if (r && r.ok) r = await from.moveStorage(l.item, l.qty, 'withdraw'); return r; }));
+    else steps.push(() => send(() => moveStorageMany(ctx.account, from, ids, 'deposit', place.store || undefined), () => moveEach(from, lines, 'withdraw')));
   }
   const stored = rest.filter((x) => x.kind === 's' && place.cs), ids = stored.map((x) => x.id);
-  if (stored.length > 1) steps.push(() => send(() => moveStorageMany(ctx.account, place.cs, ids, 'withdraw'), async () => { let r = { ok: true }; for (const x of stored) if (r && r.ok) r = await place.cs.moveStorage(x.id, x.qty, 'deposit'); return r; }));
+  if (stored.length > 1) steps.push(() => send(() => moveStorageMany(ctx.account, place.cs, ids, 'withdraw'), () => moveEach(place.cs, stored.map((x) => ({ item: x.id, qty: x.qty })), 'deposit')));
   const free = rest.filter((x) => x.kind === 'p' && !x.piece.stored && place.store === null), done = new Set((stored.length > 1 ? stored : []).concat(free));
   if (free.length) steps.push(() => send(() => storePieces(ctx.account, ctx.character, free.map((x) => x.piece), true), () => storePieces(ctx.account, ctx.character, free.map((x) => x.piece), false)));
-  for (const x of rest) if (!done.has(x)) steps.push(...stepsOf(ctx, x, place, x.qty));
-  return steps;
+  return steps.concat(rest.filter((x) => !done.has(x)).flatMap((x) => moveSteps(ctx, x, place, x.qty)));
 }
 
 const placeName = (place) => (place.cs ? heroName(place.cs) : place.rares ? t('allheroes.rares') : t('allheroes.storage'));
@@ -173,7 +177,7 @@ export async function move(ctx, sc, xs, place, repaint, qty = null) {
     : on ? t('details.said_equipped', { item: nameIt(x), hero: heroName(place.cs) })
       : x.kind === 'w' && (place.rares || place.cs === x.cs) ? t('allheroes.taken_off', { item: nameIt(x) }) : t('allheroes.moved', { item: times(x, n), place: placeName(place) });
   sc.undo = null;
-  const steps = go.length > 1 ? bulkSteps(ctx, go, place) : stepsOf(ctx, x, place, n);
+  const steps = go.length > 1 ? bulkSteps(ctx, go, place) : moveSteps(ctx, x, place, n);
   const r = await runIntent(sc, repaint, () => run(steps, backs), t('allheroes.moving'), () => done, place.cs || x.cs || ctx.character);
   /* a move that stopped half way can be taken back as far as it went */
   if (backs.length) { sc.undo = backs; repaint(); }

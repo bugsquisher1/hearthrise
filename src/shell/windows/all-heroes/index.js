@@ -25,7 +25,7 @@ import { showTip, hideTip } from '../item-tip.js';
 import { pressRareSquare } from '../../rare-square.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
 import { SORTS, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
-import { heroHtml, patchHero, planOf } from './heroes.js';
+import { heroHtml, patchHero, upgradesFor } from './heroes.js';
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
@@ -33,7 +33,7 @@ import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
 import { askAll, carryNow } from './carry.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
-import { listIt, sellAll, sellNow } from './sell.js';
+import { listIt, sellAll, sellOne } from './sell.js';
 import { buyNow, readSales } from './buyback.js';
 
 const TABS = Object.freeze([...IRON_CATS, ['imbue', null]]);
@@ -146,7 +146,7 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-unequip': return move(ctx, sc, [x], x.piece ? { rares: true } : { cs: x.cs }, repaint);
     case 'ah-lock': return lockPress(ctx, sc, xs, repaint);
     case 'ah-rule': return cs && runIntent(sc, repaint, () => cs.setLootRule(x.id, el.getAttribute('data-rule')), t('allheroes.moving'), () => t('allheroes.rule_saved'), cs);
-    case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellNow(ctx, sc, x, n, repaint);
+    case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellOne(ctx, sc, x, n, repaint);
     case 'ah-market': return listIt(ctx, x);
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
     case 'ah-carry-go': return carryNow(ctx, sc, x, el.getAttribute('data-key'), repaint);
@@ -206,7 +206,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-im-owned': sc.imOwned = !sc.imOwned; repaint(); return true;
     case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
     case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }
-    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && planOf(cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
+    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
     default: pressAside(ctx, sc, action, el, repaint); return true;
   }
 };

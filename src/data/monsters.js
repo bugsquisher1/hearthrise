@@ -962,7 +962,7 @@ export const MONSTERS = {
     spells: ['smoke_pot'],
     drops: [{ id: 'wolf_pelt', everyHours: 0.4946, ch: 0.209, band: 'common' }, { id: 'bones', everyHours: 0.2966, ch: 0.348, band: 'common' }, { id: 'torn_company_badge', everyHours: 1.485, ch: 0.0695, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 4.294, ch: 0.024, band: 'scarce' }, { id: 'leather_body', everyHours: 4.294, ch: 0.024, band: 'scarce' }, { id: 'apprentice_body', everyHours: 4.294, ch: 0.024, band: 'scarce' },
-      { id: 'road_carnelian', everyHours: 49.46, ch: 0.00209, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 7, ch: 0.0147, band: 'rare' }] },
+      { id: 'iron_javelin', everyHours: 2.1, ch: 0.0492, band: 'scarce' }, { id: 'road_carnelian', everyHours: 49.46, ch: 0.00209, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 7, ch: 0.0147, band: 'rare' }] },
 };
 
 /* GROUND PACKS (src/data/grounds): each pack's new monsters join the table, a copy each (the seal below writes onto its rows).

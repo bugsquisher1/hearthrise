@@ -125,7 +125,7 @@ export const ROLE_RULES = Object.freeze({
   /* (the bow's four, then the crossbow's three: its own list since 2026-12-23) */
   ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley'),
     slot('siege_bolt'), slot('skewer'), slot('firepot')]),
-  skirmisher: Object.freeze([slot('pinning_throw'), slot('impale'), slot('spear_volley'), slot('hunters_resolve')]),
+  skirmisher: Object.freeze([slot('pinning_throw'), slot('impale'), slot('spear_volley'), slot('hunters_resolve'), slot('shield_brace'), slot('finishing_throw')]),
   mage: Object.freeze([slot('fireball'), slot('frost_lance'), slot('arcane_barrier'), slot('hoarfrost')]),
   /* (Undertow, the strike it cast only alone, is CUT: Green Sickness carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
   healer: Object.freeze([slot('greater_mend'), slot('circle_of_renewal'), slot('green_sickness', SICKNESS_WHEN), slot('spring_tide'), slot('clear_spring')]),

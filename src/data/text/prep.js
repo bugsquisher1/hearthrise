@@ -55,6 +55,7 @@ export const PREP_TEXT = Object.freeze({
   fights_tank: 'Requires a sword and a shield',
   fights_melee_dps: 'Requires a sword, hatchets, a hammer or a club (no shield)',
   fights_ranger: 'Requires a bow or a crossbow',
+  fights_skirmisher: 'Requires a javelin',
   fights_mage: 'Requires a wand',
   fights_healer: 'Requires a staff',
 
@@ -102,6 +103,7 @@ export const PREP_TEXT = Object.freeze({
   basic_weapon_bare: 'Bare hands',
   basic_weapon_ranged: 'Bow',
   basic_weapon_crossbow: 'Crossbow',
+  basic_weapon_javelin: 'Javelin and shield',
   basic_weapon_destruction: 'Wand',
   basic_weapon_restoration: 'Staff',
   basic_none: 'Weapon type unknown',

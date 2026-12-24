@@ -221,7 +221,7 @@ export async function rules(base) {
 
   /* PD-7 THE PRESS IS FOUND (Tyler 2026-11-17: "i thought we were adding some defaults to this page?"; it was a small word beside Sort) */
   await t('PD-7', () => {
-    const WORDS = { shield: 'Sword and shield', sword: 'Sword', dual_axe: 'Axes', club: 'Club or hammer', ranged: 'Bow', crossbow: 'Crossbow', destruction: 'Wand', restoration: 'Staff' };
+    const WORDS = { shield: 'Sword and shield', sword: 'Sword', dual_axe: 'Axes', club: 'Club or hammer', ranged: 'Bow', crossbow: 'Crossbow', javelin: 'Javelin and shield', destruction: 'Wand', restoration: 'Staff' };
     const filled = { slots: [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }].concat(Array(19).fill(null)) };
     const empty = { slots: Array(20).fill(null) };
     for (const d of DISCIPLINE_IDS) {

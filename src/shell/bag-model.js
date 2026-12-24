@@ -559,7 +559,7 @@ export function handsDropped(slot, ops, equipment) {
   return other && ops && ops[slot] && ops[other] === null && eq[other] ? eq[other] : null;
 }
 
-const STYLE_NAME = Object.freeze({ tank: t('shell.a_shield_tank'), melee_dps: t('shell.a_melee_hero'), ranger: t('shell.a_ranger'), mage: t('shell.a_mage'), healer: t('shell.a_healer') });
+const STYLE_NAME = Object.freeze({ tank: t('shell.a_shield_tank'), melee_dps: t('shell.a_melee_hero'), skirmisher: t('shell.an_off_tank'), ranger: t('shell.a_ranger'), mage: t('shell.a_mage'), healer: t('shell.a_healer') });
 /**
  * What a press of Equip changed about how the hero fights, in words, or null when the style is the same: the bar's
  * moves follow the weapon with no other sign on screen (first-hour play 2026-10-31). `eq`: the worn set; `ops`: the delta.

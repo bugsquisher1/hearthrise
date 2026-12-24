@@ -138,6 +138,7 @@ export const COACH = {
   sewer_role_tank: 'Tanque ({name})',
   sewer_role_melee_dps: 'DPS Corpo a Corpo ({name})',
   sewer_role_ranger: 'DPS à Distância ({name})',
+  sewer_role_skirmisher: 'Segundo Tanque ({name})',
   sewer_role_mage: 'DPS Mágico ({name})',
   sewer_role_healer: 'Curandeiro ({name})',
   sewer_challenge_title: 'Desafio',

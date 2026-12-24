@@ -26,7 +26,7 @@ export const YARD = {
   tip_home: 'Bez opłaty godzinowej. Trenuje jednego bohatera naraz.',
   tip_home_locked: 'Odblokowywany w Domu, po jednej umiejętności. Wymaga: {home}.',
   tip_melee: 'Dotyczy walki mieczami, maczugami i toporkami.',
-  tip_ranged: 'Dotyczy walki łukami i kuszami.',
+  tip_ranged: 'Dotyczy walki łukami, kuszami i oszczepami.',
   tip_magic: 'Dotyczy walki różdżkami, księgami zaklęć i kosturami.',
   tip_defense: 'Potwory częściej chybiają. Rozwija się w tempie równym {pct}% tempa innych umiejętności.',
   gold_out: 'Koniec złota',

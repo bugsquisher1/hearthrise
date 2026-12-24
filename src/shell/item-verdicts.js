@@ -47,6 +47,7 @@ const CASTER = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 
 export const ROLE_KEYS = Object.freeze({
   tank: Object.freeze(['defB', 'hp', 'steadyPm', 'mightPm', 'defensePlus', 'strB', 'atkB', 'meleePlus', 'critB']),
   melee_dps: Object.freeze(['atkB', 'strB', 'meleePlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
+  skirmisher: Object.freeze(['rangeAtkB', 'rangeStrB', 'defB', 'hp', 'rangedPlus', 'mightPm', 'critB', 'steadyPm']),
   ranger: Object.freeze(['rangeAtkB', 'rangeStrB', 'rangedPlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']),
   mage: CASTER,
   healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'steadyPm', 'mana', 'hp']),
@@ -114,7 +115,7 @@ function helps(tr, hero, others) {
   if (!u || others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank)) return false;
   if (u.raises === 'defense') return true;
   if (u.raises === 'heal') return r === 'healer';
-  return u.move === 'spell' ? r === 'mage' : u.move === 'ranged' ? r === 'ranger' : r !== 'healer';
+  return u.move === 'spell' ? r === 'mage' : u.move === 'ranged' ? r === 'ranger' || r === 'skirmisher' : r !== 'healer';
 }
 const seatOf = (tr) => (tr.signature ? ((SIGNATURES[tr.signature] || {}).best || {}).seat || null : traitSeat(tr.id));
 /* CAN THE WORN SET PLAY THIS SIGNATURE (gear check 2026-12-23 G4: by seat alone, Riverstone Earrings helped a Tank with no Water heal and Pikeman's Gauntlets a

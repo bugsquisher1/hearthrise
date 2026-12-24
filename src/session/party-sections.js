@@ -272,7 +272,7 @@ export function bringable(o, cs) {
 /* THE JOIN ORDER for a friend's four: the jobs a four misses most when its host keeps its front seats (the leader and the next, the
    company's shield since the recruits), the healer first; a hero of the invited one's own job last. Display data, never a gate: the
    server seats the share and passes over a hero that cannot come. */
-const BRING_JOBS = Object.freeze(['healer', 'tank', 'ranger', 'mage', 'melee_dps']);
+const BRING_JOBS = Object.freeze(['healer', 'tank', 'ranger', 'mage', 'melee_dps', 'skirmisher']);
 
 /** The account's other heroes in the order a friend's party is best joined with them: by BRING_JOBS, the invited hero's own job last, then
     by slot. `others` are CharacterSessions (roleIdOf reads each one's server role). Pure. */

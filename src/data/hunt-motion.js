@@ -35,6 +35,7 @@ export const STANCE = Object.freeze({
 export const SKILL_MOTION = Object.freeze({
   /* the hold is all in the wind-up: after the blow frame each plays as its basic swing, so a walk after it starts on time */
   tank: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
+  skirmisher: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
   melee_dps: Object.freeze([0, 1, 1, 2, 2, 2, 2, 3, 4, 5]),
   ranger: Object.freeze([0, 1, 2, 2, 2, 2, 3, 4, 5]),
   mage: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),

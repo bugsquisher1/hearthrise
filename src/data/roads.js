@@ -67,7 +67,10 @@ export const EFFECTS = Object.freeze({
   type: eff('self', 1), basic: eff('self', 1), bleed: eff('self', 1),
   high: eff('self', 1, { when: 'healthy' }), mid: eff('self', 1, { when: 'wounded' }), shielded: eff('self', 1, { when: 'shielded' }),
   exec: eff('self', 1, { when: 'low' }), fresh: eff('self', 1, { when: 'fresh' }), armored: eff('self', 1, { when: 'armored' }),
-  bleeding: eff('self', 1, { when: 'bleeding' }), crowd: eff('self', 1, { when: 'crowd' }),
+  bleeding: eff('self', 1, { when: 'bleeding' }), slowed: eff('self', 1, { when: 'slowed' }), finisher: eff('self', 1, { when: 'finisher' }), crowd: eff('self', 1, { when: 'crowd' }),
+  /* on the abilities of a type: how long a Control ability's effect lasts, how much a Protection ability's guard takes off, and the share of that
+     guard the ally with the lowest Health gets too (road-rows.js moveMods) */
+  control: eff('self', 1), guard: eff('self', 1), cover: eff('self', 1),
   lowTaken: eff('self', -1, { when: 'wounded' }), packTaken: eff('self', -1, { when: 'pack' }),
   allyTaken: eff('allies', -1), allyDealt: eff('allies', 1),
   allyLowTaken: eff('allies', -1, { as: 'lowTaken' }), allyHealIn: eff('allies', 1, { as: 'healIn' }), allyExec: eff('allies', 1, { as: 'exec' }),
@@ -173,6 +176,19 @@ export const ROADS = Object.freeze([
     [opt('spare_string', 'Spare String', [fx('mana', -1200)]), opt('packed_crates', 'Packed Crates', [fx('allyFood', 2000)])],
     [opt('pavise', 'Pavise', [fx('shield', 3000)]), opt('from_cover', 'From Cover', [fx('shielded', 1000)])],
     vow('field_kitchen', 'Field Kitchen', [fx('food', 4000), fx('allyFood', 4000)], [fx('dealt', -300)]), [0, 0], ['mana', 'provisions', 'health']),
+  /* ── Javelin & Shield ── (its Protection abilities are guards, not shields: the design's shield Talents raise the guard) */
+  road('long_throw', 'javelin', 'Long Throw', 'Single Target', [fx('dealt', 40)],
+    [opt('heavy_spear', 'Heavy Spear', [fx('type', 2000, 'primary')]), opt('first_spear', 'First Spear', [fx('fresh', 2000)])],
+    [opt('strong_finish', 'Strong Finish', [fx('finisher', 2500)]), opt('clear_field', 'Clear Field', [fx('high', 700)])],
+    vow('slung_shield', 'Slung Shield', [fx('dealt', 800)], [fx('guard', -4000)]), [0, 0], ['crit', 'health', 'guard']),
+  road('pinned_down', 'javelin', 'Pinned Down', 'Control', [fx('slowed', 60)],
+    [opt('long_barb', 'Long Barb', [fx('control', 2000)]), opt('quick_throw', 'Quick Throw', [fx('counter', -2000)])],
+    [opt('weak_knees', 'Weak Knees', [fx('foeDealt', -200)]), opt('falling_spears', 'Falling Spears', [fx('type', 1600, 'area')])],
+    vow('no_way_out', 'No Way Out', [fx('slowed', 1000)], [fx('mana', 2000)]), [0, 0], ['crit', 'guard', 'mana']),
+  road('rear_guard', 'javelin', 'Rear Guard', 'Party Protection', [fx('guard', 200)],
+    [opt('broad_rim', 'Broad Rim', [fx('guard', 2500)]), opt('firm_ground', 'Firm Ground', [fx('packTaken', -800)])],
+    [opt('shared_cover', 'Shared Cover', [fx('cover', 3000)]), opt('caught_breath', 'Caught Breath', [fx('healIn', 1500)])],
+    vow('covering_arm', 'Covering Arm', [fx('cover', 5000)], [fx('dealt', -500)]), [0, 0], ['guard', 'health', 'healing']),
   /* ── Staff ── */
   road('hearthkeeper', 'restoration', 'Hearthkeeper', 'Healing', [fx('heal', 150)],
     [opt('close_call', 'Close Call', [fx('healLow', 1500)]), opt('kept_embers', 'Kept Embers', [fx('mana', -1500)])],
@@ -221,7 +237,7 @@ export const FAVORED = Object.freeze([
 ]);
 
 /** THE ROAD A NEW HERO of each weapon type is first offered. */
-export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach',
+export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw',
   restoration: 'hearthkeeper', destruction: 'wildfire' });
 
 const BY_ID = new Map(ROADS.map((r) => [r.id, r]));

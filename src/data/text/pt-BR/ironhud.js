@@ -80,6 +80,7 @@ export const IRONHUD = {
   arm_club: 'Clava',
   arm_ranged: 'Arco',
   arm_crossbow: 'Besta',
+  arm_javelin: 'Dardo',
   arm_destruction: 'Varinha',
   arm_restoration: 'Cajado',
   sk_melee: 'Corpo a Corpo',

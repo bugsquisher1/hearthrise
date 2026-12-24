@@ -27,15 +27,17 @@ import { focusOffTouch } from '../sign-in.js';
 import { colorOf } from './dyes.js';
 import { node, link, messageHtml, standAt } from './parts.js';
 
-/* the five who stand at the fire, where, and the weapons each one is: the melee fighter holds either of two */
+/* the five who stand at the fire, where, and the weapons each one is: the shield bearer and the melee fighter hold either of two (ROLE: a set
+   whose role is not its figure's) */
+const ROLE = Object.freeze({ javelin: 'offtank' });
 const FIGHTERS = Object.freeze([
-  { sets: ['tank'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
+  { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
   { sets: ['mage'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
-const SETS = Object.freeze(['tank', 'club', 'dual_axes', 'ranger', 'mage', 'healer']);
+const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'ranger', 'mage', 'healer']);
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
-const CASTS = Object.freeze({ tank: 'shield', club: 'club', dual_axes: 'dual_axe', ranger: 'ranged', mage: 'destruction', healer: 'restoration' });
-const WHY = Object.freeze({ tank: 'tank', club: 'club', dual_axes: 'dual_axes', ranger: 'ranger', mage: 'spells', healer: 'spells' });
+const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', ranger: 'ranged', mage: 'destruction', healer: 'restoration' });
+const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', ranger: 'ranger', mage: 'spells', healer: 'spells' });
 const DOES = (set) => (['mage', 'ranger', 'healer'].includes(set) ? t('entry.does_' + set) : t('early.does_' + set));
 const fighterOf = (set) => FIGHTERS.findIndex((f) => f.sets.includes(set));
 const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that take a press
@@ -89,7 +91,7 @@ export function createScreen(win, stage, o) {
   function paintWay() {
     const f = FIGHTERS[fighterOf(set)], best = set === BEST, gear = firstGear(set), casts = firstAbilities(set);
     for (const b of body.querySelectorAll('[data-id-set]')) { const on = b.getAttribute('data-id-set') === set; b.setAttribute('aria-checked', String(on)); /** @type {HTMLElement} */ (b).tabIndex = on ? 0 : -1; }
-    q('.id-way').innerHTML = '<h2 class="id-head">' + esc(t('early.way_' + set)) + ' <small>' + esc(t('early.rc_' + f.role)) + '</small>' + (best ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</h2>'
+    q('.id-way').innerHTML = '<h2 class="id-head">' + esc(t('early.way_' + set)) + ' <small>' + esc(t('early.rc_' + (ROLE[set] || f.role))) + '</small>' + (best ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</h2>'
       + '<p class="id-says">' + esc(DOES(set)) + '<br>' + esc(t('entry.why_' + WHY[set])) + '</p><div class="id-two"><div>' + IK.sec(t('entry.equipment'))
       + socks(gear.map((id) => IK.sock({ icon: itemIcon(id), alt: itemName(id), q: HERO_KIT[id] || null, tag: 'button', attrs: { 'data-id-item': id } }))) + '</div><div>' + IK.sec(t('entry.abilities'))
       + socks(casts.map((a) => IK.sock({ icon: ABILITY_DIR + a.id + '.png', alt: sourceName(a.id), tag: 'button', attrs: { 'data-id-ability': a.id } }))) + '</div></div>';

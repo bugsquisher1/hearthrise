@@ -85,7 +85,7 @@ export const WORLD_BOSS_CLOAK_TWINS = freeze(['woolen_cloak', 'houndskin_cloak',
 export const WORLD_BOSS_CLOAK_CUTS = freeze({
   defense: freeze({ word: 'Defense', field: 'defensePlus', at: freeze([1, 1, 1]), roles: freeze(['tank']) }),
   melee: freeze({ word: 'Melee', field: 'meleePlus', at: freeze([2, 2, 2]), roles: freeze(['melee_dps']) }),
-  ranged: freeze({ word: 'Ranged', field: 'rangedPlus', at: freeze([2, 2, 2]), roles: freeze(['ranger']) }),
+  ranged: freeze({ word: 'Ranged', field: 'rangedPlus', at: freeze([2, 2, 2]), roles: freeze(['ranger', 'skirmisher']) }),
   focus: freeze({ word: 'Focus', perk: 'focus', at: freeze([20, 20, 20]), roles: freeze(['mage', 'healer']) }),
 });
 export const cloakId = (cut, rung) => 'mossback_cloak_' + cut + '_' + (rung + 1);

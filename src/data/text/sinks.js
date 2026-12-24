@@ -65,6 +65,7 @@ export const SINKS_TEXT = Object.freeze({
   cache_seat_mage: 'For a hero who casts spells',
   cache_seat_melee_dps: 'For a hero who fights up close',
   cache_seat_ranger: 'For a hero who shoots from range',
+  cache_seat_skirmisher: 'For a hero who throws javelins',
   /* THE TRAINING ITEM on the live Training window (src/shell/windows/training.js) */
   gear_head: 'Training Item',
   gear_use: 'Use {item}',

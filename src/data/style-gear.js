@@ -37,6 +37,7 @@ export const STYLE_LADDER = Object.freeze({
   club:      Object.freeze({ practice: 'practice_club',      rungs: Object.freeze(['klappas_club', 'iron_warhammer', 'steel_warhammer']), next: '' }),
   bow:       Object.freeze({ practice: 'practice_bow',       rungs: Object.freeze(['longbow', 'willow_longbow']),        next: '' }),
   crossbow:  Object.freeze({ practice: 'practice_crossbow',  rungs: Object.freeze(['oak_crossbow', 'willow_crossbow', 'maple_crossbow']),  next: '' }),
+  javelin:   Object.freeze({ practice: 'practice_javelin',   rungs: Object.freeze(['iron_javelin', 'steel_javelin', 'mithril_javelin']),  next: '' }),
   wand:      Object.freeze({ practice: 'practice_wand',      rungs: Object.freeze(['oak_wand', 'willow_wand']),          next: '' }),
   spellbook: Object.freeze({ practice: 'practice_spellbook', rungs: Object.freeze(['oak_spellbook', 'willow_spellbook']), next: '' }),
   staff:     Object.freeze({ practice: 'practice_staff',     rungs: Object.freeze(['oak_staff', 'willow_staff']),        next: '' }),
@@ -63,4 +64,10 @@ export const STYLE_GEAR_DESC = Object.freeze({
   runewood_crossbow: 'A runewood crossbow the Provost kept for shooting anyone who ran from the pyres',
   dawn_hatchets: "Dawnsteel hatchets out of Lord Krell's hall. Nobody else in the March could afford them",
   duskwood_crossbow: "A duskwood crossbow from Lord Krell's hall, the best one in the March",
+  iron_javelin: 'An iron-tipped javelin on an ash shaft. It comes back out of the monster easily',
+  steel_javelin: 'A steel javelin the river guard threw from behind their shields',
+  mithril_javelin: 'A mithril javelin, light enough to throw all day',
+  rune_javelin: 'A rune javelin with a barbed head. It goes in easily and comes out hard',
+  ember_javelin: 'An emberforged javelin. The tip still glows after a throw',
+  dawn_javelin: "A dawnsteel javelin from Lord Krell's hall, thrown once a year at his own gate",
 });

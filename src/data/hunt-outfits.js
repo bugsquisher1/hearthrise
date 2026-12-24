@@ -53,6 +53,7 @@ export const OUTFITS = Object.freeze({
 /* role (src/data/hunt-roles.js) → the outfit it wears when the server names none. */
 export const ROLE_OUTFIT = Object.freeze({
   tank: 'knight',
+  skirmisher: 'knight',
   melee_dps: 'berserker',
   ranger: 'ranger',
   mage: 'sorcerer',
@@ -69,7 +70,7 @@ export const ROLE_OUTFIT = Object.freeze({
    the ranger, the staff the mage and the healer. */
 const drawn = (id, ...roles) => Object.freeze(Object.fromEntries(roles.map((r) => [r, OUTFITS[id]])));
 /* a look drawn in all four weapon types (tools/world-art/skin-looks.mjs): sword and shield, two-hander, bow, staff */
-const allWeapons = (id) => Object.freeze({ tank: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff' });
+const allWeapons = (id) => Object.freeze({ tank: OUTFITS[id], skirmisher: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff' });
 export const OUTFIT_VERSIONS = Object.freeze({
   grave_warden: drawn('grave_warden', 'mage', 'healer'),
   copper_delver: drawn('copper_delver', 'melee_dps'),
@@ -79,14 +80,14 @@ export const OUTFIT_VERSIONS = Object.freeze({
   salt_boiler_garb: drawn('salt_boiler_garb', 'mage', 'healer'),
   bellstone_quarryman: drawn('bellstone_quarryman', 'melee_dps'),
   pyre_stoker: drawn('pyre_stoker', 'mage', 'healer'),
-  roost_drakehide: drawn('roost_drakehide', 'tank'),
+  roost_drakehide: drawn('roost_drakehide', 'tank', 'skirmisher'),
   /* the import list: "two-handed sword swing" */
   bellstone_champion: drawn('bellstone_champion', 'melee_dps'),
   muster_warlord: drawn('muster_warlord', 'melee_dps'),
   glade_staghunter: drawn('glade_staghunter', 'ranger'),
-  hold_captain: drawn('hold_captain', 'tank'),
-  barrow_graveknight: drawn('barrow_graveknight', 'tank'),
-  slake_corsair: drawn('slake_corsair', 'tank'),
+  hold_captain: drawn('hold_captain', 'tank', 'skirmisher'),
+  barrow_graveknight: drawn('barrow_graveknight', 'tank', 'skirmisher'),
+  slake_corsair: drawn('slake_corsair', 'tank', 'skirmisher'),
   hearth_flamewarden: drawn('hearth_flamewarden', 'mage', 'healer'),
   barrow_king: allWeapons('barrow_king'),
   bellfounder: allWeapons('bellfounder'),

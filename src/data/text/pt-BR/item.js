@@ -40,6 +40,7 @@ export const ITEM = {
   sig_on_club: 'Martelo',
   sig_on_ranged: 'Arco',
   sig_on_crossbow: 'Besta',
+  sig_on_javelin: 'Dardo e Escudo',
   sig_on_destruction: 'Varinha',
   sig_on_restoration: 'Cajado',
   type_weapon: 'Arma',

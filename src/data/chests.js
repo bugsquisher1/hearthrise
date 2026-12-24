@@ -238,7 +238,7 @@ export function weaponFamilyOf(item) {
     case 'sword': return 'sword';
     case 'hammer': return 'warhammer';
     case 'axe': return 'hatchets';
-    case 'ranged': return item.discipline === 'crossbow' ? 'crossbow' : 'bow';
+    case 'ranged': return item.discipline === 'crossbow' || item.discipline === 'javelin' ? item.discipline : 'bow';
     case 'magic': return item.discipline === 'restoration' ? 'staff' : item.discipline === 'destruction' ? 'wand' : null;
     default: return null;
   }

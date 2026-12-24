@@ -34,7 +34,7 @@ import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/grou
 import { lootFor, lootForWords } from '../../loot-for.js';
 
 const VERB = 'cache_open';
-const SEATS = new Set(['tank', 'healer', 'mage', 'melee_dps', 'ranger']);
+const SEATS = new Set(['tank', 'healer', 'mage', 'melee_dps', 'ranger', 'skirmisher']);
 
 /** The panel's skeleton (under the picked line). */
 export function cacheLineHtml() {

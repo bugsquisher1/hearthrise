@@ -11,6 +11,7 @@ export const EARLY_TEXT = Object.freeze({
   rc_name: 'Name',
   rc_random: 'Random if left empty',
   rc_tank: 'Tank',
+  rc_offtank: 'Off-Tank',
   rc_healer: 'Healer',
   rc_ranger: 'Ranger',
   rc_mage: 'Mage',
@@ -20,6 +21,8 @@ export const EARLY_TEXT = Object.freeze({
   /* each starting weapon: its name and what a hero does with it */
   way_tank: 'Sword and Shield',
   does_tank: 'Draws enemy attacks away from the party.',
+  way_javelin: 'Javelin and Shield',
+  does_javelin: 'Deals damage from medium range and is hard to kill.',
   way_healer: 'Staff',
   does_healer: 'Restores the party\'s health. Uses mana and runes.',
   way_ranger: 'Bow and Crossbow',

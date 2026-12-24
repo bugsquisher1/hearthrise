@@ -58,7 +58,7 @@ import { roadShare } from './road-rows.js';
 import { challengeable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
-import { applyStatus, statusRow, stretchStatus, spendCastPm } from './status.js';
+import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
 import { rowsFor } from './talent-rows.js';
@@ -96,6 +96,8 @@ const readyAt = (o, k) => (o && typeof o === 'object' && Number.isInteger(o[k]) 
 /* (unit-index.js: frozen lists, read once a sub-step in a swing; a caller that reorders one copies it) */
 /* The living units on `u`'s side (sides.js): its allies, itself among them. In a hunt, the living heroes. */
 const allies = (inst, u) => livingOf(inst, sideOf(u));
+/* the living ally of `u` with the lowest share of its Health, the lower id on a tie; null for a hero alone */
+const weakestAlly = (inst, u) => allies(inst, u).reduce((b, a) => (a === u ? b : !b || a.hp * b.maxHp < b.hp * a.maxHp || (a.hp * b.maxHp === b.hp * a.maxHp && a.id < b.id) ? a : b), null);
 /* A foe is in the fight once it holds a target: `u`'s foes that do. In a hunt, the monsters in the fight. */
 const engaged = (inst, u) => targetedFoesOf(inst, sideOf(u));
 
@@ -630,6 +632,9 @@ function effect(inst, u, row, t, sc, v) {
       to = u;
       /* (a stance beside its heal: `selfStatus`, Stand Fast) */
       if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) lay(row.selfStatus, u);
+      /* (the hero's Talents on a guard: its strength, and the same guard on the ally with the lowest Health, `coverPm`: talent-rows.js moddedRow) */
+      if (row.guardPm !== undefined) tuneStacks(u, row.selfStatus, u.id, row.guardPm);
+      if (row.coverPm) { const o = weakestAlly(inst, u); if (o) { lay(row.selfStatus, o); tuneStacks(o, row.selfStatus, u.id, row.coverPm); } }
       if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }
       /* (the monsters on it turn away once its stance stands, so none picks it again: `sheds`, Slip Away) */
       if (row.sheds) shedFrom(inst, sc, u);

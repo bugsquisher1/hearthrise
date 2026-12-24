@@ -494,7 +494,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', "  return pickSlot(inst, u, h, rows, act, sc, 'attack');", "  return pickSlot(inst, u, h, rows, (s, cx, r) => { const own = h && h.hs && h.hs.bag && h.hs.bag[s.action.id === 'loaded' ? h.ammo : s.action.id]; return own && own.left > 0 ? act(s, cx, r) : null; }, null, 'attack', sc && sc.atMs) || pickSlot(inst, u, h, rows, act, sc, 'attack');"]] },
   { name: 'the worn ammo ahead of the bar\'s pick', case: 'the-picked-ammo-fires',
     edits: [['src/core/hunt/conditions.js', '  return ruled.concat(plain, worn ? [worn] : []);', '  return ruled.concat(worn ? [worn] : [], plain);']] },
-  { name: 'no swing interval', case: 'swing-every-interval', edits: [[D, 'export function restart(u, inst) { u.swingLeftMs = slowed(u, COMBAT_BALANCE.tickMs, inst); }', 'export function restart(u, inst) { u.swingLeftMs = 0; }']] },
+  { name: 'no swing interval', case: 'swing-every-interval', edits: [[D, 'export function restart(u, inst) { u.swingLeftMs = slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst); }', 'export function restart(u, inst) { u.swingLeftMs = 0; }']] },
 ];
 
 await suite('hunt-core/damage', cases, mutants);

@@ -86,6 +86,7 @@ export const IRONHUD_TEXT = Object.freeze({
   arm_club: 'Club',
   arm_ranged: 'Bow',
   arm_crossbow: 'Crossbow',
+  arm_javelin: 'Javelin',
   arm_destruction: 'Wand',
   arm_restoration: 'Staff',
   sk_melee: 'Melee',

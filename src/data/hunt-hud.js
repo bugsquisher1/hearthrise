@@ -22,6 +22,7 @@
 
 export const ROLE_GLYPH = Object.freeze({
   tank: 'uiShield',
+  skirmisher: 'uiShield',
   melee_dps: 'uiAxe',
   ranger: 'uiBow',
   mage: 'uiStaff',
@@ -44,6 +45,7 @@ export const WEAPON_WORDS = Object.freeze({
   club: 'Club',
   bow: 'Bow',
   crossbow: 'Crossbow',
+  javelin: 'Javelin',
   staff: 'Staff',
   wand: 'Wand',
   sword: 'Sword',

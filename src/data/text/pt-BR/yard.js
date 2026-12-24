@@ -26,7 +26,7 @@ export const YARD = {
   tip_home: 'Sem taxa por hora. Treina um herói por vez.',
   tip_home_locked: 'Desbloqueado na Casa, uma habilidade por vez. Requer: {home}.',
   tip_melee: 'Usado com espadas, clavas e machadinhas.',
-  tip_ranged: 'Usado com arcos e bestas.',
+  tip_ranged: 'Usado com arcos, bestas e dardos.',
   tip_magic: 'Usado com varinhas, grimórios e cajados.',
   tip_defense: 'Os monstros erram mais. Treina a {pct}% do ritmo das outras habilidades.',
   gold_out: 'O Ouro Acaba',

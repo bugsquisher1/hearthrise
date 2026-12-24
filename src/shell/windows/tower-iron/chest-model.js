@@ -25,8 +25,8 @@ import { keyFamilyWord } from '../../tower-words.js';
 import { useAllCount } from '../tower-chest.js';
 
 const METALS = Object.freeze(['bronze', 'silver', 'gold', 'platinum']);
-/* the weapon types as they hang on the rack: hands, then ranged, then magic */
-const TYPES = Object.freeze(['sword', 'warhammer', 'hatchets', 'bow', 'crossbow', 'wand', 'staff']);
+/* the weapon types as they hang on the rack: hands, then thrown, then ranged, then magic */
+const TYPES = Object.freeze(['sword', 'warhammer', 'hatchets', 'javelin', 'bow', 'crossbow', 'wand', 'staff']);
 const LEANS = Object.freeze({ waterlogged: 'flooded', bone: 'bone' });
 const catalogueAt = (k) => { const i = HEARTH_CHEST_KEYS.findIndex((x) => x.id === k.key); return i < 0 ? HEARTH_CHEST_KEYS.length : i; };
 

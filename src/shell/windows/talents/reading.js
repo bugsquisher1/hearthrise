@@ -178,11 +178,11 @@ export const fxName = (key) => t('roads.fx_' + spelled(key));
 export const hasShort = (key) => hasText('roads.st_' + spelled(key));
 export const fxShort = (key) => (hasShort(key) ? t('roads.st_' + spelled(key)) : fxName(key));
 
-const TYPES = Object.freeze({ type_primary: ['primary'], type_rune: ['rune'], type_area: ['area'], type_area_rune: ['area', 'rune'], type_control: ['control'], recov: ['recovery'] });
+const TYPES = Object.freeze({ type_primary: ['primary'], type_rune: ['rune'], type_area: ['area'], type_area_rune: ['area', 'rune'], type_control: ['control'], recov: ['recovery'], control: ['control'], guard: ['protection'], cover: ['protection'] });
 /* the abilities an effect names on one weapon type: the Counter by its mark, the rest by their type */
 function movesOf(weapon, key) {
   const mine = Object.values(ABILITIES).filter((a) => a.disciplines.includes(weapon)), of = TYPES[key];
-  return (key === 'counter' ? mine.filter((a) => a.counter) : of ? of.flatMap((type) => mine.filter((a) => a.type === type)) : []).map((a) => a.n);
+  return (key === 'counter' ? mine.filter((a) => a.counter) : key === 'finisher' ? mine.filter((a) => a.low) : of ? of.flatMap((type) => mine.filter((a) => a.type === type)) : []).map((a) => a.n);
 }
 /** One effect as a sentence, naming the abilities it means on weapon type `weapon`. */
 export function fxSays(e, weapon) {

@@ -56,6 +56,7 @@ export const SINKS = {
   cache_seat_mage: 'Dla bohatera, który rzuca zaklęcia',
   cache_seat_melee_dps: 'Dla bohatera, który walczy wręcz',
   cache_seat_ranger: 'Dla bohatera, który strzela z dystansu',
+  cache_seat_skirmisher: 'Dla bohatera, który rzuca oszczepami',
   gear_head: 'Przedmiot treningowy',
   gear_use: 'Użyj: {item}',
   gear_bound: '{item}, przypisane',

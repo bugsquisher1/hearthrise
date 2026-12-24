@@ -25,6 +25,7 @@ import { STATUSES } from '../../data/statuses.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { grantsOf, standingBuild } from '../roads.js';
 import { sideOf } from './sides.js';
+import { effectPm } from './status-effects.js';
 import { targetedFoesOf } from './unit-index.js';
 
 const BP = 10000;
@@ -32,7 +33,7 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const n = (v) => (Number.isInteger(v) ? v : 0);
 
 /* the plain shares a unit carries by name, and those that hold on a condition */
-const PLAIN = ['heal', 'healLow', 'healIn', 'shield', 'recov', 'food', 'hp'];
+const PLAIN = ['heal', 'healLow', 'healIn', 'shield', 'recov', 'food', 'hp', 'control', 'guard', 'cover'];
 const ON_BLOW = Object.keys(EFFECTS).filter((k) => EFFECTS[k].to === 'self' && EFFECTS[k].good > 0 && (EFFECTS[k].when || k === 'basic' || k === 'bleed') && k !== 'healLow');
 
 /** The grants of member hero `hero` at `level`, or null for one that was handed no build (hunt-spawn.js heroSetup `roads`). */
@@ -89,6 +90,8 @@ const HOLDS = {
   fresh: (inst, u, t) => t.maxHp > 0 && !under(t, LINES.fresh),
   armored: (inst, u, t) => ARMORED_ROLES.includes(roleOf(inst, t)),
   bleeding: (inst, u, t) => Array.isArray(t.statuses) && t.statuses.some((s) => s.left > 0 && isBleed(s.s)),
+  slowed: (inst, u, t) => effectPm(t, 'slowPm') > 0,
+  finisher: (inst, u, t, tag) => !!tag && own(ABILITIES, tag.id) && !!ABILITIES[tag.id].low,
   crowd: (inst, u) => targetedFoesOf(inst, sideOf(u)).length >= LINES.crowd,
 };
 
@@ -130,7 +133,7 @@ export const roadShare = (u, k) => (BP + u.roads[k]) / BP;
     without them (raise-only in a hunt, as a Level's is). */
 export function syncRoads(u, r, maxHp) {
   if (r) u.roads = r; else if (u.roads) delete u.roads;
-  const mods = counterMods(r);
+  const mods = moveModsOf(r);
   if (mods) u.moveMods = mods; else if (u.moveMods && r) delete u.moveMods;
   if (r && r.hp) u.maxHp = Math.max(u.maxHp, Math.round(maxHp * roadShare(u, 'hp')));
 }
@@ -144,11 +147,30 @@ export function syncParty(world, members) {
   at.forEach(([m, u], i) => syncRoads(u, rows ? rows[i] : null, m.state.playerMaxHp));
 }
 
-const COUNTERS = new Map();
-/** THE COOLDOWN A COUNTER LOSES, as a move modifier (talent-rows.js moddedRow `cdPm`) for every Counter: { id: { cdPm } }, or null. */
-function counterMods(r) {
-  if (!r || !r.counter) return null;
-  let m = COUNTERS.get(r.counter);
-  if (!m) COUNTERS.set(r.counter, (m = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((a) => a.counter).map((a) => [a.id, Object.freeze({ cdPm: Math.round(r.counter / 10) })])))));
+const MODS = new Map();
+/** WHAT THE TALENTS CHANGE ON THE ABILITIES THEMSELVES, a modifier an id (talent-rows.js moddedRow), or null: every Counter's cooldown (`cdPm`),
+    how much longer a Control ability holds (`statusMs`, `turnsMs`), and a Protection ability's guard (`guardPm`, its strength; `coverPm`, the
+    strength the ally with the lowest Health gets it at). */
+function moveModsOf(r) {
+  if (!r || !(r.counter || r.control || r.guard || r.cover)) return null;
+  const key = [r.counter, r.control, r.guard, r.cover].join();
+  let m = MODS.get(key);
+  if (m) return m;
+  m = {};
+  for (const a of Object.values(ABILITIES)) {
+    const o = {};
+    if (r.counter && a.counter) o.cdPm = Math.round(r.counter / 10);
+    if (r.control && a.type === 'control') {
+      if (a.status) o.statusMs = Math.round((STATUSES[a.status].durationMs * r.control) / BP);
+      if (a.turnsMs) o.turnsMs = Math.round((a.turnsMs * r.control) / BP);
+    }
+    if (a.type === 'protection' && a.selfStatus) {
+      const pm = Math.max(0, 1000 + Math.round(r.guard / 10));
+      if (r.guard) o.guardPm = pm;
+      if (r.cover) o.coverPm = Math.round((pm * Math.min(r.cover, BP)) / BP);
+    }
+    if (Object.keys(o).length) m[a.id] = Object.freeze(o);
+  }
+  MODS.set(key, Object.freeze(m));
   return m;
 }

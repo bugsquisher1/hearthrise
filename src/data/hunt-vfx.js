@@ -103,6 +103,8 @@ export const HIT_FX = Object.freeze({
     anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
     press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
     barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',
+    pinning_throw: 'fx_crossbow_bolt_impact', impale: 'fx_crossbow_bolt_impact', spear_volley: 'fx_crossbow_bolt_impact', hunters_resolve: 'fx_crossbow_bolt_impact',
+    finishing_throw: 'fx_power_strike', barbed_spear: 'fx_x_slash',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
   /* a spark per damage type (import-hit-fx-2026-12-07.mjs) */
@@ -111,7 +113,7 @@ export const HIT_FX = Object.freeze({
      trail, the dual hatchets' cross-slash; a basic swing keeps the role's plain one below. */
   skill: Object.freeze({ melee_dps: 'fx_x_slash', tank: 'fx_power_strike' }),
   role: Object.freeze({
-    tank: 'fx_weapon_trail', melee_dps: 'fx_weapon_trail', ranger: 'fx_crossbow_bolt_impact',
+    tank: 'fx_weapon_trail', skirmisher: 'fx_hit_pierce', melee_dps: 'fx_weapon_trail', ranger: 'fx_crossbow_bolt_impact',
     mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_hit_physical',
   }),
   /* THE VIEWED HERO'S PLAIN BLOW BY ITS WEAPON (lane/art-gen-1209-combat, tools/world-art/import-combat-fx-2026-12-09.mjs): the
@@ -129,7 +131,7 @@ export const HIT_FX = Object.freeze({
    role (a role not listed strikes in place). A basic hit carries no element today (no weapon binds
    one), so a caster's bolt is its weapon's: the wand's frost-blue orb, the staff's green mote. Area
    spells land where they are aimed; their burst is the hit. */
-const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', mage: 'fx_wand_bolt', healer: 'fx_staff_bolt' });
+const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', skirmisher: 'fx_thrown_spear', mage: 'fx_wand_bolt', healer: 'fx_staff_bolt' });
 export const PROJECTILE = Object.freeze({
   ability: Object.freeze({ fireball: null, green_sickness: null }),
   role: BOLT,
@@ -164,6 +166,7 @@ export const CAST_FX = Object.freeze({
   ability: Object.freeze({ circle_of_renewal: row({ fx: 'fx_circle_of_renewal', lift: FEET, lifeMs: 1400 }) }),
   role: Object.freeze({
     tank: row({ fx: 'fx_cast_knight_shield_bash', lift: CHEST }),
+    skirmisher: row({ fx: 'fx_cast_knight_shield_bash', lift: CHEST }),
     ranger: row({ fx: 'fx_cast_ranger_aim_glint', lift: CHEST }),
     mage: row({ fx: 'fx_cast_sorcerer_runes', lift: FEET, lifeMs: 700 }),
     healer: row({ fx: 'fx_cast_druid_motes', lift: FEET, lifeMs: 700 }),

@@ -53,7 +53,7 @@ const cases = {
     const base = { n: 'Test', type: 'primary', disciplines: ['shield'], lane: 'support', cdMs: 6000, mana: 6, ammo: 0, magicXpMult: 0, active: true, rune: null };
     const plant = (r) => M.AD.validate({ ...M.AD.ABILITIES, [r.id]: { ...base, ...r } }).filter((m) => m.startsWith(r.id + ':'));
     for (const [r, want] of [
-      [{ id: 'zz_hollow_party', target: 'party', radius: 8 }, 'neither heal nor shield'],
+      [{ id: 'zz_hollow_party', target: 'party', radius: 8 }, 'no heal, no shield and no status'],
       [{ id: 'zz_both_party', target: 'party', radius: 8, healPm: 500, shieldPm: 1000 }, 'one number'],
       [{ id: 'zz_blind_party', target: 'party', shieldPm: 1000 }, 'radius'],
       [{ id: 'zz_empty_ring', target: 'ring', maxHits: 8 }, 'a damaging target with no hitPm and no status'],
@@ -705,8 +705,8 @@ const cases = {
      never casts, so it never pays Magic XP for nothing), and it pays Magic at the physical builds' quarter. */
   'mend-heals-only-the-hurt': (M) => {
     /* MEND IS EACH WEAPON'S OWN RECOVERY (owner 2026-12-23: "no weapons share skills anymore"): a saved bar's Mend slot plays the move that took over
-       from it (abilities.js `takes`), and a wand or a staff, which has none, drops the slot. The stored slot keeps its conditions. */
-    const own = { shield: 'stand_fast', sword: 'reprisal', hammer: 'dig_in', axe: 'red_harvest', bow: 'bind_wounds', crossbow: 'take_cover', wand: null, staff: null };
+       from it (abilities.js `takes`), and a wand, which has none, drops the slot. The stored slot keeps its conditions. */
+    const own = { shield: 'stand_fast', sword: 'reprisal', hammer: 'dig_in', axe: 'red_harvest', bow: 'bind_wounds', crossbow: 'take_cover', javelin: 'hunters_resolve', wand: null, staff: 'clear_spring' };
     for (const [w, id] of Object.entries(own)) {
       const saved = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 40 }], join: 'and' };
       const got = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [saved], partyRoles: [] }).slots.find((r) => r.slot.conditions.some((c) => c.metric === 'self_hp_pct' && c.value === 40));
@@ -1460,8 +1460,8 @@ const mutants = [
   { name: '[rune supply] the bar takes any onEmpty', case: 'only-ticked-runes-then-on-empty',
     edits: [['src/core/hunt/conditions.js', "  if (a.onEmpty !== undefined && a.onEmpty !== sup.onEmpty) return { error: 'bad_on_empty' };\n", '']] },
   { name: '[spell-content] Mend casts at full health', case: 'mend-heals-only-the-hurt',
-    edits: [['src/core/hunt/abilities.js', "    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
-      "    case 'self': return heals(row) || pct(hero) < 100 ? hero : null;"]] },
+    edits: [['src/core/hunt/abilities.js', "      return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
+      "      return heals(row) || pct(hero) < 100 ? hero : null;"]] },
   /* the shield it plants is Mend's own amount (lane/c-hollow-proofs 2026-11-20, re-aimed by lane/c-spell-rule): dropping the heal line alone sent Mend
      down the shield path with no shield share on its row, makeEvent refused the empty amount and the throw read as the catch, the case unrun */
   { name: '[spell-content] Mend shields instead of healing', case: 'mend-heals-only-the-hurt',
@@ -1541,8 +1541,8 @@ const mutants = [
     edits: [['src/shell/cast-facts.js', 'const BASIC_AVG_PM = 500;', 'const BASIC_AVG_PM = 1000;']] },
   { name: '[words] an element reads its id (as ember)', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', '{ element: elementName(r.element) }', '{ element: r.element }']] },
-  { name: '[words] the Water rune leaves out Spring Tide', case: 'a-rune-names-its-spells', also: ['src'],
-    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal, Clear Spring and Spring Tide use', 'Greater Mend, Circle of Renewal and Clear Spring use']] },
+  { name: '[words] the Water rune names two of its spells', case: 'a-rune-names-its-spells', also: ['src'],
+    edits: [['src/data/item-descriptions.js', 'Your Water spells use', 'Greater Mend and Circle of Renewal use']] },
   { name: '[area-client] no unlock wording', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', 'effect, unlock: unlockLine(r),', 'effect, unlock: null,']] },
   { name: '[area-client] a slot under its unlock reads ready', case: 'configure-words', also: ['src'],
@@ -1563,7 +1563,7 @@ const mutants = [
     edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
   /* THE TANK RUNE SPELLS (board 2026-11-19 section 6) */
   { name: '[tank runes] a party row with no heal passes validate', case: 'rows-validate',
-    edits: [['src/data/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r)) bad(", "if (false) bad("]] },
+    edits: [['src/data/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r) && !r.allyStatus) bad(", "if (false) bad("]] },
   { name: '[tank runes] a shape with nothing to land passes validate', case: 'rows-validate',
     edits: [['src/data/abilities.js', "r.hitPm === undefined && !r.status) bad(", "false) bad("]] },
   { name: '[alone rule] the alone rule on a party-only row passes validate', case: 'rows-validate',
@@ -1585,13 +1585,13 @@ const mutants = [
   { name: '[tank runes] Frost Slam deals no damage again', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/abilities.js', "        if (landsBlow(row)) strike(m);\n", "        if (landsBlow(row) && row.id !== 'frost_slam') strike(m);\n"]] },
   { name: '[tank runes] Chill ignores the rune tier', case: 'frost-slam-hits-and-chills',
-    edits: [['src/core/hunt/status.js', "  if (!ticks(row)) return row.tierPermille[tier - 1];\n", "  if (!ticks(row)) return 1000;\n"]] },
+    edits: [['src/core/hunt/status.js', "  if (!ticks(row) && !row.thorns) return row.tierPermille[tier - 1];\n", "  if (!ticks(row) && !row.thorns) return 1000;\n"]] },
   { name: '[tank runes] a slow reads its row, not its stack', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status-effects.js', '  slowPm: (u, row, st) => slowAt(row, st.scale),', '  slowPm: (u, row) => row.slowPm,']] },
   { name: '[tank runes] a stronger chill keeps the weaker stack', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status.js', "    if (!ticks(row)) for (const st of list) if (st.s === row.id && scale > st.scale) st.scale = scale;\n", '']] },
   { name: '[tank runes] the store\'s chill is cut by its share', case: 'frost-slam-hits-and-chills',
-    edits: [['src/core/hunt/abilities.js', "runeTier: (v && v.version) || 1 }", "runeTier: v && v.pm < 1000 ? 1 : (v && v.version) || 1 }"]] },
+    edits: [['src/core/hunt/abilities.js', "{ u: u.id, maxHit: hit, runeTier: (v && v.version) || 1 }", "{ u: u.id, maxHit: hit, runeTier: v && v.pm < 1000 ? 1 : (v && v.version) || 1 }"]] },
   { name: '[tank runes] the slot fires alone (Tyler 2026-11-19: party only)', case: 'party-only-waits-alone',
     edits: [['src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '']] },
   { name: '[tank runes] Frost Slam is no longer party only', case: 'party-only-waits-alone',

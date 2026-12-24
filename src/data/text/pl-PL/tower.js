@@ -102,6 +102,7 @@ export const TOWER = {
   family_bow: 'Łuk',
   family_hatchets: 'Toporki',
   family_crossbow: 'Kusza',
+  family_javelin: 'Oszczep',
   bar_keeper: 'Piętro {floor}, Opiekun',
   bar_keeper_tip: 'Opiekun: {key}',
   end_best: '{floor} (+{plus})',

@@ -23,10 +23,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **A new logo.** Hearthrise has a new mark: an H with a lit hearth inside.
 
-**Hunting grounds.**
-- Muster Barrows pays 16% less gold a kill. It paid more than its Level should.
-- Lime Kilns and Sallow Moss keep paying well for longer as heroes outgrow them.
-
 **Smaller fixes.**
 - Welcome Back and other popups no longer jump up and down while they are open.
 - The Warband Bulwark is now the Warband Cloak and the Sergeant's Sash is the Sergeant's Cape. Both have a new picture that shows a cape.

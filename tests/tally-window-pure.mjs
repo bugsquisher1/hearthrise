@@ -11,7 +11,7 @@
 // ci-run: node tests/tally-window-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tally-window-pure.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/tally.js src/session/tally-sections.js src/session/tally-intents.js src/data/text/tally.js src/styles/windows.css
+// mutant-anchors: src/shell/windows/tally.js src/shell/tally-asks.js src/session/tally-sections.js src/session/tally-intents.js src/data/text/tally.js src/styles/windows.css
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // WHY (architecture audit item 8; lane/c-rules-in-node 2026-11-20). tests/tally-window.mjs was the fourth most expensive guard CI runs
@@ -105,7 +105,7 @@ function cssWords(base) {
 /** The modules the rules read, from `base` (the repository, or a temp copy of src with a mutant planted). */
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { LINKS: [['en', (await imp('src/data/text/link.js')).LINK_TEXT], ['pt-BR', (await imp('src/data/text/pt-BR/link.js')).LINK], ['pl-PL', (await imp('src/data/text/pl-PL/link.js')).LINK]], TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
+  return { LINKS: [['en', (await imp('src/data/text/link.js')).LINK_TEXT], ['pt-BR', (await imp('src/data/text/pt-BR/link.js')).LINK], ['pl-PL', (await imp('src/data/text/pl-PL/link.js')).LINK]], TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'), TA: await imp('src/shell/tally-asks.js'),
     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
     TP: await imp('src/session/town-poll.js'), TH: await imp('src/shell/widgets/tally-hud.js'), BAR: await imp('src/shell/widgets/hunt-topbar.js'),
     IT: await imp('src/shell/widgets/iron-tasks.js'), L: await imp('src/data/lang.js') };
@@ -244,6 +244,16 @@ async function pure(base) {
     const pay = (cache) => M.TW.keeperSay(Object.assign({}, M.TS.tallyOf(characterOf({ tally: clone(TALLY) })), { held: [], paidToday: 1, recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache }] }), false, true, null, []);
     if (pay('cache_mosslight_glade') !== "There you go, 4,900 gp, a Steel Helm and a Poacher's Sack. Want another task?" || pay(null) !== 'There you go, 4,900 gp and a Steel Helm. Want another?') fails.push('TW-22 her pay line reads ' + JSON.stringify([pay('cache_mosslight_glade'), pay(null)]));
     const rows = [{ task: 'a', bandMin: 5 }, { task: 'b', bandMin: 24 }, { task: 'c', bandMin: 16 }], at = (on) => M.TW.foldBoard(rows, 16, on).near.map((r) => r.task).join('');
+/* 2340: what the bag had no room for, named; a pay she could not make says both are full; the reader keeps only the pay's own ids */
+    const sent = (stored, cache = 'cache_mosslight_glade') => { const row = { claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache, stored };
+      const tl = M.TS.parseTally(Object.assign(clone(TALLY), { held: [], paid_today: 1, recent: [row] })); return M.TW.keeperSay(tl, false, true); };
+    const told = [sent(['steel_helm', 'cache_mosslight_glade']), sent(['cache_mosslight_glade']), sent(['steel_helm'], null), sent(['not_paid'], null)];
+    if (JSON.stringify(told) !== JSON.stringify(["There you go, 4,900 gp. Your bag was full, so I sent a Steel Helm and a Poacher's Sack to Storage.", "There you go, 4,900 gp and a Steel Helm. Your bag was full, so I sent a Poacher's Sack to Storage.",
+      'There you go, 4,900 gp. Your bag was full, so I sent a Steel Helm to Storage.', 'There you go, 4,900 gp and a Steel Helm. Want another?'])) fails.push('TW-22 a pay sent to Storage reads ' + JSON.stringify(told));
+    /* ...and the notice names it too, its press opening Storage; a pay the bag took whole keeps the kind's own press (the Inventory) */
+    const lineOf = (stored) => M.TA.tallyPaidLines(characterOf({ tally: Object.assign(clone(TALLY), { recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', stored }] }) }), 'Brask')[0];
+    const [went, stayed] = [lineOf(['steel_helm']), lineOf([])];
+    if (!/ Sent to Storage: a Steel Helm\.$/.test(went.text) || went.action !== 'storage' || went.button !== 'Open Storage' || /Storage/.test(stayed.text) || 'action' in stayed) fails.push('TW-22 the notice of a pay sent to Storage reads ' + JSON.stringify([went, stayed]));
     if (at(true) !== 'cab' || at(false) !== 'abc') fails.push('TW-22 the board\'s order reads ' + JSON.stringify([at(true), at(false)]));
   }
 
@@ -356,6 +366,8 @@ const MUTANTS = [
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],
   /* TW-22: the daily board */
+  ['her pay line forgets Storage', 'src/shell/windows/tally.js', "if (justPaid && paid && (paid.stored || []).length) return paidStoredSay(paid);", ''],
+  ['the notice of a pay in Storage opens the Inventory', 'src/shell/tally-asks.js', ", action: 'storage', button: t('away.needs_open_storage') }", ' }'],
   ['her pay line forgets the cache', 'src/shell/windows/tally.js', "paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid'", "'tally.say_paid'"],
   ['the board changes its order with the daily board off', 'src/shell/windows/tally.js', '  if (daily) open.sort(', '  open.sort('],
   ['a hero alone reads a four\'s time', 'src/shell/windows/tally.js', "const time = four ? (o.party ? ", "const time = four ? (true ? "],

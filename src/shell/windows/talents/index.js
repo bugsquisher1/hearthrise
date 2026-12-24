@@ -84,22 +84,22 @@ const DRAW = {
   row: (p) => line(p.label, p.value, p.tone),
   change: (p) => '<p class="hw-row"><span>' + esc(p.label) + '</span><b>' + esc(p.from) + ' › <em class="is-' + (p.good ? 'gain' : 'loss') + '">' + esc(p.to) + '</em></b></p>',
   option: (p) => '<button type="button" class="rw-option' + (p.on ? ' is-sel' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.badge ? '<small>' + esc(p.badge) + '</small>' : '') + '</b>' + p.lines.map((l) => '<span>' + esc(l) + '</span>').join('') + '</button>',
-  act: (p) => '<div class="rw-act"><p>' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + '</p>' + press(p.label, p.act, p) + '</div>',
+  act: (p) => '<div class="rw-act"><p>' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + press(p.label, p.act, p) + '</div>',
   choice: (p) => '<button type="button" class="rw-option' + (p.on ? ' is-sel' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.value ? '<small>' + esc(p.value) + '</small>' : '') + '</b><span class="rw-two">' + esc(p.small) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</span>'
     + (p.facts || []).map(([k, x, tone]) => '<span>' + esc(k) + ' <em class="is-' + tone + '">' + esc(x) + '</em></span>').join('') + '</button>',
   more: (p) => '<details class="hs-more rw-more"><summary class="hh-tool is-link">' + esc(t('controls.details')) + '</summary><div class="rw-more-in">' + partsHtml(p.rows) + '</div></details>',
   list: (p) => partsHtml(p.rows),
   name: (p) => '<label class="rw-build"><span>' + esc(p.label) + '</span><input type="text" maxlength="24" value="' + esc(p.value) + '" data-hs-act="tl-name" data-build="' + p.id + '" autocomplete="off" spellcheck="false"></label>',
 };
-/* what folds is one Details, last */
-const partsHtml = (parts) => { const rest = parts.filter((p) => p.p === 'more').flatMap((p) => p.rows); return parts.filter((p) => p.p !== 'more').map((p) => DRAW[p.p](p)).join('') + (rest.length ? DRAW.more({ rows: rest }) : ''); };
+/* what folds is one Details, last; what the Roads' own list says already (`wide`) is left to the wide panel */
+const partsHtml = (all) => { const parts = all.filter((p) => !p.wide), rest = parts.filter((p) => p.p === 'more').flatMap((p) => p.rows); return parts.filter((p) => p.p !== 'more').map((p) => DRAW[p.p](p)).join('') + (rest.length ? DRAW.more({ rows: rest }) : ''); };
 /* the panel a press of the foot opened stands where the picked talent does: a phone has room for one. A talent's own press stands under what it
    says, never scrolled away */
 function sideHtml(v, sc, now) {
   const p = popOf(v, sc, now);
   if (p) return '<div class="rw-head"><h3>' + esc(p.title) + '</h3></div><div class="rw-body">' + partsHtml(p.parts) + '</div>' + (p.acts.length ? '<div class="rw-acts">' + p.acts.map((b) => press(b.label, b.act, b)).join('') + '</div>' : '');
   const all = sc.side === 'bonuses', parts = all ? bonusesOf(v) : panelOf(v, sc), acts = parts.filter((x) => x.p === 'act');
-  return '<div class="hw-tabs" role="tablist">' + [['talent', 'roads.tab_talent'], ['bonuses', 'roads.tab_bonuses']].map(([id, key]) => tab(t(key), 0, sc.side === id, 'tl-side', { 'data-side': id })).join('') + '</div><div class="rw-body">' + partsHtml(parts.filter((x) => x.p !== 'act')) + '</div>' + (acts.length ? '<div class="rw-deeds">' + partsHtml(acts) + '</div>' : '');
+  return '<div class="hw-tabs" role="tablist">' + [['talent', 'roads.tab_talent'], ['bonuses', 'roads.tab_bonuses']].map(([id, key]) => tab(t(key), 0, sc.side === id, 'tl-side', { 'data-side': id })).join('') + '</div><div class="rw-body' + (parts.some((x) => x.p === 'option') ? ' is-choice' : '') + '">' + partsHtml(parts.filter((x) => x.p !== 'act')) + '</div>' + (acts.length ? '<div class="rw-deeds">' + partsHtml(acts) + '</div>' : '');
 }
 
 // ── THE FOOT ────────────────────────────────────────────────────────────

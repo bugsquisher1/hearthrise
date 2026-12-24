@@ -96,7 +96,7 @@ export function patchBody(host, ctx) {
   /* a question nobody pressed for takes the keys, so Escape shuts it and not the window under it */
   if (asked) over.querySelector('[aria-pressed="true"], button').focus({ preventScroll: true });
   /* the panel's lines would show through at the edges of one that stands over it */
-  cls(root, 'is-under', (sc.pop === 'saved' || sc.pop === 'commit') && !!over.firstChild);
+  cls(root, 'is-under', ['saved', 'commit', 'vow'].includes(sc.pop) && !!over.firstChild);
   fit(root, sc, v);
   if (!artReady()) loadArt(ctx.doc).then(() => { if (host.isConnected) patchBody(host, ctx); }, () => {});
 }
@@ -166,7 +166,7 @@ export function actBody(ctx, host, action, ev, el) {
   const sc = scratchOf(cs), v = viewOf(cs, sc), repaint = () => { if (host.isConnected) patchBody(host, ctx); };
   if (!v) return false;
   const field = () => { const at = /** @type {HTMLInputElement | null} */ (root.querySelector('.itl-name input')); return at ? at.value : ''; };
-  const act = (name, on) => actTalents(ctx, sc, v, name, on, repaint, { field, learned: (s, after, p) => sendPulse(ctx, s, after, p) });
+  const act = (name, on) => actTalents(ctx, sc, v, name, on, repaint, { field, board: true, learned: (s, after, p) => sendPulse(ctx, s, after, p) });
   if (ev.type === 'keydown') return onKey(ctx, root, sc, ev, repaint, v, act);
   if (ev.type !== 'click' || action === 'tl-name') return false;
   hideTip(ctx.doc);

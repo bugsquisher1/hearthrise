@@ -26,19 +26,20 @@ import { gearLocked, wearBlock } from '../gear-gate.js';
 import { needOf, shortOf } from '../item-lore.js';
 import { assignToBar } from '../bar-assign.js';
 import { itemIconHtml, itemName } from './bits.js';
+import { statusRow, line } from './iron-waits.js';
 import { ammoKindName, lastSlotName, needRow, patchBody, ruleHtml, ruleSec } from './iron-supplies.js';
 
 const strOf = (it) => Number(it.rangeStrB || it.strB) || 0;
 
-/** Can a hero of `role` use item `id` in the ammo slot: a shot its weapon looses, or a whetstone for its blade? Pure. */
-export function fitsSlot(role, id) {
+/** Can a hero of `role` use item `id` in the ammo slot: a shot its weapon (`arm`: hunt-roles.js shotArmOf) looses, or a whetstone for its blade? Pure. */
+export function fitsSlot(role, id, arm = null) {
   const it = ITEMS[id];
-  return !!it && (shootsItem(role, it) || (!!HUNT_ROLES[role] && HUNT_ROLES[role].melee && honeOf({ ammo: id }, ITEMS) === id));
+  return !!it && (shootsItem(role, it, arm) || (!!HUNT_ROLES[role] && HUNT_ROLES[role].melee && honeOf({ ammo: id }, ITEMS) === id));
 }
 
 /** What the hero carries for the slot beside what it wears, the weakest first: [{ id, n, short }]. `short`: what it still asks (item-lore.js shortOf), or null. Pure. */
-export function carriedFor(role, bag, worn, skills) {
-  return (bag || []).filter((r) => r.qty > 0 && r.id !== worn && fitsSlot(role, r.id)).map((r) => ({ id: r.id, n: r.qty, short: shortOf(r.id, skills, null) }))
+export function carriedFor(role, bag, worn, skills, arm = null) {
+  return (bag || []).filter((r) => r.qty > 0 && r.id !== worn && fitsSlot(role, r.id, arm)).map((r) => ({ id: r.id, n: r.qty, short: shortOf(r.id, skills, null) }))
     .sort((a, b) => strOf(ITEMS[a.id]) - strOf(ITEMS[b.id]) || (a.id < b.id ? -1 : 1));
 }
 
@@ -59,11 +60,11 @@ export function equipTipHtml(ctx, id, n) {
     + IK.row(t('ironhud.spent'), spentWords(id)) + needRow(ctx.character, id), IK.row(t('hud.ir_carried'), whole(n)));
 }
 
-/** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'. */
-export const emptySocketTip = (of) => IK.tip({ name: lastSlotName(of), sub: t('ironhud.none') }, IK.row(t('ironhud.used_with'), t('ironhud.fits_' + of)), IK.row(t('ironhud.click'), t('ironhud.change_' + of)));
+/** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'; `arm`: the weapon that shoots ('bow' or 'crossbow'), named alone; `dry`: the hero's weapon has nothing it can fire (the red !). */
+export const emptySocketTip = (of, dry = false, arm = null) => IK.tip({ name: lastSlotName(of), sub: t('ironhud.none') }, (dry ? statusRow(t('ironhud.st_miss'), 'loss') + line(t('hud.ammo_none_title')) : '') + IK.row(t('ironhud.used_with'), t('ironhud.fits_' + (arm || of))), IK.row(t('ironhud.click'), t('ironhud.change_' + of)));
 
 /**
- * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.
+ * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, arm (the weapon's kind), bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.
  */
 export function patchEquip(pane, ctx, n, msg) {
   const cs = ctx.character, p = n.plan, worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, qty = (id) => ((n.bag || []).find((r) => r.id === id) || { qty: 0 }).qty;
@@ -71,9 +72,9 @@ export function patchEquip(pane, ctx, n, msg) {
   const line = (id, count, under, end) => '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, id) + '</span><span class="hi-r-edit"><b>' + esc(itemName(id)) + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span>'
     + givesHtml(id) + '<span class="hi-stock"><b>' + whole(count) + '</b><small>' + t('hud.ir_carried') + '</small></span><span class="hi-eq-end">' + end + '</span></li>';
   const press = (id) => (hunting && !shoots ? '<small class="hi-eq-need">' + esc(t('details.why_town')) + '</small>' : hunting && onBar.has(id) ? '' : IK.btn(t(hunting ? 'ironhud.use' : 'ironhud.equip'), { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': id, 'aria-label': t(hunting ? 'ironhud.use' : 'ironhud.equip') + ': ' + itemName(id) } }));
-  const list = carriedFor(n.role, n.bag, worn, skillsOf(cs)), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
+  const list = carriedFor(n.role, n.bag, worn, skillsOf(cs), n.arm), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
   const uses = !!worn && !!p.next && p.next.id === worn;
-  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + line(worn, qty(worn), !fitsSlot(n.role, worn) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', '') + '</ol>' : none(t('ironhud.none')))
+  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + line(worn, qty(worn), !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', '') + '</ol>' : none(t('ironhud.none')))
     + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
     + IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq">' + list.map((r) => line(r.id, r.n, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.short ? '<small class="hi-eq-need">' + esc(needOf(r.id, skillsOf(cs), null).brief) + '</small>' : press(r.id))).join('') + '</ol>'
       : none(t('ironhud.no_' + p.of)));

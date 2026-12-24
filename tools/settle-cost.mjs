@@ -50,7 +50,7 @@ const LABELS = [
 const labelOf = (sql) => (LABELS.find(([k]) => k(sql)) || [null, 'tick: ' + sql.replace(/\s+/g, ' ').trim().slice(0, 50)])[1];
 
 export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer', windowMs = 90000, door = 'fire', db: given,
-  upTo, edgeRoot, pg = false, helloState = null, anchorMs = null, level = 20, tier = null, gear = null, beforeEnter = null } = {}) {
+  upTo, edgeRoot, pg = false, helloState = null, anchorMs = null, level = 20, tier = null, gear = null, beforeEnter = null, still = false } = {}) {
   if (!['fire', 'player', 'pieces', 'viewed'].includes(door)) throw new Error('door is fire | player | pieces | viewed');
   if (pg && upTo) throw new Error('--pg replays this tree\'s whole chain; --upto is PGlite only');
   const H = (await import('../tests/hunt-sessions-settle.mjs')).HARNESS;
@@ -125,7 +125,8 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
   const sids = [];
   for (const uid of uids) {
     await asUser(uid);
-    const e = await one(db, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)`, [hunt, JSON.stringify(kit.bag), idem()]);
+    /* the Risk the page showed this press (1912-party-told-before-bold.sql): a hero joining a hunt on Bold is refused unless it was told */
+    const e = await one(db, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid, public.hr_party_hunt_risk(public.hr_hunt_party_of($4::uuid, 0)))`, [hunt, JSON.stringify(kit.bag), idem(), uid]);
     if (!e || e.ok !== true) throw new Error('enter refused: ' + JSON.stringify(e));
     sids.push(e.session.id);
   }
@@ -199,17 +200,23 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
              public.hr_seed($1::uuid, $2::int, $4)::text as salt, public.hr_perks_of($1::uuid, $2::int) as perks`, [u, 0, 'accrue:x', 'intent:accrue:x']);
     /* the shipped client's ask names the version its record holds whole (character-session.js, the have field): the last answer
        that carried the character. A tree whose edge does not read it answers as it always did. */
-    const v = await M.HS.settleHunt({ exec: execSelf, user: u, slot: 0, mode: 'settle', bucket: null, project: true, live: true, ...(held === null ? {} : { have: held }), ...o });
+    const v = await M.HS.settleHunt({ exec: execSelf, user: u, slot: 0, mode: 'settle', bucket: null, project: true, live: true, ...budget(), ...(held === null ? {} : { have: held }), ...o });
     if (v && v.body && v.body.state && Number.isSafeInteger(v.body.version)) held = v.body.version;
     return v;
   };
+  /* `still`: the engine's timers stand at zero, for a test that compares what two doors store. A run is cut after HUNT_RUN_CUT_MS of real
+     time, so on a busy machine one door saved a shorter window than the other and the worlds differed with nothing wrong
+     (danger-db and carry-over-db, 2026-12-23). A cost bench leaves it off: it measures those timers. */
+  const zero = () => 0;
+  const budget = () => (still ? { budget: M.HS.engineBudget(undefined, zero, zero, null) } : {});
   const phases = { read: 0, propose: 0, commit: 0, wall: 0 };
   const kills = [];
   const killsOf = (out) => (out.members || []).reduce((n, m) => n + Number((m.delta && m.delta.journal && m.delta.journal.meta && m.delta.journal.meta.kills) || 0), 0);
   const ledgerRows = async () => Number(await one(db, `select count(*) from public.player_ledger where session_id = any($1::uuid[])`, [sids]));
   /* `so`: the viewed hello's own options for this one window (tests/danger-db.mjs DZ-7: `{ minWindowMs: 0 }`, the floor a switch's
-     collect settles at mid-hunt, set-activity.js collectCurrentWindow), so a viewed window may be shorter than HUNT_SETTLE_MIN_MS */
-  const settle = async (toMs, so = {}) => {
+     collect settles at mid-hunt, set-activity.js collectCurrentWindow), so a viewed window may be shorter than HUNT_SETTLE_MIN_MS.
+     `quiet`: no early asks before it (DZ-10: with an end of the hunt already due, an ask settles it instead of answering the start point) */
+  const settle = async (toMs, { quiet = false, ...so } = {}) => {
     const t0 = performance.now();
     try {
       if (door === 'fire' && !seam) {
@@ -225,7 +232,7 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
         return { fire: hunts };
       }
       if (door === 'fire') {
-        const r = (await M.TK.runTick({ exec, atMs: toMs,
+        const r = (await M.TK.runTick({ exec, atMs: toMs, ...(still ? { engineClock: zero, swingClock: zero } : {}),
           body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: windowMs, hunts: uids.map((u, i) => ({ user_id: u, slot: 0, session_id: sids[i] })) } })).body;
         if (!r.hunts || r.hunts.settled < 1) throw new Error('the fire settled nothing: ' + JSON.stringify(r.hunts || r));
         return { fire: r.hunts };
@@ -233,7 +240,7 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
       if (door === 'viewed') {
         const w = Math.round((toMs - from) / windowMs);
         const early = Math.floor((w * VIEWED_ASKS[0]) / VIEWED_ASKS[1]) - Math.floor(((w - 1) * VIEWED_ASKS[0]) / VIEWED_ASKS[1]);
-        for (let i = 0; i < early; i++) {
+        for (let i = 0; i < early && !quiet; i++) {
           const a = await hello({ minWindowMs: 1e15 });
           if (a.reason !== 'below_min_span' || !a.body.hunt_live || (!a.body.state && a.body.hunt_slim !== true)) throw new Error('an early ask did not answer the live start point: ' + JSON.stringify({ o: a.outcome, r: a.reason }));
           if (recording) { asks++; answers.push(a.body); }

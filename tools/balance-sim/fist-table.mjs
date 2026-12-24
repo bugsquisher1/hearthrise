@@ -102,7 +102,7 @@ const storeRuneOf = (M, family, magic) => { const t = runeTier(magic); return t 
 function fistBar(M, el, magic, dear) {
   const out = [];
   if (dear) out.push(slot(M, el.family + '_palm', storeRuneOf(M, el.family, magic)));
-  return out.concat([slot(M, el.family + '_hands'), slot(M, 'power_strike'), slot(M, 'mend')]);
+  return out.concat([slot(M, el.family + '_hands'), slot(M, 'power_strike')]);
 }
 
 const WAYS = { fist: { style: 'sword', fist: true }, hammer: { style: 'hammer' }, sword: { style: 'sword' }, axes: { style: 'axes' }, tank: { style: 'tank' },

@@ -120,8 +120,6 @@ export function lineOf(ev, n) {
   const line = (type, text) => ({ key: ev.key, type, units: [ev.u, ev.t].filter(Number.isInteger), text: ev.tr ? traitsSaid(ev, text) : text });
   switch (ev.type) {
     case 'dmg': {
-      /* a Bodyguard's share (damage.js landOn): the guard takes part of a blow at a back-row ally */
-      if (ev.ability === 'bodyguard') return line('taken', t('log.guard', { target: b, n: ev.amount }));
       const how = ev.ability && ev.ability !== 'basic' ? ' ' + t('battle.with', { ability: abilityName(ev.ability) }) : '';
       /* a shooter's plain blow is a shot from range, not a hit at arm's length */
       if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot', { who: a, target: b, n: ev.amount }));
@@ -146,7 +144,7 @@ export function lineOf(ev, n) {
     }
     /* A kill's XP is LEVEL XP (xp-share.js); a skill's own level-up names the skill (Tyler 2026-10-22: say which XP). */
     case 'xp': return line('xp', t('battle.gains_level_xp', { a, amount: ev.amount }));
-    /* A skill level that unlocks a move (abilities.js unlock) says so: nothing else told a player Turning Blow was ready (lane/d-area-playtest). */
+    /* A skill level that unlocks a move (abilities.js unlock) says so: nothing else told a player Sweeping Blow was ready (lane/d-area-playtest). */
     case 'level': return line('xp', t('battle.reaches', { a, skillName: ev.skill === 'level' ? t('battle.level') + ' ' : t('battle.level_2', { skill: skillName(ev.skill) }) + ' ', level: ev.level, skill: unlockedBy(ev.skill, ev.level) }));
     case 'eat': case 'drink':
       return line('supply', t(ev.type === 'eat' ? 'battle.eats' : 'battle.drinks', { who: a, item: itemName(ev.item) }) + (ev.source === 'store' ? t('battle.bought_from_the_store') : ' ' + t('battle.from_the_bag')));

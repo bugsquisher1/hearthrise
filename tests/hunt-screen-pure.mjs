@@ -338,22 +338,21 @@ async function pure(base) {
     S.role = 'healer'; S.discipline = 'restoration';
     cs = characterOf(env);
     const wrong = whyOf(M, cs, 0) || {};
-    /* slot 0's Power Strike names EVERY discipline that casts it (action-facts.js weaponsFor, d190f3abc: its first discipline alone
-       said Shield). Since the spell rule it is shield, sword and club, not dual axes, so the words list them; Turning Blow, every melee
-       weapon but the shield, reads as the label */
-    if (wrong.text !== 'Requires Shield, sword, club, hammer or bare hands' || !wrong.strike || !wrong.glyph) fails.push('HS-20 the wrong-weapon slot reads ' + JSON.stringify(wrong));
+    /* slot 0's Power Strike and a slot holding Sweeping Blow each name the one worn set that casts it (action-facts.js weaponsFor): since
+       2026-12-23 no two weapon types share a move, and the staff has nothing in either's place */
+    if (wrong.text !== 'Requires Sword and shield' || !wrong.strike || !wrong.glyph) fails.push('HS-20 the wrong-weapon slot reads ' + JSON.stringify(wrong));
     const strike0 = env.hunt_settings.slots[0];
     env.hunt_settings.slots[0] = Object.assign({}, strike0, { action: { type: 'ability', id: 'turning_cut' } });
     const cut = whyOf(M, characterOf(env), 0) || {};
-    if (cut.text !== 'Requires Melee weapon (no shield)' || !cut.strike || !cut.glyph) fails.push('HS-20 the Turning Blow slot reads ' + JSON.stringify(cut));
+    if (cut.text !== 'Requires Club, hammer or bare hands' || !cut.strike || !cut.glyph) fails.push('HS-20 the Sweeping Blow slot reads ' + JSON.stringify(cut));
     env.hunt_settings.slots[0] = strike0;
     sweep(cs, 'the healer bar');
     /* A SLOT THIS PARTY CAN'T FIRE: wanting more hurt heroes than the party holds never holds. Not struck: it says so, and the
        slot shows what it wants where an item shows its count, ahead of the mana it is also short of. */
-    S.slots[9] = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'allies_below', op: 'gte', value: 3, subject: 'under_80' }], join: 'and', usable: true };
+    S.slots[9] = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'allies_below', op: 'gte', value: 3, subject: 'under_80' }], join: 'and', usable: true };
     cs = characterOf(env);
     const short = whyOf(M, cs, 9) || {};
-    if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.strike || !short.glyph || short.need !== '3+') fails.push('HS-20 the group heal this party can\'t fire reads ' + JSON.stringify(short));
+    if (short.text !== 'This slot waits for 3 or more heroes under 80% health, and your party has 2.' || short.strike || !short.glyph || short.need !== '3+') fails.push('HS-20 the slot this party can\'t fire reads ' + JSON.stringify(short));
     sweep(cs, 'the bar with a slot waiting on a party');
     delete S.slots[9];
     delete S.role; delete S.discipline;

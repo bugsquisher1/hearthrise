@@ -128,7 +128,7 @@ export const COACH_TEXT = Object.freeze({
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Choose a Risk',
   risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',
-  risk_pick_in: 'On Steady, heroes cannot die. On Bold, Rares are 25% more likely, but monsters hit 15% harder and heroes can die.',
+  risk_pick_in: 'On Steady, heroes cannot die. On Bold, Rares are 25% more likely and the party can go past Depth 20, but heroes can die.',
   /* a Blessing matters only where a hero can die: Bold, or after a death */
   bless_title: 'Bless Before Bold',
   /* stamina low: the redesign's top-up is a hunting block (src/data/time-blocks.js) */
@@ -223,7 +223,7 @@ export const COACH_TEXT = Object.freeze({
   next_tamsins_rats: 'Take Tamsin\'s Task',
   next_enter: 'Enter {ground}',
   next_enter_party: 'Enter {ground} as a Party',
-  next_load_shot: 'Load Arrows',
+  next_load_shot: 'Load Ammo',
   next_tamsin_owes: 'Collect from Tamsin',
   next_talent_point: 'Spend Talent Points',
   next_stamina_low: 'Buy Extra Hunting Time',

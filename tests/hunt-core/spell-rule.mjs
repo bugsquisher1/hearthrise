@@ -1,5 +1,5 @@
 // tests/hunt-core/spell-rule.mjs — EVERY CAST IS A SHARE OF ITS CASTER'S OWN BLOW, PLAYED (balance program plan lane L17, engine batch 2;
-// Tyler 2026-11-21: 21-5 every cast a share of the caster's blow, 21-6 the bar budget, 32-2 Cleave merges into Turning Blow, 32-3 the axes
+// Tyler 2026-11-21: 21-5 every cast a share of the caster's blow, 21-6 the bar budget, 32-2 Cleave merges into Sweeping Blow, 32-3 the axes
 // lose Power Strike, 32-4 Mend heals 11% of max HP, 32-5 the hammer's Earth rune strike, 32-8 sized at Level 10 and Level 60). Run by
 // run-all.mjs. The rule is TYPED here, never asked of the engine, so the engine can't agree with itself:
 //   top = floor(maxHit x share / 1000); a hit rolls max(ceil(top / 2), base lo)..max(top, base hi), loses the monster's defence, then
@@ -22,7 +22,7 @@
 //   power-strike-beats-a-swing  the plan's test: on the career kit at Levels 10, 60 and 110 (tools/balance-sim gear and skill lines, the
 //                             unit's own max hit and its real to-hit on a same-Level regular), Power Strike lands more than a plain swing
 //   bar-budget                G23: every family's offense rows fill at most its cap (0.85, the tank 0.6, the Healer 0.3) of the 2 s lane
-//   both-paths                BOTH PATHS (CLAUDE.md §4): a lone axes hero on its default bar (Turning Blow, Rend and its bleed, whose stacks
+//   both-paths                BOTH PATHS (CLAUDE.md §4): a lone axes hero on its default bar (Sweeping Blow, Rend and its bleed, whose stacks
 //                             ride the world between settles) for an hour of the world tick, watched (10 s settles) and with the browser
 //                             closed (10 min settles): the same kills, Level XP, damage taken, deaths, Rend casts and store bill, to the unit
 //
@@ -79,14 +79,17 @@ const cases = {
     for (const row of rows) {
       const avg = [];
       for (const maxHit of [20, 80]) {
-        const got = play(M, row.id, maxHit);
+        /* (a party-only row never casts alone: Frost Slam) */
+        const got = play(M, row.id, maxHit, row.party === true ? { ally: true } : null);
         if (!got.casts.length || !got.dmg.length) return row.id + ' at max hit ' + maxHit + ': no cast landed (' + JSON.stringify(got.casts.slice(0, 1)) + ')';
         const step = row.rune ? STEP[4] : 1000;
         if (got.casts.some((c) => (row.rune ? c.version !== 5 || c.power !== step : false))) return row.id + ': cast ' + JSON.stringify(got.casts[0]) + ', want version V at ' + step;
         const t = topOf(maxHit, row.hitPm), b = row.base || [1, 1];
         /* (the caster hunts alone here: a row under the alone rule, abilities.js aloneHitPm, lands that much harder; beside an ally, its step alone) */
         const band = (mult) => [Math.floor((Math.max(Math.ceil(t / 2), b[0]) * mult) / 1000), Math.floor((Math.max(t, b[1]) * mult) / 1000)];
-        const [lo, hi] = band(Math.floor((step * M.AD.alonePmOf(row, true)) / 1000));
+        /* (the row's own situations, abilities.js situationPm: two monsters here, so `few` always holds; a status it asks for and a monster it opened up hold on some casts) */
+        const few = row.few ? row.few.pm : 1000, most = Math.floor((few * (row.vsStatus ? row.vsStatus.pm : 1000) * (1000 + (row.opens || 0))) / 1e6);
+        const alone = Math.floor((step * M.AD.alonePmOf(row, true)) / 1000), lo = band(Math.floor((alone * few) / 1000))[0], hi = band(Math.floor((alone * most) / 1000))[1];
         const out = got.dmg.filter((n) => n < Math.max(1, lo) || n > hi);
         if (out.length) return row.id + ' at max hit ' + maxHit + ': hits ' + JSON.stringify(out.slice(0, 5)) + ' outside the rule\'s ' + lo + '..' + hi;
         if (Number.isInteger(row.aloneHitPm)) {
@@ -110,10 +113,10 @@ const cases = {
       if (seen.some((n) => n !== want && !(field === 'healPm' && n < want))) return id + ' at max hit ' + maxHit + ': landed ' + JSON.stringify(seen.slice(0, 4)) + ', the rule ' + want;
       if (field === 'healPm' && !seen.includes(want)) return id + ' at max hit ' + maxHit + ': never healed the rule\'s ' + want + ' (' + JSON.stringify(seen.slice(0, 4)) + ')';
     }
-    /* MEND: 11% of the caster's own max HP, whatever its blow (Tyler 32-4) */
+    /* THE RECOVERY ABILITIES THAT TOOK OVER FROM MEND heal a share of the caster's own max HP, whatever its blow (Tyler 32-4's rule): Stand Fast 8% */
     for (const maxHit of [5, 80]) {
-      const got = play(M, 'mend', maxHit, { maxHp: 1000, hp: 400 });
-      if (!got.heal.length || got.heal.some((n) => n !== 110)) return 'Mend at max hit ' + maxHit + ' and 1000 max HP healed ' + JSON.stringify(got.heal.slice(0, 4)) + ', the rule 110';
+      const got = play(M, 'stand_fast', maxHit, { maxHp: 1000, hp: 400 });
+      if (!got.heal.length || got.heal.some((n) => n !== 80)) return 'Stand Fast at max hit ' + maxHit + ' and 1000 max HP healed ' + JSON.stringify(got.heal.slice(0, 4)) + ', the rule 80';
     }
     return null;
   },
@@ -145,14 +148,16 @@ const cases = {
       if (['enemy', 'area', 'line', 'ring'].includes(r.target) && !A.landsBlow(r) && !r.status) return r.id + ' strikes with no share of the blow';
     }
     if (JSON.stringify(M.runes.RUNE_TIERS.map((t) => t.stepPm)) !== JSON.stringify(STEP)) return 'the version steps are ' + M.runes.RUNE_TIERS.map((t) => t.stepPm);
-    if (A.ABILITIES.cleave) return 'Cleave is still a row (32-2: merged into Turning Blow)';
+    if (A.ABILITIES.cleave) return 'Cleave is still a row (32-2: merged into Sweeping Blow)';
     if (A.ABILITIES.power_strike.disciplines.includes('dual_axe')) return 'the two axes still hold Power Strike (32-3)';
     const tc = A.suggestedTrigger(A.ABILITIES.turning_cut);
-    if (JSON.stringify(tc) !== JSON.stringify([{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])) return 'a new Turning Blow slot starts ' + JSON.stringify(tc) + ', want 2 in its ring';
+    if (JSON.stringify(tc) !== JSON.stringify([{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])) return 'a new Sweeping Blow slot starts ' + JSON.stringify(tc) + ', want 2 in its ring';
     /* (Quarry Blow reworked into Stagger, 23-spell-audit.md wave 3: still the club's Earth rune strike from Level 1, at 60% of its share) */
     const q = A.ABILITIES.stagger;
     if (A.ABILITIES.quarry_blow || !q || JSON.stringify(q.disciplines) !== '["club"]' || q.rune !== 'chalked_earth_rune' || !A.landsBlow(q) || q.unlock || q.hitPm !== 840) return 'Stagger is no club-only Earth rune strike from Level 1 at 840: ' + JSON.stringify(q);
-    if (A.ABILITIES.mend.healHpPm !== 110 || !A.ABILITIES.mend.universal) return 'Mend does not heal 11% of max HP: ' + JSON.stringify(A.ABILITIES.mend);
+    /* (Mend is gone, each weapon its own recovery, owner 2026-12-23: a share of max HP, or of the damage it does) */
+    const rec = Object.values(A.ABILITIES).filter((r) => r.type === 'recovery');
+    if (A.ABILITIES.mend || rec.length !== 6 || rec.some((r) => r.takes !== 'mend' || !(r.healHpPm || r.leechPm || r.shieldPm))) return 'the recovery abilities: ' + JSON.stringify(rec.map((r) => r.id));
     return null;
   },
   'power-strike-beats-a-swing': async (M) => {
@@ -178,9 +183,10 @@ const cases = {
     return null;
   },
   'bar-budget': (M) => {
+    /* (a Recovery ability on the offense lane, Reprisal and Red Harvest, waits for a hurt hero, about a dozen casts an hour measured: no part of the steady bar) */
     const CAP = { '*': 0.85, shield: 0.6, restoration: 0.3 };
     for (const d of M.AD.DISCIPLINE_IDS) {
-      const fill = Object.values(M.AD.ABILITIES).filter((r) => r.lane === 'offense' && !r.replaces && r.disciplines.includes(d)).reduce((s, r) => s + M.AD.ABILITY_LANES.offense / r.cdMs, 0);
+      const fill = Object.values(M.AD.ABILITIES).filter((r) => r.lane === 'offense' && !r.replaces && r.type !== 'recovery' && r.disciplines.includes(d)).reduce((s, r) => s + M.AD.ABILITY_LANES.offense / r.cdMs, 0);
       if (fill > (CAP[d] ?? CAP['*']) + 1e-9) return d + ' fills ' + fill.toFixed(2) + ' of its offense lane, its cap ' + (CAP[d] ?? CAP['*']);
     }
     return null;
@@ -218,7 +224,7 @@ const mutants = [
   { name: 'Power Strike at half its share (half a swing again, as before the rule)', case: 'power-strike-beats-a-swing',
     edits: [[AD, "    target: 'enemy', hitPm: 720, base: [7, 13] }),", "    target: 'enemy', hitPm: 350, base: [7, 13] }),"]] },
   { name: 'the axes keep Power Strike (32-3 undone: the axes over the bar budget)', case: 'bar-budget',
-    edits: [[AD, "disciplines: ['shield', 'sword', 'club', ...(FIST_LINE.live", "disciplines: ['shield', 'sword', 'dual_axe', 'club', ...(FIST_LINE.live"]] },
+    edits: [[AD, "disciplines: ['shield', ...(FIST_LINE.live", "disciplines: ['shield', 'dual_axe', ...(FIST_LINE.live"]] },
   { name: 'the beginner\'s floor is dropped (a Level 1 strike a share of a blow of 4)', case: 'the-first-hours-hold',
     edits: [[AD, "  return Array.isArray(row.base) ? [Math.max(lo, row.base[0]), Math.max(top, row.base[1])] : [lo, top];", '  return [lo, top];'],
       [AD, "  const floored = (n) => (Number.isInteger(row.base) ? Math.max(n, row.base) : n);", '  const floored = (n) => n;']] },

@@ -483,12 +483,23 @@ async function planRules(base) {
   if (swapRead !== 'power_strike turning_cut hunters_mark cooked_shrimp salted_shrimp thin_turnip_juice flame_volley precision_shot -') fails.push('AW-27 the bar after bow to club reads ' + JSON.stringify(swapRead));
   if (barAfterSwap({ discipline: 'club', slots: [barSlot('ability', 'power_strike'), barSlot('consume', 'cooked_shrimp')] }) !== null) fails.push('AW-27 a bar with nothing left behind is restated anyway');
   /* the Healer's round trip, as Marigold played it: staff (restoration) to spellbook (destruction) and back gives the bar she had */
-  const healerBar = [barSlot('ability', 'mend'), barSlot('ability', 'greater_mend'), barSlot('ability', 'circle_of_renewal'), barSlot('ability', 'green_sickness'), barSlot('ability', 'protective_ward'), null, barSlot('consume', 'cooked_shrimp')];
+  const healerBar = [barSlot('ability', 'clear_spring'), barSlot('ability', 'greater_mend'), barSlot('ability', 'circle_of_renewal'), barSlot('ability', 'green_sickness'), barSlot('ability', 'protective_ward'), null, barSlot('consume', 'cooked_shrimp')];
   const ids = (w) => (w || []).slice(0, 8).map((x) => (x ? x.action.id : '-')).join(' ');
   const onBook = barAfterSwap({ discipline: 'destruction', slots: healerBar });
   const back = barAfterSwap({ discipline: 'restoration', slots: onBook || healerBar });
-  if (ids(onBook || healerBar).split(' ').filter((x) => /mend|renewal|sickness|ward/.test(x)).length !== 5) fails.push('AW-27 a swap to the spellbook took moves off the bar: ' + JSON.stringify(ids(onBook)));
+  if (ids(onBook || healerBar).split(' ').filter((x) => /mend|spring|renewal|sickness|ward/.test(x)).length !== 5) fails.push('AW-27 a swap to the spellbook took moves off the bar: ' + JSON.stringify(ids(onBook)));
   if (ids(back || onBook || healerBar) !== ids(healerBar)) fails.push('AW-27 staff to spellbook and back reads ' + JSON.stringify(ids(back || onBook)) + ', want the bar as it was, ' + JSON.stringify(ids(healerBar)));
+  /* AW-27 EACH WEAPON READS THE BAR AS ITS OWN MOVES (owner 2026-12-23, no shared abilities): a sword and shield's bar on a hammer shows and
+     saves the hammer's moves, the shield's own trail behind, and the shield back on reads the bar it left */
+  const { settingsView } = await imp('src/session/hunt-sections.js');
+  const seen = (discipline, slots) => settingsView({ preset: 0, discipline, slots });
+  const tankBar = [barSlot('ability', 'challenge'), barSlot('ability', 'power_strike'), barSlot('ability', 'mend'), barSlot('consume', 'cooked_shrimp')];
+  const readAs = (v) => v.slots.map((x) => x.action.id).join(' ');
+  const onShield = seen('shield', tankBar), onHammer = barAfterSwap(seen('club', tankBar));
+  if (readAs(onShield) !== 'challenge power_strike stand_fast cooked_shrimp') fails.push('AW-27 a saved sword and shield bar reads ' + JSON.stringify(readAs(onShield)));
+  if (ids(onHammer) !== 'crack_plate dig_in challenge cooked_shrimp - - - -') fails.push('AW-27 that bar on a hammer reads ' + JSON.stringify(ids(onHammer)));
+  const tankAgain = barAfterSwap(seen('shield', onHammer.filter(Boolean)));
+  if (tankAgain !== null || readAs(seen('shield', onHammer.filter(Boolean))) !== 'power_strike stand_fast challenge cooked_shrimp') fails.push('AW-27 the shield back on reads ' + JSON.stringify(readAs(seen('shield', onHammer.filter(Boolean)))));
   /* AW-27 A BOW WITH NOTHING LOADED WON'T ATTACK, AND THE PAGE SAYS SO BEFORE ENTER (the kit's bow: 0 kills in 7 minutes) */
   const bowSet = (o) => sess({ hunt_settings: { preset: 0, presets: [], role: 'ranger', slots: [], store: STORE }, inventory: { bronze_arrows: 50 }, ...o });
   const empty = say(bowSet({ equipment: { weapon: 'practice_bow' } }));
@@ -720,7 +731,7 @@ async function planRules(base) {
   const KIND_64 = { heal: ['food', 'Food'], mana: ['drink', 'Drink'] };
   for (const b of BASIC_SUPPLIES) {
     if (KIND_64[b.kind]) want64.push(['tier ' + b.partner, KIND_64[b.kind][0], ['A', 'melee_dps', [eat(b.partner), eat(b.id)], { [b.partner]: 7 }, { weapon: 'steel_hatchets' }], KIND_64[b.kind][1] + ': 7 ' + manyName(nameOfItem(b.partner)) + ', then ' + b.n + ' (' + b.price.toLocaleString('en-US') + ' gp)']);
-    else if (!/_rune$/.test(b.id)) want64.push(['tier ' + b.partner, 'ammo', ['A', 'ranger', [shoot('loaded')], { [b.partner]: 7 }, { weapon: 'willow_longbow', ammo: b.partner }], 'Ammo: 7 ' + nameOfItem(b.partner) + ' (loaded), then ' + b.n + ' (' + b.price.toLocaleString('en-US') + ' gp per ' + sheafOfRow(b) + ' shots)']);
+    else if (!/_rune$/.test(b.id)) want64.push(['tier ' + b.partner, 'ammo', ['A', 'ranger', [shoot('loaded')], { [b.partner]: 7 }, { weapon: /_bolts$/.test(b.partner) ? 'willow_crossbow' : 'willow_longbow', ammo: b.partner }], 'Ammo: 7 ' + nameOfItem(b.partner) + ' (loaded), then ' + b.n + ' (' + b.price.toLocaleString('en-US') + ' gp per ' + sheafOfRow(b) + ' shots)']);
     else {
       const spell = Object.values(SPELLS).find((a) => a.rune === b.partner);
       if (spell) want64.push(['tier ' + b.partner, 'rune', ['A', 'mage', [spellStore(spell.id, b.id)], { [b.partner]: 7 }, { weapon: 'practice_staff' }], 'Runes: 7 ' + runeWordsOf(spell.rune, 7) + ', then ' + b.n + ' (' + b.price + ' gp per 2 casts)']);
@@ -821,7 +832,7 @@ async function planRules(base) {
     const past = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword', 3], ['mithril_sword', 40]], seasoned, 55);
     if (ops2(past) !== '{"weapon":"mithril_sword"}' || past.choices.length || UP.upgradeWords(past) !== 'Upgrade: Mithril Sword (+' + d('mithril_sword', 'bramble_blade', 'atkB') + ' Melee Accuracy)')
       fails.push('AW-21 a Level 55 hero in a Bramble Blade with Mithril Swords in the bag reads ' + ops2(past) + ' / ' + JSON.stringify(past.choices) + ' / ' + UP.upgradeWords(past));
-    const vines = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword_true', 2]], sk(30), 30);
+    const vines = plan({ weapon: 'bramble_blade', shield: 'practice_shield' }, [['steel_sword_true', 2]], sk(44), 30);
     if (ops2(vines) !== '{}' || JSON.stringify(vines.choices) !== '[{"slot":"weapon","ids":["steel_sword_true"],"keeps":"bramble_blade","lost":[{"cls":"plant","pct":7}]}]')
       fails.push('AW-21 a real trade stopped asking: Level 30 (the Glade, Walking Vines) in a Bramble Blade with True Steel Swords reads ' + ops2(vines) + ' / ' + JSON.stringify(vines.choices));
     /* a bane lands 7% on an open ground (the scale's cap), so the plain Steel Sword, a tier up, wins even on the Vines (systems audit 2026-12-22) */
@@ -1031,9 +1042,35 @@ async function planRules(base) {
   const { upgradeOf } = await imp('src/shell/widgets/upgrade-line.js');
   const bare = { state: { level_xp: 200 }, level: levelBlock(200), inventory: { bronze_helm: 1, leather_helmet: 1 }, equipment: { weapon: 'practice_club' }, hunt_settings: { preset: 0, role: 'melee_dps', slots: [] }, skills: { melee: { xp: 0, level: 1 }, defense: { xp: 0, level: 1 } } };
   if (upgradeOf({ read: (k) => bare[k] }).ops.helmet !== 'bronze_helm') fails.push('AW-21 a hammer hero with no pick would put on ' + JSON.stringify(upgradeOf({ read: (k) => bare[k] }).ops));
-  /* its role's weight settles it, not the piece that guards most: the same hero played as a ranger */
-  const ranger = { ...bare, hunt_settings: { preset: 0, role: 'ranger', slots: [] } };
+  /* its role's weight settles it, not the piece that guards most: the same hero as a ranger with no weapon on (with one, the weapon's role is the weight: dressWeight) */
+  const ranger = { ...bare, equipment: {}, hunt_settings: { preset: 0, role: 'ranger', slots: [] } };
   if (upgradeOf({ read: (k) => ranger[k] }).ops.helmet !== 'leather_helmet') fails.push('AW-21 a ranger with no pick would put on ' + JSON.stringify(upgradeOf({ read: (k) => ranger[k] }).ops));
+  /* A HERO IS DRESSED IN ITS ROLE'S WEIGHT WHATEVER TAMSIN PAYS IT IN (every role: Tyler 2026-12-23) (live 2026-12-23: a Level 34 sword and shield with light picked there; the company's Start took off
+     the heavy pieces it had put on by hand). The browser's pick and the server's, over one hero's sections: a worn light piece goes for the heavy one, a
+     worn heavy one stays, a bare slot with only medium in the bag still takes it (light costs Melee Accuracy, so it never beats bare); with no weapon a worn piece keeps its weight. */
+  {
+    const { wearInputOf, pickUpgrades } = await imp('src/core/upgrade-pick.js');
+    const TANK = { weapon: 'iron_sword', shield: 'ironbound_shield' };
+    const wears = (equipment, inventory, weight) => {
+      const env = { state: { level_xp: 5045775 }, level: levelBlock(5045775), inventory, equipment, hunt_settings: { preset: 0, role: { iron_sword: equipment.shield ? 'tank' : 'melee_dps', practice_bow: 'ranger', practice_wand: 'mage', practice_staff: 'healer' }[equipment.weapon] || null, slots: [] },
+        skills: { melee: { xp: 0, level: 1 }, defense: { xp: 0, level: 1 } }, tally: { held: [], recent: [], order: [], paid_today: 0, per_day: 3, held_max: 3, weight } };
+      return ops2(upgradeOf({ read: (k) => env[k] })) + ops2(pickUpgrades(wearInputOf((k) => env[k], 0)));
+    };
+    const both = (o) => JSON.stringify(o) + JSON.stringify(o), helm = both({ helmet: 'iron_helm' });
+    for (const [what, got, want] of [
+      ['worn light, heavy in the bag', wears({ ...TANK, helmet: 'adept_helmet' }, { iron_helm: 1 }, 'light'), helm],
+      ['worn light, no pick at Tamsin\'s', wears({ ...TANK, helmet: 'adept_helmet' }, { iron_helm: 1 }, null), helm],
+      ['worn heavy, light in the bag', wears({ ...TANK, helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({})],
+      ['bare, both in the bag', wears(TANK, { iron_helm: 1, adept_helmet: 1 }, 'light'), helm],
+      ['bare, only light in the bag', wears(TANK, { adept_helmet: 1 }, 'light'), both({})],
+      ['bare, only medium in the bag', wears(TANK, { studded_helmet: 1 }, 'light'), both({ helmet: 'studded_helmet' })],
+      ['no shield, light picked', wears({ weapon: 'iron_sword', helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({})],
+      ['a bow, heavy picked', wears({ weapon: 'practice_bow', helmet: 'iron_helm' }, { studded_helmet: 1 }, 'heavy'), both({ helmet: 'studded_helmet' })],
+      ['a wand, heavy picked', wears({ weapon: 'practice_wand', helmet: 'adept_helmet' }, { iron_helm: 1 }, 'heavy'), both({})],
+      ['a staff, heavy picked', wears({ weapon: 'practice_staff', helmet: 'iron_helm' }, { adept_helmet: 1 }, 'heavy'), both({ helmet: 'adept_helmet' })],
+      ['no weapon, light picked', wears({ helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({})],
+    ]) if (got !== want) fails.push('AW-21 a hero, ' + what + ', puts on ' + got + ', wanted ' + want);
+  }
   /* A TIER STEP (designer ruling 2026-10-31, played: Marlow, Level 16 in a full Bronze plate set, wore none of ten Iron
      Platebodies, since each one alone broke the set's +1% critical chance): the next tier of the worn weight goes on, and
      the line names the set bonus it ends. */
@@ -1276,7 +1313,7 @@ async function itemTruthRules(base) {
     const it = ITEMS[id] || DRINK_ITEMS[id], uses = usesOf(id), said = uses.join('. '), srcs = sourcesOf(id).join('. ');
     if (!uses.length || /undefined|NaN/.test(said + srcs + kindWords(id))) fails.push('AW-60 ' + id + ' reads ' + JSON.stringify([kindWords(id), srcs, said]));
     if (/Fired from/.test(said) && !(it.slot === 'ammo' && it.reqSkill === 'ranged')) fails.push('AW-60 ' + id + ' says it is fired from a bow: ' + said);
-    if (it.slot === 'ammo' && it.reqSkill === 'ranged' && !/Bow or crossbow ammo/.test(said)) fails.push('AW-60 the shot ' + id + ' reads ' + said);
+    if (it.slot === 'ammo' && it.reqSkill === 'ranged' && !(it.firedBy === 'crossbow' ? /Crossbow ammo/ : /Bow ammo/).test(said)) fails.push('AW-60 the shot ' + id + ' reads ' + said);
     if (it.slot === 'ammo' && it.reqSkill === 'melee' && !/sharpens a melee weapon, wears out every \d+ swings/.test(said)) fails.push('AW-60 the whetstone ' + id + ' reads ' + said);
     if (it.slot === 'ammo' && it.reqSkill === 'magic' && !/^Rune/.test(kindWords(id))) fails.push('AW-60 the rune ' + id + ' is headed ' + kindWords(id));
     if (/Sell it at the shop/.test(said) && !(Number(it.v) > 0)) fails.push('AW-60 ' + id + ' says to sell it, and the shop bids nothing on it');
@@ -1895,12 +1932,12 @@ async function playtestRules(base) {
   if (!leather.includes('|Item Level|4|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
   if (plain(tipHtml('mithril_arrows', {})).includes('Item Level')) fails.push('AW-84 an arrow\'s card names an item Level');
   /* AW-85 */
-  const { talentsSectionOf } = await imp('src/session/talent-sections.js');
-  const sec = (o) => ({ live: true, level: 20, nodes: {}, auto: null, ...o });
+  const { talentsOf } = await imp('src/session/talent-sections.js');
+  const sec = (o) => ({ live: true, level: 20, hand: 'destruction', weapons: {}, hearth: {}, auto: false, ...o });
   /* 'level': every reset under the free Level (1473-talent-reset-free.sql); a label the server never sends reads as none */
   const rq = [sec({ reset: { available: true, price: 1200, free: null } }), sec({ reset: { available: true, price: 0, free: 'first' } }), sec({ reset: { available: false, why: 'reset_limit', price: null } }),
     sec({ reset: { available: true, price: 0, free: 'level' } }), sec({ reset: { available: true, price: 0, free: 'gift' } })]
-    .map((s) => JSON.stringify(talentsSectionOf(s).reset));
+    .map((s) => JSON.stringify(talentsOf({ read: () => s }).reset));
   if (rq.join('|') !== '{"price":1200,"free":null}|{"price":0,"free":"first"}|null|{"price":0,"free":"level"}|{"price":0,"free":null}') fails.push('AW-85 the reset quote reads ' + rq.join(' | '));
   const { resetTalents } = await imp('src/session/talent-intents.js');
   let call = null;
@@ -1910,10 +1947,10 @@ async function playtestRules(base) {
   const { talentWatch } = await imp('src/shell/talent-news.js');
   const watch = talentWatch();
   const at = (slot, s) => watch.news({ slot, read: (k) => (k === 'talents' ? s : null) }, () => false, 'Mira');
-  const L9 = { 'fireball.r1': true }, L11 = { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true };
-  const told = [at(0, sec({ level: 9, nodes: L9, auto: 'party' })), at(0, sec({ level: 11, nodes: L11, auto: 'party' })),
-    at(1, sec({ level: 9, nodes: L9 })), at(1, sec({ level: 11, nodes: L11 }))].map((x) => (x ? x.kind + ':' + x.text : null));
-  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent (Fireball)' || told[2] !== null || told[3] !== null)
+  const on = (n) => ({ destruction: { steps: { wildfire: n }, picks: {}, both: [], bonus: {} } });
+  const told = [at(0, sec({ level: 4, weapons: on(1), auto: true })), at(0, sec({ level: 6, weapons: on(3), auto: true })),
+    at(1, sec({ level: 4, weapons: on(1) })), at(1, sec({ level: 6, weapons: on(3) }))].map((x) => (x ? x.kind + ':' + x.text : null));
+  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent (Wildfire)' || told[2] !== null || told[3] !== null)
     fails.push('AW-85 the talent line reads ' + JSON.stringify(told) + ' (want nothing on a load or with the rule off, one line naming the road at a level-up)');
   /* AW-105 (live audit 2026-12-07): a Buy or Recruit press that cannot go looks off, by the server's values */
   const { gearBuyOff } = await imp('src/shell/windows/training.js');
@@ -1936,7 +1973,7 @@ const MUTANTS = [
   ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);', ' || TEMPER_SPENDS.has(id) || benchSpends(id);'],
   ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
   ['ff6: a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
-  ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
+  ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo], arm)', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo], arm)'],
   ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
   ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')]", "['eat', t('bar.verb_eat')]"],
@@ -1945,8 +1982,8 @@ const MUTANTS = [
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
   ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],
-  ['ff6: the section drops the reset quote', 'src/session/talent-sections.js', '    reset: resetOf(sec.reset),', '    reset: null,'],
-  ['ff6: a press of the player\'s own is told as the rule\'s', 'src/shell/talent-news.js', ' || !now.auto || ', ' || '],
+  ['ff6: the section drops the reset quote', 'src/session/talent-sections.js', '    reset: quoteFrom(sec.reset), on', '    reset: null, on'],
+  ['ff6: a press of the player\'s own is told as the rule\'s', 'src/shell/talent-news.js', ' || !tl.auto || ', ' || '],
   /* QA pass 14 (AW-63b): a hero new to the party reads Rejoin */
   ['qa14: a seat that never went reads Rejoin', 'src/hunt-view/summary-model.js', "return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';", "return 'hunts.rejoin';"],
   /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */
@@ -2034,7 +2071,9 @@ const MUTANTS = [
   ['plans: AW-21 the server wears a locked stack', 'src/core/upgrade-pick.js', " && !locked.has(id)).map(", ").map("],
   ['plans: AW-21 a worn piece off the chosen weight moves to a lower tier (ruling 2b)', 'src/core/upgrade-pick.js', " && notLower(it, cur);\n", ";\n"],
   ['plans: AW-21 a move to the chosen weight hides what it gives up (ruling 2b)', 'src/shell/upgrade-plan.js', '.concat((p.costs || []).slice(0, gains))', ''],
-  ['plans: AW-21 the window never reads the role', 'src/shell/widgets/upgrade-line.js', "prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };", "prefer: t ? t.weight : null };"],
+  ['plans: AW-21 the window never reads the role', 'src/shell/widgets/upgrade-line.js', "prefer: preferredWeight(chosen, eq, s ? s.role : null) };", "prefer: chosen };"],
+  ['plans: AW-21 the server dresses a hero in the weight Tamsin pays it in', 'src/core/upgrade-pick.js', "const chosen = dressWeight(equipment);", "const chosen = (read('tally') || {}).weight || null;"],
+  ['plans: AW-21 only a tank is dressed in its role\'s weight', 'src/core/upgrade-pick.js', "WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;", "({ tank: 'heavy' })[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;"],
   ['plans: Equip upgrades lets a set bonus hold a hero below the next tier', 'src/core/upgrade-pick.js', '  const set = !fits.some((id) => tierStep(ITEMS[id], curIt)) && !free.some((p) => tierStep(ITEMS[p.base], curIt));', '  const set = true;'],
   ['plans: AW-21 a piece\'s resistance is not on its card (lane/c-krell-uniques)', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });\n", ''],
   ['plans: AW-21 the card reads a resistance as a tenth of itself', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });", "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v / 10) });"],
@@ -2123,13 +2162,13 @@ const MUTANTS = [
   ['plans: AW-65 the loaded shot offers nothing of the worn ammo', 'src/shell/carry-in.js', "return (a.id === 'loaded' ? worn : a.id) === id;", 'return a.id === id;'],
   ['plans: AW-65 a struck slot never says its stock waits in the bag', 'src/shell/action-facts.js', '  const inPack = (id) => ((pack || []).find((r) => r.id === id) || {}).have || 0;', '  const inPack = () => 0;'],
   ['plans: AW-65 a shot waiting for its level is carried in with no word of the wait', 'src/shell/carry-in.js', '  return need ? need.text : null;', '  return null;'],
-  ['plans: AW-65 a waiting shot offers the carry as what makes it fire', 'src/shell/action-facts.js', "  const shot = shotProblem(a, set && set.role, skills);", "  const shot = (pack || []).some((r) => r.id === a.id) ? '' : shotProblem(a, set && set.role, skills);"],
+  ['plans: AW-65 a waiting shot offers the carry as what makes it fire', 'src/shell/action-facts.js', "  const shot = shotProblem(a, set && set.role, skills, set && set.arm);", "  const shot = (pack || []).some((r) => r.id === a.id) ? '' : shotProblem(a, set && set.role, skills, set && set.arm);"],
   ['plans: AW-65 a spell whose runes are above the level says only that the server refused', 'src/shell/action-facts.js', "    if (sl.usable === false && sl.why === 'rune_level') {", '    if (false) {'],
   ['plans: AW-65 a store rune above the level says only that the server refused', 'src/shell/action-facts.js', "    if (sl.usable === false && sl.why === 'store_level') {", '    if (false) {'],
   ['plans: AW-27 a store rune above the level is promised as what casts', 'src/shell/hunt-go.js', "  const off = sl.why === 'store_off' || sl.why === 'store_level';", "  const off = sl.why === 'store_off';"],
   ['plans: AW-64 a worn slot with none left is not said', 'src/shell/hunt-go.js', "const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : (dry ? [dry] : [])", "const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : []"],
   ['plans: AW-64 a stack no shot reaches is not said', 'src/shell/hunt-go.js', ": t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '')", ": '' : '')"],
-  ['plans: AW-64 a whetstone reads as a spare arrow', 'src/shell/hunt-go.js', ': carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot', ': carried.filter((r) => r.qty > 0 && ammoPerShot'],
+  ['plans: AW-64 a whetstone reads as a spare arrow', 'src/shell/hunt-go.js', ': carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id], s.arm) && ammoPerShot', ': carried.filter((r) => r.qty > 0 && ammoPerShot'],
   /* the loaded slot's shot is read where its cost line is (cast-facts.js stockOf since v0.2.111; bar-draft storeOf no longer sees `worn`) */
   ['plans: AW-64 the loaded slot names a store shot it never buys', 'src/shell/cast-facts.js', "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? worn : a.id;", "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? 'steel_arrows' : a.id;"],
   ['plans: AW-64 ammo under its skill is said as what flies', 'src/shell/ammo-plan.js', "    if (short) { if (!locked.some((l) => l.id === id)) locked.push({ id, text: short.text }); continue; }\n", ''],

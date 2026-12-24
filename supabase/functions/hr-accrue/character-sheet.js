@@ -89,8 +89,9 @@ export function characterSheetOf(env, perks, nowMs) {
   const buffs = buffQueueFromServer(Array.isArray(env.buffs) ? env.buffs : [], nowMs);
   const perkState = perks && perks.ok === true ? perks : null;
   const bonus = bonusFor(perkState, liveBuffHost(() => buffs));
-  /* (Temper's seated ranks as a hunt reads them: the damage and both protections left them out) */
-  const snap = heroSnapshot({ skills, levelXp }, { eq, equipment, items: ITEMS, bonus, setBonus, profile, temperSteps: (perkState && perkState.temperSteps) || null });
+  /* (Temper's seated ranks and the worn pieces' rarity as a hunt reads them: the damage and both protections left them out) */
+  const snap = heroSnapshot({ skills, levelXp }, { eq, equipment, items: ITEMS, bonus, setBonus, profile, temperSteps: (perkState && perkState.temperSteps) || null,
+    wornRarity: (perkState && perkState.wornRarity) || null });
   const blow = damageRange(snap, COMBAT_BALANCE.critMult);
   const mit = mitigationOf(snap.armour, snap.level);
   /* THE HIT CHANCE is against a regular of this hero's own Level as the formula writes one (src/data/to-hit.js evasionFor at

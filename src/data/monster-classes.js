@@ -41,7 +41,7 @@ import { say } from './lang.js';
 export { ELEMENTS };
 
 /** The weapon triangle axis. NOTE: 'neutral' is deliberately absent. */
-export const WEAPON_AXES = Object.freeze(['sword', 'hammer', 'ranged', 'magic']);
+export const WEAPON_AXES = Object.freeze(['sword', 'hammer', 'axe', 'ranged', 'magic']);
 
 /* ── The eleven classes ───────────────────────────────────────────────────
    `elementPerMonster: true` means the class does NOT print an element
@@ -75,8 +75,8 @@ export const MONSTER_CLASSES = Object.freeze({
   },
   plant: {
     id: 'plant', name: 'Plant', order: 3,
-    line: 'Slow\nWeak: Swords, Fire\nResists: Bows, Poison',
-    weaponWeak: 'sword', weaponResist: ['ranged'],
+    line: 'Slow\nWeak: Axes, Fire\nResists: Bows, Poison',
+    weaponWeak: 'axe', weaponResist: ['ranged'],
     elements: { ember: -15, poison: 25 },
   },
   humanoid: {

@@ -25,6 +25,7 @@
 //        apply     node tools/apply-migration.mjs <file>            one per file, in order; each saves what it replaces first
 //        edge      node tools/deploy-edge.local.mjs --deploy        when the engine moved; it verifies the live hash itself
 //        hash      the live payload_sha256 read again               = node tools/pack-edge.mjs hr-accrue --hash
+//        back      node tools/step-back.local.mjs back --try      with --try-back only: the way back proven on live, or it stops before the site
 //        push      git push origin HEAD:main                        only if main is still where the run saw it
 //        site      https://hearthrise.net/src/build-info.js          until it serves X.Y.Z, or pages.yml refuses
 //   3. THE GAP: seconds from the first change to production (an apply, else the edge) to the site serving the version.
@@ -56,7 +57,7 @@ export const inWorktree = (cwd) => /[\\/]\.claude[\\/]worktrees[\\/]/.test(`${cw
 export const SHIP_RULES = Object.freeze({
   worktreeRefusesGo: true, version: true, branch: true, clean: true, onOrigin: true, mainUnder: true, proof: true,
   stagedOnly: true, unknownRefuses: true, token: true, keepFirst: true, edgeBeforePush: true, mainStill: true, stopAtFirst: true,
-  edgeOrder: true, edgePlanRefuses: true, retryLocks: true,
+  edgeOrder: true, edgePlanRefuses: true, retryLocks: true, backBeforePush: true,
 });
 
 /* A file that lost a lock race with the running world (deadlock 40P01, lock timeout 55P03) rolled back whole, as every apply is one
@@ -146,7 +147,8 @@ export function plan(f, k = {}) {
   const push = [{ id: 'push', kind: 'main', label: `push ${String(f.head).slice(0, 9)} to main (now ${String(f.mainSha).slice(0, 9)})` },
     { id: 'site', kind: 'site', label: `wait for the site to serve ${f.ver}` }];
   const server = [...applies.filter((s) => side.get(s.file) === 'before'), ...tail, ...applies.filter((s) => side.get(s.file) === 'after')];
-  steps.push(...(K.edgeBeforePush ? [...server, ...push] : [...push, ...server]));
+  const back = f.tryBack ? [{ id: 'back', kind: 'edge', label: 'prove the way back on live (step-back back --try: run, checked, rolled back)' }] : [];
+  steps.push(...(K.edgeBeforePush ? [...server, ...(K.backBeforePush ? [...back, ...push] : [...push, ...back])] : [...push, ...server, ...back]));
   if (edge && !K.keepFirst) steps.push(keep);
   return steps;
 }
@@ -229,8 +231,8 @@ async function liveSite() {
 }
 
 /** Every fact the checks and the plan need, read-only. */
-export async function readFacts(ver, { go = false, from = null } = {}) {
-  const f = { ver, go, from, cwd: process.cwd() };
+export async function readFacts(ver, { go = false, from = null, tryBack = false } = {}) {
+  const f = { ver, go, from, tryBack, cwd: process.cwd() };
   f.build = (readFileSync(join(ROOT, 'src/build-info.js'), 'utf8').match(/version:\s*'([^']+)'/) || [])[1];
   f.branch = tryGit(['rev-parse', '--abbrev-ref', 'HEAD']);
   f.head = tryGit(['rev-parse', 'HEAD']);
@@ -289,6 +291,7 @@ function realIo(f, manifest) {
         return { ...r, attempted: !!snap };
       }
       if (s.id === 'edge') { manifest.edge = { previous: f.edge.live, deployed: f.edge.want }; return node(['tools/deploy-edge.local.mjs', '--deploy']); }
+      if (s.id === 'back') return node(['tools/step-back.local.mjs', 'back', '--try']);
       if (s.id === 'hash') { const live = await liveEdge(); return { ok: live === f.edge.want, out: `live ${live.slice(0, 12) || '?'}, want ${f.edge.want.slice(0, 12)}` }; }
       if (s.id === 'push') {
         const now = (tryGit(['ls-remote', 'origin', 'refs/heads/main']) || '').split('\t')[0];
@@ -321,10 +324,10 @@ function realIo(f, manifest) {
 async function main(argv) {
   if (argv.includes('--selftest')) return selftest();
   const ver = String(argv[0] || '').replace(/^v/, '');
-  if (!/^\d+\.\d+\.\d+$/.test(ver)) { console.error('usage: node tools/ship-release.local.mjs X.Y.Z [--go] [--from <file>] | --selftest'); return 2; }
+  if (!/^\d+\.\d+\.\d+$/.test(ver)) { console.error('usage: node tools/ship-release.local.mjs X.Y.Z [--go] [--from <file>] [--try-back] | --selftest'); return 2; }
   const go = argv.includes('--go');
   const from = argv.includes('--from') ? argv[argv.indexOf('--from') + 1] : null;
-  const f = await readFacts(ver, { go, from });
+  const f = await readFacts(ver, { go, from, tryBack: argv.includes('--try-back') });
   console.log(`ship v${ver}: ${String(f.head).slice(0, 9)} on ${f.branch}; main ${String(f.mainSha).slice(0, 9)}; site ${f.site}; engine live ${f.edge.live.slice(0, 12) || '?'}, this ${f.edge.want.slice(0, 12)}`);
   console.log(`  proof: ${f.proof.why}`);
   for (const m of f.migrations) console.log(`  migration ${m.file}: ${m.state}${m.state === 'excluded' ? ' (not applied: excluded from the chain)' : m.state === 'APPLIED' ? ' (its note says applied: skipped)' : ''}`);
@@ -400,6 +403,11 @@ export async function shipChecks(k = {}) {
   want(sIds === 'keep,apply:1300-one.sql,apply:1301-two.sql,edge,hash,apply:1303-three.sql,push,site', `with release-plan's edge right after 1301 the plan is ${sIds}`);
   want(planInOrder(plan(split, k)), 'an after-file apply between the edge and main reads as out of order');
   want(problems(plantedFacts({ edgePlan: { ...split.edgePlan, refusals: ['EDGE COLLISION: planted'] } }), k).length > 0, 'a plan release-plan refuses is shipped');
+  want(plan({ ...split, tryBack: true }, k).map((s) => s.id).join(',') === 'keep,apply:1300-one.sql,apply:1301-two.sql,edge,hash,apply:1303-three.sql,back,push,site' && planInOrder(plan({ ...split, tryBack: true }, k)),
+    'the way back is not proven between the server and the site');
+  const refused = stubIo('back');
+  await runSteps(plan({ ...split, tryBack: true }, k), refused, k);
+  want(!refused.ran.includes('push') && !refused.ran.includes('site'), 'the site goes out over a way back that was refused');
   want(plan(plantedFacts({ from: '1301-two.sql' }), k).filter((s) => s.kind === 'db').map((s) => s.file).join(',') === '1301-two.sql,1303-three.sql', '--from does not resume at its file');
   want(!plan(plantedFacts({ edge: { want: 'e'.repeat(64), live: 'e'.repeat(64) } }), k).some((s) => s.kind === 'edge' || s.id === 'keep'), 'an unchanged engine is deployed');
   want(mainMoved(f, H('c'), k) && !mainMoved(f, f.mainSha, k), 'a push over a main that moved since the checks goes ahead');

@@ -1,0 +1,186 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/talents/panel.js — THE TALENTS WINDOW'S SIDE PANEL, AS PARTS: the picked talent with what learning it changes and its press,
+// or every number the build adds up to. Each look (iron-side.js; index.js on a phone) draws the same parts its own way.
+//
+//   A PICK IS A STRING:  s|<road>|<step>   r|<road>   h|<attribute>|<rank>   f|<favored enemy>
+//   settle(v, sc)        where the window stands when nothing is picked: the next step the hero would take
+//   panelOf(v, sc)       the parts, in order: { p: 'head' | 'fx' | 'sec' | 'row' | 'change' | 'option' | 'act' | 'gap' | 'more', ... }
+//   bonusesOf(v)         the parts of Active Bonuses
+//   pressOf(v, sc)       what the picked talent's press takes (reading.js reach), for the map's preview and the press itself
+// An icon is a reference ([kind, id, ...]) the look turns into its own picture.
+// ════════════════════════════════════════════════════════════════════════
+import { COMBAT_BALANCE } from '../../../core/combat.js';
+import { bothAt, bonusWorth, hearthWorth, spentHearth } from '../../../core/roads.js';
+import { FIRST_ROAD, ROAD_RULES, STEPS } from '../../../data/roads.js';
+import { ROAD_SAYS } from '../../../data/road-says.js';
+import { traitName, traitSlot } from '../../../render/source-names.js';
+import '../../../data/text/late/roads.js';
+import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/book.js';
+import { traitSentence } from '../../../render/trait-lines.js';
+import { whole } from '../../../render/format.js';
+import { dec } from '../../../data/lang.js';
+import { nameOf as heroName } from '../../../session/item-sections.js';
+import { bothLeft, changesOf, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
+  reachBonus, reachRank, roadOf, roadsOf, roadsOpen, saysAll, share, signed, stateOf, stepName, stepsOn, switched, toneOf, totalsOf, VOW, whyWords, withBoth } from './reading.js';
+
+const MAX = ROAD_RULES.hearthMax;
+const gap = Object.freeze({ p: 'gap' });
+/* facts a hero can choose without: a phone folds them under Details, the new interface's wide panel shows them */
+/** @param {any[]} rows @returns {any} */
+const more = (rows) => ({ p: 'more', rows });
+const sec = (text) => ({ p: 'sec', text });
+const row = (label, value, o = {}) => ({ p: 'row', label, value: String(value), ...o });
+const fx = (list, cost = false) => list.map((text) => ({ p: 'fx', text, cost }));
+const change = (c) => ({ p: 'change', label: fxName(c.key), from: signed(c.from), to: signed(c.to), good: goodOf(c.key, c.to - c.from) > 0 });
+/* the Bonus Ranks' worth on a line, with what they are in its card */
+const worthRow = (n) => row(t('roads.bonus_value'), t('roads.bonus_worth', { n: dec(Math.round(bonusWorth(n) * 10) / 10), max: ROAD_RULES.bonusTop }), { card: { name: t('roads.bonus_ranks'), lines: [t('roads.bonus_tip', { max: ROAD_RULES.bonusTop })] } });
+
+// ── WHERE IT STANDS ─────────────────────────────────────────────────────
+const split = (sel) => { const [kind, id, n] = String(sel || '').split('|'); return { kind, id, n: Number(n) || 0 }; };
+export const stepSel = (id, k) => 's|' + id + '|' + k;
+export const roadSel = (id) => 'r|' + id;
+export const rankSel = (id, n) => 'h|' + id + '|' + n;
+const valid = (v, s) => (v.isHearth ? (s.kind === 'h' && !!attributeOf(s.id)) || (s.kind === 'f' && !!favoredOf(s.id)) : ['s', 'r'].includes(s.kind) && !!roadOf(s.id) && roadOf(s.id).weapon === v.weapon);
+/* the next step of the Road the hero follows, walks or would be offered; its Vow learned: the Road itself (Bonus Ranks) */
+function homeOf(v) {
+  if (v.isHearth) {
+    const a = HEARTH.find((h) => ranksOn(v.b, h.id) < MAX && !reachRank(v, h.id, ranksOn(v.b, h.id) + 1).block) || HEARTH.find((h) => ranksOn(v.b, h.id) >= MAX) || HEARTH[0];
+    return rankSel(a.id, Math.min(MAX, ranksOn(v.b, a.id) + 1));
+  }
+  const first = v.b.follow || mainRoad(v.b) || FIRST_ROAD[v.weapon];
+  const id = [first, ...roadsOf(v.weapon).map((r) => r.id)].find((x) => stepsOn(v.b, x) < FULL && !lockOf(v, x, stepsOn(v.b, x)));
+  return id ? stepSel(id, stepsOn(v.b, id)) : roadSel(first);
+}
+export function settle(v, sc) {
+  if (!valid(v, split(sc.sel))) { sc.sel = homeOf(v); sc.pick = null; }
+}
+
+// ── THE PRESS ───────────────────────────────────────────────────────────
+/** The option the panel stands on at a pick: the one pressed, the build's own, else the first. */
+export function pickedAt(v, sc, id, k) {
+  const c = STEPS[k], held = stepsOn(v.b, id) > k ? v.b.picks[id + '.' + c] : null, r = roadOf(id);
+  return r[c].some((o) => o.id === sc.pick) ? sc.pick : held || r[c][0].id;
+}
+/** What the picked talent's press takes: { kind: 'step' | 'switch' | 'rank' | 'bonus', id, k?, n, build, block }, or null (nothing to learn here).
+    @returns {any} */
+export function pressOf(v, sc) {
+  const { kind, id, n } = split(sc.sel);
+  if (kind === 's') {
+    const pick = isPick(n) ? pickedAt(v, sc, id, n) : null;
+    if (stepsOn(v.b, id) <= n) return { kind: 'step', id, k: n, ...reach(v, id, n, pick) };
+    const c = STEPS[n];
+    return isPick(n) && !keepsBoth(v.b, id, c) && pick !== v.b.picks[id + '.' + c] ? { kind: 'switch', id, k: n, n: 0, build: switched(v.b, id, c, pick), block: null } : null;
+  }
+  if (kind === 'r') return stepsOn(v.b, id) >= VOW ? { kind: 'bonus', id, ...reachBonus(v, id) } : null;
+  if (kind !== 'h') return null;
+  const at = ranksOn(v.b, id), to = at >= MAX ? at + 1 : Math.max(at + 1, Math.min(n, MAX));
+  return { kind: 'rank', id, to, ...reachRank(v, id, to) };
+}
+/* the words beside a press: its price, or why it waits */
+const costWords = (hearth, n) => t(hearth ? 'roads.hearth_cost' : 'roads.road_cost', { count: n });
+function waits(v, p, hearth) {
+  const b = p.block;
+  if (!b) return { why: t('roads.cost'), bold: costWords(hearth, p.n) };
+  if (b.why !== 'points') return { why: whyWords(v, b, p.n, p.id) };
+  return { why: (hearth ? v.left.hearth : v.left.road) > 0 ? t('roads.requires', { what: costWords(hearth, p.n) }) : t(hearth ? 'roads.no_hearth_points' : 'roads.no_road_points') };
+}
+const act = (label, o) => ({ p: 'act', why: '', bold: '', off: false, primary: false, ...o, label });
+const takeAct = (v, p, label, hearth = false) => act(v.plan ? t('roads.add_plan') : label, { ...waits(v, p, hearth), act: 'tl-take', off: !!p.block || v.busy, primary: !p.block });
+/* changing what is learned happens in town: a hunt only takes new points */
+const townAct = (v, label, name, why) => act(label, { why: v.hunting && !v.plan ? t('roads.requires_town') : why, act: name, off: (v.hunting && !v.plan) || v.busy, primary: !(v.hunting && !v.plan) });
+const changesFor = (v, p, head) => { const list = p && (!p.block || p.block.why === 'points') ? changesOf(v.b, p.build) : []; return list.length ? [gap, sec(t(head)), ...list.map(change)] : []; };
+
+// ── ONE TALENT'S PANEL ──────────────────────────────────────────────────
+const head = (icon, name, kind, state, tone) => ({ p: 'head', icon, name, kind, state, tone, eq: tone === 'learned' });
+const stepState = (v, id, k) => [stateOf(v, id, k), toneOf(v, id, k)];
+const removeAct = (v, on) => (v.plan && on ? [act(t('roads.remove_plan'), { act: 'tl-drop', off: v.busy })] : []);
+const learnedOf = (r, v, c) => {
+  const k = STEPS.indexOf(c), names = r[c].map((o) => o.n);
+  if (stepsOn(v.b, r.id) <= k) return row(pickName(r.id, c), t('roads.either', { a: names[0], b: names[1] }), { tone: 'mut' });
+  return row(pickName(r.id, c), keepsBoth(v.b, r.id, c) ? t('roads.both') : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n);
+};
+
+function rankPanel(v, sc, p, r, k) {
+  const next = k < 3 ? 'c1' : k < 7 ? 'c2' : 'vow', deep = deepRoads(v.b), count = p ? p.n : 1, after = changesFor(v, p, 'roads.after'), each = [sec(t('roads.each_rank')), ...fx(saysAll(r.rank, v.weapon))];
+  return [head(['road', r.id], stepName(r.id, k), r.focus, ...stepState(v, r.id, k)), ...(after.length ? [more(each)] : each), ...after,
+    ...(p ? [takeAct(v, p, t('roads.learn_ranks', { count }))] : []), ...removeAct(v, !p), more([gap, sec(t('roads.leads_to')),
+    ...(next === 'c2' && !deep.includes(r.id) ? [row(t('roads.upper'), deep.length < roadsOpen(v) ? t(roadsOpen(v) > 1 ? 'roads.choose_roads' : 'roads.choose_road') : lockOf(v, r.id, ROAD_RULES.half) || t('roads.available'))] : []),
+    next === 'vow' ? row(t('roads.vow'), r.vow.n) : learnedOf(r, v, next)])];
+}
+function vowPanel(v, sc, p, r, k) {
+  return [head(['talent', r.id, 'vow', 0], r.vow.n, t('roads.vow'), ...stepState(v, r.id, k)), sec(t('roads.benefit')), ...fx(saysAll(r.vow.fx, v.weapon)), gap, sec(t('roads.drawback')), ...fx(saysAll(r.vow.cost, v.weapon), true),
+    ...changesFor(v, p, 'roads.after'), ...(p ? [takeAct(v, p, t('roads.take_vow'))] : []), ...removeAct(v, !p)];
+}
+function pickPanel(v, sc, p, r, k) {
+  const c = STEPS[k], got = stepsOn(v.b, r.id) > k, both = got && keepsBoth(v.b, r.id, c), held = got ? v.b.picks[r.id + '.' + c] : null, picked = pickedAt(v, sc, r.id, k), at = r[c].findIndex((o) => o.id === picked);
+  const [state, tone] = stepState(v, r.id, k), badge = t(tone === 'planned' ? 'roads.planned' : 'roads.learned');
+  const out = /** @type {any[]} */ ([head(['talent', r.id, c, at], pickName(r.id, c), t('roads.choose_of', { road: r.n }), state, tone)]);
+  r[c].forEach((o, i) => out.push({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, badge: both || o.id === held ? badge : '', on: o.id === picked, off: both, lines: saysAll(o.fx, v.weapon) }));
+  out.push(...changesFor(v, p, got ? 'roads.after_switch' : 'roads.after'));
+  if (p && p.kind === 'step') out.push(takeAct(v, p, t('roads.learn')));
+  if (p && p.kind === 'switch') out.push(townAct(v, t('roads.switch'), 'tl-take', v.plan ? '' : t('roads.free_town')));
+  out.push(...removeAct(v, got));
+  if (got && !both) {
+    const left = bothLeft(v);
+    if (left > 0) out.push(townAct(v, t('roads.learn_both'), 'tl-both', t('roads.n_available', { n: left })));
+    else { let L = v.now; while (bothAt(L) <= v.b.both.length && L < 1000) L += 100 - (L % 100); if (bothAt(L) > v.b.both.length) out.push(gap, row(t('roads.learn_both_talents'), t('roads.level', { level: L }))); }
+  }
+  return out;
+}
+
+const traitRow = (id) => { const name = traitName(id), slot = slotName(traitSlot(id)); return row(name, slot, { card: { name, sub: t('roads.trait_of', { slot }), lines: [traitSentence(id, 1)] } }); };
+const slotName = (slot) => t('book.slot_' + slot);
+
+function roadPanel(v, sc, p, r) {
+  const n = stepsOn(v.b, r.id), deep = deepRoads(v.b), extra = v.b.bonus[r.id] || 0, two = roadsOpen(v) > 1;
+  const out = [head(['road', r.id], r.n, r.focus, n ? t(stepsOn(v.own, r.id) ? 'roads.learned' : 'roads.planned') : t('roads.available'), n ? (stepsOn(v.own, r.id) ? 'learned' : 'planned') : 'available'),
+    row(t('roads.invested'), t('roads.rank_max', { n, max: FULL })), ...(p ? [row(t('roads.bonus_ranks'), whole(extra)), worthRow(extra)] : []), gap, sec(t('roads.each_rank')), ...fx(saysAll(r.rank, v.weapon)), ...(p ? changesFor(v, p, 'roads.after') : [])];
+  if (n < FULL) out.push(act(t('roads.next_talent'), { act: 'tl-pick', attrs: { 'data-sel': stepSel(r.id, n) }, primary: !p }));
+  if (p) out.push(takeAct(v, p, t('roads.bonus_rank')), ...removeAct(v, extra > 0));
+  const rest = [gap, sec(t('roads.talents')), learnedOf(r, v, 'c1'), learnedOf(r, v, 'c2'), row(t('roads.vow'), r.vow.n, { tone: n === FULL ? '' : 'mut' }),
+    row(t('roads.upper'), deep.length ? deep.map((x) => roadOf(x).n).join(', ') : t(two ? 'roads.choose_roads' : 'roads.choose_road'))];
+  if (!two) rest.push(row(t('roads.second_road'), t('roads.level', { level: ROAD_RULES.secondRoadLevel })));
+  return [...out, more(rest.concat(gap, sec(t('roads.traits')), ROAD_SAYS[r.id].traits.map(traitRow)))];
+}
+
+function attributePanel(v, p, h) {
+  const n = ranksOn(v.b, h.id), extra = Math.max(0, n - MAX), key = fxKey(h.fx), mine = ranksOn(v.own, h.id), used = Math.min(ROAD_RULES.hearthPoints, spentHearth(v.b));
+  const out = [head(['emblem', h.id], h.n, t('roads.hearth'), t('roads.rank_n', { n: Math.min(n, MAX) }), n ? (mine >= n ? 'learned' : 'planned') : 'available'), more([sec(t('roads.each_rank')), ...fx([fxSays(h.fx, v.weapon)]), gap,
+    row(t('roads.rank'), t('roads.rank_max', { n: Math.min(n, MAX), max: MAX }))])];
+  if (extra || n >= MAX) out.push(row(t('roads.bonus_ranks'), whole(extra)), worthRow(extra));
+  /* the attribute's own line, whatever the Roads add beside it */
+  out.push({ ...change({ key, from: Math.round(h.fx.bp * hearthWorth(n)), to: Math.round(h.fx.bp * hearthWorth(p.to)) }), good: true });
+  if (key === 'crit') out.push(row(t('roads.crit_damage'), Math.round(COMBAT_BALANCE.critMult * 100) + '%'));
+  out.push(takeAct(v, p, n >= MAX ? t('roads.bonus_rank') : t('roads.learn_ranks', { count: p.n }), true), ...removeAct(v, n > 0), more([gap,
+    sec(t('roads.applies_to')), row(t('roads.weapon_types'), t('roads.all')), row(t('roads.ranks_used'), t('roads.rank_max', { n: used, max: ROAD_RULES.hearthPoints }))]));
+  return out;
+}
+function favoredPanel(v, f) {
+  const on = v.tl.favored === f.id, early = v.now < ROAD_RULES.favoredLevel, wait = v.hunting ? t('roads.requires_town') : '';
+  return [head(['emblem', f.id], f.n, t('roads.favored'), on ? t('roads.active') : early ? t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) : t('roads.available'), on ? 'learned' : early ? 'locked' : 'available'),
+    ...fx([t('roads.favored_says', { p: share(f.bp), who: f.n })]), gap, row(t('roads.cost'), t('roads.free')), row(t('roads.change'), t('roads.in_town')),
+    ...(v.plan ? [] : [act(t(on ? 'roads.active' : 'roads.set_favored'), { why: on || early ? '' : wait, act: 'tl-favored', off: on || early || !!wait || v.busy, primary: !on && !early && !wait })])];
+}
+
+/** The picked talent's parts. */
+export function panelOf(v, sc) {
+  const { kind, id, n } = split(sc.sel), p = pressOf(v, sc);
+  if (kind === 'h') return attributePanel(v, p, attributeOf(id));
+  if (kind === 'f') return favoredPanel(v, favoredOf(id));
+  const r = roadOf(id);
+  if (kind === 'r') return roadPanel(v, sc, p, r);
+  return (STEPS[n] === 'rank' ? rankPanel : STEPS[n] === 'vow' ? vowPanel : pickPanel)(v, sc, p, r, n);
+}
+
+// ── ACTIVE BONUSES ──────────────────────────────────────────────────────
+/** What adds to a number, for its card. */
+export const sourcesCard = (x) => ({ name: fxName(x.key), sub: signed(x.bp), rows: Object.entries(x.src.reduce((o, [name, bp]) => ({ ...o, [name]: (o[name] || 0) + bp }), {})).map(([name, bp]) => [name, signed(bp)])
+  .concat(limitOf(x.key) && goodOf(x.key, x.bp) > 0 ? [[t('roads.limit'), signed(Math.sign(x.bp) * limitOf(x.key))]] : []) });
+export const totalRow = (x) => row(fxName(x.key), signed(x.bp), { tone: goodOf(x.key, x.bp) > 0 ? 'gain' : 'loss', card: sourcesCard(x), key: 'sum:' + x.key });
+export function bonusesOf(v) {
+  const all = [...totalsOf(v.b).values()], mine = all.filter((x) => !forParty(x.key)), party = all.filter((x) => forParty(x.key)), f = favoredOf(v.tl.favored), none = { p: 'none', text: t('roads.no_bonuses') };
+  const own = mine.map(totalRow).concat(f && !v.plan ? [row(t('roads.favored_damage', { who: f.n }), signed(f.bp), { tone: 'gain' })] : []);
+  return [sec(heroName(v.cs) || t('roads.talents')), ...(own.length ? own : [none]), gap, sec(t('roads.party')), ...(party.length ? party.map(totalRow) : [none])];
+}
+export { split as pickOf, eachRank, FAVORED };

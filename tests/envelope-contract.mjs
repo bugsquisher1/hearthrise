@@ -159,7 +159,7 @@ function contract(R, cs, body, tl) {
   const pm = R.PS.partyMembershipOf(cs);
   /* THE PARTY'S ONE RULE (1093-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid All come home (1111-party-home-together.sql,
      QA pass 8); and the invites out, none */
-  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === true
+  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === true && pm.fallTogether === false
     && Array.isArray(pm.invited) && pm.invited.length === 0 && pm.seats.every((s) => s.ended === null),
     'partyMembershipOf yields ' + JSON.stringify(pm && { seats: pm.seats.length, me: pm.me, leader: pm.leader, tiers: pm.tiers, leaveTogether: pm.leaveTogether, invited: pm.invited,
       ended: pm.seats.map((s) => s.ended) }));
@@ -498,16 +498,13 @@ function sheetContract(R, cs, body) {
   const tt = R.CS.titlesOf(cs);
   need('titles', !!tt && tt.rows.length > 0 && tt.rows.every((r) => isNum(r.price) && isNum(r.kills) && isNum(r.have)),
     'titlesOf yields ' + JSON.stringify(tt) + ' from ' + JSON.stringify(body.titles));
-  /* talents (1064-roads-sample.sql; the switch is src/data/talents.js TALENT_RULES.live, read through the data the catalogue is generated
-     from). DARK: the server projects null and the reader yields null (the tab stays hidden). LIT (the arming file): the hero's Roads as the
-     server holds them, a point a Level from Level 2; this account's first hero has not chosen how its points are spent (1360: `asks`, `auto`
-     null), so every point is left, the reader names the next fork, and the section carries the engine's `walk`
-     (1141-talents-armed.sql) */
-  const tlr = R.TL.talentsOf(cs, 'shield', 'party'), tls = body.talents;
-  need('talents', R.TD.TALENT_RULES.live === true
-    ? !!tlr && !!tls && tls.live === true && tlr.level === tls.level && tlr.points === tls.level - 1 && tlr.spent === tls.spent
-      && tlr.left === tlr.points - tlr.spent && tlr.left > 0 && tlr.auto === null && tlr.asks === true && typeof tls.ground === 'string' && tls.plan_hunt === 'hero' && Object.prototype.hasOwnProperty.call(tls, 'walk')
-      && !!tlr.fork && tlr.fork.options.length === 3 && Object.keys(tlr.nodes).length === Object.keys(tls.nodes).length
+  /* talents (1946-talent-roads.sql; the switch is src/data/roads.js ROAD_RULES.live, read through the data the catalogue is generated from).
+     DARK: the server projects null and the reader yields null (the window stays hidden). LIT: this account's first hero has not chosen how its
+     points are spent (`asks`), so every point its Level gives is left on the weapon type in hand, and a reset has a quote */
+  const tlr = R.TL.talentsOf(cs), tls = body.talents;
+  need('talents', R.TD.ROAD_RULES.live === true
+    ? !!tlr && !!tls && tls.live === true && tlr.level === tls.level && !!tlr.hand && tlr.hand === tls.hand && JSON.stringify(tlr.points) === JSON.stringify({ ...R.RO.pointsAt(tls.level), both: R.RO.bothAt(tls.level) })
+      && tlr.asks === true && tlr.auto === false && tlr.refunded === 0 && R.TL.leftOf(tlr) === tlr.points.road + tlr.points.hearth && R.TL.leftOf(tlr) > 0 && !!tlr.reset
     : tls === null && tlr === null,
     'talentsOf yields ' + JSON.stringify(tlr) + ' from ' + JSON.stringify(tls));
   /* pieces (1071-trait-pieces.sql, 1072-piece-verbs.sql), the sheet's envelope too: lit (1136-arm-traits.sql), and a hero that holds no
@@ -614,7 +611,7 @@ async function readers(root) {
     RC: await import(u('src/session/recruit-sections.js')), LT: await import(u('src/session/leave-then-sections.js')),
     CR: await import(u('src/session/crowns-sections.js')),
     TL: await import(u('src/session/talent-sections.js')),
-    TD: await import(u('src/data/talents.js')),
+    TD: await import(u('src/data/roads.js')), RO: await import(u('src/core/roads.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
     MT: await import(u('src/session/mount-sections.js')),
     CIF: await import(u('src/shell/windows/character/iron-facts.js')),
@@ -794,6 +791,7 @@ const DB_MUTANTS = [
   ['entry_gates', 'public.hr_entry_gates_view(uuid,integer)', "'need', c.wins, 'have', v_have,", "'need', c.wins, 'count', v_have,"],
   /* (1130-lever-sweep.sql: the switch reads the leader's pick) */
   ['party', 'public.hr_hunt_party_view(uuid,integer)', "'leave_together', public.hr_party_leave_together_pick(", "'leave_togther', public.hr_party_leave_together_pick("],
+  ['party', 'public.hr_hunt_party_view(uuid,integer)', "'fall_together', public.hr_party_fall_together_pick(", "'fall_togther', public.hr_party_fall_together_pick("],
   ['hunt_settings', 'public.hr_hunt_settings_view(uuid,integer)', "'gather_share', v_eff->'gather_share',", "'gather', v_eff->'gather_share',"],
   ['hunt_analyzer', 'public.hr_hunt_analyzer_of(uuid,integer,uuid)', "'hunt_ms', floor(", "'huntms', floor("],
   ['hunt_analyzer', 'public.hr_hunt_stats_of(uuid[],numeric,uuid,integer)', "'kills', v_kills", "'kill_count', v_kills"],

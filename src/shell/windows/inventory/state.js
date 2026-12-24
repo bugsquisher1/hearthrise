@@ -41,6 +41,7 @@ import { ironOn } from './iron-words.js';
 import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
 import { storeDoor } from '../../open-chest.js';
+import { pickWords } from './rare-picks.js';
 
 const SCRATCH = new WeakMap();
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
@@ -196,24 +197,26 @@ export function sellCatIds(st) {
 
 /**
  * A confirmation for selling `ids` whole: { label, plan } (the server's bids,
- * locked stacks kept), or null when nothing could be sold.
+ * locked stacks kept; `rares` the Rares picked with them, rare-picks.js rarePlan), or null when nothing could be sold.
  */
-export function confirmFor(st, ids, label) {
+export function confirmFor(st, ids, label, rares = null) {
   if (!st.shop) return null;
   const plan = sellPlan(st.items, ids, saleTerms(st.rules, st.shop));
-  if (!plan.lines.length) return { label, plan, empty: true };
-  return { label, plan, empty: false };
+  return { label, plan, rares, empty: !plan.lines.length && !(rares && rares.list.length) };
 }
 
 /** The words for the bag's question `c` (confirmFor): the question, then what is kept and why, the store's day as the server last stated it. */
 export function confirmWords(st, c) {
   const p = c.plan, day = st.shop && st.shop.store;
-  const n = p.lines.length;
+  const n = p.lines.length, picked = c.rares || { list: [], unpriced: 0, over: 0 };
   const lines = [];
-  if (c.empty) lines.push(p.kept.length ? t('satchel.all_selected_are_locked_nothing_sold') : p.short.length ? storeWords(day) : t('satchel.no_shop_price_yet'));
+  if (c.empty) lines.push(p.kept.length ? t('satchel.all_selected_are_locked_nothing_sold') : p.short.length ? storeWords(day) : picked.over ? REFUSAL_WORDS.sell_day_cap : t('satchel.no_shop_price_yet'));
+  else if (picked.list.length) lines.push(t('satchel.sell', { itemName: pickWords(n, picked.list) }));
   else lines.push(t('satchel.sell', { itemName: n === 1 ? itemName(p.lines[0].item) + ' ×' + p.lines[0].qty : t('satchel.stacks', { n }) }));
   if (p.kept.length) lines.push(t('satchel.locked_stacks_are_kept', { count: p.kept.length, kept: p.kept.length }));
   if (p.unpriced.length) lines.push(t('satchel.stacks_have_no_shop_price_and_stays', { count: p.unpriced.length, unpriced: p.unpriced.length }));
+  if (picked.unpriced) lines.push(t('bag.rares_unpriced', { count: picked.unpriced }));
+  if (!c.empty && picked.over) lines.push(REFUSAL_WORDS.sell_day_cap);
   /* a Rare in the sale is said before the press (never sold unasked, Tyler 2026-10-14), and so is what one sale's 64 stacks leave (audit F18) */
   const rares = c.empty ? 0 : p.lines.filter((l) => isRareOnly(l.item)).length;
   /* ...and a chest's super-rare (the Key Warden bundle, chests.js CHEST_OUTFITS), named so a 0.2% find is never sold on one glance */

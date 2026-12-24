@@ -11,15 +11,13 @@
 // Elemental Protection stand in their place. A hero's lifetime Kills have no section the client reads.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
-import { ITEMS } from '../../../data/items.js';
-import { wornRoleKey } from '../../../data/hunt-roles.js';
 import { SKILLS_DEF } from '../../../data/skills.js';
 import { MATERIAL_TIERS } from '../../../data/gear-tiers.js';
-import { TALENT_RULES } from '../../../data/talents.js';
+import { ROAD_RULES } from '../../../data/roads.js';
 import { LIVE_EVENTS } from '../../../data/live-events.js';
 import { signatureRuleOf } from '../../item-lore.js';
 import { huntRows } from '../../hunt-list.js';
-import { talentsOf } from '../../../session/talent-sections.js';
+import { nextTalent, talentsOf } from '../../../session/talent-sections.js';
 import { characterSheetOf, levelOf, runFallsOf } from '../../../session/character-sections.js';
 import { buffsOf, skillLevelsOf, equipmentOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
@@ -80,20 +78,18 @@ export const bonusOf = (list, kind) => (list || []).filter((b) => b.kind === kin
 
 /**
  * WHAT THE NEXT LEVELS OPEN: { talent: { name, level, now } | null, list: [{ name, level }] }, the list lowest first: gear tiers
- * (gear-tiers.js), hunting grounds (hunt-list.js, a ground's lowest recommended Level) and Vow Slots (talents.js). The talent is the
- * road's next choice with its suggested pick; `now` when a point is free for it.
+ * (gear-tiers.js), hunting grounds (hunt-list.js, a ground's lowest recommended Level) and what Talents open (data/roads.js). The talent is the
+ * Road's next choice, its recommended Talent, or its Vow; `now` when its Level is reached.
  */
 export function milestones(cs) {
   const lv = levelOf(cs);
   if (!lv) return null;
-  const at = lv.level, eq = /** @type {{ weapon?: string }} */ (equipmentOf(cs) || {}), tl = talentsOf(cs, eq.weapon && ITEMS[eq.weapon] ? wornRoleKey(eq, ITEMS) : null, 'party'), list = [];
+  const at = lv.level, tl = talentsOf(cs), list = [];
   for (const m of MATERIAL_TIERS) if (m.level > at) list.push({ name: t('character.mile_gear', { tier: m.name }), level: m.level });
   for (const h of huntRows()) if (h.band && h.band[0] > at) list.push({ name: h.name, level: h.band[0] });
-  if (tl) ['character.mile_vow_1', 'character.mile_vow_2', 'character.mile_vow_3'].forEach((k, i) => { const l = TALENT_RULES.vowSlots[i]; if (l > at && l <= 100) list.push({ name: t(k), level: l }); });
+  if (tl) [['character.mile_favored', ROAD_RULES.favoredLevel], ['character.mile_vow', ROAD_RULES.vowLevel], ['character.mile_road', ROAD_RULES.secondRoadLevel]].forEach(([k, l]) => { if (l > at) list.push({ name: t(k), level: l }); });
   list.sort((a, b) => a.level - b.level);
-  const f = tl && tl.fork, pick = f && (f.options.find((o) => o.suggested) || f.options[0]);
-  const talent = pick ? { name: pick.n, now: tl.left >= f.cost, level: Math.max(at, at - tl.left + f.cost) } : null;
-  return { talent, list };
+  return { talent: tl ? nextTalent(tl) : null, list };
 }
 
 /** The worn Traits in slot order: [{ slot, item, piece, id, name, text, tone, from }]. A Signature is its one rule and has no Trait name. */

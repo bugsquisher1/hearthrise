@@ -16,7 +16,7 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   loot: 'Gold and Loot',
   loot_none: 'None',
   supplies: 'Supplies',
-  supplies_full: 'Full price',
+  supplies_free: 'Free',
   rewards: 'Rewards',
   expire: 'Rewards Expire In',
   no_rewards: 'None in test events',
@@ -37,7 +37,6 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   got_buff: 'Mossback\'s Mark active',
   off_hunting: 'Hunt in progress',
   off_member: 'Party leader only',
-  off_training: Object.freeze({ one: '{list} is training. Stop the training first.', other: '{list} are training. Stop their training first.' }),
   over: 'Event ended',
   off_level: '{who} is below Level {level}',
 });

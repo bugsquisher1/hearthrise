@@ -10,8 +10,13 @@
 //   PC-2  A and B Leave at once: the first closes the party, the second is told it is in no party, never an error
 //   PC-3  B's Leave closes the party while A adds a second hero of the account: both sit in an open party A leads, no seat is left in the closed one
 //   PC-4  an accept waits on a party that closes: one refusal, and C sits in no party
-// mutant-anchors: supabase/migrations/1707-party-closed-while-waiting.sql
-// ci-step: pg17 | Party closing race - an invite, a Leave and an accept that wait behind a party closing (PostgreSQL 17)
+// A HUNT THAT ENDS WHILE A PRESS INTO IT WAITS (S-269, 1912-party-told-before-bold.sql): the gate is the settle that ends the party's last hunter, holding the hunt's
+// row; the leader's next hunt is on Bold, and the press was shown Steady. Judged before that row was let go, the friend was let in and the new hunt opened on Bold.
+//   PC-5  B's Join Hunt waits: refused `risk_changed`, and B is in no hunt
+//   PC-6  B's Carry On waits: B stays in town
+//   PC-7  A's Start waits: nobody goes, and B is told of Bold first
+// mutant-anchors: supabase/migrations/1707-party-closed-while-waiting.sql supabase/migrations/1912-party-told-before-bold.sql
+// ci-step: pg17 | Party closing race - an invite, a Leave and an accept that wait behind a party closing, a join behind a hunt ending (PostgreSQL 17)
 // ci-run: node tests/party-close-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/party-close-race.mjs --mutate
 // Never touches production: tools/pg-replay.mjs's scratch cluster. Exit: 0 green · 1 red · 2 harness.
@@ -27,6 +32,9 @@ const MUTANTS = {
   invite_never_looks_again: { race: 'PC-1', why: 'the invite never looks again: it is written into the closed party', fn: 'public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', find: CLOSED + 'p_uid', to: 'if false and not exists (select 1 from public.hunt_party_members m where m.party_id = v_pid and m.user_id = p_uid' },
   own_hero_never_looks_again: { race: 'PC-3', why: 'the seat never looks again: the hero is seated in the closed party, and no other party can take it', fn: 'public.hr_party_seat_own(uuid,integer,integer)', find: CLOSED + 'p_user', to: 'if false and not exists (select 1 from public.hunt_party_members m where m.party_id = v_pid and m.user_id = p_user' },
   leave_never_looks_again: { race: 'PC-2', why: 'the Leave never looks again: it breaks on a party with no seats', fn: 'public.hr_hunt_party_leave(integer,uuid)', find: CLOSED + 'v_uid', to: 'if false and not exists (select 1 from public.hunt_party_members m where m.party_id = v_pid and m.user_id = v_uid' },
+  join_judged_never: { race: 'PC-5', why: 'the join is not judged once it is in', fn: 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid,text)', find: 'if public.hr_party_risk_above(v_party, v_uid, p_risk) then', to: 'if false then' },
+  carry_judged_never: { race: 'PC-6', why: 'the Carry On is judged only before it waits', fn: 'public.hr_carry_on(integer[],bigint,uuid,jsonb)', find: 'if public.hr_party_risk_above(', to: 'if false and public.hr_party_risk_above(' },
+  start_reads_first: { race: 'PC-7', why: 'the Start reads the Risk before the hunt\'s row is its own', fn: 'public.hr_hunt_party_start(integer,text,uuid)', find: '  perform 1 from public.hunt_instances where id = v_pid for update;', to: '' },
 };
 
 async function world(m) {
@@ -89,6 +97,38 @@ async function race(w, first, second) {
   return (await Promise.all(runs)).map(said);
 }
 
+/* A and B hunt on Steady, B comes home, and the leader's next hunt is on Bold (`lead` 1: A's second hero hunts on alone, and A's first presses Start). Then `go` waits
+   on the settle that ends the last hunter. */
+async function hunting(w, lead) {
+  const q = (sql, p) => w.db.query(sql, p), hunt = await w.one('select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id order by coalesce(h.band_min, 0), g.hunt_id limit 1');
+  await q('update public.hr_hunt_config set enabled = true where id');
+  await q("update public.player_state set active_kind = 'idle', active_id = null where user_id = any ($1::uuid[])", [[A, B]]);
+  await q('insert into public.social_presence (user_id, slot, seen_at) select u, 0, now() from unnest($1::uuid[]) u on conflict (user_id) do update set seen_at = now()', [[A, B]]);
+  const ok = async (what, u, sql, p) => { const r = await press(w.X, u, sql, p); if (said(r) !== 'ok') throw harness(what + ' answered ' + said(r)); await q('delete from public.hr_rate_counters'); };
+  if (lead) await ok('the own invite', A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
+  await ok('Steady', A, "select public.hr_hunt_risk_set(0, 'steady', $1::uuid)", [idem()]);
+  await ok('the Start on Steady', A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [hunt, idem()]);
+  const end = (c, u, slot, why) => c.query('select public.hr_hunt_close(h.id, $3, now(), true) from public.hunt_sessions h where h.ended_at is null and h.user_id = $1 and h.slot = $2', [u, slot, why]);
+  await end(w.db, B, 0, 'left'); if (lead) await end(w.db, A, 0, 'left');
+  await q("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now() where (user_id, slot) in (($1, 0), ($2, 0))", [B, lead ? A : B]);
+  await ok('Bold', A, "select public.hr_hunt_risk_set(0, 'bold', $1::uuid)", [idem()]);
+  const at = await w.one('select public.hr_party_hunt_risk($1)', [w.party]);
+  if (at !== 'steady') throw harness('the hunt under way plays ' + at);
+  const settle = async (go) => {
+    await w.gate.exec('begin'); await w.gate.query('select 1 from public.hunt_instances where id = $1 for update', [w.party]);
+    let done = false; const run = go(w.X).finally(() => { done = true; }), until = Date.now() + 15000;
+    for (;;) {
+      if (done) throw harness('the press answered before the hunt\'s row was let go: ' + said(await run));
+      if (((await w.watch.query('select wait_event_type t from pg_stat_activity where pid = $1', [w.X.pid])).rows[0] || {}).t === 'Lock') break;
+      if (Date.now() > until) throw harness('the press neither parked nor answered');
+      await sleep(25);
+    }
+    await end(w.gate, A, lead ? 1 : 0, 'stamina'); await w.gate.exec('commit');
+    return run;
+  };
+  return { hunt, settle, out: async () => (await q("select right(user_id::text, 1) || slot as h from public.hunt_sessions where ended_at is null order by 1")).rows.map((r) => r.h).join() };
+}
+
 const RACES = {
   'PC-1': async (w, out) => {
     const r = await race(w, (c) => leave(c, B), (c) => press(c, A, 'select public.hr_hunt_party_invite_player(0, $1::uuid, 0, $2::uuid)', [C, idem()]));
@@ -112,6 +152,20 @@ const RACES = {
     const r = await race(w, (c) => press(c, A, 'select public.hr_hunt_party_disband(0, $1::uuid)', [idem()]), (c) => press(c, C, 'select public.hr_hunt_party_join_with(0, $1::uuid, $2::int[], $3::uuid)', [id, [], idem()]));
     if (r[0] !== 'ok' || r[1] === 'ok' || /^threw/.test(r[1])) out.push('the close and the accept answered ' + r);
     if (await w.one('select public.hr_hunt_party_of($1::uuid, 0)', [C])) out.push('C sits in a party');
+  },
+  'PC-5': async (w, out) => {
+    const h = await hunting(w, 0), r = await h.settle((c) => press(c, B, "select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid, 'steady')", [h.hunt, idem()]));
+    if (r.error !== 'risk_changed' || await h.out()) out.push('shown Steady, B\'s join answered ' + said(r) + ', out ' + await h.out());
+  },
+  'PC-6': async (w, out) => {
+    const h = await hunting(w, 0), plan = await press(w.X, B, 'select public.hr_carry_on_plan(array[0])'), gold = ((plan && plan.plan) || plan || {}).gold;
+    const r = await h.settle((c) => press(c, B, `select public.hr_carry_on(array[0], $1, $2::uuid, '{"0":"steady"}'::jsonb)`, [gold || 0, idem()]));
+    if (/^threw/.test(said(r)) || await h.out()) out.push('shown Steady, B\'s Carry On answered ' + said(r) + ', out ' + await h.out());
+  },
+  'PC-7': async (w, out) => {
+    const h = await hunting(w, 1), r = await h.settle((c) => press(c, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [h.hunt, idem()]));
+    const told = await w.one("select string_agg(n.risk, ',') from public.party_notices n where n.user_id = $1 and n.kind = 'ground_warn'", [B]);
+    if (r.error !== 'party_told' || await h.out() || told !== 'bold') out.push('the Start answered ' + said(r) + ', out ' + await h.out() + ', B told of ' + told);
   },
 };
 

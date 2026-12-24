@@ -14,12 +14,12 @@
 //
 // THE FORWARD-FILE RULE: an applied file is history and is never regenerated in place; new rows are a new sequence file (OUT_NAME).
 // OUT_NAME has never been applied (its sidecar says STAGED), so it is this generator's one forward file (the house rule: ONE forward
-// file per generator after the newest APPLIED, never-applied cuts collapsed into it). ONE EXCEPTION, ON PURPOSE (lane B1, 2026-11-26):
-// 1058-hunting-blocks-catalogue.generated.sql, never applied, is NOT collapsed into this file. The `work` row may exist only once a
+// file per generator after the newest APPLIED, 1072-work-blocks-catalogue.generated.sql). WHY 1058 AND 1072 WERE TWO FILES (lane B1, 2026-11-26):
+// the `work` row may exist only once a
 // verb sells it as town work: 1058-hunting-blocks.sql's hr_time_buy adds STAMINA for every row, so a `work` row written at 1058
 // would sell 2 h of stamina for a quarter of a hunting block's price between that apply and 1071-work-blocks.sql's. So 1058 keeps
-// the hunting row (frozen as generated before B1) and this file, after 1071 (its §0 refuses to run before the work-aware verb),
-// rewrites the whole table with both rows.
+// the hunting row alone, and every later file, after 1071 (its §0 refuses to run before the work-aware verb),
+// rewrites the whole table.
 //
 //   node tools/gen-time-blocks.mjs            write OUT_NAME
 //   node tools/gen-time-blocks.mjs --check    exit 1 if OUT_NAME is not what it would write
@@ -46,7 +46,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1072-work-blocks-catalogue.generated.sql';
+export const OUT_NAME = '1930-hunting-block-price-catalogue.generated.sql';
 /* the verb file this catalogue must follow (its §0 refuses to run before it): the work-aware hr_time_quote carries this marker */
 const VERB_FILE = '1071-work-blocks.sql';
 const VERB_MARK = 'WORK-BLOCKS (1071';
@@ -139,8 +139,8 @@ export function buildSql(r) {
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. A catalogue table, RLS on, no policy, no grant to any client role; two internal functions revoked
 -- from every client role. No value moves here (the verbs that sell are ${VERB_FILE}'s, on the pre-EA Security list).
--- REVERSIBLE: once ${VERB_FILE}'s readers are gone, drop hr_time_standing, the two checks (hr_time_blocks_earns_ck, _lead_ck) and the
--- earns_pm and lead_min columns, then re-apply 1058-hunting-blocks-catalogue.generated.sql (the hunting row alone).
+-- REVERSIBLE: re-apply 1072-work-blocks-catalogue.generated.sql (the prices before this file). A Buy pressed on the price shown before
+-- an apply is refused quote_changed once and shows the new one.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

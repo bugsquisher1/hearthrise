@@ -34,6 +34,7 @@ import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMet } from '../src/shell/monster-facts.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { autoBuild, talentsAt } from './_talents.mjs';
 
 const W = '[data-hs-win="character"] ';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -76,7 +77,7 @@ const hero = (town, o = {}) => (e) => {
   e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312],
     ['slayer_gray_wolf', 'the Gray Wolf Slayer', 0, 10000, 10000, true]]
     .map(([id, words, price, kills, have, held]) => ({ id, words, price, kills, have, held: !!held, worn: id === 'ratcatcher' })) };
-  e.talents = { live: true, level: 64, nodes: {}, points: 63, spent: 60, vow_slots: 2, auto: null, asks: false, builds: {} };
+  e.talents = talentsAt(64, 'sword', [autoBuild('sword', 61)]);
   e.factions = FACTIONS(50 * DAY);
   e.death_log = [{ id: 901, at: iso(Date.now() - 5 * HOUR), hunt: 'mill_cellar', monster: 'rat_king', xp: 91400, xp_lost: { level: 90000, melee: 900, defense: 500 }, saved: { level: 90000 }, blessings: 1, level_from: 64, level_to: 63 },
     { id: 900, at: iso(Date.now() - 3 * DAY), hunt: 'pyre_field', monster: 'wolf', xp: 40, xp_lost: { level: 40 } },
@@ -93,7 +94,7 @@ const young = (e) => {
   e.equipment = { weapon: 'bronze_sword' };
   e.titles = { worn: null, rows: [] };
   e.outfit = Object.assign({}, e.outfit, { worn: null });
-  e.talents = { live: true, level: 1, nodes: {}, points: 0, spent: 0, vow_slots: 0, auto: null, asks: false, builds: {} };
+  e.talents = talentsAt(1, 'sword');
 };
 const MOUNT_ROWS = [['bellstone_ram', 4000], ['mosslight_elk', 6000], ['hold_charger', 8000], ['war_bull', 10000]].map(([mount, price]) => ({ mount, price }));
 const mounted = (owned, riding) => ({ mounts: { owned, riding, mounts: MOUNT_ROWS } });
@@ -163,7 +164,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '44', Role: 'Melee', Damage: '18–28', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '50', Role: 'Melee', Damage: '18–28', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
@@ -171,7 +172,7 @@ async function checks(overrides, shots, opts) {
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());
         if (skills !== 'Melee 66 40,Ranged 9 40,Magic 12 40,Defense 61 40') fails.push('CI-2 the combat skills read ' + skills);
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
-        if (traits.length !== 3 || !/2\.5% more damage to bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
+        if (traits.length !== 3 || !/2\.5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
         const said = await page.$eval(W + '.ic-stats', (e) => e.innerText);
         const life = await page.evaluate(FACTS, W), own = { Hunts: '412', 'Total Hunting Time': '1284h', 'Rare Drops': '9', Deaths: '7' };

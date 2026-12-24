@@ -27,16 +27,16 @@ const pasteIn = (root) => root.querySelector('.hps-paste, .sm-ps-paste');
 
 const SCRATCH = new WeakMap();
 /* this hero's editor: the decoded plan (null: none read), the last refusal of a paste, the press state, and the copy line */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { draft: null, error: null, pending: false, msg: '', copied: '' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { draft: null, kept: null, error: null, pending: false, msg: '', copied: '' }; SCRATCH.set(cs, s); } return s; };
 
 const LINE_WORDS = Object.freeze({ on: 'away.line_on', off: 'away.line_off', hunt_on: 'away.line_hunt_on', all_home: 'away.line_all_home', mixed: 'away.line_mixed' });
 
 /** A part's value in the player's words (a ground's name, a stance, a line's value, a build's points). Pure. */
-function partWords(part, v, points) {
+function partWords(part, v, level) {
   if (v === null || v === undefined) return '';
   if (part === 'ground') return huntName(v);
   if (part === 'risk') return t('hunts.stance_' + v);
-  if (part === 'build') return t('share.build_points', { count: v.spent }) + (Number.isSafeInteger(points) && v.spent > points ? ' · ' + t('share.build_past') : '');
+  if (part === 'build') return t('share.build_points', { count: v.spent }) + (Number.isSafeInteger(level) && v.level > level ? ' · ' + t('share.build_past') : '');
   return Object.prototype.hasOwnProperty.call(LINE_WORDS, v) ? t(LINE_WORDS[v]) : '';
 }
 
@@ -77,7 +77,7 @@ function patchPlanShare(root, ctx) {
   prop(box.querySelector('[data-hs-act="ps-copy"]'), 'disabled', !code);
   text(box.querySelector('.hps-copied'), sc.copied);
   text(box.querySelector('.hps-error'), CODE_ERRORS.includes(sc.error) ? t('share.err_' + sc.error) : '');
-  const list = planChanges(cs, sc.draft);
+  const list = planChanges(cs, sc.draft, sc.kept);
   rows(box.querySelector('.hps-rows'), list, {
     key: (r) => r.part,
     build: () => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small></small></span><span class="hps-to"></span></li>'),
@@ -132,7 +132,7 @@ function actPlanShare(ctx, root, action, ev, repaint) {
     const plan = sc.draft;
     if (!plan || !ctx.account) return true;
     runIntent(sc, repaint, () => usePlan(ctx.account, cs, plan), t('share.using'),
-      (r) => (r.sent ? t('share.used', { count: r.sent }) : t('share.nothing')), cs);
+      (r) => { sc.kept = r.kept || sc.kept; return r.sent ? t('share.used', { count: r.sent }) : t('share.nothing'); }, cs);
     return true;
   }
   return false;

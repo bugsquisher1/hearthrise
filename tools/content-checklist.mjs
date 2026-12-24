@@ -30,17 +30,18 @@ export async function load() {
   const { FAMILY_SKILL, DAMAGE_XP_FAMILIES } = await imp('src/data/skills.js');
   const { WEAPON_FAMILIES } = await imp('src/data/gear-tiers.js');
   const { PREP_TEXT } = await imp('src/data/text/prep.js');
-  const talents = await optional('src/data/talents.js');
+  const { ROADS } = await imp('src/data/roads.js');
   const sigs = await optional('src/data/signatures.js');
   return {
     abilities: A.ABILITIES, disciplines: A.DISCIPLINES, art: ABILITY_ART, artDir: ABILITY_DIR, hitFx: HIT_FX, roleRules: ROLE_RULES,
     runeFamilies: RUNE_FAMILIES, roleKeys: ROLE_KEYS, shieldArm: SHIELD_ARM, familySkill: FAMILY_SKILL, damageXp: DAMAGE_XP_FAMILIES,
     weaponFamilies: WEAPON_FAMILIES, prep: PREP_TEXT,
-    nodes: talents ? Object.values(talents.TALENT_NODES || {}) : null, signatures: sigs ? Object.values(sigs.SIGNATURES || {}) : null,
+    roads: ROADS, signatures: sigs ? Object.values(sigs.SIGNATURES || {}) : null,
     fileExists: (rel) => existsSync(join(ROOT, rel)),
   };
 }
 
+const ROADS_A_TYPE = 3;
 const yes = (b) => (b === undefined ? '?' : b === null ? '-' : b ? 'x' : ' ');
 const step = (what, done, how) => ({ what, done, how });
 
@@ -51,11 +52,10 @@ export function moveSteps(c, id) {
   const roleSlots = Object.entries(c.roleRules).filter(([, slots]) => slots.some((s) => s.id === 'd_' + id)).map(([r]) => r);
   /* a rune's id ends in its family (runes.js runeId: <tier>_<family>_rune) */
   const fam = row && row.rune ? Object.keys(c.runeFamilies).find((f) => row.rune.endsWith('_' + f + '_rune')) || null : null;
-  const mine = c.nodes ? c.nodes.filter((n) => n.move === id) : null;
   return [
     step('The row: src/data/abilities.js ABILITIES.' + id + ' (disciplines, lane, cdMs, mana, target, hitPm / healPm / shieldPm, base, versions, rune)', !!row,
       'the spell rule in the file header; one discipline names it or it is `universal`'),
-    step('It is live (`active: true`)', row ? row.active === true : false, 'a move ships hidden until its Roads road and Signature exist (24 section 3.6)'),
+    step('It is live (`active: true`)', row ? row.active === true : false, 'a move ships hidden until its Signature exists (24 section 3.6)'),
     step('Its share fitted on the spell rule', undefined, 'Lab: node tools/balance-sim/staged/spell-audit.mjs (lands today\'s Level 60 worth; its base floor for the first hours)'),
     step('Its rune family exists' + (fam ? ' (' + fam + ')' : ''), row ? (row.rune ? !!fam && !!c.runeFamilies[fam] : null) : false, 'src/data/runes.js RUNE_FAMILIES; a new family is 3.10 of 24'),
     step('Its icon: src/data/item-art.js ABILITY_ART and ' + c.artDir + id + '.png', c.art.includes(id) && c.fileExists(c.artDir + id + '.png'),
@@ -65,11 +65,8 @@ export function moveSteps(c, id) {
       'only if a style\'s default bar should hold it; a sidegrade uses `replaces`'),
     step('Server catalogue: node tools/gen-hunt-sessions.mjs (hr_hunt_abilities), and gen-catalogues.mjs if it spends a rune', undefined,
       'a staged migration (node tools/new-migration.mjs <slug>); lane C; edge deploy (the engine reads the row)'),
-    step('Its road on the Roads: ' + 5 + ' rank stones, 2 crossroads of 3 options, 2 waystones, an open road and a final form (17 sections 2 and 4)',
-      mine ? mine.filter((n) => n.kind === 'rank').length >= 5 && mine.filter((n) => n.kind === 'crossroads').length >= 2 : false,
-      mine ? 'src/data/talents.js TALENT_NODES (24 section 4); guard content-coherence CC-5, CC-7' : 'owed: src/data/talents.js does not exist yet (Roads sample lane R-S)'),
-    step('Its branches sized: best and worst option of a crossroads at most 3 steps apart on any ground; a waystone at most 3', undefined,
-      'Lab: the dummy analyzer and the build library (17 section 9), every option fires on the dummy'),
+    step('Its type (`type`: primary, area, rune, control, recovery, protection ...): Talents name a type, never a move, so this is what its weapon\'s Roads reach it by', row ? typeof row.type === 'string' : false,
+      'src/data/roads.js TYPE_READS; guard tests/hunt-core/roads.mjs (the-rows-are-whole)'),
     step('Its Signature: one row in src/data/signatures.js with `move: \'' + id + '\'` and one home (ground, monster or chest)', c.signatures ? c.signatures.some((s) => s.move === id) : false,
       c.signatures ? 'guard content-coherence CC-5, CC-6; 15 rules: never repeats a branch, works with every branch, 10 steps' : 'owed: src/data/signatures.js does not exist yet'),
     step('Every new effect on a stacking key (15 "Stacking keys") and every new status in src/data/statuses.js', undefined, 'a new key is a design call (STATUS_KEYS); a new status on the built effects is a row, a new kind of effect is engine code (24 section 5)'),
@@ -78,7 +75,7 @@ export function moveSteps(c, id) {
   ];
 }
 
-/** The steps for one weapon (a discipline: its Roads country). */
+/** The steps for one weapon (a discipline: its three Roads). */
 export function weaponSteps(c, id) {
   const d = c.disciplines[id];
   const keys = Object.entries(c.roleKeys).filter(([, k]) => k.discipline === id).map(([k]) => k);
@@ -86,7 +83,7 @@ export function weaponSteps(c, id) {
   const worn = keys.concat(Object.keys(c.shieldArm).filter((w) => keys.includes(c.shieldArm[w])));
   const fam = d ? c.weaponFamilies.find((w) => worn.includes(w.key) || worn.includes(w.weaponType)) || null : null;
   const moves = Object.values(c.abilities).filter((a) => a.disciplines.includes(id));
-  const country = c.nodes ? c.nodes.filter((n) => n.country === id) : null;
+  const roads = c.roads.filter((r) => r.weapon === id);
   return [
     step('Its line of weapons: src/data/gear-tiers.js WEAPON_FAMILIES' + (fam ? ' (' + fam.key + ')' : '') + ', or its own module with a `live` switch as src/data/fists.js',
       d ? (fam ? true : undefined) : false, 'every tier a row; items reach ITEMS through the line (guard tests/catalogue-coherence.mjs C1, C2, C8)'),
@@ -99,8 +96,8 @@ export function weaponSteps(c, id) {
     step('Its default bar: src/data/rule-subjects.js ROLE_RULES for its role', undefined, 'only a new role needs a new set'),
     step('Its words: src/data/text/prep.js basic_weapon_' + id, !!c.prep['basic_weapon_' + id], 'the hunt prep line names the weapon'),
     step('Its hit effect: src/data/hunt-vfx.js HIT_FX.role for a new role', undefined, 'a role it shares plays that role\'s'),
-    step('Its country on the Roads: its moves\' roads, 4 vows (+18 on a condition, -8 always), its first crossroads', country ? country.filter((n) => n.kind === 'vow').length >= 4 : false,
-      country ? 'src/data/talents.js (24 section 4)' : 'owed: src/data/talents.js does not exist yet'),
+    step('Its Roads: ' + ROADS_A_TYPE + ' rows in src/data/roads.js ROADS (a rank, two choices of two Talents, a Vow with a drawback), and FIRST_ROAD', roads.length === ROADS_A_TYPE,
+      'guard tests/hunt-core/roads.mjs (the-rows-are-whole), content-coherence CC-5; the server catalogue: node tools/gen-roads.mjs'),
     step('In the Lab: a style in tools/balance-program/progression-grid.mjs MAIN and a kit in grid-kit.mjs', undefined,
       'CODE today (24 gap G6): the Lab\'s styles are a hand list; v1-climb.mjs --styles takes the style once it is there'),
     step('Balanced: the build library (17 section 9: top 3 in some cell, top in under 25%), the seat\'s comparison (22 section 4 for a support)', undefined,

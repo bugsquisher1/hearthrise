@@ -60,6 +60,7 @@ const ALLOW = Object.freeze({
   'details-closed skills-trade': 'why a job is worth doing stands open until that kind of job has been done three times (tests/job-whys.mjs JW-FACTS)',
   'i-voice tally': 'Tamsin\'s own words on her board: a character may say "I" (HEARTHRISE-LANGUAGE-GUIDE.md §2 rule 10). A drawn line has no key; plain-words still holds every other line of the window by its key',
   'i-voice faction-join': 'Holly and Venn in their own words: a character may say "I"',
+  'i-voice chat': 'The town criers in their own words (src/data/text/criers.js: the smith, Tamsin at her board): a character may say "I". plain-words holds every other line of Chat by its key',
   'we-voice faction-join': 'Venn speaks for the company in the faction\'s own words: a character in the world, the narrative voice (CLAUDE.md §11; plain-words ALLOW)',
   'details-closed tower': 'the plan for when the hunt ends opens itself when it is more than waiting in town: a yard\'s fee is gold, never folded away (DESIGN_STANDARDS 3)',
 });
@@ -153,6 +154,7 @@ function gate(walks) {
       for (const [k, x] of v.rows) if (valueSentence(x)) hit(size, v.view, 'value-sentence', JSON.stringify(k + '   ' + x));
       v.lines.forEach((l) => told.add(l));
       if (aside) continue;
+      if (only) console.log(`${size} ${v.view}: ${v.score} (${v.words} words, ${v.numbers} numbers, ${v.presses} presses), the baseline is ${(base[size] || {})[v.view] ?? 'not set'}`);
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
       else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
     }

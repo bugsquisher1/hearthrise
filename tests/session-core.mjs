@@ -305,7 +305,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/mount-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
-  'src/session/party-intents.js': { rule: 13 },
+  'src/session/party-intents.js': { rule: 14 },
   /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
@@ -319,9 +319,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/imbue-intents.js': { rule: 1 },
   /* lane/temper-pane: a Temper rank and a re-seat at the shown price, one askVia each on the one rule */
   'src/session/temper-intents.js': { rule: 2 },
-  /* lane/roads-sample (1064): the Talents presses, one askVia each, sharing talent-intents.js press for the rule (lane/wn-sh: saveBuild; lane/r-ui-roads-2: setTalentAuto; lane/talents-plan-server: spendPlan;
-     lane/talents-ux: the one-shot spendSuggested left, setTalentAuto is the one Spend as suggested; lane/playtest-fixes: resetTalents) */
-  'src/session/talent-intents.js': { rule: 5 },
+  /* the Talents (1946-talent-roads.sql): learn, auto-spend, the reset, and a build saved, used and deleted, one askVia each on talent-intents.js press */
+  'src/session/talent-intents.js': { rule: 6 },
   /* lane/carry-over (1144): Carry over at the quoted fee, one askVia on the one rule (registered by lane/talents-ux: it was in no row, red on 496f5b17e3) */
   'src/session/carry-over.js': { rule: 1 },
   /* lane/trait-reroll (1368-trait-reroll.sql, 1369-party-guide.sql): the paid reroll and its pick through one press, and a guide's share */
@@ -440,11 +439,12 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/imbue-intents.js', 'applyImbue', 'hr_imbue_apply', ['brute_edge', 'weapon', 6813]],
   ['src/session/temper-intents.js', 'rankTemper', 'hr_temper_rank', ['weapon', 3929]],
   ['src/session/temper-intents.js', 'seatTemper', 'hr_temper_seat', ['weapon', 1375]],
-  ['src/session/talent-intents.js', 'spendTalent', 'hr_talent_spend', ['mend.r1', null]],
-  ['src/session/talent-intents.js', 'saveBuild', 'hr_talent_build_save', ['muster_barrows', { 'mend.r1': true }]],
-  ['src/session/talent-intents.js', 'setTalentAuto', 'hr_talent_auto_set', ['party']],
-  ['src/session/talent-intents.js', 'spendPlan', 'hr_talent_spend_plan', ['muster_barrows']],
+  ['src/session/talent-intents.js', 'learnTalents', 'hr_talent_learn', ['shield', { steps: { gatehouse: 1 }, picks: {}, both: [], bonus: {} }, {}, null]],
+  ['src/session/talent-intents.js', 'setTalentAuto', 'hr_talent_auto_set', ['shield', 'gatehouse']],
   ['src/session/talent-intents.js', 'resetTalents', 'hr_talent_reset', [1200]],
+  ['src/session/talent-intents.js', 'saveBuild', 'hr_talent_build_save', [{ weapon: 'shield' }]],
+  ['src/session/talent-intents.js', 'useBuild', 'hr_talent_build_use', [2, 0]],
+  ['src/session/talent-intents.js', 'deleteBuild', 'hr_talent_build_delete', [2]],
   /* lane B1 (1071-work-blocks.sql): the standing block rule's two settings */
   ['src/session/tally-party.js', 'answerAsk', 'hr_tally_ask_answer', ['11111111-1111-4111-8111-111111111111', true]],
   ['src/session/tally-party.js', 'setFollow', 'hr_party_follow_set', [true]],
@@ -470,6 +470,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'invitePlayer', 'hr_hunt_party_invite_player', ['11111111-0000-4000-8000-00000000000a', null]],
   ['src/session/party-intents.js', 'setHoldSeat', 'hr_party_hold_set', [null]],
   ['src/session/party-intents.js', 'setLeaveTogether', 'hr_party_leave_together_set', [true]],
+  ['src/session/party-intents.js', 'setFallTogether', 'hr_party_fall_together_set', [true]],
   /* lane/friends (1207-party-lead-give.sql): the leader hands the lead to a seat */
   ['src/session/party-intents.js', 'giveLead', 'hr_party_lead_give', [2]],
   /* afterLeave wraps the hero's own Leave party (CharacterSession._settled holds the rule): its arguments are made from the hero */
@@ -3802,7 +3803,7 @@ const MUTANTS = [
     'joins.map(([cs, p]) => Promise.race([p, bound]).then(', 'joins.map(([cs, p]) => Promise.resolve(true).then('],
   ['the other heroes open one after another', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));', '    for (const slot of want) await this._openOnce(slot);'],  ['a hero shows its own copy of the account purse', 'src/session/account-session.js', '    cs.accountPurse = () => this._purse;\n', ''],
   ['the purse is the last answer, not the newest version', 'src/session/item-sections.js', '  return b.v > a.v ? b : a;', '  return b;'],
-  ['another hero is not re-rendered for a new purse', 'src/session/account-session.js', "if (other !== cs && typeof other.notePurse === 'function') other.notePurse();", 'void other;'],
+  ['another hero is not re-rendered for a new purse', 'src/session/account-session.js', "if (other !== from && typeof other.notePurse === 'function') other.notePurse();", 'void other;'],
   ['limit off by one', 'src/session/account-session.js', 'if (this._chars.size >= this.limit()) return', 'if (this._chars.size > this.limit()) return'],
   ['the client ceiling stands in for the server', 'src/session/account-session.js', 'return Math.min(this.config.maxConcurrentCharacters, this._limit === null ? 1 : this._limit);', 'return this.config.maxConcurrentCharacters;'],
   ['the server limit is ignored above one', 'src/session/account-session.js', 'return Math.min(this.config.maxConcurrentCharacters, this._limit === null ? 1 : this._limit);', 'return Math.min(this.config.maxConcurrentCharacters, this._limit === null ? 1 : this.config.maxConcurrentCharacters);'],

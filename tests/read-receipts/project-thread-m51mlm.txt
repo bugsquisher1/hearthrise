@@ -1,0 +1,7 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-Fh2vgby -RaY7Mv0 1LKH-_KU 1cAHC5Vg 1xzZb4Ff 2egJdRJM 2pYizTdv 2uVaZ310 3O1vilyA 47JLqxYu 59Mz8kMb 7n11-IHx 7nAbvww- 9LKLXYD_ 9RpN3vaT 9tLVS3GB
+AuBPlQPI BcmhgRpf DS2HbSlR EhgQ5EqZ FtQCKC1k GAkZhIIh G_nXBdHA HeOgu85i HiyEueU3 Hqdjw-i7 HyqBenAu JaAakrRm JrGtnGsv KV_ZcRSQ KcNaj3aR LErgYNOz
+LcuDFwRt Md1zW4zI NDZMU4RU NgzCucBg P-2lWZDp PMFaAkp- PYWCbgGq Q3dm3n8X U83f6tdQ VRYkJjle VZ6YKmXH Wky3JVgP XDV22EDw YJhdm7sx YMnEyOkL YjeNoOQ_
+Z_hqAoCs ZiEVk2fl Zxbjaviw a5mjSjCI aK4QY8Rh aWCktpEI bkPCE7mk cAxehCmJ dLUZukYN dmpt8rVt eCztfeqZ eI_4UdMd fXukhMIT h7xRVIuU iLxpoXaT iUhlP1jq
+ixiqkxj- jgkJtc7i kSdj8xVg kkNP6741 kkhb7nuR mc2-au-L nEcD8NWi nY9KGx-1 nzUtYtDa osRFWLLB p2XA2qZk qzdmme68 rBUx9W7m t3NgmDTi tgAHQcTq uRl-cIwZ
+uVEQ_Lln us-wjWNa v5iUD5t0 vRlgjEj2 vnvR_hKg vsWPldHv xJ7jUhTi xO_sOj6Z xo8ckh2B ypNjUhfy yuOUW6rY

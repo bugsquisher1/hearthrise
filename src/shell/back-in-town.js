@@ -18,7 +18,8 @@
 //             sale is the plan's; done once the server's plan says Sell for each
 //   deposit   every stack the loot plan marks Deposit: ONE hr_bank_move_many, all
 //             or nothing (depositPlanned below, session/storage-intents.js)
-//   materials, room   at the bag's near-full line: Deposit all materials, and the bag's next rung at its price (bag-relief.js)
+//   materials         any the bag holds with no loot rule: Deposit all materials (bag-relief.js)
+//   room              at the bag's near-full line: the bag's next rung at its price (bag-relief.js)
 //   bless     every Blessing not on, while the purse covers the next one: the
 //             Services tab's own Bless all (bless-all.js); never after a hunt whose death costs nothing (the Tower).
 //             Its line says what a Blessing does (L03, retention R6), from the server's tier rows
@@ -150,6 +151,7 @@ function crewOf(cs) {
  */
 export function townSteps(o) {
   const did = (o && o.did) || new Map();
+  /** @type {any[]} */
   const out = [];
   const add = (step) => {
     if (step.count > 0) out.push(Object.assign(step, { done: false }));
@@ -196,7 +198,8 @@ export function townSteps(o) {
   /* spare: SELL SPARE GEAR (loot-for.js spareOf, the Shop's own button): outgrown pieces no use is read for, never a stack the Sell row
      already names; one sale's worth, the press sells on like Sell */
   const spare = (o && o.spare && Array.isArray(o.spare.lines) ? o.spare.lines : []).filter((l) => !marked.has(l.item) && bids && bids.has(l.item));
-  const sold = (l) => Math.max(l.qty, Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity)));
+  /* the line's own count: the sale leaves the copies a hero has a use for (loot-for.js keepsOf). A stack over one sale's limit sells on */
+  const sold = (l) => (l.qty < sellQty(Infinity) ? l.qty : Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity)));
   const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * sold(l), 0), spareCount = spare.reduce((n, l) => n + sold(l), 0);   // two helms are two pieces (2026-12-23)
   add({ id: 'spare', count: spareCount, title: t('summary.spare_n', { count: spareCount, total: gold(spareWorth) }),
     words: spare.length ? t('summary.spare_words', { names: names(spare.map((l) => l.item)) }) : '', verb: t('controls.sell'), icon: spare.length ? spare[0].item : null,
@@ -212,7 +215,7 @@ export function townSteps(o) {
   add({ id: 'deposit', count: dep.length, title: t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count: dep.length, worth: gold(worth) } : { count: dep.length }),
     words: dep.length ? t('summary.deposit_words', { count: dep.length, names: names(dep.map((r) => r.id)) }) : '', verb: t('controls.deposit'), icon: dep.length ? dep[0].id : null, gold: worth,
     lines: dep.map((r) => ({ item: r.id, qty: r.qty })) });
-  /* materials, room: a nearly full bag's two ways out (bag-relief.js) */
+  /* materials, room: what Storage takes, and a nearly full bag's next rung (bag-relief.js) */
   for (const s of reliefSteps({ bag, rules, near: (o && o.near) || null, bank: o && o.bank, depot: o && o.depot, grow: o && o.grow, purse: o && Number.isFinite(o.purse) ? o.purse : null, did })) add(s);
   /* bless: the tiers not on, while the purse covers the next (the server prices each as it is bought); a purse not read yet reads as enough */
   const b = o && o.blessings;
@@ -263,7 +266,7 @@ export function townSteps(o) {
   /* ...and never the bag space the card already sells (room) */
   const buy = o && o.buy && !(o.buy.kind === 'bag' && out.some((s) => s.id === 'room' && !s.done)) ? o.buy : null;
   if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, what: buy.what || null, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
-  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');
+  const first = out.find((s) => !s.done && !s.later && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');
   /* A GROUND OUTGROWN (`outgrown`: the hunt ended at its endsAtLevel, src/data/hunt-grounds.js) has no Hunt again (the server refuses it), so
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
      sticky foot, which led with a greyed Hunt again); each chore keeps its own press */

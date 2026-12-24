@@ -150,7 +150,7 @@ const CASES = {
       for (let s = row.floorStep; s < row.topStep; s++) if (M.DR.depthRarePm(gid, s + 1) < M.DR.depthRarePm(gid, s)) return gid + ': a step deeper than ' + s + ' finds fewer Rares';
       if (M.SESSION_DEPTH) for (let s = row.floorStep - 5; s <= row.topStep + 5; s++) {
         const b = M.SESSION_DEPTH(gid, s);
-        if (b && b.depth !== M.DR.depthOf(gid, s)) return gid + ' step ' + s + ': the edge reads depth ' + M.DR.depthOf(gid, s) + ', the browser ' + b.depth;
+        if (b && Math.min(b.depth, M.D.DEPTHS) !== M.DR.depthOf(gid, s)) return gid + ' step ' + s + ': the edge reads depth ' + M.DR.depthOf(gid, s) + ', the browser ' + b.depth;
       }
     }
     return null;
@@ -166,8 +166,8 @@ const CASES = {
        necklace and the earrings, whose one is alone) has no Very Rare yet and is never drawn for one (DF-8). And every allowed pair has a
        seat that uses both: the base is that seat's kind */
     const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
-      : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
-    /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows nothing resists: it never once held there */
+      : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : t.when && t.when.metric === 'last_move' ? ['tank'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+    /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows next to nothing resists (0 of 866 at home, weapon types counted) */
     for (const [id, t] of Object.entries(T)) if (!users(t).includes(t.best.seat)) return id + ' is made for the ' + t.best.seat + ', who can never use it';
     for (const gid of Object.keys(M.D.DANGER_GROUNDS)) {
       if (!M.grounds.HUNT_GROUNDS[gid]) continue;
@@ -604,8 +604,9 @@ const MUTANTS = [
     /* by its slot, not its ground: Early Start goes home the day Hobb's Fell opens */
     ['src/data/traits.js', "name: 'Early Start', slot: 'necklace'", "name: 'Early Start', slot: 'ring'"],
     /* the closed grounds' necklaces too, so the mutant still bites once they open */
-    ['src/data/traits.js', "key: 'mass_heal', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
-    ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"]] },
+    ['src/data/traits.js', "key: 'mass_heal', size: 'synergy', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'shielded', size: 'synergy7Late', source: 'hasks_ford'", "key: 'shielded', size: 'synergy7Late', source: 'catacomb_bone_wing'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */
@@ -625,7 +626,8 @@ const MUTANTS = [
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'with no mage a spell\'s Trait lands on the finder\'s plate', case: 'DF-4', edits: [['src/core/trait-roll.js', ' || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w)))', '']] },
   { name: 'Ram\'s Head back on a melee weapon', case: 'DF-4', edits: [['src/data/traits.js', "source: 'coppercap_warrens', seat: 'mage',", "source: 'coppercap_warrens', seat: 'melee_dps',"]] },
-  { name: 'a melee hero counts as one who can use a resisted element', case: 'DF-4', edits: [['src/core/trait-roll.js', "  : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : null);", '  : null);']] },
+  { name: 'a melee hero counts as one who can use a resisted element', case: 'DF-4', edits: [['src/core/trait-roll.js', "t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] :", "t.when.metric === 'target_resists' ? null :"]] },
+  { name: 'anyone counts as one who can Challenge', case: 'DF-4', edits: [['src/core/trait-roll.js', "t.when.metric === 'last_move' ? ['tank'] : null);", 'null);']] },
   { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(fitTraitOf(ids), worn, company, fit, ids), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
   { name: 'a caster\'s discipline left out of its kind', case: 'DF-4', edits: [['src/core/drop-rate.js', "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '') + ':' + (it.discipline || '');", "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '');"]] },
   { name: 'the flame left out', case: 'DF-4', edits: [['src/core/trait-roll.js', '(tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;', '(tr.rarePm / 1000) * whole;']] },

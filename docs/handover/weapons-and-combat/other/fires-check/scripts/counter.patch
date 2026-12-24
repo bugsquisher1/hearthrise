@@ -1,0 +1,421 @@
+diff --git a/src/core/hunt/abilities.js b/src/core/hunt/abilities.js
+index b60f971642..e257e2630d 100644
+--- a/src/core/hunt/abilities.js
++++ b/src/core/hunt/abilities.js
+@@ -462,6 +462,7 @@ export function castNow(inst, sc, u, move, o) {
+ /* A heal of a cast lands through heal-rules.js landHeal (imported as healOne): capped at its missing HP (AB-09), its cut, the healing
+    the target receives and the pieces of the row's `fx`. */
+ const roll = (sc, r) => sc.rng.int(r[0], r[1]);
++const HUNT_ROLE_TANK = (t) => t && t.role === 'tank';
+ 
+ /* A SPELL'S LEECH (abilities.js `leechPm`, Reave): leechPm permille of the HP one of its hits took comes back to the caster, cut on a
+    Withered caster (heal-cut.js) and capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
+@@ -578,6 +579,7 @@ function effect(inst, u, row, t, sc, v) {
+       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
+       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
+       hitTag.area = reached.length;
++      if (globalThis.__F) { const F = globalThis.__F, B0 = ABILITIES[row.id], s0 = place(areaSpec(B0), u, t); F(u, 'A:' + row.id + '.hits', true, reached.length); F(u, 'A:' + row.id + '.beyondBase', reached.some((o) => !covers(s0, o.x, o.y)), 1); F(u, 'A:' + row.id + '.overBaseMax', Number.isInteger(B0.maxHits) && reached.length > B0.maxHits, 1); if (row.fx && row.fx.pick) F(u, 'A:' + row.id + '.oneOfMany', engaged(inst, u).filter((o) => covers(s, o.x, o.y)).length > 1, 1); }
+       for (const m of reached) {
+         if (!blows) { afflict(m); continue; }
+         strike(m);
+@@ -598,6 +600,7 @@ function effect(inst, u, row, t, sc, v) {
+     /* AN ALLY row lands on its target, and with more targets (fx.extra, Twin Ward) on the next the row's own rule takes; a shell with pieces
+        through heal-rules.js landShell (its per-target output, a heal of it) */
+     case 'ally':
++      if (globalThis.__F && row.fx) { const F = globalThis.__F; if (row.fx.range) F(u, 'O:' + row.id + '.range', t !== u && !inReach(inst, u, Math.max(1, int(inst.heroes[u.id] && inst.heroes[u.id].range) || 1), t), 1); if (row.fx.extra) F(u, 'O:' + row.id + '.extra', allyTargets(inst, u, row, t).length > 1, 1); if (row.fx.pick === 'most_held') F(u, 'O:' + row.id + '.pick', !!(HUNT_ROLE_TANK(t)), 1); }
+       if (heals(row)) { for (const o of allyTargets(inst, u, row, t)) healOne(u, o, amount(o).heal, sc, sg, row, piped, cast); break; }
+       if (fx) { for (const o of allyTargets(inst, u, row, t)) landShell(u, o, amount(o).shield, sc, row, cast); break; }
+       to = t;
+@@ -644,7 +647,7 @@ export function fire(inst, u, pick, sc) {
+   const save = typeof u.signature === 'string' ? runeSaveOf(u, pick) : null;
+   if (save && save.drop) pick = Object.assign({}, pick, { lines: pick.lines.slice(1), saved: pick.lines[0].id });
+   for (const l of pick.lines) if (!takeLine(h.hs, l, sc.atMs)) { h.hs.goldOut = true; return false; }
+-  if (save) u.cds = Object.assign({}, u.cds || {}, { [save.key]: save.count });
++  if (save) { u.cds = Object.assign({}, u.cds || {}, { [save.key]: save.count }); if (globalThis.__F) globalThis.__F(u, 'S:' + u.signature + ':rune', save.drop, 1); }
+   const row = pick.row;
+   const version = Number.isInteger(pick.version) ? pick.version : 1;
+   /* A NEXT CAST RAISED (statuses.js castPm, Kindled: a Signature's boon) lands its share on this cast's output, as a version's step, and is
+@@ -659,6 +662,7 @@ export function fire(inst, u, pick, sc) {
+      Priest's Hood): its mana, or none, or health for it, and the counts, window and clock it writes; a hero with none pays as written */
+   const cost = typeof u.signature === 'string' ? castCostOf(u, row, written, sc.atMs) : null;
+   const paid = cost ? cost.mana : written;
++  if (globalThis.__F) { const F = globalThis.__F; F(u, 'cast:' + row.id, true, 1); if (typeof u.signature === 'string') { F(u, 'S:' + u.signature + ':cost', paid < written, 1); if (paid < written) F(u, 'S:' + u.signature + ':manaSaved', true, written - paid); F(u, 'S:' + u.signature + ':raise', castRaiseOf(u, row) > 0, 1); } }
+   /* MAGIC XP ON THE WRITTEN MANA (lane/signatures-batch-5; 15 "Batch 4's calls", HANDOFFS 2026-11-28 designer-sig-batch5 item 1): a
+      Signature changes what a cast costs, never what it trains. A cast paid another way trains what the same cast trains with no Signature:
+      its written mana less the cast's own refunds of it (a shell's, a ward's, read before the cast lands as theirs are; a Storm spell's mana
+@@ -672,6 +676,7 @@ export function fire(inst, u, pick, sc) {
+   /* (a refunding ward recast on an ally holding this caster's own shell, Lasting Ward: the same refund, wardRefund) */
+   const wardBack = wardRefund(u, row, paid, pm, inst, pick.target);
+   const spent = paid - refund - wardBack;
++  if (globalThis.__F && row.fx && row.fx.refund) globalThis.__F(u, 'O:' + row.id + '.refund', wardBack > 0, 1);
+   u.mana = int(u.mana) - spent;
+   /* A ROW THAT STANDS IN FOR A STRIKE (`replaces`, clockOf) starts that strike's cooldown too, as its own cast would: the cast replaces
+      one. The cast event names it (`took`), the clock the bar cools beside its own. */
+@@ -756,6 +761,7 @@ function regenMana(u, dtMs, atMs, inst) {
+   if (!(int(u.maxMana) > 0)) return;
+   let pm = int(u.regenPm) > 0 ? int(u.regenPm) : 1000;
+   /* STILL MIND (a unit rule: stillMs without a cast, stillRegenPm more): the last cast's time is fire's '~cast' */
++  if (globalThis.__F && u.stillMs > 0) globalThis.__F(u, 'U:still', atMs - readyAt(u.cds, '~cast') >= u.stillMs && int(u.mana) < int(u.maxMana), 1);
+   if (u.stillMs > 0 && u.stillRegenPm > 0 && atMs - readyAt(u.cds, '~cast') >= u.stillMs) pm = Math.floor((pm * (1000 + u.stillRegenPm)) / 1000);
+   /* (lane/signatures-batch-4) A WORN SIGNATURE'S AURA (signature-auras.js, Sergeant's Sash): the party's within its reach regenerate more */
+   const aura = auraPm(inst, u, 'regenPm');
+diff --git a/src/core/hunt/amount.js b/src/core/hunt/amount.js
+index bbaf3a0a86..2aaf854bbf 100644
+--- a/src/core/hunt/amount.js
++++ b/src/core/hunt/amount.js
+@@ -204,6 +204,7 @@ function heroRows(u, channel, c, inst, other) {
+      element over the blow's own (c.el), in whole steps (imbue.js convertMult, stepsOf) */
+   const convert = u.imbues && channel === 'offense' && other && isMonster(other) ? (cv) => stepsOf(convertMult(cv, elementOn(other, cv.element), c.el)) : null;
+   const rows = u.imbues ? imbueRows(u.imbues, channel, { role: other ? roleIdOf(inst, other) : null, element: c.element || null, convert }, u.heroLv) : [];
++  if (globalThis.__F) for (const r of rows) globalThis.__F(u, 'I:' + r.key + ':' + channel, r.holds !== false && r.steps !== 0, 1);
+   const add = (slice, steps, key) => { if (steps) rows.push({ slice, raises: channel, steps, key }); };
+   if (channel === 'offense' || channel === 'heal') {
+     add('consumable', stepsOf(1 + int(u.buffDmgPm) / 1000), 'food');
+diff --git a/src/core/hunt/cast-targets.js b/src/core/hunt/cast-targets.js
+index a265da16e5..d65a57df94 100644
+--- a/src/core/hunt/cast-targets.js
++++ b/src/core/hunt/cast-targets.js
+@@ -72,7 +72,7 @@ export function onlyOne(inst, u, t, row, s) {
+ export function tuneAfflict(inst, sc, u, m, row, fx, hit, tier) {
+   if (fx.statusPm || fx.windupSlowPm) tuneStacks(m, row.status, u.id, fx.statusPm ? 1000 + fx.statusPm : undefined, fx.windupSlowPm || undefined);
+   if (!fx.also || m.alive !== true) return;
+-  applyStatus(inst, m, statusRow(fx.also), { u: u.id, maxHit: hit, runeTier: tier }, sc);
++  { const ok = applyStatus(inst, m, statusRow(fx.also), { u: u.id, maxHit: hit, runeTier: tier }, sc) !== null; if (globalThis.__F) globalThis.__F(u, 'O:' + row.id + '.also.' + fx.also, ok, 1); }
+   if (row.statusMs > 0) stretchStatus(m, fx.also, u.id, row.statusMs);
+ }
+ 
+diff --git a/src/core/hunt/damage.js b/src/core/hunt/damage.js
+index b1e6986c11..9a5ddd059b 100644
+--- a/src/core/hunt/damage.js
++++ b/src/core/hunt/damage.js
+@@ -213,6 +213,7 @@ function landOn(inst, target, source, n, exact) {
+      guard its share, landed after this one by landHit (`guard`); the rest lands here */
+   const g = exact ? null : guardFor(inst, target, source);
+   const share = g ? Math.floor((n * g.guardPm) / 1000) : 0;
++  if (globalThis.__F && isMonster(source) && isHero(target) && !exact) for (const q of inst.guards || []) if (q !== target) globalThis.__F(q, 'U:guard', g === q && share > 0, 1);
+   if (share > 0) n -= share;
+   const absorbed = Number.isInteger(target.shield) && target.shield > 0 ? Math.min(target.shield, n) : 0;
+   if (absorbed) target.shield -= absorbed;
+@@ -360,6 +361,7 @@ function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, sh
+   /* THE HERO'S OWN HEALTH after a blow (a row's line, belowPm, read as it lands: Cairn Belt) */
+   if (target.alive) queueOn(inst, target, 'hp_below', { t: target });
+   if (blow && isMonster(source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(inst, h, 'ally_hit', { t: target, src: source });
++  if (target.alive) for (const z of [600, 650, 700]) if (before * 1000 >= z * target.maxHp && target.hp * 1000 < z * target.maxHp) for (const h of rs) if (isAlly(h, target)) queueOn(inst, h, 'near_fall_' + z, { t: target });
+   if (target.alive && !nearFall(inst, target, before) && nearFall(inst, target, target.hp)) for (const h of rs) if (isAlly(h, target)) queueOn(inst, h, 'near_fall', { t: target });
+ }
+ 
+@@ -499,6 +501,7 @@ export function resolveAttacks(inst, sc) {
+     let landed = false;
+     for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) landed = true;
+     /* (the saved shot's count: a shot that spent the credit back to 0, a shot of an arrow that landed one more) */
++    if (globalThis.__F && cost && cost.ammo && typeof u.signature === 'string') globalThis.__F(u, 'S:' + u.signature + ':ammo', !!cost.free, 1);
+     if (cost && cost.ammo && typeof u.signature === 'string') noteShot(u, paid !== true && 'saved' in paid && paid.saved === true, landed);
+     if (inst.world.leader === u.id) inst.world.leaderLast = aim.id;
+     peel(inst, sc, u);
+diff --git a/src/core/hunt/fall-save.js b/src/core/hunt/fall-save.js
+index ba63944a21..9b944878db 100644
+--- a/src/core/hunt/fall-save.js
++++ b/src/core/hunt/fall-save.js
+@@ -42,6 +42,7 @@ export function saveFall(inst, sc, t, r) {
+   for (const w of saversOf(inst)) {
+     if (w.alive !== true || (w !== t && !isAlly(w, t))) continue;
+     const s = SIGNATURES[w.signature], key = '~r:' + s.id;
++    if (globalThis.__F) globalThis.__F(w, 'S:' + s.id + ':save', !(readyAt(w.cds, key) > sc.atMs), 1);
+     if (readyAt(w.cds, key) > sc.atMs) continue;
+     t.hp = 1;
+     r.dmg = Math.max(0, r.dmg - 1);
+diff --git a/src/core/hunt/heal-rules.js b/src/core/hunt/heal-rules.js
+index 7fb57baa5b..757e5ff192 100644
+--- a/src/core/hunt/heal-rules.js
++++ b/src/core/hunt/heal-rules.js
+@@ -76,7 +76,7 @@ export function landHeal(u, t, n, sc, surge, row, piped, cast) {
+     /* ...and its spell, so the report's healing ledger names the spell the bar names (QA pass 8: "Healing: Heal 100%" beside "Greater Mend used 108 times") */
+     sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, ...(row && row.id ? { ability: row.id } : {}), ...(surge ? { crit: true } : {}), ...traitsField(cast && cast.tr) }));
+     /* HEALING PAST FULL KEPT AS A SHIELD (a heal row's overShieldPm, High Tide): its overflow's share, under the one shield rule */
+-    if (row && row.overShieldPm) overflowShield(sc, u, t, cut, missing, row.overShieldPm);
++    if (row && row.overShieldPm) { const s0 = int(t.shield); overflowShield(sc, u, t, cut, missing, row.overShieldPm); if (globalThis.__F) globalThis.__F(u, 'O:' + row.id + '.overShield', int(t.shield) > s0, 1); }
+     if (fx && fx.hotPm > 0 && fx.hotMs > 0) layOverTime(inst, sc, u, t, Math.floor((n * fx.hotPm) / 1000), fx.hotMs);
+   }
+   /* THE CAST LANDED ON `t` (a reaction's `heal` moment, Brewer's Apron): once a hero a cast, laid over time or not (a tick is no cast) */
+@@ -90,9 +90,11 @@ export function landHeal(u, t, n, sc, surge, row, piped, cast) {
+ function afterHeal(inst, sc, u, t, n, row, fx) {
+   if (fx.alsoPm > 0) {
+     const o = secondAlly(inst, u, t, fx.alsoPick);
++    if (globalThis.__F) globalThis.__F(u, 'O:' + row.id + '.also', !!o, 1);
+     if (o) healNow(inst, sc, u, o, Math.floor((n * fx.alsoPm) / 1000), row.id);
+   }
+-  if (fx.cleanse > 0) cleanse(sc, t, fx.cleanse);
++  if (fx.cleanse > 0) { const k = (t.statuses || []).length; cleanse(sc, t, fx.cleanse); if (globalThis.__F) globalThis.__F(u, 'O:' + row.id + '.cleanse', (t.statuses || []).length < k, 1); }
++  if (globalThis.__F && fx.manaToHealedPm > 0) globalThis.__F(u, 'O:' + row.id + '.manaToHealed', int(t.maxMana) > 0 && int(t.mana) < int(t.maxMana), 1);
+   if (fx.manaToHealedPm > 0 && int(t.maxMana) > 0) t.mana = Math.min(int(t.maxMana), int(t.mana) + Math.max(1, Math.floor((int(t.maxMana) * fx.manaToHealedPm) / 1000)));
+ }
+ 
+@@ -134,6 +136,7 @@ export function castReturns(u, row, cast) {
+   const fx = cast && cast.fx;
+   if (!fx || !(int(u.maxMana) > 0)) return;
+   let back = 0;
++  if (globalThis.__F) { if (fx.manaOnCastPm > 0) globalThis.__F(u, 'O:' + row.id + '.manaOnCast', int(u.mana) < int(u.maxMana), 1); if (fx.manaBackNearPm > 0) globalThis.__F(u, 'O:' + row.id + '.manaBackNear', cast.near === true, 1); }
+   if (fx.manaOnCastPm > 0) back += Math.max(1, Math.floor((int(u.maxMana) * fx.manaOnCastPm) / 1000));
+   if (fx.manaBackNearPm > 0 && cast.near && cast.spent > 0) back += Math.floor((cast.spent * fx.manaBackNearPm) / 1000);
+   if (back > 0) u.mana = Math.min(int(u.maxMana), int(u.mana) + back);
+diff --git a/src/core/hunt/imbue-leech.js b/src/core/hunt/imbue-leech.js
+index 01b5fd8dab..0cc188119b 100644
+--- a/src/core/hunt/imbue-leech.js
++++ b/src/core/hunt/imbue-leech.js
+@@ -39,6 +39,7 @@ export function leechOn(u, t, took) {
+   if (!l) return null;
+   const pay = leechPay(took, l.pm, u.leechMilli);
+   u.leechMilli = pay.carry;
++  if (globalThis.__F) { const F = globalThis.__F, room = l.of === 'mana' ? int(u.maxMana) - int(u.mana) : int(u.maxHp) - int(u.hp); F(u, 'I:' + l.id, room > 0, took); if (pay.back > 0) F(u, 'I:' + l.id + ':back', room > 0, pay.back); }
+   if (!(pay.back > 0)) return null;
+   if (l.of === 'mana') {
+     const got = Math.max(0, Math.min(pay.back, int(u.maxMana) - int(u.mana)));
+diff --git a/src/core/hunt/monster-roles.js b/src/core/hunt/monster-roles.js
+index 9c6f6f4e5b..aba3053e03 100644
+--- a/src/core/hunt/monster-roles.js
++++ b/src/core/hunt/monster-roles.js
+@@ -83,7 +83,8 @@ const ROW_OF_REACH = Object.freeze({ front: 'front', back: 'back', spread: 'fron
+ /* Is `m` still held by a Challenge for its role? A role holds for `heldPm` of the Challenge's hold (absent: all of it): a stalker at 500
+    breaks off once half the hold has run and dives again, until the tank's next Challenge (which waits for the hold to run out). */
+ /* (a challenger whose Challenge holds a Stalker for its whole time, Drawing Challenge: its `tauntFull`, talent-rows.js syncTalents, holds it so) */
+-const held = (role, m, inst) => m.holdMs > 0 && (fullHold(inst, m) || m.holdMs * 1000 > CHALLENGE.holdMs * (1000 - (Number.isInteger(role.heldPm) ? role.heldPm : 1000)));
++const held = (role, m, inst) => { if (globalThis.__F && m.holdMs > 0) { const h = inst && inst.world.units.find((x) => x.id === m.target); if (h && h.tauntFull) globalThis.__F(h, 'U:tauntFull', !(m.holdMs * 1000 > CHALLENGE.holdMs * (1000 - (Number.isInteger(role.heldPm) ? role.heldPm : 1000))), 1); } return held0(role, m, inst); };
++const held0 = (role, m, inst) => m.holdMs > 0 && (fullHold(inst, m) || m.holdMs * 1000 > CHALLENGE.holdMs * (1000 - (Number.isInteger(role.heldPm) ? role.heldPm : 1000)));
+ const fullHold = (inst, m) => !!inst && inst.world.units.some((h) => h.id === m.target && h.tauntFull === true && h.alive === true);
+ 
+ /**
+diff --git a/src/core/hunt/reactions.js b/src/core/hunt/reactions.js
+index 6a44a12f38..a42f9a69e1 100644
+--- a/src/core/hunt/reactions.js
++++ b/src/core/hunt/reactions.js
+@@ -76,29 +76,32 @@ export function drainReactions(inst, sc) {
+ 
+ /* one queued reaction: its filters, its clock, what it does */
+ function runOne(inst, sc, { u, row, ctx }) {
++  const K = 'R:' + row.id + ':' + row.do + (row.move ? '.' + row.move : ''), FF = globalThis.__F || (() => {}), no = (w) => FF(u, K + '!' + w, true, 1);
+   if (!u || u.alive !== true) return;
+   if (row.of && ctx.ability !== row.of) return;
+-  if (row.row && !(ctx.t && standsIn(ctx.t) === row.row)) return;
+-  if (row.melee && !ctx.melee) return;
++  FF(u, K, false, 1);
++  if (row.row && !(ctx.t && standsIn(ctx.t) === row.row)) return no('row');
++  if (row.melee && !ctx.melee) return no('melee');
+   /* (lane/signatures-batch-5) a count floor on a moment that counts (Troll Picker's Hooks: a Gash that hits 3 or more), and the moment's
+      hero within `within` tiles of the wearer (Ledgehide Breeches: a wind-up at an ally beside you) */
+-  if (row.min !== undefined && !(int(ctx.n) >= row.min)) return;
+-  if (row.within !== undefined && !(ctx.t && cheb(u, ctx.t) <= row.within)) return;
++  if (row.min !== undefined && !(int(ctx.n) >= row.min)) return no('min');
++  if (row.within !== undefined && !(ctx.t && cheb(u, ctx.t) <= row.within)) return no('within');
+   /* (lane/signatures-batch-4) `role`: the moment's monster plays that role (monster-roles.js roleIdOf, the Danger scale's: none off it), its
+      striker for a blow at a hero (an ally hit, a broken shell), else the monster hit or fallen (Night Carter's Boots: a stalker; Bull's
+      Tooth: a brute). A role never changes, so it is read here */
+-  if (row.role !== undefined && roleIdOf(inst, monsterOf(ctx)) !== row.role) return;
++  if (row.role !== undefined && roleIdOf(inst, monsterOf(ctx)) !== row.role) return no('role');
+   const key = '~r:' + row.id + (row.per === 'target' && ctx.t ? ':' + ctx.t.id : '');
+-  if (row.clockMs && readyAt(u.cds, key) > sc.atMs) return;
++  if (row.clockMs && readyAt(u.cds, key) > sc.atMs) return no('clock');
+   /* ONCE EVERY `every` MOMENTS (lane/signatures-batch-3: The Cellar Key, "a 20% chance" played as every fifth, so nothing is drawn): the
+      moments that passed the row's filters are counted on the hero's cooldowns ('~n:<id>', persisted with them, so a settle cut keeps the
+      count), and the row does its work on the last of each `every` */
+   if (row.every) {
+     const n = '~n:' + row.id, c = (readyAt(u.cds, n) + 1) % row.every;
+     u.cds = Object.assign({}, u.cds || {}, { [n]: c });
+-    if (c !== 0) return;
++    if (c !== 0) return no('every');
+   }
+   const did = DO[row.do](inst, sc, u, row, ctx);
++  FF(u, K + (did ? '=did' : '!nothing'), true, 1);
+   if (did && row.clockMs) u.cds = Object.assign({}, u.cds || {}, { [key]: sc.atMs + row.clockMs });
+ }
+ 
+diff --git a/src/core/hunt/signature-auras.js b/src/core/hunt/signature-auras.js
+index 2071bf657b..748f167d04 100644
+--- a/src/core/hunt/signature-auras.js
++++ b/src/core/hunt/signature-auras.js
+@@ -58,7 +58,8 @@ export function auraEffects(inst, unit, field, from) {
+     if (!Number.isInteger(a[field])) continue;
+     if (a.with !== undefined && !partnerIn(inst, w, a.with)) continue;
+     const covers = a.to === 'with' ? unit !== w && unit.signature === a.with : w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r);
+-    if (!covers) continue;
++    if (!covers) { if (globalThis.__F) globalThis.__F(w, 'S:' + s.id + ':aura.' + field, false, 1); continue; }
++    if (globalThis.__F) globalThis.__F(w, 'S:' + s.id + ':aura.' + field, !(a.belowPm !== undefined && !(int(unit.hp) * 1000 < a.belowPm * int(unit.maxHp))), 1);
+     if (a.belowPm !== undefined && !(int(unit.hp) * 1000 < a.belowPm * int(unit.maxHp))) continue;
+     if (out && out.some((e) => e.id === s.id)) continue;
+     (out || (out = [])).push({ key: KEY[field] || null, id: s.id, v: a[field] });
+diff --git a/src/core/hunt/status.js b/src/core/hunt/status.js
+index a7843512b4..6f8fb3c73f 100644
+--- a/src/core/hunt/status.js
++++ b/src/core/hunt/status.js
+@@ -180,7 +180,7 @@ export function applyStatus(inst, unit, row, source, sc) {
+     if (!ticks(row)) for (const st of list) if (st.s === row.id && scale > st.scale) st.scale = scale;
+     const before = list.filter(mine).length;
+     if (before < row.maxStacks) list.push(fresh());
+-    else if (before < row.maxStacks + stackPlus(inst, row, src)) list.push(fresh());
++    else if (before < row.maxStacks + stackPlus(inst, row, src)) { list.push(fresh()); if (globalThis.__F) globalThis.__F(inst.world.units.find((x) => x.id === src), 'S:stackPlus', true, 1); }
+     else {
+       /* AT maxStacks: the weakest stack of ANOTHER row of the key gives way to a stronger landing (15: "the stronger one replaces") */
+       let weak = null;
+diff --git a/src/core/hunt/talent-rows.js b/src/core/hunt/talent-rows.js
+index 8ee38db594..f81cf9d9c2 100644
+--- a/src/core/hunt/talent-rows.js
++++ b/src/core/hunt/talent-rows.js
+@@ -127,6 +127,7 @@ export function rowsFor(u) {
+ const heldOn = (m, u) => !!m && m.alive === true && m.holdMs > 0 && m.target === u.id;
+ 
+ /** Does condition `when` hold for hero `u` now. */
++globalThis.__holds = (i, u, w) => holds(i, u, w);
+ export function holds(inst, u, when) {
+   const units = inst && inst.world && Array.isArray(inst.world.units) ? inst.world.units : NONE;
+   switch (when) {
+@@ -181,7 +182,7 @@ export function outPmFor(inst, u, row, t) {
+   const fx = row && row.fx;
+   if (!fx || !t) return 1000;
+   let pm = 1000;
+-  for (const k of Object.keys(ON_TARGET)) if (Number.isInteger(fx[k]) && ON_TARGET[k](inst, u, t)) pm += fx[k];
++  for (const k of Object.keys(ON_TARGET)) if (Number.isInteger(fx[k])) { const on = ON_TARGET[k](inst, u, t); if (globalThis.__F) globalThis.__F(u, 'O:' + row.id + '.' + k, on, 1); if (on) pm += fx[k]; }
+   return Math.max(0, pm);
+ }
+ 
+@@ -190,10 +191,10 @@ export function outPmFor(inst, u, row, t) {
+ export function healInPm(inst, u) {
+   if (!u || !isHero(u)) return 0;
+   let pm = 0;
+-  for (const r of Array.isArray(u.healIn) ? u.healIn : NONE) if (r.scope !== 'warded' && (!r.when || holds(inst, u, r.when))) pm += r.pm;
++  for (const r of Array.isArray(u.healIn) ? u.healIn : NONE) if (r.scope !== 'warded') { const on = !r.when || holds(inst, u, r.when); if (globalThis.__F) globalThis.__F(u, 'H:' + (r.when || 'always'), on, 1); if (on) pm += r.pm; }
+   if ((u.shield | 0) > 0 && Number.isInteger(u.shieldBy) && inst && inst.world) {
+     const by = inst.world.units.find((x) => x.id === u.shieldBy);
+-    for (const r of by && by.alive === true && Array.isArray(by.healIn) ? by.healIn : NONE) if (r.scope === 'warded') pm += r.pm;
++    for (const r of by && by.alive === true && Array.isArray(by.healIn) ? by.healIn : NONE) if (r.scope === 'warded') { pm += r.pm; if (globalThis.__F) globalThis.__F(by, 'H:warded', true, 1); }
+   }
+   return Math.max(-TALENT_RULES.healInCapPm, Math.min(TALENT_RULES.healInCapPm, pm));
+ }
+diff --git a/src/core/hunt/targeting.js b/src/core/hunt/targeting.js
+index 827b3cd105..a8e0d70b9e 100644
+--- a/src/core/hunt/targeting.js
++++ b/src/core/hunt/targeting.js
+@@ -164,6 +164,7 @@ export function retarget(inst, m, id, sc) {
+   if (m.target === id) return;
+   const was = isMonster(m) && Number.isInteger(m.target) ? unitById(inst, m.target) : null;
+   /* HOLD FAST (a hero's unit rule noSwitch): a monster on it keeps it while it stands; only its fall or its leaving turns the monster */
++  if (globalThis.__F && was && was.noSwitch) globalThis.__F(was, 'U:noSwitch', lockedOn(was), 1);
+   if (lockedOn(was)) return;
+   /* A TAUNT LOST EARLY: a monster still held on its challenger turns away (a Stalker breaking off, a peel): the challenger's reactions */
+   if (was && m.holdMs > 0 && isHero(was) && was.alive === true) queueOn(inst, was, 'taunt_lost', { m });
+diff --git a/src/core/hunt/trait-rules.js b/src/core/hunt/trait-rules.js
+index 6b33f0dbf4..2ab9ece633 100644
+--- a/src/core/hunt/trait-rules.js
++++ b/src/core/hunt/trait-rules.js
+@@ -143,8 +143,9 @@ const statusOn = (x, id) => !!x && Array.isArray(x.statuses) && x.statuses.some(
+ function whenHolds(cx, w) {
+   switch (w.metric) {
+     case 'enemies_in_aoe': return compare(w.op, cx.tag && Number.isInteger(cx.tag.area) ? cx.tag.area : 0, w.value);
+-    case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el > 1000 : null, w);
++    case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el > 1000 || !!(cx.tag && cx.tag.answerPm > 1000) : null, w);
+     case 'target_resists': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el < 1000 : null, w);
++    case 'target_is_keeper': return bool(isMonster(cx.other) ? !!(cx.inst.monsters && cx.inst.monsters[cx.other.kind] && cx.inst.monsters[cx.other.kind].bossKind === 'keeper') : null, w);
+     case 'target_is_boss': return bool(isMonster(cx.other) ? !!(MONSTERS[cx.other.kind] && MONSTERS[cx.other.kind].boss === true) : null, w);
+     case 'effect_missing': {
+       const s = w.subject || 'target';
+@@ -178,6 +179,8 @@ function ruleHolds(cx, e) {
+  */
+ export function withTraits(rows, inst, u, channel, c) {
+   if (!inst || !inst.world || !isHero(u) || u.alive !== true) return rows;
++  if (globalThis.__C) censusOf(inst, u, channel, c);
++  if (globalThis.__F) firesOf(inst, u, channel, c);
+   const mine = u.traitRules ? u.traitRules[channel] : NONE;
+   const lent = partyWearers(inst);
+   if (!mine.length && !lent.length) return rows;
+@@ -203,3 +206,22 @@ export function withTraits(rows, inst, u, channel, c) {
+ 
+ /** The `tr` field of an event from a context's Trait ids (withTraits `c.traits`): { tr: 'a,b' }, or nothing. */
+ export const traitsField = (ids) => (Array.isArray(ids) && ids.length ? { tr: ids.join(',') } : {});
++
++const CIDS = { offense: [], defense: [], heal: [] };
++for (const [id, t] of Object.entries(TRAITS)) CIDS[t.raises].push(id);
++function firesOf(inst, u, channel, c) {
++  const F = globalThis.__F, w = channel === 'heal' ? 1 : (Number(c.mean) || 1) * (Number.isFinite(c.mult) ? c.mult : 1000) / 1000;
++  const cx = contextOf(inst, u, channel, c);
++  for (const id of CIDS[channel]) { const t = TRAITS[id]; F(u, 'T:' + id, ruleHolds(cx, { t: t.startMin ? { ...t, startMin: 0 } : t }), w); }
++  for (const [key, id, wh] of globalThis.__V || NONE) if (TRAITS[id].raises === channel) F(u, 'V:' + key, ruleHolds(cx, { t: { ...TRAITS[id], startMin: 0, when: wh } }), w);
++  for (const r of Array.isArray(u.talentWhen) ? u.talentWhen : NONE) if (r.raises === channel) F(u, 'W:' + r.key, globalThis.__holds(inst, u, r.when), w);
++}
++function censusOf(inst, u, channel, c) {
++  const C = globalThis.__C, k = (u.role || '?') + '|' + channel, w = channel === 'heal' ? 1 : (Number(c.mean) || 1) * (Number.isFinite(c.mult) ? c.mult : 1000) / 1000;
++  const cx = contextOf(inst, u, channel, c);
++  const r = C[k] || (C[k] = { n: 0, w: 0, h: {}, p: {} });
++  r.n++; r.w += w;
++  const on = [];
++  for (const id of CIDS[channel]) { const t = TRAITS[id]; if (t.startMin) continue; if (ruleHolds(cx, { t })) { on.push(id); r.h[id] = (r.h[id] || 0) + w; } }
++  for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) if (TRAITS[on[i]].slot === TRAITS[on[j]].slot) { const q = on[i] < on[j] ? on[i] + '+' + on[j] : on[j] + '+' + on[i]; r.p[q] = (r.p[q] || 0) + w; }
++}
+diff --git a/src/data/signatures.js b/src/data/signatures.js
+index 36f67070d8..99be9f9868 100644
+--- a/src/data/signatures.js
++++ b/src/data/signatures.js
+@@ -391,6 +391,66 @@ export const SIGNATURES = Object.freeze({
+     home: { kind: 'monster', id: 'pit_drowned' }, best: { seat: 'tank', ground: 'bellstone_cut' },
+     tip: 'When hit while 3 or more monsters attack you: take 10% less damage for 4 s (once every 6 s)',
+     reacts: [{ on: 'hit_taken', min: 3, do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }] }),
++  cairn_belt_v500: sig({ id: 'cairn_belt_v500', n: 36, name: 'Cairn Belt', slot: 'belt',
++    home: { kind: 'monster', id: 'cairn_wight' }, best: { seat: 'tank', ground: 'muster_barrows' },
++    tip: 'Below 30% health: gain a shield for 25% of max health (60 s cooldown)',
++    reacts: [{ on: 'hp_below', belowPm: 500, do: 'shield', pm: 250, clockMs: 60000 }] }),
++  cairn_belt_v600: sig({ id: 'cairn_belt_v600', n: 36, name: 'Cairn Belt', slot: 'belt',
++    home: { kind: 'monster', id: 'cairn_wight' }, best: { seat: 'tank', ground: 'muster_barrows' },
++    tip: 'Below 30% health: gain a shield for 25% of max health (60 s cooldown)',
++    reacts: [{ on: 'hp_below', belowPm: 600, do: 'shield', pm: 250, clockMs: 60000 }] }),
++  cairn_belt_v700: sig({ id: 'cairn_belt_v700', n: 36, name: 'Cairn Belt', slot: 'belt',
++    home: { kind: 'monster', id: 'cairn_wight' }, best: { seat: 'tank', ground: 'muster_barrows' },
++    tip: 'Below 30% health: gain a shield for 25% of max health (60 s cooldown)',
++    reacts: [{ on: 'hp_below', belowPm: 700, do: 'shield', pm: 250, clockMs: 60000 }] }),
++  ferry_pennies_v600: sig({ id: 'ferry_pennies_v600', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
++    home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
++    tip: 'Mend below 45% health: the next blow of every monster next to you lands at half',
++    reacts: [{ on: 'heal', of: 'mend', belowPm: 600, do: 'status', status: 'blunted', r: 1 }] }),
++  ferry_pennies_v700: sig({ id: 'ferry_pennies_v700', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
++    home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
++    tip: 'Mend below 45% health: the next blow of every monster next to you lands at half',
++    reacts: [{ on: 'heal', of: 'mend', belowPm: 700, do: 'status', status: 'blunted', r: 1 }] }),
++  ferry_pennies_v800: sig({ id: 'ferry_pennies_v800', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
++    home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
++    tip: 'Mend below 45% health: the next blow of every monster next to you lands at half',
++    reacts: [{ on: 'heal', of: 'mend', belowPm: 800, do: 'status', status: 'blunted', r: 1 }] }),
++  bargemans_pole_v600: sig({ id: 'bargemans_pole_v600', n: 17, name: 'Bargeman\'s Pole', slot: 'weapon', weapon: 'magic', move: 'greater_mend',
++    home: { kind: 'monster', id: 'bargeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
++    tip: 'Greater Mend on a target below half health: also gives 15% damage reduction for 4 s',
++    reacts: [{ on: 'heal', of: 'greater_mend', belowPm: 600, do: 'boon', status: 'guarded', pw: 1500, ms: 4000 }] }),
++  bargemans_pole_v650: sig({ id: 'bargemans_pole_v650', n: 17, name: 'Bargeman\'s Pole', slot: 'weapon', weapon: 'magic', move: 'greater_mend',
++    home: { kind: 'monster', id: 'bargeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
++    tip: 'Greater Mend on a target below half health: also gives 15% damage reduction for 4 s',
++    reacts: [{ on: 'heal', of: 'greater_mend', belowPm: 650, do: 'boon', status: 'guarded', pw: 1500, ms: 4000 }] }),
++  bargemans_pole_v700: sig({ id: 'bargemans_pole_v700', n: 17, name: 'Bargeman\'s Pole', slot: 'weapon', weapon: 'magic', move: 'greater_mend',
++    home: { kind: 'monster', id: 'bargeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
++    tip: 'Greater Mend on a target below half health: also gives 15% damage reduction for 4 s',
++    reacts: [{ on: 'heal', of: 'greater_mend', belowPm: 700, do: 'boon', status: 'guarded', pw: 1500, ms: 4000 }] }),
++  lock_keepers_chain_v600: sig({ id: 'lock_keepers_chain_v600', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
++    home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
++    tip: 'A hero near fall-back: Spring Tide is ready again (once a minute)',
++    reacts: [{ on: 'near_fall_600', do: 'ready', move: 'spring_tide', clockMs: 60000 }] }),
++  lock_keepers_chain_v650: sig({ id: 'lock_keepers_chain_v650', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
++    home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
++    tip: 'A hero near fall-back: Spring Tide is ready again (once a minute)',
++    reacts: [{ on: 'near_fall_650', do: 'ready', move: 'spring_tide', clockMs: 60000 }] }),
++  lock_keepers_chain_v700: sig({ id: 'lock_keepers_chain_v700', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
++    home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
++    tip: 'A hero near fall-back: Spring Tide is ready again (once a minute)',
++    reacts: [{ on: 'near_fall_700', do: 'ready', move: 'spring_tide', clockMs: 60000 }] }),
++  the_cellar_key_v500: sig({ id: 'the_cellar_key_v500', n: 31, name: 'The Cellar Key', slot: 'necklace',
++    home: { kind: 'monster', id: 'the_landlord' }, best: { seat: 'healer', ground: 'carters_rest' },
++    tip: 'When a monster hits an ally below 30% health, that ally heals 3% of max health (once every 20 s for each ally)',
++    reacts: [{ on: 'ally_hit', belowPm: 500, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
++  the_cellar_key_v600: sig({ id: 'the_cellar_key_v600', n: 31, name: 'The Cellar Key', slot: 'necklace',
++    home: { kind: 'monster', id: 'the_landlord' }, best: { seat: 'healer', ground: 'carters_rest' },
++    tip: 'When a monster hits an ally below 30% health, that ally heals 3% of max health (once every 20 s for each ally)',
++    reacts: [{ on: 'ally_hit', belowPm: 600, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
++  the_cellar_key_v700: sig({ id: 'the_cellar_key_v700', n: 31, name: 'The Cellar Key', slot: 'necklace',
++    home: { kind: 'monster', id: 'the_landlord' }, best: { seat: 'healer', ground: 'carters_rest' },
++    tip: 'When a monster hits an ally below 30% health, that ally heals 3% of max health (once every 20 s for each ally)',
++    reacts: [{ on: 'ally_hit', belowPm: 700, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
+ });
+ 
+ /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`

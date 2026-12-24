@@ -591,6 +591,10 @@
 /* the kit's tip brings its own plate: its host draws none, or the plate stands inside a second one */
 :root[data-ui="iron"] .hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .ik-tip-rule { height: var(--m-ap); margin: calc(3 * var(--m-ap)) 0; background: var(--k-rule-dark); }
+/* a status effect named in a sentence, and the line that says when to use an ability (src/shell/status-words.js, ability-says.js) */
+:root[data-ui="iron"] .ik-kw { font-weight: 700; color: var(--k-gold); }
+:root[data-ui="iron"] .ik-kw[tabindex] { cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
+:root[data-ui="iron"] .ik-hint { margin: calc(2 * var(--m-ap)) 0 0; font-style: italic; color: var(--k-label); }
 :root[data-ui="iron"] .ik-tip-cmp { margin-bottom: var(--m-ap); font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 
 /* ── THE PEDESTAL (IK.pedestal()): a weathered hearthstone under the hero, drawn at the hero's own pixel size (x4 in a window, .is-2x for a
@@ -1029,3 +1033,17 @@
 :root[data-ui="iron"] .hw-alert.is-big .hw-find-name { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
 :root[data-ui="iron"] .hw-alert.is-big .hw-find-traits:empty { display: none; }
 :root[data-ui="iron"] .rr-square .rr-seal { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+/* THE SCROLL BAR of every window (owner 2026-12-23: "make the scroll bar easier to see"): a bronze bolt in a dark slot, brown ink on paper, 10 px wide.
+   No other sheet draws one (tests/hunts-iron.mjs HU-29). A browser with no -webkit- parts draws its thin bar in the same colors. */
+:root[data-ui="iron"], :root[data-ui="iron"] :where(*) { scrollbar-width: thin; scrollbar-color: var(--k-bronze) var(--k-void); }
+:root[data-ui="iron"] :where(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row) { scrollbar-color: var(--m-ink-2) var(--m-paper-3); }
+@supports selector(::-webkit-scrollbar) {
+  :root[data-ui="iron"], :root[data-ui="iron"] :where(*) { scrollbar-width: auto; scrollbar-color: auto; }
+  :root[data-ui="iron"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+  :root[data-ui="iron"] ::-webkit-scrollbar-track, :root[data-ui="iron"] ::-webkit-scrollbar-corner { background: var(--k-void); }
+  :root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-bronze); box-shadow: inset 2px 2px 0 var(--k-head); }
+  :root[data-ui="iron"] ::-webkit-scrollbar-thumb:hover { background: var(--k-head); }
+  :root[data-ui="iron"] :is(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row)::-webkit-scrollbar-track { background: var(--m-paper-3); }
+  :root[data-ui="iron"] :is(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row)::-webkit-scrollbar-thumb { border-color: var(--m-paper-3); background: var(--m-ink-2); box-shadow: none; }
+}

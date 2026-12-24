@@ -312,7 +312,7 @@ const steady = async ({ db, uids, asUser, one: q, idem: id }) => {
 };
 async function door(boot, which, edgeRoot) {
   const { db } = await boot();
-  const run = await prepare({ heroes: 4, windows: 4, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR, edgeRoot, beforeEnter: steady });
+  const run = await prepare({ heroes: 4, windows: 4, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR, edgeRoot, beforeEnter: steady });
   await run.warm();
   for (let w = 2; w <= 5; w++) await run.step(w);
   const inst = (await db.query('select id, refusals from public.hunt_instances where hunt_id = $1', [MUSTER])).rows[0];

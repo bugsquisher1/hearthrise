@@ -20,35 +20,35 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:COUNTS (tools/balance-program/levers.mjs --write) -->
 | Category | Levers | Global | Archetype | Content | Exception | On a knob | Not playable | A test asserts it |
 |---|---|---|---|---|---|---|---|---|
-| Base damage coefficients | 15 | 14 | 1 | 0 | 0 | 4 | 10 | 6 |
+| Base damage coefficients | 16 | 15 | 1 | 0 | 0 | 4 | 10 | 7 |
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
 | Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
-| Spell coefficients, costs, cooldowns and areas | 16 | 6 | 1 | 8 | 1 | 1 | 3 | 6 |
+| Spell coefficients, costs, cooldowns and areas | 19 | 6 | 1 | 11 | 1 | 1 | 3 | 8 |
 | Healing and shielding | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
-| Armor and mitigation | 7 | 4 | 2 | 0 | 1 | 3 | 2 | 3 |
+| Armor and mitigation | 8 | 5 | 2 | 0 | 1 | 3 | 2 | 3 |
 | Resistances | 5 | 2 | 0 | 2 | 1 | 0 | 2 | 2 |
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 37 | 15 | 9 | 4 | 9 | 5 | 22 | 26 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 27 | 14 | 0 | 6 | 7 | 2 | 17 | 19 |
-| Equipment stats and progression | 29 | 9 | 5 | 12 | 3 | 0 | 19 | 20 |
+| Monster XP and loot values | 28 | 15 | 0 | 6 | 7 | 2 | 18 | 20 |
+| Equipment stats and progression | 32 | 12 | 5 | 12 | 3 | 0 | 19 | 23 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 59 | 45 | 2 | 12 | 0 | 0 | 53 | 46 |
-| **All** | **268** | 150 | 30 | 59 | 29 | 25 | 156 | 161 |
+| Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
+| **All** | **278** | 157 | 30 | 62 | 29 | 25 | 157 | 169 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 957 (in 391 files, 43033 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 958 (in 392 files, 42977 typed numbers) |
 | Claimed by a lever | 345 |
-| Claimed by a not-a-lever reason | 612 |
+| Claimed by a not-a-lever reason | 613 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -242,16 +242,14 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `gear.trait-rank-gate` The highest Trait rank a ground rolls, by its entry Level | Equipment stats and progression | no roller reads it until wave 4 |
 | not-built | `guide.price` Party guide: the price and the gain of a share | Economy sources and sinks | bought in town, outside a hunted cell |
 | not-built | `imbue.parts` Imbuement parts | Imbuement effects | the Artificing bench that makes an imbuement from its part is the K1 job slice's. The switch imbuements is off |
-| not-built | `imbue.rules` Imbuements: 2 steps each, 20 hunted hours, the fee | Imbuement effects | the switch imbuements is off. The bench, the items and the fight conditions are owed (21 section 3.9) |
+| not-built | `imbue.rules` Imbuements: 4 steps each, 20 hunted hours, no fee | Imbuement effects | the switch imbuements is off. The bench, the items and the fight conditions are owed (21 section 3.9) |
 | not-built | `ledger.aura` Party auras: steps on every ally in reach while the move is slotted | Equipment stats and progression | no move names an aura yet (the Wraps stay hidden). The Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json) |
 | not-built | `ledger.ramp-slices` The power ledger: the ramp and the slice caps | Equipment stats and progression | no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4) |
 | not-built | `leech.rows` Spell leech and mana back | Life and mana leech | every leech row sits behind NECROTIC_STORM.live (false), and no default bar casts them |
 | not-built | `regen.fist-wraps` The fist wraps' own heal | Regeneration | fists are a hidden two-row sample with no way in the engine's style list |
 | not-built | `reroll.price` Trait reroll: the price of another Trait | Economy sources and sinks | a press in town, outside a hunted cell |
 | not-built | `resist.storm-necrotic` Storm mana burn and Necrotic heal cut | Resistances | dark behind src/data/necrotic-storm.js live: false. The knobs stormDrain and necroticCut move numbers no cell reads until a patch switches it on |
-| not-built | `roads.near-fall` Near fall-back: how close to the stance's line a Roads condition fires | Equipment stats and progression | dark behind TALENT_RULES.live |
-| not-built | `roads.nodes` The Roads sample's nodes: crossroads, waystones and vows, in steps and move modifiers | Equipment stats and progression | dark behind TALENT_RULES.live. Alloc-run.mjs measures the five allocations |
-| not-built | `roads.rules` The Roads: a point a Level, vow slots, the idle point's cost | Equipment stats and progression | dark behind TALENT_RULES.live. The Lab runs it with tools/balance-program/redesign/roads/alloc-run.mjs |
+| not-built | `signature.near-fall` Near fall-back: how close to the stance's line a Signature's reaction fires | Equipment stats and progression | no Signature row reacts to it |
 | not-built | `spell.answers` The answers to a wind-up: Parried's window and the push bound | Spell coefficients, costs, cooldowns and areas | no played bar slots Parry or Stagger yet: both are the player's picks, off every default bar (23 section 9 step 8 re-runs the move table) |
 | not-built | `spell.status-keys` Stacking keys: how one effect's sources count | Spell coefficients, costs, cooldowns and areas | no hero carries an add-key status yet |
 | not-built | `spell.statuses-hidden` The hidden statuses (E2): Poison, Armor Break, Weakened, Silenced, Burning Ground, Guarded, Emboldened, Renewing, and the engine pieces: Mending, Echo, Sapped, Frozen Ground, Blunted, Kindled, Steeped, Stoked, Whetted, Braced | Spell coefficients, costs, cooldowns and areas | hidden: no move, Trait or Signature lands them yet (the Roads, the Wraps) |
@@ -268,6 +266,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.climb` The climb and the fall back | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
+| not-in-runs | `danger.deep` Depths past 20, on Bold alone | Monster XP and loot values | the matrix cells play Steady |
 | not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
@@ -294,7 +293,9 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `event.world-boss-marks` The world boss: his pool, his marks and what they pay | Equipment stats and progression | no run schedules an event. The switch event_world_boss is off |
 | not-in-runs | `event.world-boss-room` Mossback and his room | Monster HP, damage, armor, resistances and behavior | played by tools/balance-program/world-boss.mjs only. The switch event_world_boss is off |
 | not-in-runs | `gear.rarity-hours` The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece's roll | Equipment stats and progression | live, Rares since v0.3.0 and Very Rares with 12-targets 8.14 (DROP_HOURS.rolls. 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone) |
+| not-in-runs | `gear.rarity-levels` Item Levels a rarity adds | Equipment stats and progression | the matrix cells wear plain gear. A kit of each rarity was played by hand |
 | not-in-runs | `gear.trait-budget` Trait steps by rank and the Trait guards | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7) |
+| not-in-runs | `gear.trait-sizes` The size of a Trait that is on for part of a hunt | Equipment stats and progression | the matrix cells wear no Trait: the engine plays them by hand (docs/design/redesign/14-trait-candidates.md) |
 | not-in-runs | `gear.trait-trade` A trade Trait's gain, and the percents a Trait card shows | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: v1-climb --traits plays the trade |
 | not-in-runs | `gear.traits` Traits: the rule, its condition and its source | Equipment stats and progression | live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql). The matrix cells wear none: v1-climb --traits plays them |
 | not-in-runs | `level.hours` Hours a Level takes | Level scaling | a design target the pay is derived from: a move changes Levels an hour by construction, never what a company holds (tools/balance-program/redesign/hours/fit.mjs reads it back) |

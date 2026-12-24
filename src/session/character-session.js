@@ -57,7 +57,7 @@ import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
-import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk } from './bag-asks.js';
+import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk, shownRisk } from './bag-asks.js';
 import { huntOpenIn } from './roster-read.js';
 
 export const FRAME_EVENT = 'frame';
@@ -291,13 +291,13 @@ export class CharacterSession {
 
   /** Go hunting (hr_hunt_enter): this character alone (a party of one), or its party's ground when it is in one.
       `bag` is what to carry, [{ item, qty }] of its own supplies (src/shell/hunt-list.js packFor); `preset` the action
-      set it fights with. The server checks the level band, the stamina, the stock and the activity; shown from the re-read. */
-  async enterHunt(hunt, bag, preset) {
+      set it fights with. The server checks the level band, the stamina, the stock and the activity; shown from the re-read. `risk`: bag-asks.js shownRisk. */
+  async enterHunt(hunt, bag, preset, risk) {
     const lines = Array.isArray(bag) ? bag : [];
     if (this._closed || !HUNT_ID.test(String(hunt)) || !Number.isInteger(preset) || preset < 0 || preset > 7 || lines.length > 10
       || !lines.every((l) => l && ITEM.test(String(l.item)) && Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= 100000)) return { ok: false, error: 'bad_intent' };
     return this._ask('hunt_enter', () => this._server.rpc('hr_hunt_enter', { p_slot: this.slot, p_hunt: hunt,
-      p_bag: lines.map((l) => ({ item: l.item, qty: l.qty })), p_preset: preset, p_hours: null, p_idem: newIdem() }));
+      p_bag: lines.map((l) => ({ item: l.item, qty: l.qty })), p_preset: preset, p_hours: null, p_idem: newIdem(), ...shownRisk(risk) }));
   }
 
   /** Bag to or from the ACCOUNT's storage (hr_bank_move; deposit | withdraw), re-read; refused: ONE bounded resync first. */
@@ -336,12 +336,12 @@ export class CharacterSession {
   }
 
   /** Set out on a hunt (hr_hunt_enter): ONE intent. `a` is exactly what the server takes (ground, action set, limits,
-      bag lines of names and counts); the "Hunt again" card sends the ended hunt's own. The party is the server's. */
+      bag lines of names and counts); the "Hunt again" card sends the ended hunt's own. The party is the server's. `a.risk`: enterHunt's. */
   async huntAgain(a) {
     if (this._closed) return { ok: false, error: 'closed' };
     if (!a || !ITEM.test(String(a.hunt)) || !Number.isInteger(a.preset) || !Array.isArray(a.bag)) return { ok: false, error: 'bad_intent' };
     return this._ask('hunt_enter', () => this._server.rpc('hr_hunt_enter', { p_slot: this.slot, p_hunt: a.hunt, p_bag: a.bag, p_preset: a.preset,
-      p_hours: Number.isInteger(a.hours) ? a.hours : null, p_idem: newIdem() }));
+      p_hours: Number.isInteger(a.hours) ? a.hours : null, p_idem: newIdem(), ...shownRisk(a.risk) }));
   }
 
   /** An item intent through the engine (EDGE_INTENTS fields only); the screen changes only from the server's envelope, the
@@ -399,10 +399,10 @@ export class CharacterSession {
       () => (accept === true ? this._server.rpc('hr_hunt_party_accept', args) : this._server.rpc('hr_hunt_party_decline', args)));
   }
 
-  /** Go back to the hunt that just ended, with the same setup it ran on (the server reads that session's own). */
-  async restartHunt(session) {
+  /** Go back to the hunt that just ended, with the same setup it ran on (the server reads that session's own). `risk`: bag-asks.js shownRisk. */
+  async restartHunt(session, risk) {
     if (this._closed || !UUID.test(String(session))) return { ok: false, error: 'bad_intent' };
-    return this._ask('hunt_restart', () => this._server.rpc('hr_hunt_restart', { p_slot: this.slot, p_session: session, p_idem: newIdem() }));
+    return this._ask('hunt_restart', () => this._server.rpc('hr_hunt_restart', { p_slot: this.slot, p_session: session, p_idem: newIdem(), ...shownRisk(risk) }));
   }
 
   /* ── Services (lane S2): each sends the QUOTE the player was shown (the server's section price, never one of the client's own); the server

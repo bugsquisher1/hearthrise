@@ -1,7 +1,7 @@
 // src/app/word-tables.js — EVERY TABLE THAT HOLDS A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).
 // Only a page in another language loads it (src/app/in-language.js): src/data/lang.js wordsInPlace puts their words in it.
 import { BUFFS_DEF as core_buffs_BUFFS_DEF } from '../core/buffs.js';
-import { ABILITIES as data_abilities_ABILITIES } from '../data/abilities.js';
+import { ABILITIES as data_abilities_ABILITIES, RETIRED_MOVES as data_abilities_RETIRED_MOVES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
 import { BANDED_ARMOR_DESC as data_banded_armor_BANDED_ARMOR_DESC } from '../data/banded-armor.js';
@@ -110,6 +110,8 @@ import { REPLAY as data_privacy_REPLAY } from '../data/privacy.js';
 import { RECRUIT_FAMILY as data_recruits_RECRUIT_FAMILY, RECRUIT_GIVEN as data_recruits_RECRUIT_GIVEN } from '../data/recruits.js';
 import { REFUSAL_FAMILIES as data_refusal_words_REFUSAL_FAMILIES, REFUSAL_VERB_WORDS as data_refusal_words_REFUSAL_VERB_WORDS, REFUSAL_WORDS as data_refusal_words_REFUSAL_WORDS } from '../data/refusal-words.js';
 import { REPORT_REASONS as data_report_reasons_REPORT_REASONS } from '../data/report-reasons.js';
+import { ROAD_SAYS as data_road_says_ROAD_SAYS } from '../data/road-says.js';
+import { FAVORED as data_roads_FAVORED, HEARTH as data_roads_HEARTH, ROADS as data_roads_ROADS } from '../data/roads.js';
 import { HUNT_STANCES as data_rule_subjects_HUNT_STANCES, TARGET_MODES as data_rule_subjects_TARGET_MODES } from '../data/rule-subjects.js';
 import { RUNE_FAMILIES as data_runes_RUNE_FAMILIES, RUNE_TIERS as data_runes_RUNE_TIERS } from '../data/runes.js';
 import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, PAST_LINES as data_server_words_PAST_LINES, TOWN_LINES as data_server_words_TOWN_LINES } from '../data/server-words.js';
@@ -130,7 +132,6 @@ import { STATUSES as data_statuses_STATUSES } from '../data/statuses.js';
 import { STONECRAFT_ITEMS as data_stonecraft_STONECRAFT_ITEMS } from '../data/stonecraft.js';
 import { STYLE_GEAR_DESC as data_style_gear_STYLE_GEAR_DESC } from '../data/style-gear.js';
 import { BASIC_INDEX as data_supply_basics_BASIC_INDEX } from '../data/supply-basics.js';
-import { NODE_INDEX as data_talents_NODE_INDEX } from '../data/talents.js';
 import { TALLY_KEEPER as data_tally_tasks_TALLY_KEEPER, TALLY_TASKS as data_tally_tasks_TALLY_TASKS } from '../data/tally-tasks.js';
 import { TEMPER_KIT_NEW as data_temper_TEMPER_KIT_NEW } from '../data/temper.js';
 import { SHOW_EVERY_WINDOW as data_the_path_SHOW_EVERY_WINDOW, STACK_WINDOWS as data_the_path_STACK_WINDOWS, THE_PATH as data_the_path_THE_PATH } from '../data/the-path.js';
@@ -168,7 +169,7 @@ import { IDLE_MOTION as data_world_motion_IDLE_MOTION } from '../data/world/moti
 
 export const WORD_TABLES = [
   core_buffs_BUFFS_DEF,
-  data_abilities_ABILITIES,
+  data_abilities_ABILITIES, data_abilities_RETIRED_MOVES,
   data_alerts_ALERT_INDEX,
   data_auras_AURAS,
   data_banded_armor_BANDED_ARMOR_DESC,
@@ -277,6 +278,8 @@ export const WORD_TABLES = [
   data_recruits_RECRUIT_FAMILY, data_recruits_RECRUIT_GIVEN,
   data_refusal_words_REFUSAL_FAMILIES, data_refusal_words_REFUSAL_VERB_WORDS, data_refusal_words_REFUSAL_WORDS,
   data_report_reasons_REPORT_REASONS,
+  data_road_says_ROAD_SAYS,
+  data_roads_FAVORED, data_roads_HEARTH, data_roads_ROADS,
   data_rule_subjects_HUNT_STANCES, data_rule_subjects_TARGET_MODES,
   data_runes_RUNE_FAMILIES, data_runes_RUNE_TIERS,
   data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_PAST_LINES, data_server_words_TOWN_LINES,
@@ -297,7 +300,6 @@ export const WORD_TABLES = [
   data_stonecraft_STONECRAFT_ITEMS,
   data_style_gear_STYLE_GEAR_DESC,
   data_supply_basics_BASIC_INDEX,
-  data_talents_NODE_INDEX,
   data_tally_tasks_TALLY_KEEPER, data_tally_tasks_TALLY_TASKS,
   data_temper_TEMPER_KIT_NEW,
   data_the_path_SHOW_EVERY_WINDOW, data_the_path_STACK_WINDOWS, data_the_path_THE_PATH,

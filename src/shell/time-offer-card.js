@@ -81,7 +81,7 @@ export function offerCardHtml(cs) {
   /* THE PRICE IS NEVER A SCROLL AWAY (fast-forward QA 2026-12-11, 750x342 under the hunt bar: the block's price line sat in the words'
      46 px scroll box, under the offer's sentence): it stands under the title, outside the box that scrolls (shell.css .hs-coach-price). */
   return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : '') + '">'
-    + '<b>' + esc(title) + '</b> ' + (block ? '<small class="hs-coach-sub hs-coach-price">' + esc(block) + '</small>' : '')
+    + '<b class="hs-coach-title">' + esc(title) + '</b> ' + (block ? '<small class="hs-coach-sub hs-coach-price">' + esc(block) + '</small>' : '')
     + '<span class="hs-coach-text">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))
     + (works || iron ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
     + (sc.msg ? '<small class="hs-coach-sub hs-coach-say" role="status">' + esc(sc.msg) + '</small>' : '') + '</span>'

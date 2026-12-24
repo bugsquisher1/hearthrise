@@ -8,13 +8,13 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNT_ROLES, roleForWeapon, disciplineOf } from '../data/hunt-roles.js';
-import { disciplineAbilities } from '../data/abilities.js';
+import { moveOf } from '../data/abilities.js';
 import { makeUnit, makeWorld } from './hunt/world-state.js';
 import { spawnPack, pullLeader, PHASE } from './hunt/pull-cycle.js';
 import { pickLeader, settingsOf } from './hunt/roles.js';
 import { placeBar, heroStopRules, stopRulesProblem } from './hunt/conditions.js';
 import { isHero } from './hunt/sides.js';
-import { normalize, standingOf } from './talents.js';
+import { buildOn } from './roads.js';
 import { wornTraitsOf } from './hunt/trait-rules.js';
 import { wornSignatureOf } from './hunt/signature-rules.js';
 import { wornImbuesOf } from './imbue.js';
@@ -36,13 +36,9 @@ export function huntFor(activeId) {
  * by combat-sim.js syncUnit and heroUnit): a hero is the same whatever party read it.
  * Null when the weapon has no role.
  *
- * THE STANDING RULE (src/core/talents.js standingBuild; `talentAuto`, `talentWalk`: the `talents` section's `auto` and `walk`, hunt-settle.js
- * memberInput): with "Spend as suggested" on, the build the engine plays at a Level is the rule's walk of `talents` at that Level, the walk
- * the commit that credits the Level writes (1069/1073 hr_talent_standing), so a Level's point plays from the swing it arrives.
- *
  * @param o { weaponType (the role key), options (player_action_sets.options), bar (the stored slots), lead (leads its party),
  *            hold (the party's hold seat: hunt_parties.hold_seat, null = take turns),
- *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql),
+ *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql), fallTogether (the same for a death or a full bag),
  *            wornTraits, wornSignature, wornImbues (the server's projections, hr_hunt_instance_read), readAtMs (the hunt session's
  *            settled_to that read stood at: a worn imbuement's msLeft counts from it) }
  */
@@ -51,11 +47,10 @@ export function heroSetup(o) {
   const role = roleForWeapon(o.weaponType || 'neutral', opt.role);
   if (!role) return null;
   const row = HUNT_ROLES[role];
-  /* THE ROADS (src/core/talents.js): the build the server projected (hr_talents_view `nodes`, none while the switch is off) */
-  const talents = o.talents && typeof o.talents === 'object' ? normalize(o.talents) : null;
-  /* THE STANDING RULE the server writes at each Level (src/core/talents.js standingOf): none with no build or the setting off */
-  const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;
   const { slots, fresh, discipline } = placedAt(o, role);
+  /* THE TALENTS (src/core/roads.js): what the hero learned on the weapon type in hand, its Hearth and its Favored Enemy, as the server projects them.
+     Nothing hands them while the switch is off; the Lab and the tests do */
+  const roads = o.roads && typeof o.roads === 'object' ? Object.freeze(buildOn(o.roads, discipline)) : null;
   /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }], handed only by
      the server's read (tests/hunt-core/trait-rules.mjs live); the Lab and the tests hand them too */
   const worn = wornTraitsOf(o.wornTraits);
@@ -77,10 +72,8 @@ export function heroSetup(o) {
     slots,
     /* THE LEVEL THE BAR WAS PLACED AT and its source (heroAtLevel), only where a Level decides it (a start bar) and was named */
     ...(Number.isInteger(o.level) && fresh ? { barLevel: o.level, barSource: { weaponType: o.weaponType || 'neutral', bar: Array.isArray(o.bar) ? o.bar : [] } } : {}),
-    /* the build and the weapon's discipline the settle grants it on at every boundary (combat-sim.js syncUnit); absent with no build */
-    ...(talents ? { talents: Object.freeze(talents), discipline } : {}),
-    /* the standing rule the engine plays the build through at every boundary (talent-rows.js syncTalents); absent while it is off */
-    ...(standing ? { standing } : {}),
+    /* the Talents the engine grants at every boundary (combat-sim.js syncUnit, road-rows.js); absent on a hero handed none */
+    ...(roads ? { roads } : {}),
     /* the Traits as the engine plays them (unknown ids and ranks dropped, the key rule applied); absent with none */
     ...(worn ? { wornTraits: worn } : {}),
     /* the Signature as the engine plays it (an unknown id dropped, one a hero); absent with none */
@@ -93,15 +86,17 @@ export function heroSetup(o) {
     density: Number.isInteger(opt.density) ? opt.density : 0,
     /* THE DANGER SCALE'S PLAN (src/core/hunt/danger.js riskOf, lane/v1-climb): a risk stance and the step the hunt starts at; a stance the
        engine does not know plays off the scale. Only the party leader's counts. Absent on a hero whose plan names none. */
-    ...(typeof opt.risk === 'string' && opt.risk ? { risk: opt.risk, danger: Number.isInteger(opt.danger) && opt.danger >= 0 ? opt.danger : 0 } : {}),
+    ...(typeof opt.risk === 'string' && opt.risk ? { risk: opt.risk, danger: Number.isInteger(opt.danger) && opt.danger >= 0 ? opt.danger : 0,
+      ...(Number.isInteger(opt.depth_limit) ? { depthLimit: opt.depth_limit } : {}) } : {}),
     lead: o.lead === true,
     /* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat whose tank holds every lap, the leader's pick (only a
-       leading hero carries it; combat-sim.js holdPick); null = the tanks take turns. */
+       leading hero carries it; pull-cycle.js holdPick); null = the tanks take turns. */
     hold: o.lead === true && Number.isInteger(o.hold) && o.hold >= 0 ? o.hold : null,
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line read by the settle
        for every member (hr_hunt_instance_read `leave_together`); anything but an explicit true is off, so an
        engine reading a server that does not carry it sends nobody home (combat-sim.js cascadeFrom). */
     leaveTogether: o.leaveTogether === true,
+    fallTogether: o.fallTogether === true,
     /* THE GATHERING SHARE: stored, INERT until the gathering engine lands (hunt-sessions.js GATHER_SHARE). */
     gatherShare: Number.isInteger(opt.gather_share) ? opt.gather_share : 0, gatherInert: true,
     actionSet: pick('action_set', 'hunt'),
@@ -116,8 +111,7 @@ export function heroSetup(o) {
    bar buys that Level's store food (conditions.js placeBar `fresh`) */
 function placedAt(o, role) {
   const discipline = disciplineOf(o.weaponType || 'neutral');
-  const allowed = disciplineAbilities(discipline);
-  const bar = placeBar(o.bar, role, (id) => allowed.includes(id), o.level);
+  const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);
   return { slots: bar.rows, fresh: bar.fresh, discipline };
 }
 

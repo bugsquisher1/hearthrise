@@ -33,6 +33,10 @@
 //   ROOM     ★ a worker part way through its CPU still looks ahead: the stored checks and saves are used, every row equal
 //   SHORT    ★ a look-ahead the worker's room cut short is kept for the time it reaches, saved then, every row equal; one that ends before the
 //              next check is not kept
+//   CUT SHORT ★ a run the room stops before the instant asked about is saved for what it played: the hunt keeps up, one engine run a poll
+//   BUSY     ★ a page in a worker with no room gets its hunt's last save as a check, with the seeds since: no engine run, nothing written, the
+//              browser's own prediction agrees and plays on; an end it saw, a pending Leave and an old save are told the version alone
+//   SEEDS    ★ every answer lets the view play 32 s past the ask and none past 34, the seed horizon every lever counts from (1052)
 //   STORE    ★ a read carries the store's price list once, a member at another price step keeps its own, and the engine gets what it always did
 //   SLIM     ★ the world tick's save answers who ended and nothing else of a hero, and saves the same rows
 //   LOST     ★ a save whose answer never came back (the tick's, an open page's own, the stored one's) is paid once: every row equal
@@ -50,7 +54,10 @@ import { huntAccrual } from './hunt-fixture.mjs';
 import { accrueHunt } from '../supabase/functions/hr-accrue/accrue-hunt.js';
 import * as WS from '../src/core/hunt/world-state.js';
 import { worldHash, worldKey } from '../src/core/hunt-track.js';
+import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { MONSTERS } from '../src/data/monsters.js';
+import { ITEMS } from '../src/data/items.js';
+import { createLiveEngine } from '../src/hunt-view/live-engine.js';
 
 const { ROOT, loadEdge, pinDice, one, q, makeExec, groundsOf } = HARNESS;
 const POLL_MS = 16000;   // src/session/config.js huntPollMs
@@ -105,7 +112,7 @@ async function holdings(db, fx) {
 async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db), budget = null }) {
   const [u, s] = fx.heroes[0];
   const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
-  const kinds = []; let sim = 0; let simMs = 0; let spanMs = 0; let first = true; let from = start; let put = null; let kind = null;
+  const kinds = []; let sim = 0; let simMs = 0; let spanMs = 0; let first = false; let from = start; let put = null; let kind = null;
   const seen = async (text, params) => {
     const r = await exec(text, params);
     if (/hr_hunt_look\(/.test(text)) kind = r[0].look.look;
@@ -118,7 +125,7 @@ async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db), bu
     put = null; kind = null; n = k;
     const now = start + k * POLL_MS + OFF_MS;
     let v = null;
-    try { v = await M.HS.settleHunt({ exec: seen, user: u, slot: s, mode: 'settle', bucket: null, project: true, live: true, confirm: true, look,
+    try { v = await M.HS.settleHunt({ exec: seen, user: u, slot: s, mode: 'settle', bucket: null, project: true, live: true, poll: true, confirm: true, look,
       /* a save lands on the swing after the ask, up to 2 s on: the 15 s floor would turn the next poll away by the look-ahead's clock (the ask's), never by the
          plain read's (the wall's, minutes on), so it stands under both */
       minWindowMs: 13000, grounds: groundsOf(M), atMs: now, ...(budget ? { budget: budget() } : {}), ...(held === null ? {} : { have: held }) }); } catch (e) { if (e.lost !== true) throw e; }
@@ -128,20 +135,24 @@ async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db), bu
     kinds.push(kind);
     /* what this poll simulated: the look-ahead's whole span, nothing for a stored answer, or the window from the last save */
     sim += put ? Date.parse(put) - from : kind === 'check' || kind === 'paid' ? 0 : v.body.hunt_check.settled_to_ms - from;
-    /* counted over whole save cycles, past the walk in (a hunt with no world yet has nothing to look ahead from) */
+    /* counted over whole save cycles, the first included */
     if (v.outcome === 'paid') {
       const to = v.body.hunt_check.settled_to_ms;
       if (!first) { simMs += sim; spanMs += to - from; }
       first = false; sim = 0; from = to;
     }
     const c = v.body.hunt_check;
-    out.push({ k, outcome: v.outcome, ended: !!v.ended, swing: c.world_swing, clock: c.settled_to_ms, hash: c.world_hash, seeds: c.seeds, behind: v.body.hunt_behind_ms || 0, saved: from });
+    out.push({ k, outcome: v.outcome, ended: !!v.ended, swing: c.world_swing, clock: c.settled_to_ms, hash: c.world_hash, seeds: c.seeds, behind: v.body.hunt_behind_ms || 0, saved: from,
+      until: c.settled_to_ms + c.seeds.list.length * COMBAT_BALANCE.tickMs - now });
     if (v.ended) break;
   }
   const last = start + n * POLL_MS + OFF_MS;
   if (!out[out.length - 1].ended) await M.HS.settleHunt({ exec: seen, user: u, slot: s, mode: 'settle', bucket: null, grounds: groundsOf(M), atMs: last, minWindowMs: 0 });
   return { start, polls: out, kinds, simMs, spanMs, holdings: await holdings(db, fx) };
 }
+
+/* The view plays 32 s on from every answer, whichever way it was made, and never past the seed horizon every lever counts from (1052: now + 34 s). */
+const seedsBad = (polls) => { const p = polls.find((x) => x.until !== undefined && !x.ended && !(x.until >= 32000 && x.until <= 34000)); return p ? `poll ${p.k} (${p.outcome}) holds seeds for ${p.until} ms past its ask` : null; };
 
 const firstDiff = (a, b, at = '') => {
   if (isDeepStrictEqual(a, b)) return null;
@@ -194,6 +205,7 @@ export async function suite(M, db, { only = null, quick = false } = {}) {
           if (!bad && a.polls.length !== b.polls.length) bad = `${a.polls.length} polls without, ${b.polls.length} with`;
           if (!bad && checks < 4 && !climb) bad = `only ${checks} checks compared`;
           arm(`PARITY checks ${tag}`, bad, `${checks} checks equal, ${b.polls.filter((p) => p.outcome === 'paid').length} saves (${a.polls.filter((p) => p.outcome === 'paid').length} without)`);
+          arm(`SEEDS ${tag}`, seedsBad(a.polls) || seedsBad(b.polls), 'every answer lets the view play 32 s on, none past 34');
           arm(`PARITY holdings ${tag}`, firstDiff(a.holdings, b.holdings), 'every row equal');
           arm(`TEXT ${tag}`, textDiff(WS.decodeStored(typeof b.holdings.instance[0].world === 'string' ? JSON.parse(b.holdings.instance[0].world) : b.holdings.instance[0].world)));
           const late = b.polls.find((y, i) => y.outcome === 'confirmed' && a.polls[i].outcome === 'paid' && a.polls[i].saved - (i ? a.polls[i - 1].saved : a.start) < 88000
@@ -210,7 +222,7 @@ export async function suite(M, db, { only = null, quick = false } = {}) {
     if (!only || only === 'boss') await boss(db, M, { arm, rewind, inPlace });
     if (!only || only === 'span') await spans(db, M, { arm, rewind, inPlace });
     if (!only || only === 'rules') await rules(db, M, { arm, rewind, inPlace });
-    if (!only || only === 'room') await room(db, M, { arm, rewind, inPlace });
+    if (!only || only === 'room') { await room(db, M, { arm, rewind, inPlace }); await busy(db, M, { arm, rewind, inPlace }); }
     if (!only || only === 'slim') { await slim(db, M, { arm, rewind, inPlace }); await lost(db, M, { arm, rewind, inPlace }); }
   } finally { await db.query('rollback'); }
   return { fails, say };
@@ -256,7 +268,8 @@ async function boss(db, M, { arm, rewind, inPlace }) {
         if (way === 'kills') deaths = deaths.concat((v.body.hunt_events || []).filter((e) => e.type === 'kill' && (MONSTERS[(v.body.hunt_units[e.t] || [])[0]] || {}).boss === true).map((e) => e.atMs - start));
         if (now >= last) break;
       }
-      if (way === 'kills' && deaths.length) k = Math.ceil((deaths[0] - OFF_MS) / POLL_MS);
+      /* (a save lands on the swing after the ask: a death in the up to 2 s between the two is that poll's, not the next one's) */
+      if (way === 'kills' && deaths.length) for (k = 1; Math.ceil((k * POLL_MS + OFF_MS) / 2000) * 2000 < deaths[0];) k++;
       if (way === 'closed') out.closed = { holdings: await holdings(db, fx) };
     });
   }
@@ -319,11 +332,60 @@ async function room(db, M, { arm, rewind, inPlace }) {
   /* 770 ms of room at 20 ms a swing: some 76 s of the 90 */
   const short = await way({ look: true, budget: spent(20) });
   arm('SHORT', saves(short) <= saves(full) ? `the cut shortened nothing: ${saves(short)} saves, ${saves(full)} without it` : !short.kinds.includes('check') || !short.kinds.includes('paid') ? 'the short run was not used: ' + short.kinds.join(' ')
-    : firstDiff(plain.holdings, short.holdings), `${saves(short)} saves for ${saves(full)}: ${short.kinds.join(' ')}`);
+    : seedsBad(short.polls) || firstDiff(plain.holdings, short.holdings), `${saves(short)} saves for ${saves(full)}: ${short.kinds.join(' ')}`);
   /* ...and at 60 ms, 26 s: gone before the next check. Asked of poll 7, the first past the walk in's save (poll 6) */
+  /* 26 s of room at every poll: from the second on, a run stops short of the ask. What it played is saved each time, so the hunt keeps up */
+  const made = [];
+  const cut = await way({ look: true, budget: () => { const b = spent(60)(); made.push(b); return b; } });
+  const lag = Math.max(...cut.polls.map((p) => cut.start + p.k * POLL_MS - p.saved));
+  arm('CUT SHORT', cut.polls.length !== 15 ? `answered ${cut.polls.length} of 15 polls` : lag > 48000 ? `left ${lag / 1000} s behind: ${cut.polls.map((p) => p.outcome).join(' ')}` : made.some((b) => b.runs > 1) ? 'a poll ran the engine twice' : seedsBad(cut.polls) || firstDiff(plain.holdings, cut.holdings), `never over ${Math.round(lag / 1000)} s behind, every row equal`);
   let n = 0;
   const brief = await way({ look: true, budget: () => spent(++n === 7 ? 60 : 1)(), polls: 7 });
   arm('SHORT unkept', brief.polls[5].outcome !== 'paid' || brief.polls[6].outcome !== 'confirmed' ? `answered ${brief.polls[5].outcome}, ${brief.polls[6].outcome}` : brief.kept ? 'a run that ends before the next check was stored' : null, 'answered, not stored');
+}
+
+/* A PAGE IN A WORKER WITH NO ROOM AT ALL, four polls in a row: told its hunt's last save as a check, with the seeds since, its view plays on and
+   agrees with the server; no engine runs, nothing is written. */
+async function busy(db, M, { arm, rewind, inPlace }) {
+  const name = 'party4_L20_millrace_sewer';
+  await rewind();
+  await inPlace('fx', async () => {
+    const fx = await FIXTURES[name].build(db, M);
+    await backdate(db, fx, 20 * (POLL_MS / 1000));
+    const saved = (await play(db, M, fx, { polls: 6, look: true })).polls[5].clock;
+    const [u, s] = fx.heroes[0];
+    const have = Number(await one(db, 'select version from public.player_state where user_id = $1 and slot = $2', [u, s]));
+    const ask = async (k, { room = false, ...o } = {}) => {
+      const budget = M.HS.engineBudget(1e9, undefined, undefined, { ...M.HS.workerMeter(() => 0), ...(room ? {} : { cpuMs: M.HS.WORKER_SAFE_MS }) });
+      const v = await M.HS.settleHunt({ exec: makeExec(db), user: u, slot: s, mode: 'settle', bucket: null, project: true, live: true, poll: true, confirm: true, have,
+        minWindowMs: 13000, grounds: groundsOf(M), atMs: saved + k * POLL_MS + OFF_MS, budget, ...o });
+      return { v, runs: budget.runs, check: v.body.hunt_check };
+    };
+    const was = await holdings(db, fx);
+    const view = createLiveEngine({ items: ITEMS, monsters: MONSTERS });
+    view.seed((await ask(0, { minWindowMs: 1e15 })).v.body.hunt_live);
+    let bad = null; let last = null;
+    for (let k = 1; k <= 4 && !bad; k++) {
+      const now = saved + k * POLL_MS + OFF_MS;
+      view.advance(now, () => {});
+      const a = await ask(k); last = a;
+      const said = a.check ? view.reconcile(a.check) : a.v.outcome + '/' + a.v.reason;
+      const left = view.seededUntil() - now;
+      if (a.runs || a.v.body.reason !== 'confirmed' || a.v.body.accrued || a.v.body.hunt_slim !== true) bad = `poll ${k}: ${a.runs} runs, ${JSON.stringify(a.v.body).slice(0, 160)}`;
+      else if (said !== 'match') bad = `poll ${k}: the view was told ${said}`;
+      else if (!(left >= 32000 && left <= 34000)) bad = `poll ${k}: the view holds ${left} ms`;
+    }
+    arm('BUSY', bad || firstDiff(was, await holdings(db, fx)), 'four polls with no room: no engine run, nothing written, the view agrees and never stands still');
+    /* the seeds end exactly where a run's own check ends them */
+    const ran = await inPlace('ran', () => ask(4, { room: true }));
+    const tail = last && last.check ? last.check.seeds.list.slice(-ran.check.seeds.list.length) : null;
+    arm('BUSY seeds', !(ran.runs > 0) ? 'CONTROL: the poll with room ran no engine' : firstDiff({ to: ran.check.seeds.from + ran.check.seeds.list.length, tail: ran.check.seeds.list }, last && last.check ? { to: last.check.seeds.from + last.check.seeds.list.length, tail } : null), 'they end where a run\'s own check ends them');
+    const none = async (what, k, o = {}) => { const a = await ask(k, o); return a.check || a.runs || a.v.reason !== 'cpu_worker' ? `${what}: ${a.v.outcome}/${a.v.reason}, ${a.runs} runs${a.check ? ', a check' : ''}` : null; };
+    const said = [await none('an ask that saw the end', 3, { confirm: false, end: true }), await none('a save older than the view remembers', 9)];
+    await db.query(`update public.hunt_sessions set leave_at = now() + interval '1 hour', version = version + 1 where id = $1`, [fx.sids[1]]);
+    said.push(await none('a Leave pending', 3));
+    arm('BUSY no check', said.find(Boolean) || null, 'an end, a pending Leave and an old save are told the version alone');
+  });
 }
 
 /* WHAT A SAVE SENDS OVER THE WIRE: the store's list once, and the tick's answer without the heroes nobody shows. */
@@ -432,9 +494,10 @@ async function rules(db, M, { arm, rewind, inPlace }) {
   arm('LEVEL', savedAt(level.false) !== savedAt(level.true) ? `saved at polls ${savedAt(level.true)}, without the look-ahead at ${savedAt(level.false)}` : !early ? `no stored save landed before the flush (saves at polls ${savedAt(level.true)}, ${short} short): ${level.true.kinds.join(' ')}`
     : firstDiff(level.false.holdings, level.true.holdings), `saves at polls ${savedAt(level.true)}: ${level.true.kinds.join(' ')}`);
 
-  /* the walk in is saved at poll 6 and poll 7 looks ahead; the change lands before poll 9 */
-  const moved = await both(async (k, fx) => { if (k === 9) await db.query(`update public.player_skills set xp = xp * 9 + 50000 where user_id = $1 and slot = $2 and skill_id in ('defence', 'ranged', 'melee', 'magic')`, fx.heroes[1]); });
-  arm('MOVED', moved.true.kinds.indexOf('paid') >= 0 && moved.true.kinds.indexOf('paid') < 12 ? 'a stored save was paid on inputs that moved: ' + moved.true.kinds.join(' ')
+  /* poll 1 looks ahead and the save is due at poll 6; the change lands before poll 3 (both ways save from the same instant until then, so the new
+     input plays from the same swing) */
+  const moved = await both(async (k, fx) => { if (k === 3) await db.query(`update public.player_skills set xp = xp * 9 + 50000 where user_id = $1 and slot = $2 and skill_id in ('defence', 'ranged', 'melee', 'magic')`, fx.heroes[1]); });
+  arm('MOVED', moved.true.kinds[4] !== 'check' ? 'no check was stored to begin with' : moved.true.kinds[5] !== 'read' ? 'a stored save was paid on inputs that moved: ' + moved.true.kinds.join(' ')
     : firstDiff(moved.false.holdings, moved.true.holdings), moved.true.kinds.join(' '));
 
   const mate = await both(async (k, fx) => { if (k === 9) await db.query(`update public.hunt_sessions set leave_at = now() + interval '1 hour', version = version + 1 where id = $1`, [fx.sids[1]]); });
@@ -516,6 +579,14 @@ const MUTANTS = [
   ['room', 'a worker past its first run looks no further', EDGE + 'hunt-settle.js', "if (workerFull(budget)) return null;\n  const notes", "if (runCutMs(budget) < HUNT_RUN_CUT_MS) return null;\n  const notes"],
   ['room', 'the look-ahead is never cut', EDGE + 'hunt-settle.js', 'onSwing(at) || swingClock() - s0 >= cutMs', 'onSwing(at)'],
   ['room', 'a run gone before the next check is stored', EDGE + 'hunt-settle.js', 'last[0] - plan.endMs >= LOOK_SLACK_MS;', 'true;'],
+  ['room', 'a run stopped short of the ask is thrown away', EDGE + 'hunt-settle.js', 'return notes.due() || ranShort(plan, p.out) ? { p } : null;', 'return notes.due() ? { p } : null;'],
+  ['room', 'a run that filled its worker is thrown away', EDGE + 'hunt-settle.js', 'if (o.poll === true && !degraded && !ahead && workerFull(budget)) {', 'if (o.poll === true && !degraded && workerFull(budget)) {'],
+  ['room', 'a run stopped short saves nothing', EDGE + 'hunt-settle.js', "(ranShort(plan, out) ? 'cut' : null)", 'null'],
+  ['room', 'a page in a full worker is told its version alone', EDGE + 'hunt-settle.js', 'if (check) return await confirmedAs(o, plan, check);', ''],
+  ['room', 'the last save hands out its own sixteen seeds', EDGE + 'hunt-settle.js', 'seeds: liveSeeds(inst, from, swingsPast(at, plan.endMs))', 'seeds: liveSeeds(inst, from)'],
+  ['room', 'a page with a Leave pending is told to play on', EDGE + 'hunt-settle.js', 'o.confirm !== true || plan.pending ||', 'o.confirm !== true ||'],
+  ['krell', 'the stored save hands out every seed it holds', EDGE + 'hunt-settle.js', 'list: end.seeds.list.slice(0, n)', 'list: end.seeds.list'],
+  ['krell', 'the first window is played again at every poll', EDGE + 'hunt-settle.js', 'if (plan.pending || plan.look || !(plan', "if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan"],
   ['slim', 'every list is left out', EDGE + 'hunt-look.js', "m.n > 1 and m.v#>'{session,basics}' = ${x}#>'{members,0,session,basics}'", 'm.n > 1'],
   ['slim', 'the list is not put back', EDGE + 'hunt-look.js', 'm.session.basics = first;', ';'],
   ['slim', "the tick's save answers whole", EDGE + 'hunt-settle.js', 'c.tick && !c.project ? HUNT_APPLY_TICK_SQL : HUNT_APPLY_SQL', 'HUNT_APPLY_SQL'],

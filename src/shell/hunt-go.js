@@ -46,9 +46,9 @@ import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, weakVars, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
 import { storeUsePrice, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
-import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
+import { DANGER_GROUNDS, DANGER, DEEP, DEPTHS, openStepOf } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
-import { dangerOf, onScale } from '../session/danger-sections.js';
+import { dangerOf, depthsOn, onScale, riskOn } from '../session/danger-sections.js';
 import { joinWords } from '../data/lang.js';
 
 /* How many of the bar's actions a setup line shows. */
@@ -91,15 +91,16 @@ const A_CAST = t('prep.per_casts', { n: CHARGE_SHEAF });
 /* WHAT A STORE USE WILL COST ON A GROUND NOT YET ENTERED (QA pass 11 F5: the page read Salted Shrimp (4 gp) and the Depth 1 hunt charged 3). A use is
    priced at the depth the hunt stands at (1062-store-step.sql hr_store_step), and in town the server's row is priced at the hero's Level, so the
    page says the whole range the ground can charge: from the depth this hero opens at (its held step, startMargin under; a party opens at its
-   lowest, so from the floor) to the ground's top, by the server's own rule (storeUsePrice; tests/store-step.mjs holds the two as one). Off the
+   lowest, so from the floor) to the deepest step its Risk may reach, by the server's own rule (storeUsePrice; tests/store-step.mjs holds the two as one). Off the
    scale, or with no ground picked, the server's row stands as it is. Display only. */
 function onGround(s, cs, hunt) {
   if (!onScale(hunt) || !Array.isArray(s.store)) return s;
   const g = DANGER_GROUNDS[hunt], open = openStepOf(g), d = dangerOf(cs), held = d && Number.isInteger(d.held[hunt]) ? d.held[hunt] : open;
   const from = partyMembershipOf(cs) ? open : Math.max(open, held - DANGER.startMargin);
-  const at = (id, step) => storeUsePrice(id, depthStep(hunt, Math.min(step, g.topStep)));
+  const end = g.topStep + (depthsOn(riskOn(cs, hunt), d ? d.limit : null) - DEPTHS) * DEEP.stepsPerDepth;
+  const at = (id, step) => storeUsePrice(id, depthStep(hunt, Math.min(step, end)));
   return Object.assign({}, s, { store: s.store.map((r) => {
-    const lo = at(r.id, from), hi = at(r.id, g.topStep);
+    const lo = at(r.id, from), hi = at(r.id, end);
     return lo === null || hi === null ? r : Object.assign({}, r, { price: lo, to: hi });
   }) });
 }
@@ -235,16 +236,16 @@ function shotLine(s, cs, carried, carriedOnly = false) {
   const waiting = plan.locked.map((l) => ', ' + itemName(l.id) + ': ' + l.text).join('');
   /* the worn ammo run dry is said only when the line reaches it: a pick on the bar that fires stands in front of it */
   const main = mainShot(plan);
-  const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn]) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
+  const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn], s.arm) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
   if (!plan.steps.length) {
-    const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && !shortOf(r.id, skills, null));
+    const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id], s.arm) && !shortOf(r.id, skills, null));
     return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false, ...(carriedOnly && spare ? { bar: spare.id } : {}) };
   }
   const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : (dry ? [dry] : [])
     .concat(own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (carriedOnly ? (o.free ? ' (' + t('hunts.unlimited') + ')' : '') : o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
     .concat((carriedOnly && own.length ? [] : store).map((st) => t('hunting.gp_4', { name: st.name, x: useAt({ price: st.price, to: dearest(s, st.id) }), x2: t('prep.per_shots', { n: sheafOfStore(st) }) })));
   const idle = own.length && !own[0].free ? []
-    : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));
+    : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id], s.arm) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
   return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (!carriedOnly && own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
     + (spare ? carriedOnly ? '. ' + t('hunts.not_slotted', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: store.length > 0, ...(carriedOnly && spare ? { bar: spare.id } : {}) };

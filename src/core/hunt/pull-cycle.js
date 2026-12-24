@@ -499,3 +499,13 @@ export function clearCorpses(inst, sc) {
   }
   if (gone) { w.units = w.units.filter((u) => !isMonster(u) || u.alive || u.deadMs < HUNT_TUNING.corpseMs); staleIndex(inst); }
 }
+
+/* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat the party leader's hero names (hunt-spawn.js heroSetup `hold`,
+   the server's hunt_parties.hold_seat) as that member's unit, or null (the tanks take turns; that seat is not in
+   the hunt). The SAME call on the server's settle and the browser's live view (a peer's `hero` carries `hold`). */
+export function holdPick(ms) {
+  const lead = ms.find((x) => x.hero.lead === true);
+  const seat = lead && Number.isInteger(lead.hero.hold) ? lead.hero.hold : null;
+  const m = seat === null ? null : ms.find((x) => x.seat === seat && Number.isInteger(x.unitId));
+  return m ? m.unitId : null;
+}

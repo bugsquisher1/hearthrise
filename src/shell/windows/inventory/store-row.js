@@ -1,6 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/inventory/store-row.js — THE INVENTORY'S ROW WHILE STORAGE STANDS OPEN BESIDE IT (?ui=iron; the approved Storage, 2026-12-22):
-// Deposit Materials, Deposit Matching Items and Upgrade Bag, with the upgrade's question in the row's own place.
+// src/shell/windows/inventory/store-row.js — THE INVENTORY'S ROW TO STORAGE (?ui=iron; the approved Storage, 2026-12-22):
+// Deposit Materials whenever the hero is in town (Tyler 2026-12-23: a faster way to deposit), and while Storage stands open beside it
+// Deposit Matching Items and Upgrade Bag too, with the upgrade's question in the row's own place.
 //
 // In town only (the server moves no stack during a hunt). Both deposits are ONE hr_bank_move_many into the chest that stands open (../../open-chest.js);
 // what does not fit there goes to the next with room, the server's rule. Upgrade Bag is ONE unlock_buy at the price shown; its question stands only
@@ -40,13 +41,14 @@ function askHtml(b) {
     + '<div class="hw-confirm-do">' + press(t('controls.cancel'), 'bag-no', false) + IK.btn(t('chests.bag_do'), { primary: true, act: 'bag-yes' }) + '</div></div>';
 }
 
-/** Shown while the Storage window is open and the hero is in town. */
+/** Shown while the hero is in town; more of it while the Storage window is open. */
 export function patchStoreRow(root, st, ctx) {
   const row = root.querySelector('.iv-store'), h = huntOf(st.cs), sc = st.sc, busy = !!sc.pending;
-  const on = st.loaded && !(h && !h.ended) && !!ctx.wm && ctx.wm.openIds().includes('storage'), b = on ? bagStep(st.cs) : null;
+  const on = st.loaded && !(h && !h.ended), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage'), b = beside ? bagStep(st.cs) : null;
   if (sc.bagAsk && !(b && b.offer === sc.bagAsk.offer && b.gold === sc.bagAsk.gold)) sc.bagAsk = null;
   prop(row, 'hidden', !on);
-  markup(row, !on ? '' : sc.bagAsk && b ? askHtml(b) : press(t('chests.materials'), 'put-materials', busy || !materialsOf(st).length) + press(t('chests.matching'), 'put-matching', busy || !matchingOf(st).length)
+  markup(row, !on ? '' : sc.bagAsk && b ? askHtml(b) : press(t('chests.materials'), 'put-materials', busy || !materialsOf(st).length)
+    + (beside ? press(t('chests.matching'), 'put-matching', busy || !matchingOf(st).length) : '')
     + (b ? press(t('chests.bag_grow', { n: whole(b.n), price: gold(b.gold) }), 'bag-grow', busy || b.short) : ''));
 }
 

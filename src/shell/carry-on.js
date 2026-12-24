@@ -49,8 +49,8 @@ const lower = (s) => (s && /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.sli
    Barrows, Normal." on a ground that has no Normal); off the scale (a yard, a room) nothing. */
 const playsOn = (h, riskOf) => {
   if (!onScale(h.hunt)) return '';
-  if (h.risk) return t('hunts.stance_' + h.risk);   // the press takes the lead: the server's Risk for the party (1588)
-  const r = typeof riskOf === 'function' ? riskOf(h.slot, h.hunt, h.joins) : null;
+  /* the server's own word for a friend's party: the Risk the press takes the lead on (1588), or its running hunt's (1912), a fall before now said below */
+  const own = typeof riskOf === 'function' ? riskOf(h.slot, h.hunt, h.joins) : null, r = h.risk && own?.risk !== h.risk ? { risk: h.risk } : own;
   if (r === undefined) return '';
   const stance = t('hunts.stance_' + (r?.risk || DEFAULT_RISK));
   return r?.from && r.from !== r.risk ? t('report.stance_after', { stance }) : stance;
@@ -247,9 +247,9 @@ export async function pressCarry(ctx, refresh, dismissSlots) {
   s.pending = true; s.msg = ''; s.said = null;
   refresh();
   let r;
-  try { r = await carryOn(ctx.account, cs, plan.gold, null, jobs, wear); } catch (e) { r = { ok: false, error: 'network' }; }
+  try { r = await carryOn(ctx.account, cs, plan.gold, null, jobs, wear, plan); } catch (e) { r = { ok: false, error: 'network' }; }
   s.pending = false;
-  /* a refusal says why (quote_changed / nothing_to_carry_on bring the server's plan as it stands now); an answer says who went */
+  /* a refusal says why (quote_changed / risk_changed / nothing_to_carry_on bring the server's plan as it stands now); an answer says who went */
   s.msg = !(r && r.ok) ? refusalText(r, cs) : r.plan.went > 0 ? t('away.carry_went', { count: sentOf(r.plan) }) : t('away.carry_went_none');
   if (r && r.ok) {
     s.said = Object.assign(withWore(r.plan, r.wore), { wearOn: plan.wearOn });   // the line as it stood for this press
@@ -304,7 +304,7 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   dropAsk(sc);
   const jobs = plan.heroes.filter((h) => h.state === 'go' && h.job).map((h) => ctx.account.character(h.slot)).filter(Boolean);
   /** @type {{ ok: boolean, error?: string, plan?: any }} */
-  const r = await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan)), t('heroes.sending'),
+  const r = await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan), plan), t('heroes.sending'),
     (r) => (r.plan.went > 0 ? t('away.carry_went', { count: sentOf(r.plan) }) : t('away.carry_went_none'))
       + carryLinesOf({ heroes: r.plan.heroes.filter((h) => h.state === 'no') }).map((l) => ' ' + l.text).join(''), cs);
   /* no hero went: each one's own reason from the plan the refusal carries, never "Every hero is busy" over four in town (played 2026-12-23: a world

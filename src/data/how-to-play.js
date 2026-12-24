@@ -35,7 +35,8 @@ import { BLESSING } from './blessings.js';
 import { STAMINA_MAX_MS } from './hunt-sessions.js';
 import { RULED } from './time-blocks.js';
 import { DEPTHS } from './danger.js';
-import { TALENT_RULES } from './talents.js';
+import { ROAD_RULES } from './roads.js';
+import { TALENT_RESET } from './talent-reset.js';
 import { RECRUITS } from './recruits.js';
 
 const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });
@@ -60,7 +61,7 @@ export const STARTER_PICKS = Object.freeze([
      fuel spells only: src/data/hunt-roles.js SHOT_SKILL). Their own disciplines (src/data/abilities.js): two axes bleed, the club crushes. */
   pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', null),
   pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Recommended' }),
-  pick('ranger', 'Bow and Crossbow', 'Shoots from range', 'Free Bronze Arrows'),
+  pick('ranger', 'Bow and Crossbow', 'Shoots from range', 'Free Bronze Arrows and Bolts'),
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
      number is said until one is measured */
   pick('mage', 'Wand and Spellbook', 'Casts spells', 'Uses mana and drinks', {
@@ -81,7 +82,7 @@ export const HOW_YOU_FIGHT = Object.freeze([
   style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or Club',
     'Hits hardest, up close', null),
   style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or Crossbow',
-    'Shoots from range', 'Free Bronze Arrows'),
+    'Shoots from range', 'Free Bronze Arrows and Bolts'),
   style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and Spellbook',
     'Casts spells', 'Uses mana and drinks'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
@@ -102,10 +103,10 @@ export const HELP_NOTES = Object.freeze([
     + RULED.hunt.perDay + ' a day.'),
   note('depth', 'Depth and Risk',
     'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
-    + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, and it\'s the only Risk where you can die.'),
+    + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, past Depth ' + DEPTHS + ', and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
-    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nAuto-Allocate spends each point on the recommended talents.\n'
-    + 'Plan Route spends each point on the talents you pick, in order.\nBoth also work while the game is closed. Change them in Character, under Talents.'),
+    'Each Level from Level ' + ROAD_RULES.opensAt + ' to ' + ROAD_RULES.steadyTo + ' grants 1 Talent Point, either a Road Point or a Hearth Point. Later points come less often.\nRoad Points go to the 3 Roads of your weapon type. Hearth Points raise the 6 attributes every hero has.\n'
+    + 'Auto-Allocate spends each point along the Road you choose, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
   note('weapon', 'Weapons and styles',
     'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA bow or crossbow shoots from range.\nA wand and spellbook cast spells.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',

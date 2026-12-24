@@ -76,7 +76,7 @@ export function companyTown(list) {
   }
   for (const s of own.steps) if (!FOLD.includes(s.id)) out.push(s);
   if (own.primary === 'party' || own.primary === 'ground') return { steps: out, primary: own.primary };
-  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');
+  const first = out.find((s) => !s.done && !s.later && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
@@ -98,7 +98,7 @@ function foldStep(id, open, me) {
       : id === 'deposit' ? t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count, worth: gold(worth) } : { count })
         : open[0].step.title;
   /* `pieces`: every hero's, for the sale's question and its tip (../back-in-town.js spareWords) */
-  return Object.assign({}, open[0].step, { count, title, words, pieces: id === 'spare' ? open.flatMap((p) => p.step.pieces || []) : undefined, gold: worth, done: false, per });
+  return Object.assign({}, open[0].step, { count, title, words, later: open.every((p) => p.step.later), pieces: id === 'spare' ? open.flatMap((p) => p.step.pieces || []) : undefined, gold: worth, done: false, per });
 }
 
 /** The hero whose bag a folded Choose row opens: the viewed one when it has a pick (listed first), else the first that does; null on an

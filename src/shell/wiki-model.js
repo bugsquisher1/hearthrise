@@ -34,7 +34,7 @@ import { COMBAT_BALANCE, WEAKNESS_BONUS, playerCombatRolls, monsterAccuracy, mon
 import { TO_HIT } from '../data/to-hit.js';
 import { levelDeathLoss } from '../core/action-rules.js';
 import { fightersOn, damageTypesOn, heroHitOf, monsterHitOf } from './ground-fight.js';
-import { heldMorePct, refRatingPm } from '../core/hunt/amount.js';
+import { refRatingPm } from '../core/hunt/amount.js';
 import { AMOUNT } from '../data/amount.js';
 import { VITALS } from '../data/core-model.js';
 import { residentsOf, raresOf, materialsOf, dropHuntsOf } from './hunt-ground-facts.js';
@@ -200,12 +200,12 @@ export function formulaPages(heroLevel = null) {
       terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak: WEAKNESS_BONUS.accuracy },
       example: { inputs: { level: L, accuracy: 0, evasion: mon.evasion || 0, weak: rolls.weak.matched, monster: mon.name }, result: rolls.accuracy } },
     { id: 'blow',
-      terms: { ...health, swings, step: 1 + DANGER.powerStep, weak: heldMorePct(Math.round((WEAKNESS_BONUS.damage - 1) * 1000)), spread: AMOUNT.rollSpreadPm / 1000 },
+      terms: { ...health, swings, step: 1 + DANGER.powerStep, weak: Math.round((WEAKNESS_BONUS.damage - 1) * 100), resist: Math.round((1 - WEAKNESS_BONUS.resist) * 100), spread: AMOUNT.rollSpreadPm / 1000 },
       example: { inputs: { rating: mine.rating, ground: mine.ground, level: DANGER_GROUNDS[mon.ground.hunt].refLevel, name: huntName(mon.ground.hunt) }, result: Math.round(mine.hit) } },
     { id: 'rating', terms: rating,
       example: { inputs: { level: L, il: EXAMPLE_ITEM_LEVEL, skill: L }, result: mine.rating } },
     { id: 'max',
-      terms: { lvl: B.strengthLevelScale, str: B.strengthBonusScale, flat: B.playerBaseMaxHit, cut: B.monsterDefenseDamageReduction, weak: WEAKNESS_BONUS.damage },
+      terms: { lvl: B.strengthLevelScale, str: B.strengthBonusScale, flat: B.playerBaseMaxHit, cut: B.monsterDefenseDamageReduction, weak: WEAKNESS_BONUS.damage, resist: WEAKNESS_BONUS.resist },
       example: { inputs: { level: HALL_LEVEL, strength: 0, defScore: boss.def || 0, weak: hall.weak.matched, monster: boss.name }, result: hall.maxHit } },
     { id: 'mon_hit',
       terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max },

@@ -23,9 +23,10 @@ import { castsOf, spellRow, mends, SPELL_SWITCH } from '../data/monster-spells.j
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { armourWeights, maxHpFor, maxManaFor } from './vitals.js';
 import { armourValues } from './mitigation.js';
-import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
+import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem, shotArmOf } from '../data/hunt-roles.js';
 import { GEAR_STEPS, TRAITS, fixedTraitsOf } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
+import { plusLevelsOf } from './gear-level.js';
 
 /* ── A WORN TRAIT PIECE IS WEIGHED IN THE ENGINE'S OWN STEPS (lane/piece-gear-fixes, 2026-11-27; gear-steps.js, 12-targets 8) ──
    The numbers below see only a piece's base (a plain piece a tier up stripped a Rare's Traits: 1072-piece-verbs.sql). A slot wearing a
@@ -37,10 +38,10 @@ import { itemLevelOf } from './hunt/danger.js';
    it: a piece's Traits plus hr_piece_fixed's of every worn item. */
 const slotWeightPm = (slot, it) => (slot === 'weapon' && it && it.twoHanded === true
   ? GEAR_STEPS.twoHand.reduce((a, s) => a + (GEAR_STEPS.slotPm[s] || 0), 0) : GEAR_STEPS.slotPm[slot] || 0);
-/** A plain piece's gear part in equip slot `slot`, thousandths of a step (0 for a row the catalogue does not hold). */
-export function plainStepsPm(slot, id) {
+/** An item's gear part in equip slot `slot`, worn plain or as a piece of `rarity` (src/core/gear-level.js), thousandths of a step (0 for a row the catalogue does not hold). */
+export function plainStepsPm(slot, id, rarity = null) {
   const it = ITEMS[id];
-  return it ? itemLevelOf(it) * slotWeightPm(slot, it) : 0;
+  return it ? (itemLevelOf(it) + plusLevelsOf(id, it, rarity)) * slotWeightPm(slot, it) : 0;
 }
 /* Traits' steps, capped, x 1000; null for one the steps do not price */
 function traitsPm(list) {
@@ -59,7 +60,7 @@ const itemStepsPm = (slot, id) => { const t = traitsPm(fixedTraitsOf(id)); retur
 export function pieceStepsPm(slot, piece) {
   if (!piece || piece.rarity === 'signature' || piece.signature || !ITEMS[piece.base]) return null;
   const t = traitsPm([...(Array.isArray(piece.traits) ? piece.traits : []), ...fixedTraitsOf(piece.base)]);
-  return t === null ? null : plainStepsPm(slot, piece.base) + t;
+  return t === null ? null : plainStepsPm(slot, piece.base, piece.rarity) + t;
 }
 const PIECE_RARITIES = new Set(['rare', 'very_rare', 'signature']);
 /* the pieces input, kept to what the pick reads: { equip slot: { base, rarity, traits, signature } } */
@@ -367,6 +368,12 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   return { id: front[0].id, ...(front[0].piece ? { piece: front[0].piece } : {}), before: now, after: front[0].after, ...(move ? { moved: true } : {}) };
 }
 
+/** THE WEIGHT A HERO IS DRESSED IN (the pick's `chosen`): its role's (Tyler 2026-12-23), null with no weapon. The one place a player's own choice
+    of armor would go in. Never Tamsin's pick, the armor she PAYS in: a live tank paid in light lost its heavy pieces at each Start. Pure. */
+export function dressWeight(equipment) {
+  return ITEMS[equipment.weapon] ? WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;
+}
+
 /**
  * THE WEIGHT A TIE GOES TO: the one the player chose at Tamsin's, else the one the hero already wears most, else the one her board and her first card call right for the way it fights
  * (hunt-roles.js WEIGHT_FOR_ROLE). So Equip upgrades never leaves a hero bare for want of a choice nobody asked for. Pure.
@@ -380,8 +387,7 @@ export function preferredWeight(chosen, equipment, role) {
  * WHAT "WEAR UPGRADES" PUTS ON: the pick, no words (the shell's upgrade-plan.js upgradePlan words it; the Start's server half,
  * supabase/functions/hr-accrue/company-wear.js, wears its `ops`).
  * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
- *        all from the server's state (the bag, the worn set, the skills with their xp, the Level, `chosen`: the armor weight the hero picked
- *        at Tamsin's, the only weight a worn piece is moved to, `prefer`: preferredWeight's, which settles a tie, and `pieces`: the Trait
+ *        all from the server's state (the bag, the worn set, the skills with their xp, the Level, `chosen`: dressWeight's, the only weight a worn piece is moved to, `prefer`: preferredWeight's, which settles a tie, and `pieces`: the Trait
  *        pieces this hero wears, { equip slot: { base, rarity, traits, signature } }, weighed in steps: the header above bestFor's helpers;
  *        `free`: the account's free Rares this hero may put on, freeInput's)
  * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, replaces:string|null, before:any, after:any, moved?:boolean, ends?:number}[],
@@ -402,9 +408,9 @@ export function pickUpgrades(o) {
     chosen, prefer: chosen || (o && PREFER.has(o.prefer) ? o.prefer : null) };
   const ops = {}, picks = [], choices = [];
   /* THE QUIVER (playtest 2026-12-06): the highest rung the weapon looses and the hero meets (bag-model.js shotToLoad's rule) */
-  const role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null, rq = (id) => num(ITEMS[id].reqLv);
-  const shot = [...left.keys()].filter((id) => shootsItem(role, ITEMS[id]) && meets(ITEMS[id], ctx.skills, ctx.level)).reduce((a, id) => (!a || rq(id) > rq(a) ? id : a), null);
-  if (shot && !(shootsItem(role, ITEMS[worn.ammo]) && rq(worn.ammo) >= rq(shot))) {
+  const role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null, arm = shotArmOf(ITEMS[worn.weapon]), rq = (id) => num(ITEMS[id].reqLv);
+  const shot = [...left.keys()].filter((id) => shootsItem(role, ITEMS[id], arm) && meets(ITEMS[id], ctx.skills, ctx.level)).reduce((a, id) => (!a || rq(id) > rq(a) ? id : a), null);
+  if (shot && !(shootsItem(role, ITEMS[worn.ammo], arm) && rq(worn.ammo) >= rq(shot))) {
     picks.push({ slot: 'ammo', id: shot, replaces: worn.ammo || null, before: numbersOf(worn, ctx.level, true, ctx.skills), after: numbersOf({ ...worn, ammo: shot }, ctx.level, true, ctx.skills) });
     ops.ammo = worn.ammo = shot;
   }
@@ -440,13 +446,13 @@ const lockedIn = (r) => new Set(isObj(r) && Array.isArray(r.locked) ? r.locked :
 
 /**
  * The pick's inputs from the server's own projection of one hero: `read(key)` answers a section of hr_state_of (the edge's envelope, or a
- * CharacterSession's record): the bag, the worn set, the skills with their xp, the Level, the weight chosen at Tamsin's and the role the worn
+ * CharacterSession's record): the bag, the worn set, the skills with their xp, the Level, the role's weight (dressWeight) and the role the worn
  * set gives (preferredWeight's tie-break), and the Trait pieces hero `slot` wears (the account's `pieces` section: worn by this hero, in a
  * slot that holds its base). A section the server did not send reads as nothing, the safe side (no `slot`: no pieces read, so a piece's
  * slot reads as its plain base: a caller that can name the hero names it).
  */
 export function wearInputOf(read, slot) {
-  const inv = read('inventory'), eq = read('equipment'), sk = read('skills'), lv = read('level'), tally = read('tally'), set = read('hunt_settings');
+  const inv = read('inventory'), eq = read('equipment'), sk = read('skills'), lv = read('level'), set = read('hunt_settings');
   const locked = lockedIn(read('bag_rules'));
   const bag = isObj(inv) ? Object.entries(inv).filter(([id, n]) => ID.test(id) && Number.isSafeInteger(n) && n > 0 && !locked.has(id)).map(([id, qty]) => ({ id, qty })) : [];
   const equipment = isObj(eq) ? Object.fromEntries(Object.entries(eq).filter(([s, id]) => /^[a-z0-9_]{1,32}$/.test(s) && typeof id === 'string' && ID.test(id))) : {};
@@ -457,7 +463,7 @@ export function wearInputOf(read, slot) {
     }
   }
   const level = isObj(lv) && Number.isInteger(lv.level) && lv.level >= 1 ? lv.level : null;
-  const chosen = isObj(tally) && PREFER.has(tally.weight) ? tally.weight : null;
+  const chosen = dressWeight(equipment);
   const role = isObj(set) && typeof set.role === 'string' ? set.role : null;
   return { bag, equipment, skills, level, chosen, prefer: preferredWeight(chosen, equipment, role), pieces: wornPiecesIn(read('pieces'), slot, equipment),
     keeps: loadoutNeeds(read('hunt_presets'), isObj(set) ? set.discipline : null, equipment) };

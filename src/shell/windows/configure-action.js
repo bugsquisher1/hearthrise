@@ -25,7 +25,7 @@
 // every control stays off until the server has answered, and a refusal
 // keeps the draft and outlines its condition. On a phone (922×423) it is a full sheet.
 // ════════════════════════════════════════════════════════════════════════
-import { METRICS, MAX_CONDITIONS, VALUE_IDS } from '../../data/condition-metrics.js';
+import { METRICS, MAX_CONDITIONS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
 import { vitalsOf } from '../../session/party-sections.js';
 import { biggestBlowOn } from '../../core/hunt/pull-cycle.js';
@@ -34,7 +34,7 @@ import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
 import { spendable } from '../widgets/vitals-hub.js';
-import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
+import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, valueIds, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
@@ -132,7 +132,7 @@ function fill(sel, pairs) {
   attr(sel, 'data-for', key);
 }
 
-function patchCond(row, c, i, s, doc) {
+function patchCond(row, c, i, s, doc, disc) {
   cls(row, 'is-on', !!c);
   cls(row, 'is-error', !!s.error && s.error.condition === i);
   if (!c) return;
@@ -164,7 +164,7 @@ function patchCond(row, c, i, s, doc) {
   prop(row.querySelector('.ca-noun'), 'hidden', !noun);
   /* A NAMED VALUE (condition-metrics.js VALUE_IDS): an effect, or a move ("my last move is [Rend]"), from its kind's ids */
   const eff = row.querySelector('[data-f="effect"]');
-  const ids = VALUE_IDS[m.value] || null;
+  const ids = valueIds(m, disc, c.value);
   fill(eff, ids ? ids.map((id) => [id, valueName(m, id)]) : []);
   attr(eff, 'aria-label', m.value === 'move' ? t('hunting.move') : t('hunting.effect'));
   cls(eff, 'is-on', !!ids);
@@ -266,8 +266,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   text(root.querySelector('.ca-item'), say.item);
   text(root.querySelector('.ca-note'), say.note ? (say.stop ? '. ' : ' ') + say.note : '');
   text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length && d.action.type !== 'attack_with_item' ? ' ' + t('hunting.whenever_it_is_ready') : '');
-  root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc));
-  text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs)));
+  root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc, set && set.discipline));
+  text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs), set.arm));
   /* The heal warning: the hero's hunt (running, else the last one), its biggest blow for any party size (2026-11-08), the server's max HP. */
   const h = huntOf(cs), p = partyOf(cs);
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null;
@@ -429,7 +429,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
   if (action !== 'cfg-f' || ev.type !== 'change') return;
   const f = hit.getAttribute('data-f');
   if (f === 'rn-own' || f === 'rn-tick' || f === 'rn-empty') { d.action = runesEdit(d, hit, (editSet(cs) || {}).store) || d.action; keepInHost(cs); repaint(); return; }
-  if (c && f === 'metric') { const n = conditionFor(hit.value); if (n) d.conditions[Number(hit.getAttribute('data-i'))] = n; }
+  if (c && f === 'metric') { const n = conditionFor(hit.value, (editSet(cs) || {}).discipline); if (n) d.conditions[Number(hit.getAttribute('data-i'))] = n; }
   else if (c && f === 'op') c.op = hit.value;
   else if (c && f === 'subject') c.subject = hit.value;
   else if (c && f === 'value') c.value = Math.round(Number(hit.value)) || 0;

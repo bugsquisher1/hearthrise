@@ -242,7 +242,7 @@ export function applyOpening(src, rows, moves) {
  * depth). Returns the manifest, or null when `engineSrc` (src/core/hunt/danger.js) has no such line (the guard, tests/new-ground.mjs NG-9).
  */
 export const TOP_FREE_ID = 'top-free';
-export const TOP_CAP_LINE = '  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax, clampStep(s));';
+export const TOP_CAP_LINE = '  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep + deepStepsOf(ground, DEPTH_LIMIT.max) : DANGER.stepMax, clampStep(s));';
 export function topFreeCandidate(engineSrc) {
   if (typeof engineSrc !== 'string' || engineSrc.split(TOP_CAP_LINE).length !== 2) return null;
   return { schema: 'hearthrise.balance-candidate/1', id: TOP_FREE_ID, base: 'tree',

@@ -18,9 +18,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { METRICS } from '../data/condition-metrics.js';
 import { areaTopOf } from '../core/hunt/conditions.js';
-import { huntOf, settingsOf, partyOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf } from '../session/hunt-sections.js';
 import { carriedOf, equipmentOf, skillsOf } from '../session/item-sections.js';
-import { conditionWords } from './bar-draft.js';
+import { conditionWords, settingsInHunt } from './bar-draft.js';
 import { reasonOf, holdingReason, aloneReason, aloneNote } from './action-facts.js';
 import { carryRows } from './carry-in.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
@@ -34,7 +34,7 @@ const MARKS = Object.freeze({ enemies_in_aoe: 'uiTarget', allies_below: 'uiPeopl
 
 /* The least an "at least" count test wants ("at or above 2" and "above 1" both want 2); null for any other test. */
 const atLeast = (c) => (c.op === 'gte' ? c.value : c.op === 'gt' ? c.value + 1 : null);
-/* The most a count can read: the party's heroes, or the monsters the slot's action can hit (conditions.js areaTopOf: a Turning Blow's maxHits, else its footprint's tiles). */
+/* The most a count can read: the party's heroes, or the monsters the slot's action can hit (conditions.js areaTopOf: a Sweeping Blow's maxHits, else its footprint's tiles). */
 function topOf(c, slot, party) {
   if (c.metric === 'allies_below') return party;
   if (c.metric === 'enemies_in_aoe') return areaTopOf(slot, null);
@@ -110,7 +110,7 @@ export function whyFacts(cs) {
   const v = heroVitalsOf(cs);
   return {
     /* the hero's mana is the one its orb shows (heroVitalsOf), so a slot never says "not enough" beside a full orb */
-    set: settingsOf(cs), bag: carriedOf(cs), hero: hero && { ...hero, mana: v.mana }, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
+    set: settingsInHunt(cs), bag: carriedOf(cs), hero: hero && { ...hero, mana: v.mana }, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
     party: p ? p.members.length : 1,
     /* the ground this hero hunts now, its Level and its full HP: what a weak store food is judged against (weakFood) */
     ground: hero ? h.huntId : null, level: hero ? v.level : null, hpMax: hero ? v.hpMax : null,

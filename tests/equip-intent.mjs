@@ -437,11 +437,13 @@ async function body(db, call, exec) {
     /* A BOW NEVER GOES ON EMPTY (first-hour play 2026-10-31: the kit's bow shot nothing, 0 kills in 7 minutes, 50 arrows in the
        bag): the one press loads a shot in the same delta; a sword does not; what is loaded and can be shot stays; a
        whetstone is no shot; a stack the Ranged skill cannot use is never named. */
-    const arrows = { bag: [{ id: 'bronze_arrows', qty: 50 }, { id: 'coarse_whetstone', qty: 3 }], skills: {} };
+    const arrows = { bag: [{ id: 'bronze_arrows', qty: 50 }, { id: 'bronze_bolts', qty: 50 }, { id: 'coarse_whetstone', qty: 3 }], skills: {} };
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ok(same(equipOps('weapon', 'practice_bow', { weapon: 'practice_sword', shield: 'practice_shield' }, arrows), { weapon: 'practice_bow', shield: null, ammo: 'bronze_arrows' }),
       'E6c: Equip on the kit bow did not load the kit arrows: ' + JSON.stringify(equipOps('weapon', 'practice_bow', { weapon: 'practice_sword', shield: 'practice_shield' }, arrows)));
-    ok(same(equipOps('weapon', 'practice_crossbow', { weapon: 'practice_staff', ammo: 'coarse_whetstone' }, arrows), { weapon: 'practice_crossbow', ammo: 'bronze_arrows' }), 'E6c: a loaded whetstone stood in for a shot');
+    ok(same(equipOps('weapon', 'practice_crossbow', { weapon: 'practice_staff', ammo: 'coarse_whetstone' }, arrows), { weapon: 'practice_crossbow', ammo: 'bronze_bolts' }), 'E6c: a loaded whetstone stood in for a shot');
+    ok(same(equipOps('weapon', 'practice_crossbow', { weapon: 'practice_bow', ammo: 'bronze_arrows' }, arrows), { weapon: 'practice_crossbow', ammo: 'bronze_bolts' }), 'E6c: a crossbow put on over a bow kept the arrows it cannot fire (owner 2026-12-23)');
+    ok(same(equipOps('weapon', 'practice_crossbow', { weapon: 'practice_bow', ammo: 'bronze_arrows' }, { bag: [{ id: 'bronze_arrows', qty: 50 }], skills: {} }), { weapon: 'practice_crossbow' }), 'E6c: a crossbow with no bolts in the bag was handed something else');
     ok(same(equipOps('weapon', 'practice_bow', { weapon: 'practice_staff', ammo: 'bronze_arrows' }, arrows), { weapon: 'practice_bow' }), 'E6c: what was loaded was re-sent');
     ok(same(equipOps('weapon', 'practice_sword', {}, arrows), { weapon: 'practice_sword' }), 'E6c: a sword loaded arrows');
     ok(same(equipOps('weapon', 'practice_bow', {}, { bag: [{ id: 'rune_arrows', qty: 9 }], skills: { ranged: { level: 1 } } }), { weapon: 'practice_bow' }), 'E6c: a stack over the Ranged level was named');

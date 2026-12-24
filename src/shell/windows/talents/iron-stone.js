@@ -1,49 +1,25 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/talents/iron-stone.js — THE TALENT MAP'S STONE (?ui=iron): channels cut into a flagstone slab, and the fire that runs in them.
+// src/shell/windows/talents/iron-stone.js — THE TALENT MAP'S STONE: channels cut into a flagstone slab, and the fire that runs in them.
 //
-// The Great Hearth feeds everything: the first road rises from its crown, each first choice spills into the next ability, and the low channel runs
-// to the abilities of other weapons. A learned stretch is full of fire, one the next point can open smolders, the rest is cold.
-//   PLACE        where everything stands, in the map's own px (700x456; the canvas is drawn at half that and shown twice as large)
-//   layOf(country)          the country's roads: [{ move, x, w }]
-//   placeOf(country, id)    [x, y, size] of a talent on the country's map, or null
-//   stoneOf(doc, country, stops)   the cut stone, made once a map; paint(g, state, T) draws it: { lit, open, seats, basins, pulse }
-// The stone is arithmetic on fixed noise (the same slab every time, gray by construction); every color is a ramp of the window's sheet (iron-art.js).
-// It knows no server number: the map (iron-map.js) hands it which stretches are lit.
+// One low channel leaves the Great Hearth and feeds every column in turn: the three Roads of a weapon type, or the six attributes of the
+// Hearth. A learned stretch is full of fire, one the next point can open smolders, the rest is cold.
+//   PLACE, UP, ROAD_X, STAT_X, RANK_Y   where everything stands, in the map's own px (700x456; the canvas is drawn at half that and shown twice as large)
+//   stoneOf(kind)   the cut stone of the 'roads' or of the 'hearth', made once a page: { lengths, wayTo(i, k), paint(g, state, T) }; the state
+//                   is { lit, open, seats, basins, pulse }. A stretch is named 'low.<column>' or '<column>.<step>'
+// The stone is arithmetic on fixed noise (the same slab every time, gray by construction); every color is a ramp of the window's sheet
+// (iron-art.js). It knows no server number: the map (iron-map.js) hands it which stretches are lit.
 // ════════════════════════════════════════════════════════════════════════
-import { COUNTRY_ROADS, NODE_INDEX, TALENT_NODES } from '../../../data/talents.js';
+import { ROAD_RULES } from '../../../data/roads.js';
 import { piece, ramp } from './iron-art.js';
 
-export const PLACE = Object.freeze({ w: 700, h: 456, road: 292, hearth: 116, ability: 76, choice: 44, passive: 32, vow: 40, passiveAt: -46, passiveStep: -36, vowY: 28, low: 426 });
+export const PLACE = Object.freeze({ w: 700, h: 456, hearth: 116, base: 368, road: 76, pick: 44 });
 const AW = PLACE.w / 2, AH = PLACE.h / 2;
-/* each stop's height over its ability */
-export const UP = Object.freeze({ r1: -48, r2: -66, r3: -84, x1: -116, r4: -149, r5: -167, x2: -199, open: -232 });
-/* the low channel's stops, by how many there are */
-export const STOPS_AT = Object.freeze([[], [430], [320, 540], [264, 424, 584]].map((r) => Object.freeze(r)));
-const VOW_X = Object.freeze([112, 156, 200, 244]);
-
-const LAYS = {};
-export function layOf(country) {
-  if (LAYS[country]) return LAYS[country];
-  const moves = COUNTRY_ROADS[country], n = moves.length, gap = n < 2 ? 0 : Math.min(210, Math.floor((PLACE.w - PLACE.hearth - (n > 4 ? 76 : 120)) / (n - 1) / 2) * 2);
-  return (LAYS[country] = moves.map((move, i) => ({ move, x: PLACE.hearth + gap * i, w: gap || 210 })));
-}
-/** An ability's passives beside its two choices: [[id, stop, how far left]], nearest the road first. */
-export function passivesOf(move) {
-  const at = { x1: 0, x2: 0 };
-  return TALENT_NODES.filter((n) => n.kind === 'waystone' && n.move === move).map((n) => { const stop = n.after[0].slice(-2); return [n.id, stop, PLACE.passiveAt + PLACE.passiveStep * at[stop]++]; });
-}
-/** A country's Vows, left to right. */
-export const vowsIn = (country) => TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === country);
-
-export function placeOf(country, id) {
-  const n = NODE_INDEX[id];
-  if (!n) return null;
-  if (n.kind === 'vow') { const i = vowsIn(country).indexOf(n); return i < 0 ? null : [VOW_X[i], PLACE.vowY, PLACE.vow]; }
-  const road = layOf(country).find((r) => r.move === n.move), stop = id.slice(id.indexOf('.') + 1);
-  if (!road) return null;
-  if (n.kind === 'waystone') { const [, at, dx] = passivesOf(n.move).find(([k]) => k === id); return [road.x + dx, PLACE.road + UP[at], PLACE.passive]; }
-  return [road.x, PLACE.road + UP[stop], n.kind === 'crossroads' ? PLACE.choice : 18];
-}
+/** Where the columns stand: a Road each, an attribute each. */
+export const ROAD_X = Object.freeze([262, 420, 578]);
+export const STAT_X = Object.freeze([256, 337, 418, 499, 580, 658]);
+/** Each step's height over its Road, in STEPS order, and each rank's place up an attribute. */
+export const UP = Object.freeze([-50, -68, -86, -120, -154, -172, -190, -224, -258, -276, -294, -330]);
+export const rankY = (k) => 334 - 17 * k;
 
 // ── THE NOISE ───────────────────────────────────────────────────────────
 const hash = (a, b) => { let n = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -58,19 +34,13 @@ function noise(x, y) {
 const LIP = 2.6, NEAR = 3.4, FAR = 2.4, GLOW = 13;
 const wallOf = (bank) => (bank < 0 ? NEAR : FAR);
 
-/* the stretches of a country's roads, each named by the talent it ends at: [id, points, half width] */
-function stretches(country) {
-  const lay = layOf(country), out = [];
-  lay.forEach((p, i) => {
-    const at = (a, b) => [[p.x, PLACE.road + a], [p.x, PLACE.road + b]], put = (k, pts, hw) => out.push({ id: p.move + '.' + k, pts, hw });
-    if (i === 0) put('r1', [[p.x, PLACE.h - 108], [p.x, PLACE.road + UP.r1]], 5.4);
-    else {
-      const x0 = lay[i - 1].x + 20, y0 = PLACE.road + UP.x1 + 14, x3 = p.x - 34, f = Math.max(10, (x3 - x0 - (PLACE.road - y0)) / 2);
-      put('r1', [[x0, y0], [x0 + f, y0], [x3 - f, PLACE.road], [x3, PLACE.road], [p.x, PLACE.road + UP.r1]], 5.2);
-    }
-    [['r2', 'r1'], ['r3', 'r2'], ['x1', 'r3'], ['r4', 'x1'], ['r5', 'r4'], ['x2', 'r5']].forEach(([k, a]) => put(k, at(UP[a], UP[k]), 5.2));
-    for (const [id, stop, dx] of passivesOf(p.move)) out.push({ id, pts: [[p.x + (dx === PLACE.passiveAt ? 0 : dx - PLACE.passiveStep), PLACE.road + UP[stop]], [p.x + dx, PLACE.road + UP[stop]]], hw: 3.8 });
-    put('open', at(UP.x2, UP.open), 4.6);
+/* every stretch of a map: the low channel's, column by column, then each column's own, step by step */
+function stretches(kind) {
+  const hearth = kind === 'hearth', xs = hearth ? STAT_X : ROAD_X, y = PLACE.base, out = [];
+  xs.forEach((x, i) => { const from = i ? xs[i - 1] : PLACE.hearth + 62; out.push({ id: 'low.' + i, pts: [[from, y], [(from + x) / 2, y - 1], [x, y]], hw: 5 }); });
+  xs.forEach((x, i) => {
+    const stops = hearth ? Array.from({ length: ROAD_RULES.hearthMax }, (_, k) => rankY(k)) : UP.map((up) => y + up);
+    stops.forEach((to, k) => out.push({ id: i + '.' + k, pts: [[x, k ? stops[k - 1] : y - (hearth ? 20 : 40)], [x, to]], hw: hearth ? 4 : 5.2 }));
   });
   return out;
 }
@@ -144,20 +114,21 @@ function cut(q, s) {
   }
 }
 
-const STONES = new Map();
+const STONES = {};
 /**
- * The cut stone of a country's map with `stops` abilities on its low channel. `paint(g, s, T)`: `s.lit(id)` 0..1 how much of a stretch is full,
- * `s.open(id)` whether the next point can open it, `s.pulse` { at: { id: how far along the way it starts }, pos } or null; `T` the slow clock.
+ * The cut stone of the map `kind`. `paint(g, s, T)`: `s.lit(id)` 0..1 how much of a stretch is full, `s.open(id)` whether the next point can
+ * open it, `s.pulse` { at: { id: how far along the way it starts }, pos } or null; `T` the slow clock.
  */
-export function stoneOf(country, stops) {
-  const key = country + stops;
-  if (STONES.has(key)) return STONES.get(key);
-  const low = [PLACE.hearth + 66, ...STOPS_AT[stops]].flatMap((x, i, all) => (i ? [carve({ id: 'low.' + (i - 1), pts: [[all[i - 1], 432], [(all[i - 1] + x) / 2, 429], [x, 432]], hw: 5 })] : []));
-  const all = low.concat(stretches(country).map(carve)), cold = slab().slice();
+export function stoneOf(kind) {
+  if (STONES[kind]) return STONES[kind];
+  const all = stretches(kind).map(carve), cold = slab().slice();
   for (const s of all) cut(cold, s);
-  const stone = { lengths: Object.fromEntries(all.map((s) => [s.id, s.len])), paint: (g, s, T) => paint(g, all, cold, s, T) };
-  STONES.set(key, stone);
-  return stone;
+  return (STONES[kind] = {
+    lengths: Object.fromEntries(all.map((s) => [s.id, s.len])),
+    /* the way the heat of a spent point runs from the hearth to step `k` of column `i` */
+    wayTo: (i, k) => Array.from({ length: i + 1 }, (_, n) => 'low.' + n).concat(Array.from({ length: k + 1 }, (_, n) => i + '.' + n)),
+    paint: (g, s, T) => paint(g, all, cold, s, T),
+  });
 }
 
 function paint(g, all, cold, s, T) {

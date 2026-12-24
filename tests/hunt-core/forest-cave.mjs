@@ -460,6 +460,14 @@ cases['harder-pays-more'] = async (M) => {
      levels 3% faster on Charwood. Where he hunts, Gallowgate pays 620 permille of the hours table to Charwood's 360, and a four 1050 to 550. */
   const ON_DEPTHS = ['the_tanyards', 'gallowgate'];
   const { payPm } = await imp('src/core/gold-estimate.js');
+  /* A GROUND THAT RESISTS THE SWORD (owner 2026-12-23: a weapon type's answer counts whole, so the weapon a ground asks for matters). The lone
+     tank carries a sword. Where over half a ground's monsters resist it he may level slower there, and then the three who carry no sword must
+     each level faster on it. Anywhere else he is held to the climb himself. */
+  const { typePmOf } = await imp('src/core/combat.js');
+  const resistsSword = (g) => {
+    const all = M.grounds.OPEN_GROUNDS[g].pockets.flatMap((p) => p.pack || p.spawns);
+    return 2 * all.filter((s) => typePmOf(M.MONSTERS[s.monster], 'sword') < 1000).length > all.length;
+  };
   const floorOf = (g) => M.hunts.HUNT_INDEX[M.grounds.OPEN_GROUNDS[g].hunt].band[0];
   const climbs = [...CLIMB, ...M.packs.filter((p) => M.grounds.OPEN_GROUNDS[p.id]).map((p) => {
     const below = Object.keys(M.grounds.OPEN_GROUNDS).filter((g) => g !== p.id && floorOf(g) < floorOf(p.id)).sort((a, b) => floorOf(b) - floorOf(a))[0];
@@ -478,6 +486,14 @@ cases['harder-pays-more'] = async (M) => {
     }
     const a = hour(low, L, roles, fullSet), b = hour(high, L, roles, fullSet), who = roles.length > 1 ? 'a party of ' + roles.length : 'a lone ' + roles[0];
     console.log('    ' + who + ' at L' + L + ', gold an hour, all sold | Level XP an hour: ' + low + ' ' + a.gold + ' | ' + a.xp + ' -> ' + high + ' ' + b.gold + ' | ' + b.xp);
+    if (!(b.xp > a.xp) && roles.length === 1 && resistsSword(high)) {
+      for (const r of ['ranger', 'mage', 'healer']) {
+        const c = hour(low, L, [r], fullSet), d = hour(high, L, [r], fullSet);
+        console.log('      ' + high + ' resists the sword; a lone ' + r + ', Level XP an hour: ' + c.xp + ' -> ' + d.xp);
+        if (!(d.xp > c.xp)) bad.push('a lone ' + r + ' at L' + L + ' earns ' + c.xp + ' Level XP/h on ' + low + ', ' + d.xp + ' on ' + high + ': staying on the weaker ground levels faster');
+      }
+      continue;
+    }
     if (!(b.xp > a.xp)) bad.push(who + ' at L' + L + ' earns ' + a.xp + ' Level XP/h on ' + low + ', ' + b.xp + ' on ' + high + ': staying on the weaker ground levels faster');
   }
   return bad.length ? bad.join('; ') : null;
@@ -526,7 +542,7 @@ const mutants = [
   { name: 'the Thicket\'s Gray Wolf pays three times the coin and five times the XP (staying in the wood pays more of both)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 19, atk: 5, aim: 18, evasion: 10, def: 1, xp: 38, gp: [3, 7]', 'hp: 19, atk: 5, aim: 18, evasion: 10, def: 1, xp: 200, gp: [9, 21]']] },
   /* the party-built pack's climb is the four's (lane/d-open-march-balance). RE-AIMED (lane/d-flat-party-xp, one party table, Tyler 2026-11-16): the Slake's
-     own four cell is gone, so its four at 55 earns about half the Muster's (368k against 689k Level XP an hour on set v0.2.135, cloth's smaller damage and Turning Blow in; it read 380k against 767k) and the old 0.76-fit slip (x0.94) no longer
+     own four cell is gone, so its four at 55 earns about half the Muster's (368k against 689k Level XP an hour on set v0.2.135, cloth's smaller damage and Sweeping Blow in; it read 380k against 767k) and the old 0.76-fit slip (x0.94) no longer
      crosses it. The Muster's XP rows at x0.4 (about 275k) put the Slake back over it. */
   { name: 'the Muster Barrows pay x0.25 XP (a four levels faster on the Slake under them)', case: 'harder-pays-more',
     edits: [['src/data/grounds/muster_barrows/pack.js', 'def: 2, xp: 989,', 'def: 2, xp: 250,'], ['src/data/grounds/muster_barrows/pack.js', 'def: 2, xp: 1189,', 'def: 2, xp: 300,'],
@@ -536,10 +552,13 @@ const mutants = [
      about a fifth, 597k against 501k an hour, so a tenth off two rows no longer brings it under) */
   { name: "Krell's Hold's Farmhands and Grave Guards pay two fifths less XP (a lone tank levels faster on the Pyre at 85)", case: 'harder-pays-more',
     edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 627,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 1133,']] },
+  /* and a ground that resists the sword is held by the three who carry none */
+  { name: 'the Lime Kilns\' two commons pay half the XP (a lone ranger levels faster on the Tanyards)', case: 'harder-pays-more',
+    edits: [['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1419,', 'def: 4, xp: 710,'], ['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1381,', 'def: 4, xp: 690,']] },
   { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', '[[95,540,600,-60,700,930,-100,161]', '[[95,540,600,-60,600,930,-100,161]']] },
+    edits: [['src/data/ground-pay.js', '[[95,520,640,150,630,750,100,178]', '[[95,520,640,150,280,750,100,178]']] },
   { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', 'four: [[157,1010,1010,740,1050,1120,810,73]', 'four: [[157,1010,1010,740,500,1120,810,73]']] },
+    edits: [['src/data/ground-pay.js', 'four: [[157,1000,1050,790,1090,1050,750,104]', 'four: [[157,1000,1050,790,400,1050,750,104]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */

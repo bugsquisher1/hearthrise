@@ -165,6 +165,15 @@ function keyOf(el) {
   return null;
 }
 
+/** Draw `html` into `host` when it changed; a control that held the keyboard gets it back (its own data- attributes name it). */
+export function draw(host, html) {
+  const at = host.ownerDocument.activeElement, held = at && at !== host && host.contains(at) && at.hasAttribute('data-hs-act')
+    ? [...at.attributes].filter((a) => a.name.startsWith('data-')).map((a) => '[' + a.name + '="' + a.value.replace(/["\\]/g, '\\$&') + '"]').join('') : '';
+  if (!markup(host, html) || !held) return;
+  const back = host.querySelector(held);
+  if (back) back.focus({ preventScroll: true });
+}
+
 /** One element from a markup string (a row's skeleton). */
 export function element(doc, markup) {
   const t = doc.createElement('template');

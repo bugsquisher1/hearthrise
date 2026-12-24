@@ -26,7 +26,7 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Depth and Risk */
   top_depth: 'Depth and Risk',
-  top_depth_1: 'Each hunting ground has {depths} Depths. The party advances while fights go well and retreats when they become too dangerous.',
+  top_depth_1: 'Each hunting ground has {depths} Depths, and a party on Bold Risk can go past them. The party advances while fights go well and retreats when they become too dangerous.',
   top_depth_2: 'Deeper monsters are stronger and give more XP, gold and loot.',
   top_depth_r1: 'Careful',
   top_depth_v1: 'Retreat early',
@@ -37,9 +37,9 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Talents */
   top_talents: 'Talents',
-  top_talents_1: 'Each Level from Level {opens} grants 1 Talent Point.',
-  top_talents_2: 'Points can be spent automatically on the recommended build or on a planned route, including offline. Change this in Character, under Talents.',
-  top_talents_3: 'Talents can be reset any number of times. Resets are free until Level {resetFree}.',
+  top_talents_1: 'Each Level from Level {opens} to {steady} grants 1 Talent Point, for the Roads of the equipped weapon type or for The Hearth. Later points come less often.',
+  top_talents_2: 'Auto-Allocate spends each point along the chosen Road, including offline.',
+  top_talents_3: 'Talents can be reset in town. Resets are free until Level {resetFree}.',
 
   /* Weapons and Roles */
   top_weapon: 'Weapons and Roles',

@@ -68,6 +68,11 @@ export const BASIC_EFFECT_SHARE = 0.75;
    the store's list), so buying basics and selling crafted never prints gold, and a crafted charge still wins on strength. */
 export const BASIC_AMMO_PREMIUM = 0.5;
 
+/* LEVER (econ.rune-ladder; Tyler 2026-12-23: "make the stronger runes more expensive", yes to 1, 3, 5, 8 and 12): the least gold one buy
+   of a store rune costs, by rune tier (Chalked to Graven). The book floor priced Scored and Etched the same, and the wage's formula lifted
+   Chalked to their 2 on deep Danger, so three grades cost one price. The ladder climbs with the arrow a ranger buys at the same Levels. */
+export const STORE_RUNE_FLOOR = Object.freeze([1, 3, 5, 8, 12]);
+
 /* LEVER (econ.charge-sheaf; designer 2026-11-30, search 1 to 3): one buy of a store charge (arrow, bolt, rune) gives this many shots or
    casts at its price; a charge sits on its whole-gold floor, so no price dial halves it. The rest ride the hunt (action-rules.js THE SHEAF)
    and none can be sold. Server copy: hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs). */
@@ -103,7 +108,7 @@ const chargeInput = (partner) => {
   const rune = isRune(p);
   /* the MADE-AT Level (a rune's Runecrafting tier, an ammo row's `madeLv`), never the skill gate the clock moved (core-model.js SUPPLY_GATES) */
   const step = rune ? craftLevel(runeTierOf(p)) : Number(p.madeLv || p.reqLv) || 1;
-  return { line: 'charge', step, book: Number(p.v) || 0, rune, ammoPremium: BASIC_AMMO_PREMIUM };
+  return { line: 'charge', step, book: Number(p.v) || 0, rune, ammoPremium: BASIC_AMMO_PREMIUM, least: rune ? STORE_RUNE_FLOOR[runeTierOf(p) - 1] : 1 };
 };
 const restorePrice = (partner, amount, key) => storePrice(restoreInput(partner, amount, key));
 const chargePrice = (partner) => storePrice(chargeInput(partner));
@@ -111,9 +116,9 @@ const heal = (id, n, partner, heals) => Object.freeze({ id, kind: 'heal', n, par
 const mana = (id, n, partner, restores) => Object.freeze({ id, kind: 'mana', n, partner, mana: restores, price: restorePrice(partner, restores, 'mana') });
 const shot = (id, n, partner) => Object.freeze({ id, kind: 'ammo', n, partner, price: chargePrice(partner) });
 
-/* THE RUNE LADDER: gold a cast by rune tier, Chalked's store partner to Graven's, one row of the catalogue per family per tier. DERIVED
-   (lane/econ-levers, 2026-11-22): each tier is chargePrice of its crafted rune (every family's rune of a tier is made at the same Level
-   with the same book), so it never falls with the tier and each deeper price stands above what the shop bids for the crafted rune
+/* THE RUNE LADDER: gold a buy (CHARGE_SHEAF casts) by rune tier, Chalked's store partner to Graven's, one row of the catalogue per family per
+   tier. Each tier is chargePrice of its crafted rune, held up by STORE_RUNE_FLOOR (every family's rune of a tier is made at the same Level
+   with the same book), so it climbs with the tier and each deeper price stands above what the shop bids for the crafted rune
    (tests/craft-wages.mjs W-RUNE). The hand-typed ladder (1 / 8 / 12 / 28 / 44, Andy's "inting if you're not going BIS runes" call of
    2026-11-16) priced a deeper rune as a trade on the old tiers; on the Danger scale depth pays for power, so the store's deeper rune is
    a basic like any other and the crafted one wins on strength. A deeper rune is still the player's own pick on a slot. */
@@ -146,6 +151,11 @@ export const BASIC_SUPPLIES = Object.freeze([
   shot('plain_rune_arrows', 'Plain Rune Arrows', 'rune_arrows'),
   shot('plain_emberhead_arrows', 'Plain Emberhead Arrows', 'emberhead_arrows'),
   shot('plain_dawnpoint_arrows', 'Plain Dawnpoint Arrows', 'dawnpoint_arrows'),
+  shot('plain_steel_bolts', 'Plain Steel Bolts', 'steel_bolts'),
+  shot('plain_mithril_bolts', 'Plain Mithril Bolts', 'mithril_bolts'),
+  shot('plain_rune_bolts', 'Plain Rune Bolts', 'rune_bolts'),
+  shot('plain_emberhead_bolts', 'Plain Emberhead Bolts', 'emberhead_bolts'),
+  shot('plain_dawnpoint_bolts', 'Plain Dawnpoint Bolts', 'dawnpoint_bolts'),
   /* THE STORE RUNES: one a family a tier, each the store's version of the crafted rune it partners. A cast on one lands that tier's
      version at BASIC_EFFECT_SHARE and needs that tier's level in the spell's skill (src/core/hunt/abilities.js runeFor), bought per
      cast only when the spell's slot names it. Priced STORE_RUNE_PRICE above. */
@@ -182,7 +192,7 @@ const FREE_RUNG = 'the free tier-1 rung, ammoPerShot 0, never spent';
 const HONE = 'a whetstone raises melee\'s ceiling, never its swing';
 
 /* THE FREE RUNG (12-targets 23.6): never made, sold, spent or bought back; its source is HERO_KIT (supplies-catalogue S3) */
-export const FREE_RUNGS = Object.freeze(['bronze_arrows']);
+export const FREE_RUNGS = Object.freeze(['bronze_arrows', 'bronze_bolts']);
 export const NO_STORE_PARTNER = Object.freeze(Object.assign(Object.create(null), {
   cooked_pikeperch: BY_SLOT, cooked_goldgill: BY_SLOT, cooked_frostfin: BY_SLOT, cooked_moonfish: BY_SLOT,
   roast_wolf: BY_SLOT, bear_steak: BY_SLOT,
@@ -299,6 +309,11 @@ export const SUPPLY_SHOP_OFFERS = Object.freeze([
   sellSupply('rune_arrows', 'ammo', 'plain_rune_arrows'),
   sellSupply('emberhead_arrows', 'ammo', 'plain_emberhead_arrows'),
   sellSupply('dawnpoint_arrows', 'ammo', 'plain_dawnpoint_arrows'),
+  sellSupply('steel_bolts', 'ammo', 'plain_steel_bolts'),
+  sellSupply('mithril_bolts', 'ammo', 'plain_mithril_bolts'),
+  sellSupply('rune_bolts', 'ammo', 'plain_rune_bolts'),
+  sellSupply('emberhead_bolts', 'ammo', 'plain_emberhead_bolts'),
+  sellSupply('dawnpoint_bolts', 'ammo', 'plain_dawnpoint_bolts'),
   /* every store rune's crafted partner, so the shop's bid for a crafted rune is capped at half the store's list like an arrow's
      (lane/econ-levers: the store's rune ladder is derived, and the cap keeps it above the bid, tests/craft-wages.mjs W-RUNE) */
   ...BASIC_SUPPLIES.filter((b) => b.kind === 'ammo' && /_rune$/.test(b.id)).map((b) => sellSupply(b.partner, 'ammo', b.id)),

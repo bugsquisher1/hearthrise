@@ -10,15 +10,17 @@
 //   an empty cell        gold corners and a plus for an ability the hero can add, the abilities still locked, and faint spare ones
 //   lower right          the runes carried · upper left, with the pointer on the bar: its priority
 // Every reason is slot-waits.js slotWhy's, the one the classic bar and Configure Action give, and iron-waits.js words it. The tooltip's numbers are what the hunt on
-// screen would land now (src/hunt-view/cast-view.js), else the share of Max Hit the ability deals.
+// screen would land now (src/hunt-view/cast-view.js), else its share of the hero's basic attack.
 //
 // Display only: a press opens Configure Action or sends the one slot intent the caller owns (iron-bar.js).
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
 import { cooldownOf } from '../../hunt-view/cast-view.js';
-import { ABILITIES, ABILITY_RULES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
+import { ABILITIES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../data/item-art.js';
+import { STATUSES } from '../../data/statuses.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
+import { heldMorePct } from '../../core/hunt/amount.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls } from '../../render/paint.js';
@@ -26,8 +28,9 @@ import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { castOf, sharePct, floorWords } from '../cast-facts.js';
-import { factsOf, actionName, rowNeed } from '../action-facts.js';
+import { castOf, sharePct, hitPct, basicPct } from '../cast-facts.js';
+import { abilitySub, hintHtml, saysHtml, statusRows } from '../ability-says.js';
+import { actionName, rowNeed, tickPct } from '../action-facts.js';
 import { actionIconHtml, runeWords, skillName } from './bits.js';
 import { line, statusRow, leftRow, whenRows, unmetOf, waitRows, lockRows, missingRows } from './iron-waits.js';
 
@@ -40,7 +43,8 @@ const ART = 24;              // the slot in art pixels, drawn at two screen pixe
 const LOCKS = new Set(['unknown', 'inactive', 'weapon', 'unlock', 'rune_level', 'store_level', 'server']);
 const MISSING = new Set(['runes_out', 'rune', 'ammo', 'stock', 'none_left', 'store_off']);
 
-const secsWord = (ms) => t('ironhud.secs', { n: dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000) });
+const secsNum = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
+const secsWord = (ms) => t('ironhud.secs', { n: secsNum(ms) });
 
 /**
  * What a slot is doing: { k, need?, req?, skill? (the skill level `req` is), arm? (locked by the weapon), left?, share?, conflict? }. k: 'lock' | 'off' | 'cast' | 'cool' | 'miss' | 'mana' | 'wait' | 'ready'.
@@ -62,6 +66,8 @@ export function slotState(sl, why, cool, conflict) {
 /* ── the slot's markup and its patch ── */
 
 /* a lock's face: the skill over the padlock and its Level, or the padlock over the weapon it needs */
+/* ("Crossbow" is wider than the small bar's slot: there it stands as the padlock alone, the word in the tooltip; iron-hud.css .is-long) */
+export const LONG_ARM = 7;
 const lockHtml = (word, level) => '<span class="hi-lock' + (level === null ? ' is-arm' : '') + '" aria-hidden="true"><span>' + word + '</span><i></i><b>' + (level === null ? '' : level) + '</b></span>';
 const cellHtml = (c, tab) => (c.empty
   ? '<li class="hb-slot is-empty' + (c.plus ? ' is-plus' : c.later ? ' st-lock' : ' is-spare') + '"' + (c.slot === null ? '' : ' data-slot="' + c.slot + '"') + (c.later ? ' data-later="' + c.later.id + '"' : '')
@@ -132,7 +138,9 @@ export function patchCell(li, ctx, v) {
   if (st.k === 'lock') {
     const face = li.querySelector('.hi-lock');
     cls(face, 'is-arm', !st.req);
-    text(face.firstChild, st.req ? t('ironhud.sk_' + abilitySkill(cast.row)) : st.arm && cast ? t('ironhud.arm_' + cast.row.disciplines[0]) : '');
+    const word = st.req ? t('ironhud.sk_' + abilitySkill(cast.row)) : st.arm && cast ? t('ironhud.arm_' + cast.row.disciplines[0]) : '';
+    text(face.firstChild, word);
+    cls(face, 'is-long', word.length > LONG_ARM);
     text(face.lastChild, st.req ? String(st.req) : '');
   }
   text(li.querySelector('.hi-qty'), st.k === 'lock' || !rune || rune.source === 'store' ? '' : whole(st.k === 'miss' ? 0 : rune.have));
@@ -152,7 +160,29 @@ const TONE = Object.freeze({ ready: 'gain', cast: 'gold', cool: 'gold', wait: 'w
 
 const spanWords = ([lo, hi]) => (lo === hi ? whole(lo) : whole(lo) + '–' + whole(hi));
 
-/* What one cast lands: the hunt's own numbers while one runs, else the share of the hero's Max Hit or Max Health. */
+/** One cast against the hero's own basic attack or Max Health, on average: '120% of Basic Attack × 2', or '' for one that lands no number. `k`: castOf's. */
+export function landsWords(k) {
+  const r = k.row, over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
+  if (landsBlow(r)) {
+    const span = t('ironhud.of_basic', { pct: hitPct(r.hitPm, k.pm) });
+    return r.hits > 1 ? t('ironhud.times', { span, n: r.hits }) : span;
+  }
+  if (shells(r) || Number.isInteger(r.healPm)) return t('ironhud.of_basic', { pct: basicPct(shells(r) ? r.shieldPm : r.healPm, k.pm) });
+  if (!Number.isInteger(r.healHpPm)) return '';
+  return over ? t('ironhud.of_health_over', { pct: sharePct(r.healHpPm, k.pm), secs: secsNum(over) }) : t('ironhud.of_health', { pct: sharePct(r.healHpPm, k.pm) });
+}
+/** What a weapon's own ability does besides that number, as rows (abilities.js few, vsStatus, opens, leechPm, selfStatus, cleanse, patch). */
+export function effectRows(k) {
+  const r = k.row, more = (pm) => t('ironhud.more_damage', { pct: pm / 10 }), self = r.selfStatus && STATUSES[r.selfStatus], fire = r.patch && STATUSES[r.patch];
+  return (r.few ? IK.row(t('ironhud.few', { n: r.few.n }), more(r.few.pm - 1000)) : '')
+    + (r.vsStatus ? IK.row(t('ironhud.versus', { status: STATUSES[r.vsStatus.status].name }), more(r.vsStatus.pm - 1000)) : '')
+    + (r.opens > 0 ? IK.row(t('ironhud.same_target'), more(r.opens)) : '')
+    + (r.leechPm > 0 ? IK.row(t('ironhud.healing'), t('ironhud.of_dealt', { pct: r.leechPm / 10 })) : '')
+    + (self ? IK.row(t('ironhud.taken'), t('ironhud.taken_less', { pct: -heldMorePct(self.takenPm), secs: secsNum(self.durationMs) })) : '')
+    + (r.fx && r.fx.cleanse > 0 ? IK.row(t('ironhud.removes'), t('ironhud.harmful')) : '')
+    + (fire ? IK.row(fire.name, secsWord(fire.durationMs)) + IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(fire, k.version) }), { sub: true }) : '');
+}
+/* What one cast lands: the hunt's own numbers while one runs, else its share. */
 function landsRow(k, live) {
   const r = k.row, lands = live && live.lands;
   const label = landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : Number.isInteger(r.healPm) || Number.isInteger(r.healHpPm) ? 'ironhud.healing' : null;
@@ -161,10 +191,7 @@ function landsRow(k, live) {
     const said = (x) => { const span = spanWords(x); return r.hits > 1 && landsBlow(r) ? t('ironhud.times', { span, n: r.hits }) : span; };
     return IK.row(t(label), said(lands.span)) + (lands.foe ? IK.row(t('ironhud.on_target'), said(lands.foe)) : '');
   }
-  const pct = (n) => sharePct(n, k.pm), floor = floorWords(r, k.pm, 'out');
-  const share = landsBlow(r) ? t('ironhud.of_hit', { pct: Math.round((pct(r.hitPm) * ABILITY_RULES.hitLowPm) / 1000) + '–' + pct(r.hitPm) })
-    : Number.isInteger(r.healHpPm) && !Number.isInteger(r.healPm) ? t('ironhud.of_health', { pct: pct(r.healHpPm) }) : t('ironhud.of_hit', { pct: pct(shells(r) ? r.shieldPm : r.healPm) });
-  return IK.row(t(label), floor ? share + ', ' + floor : share);
+  return IK.row(t(label), landsWords(k));
 }
 
 /* the rune a cast spends: carried, or bought at each use */
@@ -182,7 +209,7 @@ export const loadoutName = (name) => { const m = /^Preset (\d+)$/.exec(name); re
     ../windows/hunt-prep/loadout-bar.js); `store`: the shop's rows for the rune it spends, or null to leave the rune out. */
 export function slotNumbers(k, live, store) {
   const mana = live ? live.mana : k.mana, cdMs = live ? live.cdMs : k.row.cdMs;
-  return landsRow(k, live) + IK.row(t('ironhud.mana_cost'), mana > 0 ? whole(mana) : t('ironhud.none')) + IK.row(t('ironhud.cooldown'), secsWord(cdMs))
+  return landsRow(k, live) + effectRows(k) + statusRows(k.row, k.version) + IK.row(t('ironhud.cooldown'), secsWord(cdMs)) + IK.row(t('ironhud.mana_cost'), mana > 0 ? whole(mana) : t('ironhud.none'))
     + (store ? runeRows(k, store) : '') + (k.row.ammo > 0 ? IK.row(t('ironhud.ammo_used'), whole(k.row.ammo)) : '');
 }
 
@@ -216,11 +243,9 @@ function stateRows(v) {
 export function slotTipHtml(v) {
   const { sl, st, why, cast: k, live } = v;
   if (!k) return IK.tip({ name: actionName(sl.action) }, statusRow(statusWords(st), TONE[st.k]) + (why ? line(why.text) : ''));
-  const f = factsOf(sl.action, v.facts), extra = f.effect.filter((x) => !f.numbers.includes(x));
   const mana = live ? live.mana : k.mana;
-  const p = (words) => (words ? '<p>' + esc(words) + '</p>' : '');
-  const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + p(f.type) + extra.map(p).join('')
-    + slotNumbers(k, live, st.k === 'miss' || st.k === 'lock' ? null : v.store);
+  const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + saysHtml(sl.action.id)
+    + slotNumbers(k, live, st.k === 'miss' || st.k === 'lock' ? null : v.store) + hintHtml(sl.action.id);
   const foot = v.rank === null || st.k === 'lock' ? '' : IK.row(t('ironhud.priority'), String(v.rank)) + (partyOnly(k.row, v.role) ? IK.row(t('ironhud.party_only'), t('ironhud.yes')) : '') + whenRows(sl);
-  return IK.tip({ icon: ABILITY_ART.includes(sl.action.id) ? ABILITY_DIR + sl.action.id + '.png' : null, name: actionName(sl.action), sub: t('ironhud.ability', { skill: skillName(k.skill) }) }, body, foot);
+  return IK.tip({ icon: ABILITY_ART.includes(sl.action.id) ? ABILITY_DIR + sl.action.id + '.png' : null, name: actionName(sl.action), sub: abilitySub(sl.action.id) }, body, foot);
 }

@@ -31,7 +31,7 @@ export { ironFacts, riskHtml } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
 export { patchDepth, actDepth } from './hunts-depth.js';
 
-/** The window, built once per opening. `v`: { event, foot, doors }, hunts.js's own: the world boss's place leads the grounds, where the approved list has room. */
+/** The window, built once per opening. `v`: { event, foot }, hunts.js's own: the world boss's place leads the grounds, where the approved list has room. */
 export function ironWindowHtml(v) {
   return '<div class="hw-hunts-cols"><section class="hi-grounds">'
     + '<p class="hi-note hw-hunts-now"></p>' + v.event

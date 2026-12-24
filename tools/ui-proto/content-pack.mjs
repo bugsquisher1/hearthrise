@@ -7,7 +7,6 @@ const { ITEMS } = await import(R+'items.js');
 const { HUNTS } = await import(R+'hunts.js');
 const { MONSTERS, monsterLevelOf } = await import(R+'monsters.js');
 const { BASIC_SUPPLIES } = await import(R+'supply-basics.js');
-const T = await import(R+'talents.js');
 const TR = await import(R+'trades.js');
 const { HUNT_ROLES } = await import(R+'hunt-roles.js');
 const { STARTER_SETS, START_BODY } = await import(R+'start-kit.js');
@@ -60,19 +59,6 @@ for (const g of grounds){ if (g.open && g.levelBand && g.levelBand[0]>0) { const
 const bestIds=['gray_whelp','gray_wolf','briarcoat_wolf','dire_gray','grayjaw','drain_rat','culvert_bat','sump_slime','kobold_tosher','cistern_spider','rat_king','barrow_pikeman','cairn_wight','muster_knight'];
 const bestiary=bestIds.filter(id=>MONSTERS[id]).map(id=>{ const m=MONSTERS[id]; return { id, name:m.name, level:monsterLevelOf(m), family:m.family, class:m.cls, role:m.role||null, weakTo:m.weaponWeak||null, resists:m.weaponResist||null, baseXp:m.xp, coins:m.gp, liveIn:HUNTS.filter(h=>(h.spawns||[]).some(s=>s.monster===id)).map(h=>h.name), drops:(m.drops||[]).map(d=>({ id:d.id, name:(ITEMS[d.id]||{}).n||d.id, chancePerKill:d.ch, aboutEveryHours:d.everyHours??null, band:d.band, icon:iconOfItem(d.id) })), head:head(id==='grayjaw'?'grayjaw':id==='muster_knight'?'barrow_knight':id), lore:null, source:'src/data/monsters.js' }; });
 
-const nodeOut=(n)=>({ id:n.id, kind:n.kind, name:n.n, tip:n.tip||null, move:n.move||null, options:n.options?n.options.map(o=>({ id:o.id, name:o.n, tip:o.tip, suggested:!!o.suggested })):undefined, needs:n.needs||undefined });
-const countries={};
-for (const c of ['hearth','dual_axe','shield','restoration','ranged']) {
-  const ns=T.TALENT_NODES.filter(n=>n.country===c);
-  countries[c]={ roads:T.COUNTRY_ROADS[c], nodeCounts:ns.reduce((a,n)=>(a[n.kind]=(a[n.kind]||0)+1,a),{}), milestoneNodes:ns.filter(n=>n.kind!=='rank'&&n.kind!=='open').map(nodeOut) };
-}
-const talents={ source:'src/data/talents.js', rules:{ pointFrom:T.TALENT_RULES.pointFrom, onePointPerLevelFrom:2, vowSlotsAtLevels:T.TALENT_RULES.vowSlots, optionsPerCrossroads:T.TALENT_RULES.options, fullBuildLevel:200 },
-  roadShape:'Each move road: 3 rank stones, Crossroads I (pick 1 of 3), waystone off the road, 2 rank stones, Crossroads II (pick 1 of 3), waystone, then the open road (+1 rank a point). The country\'s next road leaves the previous road\'s Crossroads I.',
-  totals:T.TALENT_NODES.reduce((a,n)=>(a[n.kind]=(a[n.kind]||0)+1,a),{}), totalNodes:T.TALENT_NODES.length,
-  noMilestoneAbilities:'NODE_KINDS lists "final" and "milepost" but no node uses them. There are no milestone abilities in the data today. A milestone node in a prototype is an invented mechanic.',
-  countries,
-  playerControls:'Character window Talents tab: "Auto-pick recommended route" or "Plan a route", Save route. Talents window (map): Take, Plan route, Spend on plan, Clear plan, Auto-pick toggle, Find talent, zoom Country/Road/Node, Recenter. Share plan window: code copy/paste. Reset: src/data/talent-reset.js.' };
-
 const faces=TR.jobFaces();
 const trades={ source:'src/data/trades.js TRADES, jobFaces()', trades:Object.entries(TR.TRADES).map(([k,v])=>({ id:k, name:v.label||v.n||v.name||k })), sharedLevels:'All heroes of an account share trade Levels (src/data/text/work.js company_trades).',
   jobsBand0and1:(Array.isArray(faces)?faces:[]).filter(f=>f.band<=1).map(f=>({ id:f.id, trade:f.trade, band:f.band, makes:item(f.output).name||f.output, makesId:f.output, uses:f.inputs.map(i=>(ITEMS[i]||{}).n||i), icon:iconOfItem(f.output) })),
@@ -89,7 +75,7 @@ const pack={
   dayAndDepth:{ huntingDay:'10 h stamina a day, 12 h with Premium (CLAUDE.md section 1). Hunting blocks: 2 h each, at most 2 a day, each x1.5 the last (src/data/time-blocks.js).', workDay:'480 min of job time a UTC day, +120 with Premium (src/data/work-day.js). Work blocks: 2 h, at most 4 a day, each x1.5 (time-blocks.js).', depthsPerGround:20, depthRule:'Depth climbs and falls by itself on the Risk thresholds (src/data/danger.js DEPTHS, RISKS). Measured: arriving four about Depth 4, reference 9, strong 18 on Steady, 20 on Bold.', referenceHealth:{ L6:200, L60:740, source:'src/data/core-model.js refHealthOf (a reference hero, gear moves it)' }, gearRequirement:'Gear requires a character Level (src/data/gear-tiers.js LEVEL_REQ = level), never a skill Level. Abilities unlock at a skill Level (abilities.js unlock).' },
   prototypeCorrections:[
     { where:'H-party, DECISIONS', drawn:'Aldric, tank with two axes', real:'Two axes are Melee (bleed). Tank needs a sword and a shield. Brannoc is the tank.' },
-    { where:'H-hunt bar', drawn:'Power Strike, Challenge, Stagger, Parry, Turning Blow, Gash on one hero', real:'One weapon\'s moves only. Axes: Mend, Rend, Turning Blow, Gash (Melee 12).' },
+    { where:'H-hunt bar', drawn:'Power Strike, Challenge, Stagger, Parry, Sweeping Blow, Gash on one hero', real:'One weapon\'s moves only. Axes: Mend, Rend, Sweeping Blow, Gash (Melee 12).' },
     { where:'H-map, H-hunt', drawn:'Wolf Pup Level 5', real:'Gray Wolf Pup, Level 5 (monsters.js gray_whelp).' },
     { where:'H-inventory', drawn:'Oak Staff as an Equip for Level 6 Maela', real:'Oak Staff requires Level 10.' },
     { where:'H-hunt', drawn:'Put the Graypelt Cloak on Tamsin (Level 6, mid-hunt)', real:'Graypelt Cloak requires Level 8, and the engine refuses every equip mid-hunt.' },
@@ -106,7 +92,7 @@ const pack={
     { where:'H-hunt Charm socket', drawn:'Alpha Fang in the Charm socket', real:'Alpha Fang is a material (items.js, v 450). The Charm socket is an empty placeholder in the live hub.' },
     { where:'H-hunt chat', drawn:'Tabs All, Party, Trade, Clan', real:'Global, Party, Clan, System, Combat, plus whisper tabs.' },
     { where:'all H', drawn:'Hero named Tamsin', real:'Tamsin Reeve is the tally-keeper NPC.' } ],
-  supplies, grounds, bestiary, talents, trades,
+  supplies, grounds, bestiary, trades,
   market:{ source:'src/shell/market-model.js, src/shell/windows/market/*.js, supabase/migrations/*market*.sql',
     window:'The Weighhouse: Browse (one row per item, asks by price, 30-day line, last ten sales, Buy plans cheapest first; Rares kind lists single pieces), Sell (bag or Storage, fee and cut shown before the press, Suggested and Your last price chips), Trade (offers reserved for one named player: Take, Decline, Cancel, Make an offer), My listings (Cancel), History (30 days, List again, Buy again). Anonymous: no seller or buyer names.',
     listing:{ id:'uuid', item_id:'catalogue id', qty:'left', qty_listed:'listed', ask_each:'gold', fee:'listing fee paid', source:'bag | storage', listed_by:'hero slot', expires_at:'time', received:'gold received so far', for:'player name when reserved (Trade offer), else null' },

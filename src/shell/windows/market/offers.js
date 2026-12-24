@@ -3,12 +3,14 @@
 //
 // An offer is a listing from Storage that only the named player sees and can take (1092-market-reserved.sql; 13-market.md 2.10
 // "list for a friend": one book, no second trade window). The tab holds three things, each the server's word:
-//   Offers for you   each with Take (the market's own buy, into Storage, at the offer's price) and Decline (back to its maker)
+//   Offers for you   each with Take (the market's own buy, into Storage, at the offer's price; it names the total and asks first, as Buy does)
+//                    and Decline (back to its maker)
 //   Your offers      each with Cancel (the market's own cancel, back to Storage)
 //   Make an offer    a Storage stack, how many, the price each and a player's name, with the fee and the cut before the press
 // Names are the server's (hr_offer_view). The typed name only asks the server who it is. Every press is off until the server has
 // answered, and a lost answer keeps its key so the next press is the same request (market-gesture.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
@@ -18,10 +20,12 @@ import { bankOf, goldOf } from '../../../session/item-sections.js';
 import { sendOffer, declineOffer, OFFER_NAME_MAX } from '../../../session/offer-intents.js';
 import { marketBuy, marketCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
-import { feeOf, leftWords } from '../../market-model.js';
+import { feeOf, leftWords, goldWords } from '../../market-model.js';
 import { refusalText } from '../../intent-words.js';
+import { asksFirst, askStands, dropAsk } from '../../armed-ask.js';
 import { readNamed, rereadAll, cancelKey, cancelAsks, cancelWord, holdGesture, dropGesture, offersView } from './state.js';
 import { t } from '../../../render/player-text.js';
+import { uiIron } from '../../../render/ui-skin.js';
 import { mw } from './iron-words.js';
 
 const field = (id, label, input) => '<div class="hw-mk-field"><label for="' + id + '">' + esc(label) + '</label>' + input + '</div>';
@@ -52,6 +56,18 @@ function said(r, cs) {
   return refusalText(r, cs);
 }
 
+/* TAKE ASKS FIRST (played 2026-12-23: one press paid the whole offer, and the row said only the price each; Buy asks). The question names this
+   offer at this count and price, so one that moved is asked anew; a lost answer's retry was confirmed already. Under ?ui=iron the sheet beside it
+   says what is left, live, while the hunt pays in: the question does not say it a second time, as it stood when asked. */
+const takeKey = (o) => 'take:' + o.id + ':' + o.qty + ':' + o.each;
+/** Is this offer's Take asked, its words still on the line? */
+export const takeAsked = (sc, o) => askStands(sc, takeKey(o));
+function takeAsks(sc, cs, o, sheet) {
+  if (sc.offers.keys.has('take:' + o.id)) return false;
+  const purse = sheet ? null : goldOf(cs), total = o.qty * o.each, words = { count: whole(o.qty), name: itemNameFor(o.item, o.qty), price: goldWords(total) };
+  return asksFirst(sc, { key: takeKey(o), words: purse === null ? t('shop.market_buy_ask', words) : t('shop.market_buy_ask_left', { ...words, left: goldWords(Math.max(0, purse - total)) }) });
+}
+
 /* Why Offer is off, from the form and the server's summary of the stack (its floor, ceiling and listable rule); '' when it may go. */
 function formWhy(f, have, s) {
   if (!f.item || !have) return t('shop.offer_pick');
@@ -76,7 +92,8 @@ function patchRows(v, list, sel, mine) {
       + esc(itemName(o.item)) + '</b><small></small></span>'
       + (mine ? '<button type="button" class="hh-tool" data-hs-act="of-cancel" data-listing="' + esc(o.id) + '">' + esc(t('controls.cancel')) + '</button>'
         : '<button type="button" class="hh-tool is-primary" data-hs-act="of-take" data-listing="' + esc(o.id) + '">' + esc(t('controls.take')) + '</button>'
-          + '<button type="button" class="hh-tool" data-hs-act="of-decline" data-listing="' + esc(o.id) + '">' + esc(t('controls.decline')) + '</button>')
+          + '<button type="button" class="hh-tool" data-hs-act="of-decline" data-listing="' + esc(o.id) + '">' + esc(t('controls.decline')) + '</button>'
+          + '<button type="button" class="hh-tool" data-hs-act="of-keep" hidden>' + esc(t('controls.cancel')) + '</button>')
       + '</li>'),
     patch: (li, o) => {
       const words = { name: o.who, qty: whole(o.qty), each: whole(o.each), left: leftWords(o.expiresAt, now) };
@@ -93,7 +110,11 @@ function patchRows(v, list, sel, mine) {
       text(li.querySelector('small'), withNeed(cs, o.item, short ? t('shop.offer_in_row_short', { ...words, need: whole(o.qty * o.each) }) : t('shop.offer_in_row', words)));
       prop(take, 'disabled', v.off || !!short);
       attr(take, 'data-off-why', v.offWhy || short || null);
-      prop(li.querySelector('[data-hs-act="of-decline"]'), 'disabled', sc.pending);
+      const asked = takeAsked(sc, o), decline = li.querySelector('[data-hs-act="of-decline"]');
+      text(take, asked ? t('shop.market_buy_confirm', { count: whole(o.qty), price: goldWords(o.qty * o.each) }) : t('market.buy_for', { qty: whole(o.qty), total: goldWords(o.qty * o.each) }));
+      prop(decline, 'disabled', sc.pending);
+      prop(decline, 'hidden', asked);
+      prop(li.querySelector('[data-hs-act="of-keep"]'), 'hidden', !asked);
     },
   });
 }
@@ -225,7 +246,13 @@ export function actOffers(o, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (action === 'of-send') { if (!sc.pending && !el.disabled && f.item) runSend(o); return true; }
   const id = el.getAttribute('data-listing');
-  if (action === 'of-take') { if (!sc.pending && !el.disabled && id) runRow(o, 'take', id); return true; }
+  if (action === 'of-take') {
+    if (sc.pending || el.disabled || !id) return true;
+    const view = offersView(o.ctx.account), row = view ? view.forYou.find((x) => x.id === id) : null;
+    if (row && takeAsks(sc, o.cs, row, uiIron(o.ctx.doc))) repaint(); else runRow(o, 'take', id);
+    return true;
+  }
+  if (action === 'of-keep') { dropAsk(sc); repaint(); return true; }
   if (action === 'of-decline') { if (!sc.pending && !el.disabled && id) runRow(o, 'decline', id); return true; }
   if (action === 'of-cancel') {
     if (sc.pending || el.disabled || !id) return true;

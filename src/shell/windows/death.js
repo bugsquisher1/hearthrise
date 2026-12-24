@@ -20,7 +20,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
-import { asksFirst, askStands, dropAsk, holdAsks } from '../armed-ask.js';
+import { asksFirst, askUpOf, dropAsk, holdAsks } from '../armed-ask.js';
 import { runIntent } from '../intent-words.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { deathCardHtml, patchDeathCard, actDeathCard, deathCardTitle } from './death-iron.js';
@@ -83,7 +83,7 @@ renderDeath.patch = function patchDeath(body, ctx) {
   text(bless, w.bless);
   prop(bless, 'hidden', blessingsMissing(ctx.character) !== true);
   const way = root.querySelector('[data-hs-act="death-way"]'), sc = saidOf(ctx.character), back = wayOf(ctx);
-  const on = back ? t(askStands(sc, 'back') ? 'controls.enter_anyway' : 'death.rejoin') : deathWayWords(ctx.character, d);
+  const on = back ? t(askUpOf(sc, 'back:') ? 'controls.enter_anyway' : 'death.rejoin') : deathWayWords(ctx.character, d);
   text(way, on);
   prop(way, 'hidden', !on);
   prop(way, 'disabled', sc.pending);
@@ -96,7 +96,7 @@ async function rejoin(ctx, body) {
   const cs = ctx.character, sc = saidOf(cs), repaint = () => renderDeath.patch(body, ctx);
   if (sc.pending) return;
   const ask = rejoinAsk(ctx.account, cs, wayOf(ctx));
-  if (asksFirst(sc, ask && { key: 'back', words: ask.words })) { repaint(); return; }
+  if (asksFirst(sc, ask && { key: 'back:' + ask.key, words: ask.words })) { repaint(); return; }
   const r = await runIntent(sc, repaint, () => rejoinAndSay(ctx, cs), t('death.going_back', { name: nameOf(cs) || t('away.your_hero') }), () => '', cs);
   if (r.ok) ctx.wm.close('death');
 }

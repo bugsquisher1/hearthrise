@@ -14,7 +14,7 @@ import '../data/text/late/early.js';
 import '../data/text/late/roads.js';
 import '../data/text/late/ironhud.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { TALENT_RULES } from '../data/talents.js';
+import { ROAD_RULES } from '../data/roads.js';
 import { TALENT_RESET } from '../data/talent-reset.js';
 import { t } from '../render/player-text.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
@@ -49,9 +49,9 @@ const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof
 
 /* The talents, explained once and in two parts: what a point is, then the switch that spends them. */
 function talentsCard(card, cs) {
-  if (!READ.has(cs)) return { ...card, said: true, part: 'tree', win: 'talents', whole: true, title: t('early.gs_title'), text: t('early.gs_tree', { level: TALENT_RULES.pointFrom }), got: t('early.gs_on'), rings: [] };
+  if (!READ.has(cs)) return { ...card, said: true, part: 'tree', win: 'talents', whole: true, title: t('early.gs_title'), text: t('early.gs_tree', { level: ROAD_RULES.opensAt, to: ROAD_RULES.steadyTo }), got: t('early.gs_on'), rings: [] };
   return { ...card, said: true, part: 'auto', win: 'talents', whole: true, title: t('roads.auto'), text: t('early.gs_auto', { level: TALENT_RESET.freeUntilLevel }),
-    rings: [inWin('talents', '[data-hs-act="itl-auto-on"]'), inWin('talents', '[data-hs-act="itl-auto"][aria-checked="false"]:not([disabled])')] };
+    rings: [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])')] };
 }
 
 export function stepCard(ctx, card) {

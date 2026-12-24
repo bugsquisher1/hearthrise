@@ -20,18 +20,18 @@
 // his own `fight.staminaMs` and `fight.fee` as it starts, win or lose; the time in the room drains nothing more. The series ends
 // at its count, on a death, at a fight's limit, when a hero's stamina or gold can't pay the next fight, or on a leave. NO DAILY
 // CAP: stamina is the limit (Tyler 2026-11-14).
-// WHO DECIDES WHAT: the engine plays ONE fight (src/core/combat-sim.js: his kill ends it `boss_felled`, a death or the limit ends it);
+// WHO DECIDES WHAT: the engine plays ONE fight (src/core/combat-sim.js: his kill, a death or the limit ends it);
 // the SERVER owns the series. When every hero in the room won and fights are left, the settle charges each hero the next fight
 // (the fee as the server quoted it at the press, kept for the whole series) and starts it on the same instant, or ends the series:
 // `stamina` or `gold_out` for a hero who can't pay it, `party_member_left` for everyone else (the card names that hero and why). The
 // engine never counts a fight.
-// THE PRICE (designer 2026-11-14, the real settle, 3 seeds x 2 h a cell): on the Sewer a four meets the Rat King every 2.6
-// stamina minutes a hero, a pair every 4.6; on the Warrens a four meets Chief Coppercap every 3.1, a pair every 5.1. A call
-// fight costs 2 and 2.5: cheaper a boss kill, while the ground keeps its coin, its Level XP and its other drops, so the ground
-// stays the better all-round hour. NO GOLD (Tyler 2026-11-20, call 22-8): `fee` is 0, a call is never a roll bought with gold.
-// THE DROP DOOR IS OPEN (BOSS_CALL_RULES.dropsLive): it opened with the server half that allows a win's window its items
-// (hr_boss_call_pays), holds every win to a paid fight (hunt_sessions' CHECK: wins never pass the fights paid) and proves the win
-// from the window's own kill. tests/boss-call.mjs still plays the door shut.
+// THE PRICE (designer 2026-11-14, the real settle): a four met the Rat King every 2.6 stamina minutes a hero (every 11 on
+// 2026-12-23) and Chief Coppercap every 3.1. A call fight costs 2 and 2.5: cheaper a boss kill, while the ground keeps its coin,
+// its Level XP and its other drops, so it stays the better all-round hour. NO GOLD (Tyler 2026-11-20): `fee` is 0, so a call is
+// never a roll bought with gold.
+// THE DROP DOOR IS OPEN (BOSS_CALL_RULES.dropsLive): the server allows a win's window its items (hr_boss_call_pays), holds wins to
+// the fights paid (hunt_sessions' CHECK) and proves a win from the window's own kill. tests/boss-call.mjs still plays the door shut.
+// HER TASKS (Tyler 2026-12-23): a win is one kill on Tamsin's task for boss `of`, for every hero there (1943-tally-called-wins.sql).
 //
 // Postgres reads this table as hr_boss_calls (tools/gen-hunt-sessions.mjs). Fees are the designer's; a row moves them.
 //
@@ -131,6 +131,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     costFree: 'Cost: no gold',
     drops: 'Drops on a win',
     none: 'No XP or coin',
+    task: 'Hunting Task: {task}',
     limit: 'Time limit: {minutes}m a fight',
     total: 'Total: {stamina}m of stamina, {gold} gp',
     totalFree: 'Total: {stamina}m of stamina',
@@ -208,7 +209,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     lacks: Object.freeze({ healer: 'Tip: Bring a healer', tank: 'Tip: Bring a tank', both: 'Tip: Bring a tank and a healer' }),
     /* What answers each later part of the fight, as a tip. */
     answer: Object.freeze({
-      adds: 'Tip: Turning Blow, Fireball or Target on Lowest HP clears adds',
+      adds: 'Tip: Use area abilities or set Target to Lowest HP to clear adds',
       /* The add wave of a boss whose adds shield him (isGuarded): the one answer the table says decides it (warnGuard above, re-measured 2026-11-14). */
       guarded: 'Tip: Kill the adds first and heal the heroes under attack',
       enrage: 'Tip: Eat earlier and heal sooner below 25% HP',

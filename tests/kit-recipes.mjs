@@ -113,14 +113,14 @@ const ARMS = {
        BAND 0 WHOLE (09 4.11 row 1b, 4.13): exactly the first day's kinds, one row each: the sample's five, then the gather rows (logs,
        shrimp, rune essence, the crop), the refine rows (bars, planks, blank runes), the honing stone, the drink and every rune family.
        BAND 1, IRON (09 4.13): the same kinds at iron and oak, the first bolt and the Temper kit, and no stone of its own (the rune's stone
-       has no metal). BANDS 2 TO 4, STEEL, MITHRIL AND RUNE (09 4.14, 4.15): band 1's kinds but the bolt (past iron a crossbow shoots its
-       band's arrows). BAND 5, EMBERFORGED (09 4.15, 4.16): band 4's but the runes (the ladder ends at Graven). BAND 6, DAWNSTEEL (09
+       has no metal). BANDS 2 TO 4, STEEL, MITHRIL AND RUNE (09 4.14, 4.15): band 1's kinds (a crossbow fires bolts only, Tyler 2026-12-23,
+       so every band makes its own). BAND 5, EMBERFORGED (09 4.15, 4.16): band 4's but the runes (the ladder ends at Graven). BAND 6, DAWNSTEEL (09
        4.16): band 5's kinds but the crop and drink (no mana drink past Emberfruit Cordial yet), every ladder's last rung but the runes'.
        BANDS 7 AND 8, COBALT AND WOLFRAM (09 4.16): the rock, the bar, the
        Temper kit and the fish and meal; their charge goods, wood, crop and drink wait for the ladders' next rung. Nothing past band 8: band
        9 has no gear tier and no ground */
-    const later3 = ['ore', 'arrowhead', 'arrow', 'meal', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit', ...runes];
-    const noRune = ['ore', 'arrowhead', 'arrow', 'meal', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit'];
+    const later3 = ['ore', 'arrowhead', 'arrow', 'bolt', 'meal', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit', ...runes];
+    const noRune = ['ore', 'arrowhead', 'arrow', 'bolt', 'meal', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit'];
     const metal = ['ore', 'bar', 'temper_kit', 'fish', 'meal'];
     const want = {
       /* no arrowhead or arrow at band 0: its arrow is the free Bronze rung (12-targets 23.6), held below */
@@ -408,7 +408,7 @@ const MUTANTS = [
   ['Fletch Bronze Arrows back (QA pass 15: 1,500 free arrows a job)', 'KR-ROWS', 'src/data/trades.js',
     "    kitRow('meal', 0, 'Cook Shrimp'),\n", "    kitRow('arrow', 0, 'Fletch Bronze Arrows'),\n    kitRow('meal', 0, 'Cook Shrimp'),\n"],
   ['the made Iron Arrows never spent (a job making the free rung)', 'KR-ROWS', 'src/data/items.js',
-    "rangeAtkB:3,rangeStrB:3,ammoPerShot:1,reqSkill:'ranged'", "rangeAtkB:3,rangeStrB:3,ammoPerShot:0,reqSkill:'ranged'"],
+    "rangeAtkB:3,rangeStrB:3,ammoPerShot:1,firedBy:'bow',reqSkill:'ranged'", "rangeAtkB:3,rangeStrB:3,ammoPerShot:0,firedBy:'bow',reqSkill:'ranged'"],
   ['band 1 cuts its own Blank Runes (one good, two recipes)', 'KR-ROWS', 'src/data/trades.js',
     "    kitRow('shaft', 1, 'Saw Oak Planks'),\n", "    kitRow('shaft', 1, 'Saw Oak Planks'),\n    kitRow('cut_stone', 1, 'Cut Blank Runes'),\n"],
   ['band 1 without its crop (Carrot Juice has no carrot from a job)', 'KR-CLOSED', 'src/data/trades.js', "    kitRow('grain', 1, 'Pull Carrots'),\n", ''],

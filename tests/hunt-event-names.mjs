@@ -6,22 +6,21 @@
 //   node tests/hunt-event-names.mjs --mutate   every planted defect must turn its arm red
 //
 // mutant-anchors: src/hunt-view/combat-log.js src/hunt-view/scene.js src/hunt-view/death-explain.js src/render/source-names.js src/shell/widgets/bits.js src/shell/hunt-report.js
-// ci-step: client-guards | Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
+// ci-step: client-guards | Every hunt event reaches the screen named (a played hunt's log lines, floats and report names, every status, Signature and piece)
 // ci-run: node tests/hunt-event-names.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-event-names.mjs --mutate
 //
-// WHY. The engine pieces the Roads, Signatures and Traits share (lane/talent-effects) put new ids on old events: a Mending tick names its
-// status, a Draining Sickness heal its reaction, a Bodyguard's share and an overkill their engine piece, Frozen Ground lays Chill every
-// second. With the talents switch on the log read "is affected by frozen_ground", a heal over time floated a damage number on the hero
-// it healed, and Cold Iron's Chill wrote a line on every melee blow. THE PLAY: Muster Barrows at Level 60, a Steady four whose tank and
-// healer carry the Roads (the switch forced on in-test: the build hunt-settle.js memberInput hands heroSetup when `talents.live`), played
-// on the real settle (tests/hunt-core/fixtures/play-ground.mjs). THE UNIVERSE: every id the engine can put on an event (every status row,
-// every reaction a Roads node grants, every engine piece a blow names itself in src/core/hunt), each also sent through the view.
-//   EN-PLAY    the play reached the pieces it is here for (Mending laid and ticking, Frozen Ground, Chill, Sapped)
-//   EN-NAME    every id is named by a row, a text row or the Roads node that grants it (src/render/source-names.js nameOf), and the
+// WHY. The engine pieces the abilities, Signatures and Traits share (src/core/hunt/reactions.js) put new ids on old events: a Mending tick
+// names its status, a Signature's heal the Signature, an overkill its engine piece, a burning ground lays its status every second. The log
+// once read "is affected by frozen_ground", a heal over time floated a damage number on the hero it healed, and a Chill wrote a line on
+// every blow. THE PLAY: Muster Barrows at Level 60, a Steady four with the statuses of four weapon types on its bars and a Signature on its
+// healer, played on the real settle (tests/hunt-core/fixtures/play-ground.mjs). THE UNIVERSE: every id the engine can put on an event (every
+// status row, every Signature with a rule, every engine piece a blow names itself in src/core/hunt), each also sent through the view.
+//   EN-PLAY    the play reached the pieces it is here for (Mending laid and ticking, Firepot's ground, Chill, Stand Fast, a Signature's heal)
+//   EN-NAME    every id is named by a row, a text row or the Signature it is (src/render/source-names.js nameOf), and the
 //              analyzer's attacks read the same name (src/shell/widgets/bits.js abilityName)
 //   EN-LOG     every event's combat log line names its source in words (never its id), a status by what it does (a harmful one
-//              affects, a helpful one is gained, a ground patch is left), a Bodyguard's share as the guard's own line; plain text
+//              affects, a helpful one is gained, a ground patch is left); plain text
 //   EN-HEAL    every heal the engine lands names what made it (a move, status, reaction or leech, a monster's spell, a food's item); its
 //              log line names it too ("with Cooked Shrimp"), a party heal names each hero it lands on, its caster too, and a heal of
 //              nothing is no line (QA pass 9: "Tessaly heals for 6.", "Mirelle heals for 0 with Circle of Renewal")
@@ -58,7 +57,7 @@ function clientFiles(src) {
 async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { L: await u('src/hunt-view/combat-log.js'), S: await u('src/hunt-view/scene.js'), B: await u('src/shell/widgets/bits.js'),
-    W: await u('src/shell/hunt-report.js'), ST: await u('src/data/statuses.js'), TD: await u('src/data/talents.js'),
+    W: await u('src/shell/hunt-report.js'), ST: await u('src/data/statuses.js'), SG: (await u('src/data/signatures.js')).SIGNATURES,
     MR: await u('src/data/monster-roles.js'), DE: await u('src/hunt-view/death-explain.js'),
     LOG: (await u('src/data/text/log.js')).LOG_TEXT, AB: (await u('src/data/abilities.js')).ABILITIES,
     D: await u('src/data/hunts.js'), G: await u('src/data/hunt-grounds.js'), DT: await u('src/shell/windows/character/deaths.js'), DP: await u('src/shell/death-popup.js'),
@@ -71,28 +70,23 @@ async function load(root) {
 }
 
 /* ── THE PLAY (once, on this tree's engine: the mutants plant only the view) ── */
-const ORDER = ['r1', 'r2', 'r3', 'x1', 'w1', 'r4', 'r5', 'x2', 'w2'];
-/* a road walked to its picks: stones, crossroads I and II, the waystones */
-function road(move, x1, x2) {
-  const b = {};
-  for (const s of ORDER) b[move + '.' + s] = s === 'x1' ? x1 : s === 'x2' ? x2 : true;
-  return b;
-}
-const TANK = { ...road('challenge', 'long_hold', 'mended'), ...road('frost_slam', 'long_frost', 'cold_ground'), ...road('shelter', 'steady_shelter', 'ready_shelter'),
-  'vow.cold_iron': true, 'vow.bodyguard': true };
-const HEAL = { ...road('mend', 'steady_mend', 'light_mend'), ...road('greater_mend', 'split_mending', 'lingering_mending'), ...road('circle_of_renewal', 'lasting_circle', 'mana_circle'),
-  ...road('spring_tide', 'high_tide', 'clearing_tide'), ...road('green_sickness', 'draining_sickness', 'weakening_sickness'), 'vow.lifeline': true };
 const slot = (id) => ({ action: { type: 'ability', id }, conditions: [], join: 'and' });
-/* the tank's bar holds no Challenge, so the pack's blows reach the back row and the Bodyguard's share lands */
-const BARS = { tank: ['frost_slam', 'shelter'], healer: ['greater_mend', 'circle_of_renewal', 'spring_tide', 'green_sickness', 'mend'] };
+/* each weapon type's own status-laying abilities: Stand Fast, Frost Slam, Endure, Sunder Armor, Firepot and Pestilence */
+const BARS = { tank: ['stand_fast', 'frost_slam', 'shelter'], melee_dps: ['dig_in', 'crack_plate', 'turning_cut'], ranger: ['firepot', 'siege_bolt', 'skewer'],
+  healer: ['green_sickness', 'circle_of_renewal', 'clear_spring', 'greater_mend'] };
+/* the healer's worn Signature makes a heal that names the Signature, not a move; the tank's lays its boon again on every Frost Slam (EN-ONCE's refresh) */
+const WORN = { healer: 'sallows_wreath', tank: 'stokers_ring' };
 
 async function play() {
   const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   const P = await loadPlay(ROOT);
   const events = [], heroes = new Map();
   const ground = 'muster_barrows';
-  P.run(ground, 60, ['tank', 'ranger', 'mage', 'healer'], { spanMs: 900000, windowMs: 600000, secret: '-4611686018427387904',
-    options: () => ({ risk: 'steady', danger: 570 }), roads: (role, i) => (i === 0 ? TANK : i === 3 ? HEAL : null),
+  P.run(ground, 60, ['tank', 'melee_dps', 'ranger', 'healer'], { spanMs: 900000, windowMs: 600000, secret: '-4611686018427387904',
+    options: () => ({ risk: 'steady', danger: 570 }), signature: (role) => WORN[role] || null,
+    /* the Bow's seat holds a crossbow: Firepot lays the burning ground */
+    equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { weapon: 'maple_crossbow', ammo: 'bronze_bolts' } : {}) }),
+    bag: (role) => (role === 'ranger' ? { bronze_bolts: { loaded: 1 } } : {}),
     bar: (role) => [...(BARS[role] || []).map(slot), ...P.refBar(ground)],
     onWindow: (out) => {
       for (const p of out.members || []) if (p.hunt && Number.isInteger(p.hunt.unit_id)) heroes.set(p.hunt.unit_id, { role: String(p.key).split(':')[1], name: 'Hero ' + p.hunt.unit_id });
@@ -111,11 +105,10 @@ const fill = (row, vars) => row.replace(/\{([a-zA-Z]+)\}/g, (_, k) => String(var
 const idsOf = (ev) => [ev.status, ev.ability, ev.spell].filter((x) => typeof x === 'string' && x && x !== 'basic');
 const srcOf = (ev) => (ev.type === 'heal' ? ev.ability || ev.spell || null : ev.type === 'dmg' && ev.ability !== 'basic' ? ev.ability : null);
 
-/* every id the engine can put on an event: the status rows, every reaction a Roads node grants, every piece a blow names itself, and
+/* every id the engine can put on an event: the status rows, every Signature with a rule of its own, every piece a blow names itself, and
    the spell each monster role casts on a formula ground (monster-roles.js roleSpellId: `mf_brute`) */
 function universe(X) {
-  const reacts = new Set();
-  for (const n of X.TD.TALENT_NODES) for (const e of [...(n.effects || []), ...(n.options || []).flatMap((o) => o.effects || [])]) if (e.kind === 'react') reacts.add(e.id);
+  const reacts = Object.keys(X.SG).filter((id) => X.SG[id].reacts.length);
   const pieces = new Set();
   for (const src of X.core) for (const m of src.matchAll(/\{\s*id:\s*'([a-z_]+)',\s*dot:\s*true/g)) pieces.add(m[1]);
   const derived = [], sid = typeof X.MR.roleSpellId === 'function' ? X.MR.roleSpellId : null;
@@ -123,7 +116,7 @@ function universe(X) {
     if (R.windup) derived.push(sid(role));
     if (R.mend) derived.push(sid(role, true));
   }
-  return { statuses: Object.keys(X.ST.STATUSES), reacts: [...reacts], pieces: [...pieces], derived };
+  return { statuses: Object.keys(X.ST.STATUSES), reacts, pieces: [...pieces], derived };
 }
 
 /* events made for every id of the universe, beside the played ones: a status on and off a hero and a monster, a heal from every
@@ -188,19 +181,21 @@ const ARMS = {
   'EN-PLAY': (X, P) => {
     const out = [];
     const has = (f, what) => { if (!P.events.some(f)) out.push('the play never reached ' + what + ': the pieces this guard reads are not played'); };
-    has((e) => e.type === 'status_on' && e.status === 'mending', 'a heal laid over time (Steady Mend, Lasting Circle)');
+    has((e) => e.type === 'status_on' && e.status === 'mending', 'a heal laid over time (Endure)');
     has((e) => e.type === 'status_tick' && e.status === 'mending' && e.heals === true, 'a Mending tick');
     has((e) => e.type === 'heal' && e.ability === 'mending', 'a heal naming its status');
-    has((e) => e.type === 'status_on' && e.status === 'frozen_ground', 'Cold Ground\'s patch');
+    has((e) => e.type === 'status_on' && e.status === 'pot_fire', 'Firepot\'s burning ground');
     has((e) => e.type === 'status_on' && e.status === 'chill', 'Chill');
-    has((e) => e.type === 'status_on' && e.status === 'sapped', 'Weakening Sickness\'s Sapped');
+    has((e) => e.type === 'status_on' && e.status === 'standing_fast', 'Stand Fast on its caster');
+    has((e) => e.type === 'status_on' && e.status === 'armor_break', 'Sunder Armor\'s Armor Break');
+    has((e) => e.type === 'heal' && e.ability === WORN.healer, 'a heal naming the Signature that made it');
     return out;
   },
   'EN-NAME': (X, P) => {
     if (!X.SN) return ['no resolver names a hunt event\'s source (src/render/source-names.js)'];
     const out = [];
     const U = universe(X);
-    if (!U.pieces.includes('bodyguard') || !U.pieces.includes('carry')) out.push('the piece scan found ' + JSON.stringify(U.pieces) + ': it reads the wrong tree');
+    if (!U.pieces.includes('reflect') || !U.pieces.includes('carry')) out.push('the piece scan found ' + JSON.stringify(U.pieces) + ': it reads the wrong tree');
     if (!U.derived.length) out.push('no monster role casts a derived spell: the role scan reads the wrong tree');
     const ids = new Set([...U.statuses, ...U.reacts, ...U.pieces, ...U.derived, ...P.events.flatMap(idsOf)]);
     for (const id of ids) {
@@ -209,13 +204,7 @@ const ARMS = {
       else if (X.B.abilityName(id) !== n) out.push('the analyzer calls ' + id + ' ' + JSON.stringify(X.B.abilityName(id)) + ', not ' + n);
     }
     /* a reaction named like a move or a status would be called that instead */
-    for (const id of U.reacts) if (U.statuses.includes(id) || U.pieces.includes(id) || X.SN.nameOf(id) !== reactNode(X, id)) out.push('reaction ' + id + ' is not named by the node that grants it');
-    /* one reaction id, one name: two nodes granting one id under two names would both read as the first */
-    const names = new Map();
-    for (const n of X.TD.TALENT_NODES) for (const [list, name] of [[n.effects, n.n], ...(n.options || []).map((o) => [o.effects, o.n])]) {
-      for (const e of list || []) if (e.kind === 'react') names.set(e.id, (names.get(e.id) || new Set()).add(name));
-    }
-    for (const [id, s] of names) if (s.size > 1) out.push('reaction ' + id + ' is granted under ' + s.size + ' names (' + [...s].join(', ') + '): give each its own id');
+    for (const id of U.reacts) if (U.statuses.includes(id) || U.pieces.includes(id) || X.SN.nameOf(id) !== X.SG[id].name) out.push('a heal of the Signature ' + id + ' is not named by the Signature: ' + X.SN.nameOf(id));
     return out;
   },
   'EN-LOG': (X, P) => {
@@ -232,10 +221,6 @@ const ARMS = {
       if (ev.type === 'status_on' || ev.type === 'status_off') {
         const want = statusLine(X, ev, n.name(ev.t));
         if (l.text !== want) out.push('a status reads ' + JSON.stringify(l.text) + ', not ' + JSON.stringify(want));
-        continue;
-      }
-      if (ev.type === 'dmg' && ev.ability === 'bodyguard') {
-        if (!l.text.startsWith(n.name(ev.t)) || l.type !== 'taken') out.push('a Bodyguard\'s share reads as the monster\'s blow: ' + tag);
         continue;
       }
       const src = srcOf(ev);
@@ -376,15 +361,6 @@ const ARMS = {
   },
 };
 
-/* the name of the Roads node or option that grants reaction `id` (the first one) */
-function reactNode(X, id) {
-  for (const n of X.TD.TALENT_NODES) {
-    if ((n.effects || []).some((e) => e.kind === 'react' && e.id === id)) return n.n;
-    for (const o of n.options || []) if ((o.effects || []).some((e) => e.kind === 'react' && e.id === id)) return o.n;
-  }
-  return null;
-}
-
 /* THE STATUS LINE AS THE TEXT TABLE WRITES IT (src/data/text/log.js): its own pair, else a ground patch left, a helpful one gained, a
    harmful one affecting; the status by its row's name */
 function statusLine(X, ev, who) {
@@ -428,8 +404,6 @@ const MUTANTS = [
   ['a heal of nothing is a line (QA pass 9)', 'EN-HEAL', 'src/hunt-view/combat-log.js', '      if (!(Number.isInteger(ev.amount) && ev.amount > 0)) return null;\n', ''],
   ['a party heal on its caster names no target (QA pass 9)', 'EN-HEAL', 'src/hunt-view/combat-log.js',
     "      if (id && Object.hasOwn(ABILITIES, id) && ABILITIES[id].target === 'party') return line(", '      if (false) return line('],
-  ['a Bodyguard\'s share reads as the monster\'s blow', 'EN-LOG', 'src/hunt-view/combat-log.js',
-    "      if (ev.ability === 'bodyguard') return line('taken', t('log.guard', { target: b, n: ev.amount }));\n", ''],
   ['a status is said at every refresh', 'EN-ONCE', 'src/hunt-view/combat-log.js', '    if (said && said.has(ev.status)) return false;\n', ''],
   ['a dead unit\'s statuses end in the log', 'EN-ONCE', 'src/hunt-view/combat-log.js', "    if (ev.type === 'kill') { held.delete(ev.t); return true; }", "    if (ev.type === 'kill') return true;"],
   ['a status tick floats its own number', 'EN-FLOAT', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;\n",
@@ -438,7 +412,7 @@ const MUTANTS = [
   ['a heal of nothing floats +0', 'EN-FLOAT', 'src/hunt-view/scene.js', "if (ev.amount > 0) addFloat(ev.t, 'heal',", "if (true) addFloat(ev.t, 'heal',"],
   ['a status is not named by its row', 'EN-NAME', 'src/render/source-names.js', '  if (Object.hasOwn(STATUSES, id)) return STATUSES[id].name;\n', ''],
   ['an engine piece is not named', 'EN-NAME', 'src/render/source-names.js', "  if (hasText('fight.piece_' + id)) return t('fight.piece_' + id);\n", ''],
-  ['a reaction is not named by its node', 'EN-NAME', 'src/render/source-names.js', '  return reactName(id);\n', '  return null;\n'],
+  ['a Signature\'s heal is spelled from its id', 'EN-NAME', 'src/render/source-names.js', '  if (Object.hasOwn(SIGNATURES, id)) return SIGNATURES[id].name;\n', ''],
   ['a formula monster\'s spell is not named', 'EN-NAME', 'src/render/source-names.js', '  if (derived) return derived.n;\n', ''],
   ['the death card drops a formula monster\'s spell', 'EN-LOG', 'src/hunt-view/death-explain.js', '  const said = cast || (killingBlow && roleSpellRow(killingBlow.ability));', '  const said = cast;'],
   ['the analyzer spells an id', 'EN-NAME', 'src/shell/widgets/bits.js', ": sourceName(id); }", ': String(id); }'],

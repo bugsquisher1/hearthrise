@@ -27,10 +27,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { CONSUMABLES, ownVersionOf } from '../../data/consumables.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
-import { huntOf, huntBagOf, staminaOf, settingsOf, slotStock } from '../../session/hunt-sections.js';
+import { huntOf, huntBagOf, staminaOf, slotStock } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { shotPlan, mainShot } from '../ammo-plan.js';
+import { settingsInHunt } from '../bar-draft.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { text, attr, cls } from '../../render/paint.js';
 import { whole, gold, hoursMinutes } from '../../render/format.js';
@@ -67,7 +68,7 @@ export function hubHtml(glyphs) {
     + '<div class="hb-stam" title="' + t('hud.stamina') + '" data-coach-hook="stamina">' + glyphSvg(glyphs, 'uiHourglass') + '<b class="hb-stam-v"></b>' + staminaPlusHtml() + '</div>'
     + '<div class="hb-socket is-food"><span class="hb-socket-ico"></span><small class="hb-socket-k"></small></div>'
     + '<div class="hb-socket is-charm" title="' + t('hud.charm_empty') + '"><span class="hb-socket-ico">' + glyphSvg(glyphs, 'uiRing') + '</span><small class="hb-socket-k">' + t('hud.charm') + '</small></div>'
-    + '<button type="button" class="hb-socket is-ammo" data-hs-act="ammo" hidden><span class="hb-socket-ico"></span><small class="hb-socket-k"></small></button>'
+    + '<button type="button" class="hb-socket is-ammo" data-hs-act="ammo" hidden><span class="hb-socket-ico"></span><b class="hb-socket-mark" aria-hidden="true">!</b><small class="hb-socket-k"></small></button>'
     + '</div>';
 }
 
@@ -150,7 +151,7 @@ export function patchHub(el, ctx) {
   attr(el.querySelector('.hb-medal'), 'title', level === null ? t('hud.level') : xp === null ? t('hud.level') + ' ' + level
     : t('hud.level_to_next', { level, pct: Math.floor(Math.max(0, Math.min(1, xp)) * 100), next: level + 1 }));
   text(el.querySelector('.hb-stam-v'), hoursMinutes(stam ? stam.shownMs : null));
-  const set = settingsOf(cs);
+  const set = settingsInHunt(cs);
   const food = foodOf(spendable(cs, carriedNow(cs), set), set);   // the uses played since the save taken off (../hud-predict.js), display only
   const sock = el.querySelector('.hb-socket.is-food');
   const ico = sock.querySelector('.hb-socket-ico');
@@ -187,6 +188,7 @@ function patchAmmo(el, ctx, set) {
   text(sock.querySelector('.hb-socket-k'), !shot ? t('hud.ammo_none') : shot.free ? t('hud.ammo_free') : shot.n > 0 ? t('hud.ammo_n', { n: whole(shot.n) })
     : t('hud.ammo_store', { price: gold(shot.store.price), n }));
   cls(sock, 'is-dry', !shot);
+  cls(sock, 'is-marked', !shot && !!carriedNow(cs));
   const item = shot ? itemName(shot.id) : '';
   attr(sock, 'title', (!shot ? t('hud.ammo_none_title') : shot.free ? t('hud.ammo_free_title', { item }) : shot.n > 0 ? t('hud.ammo_n_title', { item, n: whole(shot.n) })
     : t('hud.ammo_store_title', { item: itemName(shot.store.id), price: gold(shot.store.price), n })) + ' ' + t('hud.ammo_press'));

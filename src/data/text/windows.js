@@ -19,10 +19,9 @@ export const WINDOWS_TEXT = Object.freeze({
 
   /* Each window's one help line: what it is for, in a sentence or two. @sentence: the ? button teaches the window, a label can't. */
   help_hunts: 'Pick a hunt, then press Enter.',
-  help_talents: 'Drag to move, and use the wheel or a pinch to zoom. Press a square or a diamond to read it.',
   /* the new interface's Hunts (Start Hunt, no Enter) and Talents (a wall of plates, no map to drag) */
   help_hunts_iron: 'Select a hunting ground, then press Start Hunt.',
-  help_talents_iron: 'Select a talent to view its effects and cost.',
+  help_talents: 'Select a talent to view its effects and cost.',
   help_inventory: 'Press a stack to equip, use or sell it.',
   help_storage: 'Press a stack to move it to your bag or back.',
   help_wiki: 'Search for skills, hunting grounds and formulas.',

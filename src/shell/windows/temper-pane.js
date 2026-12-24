@@ -19,12 +19,14 @@ import { TEMPER_STEPS } from '../../data/temper.js';
 import { EQUIP_SLOTS, EQUIP_SLOT_META } from '../../data/gathering.js';
 import { REFUSAL_VERB_WORDS } from '../../data/refusal-words.js';
 import { temperStepsOf, equipmentOf, bagOf, bankOf, goldOf } from '../../session/item-sections.js';
+import { wornPiecesOf } from '../../session/piece-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { rankTemper, seatTemper } from '../../session/temper-intents.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { plusOf } from '../iron-stats.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { wherePlaces } from '../item-lore.js';
 import { placesParts, patchParts } from '../goto.js';
@@ -58,7 +60,7 @@ export function temperPaneOf(cs) {
   /* under the Level the first rank opens at (the server's cap 0 on every slot): one line says when, no row of locks */
   const all = Object.values(steps);
   if (all.every((r) => r.cap === 0 && r.rank === 0)) return { rows: [], opensAt: Math.min(...all.map((r) => r.nextAt || Infinity)) };
-  const worn = equipmentOf(cs) || {};
+  const worn = equipmentOf(cs) || {}, pieces = wornPiecesOf(cs);
   const h = huntOf(cs);
   const hunting = !!h && !h.ended;
   const slots = ORDER.filter((s) => steps[s]).concat(Object.keys(steps).filter((s) => !ORDER.includes(s)).sort());
@@ -75,8 +77,10 @@ export function temperPaneOf(cs) {
       : kind === 'owed' ? REFUSAL_VERB_WORDS.temper_rank.kits_owed
         : hunting ? REFUSAL_VERB_WORDS[verb].hunt_open
           : kind === 'rank' && held < q.kits ? t('shop.temper_kits_short', { more: whole(q.kits - held), kit: itemName(kit) }) : '';
+    /* the piece's rarity and its rank both stand over its tier, as Item Details adds them up */
+    const base = r.itemLevel + plusOf(item, pieces[slot]);
     out.push({ slot, item, rank: r.rank, kind, fee, kits: kind === 'rank' || kind === 'owed' ? q.kits : null, kit, held,
-      level: r.itemLevel + (r.seated ? r.rank * TEMPER_STEPS.ilPerRank : 0), base: r.itemLevel, nextAt: r.nextAt, why });
+      level: base + (r.seated ? r.rank * TEMPER_STEPS.ilPerRank : 0), base, nextAt: r.nextAt, why });
   }
   return { rows: out, opensAt: null };
 }

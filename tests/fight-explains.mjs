@@ -40,7 +40,7 @@ const lineRe = (line) => new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') 
 const LOAD_MS = 15000;
 const wait = (page, fn, arg, ms = LOAD_MS) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
-/* A new hero's Cellar: a sword, no skill over 1, Turning Blow (Melee 5) on slot 2. */
+/* A new hero's Cellar: a sword, no skill over 1, Sweeping Blow (Melee 5) on slot 2. */
 function cellarHero() {
   const e = clone(FIXTURE);
   Object.assign(e.hunt_settings, { role: 'melee_dps', discipline: 'sword', stance: 'offensive' });
@@ -181,7 +181,7 @@ async function checks(overrides, shots) {
         await wait(page, () => document.querySelector('.ca-rank').textContent.startsWith('Slot 3,'), null, 3000);
         const rank = await page.textContent('.ca-rank');
         const bar = s.calls.map((c) => c.body.p_opts && c.body.p_opts.slots).filter(Boolean).pop();
-        if (!rank.startsWith('Slot 3,') || !/turning_cut/.test(JSON.stringify((bar || [])[2] || ''))) fails.push('FE-3 [' + tag + '] Move down did not take slot 2 to slot 3: ' + rank + ' ' + JSON.stringify(s.calls.slice(-2)).slice(0, 300));
+        if (!rank.startsWith('Slot 3,') || !/cross_cut/.test(JSON.stringify((bar || [])[2] || ''))) fails.push('FE-3 [' + tag + '] Move down did not take slot 2 to slot 3: ' + rank + ' ' + JSON.stringify(s.calls.slice(-2)).slice(0, 300));
       }
       await ctx.close();
     }

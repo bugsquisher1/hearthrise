@@ -105,14 +105,14 @@ async function pure(base) {
   is('RC-4 another weapon is another build', v(raw(1, 'bronze_sword', 'weapon'), { weapon: 'oak_staff' }), 'side');
   is('RC-4 the same stats and a Trait more', v(raw(1, 'bronze_helm', 'helmet'), { weapon: 'bronze_sword', helmet: 'bronze_helm' }), 'best');
   is('RC-4 a Level short', [v(raw(1, 'iron_helm', 'helmet'), { weapon: 'bronze_sword' }), G.verdictsOf([hero({}, { equipment: {} })], piece(raw(1, 'iron_helm', 'helmet'))).get(0).words], ['no', 'Requires Level 10']);
-  /* H76: a hat with spell damage for a party of four, whose tank wears a helm: Item Details and the report give one answer, and Equip stands on the healer */
+  /* H76: a hat with spell damage for a party of four, whose tank wears an iron helm (a bronze one is under the hat's Rare item Levels): Item Details and the report give one answer, and Equip stands on the healer */
   const seat = (slot, equipment) => Object.assign(hero({}, { equipment }), { slot }), hat = (o) => piece(raw(1, 'apprentice_helmet', 'helmet', { traits: [{ id: 'down_the_drain', rank: 1 }], ...o }));
-  const party = [seat(0, { weapon: 'bronze_sword', shield: 'bronze_shield', helmet: 'bronze_helm' }), seat(1, { weapon: 'bronze_sword' }), seat(2, { weapon: 'shortbow' }), seat(3, { weapon: 'apprentice_staff' })];
+  const party = [seat(0, { weapon: 'bronze_sword', shield: 'bronze_shield', helmet: 'iron_helm' }), seat(1, { weapon: 'bronze_sword' }), seat(2, { weapon: 'shortbow' }), seat(3, { weapon: 'apprentice_staff' })];
   const said = (p, ...more) => G.verdictsOf(party, p, ...more), keys = (m) => [...m.values()].map((x) => x.key), told = said(hat());
   is('RC-4 one Rare, four heroes', keys(told), ['down', 'side', 'side', 'best']);
   is('RC-4 the report says Item Details\' words', [...told.values()].map((x) => x.words), V.rowsFor(hat(), party).map((r) => L.DETAILS_TEXT['verdict_' + r.verdict]));
   is('RC-4 Equip stands on the hero it is Recommended for', G.heroFor(party, told, party[0]), 3);
-  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Magic Attack +2', 'Defense +1', 'Max Mana +8']);
+  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Item Level +15', 'Magic Attack +2', 'Defense +1', 'Max Mana +8']);
   is('RC-4 worn or on its way, it is Recommended to nobody else', [keys(said(hat({ worn: { slot: 1, equip_slot: 'helmet' } }))), keys(said(hat(), true))], [['down', 'worn', 'side', 'up'], ['down', 'side', 'side', 'up']]);
   is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
   is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
@@ -176,6 +176,11 @@ async function pure(base) {
   const as = (id) => hero({}, { role: { id } }), full = { ...mine, ms: 3600000, ups: [['sword', 4, 5]] }, facts = (id, c = full) => G.huntFacts(as(id), c).map((f) => f.label + ' ' + f.value);
   is('RC-7 the role leads', ['tank', 'healer', 'damage'].map((id) => G.leadOf(as(id), full)), ['taken', 'healed', 'dealt']);
   is('RC-7 a card from before them leads with its XP', G.leadOf(as('tank'), { id: SID }), null);
+  /* a hero that went home before the rest says why and when; one that went with them, or alone, says nothing */
+  const H = 3600000, went = (o) => ({ ...mine, ms: H, at: 9 * H, reason: 'left', ...o }), first = (c, ...rest) => G.huntFacts(as('tank'), c, [c, ...rest]).map((f) => f.label + ' ' + f.value)[0];
+  const bag = went({ at: 7 * H, reason: 'bag_full' }), downed = went({ reason: 'died' });
+  is('RC-7 a hero home before the rest', [first(bag, went({})), first(bag, went({ live: true })), first(downed, went({ reason: 'party_member_died' }))], ['Bag Full 1h', 'Bag Full 1h', 'Died 1h']);
+  is('RC-7 the rest say nothing of it', [first(went({}), bag), first(went({ reason: 'party_member_died' }), downed), first(bag), first(went({}), went({}))], ['DPS 20', 'DPS 20', 'DPS 20', 'DPS 20']);
   is('RC-7 damage or healing a second', ['tank', 'healer', 'damage'].map((id) => facts(id).slice(1)), [['DPS 20', 'Damage Dealt 72,000'], ['HPS 3', 'Damage Dealt 72,000'], ['DPS 20', 'Damage Taken 3,600']]);
   const best = (session) => hero({}, { name: 'Oren', hunt_bests: { min_ms: 1, grounds: {}, latest: { session, hunt: 'mill_cellar', mode: 'solo', xp_h: 2418000, prev: 9 } } });
   const high = (o, cards, cur = {}) => D.highlightsOf(cur, new Map(cards), [o]).map((r) => r[0] + ' ' + r[1]);

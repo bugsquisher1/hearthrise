@@ -246,6 +246,11 @@ export function huntMap(host) {
   });
   out.addEventListener('click', () => zoom(1)); into.addEventListener('click', () => zoom(ZOOM));
   if (view.ResizeObserver) new view.ResizeObserver(() => { if (st.o && (!st.L || box.clientWidth !== st.w || box.clientHeight !== st.h)) refit(); }).observe(box);
+  /* a box narrower than the smallest sheet shows part of the map: whether the picked ground's drawing or name runs out of it */
+  function cut() {
+    const el = pinsNow().find((e) => e.getAttribute('data-hunt') === st.o.pick), b = box.getBoundingClientRect();
+    return !!el && [...el.querySelectorAll('.hmap-place, .hmap-name')].some((e) => { const r = e.getBoundingClientRect(); return r.left < b.left || r.right > b.right || r.top < b.top || r.bottom > b.bottom; });
+  }
   function refit() { st.w = box.clientWidth; st.h = box.clientHeight; draw(); if (st.L) center(); }
   /* the names were measured in a stand-in face until the page's own came */
   if (doc.fonts && doc.fonts.status !== 'loaded') doc.fonts.ready.then(() => { if (st.L) settle(); });
@@ -258,7 +263,7 @@ export function huntMap(host) {
       st.o = o;
       if (!st.L || redrawn) { if (turned) st.s = 1; refit(); return; }
       mark();
-      if (was.pick !== o.pick && st.s > 1) center();
+      if (was.pick !== o.pick && (st.s > 1 || cut())) center();
     },
   };
 }

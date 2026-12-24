@@ -31,10 +31,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope } from './_alpha-windows.mjs';
 import { encodePlanCode } from '../src/core/plan-code.js';
-import { pointsSpent, spendSuggested } from '../src/core/talents.js';
+import { spentHearth, spentRoad } from '../src/core/roads.js';
 import { FONTS, LIBRARIES } from '../src/data/credits.js';
 import { iconCredits } from '../src/render/credits.js';
 import * as S from './_social-scenes.mjs';
+import { autoBuild, talentsAt } from './_talents.mjs';
 
 const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
 const DIR = 'src/shell/windows/small-iron/';
@@ -42,8 +43,7 @@ const w = (id) => '[data-hs-win="' + id + '"] ';
 const LINE = { id: S.id(60), channel: 'global', from_id: S.ROOK, from_name: 'Rook', from_slot: 0, name: 'Rook', body: 'sell me gold cheap or ill find you', level: 15, created_at: '2026-12-22T18:00:00Z' };
 const CODE = encodePlanCode({ ground: 'meadowbrook_thicket', risk: 'bold', lines: { if_one_falls: 'all_home', wear_upgrades: 'on' } });
 /* a code that carries talents alone, more than a Level 7 hero has to spend */
-const NODES = spendSuggested({}, 'shield', 'party', 25), POINTS = pointsSpent(NODES), TREE = encodePlanCode({ nodes: NODES });
-const roads = (nodes, builds = {}) => ({ live: true, level: 7, nodes, points: 6, spent: pointsSpent(nodes), vow_slots: 0, auto: null, asks: false, builds });
+const BUILD = autoBuild('shield', 25), POINTS = spentRoad(BUILD) + spentHearth(BUILD), TREE = encodePlanCode({ build: BUILD });
 const PURGE = new Date(Date.now() + 7 * 86400000 - 60000).toISOString();   // asked for a minute ago
 /* a hero in town whose plan the server holds: other than the code's in its ground, Risk and what follows a fall */
 const town = (e) => {
@@ -350,7 +350,7 @@ async function shareRules(open, shot, fails) {
   }
   await r.done();
   /* talents: Current is what is learned, a code's go to the Build Planner and the row says so before and after */
-  const q = await up(open, fails, 'SM-6', 'plan-share', { env: (e) => { town(e); e.talents = roads({}); } });
+  const q = await up(open, fails, 'SM-6', 'plan-share', { env: (e) => { town(e); e.talents = talentsAt(7, 'shield'); } });
   if (q.ok) {
     const row = () => q.page.$eval(PS + '.sm-ps-table', (e) => { const all = [...e.children]; return all.slice(all.findIndex((x) => /^Talents/.test(x.innerText))).map((x) => x.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | '); }).catch(() => 'no row');
     await q.page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); });
@@ -359,12 +359,14 @@ async function shareRules(open, shot, fails) {
     if (!held[0] || held[1] !== held[2] || !/Copy failed\. Code selected\./.test(await q.words())) fails.push('SM-6 a refused Copy leaves ' + JSON.stringify(held) + ' and says ' + JSON.stringify(await q.words('.sm-ps-say')));
     await fill(q.page, 'plan-share', '.sm-ps-paste', TREE);
     await q.act('ps-read');
-    if (await row() !== 'Talents Saves to Build Planner | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 a code\'s talents read ' + JSON.stringify(await row()));
+    if (await row() !== 'Talents Saves to Saved Builds | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 a code\'s talents read ' + JSON.stringify(await row()));
     await shot(q.page, 'small-share-talents');
-    q.s.env.talents = roads({}, { hero: NODES });
-    await pushEnvelope(q.page, q.s);
-    await q.page.waitForTimeout(500);
-    if (await row() !== 'Talents Saved to Build Planner | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 talents saved as a plan read ' + JSON.stringify(await row()));
+    const n = q.s.calls.length;
+    await q.act('ps-use');
+    await q.page.waitForTimeout(900);
+    const went = q.s.calls.slice(n).filter((c) => /talent/.test(c.name));
+    if (went.length !== 1 || went[0].name !== 'hr_talent_build_save' || went[0].body.p_weapon !== 'shield' || JSON.stringify(went[0].body.p_build.steps) !== JSON.stringify(BUILD.steps)) fails.push('SM-6 Apply Plan on talents sent ' + JSON.stringify(went.map((c) => [c.name, c.body])).slice(0, 300));
+    if (await row() !== 'Talents Saves to Saved Builds | None | Saved' || !(await q.page.$eval(PS + '[data-hs-act="ps-use"]', (e) => e.disabled))) fails.push('SM-6 talents just saved read ' + JSON.stringify(await row()));
     await shot(q.page, 'small-share-talents-saved');
   }
   await q.done();
@@ -444,8 +446,8 @@ const MUTANTS = [
   ['SM-6 a broken code says nothing', DIR + 'share.js', "text(said, wrong ? t('share.err_' + sc.error) : '');", ''],
   ['SM-7 the libraries lose their authors', DIR + 'credits.js', 'esc(l.license), l.copyright)', "esc(l.license), '')"],
   ['SM-5 a Block takes the reported line off the page', DIR + 'report.js', 'lineIn(social, r) || f.line || null', 'lineIn(social, r)'],
-  ['SM-6 Current counts the plan, not what is learned', 'src/session/plan-share.js', 'learned: roads ? pointsSpent(roads.nodes) : null', 'learned: roads ? pointsSpent(roads.builds[PLAN_KEY] || roads.nodes) : null'],
-  ['SM-6 saved talents do not say where they went', DIR + 'share.js', "kept = r.state === 'same' && !r.held", 'kept = false'],
+  ['SM-6 Current counts the plan, not what is learned', 'src/session/plan-share.js', 'learned: have ? pointsIn(have) : null', 'learned: have ? pointsIn(plan.build) : null'],
+  ['SM-6 saved talents do not say where they went', DIR + 'share.js', "saves = sends || r.state === 'kept'", 'saves = sends'],
   ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
   ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb { display: none; }', '.hs-win-crumb { }'],
   ['SM-9 the account\'s two lists stand one over the other', 'src/styles/iron-small.css', '.is-facts { grid-template-columns: auto auto; ', '.is-facts { grid-template-columns: 1fr; '],

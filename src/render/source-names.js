@@ -1,15 +1,14 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/render/source-names.js — WHAT A HUNT EVENT'S SOURCE IS CALLED (lane/client-talent-floaters, 2026-11-23).
 //
-// PURE. A hunt event names what did it by id: a `dmg` or a `heal` its `ability`, a status event its `status`. Since the engine
-// pieces (lane/talent-effects) that id is not always a move: a Mending tick names its status, a Draining Sickness heal its reaction,
-// a guard's share or an overkill its engine piece. One reader for every surface that writes the id as words (the combat log,
+// PURE. A hunt event names what did it by id: a `dmg` or a `heal` its `ability`, a status event its `status`. That id is not
+// always a move: a Mending tick names its status, a Signature's heal the Signature, an overkill its engine piece. One reader for every surface that writes the id as words (the combat log,
 // the analyzer's attacks, the hunt report's healing), in this order:
-//   a move              src/data/abilities.js `n`
+//   a move              src/data/abilities.js moveName (a move that is gone keeps its name: an old hunt's Mend)
 //   a monster's spell   src/data/monster-spells.js `n`; on a formula ground its role's (src/data/monster-roles.js roleSpellRow: `mf_brute`)
 //   a status            src/data/statuses.js `name` (a status is a row, and its name is the row's)
-//   an engine piece     src/data/text/fight.js piece_<id> (a blow the engine names itself: damage.js `bodyguard`, reactions.js `carry`)
-//   a reaction          the Roads node or option that grants it (src/data/talents.js `n`: Draining Sickness's heal)
+//   an engine piece     src/data/text/fight.js piece_<id> (a blow the engine names itself: reactions.js `reflect`, `carry`)
+//   a worn Signature    its row's `name` (src/data/signatures.js): a heal its rule made (signature-rules.js) carries the Signature's id
 //   a worn Trait        its row's `name` (src/data/traits.js through gear-steps.js): a `dmg` or `heal` event's `tr` names the Traits that
 //                       held on it (src/core/hunt/trait-rules.js), on a hero that wears a Trait piece (live in v0.3.0)
 //   a worn imbuement    its row's `name` (src/data/imbue-rules.js): a worn Leech's heal names it (src/core/hunt/imbue-leech.js, damage.js
@@ -36,12 +35,12 @@
 //                    Barrow-King's Mantle; gear-steps.js fixedTraitsOf, the server's hr_piece_fixed), so a screen names them through
 //                    this one door (tests/gear-steps.mjs GS-6), as it names a piece's (lane/d-tower-chests)
 // ════════════════════════════════════════════════════════════════════════
-import { ABILITIES } from '../data/abilities.js';
+import { moveName } from '../data/abilities.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { STATUSES } from '../data/statuses.js';
-import { TALENT_NODES } from '../data/talents.js';
-import { TRAITS, GEAR_STEPS, fixedTraitsOf } from '../data/gear-steps.js';
+import { SIGNATURES } from '../data/signatures.js';
+import { TRAITS, GEAR_STEPS, fixedTraitsOf, traitSizeOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
@@ -50,33 +49,21 @@ import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { traitSlotsDropped } from '../core/drop-rate.js';
 import { t, hasText } from './player-text.js';
 
-/* reaction id -> the name of the node or option that grants it, read once (the first one that names it) */
-let reacts = null;
-function reactName(id) {
-  if (!reacts) {
-    reacts = new Map();
-    const take = (list, n) => { for (const e of list || []) if (e && e.kind === 'react' && !reacts.has(e.id)) reacts.set(e.id, n); };
-    for (const node of TALENT_NODES) {
-      take(node.effects, node.n);
-      for (const o of node.options || []) take(o.effects, o.n);
-    }
-  }
-  return reacts.get(id) || null;
-}
-
 /** The name of hunt event source `id` (the header's order), or null when nothing names it. */
 export function nameOf(id) {
   if (typeof id !== 'string' || !id) return null;
-  if (Object.hasOwn(ABILITIES, id)) return ABILITIES[id].n;
+  const move = moveName(id);
+  if (move) return move;
   const spell = spellRow(id);
   if (spell) return spell.n;
   const derived = roleSpellRow(id);
   if (derived) return derived.n;
   if (Object.hasOwn(STATUSES, id)) return STATUSES[id].name;
   if (hasText('fight.piece_' + id)) return t('fight.piece_' + id);
+  if (Object.hasOwn(SIGNATURES, id)) return SIGNATURES[id].name;
   if (Object.hasOwn(TRAITS, id)) return TRAITS[id].name;
   if (Object.hasOwn(IMBUE_RULES, id)) return IMBUE_RULES[id].name;
-  return reactName(id);
+  return null;
 }
 
 /** The names of the worn Traits event `ev` says held on it (its `tr`, comma-joined ids), in its order; [] for none. */
@@ -87,6 +74,8 @@ export function traitNames(ev) {
 
 /** Trait `id`'s name (the header's traitName), or null for an id no Trait has. */
 export const traitName = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? TRAITS[id].name : null);
+/** The gear slot a Trait sits in (the Talents window lists three beside each Road), else null. */
+export const traitSlot = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? TRAITS[id].slot : null);
 
 /** The seat Trait `id` is sized on (its `best.seat`: the role a Rare carrying it suits, src/shell/piece-suits.js), or null for an id no
     Trait has. */
@@ -96,21 +85,21 @@ export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
     key (Traits of one key never stack), party (one copy counts for the whole party) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
 export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key, party: TRAITS[id].scope === 'party' } : null);
 
-/** Each rank's percent as its tips show it, in order (the Book's table of ranks). */
-export const rankPercents = () => GEAR_STEPS.shownPct.rank.map(dec);
+/** Each rank's percent over the Traits `ids`, as their tips show it, in order (the Book's table of ranks): "1.5", or "1.5–4" where they differ in size. */
+export const rankPercents = (ids) => GEAR_STEPS.traitSteps.map((_, i) => { const all = ids.map((id) => traitSizeOf(TRAITS[id]).shown[i]), lo = dec(Math.min(...all)), hi = dec(Math.max(...all)); return lo === hi ? lo : lo + '–' + hi; });
 
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {
   if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
   const shown = GEAR_STEPS.shownPct, i = Math.max(0, Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1);
-  return TRAITS[id].tip.replace('{pct}', dec(shown.rank[i])).replace('{gain}', dec(shown.tradeGain[i]));
+  return TRAITS[id].tip.replace('{pct}', dec(traitSizeOf(TRAITS[id]).shown[i])).replace('{gain}', dec(shown.tradeGain[i]));
 }
 
 /** traitRule for a piece that may roll any of `ranks`: "+1.5/2.5% damage", one percent a rank. */
 export function traitRuleOver(id, ranks) {
   if (!Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
   const shown = GEAR_STEPS.shownPct, over = (list) => [...new Set(ranks.map((r) => dec(list[r - 1])))].join('/');
-  return TRAITS[id].tip.replace('{pct}', over(shown.rank)).replace('{gain}', over(shown.tradeGain));
+  return TRAITS[id].tip.replace('{pct}', over(traitSizeOf(TRAITS[id]).shown)).replace('{gain}', over(shown.tradeGain));
 }
 
 /** The first signed percent of Trait `id`'s sentence at `rank` (the header's traitGain), or null. */

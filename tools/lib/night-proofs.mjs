@@ -70,7 +70,7 @@ export const OPEN = Object.freeze({
   'tests/pictures-back.mjs': SCREEN,
   'tests/preset-names.mjs': SCREEN,
   'tests/question-rows.mjs': SCREEN,
-  'tests/roads-window.mjs': SCREEN,
+  'tests/talents-iron.mjs': SCREEN,
   'tests/say-why.mjs': SCREEN,
   'tests/services-window.mjs': SCREEN,
   'tests/shell-core.mjs': SCREEN,

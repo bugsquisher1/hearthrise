@@ -234,7 +234,8 @@ async function selectRules(base) {
   if (!S.settleSelection(sc, { ok: true, count: 2 }) || has(sc) !== '') fails.push('AW-77 an ok bulk press keeps ' + has(sc));
   /* ...and the bag's Deposit and Lock ARE one ask each (storage-intents.js), never a stack at a time */
   const acts = readFileSync(join(base, 'src/shell/windows/inventory/actions.js'), 'utf8');
-  if (!/moveStorageMany\(st\.account, st\.cs, ids, 'deposit', depositChest\(\)\)/.test(acts) || /\.moveStorage\(/.test(acts)) fails.push('AW-77 Deposit is not one hr_bank_move_many');
+  const picks = readFileSync(join(base, 'src/shell/windows/inventory/rare-picks.js'), 'utf8');   // the ask itself, beside the Rares' own
+  if (!/putAway\(st, ids, pieces, depositChest\(\)\)/.test(acts) || (picks.match(/moveStorageMany\(/g) || []).length !== 1 || !/moveStorageMany\(st\.account, st\.cs, ids, 'deposit', chest\)/.test(picks) || /\.moveStorage\(/.test(acts)) fails.push('AW-77 Deposit is not one hr_bank_move_many');
   if (!/lockItems\(st\.account, st\.cs, todo, on\)/.test(acts) || /lockItem\(id, on\)[^)]*\)\s*\)\s*,\s*t\('bag\./.test(acts)) fails.push('AW-77 Lock over the selection is not one hr_item_lock_many');
   /* Lock reads Unlock only over a selection locked through */
   const lock = [S.lockLabel(['a', 'b'], new Set(['a', 'b'])), S.lockLabel(['a', 'b'], new Set(['a'])), S.lockLabel(['a'], null), S.lockLabel([], new Set())];
@@ -1208,7 +1209,7 @@ const MUTANTS = [
   /* the bag's view holds one height since the approved window, so the list's own height no longer sizes it: its place over the bag does (P1-3) */
   ['AW-141 a slot\'s list takes its room from the bag (P1-3)', 'src/styles/iron-inventory.css', '.iv-view > .iv-over { grid-row: 1 / 3; }', '.iv-view > .iv-over { grid-row: 3; }'],
   ['AW-141 the slots leave their Rares unsaid (H152)', 'src/shell/windows/inventory/iron.js', "rares ? t('bag.iv_rares_no_slot') : null", 'null'],
-  ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/item-facts.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
+  ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/rare-picks.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
   ['AW-141 the keys are lost with the press that closed a list', 'src/shell/windows/inventory/iron.js', "if (held && (!root.contains(at)", "if (false && (!root.contains(at)"],
   ['AW-141 a list\'s X shuts Item Details too', 'src/shell/windows/inventory/item-acts.js', "if (sc.slot && el.matches('.is-close')) return false;", ''],
   ['AW-141 a covering Item Details hides the list it opened', 'src/styles/iron-inventory.css', '.iv-item.is-under { visibility: hidden; }', '.iv-item.is-under { visibility: visible; }'],
@@ -1238,9 +1239,9 @@ const MUTANTS = [
   ['select: Lock reads Lock over a locked selection', 'src/shell/windows/inventory/selection.js', "  return ids.length && locked && ids.every((id) => locked.has(id)) ? t('controls.unlock') : t('controls.lock');", "  return t('controls.lock');"],
   ['select: the key help forgets that Ctrl+A again deselects', 'src/data/text/bag.js', "key_all: 'Ctrl+A to select or deselect all',", "key_all: 'Ctrl+A to select all',"],
   ['select: a refused bulk press clears the selection', 'src/shell/windows/inventory/selection.js', '  if (went) clearSelection(sc);', '  clearSelection(sc);'],
-  ['select: Ctrl+A also selects the page\'s text', 'src/shell/windows/inventory/actions.js', "  if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, st.shown); repaint(); return true; }\n", ''],
+  ['select: Ctrl+A also selects the page\'s text', 'src/shell/windows/inventory/actions.js', "  if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, orderOf(st)); if (sc.sel.size) sc.piece = null; repaint(); return true; }\n", ''],
   ['select: the line reads 0 selected with nothing selected', 'src/shell/windows/inventory/selection.js', "  if (!n) return '';\n", ''],
-  ['select: Deposit puts stacks away one at a time again', 'src/shell/windows/inventory/actions.js', "  bulk(st, repaint, () => moveStorageMany(st.account, st.cs, ids, 'deposit', depositChest()), t('bag.putting_away'), 'bag.put_away');",
+  ['select: Deposit puts stacks away one at a time again', 'src/shell/windows/inventory/actions.js', "  bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),\n    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, pieces) }) : 'bag.put_away');",
     "  bulk(st, repaint, () => ids.reduce((p, id) => p.then(() => st.cs.moveStorage(id, st.qty.get(id), 'deposit')), Promise.resolve({ ok: true })), t('bag.putting_away'), 'bag.put_away');"],
   ['AW-62 the bag gives way to one row beside the doll', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 1 1 auto; min-height: 96px; overflow-y: auto;', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 0 1 52px; min-height: 0; overflow-y: auto;'],
   ['armor words: her window stops naming the weights', 'src/shell/windows/tally.js', "WEIGHT_ORDER.map(weightSentence).join(' ')", "''"],
@@ -1253,7 +1254,7 @@ const MUTANTS = [
     '  for (const [id, n] of Object.entries(inv)) if (ID.test(id) && count(n) && n > 0) items.push({ id, qty: n });\n  const prev = globalThis.__bag || [];\n  for (const p of prev) { const i = items.find((x) => x.id === p.id); if (!i) items.push(p); else i.qty = Math.max(i.qty, p.qty); }\n  globalThis.__bag = items.map((x) => ({ ...x }));\n  return items;'],
   ['bag actions stay on while an intent is in flight', 'src/shell/windows/inventory/grid.js', "prop(pb, 'disabled', sc.pending || !prim || !!wearWhy || !!eatWhy || !!buryWhy);", "prop(pb, 'disabled', !prim || !!wearWhy || !!eatWhy);"],
   ['a pocket is rebuilt whenever its count changes', 'src/shell/windows/inventory/grid.js', "    key: (r) => (r.space === undefined ? r.id : ' space:' + r.space),", "    key: (r) => (r.space === undefined ? r.id + ':' + r.qty : ' space:' + r.space),"],
-  ['a sale is sent without the confirmation', 'src/shell/windows/inventory/actions.js', '  st.sc.confirm = confirmFor(st, ids, label);\n  repaint();', '  st.sc.confirm = confirmFor(st, ids, label);\n  repaint();\n  doSell(st, repaint);'],
+  ['a sale is sent without the confirmation', 'src/shell/windows/inventory/actions.js', '  st.sc.confirm = confirmFor(st, ids, label, rares);\n  repaint();', '  st.sc.confirm = confirmFor(st, ids, label, rares);\n  repaint();\n  doSell(st, repaint);'],
   ['an equip in flight is not marked', 'src/shell/windows/inventory/actions.js', '  sc.wearing = { slots: [slot], items: id ? [id] : [] };\n', ''],
   ['Equip upgrades wears what the hero cannot use yet', 'src/core/upgrade-pick.js', '  return have !== null && have >= it.reqLv;', '  return true;'],
   ['AW-21 the tip\'s "vs" line and its list are two blocks again (a short screen\'s columns split them)', 'src/shell/windows/item-tip.js', "h += '<div class=\"hw-tip-vs\"><p class=\"hw-tip-cmp\">'", "h += '<p class=\"hw-tip-cmp\">'"],

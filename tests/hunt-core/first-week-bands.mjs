@@ -363,7 +363,7 @@ const mutants = [
   { name: 'the Glade\'s monsters are cut for a Level 80 company: a fresh hero at its floor goes under', case: 'glade-harder', expect: 'glade floor',
     edits: [['src/data/danger.js', "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23,", "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 80,"]] },
   { name: 'the Glade\'s band has no top: a hero who outgrows it climbs on', case: 'glade-harder', expect: 'a mage past the band',
-    edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160,", "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 400,"]] },
+    edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160,", "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 400,"]] },
   { name: 'a step deeper pays nothing more: pressing earns what holding the floor does', case: 'glade-harder', expect: 'pressing deeper',
     edits: [['src/data/danger.js', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007,', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0,']] },
   { name: 'armor reads the hero\'s Level again: a swing ten Levels under lands no harder than at the floor', case: 'risk-ladder',
@@ -421,7 +421,7 @@ const mutants = [
      step, so its hand rows' health moved nothing. Its own health dial is the ground row's hpPm: MEASURED at twenty times (400 -> 8000) the tank, the
      mage and the bow earned 1,006 to 1,252 Level XP an hour against the pace's 21,180 */
   { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health (hpPm 400 -> 8000): a fresh hero cannot clear it', case: 'first-hero-mill_cellar',
-    edits: [['src/data/danger.js', 'rowsKillsHead: 135, hpPm: 380, openStep: 0,', 'rowsKillsHead: 135, hpPm: 8000, openStep: 0,']] },
+    edits: [['src/data/danger.js', 'rowsKillsHead: 135, hpPm: 390, openStep: 0,', 'rowsKillsHead: 135, hpPm: 8000, openStep: 0,']] },
   /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
   /* RE-AIMED (one kind of hunt, Tyler 2026-12-12): Wickstead is played by fours, whose healer held atk 20 */
   /* RE-AIMED onto the scale (2026-12-12, as the Sewer's below): the Granary Rat's hand row moved nothing a four on Steady meets. MEASURED written for
@@ -434,7 +434,7 @@ const mutants = [
      the stance that promises no death fighting on past its line like Bold (no fall back, no save; at the floor that alone killed nobody in the
      hour, so its monsters hit harder too), the second a ground a fresh four cannot keep up on. The save itself is hunt-core/danger.mjs nodeath's */
   { name: 'Steady fights on past its line like Bold, against monsters that hit three times as hard: a fresh four dies on the stance that promises it never will', case: 'four-wickstead',
-    edits: [['src/data/danger.js', "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),", "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful', breakOff: false, foeBlowPm: 3000 }),"]] },
+    edits: [['src/data/danger.js', "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),", "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful', breakOff: false, lastPm: 1 }),"], ['src/data/amount.js', "  pressurePm: 450,", "  pressurePm: 1350,"]] },
   { name: 'Wickstead\'s monsters carry four times their Health (hpPm 4000): a fresh four earns under half the pace of record', case: 'four-wickstead',
     edits: [['src/data/danger.js', "wickstead: ground({ refStep: 72,", "wickstead: ground({ hpPm: 4000, refStep: 72,"]] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,

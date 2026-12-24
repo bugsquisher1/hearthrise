@@ -191,8 +191,8 @@ async function pure(base) {
     const helm = N.pieceFactsOf(HELM_FACTS), body = N.pieceFactsOf(BODY_FACTS);
     ok('MPC-4', N.pieceTitle(helm) === 'Rare Steel Helm' && N.pieceTitle(body) === 'Very Rare Steel Platebody', 'a piece is not named with its rarity: ' + N.pieceTitle(helm) + ' / ' + N.pieceTitle(body));
     const lines = P.pieceLines(helm, 'Wenna');
-    ok('MPC-4', lines.traits === 'Last File II · Item Level 40' && lines.found === 'Found at The Muster Barrows, Depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
-    ok('MPC-4', P.pieceLines(body, '').traits === 'Barred Door I · First Rank I · Item Level 40', 'a Very Rare\'s two Traits are not both said: ' + P.pieceLines(body, '').traits);
+    ok('MPC-4', lines.traits === 'Last File II · Item Level 50' && lines.found === 'Found at The Muster Barrows, Depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
+    ok('MPC-4', P.pieceLines(body, '').traits === 'Barred Door I · First Rank I · Item Level 60', 'a Very Rare\'s two Traits are not both said: ' + P.pieceLines(body, '').traits);
     const l = { id: LIST, ask: 30000, expiresAt: NOW + 7 * 86400000, mine: false, piece: helm };
     ok('MPC-4', R.askWords(l, 100000) === 'Buy Rare Steel Helm for 30,000 gp? Gold After Purchase: 70,000 gp' && R.askWords(l, null) === 'Buy Rare Steel Helm for 30,000 gp?',
       'the row\'s question does not say the price and what it leaves: ' + R.askWords(l, 100000));
@@ -243,14 +243,14 @@ async function pure(base) {
       [{ what: 'bought', gold: -30000, each: 30000 }, 'Bought Rare Steel Helm · Last File II for 30,000 gp'],
       [{ what: 'listed', gold: -300, each: 30000, fee: 300 }, 'Listed Rare Steel Helm · Last File II at 30,000, fee 300 gp'],
       [{ what: 'cancelled', gold: 0 }, 'Canceled, Rare Steel Helm · Last File II back to Rares'],
-      [{ what: 'returned', gold: 0 }, 'Rare Steel Helm · Last File II unsold, back to Rares'],
+      [{ what: 'returned', gold: 0 }, 'Rare Steel Helm · Last File II unsold. Returned to Rares'],
     ]) ok('MPC-6', line(o) === want, 'History\'s ' + o.what + ' row does not name the piece: ' + JSON.stringify(line(o)));
     const stack = M.historyWords(N.historyRowOf({ at, what: 'sold', item_id: 'coal', qty: 2, gold: 24, each: 13 }), NOW).line;
     ok('MPC-6', /^Sold 2 /.test(stack), 'a stack\'s History row reads as a piece: ' + stack);
     const sold = N.noticeLines([h({ what: 'sold', gold: 28800, each: 30000 })], false);
     ok('MPC-6', sold.length === 1 && sold[0].text === 'The Weighhouse sold Rare Steel Helm for 30,000 gp. Received: 28,800 gp', 'the sale notice does not name the piece: ' + JSON.stringify(sold));
     const back = N.noticeLines([h({ what: 'returned', gold: 0 })], false);
-    ok('MPC-6', back.length === 1 && back[0].text === 'Rare Steel Helm unsold, back to Rares', 'the return notice does not name the piece: ' + JSON.stringify(back));
+    ok('MPC-6', back.length === 1 && back[0].text === 'Rare Steel Helm unsold. Returned to Rares', 'the return notice does not name the piece: ' + JSON.stringify(back));
   }
 
   /* ── MPC-7 THE FILTERS ── */
@@ -297,7 +297,7 @@ const MUTANTS = [
   ['MPC-5 a piece\'s fee reads as a buy', 'src/shell/market-words.js', "r.verb === 'market_list' || r.verb === 'market_piece_list' ?", "r.verb === 'market_list' ?"],
   ['MPC-6 a sale pays the price', 'src/shell/market-model.js', "price: goldWords(h.each || 0), got: goldWords(h.gold) }),", "price: goldWords(h.each || 0), got: goldWords(h.each || 0) }),"],
   ['MPC-6 History reads a piece as a stack', 'src/shell/market-model.js', '  if (h.piece) return { line: pieceHistory(h), when };\n', ''],
-  ['MPC-6 the sale notice forgets the piece', 'src/shell/market-news.js', "text: s.piece ? t('shop.news_sold_piece'", "text: false ? t('shop.news_sold_piece'"],
+  ['MPC-6 the sale notice forgets the piece', 'src/shell/market-news.js', "r.piece && n === 1 ? t('shop.news_sold_piece'", "false ? t('shop.news_sold_piece'"],
   ['MPC-7 a ring reads with its number', 'src/shell/market-pieces.js', "meta.label.replace(/\\s+\\d+$/, '')", 'meta.label'],
   ['MPC-7 a rarity is left out', 'src/shell/market-pieces.js', '...PIECE_RARITIES.map((r) =>', '...PIECE_RARITIES.slice(0, 2).map((r) =>'],
 ];

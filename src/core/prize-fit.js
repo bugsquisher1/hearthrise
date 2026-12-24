@@ -48,8 +48,10 @@ const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnPro
 const WEIGHT_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots']);
 const WEIGHTS = Object.freeze(['heavy', 'medium', 'light']);
 
-/* a weapon item's discipline alone (no shield arm): a sword is 'sword' in a tank's hand too */
-const weaponDiscipline = (it) => (it ? disciplineOf(roleKeyOf(it, null)) : null);
+/* a weapon item's discipline alone (no shield arm): a sword is 'sword' in a tank's hand too. Bows and crossbows have their own abilities and
+   one skill (Ranged), so they are one way here: a bow hero still finds crossbows, and may change over */
+const RANGED_KIN = Object.freeze({ crossbow: 'ranged' });
+const weaponDiscipline = (it) => { const d = it ? disciplineOf(roleKeyOf(it, null)) : null; return RANGED_KIN[d] || d; };
 
 /**
  * THE HERO'S WAY from its worn set { equip slot: item id }: { discipline, shield, weight }, or null when no weapon is worn (nothing says

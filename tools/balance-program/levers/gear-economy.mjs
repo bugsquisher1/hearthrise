@@ -121,6 +121,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-1 the slot weights']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-built', 'the power step (R9) reads it'),
     ev: 'STATED (JUDGMENT: the weapon a fifth, jewelry small)' }),
+  L('gear.rarity-levels', 'equipment', 'global', 'Item Levels a rarity adds', {
+    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),')],
+    def: 'a worn piece counts as an item of its Level plus its rarity\'s, stats only (src/core/gear-level.js); ownLevels: the Tower\'s weapons, the Catacombs\' pieces and a named item that always carries a Trait, whose row is its rarity',
+    range: 'rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good',
+    touches: 'how much a rare find is worth beside the Shop\'s and the bench\'s gear, so every hunt\'s chase', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/amount.mjs', 'a worn piece counts at its rarity\'s Levels']], testReads: ['GEAR_STEPS'],
+    perturb: NP('not-in-runs', 'the matrix cells wear plain gear; a kit of each rarity was played by hand'),
+    ev: 'STATED (owner 2026-12-23: rare more stats, very rare more, signature more still); MEASURED with the combined run of 2026-12-23' }),
   L('gear.trait-budget', 'equipment', 'global', 'Trait steps by rank and the Trait guards', {
     at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),'), at(GS, 'soloCellMax: 5'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
     def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there',
@@ -163,6 +171,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-3 the trade and the shown percents']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade'),
     ev: 'STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)' }),
+  L('gear.trait-sizes', 'equipment', 'global', 'The size of a Trait that is on for part of a hunt', {
+    at: [at(GS, 'traitSizes: Object.freeze({')],
+    def: 'a Trait row with a `size` reads that size\'s steps and shown percent by rank in place of traitSteps: the synergy sizes sit in the synergy slice (power-ledger.js synergyStepsMax), `rarely` in the gear slice; `top` is the last rank that adds anything, and a carry stops there',
+    range: 'steps never fall with rank and never pass their slice\'s cap (19 synergy, 20 gear); a shown percent within 0.25 of its steps at powerStep (GS-3)',
+    touches: 'how much a build made round one ability or one party member is worth over an ordinary Trait', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/gear-steps.mjs', 'GS-3 the Trait budget']], testReads: ['GEAR_STEPS'],
+    perturb: NP('not-in-runs', 'the matrix cells wear no Trait: the engine plays them by hand (docs/design/redesign/14-trait-candidates.md)'),
+    ev: 'STATED (owner 2026-12-23 and 2026-12-24: synergy Traits weigh more, a second limit of 7%)' }),
   L('gear.ground-tier', 'equipment', 'archetype', 'The base tier a scale ground drops', {
     at: [at('src/data/danger.js', "gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'),")],
     def: 'a scale ground drops ONE base item Level at every depth (Muster Barrows tier 3, item Level 60); depth raises only the Rare odds and the Trait rank',
@@ -192,9 +208,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'no roller reads it until wave 4'),
     ev: 'STATED (19-power-ledger.md section 2 rule 2)' }),
   L('ledger.ramp-slices', 'equipment', 'global', 'The power ledger: the ramp and the slice caps', {
-    at: [at('src/data/power-ledger.js', 'rampLevel: 200,'), at('src/data/power-ledger.js', 'buildStepsMax: 14,'), at('src/data/power-ledger.js', 'consumableStepsMax: 6,'), at('src/data/power-ledger.js', 'temperStepsMax: 5,'), at('src/data/power-ledger.js', 'clanStepsMax: 4,')],
-    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
-    range: 'rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax 5 to 8 (21 D-1); temperStepsMax 5',
+    at: [at('src/data/power-ledger.js', 'rampLevel: 200,'), at('src/data/power-ledger.js', 'synergyStepsMax: 19,'), at('src/data/power-ledger.js', 'buildStepsMax: 14,'), at('src/data/power-ledger.js', 'consumableStepsMax: 12,'), at('src/data/power-ledger.js', 'mealStepsMax: 6,'), at('src/data/power-ledger.js', 'temperStepsMax: 5,'), at('src/data/power-ledger.js', 'clanStepsMax: 4,')],
+    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the synergy slice (Traits that wait on a party member or an ability, synergyStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
+    range: 'rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); synergyStepsMax rank 3 of the largest synergy size, under a tier; consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5',
     touches: 'how much a build, a consumable kit and Temper are worth over a plain hero at each Level, and how early', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/danger.mjs', 'ledger: the caps at Levels 10 to 400, the clamp, the power step']], testReads: ['POWER_LEDGER', 'LEDGER_SLICES'],
     perturb: NP('not-built', 'no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4)'),
@@ -207,37 +223,42 @@ export const GEAR_ECONOMY = [
     tests: [['tests/hunt-core/status-effects.mjs', 'aura-party-rule: reach, one per key, the ally\'s cap, the power step, never cast']], testReads: ['AURAS'],
     perturb: NP('not-built', 'no move names an aura yet (the Wraps stay hidden); the Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json)'),
     ev: 'MEASURED (roads-run.mjs --plan e3, lane/e2-e3-statuses)' }),
-  /* THE ROADS SAMPLE (lane/roads-sample, 17-talent-tree.md v3, 19 L8): every number on a node is a lever of the build slice; the rules
-     and near fall-back are its dials. All dark behind TALENT_RULES.live */
-  L('roads.rules', 'equipment', 'global', 'The Roads: a point a Level, vow slots, the idle point\'s cost', {
-    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,'), at('src/data/talents.js', 'outPm: 10, full: 5, pastPm: 50,')],
-    def: 'one point a Level from pointFrom; vows at vowSlots Levels; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice); a rank on a move the hero casts gives that move RANK_BONUS (rankGives): outPm permille of its hit, heal or shield, or its byMove row, and past full ranks pastPm permille of it, never ramped',
-    range: 'RANK_BONUS outPm 10, full 5, pastPm 50 (owner 2026-12-22, gentler past the rank stones after two-hour hunts: 19 row 2); pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
-    touches: 'how much a hero loses by not spending, how many vows a build holds and when', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/hunt-core/talents.mjs', 'path-rules, idle-points, walk-through']], testReads: ['TALENT_RULES'],
-    perturb: NP('not-built', 'dark behind TALENT_RULES.live; the Lab runs it with tools/balance-program/redesign/roads/alloc-run.mjs'),
-    ev: 'STATED (17-talent-tree.md v3 section 2, 19-power-ledger.md row 2)' }),
-  L('roads.nodes', 'equipment', 'content', 'The Roads sample\'s nodes: crossroads, waystones and vows, in steps and move modifiers', {
-    at: [at('src/data/talents.js', "way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),"), at('src/data/talents.js', "effects: [step('defense', 18, 'last_stand', 'near_fall'), step('offense', -8, 'vow.last_stand')] }),"),
-      at('src/data/talents.js', "effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),"),
-      /* (lane/roads-countries) the whole map: one anchor in each country */
-      at('src/data/talents.js', "opt('heavy_strike', 'Heavy Strike',"), at('src/data/talents.js', "opt('wide_turn', 'Wide Turn',"), at('src/data/talents.js', "opt('deep_cuts', 'Deep Cuts',"), at('src/data/talents.js', "opt('aimed_shot', 'Aimed Shot',"), at('src/data/talents.js', "opt('chilling_lance', 'Chilling Lance',"),
-      /* (lane/roads-wave3) wave 3's three roads */
-      at('src/data/talents.js', "opt('riposte', 'Riposte',"), at('src/data/talents.js', "opt('long_stagger', 'Long Stagger',"), at('src/data/talents.js', "opt('deep_gash', 'Deep Gash',")],
-    def: 'each node\'s effects at full size: step rows in the build slice (x ramp, the net clamped at buildStepsMax x ramp) and move modifiers (numbers x ramp, tiles whole); a vow +18 on its condition and -8 always; and the engine pieces (lane/talent-effects): a heal over time, healing received, per-target output, more targets, a status\'s strength, mana returns, reactions with their clocks and caps, unit rules (src/data/talents.js MOD_FX, REACT_ON / REACT_DO, UNIT_FIELDS; src/core/hunt/heal-rules.js, reactions.js) (src/data/talents.js, src/core/talents.js grantsOf)',
-    range: 'crossroads options within 3 steps on any ground, waystones at most 3 on their best cell, vows +10 best / -8 worst (17 section 9)',
-    touches: 'which build is best on which ground, and the gap between the best saved build and the suggested road', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/hunt-core/talents.mjs', 'ramp-and-caps, engine-rows, real-settle-both-paths'], ['tests/hunt-core/talent-effects.mjs', 'every case']], testReads: ['TALENT_NODES'],
-    perturb: NP('not-built', 'dark behind TALENT_RULES.live; alloc-run.mjs measures the five allocations'),
-    ev: 'STATED (17-talent-tree.md v3 sections 5 to 7; the Lab sizes them)' }),
-  L('roads.near-fall', 'equipment', 'global', 'Near fall-back: how close to the stance\'s line a Roads condition fires', {
+  /* THE TALENTS (owner approved 2026-12-23): the Roads, The Hearth and the Favored Enemy, src/data/roads.js. They multiply a hero's own
+     numbers and never enter the build slice. Off behind hr_talent_config.live */
+  L('roads.rules', 'equipment', 'global', 'The Talents: points a Level, the second Road and Vow, Bonus Ranks, both Talents at a choice', {
+    at: [at('src/data/roads.js', 'hearthMax: 10,'), at('src/data/roads.js', 'secondRoadLevel: 100,'), at('src/data/roads.js', 'roadPoints: 26,'), at('src/data/roads.js', 'bonusTop: 5,'), at('src/data/roads.js', 'bothFrom: 300,'),
+      at('src/core/roads.js', 'road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),')],
+    def: 'one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; an unspent point costs nothing but itself',
+    range: 'Level 61: 26 Road and 30 Hearth Points; Level 1000: 57 and 60. Bonus Ranks never past 5 ranks a line (endless ones broke 8 of 24 Roads). First Vow 30, second Vow 200, both Talents from 300, at most 5',
+    touches: 'how many Talents a hero holds at a Level and what the late Levels still add', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/roads.mjs', 'points, steps, the second Road, Bonus Ranks'], ['tests/talent-roads.mjs', 'TR-TWINS: the server gives the same points at every Level']], testReads: ['ROAD_RULES'],
+    perturb: P('a patch on a line of ROAD_RULES; a cell hands each seat its build (cell.mjs learnedBySeat)'),
+    ev: 'MEASURED (2026-12-23, 72 four-hero hunts at Levels 22 to 200)' }),
+  L('roads.nodes', 'equipment', 'content', 'The Talents\' own numbers: ranks, choices, Vows, The Hearth and the Favored Enemy', {
+    at: [at('src/data/roads.js', "[opt('narrow_gate', 'Narrow Gate', [fx('packTaken', -800)])"), at('src/data/roads.js', "[opt('long_reach', 'Long Reach', [fx('type', 2500, 'primary')])"),
+      at('src/data/roads.js', 'export const HEARTH = Object.freeze(['), at('src/data/roads.js', 'export const FAVORED = Object.freeze(['), at('src/data/roads.js', 'export const LINES = Object.freeze({')],
+    def: 'each Talent\'s effect in hundredths of a percent of the hero\'s own number (damage dealt or taken, Critical Chance, health, healing, mana, food, one ability type), some on a condition (LINES: Health lines in permille, monsters in the fight), a few on the party or on every monster; src/core/roads.js grantsOf adds them, src/core/hunt/road-rows.js reads them at each blow, heal and shield, in amount.js and in the older chain of damage.js',
+    range: 'the two Talents of a choice each win on some ground, stance or party; a damage Vow +1 to 2% party XP; no condition under half Health',
+    touches: 'which build is best on which ground', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/roads.mjs', 'every effect, watched and with the browser closed']], testReads: ['ROADS', 'HEARTH', 'FAVORED'],
+    perturb: P('a patch on one Talent\'s line (no knob: the rows are content)'),
+    ev: 'MEASURED (2026-12-23, 72 four-hero hunts; each Road against no Talents and against its two neighbors)' }),
+  L('roads.limits', 'equipment', 'global', 'The most Talents may do', {
+    at: [at('src/data/roads.js', 'export const LIMITS = Object.freeze({')],
+    def: 'the helpful side of an effect is held at LIMITS (a drawback never is): own damage taken, healing received, mana, damage taken while wounded or against a pack; the last three count every source on the party (statuses, Signatures and Talents): party takes 20% less, monsters deal 20% less, party deals 15% more',
+    range: 'own damage taken 35%, healing received 30%, mana 50%',
+    touches: 'how far a stack of protection or party bonuses reaches', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/roads.mjs', 'the limits hold what helps, never a drawback']], testReads: ['LIMITS'],
+    perturb: P('a patch on the LIMITS line'),
+    ev: 'MEASURED (2026-12-23)' }),
+  L('signature.near-fall', 'equipment', 'global', 'Near fall-back: how close to the stance\'s line a Signature\'s reaction fires', {
     at: [at('src/core/hunt/talent-rows.js', 'export const NEAR_FALL_PM = 150;')],
-    def: 'a hero is near fall-back when its HP is under its stance\'s fall line (the holder\'s x HOLDER.linePm) plus NEAR_FALL_PM permille (src/core/hunt/talent-rows.js holds)',
-    range: '150 (17 section 5: 15 points over the line)',
-    touches: 'how often Last Stand and every near-fall node fires on each stance', out: SURVIVE, f: [],
-    tests: [['tests/hunt-core/talents.mjs', 'ramp-and-caps']], testReads: ['near_fall'],
-    perturb: NP('not-built', 'dark behind TALENT_RULES.live'),
-    ev: 'STATED (17-talent-tree.md v3 section 5)' }),
+    def: 'a hero is near fall-back when its HP is under its stance\'s fall line (the holder\'s x HOLDER.linePm) plus NEAR_FALL_PM permille (src/core/hunt/talent-rows.js nearFall); a reaction on `near_fall` queues as an ally crosses it',
+    range: '150 (15 points over the line)',
+    touches: 'how often a near-fall reaction fires on each stance (no Signature uses it today)', out: SURVIVE, f: [],
+    tests: [['tests/hunt-core/signature-rules.mjs', 'near-fall-ready']], testReads: ['near_fall'],
+    perturb: NP('not-built', 'no Signature row reacts to it'),
+    ev: 'STATED' }),
 
   /* THE INNER FLAME, TEMPER ON STEPS, IMBUEMENTS, CARRY-OVER AND PERSONAL LOOT (lane/flame-temper-build, 21-flame-temper-imbue-loot.md;
      all dark: four hr_flags switches in 1063-flame-temper.sql; the server reads each through 1063-flame-temper-catalogue.generated.sql) */
@@ -279,10 +300,10 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-1 to TS-4: ranks, prices, the seat, the gear part']], testReads: ['TEMPER_STEPS'],
     perturb: NP('not-built', 'the switch temper_steps is off and the Temper Kit is not an item; T1 measured with tools/balance-program/candidates/temper-5.json'),
     ev: 'STATED (21 section 2.2), T1 MEASURED +4.4 held steps (v1-climb 8 seeds x 12 h)' }),
-  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 2 steps each, 20 hunted hours, the fee', {
-    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  feeHoursPm: 400,'), at('src/data/imbue-rules.js', '  openBand: 15,'), at('src/data/imbue-rules.js', '  fullBand: 40,'), at('src/data/imbue-rules.js', '  smallPm: 500,'), at('src/data/imbue-rules.js', "convert: { element: 'ember', sharePm: 50 },")],
+  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 4 steps each, 20 hunted hours, no fee', {
+    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  steps: 4,'), at('src/data/imbue-rules.js', '  feeHoursPm: 0,'), at('src/data/imbue-rules.js', '  openBand: 15,'), at('src/data/imbue-rules.js', '  fullBand: 40,'), at('src/data/imbue-rules.js', '  smallPm: 500,'), at('src/data/imbue-rules.js', "convert: { element: 'ember', sharePm: 100 },")],
     def: 'three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)',
-    range: 'hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 3, lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee 0.2 to 0.6 (21 section 3.2)',
+    range: 'hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 5 (4 since 2026-12-23, owner: twice the size), lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee none (owner 2026-12-23; 0.2 to 0.6 before, 21 section 3.2)',
     touches: 'a consumable choice in place of a draught; Remains to the bench as well as the fire', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
     tests: [['tests/imbue.mjs', 'IM-1 to IM-4: the rows, life, the fee, the band']], testReads: ['IMBUE', 'IMBUE_RULES'],
     perturb: NP('not-built', 'the switch imbuements is off; the bench, the items and the fight conditions are owed (21 section 3.9)'),
@@ -374,8 +395,8 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('cons.rune-price', 'consumables', 'archetype', 'Store rune price by tier', {
     at: [at('src/data/supply-basics.js', 'export const STORE_RUNE_PRICE = ')],
-    def: 'the store\'s rune ladder by tier, DERIVED (econ.store-kit): 1 / 2 / 2 / 3 / 5 gold a cast (was the hand-typed 1 / 8 / 12 / 28 / 44)',
-    range: 'whole, never falling (B6)',
+    def: 'the store\'s rune ladder by tier, DERIVED (econ.store-kit) and held up by econ.rune-ladder: 1 / 3 / 5 / 8 / 12 gold a buy of two casts (Tyler 2026-12-23)',
+    range: 'whole, climbing with the grade (B6)',
     touches: 'the caster\'s and the axes\' supply bill (Rend spends a 1 g rune a cast on the default bar)', out: GOLD, f: ['E18'],
     perturb: P(),
     flags: [flag('contradictory', 'A default bar that spends gold (Rend on the two-axe default)', '44 X-REND-DEFAULT, CONFIRMED')],
@@ -503,9 +524,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'retired from play; tools/balance-program/stamina-day.mjs models the day'),
     ev: 'CONFIRMED (read)' }),
   L('econ.hunt-block', 'economy', 'global', 'Bought hunting block price', {
-    at: [at('src/data/time-blocks.js', 'priceHourPm: 2000,')],
-    def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4 then 6 hours of the hero\'s wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day\'s blocks',
-    range: '04 section 11: 2.0 hours of wage a block hour (band 1.5 to 2.5); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero\'s Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)',
+    at: [at('src/data/time-blocks.js', 'priceHourPm: 2150,')],
+    def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4.3 then 6.45 hours of the hero\'s wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day\'s blocks',
+    range: '2.15 hours of wage a block hour (band 1.5 to 2.5, 04 section 11; 2.0 until imbuements lost their fee, S-266); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero\'s Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)',
     touches: 'a gold sink and the hours past the 10 h day (14 h at most, 16 h with Premium)', out: [], f: [],
     tests: [['tests/hunting-blocks.mjs', 'the wage twin at every step, the day, two blocks at x1.5 priced on the wage, the third refused']], testReads: ['TIME_BLOCKS', 'blockPrice'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/stamina-day.mjs models the day'),
@@ -513,7 +534,7 @@ export const GEAR_ECONOMY = [
   L('econ.house-block-off', 'economy', 'global', 'What a larger house takes off a hunting block', {
     at: [at('src/data/homestead-tiers.js', 'const HOUSE_BLOCK_OFF_PM =')],
     def: 'permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)',
-    range: '0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block\'s band floor',
+    range: '0 to 250, never falling with size: 250 leaves the block at 1.61 hours of wage, over the band floor of econ.hunt-block (1.5)',
     touches: 'what a deed past the House is worth to a company that buys hunting', out: [], f: ['E43'],
     tests: [['tests/hunting-blocks.mjs', 'the twin by house size, the discounted price charged, the list price refused']], testReads: ['PROPERTY_TIERS'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it'),
@@ -602,6 +623,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/supplies-catalogue.mjs', 'B1: a shot at least the premium x its partner\'s book'], ['tests/econ-levers.mjs', 'EL-PRICE']], testReads: ['BASIC_AMMO_PREMIUM'],
     perturb: P(),
     ev: 'was 1 before lane/econ-levers. MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows from a held start, 6 seeds x 8 h, seeds 1000-1005: tools/balance-program/redesign/econ/after-muster-L60.json): shots 1,519 and runes 969 gold a hero-hour of the Steady four at Level 60 (2 g a mithril arrow and an Etched rune)' }),
+  L('econ.rune-ladder', 'economy', 'global', 'The least a store rune costs, by grade', {
+    at: [at('src/data/supply-basics.js', 'export const STORE_RUNE_FLOOR = Object.freeze([1, 3, 5, 8, 12]);')],
+    names: ['STORE_RUNE_FLOOR'],
+    def: 'one buy (CHARGE_SHEAF casts) of a store rune costs at least STORE_RUNE_FLOOR[grade - 1] gold, Chalked to Graven (store-kit.js storeTerms `least`)',
+    range: 'RULED (Tyler 2026-12-23): 1, 3, 5, 8 and 12. It must climb: the book floor sold Scored and Etched at one price, and deep Danger lifted Chalked to it',
+    touches: 'the caster\'s and the healer\'s store bill', out: GOLD, f: ['E18'],
+    tests: [['tests/econ-levers.mjs', 'EL-RUNES: the ladder is the ruling and climbs at every store step to 200']], testReads: ['STORE_RUNE_FLOOR'],
+    perturb: P(),
+    ev: 'MEASURED (lane/rune-prices 2026-12-23, v1-climb.mjs Muster Barrows Level 60, 4 seeds x 7 h: tools/balance-program/redesign/econ/rune-prices-muster-L60.json): the four\'s kit is 0.15 / 0.18 / 0.20 of pay on Careful / Steady / Bold (Steady 0.16 at the old prices)' }),
   L('econ.charge-sheaf', 'economy', 'global', 'Shots or casts one store charge buy gives', {
     at: [at('src/data/supply-basics.js', 'export const CHARGE_SHEAF = 2;')],
     names: ['CHARGE_SHEAF'],

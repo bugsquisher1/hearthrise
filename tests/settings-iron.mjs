@@ -90,6 +90,9 @@ function pure() {
   for (const [want, was, now] of [['end', {}, { hunt: { id: 'h', ended: true } }], ['die', {}, { hunt: { id: 'h', ended: true, died: true } }], ['done', { hunt: { id: 'h', trains: true } }, { hunt: { id: 'h', trains: true, ended: true } }], ['end', {}, { hunt: null }],
     ['done', { job: { id: 'j', name: 'x', endsAt: 900 } }, {}], ['', { job: { id: 'j', name: 'x', endsAt: 5000 } }, {}], ['stam', {}, { full: true }], ['rare', {}, { found: [{ id: 'p' }] }], ['', {}, {}], ['', { found: null }, { found: [{ id: 'p' }] }]])
     if (news(was, now) !== want) fails.push('ST-10 ' + JSON.stringify([was, now]) + ' is told as "' + news(was, now) + '", want "' + want + '"');
+  /* a leader's pick read in the background is said whatever the picks: the server takes that read for "told" (1912-party-told-before-bold.sql) */
+  const warn = (a, b) => newsBetween(Object.assign({}, base, { warned: a }), Object.assign({}, base, { warned: b })).map((n) => [n.id, n.pick, n.text].join()).join('|'), W1 = { id: 'w1', text: 'Ana picked X on Bold.' };
+  if (warn([], [W1]) !== 'warn:w1,,Ana picked X on Bold.' || warn([W1], [W1]) || warn(undefined, undefined)) fails.push('ST-10 a leader\'s pick read in the background is told as ' + JSON.stringify([warn([], [W1]), warn([W1], [W1])]));
   /* the keys: only a whole, unshared set is a pick; the shipped keys are all ones a player may take back; a line names the key of now */
   if (Object.values(KEY_OWNERS).some((k) => !mayTake(k)) || keysOf('inventory=k') || keysOf('inventory=w') || keysOf('nobody=b') || !keysOf('inventory=k configure-action=b')) fails.push('ST-11 what counts as a pick of keys is wrong');
   setKeyWord('tally=e house=q');
@@ -294,6 +297,10 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(6000);
         const notes = await page.evaluate(() => window.__notes);
         if (!told || notes.length !== 1 || !/hunt ended/.test(notes[0])) fails.push('ST-10 a hunt that ended in the background is told as ' + JSON.stringify(notes));
+        s.env.party_notices = [{ id: '22222222-0000-4000-8000-000000000001', kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'bold' }];
+        await pushEnvelope(page, s);
+        const warned = await wait(page, () => window.__notes.length > 1, null, 12000), last = (await page.evaluate(() => window.__notes)).slice(1);
+        if (!warned || last.length !== 1 || !/^Bramwell picked Mosslight Glade on Bold/.test(last[0])) fails.push('ST-10 a leader\'s pick on Bold is told in the background as ' + JSON.stringify(last));
       }
       if (errors.length) fails.push('ST-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -465,6 +472,7 @@ const MUTANTS = [
   ['ST-8 Reduced Motion leaves the stylesheets alone', 'src/render/motion.js', '  answerAll(doc);\n', ''],
   ['ST-8 a big purchase goes at once', 'src/shell/spend-ask.js', 'return total >= GOLD', 'return total < 0 && total >= GOLD'],
   ['ST-9 the frame rate limit is not kept', 'src/world/world-boot.js', 'if (last && t - last < frameGap(', 'if (last && t - last < 0 * frameGap('],
+  ['ST-10 a leader\'s pick is read in the background and not told', 'src/shell/desk-news.js', "if (w.text && !read.has(w.id))", 'if (false)'],
   ['ST-10 nothing is told in the background', 'src/shell/desk-news.js', 'const note = new win.Notification(', 'const note = {}; if (0) new win.Notification('],
   ['ST-11 the page never hears the new keys', 'src/shell/play-prefs.js', "setKeyWord(keys ? keys.v : '')", "setKeyWord('')"],
   ['ST-12 the password is never asked for', 'src/session/account-login.js', 'return r.ok ? null', 'return r ? null'],

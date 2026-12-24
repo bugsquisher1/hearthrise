@@ -17,7 +17,7 @@
 //             gone, the first store food is bought with 20 of its own in Storage
 //   RS-LEAVE  (SEC-S81, the Security review of S-81) BOTH PATHS: a hunt of 20 own shrimp, its line spent and under the low mark; a job
 //             lands 200 in Storage and the player presses Leave (the real verb): the saves to its end (one 1 s into the exit window) top up nothing, Storage keeps all
-//             200 and the bag comes home with its own less what it ate. The unfixed body carried all 200 home to the leaving hero's bag
+//             200 and gains its own less what it ate (1970: leftovers go to Storage). The unfixed body carried all 200 home to the leaving hero's bag
 //   RS-TWO   two heroes of one account, two hunts, one Storage stack: each top-up takes only what Storage holds when it runs (the
 //             first to its fill mark, the second the rest; a Withdraw between is honoured; a line whose top-up is on its way is in
 //             hand); every unit is counted once, every pair matched
@@ -153,14 +153,16 @@ const OWN0 = 20;
    hunt eat all 20 of its own before the minute-4 deposit (a store buy the rule allows: Storage held nothing yet); read alone it ate 11.
    Each path now starts from one counter (the house pattern: CARRY-HORIZON's SEED), so the verdict is the rule's, not the order's. */
 const SETTLE_SEED = 1000;
+/* (45 min since 2026-12-23, 30 before: with its own Stand Fast the sword and shield had eaten 36 of its 40 by minute 30) */
+const SETTLE_MIN = 45;
 export async function settleReading(db, M) {
   const play = (stepMs) => H.inTx(db, async () => {
     await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [SETTLE_SEED]);
     const clock = pinNow(db);
     await clock(T0);
-    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000 });
+    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000, talentAsks: true });
     const windows = [];
-    for (const t of H.ticksOf(stepMs, 30 * MIN)(h.from)) {
+    for (const t of H.ticksOf(stepMs, SETTLE_MIN * MIN)(h.from)) {
       /* a job lands Storage goods between two saves: at minute 4, before the settle that ends there */
       if (t === h.from + DEPOSIT_AT) await setStock(db, U, 0, {}, { cooked_shrimp: DEPOSIT });
       const r = await H.settleTo(db, M, t, { clock });
@@ -179,7 +181,7 @@ export function settleRed(x, tag = 'RS-SETTLE') {
     if (!p || !p.windows || !p.windows.length) { out.push(`${tag} harness: ${path} read nothing`); continue; }
     const last = p.windows[p.windows.length - 1];
     const firstBuy = p.windows.find((w) => w.store > 0);
-    if (!firstBuy) { out.push(`${tag} CONTROL ${path}: the hunt never reached the store in 30 minutes (${JSON.stringify(last)}): it ate too little to test`); continue; }
+    if (!firstBuy) { out.push(`${tag} CONTROL ${path}: the hunt never reached the store in ${SETTLE_MIN} minutes (${JSON.stringify(last)}): it ate too little to test`); continue; }
     if (firstBuy.own !== OWN0 + DEPOSIT || firstBuy.storage !== 0 || firstBuy.pending !== 0) {
       out.push(`${tag} ${path}: the first store food was bought at minute ${(firstBuy.t / MIN).toFixed(1)} with ${firstBuy.own} of its own eaten of ${OWN0 + DEPOSIT}, ${firstBuy.storage} in Storage and ${firstBuy.pending} on the way`);
     }
@@ -209,7 +211,7 @@ export async function leaveReading(db, M) {
   const play = (stepMs) => H.inTx(db, async () => {
     const clock = pinNow(db);
     await clock(T0);
-    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000 });
+    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000, talentAsks: true });
     let press = null, atPress = null;
     for (const t of H.ticksOf(stepMs, 10 * MIN)(h.from)) {
       const r = await H.settleTo(db, M, t, { clock });
@@ -244,8 +246,8 @@ export function leaveRed(x) {
       continue;
     }
     if (p.end.ended !== 'left') out.push(`RS-LEAVE ${path}: the hunt ended ${p.end.ended}, not left`);
-    if (p.pairs || p.end.storage !== LEAVE_STOCK || p.bag + p.end.own !== OWN0) {
-      out.push(`RS-LEAVE ${path}: a hunt told to leave was topped up from Storage: ${p.pairs} depot_restock row(s), Storage ${p.end.storage} of ${LEAVE_STOCK}, the bag came home with ${p.bag} after eating ${p.end.own} of its own ${OWN0}`);
+    if (p.pairs || p.end.storage !== LEAVE_STOCK + OWN0 - p.end.own || p.bag) {
+      out.push(`RS-LEAVE ${path}: a hunt told to leave was topped up from Storage: ${p.pairs} depot_restock row(s), Storage ${p.end.storage} of ${LEAVE_STOCK} and what came home (${OWN0} less the ${p.end.own} eaten), the bag ${p.bag}`);
     }
   }
   return out;
@@ -486,7 +488,7 @@ export function ammoUseRows() {
     const ppm = Math.round(ammoPerShot(def) * 1e6);
     if (honeOf({ ammo: id }, ITEMS)) { out[id] = { by: 'hone', ppm }; continue; }
     const roles = Object.keys(HUNT_ROLES).filter((r) => shootsItem(r, def)).sort();
-    if (roles.length) out[id] = { by: 'shot', ppm, roles };
+    if (roles.length) out[id] = { by: 'shot', ppm, roles, ...(def.firedBy ? { arm: def.firedBy } : {}) };
   }
   return out;
 }

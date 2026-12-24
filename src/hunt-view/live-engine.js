@@ -44,12 +44,15 @@ import { COMBAT_BALANCE } from '../core/combat.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { stepCost } from '../core/hunt/grid.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
-import { holderTank, roleOf, engaged, challengeable } from '../core/hunt/targeting.js';
+import { engaged } from '../core/hunt/targeting.js';
 import { testSlot, aimsAtMonsters, ignores } from '../core/hunt/conditions.js';
 import { aloneIn } from '../core/hunt/abilities.js';
 import { xpMultFor, partyDmgFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
+import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
+import { tankTurnsOf, holdsPackOf } from './pack-hold.js';
+export { tankTurnsOf, holdsPackOf };
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
 
 /* How many swings of world hashes are kept to judge a server commit against. */
@@ -126,49 +129,6 @@ export function timeSteps(steps, speedOf, memo) {
 }
 
 /**
- * WHO HOLDS THE PACK, LAP BY LAP (display only; bug #59, Andy 10-22: "the lead tank doesn't hold
- * aggro"). With two or more tanks ONE holds a lap: the leader's pick every lap (Tyler 2026-10-22,
- * "One tank holds"), else the tanks take turns, less any far weaker than the strongest
- * (src/core/hunt/targeting.js holderTank, every rule). Answers Map(unit -> turn) for every living
- * tank of `world`: 'every' (holds this lap and every lap after), 'now' (this lap only),
- * 'later-every' (every lap from the next: the leader's pick waits for the lap to end), a whole
- * number (laps until its turn), 'guard' (another tank is the leader's pick) or 'weak' (out of the
- * turns: too weak). Read by asking the engine's own holderTank of this lap and of the laps after it
- * (the pending pick, world.holdNext, in force from the next), never a second copy of its rules.
- */
-export function tankTurnsOf(world) {
-  const out = new Map();
-  if (!world || !Array.isArray(world.units)) return out;
-  const tanks = world.units.filter((u) => u.alive && roleOf(u) && roleOf(u).tank);
-  const runs = isInt(world.runs) && world.runs > 0 ? world.runs : 0;
-  const laps = [];
-  for (let lap = 0; lap <= tanks.length; lap++) {
-    const h = holderTank({ world: lap === 0 ? world : Object.assign({}, world, { runs: runs + lap, hold: world.holdNext }) });
-    laps.push(h ? h.id : null);
-  }
-  const later = laps.slice(1);
-  const picked = tanks.some((u) => u.id === world.holdNext);
-  for (const u of tanks) {
-    const now = laps[0] === u.id, every = later.length > 0 && later.every((id) => id === u.id), next = later.indexOf(u.id);
-    out.set(u.id, now && every ? 'every' : now ? 'now' : every ? 'later-every' : next >= 0 ? next + 1 : picked ? 'guard' : 'weak');
-  }
-  return out;
-}
-
-/**
- * DOES TANK `unit` HOLD THE PACK (display only; bug #61, Andy 10-22: "Challenge never procs")? Every engaged
- * foe of it (targeting.js engaged: in a hunt, every engaged monster) of `world` is on it, so its Challenge has nothing to take (the engine's own challengeable, the
- * reach the auto-cast and the bar slot share). False with nothing engaged, or for a hero that is no tank.
- */
-export function holdsPackOf(world, unit) {
-  const inst = { world };
-  const u = world && Array.isArray(world.units) ? world.units.find((x) => x.id === unit) : null;
-  if (!u || !u.alive || !roleOf(u) || !roleOf(u).tank) return false;
-  const on = engaged(inst, u);
-  return on.length > 0 && on.every((m) => m.target === unit) && challengeable(inst, u).length === 0;
-}
-
-/**
  * THE ENGINE'S OWN TEST OF A BAR SLOT (display only; SAY WHY, Tyler 2026-10-25: a slot that isn't firing says which of its
  * conditions holds it back). For `member`'s hero in `world`, a function slot -> { pass, mask, ignored }: conditions.js testSlot,
  * the one test the settle walks, so the words can't disagree with the fight. It writes nothing to the world, so asking can never
@@ -179,7 +139,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
   const u = world && Array.isArray(world.units) ? world.units.find((x) => x.id === member.unitId) : null;
   const inst = { world, grid };
   if (!u || !u.alive || !engaged(inst, u).length) return null;
-  const h = { hs: member.hs, range: member.hero.range, ammo: member.hero.ammo, items };
+  const h = { hs: member.hs, range: member.hero.range, ammo: member.hero.ammo, arm: member.hero.arm || null, items };
   const target = world.units.find((x) => x.id === u.target) || null;
   return (slot) => {
     const t = testSlot(inst, u, h, slot, atMs);
@@ -244,6 +204,8 @@ export function createLiveEngine(o) {
       hashes: new Map(), texts: new Map(), starved: false, drawn: new Map(), end: null, boss: null,
       /* THE HUD'S LEDGER (src/shell/hud-predict.js; display only): the viewer's Level XP and kills this prediction played, by swing end */
       gains: [{ at: Number(live.instance.next_swing_at_ms), lx: 0, kills: {}, share: {} }],
+      /* what stands on each hero, from when to when (./effect-ledger.js; display only) */
+      effects: openEffects(world, Number(live.instance.next_swing_at_ms), st && st.instance === String(live.instance.id) ? st.effects : null),
       self: (live.members.find((m) => m.self) || {}).unitId ?? null,
       setup: setupOf(live), peers: peerKeysOf(live),
       /* a hero's Level XP and the party's damage at an instant (src/core/live-events.js), null when no window */
@@ -288,6 +250,7 @@ export function createLiveEngine(o) {
     s.next = sim.nextSwingAtMs;
     noteEnd(s, sim, at); noteBoss(s, sim, monsters);
     noteGains(s, sim, monsters, viewerCoinPm(s));   // the swing's coin multiple for the HUD's gold line, display only
+    noteEffects(s.effects, s.world, before, sim.events, s.next);
     if (s.world) {
       const text = encodeWorld(s.world);
       s.hashes.set(s.world.swing, worldKey(s.world));
@@ -457,6 +420,11 @@ export function createLiveEngine(o) {
       const w = st.world;
       if (!w || !Number.isSafeInteger(w.towerFloor)) return { floor: st.towerFloor, endsAtMs: null, atMs: st.next };
       return { floor: w.towerFloor, endsAtMs: towerEndsAt(w, towerOf(st.where.ground)), atMs: st.next };
+    },
+    /** What stands on hero `unit` at server instant `t` (./effect-ledger.js effectsAt), and the Signature it wears: { list, signature }. Null when none runs. */
+    effects(unit, t) {
+      const u = st && st.world && !st.ended ? st.world.units.find((x) => x.id === unit) : null;
+      return u ? { list: effectsAt(st.effects, unit, t), signature: u.signature || null } : null;
     },
     /** The server instant of the next swing boundary (null when not running). */
     nextAt: () => (st ? st.next : null),

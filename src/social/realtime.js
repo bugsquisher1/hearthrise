@@ -13,7 +13,9 @@
 //                                                   a friend's ask, answer or removal (event
 //                                                   'social': no state, 1091-social-nudge.sql), a clan's
 //                                                   invite or removal of it (event 'clan': the server's
-//                                                   words, 1127-clan-nudge.sql, clanWordOf)
+//                                                   words, 1127-clan-nudge.sql, clanWordOf), a Market
+//                                                   sale of its goods with the gold it brought (event
+//                                                   'market', 1803-market-sale-push.sql, saleOf)
 // A message is { t, line } with `line` the server's row (hr_chat_row /
 // hr_whisper_row), handed on as the server wrote it. GLOBAL COMES IN SMALL
 // BATCHES (31-1, supabase/migrations/1041-social-clans.sql hr_chat_global_flush):
@@ -21,7 +23,8 @@
 // subscription any more: the WAL poller those cost (38.6 % of database time,
 // 2026-10-23) has nothing to decode (tests/realtime-cost.mjs).
 // createSocialRealtime(client, token, rejoin) answers { chat(uid, channels, onRow, onJoin),
-// whispers(uid, onRow, onJoin), social(uid, onNudge, onJoin), clan(uid, onWord), bindings() }, each subscription returning leave().
+// whispers(uid, onRow, onJoin), social(uid, onNudge, onJoin), clan(uid, onWord), sales(uid, onSale, onJoin), bindings() }, each subscription
+// returning leave().
 // onJoin() runs after EVERY (re)join of a topic the subscription listens on, so
 // its store re-reads the history it may have missed while the socket was down:
 // a blip loses nothing. A TOPIC THE SERVER CLOSES IS JOINED AGAIN: supabase-js
@@ -50,6 +53,14 @@ export function clanWordOf(m) {
   if (!p || p.t !== 'clan' || !CLAN_WORDS.includes(p.kind) || !s(p.clan, 24)) return null;
   return { kind: p.kind, clan: p.clan, tag: s(p.tag, 8), clanId: typeof p.clan_id === 'string' && UUID.test(p.clan_id) ? p.clan_id : null, by: s(p.by, 24) };
 }
+/** A Market sale of this account's goods, or its Wanted met, or goods or gold back from an expiry, as the server wrote it
+    (1803-market-sale-push.sql, 1804-market-word-push.sql): { row: as History says it
+    (market-news.js historyRowOf), purse: the account's gold after it and its version, { gold, v }, or null when unsaid }, or null. Pure. */
+export function saleOf(m) {
+  const p = m && m.payload, whole = (v) => Number.isSafeInteger(v) && v >= 0;
+  if (!p || p.t !== 'market' || !p.row || typeof p.row !== 'object') return null;
+  return { row: p.row, purse: whole(p.gold) && whole(p.gold_v) ? { gold: p.gold, v: p.gold_v } : null };
+}
 const linesOf = (m) => (m && m.payload && Array.isArray(m.payload.lines) ? m.payload.lines : []);
 /* A join that stood this long before the server closed it starts the wait over; one closed sooner waits longer each time. */
 const STEADY_MS = 60000;
@@ -66,7 +77,7 @@ const STEADY_MS = 60000;
  */
 export function createSocialRealtime(client, token, { delay, fresh, setTimer = setTimeout, clearTimer = clearTimeout, now = Date.now }) {
   const live = new Set();   // the leave() of every topic this client holds, joined or waiting to be again
-  let inbox = null;         // { uid, leave, line: Set, whisper: Set, social: Set, join: Set }
+  let inbox = null;         // { uid, leave, line: Set, whisper: Set, social: Set, clan: Set, sale: Set, join: Set }
   function auth() { try { client.realtime.setAuth(token()); } catch (e) { /* the join reports it */ } }
   /* Hold one topic: joined now, and again after the server closes it. Answers its leave(). */
   function join(topic, events, onJoin) {
@@ -105,10 +116,11 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
     if (inbox && inbox.uid === uid) return inbox;
     if (inbox) { inbox.leave(); inbox = null; }
     if (live.size >= CHAT_LIMITS.realtimeBindingsMax) return null;
-    const box = { uid, leave: null, line: new Set(), whisper: new Set(), social: new Set(), clan: new Set(), join: new Set() };
+    const box = { uid, leave: null, line: new Set(), whisper: new Set(), social: new Set(), clan: new Set(), sale: new Set(), join: new Set() };
     const fan = (set) => (m) => { const row = lineOf(m); for (const fn of Array.from(set)) fn(row); };
     box.leave = join('chat:inbox:' + uid.toLowerCase(), { line: fan(box.line), whisper: fan(box.whisper),
-      clan: (m) => { const w = clanWordOf(m); if (w) for (const fn of Array.from(box.clan)) fn(w); }, social: () => { for (const fn of Array.from(box.social)) fn(); } },
+      clan: (m) => { const w = clanWordOf(m); if (w) for (const fn of Array.from(box.clan)) fn(w); },
+      market: (m) => { const s = saleOf(m); if (s) for (const fn of Array.from(box.sale)) fn(s); }, social: () => { for (const fn of Array.from(box.social)) fn(); } },
       () => { for (const fn of Array.from(box.join)) fn(); });
     inbox = box;
     return box;
@@ -122,7 +134,7 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
     return () => {
       box[kind].delete(onRow);
       if (onJoin) box.join.delete(onJoin);
-      if (inbox === box && !box.line.size && !box.whisper.size && !box.social.size && !box.clan.size) { box.leave(); inbox = null; }
+      if (inbox === box && [box.line, box.whisper, box.social, box.clan, box.sale].every((s) => !s.size)) { box.leave(); inbox = null; }
     };
   }
   return {
@@ -167,6 +179,12 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
     ping(onMs) {
       const socket = client.realtime && client.realtime.socketAdapter && client.realtime.socketAdapter.socket;
       try { return !!socket && typeof socket.ping === 'function' && socket.ping(onMs) !== false; } catch (e) { return false; }
+    },
+    /** A Market sale of this account's goods, as it happens: onSale(saleOf); onJoin() after every (re)join, for one the socket missed.
+        Rides the inbox: no join of its own. */
+    sales(uid, onSale, onJoin) {
+      if (typeof uid !== 'string' || !UUID.test(uid)) return () => {};
+      return onInbox(uid, 'sale', onSale, onJoin);
     },
     /** How many topic joins this client holds now (a test probe and a cost readout). */
     bindings: () => live.size,

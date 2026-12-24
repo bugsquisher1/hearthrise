@@ -24,7 +24,7 @@ import { breakParts } from '../../../core/break-down.js';
 
 /* The chest verbs load on need: a Rare goes into a chosen chest only while the new interface's Storage stands open on one, and that window
    has loaded them already (src/session/storage-chests.js; tools/lib/site-delivery.mjs RUNTIME_MODULES). Off the town's load (SITE-10). */
-const chestVerbs = () => lateImport(new URL('../../../session/storage-chests.js', import.meta.url).href + new URL(import.meta.url).search);
+export const chestVerbs = () => lateImport(new URL('../../../session/storage-chests.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /** The slot line's piece presses (data-hs-act). */
 export const PIECE_ACTS = new Set(['wear-piece', 'wear-piece-on', 'sell-piece', 'break-piece', 'store-piece']);

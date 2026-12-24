@@ -24,6 +24,7 @@ import { newHuntSession, takeLine } from './action-rules.js';
 import { makeGoalCounter, makeBestiaryCounter, makeCollectionCounter } from './goals.js';
 import { MONSTERS } from '../data/monsters.js';
 import { honeOf, honeWornAt, ammoPerShot } from './ammo.js';
+import { shotArmOf } from '../data/hunt-roles.js';
 import { armourValues, steadyPmOf } from './mitigation.js';
 import { isRune } from '../data/runes.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
@@ -142,7 +143,7 @@ export function heroSnapshot(state, c) {
   /* DAMAGE AND HEALING ON WORN GEAR (combat.js equipmentStats mightPm, a Catacombs helmet's), the same (src/core/hunt/amount.js mightSteps). */
   const mightPm = c.eq && c.eq.mightPm > 0 ? c.eq.mightPm : 0;
   /* THE GEAR PART (src/core/hunt/danger.js gearPartPm, the gear table's): what the power step reads on the Danger scale, only there. */
-  const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps);
+  const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);
   /* THE SKILL PART (src/core/bands.js, lane/foundations-block): the skill of the style in use, as the Level the reference career reaches it, over
      the hero's own Level, in thousandths (0 on the career line; the power step reads it at POWER.weightSkillPm, on the Danger scale only) */
   const level = charLevelFromXp(state.levelXp);
@@ -151,14 +152,14 @@ export function heroSnapshot(state, c) {
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only; lane/stage3-pipeline): the gear part split into the
      armor and ward ratings by weight, the weapon's top share of a reference health (data/amount.js blowTopBp), the crit chance and a
      damage food's bonus, each turned into conditional steps there. Every hero carries them; off the scale nothing reads them. */
-  const dg = defenseGearPm(c.equipment, c.items, c.temperSteps);
-  /* THE AMMO'S STEPS on the scale (data/amount.js ammoSteps), and TEMPER'S OWN PART of the three ratings for the grounds off it (amount.js
+  const dg = defenseGearPm(c.equipment, c.items, c.temperSteps, c.wornRarity);
+  /* THE AMMO'S STEPS on the scale (data/amount.js ammoSteps), and TEMPER'S AND RARITY'S OWN PART of the three ratings for the grounds off it (amount.js
      chainSteps: they read no item Level), each only on a hero that has it */
   const ammo = c.equipment && c.equipment.ammo, ammoRow = ammo && c.items ? c.items[ammo] : null;
   /* (ammo the worn weapon has no use for, a whetstone on a bow, adds nothing, as its typed bonus does not) */
   const ammoSt = ammoRow && ammoRow[(c.profile || DEFAULT_PROFILE).strengthBonusField] > 0 ? ammoStepsOf(ammo) : 0;
-  const bare = c.temperSteps ? defenseGearPm(c.equipment, c.items, null) : null;
-  const temperPm = bare ? { offense: gearPm - gearPartPm(c.equipment, c.items, null), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm } : null;
+  const bare = defenseGearPm(c.equipment, c.items, null, false);
+  const temperPm = { offense: gearPm - gearPartPm(c.equipment, c.items, null, false), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm };
   const wt = (c.eq && c.eq.weaponType) || 'neutral';
   const blowBp = Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, wt) ? AMOUNT.blowTopBp[wt] : AMOUNT.blowTopBp.neutral;
   const critPm = Math.round((Number(roll.critChance) || 0) * 1000);
@@ -166,8 +167,9 @@ export function heroSnapshot(state, c) {
   return { acc: Math.round(roll.accuracy * 1000), maxHit: Math.max(1, Math.floor(roll.maxHit)), def, armour: armourValues(c.equipment, c.items), level,
     gearPm,
     skillGapPm,
-    armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, critPm, buffDmgPm,
-    ...(ammoSt ? { ammoSt } : {}), ...(temperPm && temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
+    /* (the weapon's type, what a monster is weak to or resists on every hit: damage.js) */
+    armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, weaponType: wt, critPm, buffDmgPm,
+    ...(ammoSt ? { ammoSt } : {}), ...(temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
     /* THE BANE (src/core/bane.js baneIndex), the same: what its moves read (damage.js moveBanePm; a swing's is in its rolls), only on a hero that wears one */
     ...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),
     ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}) };
@@ -342,7 +344,9 @@ export function memberSide(mi, ctx) {
   const h = mi.hero || {};
   const snapCtx = { eq, equipment, items, bonus, setBonus, profile,
     /* TEMPER ON STEPS (src/core/temper-steps.js): the server's seated ranks by slot (hr_perks_of temperSteps; empty while its switch is off) */
-    temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null };
+    temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null,
+    /* THE RARITY EACH SLOT WEARS (src/core/gear-level.js), from the same read; none: every slot's is its item row's own */
+    wornRarity: mi.perks && mi.perks.wornRarity ? mi.perks.wornRarity : null };
   /* THE HONE (src/core/ammo.js honeOf, lane c-work-fixes 2026-10-22): a whetstone is worn by this
      hero's swing clock (honeWornAt over the persisted swing index) from the hunt's own stock, and it
      pays its bonus only while the hunt still carries one: a spent or unpacked stone is the bare
@@ -431,14 +435,12 @@ export function memberSide(mi, ctx) {
       hero: { role: h.role, element: h.element || '', settings: h.settings || null,
         slots: h.slots || [], stopRules: h.stopRules || [], density: h.density || 0, lead: h.lead === true,
         /* the Danger scale's plan (src/core/hunt/danger.js riskOf), only on a hero whose plan names one: a hunt off the scale reads none */
-        ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0 } : {}),
+        ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0, ...(Number.isInteger(h.depthLimit) ? { depthLimit: h.depthLimit } : {}) } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
-        /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the build the settle grants at every boundary (combat-sim.js
-           syncUnit), only on a hero that has one */
-        ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),
-        /* THE STANDING RULE the build plays through (src/core/talents.js standingBuild; hunt-spawn.js heroSetup `standing`): only while it is on */
-        ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),
+        fallTogether: h.fallTogether === true,
+        /* THE TALENTS (src/core/roads.js; hunt-spawn.js heroSetup): only on a hero handed them */
+        ...(h.roads && typeof h.roads === 'object' ? { roads: h.roads } : {}),
         /* THE LEVEL ITS BAR WAS PLACED AT and its source (hunt-spawn.js heroAtLevel), only on a hero a Level decides */
         ...(Number.isInteger(h.barLevel) && h.barSource && typeof h.barSource === 'object' ? { barLevel: h.barLevel, barSource: h.barSource } : {}),
         /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js; hunt-spawn.js heroSetup): DARK, only on a hero handed them */
@@ -447,7 +449,9 @@ export function memberSide(mi, ctx) {
         ...(Array.isArray(h.wornImbues) && h.wornImbues.length ? { wornImbues: h.wornImbues } : {}),
         /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js; hunt-spawn.js heroSetup): DARK, only on a hero handed one */
         ...(typeof h.wornSignature === 'string' && h.wornSignature ? { wornSignature: h.wornSignature } : {}),
-        actionSet: h.actionSet || 'hunt', range: h.range || 1, ammo: equipment.ammo || null },
+        actionSet: h.actionSet || 'hunt', range: h.range || 1, ammo: equipment.ammo || null,
+        /* THE WEAPON THAT SHOOTS (hunt-roles.js shotArmOf): a crossbow fires bolts alone, a bow arrows alone; null shoots nothing */
+        arm: shotArmOf(items && equipment.weapon ? items[equipment.weapon] : null) },
     },
   };
 }
@@ -521,7 +525,7 @@ const STORE_SHOT_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
 /* A shot's key in the frozen `shots` table: the item it spent and its share (1000 = carried, whole). */
 const shotKey = (ammo, sharePm) => String(ammo) + '|' + (Number.isInteger(sharePm) && sharePm >= 0 && sharePm < 1000 ? sharePm : 1000);
 /* One roll against a monster, as the frozen row keeps it (frozenSide gives it back in playerCombatRolls' shape). */
-const vsRow = (r) => ({ accuracy: finiteOr(r.accuracy, 0), critChance: finiteOr(r.critChance, 0), damageMult: finiteOr(r.weak && r.weak.damageMult, 1),
+const vsRow = (r) => ({ accuracy: finiteOr(r.accuracy, 0), critChance: finiteOr(r.critChance, 0), damageMult: finiteOr(r.weak && r.weak.damageMult, 1), itemMult: finiteOr(r.weak && r.weak.itemMult, 1),
   ...(r.weak && r.weak.baneMult > 1 ? { baneMult: r.weak.baneMult } : {}) });
 
 /** The skills whose LEVEL the engine reads for a hero running `slots` (heroSlots rows): each ability's own skill (its unlock and rune version;
@@ -590,7 +594,7 @@ export function frozenOf(side, kinds, atMs, monsters) {
   return { hp: m.state.playerHp, maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana, regenPm: m.state.regenPm,
     snap: { ...(snap.ammoSt ? { ammoSt: snap.ammoSt } : {}), ...(snap.temperPm ? { temperPm: snap.temperPm } : {}), ...(snap.armorPm ? { armorPm: snap.armorPm } : {}), ...(snap.wornCutPm ? { wornCutPm: snap.wornCutPm } : {}), ...jewelSnap(snap), gearPm: snap.gearPm || 0,
       skillGapPm: snap.skillGapPm || 0,
-      armorGearPm: snap.armorGearPm || 0, wardPm: snap.wardPm || 0, blowBp: snap.blowBp || 0, critPm: snap.critPm || 0,
+      armorGearPm: snap.armorGearPm || 0, wardPm: snap.wardPm || 0, blowBp: snap.blowBp || 0, weaponType: snap.weaponType || 'neutral', critPm: snap.critPm || 0,
       buffDmgPm: snap.buffDmgPm || 0,
       acc: snap.acc, maxHit: snap.maxHit, def: snap.def, armour: snap.armour || null, level: snap.level }, vs, family: m.family, armoured: m.armoured === true,
     shield: m.shield === true, hero: m.hero, session, lv, shots };
@@ -612,7 +616,7 @@ export function frozenSide(row) {
   const snap = f.snap || { acc: 0, maxHit: 1, def: 0, armour: null };
   const vs = f.vs || {};
   const shots = f.shots && typeof f.shots === 'object' ? f.shots : {};
-  const rolled = (v) => ({ accuracy: v.accuracy, critChance: v.critChance, weak: { damageMult: v.damageMult, baneMult: v.baneMult || 1 } });
+  const rolled = (v) => ({ accuracy: v.accuracy, critChance: v.critChance, weak: { damageMult: v.damageMult, itemMult: v.itemMult || 1, baneMult: v.baneMult || 1 } });
   const member = {
     key: row.key, seat: row.seat, unitId: Number.isInteger(row.unitId) ? row.unitId : null, hs, state, fx: {},
     family: f.family, armoured: f.armoured === true, shield: f.shield === true,
@@ -628,7 +632,7 @@ export function frozenSide(row) {
       if (m === null || m === undefined) return { maxHit: s ? s.maxHit : snap.maxHit };
       const k = kind || KIND_OF.get(m);
       const v = s ? s.vs[k] : vs[k];
-      return v ? rolled(v) : { accuracy: snap.acc / 1000, critChance: 0, weak: { damageMult: 1 } };
+      return v ? rolled(v) : { accuracy: snap.acc / 1000, critChance: 0, weak: { damageMult: 1, itemMult: 1 } };
     },
     snapshot: () => snap,
     /* its worn +skill, from the frozen snapshot (heroSnapshot): its blow (snap.maxHit) already carries it, so its spells grow with it as on the server */

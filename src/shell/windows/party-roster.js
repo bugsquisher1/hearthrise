@@ -229,6 +229,7 @@ export function patchRoster(root, ctx, sc, p) {
   patchOff(root.querySelector('[data-hs-act="disband"]'), disbandOff(r), sc.pending);
   patchOff(hunts, rejoinOff(back), sc.pending);
   patchRule(root, ruleView(r), sc.pending);
+  patchRule(root, ruleView(r, 'fall'), sc.pending);
   patchGuideHost(root, ctx, sc, r.members.length);
   patchLeaveOwn(root, leaveOwnView(ctx.account, ctx.character), sc);
 }
@@ -237,7 +238,7 @@ export function patchRoster(root, ctx, sc, p) {
 export function actRoster(ctx, action, repaint, sc, el) {
   /* Rejoin opens on the party's ground whatever line the Hunts window last showed (QA pass 13); Pick hunt, as it was left */
   if (action === 'party-hunts') { const h = huntOf(ctx.character); ctx.wm.goTo('hunts', { tab: rejoinOf(partyMembershipOf(ctx.character), h && !h.ended ? h : null) }); return true; }
-  if (ruleAct(ctx, ctx.character, sc, repaint, action, ruleView(rosterOf(ctx.character)))) return true;
+  if (ruleAct(ctx, ctx.character, sc, repaint, action, rosterOf(ctx.character))) return true;
   if (leaveOwnAct(ctx, ctx.character, sc, repaint, action)) return true;
   if (actGuideHost(ctx, action, repaint, sc, el)) return true;
   if (action === 'lead-pin' || action === 'lead-unpin') {

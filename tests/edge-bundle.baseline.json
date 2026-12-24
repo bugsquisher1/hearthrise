@@ -1495,14 +1495,74 @@
         "why": "the Greenfire Smelter's two creatures cast its own two spell rows (closed ground)"
       },
       {
-        "bytes": 4253214,
+        "bytes": 4264449,
         "on": "2026-12-23",
-        "why": "the Culvert Bat keeps the hero it is on: monsters.js keepsTarget and its one reader in monster-roles.js"
+        "why": "S-266, owner 2026-12-23 'Build all four': item Levels by rarity (gear-level.js), weapon resistances on every monster row, Depths past 20 on Bold with the Depth Limit, and it94d5's Trait and Signature conditions; rules and rows the engine reads"
       },
       {
-        "bytes": 4253522,
+        "bytes": 4264764,
         "on": "2026-12-23",
-        "why": "Quickthorn Maze and Greenfire Smelter open (S-241b)"
+        "why": "the join of S-266 with set/v0.3.40 504f298671 (the Smelter's two spell rows, the Thicket's raise)"
+      },
+      {
+        "bytes": 4264821,
+        "on": "2026-12-23",
+        "why": "two Very Rare pairs no hero can use both halves of join the banned list (gear-steps.js), measured with rarity stats and weapon weaknesses"
+      },
+      {
+        "bytes": 4265551,
+        "on": "2026-12-23",
+        "why": "S-276 (1947-depth-at-the-end.sql): each hero's end says the step and Risk it left at (combat-sim.js endMember leftAt, accrue-hunt.js hunt.ended.danger), code and its comments"
+      },
+      {
+        "bytes": 4290729,
+        "on": "2026-12-23",
+        "why": "each weapon type its own abilities (fifteen new, none shared), joined on the Bold Depth Limit, stats by rarity and weapon weaknesses"
+      },
+      {
+        "bytes": 4290744,
+        "on": "2026-12-23",
+        "why": "a saved Staff bar's old Mend slot is Clear Spring"
+      },
+      {
+        "bytes": 4291359,
+        "on": "2026-12-23",
+        "why": "the weapon abilities joined with v0.3.40: the Culvert Bat that keeps its hero and the reworded lines the engine's data carries"
+      },
+      {
+        "bytes": 4291665,
+        "on": "2026-12-23",
+        "why": "v0.3.41's two grounds joined under the weapon abilities (their rows, words and Traits)"
+      },
+      {
+        "bytes": 4223699,
+        "on": "2026-12-23",
+        "why": "cut locked in (67966 bytes)"
+      },
+      {
+        "bytes": 4231507,
+        "on": "2026-12-24",
+        "why": "The eight Traits of Levels 32 to 50, their five conditions and the early Trait sizes (traits.js, trait-rules.js, gear-steps.js) are what a hunt settles on."
+      },
+      {
+        "bytes": 4232140,
+        "on": "2026-12-24",
+        "why": "the tank armor rule (owner 2026-12-23): heavy counts more beside a shield, and its reader of the worn role"
+      },
+      {
+        "bytes": 4243137,
+        "on": "2026-12-24",
+        "why": "the v0.3.41 and v0.3.42 release code joined under the new abilities, Talents and Traits: party rules, crossbow bolts and their rows (S-291), Mossback's free supplies"
+      },
+      {
+        "bytes": 4243154,
+        "on": "2026-12-24",
+        "why": "holdPick moved from combat-sim.js (over its 600 lines) to pull-cycle.js: one export and one import more"
+      },
+      {
+        "bytes": 4243609,
+        "on": "2026-12-24",
+        "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
       }
     ]
   }

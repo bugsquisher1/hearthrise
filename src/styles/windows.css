@@ -667,6 +667,12 @@
 .hw-hd-foot .hw-hunt-alone { order: 3; margin-left: auto; }
 .hw-hd-foot:has(.hw-hunt-alone:not([hidden])) .hw-plan-here { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty { display: none; }
+/* how deep Bold may go and how deep this party has been (depth-limit.js), on the foot's second line */
+.hw-limit { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 18px; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-limit[hidden], .hw-limit > [hidden] { display: none; }
+.hw-limit > * { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.hw-limit b { color: var(--ink); font-weight: 700; }
+.hw-hd-foot .hw-limit .hh-seg { min-height: 26px; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
 /* Go as: the setups as lines, chosen the way a ground is (lifted, outlined in gold, the gold bar): the weapon's own
@@ -765,7 +771,11 @@
 .hw-enter-why { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink); }
 .hw-enter-why:empty { display: none; }
 /* A message or a block reason takes its own row above the buttons, never squeezed to a word a line beside them (play pass 11-28). */
-.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }
+.hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; order: -1; }
+/* each reason with the press that ends it (../shell/stop-jobs.js) */
+.hw-enter-holds:not([hidden]) { flex: 1 0 100%; display: grid; gap: 4px; }
+.hw-enter-holds > div:not([hidden]) { display: flex; align-items: center; gap: 4px 10px; }
+.hw-enter-holds button { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }
@@ -1137,12 +1147,12 @@
      as wide as the word it shows; the search keeps its glass and takes the row while typed in */
   .hs-win .hw-cats { display: none; }
   .hs-win .hw-catpick:not(.is-off) { display: block; flex: none; }
-  .hw-find:has(> .hw-catpick) :is(.hw-catpick, .hw-sort select) { field-sizing: content; }
+  .hw-find:has(> .hw-catpick) :is(.hw-catpick, .hw-sort .hh-select) { field-sizing: content; }
   [data-hs-win="inventory"] .hw-find { flex-wrap: wrap; }
   .hw-find:has(> .hw-catpick) .hw-search { min-width: 40px; }
   /* ...and its glass says it: the words had room for "Search iten" */
   .hw-find:has(> .hw-catpick) .hw-q::placeholder { opacity: 0; }
-  .hw-find:has(> .hw-catpick):has(.hw-q:focus) > :not(.hw-search) { display: none; }
+  .hw-find:has(> .hw-catpick):has(.hw-q:focus) > :is(.hw-catpick, .hw-sort, .hw-mk-rfind) { display: none; }
   /* THUMB-SIZED IN EVERY SHEET (panel 2026-11-01: Plant, Search, Add friend, the selects at 30 px; the close at 32). */
   .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .hcl-field, .hs-win .hcl-check, .hs-win .hr-who, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }

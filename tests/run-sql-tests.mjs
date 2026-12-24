@@ -735,6 +735,9 @@ const ALSO_LINTED = [
   /* WHAT A CLAUDE API CALL MAY COST (claude/project-thread-m03fem, 2026-12-24): link 32 of HR_GRANT_HYGIENE_CHAIN, four server-only tables and
      the engine's two doors: their revokes. */
   '2180-claude-spend.sql',
+  /* THE REPLAY OF A DEATH (claude/project-thread-eh27b3, 2026-12-24): link 33 of HR_GRANT_HYGIENE_CHAIN, the server-only clips, the engine's door and
+     the client's read: their revokes. */
+  '2700-death-replay.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1154,8 +1157,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // declared-removals list stays EMPTY. Its base is link 30's TARGET. It is the new last toucher.
   '1618-hunt-look-ahead.sql',
   // link 32 (claude/project-thread-m03fem, 2026-12-24) — the Claude API's spending doors and the bug summary's two: four engine entries INSERTED at the
-  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 31's TARGET. It is the new last toucher.
+  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 31's TARGET..
   '2180-claude-spend.sql',
+  // link 33 (claude/project-thread-eh27b3, 2026-12-24) — the replay of a death: one engine entry INSERTED at the head of c_engine_allow, so its
+  // declared-removals list stays EMPTY. Its base is link 32's TARGET. It is the new last toucher.
+  '2700-death-replay.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [
@@ -1381,6 +1387,8 @@ const CLIENT_CALLABLE = new Map([
   ['hr_load', ['authenticated']],
   /* WHY A HERO DIED (2200-death-why.sql): a read of the caller's own hunt, on the hunt gate. */
   ['hr_death_facts', ['authenticated']],
+  /* ...AND THE HALF MINUTE BEFORE IT (2700-death-replay.sql): the same read, the same gate. */
+  ['hr_death_replay', ['authenticated']],
   /* THE GAME MASTER (2027-03-13-gm-tools.sql): each refuses everyone without the row only a migration writes. */
   ['hr_gm_online', ['authenticated']],
   ['hr_gm_hero', ['authenticated']],

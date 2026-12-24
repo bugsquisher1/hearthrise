@@ -31,6 +31,7 @@
 .hsum-loss { margin: 4px 0 8px; color: var(--gold-2); font-size: var(--t-micro); white-space: pre-line; }
 /* "Why did we die?" and its answer (../shell/why-died.js) */
 .hsum-why { margin: 0 2px 10px; }
+.hsum-why > .hh-tool + .hh-tool { margin-left: 6px; }
 .hsum-why > p { margin: 6px 0 0; font-size: var(--t-small); line-height: 1.45; color: var(--ink); }
 .hsum-why.is-told > p { margin-top: 0; }
 /* a Call out series: fights, wins and what the server charged, under the reason */

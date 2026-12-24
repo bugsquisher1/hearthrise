@@ -20,10 +20,10 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const count = (v, or) => (Number.isInteger(v) && v >= 0 ? v : or);
 const isWeapon = (w) => own(FIRST_ROAD, w);
 
-/* THE NEXT RESET'S QUOTE (1063 hr_talent_reset_quote): { price, free ('level' | 'first' | 'premium' | null) }, or null when the server offers
+/* THE NEXT RESET'S QUOTE (1063 hr_talent_reset_quote): { price, free ('level' | 'first' | 'premium' | null), paid (today's paid resets) }, or null when the server offers
    none today. The press sends the price back, only compared (quote_changed when it moved). */
 const FREE_WHY = new Set(['level', 'first', 'premium', 'used', 'new']);
-export const quoteFrom = (q) => (!isObj(q) || q.available !== true || !Number.isSafeInteger(q.price) || q.price < 0 ? null : { price: q.price, free: FREE_WHY.has(q.free) ? q.free : null });
+export const quoteFrom = (q) => (!isObj(q) || q.available !== true || !Number.isSafeInteger(q.price) || q.price < 0 ? null : { price: q.price, free: FREE_WHY.has(q.free) ? q.free : null, paid: count(q.paid_today, 0) });
 
 function sectionOf(sec) {
   if (!isObj(sec) || sec.live !== true) return null;

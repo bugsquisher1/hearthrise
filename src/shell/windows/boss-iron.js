@@ -107,8 +107,7 @@ const pageHtml = () => '<section class="bf-page" hidden><div class="bf-room" ari
   + '<section class="bf-needs" hidden>' + head(t('depth.needs')) + '<ul class="hi-lines"></ul></section><section class="bf-drops"></section><section class="bf-advice"></section></section>';
 const riskPlate = (id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="room-risk" data-risk="' + id + '" data-bf="risk-' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
   + esc(kills(id) ? t('bossfight.short_bold') : t('bossfight.short_safe', { pct: RISKS[id].fallPm / 10 })) + '</span><span class="' + (kills(id) ? 'is-warn' : '') + '">' + esc(t(kills(id) ? 'depth.death_possible' : 'depth.no_deaths')) + '</span></button>';
-const footHtml = () => '<section class="bf-foot" hidden><div class="hf-risk-head">' + IK.sec('', { attrs: { role: 'heading', 'aria-level': 4 } })
-  + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
+const footHtml = () => '<section class="bf-foot" hidden><div class="hf-risk-head">' + IK.sec('', { attrs: { role: 'heading', 'aria-level': 4 } }) + '</div>'
   + penaltyHtml(true) + '<p class="hw-stance-note" role="status"></p><div class="hf-risks" role="group">' + STANCE_IDS.map(riskPlate).join('') + '</div>'
   + '<p class="bf-ask" role="status"></p><div class="bf-do"><button type="button" class="hw-primary is-on bf-go"></button><button type="button" class="hh-tool bf-no">' + esc(BOSS_CALL_WORDS.cancel) + '</button><div class="bf-cost"><b></b><span></span></div></div></section>';
 

@@ -5,7 +5,8 @@
 //   Overview      any warning (./hunt-facts.js), Hunting Depth and the hero's recorded best (./hunts-depth.js), its theme and what is on there now
 //   Creatures     the packs, then each creature in a recessed socket: its Level, how common it is, what it casts or carries, and its Bestiary page
 //   Loot          Rare and Signature Seals, Rare Drops, Equipment and Materials, each at the Depth being read (./hunt-loot.js)
-//   Preparation   Stamina, what needs attention, the supplies carried and bought (./hunt-iron-prep.js), and the hunt's own choices
+//   Preparation   Stamina, what needs attention, what a hero does after the hunt (in view without a scroll at 1366x768: owner 2026-12-23, "super hidden"), the
+//                 supplies carried and bought (./hunt-iron-prep.js), and the hunt's other choices
 // Every control is today's own (hunts.js and company-pane.js act on the same data-hs-act), so the two interfaces send the same intents.
 // This module draws; it holds no state and sends nothing. Loaded with ./hunts-iron.js on the window's first open.
 // ════════════════════════════════════════════════════════════════════════
@@ -62,13 +63,12 @@ export function ironPageHtml(v) {
     + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map(([k, words]) => '<div data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></div>').join('') + '</div>'
       + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
-    + pane('prepare', prepHtml()
+    + pane('prepare', prepHtml(afterHtml())
       + '<section class="hi-loadout"><div class="hl-sec">' + h4('hunts.ir_go_as') + IK.btn(t('hunts.edit_loadouts'), { act: 'go-prep', link: true }) + '</div><div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.ir_go_as')) + '"></div><p class="hw-go-note"></p>'
       + '<dl class="hf-rows"></dl></section>'
-      + afterHtml()
       + '<section class="hw-hd-party" aria-label="' + esc(t('hunts.head_party')) + '">' + h4('hunts.head_party') + '<p class="hw-hd-party-why"></p>'
       + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>')
-    + '</div><div class="hw-hd-more" aria-hidden="true"></div>' + v.foot;
+    + '</div><div class="hw-hd-more"><button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>' + v.foot;
 }
 
 /** Return to Town, and its question once it was pressed (hunts.js HOME_ASK). */

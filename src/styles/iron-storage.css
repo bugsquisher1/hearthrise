@@ -61,7 +61,7 @@
 :root[data-ui="iron"] .stg-lid > b { overflow: hidden; text-overflow: ellipsis; white-space: pre; font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .05em; font-variant-numeric: lining-nums; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void), 0 0 6px var(--k-void); }
 :root[data-ui="iron"] .stg-quill { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 0; background: url('../../assets/ui/iron/shop/quill.png') center / calc(8 * var(--m-ap)) calc(8 * var(--m-ap)) no-repeat; cursor: pointer; opacity: .8; }
 :root[data-ui="iron"] .stg-quill:hover, :root[data-ui="iron"] .stg-quill:focus-visible { opacity: 1; filter: drop-shadow(0 0 3px var(--k-ember-3)); outline: none; }
-:root[data-ui="iron"] .stg-well { position: absolute; left: calc(9 * var(--m-ap)); right: calc(7 * var(--m-ap)); top: calc(28 * var(--m-ap)); bottom: calc(9 * var(--m-ap)); z-index: 1; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; }
+:root[data-ui="iron"] .stg-well { position: absolute; left: calc(9 * var(--m-ap)); right: calc(7 * var(--m-ap)); top: calc(28 * var(--m-ap)); bottom: calc(9 * var(--m-ap)); z-index: 1; overflow: hidden auto; }
 :root[data-ui="iron"] .stg[data-mode="next"] .stg-well { display: none; }
 :root[data-ui="iron"] .stg .hw-pockets { display: grid; grid-template-columns: repeat(auto-fill, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .stg .hw-pocket.ik-sock { min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; box-shadow: none; outline: none; cursor: pointer; }

@@ -26,7 +26,7 @@
 :root[data-ui="iron"] .mk-drops { display: flex; gap: calc(2 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .mk-drop::after { content: ''; display: inline-block; margin-left: calc(3 * var(--m-ap)); vertical-align: 2px; border: calc(2 * var(--m-ap)) solid transparent; border-top-color: var(--k-head); border-bottom: 0; }
 :root[data-ui="iron"] .mk-note { color: var(--k-count); padding-left: calc(60 * var(--m-ap)); }
-:root[data-ui="iron"] .mk-pop { position: absolute; z-index: 5; min-width: calc(75 * var(--m-ap)); max-height: calc(165 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .mk-pop { position: absolute; z-index: 5; min-width: calc(75 * var(--m-ap)); max-height: calc(165 * var(--m-ap)); overflow: hidden auto; }
 :root[data-ui="iron"] .mk-opt { display: block; width: 100%; padding: calc(1.5 * var(--m-ap)) calc(3 * var(--m-ap)); border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .mk-opt:is(:hover, :focus-visible) { color: var(--k-btn-hover); background: var(--k-mk-iron-0); outline: none; }
 :root[data-ui="iron"] .mk-opt[aria-selected="true"] { color: var(--k-btn-sel); font-weight: 700; }
@@ -53,7 +53,7 @@
 :root[data-ui="iron"] .mk-g-mine { grid-template-columns: 44px minmax(0, 1fr) 106px 74px 88px 100px; }
 :root[data-ui="iron"] .mk-g-minep { grid-template-columns: 44px minmax(0, 1fr) 74px 92px 116px; }
 :root[data-ui="iron"] .mk-g-hist { grid-template-columns: 44px minmax(0, 1fr) 84px 112px 112px; }
-:root[data-ui="iron"] .mk-rows { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--m-paper-4) transparent; background-attachment: local;
+:root[data-ui="iron"] .mk-rows { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden auto; background-attachment: local;
   background-image: linear-gradient(transparent 0 calc(var(--mk-rh) - 1px), color-mix(in srgb, var(--k-map-mark) 30%, transparent) calc(var(--mk-rh) - 1px)); background-size: 100% var(--mk-rh); }   /* one tile a row: Firefox drew a repeating gradient dark, with light lines */
 :root[data-ui="iron"] .mk-rows.is-in { flex-grow: 1.2; }
 :root[data-ui="iron"] .mk-rows.is-back { flex-grow: .62; }
@@ -188,7 +188,7 @@
 :root[data-ui="iron"] .mk-ask.is-take { background: var(--k-mk-take); box-shadow: inset 2px 0 0 var(--k-bronze); color: var(--k-value); }
 :root[data-ui="iron"] .mk-ask.is-bids > :last-child { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .05em; color: var(--k-head); }
 :root[data-ui="iron"] .mk-ask em { font-style: normal; color: var(--k-count); }
-:root[data-ui="iron"] .mk-scr { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; background-attachment: local; }
+:root[data-ui="iron"] .mk-scr { flex: 1; min-height: 0; overflow: hidden auto; background-attachment: local; }
 :root[data-ui="iron"] :is(.mk-asks, .mk-sales) > .mk-scr { background-image: linear-gradient(transparent 0 calc(var(--mk-ah) - 1px), var(--k-mk-rule) calc(var(--mk-ah) - 1px)); background-size: 100% var(--mk-ah); }
 :root[data-ui="iron"] .mk-chart { position: relative; min-height: 0; font: 700 var(--t-micro)/1 var(--f-ui); }
 :root[data-ui="iron"] .mk-chart > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
@@ -239,7 +239,7 @@
 :root[data-ui="iron"] .mk-btns > .mk-big { flex: 1; min-width: 0; font-size: var(--t-body); white-space: nowrap; }
 
 /* a new offer's Storage, and a Rare Wanted's terms */
-:root[data-ui="iron"] .mk-socks { flex: none; display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)); max-height: calc(46 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .mk-socks { flex: none; display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)); max-height: calc(46 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); overflow: hidden auto; }
 :root[data-ui="iron"] .mk-socks > .ik-sock[aria-selected="true"] { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); box-shadow: inset 0 0 0 var(--m-ap) var(--k-btn-sel); }
 :root[data-ui="iron"] .mk-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .mk-traits { flex: 1; display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)); }
@@ -284,7 +284,7 @@
   /* the open listings alone: the chart needs a page's width, and the glance over them says the usual price and the last one */
   :root[data-ui="iron"] .mk-cols { grid-template-columns: minmax(0, 1fr); }
   /* a Rare's two columns, read as one: its Traits and its price, then what every piece of its kind gives */
-  :root[data-ui="iron"] .mk-cols.mk-piece { display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+  :root[data-ui="iron"] .mk-cols.mk-piece { display: flex; flex-direction: column; overflow: hidden auto; }
   :root[data-ui="iron"] .mk-piece > .mk-scr { flex: none; overflow: visible; }
   :root[data-ui="iron"] .mk-piece > [data-p="r"] { order: -1; }
   :root[data-ui="iron"] .mk-hist { display: none; }

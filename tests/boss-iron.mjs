@@ -87,7 +87,7 @@ const LOOK = (w) => {
   const long = words.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), p = e.parentElement.closest('button, li, section, div').getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || b.right > p.right + 2 || b.left < p.left - 2; }).map((e) => e.textContent.trim());
   const row = words.filter((e) => page.contains(e)).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).find(([, b]) => b.top < box.bottom - 3 && b.bottom > box.bottom + 3);
   return { colors: colors.size, wide: cv.getBoundingClientRect().width, room: root.querySelector('.bf-room').clientWidth, marks: [...root.querySelectorAll('.bf-mark')].filter((e) => e.getBoundingClientRect().bottom <= box.bottom + 1).length, out, long, row: row ? row[0] : '',
-    over: page.scrollHeight > page.clientHeight + 2, arrow: shown(root.querySelector('.bf-foot .hf-more')) };
+    over: page.scrollHeight > page.clientHeight + 2, arrow: shown(root.querySelector('.hw-hd-more > .hf-more')) };
 };
 
 /* ── the rules no page is needed for, over the src at `base` ── */

@@ -20,7 +20,7 @@
 :root[data-ui="iron"] .sm-well > :is(input, textarea) { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; resize: none; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .sm-well > input { text-overflow: ellipsis; }
 :root[data-ui="iron"] .sm-well > ::placeholder { color: var(--k-meta); opacity: 1; }
-:root[data-ui="iron"] .sm-well.is-quote { margin-bottom: 8px; font-style: italic; color: var(--k-ink); overflow-wrap: anywhere; max-height: 63px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .sm-well.is-quote { margin-bottom: 8px; font-style: italic; color: var(--k-ink); overflow-wrap: anywhere; max-height: 63px; overflow-y: auto; }
 
 /* a mark: the browser's own control lies over it, unseen, so a key, a pointer and a screen reader all reach it */
 :root[data-ui="iron"] .sm-mark { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 4px 2px; color: var(--k-label); cursor: pointer; }
@@ -77,7 +77,7 @@
 
 /* ── CREDITS ── */
 :root[data-ui="iron"] .sm-cr { height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }   /* the shell ends the page on a whole row; the room left over stands above the foot */
-:root[data-ui="iron"] .sm-cr-page { min-height: 0; overflow: hidden auto; padding-right: 10px; outline: 0; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .sm-cr-page { min-height: 0; overflow: hidden auto; padding-right: 10px; outline: 0; }
 :root[data-ui="iron"] .sm-cr a:not(.hh-tool) { color: var(--k-xp-0); text-decoration: none; border-bottom: 1px solid var(--k-bronze-dd); }
 :root[data-ui="iron"] .sm-cr a:not(.hh-tool):hover { color: var(--k-btn-hover); border-color: var(--k-bronze); }
 :root[data-ui="iron"] .sm-cr-crest { padding: 2px 0 6px; text-align: center; }

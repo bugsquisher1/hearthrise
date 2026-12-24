@@ -1659,10 +1659,10 @@ const cases = {
       const seen = { boon: 0, bleed: 0, blunted: 0, reflect: 0, burst: 0, stoked: 0, echo: 0, key: 0, guarded: 0, free: 0, freeXp: 0, paidHp: 0, saved: 0, deaths: 0,
         fallAtSave: 0, again: 0, braced: 0 };
       const saves = new Set();
-      /* (the Bold four: a Level 55 four at step 760 (680 until its heroes' default stances moved, 2026-12-22, and 720 until weapon types answered on every hit), at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
+      /* (the Bold four: a Level 55 four at step 880 (760 until tank armor grew heavier, 2026-12-24: every step from 800 to 1000 plays the same; 680 until its heroes' default stances moved, 2026-12-22, and 720 until weapon types answered on every hit), at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
          span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
          lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 760 : 570 }),
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570 }),
         /* (Steady plays Balanced, the stance this seed's lows were found on: a tank's default is Defensive since 2026-12-22 and nobody sinks under the Key's line) */
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),

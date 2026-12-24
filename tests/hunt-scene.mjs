@@ -77,7 +77,7 @@
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
 //   SC-34 THE SCREEN'S KICK (lane/visual-alive-1211): a heavy blow on or by the viewed hero jolts the World whole art px, then rests
-//   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): torch halos on the map's own lights, drips off a wall's foot, the
+//   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): drips off a wall's foot, the
 //         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
@@ -1108,12 +1108,10 @@ async function rules(M) {
     const sewer = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'millrace_sewer'), M.tables);
     const view = { ox: 0, oy: 0, w: sewer.w * 32, h: sewer.h * 32 };
     const a = A.atmosOf(sewer, 32);
-    ok('SC-31', a && a.halos.length === sewer.lights.filter((l) => D.HUNT_ATMOS.millrace_sewer.flicker.tints.includes(l.tint)).length && a.halos.length > 0
-      && a.halos.every((h) => sewer.lights.some((l) => l.x * 32 === h.x && l.y * 32 === h.y)), 'every torch halo must stand on one of the map\'s own lights: ' + JSON.stringify(a && a.halos.length));
     ok('SC-31', a.drips.length > 0 && a.drips.every((d) => sewer.mask[(d.y / 32) * sewer.w + (d.x / 32 | 0)] === 0 && sewer.mask[(d.y / 32 - 1) * sewer.w + (d.x / 32 | 0)] === 1),
       'a drip must fall only from a wall onto the open floor at its foot');
     ok('SC-31', a.still.length > 0 && a.still.every((s) => sewer.ground[(s.y / 32 | 0) * sewer.w + (s.x / 32)] === 'sewage'), 'the shimmer must lie on the sewage only');
-    const lit = (x, y) => a.halos.length && sewer.lights.some((l) => (x - l.x * 32) ** 2 + ((y - l.y * 32) * 1.15) ** 2 <= (l.radius * 32 * 0.7) ** 2);
+    const lit = (x, y) => sewer.lights.some((l) => (x - l.x * 32) ** 2 + ((y - l.y * 32) * 1.15) ** 2 <= (l.radius * 32 * 0.7) ** 2);
     ok('SC-31', a.motes.length > 0 && a.motes.every((m) => lit(m.x, m.y)), 'the Sewer\'s dust must hang only in its torchlight');
     const d0 = A.atmosDraws(sewer, 0, view, 32), d1 = A.atmosDraws(sewer, D.ATMOS_BEAT_MS, view, 32), dh = A.atmosDraws(sewer, D.ATMOS_BEAT_MS / 2, view, 32);
     ok('SC-31', JSON.stringify(d0) !== JSON.stringify(d1) && JSON.stringify(d0) === JSON.stringify(dh), 'the air moves on the beat and only on it');
@@ -1453,7 +1451,6 @@ const MUTANTS = [
   ['the World never kicks (SC-34)', 'src/hunt-view/combat-juice.js', 'if (a > best) { best = a; from = k.at; }', ''],
   ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', 'amount >= HIT_WEIGHT.heavyShare * hpMax', 'false'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
-  ['the halos ignore the map\'s lights (SC-31)', 'src/world/core/hunt-atmos.js', 'lights.filter((l) => r.flicker.tints.includes(l.tint))', 'lights.slice(0, 1)'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);', 'const age = now - e.start, alpha = 1;'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],

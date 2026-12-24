@@ -1,13 +1,14 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/world/core/look-light.js — WHERE THE LOOK EXAMPLES' LIGHT AND WEATHER FALL (display only; rows: src/data/world/look.js).
+// src/world/core/pool-light.js — WHERE A LIGHT FALLS (display only; rows: src/data/world/pool-light.js).
 //
 // PURE. No canvas and no server value: the same map, clock and view give the same picture on every client.
-//   poolLevels(o)      a light's rings as a grid of steps 0..steps, its edge wandering a px or three, stopped at walls
-//   litProps(map)      the lights of a map's lit props that cast none in the map itself
-//   weatherOf(...)     the clouds and specks of a view at clock t
-//   flashesOf(fx, t)   the effects that light the ground now
+//   poolLevels(o)   a light's rings as a grid of steps 0..steps, its edge wandering a px or three, stopped at walls
+//   rockAt(...)     how deep in rock a tile is: what a pool stops at
+//   litProps(map)   the lights of a map's lit props that cast none in the map itself
+//   flashesOf(fx)   the effects that light the ground now
+//   poolsOf(...)    every pool of a frame, in art px
 // ════════════════════════════════════════════════════════════════════════
-import { POOL, LIT_PROPS, WEATHER, FLASH } from '../../data/world/look.js';
+import { POOL, FLASH, LIT_PROPS, PANES } from '../../data/world/pool-light.js';
 
 const RAYS = 720;
 
@@ -50,6 +51,18 @@ export function poolLevels({ r, steps = POOL.steps, rag = POOL.rag, squash = POO
   return { w, h, r, ry, at: out };
 }
 
+/** Tile (tx, ty) of compiled `map`: 0 open or flat (water), 1 a wall with floor beside it, 2 rock behind it. Past the map it is the edge's own
+ *  tile again, as the canvas draws the ground there: a pool by the edge carries on over it. */
+export function rockAt(map, materials, tx, ty) {
+  const solid = (x, y) => {
+    const i = Math.max(0, Math.min(map.h - 1, y)) * map.w + Math.max(0, Math.min(map.w - 1, x)), m = materials[map.ground[i]];
+    return map.mask[i] === 1 && !!(m && m.wall);
+  };
+  if (!solid(tx, ty)) return 0;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!solid(tx + i, ty + j)) return 1;
+  return 2;
+}
+
 const props = new WeakMap();
 /** The lights of `map`'s lit props, in tiles: { x, y, radius, tint }. */
 export function litProps(map) {
@@ -57,33 +70,6 @@ export function litProps(map) {
   if (!out) {
     out = (map.objects || []).filter((o) => LIT_PROPS[o.id]).map((o) => ({ x: o.x + (o.fw || 1) / 2, y: o.y + (o.fh || 1) / 2, radius: LIT_PROPS[o.id][0], tint: LIT_PROPS[o.id][1] }));
     props.set(map, out);
-  }
-  return out;
-}
-
-const wrap = (v, n) => ((v % n) + n) % n;
-
-/**
- * The weather over `view` at clock `t`: { shades: [{x, y, i, rgb, a, mist}], specks: [{x, y, w, h, rgb, a}] } in art px of the world.
- * Pieces hang on the world and wrap round the view, so they never swim with the camera; each kind turns on its own beat.
- */
-export function weatherOf(key, t, view, rows = WEATHER) {
-  const out = { shades: [], specks: [] }, clock = Math.max(0, t);
-  for (const w of rows[key] || []) {
-    const at = (Math.floor(clock / w.beat) * w.beat) / 1000, n = Math.min(w.max, Math.max(1, Math.round((w.n * view.w * view.h) / (640 * 360))));
-    const flat = w.kind === 'cloud' || w.kind === 'mist', pad = flat ? 340 : 16, W = view.w + 2 * pad, H = view.h + 2 * pad;
-    for (let k = 0; k < n; k++) {
-      const h = hash3(k, w.max, 5), own = 0.75 + (h % 100) / 200;
-      const wx = (h % 4093) + w.vx * own * at, wy = (hash3(k, 9, w.max) % 4093) + w.vy * own * at;
-      let x = Math.round(view.ox - pad + wrap(wx - view.ox + pad, W)), y = Math.round(view.oy - pad + wrap(wy - view.oy + pad, H));
-      if (flat) { out.shades.push({ x, y, i: k % 3, rgb: w.rgb, a: w.a, mist: w.kind === 'mist' }); continue; }
-      const p = { x, y, w: 1, h: 1, rgb: w.rgb, a: w.a };
-      if (w.kind === 'rain') { out.specks.push(Object.assign({}, p, { h: 4 }), Object.assign({}, p, { x: x - 1, y: y + 4, h: 4 })); continue; }
-      if (w.kind === 'snow') { p.x += Math.round(Math.sin(at * 0.9 + k) * 4); if (k % 3 === 0) p.w = p.h = 2; }
-      if (w.kind === 'mote') { p.x += Math.round(Math.sin(at * 1.3 + k) * 3); if (k % 2 === 0) p.w = p.h = 2; if ((Math.floor(at * 3) + k) % 5 === 0) p.a = w.a * 0.5; }
-      if (w.kind === 'firefly') { p.x += Math.round(Math.sin(at * 0.4 + k) * 14); p.y += Math.round(Math.cos(at * 0.31 + 2 * k) * 9); if ((Math.floor(at * 2) + h) % 6 < 2) continue; p.w = 2; }
-      out.specks.push(p);
-    }
   }
   return out;
 }
@@ -100,4 +86,35 @@ export function flashesOf(fx) {
     out.push({ x: e.x + 0.5, y: e.y + 0.8, tint: row[1], r: FLASH.r * [1, 0.9, 0.7][step], k: [0.85, 0.55, 0.3][step] * (e.alpha == null ? 1 : e.alpha), age: e.age });
   }
   return out.sort((a, b) => a.age - b.age).slice(0, FLASH.max).map(({ age, ...o }) => o);
+}
+
+/* a cap or a candle burns steady */
+const STEADY = new Set(['bluecap', 'candle']);
+
+/**
+ * The pools of a frame: [{ x, y, r in art px, tint, seed, walls, k: its share }]. The town's burn only as far as it is dark (`dusk` 0..1); a hunt's
+ * and a home's always. `points`: the frame's own lights (compose.js: the map's, and yours in a cave). `dim`: the ground is dark enough for heroes
+ * to carry a light.
+ */
+export function poolsOf({ map, state, sprites, points, view, T, dusk = 0, dim = false }) {
+  const out = [], hunt = map.kind === 'hunt', town = map.kind === 'town', still = state.stillIdle === true, beat = Math.floor((state.t || 0) / POOL.flickerMs);
+  const add = (p) => { if (out.length < POOL.max && p.x + p.r > view.ox && p.x - p.r < view.ox + view.w && p.y + p.r > view.oy && p.y - p.r < view.oy + view.h) out.push(p); };
+  if (hunt) for (const f of flashesOf(state.fx)) add({ x: Math.round(f.x * T), y: Math.round(f.y * T), r: Math.round(f.r * T), tint: f.tint, seed: 2, walls: false, k: f.k });
+  if (town && !(dusk > 0)) return out;
+  const k = town ? dusk : hunt ? 1 : POOL.home;
+  /* a hero's light steps by two px, so a walk does not make it again every frame */
+  const own = (x, y, r) => add({ x: 2 * Math.round(x / 2), y: 2 * Math.round(y / 2), r: Math.round(r), tint: 'hero', seed: 1, walls: false, k: 1 });
+  let yours = false;
+  for (const l of points.concat(litProps(map).map((p) => ({ x: p.x * T, y: p.y * T, r: p.radius * T, tint: p.tint })))) {
+    if (l.tint === 'hero') { yours = true; own(l.x, l.y, l.r); continue; }
+    const x = Math.round(l.x), y = Math.round(l.y), seed = hash3(x, y, 3) % 997;
+    /* a flame's whole pool breathes by two px, on its own hashed beat */
+    add({ x, y, r: Math.round(l.r) - (still || STEADY.has(l.tint) || hash3(beat, seed, 9) % 3 ? 0 : 2), tint: l.tint, seed, walls: hunt, k });
+  }
+  if (hunt && dim) for (const u of [yours ? null : state.hero].concat(state.units || [])) if (u && /^outfit_/.test(u.id || '') && !u.under) own((u.x + 0.5) * T, (u.y + 1) * T - 18, POOL.hero * T);
+  if (town) for (const d of sprites) {
+    const w = PANES[d.id];
+    if (w) for (const [x, y, pw, ph] of (w.dark || []).concat(w.lit || [])) add({ x: Math.round(d.x + x + pw / 2), y: Math.round(d.y + y + ph / 2 + 4), r: 20 + Math.round(ph / 2), tint: 'window', seed: 5, walls: false, k });
+  }
+  return out;
 }

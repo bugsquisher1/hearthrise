@@ -128,7 +128,6 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/sound-watch.js': 'src/shell/watch-doors.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',
   'src/shell/town-criers.js': 'src/shell/watch-doors.js imports the townspeople\'s tips and their words by URL once an account is made (2026-12-23)',
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
-  'src/world/look-door.js': 'src/world/world-boot.js imports the look examples by URL only with ?look= in the address (tests/world-look.mjs)',
   'src/world/hunt-maps.js': 'src/world/hunt-door.js imports the hunting grounds\' maps by URL behind the town, or first when the hero is in a fight (lane/town-perf-1217)',
   'src/shell/windows/inventory/index.js': 'src/shell/renderers.js imports the Inventory by URL on the window\'s first open (the town\'s boot path, 2026-12-22)',
   'src/shell/windows/character/index.js': 'src/shell/renderers.js imports Character by URL on the window\'s first open (the town\'s boot path, 2026-12-22)',

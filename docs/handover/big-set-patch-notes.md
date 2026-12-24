@@ -54,25 +54,24 @@ Goes into CHANGELOG.md under the set's version when it ships. Every line needs o
 
 Tyler, 2026-12-24: "you gotta stop using AI voice in the discord lol". Short, casual, "I", no bold headlines, Discord timestamps for any time.
 
-Big one today. v0.3.44 is live.
+v0.3.44 is up and it's a big one.
 
-Every weapon type has its own abilities now, crossbows included. Talents are completely redone too, so you get all your points back to spend again. If you had Auto-Allocate on, it already picked for you, go check what it did.
+Every weapon type has its own abilities now. Talents are all new too, so you get your points back to spend again.
 
-Crossbows only fire bolts now. If your hero was using arrows in one, I swapped them for bolts, so you shouldn't have to do anything. Arrows in Storage stay arrows.
+Crossbows only fire bolts now. If you had arrows in one, they got swapped for you.
 
-Your heroes also share food and drink through Storage, so no more passing trout around.
-
-Some other stuff:
-- Bold can go down to Depth 25 if you set a Depth Limit. You will probably die.
-- Rares, Very Rares and Signatures have better stats
+Also:
+- your heroes share food and drink through Storage
+- Bold goes to Depth 25 if you set a Depth Limit. You will probably die
+- Rares and up have better stats
 - imbuements are free to put on and twice as strong
-- tanks in heavy armor are tankier
+- heavy armor is better on tanks
 - 8 new Traits
-- you can finally select a bunch of Rares at once and sell or deposit them
+- you can finally sell or deposit a bunch of Rares at once
 - Sell Spare Gear works again
-- beating the Rat King through Call Out counts for Tamsin's task
-- buying extra hunting hours and the stronger Shop runes costs a bit more
+- Rat King wins from Call Out count for Tamsin
+- extra hunting hours and strong Shop runes cost a bit more
 
-If you were out hunting when it went live, that hunt started over from its first Depth. You kept your XP and loot.
+If you were out hunting, that hunt started over from its first Depth. You kept the XP and loot.
 
-Refresh the page to get it. If something looks broken, tell me here.
+Refresh to get it. If something looks broken, tell me here.

@@ -487,7 +487,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    forward file carries it whole. hr_hunt_abilities gains the twenty-nine late abilities: four each for the Wand, the Bow, the Sword, the Sword and Shield
    and the Staff, three each for the Axes, the Hammer and the Crossbow (each the later half of a pair, the new column `pair`: the engine plays the first on the bar), hr_hunt_action_ids their ids; the world shape moves with their statuses. EDGE: before the engine. */
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the kill bounds of his room's two rows, whole after 2422, which is STAGED before it. */
-export const OUT_NAME = '2280-clan-boss-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '2451-clan-boss-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

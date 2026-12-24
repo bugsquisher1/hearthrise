@@ -854,7 +854,7 @@ export const REFUSAL_WORDS = Object.freeze({
   world_boss_level: 'Level too low for the world boss',
   world_boss_party_level: 'Party member\'s Level too low for the world boss',
   nothing_to_claim: 'No rewards to claim',
-  /* The Clan Boss (2285-clan-boss.sql: hr_clan_boss_call, _enter, _claim and _collect; the ordinary door answers clan_boss_only for his room). */
+  /* The Clan Boss (2455-clan-boss.sql: hr_clan_boss_call, _enter, _claim and _collect; the ordinary door answers clan_boss_only for his room). */
   clan_boss_only: 'Enter from the Clan window',
   clan_boss_closed: 'Clan Boss not active',
   clan_boss_none: 'The Rat King has not been called',

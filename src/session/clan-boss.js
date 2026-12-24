@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/clan-boss.js — THE CLAN BOSS IN THE BROWSER: THE SERVER'S SECTION AND FOUR PRESSES (supabase/migrations/2285-clan-boss.sql).
+// src/session/clan-boss.js — THE CLAN BOSS IN THE BROWSER: THE SERVER'S SECTION AND FOUR PRESSES (supabase/migrations/2455-clan-boss.sql).
 //
 //   clanBossOf(cs)                 the `clan_boss` section, bounded, or null while the server sends none (clan_boss off for this account)
 //   callClanBoss(account, cs)      ONE hr_clan_boss_call: the clan's fight of the week, by its leader or an officer

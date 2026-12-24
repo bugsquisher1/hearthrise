@@ -190,12 +190,12 @@ const sorted = (o) => (o && typeof o === 'object' ? (Array.isArray(o) ? o.map(so
 const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 const record = (db, u, g, slot = 0) => db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, $3, $2, 1, 10) on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u, g, slot]);
 const setTrade = (db, u, trade, level) => db.query('insert into public.company_trade_xp as x (user_id, trade_id, xp) values ($1, $2, (select xp from public.hr_trade_xp where level = $3)) on conflict (user_id, trade_id) do update set xp = excluded.xp', [u, trade, level]);
-/* every recipe open and fed: Level 99, a record on every ground, every input in Storage. Of the imbuements' only the two this file makes: the parts of
-   all twenty-five are more kinds than Storage has room for. */
-async function openAll(db, u) {
+/* every recipe open and fed: Level 99, a record on every ground, every input in Storage. Of the imbuements' only `imbues` (the two this file makes):
+   the parts of all twenty-five are more kinds than Storage has room for. */
+async function openAll(db, u, imbues = ['fire_ward_2', 'might_3']) {
   await db.query("insert into public.company_trade_xp as x (user_id, trade_id, xp) select $1::uuid, t.trade, (select xp from public.hr_trade_xp where level = 99) from (select distinct trade from public.hr_trade_kinds) t on conflict (user_id, trade_id) do update set xp = excluded.xp", [u]);
   await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) select $1::uuid, 0, hunt_id, 1, 10 from public.hr_trade_ground_bands on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u]);
-  await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) where r.imbue is null or r.imbue in (\'fire_ward_2\', \'might_3\') on conflict (user_id, item_id) do update set qty = 5000', [u]);
+  await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) where r.imbue is null or r.imbue = any($2::text[]) on conflict (user_id, item_id) do update set qty = 5000', [u, imbues]);
 }
 /* what a press may move: the purse, the hero, its goods, its jobs, its ledger */
 const snapshot = async (db, u) => js5(await q(db, `select (select gold::text from public.account_wallet where user_id = $1) as purse,
@@ -1218,12 +1218,17 @@ const ARMS = {
     await setPurse(db, v, 0);
     if ((await rowOf(db, v, 'meal_b0')).quote.error !== 'insufficient_gold') p.push('an empty purse beside a full one reads ' + js((await rowOf(db, v, 'meal_b0')).quote));
     /* (8) every recipe that charges, all open and fed, at purses across the range: the count is the most, by core/trades.js, every row */
-    await openAll(db, u);
-    let paid = 0, bound = 0;
-    for (const gold of [0, 37, 1999, 25000, 120000]) {
+    let paid = 0, bound = 0, judged = new Set();
+    /* (the imbuements a few at a time, each batch fed on an emptied Storage; every other row with the first) */
+    const every = RECIPES.filter((x) => x.imbue).map((x) => x.imbue), batches = [];
+    for (let i = 0; i < every.length; i += 6) batches.push(every.slice(i, i + 6));
+    for (const [n, batch] of batches.entries()) for (const gold of [0, 37, 1999, 25000, 120000]) {
+      if (gold === 0) { await db.query('delete from public.account_bank where user_id = $1', [u]); await openAll(db, u, batch); }
       await setPurse(db, u, gold);
       for (const x of (await quotes(db, u)).recipes) {
         const rec = RECIPES.find((y) => y.id === x.id); const k = CAT.kinds[rec.kind];
+        if (rec.imbue ? !batch.includes(rec.imbue) : n > 0) continue;
+        judged.add(x.id);
         const full = Math.min(x.quote.count_cap, ...Object.values(rec.inputs).map((n) => Math.floor(5000 / n)));
         const fee = (n) => T.jobFee(k, rec.band, n);
         const want = most(full, gold, fee);
@@ -1234,6 +1239,8 @@ const ARMS = {
           p.push(x.id + ' on ' + gold + ' gold quotes ' + js(x.quote) + ', want ' + want + ' of ' + full + ' for ' + fee(want)); break; }
       }
     }
+    const unread = RECIPES.filter((r) => r.imbue && !judged.has(r.id)).map((r) => r.id);
+    if (!p.length && unread.length) p.push('CONTROL: imbuements never judged: ' + unread.join(', '));
     if (!(paid > 300 && bound > 200)) p.push('CONTROL: ' + paid + ' rows that charge, ' + bound + ' bound by the purse');
     return p;
   },

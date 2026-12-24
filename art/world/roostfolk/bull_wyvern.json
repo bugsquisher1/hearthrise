@@ -79,12 +79,14 @@
       "fps": 12,
       "loop": false,
       "dirs": {
+        "s": 5,
         "e": 5,
         "n": 5,
         "w": 5,
         "se": 5,
         "sw": 5,
-        "ne": 5
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -186,12 +188,14 @@
         "nw": "art/world-src/gen-2026-12-05/d3-b50/bull_wyvern/clips/death/north-west lay 0 2 3 4 5 6"
       },
       "hit": {
+        "s": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/s/r3 lay 0 2 4 5 7",
         "e": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/e/r1 lay 0 2 4 5 7",
         "n": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/n/r1 lay 0 4 5 6 8",
         "w": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/w/r1 lay 0 2 4 5 7",
         "se": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/se/r1 lay 0 2 4 5 7",
         "sw": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/sw/r1 lay 0 4 5 6 8",
-        "ne": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/ne/r1 lay 0 2 4 5 8"
+        "ne": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/ne/r1 lay 0 2 4 5 8",
+        "nw": "art/world-src/gen-2026-12-24-redraws/raw/bull_wyvern/hit/nw/r3 lay 0 2 4 5 7"
       }
     }
   },

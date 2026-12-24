@@ -35,7 +35,6 @@ export const LAYS = Object.freeze({
   outfit_pine_feller: { s: '012310', se: '012310', sw: '023540', e: '012341', w: '012351', n: '012341', nw: '012340' },
   outfit_pyre_sworn_scythe: { n: '013430', nw: '012340' },
   outfit_pyre_sworn_twohand: { s: '023410', se: '023450', ne: '012450' },
-  outfit_roost_drakehide: { w: '011220' },
   outfit_slake_corsair: { ne: '001250' },
   outfit_druid: { se: '011345' },
   /* monsters */
@@ -46,7 +45,7 @@ export const LAYS = Object.freeze({
   ...reskin(['pan_fire', 'crucible'], { s: '001234', se: '001234', e: '002145', nw: '002120', w: '001230', sw: '001230' }),
   ...reskin(['goblin_scavenger', 'goblin_coaler'], { sw: '023150' }),
   ...reskin(['pit_drowned'], { s: '023450', se: '023450', ne: '023450', nw: '023450', sw: '023450' }),
-  the_burnmaster: { s: '123450', se: '123450', e: '034150', ne: '034150', n: '123450', nw: '012310', w: '024150', sw: '023150' },
+  the_burnmaster: { s: '123450', se: '123450', e: '034150', ne: '034150', n: '123450', w: '024150', sw: '023150' },
   tanyard_flesher: { s: '123450', se: '123450', e: '023450', ne: '023450', n: '123450', nw: '023150', w: '023450', sw: '023140' },
   hide_slinger: { s: '123450', se: '123450', e: '034510', ne: '023150', n: '123450', nw: '023415', w: '034510', sw: '134510' },
   frozen_pikeman: { n: '011245', ne: '011245' },

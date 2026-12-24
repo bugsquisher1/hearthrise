@@ -186,12 +186,12 @@
     "clips": {
       "attack": {
         "s": "art/world-src/gen-2026-11-14/21-slake-clips/greened_pikeman/attack/south lay 1 2 3 4 5 6",
-        "e": "art/world-src/gen-2026-11-14/21-slake-clips/greened_pikeman/attack2/east lay 1 2 3 4 5 6",
+        "e": "art/world-src/gen-2026-12-24-redraws/raw/greened_pikeman/attack/e/r2 lay 0 1 2 4 5 8",
         "n": "art/world-src/gen-2026-11-14/21-slake-clips/greened_pikeman/attack/north lay 1 2 3 4 5 6",
-        "w": "art/world-src/gen-2026-11-14/21-slake-clips/greened_pikeman/attack/west lay 1 2 3 4 5 6",
+        "w": "art/world-src/gen-2026-12-24-redraws/raw/greened_pikeman/attack/w/r3 lay 0 1 2 4 5 8",
         "se": "art/world-src/gen-2026-11-14/21-slake-clips/greened_pikeman/attack2/south-east lay 1 2 3 4 5 6",
         "sw": "art/world-src/gen-2026-11-14/21-slake-clips/greened_pikeman/attack/south-west lay 1 2 3 4 5 6",
-        "ne": "art/world-src/gen-2026-11-14/21-slake-clips/greened_pikeman/attack2/north-east lay 1 2 3 4 5 6",
+        "ne": "art/world-src/gen-2026-12-24-redraws/raw/greened_pikeman/attack/ne/r3 lay 0 1 2 4 5 8",
         "nw": "art/world-src/gen-2026-12-24-redraws/raw/greened_pikeman/attack/nw/r1 lay 0 1 2 4 5 7"
       },
       "death": {

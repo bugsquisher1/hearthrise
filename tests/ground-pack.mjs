@@ -21,6 +21,7 @@
 //   GP-7  (--fold) a new ground at a new band takes the formula's numbers from tools/pack.mjs propose --write, in its own file only
 //   GP-8  (--fold) a staged pack with a keyed hall rehearses its ship clean: its file holds the hall's own hr_boss_halls row
 //         (a table a pack may write, GP-4) and the room's hunt, and moves no schema or function body
+//   GP-10 (--fold, --staged) a file that opens a ground (from 1911 on) is applied after the engine, and its note never says to re-apply an older list.
 //   GP-9  (--fold, --staged) a staged pack's ship, rehearsed in a scratch copy of the tree, carries an hr_item_levels row for each
 //         worn piece, an hr_tally_tiers row for each piece in her slots and an hr_flame_fuel row for each Remains good it brings to
 //         a scale ground (those whole files read the shipped packs only, so the pack's own file is the only carrier)
@@ -29,7 +30,7 @@
 //         files with all of them folded: no row of a pack table moves. So a world move that folds the packs later re-states
 //         them, and packs commute. (GP-5 plants the BASE grounds only: an open pack has no base path to compare.)
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, writeFileSync, existsSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -38,9 +39,10 @@ import { isMain } from './_is-main.mjs';
 import { ROOT, GROUNDS_DIR, packIds, indexText, mapsText, sourceStamp, fixturePack, writePack, removePack } from '../tools/pack/files.mjs';
 import { packSqlOf, applyOrder, foldedPacks } from '../tools/pack/whole.mjs';
 import { rowsOf, diffRows, PACK_TABLES } from '../tools/pack/sql.mjs';
-import { shipText, rehearse, frameOf, COVERED } from '../tools/pack/ship.mjs';
+import { shipText, rehearse, frameOf, packNote, COVERED, DANGER_ROW_FROM } from '../tools/pack/ship.mjs';
+import { seqOfName } from '../tools/lib/apply-order.mjs';
 
-const MIG = join(ROOT, 'supabase', 'migrations');
+const MIG = join(ROOT, 'supabase', 'migrations'), NOTES_DIR = join(ROOT, 'supabase', 'migration-notes');
 const fail = [];
 const ok = (cond, msg) => { if (!cond) fail.push(msg); return !!cond; };
 
@@ -234,7 +236,7 @@ async function gp9(plant = null, only = null, moves = WORLD_MOVES, from = ROOT) 
     const fuel = new Set(FLAME_FUEL.map((r) => r.item)), slots = new Set(TALLY_RULES.slotOrder);
     console.log(JSON.stringify(GROUND_PACKS.filter((p) => p.status === 'staged').map((p) => {
       const items = Object.entries(p.items || {});
-      return { id: p.id, worn: items.filter(([, it]) => it && it.slot && it.slot !== 'ammo').map(([k]) => k).sort(),
+      return { id: p.id, scale: Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, p.id), worn: items.filter(([, it]) => it && it.slot && it.slot !== 'ammo').map(([k]) => k).sort(),
         tally: items.filter(([, it]) => it && slots.has(it.slot)).map(([k]) => k).sort(),
         fuel: !Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, p.id) ? [] : [...new Set(Object.values(p.monsters || {}).flatMap((m) => (m.drops || []).map((d) => d.id)).filter((x) => fuel.has(x)))].sort() };
     }).filter((p) => p.worn.length || p.fuel.length)));`, from);
@@ -260,6 +262,8 @@ async function gp9(plant = null, only = null, moves = WORLD_MOVES, from = ROOT) 
       if (s.moved.length) console.log('  note: GP-9 ' + p.id + ' ships only with a world move (the frame of ' + s.moved.join(', ') + ' moves)');
       const has = (table) => new Set((s.added.find((t) => t.table === table) || { rows: [] }).rows.map((r) => r[0]));
       const lacks = (table, ids) => { const h = has(table), miss = ids.filter((x) => !h.has("'" + x + "'")); ok(!miss.length, 'GP-9 ' + p.id + ' ships no ' + table + ' row for ' + miss.length + ' of its ' + ids.length + ' (' + miss.slice(0, 4).join(', ') + ')'); };
+      /* and its own row on the Danger scale: without it a hunt made by hand before the Danger catalogue lands runs off the scale (2026-12-24) */
+      lacks('hr_danger_grounds', p.scale ? [p.id] : []);
       lacks('hr_item_levels', p.worn);
       lacks('hr_tally_tiers', p.tally);
       lacks('hr_flame_fuel', p.fuel.filter((x) => !served.has("'" + x + "'")));
@@ -268,6 +272,22 @@ async function gp9(plant = null, only = null, moves = WORLD_MOVES, from = ROOT) 
     } finally { rmSync(tmp, { recursive: true, force: true }); }
   }
   return want.map((p) => p.id);
+}
+
+/* GP-10 AN OPENING GOES AFTER THE ENGINE (security read of the five higher grounds, 2026-12-24): a pack or an opening's whole list applied first moves
+   lent Traits home while the old engine still rolls them where they were, and every live hunt that finds one ends refused. Each such file from
+   DANGER_ROW_FROM on says EDGE-ORDER: after, and never tells anyone to go back by applying an older list (players hold the new goods by then). */
+function gp10(notes = null) {
+  const all = notes || Object.fromEntries(readdirSync(MIG).filter((f) => existsSync(join(NOTES_DIR, f + '.json'))).map((f) => [f, String(JSON.parse(readFileSync(join(NOTES_DIR, f + '.json'), 'utf8')).note || '')]));
+  let n = 0;
+  for (const [f, note] of Object.entries({ ...all, '9999-pack-as-written.generated.sql': packNote('as_written', 1, 1) })) {
+    const seq = seqOfName(f);
+    if (seq === null || seq < DANGER_ROW_FROM || !/^\d{4}-(pack|open)-/.test(f)) continue;
+    n++;
+    ok(/EDGE-ORDER: after\b/.test(note), 'GP-10 ' + f + ' opens a ground and its note does not say EDGE-ORDER: after');
+    ok(!/file it replaces, applied again/.test(note), 'GP-10 ' + f + ' says to go back by applying an older list, which drops goods players hold');
+  }
+  return n;
 }
 
 /* ── GP-5 / GP-6: the planted grounds ── */
@@ -415,10 +435,11 @@ async function main() {
   gp1(); gp2(); gp3(); await gp4();
   if (argv.includes('--mutate')) return mutate();
   if (argv.includes('--loop')) return loop(argv);
-  if (argv.includes('--staged')) { await gp9(); return report(); }
+  if (argv.includes('--staged')) { gp10(); await gp9(); return report(); }
   if (argv.includes('--fold')) {
     await gp7();
     gp8();
+    gp10();
     await gp9();
     /* the BASE grounds (authored in the old files) are planted as packs; an open pack is a pack already, with no base path to
        compare (GP-5) and rows that may name a lower pack's monsters (Muster Barrows' wave is the Ford's Pikemen), so it is not
@@ -526,6 +547,13 @@ async function mutate() {
       writeFileSync(f, cut);
     }, ['wyvern_roost']);
   });
+  await bites('GP-9 a ship tool that leaves the ground off the Danger scale', () => gp9((tmp) => {
+    const f = join(tmp, 'tools', 'pack', 'ship.mjs'), t = readFileSync(f, 'utf8'), cut = t.replace('  if (danger) added.push(', '  if (false) added.push(');
+    if (cut === t) throw new Error('the GP-9 Danger mutant planted nothing');
+    writeFileSync(f, cut);
+  }, ['wyvern_roost']));
+  await bites('GP-10 an opening\'s file applied before the engine', async () => gp10({ '2100-pack-fx.generated.sql': 'STAGED. EDGE-ORDER: before.' }));
+  await bites('GP-10 a note that says to apply the older list again', async () => gp10({ '2100-open-fx-items-catalogue.generated.sql': 'STAGED. EDGE-ORDER: after. Undo: the file it replaces, applied again.' }));
   /* GP-9's open items (WORLD_MOVES) set aside only what they name, line for line: the Cut's fuel move with no entry is the refusal again,
      an entry missing one of its four rows still refuses the fourth, and an entry naming a move the Cut does not make is stale */
   const cut = CUT_MOVES, staged = restagedCut();

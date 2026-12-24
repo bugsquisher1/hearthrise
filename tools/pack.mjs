@@ -352,8 +352,7 @@ async function ship(id, argv) {
   if (was && existsSync(join(dir, was)) && readFileSync(join(dir, was), 'utf8') === out.sql) { console.log('pack ship: ' + was + ' is current'); return; }
   writeFileSync(join(dir, file), out.sql);
   writeFileSync(packFile, readFileSync(packFile, 'utf8').replace(/^(\s*)sql: (null|"[^"]*"|'[^']*'),$/m, '$1sql: "' + file + '",'));
-  registerNew(ROOT, file, 'STAGED, NOT APPLIED (ground pack ' + id + ', tools/pack.mjs ship): the pack\'s own rows, ' + out.added.reduce((s, t) => s + t.rows.length, 0)
-    + ' in ' + out.added.length + ' tables, upserted on their keys; additive and commuting (tests/ground-pack.mjs). Order: this file, then the hr-accrue deploy, then the client. EDGE-ORDER: before.');
+  registerNew(ROOT, file, S.packNote(id, out.added.reduce((s, t) => s + t.rows.length, 0), out.added.length));
   console.log('pack ship: wrote ' + file + ' (' + out.sql.split('\n').length + ' lines), opened ' + id + ', and its STAGED sidecar');
   console.log('  then: node tests/ground-pack.mjs, node tests/schema-drift.mjs, node tests/restore-census.mjs (re-pin its counts in this lane)');
 }

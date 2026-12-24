@@ -161,7 +161,9 @@ async function guard({ mutate, words } = {}) {
 
   /* BD-7: the new home stands for the one not open yet, whose parts the server does not know before its own files */
   const lent = ids.filter((id) => TRAITS[id].movesTo && Object.hasOwn(TRAIT_LADDER, TRAITS[id].slot)), NEW_HOME = 'lime_kilns';
-  if (!lent.length) out.push('BD-7 CONTROL: no cape or jewel Trait is lent to another ground, so nothing moves');
+  /* once every lent one is home, one cape or jewel Trait stands for the next to move */
+  if (!lent.length) lent.push(...ids.filter((id) => Object.hasOwn(TRAIT_LADDER, TRAITS[id].slot) && Object.hasOwn(DANGER_GROUNDS, TRAITS[id].source) && TRAITS[id].source !== NEW_HOME).slice(0, 1));
+  if (!lent.length) out.push('BD-7 CONTROL: no cape or jewel Trait to move, so nothing is read');
   for (const id of lent) {
     const { slot, source } = TRAITS[id], base = await one(db, 'select min(item_id) from public.hr_piece_bases where hunt_id = $1 and slot = $2', [source, slot]), T7 = [{ id, rank: 1 }];
     const pid = await one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)

@@ -20,6 +20,8 @@
 //       limits (title 256, description 4096, field 1024, total 6000).
 //   B6  index.ts reads through readBodyBytes and builds through buildEmbed —
 //       no `arrayBuffer()`, no second local embed builder.
+//   B7  a refusal by the rate gate in front of the store ({ ok: false, error }, no status)
+//       is never answered as sent, and index.ts asks storeStatus before it answers.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job edge, step "bug-report-bridge — metered body read + escaped staff embed"):
 //  bug-report-bridge: a chunked body past 3 MB is refused by a byte counter
@@ -163,6 +165,17 @@ async function arms(boundsSrc, indexSrc) {
       && !/function\s+buildEmbed\s*\(/.test(indexSrc),
       'B6: index.ts must build the staff embed with bounds.js buildEmbed, not a local copy');
   }
+
+  // B7 — only a stored report reads as sent.
+  {
+    const said = typeof m.storeStatus === 'function' ? m.storeStatus : () => 'missing';
+    for (const [rpc, want] of [[{ ok: false, error: 'rate_limited' }, 'rate_limited'], [{ ok: false, error: 'closed' }, 'store_failed'], [{}, 'store_failed'],
+      [{ ok: false, status: 'rate_limited', retry_after_s: 60 }, 'rate_limited'], [{ ok: false, status: 'bad_request' }, 'bad_request'],
+      [{ ok: true, status: 'duplicate' }, 'duplicate'], [{ ok: true, status: 'accepted' }, 'accepted']]) {
+      ok(said(rpc) === want, `B7: ${JSON.stringify(rpc)} reads as ${said(rpc)}, not ${want}`);
+    }
+    ok(/const rpcStatus = storeStatus\(rpc\);\s*if \(rpcStatus === 'store_failed'\) return/.test(indexSrc), 'B7: index.ts does not stop on a report that was not stored');
+  }
   return fails;
 }
 
@@ -180,6 +193,8 @@ const MUTANTS = [
   { name: 'index.ts back on arrayBuffer()', arm: 'B6', file: 'index',
     from: 'const read = await readBodyBytes(req, MAX_BODY_BYTES);',
     to: 'const read = { ok: true, bytes: new Uint8Array(await req.arrayBuffer()) };' },
+  { name: 'a refusal with no status reads as sent', arm: 'B7', file: 'bounds',
+    from: "return rpc.error === 'rate_limited' ? 'rate_limited' : 'store_failed';", to: 'return status;' },
 ];
 
 const selftest = process.argv.includes('--selftest');
@@ -189,7 +204,7 @@ if (!selftest) {
     console.error('✗ bug-report-bridge bounds:\n  ' + clean.join('\n  '));
     process.exit(1);
   }
-  console.log('✓ bug-report-bridge bounds: B1–B6 green (metered body read, escaped + capped staff embed)');
+  console.log('✓ bug-report-bridge bounds: B1–B7 green (metered body read, escaped + capped staff embed)');
   process.exit(0);
 }
 

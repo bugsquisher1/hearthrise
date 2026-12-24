@@ -288,9 +288,12 @@ const ARMS = {
       if (!left || left.ok !== true) out.push(`${door}: CONTROL: the Leave answered ` + JSON.stringify(left));
       await db.query('update public.player_state set bank_cap = 1 where user_id = $1 and slot = 0', [U]);
       await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.kind is distinct from 'supply' order by i.item_id limit 2 on conflict do nothing", [U, pick.item]);
+      /* Storage full too, the pay's own kind in it: only then does a full bag end the hunt (2580-hunt-loot-to-storage.sql), and the pay still has its place */
+      await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1)", [U, pick.item]);
+      await db.query("insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 order by i.item_id limit public.hr_storage_room_cap($1) - 1", [U, pick.item]);
       for (let m = 4; m <= 12 && !(await one(db, 'select ended_at from public.hunt_sessions where id = $1', [h.sid])); m += 2) await go(h.from + m * 60000);
       if (!(await one(db, 'select ended_at from public.hunt_sessions where id = $1', [h.sid]))) out.push(`${door}: CONTROL: the hunt did not end`);
-      const n = Number(await one(db, 'select coalesce(sum(qty), 0)::text from public.account_bank where user_id = $1 and item_id = $2', [U, pick.item]));
+      const n = Number(await one(db, 'select coalesce(sum(qty), 0)::text from public.account_bank where user_id = $1 and item_id = $2', [U, pick.item])) - 1;
       const claims = await q(db, 'select stored_items, session_id from public.hero_tally_claims where user_id = $1', [U]);
       if (n !== pick.qty || claims.length !== 1 || claims[0].session_id !== h.sid || (claims[0].stored_items || []).join() !== pick.item) out.push(`${door}: Storage holds ${n} ${pick.item} of ${pick.qty}, the claims read ${JSON.stringify(claims)}`);
       await db.query('rollback to savepoint td9');

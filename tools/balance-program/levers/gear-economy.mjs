@@ -171,6 +171,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-3 the trade and the shown percents']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade'),
     ev: 'STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)' }),
+  L('traits.acts', 'equipment', 'content', 'What the six Traits that do something are worth', {
+    at: [at(TR, "does: 'overheal', amounts: A("), at(TR, "does: 'repeat', amounts: A("), at(TR, "does: 'crust', amounts: A("), at(TR, "does: 'wide', amounts: A("), at(TR, "does: 'linger', amounts: A("), at(TR, "does: 'give_back', amounts: A("), at('src/data/statuses.js', "  hauled: Object.freeze({ id: 'hauled'")],
+    def: 'a rank each: Brimful\'s shield cap in percent of max health; Spare Bolt\'s count of landed shots; Crust of Ice\'s percent of damage and its cap; Wide Embers\' percent of an area hit one tile out; Lingering Wounds\' percent of time; Reciprocity\'s percent of a heal; and how long a hauled monster pays the party (4 s)',
+    range: 'Spare Bolt 14 to 6; Wide Embers 8 to 25 (a whole hit at 92% was worth 26 to 40% to Axes); Crust 0.5 to 3 with a cap 3 to 8; Brimful 2 to 6; the rest within a third of their row',
+    touches: 'a Trait\'s worth on the kill or the wound, beside the ordinary ones\' 1.5 to 7%', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/trait-acts.mjs', 'each act, its caps and its both-path run']], testReads: ['TRAITS'],
+    perturb: NP('not-built', 'the test hunts at Levels 97 to 200 are owed (2026-12-24)'),
+    ev: 'STATED (owner 2026-12-24: the audit of 17)' }),
   L('gear.trait-sizes', 'equipment', 'global', 'The size of a Trait that is on for part of a hunt', {
     at: [at(GS, 'traitSizes: Object.freeze({')],
     def: 'a Trait row with a `size` reads that size\'s steps and shown percent by rank in place of traitSteps: the synergy sizes sit in the synergy slice (power-ledger.js synergyStepsMax), `rarely` in the gear slice; `top` is the last rank that adds anything, and a carry stops there',

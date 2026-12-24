@@ -45,7 +45,7 @@ export function rareOf(cs, ev, known) {
 export function runOutOf(cs, ev) {
   if (!ev || ev.type !== 'slot_dry' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
   const h = huntOf(cs);
-  /* an imbuement's end is the server's own row of this hero's session (2045-imbue-nine.sql hr_imbue_run): it names no unit */
+  /* an imbuement's end is the server's own row of this hero's session (2755-imbue-nine.sql hr_imbue_run): it names no unit */
   const imbue = imbueOfItem(ev.item) !== null;
   if (!h || !h.hero || (!Number.isInteger(ev.u) || ev.u !== h.hero.unit) && !(imbue && ev.u === undefined)) return null;
   const then = imbue ? t('shell.imbue_ran_out', { name: who(cs) }) : typeof ev.next === 'string' && Number.isInteger(ev.slot)

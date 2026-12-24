@@ -406,7 +406,7 @@ export function imbuesOf(cs) {
 
 const knownImbue = (id) => Object.prototype.hasOwnProperty.call(IMBUE_RULES, id);
 /**
- * The whole `imbues` section (hr_imbues_view, restated by 2045-imbue-nine.sql; null while the `imbuements` switch is off): { worn, fees,
+ * The whole `imbues` section (hr_imbues_view, restated by 2755-imbue-nine.sql; null while the `imbuements` switch is off): { worn, fees,
  * wearable, hours, made }. `worn` is imbuesOf's ({} with none). `fees` { imbue: gold } is the price hr_imbue_apply re-quotes and burns, listed only where
  * the imbuement's slot wears a piece (the verb answers no_piece elsewhere). `wearable` { imbue: bool } is the band lock at this hero's Level
  * on the server (hr_imbue_wearable). `hours` { imbue: ms } is what the account got back unused from ones that were replaced, and `made`

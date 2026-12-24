@@ -603,6 +603,7 @@ export const MORE_WORDS = {
   'Stoked': 'Atiçado',
   'Whetted': 'Afiado',
   'Braced': 'Firme',
+  'Hauled': 'Arrastado',
   'Salted Shrimp': 'Camarão Salgado',
   'Salted Trout': 'Truta Salgada',
   'Salted Lobster': 'Lagosta Salgada',

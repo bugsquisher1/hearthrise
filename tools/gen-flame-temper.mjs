@@ -44,10 +44,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    carries it whole. hr_item_levels gains the five at item Level 25; 1578's two item Levels a rank come with it. */
 /* 1927-free-imbue-flame-temper-catalogue (claude/project-thread-djrvqr, 2026-12-23): 1594 is APPLIED history and this forward file carries it whole.
    Applying an imbuement costs nothing (IMBUE.feeHoursPm 0, owner 2026-12-23), so the lever's check takes 0; no other row moves. */
-/* 2044-imbuements-flame-temper-catalogue (feat/imbuements-first-nine, 2026-12-24): 1927 is staged before it and this forward file carries it
+/* 2754-imbuements-flame-temper-catalogue (feat/imbuements-first-nine, 2026-12-24): 2625 is staged before it and this forward file carries it
    whole. The 25 imbuements of the first nine join hr_imbue_rules beside the ten retired; the levers gain the refill's and the boss pieces' hours, and
-   hr_imbue_pieces lists the pieces. ORDER: after 2040 (the items). */
-export const OUT_NAME = '2044-imbuements-flame-temper-catalogue.generated.sql';
+   hr_imbue_pieces lists the pieces. ORDER: after 2750 (the items). */
+export const OUT_NAME = '2754-imbuements-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -259,7 +259,7 @@ create table if not exists public.hr_imbue_levers (
   fee_hours_pm int not null check (fee_hours_pm >= 0), ramp_level int not null check (ramp_level > 0), qualities text[] not null
 );
 -- the fee may be 0 since 2026-12-23 (an older file made the table with fee_hours_pm > 0)
--- an older file made the table with four things to raise and one part a row (part_item: no reader, null since 2044; a make's parts are hr_trade_recipes')
+-- an older file made the table with four things to raise and one part a row (part_item: no reader, null since 2754; a make's parts are hr_trade_recipes')
 alter table public.hr_imbue_rules alter column part_item drop not null;
 alter table public.hr_imbue_rules drop constraint if exists hr_imbue_rules_raises_check;
 alter table public.hr_imbue_rules add constraint hr_imbue_rules_raises_check check (raises in ('offense', 'defense', 'heal', 'mana', 'food', 'supply'));

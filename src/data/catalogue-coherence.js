@@ -352,8 +352,9 @@ export const UNREACHABLE = Object.freeze({
    under lists that filled themselves, so a new unsourced trophy or ring passed. Not a precedent: the list only shrinks from 68.
    68 -> 64 (lane/bench-cut-rulings, 2026-11-28): the Ancient Fragment, the Cracked Spellstone, the Void Core and Raw Panther Meat left ITEMS. */
 /* 64 -> 54 (owner, 2026-12-23: capes and jewelry drop from monsters): the Spidersilk Choker, the Spidersilk Cape and the Ruby Signet are Rares of
-   open grounds; seven rungs moved to `staged` with the grounds whose Traits land on them. */
-export const UNREACHABLE_CEILING = 54;
+   open grounds; seven rungs moved to `staged` with the grounds whose Traits land on them.
+   54 -> 53 (feat/traits-eight, 2026-12-24): the Lime Kilns are home to a necklace Trait (row 100), so its rung drops there. */
+export const UNREACHABLE_CEILING = 53;
 
 /** THE DEEPEST BAND THESE GROUNDS OPEN: a job at band b needs a depth record on a ground of band b or deeper (hr_trade_band_open,
     1073-k1-job-slice.sql), and band 0 is open to all. The bench cut left every band 5 to 8 good reading "made by a job" with no open ground

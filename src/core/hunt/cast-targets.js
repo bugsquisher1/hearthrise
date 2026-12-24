@@ -11,6 +11,7 @@ import { inReach } from './abilities.js';
 import { applyStatus, statusRow, stretchStatus, tuneStacks } from './status.js';
 import { covers } from './shapes.js';
 import { dist2 } from './grid.js';
+import { castShield } from './shields.js';
 import { livingOf, targetedFoesOf } from './unit-index.js';
 import { sideOf, isAlly } from './sides.js';
 
@@ -40,7 +41,7 @@ export function allyTargets(inst, u, row, t) {
   if (!n) return [t];
   const reach = reachOf(inst.heroes && inst.heroes[u.id], row);
   const share = (a) => (int(a.maxHp) > 0 ? (int(a.hp) * 100) / int(a.maxHp) : 100);
-  const ok = (a) => a !== t && a.alive === true && isAlly(u, a) && share(a) < 100 && (heals(row) || !(int(a.shield) > 0)) && (a === u || inReach(inst, u, reach, a));
+  const ok = (a) => a !== t && a.alive === true && isAlly(u, a) && share(a) < 100 && (heals(row) || !castShield(a)) && (a === u || inReach(inst, u, reach, a));
   return [t, ...allyOrder(inst, u, row, allies(inst, u).filter(ok)).slice(0, n)];
 }
 

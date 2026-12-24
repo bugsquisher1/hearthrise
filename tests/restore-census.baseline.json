@@ -1177,7 +1177,7 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "replay": 0,
-   "note": "PLAYER VALUE (2045-imbue-nine.sql): the unused hours of an imbuement a hero took off, an account's, one row an imbuement; they go on first when it is worn again. Written only by hr_imbue_apply and hr_imbue_restock under the hero's lock and the depot key; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses hunted hours players made and paid parts for."
+   "note": "PLAYER VALUE (2755-imbue-nine.sql): the unused hours of an imbuement a hero took off, an account's, one row an imbuement; they go on first when it is worn again. Written only by hr_imbue_apply and hr_imbue_restock under the hero's lock and the depot key; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses hunted hours players made and paid parts for."
   },
   "company_plans": {
    "class": "restore_only",
@@ -2308,7 +2308,7 @@
    "class": "seeded",
    "wiped_at_cutover": false,
    "replay": 18,
-   "note": "CATALOGUE (2044, generated from src/data/imbue-rules.js EXTEND_PIECES): the bosses' own pieces that add hours to a worn imbuement. The replay rebuilds it whole; a rebuild returning it EMPTY refuses every piece (bad_piece) and takes nothing."
+   "note": "CATALOGUE (2754, generated from src/data/imbue-rules.js EXTEND_PIECES): the bosses' own pieces that add hours to a worn imbuement. The replay rebuilds it whole; a rebuild returning it EMPTY refuses every piece (bad_piece) and takes nothing."
   },
   "hr_imbue_rules": {
    "class": "seeded",

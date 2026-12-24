@@ -35,6 +35,10 @@
 //            carries its family's Trait (sword and hatchets Worrier, warhammer, bow, crossbow and wand File Breaker, staff Snuffed) at the
 //            rank its key's first landing rolls (gear-steps.js maxRankAt(key.from): Bronze and Silver II, Gold and Platinum III; the floor's
 //            Level is its number). tests/hunt-core/tower-weapons-play.mjs `trait` holds the rule on every row
+//   does     optional: what the Trait DOES, for one that is no percent on a blow (src/core/hunt/trait-acts.js says each). Its `amounts` are the ranks'
+//            sizes, shown as they are, `capPct` the most a shield of it holds, percent of max health; `when` is always and unread. What a rank
+//            is worth for a carry's price is still its size's steps (gear-steps.js traitSizeOf)
+//   users    optional: the seats that can use it at all (src/core/trait-roll.js), where its move and what it raises do not say
 //   startMin a floor on the stock the hero STARTED THE HUNT with, for a Trait whose `when` reads running low (#36): a Trait that pays
 //            for few arrows left counts only when the hunt began with at least twice that many, so packing 50 arrows never keeps it on
 //
@@ -78,9 +82,12 @@
 
 const W = (metric, op, value, subject) => Object.freeze(subject === undefined ? { metric, op, value } : { metric, op, value, subject });
 const on = (effect) => W('effect_missing', 'has_effect', effect, 'target');
+/* an act's rule holds always (the header's `does`) */
+const ALWAYS = W('in_fight', 'eq', true);
+const A = (...list) => Object.freeze(list);
 /** @param {{n: number, name: string, slot: string, raises: string, key: string, source: string, seat: string, tip: string, scope?: string,
     move?: string, size?: string, trade?: boolean | 'heal', when: {metric: string, op: string, value: any, subject?: string}, fixedOn?: Record<string, number>,
-    startMin?: {subject: string, value: number}, movesTo?: string}} row  the header's fields */
+    startMin?: {subject: string, value: number}, movesTo?: string, does?: string, amounts?: readonly number[], capPct?: number, users?: readonly string[]}} row  the header's fields */
 const T = ({ seat, ...o }) => Object.freeze({ scope: 'self', ...o, best: Object.freeze({ seat, ground: o.source }) });
 
 /* In the candidates doc's order (its numbers in the comments). */
@@ -325,6 +332,25 @@ export const TRAITS = Object.freeze({
     when: W('own_alone', 'eq', true), tip: '+{pct}% damage vs your target while no ally attacks it' }),
   thin_ice: T({ n: 92, name: 'Thin Ice', slot: 'body', raises: 'offense', key: 'thin', source: 'the_icehouse', seat: 'healer', trade: 'heal',
     when: W('in_fight', 'eq', true), tip: '+{gain}% damage, but −{pct}% healing' }),
+  /* EIGHT THAT CHANGE HOW A FIGHT PLAYS (the owner, 2026-12-24, from the audit of 17). Six DO something in place of raising a blow; the two that raise
+     one are synergy Traits: a second hero in the front row, and a monster the party's tank hauled in. MEASURED before they were written: a
+     whole extra tile at 92% damage was worth 26 to 40% to Axes, so the outer tile takes a share instead */
+  shoulder_to_shoulder: T({ n: 93, name: 'Shoulder to Shoulder', slot: 'body', raises: 'defense', key: 'front_pair', size: 'synergy', source: 'krells_hold', seat: 'tank',
+    users: A('tank', 'melee_dps', 'skirmisher'), when: W('front_pair', 'eq', true), tip: '−{pct}% damage taken while another hero stands in the front row with you' }),
+  haul_in: T({ n: 94, name: 'Haul In', slot: 'gloves', raises: 'offense', key: 'haul', size: 'synergyParty', scope: 'party', source: 'the_slake', seat: 'tank',
+    users: A('tank', 'melee_dps'), when: W('hauled', 'eq', true), tip: 'Party: +{pct}% damage vs enemies you Challenged or pulled in the last 4s' }),
+  brimful: T({ n: 95, name: 'Brimful', slot: 'body', raises: 'defense', key: 'overheal', source: 'the_slake', seat: 'healer',
+    does: 'overheal', amounts: A(2, 3, 4), when: ALWAYS, tip: 'Healing past full health becomes a shield of up to {pct}% max health' }),
+  spare_bolt: T({ n: 96, name: 'Spare Bolt', slot: 'weapon', raises: 'offense', move: 'ranged', key: 'repeat', source: 'krells_hold', seat: 'ranger',
+    does: 'repeat', amounts: A(12, 9, 7), when: ALWAYS, tip: 'After every {pct} basic shots that hit, fires an extra shot that also uses ammo' }),
+  crust_of_ice: T({ n: 97, name: 'Crust of Ice', slot: 'boots', raises: 'defense', key: 'crust', source: 'the_icehouse', seat: 'melee_dps',
+    does: 'crust', amounts: A(1, 1.5, 2), capPct: 5, when: ALWAYS, tip: '{pct}% of damage dealt becomes a shield of up to 5% max health' }),
+  wide_embers: T({ n: 98, name: 'Wide Embers', slot: 'gloves', raises: 'offense', move: 'area', key: 'wide', source: 'pyre_field', seat: 'mage',
+    does: 'wide', amounts: A(10, 15, 20), when: ALWAYS, tip: 'Area abilities also deal {pct}% of their damage 1 tile farther out' }),
+  lingering_wounds: T({ n: 99, name: 'Lingering Wounds', slot: 'pants', raises: 'offense', key: 'linger', source: 'the_tanyards', seat: 'melee_dps',
+    users: A('melee_dps', 'ranger', 'skirmisher'), does: 'linger', amounts: A(15, 20, 25), when: ALWAYS, tip: 'Bleeds, burns and poisons last {pct}% longer' }),
+  reciprocity: T({ n: 100, name: 'Reciprocity', slot: 'necklace', raises: 'heal', key: 'give_back', source: 'lime_kilns', seat: 'healer',
+    does: 'give_back', amounts: A(4, 5, 6), when: ALWAYS, tip: 'Healing or shielding another hero heals you for {pct}% of it' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

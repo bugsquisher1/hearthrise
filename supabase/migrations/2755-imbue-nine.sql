@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2045-imbue-nine.sql — NO IMBUEMENT HOUR IS EVER LOST: UNUSED HOURS COME BACK, THE NEXT ONE GOES ON BY ITSELF, A BOSS'S
+-- supabase/migrations/2755-imbue-nine.sql — NO IMBUEMENT HOUR IS EVER LOST: UNUSED HOURS COME BACK, THE NEXT ONE GOES ON BY ITSELF, A BOSS'S
 --   PIECES ADD HOURS, AND THE HUNT REPORT COUNTS WHAT EACH ONE DID (the first nine imbuements, owner 2026-12-24; feat/imbuements-first-nine).
 --
--- STATUS: supabase/migration-notes/2045-imbue-nine.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 2044-imbuements-flame-temper-catalogue.generated.sql (hr_imbue_levers.ahead_hours, extend_pieces, extend_hours; hr_imbue_pieces).
+-- STATUS: supabase/migration-notes/2755-imbue-nine.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: after 2754-imbuements-flame-temper-catalogue.generated.sql (hr_imbue_levers.ahead_hours, extend_pieces, extend_hours; hr_imbue_pieces).
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §5 self-check.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@ do $mig$
 declare r record; v_src text;
 begin
   if to_regclass('public.hr_imbue_pieces') is null or not exists (select 1 from public.hr_imbue_levers where id = 1 and ahead_hours > 0 and extend_hours > 0 and extend_pieces > 0) then
-    raise exception 'PRECONDITION: 2044-imbuements-flame-temper-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: 2754-imbuements-flame-temper-catalogue.generated.sql first'; end if;
   if to_regclass('public.company_stock') is null or to_regclass('public.account_bank') is null or to_regclass('public.hr_account_data_map') is null
      or to_regprocedure('public.hr_materials_take(uuid,integer,jsonb,boolean)') is null or to_regprocedure('public.hr_assert_grant_hygiene(boolean)') is null then
     raise exception 'PRECONDITION: a table or helper this file reads is missing'; end if;
@@ -58,7 +58,7 @@ begin
     ('public.hr_imbues_view(uuid,integer)', '80a77256884ee6bb6aaf7481a671413f'),
     ('public.hr_flame_temper_settle()', 'ad575f90c84d0b52fa78c8311b455729')) x(sig, pin) loop
     select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure(r.sig);
-    if v_src is null or (md5(v_src) <> r.pin and position('IMBUE-NINE (2045-imbue-nine.sql)' in v_src) = 0) then
+    if v_src is null or (md5(v_src) <> r.pin and position('IMBUE-NINE (2755-imbue-nine.sql)' in v_src) = 0) then
       raise exception 'PIN: % is neither the image this file restates (%, 1078-imbue-fee-timer.sql) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pin, md5(v_src); end if;
   end loop;
 end $mig$;
@@ -73,7 +73,7 @@ create table if not exists public.company_imbue_hours (
 );
 alter table public.company_imbue_hours enable row level security;
 revoke all on public.company_imbue_hours from public, anon, authenticated, service_role;
-comment on table public.company_imbue_hours is '2045-imbue-nine.sql: the unused hours of an imbuement a hero took off, an account''s, one row an imbuement; written only by hr_imbue_apply and hr_imbue_restock. Hours, not goods: never sold or traded.';
+comment on table public.company_imbue_hours is '2755-imbue-nine.sql: the unused hours of an imbuement a hero took off, an account''s, one row an imbuement; written only by hr_imbue_apply and hr_imbue_restock. Hours, not goods: never sold or traded.';
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
   ('company_imbue_hours', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.')
 on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
@@ -83,7 +83,7 @@ create or replace function public.hr_imbue_restock(p_user uuid, p_slot int, p_im
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v public.hr_imbue_levers%rowtype; v_item text; v_back bigint; v_ms bigint := 0; v_q int; v_n bigint; v_from text; v_take jsonb;
 begin
-  -- IMBUE-NINE (2045-imbue-nine.sql). The caller holds the hero. With p_bag (the player's press) the depot key is waited for; without it (a settle)
+  -- IMBUE-NINE (2755-imbue-nine.sql). The caller holds the hero. With p_bag (the player's press) the depot key is waited for; without it (a settle)
   -- it is only tried, and a row another transaction holds is skipped: the next window tries again.
   select * into v from public.hr_imbue_levers where id = 1;
   select item_id into v_item from public.hr_imbue_rules where imbue_id = p_imbue;
@@ -127,7 +127,7 @@ declare
   v_s public.hunt_sessions%rowtype;
 begin
   -- AN IMBUEMENT ONTO THE WORN PIECE (1063-flame-temper.sql; restated by 1071-tp-im-server.sql for the band lock and the bag then Storage).
-  -- IMBUE-NINE (2045-imbue-nine.sql): what it replaces gives its hours back; the same one again adds hours; the hours that came back go on first.
+  -- IMBUE-NINE (2755-imbue-nine.sql): what it replaces gives its hours back; the same one again adds hours; the hours that came back go on first.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('imbuements') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -203,7 +203,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_ver bigint; w public.hero_worn_imbue%rowtype; v public.hr_imbue_levers%rowtype;
   v_take jsonb; v_a jsonb; v_add bigint; v_s public.hunt_sessions%rowtype;
 begin
-  -- IMBUE-NINE (2045-imbue-nine.sql): A BOSS'S PIECES ADD HOURS to the imbuement worn in one slot. In town, for the apply's reason.
+  -- IMBUE-NINE (2755-imbue-nine.sql): A BOSS'S PIECES ADD HOURS to the imbuement worn in one slot. In town, for the apply's reason.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('imbuements') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 or p_equip_slot is null or not exists (select 1 from public.hr_imbue_rules where equip_slot = p_equip_slot) then
@@ -252,7 +252,7 @@ begin
   -- has, every imbuement's fee where its slot wears a piece (null where nothing is worn), and whether this hero's Level may wear it.
   -- IMBUE-FEE-TIMER (1078-imbue-fee-timer.sql): each fee is the imbuement's band's (21 D-19), the very one hr_imbue_apply takes, so the price
   -- a player reads is the price the verb charges. It is listed where a piece is worn in the slot, since the verb answers no_piece elsewhere.
-  -- IMBUE-NINE (2045-imbue-nine.sql): `hours`, the account's hours that came back, and `made`, its Fine and Master ones [fine, master].
+  -- IMBUE-NINE (2755-imbue-nine.sql): `hours`, the account's hours that came back, and `made`, its Fine and Master ones [fine, master].
   if not public.hr_flag_on('imbuements') then return null; end if;
   v_lv := public.hr_level_of(p_user, p_slot);
   return jsonb_build_object(
@@ -272,7 +272,7 @@ create or replace function public.hr_imbue_run(p_user uuid, p_slot int, p_sessio
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare w record; v_left bigint; v_got jsonb; v_ahead bigint;
 begin
-  -- IMBUE-NINE (2045-imbue-nine.sql): p_ms hunted milliseconds from p_from (0: a hunt begins) off every imbuement that PLAYS (hr_worn_imbues_of's rule:
+  -- IMBUE-NINE (2755-imbue-nine.sql): p_ms hunted milliseconds from p_from (0: a hunt begins) off every imbuement that PLAYS (hr_worn_imbues_of's rule:
   -- in its own kind's slot, with a piece worn there), and the next hours for one with less than ahead_hours left. Three rows at most.
   select l.ahead_hours::bigint * 3600000 into v_ahead from public.hr_imbue_levers l where l.id = 1;
   for w in select x.equip_slot, x.imbue_id, x.ms_left, r.item_id from public.hero_worn_imbue x
@@ -311,7 +311,7 @@ begin
   -- INNER-FLAME (1074-inner-flame-luck.sql): the fire left this trigger for the settle's walk (hr_flame_settle), on the window's own clock.
   -- IMBUE-FEE-TIMER (1078-imbue-fee-timer.sql): ONLY WHILE WORN (21 D-20). An imbuement on a bare slot keeps its hours. Gear never changes in a hunt
   -- (equip and hr_piece_wear answer hunt_open), so the rows that run are fixed for the hunt and every cut of its windows charges the same.
-  -- IMBUE-NINE (2045-imbue-nine.sql): hr_imbue_run charges the window and takes the next hours.
+  -- IMBUE-NINE (2755-imbue-nine.sql): hr_imbue_run charges the window and takes the next hours.
   v_ms := floor(extract(epoch from (new.settled_to - old.settled_to)) * 1000)::bigint;
   if v_ms <= 0 then return null; end if;
   if public.hr_flag_on('imbuements') then perform public.hr_imbue_run(new.user_id, new.slot, new.id, old.settled_to, v_ms); end if;
@@ -321,7 +321,7 @@ end $fn$;
 create or replace function public.hr_imbue_enter()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- IMBUE-NINE (2045-imbue-nine.sql): a hunt begins: an imbuement short of a whole window takes its next hours before the first one plays.
+  -- IMBUE-NINE (2755-imbue-nine.sql): a hunt begins: an imbuement short of a whole window takes its next hours before the first one plays.
   if public.hr_flag_on('imbuements') then perform public.hr_imbue_run(new.user_id, new.slot, new.id, new.settled_to, 0); end if;
   return null;
 end $fn$;
@@ -334,7 +334,7 @@ declare r record; v_def text; v_md5 text;
 begin
   for r in select * from (values ('public.hr_hunt_report_ok(jsonb)', '9d27197e4959916a1da116086f7adab9'), ('public.hr_hunt_report_add(jsonb,jsonb)', '6b1c6da54e45e6c635e09c857ffc0de5')) x(sig, pin) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
-    if strpos(v_def, 'IMBUE-NINE (2045-imbue-nine.sql)') > 0 then continue; end if;
+    if strpos(v_def, 'IMBUE-NINE (2755-imbue-nine.sql)') > 0 then continue; end if;
     v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
     if v_md5 <> r.pin then raise exception 'PIN: % is neither the image this file was cut from nor its own: md5 % - another file moved it; re-derive', r.sig, v_md5; end if;
   end loop;
@@ -403,7 +403,7 @@ begin
            or exists (select 1 from jsonb_each(v_v) g where g.key not in ('w', 'a', 'n') or jsonb_typeof(g.value) <> 'number'
                         or (g.value #>> '{}') !~ '^[0-9]{1,4}$') then return false; end if;
       when 'imb' then
-        -- IMBUE-NINE (2045-imbue-nine.sql): what each worn imbuement did { imbue id: whole number }, at most 6
+        -- IMBUE-NINE (2755-imbue-nine.sql): what each worn imbuement did { imbue id: whole number }, at most 6
         if jsonb_typeof(v_v) <> 'object' then return false; end if;
         if (select count(*) from jsonb_object_keys(v_v)) > 6
            or exists (select 1 from jsonb_each(v_v) h where h.key !~ '^[a-z0-9_]{1,64}$'
@@ -562,7 +562,7 @@ begin
     'held', greatest((a->>'held')::bigint, (b->>'held')::bigint),
     'died', case when coalesce((b->'died'->>'at')::bigint, -1) > coalesce((a->'died'->>'at')::bigint, -1) then b->'died' else a->'died' end,
     'heal', v_heal, 'took', v_took, 'sup', v_sup,
-    -- IMBUE-NINE (2045-imbue-nine.sql): each imbuement's count added, old keys first, up to 6
+    -- IMBUE-NINE (2755-imbue-nine.sql): each imbuement's count added, old keys first, up to 6
     'imb', case when jsonb_typeof(a->'imb') = 'object' or jsonb_typeof(b->'imb') = 'object' then (select jsonb_object_agg(k, v) from (
       select k, sum(n) as v from (
         select key as k, (value #>> '{}')::numeric as n, 0 as o from jsonb_each(case when jsonb_typeof(a->'imb') = 'object' then a->'imb' else '{}'::jsonb end)
@@ -587,7 +587,7 @@ grant execute on function public.hr_imbue_apply(integer, text, text, bigint, uui
 grant execute on function public.hr_imbue_extend(integer, text, text, uuid) to authenticated;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_imbue_extend', 'p_slot integer, p_equip_slot text, p_piece text, p_idem uuid', 'authenticated',
-   'added 2045-imbue-nine.sql (feat/imbuements-first-nine): an ITEM SINK - so many of one boss''s piece (the catalogue''s) add the catalogue''s hours to the imbuement worn in a slot, in town; the client names ids alone; once a key')
+   'added 2755-imbue-nine.sql (feat/imbuements-first-nine): an ITEM SINK - so many of one boss''s piece (the catalogue''s) add the catalogue''s hours to the imbuement worn in a slot, in town; the client names ids alone; once a key')
 on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────

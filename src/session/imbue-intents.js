@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/imbue-intents.js — PUTTING AN IMBUEMENT ON A HERO'S SLOT, AND ADDING HOURS TO IT, AN INTENT EACH (hr_imbue_apply and
-// hr_imbue_extend: 2045-imbue-nine.sql; docs/design/redesign/21-flame-temper-imbue-loot.md sections 3.5, 3.6 and 7.3, D-19 and D-20).
+// hr_imbue_extend: 2755-imbue-nine.sql; docs/design/redesign/21-flame-temper-imbue-loot.md sections 3.5, 3.6 and 7.3, D-19 and D-20).
 //
 //   applyImbue(account, cs, imbue, equipSlot, price)   hr_imbue_apply at the fee the `imbues` section showed (its `fees`)
 //   extendImbue(account, cs, equipSlot, piece)         hr_imbue_extend: IMBUE.extendPieces of one boss's piece for IMBUE.extendHours more hours

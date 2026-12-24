@@ -40,11 +40,13 @@ import { landHit } from './damage.js';
 import { stepsOn, healAmount, chainHeal } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { healIn } from './heal-cut.js';
+import { brim } from './shields.js';
 import { isHero, isEnemy, isMonster } from './sides.js';
 import { isBossRow } from '../../data/bosses.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { cheb } from './grid.js';
 import { ABILITIES, isMove } from '../../data/abilities.js';
+import { lastsFor } from './trait-acts.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -191,13 +193,17 @@ export function applyStatus(inst, unit, row, source, sc) {
   const mine = sameStack(row);
   let list = stacksOf(unit).slice();
   const src = source && Number.isSafeInteger(source.u) ? source.u : null;
-  const fresh = () => ({ s: row.id, src, left: row.durationMs, next: ticks(row) ? row.everyMs : 0, scale, ...(at ? { at: [at[0], at[1]] } : {}) });
+  /* (a worn `linger`, trait-acts.js: `lg` on a stack that runs past its row's time. `exact`: layStack sets the time itself) */
+  const runs = source && source.exact ? row.durationMs : lastsFor(src === null ? null : inst.world.units.find((x) => x.id === src), row, row.durationMs);
+  const lg = runs > row.durationMs;
+  const fresh = () => ({ s: row.id, src, left: runs, next: ticks(row) ? row.everyMs : 0, scale, ...(at ? { at: [at[0], at[1]] } : {}), ...(lg ? { lg: 1 } : {}) });
   if (row.refresh === 'keep') {
     /* KEEP: the stacks there run on; at maxStacks the oldest of the key goes */
     if (list.filter(mine).length >= row.maxStacks) { const old = list.find(mine); list = list.filter((st) => st !== old); }
     list.push(fresh());
   } else {
-    for (const st of list) if (mine(st)) st.left = row.durationMs;
+    /* (a plain landing never cuts a longer stack short) */
+    for (const st of list) if (mine(st)) { st.left = st.lg ? Math.max(st.left, runs) : runs; if (lg) st.lg = 1; }
     /* A status that does not tick acts as its strongest stack (status-effects.js effectPm), so a refresh by a stronger landing
        lifts the refreshed stack to it, never lowers it: a Graven Frost Slam on a monster a Chalked Hoarfrost chilled slows it 50%. */
     if (!ticks(row)) for (const st of list) if (st.s === row.id && scale > st.scale) st.scale = scale;
@@ -230,7 +236,8 @@ function inPatch(unit, m, st, r) {
    never past its max; a `status_tick` always, a `heal` naming the status when any landed, and its healer: none (u null) once the source
    has left the world, as landHit names no dealer (a dead healer's Mending froze its party's settle, live 2026-12-08) */
 function healTick(inst, sc, unit, st, n, traits) {
-  const got = Math.max(0, Math.min(healIn(inst, unit, n), Math.floor(Number(unit.maxHp) || 0) - Math.floor(Number(unit.hp) || 0)));
+  const cut = healIn(inst, unit, n), missing = Math.max(0, Math.floor(Number(unit.maxHp) || 0) - Math.floor(Number(unit.hp) || 0)), got = Math.max(0, Math.min(cut, missing));
+  brim(sc, unit, cut - missing);
   sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: got, heals: true }));
   if (got > 0) {
     unit.hp = Math.floor(Number(unit.hp) || 0) + got;
@@ -241,10 +248,11 @@ function healTick(inst, sc, unit, st, n, traits) {
 
 /* A FIXED TICK (`st.amt`): a heal over time heals its unit (healTick); a second hit lands exactly its HP from its source (damage.js
    `exact`). */
-function tickFixed(inst, sc, unit, row, st, units) {
+function tickFixed(inst, sc, unit, row, st, units, part) {
   if (row.heals) { healTick(inst, sc, unit, st, st.amt); return; }
+  const amt = part === 1 ? st.amt : Math.max(1, Math.floor(st.amt * part));
   const source = st.src === null ? null : (units.find((u) => u.id === st.src) || null);
-  const hit = landHit(inst, sc, source, unit, st.amt, row.damageType, { id: st.s, dot: true, exact: true });
+  const hit = landHit(inst, sc, source, unit, amt, row.damageType, { id: st.s, dot: true, exact: true });
   sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: hit.dmg || 0, element: row.damageType }));
 }
 
@@ -254,15 +262,16 @@ function tickFixed(inst, sc, unit, row, st, units) {
  * of the row's ticks; with `once`, one tick at its end) and ticks `amt` whole HP each, at least 1. Answers the stack, or null when nothing landed.
  */
 export function layStack(inst, sc, unit, row, by, amt, ms, once) {
-  if (applyStatus(inst, unit, row, { u: by ? by.id : null, maxHit: 1, runeTier: 1 }, sc) === null) return null;
+  if (applyStatus(inst, unit, row, { u: by ? by.id : null, maxHit: 1, runeTier: 1, exact: true }, sc) === null) return null;
   const src = by ? by.id : null;
   let st = null;
-  for (const s of unit.statuses) if (s.s === row.id && s.src === src && s.left === row.durationMs) st = s;
+  for (const s of unit.statuses) if (s.s === row.id && s.src === src && (s.left === row.durationMs || (s.lg && s.left > row.durationMs))) st = s;
   if (!st) return null;
   /* ONCE (a second hit): one tick at the end of ms; else whole ticks of the row's every */
   const every = once ? ms : row.everyMs;
   const n = once ? 1 : Math.max(1, Math.floor(ms / every));
-  st.left = n * every;
+  st.left = once ? every : lastsFor(by, row, n * every);
+  if (st.left > n * every) st.lg = 1;
   st.next = every;
   st.amt = Math.max(1, Math.floor(amt));
   return st;
@@ -301,17 +310,17 @@ export function tuneStacks(unit, id, src, pw, wu) {
 }
 
 /* ONE TICK of a ticking stack `st` of `row` held by `unit`: a damage tick on it, a heal tick on it, or a ground patch's tick on every
-   enemy of its holder standing in it. Answers nothing; the unit's `alive` tells the caller whether it fell. */
-function tickOne(inst, sc, unit, row, st, units) {
+   enemy of its holder standing in it. `part` of one when a longer stack ends between two ticks. Answers nothing; the unit's `alive` tells the caller whether it fell. */
+function tickOne(inst, sc, unit, row, st, units, part = 1) {
   /* A STACK WITH ITS OWN TICK (`amt`, whole HP fixed as it landed: layStack, a heal over time or a second hit) reads no roll and no
      pipeline: the share was taken from what already landed */
-  if (Number.isInteger(st.amt) && !row.ground) { tickFixed(inst, sc, unit, row, st, units); return; }
+  if (Number.isInteger(st.amt) && !row.ground) { tickFixed(inst, sc, unit, row, st, units, part); return; }
   /* ON THE SCALE (src/core/hunt/amount.js, 27 section 2.1: "a tick is a share of the target's reference health"): the tick's MEAN, a share
      of its source's top, goes to the pipeline, which draws its one roll; the event names what landed */
   const piped = stepsOn(inst);
   const roll = piped ? 0 : row.tick[0] === row.tick[1] ? row.tick[0] : sc.rng.int(row.tick[0], row.tick[1]);
   /* (a branch's strength, tuneStacks: "Bleed +20% damage" is a tick of 1,200 permille of its plain one) */
-  const scale = Number.isInteger(st.pw) ? (st.scale * st.pw) / 1000 : st.scale;
+  const whole = Number.isInteger(st.pw) ? (st.scale * st.pw) / 1000 : st.scale, scale = part === 1 ? whole : whole * part;
   const amount = piped ? ((row.tick[0] + row.tick[1]) / 2) * (scale / 1000) : tickAmount(roll, scale);
   if (row.heals) {
     const healer = (st.src === null ? null : units.find((u) => u.id === st.src) || null) || unit;
@@ -356,9 +365,11 @@ export function tickStatuses(inst, sc) {
       /* A status that does not tick (a mark, a slow, a heal cut, a silence) only wears off: status-effects.js reads what it does. */
       if (!ticks(row)) continue;
       st.next -= sc.dtMs;
-      if (st.next > 0 || st.left < 0) continue;
-      st.next += row.everyMs;
-      tickOne(inst, sc, unit, row, st, units);
+      /* A LONGER STACK ENDS BETWEEN TWO TICKS: the share of the tick it had run lands with it */
+      const cut = st.lg && st.left <= 0 && st.next > 0 ? (row.everyMs - st.next) / row.everyMs : 0;
+      if (!(cut > 0) && (st.next > 0 || st.left < 0)) continue;
+      if (!(cut > 0)) st.next += row.everyMs;
+      tickOne(inst, sc, unit, row, st, units, cut > 0 ? cut : 1);
       if (unit.alive !== true) break;
     }
     if (unit.alive !== true) { dropAll(unit, sc); continue; }

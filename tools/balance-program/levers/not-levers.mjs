@@ -10,6 +10,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/gm-notices.js#*_MINUTES', why: 'how long a shutdown or an announcement says it takes, in minutes: choices on a form, words on a screen, no economy or pace' },
   { at: 'src/data/beta-doors.js#*_MS', why: 'the day before the beta\'s opening and the day past it, when the closed screen names its time: words on a screen, no economy or pace' },
   { at: 'src/data/keep-going.js#KEEP_GOING', why: 'the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day' },
+  { at: 'src/core/hunt/trait-acts.js#shareOf', why: 'a unit: a percent with one decimal in thousandths; the lever is traits.js amounts' },
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
   { at: 'src/core/imbue.js#thriftOn', why: 'the Thrift carry clamp: a remainder in thousandths of one shot or rune, 0 to 999; the lever is the size, src/data/imbue-rules.js IMBUE_RULES pm' },
   { at: 'src/data/items.js#RETIRED_IMBUE_VALUE', why: 'what the ten retired imbuements sold for before the nine (2026-12-24), kept so a held stack keeps its worth: a record, nothing makes one' },

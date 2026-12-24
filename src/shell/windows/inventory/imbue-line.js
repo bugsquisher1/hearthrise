@@ -41,7 +41,7 @@ const inList = (list, id) => { const r = (list || []).find((x) => x.id === id); 
 /* how many of item `id` the account holds where the verbs take from: this hero's bag, then the account's Storage (hr_materials_take) */
 const heldCount = (cs, id) => inList(bagOf(cs), id) + inList(bankOf(cs), id);
 
-/* THE HOURS ONE PRESS GIVES (2045-imbue-nine.sql hr_imbue_restock): the saved ones, and under aheadHours of those the best one held on top */
+/* THE HOURS ONE PRESS GIVES (2755-imbue-nine.sql hr_imbue_restock): the saved ones, and under aheadHours of those the best one held on top */
 function givesMs(saved, held, [fine, master]) {
   if (saved >= IMBUE.aheadHours * HOUR_MS || !held) return saved;
   return saved + lifeMs(master ? 'master' : fine ? 'fine' : 'plain');

@@ -22,7 +22,7 @@
 //   IA-3 IN TOWN ONLY: with the hunt open the line holds Imbue off and says why (the verb's own words); a press sends nothing; a press
 //        forced past the line is refused hunt_open, reads "Leave the hunt to imbue", and moves nothing.
 //
-// mutant-anchors: supabase/migrations/1136-imbue-live.sql supabase/migrations/2045-imbue-nine.sql
+// mutant-anchors: supabase/migrations/1136-imbue-live.sql supabase/migrations/2755-imbue-nine.sql
 // mutant-anchors: src/shell/windows/inventory/imbue-line.js src/session/imbue-intents.js src/session/item-sections.js
 // ci-step: in-page-25 | Imbue live - the Inventory's Imbue press plays apply from the bag and Storage, the hunt viewed and closed, the switch on (1136)
 // ci-run: node tests/imbue-apply.mjs

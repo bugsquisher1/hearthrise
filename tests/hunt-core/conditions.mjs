@@ -449,7 +449,7 @@ const cases = {
   'friend-shield-and-yourself': (M) => {
     const run = (slots, hps, tankShield) => {
       const d = hero(M, 1, 6, 3, { role: 'healer', hp: hps[0], maxHp: 100, mana: 300, maxMana: 300 });
-      const k = hero(M, 2, 8, 3, { role: 'tank', hp: hps[1], maxHp: 100, shield: tankShield || 0 });
+      const k = hero(M, 2, 8, 3, { role: 'tank', hp: hps[1], maxHp: 100, shield: tankShield || 0, shieldBy: tankShield ? 1 : null });
       const inst = instOf(M, world(M, [d, k, mon(M, 10, 0, 9, 3, { target: 2, hp: 500, maxHp: 500 })]));
       inst.heroes = { 1: heroRow(M, { range: 7, slots: rows(slots), session: { bag: { ...HEAL_RUNES } } }) };
       const sc = subStep(0); sc.rng = M.rng.createRng(3);
@@ -1398,9 +1398,9 @@ const mutants = [
   { name: 'a slot fires while its hero fights an ignored monster', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '    if (ignores(slot, t)) return { pass: false, mask: 0, cx };\n', '']] },
   { name: 'an ignore list holds back a food or a heal slot (S1a)', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', ' && Number.isInteger(u.target) && aimsAtMonsters(slot)) {', ' && Number.isInteger(u.target)) {']] },
   { name: '[spell-content] Protective Ward recasts over a standing shield', case: 'friend-shield-and-yourself',
-    edits: [['src/core/hunt/abilities.js', " && pct(a) < 100 && (heals(row) || !(int(a.shield) > 0))\n", ' && pct(a) < 100\n']] },
+    edits: [['src/core/hunt/abilities.js', " && pct(a) < 100 && (heals(row) || !castShield(a))\n", ' && pct(a) < 100\n']] },
   { name: '[spell-content] Protective Ward shields nothing', case: 'friend-shield-and-yourself',
-    edits: [['src/core/hunt/abilities.js', '      offerShield(sc, u, t, amount().shield);\n', '      offerShield(sc, u, t, 0);\n']] },
+    edits: [['src/core/hunt/abilities.js', '      shell(t);\n', '']] },
   { name: '[spell-content] a heal aimed at yourself finds nobody', case: 'friend-shield-and-yourself',
     edits: [['src/core/hunt/conditions.js', "  if (subject === 'self') return cx.u.alive ? cx.u : null;\n", '']] },
   { name: 'an ignore list holds back a food slot', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', "  if (a.type === 'attack_with_item') return true;\n", "  if (a.type === 'attack_with_item' || a.type === 'consume') return true;\n"]] },

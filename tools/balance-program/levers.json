@@ -80,7 +80,7 @@
    "monster-rewards": 28,
    "spawn": 10,
    "rare-drops": 9,
-   "equipment": 32,
+   "equipment": 33,
    "imbuements": 2,
    "economy": 60,
    "consumables": 10,
@@ -102,7 +102,7 @@
    "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 67,
    "variant": 5,
-   "not-playable:not-built": 24,
+   "not-playable:not-built": 25,
    "not-playable:sql-only": 6
   },
   "byTest": {
@@ -14094,13 +14094,13 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 127,
+     "line": 130,
      "text": "rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 128,
+     "line": 131,
      "text": "ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),",
      "binding": "GEAR_STEPS"
     }
@@ -14181,19 +14181,19 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 122,
+     "line": 125,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 129,
+     "line": 132,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 130,
+     "line": 133,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
@@ -14205,13 +14205,13 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 121,
+     "line": 124,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 131,
+     "line": 134,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -14587,6 +14587,117 @@
    "evidence": "STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)"
   },
   {
+   "id": "traits.acts",
+   "category": "equipment",
+   "name": "What the six Traits that do something are worth",
+   "sites": [
+    {
+     "file": "src/data/traits.js",
+     "line": 340,
+     "text": "does: 'overheal', amounts: A(2, 3, 4), when: ALWAYS, tip: 'Healing past full health becomes a shield of up to {pct}% max health' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 342,
+     "text": "does: 'repeat', amounts: A(12, 9, 7), when: ALWAYS, tip: 'After every {pct} basic shots that hit, fires an extra shot that also uses ammo' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 344,
+     "text": "does: 'crust', amounts: A(1, 1.5, 2), capPct: 5, when: ALWAYS, tip: '{pct}% of damage dealt becomes a shield of up to 5% max health' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 346,
+     "text": "does: 'wide', amounts: A(10, 15, 20), when: ALWAYS, tip: 'Area abilities also deal {pct}% of their damage 1 tile farther out' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 348,
+     "text": "users: A('melee_dps', 'ranger'), does: 'linger', amounts: A(15, 20, 25), when: ALWAYS, tip: 'Bleeds, burns and poisons last {pct}% longer' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 350,
+     "text": "does: 'give_back', amounts: A(4, 5, 6), when: ALWAYS, tip: 'Healing or shielding another hero heals you for {pct}% of it' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "line": 223,
+     "text": "hauled: Object.freeze({ id: 'hauled', name: 'Hauled', key: 'hauled', hidden: true, durationMs: 4000, maxStacks: 1, mark: true }),",
+     "binding": "STATUSES"
+    }
+   ],
+   "definition": "a rank each: Brimful's shield cap in percent of max health; Spare Bolt's count of landed shots; Crust of Ice's percent of damage and its cap; Wide Embers' percent of an area hit one tile out; Lingering Wounds' percent of time; Reciprocity's percent of a heal; and how long a hauled monster pays the party (4 s)",
+   "range": "Spare Bolt 14 to 6; Wide Embers 8 to 25 (a whole hit at 92% was worth 26 to 40% to Axes); Crust 0.5 to 3 with a cap 3 to 8; Brimful 2 to 6; the rest within a third of their row",
+   "touches": "a Trait's worth on the kill or the wound, beside the ordinary ones' 1.5 to 7%",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/trait-acts.mjs",
+      "what": "each act, its caps and its both-path run",
+      "reads": [
+       "TRAITS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/break-down.mjs",
+     "tests/bug-triage.mjs",
+     "tests/content-coherence.mjs",
+     "tests/demolition-absence.mjs",
+     "tests/drop-formula.mjs",
+     "tests/gear-stats.mjs",
+     "tests/gear-steps.mjs",
+     "tests/hunt-core/abilities.mjs"
+    ],
+    "mentionCount": 32,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "the test hunts at Levels 97 to 200 are owed (2026-12-24)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (owner 2026-12-24: the audit of 17)"
+  },
+  {
    "id": "gear.trait-sizes",
    "category": "equipment",
    "name": "The size of a Trait that is on for part of a hunt",
@@ -14824,7 +14935,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 137,
+     "line": 140,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -15920,7 +16031,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 162,
+     "line": 165,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -20655,6 +20766,10 @@
    "why": "the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day"
   },
   {
+   "at": "src/core/hunt/trait-acts.js#shareOf",
+   "why": "a unit: a percent with one decimal in thousandths; the lever is traits.js amounts"
+  },
+  {
    "at": "src/core/imbue.js#leechPay",
    "why": "the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm"
   },
@@ -22175,6 +22290,7 @@
   "src/data/traits.js#TRAITS": {
    "pin": "keys",
    "keys": [
+    "amounts",
     "bierguard_sword",
     "churchyard_scythe",
     "coalbearers_sword",

@@ -269,7 +269,7 @@ const mutants = [
   { name: 'the server\'s projection drops a named piece\'s Trait', case: 'trait', edits: [['src/data/gear-steps.js',
     "(typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS)", 'NO_TRAITS']] },
   { name: 'the settle never plays a worn Trait', case: 'trait', edits: [['src/core/hunt/trait-rules.js',
-    '  if (r && (r.offense.length || r.defense.length || r.heal.length || r.party.length)) u.traitRules = r;', '  if (false) u.traitRules = r;']] },
+    '  if (r && (r.offense.length || r.defense.length || r.heal.length || r.party.length || r.acts)) u.traitRules = r;', '  if (false) u.traitRules = r;']] },
   /* THE LAB COUNTING IT drifting back: the runner handing the piece kits alone (the Tower weapon measured bare), a weapon piece worn beside it */
   { name: 'the Lab hands a hero its pieces\' Traits only', case: 'lab-trait', also: LAB_TREES, edits: [['tools/balance-sim/cell.mjs',
     '        if (worn.some(Boolean)) opts.traits = (role, i) => worn[i];', '        if (Array.isArray(cell.traitsBySeat)) opts.traits = (role, i) => cell.traitsBySeat[i] || null;']] },

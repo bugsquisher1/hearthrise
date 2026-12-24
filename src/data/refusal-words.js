@@ -138,7 +138,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_item: 'None held',
     insufficient_gold: 'Not enough gold',
   }),
-  /* A boss's pieces for more hours (hr_imbue_extend, 2045-imbue-nine.sql) */
+  /* A boss's pieces for more hours (hr_imbue_extend, 2755-imbue-nine.sql) */
   imbue_extend: Object.freeze({
     not_open: 'Imbuements are not open yet',
     bad_piece: 'This item adds no hours',

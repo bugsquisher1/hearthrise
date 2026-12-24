@@ -35,14 +35,14 @@
 //   WI-7 A LIT LEECH FOUR (lane/imbue-engine, 21 D-18): every hero wears a Life Leech on a helmed head; the closed hunt (three 90 s windows)
 //        and the viewed one (nine 30 s windows) store the same world and heroes (bags, Level XP, tallies), every hero healed by its Leech,
 //        and the stored world carries each hero's carry (src/core/hunt/imbue-leech.js leechMilli, 0 to 999 thousandths).
-//   WI-8 THE NEXT ONE GOES ON BY ITSELF (2045-imbue-nine.sql): both doors: one more in Storage goes on as the hunt begins and is taken once; the
+//   WI-8 THE NEXT ONE GOES ON BY ITSELF (2755-imbue-nine.sql): both doors: one more in Storage goes on as the hunt begins and is taken once; the
 //        hours saved from a replaced one go on first; the last one's end is in the Hunt Report on its own instant.
 //
 // THE IMBUEMENTS HERE ARE THREE OF THE RETIRED TEN on purpose: nobody makes them any more, players may still wear one, and each fights as its heir
 // (src/data/imbue-rules.js `as`), so this guard also proves the old ones still work. The new ones run the same code.
 //
 // mutant-anchors: supabase/migrations/1077-worn-imbues.sql supabase/functions/hr-accrue/hunt-settle.js src/core/combat-sim.js
-// mutant-anchors: supabase/migrations/2045-imbue-nine.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
+// mutant-anchors: supabase/migrations/2755-imbue-nine.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
 // mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js supabase/migrations/2027-03-21-scaled-hunts.sql
 // mutant-anchors: src/core/hunt/world-state.js src/core/hunt/damage.js src/data/imbue-rules.js
 // ci-step: in-page-25 | Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
@@ -218,7 +218,7 @@ async function bothPaths(boot, o = {}) {
       const got = await wornOf(r.db, r.users[0]);
       if (got !== want) problems.push('WI-2 the ' + name + ' leader\'s worn rows after the hunt are ' + got);
     }
-    /* THE HUNT REPORT (2045-imbue-nine.sql): what each did, the same on both doors, and the instant the Edge ran out */
+    /* THE HUNT REPORT (2755-imbue-nine.sql): what each did, the same on both doors, and the instant the Edge ran out */
     const told = [await toldOf(closed.db, closed.users[0]), await toldOf(viewed.db, viewed.users[0])];
     if (JSON.stringify(told[0]) !== JSON.stringify(told[1])) problems.push('WI-2 the doors told the leader different reports: ' + JSON.stringify(told));
     if (!told[0].imb || !(told[0].imb.brute_edge > 0) || !(told[0].imb.life_leech > 0)) problems.push('WI-2 the report says the imbuements did ' + JSON.stringify(told[0].imb));
@@ -339,7 +339,7 @@ async function leech(boot, o = {}) {
   return problems;
 }
 
-/* WI-8 THE NEXT ONE GOES ON BY ITSELF, BOTH PATHS (2045-imbue-nine.sql): the leader's Edge has 90 s left and one more in Storage: the hunt's
+/* WI-8 THE NEXT ONE GOES ON BY ITSELF, BOTH PATHS (2755-imbue-nine.sql): the leader's Edge has 90 s left and one more in Storage: the hunt's
    begin takes it, so it fights on. The third's has 90 s and 100 s saved from a replaced one: those go on, then it runs out and the report says
    so. The second and fourth have nothing more: theirs run out as WI-2's do. */
 async function refill(boot) {

@@ -35,9 +35,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1931), so it is an upgrade for a hero who fights with one. */
 /* 1935-weapon-abilities-ground-caches-catalogue is staged before the Trait list; 1949-eight-traits-ground-caches-catalogue (claude/project-thread-m51mlm,
    2026-12-24): the eight Traits of Levels 32 to 50 are in their grounds' caches, so it stands after 1938 (a cache offers only what a hunt can drop). */
-/* 2042-imbuements-ground-caches-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 1949 is staged before it and this forward file
-   carries it whole. The made imbuements take the retired ones' places. ORDER: after 2040. */
-export const OUT_NAME = '2042-imbuements-ground-caches-catalogue.generated.sql';
+/* 2758-traits-that-act-ground-caches-catalogue (feat/imbuements-first-nine and feat/traits-eight joined for v0.3.49, 2026-12-24): 2626 is staged before it and this forward file carries it
+   whole: the made imbuements take the retired ones' places, and eight Traits join their grounds' caches, so it stands after 2750 and 2756. */
+export const OUT_NAME = '2758-traits-that-act-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

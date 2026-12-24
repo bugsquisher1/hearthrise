@@ -123,6 +123,7 @@ export function changesOf(item, hero, slot) {
 function helps(tr, hero, others) {
   const u = traitUse(tr.id), r = hero.role;
   if (!u || others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank)) return false;
+  if (u.users) return u.users.includes(r);
   if (u.raises === 'defense') return true;
   if (u.raises === 'heal') return r === 'healer';
   return u.move === 'spell' ? r === 'mage' : u.move === 'ranged' ? r === 'ranger' || r === 'skirmisher' : r !== 'healer';

@@ -46,7 +46,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { parseWorkflow } from '../tests/run-ci-local.mjs';
 import { REAL, decide as decideCommand, decideMode, planOf } from './mutant-gate.mjs';
 import { idleJobs, makePin, pinnedIo, readPin } from './lib/idle-jobs.mjs';
-import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader } from './lib/ci-history.mjs';
+import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader, currentRuns, readNightly, previousRelease, FRESH_RUNS } from './lib/ci-history.mjs';
 import {
   GATE_JOB, PROOF_JOB, JOB_IFS, jobClass, expected, gateVerdict, deployVerdict, planDocsOnly, releasesInFlight, yields,
   servedBy, isDocs, isNote, filesBetween, testFixBase, sleepSync, EMERGENCY_MIN, RECORD_CHECKS,
@@ -291,6 +291,32 @@ function planChecks(o = {}) {
   return out;
 }
 
+/* ── A FILTERED LIST THAT IS DAYS OLD (2026-12-23, v0.3.40; ci-history.mjs currentRuns): GitHub leaves the newest runs out of every
+   list it filters, and tells them all with no filter. Every deploy verdict must come out as it does on a current list. ── */
+const NIGHT = { ...run({ id: 40, head_sha: C.A, head_branch: 'main', event: 'schedule', conclusion: 'failure', created_at: '2026-12-16T03:17:00Z' }), updated_at: '2026-12-16T05:00:00Z' };
+const OLD_NIGHT = { ...NIGHT, id: 39, head_sha: C.Z, updated_at: '2026-12-10T05:00:00Z', created_at: '2026-12-10T03:17:00Z' };
+function staleChecks(current) {
+  const stale = (runs, o = {}) => {
+    const all = world({ runs, ...o }).get;
+    const old = world({ runs: o.old || [], ...o }).get;
+    return current((path) => (path === FRESH_RUNS ? (o.freshFails ? (() => { throw new Error('HTTP 502'); })() : { workflow_runs: runs })
+      : /\/jobs\?/.test(path) ? { jobs: [{ name: 'a', conclusion: 'failure', steps: [] }] }
+      : /branch=main&status=completed/.test(path) ? { workflow_runs: o.old || [] }
+      : /runs\?.*(status|event|head_sha)=/.test(path) ? old(path) : all(path)));
+  };
+  const verdict = (env, get) => deployVerdict({ env: { ...DEPLOY, ...env }, get, served: SERVED, sleep: () => {}, tries: 2 });
+  const safe = (label, fn) => { try { return [fn() === true, label]; } catch (e) { return [false, `${label} (threw: ${e.message})`]; } };
+  return [
+    ...DEPLOYS.map(([label, env, runs, ok, extra]) => safe(`${label}, on a filtered list that lacks the newest runs`, () => verdict(env, stale(runs, extra)).ok === ok)),
+    safe('a run the old list calls green and the current one red proves nothing', () => verdict({ GITHUB_SHA: C.A }, stale([{ ...GREEN_A, conclusion: 'failure' }], { old: [GREEN_A] })).ok === false),
+    safe('a run only the filtered list still holds counts', () => verdict({ GITHUB_SHA: C.A }, stale([NEXT_CD], { old: [GREEN_A] })).ok === true),
+    safe('the current list unread is a failed read, never an old answer', () => verdict({ GITHUB_SHA: C.A }, stale([GREEN_A], { old: [GREEN_A], freshFails: true })).ok === false),
+    safe('the last sweep is the last one, and no other branch\'s run', () => readNightly(stale([NIGHT, { ...NIGHT, id: 41, head_branch: 'next', updated_at: '2026-12-16T06:00:00Z' }], { old: [OLD_NIGHT] })).id === NIGHT.id),
+    safe('the previous release is the last one', () => previousRelease({ head: C.T, own: '99', repo: REPO, get: stale([GREEN_A]), isAncestor: (x) => x === C.A })?.sha === C.A),
+    safe('a list keeps to the length asked for', () => stale(Array.from({ length: 80 }, (_, i) => R({ id: 100 + i })))('/actions/workflows/smoke.yml/runs?event=push&status=success&per_page=50').workflow_runs.length === 50),
+  ];
+}
+
 function selftest() {
   const fails = [];
   const report = (list, prefix) => { for (const [ok, label] of list) { console.log(`  ${ok ? 'ok      ' : 'FAILED  '} ${prefix}${label}`); if (!ok) fails.push(label); } };
@@ -299,6 +325,7 @@ function selftest() {
   report(deployChecks(), 'deploy: ');
   report(planChecks(), 'plan: ');
   report(recordChecks(records), 'records: ');
+  report(staleChecks(currentRuns), 'stale list: ');
   /* the served set the deploy uses is build-site's own, and it serves the legal pages and no doc */
   const missed = [];
   const caught = (label, green) => { console.log(`  ${green ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`); if (green) missed.push(label); };
@@ -355,10 +382,18 @@ function selftest() {
     ['the first red one ends it', (o) => { let red = false; return records({ ...o, run: (f) => (red ? 0 : (red = o.run(f) !== 0) ? 1 : 0) }); }],
   ];
   for (const [label, impl] of recordMutants) caught(label, allOk(recordChecks(impl)));
-  const total = recordMutants.length + planted.length + gateMutants.length + deployMutants.length + planMutants.length;
+  const swallow = (get) => { try { return get(FRESH_RUNS).workflow_runs; } catch { return []; } };
+  const staleMutants = [
+    ['a filtered list is taken alone', (get) => get],
+    ['the current list\'s rows are not filtered', (get) => (path) => (/runs\?.*(status|event|head_sha|branch)=/.test(path) ? { workflow_runs: get(FRESH_RUNS).workflow_runs } : get(path))],
+    ['an unread current list is passed over', (get) => currentRuns((path) => (path === FRESH_RUNS ? { workflow_runs: swallow(get) } : get(path)))],
+    ['the old row wins over the current one', (get) => (path) => { const a = get(path); return Array.isArray(a?.workflow_runs) && a.workflow_runs.length ? a : currentRuns(get)(path); }],
+  ];
+  for (const [label, impl] of staleMutants) caught(label, allOk(staleChecks(impl)));
+  const total = staleMutants.length + recordMutants.length + planted.length + gateMutants.length + deployMutants.length + planMutants.length;
   console.log(fails.length || missed.length
     ? `\nrelease-proven --selftest: ${fails.length} check(s) failed, ${missed.length} mutant(s) missed`
-    : `\nrelease-proven --selftest: ${checks({ provedBy, decide }).length + GATES.length + DEPLOYS.length + planChecks().length + recordChecks(records).length} checks green, ${total}/${total} mutants caught`);
+    : `\nrelease-proven --selftest: ${checks({ provedBy, decide }).length + GATES.length + DEPLOYS.length + planChecks().length + recordChecks(records).length + staleChecks(currentRuns).length} checks green, ${total}/${total} mutants caught`);
   return fails.length || missed.length ? 1 : 0;
 }
 

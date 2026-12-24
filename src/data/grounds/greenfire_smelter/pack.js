@@ -29,8 +29,8 @@ const S = 'slagling', G = 'goblin_coaler', T = 'turncoat_smelter', C = 'crucible
 
 export default definePack({
   id: 'greenfire_smelter',
-  status: "staged",
-  sql: null,
+  status: "open",
+  sql: "1901-pack-greenfire_smelter.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 10 Slaglings, 6 Coalers, 4 Crucibles, 3 Turncoats, the Old Furnace */
   hunt: {
     region: 'greenhaven',

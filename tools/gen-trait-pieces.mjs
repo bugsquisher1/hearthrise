@@ -65,7 +65,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1695-capes-and-jewelry-trait-pieces-catalogue (claude/project-thread-m51mlm, 2026-12-23; owner: capes and jewelry "drop from monsters like other
    blues"): 1654 and 1663 are staged before it and this forward file carries both whole. hr_piece_bases: the cape, ring, necklace and earrings a Rare lands
    on at each ground; hr_piece_traits: Early Start is at the Slake until Hobb's Fell opens, Bolting Team at the Icehouse until the Ox Road opens. */
-export const OUT_NAME = '1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql';
+export const OUT_NAME = '1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

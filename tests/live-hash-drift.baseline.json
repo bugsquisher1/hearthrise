@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-23",
- "replay_ms": 88226,
+ "replay_ms": 6002,
  "counts": {
   "tracked_names": 1539,
   "entries": 1336
@@ -3674,7 +3674,8 @@
    "touched_by": [
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
-    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
+    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4a8633fbf34a2f871f77ec47b43cafdf",
@@ -3683,11 +3684,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4a8633fbf34a2f871f77ec47b43cafdf",
-    "norm_len": 892,
+    "md5": "5b0f2d816c0a4915b193647fbecf600c",
+    "norm_len": 895,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql."
   },
   {
    "sig": "hr_carry_gained(p_traits jsonb, p_item_level integer)",
@@ -3700,7 +3702,8 @@
    "touched_by": [
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
-    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
+    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e0dcf9a8ce98e46293f7a138d57dabcd",
@@ -3709,11 +3712,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e0dcf9a8ce98e46293f7a138d57dabcd",
-    "norm_len": 639,
+    "md5": "184cc1b83e46de9ea53a5cbc3fe15202",
+    "norm_len": 642,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql."
   },
   {
    "sig": "hr_carry_need(p_traits jsonb)",
@@ -3730,7 +3734,8 @@
     "1336-bellstone-carry-over-catalogue.generated.sql",
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
-    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
+    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e07444e1113315f937fef3dd53d08269",
@@ -3739,11 +3744,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e07444e1113315f937fef3dd53d08269",
-    "norm_len": 1279,
+    "md5": "df4bc797e7ee3bf9c4678a9656d953fb",
+    "norm_len": 1282,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql."
   },
   {
    "sig": "hr_carry_need_at(p_traits jsonb, p_item_level integer)",
@@ -3756,7 +3762,8 @@
    "touched_by": [
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
-    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
+    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "83eb4d605649107770cc008848dddeb1",
@@ -3765,11 +3772,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "83eb4d605649107770cc008848dddeb1",
-    "norm_len": 1160,
+    "md5": "4ae7e19e103577f95ccb46a35c38a2e6",
+    "norm_len": 1163,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql."
   },
   {
    "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
@@ -4112,7 +4120,8 @@
    "touched_by": [
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
-    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
+    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "9e2c020fb96aa7a358c88f92619ede4e",
@@ -4121,11 +4130,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9e2c020fb96aa7a358c88f92619ede4e",
-    "norm_len": 1091,
+    "md5": "45f0acccd891ea10c277e72d73b17da3",
+    "norm_len": 1094,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql."
   },
   {
    "sig": "hr_carry_steps(p_traits jsonb)",
@@ -4142,7 +4152,8 @@
     "1336-bellstone-carry-over-catalogue.generated.sql",
     "1378-carry-ranks-carry-over-catalogue.generated.sql",
     "1407-hunt-drops-carry-over-catalogue.generated.sql",
-    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
+    "1698-capes-and-jewelry-carry-over-catalogue.generated.sql",
+    "1905-open-quickthorn-maze-carry-over-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b98eecdf3efb4c6cd903a197f65c8b3c",
@@ -4151,11 +4162,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b98eecdf3efb4c6cd903a197f65c8b3c",
-    "norm_len": 772,
+    "md5": "2e1bbfc0756bd68666475fd6f02c42ba",
+    "norm_len": 775,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1905-open-quickthorn-maze-carry-over-catalogue.generated.sql."
   },
   {
    "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
@@ -6771,7 +6783,8 @@
     "1607-ash-gardens-coin-danger-catalogue.generated.sql",
     "1622-charwood-danger-catalogue.generated.sql",
     "1634-early-levels-danger-catalogue.generated.sql",
-    "1661-coin-by-depth-danger-catalogue.generated.sql"
+    "1661-coin-by-depth-danger-catalogue.generated.sql",
+    "1902-open-quickthorn-maze-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "44ddd555de6e6b30484e9b52d7623324",
@@ -6780,11 +6793,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "44ddd555de6e6b30484e9b52d7623324",
-    "norm_len": 1053,
+    "md5": "fa9d23b8378a5b85ef43b1c547423233",
+    "norm_len": 1060,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1902-open-quickthorn-maze-danger-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1902-open-quickthorn-maze-danger-catalogue.generated.sql."
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -6813,7 +6827,8 @@
     "1607-ash-gardens-coin-danger-catalogue.generated.sql",
     "1622-charwood-danger-catalogue.generated.sql",
     "1634-early-levels-danger-catalogue.generated.sql",
-    "1661-coin-by-depth-danger-catalogue.generated.sql"
+    "1661-coin-by-depth-danger-catalogue.generated.sql",
+    "1902-open-quickthorn-maze-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "4d76014f86d42e86059404fe7ac6ab4d",
@@ -6822,11 +6837,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4d76014f86d42e86059404fe7ac6ab4d",
-    "norm_len": 757,
+    "md5": "cdc4f03bd5767eb767924bcd5ef01cdf",
+    "norm_len": 764,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1902-open-quickthorn-maze-danger-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1902-open-quickthorn-maze-danger-catalogue.generated.sql."
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",
@@ -10120,7 +10136,8 @@
     "1603-climbing-hour.generated.sql",
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
-    "1679-coin-by-depth-estimate.generated.sql"
+    "1679-coin-by-depth-estimate.generated.sql",
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "5fe69c5ed88dcf321a78061a4d2908df",
@@ -10129,11 +10146,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5fe69c5ed88dcf321a78061a4d2908df",
-    "norm_len": 3579,
+    "md5": "44041a7a98afb9cac922837ebcea7cdc",
+    "norm_len": 3591,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1910-open-quickthorn-maze-gold-estimate.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1910-open-quickthorn-maze-gold-estimate.generated.sql."
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -10232,7 +10250,8 @@
     "1603-climbing-hour.generated.sql",
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
-    "1679-coin-by-depth-estimate.generated.sql"
+    "1679-coin-by-depth-estimate.generated.sql",
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "f351665f64d9c4a97617f7aa85111bc9",
@@ -10241,11 +10260,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f351665f64d9c4a97617f7aa85111bc9",
-    "norm_len": 3213,
+    "md5": "dc537c3e871ebbcfa0b1c3ea3bf00903",
+    "norm_len": 3225,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1910-open-quickthorn-maze-gold-estimate.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1910-open-quickthorn-maze-gold-estimate.generated.sql."
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -10271,7 +10291,8 @@
     "1603-climbing-hour.generated.sql",
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
-    "1679-coin-by-depth-estimate.generated.sql"
+    "1679-coin-by-depth-estimate.generated.sql",
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "75a36257d9371416a5b89ac557d62d7b",
@@ -10280,11 +10301,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "75a36257d9371416a5b89ac557d62d7b",
-    "norm_len": 69512,
+    "md5": "28314e67822731f47418c119e563a236",
+    "norm_len": 76792,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1910-open-quickthorn-maze-gold-estimate.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1910-open-quickthorn-maze-gold-estimate.generated.sql."
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -17437,7 +17459,8 @@
     "1603-climbing-hour.generated.sql",
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
-    "1679-coin-by-depth-estimate.generated.sql"
+    "1679-coin-by-depth-estimate.generated.sql",
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "6c9daf38331132506aee3aefb539dbbc",
@@ -21070,7 +21093,8 @@
     "1635-early-levels-trait-pieces-catalogue.generated.sql",
     "1654-very-rares-trait-pieces-catalogue.generated.sql",
     "1663-tower-swords-trait-pieces-catalogue.generated.sql",
-    "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql"
+    "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql",
+    "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "32d515937e5a52e201ca976fd94e153d",
@@ -21079,11 +21103,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "32d515937e5a52e201ca976fd94e153d",
-    "norm_len": 501,
+    "md5": "5d6e0ec8497d920821faf397609d2ea8",
+    "norm_len": 504,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql."
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -21322,7 +21347,8 @@
     "1635-early-levels-trait-pieces-catalogue.generated.sql",
     "1654-very-rares-trait-pieces-catalogue.generated.sql",
     "1663-tower-swords-trait-pieces-catalogue.generated.sql",
-    "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql"
+    "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql",
+    "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8714db9e690f0a66cfef8bbb1151d5eb",
@@ -21331,11 +21357,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8714db9e690f0a66cfef8bbb1151d5eb",
-    "norm_len": 697,
+    "md5": "17171562dde842def720b9e9110d9d25",
+    "norm_len": 700,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.41 release by 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql (Quickthorn Maze and Greenfire Smelter open; production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql."
   },
   {
    "sig": "hr_piece_unchest()",
@@ -23043,7 +23070,8 @@
     "1603-climbing-hour.generated.sql",
     "1608-ash-gardens-coin-estimate.generated.sql",
     "1642-early-levels-gold-estimate.generated.sql",
-    "1679-coin-by-depth-estimate.generated.sql"
+    "1679-coin-by-depth-estimate.generated.sql",
+    "1910-open-quickthorn-maze-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",

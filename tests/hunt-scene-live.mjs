@@ -2132,6 +2132,37 @@ async function nodeRules(M) {
     const me = r.members.find((m) => m.seat === r.selfSeat);
     ok('LV-15c', me && me.mana === 140 && me.manaMax === 140, `before the first settle the party panel's own row reads ${me && me.mana}/${me && me.manaMax} mana, want 140/140`);
   }
+  { // LV-63 THE RED ! ON THE AMMO SLOT (owner 2026-12-23: "need a red ! point on the ammo slot"): a bow or a crossbow with nothing it can
+    // fire wears it on today's hub; one that fires (a crossbow's arrows too) and a melee hero never do. In town and in a hunt.
+    const marked = async (role, equipment, items, hunting) => {
+      const env = clone(LIVE);
+      env.hunt_settings = Object.assign({}, env.hunt_settings, { role, slots: [], store: [] });
+      env.equipment = equipment; env.inventory = items;
+      if (!hunting) env.hunt = null; else delete env.hunt.bag;
+      const cs = new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555',
+        server: { rpc: async () => ({ ok: true, body: clone(env) }), accrue: async () => ({ ok: true, body: { ok: true, accrued: false } }) },
+        setTimer: () => 0, clearTimer: () => {}, now: () => 1000 });
+      await cs.load();
+      const stub = () => {
+        const kids = new Map(), at = new Map(), on = new Set();
+        return { textContent: '', innerHTML: '', classList: { contains: (k) => on.has(k), toggle(k, v) { if (v) on.add(k); else on.delete(k); } },
+          style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
+          hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, v), removeAttribute: (k) => at.delete(k),
+          querySelector(q) { if (!kids.has(q)) kids.set(q, stub()); return kids.get(q); } };
+      };
+      const el = stub();
+      M.HUB.patchHub(el, { character: cs, glyphs: {}, now: () => 1000 });
+      return el.querySelector('.hb-socket.is-ammo').classList.contains('is-marked');
+    };
+    for (const hunting of [false, true]) {
+      const where = hunting ? 'in a hunt' : 'in town', bag = { bronze_arrows: 9, copper_whetstone: 9 };
+      ok('LV-63', await marked('ranger', { weapon: 'practice_bow', ammo: 'copper_whetstone' }, bag, hunting) === true, where + ' a bow over a whetstone wears no !');
+      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow' }, bag, hunting) === true, where + ' a crossbow with nothing loaded wears no !');
+      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow', ammo: 'bronze_arrows' }, bag, hunting) === false, where + ' a crossbow that fires its arrows wears a !');
+      ok('LV-63', await marked('tank', { weapon: 'bronze_sword' }, bag, hunting) === false, where + ' a melee hero wears a !');
+    }
+    ok('LV-63', /class="hb-socket-mark"[^>]*>!</.test(M.HUB.hubHtml({})), 'the hub holds no ! to show');
+  }
   { // LV-35 A LEVEL-UP THE PLAYBACK HAS NOT SEEN (local-world smoke 11-06: Level 4 after a skip, the party frame and the
     // action bar read HP 150/150, the Level 1 max, while MP read 97/130 and the server fought at 180). The playback's book
     // still holds the old max (a prediction from before the raise; one that never levels a party-mate): every readout's
@@ -2536,6 +2567,7 @@ const MUTANTS = [
   ['a boss dead and cleared away stands again at the last save\'s HP (LV-43c)', 'src/shell/widgets/boss-bar.js', '.filter((u) => !clearedAway(cs, h, u))', '', /^LV-43c: a dead boss stood/],
   ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', 'return gone ? { hp: 0,', 'return false ? { hp: 0,', /^LV-43b: a room boss killed/],
   ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
+  ['a weapon with nothing to fire is not marked (LV-63)', 'src/shell/widgets/vitals-hub.js', "  cls(sock, 'is-marked', !shot && !!carriedNow(cs));", '', /^LV-63/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */

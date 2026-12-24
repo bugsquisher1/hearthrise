@@ -102,6 +102,7 @@ export const BENCH = {
   start_trade: 'Começar {trade}',
   left_n: '{time} restantes',
   stop_job: 'Parar Serviço',
+  stop_current: 'Parar Serviço Atual',
   stop_note: 'Os itens prontos ficam com você. Os ingredientes não usados voltam ao Depósito.',
   stop_ask: 'Parar de fazer {item}?',
   day_hero: 'Horas Disponíveis Hoje: {name}',

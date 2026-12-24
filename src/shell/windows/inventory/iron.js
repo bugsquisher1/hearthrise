@@ -35,7 +35,7 @@ import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
 import { takeAskedSlot } from '../../company-chores.js';
 import { DOLL, slotLineHtml, patchDoll, patchSlotLine, stackPieces } from './doll.js';
-import { huntPaneHtml, bulkHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
+import { huntPaneHtml, bulkHtml, selBarHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
 import { moreHtml, patchMore } from './iron-more.js';
 export { foldMore } from './iron-more.js';
 import { ringPaneHtml, patchRing } from './key-ring.js';
@@ -47,7 +47,8 @@ import { standHtml, patchStand } from './stand.js';
 import { sumsHtml, patchSums } from './iron-sums.js';
 import './iron-menu.js';
 import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
-import { rareShown, subjectOf } from './item-facts.js';
+import { subjectOf } from './item-facts.js';
+import { rareShown, rareKey, pickCount } from './rare-picks.js';
 import { IRON_CATS, groupCounts } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
 import { huntSuppliesHtml, patchHuntSupplies, SUPPLY_ROWS } from './hunt-supplies.js';
@@ -85,7 +86,7 @@ export function ironHtml(g) {
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
     + page('hunt', t('bag.iv_hunt_loot')) + page('ring', t('bag.ring_tab')) + moreHtml()
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
-    + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + '</div>'
+    + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + selBarHtml() + '</div>'
     + storeRowHtml() + carryHtml() + itemHtml();
 }
 
@@ -111,6 +112,7 @@ function patchCells(root, st, ctx, rare) {
       text(li.querySelector('.hw-count'), n > 1 ? String(n) : '');
       attr(li, 'aria-label', words);
       cls(li, 'is-cur', st.sc.piece === p.id);
+      attr(li, 'aria-selected', String(st.sc.sel.has(rareKey(p.id))));
     },
     gem: gemOf,
   });
@@ -203,7 +205,7 @@ function paintBag(root, st, ctx, overWords) {
   cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache));
   patchTools(root, st, ctx);
   /* one stack picked is the panel's: the selection's own line stands from two */
-  cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && selectedIds(sc, st.items).length > 1);
+  cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && pickCount(st) > 1);
   patchAdvanced(root, st, ctx);
   cls(root.querySelector('.iv-adv'), 'is-on', st.prefs.advanced);
 }

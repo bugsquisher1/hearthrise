@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (quickthorn_maze and greenfire_smelter opened, tools/open-ground.mjs): the whole items catalogue with their rows. Apply in number order, EDGE-ORDER: before. Undo: the file it replaces, applied again."
+}

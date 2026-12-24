@@ -63,6 +63,8 @@ export const GROUND_CACHES = Object.freeze({
   meadowbrook_thicket: C('Lost Traveler\'s Trunk', 'Somebody dropped it running from the wolves'),
   coppercap_warrens: C('Foreman\'s Crate', 'The goblins keep the good finds away from the diggers'),
   mosslight_glade: C('Poacher\'s Sack', 'Tied shut and hung up where the bears can\'t reach'),
+  quickthorn_maze: C('Visitor\'s Picnic Basket', 'Packed for one afternoon in the maze. Nobody ever opened it'),
+  greenfire_smelter: C('Smelter\'s Firebox', 'The coals on top are still green. Whatever is under them hasn\'t melted'),
   wickstead: C('Granary Barrel', 'The turncoats hid things under the flour'),
   ash_gardens: C('Sower\'s Urn', 'It\'s heavy for an urn that should hold nothing but ash'),
   bellstone_cut: C('Deserters\' Arms Crate', 'The company stamp is scratched off the side'),

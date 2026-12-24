@@ -19,6 +19,7 @@
 //   HC-8  the switch off: the live tab as it was, Use sending the saved default, and the new sheet never asked for
 //   The chances and Cinder sums themselves: tests/chest-odds.mjs, against the server's SQL.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
 // ci-run: node tests/chest-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate

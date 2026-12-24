@@ -25,6 +25,8 @@ export const BOOK_HABITAT = Object.freeze({
   charwood: [[3447, 109, 96], [3557, 33, 39], [3591, 33, 37], [3625, 36, 28]],
   cobalt_delvings: [[3662, 91, 95], [3754, 27, 38], [3782, 30, 25], [3813, 27, 30]],
   gallowgate: [[3841, 113, 92], [3955, 23, 38], [3979, 44, 37], [4024, 35, 39]],
+  quickthorn_maze: [[4060, 34, 38], [4095, 20, 38], [4116, 28, 35], [4145, 38, 29]],
+  greenfire_smelter: [[4184, 107, 105], [4292, 98, 110], [4391, 29, 25], [4421, 34, 24]],
 });
 
 /** The creatures with a drawn illustration and an anatomy sheet of their own (assets/ui/iron/book/). */

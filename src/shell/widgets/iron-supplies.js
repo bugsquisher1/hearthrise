@@ -24,7 +24,7 @@ import { text, attr, cls, style } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { shotPlan, mainShot } from '../ammo-plan.js';
+import { shotPlan, mainShot, noShot } from '../ammo-plan.js';
 import { storeOf } from '../bar-draft.js';
 import { tableOf } from '../action-table.js';
 import { belowOf } from '../bar-groups.js';
@@ -112,7 +112,7 @@ function stockOf(sl, kind, set, count, worn) {
 
 /**
  * The rules of one kind and the one used next: { kind, of (the last slot's: lastSlotOf), rules: [{ slot, sl, id, n, price, sheaf, some, on }], next (a rule, or null), low,
- * backed }. `at` are the kind's slots (bar-groups.js), `count(sl, id)` what is carried. Ammunition's next is the shot no condition rules
+ * backed, dry (a shooter with nothing it can fire: ammo-plan.js noShot) }. `at` are the kind's slots (bar-groups.js), `count(sl, id)` what is carried. Ammunition's next is the shot no condition rules
  * (ammo-plan.js), which a shooter's worn ammunition is with no slot at all. Pure over the server's sections.
  */
 export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skills = null }) {
@@ -133,7 +133,7 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
   }
   const low = !!next && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
   const backed = low && (next.stored === true || rules.some((r) => r !== next && r.slot !== next.slot && r.on && r.some && (r.price !== null || r.n > LOW)));
-  return { kind, of: kind === 'ammo' ? lastSlotOf(set.role) : null, rules, next, low, backed };
+  return { kind, of: kind === 'ammo' ? lastSlotOf(set.role) : null, rules, next, low, backed, dry: kind === 'ammo' && noShot(set, worn, bag, skills) };
 }
 
 /* ── the sockets ── */
@@ -169,15 +169,15 @@ export function patchSupply(b, ctx, p, left, waits) {
   cls(b, 'is-out', out);
   cls(b, 'is-lit', !!p.next);
   cls(b, 'is-idle', !!p.next && (waits || left > 0));
-  cls(b, 'is-low', !!id && (out || (p.low && !p.backed)));
+  cls(b, 'is-low', p.dry || (!!id && (out || (p.low && !p.backed))));
   cls(b, 'is-backed', p.low && p.backed);
   cls(b, 'is-shop', !!p.next && p.next.price !== null);
-  attr(b.querySelector('.hi-mark'), 'data-mark', out ? 'miss' : null);
+  attr(b.querySelector('.hi-mark'), 'data-mark', out || p.dry ? 'miss' : null);
   text(b.querySelector('.hi-qty'), !id ? '' : out ? '0' : p.next.price !== null ? gold(p.next.price) : p.next.n === null ? '∞' : whole(p.next.n));
   text(b.querySelector('.hi-sec'), id && left > 0 ? String(Math.ceil(left / 1000)) : '');
   drawSweep(b.querySelector('.hi-sweep'), id && left > 0 ? left / CONSUMABLE_RULES.laneMs : 0);
   attr(b, 'data-of', p.of);
-  attr(b, 'aria-label', planName(p) + ': ' + (id ? itemName(id) : t('ironhud.empty_supply')));
+  attr(b, 'aria-label', planName(p) + ': ' + (id ? itemName(id) : t(p.dry ? 'hud.ammo_none_title' : 'ironhud.empty_supply')));
 }
 
 /* "38", "Unlimited" or a shop price */

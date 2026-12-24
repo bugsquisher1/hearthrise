@@ -30,7 +30,10 @@
 //         Hunt comes back, All Jobs opens the trades; at 1366x768 in a hunt the order stands as ever
 //   WK-13 the job a trade opens on is in sight, however far down its list (Fable review 2026-12-23: 3 of 9 jobs at 1366x768)
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the last line one line (review T134)
+//   WK-14 WHILE THE HERO IS AT ANOTHER JOB the order names it, its time left and Stop Current Job in Start's place; no two parts of the row lie on each other; Stop asks, its yes
+//         sends ONE hr_trade_job_end and the order stays on the board with Start on; a finished job offers Collect in its place (Tyler 2026-12-23)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
@@ -350,6 +353,35 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('WK-14')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [{ width: 1920, height: 1080 }], [{ width: 1024, height: 768 }, 'pl-PL']]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : ''), job = (e, due) => { e.trade_jobs.job = { id: 'j1', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', count: 200, amount: 200, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + (due ? 0 : 69 * 60000)).toISOString(), due, landed: { tries: 0, made: 0 } }; };
+      const { ctx, page, s, up, errors } = await open({ viewport, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: (e) => { account(e); e.job_then = { train: 'melee', last: null }; job(e, false); } });
+      s.answer = { hr_trade_job_end: () => { s.env.trade_jobs.job = null; return Object.assign({ ok: true }, s.next()); } };
+      if (!up || !(await openWork(page))) { fails.push('WK-14 the Work window did not open' + at); await ctx.close(); continue; }
+      await click(page, '[data-hs-act="wtrade"][data-trade="mining"]', 500);
+      const row = () => page.$eval(W + '.wk-board', (b) => {
+        const q = (x) => b.querySelector(x), v = b.getBoundingClientRect(), shown = (e) => !!e && e.getClientRects().length > 0;
+        const parts = [...b.querySelectorAll('.wk-busy > *, .wk-busy-end, .wk-chk, .wk-train-skills > button, .wk-train-note, .wk-why, .wk-start')].filter((e) => shown(e) && e.textContent.trim()), hit = [];
+        for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const x = parts[i].getBoundingClientRect(), y = parts[j].getBoundingClientRect(); if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) hit.push(parts[i].textContent + ' / ' + parts[j].textContent); }
+        return { job: b.getAttribute('data-id'), busy: shown(q('.wk-busy')) ? [...q('.wk-busy').children, q('.wk-busy-end')].map((e) => e.textContent).join('|') : null, why: shown(q('.wk-why')) ? q('.wk-why').textContent : null, start: shown(q('.wk-start')) && !q('.wk-start').disabled, hit,
+          out: parts.filter((e) => { const x = e.getBoundingClientRect(); return x.right > v.right + 1 || x.bottom > v.bottom + 1 || x.left < v.left - 1; }).map((e) => e.textContent), worth: (() => { const e = q('.wk-order [data-f="worth"]').getBoundingClientRect(), d = q('.wk-do').getBoundingClientRect(); return e.bottom - d.top; })(), scroll: b.scrollHeight - b.clientHeight, ask: shown(q('.wk-busy-ask')) ? q('.wk-busy-ask').textContent : null };
+      });
+      const r = await row();
+      await shot(page, 'work-iron-busy-' + viewport.width);
+      if (r.job !== 'ore_b0' || !r.busy || r.why !== null || r.start || r.hit.length || r.out.length || (!lang && !/^At Work\|Cooked Shrimp\|1h [89]m left\|Stop Current Job$/.test(r.busy))) fails.push('WK-14 the order beside a running job' + at + ' reads ' + JSON.stringify(r));
+      await click(page, '.wk-busy-end', 300).catch(() => {});
+      const ends = () => asked(s, 'hr_trade_job_end'), a = await row();
+      await shot(page, 'work-iron-busy-ask-' + viewport.width);
+      if (ends().length || !a.ask || (!lang && !/^Stop making Cooked Shrimp\?/.test(a.ask))) fails.push('WK-14 Stop Current Job' + at + ' sent ' + ends().length + ' and asked ' + JSON.stringify(a.ask));
+      await click(page, '.wk-busy-ask [data-hs-act="confirm-yes"]', 700).catch(() => {});
+      const after = await row();
+      if (ends().length !== 1 || ends()[0].p_early !== true || after.job !== 'ore_b0' || after.busy !== null || after.ask !== null || !after.start) fails.push('WK-14 the yes' + at + ' sent ' + JSON.stringify(ends()) + ' and left ' + JSON.stringify(after));
+      job(s.env, true); await pushEnvelope(page, s); await page.waitForTimeout(400);
+      const due = await row();
+      if (!lang && due.busy !== 'Finished|Cooked Shrimp||Collect') fails.push('WK-14 a finished job' + at + ' reads ' + JSON.stringify(due));
+      if (errors.length) fails.push('WK-14 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-7')) {
       const jt = (e, level) => { account(e); e.state.level_xp = charXpForLevel(level); e.job_then = { train: null, last: null }; e.role = { id: 'healer', weapon: 'apprentice_wand' }; };   // a healer's first pick is Magic (town review)
       const { ctx, page, s, up, errors } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => jt(e, 31) });
@@ -526,6 +558,8 @@ const MUTANTS = [
     ['WK-7 a healer starts on Melee', 'src/shell/windows/work-iron/order.js', "skill = jt.train ? null : (view.trainSkill || roleSkill(cs));", "skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);"],
     ['WK-7 below the training Level the switch stays open', 'src/shell/windows/work-iron/order.js', "locked = !!lv && lv.level < TRAINING_RULES.minLevel", "locked = false"],
     ['WK-7 the running job forgets what comes after', 'src/shell/windows/work-iron/order.js', "jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')", "t('bench.then_rest')"],
+    ['WK-14 the order has no way to stop the job that holds it', 'src/shell/windows/work-iron/order.js', "prop(row, 'hidden', !job || asking);", "prop(row, 'hidden', true);"],
+    ['WK-14 a stop leaves the order for the stopped job', 'src/shell/windows/work-iron/order.js', "view.trade = r.trade; view.pick = r.id;", "view.trade = 'cooking'; view.pick = 'meal_b0';"],
     ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],
 ];
 

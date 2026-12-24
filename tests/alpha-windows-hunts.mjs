@@ -60,6 +60,7 @@
 //         the picked one is the server's and the line under it says what it means; a change sends ONE hr_hunt_after_set
 //         with the choice and the skill and nothing else; a server that sends no section draws no control.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, waitWin } from './_client-harness.mjs';
@@ -755,10 +756,12 @@ async function checks(overrides, shots, opts) {
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 12 since 2026-12-22: 11 Levels over a Level 1 hero, so it folds */
           'wickstead::Levels 12–18:far:Above Your Level:::Heroes: 1–4',
           'mosslight_glade::Levels 16–31:far:Above Your Level:::Heroes: 1–4',
+          'quickthorn_maze::Levels 18–27:far:Above Your Level:::Heroes: 1–4',
           'bellstone_cut::Levels 24–35:far:Above Your Level:::Heroes: 1–4',
           'coppercap_warrens::Levels 32–50:far:Above Your Level:::Heroes: 1–4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
+          'greenfire_smelter::Levels 36–46:far:Above Your Level:::Heroes: 1–4',
           'hasks_ford::Levels 40–52:far:Above Your Level:::Heroes: 1–4',
           'the_icehouse::Levels 45–54:far:Above Your Level:::Heroes: 1–4',
           'the_slake::Levels 50–65:far:Above Your Level:::Heroes: 1–4',

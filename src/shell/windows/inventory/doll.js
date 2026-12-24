@@ -319,15 +319,16 @@ export function patchPieceStrip(root, st, ctx) {
 }
 
 /** IDENTICAL RARES STAND AS ONE ROW: free pieces alike in base, step, Traits, item Level and price, counted; a press acts on the newest.
-    { list: the first of each kind, n: Map(id -> count) }. Pure. */
+    { list: the first of each kind, n: Map(id -> count), of: Map(id -> its pieces) }. Pure. */
 export function stackPieces(pieces) {
-  const first = new Map(), n = new Map(), list = [];
+  const first = new Map(), n = new Map(), of = new Map(), list = [];
   for (const p of pieces || []) {
     const k = [p.base, p.rarity, p.signature || '', p.il, p.sell, (p.traits || []).map((x) => x.id + ':' + x.rank).join()].join('|');
-    if (!first.has(k)) { first.set(k, p.id); n.set(p.id, 0); list.push(p); }
+    if (!first.has(k)) { first.set(k, p.id); n.set(p.id, 0); of.set(p.id, []); list.push(p); }
     n.set(first.get(k), n.get(first.get(k)) + 1);
+    of.get(first.get(k)).push(p);
   }
-  return { list, n };
+  return { list, n, of };
 }
 /* " ×3" after a stacked piece's name, '' for one */
 const timesOf = (n, p) => (n.get(p.id) > 1 ? ' ×' + n.get(p.id) : '');

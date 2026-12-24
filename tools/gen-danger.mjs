@@ -59,7 +59,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1622-charwood-danger-catalogue (the decision audit, 2026-12-22): the Charwood's kills and coin, over 1607's staged rows. */
 /* THE EARLY GROUND LEVELS (1634, owner 2026-12-22) are staged before it. */
 /* 1661-coin-by-depth-danger-catalogue (systems audit item, 2026-12-23): the most coin a kill pays follows the pull the four fights, and twelve grounds' coin. */
-export const OUT_NAME = '1661-coin-by-depth-danger-catalogue.generated.sql';
+export const OUT_NAME = '1902-open-quickthorn-maze-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

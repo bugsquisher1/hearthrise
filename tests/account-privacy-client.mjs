@@ -7,6 +7,7 @@
 //   node tests/account-privacy-client.mjs --shots <dir>   the checks, and a picture of each screen (desktop and 922x423) in <dir>
 //   node tests/account-privacy-client.mjs --mutate        every planted defect must turn a NAMED check RED (tests/_mutant-verdict.mjs)
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-21 | Account privacy client (play.html)
 // ci-run: node tests/account-privacy-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate

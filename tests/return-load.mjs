@@ -6,6 +6,7 @@
 //   node tests/return-load.mjs --mutate  every planted defect must turn a rule RED
 //   --only RL-3[,RL-5] | --only <a mutant's name fragment>   a local re-check
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page | Return load - the worker keeps the versioned files (sw.js, play.html)
 // ci-run: node tests/return-load.mjs
 // ci-step: in-page-60 | Return load mutants (sw.js, play.html)

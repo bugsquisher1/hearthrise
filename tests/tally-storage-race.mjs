@@ -12,6 +12,8 @@
 //   R2 BUSY    a press while the account's own Storage move is in flight: it waits, then pays; never "nothing for you"
 //   R3 SETTLE  the pay a hunt's end makes, while Storage is held: it does not wait (it holds other heroes' locks), moves nothing and leaves
 //              the task finished; the next press pays it once. The same with only a Storage row held.
+//   R5 CROSS   that same end, holding the account's purse, while another of its heroes' press holds Storage and waits for the purse: no deadlock, the
+//              press is paid, and the first hero's pay waits for its next press
 //   R4 ROOM    two heroes of one account pressed at once, room in Storage for one hero's pay: one is paid, one waits, Storage is never over its room
 // mutant-anchors: supabase/migrations/2340-tally-to-storage.sql
 // ci-step: pg17 | Tally pay into Storage - two presses, a busy Storage and two heroes at once (PostgreSQL 17)
@@ -31,17 +33,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const harness = (m) => Object.assign(new Error(m), { harness: true });
 let serial = 0;
 
-const WAITS = "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));\n";
+const WAITS = "    perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0)); end if;\n";
 const TRIES = "      if not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0)) then v_why := 'storage_busy'; continue; end if;\n";
 const MUTANTS = {
   hero_unlocked: { race: 'R1', why: 'the press takes neither the hero nor Storage, and the task is read unlocked: both tabs pay',
-    edits: [[COLLECT, '  v_s := public.hr_hunt_lock(v_uid, p_slot);\n', ''], [COLLECT, WAITS, ''], [COLLECT, "  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n", ''],
+    edits: [[COLLECT, '  v_s := public.hr_hunt_lock(v_uid, p_slot);\n', ''], [COLLECT, WAITS, '    null; end if;\n'], [COLLECT, "  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n", ''],
       [CLAIM, TRIES, ''], [CLAIM, 'order by t.done_at, t.place for update of t loop', 'order by t.done_at, t.place loop']] },
-  press_never_waits: { race: 'R2', why: 'the press only tries Storage: a move in flight turns it away', edits: [[COLLECT, WAITS, '']] },
+  press_never_waits: { race: 'R2', why: 'the press only tries Storage: a move in flight turns it away', edits: [[COLLECT, WAITS, '    null; end if;\n']] },
   settle_waits: { race: 'R3', why: 'the hunt\'s end waits for Storage under other heroes\' locks', edits: [[CLAIM, TRIES, TRIES.replace('if not pg_try_advisory_xact_lock', 'if pg_advisory_xact_lock').replace(', 0)) then', ', 0)) is null then')]] },
   row_waited_for: { race: 'R3', why: 'a held Storage row is waited for', edits: [[CLAIM, 'for update skip locked) h)', 'for update) h)']] },
   room_unkeyed: { race: 'R4', why: 'Storage\'s room is counted without its key: two heroes both take the last of it',
-    edits: [[COLLECT, WAITS, ''], [CLAIM, TRIES, ''], [COLLECT, "  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n", '']] },
+    edits: [[COLLECT, WAITS, '    null; end if;\n'], [CLAIM, TRIES, ''], [COLLECT, "  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n", '']] },
 };
 
 async function world(plant) {
@@ -159,6 +161,19 @@ const RACES = {
       out.push(...paidOnce(await has(w, a), a.owed[0], `R3 (${held}) the next press, which answered ${js(again)}`));
     }
     return out;
+  },
+  R5: async (w) => {
+    const a = await account(w, 2);
+    await w.gate.exec('begin');
+    await w.gate.query('select public.hr_purse_lock($1)', [a.u]);
+    const p = press(w.P1, a.u, 1), waited = await parked(w, w.P1, p);
+    await w.gate.exec("set local lock_timeout = '3s'");
+    const end = await one(w.gate, 'select public.hr_tally_claim($1, 0, null) r', [a.u]).catch((e) => ({ threw: e.message }));
+    await w.gate.exec(end.threw ? 'rollback' : 'commit');
+    const r = await p, out = waited && end.paid && !end.paid.length && end.wait === 'storage_busy' && r.paid === 1 ? [] : [`R5 the hunt's end answered ${js(end)} and the other hero's press ${js(r)}`];
+    out.push(...paidOnce(await has(w, a), a.owed[1], 'R5'));
+    const next = await press(w.P1, a.u, 0);
+    return next.paid === 1 ? out : out.concat('R5 the first hero\'s next press answered ' + js(next));
   },
   R4: async (w) => {
     const a = await account(w, 2), kinds = a.owed.flatMap((o) => Object.keys(o.items));

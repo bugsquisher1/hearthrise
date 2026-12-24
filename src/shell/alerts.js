@@ -64,7 +64,7 @@ import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/pa
 import { roomOfHunt } from '../data/boss-halls.js';
 import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, noticeLine, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
-import { itemName, itemNameFor } from './widgets/bits.js';
+import { itemName } from './widgets/bits.js';
 import { noShotAlert } from './hunt-go.js';
 import { lowItems } from './low-supply.js';
 import { deathSeen } from './death-popup.js';
@@ -76,10 +76,7 @@ import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf, pieceNewsOver } from './piece-words.js'; import { createFindQueue } from '../session/find-hold.js';
 import { piecesOf } from '../session/piece-sections.js';
-import { tallyOf, pickWords, storedWords } from '../session/tally-sections.js';
-import { tallyAskLines } from './tally-asks.js';
-import { tallyTask } from '../data/tally-tasks.js';
-import { gold } from '../render/format.js';
+import { tallyAskLines, tallyPaidLines } from './tally-asks.js';
 import { levelOf } from '../session/character-sections.js';
 import { ITEMS } from '../data/items.js';
 import { trackOnce } from '../net/observability.js';
@@ -137,14 +134,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
     if (n.kind === 'room' && w) Object.assign(line, { action: 'hunts', button: t('party.room_hunt'), go: w.go });
     out.push(line);
   }
-  /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
-  for (const p of (tallyOf(cs) || { recent: [] }).recent) {
-    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold, cache: !!p.cache,
-      text: t(p.cache ? 'shell.tamsin_paid_cache_for' : 'shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor),
-        cache: pickWords({ kind: 'piece', item: p.cache }, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label })
-        /* the bag had no room: where to look for it (2340-tally-to-storage.sql) */
-        + (p.stored.length ? ' ' + t('shell.tamsin_stored', { items: storedWords(p, itemNameFor).join(', ') }) : '') });
-  }
+  /* Tamsin's payments (tally-asks.js). */
+  out.push(...tallyPaidLines(cs, who(cs)));
   /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
   out.push(...tallyAskLines(cs));
   const h = huntOf(cs);

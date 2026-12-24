@@ -4,9 +4,10 @@
 --
 -- STATUS: supabase/migration-notes/2340-tally-to-storage.sql.json. PRE-EA SECURITY LIST: 13-security-list.md S-341.
 -- ORDER: after 1555-tally-daily-board.sql (hr_tally_claim, hr_tally_section) and 1540-storage-chests-apart.sql. One transaction by the apply tool;
---   never begin/commit here. EDGE: none. CLIENT: either order (an older client ignores `stored`).
+--   never begin/commit here. EDGE: none. CLIENT: after this file (it reads a wait as Storage full too; an older
+--   client ignores `stored`). 1555 applied again after this file puts the old rule back: apply this one again after it.
 --
--- THE RULE. Her pick and the Daily Cache go in the bag while it has room: a stack already there, or a free slot, the pick first. What is left
+-- THE RULE. Her pick and the Daily Cache go in the bag while it has room: a stack already there, or a free slot (a kind Storage does not have yet first, then the pick). What is left
 --   over goes to the account's Storage under Storage's own room rule (hr_storage_room_fits, asked for both at once: its chests, and the kinds listed on the Market).
 --   With no room there either, the whole pay waits as before (`bag_full`), gold included: never half a pay, never a lost item.
 --   The claim, its ledger rows (meta.to = 'storage') and the `recent` list say what went there.
@@ -62,7 +63,7 @@ begin
   -- pay of the day; a later one pays its gold and her pick). The cache is the take's (hr_tally_task_terms), its own journal row
   -- (tally_cache:<task>) and its column on the claim.
   -- TALLY-STORAGE (2340-tally-to-storage.sql; the owner, 2026-12-24: "just send it to storage if there's no room"): what the bag has no slot for goes to the
-  -- account's Storage, her pick before the cache into the bag's last slot; the claim and the paid row name it (stored_items). Only with Storage full too
+  -- account's Storage, the bag's last slot going to a kind Storage does not have yet, her pick before the cache; the claim and the paid row name it (stored_items). Only with Storage full too
   -- does the whole pay wait (bag_full). The Storage key is TRIED and a held Storage row is not waited for (the settle calls this under other
   -- heroes' locks and the purses): busy, the pay waits for the next ask and nothing is written. hr_tally_collect holds the key before it calls.
   select * into v_cfg from public.hr_tally_config where only_row;
@@ -99,7 +100,9 @@ begin
     v_new := array(select n.item from (values (1, v_pick->>'item'), (2, nullif(v_cache, v_pick->>'item'))) n(ord, item)
                     where n.item is not null
                       and not exists (select 1 from public.player_inventory i where i.user_id = p_user and i.slot = p_slot and i.item_id = n.item)
-                    order by n.ord);
+                    -- a kind Storage already has a place for goes last, so the bag's slots are left to what may have none there
+                    order by exists (select 1 from public.account_bank a where a.user_id = p_user and a.item_id = n.item)
+                          or exists (select 1 from public.market_listings l where l.user_id = p_user and l.item_id = n.item), n.ord);
     v_stored := '{}';
     if cardinality(v_new) > 0 then
       select count(*) into v_stacks from (select 1 from public.player_inventory i where i.user_id = p_user and i.slot = p_slot
@@ -245,7 +248,9 @@ begin
     return public.hr_note_rejection('tally_collect', p_slot, jsonb_build_object('ok', false, 'error', 'tally_pays_in_town')); end if;
   -- TALLY-STORAGE (2340-tally-to-storage.sql): the account's Storage key, waited for here (hero, then Storage: hr_bank_move's order), so a press
   -- is not turned away by the account's own other Storage move; hr_tally_claim, which only tries it, then holds it.
-  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));
+  -- Only with a finished task: a visit with nothing due holds nothing.
+  if exists (select 1 from public.hero_tally_tasks t where t.user_id = v_uid and t.slot = p_slot and t.done_at is not null) then
+    perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0)); end if;
   v_c := public.hr_tally_claim(v_uid, p_slot, null);
   v_r := jsonb_build_object('ok', true, 'paid', v_c->'paid', 'wait', v_c->'wait', 'tally', public.hr_tally_section(v_uid, p_slot));
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)

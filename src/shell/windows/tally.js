@@ -25,7 +25,7 @@ import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../se
 import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, partyOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
-import { equipmentOf } from '../../session/item-sections.js';
+import { equipmentOf, bagRoomOf, depotOf } from '../../session/item-sections.js';
 import { WEIGHT_FOR_ROLE, ROLE_WORDS } from '../../data/hunt-tutorial.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
@@ -181,7 +181,7 @@ function paidStoredSay(paid) {
 }
 
 /**
- * What Tamsin says, from the server's section alone: a done task first (the cap, no room in the bag or Storage, the way home), then the held
+ * What Tamsin says, from the server's section alone: a done task first (the cap, too little room in the bag and Storage, the way home), then the held
  * task nearest done (counting, or just taken), then with nothing held a pay she just made (`justPaid`), the cap, her
  * story on a first visit, or her board. '' with no section. `firstMeet`: this opening began with no weight asked (her window
  * asks for one at once, so her story must outlive that answer); left out, no weight is a first visit. Pure.
@@ -454,10 +454,11 @@ renderTally.patch = function patchTally(body, ctx) {
     runIntent(sc, repaint, () => setTally(ctx.account, cs, { weight: suggest.weight }), '', () => { sc.stale = true; return ''; }, cs)
       .then((r) => { if (!r.ok && !sc.pending) { sc.msg = ''; repaint(); } });
   }
-  /* VISITING HER IN TOWN: a done task due today is paid by her answer to ONE ask (the server decides what). One that found the bag and Storage
-     full is asked for again each time her window opens: room made since is known only to the server. */
+  /* VISITING HER IN TOWN: a done task due today is paid by her answer to ONE ask (the server decides what). One that found too little
+     room is asked for again as the window opens and whenever the bag's or Storage's count of kinds moves. */
   const due = tally && !hunting && tally.paidToday < tally.perDay ? tally.held.filter((x) => x.done) : [];
-  const key = due.map((x) => x.task + '@' + x.doneAt).join(',');
+  const bag = bagRoomOf(cs), depot = depotOf(cs);
+  const key = due.map((x) => x.task + '@' + x.doneAt + (x.wait ? ':' + (bag && bag.used - bag.cap) + ':' + (depot && depot.used - depot.cap) : '')).join(',');
   if (due.length && sc.collected !== key && !sc.pending && ctx.account) {
     sc.collected = key;
     runIntent(sc, repaint, () => collectTally(ctx.account, cs), t('tally.checking'),

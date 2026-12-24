@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-24",
- "digest": "476bd6c106ecc2be1977b5c7c73d00290f1afe8784a82f6dd9631c5e5c62e5ac",
+ "digest": "16c96ac96cae516be0570cbcc06231ce16e43348b6fcf47ad7522eb97678ccf6",
  "counts": {
   "relations": 474,
   "functions": 1368,
@@ -15,7 +15,7 @@
   "indexes": 699,
   "triggers": 179,
   "constraints": 2282,
-  "columns": 2901,
+  "columns": 2902,
   "rls": 436,
   "event_triggers": 1
  },
@@ -5662,6 +5662,7 @@
    "hero_tally_claims.qty integer NOT NULL",
    "hero_tally_claims.session_id uuid",
    "hero_tally_claims.slot integer NOT NULL",
+   "hero_tally_claims.stored_items text[]",
    "hero_tally_claims.task_id text NOT NULL",
    "hero_tally_claims.user_id uuid NOT NULL",
    "hero_tally_given.claim_id uuid NOT NULL",

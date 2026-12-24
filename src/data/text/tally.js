@@ -16,7 +16,7 @@ export const TALLY_TEXT = Object.freeze({
   say_counting: '{down} down, {left} to go. Every one counts, even while you\'re away.',
   say_done_hunting: 'That\'s all {count}. Come back to town and I\'ll pay you.',
   say_done_town: 'That\'s all {count}. Let me get your pay.',
-  say_done_bag: 'That\'s all {count}, but your bag and Storage are both full. Make room and I\'ll pay you.',
+  say_done_bag: 'That\'s all {count}, but there isn\'t enough room in your bag or Storage. Make some and I\'ll pay you.',
   say_paid: 'There you go, {gold} gp and {pick}. Want another?',
   say_paid_cache: 'There you go, {gold} gp, {pick} and {cache}. Want another task?',
   /* the bag had no room, so some or all of the pay went to Storage: {items} what went there, {kept} what she handed over */
@@ -50,7 +50,7 @@ export const TALLY_TEXT = Object.freeze({
   done_town: 'Complete. Paying out…',
   /* her day's pay is used up: paid after the reset her header counts down to (critic 1 F8, 2026-12-13: "tomorrow" beside "resets in 2 h") */
   done_tomorrow: 'Complete. Paid after the daily reset.',
-  done_bag: 'Complete. Inventory and Storage are full. Free a slot in either to collect.',
+  done_bag: 'Complete. Not enough room in the Inventory or Storage to collect.',
   counting_here: 'Counting in {ground}',
   not_here: 'Not counting here',
   /* the box on a held task (audit 2026-11-15 F6: it read "Keep" beside Abandon, and nothing said keep what): its label, and its hover */

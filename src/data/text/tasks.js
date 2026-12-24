@@ -17,7 +17,7 @@ export const TASKS_TEXT = Object.freeze({
   claimed: 'Claimed',
   /* the bag had no room for some or all of the reward (2340-tally-to-storage.sql); the tip names what */
   stored: 'Sent to Storage',
-  stored_tip: 'In Storage: {items}',
+  stored_tip: 'Sent to Storage: {items}',
   /* a hero's first task: paid on top of the day's limit */
   bonus: 'Bonus Claimed',
   bonus_tip: 'Not counted toward the daily limit',
@@ -26,7 +26,7 @@ export const TASKS_TEXT = Object.freeze({
   none: 'No Active Hunting Tasks',
   limit: 'Daily Limit Reached',
   resets: 'Resets in {left}',
-  full: 'Inventory and Storage Full',
+  full: 'Not Enough Room',
   after_hunt: 'Pays When the Hunt Ends',
   complete: 'Complete',
   pays: 'Pays {gold}',

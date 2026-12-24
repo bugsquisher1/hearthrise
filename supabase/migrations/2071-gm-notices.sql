@@ -191,6 +191,19 @@ create or replace function public.hr_gm_notice_mark(p_left interval)
 returns int language sql immutable set search_path = pg_catalog as $fn$
   select coalesce((select min(m) from unnest(array[60, 30, 15, 5, 1]) m where p_left <= make_interval(mins => m)), 0)
 $fn$;
+-- Each new sign-in of a Game Master's account is told once, within the minute, with or without a code. Nothing here fails the minute's work.
+create or replace function public.hr_gm_signins_tell(p_at timestamptz)
+returns int language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
+declare v_n int;
+begin
+  insert into public.maintenance_alerts (source, ref, severity, message, detail)
+  select 'gm', 'gm-signin:' || md5(s.id::text), 'critical', 'A new sign-in on a Game Master account. If that was not you, change its password and sign it out everywhere.', jsonb_build_object('actor', s.user_id)
+    from auth.sessions s join public.hr_gm_accounts g on g.user_id = s.user_id where s.created_at > p_at - interval '10 minutes' and s.created_at <= p_at
+    on conflict (ref) do nothing;
+  get diagnostics v_n = row_count;
+  return v_n;
+exception when others then return 0;
+end $fn$;
 create or replace function public.hr_gm_notices_tick(p_at timestamptz default clock_timestamp())
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare r record; v_mark int; v_n int := 0;
@@ -206,6 +219,7 @@ begin
   update public.hr_gm_notices set state = 'over', changed_at = clock_timestamp() - interval '1 hour' where state = 'on' and starts_at + make_interval(mins => minutes) < p_at - interval '24 hours';
   delete from public.hr_gm_notices where state <> 'on' and changed_at < p_at - interval '180 days';
   perform hr_ops.notice_relay();
+  perform public.hr_gm_signins_tell(p_at);
   return v_n;
 end $fn$;
 
@@ -254,12 +268,12 @@ end $fn$;
 create or replace function public.hr_gm_notice_send(p_kind text, p_words jsonb, p_starts timestamptz, p_minutes int, p_game boolean, p_discord text, p_check boolean, p_idem uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare
-  v_uid uuid := auth.uid(); v_verb text := case when p_check then 'notice_check' else 'notice_send' end; v_idem uuid := case when p_check then null else p_idem end;
+  v_uid uuid := auth.uid(); v_check boolean := coalesce(p_check, false); v_verb text := case when v_check then 'notice_check' else 'notice_send' end; v_idem uuid := case when v_check then null else p_idem end;
   v_no jsonb; v_words jsonb; v_text text := nullif(btrim(regexp_replace(coalesce(p_discord, ''), '[\x01-\x09\x0b-\x1f\x7f]', '', 'g'), E' \n'), ''); v_at timestamptz; v_err jsonb; v_row public.hr_gm_notices; v_now timestamptz := clock_timestamp();
 begin
   v_no := public.hr_gm_open(v_uid, v_verb, null, null, null, v_idem);
   if v_no is not null then return v_no; end if;
-  if not p_check and p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
+  if not v_check and p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
   if not public.hr_rate_ok(v_uid, 'gm:act', 60, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   perform pg_advisory_xact_lock(hashtextextended('hr:gm:notices', 0));
   -- a shutdown says itself: a line of the owner's own is an extra
@@ -281,10 +295,10 @@ begin
     when p_kind = 'shutdown' and exists (select 1 from public.hr_gm_notices n where n.kind = 'shutdown' and n.state = 'on') then '{"error":"shutdown_up"}'
     when (select count(*) from public.hr_gm_notices n where n.state = 'on' and n.starts_at + make_interval(mins => n.minutes) > v_now) >= 3 then '{"error":"too_many_notices"}'
   end;
-  if v_err is null and not p_check and public.hr_gm_notice_day_full(v_uid) then v_err := '{"error":"day_limit"}'; end if;
+  if v_err is null and not v_check and public.hr_gm_notice_day_full(v_uid) then v_err := '{"error":"day_limit"}'; end if;
   if v_err is not null then return public.hr_gm_close(v_uid, v_verb, null, null, null, v_idem, jsonb_build_object('ok', false) || v_err); end if;
   v_words := case when p_game then coalesce(v_words->'words', '{}'::jsonb) else '{}'::jsonb end;
-  if p_check then
+  if v_check then
     return public.hr_gm_close(v_uid, v_verb, null, null, null, null, jsonb_build_object('ok', true, 'kind', p_kind, 'words', v_words, 'starts', v_at, 'minutes', p_minutes,
       'until', v_at + make_interval(mins => p_minutes), 'game', p_game, 'discord', v_text, 'post', public.hr_gm_notice_post_text(v_text, v_at, p_minutes)));
   end if;
@@ -342,7 +356,7 @@ do $grants$
 declare r record; f text;
 begin
   foreach f in array array['public.hr_notices_view(uuid,integer)', 'public.hr_gm_notice_post_text(text,timestamptz,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()',
-                           'public.hr_gm_notice_when(timestamptz)', 'public.hr_gm_notice_mark(interval)', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_notice_row(public.hr_gm_notices)',
+                           'public.hr_gm_notice_when(timestamptz)', 'public.hr_gm_notice_mark(interval)', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_notice_row(public.hr_gm_notices)',
                            'public.hr_gm_notice_day_full(uuid)', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_list()',
                            'public.hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,boolean,uuid)', 'public.hr_gm_notice_move(bigint,timestamptz,integer,uuid)', 'public.hr_gm_notice_end(bigint,uuid)'] loop
     execute 'revoke execute on function ' || f || ' from public';
@@ -392,7 +406,7 @@ begin
     foreach f in array array['hr_gm_notices', 'hr_gm_notice_posts'] loop
       if has_table_privilege(v_role, 'public.' || f, 'select,insert,update,delete,truncate,references,trigger') then raise exception '2071 §7(a): % holds a privilege on %', v_role, f; end if;
     end loop;
-    foreach f in array array['public.hr_notices_view(uuid,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_row(public.hr_gm_notices)'] loop
+    foreach f in array array['public.hr_notices_view(uuid,integer)', 'hr_ops.notice_url()', 'hr_ops.notice_drop(text,text)', 'hr_ops.notice_relay()', 'public.hr_gm_notices_tick(timestamptz)', 'public.hr_gm_signins_tell(timestamptz)', 'public.hr_gm_notice_post(public.hr_gm_notices,text)', 'public.hr_gm_notice_row(public.hr_gm_notices)'] loop
       if has_function_privilege(v_role, f, 'execute') then raise exception '2071 §7(a): % may call %', v_role, f; end if;
     end loop;
     foreach f in array array['hr_gm_notice_list()', 'hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,boolean,uuid)', 'hr_gm_notice_move(bigint,timestamptz,integer,uuid)', 'hr_gm_notice_end(bigint,uuid)'] loop
@@ -406,7 +420,8 @@ begin
     insert into public.hr_access_allowlist (user_id, note) values (c_gm, '2071 §7 probe'), (c_p, '2071 §7 probe') on conflict (user_id) do nothing;
     insert into public.hr_gm_accounts (user_id, note) values (c_gm, '2071 §7 probe') on conflict do nothing;
     update public.hr_gm_notices set state = 'over' where state = 'on';
-    update public.hr_gm_lock set tools_on = true where id;
+    insert into auth.sessions (id, user_id, aal, factor_id) values (c_s, c_gm, 'aal2', c_s);
+    update public.hr_gm_lock set tools_on = true, factors = array[c_s] where id;
     perform set_config('request.path', '/rpc/hr_gm_notice_send', true);
     -- (b)
     select count(*) into v_n from public.hr_gm_notices;

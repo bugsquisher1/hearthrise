@@ -233,7 +233,8 @@ export async function verifyJwt(token, opts) {
      claim did so on bytes that had not yet been proven; everything the caller
      receives has been. */
   assertClaims(claims, o.issuer, nowMs);
-  if (o.seen) o.seen.session = UUID_RE.test(String(claims.session_id || '')) ? String(claims.session_id) : null;
+  /* only a sign-in with its second step: the one reader is the Game Master's lock */
+  if (o.seen) o.seen.session = claims.aal === 'aal2' && UUID_RE.test(String(claims.session_id || '')) ? String(claims.session_id) : null;
   return String(claims.sub);
 }
 

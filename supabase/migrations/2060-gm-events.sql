@@ -386,7 +386,7 @@ create or replace function public.hr_gm_event_day_full(p_actor uuid)
 returns boolean language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_day constant int := 30;
 begin
-  if (select count(*) from public.hr_gm_log l where l.actor = p_actor and l.verb in ('event_make', 'event_end') and l.outcome = 'ok'
+  if (select count(*) from public.hr_gm_log l where l.actor = p_actor and l.verb in ('event_make', 'event_move', 'event_end') and l.outcome = 'ok'
          and l.at >= public.hr_utc_day_start(now())) < c_day then return false; end if;
   insert into public.maintenance_alerts (source, ref, severity, message, detail)
   values ('gm', 'gm-day-cap:' || p_actor::text || ':event:' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD'), 'critical',
@@ -490,8 +490,10 @@ create or replace function public.hr_gm_event_end(p_event text, p_ends timestamp
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare
   v_uid uuid := auth.uid(); v_no jsonb; v_row public.hr_gm_events; v_lead timestamptz; v_to timestamptz; v_err text; v_with jsonb; r record;
+  -- a stop and a moved end are two verbs: 2070-gm-lock.sql asks a new code of the second alone
+  v_verb text := case when p_ends is null then 'event_end' else 'event_move' end;
 begin
-  v_no := public.hr_gm_open(v_uid, 'event_end', null, null, null, p_idem);
+  v_no := public.hr_gm_open(v_uid, v_verb, null, null, null, p_idem);
   -- a key that already answered for another event stops nothing: it may not read as a yes
   if v_no->>'ok' = 'true' and v_no->'event'->>'id' is distinct from p_event then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
   if v_no is not null then return v_no; end if;
@@ -500,7 +502,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   perform pg_advisory_xact_lock(hashtextextended('hr:gm:events', 0));
   select * into v_row from public.hr_gm_events g where g.event_id = p_event for update;
-  if not found then return public.hr_gm_close(v_uid, 'event_end', null, null, null, p_idem, jsonb_build_object('ok', false, 'error', 'no_event')); end if;
+  if not found then return public.hr_gm_close(v_uid, v_verb, null, null, null, p_idem, jsonb_build_object('ok', false, 'error', 'no_event')); end if;
   v_lead := public.hr_gm_event_lead();
   if v_row.ends_at <= v_lead or v_row.ends_at = v_row.starts_at then v_err := 'event_over';
   elsif p_ends is null then
@@ -520,10 +522,10 @@ begin
   -- a stop is never held by the day's bound: only a moved end is
   if v_err is null and p_ends is not null and public.hr_gm_event_day_full(v_uid) then v_err := 'day_limit'; end if;
   if v_err is not null then
-    return public.hr_gm_close(v_uid, 'event_end', null, null, left(v_row.names->>'en', 200), p_idem,
+    return public.hr_gm_close(v_uid, v_verb, null, null, left(v_row.names->>'en', 200), p_idem,
                               jsonb_build_object('ok', false, 'error', v_err) || coalesce(v_with, '{}'::jsonb)); end if;
   update public.hr_gm_events set ends_at = v_to where id = v_row.id returning * into v_row;
-  return public.hr_gm_close(v_uid, 'event_end', null, null, left(v_row.names->>'en', 200), p_idem, jsonb_build_object('ok', true, 'event', public.hr_gm_event_row(v_row)));
+  return public.hr_gm_close(v_uid, v_verb, null, null, left(v_row.names->>'en', 200), p_idem, jsonb_build_object('ok', true, 'event', public.hr_gm_event_row(v_row)));
 end $fn$;
 
 -- ── §6 GRANTS, THE CLIENT BASELINE AND THE WALL ──────────────────────────────
@@ -606,6 +608,13 @@ begin
     insert into public.hr_access_allowlist (user_id, note) values (c_gm, '2060 §7 probe'), (c_p, '2060 §7 probe') on conflict (user_id) do nothing;
     insert into public.hr_gm_accounts (user_id, note) values (c_gm, '2060 §7 probe') on conflict do nothing;
     update public.hr_feature_switches set scope = 'everyone' where switch_id in ('event_xp_bonus', 'event_ground_finds');
+    -- applied again, after 2070-gm-lock.sql: the probe's sign-in is an unlocked one, asked for no code
+    if to_regclass('public.hr_gm_unlocks') is not null then
+      execute 'delete from public.hr_gm_risky_verbs';
+      execute 'insert into auth.sessions (id, user_id, aal, factor_id) values ($1, $2, ''aal2'', $1)' using c_p, c_gm;
+      execute 'update public.hr_gm_lock set tools_on = true, factors = array[$1] where id' using c_p;
+      execute 'insert into public.hr_gm_unlocks (user_id, session_id, until_at, spent_at) values ($1, $2, clock_timestamp() + interval ''15 minutes'', 0)' using c_gm, c_p;
+    end if;
     -- a stretch the calendar leaves free, a page event too
     select t into v_s from generate_series(date_trunc('minute', clock_timestamp()) + interval '1 day', clock_timestamp() + interval '80 days', interval '6 hours') t
      where not exists (select 1 from public.hr_gm_event_clash(t - interval '1 hour', t + interval '3 hours'))
@@ -625,7 +634,7 @@ begin
         raise exception '2060 §7(b): an account that is no Game Master got through (%)', f; end if;
     end loop;
     -- (c)
-    perform set_config('request.jwt.claim.sub', c_gm::text, true), set_config('request.jwt.claims', json_build_object('sub', c_gm, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', c_gm::text, true), set_config('request.jwt.claims', json_build_object('sub', c_gm, 'role', 'authenticated', 'aal', 'aal2', 'session_id', c_p)::text, true);
     select count(*) into v_n from public.hr_gm_events;
     v := public.hr_gm_event_make('xp_bonus', 1250, null, v_s, v_e, '{"en":"Probe Event"}', null, array['tree'], true, null);
     if v->>'ok' <> 'true' or (select count(*) from public.hr_gm_events) <> v_n then raise exception '2060 §7(c): a check answered % or wrote', v; end if;

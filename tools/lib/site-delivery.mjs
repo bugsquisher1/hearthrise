@@ -59,6 +59,8 @@ export const AS_IS = Object.freeze({
 export const RUNTIME_MODULES = Object.freeze({
   'src/app/iron/entry.js': 'src/app/iron/entry-door.js imports the new interface\'s first screens by URL beside the game half while the switch is on (?ui=iron)',
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
+  'src/shell/notice-watch.js': 'src/shell/watch-doors.js imports the watch on the Game Master\'s notices by URL once the World is up',
+  'src/shell/notice-bar.js': 'src/shell/notice-watch.js imports the bar by URL when the first notice waits; the Announce page shares it',
   'src/data/text/pt-BR/pack.js': 'src/data/gm-events.js names the Portuguese by URL, for game-master-events.js, read on the Events page\'s first Preview (src/app/in-language.js imports it by name)',
   'src/data/text/pl-PL/pack.js': 'src/data/gm-events.js names the Polish by URL, for game-master-events.js, read on the Events page\'s first Preview (src/app/in-polish.js imports it by name)',
   'src/shell/windows/account.js': 'src/shell/windows/account-door.js imports Your account (data copy, Delete account) by URL on its first open (lane/privacy-deletion)',

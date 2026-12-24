@@ -420,7 +420,7 @@ const MUTANTS = [
   ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 a knock-out in the Tower counts as a death', DIR + 'iron-facts.js', ' - runFallsOf(cs)', ''],
-  ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
+  ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: w.name", "kind: 'skill', name: w.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
   ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] ", ""],

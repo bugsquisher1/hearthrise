@@ -24,6 +24,7 @@ import { REPORTS } from './game-master-reports.js';
 import { SWITCHES } from './game-master-switches.js';
 import { actLock, patchLock, quiet, unlocked } from './game-master-lock.js';
 
+/** @type {readonly {id: string, label: string, acts: readonly string[], patch: Function, act: Function, opened?: Function}[]} */
 const PAGES = Object.freeze([
   PLAYERS,
   REPORTS,

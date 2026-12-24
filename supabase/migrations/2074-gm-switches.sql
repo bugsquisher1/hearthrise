@@ -123,7 +123,8 @@ begin
     insert into auth.users (id) values (c_gm), (c_p) on conflict (id) do nothing;
     insert into public.hr_access_allowlist (user_id, note) values (c_gm, '2074 §4 probe'), (c_p, '2074 §4 probe') on conflict (user_id) do nothing;
     insert into public.hr_gm_accounts (user_id, note) values (c_gm, '2074 §4 probe') on conflict do nothing;
-    update public.hr_gm_lock set tools_on = true where id;
+    insert into auth.sessions (id, user_id, aal, factor_id) values (c_s, c_gm, 'aal2', c_s);
+    update public.hr_gm_lock set tools_on = true, factors = array[c_s] where id;
     insert into public.hr_flags (key, enabled) values ('town_crier', true) on conflict (key) do update set enabled = true;
     insert into public.hr_gm_switch_list (key, ready, ord) values ('town_crier', true, 6) on conflict (key) do nothing;
     perform set_config('request.path', '/rpc/hr_gm_switch', true);

@@ -88,7 +88,8 @@ returns text[] language sql stable security definer set search_path = public, pg
     select p.display_name as n from public.profiles p where p.id = p_user
     union all select c.name from public.character_names c where c.user_id = p_user
     union all select p_state->'character'->>'name'
-    union all select s->>'name' from jsonb_array_elements(case when jsonb_typeof(p_state#>'{hunt,party,seats}') = 'array' then p_state#>'{hunt,party,seats}' else '[]' end) s
+    -- eight seats at most: the state is what its sender wrote
+    union all (select s.v->>'name' from jsonb_array_elements(case when jsonb_typeof(p_state#>'{hunt,party,seats}') = 'array' then p_state#>'{hunt,party,seats}' else '[]' end) with ordinality s(v, n) where s.n <= 8)
   ) x where length(x.n) between 3 and 60
 $fn$;
 
@@ -365,7 +366,8 @@ begin
     end loop;
     -- the Game Master as its owner is: its session unlocked, where the lock is in place (2070-gm-lock.sql)
     if to_regclass('public.hr_gm_unlocks') is not null then
-      update public.hr_gm_lock set tools_on = true where id;
+      insert into auth.sessions (id, user_id, aal, factor_id) values (c_gm, c_gm, 'aal2', c_gm);
+      update public.hr_gm_lock set tools_on = true, factors = array[c_gm] where id;
       insert into public.hr_gm_unlocks (user_id, session_id, until_at, spent_at) values (c_gm, c_gm, clock_timestamp() + interval '10 minutes', 0);
     end if;
     perform set_config('request.jwt.claim.sub', c_gm::text, true), set_config('request.jwt.claims', json_build_object('sub', c_gm, 'role', 'authenticated', 'aal', 'aal2', 'session_id', c_gm)::text, true);

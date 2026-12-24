@@ -40,9 +40,10 @@ const MUTANTS = [
   ['back-never-soon', 'src/shell/notice-bar.js', "back > 0 ? t('notices.about', { time: timeLeft(back) }) : t('notices.soon')", "t('notices.about', { time: timeLeft(back) })"],
   ['called-off-stays', 'src/session/notice-sections.js', "n.kind !== 'shutdown' || n.id === last", 'true'],
   ['closed-for-good', 'src/shell/notice-watch.js', "MARKS.filter((m) => left <= m).pop() || 'far'", "'far'"],
-  ['closed-by-envelope', 'src/shell/notice-watch.js', 'return [n.id, n.state,', 'return [Math.random(), n.state,'],
+  ['closed-by-envelope', 'src/shell/notice-watch.js', 'return [n.kind + n.id, n.state,', 'return [Math.random(), n.state,'],
   ['over-shown', 'src/shell/notice-watch.js', "n.kind === 'shutdown' || nowMs < n.untilMs", 'true'],
   ['line-lost', 'src/data/server-words.js', "  'Havora server shutdown: {when}': 'Server shutdown in {left}.',\n", ''],
+  ['town-loose', 'src/social/chat-lines.js', '/^(?:server shutdown(?:: | moved: | canceled$)|server online$|announcement: )/', '/^(?:server (?:shutdown|online)|announcement: )/'],
   ['town-deaf', 'src/social/chat-lines.js', "ANNOUNCED.test(body) ? {", 'false ? {'],
   ['reads-each-line', 'src/shell/notice-watch.js', 'if (known || l.at < born - 60000 || reread) continue;', 'if (reread) continue;'],
   ['refusal-as-code', 'src/shell/windows/game-master-announce.js', "case 'post_marks': return t('gmtools.an_no_marks');", "case 'post_marks': return r.error;"],
@@ -113,6 +114,7 @@ async function rules(base) {
     const said = [['server shutdown: Wednesday 03 March at 12:42 UTC', 'Server shutdown in 42m.', 'shutdown'], ['server shutdown moved: Wednesday 03 March at 14:00 UTC', 'Server shutdown moved. It starts in 2h.', 'change'], ['server shutdown canceled', 'Server shutdown canceled.', 'change'],
       ['server online', 'The server is back online.', 'change'], ['announcement: Hello there.', 'Announcement: Hello there.', 'change']];
     for (const [body, want, mark] of said) { const l = line(body); if (!l || text(l, NOW) !== want || l.announced !== mark) return body + ' reads ' + js([l && text(l, NOW), l && l.announced]); }
+    for (const body of ['server shutdown found a Rare Oak Bow', 'server online is Level 30', 'server shutdown canceled the hunt']) { const l = line(body); if (l && l.announced) return 'a hero\'s line, "' + body + '", is taken for an announcement'; }
     if (text(line(said[0][0]), NOW + 2 * HOUR) !== 'Server shutdown announced.') return 'an hour on it reads ' + text(line(said[0][0]), NOW + 2 * HOUR);
     for (const code of ['pt-BR', 'pl-PL']) { const own = (await import(u('src/data/text/' + code + '/pack.js'))).PACK.src; for (const w of [...Object.entries(SW.TOWN_LINES), ...Object.entries(SW.PAST_LINES)].filter(([k]) => /server|announcement/.test(k)).map(([, v]) => v)) if (!own[w] || own[w] === w) return code + ' has no words for "' + w + '"'; }
     /* a hero in town: one read a line, none for what it already shows */

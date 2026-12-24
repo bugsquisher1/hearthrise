@@ -116,7 +116,8 @@ begin
     insert into public.hr_access_allowlist (user_id, note) values (c_gm, '2076 §3 probe'), (c_p, '2076 §3 probe') on conflict (user_id) do nothing;
     insert into public.hr_gm_accounts (user_id, note) values (c_gm, '2076 §3 probe') on conflict do nothing;
     insert into public.player_state (user_id, slot) values (c_gm, 0), (c_p, 0);
-    update public.hr_gm_lock set tools_on = true where id;
+    insert into auth.sessions (id, user_id, aal, factor_id) values (c_s, c_gm, 'aal2', c_s);
+    update public.hr_gm_lock set tools_on = true, factors = array[c_s] where id;
     select * into k from public.hr_trade_kinds where trade = 'mining' and stage = 'gather' order by kind limit 1;
     insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
     values (c_p, 0, gen_random_uuid(), 'ore_b0', k.kind, 'mining', 'copper_ore', 0, 1, 1, 10, 0, '{}'::jsonb, '{"bag":{},"storage":{}}'::jsonb, 7, now(), now() + interval '1 hour');

@@ -88,6 +88,10 @@ export const CONTROLS = Object.freeze({
   'bt-lb': 'row', 'bt-wing': 'choice', 'bt-tier': 'row',
   // its Hearth Chest (tower-iron/chest-view.js, iron-chest.css): a key's plate is the picked choice
   'ic-key': 'choice',
+  // the Game Master window (game-master-*.js, game-master.css): a player, a hero of theirs and a line of a table are rows pressed whole
+  'gm-pick': 'row', 'gp-hero': 'row', 'gt-row': 'row',
+  // a notice over the World (src/shell/notice-bar.js): its close is the bare mark in its corner
+  'nb-close': 'head',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

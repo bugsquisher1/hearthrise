@@ -16,7 +16,7 @@
 --   which place it took (`found`). The first three accounts get the title `the Keen-Eyed` on the hero they were playing. The third ends the round.
 --
 -- ── WHO COUNTS ───────────────────────────────────────────────────────────────
--- An account once a round. Its hero must be on a screen and in town: not on a hunt, not on a job. A hero typed by name does not count: the town is where it is found.
+-- An account once a round, and one place a round for each mailbox (whatever follows a `+` in it). Its hero must be on a screen and in town: not on a hunt, not on a job. A hero typed by name does not count: the town is where it is found.
 -- Never the Game Master's own accounts (hr_gm_own_account, 2073).
 -- THE TITLE can't be bought: hr_titles asks for one kill of a creature that does not exist, and hr_title_buy counts kills before anything else. It is not
 -- listed for anyone who does not hold it, as a Slayer title is not.
@@ -172,6 +172,8 @@ begin
   select w.place into v_place from public.hr_gm_finders w where w.find_id = v_id and w.user_id = p_viewer;
   if v_place is not null then return v_place; end if;
   if not exists (select 1 from public.hr_gm_finds f where f.id = v_id and not f.over) then return null; end if;
+  if exists (select 1 from public.hr_gm_finders w join auth.users o on o.id = w.user_id join auth.users m on m.id = p_viewer
+              where w.find_id = v_id and lower(regexp_replace(to_jsonb(o)->>'email', '\+[^@]*@', '@')) = lower(regexp_replace(to_jsonb(m)->>'email', '\+[^@]*@', '@'))) then return null; end if;
   select count(*) + 1 into v_place from public.hr_gm_finders w where w.find_id = v_id;
   if v_place > 3 then return null; end if;
   insert into public.hr_gm_finders (find_id, place, user_id, slot) values (v_id, v_place, p_viewer, v_slot);
@@ -296,7 +298,8 @@ begin
     insert into public.player_state (user_id, slot) values (c_gm, 0), (c_p, 0);
     insert into public.character_presence (user_id, slot, seen_at) values (c_gm, 0, now()), (c_p, 0, now()) on conflict (user_id, slot) do update set seen_at = now();
     update public.hr_gm_finds set over = true where not over;
-    update public.hr_gm_lock set tools_on = true where id;
+    insert into auth.sessions (id, user_id, aal, factor_id) values (c_s, c_gm, 'aal2', c_s);
+    update public.hr_gm_lock set tools_on = true, factors = array[c_s] where id;
     -- (b)
     perform set_config('request.path', '/rpc/hr_gm_find_start', true);
     perform set_config('request.jwt.claim.sub', c_p::text, true), set_config('request.jwt.claims', json_build_object('sub', c_p, 'role', 'authenticated')::text, true);

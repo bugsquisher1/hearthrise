@@ -23,7 +23,8 @@ function load(repaint) {
 }
 
 export function renderGameMaster() {
-  return '<div class="gm" data-gm-root></div>';
+  /* never in a session recording: names, reports, and the key an authenticator is set up with */
+  return '<div class="gm ph-no-capture" data-gm-root></div>';
 }
 
 renderGameMaster.patch = function patchGameMaster(el, ctx) {

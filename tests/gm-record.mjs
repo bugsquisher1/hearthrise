@@ -12,11 +12,12 @@
 //   GO-TODAY   today's use of each power counts what went through since 00:00 UTC, and nothing else; the bound shown is the bound the power's own body keeps
 //   GO-WHO     an account answers its heroes, what each is doing and at which Depth, gold, open bug reports and reports against it; the list of who plays says
 //              the same of each, and how many joined today
-//   GO-STOP    a hero on a Work job (trade_jobs, active_kind idle: 2076-gm-stop-job.sql) is looked up at its job, and Send Home ends that job through the
+//   GO-STOP    a hero on a Work job (trade_jobs, active_kind idle: 2076-gm-stop-job.sql) is looked up at its job, and Send to Town ends that job through the
 //              shipped engine as the player's own stop does: paid, the rest handed back, once; a player's forged stop leaves it running
 //   GO-SECRET  ★ no email, address, network hash, message, press key or session id is in any answer
 //
 // Exit: 0 green · 1 red · 2 harness.
+// mutant-anchors: supabase/migrations/2072-gm-record.sql supabase/migrations/2076-gm-stop-job.sql
 // ci-step: db-replay-11 | The Game Master's record - his alone, nothing private in it, the day's bounds are the real ones
 // ci-run: node tests/gm-record.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-record.mjs --mutate

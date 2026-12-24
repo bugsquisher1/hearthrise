@@ -4972,7 +4972,7 @@ jobs:
           node tests/gm-find.mjs
           node tools/mutant-gate.mjs node tests/gm-find.mjs --mutate
       # tests/gm-lock.mjs
-      - name: The Game Master's lock - a player, a visitor, a copied request and a stolen password are refused by every tool
+      - name: The Game Master's lock - a player, a visitor, a copied request and a password alone are refused by every tool
         if: ${{ !cancelled() }}
         run: |
           node tests/gm-lock.mjs

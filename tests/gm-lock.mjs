@@ -12,21 +12,23 @@
 //   GL-COPY    ★ the Game Master's own request with its key, sent by a player and with the Game Master's id put in place of the player's: refused
 //   GL-LOCKED  ★ the Game Master's password without a code, a code but no unlock, an unlock run out, another of his sessions: every tool answers gm_locked
 //   GL-UNLOCK  a code opens this session for 15 minutes; an old code, no code and a code already spent do not; Lock Now closes every session
+//   GL-DEVICE  ★ a sign-in counts while the auth server holds it, for this account, at aal2, on an authenticator the list names: any other is locked and its code
+//              told; the list is taken from the account once, kept over a flip, taken again when it is emptied
 //   GL-CODE    a risky verb: the unlocking code doesn't pass it, a new one passes it once, a refused try costs no code, a repeat of the same press reads its answer
-//   GL-LOG     a key used for one tool and sent to another answers bad_idem and does nothing; a press past its rate writes no row
-//   GL-ENGINE  the engine's stop: only with the unlocked session's own id
+//   GL-LOG     a key used for one tool or player and sent to another answers bad_idem and does nothing; a press past its rate writes no row
+//   GL-ENGINE  the engine's stop: only with the unlocked session's own id, and never for a banned Game Master
 //   GL-OFF     ★ shut off: every tool answers gm_off, a code opens nothing, no call turns them on; the owner's switch does, and leaves every session locked
 //   GL-TOLD    an unlock, a risky act, a stranger's try and the switch are each told on the private channel; no line holds an address or a ping; a post that fails changes nothing
 //   GL-SHAPE   no request role and no engine reads or writes the lock's tables or calls its helpers; every client call names the door in its body
 //
 // Exit: 0 green · 1 red · 2 harness.
-// ci-step: db-replay-11 | The Game Master's lock - a player, a visitor, a copied request and a stolen password are refused by every tool
+// ci-step: db-replay-11 | The Game Master's lock - a player, a visitor, a copied request and a password alone are refused by every tool
 // ci-run: node tests/gm-lock.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-lock.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { GM_SESSION, gmClaims } from './_gm-lock.mjs';
+import { GM_FACTOR, GM_SESSION, gmClaims, gmSignIn } from './_gm-lock.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
@@ -146,10 +148,46 @@ const ARMS = {
     const s1 = await rpc(db, 'hr_gm_lock_state', first);
     if (!s1 || !s1.until) bad.push('the lock\'s state after it: ' + js(s1));
     if (js(await rpc(db, 'hr_gm_lock_state', gmClaims(GM, { session: OTHER }))).includes('"until":"')) bad.push('another session reads itself open');
-    const lock = await rpc(db, 'hr_gm_relock', gmClaims(GM, { session: OTHER, aal: 'aal1' }));
+    const bare = await rpc(db, 'hr_gm_relock', gmClaims(GM, { session: OTHER, aal: 'aal1' }));
+    if (!bare || bare.error !== 'gm_locked' || ((await online(db, first)) || {}).ok !== true) bad.push('Lock Now with a password alone was answered ' + js(bare));
+    const lock = await rpc(db, 'hr_gm_relock', gmClaims(GM, { session: OTHER }));
     if (!lock || lock.ok !== true || ((await online(db, first)) || {}).error !== 'gm_locked') bad.push('Lock Now from another session left this one open: ' + js(lock));
     await refuses('the same code after Lock Now', first);
-    if (((await unlock(gmClaims(GM))) || {}).ok !== true) bad.push('a new code after Lock Now did not unlock');
+    for (let i = 0; i < 70; i++) await rpc(db, 'hr_gm_lock_state', gmClaims(GM, { aal: 'aal1', session: OTHER }));
+    if (((await unlock(gmClaims(GM))) || {}).ok !== true) bad.push('a new code after Lock Now did not unlock, or another sign-in used its rate up');
+    return bad;
+  },
+  'GL-DEVICE': async (db) => {
+    const bad = [], me = gmClaims(GM), alarms = () => one(db, `select count(*)::int from public.maintenance_alerts where source = 'gm' and ref like 'gm-device:%'`);
+    const lock = async () => (await q(db, 'select tools_on, factors from public.hr_gm_lock'))[0];
+    await open(db);
+    if (((await online(db, me)) || {}).ok !== true) return ['CONTROL: unlocked, the list was refused'];
+    /* the sign-in is what the auth server holds now */
+    for (const [who, sql] of [['a sign-in that has ended', 'delete from auth.sessions where id = $1'], ['a sign-in back at aal1', `update auth.sessions set aal = 'aal1' where id = $1`],
+      ['a sign-in with no authenticator', 'update auth.sessions set factor_id = null where id = $1'], ['a sign-in on an authenticator that is not on the list', 'update auth.sessions set factor_id = id where id = $1']]) {
+      await gmSignIn(db, GM); await db.query(sql, [GM_SESSION]); await noRates(db);
+      const r = await online(db, me), risky = await ban(db, me, key());
+      if (!r || r.error !== 'gm_locked' || !risky || risky.error !== 'gm_locked') bad.push(who + ' was answered ' + js(r).slice(0, 120) + ' and ' + js(risky));
+    }
+    await db.query('delete from public.hr_gm_unlocks');
+    const no = await rpc(db, 'hr_gm_unlock', me), no2 = await rpc(db, 'hr_gm_unlock', me);
+    if (!no || no.error !== 'gm_device' || !no2 || no2.error !== 'gm_device' || (await alarms()) !== 1) bad.push('a code of an authenticator that is not on the list was answered ' + js(no) + ', alarms ' + (await alarms()));
+    /* another account's sign-in under his token */
+    await gmSignIn(db, UIDS[1], OTHER);
+    const lent = await rpc(db, 'hr_gm_unlock', gmClaims(GM, { session: OTHER }));
+    if (!lent || lent.error !== 'gm_device') bad.push('another account\'s sign-in was answered ' + js(lent));
+    /* the list: taken once from the account, kept over a flip, taken again only when emptied */
+    const mfa = (id, status, uid = GM) => db.query(`insert into auth.mfa_factors (id, user_id, factor_type, status) values ($1, $2, 'totp', $3)`, [id, uid, status]);
+    await db.query(`update public.hr_gm_lock set tools_on = false`); await db.query(`update public.hr_gm_lock set factors = '{}'`);
+    await mfa(GM_FACTOR, 'verified'); await mfa(OTHER, 'unverified'); await mfa(UID, 'verified', UIDS[1]);
+    if (js(await lock()) !== js({ tools_on: false, factors: [] })) bad.push('off and emptied, the list reads ' + js(await lock()));
+    await db.query('update public.hr_gm_lock set tools_on = true');
+    if (js(await lock()) !== js({ tools_on: true, factors: [GM_FACTOR] })) bad.push('turned on, the list reads ' + js(await lock()));
+    await mfa(GM_SESSION, 'verified');
+    await rpc(db, 'hr_gm_shut_off', me); await db.query('update public.hr_gm_lock set tools_on = true');
+    if (js(await lock()) !== js({ tools_on: true, factors: [GM_FACTOR] })) bad.push('a flip changed the list: ' + js(await lock()));
+    await db.query(`update public.hr_gm_lock set factors = '{}'`);
+    if (((await lock()).factors || []).length !== 2) bad.push('emptied, the list reads ' + js(await lock()));
     return bad;
   },
   'GL-CODE': async (db) => {
@@ -169,7 +207,7 @@ const ARMS = {
     const c = await ban(db, gmClaims(GM), key());
     if (!c || c.ok !== true) bad.push('the next code was answered ' + js(c));
     const verbs = (await q(db, 'select verb from public.hr_gm_risky_verbs order by 1')).map((r) => r.verb);
-    for (const v of ['ban', 'event_make', 'event_move']) if (!verbs.includes(v)) bad.push(v + ' asks for no new code');
+    for (const v of ['ban', 'unban', 'rename', 'say', 'event_make', 'event_move']) if (!verbs.includes(v)) bad.push(v + ' asks for no new code');
     const end = (ends) => call(db, 'select public.hr_gm_event_end($1, $2::timestamptz, $3::uuid)', ['gm_0', ends, key()], { claims: second });
     const stop = await end(null), move = await end(new Date(Date.now() + 864e5).toISOString());
     if (!stop || stop.error !== 'no_event') bad.push('a stop was held for a code: ' + js(stop));
@@ -182,6 +220,8 @@ const ARMS = {
     const mute = await call(db, 'select public.hr_gm_mute($1::uuid, 5, $2, $3::uuid)', [UID, 'A probe reason', k], { claims: me });
     const crossed = await call(db, 'select public.hr_gm_unmute($1::uuid, $2, $3::uuid)', [UID, 'A probe reason', k], { claims: me });
     if (!mute || mute.ok !== true || !crossed || crossed.error !== 'bad_idem') bad.push('a mute\'s key sent to unmute was answered ' + js(crossed));
+    const again = await call(db, 'select public.hr_gm_mute($1::uuid, 5, $2, $3::uuid)', [UID, 'A probe reason', k], { claims: me }), other = await call(db, 'select public.hr_gm_mute($1::uuid, 5, $2, $3::uuid)', [UIDS[1], 'A probe reason', k], { claims: me });
+    if (js(again) !== js(mute) || !other || other.error !== 'bad_idem') bad.push('a mute\'s key sent again was answered ' + js(again) + ', for another player ' + js(other));
     if (!(await one(db, 'select count(*)::int from public.hr_chat_mutes'))) bad.push('the crossed key lifted the mute');
     for (let i = 0; i < 125; i++) await online(db, me);
     const last = await online(db, me), n = await one(db, `select count(*)::int from public.hr_gm_log where actor = $1 and verb = 'online'`, [GM]);
@@ -201,6 +241,10 @@ const ARMS = {
     if (await gone()) bad.push('a refused stop ended the hunt');
     const r = await stop(GM, GM_SESSION);
     if (r.status !== 200 || r.body.kind !== 'hunt' || !(await gone())) bad.push('the unlocked session\'s stop was answered ' + js(r));
+    await db.query('insert into public.hr_bans (user_id, banned_at) values ($1, now())', [GM]);
+    const out = await stop(GM, GM_SESSION);
+    if (out.body.error !== 'refused') bad.push('a banned Game Master\'s stop was answered ' + js(out));
+    await db.query('delete from public.hr_bans');
     /* a request can't lend itself the engine's word */
     await db.query(`select set_config('hr.gm_session', $1, true)`, [GM_SESSION]);
     const lent = await online(db, gmClaims(GM, { aal: 'aal1', session: OTHER }));
@@ -239,10 +283,15 @@ const ARMS = {
     await online(db, gmClaims(GM, { ago: 60 }));
     await ban(db, gmClaims(GM), key(), 'see https://example.com @everyone');
     await rpc(db, 'hr_gm_shut_off', gmClaims(GM));
-    const p = await posts(db);
+    const p = (await posts(db));
     if (p.length !== 3 || !/unlocked until <t:\d+:t>/.test(p[0]) || !/^Game Master: ban on /.test(p[1]) || !/shut off/.test(p[2])) bad.push('an unlock, a read, a ban and a shut off were told as ' + js(p));
     if (p.some((x) => /https?:|[0-9a-f]{8}-[0-9a-f]{4}|@(?!everyone)[a-z]+\./i.test(x))) bad.push('a line holds a link, an id or an address: ' + js(p));
     await db.query('update public.hr_gm_lock set tools_on = true');
+    if (!/Authenticators that open them: 1\./.test((await posts(db)).pop())) bad.push('the tools turned on were told as ' + js((await posts(db)).pop()));
+    await db.query('delete from gl_posts'); await open(db, { for: '5 minutes' });
+    await call(db, 'select public.hr_gm_mute($1::uuid, 5, $2, $3::uuid)', [UID, 'A probe reason', key()], { claims: gmClaims(GM) }); await call(db, 'select public.hr_gm_unmute($1::uuid, $2, $3::uuid)', [UID, 'A probe reason', key()], { claims: gmClaims(GM) });
+    const acts = await posts(db);
+    if (acts.length !== 2 || !/: mute on /.test(acts[0]) || !/: unmute on /.test(acts[1])) bad.push('a mute and an unmute were told as ' + js(acts));
     await db.query('delete from public.hr_gm_unlocks');
     const def = await one(db, `select pg_get_functiondef('hr_ops.gm_tell(text)'::regprocedure)`);
     if (!/hr_ops\.alert_send\(/.test(def)) bad.push('the line does not go through the relay\'s own sender, which can ping nobody');
@@ -269,30 +318,42 @@ const ARMS = {
 };
 
 const FN = { open: 'public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', close: 'public.hr_gm_close(uuid,text,uuid,integer,text,uuid,jsonb)', known: 'public.hr_gm_known(uuid,text,uuid,integer,text)', session: 'public.hr_gm_session(uuid)',
-  at: 'public.hr_gm_code_at(uuid)', fresh: 'public.hr_gm_code_fresh(uuid)', unlock: 'public.hr_gm_unlock()', off: 'public.hr_gm_shut_off()', flip: 'public.hr_gm_lock_flip()', online: 'public.hr_gm_online()', tell: 'hr_ops.gm_tell(text)' };
+  at: 'public.hr_gm_code_at(uuid)', fresh: 'public.hr_gm_code_fresh(uuid)', unlock: 'public.hr_gm_unlock()', relock: 'public.hr_gm_relock()', off: 'public.hr_gm_shut_off()', flip: 'public.hr_gm_lock_flip()', online: 'public.hr_gm_online()', tell: 'hr_ops.gm_tell(text)' };
 /* One edit of a live body each: the arm that must go red. */
 const MUTANTS = [
-  ['GL-DOOR', 'everyone is the Game Master', FN.known, 'where g.user_id = p_actor) then return null', 'where true) then return null'],
+  ['GL-DOOR', 'everyone is the Game Master', FN.known, 'where g.user_id = p_actor) then\n    return case', 'where true) then\n    return case'],
   ['GL-DOOR', 'one tool lost its door', FN.online, 'if v_no is not null then return v_no; end if;', ''],
   ['GL-COPY', 'a key answers whoever sends it', FN.known, "return jsonb_build_object('ok', false, 'error', 'refused');\nend", "return coalesce((select l.result from public.hr_gm_log l where l.result is not null limit 1), jsonb_build_object('ok', false, 'error', 'refused'));\nend"],
   ['GL-LOCKED', 'the lock is not read', FN.open, "then 'gm_locked' end;", 'then null end;'],
   ['GL-LOCKED', 'an unlock never runs out', FN.open, 'and u.until_at > clock_timestamp()', ''],
   ['GL-LOCKED', 'any session of the account will do', FN.open, 'and u.session_id = v_session', ''],
-  ['GL-LOCKED', 'a password is enough', FN.session, "or v->>'aal' is distinct from 'aal2'", ''],
+  ['GL-LOCKED', 'a password is enough', FN.session, "and v->>'aal' = 'aal2'", ''],
   ['GL-UNLOCK', 'an old code unlocks', FN.fresh, 'v_at < v_now - 120 or', ''],
   ['GL-UNLOCK', 'a code unlocks twice', FN.fresh, 'v_at / 30 <= v_spent / 30', 'false'],
   ['GL-UNLOCK', 'an hour open', FN.unlock, "interval '15 minutes'", "interval '60 minutes'"],
+  ['GL-UNLOCK', 'Lock Now for a password alone', FN.relock, "if public.hr_gm_session(v_uid) is null then return", 'if false then return'],
+  ['GL-UNLOCK', 'one rate for every sign-in', FN.unlock, "else 'gm:lock:in' end", "else 'gm:lock' end"],
+  ['GL-DEVICE', 'an ended sign-in counts', FN.session, 'return (select s.id from auth.sessions s join', 'return v_id; return (select s.id from auth.sessions s join'],
+  ['GL-DEVICE', 'any authenticator counts', FN.session, 'and s.factor_id = any (k.factors)', ''],
+  ['GL-DEVICE', 'a sign-in back at aal1 counts', FN.session, "and s.aal::text = 'aal2'", ''],
+  ['GL-DEVICE', 'any account\'s sign-in counts', FN.session, 'and s.user_id = p_actor', ''],
+  ['GL-DEVICE', 'a flip takes the authenticators again', FN.flip, "if new.tools_on and new.factors = '{}' then", 'if new.tools_on then'],
+  ['GL-DEVICE', 'an authenticator half set up is taken', FN.flip, "and f.status::text = 'verified'", ''],
+  ['GL-DEVICE', 'another account\'s authenticator is taken', FN.flip, 'join public.hr_gm_accounts g on g.user_id = f.user_id', ''],
   ['GL-CODE', 'a risky verb asks for nothing', FN.open, 'and public.hr_gm_code_fresh(p_actor) is null then', 'and false then'],
   ['GL-CODE', 'a code is never spent', FN.close, 'set spent_at = greatest(spent_at, coalesce(public.hr_gm_code_at(p_actor), 0))', 'set spent_at = spent_at'],
-  ['GL-CODE', 'a refused try costs the code', FN.close, "if p_answer->>'ok' = 'true' and exists", 'if exists'],
-  ['GL-LOG', 'a key answers any tool', FN.open, 'if v_found and v_verb is distinct from p_verb then', 'if false then'],
+  ['GL-CODE', 'a refused try costs the code', FN.close, "if p_answer->>'ok' = 'true' and v_risky then", 'if v_risky then'],
+  ['GL-LOG', 'a key answers any tool', FN.open, 'if v_found and v_other then', 'if false then'],
+  ['GL-LOG', 'a key answers for any player', FN.open, '(l.verb, coalesce(l.target_user, p_actor), l.target_slot) is distinct from (p_verb, coalesce(p_target, p_actor), p_slot)', 'l.verb is distinct from p_verb'],
+  ['GL-ENGINE', 'a banned Game Master stops a hunt', FN.known, 'when not public.hr_admitted(p_actor)', 'when false'],
   ['GL-LOG', 'a press past its rate is journalled', FN.close, "if p_answer->>'error' = 'rate_limited' then return p_answer; end if;", ''],
   ['GL-ENGINE', 'the engine needs no session', FN.open, 'when v_session is null or not exists', 'when v_session is not null and not exists'],
-  ['GL-ENGINE', 'a request borrows the engine\'s word', FN.session, 'if auth.uid() is null and v is null then return', "if nullif(current_setting('hr.gm_session', true), '') is not null then return"],
+  ['GL-ENGINE', 'a request borrows the engine\'s word', FN.session, 'if auth.uid() is null and v is null then v_id', "if nullif(current_setting('hr.gm_session', true), '') is not null then v_id"],
   ['GL-OFF', 'the switch is not read', FN.open, "then 'gm_off'", 'then null'],
   ['GL-OFF', 'shut off, sessions stay open', FN.flip, 'set until_at = least(until_at, clock_timestamp())', 'set until_at = until_at'],
   ['GL-OFF', 'a lost row opens the door', FN.open, 'where k.id), false) then', 'where k.id), true) then'],
   ['GL-TOLD', 'nobody hears of an unlock', FN.unlock, 'perform hr_ops.gm_tell(', 'perform length('],
+  ['GL-TOLD', 'nobody hears of a mute', FN.close, "or p_verb in ('mute', 'unmute', 'stop', 'event_end', 'notice_end', 'find_end')", ''],
   ['GL-TOLD', 'a dead channel stops the unlock', FN.tell, 'exception when others then return null;', ''],
 ];
 
@@ -304,6 +365,7 @@ async function runArms(db, M, only) {
       out[name] = await inTx(db, async () => {
         for (const u of [GM, ...UIDS.slice(0, 4)]) await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [u]);
         await db.query(`insert into public.hr_gm_accounts (user_id, note) values ($1, 'gm-lock guard') on conflict do nothing`, [GM]);
+        await gmSignIn(db, GM); await gmSignIn(db, GM, OTHER);
         return ARMS[name](db, M);
       });
     } catch (e) { out[name] = ['threw: ' + String(e && e.message).slice(0, 400)]; }

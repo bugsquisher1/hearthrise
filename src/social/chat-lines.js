@@ -142,7 +142,7 @@ export function bodyOf(text, links) {
 }
 
 /* the server's line of what a Game Master announced (2071-gm-notices.sql): it tells the page to read the notice itself (notice-watch.js) */
-const ANNOUNCED = /^(?:server (?:shutdown|online)|announcement: )/;
+const ANNOUNCED = /^(?:server shutdown(?:: | moved: | canceled$)|server online$|announcement: )/;
 /* a town notice that names a time (server-words.js TOWN_LINES): what it says changes as that time comes nearer */
 const TIMED = / UTC$/;
 /** A line's parts at `now`, the server's clock: a notice with a time still to come says how long is left, so it is read again at each draw. */

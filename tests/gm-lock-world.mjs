@@ -5,7 +5,8 @@
 //
 //   node tests/gm-lock-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness. A manual guard, as tests/gm-tools-world.mjs is.
 //
-//   LW-1  an account with no authenticator sees the set-up and no tool; a wrong code is said; its first code turns codes on and opens the tools
+//   LW-1  an account with no authenticator sees the set-up and no tool, the tools off as the file leaves them; a wrong code is said; its first code turns codes on;
+//         turned on in the dashboard, which takes that authenticator, a code opens them
 //   LW-2  Lock Now brings the code back and takes the pages away; a code used is refused in words; the next one opens them
 //   LW-3  a risky act asks for a new code over the page, and lands on it; put away, nothing happens
 //   LW-4  a second page of the same account, signed in with the password alone, is locked
@@ -55,9 +56,16 @@ async function main() {
     await page.fill(WIN + ' .gl-first .gl-first-code', world.codeOf(id) === '000000' ? '111111' : '000000');
     const wrong = await said(page, /Wrong code/);
     await page.fill(WIN + ' .gl-first .gl-first-code', world.codeOf(id));
+    const off = await seen(page, '.gl-off'), shutStill = !(await isOpen(page));
+    await shot(page, 'lock-tools-off');
+    /* the dashboard: a flip with nobody on the list takes the authenticator just set up */
+    await db.query('update public.hr_gm_lock set tools_on = true where id');
+    const listed = (await sql('select k.factors = array(select f.id from auth.mfa_factors f where f.user_id = $1) as same from public.hr_gm_lock k', [id])).same;
+    await page.click(WIN + ' .gl-off [data-hs-act="gl-read"]'); await seen(page, '.gl-code-page');
+    await page.fill(WIN + ' .gl-open-code', world.codeOf(id));
     const opened = await seen(page, '.gl-bar');
     await shot(page, 'lock-open');
-    step('LW-1 set up, a wrong code said, the first code opens the tools', first && none && qr && drawn && wrong && opened && await isOpen(page), { first, none, qr, drawn, wrong, opened, said: await page.textContent(WIN + ' .gl-said') });
+    step('LW-1 set up while the tools are off, a wrong code said, on in the dashboard, then a code opens them', first && none && qr && drawn && wrong && off && shutStill && listed && opened && await isOpen(page), { first, none, qr, drawn, wrong, off, shutStill, listed, opened, said: await page.textContent(WIN + ' .gl-said') });
 
     /* LW-2 */
     await page.click(act('gl-lock'));

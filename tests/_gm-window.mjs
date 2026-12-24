@@ -21,6 +21,8 @@ export async function gmMaster(world, account, name, o = {}) {
   await m.reload().catch(() => {});
   return Object.assign(m, { id });
 }
+/* The owner's dashboard: the tools on, with the authenticators set up by now. */
+export const toolsOn = (world) => world.db.query("update public.hr_gm_lock set tools_on = true, factors = '{}' where id");
 const spentBack = (world, m) => world.db.query('update public.hr_gm_unlocks set spent_at = 0 where user_id = $1', [m.id]);
 
 export async function openGm(world, m, tab, o) {
@@ -38,7 +40,11 @@ export async function throughLock(world, m) {
     await page.click(WIN + ' .gl-first [data-hs-act="gl-new"]');
     await page.waitForSelector(WIN + ' .gl-first .gl-qr', { state: 'visible' });
     await page.fill(WIN + ' .gl-first .gl-first-code', world.codeOf(m.id));
-  } else if (await page.$(WIN + ' .gl-code-page:visible')) { await spentBack(world, m); await page.fill(WIN + ' .gl-open-code', world.codeOf(m.id)); }
+    await page.waitForSelector([' .gl-off', ' .gl-code-page'].map((c) => WIN + c + ':visible').join(', '));
+    await toolsOn(world);
+    if (await page.$(WIN + ' .gl-off:visible')) { await page.click(WIN + ' .gl-off [data-hs-act="gl-read"]'); await page.waitForSelector(WIN + ' .gl-code-page', { state: 'visible' }); }
+  }
+  if (await page.$(WIN + ' .gl-code-page:visible')) { await spentBack(world, m); await page.fill(WIN + ' .gl-open-code', world.codeOf(m.id)); }
   await page.waitForSelector(WIN + ' .gl-bar', { state: 'visible' });
 }
 export async function newCode(world, m) {

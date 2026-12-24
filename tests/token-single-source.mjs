@@ -88,6 +88,7 @@ const COMPONENT_SCOPED = {
   '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   '--bt-small @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
   ...Object.fromEntries(['--art-z', '--m-ap', '--t-micro', '--t-small'].map((k) => [k + ' @ :root[data-ui="iron"] .bt-in > *', TOWER_SHAFT])),
+  '--gt-cols': 'the Game Master window\'s tables: the columns a table\'s head and rows share; local to .gi-table and .gr-table',
   '--z': 'the first screens (src/app/iron): how many CSS px one art px of the forged name takes, set by stage.js; local to .id-name',
   '--heat': 'the first screens: which of the forged name\'s three heats is up, set by the fire\'s own light; local to .id-name',
   '--lamp': 'the first screens: the little light beside the servers\' line and a hero\'s activity; local to .id-servers and .id-doing',

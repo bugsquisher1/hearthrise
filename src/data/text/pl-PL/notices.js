@@ -13,7 +13,7 @@ export const NOTICES = {
   returned: 'Przedmiot Zwrócony przez Mistrza Gry',
   return_undone: 'Zwrot Przedmiotu Anulowany',
   item: 'Przedmiot',
-  placed: 'Umieszczono W',
+  placed: 'Miejsce',
   storage: 'Magazyn',
   gold_taken: 'Odebrane Złoto',
   gold_back: 'Zwrócone Złoto',

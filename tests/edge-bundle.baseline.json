@@ -6,11 +6,23 @@
     "Written by the tool, never by hand. Two lanes that both moved a ceiling conflict here: take either side and run the tool again."
   ],
   "ceilings": {
+    "bug-digest": [
+      {
+        "bytes": 14291,
+        "on": "2026-12-24",
+        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181)"
+      }
+    ],
     "bug-report-bridge": [
       {
         "bytes": 19972,
         "on": "2026-11-18",
         "why": "first pin (lane/b-edge-trim, arch audit item 4): hr-accrue after the crew-settle cut and the engine-only map index, 3,142,985 -> 3,044,181 bytes; bug-report-bridge as it stands"
+      },
+      {
+        "bytes": 20595,
+        "on": "2026-12-24",
+        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181)"
       }
     ],
     "hr-accrue": [
@@ -1563,6 +1575,11 @@
         "bytes": 4243609,
         "on": "2026-12-24",
         "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
+      },
+      {
+        "bytes": 4244903,
+        "on": "2026-12-24",
+        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181)"
       }
     ]
   }

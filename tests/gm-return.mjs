@@ -19,6 +19,7 @@
 //   GR-LEDGER  every movement is a ledger row: its sums equal what Storage and the purse did
 //
 // Exit: 0 green · 1 red · 2 harness.
+// mutant-anchors: supabase/migrations/2073-gm-return.sql
 // ci-step: db-replay-11 | Return Item - Game Master only, from the player's own ledger row, once, its price taken back
 // ci-run: node tests/gm-return.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-return.mjs --mutate
@@ -26,6 +27,7 @@
 import { GM, P, Q, call, js, key, one, play, reach, strangers } from './_gm-arms.mjs';
 
 let A, B, PART, BASE, TRAIT;   // two plain items, a part, a piece's base, a Trait
+const SIGNATURE = 'probe_signature';
 const PIECE = '000000c9-0000-4000-8000-0000000fee01';
 const ret = (db, row, item, o = {}) => call(db, 'hr_gm_return', [['uuid', o.user || P], ['bigint', row], ['text', item], ['text', o.why === undefined ? 'sold by mistake' : o.why], ['boolean', o.check === true], ['uuid', o.idem === undefined ? key() : o.idem]], o);
 const undo = (db, id, o = {}) => call(db, 'hr_gm_return_undo', [['bigint', id], ['text', o.why === undefined ? 'wrong one' : o.why], ['uuid', o.idem || key()]], o);
@@ -120,6 +122,12 @@ const ARMS = {
     await put(db, PART, 9);
     const twice = await ret(db, await brokenPiece(db), BASE);
     if (twice.error !== 'already_returned') bad.push('a piece that stands was returned again: ' + js(twice));
+    // a Signature was counted as found the day it was: given back, it is not found again
+    const rares = async () => Number(await one(db, "select value from public.player_progress where user_id = $1 and slot = 0 and kind = 'stat' and key = 'life:rares' and period_key = ''", [P]) || 0);
+    await undo(db, s.id); await db.query('delete from public.player_progress where user_id = $1', [P]);
+    await db.query("insert into public.player_progress (user_id, slot, kind, key, period_key, value, state) values ($1, 0, 'stat', 'life:rares', '', 4, 'active')", [P]);
+    const sig = await ret(db, await row(db, { kind: 'shop', intent: 'piece_sell:' + PIECE, gold: 90, meta: { ...PMETA(), rarity: 'signature', traits: [], signature: SIGNATURE, unit_gold: 90 } }), BASE);
+    if (!sig.ok || await rares() !== 4) bad.push('a Signature given back was answered ' + js(sig) + ' and the finds read ' + await rares());
     return bad;
   },
   'GR-BROKEN': async (db) => {
@@ -177,6 +185,12 @@ const ARMS = {
     await db.query("update public.trait_pieces set stored = false, chest_id = null, worn_slot = 0, worn_equip_slot = 'weapon', worn_at = now() where id = $1", [PIECE]);
     if ((await undo(db, p.id)).error !== 'item_used') bad.push('a worn piece was taken back');
     await db.query('update public.trait_pieces set worn_slot = null, worn_equip_slot = null, worn_at = null, stored = true where id = $1', [PIECE]);
+    // one its owner has changed since stays its owner's
+    for (const [what, set, back] of [['raised', 'item_level = 21', 'item_level = 20'], ['rerolled', "traits = jsonb_set(traits, '{0,rank}', '2')", 'traits = $2::jsonb']]) {
+      await db.query('update public.trait_pieces set ' + set + ' where id = $1', [PIECE]);
+      if ((await undo(db, p.id)).error !== 'item_used') { bad.push('a piece ' + what + ' since was taken back'); return bad; }
+      await db.query('update public.trait_pieces set ' + back + ' where id = $1', back.includes('$2') ? [PIECE, js([{ id: TRAIT, rank: 1 }])] : [PIECE]);
+    }
     if (!(await undo(db, p.id)).ok || await stored(db, PART) !== 3 || await one(db, 'select count(*)::int from public.trait_pieces where id = $1', [PIECE]) !== 0) bad.push('an undone piece left ' + js(await all(db)));
     return bad;
   },
@@ -228,6 +242,9 @@ const MUTANTS = [
   ['GR-OWN', 'the same mailbox is anyone', 'public.hr_gm_own_account(uuid)', "'\\+[^@]*@', '@'", "'#', '#'"],
   ['GR-DAY', 'no bound a day', R, '>= c_day then', '>= 1000 then'],
   ['GR-UNDO', 'a worn piece is taken off a hero', U, 'and t.stored and t.worn_slot is null and t.escrow is null', ''],
+  ['GR-UNDO', 'a raised piece is taken back', U, "and t.item_level = (g.meta->>'il')::int", ''],
+  ['GR-UNDO', 'a rerolled piece is taken back', U, 'and t.traits = (select y.traits', 'and t.traits is distinct from (select null::jsonb'],
+  ['GR-PIECE', 'a Signature is found twice', R, "if x.rarity = 'signature' then", 'if false then'],
   ['GR-UNDO', 'an undo has no end', U, "elsif r.at < now() - interval '24 hours' then v_err := 'undo_late';", ''],
   ['GR-UNDO', 'an undo pays each time', U, 'if r.id is null or r.undone_at is not null then', 'if r.id is null then'],
   ['GR-UNDO', 'a row comes back without end', R, 'or r.times >= 2', ''],

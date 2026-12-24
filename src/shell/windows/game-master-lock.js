@@ -1,7 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/game-master-lock.js — THE GAME MASTER WINDOW'S LOCK (2070-gm-lock.sql, src/session/gm-lock.js), and its Access page.
 //
-// Before anything else the window asks the server whether this session is unlocked, and shows one thing: set up two-step codes (an account with none),
+// Before anything else the window asks the server whether this session is unlocked, and shows one thing: set up two-step codes (an account with none,
+// the tools on or off: they are turned on in the dashboard once an authenticator is there),
 // a code to type, the tools off, or the tools with the time left over them. It decides nothing: the server refuses every tool of a locked session, and
 // an answer that says so brings the code back here.
 //   patchLock(host, ctx, again)   draws the lock; answers the element the pages are built in, or null while locked
@@ -89,7 +90,7 @@ export function patchLock(host, ctx, again) {
   }
   if (st.on === null && !st.pending && !st.failed) { run(ctx, again, (s) => read(ctx, s)); return null; }
   const open = unlocked(ctx.account), none = !!st.devices && !st.devices.length;
-  const show = open ? '' : st.on === false ? 'off' : st.on === null || !st.devices ? 'wait' : none ? 'first' : 'code';
+  const show = open ? '' : st.on === false && !none ? 'off' : st.on === null || !st.devices ? 'wait' : none ? 'first' : 'code';
   attr($('.gl-door'), 'hidden', open ? '' : null);
   for (const [view, q] of [['code', '.gl-code-page'], ['first', '.gl-first'], ['off', '.gl-off'], ['wait', '.gl-wait']]) attr($(q), 'hidden', view === show ? null : '');
   text($('.gl-reading'), st.failed ? '' : t('gmtools.reading'));

@@ -34,7 +34,7 @@ begin
      or to_regclass('public.bug_reports') is null or to_regclass('public.trade_jobs') is null then
     raise exception '2072: the lock, the notices, the player reports, the bug reports or the trade jobs are missing'; end if;
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_gm_online()');
-  if v_md5 is null or v_md5 not in ('568fd8bb7b66d82fe1b69687de5c39b6', '5feaa021f7d7198475faa1583589b4b1') then
+  if v_md5 is null or v_md5 not in ('568fd8bb7b66d82fe1b69687de5c39b6', '02f7ca12f2046cbb9b062cc2df411418') then
     raise exception 'PIN: hr_gm_online is neither the body this file was written over nor its own (md5 %): another file moved it', v_md5; end if;
 end $pre$;
 
@@ -206,7 +206,8 @@ begin
     insert into public.hr_access_allowlist (user_id, note) values (c_gm, '2072 §4 probe'), (c_p, '2072 §4 probe') on conflict (user_id) do nothing;
     insert into public.hr_gm_accounts (user_id, note) values (c_gm, '2072 §4 probe') on conflict do nothing;
     insert into public.player_state (user_id, slot) values (c_p, 0);
-    update public.hr_gm_lock set tools_on = true where id;
+    insert into auth.sessions (id, user_id, aal, factor_id) values (c_s, c_gm, 'aal2', c_s);
+    update public.hr_gm_lock set tools_on = true, factors = array[c_s] where id;
     perform set_config('request.path', '/rpc/hr_gm_record', true);
     -- (b)
     perform set_config('request.jwt.claim.sub', c_p::text, true), set_config('request.jwt.claims', json_build_object('sub', c_p, 'role', 'authenticated')::text, true);

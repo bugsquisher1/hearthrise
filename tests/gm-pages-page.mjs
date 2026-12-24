@@ -19,7 +19,7 @@
 // ci-run: node tests/gm-pages-page.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-pages-page.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
-// mutant-anchors: src/session/gm-intents.js src/shell/windows/game-master-parts.js src/shell/windows/game-master-players.js src/shell/windows/game-master-items.js src/shell/windows/game-master-record.js src/shell/windows/game-master-switches.js src/session/notice-sections.js
+// mutant-anchors: src/session/gm-intents.js src/shell/windows/game-master.js src/shell/windows/game-master-parts.js src/shell/windows/game-master-players.js src/shell/windows/game-master-items.js src/shell/windows/game-master-record.js src/shell/windows/game-master-switches.js src/session/notice-sections.js
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -32,6 +32,7 @@ const W = 'src/shell/windows/', ASKS = 'src/session/gm-intents.js';
 const [PLAYERS, ITEMS, RECORD, SWITCHES, FIND, REPORTS, PARTS] = ['players', 'items', 'record', 'switches', 'find', 'reports', 'parts'].map((n) => W + 'game-master-' + n + '.js');
 const WHO = '000000c9-0000-4000-8000-0000000e2071', NOW = Date.UTC(2027, 2, 3, 12), iso = (ms) => new Date(ms).toISOString();
 const MUTANTS = [
+  ['GP-1', 'the window can be recorded', W + 'game-master.js', 'gm ph-no-capture', 'gm'],
   ['GP-2', 'the look at a return moves it', ASKS, 'returnArgs(target, row, item, null, true)', 'returnArgs(target, row, item, null, false)'],
   ['GP-2', 'a switch forgets its key', ASKS, 'p_on: on, p_reason: reason, p_idem: key()', 'p_on: on, p_reason: reason'],
   ['GP-3', 'a refusal has no words', PARTS, "undo_late: 'gmtools.it_undo_late', ", ''],
@@ -52,6 +53,7 @@ async function rules(base) {
   await rule('GP-1', () => {
     const CODE = /game-master-(players|items|record|switches|find|reports|parts)|text\/gmtools|late\/gmtools/;
     for (const f of ['src/app/game-modules.js', 'src/data/text/text-table.js', 'src/app/word-tables.js', W + 'game-master.js']) if (CODE.test(read(f))) return f + ' names one';
+    if (!/class="gm ph-no-capture"/.test(read(W + 'game-master.js'))) return 'the window is not kept out of recordings (.ph-no-capture)';
     return !CODE.test(readFileSync(join(ROOT, 'play.html'), 'utf8')) || 'play.html preloads one';
   });
   await rule('GP-2', async () => {

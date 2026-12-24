@@ -90,7 +90,7 @@
 .gt-row { min-height: 40px; border: 0; border-bottom: 1px solid var(--steel-sep); background: none; color: var(--ink-2); font-family: var(--f-ui); font-size: var(--t-small); text-align: left; overflow-wrap: anywhere; }
 .gt-row > :nth-child(2) { color: var(--ink); }
 button.gt-row:not(:disabled) { cursor: pointer; }
-button.gt-row:not(:disabled):is(:hover, :focus-visible), .gt-row[aria-pressed="true"] { background: var(--bg-2); outline: none; }
+.gt-row[data-hs-act]:not(:disabled):is(:hover, :focus-visible), .gt-row[aria-pressed="true"] { background: var(--bg-2); outline: none; }
 .gt-row[aria-pressed="true"] { box-shadow: inset 2px 0 0 var(--gold); }
 .gi-table { --gt-cols: 9em 8em minmax(0, 1fr) 7em 9em; }
 .gi-table :is(.gt-head, .gt-row) > :last-child { text-align: right; }

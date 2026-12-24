@@ -12,6 +12,7 @@
 //   GS-DAY    the forty-first change of a day turns nothing on, and an off still goes through
 //
 // Exit: 0 green · 1 red · 2 harness.
+// mutant-anchors: supabase/migrations/2074-gm-switches.sql
 // ci-step: db-replay-11 | Switches - Game Master only, off at once, on with a new code, never a flag of money
 // ci-run: node tests/gm-switches.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-switches.mjs --mutate

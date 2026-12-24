@@ -13,6 +13,7 @@
 //   GF-INSPECT Inspect answers what it answered before, with or without a round, and a fault in the round never fails it
 //
 // Exit: 0 green · 1 red · 2 harness.
+// mutant-anchors: supabase/migrations/2075-gm-find.sql
 // ci-step: db-replay-11 | Find the Game Master - Game Master only, three finders, a title and no value
 // ci-run: node tests/gm-find.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-find.mjs --mutate
@@ -82,7 +83,11 @@ const ARMS = {
     await db.exec('alter table auth.users add column if not exists email text');
     await db.query("update auth.users set email = 'one+gm1@example.test' where id = $1", [GM]); await db.query("update auth.users set email = 'one@example.test' where id = $1", [S]);
     await none("the Game Master's other account", await look(db, S)); await db.query("update auth.users set email = 'two@example.test' where id = $1", [S]);
-    const f = [await look(db, P), await look(db, P), await look(db, Q), await look(db, R)].map((r) => r.found);
+    const mail = (u, m) => db.query('update auth.users set email = $2 where id = $1', [u, m]);
+    await mail(P, 'three@example.test'); await mail(R, 'four@example.test');
+    const f = [await look(db, P), await look(db, P), await look(db, Q)].map((r) => r.found);
+    await mail(R, 'Three+more@example.test'); await none("a finder's other account", await look(db, R)); await mail(R, 'four@example.test');
+    f.push((await look(db, R)).found);
     if (js(f) !== '[1,1,2,3]') bad.push('the finds read ' + js(f));
     await none('a fourth', await look(db, S));
     const st = await state(db), r = st.rounds && st.rounds[0];
@@ -128,6 +133,7 @@ const MUTANTS = [
   ['GF-FOUND', 'a typed name counts', 'public.hr_inspect(text,integer)', 'if v_by_id then v_found', 'if true then v_found'],
   ['GF-FOUND', 'a player on a hunt counts', N, 'and public.hr_gm_find_away(p_viewer, c.slot) is null', ''],
   ['GF-FOUND', "the Game Master's other account counts", N, 'or public.hr_gm_own_account(p_viewer)', ''],
+  ['GF-FOUND', 'one mailbox takes two places', N, 'where w.find_id = v_id and lower(', 'where false and lower('],
   ['GF-FOUND', 'a round that ran out counts', N, 'and f.ends_at > clock_timestamp()', ''],
   ['GF-FOUND', 'the third does not end it', N, 'if v_place = 3 then', 'if false then'],
   ['GF-PRIZE', 'the title goes to the first hero', N, "values (p_viewer, v_slot, 'keen_eyed', 0)", "values (p_viewer, 0, 'keen_eyed', 0)"],

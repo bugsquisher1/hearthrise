@@ -19,6 +19,8 @@
 //               are read for ten minutes; a notice comes down at its end
 //   GN-LINES    System says it when sent, once at each of 60, 30, 15, 5 and 1 minutes, when moved, canceled and over; never one a moved time overtook
 //   GN-POSTS    a move and an end post anew and delete the post before; a failed one is tried again five times, never past a 404, and then told
+//   GN-SIGNIN   a new sign-in of the Game Master's account is told once, at the minute after it, with no id or address in the line; a player's is not, nor an old one;
+//               where the auth server can't be read the minute's work goes on
 //   GN-LOG      each change is in the Game Master's log; the thirty-first of a day is refused, an end never is
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -239,6 +241,22 @@ const ARMS = {
     if ((await sent(db, 'POST')).length !== 9) bad.push('a 404 was tried again');
     return bad;
   },
+  'GN-SIGNIN': async (db) => {
+    const bad = [], told = async () => (await db.query("select severity, message from public.maintenance_alerts where source = 'gm' and ref like 'gm-signin:%'")).rows;
+    await db.query("delete from public.maintenance_alerts where source = 'gm'"); await db.query('delete from auth.sessions');
+    const enter = (u, ago) => db.query("insert into auth.sessions (id, user_id, aal, created_at) values (gen_random_uuid(), $1, 'aal1', now() - $2::interval)", [u, ago]);
+    await enter(P, '20 seconds'); await enter(GM, '2 hours'); await tick(db, Date.now());
+    if ((await told()).length) bad.push('a player or an old sign-in was told: ' + js(await told()));
+    await enter(GM, '20 seconds'); await tick(db, Date.now()); await tick(db, Date.now() + 60000);
+    const t = await told();
+    if (t.length !== 1 || t[0].severity !== 'critical' || !/^A new sign-in on a Game Master account\./.test(t[0].message) || /[0-9a-f]{8}-|@/.test(t[0].message)) bad.push('a new sign-in was told as ' + js(t));
+    const s = await send(db, { kind: 'shutdown', at: Date.now() + 50 * MIN, min: 20 });
+    await db.query('alter table auth.sessions rename column created_at to made_at');
+    const before = (await lines(db)).length; await db.query('update public.hr_gm_notices set told = 0'); await db.query('savepoint unread');
+    try { await tick(db, Date.now() + MIN); } catch (e) { await db.query('rollback to savepoint unread'); return bad.concat('with the auth server unread the minute threw ' + e.message); }
+    if (!s.ok || (await lines(db)).length !== before + 1) bad.push('with the auth server unread the minute said ' + js(await lines(db)));
+    return bad;
+  },
   'GN-LOG': async (db) => {
     const bad = [], note = { kind: 'notice', words: { en: 'A word to all.' }, min: 60 };
     let last = null, id = null;
@@ -258,13 +276,15 @@ const S = 'public.hr_gm_notice_send(text,jsonb,timestamptz,integer,boolean,text,
 const MUTANTS = [
   ['GN-DOOR', 'anyone sends', S, OPEN, ''], ['GN-DOOR', 'anyone moves', MV, OPEN, ''], ['GN-DOOR', 'anyone ends', E, OPEN, ''], ['GN-DOOR', 'anyone reads the list', 'public.hr_gm_notice_list()', OPEN, ''],
   ['GN-CODE', 'a send is not risky', 'public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'r.verb = p_verb', "r.verb = p_verb and r.verb not like 'notice%'"],
-  ['GN-RULES', 'two shutdowns', S, "when p_kind = 'shutdown' and exists", "when false and exists"], ['GN-RULES', 'a check writes', S, 'if p_check then', 'if false then'], ['GN-RULES', 'one key ends two', E, "if v_no->>'ok' = 'true' and", 'if false and'],
+  ['GN-RULES', 'two shutdowns', S, "when p_kind = 'shutdown' and exists", "when false and exists"], ['GN-RULES', 'a check writes', S, 'if v_check then', 'if false then'], ['GN-RULES', 'one key ends two', E, "if v_no->>'ok' = 'true' and", 'if false and'],
   ['GN-PING', 'an @ is let through', S, "v_text ~ '[@<>]'", 'false'], ['GN-PING', 'a link is let through', S, "v_text ~* '(https?:|www\\.|discord\\.gg)'", 'false'],
   ['GN-PING', 'the post may ping', 'hr_ops.alert_send(text,text)', "'[]'::jsonb", '\'["everyone"]\'::jsonb'],
   ['GN-SECRET', 'any address is used', 'hr_ops.notice_url()', "where u ~ '^https://(discord|discordapp)\\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$'", ''],
   ['GN-PLAYERS', 'Discord\'s own is in the game', V, 'x.in_game and', ''], ['GN-PLAYERS', 'a notice never comes down', V, "when x.state = 'on' and x.kind = 'notice' then x.starts_at + make_interval(mins => x.minutes) > now()", "when x.state = 'on' and x.kind = 'notice' then true"],
   ['GN-LINES', 'a reminder every minute', T, 'r.told > 0 and r.told <= v_mark', 'false'], ['GN-LINES', 'one sent late is said twice', S, "then public.hr_gm_notice_mark(v_at - v_now) else 0 end", 'then 0 else 0 end'],
   ['GN-POSTS', 'the old post stays', R, "o.state = 'up' and o.message_id is not null", 'false'], ['GN-POSTS', 'tried for ever', R, 'p.attempts >= c_attempts', 'false'], ['GN-POSTS', 'a 404 is tried again', R, 'v_status in (401, 403, 404)', 'false'],
+  ['GN-SIGNIN', 'nobody hears of a sign-in', T, 'perform public.hr_gm_signins_tell(p_at);', ''], ['GN-SIGNIN', "a player's sign-in is told", 'public.hr_gm_signins_tell(timestamptz)', 'on g.user_id = s.user_id', 'on true'],
+  ['GN-SIGNIN', 'an unread auth server stops the minute', 'public.hr_gm_signins_tell(timestamptz)', 'exception when others then return 0;', ''],
   ['GN-LOG', 'no bound on a day', 'public.hr_gm_notice_day_full(uuid)', '< c_day then return false', '< 1000000 then return false'],
 ];
 

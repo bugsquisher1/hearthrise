@@ -15,7 +15,7 @@ import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { ITEMS } from '../../data/items.js';
 import { gmItems, gmReturn, gmReturnCheck, gmReturnUndo } from '../../session/gm-intents.js';
-import { itemIconHtml, itemName } from '../widgets/bits.js';
+import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
 import { traitWords } from '../piece-words.js';
 import { gem } from './character/iron-parts.js';
 import { asker, gmRefusal, pageState } from './game-master-parts.js';
@@ -31,7 +31,7 @@ export const linesOf = (list) => (list || []).flatMap((r) => (r.lines || []).fil
 /* the server lets one be given back again after an undo, once */
 const returned = (l) => !!l.returned && !l.returned.undone;
 export const returnable = (l) => (l.how === 'sold' || l.how === 'broken') && !returned(l);
-const partsWords = (parts) => Object.entries(parts || {}).map(([id, n]) => whole(Number(n)) + ' ' + itemName(id)).join(', ');
+const partsWords = (parts) => Object.entries(parts || {}).map(([id, n]) => whole(Number(n)) + ' ' + itemNameFor(id, Number(n))).join(', ');
 /** What came of it: gold in, gold out, parts, or what became of a return. Pure. */
 export function resultOf(l) {
   if (returned(l)) return t('gmtools.it_r_returned');

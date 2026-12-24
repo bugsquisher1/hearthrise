@@ -396,18 +396,21 @@ function createAuthShim({ db, issuer, ttlS = 3600 }) {
   const byEmail = new Map(), refresh = new Map();
   let nextIp = 10;
   /* TWO-STEP CODES as GoTrue keeps them: an authenticator is the account's, a checked code is the session's (aal2, and its own `amr` line with the
-     second it was checked), and both outlive a refresh. The game master's window needs them (2070-gm-lock.sql). */
+     second it was checked), and both outlive a refresh. The game master's window needs them (2070-gm-lock.sql), and its lock reads the auth server's own
+     two tables: every answer here leaves them as GoTrue would. */
   const factorJson = (f) => ({ id: f.id, friendly_name: f.name, factor_type: 'totp', status: f.status, created_at: f.at, updated_at: f.at });
   const userJson = (u) => ({ id: u.id, factors: (u.factors || []).map(factorJson), aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
     created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.meta || {}, identities: [{ id: u.id, provider: 'email' }] });
   /* `signedIn`: when the password was typed. The token carries it as the real one does (amr), and a refresh keeps it: deleting an account
      needs a fresh sign-in (1322-account-privacy.sql) */
-  async function session(u, signedIn = Math.floor(Date.now() / 1000), sid = randomUUID(), code = 0) {
+  async function session(u, signedIn = Math.floor(Date.now() / 1000), sid = randomUUID(), code = 0, factor = null) {
     const now = Math.floor(Date.now() / 1000), exp = now + ttlS;
     const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: sid,
       aal: code ? 'aal2' : 'aal1', amr: [...(code ? [{ method: 'totp', timestamp: code }] : []), { method: 'password', timestamp: signedIn }] });
     const rt = randomUUID();
     refresh.set(rt, { u, signedIn, sid, code });
+    await db.query(`insert into auth.sessions (id, user_id, aal, factor_id) values ($1, $2, $3, $4)
+      on conflict (id) do update set aal = excluded.aal, factor_id = coalesce(excluded.factor_id, auth.sessions.factor_id), updated_at = now()`, [sid, u.id, code ? 'aal2' : 'aal1', factor]);
     return { access_token: access, token_type: 'bearer', expires_in: ttlS, expires_at: exp, refresh_token: rt, user: userJson(u) };
   }
   const refuse = (status, code, msg) => ({ status, body: { code: status, error_code: code, msg } });
@@ -452,17 +455,22 @@ function createAuthShim({ db, issuer, ttlS = 3600 }) {
         if (list.some((x) => x.name === body.friendly_name)) return refuse(422, 'mfa_factor_name_conflict', 'A factor with that name exists');
         const made = { id: randomUUID(), name: body.friendly_name, status: 'unverified', at: new Date().toISOString(), key: randomBytes(20) };
         list.push(made);
+        await db.query(`insert into auth.mfa_factors (id, user_id, friendly_name) values ($1, $2, $3)`, [made.id, u.id, made.name]);
         return { status: 200, body: { ...factorJson(made), type: 'totp', totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><path fill="#000" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 9h3v3H9z"/></svg>', secret: made.key.toString('hex'), uri: 'otpauth://totp/local' } } };
       }
       if (!f) return refuse(404, 'mfa_factor_not_found', 'Factor not found');
-      if (method === 'DELETE') { if (f.status === 'verified' && !sure) return refuse(403, 'insufficient_aal', 'AAL2 required to unenroll verified factor'); u.factors = list.filter((x) => x !== f); return { status: 200, body: { id } }; }
+      if (method === 'DELETE') { if (f.status === 'verified' && !sure) return refuse(403, 'insufficient_aal', 'AAL2 required to unenroll verified factor'); u.factors = list.filter((x) => x !== f);
+        await db.query('delete from auth.mfa_factors where id = $1', [id]); await db.query(`update auth.sessions set aal = 'aal1', factor_id = null where factor_id = $1`, [id]); return { status: 200, body: { id } }; }
       if (what === 'challenge') return { status: 200, body: { id: randomUUID(), type: 'totp', expires_at: Math.floor(Date.now() / 1000) + 300 } };
       if (what !== 'verify') return refuse(404, 'not_found', 'not in the local auth shim');
       const now = Math.floor(Date.now() / 1000), step = Math.floor(now / 30);
       if (![step - 1, step, step + 1].some((n) => totp(f.key, n) === String(body.code))) return refuse(422, 'mfa_verification_failed', 'Invalid TOTP code entered');
       f.status = 'verified';
-      return { status: 200, body: await session(u, now, claims.session_id, now) };
+      await db.query(`update auth.mfa_factors set status = 'verified', updated_at = now() where id = $1`, [f.id]);
+      return { status: 200, body: await session(u, now, claims.session_id, now, f.id) };
     },
+    /** Signed out: this sign-in, or every one of the account's. */
+    signOut: (claims, scope) => db.query('delete from auth.sessions where user_id = $1 and ($2 or id = $3)', [claims.sub, scope !== 'local', claims.session_id]),
     userJson,
   };
 }
@@ -731,7 +739,11 @@ export async function openWorld(o = {}) {
     const body = raw && raw.length ? JSON.parse(raw) : {};
     if (p === 'signup') { const r = await auth.shim.signUp(body); return send(res, r.status, r.body); }
     if (p === 'token') { const r = await auth.shim.token(url.searchParams.get('grant_type'), body); return send(res, r.status, r.body); }
-    if (p === 'logout') return send(res, 204, null);
+    if (p === 'logout') {
+      const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+      if (await verifyJwtFn(token).catch(() => null)) await auth.shim.signOut(JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')), url.searchParams.get('scope'));
+      return send(res, 204, null);
+    }
     if (p === 'recover' || p === 'resend') return send(res, 200, {});
     if (p === 'factors' || p.startsWith('factors/')) {
       const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''), sub = await verifyJwtFn(token).catch(() => null), u = sub && auth.shim.userOfToken(sub);

@@ -106,13 +106,13 @@ async function main() {
     await shot(gm.page, 'gm-confirm-stop');
     await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
     /* the answer, whatever it is: a refusal is this rule's red, not a wait that runs out */
-    const said = await saidIs(gm.page, /stopped/).then(() => 'stopped', () => gm.page.$eval(WIN + ' .gm-said', (e) => e.textContent));
+    const said = await saidIs(gm.page, /job was ended/).then(() => 'stopped', () => gm.page.$eval(WIN + ' .gm-said', (e) => e.textContent));
     const bagAfter = (await sql(`select (select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0) + (select coalesce(sum(qty), 0) from public.account_bank where user_id = $1) as q`, [pId])).q;
     const open = (await sql(`select count(*)::int n from public.trade_jobs where user_id = $1 and settled_at is null`, [pId])).n;
     const playerIdle = await p.page.waitForFunction((w) => document.querySelector(w) && !document.querySelector(w + ' .hw-jobs-now.is-on'), JOBS, { timeout: 30000 }).then(() => true, () => false);
     const logged = await sql(`select count(*)::int n from public.hr_gm_log where actor = $1 and verb = 'stop' and target_user = $2 and reason = 'a QA check is blocked' and outcome = 'ok'`, [gmId, pId]);
-    step('GW-3 Send Home names the hero before it runs; the job stops, what it earned is the player\'s, the player\'s page agrees, the log has it',
-      asks === 'Send Home' && /Marlow/.test(named) && said === 'stopped' && open === 0 && Number(bagAfter) > Number(bagBefore) && playerIdle && logged.n === 1, JSON.stringify({ asks, named, said, open, bagBefore, bagAfter, playerIdle, logged }));
+    step('GW-3 Send to Town names the hero before it runs; the job stops, what it earned is the player\'s, the player\'s page agrees, the log has it',
+      asks === 'Send to Town' && /Marlow/.test(named) && said === 'stopped' && open === 0 && Number(bagAfter) > Number(bagBefore) && playerIdle && logged.n === 1, JSON.stringify({ asks, named, said, open, bagBefore, bagAfter, playerIdle, logged }));
 
     /* a job the stop left running keeps the player out of a hunt: the player ends it, so the rules below still read */
     if (!playerIdle) {
@@ -159,6 +159,7 @@ async function main() {
     await tab('announce');
     await gm.page.fill(WIN + ' .gn-line', 'The world restarts in ten minutes.');
     await gm.page.click(WIN + ' [data-hs-act="gn-say"]');
+    await newCode(world, { page: gm.page, id: gmId });
     await gm.page.waitForFunction((w) => /Sent to chat/.test(document.querySelector(w).textContent), WIN, { timeout: 30000 });
     await tab('players');
     await p.page.click('[data-hs-win="chat"] [data-tab="system"]').catch(() => {});
@@ -231,6 +232,7 @@ async function main() {
     await gm.page.fill(WIN + ' .gm-why', 'appeal heard');
     await gm.page.waitForFunction((w) => !document.querySelector(w + ' [data-hs-act="gm-unban"]').disabled, WIN);
     await gm.page.click(WIN + ' [data-hs-act="gm-unban"]');
+    await newCode(world, { page: gm.page, id: gmId });
     await saidIs(gm.page, /can play again/);
     await p.page.reload({ waitUntil: 'load' });
     const again = await p.page.waitForSelector('.char-row, .hs-launchers', { timeout: 30000 }).then(() => true, () => false);

@@ -266,6 +266,7 @@ export const REFUSAL_WORDS = {
   'Game Master tools are locked': 'Ferramentas do Mestre do Jogo bloqueadas',
   'Game Master tools are off': 'Ferramentas do Mestre do Jogo desativadas',
   'Needs a new two-step code': 'Precisa de um novo código de duas etapas',
+  'This authenticator is not approved in the Supabase dashboard': 'Este autenticador não foi aprovado no painel do Supabase',
   'Muted by the Game Master': 'Silenciado pelo Mestre do Jogo',
   'Write a reason first': 'Escreva um motivo primeiro',
   'Nothing to stop': 'Nada para parar',

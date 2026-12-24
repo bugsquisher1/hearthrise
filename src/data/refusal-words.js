@@ -544,6 +544,7 @@ export const REFUSAL_WORDS = Object.freeze({
   gm_locked: 'Game Master tools are locked',
   gm_off: 'Game Master tools are off',
   gm_code: 'Needs a new two-step code',
+  gm_device: 'This authenticator is not approved in the Supabase dashboard',
   muted: 'Muted by the Game Master',
   needs_reason: 'Write a reason first',
   nothing_to_stop: 'Nothing to stop',

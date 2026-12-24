@@ -3,7 +3,7 @@
 //
 // Who is playing, account by account; the map with how many are on each ground; the picked account, and what can be done to it. Item History takes the
 // page's place while it is open (game-master-items.js).
-// Every number and name is the server's answer, never an email or an address. A press is one ask. Send Home, a mute, a ban and a rename ask once more,
+// Every number and name is the server's answer, never an email or an address. A press is one ask. Send to Town, a mute, a ban and a rename ask once more,
 // naming the hero. What the walled Game Master account may be given stands on that account's own page alone.
 //   accountsOf(heroes, now)   the list's rows, an account each, in their groups. Pure
 // ════════════════════════════════════════════════════════════════════════

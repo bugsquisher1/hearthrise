@@ -109,6 +109,11 @@ async function run() {
   catch (e) { problems.push(`a correctly signed token was REJECTED: ${e?.message || e}`); }
   ok(got === SUB, `the verified subject was ${got}, expected ${SUB}`);
 
+  // The session handed to the Game Master's lock is the verified token's, at aal2 only.
+  const sid = '000000c9-0000-4000-8000-00000000207a', lent = async (over) => { const seen = {}; await verifyJwt(await sign(kp.privateKey, H, claims(over)), { ...base, seen }); return seen.session; };
+  ok((await lent({ session_id: sid, aal: 'aal2' })) === sid, 'a sign-in at aal2 hands over no session');
+  for (const over of [{ session_id: sid, aal: 'aal1' }, { session_id: sid }, { session_id: 'x', aal: 'aal2' }]) ok((await lent(over)) === null, 'a session was handed over for ' + JSON.stringify(over));
+
   // …and the JWKS is fetched once, then cached: a per-request fetch against the
   // project's auth server is a self-inflicted rate limit.
   fetchImpl.state.calls = 0;

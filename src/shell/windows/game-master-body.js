@@ -22,7 +22,7 @@ import { PLAYERS } from './game-master-players.js';
 import { RECORD } from './game-master-record.js';
 import { REPORTS } from './game-master-reports.js';
 import { SWITCHES } from './game-master-switches.js';
-import { actLock, patchLock, unlocked } from './game-master-lock.js';
+import { actLock, patchLock, quiet, unlocked } from './game-master-lock.js';
 
 const PAGES = Object.freeze([
   PLAYERS,
@@ -55,7 +55,7 @@ export function patchBody(el, ctx) {
 export function actBody(ctx, el, action, ev, btn) {
   if (action.startsWith('gl-')) return actLock(ctx, el.querySelector('[data-gm-root]'), action, ev, btn, () => { if (el.isConnected) patchBody(el, ctx); });
   if (!unlocked(ctx.account)) return false;
-  const go = (id) => { const p = PAGES.find((x) => x.id === id); if (p) { OPEN.set(ctx.account, id); if (p.opened) p.opened(ctx); patchBody(el, ctx); } return el.querySelector('.gm-' + id); };
+  const go = (id) => { const p = PAGES.find((x) => x.id === id); if (p) { OPEN.set(ctx.account, id); quiet(ctx.account); if (p.opened) p.opened(ctx); patchBody(el, ctx); } return el.querySelector('.gm-' + id); };
   if (action === 'tab') { if (ev.type === 'click') go(btn.getAttribute('data-tab')); return false; }
   const page = PAGES.find((p) => p.acts.some((a) => action.startsWith(a)));
   return page ? page.act(ctx, el.querySelector('.gm-' + page.id), action, ev, btn, go) : false;

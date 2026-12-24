@@ -146,6 +146,8 @@ function patchAccess(root, ctx) {
 /** The authenticators and Shut Off All Tools: drawn inside the Record page (game-master-record.js). */
 export const ACCESS = Object.freeze({ patch: patchAccess });
 
+/** Another page is opened: what the last one was told goes. */
+export const quiet = (account) => { stateOf(account).said = ''; };
 const said = (st, r, ctx, done) => { st.said = r.ok ? done : lockRefusal(r, ctx.character); return r.ok; };
 const nameFor = (st) => { const taken = new Set((st.devices || []).map((d) => d.name)); let n = 1; while (taken.has(t('gmtools.device', { n }))) n++; return t('gmtools.device', { n }); };
 

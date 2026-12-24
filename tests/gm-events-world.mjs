@@ -30,7 +30,7 @@ async function openEvents(world, page, id, o) {
   for (let i = 0; i < 30 && !(await menuLines(page, groupOf('game-master'), o).catch(() => [])).includes('game-master'); i++) await page.waitForTimeout(700);
   await pressBar(page, 'game-master', o);
   await throughLock(world, { page, id });
-  await page.click(WIN + ' [data-hs-act="gm-tab"][data-tab="events"]');
+  await page.click(WIN + ' [data-hs-act="tab"][data-tab="events"]');
   await page.waitForSelector(WIN + ' .ge-form');
 }
 

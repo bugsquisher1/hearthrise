@@ -12,6 +12,8 @@
 //   GO-TODAY   today's use of each power counts what went through since 00:00 UTC, and nothing else; the bound shown is the bound the power's own body keeps
 //   GO-WHO     an account answers its heroes, what each is doing and at which Depth, gold, open bug reports and reports against it; the list of who plays says
 //              the same of each, and how many joined today
+//   GO-STOP    a hero on a Work job (trade_jobs, active_kind idle: 2076-gm-stop-job.sql) is looked up at its job, and Send Home ends that job through the
+//              shipped engine as the player's own stop does: paid, the rest handed back, once; a player's forged stop leaves it running
 //   GO-SECRET  ★ no email, address, network hash, message, press key or session id is in any answer
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -20,11 +22,19 @@
 // ci-run: node tools/mutant-gate.mjs node tests/gm-record.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
 import { GM, P, Q, call, js, key, one, play, reach, strangers } from './_gm-arms.mjs';
+import { gmPass } from './_gm-lock.mjs';
+import { runGmStop } from '../supabase/functions/hr-accrue/gm-stop.js';
 
 const record = (db, before, all, o = {}) => call(db, 'hr_gm_record', [['bigint', before || null], ['boolean', all === true]], o);
 const account = (db, user, o = {}) => call(db, 'hr_gm_account', [['uuid', user]], o);
 const online = (db, o = {}) => call(db, 'hr_gm_online', [], o);
 const mute = (db, user, o = {}) => call(db, 'hr_gm_mute', [['uuid', user], ['int', 15], ['text', 'spam in chat'], ['uuid', o.idem || key()]], o);
+/* the engine's verb, its statements run as its own role */
+async function stop(db, gm, target, reason) {
+  const session = gm === GM ? (await gmPass(db, GM)).session_id : key();
+  const exec = async (text, params) => { await db.query('set local role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.query('reset role'); } };
+  return runGmStop({ exec, gm, session, stop: { target, slot: 0, reason }, intentId: key() });
+}
 const INST = '000000c9-0000-4000-8000-0000000fee02';
 
 async function setup(db) {
@@ -86,6 +96,24 @@ const ARMS = {
     if (none.error !== 'no_player') bad.push('an account that is not there was answered ' + js(none));
     return bad;
   },
+  'GO-STOP': async (db) => {
+    const bad = [], open = () => one(db, 'select count(*)::int from public.trade_jobs where user_id = $1 and settled_at is null', [P]);
+    const kind = await one(db, "select kind from public.hr_trade_kinds where trade = 'mining' and stage = 'gather' order by kind limit 1");
+    await db.query(`insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+      values ($1, 0, gen_random_uuid(), 'ore_b0', $2, 'mining', 'copper_ore', 0, 1, 1, 10000, 0, '{}'::jsonb, '{"bag":{},"storage":{}}'::jsonb, 1, now() - interval '20 minutes', now() + interval '1 hour')`, [P, kind]);
+    const h = (await call(db, 'hr_gm_hero', [['text', P], ['int', 0]])).hero;
+    if (!h || h.job !== 'gather' || h.job_id !== 'copper_ore') bad.push('a hero at work was looked up as ' + js(h && [h.job, h.job_id]));
+    const forged = await stop(db, Q, P, 'forged');
+    if (forged.status !== 403 || forged.body.error !== 'refused' || await open() !== 1) bad.push("a player's forged stop was answered " + js(forged));
+    const r = await stop(db, GM, P, 'a check is blocked');
+    if (r.status !== 200 || r.body.kind !== 'job' || r.body.job_id !== 'copper_ore') bad.push('the stop at work was answered ' + js(r).slice(0, 300));
+    if (await open() !== 0) bad.push('the job still runs after the stop');
+    const j = (await db.query('select end_reason, result from public.trade_jobs where user_id = $1', [P])).rows[0];
+    if (j.end_reason !== 'stop' || !(Number(j.result && j.result.plain) > 0)) bad.push('twenty minutes of work ended as ' + js(j).slice(0, 300));
+    const again = await stop(db, GM, P, 'nothing runs now');
+    if (again.body.error !== 'nothing_to_stop') bad.push('a second stop was answered ' + js(again));
+    return bad;
+  },
   'GO-SECRET': async (db) => {
     const k = key();
     await db.exec('alter table auth.users add column if not exists email text');
@@ -111,6 +139,8 @@ const MUTANTS = [
   ['GO-WHO', 'a closed bug report counts', ACC, 'and not coalesce(b.resolved, false)', ''],
   ['GO-WHO', 'the Depth is not said', ACC, "'depth', case when h.id is not null then i.danger end,", ''],
   ['GO-WHO', 'everyone joined today', 'public.hr_gm_online()', "u.created_at > now() - interval '24 hours' and", ''],
+  ['GO-STOP', 'a hero at work has nothing to stop', 'public.hr_gm_stop_gate(uuid,uuid,integer,text,uuid)', "if v_kind = 'idle' then\n    perform", 'if false then\n    perform'],
+  ['GO-STOP', 'a hero at work is looked up as in town', 'public.hr_gm_hero(text,integer)', 'when v_t.id is not null then', 'when false then'],
   ['GO-SECRET', 'the press key is shown', REC, "'reason', l.reason,", "'reason', l.reason, 'idem', l.idem,"],
 ];
 play('gm-record', ARMS, MUTANTS, setup).catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

@@ -52,6 +52,9 @@ export async function runGmStop(o) {
   }
   if (g.kind === 'hunt') return { status: 200, body: { ok: true, verb: 'gm_stop', kind: 'hunt', pending: true, hunt: g.hunt } };
 
+  /* a Work job (2076-gm-stop-job.sql): the gate itself ended it, paid as the player's own stop pays */
+  if (g.ended === true) return { status: 200, body: { ok: true, verb: 'gm_stop', kind: 'job', job: g.job, job_id: g.job_id } };
+
   const out = await runSetActivity({
     exec, user: stop.target, slot: stop.slot, intentId, activity: { kind: 'idle', id: null }, readSql: GM_READ_SQL,
   });

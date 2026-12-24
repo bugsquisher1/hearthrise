@@ -31,7 +31,7 @@ async function openBugs(world, page, o) {
   for (let i = 0; i < 30 && !(await menuLines(page, groupOf('game-master'), o).catch(() => [])).includes('game-master'); i++) await page.waitForTimeout(700);
   await pressBar(page, 'game-master', o);
   await throughLock(world, { page, id: (await world.db.query("select id from auth.users where email like 'warden@%'")).rows[0].id });
-  await page.click(WIN + ' [data-hs-act="gm-tab"][data-tab="bugs"]');
+  await page.click(WIN + ' [data-hs-act="tab"][data-tab="bugs"]');
   await page.waitForFunction((w) => /^\d+$/.test((document.querySelector(w + ' .gb-waiting') || {}).textContent || ''), WIN);
 }
 const REPORTS = [

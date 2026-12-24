@@ -31,7 +31,7 @@ export function patchSwitches(root, ctx) {
     patch: (li, s) => {
       const [, since, state, b] = li.children;
       text(since, s.since ? t('gmtools.sw_since', { time: localWhen(Date.parse(s.since), Date.now()) }) : '');
-      text(state, t(!s.ready && !s.on ? 'gmtools.sw_unbuilt' : s.on ? 'gmtools.on' : 'gmtools.off')); cls(state, 'is-on', s.on);
+      text(state, t(!s.ready && !s.on ? 'gmtools.sw_unbuilt' : s.on ? 'gmtools.on' : 'gmtools.off')); cls(state, 'is-on', s.on); cls(state, 'is-none', !s.ready && !s.on);
       text(b, t(s.on ? 'gmtools.sw_off' : 'gmtools.sw_on')); attr(b, 'hidden', s.ready || s.on ? null : ''); prop(b, 'disabled', st.pending);
     },
   });

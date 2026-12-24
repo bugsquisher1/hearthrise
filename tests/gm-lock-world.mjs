@@ -99,7 +99,7 @@ async function main() {
     step('LW-5 on a phone the code and its button are on screen', r.bottom <= r.high && r.left >= 0 && r.right <= r.wide, r);
 
     /* LW-6 */
-    await page.click(WIN + ' [data-hs-act="gm-tab"][data-tab="access"]');
+    await page.click(WIN + ' [data-hs-act="tab"][data-tab="record"]');
     await seen(page, '.gl-device');
     await shot(page, 'lock-access');
     await page.click(act('gl-shut'));

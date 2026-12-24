@@ -28,7 +28,7 @@ export async function openGm(world, m, tab, o) {
   for (let i = 0; i < 30 && !(await menuLines(page, groupOf('game-master'), o).catch(() => [])).includes('game-master'); i++) await page.waitForTimeout(700);
   if (!(await page.$(WIN + ':visible'))) await pressBar(page, 'game-master', o);
   await throughLock(world, m);
-  if (tab) await page.click(WIN + ' [data-hs-act="gm-tab"][data-tab="' + tab + '"]');
+  if (tab) await page.click(WIN + ' [data-hs-act="tab"][data-tab="' + tab + '"]');
 }
 /* The open window's door: the code set up the first time, typed after that. */
 export async function throughLock(world, m) {

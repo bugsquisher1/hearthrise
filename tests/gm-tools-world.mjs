@@ -35,7 +35,8 @@ const shot = async (page, name) => {
   await page.screenshot({ path: join(shots, String(++n).padStart(2, '0') + '-' + name + '.png') });
 };
 const WIN = '[data-hs-win="game-master"]';
-const saidIs = (page, re) => page.waitForFunction(([w, src]) => new RegExp(src).test((document.querySelector(w + ' .gm-said') || {}).textContent || ''), [WIN, re.source], { timeout: 30000 });
+const saidIs = (page, re) => page.waitForFunction(([w, src]) => new RegExp(src).test((document.querySelector(w + ' .gm-said') || {}).textContent || ''), [WIN, re.source], { timeout: 30000 })
+  .catch(async (e) => { throw new Error('the window said ' + JSON.stringify(await page.$eval(WIN + ' .gm-said', (n) => n.textContent).catch(() => null)) + ', not ' + re, { cause: e }); });
 
 async function main() {
   const world = await openWorld({ tickMs: false });
@@ -77,14 +78,14 @@ async function main() {
     step('GW-1 the GM has the icon and the window; a player has neither, and its page asked for none of the window', noIcon && !preloaded && !asked.player.length && asked.gm.length >= 2, JSON.stringify({ noIcon, preloaded, asked }));
 
     /* GW-2: the player on a real job. */
-    /* the Work window's Jobs board, by its key (tests/away-recap-world.mjs startWork) */
-    const row = 'fish_b0';
-    await p.showEveryWindow(); await p.page.keyboard.press('g');
-    await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-cat[data-jobs~="' + row + '"]');
-    await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-line[data-id="' + row + '"] .hw-jpick');
-    await p.page.click('.hw-job[data-id="' + row + '"] [data-hs-act="work-go"]:not([disabled])');
-    await p.page.waitForSelector('.hw-jobs-now.is-on');
+    /* Work opens at Level 5 (key-locked.js) and this hero is new; the Jobs board (work-jobs.js): the category, the line, its card's Start */
+    const JOBS = '[data-hs-win="skills-trade"]', ROW = 'fish_b0';
+    await p.showEveryWindow();
     await p.page.keyboard.press('g');
+    await p.page.click(JOBS + ' .hw-jobs-cat[data-jobs~="' + ROW + '"]');
+    await p.page.click(JOBS + ' .hw-jobs-line[data-id="' + ROW + '"] .hw-jpick');
+    await p.page.click(JOBS + ' .hw-job[data-id="' + ROW + '"] [data-hs-act="work-go"]:not([disabled])');
+    await p.page.waitForSelector(JOBS + ' .hw-jobs-now.is-on');   // the board stays open: GW-3 reads it again after the stop
     await gm.page.click(WIN + ' [data-hs-act="gm-online"]');
     await gm.page.waitForSelector(WIN + ' .gm-pick');
     const listed = await gm.page.evaluate((w) => [...document.querySelectorAll(w + ' .gm-pick')].map((b) => b.textContent), WIN);
@@ -96,7 +97,7 @@ async function main() {
     step('GW-2 Who\'s playing names the player on its job; Look reads the hero', listed.some((t) => /Marlow/.test(t) && /Gathering|Crafting/.test(t)) && /Level 1/.test(facts) && /Gathering|Crafting/.test(facts), JSON.stringify({ listed, facts }));
 
     /* GW-3: time passes on the job, then the stop. */
-    await db.query(`update public.player_state set active_since = now() - interval '20 minutes', accrued_to = now() - interval '20 minutes' where user_id = $1 and slot = 0`, [pId]);
+    await world.wait(20);
     const bagBefore = (await sql(`select coalesce(sum(qty), 0)::bigint q from public.player_inventory where user_id = $1 and slot = 0`, [pId])).q;
     await gm.page.fill(WIN + ' .gm-why', 'a QA check is blocked');
     await gm.page.click(WIN + ' [data-hs-act="gm-stop"]');
@@ -104,12 +105,21 @@ async function main() {
     const asks = await gm.page.evaluate((w) => document.querySelector(w + ' [data-hs-act="gm-yes"]').textContent, WIN);
     await shot(gm.page, 'gm-confirm-stop');
     await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
-    await saidIs(gm.page, /stopped/);
-    const stopped = await sql(`select active_kind, (select coalesce(sum(qty), 0)::bigint from public.player_inventory where user_id = $1 and slot = 0) q from public.player_state where user_id = $1 and slot = 0`, [pId]);
-    const playerIdle = await p.page.waitForFunction(() => !document.querySelector('[data-hs-act="work-stop"]'), null, { timeout: 30000 }).then(() => true, () => false);
+    /* the answer, whatever it is: a refusal is this rule's red, not a wait that runs out */
+    const said = await saidIs(gm.page, /stopped/).then(() => 'stopped', () => gm.page.$eval(WIN + ' .gm-said', (e) => e.textContent));
+    const bagAfter = (await sql(`select coalesce(sum(qty), 0)::bigint q from public.player_inventory where user_id = $1 and slot = 0`, [pId])).q;
+    const open = (await sql(`select count(*)::int n from public.trade_jobs where user_id = $1 and settled_at is null`, [pId])).n;
+    const playerIdle = await p.page.waitForFunction((w) => document.querySelector(w) && !document.querySelector(w + ' .hw-jobs-now.is-on'), JOBS, { timeout: 30000 }).then(() => true, () => false);
     const logged = await sql(`select count(*)::int n from public.hr_gm_log where actor = $1 and verb = 'stop' and target_user = $2 and reason = 'a QA check is blocked' and outcome = 'ok'`, [gmId, pId]);
     step('GW-3 Stop names the hero before it runs; the job stops, what it earned is in the bag, the player\'s page agrees, the log has it',
-      asks === 'Stop Marlow' && stopped.active_kind === 'idle' && Number(stopped.q) > Number(bagBefore) && playerIdle && logged.n === 1, JSON.stringify({ asks, stopped, bagBefore, playerIdle, logged }));
+      asks === 'Stop Marlow' && said === 'stopped' && open === 0 && Number(bagAfter) > Number(bagBefore) && playerIdle && logged.n === 1, JSON.stringify({ asks, said, open, bagBefore, bagAfter, playerIdle, logged }));
+
+    /* a job the stop left running keeps the player out of a hunt: the player ends it, so the rules below still read */
+    if (!playerIdle) {
+      await p.page.click(JOBS + ' .hw-jobs-now [data-hs-act="tjob-stop"]');
+      await p.page.waitForFunction((w) => !document.querySelector(w + ' .hw-jobs-now.is-on'), JOBS, { timeout: 30000 });
+    }
+    await p.page.keyboard.press('g');
 
     /* GW-3b: a hunt stops by the player's own leave, with the hunt viewed and with the browser closed (CLAUDE.md §4 both paths). */
     const ended = (u) => sql(`select end_reason, ended_at is not null done from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1`, [u]);
@@ -121,7 +131,7 @@ async function main() {
       await gm.page.click(WIN + ' [data-hs-act="gm-stop"]');
       await gm.page.waitForSelector(WIN + ' .gm-confirm:not([hidden])');
       await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
-      await saidIs(gm.page, /leaving its hunt/);
+      await saidIs(gm.page, /leaving the hunt/);
     };
     await p.enterHunt('mill_cellar');
     await world.skip(2);
@@ -230,7 +240,7 @@ async function main() {
     const reach = await ph.page.evaluate((w) => { const s = document.querySelector(w); if (!s) return null; const parts = [...s.querySelectorAll('.gm-part')]; return { parts: parts.length, wide: s.getBoundingClientRect().width <= innerWidth, heads: parts.map((x) => x.querySelector('.hs-sub').textContent) }; }, WIN);
     await ph.page.evaluate((w) => { const l = document.querySelector(w + ' .gm-part:last-of-type'); if (l) l.scrollIntoView(); }, WIN);
     await shot(ph.page, 'gm-sheet-922x423-foot');
-    step('GW-9 at 922x423 the window opens as a sheet and every part is there', opened && reach && reach.parts === 4 && reach.wide, JSON.stringify(reach));
+    step('GW-9 at 922x423 the window opens as a sheet and every part is there', opened && reach && reach.parts === 5 && reach.wide, JSON.stringify(reach));
 
     /* GW-10 */
     const benign = (e) => /401|403|400|409|429|Failed to load resource/.test(e);

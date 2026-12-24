@@ -12,12 +12,15 @@ import { hasText, t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { gmRecord } from '../../session/gm-intents.js';
 import { ACCESS } from './game-master-lock.js';
+import { switchName } from './game-master-switches.js';
 import { asker, gmRefusal, pageState } from './game-master-parts.js';
 
 const stateOf = pageState(() => ({ list: null, more: false, all: false, today: [], strangers: 0, sessions: 0, at: 0 }));
 /** A verb of the journal in words; one this page has no word for reads as it is written. Pure. */
 export const verbWords = (v) => (hasText('gmtools.rc_v_' + v) ? t('gmtools.rc_v_' + v) : String(v).replace(/_/g, ' '));
 
+/** A row's reason; a switch's begins with the server's own key, said here by its name. Pure. */
+export const reasonOf = (r) => { const m = /^switch_/.test(r.verb) && /^([a-z_]+): (.*)$/.exec(r.reason || ''); return m ? switchName(m[1]) + ': ' + m[2] : r.reason || ''; };
 const SKELETON = () => '<div class="gr"><div class="gr-list"><h3 class="ik-sec">' + esc(t('gmtools.tab_record')) + '</h3><div class="gt gr-table"><div class="gt-head"><span>'
   + ['when', 'action', 'player', 'reason'].map((k) => esc(t('gmtools.' + k))).join('</span><span>') + '</span></div><ul class="gt-rows gr-rows"></ul></div><p class="hh-empty gr-none"></p>'
   + '<div class="gm-row">' + IK.btn(t('gmtools.older'), { act: 'gr-more', cls: 'gr-more' }) + IK.btn(t('gmtools.refresh'), { act: 'gr-read' }) + IK.btn(t('gmtools.rc_all'), { act: 'gr-all' }) + '</div>'
@@ -35,7 +38,7 @@ export function patchRecord(root, ctx) {
     patch: (li, r) => {
       text(li.children[2], r.on || '');
       /* a stranger's name and a reason are typed by people: set as text, never as markup */
-      text(li.children[3], [r.by ? t('gmtools.rc_by', { name: r.by }) : r.reason || '', r.ok ? '' : gmRefusal({ ok: false, error: r.error }, ctx.character)].filter(Boolean).join(' · '));
+      text(li.children[3], [r.by ? t('gmtools.rc_by', { name: r.by }) : reasonOf(r), r.ok ? '' : gmRefusal({ ok: false, error: r.error }, ctx.character)].filter(Boolean).join(' · '));
       cls(li, 'is-refused', !r.ok);
     },
   });

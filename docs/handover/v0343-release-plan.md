@@ -73,3 +73,17 @@ To undo: the step back, the old engine right after it, then the old site. With t
 - The old site is main at `2ead1fb0e66925447a21be4a6aff0ebf4fafd660` (v0.3.43): `rollback.local.mjs client --to <that commit> --go`.
 - 1946 waits until the keep tool is named here and the rehearsal has passed on the final commit.
 - NOTHING goes live before Tyler's own yes, given in the thread that asks.
+
+### The night, in order (only after Tyler's own yes; tool on claude/project-thread-7wtm4v, `tools/step-back.local.mjs`, restore-runbook.md A3)
+
+1. `node tools/deploy-edge.local.mjs --pack a7248c65cac6680c6dcd4c0211fcba7dcf8a878bbf77ce34d7f6246a4324aa64` (a dry run: the old engine is kept).
+2. No called or keyed boss fight is running.
+3. `node tools/step-back.local.mjs keep --release <vX.Y.Z> --from 2ead1fb0e6 --to <the final tip> --go`, right before the first server file.
+4. The server files, then the engine at once.
+5. `node tools/step-back.local.mjs back --try`: the way back runs on live, is checked and rolled back. Saves wait about a second.
+   REFUSED: STOP. The site does not go out; tell the coordinator.
+6. The site.
+7. About 10 minutes after the engine: 1956 a second time.
+
+To undo: `step-back.local.mjs back --go`, then at once `rollback.local.mjs edge --go`, then `rollback.local.mjs client --go`.
+NEVER `rollback.local.mjs functions` after a step back: it has put every function back already.

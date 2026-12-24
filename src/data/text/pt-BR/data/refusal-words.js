@@ -560,7 +560,7 @@ export const REFUSAL_WORDS = {
   'Trait rerolls aren\'t open yet.': 'O sorteio de Traços ainda não está disponível.',
   'Traits can\'t be rerolled during a hunt.': 'Não é possível sortear Traços durante uma caçada.',
   'Signature pieces keep their own Trait.': 'Peças de Assinatura mantêm o próprio Traço.',
-  'There\'s no Trait to reroll.': 'Não há Traço para sortear.',
+  'There\'s no Trait to reroll.': 'Não há Traço para sortear de novo.',
   'That Trait isn\'t on this piece anymore.': 'Esse Traço não está mais nesta peça.',
   'Another hero is wearing this. Take it off first.': 'Outro herói está usando esta peça. Tire primeiro.',
   'This piece always has this Trait.': 'Esta peça sempre tem este Traço.',

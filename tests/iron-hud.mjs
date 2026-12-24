@@ -48,6 +48,8 @@
 //         crossbow's arrows among it, nor a melee hero's empty slot, nor a bag not read yet (owner 2026-12-23)
 //   IH-32 in a room whose supplies are free (Mossback's, coordinator 2026-12-23) a socket, a cost line and the low-supply notice ask nothing: the shop's food
 //         is 0 gp with the store on whatever the hero saved, its own ten are not low; on any other ground, and once the hunt is over, the shop's price stands
+//   IH-33 the effects beside the Level (owner 2026-12-23): good left, bad right; a worn Signature keeps its place next to the Level at work, waiting and ready;
+//         an effect names what it does, its item, ability or creature, and the hero that cast it; a shield shows what is left of it; off until ticked
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -108,6 +110,10 @@ import { fitsSlot, carriedFor, emptySocketTip } from '../src/shell/widgets/iron-
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
+import { effectCells, tellEffect, effectTipHtml, flipEffects } from '../src/shell/widgets/iron-effects.js';
+import { openEffects, noteEffects, effectsAt } from '../src/hunt-view/effect-ledger.js';
+import { STATUSES, harmful } from '../src/data/statuses.js';
+import { ROWS as ROWS33 } from '../src/data/settings-iron.js';
 
 /* the HUD's words: its rows of the shared table (ir_, ground_) and its own late table */
 const words = (hud, iron) => ({ ...hud, ...Object.fromEntries(Object.entries(iron).map(([k, v]) => ['ir_' + k, v])) });
@@ -166,7 +172,8 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const SETTING33 = ROWS33['panel.effects'];
+const REAL = { effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -397,6 +404,28 @@ export function check(M) {
   const free32 = says32(in32('mill_pond'), 5), paid32 = says32(in32('mill_cellar'), 5), over32 = says32(in32('mill_pond', true), 5);
   ok('IH-32', free32 === '0,false,Cost: 1 Salted Shrimp (0 g),0', 'in his room the food reads ' + free32);
   ok('IH-32', paid32.startsWith(',true,Cost: 1 Salted Shrimp') && !paid32.includes('(0 g)') && paid32.endsWith(',2') && over32 === paid32, 'elsewhere it reads ' + paid32 + ', after his hunt ' + over32);
+  /* IH-33 */
+  const hero33 = (id, o = {}) => ({ id, side: 'hero', kind: 'hero', alive: true, statuses: [], cds: {}, shield: 0, reacts: [], ...o });
+  const QC = { id: 'quarry_chain', sig: true, on: 'hit_taken', do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 };
+  const me33 = hero33(1, { signature: 'quarry_chain', reacts: [QC] }), pal33 = hero33(2), foe33 = { id: 9, side: 'monster', kind: 'rat_king', alive: true, statuses: [], cds: {} };
+  const book33 = openEffects({ units: [me33, pal33, foe33] }, 10000), before33 = [me33, pal33, foe33];
+  const after33 = [{ ...me33, cds: { '~r:quarry_chain': 16500 }, shield: 80, shieldBy: 2, statuses: [{ s: 'guarded', src: 1, left: 2500 }, { s: 'poison', src: 9, left: 5000 }] }, pal33, foe33];
+  M.noteEffects(book33, { units: after33 }, before33, [{ type: 'status_on', t: 1, status: 'guarded', stacks: 1, atMs: 10500 }, { type: 'cast', u: 2, ability: 'protective_ward', atMs: 10600 },
+    { type: 'shield', u: 2, t: 1, amount: 120, atMs: 10600 }, { type: 'status_on', t: 1, status: 'poison', stacks: 1, atMs: 11000 }], 12000);
+  const at33 = (t, shield = 80) => M.effectCells({ list: effectsAt(book33, 1, t), signature: 'quarry_chain' }, { unit: 1, at: t, shield });
+  const line33 = (c) => [c.good, c.bad].map((l) => l.map((x) => [x.key, x.state, x.n].join(':')).join(' ')).join(' | ');
+  ok('IH-33', line33(at33(10400)) === 'worn:ready: | ', 'before the blow the row reads ' + line33(at33(10400)));
+  ok('IH-33', line33(at33(12500)) === 'worn:on:2000 shield:shield:on:80 | status:poison:on:4500', 'at work it reads ' + line33(at33(12500)));
+  ok('IH-33', line33(at33(15000)).startsWith('worn:wait:1500 '), 'waiting it reads ' + line33(at33(15000)));
+  const names33 = new Map([[1, 'Marlow'], [2, 'Wren']]), tip33 = (c) => !c ? '' : M.effectTipHtml(c, names33, 1).replace(/<[^>]*>/g, '|').replace(/\|+/g, '|'), [worn33, ward33] = at33(12500).good, bad33 = at33(12500).bad[0];
+  ok('IH-33', ['Guarded', 'Takes 10% less damage.', 'Source|Quarry Chain'].every((w) => tip33(worn33).includes(w)) && !tip33(worn33).includes('Cast By'), 'Quarry Chain\'s effect says ' + tip33(worn33));
+  ok('IH-33', ['Absorbs 80 damage.', 'Source|Protective Ward', 'Cast By|Wren'].every((w) => tip33(ward33).includes(w)), 'a friend\'s shield says ' + tip33(ward33));
+  ok('IH-33', ['Negative Effect', 'Source|' + MONSTERS.rat_king.name].every((w) => tip33(bad33).includes(w)), 'a creature\'s poison says ' + tip33(bad33));
+  const mute33 = Object.keys(STATUSES).filter((id) => !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
+  ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
+  const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
+  ok('IH-33', flips33.join() === 'true,false', 'the switch by the bar sets the pick in Settings to ' + flips33.join());
+  ok('IH-33', SETTING33.default === false && SETTING33.bind.field === 'statusFx', 'the effects show before the player asks');
   /* IH-22 */
   const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
   ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));
@@ -493,6 +522,12 @@ const MUTANTS = [
   ['IH-32', 'his room names the shop\'s price', { settingsInHunt: settingsOf }],
   ['IH-32', 'every room is free', { settingsInHunt: (cs) => settingsInHunt({ read: (k) => (k === 'hunt' ? { ...cs.read(k), hunt_id: 'mill_pond', ended: false } : cs.read(k)) }) }],
   ['IH-32', 'ten left of a food nothing takes is low', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, free: false }, o) }],
+  ['IH-33', 'a bad effect stands with the good', { effectCells: (f, o) => { const c = effectCells(f, o); return { good: c.good.concat(c.bad), bad: [] }; } }],
+  ['IH-33', 'a shield shows what it began with', { effectCells: (f, o) => effectCells(f, { ...o, shield: null }) }],
+  ['IH-33', 'an effect names no source', { effectTipHtml: (c, n, u) => effectTipHtml({ ...c, x: { ...c.x, src: null } }, n, u) }],
+  ['IH-33', 'an effect says nothing of what it does', { tellEffect: () => '' }],
+  ['IH-33', 'the switch only turns on', { flipEffects: (cs) => cs.setResidue('statusFx', true) }],
+  ['IH-33', 'a blow in the swing is not told', { noteEffects: (b, w, u, _e, at) => noteEffects(b, w, u, [], at) }],
   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
   ['IH-22', 'the list counts as short as it is', { fullFeed: (q) => q }],
   ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
@@ -516,5 +551,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-32 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-33 hold');
 process.exit(reds.length ? 1 : 0);

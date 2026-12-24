@@ -18,7 +18,7 @@
 import { SETTINGS } from './settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
-import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
+import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
 
 export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
 
@@ -51,6 +51,8 @@ const NEW_ROWS = [
   own('text.from', 'who', 'choice', { default: TEXT_FROM.initial, options: TEXT_FROM.values.map((value) => Object.freeze({ value, k: 'who_' + value })), bind: Object.freeze({ store: 'residue', field: TEXT_FROM.field }) }),
   /* the drops a fallen creature shows: the loot feed's button writes the same pick (src/hunt-view/ground-loot.js, values GROUND_LOOT in src/session/residue.js) */
   own('loot.ground', 'gloot', 'choice', { default: 'all', options: ['all', 'value', 'rare', 'none'].map((value) => Object.freeze({ value, k: 'gloot_' + value })), bind: Object.freeze({ store: 'residue', field: 'groundLoot' }) }),
+  /* a panel to a player, on the HUD page with the rest; no widget of the HUD's own, so it can't be moved apart from the bar it stands on */
+  own('panel.effects', 'hud_fx', 'toggle', { default: STATUS_FX.defaultOn, bind: Object.freeze({ store: 'residue', field: STATUS_FX.field }) }),
   pick('text.size', 'size', TEXT_SIZE),
   flip('fx.flash', 'flash', FLASH),
   pick('fx.markColor', 'mark', MARK_COLOR),
@@ -77,6 +79,7 @@ export const ROWS = Object.freeze(Object.fromEntries([...Object.keys(WORDS).map(
 export const PLAN = Object.freeze({
   'panel.alerts': [250, 26, 74, 30], 'panel.online': [272, 6, 52, 16], 'panel.chat-peek': [6, 150, 78, 26], 'panel.events': [250, 62, 74, 22], 'panel.hunt-topbar': [104, 6, 122, 16],
   'panel.party': [6, 22, 62, 74], 'panel.analyzer': [250, 90, 74, 60], 'panel.tally': [6, 104, 62, 24], 'panel.boss-bar': [118, 26, 94, 16], 'panel.action-bar': [96, 154, 138, 26],
+  'panel.effects': [118, 134, 94, 16],
 });
 
 /* ── Combat text: the table's rows, and what each preset shows over monsters (m) and over bosses (b) ── */

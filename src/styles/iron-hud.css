@@ -557,6 +557,38 @@
 :root[data-ui="iron"] .hi-stam > .hb-stam-buy > i { display: none; }
 :root[data-ui="iron"] .hi-stam > .hb-stam-buy:is(:hover, [aria-expanded="true"]) { filter: brightness(1.3); }
 :root[data-ui="iron"] .hi-stam > .hb-buy { z-index: 5; min-width: 0; width: 330px; padding: 4px 6px 6px; background: none; box-shadow: none; opacity: 1; border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; }
+/* ── THE EFFECTS ON THE VIEWED HERO (iron-effects.js; owner 2026-12-23): good left of the Level, bad right of it, the nearest first; over the bar whatever its height ── */
+:root[data-ui="iron"] .hi-fx { position: absolute; bottom: calc(100% + 24px); z-index: 2; display: flex; gap: 5px; visibility: visible; }
+:root[data-ui="iron"] .hs-widget.is-under-dock .hi-fx { visibility: hidden; }
+:root[data-ui="iron"] .hi-fx[hidden] { display: none; }
+:root[data-ui="iron"] .hi-fx.is-good { right: calc(50% + 102px); bottom: calc(100% + 66px); flex-direction: row-reverse; }
+:root[data-ui="iron"] .hi-fx.is-bad { left: calc(50% + 102px); }
+:root[data-ui="iron"] .hi-fx-c { --fx-rim: var(--k-groove); --fx-bar: var(--k-lamp-1); position: relative; flex: none; width: 40px; height: 40px; background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--fx-rim), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .hi-fx-i { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; }
+:root[data-ui="iron"] .hi-fx-i > :is(img, svg) { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .hi-fx-c > u { position: absolute; left: 4px; bottom: 2px; width: 32px; height: 4px; background: var(--k-void); }
+:root[data-ui="iron"] .hi-fx-c > u[hidden] { display: none; }
+:root[data-ui="iron"] .hi-fx-c > u > i { display: block; height: 4px; background: var(--fx-bar); }
+:root[data-ui="iron"] .hi-fx-c > b { position: absolute; left: -6px; bottom: -20px; width: 52px; text-align: center; font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-btn-hover); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
+:root[data-ui="iron"] .hi-fx-c.is-on { --fx-rim: var(--k-lamp-2); }
+:root[data-ui="iron"] .hi-fx.is-bad > .hi-fx-c.is-on { --fx-rim: var(--k-low); --fx-bar: var(--k-low); }
+:root[data-ui="iron"] .hi-fx-c.is-wait > .hi-fx-i { filter: grayscale(1) brightness(.45); }
+:root[data-ui="iron"] .hi-fx-c:is(.is-wait, .is-more) > b { inset: 0; width: auto; display: grid; place-items: center; }
+:root[data-ui="iron"] .hi-fx-c.is-fresh::after { content: ''; position: absolute; inset: -2px; pointer-events: none; box-shadow: 0 0 0 2px var(--fx-bar), 0 0 8px 2px var(--fx-bar); animation: hi-fx-flare .7s steps(5) 1 both; }
+:root[data-ui="iron"][data-flash="off"] .hi-fx-c.is-fresh::after { animation: hi-soft .4s ease-out 1 both; box-shadow: 0 0 0 2px var(--fx-bar); }
+@keyframes hi-fx-flare { from { opacity: 1; } to { opacity: 0; } }
+:root[data-ui="iron"] .hi-fx-does { margin: 0 0 4px; }
+/* its switch, beside the Level under the good ones in every hunt, clear of a full row at any width: a lit track and the word say which way it stands */
+:root[data-ui="iron"] .hi-fx-sw { position: absolute; right: calc(50% + 102px); bottom: calc(100% + 8px); z-index: 2; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 0; cursor: pointer; visibility: visible; white-space: nowrap; color: var(--k-value); font: 700 var(--t-body)/1 var(--f-ui); background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-groove), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .hs-widget.is-under-dock .hi-fx-sw { visibility: hidden; }
+:root[data-ui="iron"] .hi-fx-sw[hidden] { display: none; }
+:root[data-ui="iron"] .hi-fx-sw > b { min-width: 24px; text-align: left; }
+:root[data-ui="iron"] .hi-fx-sw:hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .hi-fx-sw > i { position: relative; flex: none; width: 34px; height: 16px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-groove); }
+:root[data-ui="iron"] .hi-fx-sw > i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 12px; height: 10px; background: var(--k-groove); }
+:root[data-ui="iron"] .hi-fx-sw[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-lamp-2), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .hi-fx-sw[aria-checked="true"] > i { background: var(--k-ember-1); box-shadow: inset 0 0 0 2px var(--k-lamp-2); }
+:root[data-ui="iron"] .hi-fx-sw[aria-checked="true"] > i::after { left: 19px; background: var(--k-lamp-1); }
 :root[data-ui="iron"] .hi-town { display: none; position: absolute; right: calc(4 * var(--m-ap)); bottom: calc(100% + 14 * var(--m-ap)); width: 250px; }
 :root[data-ui="iron"] .hi-bar.is-idle > .hi-town { display: block; }
 
@@ -686,6 +718,10 @@
 :root[data-ui="iron"][data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }   /* clear of the corner braces, as above */
 :root[data-ui="iron"][data-hud-slim] .hi-dock { bottom: 152px; }
 :root[data-ui="iron"][data-hud-slim] .ht-fact.is-clock > .ht-k { display: none; }   /* a narrow screen says the time alone, as a short one does (T167) */
+/* half a screen: the feed takes the bar's left and the menu its right, so the switch and the bad ones stand over the menu */
+:root[data-ui="iron"][data-hud-slim] .hi-fx.is-good { bottom: calc(100% + 24px); }
+:root[data-ui="iron"][data-hud-slim] .hi-fx-sw { right: auto; left: calc(50% + 102px); bottom: calc(100% + 128px); }
+:root[data-ui="iron"][data-hud-slim] .hi-fx.is-bad { bottom: calc(100% + 186px); }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-s { grid-template-columns: repeat(6, 52px); }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-c:nth-child(n) { --dock-over: 0px; --dock-up: 0px; }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g { grid-template-columns: repeat(3, minmax(0, 1fr)); }

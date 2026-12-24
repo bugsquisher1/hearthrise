@@ -50,6 +50,7 @@ import { aloneIn } from '../core/hunt/abilities.js';
 import { xpMultFor, partyDmgFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
+import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
 
 /* How many swings of world hashes are kept to judge a server commit against. */
@@ -244,6 +245,8 @@ export function createLiveEngine(o) {
       hashes: new Map(), texts: new Map(), starved: false, drawn: new Map(), end: null, boss: null,
       /* THE HUD'S LEDGER (src/shell/hud-predict.js; display only): the viewer's Level XP and kills this prediction played, by swing end */
       gains: [{ at: Number(live.instance.next_swing_at_ms), lx: 0, kills: {}, share: {} }],
+      /* what stands on each hero, from when to when (./effect-ledger.js; display only) */
+      effects: openEffects(world, Number(live.instance.next_swing_at_ms), st && st.instance === String(live.instance.id) ? st.effects : null),
       self: (live.members.find((m) => m.self) || {}).unitId ?? null,
       setup: setupOf(live), peers: peerKeysOf(live),
       /* a hero's Level XP and the party's damage at an instant (src/core/live-events.js), null when no window */
@@ -288,6 +291,7 @@ export function createLiveEngine(o) {
     s.next = sim.nextSwingAtMs;
     noteEnd(s, sim, at); noteBoss(s, sim, monsters);
     noteGains(s, sim, monsters, viewerCoinPm(s));   // the swing's coin multiple for the HUD's gold line, display only
+    noteEffects(s.effects, s.world, before, sim.events, s.next);
     if (s.world) {
       const text = encodeWorld(s.world);
       s.hashes.set(s.world.swing, worldKey(s.world));
@@ -457,6 +461,11 @@ export function createLiveEngine(o) {
       const w = st.world;
       if (!w || !Number.isSafeInteger(w.towerFloor)) return { floor: st.towerFloor, endsAtMs: null, atMs: st.next };
       return { floor: w.towerFloor, endsAtMs: towerEndsAt(w, towerOf(st.where.ground)), atMs: st.next };
+    },
+    /** What stands on hero `unit` at server instant `t` (./effect-ledger.js effectsAt), and the Signature it wears: { list, signature }. Null when none runs. */
+    effects(unit, t) {
+      const u = st && st.world && !st.ended ? st.world.units.find((x) => x.id === unit) : null;
+      return u ? { list: effectsAt(st.effects, unit, t), signature: u.signature || null } : null;
     },
     /** The server instant of the next swing boundary (null when not running). */
     nextAt: () => (st ? st.next : null),

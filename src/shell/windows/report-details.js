@@ -5,6 +5,7 @@
 // back 5 times, last when Barrow Pikeman took Una to 4% health" (the party's). Each fact is a row now, and says whose it is by where it stands:
 //   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  the Risk, where the hunt stood, the deepest and the last Retreat
 //   XP GAINED           a row a hero   ·   HEALING SOURCES  the party's   ·   SUPPLY CONSUMPTION  the party's, what ran out and the cost an hour
+//   ATTACKS COUNTERED   the party's, a row an attack with a Counter: stopped, of all it met
 //   ABILITY USAGE       the hero picked on the stage: what fired, its share, and what never did with the reason
 // Display only, over the stored cards (./report-cards.js) and their reports (../../hunt-view/hunt-report.js): the server's counts. Today's card keeps
 // its own lines (../hunt-report.js); a climb's and a training card's Details stay those.
@@ -66,6 +67,9 @@ function depthRows(cur, d) {
   return out.filter(Boolean);
 }
 
+/* The attacks with a Counter the party met (../../data/foe-attacks.js), a row each: how many its Counter stopped, of all of them */
+const attackRows = (d) => ((d && d.attacks) || []).map(([id, landed, countered]) => [abilityName(id), whole(countered) + ' / ' + whole(landed + countered)]);
+
 /* What the supplies cost an hour at each Depth held, THE PARTY'S as the report's Supply Cost is: a hero's report counts its own bill alone (../../core/hunt/report.js `sup`),
    and one hero's 441 gp an hour stood under a party's 33,471 in four (town review 2026-12-23). A Depth not every hero's report names is left out. */
 function costRows(party, d) {
@@ -108,6 +112,7 @@ export function detailsOf({ cur, party, hero, prev, d }) {
     { id: 'depth', title: t('glossary.word_depth'), rows: depthRows(cur, d) },
     { id: 'xp', title: t('summary.ir_fig_xp'), rows: party.length > 1 ? xp.map((x) => [x.name, t('summary.ir_xp', { amount: whole(x.card.xp) })]) : [] },
     { id: 'heal', title: t('early.rd_heal'), rows: heal },
+    { id: 'attacks', title: t('early.rd_attacks'), rows: attackRows(d) },
     { id: 'sup', title: t('hunting.supplies_used'), rows: supplyRows(party, d) },
     { id: 'use', title: t('report.rules_head'), of: party.length > 1 && who ? who.name : '', rows: who ? usageRows(who.card, prev) : [] },
   ].filter((s) => s.rows.length);

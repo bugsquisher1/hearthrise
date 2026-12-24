@@ -161,6 +161,7 @@ export const EARLY_TEXT = Object.freeze({
   rd_last_at: '{name} at {pct}% Health',
   rd_by: 'Caused By',
   rd_heal: 'Healing Sources',
+  rd_attacks: 'Attacks Countered',
   rd_dry: '{item} Ran Out',
   rd_dry_at: '{name}, {time} In',
   rd_cost_at: 'Supply Cost/h at Depth {depth}',

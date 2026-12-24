@@ -346,11 +346,12 @@ export function outgrownGroundOf(cs) {
   return g ? { hunt: g.row.hunt, name: g.row.name } : null;
 }
 
-/* The next ground off the hunt the server holds ended (hunt-list.js nextGroundFrom: the Hunts window's own advice) and the Levels it was read for, or null. */
+/* The next ground off the hunt the server holds ended (hunt-list.js nextGroundFrom: the Hunts window's own advice) and the Levels it was read for, or null.
+   No step up: the ground never hunted the advice names (`fresh`), except off a ground outgrown, where the server's Keep going walks the road alone. */
 function groundOf(cs, h) {
   const advice = h && h.ended ? adviceOf(cs) : null;
   /* a huntRows() row (recommendation types it a bare object) */
-  const row = /** @type {{hunt: string, name: string, band: number[]}|null} */ (advice && nextGroundFrom(h.huntId, advice));
+  const row = /** @type {{hunt: string, name: string, band: number[]}|null} */ (advice && (nextGroundFrom(h.huntId, advice) || (h.endReason === 'outgrown' ? null : advice.fresh)));
   return row && advice ? { row, levels: advice.levels } : null;
 }
 

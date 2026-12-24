@@ -25,6 +25,7 @@
 //       summary's Next ground never less pay; the coach names the same grounds the list tags, one name an answer
 //   G2  no ground keeps a hall, pocket or Level for a party or a hero alone (forParty, soloFrom refused by the data); a party is read by its seats' levels;
 //       every ground reads "Up to N players can hunt here together." (the size the server allows)
+//   G11 A GROUND NEVER HUNTED that is as good a trip goes before the usual pick, once (freshGround, FRESH_PM); the road's own pick never moves
 //   G4  the Warrens keeps no Level for a hero alone (its soloFrom 45 retired)
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt floor warning - mutation proof"):
@@ -324,6 +325,48 @@ async function run(base) {
       'a Level 4 hero five minutes from Level 5 is advised ' + JSON.stringify(near && near.row && near.row.hunt) + ', the ground that ends its hunt at 5');
     ok('G10', HL.adviceLevel({ level: 4, into: 90, need: 100 }, { xp: 60 }) === 5 && HL.adviceLevel({ level: 4, into: 0, need: 100 }, { xp: 60 }) === 4
       && HL.adviceLevel({ level: 4, into: 99, need: 100 }, null) === 4, 'adviceLevel reads the ten minutes wrong');
+  }
+  /* G11 A GROUND NEVER HUNTED THAT IS AS GOOD A TRIP (mock players 2026-12-24: every four walked one road and none was ever sent to the Glade, the Smelter or
+     the Icehouse): it goes before the usual pick until this hero has hunted it once, in its band for every seat, for FRESH_PM of the pick's pay or more;
+     the usual pick itself never moves (the server's Keep going walks it), and with no record sent nothing is named */
+  {
+    const L4 = [21, 21, 21, 21], pays = await paysFor(base, { level: 21, size: 4 }), usual = HL.recommendation(L4, rows, pays).row, got = (...a) => (HL.freshGround(...a) || {}).hunt || null;
+    const road = new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'quickthorn_maze']);
+    ok('G11', usual.hunt === 'quickthorn_maze' && got(L4, rows, pays, usual, road) === 'mosslight_glade', 'a four at 21 off the Maze is sent to ' + got(L4, rows, pays, usual, road));
+    ok('G11', got(L4, rows, pays, usual, new Set([...road, 'mosslight_glade'])) === null, 'a ground hunted once is still named');
+    ok('G11', got(L4, rows, pays, usual, new Set(['wickstead'])) === null, 'a usual pick never hunted is passed over for another new ground');
+    ok('G11', got(L4, rows, pays, usual, null) === null, 'a ground is named with no record from the server');
+    ok('G11', got(L4, rows, { ...pays, mosslight_glade: Math.floor(pays[usual.hunt] * 0.84) }, usual, road) === null, 'a ground at 84% of the pay is named');
+    ok('G11', got([21, 21, 21, 15], rows, pays, usual, road) === null && got([21, 21, 21, 32], rows, pays, usual, road) === null, 'a ground outside one seat\'s Level is named');
+    /* every Level: whatever is named holds the company and pays its share */
+    const bad = [], named = new Set();
+    for (const size of [1, 4]) for (let lv = 5; lv <= 75; lv++) {
+      const p = await paysFor(base, { level: lv, size, role: size === 1 ? 'ranger' : null }), rec = HL.recommendation(Array(size).fill(lv), rows, p);
+      if (!rec.said) continue;
+      const f = HL.freshGround(Array(size).fill(lv), rows, p, rec.row, new Set([rec.row.hunt]));
+      if (f && size === 4) named.add(f.hunt);
+      if (f && (f.hunt === rec.row.hunt || lv < f.band[0] || lv > f.band[1] || p[f.hunt] < p[rec.row.hunt] * 0.85)) bad.push(size + ' at ' + lv + ': ' + f.hunt);
+    }
+    ok('G11', !bad.length && ['mosslight_glade', 'greenfire_smelter', 'the_icehouse'].every((g) => named.has(g)), 'named wrong: ' + bad.join() + '; ever named to a four: ' + [...named].join());
+    /* the hero as the server sends it, and every screen's answer */
+    const est = await sectionFor(base, { level: 21 }), first = HL.recommendation([21], rows, Object.fromEntries(Object.entries(est.grounds).map(([h, g]) => [h, g.pay]))).row;
+    const hero = (held, hunt = null) => ({ read: (k) => ({ level: { xp: 9e5, level: 21, into: 0, need: 9e9 }, gold_estimate: est, danger: held && { risk: null, held, deepest: {}, playing: null },
+      hunt: hunt && { session_id: 's1', hunt_id: hunt, ended: true, session: { end_reason: 'left' } } })[k] });
+    const a = HL.adviceOf(hero({ [first.hunt]: 40 })), seen = HL.adviceOf(hero({ [first.hunt]: 40 }, a.fresh && a.fresh.hunt));
+    ok('G11', !!a.fresh && a.row.hunt === first.hunt && HL.advisedHunt(hero({ [first.hunt]: 40 })) === a.fresh.hunt, 'the hero is advised ' + JSON.stringify([a.row.hunt, a.fresh && a.fresh.hunt]));
+    ok('G11', !seen.fresh || seen.fresh.hunt !== a.fresh.hunt, 'the ground its latest hunt was on still reads as never hunted');
+    ok('G11', HL.adviceOf(hero(null)).fresh === null && HL.advisedHunt(hero(null)) === first.hunt, 'with no danger section a new ground is named');
+    const at = (endReason) => HL.openingPick(a, rows, { huntId: first.hunt, endReason }, null, 21).hunt;
+    ok('G11', at('left') === a.fresh.hunt && at(null) === first.hunt, 'Hunts opens on ' + at('left') + ' after a hunt, ' + at(null) + ' in one');
+    ok('G11', HL.adviceTag(a.fresh, a, null) === 'Not Yet Hunted' && HL.adviceTag(a.row, a, null) === 'Recommended', 'the tags read ' + [HL.adviceTag(a.fresh, a, null), HL.adviceTag(a.row, a, null)]);
+    ok('G11', JSON.stringify(HL.nextGroundFrom(first.hunt, a, rows)) === JSON.stringify(HL.nextGroundFrom(first.hunt, { ...a, fresh: null }, rows)), 'the road\'s next ground moved, which the server\'s Keep going walks');
+    /* the end card's Next Hunting Ground names it, never off an outgrown ground (Keep going walks the road), and a hero with no hunt draws its card */
+    const BT = await import(pathToFileURL(join(base, 'src/shell/back-in-town.js')).href);
+    const card = (h, end) => { const cs = hero({ [first.hunt]: 40 }, h), was = cs.read; cs.slot = 0; cs.read = (k) => (k === 'hunt' && h ? { ...was(k), session: { end_reason: end } } : was(k));
+      const g = BT.townStepsOf(cs).steps.find((s) => s.id === 'ground'); return g ? g.place.hunt : null; };
+    ok('G11', card(first.hunt, 'left') === a.fresh.hunt && card(first.hunt, 'outgrown') === null && card(null) === null, 'the end card points at ' + JSON.stringify([card(first.hunt, 'left'), card(first.hunt, 'outgrown'), card(null)]));
+    const IR = await import(pathToFileURL(join(base, 'src/shell/windows/hunts-iron.js')).href), lines = IR.ledgerLines(rows, 'none', 21, a, new Set(), false).lines;
+    ok('G11', JSON.stringify(lines.filter((l) => l.group === 'rec').map((l) => l.hunt)) === JSON.stringify([a.fresh.hunt, a.row.hunt]), 'the list leads with ' + lines.map((l) => l.hunt));
   }
   /* the party's Levels: each seat's, this hero's own at the server's Level (hunt-list.js adviceLevels, which the summary's Next ground reads too) */
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,
@@ -684,6 +727,16 @@ const MUTANTS = [
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
   ['the coach names another ground than the list recommends', 'src/data/hunt-tutorial.js', 'to = better ? step.hunt : facts.advised;', "to = better ? step.hunt : 'millrace_sewer';"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],
+  /* G11: a ground never hunted */
+  ['a new ground is named for any pay', 'src/shell/hunt-list.js', 'export const FRESH_PM = 850;', 'export const FRESH_PM = 0;'],
+  ['a new ground is named over a Level', 'src/shell/hunt-list.js', 'r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt)', 'Object.hasOwn(pays, r.hunt)'],
+  ['a ground hunted before is named again', 'src/shell/hunt-list.js', 'rows.filter((r) => !hunted.has(r.hunt) && r.band[0]', 'rows.filter((r) => r.hunt !== usual.hunt && r.band[0]'],
+  ['the ground just hunted still reads as new', 'src/shell/hunt-list.js', ', ...(h ? [h.huntId] : [])]) : null;', ']) : null;'],
+  ['the new ground moves the road itself', 'src/shell/hunt-list.js', 'return { ...rec, levels, pays, fresh:', 'return { ...rec, row: freshGround(levels, rows, pays, rec.row, hunted) || rec.row, levels, pays, fresh:'],
+  ['Hunts opens past the new ground', 'src/shell/hunt-list.js', '  if (rec && rec.fresh && !(last && last.endReason === null)) return rec.fresh;\n', ''],
+  ['the end card leaves the new ground out', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'null'],
+  ['an outgrown ground\'s next is not the server\'s', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'advice.fresh'],
+  ['the list leaves the new ground out of its lead', 'src/shell/windows/hunts-iron.js', '[rec.fresh, rec.row].filter(Boolean)', '[rec.row]'],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
   ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",
     "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],

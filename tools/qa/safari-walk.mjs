@@ -19,6 +19,9 @@
 //   SW-4 the page itself never scrolls sideways
 //   SW-5 the hunt starts by taps, and Leave ends it
 //   SW-6 a reload keeps the player signed in and comes back to the game
+//   SW-7 no list of choices is left to WebKit's own drawing (a white box, its words unreadable)
+//   SW-8 no press in a window stands outside the box that holds it
+//   SW-9 the action bar's icons are 32 px or more, and the Burning Tower shows 200 px of its shaft or more
 // WebKit here is Playwright's build: Safari's engine, not Safari. It has no notch, no address bar and no on-screen keyboard.
 // Runs nightly in .github/workflows/safari-walk.yml, never on a release. WebKit: `npx playwright install --with-deps webkit`.
 // mutant-anchors: none — a nightly walk of the real page, no guard of the source; --selftest plants a fault for each rule
@@ -71,6 +74,19 @@ const readWindow = (page, id) => page.evaluate((id) => {
     screen: [innerWidth, innerHeight], close: !!close };
 }, id);
 
+const readDrawn = (page, id, webkit) => page.evaluate(([id, webkit]) => {
+  const w = document.querySelector('[data-hs-win="' + id + '"]'), seen = (e) => e.offsetParent && e.getBoundingClientRect().width > 0;
+  if (!w) return { lists: 0, spilled: [], small: [] };
+  const lists = webkit ? [...w.querySelectorAll('select')].filter((s) => seen(s) && getComputedStyle(s).appearance !== 'none').length : 0;
+  const spilled = [...w.querySelectorAll('button')].filter(seen).map((b) => {
+    const r = b.getBoundingClientRect(), box = b.parentElement.getBoundingClientRect(), scrolls = b.parentElement.scrollWidth > b.parentElement.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(b.parentElement).overflowX);
+    return { words: (b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 40), px: scrolls || !box.width || getComputedStyle(b).position === 'absolute' ? 0 : Math.round(Math.max(box.left - r.left, r.right - box.right)) };
+  }).filter((s) => s.px > 4);
+  const of = (sel, low) => [...document.querySelectorAll(sel)].filter(seen).map((e) => [sel, Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)), low]);
+  const small = of('.hb-slot .hh-icon:not(.is-glyph)', 32).concat(id === 'tower' ? of('.tt-climb-stage', 200) : []).filter(([, px, low]) => px < low);
+  return { lists, spilled, small };
+}, [id, webkit]);
+
 /* ── THE RULES, pure ────────────────────────────────────────────────── */
 /** Playwright refuses what leaves the machine (telemetry, push), and the browser logs each refusal: the harness's own noise. */
 const NOISE = /ERR_FAILED|ERR_BLOCKED|due to access control checks|Blocked by|cancelled|Load cannot follow|sentry|posthog/i;
@@ -87,6 +103,11 @@ export const windowFaults = (id, w) => {
   if (!w.close) out.push(`SW-3 ${id} shows no close`);
   return out;
 };
+/** `lists`: the choices the browser still draws its own way; `spilled`: the presses that stand outside the box that holds them;
+ * `small`: the pieces drawn under their least size, as [selector, px, least]. */
+export const drawnFaults = (id, d) => (d.lists ? [`SW-7 ${id}: ${d.lists} list(s) of choices left to Safari's own white box`] : [])
+  .concat(d.spilled.map((s) => `SW-8 ${id}: "${s.words}" stands ${s.px} px outside its box`))
+  .concat(d.small.slice(0, 1).map(([sel, px, low]) => `SW-9 ${id}: ${sel} is ${px} px, under its ${low}`));
 export const panFaults = (where, px) => (px > 1 ? [`SW-4 the page scrolls ${px} px sideways ${where}`] : []);
 
 function selftest() {
@@ -100,6 +121,9 @@ function selftest() {
     ['SW-3', windowFaults('shop', { ...good, bottom: 400 }), []],
     ['SW-3', windowFaults('shop', { ...good, close: false }), []],
     ['SW-4', panFaults('in town', 14), panFaults('in town', 0)],
+    ['SW-7', drawnFaults('shop', { lists: 2, spilled: [], small: [] }), drawnFaults('shop', { lists: 0, spilled: [], small: [] })],
+    ['SW-8', drawnFaults('talents', { lists: 0, spilled: [{ words: 'Allocate Manually', px: 36 }], small: [] }), []],
+    ['SW-9', drawnFaults('tower', { lists: 0, spilled: [], small: [['.tt-climb-stage', 140, 220]] }), []],
   ];
   const bad = cases.filter(([id, red, green]) => !(red.length && red.every((r) => r.startsWith(id)) && !green.length));
   console.log(bad.length ? 'safari-walk --selftest: RED ' + JSON.stringify(bad) : `safari-walk --selftest: ${cases.length} planted faults read, the clean ones pass`);
@@ -141,6 +165,7 @@ async function walk(engine, name) {
   note(worldFaults('town', await readWorld(page)));
   note(panFaults('in town', await sideways(page)));
 
+  let heard = p.errors.length;
   for (const w of SHELL_WINDOWS.filter((x) => !NOT_ALONE.has(x.id))) {
     const asked = await page.evaluate((id) => {
       document.querySelectorAll('[data-hs-close]').forEach((b) => { if (b.offsetParent) b.click(); });
@@ -156,7 +181,10 @@ async function walk(engine, name) {
     const seen = await readWindow(page, w.id);
     windows[w.id] = seen;
     note(windowFaults(w.id, seen));
+    note(drawnFaults(w.id, await readDrawn(page, w.id, engine === 'webkit')));
     note(panFaults('with ' + w.id + ' open', await sideways(page)));
+    if (p.errors.length > heard) say('page error with ' + w.id + ' open: ' + p.errors.slice(heard).join(' | ').slice(0, 300));
+    heard = p.errors.length;
     await p.shot('window-' + w.id);
     await step('SW-3', w.id + ' closes by a tap', async () => {
       await press(page, '[data-hs-win="' + w.id + '"] [data-hs-close]');

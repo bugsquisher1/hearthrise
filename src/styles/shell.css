@@ -497,6 +497,13 @@
    specificity, under whatever a field's own rule says. tests/field-contrast.mjs reads every field in the game. */
 :where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) { background: var(--bg-0); color: var(--ink); }
 :where(input, textarea)::placeholder { color: var(--ink-3); }
+/* A LIST OF CHOICES IN SAFARI'S ENGINE (tools/qa/safari-walk.mjs SW-7): left native, WebKit may paint its own white box over the dark ground and the
+   light words vanish. Its own look goes and the point is drawn here; only WebKit knows hanging-punctuation, so every other browser keeps its own. */
+@supports (hanging-punctuation: first) {
+  select { -webkit-appearance: none; appearance: none; padding-right: 20px;
+    background-image: linear-gradient(135deg, var(--gold) 50%, transparent 50%) !important; background-position: right 7px center !important;
+    background-size: 6px 6px !important; background-repeat: no-repeat !important; }
+}
 /* A SUNK FIELD: a well one art px deep, never a hairline box (search, selects, amounts, names, the report box, the share codes). */
 .hw-search, .hs-win .hh-select, .hs-win .hh-num, .st-search, .st-select, .hf-name, .hf-link, .hcl-field, .hc-field, .rp-text, .hps-code, .hps-paste {
   border: 0; border-radius: 0; background: var(--bg-0); box-shadow: var(--steel-well);

@@ -1,0 +1,123 @@
+diff --git a/src/core/hunt/amount.js b/src/core/hunt/amount.js
+index bbaf3a0a86..3e2d869ac2 100644
+--- a/src/core/hunt/amount.js
++++ b/src/core/hunt/amount.js
+@@ -47,12 +47,13 @@ import { imbueRows, convertMult } from '../imbue.js';
+ import { elementOn } from './targeting.js';
+ import { dangerOn, itemLevelOf } from './danger.js';
+ import { isHero, isMonster } from './sides.js';
++import { MONSTERS as LABROWS } from '../../data/monsters.js';
+ 
+ const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+ const int = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : 0; };
+ const lvOf = (u) => (u && Number.isInteger(u.heroLv) && u.heroLv >= 1 ? u.heroLv : 1);
+ const S = 1 + DANGER.powerStep;
+-const CAP = GEAR_STEPS.conditionalStepsMax;
++const CAP = 20;
+ 
+ /** The display curve of health at Level `level` (VITALS, no armor bonus): what a share of health is read against. Its one home is the data
+     (core-model.js refHealthOf), which the skill clock counts in too. */
+@@ -134,6 +135,8 @@ export function stepsOf(mult) {
+ }
+ /* a gain held to the conditional ceiling; a cost whole */
+ const held = (n) => (n > CAP ? CAP : n);
++const LABW = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}').wk || CAP;
++const heldW = (n) => (n > LABW ? LABW : n);
+ /** WHAT A MARK, A SICKNESS AND A CHILL REALLY DO in a hunt, for the words beside them (src/shell/action-facts.js): the whole percent a blow
+     moves once the row's permille is held steps, as blowAmount applies it. A Mark of 200 and a Sickness of 100 both answer 7. */
+ export const heldMorePct = (pm) => Math.round((ratioOf(held(stepsOf(1 + pm / 1000))) - 1) * 100);
+@@ -215,8 +218,14 @@ function heroRows(u, channel, c, inst, other) {
+ /* CRIT, THE WEAPON WEAKNESS AND BANE, each held to the conditional ceiling on its own, as a mark, a slow and an element's answer are (27 D-8).
+    They shared the gear slice with the worn Traits until 2026-12-22, and a crit build with the right weapon filled it alone, so every damage
+    Trait it wore added nothing. */
++const LABM = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}').wm || null;
++const FAMBP = { 580: 'sword', 595: 'sword', 740: 'hammer', 600: 'ranged', 820: 'magic' };
++const labWeak = (inst, u, t) => {
++  const row = LABM && inst.monsters && inst.monsters[t.kind] || LABROWS[t.kind], f = FAMBP[u.blowBp];
++  return !LABM || !row ? 0 : row.weaponWeak === f ? stepsOf(1 + LABM[0]) : (row.weaponResist || []).includes(f) ? stepsOf(1 - LABM[1]) : 0;
++};
+ const strikeSteps = (u, c) => held(stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1)))
+-  + Math.max(0, held(stepsOf(int(c.answerPm || 1000) / 1000))) + Math.max(0, held(stepsOf(int(c.banePm || 1000) / 1000)));
++  + Math.max(0, heldW(stepsOf(int(c.answerPm || 1000) / 1000))) + Math.max(0, held(stepsOf(int(c.banePm || 1000) / 1000)));
+ 
+ /**
+  * THE OLD CHAIN'S CONDITIONAL STEPS (damage.js hurt, abilities.js and status.js off the scale: Krell's Hall, the Catacombs, the Burning Tower).
+@@ -258,12 +267,12 @@ export function blowAmount(inst, c) {
+       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
+       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
+       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
+-      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c)
++      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, LABM ? { ...c, answerPm: 1000 } : c) + labWeak(inst, source, target)
+         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0);
+     }
+     /* the monster's element answer: a weakness is a held gain, a resistance a whole cost */
+     const e = stepsOf(c.el / 1000);
+-    cond += e > 0 ? held(e) : e;
++    cond += e > 0 ? heldW(e) : e;
+   } else {
+     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
+     const L = lvOf(target);
+diff --git a/src/core/hunt/danger.js b/src/core/hunt/danger.js
+index 68f3afc995..d0e9544cd4 100644
+--- a/src/core/hunt/danger.js
++++ b/src/core/hunt/danger.js
+@@ -45,13 +45,14 @@ export const PERSISTED = Object.freeze({
+   pack: Object.freeze([['down', 'int']]),
+ });
+ 
++const LABD = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}').deep || 0;
+ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+ const clampStep = (s) => Math.max(0, Math.min(DANGER.stepMax, Number.isInteger(s) ? s : 0));
+ /* THE TOP OF THE GROUND (lane/r10-more-grounds; 12-targets.md 3.2): no step past its band's topStep (DANGER_GROUNDS), so the climb stops at
+    depth 20 on every stance and a start held from before plays there; a ground with no row is held only by the scale's stepMax. */
+ const stepOn = (ground, s) => {
+   const row = groundRow(ground);
+-  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax, clampStep(s));
++  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep + LABD : DANGER.stepMax, clampStep(s));
+ };
+ 
+ /** True when this world plays the Danger scale (its plan named a stance). The server freezes a stance only on a ground of
+@@ -232,7 +233,8 @@ export const powStep = powSquare;
+    (a shallower hold earns less a kill, so depth always pays). */
+ function gapOf(ground, step, level = null) {
+   const row = groundRow(ground), ref = row ? payRefOf(row) : 0;
+-  return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
++  const LABDX = row && step > row.topStep ? LABD : 0;
++  return Math.min(PAY.gapMax + LABDX, row ? row.topStep + LABDX - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
+ }
+ /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
+    take, 0 with no Level (the dial, the drops) or off the scale. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
+@@ -495,7 +497,8 @@ export function pullEnds(inst, sc, cleared = false) {
+       if (w.clean >= CLIMB.cleanRun) { why = 'climb'; to = from + w.climb; w.climb = Math.min(CLIMB.climbMax, w.climb * 2); w.clean = 0; }
+     }
+   } else { w.clean = 0; w.climb = 1; }
+-  w.danger = stepOn(inst.ground, to);
++  { const nr = why === 'death' && own(RISKS, st.afterDeath) ? st.afterDeath : w.risk, t = stepOn(inst.ground, to), row = groundRow(inst.ground);
++    w.danger = LABD && nr !== 'bold' && row ? Math.min(t, row.topStep) : t; }
+   /* A FALL BACK NAMES ITS CAUSE (R2): the hero that broke the pull off (its seat, when it has one) and the monster whose blow did it */
+   const cause = why === 'fall' || why === 'death'
+     ? { ...(Number.isSafeInteger(w.lowHero) ? { hero: w.lowHero } : {}), monster: w.lowBy || 'unknown' } : null;
+diff --git a/src/core/temper-steps.js b/src/core/temper-steps.js
+index 4fd166aa84..3321b70d2c 100644
+--- a/src/core/temper-steps.js
++++ b/src/core/temper-steps.js
+@@ -57,5 +57,6 @@ export function seatPrice(slot, ranks, itemLevel) {
+ 
+ /** The item Levels Temper adds on `slot` (danger.js gearPartPm): the seated ranks the server sent, x ilPerRank. 0 with none. */
+ export function temperLevelsOn(temperSteps, slot) {
++  if (temperSteps && temperSteps.lab) return temperSteps.lab[slot] || temperSteps.lab.all || 0;
+   return temperSteps && own(temperSteps, slot) ? Math.min(T.ranks, whole(temperSteps[slot])) * T.ilPerRank : 0;
+ }
+diff --git a/src/data/gear-steps.js b/src/data/gear-steps.js
+index 3f9d076fba..ccde315c39 100644
+--- a/src/data/gear-steps.js
++++ b/src/data/gear-steps.js
+@@ -95,7 +95,7 @@ export const GEAR_STEPS = Object.freeze({
+   /* soloCellMax (the designer, lane/hunt-drops 2026-12-20): a ground that drops ONE Trait slot (the Mill Cellar's helmets) holds its whole
+      pool, up to one Trait a seat, in that cell. Slot first then changes nothing: one cell of five dilutes as five cells of one do */
+   traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),
+-  conditionalStepsMax: 20,
++  conditionalStepsMax: JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}').tcap || 20,
+   traitAverageSharePm: 500,
+   dominanceMaxPm: 400,
+   rankDepths: Object.freeze([1, 8, 15]),

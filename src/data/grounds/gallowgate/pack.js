@@ -87,6 +87,7 @@ export default definePack({
     gravedigger_ox: {
       name: 'Gravedigger Ox', icon: '🐂', tier: 6, level: 163, cls: 'mammal', family: 'Mammal', speed: 2400,
       /* the tank: a great black ox that pulls the body carts. Slow and thick */
+      weaponWeak: 'axe',
       role: 'brute',
       drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.395, ch: 0.285, band: 'common' }, { id: 'ox_yoke_pin', everyHours: 0.987, ch: 0.114, band: 'uncommon' }],
       hp: 350, atk: 142, aim: 125, evasion: 79, def: 39, xp: 4241, gp: [51, 155], formula: true },

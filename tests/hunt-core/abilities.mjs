@@ -44,15 +44,19 @@ const cases = {
     if (new Set(loose.map((id) => M.ITEMS[id].family)).size !== loose.length || !loose.every((id) => M.runes.runeTierOf(M.ITEMS[id]) === 1)) return 'an uncrafted family has more than its one old rune: ' + loose;
     const inactive = Object.values(M.AD.ABILITIES).filter((r) => !r.active).map((r) => r.id).sort();
     if (JSON.stringify(inactive) !== '[]') return 'held rows changed: ' + JSON.stringify(inactive);
+    /* NO WEAPON TYPES SHARE A MOVE (owner 2026-12-23: "No weapons should share skills"): each live row is one weapon type's own. The dark sample's
+       Brand and Reave (NECRO_STORM) name two, so they are given one each before they are lit. */
+    const shared = Object.values(M.AD.ABILITIES).filter((r) => r.disciplines.filter((d) => M.AD.DISCIPLINE_IDS.includes(d)).length !== 1).map((r) => r.id);
+    if (shared.length) return 'moves held by more than one weapon type, or none: ' + shared;
     /* THE TANK RUNES' RULES (board 2026-11-19 section 6): a party row heals or shields, a shape lands numbers or a status, a row is
        alone or party only. Each defect planted beside the real table must be refused, and each sound twin taken. */
-    const base = { n: 'Test', disciplines: ['shield'], lane: 'support', cdMs: 6000, mana: 6, ammo: 0, magicXpMult: 0, active: true, rune: null };
+    const base = { n: 'Test', type: 'primary', disciplines: ['shield'], lane: 'support', cdMs: 6000, mana: 6, ammo: 0, magicXpMult: 0, active: true, rune: null };
     const plant = (r) => M.AD.validate({ ...M.AD.ABILITIES, [r.id]: { ...base, ...r } }).filter((m) => m.startsWith(r.id + ':'));
     for (const [r, want] of [
       [{ id: 'zz_hollow_party', target: 'party', radius: 8 }, 'neither heal nor shield'],
       [{ id: 'zz_both_party', target: 'party', radius: 8, healPm: 500, shieldPm: 1000 }, 'one number'],
       [{ id: 'zz_blind_party', target: 'party', shieldPm: 1000 }, 'radius'],
-      [{ id: 'zz_empty_ring', target: 'ring', maxHits: 8 }, 'no hitPm and no status'],
+      [{ id: 'zz_empty_ring', target: 'ring', maxHits: 8 }, 'a shape with no hitPm'],
       [{ id: 'zz_frost_ring', target: 'ring', maxHits: 8, status: 'chill', element: 'frost' }, 'lands no blow'],
       [{ id: 'zz_empty_hit', target: 'enemy' }, 'a damaging target with no hitPm and no status'],
       /* THE ANSWERS TO A WIND-UP (wave 3): only on a row that reaches monsters, a push in whole sub-steps under the bound */
@@ -72,7 +76,7 @@ const cases = {
       const got = plant(r);
       if (!got.some((m) => m.includes(want))) return r.id + ' was not refused for "' + want + '": ' + JSON.stringify(got);
     }
-    for (const r of [{ id: 'zz_slam', target: 'ring', maxHits: 8, status: 'chill', party: true }, { id: 'zz_shell', target: 'party', radius: 8, shieldPm: 1000, base: 30, party: true },
+    for (const r of [{ id: 'zz_slam', target: 'ring', maxHits: 8, hitPm: 300, status: 'chill', party: true }, { id: 'zz_shell', target: 'party', radius: 8, shieldPm: 1000, base: 30, party: true },
       /* (one target that lands only its status, Parry; a strike that answers a wind-up, Stagger) */
       { id: 'zz_parry', target: 'enemy', status: 'parried' }, { id: 'zz_stagger', target: 'enemy', hitPm: 500, interrupts: true, pushMs: 1000 },
       /* (a strike that lands double alone, Green Sickness's rule) */
@@ -354,22 +358,64 @@ const cases = {
     /* the client: the server's store rows, bag and skills, as the bar holds them */
     const store = M.SB.BASIC_SUPPLIES.map((b) => ({ id: b.id, kind: b.kind, partner: b.partner, amount: b.heals || b.mana || 0, price: b.price }));
     const ctx = { bag: [], store, skills: { magic: { xp: M.XP.skillXpForLevel('magic', lv), level: lv } }, set: { supplySource: 'mine', onEmpty: 'switch' } };
-    /* THE SPELL RULE, typed: the engine's hit rolls max(ceil(top / 2), base lo)..max(top, base hi) of a blow of 40, at the cast's power; the
-       bar says the share in % of Max Hit at that power, and the floor at that power */
+    /* THE SPELL RULE, typed: off the scale the engine's hit rolls max(ceil(top / 2), base lo)..max(top, base hi) of a blow of 40, at the cast's
+       power; the bar says what that averages against a basic attack (three quarters of the share over half the blow), never a least or a most */
     const top = Math.floor((40 * fb.hitPm) / 1000), lo = Math.floor((Math.max(Math.ceil(top / 2), fb.base[0]) * cast.power) / 1000), hi = Math.floor((Math.max(top, fb.base[1]) * cast.power) / 1000);
-    const hiPct = Math.round((fb.hitPm * cast.power) / 10000), loPct = Math.round(hiPct / 2);
+    const pct = Math.round((fb.hitPm * 1.5 * cast.power) / 10000);
     if (row.n !== 'Scored Fire Rune') return 'the store\'s tier-2 Fire rune is named ' + JSON.stringify(row.n) + ', not by its tier ("Scored Fire Rune")';
-    const want = ['Cost: ' + cast.mana + ' mana, 1 Scored Fire Rune per 2 casts (' + row.price + ' g)', 'Each monster hit: ' + loPct + '% to ' + hiPct + '% of Max Hit as ember',
-      'Never less than ' + Math.floor((fb.base[0] * cast.power) / 1000) + '–' + Math.floor((fb.base[1] * cast.power) / 1000) + ' a hit',
+    const want = ['Cost: ' + cast.mana + ' mana, 1 Scored Fire Rune per 2 casts (' + row.price + ' g)', 'Each monster hit: ' + pct + '% of basic attack damage as Fire',
       (fb.cdMs / 1000) + 's cooldown', 'When it would hit at least 2 monsters'];
     const said = M.shell.facts.hoverLines(slot, ctx, null, null).map((l) => l.text);
     if (JSON.stringify(said) !== JSON.stringify(want)) return 'the hover reads ' + JSON.stringify(said) + ', the engine cast ' + JSON.stringify(want);
-    if (hits.length !== 2 || hits.some((n) => n < lo || n > hi)) return 'the engine landed ' + JSON.stringify(hits) + ' where the bar says ' + lo + '–' + hi;
+    if (hits.length !== 2 || hits.some((n) => n < lo || n > hi)) return 'the engine landed ' + JSON.stringify(hits) + ' where its share of a blow of 40 is ' + lo + '–' + hi;
     /* Configure action's facts carry the same lines (the hover is their subset), and the cast's mana is what a short hero waits for */
     const f = M.shell.facts.factsOf(slot.action, ctx);
-    if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect[1] !== want[2] || f.cooldown !== want[3]) return 'Configure action reads other facts: ' + JSON.stringify(f);
+    if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect.length !== 1 || f.cooldown !== want[2]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
     return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+  },
+  /* THE NUMBER ON THE LINE IS WHAT THE FIGHT LANDS (owner's brief 2026-12-22, section 7). The lines promised "half to all of" a share of Max Hit and
+     "never less than" the beginner's floor; a hunting ground lands neither (amount.js: the average, 20% each way, no floor). 500 real casts over
+     500 real basic attacks of the same hero, on a hunting ground at an even gap and off the scale: the line's percent within 4%. */
+  'a-line-is-what-the-fight-lands': (M) => {
+    if (!M.shell) return null;
+    const G = 'hasks_ford', g = M.DD.DANGER_GROUNDS[G], skills = Object.fromEntries(['magic', 'melee'].map((k) => [k, { level: 30, xp: M.XP.skillXpForLevel(k, 30) }]));
+    const store = M.SB.BASIC_SUPPLIES.map((b) => ({ id: b.id, kind: b.kind, partner: b.partner, amount: 0, price: b.price }));
+    for (const risk of ['steady', null]) for (const [id, role, rune] of [['power_strike', 'tank'], ['fireball', 'mage', 'fire'], ['greater_mend', 'healer', 'water'], ['arcane_barrier', 'mage', 'earth']]) {
+      const action = { type: 'ability', id, ...(rune ? { store: 'plain_' + rune + '_rune' } : {}) };
+      const average = (casting) => {
+        const rng = rngOf(M, 7);
+        let sum = 0, n = 0;
+        for (let i = 0; i < 500; i++) {
+          const x = oneHero(M, { hp: 5e5, maxHp: 1e6, mana: 5000, maxMana: 5000, maxHit: 10000, role, acc: 1000, swingLeftMs: 0, target: 10 },
+            { hs: supplySession(M, { purse: 1000, runes: true }), bar: casting ? [{ action, conditions: [], join: 'and' }] : [], range: 7, skills: Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, v.xp])) },
+            [{ x: 13, y: 3, hp: 1e9, maxHp: 1e9 }]);
+          /* (the ground's reference hero: the settle writes these every boundary. Its blow is large, so no rounding is in the ratio) */
+          Object.assign(x.h, { heroLv: g.refLevel, gearPm: 1000 * g.gearLevel, armorGearPm: 0, wardPm: 0, skillGapPm: 0, blowBp: 740000 });
+          if (risk) { x.inst.world.risk = risk; x.inst.ground = Object.assign({}, x.inst.ground, { id: G }); }
+          x.sc.rng = rng;
+          (casting ? M.abilities.castAbilities : M.damage.resolveAttacks)(x.inst, x.sc);
+          for (const e of x.sc.events) if (e.u === 1 && ['dmg', 'heal', 'shield'].includes(e.type)) { sum += e.amount; n++; }
+        }
+        return n === 500 ? sum / n : NaN;
+      };
+      const line = M.shell.facts.factsOf(action, { bag: [], store, skills, set: { supplySource: 'mine', onEmpty: 'switch' } }).numbers.join(' | ');
+      const said = Number((line.match(/(\d+)% of basic attack damage/) || [])[1]), played = (100 * average(true)) / average(false);
+      if (!(Math.abs(said / played - 1) < 0.04)) return id + (risk ? ' on ' + G : ' off the scale') + ' reads "' + line + '", the fight lands ' + played.toFixed(1) + '% of a basic attack';
+      if (/at least|never less|Max Hit/i.test(line)) return id + ' promises a bound: ' + line;
+    }
+    return null;
+  },
+  /* A RUNE'S CARD NAMES EVERY SPELL THAT SPENDS IT: by name, as "Your <family> spells", or the shields as "your shield spells" (the Water rune left
+     out Spring Tide, the Rupture rune Gash, the Earth rune Stagger). */
+  'a-rune-names-its-spells': (M) => {
+    if (!M.shell) return null;
+    const words = readFileSync(join(M.root, 'src/data/item-descriptions.js'), 'utf8');
+    for (const a of Object.values(M.AD.ABILITIES).filter((x) => x.active && x.rune)) {
+      const said = (words.match(new RegExp("^  '" + a.rune + "': '((?:[^'\\\\]|\\\\.)*)'", 'm')) || [])[1] || '', label = M.runes.RUNE_FAMILIES[M.ITEMS[a.rune].family].label;
+      if (!said.includes(a.n) && !said.includes('Your ' + label + ' spells') && !(M.AD.shells(a) && /your shield spells/i.test(said))) return 'the ' + a.rune + '\'s card leaves out ' + a.n + ': ' + JSON.stringify(said);
+    }
+    return null;
   },
   /* NEVER AUTO-PICKED: a freshly picked rune spell starts on Plain, the choices run cheapest tier first, and a default bar names Plain or nothing. */
   'a-deeper-rune-is-opt-in': (M) => {
@@ -658,25 +704,30 @@ const cases = {
      the three), it heals its own caster on the heal lane with mana and no rune, it needs missing HP (at full health it
      never casts, so it never pays Magic XP for nothing), and it pays Magic at the physical builds' quarter. */
   'mend-heals-only-the-hurt': (M) => {
-    const mend = M.AD.ABILITIES.mend;
-    for (const w of ['sword', 'axe', 'ranged', 'wand', 'staff']) {
-      const setup = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [{ action: { type: 'ability', id: 'mend' }, conditions: [], join: 'and' }], partyRoles: [] });
-      if (!setup.slots.some((r) => r.slot.action.id === 'mend')) return 'a ' + w + ' hero cannot keep Mend on its bar';
+    /* MEND IS EACH WEAPON'S OWN RECOVERY (owner 2026-12-23: "no weapons share skills anymore"): a saved bar's Mend slot plays the move that took over
+       from it (abilities.js `takes`), and a wand, which has none, drops the slot. The stored slot keeps its conditions. */
+    const own = { shield: 'stand_fast', sword: 'reprisal', hammer: 'dig_in', axe: 'red_harvest', bow: 'bind_wounds', crossbow: 'take_cover', wand: null, staff: 'clear_spring' };
+    for (const [w, id] of Object.entries(own)) {
+      const saved = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 40 }], join: 'and' };
+      const got = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [saved], partyRoles: [] }).slots.find((r) => r.slot.conditions.some((c) => c.metric === 'self_hp_pct' && c.value === 40));
+      if ((got ? got.slot.action.id : null) !== id) return 'a ' + w + ' hero\'s saved Mend slot plays ' + (got ? got.slot.action.id : 'nothing') + ', not ' + id;
+      if (saved.action.id !== 'mend') return 'the stored slot was rewritten to ' + saved.action.id;
     }
+    const row = M.AD.ABILITIES.stand_fast;
     const run = (hp) => {
-      const x = oneHero(M, { hp, maxHp: 100, mana: 100, maxMana: 100 }, { bar: ['mend'] }, [{ x: 13, y: 3, hp: 500, maxHp: 500 }]);
+      const x = oneHero(M, { hp, maxHp: 100, mana: 100, maxMana: 100 }, { bar: ['stand_fast'] }, [{ x: 13, y: 3, hp: 500, maxHp: 500 }]);
       x.sc.rng = rngOf(M, 4);
       M.abilities.castAbilities(x.inst, x.sc);
-      return { x, cast: x.sc.events.find((e) => e.type === 'cast' && e.ability === 'mend') || null, heal: x.sc.events.find((e) => e.type === 'heal') || null };
+      return { x, cast: x.sc.events.find((e) => e.type === 'cast' && e.ability === 'stand_fast') || null, heal: x.sc.events.find((e) => e.type === 'heal') || null };
     };
     const full = run(100);
-    if (full.cast) return 'Mend cast at full health: ' + JSON.stringify(full.cast);
+    if (full.cast) return 'Stand Fast cast at full health: ' + JSON.stringify(full.cast);
     const hurt = run(40);
-    if (!hurt.cast || hurt.cast.mana !== mend.mana || hurt.cast.magicXpMult !== mend.magicXpMult || hurt.cast.supply) return 'a hurt hero did not cast Mend at its mana and no rune: ' + JSON.stringify(hurt.cast);
-    /* 11% of its own max HP (Tyler 2026-11-21, 32-4): 11 of 100 */
-    if (!hurt.heal || hurt.heal.u !== 1 || hurt.heal.t !== 1 || hurt.heal.amount !== Math.floor((100 * mend.healHpPm) / 1000) || hurt.x.h.hp !== 40 + hurt.heal.amount) return 'Mend did not heal its caster 11% of its max HP: ' + JSON.stringify(hurt.heal);
-    if (hurt.x.h.shield) return 'Mend left a shield (' + hurt.x.h.shield + ') instead of healing';
-    return mend.lane === 'heal' && mend.universal === true ? null : 'Mend is not a universal heal-lane row';
+    if (!hurt.cast || hurt.cast.mana !== row.mana || hurt.cast.magicXpMult !== row.magicXpMult || hurt.cast.supply) return 'a hurt hero did not cast Stand Fast at its mana and no rune: ' + JSON.stringify(hurt.cast);
+    /* its share of the caster's own max HP: 8 of 100 */
+    if (!hurt.heal || hurt.heal.u !== 1 || hurt.heal.t !== 1 || hurt.heal.amount !== Math.floor((100 * row.healHpPm) / 1000) || hurt.x.h.hp !== 40 + hurt.heal.amount) return 'Stand Fast did not heal its caster ' + row.healHpPm / 10 + '% of its max HP: ' + JSON.stringify(hurt.heal);
+    if (hurt.x.h.shield) return 'Stand Fast left a shield (' + hurt.x.h.shield + ') instead of healing';
+    return Object.values(M.AD.ABILITIES).some((r) => r.universal) ? 'an ability is every weapon\'s again' : null;
   },
   /* GREEN SICKNESS'S MARK (roadmap p22; Bible §17: a fixed, non-stacking ~10% vulnerability): every monster its area hits
      takes `takenPm` more from every blow while the mark lasts; a second cast refreshes the one stack; it wears off. */
@@ -857,7 +908,8 @@ const cases = {
     const L = M.AD.ABILITY_LANES;
     if (L.offense !== 2000 || L.support !== 2000 || L.heal !== 1000 || Object.keys(L).length !== 3) return 'the lanes are ' + JSON.stringify(L);
     for (const r of Object.values(M.AD.ABILITIES)) {
-      const want = M.AD.heals(r) ? 'heal' : M.AD.landsBlow(r) ? 'offense' : 'support';
+      /* (a party-only ability holds first and hits second: Frost Slam stays beside the Challenge, 2026-12-23) */
+      const want = M.AD.heals(r) ? 'heal' : M.AD.landsBlow(r) && r.party !== true ? 'offense' : 'support';
       if (r.lane !== want) return r.id + ' rides ' + r.lane + ', want ' + want;
     }
     const hs = supplySession(M, { bag: { iron_arrows: { loaded: 50 } } });
@@ -879,9 +931,9 @@ const cases = {
       M.abilities.castAbilities(x.inst, x.sc);
       return x;
     };
-    const hurt = run(40, ['power_strike', 'mend']);
-    if (JSON.stringify(casts(hurt.sc)) !== '["mend"]' || !(hurt.h.hp > 40)) return 'a hurt hero between pulls cast ' + JSON.stringify(casts(hurt.sc)) + ' (HP ' + hurt.h.hp + ')';
-    const full = run(100, ['mend', 'arcane_barrier']);
+    const hurt = run(40, ['power_strike', 'stand_fast']);
+    if (JSON.stringify(casts(hurt.sc)) !== '["stand_fast"]' || !(hurt.h.hp > 40)) return 'a hurt hero between pulls cast ' + JSON.stringify(casts(hurt.sc)) + ' (HP ' + hurt.h.hp + ')';
+    const full = run(100, ['stand_fast', 'arcane_barrier']);
     if (casts(full.sc).length) return 'a full-health hero cast ' + JSON.stringify(casts(full.sc)) + ' between pulls';
     const shell = run(70, ['arcane_barrier']);
     if (JSON.stringify(casts(shell.sc)) !== '["arcane_barrier"]' || shell.h.shield !== M.AD.ABILITIES.arcane_barrier.base) return 'a hurt hero between pulls raised no shell: ' + JSON.stringify(casts(shell.sc));
@@ -965,9 +1017,9 @@ const cases = {
      kill, no HP lost), a monster further off untouched. PIECE 3, CHILL BY RUNE TIER: the version is the rune tier, so a Scored Ice
      Rune at Melee 15 chills 35% (slowAt, the stack's scale fixed as it lands), and a landing on a monster already chilled weaker lifts
      it (never lowers). The store rune chills at its version's full strength: a status is never cut by the store's share. */
-  'frost-slam-chills-without-a-blow': (M) => {
+  'frost-slam-hits-and-chills': (M) => {
     const row = M.AD.ABILITIES.frost_slam, chill = M.AD.ABILITIES.hoarfrost && M.status.statusRow('chill');
-    if (!row || row.target !== 'ring' || M.AD.landsBlow(row) || row.status !== 'chill' || row.party !== true) return 'Frost Slam is no party-only ring of chill: ' + JSON.stringify(row);
+    if (!row || row.target !== 'ring' || row.hitPm !== 300 || row.lane !== 'support' || row.status !== 'chill' || row.party !== true) return 'Frost Slam is no party-only ring of blow and chill: ' + JSON.stringify(row);
     const want = [300, 350, 400, 450, 500];
     for (let tier = 1; tier <= 5; tier++) {
       const got = M.ST.slowAt(chill, M.status.stackScale(chill, { runeTier: tier }));
@@ -988,7 +1040,9 @@ const cases = {
     };
     const a = run({ chalked_ice_rune: { loaded: 3 } }, row.unlock);
     if (!a.cast || a.cast.ability !== 'frost_slam' || a.cast.version !== 1) return 'Frost Slam did not cast version I in a party: ' + JSON.stringify(a.cast);
-    if (a.ev.some((e) => e.type === 'dmg' || e.type === 'kill' || e.type === 'death') || a.ms.some((m) => m.hp !== 500)) return 'Frost Slam struck a blow: ' + JSON.stringify(a.ev.filter((e) => e.type !== 'cast'));
+    /* 2026-12-23: 30% of the tank's own largest blow on each monster beside it, never on the one 4 tiles off, and the store's rune lands its share */
+    const hits = (r) => r.ev.filter((e) => e.type === 'dmg' && e.ability === 'frost_slam');
+    if (JSON.stringify(hits(a).map((e) => e.t)) !== '[10,11,12]' || a.ms[3].hp !== 500) return 'Frost Slam struck ' + JSON.stringify(hits(a).map((e) => [e.t, e.amount])) + ', want each of the three beside the tank once';
     if (JSON.stringify(a.slows) !== '[[300],[300],[300],[]]') return 'the chill landed ' + JSON.stringify(a.slows) + ', want 30% on the three beside the tank and none on the one 4 tiles off';
     if (M.damage.slowed(a.ms[0], 2000) !== 2600) return 'a chilled 2 s swing waits ' + M.damage.slowed(a.ms[0], 2000);
     const b = run({ scored_ice_rune: { loaded: 3 } }, 15);
@@ -1027,9 +1081,9 @@ const cases = {
     const { factsOf, aloneReason, aloneNote } = M.shell.facts;
     const slam = factsOf({ type: 'ability', id: 'frost_slam' }), shell = factsOf({ type: 'ability', id: 'shelter' });
     const say = (f) => [f.type, f.alone, ...f.effect, f.unlock].join(' | ');
-    if (say(slam) !== 'Chills monsters next to you | Party only | Causes chill for 4s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
-    /* (THE SPELL RULE: its shell is a share of the tank's blow, version I with no rune read, never under its beginner's floor) */
-    if (say(shell) !== 'Shields every hero near you | Party only | Blocks damage up to 289% of Max Hit | Never less than 30 | Unlocks at Melee 20') return 'Shelter reads ' + say(shell);
+    if (say(slam) !== 'Hits up to 8 adjacent monsters | Party only | Each monster in range: 45% of basic attack damage as Ice | Causes chill for 4s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
+    /* (THE SPELL RULE: its shell is a share of the tank's blow, version I with no rune read) */
+    if (say(shell) !== 'Shields every hero near you | Party only | Shield: 578% of basic attack damage | Unlocks at Melee 20') return 'Shelter reads ' + say(shell);
     const deep = factsOf({ type: 'ability', id: 'frost_slam', store: 'plain_graven_ice_rune' }, { bag: [], skills: { melee: { level: M.runes.versionLevel(5, 'melee') } }, store: M.SB.BASIC_SUPPLIES.filter((b) => b.id === 'plain_graven_ice_rune') });
     if (!deep.effect.includes('Causes chill for 4s: enemy deals 7% less damage')) return 'a Graven slam reads ' + JSON.stringify(deep.effect);
     const sl = { action: { type: 'ability', id: 'frost_slam' }, conditions: [], join: 'and' };
@@ -1092,16 +1146,16 @@ const cases = {
     const has = (x, type, effect, unlock) => x.type === type && effect.every((e) => x.effect.includes(e)) && x.unlock === unlock;
     /* (the words are the text home's, src/data/text/bar.js: the shipped target lines, a line's and a ring's own beside them) */
     const rows = [
-      ['raking_shot', 'Hits every monster on a 4-tile line', ['On the line: 40% to 80% of Max Hit'], 'Unlocks at Ranged 5'],
-      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster reached: 30% to 60% of Max Hit'], 'Unlocks at Melee 5'],
-      /* THE SPELL RULE: a share of the hero's blow, in % of Max Hit, and the row's beginner's floor (abilities.js base) */
-      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 27% to 53% of Max Hit as frost', 'Never less than 5–9 a hit', 'Causes chill for 4s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
-      ['spring_tide', 'Hero and nearby allies', ['Heals 951% of Max Hit', 'Never less than 150'], 'Unlocks at Magic 20'],
+      ['raking_shot', 'Hits every monster on a 4-tile line', ['Each monster in the line: 120% of basic attack damage'], 'Unlocks at Ranged 5'],
+      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster in range: 90% of basic attack damage'], 'Unlocks at Melee 5'],
+      /* THE SPELL RULE: a share of the hero's blow, said against its basic attack; the element by its own word, never its id */
+      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 80% of basic attack damage as Ice', 'Causes chill for 4s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
+      ['spring_tide', 'Hero and nearby allies', ['Heals for 1902% of basic attack damage'], 'Unlocks at Magic 20'],
     ];
     for (const [id, type, effect, unlock] of rows) if (!has(f(id), type, effect, unlock)) return id + ' reads ' + JSON.stringify(f(id));
     if (f('power_strike').unlock !== null) return 'a row with no unlock reads one: ' + f('power_strike').unlock;
     /* a status with no slow and no mark still says how long it lasts, and Sickness what it does */
-    if (!f('rend').effect.includes('Causes bleed for 6s') || !f('green_sickness').effect.includes('Causes sickness for 6s: enemy takes 7% more damage')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
+    if (!f('rend').effect.some((w) => w.startsWith('Causes bleed for 6s')) || !f('green_sickness').effect.includes('Causes sickness for 6s: enemy takes 7% more damage')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
     /* a Mark says what the hunt lands (amount.js heldMorePct: its 200 permille held to one tier), never its row's 20% */
     if (!f('hunters_mark').effect.includes('Target takes 7% more damage for 8s')) return 'Hunter\'s Mark reads ' + JSON.stringify(f('hunters_mark').effect);
     /* a shot spell's cost line says what each cast shoots (Raking Shot looses two of the bar's ammo), a plain one only mana */
@@ -1141,18 +1195,20 @@ const cases = {
       ['your target is winding up', 'Target is winding up']];
     return JSON.stringify(words) === JSON.stringify(wantWords) ? null : 'the Roads\' tests read ' + JSON.stringify(words);
   },
-  /* TURNING CUT ON EVERY MELEE WEAPON WITHOUT A SHIELD (Tyler 2026-11-16, from Andy: "Give it to all melee that doesn't have a shield on"):
-     every worn set that plays Melee damage keeps the slot (a sword alone, two axes, a club or hammer, bare hands) and every other one drops it
-     (hunt-spawn heroSetup, the key's discipline list), the tank's sword and shield first. A club at Melee 10, its unlock, casts it on its
-     starting rule and strikes all three monsters beside it, each for its share of the club's own blow; at Melee 9 it waits; the tank's set
-     never casts it. The card and a struck slot name every weapon that casts a move (not its first discipline's alone). */
-  'turning-cut-every-shieldless-melee': (M) => {
+  /* TURNING BLOW IS THE HAMMER'S (owner 2026-12-23: "No weapons should share skills"; every melee weapon without a shield before): only a club or
+     hammer keeps the slot, and a sword's or the axes' saved one plays the ring that took over from it (abilities.js `takes`). At its unlock it
+     strikes all three monsters beside the hero, each for its share of the hero's own blow; under it, it waits. The card and a struck slot name
+     the one weapon that casts it. */
+  'turning-blow-is-the-hammers': (M) => {
     const tc = M.AD.ABILITIES.turning_cut;
     const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: M.AD.suggestedTrigger(tc), join: 'and' };
     const setupOf = (key) => M.spawn.heroSetup({ weaponType: key, options: {}, bar: [slot], partyRoles: [] });
     for (const [key, row] of Object.entries(M.HR.ROLE_KEYS)) {
       const keeps = setupOf(key).slots.some((r) => r.slot.action.id === 'turning_cut');
-      if (keeps !== row.roles.includes('melee_dps')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
+      /* THE HAMMER'S OWN since 2026-12-23 (owner: "No weapons should share skills"): the sword's and the axes' saved slot plays the ring that took over */
+      if (keeps !== (row.discipline === 'club')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
+      const own = { sword: 'cross_cut', dual_axe: 'harrow' }[row.discipline];
+      if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Turning Blow does not play ' + own;
     }
     const fight = (key, lv) => {
       const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
@@ -1172,12 +1228,11 @@ const cases = {
     if (!M.shell) return null;
     const { factsOf, reasonOf } = M.shell.facts;
     const req = (id) => factsOf({ type: 'ability', id }).requires;
-    if (!req('turning_cut').includes('Melee weapon (no shield)') || /sword/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
-    /* (Power Strike is every melee weapon's but the two axes', Tyler 32-3: the card names the weapons that cast it) */
-    if (/axe/i.test(req('power_strike')) || !/sword/i.test(req('power_strike')) || !/hammer/i.test(req('power_strike'))) return 'Power Strike, every melee weapon\'s but the axes\', reads ' + JSON.stringify(req('power_strike'));
-    if (!/shield/i.test(req('flame_strike')) || !/sword/i.test(req('flame_strike'))) return 'Flame Strike, a shield\'s and a sword\'s, reads ' + JSON.stringify(req('flame_strike'));
+    /* each card names the one weapon type that casts it */
+    if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
+    for (const id of ['power_strike', 'flame_strike']) if (!/sword and shield/i.test(req(id)) || /axe|hammer/i.test(req(id))) return id + ', a sword and shield\'s, reads ' + JSON.stringify(req(id));
     const struck = reasonOf({ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and', usable: false }, { discipline: 'shield', role: 'tank', slots: [], store: [], supplySource: 'store', onEmpty: 'switch' }, [], null, null, null, null);
-    return struck && struck.code === 'weapon' && struck.text.includes('Melee weapon (no shield)') ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
+    return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
   },
   /* HERO AREA ABILITIES BY SHAPE (lane/b-area-engine; Tyler 2026-11-08 "our heros some more aoe spells"): a LINE from the hero
      through its best aim, a RING round the hero up to maxHits, a hitPm row hitting for a share of the hero's own largest blow,
@@ -1253,10 +1308,10 @@ const cases = {
 /* THE TEST AREA ROWS (hero-area-shapes): planted beside Circle of Renewal in a copy of the tree under test, never shipped. */
 const AREA_ROWS = [['src/data/abilities.js', "    healPm: 1600, base: 25, whenBelowPct: 80, minHurt: 2, radius: 8, magicXpMult: 1600, versions: [50, 60, 72, 86, 104] }),\n",
   "    healPm: 1600, base: 25, whenBelowPct: 80, minHurt: 2, radius: 8, magicXpMult: 1600, versions: [50, 60, 72, 86, 104] }),\n"
-  + "  ab({ id: 'zz_line', n: 'Test Line', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 10, target: 'line', len: 4, hitPm: 800 }),\n"
-  + "  ab({ id: 'zz_ring', n: 'Test Ring', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 2, hitPm: 600,\n"
+  + "  ab({ id: 'zz_line', n: 'Test Line', type: 'area', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 10, target: 'line', len: 4, hitPm: 800 }),\n"
+  + "  ab({ id: 'zz_ring', n: 'Test Ring', type: 'area', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 2, hitPm: 600,\n"
   + "    trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }, { metric: 'in_fight', op: 'eq', value: true }] }),\n"
-  + "  ab({ id: 'zz_tide', n: 'Test Tide', disciplines: ['restoration'], lane: 'heal', cdMs: 60000, mana: 160, target: 'party', healPm: 1000, base: 150, radius: 8,\n"
+  + "  ab({ id: 'zz_tide', n: 'Test Tide', type: 'emergency', disciplines: ['restoration'], lane: 'heal', cdMs: 60000, mana: 160, target: 'party', healPm: 1000, base: 150, radius: 8,\n"
   + "    trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_60' }, { metric: 'in_fight', op: 'eq', value: true }] }),\n"]];
 /** A copy of `root`'s src/core + src/data with `edits` applied, loaded as the suite loads a tree: { M, done() }. */
 async function withRows(root, edits) {
@@ -1298,7 +1353,7 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true) interrupt(m, sc);\n', '']] },
   { name: 'a Parried stack is lost at a settle cut (the viewed hunt and the closed one part)', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/status.js', "export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]),", "export const PERSISTED = Object.freeze({ unit: Object.freeze([]),"]] },
-  { name: 'Gash cuts one monster', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "  ab({ id: 'gash', n: 'Gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'ring',", "  ab({ id: 'gash', n: 'Gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'enemy',"]] },
+  { name: 'Gash cuts one monster', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'ring',", "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'enemy',"]] },
   { name: 'a healer spell trains Magic at another rate', case: 'a-mage-and-a-healer-train-alike',
     edits: [['src/data/abilities.js', 'healPm: 3170, base: 50, whenBelowPct: 70, magicXpMult: 1600,', 'healPm: 3170, base: 50, whenBelowPct: 70, magicXpMult: 1200,']] },
   { name: "a healer's basic trains Magic at another rate", case: 'a-mage-and-a-healer-train-alike',
@@ -1405,15 +1460,15 @@ const mutants = [
   { name: '[rune supply] the bar takes any onEmpty', case: 'only-ticked-runes-then-on-empty',
     edits: [['src/core/hunt/conditions.js', "  if (a.onEmpty !== undefined && a.onEmpty !== sup.onEmpty) return { error: 'bad_on_empty' };\n", '']] },
   { name: '[spell-content] Mend casts at full health', case: 'mend-heals-only-the-hurt',
-    edits: [['src/core/hunt/abilities.js', "    case 'self': return pct(hero) < 100 ? hero : null;",
+    edits: [['src/core/hunt/abilities.js', "    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
       "    case 'self': return heals(row) || pct(hero) < 100 ? hero : null;"]] },
   /* the shield it plants is Mend's own amount (lane/c-hollow-proofs 2026-11-20, re-aimed by lane/c-spell-rule): dropping the heal line alone sent Mend
      down the shield path with no shield share on its row, makeEvent refused the empty amount and the throw read as the catch, the case unrun */
   { name: '[spell-content] Mend shields instead of healing', case: 'mend-heals-only-the-hurt',
     edits: [['src/core/hunt/abilities.js', '      if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }\n',
       "      if (heals(row)) { u.shield = amount().heal; u.shieldBy = u.id; sc.emit(makeEvent('shield', sc.atMs, { u: u.id, t: u.id, amount: u.shield })); break; }\n"]] },
-  { name: '[spell-content] Mend is kept off a physical bar', case: 'mend-heals-only-the-hurt',
-    edits: [['src/data/abilities.js', 'disciplines: DISCIPLINE_IDS, universal: true,', "disciplines: ['destruction', 'restoration'], universal: true,"]] },
+  { name: 'a saved Mend slot plays nothing (each weapon\'s own recovery)', case: 'mend-heals-only-the-hurt',
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) === id, o.level);']] },
   { name: '[spell-content] the sickness mark adds nothing', case: 'sickness-marks-what-it-hits',
     edits: [['src/core/hunt/damage.js', ' ? target.markPm : 0) + takenPmOf(target, inst);', ' ? target.markPm : 0);']] },
   { name: '[spell-content] an area spell marks only its aim', case: 'sickness-marks-what-it-hits',
@@ -1480,8 +1535,14 @@ const mutants = [
     edits: [['src/shell/action-facts.js', "(r.maxHits ? '_max' : '')", "''"]] },
   { name: '[area-client] a hitPm row says nothing of its damage', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', '    if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));\n', '']] },
-  { name: '[area-client] the share reads its top only', case: 'configure-words', also: ['src'],
-    edits: [['src/shell/action-facts.js', 'const hi = sharePct(r.hitPm, pm), lo = Math.round((hi * ABILITY_RULES.hitLowPm) / 1000);', 'const hi = sharePct(r.hitPm, pm), lo = hi;']] },
+  { name: '[words] a hit reads its share of the largest blow, not its average', case: 'a-line-is-what-the-fight-lands', also: ['src'],
+    edits: [['src/shell/cast-facts.js', '(share * (1000 + ABILITY_RULES.hitLowPm)) / 2000', 'share']] },
+  { name: '[words] a heal reads its share of the largest blow, not of a basic attack', case: 'a-line-is-what-the-fight-lands', also: ['src'],
+    edits: [['src/shell/cast-facts.js', 'const BASIC_AVG_PM = 500;', 'const BASIC_AVG_PM = 1000;']] },
+  { name: '[words] an element reads its id (as ember)', case: 'configure-words', also: ['src'],
+    edits: [['src/shell/action-facts.js', '{ element: elementName(r.element) }', '{ element: r.element }']] },
+  { name: '[words] the Water rune leaves out Spring Tide', case: 'a-rune-names-its-spells', also: ['src'],
+    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal, Clear Spring and Spring Tide use', 'Greater Mend, Circle of Renewal and Clear Spring use']] },
   { name: '[area-client] no unlock wording', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', 'effect, unlock: unlockLine(r),', 'effect, unlock: null,']] },
   { name: '[area-client] a slot under its unlock reads ready', case: 'configure-words', also: ['src'],
@@ -1495,18 +1556,16 @@ const mutants = [
   { name: '[area-client] a new pick keeps the last pick’s rule', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  return !conds || !conds.length || untouched ? startConditions(next) : conds;", '  return !conds || !conds.length ? startConditions(next) : conds;']] },
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
-    edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte');", '  const any = false;']] },
-  { name: '[turning cut] a sword alone\'s again (Tyler 2026-11-16: every melee weapon without a shield)', case: 'turning-cut-every-shieldless-melee',
-    edits: [['src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,"]] },
-  { name: '[turning cut] the tank\'s too', case: 'turning-cut-every-shieldless-melee',
-    edits: [['src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,"]] },
-  { name: '[turning cut] a move names its first discipline\'s weapons alone', case: 'turning-cut-every-shieldless-melee', also: ['src'],
-    edits: [['src/shell/action-facts.js', '  const ds = r.disciplines;\n', '  const ds = r.disciplines.slice(0, 1);\n']] },
+    edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte'), ids", '  const any = false, ids']] },
+  { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
+  { name: '[turning cut] the tank\'s too', case: 'turning-blow-is-the-hammers',
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
   /* THE TANK RUNE SPELLS (board 2026-11-19 section 6) */
   { name: '[tank runes] a party row with no heal passes validate', case: 'rows-validate',
     edits: [['src/data/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r)) bad(", "if (false) bad("]] },
   { name: '[tank runes] a shape with nothing to land passes validate', case: 'rows-validate',
-    edits: [['src/data/abilities.js', "&& r.hitPm === undefined && !r.status) {", "&& false) {"]] },
+    edits: [['src/data/abilities.js', "&& r.hitPm === undefined && (AREA_TARGETS.includes(r.target) || !r.status)) {", "&& false) {"]] },
   { name: '[alone rule] the alone rule on a party-only row passes validate', case: 'rows-validate',
     edits: [['src/data/abilities.js', "&& landsBlow(r) && !r.universal && r.party === undefined)) {", "&& landsBlow(r) && !r.universal)) {"]] },
   { name: '[alone rule] the retired alone gate passes validate', case: 'rows-validate',
@@ -1523,20 +1582,20 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', "  if (!u || u.shieldBy !== u.id) return 0;\n", '']] },
   { name: '[tank runes] a shell does not say who cast it', case: 'party-shield-shells-the-party',
     edits: [['src/core/hunt/shields.js', "  t.shieldBy = by ? by.id : null;\n", '']] },
-  { name: '[tank runes] a status-only ring strikes a blow', case: 'frost-slam-chills-without-a-blow',
-    edits: [['src/core/hunt/abilities.js', "        if (!blows) { afflict(m); continue; }\n", "        if (!blows) { landHit(inst, sc, u, m, 1, el, hitTag, sg); afflict(m); continue; }\n"]] },
-  { name: '[tank runes] Chill ignores the rune tier', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] Frost Slam deals no damage again', case: 'frost-slam-hits-and-chills',
+    edits: [['src/core/hunt/abilities.js', "      for (const m of reached) {\n        strike(m);\n", "      for (const m of reached) {\n        if (row.id !== 'frost_slam') strike(m);\n"]] },
+  { name: '[tank runes] Chill ignores the rune tier', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status.js', "  if (!ticks(row)) return row.tierPermille[tier - 1];\n", "  if (!ticks(row)) return 1000;\n"]] },
-  { name: '[tank runes] a slow reads its row, not its stack', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] a slow reads its row, not its stack', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status-effects.js', '  slowPm: (u, row, st) => slowAt(row, st.scale),', '  slowPm: (u, row) => row.slowPm,']] },
-  { name: '[tank runes] a stronger chill keeps the weaker stack', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] a stronger chill keeps the weaker stack', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status.js', "    if (!ticks(row)) for (const st of list) if (st.s === row.id && scale > st.scale) st.scale = scale;\n", '']] },
-  { name: '[tank runes] the store\'s chill is cut by its share', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] the store\'s chill is cut by its share', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/abilities.js', "runeTier: (v && v.version) || 1 }", "runeTier: v && v.pm < 1000 ? 1 : (v && v.version) || 1 }"]] },
   { name: '[tank runes] the slot fires alone (Tyler 2026-11-19: party only)', case: 'party-only-waits-alone',
     edits: [['src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '']] },
   { name: '[tank runes] Frost Slam is no longer party only', case: 'party-only-waits-alone',
-    edits: [['src/data/abilities.js', "n: 'Frost Slam', disciplines: ['shield'], party: true,", "n: 'Frost Slam', disciplines: ['shield'],"]] },
+    edits: [['src/data/abilities.js', "n: 'Frost Slam', type: 'control', disciplines: ['shield'], party: true,", "n: 'Frost Slam', type: 'control', disciplines: ['shield'],"]] },
   { name: '[tank runes] the bar never greys a party spell alone', case: 'tank-rune-words', also: ['src'],
     edits: [['src/shell/action-facts.js', "  return r && partyOnly(r, role) && alone === true ?", "  return false ?"]] },
   { name: '[tank runes] the card forgets Party only', case: 'tank-rune-words', also: ['src'],

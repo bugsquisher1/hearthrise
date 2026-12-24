@@ -22,10 +22,12 @@ export async function readWindows(o) {
     (document.querySelector('.hs-launchers') || document.body).appendChild(b);
     b.click();
     b.remove();
-    for (let i = 0; i < 60; i++) {
+    /* up to 10 s: a window's own files come the first time it opens, and a busy machine is slow to hand them over */
+    for (let i = 0; i < 200; i++) {
       await wait(50);
       /* tests/_client-harness.mjs winDrawn, put on the page by tests/window-rules.mjs: built, and no door's Loading line */
-      if (window.__winDrawn(id)) { await wait(250); return winOf(id); }
+      /* the Talents window has a door of its own: read before its page is built, it scores as nearly empty */
+      if (window.__winDrawn(id) && !(winOf(id) && winOf(id).querySelector('[data-rd-door]:not([data-rd-built])'))) { await wait(250); return winOf(id); }
     }
     return winOf(id);
   };

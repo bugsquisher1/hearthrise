@@ -2,7 +2,7 @@
 // src/shell/windows/hunts-depth.js — HUNTING DEPTH ON THE PICKED GROUND'S PAGE (?ui=iron; the owner-approved Hunts layout, 2026-12-22).
 //
 //   the hunt under way, while another ground is read: a press picks its page
-//   the ground cut open at Depths 1, 10 and 20; Last Hunt, Personal Best and Starting Depth; the 20-segment bar; what the Depth being read pays
+//   the ground cut open at Depths 1, 10 and 20; Last Hunt, Personal Best and Starting Depth; the bar, a segment a Depth; what the Depth being read pays
 //   HUNTING PERFORMANCE: the hero's best XP and Profit an hour there, once a hunt of ten minutes stands: recorded, never an estimate
 //   the Depth Guide's press, and the guide itself over the ground list and the map (./depth-guide.js, fetched the first time it opens)
 //   the fixed Hunting Risk's tooltips, and the Loot tab, which reads the same previewed Depth (./hunt-loot.js)
@@ -17,7 +17,8 @@ import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { LANG } from '../../data/lang.js';
-import { riskOn, dangerOf, depthOf } from '../../session/danger-sections.js';
+import { DEPTHS } from '../../data/danger.js';
+import { riskOn, dangerOf, depthNow } from '../../session/danger-sections.js';
 import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { stanceName } from './company-pane.js';
@@ -59,7 +60,7 @@ export const perfHtml = () => '<section class="hd-perf">' + IK.sec(t('depth.perf
 
 /* the hunt this hero is on, while the page shows another ground: where it stands now, by the server's own Depth, Risk and clock */
 function patchNowBar(det, cs, hunt) {
-  const bar = det.querySelector('.hd-now'), d = dangerOf(cs), on = d && d.playing && d.playing.hunt !== hunt ? d.playing : null, at = on ? depthOf(on.hunt, on.step) : null;
+  const bar = det.querySelector('.hd-now'), d = dangerOf(cs), on = d && d.playing && d.playing.hunt !== hunt ? d.playing : null, at = depthNow(on);
   prop(bar, 'hidden', !at);
   if (!at) return;
   const ms = sessionClockMs(analyzerOf(cs), serverNowOf(cs));
@@ -114,7 +115,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   const wide = Math.floor(box.clientWidth / 2);
   if (wide < 80) return;
   /* in a hunt the bar stands at the party's Depth now; before one, at the Depth the next hunt starts at */
-  const visited = f.last !== null, sel = sc.seen ? sc.seen.depth : 0, { own: at0, read } = readingAt(f, sel);
+  const visited = f.last !== null, sel = sc.seen ? Math.min(sc.seen.depth, f.of) : 0, { own: at0, read } = readingAt(f, sel);
   const sprite = featuredSprite(ctx.doc, hunt, () => ctx.refresh('hunts')), fit = sceneFit(box.clientWidth, sceneRoom(ctx.doc.defaultView.innerHeight), box.clientWidth >= BIG_PAGE ? [2, 3] : [2]);
   const cv = box.querySelector('.hd-scene'), sig = [hunt, fit.size, fit.px, f.levels.join(), !!sprite].join('|');
   if (cv.getAttribute('data-sig') !== sig) {
@@ -127,7 +128,7 @@ function patchSection(box, ctx, sc, hunt, f) {
     prop(el, 'hidden', n === null);
     if (n === null) return;
     if (mark && !mark.dpDrawn) { mark.dpDrawn = true; drawMark(mark, k); }
-    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n));
+    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n, f.of));
   };
   cell('last', f.live ? 'depth.now' : 'depth.last', f.last);
   cell('deep', 'depth.deep', visited ? f.deep : null);
@@ -136,9 +137,9 @@ function patchSection(box, ctx, sc, hunt, f) {
   cls(box, 'is-back', visited);
   /* a first visit reads what Depth is, a return where the last hunt ended and the next opens; in a hunt the readings say it all */
   prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
-  text(box.querySelector('.hd-intro'), visited ? t('depth.returns', { last: f.last, start: f.start }) : t('depth.intro', { of: f.of }));
+  text(box.querySelector('.hd-intro'), visited ? t('depth.returns', { last: f.last, start: f.start }) : t('depth.intro', { of: DEPTHS }));
   /* another Depth is read, never set: the line says where the hunt really starts */
-  const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0) }) : t('depth.stays_start', { at: ofDepths(at0) });
+  const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.of) }) : t('depth.stays_start', { at: ofDepths(at0, f.of) });
   const say = (d) => {
     const at = d || read, line = box.querySelector('.hd-read');
     text(box.querySelector('.hd-note'), at === at0 ? t('depth.select') : aside);
@@ -147,8 +148,8 @@ function patchSection(box, ctx, sc, hunt, f) {
     for (const [, k] of ROWS) text(line.querySelector('[data-k="' + k + '"] b'), times(f.factors[k][at - 1]));
   };
   say(0);
-  const bar = box.querySelector('.dp-bar'), key = [wide, at0, f.deep, f.last, sel, visited, LANG()].join('|');
-  const o = { w: wide, start: at0, deep: f.deep || 0, last: f.last || 0, end: f.deep === f.of, sel, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))),
+  const bar = box.querySelector('.dp-bar'), key = [wide, f.of, at0, f.deep, f.last, sel, visited, LANG()].join('|');
+  const o = { w: wide, of: f.of, start: at0, deep: Math.min(f.of, f.deep || 0), last: Math.min(f.of, f.last || 0), end: (f.deep || 0) >= f.of, sel, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))),
     pick: (d) => { sc.seen = sc.seen && sc.seen.depth === d ? null : { hunt, depth: d }; patchSection(box, ctx, sc, hunt, f); } };
   if (bar.dpKey === key && bar.dpBar) { bar.dpBar.o = o; if (bar.dpBar.hover) say(bar.dpBar.hover); return; }
   bar.dpKey = key;
@@ -161,7 +162,7 @@ function openGuide(sc, f) {
   if (!f) return;
   /* where the party stands (in a hunt) or would start, against the next Depth or the deepest it has reached; a ground never hunted: both ends */
   const from = Math.min(f.live && f.last !== null ? f.last : f.start, f.of - 1);
-  sc.cmp = f.last === null ? [1, f.of] : [from, Math.max(from + 1, f.deep || 0)];
+  sc.cmp = f.last === null ? [1, f.of] : [from, Math.min(f.of, Math.max(from + 1, f.deep || 0))];
 }
 
 /** The presses: the guide, its leaves, and the way back. True when it was one. */

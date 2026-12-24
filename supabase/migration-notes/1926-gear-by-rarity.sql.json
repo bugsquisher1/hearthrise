@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-djrvqr, 2026-12-23; Security S-266; for the release after v0.3.40): hr_perks_of names the rarity of each worn piece (`wornRarity`), so a Rare, a Very Rare and a Signature count +10, +20 and +30 item Levels in the fight. One new owner-only read, hr_worn_rarity_of; no verb, no grant, no price. After 1562-world-boss.sql (its image is pinned). EDGE-ORDER: before the engine that reads the key. CLIENT: after both."
+}

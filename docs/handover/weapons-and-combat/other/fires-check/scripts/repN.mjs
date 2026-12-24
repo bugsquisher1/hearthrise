@@ -1,0 +1,11 @@
+// Named pieces with a fixed Trait: share of the wearer's own events it holds on. Reads V.jsonl
+import {readFileSync,writeFileSync} from 'fs';
+const R=process.env.TREE||'/tmp/w/m40';const {TRAITS}=await import(R+'/src/data/gear-steps.js');const {ITEMS}=await import(R+'/src/data/items.js');const HR=await import(R+'/src/data/hunt-roles.js');const {imbueBandOf}=await import(R+'/src/core/imbue.js').catch(()=>({}));
+const V=readFileSync(process.argv[2]||'V.jsonl','utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(o=>!o.err&&o.F.length===4);
+const LABEL={tank:'Sword and Shield',sword:'Sword',hammer:'Hammer',axes:'Axes',bow:'Bow',crossbow:'Crossbow',mage:'Wand',healer:'Staff'};const W=Object.keys(LABEL);
+const fam={plate:['tank','sword','hammer','axes'],leather:['bow','crossbow'],cloth:['mage','healer']};
+const share=(k,w,risk)=>{const m={};for(const o of V){if(o.risk!==risk)continue;const i=o.seats.indexOf(w);if(i<0)continue;const v=o.F[i]['T:'+k];if(!v||!v[2])continue;const q=m[o.g]||(m[o.g]=[0,0]);q[0]+=v[2];q[1]+=v[3];}const s=Object.values(m).map(q=>q[1]/q[0]);return s.length?s.reduce((a,b)=>a+b,0)/s.length:0;};
+const wt=(it)=>{if(it.weaponType==='ranged')return it.twoHanded?['bow']:['crossbow'];if(it.weaponType==='magic')return HR.wornRoleKey({weapon:it.id},{[it.id]:it})==='wand'?['mage']:['healer'];return {sword:['tank','sword'],hammer:['hammer'],axe:['axes']}[it.weaponType]||W;};
+const f=(x)=>x===0?'0':x<0.0005?'<0.1%':(x*100).toFixed(x<0.0995?1:0)+'%';const out=[];
+for(const [id,t] of Object.entries(TRAITS))for(const [item,rank] of Object.entries(t.fixedOn||{})){const it={id:item,...(ITEMS[item]||{})};const ws=it.weaponType?wt(it):fam[it.armourClass]||(t.slot==='shield'?['tank']:W);const s=ws.map(w=>[w,share(id,w,'steady'),share(id,w,'bold')]);out.push({item:it.name||it.n||item,trait:t.name,rank,ws:s,best:Math.max(...s.flatMap(x=>[x[1],x[2]]))});}
+out.sort((a,b)=>a.best-b.best);let md='| Item | Trait | Share, Steady / Bold |\n|---|---|---|\n';for(const r of out)md+=`| ${r.item} | ${r.trait} ${'I'.repeat(r.rank)} | ${r.ws.map(x=>LABEL[x[0]]+' '+f(x[1])+' / '+f(x[2])).join(', ')} |\n`;writeFileSync('named-items.md',md);console.log(out.length);console.log(md.split('\n').slice(0,30).join('\n'));

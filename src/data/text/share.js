@@ -35,6 +35,7 @@ export const SHARE_TEXT = Object.freeze({
   now_none: 'Current: None',
   /* why a row is not sent */
   state_same: 'Same',
+  state_kept: 'Saved',
   state_closed: 'Locked',
   state_no_ground: 'Requires a Hunting Ground',
   state_unread: 'Loading…',
@@ -47,7 +48,7 @@ export const SHARE_TEXT = Object.freeze({
   err_unknown_ground: 'Unknown ground',
   err_unknown_stance: 'Unknown risk',
   err_unknown_talent: 'Unknown talent',
-  err_bad_build: 'Talents not connected',
+  err_bad_build: 'Invalid build',
 
   /* THE WHAT'S NEW CARD: the fresh line (a returning account only), the lead, then one label a feature */
   news_head: 'New in {version}',

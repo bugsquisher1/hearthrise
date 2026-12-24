@@ -8,7 +8,6 @@
 
 export const FIGHT_TEXT = Object.freeze({
   /* src/core/hunt/damage.js landOn: the share of a blow at a back-row ally a Bodyguard takes */
-  piece_bodyguard: 'Bodyguard',
   /* src/core/hunt/reactions.js carry: what a killing blow had past the HP it took, landed on the nearest monster */
   piece_carry: 'Overkill',
   /* src/core/hunt/reactions.js burst: a share of a fallen monster's health on every monster beside it (Hall Fire Wand) */

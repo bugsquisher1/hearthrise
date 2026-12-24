@@ -100,13 +100,11 @@ export const SHELL_WINDOWS = Object.freeze([
       'bag.key_sell', 'bag.key_lock']),
     beside: Object.freeze(['storage', 'shop', 'character']) }),
   Object.freeze({ id: 'character', size: 'm', ironWidth: 940, ironRise: true, label: 'Character', named: true, key: 'c', glyph: 'navCharacter', width: 560, object: 'ledger' }),
-  /* THE ROADS (lane/r-ui-roads, 18-roads-review-ux.md): the Talents map, a window wider than the dock (it lies over it, as Hunts does);
-     offered only while the server sends the `talents` section (the Roads switch). Every letter is a window's or WASD's and the top bar
-     holds 8 presses (tests/top-bar.mjs TB-1), so the Character window's Talents tab opens it (Open map), not an icon of its own.
-     Under ?ui=iron it is the approved map with the picked talent beside it (2026-12-22), one face: a map, so L (it rises over the bar in town),
-     at its own width. */
+  /* THE TALENTS (owner approved 2026-12-23): three Roads a weapon type and the Hearth, with the picked talent beside them. Offered only while the
+     server sends the `talents` section. Every letter is a window's or WASD's and the top bar holds 8 presses (tests/top-bar.mjs TB-1), so the
+     Character window's Talents tab opens it, not an icon of its own; under ?ui=iron the dock has one. It rises over the bar in town. */
   Object.freeze({ id: 'talents', size: 'l', ironWidth: 1104, label: 'Talents', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
-    object: 'plain', over: true, help: 'windows.help_talents', ironHelp: 'windows.help_talents_iron' }),
+    object: 'plain', over: true, help: 'windows.help_talents' }),
   /* The band says "Skills" (UI audit 2026-11-18: "Gathering and crafting" took two lines beside Back, ?, the key and Close, and the
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections
      name the rest; the icon row keeps the full label. */
@@ -191,8 +189,6 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Tyler 2026-11-14: after a hero's first Krell kill, Holly and Venn ask it to pick a side (windows/faction-join.js opens it once; the
      Character window's Faction tab offers it again). Shown only while the server sends the `factions` section (its switch). */
   Object.freeze({ id: 'faction-join', label: 'Choose a Side', key: null, noShortcut: true, section: 'factions', glyph: 'uiFlame', width: 640, size: 'm', ironWidth: 1240, object: 'ledger', launcher: false, modal: true }),
-  /* Tyler 2026-12-19: the first Talent point asks how points are spent (src/shell/talent-ask.js opens it once, from the server's `asks`). */
-  Object.freeze({ id: 'talent-ask', label: 'Talents', key: null, noShortcut: true, section: 'talents', glyph: 'uiSpark', width: 460, object: 'plain', launcher: false, modal: true }),
   /* Tyler 2026-10-22: "Chat window: resizable, opens by default at the bottom-left". It opens floating there (never docked) as the
      shell mounts on desktop (`startsOpen`, lane/a-chat-opens: a new account found only the online count there) once the player has opened
      it, until they close it, and the player resizes it (both kept in the residue). CHAT STARTS SMALL (02-architecture.md 8b.4, lane/ux-first-

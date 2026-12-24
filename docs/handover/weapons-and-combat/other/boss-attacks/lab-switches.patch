@@ -1,0 +1,23 @@
+--- /home/user/fronttree/src/data/foe-attacks.js	2026-12-23 06:52:14.955267675 +0000
++++ /home/user/abl/src/data/foe-attacks.js	2026-12-23 07:05:52.828804160 +0000
+@@ -35,7 +35,9 @@
+ const row = (o) => Object.freeze({ element: null, ...o });
+ 
+ /* THE SPELL ROWS (joined to MONSTER_SPELLS by id). */
+-export const FOE_ATTACK_SPELLS = Object.freeze({
++const LAB_PATCH = JSON.parse(globalThis.process?.env?.PATCH || '{}');
++const labbed = (o) => Object.freeze(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, LAB_PATCH[k] ? Object.freeze({ ...v, ...LAB_PATCH[k] }) : v])));
++export const FOE_ATTACK_SPELLS = labbed({
+   /* ── The Rat King, the Sewer ── */
+   drain_ambush: row({ n: 'Drain Ambush', shape: 'strike', aim: 'back', range: 6, windupMs: 8000, cdMs: 25000, hitPm: 5500, hides: true, counter: 'hunters_mark' }),
+   sewer_fever: row({ n: 'Sewer Fever', shape: 'group', range: 6, windupMs: 1200, cdMs: 25000, lays: 'sewer_fever', tickPm: 340, element: 'poison', counter: 'clear_spring' }),
+@@ -69,7 +71,8 @@
+ /** Is `id` one of these attacks (a spell row with a Counter)? */
+ export const isAttack = (id) => typeof id === 'string' && own(FOE_ATTACK_SPELLS, id);
+ /** The attacks of monster `kind`, in order ([] for one with none). */
+-export const attacksOf = (kind) => (typeof kind === 'string' && own(FOE_ATTACKS, kind) ? FOE_ATTACKS[kind] : NONE);
++const LAB_OFF = new Set((globalThis.process?.env?.ABL || '').split(','));
++export const attacksOf = (kind) => (typeof kind === 'string' && own(FOE_ATTACKS, kind) ? FOE_ATTACKS[kind].filter((a) => !LAB_OFF.has(a.id)) : NONE);
+ 
+ /** Every problem with the two tables against the roster, the abilities and the statuses, as strings (the spell rows' own shape is
+     monster-spells.js validateSpell's). Empty = valid. */

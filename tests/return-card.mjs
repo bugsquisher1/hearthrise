@@ -62,6 +62,8 @@ import { settingsOf } from '../src/session/hunt-sections.js';
 import { jobRecipes, tradeXpTable } from '../src/core/trades.js';
 import { tradeLevelUpOf } from '../src/shell/away-work.js';
 import { TOWER_RULES } from '../src/data/tower.js';
+import { FIRST_ROAD, roadOf } from '../src/data/roads.js';
+import { autoBuild, handBuild, talentsAt } from './_talents.mjs';
 
 let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
@@ -93,10 +95,14 @@ const hero = (slot, o = {}) => {
   check('RC-1', storeBillOf([line(0, 'Hale', { looted: 9000, paid: 400 }), other]) === 'Supplies bought: 400 gp', 'two heroes, one bought: the sum, no name under the share');
 }
 
+/* a hero whose Auto-Allocate has placed every point of its Level (RC-4, RC-14) */
+const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild('destruction', level)] : [], { auto: true });
+
 /* RC-2 */
 {
-  const sec = (level, points, spent, auto) => ({ live: true, level, points, spent, auto, nodes: {} });
-  const heroes = new Map([[0, sec(9, 8, 8, 'party')], [1, sec(9, 8, 8, 'party')], [2, sec(9, 8, 5, null)]]);
+  /* Level 9 holds 4 Road Points and 4 Hearth Points: placed whole by the rule, or 5 of the 8 by hand */
+  const placed = () => talentsAt(9, 'destruction', [autoBuild('destruction', 9)], { auto: true });
+  const heroes = new Map([[0, placed()], [1, placed()], [2, talentsAt(9, 'destruction', [handBuild('destruction', { [FIRST_ROAD.destruction]: 4 }, { health: 1 })])]]);
   const cs = (slot) => ({ slot, read: (k) => (k === 'talents' ? heroes.get(slot) : null) });
   const list = [line(0, 'Hale', {}), line(1, 'Yeva', {}), line(2, 'Sabe', {})];
   const one = awayTalentOf(list, (a) => cs(a.slot));
@@ -118,12 +124,11 @@ const hero = (slot, o = {}) => {
 /* RC-4 */
 {
   const watch = talentWatch();
-  const sec = (level, nodes) => ({ live: true, level, auto: 'party', nodes });
   const at = (s, card) => watch.news({ slot: 0, read: (key) => (key === 'talents' ? s : null) }, () => false, 'Hale', card);
-  at(sec(9, { 'fireball.r1': true }));
-  const told = at(sec(12, { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true }), true);
+  at(ruled(9));
+  const told = at(ruled(12), true);
   check('RC-4', told === null, 'a read the card tells raises no toast (' + JSON.stringify(told) + ')');
-  const next = at(sec(13, { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true, 'fireball.r5': true }), false);
+  const next = at(ruled(13), false);
   check('RC-4', !!next && /: 1 Talent point spent/.test(next.text), 'the next Level is told alone (' + (next && next.text) + ')');
 }
 
@@ -307,25 +312,24 @@ const hero = (slot, o = {}) => {
 /* RC-14 */
 {
   const { createAlertCenter } = await import('../src/shell/alerts.js');
-  const sec = (level, nodes) => ({ live: true, level, auto: 'party', nodes });
   const cs = { slot: 0, status: 'live', clock: 0, subs: new Set(), record: { version: 1, residue: {} }, now() { return this.clock; }, serverNow() { return this.clock; },
-    sections: { name: 'Hale', state: { active_kind: 'idle' }, inventory: {}, talents: sec(1, {}) }, read(k) { return this.sections[k]; },
+    sections: { name: 'Hale', state: { active_kind: 'idle' }, inventory: {}, talents: ruled(1) }, read(k) { return this.sections[k]; },
     setResidue(f, v) { this.record = { version: 1, residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; },
     subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }, flushResidue: async () => {}, load: async () => {} };
   const centre = createAlertCenter({ viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {}, server: { rpc: async () => ({ ok: false }) } },
     { track: () => {}, clock: () => 0 });
   const say = async () => { for (const fn of cs.subs) fn(cs, 'changed'); for (let k = 0; k < 6; k++) await new Promise((r) => setTimeout(r, 0)); };
   const lines = () => centre.list().filter((a) => a.kind === 'talent').map((a) => a.text);
-  const road = { 'fireball.r1': true };
+  const road = roadOf(FIRST_ROAD.destruction).n;
   await say(); await say();
-  cs.sections = { ...cs.sections, talents: sec(2, road) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (Fireball)"]', 'the first Level in view is told (' + JSON.stringify(lines()) + ')');
-  cs.sections = { ...cs.sections, talents: sec(3, { ...road, 'fireball.r2': true }) }; await say();
-  cs.sections = { ...cs.sections, talents: sec(4, { ...road, 'fireball.r2': true, 'fireball.r3': true }) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 3 Talent points spent (Fireball)"]', 'three Levels stand as one line counting all three (' + JSON.stringify(lines()) + ')');
+  cs.sections = { ...cs.sections, talents: ruled(2) }; await say();
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (' + road + ')"]', 'the first Level in view is told (' + JSON.stringify(lines()) + ')');
+  cs.sections = { ...cs.sections, talents: ruled(3) }; await say();
+  cs.sections = { ...cs.sections, talents: ruled(4) }; await say();
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 3 Talent points spent (The Hearth, ' + road + ')"]', 'three Levels stand as one line counting all three (' + JSON.stringify(lines()) + ')');
   for (const a of centre.list().filter((x) => x.kind === 'talent')) centre.dismiss(a.key);
-  cs.sections = { ...cs.sections, talents: sec(5, { ...road, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true }) }; await say();
-  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (Fireball)"]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
+  cs.sections = { ...cs.sections, talents: ruled(5) }; await say();
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent (The Hearth)"]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
   centre.destroy();
 }
 

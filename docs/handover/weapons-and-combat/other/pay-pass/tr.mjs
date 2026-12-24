@@ -1,0 +1,1 @@
+import {imp} from '/tmp/lab/lib.mjs';const {TRAITS}=await imp('src/data/traits.js');for(const [i,t] of Object.entries(TRAITS))console.log(i,t.slot,t.source,JSON.stringify(t.effect||t.rule||t.when||Object.keys(t)).slice(0,160));

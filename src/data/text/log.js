@@ -28,8 +28,6 @@ export const LOG_TEXT = Object.freeze({
   heal_with: '{who} heals {target} for {n} with {source}.',
   heal_self_with: '{who} heals for {n} with {source}.',
   heal_party: '{who}’s {source} heals {target} for {n}.',
-  /* A BODYGUARD'S SHARE (src/core/hunt/damage.js landOn): the guard takes part of a monster's blow at a back-row ally. */
-  guard: '{target} guards an ally and takes {n}.',
   /* A STATUS landing or ending ({status}: its row's name, src/data/statuses.js). A harmful one affects, a helpful one is gained (a heal
      over time, a guard, a boon), a ground patch is left by the hero holding it. A status may have its own pair (status_on_<id>). */
   status_on: '{who} is affected by {status}.',

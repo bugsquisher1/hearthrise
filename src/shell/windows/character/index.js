@@ -11,7 +11,7 @@
 //   titles.js   Titles: what this hero has earned the right to be called; loaded the first time it is shown
 //   faction.js  Faction: the hero's side, standing, swap and the pieces standing buys (only while the server sends its section; loaded the
 //               first time it is shown)
-//   talents.js  Talents: the two ways to spend points, the weapon's skills and their choices (only while the server sends its section)
+//   Talents     its tab opens the Talents window (../talents.js), offered only while the server sends its section
 //   state.js    the window's display scratch
 //   iron.js     THE NEW INTERFACE (?ui=iron, src/render/ui-skin.js): the approved Character screen, its own tabs and sheet, loaded the first
 //               time the window opens under the switch; this file keeps the asks and the hero's painter for both
@@ -39,8 +39,7 @@ import { scratchOf } from './state.js';
 import { sheetHtml, patchSheet } from './sheet.js';
 import { askSheet, retrySheet } from './sheet-ask.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
-/* the Talents tab's card loads the first time it is shown (./talents-door.js) */
-import { talentsHtml, patchTalents, actTalents, talentsShown, talentsLeft, TALENTS_TAB } from './talents-door.js';
+import { leftOf, talentsOf } from '../../../session/talent-sections.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';
@@ -55,7 +54,7 @@ const FACTION = paneDoor(new URL('./faction.js', import.meta.url).href + new URL
 const TITLES = paneDoor(new URL('./titles.js', import.meta.url).href + new URL(import.meta.url).search);
 const paneOf = (body, id) => body.querySelector('.hw-cs-pane[data-pane="' + id + '"]');
 
-const TABS = Object.freeze([['sheet', t('sheet.character')], ['outfit', t('sheet.outfit')], ['titles', t('sheet.titles')], ['faction', t('factions.tab')], ['talents', TALENTS_TAB], ['deaths', t('sheet.deaths')]]);
+const TABS = Object.freeze([['sheet', t('sheet.character')], ['outfit', t('sheet.outfit')], ['titles', t('sheet.titles')], ['faction', t('factions.tab')], ['talents', t('talents.tab')], ['deaths', t('sheet.deaths')]]);
 const IRON = bodyLoader(new URL('./iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading', lazySheet(new URL('../../../styles/iron-character.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-character'));
 /* The portrait and the wardrobe draw the FIGURE at art size; character.css sets them 2 whole device px an art px (--art-px). */
 const PORTRAIT_SCALE = 1;
@@ -98,7 +97,6 @@ export function renderCharacter(ctx) {
     + '<div class="hw-cs-pane" data-pane="outfit">' + OUTFIT.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="titles">' + TITLES.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="faction">' + FACTION.html() + '</div>'
-    + '<div class="hw-cs-pane" data-pane="talents">' + talentsHtml() + '</div>'
     + '<div class="hw-cs-pane" data-pane="deaths">' + deathsHtml() + '</div>'
     + '</div>';
 }
@@ -148,17 +146,16 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     return;
   }
   const root = body.querySelector('.hw-cs');
-  if (want && TABS.some(([id]) => id === want)) { sc.tab = want; sc.msg = ''; }
+  if (want === 'talents' && ctx.wm) ctx.wm.open('talents'); else if (want && TABS.some(([id]) => id === want)) { sc.tab = want; sc.msg = ''; }
   wantArt(ctx.doc);
   /* The Faction tab is the server's to offer (its switch): hidden, and left for the sheet if it was open, while the section is absent. */
   const fx = factionOf(cs) !== null;
   if (!fx && sc.tab === 'faction') sc.tab = 'sheet';
   prop(root.querySelector('.hw-tab[data-tab="faction"]'), 'hidden', !fx);
-  /* The Talents tab, the same: the server sends its section only while the Roads switch is on (1064-roads-sample.sql). */
-  const tl = talentsShown(cs);
-  if (!tl && sc.tab === 'talents') sc.tab = 'sheet';
+  /* The Talents tab, the same. It is its own window's door (cs-tab below). */
+  const tl = talentsOf(cs);
   prop(root.querySelector('.hw-tab[data-tab="talents"]'), 'hidden', !tl);
-  text(root.querySelector('.hw-tab-count'), talentsLeft(cs));
+  text(root.querySelector('.hw-tab-count'), tl && leftOf(tl) ? String(leftOf(tl)) : '');
   for (const b of root.querySelectorAll('.hw-tab[data-tab]')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-cs-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   askSheet(cs, sc);
@@ -185,7 +182,6 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     const f = FACTION.show(paneOf(body, 'faction'), (m) => m.factionHtml(), () => ctx.refresh('character'));
     if (f) f.patchFaction(body, ctx, sc);
   }
-  else if (sc.tab === 'talents') patchTalents(body, ctx, sc);
   else patchDeaths(body, ctx, sc);
 };
 
@@ -197,13 +193,13 @@ renderCharacter.act = function actCharacter(ctx, body, action, ev, el) {
   const fresh = body.querySelector('.ic');
   if (fresh) return !!IRON.body && !!fresh.querySelector('.ic-top') && IRON.body.actIron(ctx, fresh, sc, action, ev, el, repaint);
   if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
+  if (action === 'cs-tab' && ev.type === 'click' && el.getAttribute('data-tab') === 'talents') { ctx.wm.open('talents'); return true; }
   if (action === 'cs-tab' && ev.type === 'click') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
   if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, el, repaint)) return true;
   const outfit = OUTFIT.shown(paneOf(body, 'outfit')), faction = FACTION.shown(paneOf(body, 'faction')), titles = TITLES.shown(paneOf(body, 'titles'));
   if (sc.tab === 'outfit' && outfit && (outfit.actMount(ctx, action, el, repaint) || outfit.actOutfit(ctx, sc, action, ev, el, repaint))) return true;
   if (sc.tab === 'titles' && titles && titles.actTitles(ctx, sc, action, ev, el, repaint)) return true;
   if (sc.tab === 'faction' && faction && faction.actFaction(ctx, sc, action, ev, el, repaint)) return true;
-  if (sc.tab === 'talents' && actTalents(ctx, sc, action, ev, el, repaint)) return true;
   if (sc.tab === 'deaths' && actDeaths(sc, action, ev, el, repaint)) return true;
   return false;
 };

@@ -27,9 +27,7 @@ export function scratchOf(cs) {
       /* Rename Hero while it is open (iron-rename.js): its press in flight and what it says */
       ren: /** @type {{ pending: boolean, msg: string }|null} */ (null),
       /* the Faction tab's open confirm: 'swap' or 'cancel' while it asks, else null (faction.js) */
-      fxAsk: /** @type {string|null} */ (null),
-      /* the Talents tab (talents.js): the route being planned (undefined: the server's), the skill open, the price Start over asked about */
-      tlDraft: undefined, tlOpen: undefined, tlReset: /** @type {number|null} */ (null), tlCard: /** @type {any} */ (null) }, { fxAsk: null, tlReset: null });
+      fxAsk: /** @type {string|null} */ (null) }, { fxAsk: null });
     SCRATCH.set(cs, s);
   }
   return s;

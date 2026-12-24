@@ -46,9 +46,9 @@ import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, weakVars, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
 import { storeUsePrice, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
-import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
+import { DANGER_GROUNDS, DANGER, DEEP, DEPTHS, openStepOf } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
-import { dangerOf, onScale } from '../session/danger-sections.js';
+import { dangerOf, depthsOn, onScale, riskOn } from '../session/danger-sections.js';
 import { joinWords } from '../data/lang.js';
 
 /* How many of the bar's actions a setup line shows. */
@@ -91,15 +91,16 @@ const A_CAST = t('prep.per_casts', { n: CHARGE_SHEAF });
 /* WHAT A STORE USE WILL COST ON A GROUND NOT YET ENTERED (QA pass 11 F5: the page read Salted Shrimp (4 gp) and the Depth 1 hunt charged 3). A use is
    priced at the depth the hunt stands at (1062-store-step.sql hr_store_step), and in town the server's row is priced at the hero's Level, so the
    page says the whole range the ground can charge: from the depth this hero opens at (its held step, startMargin under; a party opens at its
-   lowest, so from the floor) to the ground's top, by the server's own rule (storeUsePrice; tests/store-step.mjs holds the two as one). Off the
+   lowest, so from the floor) to the deepest step its Risk may reach, by the server's own rule (storeUsePrice; tests/store-step.mjs holds the two as one). Off the
    scale, or with no ground picked, the server's row stands as it is. Display only. */
 function onGround(s, cs, hunt) {
   if (!onScale(hunt) || !Array.isArray(s.store)) return s;
   const g = DANGER_GROUNDS[hunt], open = openStepOf(g), d = dangerOf(cs), held = d && Number.isInteger(d.held[hunt]) ? d.held[hunt] : open;
   const from = partyMembershipOf(cs) ? open : Math.max(open, held - DANGER.startMargin);
-  const at = (id, step) => storeUsePrice(id, depthStep(hunt, Math.min(step, g.topStep)));
+  const end = g.topStep + (depthsOn(riskOn(cs, hunt), d ? d.limit : null) - DEPTHS) * DEEP.stepsPerDepth;
+  const at = (id, step) => storeUsePrice(id, depthStep(hunt, Math.min(step, end)));
   return Object.assign({}, s, { store: s.store.map((r) => {
-    const lo = at(r.id, from), hi = at(r.id, g.topStep);
+    const lo = at(r.id, from), hi = at(r.id, end);
     return lo === null || hi === null ? r : Object.assign({}, r, { price: lo, to: hi });
   }) });
 }

@@ -130,12 +130,13 @@ const cases = {
   'a-tally-fault-never-stops-the-settle': async () => {
     const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const { noteFaults, SETTLE_FAULT_TAG } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
-    const HUNTS = [['mosslight_glade', [20, 20], ['tank', 'healer']], ['coppercap_warrens', [1], ['tank']]];
+    const HUNTS = [['mosslight_glade', [20, 20], ['tank', 'healer']], ['muster_barrows', [1], ['tank']]];
     const playOn = async (root) => {
       const P = await loadPlay(root);
       return HUNTS.map(([hunt, L, roles]) => {
         const wins = [];
-        /* (Balanced: a tank's default is Defensive since 2026-12-22, and the lone one must die here) */
+        /* (Balanced: a tank's default is Defensive since 2026-12-22, and the lone one must die here. Muster Barrows, not the Warrens: with Stand Fast
+           on its bar a lone Level 1 tank lives through six minutes there since 2026-12-23) */
         P.run(hunt, L, roles, { spanMs: 6 * 60000, windowMs: 120000, dropEnded: true, options: () => ({ stance: 'balanced' }), onWindow: (out) => {
           const { faults, members, ...rest } = out;
           wins.push({ out, faults: faults || [], value: JSON.stringify({ ...rest, members: members.map(({ analyzer, ...m }) => m) }) });

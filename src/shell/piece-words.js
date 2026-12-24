@@ -37,7 +37,7 @@ import { piecesOf, foundNowOf } from '../session/piece-sections.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
-import { shownLevel } from './iron-stats.js';
+import { shownLevel, plusOf } from './iron-stats.js';
 
 /** The press that opens a hunt's report, by its window's own title: Hunt Report in the new interface, Hunt summary in today's (src/data/shell-windows.js). */
 export const reportWord = (doc = typeof document === 'undefined' ? null : document) => t(uiIron(doc) ? 'summary.ir_title' : 'away.card_summary');
@@ -90,6 +90,11 @@ export function whereWords(p) {
    pieces and older rows carry none), else null, so no line ever says 0. The new interface reads gear the catalogue gives no Level as
    Item Level 1, as it does the same piece without a Trait (iron-stats.js shownLevel) */
 export function pieceLevel(p) {
+  const tier = pieceTier(p);
+  return tier ? tier + plusOf(p.base, p) : null;
+}
+/** The same without what its rarity adds: the Level its base item is made for. */
+export function pieceTier(p) {
   if (p && Number.isInteger(p.il) && p.il > 0) return p.il;
   const it = p && typeof p.base === 'string' ? ITEMS[p.base] : null, il = it ? itemLevelOf(it) : 0;
   return il > 0 ? il : it && it.slot && typeof document !== 'undefined' && uiIron(document) ? shownLevel(il) : null;

@@ -139,8 +139,7 @@ export const ANNEX_TEXT = Object.freeze({
   ps_code: 'From Code',
   ps_needs: 'Requires a hunting ground, Risk or talents',
   ps_holds: 'Ground, Risk, hunt settings and talents',
-  ps_keeps: 'Saves to Build Planner',
-  ps_kept: 'Saved to Build Planner',
+  ps_keeps: 'Saves to Saved Builds',
   ps_copy: 'Copy failed. Code selected.',
 
   /* CREDITS (small-iron/credits.js) */
@@ -327,7 +326,9 @@ export const ANNEX_TEXT = Object.freeze({
   ld_arm_sword: 'Sword',
   ld_arm_dual_axe: 'Axes',
   ld_arm_club: 'Club or Hammer',
-  ld_arm_ranged: 'Bow or Crossbow',
+  ld_arm_ranged: 'Bow',
+  ld_arm_crossbow: 'Crossbow',
+  ld_arm_shoots: 'Bow or Crossbow',
   ld_arm_destruction: 'Wand',
   ld_arm_restoration: 'Staff',
   ld_arm_melee: 'Sword, Axes, Hammer or Club',

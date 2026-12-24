@@ -11,7 +11,7 @@ import { ROWS } from '../../../data/settings-iron.js';
 import { STAMINA_MAX_MS, DEATH_XP_LOSS, DEATH_HOURS } from '../../../data/hunt-sessions.js';
 import { RULED } from '../../../data/time-blocks.js';
 import { DEPTHS } from '../../../data/danger.js';
-import { TALENT_RULES } from '../../../data/talents.js';
+import { ROAD_RULES } from '../../../data/roads.js';
 import { TALENT_RESET } from '../../../data/talent-reset.js';
 import { VITALS } from '../../../data/core-model.js';
 import { WATER_WINDOW_H } from '../../../core/farm.js';
@@ -35,8 +35,8 @@ const HOUR = 3600000, pct = (pm) => dec(pm / 10), times = (pm) => dec(pm / 1000)
 
 function facts() {
   const c = CHEST_KEYS, b = CHEST_LUCK.stokes, gold = TOWER_FIRST_GOLD;
-  return { max: STAMINA_MAX_MS.free / HOUR, premium: STAMINA_MAX_MS.premium / HOUR, block: RULED.hunt.blockMin / 60, blocks: RULED.hunt.perDay, depths: DEPTHS, opens: TALENT_RULES.opensAt,
-    resetFree: TALENT_RESET.freeUntilLevel, heavy: VITALS.heavyHpPermille / 10, light: VITALS.lightManaPermille / 10, water: WATER_WINDOW_H, trainXp: whole(trainingXpPerHour(false, 'melee')), defenseXp: whole(trainingXpPerHour(false, 'defense')),
+  return { max: STAMINA_MAX_MS.free / HOUR, premium: STAMINA_MAX_MS.premium / HOUR, block: RULED.hunt.blockMin / 60, blocks: RULED.hunt.perDay, depths: DEPTHS, opens: ROAD_RULES.opensAt,
+    resetFree: TALENT_RESET.freeUntilLevel, steady: ROAD_RULES.steadyTo, heavy: VITALS.heavyHpPermille / 10, light: VITALS.lightManaPermille / 10, water: WATER_WINDOW_H, trainXp: whole(trainingXpPerHour(false, 'melee')), defenseXp: whole(trainingXpPerHour(false, 'defense')),
     feeBase: whole(TRAINING_RULES.feeBase), feeLevel: whole(TRAINING_RULES.feePerLevel), floorMin: TOWER_RULES.floorLimitMs / 60000, keeperMin: TOWER_RULES.landingLimitMs / 60000,
     goldFrom: gold[0].landing, goldTo: gold[gold.length - 1].landing, warmStep: times(CHEST_LUCK.warmthStepPm), warmCap: times(CHEST_LUCK.warmthCapPm), c1: pct(c[0].weaponPm), c2: pct(c[1].weaponPm), c3: pct(c[2].weaponPm), c4: pct(c[3].weaponPm),
     b1: times(b[0].pm), b2: times(b[1].pm), b3: times(b[2].pm), towerWeek: KEY_FAMILIES.tower.opensPerWeek, crypts: KEY_FAMILIES.catacomb.opensPerWeek, recruitAt: RECRUITS.atLevel, recruitN: RECRUITS.count, heroes: RECRUITS.count + 1,

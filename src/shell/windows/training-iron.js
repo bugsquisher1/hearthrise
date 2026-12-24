@@ -129,7 +129,7 @@ function factsHtml(p, why) {
 
 function actsHtml(p, tips, why, stopping) {
   const { sc, run, home, q } = p;
-  if (run) return '<span' + (home ? '' : tipOn(tips, 'stop', () => tipHtml(t('yard.stop'), [], [t('yard.tip_stop')]))) + '>' + IK.btn(t('yard.stop'), { act: 'train-stop', off: sc.pending || !!stopping, attrs: { 'data-off-why': stopping || null } }) + '</span>';
+  if (run) return '<span' + (home ? '' : tipOn(tips, 'stop', () => tipHtml(t('training.press_stop'), [], [t('training.stop_tip')]))) + '>' + IK.btn(t('training.press_stop'), { act: 'train-stop', off: sc.pending || !!stopping, attrs: { 'data-off-why': stopping || null } }) + '</span>';
   return IK.btn(home || !q ? t('yard.start') : t('yard.start_fee', { gold: whole(q.feeH) }), { act: 'train-start', primary: !why, off: sc.pending || !!why, attrs: { 'data-off-why': why || null } });
 }
 

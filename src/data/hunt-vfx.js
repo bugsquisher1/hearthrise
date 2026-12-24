@@ -97,6 +97,8 @@ export const HIT_FX = Object.freeze({
   ability: Object.freeze({
     power_strike: 'fx_power_strike', stagger: 'fx_power_strike', flame_strike: 'fx_flame_volley_puff', rend: 'fx_x_slash', gash: 'fx_x_slash',
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
+    lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
+    harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
   /* a spark per damage type (import-hit-fx-2026-12-07.mjs) */
@@ -216,7 +218,7 @@ export const HEAL_FX = Object.freeze({
     big: row({ fx: 'fx_nature_heal_motes', lift: FEET }),
   }),
   order: Object.freeze(['minor', 'mid', 'big']),
-  ability: Object.freeze({ mend: 'mid', circle_of_renewal: 'mid', greater_mend: 'big', spring_tide: 'big' }),
+  ability: Object.freeze({ stand_fast: 'mid', dig_in: 'mid', bind_wounds: 'mid', clear_spring: 'mid', circle_of_renewal: 'mid', greater_mend: 'big', spring_tide: 'big' }),
   item: 'minor',
   fallback: 'minor',
 });

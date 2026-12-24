@@ -81,7 +81,7 @@ export const BOSS_CALLS = {
   'Tip: Bring a healer': 'Dica: leve um curandeiro',
   'Tip: Bring a tank': 'Dica: leve um tanque',
   'Tip: Bring a tank and a healer': 'Dica: leve um tanque e um curandeiro',
-  'Tip: Turning Blow, Fireball or Target on Lowest HP clears adds': 'Dica: Golpe Giratório, Bola de Fogo ou Alvo em Menor PV limpam os lacaios',
+  'Tip: Use area abilities or set Target to Lowest HP to clear adds': 'Dica: use habilidades de área ou defina Alvo como Menor PV para eliminar os lacaios',
   'Tip: Kill the adds first and heal the heroes under attack': 'Dica: mate os lacaios primeiro e cure os heróis atacados',
   'Tip: Eat earlier and heal sooner below #% HP': 'Dica: coma mais cedo e cure antes abaixo de #% dos PV',
   'Tip: Better tank armor, earlier food, faster heals': 'Dica: armadura melhor no tanque, comida mais cedo, curas mais rápidas',

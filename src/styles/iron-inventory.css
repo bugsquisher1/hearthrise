@@ -88,7 +88,7 @@
 :root[data-ui="iron"] .iv > .iv-item { display: none; position: absolute; z-index: 7; box-sizing: border-box; margin: 0; padding: calc(11 * var(--m-ap)) calc(9 * var(--m-ap)) calc(12 * var(--m-ap)); background-color: var(--k-body); }
 :root[data-ui="iron"] .iv > .iv-item.is-on { display: flex; flex-direction: column; align-items: stretch; }
 :root[data-ui="iron"] .iv.is-carry > .iv-item { display: none; }
-:root[data-ui="iron"] .it-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .it-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden auto; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .it-body > * { flex: none; }
 :root[data-ui="iron"] .it-body .ik-row { font-size: var(--t-micro); line-height: 1.38; gap: calc(3 * var(--m-ap)); }
 /* a long label folds, its number never does: "+2.5% (+2.5%)" beside Damage Reduction was cut at the edge */
@@ -233,7 +233,7 @@
 :root[data-ui="iron"] .iv-view > .iv-over { grid-row: 1 / 3; }
 /* a page over the bag is exactly the bag's height and scrolls inside: its own length never sizes the window */
 :root[data-ui="iron"] .iv-view > .iv-over { min-height: 100%; }
-:root[data-ui="iron"] .iv-well { grid-row: 2; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .iv-well { grid-row: 2; overflow: hidden auto; }
 /* what a running hunt carries, over the bag's own stacks (hunt-supplies.js) */
 :root[data-ui="iron"] .iv-sup { margin-bottom: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-sup > .ik-sec { margin: 0 0 calc(3 * var(--m-ap)); }
@@ -241,7 +241,7 @@
 :root[data-ui="iron"] .iv-cells > .hw-pockets { display: contents; }
 :root[data-ui="iron"] .iv .hw-ring { display: grid; grid-template-columns: repeat(8, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); padding: 0; background: none; }
 :root[data-ui="iron"] .iv .hw-pane > .hh-empty { color: var(--k-label); }
-:root[data-ui="iron"] .iv-over { display: none; position: relative; z-index: 2; box-sizing: border-box; height: 0; overflow: hidden auto; background-clip: padding-box; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); scrollbar-width: thin; }
+:root[data-ui="iron"] .iv-over { display: none; position: relative; z-index: 2; box-sizing: border-box; height: 0; overflow: hidden auto; background-clip: padding-box; padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-over.is-on { display: block; }
 :root[data-ui="iron"] .iv-over > .ik-cell { position: absolute; top: 0; right: calc(2 * var(--m-ap)); z-index: 1; }
 :root[data-ui="iron"] .iv-adv { z-index: 3; }

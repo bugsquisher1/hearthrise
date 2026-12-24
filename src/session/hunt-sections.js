@@ -1,13 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/hunt-sections.js — THE HUNT'S ENVELOPE SECTIONS, READ SAFELY.
 //
-// PURE. HUNT_SCREEN_SPEC §1.5: the server projects six hunt sections into a
-// character's envelope (hunt, hunt_analyzer, hunt_settings, party, premium,
-// stamina). Each one is REPLACED whole by every envelope (src/session/envelope.js
-// E1/E2); this module only READS the record the CharacterSession holds and
-// answers each section in the shape the panels draw, or null when the server
-// did not send it or sent something malformed. Null always means "show
-// nothing", never "show a default": a missing number is not invented.
+// PURE. HUNT_SCREEN_SPEC §1.5: the server projects six hunt sections into a character's envelope (hunt, hunt_analyzer, hunt_settings, party,
+// premium, stamina). Each one is REPLACED whole by every envelope (src/session/envelope.js E1/E2); this module only READS the record the
+// CharacterSession holds and answers each section in the shape the panels draw, or null when the server did not send it or sent something
+// malformed. Null always means "show nothing", never "show a default": a missing number is not invented.
 //
 // The shapes below are the SERVER's (lane S1: hr_hunt_section_view,
 // hr_hunt_settings_view, hr_hunt_analyzer_view, hr_hunt_party_view,
@@ -18,6 +15,7 @@
 
 import { roleForWeapon, shotArmOf } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
+import { playedSlot } from './played-slot.js';
 import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
@@ -243,7 +241,7 @@ export function settingsView(s) {
     gatherShare: int(s.gather_share), gatherInert: s.gather_inert === true,
     stopRules: list(s.stop_rules, (r) => (isObj(r) && Array.isArray(r.conditions) ? { conditions: list(r.conditions, conditionOf, 4), join: JOIN.test(String(r.join)) ? r.join : 'and', forMs: int(r.forMs) || 0 } : null), 3),
     grounds: list(s.grounds, (g) => str(g), 32),
-    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map(slotOf) : [],
+    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map((x) => playedSlot(slotOf(x), str(s.discipline))) : [],
     /* The bar as the player SAVED it (hunt_settings.bar; empty for a new hero, whose shown bar is the start kit's). */
     storedBar: Array.isArray(s.bar) ? s.bar.slice(0, 20).filter(isObj) : [],
     /* THE STORE the slots may buy from, as the SERVER prices it (hr_hunt_basic_supplies via

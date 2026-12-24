@@ -49,7 +49,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1378 is carry-rank's; 1407-hunt-drops-carry-over-catalogue (lane/hunt-drops, 2026-12-20): the 18 new Traits, one a seat on each of six grounds. */
 /* 1407 is APPLIED history; 1698-capes-and-jewelry-carry-over-catalogue (claude/project-thread-m51mlm, 2026-12-23): Early Start is at the Slake and Bolting
    Team at the Icehouse until Hobb's Fell and the Ox Road open, so those grounds' rare parts pay their carry (the self-check's two rows). */
-export const OUT_NAME = '1905-open-quickthorn-maze-carry-over-catalogue.generated.sql';
+/* 1905-open-quickthorn-maze-carry-over-catalogue ships in v0.3.41; 1948-trait-tops-carry-over-catalogue (claude/project-thread-m51mlm, 2026-12-24): a Trait
+   that stops growing before rank III (gear-steps.js traitSizes `top`) is carried, and charged for, no higher: hr_carry_tops. */
+export const OUT_NAME = '1948-trait-tops-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot
@@ -75,7 +77,7 @@ export function partsOfGround(id, { grounds, hunts, wings, parts }) {
 
 /** The resolved rows of the data, refused on a defect. */
 export function rowsOf(src) {
-  const { GEAR_STEPS: G, CARRY, TRAITS } = src.danger;
+  const { GEAR_STEPS: G, CARRY, TRAITS, traitSizeOf } = src.danger;
   const co = G.carryOver || {};
   if (!(Number.isInteger(G.tierSteps) && G.tierSteps > 0)) throw new Error('gen-carry-over: tierSteps ' + G.tierSteps + ' is not a positive whole number');
   if (!(Number.isInteger(co.tierMin) && co.tierMin >= 0)) throw new Error('gen-carry-over: carryOver.tierMin ' + co.tierMin + ' lets a Trait travel down a tier');
@@ -99,6 +101,9 @@ export function rowsOf(src) {
     if (!list.length) throw new Error('gen-carry-over: ' + g + ' is a Trait\'s home and has no part to pay its carry');
     for (const it of list) { if (!NAME.test(it)) throw new Error('gen-carry-over: a bad part id ' + it); parts.push({ g, it }); }
   }
+  /* the Traits that stop growing before the last rank (gear-steps.js traitSizes `top`): a carry raises one no higher */
+  const topOf = (id) => traitSizeOf(TRAITS[id]).top || G.traitSteps.length;
+  const tops = Object.keys(TRAITS).filter((id) => topOf(id) < G.traitSteps.length).sort().map((id) => ({ id, top: topOf(id) }));
   /* THE PINS: every Trait at every rank alone, and pairs (one of the same home, one of two homes): the core's quote is the rule */
   const ranks = G.traitSteps.length;
   const ids = Object.keys(TRAITS).sort();
@@ -124,17 +129,17 @@ export function rowsOf(src) {
   /* THE RAISE'S PINS: each rank of one Trait of six homes (every Trait's own need is pinned above), and the pairs, onto each rank's first item Level, the last one under it, and the top */
   const raises = [];
   const levels = [...new Set([...from, ...from.slice(1).map((l) => l - 1), 160])].sort((a, b) => a - b);
-  const sample = [...bySource.values()].slice(0, 6).map((l) => l[0]);
+  const sample = [...bySource.values()].slice(0, 6).map((l) => l[0]).concat(tops.map((x) => x.id));
   const lists = [...sample.flatMap((id) => G.traitSteps.map((_, i) => [{ id, rank: i + 1 }])), ...pins.filter((p) => p.traits.length > 1).map((p) => p.traits)];
   for (const traits of lists) for (const il of levels) {
     const slot = TRAITS[traits[0].id].slot;
     const qt = src.co.carryQuote({ slot, tier: 0, traits }, { slot, tier: Math.floor(il / G.tierSteps), traits: [], itemLevel: il });
     if (!qt || qt.ok !== true) throw new Error('gen-carry-over: the core refuses ' + JSON.stringify(traits) + ' onto ' + il);
     const top = from.filter((l) => il >= l).length;
-    if (!qt.traits.every((x, i) => x.id === traits[i].id && x.rank === Math.max(traits[i].rank, top))) throw new Error('gen-carry-over: the core carries ' + JSON.stringify(traits) + ' onto ' + il + ' as ' + JSON.stringify(qt.traits));
+    if (!qt.traits.every((x, i) => x.id === traits[i].id && x.rank === Math.max(traits[i].rank, Math.min(top, topOf(x.id))))) throw new Error('gen-carry-over: the core carries ' + JSON.stringify(traits) + ' onto ' + il + ' as ' + JSON.stringify(qt.traits));
     raises.push({ traits, il, after: qt.traits, parts: qt.parts, fee: qt.fee });
   }
-  return { from, raise, raises, tierSteps: G.tierSteps, tierMin: co.tierMin, dayMax: CARRY_DAY, slots, parts, homes, pins };
+  return { from, raise, raises, tops, tierSteps: G.tierSteps, tierMin: co.tierMin, dayMax: CARRY_DAY, slots, parts, homes, pins };
 }
 
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
@@ -155,7 +160,7 @@ export function buildSql(r) {
 -- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at ${r.pins.length} quotes
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
 -- A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20): hr_carry_ranks (${r.from.length} rows), the two raise prices on hr_carry_terms, and
--- hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at ${r.raises.length} quotes of the core.
+-- hr_carry_tops (${r.tops.length} rows: the Traits that stop growing), and hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at ${r.raises.length} quotes of the core.
 -- ORDER: before 1379-carry-ranks.sql (the reader of the four new functions); after 1071 (hr_piece_traits, each Trait's home) and 1069
 --   (hr_carry_rules). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply
 --   is byte-identical. No begin/commit (CLAUDE.md §2).
@@ -196,16 +201,21 @@ create table if not exists public.hr_carry_ranks (
   rank       int primary key check (rank >= 1),
   item_level int not null unique check (item_level >= 0)
 );
+create table if not exists public.hr_carry_tops (
+  trait_id text primary key check (trait_id ~ '^[a-z0-9_]{1,32}$'),
+  top_rank int not null check (top_rank >= 1)
+);
 do $mig$
 declare t text;
 begin
-  foreach t in array array['hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts', 'hr_carry_ranks'] loop
+  foreach t in array array['hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts', 'hr_carry_ranks', 'hr_carry_tops'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
 comment on table public.hr_carry_terms is '${OUT_NAME}: carry-over''s tier rule (a tier is tier_steps item Levels; the new base at least tier_min tiers over the piece''s) and its day fuse an account; raise_hours_pm and raise_parts are what each Trait rank a carry adds costs. Generated; no client read.';
 comment on table public.hr_carry_ranks is '${OUT_NAME}: the item Level each Trait rank starts at on carried gear (src/data/carry-ranks.js). Generated; no client read.';
+comment on table public.hr_carry_tops is '${OUT_NAME}: the Traits a carry raises no higher than top_rank, for a higher rank adds nothing (src/data/gear-steps.js traitSizes). Generated; no client read.';
 comment on table public.hr_carry_slots is '${OUT_NAME}: the equip slots a Trait slot fits (gear-steps.js traitSlots). Generated; no client read.';
 comment on table public.hr_carry_parts is '${OUT_NAME}: the rare parts of each ground a Trait calls home, any mix of which pays its carry. Generated; no client read.';
 
@@ -215,6 +225,8 @@ on conflict (id) do update set tier_steps = excluded.tier_steps, tier_min = excl
   raise_hours_pm = excluded.raise_hours_pm, raise_parts = excluded.raise_parts;
 delete from public.hr_carry_ranks;
 insert into public.hr_carry_ranks (rank, item_level) values ${r.from.map((l, i) => `(${i + 1}, ${l})`).join(', ')};
+delete from public.hr_carry_tops;
+insert into public.hr_carry_tops (trait_id, top_rank) values ${r.tops.map((x) => `(${q(x.id)}, ${x.top})`).join(', ')};
 delete from public.hr_carry_slots s where (s.trait_slot, s.equip_slot) not in (values
   ${chunk(r.slots.map((s) => `(${q(s.ts)}, ${q(s.e)})`), 6)});
 insert into public.hr_carry_slots (trait_slot, equip_slot) values
@@ -267,13 +279,13 @@ returns jsonb language plpgsql stable set search_path = public, pg_catalog as $f
 declare v jsonb := '[]'::jsonb; t jsonb; v_top int;
 begin
   -- CARRY-OVER (${OUT_NAME}; src/core/carry-over.js carryQuote \`traits\`): the Traits as a carry onto item Level p_item_level leaves them, in
-  -- their order: each at the highest rank that gear holds (hr_carry_ranks), never under the rank it has. Every other key of a Trait stays.
+  -- their order: each at the highest rank that gear holds (hr_carry_ranks) and that adds anything (hr_carry_tops), never under the rank it has. Every other key of a Trait stays.
   -- null for a list hr_carry_need refuses, or no item Level.
   if p_item_level is null or public.hr_carry_need(p_traits) is null then return null; end if;
   select max(r.rank) into v_top from public.hr_carry_ranks r where r.item_level <= p_item_level;
   if v_top is null then return null; end if;
   for t in select value from jsonb_array_elements(p_traits) with ordinality e(value, n) order by e.n loop
-    v := v || jsonb_build_array(t || jsonb_build_object('rank', greatest((t->>'rank')::int, v_top)));
+    v := v || jsonb_build_array(t || jsonb_build_object('rank', greatest((t->>'rank')::int, least(v_top, coalesce((select p.top_rank from public.hr_carry_tops p where p.trait_id = t->>'id'), v_top)))));
   end loop;
   return v;
 end $fn$;

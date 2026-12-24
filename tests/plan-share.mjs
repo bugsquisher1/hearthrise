@@ -13,18 +13,20 @@
 // ci-run: node tests/plan-share.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/plan-share.mjs --mutate
 //
-//   SH-ROUND   every country's suggested build at Levels 2, 10, 40 and 200, with every ground, stance and line, comes back from its code
-//              exactly; a code holds no number but an open road's count, and nothing a decode would refuse
+//   SH-ROUND   every weapon type's own auto-spent build at Levels 2, 10, 40 and 200, and builds by hand (three Roads, two Vows, both Talents at a
+//              choice, Bonus Ranks), with every ground, stance and line, come back from their code exactly; a code holds
+//              no gold, count or price beside a Road's steps, its Bonus Ranks and the Hearth's ranks, and nothing a decode would refuse
 //   SH-TAMPER  a code changed by hand is refused, never half-read: one character changed (code_damaged), a re-sealed code naming an unknown
-//              ground, stance, node or option, a road that does not connect, a bare key, a repeated key, another version, an overlong
-//              paste; an open road's count past the bound is clamped; whitespace a chat line wrapped in is dropped; the window says each
-//              refusal in a genre label, never the code word
-//   SH-PASTE   THE TWO ACCOUNTS, the real chain (PGlite), the Talents switch on in the rolled-back fixture: account A's hero holds a plan
-//              (Muster Barrows, Bold, If one falls: All come home, a Level 40 saved build there, its Level 5 points on the road by the standing rule) through the real RPCs;
-//              its real CharacterSession makes the code. Account B's fresh Level 1 hero pastes it: the editor lists the changes, Use this
-//              plan sends ONLY B's own intents (hr_hero_plan_set, hr_hunt_risk_set, hr_company_line_set, hr_talent_build_save, each naming
-//              B's slot under B's token), and a reload of B reads A's plan back from the server. A's rows are untouched, B spent no point
-//              (a plan is saved, never spent), and a second press sends nothing ("Already your plan")
+//              ground, stance, weapon type, Road, Talent or attribute, a Road of another weapon type, a build no Level could learn, a count
+//              past the end, anything said twice or left over, an older version, an overlong paste; whitespace a chat line wrapped in is
+//              dropped; the window says each refusal in a genre label, never the code word
+//   SH-PASTE   THE TWO ACCOUNTS, the real chain (PGlite), the Talents switch on in the rolled-back fixture: account A's Level 40 hero holds a
+//              plan (Muster Barrows, Bold, If one falls: Hunt on) and the Talents it learned, through the real RPCs; its real
+//              CharacterSession makes the code. Account B's fresh Level 1 hero pastes it: the editor lists the changes, Use this plan sends
+//              ONLY B's own intents (hr_hero_plan_set, hr_hunt_risk_set, hr_company_line_set, hr_talent_build_save, each naming B's slot
+//              under B's token), and a reload of B reads the plan back from the server, with A's build in B's Saved Builds. A's rows are
+//              untouched, B learned nothing (a shared build is saved, never learned), a second press sends nothing, and the same code pasted
+//              again after a reload saves no second copy
 //   SH-REFUSED a tampered paste sends nothing: no draft, no RPC
 //   SH-LOOK    the code boxes are as tall as the code (field-sizing: content, rows 2 as the fallback), never resizable wells (visual read
 //              2026-11-26: a one-line code sat in a 72 px box with a resize grip)
@@ -77,44 +79,58 @@ const ok = (r, what) => { if (!r || r.ok !== true) throw Object.assign(new Error
 
 /* Re-seal a hand-edited payload, as a forger would (the check is no seal): only the decode's own catalogue checks stand. */
 const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36).padStart(7, '0'); };
-const seal = (payload, v = 1) => 'HR' + v + '-' + btoa(payload).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '-' + fnv(payload);
+const seal = (payload, v = 2) => 'HR' + v + '-' + btoa(payload).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '-' + fnv(payload);
 const payloadOf = (code) => atob(code.split('-')[1].replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (code.split('-')[1].length % 4)) % 4));
+
+/* A Road walked `n` steps with a Talent at each choice it reaches (`at`: which one). */
+const walked = (r, n, at = 0) => ({ steps: { [r.id]: n }, picks: Object.fromEntries([['c1', 4], ['c2', 8]].filter(([, s]) => n >= s).map(([c]) => [r.id + '.' + c, r[c][at].id])) });
+const join2 = (...l) => ({ steps: Object.assign({}, ...l.map((x) => x.steps)), picks: Object.assign({}, ...l.map((x) => x.picks)) });
+const roadsLib = async (base) => { const T = await imp(base, 'src/core/roads.js'), R = await imp(base, 'src/data/roads.js');
+  return { T, R, weapons: [...new Set(R.ROADS.map((r) => r.weapon))], of: (w) => R.ROADS.filter((r) => r.weapon === w), auto: (w, L) => T.autoSpend(T.cleanBuild({ weapon: w, follow: R.FIRST_ROAD[w] }), L) }; };
+/* What a build says, whatever order its parts stand in: the Road to follow and the Favored Enemy are the hero's own, never the code's. */
+const says = (b) => (b ? JSON.stringify([b.weapon, sorted(b.steps), sorted(b.picks), [...b.both].sort(), sorted(b.bonus), sorted(b.hearth)]) : 'none');
 
 const ARMS = {
   'SH-ROUND': async (base) => {
     const p = [];
-    const C = await imp(base, 'src/core/plan-code.js'), T = await imp(base, 'src/core/talents.js'), D = await imp(base, 'src/data/talents.js');
+    const C = await imp(base, 'src/core/plan-code.js'), { T, R, weapons, of, auto } = await roadsLib(base);
     const { OPEN_HUNTS } = await imp(base, 'src/data/hunts.js'), { RISKS } = await imp(base, 'src/data/danger.js');
-    const countries = Object.keys(D.COUNTRY_ROADS).filter((c) => c !== D.HEARTH), risks = Object.keys(RISKS);
-    let n = 0;
-    for (const c of countries) for (const L of [2, 10, 40, 200]) {
-      const nodes = T.spendSuggested({}, c, 'party', L);
-      const plan = { ground: OPEN_HUNTS[n % OPEN_HUNTS.length].id, risk: risks[n % risks.length],
-        lines: { wear_upgrades: n % 2 ? 'on' : 'off', if_one_falls: n % 3 ? 'hunt_on' : 'all_home' }, nodes };
-      n++;
-      const code = C.encodePlanCode(plan);
-      const back = code ? C.decodePlanCode(code) : { ok: false, error: 'no code' };
-      if (!back.ok) { p.push(`${c} L${L}: its own code is refused (${back.error})`); continue; }
-      const want = Object.keys(nodes).length ? nodes : null;
+    const risks = Object.keys(RISKS), cases = [];
+    if (weapons.length !== 8) p.push('the table holds ' + weapons.length + ' weapon types, not 8');
+    for (const w of weapons) {
+      for (const L of [2, 10, 40, 200]) cases.push([`${w} L${L}`, auto(w, L)]);
+      const [a, b, c] = of(w);
+      cases.push([`${w} three Roads`, T.cleanBuild({ weapon: w, ...join2(walked(a, 11, 1), walked(b, 7), walked(c, 4, 1)), hearth: { [R.HEARTH[5].id]: 3 } })]);
+      cases.push([`${w} two Vows, both Talents, Bonus Ranks`, T.cleanBuild({ weapon: w, ...join2(walked(a, 12), walked(b, 12, 1), walked(c, 7)), both: [a.id + '.c1', b.id + '.c2'], bonus: { [a.id]: 12, [b.id]: 3 }, hearth: Object.fromEntries(R.HEARTH.slice(0, 3).map((h, i) => [h.id, i ? 10 : 14])) })]);
+    }
+    for (const [i, [name, build]] of cases.entries()) {
+      const wrong = T.buildProblems(build, T.PLAN_LEVEL);
+      if (wrong.length) { p.push(`HARNESS: ${name} is not a build: ${JSON.stringify(wrong).slice(0, 120)}`); continue; }
+      const plan = { ground: OPEN_HUNTS[i % OPEN_HUNTS.length].id, risk: risks[i % risks.length],
+        lines: { wear_upgrades: i % 2 ? 'on' : 'off', if_one_falls: i % 3 ? 'hunt_on' : 'all_home' }, build };
+      const code = C.encodePlanCode(plan), back = code ? C.decodePlanCode(code) : { ok: false, error: 'no code' };
+      if (!back.ok) { p.push(`${name}: its own code is refused (${back.error})`); continue; }
       if (back.plan.ground !== plan.ground || back.plan.risk !== plan.risk || back.plan.lines.wear_upgrades !== plan.lines.wear_upgrades
-        || back.plan.lines.if_one_falls !== plan.lines.if_one_falls) p.push(`${c} L${L}: the plan lines came back as ${JSON.stringify(back.plan).slice(0, 160)}`);
-      if (JSON.stringify(sorted(back.plan.nodes)) !== JSON.stringify(sorted(want))) p.push(`${c} L${L}: the build came back changed`);
-      if (/\d/.test(payloadOf(code).replace(/=\d+/g, '').replace(/[a-z_]+\d[a-z0-9_]*/g, ''))) p.push(`${c} L${L}: a number outside an open road's count: ${payloadOf(code).slice(0, 120)}`);
+        || back.plan.lines.if_one_falls !== plan.lines.if_one_falls) p.push(`${name}: the plan lines came back as ${JSON.stringify(back.plan).slice(0, 160)}`);
+      if (says(back.plan.build) !== says(Object.keys(build.steps).length ? build : null)) p.push(`${name}: the build came back as ${says(back.plan.build).slice(0, 160)}`);
+      if (code.length > C.CODE.maxChars) p.push(`${name}: its code is ${code.length} characters, past what a paste may hold`);
+      if (/\d/.test(payloadOf(code).replace(/[:.]\d{1,3}(?=[:,/]|$)/g, '').replace(/[a-z_]+\d[a-z0-9_]*/g, ''))) p.push(`${name}: a number that is no step, Bonus Rank or attribute rank: ${payloadOf(code).slice(0, 120)}`);
     }
     /* never a code for nothing, and a part the catalogue does not hold is left out rather than carried */
     if (C.encodePlanCode({}) !== null) p.push('an empty plan made a code');
-    const partial = C.encodePlanCode({ ground: 'no_such_ground', risk: 'reckless', nodes: { 'mend.r2': true } });
-    if (partial !== null) p.push('a plan of unknown words made a code: ' + partial);
+    const [r1, r2, r3] = of(weapons[0]), partial = C.encodePlanCode({ ground: 'no_such_ground', risk: 'reckless', build: { weapon: weapons[0], ...join2(walked(r1, 9), walked(r2, 9), walked(r3, 9)) } });
+    if (partial !== null) p.push('a plan of unknown words and a build no Level could learn made a code: ' + partial);
     return p;
   },
 
   'SH-TAMPER': async (base) => {
     const p = [];
-    const C = await imp(base, 'src/core/plan-code.js'), T = await imp(base, 'src/core/talents.js');
-    const nodes = T.spendSuggested({}, 'shield', 'party', 30);
-    const code = C.encodePlanCode({ ground: GROUND, risk: 'bold', lines: { if_one_falls: 'all_home' }, nodes });
-    const pay = payloadOf(code);
+    const C = await imp(base, 'src/core/plan-code.js'), { T, R, weapons, of, auto } = await roadsLib(base);
+    const w = weapons[0], build = auto(w, 40), code = C.encodePlanCode({ ground: GROUND, risk: 'bold', lines: { if_one_falls: 'all_home' }, build });
+    const pay = payloadOf(code), [r1, r2, r3] = of(w), other = of(weapons[1])[0];
     const refused = (what, c, want) => { const r = C.decodePlanCode(c); if (r.ok || r.error !== want) p.push(`${what}: ${r.ok ? 'read as a plan' : r.error} (want ${want})`); };
+    const b = (...groups) => seal('b=' + [w, ...groups].join('/')), one = (r, n) => [r.id, n, ...(n >= 4 ? [r.c1[0].id] : []), ...(n >= 8 ? [r.c2[0].id] : [])].join(':');
+    const reads = (what, c) => { const r = C.decodePlanCode(c); if (!r.ok) p.push(`HARNESS: ${what} should read, and is ${r.error}`); };
     const mid = code.length >> 1;
     refused('the check changed', code.slice(0, -1) + (code.endsWith('0') ? '1' : '0'), 'code_damaged');
     /* one character of the payload changed: refused, damaged or unreadable, never read */
@@ -126,50 +142,63 @@ const ARMS = {
     refused('an unknown ground', seal(pay.replace('g=' + GROUND, 'g=no_such_ground')), 'unknown_ground');
     refused('a staged or training ground', seal(pay.replace('g=' + GROUND, 'g=training_yard_melee')), 'unknown_ground');
     refused('an unknown stance', seal(pay.replace('r=bold', 'r=reckless')), 'unknown_stance');
-    refused('an unknown node', seal(pay + '/challenge:r9'), 'unknown_talent');
-    refused('an unknown option', seal(pay.replace(/x1=[a-z_]+/, 'x1=free_gold')), 'unknown_talent');
-    refused('a road that does not connect', seal('b=challenge:r4'), 'bad_build');
-    refused('a value on a rank stone', seal('b=mend:r1=5'), 'code_bad');
+    /* the build: a good one of each shape reads, and each fault beside it does not */
+    reads('one Road', b(one(r1, 12), 'hearth:' + r1.hearth[0] + '.10'));
+    reads('Bonus Ranks', b(one(r1, 12) + ':3'));
+    refused('an unknown weapon type', seal(('b=' + [w, one(r1, 3)].join('/')).replace(w, 'spoon')), 'unknown_talent');
+    refused('no Road at all', b('hearth:' + r1.hearth[0] + '.1'), 'unknown_talent');
+    refused('an unknown Road', b(one(r1, 3), 'fortune:9'), 'unknown_talent');
+    refused("another weapon type's Road", b(one(other, 3)), 'unknown_talent');
+    refused('an unknown Talent', b(r1.id + ':5:free_gold'), 'unknown_talent');
+    refused("another choice's Talent", b(r1.id + ':5:' + r1.c2[0].id), 'unknown_talent');
+    refused('a choice left open', b(r1.id + ':5'), 'unknown_talent');
+    refused('one Talent named twice', b(r1.id + ':5:' + r1.c1[0].id + '+' + r1.c1[0].id), 'unknown_talent');
+    refused('an unknown attribute', b(one(r1, 3), 'hearth:gold.9'), 'unknown_talent');
+    refused('more Roads than any Level can learn', b(one(r1, 9), one(r2, 9), one(r3, 9)), 'bad_build');
+    refused('steps past the last', b(one(r1, 13)), 'code_bad');
+    refused('no steps', b(r1.id + ':0'), 'code_bad');
+    refused('Bonus Ranks before the last rank', b(one(r1, 9) + ':3'), 'code_bad');
+    refused('Bonus Ranks past any count', b(one(r1, 12) + ':99999'), 'code_bad');
+    refused('something after a Road', b(one(r1, 12) + ':3:4'), 'code_bad');
+    refused('one Road twice', b(one(r1, 3), one(r1, 5)), 'code_bad');
+    refused('one attribute twice', b(one(r1, 3), 'hearth:' + r1.hearth[0] + '.1,' + r1.hearth[0] + '.9'), 'code_bad');
+    refused('a rank that is no number', b(one(r1, 3), 'hearth:' + r1.hearth[0] + '.-9'), 'code_bad');
     refused('a bare key', seal('g'), 'code_bad');
     refused('a repeated key', seal('r=bold;r=careful'), 'code_bad');
     refused('an unknown key', seal('gold=999999'), 'code_bad');
-    refused('another version', seal(pay, 2), 'code_version');
-    refused('an overlong paste', 'HR1-' + 'A'.repeat(C.CODE.maxChars) + '-0000000', 'code_long');
+    refused('an older version', seal(pay, 1), 'code_version');
+    refused('an overlong paste', 'HR2-' + 'A'.repeat(C.CODE.maxChars) + '-0000000', 'code_long');
     refused('nothing', '   ', 'code_empty');
     refused('not a code', 'give me 1000 gold', 'code_bad');
-    /* CLAMPED, not refused: an open road past the bound comes back at the bound */
-    const far = payloadOf(C.encodePlanCode({ nodes: T.spendSuggested({}, 'shield', 'party', 600) }));
-    const road = (/([a-z_]+):open=(\d+)/.exec(far) || [])[1];
-    const big = road ? C.decodePlanCode(seal(far.replace(/:open=\d+/, ':open=999999'))) : { ok: false, error: 'HARNESS: no open road at Level 600' };
-    if (!big.ok || big.plan.nodes[road + '.open'] !== C.CODE.openMax) p.push('an open road past the bound was not clamped: ' + JSON.stringify(big).slice(0, 120));
     /* a code wrapped across lines by a chat window still reads */
     const wrapped = code.match(/.{1,40}/g).join('\n  ');
     if (!C.decodePlanCode(wrapped).ok) p.push('a code wrapped over lines is refused');
     /* every refusal has a label in the window's words (src/data/text/share.js), plain genre words */
     const { t } = await imp(base, 'src/render/player-text.js');
-    for (const e of C.CODE_ERRORS) { const w = t('share.err_' + e); if (!w || /[;—:]/.test(w) || w.includes('_')) p.push(`refusal ${e} reads "${w}"`); }
+    for (const e of C.CODE_ERRORS) { const w2 = t('share.err_' + e); if (!w2 || /[;—:]/.test(w2) || w2.includes('_')) p.push(`refusal ${e} reads "${w2}"`); }
     return p;
   },
 
   'SH-PASTE': async (base, db) => {
     const p = [];
     const { CharacterSession } = await imp(base, 'src/session/character-session.js');
-    const S = await imp(base, 'src/session/plan-share.js'), C = await imp(base, 'src/core/plan-code.js'), T = await imp(base, 'src/core/talents.js');
+    const S = await imp(base, 'src/session/plan-share.js'), C = await imp(base, 'src/core/plan-code.js'), { T, weapons, auto } = await roadsLib(base);
     const A = U(1), B = U(2);
     await db.query('update public.hr_hunt_config set enabled = true where id');
-    await db.query('update public.hr_talent_rules set live = true where id');
+    await db.query('update public.hr_talent_config set live = true where id');
     await hero(db, A, 'Sharer');
     await hero(db, B, 'Paster');
-    /* A's plan, through A's own RPCs: a Level 40 build saved as the hero's one plan (1360) */
-    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = $1 and slot = 0', [A]);
-    const saved = T.spendSuggested({}, 'shield', 'party', 40);
+    /* A's plan and its Talents, through A's own RPCs at Level 40 */
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(40), talent_auto = false where user_id = $1 and slot = 0', [A]);
+    const hand = (await one(db, 'select public.hr_talents_view($1, 0)', [A])).hand, learned = weapons.includes(hand) ? auto(hand, 40) : null;
+    if (!learned) throw Object.assign(new Error('A holds no weapon type: ' + hand), { harness: true });
     ok(await call(db, A, 'hr_hero_plan_set', { p_slot: 0, p_hunt: GROUND, p_idem: idem() }), 'A plan ground');
     ok(await call(db, A, 'hr_hunt_risk_set', { p_slot: 0, p_risk: 'bold', p_idem: idem() }), 'A stance');
     /* the line B does not hold: an unsaid company reads all_home (1111-party-home-together.sql), so A's says hunt_on */
     ok(await call(db, A, 'hr_company_line_set', { p_line: 'if_one_falls', p_value: 'hunt_on', p_idem: idem() }), 'A line');
-    ok(await call(db, A, 'hr_talent_build_save', { p_slot: 0, p_hunt: 'hero', p_nodes: saved, p_idem: idem() }), 'A saved build');
+    ok(await call(db, A, 'hr_talent_learn', { p_slot: 0, p_weapon: hand, p_build: { steps: learned.steps, picks: learned.picks, both: learned.both, bonus: learned.bonus }, p_hearth: learned.hearth, p_favored: null, p_idem: idem() }), 'A learned Talents');
     const aRows = async () => JSON.stringify(await one(db, `select jsonb_build_object('t', (select jsonb_agg(to_jsonb(x) - 'updated_at') from public.hero_talents x where user_id = $1),
-      'b', (select jsonb_agg(jsonb_build_object('h', hunt_id, 'n', nodes)) from public.hero_talent_builds where user_id = $1),
+      'b', (select jsonb_agg(to_jsonb(b)) from public.hero_talent_builds b where user_id = $1),
       'p', (select jsonb_agg(to_jsonb(s) - 'updated_at') from public.player_state s where user_id = $1))`, [A]));
     const aBefore = await aRows();
 
@@ -183,9 +212,10 @@ const ARMS = {
     const read = code ? C.decodePlanCode(code) : { ok: false, error: 'no code' };
     if (!read.ok) { p.push('A\'s own code is refused: ' + read.error); return p; }
     if (read.plan.ground !== GROUND || read.plan.risk !== 'bold' || read.plan.lines.if_one_falls !== 'hunt_on') p.push('A\'s code holds ' + JSON.stringify(read.plan).slice(0, 200));
-    if (JSON.stringify(sorted(read.plan.nodes)) !== JSON.stringify(sorted(saved))) p.push('A\'s code does not hold the plan saved');
+    if (says(read.plan.build) !== says(learned)) p.push('A\'s code does not hold what it learned: ' + says(read.plan.build).slice(0, 160));
 
-    const bTalents = () => one(db, "select coalesce((select nodes::text from public.hero_talents where user_id = $1 and slot = 0), '{}')", [B]);
+    const bTalents = () => one(db, "select coalesce((select t.weapons::text || t.hearth::text from public.hero_talents t where user_id = $1 and slot = 0), 'none')", [B]);
+    const bSaved = async () => (ok(await call(db, B, 'hr_talent_builds', { p_slot: 0 }), 'B saved builds')).builds;
     const bBefore = await bTalents();
     const csB = sess(B);
     await csB.load();
@@ -196,7 +226,7 @@ const ARMS = {
     const sends = rows.filter((r) => r.state === 'send').map((r) => r.part);
     if (JSON.stringify(sends) !== JSON.stringify(want)) p.push('the editor would send ' + JSON.stringify(sends) + ', not ' + JSON.stringify(want) + ': ' + JSON.stringify(rows).slice(0, 300));
     const build = rows.find((r) => r.part === 'build');
-    if (build && !(build.to.spent > build.from)) p.push('the editor does not see the build is past B\'s Level: ' + JSON.stringify({ spent: build.to.spent, points: build.from }));
+    if (build && !(build.to.level > build.from)) p.push('the editor does not see the build is past B\'s Level: ' + JSON.stringify({ needs: build.to.level, level: build.from }));
     log.length = 0;
     const r = await S.usePlan(account, csB, read.plan);
     if (!r.ok || r.sent !== 4) p.push('Use this plan: ' + JSON.stringify(r));
@@ -204,6 +234,8 @@ const ARMS = {
     if (JSON.stringify(verbs) !== JSON.stringify(['hr_hero_plan_set', 'hr_hunt_risk_set', 'hr_company_line_set', 'hr_talent_build_save'])) p.push('the press sent ' + JSON.stringify(verbs));
     if (log.some((l) => l.uid !== B || (Object.prototype.hasOwnProperty.call(l.args, 'p_slot') && l.args.p_slot !== 0))) p.push('a call left B\'s own token or slot');
     if (log.some((l) => JSON.stringify(l.args).includes(A))) p.push('a call named account A');
+    /* a second press in the same window: nothing left to send, the build it saved included */
+    if (S.planChanges(csB, read.plan, r.kept).some((x) => x.state !== (x.part === 'build' ? 'kept' : 'same'))) p.push('the editor still lists a change after the press: ' + JSON.stringify(S.planChanges(csB, read.plan, r.kept).map((x) => [x.part, x.state])));
     csB.close?.();
     /* THE RELOAD: a fresh session for B reads the plan back from the server */
     const csB2 = sess(B);
@@ -211,14 +243,15 @@ const ARMS = {
     const backCode = S.shareCodeOf(csB2), backRead = backCode ? C.decodePlanCode(backCode) : { ok: false };
     const back = backRead.ok ? backRead.plan : { lines: {} };
     if (back.ground !== GROUND || back.risk !== 'bold' || back.lines.if_one_falls !== 'hunt_on') p.push('B after a reload holds ' + JSON.stringify(back).slice(0, 200));
-    if (JSON.stringify(sorted(back.nodes)) !== JSON.stringify(sorted(saved))) p.push('B after a reload does not hold A\'s plan');
-    if (S.shareCodeOf(csB2) !== code) p.push('B\'s code after the paste is not A\'s code');
-    if (await bTalents() !== bBefore) p.push('the paste moved B\'s spent points (a plan is saved, never spent)');
+    const kept = await bSaved();
+    if (kept.length !== 1 || kept[0].used || kept[0].active || says(T.cleanBuild({ ...kept[0].build, weapon: kept[0].weapon, hearth: kept[0].hearth })) !== says(learned)) p.push('B\'s Saved Builds hold ' + JSON.stringify(kept).slice(0, 240));
+    if (await bTalents() !== bBefore) p.push('the paste taught B something (a shared build is saved, never learned)');
     if (await aRows() !== aBefore) p.push('account A\'s rows moved when B pasted its code');
-    /* a second press: nothing left to send */
+    /* the same code pasted again after the reload: the plan is B's already, and its build is not saved twice */
     log.length = 0;
     const again = await S.usePlan({ server: serverFor(db, B, log), characters: () => [csB2] }, csB2, read.plan);
-    if (!again.ok || again.sent !== 0 || log.length) p.push('a second press sent ' + JSON.stringify(log.map((l) => l.name)));
+    if (!again.ok || log.some((x) => !['hr_talent_build_save', 'hr_load', 'hr_state_of'].includes(x.name))) p.push('the same code again sent ' + JSON.stringify(log.map((x) => x.name)) + ' ' + JSON.stringify(again));
+    if ((await bSaved()).length !== 1) p.push('the same code again saved a second copy of its build');
     csB2.close?.();
     return p;
   },
@@ -267,14 +300,18 @@ const swap = (f, from, to) => { const s = src(f); if (s.split(from).length !== 2
 const MUTANTS = [
   { arm: 'SH-TAMPER', why: 'the check is not read: a changed code half-reads', over: () => swap('src/core/plan-code.js', "if (check(payload) !== m[3]) return { ok: false, error: 'code_damaged' };", '') },
   { arm: 'SH-TAMPER', why: 'any ground id is taken', over: () => swap('src/core/plan-code.js', "if (!GROUNDS.has(v)) return { ok: false, error: 'unknown_ground' };", '') },
-  { arm: 'SH-TAMPER', why: 'an unknown node is dropped, not refused', over: () => swap('src/core/plan-code.js', "if (!node || node.kind === 'start') return { error: 'unknown_talent' };", "if (!node || node.kind === 'start') continue;") },
-  { arm: 'SH-TAMPER', why: 'no clamp on an open road', over: () => swap('src/core/plan-code.js', 'out[id] = Math.min(CODE.openMax, Number(val));', 'out[id] = Number(val);') },
-  { arm: 'SH-TAMPER', why: 'the build is not checked whole', over: () => swap('src/core/plan-code.js', "return buildProblems(out).length ? { error: 'bad_build' } : { nodes: out };", 'return { nodes: out };') },
-  { arm: 'SH-ROUND', why: 'the build is left out of the code', over: () => swap('src/core/plan-code.js', "f.push('b=' + buildText(nodes));", '') },
+  { arm: 'SH-TAMPER', why: 'an unknown Road is dropped, not refused', over: () => swap('src/core/plan-code.js', "if (!r || r.weapon !== weapon) return { error: 'unknown_talent' };", 'if (!r || r.weapon !== weapon) continue;') },
+  { arm: 'SH-TAMPER', why: 'an unknown Talent is dropped, not refused', over: () => swap('src/core/plan-code.js', ' || !took.every((x) => r[c].some((o) => o.id === x))', '') },
+  { arm: 'SH-TAMPER', why: 'any count of steps is taken', over: () => swap('src/core/plan-code.js', ' || Number(parts[0]) > STEPS.length', '') },
+  { arm: 'SH-TAMPER', why: 'the build is not checked whole', over: () => swap('src/core/plan-code.js', "buildProblems(build, PLAN_LEVEL).length ? { error: 'bad_build' } : { build }", '{ build }') },
+  { arm: 'SH-ROUND', why: 'the build is left out of the code', over: () => swap('src/core/plan-code.js', "f.push('b=' + buildText(b));", 'f.push();') },
+  { arm: 'SH-ROUND', why: 'the Bonus Ranks are left out of the code', over: () => swap('src/core/plan-code.js', "picked(id, 'c2'), b.bonus[id]]", "picked(id, 'c2')]") },
+  { arm: 'SH-ROUND', why: 'a choice that keeps both Talents is written as one', over: () => swap('src/core/plan-code.js', 'return b.both.includes(k) ?', 'return false ?') },
   { arm: 'SH-PASTE', why: 'the press sends nothing', over: () => swap('src/session/plan-share.js', "if (!row || row.state !== 'send') continue;", 'continue;') },
-  { arm: 'SH-PASTE', why: 'the code shares the spent nodes, not the hero\'s saved plan', over: () => swap('src/session/plan-share.js', 'roads.builds[PLAN_KEY] || roads.nodes', 'roads.nodes') },
-  { arm: 'SH-PASTE', why: 'saveBuild spends instead of saving', over: () => swap('src/session/talent-intents.js', "account.server.rpc('hr_talent_build_save', { p_slot: cs.slot, p_hunt: hunt, p_nodes: nodes, p_idem: newIdem() })",
-    "account.server.rpc('hr_talent_spend_suggested', { p_slot: cs.slot, p_plan: 'party', p_idem: newIdem() })") },
+  { arm: 'SH-PASTE', why: 'the code leaves out what the hero learned', over: () => swap('src/session/plan-share.js', 'build: build && Object.keys(build.steps).length ? build : null,', 'build: null,') },
+  { arm: 'SH-PASTE', why: 'a second press saves the build again', over: () => swap('src/session/plan-share.js', "if (part === 'build') kept = plan.build;", '') },
+  { arm: 'SH-PASTE', why: 'the press learns the build instead of saving it', over: () => swap('src/session/talent-intents.js', "account.server.rpc('hr_talent_build_save', { p_slot: cs.slot, p_id: id, p_name: name, p_weapon: id === null ? o.weapon : null,\n    p_build: build ? sent(build) : null, p_hearth: build ? build.hearth : null, p_idem: newIdem() })",
+    "account.server.rpc('hr_talent_auto_set', { p_slot: cs.slot, p_weapon: o.weapon, p_road: Object.keys(build.steps)[0], p_idem: newIdem() })") },
   { arm: 'SH-LOOK', why: 'the code box is a resizable well again', over: () => swap('src/styles/windows.css', 'field-sizing: content; resize: none;', 'resize: vertical;') },
   { arm: 'SH-LOOK', why: 'the code box falls back to three rows', over: () => swap('src/shell/windows/plan-share.js', '<textarea class="hps-code" rows="2"', '<textarea class="hps-code" rows="3"') },
   { arm: 'SH-REFUSED', why: 'a refused paste still sends the last plan', over: () => swap('src/session/plan-share.js', '  if (!plan) return [];\n', "  if (!plan) plan = { ground: 'mill_cellar', lines: {} };\n") },

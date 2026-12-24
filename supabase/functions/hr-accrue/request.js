@@ -389,28 +389,34 @@ export function readHave(body) {
   return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
 
-/** The most talents a draft may name: more than any Level has points for. */
-export const MAX_DRAFT_NODES = 400;
-/** A talent's id on the map ('challenge.r1', 'shield.open'), and a pick's. */
-export const NODE_ID_RE = /^[a-z0-9_]{1,40}(?:\.[a-z0-9_]{1,40}){0,3}$/;
+/** A Talent row's id ('gatehouse', 'health'), and a pick's ('gatehouse.c1'). */
+export const TALENT_ID_RE = /^[a-z][a-z_]{0,31}(?:\.c[12])?$/;
 /**
- * A TALENT BUILD TO TEST: `draft: { nodeId: true | whole | pickId }` (./talent-test.js). Whole-object: one unreadable entry and the draft is
- * null. Shape only: hr_talent_test_read judges it against the map and the hero's own points. Freshly built, null-prototype.
+ * A TALENT BUILD TO TEST (./talent-test.js): `draft: { weapon, build: { steps, picks, both, bonus }, hearth, favored }`, src/core/roads.js's
+ * shape. Whole-object: one unreadable entry and the draft is null. Shape only: hr_talent_test_read judges it against the rows and the hero's
+ * own points. Freshly built, null-prototype.
  */
 export function readDraft(body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  if (!Object.prototype.hasOwnProperty.call(body, 'draft')) return null;
+  const plain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const id = (v) => typeof v === 'string' && TALENT_ID_RE.test(v);
+  const rows = (o, ok) => {
+    if (o === undefined) return {};
+    if (!plain(o)) return null;
+    const keys = Object.keys(o);
+    return keys.length <= 12 && keys.every((k) => id(k) && ok(o[k])) ? Object.fromEntries(keys.map((k) => [k, o[k]])) : null;
+  };
+  if (!plain(body) || !Object.prototype.hasOwnProperty.call(body, 'draft')) return null;
   const d = body.draft;
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
-  const keys = Object.keys(d);
-  if (keys.length > MAX_DRAFT_NODES) return null;
+  if (!plain(d) || !id(d.weapon) || !plain(d.build) || (d.favored !== undefined && d.favored !== null && !id(d.favored))) return null;
+  const whole = (v) => readWhole(v, 4000) !== null;
+  const steps = rows(d.build.steps, whole), bonus = rows(d.build.bonus, whole), hearth = rows(d.hearth, whole), picks = rows(d.build.picks, id);
+  const both = d.build.both === undefined ? [] : d.build.both;
+  if (!steps || !bonus || !hearth || !picks || !Array.isArray(both) || both.length > 12 || !both.every(id)) return null;
   const out = Object.create(null);
-  for (const k of keys) {
-    const v = d[k];
-    if (!NODE_ID_RE.test(k)) return null;
-    if (!(v === true || readWhole(v, 4000) !== null || (typeof v === 'string' && NODE_ID_RE.test(v)))) return null;
-    out[k] = v;
-  }
+  out.weapon = d.weapon;
+  out.build = { steps, picks, both: both.slice(), bonus };
+  out.hearth = hearth;
+  out.favored = d.favored || null;
   return out;
 }
 

@@ -12,6 +12,7 @@
 import { DANGER, DANGER_GROUNDS, POWER } from '../data/danger.js';
 import { ITEMS } from '../data/items.js';
 import { gearPartPm } from '../core/hunt/danger.js';
+import { wornRarityOf } from '../session/piece-sections.js';
 import { skillLevelPm } from '../core/bands.js';
 import { deriveProfile } from '../core/member.js';
 import { equipmentOf, skillsOf, temperStepsOf } from '../session/item-sections.js';
@@ -25,7 +26,7 @@ export function kitOf(cs) {
   if (!worn || !skills) return null;
   const ranks = temperStepsOf(cs) || {}, seated = Object.fromEntries(Object.entries(ranks).filter(([, x]) => x.seated).map(([slot, x]) => [slot, x.rank]));
   const weapon = ITEMS[worn.weapon], skill = deriveProfile(weapon && weapon.weaponType).damageSkill;
-  return { gearPm: gearPartPm(worn, ITEMS, seated), skillPm: skillLevelPm(skill, skills[skill] ? skills[skill].level : 1) };
+  return { gearPm: gearPartPm(worn, ITEMS, seated, wornRarityOf(cs)), skillPm: skillLevelPm(skill, skills[skill] ? skills[skill].level : 1) };
 }
 
 /** `hero`: { level, kit (kitOf, or null) }. */

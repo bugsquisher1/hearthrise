@@ -81,7 +81,7 @@ import { tallyTask } from './tally-tasks.js';
 import { ITEMS } from './items.js';
 import { BASIC_INDEX } from './supply-basics.js';
 import { shootsItem } from './hunt-roles.js';
-import { ABILITIES, abilitySkill, partyOnly } from './abilities.js';
+import { ABILITIES, abilitySkill, moveOf, partyOnly } from './abilities.js';
 import { skillLevelFromXp } from '../core/xp.js';
 import { CONSUMABLES, ownVersionOf } from './consumables.js';
 import { RUNE_FAMILIES } from './runes.js';
@@ -125,8 +125,8 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   hunt_prep: anchor('Hunt prep (src/shell/windows/hunt-prep.js), the bar\'s setup corner, then New setup', 'hunt-prep'),
   house: anchor('the House (src/shell/windows/house.js), its icon, then Buy', 'house', true),
   characters: anchor('the character strip\'s Character list (a phone: Heroes, then its sheet\'s), then Create hero on the characters screen', 'characters'),
-  /* THE ROADS (lane/first-hour-rewrite): the Character window's Talents tab (shown only while the server sends the `talents` section), then its two ways */
-  talents: anchor('the Character window\'s Talents tab (src/shell/windows/character/talents.js), its icon, the Talents tab, then its two ways', 'character', true, 'talents'),
+  /* THE TALENTS: the Character window's Talents tab, which opens their window (shown only while the server sends the `talents` section) */
+  talents: anchor('the Character window\'s Talents tab (src/shell/windows/character/index.js), its icon, then the tab', 'character', true, 'talents'),
   /* ...shown inside All characters too, where the recruits arrive (recruits-pane.js), its ring on the strip's tab (newcomer audit 2026-12-05) */
   strip: anchor('the character strip (src/app/character-strip.js), another hero\'s tab', 'characters'),
 });
@@ -425,13 +425,13 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('back_to_party', t('coach.back_to_party_title'), t('coach.back_to_party', { ground: HUNT_INDEX[SEWER].name }),
     'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },
       { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
-  /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards. The popup asks first, in town
-     (src/shell/talent-ask.js); this stands after its Later, and speaks in a hunt only past the Cellar: the first fight is watched, not left for a window. Passed by while the switch is off (no `talents`
-     section). Got it hides it: the Talents tab keeps the count, and either way spends every later one. */
+  /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards. It speaks in a hunt only
+     past the Cellar: the first fight is watched, not left for a window. Passed by while the switch is off (no `talents` section). Got it hides it: Character's
+     icon keeps the count. */
   step('talent_point', t('coach.talent_point_title'), t('coach.talent_point'),
     'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }],
       inWindow: t('coach.talent_point_in'),
-      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-way"]:not([disabled])'] }),
+      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]'] }),
   /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
      `recruits` section), this card points at it: All characters, then its one press. Done when the account holds a second hero. */
   /* WHILE HUNTING ALONE, FIRST (the designer's 2026-12-10 re-read: behind Depth, food, drink and the stance it never showed in 2 h 45 min of the
@@ -1221,11 +1221,14 @@ const SAY = Object.freeze({
   },
   cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {
-    /* MEND, the one skill every weapon can cast at Level 5 with no rune: a heal already on the bar (added now, or a healer's own) finishes the card */
-    const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && ABILITIES[s.id].lane === 'heal', m = ABILITIES.mend;
-    if (!Array.isArray(f.slots) || f.slots.some(heals)) return null;
+    /* THE WEAPON'S OWN RECOVERY (Stand Fast, Reprisal, Dig In…), cast with no rune from Level 1: one already on the bar (added now, or a
+       healer's own heal) finishes the card, and a weapon with none (a wand) is never asked for one */
+    const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && (ABILITIES[s.id].lane === 'heal' || ABILITIES[s.id].type === 'recovery');
+    const m = ABILITIES[moveOf(f.discipline, 'mend')];
+    if (!m || !Array.isArray(f.slots) || f.slots.some(heals)) return null;
+    const pct = m.whenBelowPct || (m.trigger || []).find((c) => c.metric === 'self_hp_pct').value;
     const gap = f.slots.findIndex((x) => !x), free = gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
-    return free < 0 ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct: m.whenBelowPct }), barSlot: free };
+    return free < 0 ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct }), barSlot: free };
   },
   recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }), textIn: t('coach.recruit_town_in') } : null),
   cellar_end: () => (Number.isInteger(CELLAR_END) ? { text: t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }) } : null),

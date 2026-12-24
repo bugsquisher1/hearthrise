@@ -113,9 +113,9 @@ export function fitWornFor(traitId, worn, company, fit, ids = [traitId]) {
 }
 
 /* the seats that can use a Trait at all (null: any). Healing is the healer's, a bow's Trait the ranger's, a spell's a caster's; only an
-   element is resisted, and a melee swing has none */
+   element or a weapon type is resisted, and next to nothing resists a hammer or an axe; a Trait that waits for a Challenge is the tank's */
 const usersOf = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
-  : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : null);
+  : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : t.when && t.when.metric === 'last_move' ? ['tank'] : null);
 const usesAll = (ids, seat, traits = TRAITS) => ids.every((x) => { const by = usersOf(traits[x]); return !by || by.includes(seat); });
 
 /** THE TRAIT A PIECE'S BASE IS FITTED TO (12-targets 8.14): the first of `ids` whose own seat (traits.js best.seat) can use every Trait on the

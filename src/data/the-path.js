@@ -37,7 +37,7 @@ const FB7_REPORT = ref('src/data/hunt-report.js', 'HUNT_REPORT', undefined, ['li
    DANGER_GROUNDS is its flag, so the depth and Risk rows turn on when R10 puts the Cellar and the Sewer on the scale, with no edit here. */
 const ON_SCALE = (id) => ref('src/data/danger.js', 'DANGER_GROUNDS', undefined, [id]);
 const FB9_MARKET = ref('src/data/market-open.js', 'MARKET_OPEN', undefined, ['live']);
-const FB11_TALENTS = ref('src/data/talents.js', 'TALENT_RULES', undefined, ['live']);
+const FB11_TALENTS = ref('src/data/roads.js', 'ROAD_RULES', undefined, ['live']);
 const FB12_SOCIAL = ref('src/data/social-open.js', 'SOCIAL_OPEN', undefined, ['live']);
 const FB13_BOSS = ref('src/data/world-boss.js', 'WORLD_BOSS', undefined, ['live']);
 const FB14_ON_CALL = ref('src/data/on-call.js', 'ON_CALL_RULES', undefined, ['live']);
@@ -51,8 +51,8 @@ export const THE_PATH = Object.freeze([
   /* the first hunt on the scale: the HUD's "Depth 1 of 20" (20 section 3.1), its coach card hunt-tutorial.js depth */
   row('depth', level(HUNTS('mill_cellar')), ['hunts'], ON_SCALE('mill_cellar'), 'account',
     'Depth 1 of 20. Rewards per kill increase with Depth.', 'depth'),
-  /* the first Roads point (17 section 13: a point from Level 2), its coach card hunt-tutorial.js talent_point */
-  row('talents', level(ref('src/data/talents.js', 'TALENT_RULES', undefined, ['opensAt'])), ['talents'], FB11_TALENTS, 'account',
+  /* the first Talent point (a Road Point at Level 2), its coach card hunt-tutorial.js talent_point */
+  row('talents', level(ref('src/data/roads.js', 'ROAD_RULES', undefined, ['opensAt'])), ['talents'], FB11_TALENTS, 'account',
     'Level 2: first Talent point, spent in the Talents window.', 'talent_point'),
   row('first_leave', event('first_leave', 4), ['end_card', 'hunt-summary', 'blessings', 'loot_plan'], null, 'account',
     'Giant Rat task complete. Collect the gear reward from Tamsin.'),
@@ -84,7 +84,7 @@ export const THE_PATH = Object.freeze([
   row('world_boss', level(ref('src/data/world-boss.js', 'WORLD_BOSS', undefined, ['minLevel'])), ['world_boss'], FB13_BOSS, 'hero', 'Level 13: {Boss name} unlocks.'),
   row('iron_gear', level(ref('src/data/gear-tiers.js', 'MATERIAL_TIERS', 'iron', ['level'])), ['iron_gear'], null, 'hero', 'Level 10: iron gear unlocks.'),
   row('mosslight', level(HUNTS('mosslight_glade')), ['hunts'], null, 'hero', 'Level 16: Mosslight Glade unlocks.'),
-  row('talent_points', level(ref('src/data/talents.js', 'TALENT_RULES', undefined, ['pointLevels'])), ['talent_point'], FB11_TALENTS, 'hero',
+  row('talent_points', level(ref('src/data/roads.js', 'ROAD_RULES', undefined, ['pointLevels'])), ['talent_point'], FB11_TALENTS, 'hero',
     'Level {N}: Talent point.'),
   row('houndskin_cloak', level(ref('src/data/slot-ladders.js', 'SLOT_ITEMS', 'houndskin_cloak', ['reqLv'])), ['hunts'], null, 'hero',
     'Level 22: Houndskin Cloak unlocks.'),

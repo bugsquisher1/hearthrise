@@ -168,10 +168,12 @@ export function huntSources(D) {
   mods.push({ sid: 'luck:bar', kind: 'bestiary-luck', system: 'luck', label: LUCK_RULED.label, state: 'PLANNED',
     effect: 'every Rare and Trophy row x(1 + Luck): +16% at 500 hunted hours, +39% at 5,000', points: LUCK_RULED.points });
   for (const [id, e] of Object.entries(D.LIVE_EVENTS)) {
-    const share = (e.hours || 0) / ((e.everyDays || 1) * 24);
+    /* a holiday comes once: no share of an ordinary day */
+    const share = e.everyDays ? (e.hours || 0) / (e.everyDays * 24) : 0;
+    const often = e.everyDays ? ' h every ' + e.everyDays + ' days' : ' h once, from ' + e.from;
     mods.push({ sid: 'event:' + id, kind: 'event', system: 'live-events', label: 'READ FROM DATA', state: 'OPEN', type: e.type,
-      effect: e.type === 'xp_bonus' ? '+' + ((e.pm - 1000) / 10) + '% Level XP for ' + e.hours + ' h every ' + e.everyDays + ' days: +' + (share * (e.pm - 1000) / 10).toFixed(1) + '% on a 12 h day averaged'
-        : 'Call out fee x' + e.pm / 1000 + ' for ' + e.hours + ' h every ' + e.everyDays + ' days (the fee is already 0)', avgXpShare: e.type === 'xp_bonus' ? share * (e.pm - 1000) / 1000 : 0 });
+      effect: e.type === 'xp_bonus' ? '+' + ((e.pm - 1000) / 10) + '% Level XP for ' + e.hours + often + ': +' + (share * (e.pm - 1000) / 10).toFixed(1) + '% on a 12 h day averaged'
+        : 'Call out fee x' + e.pm / 1000 + ' for ' + e.hours + often + ' (the fee is already 0)', avgXpShare: e.type === 'xp_bonus' ? share * (e.pm - 1000) / 1000 : 0 });
   }
   return { sources: out, modifiers: mods };
 }

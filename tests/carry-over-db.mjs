@@ -377,7 +377,7 @@ const hunt = ({ worn }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   await asUser(lead);
 };
 async function door(db, which, o) {
-  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: hunt(o) });
+  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: hunt(o) });
   await run.warm();
   const worlds = [];
   for (let w = 2; w <= WINDOWS + 1; w++) {

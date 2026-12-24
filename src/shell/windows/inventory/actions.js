@@ -65,6 +65,7 @@ import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
+import { wornPieceOf } from '../../../session/piece-sections.js';
 import { unlockRing } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
 import { actPlanCopy } from './plan-copy.js';
@@ -118,6 +119,7 @@ export function bagTipOpts(st, id) {
     qty: st.qty.get(id) || 0,
     bid: st.shop ? (st.shop.bids.has(id) ? st.shop.bids.get(id) : null) : undefined,
     worn: slot ? (st.eq[slot] || null) : undefined,
+    wornPiece: slot ? wornPieceOf(st.cs, slot) : null,
     locked: !!(st.rules && st.rules.locked.has(id)),
     rule: st.rules ? (st.rules.loot[id] || 'keep') : null,
     offers: st.shop ? st.shop.offers : null,

@@ -280,7 +280,7 @@ export const REASONS = Object.freeze({
   ],
   /* the boss's page of Preparation in the new interface (Call Out and Boss Hall on one page) */
   'src/shell/windows/boss-iron.js': [
-    { cond: 'n <= 1 : n >= top', words: "q ? w('up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
+    { cond: 'n <= 1 : n >= top', words: "q ? t('bossfight.up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
     { cond: 'r.off', words: "text(foot.querySelector('.hw-stance-note'), r.said)", where: 'Careful / Steady / Bold for the boss: the line under the pick says a member\'s Risk is set by the party leader, that it is being read, or Sending…' },
     { cond: '!!why || !read.open', words: "text(cost.firstElementChild, why || side.cost[0])", where: 'Call Out / Open the hall: what holds it stands beside the press in place of its cost (Requires 10 Wins, Requires 1 Hall Key, Available in Town, Party Leader Only, Loading…); with a press out the page\'s line says Sending…' },
   ],
@@ -300,28 +300,16 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': [
     { cond: '!open', words: "text(box.querySelector('.hw-call-line'), hallWords(said, hall))", where: 'Open the hall: the line above the press says why (out hunting, only the party leader can open it, no key in the bag), or how many keys the hero has' },
   ],
-  /* the Talents tab (lane/talents-simple, 1360-talents-one-route.sql): the two ways, and Start over (any time since
-     1491-talent-reset-in-hunt.sql: off only with no resets left today) */
-  'src/shell/windows/character/talents.js': [
-    { cond: 'sc.pending || !v.disc', words: "if (!v.disc) return t('talents.no_weapon');", where: 'Plan a route / Auto-pick: the line under them asks for a weapon with none worn (the busy line says Spending… for a press)' },
-    { cond: 'sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Start over: the button itself reads No resets left today' },
-  ],
-  /* the Roads map's band: its Reset, as the tab's (1491) */
+  /* the Talents window, both looks (talents/panel.js and pops.js name every part; these two draw them): a press off for a rule, with its reason in the line above it */
   'src/shell/windows/talents/index.js': [
-    { cond: 'sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Reset (the band): the button itself reads No resets left today' },
+    { cond: 'o.off', words: "esc(p.why)", where: 'Learn, Switch, Take Vow, Reset, Use Build: the line above the press says what is missing (Requires Level 30, Requires Town, No Talent Points)' },
+    { cond: 'p.off', words: "esc(p.badge)", where: 'one of two Talents a hero keeps both of: its badge reads Learned' },
+    { cond: 'p.off', words: "esc(p.value)", where: 'a Road Auto-Allocate cannot follow: its value reads Requires Reset' },
   ],
-  /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
-  /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */
-  'src/shell/windows/talents/road-plan.js': [
-    { cond: '!p.nodes || !!p.why || pending', words: "text(root.querySelector('.rdw-plan-off'), show", where: 'Plan route (the node card): the line beside it says why (Requires a planned hunt, Borrowed talent limit reached, No Vow Slot available) in the server words' },
-    { cond: '!!off || pending', words: "text(box.querySelector('.rdw-plan-why'), has ? off : '')", where: 'Spend on plan (the card with nothing picked): the line beside it says No Talent Points available, or Waiting for a Level while the plan\'s next stone waits on a vow slot' },
-  ],
-  /* the new interface's Talents (?ui=iron): a choice already made */
   'src/shell/windows/talents/iron-side.js': [
-    { cond: 'held', words: "t('roads.learned')", where: 'an option of a learned talent: the head beside it reads Learned, and Reset Talents stands in the foot' },
-  ],
-  'src/shell/windows/talents/card.js': [
-    { cond: '!can || pending', words: "plain ? (can ? '' : why(problem))", where: 'Take (the node card): shown for the stone the next point could buy, its line says why it is off in the server words (No Talent Points available, Requires the previous talent, No Vow Slot available)' },
+    { cond: 'p.off', words: "esc(p.badge)", where: 'one of two Talents a hero keeps both of: its badge reads Learned' },
+    { cond: 'p.off', words: "esc(p.value)", where: 'a Road Auto-Allocate cannot follow: its value reads Requires Reset' },
+    { cond: 'f.busy', words: "esc(sc.msg)", where: 'Auto-Allocate while a press is out: the line beside it says Saving' },
   ],
   /* Share plan (lane/wn-sh SH): Copy is off with no plan to share, Use this plan when the pasted code changes nothing */
   'src/shell/windows/plan-share.js': [
@@ -541,6 +529,9 @@ export const REASONS = Object.freeze({
     { cond: 'follower', words: "t('hunts.lead_follower')", where: 'the page lead for a party member' },
     { cond: '!!now', words: 'carriedWords(carried)', where: 'a running hunt: the page says what it carries; the top bar has Leave' },
   ],
+  'src/shell/stop-jobs.js': [
+    { cond: '!!v.pending', words: "t('training.busy_stop')", where: 'Stop Training and Stop Job: off only while a press is out, and the foot\'s status line says so; the reason stands beside each' },
+  ],
   'src/shell/windows/hunt-compare.js': [
     { cond: ".hw-hunt-enter').disabled", words: "root.querySelector('.hw-hd-foot .hw-hunt-enter').disabled", where: 'the comparison\'s switch follows the foot\'s own press, and the foot\'s line under it (hunts.js .hw-enter-why) stays in view and says why' },
   ],
@@ -604,6 +595,9 @@ export const REASONS = Object.freeze({
     { cond: 'shut', words: "fact('estate.status', t('estate.limit_reached'))", where: 'Donate\'s field and Max: the row over them reads Daily Limit Reached, or Available Gold shows a purse under the least gift' },
     { cond: "ws.pending || n + Number(b.getAttribute('data-amount')) > room", words: "fact('estate.daily_left'", where: 'a step past what is left: Remaining Daily Limit and Available Gold stand over it' },
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
+  ],
+  'src/shell/windows/depth-limit.js': [
+    { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "text(box.querySelector('.hh-step-val'), String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and Party Leader Chooses stands under the Risk' },
   ],
   'src/shell/windows/work-iron/order.js': [
     { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },

@@ -137,7 +137,7 @@
 :root[data-ui="iron"] .ld.is-form .ld-cell.is-plus::after { display: none; }
 
 /* ── Hunt Supplies ── */
-:root[data-ui="iron"] .ld-sup { position: absolute; inset: var(--ld-gap) 0 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .ld-sup { position: absolute; inset: var(--ld-gap) 0 0; overflow-y: auto; }
 :root[data-ui="iron"] :is(.ld-sup-head, .ld-sup-row) { display: grid; grid-template-columns: 44px minmax(0, 1fr) 76px 76px 268px; align-items: center; gap: 10px; }
 :root[data-ui="iron"] .ld-sup-head { font-size: var(--t-micro); color: var(--k-count); }
 :root[data-ui="iron"] .ld-sup .ld-sup-row { padding: 4px 0; border-bottom: 1px solid var(--k-rule-dark); }

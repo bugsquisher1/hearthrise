@@ -27,7 +27,7 @@
 //   TO-13 in town a Got it keeps the next card quiet until the player's next move, a window opened or closed (Chat aside); closing it again
 //         never brings the quiet back; in a hunt a window is no change (the designer's 2026-12-10 ruling on lane/solo-town-recruit's call b)
 //   TO-14 a Got it on the recruits card is the account's read: no later hunt asks again (the same ruling, call a)
-//   TO-16 the Talents pop-up never opens over a hunt: it waits for town, and there for the hunt's summary (new-player test 2026-12-22, fit bar A3)
+//   (TO-16, the Talents pop-up waiting for town, went with the pop-up: the question of the first point is asked in the Talents window, tests/talents-iron.mjs TI-2)
 //   TO-17 while a boss is fought every tip under the hunt bar is its title alone, in the first hour too, unless the player opened it (the same test)
 //   TO-19 a paced tip left alone gives way to the next one at its moment, and none opens twice
 //   TO-20 ?ui=iron: the first steps after recruiting, each the next press for the window that is open (src/shell/iron-steps.js; owner 2026-12-23)
@@ -39,7 +39,7 @@
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
 //
 // mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/key-words.js src/session/account-coach.js src/data/hunt-tutorial.js src/shell/windows/away.js
-// mutant-anchors: src/shell/shell.js src/shell/coach-rest.js src/shell/talent-ask.js
+// mutant-anchors: src/shell/shell.js src/shell/coach-rest.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -195,41 +195,6 @@ export async function rules(base) {
     }
     if (!led.some((x) => WORK.test(x))) fails.push('TO-21 CONTROL: the hall work never led in ' + led.length + ' visits: ' + JSON.stringify(led));
   }
-  /* TO-16: the shell's own follower on a stand-in window manager, its clock stepped by hand */
-  {
-    const { followTalentAsk } = await imp('src/shell/talent-ask.js');
-    const cs = hero(0, null), env = cs.read, subs = { cs: [], wm: [] }, open = new Set();
-    let hunt = { session_id: 's1', hunt_id: 'mill_cellar', ended: false, session: {}, hero: {}, pose: { units: [] } };
-    cs.read = (k) => (k === 'hunt' ? hunt : k === 'talents' ? { live: true, level: 3, points: 2, spent: 0, nodes: {}, auto: null, asks: true, vow_slots: 0, builds: {}, reset: null } : env(k));
-    cs.subscribe = (f) => { subs.cs.push(f); return () => {}; };
-    const moved = () => subs.wm.forEach((f) => f());
-    const wm = { isOpen: (id) => open.has(id), open: (id) => { open.add(id); moved(); }, close: (id) => { open.delete(id); moved(); }, subscribe: (f) => { subs.wm.push(f); return () => {}; } };
-    const real = [globalThis.setTimeout, globalThis.clearTimeout], timers = [];
-    globalThis.setTimeout = /** @type {any} */ ((f) => { timers.push(f); return timers.length; });
-    globalThis.clearTimeout = /** @type {any} */ (() => {});
-    try {
-      const off = followTalentAsk({ character: cs, wm });
-      const news = () => subs.cs.forEach((f) => f(cs, 'envelope'));
-      news();
-      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up opens over the first fight');
-      hunt = Object.assign({}, hunt, { ended: true, end_reason: 'outgrown' });
-      news();
-      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up opens the moment the hunt ends, ahead of its summary');
-      wm.open('hunt-summary');
-      timers.splice(0).forEach((f) => f());
-      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up stands over the hunt\'s summary');
-      /* "Recruit your party" closes the summary and opens Heroes in one press */
-      wm.close('hunt-summary');
-      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up opens the moment the summary closes, over the window its press opens');
-      wm.open('characters');
-      timers.splice(0).forEach((f) => f());
-      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up stands over the recruit form');
-      wm.close('characters');
-      timers.splice(0).forEach((f) => f());
-      if (!open.has('talent-ask')) fails.push('TO-16 in town, every window read, the Talents pop-up never asks');
-      off();
-    } finally { [globalThis.setTimeout, globalThis.clearTimeout] = real; }
-  }
   /* TO-17 */
   {
     const R = await imp('src/shell/coach-rest.js'), cs = hero(0, null), env = cs.read;
@@ -326,7 +291,7 @@ export async function rules(base) {
   {
     const food = { type: 'consume', id: 'cooked_shrimp', conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], enabled: true, usable: true, count: 150 };
     const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
-    const strike = { type: 'ability', id: 'power_strike', conditions: [], enabled: true, usable: true, count: null };
+    const strike = { type: 'ability', id: 'crack_plate', conditions: [], enabled: true, usable: true, count: null };
     const read = new Set();
     const at = (sec, more) => ({ charLevel: 2, levelXp: 50, huntId: 'mill_cellar', sessionId: 's15', inParty: false, name: 'Wren', self: 0, role: 'melee_dps', discipline: 'club',
       skillXp: {}, slots: [strike, null, food, drink], read, huntMs: sec * 1000, tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 3, target: 18, done: false } }, paidTasks: [] }, ...more });
@@ -346,7 +311,7 @@ export async function rules(base) {
     read.clear();
     const hp = cards.cellar_hp, mana = cards.cellar_mana, rule = cards.cellar_rule;
     if (!hp || hp.text !== 'Cooked Shrimp in slot 3 is eaten when HP drops under 60%. Food is the main source of healing in a hunt.' || hp.barSlot !== 2) fails.push('TO-15 Food heals you reads ' + JSON.stringify(hp && [hp.text, hp.barSlot]));
-    if (!mana || mana.text !== 'Power Strike spends 6 mana each use. Thin Turnip Juice in slot 4 is used when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
+    if (!mana || mana.text !== 'Crack Plate spends 6 mana each use. Thin Turnip Juice in slot 4 is used when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
     if (!rule || !/^Press slot 3 to see its rule/.test(rule.text) || !/HP under 60%/.test(rule.textIn || '') || rule.barSlot !== 2) fails.push('TO-15 Every slot has a rule reads ' + JSON.stringify(rule && [rule.text, rule.textIn]));
     /* THE NEW ACTION BAR NUMBERS NO SLOT (?ui=iron, owner 2026-12-22): the same lessons name Supplies or the ability, never "slot 3" */
     {
@@ -427,7 +392,7 @@ export async function rules(base) {
       fails.push('TO-15 the finished rat count reads ' + JSON.stringify(owes && [owes.id, owes.text, L.ringPlan(owes, { open: () => false })]));
     /* home at Level 5: the recruits card explains itself in town, once the junk is sold: the press outside Heroes, the roles once inside it, and no
        standing instruction (iron play-test 2026-12-21: "Party Roles" printed on both lines, with "Choose a weapon for each recruit") */
-    const town = { charLevel: 5, levelXp: 3000, huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
+    const town = { charLevel: 5, levelXp: 3000, discipline: 'club', huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
       recruits: { ready: true, count: 3 }, roster: [{ slot: 0, level: 5, name: 'Wren', open: true, hunting: false }], tally: { held: 0, paid: 1, weight: true, tasks: {}, paidTasks: ['cellar_giant_rats'] } };
     const seen = [];
     let said = null;
@@ -435,12 +400,12 @@ export async function rules(base) {
     if (!/recruit 3 heroes/.test(said || '') || (said.match(/Party Roles/g) || []).length !== 1 || !/^Party Roles: /.test(said.split(' / ')[1] || '') || /Choose a weapon/.test(said)) fails.push('TO-15 the recruits card reads ' + JSON.stringify(said));
     const junk = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), sellable: 4 }));
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
-    /* the bar card names Mend and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
+    /* the bar card names the weapon's own recovery and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
     const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
-    if (!add || add.id !== 'add_skill' || !/Click slot 2 on the Action Bar and add Mend/.test(add.text) || !/HP under 50%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
-    const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'mend', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
-    if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Mend on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
-    /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): Mend is offered
+    if (!add || add.id !== 'add_skill' || !/Click slot 2 on the Action Bar and add Dig In/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
+    const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'dig_in', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
+    if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Dig In on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
+    /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): its own recovery is offered
        in the hunt, and the order of the food slots once store food is eaten ahead of its own */
     const slot = (id, pct, count) => ({ type: 'consume', id, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }], enabled: true, usable: true, count });
     const only = (id, over) => { const f = Object.assign({}, town, { huntId: 'millrace_sewer', inParty: true, charLevel: 6, recruits: null, huntMs: 600000, discipline: 'club', back: null, carried: { cooked_shrimp: 146 },
@@ -450,7 +415,8 @@ export async function rules(base) {
       const c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
     const trout = [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 60, null)];
     const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45, slots: trout, carried: { cooked_trout: 146 } }), spellIn = only('first_spell');
-    if (!mendIn || !/add Mend/.test(mendIn.text)) fails.push('TO-15 a hero in the Sewer with no heal on its bar is never offered Mend');
+    if (!mendIn || !/add Dig In/.test(mendIn.text)) fails.push('TO-15 a hammer in the Sewer with no recovery on its bar is never offered Dig In');
+    if (only('add_skill', { discipline: 'destruction' })) fails.push('TO-15 a wand, which has no recovery, is asked to add one');
     if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
     if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));
     if (only('food_order', { supplies: [], slots: trout }) || only('food_order', { slots: [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
@@ -573,9 +539,9 @@ export async function rules(base) {
     delete env.recruits;
     is('Talents', say('talent_point').slice(0, 2), ['Talents', 'Open Talents. The number on the button shows the Talent Points ready to spend.']);
     const tree = I.stepCard(cx('talents'), card('talent_point'));
-    is('the Talents window', [tree.got, /^Every Level from Level \d+ grants a Talent Point\./.test(tree.text), I.stepOn(cx('talents'), tree)], ['Next', true, true]);
+    is('the Talents window', [tree.got, /^Each Level from Level 2 to Level 53 grants a Talent Point\./.test(tree.text), I.stepOn(cx('talents'), tree)], ['Next', true, true]);
     const auto = I.stepCard(cx('talents'), card('talent_point'));
-    is('its second half', [auto.title, auto.rings.some((q) => /itl-auto"/.test(q)), I.stepOn(cx('talents'), auto)], ['Auto-Allocate Points', true, false]);
+    is('its second half', [auto.title, auto.rings.some((q) => /\.itl-auto\[data-on="false"\]/.test(q)), I.stepOn(cx('talents'), auto)], ['Auto-Allocate Points', true, false]);
     is('Talents left open', say('sewer_task', 'talents'), ['Next: Tasks', 'Close Talents to continue.', 'talents', true]);
     is('Tasks', say('sewer_task'), ['Task: The Rat King', 'Open Tasks, then press Task Board.', null, true]);
     is('the board', I.stepCard(cx('tally'), card('sewer_task')), card('sewer_task'));
@@ -764,11 +730,6 @@ const MUTANTS = [
   ['the hall work leads (TO-21)', 'src/data/hunt-tutorial.js', '  const topUp = topUpLine(facts);\n', "  if (work) add('work', 'house', work);\n  const topUp = topUpLine(facts);\n", 'TO-21'],
   ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],
   /* QA pass 16 B: Hunt together left the first hero, out hunting, outside the recruits' party */
-  ['the Talents pop-up opens over a hunt (TO-16)', 'src/shell/talent-ask.js', 'if (h && !h.ended) {', 'if (false) {', 'TO-16'],
-  ['the Talents pop-up comes ahead of the summary (TO-16)', 'src/shell/talent-ask.js', 'if (wait !== null || ', 'if (', 'TO-16'],
-  ['the Talents pop-up stands over the summary (TO-16)', 'src/shell/talent-ask.js', ", 'hunt-summary']", ']', 'TO-16'],
-  ['the Talents pop-up stands over the recruit form (TO-16)', 'src/shell/talent-ask.js', "'characters', ", '', 'TO-16'],
-  ['the Talents pop-up comes between two windows of one press (TO-16)', 'src/shell/talent-ask.js', 'if (read) { read = false; hold(AFTER_READ_MS); return; }', '', 'TO-16'],
   ['a tip stays open over a boss fight (TO-17)', 'src/shell/coach-rest.js', '  if (!pressed && bossFought(cs)) {', '  if (false) {', 'TO-17'],
   ['a boss fight folds the card the player opened (TO-17)', 'src/shell/coach-rest.js', 'if (!pressed && bossFought', 'if (bossFought', 'TO-17'],
   ['a follower is told to press what only the leader has (TO-9)', 'src/data/hunt-tutorial.js', '  if (f.follows) return [];\n', '', 'TO-9'],

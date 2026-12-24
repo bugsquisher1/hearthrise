@@ -29,7 +29,13 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1437-ground-caches-catalogue is APPLIED history; 1697-capes-and-jewelry-ground-caches-catalogue (claude/project-thread-m51mlm, 2026-12-23): capes and
    jewelry drop from monsters (owner), so the caches of the six grounds that have one of their Traits may offer it too. No fee, coin or other offer moves. */
-export const OUT_NAME = '1907-open-quickthorn-maze-ground-caches-catalogue.generated.sql';
+/* 1925-own-conditions-ground-caches-catalogue (claude/project-thread-it94d5, 2026-12-23): 1697 is staged before it and this forward file carries it whole.
+   Floodmark is the tank's and Tarred Through the ranger's, so the Millrace Sewer's cache offers each on the gear that hero wears. */
+/* 1935-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1925 is STAGED
+   before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1931), so it is an upgrade for a hero who fights with one. */
+/* 1935-weapon-abilities-ground-caches-catalogue is staged before the Trait list; 1949-eight-traits-ground-caches-catalogue (claude/project-thread-m51mlm,
+   2026-12-24): the eight Traits of Levels 32 to 50 are in their grounds' caches, so it stands after 1938 (a cache offers only what a hunt can drop). */
+export const OUT_NAME = '1949-eight-traits-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 
@@ -92,7 +98,9 @@ export function buildSql(r) {
 -- WHAT (lane/hunt-drops-3, 2026-12-20): what 1438-ground-caches.sql rolls on, so nothing is typed twice: hr_cache_terms, hr_cache_grounds
 -- (${r.grounds.length}), hr_cache_rows (${r.rows.length}), hr_cache_traits (${r.traits.length}), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
 -- ground's entry step (checked against hr_wage in §3).
--- ORDER: 1437 in its name: after the items catalogue that names the caches (1435), before its reader. Idempotent: the tables are made if
+-- NEW IN THIS FILE (2026-12-23, over 1437-ground-caches-catalogue, APPLIED): a crossbow's gear row names the crossbow's own key, a weapon type since
+--   1931-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
+-- ORDER: the sequence in its name: after the items catalogue that names the caches (1435) and after 1931. Idempotent: the tables are made if
 --   missing, their rows rewritten whole. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA SECURITY
 --   LIST as what an opened cache may hold (13-security-list.md S-140).

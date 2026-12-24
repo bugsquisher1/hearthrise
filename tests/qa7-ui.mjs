@@ -130,13 +130,13 @@ async function run(base) {
   const listed = row8(20), blind = DL.fitsFor('body', bag, wore, null);
   ok('Q7-8', (listed.studded_body || []).includes('Max health') && (listed.adept_body || []).includes('Max mana'), 'the doll lists ' + JSON.stringify(listed));
   ok('Q7-8', DL.fitsFor('body', bag, wore, 20).map((x) => x.id).join() === blind.map((x) => x.id).join(), 'the vitals reorder the doll\'s list');
-  ok('Q7-8', read('src/shell/windows/inventory/doll.js').includes('fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null)'), 'the doll does not hand its list the hero\'s Level');
+  ok('Q7-8', read('src/shell/windows/inventory/doll.js').includes('fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null, wornPieceOf(st.cs, sc.slot))'), 'the doll does not hand its list the hero\'s Level and the Rare worn in the slot');
   return red;
 }
 
 const MUTANTS = [
-  ['Q7-8 the doll\'s list compares with no hero (QA9 F2)', 'src/shell/windows/inventory/doll.js', 'delta: compare(f.id, eq[slot] || null, hero) }));', 'delta: compare(f.id, eq[slot] || null) }));'],
-  ['Q7-8 the doll is handed no Level (QA9 F2)', 'src/shell/windows/inventory/doll.js', 'bagOf(st.cs) || [], eq, lv ? lv.level : null)', 'bagOf(st.cs) || [], eq, null)'],
+  ['Q7-8 the doll\'s list compares with no hero (QA9 F2)', 'src/shell/windows/inventory/doll.js', 'delta: compare(f.id, eq[slot] || null, hero, { worn: on }) }));', 'delta: compare(f.id, eq[slot] || null, null, { worn: on }) }));'],
+  ['Q7-8 the doll is handed no Level (QA9 F2)', 'src/shell/windows/inventory/doll.js', 'bagOf(st.cs) || [], eq, lv ? lv.level : null, wornPieceOf', 'bagOf(st.cs) || [], eq, null, wornPieceOf'],
   ['Q7-1 Bless all blesses only the viewed hero', 'src/shell/bless-all.js', '  const list = (Array.isArray(heroes) ? heroes : []).filter((h) => h && h !== viewed);', '  const list = [];'],
   ['Q7-3 a role-named unit is not a hero', 'src/hunt-view/scene.js', "|| (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;", "|| (read.units.get(u) || {}).side === 'hero';"],
   ['Q7-4 the party ask drops the leader', 'src/shell/go-ask.js', 'lead ? seatsUnder(r, lead, level).under', 'lead ? seatsUnder(r, lead).under'],

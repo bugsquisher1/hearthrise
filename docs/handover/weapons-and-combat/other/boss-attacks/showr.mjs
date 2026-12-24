@@ -1,0 +1,5 @@
+import {readFileSync} from 'node:fs';
+const rows=readFileSync(process.argv[2],'utf8').trim().split('\n').map(JSON.parse);const g={};for(const r of rows)(g[r.key]=g[r.key]||[]).push(r);
+const av=(l,f)=>l.reduce((a,r)=>a+(f(r)||0),0)/l.length;const sum=(l,k)=>{const o={};for(const r of l)for(const i in r[k]||{})o[i]=(o[i]||0)+r[k][i];return o;};
+for(const k of Object.keys(g).sort()){const l=g[k];const b=g[k.replace(/-[^-]*$/,'-none')];const x=av(l,r=>r.xp/r.playedH);const e=sum(l,'beat');const m={};for(const r of l)for(const i in r.ends)for(const w in r.ends[i])if(w!=='killed'&&w!=='reset')m[i]=(m[i]||0)+r.ends[i][w];
+ console.log(k.padEnd(24),'n'+l.length,l.some(r=>r.err)?'ERR '+l.find(r=>r.err).err.slice(-200):'',Math.round(x/1000)+'k/h',b?((x/av(b,r=>r.xp/r.playedH)-1)*100).toFixed(1)+'%':'','net/h',Math.round(av(l,r=>r.net/r.playedH)),'med',Math.round(av(l,r=>r.med)),'fb',av(l,r=>r.fb).toFixed(1),'died',l.reduce((a,r)=>a+r.died,0),'wind',av(l,r=>r.windAll).toFixed(1),av(l,r=>r.windAtk).toFixed(1),'world',Math.round(av(l,r=>r.world.p95)),Object.keys(m).map(i=>`${i} ${e[i]||0}/${m[i]}`).join(' '));}

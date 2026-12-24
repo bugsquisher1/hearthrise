@@ -15,7 +15,8 @@
 //
 //   IE-OWNER   the owner's own sentences stand word for word
 //   IE-WORDS   every answer of the sign-in service has this screen's line, and a wrong password never says which half was wrong
-//   IE-KIT     each weapon's gear, abilities and supplies are the rows the server grants, every ability has its line
+//   IE-KIT     each weapon's gear, abilities and supplies are the rows the server grants
+//   IE-SAYS    every ability a hero can cast says what it does, and what it says is on its row: its shape, its element, what it lands
 //   IE-NAME    a name's fault is said before it is sent, by the server's rule
 //   IE-SERVERS nothing is claimed before an answer; maintenance is a length of time
 //   IE-NOTES   the notice board reads the newest release of the real CHANGELOG.md
@@ -59,12 +60,28 @@ async function pure(base) {
       if (!K.STARTER_SETS[set].concat(K.START_BODY[set]).every((id) => gear.includes(id))) fails.push('IE-KIT ' + set + ' leaves out gear the server grants');
       for (const id of gear) if (!ITEMS[id]) fails.push('IE-KIT ' + set + ' shows ' + id + ', no item');
       if (!casts.length) fails.push('IE-KIT ' + set + ' has no ability at Level 1');
-      for (const a of casts) if (!ENTRY_TEXT['ability_' + a.id]) fails.push('IE-KIT ' + a.id + ' has no line');
+      for (const a of casts) if (a.unlock) fails.push('IE-KIT ' + set + ' lists ' + a.id + ', which waits for Level ' + a.unlock);
       if (casts.some((a, i) => a.universal && casts.slice(i).some((b) => !b.universal))) fails.push('IE-KIT ' + set + ' lists an every-weapon ability before its own');
     }
     is('IE-KIT', C.firstGear('ranger').includes('bronze_arrows'), true, 'the Bow\'s arrows');
     is('IE-KIT', C.firstGear('ranger').includes('bronze_bolts'), true, 'the Crossbow\'s bolts');
     is('IE-KIT', Object.fromEntries(C.firstSupplies()), { ...K.HERO_KIT, ...K.ACCOUNT_KIT }, 'the first hero\'s supplies');
+  }
+
+  { // IE-SAYS
+    const { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js');
+    const live = Object.values(A.ABILITIES).filter((a) => a.active);
+    is('IE-SAYS', Object.keys(ABILITY_TEXT).sort(), live.map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
+    /* a word in a line and the fact of the row it stands on: neither without the other */
+    const HOLDS = [[/fire/, (a) => a.element === 'ember'], [/frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill'],
+      [/Sick/, (a) => a.status === 'sickness'], [/makes (it|them) bleed/, (a) => a.status === 'bleed'], [/shield/, A.shells], [/interrupts/, (a) => a.interrupts === true],
+      [/adjacent enem/, (a) => a.target === 'ring'], [/ line\b/, (a) => a.target === 'line'], [/around/, (a) => a.target === 'area'], [/nearby hero/, (a) => a.target === 'party'],
+      [/[Rr]estores|[Hh]eals/, (a) => A.heals(a) || a.leechPm > 0], [/Targets/, (a) => Array.isArray(a.prefers)]];
+    for (const a of live) {
+      const says = ABILITY_TEXT['does_' + a.id] || '';
+      for (const [word, fact] of HOLDS) if (word.test(says) !== !!fact(a)) fails.push('IE-SAYS ' + a.id + ' ' + (fact(a) ? 'leaves out ' : 'claims ') + word.source + ': ' + says);
+      for (const id of a.prefers || []) if (!says.includes(MONSTER_ROLES[id].name)) fails.push('IE-SAYS ' + a.id + ' does not name ' + MONSTER_ROLES[id].name);
+    }
   }
 
   { // IE-NAME
@@ -119,6 +136,8 @@ const MUTANTS = [
   ['IE-OWNER a rewritten tagline', 'src/data/text/entry.js', "tagline: 'Every adventure begins at the hearth.'", "tagline: 'Every adventure starts at the hearth.'"],
   ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
   ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : []", '[]'],
+  ['IE-SAYS an ability with no line', 'src/data/text/ability.js', "  does_harrow: '", "  does_harow: '"],
+  ['IE-SAYS a line that claims a Chill', 'src/data/text/ability.js', 'Best against enemies weak to fire.', 'Chills them.'],
   ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
   ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],
   ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],

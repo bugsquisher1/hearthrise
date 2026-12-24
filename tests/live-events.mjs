@@ -50,6 +50,10 @@
 //   LE-FINDSDB THE SERVER'S HALF (1583-ground-weekends.sql): a four of real sessions on the Glade, settled as hr_engine. The switch off is
 //              the run with no event row, to the byte; on for one account, that member's Rares alone come likelier, no window is refused
 //              (pity_over, traits_over, value_over), and nothing but finds moves; viewed and closed land the same state
+//   LE-JOIN    ONE EVENT IN TWO ROWS THAT MEET (src/data/live-events.js `joins`): a hunt across the join earns exactly what one row over the same hours
+//              pays, to the byte, browser closed and hunt viewed alike; a row that ends mid-hunt pays its own minutes and no more
+//   LE-HOLIDAY THE CATALOGUE'S OWN CHRISTMAS, on its own dates: +25% and never more from its first instant to its last, nothing a second either side,
+//              Mossback's window included; one System line at the start, none at the join, one at the end
 //   LE-ANNOUNCE one System line a window edge, once, its words filled in UTC; a testers' event says nothing to everyone
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -71,7 +75,7 @@ const MUTATE = process.argv.includes('--mutate');
 const V = sourceQuery(ROOT);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const MIN = 60000;
-const ARMS = ['LE-PMAT', 'LE-KILL', 'LE-FIND', 'LE-FINDS', 'LE-FINDSDB', 'LE-CAT', 'LE-CLOSED', 'LE-FIRE', 'LE-FOLD', 'LE-VIEWED', 'LE-SWITCH', 'LE-PARTY', 'LE-BOUND', 'LE-FEE', 'LE-SECTION', 'LE-ANNOUNCE'];
+const ARMS = ['LE-PMAT', 'LE-KILL', 'LE-FIND', 'LE-FINDS', 'LE-FINDSDB', 'LE-CAT', 'LE-CLOSED', 'LE-FIRE', 'LE-FOLD', 'LE-VIEWED', 'LE-SWITCH', 'LE-PARTY', 'LE-BOUND', 'LE-FEE', 'LE-SECTION', 'LE-JOIN', 'LE-HOLIDAY', 'LE-ANNOUNCE'];
 
 // ═══════════════════════════════════════════════════════════════════════
 // ENGINE ARMS
@@ -569,6 +573,49 @@ const DB_ARMS = {
     return bad;
   },
 
+  'LE-JOIN': async (db, M) => {
+    const bad = [];
+    const h = await H.hunter(db, M, { ...HERO, minutesAgo: 12 });
+    await flip(db, 'event_xp_bonus', 'everyone');
+    const run = async (rows, list) => {
+      await db.query('savepoint le_join');
+      for (const [id, from, hours] of rows) await event(db, id, 'xp_bonus', 1250, ['world'], from, hours);
+      await cuts(db, M, list);
+      const s = await H.snapshot(db, h.sid, UID);
+      await db.query('rollback to savepoint le_join');
+      return s;
+    };
+    const closed = [h.from + 11 * MIN], join = h.from + 5 * MIN, first = join - 60 * MIN;
+    const one = await run([['zz_le_one', first, 2]], closed), two = await run([['zz_le_a', first, 1], ['zz_le_b', join, 1]], closed);
+    const half = await run([['zz_le_a', first, 1]], closed), viewed = await run([['zz_le_a', first, 1], ['zz_le_b', join, 1]], every(h.from, 16000, 11 * MIN));
+    if (!(xpEventOf(one) > 0) || lx(two) !== lx(one) || xpEventOf(two) !== xpEventOf(one) || others(two) !== others(one)) bad.push('two rows that meet paid ' + lx(two) + ' (' + xpEventOf(two) + ' the event\'s), one row ' + lx(one) + ' (' + xpEventOf(one) + ')');
+    if (lx(viewed) !== lx(two) || xpEventOf(viewed) !== xpEventOf(two)) bad.push('viewed, the hunt across the join earned ' + lx(viewed) + ', closed ' + lx(two));
+    if (!(xpEventOf(half) > 0) || !(xpEventOf(half) < xpEventOf(two))) bad.push('an event that ended at minute 5 added ' + xpEventOf(half) + ', one that ran on ' + xpEventOf(two));
+    console.log('  LE-JOIN 11 min, the join at minute 5: ' + xpEventOf(two) + ' the event\'s in two rows, ' + xpEventOf(one) + ' in one, ' + xpEventOf(half) + ' when it ends there');
+    return bad;
+  },
+
+  'LE-HOLIDAY': async (db) => {
+    const bad = [];
+    const START = Date.parse('2026-12-25T06:00:00Z'), JOIN = Date.parse('2026-12-29T06:00:00Z'), END = Date.parse('2027-01-02T06:00:00Z'), HOUR = 60 * MIN;
+    for (const s of ['event_xp_bonus', 'event_world_boss', 'event_ground_finds']) await flip(db, s, 'everyone');
+    const windows = (from, to) => one(db, `select public.hr_live_xp_windows($1::uuid, $2, to_timestamp($3::bigint / 1000.0), to_timestamp($4::bigint / 1000.0))`, [UID, GROUND, from, to]);
+    const all = await windows(START - 48 * HOUR, END + 48 * HOUR);
+    if (JSON.stringify(all) !== JSON.stringify([[START, JOIN, 1250], [JOIN, END, 1250]])) bad.push('the Christmas windows read ' + JSON.stringify(all));
+    for (const [from, to] of [[START - HOUR, START], [END, END + HOUR]]) if (JSON.stringify(await windows(from, to)) !== '[]') bad.push('outside it a hunt reads ' + JSON.stringify(await windows(from, to)));
+    const most = await one(db, `select public.hr_live_xp_max_pm($1::uuid, $2, to_timestamp($3::bigint / 1000.0), to_timestamp($4::bigint / 1000.0))`, [UID, GROUND, START - HOUR, END + HOUR]);
+    if (Number(most) !== 1250) bad.push('the most a kill may be paid reads ' + most);
+    const said = async (ms) => {
+      await db.query('delete from public.chat_messages where channel = \'system\'');
+      for (const m of [0, 1, 2]) await db.query('select public.hr_live_events_announce(to_timestamp($1::bigint / 1000.0))', [ms + m * MIN]);
+      return (await q(db, `select body from public.chat_messages where channel = 'system' order by body`)).map((r) => r.body).join(' / ');
+    };
+    const heard = [await said(START), await said(JOIN), await said(END)];
+    const want = ['Christmas Event: +25% Level XP until Saturday 02 January at 06:00 UTC', '', 'Christmas Event ended'];
+    if (JSON.stringify(heard) !== JSON.stringify(want)) bad.push('System said ' + JSON.stringify(heard));
+    return bad;
+  },
+
   'LE-ANNOUNCE': async (db) => {
     const bad = [];
     const t = await nowMs(db);
@@ -598,7 +645,7 @@ async function runArms(db, M, only) {
     if (name === 'LE-FINDS') { out[name] = await leFinds(M); continue; }
     try {
       out[name] = await inTx(db, async () => {
-        if (name !== 'LE-CAT') { await db.query('delete from public.hr_live_event_notices'); await db.query('delete from public.hr_live_events'); }
+        if (name !== 'LE-CAT' && name !== 'LE-HOLIDAY') { await db.query('delete from public.hr_live_event_notices'); await db.query('delete from public.hr_live_events'); }
         await db.query('savepoint le_arm');
         return DB_ARMS[name](db, M);
       });
@@ -647,6 +694,8 @@ const DB_MUTANTS = [
   { arm: 'LE-FOLD', name: 'the fold passes over what a hunt burned', fn: 'public.hr_hearth_fire_remains(text,text,jsonb)', find: "when p_kind = 'combat' and", replace: 'when false and' },
   { arm: 'LE-FOLD', name: 'the fire day cap is gone', fn: 'public.hr_hearth_fire_fold(timestamp with time zone)', find: 'v_new := least(v_cap, v_old + b.fuel);', replace: 'v_new := v_old + b.fuel;' },
   { arm: 'LE-ANNOUNCE', name: 'a testers\' event is announced to everyone', fn: SIG.announce, find: "and f.scope = 'everyone');", replace: "and f.scope <> 'off');" },
+  { arm: 'LE-JOIN', name: 'a row that meets the next pays nothing', fn: SIG.windows, find: 'w.a <= s.a and w.b >= s.b', replace: 'w.a <= s.a and w.b > s.b' },
+  { arm: 'LE-HOLIDAY', name: 'the join is announced', fn: SIG.announce, find: 'continue when v_ins = 0 or not v_on;', replace: 'continue when not v_on;' },
   { arm: 'LE-ANNOUNCE', name: 'an edge is announced at every run', fn: SIG.announce, find: 'continue when v_ins = 0 or not v_on;', replace: 'continue when not v_on;' },
 ];
 const JS_MUTANTS = [

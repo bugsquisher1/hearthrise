@@ -27,12 +27,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 async function rules(base) {
   const fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
   const at = (p) => import(pathToFileURL(join(base, p)).href);
-  const M = await at('src/shell/depth-math.js'), { DANGER_GROUNDS, DANGER, RISKS, HOLDER, DEPTHS } = await at('src/data/danger.js');
+  const M = await at('src/shell/depth-math.js'), { DANGER_GROUNDS, DANGER, RISKS, HOLDER, DEPTHS, DEPTH_LIMIT } = await at('src/data/danger.js');
   const { HUNT_GROUNDS } = await at('src/data/hunt-grounds.js'), { dangerDial } = await at('src/core/hunt/danger.js');
 
   for (const [hunt, d] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
     const f = M.factorsOf(hunt, Array(n).fill(d.refLevel || d.entryLevel || 20));
-    for (const [k, v] of Object.entries(f || {})) if (v.length !== DEPTHS || v[0] !== 1 || !(v[DEPTHS - 1] > 1) || v.some((x) => !(x > 0) || !Number.isFinite(x))) bad('DG-1', hunt + ' ' + k + ' for ' + n, v.map((x) => +x.toFixed(2)));
+    for (const [k, v] of Object.entries(f || {})) if (v.length !== DEPTH_LIMIT.max || v[0] !== 1 || !(v[DEPTHS - 1] > 1) || v.some((x) => !(x > 0) || !Number.isFinite(x))) bad('DG-1', hunt + ' ' + k + ' for ' + n, v.map((x) => +x.toFixed(2)));
+    /* past the ground's Depths a four's XP and gold still rise, each Depth over the last (Bold's Depth Limit, owner 2026-12-23) */
+    if (f && n === 4 && [f.xp, f.gold].some((v) => v.slice(DEPTHS).some((x, i) => !(x > v[DEPTHS - 1 + i])))) bad('DG-1', hunt + ' past Depth ' + DEPTHS, [f.xp.slice(DEPTHS - 1), f.gold.slice(DEPTHS - 1)]);
     const p = M.packsOf(hunt, n), top = dangerDial(HUNT_GROUNDS[hunt], d.topStep, n).pull[0];
     if (!p || p.max < top || p.min > p.max || p.respawnS * 1000 !== DANGER.respawnMs) bad('DG-2', hunt + ' for ' + n, [p, top]);
   }
@@ -46,7 +48,7 @@ async function rules(base) {
   }
 
   for (const hunt of Object.keys(DANGER_GROUNDS)) {
-    const most = M.deathLoss(hunt), all = Array.from({ length: DEPTHS }, (_, i) => i + 1 - M.landing(hunt, i + 1).dead[0]);
+    const most = M.deathLoss(hunt), all = Array.from({ length: DEPTH_LIMIT.max }, (_, i) => i + 1 - M.landing(hunt, i + 1).dead[0]);
     if (!all.includes(most) || all.some((n) => n > most)) bad('DG-3', hunt + ' most a death takes', most);
   }
   const reads = [[{ live: false, last: null, start: 1 }, 0], [{ live: false, last: null, start: 1 }, 13], [{ live: false, last: 14, start: 10 }, 0], [{ live: true, last: 14, start: 10 }, 0]].map((a) => { const r = M.readingAt(...a); return r.own + '>' + r.read; }).join();

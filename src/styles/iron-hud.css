@@ -136,7 +136,7 @@
 :root[data-ui="iron"] .hi-supwin { display: none; position: absolute; bottom: calc(100% + 34px); z-index: 32; width: 780px; padding: 26px 26px 22px; }
 :root[data-ui="iron"] .hi-supwin.is-equip { width: 660px; }
 :root[data-ui="iron"] .hi-supwin.is-open { display: block; }
-:root[data-ui="iron"] .hi-supwin .hi-rules { max-height: var(--hi-room, 300px); overflow: hidden auto; scrollbar-width: thin; }
+:root[data-ui="iron"] .hi-supwin .hi-rules { max-height: var(--hi-room, 300px); overflow: hidden auto; }
 :root[data-ui="iron"] .hi-supwin ol { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .ik-sec.has-switch > small { order: 2; margin-right: 10px; font: 500 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; text-transform: none; font-variant: normal; color: var(--k-count); }   /* over the switches */
 :root[data-ui="iron"] .hi-rule { display: grid; grid-template-columns: 16px 40px minmax(0, 1fr) 148px 186px 76px 42px 18px; column-gap: 6px; align-items: center; min-height: 49px; border-bottom: 1px solid var(--k-rule-dark); }
@@ -184,7 +184,7 @@
 :root[data-ui="iron"] .hi-supwin:not(.is-changed) [data-hs-act="hi-sup-discard"], :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-rules { display: none; }
 :root[data-ui="iron"] .hi-ask { margin-left: auto; }
 /* Add Supply: a page in the rules' place, food and drink side by side, never shorter than the list it stands for */
-:root[data-ui="iron"] .hi-add { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: 28px; min-height: var(--hi-was, 0); max-height: calc(var(--hi-room, 300px) + 24px); overflow: hidden auto; scrollbar-width: thin; }
+:root[data-ui="iron"] .hi-add { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: 28px; min-height: var(--hi-was, 0); max-height: calc(var(--hi-room, 300px) + 24px); overflow: hidden auto; }
 :root[data-ui="iron"] .hi-add.is-open { display: grid; }
 :root[data-ui="iron"] .hi-add > .hi-rule-none { grid-column: 1 / -1; }
 :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-sup-msg { display: none; }   /* its 24 px are the page's */
@@ -708,6 +708,7 @@
   :root[data-ui="iron"] .hi-lock:not(.is-arm) > span { display: none; }
   :root[data-ui="iron"] .hi-lock:not(.is-arm) > :last-child { grid-column: 1 / -1; justify-self: center; }
   :root[data-ui="iron"] .hi-lock.is-arm > span { letter-spacing: -.5px; }
+  :root[data-ui="iron"] .hi-lock.is-arm.is-long > span { display: none; }   /* "Crossbow" (widgets/iron-slots.js LONG_ARM) */
   :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }   /* "Machado" is wider than the slot: the weapon is in the tooltip as well */
 }
 /* A SCREEN UNDER 1280 px (a browser on half of one): no room for the menu beside the bar, which lay under it to its Equipment slot, Stamina under the

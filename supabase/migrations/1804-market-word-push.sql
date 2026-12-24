@@ -68,13 +68,12 @@ end $trg$;
 -- ── §2 HISTORY SAYS HOW A ROW CAME ABOUT: `via`, spliced into 1550's body ──
 do $mig$
 declare
-  c_fn constant regprocedure := 'public.hr_market_mine(uuid,integer)'::regprocedure;
   c_find constant text := '''refunded'', h.meta->''refunded'')';
   c_repl constant text := '''refunded'', h.meta->''refunded'', ''via'', h.meta->''via'')';   -- MARKET-WORD (1804-market-word-push.sql)
-  v_def text := pg_get_functiondef(c_fn);
+  v_def text := pg_get_functiondef('public.hr_market_mine(uuid,integer)'::regprocedure);
 begin
   if position(c_repl in v_def) > 0 then return; end if;
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = c_fn) is distinct from 'a625bba6a7df2531216ba623f11e0adf' then
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_market_mine(uuid,integer)'::regprocedure) is distinct from 'a625bba6a7df2531216ba623f11e0adf' then
     raise exception '1804 PIN: hr_market_mine is neither 1550''s image nor this file''s - another file moved it; re-derive'; end if;
   if length(v_def) - length(replace(v_def, c_find, '')) <> length(c_find) then raise exception '1804 SPLICE: the anchor is not there once'; end if;
   execute replace(v_def, c_find, c_repl);

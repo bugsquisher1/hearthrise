@@ -247,7 +247,7 @@ async function pure(base) {
   const shelves = wares.map(catOf).concat(rows.map((r) => r.head + ':' + r.offers.map((o) => o.item).join('+')));
   if (shelves.join() !== 'weapon,armor,armor,jewelry,seed,Level 1 Gear:bronze_rimmed_shield+leather_gloves+copper_ring,Level 10 Gear:iron_sword,Seeds:' + CARROT.item) fails.push('SH-9 the shelves read ' + shelves.join());
   const rare = { id: 'p1', base: 'leather_body', rarity: 'rare', traits: [], il: 0 };
-  if (/Item Level/.test(pieceLine(rare)) || !/Item Level 60/.test(pieceLine({ ...rare, il: 60 }))) fails.push('SH-9 a Rare\'s line reads ' + JSON.stringify([pieceLine(rare), pieceLine({ ...rare, il: 60 })]));
+  if (/Item Level/.test(pieceLine(rare)) || !/Item Level 70/.test(pieceLine({ ...rare, il: 60 }))) fails.push('SH-9 a Rare\'s line reads ' + JSON.stringify([pieceLine(rare), pieceLine({ ...rare, il: 60 })]));
   const PID = '22222222-2222-4222-8222-222222222222';
   const sold = [], rareCs = { slot: 0, read: (k) => (k === 'pieces' ? { pieces: [{ id: PID, base: 'leather_body', slot: 'body', rarity: 'rare', traits: [], il: 0, worn: null, escrow: null, sell: 6465 }], sell_left: 5 } : undefined),
     edgeIntent: async (verb) => { sold.push(verb); return { ok: true }; } };
@@ -274,7 +274,7 @@ async function pure(base) {
   for (const id of Object.keys(ITEMS).filter((k) => ITEMS[k].slot)) {
     const own = V.rowsFor(id, FOUR), shop = fitsOf(FOUR, id);
     shop.forEach((s, i) => { pairs += 1; if (NAMED[s.verdict] !== (own[i].copy ? 'worn' : own[i].verdict)) parted.push(id + ' ' + s.verdict + '/' + own[i].verdict);
-      if (s.verdict !== 'worn' && s.diffs.length && s.diffs.filter((d) => / [+\u2212]\d/.test(d.text)).length !== own[i].changes.filter((c) => c.main).length) parted.push(id + ' shows ' + s.diffs.map((d) => d.text).join()); });
+      if (s.verdict !== 'worn' && s.diffs.length && s.diffs.filter((d) => / [+\u2212]\d/.test(d.text)).length !== own[i].changes.filter((c) => c.main).length + (own[i].levels ? 1 : 0)) parted.push(id + ' shows ' + s.diffs.map((d) => d.text).join()); });
     if (shop.filter((s) => s.verdict === 'best').length > 1) parted.push(id + ' twice Recommended');
   }
   const free = fitOf({ ...dressed(CROSS), slot: 3 }, 'bronze_rimmed_shield');
@@ -296,6 +296,9 @@ async function pure(base) {
     for (const most of [2, 3]) if (!/is-gain/.test(rowHtml(r, most)) || !/is-loss/.test(rowHtml(r, most))) oneWay.push(id + ' at ' + most);
   }
   if (trades < 10 || oneWay.length) fails.push('SH-10 of ' + trades + ' Trade-offs ' + oneWay.length + ' rows name one way only: ' + oneWay.slice(0, 5).join(', '));
+  /* a rarity's item Levels stand in no attribute (played 2026-12-23: a Very Rare of the worn piece's own kind read "+2 Traits" and no other gain) */
+  const body = { id: 'p9', base: 'banded_platebody', rarity: 'very_rare', traits: [], il: 0 }, rarer = V.verdictFor(V.itemOf(body), V.heroFacts(dressed({ weapon: 'iron_sword', body: 'banded_platebody' })));
+  if (rarer.verdict !== 'upgrade' || !/<b class="is-gain">Item Level \+20<\/b>/.test(rowHtml(rarer, 3))) fails.push('SH-10 a Very Rare of the worn piece reads ' + JSON.stringify([rarer.verdict, rowHtml(rarer, 3)]));
   /* a worn piece is owned (it read "Owned 0" beside the hero wearing it) */
   const { ownedOf } = await imp('src/shell/windows/shop-iron/shelves.js'), me = dressed(SETS[0]);
   if (ownedOf({ character: me, peers: () => [me], account: { characters: () => [me] } }).get('banded_platebody') !== 1) fails.push('SH-10 the platebody a hero wears is not owned');
@@ -399,7 +402,7 @@ const MUTANTS = [
   ['the arrow marks a piece far behind the hero', 'src/shell/windows/shop-iron/shelves.js', 'wantsIt(h, id, worn[i]) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)', 'wantsIt(h, id, worn[i])'],
   ['the arrow does not see the bag\'s own pieces', 'src/shell/windows/shop-iron/shelves.js', '...upgradeOf(h).ops }', '}'],
   ['the arrow stands on a ring the bag holds', 'src/shell/windows/shop-iron/shelves.js', '=> r.id === id && r.qty > 0)', '=> false)'],
-  ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
+  ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) + plusOf(id) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
   ['the counter says where a piece is worn, not what it is', 'src/shell/windows/shop-iron/kinds.js', 'if (it.slot) return gearWords(id);', 'if (it.slot) return it.slot;'],
   ['a number the role does not fight with makes a trade', 'src/shell/windows/shop-iron/compare.js', '.filter((c) => c.main).map(', '.map('],
   ['the counter calls a trade another build', 'src/shell/windows/shop-iron/compare.js', "tradeoff: 'side'", "tradeoff: 'role'"],

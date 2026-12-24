@@ -285,7 +285,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 6 | Last File | Shield | −N% damage taken below 70% health | Muster Barrows | Tank | Yes |
 | 7 | Bailey Stand | Shield | −N% damage taken vs bosses | Krell's Hold | Tank | Yes |
 | 8 | Barred Door | Shield | −N% damage taken while 2+ party members are below 80% health | Carter's Rest | Tank | Later |
-| 9 | Tarred Through | Body | −N% damage taken while an enemy is casting | Krell's Hold | Tank | Yes |
+| 9 | Tarred Through | Body | −N% damage taken while an enemy is casting | Krell's Hold | Ranger | Yes |
 | 10 | First Rank | Body | −N% damage taken above 90% health | Muster Barrows | Tank | Yes |
 | 11 | Pyre Tender | Body | +N% healing while 2+ party members are below 50% health | Pyre Field | Healer | Yes |
 | 12 | Empty Wagon | Legs | +N% healing below 30% mana | The Ox Road | Healer | Later |
@@ -294,7 +294,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 15 | Keeper's Carry | Helmet | +N% healing on targets below 65% health | Catacombs, Bone Wing | Healer | Later |
 | 16 | Full Wick | Helmet | +N% spell damage above 80% mana | Catacombs, Bone Wing | Mage | Later |
 | 17 | Pauper's Share | Helmet | −N% damage taken while your healer is below 30% mana | Catacombs, Bone Wing | Tank | Later |
-| 18 | Floodmark | Boots | −N% damage taken while an enemy is casting on you | Catacombs, Flooded Wing | Ranger | Later |
+| 18 | Floodmark | Boots | −N% damage taken while an enemy is casting on you | Catacombs, Flooded Wing | Tank | Later |
 | 19 | Ledge Footing | Boots | +N% damage while no party member is below 70% health | Wyvern Roost | Ranger | Later |
 | 20 | Carter's Flight | Boots | −N% damage taken while the party is below 75% health | Carter's Rest | Healer | Later |
 | 21 | Scorched Grip | Gloves | +N% damage below 70% health | Pyre Field | Melee | Yes |
@@ -351,7 +351,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 26 | Thrower's Ring | Ring | Carter's Rest, Slate Thrower | Earth rune shields: when one breaks, its wearer is healed for 30% of it | Later |
 | 27 | Riverstone Earrings | Earrings | Hask's Ford, Banded Pikeman | Water rune heals: also restore mana equal to 10% of the healing | Yes |
 | 28 | Vault Leech Ring | Ring | Catacombs, Vault Leech | Poison rune spells: Sickness moves to the nearest monster when its holder dies | Later |
-| 29 | Fledgling Claw | Necklace | Wyvern Roost, Wyvern Fledgling | Rupture rune spells: Bleed stacks to 6 instead of 5 | Later |
+| 29 | Fledgling Claw | Necklace | Wyvern Roost, Wyvern Fledgling | Rupture rune spells: 1 more Bleed stack | Later |
 | 30 | Raft Builder's Earrings | Earrings | Hearth Chest, Silver lock | Storm rune spells: the mana they return also goes to the lowest-mana ally | No (its move isn't live) |
 | 31 | The Cellar Key | Necklace | Carter's Rest, The Landlord | On kill: 20% chance to heal the party for 3% health | Later |
 | 32 | Ledger Ring | Ring | Hask's Ford, Ledger Wight | On crit: your next spell costs no mana (10 s cooldown) | Yes |
@@ -360,7 +360,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 35 | Gatekeeper's Plate | Body | Krell's Hold, Gatekeeper | Aura: monsters within 2 tiles deal 8% less damage | Yes |
 | 36 | Cairn Belt | Belt | Muster Barrows, Cairn Wight | Below 30% health: a shield for 25% of max health (60 s cooldown) | Yes (sample) |
 | 37 | Lychgate Leggings | Legs | Hearth Chest, Gold lock | Below 30% mana: heals cost no mana for 5 s (90 s cooldown) | Yes |
-| 38 | Drowned Signet | Ring | Captain Hask | Boss below 25% health: +15% damage for you and your party for 10 s (once per boss) | Yes |
+| 38 | Drowned Signet | Ring | Captain Hask | Hitting a target below 50% health increases your party's damage by 7% for 4 s | Yes |
 | 39 | Tollman's Gloves | Gloves | Lord Krell | Vs bosses: 10% chance of a second drop roll | No (needs the market) |
 | 40 | Hearth Mason's Cloak | Cape | Hearth Chest, Platinum lock | +10% remains from your kills | No (needs the market) |
 | 41 | Brood Bracers | Gloves | Wyvern Roost, Brood Wyvern | Arrows that hit: 25% chance to return to your quiver | Later |

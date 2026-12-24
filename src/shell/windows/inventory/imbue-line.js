@@ -15,12 +15,12 @@
 // ════════════════════════════════════════════════════════════════════════
 import { IMBUE_RULES, imbueBandOf, imbueItemOf } from '../../../data/imbue-rules.js';
 import { REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
-import { imbueSectionOf, bagOf, bankOf, goldOf } from '../../../session/item-sections.js';
+import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { applyImbue } from '../../../session/imbue-intents.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
-import { gold, hoursWords } from '../../../render/format.js';
+import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
@@ -53,23 +53,21 @@ export function imbueLineOf(st) {
   const level = lv ? lv.level : null;
   const h = huntOf(st.cs);
   const hunting = !!h && !h.ended;
-  const purse = goldOf(st.cs);
   const worn = sec.worn[slot] || null;
   const list = ids.map((id) => {
     const band = imbueBandOf(id), fee = Object.prototype.hasOwnProperty.call(sec.fees, id) ? sec.fees[id] : null;
     const why = hunting ? REFUSAL_VERB_WORDS.imbue_apply.hunt_open
       : fee === null ? t('bag.imbue_needs_piece')
-        : sec.wearable[id] !== true ? t('bag.imbue_needs_level', { level: imbueWornFrom(id, band) })
-          : purse !== null && purse < fee ? t('bag.imbue_short_gold') : '';
+        : sec.wearable[id] !== true ? t('bag.imbue_needs_level', { level: imbueWornFrom(id, band) }) : '';
     return { id, name: IMBUE_RULES[id].name, band, held: heldCount(st.cs, imbueItemOf(id)), fee, effect: imbueEffect(id, band, level), why };
   }).filter((r) => r.held > 0);
   if (!worn && !list.length) return null;
   return { worn: worn ? { ...worn, effect: imbueEffect(worn.id, worn.band, level) } : null, list };
 }
 
-/* the question a press that replaces asks first: its key holds the slot, the imbuement and the fee, so a moved fee asks again */
-const askKey = (slot, r) => 'imbue:' + slot + ':' + r.id + ':' + r.fee;
-const askWords = (worn, r) => t('bag.imbue_ask', { name: worn.name, gold: gold(r.fee) });
+/* the question a press that replaces asks first: its key holds the slot and the imbuement */
+const askKey = (slot, r) => 'imbue:' + slot + ':' + r.id;
+const askWords = (worn) => t('bag.imbue_ask', { name: worn.name });
 
 /** Patch the block from the server's sections; it hides itself when imbueLineOf says nothing. */
 export function patchImbueLine(line, st, ctx) {
@@ -92,7 +90,7 @@ export function patchImbueLine(line, st, ctx) {
       const b = li.querySelector('button');
       const asking = !!v.worn && askStands(sc, askKey(sc.slot, r));
       /* the question itself is the slot line's (armAsk): the button answers it in one word */
-      text(b, r.fee === null ? t('bag.imbue_plain') : asking ? t('controls.sure') : t('bag.imbue_press', { gold: gold(r.fee) }));
+      text(b, asking ? t('controls.sure') : t('bag.imbue_plain'));
       cls(b, 'is-primary', asking && !r.why);
       prop(b, 'disabled', sc.pending || !!r.why);
       attr(b, 'data-off-why', r.why || null);
@@ -100,8 +98,8 @@ export function patchImbueLine(line, st, ctx) {
   });
 }
 
-/** The block's press; true when it was the block's. One that replaces a worn imbuement asks first (its words name the fee); the answer
-    is ONE hr_imbue_apply at the fee shown, its words on the slot's line. */
+/** The block's press; true when it was the block's. One that replaces a worn imbuement asks first; the answer
+    is ONE hr_imbue_apply at the server's quote (no fee since 2026-12-23), its words on the slot's line. */
 export function actImbue(ctx, st, action, el, repaint) {
   if (action !== 'imbue') return false;
   const sc = st.sc, slot = sc.slot;
@@ -109,7 +107,7 @@ export function actImbue(ctx, st, action, el, repaint) {
   const r = v ? v.list.find((x) => x.id === el.getAttribute('data-imbue')) : null;
   if (!r || sc.pending || r.why || r.fee === null) return true;
   sc.menu = null;
-  if (v.worn && !askStands(sc, askKey(slot, r))) { armAsk(sc, askKey(slot, r), askWords(v.worn, r), 'slot'); repaint(); return true; }
+  if (v.worn && !askStands(sc, askKey(slot, r))) { armAsk(sc, askKey(slot, r), askWords(v.worn), 'slot'); repaint(); return true; }
   dropAsk(sc);
   sc.msgAt = 'slot';
   runIntent(sc, repaint, () => applyImbue(st.account, st.cs, r.id, slot, r.fee), t('bag.imbue_busy'), () => t('bag.imbue_done', { name: r.name, hours: imbueHours() }), st.cs);

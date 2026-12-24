@@ -47,7 +47,7 @@ export function formulaPage(k, L, R, o) {
     blow() {
       head('book.average_hit'); rule(raised(t('book.rule_blow', { step: dec(T.step) }), t('book.gap'))); head('book.base_health'); rule(t('book.rule_health', { hp: T.hp, per: T.per, level: t('book.ground_level') })); head('book.weapon_share');
       for (const kind of ['sword', 'axe', 'hammer', 'ranged', 'magic']) if (T.swings[kind]) row(t('book.arm_' + kind), t('book.pct', { n: dec(Number((T.swings[kind] * 100).toFixed(1))) }));
-      R.append(k.head(t('book.bonuses')), k.row(t('book.weakness'), '+' + t('book.pct', { n: dec(T.weak) })), k.row(t('book.damage_range'), t('book.pct', { n: span([Math.round(100 - T.spread * 100), Math.round(100 + T.spread * 100)]) })));
+      R.append(k.head(t('book.bonuses')), k.row(t('book.weakness'), '+' + t('book.pct', { n: dec(T.weak) })), k.row(t('book.resistance'), '−' + t('book.pct', { n: dec(T.resist) })), k.row(t('book.damage_range'), t('book.pct', { n: span([Math.round(100 - T.spread * 100), Math.round(100 + T.spread * 100)]) })));
       example([[t('book.ground'), x.name], [t('book.ground_level'), whole(x.level)], [t('book.rating_ground'), dec(x.ground)], [t('book.formula_rating'), dec(x.rating)], [t('book.weapon'), t('book.arm_sword')]], t('book.average_hit'), whole(made));
     },
     mon_blow() {
@@ -62,7 +62,7 @@ export function formulaPage(k, L, R, o) {
     },
     max() {
       halls(); for (const line of ['book.rule_max_1', 'book.rule_max_2', 'book.rule_max_3', 'book.rule_max_4']) rule(t(line, { lvl: dec(T.lvl), str: dec(T.str), flat: dec(T.flat), cut: dec(T.cut) }));
-      head('book.bonuses'); row(t('book.weakness'), '+' + pct(T.weak - 1)); row(t('book.min_damage'), '1');
+      head('book.bonuses'); row(t('book.weakness'), '+' + pct(T.weak - 1)); row(t('book.resistance'), '−' + pct(1 - T.resist)); row(t('book.min_damage'), '1');
       example([[t('book.creature'), x.monster], [t('book.creature_defense'), whole(x.defScore)], [t('book.weapon_skill'), whole(x.level)], [t('book.strength'), '0']], t('book.max_hit'), whole(made));
     },
     mon_max() {

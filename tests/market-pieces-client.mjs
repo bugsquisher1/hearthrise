@@ -191,8 +191,8 @@ async function pure(base) {
     const helm = N.pieceFactsOf(HELM_FACTS), body = N.pieceFactsOf(BODY_FACTS);
     ok('MPC-4', N.pieceTitle(helm) === 'Rare Steel Helm' && N.pieceTitle(body) === 'Very Rare Steel Platebody', 'a piece is not named with its rarity: ' + N.pieceTitle(helm) + ' / ' + N.pieceTitle(body));
     const lines = P.pieceLines(helm, 'Wenna');
-    ok('MPC-4', lines.traits === 'Last File II · Item Level 40' && lines.found === 'Found at The Muster Barrows, Depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
-    ok('MPC-4', P.pieceLines(body, '').traits === 'Barred Door I · First Rank I · Item Level 40', 'a Very Rare\'s two Traits are not both said: ' + P.pieceLines(body, '').traits);
+    ok('MPC-4', lines.traits === 'Last File II · Item Level 50' && lines.found === 'Found at The Muster Barrows, Depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
+    ok('MPC-4', P.pieceLines(body, '').traits === 'Barred Door I · First Rank I · Item Level 60', 'a Very Rare\'s two Traits are not both said: ' + P.pieceLines(body, '').traits);
     const l = { id: LIST, ask: 30000, expiresAt: NOW + 7 * 86400000, mine: false, piece: helm };
     ok('MPC-4', R.askWords(l, 100000) === 'Buy Rare Steel Helm for 30,000 gp? Gold After Purchase: 70,000 gp' && R.askWords(l, null) === 'Buy Rare Steel Helm for 30,000 gp?',
       'the row\'s question does not say the price and what it leaves: ' + R.askWords(l, 100000));

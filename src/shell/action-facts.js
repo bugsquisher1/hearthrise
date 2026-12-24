@@ -19,21 +19,21 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, ABILITY_RULES, DISCIPLINE_IDS, DISCIPLINE_SKILL, abilitySkill, areaSpec, landsBlow, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, shells, partyOnly, alonePmOf } from '../data/abilities.js';
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
 import { STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
-import { HUNT_ROLES, ROLE_KEYS, SHIELD_ARM, shootsItem } from '../data/hunt-roles.js';
+import { HUNT_ROLES, ROLE_KEYS, shootsItem } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
 import { isRune } from '../data/supplies.js';
 import { WEAPON_WORDS } from '../data/hunt-hud.js';
-import { itemName, itemNameFor, abilityName, runeWords, skillName } from './widgets/bits.js';
+import { itemName, itemNameFor, abilityName, elementName, runeWords, skillName } from './widgets/bits.js';
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
 import { storeOf, storeChoices, conditionWords } from './bar-draft.js';
-import { castOf, costLine, nextUse, sharePct, floorWords } from './cast-facts.js';
+import { castOf, costLine, nextUse, sharePct, hitPct, basicPct } from './cast-facts.js';
 import { listWords, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { dec, joinWords } from '../data/lang.js';
@@ -58,18 +58,10 @@ export function actionName(a) {
   return own(ATTACK_KINDS, a.id) ? t('bar.loaded_ammo') : itemName(a.id);
 }
 
-/* The melee disciplines (abilities.js DISCIPLINE_SKILL), and the ones a worn shield makes (hunt-roles.js SHIELD_ARM: the tank's). */
-const MELEE = DISCIPLINE_IDS.filter((d) => DISCIPLINE_SKILL[d] === 'melee');
-const SHIELDED = new Set(Object.values(SHIELD_ARM).map((k) => ROLE_KEYS[k].discipline));
-
-/* The worn sets that cast row `r`, in words, from EVERY discipline it names (a move's first one alone said Shield for Power Strike):
-   "Melee weapon" when every melee weapon casts it, "Melee weapon (no shield)" when every one but the tank's does (Turning Blow,
-   Tyler 2026-11-16), else each worn set's word once ("Shield or Sword"): every role key playing one of them (ROLE_KEYS). */
+/* The worn sets that cast row `r`, in words: each worn set's word once ("Sword and shield", "Club, hammer or bare hands"), every role key playing
+   its discipline (ROLE_KEYS). No two weapon types share a move (owner 2026-12-23). */
 export function weaponsFor(r) {
   const ds = r.disciplines;
-  const same = (list) => list.length === ds.length && list.every((d) => ds.includes(d));
-  if (same(MELEE)) return t('bar.weapons_melee');
-  if (same(MELEE.filter((d) => !SHIELDED.has(d)))) return t('bar.weapons_melee_no_shield');
   return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline))) || joinWords(ds, 'or');
 }
 
@@ -80,14 +72,16 @@ function weaponsOf(roles) {
 
 /* In a list the hatchets are the pair they are: the only axe weapon (the Practice Hatchets, weaponType 'axe') plays as dual axes,
    so its word is the pair's and the list names it once (Tyler 2026-11-18: "are there even single axes in the game?"). */
-const LIST_WORDS = Object.freeze({ axe: WEAPON_WORDS.dual_axe });
+/* (a shooter whose make is not known, `ranged`, plays the bow's list; the shield's list needs the sword too, since a crossbow or a wand
+   beside a shield keeps its own) */
+const LIST_WORDS = Object.freeze({ axe: WEAPON_WORDS.dual_axe, ranged: WEAPON_WORDS.bow });
 
 /* One sentence: "Dual axes, club, hammer or bare hands", "Bow or crossbow" (the first word capitalized, each weapon once). */
 function wordsOfKeys(keys) {
   const seen = new Set();
   const w = [];
   for (const k of keys) {
-    for (const word of String(LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(/ (?:or|ou|albo|lub) /)) {
+    for (const word of String((k === 'shield' && t('prep.basic_weapon_shield')) || LIST_WORDS[k] || WEAPON_WORDS[k] || k).split(/ (?:or|ou|albo|lub) /)) {
       const low = word.toLowerCase();
       if (!seen.has(low)) { seen.add(low); w.push(low); }
     }
@@ -197,9 +191,7 @@ function targetLine(r) {
   if (r.target === 'ally' && shells(r)) return t('bar.target_ward');
   if (r.target === 'party' && shells(r)) return t('bar.target_party_shield');
   const spec = areaSpec(r);
-  /* a ring round the hero that lands only its status (Frost Slam): what the status does, by its own row (bar.target_status_ring_<status>) */
-  if (spec && spec.shape === 'ring' && spec.r === 1 && !landsBlow(r) && r.status) return t('bar.target_status_ring_' + r.status);
-  /* one target that lands only its status (Parry): the same, by its own row (bar.target_status_enemy_<status>) */
+  /* one target that lands only its status (Parry): what the status does, by its own row (bar.target_status_enemy_<status>) */
   if (r.target === 'enemy' && !landsBlow(r) && r.status) return t('bar.target_status_enemy_' + r.status);
   if (spec && spec.shape === 'line') return t('bar.target_line', { len: spec.len });
   /* a strike that picks its mark (`prefers`): the roles it takes first, by their own names (monster-roles.js) */
@@ -215,21 +207,24 @@ function targetLine(r) {
    (bar.effect_blow_<target>, a one-target row that hits more than once its _hits one); any other reads the plain one (bar.effect_blow). */
 const BLOW_TARGETS = Object.freeze(['line', 'ring', 'enemy']);
 
-/** A cast's damage in words (THE SPELL RULE: every hit is a share of the hero's biggest normal hit, src/data/abilities.js blowShare,
-    the rule a monster's spell hits by): each hit rolls from half its share to its share, at the cast's `pm` (its rune version's step
-    and the store's share, cast-facts.js castOf), so it grows with the weapon, the skill and the rune. */
+/** A cast's damage in words: what each hit averages against the hero's basic attack (cast-facts.js hitPct), at the cast's `pm` (its rune
+    version's step and the store's share, castOf), its element by the monster page's own word (Fire, never the id "ember"). */
 function blowShareLine(r, pm) {
-  const hi = sharePct(r.hitPm, pm), lo = Math.round((hi * ABILITY_RULES.hitLowPm) / 1000);
   const shape = BLOW_TARGETS.includes(r.target) ? '_' + r.target + (r.target === 'enemy' && r.hits > 1 ? '_hits' : '') : '';
-  return t('bar.effect_blow' + shape + (r.element ? '_el' : ''), Object.assign({ lo, hi }, r.hits > 1 ? { hits: r.hits } : null, r.element ? { element: r.element } : null));
+  return t('bar.effect_blow' + shape + (r.element ? '_el' : ''), Object.assign({ pct: hitPct(r.hitPm, pm) }, r.hits > 1 ? { hits: r.hits } : null, r.element ? { element: elementName(r.element) } : null));
 }
+
+/** What a ticking status `st` lands a second at the rune `tier`, against the hero's basic attack: the middle of its roll times its share of the
+   hero's largest blow (status.js tickScale), at the tier's step. */
+export const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[1]) / 2) * st.blowPm, st.tierPermille ? st.tierPermille[Math.max(1, tier || 1) - 1] : 1000) * (1000 / st.everyMs));
 
 /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
     slowAt), as the hunt lands it (amount.js, held steps): "Causes chill for 4 s: enemy deals 7% less damage". */
 function statusLine(st, tier) {
   const status = st.name.toLowerCase();
   if (!st.durationMs) return t('bar.effect_status', { status });
-  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : null;
+  if (st.tick && !st.heals) return t('bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
+  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : null;
   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 
@@ -256,10 +251,17 @@ export function factsOf(a, ctx) {
     const numbers = [];
     if (r.target === 'mark') numbers.push(t('bar.effect_mark', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) }));
     if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));
-    if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: sharePct(r.healPm, k.pm) }));
-    if (Number.isInteger(r.healHpPm)) numbers.push(t('bar.effect_heal_hp', { pct: sharePct(r.healHpPm, k.pm) }));
-    if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: sharePct(r.shieldPm, k.pm) }));
-    if (r.base !== undefined) numbers.push(floorWords(r, k.pm, 'effect'));
+    if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: basicPct(r.healPm, k.pm) }));
+    if (r.few) numbers.push(t('bar.effect_few', { pct: (r.few.pm - 1000) / 10, n: r.few.n }));
+    if (r.vsStatus) numbers.push(t('bar.effect_vs_status', { pct: (r.vsStatus.pm - 1000) / 10, status: STATUSES[r.vsStatus.status].name }));
+    if (r.opens > 0) numbers.push(t('bar.effect_opens', { pct: r.opens / 10 }));
+    if (r.leechPm > 0) numbers.push(t('bar.effect_leech', { pct: r.leechPm / 10 }));
+    const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
+    if (Number.isInteger(r.healHpPm)) numbers.push(t(over ? 'bar.effect_heal_hp_over' : 'bar.effect_heal_hp', Object.assign({ pct: sharePct(r.healHpPm, k.pm) }, over ? { secs: secs(over) } : null)));
+    if (r.selfStatus) numbers.push(t('bar.effect_guard', { pct: -heldMorePct(STATUSES[r.selfStatus].takenPm), secs: secs(STATUSES[r.selfStatus].durationMs) }));
+    if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));
+    if (r.patch) { const st = STATUSES[r.patch]; numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) })); }
+    if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: basicPct(r.shieldPm, k.pm) }));
     /* the answers to a wind-up (Stagger): it ends one, and the monster's next attack waits */
     if (r.interrupts === true) numbers.push(t('bar.effect_interrupt'));
     if (r.pushMs > 0) numbers.push(t('bar.effect_push', { secs: secs(r.pushMs) }));
@@ -423,7 +425,7 @@ export function reasonOf(sl, set, bag, hero, worn, skills, pack) {
   const SERVER = { code: 'server', text: t('bar.server_refused'), glyph: 'uiLock', strike: true };
   if (a.type === 'ability') {
     const r = ABILITIES[a.id];
-    if (!r) return { code: 'unknown', text: t('bar.unknown_ability'), glyph: 'uiLock', strike: true };
+    if (!r) return { code: 'unknown', text: RETIRED_MOVES[a.id] ? t('bar.gone_ability', { ability: moveName(a.id) }) : t('bar.unknown_ability'), glyph: 'uiLock', strike: true };
     if (!r.active) return { code: 'inactive', text: t('bar.inactive', { ability: abilityName(a.id) }), glyph: 'uiLock', strike: true };
     const disc = set && set.discipline ? set.discipline : null;
     if (!disc) return { code: 'weapon', text: r.universal ? t('bar.no_weapon_any') : t('bar.no_weapon'), glyph: 'uiLock', strike: true };

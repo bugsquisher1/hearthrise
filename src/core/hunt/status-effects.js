@@ -50,8 +50,9 @@ export function stackValue(u, row, st, field) {
 
 /** Unit `u`'s value of one effect `field` now, permille: its keys summed, each counted by its combine rule. 0 with none. `standing`
     (lane/signatures-batch-4): effects held beside its stacks, [{ key, id, v }] (a worn Signature's aura, signature-auras.js auraEffects),
-    each counted as the strongest stack of a row `id` of stacking key `key`, so it adds to that key's rows under the key's cap. */
-export function effectPm(u, field, standing) {
+    each counted as the strongest stack of a row `id` of stacking key `key`, so it adds to that key's rows under the key's cap. `only`: the
+    rows of that stacking key alone (what a hero's guards take off, apart from its own Stand Fast: damage.js guardedPm). */
+export function effectPm(u, field, standing, only) {
   const list = u && Array.isArray(u.statuses) ? u.statuses : NO_STACKS;
   const held = Array.isArray(standing) ? standing : NO_STACKS;
   if (!list.length && !held.length) return 0;
@@ -60,7 +61,7 @@ export function effectPm(u, field, standing) {
   for (const e of held) keys = foldStanding(keys, e);
   for (const st of list) {
     const row = rowOfStack(st);
-    if (!row || row.ground || !(st.left > 0)) continue;
+    if (!row || row.ground || !(st.left > 0) || (only && row.key !== only)) continue;
     const v = stackValue(u, row, st, field);
     if (!v) continue;
     if (!keys) keys = new Map();

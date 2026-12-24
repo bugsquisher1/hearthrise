@@ -311,7 +311,7 @@ async function checks(overrides) {
     /* BH-1 one food a hero: the door names the stronger of the hall's floor and the hero's Level's food, and a party hero under it is told */
     const kd = r.krellTable.door;
     if (kd.card85 !== 'Bring Salted Swordfish or better on every bar\nStrategy' || !/^Salted Lobster in Mender's slot 1 .* Use Salted Swordfish\.$/.test(kd.food85 || '')
-      || kd.card5 !== 'Bring Salted Lobster or better on every bar\nStrategy') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
+      || kd.card5 !== 'Bring Salted Trout or better on every bar\nStrategy') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
     if (!/^Salted Lobster in Mender's slot 1 [^.]+\. Use Salted Swordfish\. Salted Lobster in Piet's slot 1 [^.]+\. Use Salted Swordfish\.$/.test(kd.two || '')) fails.push('BH-1 two heroes under the food read ' + JSON.stringify(kd.two));
     /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
        and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */

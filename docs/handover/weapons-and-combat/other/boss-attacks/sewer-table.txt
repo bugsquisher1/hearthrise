@@ -1,0 +1,27 @@
+sw-axe-bold-def          n3  48k/h 1.1% net/h 9325 med 122 fb 1.3 died 0 wind 31.9 23.6 world 14857 feed 52/155 thick_skin 0/239 roost 0/345 venom 0/95 hook_swing 0/119 sewer_fever 0/141 drain_ambush 0/136 crushing_lash 0/194
+sw-axe-bold-none         n3  47k/h 0.0% net/h 9142 med 118 fb 1.3 died 1 wind 12.5 0.0 world 14382 
+sw-axe-bold-prep         n3  41k/h -13.5% net/h 8046 med 102 fb 1.0 died 1 wind 31.5 23.4 world 14781 feed 63/159 thick_skin 0/247 roost 0/351 venom 88/89 hook_swing 30/109 crushing_lash 100/190 drain_ambush 0/132 sewer_fever 130/130
+sw-axe-careful-def       n3  28k/h -8.7% net/h 5208 med 15 fb 3.0 died 0 wind 29.8 22.0 world 13672 feed 37/132 thick_skin 0/232 roost 0/308 venom 0/101 hook_swing 0/98 sewer_fever 0/133 crushing_lash 0/192 drain_ambush 0/128
+sw-axe-careful-none      n3  31k/h 0.0% net/h 6343 med 25 fb 3.0 died 0 wind 12.0 0.0 world 14021 
+sw-axe-careful-prep      n3  25k/h -19.2% net/h 4184 med 2 fb 3.3 died 0 wind 30.0 22.6 world 13382 feed 33/134 thick_skin 0/232 roost 0/338 venom 88/89 hook_swing 22/100 sewer_fever 124/124 crushing_lash 94/185 drain_ambush 0/129
+sw-axe-steady-def        n3  46k/h -9.7% net/h 8904 med 110 fb 0.3 died 0 wind 31.5 23.2 world 14287 feed 45/143 thick_skin 0/253 roost 0/338 venom 0/92 hook_swing 0/110 sewer_fever 0/138 crushing_lash 0/187 drain_ambush 0/132
+sw-axe-steady-none       n3  51k/h 0.0% net/h 10125 med 127 fb 0.3 died 0 wind 12.7 0.0 world 14573 
+sw-axe-steady-prep       n3  44k/h -13.7% net/h 8595 med 107 fb 0.3 died 0 wind 31.4 23.4 world 14751 feed 64/156 thick_skin 0/245 roost 0/363 venom 81/81 hook_swing 25/106 crushing_lash 111/186 sewer_fever 135/135 drain_ambush 0/129
+sw-ham-bold-def          n3  43k/h 15.6% net/h 8355 med 116 fb 1.7 died 0 wind 30.0 22.8 world 14422 feed 0/176 thick_skin 61/227 roost 2/356 venom 0/85 hook_swing 0/125 crushing_lash 0/187 drain_ambush 51/135 sewer_fever 0/131
+sw-ham-bold-none         n3  37k/h 0.0% net/h 7580 med 97 fb 0.7 died 2 wind 11.3 0.0 world 14252 
+sw-ham-bold-prep         n3  41k/h 10.1% net/h 8281 med 113 fb 2.0 died 1 wind 18.6 10.3 world 14610 feed 0/218 thick_skin 65/246 roost 341/358 venom 93/93 hook_swing 50/138 sewer_fever 113/113 crushing_lash 129/170 drain_ambush 110/110
+sw-ham-careful-def       n3  25k/h -13.3% net/h 4333 med 14 fb 6.3 died 0 wind 28.8 21.9 world 13638 feed 0/135 thick_skin 66/216 roost 3/345 venom 0/86 hook_swing 0/113 crushing_lash 0/200 drain_ambush 42/129 sewer_fever 0/128
+sw-ham-careful-none      n3  29k/h 0.0% net/h 5462 med 22 fb 3.3 died 0 wind 11.1 0.0 world 13326 
+sw-ham-careful-prep      n3  27k/h -5.4% net/h 5393 med 19 fb 2.7 died 0 wind 17.6 9.5 world 13677 feed 0/175 thick_skin 60/235 roost 328/341 venom 94/99 hook_swing 44/121 crushing_lash 132/166 drain_ambush 108/108 sewer_fever 108/108
+sw-ham-steady-def        n3  41k/h -6.9% net/h 8110 med 104 fb 0.0 died 0 wind 29.7 22.2 world 14693 feed 0/160 thick_skin 63/232 roost 4/363 venom 0/93 hook_swing 0/133 crushing_lash 0/181 drain_ambush 50/124 sewer_fever 0/120
+sw-ham-steady-none       n3  44k/h 0.0% net/h 8825 med 112 fb 1.3 died 0 wind 11.5 0.0 world 14411 
+sw-ham-steady-prep       n3  43k/h -2.0% net/h 8855 med 109 fb 1.0 died 0 wind 19.3 10.8 world 14565 feed 0/241 thick_skin 75/238 roost 362/386 venom 86/89 hook_swing 45/132 drain_ambush 105/105 crushing_lash 128/166 sewer_fever 106/106
+sw-mag-bold-def          n3  47k/h -7.1% net/h 9497 med 135 fb 0.0 died 0 wind 31.1 21.7 world 14985 feed 0/152 thick_skin 0/269 roost 4/325 venom 0/103 hook_swing 0/101 crushing_lash 0/185 sewer_fever 0/131 drain_ambush 54/127
+sw-mag-bold-none         n3  51k/h 0.0% net/h 10347 med 135 fb 0.0 died 0 wind 13.3 0.0 world 13896 
+sw-mag-bold-prep         n3  49k/h -3.1% net/h 10231 med 135 fb 0.0 died 0 wind 21.0 10.9 world 14719 feed 0/249 thick_skin 0/277 roost 302/323 venom 108/115 hook_swing 30/115 crushing_lash 132/175 sewer_fever 117/117 drain_ambush 121/121
+sw-mag-careful-def       n3  35k/h -30.7% net/h 8236 med 48 fb 1.3 died 0 wind 30.1 21.6 world 14159 feed 0/146 thick_skin 0/252 roost 2/318 venom 0/96 hook_swing 0/110 crushing_lash 0/202 sewer_fever 0/133 drain_ambush 48/129
+sw-mag-careful-none      n3  51k/h 0.0% net/h 10348 med 135 fb 0.0 died 0 wind 13.2 0.0 world 13736 
+sw-mag-careful-prep      n3  47k/h -7.1% net/h 9458 med 116 fb 2.0 died 0 wind 20.6 10.3 world 14491 feed 0/213 thick_skin 0/280 roost 292/314 venom 104/108 hook_swing 26/113 crushing_lash 132/172 sewer_fever 125/125 drain_ambush 124/124
+sw-mag-steady-def        n3  47k/h -8.7% net/h 9052 med 125 fb 0.3 died 0 wind 31.6 22.1 world 14699 feed 0/159 thick_skin 0/271 roost 0/334 venom 0/88 hook_swing 0/104 crushing_lash 0/193 sewer_fever 0/130 drain_ambush 48/133
+sw-mag-steady-none       n3  51k/h 0.0% net/h 10585 med 135 fb 0.0 died 0 wind 13.5 0.0 world 14358 
+sw-mag-steady-prep       n3  50k/h -2.9% net/h 10136 med 135 fb 0.0 died 0 wind 20.8 10.6 world 14867 feed 0/250 thick_skin 0/279 roost 304/321 venom 109/112 hook_swing 29/112 crushing_lash 141/180 sewer_fever 121/121 drain_ambush 122/122

@@ -56,7 +56,7 @@
 :root[data-ui="iron"] .cfa-tabs > .ik-tabs { border-bottom: 0; }
 :root[data-ui="iron"] .cfa-tabs > .cfa-all { margin-left: auto; }
 :root[data-ui="iron"] .cfa :is(.cfa-all, .cfa-add) { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; white-space: nowrap; }
-:root[data-ui="iron"] .cfa-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px 6px 4px 0; cursor: default; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .cfa-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px 6px 4px 0; cursor: default; }
 :root[data-ui="iron"] .cfa-list > .ik-sec { margin: 5px 0 2px; }
 :root[data-ui="iron"] .cfa-list > .ik-sec:first-child { margin-top: 0; }
 :root[data-ui="iron"] .cfa-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
@@ -145,7 +145,9 @@
 :root[data-ui="iron"] .cfa-name { position: absolute; left: 92px; right: 6px; top: 0; bottom: 6px; display: flex; flex-direction: column; justify-content: center; }
 :root[data-ui="iron"] .cfa-name > b { font: 700 var(--t-body)/1.15 var(--f-display); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
 :root[data-ui="iron"] .cfa-name > span { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); text-shadow: 0 1px 0 var(--k-void); }
-:root[data-ui="iron"] .cfa-facts { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .cfa-facts { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* what an ability does, in words, over its numbers */
+:root[data-ui="iron"] .cfa-facts > .cfa-says { margin: 0 0 6px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-value); text-wrap: pretty; }
 :root[data-ui="iron"] .cfa-facts > .ik-row { gap: 10px; padding: 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .cfa-facts > .ik-row > b { white-space: normal; text-align: right; }
 :root[data-ui="iron"] .cfa-facts > .ik-row.is-sub { padding-left: 12px; }
@@ -194,14 +196,15 @@
 :root[data-ui="iron"] .cfa-line.is-five > .cfa-gauge { left: 28px; right: 20px; }
 }
 
-/* ── A LOW WINDOW (a hunt on a small laptop: 1366 x 641, 1280 x 593): the niche is one line, each row of runes has its name beside it, Add Condition
+/* ── A LOW WINDOW (a small laptop: town at 1366 x 603, a hunt at 1366 x 641 or 1280 x 593): the niche is one line, each row of runes has its name beside it, Add Condition
    stands on its heading, and the presses stand under the conditions, so the facts have the side whole. What the action does and costs, a row of the
    list and every press stand in view ── */
-@container cfa (max-height: 400px) {
+@container cfa (max-height: 450px) {
 :root[data-ui="iron"] .cfa { display: grid; grid-template: 72px minmax(0, 1fr) 36px / minmax(0, 1fr) clamp(290px, 39%, 316px); gap: 0 20px; }
 :root[data-ui="iron"] .cfa-mid { display: contents; }
 :root[data-ui="iron"] .cfa-strip { grid-column: 1 / 3; height: 72px; }
 :root[data-ui="iron"] .cfa-side { grid-area: 2 / 2 / 4 / 3; padding-top: 4px; }
+:root[data-ui="iron"] .cfa-facts > .cfa-says { margin-bottom: 3px; line-height: 1.15; }
 :root[data-ui="iron"] .cfa-facts > .ik-row { line-height: 1.2; }
 :root[data-ui="iron"] .cfa-foot { grid-area: 3 / 1 / 4 / 2; height: 36px; }
 :root[data-ui="iron"] .cfa-top { height: 36px; margin-bottom: 5px; }
@@ -209,7 +212,7 @@
 :root[data-ui="iron"] .cfa .cfa-big > .hh-icon { left: 0; top: 0; width: 32px; height: 32px; }
 :root[data-ui="iron"] .cfa-name { left: 42px; right: 8px; bottom: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
 :root[data-ui="iron"] .cfa-name > b { font-size: var(--t-small); white-space: nowrap; }
-:root[data-ui="iron"] .cfa-name > span { white-space: nowrap; }
+:root[data-ui="iron"] .cfa-name > span { min-width: 0; line-height: 1.1; text-align: right; }
 :root[data-ui="iron"] .cfa-runes { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 5px; padding-top: 3px; }
 :root[data-ui="iron"] .cfa-runes > .ik-sec, :root[data-ui="iron"] .cfa-runes > .cfa-out > .ik-sec { flex: none; margin: 0; font: 700 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; white-space: normal; }
 :root[data-ui="iron"] .cfa-tiers { gap: 1px; }
@@ -226,6 +229,13 @@
 :root[data-ui="iron"] .cfa-line.is-add { order: 1; flex: none; height: 20px; padding: 0; }
 :root[data-ui="iron"] .cfa-line.is-add > .cfa-glue { display: none; }
 }
+/* a hunt on a small laptop: the sentence is set small and two short facts share a line, so both are read before any scroll */
+@container cfa (max-height: 330px) {
+:root[data-ui="iron"] .cfa-facts { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 14px; }
+:root[data-ui="iron"] .cfa-facts > * { flex: 1 0 100%; box-sizing: border-box; }
+:root[data-ui="iron"] .cfa-facts > .cfa-says { margin-bottom: 2px; font-size: var(--t-micro); line-height: 1.1; }
+:root[data-ui="iron"] .cfa-facts > .ik-row { flex: 1 0 auto; max-width: 100%; }
+}
 /* the lowest, a hunt on a small laptop: the slots keep their numbers and leave out their headings, and over three conditions the table does
    (the facts beside it name each number of the pick) */
 @container cfa (max-height: 270px) {
@@ -236,7 +246,7 @@
 :root[data-ui="iron"] .cfa-list { padding-top: 0; }
 :root[data-ui="iron"] .cfa-head { top: 0; }
 :root[data-ui="iron"] .cfa .cfa-ab { height: 36px; }
-:root[data-ui="iron"] .cfa .cfa-row { height: 34px; }
+:root[data-ui="iron"] .cfa .cfa-row { height: 36px; }
 :root[data-ui="iron"] .cfa-when { padding-top: 0; }
 :root[data-ui="iron"] .cfa-when-h, :root[data-ui="iron"] .cfa-line.is-add { height: 18px; }
 :root[data-ui="iron"] .cfa-line:not(.is-add) { height: 27px; padding-bottom: 3px; }

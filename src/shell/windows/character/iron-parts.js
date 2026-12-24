@@ -7,7 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
-import { markup } from '../../../render/paint.js';
+import { draw } from '../../../render/paint.js';
 import { hoursTime, shortTime } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { dec } from '../../../data/lang.js';
@@ -51,14 +51,7 @@ export function bookOf(root) {
 export const fact = (label, value, card, book, o = {}) => IK.row(o.mark ? label + '*' : label, value, {
   ...o, attrs: card ? book.add(o.key || label, { name: label, sub: o.html ? '' : String(value), ...card }) : null });
 
-/** Draw `html` into `host` when it changed; a control that held the keyboard gets it back (its own data- attributes name it). */
-export function draw(host, html) {
-  const at = host.ownerDocument.activeElement, held = at && at !== host && host.contains(at) && at.hasAttribute('data-hs-act')
-    ? [...at.attributes].filter((a) => a.name.startsWith('data-')).map((a) => '[' + a.name + '="' + a.value.replace(/["\\]/g, '\\$&') + '"]').join('') : '';
-  if (!markup(host, html) || !held) return;
-  const back = host.querySelector(held);
-  if (back) back.focus({ preventScroll: true });
-}
+export { draw };
 
 /** The hearth's niche with the hero in it (iron-character.css places the parts): `cls` names the canvas. */
 export const nicheHtml = (cls) => '<i class="ic-niche" aria-hidden="true"></i>' + IK.pedestal() + '<canvas class="ic-hero ' + cls + '" width="42" height="45" aria-hidden="true"></canvas>';

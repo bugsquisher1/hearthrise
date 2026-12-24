@@ -217,6 +217,26 @@ const cases = {
     if (Math.max(Math.abs(d.x - 5), Math.abs(d.y - 3)) > 1) return 'after 8 s the second hero stands at ' + d.x + ',' + d.y + ' (goal ' + JSON.stringify(d.goal) + '), not beside its target';
     return sc.events.some((e) => (e.type === 'dmg' || e.type === 'miss') && e.u === 2) ? null : 'the second hero reached its target but never swung';
   },
+  /* NO LAP OF THE MAP (2026-12-23, ring-dance.mjs in the Unmarked Catacombs): a one-wide corridor that comes round on itself, the tank in it with
+     a monster on each side. The hero behind the nearer one can reach the tank's mark only the long way round. When that is a lap, it hits the
+     monster in front of it; when it is a few steps more than the straight way, it still walks round. */
+  'melee-never-laps-the-map': (M) => {
+    const stage = (wide) => {
+      const wall = (x, y) => x < 1 || y < 1 || x > wide || y > 5 || (x > 1 && x < wide && y > 1 && y < 5);
+      const grid = M.grid.makeGrid(wide + 2, 7, (x, y) => !wall(x, y), wall);
+      const ground = groundRow({ start: [[1, 1], [2, 1]], route: [0], pockets: [{ room: [1, 1, wide, 5], spawns: [{ monster: 'rat', x: 7, y: 1 }] }] });
+      const d = H(M, 2, 3, 1, 'melee_dps', { tmode: 'follow' });
+      const near = E(M, 3, 0, 5, 1, 1, { hp: 5000, maxHp: 5000 }), mark = E(M, 4, 0, 7, 1, 1, { hp: 9, maxHp: 5000 });
+      const w = world(M, [H(M, 1, 6, 1, 'tank', { target: 4 }), d, near, mark], { phase: 'fight', leader: 1, leaderLast: 4, packs: [{ aggro: true, holder: 1 }] });
+      const inst = { world: w, ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+      d.target = 4;
+      M.movement.occupancy(inst); M.roles.positionHeroes(inst, sc2(M, 1));
+      return { d, says: 'target ' + d.target + ', goal ' + JSON.stringify(d.goal) + ', ' + d.path.length + ' tiles' };
+    };
+    const lap = stage(40), bend = stage(10);
+    if (lap.d.target !== 3 || String(lap.d.goal) !== '4,1') return 'cut off from the mark by a lap of the map, it does not fight the monster in front of it: ' + lap.says;
+    return bend.d.target === 4 && String(bend.d.goal) === '8,1' ? null : 'a short way round to the mark is not taken: ' + bend.says;
+  },
   /* A SECOND TANK the pack is not on walks to its mark (its Target setting), not holding beside the
      first monster that stands next to it. */
   'second-tank-walks-to-its-mark': (M) => {
@@ -684,7 +704,7 @@ const cases = {
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);
     if (tank.role !== 'tank' || !acts(tank).includes('challenge')) return 'sword and shield: role ' + tank.role + ', bar ' + acts(tank);
-    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('flame_strike') || !acts(sword).includes('power_strike')) return 'a sword alone (no Flame Strike: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
+    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('power_strike') || acts(sword).join() !== 'lunge,cross_cut,parry') return 'a sword alone (its own Lunge, Cross Cut and Parry, no rune ability on a new bar: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
     return null;
   },
   /* DISCIPLINE LISTS LIVE IN DATA ONLY (roadmap p15, audit c03): the club is its own discipline (the axes' sweep,
@@ -722,7 +742,9 @@ const mutants = [
   { name: 'the tank chases with a monster on him', case: 'tank-holds',
     edits: [[R, "  if (mons.some((m) => cheb(m, h) <= 1)) { clearGoal(h); return; }\n", '']] },
   { name: 'the nearest free tile by straight line, reachable or not (live v0.2.22)', case: 'melee-reaches-a-free-tile',
-    edits: [[R, '  if (goToNearest(inst, h, beside([tgt]))) return;', "  { const t = ringFree(inst.grid, tgt, 1, h, (x, y) => !standable(inst, h, tgt.pocket, x, y)); if (t) { setGoal(inst, h, t[0], t[1]); return; } }"]] },
+    edits: [[R, '  if (goToNearest(inst, h, beside([tgt]), null, SURROUND.wayRound)) return;', "  { const t = ringFree(inst.grid, tgt, 1, h, (x, y) => !standable(inst, h, tgt.pocket, x, y)); if (t) { setGoal(inst, h, t[0], t[1]); return; } }"]] },
+  { name: 'any way to a mark is walked, however long', case: 'melee-never-laps-the-map', edits: [[R, 'beside([tgt]), null, SURROUND.wayRound)', 'beside([tgt]))']] },
+  { name: 'no way round to a mark is walked', case: 'melee-never-laps-the-map', edits: [[R, 'beside([tgt]), null, SURROUND.wayRound)', 'beside([tgt]), null, 0)']] },
   { name: 'a second tank stands by whatever is beside it (live v0.2.20)', case: 'second-tank-walks-to-its-mark',
     edits: [[R, "  if (!h.chase) { h.spot = null; clearGoal(h); return; }\n  /* A tank no monster", "  if (!h.chase || mons.some((m) => cheb(m, h) <= 1)) { h.spot = null; clearGoal(h); return; }\n  /* A tank no monster"]] },
   { name: 'the farthest monster picks first', case: 'surround-then-queue',
@@ -804,7 +826,7 @@ const mutants = [
   { name: 'a sword and a shield play no tank', case: 'the-shield-makes-the-tank',
     edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ neutral: 'shield' });"]] },
   { name: 'a crossbow and a shield play the tank', case: 'the-shield-makes-the-tank',
-    edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield', ranged: 'shield' });"]] },
+    edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield', crossbow: 'shield' });"]] },
   { name: 'a spellbook counts as a shield', case: 'the-shield-makes-the-tank',
     edits: [['src/data/shields.js', "export const isShield = (item) => !!item && item.slot === 'shield' && item.offhand === 'shield';", "export const isShield = (item) => !!item && item.slot === 'shield';"]] },
   { name: 'the worn set ignores the shield slot', case: 'the-shield-makes-the-tank',
@@ -817,9 +839,9 @@ const mutants = [
   { name: 'the club shares the axes\' list (audit c03)', case: 'the-club-is-its-own-discipline',
     edits: [['src/data/hunt-roles.js', "  club: key(['melee_dps'], 'club'),\n  hammer: key(['melee_dps'], 'club'),", "  club: key(['melee_dps'], 'dual_axe'),\n  hammer: key(['melee_dps'], 'dual_axe'),"]] },
   { name: 'the club bleeds', case: 'the-club-is-its-own-discipline',
-    edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe', 'club'],"]] },
+    edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe', 'club'],"]] },
   { name: 'a stored bar keeps an ability its discipline does not hold', case: 'the-club-is-its-own-discipline',
-    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => allowed.includes(id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
   { name: 'a magic weapon ignores its discipline', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';", "  if (item.weaponType === 'magic') return 'wand';"]] },
 ];
 

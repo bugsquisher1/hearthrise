@@ -82,9 +82,7 @@ const ROW_OF_REACH = Object.freeze({ front: 'front', back: 'back', spread: 'fron
 
 /* Is `m` still held by a Challenge for its role? A role holds for `heldPm` of the Challenge's hold (absent: all of it): a stalker at 500
    breaks off once half the hold has run and dives again, until the tank's next Challenge (which waits for the hold to run out). */
-/* (a challenger whose Challenge holds a Stalker for its whole time, Drawing Challenge: its `tauntFull`, talent-rows.js syncTalents, holds it so) */
-const held = (role, m, inst) => m.holdMs > 0 && (fullHold(inst, m) || m.holdMs * 1000 > CHALLENGE.holdMs * (1000 - (Number.isInteger(role.heldPm) ? role.heldPm : 1000)));
-const fullHold = (inst, m) => !!inst && inst.world.units.some((h) => h.id === m.target && h.tauntFull === true && h.alive === true);
+const held = (role, m, inst) => m.holdMs > 0 && m.holdMs * 1000 > CHALLENGE.holdMs * (1000 - (Number.isInteger(role.heldPm) ? role.heldPm : 1000));
 
 /**
  * WHOM ROLE `role`'S REACH TAKES for monster `m`: the first living enemy hero inside its pack's area by the reach's order (BEFORE),

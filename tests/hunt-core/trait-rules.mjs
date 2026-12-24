@@ -161,11 +161,11 @@ const cases = {
     }
     const lower = W([{ id: 'first_blast', rank: 2 }, { id: 'scatter_the_pack', rank: 2 }]);
     if (!lower || lower[0].id !== 'scatter_the_pack') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
-    /* ring Traits: two rings, two a piece = 4; a fifth is past the pieces */
+    /* ring Traits: two rings, three a Hearthforged piece = 6; a seventh is past the pieces */
     const rings = Object.keys(T).filter((id) => T[id].slot === 'ring').map((id) => ({ id, rank: 1 }));
-    if (rings.length < 5) return 'CONTROL: ' + rings.length + ' ring Traits';
+    if (rings.length < 7) return 'CONTROL: ' + rings.length + ' ring Traits';
     const r = W(rings);
-    if (!r || r.length !== 4) return 'five ring Traits kept ' + (r && r.length) + ', not the 4 two rings hold';
+    if (!r || r.length !== 6) return rings.length + ' ring Traits kept ' + (r && r.length) + ', not the 6 two Hearthforged rings hold';
     const hs = M.spawn.heroSetup({ weaponType: 'shield', options: {}, bar: null, wornTraits: [{ id: 'last_file', rank: 2 }, { id: 'x', rank: 1 }] });
     if (!hs || !hs.wornTraits || hs.wornTraits.length !== 1 || hs.wornTraits[0].id !== 'last_file') return 'heroSetup carried ' + JSON.stringify(hs && hs.wornTraits);
     if ('wornTraits' in M.spawn.heroSetup({ weaponType: 'shield', options: {}, bar: null })) return 'heroSetup wrote a worn list nobody handed';

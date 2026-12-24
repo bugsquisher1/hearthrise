@@ -54,6 +54,7 @@ export const REFUSED = {
 
 /** Never a source of a credit after a cut. Each reason says why a cut id there reaches no player. */
 export const EXEMPT = {
+  'hr_death_scrolls.monster': 'the creature that caused the death a Scroll of Wrongful Death answers (2380-death-scrolls.sql), a record: the scroll returns XP and a Blessing, never an item',
   'hr_gm_returns.item_id': 'an item the Game Master returned (2073-gm-return.sql), a record: a return of a cut item is refused (item_retired), and an undo only takes the item back out of Storage',
   'hr_death_scrolls.monster': 'who brought the hero down, in the words of a scroll already given (2380-death-scrolls.sql): the XP was paid by hero and skill, never by the monster',
   'player_ledger.item_id': 'the journal: a record of a move, never read to make one',
@@ -62,6 +63,7 @@ export const EXEMPT = {
   'hr_faction_company_claims.piece_id': 'a faction outfit piece (hr_faction_outfits), not an hr_items id',
   'hero_tally_claims.item_id': 'a paid claim\'s record (the day\'s count reads it), never a credit',
   'hero_tally_claims.task_id': 'a paid claim\'s record, never a credit',
+  'hero_tally_claims.stored_items': 'a paid claim\'s record of which of its goods went to Storage (2340-tally-to-storage.sql), written after they landed there, never a credit',
   'hero_tally_claims.cache_item': 'a paid claim\'s record of its sealed cache (one a hero a day is counted from it), never a credit',
   'hero_tally_claims.stored_items': 'a paid claim\'s record of what went to Storage (2340-tally-to-storage.sql), never a credit',
   'hero_tally_tasks.cache_item': 'the sealed cache a held task pays (1555-tally-daily-board.sql): the claim reads it through hr_items, so a cache cut '

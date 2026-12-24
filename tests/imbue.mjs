@@ -13,7 +13,7 @@
 // ci-run: node tests/imbue.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/imbue.mjs --mutate
 //
-// mutant-anchors: src/core/imbue.js src/data/imbue-rules.js src/core/power-ledger.js src/core/hunt-spawn.js src/data/power-ledger.js src/core/hunt/imbue-leech.js
+// mutant-anchors: src/core/imbue.js src/data/imbue-rules.js src/data/checks/imbue-rules.js src/core/power-ledger.js src/core/hunt-spawn.js src/data/power-ledger.js src/core/hunt/imbue-leech.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   IM-1  THE ROWS: the 25 that are made and their sizes, as approved; one slot a kind; every part a body's own part on an open ground; the
@@ -47,7 +47,7 @@ const WAS = { fire_edge: 15, brute_edge: 20, small_brute_edge: 10, swarm_edge: 1
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Date.now());
-  const [D, C, PL, IT] = await Promise.all([imp('src/data/imbue-rules.js'), imp('src/core/imbue.js'), imp('src/core/power-ledger.js'), imp('src/data/imbuements.js')]);
+  const [D, C, PL, IT] = await Promise.all([(async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/core/power-ledger.js'), imp('src/data/imbuements.js')]);
   const out = [], R = D.IMBUE_RULES;
   /* IM-1 */
   for (const p of D.validateImbues()) out.push('IM-1 ' + p);
@@ -167,13 +167,13 @@ async function pure(base) {
   return out;
 }
 
-const RULES = 'src/data/imbue-rules.js', CORE = 'src/core/imbue.js', LEECH = 'src/core/hunt/imbue-leech.js', PLC = 'src/core/power-ledger.js';
+const RULES = 'src/data/imbue-rules.js', CHECKS = 'src/data/checks/imbue-rules.js', CORE = 'src/core/imbue.js', LEECH = 'src/core/hunt/imbue-leech.js', PLC = 'src/core/power-ledger.js';
 const MUTANTS = [
-  ['a condition that matches nothing passes', RULES, '!(own(METRICS, r.when.metric) && METRICS[r.when.metric](r.when.eq))', 'false'],
-  ['a condition of the wrong side passes', RULES, "(r.when.metric === 'target_family') !== (r.raises === 'offense')", 'false'],
-  ['a part from nowhere passes', RULES, 'if (PART_OPEN.get(part) !== true) out.push(', 'if (false) out.push('],
-  ['a leech pays another size than its card', RULES, "['heal', 'mana'].includes(r.raises) !== !!r.leech || (r.leech && r.leech.pm !== r.pm)", 'false'],
-  ['a retired row may play another slot', RULES, '|| heir.kind !== r.kind', ''],
+  ['a condition that matches nothing passes', CHECKS, '!(own(METRICS, r.when.metric) && METRICS[r.when.metric](r.when.eq))', 'false'],
+  ['a condition of the wrong side passes', CHECKS, "(r.when.metric === 'target_family') !== (r.raises === 'offense')", 'false'],
+  ['a part from nowhere passes', CHECKS, 'if (PART_OPEN.get(part) !== true) out.push(', 'if (false) out.push('],
+  ['a leech pays another size than its card', CHECKS, "['heal', 'mana'].includes(r.raises) !== !!r.leech || (r.leech && r.leech.pm !== r.pm)", 'false'],
+  ['a retired row may play another slot', CHECKS, '|| heir.kind !== r.kind', ''],
   ['a size moved', RULES, "'You deal {pct}% more damage to Humans.' }, [30, 40, 50]", "'You deal {pct}% more damage to Humans.' }, [30, 40, 60]"],
   ['a retired one can be made', RULES, 'own(IMBUE_RULES, id) && IMBUE_RULES[id].parts !== null', 'own(IMBUE_RULES, id)'],
   ['a retired one plays nothing', RULES, 'IMBUE_RULES[IMBUE_RULES[id].as || id]', 'IMBUE_RULES[id]'],

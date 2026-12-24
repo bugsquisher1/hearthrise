@@ -9,8 +9,7 @@
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { WAVE3_DESC } from './wave3-uniques.js';
-import { SLOT_DESC } from './slot-ladders.js';
-import { LIB2_DESC } from './library2-items.js';
+import { SLOT_DESC, LIB2_DESC } from './item-lines.js';
 import { CHAMPION_DESC } from './champions.js';
 import { DRINK_DESC } from './drinks.js';
 import { IMBUE_DESC } from './imbuements.js';

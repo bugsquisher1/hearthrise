@@ -89,10 +89,10 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const raw = (p) => import(pathToFileURL(join(root, p)).href);
   M.cond = await imp('src/core/hunt/conditions.js');
-  M.CM = await imp('src/data/condition-metrics.js');
-  M.roles = await imp('src/data/hunt-roles.js');
-  M.AD = await imp('src/data/abilities.js');
-  M.CD = await imp('src/data/consumables.js');
+  M.CM = { ...await imp('src/data/condition-metrics.js'), ...await imp('src/data/checks/condition-metrics.js') };
+  M.roles = { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') };
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
+  M.CD = { ...await imp('src/data/consumables.js'), ...await imp('src/data/checks/consumables.js') };
   M.SUP = await imp('src/data/supplies.js');
   M.kit = await imp('src/data/start-kit.js');
   M.acc = await raw('supabase/functions/hr-accrue/accrual.js');
@@ -1369,7 +1369,7 @@ const mutants = [
   /* lane/c-brook-bear (Tyler 2026-11-11): the party pull is retired; each mutant brings a piece of it back */
   { name: 'a party with no pick draws a bigger pull again', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'const p = Number.isInteger(pick) && pick > 0 ? pick : 0;', 'const p = Number.isInteger(pick) && pick > 0 ? pick : (n > 1 ? 4 : 0);']] },
   { name: 'a pick ignores the ground\'s clamp', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'return Math.max(0, Math.min(max, p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK', 'return Math.max(0, Math.min(p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK']] },
-  { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
+  { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/checks/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
   { name: 'a metric row with no evaluator', case: 'registry', edits: [['src/core/hunt/conditions.js', '  target_is_boss: (cx) => {', '  target_is_boss_x: (cx) => {']] },
   /* (Tyler 2026-11-08, "at or above 2 what?": a count reads its noun after the number, the picker and the summary alike) */
   { name: 'a count with no noun passes the registry', case: 'registry', edits: [['src/data/condition-metrics.js', "say: 'it would hit', unit: noun('monster', 'monsters'), value: 'count',", "say: 'it would hit', value: 'count',"]] },

@@ -58,7 +58,7 @@ const FN = 'supabase/functions/hr-accrue';
 const COLORS = '{"head": 13, "body": 5, "legs": 3, "feet": 0}';
 const MIN = 60000;
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
-const WD = await mod('src/data/work-day.js');
+const WD = { ...await mod('src/data/work-day.js'), ...await mod('src/data/checks/work-day.js') };
 const CORE = await mod('src/core/work-day.js');
 const { workDayOf } = await mod(existsSync(join(ROOT, 'src/session/bench-sections.js')) ? 'src/session/bench-sections.js' : 'src/session/trade-sections.js');   // (the client lane's move)
 

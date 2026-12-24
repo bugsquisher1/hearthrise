@@ -627,6 +627,7 @@
    "hr_base_colors_problem(p_colors jsonb)",
    "hr_base_regions()",
    "hr_bench_buy(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_idem uuid)",
+   "hr_bench_buy_shown(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_goods jsonb, p_idem uuid)",
    "hr_bench_gift()",
    "hr_bench_makes(p_user uuid, p_slot integer, p_bench text)",
    "hr_bench_run_view(p_user uuid, p_slot integer)",

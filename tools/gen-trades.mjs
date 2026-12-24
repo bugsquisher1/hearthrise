@@ -56,6 +56,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1606-early-salts-trade-formulas-catalogue (systems audit item 16, 2026-12-22): Tempering Salts from Smithing 11; ships after 1521. */
 /* 1615-full-price-tools-trade-formulas-catalogue (09 4.19): the nine tools and their haft at a whole work-hour, `ships` 'tools': shut until hr_flags work_benches is lit. */
 /* 1691-tool-fittings-trade-formulas-catalogue (09 4.20): the three fittings, `ships` 'tools' as the tools are; a job's pace may pass 1200 with one. ORDER: after 1690. */
+/* 2390-early-goods-trade-formulas-catalogue (09 4.23, the owner 2026-12-24): the drinks past the first,
+   Tempering Salts and Tool Hafts take a share of their material as the first band's good. */
 /* 2753-imbuements-trade-formulas-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): the 25 recipes; the ten retired leave the list (a job
    already running lands from its own row). ORDER: after 2750. */
 export const OUT_NAME = '2753-imbuements-trade-formulas-catalogue.generated.sql';

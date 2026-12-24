@@ -30,9 +30,9 @@ import { casesDone } from '../_mutant-batch.mjs';
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + sourceQuery(root));
-  M.ST = await imp('src/data/statuses.js');
-  M.AU = await imp('src/data/auras.js');
-  M.AD = await imp('src/data/abilities.js');
+  M.ST = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
+  M.AU = { ...await imp('src/data/auras.js'), ...await imp('src/data/checks/auras.js') };
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.fx = await imp('src/core/hunt/status-effects.js');
   M.sh = await imp('src/core/hunt/shields.js');
   M.aur = await imp('src/core/hunt/auras.js');

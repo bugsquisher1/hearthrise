@@ -18,7 +18,7 @@ export const SPEND_SAVE = Object.freeze({ WAIT_MS: 2500, AGAIN_MS: 15000 });
 /* The presses that take gold from the purse (a new one is added here; one left out plays as it did before). */
 const SPENDS = new Set([
   'shop_buy', 'unlock_buy', 'market_buy', 'market_piece_buy', 'market_list', 'market_piece_list', 'market_want_place', 'market_want_piece_place',
-  'hr_bench_buy', 'hr_blessing_buy', 'hr_boss_call', 'hr_cache_open', 'hr_cache_open_many', 'hr_carry_over', 'hr_clan_found', 'hr_crier_send',
+  'hr_bench_buy_shown', 'hr_blessing_buy', 'hr_boss_call', 'hr_cache_open', 'hr_cache_open_many', 'hr_carry_over', 'hr_clan_found', 'hr_crier_send',
   'hr_faction_swap_start', 'hr_farm_upgrade_plot', 'hr_guide_hire', 'hr_hall_work_buy', 'hr_hallmark', 'hr_hero_colors_set', 'hr_hero_rename',
   'hr_house_dummy_unlock', 'hr_imbue_apply', 'hr_jewel_reforge', 'hr_mount_buy', 'hr_offer_send', 'hr_storage_chest_build', 'hr_talent_reset',
   'hr_temper_rank', 'hr_temper_seat', 'hr_time_buy', 'hr_title_buy', 'hr_town_show', 'hr_town_works_give', 'hr_trade_job_start', 'hr_trade_order_start',

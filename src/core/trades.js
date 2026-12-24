@@ -36,7 +36,7 @@
 //
 // PURE ESM, dual-runtime. No clock, no Math.random: the dice are src/core/rng.js from the job's seed.
 // ════════════════════════════════════════════════════════════════════════
-import { TRADE_LEVERS, WORK_BENCHES, WORK_FITS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, KIT_FACES, faceOf, streamFaceOf } from '../data/trades.js';
+import { TRADE_LEVERS, WORK_BENCHES, WORK_FITS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, KIT_FACES, faceOf, earlyFaceOf, EARLY_LOT_MOST, streamFaceOf } from '../data/trades.js';
 import { IMBUE } from '../data/imbue-rules.js';
 import { STORE_KIT } from '../data/store-kit.js';
 import { CONSUMABLES } from '../data/consumables.js';
@@ -202,8 +202,22 @@ export function perInputCap(kindId, inputKind = null) {
   return k.stage === 'make' ? TRADE_LEVERS.perInput.make : null;
 }
 
-/** Every recipe a job may run, frozen: { id, kind, trade, stage, band, name, rung, R, face, inputs: { item: n }, imbue, out }, `out` the
-    goods one made set lands. A recipe whose face or any input has no named good is left out (it ships with its face).
+/* A SET OF TWO MATERIALS IN SMALL LOTS (09 4.23). A player orders an exact amount, and the server takes only amounts whose inputs come out whole
+   (hr_trade_lot, 1645-work-amounts.sql): 62 Carrots and 37 Turnips for 83 could be ordered in 83s alone. So the set is k equal lots of at most
+   EARLY_LOT_MOST goods, at the k whose goods and materials a good stay nearest the exact ones (`out`, `own`, `early`; the fewest lots on a tie). */
+function smallLots(out, own, early) {
+  let best = null;
+  for (let k = Math.ceil(out / EARLY_LOT_MOST); k <= out; k++) {
+    const lot = Math.round(out / k), a = Math.round(own / k), b = Math.round(early / k);
+    if (!a || !b || lot > EARLY_LOT_MOST) continue;
+    const off = Math.abs((lot * k) / out - 1) + Math.abs((a * out) / (lot * own) - 1) + Math.abs((b * out) / (lot * early) - 1);
+    if (!best || off < best.off - 1e-9) best = { off, out: lot * k, own: a * k, early: b * k };
+  }
+  return best;
+}
+
+/** Every recipe a job may run, frozen: { id, kind, trade, stage, band, name, rung, R, face, inputs: { item: n }, early, imbue, out }, `out` the
+    goods one made set lands, `early` the first band's good it takes in place of a share of its own (KINDS `early`), or null. A recipe whose face or any input has no named good is left out (it ships with its face).
     A GOOD IS COUNTED AS ITS CONSUMER SPENDS IT (lane/job-input-ratio, designer 2026-12-03): one unit of a material is D goods, the least
     that keeps every consumer at its perInputCap, so Catch Shrimp lands 146 and Cook Shrimp spends 146 for 146. Work, fee and value do not
     move; a hunted input keeps the cover rule's count. */
@@ -258,12 +272,22 @@ export function jobRecipes(cat = null) {
   }
   for (const p of pending) {
     const inputs = {};
+    let lands = goodsOf(p);
     for (const [f, n] of Object.entries(p.town)) inputs[f] = (inputs[f] || 0) + n * dOf(f);
+    /* THE EARLY SHARE (09 4.23): that share of the material, in goods, comes off its own band's face and is taken as the first band's */
+    const early = earlyFaceOf(p.kind, p.band);
+    if (early) {
+      const e = KINDS[p.kind].early, own = faceOf(e.kind, p.band), n = p.town[own];
+      const set = smallLots(lands, n * dOf(own) * (1 - e.share), n * dOf(early) * e.share);
+      lands = set.out;
+      inputs[own] = set.own;
+      inputs[early] = (inputs[early] || 0) + set.early;
+    }
     for (const [f, n] of Object.entries(p.hunted)) inputs[f] = (inputs[f] || 0) + n;
     const k = c.kinds[p.kind];
     if (!p.face || Object.keys(inputs).some((i) => !i || i === 'null' || !(inputs[i] > 0))) continue;
     out.push(Object.freeze({ id: p.id, kind: p.kind, trade: k.trade, stage: k.stage, band: p.band, name: p.name, rung: p.rung, R: rungLevel(p.rung),
-      face: p.face, inputs: Object.freeze(inputs), imbue: p.imbue || null, out: goodsOf(p) }));
+      face: p.face, inputs: Object.freeze(inputs), early, imbue: p.imbue || null, out: lands }));
   }
   return Object.freeze(out);
 }

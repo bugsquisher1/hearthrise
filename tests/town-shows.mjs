@@ -81,7 +81,7 @@ const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-c
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
   '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql',
-  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql'];
+  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql', '2124-who-is-shown.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
@@ -97,7 +97,7 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
 /* and 1359-trade-boards.sql: hr_lb_boards lists the trades' boards too, over the gold-given file's image */
 /* and 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql: hr_town_look carries the glow a hero shows and the mount it rides, over the seams file's image */
 /* and 1651-party-people-names.sql: hr_social_party_view names a seat's player, over 1104-weapon-glow-seen.sql's image */
-/* and 1653-hidden-hero-doors.sql: hr_town_view lists a hero that hides once, over the seams file's image */
+/* and 1653-hidden-hero-doors.sql, 2124-who-is-shown.sql: hr_town_view and the heroes that hide, each over the image before it */
 const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
 /* a body from its head to its own closing $fn$; (a PL/pgSQL body's `end $fn$;`, a LANGUAGE sql body's bare one), whatever its dollar tag and the case of its head */
@@ -459,7 +459,7 @@ const ARMS = {
       await db.exec('rollback to savepoint again');
       return out;
     }
-    if ((await inventory()) !== was) out.push('a second apply moved a body');
+    const now = await inventory(); if (now !== was) out.push('a second apply moved a body: ' + now.split('\n').filter((l) => !was.includes(l)).join(', '));
     if (JSON.stringify(await q(db, 'select * from public.hr_sink_rules order by sink_id')) !== rows) out.push('a second apply moved a price row');
     if ((await one(db, 'select public.hr_title_of($1::uuid, 0)', [A])) !== 'the Later Lane') out.push('a second apply put the stub back over a later lane\'s body');
     return out;

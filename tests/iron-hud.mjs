@@ -515,7 +515,7 @@ const MUTANTS = [
   ['IH-27', 'a boss reads the Level he pays by', { levelWords: (row, cs) => levelWords({ ...row, shownLevel: undefined }, cs) }],
   ['IH-27', 'an unknown floor reads the row', { levelWords: (row, cs) => levelWords(row, cs) || levelWords(row, null) }],
   ['IH-30', 'the frame reads the Level the fight uses', { levelWords: (row, cs) => levelWords(row && { ...row, shownLevel: undefined }, cs) }],
-  ['IH-30', 'a called boss reads his own row', { levelWords: (row, cs) => levelWords(row && { ...row, called: false }, cs) }],
+  ['IH-30', 'a called boss reads the Level he fights at', { levelWords: (row, cs) => levelWords(row && row.called ? { ...row, called: false, shownLevel: undefined } : row, cs) }],
   ['IH-30', 'the Bestiary\'s list reads the Level the fight uses', { bestiaryIndex: () => bestiaryIndex().map((g) => ({ ...g, monsters: g.monsters.map((m) => ({ ...m, level: monsterLevelOf(MONSTERS[m.id]) })) })) }],
   ['IH-28', 'a lone hero leads itself', { seatSeen: (m, party) => seatSeen(m, party, false) }],
   ['IH-29', 'every creature shows the worst Bleed on the field', { bleedOn: (cs) => Math.max(bleedOn(cs, 190), bleedOn(cs, 101)) }],

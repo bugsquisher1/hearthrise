@@ -185,7 +185,7 @@ function patchSheet(pane, v, have, source) {
   text(foot.querySelector('.hw-mk-warn'), [under, setupNaming(cs, id)].filter(Boolean).join(' '));
   text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);
   const press = foot.querySelector('[data-hs-act="ms-list"]');
-  text(press, g ? t('controls.try_again') : qty && ask ? t('market.list_for_each', { qty: whole(qty), ask: whole(ask) }) : t('controls.list'));
+  text(press, g && !sc.pending ? t('controls.try_again') : qty && ask ? t('market.list_for_each', { qty: whole(qty), ask: whole(ask) }) : t('controls.list'));
   prop(press, 'disabled', v.off || !s || !!why || !!shortFee);
   attr(press, 'data-off-why', v.offWhy || why || shortFee || null);
   prop(foot.querySelector('.hw-mk-forget'), 'hidden', !g);

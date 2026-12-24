@@ -102,7 +102,7 @@ export function patchWant(root, v, page, s, on) {
   const others = page.asks.some((a) => a.listings.some((l) => !l.mine));
   prop(foot.querySelector('.hw-mk-wback'), 'hidden', !others || !!g);
   const press = foot.querySelector('[data-hs-act="mw-post"]');
-  text(press, g ? t('controls.try_again') : qty && each ? t('market.want_press', { qty: whole(qty), each: whole(each) }) : t('market.want_post'));
+  text(press, g && !sc.pending ? t('controls.try_again') : qty && each ? t('market.want_press', { qty: whole(qty), each: whole(each) }) : t('market.want_post'));
   prop(press, 'disabled', v.off || !!why);
   attr(press, 'data-off-why', v.offWhy || why || null);
 }
@@ -123,7 +123,8 @@ async function runWant(o) {
   sc.pending = false;
   if (answerLost(r)) { sc.msg = mw('market.want_lost'); repaint(); return; }
   dropGesture(sc);
-  if (r.ok) { sc.msg = placedWords(r); f.open = null; f.filled = null; } else sc.msg = refusalText(r, cs);
+  /* the count goes: the form stays under the pointer where nobody sells the item, and a second press posted one more */
+  if (r.ok) { sc.msg = placedWords(r); f.open = null; f.qty = ''; } else sc.msg = refusalText(r, cs);
   repaint();
   await rereadAll(ctx, cs, sc);
 }
@@ -185,7 +186,7 @@ export function patchPieceWant(v, pane, on) {
   text(form.querySelector('.hw-mk-pwterms'), hold && !why ? t('market.want_terms', { held: goldWords(hold.held), fee: goldWords(hold.fee) }) : '');
   text(form.querySelector('.hw-mk-why'), why);
   const press = form.querySelector('[data-hs-act="mw-ppost"]');
-  text(press, g ? t('controls.try_again') : max ? t('market.want_piece_press', { price: goldWords(max) }) : t('market.want_post'));
+  text(press, g && !sc.pending ? t('controls.try_again') : max ? t('market.want_piece_press', { price: goldWords(max) }) : t('market.want_post'));
   prop(press, 'disabled', v.off || !!why);
   attr(press, 'data-off-why', v.offWhy || why || null);
   return true;
@@ -216,7 +217,7 @@ export const wantedMineHtml = () => '<div class="hw-mk-wsec"><h4 class="hw-hd-h 
   + '<h4 class="hw-hd-h hw-mk-sale-h">' + t('market.for_sale') + '</h4></div>';
 
 /* a piece Wanted's icon: the paper doll's ghost glyph for its slot (a ring's, the first ring's) */
-function slotGlyph(glyphs, slot) {
+export function slotGlyph(glyphs, slot) {
   const row = DOLL.find(([id]) => id === slot || id === slot + '1');
   return row ? glyphSvg(glyphs, row[2]) : '';
 }

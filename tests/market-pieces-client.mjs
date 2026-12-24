@@ -243,14 +243,14 @@ async function pure(base) {
       [{ what: 'bought', gold: -30000, each: 30000 }, 'Bought Rare Steel Helm · Last File II for 30,000 gp'],
       [{ what: 'listed', gold: -300, each: 30000, fee: 300 }, 'Listed Rare Steel Helm · Last File II at 30,000, fee 300 gp'],
       [{ what: 'cancelled', gold: 0 }, 'Canceled, Rare Steel Helm · Last File II back to Rares'],
-      [{ what: 'returned', gold: 0 }, 'Rare Steel Helm · Last File II unsold, back to Rares'],
+      [{ what: 'returned', gold: 0 }, 'Rare Steel Helm · Last File II unsold. Returned to Rares'],
     ]) ok('MPC-6', line(o) === want, 'History\'s ' + o.what + ' row does not name the piece: ' + JSON.stringify(line(o)));
     const stack = M.historyWords(N.historyRowOf({ at, what: 'sold', item_id: 'coal', qty: 2, gold: 24, each: 13 }), NOW).line;
     ok('MPC-6', /^Sold 2 /.test(stack), 'a stack\'s History row reads as a piece: ' + stack);
     const sold = N.noticeLines([h({ what: 'sold', gold: 28800, each: 30000 })], false);
     ok('MPC-6', sold.length === 1 && sold[0].text === 'The Weighhouse sold Rare Steel Helm for 30,000 gp. Received: 28,800 gp', 'the sale notice does not name the piece: ' + JSON.stringify(sold));
     const back = N.noticeLines([h({ what: 'returned', gold: 0 })], false);
-    ok('MPC-6', back.length === 1 && back[0].text === 'Rare Steel Helm unsold, back to Rares', 'the return notice does not name the piece: ' + JSON.stringify(back));
+    ok('MPC-6', back.length === 1 && back[0].text === 'Rare Steel Helm unsold. Returned to Rares', 'the return notice does not name the piece: ' + JSON.stringify(back));
   }
 
   /* ── MPC-7 THE FILTERS ── */

@@ -18,12 +18,13 @@ import { pieceTitle } from '../../market-news.js';
 import { goldWords } from '../../market-model.js';
 import { pieceLeftWords } from '../../market-pieces.js';
 import { withNeed } from '../../gear-gate.js';
-import { nameOf } from '../../../session/item-sections.js';
+import { bankOf, nameOf } from '../../../session/item-sections.js';
 import { listingWords, historyWords } from '../../market-model.js';
 import { sellStack, readItem, setView, cancelWord } from './state.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelListing } from './browse.js';
-import { wantedMineHtml, patchWantedMine } from './wanted.js';
+import { wantedMineHtml, patchWantedMine, slotGlyph } from './wanted.js';
+import { critName } from '../../market-wanted.js';
 import { t } from '../../../render/player-text.js';
 
 /** The two ledger panes' skeletons. */
@@ -84,19 +85,19 @@ export function patchLedger(v) {
   /* a piece back in the account's Rares lists again from its own sheet; a piece bought is one of a kind, so it has no Buy again */
   const free = new Set(freePiecesOf(v.cs).map((p) => p.id));
   rows(root.querySelector('.hw-mk-hist'), hist, {
-    key: (h) => [h.at, h.what, h.item, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
+    key: (h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
     build: (h) => {
-      const back = h.what === 'returned' || h.what === 'cancelled';
+      const back = !h.isWanted && (h.what === 'returned' || h.what === 'cancelled');   // a Wanted sends gold home, not goods to list
       const again = h.piece ? (back && h.piece.id && free.has(h.piece.id) ? ['mk-list-again', t('controls.list_again')] : null)
         : h.what === 'bought' ? ['mk-buy-again', t('controls.buy_again')] : back ? ['mk-list-again', t('controls.list_again')] : null;
-      return element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, h.piece || h.item) + '</span><span class="hw-line-name"><b></b><small></small></span>'
+      return element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + (h.crit ? slotGlyph(ctx.glyphs, h.crit.slot) : itemIconHtml(ctx.glyphs, h.piece || h.item)) + '</span><span class="hw-line-name"><b></b><small></small></span>'
         + (again ? '<button type="button" class="hh-tool" data-hs-act="' + again[0] + '" data-item="' + esc(h.item) + '" data-qty="' + h.qty + '"'
           + (h.piece && h.piece.id ? ' data-piece="' + esc(h.piece.id) + '"' : '') + '>' + again[1] + '</button>' : '') + '</li>');
     },
     patch: (li, h) => {
-      const w = historyWords(h, now);
+      const w = historyWords(h, now, h.crit ? critName(h.crit) : '');
       text(li.querySelector('b'), w.line);
-      text(li.querySelector('small'), withNeed(v.cs, h.item, w.when));
+      text(li.querySelector('small'), h.item ? withNeed(v.cs, h.item, w.when) : w.when);
       const b = li.querySelector('button');
       if (b) prop(b, 'disabled', sc.pending);
     },
@@ -133,7 +134,9 @@ export function actLedger(o, action, ev, el) {
   if (action === 'mk-list-again') {
     const id = el.getAttribute('data-item');
     const last = sc.mine ? sc.mine.history.find((h) => h.what === 'listed' && h.item === id && Number.isSafeInteger(h.each)) : null;
-    sellStack(sc, id, 'storage', { qty: Number(el.getAttribute('data-qty')) || undefined, each: last ? last.each : undefined });
+    /* what came back, or what Storage still holds of it */
+    const held = (bankOf(cs) || []).find((r) => r.id === id), back = Number(el.getAttribute('data-qty')) || undefined;
+    sellStack(sc, id, 'storage', { qty: back && held ? Math.min(back, held.qty) : back, each: last ? last.each : undefined });
     repaint();
     readItem(ctx, cs, sc, id);
     return true;

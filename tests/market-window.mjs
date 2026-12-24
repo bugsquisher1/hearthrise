@@ -28,6 +28,10 @@
 //   W17 no two labels run on: an item nobody sells, and an account under the Level (QA 2026-12-17)
 //   W18 both Sell sheets say their warning in the List row a phone pins, never under it (QA 2026-12-17)
 //   W19 CANCEL ASKS FIRST (QoL audit 2026-12-18): one press only asks, naming where the goods go and the fee lost; the second goes; a lost answer's retry is not asked again
+//   W20 a sale is told whatever was listed at sign-in, and an account with nothing up reads nothing more
+//   W21 A SALE IS TOLD AS IT HAPPENS (1803-market-sale-push.sql): two devices of one account, the real sessions on one fake server and socket.
+//       Each says it once and shows the new gold with nothing read, the one that never saw the listing too; lots of one moment are one notice;
+//       a repeat or an older purse changes nothing; a socket that comes back is caught up with; and the asking falls from one a minute to one in ten
 //   W15 a Market buy asks first at the server's asks; only the same plan pressed again buys; a moved price asks again (audit 2026-11-29b B-10)
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and requires the
@@ -41,6 +45,8 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } f
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bootAnswer } from './_boot-answer.mjs';
+import { withServerLevel } from './_server-level.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODEL = 'src/shell/market-model.js';
@@ -159,9 +165,42 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W7', N.noticesSince(hist, T0 + 4 * 60000).rows.length === 0, 'nothing is told twice');
   const away = N.noticeLines(n.rows, true);
   ok('W7', /^The Weighhouse sold 2 lots for 39 gp while you were away\. Received: 36 gp$/.test(away[0].text), 'the away line says what the seller received: ' + away[0].text);
-  ok('W7', /^2 Coal unsold, back in storage$/.test(away[1].text), 'the return: ' + away[1].text);
+  ok('W7', /^2 Coal unsold\. Returned to Storage$/.test(away[1].text), 'the return: ' + away[1].text);
   const one = N.noticeLines(n.rows.filter((x) => x.qty === 2 && x.what === 'sold'), false);
   ok('W7', /^The Weighhouse sold 2 Coal for 26 gp\. Received: 24 gp$/.test(one[0].text), 'one sale online: ' + one[0].text);
+  /* what else happens without a press (1804-market-word-push.sql): a Wanted met, goods home, a Wanted that ran out; one line a kind, and a
+     purchase the player pressed is none */
+  const news = (...list) => N.noticeLines(N.noticesSince(list.map((r, i) => ({ item_id: 'coal', qty: 1, gold: 0, at: at(5 + i), ...r })), T0).rows, false).map((l) => l.text);
+  const met = { what: 'bought', via: 'list', wanted: 'w1', qty: 2, each: 13, gold: -26 }, back = { what: 'returned', reason: 'expired' }, ran = { ...back, wanted: 'w1', qty: 4, gold: 52 };
+  const rare = { base: 'steel_helm', slot: 'head', rarity: 'rare', traits: [{ id: 'first_rank', rank: 1 }] }, helm = { item_id: 'steel_helm', piece: rare };
+  const sale = { what: 'sold', qty: 2, each: 13, gold: 24 }, no = { what: 'declined', reason: 'declined', qty: 3 };
+  for (const [say, want, ...list] of [
+    ['a purchase the player pressed', '', { ...met, via: undefined }, { ...met, via: 'want' }],
+    ['a sale into a Wanted the seller pressed, by List and by Dispatch', '', { ...sale, via: 'list' }, { ...sale, via: 'dispatch' }],
+    ['a sale to a Wanted that found the listing', 'The Weighhouse sold 2 Coal for 26 gp. Received: 24 gp', { ...sale, via: 'want' }],
+    ['one buyer taking two listings of one item', 'The Weighhouse sold 5 Coal for 68 gp. Received: 63 gp', sale, { ...sale, qty: 3, each: 14, gold: 39 }],
+    ['two items sold at once', 'The Weighhouse sold 2 lots for 926 gp. Received: 888 gp', sale, { ...sale, ...helm, qty: 1, each: 900, gold: 864 }],
+    ['a declined offer', 'Offer declined: 3 Coal. Returned to Storage', no],
+    ['two declined offers of one item', 'Offer declined: 4 Coal. Returned to Storage', no, { ...no, qty: 1 }],
+    ['two declined offers', '2 offers declined, goods returned', no, { ...no, item_id: 'iron_ore' }],
+    ['a Wanted met', 'Wanted listing: 2 Coal bought for 26 gp. Sent to Storage', met],
+    ['one Wanted met twice in a moment, once by Dispatch', 'Wanted listing: 5 Coal bought for 65 gp. Sent to Storage', met, { ...met, via: 'dispatch', qty: 3, gold: -39 }],
+    ['a Rare Wanted met', 'Wanted listing: Rare Steel Helm bought for 900 gp. Sent to Rares', { ...met, ...helm, qty: 1, each: 900, gold: -900 }],
+    ['two Wanted met', 'Wanted listings: 2 lots bought for 926 gp', met, { ...met, ...helm, qty: 1, each: 900, gold: -900 }],
+    ['two listings home at once', '2 listings unsold, goods returned', back, { ...back, ...helm }],
+    ['two listings of one item home at once', '3 Coal unsold. Returned to Storage', back, { ...back, qty: 2 }],
+    ['a Wanted that ran out', 'Wanted listing expired: 4 Coal. Returned: 52 gp', ran],
+    ['a Wanted for any Rare helmet that ran out', '1 Wanted listing expired. Returned: 900 gp', { ...ran, item_id: null, crit: { rarity: 'rare', slot: 'head' }, gold: 900 }],
+    ['goods home and two Wanted that ran out', '1 Coal unsold. Returned to Storage|2 Wanted listings expired. Returned: 104 gp', back, ran, ran],
+  ]) ok('W7', news(...list).join('|') === want, say + ' reads ' + JSON.stringify(news(...list)));
+  const ended = M.historyWords(N.historyRowOf({ ...ran, item_id: 'coal', at: at(5) }), T0).line;
+  ok('W7', ended === 'Wanted listing expired: 4 Coal. Returned: 52 gp', 'History says of a Wanted that ran out: ' + ended);
+  const put = M.historyWords(N.historyRowOf({ what: 'wanted', wanted: 'w1', item_id: 'coal', qty: 12, gold: -133, fee: 1, at: at(5) }), T0).line;
+  ok('W7', put === 'Posted a Wanted for 12 Coal, 132 gp reserved, fee 1 gp', 'History says of a Wanted just posted: ' + put);
+  const asked = N.historyRowOf({ what: 'wanted', wanted: 'w2', item_id: null, qty: 1, gold: -12120, fee: 120, at: at(5) }), any = asked && M.historyWords(asked, T0, 'Rare Helmet').line;
+  ok('W7', any === 'Posted a Wanted for Rare Helmet, 12,000 gp reserved, fee 120 gp', 'History says of a Wanted for any Rare helmet: ' + any);
+  const sales = [M.soldWords([{ low: 9, high: 9, qty: 14 }], 9), M.soldWords([{ low: 9, qty: 1400 }, { low: 8, qty: 2 }], 12)].join('|');
+  ok('W7', sales === '14 sold on 1 day at 9 gp each.|1,402 sold on 2 days, from 8 to 12 gp each.', 'thirty days of sales read: ' + sales);
 
   /* W8 the sample, and no one-press chip from market history */
   const s = M.priceSample({ at: T0, history: [{ day: '2026-10-30', trades: 2 }, { day: '2026-10-01', trades: 9 }] });
@@ -269,6 +308,8 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W10', JSON.stringify(v) === JSON.stringify({ cat: 'gear', sort: 'most', deliver: 'bag', source: 'storage' }), 'marketView keeps only its own four: ' + JSON.stringify(v));
   ok('W10', Object.keys(R.sanitizeResidueField('marketView', { deliver: 'seller' })).length === 0, 'a junk delivery is dropped');
   ok('W10', R.sanitizeResidueField('marketSeen', 'soon') === 0 && R.sanitizeResidueField('marketSeen', 12) === 12, 'marketSeen is a whole time or nothing');
+  const told = R.sanitizeResidueField('marketTold', [9, 'soon', -1, 5, 9, ...Array.from({ length: 80 }, (x, i) => 100 + i)]);
+  ok('W10', told.length === R.MARKET_TOLD_MAX && told[told.length - 1] === 179 && R.sanitizeResidueField('marketTold', 'x').length === 0, 'marketTold keeps the newest whole times, bounded: ' + told.length);
 
   /* W20 (town review 2026-12-23, Market 1) A SALE IS TOLD WHATEVER WAS LISTED AT SIGN-IN: an account with nothing up reads nothing more; a listing
      made later, or only a Rare, is watched once a minute; a sale the open window read first is told too, once. Its own clock, no page. */
@@ -300,16 +341,163 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
       answer = { listings: [], pieces: [], history: [sold(now), answer.history[0]] };
       await I.marketMine(cs); await pass(5000);                  // the window reads the last sale first
       ok('W20', said.length === 2, 'a sale the open window read first was told ' + (said.length - 1) + ' times');
+      answer = { listings: [], pieces: [], wanted: [{ id: 'w1' }], history: answer.history };
+      await I.marketMine(cs); reads = 0; await pass(120000);
+      ok('W20', reads >= 1 && said.length === 2, 'with only a Wanted up the market was read ' + reads + ' times and said ' + said.length + ' lines');
       w.destroy();
     } finally { Date.now = RealDate; }
   }
+  await pushedSales(base, ok);
   return fails;
 }
 
+const SELLER = '00000000-0000-4000-8000-0000000000a1';
+/* W21's world: one account's server (its purse, listings and history), and as many open devices of it as asked, each the real AccountSession,
+   SocialSession, realtime contract and sale watch over one socket the test speaks into. Its own clock: `run(ms)` steps it and every timer due. */
+async function pushedSales(base, ok) {
+  const imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const [A, S, RT, W, IS, ST] = await Promise.all(['src/session/account-session.js', 'src/social/social-session.js', 'src/social/realtime.js',
+    'src/shell/market-watch.js', 'src/session/item-sections.js', 'src/shell/windows/market/state.js'].map(imp));
+  const RealDate = Date.now; let now = Date.parse('2026-12-23T12:00:00Z'), timers = [];
+  const setTimer = (fn, ms) => { const t = { fn, at: now + ms }; timers.push(t); return t; }, clearTimer = (t) => { timers = timers.filter((x) => x !== t); };
+  const settle = async () => { for (let i = 0; i < 6; i++) await new Promise((done) => setImmediate(done)); };
+  const run = async (ms) => {
+    for (const end = now + ms; ;) {
+      const due = timers.filter((t) => t.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) { now = end; break; }
+      clearTimer(due); now = Math.max(now, due.at); due.fn(); await settle();
+    }
+  };
+  const db = { gold: 1000, v: 7, listings: [], history: [], mine: 0, loads: 0 };
+  const answer = (body) => ({ ok: true, status: 200, closed: false, body });
+  const heroOf = (slot) => (slot > 1 ? { ok: false, error: 'no_character' } : withServerLevel({ ok: true, version: 1, now: new Date(now).toISOString(), name: 'Hero ' + slot, skills: {},
+    inventory: {}, hero_slots: [0, 1], account: { max_concurrent: 4, hero_slots_max: 4, hero_slot_offer: null }, state: { active_kind: 'idle', gold: db.gold, gold_v: db.v, level_xp: 0 } }));
+  const server = {
+    rpc: async (name, args) => {
+      if (name === 'hr_load') { db.loads++; return answer(heroOf(args.p_slot)); }
+      return answer({ ok: false, error: 'unknown' });
+    },
+    accrue: async (b) => { if (b.verb !== 'market_mine') return answer({ ok: false }); db.mine++; return answer(JSON.parse(JSON.stringify({ ok: true, listings: db.listings, pieces: [], history: db.history, rules: {} }))); },
+  };
+  /* `saved`: what the first hero's client_state holds as the page loads */
+  async function device(saved = {}) {
+    const topics = [], said = [], mine = [];   // `mine`: this device's own market reads
+    const client = { realtime: { setAuth: () => {} }, removeChannel: () => {},
+      channel: (topic) => { const c = { topic, on: (kind, f, fn) => { c[f.event] = fn; return c; }, subscribe: (fn) => { c.status = fn; return c; } }; topics.push(c); return c; } };
+    const own = { ...server, rpc: async (name, args) => (name === 'hr_boot' ? answer(bootAnswer(args, (slot) => ({ ...heroOf(slot), client_state: slot ? {} : saved }))) : server.rpc(name, args)), accrue: async (b) => { mine.push(b.verb); return server.accrue(b); } };
+    const account = new A.AccountSession({ auth: { userId: () => SELLER, token: () => 'jwt', signOut: async () => {} }, server: own, tab: null, channel: null, timers: { setTimer, clearTimer, setInterval: () => 0, clearInterval: () => {}, now: () => now },
+      social: (acc) => new S.SocialSession({ account: acc, realtime: RT.createSocialRealtime(client, () => 'jwt', { fresh: async () => 'jwt', delay: () => 1000, setTimer, clearTimer, now: () => now }),
+        timers: { setTimer: () => 0, clearTimer: () => {}, now: () => now, later: setTimer } }) });
+    const watch = W.mountMarketWatch({ document: { hidden: false }, setTimeout: setTimer, clearTimeout: clearTimer }, account, { say: (cs, l) => said.push(l.text) });
+    account.social.prejoin();
+    await account.roster(); await account.open(0); await account.open(1); await settle();
+    const inbox = () => topics.filter((c) => c.topic === 'chat:inbox:' + SELLER).pop();
+    return { account, said, reads: () => mine.filter((v) => v === 'market_mine').length, gold: () => account.characters().map((cs) => IS.goldOf(cs)).join(),
+      join: () => { for (const c of topics) if (c.status) c.status('SUBSCRIBED'); }, tell: (m) => inbox() && inbox().market && inbox().market({ payload: m }), end: () => { watch.destroy(); account.social.destroy(); } };
+  }
+  /* what a sale does on the server: the purse, the history row, and the message the trigger sends */
+  const sell = (net, at = now) => {
+    db.gold += net; db.v += 1;
+    const row = { what: 'sold', at: new Date(at).toISOString(), hero: 0, item_id: 'coal', qty: 1, gold: net, each: net + 4, cut: 4 };
+    db.history.unshift(row);
+    return { t: 'market', row, gold: db.gold, gold_v: db.v };
+  };
+  Date.now = () => now;
+  const devices = [];
+  const held = () => (devices[1].account.character(0).record.residue.marketTold || []).length;   // the told sales the PC still keeps
+  try {
+    /* the phone was signed in before the PC listed anything: it never saw a listing */
+    const phone = await device(); devices.push(phone);
+    db.listings = [{ id: 'l1' }];
+    const pc = await device(); devices.push(pc);
+    phone.join(); pc.join(); await run(65000);
+    const quiet = [phone.reads(), pc.reads()], loads = db.loads;
+    await run(20000);
+    const m = sell(96); phone.tell(m); pc.tell(m);
+    ok('W21', phone.gold() === '1096,1096' && pc.gold() === '1096,1096', 'the gold on the phone reads ' + phone.gold() + ', on the PC ' + pc.gold() + ' at the moment of the sale');
+    await run(1000);
+    ok('W21', phone.said.length === 1 && pc.said.length === 1 && /100 g.*96/.test(phone.said[0]), 'one sale was told ' + phone.said.length + ' times on the device that never saw the listing, ' + pc.said.length + ' on the other: ' + phone.said[0]);
+    ok('W21', db.loads === loads && phone.reads() === quiet[0] && pc.reads() === quiet[1], 'telling it read the server: ' + (db.loads - loads) + ' heroes, ' + (phone.reads() - quiet[0]) + ' and ' + (pc.reads() - quiet[1]) + ' market reads');
+    /* the message again, and one with an older purse than the page holds */
+    pc.tell(m); pc.tell({ ...m, gold: 5, gold_v: 3 }); await run(1000);
+    ok('W21', pc.said.length === 1 && pc.gold() === '1096,1096', 'a repeated message was told again (' + pc.said.length + ' lines, gold ' + pc.gold() + ')');
+    /* one order takes three lots: the server writes them at one instant */
+    for (const x of [sell(10), sell(20), sell(30)]) { phone.tell(x); pc.tell(x); }
+    await run(1000);
+    ok('W21', pc.said.length === 2 && /sold 3 Coal for 72 .* 60 /.test(pc.said[1]) && pc.gold() === '1156,1156', 'three lots of one moment were told as ' + JSON.stringify(pc.said.slice(1)) + ', gold ' + pc.gold());
+    const from = [phone.reads(), pc.reads()]; await run(30 * 60000);
+    const asked = [phone.reads() - from[0], pc.reads() - from[1]];
+    ok('W21', asked.every((n) => n >= 2 && n <= 4), 'two pages the server tells asked for their market ' + asked + ' times in half an hour (want one in ten minutes each)');
+    /* goods came back from an expiry between two reads, and a sale is told after them: the next read says what came back, and not the sale again */
+    const calm = pc.said.length; db.history.unshift({ what: 'returned', at: new Date(now).toISOString(), hero: 0, item_id: 'coal', qty: 2, reason: 'expired' });
+    await run(60000);
+    const after = sell(30); phone.tell(after); pc.tell(after); await run(1000);
+    ok('W21', pc.said.length === calm + 1 && / 30/.test(pc.said[calm]), 'a sale after a return was told as ' + JSON.stringify(pc.said.slice(calm)));
+    /* the page is loaded again before that read: the sale is not told a third time, what came back is */
+    const again = await device(pc.account.character(0).record.residue); again.join(); await run(1000); again.end();
+    ok('W21', again.said.length === 1 && !/ 30/.test(again.said[0]), 'loaded again after a sale it was told of, a page said ' + JSON.stringify(again.said));
+    await run(10 * 60000);
+    ok('W21', pc.said.length === calm + 2 && !/ 30/.test(pc.said[calm + 1]) && phone.said.length === pc.said.length, 'the read after a return and a sale said ' + JSON.stringify(pc.said.slice(calm + 1)) + ' on the PC');
+    ok('W21', held() === 0, 'the sales the read covered are still kept: ' + held());
+    /* a busy stall: forty sales a few seconds apart are each told once, and one read clears the list */
+    const busy = [pc.said.length, pc.reads()];
+    for (let i = 0; i < 40; i++) { pc.tell(sell(1)); await run(3000); }
+    ok('W21', pc.said.length === busy[0] + 40 && pc.reads() === busy[1] + 1 && held() < 20,
+      'forty sales in two minutes: ' + (pc.said.length - busy[0]) + ' notices, ' + (pc.reads() - busy[1]) + ' reads, ' + held() + ' kept');
+    /* the socket was down for a sale: it is caught up with soon after it is joined again, the gold too */
+    sell(44); await run(1000);
+    const before = [phone.said.length, pc.said.length]; phone.join(); pc.join(); await run(65000);
+    ok('W21', phone.said.length === before[0] + 1 && pc.said.length === before[1] + 1 && phone.gold() === '1270,1270' && pc.gold() === '1270,1270',
+      'a sale missed while the socket was down: ' + (phone.said.length - before[0]) + ' and ' + (pc.said.length - before[1]) + ' notices, gold ' + phone.gold() + ' and ' + pc.gold());
+    /* what else happens without a press is told the same way, once on each device: a Wanted met, then two listings home in one sweep */
+    const word = (row, gold = 0) => { db.gold += gold; db.v += 1; const x = { at: new Date(now).toISOString(), hero: 0, item_id: 'coal', qty: 1, gold: 0, ...row }; db.history.unshift(x); return { t: 'market', row: x, gold: db.gold, gold_v: db.v }; };
+    const was = [phone.said.length, pc.said.length, pc.reads(), db.loads];
+    const bought = word({ what: 'bought', via: 'list', wanted: 'w1', qty: 2, each: 5, gold: -10 }); phone.tell(bought); pc.tell(bought); await run(2000);
+    ok('W21', phone.said.length === was[0] + 1 && pc.said.length === was[1] + 1 && /2 Coal bought for 10 /.test(pc.said[was[1]]) && pc.reads() === was[2] && db.loads > was[3],
+      'a Wanted met was told as ' + JSON.stringify(pc.said.slice(was[1])) + ', ' + (pc.reads() - was[2]) + ' market reads, ' + (db.loads - was[3]) + ' hero reads for the goods');
+    for (const x of [word({ what: 'returned', reason: 'expired' }), word({ what: 'returned', reason: 'expired', qty: 3 })]) { phone.tell(x); pc.tell(x); }
+    await run(11 * 60000);
+    ok('W21', pc.said.length === was[1] + 2 && phone.said.length === was[0] + 2 && /^4 Coal unsold/.test(pc.said[was[1] + 1]), 'two listings home in one sweep were told as ' + JSON.stringify(pc.said.slice(was[1] + 1)));
+    /* the open Market reads its listings again for a sale, once for a run of them */
+    const cs = pc.account.character(0), sc = ST.marketScratch(cs), ctx = { account: pc.account, refresh: () => {}, wm: null };
+    sc.fresh = false; ST.patchReads(ctx, cs, sc, null); await settle();
+    const open = pc.reads(); ST.patchReads(ctx, cs, sc, null); await settle();
+    const still = pc.reads() - open; pc.tell(sell(1)); pc.tell(sell(1, now + 1));
+    ST.patchReads(ctx, cs, sc, null); ST.patchReads(ctx, cs, sc, null); await settle();
+    ok('W21', still === 0 && pc.reads() - open === 1, 'the open Market read its listings ' + still + ' times with nothing sold and ' + (pc.reads() - open - still) + ' for two sales at once (want 0 and 1)');
+  } finally { for (const d of devices) d.end(); Date.now = RealDate; }
+}
+
 const MUTANTS = [
+  { test: 'W21', file: 'src/social/social-session.js', from: "    if (sale.purse && typeof this._account.tellPurse === 'function') this._account.tellPurse(sale.purse);\n", to: '', why: 'the gold of a sale waits for the next read' },
+  { test: 'W21', file: 'src/social/social-session.js', from: 'this._account.tellPurse(sale.purse);', to: '{ this._account._purse = null; this._account.tellPurse(sale.purse); }', why: 'an older purse takes the gold back' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: 'waiting.push(sale.row);', to: '', why: 'a sale is told a minute later, and never on the device that did not list it' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: 'setTimeout(sayGathered, GATHER_MS)', to: 'setTimeout(sayGathered, 0)', why: 'lots of one moment: only the first is told', extra: ['tell(cs, waiting.splice(0));', 'tell(cs, waiting.splice(0, 1));'] },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: 'social && social.hearsSales && !missed ? TOLD_EVERY_MS : EVERY_MS', to: 'EVERY_MS', why: 'every seller still asks once a minute' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: '    open = Math.max(open, 1);', to: '', why: 'the device that never saw the listing never learns of a sale its socket missed' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: 'if (!sale) { missed = true; return; }', to: 'if (!sale) return;', why: 'a sale the socket missed waits ten minutes' },
+  { test: 'W21', file: 'src/shell/windows/market/state.js', from: '  if (sold) readMine(ctx, cs, sc);\n', to: '', why: 'the open Market keeps the sold listing' },
+  { test: 'W21', file: 'src/shell/windows/market/state.js', from: '  if (sold) sc.sales = sales;\n', to: '', why: 'the open Market reads on every paint after a sale' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: "    const { rows } = tell(cs, waiting.splice(0));", to: "    const { rows, newest } = tell(cs, waiting.splice(0)); cs.setResidue('marketSeen', newest);", why: 'goods back from an expiry are never said when a sale is told after them' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: "    cs.setResidue('marketTold', kept);\n", to: '', why: 'the next read says a sale again that was told as it happened' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: "      if (later.length < toldOf(c).length) c.setResidue('marketTold', later);\n", to: '', why: 'the told sales pile up until the oldest are said again' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: '    if (new Set(kept).size > MARKET_TOLD_MAX / 2) check();', to: '', why: 'a busy seller fills the list and is told of old sales again' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: ' + lengthOf(body.wanted)', to: '', why: 'an account with only a Wanted up is never told that it was met while the socket was down' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: "    if (rows.some((r) => r.what !== 'sold')) cs.load();", to: '', why: 'the goods a Wanted bought are not in Storage until the next read' },
+  { test: 'W21', file: 'src/shell/market-watch.js', from: 'since.filter((r) => !before.includes(r.at))', to: "since.filter((r) => r.what !== 'sold' || !before.includes(r.at))", why: 'the next read says again what an expiry sent home' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: "h.what === 'sold' ? !MET.includes(h.via) : ", to: "h.what === 'sold' || ", why: 'a sale the seller just pressed is told again' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: " || h.what === 'declined'", to: '', why: 'a declined offer is never said' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: 'list.length === 1 || list.every((r) => !r.piece && r.item === list[0].item)', to: 'list.length === 1', why: 'one buyer taking two listings reads as 2 lots' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: " || (h.what === 'bought' && MET.includes(h.via))", to: '', why: 'a Wanted met is never said' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: "h.what === 'bought' && MET.includes(h.via)", to: "h.what === 'bought'", why: 'a player is told of a purchase they just pressed' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: 'goods = back.filter((r) => !r.isWanted), held = back.filter((r) => r.isWanted)', to: 'goods = back, held = []', why: 'a Wanted that ran out is told as goods unsold' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: 'if (item === null && !isWanted) return null;', to: 'if (item === null) return null;', why: 'a Rare Wanted that ran out is never said' },
+  { test: 'W7', file: 'src/shell/market-model.js', from: "    wanted: t('market.want_posted'", to: "    posted: t('market.want_posted'", why: 'History lists a Wanted as bare goods, as if bought' },
+  { test: 'W7', file: 'src/shell/market-model.js', from: 'return low === top ?', to: 'return low === 0 ?', why: 'one price reads as a range from itself to itself' },
+  { test: 'W7', file: 'src/shell/market-model.js', from: "  if (h.isWanted && h.what === 'returned')", to: "  if (false)", why: 'History says a Wanted that ran out was goods unsold' },
   { test: 'W20', file: 'src/shell/market-watch.js', from: 'lengthOf(body.listings) + lengthOf(body.pieces)', to: 'lengthOf(body.listings)', why: 'an account with only Rares up is never told of a sale' },
-  { test: 'W20', file: 'src/shell/market-watch.js', from: '    hearNewest();\n    if (open', to: '    if (open', why: 'a listing made after sign-in is not watched' },
-  { test: 'W20', file: 'src/shell/market-watch.js', from: 'if (open > 0 && ', to: 'if (', why: 'an account with nothing listed reads the market every minute' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: '    hearNewest();\n    const every', to: '    const every', why: 'a listing made after sign-in is not watched' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: 'if ((open > 0 || !told) && ', to: 'if (', why: 'an account with nothing listed reads the market every minute' },
   { test: 'W20', file: INTENTS, from: 'if (r && r.ok && r.body) MINE.set', to: 'if (false) MINE.set', why: 'the window\'s answer never reaches the watch' },
   { test: 'W19', file: 'src/shell/windows/market/state.js', from: 'return !sc.cancels.has(listing) && asksFirst(', to: 'return false && asksFirst(', why: 'Cancel takes the listing down on one press' },
   { test: 'W1', file: MODEL, from: '      if (l.mine) continue;\n      available += l.qty;', to: '      available += l.qty;', why: 'the plan buys your own listing' },
@@ -353,6 +541,7 @@ async function selftest() {
       let src = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
       if (!src.includes(m.from)) throw new Error('selftest: anchor for ' + m.test + ' not found in ' + m.file);
       src = src.replace(m.from, () => m.to);
+      if (m.extra && !src.includes(m.extra[0])) throw new Error('selftest: the second anchor for ' + m.test + ' not found in ' + m.file);
       if (m.extra) src = src.replace(m.extra[0], () => m.extra[1]);
       writeFileSync(p, src);
       const fails = await runTests(await load(base));

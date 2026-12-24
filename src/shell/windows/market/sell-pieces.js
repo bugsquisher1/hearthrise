@@ -27,7 +27,7 @@ import { pieceLines, pieceSheet, pieceChips, lowestOther } from '../../market-pi
 import { pieceSuits } from '../../piece-suits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
-import { readLow, rereadAll, holdGesture, dropGesture } from './state.js';
+import { readLow, readWants, wantEach, rereadAll, holdGesture, dropGesture } from './state.js';
 import { t } from '../../../render/player-text.js';
 import { mw } from './iron-words.js';
 
@@ -39,7 +39,7 @@ export function sellPiecesHtml() {
     + '<div class="hw-mk-sheet"><div class="hw-mk-head"><span class="hw-ico hw-mk-ico"></span><div class="hw-mk-title"><h3 class="hw-hd-name hw-mk-name"></h3>'
     + '<p class="hw-hd-band hw-mk-kind"></p><p class="hw-hd-band hw-mk-kind hw-mk-found"></p></div></div>'
     + '<dl class="hw-mk-facts"><dt>' + esc(t('shop.fact_shop')) + '</dt><dd data-f="shop"></dd><dt>' + esc(t('shop.fact_low')) + '</dt><dd data-f="low"></dd>'
-    + '<dt data-f="high-t" hidden>' + esc(t('shop.fact_high')) + '</dt><dd data-f="high" hidden></dd></dl>'
+    + '<dt data-f="want-t" hidden>' + esc(t('market.want_head')) + '</dt><dd data-f="want" hidden></dd><dt data-f="high-t" hidden>' + esc(t('shop.fact_high')) + '</dt><dd data-f="high" hidden></dd></dl>'
     + '<div class="hw-mk-field"><label for="hw-mk-pask">' + esc(t('shop.piece_price')) + '</label><span class="hw-mk-chips"><input id="hw-mk-pask" type="number" min="1" step="1" class="hh-num" data-hs-act="mp-ask">'
     + '<button type="button" class="hh-seg" data-hs-act="mp-chip" data-chip="match" hidden></button><button type="button" class="hh-seg" data-hs-act="mp-chip" data-chip="last" hidden></button></span></div>'
     + '</div></div>'
@@ -75,6 +75,7 @@ function patchSheet(pane, v, p) {
   cls(pane.querySelector('.hw-mk-pcols .hw-mk-pickone'), 'is-on', !p);
   if (!p) return;
   readLow(ctx, cs, sc, p);
+  readWants(ctx, cs, sc, p.id, freePiecesOf(cs));
   const ico = sheet.querySelector('.hw-mk-ico');
   if (ico.getAttribute('data-piece') !== p.id) { attr(ico, 'data-piece', p.id); ico.innerHTML = itemIconHtml(ctx.glyphs, p); }
   const suit = pieceSuits(heroesOf(ctx, cs), p, cs);
@@ -85,6 +86,9 @@ function patchSheet(pane, v, p) {
   text(sheet.querySelector('[data-f="shop"]'), p.sell === null ? t('bag.piece_store_none') : goldWords(p.sell));
   const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined;
   text(sheet.querySelector('[data-f="low"]'), low === undefined ? t('shop.rares_reading') : low === null ? t('shop.fact_none_listed') : goldWords(low));
+  const best = wantEach(sc, p.id);
+  for (const k of ['want-t', 'want']) prop(sheet.querySelector('[data-f="' + k + '"]'), 'hidden', best === null);
+  text(sheet.querySelector('[data-f="want"]'), best === null ? '' : goldWords(best));
   const ceiling = f.ceil.has(p.id) ? f.ceil.get(p.id) : null;
   for (const k of ['high-t', 'high']) prop(sheet.querySelector('[data-f="' + k + '"]'), 'hidden', ceiling === null);
   text(sheet.querySelector('[data-f="high"]'), ceiling === null ? '' : goldWords(ceiling));
@@ -106,7 +110,7 @@ function patchSheet(pane, v, p) {
   text(foot.querySelector('.hw-mk-warn'), [s.under, suit ? t('bag.piece_suits', { name: suit.name }) : ''].filter(Boolean).join(' · '));
   text(foot.querySelector('.hw-mk-why'), s.why || f.msg);
   const press = foot.querySelector('[data-hs-act="mp-list"]');
-  text(press, g ? t('controls.try_again') : s.press);
+  text(press, g && !sc.pending ? t('controls.try_again') : s.press);
   prop(press, 'disabled', v.off || (!g && !!s.why) || (!g && !ask));
   attr(press, 'data-off-why', v.offWhy || s.why || null);
   prop(foot.querySelector('.hw-mk-forget'), 'hidden', !g);

@@ -246,7 +246,17 @@ export const SHOP_TEXT = Object.freeze({
   news_sold: 'The Weighhouse sold {qty} {item} for {price} gp. Received: {got} gp',
   news_sold_lots: { one: 'The Weighhouse sold {count} lot for {price} gp. Received: {got} gp', other: 'The Weighhouse sold {count} lots for {price} gp. Received: {got} gp' },
   news_sold_away: { one: 'The Weighhouse sold {count} lot for {price} gp while you were away. Received: {got} gp', other: 'The Weighhouse sold {count} lots for {price} gp while you were away. Received: {got} gp' },
-  news_back: '{qty} {item} unsold, back in storage',
+  news_back: '{qty} {item} unsold. Returned to Storage',
+  /* several listings home at once, a Wanted met by a seller, and one that ran out: its held gold comes back, not goods */
+  news_back_lots: '{count} listings unsold, goods returned',
+  /* an offer to one player, sent back by that player */
+  news_declined: 'Offer declined: {qty} {item}. Returned to Storage',
+  news_declined_lots: '{count} offers declined, goods returned',
+  news_bought: 'Wanted listing: {qty} {item} bought for {price} gp. Sent to Storage',
+  news_bought_piece: 'Wanted listing: {name} bought for {price} gp. Sent to Rares',
+  news_bought_lots: 'Wanted listings: {count} lots bought for {price} gp',
+  news_want_back: 'Wanted listing expired: {qty} {item}. Returned: {gold} gp',
+  news_want_back_lots: { one: '{count} Wanted listing expired. Returned: {gold} gp', other: '{count} Wanted listings expired. Returned: {gold} gp' },
   /* A SINGLE PIECE ON THE WEIGHHOUSE (src/shell/market-pieces.js, windows/market/rares.js and sell-pieces.js; 1271-market-pieces.sql): a
      Rare, Very Rare or Signature listed, browsed and bought as itself, its numbers the server's. Unsold, it comes back to the account's
      Rares (the bag's strip, bag.piece_strip). */
@@ -304,12 +314,12 @@ export const SHOP_TEXT = Object.freeze({
   hist_piece_bought: 'Bought {name} for {price}',
   hist_piece_listed: 'Listed {name} at {price}, fee {fee}',
   hist_piece_cancelled: 'Canceled, {name} back to Rares',
-  hist_piece_returned: '{name} unsold, back to Rares',
+  hist_piece_returned: '{name} unsold. Returned to Rares',
   news_sold_piece: 'The Weighhouse sold {name} for {price} gp. Received: {got} gp',
-  news_back_piece: '{name} unsold, back to Rares',
+  news_back_piece: '{name} unsold. Returned to Rares',
   /* "My listings" and History name an offer as one (the server's `for` and `declined`, hr_market_mine) */
   offer_listing: 'For {name}, {rest}',
-  offer_history_declined: '{what} declined, returned to storage',
+  offer_history_declined: 'Offer declined: {what}. Returned to Storage',
   /* the weapon a look swings (src/data/outfits.js `swing`) */
   swing_axe: 'Axe',
   swing_bow: 'Bow',

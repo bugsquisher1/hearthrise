@@ -575,9 +575,7 @@ export function styleWords(eq, ops) {
 }
 
 /** The role the worn set `gear` plays (the weapon and the shield beside it), or null. */
-export function roleOfSet(gear) {
-  return weaponOfSet(gear) ? roleForWeapon(weaponOfSet(gear)) : null;
-}
+export const roleOfSet = (gear) => (weaponOfSet(gear) ? roleForWeapon(weaponOfSet(gear)) : null);
 /** The role key the worn set `gear` plays (hunt-roles.js ROLE_KEYS), or null: what its hero is drawn holding. */
 export const weaponOfSet = (gear) => (gear && gear.weapon && ITEMS[gear.weapon] ? wornRoleKey(gear, ITEMS) : null);
 

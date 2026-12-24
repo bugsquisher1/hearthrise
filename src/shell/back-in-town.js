@@ -151,6 +151,7 @@ function crewOf(cs) {
  */
 export function townSteps(o) {
   const did = (o && o.did) || new Map();
+  /** @type {Array<{ id: string, done: boolean, later?: boolean, [k: string]: any }>} */
   const out = [];
   const add = (step) => {
     if (step.count > 0) out.push(Object.assign(step, { done: false }));

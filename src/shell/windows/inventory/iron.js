@@ -22,7 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
-import { asks } from '../../../render/ui-skin.js';
+import { asks, COMPUTER_QUERY } from '../../../render/ui-skin.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -190,7 +190,7 @@ function paintBag(root, st, ctx, overWords) {
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
   /* All Heroes is a mouse's screen: its button stands where a computer's window has the room */
   const view = ctx.doc.defaultView;
-  cls(root, 'has-heroes', !!view && view.innerWidth >= HEROES_FROM && asks(view, '(hover: hover)'));
+  cls(root, 'has-heroes', !!view && view.innerWidth >= HEROES_FROM && asks(view, COMPUTER_QUERY));
   cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);
   patchDoll(root, st, ctx);

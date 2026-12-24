@@ -65,7 +65,7 @@ function listOf(ctx, sc) {
 }
 const cardHtml = (ctx, r, bySlot) => '<button type="button" class="ah-im' + (r.own ? '' : ' is-none') + '" data-hs-act="ah-im" data-im="' + esc(r.id) + '" aria-pressed="false"><span class="ik-sock v0">' + itemIconHtml(ctx.glyphs, imbueItemOf(r.id))
   + (r.own > 1 ? '<span class="ik-q">' + esc(whole(r.own)) + '</span>' : '') + '</span><span class="ah-imw"><b>' + esc(nameOfIt(r.id)) + '</b><i>' + esc(r.effect) + '</i><u>'
-  + esc((bySlot ? '' : slotLabel(r.slot) + ' · ') + (r.own ? t('allheroes.imbue_owned', { n: whole(r.own) }) : t('allheroes.imbue_not_owned')) + (r.asks ? ' · ' + r.asks : '')) + '</u></span></button>';
+  + [bySlot ? '' : slotLabel(r.slot), r.own ? t('allheroes.imbue_owned', { n: whole(r.own) }) : t('allheroes.imbue_not_owned'), r.asks].filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</u></span></button>';
 
 export function patchImbues(el, ctx, sc) {
   const { all, list } = listOf(ctx, sc), n = (slot) => all.filter((r) => r.slot === slot).length;
@@ -100,7 +100,7 @@ const askKey = (cs, id) => 'imbue:' + cs.slot + ':' + id;
 /** Its button: one that takes another's place asks first. */
 function pressHtml(ctx, sc, cs, id, long) {
   const s = imbueSectionOf(cs), slot = imbueSlotOf(id), off = imbueOff(ctx, cs, id), had = s && s.worn[slot], ask = sc.ask === askKey(cs, id), fee = s ? s.fees[id] : null;
-  const label = ask ? t('controls.sure') : long && Number.isInteger(fee) ? t(had ? 'allheroes.imbue_again' : 'allheroes.imbue_do', { gold: gold(fee) }) : t(had ? 'allheroes.replace_short' : 'allheroes.imbue_short');
+  const label = ask ? t('controls.sure') : long && fee > 0 ? t(had ? 'allheroes.imbue_again' : 'allheroes.imbue_do', { gold: gold(fee) }) : t(had ? 'allheroes.replace_short' : 'allheroes.imbue_short');
   return IK.btn(label, { act: 'ah-imbue', primary: ask, off: sc.pending || !!off, attrs: { 'data-slot': cs.slot, 'data-im': id, 'data-off-why': off || null, title: off || null } });
 }
 const leftWords = (w) => t('allheroes.imbue_left', { left: shortTime(w.msLeft) });
@@ -124,7 +124,7 @@ export function imbueRows(ctx, sc, id) {
     const lv = levelOf(cs), s = imbueSectionOf(cs), had = s && s.worn[slot], worn = (equipmentOf(cs) || {})[slot], fee = s ? s.fees[id] : null, does = lv ? imbueEffect(id, band, lv.level) : '', why = sc.pending ? '' : imbueOff(ctx, cs, id), off = why === does ? '' : why;
     return '<li class="ah-cr">' + (worn ? '<span class="ik-sock is-eq">' + itemIconHtml(ctx.glyphs, worn) + '</span>' : emptySlotHtml(slot)) + '<div class="ah-crw"><p class="ah-w">' + esc(heroName(cs)) + '</p><p class="ah-d"><b>'
       + esc(does) + '</b><u>' + esc(had ? had.name + ', ' + leftWords(had) : slotLabel(slot) + ': ' + t('allheroes.imbue_none')) + '</u>'
-      + (off ? '<u class="is-off">' + esc(off) + '</u>' : Number.isInteger(fee) ? '<u>' + esc(t('allheroes.imbue_cost') + ': ' + gold(fee)) + '</u>' : '') + '</p></div>' + pressHtml(ctx, sc, cs, id, false) + '</li>';
+      + (off ? '<u class="is-off">' + esc(off) + '</u>' : fee > 0 ? '<u>' + esc(t('allheroes.imbue_cost') + ': ' + gold(fee)) + '</u>' : '') + '</p></div>' + pressHtml(ctx, sc, cs, id, false) + '</li>';
   }).join('');
 }
 export function imbueAside(ctx, sc, id) {

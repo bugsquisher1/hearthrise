@@ -152,6 +152,7 @@
 :root[data-ui="iron"] .ah-imw > b { font-size: var(--t-body); color: var(--k-value); }
 :root[data-ui="iron"] .ah-imw > i { font-style: normal; }
 :root[data-ui="iron"] .ah-imw > u { text-decoration: none; font-size: var(--t-micro); color: var(--k-count); }
+:root[data-ui="iron"] .ah-imw > u > span + span { margin-left: calc(5 * var(--m-ap)); }
 
 /* ── a laptop, and a wide monitor ── */
 @container all-heroes (max-width: 1499px) {

@@ -73,7 +73,7 @@ export function createGroundChunks(o) {
   let chunks = new Map();   // key → a whole chunk (LRU: oldest first)
   let jobs = new Map();     // key → a chunk half-baked
   const holed = new Set();  // keys of the chunks baked with a sheet still on its way
-  let snow = null, drifts = new Map();   // the snow lying now (x, y, frame a tile), and its tiles by chunk key: set, sx, sy, x, y
+  let snow = null, drifts = new Map();   // the snow lying now (x, y, frame a tile), and its tiles by chunk key: frame, x, y (flat: a town has 17,000)
 
   function binsFor(m, a) {
     const kept = BINS.get(m);
@@ -139,10 +139,10 @@ export function createGroundChunks(o) {
       }
       j.phase = 3; j.i = 0;
     }
-    for (const d = j.drift; j.i < d.length; j.i++) {
+    for (const d = j.drift; j.i < d.length; j.i += 3) {
       if (spent()) return false;
-      const q = d[j.i], img = images[q.set];
-      if (img) g.drawImage(img, q.sx, q.sy, T, T, q.x - x0, q.y - y0, T, T);
+      const q = d[j.i], img = images[q.set];   // { set, sx, sy }, one a frame
+      if (img) g.drawImage(img, q.sx, q.sy, T, T, d[j.i + 1] - x0, d[j.i + 2] - y0, T, T);
     }
     return true;
   }
@@ -182,9 +182,8 @@ export function createGroundChunks(o) {
       for (let i = 0; next && i < next.length; i += 3) {
         const x = next[i], y = next[i + 1], n = next[i + 2], key = chunkKey(Math.floor((x * T) / CHUNK), Math.floor((y * T) / CHUNK));
         if (!frames.has(n)) frames.set(n, frameOf(n));
-        const { set, sx, sy } = frames.get(n);
         if (!drifts.has(key)) drifts.set(key, []);
-        drifts.get(key).push({ set, sx, sy, x: x * T, y: y * T });
+        drifts.get(key).push(frames.get(n), x * T, y * T);
       }
       for (const key of new Set([...was.keys(), ...drifts.keys()])) {
         if (chunks.has(key)) forget(key);

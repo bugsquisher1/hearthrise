@@ -2,7 +2,8 @@
 // src/shell/windows/hunt-prep/loadout-bar.js — A LOADOUT'S ACTION BAR AND GEAR (?ui=iron; the owner's leftover screens, 2026-12-22).
 //
 // The bar is the copy's twenty slots in the approved action bar's own groups (../../bar-groups.js): Supplies, then the hero's two ability groups. A
-// tile drags inside its group and opens Configure Action, both by ./grid.js; an empty tile stands for the group's next free slot. The gear is
+// tile opens Configure Action and drags, both by ./grid.js: a supply among the supplies, an ability anywhere in the two ability groups, which share one
+// priority order; an empty tile stands for the next free slot. The gear is
 // fourteen sockets, a gold corner on each piece Equip Loadout would change. Every count is the server's; nothing here sends.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
@@ -20,7 +21,7 @@ import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { actionName } from '../../action-facts.js';
-import { barGroups, groupOffers } from '../../bar-groups.js';
+import { barGroups, freeAfter, groupOffers } from '../../bar-groups.js';
 import { castOf } from '../../cast-facts.js';
 import { pieceName } from '../../piece-words.js';
 import { actionIconHtml, itemIconHtml, itemName } from '../../widgets/bits.js';
@@ -115,7 +116,7 @@ export function readBar(cs, draft, view) {
   const counts = new Map();
   for (const s of view ? view.slots : []) if (s && !s.empty && Number.isInteger(s.count)) counts.set(keyOfAction(s.action), s.count);
   const { food, drink, ammo } = plan.supplies;
-  return { slots, free: plan.free, rank: plan.rank, counts, store: (view && view.store) || [], role: view ? view.role : null, set: view,
+  return { slots, free: plan.free, next: plan.next, rank: plan.rank, counts, store: (view && view.store) || [], role: view ? view.role : null, set: view,
     groups: [{ id: 'supplies', name: t('ironhud.supplies'), at: food.concat(drink, ammo), per: SUPPLY_COLS, add: null }].concat(plan.groups.map((g, i) => ({ id: 'group_' + g.id, name: t('ironhud.group_' + g.id), at: g.at, per: ABILITY_COLS, add: offers[i].add }))) };
 }
 
@@ -139,7 +140,7 @@ function tileHtml(ctx, b, g, i) {
     + (b.rank.has(i) ? '<small class="ld-pri">' + b.rank.get(i) + '</small>' : '') + stockHtml(ctx.character, b, sl) + '</li>';
 }
 function groupHtml(ctx, b, g) {
-  const last = g.at.length ? g.at[g.at.length - 1] : -1, next = b.free.find((i) => i > last) ?? b.free[0] ?? null;
+  const next = g.add ? b.next : freeAfter(b.free, Math.max(-1, ...g.at));
   const cells = Math.max(ROWS, Math.ceil((g.at.length + (next === null ? 0 : 1)) / g.per)) * g.per, title = g.name, more = next !== null && (!g.add || g.add.length > 0);
   let h = g.at.map((i) => tileHtml(ctx, b, g, i)).join('');
   for (let k = g.at.length; k < cells; k++) {
@@ -156,7 +157,7 @@ export function patchBar(host, ctx, b, drag, off) {
   for (const li of host.querySelectorAll('.ld-cell[data-slot]')) {
     const i = Number(li.getAttribute('data-slot')), spare = li.classList.contains('is-spare') && li.getAttribute('tabindex') !== '0';
     cls(li, 'is-lifted', !!g && g.from === i);
-    cls(li, 'is-drop', !!g && g.over === i && g.from !== i && !spare);
+    cls(li, 'is-drop', !!g && g.over === i && g.overGrp === li.getAttribute('data-grp') && g.from !== i && !spare);
     cls(li, 'is-busy', off);
   }
 }

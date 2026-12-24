@@ -3,10 +3,10 @@
 //
 // The part of the bar the picked action belongs to, in the approved bar's own groups (../../bar-groups.js): the two ability groups, or Food and Drink,
 // or Ammunition. The open slot is lit and already shows the pick, so its place reads before it is saved; a + stands for a free slot; Use Earlier and
-// Use Later change places with the neighbor it takes turns with. Every slot is the server's, or the loadout's copy while Loadouts hosts the window.
+// Use Later change places with the next one in the order: one order through both ability groups. Every slot is the server's, or the loadout's copy while Loadouts hosts the window.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/ironhud.js';
-import { barGroups } from '../../bar-groups.js';
+import { barGroups, freeAfter } from '../../bar-groups.js';
 import { editBar } from '../../bar-draft.js';
 import { actionName, tabOf } from '../../action-facts.js';
 import { actionIconHtml } from '../../widgets/bits.js';
@@ -31,22 +31,23 @@ export function readStrip(cs, s, role, tab, grp) {
     : kind === 'food' ? [{ id: 'food', name: t('hud.food'), at: sup.food }, { id: 'drink', name: t('hud.drink'), at: sup.drink }]
       : [{ id: 'ammo', name: t('ironhud.ammo_used'), at: sup.ammo }];
   const free = plan.free.filter((i) => i !== s.open);
-  const groups = raw.map((g) => ({ ...g, next: free.find((i) => i > (g.at.length ? g.at[g.at.length - 1] : -1)) ?? free[0] ?? null }));
-  /* abilities take turns inside their own group (lanes never wait on each other); food and drink share one cooldown, so they are one line */
+  /* the abilities are one line through both groups, and a new one goes under all of them; food and drink share one cooldown, so they are one line too */
+  const under = (at) => Math.max(-1, ...(kind === 'spells' ? plan.rank.keys() : at));
+  const groups = raw.map((g) => ({ ...g, next: freeAfter(free, under(g.at)) }));
   const line = kind === 'food' ? sup.food.concat(sup.drink).sort((a, b) => a - b) : kind === 'ammo' ? sup.ammo : [...plan.rank.keys()];
-  const own = groups.find((g) => g.at.includes(s.open)), order = kind === 'food' || !own ? line : own.at, at = order.indexOf(s.open);
+  const at = line.indexOf(s.open);
   const saved = picked && !!wires[s.open] && tabOf(wires[s.open].action) === kind;
-  return { wires, slots, kind, lanes: plan.groups, groups, order, rank: new Map(line.map((i, k) => [i, k + 1])), prev: saved && at > 0 ? order[at - 1] : null, next: saved && at >= 0 && at + 1 < order.length ? order[at + 1] : null,
+  return { wires, slots, kind, lanes: plan.groups, groups, order: line, rank: new Map(line.map((i, k) => [i, k + 1])), prev: saved && at > 0 ? line[at - 1] : null, next: saved && at >= 0 && at + 1 < line.length ? line[at + 1] : null,
     lit: picked ? null : (groups.find((g) => g.id === grp) || groups[0]).id };
 }
 
-/** The free slot `action` would take beside its own kind, or null with all twenty in use. */
+/** The free slot `action` would take, an ability under every other and a supply beside its own kind, or null with all twenty in use. */
 export function freeFor(cs, role, action) {
   const slots = (editBar(cs) || []).map(view), free = barGroups(slots, role).free;
   if (!free.length) return null;
   slots[free[0]] = view({ action });
-  const plan = barGroups(slots, role), own = [...plan.groups.map((g) => g.at), ...Object.values(plan.supplies)].find((at) => at.includes(free[0])).filter((i) => i !== free[0]);
-  return free.find((i) => i > Math.max(-1, ...own)) ?? free[0];
+  const plan = barGroups(slots, role), own = [[...plan.rank.keys()], ...Object.values(plan.supplies)].find((at) => at.includes(free[0])).filter((i) => i !== free[0]);
+  return freeAfter(free, Math.max(-1, ...own));
 }
 
 const cell = (i, on, inner, words, tip, cls, grp) => '<button type="button" class="ik-sock cfa-slot' + (on ? ' is-on' : '') + (cls ? ' ' + cls : '') + '"' + (on ? ' aria-current="true"' : '')
@@ -66,5 +67,5 @@ export function groupsHtml(ctx, p, open) {
 export function priorityHtml(p, open) {
   if (!p.rank.has(open)) return '';
   const move = (x, words, sign, to) => IK.btn(sign, { act: 'cfg', cls: 'cfa-move', attrs: { 'data-x': 'move', 'data-to': to === null ? null : to, 'data-off': to === null, 'data-focus': x, 'data-tip': x, 'aria-label': words } });
-  return '<span>' + esc(t('ironhud.priority')) + ' <b>' + p.rank.get(open) + '</b></span>' + move('earlier', t('ironhud.earlier'), '◂', p.prev) + move('later', t('ironhud.later'), '▸', p.next);
+  return '<span>' + esc(t('ironhud.priority')) + ' <b>' + p.rank.get(open) + '</b>' + (p.order.length > 1 ? ' / ' + p.order.length : '') + '</span>' + move('earlier', t('ironhud.earlier'), '◂', p.prev) + move('later', t('ironhud.later'), '▸', p.next);
 }

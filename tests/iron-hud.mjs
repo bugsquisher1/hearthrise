@@ -284,12 +284,13 @@ export function check(M) {
   const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
   ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
   ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Sweeping Blow is still locked: ' + JSON.stringify(at5[0]));
-  const cells = M.groupCells([0], [1, 2], false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true, at1[0]);
+  const cells = M.groupCells([0], 1, false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], null, true, at1[0]);
   ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
   ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
   const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
-  ok('IH-13', stops(M.groupCells([0], [1], false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], [1], false)) + ' cells with one ability and nothing to add');
-  ok('IH-13', M.mayMove(g, 0, 2, 5) && !M.mayMove(g, 1, 2, 5) && !M.mayMove(g, 1, 2, 0), 'a drop crosses the groups, or its own free slot refuses it');
+  ok('IH-13', stops(M.groupCells([0], 1, false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], 1, false)) + ' cells with one ability and nothing to add');
+  ok('IH-13', M.mayMove(g, 2, 0) && M.mayMove(g, 0, 2) && M.mayMove(g, 2, null) && !M.mayMove(g, 2, 1) && !M.mayMove(g, 1, 2), 'a drop does not cross the groups, or a supply takes part');
+  ok('IH-13', g.next === 5 && M.barGroups([{ empty: true }, cast('challenge'), { empty: true }], 'melee').next === 2, 'a new ability does not go under every other: ' + g.next);
   /* IH-14 */
   const cool = { since: 2000, cdMs: 6000 }, s = (sl, why, c, conflict) => M.slotState(sl, why, c, conflict);
   const lock = s({}, { code: 'unlock', cap: { skill: 'Ranged', level: 5 } }, cool, null);
@@ -521,11 +522,12 @@ const MUTANTS = [
   ['IH-26', 'a tip lies over what is in its column', { tipTop: (c, need, way, h, gap) => tipTop(c, need, [], h, gap) }],
   ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],
   ['IH-13', 'a Healer reads Attack first', { barGroups: (b) => barGroups(b, 'melee') }],
-  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open, o) => groupCells(at, free.length ? free : [9], open, o) }],
+  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open, o) => groupCells(at, free ?? 9, open, o) }],
   ['IH-13', 'a locked ability is offered as free', { groupOffers: (...a) => groupOffers(...a).map((o) => ({ add: [...o.add, ...o.later.map((x) => x.id)], later: [] })) }],
   ['IH-13', 'a lock never opens', { groupOffers: (g, s, d, k) => groupOffers(g, s, d, { ...k, melee: { level: 1 } }) }],
   ['IH-13', 'the keyboard cannot reach a free slot', { rowsHtml: (c, ...a) => rowsHtml(c.map((x) => (x.empty && !x.plus && !x.later ? { ...x, slot: null } : x)), ...a) }],
-  ['IH-13', 'a drop crosses the groups', { mayMove: (p, _k, from, to) => mayMove(p, 0, from, to) || mayMove(p, 1, from, to) }],
+  ['IH-13', 'a new ability takes the first gap', { barGroups: (b, r) => { const x = barGroups(b, r); return { ...x, next: x.free[0] ?? null }; } }],
+  ['IH-13', 'a drop stays inside its group', { mayMove: (p, from, to) => mayMove(p, from, to) && (to === null || p.groups.some((x) => x.at.includes(from) && x.at.includes(to))) }],
   ['IH-14', 'a lock says no skill', { slotState: (...a) => ({ ...slotState(...a), skill: undefined }) }],
   ['IH-14', 'every condition reads as unmet', { unmetOf: (sl, r) => (r ? sl.conditions.map((c, i) => ({ c, now: r[i].now })) : []) }],
   ['IH-14', 'a cooldown hides behind the mana', { slotState: (sl, why, c, x) => slotState(sl, why, why && why.code === 'mana' ? null : c, x) }],

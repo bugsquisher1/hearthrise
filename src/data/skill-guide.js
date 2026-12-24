@@ -19,7 +19,7 @@ const row = (glyph, use, where, window) => Object.freeze({ glyph, use, where, wi
 export const SKILL_GUIDE = Object.freeze({
   melee: row('uiSword', 'Melee accuracy and Maximum Hit', 'Damage with swords, hatchets, hammers and clubs'),
   ranged: row('uiBow', 'Ranged accuracy and Maximum Hit', 'Damage with bows and crossbows'),
-  magic: row('uiStaff', 'Spell accuracy and Maximum Hit', 'Spells cast, counted by normal mana cost'),
+  magic: row('uiStaff', 'Spell accuracy and Maximum Hit', 'Normal mana cost of spells cast'),
   defense: row('uiShield', 'Chance to avoid hits', 'Hits taken in armor, counted double for a shield block'),
   /* the trades (src/data/trades.js TRADES that ship): every one is worked as jobs in the Work window */
   mining: row('uiPickaxe', 'Ore for Smithing and essence for Runecutting', 'Mine jobs in the Work window.'),

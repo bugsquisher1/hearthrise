@@ -1,11 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/hunts.js — HUNTS: WHERE TO GO, AND THE ONE PRESS THAT GOES.
 //
-// Tyler's first playtest (10-18): "It's not obvious how I go to hunts; clicking
-// the cellar does nothing." This window is the answer, one gesture from
-// anywhere: its launcher is the first icon, its key is H, and a hunt's door in
-// the World (the mill hatch) opens it with that hunt picked
-// (src/app/world-pane.js turns the World's `entrance` into pickHunt + open).
+// Tyler's first playtest (10-18): "It's not obvious how I go to hunts; clicking the cellar does nothing." This window is the answer, one
+// gesture from anywhere: its launcher is the first icon, its key is H, and a hunt's door in the World (the mill hatch) opens it with that
+// hunt picked (src/app/world-pane.js turns the World's `entrance` into pickHunt + open).
 //
 // MASTER-DETAIL (designer plan 2026-10-22, B #1; Tyler 10-22: "the 'Hunts' page
 // could use some work"). The list is one LINE per hunt ground (src/shell/hunt-list.js,

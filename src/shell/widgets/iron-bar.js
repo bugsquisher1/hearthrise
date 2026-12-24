@@ -41,7 +41,7 @@ import { castOf } from '../cast-facts.js';
 import { serverBar, sendBar, answerWithin, settingsInHunt } from '../bar-draft.js';
 import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
-import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
+import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, withPriority, belowOf, PER_ROW } from '../bar-groups.js';
 import { foodStockOf } from './vitals-hub.js';
 import { nameEditorHtml } from '../inline-name.js';
 import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, followOf } from './settings-intent.js';
@@ -146,7 +146,7 @@ function patchGroups(el, n, two) {
   n.plan.groups.forEach((g, k) => {
     const gp = el.querySelector('.hi-gp.is-' + 'lr'[k]), rows = gp.querySelector('.hi-rows'), label = t('ironhud.group_' + g.id);
     text(gp.querySelector('.hi-gh'), label);
-    const cells = groupCells(g.at, n.plan.free, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
+    const cells = groupCells(g.at, n.plan.next, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
     if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
   });
   for (const li of el.querySelectorAll('.hi-rows .hb-slot:not(.is-empty)')) patchCell(li, n.ctx, n.view(Number(li.getAttribute('data-slot'))));
@@ -442,8 +442,16 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
   }
 }
 
-/** May slot `from` be dropped on slot `to`? Only inside its own group: the groups' cooldowns never wait on each other. */
-export const mayDrop = (el, from, hit) => { const n = NOW.get(el); return !!n && mayMove(n.plan, hit.closest('.hi-gp.is-r') ? 1 : 0, from, Number(hit.getAttribute('data-slot'))); };
+/**
+ * What dropping slot `from` on the cell `hit` can do, or null when it is no place for it: { slot (the ability there, null for an empty cell), says (the press that
+ * gives it the priority of that ability, or the last), plan (the bar with it, from the server's) }. Both groups, one order (../bar-groups.js withPriority).
+ */
+export function dropAt(el, from, hit) {
+  const n = NOW.get(el), slot = hit.classList.contains('is-empty') ? null : Number(hit.getAttribute('data-slot'));
+  if (!n || !hit.closest('.hi-rows') || !mayMove(n.plan, from, slot)) return null;
+  const to = slot === null ? n.plan.rank.size : n.plan.rank.get(slot);
+  return { slot, says: t('ironhud.set_priority', { n: to }), plan: (bar) => withPriority(bar, from, to) };
+}
 
 /** The iron bar's own presses. True when the event was one of them. `drop(ev, hit)` is action-bar.js's drop. */
 export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) {

@@ -11,7 +11,7 @@ import { cut, plain } from './words.js';
 const GOLD = 0xc9a24b, FILE = 'leaders.png';
 const ranked = (rows, say) => rows.map((r, i) => `\`${String(i + 1).padStart(2)}\` **${plain(r.name)}** ${say(r)}`).join('\n');
 
-/** The message, or null when the database had nothing to say (the old one stays up). */
+/** `attachments: []` with no picture: an edit that says nothing of them keeps the old one, and a hero who left would still stand on it. The message, or null when the database had nothing to say (the old one stays up). */
 export async function board(r, { book, art, now }) {
   if (!r || !r.ok) return null;
   const top = r.level || [], looks = top.slice(0, 3).map((h) => h.look).filter(Boolean);
@@ -26,6 +26,6 @@ export async function board(r, { book, art, now }) {
     field('Next event', next ? `**${plain(next.name)}**: ${does(next)}, starts ${stamp(next.starts, 'R')}` : '', false),
   ].filter((f) => f.value);
   return { message: { embeds: [{ color: GOLD, title: 'Highest Levels', description: ranked(top, (h) => `Level ${h.level}${book.roles[h.role] ? ' ' + book.roles[h.role] : ''}`) || "Nobody's on the board yet.",
-    fields, ...(file ? { image: { url: 'attachment://' + FILE } } : {}), footer: { text: 'Updates itself' }, timestamp: new Date(now).toISOString() }], allowed_mentions: { parse: [] } },
+    fields, ...(file ? { image: { url: 'attachment://' + FILE } } : {}), footer: { text: 'Updates itself' }, timestamp: new Date(now).toISOString() }], ...(file ? {} : { attachments: [] }), allowed_mentions: { parse: [] } },
   file: file && { name: FILE, bytes: file, alt: `The top heroes: ${top.slice(0, 3).map((h) => h.name).join(', ')}` } };
 }

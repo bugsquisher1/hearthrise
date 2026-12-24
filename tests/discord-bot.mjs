@@ -19,6 +19,7 @@
 //   DB-PICTURE  /hero comes with a picture in the form Discord takes; every outfit in every role is drawn, every boss too; no art leaves the words
 //   DB-CALL     the database's call: without the key's mark 401 and nothing is taken; with it the feed is written, silent, pinging nobody
 //   DB-QUEUE    the database's call is answered before any of the work: Discord hanging holds up no hunt's save, which waits in the same queue
+//   DB-SINCE    nothing from before a player turned Show in Discord on is told: records, Levels, and what was filed before it went off and on
 //   DB-TOLD     a moment Discord refused is not reported told, and the round stops there; the leaderboard's message is edited, never sent anew
 //   DB-FEED     on the chain: off until switched on; what was already done is never told; each moment once; a sealed find waits for its player;
 //               a hero that hides after the moment is left out; an account's fifth in an hour waits; a broken feed never stops a settle
@@ -40,7 +41,7 @@ import { discordArt } from '../tools/lib/discord-art.mjs';
 import { bossIds, discordBook } from '../tools/lib/discord-book.mjs';
 import { OUTFITS, OUTFIT_VERSIONS, outfitSprite } from '../src/data/hunt-outfits.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
-import { beyondJob, bossSql, clean, strongUnder } from '../tools/discord-bot.local.mjs';
+import { beyondJob, bossSql, clean, strongUnder, unpin } from '../tools/discord-bot.local.mjs';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), BOT = join(ROOT, 'services', 'discord-bot');
@@ -86,7 +87,7 @@ const MOMENTS = [
 
 const isPng = (b) => b.length > 2000 && hex(b.subarray(0, 8)) === '89504e470d0a1a0a';
 
-async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, ROLES }) {
+async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, ROLES, board }) {
   const out = [], fail = (m) => out.push(m);
   let asked = [];
   const deps = (o = {}) => ({ config: { publicKey, guild: GUILD, quiet: [QUIET], key: 'the key', ...o.config }, book, art: o.art === undefined ? art : o.art, now: () => NOW, ask: async (what, name) => { asked.push([what, name]); return o.down ? { ok: false } : ANSWERS[what]; } });
@@ -182,6 +183,9 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
   const up = (fed.pinned[0] || {}).message;
   if (fed.pinned.length !== 1 || !up || !/\\\*Top\\\*\*\* Level 40 Mage/.test(up.embeds[0].description) || !js(up).includes('Floor 12') || !isPng(fed.pinned[0].file.bytes)) fail('DB-TOLD the leaderboard reads ' + js(up));
   else inLimits(up, 'the leaderboard');
+  const bare = await board({ ok: true, level: [], climbs: {}, events: [] }, { book, art, now: NOW });
+  if (js(bare.message.attachments) !== '[]' || bare.file) fail('DB-TOLD with nobody on the podium the old picture stays: ' + js(bare.message.attachments));
+  for (const [status, ok] of [[204, true], [404, true], [500, false]]) { let did = '', threw = false; try { await unpin('https://hook.test/x', async (_, o) => { did = o.method; return { ok: status < 300, status }; }); } catch (e) { threw = !e.message.includes('hook.test'); } if (did !== 'DELETE' || threw === ok) fail('DB-TOLD the leaderboard message is not taken down on ' + status); }
   if ((await call(mark, { down: true })).pinned.length) fail('DB-TOLD the leaderboard was written over with nothing');
 
   const linked = [], link = (reply) => ({ link: async (user, code) => { linked.push([user, code]); return reply; } });
@@ -367,6 +371,28 @@ async function feedRules(db, { one, as, fail }) {
   await sweep();
   if (kinds(await take()) !== '[]') fail('DB-FEED a record made while hiding was told later');
 
+  /* off, something happens, on again: the real press, and nothing from before it is told */
+  const show = async (on) => { await db.exec('delete from public.hr_rate_counters'); await db.query("select set_config('request.jwt.claim.sub', $1, false)", [A]); const r = await as('authenticated', `select public.hr_discord_show_set(0, ${on})`); await db.query("select set_config('request.jwt.claim.sub', '', false)"); if (!r || r.ok !== true) throw new Error('HARNESS: Show in Discord answered ' + js(r)); };
+  const quietly = async (what) => { await db.exec('delete from public.hr_rate_counters'); const got = kinds(await take()); if (got !== '[]') fail(`DB-SINCE ${what} was told: ${got}`); };
+  const climb = (score) => lay("insert into public.hr_mode_board (mode_id, user_id, slot, score, reached_at) values ('tower', $1, 0, $2, now()) on conflict (mode_id, user_id, slot) do update set score = excluded.score, reached_at = now() returning score", [A, score]);
+  const xp = async (n) => { await lay('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0 returning slot', [A, n]); await db.exec('refresh materialized view public.leaderboard_ranked'); };
+  await climb(3); await sweep(); await again(); await db.exec("update public.hr_bot_feed set state = 'told' where state in ('due', 'waits')");
+  await show(false); await best('millrace_sewer', 40); await climb(9); await xp(3000000); await show(true); await sweep();
+  await quietly('a record or a Level from while it was off');
+  await best('millrace_sewer', 45); await climb(12); await xp(30000000); await sweep();
+  const since = kinds(await take());
+  if (since !== '["depth","climb","level"]') fail('DB-SINCE CONTROL: what came after it was turned on reads ' + since);
+  await again();
+  await find('very_rare', false); const shut = await find('very_rare', true); await kill(0, 'captain_hask'); await tick();
+  await db.query("update public.hr_bot_feed set sent_at = null where state = 'due'");
+  await show(false); await show(true);
+  await lay('update public.trait_pieces set unopened = false where id = $1 returning id', [shut]); await sweep();
+  await quietly('a moment filed before it was turned off and on');
+  await db.query("insert into public.hr_bot_feed (kind, key, data, state) values ('depth', 'shared', jsonb_build_object('place', 'x', 'by', jsonb_build_array(jsonb_build_object('u', $1::text, 's', 0), jsonb_build_object('u', gen_random_uuid(), 's', 0))), 'due')", [A]);
+  await show(false); await show(true);
+  if (await one("select count(*)::int from public.hr_bot_feed where key = 'shared' and state = 'due' and jsonb_array_length(data->'by') = 1") !== 1) fail('DB-SINCE a record shared with another hero still names the one who turned it off and on');
+  await best('millrace_sewer', 50); await xp(0);
+
   await db.exec("delete from public.hr_bot_feed");
   for (const b of ['smolder', 'coldwell', 'sir_yew', 'old_sallow', 'sister_marl', 'gaffer_nibb']) await kill(0, b);
   if ((await take()).posts.length !== 4 || (await take()).posts.length !== 0) fail('DB-FEED an account passed its four an hour');
@@ -473,6 +499,7 @@ const HANDLER = [
   ['DB-CALL', 'feed.js', '!!key && same(', 'same('],
   ['DB-CALL', 'feed.js', ', flags: SILENT', ''],
   ['DB-TOLD', 'feed.js', 'if (!(await post(p, deps))) break;', 'await post(p, deps);'],
+  ['DB-TOLD', 'board.js', '...(file ? {} : { attachments: [] }), ', ''],
   ['DB-QUEUE', 'handler.js', 'function ours(deps) {', 'async function ours(deps) {\n  await tell(deps);'],
   ['DB-TOLD', 'handler.js', 'await deps.pin(', 'await deps.send('],
   ['DB-WORDS', 'feed.js', 'heroes.map((h) => plain(h.name))', 'heroes.map((h) => h.name)'],
@@ -494,7 +521,11 @@ const CHAIN = [
 ];
 
 const FEEDS = [
-  ['DB-FEED', ' and c.discord_since <= w.created_at', ''],
+  ['DB-FEED', ' and c.discord_since <= least(w.found_at, w.created_at)', ''],
+  ['DB-SINCE', "where f.user_id = new.user_id and f.state in ('waits', 'due', 'sent')", 'where false'],
+  ['DB-SINCE', 'from public.hr_bot_held(new.user_id) h group by', 'from public.hr_bot_held(new.user_id) h where false group by'],
+  ['DB-SINCE', 'from public.player_state ps where ps.user_id = new.user_id\n', 'from public.player_state ps where false\n'],
+  ['DB-SINCE', "where b.v->>'u' <> new.user_id::text", ''],
   ['DB-FEED', "s.id and s.on_since is not null)\n     or not exists", "s.id)\n     or not exists"],
   ['DB-FEED', "perform public.hr_bot_records(false);", ''],
   ['DB-FEED', "case when r.unopened then 'waits' else 'due' end", "'due'"],
@@ -518,7 +549,7 @@ const LINKS = [
 ];
 
 const BOT_FILES = readdirSync(BOT);
-const rulesOf = async (dir) => handlerRules(Object.assign({}, ...await Promise.all(['handler.js', 'commands.js', 'picture.js', 'roles.js'].map((f) => import(pathToFileURL(join(dir, f)).href)))));
+const rulesOf = async (dir) => handlerRules(Object.assign({}, ...await Promise.all(['handler.js', 'commands.js', 'picture.js', 'roles.js', 'board.js'].map((f) => import(pathToFileURL(join(dir, f)).href)))));
 
 async function handlerWith(file, from, to) {
   const dir = mkdtempSync(join(ROOT, 'services', '.bot-mutant-'));   // beside the shipped one: it reads ../../src

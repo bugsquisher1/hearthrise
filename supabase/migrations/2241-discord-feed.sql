@@ -123,15 +123,20 @@ create trigger hr_bot_first_boss after insert on public.player_progress for each
   execute function public.hr_bot_first_boss();
 
 -- ── §3 THE RECORDS, TOLD OR ONLY WRITTEN DOWN (p_tell false: the switch goes on) ──
+create or replace function public.hr_bot_held(p_user uuid default null)
+returns table (key text, kind text, place text, user_id uuid, slot int, score bigint, at timestamptz) language sql stable security definer set search_path = public, pg_catalog as $fn$
+  select 'depth:' || b.hunt_id, 'depth', b.hunt_id, b.user_id, b.slot, b.deep::bigint, b.updated_at from public.hunt_bests b where b.deep > 0 and (p_user is null or b.user_id = p_user)
+  union all
+  select 'climb:' || m.mode_id, 'climb', m.mode_id, m.user_id, m.slot, m.score::bigint, m.reached_at from public.hr_mode_board m
+   where m.mode_id in ('tower', 'catacomb', 'catacomb_party') and (p_user is null or m.user_id = p_user)
+$fn$;
+
 create or replace function public.hr_bot_records(p_tell boolean)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare r record; v_was bigint;
 begin
   for r in
-    with held as (
-      select 'depth:' || b.hunt_id as key, 'depth' as kind, b.hunt_id as place, b.user_id, b.slot, b.deep::bigint as score, b.updated_at as at from public.hunt_bests b where b.deep > 0
-      union all
-      select 'climb:' || m.mode_id, 'climb', m.mode_id, m.user_id, m.slot, m.score::bigint, m.reached_at from public.hr_mode_board m where m.mode_id in ('tower', 'catacomb', 'catacomb_party')),
+    with held as (select * from public.hr_bot_held()),
     top as (select h.key, max(h.score) as score from held h left join public.hr_bot_record k on k.key = h.key group by h.key, k.value having max(h.score) > coalesce(k.value, 0))
     select t.key, min(h.kind) as kind, min(h.place) as place, t.score,
            -- a record a hidden hero holds stands, and is not told
@@ -156,6 +161,31 @@ begin
   end loop;
 end $fn$;
 
+-- NOTHING FROM BEFORE A PLAYER TURNED SHOW IN DISCORD ON (2240's discord_since). Any change of it drops what waits with the account's name on it; turned
+-- on, the account's records and Levels as they stand are written down as told. The finds ask discord_since themselves (§4), and a first kill is filed as it
+-- happens or never. The tick's own lock, so no round files from the old answer meanwhile.
+create or replace function public.hr_bot_pick_moved()
+returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
+begin
+  if tg_op = 'UPDATE' and new.discord_since is not distinct from old.discord_since then return null; end if;
+  if tg_op = 'INSERT' and new.discord_since is null then return null; end if;
+  perform pg_advisory_xact_lock(hashtext('hr_bot_feed_tick'));
+  update public.hr_bot_feed f set state = 'dropped', data = f.data - 'by' where f.user_id = new.user_id and f.state in ('waits', 'due', 'sent');
+  -- a record it shares with another hero is told without it
+  update public.hr_bot_feed f set data = jsonb_set(f.data, '{by}', (select coalesce(jsonb_agg(b.v order by b.n), '[]'::jsonb) from jsonb_array_elements(f.data->'by') with ordinality b(v, n) where b.v->>'u' <> new.user_id::text))
+   where f.state in ('due', 'sent') and f.data->'by' @> jsonb_build_array(jsonb_build_object('u', new.user_id));
+  if new.discord_since is not null then
+    insert into public.hr_bot_record (key, value) select h.key, max(h.score) from public.hr_bot_held(new.user_id) h group by h.key
+      on conflict (key) do update set value = greatest(hr_bot_record.value, excluded.value);
+    insert into public.hr_bot_level (user_id, slot, tens) select ps.user_id, ps.slot, public.hr_level_of(ps.user_id, ps.slot) / 10 from public.player_state ps where ps.user_id = new.user_id
+      on conflict (user_id, slot) do update set tens = greatest(hr_bot_level.tens, excluded.tens);
+  end if;
+  update public.hr_bot_feed_state set called_at = null where id;   -- the leaderboard is written again on the next minute's call
+  return null;
+end $fn$;
+drop trigger if exists hr_bot_pick_moved on public.account_contact;
+create trigger hr_bot_pick_moved after insert or update of discord_since on public.account_contact for each row execute function public.hr_bot_pick_moved();
+
 -- ── §4 ONCE A MINUTE ─────────────────────────────────────────────────────────
 create or replace function public.hr_bot_feed_tick()
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
@@ -170,7 +200,7 @@ begin
   v_max := st.notice_id;
   for r in select w.id, w.user_id, w.slot, w.hunt_id, p.id as piece, p.base, p.rarity, p.signature, p.traits, p.unopened
              from public.hr_world_notices w join public.hunt_session_events e on e.id = w.event_id
-             join public.account_contact c on c.user_id = w.user_id and c.discord_since <= w.created_at   -- nothing from before the player turned it on
+             join public.account_contact c on c.user_id = w.user_id and c.discord_since <= least(w.found_at, w.created_at)   -- nothing from before the player turned it on
              join public.trait_pieces p on p.id = case when e.data->>'piece' ~ '^[0-9a-f-]{36}$' then (e.data->>'piece')::uuid end
             where w.id > st.notice_id - 200 and w.status = 'posted' and w.created_at >= st.on_since and p.rarity in ('very_rare', 'signature') order by w.id loop
     perform public.hr_bot_feed_add('find', 'find:' || r.piece, r.user_id, r.slot,
@@ -267,7 +297,7 @@ end $fn$;
 do $grants$
 declare v_sig text;
 begin
-  foreach v_sig in array array['public.hr_bot_feed_add(text,text,uuid,integer,jsonb,text)', 'public.hr_bot_first_boss()', 'public.hr_bot_records(boolean)', 'public.hr_bot_feed_tick()',
+  foreach v_sig in array array['public.hr_bot_feed_add(text,text,uuid,integer,jsonb,text)', 'public.hr_bot_first_boss()', 'public.hr_bot_pick_moved()', 'public.hr_bot_held(uuid)', 'public.hr_bot_records(boolean)', 'public.hr_bot_feed_tick()',
                                'public.hr_bot_feed_take(text,bigint[],boolean)', 'public.hr_bot_feed_switch(boolean)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
   end loop;

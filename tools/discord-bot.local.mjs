@@ -8,7 +8,7 @@
 //                                                         function, then Discord's side (the interactions address, the commands)
 //   node tools/discord-bot.local.mjs --feed on --go       once #town-crier and #leaderboard have their webhooks and 2241-discord-feed.sql is applied:
 //                                                         the two channels' addresses, the leaderboard's one message, the boss list, and the feed on
-//   node tools/discord-bot.local.mjs --feed off --go      the feed and the leaderboard stop at once
+//   node tools/discord-bot.local.mjs --feed off --go      the feed stops at once and the leaderboard message is taken down
 //   node tools/discord-bot.local.mjs --roles on --go      once 2242-discord-link.sql is applied and the bot has only Manage Roles left: makes the
 //                                                         earned roles (no permissions), and gives the function their ids and the bot's token
 //   node tools/discord-bot.local.mjs --roles off --go     the function forgets the token; the roles stay as they are
@@ -71,13 +71,28 @@ const setSecrets = (db, list) => api('secrets', `https://api.supabase.com/v1/pro
 /** The bosses whose first kill is told, as rows (hr_bot_boss). The world boss is told as his own moment. */
 export const bossSql = () => { const ids = bossIds().filter((id) => id !== 'mossback'); return `delete from public.hr_bot_boss; insert into public.hr_bot_boss (monster_id) values ${ids.map((id) => `('${id}')`).join(', ')};`; };
 
+/** The leaderboard's message taken down: nothing writes it again once the feed is off, so a hero who left would stay on it. `address` is never printed. */
+export async function unpin(address, ask = fetch) {
+  const r = await ask(address, { method: 'DELETE' });
+  if (!r.ok && r.status !== 404) throw new Error('the leaderboard message was not taken down: HTTP ' + r.status);
+}
+
 const HOOK = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 async function feed(on, go) {
-  const steps = on ? ['the leaderboard gets its one message', 'both addresses to the function', 'the boss list', 'the feed goes on'] : ['the feed goes off'];
+  const steps = on ? ['the leaderboard gets its one message', 'both addresses to the function', 'the boss list', 'the feed goes on'] : ['the feed goes off', 'the leaderboard message is taken down'];
   if (!go) { console.log(steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + '\nDry run. Add --go.'); return 0; }
   const db = 'Bearer ' + secret(join(homedir(), '.supabase-token'));
-  if (!on) { await sql(db, 'feed off', 'select public.hr_bot_feed_switch(false);'); console.log('the feed is off'); return 0; }
-  const kept = JSON.parse(readFileSync(SETTINGS, 'utf8')), [crier, board] = ['discord-feed-webhook', 'discord-leaderboard-webhook'].map((f) => secret(join(HOME, f)));
+  const kept = JSON.parse(readFileSync(SETTINGS, 'utf8'));
+  if (!on) {
+    await sql(db, 'feed off', 'select public.hr_bot_feed_switch(false);');
+    if (kept.board) {
+      await unpin(`${secret(join(HOME, 'discord-leaderboard-webhook'))}/messages/${kept.board}`);
+      delete kept.board;
+      writeFileSync(SETTINGS, JSON.stringify(kept, null, 2) + '\n');
+    }
+    console.log('the feed is off and the leaderboard is down'); return 0;
+  }
+  const [crier, board] = ['discord-feed-webhook', 'discord-leaderboard-webhook'].map((f) => secret(join(HOME, f)));
   if (![crier, board].every((h) => HOOK.test(h))) { console.error('REFUSED: a webhook file does not hold a Discord webhook address'); return 2; }
   if (!kept.board) {
     const r = await fetch(board + '?wait=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: 'Leaderboard on the way.', flags: 4096 }) });

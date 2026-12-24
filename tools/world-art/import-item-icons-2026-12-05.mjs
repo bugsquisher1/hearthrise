@@ -3,7 +3,8 @@
 // tools/world-art/import-item-icons-2026-12-05.mjs — ITEM ICONS REDRAWN: 31 on 12-05 (the art direction pass's icon outliers, brief 48): the rings
 // and earrings and the cerecloth, eelskin and samite sets, whose shipped icons read as twins of one another in the Bag. The batch's 6 wands
 // and 8 bows are NOT imported: ladder-icons.mjs and step-tier-icons.mjs re-dye the crossbows and the step wands from them, and those came
-// out worse (red stocks, a wand that reads as a wrench). Their picks wait in b-icons/picks for the Art Director.
+// out worse (red stocks, a wand that reads as a wrench). Their picks wait in b-icons/picks for the Art Director. (2026-12-23: the
+// ladder's bows are drawn from that batch's candidates by bow-icons.mjs; the crossbows have had their own art since 12-15.)
 //
 //   node tools/world-art/import-item-icons-2026-12-05.mjs           write assets/icons-bundle/pixel/items/<id>.png for every id
 //   node tools/world-art/import-item-icons-2026-12-05.mjs --check   exit 1 when a written icon differs from a fresh one; write nothing

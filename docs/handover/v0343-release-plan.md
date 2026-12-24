@@ -38,3 +38,11 @@ Saved on `claude/project-thread-096rfw`, `docs/handover/2026-12-23/v0342-ui-wip/
 - A hero switch keeps no old screens (scene.js, world-boot.js, action-bar.js).
 - next-buy.js findPiece stops at the first piece with a place (NOT tested: tests/hunt-summary.mjs, its T5 fault).
 - Open: a hitch of 180 to 265 ms when the Hunt Report opens in the new look (today's look: 79 ms), mostly layout measured many times.
+
+## The Christmas release goes first (2026-12-24)
+
+v0.3.43 is now the Christmas XP event (feat/christmas-event, server file 1915), on top of v0.3.42. This set takes the next number and must
+contain that release before it ships.
+
+THE EVENT CATALOGUE IS REWRITTEN WHOLE. Any later branch that runs `tools/gen-live-events.mjs` must already hold 1915, or its file deletes the
+Christmas rows. Checked 2026-12-24: this set, claude/new-weapons and claude/project-thread-m51mlm do not touch the catalogue.

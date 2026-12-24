@@ -642,9 +642,11 @@ async function checks(overrides, shots, opts) {
           await p.page.waitForTimeout(300);
           /* on a card with no steps home: on the newest the steps stand over the loot (AW-78, the owner's first hour 2026-12-18) */
           await p.page.click('[data-hs-win="hunt-summary"] .hsum-past [data-hs-act="pick"]');
-          await p.page.click('[data-hs-close="hunt-summary"]');
-          await wait(p.page, () => !document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000);
-          await openWin(p.page, 'l', 'hunt-summary');
+          /* opened afresh the report is the newest hunt's again (H92), so the older one is drawn anew as it comes back from the Inventory */
+          await p.page.keyboard.press('b');   // the player's own key: openWin shuts what is open first
+          if (!(await wait(p.page, () => !document.querySelector('[data-hs-win="hunt-summary"]'), null, 4000))) fails.push('AW-95 CONTROL: the Inventory did not take the report\'s place at ' + at);
+          await p.page.keyboard.press('Escape');
+          await wait(p.page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-title'), null, 4000);
           await p.page.waitForTimeout(400);
           const got = await p.page.evaluate(() => {
             const win = document.querySelector('[data-hs-win="hunt-summary"]'), body = win.querySelector('[data-hs-body]');
@@ -707,7 +709,10 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(400);
           const home = await page.evaluate((w) => { const m = document.querySelector(w + '.hh-intent-msg'); return m ? m.textContent : null; }, W66);
           if (/Setting out/.test(home || '')) fails.push('AW-66 the hero is home and the summary still says ' + JSON.stringify(home));
-          /* On a phone's sheet the presses come right under the reason and lie on none of the numbers. */
+          /* On a phone's sheet the presses come right under the reason and lie on none of the numbers: on the older card again, for the report
+             that opened as the hunt ended is the newest (H92), and its steps stand over the presses. */
+          await page.click(W66 + '.hsum-past [data-hs-act="pick"]');
+          await page.evaluate((w) => { document.querySelector(w + '[data-hs-body]').scrollTop = 0; }, W66);
           await page.setViewportSize({ width: 844, height: 390 });
           await page.waitForTimeout(400);
           const sheet = await page.evaluate((w) => {

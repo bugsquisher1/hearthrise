@@ -31,22 +31,6 @@ export function paintFace(doc, canvas, sprite, dye, crop) {
   }).catch(() => {});   // the plain head stays; the next opening's canvas asks again
 }
 
-/* THE HEAD'S OWN TOP, once a sprite. The art's stated height is its tallest pixel, and an ax raised over the shoulder is taller than the helmet: five looks
-   showed the tip of a hat in an empty square (2026-12-23). So the top is the first row with ink over the neck itself, never above what the art states. */
-const TOPS = new Map(), NECK = 7;
-function headTop(doc, art, sprite, at) {
-  if (!TOPS.has(sprite)) {
-    const c = doc.createElement('canvas');
-    if (!drawOutfit(c, art, sprite, { dir: 's' })) return at.top;
-    const px = c.getContext('2d').getImageData(Math.max(0, Math.round(at.cx) - (NECK >> 1)), 0, NECK, c.height).data;
-    let y = 0;
-    const ink = (row) => { let n = 0; for (let x = 0; x < NECK; x++) if (px[(row * NECK + x) * 4 + 3] > 40) n++; return n; };
-    while (y < c.height && ink(y) < 3) y++;
-    TOPS.set(sprite, y < c.height ? y : at.top);
-  }
-  return Math.max(at.top, TOPS.get(sprite));
-}
-
 /** AN OPEN HERO'S HEAD, `px` art px a side at two screen px each (the new interface's Heroes and Shop): its own outfit in its own colors, drawn once a
     look when the art lands (outfit-sprite.js keeps each set once a page). */
 export function paintHead(doc, canvas, cs, px) {
@@ -55,8 +39,8 @@ export function paintHead(doc, canvas, cs, px) {
   attr(canvas, 'data-look', sig);
   const v = new URL(import.meta.url).searchParams.get('v') || '';
   const draw = (art, masks) => {
-    const at = canvas.getAttribute('data-look') === sig ? outfitHead(art, sprite) : null;
-    if (at) drawOutfit(canvas, art, sprite, { dir: 's', scale: 2, dyes, masks, crop: [Math.round(at.cx - px / 2), headTop(doc, art, sprite, at) - 2, px, px] });
+    const at = canvas.getAttribute('data-look') === sig ? outfitHead(art, sprite, doc) : null;
+    if (at) drawOutfit(canvas, art, sprite, { dir: 's', scale: 2, dyes, masks, crop: [Math.round(at.cx - px / 2), at.top - 2, px, px] });
   };
   outfitArt(doc, v, [sprite]).then((art) => {
     draw(art, null);

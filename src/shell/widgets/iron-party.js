@@ -52,7 +52,7 @@ export function paintBust(doc, canvas, sprite, dye) {
   const [head, body, legs, feet] = String(dye || '').split('.').map(Number);
   const dyes = dye ? dyesOf(lookColors(sprite, { head, body, legs, feet }), doc) : null;
   Promise.all([outfitArt(doc, v, [sprite]), outfitMasks(doc, v, [sprite])]).then(([art, masks]) => {
-    const at = outfitHead(art, sprite);
+    const at = outfitHead(art, sprite, doc);
     if (canvas.getAttribute('data-face-of') !== sig || !at) return;
     drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes, masks, crop: [Math.max(0, Math.round(at.cx) - FACE / 2), Math.max(0, Math.round(at.top)), FACE, FACE] });
   }).catch(() => {});   // the socket stays empty; the next card asks again

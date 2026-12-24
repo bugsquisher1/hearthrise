@@ -141,12 +141,28 @@ export function drawFigure(canvas, art, sprite, o) {
 }
 
 /** Where the sprite's head stands in its frame, art px { cx, top }, as the World reads it for a name plate (world/core/compose.js head);
-    null before its set has landed. */
-export function outfitHead(art, sprite) {
+    null before its set has landed. With `doc`, `top` is THE HEAD'S OWN TOP: the art's stated height is its tallest pixel, and an ax raised over the
+    shoulder is taller than the helmet (five looks showed the tip of a hat in an empty square, 2026-12-23), so it is the first row with ink over the
+    neck itself, never above what the art states. A scythe's blade hangs over the head: ink that breaks off within a head's height is the blade, and
+    the head starts under it (2026-12-24). */
+const tops = {};
+export function outfitHead(art, sprite, doc) {
   const set = setsOf(art).find((a) => a && a.manifest && a.manifest.sprites && a.manifest.sprites[sprite]);
   const row = set ? set.manifest.sprites[sprite] : null;
   if (!row || !Array.isArray(row.anchor)) return null;
-  return { cx: row.anchor[0], top: row.anchor[1] - (row.height || 20) };
+  const cx = row.anchor[0], top = row.anchor[1] - (row.height || 20);
+  if (doc && !tops[sprite]) {
+    const c = doc.createElement('canvas');
+    if (!drawOutfit(c, art, sprite)) return { cx, top };
+    const px = c.getContext('2d').getImageData(Math.round(cx) - 3, 0, 7, c.height).data;
+    const ink = (y) => { let n = 0; for (let x = 0; x < 7; x++) if (px[(y * 7 + x) * 4 + 3] > 40) n++; return n; };
+    let y = 0, end, under;
+    while (ink(y) < 3 && y < c.height) y++;
+    for (end = y; ink(end) > 1;) end++;
+    for (under = end; ink(under) < 2 && under < c.height;) under++;
+    tops[sprite] = Math.max(top, end < y + 14 && under < c.height ? under : y);
+  }
+  return { cx, top: doc ? tops[sprite] : top };
 }
 
 /** Four colors as the renderer wants them: per BASE_REGIONS index, the dye token's colour or null. */

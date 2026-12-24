@@ -83,7 +83,7 @@ try {
 
   /* two hunts with the browser away, a day in town after each: their finds, their reports, full Stamina. The recommended ground comes last: Hunts opens on a
      harder ground this hero came home from, so the other way round Start Hunt meant The Icehouse */
-  for (const [ground, h] of [['the_icehouse', Math.ceil(hours / 3)], [null, hours]]) {
+  for (const [ground, h] of [[level < 55 ? 'the_icehouse' : 'muster_barrows', Math.ceil(hours / 3)], [null, hours]]) {
     at = 'hunt ' + (ground || 'the recommended ground') + ' for ' + h + ' h'; console.log('fastforward: ' + at);
     await open('KeyH', 'hunts');
     await page.locator(ground ? `[data-hs-win="hunts"] [data-hunt="${ground}"]` : '[data-hs-win="hunts"] .hw-hunt-list .hw-hunt').first().click(); await wait(800);   // the recommended ground leads the list

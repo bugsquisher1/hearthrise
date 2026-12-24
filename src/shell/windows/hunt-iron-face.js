@@ -28,7 +28,7 @@ export function patchFace(box, ctx, cs, m) {
   const [head, body, legs, feet] = String(dye || '').split('.').map(Number);
   const colors = dye ? lookColors(sprite, { head, body, legs, feet }) : null, v = new URL(import.meta.url).searchParams.get('v') || '';
   Promise.all([outfitArt(ctx.doc, v, [sprite]), colors ? outfitMasks(ctx.doc, v, [sprite]).catch(() => null) : null]).then(([art, masks]) => {
-    const at = outfitHead(art, sprite);
+    const at = outfitHead(art, sprite, ctx.doc);
     if (!at || canvas.getAttribute('data-face-of') !== sig) return;
     drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes: dyesOf(colors, ctx.doc), masks, crop: [Math.max(0, at.cx - SIDE / 2), Math.max(0, at.top - 1), SIDE, SIDE] });
   }).catch(() => { canvas.removeAttribute('data-face-of'); });   // asked again on the next paint

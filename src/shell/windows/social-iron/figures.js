@@ -97,7 +97,7 @@ export function paintFigures(root, doc) {
     const put = () => {
       if (!canvas.isConnected) return;
       if (!face) { drawBeat(f); return; }
-      const at = outfitHead(f.art, sprite);
+      const at = outfitHead(f.art, sprite, doc);
       if (at) drawOutfit(canvas, f.art, sprite, { dir: 's', scale: 1, dyes, masks: f.masks, crop: [Math.round(at.cx - FACE / 2), Math.max(0, at.top - 2), FACE, FACE] });
     };
     outfitArt(doc, v, [sprite]).then((art) => {

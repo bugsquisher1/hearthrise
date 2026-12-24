@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "959b837b477ba1f8",
+ "authored": "21290a480dda2807",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 977,
-  "typed": 43810,
-  "files": 399,
+  "bindings": 978,
+  "typed": 43812,
+  "files": 400,
   "lever": 348,
-  "notLever": 629,
+  "notLever": 630,
   "unclaimed": 0
  },
  "problems": [],
@@ -2338,7 +2338,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 148,
+     "line": 149,
      "text": "export const ABILITY_LANES = Object.freeze({ offense: 2000, support: 2000, heal: 1000 });",
      "binding": "ABILITY_LANES"
     }
@@ -3078,7 +3078,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 184,
+     "line": 185,
      "text": "areaSide: 3,",
      "binding": "ABILITY_RULES"
     }
@@ -3166,7 +3166,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 186,
+     "line": 187,
      "text": "hitLowPm: 500,",
      "binding": "ABILITY_RULES"
     }
@@ -3310,13 +3310,13 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 360,
+     "line": 361,
      "text": "bonusPct: 20, durMs: 8000 }),",
      "binding": "ABILITIES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 180,
+     "line": 182,
      "text": "sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: 6000, maxStacks: 1, takenPm: 100 }),",
      "binding": "STATUSES"
     }
@@ -3383,13 +3383,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 174,
+     "line": 176,
      "text": "blowPm: 33,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 161,
+     "line": 163,
      "text": "const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);",
      "binding": "TIERS"
     }
@@ -3449,109 +3449,109 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 205,
+     "line": 207,
      "text": "poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 208,
+     "line": 210,
      "text": "armor_break: Object.freeze({ id: 'armor_break', name: 'Armor Break', key: 'armor_break', durationMs: 6000, maxStacks: 1, armorPm: -250 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 210,
+     "line": 212,
      "text": "weakened: Object.freeze({ id: 'weakened', name: 'Weakened', key: 'monster_deals_less', durationMs: 8000, maxStacks: 1, dealtPm: -80 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 212,
+     "line": 214,
      "text": "silenced: Object.freeze({ id: 'silenced', name: 'Silenced', key: 'silenced', durationMs: 3000, maxStacks: 1, silence: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 290,
+     "line": 293,
      "text": "burning_ground: Object.freeze({ id: 'burning_ground', name: 'Burning Ground', key: 'burning_ground', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 295,
+     "line": 298,
      "text": "guarded: Object.freeze({ id: 'guarded', name: 'Guarded', key: 'hero_takes_less', hidden: true, durationMs: 4000, maxStacks: 1, takenPm: -100 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 296,
+     "line": 299,
      "text": "emboldened: Object.freeze({ id: 'emboldened', name: 'Emboldened', key: 'hero_deals_more', hidden: true, durationMs: 6000, maxStacks: 1, dealtPm: 100 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 297,
+     "line": 300,
      "text": "renewing: Object.freeze({ id: 'renewing', name: 'Renewing', key: 'heal_over_time', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 303,
+     "line": 306,
      "text": "mending: Object.freeze({ id: 'mending', name: 'Mending', key: 'mending', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 306,
+     "line": 309,
      "text": "echo: Object.freeze({ id: 'echo', name: 'Echo', key: 'echo', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 309,
+     "line": 312,
      "text": "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', durationMs: 6000, maxStacks: 1, dealtPm: -60 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 312,
+     "line": 315,
      "text": "frozen_ground: Object.freeze({ id: 'frozen_ground', name: 'Frozen Ground', key: 'frozen_ground', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 317,
+     "line": 320,
      "text": "blunted: Object.freeze({ id: 'blunted', name: 'Blunted', key: 'blunted', hidden: true, durationMs: 10000, maxStacks: 1, dealtPm: -500, once: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 319,
+     "line": 322,
      "text": "kindled: Object.freeze({ id: 'kindled', name: 'Kindled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 323,
+     "line": 326,
      "text": "steeped: Object.freeze({ id: 'steeped', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 328,
+     "line": 331,
      "text": "stoked: Object.freeze({ id: 'stoked', name: 'Stoked', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 450,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 332,
+     "line": 335,
      "text": "whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 337,
+     "line": 340,
      "text": "braced: Object.freeze({ id: 'braced', name: 'Braced', key: 'braced', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -500, once: true }),",
      "binding": "STATUSES"
     }
@@ -3643,13 +3643,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 148,
+     "line": 150,
      "text": "hero_takes_less: Object.freeze({ combine: 'add', capPm: 300 }),",
      "binding": "STATUS_KEYS"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 149,
+     "line": 151,
      "text": "hero_deals_more: Object.freeze({ combine: 'add', capPm: 300 }),",
      "binding": "STATUS_KEYS"
     }
@@ -3719,13 +3719,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 189,
+     "line": 191,
      "text": "chill: Object.freeze({ id: 'chill', name: 'Chill', key: 'chill', durationMs: 4000, maxStacks: 1, slowPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 190,
+     "line": 192,
      "text": "tierPermille: Object.freeze([1000, 1167, 1333, 1500, 1667]) }),",
      "binding": "STATUSES"
     }
@@ -3785,13 +3785,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 185,
+     "line": 187,
      "text": "parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 2100, maxStacks: 1, parry: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/abilities.js",
-     "line": 188,
+     "line": 189,
      "text": "pushMaxMs: 4000,",
      "binding": "ABILITY_RULES"
     }
@@ -4054,19 +4054,19 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 215,
+     "line": 217,
      "text": "burning: Object.freeze({ id: 'burning', name: 'Burning', key: 'burning', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 218,
+     "line": 220,
      "text": "pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 287,
+     "line": 290,
      "text": "standing_fast: Object.freeze({ id: 'standing_fast', name: 'Stand Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -150 }),",
      "binding": "STATUSES"
     }
@@ -4146,31 +4146,31 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 225,
+     "line": 227,
      "text": "barbed: Object.freeze({ id: 'barbed', name: 'Barbed', key: 'barbed', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 227,
+     "line": 229,
      "text": "smolder: Object.freeze({ id: 'smolder', name: 'Burning', key: 'burning', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 229,
+     "line": 231,
      "text": "ember_bed: Object.freeze({ id: 'ember_bed', name: 'Burning Ground', key: 'ember_bed', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 232,
+     "line": 234,
      "text": "hushed: Object.freeze({ id: 'hushed', name: 'Silenced', key: 'silenced', hidden: true, durationMs: 6000, maxStacks: 1, silence: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 233,
+     "line": 235,
      "text": "slipped: Object.freeze({ id: 'slipped', name: 'Slip Away', key: 'slipped', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -400, unseen: true }),",
      "binding": "STATUSES"
     }
@@ -4252,19 +4252,19 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 237,
+     "line": 239,
      "text": "measured: Object.freeze({ id: 'measured', name: 'Measured Guard', key: 'measured', hidden: true, durationMs: 10000, maxStacks: 3, takenPm: -500, once: true, each: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 238,
+     "line": 240,
      "text": "deep_wound: Object.freeze({ id: 'deep_wound', name: 'Deep Wound', key: 'deep_wound', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 240,
+     "line": 242,
      "text": "wagered: Object.freeze({ id: 'wagered', name: 'Red Wager', key: 'wagered', hidden: true, durationMs: 15000, maxStacks: 1, castPm: 500,",
      "binding": "STATUSES"
     }
@@ -4344,31 +4344,31 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 245,
+     "line": 247,
      "text": "grudge: Object.freeze({ id: 'grudge', name: 'Grudge', key: 'grudge', hidden: true, durationMs: 10000, maxStacks: 5, castPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 247,
+     "line": 249,
      "text": "caltrops: Object.freeze({ id: 'caltrops', name: 'Caltrops', key: 'caltrops', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 250,
+     "line": 252,
      "text": "hobbled: Object.freeze({ id: 'hobbled', name: 'Slowed', key: 'chill', hidden: true, durationMs: 2000, maxStacks: 1, slowPm: 200 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 251,
+     "line": 253,
      "text": "limed: Object.freeze({ id: 'limed', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 253,
+     "line": 255,
      "text": "dug_in: Object.freeze({ id: 'dug_in', name: 'Dug In', key: 'dug_in', hidden: true, durationMs: 6000, maxStacks: 1, quickPm: 1000, takenPm: 250 }),",
      "binding": "STATUSES"
     }
@@ -4457,31 +4457,31 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 276,
+     "line": 279,
      "text": "bashed: Object.freeze({ id: 'bashed', name: 'Weakened', key: 'monster_deals_less', hidden: true, durationMs: 6000, maxStacks: 1, dealtPm: -100 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 277,
+     "line": 280,
      "text": "bristling: Object.freeze({ id: 'bristling', name: 'Bristle', key: 'bristling', hidden: true, durationMs: 8000, maxStacks: 1, thorns: true, blowPm: 250,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 279,
+     "line": 282,
      "text": "thorned: Object.freeze({ id: 'thorned', name: 'Thorn Ward', key: 'thorned', hidden: true, durationMs: 8000, maxStacks: 1, thorns: true, blowPm: 60,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 281,
+     "line": 284,
      "text": "nettles: Object.freeze({ id: 'nettles', name: 'Nettles', key: 'nettles', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 283,
+     "line": 286,
      "text": "held_breath: Object.freeze({ id: 'held_breath', name: 'Held Breath', key: 'held_breath', hidden: true, durationMs: 5000, maxStacks: 1, takenPm: -350 }),",
      "binding": "STATUSES"
     }
@@ -4570,19 +4570,19 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 255,
+     "line": 257,
      "text": "shield_braced: Object.freeze({ id: 'shield_braced', name: 'Shield Brace', key: 'shield_braced', hidden: true, durationMs: 7000, maxStacks: 1, takenPm: -500 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 256,
+     "line": 258,
      "text": "ground_held: Object.freeze({ id: 'ground_held', name: 'Hold Ground', key: 'ground_held', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -300 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 257,
+     "line": 259,
      "text": "spear_barb: Object.freeze({ id: 'spear_barb', name: 'Barbed', key: 'spear_barb', hidden: true,",
      "binding": "STATUSES"
     }
@@ -4669,37 +4669,37 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 260,
+     "line": 262,
      "text": "unwritten: Object.freeze({ id: 'unwritten', name: 'Unwritten', key: 'unwritten', hidden: true, durationMs: 8000, maxStacks: 1, bares: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 261,
+     "line": 263,
      "text": "slow_rot: Object.freeze({ id: 'slow_rot', name: 'Slow Rot', key: 'slow_rot', hidden: true, affliction: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 263,
+     "line": 265,
      "text": "kindling_page: Object.freeze({ id: 'kindling_page', name: 'Kindling Page', key: 'kindling_page', hidden: true, affliction: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 265,
+     "line": 267,
      "text": "last_page: Object.freeze({ id: 'last_page', name: 'Last Page', key: 'last_page', hidden: true, durationMs: 16000, maxStacks: 1, burstPm: 50 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 266,
+     "line": 268,
      "text": "blood_ledger: Object.freeze({ id: 'blood_ledger', name: 'Blood Ledger', key: 'blood_ledger', hidden: true, durationMs: 8000, maxStacks: 1, drinksPm: 250 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 364,
+     "line": 367,
      "text": "export const BURST_TILES = 2;",
      "binding": "slowAt"
     }
@@ -4789,37 +4789,37 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 268,
+     "line": 270,
      "text": "pulled: Object.freeze({ id: 'pulled', name: 'Pulled', key: 'pulled', hidden: true, durationMs: 6000, maxStacks: 1, pulled: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 269,
+     "line": 272,
      "text": "shackled: Object.freeze({ id: 'shackled', name: 'Shackled', key: 'shackled', hidden: true, durationMs: 8000, maxStacks: 1, linkPm: 200 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 270,
+     "line": 273,
      "text": "gather_in: Object.freeze({ id: 'gather_in', name: 'Gather In', key: 'gather_in', hidden: true, durationMs: 12000, maxStacks: 1, feedsPm: 25 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 271,
+     "line": 274,
      "text": "last_sheaf: Object.freeze({ id: 'last_sheaf', name: 'Last Sheaf', key: 'last_sheaf', hidden: true, durationMs: 12000, maxStacks: 1, shellsPm: 30 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 272,
+     "line": 275,
      "text": "tangle: Object.freeze({ id: 'tangle', name: 'Tangle', key: 'tangle', hidden: true, durationMs: 14000, maxStacks: 1, stallsMs: 2000 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 366,
+     "line": 369,
      "text": "export const SWING_MAX = 5;",
      "binding": "SWING_MAX"
     }
@@ -4914,7 +4914,7 @@
      "binding": "TURN_TILES"
     }
    ],
-   "definition": "Reap pulls 3 from 6 tiles, Far Hook 1 from 5; Long Cut lands from 3; Shackle links a monster within 4; Pinning Throw turns loose monsters within TURN_TILES 3 onto the hero for turnsMs; low { pm, pct }: Finishing Throw lands more under that health",
+   "definition": "Reap pulls 3 from 6 tiles, Far Hook takes the hero to one 5 tiles off (hooks); Long Cut lands from 3; Shackle links a monster within 4; Pinning Throw turns loose monsters within TURN_TILES 3 onto the hero for turnsMs; low { pm, pct }: Finishing Throw lands more under that health",
    "range": "whole tiles 1..12, whole ms",
    "touches": "whom the pack hits, how fast a spread pull comes together",
    "outcomes": [
@@ -4970,7 +4970,7 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "drags, reach, links and turnsMs on ABILITIES rows",
+    "what": "drags, hooks, reach, links and turnsMs on ABILITIES rows",
     "homes": [
      "src/data/abilities.js#ABILITIES"
     ],
@@ -4978,9 +4978,9 @@
      {
       "table": "src/data/abilities.js ABILITIES",
       "rows": 91,
-      "carrying": 2,
-      "distinct": 2,
-      "low": 1,
+      "carrying": 1,
+      "distinct": 1,
+      "low": 3,
       "high": 3
      },
      {
@@ -5519,7 +5519,7 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 159,
+     "line": 161,
      "text": "export const HERO_CUT_CAP_PM = 500;",
      "binding": "HERO_CUT_CAP_PM"
     }
@@ -5822,7 +5822,7 @@
     },
     {
      "file": "src/data/statuses.js",
-     "line": 197,
+     "line": 199,
      "text": "healCutPm: Object.freeze({ hero: 300, monster: 500 }), guard: 'necrotic' }) } : {}),",
      "binding": "STATUSES"
     }
@@ -6458,7 +6458,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 179,
+     "line": 180,
      "text": "manaRegenPctPerMin: 25,",
      "binding": "ABILITY_RULES"
     }
@@ -21050,6 +21050,10 @@
   {
    "at": "src/data/danger.js#DEPTHS",
    "why": "how many depths a ground's band is cut into for the player's \"Depth N of 20\" words (12-targets 3.1): display, the server and the engine read steps"
+  },
+  {
+   "at": "src/core/hunt/drag.js#hookAim",
+   "why": "the order Far Hook picks its monster in (0 first to 4 last): ranks, no size reads them; its reach, blow and stun are its ability and status rows"
   },
   {
    "at": "src/core/hunt/danger.js#stepRatio",

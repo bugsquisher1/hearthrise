@@ -59,13 +59,13 @@ export function dragTo(inst, u, m, sc) {
   return true;
 }
 
-/** The monster a hook of `row` by hero `u` takes: the one it fights when that stands off, else one that shoots or casts and stands off, else what stands
-    beside it, else the nearest in reach; null for none. `skip(m)`: what its slot leaves alone. */
+/** The monster a hook of `row` by hero `u` takes: the one it fights when that stands off, else one that shoots or casts and stands off, else the
+    nearest that stands off, else what stands beside it; null for none. `skip(m)`: what its slot leaves alone. */
 export function hookAim(inst, u, row, skip) {
   const lead = unitById(inst, inst.world.leader), waits = !!lead && lead !== u && lead.alive === true && lead.path.length > 0;
   const off = (m) => cheb(u, m) > 1;
   const at = engaged(inst, u).filter((m) => m.alive && !(skip && skip(m)) && (!off(m) || (!waits && dist2(u, m) <= row.reach * row.reach && los(inst.grid, u, m))));
-  const rank = (m) => (off(m) ? (m.id === u.target ? 0 : is(inst, m, FAR) ? 1 : 4) : m.id === u.target ? 2 : 3);
+  const rank = (m) => (off(m) ? (m.id === u.target ? 0 : is(inst, m, FAR) ? 1 : 2) : m.id === u.target ? 3 : 4);
   return at.sort((a, b) => (rank(a) - rank(b)) || (dist2(a, u) - dist2(b, u)) || (a.id - b.id))[0] || null;
 }
 

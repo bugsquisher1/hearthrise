@@ -95,7 +95,7 @@ const cases = {
     const aim = (x) => { const t = M.abilities.targetFor(x.inst, x.h, { ...x.inst.heroes[1], range: 1 }, F, x.sc, null); return t ? x.mons.indexOf(t) : null; };
     const x = at([{ x: 13, y: 3 }, { x: 16, y: 3, swingLeftMs: 500 }]);
     x.h.target = x.mons[1].id; if (aim(x) !== 1) return 'its own target four tiles away is not what it takes';
-    x.h.target = x.mons[0].id; if (aim(x) !== 0) return 'it leaves the one it fights for one that is no archer';
+    x.h.target = x.mons[0].id; if (aim(x) !== 1) return 'it settles for the one beside it while another stands off';
     x.cast('far_hook', 1);
     if (x.h.x !== 15 || x.h.y !== 3 || x.mons[1].x !== 16) return 'the hero landed on ' + x.h.x + ',' + x.h.y + ' and the monster stands on ' + x.mons[1].x;
     if (x.h.target !== x.mons[1].id || x.sc.trackSteps.length !== 1) return 'it fights ' + x.h.target + ' after ' + x.sc.trackSteps.length + ' steps on the track';
@@ -287,6 +287,7 @@ const mutants = [
   { name: 'Reap pulls through a wall', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', 'cheb(u, m) > 1 && dist2(u, m) <= row.reach * row.reach && los(inst.grid, u, m))', 'cheb(u, m) > 1 && dist2(u, m) <= row.reach * row.reach)']] },
   { name: 'pulled monsters pile on one tile', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', "(mon.get(k) && mon.get(k) !== m) || ", '']] },
   { name: 'Far Hook moves a hero with Chase off', case: 'far-hook', edits: [['src/core/hunt/drag.js', 'cheb(u, m) <= 1 || u.chase !== true', 'cheb(u, m) <= 1']] },
+  { name: 'Far Hook settles for the monster beside the hero', case: 'far-hook', edits: [['src/core/hunt/drag.js', 'is(inst, m, FAR) ? 1 : 2)', 'is(inst, m, FAR) ? 1 : 5)']] },
   { name: 'Far Hook runs out ahead of the pull', case: 'far-hook', edits: [['src/core/hunt/drag.js', '(!waits && dist2', '(dist2']] },
   { name: 'a stunned monster swings', case: 'far-hook', edits: [['src/core/hunt/damage.js', "if (u.statuses && hasEffect(u, 'stuns')) continue;", '']] },
   { name: 'a boss is stunned', case: 'far-hook', edits: [['src/core/hunt/status.js', 'row && row.stuns && isMonster(unit)', 'row && false']] },

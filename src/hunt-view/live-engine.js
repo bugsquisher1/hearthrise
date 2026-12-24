@@ -51,7 +51,8 @@ import { xpMultFor, partyDmgFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
-export { tankTurnsOf, holdsPackOf } from './pack-hold.js';
+import { tankTurnsOf, holdsPackOf } from './pack-hold.js';
+export { tankTurnsOf, holdsPackOf };
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
 
 /* How many swings of world hashes are kept to judge a server commit against. */

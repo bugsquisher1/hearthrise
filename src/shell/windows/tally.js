@@ -20,19 +20,19 @@
 // the server's day_ends_at and clock; nothing can spend it (§6). Every control is off while an
 // intent is in flight; the window changes only from the re-read envelope and her next answer.
 // ════════════════════════════════════════════════════════════════════════
-import { tallyOf, pickWords, countsWords, resetWords, countsIn, labelOf } from '../../session/tally-sections.js';
+import { tallyOf, pickWords, storedWords, countsWords, resetWords, countsIn, labelOf } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
 import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, partyOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
-import { equipmentOf } from '../../session/item-sections.js';
+import { equipmentOf, bagRoomOf, depotOf } from '../../session/item-sections.js';
 import { WEIGHT_FOR_ROLE, ROLE_WORDS } from '../../data/hunt-tutorial.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { whole, gold, sepHtml, SEP_PART, withSeps, shortTime } from '../../render/format.js';
+import { whole, gold, listWords, sepHtml, SEP_PART, withSeps, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/tally.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -170,8 +170,18 @@ export function takeWhyOf(tally, hunting, suggest) {
   return left <= 0 ? t('tally.board_spent', { n: countWord(tally.perDay) }) : left === 1 && tally.held.length ? t('tally.board_last') : '';
 }
 
+/* The end of a paid row: what went to Storage, '' when the bag took it all. */
+const storedNote = (x) => { const items = storedWords(x, itemNameFor); return items.length ? '. ' + t('tally.stored', { items: listWords(items, items.length) }) : ''; };
+
+/* A pay the bag had no room for: what she handed over, if anything, and what she sent to Storage (2340-tally-to-storage.sql). */
+function paidStoredSay(paid) {
+  const items = storedWords(paid, itemNameFor), kept = [paid.item, paid.cache].filter((id) => id && !paid.stored.includes(id));
+  return t(kept.length ? 'tally.say_paid_part' : 'tally.say_paid_stored', { gold: whole(paid.gold), items: listWords(items, items.length),
+    kept: kept.length ? (kept[0] === paid.item ? pickWords(paid, itemNameFor) : cacheWords(paid.cache)) : '' });
+}
+
 /**
- * What Tamsin says, from the server's section alone: a done task first (the cap, the bag, the way home), then the held
+ * What Tamsin says, from the server's section alone: a done task first (the cap, too little room in the bag and Storage, the way home), then the held
  * task nearest done (counting, or just taken), then with nothing held a pay she just made (`justPaid`), the cap, her
  * story on a first visit, or her board. '' with no section. `firstMeet`: this opening began with no weight asked (her window
  * asks for one at once, so her story must outlive that answer); left out, no weight is a first visit. Pure.
@@ -189,6 +199,7 @@ export function keeperSay(tally, hunting, justPaid, firstMeet) {
   if (open) return t('tally.say_taken', { task: titleOf(open.task, open.target), ground: huntName(open.hunt) });
   /* nothing held: a pay she just made invites the next take (played 11-12: once a task is taken, that task speaks) */
   const paid = tally.recent[0];
+  if (justPaid && paid && (paid.stored || []).length) return paidStoredSay(paid);
   if (justPaid && paid) return t(paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid', { gold: whole(paid.gold), pick: pickWords(paid, itemNameFor), cache: paid.cache ? cacheWords(paid.cache) : '' });
   if (capped) return t('tally.say_capped_none', { n: countWord(tally.perDay) });
   return t((firstMeet ?? !tally.weight) && !tally.recent.length ? 'tally.say_first' : 'tally.say_none');
@@ -396,7 +407,7 @@ renderTally.patch = function patchTally(body, ctx) {
   cls(root.querySelector('.ht-paid-head'), 'is-on', paidList.length > 0);
   text(root.querySelector('.ht-paid-head span'), t('tally.head_paid'));
   rows(root.querySelector('.ht-paid'), paidList, { key: (x) => x.claim, build: () => element(ctx.doc, '<li class="ht-paid-row"></li>'),
-    patch: (li, x) => text(li, t(x.cache ? 'tally.paid_row_cache' : 'tally.paid_row', { task: (tallyTask(x.task) || { label: x.task }).label, gold: gold(x.gold), pick: pickWords(x, itemNameFor), cache: x.cache ? cacheWords(x.cache) : '' })) });
+    patch: (li, x) => text(li, t(x.cache ? 'tally.paid_row_cache' : 'tally.paid_row', { task: (tallyTask(x.task) || { label: x.task }).label, gold: gold(x.gold), pick: pickWords(x, itemNameFor), cache: x.cache ? cacheWords(x.cache) : '' }) + storedNote(x)) });
   /* HER BOARD: the tasks you don't hold; one line says why every Take is off, or what a first Take asks for. */
   text(root.querySelector('.ht-board-head span'), t('tally.head_board'));
   const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);
@@ -444,9 +455,11 @@ renderTally.patch = function patchTally(body, ctx) {
     runIntent(sc, repaint, () => setTally(ctx.account, cs, { weight: suggest.weight }), '', () => { sc.stale = true; return ''; }, cs)
       .then((r) => { if (!r.ok && !sc.pending) { sc.msg = ''; repaint(); } });
   }
-  /* VISITING HER IN TOWN: a done task due today is paid by her answer to ONE ask (the server decides what). */
-  const due = tally && !hunting && tally.paidToday < tally.perDay ? tally.held.filter((x) => x.done && x.wait !== 'bag_full') : [];
-  const key = due.map((x) => x.task + '@' + x.doneAt).join(',');
+  /* VISITING HER IN TOWN: a done task due today is paid by her answer to ONE ask (the server decides what). One that found too little
+     room is asked for again as the window opens and whenever the bag's or Storage's count of kinds moves. */
+  const due = tally && !hunting && tally.paidToday < tally.perDay ? tally.held.filter((x) => x.done) : [];
+  const bag = bagRoomOf(cs), depot = depotOf(cs);
+  const key = due.map((x) => x.task + '@' + x.doneAt + (x.wait ? ':' + (bag && bag.used - bag.cap) + ':' + (depot && depot.used - depot.cap) : '')).join(',');
   if (due.length && sc.collected !== key && !sc.pending && ctx.account) {
     sc.collected = key;
     runIntent(sc, repaint, () => collectTally(ctx.account, cs), t('tally.checking'),

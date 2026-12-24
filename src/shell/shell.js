@@ -49,7 +49,7 @@ import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn, calmOn } from './shell-hud.js';
-import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
+import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, createPlateTall, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
@@ -391,7 +391,7 @@ export function mountShell(root, o) {
   const dockHome = new WeakMap();
   /* The World edges the docked HUD widgets cover ({left, right, top, bottom}),
      published only when they change, so the camera frames the playable area beside them. */
-  let lastInset = '';
+  let lastInset = ''; const plateTall = createPlateTall();
   function insetNow(alertToo = true) {
     const b = shell.getBoundingClientRect(), box = { width: b.width, height: b.height };
     const widgets = [];
@@ -400,15 +400,15 @@ export function mountShell(root, o) {
       if (hud.isMoved(el.getAttribute('data-hs-widget')) || el.querySelector(':scope > .hk-tasks')) continue;   // the player's own, like a floating window; the Tasks list lies over the World (widgets/iron-tasks.js)
       const r = el.getBoundingClientRect();
       const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left;
-      widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: rel(r, left) });
+      widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: Object.assign(rel(r, left), { height: plateTall(el, r.height) }) });
     }
-    /* THE COACH NEVER LIES ON THE HERO (playtest 10-29 #10; audit F1, F13): the phone's card at the hunt bar's right end, the desktop's in the left column (hud-room.js
-       dockCoach), the camera framing the World beside it. So is an alert in a hunt (`alertToo`; heroAt asks without it): the phone's by its half, the desktop's, only one no place cleared (hud-room.js onSpot: a whisper slid the whole World, QA pass 11), by the SIDE costing less. */
+    /* What else the camera clears: a phone's coach card at the hunt bar's right end (playtest 10-29 #10), and an alert in a hunt (`alertToo`; heroAt asks without it): the phone's by its half, the desktop's, only one no place cleared (hud-room.js onSpot: a whisper slid the whole World, QA pass 11), by the SIDE costing less.
+       Never a desktop's coach card: it stands clear of the hero, and every window folds it, so the World slid 136 px beside the Great Hearth as each opened and closed (Tyler 2026-12-24; WC-14). */
     const side = (r) => (r.left + r.width / 2 - b.left < b.width / 2 ? 'tl' : 'tr');
     const shown = (el) => { const r = el && el.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
     const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]');
-    const card = bar && (phoneMq.matches || bar.matches('.is-coach-docked:not(.is-coach-tight, .is-coach-waiting)')) ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;   // a tip's 260 px past the Party panel's 250 moves nothing: windows fold it, and the World hopped (HS-26); one waiting unseen for room (iron-tip.js) covers nothing
-    if (card && (phoneMq.matches || card.right - b.left > hudInsetOf(widgets, box).left + 12)) widgets.push({ anchor: side(card), rect: rel(card) });
+    const card = bar && phoneMq.matches ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;
+    if (card) widgets.push({ anchor: side(card), rect: rel(card) });
     const alert = alertToo && fightOn(opts) && (phoneMq.matches || onSpot()) ? shown(screenHud.querySelector('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list')) : null;
     if (alert) {
       const q = rel(alert), clear = phoneMq.matches ? null : hudInsetOf(widgets, box);

@@ -184,7 +184,7 @@ export const MUTANTS = {
     js: ['src/session/tally-sections.js', [['const SEEN = new WeakMap();', 'const SEEN = new WeakMap();\nlet FIRST = null;'],
       ['  SEEN.set(raw, out);\n  return out;', '  SEEN.set(raw, out);\n  FIRST = FIRST || out;\n  return FIRST;']]] },
   notice_every_page: { arm: 'TT-12', why: 'the payment notice is not keyed by the claim: every page tells it again',
-    js: ['src/shell/alerts.js', [["out.push({ id: 'tally:' + p.claim,", "out.push({ id: 'tally:' + p.claim + ':' + Math.random(),"]]] },
+    js: ['src/shell/tally-asks.js', [["return { id: 'tally:' + p.claim,", "return { id: 'tally:' + p.claim + ':' + Math.random(),"]]] },
   cut_moves_open: { arm: 'TT-13', why: 'a cut count brings an open task down to it',
     file: [CUR, 'delete from public.hr_tally_pieces;\n', HELD_STEP + 'delete from public.hr_tally_pieces;\n'] },
   open_ends_at_row: { arm: 'TT-13', why: 'an open task finishes at the row\'s count',

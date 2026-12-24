@@ -52,6 +52,8 @@
 //   IH-33 the effects beside the Level (owner 2026-12-23): good left, bad right; a worn Signature keeps its place next to the Level at work, waiting and ready;
 //         an effect names what it does, its item, ability or creature, and the hero that cast it; a shield shows what is left of it; off until ticked;
 //         its switch is a row of Combat Rules, More, and nothing of it stands on the bar (owner 2026-12-24: "it really ruins the action bar look entirely")
+//   IH-36 the Ammo window offers every better shot the hero can use, wherever it stands: carried, in Storage, the Shop's by the shot, and the best nobody
+//         has; the one pressed takes the place of the bar's own pick, and a slot with a condition stays (Tyler 2026-12-24)
 //   IH-34 an ability's rows say all it does: its number against the basic attack, and what a weapon's own ability adds to it (2026-12-23)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
@@ -113,7 +115,8 @@ import { settingsInHunt } from '../src/shell/bar-draft.js';
 import { costLine } from '../src/shell/cast-facts.js';
 import { lowItems } from '../src/shell/low-supply.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
-import { fitsSlot, carriedFor, emptySocketTip } from '../src/shell/widgets/iron-equip.js';
+import { pickShot } from '../src/shell/bar-assign.js';
+import { fitsSlot, carriedFor, emptySocketTip, ammoOffers, takeOf } from '../src/shell/widgets/iron-equip.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
@@ -181,7 +184,7 @@ function underIron(run) {
 }
 
 const SETTING33 = ROWS33['panel.effects'];
-const REAL = { effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { ammoOffers, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -281,12 +284,13 @@ export function check(M) {
   const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
   ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
   ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Sweeping Blow is still locked: ' + JSON.stringify(at5[0]));
-  const cells = M.groupCells([0], [1, 2], false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true, at1[0]);
+  const cells = M.groupCells([0], 1, false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], null, true, at1[0]);
   ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
   ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
   const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
-  ok('IH-13', stops(M.groupCells([0], [1], false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], [1], false)) + ' cells with one ability and nothing to add');
-  ok('IH-13', M.mayMove(g, 0, 2, 5) && !M.mayMove(g, 1, 2, 5) && !M.mayMove(g, 1, 2, 0), 'a drop crosses the groups, or its own free slot refuses it');
+  ok('IH-13', stops(M.groupCells([0], 1, false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], 1, false)) + ' cells with one ability and nothing to add');
+  ok('IH-13', M.mayMove(g, 2, 0) && M.mayMove(g, 0, 2) && M.mayMove(g, 2, null) && !M.mayMove(g, 2, 1) && !M.mayMove(g, 1, 2), 'a drop does not cross the groups, or a supply takes part');
+  ok('IH-13', g.next === 5 && M.barGroups([{ empty: true }, cast('challenge'), { empty: true }], 'melee').next === 2, 'a new ability does not go under every other: ' + g.next);
   /* IH-14 */
   const cool = { since: 2000, cdMs: 6000 }, s = (sl, why, c, conflict) => M.slotState(sl, why, c, conflict);
   const lock = s({}, { code: 'unlock', cap: { skill: 'Ranged', level: 5 } }, cool, null);
@@ -344,6 +348,19 @@ export function check(M) {
   ok('IH-19', M.carriedFor('tank', bag19, 'iron_whetstone', at9).every((x) => x.id !== 'iron_whetstone'), 'the worn whetstone is offered again');
   const hone = M.supplyPlan('ammo', [], { ...SET, slots: [], role: 'tank' }, { count: () => 0, worn: 'iron_whetstone', bag: bag19, skills: at9 }).next;
   ok('IH-19', !!hone && hone.id === 'iron_whetstone' && hone.n === 5, 'a worn whetstone does not stand in its socket: ' + JSON.stringify(hone));
+  /* IH-36 */
+  const rung = (id, price) => ({ id: 'plain_' + id, kind: 'ammo', partner: id, amount: 0, price });
+  const offers = (o) => { const x = M.ammoOffers({ role: 'ranger', arm: 'crossbow', bag: [{ id: 'bronze_bolts', qty: 51 }], bank: [], worn: null, skills: { ranged: { level: 45 } }, hunting: false, onBar: new Set(), set: { supplySource: 'mine', onEmpty: 'switch', store: [rung('iron_bolts', 1), rung('steel_bolts', 1), rung('mithril_bolts', 2), rung('rune_bolts', 4)] }, ...o });
+    return x.list.map((r) => r.from + ' ' + r.id + (r.short ? '!' : '')).join() + ' / ' + x.get.map((r) => r.id + (r.short ? '!' : '')).join(); };
+  const shop36 = 'shop mithril_bolts,shop steel_bolts,bag bronze_bolts / mithril_bolts,rune_bolts!';
+  ok('IH-36', offers({}) === shop36, 'Bronze Bolts alone carried at Ranged 45, the window offers ' + offers({}));
+  ok('IH-36', offers({ bank: [{ id: 'steel_bolts', qty: 9 }, { id: 'rune_bolts', qty: 9 }] }) === 'storage steel_bolts,shop mithril_bolts,bag bronze_bolts,storage rune_bolts! / mithril_bolts,emberhead_bolts!', 'with bolts in Storage it offers ' + offers({ bank: [{ id: 'steel_bolts', qty: 9 }, { id: 'rune_bolts', qty: 9 }] }));
+  ok('IH-36', offers({ onBar: new Set(['mithril_bolts']) }).startsWith('shop steel_bolts') && offers({ set: { supplySource: 'mine', onEmpty: 'stop', store: [rung('iron_bolts', 1)] } }).startsWith('bag '), 'the Shop offers one the bar has, or sells with its shots off');
+  ok('IH-36', offers({ role: 'tank', arm: null, bag: [], skills: { melee: { level: 9 } } }) === ' / iron_whetstone,steel_whetstone!' && takeOf('steel_bolts', 9000) === 500 && takeOf('steel_bolts', 40) === 40 && takeOf('iron_whetstone', 9000) < 500, 'a tank is offered ' + offers({ role: 'tank', arm: null, bag: [], skills: { melee: { level: 9 } } }) + ', and a press takes ' + takeOf('steel_bolts', 9000));
+  const slot36 = (id, conditions = [], enabled = true) => ({ action: { type: 'attack_with_item', id }, conditions, join: 'and', enabled }), when = [{ type: 'target_hp', op: '<', value: 30 }];
+  const picked = (bar, id, add = false) => { const next = M.pickShot(bar, id, add); return next && next.map((w) => (w ? w.action.id : '-')).join(); };
+  ok('IH-36', picked([null, slot36('iron_bolts'), slot36('steel_bolts')], 'steel_bolts') === '-,steel_bolts,iron_bolts' && picked([slot36('rune_bolts', when), slot36('iron_bolts', [], false), slot36('iron_bolts')], 'steel_bolts') === 'rune_bolts,iron_bolts,steel_bolts', 'the pressed one is not the first used: ' + picked([null, slot36('iron_bolts'), slot36('steel_bolts')], 'steel_bolts') + ' and ' + picked([slot36('rune_bolts', when), slot36('iron_bolts', [], false), slot36('iron_bolts')], 'steel_bolts'));
+  ok('IH-36', picked([null, slot36('loaded')], 'steel_bolts') === '-,loaded' && picked([null, null], 'steel_bolts') === '-,-' && picked([null, null], 'steel_bolts', true) === 'steel_bolts,-' && picked([slot36('rune_bolts', when)], 'steel_bolts', true) === null, 'worn ammo needs no slot, and the Shop\'s needs one');
   /* ...and is named by what the weapon spends (owner 2026-12-23: "Equipment" said nothing): every role in the game */
   const spent = Object.keys(HUNT_ROLES).map((r) => r + ' ' + M.lastSlotOf(r)).sort().join();
   ok('IH-19', spent === 'healer null,mage null,melee_dps whetstone,ranger ammo,tank whetstone' && M.lastSlotOf(null) === null && M.lastSlotOf('toString') === null, 'the last slot is ' + spent);
@@ -505,11 +522,12 @@ const MUTANTS = [
   ['IH-26', 'a tip lies over what is in its column', { tipTop: (c, need, way, h, gap) => tipTop(c, need, [], h, gap) }],
   ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],
   ['IH-13', 'a Healer reads Attack first', { barGroups: (b) => barGroups(b, 'melee') }],
-  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open, o) => groupCells(at, free.length ? free : [9], open, o) }],
+  ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open, o) => groupCells(at, free ?? 9, open, o) }],
   ['IH-13', 'a locked ability is offered as free', { groupOffers: (...a) => groupOffers(...a).map((o) => ({ add: [...o.add, ...o.later.map((x) => x.id)], later: [] })) }],
   ['IH-13', 'a lock never opens', { groupOffers: (g, s, d, k) => groupOffers(g, s, d, { ...k, melee: { level: 1 } }) }],
   ['IH-13', 'the keyboard cannot reach a free slot', { rowsHtml: (c, ...a) => rowsHtml(c.map((x) => (x.empty && !x.plus && !x.later ? { ...x, slot: null } : x)), ...a) }],
-  ['IH-13', 'a drop crosses the groups', { mayMove: (p, _k, from, to) => mayMove(p, 0, from, to) || mayMove(p, 1, from, to) }],
+  ['IH-13', 'a new ability takes the first gap', { barGroups: (b, r) => { const x = barGroups(b, r); return { ...x, next: x.free[0] ?? null }; } }],
+  ['IH-13', 'a drop stays inside its group', { mayMove: (p, from, to) => mayMove(p, from, to) && (to === null || p.groups.some((x) => x.at.includes(from) && x.at.includes(to))) }],
   ['IH-14', 'a lock says no skill', { slotState: (...a) => ({ ...slotState(...a), skill: undefined }) }],
   ['IH-14', 'every condition reads as unmet', { unmetOf: (sl, r) => (r ? sl.conditions.map((c, i) => ({ c, now: r[i].now })) : []) }],
   ['IH-14', 'a cooldown hides behind the mana', { slotState: (sl, why, c, x) => slotState(sl, why, why && why.code === 'mana' ? null : c, x) }],
@@ -526,6 +544,10 @@ const MUTANTS = [
   ['IH-18', 'the shop stands before the bag', { offersOf: (...a) => offersOf(...a).reverse() }],
   ['IH-18', 'all of it lands at once', { splitOf: (n) => ({ now: n, rest: 0 }) }],
   ['IH-35', 'the Shop\'s ammunition is read as an item', { equipTipHtml: (c, id, ...a) => { if (!ITEMS[id]) throw new TypeError('rangeAtkB'); return equipTipHtml(c, id, ...a); } }],
+  ['IH-36', 'only what is carried is offered (the window Tyler had)', { ammoOffers: (n) => ({ list: carriedFor(n.role, n.bag, n.worn, n.skills, n.arm).map((r) => ({ ...r, from: 'bag' })), get: [] }) }],
+  ['IH-36', 'the weakest stands first', { ammoOffers: (n) => { const x = ammoOffers(n); return { ...x, list: x.list.reverse() }; } }],
+  ['IH-36', 'the bar keeps its old ammo first', { pickShot: (bar) => bar }],
+  ['IH-36', 'a slot with a condition is overwritten', { pickShot: (bar, id, add) => pickShot(bar.map((w) => w && { ...w, conditions: [] }), id, add) }],
   ['IH-19', 'the Equipment slot offers food', { carriedFor: (role, bag, worn) => bag.filter((r) => r.id !== worn).map((r) => ({ ...r, short: null })) }],
   ['IH-19', 'a Wand hero has a whetstone slot', { lastSlotOf: (r) => lastSlotOf(r) || 'whetstone' }],
   ['IH-19', 'a worn whetstone is not shown', { supplyPlan: (k, ...a) => ({ ...supplyPlan(k, ...a), ...(k === 'ammo' ? { next: null } : {}) }) }],
@@ -584,5 +606,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-34 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-36 hold');
 process.exit(reds.length ? 1 : 0);

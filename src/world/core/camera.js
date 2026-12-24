@@ -438,7 +438,8 @@ export function alignOf(z) {
  * tiles) a tile inside that part, and is bounded by the map's room `frame` when
  * it has one, else by the whole map. On a walked map a hero just arrived (`o.arrival`,
  * walk-scene.js: { x, y } the tile it arrived on, `w` 1 until its first step, then
- * easing to 0) near a showpiece sees it framed (showAt). `open` is the uncovered part in world art px.
+ * easing to 0) near a showpiece sees it framed (showAt); one picked in place of another hero (`o.arrival.held`: { x, y, w, h } the view that
+ * hero's screen stood on, art px) and in plain sight there finds the camera where it was (heldAt). `open` is the uncovered part in world art px.
  *
  * A HUNT ROOM (map kind 'hunt') IS FRAMED ON THE VIEWED HERO (Tyler 2026-10-22,
  * "this is ridiculous": the hero stood at the analyzer's edge with most of the
@@ -450,7 +451,7 @@ export function alignOf(z) {
  * `o.side`: the side of the medallion the last frame's view stepped to (its own `side`), kept until the other is clearly better (partySide).
  * `o.lead` / `o.leadMs` (a hunt): how far the last frame's view stood off the hero's own frame (its own `lead`; null: none yet) and how long ago: the view
  * glides from there (steadyLead). Absent, the view stands where this frame's fight puts it.
- * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, lead?: any, leadMs?: number, arrival?: {x: number, y: number, w: number}|null, from?: any, sinceMs?: number}} [o]
+ * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, lead?: any, leadMs?: number, arrival?: {x: number, y: number, w: number, held?: {x: number, y: number, w: number, h: number}|null}|null, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -466,8 +467,8 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   let own = follow(target, size, bounds, inset, mid(o.keep), margin, rule);
   /* the arrival's frame stands still where the hero arrived, and hands over to the hero's own as it walks off */
   const a = hunt ? null : o.arrival, show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;
-  if (show) {
-    const p = follow(mid(a), size, bounds, inset, mid(a), margin, { show });
+  const p = (a && a.w > 0 && heldAt(a.held, mid(a), size, inset, T)) || (show && follow(mid(a), size, bounds, inset, mid(a), margin, { show }));
+  if (p) {
     own = { x: own.x + (p.x - own.x) * a.w, y: own.y + (p.y - own.y) * a.w };
   }
   if (hunt && o.party) own = { x: own.x, y: own.y + partyLift(own, vh, inset, T, o.keep, o.party) };
@@ -483,6 +484,18 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   }
   const cam = easedCam(o.from, own, o.sinceMs);
   return Object.assign(viewAt(cam, vw, vh, z, T, inset), { side: aside.side, lead });
+}
+
+/**
+ * THE VIEW ANOTHER HERO LEFT (Tyler 2026-12-24, "camera bouncing around when i'm in menus": every hero picked beside the Great Hearth snapped the town to
+ * that hero's own frame). `held` { x, y, w, h } (art px), when this screen shows as much World and `p`, the hero picked, stands inside its uncovered
+ * part and clear of the keep-only covers by the tile its own frame would keep (a hair under it: that frame puts it exactly there); else null.
+ */
+const HELD_TILES = 0.9;
+function heldAt(held, p, size, inset, T) {
+  if (!held || Math.abs(held.w - size.w) > 1 || Math.abs(held.h - size.h) > 1) return null;
+  const K = inset.keep || cleanInset(null), m = HELD_TILES * T, x = p.x - held.x, y = p.y - held.y;
+  return x >= Math.max(inset.left, K.left) + m && x <= size.w - Math.max(inset.right, K.right) - m && y >= Math.max(inset.top, K.top) + m && y <= size.h - Math.max(inset.bottom, K.bottom) - m ? { x: held.x, y: held.y } : null;
 }
 
 /** frameView's frame for a camera already chosen (`cam`, art px): the backend's eased follow re-plans its blit here. */

@@ -16,7 +16,8 @@
 //   LD-5  in a hunt a loadout of another weapon type can't be swapped to and says what it requires, one of the same swaps the Action Bar; New, Overwrite and Delete
 //         wait for town; Hunt Supplies lists the bag's and the hunt's, and carries in with one intent
 //   LD-6  a hero stands for each loadout, painted; the one in use says so; a gold corner marks each piece Equip would change, never a Rare it keeps on, and the head counts them
-//   LD-7  a tile dragged inside its group moves; dropped on another group it stays
+//   LD-7  a tile dragged onto another trades places, an ability across the two ability groups too, and on an empty tile it is the last; a supply
+//         never lands among the abilities
 //   LD-8  the switch off: today's Hunt Preparation, the new page, its sheet and its words never asked for
 //   LD-9  one name everywhere: the window, the Action Bar's press, Settings and the coach say Loadouts, and Hunts opens it from its own Loadout list
 //   LD-11 a hero's name of twenty letters stands whole in Party Readiness beside the longest reason, in three languages
@@ -35,7 +36,7 @@
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
-// ci-step: in-page-71 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
+// ci-step: in-page-76 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/loadouts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
@@ -267,7 +268,8 @@ async function stands(open, fails) {
 }
 
 async function drags(open, fails) {
-  const r = await window1(open, L.kits());
+  /* (Packs holds Offense alone: two Support abilities in its last slots) */
+  const r = await window1(open, (e) => { L.kits()(e); for (const [i, id] of [[17, 'challenge'], [18, 'dig_in']]) e.hunt_settings.slots[i] = { action: { type: 'ability', id }, conditions: [], join: 'and', usable: true }; });
   if (!r.ok) { fails.push('LD-7 Loadouts did not open'); await r.ctx.close(); return; }
   const { page, s } = r;
   const bar = () => page.evaluate((w) => [...document.querySelectorAll(w + '.ld-grp')].map((g) => [...g.querySelectorAll('.ld-cell[data-tip^="slot."]')].map((c) => c.getAttribute('aria-label').split(',')[0]).join('>')), W);
@@ -282,6 +284,21 @@ async function drags(open, fails) {
   await drag(await mid(0, 0), await mid(0, 1));
   const now = await bar(), a = was[0].split('>'), b = now[0].split('>');
   if (b[0] !== a[1] || b[1] !== a[0] || now[1] !== was[1]) fails.push('LD-7 a tile dragged onto the next one does not trade places: ' + JSON.stringify([was, now]));
+  /* one order through both ability groups: the first of one takes the place of the first of the other */
+  const first = (g) => page.evaluate(([w, i]) => { const e = document.querySelectorAll(w + '.ld-grp')[i].querySelector('.ld-cell[data-tip^="slot."]'); return e && [e.getAttribute('aria-label').split(',')[0], e.querySelector('.ld-pri').textContent]; }, [W, g]);
+  const one = await first(1), two = await first(2);
+  if (!one || !two) fails.push('LD-7 the fixture holds no ability in one of the groups: ' + JSON.stringify([one, two]));
+  else {
+    const rank = (name) => page.evaluate(([w, q]) => { const e = [...document.querySelectorAll(w + '.ld-cell[data-tip^="slot."]')].find((c) => c.getAttribute('aria-label').startsWith(q + ',')); return e.querySelector('.ld-pri').textContent; }, [W, name]);
+    await drag(await mid(1, 0), await mid(2, 0));
+    if (await rank(one[0]) !== two[1] || await rank(two[0]) !== one[1]) fails.push('LD-7 an ability dropped on the other group does not trade priorities: ' + JSON.stringify([one, two, await rank(one[0]), await rank(two[0])]));
+    const all = await page.evaluate((w) => document.querySelectorAll(w + '.ld-pri').length, W), high = await rank(one[0]) === '1' ? 1 : await rank(two[0]) === '1' ? 2 : 0;
+    if (high) {
+      const free = await page.evaluate(([w, i]) => [...document.querySelectorAll(w + '.ld-grp')[i].querySelectorAll('.ld-cell')].findIndex((c) => c.classList.contains('is-empty')), [W, 3 - high]);
+      await drag(await mid(high, 0), await mid(3 - high, free));
+      if (await rank((high === 1 ? one : two)[0]) !== String(all)) fails.push('LD-7 an ability dropped on an empty tile is not the last: ' + await rank((high === 1 ? one : two)[0]) + ' of ' + all);
+    }
+  }
   if (wrote(s).length) fails.push('LD-7 a drag sent ' + JSON.stringify(wrote(s)));
   await close(r, fails, 'LD-7');
 }
@@ -638,7 +655,8 @@ const MUTANTS = [
   ['LD-6 a Rare that stays on is marked to change', DIR + 'loadout-bar.js', ' || (!!g && !!now && !g.piece && !g.gone && g.id === now.id)', ''],
   ['LD-6 no piece is marked', DIR + 'loadout-bar.js', "(changed.includes(slot) ? ' is-new' : '')", "''"],
   ['LD-7 a tile\'s picture takes the pointer', 'src/styles/iron-loadouts.css', 'overflow: hidden; pointer-events: none; }\n:root[data-ui="iron"] .ld-ico >', 'overflow: hidden; }\n:root[data-ui="iron"] .ld-ico >'],
-  ['LD-7 a tile leaves its group', DIR + 'grid.js', "&& li.getAttribute('data-grp') === grp", ''],
+  ['LD-7 a tile leaves its group', DIR + 'grid.js', "&& kindOf(li.getAttribute('data-grp')) === kindOf(grp)", ''],
+  ['LD-7 an ability stays in its group', DIR + 'grid.js', "grp !== 'supplies' ? 'abilities' : grp", 'grp'],
   ['LD-8 Loadouts is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
   ['LD-10 Configure Action opens beside the loadout', 'src/styles/iron-loadouts.css', '> .hs-win-body:not(.is-page):not([hidden]) {', '> .hs-win-body:not(.is-page) {'],
   ['LD-9 the Action Bar still says Hunt prep', 'src/shell/widgets/action-bar.js', "prepName(iron ? t('windows.loadouts') : PREP.label));", 'prepName(PREP.label));'],

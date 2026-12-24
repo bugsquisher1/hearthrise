@@ -125,7 +125,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
 import { ROOT, UID, serve, SDK_STUB, waitWin, openFar } from './_client-harness.mjs';
-import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { harnessFail, judge, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { pressAccount } from './_bar.mjs';
@@ -2890,8 +2890,11 @@ async function fallenPage(browser, base, vp, shots) {
   return fails;
 }
 
-async function pageRules(overrides, shots) {
+/* `stopAtFirst`: a mutant's run ends at its first red line (tests/_mutant-verdict.mjs), where it used to play every block after it: 48 s a
+   mutant, 40 of in-page-13's 56 minutes (run 51508163379). */
+async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
   const fails = [];
+  if (stopAtFirst) stopAtFirstRed(fails);
   const { server, port } = await serve(overrides);
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
@@ -3383,10 +3386,12 @@ async function pageRules(overrides, shots) {
           if (!off || l.length !== 1 || l[0].body.p_slot !== 1) fails.push('UI-9 [' + tag + '] Leave party sent ' + JSON.stringify(l.map((c) => c.body)) + (off ? '' : ', on while in flight'));
         } else fails.push('UI-9 [' + tag + '] Y did not open the Party window for character 1 in town');
       } else fails.push('UI-3 [' + tag + '] the Party window did not open for character 1');
-      } catch (e) { fails.push(harnessFail('[' + tag + '] a page step', e)); }
+      } catch (e) { if (e === FIRST_RED) throw e; fails.push(harnessFail('[' + tag + '] a page step', e)); }
       if (errors.length) fails.push('UI-4 [' + tag + '] console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
+  } catch (e) {
+    if (e !== FIRST_RED) throw e;
   } finally {
     await browser.close();
     server.close();
@@ -3777,7 +3782,7 @@ async function main() {
   for (const [name, file, from, to] of onlyPure ? [] : picked(PAGE_MUTANTS)) {
     const text = await readFile(join(ROOT, file), 'utf8');
     if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => pageRules({ [file]: text.replace(from, to) }, null)), counts));
+    console.log(report(name, await judge(() => pageRules({ [file]: text.replace(from, to) }, null, { stopAtFirst: true })), counts));
   }
   const n = picked(PURE_MUTANTS).length + (onlyPure ? 0 : picked(PAGE_MUTANTS).length);
   console.log(exitOf(counts) ? 'party-ui --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'party-ui --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');

@@ -47,12 +47,13 @@ const onPixelOf = (T) => (v) => Math.round(v * T) / T;
 
 /**
  * @param {object} map  compileMap() output (kind 'town' or 'home')
- * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null), front?: () => boolean}} o
+ * @param {{at?: [number, number]|null, sprites: object, openClasses: string[], maps: object, heroSprite?: () => string, heroDye?: () => (string|null), heroGlow?: () => (string|null), heroMount?: () => (string|null), held?: object|null, front?: () => boolean}} o
  *   at: where the hero stood last on this map; maps: map rows by id (exits);
  *   heroSprite: the hero's outfit sprite id (src/session/hero-look.js), read every frame; heroDye: its colors' key, the same;
  *   front: a tap on the tall part of a thing sends the hero before it (the new interface); absent, to the tile tapped;
  *   props: fixed props this scene adds to the map ([{id, x, y, ref, plate?}]: the sandbox signs,
  *   src/world/sandbox-scene.js), drawn like a home's furniture and never blocking a step;
+ *   held: the view another hero's screen stood on as this one was picked (camera.js heldAt), or null;
  *   units(now): extra display-only units drawn with the scene's people (the sandbox's wanderer)
  */
 export function createWalkScene(map, o) {
@@ -60,7 +61,7 @@ export function createWalkScene(map, o) {
   const steer = createSteer(map, o.at || map.start);
   let propsKey = null, props = [];
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
-  let framed = null, framedAt = 0;   // the arrival's hold on the camera, 0..1 before easing
+  let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
   const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites }) : null;
 
   /* WHERE A TAP ON A THING SENDS THE HERO: to the tile tapped (beside it: the thing blocks). A tap on the tall part of its art lands on a tile
@@ -105,6 +106,7 @@ export function createWalkScene(map, o) {
       const here = steer.cell(), hold = steered || sent || here[0] !== arrived[0] || here[1] !== arrived[1] ? 0 : 1, by = Math.max(0, now - framedAt) / ARRIVAL_LEAVE_MS;
       framed = framed === null ? hold : hold ? Math.min(1, framed + by) : Math.max(0, framed - by);
       framedAt = now;
+      if (!framed) held = null;
       const f = map.focus;
       /* The hero is drawn on whole art pixels and the camera is led by THAT
          pixel, not by the fraction, so the hero and the ground under it move
@@ -119,7 +121,7 @@ export function createWalkScene(map, o) {
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
-        arrival: framed > 0 ? { x: arrived[0], y: arrived[1], w: framed * framed * (3 - 2 * framed) } : null,
+        arrival: framed > 0 ? { x: arrived[0], y: arrived[1], w: framed * framed * (3 - 2 * framed), held } : null,
         units, bubbles: [], props: o.props && o.props.length ? props.concat(o.props) : props,
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */

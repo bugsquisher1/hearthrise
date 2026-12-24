@@ -108,6 +108,7 @@ import { ROOT, WORKFLOW, parseWorkflow, flatSteps, buildPlan, SKIP } from './run
 import { isGated, isProofCommand, unwrapGate, GATE_PREFIX } from '../tools/lib/guard-deps.mjs';
 import { NIGHT_RUNS } from '../tools/lib/night-proofs.mjs';
 import { readHeaders, generate, regionSteps, headerSteps, REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
+import { BACKGROUND, SLOT_SHELL, WAIT_STEP } from '../tools/lib/side-by-side.mjs';
 import { GATE_JOB, JOB_IFS, jobIfs, jobClass } from '../tools/lib/release-proof.mjs';
 
 /* CI-SHAPE-18's words: the gate's own if:, its verdict command and the env line that hands it every result. */
@@ -819,6 +820,16 @@ async function selftest() {
       if (!h.errors.length) throw harness('--selftest: the header reader took a step name with ": " (tools/lib/ci-register.mjs headerSteps)');
       return withHeaders({ ...headers, errors: [...headers.errors, ...h.errors] });
     }],
+    /* the side-by-side jobs (tools/lib/side-by-side.mjs), each line of theirs wrong in turn */
+    ...[['a guard of a side-by-side job left in the foreground (it holds the others up)', BACKGROUND, () => []],
+      ['a side-by-side job that never waits (its uploads read before the guards end)', WAIT_STEP[1], () => []],
+      ['a background step in a job that runs one at a time (the guards share one tree)', `        shell: ${SLOT_SHELL}`, () => ['        shell: bash']],
+    ].map(([label, line, to]) => [label, 'CI-SHAPE-13', () => {
+      const at = lines.indexOf(line);
+      if (at < 0) throw harness(`--selftest: no "${line.trim()}" in the workflow`);
+      const ls = [...lines]; ls.splice(at, 1, ...to());
+      return withHeaders(headers, ls.join('\n'));
+    }]),
   );
 
   /* CI-SHAPE-18: the gate planted wrong, one way at a time (the workflow's own gate block, edited) */

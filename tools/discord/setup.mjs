@@ -108,20 +108,24 @@ function placing(w) {
   if (!value('map')) stop('--map <file> is needed');
   const map = JSON.parse(fs.readFileSync(value('map'), 'utf8'));
   const by = new Map(w.channels.map((c) => [c.id, c]));
-  if (!by.has(map.huntera)) stop('the map does not name an existing Huntera channel');
-  huntera = map.huntera;
+  // "hidden": Discord leaves private channels out of the list a bot gets, so the bot cannot reach this one at all.
+  // Then no category from before may be edited either, because the hidden channel sits in one of them.
+  if (map.huntera !== 'hidden' && !by.has(map.huntera)) stop('the map does not name an existing Huntera channel');
+  if (map.huntera !== 'hidden') huntera = map.huntera; else if (w.channels.some((c) => guess(c) === 3)) stop('the Huntera channel is in the list, name it');
+  const keep = map.huntera === 'hidden' ? Object.keys(map.place || {}).filter((id) => by.get(id)?.type === CATEGORY) : [];
+  if (keep.length) stop('with the Huntera channel hidden, no earlier category may be placed');
   const want = new Map(CATEGORIES.flatMap((cat) => [[cat.key, { ...cat, type: CATEGORY, cat: null }], ...cat.channels.map((c) => [c.key, { type: TEXT, ...c, staff: cat.staff, cat: cat.key }])]));
   const at = new Map();
   const put = (key, c) => {
     const x = want.get(key); if (!x) stop(`the layout has no "${key}"`);
     if (at.has(key)) stop(`two channels are placed at "${key}"`);
-    if (c.id === huntera || c.id === by.get(huntera).parent_id) stop('the Huntera channel and its category stay as they are');
+    if (huntera && (c.id === huntera || c.id === by.get(huntera).parent_id)) stop('the Huntera channel and its category stay as they are');
     const text = (t) => t === TEXT || t === NEWS;
     if (c.type !== x.type && !(text(c.type) && text(x.type))) stop(`#${c.name} is ${TYPE[c.type]}, "${key}" is ${TYPE[x.type]}`);
     at.set(key, c);
   };
   for (const [id, key] of Object.entries(map.place || {})) { if (!by.has(id)) stop(`no channel ${id}`); put(key, by.get(id)); }
-  const placed = new Set([...at.values()].map((c) => c.id)), left = new Set([huntera, ...(map.leave || [])]);
+  const placed = new Set([...at.values()].map((c) => c.id)), left = new Set([...(huntera ? [huntera] : []), ...(map.leave || [])]);
   const lost = [];
   for (const c of w.channels) {
     if (placed.has(c.id) || left.has(c.id)) continue;
@@ -153,7 +157,7 @@ const tags = (x) => (x.tags || []).map((t) => ({ name: t.replace('!', ''), moder
 
 async function plan() {
   const w = await world(), { want, at } = placing(w), hunt = w.channels.find((c) => c.id === huntera);
-  console.log(`LEFT ALONE  #${hunt.name} (Huntera guild chat)${hidden(hunt, w.guild) ? '' : ', visible to everyone on the server'}`);
+  console.log(hunt ? `LEFT ALONE  #${hunt.name} (Huntera guild chat)` : 'LEFT ALONE  the Huntera guild chat, which is private and out of the bot\'s reach');
   for (const [key, x] of want) {
     const c = at.get(key), pad = x.cat ? '    ' : '';
     if (c) console.log(`${pad}keep   ${c.name === x.name ? x.name : `${c.name} -> ${x.name}`}${x.staff && !hidden(c, w.guild) ? '  BECOMES PRIVATE' : ''}`);
@@ -164,7 +168,7 @@ async function plan() {
   for (const c of w.channels.filter((x) => (x.type === TEXT || x.type === NEWS) && x.id !== huntera)) {
     try {
       const ms = await get(`/channels/${c.id}/messages?limit=50`), hooks = [...new Set(ms.filter((m) => m.webhook_id).map((m) => m.author.username))];
-      console.log(`#${c.name}: ${ms.length >= 50 ? '50+' : ms.length} messages, last ${ms[0]?.timestamp.slice(0, 10) || 'never'}${hooks.length ? `, webhook ${hooks.join(' and ')}` : ''}`);
+      console.log(`#${c.name}: ${ms.length >= 50 ? '50+' : ms.length} messages by ${new Set(ms.filter((m) => !m.webhook_id && !m.author.bot).map((m) => m.author.id)).size} people, last ${ms[0]?.timestamp.slice(0, 10) || 'never'}${hooks.length ? `, webhook ${hooks.join(' and ')}` : ''}`);
     } catch (e) { console.log(`#${c.name}: ${/50001/.test(e.message) ? 'the bot cannot see it' : e.message}`); }
   }
 }
@@ -172,7 +176,7 @@ async function plan() {
 async function apply() {
   const w = await world(), g = w.guild, { want, at } = placing(w);
   if (!w.mine) stop('the bot has no role of its own; invite it with the permissions link');
-  const before = JSON.stringify(w.channels.find((c) => c.id === huntera));
+  const before = w.channels.find((c) => c.id === huntera);
   const dir = path.join(HOME, '.hearthrise'); fs.mkdirSync(dir, { recursive: true });
   const backup = path.join(dir, `discord-backup-${Date.now()}.json`);
   fs.writeFileSync(backup, JSON.stringify({ guild: g, channels: w.channels, huntera, at: new Date().toISOString() }, null, 1));
@@ -229,11 +233,13 @@ async function apply() {
     }
   }
 
-  const rules = await get(`/guilds/${g.id}/auto-moderation/rules`);
-  for (const f of FILTER) {
+  // The filter covers a whole server, so it waits until the Huntera channel's id is known and can be left out of it.
+  const spare = huntera || value('spare'), rules = await get(`/guilds/${g.id}/auto-moderation/rules`);
+  if (!spare) console.log('word filter left off: it needs the Huntera channel\'s id (--spare <id>)');
+  for (const f of spare ? FILTER : []) {
     if (rules.some((r) => r.name === f.name || (f.trigger_type !== 1 && r.trigger_type === f.trigger_type))) continue;
     await send('POST', `/guilds/${g.id}/auto-moderation/rules`, { name: f.name, event_type: 1, trigger_type: f.trigger_type, trigger_metadata: f.trigger_metadata, enabled: true,
-      actions: [{ type: 1, metadata: { custom_message: f.say } }, { type: 2, metadata: { channel_id: ids['mod-log'] } }], exempt_channels: [huntera], exempt_roles: [roles.dev, roles.mod] });
+      actions: [{ type: 1, metadata: { custom_message: f.say } }, { type: 2, metadata: { channel_id: ids['mod-log'] } }], exempt_channels: [spare], exempt_roles: [roles.dev, roles.mod] });
     console.log(`filter ${f.name}`);
   }
 
@@ -255,11 +261,11 @@ async function apply() {
     console.log('join questions');
   }
 
-  const now = await get(`/guilds/${g.id}/channels`), strip = (s) => { const { position, last_message_id, ...o } = typeof s === 'string' ? JSON.parse(s) : s; return JSON.stringify(o); };
-  if (strip(before) !== strip(now.find((c) => c.id === huntera))) stop('the Huntera channel is not what it was before this run');
+  const now = await get(`/guilds/${g.id}/channels`), strip = ({ position, last_message_id, ...o }) => JSON.stringify(o);
+  if (before && strip(before) !== strip(now.find((c) => c.id === huntera))) stop('the Huntera channel is not what it was before this run');
   const gone = w.channels.filter((c) => !now.some((x) => x.id === c.id));
   if (gone.length) stop(`missing afterwards: ${gone.map((c) => c.name).join(', ')}`);
-  console.log(`\ndone. The Huntera channel is unchanged and all ${w.channels.length} earlier channels are still there.${w.community ? '' : ' Next: Community, then run this again.'}`);
+  console.log(`\ndone. The Huntera channel was not touched and all ${w.channels.length} earlier channels are still there.${w.community ? '' : ' Next: Community, then run this again.'}`);
 }
 
 async function undo() {

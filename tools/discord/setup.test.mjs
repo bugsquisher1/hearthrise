@@ -71,7 +71,7 @@ r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 const backup = /backup (.+)/.exec(r.out)[1].trim();
 assert.equal(S.channels.find((c) => c.id === '104').name, 'patch-notes'); assert(!byName('help')); assert(!S.messages[byName('welcome').id][0].content.includes('stuck'));
 assert.notEqual(BigInt(byName('staff-chat').permission_overwrites.find((o) => o.id === '1').deny) & 1024n, 0n);
-assert.equal(byName('clan-recruitment').parent_id, byName('Archive').id);
+assert.equal(byName('clan-recruitment').parent_id, byName('Havora').id);
 S.guild.features = ['COMMUNITY', 'NEWS'];
 r = await run('apply', '--map', mapFile, '--onboarding', '--icon'); assert.equal(r.code, 0, r.out);
 assert(byName('help')); assert.equal(byName('patch-notes').type, 5); assert.equal(S.messages[byName('welcome').id].length, 1); assert(S.messages[byName('welcome').id][0].content.includes('stuck'));
@@ -81,5 +81,10 @@ assert.equal(S.channels.length, n); assert.deepEqual(wrote.slice(w0).map((x) => 
 assert.deepEqual(S.channels.find((c) => c.id === '103'), hunt); assert(wrote.every((x) => !x.k.startsWith('DELETE')));
 r = await run('undo', '--backup', backup); assert.equal(r.code, 0, r.out);
 for (const c of start) assert.deepEqual(S.channels.find((x) => x.id === c.id), c);
+// A private Huntera channel the list leaves out: no earlier category is edited, and the word filter waits for the id.
+S.channels = copy(start).filter((c) => c.id !== '103'); S.rules = []; S.guild.features = [];
+map({ huntera: 'hidden', place: { 101: 'town', 102: 'general' }, leave: ['104', '105', '106', '107', '108'] }); r = await run('apply', '--map', mapFile); assert.match(r.out, /no earlier category/);
+map({ huntera: 'hidden', place: { 102: 'general' }, leave: ['101', '104', '105', '106', '107', '108'] }); r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
+assert.equal(S.rules.length, 0); assert.deepEqual(S.channels.find((c) => c.id === '101'), start[0]);
 server.close(); fs.rmSync(home, { recursive: true });
 console.log(`ok: ${wrote.length} writes, none to the Huntera channel, second run changed nothing, undo put every earlier channel back`);

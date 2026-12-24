@@ -27,7 +27,9 @@ export const CATEGORIES = [
   ] },
   { key: 'town', name: 'Havora', channels: [
     { key: 'general', name: 'general', topic: 'Anything Hearthrise. Or not Hearthrise.' },
+    { key: 'game-discussion', name: 'game-discussion', optional: true, topic: 'Builds, Depths, bosses, what to do next.' },
     { key: 'find-a-party', name: 'find-a-party', topic: 'Looking for people to hunt with. Say your Level, your weapon and when you play.' },
+    { key: 'clan-recruitment', name: 'clan-recruitment', optional: true, topic: 'Clans looking for members, and members looking for clans.' },
     { key: 'screenshots', name: 'screenshots', topic: 'Drops, builds, wipes, weird stuff.' },
     { key: 'hall-of-fame', name: 'hall-of-fame', optional: true, readOnly: true, topic: 'Firsts, records and things worth bragging about.' },
     { key: 'bot-commands', name: 'bot-commands', topic: 'Look up heroes, items and hunting grounds without filling up general.' },
@@ -59,8 +61,8 @@ export const CATEGORIES = [
   ] },
   // Channels from before that players no longer need. Hidden, with every message still in them.
   { key: 'archive', name: 'Archive', staff: true, optional: true, channels: [
-    { key: 'clan-recruitment', name: 'clan-recruitment', optional: true },
     { key: 'clan-leaders', name: 'clan-leaders', optional: true },
+    { key: 'old-rules', name: 'old-rules-and-info', optional: true },
     { key: 'old-bug-reports', name: 'old-bug-reports', optional: true },
     { key: 'old-suggestions', name: 'old-suggestions', optional: true },
   ] },

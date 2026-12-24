@@ -14,6 +14,9 @@ import { observeSessions } from '../session/session-observers.js';
 import { followLanguage } from '../session/language-pick.js';
 import { attach as recordHunts } from '../hunt-view/summary-recorder.js';
 import { followWorkSwitch } from '../session/work-switch.js';
+import { lateImport } from '../utils/late-import.js';
+import { steamShell } from '../net/steam.js';
+import { trackOnce } from '../net/observability.js';
 
 /* Every hero the account opens is recorded for its hunt summary from its first envelope, so no hunt event is played unseen while
    the summary window's code waits for its first open (src/shell/renderers.js windowDoor). Registered here, before boot.js makes
@@ -60,3 +63,11 @@ export { HERO_READERS } from '../net/hero-readers.js';
 export { mountSoundWatch, mountPicturesBack, mountTownCriers, mountNoticeWatch } from '../shell/watch-doors.js';
 /* the new interface's first screens: only their door ships with the game half (SITE-10) */
 export { loadEntry, entryOf } from './iron/entry-door.js';
+/* Sign in with Steam: boot.js asks for it only in the desktop app, and only with Steam running does its file come, by URL, so no browser ever
+   fetches it. The shell is reported once, telemetry only. */
+const STEAM_DOOR = new URL('./steam-door.js', import.meta.url).href + new URL(import.meta.url).search;
+export const openSteamDoor = (o) => {
+  const steam = steamShell(o.win);
+  if (steam) trackOnce('desktop_shell', { steam: steam.available, demo: steam.demo }, 'desktop_shell');
+  return steam && steam.available ? lateImport(STEAM_DOOR).then((m) => m.openSteamDoor({ ...o, steam })) : Promise.resolve(false);
+};

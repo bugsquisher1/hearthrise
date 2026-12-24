@@ -42,6 +42,15 @@ verify_jwt = true
 [functions.bug-report-bridge]
 verify_jwt = true
 
+# ── steam-sign-in — signing in with Steam, from the desktop app ─────────────
+# The one function a player calls before they have a token. verify_jwt stays
+# true: the gateway admits a call carrying the publishable key as `apikey` with
+# no Authorization header (measured 2026-11-01, 2027-02-21-tick-gateway-apikey.sql)
+# and still refuses a bad token when there is one. What it does with the caller
+# is supabase/functions/steam-sign-in/door.js.
+[functions.steam-sign-in]
+verify_jwt = true
+
 # ── bug-digest — the daily bug report summary ───────────────────────────────
 # Woken by the database alone: past this gate it answers only a post signed as
 # the world tick signs its own (bug-digest/door.js).

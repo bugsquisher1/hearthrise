@@ -1611,6 +1611,13 @@
         "on": "2026-12-24",
         "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
       }
+    ],
+    "steam-sign-in": [
+      {
+        "bytes": 18168,
+        "on": "2026-12-17",
+        "why": "lane/steam-1217: the new function steam-sign-in, its first ceiling (sign in with Steam: door.js, steam-web.js, session.js, index.ts and the App ID file)"
+      }
     ]
   }
 }

@@ -82,6 +82,7 @@ export const SHELL_TEXT = Object.freeze({
   is_short_of_supplies: 'is short of supplies',
   is_too_low_a_level_for_that_hunt: 'is too low a Level for that hunt',
   cannot_go_while_hunts_are_paused: 'cannot go while hunts are paused',
+  has_finished_the_demo: 'has finished the demo',
   would_be_a_fifth_hero_playing_on_that: 'would be a fifth hero playing on that account',
   has_a_full_bag: 'has a full bag',
   is_still_hunting_in: 'is still hunting in {name}',

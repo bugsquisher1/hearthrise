@@ -878,6 +878,11 @@ export const REFUSAL_WORDS = Object.freeze({
      connection. The number is SESSION_CONFIG.maxConcurrentCharacters (tests/play-cap.mjs holds the words to it). */
   /* It opens the centered popup (src/shell/windows/play-cap.js), never a window's foot line. */
   too_many_playing: 'Four heroes are already playing on this account. Stop one first.',
+  /* THE FREE STEAM DEMO (2521-steam-demo.sql, hr_demo_rule: the Level is the server's, tests/steam-demo.mjs SD-RULE). The first two open the same
+     popup, which adds the way to the full game. */
+  demo_over: 'The demo ends at Level 20. Demo heroes carry over to the full game.',
+  demo_closed: 'The Hearthrise demo has ended. Demo heroes are saved for the full game.',
+  demo_no_trade: 'Trading requires the full game',
   unknown_hunt: 'Unknown hunt',
   hunt_unknown: 'Unknown hunt',   // hr_hunt_records (1643)
   unknown_preset: 'That setup is gone. Pick another.',

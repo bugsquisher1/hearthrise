@@ -131,6 +131,7 @@ const SEAT_WORDS = Object.freeze({
   away: t('shell.is_away'), no_stamina: t('shell.has_no_stamina_left'), hunt_open: t('shell.is_still_hunting'), activity_running: t('shell.is_busy_in_town'), trade_job_open: t('shell.is_busy_in_town'),
   insufficient_item: t('shell.is_short_of_supplies'), activity_locked: t('shell.is_too_low_a_level_for_that_hunt'), hunts_paused: t('shell.cannot_go_while_hunts_are_paused'),
   too_many_playing: t('shell.would_be_a_fifth_hero_playing_on_that'),
+  demo_over: t('shell.has_finished_the_demo'), demo_closed: t('shell.has_finished_the_demo'),
   /* 1205-full-bag-stays-home.sql: a bag with no free space starts no hunt (fast-forward round 3 pass G) */
   bag_full: t('shell.has_a_full_bag'),
 });
@@ -232,8 +233,9 @@ export function refusalText(r, cs) {
   return refusalWords(r && r.error, r && r.verb, serverNowOf(cs));
 }
 
-/* The play cap's one code (per account, never per connection: 1183-play-cap-account.sql). */
-const PLAY_CAP = new Set(['too_many_playing']);
+/* The refusals of a start that the popup says: the play cap's (per account, never per connection: 1183-play-cap-account.sql) and the Steam
+   demo's two (2521-steam-demo.sql). */
+const PLAY_CAP = new Set(['too_many_playing', 'demo_over', 'demo_closed']);
 
 /**
  * The play cap's code when this answer is that refusal, else null: the server's own (a hunt or town start), or a party

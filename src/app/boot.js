@@ -184,11 +184,11 @@ function startApp(win, site) {
     obs.screen('auth');
     if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
     const d = rootFor(door(), () => showAuth(mode));
-    if (d) { d.auth(root, { auth, mode, site, signedIn: () => startAccount(false) }); return; }
-    const box = doc.createElement('main');
-    box.className = 'auth';
-    root.appendChild(box);
-    renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });
+    const on = { signedIn: () => startAccount(false) }, steam = (box) => { if (win.hrSteam) gameHalf.then(() => G.openSteamDoor({ win, box, on, auth, client })).catch(() => {}); };
+    if (d) { d.auth(root, { auth, mode, site, on }); steam(root); return; }
+    const box = root.appendChild(Object.assign(doc.createElement('main'), { className: 'auth' }));
+    renderAuthScreen(box, auth, mode, on);
+    steam(box);
     raiseBackdrop(root, win);
   }
 

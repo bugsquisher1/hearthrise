@@ -149,6 +149,8 @@ export const ON_NEED = Object.freeze({
   'src/shell/windows/hunt-chart.js': 'the map of that window, loaded with it',
   'src/shell/windows/hunt-facts.js': 'the stat rows of that window, loaded with it',
   'src/data/hunt-chart.js': 'the map\'s charts and pins, loaded with it',
+  'src/app/steam-door.js': 'Sign in with Steam: src/app/game-half.js loads it only in the desktop app, with Steam running',
+  'src/data/steam-sign-in.js': 'its words, loaded with it (the App ID is the server\'s and the desktop app\'s)',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

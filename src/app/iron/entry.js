@@ -3,7 +3,7 @@
 // creation screens while the switch is on (./entry-door.js brings it with the game half). One stage (./stage.js) is kept behind all of them.
 //
 //   createEntry(win)   { auth, entering, slow, reconnecting, leaving, dress, heroes, create, leave }
-//     auth(root, o)          the account forms: { auth, mode, site, signedIn }
+//     auth(root, o)          the account forms: { auth, mode, site, on }, on = { signedIn(), drawn?(mode) } (read at each call: ../steam-door.js puts its own there)
 //     entering(root)         on the way in, the fire lit; slow() says the server is taking its time
 //     reconnecting(root, o)  the line lost with a login kept: { now } asks again at once
 //     dress(root, draw)      one of today's own notices (closed, banned), drawn by `draw(holder)`, in this frame
@@ -69,7 +69,8 @@ export function createEntry(win) {
     up: (root) => stage.el.parentNode === root,
     auth(root, o) {
       if (!servers) servers = watchServers(win, o.site, sayServers);
-      const S = { win, doc, stage, auth: o.auth, typed: { email: '', wait: 0 }, signedIn: o.signedIn, go: (mode) => show(root, door(accountScreen(S, mode))) };
+      const S = { win, doc, stage, auth: o.auth, typed: { email: '', wait: 0 }, signedIn: () => o.on.signedIn(),
+        go: (mode) => { show(root, door(accountScreen(S, mode))); if (o.on.drawn) o.on.drawn(mode); } };
       S.go(o.mode);
       servers.ask();
     },

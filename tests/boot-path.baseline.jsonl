@@ -487,3 +487,5 @@
 {"id":"d4006242","on":"2026-12-24","move":{"town":{"gzipBytes":266}},"why":"the town camera fix (a window's coach card and a fading plate no longer move the World, WC-14) and Work Time counting down during a job"}
 {"id":"f61b107d","on":"2026-12-24","move":{"town":{"gzipBytes":154}},"why":"the Ammo window's offers of better ammo (Storage, the Shop, the Market, crafting): the action bar's own press"}
 {"id":"0e169259","on":"2026-12-24","move":{"town":{"gzipBytes":93}},"why":"What went to Storage: the refusal's words and the farm, chest and Market lines that say it (S-343)"}
+{"id":"49044d49","on":"2026-12-11","move":{"sign-in":{"gzipBytes":135},"town":{"gzipBytes":182}},"why":"lane/steam-shell: src/net/steam.js (steamShell, the desktop shell's bridge read at boot; the Steam sign-in that follows needs it on the sign-in screen)"}
+{"id":"56aaa1a6","on":"2026-12-17","move":{"sign-in":{"gzipBytes":150},"town":{"gzipBytes":135}},"why":"lane/steam-1217: askSteamDoor in src/session/server.js, the one server link (IS-3), which the sign-in stage already loads; the card that calls it (steam-door.js) loads only in the desktop app"}

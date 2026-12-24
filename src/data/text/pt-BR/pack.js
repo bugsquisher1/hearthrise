@@ -74,6 +74,7 @@ import { DETAILS } from './details.js';
 import { STALL } from './stall.js';
 import { SETGUIDE } from './setguide.js';
 import { SETWIN } from './setwin.js';
+import { STEAM } from './steam.js';
 import { YARD } from './yard.js';
 import { ASCENT } from './ascent.js';
 import { HEARTHCHEST } from './hearthchest.js';
@@ -198,6 +199,7 @@ const SURFACES = {
   stall: STALL,
   setwin: SETWIN,
   setguide: SETGUIDE,
+  steam: STEAM,
   yard: YARD,
   ascent: ASCENT,
   hearthchest: HEARTHCHEST,

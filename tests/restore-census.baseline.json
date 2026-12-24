@@ -798,6 +798,7 @@
   "player_titles",
   "player_training_gear",
   "player_workers",
+  "steam_links",
   "tower_progress",
   "tower_runs",
   "town_works_gifts",
@@ -898,7 +899,8 @@
   "hr_bot_feed": "Moments already told in Discord (2241): copies, 30 days. A lost row costs a line in a channel.",
   "hr_bot_level": "The last Level told in Discord a hero (2241), written again when the feed is switched on.",
   "hr_discord_code": "A ten-minute one-time code (2242). A lost row is asked for again.",
-  "hr_discord_link": "Which Discord account a player linked (2240). Nothing earned is held here: linking again takes a minute and gives the same roles."
+  "hr_discord_link": "Which Discord account a player linked (2240). Nothing earned is held here: linking again takes a minute and gives the same roles.",
+  "steam_sign_ins": "The append-only record of Steam sign-ins (2520-steam-sign-in.sql): who came in as whom, kept 180 days for Security. Nothing a player owns is in it, and a player loses nothing with it; the way in itself is steam_links, which is on player_value_tables."
  },
  "tables": {
   "account_bank": {
@@ -1766,6 +1768,12 @@
    "wiped_at_cutover": false,
    "note": "Scrolls of Wrongful Death (2380-death-scrolls.sql). An unused one is owed to its hero: what it gives back is only in this row once the hunt event is pruned."
   },
+  "hr_demo_rule": {
+   "class": "seeded",
+   "replay": 1,
+   "wiped_at_cutover": false,
+   "note": "The free Steam demo's last Level (2521-steam-demo.sql), one row; a migration moves it."
+  },
   "hr_depot_config": {
    "class": "seeded",
    "replay": 1,
@@ -1853,7 +1861,7 @@
   },
   "hr_feature_switches": {
    "class": "operator_tunable",
-   "replay": 14,
+   "replay": 15,
    "wiped_at_cutover": false,
    "live_value": {
     "measured": "2026-11-14",
@@ -1889,7 +1897,7 @@
   },
   "hr_flags": {
    "class": "operator_tunable",
-   "replay": 19,
+   "replay": 20,
    "wiped_at_cutover": false,
    "note": "THE SERVER FEATURE FLAGS (created 2026-09-13-town-presence.sql; the chain had no flag table before it — every arm switch was a `constant boolean := true` inside a function body, i.e. a migration and an apply window to change). One row per flag: key, enabled, note, updated_at. PUBLIC READ, no write policy and no write grant to any role including service_role, so the only writer is the owner. A rebuild seeds every flag at its SHIPPED DEFAULT, which for town_presence is OFF — fail-safe by construction: a restore-free rebuild closes a live surface rather than opening one. What is lost is the OPERATOR'S CURRENT CHOICE (a feature an operator had switched on comes back off) and the `note`/`updated_at` audit of when it was flipped. Cheap to re-assert: one UPDATE per flag. operator_tunable rather than seeded because the row's VALUE is an operations decision, not content. ⚠ live_value RECORDS town_presence = FALSE, AND THAT IS THE LIVE TRUTH TODAY (Security F2, 2026-09-13): production has the flag OFF, because 2026-09-13-town-presence-on.sql is STAGED. An earlier revision of this entry recorded TRUE - the state the apply will land in - which is the same class of mistake apply-order-honesty exists to catch: a deployment record that describes a future. A CHAIN REBUILD does produce TRUE (the ON file is in `order`), so the repo and production diverge on this one row until the Coordinator applies it - that is a KNOWN, NAMED window, not drift, and `expected_after` records what to move it to and how. Re-measure with `node tests/restore-census.mjs --live-sql` + --live-compare per lane C after the flip, and again if an operator ever uses the one-statement kill switch (2026-09-13-town-presence-off.sql). Only `key` and `enabled` are compared - the projection is built from the keys recorded here - so `note` and `updated_at` drift freely and cannot make this check permanently red.",
    "live_value": {
@@ -2021,7 +2029,7 @@
   },
   "hr_gm_switch_list": {
    "class": "seeded",
-   "replay": 7,
+   "replay": 8,
    "note": "The features the Game Master's Switches page may turn on and off (2074-gm-switches.sql). Rebuilt from repo, never restored."
   },
   "hr_gm_unlocks": {
@@ -3402,6 +3410,23 @@
    "class": "operational",
    "wiped_at_cutover": true,
    "note": "2026-10-25-social.sql, ships EMPTY. When an account last had the game open (server clock) and on which character: stamped by hr_social_state's 30 s poll (floor 20 s), read only to answer a FRIEND's online state; a sign-out moves the account's stamp back to the edge of the online window and keeps the row (hr_presence_leave, 2027-03-26-signout-presence.sql). Regenerated within one poll of the player coming back; an empty table reads everyone as offline for at most 30 seconds."
+  },
+  "steam_door_rate": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "How often the Steam sign-in door was knocked on this minute, by salted network hash and in all (2520-steam-sign-in.sql hr_steam_door). Rows over an hour old are swept; losing them restarts one minute's count."
+  },
+  "steam_links": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Which Steam account signs in as which Hearthrise account (2520-steam-sign-in.sql, S-350), one to one both ways. An account made with Steam has no email and no password, so this row is its ONLY way in: lose it and everything the player owns is there and unreachable, and signing in with Steam would make a second account. Written only by hr_steam_sign_in, never by a client. Only a backup has the rows. made_by_demo and game_at say whether the free demo made the account and whether the full game has signed it in (2521-steam-demo.sql reads them): lost, a bought account could be held to the demo's limits until its next sign-in.",
+   "replay": 0
+  },
+  "steam_sign_ins": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Every decision on a Steam ticket (2520-steam-sign-in.sql), append-only for 180 days: the ticket's SHA-256 (unique, so a ticket works once), the Steam account, the account, the salted network hash. No player value. A restore without it loses the record of who came in as whom, and a ticket spent in the minute before it could be used once more.",
+   "replay": 0
   },
   "tower_progress": {
    "class": "restore_only",

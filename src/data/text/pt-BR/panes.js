@@ -1,6 +1,9 @@
 // src/data/text/pt-BR/panes.js — src/data/text/panes.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const PANES = {
   hunt_summary: 'Relatório da Caçada',
+  demo_complete: 'Demo Concluída',
+  demo_ended: 'Demo Encerrada',
+  view_on_steam: 'Ver na Steam',
   ok: 'OK',
   loot_plan: 'Regra de Espólios',
   on_pickup: 'Ao Pegar',

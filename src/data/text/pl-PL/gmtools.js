@@ -312,6 +312,7 @@ export const GMTOOLS = {
   sw_k_party_guide: 'Przewodnik Drużyny',
   sw_k_town_crier: 'Heroldzi',
   sw_k_work_benches: 'Warsztaty',
+  sw_k_steam_demo: 'Demo na Steam',
   fi_title: 'Znajdź Mistrza Gry',
   fi_prize: 'Nagroda',
   fi_title_row: 'Tytuł',

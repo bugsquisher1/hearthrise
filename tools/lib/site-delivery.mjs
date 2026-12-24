@@ -62,6 +62,7 @@ export const AS_IS = Object.freeze({
    module). build-site SITE-11 holds this list to the source's `new URL('….js', import.meta.url)` loads, with RUNTIME_FILES. */
 export const RUNTIME_MODULES = Object.freeze({
   'src/app/iron/entry.js': 'src/app/iron/entry-door.js imports the new interface\'s first screens by URL beside the game half while the switch is on (?ui=iron)',
+  'src/app/steam-door.js': 'src/app/game-half.js imports Sign in with Steam by URL, only in the desktop app with Steam running (lane/steam-1217)',
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
   'src/shell/notice-watch.js': 'src/shell/watch-doors.js imports the watch on the Game Master\'s notices by URL once the World is up',
   'src/shell/notice-bar.js': 'src/shell/notice-watch.js imports the bar by URL when the first notice waits; the Announce page shares it',

@@ -1,0 +1,26 @@
+// src/data/text/steam.js — SIGNING IN WITH STEAM, IN THE DESKTOP APP (src/app/steam-door.js). Read by t('steam.<key>'); it joins with that file
+// (./late/steam.js), so no browser carries it. says_<code> is the line for each refusal the server names (supabase/functions/steam-sign-in/door.js).
+export const STEAM_TEXT = Object.freeze({
+  sign_in: 'Sign In with Steam',
+  create: 'Create Account with Steam',
+  or_email: 'Or Sign In by Email',
+  go_on: 'Play Without Linking',
+  unlinked: 'No Hearthrise account is linked to this Steam account. Sign in by email to link one, or create a new account.',
+  agree: 'By creating an account, you agree to the Terms of Service and Privacy Policy.',
+  says_off: 'Steam sign-in is not open.',
+  says_not_configured: 'Steam sign-in is not available. Sign in by email.',
+  says_steam_down: 'Steam did not answer. Try again, or sign in by email.',
+  says_refused: 'Steam did not confirm this account. Restart Steam and try again.',
+  says_ticket_used: 'Steam sign-in expired. Try again.',
+  says_not_owned: 'This Steam account does not own Hearthrise. Shared and free weekend copies cannot sign in.',
+  says_steam_banned: 'This Steam account is banned from Hearthrise.',
+  says_banned: 'This account is banned.',
+  says_closed: 'Hearthrise is invite-only. This account is not on the list.',
+  says_sign_ups_closed: 'New accounts are closed.',
+  says_email_only: 'This account signs in by email only.',
+  says_steam_taken: 'This Steam account is linked to another Hearthrise account.',
+  says_account_has_steam: 'This Hearthrise account is linked to another Steam account.',
+  says_sign_in_again: 'Sign in by email again to link Steam.',
+  says_rate_limited: 'Too many attempts. Try again in a minute.',
+  says_failed: 'Steam sign-in failed. Try again, or sign in by email.',
+});

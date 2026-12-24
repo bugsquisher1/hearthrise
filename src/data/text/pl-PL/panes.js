@@ -1,6 +1,9 @@
 // src/data/text/pl-PL/panes.js — src/data/text/panes.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const PANES = {
   hunt_summary: 'Raport z polowania',
+  demo_complete: 'Demo ukończone',
+  demo_ended: 'Demo zakończone',
+  view_on_steam: 'Zobacz na Steam',
   ok: 'OK',
   loot_plan: 'Zasada łupu',
   on_pickup: 'Po podniesieniu',

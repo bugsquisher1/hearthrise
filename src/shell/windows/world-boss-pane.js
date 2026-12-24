@@ -85,7 +85,7 @@ export function offWhy(cs, b, peers) {
   if (job) return job;
   const seated = party ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === party.id) : [];
   const yard = [cs, ...seated].filter((p) => trainingOf(openHunt(p)));
-  if (yard.length) return t('boss.off_training', { count: yard.length, list: listWords(yard.map((p) => nameOf(p) || t('away.your_hero')), yard.length) });
+  if (yard.length) return t('training.hold', { count: yard.length, list: listWords(yard.map((p) => nameOf(p) || t('away.your_hero')), yard.length) });
   if (party && party.anyHunting) return refusalWords('party_hunting');
   /* the server wants every seat at his Level, and `levelOf` is the Level's bar, not a number: read as one, this reason never showed at all */
   const under = lv && lv.level < b.minLevel ? { name: nameOf(cs) } : party ? party.seats.find((s) => s.level !== null && s.level < b.minLevel) : null;

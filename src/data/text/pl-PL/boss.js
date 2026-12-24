@@ -34,7 +34,6 @@ export const WORLD_BOSS = {
   got_buff: 'Znak Mossbacka aktywny',
   off_hunting: 'Trwa polowanie',
   off_member: 'Tylko przywódca drużyny',
-  off_training: '{list} [trenuje|trenują|trenują]. Najpierw przerwij trening.',
   over: 'Wydarzenie zakończone',
   off_level: '{who} ma Poziom poniżej {level}',
 };

@@ -721,7 +721,7 @@
 :root[data-ui="iron"][data-hud-slim] .hi-dock { bottom: 152px; }
 :root[data-ui="iron"][data-hud-slim] .ht-fact.is-clock > .ht-k { display: none; }   /* a narrow screen says the time alone, as a short one does (T167) */
 /* half a screen: the feed takes the bar's left and the menu its right, so the bad ones stand over the menu */
-:root[data-ui="iron"][data-hud-slim] .hi-fx.is-bad { bottom: calc(100% + 160px); }
+:root[data-ui="iron"][data-hud-slim] .hi-fx.is-bad { bottom: calc(100% + 180px); }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-s { grid-template-columns: repeat(6, 52px); }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-c:nth-child(n) { --dock-over: 0px; --dock-up: 0px; }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g { grid-template-columns: repeat(3, minmax(0, 1fr)); }

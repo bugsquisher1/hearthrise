@@ -35,13 +35,16 @@ const M = {
   give_hunt: { mig: GIVE, why: 'a hunting taker is handed supplies', find: "  v_s := public.hr_hunt_lock(v_uid, v_hi);\n  if v_s.id is not null then", repl: "  v_s := public.hr_hunt_lock(v_uid, v_hi);\n  if false then" },
   back_twice: { mig: BACK, why: 'one sale bought back again and again', find: "and not exists (select 1 from led b where b.intent = 'store_buyback:' || n.id || ':' || n.item)", repl: '' },
   back_newer: { mig: BACK, why: 'a sale newer than the caller is bought back, and its marker leaves the hour first', find: 'and l.at <= now()', repl: '' },
+  back_marker: { mig: BACK, why: 'a buyback forgotten before its sale is', find: "l.at > now() - 2 * c_keep and l.kind", repl: "(l.gold > 0 or l.at > now()) and l.kind" },
+  back_one: { mig: BACK, why: 'a single sale at the wrong price', find: "(l.meta ->> 'qty')::bigint, l.gold, null", repl: "(l.meta ->> 'qty')::bigint, l.gold - 1, null" },
+  back_clash: { mig: BACK, why: 'a Rare that is still there answers a raw error', find: 'when unique_violation or foreign_key_violation then', repl: 'when division_by_zero then' },
   back_free: { mig: BACK, why: 'a buyback at one gold', find: "'gold', -(v_line ->> 'gold')::bigint,", repl: "'gold', -1," },
   back_late: { mig: BACK, why: 'no hour', find: "c_keep constant interval := interval '1 hour'", repl: "c_keep constant interval := interval '100 days'" },
   back_all: { mig: BACK, why: 'no ten', find: 'c_most constant int := 10', repl: 'c_most constant int := 1000' },
   back_hunt: { mig: BACK, why: 'a hunt resupplied from the Shop', find: '  if v_hunt.id is not null then', repl: '  if false then' },
   back_rerolls: { mig: BACK, why: 'a sale and a buyback make the next reroll cheap', find: "if coalesce((v_m ->> 'rerolls')::int, 0) > 0 then", repl: 'if false then' },
   back_seats: { mig: BACK, why: 'a sold Rare comes back giveable', find: '      delete from public.trait_piece_seats where piece_id = v_id;\n', repl: '' },
-  back_life: { mig: BACK, why: 'a Signature counted twice', find: "if v_m ->> 'rarity' = 'signature' then", repl: 'if false then' },
+  back_life: { mig: BACK, why: 'a Signature counted twice', find: "if current_setting('hr.buyback', true) = 'on' then return null; end if;", repl: '' },
 };
 const problems = [];
 const ok = (c, m) => { if (!c) problems.push(m); };
@@ -146,6 +149,12 @@ async function run(mutate) {
   const late = (await sales())[0]; await move('5 seconds');
   v = await back(0, late); ok(v && v.error === 'buyback_gone', 'B2: a sale newer than the caller answered ' + J(v).slice(0, 160)); await move('-5 seconds');
   v = await back(0, late); ok(v && v.ok === true, 'B2: the same sale once it is past answered ' + J(v).slice(0, 160));
+  /* one stack through the single sale's own row (vendor_sell) */
+  { const h = await has(0, X), g1 = await gold();
+    const r1 = await val('select public.hr_apply($1, 0, $2, gen_random_uuid(), $3::jsonb)', [A, await ver(0), J({ gold: 21, items: { [X]: -3 }, journal: { kind: 'shop', intent: 'vendor_sell:' + X + ':3', meta: { item: X, qty: 3, unit_gold: 7 } } })]);
+    ok(r1 && r1.ok === true, 'setup: the single sale answered ' + J(r1).slice(0, 160));
+    const one1 = (await sales())[0]; v = await back(0, one1);
+    ok(v && v.ok === true && Number(one1.qty) === 3 && await has(0, X) === h && await gold() === g1, 'B1: a single sale came back as ' + J(one1) + ', gold ' + await gold() + ' of ' + g1); }
   await move('-59 minutes'); await q("select 1"); ok((await sales()).length === 0, 'B2: a bought back line came back on the list');
   await move('-3 hours'); await put(0, X, 50);
   for (let i = 0; i < 12; i++) await sell(0, [[X, 1, 3 + i]]);
@@ -159,7 +168,7 @@ async function run(mutate) {
   await q("insert into public.hr_flags (key, enabled) values ('trait_pieces', true) on conflict (key) do update set enabled = true");
   const mint = async (rarity, sig) => { const inst = await uuid(); await q("insert into public.hunt_instances (id, hunt_id) values ($1, 'mill_cellar')", [inst]);
     /* a friend's hero sat in the hunt it dropped in: the landing gives it a seat, and a bought back one must not */
-    await q("insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id, entered_at, ended_at) values ($1, 0, 'mill_cellar', now() - interval '2 hours', now(), now(), $2, now() - interval '2 hours', now())", [B, inst]);
+    await q("insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id, entered_at, ended_at, end_reason) values ($1, 0, 'mill_cellar', now() - interval '2 hours', now(), now(), $2, now() - interval '2 hours', now(), 'left')", [B, inst]);
     return val(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
       select $1, 1, 'steel_sword', 'weapon', 40, $2, '${sig ? '[]' : '[{"id":"first_rank","rank":1}]'}'::jsonb, $3, 'mill_cellar', 1, 2, $4, 7, (extract(epoch from now() - interval '1 minute') * 1000)::bigint returning id`, [A, rarity, sig, inst]); };
   const row = (id) => val("select (to_jsonb(p) - 'created_at')::text from public.trait_pieces p where id = $1", [id]);
@@ -178,6 +187,17 @@ async function run(mutate) {
     ok(await life() === wasLife, `B6: the lifetime Rares went from ${wasLife} to ${await life()} (${n})`);
     v = await back(1, r); ok(v && v.error === 'buyback_gone', `B5: the ${n} again answered ${J(v).slice(0, 120)}`);
   }
+  /* sold, bought back, broken down: the sale is spent, so the parts and the Rare are never both held */
+  { await q("delete from public.player_progress where user_id = $1 and key = 'life:rares'", [A]);   // a finder with no lifetime row yet (a Signature bought on the market)
+    const sig2 = await mint('signature', await val('select signature_id from public.hr_piece_signatures order by 1 limit 1'));
+    await q("delete from public.player_progress where user_id = $1 and key = 'life:rares'", [A]);
+    await sellRare(sig2); const r2 = (await sales()).find((y) => y.piece && y.piece.id === sig2); v = await back(0, r2);
+    ok(v && v.ok === true && await life() === 0, 'B6: a finder with no lifetime row was given one: ' + await life());
+    await q('delete from public.trait_pieces where id = $1', [sig2]); v = await back(0, r2);
+    ok(v && v.error === 'buyback_gone' && !(await row(sig2)), 'B5: a Rare gone after its buyback was sold to the account again: ' + J(v).slice(0, 160));
+    const id3 = await mint('rare', null), copy = await row(id3); await sellRare(id3); const r3 = (await sales()).find((y) => y.piece && y.piece.id === id3), g3 = await gold();
+    await q('insert into public.trait_pieces select * from jsonb_populate_record(null::public.trait_pieces, $1::jsonb || jsonb_build_object(\'created_at\', now()))', [copy]);
+    v = await back(0, r3).catch((e) => ({ raised: e.message })); ok(v && v.error === 'buyback_gone' && await gold() === g3, 'B5: a Rare that is still there answered ' + J(v).slice(0, 160)); }
   ok(Number(await val('select times from public.trait_rerolls where piece_id = $1', [id])) === 3, 'B5: the reroll count did not come back');
   ok(Number(await val('select count(*)::text from public.trait_piece_seats where piece_id in ($1, $2)', [id, sigId])) === 0, 'B5: a bought back Rare can be given to a hunt\'s friends');
 

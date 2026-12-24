@@ -20,7 +20,8 @@
 --        bad_sale · intent_mismatch / intent_in_flight · rate_limited · hunt_open {hunt} · no_character · buyback_gone (older than the hour, past the last ten,
 --        bought back already, another account's) · unknown_item (cut from the game since) · hr_apply's own: insufficient_gold, bag_full, daily_budget
 --      Answer: hr_apply's envelope || { sales }.
--- §4 hr_piece_sell RESTATED WHOLE (1512): its journal row also keeps the piece's step, instance, kill unit and reroll count. Nothing else moves.
+-- §4 hr_piece_sell RESTATED WHOLE (1512): its journal row also keeps the piece's step, instance, kill unit and reroll count. Nothing else moves. §5 hr_life_rare RESTATED
+--      (1533): a buyback's own insert counts nothing.
 --
 -- ── ONCE ────────────────────────────────────────────────────────────────────
 -- A buyback is itself a journal row, intent store_buyback:<sale>:<item>, on the same append-only ledger; a line with one is gone. Read and written under
@@ -36,9 +37,10 @@
 -- ── EXPLOIT SURFACE ─────────────────────────────────────────────────────────
 -- Sale and buyback net to zero gold and zero items. The store's day budget (1288), the Rares' day count and gold_in are NOT given back, so a loop only
 -- spends them. Units bought back count into the day's qty budget like any other. A hunting hero is refused, so no hunt is resupplied by it.
--- LOCK ORDER: the hero, the account's sale key (hr_piece_sell's own), for a Rare the purse and then the piece, then hr_apply.
+-- LOCK ORDER: the hero, the account's sale key (hr_piece_sell's own), for a Rare the piece's own new row, then hr_apply (the bag, the purse last). The finder's
+--   lifetime row is not touched (§5): it belongs to another hero, whose settle may hold it (security review 2026-12-23).
 -- COST: one read of the account's gold rows of two hours (player_ledger_gold_idx), when the window opens and after a sale; the newest 50 sales are opened.
--- REVERSIBLE: drop hr_store_buyback, hr_buyback_view, hr_store_sales_of and their hr_client_rpc_baseline rows; 1512's hr_piece_sell again.
+-- REVERSIBLE: 1533's hr_life_rare again; drop hr_store_buyback, hr_buyback_view, hr_store_sales_of and their hr_client_rpc_baseline rows; 1512's hr_piece_sell again.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PIN ──
@@ -120,6 +122,7 @@ declare
   v_m    jsonb;
   v_a    jsonb;
   v_id   uuid;
+  v_why  text;
 begin
   -- STORE-BUYBACK (1992-store-buyback.sql). SETTLE-BEFORE-MUTATE (hr_item_give's prelude).
   declare v_settle jsonb := public.hr_settle_first_noted(c_verb, auth.uid(), p_slot);
@@ -159,16 +162,14 @@ begin
       select l.meta into v_m from public.player_ledger l
        where l.user_id = v_uid and l.id = p_sale and l.gold > 0 and l.at > now() - interval '2 hours' and l.intent like 'piece\_sell:%';
       v_id := (v_m ->> 'piece')::uuid;
-      perform public.hr_purse_lock(v_uid);   -- the purse before the piece, as a hunt's settle takes them (a Signature's landing writes its finder's lifetime row)
+      perform set_config('hr.buyback', 'on', true);   -- hr_life_rare counts every Signature that lands; this one was counted when it was found (§5)
       insert into public.trait_pieces (id, user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
         values (v_id, v_uid, (v_m ->> 'found_by')::int, v_m ->> 'base', v_m ->> 'slot', (v_m ->> 'il')::int, v_m ->> 'rarity', v_m -> 'traits', v_m ->> 'signature',
                 v_m ->> 'ground', (v_m ->> 'step')::int, (v_m ->> 'depth')::int, (v_m ->> 'inst')::uuid, (v_m ->> 'unit')::int, (v_m ->> 'at_ms')::bigint);
+      perform set_config('hr.buyback', 'off', true);
       delete from public.trait_piece_seats where piece_id = v_id;
       if coalesce((v_m ->> 'rerolls')::int, 0) > 0 then
         insert into public.trait_rerolls (piece_id, user_id, times) values (v_id, v_uid, (v_m ->> 'rerolls')::int); end if;
-      if v_m ->> 'rarity' = 'signature' then   -- hr_life_rare counts every Signature that lands; this one was counted when it was found
-        update public.player_progress set value = greatest(0, value - 1), updated_at = now()
-         where user_id = v_uid and slot = (v_m ->> 'found_by')::int and kind = 'stat' and key = 'life:rares' and period_key = ''; end if;
     end if;
     v_a := public.hr_apply(v_uid, p_slot, v_st.version, p_idem, jsonb_strip_nulls(jsonb_build_object(
              'gold', -(v_line ->> 'gold')::bigint,
@@ -179,7 +180,8 @@ begin
   exception when sqlstate 'HRP92' then
     return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false));
   when unique_violation or foreign_key_violation then
-    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'buyback_gone'));
+    get stacked diagnostics v_why = constraint_name;
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'buyback_gone', 'state', sqlstate, 'constraint', v_why));
   end;
   return v_a || jsonb_build_object('sales', public.hr_store_sales_of(v_uid));   -- hr_apply's envelope (rule 11)
 end $$;
@@ -261,7 +263,27 @@ begin
   return v_a;   -- hr_apply's envelope (rule 11): the piece gone, the purse paid
 end $function$;
 
--- ── §5 THE GRANTS AND THE CLIENT SURFACE ──
+-- ── §5 A RARE BOUGHT BACK IS NOT FOUND AGAIN (1533's body and this file's lines) ──
+do $mig$
+declare v_src text := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure('public.hr_life_rare()'));
+begin
+  if v_src is null then raise exception 'PIN: hr_life_rare is missing'; end if;
+  if md5(v_src) is distinct from '74628abe1458f0de063f6ac218c8a60a' and position('STORE-BUYBACK (1992-store-buyback.sql)' in v_src) = 0 then
+    raise exception 'PIN: hr_life_rare is neither the image this file was written over nor its own: md5 % - another file moved it; re-derive', md5(v_src); end if;
+end $mig$;
+create or replace function public.hr_life_rare()
+returns trigger language plpgsql security definer set search_path = public, pg_catalog as $$
+begin
+  -- LIFETIME (1533-lifetime-hunting.sql): a piece found on a kill (its session) or in a boss's chest (always a Signature), by the hero that found it.
+  -- STORE-BUYBACK (1992-store-buyback.sql): one bought back was counted when it was found
+  if current_setting('hr.buyback', true) = 'on' then return null; end if;
+  insert into public.player_progress as pp (user_id, slot, kind, key, period_key, value, state, updated_at)
+    values (new.user_id, new.found_slot, 'stat', 'life:rares', '', 1, 'active', now())
+    on conflict (user_id, slot, kind, key, period_key) do update set value = pp.value + 1, updated_at = now();
+  return null;
+end $$;
+
+-- ── §6 THE GRANTS AND THE CLIENT SURFACE ──
 do $mig$
 declare v_sig text; v_role text;
 begin
@@ -281,7 +303,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
    'added 1992-store-buyback.sql (claude/full-inventory): MONEY (gold out, the same units in) - one line the caller sold to the store in the last hour, back once at the price it was sold for; pre-EA Security list')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
--- ── §6 SELF-CHECK ──
+-- ── §7 SELF-CHECK ──
 do $mig$
 begin
   if not has_function_privilege('authenticated', 'public.hr_store_buyback(integer,bigint,text,uuid)', 'execute') or not has_function_privilege('authenticated', 'public.hr_buyback_view()', 'execute')

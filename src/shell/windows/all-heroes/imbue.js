@@ -79,7 +79,7 @@ export function patchImbues(el, ctx, sc) {
   const own = el.querySelector('[data-hs-act="ah-im-owned"]');
   attr(own, 'aria-pressed', String(sc.imOwned));
   cls(own, 'is-sel', sc.imOwned);
-  text(el.querySelector('.ah-imn'), list.length === all.length ? t('allheroes.imbue_count', { count: all.length, owned: whole(all.filter((r) => r.own).length) }) : t('allheroes.imbue_found', { count: whole(list.length) }));
+  text(el.querySelector('.ah-imn'), list.length === all.length ? t('allheroes.imbue_count', { count: all.length, owned: whole(all.filter((r) => r.own || r.saved).length) }) : t('allheroes.imbue_found', { count: whole(list.length) }));
   const groups = sc.imSort === 'name' ? [['', list]] : sc.imSort === 'effect' ? [...new Set(KINDS.map((k) => effectGroup(Object.keys(IMBUE_RULES).find((id) => IMBUE_RULES[id].kind === k))))].map((g) => [g, list.filter((r) => effectGroup(r.id) === g)])
     : SLOTS.map((k) => [slotLabel(k), list.filter((r) => r.slot === k)]);
   markup(el.querySelector('.ah-iml'), list.length ? groups.filter(([, l]) => l.length).map(([g, l]) => (g ? IK.sec(g) : '') + '<div class="ah-img">' + l.map((r) => cardHtml(ctx, r, sc.imSort === 'slot')).join('') + '</div>').join('')

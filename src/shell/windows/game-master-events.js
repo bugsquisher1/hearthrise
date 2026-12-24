@@ -56,7 +56,7 @@ const skeleton = () => '<section class="gm-part">' + head('gmevents.listed') + '
   + field(t('gmevents.kind'), pick('ge-kind', [['xp_bonus', t('gmevents.kind_xp')], ['ground_finds', t('gmevents.kind_finds')]]))
   + '<div class="ge-ground-row" hidden>' + field(t('gmevents.ground'), pick('ge-ground', OPEN_HUNTS.map((h) => [h.id, huntName(h.id)]).sort((a, b) => a[1].localeCompare(b[1])))) + '</div>'
   + field(t('gmevents.size'), pick('ge-size', EVENT_SIZES.map((n) => [n, '+' + n + '%'])))
-  + field(t('gmevents.starts'), '<input class="hh-num gm-field ge-starts" type="datetime-local" step="60" data-hs-act="ge-edit">')
+  + '<div class="ge-starts-row">' + field(t('gmevents.starts'), '<input class="hh-num gm-field ge-starts" type="datetime-local" step="60" data-hs-act="ge-edit">') + '</div>'
   + '<label class="ge-check"><input type="checkbox" class="ge-now" data-hs-act="ge-edit"> ' + esc(t('gmevents.starts_now')) + '</label>'
   + field(t('gmevents.ends'), '<input class="hh-num gm-field ge-ends" type="datetime-local" step="60" data-hs-act="ge-edit">')
   + '<p class="ge-zone"></p>'
@@ -164,7 +164,7 @@ export function patchEvents(root, ctx) {
   if (a) { text($('.ge-ask-words'), a.ask); text($('[data-hs-act="ge-yes"]'), a.yes); attr($('.ge-new-end'), 'hidden', st.ask ? '' : null); }
   attr($('.ge-ground-row'), 'hidden', $('.ge-kind').value === 'ground_finds' ? null : '');
   attr($('.ge-own'), 'hidden', $('.ge-ready').value === 'own' ? null : '');
-  prop($('.ge-starts'), 'disabled', $('.ge-now').checked);
+  attr($('.ge-starts-row'), 'hidden', $('.ge-now').checked ? '' : null);
   const p = st.preview;
   attr($('.ge-preview'), 'hidden', p ? null : '');
   if (p && p.drawn !== $('.ge-views')) { p.drawn = $('.ge-views'); text($('.ge-facts'), factsOf(p.event)); $('.ge-views').innerHTML = p.views.map(viewHtml).join(''); }

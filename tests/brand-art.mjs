@@ -58,7 +58,7 @@ const MUTANTS = [
   ['BA-PAGES a page loses its small tab icon', 'play.html', 'hearthrise-icon-16.png', 'hearthrise-icon.png'],
   ['BA-PAGES the front page draws the logo at a broken size', 'index.html', 'width="90" height="90"', 'width="100" height="100"'],
   ['BA-SCALE the sign-in logo is a size that breaks its pixels', 'src/styles/app.css', 'width: 360px; height: 360px;', 'width: 320px; height: 320px;'],
-  ['BA-SCALE the notice smooths the logo', 'src/styles/notice.css', 'image-rendering: pixelated', 'image-rendering: auto'],
+  ['BA-SCALE the notice smooths the logo', 'src/styles/notice.css', 'whole times its size */\n  width: 90px;\n  height: auto;\n  image-rendering: pixelated', 'whole times its size */\n  width: 90px;\n  height: auto'],
   ['BA-GONE the missing-page screen names an old file', '404.html', 'hearthrise-icon.png', 'hearthrise-icon.png" data-was="hearthrise-badge.svg'],
 ];
 

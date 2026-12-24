@@ -16,6 +16,7 @@ import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { actBugs, patchBugs } from './game-master-bugs.js';
 import { actEvents, patchEvents } from './game-master-events.js';
+import { SCROLLS } from './game-master-scrolls.js';
 import { ANNOUNCE } from './game-master-announce.js';
 import { FIND } from './game-master-find.js';
 import { PLAYERS } from './game-master-players.js';
@@ -29,6 +30,7 @@ const PAGES = Object.freeze([
   PLAYERS,
   REPORTS,
   { id: 'bugs', label: 'gmbugs.tab', acts: ['gb-'], patch: patchBugs, act: actBugs },
+  SCROLLS,
   ANNOUNCE,
   { id: 'events', label: 'gmevents.tab_events', acts: ['ge-'], patch: patchEvents, act: actEvents },
   FIND,

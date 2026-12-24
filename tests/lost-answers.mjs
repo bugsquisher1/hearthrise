@@ -51,6 +51,9 @@ const KEYLESS = Object.freeze({
   hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
   hr_friend_heroes: READ, hr_talent_builds: READ,
   hr_buyback_view: READ,   // the last hour's sales (1992-store-buyback.sql): nothing but its rate counter is written, and the purchase itself takes a key
+  hr_gm_deaths: READ,
+  hr_scroll_use: 'one scroll, once (2380-death-scrolls.sql): used again it answers the hero as it stands and gives nothing (gm-scrolls DS-USE)',
+  hr_scroll_seen: 'closes the caller\'s own line about new scrolls (2380-death-scrolls.sql): the same again is the same',
   hr_return_seen: 'closes the caller\'s own line about a returned item (2073-gm-return.sql): the same again is the same',
   hr_friend_mark: 'sets the caller\'s own favorite and note (1650-friend-marks.sql): the same again is the same',
   /* a pure quote (1128-job-amount.sql): its only writes are its own trade_quotes rate counter and, past the limit, a sampled refusal note,

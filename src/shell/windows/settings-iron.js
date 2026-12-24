@@ -33,6 +33,7 @@ import { actPrivacy, patchPrivacy, privacyHtml } from './settings-iron/privacy.j
 import { discordHtml, discordSig, patchDiscord } from './settings-iron/discord.js';
 import { actDiscord, pressDiscord } from './settings-discord.js';
 import { previewHtml, mountPreview } from './settings-iron/preview.js';
+import { whileOpen } from '../while-open.js';
 
 const VIEW = new WeakMap();   // the window's root -> this opening's state
 const viewOf = (root) => { let v = VIEW.get(root); if (!v) { v = { cat: 'interface', q: '', guide: 0, ask: false, undo: null, copied: '', key: '', note: '', form: '', code: '', said: {}, busy: '', sig: '', hero: null }; VIEW.set(root, v); } return v; };
@@ -86,8 +87,7 @@ export function patchIron(root, ctx, want) {
   if (!root.firstElementChild) {
     build(root, name);
     /* full screen can end without this window (Esc, F11): its switch follows */
-    const doc = ctx.doc, turned = () => { if (root.isConnected) ctx.refresh('settings'); else doc.removeEventListener('fullscreenchange', turned); };
-    doc.addEventListener('fullscreenchange', turned);
+    whileOpen(root, ctx.doc, 'fullscreenchange', () => ctx.refresh('settings'));
   }
   if (want) go(v, PAGE_OF[want] || want);
   if (v.hero !== ctx.character) { settle(v); v.hero = ctx.character; for (const e of root.querySelectorAll('.si-legend .is-hero')) markup(e, '<i></i>' + esc(scopeWords('hero', name)[0])); }

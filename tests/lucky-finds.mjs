@@ -46,10 +46,11 @@
 //  seed. 9 mutations + a clean-tree negative control, no credentials, no DB.
 // ════════════════════════════════════════════════════════════════════════
 
+import { existsSync } from 'node:fs';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
 import { effectsAreLive } from '../src/data/item-effects.js';
-import { pathFor } from '../src/data/item-art.js';
+import { PIXEL_DIR, fileFor } from '../src/data/item-art.js';
 import { SHOP_OFFERS } from '../src/data/shops.js';
 import { HEARTHFIND_TABLE } from '../src/data/hearthfind.js';
 import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
@@ -173,7 +174,7 @@ function check(monsters) {
     ok(it.tier !== 8, 'a', `${tag}: item is tier 8`);
     ok(it.rarity !== 'unique', 'a', `${tag}: item is rarity 'unique' (its sink is the forge, not a drop)`);
     ok(!shopGranted(d.id), 'a', `${tag}: item is granted by a shop offer (shops.js)`);
-    ok(!!pathFor(d.id), 'a', `${tag}: item has no art in item-art.js`);
+    ok(existsSync(new URL('../' + PIXEL_DIR + fileFor(d.id), import.meta.url)), 'a', `${tag}: item has no icon in ${PIXEL_DIR}`);
     for (const [oid, om] of Object.entries(monsters)) {
       (om.drops || []).forEach((od, oi) => {
         /* a walked ground's loot-band row (src/data/loot-bands.js) may name it: the band rules are drop-tables.mjs' */

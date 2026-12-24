@@ -43,3 +43,9 @@ export function presetApplyAsk(slot, preset) {
   if (!presetOk(preset)) return null;
   return { verb: 'hunt_preset_apply', send: (server) => server.rpc('hr_hunt_preset_apply', { p_slot: slot, p_preset: preset, p_idem: newIdem() }) };
 }
+
+/** A line of the owner's own, put away for good: a returned item's, or that of new scrolls. Null for any other. Pure until sent. */
+export function noticeSeenAsk(slot, n) {
+  if (n.kind === 'returned') return { verb: 'return_seen', send: (server) => server.rpc('hr_return_seen', { p_slot: slot, p_id: n.id }) };
+  return n.kind === 'scroll' ? { verb: 'scroll_seen', send: (server) => server.rpc('hr_scroll_seen', { p_slot: slot }) } : null;
+}

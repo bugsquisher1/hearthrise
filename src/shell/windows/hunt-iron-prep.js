@@ -4,6 +4,7 @@
 //   Lowest Stamina        the hero whose Stamina ends first, everybody's in the tooltip
 //   Needs Attention       what stops, strips or wastes something this hunt, a hero a line, with the press that fixes it
 //   Supplies              a hero a row: Food, Drink, Ammo or Runes and the Blessing, each the first stock in use and its count, else the store's price,
+//                         a press on it goes where it is changed: that hero's bar slot or Inventory, or the Shop's Blessings (2026-12-24: they answered no press),
 //                         and under a food or drink what one restores (owner 2026-12-22: "i have no idea how much any of this heals for")
 //   Automatic Purchases   what the store sells once a stock is out, and the Gold Reserve it never spends
 // The server says how much is carried, never how fast it goes, so no duration and no cost an hour stands here. The words of a line are hunt-go.js's.
@@ -27,7 +28,9 @@ import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { loadoutName } from '../widgets/iron-slots.js';
 import { beforeLines, reserveWords, storeBuysOf, supplyCells } from '../hunt-go.js';
-import { patchDo } from './hunt-detail.js';
+import { patchDo, heroOf } from './hunt-detail.js';
+import { openSlot } from '../bar-draft.js';
+import { resetConfigureView } from './configure-action-door.js';
 import { patchRows } from './hunt-facts.js';
 import { staminaWords } from './hunt-strip.js';
 import { faceHtml, patchFace } from './hunt-iron-face.js';
@@ -110,8 +113,27 @@ function blessOf(b, who) {
     tip: tipCard(t('hunts.f_blessing'), who, tipRow(t('depth.bless_cut'), on ? t('depth.minus', { pct: dec(b.permille / 10) }) : t('hunts.f_none')) + tipLine(t('depth.bless_rule'))) };
 }
 
+/* the bar slot a press on a cell opens: the supply's own, else the first empty one; null for ammunition, which no slot holds */
+const slotAt = (k, c, h) => {
+  const x = k === 'shot' ? !c.ammo && c.rune : c[k];
+  if (x) return String(x.at);
+  if (!UNIT[k]) return null;
+  const { slots } = settingsOf(h) || { slots: [] }, free = slots.findIndex((s) => s.empty);
+  return String(free >= 0 ? free : slots.length < 20 ? slots.length : 0);
+};
+
+/** A press on a cell. A Food, a Drink or a rune's ability opens its slot of that hero's Action Bar, ammunition its Inventory, a Blessing the Shop's.
+    `ctx` is the page's, the leader's (hunt-scratch.js leadCtx); `viewed` the hero on screen, whose windows open. */
+export function pressCell(ctx, viewed, el) {
+  const to = heroOf(ctx, ctx.character, el), k = el.getAttribute('data-k'), at = el.getAttribute('data-at');
+  if (k === 'bless') { ctx.wm.openTab('shop', 'services'); return; }
+  const win = at === null ? 'inventory' : 'configure-action';
+  if (at !== null) { openSlot(to, Number(at), k === 'shot' ? 'spells' : 'food'); resetConfigureView(to); }
+  if (to === viewed || !ctx.goTo) { ctx.wm.open(win); ctx.refresh(win); } else ctx.goTo(to.slot, win);
+}
+
 const TIPS = new WeakMap();   // a cell -> its tooltip, as last painted
-const rowHtml = '<div class="hp-row"><div class="hp-who">' + faceHtml() + '<span><b></b><small></small></span></div>' + COLS.map(([k]) => '<div class="hp-cell" data-k="' + k + '" tabindex="0"><span class="ik-sock"></span><small></small>' + (UNIT[k] ? '<small class="hp-gives"></small>' : '') + '</div>').join('') + '</div>';
+const rowHtml = '<div class="hp-row"><div class="hp-who">' + faceHtml() + '<span><b></b><small></small></span></div>' + COLS.map(([k]) => '<button type="button" class="hp-cell" data-hs-act="prep-cell" data-k="' + k + '"><span class="ik-sock"></span><small></small>' + (UNIT[k] ? '<small class="hp-gives"></small>' : '') + '</button>').join('') + '</div>';
 
 function patchTable(box, ctx, heroes, hunt) {
   rows(box, heroes, {
@@ -124,6 +146,8 @@ function patchTable(box, ctx, heroes, hunt) {
       text(el.querySelector('.hp-who small'), lv ? t('hunting.level', { level: lv.level }) : '');
       const cells = { food: cellOf('hunting.food', c.food, who, 'food', h, hunt), drink: cellOf('hunting.drink', c.drink, who, 'drink', h, hunt), shot: cellOf(c.ammo ? 'hunting.ammo' : 'hunting.runes', c.ammo || c.rune, who), bless: blessOf(blessingsOf(h), who) };
       for (const cell of el.querySelectorAll('.hp-cell')) {
+        attr(cell, 'data-slot', String(h.slot));
+        attr(cell, 'data-at', slotAt(cell.getAttribute('data-k'), c, h));
         const x = cells[cell.getAttribute('data-k')];
         cls(cell, 'is-none', !x.words);
         markup(cell.firstElementChild, x.icon === 'bless' ? '<i class="hp-bless"></i>' : x.icon ? itemIconHtml(ctx.glyphs, x.icon) : '');

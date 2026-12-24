@@ -67,7 +67,7 @@ export const BAR = {
   effect_push: 'Opóźnia następny atak celu o {secs} s',
   effect_few: '+{pct}% obrażeń, gdy walczysz z najwyżej {n} wrogami',
   effect_vs_status: '+{pct}% obrażeń przeciw wrogom z efektem {status}',
-  effect_opens: '+{pct}% obrażeń przeciw temu celowi, dopóki nie trafisz innego',
+  effect_opens: '+{pct}% obrażeń przeciw temu celowi, dopóki Pchnięcie nie trafi innego',
   effect_again: 'Czas odnowienia zeruje się, gdy cel ginie',
   effect_leech: 'Przywraca HP równe {pct}% zadanych obrażeń',
   effect_heal_hp_over: 'Leczy {pct}% twojego maks. HP w ciągu {secs} s',

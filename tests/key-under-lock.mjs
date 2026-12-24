@@ -376,6 +376,7 @@ const LOCK = 'perform public.hr_hunt_lock(v_uid, p_slot);';
 const SAFE_BY_STATE = Object.freeze({
   hr_title_buy: { check: "'title_owned'", why: 'the title row the first press wrote refuses the second' },
   hr_house_dummy_unlock: { check: "'already_owned'", why: 'the account_house_dummy row the first press wrote refuses the second' },
+  hr_store_buyback: { check: "'buyback_gone'", why: 'the sale the first press bought back is off the list the second reads under the account\'s sale key' },
   hr_hero_rename: { check: "'same_name'", why: 'the name the first press wrote is the name the second asks for' },
   hr_hero_colors_set: { check: "'colors_same'", why: 'the colours the first press wrote are the colours the second asks for' },
   hr_training_start: { check: 'public.hr_hunt_enter_for(', why: 'the session the first press opened refuses the second (busy / hunt_open)' },

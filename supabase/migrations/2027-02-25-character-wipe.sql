@@ -192,8 +192,9 @@ declare
     /* the town mounts an account bought and the one each hero rides (1569-mounts.sql): paid with gold the wipe also clears */
     'account_mounts', 'hero_mount_pick',
     'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions', 'town_seen', 'town_snapshot', 'world_finds',
-    /* what a Game Master gave back (2073-gm-return.sql), which reads as rows of the journal cleared here, and the rounds of Find the Game Master (2075-gm-find.sql) */
-    'hr_gm_returns', 'hr_gm_finds', 'hr_gm_finders'];
+    /* what a Game Master gave back (2073-gm-return.sql), which reads as rows of the journal cleared here, the scrolls of deaths it clears (2380-death-scrolls.sql), and the rounds of Find
+       the Game Master (2075-gm-find.sql) */
+    'hr_gm_returns', 'hr_death_scrolls', 'hr_gm_finds', 'hr_gm_finders'];
   -- hr_account_deletions is lane/c-account-delete's, if it lands first: a waiting deletion belongs to the account, which stays.
   c_keep constant text[] := array[
     'beta_invites', 'beta_signup_log', 'bug_reports', 'chat_blocks', 'friend_links', 'friend_requests', 'profiles', 'hr_access_allowlist',

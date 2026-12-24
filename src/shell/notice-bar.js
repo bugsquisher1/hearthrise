@@ -7,7 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/notices.js';
 import { attr, cls, element, rows, text } from '../render/paint.js';
-import { gold, lengthWords, localWhen, timeLeft, whole } from '../render/format.js';
+import { gold, lengthWords, listWords, localWhen, timeLeft, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { itemName } from './widgets/bits.js';
@@ -24,6 +24,7 @@ export function noticeView(n, now) {
     if (n.gold) facts.push([t(back ? 'notices.gold_taken' : 'notices.gold_back'), gold(n.gold)]);
     return { title: t(back ? 'notices.returned' : 'notices.return_undone'), facts, text: '', near: false };
   }
+  if (n.kind === 'scroll') return { title: t('bag.scroll') + (n.count > 1 ? ' ×' + whole(n.count) : ''), facts: [...(n.names.length ? [[t(n.names.length > 1 ? 'notices.sc_heroes' : 'notices.sc_hero'), listWords(n.names, 4)]] : []), [t('notices.placed'), t('notices.sc_inventory')]], text: '', near: false };
   if (n.kind === 'notice') return { title: t('notices.notice'), facts: [], text: n.text, near: false };
   if (n.state !== 'on') return { title: t(n.state === 'canceled' ? 'notices.canceled' : 'notices.online'), facts: [], text: '', near: false };
   const left = n.startsMs - now, back = n.untilMs - now;

@@ -20,6 +20,7 @@ import { imbueSectionOf } from '../../../session/item-sections.js';
 import { IMBUE_RULES } from '../../../data/imbue-rules.js';
 import { imbueSlotOf } from '../../imbue-words.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
+import { actScroll } from './scroll-door.js';
 
 /* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
 const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
@@ -176,3 +177,6 @@ export function actCacheDoor(st, action, el, repaint, send, id) {
   repaint();
   return true;
 }
+
+/** A press of a panel that stands under the bag, to its own door: a cache's (above) or the Scrolls of Wrongful Death's (./scroll-door.js). */
+export const actBagDoor = (st, action, ...rest) => (action.startsWith('scroll-') ? actScroll : actCacheDoor)(st, action, ...rest);

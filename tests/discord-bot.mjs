@@ -34,7 +34,7 @@
 // ci-run: node tests/discord-bot.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
 // ═════════════════════════════════════════════════════════════════
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { discordArt } from '../tools/lib/discord-art.mjs';
@@ -215,6 +215,8 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
   if (clean(' ok.1-2_3\n') !== 'ok.1-2_3') fail('DB-ROLES a good secret file is refused');
   if (new Set(ROLES.map((x) => x.key)).size !== ROLES.length || ROLES.some((x) => !/^[a-z]+_[a-z0-9]+$/.test(x.key))) fail('DB-ROLES the list of roles');
 
+  /* /item shows its picture from the site, so it must be one of the folders the site publishes (build-site.mjs PUBLISH) */
+  for (const i of book.items) if (!i.art.startsWith('assets/icons-bundle/pixel/items/') || !existsSync(join(ROOT, i.art))) { fail('DB-BOOK ' + i.id + ' has a picture the site does not serve: ' + i.art); break; }
   if (book.items.length < 400 || book.items.some((i) => !i.name || !i.from.length)) fail('DB-BOOK an item has no name or no source, of ' + book.items.length);
   const open = Object.values(OPEN_GROUNDS).map((g) => g.hunt).sort();
   if (js(book.grounds.map((g) => g.id).sort()) !== js(open)) fail('DB-BOOK the grounds are not the open ones');
@@ -237,9 +239,9 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
 }
 
 const A = '0000000a-0000-4000-a000-000000002240';
-async function chainRules(patches, upTo = null) {
+async function chainRules(patches, last) {
   const { bootReplay } = await import('./schema-replay.mjs');
-  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo } : {});
+  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo: last } : {});
   const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] || {})[0];
   const as = async (role, sql, p) => { await db.exec('set role ' + role); try { return await one(sql, p); } catch (e) { return { raised: e.message }; } finally { await db.exec('reset role'); } };
   const ask = (what, name = null, key = 'the key') => as('anon', 'select public.hr_bot_ask($1, $2, $3)', [key, what, name]);
@@ -307,8 +309,8 @@ async function chainRules(patches, upTo = null) {
   if ((await ask('board')).level.some((h) => h.name === 'Firstbot')) fail('DB-HIDDEN a hero that hides is on the leaderboard in Discord');
   await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
   if ((await ask('gold', 'Firstbot')).error !== 'bad_ask') fail('DB-FIELDS an ask that is not on the list was answered');
-  if (upTo !== MIG) await feedRules(db, { one, as, fail });
-  if (!upTo || upTo === LINK) await linkRules(db, { one, as, fail });
+  if (last !== MIG) await feedRules(db, { one, as, fail });
+  if (!last || last === LINK) await linkRules(db, { one, as, fail });
   return out;
 }
 

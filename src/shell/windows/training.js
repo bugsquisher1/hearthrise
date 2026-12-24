@@ -29,6 +29,7 @@ import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent, sayOff } from '../intent-words.js';
 import { jobBlock } from '../job-words.js';
+import { actStopJobs } from '../stop-jobs.js';
 import { skillWord, timeWords } from '../training-words.js';
 import { trainingLeftOf } from '../training-now.js';
 import { TRAINING_GEAR } from '../../data/training.js';
@@ -375,6 +376,7 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
       () => t('training.started'), cs);
     return true;
   }
+  if (action === 'stop-jobs') { actStopJobs(ctx, sc, repaint, false); return true; }
   if (action === 'train-stop') {
     runIntent(sc, repaint, () => stopTraining(cs), t('training.busy_stop'), () => '', cs);
     return true;

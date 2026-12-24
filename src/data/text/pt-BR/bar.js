@@ -67,7 +67,7 @@ export const BAR = {
   effect_push: 'Atrasa o próximo ataque do alvo em {secs} s',
   effect_few: '+{pct}% de dano com até {n} inimigos em combate',
   effect_vs_status: '+{pct}% de dano a inimigos com {status}',
-  effect_opens: '+{pct}% de dano a este alvo até atingir outro',
+  effect_opens: '+{pct}% de dano a este alvo até a Estocada atingir outro',
   effect_again: 'A recarga zera quando o alvo morre',
   effect_leech: 'Cura {pct}% do dano causado',
   effect_heal_hp_over: 'Cura {pct}% dos seus PV máximos ao longo de {secs} s',

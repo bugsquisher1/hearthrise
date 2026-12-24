@@ -330,7 +330,7 @@ const cases = {
       if (shut.cast || shut.hs.purse !== 1000 || Object.keys(shut.hs.tally.bought).length) return 'Melee ' + (gate - 1) + ' naming ' + id + ' cast or bought: ' + JSON.stringify([shut.cast, shut.hs.tally.bought]);
       if (!shut.x.sc.events.some((e) => e.type === 'rule_wait' && e.why === 'level')) return 'the locked store rune was not said (rule_wait level)';
       const short = SHELL.draft.storeChoices({ type: 'ability', id: 'flame_strike' }, M.SB.BASIC_SUPPLIES, { melee: { level: gate - 1 } }).find((c) => c.id === id);
-      if (!short || !short.short || !/needs Melee /.test(SHELL.draft.storeChoiceWords(short))) return 'Configure action does not say ' + id + ' waits at Melee ' + (gate - 1) + ': ' + JSON.stringify(short);
+      if (!short || !short.short || !/, requires Melee /.test(SHELL.draft.storeChoiceWords(short))) return 'Configure action does not say ' + id + ' waits at Melee ' + (gate - 1) + ': ' + JSON.stringify(short);
     }
     /* (past the bar's door, which refuses the slot below: the engine's own family rule holds a stored row a later catalogue no longer fits) */
     const foreignHs = supplySession(M, { purse: 1000 });
@@ -341,7 +341,7 @@ const cases = {
     for (const t of M.runes.RUNE_TIERS) {
       const id = t.tier === 1 ? 'plain_fire_rune' : 'plain_' + M.runes.runeId('fire', t.tier);
       const cost = SHELL.facts.factsOf({ type: 'ability', id: 'flame_strike', store: id }, { store: M.SB.BASIC_SUPPLIES, bag: [], skills: { melee: { level: M.runes.versionLevel(t.tier, 'melee') } } }).cost;
-      if (cost !== 'Cost: ' + M.AD.versionOf(fs, t.tier).mana + ' mana, 1 ' + M.SB.BASIC_INDEX[id].n + ' per 2 casts (' + M.SB.BASIC_INDEX[id].price + ' g)') return 'the cost line does not name ' + id + ' at its price and its version\'s mana: ' + cost;
+      if (cost !== 'Cost: ' + M.AD.versionOf(fs, t.tier).mana + ' mana, 1 ' + M.SB.BASIC_INDEX[id].n + ' per 2 casts (' + M.SB.BASIC_INDEX[id].price + ' gp)') return 'the cost line does not name ' + id + ' at its price and its version\'s mana: ' + cost;
     }
     const foreign = melee(M, [], { mana: 500, maxMana: 500 }, { hs: foreignHs, skills: skills(M.runes.versionLevel(5, 'melee')), slots: past });
     M.abilities.castAbilities(foreign.inst, foreign.sc);
@@ -386,7 +386,7 @@ const cases = {
     const top = Math.floor((40 * fb.hitPm) / 1000), lo = Math.floor((Math.max(Math.ceil(top / 2), fb.base[0]) * cast.power) / 1000), hi = Math.floor((Math.max(top, fb.base[1]) * cast.power) / 1000);
     const pct = Math.round((fb.hitPm * 1.5 * cast.power) / 10000);
     if (row.n !== 'Scored Fire Rune') return 'the store\'s tier-2 Fire rune is named ' + JSON.stringify(row.n) + ', not by its tier ("Scored Fire Rune")';
-    const want = ['Cost: ' + cast.mana + ' mana, 1 Scored Fire Rune per 2 casts (' + row.price + ' g)', 'Each monster hit: ' + pct + '% of basic attack damage as Fire',
+    const want = ['Cost: ' + cast.mana + ' mana, 1 Scored Fire Rune per 2 casts (' + row.price + ' gp)', 'Each monster hit: ' + pct + '% of basic attack damage as Fire',
       (fb.cdMs / 1000) + 's cooldown', 'When it would hit at least 2 monsters'];
     const said = M.shell.facts.hoverLines(slot, ctx, null, null).map((l) => l.text);
     if (JSON.stringify(said) !== JSON.stringify(want)) return 'the hover reads ' + JSON.stringify(said) + ', the engine cast ' + JSON.stringify(want);
@@ -395,7 +395,7 @@ const cases = {
     const f = M.shell.facts.factsOf(slot.action, ctx);
     if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect.length !== 1 || f.cooldown !== want[2]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
-    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+    return short && short.code === 'mana' && short.text === 'Requires ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
   },
   /* THE NUMBER ON THE LINE IS WHAT THE FIGHT LANDS (owner's brief 2026-12-22, section 7). The lines promised "half to all of" a share of Max Hit and
      "never less than" the beginner's floor; a hunting ground lands neither (amount.js: the average, 20% each way, no floor). 500 real casts over
@@ -1116,7 +1116,7 @@ const cases = {
     /* (a strike under the alone rule, Pestilence, never greys for the company it keeps) */
     const sick = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
     if (aloneReason(sick, true) || aloneReason(sick, false)) return 'a move with no party rule is greyed';
-    return aloneNote(sl.action, 1) === 'Only works in a party. Alone it does nothing.' && aloneNote(sl.action, 2) === '' ? null : 'Configure action says ' + JSON.stringify([aloneNote(sl.action, 1), aloneNote(sl.action, 2)]);
+    return aloneNote(sl.action, 1) === 'Works only in a party.' && aloneNote(sl.action, 2) === '' ? null : 'Configure action says ' + JSON.stringify([aloneNote(sl.action, 1), aloneNote(sl.action, 2)]);
   },
   /* AN IGNORE LIST BINDS ONLY WHERE IT AIMS (spell content, Coordinator 2026-10-23): a food, drink, heal or shield slot never
      reads one, so the Configure window saves none on it (bar-draft slotForSave), and the "can never fire" check never

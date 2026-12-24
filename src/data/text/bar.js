@@ -109,7 +109,7 @@ export const BAR_TEXT = Object.freeze({
   /* each weapon's own abilities (2026-12-23): the situations a hit reads, a monster opened up, Health back, a stance, burning ground */
   effect_few: '+{pct}% damage with {n} or fewer enemies in combat',
   effect_vs_status: '+{pct}% damage to enemies with {status}',
-  effect_opens: '+{pct}% damage to this target until you hit another',
+  effect_opens: '+{pct}% damage to this target until Lunge hits another',
   effect_again: 'Cooldown resets when the target dies',
   effect_leech: 'Heals for {pct}% of damage dealt',
   effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs}s',

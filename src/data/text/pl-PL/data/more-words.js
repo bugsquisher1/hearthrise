@@ -18,7 +18,7 @@ export const MORE_WORDS = {
   'Damage with bows and crossbows': 'Obrażenia zadane z łuku lub kuszy',
   'No Ranged entries yet': 'Brak wpisów: Strzelectwo',
   'Train Ranged to earn a place.': 'Trenuj Strzelectwo, aby trafić do rankingu.',
-  'Spells\' normal mana cost': 'Zwykły koszt many rzuconych czarów',
+  'Normal mana cost of spells cast': 'Zwykły koszt many rzuconych czarów',
   'No Magic entries yet': 'Brak wpisów: Magia',
   'Train Magic to earn a place.': 'Trenuj Magię, aby trafić do rankingu.',
   'Hits taken in armor, counted double for a shield block': 'Ciosy przyjęte w pancerzu, liczone podwójnie przy bloku tarczą',

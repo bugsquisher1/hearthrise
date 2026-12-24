@@ -171,6 +171,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-3 the trade and the shown percents']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade'),
     ev: 'STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)' }),
+  L('gear.trait-sizes', 'equipment', 'global', 'The size of a Trait that is on for part of a hunt', {
+    at: [at(GS, 'traitSizes: Object.freeze({')],
+    def: 'a Trait row with a `size` reads that size\'s steps and shown percent by rank in place of traitSteps: the synergy sizes sit in the synergy slice (power-ledger.js synergyStepsMax), `rarely` in the gear slice; `top` is the last rank that adds anything, and a carry stops there',
+    range: 'steps never fall with rank and never pass their slice\'s cap (19 synergy, 20 gear); a shown percent within 0.25 of its steps at powerStep (GS-3)',
+    touches: 'how much a build made round one ability or one party member is worth over an ordinary Trait', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/gear-steps.mjs', 'GS-3 the Trait budget']], testReads: ['GEAR_STEPS'],
+    perturb: NP('not-in-runs', 'the matrix cells wear no Trait: the engine plays them by hand (docs/design/redesign/14-trait-candidates.md)'),
+    ev: 'STATED (owner 2026-12-23 and 2026-12-24: synergy Traits weigh more, a second limit of 7%)' }),
   L('gear.ground-tier', 'equipment', 'archetype', 'The base tier a scale ground drops', {
     at: [at('src/data/danger.js', "gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'),")],
     def: 'a scale ground drops ONE base item Level at every depth (Muster Barrows tier 3, item Level 60); depth raises only the Rare odds and the Trait rank',
@@ -200,9 +208,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'no roller reads it until wave 4'),
     ev: 'STATED (19-power-ledger.md section 2 rule 2)' }),
   L('ledger.ramp-slices', 'equipment', 'global', 'The power ledger: the ramp and the slice caps', {
-    at: [at('src/data/power-ledger.js', 'rampLevel: 200,'), at('src/data/power-ledger.js', 'buildStepsMax: 14,'), at('src/data/power-ledger.js', 'consumableStepsMax: 12,'), at('src/data/power-ledger.js', 'mealStepsMax: 6,'), at('src/data/power-ledger.js', 'temperStepsMax: 5,'), at('src/data/power-ledger.js', 'clanStepsMax: 4,')],
-    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
-    range: 'rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5',
+    at: [at('src/data/power-ledger.js', 'rampLevel: 200,'), at('src/data/power-ledger.js', 'synergyStepsMax: 19,'), at('src/data/power-ledger.js', 'buildStepsMax: 14,'), at('src/data/power-ledger.js', 'consumableStepsMax: 12,'), at('src/data/power-ledger.js', 'mealStepsMax: 6,'), at('src/data/power-ledger.js', 'temperStepsMax: 5,'), at('src/data/power-ledger.js', 'clanStepsMax: 4,')],
+    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the synergy slice (Traits that wait on a party member or an ability, synergyStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
+    range: 'rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); synergyStepsMax rank 3 of the largest synergy size, under a tier; consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5',
     touches: 'how much a build, a consumable kit and Temper are worth over a plain hero at each Level, and how early', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/danger.mjs', 'ledger: the caps at Levels 10 to 400, the clamp, the power step']], testReads: ['POWER_LEDGER', 'LEDGER_SLICES'],
     perturb: NP('not-built', 'no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4)'),

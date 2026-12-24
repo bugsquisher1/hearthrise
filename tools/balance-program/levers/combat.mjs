@@ -726,9 +726,9 @@ export const COMBAT = [
     perturb: NP('not-in-runs', 'played by the V1 probe (stage3 cells); no matrix run plans a stance'),
     ev: 'MEASURED (lane/stage3-pipeline: the Muster four at Level 60 on Steady holds about its reference step at 450 with today\'s roll to hit)' }),
   L('amount.defense-split', 'armor-mitigation', 'global', 'Armor and ward by armor weight', {
-    at: [at('src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 }),'), at('src/data/amount.js', 'light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),')],
-    def: 'a worn armor piece adds armorSteps to its item Level on the armor rating and wardSteps on the ward rating (x its slot weight): heavy more armor, light more ward, medium even; a plain blow reads armor, an elemental one ward. In steps, never a share of the item Level (a share grew with it: the scale test failed on it)',
-    range: 'steps, 0 to tierSteps (20) either way. 15 is the share 1.25 / 0.75 read at the reference (item Level 60)',
+    at: [at('src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15,'), at('src/data/amount.js', 'light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),')],
+    def: 'a worn armor piece adds armorSteps to its item Level on the armor rating and wardSteps on the ward rating (x its slot weight): heavy more armor (shieldArmorSteps beside a shield), light more ward, medium even; a plain blow reads armor, an elemental one ward. In steps, never a share of the item Level (a share grew with it: the scale test failed on it)',
+    range: 'steps, 0 to tierSteps (20) either way; shieldArmorSteps 15 (no more than any hero) to 60. 15 is the share 1.25 / 0.75 read at the reference (item Level 60)',
     touches: 'which seat a monster\'s blow costs most, so the front hero\'s share of the bill and heavy against light on a ground of casters', out: SURVIVE, f: ['C-TIER'],
     tests: [['tests/hunt-core/amount.mjs', 'slope: armor reads a plain blow, ward an elemental one, the split in steps']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),

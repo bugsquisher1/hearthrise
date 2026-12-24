@@ -34,19 +34,19 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Monster HP, damage, armor, resistances and behavior | 37 | 15 | 9 | 4 | 9 | 5 | 22 | 26 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 15 | 0 | 6 | 7 | 2 | 18 | 20 |
-| Equipment stats and progression | 31 | 11 | 5 | 12 | 3 | 0 | 18 | 22 |
+| Equipment stats and progression | 32 | 12 | 5 | 12 | 3 | 0 | 19 | 23 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 59 | 45 | 2 | 12 | 0 | 0 | 53 | 46 |
-| **All** | **276** | 155 | 30 | 62 | 29 | 25 | 156 | 167 |
+| **All** | **277** | 156 | 30 | 62 | 29 | 25 | 157 | 168 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 949 (in 390 files, 43056 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 949 (in 390 files, 43116 typed numbers) |
 | Claimed by a lever | 344 |
 | Claimed by a not-a-lever reason | 605 |
 | Unclaimed | 0 |
@@ -295,6 +295,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `gear.rarity-hours` The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece's roll | Equipment stats and progression | live, Rares since v0.3.0 and Very Rares with 12-targets 8.14 (DROP_HOURS.rolls. 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone) |
 | not-in-runs | `gear.rarity-levels` Item Levels a rarity adds | Equipment stats and progression | the matrix cells wear plain gear. A kit of each rarity was played by hand |
 | not-in-runs | `gear.trait-budget` Trait steps by rank and the Trait guards | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7) |
+| not-in-runs | `gear.trait-sizes` The size of a Trait that is on for part of a hunt | Equipment stats and progression | the matrix cells wear no Trait: the engine plays them by hand (docs/design/redesign/14-trait-candidates.md) |
 | not-in-runs | `gear.trait-trade` A trade Trait's gain, and the percents a Trait card shows | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: v1-climb --traits plays the trade |
 | not-in-runs | `gear.traits` Traits: the rule, its condition and its source | Equipment stats and progression | live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql). The matrix cells wear none: v1-climb --traits plays them |
 | not-in-runs | `level.hours` Hours a Level takes | Level scaling | a design target the pay is derived from: a move changes Levels an hour by construction, never what a company holds (tools/balance-program/redesign/hours/fit.mjs reads it back) |

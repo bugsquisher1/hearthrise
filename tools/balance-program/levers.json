@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "bb640e76395fe973",
+ "authored": "c687c9c99fc9df5e",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 276,
+  "levers": 277,
   "byCategory": {
    "base-damage": 16,
    "skill-scaling": 10,
@@ -80,14 +80,14 @@
    "monster-rewards": 28,
    "spawn": 10,
    "rare-drops": 9,
-   "equipment": 31,
+   "equipment": 32,
    "imbuements": 2,
    "economy": 59,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
-   "global": 155,
+   "global": 156,
    "archetype": 30,
    "content": 62,
    "exception-intentional": 20,
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 45,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 66,
+   "not-playable:not-in-runs": 67,
    "variant": 5,
    "not-playable:not-built": 24,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 167,
+   "asserted": 168,
    "mentioned only": 88,
    "none": 21
   },
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 949,
-  "typed": 43056,
+  "typed": 43116,
   "files": 390,
   "lever": 344,
   "notLever": 605,
@@ -443,9 +443,10 @@
     ],
     "mentions": [
      "tests/hunt-core/engine-parity.mjs",
+     "tests/item-truth.mjs",
      "tests/monster-facts.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "asserted"
    },
    "perturb": {
@@ -513,9 +514,10 @@
     ],
     "mentions": [
      "tests/hunt-core/engine-parity.mjs",
+     "tests/item-truth.mjs",
      "tests/monster-facts.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "asserted"
    },
    "perturb": {
@@ -568,9 +570,10 @@
     "asserts": [],
     "mentions": [
      "tests/hunt-core/engine-parity.mjs",
+     "tests/item-truth.mjs",
      "tests/monster-facts.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5610,7 +5613,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 65,
+     "line": 68,
      "text": "rollSpreadPm: 200,",
      "binding": "AMOUNT"
     }
@@ -5679,7 +5682,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 67,
+     "line": 70,
      "text": "blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, ranged: 600, magic: 820, neutral: 580 }),",
      "binding": "AMOUNT"
     }
@@ -5753,7 +5756,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 68,
+     "line": 71,
      "text": "pressurePm: 450,",
      "binding": "AMOUNT"
     }
@@ -5822,19 +5825,19 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 70,
-     "text": "heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 }),",
+     "line": 73,
+     "text": "heavy: Object.freeze({ armorSteps: 15, wardSteps: -15, shieldArmorSteps: 52 }),",
      "binding": "AMOUNT"
     },
     {
      "file": "src/data/amount.js",
-     "line": 72,
+     "line": 75,
      "text": "light: Object.freeze({ armorSteps: -15, wardSteps: 15 }),",
      "binding": "AMOUNT"
     }
    ],
-   "definition": "a worn armor piece adds armorSteps to its item Level on the armor rating and wardSteps on the ward rating (x its slot weight): heavy more armor, light more ward, medium even; a plain blow reads armor, an elemental one ward. In steps, never a share of the item Level (a share grew with it: the scale test failed on it)",
-   "range": "steps, 0 to tierSteps (20) either way. 15 is the share 1.25 / 0.75 read at the reference (item Level 60)",
+   "definition": "a worn armor piece adds armorSteps to its item Level on the armor rating and wardSteps on the ward rating (x its slot weight): heavy more armor (shieldArmorSteps beside a shield), light more ward, medium even; a plain blow reads armor, an elemental one ward. In steps, never a share of the item Level (a share grew with it: the scale test failed on it)",
+   "range": "steps, 0 to tierSteps (20) either way; shieldArmorSteps 15 (no more than any hero) to 60. 15 is the share 1.25 / 0.75 read at the reference (item Level 60)",
    "touches": "which seat a monster's blow costs most, so the front hero's share of the bill and heavy against light on a ground of casters",
    "outcomes": [
     "takenPerH",
@@ -5897,7 +5900,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 74,
+     "line": 77,
      "text": "cutSteps: Object.freeze({",
      "binding": "AMOUNT"
     }
@@ -5974,7 +5977,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "line": 78,
+     "line": 81,
      "text": "ammoSteps: Object.freeze({",
      "binding": "AMOUNT"
     }
@@ -8762,13 +8765,13 @@
     {
      "file": "src/data/danger.js",
      "line": 349,
-     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160, refKillsHead: 151, refHeld: 105, coinPm: 8300, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
+     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160, refKillsHead: 151, refHeld: 120, coinPm: 8300, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 352,
-     "text": "quickthorn_maze: ground({ refStep: 165, floorStep: 125, topStep: 285, refHeld: 210, coinPm: 17500, fadeSteps: 18, topLevel: 27, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('quickthorn_maze'), entryLevel: 18, refLevel: 22, monsters: 'formula' }),",
+     "text": "quickthorn_maze: ground({ refStep: 165, floorStep: 125, topStep: 285, refHeld: 240, coinPm: 17500, fadeSteps: 18, topLevel: 27, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('quickthorn_maze'), entryLevel: 18, refLevel: 22, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8888,7 +8891,7 @@
     {
      "file": "src/data/danger.js",
      "line": 463,
-     "text": "gallowgate: ground({ refStep: 90, floorStep: 40, topStep: 160, refKillsHead: 142, refHeld: 105, coinPm: 2990, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),",
+     "text": "gallowgate: ground({ refStep: 90, floorStep: 40, topStep: 160, refKillsHead: 142, refHeld: 120, coinPm: 2990, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -13190,13 +13193,13 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 111,
+     "line": 127,
      "text": "rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 112,
+     "line": 128,
      "text": "ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),",
      "binding": "GEAR_STEPS"
     }
@@ -13277,37 +13280,37 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 106,
+     "line": 122,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 113,
+     "line": 129,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 114,
+     "line": 130,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 85,
+     "line": 101,
      "text": "veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 105,
+     "line": 121,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 115,
+     "line": 131,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -13683,6 +13686,81 @@
    "evidence": "STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)"
   },
   {
+   "id": "gear.trait-sizes",
+   "category": "equipment",
+   "name": "The size of a Trait that is on for part of a hunt",
+   "sites": [
+    {
+     "file": "src/data/gear-steps.js",
+     "line": 76,
+     "text": "traitSizes: Object.freeze({",
+     "binding": "GEAR_STEPS"
+    }
+   ],
+   "definition": "a Trait row with a `size` reads that size's steps and shown percent by rank in place of traitSteps: the synergy sizes sit in the synergy slice (power-ledger.js synergyStepsMax), `rarely` in the gear slice; `top` is the last rank that adds anything, and a carry stops there",
+   "range": "steps never fall with rank and never pass their slice's cap (19 synergy, 20 gear); a shown percent within 0.25 of its steps at powerStep (GS-3)",
+   "touches": "how much a build made round one ability or one party member is worth over an ordinary Trait",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/gear-steps.mjs",
+      "what": "GS-3 the Trait budget",
+      "reads": [
+       "GEAR_STEPS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/bands.mjs",
+     "tests/break-down.mjs",
+     "tests/catacomb-armor.mjs",
+     "tests/catalogue-coherence.mjs",
+     "tests/content-coherence.mjs",
+     "tests/drop-formula.mjs",
+     "tests/first-rare.mjs",
+     "tests/gear-stats.mjs"
+    ],
+    "mentionCount": 26,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix cells wear no Trait: the engine plays them by hand (docs/design/redesign/14-trait-candidates.md)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (owner 2026-12-23 and 2026-12-24: synergy Traits weigh more, a second limit of 7%)"
+  },
+  {
    "id": "gear.ground-tier",
    "category": "equipment",
    "name": "The base tier a scale ground drops",
@@ -13845,7 +13923,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 121,
+     "line": 137,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -13921,43 +13999,49 @@
    "sites": [
     {
      "file": "src/data/power-ledger.js",
-     "line": 39,
+     "line": 40,
      "text": "rampLevel: 200,",
      "binding": "POWER_LEDGER"
     },
     {
      "file": "src/data/power-ledger.js",
-     "line": 40,
-     "text": "buildStepsMax: 14,",
+     "line": 49,
+     "text": "synergyStepsMax: 19,",
      "binding": "POWER_LEDGER"
     },
     {
      "file": "src/data/power-ledger.js",
      "line": 41,
+     "text": "buildStepsMax: 14,",
+     "binding": "POWER_LEDGER"
+    },
+    {
+     "file": "src/data/power-ledger.js",
+     "line": 42,
      "text": "consumableStepsMax: 12,",
      "binding": "POWER_LEDGER"
     },
     {
      "file": "src/data/power-ledger.js",
-     "line": 43,
+     "line": 44,
      "text": "mealStepsMax: 6,",
      "binding": "POWER_LEDGER"
     },
     {
      "file": "src/data/power-ledger.js",
-     "line": 44,
+     "line": 45,
      "text": "temperStepsMax: 5,",
      "binding": "POWER_LEDGER"
     },
     {
      "file": "src/data/power-ledger.js",
-     "line": 47,
+     "line": 48,
      "text": "clanStepsMax: 4,",
      "binding": "POWER_LEDGER"
     }
    ],
-   "definition": "ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it",
-   "range": "rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5",
+   "definition": "ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the synergy slice (Traits that wait on a party member or an ability, synergyStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it",
+   "range": "rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); synergyStepsMax rank 3 of the largest synergy size, under a tier; consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5",
    "touches": "how much a build, a consumable kit and Temper are worth over a plain hero at each Level, and how early",
    "outcomes": [
     "dps",
@@ -14912,7 +14996,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 146,
+     "line": 162,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -22103,13 +22187,14 @@
     "rollSpreadPm",
     "rune_arrows",
     "rune_whetstone",
+    "shieldArmorSteps",
     "steel_arrows",
     "steel_whetstone",
     "sword",
     "wardSteps",
     "weapon"
    ],
-   "typed": 30,
+   "typed": 31,
    "bindings": 1
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {
@@ -22822,8 +22907,10 @@
     "ring1",
     "ring2",
     "shield",
+    "shown",
     "signature",
     "soloCellMax",
+    "steps",
     "tierSteps",
     "tower",
     "tradeGain",
@@ -22834,7 +22921,7 @@
     "weapon",
     "wearAhead"
    ],
-   "typed": 43,
+   "typed": 91,
    "bindings": 1
   },
   "src/data/gear-profiles.js#FINE": {
@@ -22895,10 +22982,11 @@
     "mealStepsMax",
     "rampLevel",
     "rankStepsMax",
+    "synergyStepsMax",
     "temperGearStepsMax",
     "temperStepsMax"
    ],
-   "typed": 8,
+   "typed": 9,
    "bindings": 1
   },
   "src/data/auras.js#AURAS": {

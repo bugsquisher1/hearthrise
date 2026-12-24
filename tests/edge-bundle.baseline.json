@@ -1543,6 +1543,11 @@
         "bytes": 4231507,
         "on": "2026-12-24",
         "why": "The eight Traits of Levels 32 to 50, their five conditions and the early Trait sizes (traits.js, trait-rules.js, gear-steps.js) are what a hunt settles on."
+      },
+      {
+        "bytes": 4232140,
+        "on": "2026-12-24",
+        "why": "the tank armor rule (owner 2026-12-23): heavy counts more beside a shield, and its reader of the worn role"
       }
     ]
   }

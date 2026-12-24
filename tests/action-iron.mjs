@@ -176,20 +176,20 @@ const strip = scene('AC-2', () => L.kits(), async (page, s, must) => {
   must((await lines(page)).length === 1, 'the first slot\'s change is gone', await lines(page));
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s);
-  must(b.length === 1 && b[0][0].conditions.length === 1 && b[0][1].conditions.length === 2 && !await page.locator(WIN).count(), 'one Save does not send both and close', [b.length, b[0] && b[0].slice(0, 2)]);
+  must(b.length === 1 && b[0][0].conditions.length === 1 && b[0][1].conditions.length === 3 && !await page.locator(WIN).count(), 'one Save does not send both and close', [b.length, b[0] && b[0].slice(0, 2)]);
   /* the whole bar goes with it, unharmed */
   must(b.length === 1 && b[0].filter(Boolean).map((w) => w.action.id).join() === 'rend,red_harvest,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice', 'the saved bar', b[0] && b[0].filter(Boolean).map((w) => w.action.id));
 });
 
-/* T165: with Mend's slot open, food took Mend's place, and the strip had moved on to Food */
+/* T165: with an ability's slot open (Mend's then, Red Harvest's since 2026-12-23), food took its place, and the strip had moved on to Food */
 const adds = scene('AC-2', () => (e) => { L.kits()(e); e.inventory.cooked_shrimp = 40; }, async (page, s, must) => {
   const lit = () => page.evaluate(() => [...document.querySelectorAll('.cfa-slot.is-on')].map((e) => e.getAttribute('data-slot') + ':' + e.getAttribute('data-grp') + ':' + e.getAttribute('aria-label')).join());
   const say = () => one(page, C + '.cfa-say'), take = async (tab, id) => { await press(page, x('tab', '[data-tab="' + tab + '"]')); await press(page, pick(id)); };
   await press(page, slot(1)); await press(page, x('tab', '[data-tab="food"]'));
-  must(await lit() === '1:support_healing:Mend, Priority 2', 'a look at another list leaves the slot', await lit());
+  must(await lit() === '1:attack:Red Harvest, Priority 2', 'a look at another list leaves the slot', await lit());
   await press(page, pick('cooked_trout'));
   must(await lit() === '2:food:Cooked Trout, Priority 1' && !(await say()), 'food the bar holds does not open its own slot, or changes something', [await lit(), await say()]);
-  await take('spells', 'mend'); await take('food', 'cooked_shrimp');
+  await take('spells', 'red_harvest'); await take('food', 'cooked_shrimp');
   must(await lit() === '6:food:Cooked Shrimp, Priority 5' && await say() === 'Unsaved Changes' && (await lines(page)).length === 1, 'food picked from an ability\'s slot does not take a free one, with its own condition', [await lit(), await lines(page)]);
   must((await facts(page)).name === 'Cooked Shrimp', 'the list moved under the pointer: the facts are another row\'s', await facts(page));
   /* food for food is the slot's own change */
@@ -199,7 +199,7 @@ const adds = scene('AC-2', () => (e) => { L.kits()(e); e.inventory.cooked_shrimp
   must(await lit() === '7:attack:Gash, Priority 3', 'an ability picked from a food\'s slot does not take a free one', await lit());
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s);
-  must(b.length === 1 && b[0].map((w) => (w ? w.action.id : '')).join().replace(/,+$/, '') === 'rend,mend,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice,cooked_shrimp,gash', 'the saved bar lost an action', b[0] && b[0].map((w) => w && w.action.id));
+  must(b.length === 1 && b[0].map((w) => (w ? w.action.id : '')).join().replace(/,+$/, '') === 'rend,red_harvest,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice,cooked_shrimp,gash', 'the saved bar lost an action', b[0] && b[0].map((w) => w && w.action.id));
 }, LOW[1]);
 
 const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
@@ -359,14 +359,14 @@ const hostedLow = scene('AC-9', () => withRunes(L.kitsInHunt()), async (page, s,
 const refused = scene('AC-10', () => L.kits(), async (page, s, must) => {
   await press(page, slot(1)); await press(page, x('add')); await press(page, x('slot', '.is-plus')); await press(page, x('tab', '[data-tab="food"]'));
   const fine = s.answer.hr_action_set_options;
-  s.answer.hr_action_set_options = () => ({ ok: false, error: 'bad_condition', slot: 1, condition: 1 });
+  s.answer.hr_action_set_options = () => ({ ok: false, error: 'bad_condition', slot: 1, condition: 2 });
   const out = await page.evaluate(() => { document.querySelector('.cfa-foot [data-x="save"]').click(); return [...document.querySelectorAll('.cfa button, .cfa select, .cfa input')].filter((e) => !e.disabled).map((e) => e.className); });
   must(!out.length, 'while a save is out these still work', out.slice(0, 6));
   await settle(page, 500);
   const say = await one(page, C + '.cfa-say'), lit = await page.evaluate(() => document.querySelector('.cfa-slot.is-on')?.getAttribute('data-slot') + ' ' + document.querySelector('.cfa-name b').textContent);
-  must(lit === '1 Mend', 'the refused slot is not the one open', lit);
+  must(lit === '1 Red Harvest', 'the refused slot is not the one open', lit);
   must(!!say && !/_/.test(say) && await page.evaluate(() => document.querySelector('.cfa-say').classList.contains('is-bad')), 'a refusal says', say);
-  must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '1', 'the refused condition is not marked', await lines(page));
+  must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '2', 'the refused condition is not marked', await lines(page));
   must((await lines(page)).length === 3, 'the refusal drops the change', await lines(page));
   s.answer.hr_action_set_options = fine;
   await press(page, foot('save')); await settle(page, 500);
@@ -446,14 +446,14 @@ const settles = scene('AC-14', () => L.kits(), async (page, s, must) => {
   await press(page, foot('cancel')); await settle(page);
   must(!await stands() && !bars(s).length, 'Discard leaves it open or sends', [await stands(), bars(s).length]);
   await again(); await press(page, slot(1));
-  must((await lines(page)).length === 1 && !(await say()), 'a discarded change is still there', [await lines(page), await say()]);
+  must((await lines(page)).length === 2 && !(await say()), 'a discarded change is still there', [await lines(page), await say()]);
   /* the server's bar moves under the window: Rend gets a condition elsewhere */
   await press(page, x('add'));
   s.env.hunt_settings.slots[0].conditions = [{ metric: 'self_mana_pct', op: 'gte', value: 40 }];
   await pushEnvelope(page, s);
   await press(page, foot('save')); await settle(page, 400);
   const b = bars(s)[0] || [];
-  must(bars(s).length === 1 && b[1].conditions.length === 2 && b[0].conditions.length === 1, 'a save undoes what the server changed meanwhile', b.slice(0, 2));
+  must(bars(s).length === 1 && b[1].conditions.length === 3 && b[0].conditions.length === 1, 'a save undoes what the server changed meanwhile', b.slice(0, 2));
 });
 
 /* the shell measures the window again every second or two (window-fit.js), and whatever is scrolled in it stays where it stands */

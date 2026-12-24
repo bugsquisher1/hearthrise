@@ -246,7 +246,7 @@
 :root[data-ui="iron"] .cfa-list { padding-top: 0; }
 :root[data-ui="iron"] .cfa-head { top: 0; }
 :root[data-ui="iron"] .cfa .cfa-ab { height: 36px; }
-:root[data-ui="iron"] .cfa .cfa-row { height: 34px; }
+:root[data-ui="iron"] .cfa .cfa-row { height: 36px; }
 :root[data-ui="iron"] .cfa-when { padding-top: 0; }
 :root[data-ui="iron"] .cfa-when-h, :root[data-ui="iron"] .cfa-line.is-add { height: 18px; }
 :root[data-ui="iron"] .cfa-line:not(.is-add) { height: 27px; padding-bottom: 3px; }

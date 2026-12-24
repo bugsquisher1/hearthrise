@@ -139,7 +139,7 @@ const MUTANTS = [
   ['a crossed read takes the press\'s quote back', HQ, 'q && seq > h.took &&', 'q &&'],
   ['a refused read reads on', HQ, 'h.off = true; h.why = whyOf(ans);', 'h.why = whyOf(ans);'],
   ['the press sends its own fee', TR, 'p_fee: row.fee,', 'p_fee: row.fee + 1,'],
-  ['the press names no Trait', TR, ', p_trait: trait, ', ', '],
+  ['the press names no Trait', TR, ', p_trait: trait, p_times', ', p_times'],
   ['the press hides how old its quote is', TR, ', p_times: q.times }', ' }'],
   ['a Trait the piece lacks is sent', TR, 'q.traits.find((x) => x.trait === trait) : null', '(q.traits.find((x) => x.trait === trait) || q.traits[0]) : null'],
   ['an ok answer is read again', TR, 'await cs.load(b);', 'await cs.load();'],

@@ -19,6 +19,7 @@
 //              table and is refused the clan channel
 //   SL-HIDDEN  THE CASTLE IS HIDDEN, NEVER DROPPED (X-04, T-12): every hidden call still exists, and the request role calling it is refused
 //   SL-STRIP   THE PRESENCE STRIP answers a ground nobody hunts with a total of 0 and no party, and refuses a malformed ground
+//              (2124) a party on a ground is left out when the leader it is named by hides, is blocked either way or can't sign in, though the leader is in town
 //   SL-LAST-ONLINE  WHEN A FRIEND WAS LAST ONLINE (1534-friend-last-online.sql): minutes, then hours, then days; nothing while online, nothing
 //              ever for one that hides, and a stranger is in no list
 //   SL-ONE-NAME  A FRIEND KEEPS ONE NAME (1586-friend-main-hero.sql; two friends 2026-12-22: "Robin Vale" read "Kett" once Kett was on screen, and
@@ -35,6 +36,9 @@
 //   SL-BOARD-LOOK the first three rows of a board carry a look and no account; the rest none; a profile names the player to a friend and a party
 //   SL-HIDER    (1652, 1653) a hero that hides opens for its own player, its party, those it invited and, as the first hero, friends, clan mates and those it asked; nobody else
 //                 mate, never to a stranger
+//   SL-NAMED    (2124-who-is-shown.sql) a friend request, a block, a clan invitation, a whisper and an offer name the hero that was typed, in the answer and in every list;
+//                 one that hides comes with no account id and no other hero's name, and is taken back by its name or the invitation's id; an id asked for names
+//                 a hero that shows; a friend reads the first hero; a player reads its own row of profiles and display_names and no table that says the rest
 //   SL-NUDGE   A FRIEND'S ASK REACHES THE OTHER SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
 //              poll): an ask is one { t:'social' } on the asked account's inbox, never the asker's; the accept reaches the asker, never the
 //              account that answered; a removal reaches the removed friend; an account open in no client gets none
@@ -54,6 +58,7 @@
 //                 holds the next ask; joining anywhere ends the rest; an open clan, a fourth ask, a member's answer and a blocked asker are held off
 //   SL-CLAIM      a leader away 13 days is named to nobody and can't be replaced; an officer can at 14, a member at 28, a newcomer never; the old leader
 //                 stays as an officer, the chat says so in the client's words, and a leader back online for a minute keeps the clan
+//   SL-HEIR       a leader who leaves hands the clan to the officer, then the member, who can sign in; a banned or leaving account only when nobody else is left
 //   SL-TRADE      THE TRADE CHANNEL (1639-trade-chat.sql, owner 2026-12-22): a line said in Trade reaches another player's history and one pushed batch
 //                 beside Global's, never pushed twice; the same press makes one line; a mute, a block and the send limit hold; each room is slowed by
 //                 its own lines alone; the line can be reported with Trade's lines around it, and the Game Master reads where it was said
@@ -888,6 +893,25 @@ const ARMS = {
     return bad;
   },
 
+  /* 2125-small-rules.sql: who leads a clan its leader leaves */
+  'SL-HEIR': async (db) => {
+    const bad = [], D = '000000c0-0000-4000-a000-00005c1a0004', E = '000000c0-0000-4000-a000-00005c1a0005';
+    await players(db, [[A, 'Probe Leader', 24 * 90], [B, 'Probe Barred', 24 * 90], [C, 'Probe Heir', 24 * 90], [D, 'Probe Elder', 24 * 90], [E, 'Probe Going', 24 * 90]]);
+    const clan = await one(db, `insert into public.clans (name, tag, created_by, join_policy) values ('Probe Long Hall', 'PLG', $1, 'invite') returning id`, [A]);
+    await db.query(`insert into public.clan_members (clan_id, user_id, role, joined_at) values ($1, $2, 'leader', now() - interval '90 days'), ($1, $3, 'officer', now() - interval '80 days'),
+      ($1, $6, 'officer', now() - interval '70 days'), ($1, $4, 'officer', now() - interval '20 days'), ($1, $5, 'member', now() - interval '85 days')`, [clan, A, B, C, D, E]);
+    await db.query('insert into public.hr_bans (user_id) values ($1)', [B]);
+    await db.query('insert into public.hr_account_deletions (user_id, purge_at) values ($1, now() + interval \'7 days\')', [E]);
+    /* three officers: one banned, one whose account is set to be deleted, one who can sign in; then a member of 85 days; then nobody but the two */
+    for (const [goes, want, what] of [[A, C, 'the officer who can sign in'], [C, D, 'the member who can sign in'], [D, B, 'the longest-serving officer, with nobody else left']]) {
+      await db.query('delete from public.hr_rate_counters');
+      const r = await as(db, goes, 'select public.clan_leave()');
+      const lead = (await db.query(`select user_id from public.clan_members where clan_id = $1 and role = 'leader'`, [clan])).rows.map((x) => x.user_id).join();
+      if (!r || r.new_leader !== want || lead !== want) bad.push('the clan passed to ' + JSON.stringify(r && r.new_leader) + ' (its leader reads ' + lead + '), want ' + what);
+    }
+    return bad;
+  },
+
   /* D-5 (probe CLL): any account, and anon, read every clan's journal: the founder and its price, each invited account, its join and kick */
   'SL-LEDGER': async (db) => {
     const bad = [];
@@ -1039,6 +1063,71 @@ const ARMS = {
     return bad;
   },
 
+  'SL-NAMED': async (db) => {
+    const bad = [], HID = { id: null, name: 'Quiet Second', slot: null };
+    await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Quiet First', 24 * 30], [C, 'Open First', 24 * 30]]);
+    await db.query('insert into public.player_state (user_id, slot) values ($1, 1), ($2, 1)', [B, C]);
+    await db.query(`insert into public.character_names (user_id, slot, name, canonical) values ($1, 1, 'Quiet Second', 'quiet second'), ($2, 1, 'Open Second', 'open second')`, [B, C]);
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);
+    const clan = await one(db, `insert into public.clans (name, created_by, tag) values ('Probe Named', $1, 'PNM') returning id`, [A]);
+    await db.query(`insert into public.clan_members (clan_id, user_id, role) values ($1, $2, 'leader')`, [clan, A]);
+    await db.query('update public.profiles set clan_id = $1 where id = $2', [clan, A]);
+    const heard = [];
+    const ask = async (sql, args, uid = A) => { await db.query('delete from public.hr_rate_counters'); const v = (await as(db, uid, 'select public.' + sql, args)) || {}; if (uid === A) heard.push(JSON.stringify(v)); return v; };
+    const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
+    const lists = async (k) => (await ask('hr_social_state(0)'))[k];
+    const flat = (p) => p && { id: p.id, name: p.name, slot: p.slot };
+    const rows = async (sql) => {   // (a refusal's own code: the savepoint takes the role back with it)
+      await db.query('savepoint tbl'); await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [A]); await db.query('set role authenticated');
+      try { return Number(await one(db, sql)); } catch (e) { return e.code; } finally { await db.query('rollback to savepoint tbl'); }
+    };
+    /* the hero typed, and nothing else of its player */
+    is('a request to a hero that hides', flat((await ask('hr_friend_request($1)', ['quiet second'])).person), HID);
+    is('the sent requests', (await lists('outgoing')).map(flat), [HID]);
+    is('a request taken back', flat((await ask('hr_friend_remove($1)', ['Quiet Second'])).person), HID); is('the sent requests after', await lists('outgoing'), []);
+    const inv = await ask('hr_clan_invite($1)', ['Quiet Second']), sent = (await ask('hr_clan_roster()')).invited;
+    is('a clan invitation', [inv.person, ...sent].map(flat), [HID, HID]);
+    is('the invitation taken back by its id', [(sent[0] || {}).invite === inv.invite_id, (await ask('clan_invite_revoke($1::uuid)', [inv.invite_id])).revoked, (await ask('hr_clan_roster()')).invited], [true, 1, []]);
+    is('taken back again, the clan\'s journal', [(await ask('clan_invite_revoke($1::uuid)', [inv.invite_id])).revoked, Number(await one(db, `select count(*) from public.clan_ledger where item_id = 'invite_revoke'`))], [0, 1]);
+    const line = (await ask(`hr_whisper_send(0, $1, 'zq psst', gen_random_uuid())`, ['Quiet Second'])).line || {};
+    const seen = (await ask('hr_whispers_recent()')).lines || [];
+    is('a whisper to it', [line, ...seen].map((l) => [l.to_id, l.to_name]), [[null, 'Quiet Second'], [null, 'Quiet Second']]);
+    await db.query(`insert into public.chat_whispers (from_id, from_slot, from_name, to_id, to_name, body, created_at) values ($1, 0, 'x', $2, 'x', 'zq from the first', now() - interval '1 second')`, [B, A]);
+    is('the first hero\'s conversation', [((await ask('hr_whispers_with($1::uuid)', [B])).lines || []).map((l) => l.body), ((await ask('hr_whispers_with($1::uuid, $2::uuid)', [B, line.id])).lines || []).length], [['zq from the first'], 0]);
+    await db.query(`delete from public.chat_whispers where body = 'zq from the first'`);
+    heard.splice(-2);   // (read by the account's own id, which its first hero's line gave)
+    is('a block', flat((await ask('hr_block_set($1, true)', ['Quiet Second'])).person), HID); is('the blocked', [(await lists('blocks')).map(flat), await rows('select count(*) from public.chat_blocks')], [[HID], 0]);
+    /* an offer to one player: its answer names the hero typed; its lists, which hold the account alone, a hero that shows or none */
+    await db.query('update public.hr_market_config set enabled = true');
+    const good = (await db.query('select item_id, greatest(coalesce(floor_each, 1), 1) + 1 as each from public.hr_market_items where listable order by floor_each nulls last, item_id limit 1')).rows[0];
+    await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 5)', [A, good.item_id]);
+    await db.query('update public.player_state set level_xp = 5000000 where user_id = $1', [A]);
+    await ask('hr_block_set($1, false)', ['Quiet Second']);
+    const offer = await ask("hr_offer_send(0, gen_random_uuid(), $1, 1, $2, 'Quiet Second')", [good.item_id, good.each]);
+    await db.query('set role hr_engine'); const mine = await one(db, 'select public.hr_market_mine($1::uuid, 0)', [A]); await db.query('reset role'); heard.push(JSON.stringify(mine));
+    is('an offer to it', [offer.ok, offer.to, ((await ask('hr_offer_view(0)')).yours || []).map((o) => o.to), ((mine || {}).listings || []).map((l) => l.for)], [true, 'Quiet Second', ['Adventurer'], ['Adventurer']]);
+    await ask('hr_block_set($1, true)', ['Quiet Second']);
+    if (heard.some((t) => t.includes(B) || t.includes('Quiet First'))) bad.push('an answer names the account or its other hero: ' + heard.find((t) => t.includes(B) || t.includes('Quiet First')).slice(0, 300));
+    /* asked by the id, the row has the id */
+    is('blocked again by its id', [flat((await ask('hr_block_set($1, true)', [B])).person), (await lists('blocks')).map((p) => p.id), await rows('select count(*) from public.chat_blocks')], [{ id: B, name: 'Adventurer', slot: null }, [B], 1]);
+    await ask('hr_block_set($1, false)', ['Quiet Second']); is('the blocked after', await lists('blocks'), []);
+    await db.query('update public.player_state set presence_quiet = (slot = 0) where user_id = $1', [B]);
+    is('an id whose first hero hides', flat((await ask('hr_friend_request($1)', [B])).person), { id: B, name: 'Quiet Second', slot: 1 });
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);
+    /* it answers: the line says the account; as a friend it is its first hero */
+    await db.query('delete from public.friend_requests');
+    await ask(`hr_whisper_send(1, $1, 'zq yes', gen_random_uuid())`, [A], B);
+    is('answered, the lines sent to it', [(await ask('hr_whispers_recent()')).lines, (await ask('hr_whispers_with($1::uuid)', [B])).lines].map((l) => (l || []).filter((x) => x.from_id === A).map((x) => [x.to_id, x.to_name])), [[[B, 'Quiet Second']], [[B, 'Quiet Second']]]);
+    await ask('hr_friend_request($1)', [A], B);
+    is('asked back, a friend', flat((await ask('hr_friend_request($1)', ['Quiet Second'])).person), { id: B, name: 'Quiet First', slot: 0 });
+    /* one that does not hide */
+    is('a hero that shows', flat((await ask('hr_friend_request($1)', ['Open Second'])).person), { id: C, name: 'Open Second', slot: 1 });
+    /* the tables themselves */
+    is('the tables read', [await rows('select count(*) from public.profiles'), await rows('select count(*) from public.display_names where user_id <> auth.uid()'), await rows('select count(created_by) from public.clans'),
+      await rows('select count(user_id) from public.clan_ledger'), await rows('select count(*) from public.chat_whispers'), await rows('select count(*) from public.clan_ledger') > 0], [1, 0, '42501', '42501', 1, true]);
+    return bad;
+  },
+
   'SL-STRIP': async (db) => {
     const bad = [];
     await players(db, [[A, 'Probe Strip', 24 * 30]]);
@@ -1047,6 +1136,19 @@ const ARMS = {
     if (!v || v.ok !== true || v.total !== 0 || (v.parties || []).length) bad.push('an empty ground reads ' + JSON.stringify(v));
     const badHunt = await as(db, A, 'select public.hr_ground_presence(0, $1)', ['Not A Ground']);
     if (!badHunt || badHunt.error !== 'bad_hunt') bad.push('a malformed ground answered ' + JSON.stringify(badHunt));
+    /* C hunts there in a party B leads from town: the party is B's by name, so what B asks of others holds (2124-who-is-shown.sql) */
+    await players(db, [[B, 'Probe Leader', 24 * 30], [C, 'Probe Hunter', 24 * 30]]);
+    const party = await one(db, 'insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ($1, $2, 0, 4) returning id', [ground, B]);
+    await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 0, 0), ($1, $3, 0, 1)', [party, B, C]);
+    await db.query('insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at) values ($1, 0, $2, now(), now(), now())', [C, ground]);
+    const names = async () => { await db.query('delete from public.hr_rate_counters'); const g = await as(db, A, 'select public.hr_ground_presence(0, $1)', [ground]); return g.total + ' ' + (g.parties || []).map((p) => p.name).join(); };
+    if (await names() !== '1 Probe Leader') bad.push('a party led from town reads ' + await names());
+    for (const [why, sql, args] of [['hides', 'update public.player_state set presence_quiet = true where user_id = $1', [B]], ['blocked the reader', 'insert into public.chat_blocks (blocker_id, blocked_id) values ($1, $2)', [B, A]],
+      ['can\'t sign in', 'insert into public.hr_bans (user_id) values ($1)', [B]]]) {
+      await db.query('savepoint lead'); await db.query(sql, args);
+      if (await names() !== '0 ') bad.push('a party whose leader ' + why + ' reads ' + await names());
+      await db.query('rollback to savepoint lead');
+    }
     return bad;
   },
 };
@@ -1113,6 +1215,8 @@ const MUTANTS = [
       select jsonb_build_object('ok', true, 'hunt', p_hunt, 'total', 1, 'parties', '[]'::jsonb) $f$` },
   /* the pre-EA Security review, part D (1129-clan-review-d.sql, 1127's cooldown): each finding back, one at a time. hr_clan_invite is written last by
      1684-invites-closed.sql, so its two plant in the live body. */
+  { arm: 'SL-HEIR', name: 'an account that can\'t sign in is next in line by rank and time', sql: () => planted('public.hr_account_clan_heir(uuid)', "order by (exists (select 1 from public.hr_account_deletions d where d.user_id = m.user_id)\n             or exists (select 1 from public.hr_bans b where b.user_id = m.user_id)) asc,", 'order by') },
+  { arm: 'SL-HEIR', name: 'the leaver picks by its own rule', sql: () => planted('public.clan_leave()', 'v_heir := public.hr_account_clan_heir(v_me.clan_id);', "select m.user_id into v_heir from public.clan_members m where m.clan_id = v_me.clan_id order by (m.role = 'officer') desc, m.joined_at asc limit 1;") },
   { arm: 'SL-NAMES', name: 'no word is reserved (part-d D-2)', sql: `create or replace function public.hr_name_reserved(p_text text, p_tag boolean default false)
       returns boolean language sql immutable as $f$ select false $f$` },
   /* 1134-name-confusables.sql (QA pass 16 item 3): each look-alike rule back, one at a time */
@@ -1165,10 +1269,29 @@ const MUTANTS = [
   { arm: 'SL-PRIVATE', name: 'a blocked player is waiting', sql: () => planted('public.hr_whispers_recent()', 'where s.from_id not in (select h.id from hidden h)', 'where true') },
   { arm: 'SL-PRIVATE', name: 'a blocked player\'s conversation opens', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'b.blocker_id = v_uid and b.blocked_id = p_other', 'false') },
   { arm: 'SL-PRIVATE', name: 'anybody\'s conversation opens', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'where w.to_id = p_other and w.from_id = v_uid and', 'where w.to_id = p_other and') },
-  { arm: 'SL-PRIVATE', name: 'a line\'s id opens another conversation', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'where w.id = p_before and ((w.to_id = v_uid and w.from_id = p_other) or (w.to_id = p_other and w.from_id = v_uid))', 'where w.id = p_before') },
+  { arm: 'SL-PRIVATE', name: 'a line\'s id opens another conversation', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'where w.id = p_before and ((w.to_id = v_uid', 'where w.id = p_before and (true or (w.to_id = v_uid') },
   { arm: 'SL-PRIVATE', name: 'every page is the newest', sql: () => planted('public.hr_whispers_with(uuid,uuid)', '(p_before is null or', '(true or') },
   { arm: 'SL-PRIVATE', name: 'the page never says it is the last', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'v_n > c_page', 'true') },
   { arm: 'SL-PRIVATE', name: 'an old message can\'t be reported', sql: () => planted('public.hr_report_player(integer,uuid,integer,text,text,uuid,text,uuid)', 'v_floor := public.hr_whisper_history_floor();', '') },
+  /* 2124-who-is-shown.sql, each rule taken out of the replayed body */
+  { arm: 'SL-NAMED', name: 'a hero typed is answered with its account, hiding or not', sql: () => planted('public.hr_social_person_to(uuid,uuid,integer,boolean)', 'case when v_shows or p_named_only is not true then p_user end', 'p_user') },
+  { arm: 'SL-NAMED', name: 'the row forgets that a name was typed', sql: () => planted('public.hr_social_named(uuid,text)', 'then named_only := true; return; end if;', 'then return; end if;') },
+  { arm: 'SL-NAMED', name: 'every row names the first hero', sql: () => planted('public.hr_social_person_to(uuid,uuid,integer,boolean)', 'v_slot int := p_slot;', 'v_slot int := public.hr_social_slot(p_user);') },
+  { arm: 'SL-NAMED', name: 'an id is answered with a hero that hides', sql: () => planted('public.hr_social_named(uuid,text)', 'ps.user_id = target_user and not ps.presence_quiet', 'ps.user_id = target_user') },
+  { arm: 'SL-NAMED', name: 'a block by the id stays a name\'s', sql: () => planted('public.hr_block_set(text,boolean)', 'where b.named_only and not excluded.named_only', 'where false') },
+  { arm: 'SL-NAMED', name: 'a line to a name alone stands in a conversation before its answer', sql: () => planted('public.hr_whispers_with(uuid,uuid)', "                and (not w.named_only or public.hr_whisper_row_to(v_uid, w)->>'to_id' is not null)\n", '') },
+  { arm: 'SL-NAMED', name: 'a page is asked before a line that is in no conversation yet', sql: () => planted('public.hr_whispers_with(uuid,uuid)', "and w.from_id = v_uid and (not w.named_only or public.hr_whisper_row_to(v_uid, w)->>'to_id' is not null)));", 'and w.from_id = v_uid));') },
+  { arm: 'SL-NAMED', name: 'an answered line still names no account', sql: () => planted('public.hr_whisper_row_to(uuid,chat_whispers)', 'w.named_only and not exists', 'w.named_only and true or not exists') },
+  { arm: 'SL-NAMED', name: 'an offer\'s answer names the first hero', sql: () => planted('public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', "public.hr_social_person_to(v_uid, v_for, n.hero_slot, n.named_only)->>'name'", 'public.hr_social_name(v_for)') },
+  { arm: 'SL-NAMED', name: 'the offers sent name the first hero', sql: () => planted('public.hr_offer_view(integer)', "public.hr_social_person_to(v_uid, l.reserved_for, null, false)->>'name'", 'public.hr_social_name(l.reserved_for)') },
+  { arm: 'SL-NAMED', name: 'the seller\'s listings name the first hero', sql: () => planted('public.hr_market_mine(uuid,integer)', "public.hr_social_person_to(v_uid, l.reserved_for, null, false)->>'name'", 'public.hr_social_name(l.reserved_for)') },
+  { arm: 'SL-NAMED', name: 'every account\'s profile is read', sql: 'create policy "profiles readable" on public.profiles for select using (true)' },
+  { arm: 'SL-NAMED', name: 'a sent line\'s receiver is read from the table', sql: 'create policy "whispers sent" on public.chat_whispers for select using (auth.uid() = from_id)' },
+  { arm: 'SL-NAMED', name: 'a block\'s account is read from the table', sql: 'create policy "blocks all" on public.chat_blocks for select using (auth.uid() = blocker_id)' },
+  { arm: 'SL-NAMED', name: 'an invitation that never was is journalled', sql: () => planted('public.clan_invite_revoke(uuid)', "select v_clan, g.user_id, 'member', 'invite_revoke' from gone g)", "select v_clan, coalesce((select g.user_id from gone g), v_uid), 'member', 'invite_revoke')") },
+  { arm: 'SL-STRIP', name: 'a party is named by a leader that hides', sql: () => planted('public.hr_ground_presence(integer,text)', ' and q.presence_quiet)', ' and false)') },
+  { arm: 'SL-STRIP', name: 'a party is named by a leader on the other side of a block', sql: () => planted('public.hr_ground_presence(integer,text)', 'and coalesce(p.leader_user, g.u0) <> all (v_blocked) and', 'and') },
+  { arm: 'SL-STRIP', name: 'a party is named by a leader that can\'t sign in', sql: () => planted('public.hr_ground_presence(integer,text)', 'and public.hr_admitted(coalesce(p.leader_user, g.u0))', '') },
   { arm: 'SL-LEDGER', name: 'every role reads every clan\'s journal (part-d D-5)', sql: `drop policy if exists "clan_ledger readable by members" on public.clan_ledger;
       create policy "clan_ledger readable" on public.clan_ledger for select using (true); grant select on public.clan_ledger to anon` },
 ];

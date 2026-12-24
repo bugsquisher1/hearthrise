@@ -116,7 +116,7 @@ function linkPieceOf(el) {
    this page made itself carries no server id, and none. */
 const LINE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fromId
-  ? ' data-hs-line="' + esc(l.id) + '" data-hs-line-kind="' + (l.toId ? 'whisper' : 'chat') + '"' : '');
+  ? ' data-hs-line="' + esc(l.id) + '" data-hs-line-kind="' + (l.toName ? 'whisper' : 'chat') + '"' : '');
 
 /** One line's element, written once: time, name [level role], body. */
 function lineEl(ctx, l) {
@@ -174,6 +174,7 @@ renderChat.patch = function patchChat(body, ctx) {
   const st = stateOf(body);
   const social = socialOf(ctx);
   const iron = social ? ironOf(body) : null;
+  if (social) for (const k of ['tab', 'say', 'read']) if (st[k]) st[k] = social.whispers.tabOf(st[k]);   // a conversation begun by name goes on under its player's id
   const tabs = iron ? iron.ironChatTabs(social, st) : tabsOf(social);
   st.tab = iron ? iron.ironChatTab(tabs, social, st) : social ? openTabOf(tabs, social, st.tab) : tabs.some((tt) => tt.id === st.tab) ? st.tab : 'combat';
   if (social && social.wanted && !iron) { st.tab = shownTab(social.wanted); social.wanted = null; }

@@ -316,7 +316,7 @@ async function checks(overrides) {
     /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
        and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */
     const ktank = r.krellTable.tank;
-    if (ktank.length !== 16 || !/first win 31\.3%$/.test(ktank[0]) || !/first win 0%$/.test(ktank[7]) || !/first win 0%$/.test(ktank[5]) || /first win/.test(ktank[14]) || !/: 3%$/.test(ktank[14])
+    if (ktank.length !== 19 || !/first win 31\.3%$/.test(ktank[0]) || !/first win 0%$/.test(ktank[7]) || !/first win 0%$/.test(ktank[5]) || /first win/.test(ktank[17]) || !/: 3%$/.test(ktank[17])
       || r.krellTable.tankLater.join('|') !== r.krellTable.plain.join('|') || r.krellTable.page.tank.table.join('|') !== ktank.join('|')) fails.push('BH-8 a Level 100 tank\'s first-win table reads ' + JSON.stringify(ktank));
     /* BH-9 (lane/ff-round3, pass H: Krell's Hold showed two rows both called Risk, the hall's first, and Bold pressed there left the ground on Steady):
        the hall's pick is named the hall's, never the ground's bare Risk under Enter */

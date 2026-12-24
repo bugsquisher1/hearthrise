@@ -285,24 +285,25 @@ export class SocialSession {
    * { open(windowId) } so an entry can show a window; nothing here draws.
    */
   menuProviders() {
-    const other = (t) => t.kind === 'player' && !!t.id && !this.isSelf(t);
+    /* `named`: a row whose person the server gave no id (friends.js askedOf). The server takes the name for every ask here but a report. */
+    const other = (t) => t.kind === 'player' && !!(t.id || t.named) && !this.isSelf(t), at = (t) => t.id || t.name;
     return {
       inspect: { inspect: { when: (t) => t.kind === 'player' && !!(t.id || t.name), run: (t, ui) => { ui.open('inspect'); return this.inspect(t); } } },
-      whispers: { message: { when: (t) => other(t) && !this.blocks.has(t.id), run: (t, ui) => {
-        const tab = this.whispers.open(t.id, t.name);
+      whispers: { message: { when: (t) => other(t) && !this.blocks.has(at(t)), run: (t, ui) => {
+        const tab = t.id ? this.whispers.open(t.id, t.name) : this.whispers.openNamed(t.name);
         if (tab) { this.want(tab); ui.open('chat'); }
       } } },
       friends: {
-        'friend-add': { when: (t) => other(t) && this.friends.read && !this.friends.isFriend(t.id) && !this.friends.asked(t.id) && !this.blocks.has(t.id),
-          run: (t) => this.friends.request(t.id) },
-        'friend-remove': { when: (t) => other(t) && (this.friends.isFriend(t.id) || this.friends.asked(t.id)), run: (t) => this.friends.remove(t.id) },
+        'friend-add': { when: (t) => other(t) && this.friends.read && !this.friends.isFriend(t.id) && !this.friends.asked(at(t)) && !this.blocks.has(at(t)),
+          run: (t) => this.friends.request(at(t)) },
+        'friend-remove': { when: (t) => other(t) && (this.friends.isFriend(t.id) || this.friends.asked(at(t))), run: (t) => this.friends.remove(at(t)) },
       },
       blocks: {
-        block: { when: (t) => other(t) && !this.blocks.has(t.id), run: (t) => this.blocks.set(t.id, true) },
-        unblock: { when: (t) => other(t) && this.blocks.has(t.id), run: (t) => this.blocks.set(t.id, false) },
+        block: { when: (t) => other(t) && !this.blocks.has(at(t)), run: (t) => this.blocks.set(at(t), true) },
+        unblock: { when: (t) => other(t) && this.blocks.has(at(t)), run: (t) => this.blocks.set(at(t), false) },
       },
       /* Another player, from any name: the report window opens on them (and the line it was pressed on). Nothing is sent yet. */
-      reports: { report: { when: (t) => other(t), run: (t, ui) => { this.reporting = reportTargetOf(t); this._changed(); ui.open('report-player'); } } },
+      reports: { report: { when: (t) => other(t) && !!t.id, run: (t, ui) => { this.reporting = reportTargetOf(t); this._changed(); ui.open('report-player'); } } },
     };
   }
 

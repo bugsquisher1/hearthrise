@@ -43,7 +43,7 @@ import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
-import { runIntent, seatsWhy } from '../intent-words.js';
+import { runIntent, seatsWhy, ownPressWords } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';
 import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, fullBagsOf, stakesOf, yardWords } from '../go-ask.js';
@@ -430,7 +430,7 @@ function patchPage(det, ctx, sc, v) {
 
 const HERO_ACTS = ['seat', 'prep-cell', 'prep-all'];
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
-export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? said + ' ' + why + '.' : said; };
+export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? [said + ' ' + why + '.', ownPressWords(r.seats, true)].filter(Boolean).join(' ') : said; };
 
 renderHunts.act = function actHunts(shown, body, action, ev, el) {
   const ctx = leadCtx(shown);

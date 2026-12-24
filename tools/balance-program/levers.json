@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "c687c9c99fc9df5e",
+ "authored": "5c6fb1d9f388c191",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 277,
+  "levers": 278,
   "byCategory": {
    "base-damage": 16,
    "skill-scaling": 10,
@@ -82,12 +82,12 @@
    "rare-drops": 9,
    "equipment": 32,
    "imbuements": 2,
-   "economy": 59,
+   "economy": 60,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
-   "global": 156,
+   "global": 157,
    "archetype": 30,
    "content": 62,
    "exception-intentional": 20,
@@ -96,7 +96,7 @@
   "byPerturb": {
    "knob": 25,
    "not-playable:dead": 8,
-   "patch": 90,
+   "patch": 91,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 45,
    "not-playable:harness-fixed": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 168,
+   "asserted": 169,
    "mentioned only": 88,
    "none": 21
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 949,
-  "typed": 43347,
-  "files": 390,
-  "lever": 344,
-  "notLever": 605,
+  "bindings": 958,
+  "typed": 42962,
+  "files": 392,
+  "lever": 345,
+  "notLever": 613,
   "unclaimed": 0
  },
  "problems": [],
@@ -1042,16 +1042,16 @@
      },
      {
       "table": "src/data/slot-ladders.js SLOT_ITEMS",
-      "rows": 43,
-      "carrying": 6,
+      "rows": 49,
+      "carrying": 12,
       "distinct": 6,
       "low": 1,
       "high": 88
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
-      "carrying": 45,
+      "rows": 1546,
+      "carrying": 51,
       "distinct": 7,
       "low": 1,
       "high": 88
@@ -2112,6 +2112,7 @@
      }
     ],
     "mentions": [
+     "tests/boss-iron.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
@@ -2119,7 +2120,7 @@
      "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -3337,7 +3338,7 @@
      "tests/content-coherence.mjs",
      "tests/fight-explains.mjs"
     ],
-    "mentionCount": 42,
+    "mentionCount": 43,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3410,7 +3411,7 @@
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3606,7 +3607,7 @@
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -3740,7 +3741,7 @@
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3817,7 +3818,7 @@
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs"
     ],
-    "mentionCount": 16,
+    "mentionCount": 17,
     "verdict": "asserted"
    },
    "perturb": {
@@ -4106,7 +4107,7 @@
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -4954,7 +4955,7 @@
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6742,7 +6743,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 137,
+    "mentionCount": 138,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7128,7 +7129,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 136,
+    "mentionCount": 137,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8494,11 +8495,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8630,11 +8631,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8789,7 +8790,7 @@
     {
      "file": "src/data/danger.js",
      "line": 389,
-     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refKillsHead: 125, refHeld: 140, coinPm: 3500, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),",
+     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refKillsHead: 125, refHeld: 140, coinPm: 3150, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -9259,11 +9260,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9432,7 +9433,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9503,7 +9504,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9612,7 +9613,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9678,7 +9679,7 @@
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-core/monster-roles.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10386,11 +10387,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10455,11 +10456,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10523,11 +10524,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10766,11 +10767,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10830,11 +10831,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10897,11 +10898,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11369,7 +11370,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 136,
+    "mentionCount": 137,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11439,7 +11440,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 136,
+    "mentionCount": 137,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11553,7 +11554,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 136,
+    "mentionCount": 137,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11672,7 +11673,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 136,
+    "mentionCount": 137,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11936,7 +11937,7 @@
     },
     {
      "file": "src/core/member.js",
-     "line": 61,
+     "line": 62,
      "text": "const RELIC_MULT_MAX = 1.25;",
      "binding": "RELIC_MULT_MAX"
     }
@@ -12021,15 +12022,15 @@
     "asserts": [],
     "mentions": [
      "tests/_social-scenes.mjs",
+     "tests/_told-party.mjs",
      "tests/account-gold.mjs",
      "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/alpha-windows-return.mjs",
-     "tests/area-spells-server.mjs"
+     "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 102,
+    "mentionCount": 104,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12329,7 +12330,7 @@
     ],
     "today": {
      "table": "src/data/slot-ladders.js SLOT_ITEMS",
-     "rows": 43,
+     "rows": 49,
      "carrying": 27,
      "distinct": 14,
      "low": 1,
@@ -12580,7 +12581,7 @@
      "tests/balance-calibration.mjs",
      "tests/book-iron.mjs"
     ],
-    "mentionCount": 80,
+    "mentionCount": 82,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12649,7 +12650,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 68,
+    "mentionCount": 70,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12782,7 +12783,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 152,
+    "mentionCount": 154,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12797,7 +12798,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 15,
       "distinct": 4,
       "low": 1,
@@ -12805,7 +12806,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12880,7 +12881,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 152,
+    "mentionCount": 154,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12898,15 +12899,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
-      "carrying": 1147,
+      "rows": 1546,
+      "carrying": 1153,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -14173,31 +14174,31 @@
    "sites": [
     {
      "file": "src/data/roads.js",
-     "line": 29,
+     "line": 27,
      "text": "hearthMax: 10,          // ranks an attribute holds; more on it are Bonus Ranks",
      "binding": "ROAD_RULES"
     },
     {
      "file": "src/data/roads.js",
-     "line": 32,
+     "line": 30,
      "text": "secondRoadLevel: 100,   // a second Road past `half`, and",
      "binding": "ROAD_RULES"
     },
     {
      "file": "src/data/roads.js",
-     "line": 36,
+     "line": 34,
      "text": "roadPoints: 26,",
      "binding": "ROAD_RULES"
     },
     {
      "file": "src/data/roads.js",
-     "line": 39,
+     "line": 37,
      "text": "bonusTop: 5,",
      "binding": "ROAD_RULES"
     },
     {
      "file": "src/data/roads.js",
-     "line": 42,
+     "line": 40,
      "text": "bothFrom: 300,",
      "binding": "ROAD_RULES"
     },
@@ -14373,7 +14374,7 @@
      "tests/artisan-tick.mjs",
      "tests/balance-calibration.mjs"
     ],
-    "mentionCount": 75,
+    "mentionCount": 76,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15471,13 +15472,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 127,
+     "line": 132,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 284,
+     "line": 294,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -15522,7 +15523,7 @@
      "tests/craft-wages.mjs",
      "tests/econ-levers.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15656,13 +15657,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 120,
+     "line": 125,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "AMMO_SHEAF"
     }
    ],
-   "definition": "the store's rune ladder by tier, DERIVED (econ.store-kit): 1 / 2 / 2 / 3 / 5 gold a cast (was the hand-typed 1 / 8 / 12 / 28 / 44)",
-   "range": "whole, never falling (B6)",
+   "definition": "the store's rune ladder by tier, DERIVED (econ.store-kit) and held up by econ.rune-ladder: 1 / 3 / 5 / 8 / 12 gold a buy of two casts (Tyler 2026-12-23)",
+   "range": "whole, climbing with the grade (B6)",
    "touches": "the caster's and the axes' supply bill (Rend spends a 1 g rune a cast on the default bar)",
    "outcomes": [
     "netPerH",
@@ -15967,7 +15968,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 152,
+    "mentionCount": 154,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15985,7 +15986,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15993,7 +15994,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -16027,13 +16028,13 @@
    "sites": [
     {
      "file": "src/data/supplies.js",
-     "line": 156,
+     "line": 158,
      "text": "export const BAG_TARGET_HOURS = 3;",
      "binding": "BAG_TARGET_HOURS"
     },
     {
      "file": "src/data/supplies.js",
-     "line": 164,
+     "line": 166,
      "text": "const BASE_BAG_GUIDES = Object.freeze({",
      "binding": "BASE_BAG_GUIDES"
     }
@@ -16377,15 +16378,15 @@
     "asserts": [],
     "mentions": [
      "tests/_social-scenes.mjs",
+     "tests/_told-party.mjs",
      "tests/account-gold.mjs",
      "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/alpha-windows-return.mjs",
-     "tests/area-spells-server.mjs"
+     "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 102,
+    "mentionCount": 104,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17396,15 +17397,69 @@
    "evidence": "was 1 before lane/econ-levers. MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows from a held start, 6 seeds x 8 h, seeds 1000-1005: tools/balance-program/redesign/econ/after-muster-L60.json): shots 1,519 and runes 969 gold a hero-hour of the Steady four at Level 60 (2 g a mithril arrow and an Etched rune)"
   },
   {
+   "id": "econ.rune-ladder",
+   "category": "economy",
+   "name": "The least a store rune costs, by grade",
+   "sites": [
+    {
+     "file": "src/data/supply-basics.js",
+     "line": 74,
+     "text": "export const STORE_RUNE_FLOOR = Object.freeze([1, 3, 5, 8, 12]);",
+     "binding": "STORE_RUNE_FLOOR"
+    }
+   ],
+   "definition": "one buy (CHARGE_SHEAF casts) of a store rune costs at least STORE_RUNE_FLOOR[grade - 1] gold, Chalked to Graven (store-kit.js storeTerms `least`)",
+   "range": "RULED (Tyler 2026-12-23): 1, 3, 5, 8 and 12. It must climb: the book floor sold Scored and Etched at one price, and deep Danger lifted Chalked to it",
+   "touches": "the caster's and the healer's store bill",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "E18"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 1
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/econ-levers.mjs",
+      "what": "EL-RUNES: the ladder is the ruling and climbs at every store step to 200",
+      "reads": [
+       "STORE_RUNE_FLOOR"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/econ-levers.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/supply-basics.js: export const STORE_RUNE_FLOOR = Object.freeze([1, 3, 5, 8, 12]);"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/rune-prices 2026-12-23, v1-climb.mjs Muster Barrows Level 60, 4 seeds x 7 h: tools/balance-program/redesign/econ/rune-prices-muster-L60.json): the four's kit is 0.15 / 0.18 / 0.20 of pay on Careful / Steady / Bold (Steady 0.16 at the old prices)"
+  },
+  {
    "id": "econ.charge-sheaf",
    "category": "economy",
    "name": "Shots or casts one store charge buy gives",
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 74,
+     "line": 79,
      "text": "export const CHARGE_SHEAF = 2;",
-     "binding": "BASIC_AMMO_PREMIUM"
+     "binding": "STORE_RUNE_FLOOR"
     }
    ],
    "definition": "one whole-gold buy of a store charge row (an arrow, a bolt, a rune) gives CHARGE_SHEAF shots or casts at the row's price; the ones not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server's hunt_session_tally.carry) and are spent before the next buy; a meal or a drink is one a use (supply-basics.js sheafOf)",
@@ -17443,11 +17498,9 @@
     ],
     "mentions": [
      "tests/charge-sheaf.mjs",
-     "tests/econ-levers.mjs",
-     "tests/hunt-core/drop-tables.mjs",
-     "tests/supplies-catalogue.mjs"
+     "tests/econ-levers.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 2,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18363,6 +18416,7 @@
      }
     ],
     "mentions": [
+     "tests/boss-iron.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
@@ -18370,7 +18424,7 @@
      "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -19247,7 +19301,7 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 109,
+     "line": 110,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
@@ -19911,6 +19965,10 @@
   {
    "at": "src/data/settings-iron.js#PLAN",
    "why": "the Settings window's small fight (?ui=iron): where the pieces stand in one drawing"
+  },
+  {
+   "at": "src/data/boss-rooms.js#*",
+   "why": "the three boss rooms' picture (?ui=iron): sizes, lights and where figures stand, drawing only; HALL_ADVICE repeats BOSS_HALLS bars in words, held to them by tests/boss-iron.mjs"
   },
   {
    "at": "src/data/tower-shaft-art.js#*",
@@ -22168,8 +22226,10 @@
     "axe",
     "dawn_whetstone",
     "dawnpoint_arrows",
+    "dawnpoint_bolts",
     "ember_whetstone",
     "emberhead_arrows",
+    "emberhead_bolts",
     "fitLevel",
     "hammer",
     "heavy",
@@ -22180,21 +22240,24 @@
     "magic",
     "medium",
     "mithril_arrows",
+    "mithril_bolts",
     "mithril_whetstone",
     "neutral",
     "pressurePm",
     "ranged",
     "rollSpreadPm",
     "rune_arrows",
+    "rune_bolts",
     "rune_whetstone",
     "shieldArmorSteps",
     "steel_arrows",
+    "steel_bolts",
     "steel_whetstone",
     "sword",
     "wardSteps",
     "weapon"
    ],
-   "typed": 31,
+   "typed": 36,
    "bindings": 1
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {
@@ -23012,13 +23075,14 @@
     "length",
     "newBuildsFree",
     "pointLevels",
+    "returnUnspent",
     "roadPoints",
     "savedBuildsMax",
     "secondVowLevel",
     "steadyTo",
     "vowLevel"
    ],
-   "typed": 21,
+   "typed": 22,
    "bindings": 1
   },
   "src/core/roads.js#pointsAt": {
@@ -23533,6 +23597,14 @@
     "·"
    ],
    "typed": 1,
+   "bindings": 1
+  },
+  "src/data/supply-basics.js#STORE_RUNE_FLOOR": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 4,
    "bindings": 1
   },
   "src/data/work-day.js#WORK_DAY": {

@@ -2300,7 +2300,7 @@ Those 84 hunts fell back 37 times before and 3 after. Nobody died. Over three se
 
 **Pace.** With v0.3.39's early Levels (Sewer 5 to 9, Thicket 8 to 14, Wickstead 12 to 18), a hammer or tank start reaches Level 26 in about 32 h and a Mage start in 28 (39 and 34 before, 36.7 planned). Overall pace is its own pass; nothing here is trimmed for it.
 
-### v0.3.42: the pay and the depths set again (2026-12-24)
+### v0.3.43: the pay and the depths set again (2026-12-24)
 
 Measured with the weapon types' own abilities, the new Talents' instrument (none learned) and the heavier plate beside a shield in.
 

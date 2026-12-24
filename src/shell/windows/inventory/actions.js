@@ -44,7 +44,7 @@ import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { orderOf, pickCount, pickedRares, pickWords, planStands, putAway, rarePlan, sellPicked } from './rare-picks.js';
+import { orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { lockItems, giveItem } from '../../../session/storage-intents.js';
 import { storeAwayWords } from '../../storage-model.js';
@@ -300,7 +300,7 @@ function doDeposit(st, repaint, only) {
   const h = huntOf(st.cs);
   if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
   bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),
-    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, pieces) }) : 'bag.put_away');
+    pieces.length ? (r) => putWords(r, st.cs) : 'bag.put_away');
 }
 
 /* Give the whole stack to another of the account's heroes: ONE hr_item_give; both heroes re-read on ok. */

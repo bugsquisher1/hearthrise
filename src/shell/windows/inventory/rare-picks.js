@@ -13,6 +13,7 @@
 // Only the server's answer moves anything on screen, and it judges each ask again.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../../render/player-text.js';
+import { refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
@@ -68,7 +69,8 @@ async function putRares(st, part, chest) {
   return storePieces(st.account, st.cs, part, true);
 }
 
-/** Stacks first: they are refused whole when Storage is full, and then nothing has moved. Answers { ok, count, stacks, pieces }. */
+/** Stacks first: they are refused whole when Storage is full, and then nothing has moved. Answers { ok, count, pieces } with `stopped`, the
+    refusal that ended it after something moved, `pieces` those that did; a refusal of the first ask is the answer. */
 export async function putAway(st, ids, pieces, chest) {
   let count = 0;
   if (ids.length) {
@@ -79,10 +81,13 @@ export async function putAway(st, ids, pieces, chest) {
   for (let i = 0; i < pieces.length; i += PUT_MAX) {
     const part = pieces.slice(i, i + PUT_MAX);
     const r = await putRares(st, part, chest);
-    if (!r.ok) return r;
+    if (!r.ok) return ids.length || i ? { ok: true, count, pieces: pieces.slice(0, i), stopped: r } : r;
   }
   return { ok: true, count, pieces };
 }
+
+/** The line after a deposit with Rares in it: what moved, and why the rest didn't. */
+export const putWords = (r, cs) => [t('bag.put_away_all', { what: pickWords(r.count, r.pieces) }), r.stopped ? refusalText(r.stopped, cs) : ''].filter(Boolean).join(' · ');
 
 /** `lines`: the stacks' sale. Answers { ok, paid } with `stopped`, the refusal that ended it after something was sold; a refusal of the first ask is the answer. */
 export async function sellPicked(st, lines, rares) {

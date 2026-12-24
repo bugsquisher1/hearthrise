@@ -231,6 +231,7 @@ async function selectRules(base) {
   sc = fresh();
   for (const id of ['a', 'b']) sc.sel.add(id);
   if (S.settleSelection(sc, { ok: false, error: 'item_locked', verb: 'bank_move_many', item: 'b' }) || has(sc) !== 'a,b') fails.push('AW-77 a refused bulk press leaves ' + has(sc) + ' (want a,b kept)');
+  if (S.settleSelection(sc, { ok: true, count: 1, stopped: { ok: false } }) || has(sc) !== 'a,b') fails.push('AW-77 a bulk press stopped half way leaves ' + has(sc) + ' (want a,b kept)');
   if (!S.settleSelection(sc, { ok: true, count: 2 }) || has(sc) !== '') fails.push('AW-77 an ok bulk press keeps ' + has(sc));
   /* ...and the bag's Deposit and Lock ARE one ask each (storage-intents.js), never a stack at a time */
   const acts = readFileSync(join(base, 'src/shell/windows/inventory/actions.js'), 'utf8');
@@ -1241,7 +1242,7 @@ const MUTANTS = [
   ['select: a refused bulk press clears the selection', 'src/shell/windows/inventory/selection.js', '  if (went) clearSelection(sc);', '  clearSelection(sc);'],
   ['select: Ctrl+A also selects the page\'s text', 'src/shell/windows/inventory/actions.js', "  if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, orderOf(st)); if (sc.sel.size) sc.piece = null; repaint(); return true; }\n", ''],
   ['select: the line reads 0 selected with nothing selected', 'src/shell/windows/inventory/selection.js', "  if (!n) return '';\n", ''],
-  ['select: Deposit puts stacks away one at a time again', 'src/shell/windows/inventory/actions.js', "  bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),\n    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, pieces) }) : 'bag.put_away');",
+  ['select: Deposit puts stacks away one at a time again', 'src/shell/windows/inventory/actions.js', "  bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),\n    pieces.length ? (r) => putWords(r, st.cs) : 'bag.put_away');",
     "  bulk(st, repaint, () => ids.reduce((p, id) => p.then(() => st.cs.moveStorage(id, st.qty.get(id), 'deposit')), Promise.resolve({ ok: true })), t('bag.putting_away'), 'bag.put_away');"],
   ['AW-62 the bag gives way to one row beside the doll', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 1 1 auto; min-height: 96px; overflow-y: auto;', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 0 1 52px; min-height: 0; overflow-y: auto;'],
   ['armor words: her window stops naming the weights', 'src/shell/windows/tally.js', "WEIGHT_ORDER.map(weightSentence).join(' ')", "''"],

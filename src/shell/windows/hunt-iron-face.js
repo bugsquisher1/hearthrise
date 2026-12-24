@@ -16,9 +16,9 @@ export const fitSay = (fit) => !fit ? '' : fit.tone === 'above' || fit.tone === 
 const SIDE = 20;
 export const faceHtml = () => '<span class="hi-face" aria-hidden="true"><canvas width="' + SIDE + '" height="' + SIDE + '"></canvas></span>';
 
-/** Draw the hero `cs` (an own session), or the party member `m` ({ outfit, role, dye }), into the socket `box`, once a look. */
+/** Draw the hero `cs` (an own session), or the party member `m` ({ outfit, role, weapon, dye }), into the socket `box`, once a look. */
 export function patchFace(box, ctx, cs, m) {
-  const canvas = box.querySelector('canvas'), sprite = cs ? heroSprite(cs) : m ? outfitSprite(m.outfit, m.role) : null, dye = cs ? heroDye(cs) : m ? m.dye : null;
+  const canvas = box.querySelector('canvas'), sprite = cs ? heroSprite(cs) : m ? outfitSprite(m.outfit, m.role, m.weapon) : null, dye = cs ? heroDye(cs) : m ? m.dye : null;
   const sig = sprite ? sprite + '|' + (dye || '') : '';
   if ((canvas.getAttribute('data-face-of') || '') === sig) return;
   canvas.setAttribute('data-face-of', sig);

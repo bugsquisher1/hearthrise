@@ -71,6 +71,7 @@ export const ANNEX = {
   showpiece: 'Peça de Destaque',
   regional: 'Visual Regional',
   every_weapon: 'Todas as armas',
+  every_weapon_but: 'Todas as armas, exceto {weapons}',
   dyeable: 'Tingível',
   dye_none: 'Não',
   dye_parts: 'Partes',

@@ -25,7 +25,7 @@ const heldWord = (w) => WEAPON_WORDS[w === 'hammer' ? 'club' : w] || w;
  * some roles only is off ("Weapon unknown"), failing safe. The Shop's Wardrobe and the Outfit tab say the same words. Pure.
  */
 export function versionWhy(id, role) {
-  if (role && hasVersion(id, role.id)) return '';
+  if (role && hasVersion(id, role.id, role.weapon)) return '';
   if (hasVersion(id, null)) return '';
   return role ? t('shop.wd_no_version', { weapon: heldWord(role.weapon) }) : t('shop.wd_no_role');
 }

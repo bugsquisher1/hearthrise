@@ -85,6 +85,7 @@ export const ANNEX_TEXT = Object.freeze({
   showpiece: 'Showpiece',
   regional: 'Regional Look',
   every_weapon: 'Every weapon',
+  every_weapon_but: 'Every weapon except {weapons}',
   dyeable: 'Dyeable',
   dye_none: 'No',
   dye_parts: 'Parts',

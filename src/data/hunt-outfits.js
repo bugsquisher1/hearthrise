@@ -48,12 +48,16 @@ export const OUTFITS = Object.freeze({
   pyre_sworn: 'outfit_pyre_sworn',
   mosslight_stalker: 'outfit_mosslight_stalker',
   frost_reaver: 'outfit_frost_reaver',
+  /* the new weapon types' own heroes (art/chain-scythe-hero 2026-12-24): each drawn with its one weapon (OUTFIT_VERSIONS), hero set `wardrobe10` */
+  reaper: 'outfit_reaper',
+  javelin: 'outfit_javelin',
+  grimoire: 'outfit_grimoire',
 });
 
 /* role (src/data/hunt-roles.js) → the outfit it wears when the server names none. */
 export const ROLE_OUTFIT = Object.freeze({
   tank: 'knight',
-  skirmisher: 'knight',
+  skirmisher: 'javelin',
   melee_dps: 'berserker',
   ranger: 'ranger',
   mage: 'sorcerer',
@@ -69,8 +73,10 @@ export const ROLE_OUTFIT = Object.freeze({
    with, mapped by its swing: sword (and the sword-and-shield) the tank, the two-handed sword, the axe and the hammer melee damage, the bow
    the ranger, the staff the mage and the healer. */
 const drawn = (id, ...roles) => Object.freeze(Object.fromEntries(roles.map((r) => [r, OUTFITS[id]])));
-/* a look drawn in all four weapon types (tools/world-art/skin-looks.mjs): sword and shield, two-hander, bow, staff */
-const allWeapons = (id) => Object.freeze({ tank: OUTFITS[id], skirmisher: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff' });
+/* a look drawn in four weapon types (tools/world-art/skin-looks.mjs): sword and shield, two-hander, bow, staff; `more`: its versions for a weapon with a look
+   of its own (WEAPON_OUTFIT). A javelin hero wears none of them yet: no version holds a javelin. */
+const allWeapons = (id, more) => Object.freeze({ tank: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff', ...more });
+const scythed = (id) => allWeapons(id, { scythe: OUTFITS[id] + '_scythe' });
 export const OUTFIT_VERSIONS = Object.freeze({
   grave_warden: drawn('grave_warden', 'mage', 'healer'),
   copper_delver: drawn('copper_delver', 'melee_dps'),
@@ -80,30 +86,37 @@ export const OUTFIT_VERSIONS = Object.freeze({
   salt_boiler_garb: drawn('salt_boiler_garb', 'mage', 'healer'),
   bellstone_quarryman: drawn('bellstone_quarryman', 'melee_dps'),
   pyre_stoker: drawn('pyre_stoker', 'mage', 'healer'),
-  roost_drakehide: drawn('roost_drakehide', 'tank', 'skirmisher'),
+  roost_drakehide: drawn('roost_drakehide', 'tank'),
   /* the import list: "two-handed sword swing" */
   bellstone_champion: drawn('bellstone_champion', 'melee_dps'),
   muster_warlord: drawn('muster_warlord', 'melee_dps'),
   glade_staghunter: drawn('glade_staghunter', 'ranger'),
-  hold_captain: drawn('hold_captain', 'tank', 'skirmisher'),
-  barrow_graveknight: drawn('barrow_graveknight', 'tank', 'skirmisher'),
-  slake_corsair: drawn('slake_corsair', 'tank', 'skirmisher'),
+  hold_captain: drawn('hold_captain', 'tank'),
+  barrow_graveknight: drawn('barrow_graveknight', 'tank'),
+  slake_corsair: drawn('slake_corsair', 'tank'),
   hearth_flamewarden: drawn('hearth_flamewarden', 'mage', 'healer'),
-  barrow_king: allWeapons('barrow_king'),
+  barrow_king: scythed('barrow_king'),
   bellfounder: allWeapons('bellfounder'),
-  pyre_sworn: allWeapons('pyre_sworn'),
-  mosslight_stalker: allWeapons('mosslight_stalker'),
+  pyre_sworn: scythed('pyre_sworn'),
+  mosslight_stalker: scythed('mosslight_stalker'),
   frost_reaver: allWeapons('frost_reaver'),
+  reaper: drawn('reaper', 'scythe'),
+  javelin: drawn('javelin', 'skirmisher'),
+  grimoire: drawn('grimoire', 'grimoire'),
 });
 
 /* A WEAPON WITH A LOOK OF ITS OWN: role key (src/data/hunt-roles.js ROLE_KEYS) -> the outfit its hero wears when it chose none, or chose a look with no
-   version for that weapon. Such a look is drawn under that key in OUTFIT_VERSIONS, beside the roles. The scythe's row lands with its art. */
-export const WEAPON_OUTFIT = Object.freeze({});
+   version for that weapon. Such a look is drawn under that key in OUTFIT_VERSIONS, beside the roles. A javelin needs no row: its role
+   is its own (ROLE_OUTFIT). WEAPON_ROLE: the role each of these weapons plays, for the server, which keys a look by role (outfits.js versionRoles). */
+export const WEAPON_OUTFIT = Object.freeze({ scythe: 'reaper', grimoire: 'grimoire' });
+export const WEAPON_ROLE = Object.freeze({ scythe: 'melee_dps', grimoire: 'mage' });
 
-/** Does outfit `outfit` have a version for role `role`? An outfit with no versions is every role's. Pure. */
-export function hasVersion(outfit, role) {
-  const vs = OUTFIT_VERSIONS[outfit];
-  return !vs || (typeof role === 'string' && Object.hasOwn(vs, role));
+/** Does outfit `outfit` have a version for role `role`, or for the weapon `weapon` where that weapon has a look of its own (WEAPON_OUTFIT)? An
+ *  outfit with no versions is every role's. Pure.
+ *  @param {string} outfit  @param {string|null} role  @param {string|null} [weapon]  the hero's role key, when known */
+export function hasVersion(outfit, role, weapon) {
+  const vs = OUTFIT_VERSIONS[outfit], key = typeof weapon === 'string' && Object.hasOwn(WEAPON_OUTFIT, weapon) ? weapon : role;
+  return !vs || (typeof key === 'string' && Object.hasOwn(vs, key));
 }
 
 /** The sprite id a hero is drawn with: its named outfit's version for its role when known (a look with no version for the role draws

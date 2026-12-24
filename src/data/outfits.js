@@ -41,7 +41,7 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
-import { OUTFITS, OUTFIT_VERSIONS, ROLE_OUTFIT } from './hunt-outfits.js';
+import { OUTFITS, OUTFIT_VERSIONS, ROLE_OUTFIT, WEAPON_ROLE } from './hunt-outfits.js';
 
 const row = (label, premium, parts, plain, bundle, pieces, shop, swing) => Object.freeze({
   label, premium, regions: Object.freeze(Object.keys(parts)), parts: Object.freeze(parts), plain: plain || null, bundle: bundle || null,
@@ -90,6 +90,10 @@ const ROWS = Object.freeze({
   pyre_sworn: look('Pyre-Sworn', 'show', 'sword', { head: 'Plume', body: 'Armor', legs: 'Cloak' }),
   mosslight_stalker: look('Mosslight Stalker', 'show', 'sword', { body: 'Leathers', legs: 'Moss' }),
   frost_reaver: look('Frost Reaver', 'show', 'sword', { body: 'Armor', legs: 'Fur' }),
+  /* the new weapon types' own looks (2026-12-24), every hero's who holds that weapon */
+  reaper: row('Reaper’s Shroud', false, {}, 'Drawn colors'),
+  javelin: drawn(row('Wolf Pelt', false, { legs: 'Skirt' }), { legs: 12 }),
+  grimoire: drawn(row('Crimson Robe', false, { body: 'Robe' }), { body: 5 }),
 });
 /* every row with its weapon versions (null: every role's) */
 export const OUTFIT_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, r]) =>
@@ -97,9 +101,13 @@ export const OUTFIT_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS)
 
 /* The roles a version is drawn for (src/data/hunt-roles.js ROLE_ORDER; hunt-outfits.js ROLE_OUTFIT keys them). */
 export const VERSION_ROLES = Object.freeze(Object.keys(ROLE_OUTFIT));
+/* The weapons with a look of their own, each counted as its role (hunt-outfits.js WEAPON_ROLE). */
+export const VERSION_WEAPONS = Object.freeze(Object.keys(WEAPON_ROLE));
 
-/** The roles outfit `id` has a version for, in role order, or null: every role's. Pure. */
-export const versionRoles = (id) => { const r = OUTFIT_ROWS[id]; return r && r.versions ? VERSION_ROLES.filter((k) => Object.hasOwn(r.versions, k)) : null; };
+/** The roles outfit `id` has a version for, in role order, or null: every role's. A version for a weapon with a look of its own counts as that weapon's role. Pure. */
+export const versionRoles = (id) => { const r = OUTFIT_ROWS[id], of = r && r.versions && Object.keys(r.versions).map((k) => WEAPON_ROLE[k] || k); return of ? VERSION_ROLES.filter((k) => of.includes(k)) : null; };
+/** The weapon keys outfit `id` has no version for (WEAPON_ROLE's, and the javelin's by its role), in one order: [] for an outfit every weapon wears. Pure. */
+export const versionLacks = (id) => { const r = OUTFIT_ROWS[id]; return r && r.versions ? [['javelin', 'skirmisher'], ...Object.keys(WEAPON_ROLE).map((w) => [w, w])].filter(([, k]) => !Object.hasOwn(r.versions, k)).map(([w]) => w) : []; };
 
 /* THE FACTION LOOKS, STAGED (Tyler 2026-11-14: "more paladin like outfits vs grim reaper type outfit unlocks. (Both can be unlocked by
    swapping factions)"; the board's "2026-11-14 The Morrow Hills" §6). Look id -> the pieces it needs. AN ADD-ON IS PART OF ITS OUTFIT
@@ -258,7 +266,7 @@ export function validate() {
       const ks = Object.keys(r.versions);
       if (!ks.length) out.push(id + ': its versions name no role (no versions at all is every role\'s)');
       for (const k of ks) {
-        if (!VERSION_ROLES.includes(k)) out.push(id + ': a version for ' + k + ', which is no role');
+        if (!VERSION_ROLES.includes(k) && !Object.hasOwn(WEAPON_ROLE, k)) out.push(id + ': a version for ' + k + ', which is no role');
         if (typeof r.versions[k] !== 'string' || !/^outfit_[a-z0-9_]{1,40}$/.test(r.versions[k])) out.push(id + ': its ' + k + ' version is no sprite id');
       }
     }

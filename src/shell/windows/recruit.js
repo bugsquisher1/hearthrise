@@ -33,7 +33,7 @@ const WAYS = Object.freeze({
 const SETS = Object.freeze(Object.keys(WAYS));
 /** The role's word a starting weapon sets, and the figure it is drawn with (the Hunt Report's outlines too: report-next.js). */
 export const wayWord = (set) => t('early.rc_' + (WAYS[set] || WAYS.club).word);
-export const spriteOf = (set) => outfitSprite(null, (WAYS[set] || WAYS.club).role);
+export const spriteOf = (set) => outfitSprite(null, (WAYS[set] || WAYS.club).role, set);
 
 /* what is picked and typed, per hero holding the offer: { key, ways, names, faults }. Display only: a reload forgets it */
 const PICKS = new WeakMap();

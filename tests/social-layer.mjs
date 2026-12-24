@@ -438,7 +438,7 @@ const ARMS = {
       for (const r of (v && v.top) || []) {
         read++;
         const k = r.look ? Object.keys(r.look).sort().join() : null;
-        if (k !== (r.rank <= 3 ? 'colors,outfit,role' : null)) bad.push(b + ' rank ' + r.rank + ' carries look ' + k);
+        if (k !== (r.rank <= 3 ? 'colors,outfit,role,weapon' : null)) bad.push(b + ' rank ' + r.rank + ' carries look ' + k);
         if (r.rank <= 3 && !r.look?.role) bad.push(b + ' rank ' + r.rank + ' has no role to draw');
       }
       if (new RegExp([A, B, C].join('|')).test(JSON.stringify(v))) bad.push(b + ' carries an account id');

@@ -159,7 +159,7 @@ export default definePack({
         { id: 'mithril_platebody', everyHours: 0.694, ch: 0.048, band: 'scarce' }, { id: 'snakeskin_body', everyHours: 0.694, ch: 0.048, band: 'scarce' }, { id: 'warlock_body', everyHours: 0.694, ch: 0.048, band: 'scarce' },
         { id: 'mithril_warhammer', everyHours: 0.694, ch: 0.048, band: 'scarce' },
         { id: 'mithril_gauntlets', everyHours: 10.1, ch: 0.0033, band: 'rare' }, { id: 'snakeskin_gloves', everyHours: 10.1, ch: 0.0033, band: 'rare' }, { id: 'warlock_gloves', everyHours: 10.1, ch: 0.0033, band: 'rare' },
-        { id: 'mithril_hatchets', everyHours: 10.1, ch: 0.0033, band: 'rare' }],
+        { id: 'mithril_hatchets', everyHours: 10.1, ch: 0.0033, band: 'rare' }, { id: 'mithril_scythe', everyHours: 10.1, ch: 0.0033, band: 'rare' }],
       hp: 484, atk: 45, aim: 40, evasion: 43, def: 21, xp: 2768, gp: [38, 113], formula: true },
     captain_hask: {
       name: 'Captain Hask', icon: '👑', tier: 5, level: 75, cls: 'undead', family: 'Undead', speed: 2800, boss: true,

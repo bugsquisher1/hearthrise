@@ -29,7 +29,7 @@ import { STARTER_SETS } from '../data/start-kit.js';
 import { escapeHtml as esc, roveStep } from '../utils/dom.js';
 import { whole } from '../render/format.js';
 import { BASE_REGIONS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS, lookColors, startColors, swatchColors } from '../data/outfits.js';
-import { OUTFITS, ROLE_OUTFIT } from '../data/hunt-outfits.js';
+import { OUTFITS, ROLE_OUTFIT, WEAPON_OUTFIT } from '../data/hunt-outfits.js';
 import { refusalWords } from '../shell/intent-words.js';
 import { outfitArt, outfitMasks, drawOutfit, drawFigure, outfitHead } from '../render/outfit-sprite.js';
 import { createWorldType, typeCovers, typeWidth, typeScale } from '../render/world-type.js';
@@ -43,7 +43,7 @@ export const PREVIEW_SCALE = 3;
 export const START_OUTFIT = ROLE_OUTFIT.tank;
 /* The way to fight a starter set plays (HOW_YOU_FIGHT: its role), so the preview wears that way's outfit. Pure. */
 const styleOf = (set) => HOW_YOU_FIGHT.find((r) => r.weapons.includes((STARTER_SETS[set] || [])[0])) || null;
-export const outfitFor = (set) => { const st = styleOf(set); return (st && ROLE_OUTFIT[st.role]) || START_OUTFIT; };
+export const outfitFor = (set) => { const st = styleOf(set); return WEAPON_OUTFIT[set] || (st && ROLE_OUTFIT[st.role]) || START_OUTFIT; };
 /* NO GEAR BEFORE A PICK (designer re-read 2026-12-11: the knight's sword and shield stood in the preview before the player picked anything):
    until a way to fight is picked the preview is a BLANK FIGURE, a flat silhouette in the hint ink with its weapon's pixels cut away
    (render/outfit-sprite.js drawFigure; the weapon key set BLANK_CUT). The berserker's body, whose weapons are the smallest cut. */

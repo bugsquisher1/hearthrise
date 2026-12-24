@@ -48,7 +48,7 @@ function inspectView(b) {
     player: typeof b.player === 'string' && b.player.trim() ? b.player.trim().slice(0, 24) : undefined, clan: clanOf(b.clan),
     level: Number.isInteger(b.level) ? b.level : null,
     role: weapon ? roleForWeapon(weapon, typeof b.role === 'string' ? b.role : null) : null,
-    look: lookNamed(b.look),
+    look: lookNamed(isObj(b.look) ? { ...b.look, weapon } : b.look),
     stats: isObj(b.stats) ? { hp: nat(b.stats.max_hp), mana: nat(b.stats.max_mana) } : { hp: null, mana: null },
     skills: isObj(b.skills) ? SKILLS.filter((k) => nat(b.skills[k]) !== null).map((k) => ({ id: k, level: b.skills[k] })) : [],
     gear: b.gear.slice(0, 24).filter((g) => isObj(g) && idOf(g.slot) && idOf(g.item))

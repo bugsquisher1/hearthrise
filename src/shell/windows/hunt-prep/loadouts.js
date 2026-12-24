@@ -27,7 +27,7 @@ import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { gold, whole, MINUS, capital } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { roleOfSet } from '../../bag-model.js';
+import { roleOfSet, weaponOfSet } from '../../bag-model.js';
 import { barKind, addWeaponMoves } from '../../bar-assign.js';
 import { huntSupplyRows } from '../../carry-in.js';
 import { setupsOf } from '../../hunt-go.js';
@@ -82,7 +82,7 @@ function readOf(ctx, sc, repaint) {
 }
 const lookFor = (s, x) => {
   const outfit = outfitOf(s.cs);
-  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role), dye: heroDye(s.cs) };
+  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role, weaponOfSet((x.row || {}).gear)), dye: heroDye(s.cs) };
 };
 /* the loadout in use, its own gear on: after a swap in a hunt the bar alone is its (setups.js midHuntUse) */
 const isWorn = (x) => x.inUse && !!x.row && x.row.wearing !== false;

@@ -77,26 +77,29 @@ insert into public.hr_outfits (outfit_id, premium, regions, sort, bundle, pieces
   ('salt_boiler_garb', true, '{body,legs}', 17, null, null, '{mage,healer}'),
   ('bellstone_quarryman', true, '{body,legs}', 18, null, null, '{melee_dps}'),
   ('pyre_stoker', true, '{body,legs}', 19, null, null, '{mage,healer}'),
-  ('roost_drakehide', true, '{}', 20, null, null, '{tank,skirmisher}'),
+  ('roost_drakehide', true, '{}', 20, null, null, '{tank}'),
   ('bellstone_champion', true, '{}', 21, null, null, '{melee_dps}'),
   ('muster_warlord', true, '{body,legs}', 22, null, null, '{melee_dps}'),
   ('glade_staghunter', true, '{}', 23, null, null, '{ranger}'),
-  ('hold_captain', true, '{}', 24, null, null, '{tank,skirmisher}'),
-  ('barrow_graveknight', true, '{body}', 25, null, null, '{tank,skirmisher}'),
-  ('slake_corsair', true, '{}', 26, null, null, '{tank,skirmisher}'),
+  ('hold_captain', true, '{}', 24, null, null, '{tank}'),
+  ('barrow_graveknight', true, '{body}', 25, null, null, '{tank}'),
+  ('slake_corsair', true, '{}', 26, null, null, '{tank}'),
   ('hearth_flamewarden', true, '{body,legs}', 27, null, null, '{mage,healer}'),
-  ('barrow_king', true, '{head,body}', 28, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}'),
-  ('bellfounder', true, '{body,legs}', 29, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}'),
-  ('pyre_sworn', true, '{head,body,legs}', 30, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}'),
-  ('mosslight_stalker', true, '{body,legs}', 31, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}'),
-  ('frost_reaver', true, '{body,legs}', 32, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}'),
-  ('flamebearer_shield', false, '{}', 33, null, '{flamebearer,flamebearer_shield}', null),
-  ('flamebearer_light', false, '{}', 34, null, '{flamebearer,flamebearer_light}', null),
-  ('emberkeeper_lantern', false, '{}', 35, null, '{emberkeeper,emberkeeper_lantern}', null),
-  ('emberkeeper_coal', false, '{}', 36, null, '{emberkeeper,emberkeeper_coal}', null)
+  ('barrow_king', true, '{head,body}', 28, null, null, '{tank,melee_dps,ranger,mage,healer}'),
+  ('bellfounder', true, '{body,legs}', 29, null, null, '{tank,melee_dps,ranger,mage,healer}'),
+  ('pyre_sworn', true, '{head,body,legs}', 30, null, null, '{tank,melee_dps,ranger,mage,healer}'),
+  ('mosslight_stalker', true, '{body,legs}', 31, null, null, '{tank,melee_dps,ranger,mage,healer}'),
+  ('frost_reaver', true, '{body,legs}', 32, null, null, '{tank,melee_dps,ranger,mage,healer}'),
+  ('reaper', false, '{}', 33, null, null, '{melee_dps}'),
+  ('javelin', false, '{legs}', 34, null, null, '{skirmisher}'),
+  ('grimoire', false, '{body}', 35, null, null, '{mage}'),
+  ('flamebearer_shield', false, '{}', 36, null, '{flamebearer,flamebearer_shield}', null),
+  ('flamebearer_light', false, '{}', 37, null, '{flamebearer,flamebearer_light}', null),
+  ('emberkeeper_lantern', false, '{}', 38, null, '{emberkeeper,emberkeeper_lantern}', null),
+  ('emberkeeper_coal', false, '{}', 39, null, '{emberkeeper,emberkeeper_coal}', null)
   on conflict (outfit_id) do update set premium = excluded.premium, regions = excluded.regions, sort = excluded.sort, bundle = excluded.bundle,
     pieces = excluded.pieces, roles = excluded.roles;
-delete from public.hr_outfits where outfit_id <> all (array['knight', 'berserker', 'ranger', 'sorcerer', 'druid', 'brute', 'witch', 'dawnward', 'sweeps_coat', 'flamebearer', 'emberkeeper', 'grave_warden', 'copper_delver', 'harvest_reeve', 'bargeman_oilskins', 'pine_feller', 'salt_boiler_garb', 'bellstone_quarryman', 'pyre_stoker', 'roost_drakehide', 'bellstone_champion', 'muster_warlord', 'glade_staghunter', 'hold_captain', 'barrow_graveknight', 'slake_corsair', 'hearth_flamewarden', 'barrow_king', 'bellfounder', 'pyre_sworn', 'mosslight_stalker', 'frost_reaver', 'flamebearer_shield', 'flamebearer_light', 'emberkeeper_lantern', 'emberkeeper_coal']);
+delete from public.hr_outfits where outfit_id <> all (array['knight', 'berserker', 'ranger', 'sorcerer', 'druid', 'brute', 'witch', 'dawnward', 'sweeps_coat', 'flamebearer', 'emberkeeper', 'grave_warden', 'copper_delver', 'harvest_reeve', 'bargeman_oilskins', 'pine_feller', 'salt_boiler_garb', 'bellstone_quarryman', 'pyre_stoker', 'roost_drakehide', 'bellstone_champion', 'muster_warlord', 'glade_staghunter', 'hold_captain', 'barrow_graveknight', 'slake_corsair', 'hearth_flamewarden', 'barrow_king', 'bellfounder', 'pyre_sworn', 'mosslight_stalker', 'frost_reaver', 'reaper', 'javelin', 'grimoire', 'flamebearer_shield', 'flamebearer_light', 'emberkeeper_lantern', 'emberkeeper_coal']);
 
 insert into public.hr_outfit_dyes (idx, hex) values
   (0, '#2f2723'),
@@ -124,7 +127,7 @@ delete from public.hr_outfit_dyes where idx >= 16;
 do $$
 declare v_role text;
 begin
-  if (select count(*) from public.hr_outfits) <> 36 or (select count(*) from public.hr_outfit_dyes) <> 16
+  if (select count(*) from public.hr_outfits) <> 39 or (select count(*) from public.hr_outfit_dyes) <> 16
      or (select count(*) from public.hr_outfits where premium) <> 24 then
     raise exception 'outfits-catalogue: the rows are not the generated set'; end if;
   if (select string_agg(outfit_id || ':' || bundle, '|' order by outfit_id || ':' || bundle collate "C") from public.hr_outfits where bundle is not null)
@@ -147,7 +150,7 @@ begin
               and o.outfit_id = any (public.hr_outfit_owned('00000000-0000-4000-8000-0000005c0a70'::uuid, 0))) then
     raise exception 'outfits-catalogue: a hero that claimed no piece owns a faction look'; end if;
   if (select string_agg(outfit_id || ':' || array_to_string(roles, '+'), '|' order by outfit_id collate "C") from public.hr_outfits where roles is not null)
-     is distinct from 'bargeman_oilskins:mage+healer|barrow_graveknight:tank+skirmisher|barrow_king:tank+skirmisher+melee_dps+ranger+mage+healer|bellfounder:tank+skirmisher+melee_dps+ranger+mage+healer|bellstone_champion:melee_dps|bellstone_quarryman:melee_dps|copper_delver:melee_dps|frost_reaver:tank+skirmisher+melee_dps+ranger+mage+healer|glade_staghunter:ranger|grave_warden:mage+healer|harvest_reeve:melee_dps|hearth_flamewarden:mage+healer|hold_captain:tank+skirmisher|mosslight_stalker:tank+skirmisher+melee_dps+ranger+mage+healer|muster_warlord:melee_dps|pine_feller:melee_dps|pyre_stoker:mage+healer|pyre_sworn:tank+skirmisher+melee_dps+ranger+mage+healer|roost_drakehide:tank+skirmisher|salt_boiler_garb:mage+healer|slake_corsair:tank+skirmisher' then
+     is distinct from 'bargeman_oilskins:mage+healer|barrow_graveknight:tank|barrow_king:tank+melee_dps+ranger+mage+healer|bellfounder:tank+melee_dps+ranger+mage+healer|bellstone_champion:melee_dps|bellstone_quarryman:melee_dps|copper_delver:melee_dps|frost_reaver:tank+melee_dps+ranger+mage+healer|glade_staghunter:ranger|grave_warden:mage+healer|grimoire:mage|harvest_reeve:melee_dps|hearth_flamewarden:mage+healer|hold_captain:tank|javelin:skirmisher|mosslight_stalker:tank+melee_dps+ranger+mage+healer|muster_warlord:melee_dps|pine_feller:melee_dps|pyre_stoker:mage+healer|pyre_sworn:tank+melee_dps+ranger+mage+healer|reaper:melee_dps|roost_drakehide:tank|salt_boiler_garb:mage+healer|slake_corsair:tank' then
     raise exception 'outfits-catalogue: the weapon versions are not the data''s'; end if;
   begin
     update public.hr_outfits set roles = '{wizard}' where outfit_id = (select min(outfit_id) from public.hr_outfits);
@@ -159,5 +162,5 @@ begin
        or has_table_privilege(v_role, 'public.hr_outfit_dyes', 'select,insert,update,delete') then
       raise exception 'outfits-catalogue: % reaches the catalogue', v_role; end if;
   end loop;
-  raise notice 'outfits-catalogue: 36 outfits (21 with weapon versions), 16 dyes; all green';
+  raise notice 'outfits-catalogue: 39 outfits (24 with weapon versions), 16 dyes; all green';
 end $$;

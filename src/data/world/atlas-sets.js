@@ -24,7 +24,7 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
    weapon versions (src/data/hunt-outfits.js OUTFIT_VERSIONS). Worn sets with a mask set each; their weapon keys are not drawn yet, so no weapon set. */
 
 /* `wardrobe10` and `wardrobe11` (art/chain-scythe-hero 2026-12-24, tools/world-art/import-scythe-heroes.mjs): the Reaper, the Javelin and the Grimoire heroes; and the
-   Chain Scythe versions of three all-weapon looks. Worn sets with no mask set: none of the six is dyed. */
+   Chain Scythe versions of three all-weapon looks. Worn sets with a mask set each (the Reaper keeps its drawn colors). */
 
 /* `farheroes` (2026-12-05, brief 40): the four outfits that fight from range (outfit_ranger, outfit_sorcerer, outfit_witch, outfit_druid), a
    hero set of their own since every outfit took a drawn swing and fall and nine no longer fit ATLAS_MAX. Not a worn set: a starting hero
@@ -127,7 +127,7 @@ export const LOADED_SETS = Object.freeze(ATLAS_SETS.concat(...Object.values(GRID
    pane's first open: the dye code loads one on first need (src/world/atlas.js loadAtlasSet). Its sprite
    `<id>_mask` is sprite <id>'s frames keyed by region (src/data/outfits.js MASK_COLOURS), built unpalette-locked by
    tools/world-art/build.mjs, written by tools/world-art/outfit-masks.mjs and held to <id> by tests/outfit-masks.mjs. */
-export const MASK_SETS = Object.freeze({ 'hunt-masks': 'heroes', 'farheroes-masks': 'farheroes', 'factionwear-masks': 'factionwear', 'wardrobe-masks': 'wardrobe', 'wardrobe2-masks': 'wardrobe2', 'wardrobe3-masks': 'wardrobe3', 'wardrobe4-masks': 'wardrobe4', 'wardrobe5-masks': 'wardrobe5', 'wardrobe6-masks': 'wardrobe6', 'wardrobe7-masks': 'wardrobe7', 'wardrobe8-masks': 'wardrobe8', 'wardrobe9-masks': 'wardrobe9' });
+export const MASK_SETS = Object.freeze({ 'hunt-masks': 'heroes', 'farheroes-masks': 'farheroes', 'factionwear-masks': 'factionwear', 'wardrobe-masks': 'wardrobe', 'wardrobe2-masks': 'wardrobe2', 'wardrobe3-masks': 'wardrobe3', 'wardrobe4-masks': 'wardrobe4', 'wardrobe5-masks': 'wardrobe5', 'wardrobe6-masks': 'wardrobe6', 'wardrobe7-masks': 'wardrobe7', 'wardrobe8-masks': 'wardrobe8', 'wardrobe9-masks': 'wardrobe9', 'wardrobe10-masks': 'wardrobe10', 'wardrobe11-masks': 'wardrobe11' });
 
 /* THE WEAPON-KEY SETS (lane/glow-weapon-masks 2026-11-30): set -> the hero set whose weapons it keys. Its sprite `<id>_weapon` is sprite <id>'s frames
    with the weapon the hero holds painted src/data/outfits.js WEAPON_KEY, written by tools/world-art/outfit-masks.mjs (authored in weapon-masks.mjs)

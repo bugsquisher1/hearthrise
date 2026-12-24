@@ -17,16 +17,14 @@
 //   groupAskOf(heroes)          the same rule over heroes going to their own grounds in one press
 //   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send, and the friends it would leave in town (friendsLeftOf)
 //   leadPlays(account, slot, hunt, joins)  the Risk a hero would play, its party's: the one rule the ask and Carry on's lines (carry-on.js) read
-// A BAG NEARLY FULL (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked, and the last space
-// ended the day): every press above names this account's going heroes whose bag stands at the near-full line, not yet full (hunt-sessions.js
-// BAG_NEAR_FULL_PM) with their spaces, and asks once. A bag filling ends only that hero's hunt (ENDS_ALONE), so it is a warning, never a gate; a bag already full is the server's refusal.
+// A BAG NEARLY FULL IS NEVER ASKED ABOUT: loot the bag has no space for goes to Storage (2580-hunt-loot-to-storage.sql), and with Storage nearly full
+// too the lines beside the press say so (hunt-go.js beforeLines, windows/hunt-iron-prep.js needsOf). Both full is the server's refusal.
 // A FRIEND'S HUNT ON BOLD (1911-party-hunt-risk.sql): only Bold can kill, and its Risk was the friend's pick, so a press into it says so and asks once.
 //   boldJoin(account, cs, hunt)   is the hunt this hero would join a friend's, on Bold: the ask's `o.bold`
 //   friendRisk(account, cs, hunt) ...the Risk the page shows for it, which the press carries: the server refuses it once that hunt plays another
 //                                 (1912-party-told-before-bold.sql `risk_changed`), the page reads again and the next press asks again
 //   toldWait(sc, repaint)         a leader's Start on Bold waits for its friends to be told (party-intents.js toldFirst): the seconds left, on the window's line
 //   goingOwn(peers, cs, party, rejoining)  this account's heroes a press sends: a leader's Start takes every own hero seated in its party
-//   fullBagsOf(heroes)          their bags at the line, [{ name, used, cap }]: what the ask's `o.full` (and goAskOf's `how.heroes`) carries
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
@@ -37,7 +35,7 @@ import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
-import { blessingsOf, nameOf, bagRoomOf } from '../session/item-sections.js';
+import { blessingsOf, nameOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { listWords, whole } from '../render/format.js';
@@ -80,7 +78,7 @@ export function enterAskOf(o) {
   const { r, party } = o;
   if (!r || (party && !party.isLeader && !o.rejoining)) return null;
   const lead = party && !o.rejoining ? party : null;
-  const ask = withDry(withYard(withBold(withBags(floorAskOf(o, lead), o.full, r.hunt), o.bold, r.hunt), o.yard, r.hunt), o.dry, r.hunt);
+  const ask = withDry(withYard(withBold(floorAskOf(o, lead), o.bold, r.hunt), o.yard, r.hunt), o.dry, r.hunt);
   /* ...AND WHO IT WOULD LEAVE IN TOWN (QA pass 15 B: "Nobody went in. Corwenna is away." and Brannoc sat a day with Enter lit): the server's
      Start takes the seats that are here (1127-party-start-leaves-away.sql), so the leader is asked first and the button reads Go without them */
   const away = awaySeatsOf(lead);
@@ -137,23 +135,6 @@ export function stakesOf(heroes, cs) {
     const lv = levelOf(h), b = blessingsOf(h);
     return { name: nameOf(h) || t('away.your_hero'), xp: lv && Number.isInteger(lv.xp) ? lv.xp : null, cut: b ? b.permille : 0 };
   });
-}
-
-/** THE BAGS AT THE NEAR-FULL LINE among `heroes` (sessions), [{ name, used, cap }], in their order. Pure over the sections. A FULL bag is never
-    asked about: the server keeps that hero home (1205-full-bag-stays-home.sql), so "Press again to go" over it was a press that could not go (blind
-    player 2026-12-22); the first press goes and its refusal names the hero. */
-export function fullBagsOf(heroes) {
-  return (Array.isArray(heroes) ? heroes : []).filter(Boolean).map((h) => ({ name: nameOf(h) || '', room: bagRoomOf(h) }))
-    .filter((x) => x.room && x.room.near && x.room.used < x.room.cap).map((x) => ({ name: x.name, used: x.room.used, cap: x.room.cap }));
-}
-
-/* The ask `ask` (or none) with the bags at the line said first: its words lead with each hero's spaces, and its key carries them, so a bag
-   that fills further or is cleared asks afresh ("Wren: bag 97 of 100 · Press again to go"). */
-function withBags(ask, full, hunt) {
-  if (!Array.isArray(full) || !full.length) return ask;
-  const words = full.map((b) => t('hunts.bag_near', { name: b.name, used: whole(b.used), cap: whole(b.cap) })).join(' ');
-  const key = 'bag:' + full.map((b) => b.name + '=' + b.used).join(',');
-  return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: askWords(words, ask.words) }) : { key: hunt + ':' + key, words: askWords(words), tell: false };
 }
 
 /* The ask `ask` (or none) with `words` said first, `tag` its place in the key. */
@@ -226,13 +207,13 @@ const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; }
 
 /** The ask of a press away from the ground's page (Hunt again, Start again): the rule's, its words carrying the facts the page shows (how far
     under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's.
-    `how.heroes`: this account's heroes the press sends (goingOwn), for their bags; this hero alone when absent.
+    `how.heroes`: this account's heroes the press sends (goingOwn), for what a death takes from each.
     `how.risk`: the open hunt's, else this hero's own; `how.bold`: it is a friend's, on Bold (boldJoin).
     `how.dry`, `how.yard`: hunt-go.js dryWords and yardWords of those heroes, for a press that starts a hunt.
     @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, bold?: boolean, dry?: string, yard?: string }} [how] */
 export function goAskOf(cs, hunt, how = {}) {
   const r = rowOf(hunt), level = levelIn(cs), risk = how.risk || riskOn(cs, hunt);
-  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]), bold: how.bold, dry: how.dry, yard: how.yard }) : null;
+  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, bold: how.bold, dry: how.dry, yard: how.yard }) : null;
   if (!ask || ask.tell) return ask;
   const blessed = blessingsOf(cs), lv = levelOf(cs);
   /* a hero in range has no range line (rangeWords null): the ask is then only who it leaves in town (QA pass 16: Hunt again threw 4 times a second) */
@@ -246,8 +227,7 @@ export function planAskOf(cs, hunt) {
   return ask ? { key: ask.key + ':plan', words: t('hunts.plan_anyway_hint'), tell: false } : null;
 }
 
-/** Heroes going to their own grounds in one press, [{ slot, name, level, hunt, risk, bag? }]: each ground names who stands under its floor, and
-    each bag at the near-full line is named (withBags), or null. Pure. */
+/** Heroes going to their own grounds in one press, [{ slot, name, level, hunt, risk }]: each ground names who stands under its floor, or null. Pure. */
 export function groupAskOf(heroes) {
   const by = new Map();
   for (const h of heroes) {
@@ -257,12 +237,10 @@ export function groupAskOf(heroes) {
     if (!by.has(k)) by.set(k, { r, risk: h.risk, seats: [] });
     by.get(k).seats.push(h);
   }
-  /* ...and each one whose bag stands at the near-full line (goerOf `bag`) */
-  const full = heroes.filter((h) => h.bag && h.bag.near && h.bag.used < h.bag.cap).map((h) => ({ name: h.name, used: h.bag.used, cap: h.bag.cap }));
-  if (!by.size) return withBags(null, full, 'go');
+  if (!by.size) return null;
   const list = [...by];
-  return withBags({ key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
-    words: askWords(list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).map(sentence).join(' ')) }, full, 'go');
+  return { key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
+    words: askWords(list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).map(sentence).join(' ')) };
 }
 
 /* THE RISK A HERO'S PARTY STARTS ON IS ITS LEADER'S (src/core/hunt/danger.js; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a
@@ -308,9 +286,7 @@ export const toldWait = (sc, repaint) => (n) => { if (sc.pending) { sc.msg = t('
 export function goerOf(account, slot, hunt, joins) {
   const cs = account && typeof account.character === 'function' ? account.character(slot) : null;
   const row = cs || !account || typeof account.lastRoster !== 'function' ? null : (account.lastRoster() || []).find((r) => r.slot === slot);
-  return { slot, hunt, name: (cs && nameOf(cs)) || (row && row.name) || t('away.your_hero'), level: cs ? levelIn(cs) : row ? row.level : null, risk: leadPlays(account, slot, hunt, joins)?.risk,
-    /* the bag's room, an open hero's only (item-sections.js bagRoomOf): a hero not open is not read */
-    bag: cs ? bagRoomOf(cs) : null };
+  return { slot, hunt, name: (cs && nameOf(cs)) || (row && row.name) || t('away.your_hero'), level: cs ? levelIn(cs) : row ? row.level : null, risk: leadPlays(account, slot, hunt, joins)?.risk };
 }
 
 /** THE FRIENDS A CARRY ON ASKS ABOUT (blind playthrough 2026-12-13: a friend stood in town, unasked): the press takes a friend's seat that is ready

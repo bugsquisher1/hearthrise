@@ -88,7 +88,7 @@ export const SHELL = {
   is_too_low_a_level_for_that_hunt: 'ma za niski Poziom na to polowanie',
   cannot_go_while_hunts_are_paused: 'nie może iść, gdy polowania są wstrzymane',
   would_be_a_fifth_hero_playing_on_that: 'byłby piątym bohaterem w grze na tym koncie',
-  has_a_full_bag: 'ma pełną torbę',
+  has_a_full_bag: 'ma pełną torbę, a Magazyn jest pełny',
   is_still_hunting_in: 'wciąż poluje {name:w}',
   is_not_ready: 'nie jest w gotowości',
   nobody_went_in: 'Polowanie nie ruszyło. {waits}.',

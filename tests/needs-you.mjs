@@ -117,10 +117,10 @@ const ARMS = {
     if (JSON.stringify(kinds) !== '["outgrown","cannot_start","death"]' || off.more !== 1) out.push('with the line off the card reads ' + JSON.stringify(off));
     const say = Object.fromEntries(off.shown.map((r) => [r.kind, r.text]));
     if (say.outgrown !== 'Tess outgrew Mill Cellar.') out.push('the outgrown row reads ' + JSON.stringify(say.outgrown));
-    if (say.cannot_start !== 'Dorn\'s bag is full.') out.push('the cannot start row reads ' + JSON.stringify(say.cannot_start));
+    if (say.cannot_start !== 'Dorn\'s bag and Storage are full.') out.push('the cannot start row reads ' + JSON.stringify(say.cannot_start));
     /* a full bag's press opens the Inventory, a full Storage's the Storage window: Hunt prep empties neither */
     const full = (why) => { const r = X.N.needsRowsOf({ peers: () => peers, plan: { heroes: [{ slot: 3, state: 'no', why, name: 'Dorn' }] }, wearOn: false }).find((x) => x.kind === 'cannot_start'); return r && [r.text, r.label, r.go, r.slot].join('|'); };
-    if (full('bag_full') !== 'Dorn\'s bag is full.|Empty Bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
+    if (full('bag_full') !== 'Dorn\'s bag and Storage are full.|Empty Bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
     if (full('storage_full') !== 'Storage is full, so Dorn can\'t deposit.|Open Storage|storage|3') out.push('a full Storage reads ' + full('storage_full'));
     if (say.death !== 'Wren died and lost 4,200 Level XP. No Blessing was active.') out.push('the death row reads ' + JSON.stringify(say.death));
     if (off.shown.some((r) => /[;—–]/.test(r.text))) out.push('a row has a semicolon or a dash');

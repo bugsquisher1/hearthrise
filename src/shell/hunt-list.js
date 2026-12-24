@@ -370,7 +370,7 @@ export function nextGroundFrom(hunt, advice, rows = huntRows()) {
  * remembered; played 11-04, every opening at Level 22 put the pick back on the Glade after 5.6 h in the Warrens). The confirm press on that page still stands (Tyler 2026-11-04). Pure.
  * `coach`: the ground the coach's card on screen names, or null: it wins, so the card and the page say one ground (beta audit 2026-12-18: "Mill Cellar,
  * then Enter" over the Thicket, picked for a Level 4 hero minutes from Level 5). `level`: the hero's own Level, the server's: the advice counts a Level
- * minutes away as reached (adviceLevel), and the Cellar is open until it IS reached.
+ * minutes away as reached (adviceLevel), and the Cellar is open until it IS reached. After a death the window opens on the recommendation itself.
  * A ground never hunted (`rec.fresh`) goes before both: the window opens on it until the hero has hunted there once, but never over a hunt still open.
  * `last`: { huntId, endReason } of the hero's latest hunt, or null. Null when there is no row at all.
  */
@@ -381,9 +381,17 @@ export function openingPick(rec, list, last, coach = null, level = null) {
   const open = (hunt, at = top) => list.find((r) => r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt));
   const named = coach ? open(coach, level) : null;
   if (named) return named;
-  if (rec && rec.fresh && !(last && last.endReason === null)) return rec.fresh;
+  if (rec && rec.fresh && !(last && (last.endReason === null || last.endReason === 'died'))) return rec.fresh;
   const was = last && last.endReason !== 'died' ? open(last.huntId) : null;
   return was && advised && was.band[0] > advised.band[0] ? was : advised;
+}
+
+/** DID THIS HERO JUST DIE ON THE GROUND PICKED BY HAND (`h`, its latest hunt), asked as the window opens and once a death: written on `sc`, so the same ground
+    picked again afterwards stays picked. */
+export function diedOnPick(sc, h) {
+  if (!h || !h.ended || h.endReason !== 'died' || sc.fell === h.sessionId) return false;
+  sc.fell = h.sessionId;
+  return sc.pick === h.huntId;
 }
 
 /** THE LIST'S TAGS on one ground: "Recommended" on the advice, where it is said (it pays this company most), "Not Yet Hunted" on the ground never hunted it names beside it, and "Better gear" on the ground whose gear

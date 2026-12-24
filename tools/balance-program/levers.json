@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "c3d8f2500564b902",
+ "authored": "a8e34291d17ecccf",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 278,
+  "levers": 279,
   "byCategory": {
    "base-damage": 16,
    "skill-scaling": 10,
@@ -80,7 +80,7 @@
    "monster-rewards": 28,
    "spawn": 10,
    "rare-drops": 9,
-   "equipment": 32,
+   "equipment": 33,
    "imbuements": 2,
    "economy": 60,
    "consumables": 10,
@@ -89,7 +89,7 @@
   "byClass": {
    "global": 157,
    "archetype": 30,
-   "content": 62,
+   "content": 63,
    "exception-intentional": 20,
    "exception-accidental": 9
   },
@@ -102,11 +102,11 @@
    "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 67,
    "variant": 5,
-   "not-playable:not-built": 24,
+   "not-playable:not-built": 25,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 169,
+   "asserted": 170,
    "mentioned only": 88,
    "none": 21
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 958,
-  "typed": 42977,
-  "files": 392,
+  "bindings": 959,
+  "typed": 43025,
+  "files": 393,
   "lever": 345,
-  "notLever": 613,
+  "notLever": 614,
   "unclaimed": 0
  },
  "problems": [],
@@ -3305,7 +3305,7 @@
     },
     {
      "file": "src/data/statuses.js",
-     "line": 129,
+     "line": 131,
      "text": "sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: 6000, maxStacks: 1, takenPm: 100 }),",
      "binding": "STATUSES"
     }
@@ -3344,7 +3344,7 @@
      "tests/content-coherence.mjs",
      "tests/fight-explains.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3372,13 +3372,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 123,
+     "line": 125,
      "text": "blowPm: 33,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 110,
+     "line": 112,
      "text": "const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);",
      "binding": "TIERS"
     }
@@ -3438,109 +3438,109 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 154,
+     "line": 156,
      "text": "poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 157,
+     "line": 159,
      "text": "armor_break: Object.freeze({ id: 'armor_break', name: 'Armor Break', key: 'armor_break', durationMs: 6000, maxStacks: 1, armorPm: -250 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 159,
+     "line": 161,
      "text": "weakened: Object.freeze({ id: 'weakened', name: 'Weakened', key: 'monster_deals_less', durationMs: 8000, maxStacks: 1, dealtPm: -80 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 161,
+     "line": 163,
      "text": "silenced: Object.freeze({ id: 'silenced', name: 'Silenced', key: 'silenced', durationMs: 3000, maxStacks: 1, silence: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 176,
+     "line": 178,
      "text": "burning_ground: Object.freeze({ id: 'burning_ground', name: 'Burning Ground', key: 'burning_ground', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 181,
+     "line": 183,
      "text": "guarded: Object.freeze({ id: 'guarded', name: 'Guarded', key: 'hero_takes_less', hidden: true, durationMs: 4000, maxStacks: 1, takenPm: -100 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 182,
+     "line": 184,
      "text": "emboldened: Object.freeze({ id: 'emboldened', name: 'Emboldened', key: 'hero_deals_more', hidden: true, durationMs: 6000, maxStacks: 1, dealtPm: 100 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 183,
+     "line": 185,
      "text": "renewing: Object.freeze({ id: 'renewing', name: 'Renewing', key: 'heal_over_time', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 189,
+     "line": 191,
      "text": "mending: Object.freeze({ id: 'mending', name: 'Mending', key: 'mending', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 192,
+     "line": 194,
      "text": "echo: Object.freeze({ id: 'echo', name: 'Echo', key: 'echo', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 195,
+     "line": 197,
      "text": "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', durationMs: 6000, maxStacks: 1, dealtPm: -60 }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 198,
+     "line": 200,
      "text": "frozen_ground: Object.freeze({ id: 'frozen_ground', name: 'Frozen Ground', key: 'frozen_ground', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 203,
+     "line": 205,
      "text": "blunted: Object.freeze({ id: 'blunted', name: 'Blunted', key: 'blunted', hidden: true, durationMs: 10000, maxStacks: 1, dealtPm: -500, once: true }),",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 205,
+     "line": 207,
      "text": "kindled: Object.freeze({ id: 'kindled', name: 'Kindled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 209,
+     "line": 211,
      "text": "steeped: Object.freeze({ id: 'steeped', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 213,
+     "line": 215,
      "text": "stoked: Object.freeze({ id: 'stoked', name: 'Stoked', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 450,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 217,
+     "line": 219,
      "text": "whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 222,
+     "line": 227,
      "text": "braced: Object.freeze({ id: 'braced', name: 'Braced', key: 'braced', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -500, once: true }),",
      "binding": "STATUSES"
     }
@@ -3632,13 +3632,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 97,
+     "line": 98,
      "text": "hero_takes_less: Object.freeze({ combine: 'add', capPm: 300 }),",
      "binding": "STATUS_KEYS"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 98,
+     "line": 99,
      "text": "hero_deals_more: Object.freeze({ combine: 'add', capPm: 300 }),",
      "binding": "STATUS_KEYS"
     }
@@ -3708,13 +3708,13 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 138,
+     "line": 140,
      "text": "chill: Object.freeze({ id: 'chill', name: 'Chill', key: 'chill', durationMs: 4000, maxStacks: 1, slowPm: 300,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 139,
+     "line": 141,
      "text": "tierPermille: Object.freeze([1000, 1167, 1333, 1500, 1667]) }),",
      "binding": "STATUSES"
     }
@@ -3774,7 +3774,7 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 134,
+     "line": 136,
      "text": "parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 2100, maxStacks: 1, parry: true }),",
      "binding": "STATUSES"
     },
@@ -4043,19 +4043,19 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 164,
+     "line": 166,
      "text": "burning: Object.freeze({ id: 'burning', name: 'Burning', key: 'burning', hidden: true,",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 167,
+     "line": 169,
      "text": "pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',",
      "binding": "STATUSES"
     },
     {
      "file": "src/data/statuses.js",
-     "line": 173,
+     "line": 175,
      "text": "standing_fast: Object.freeze({ id: 'standing_fast', name: 'Stand Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -150 }),",
      "binding": "STATUSES"
     }
@@ -4627,7 +4627,7 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": 108,
+     "line": 110,
      "text": "export const HERO_CUT_CAP_PM = 500;",
      "binding": "HERO_CUT_CAP_PM"
     }
@@ -4930,7 +4930,7 @@
     },
     {
      "file": "src/data/statuses.js",
-     "line": 146,
+     "line": 148,
      "text": "healCutPm: Object.freeze({ hero: 300, monster: 500 }), guard: 'necrotic' }) } : {}),",
      "binding": "STATUSES"
     }
@@ -8886,7 +8886,7 @@
     {
      "file": "src/data/danger.js",
      "line": 456,
-     "text": "charwood: ground({ refStep: 90, floorStep: 50, topStep: 145, refKillsHead: 125, refHeld: 75, coinPm: 2800, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),",
+     "text": "charwood: ground({ refStep: 90, floorStep: 50, topStep: 150, refKillsHead: 125, refHeld: 75, coinPm: 3030, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -13200,13 +13200,13 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 127,
+     "line": 130,
      "text": "rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 128,
+     "line": 131,
      "text": "ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),",
      "binding": "GEAR_STEPS"
     }
@@ -13287,19 +13287,19 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 122,
+     "line": 125,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 129,
+     "line": 132,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 130,
+     "line": 133,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
@@ -13311,13 +13311,13 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 121,
+     "line": 124,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 131,
+     "line": 134,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -13693,6 +13693,117 @@
    "evidence": "STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)"
   },
   {
+   "id": "traits.acts",
+   "category": "equipment",
+   "name": "What the six Traits that do something are worth",
+   "sites": [
+    {
+     "file": "src/data/traits.js",
+     "line": 340,
+     "text": "does: 'overheal', amounts: A(2, 3, 4), when: ALWAYS, tip: 'Healing past full health becomes a shield of up to {pct}% max health' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 342,
+     "text": "does: 'repeat', amounts: A(12, 9, 7), when: ALWAYS, tip: 'After every {pct} basic shots that hit, fires an extra shot that also uses ammo' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 344,
+     "text": "does: 'crust', amounts: A(1, 1.5, 2), capPct: 5, when: ALWAYS, tip: '{pct}% of damage dealt becomes a shield of up to 5% max health' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 346,
+     "text": "does: 'wide', amounts: A(10, 15, 20), when: ALWAYS, tip: 'Area abilities also deal {pct}% of their damage 1 tile farther out' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 348,
+     "text": "users: A('melee_dps', 'ranger'), does: 'linger', amounts: A(15, 20, 25), when: ALWAYS, tip: 'Bleeds, burns and poisons last {pct}% longer' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/traits.js",
+     "line": 350,
+     "text": "does: 'give_back', amounts: A(4, 5, 6), when: ALWAYS, tip: 'Healing or shielding another hero heals you for {pct}% of it' }),",
+     "binding": "TRAITS"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "line": 223,
+     "text": "hauled: Object.freeze({ id: 'hauled', name: 'Hauled', key: 'hauled', hidden: true, durationMs: 4000, maxStacks: 1, mark: true }),",
+     "binding": "STATUSES"
+    }
+   ],
+   "definition": "a rank each: Brimful's shield cap in percent of max health; Spare Bolt's count of landed shots; Crust of Ice's percent of damage and its cap; Wide Embers' percent of an area hit one tile out; Lingering Wounds' percent of time; Reciprocity's percent of a heal; and how long a hauled monster pays the party (4 s)",
+   "range": "Spare Bolt 14 to 6; Wide Embers 8 to 25 (a whole hit at 92% was worth 26 to 40% to Axes); Crust 0.5 to 3 with a cap 3 to 8; Brimful 2 to 6; the rest within a third of their row",
+   "touches": "a Trait's worth on the kill or the wound, beside the ordinary ones' 1.5 to 7%",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/trait-acts.mjs",
+      "what": "each act, its caps and its both-path run",
+      "reads": [
+       "TRAITS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/break-down.mjs",
+     "tests/bug-triage.mjs",
+     "tests/content-coherence.mjs",
+     "tests/demolition-absence.mjs",
+     "tests/drop-formula.mjs",
+     "tests/gear-stats.mjs",
+     "tests/gear-steps.mjs",
+     "tests/hunt-core/abilities.mjs"
+    ],
+    "mentionCount": 32,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "the test hunts at Levels 97 to 200 are owed (2026-12-24)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (owner 2026-12-24: the audit of 17)"
+  },
+  {
    "id": "gear.trait-sizes",
    "category": "equipment",
    "name": "The size of a Trait that is on for part of a hunt",
@@ -13930,7 +14041,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 137,
+     "line": 140,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -15003,7 +15114,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 162,
+     "line": 165,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -15146,25 +15257,25 @@
    "sites": [
     {
      "file": "src/data/group-sinks.js",
-     "line": 37,
+     "line": 38,
      "text": "tracker: Object.freeze({ n: 1, luckPm: 60, xpPm: 0 }),",
      "binding": "GUIDES"
     },
     {
      "file": "src/data/group-sinks.js",
-     "line": 38,
+     "line": 39,
      "text": "drillmaster: Object.freeze({ n: 2, luckPm: 0, xpPm: 40 }),",
      "binding": "GUIDES"
     },
     {
      "file": "src/data/group-sinks.js",
-     "line": 42,
+     "line": 43,
      "text": "shares: 4,                       // the most shares one guide takes",
      "binding": "GUIDE_TERMS"
     },
     {
      "file": "src/data/group-sinks.js",
-     "line": 43,
+     "line": 44,
      "text": "shareHoursPm: 1000,              // hours of wage (permille) the first share costs",
      "binding": "GUIDE_TERMS"
     }
@@ -19717,6 +19828,10 @@
    "why": "the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day"
   },
   {
+   "at": "src/core/hunt/trait-acts.js#shareOf",
+   "why": "a unit: a percent with one decimal in thousandths; the lever is traits.js amounts"
+  },
+  {
    "at": "src/core/imbue.js#leechPay",
    "why": "the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm"
   },
@@ -21195,7 +21310,9 @@
   "src/data/traits.js#TRAITS": {
    "pin": "keys",
    "keys": [
+    "amounts",
     "bierguard_sword",
+    "capPct",
     "coalbearers_sword",
     "colliers_hood",
     "cordwood_hatchets",
@@ -22068,7 +22185,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 57,
+   "typed": 58,
    "bindings": 1
   },
   "src/data/statuses.js#TIERS": {

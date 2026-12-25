@@ -360,8 +360,8 @@ const mutants = [
   /* RE-AIMED ONTO THE SCALE (the designer, lane/d-tower-dials 2026-12-11): glade-harder plays the hunt the server starts, where the formula writes the Glade's
      monsters, so its row mutant ("the Glade hits at the old accuracy", GLADE_SOFT at aim 20 and a blow of 2) moved nothing the case reads. Each mutant now
      breaks what the scale reads at the Glade: its row in DANGER_GROUNDS (the company its monsters are cut for, its top) and the pay a step */
-  { name: 'the Glade\'s monsters are cut for a Level 80 company: a fresh hero at its floor goes under', case: 'glade-harder', expect: 'glade floor',
-    edits: [['src/data/danger.js', "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23,", "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 80,"]] },
+  { name: 'the Glade\'s monsters are cut for a Level 100 company: a fresh hero at its floor goes under', case: 'glade-harder', expect: 'glade floor',
+    edits: [['src/data/danger.js', "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23,", "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 100,"]] },
   { name: 'the Glade\'s band has no top: a hero who outgrows it climbs on', case: 'glade-harder', expect: 'a mage past the band',
     edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160,", "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 400,"]] },
   { name: 'a step deeper pays nothing more: pressing earns what holding the floor does', case: 'glade-harder', expect: 'pressing deeper',

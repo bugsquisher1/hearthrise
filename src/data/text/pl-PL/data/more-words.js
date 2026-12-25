@@ -640,6 +640,7 @@ export const MORE_WORDS = {
   Steeped: 'Przesycenie',
   Stoked: 'Podsycenie',
   Whetted: 'Naostrzenie',
+  'Grand Slam': 'Grand Slam',
   Braced: 'Zaparcie',
   Hauled: 'Przyciągnięty',
   'Salted Shrimp': 'Solona Krewetka',

@@ -18,6 +18,7 @@
 //   RW-9  the return (the Hunt Report's Welcome Back) shows the seal, never the Rare's name, and Break Seal opens it where it stands
 //   RW-10 a Rare moves in town only (1627): Deposit is off during a hunt; in town it goes into Storage from the Hunt Report, stands there after a reload,
 //         and comes out from the Storage window
+//   RW-11 several opened in a running hunt and put on one after another: each leaves the Seals row, the next is picked, Found This Hunt keeps them all
 //   RW-7  no console error, nothing left the machine
 // mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tests/rare-open-db.mjs
 // ════════════════════════════════════════════════════════════════════════
@@ -129,6 +130,29 @@ try {
   const kept = async () => (await section()).pieces.filter((x) => x.stored === true).map((x) => x.base).join();
   const offWhy = await p.page.evaluate((w) => { const e = document.querySelector(w + ' .rr-store'); return e && !e.hidden && e.disabled ? e.title : null; }, WIN);
   step('RW-10 Deposit is off during a hunt and says why', /town/i.test(offWhy || ''), offWhy);
+  /* RW-11: three more found in the running hunt, opened, then put on one after another (or, off for this hero, left): each leaves the row as it goes on */
+  for (const [i, [base, slot]] of [['leather_gloves', 'gloves'], ['bronze_belt', 'belt'], ['bronze_helm', 'helmet']].entries()) {
+    await sql(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, session_id, kill_unit, at_ms, unopened)
+      values ($1, 0, $2, $3, 5, 'rare', $4::jsonb, 'millrace_sewer', 1, 1, $5, $6, $7, $8, true)`, [uid, base, slot, JSON.stringify([{ id, rank: 1 }]), going.instance_id, going.id, 950 + i, Date.now() - 30000 + i * 1000]);
+  }
+  await enter('?ui=iron');
+  await open();
+  const shelf = () => p.page.evaluate((w) => ({ row: [...document.querySelectorAll(w + ' .rp-shelf [data-piece]')].map((b) => b.getAttribute('data-piece')), on: (document.querySelector(w + ' .rp-shelf .is-sel') || { getAttribute: () => null }).getAttribute('data-piece'), left: [...document.querySelectorAll(w + ' .rr-kind')].length, found: ((/Found This Hunt\s*(\d+)/i.exec(document.querySelector(w + ' .rp-seals').innerText)) || [])[1] }), WIN);
+  for (let i = 0; i < 4 && (await shelf()).left; i++) { if (!(await p.page.$(WIN + ' .rr-break:not([hidden])'))) await press('.rr-kind'); await press('.rr-break').catch(() => {}); await p.page.waitForTimeout(2500); }
+  let seen = await shelf();
+  const all = seen.found;
+  step('RW-11 CONTROL three seals opened in a running hunt wait in the row', seen.row.length >= 3 && !seen.left, JSON.stringify(seen));
+  await p.shot('rare-row-before');
+  for (let i = 0; i < 3 && seen.row.length; i++) {
+    if (!seen.on) { await press('.rp-shelf [data-piece]'); await p.page.waitForTimeout(600); seen = await shelf(); }
+    const was = seen;
+    await press('.rr-wear');
+    await p.page.waitForTimeout(2500);
+    seen = await shelf();
+    const mine = (await section()).pieces.find((x) => x.id === was.on) || {};
+    step('RW-11 Equip ' + (i + 1) + ': it leaves the row, the next is picked, the count stays', !seen.row.includes(was.on) && seen.row.length === was.row.length - 1 && (!seen.row.length || seen.row.includes(seen.on)) && seen.found === all, JSON.stringify([was, seen, mine, await text()]));
+  }
+  await p.shot('rare-row-after');
   /* Leave Hunt, asked once, with the report closed */
   await p.page.keyboard.press('Escape'); await p.page.waitForTimeout(500);
   await p.page.click('[data-hs-act="leave"]:not([hidden])'); await p.page.waitForTimeout(600);

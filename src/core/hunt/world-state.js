@@ -135,7 +135,7 @@ export function reconcileTextOf(world) {
   return textOf(world, w);
 }
 
-/** A world from its persisted form; throws on another version, shape or a short row. */
+/** A world from its persisted form; throws on another version, shape or a short row. A status this build has no row for is left out. */
 export function decode(enc) {
   if (!enc || enc.v !== WORLD_VERSION || enc.s !== SHAPE) throw new Error('world-state: not a v' + WORLD_VERSION + ' world of this shape');
   const fits = (part, arr) => Array.isArray(arr) && arr.length === FIELDS[part].length;
@@ -143,6 +143,7 @@ export function decode(enc) {
     || !enc.u.every((r) => fits('unit', r)) || !enc.p.every((r) => fits('pack', r))) throw new Error('world-state: a row does not match the field list');
   const w = unrow('world', enc.w);
   w.units = enc.u.map((r) => unrow('unit', r));
+  for (const u of w.units) u.statuses = status.knownStacks(u.statuses);
   w.packs = enc.p.map((r) => unrow('pack', r));
   return w;
 }

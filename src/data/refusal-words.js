@@ -111,6 +111,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   piece_open: RARE_OPEN_WORDS,
   piece_auto_open: RARE_OPEN_WORDS,
   piece_store: RARE_STORE_WORDS,
+  piece_lock: (({ unknown_piece, piece_escrowed, piece_sealed }) => Object.freeze({ unknown_piece, piece_escrowed, piece_sealed }))(RARE_STORE_WORDS),   // 2950-rare-lock.sql
   storage_chest_put: CHEST_WORDS,
   storage_chest_name: CHEST_WORDS,
   market_list: MARKET_WORDS,
@@ -519,8 +520,11 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_twin: 'Already has a piece from that kill',
   give_day_cap: 'Daily gift limit reached',
   receive_day_cap: 'Recipient gift limit reached (3 a day)',
-  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
+  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes), and a Signature's upgrade (2833) */
   signature: 'A Signature cannot be carried over',
+  not_signature: 'Only a Signature weapon can be upgraded',
+  wrong_kind: 'Different weapon type',
+  not_higher: 'The weapon used must have a higher Item Level than the Signature',
   no_trait: 'No Trait to carry over',
   lower_tier: 'Lower tier than the piece',
   not_plain: 'Already carries a Trait',

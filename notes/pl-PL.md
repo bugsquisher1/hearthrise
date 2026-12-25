@@ -1,27 +1,16 @@
-## v0.3.50 — 2026-12-26 (Święta i dźwięk)
+## v0.3.52 — 2026-12-28 (Przejrzysty sprzęt)
 
-**Darmowe świąteczne skórki.** Wybierz Świętego Mikołaja, Krampusa albo Bałwana w oknie Postać, w zakładce Strój. Gdy masz bohatera na poziomie 10, gra zapyta też w mieście. Jedna skórka na konto, a wybór jest ostateczny. Mogą ją nosić wszyscy bohaterowie na koncie, z każdym rodzajem broni. Dla kont założonych do końca 6 stycznia.
+**Sprzęt podzielony według użycia.** Karta Sprzęt w oknie Wszyscy bohaterowie ma grupy: Ulepszenia, Dla innych bohaterów, Alternatywy, Zbędny sprzęt i Zapasy. Otwiera ją przycisk Zobacz ulepszenia w Ekwipunku.
 
-**Nowy dźwięk, domyślnie wyłączony.** Ciosy, monety i menu korzystają z prawdziwych nagrań, każde miejsce ma własny dźwięk w tle, a od czasu do czasu gra spokojna muzyka. Aby włączyć dźwięk, naciśnij przycisk głośnika u góry ekranu. Jeśli głośność była już kiedyś ustawiona, dźwięk pozostaje włączony.
+**Oznaczenia na każdej części sprzętu.** Każde pole pokazuje Poziom przedmiotu, zieloną strzałkę przy ulepszeniu i twarz bohatera, gdy to ulepszenie dla kogoś innego. Zbędny sprzęt jest przyciemniony. Karta Sprzęt objaśnia wszystkie oznaczenia.
 
-**Znak ! pokazuje, co jest gotowe.** Dojrzałe plony, klucze do Skrzyni Paleniska, nagrody za bossów, części strojów, darmowe tytuły, oferty i zaproszenia do znajomych mają znak !, dopóki się nimi nie zajmiesz. Lista zadań zaczyna się od tego, co jest gotowe.
+**Porównaj dwa przedmioty obok siebie.** Przycisk Porównaj zastępuje słowo Kompromis w opisie przedmiotu, w Sklepie, w oknie Wszyscy bohaterowie i w raporcie z polowania. Pokazuje oba przedmioty w całości oraz zmianę trafień.
 
-**Zobacz, jak mocno uderza bohater.** Okno postaci ma nową kartę Obrażenia z najniższą i najwyższą wartością każdego ataku i leczenia. Opis przedmiotu pokazuje, jak zmienia je dana część sprzętu.
+**Zablokuj swoje Rzadkie przedmioty.** Zablokuj przedmiot działa na przedmiotach Rzadkich i lepszych. Zablokowanego przedmiotu nie można sprzedać, oddać, rozłożyć ani zmienić, dopóki go nie odblokujesz. Nadal można go założyć i przechowywać.
 
-**Aktywne efekty są włączone u wszystkich.** Efekty bohatera widać obok paska akcji. U graczy, którzy sami je wyłączyli, pozostają wyłączone.
-
-**Miejsce w torbie kupisz wszędzie.** Przycisk Powiększ torbę jest zawsze w oknie Ekwipunku, także podczas polowania.
-
-**Wytworzone runy pokazują swoją wartość.** Okno Ustaw akcję podaje, o ile więcej obrażeń zadaje wytworzona runa niż runa ze Sklepu, a Zapasy drużyny pokazują runy na początku.
-
-**Kosa na Łańcuchu przyciąga płynnie.** Przyciągane potwory suną bez przeskoków.
+**„Cele w zasięgu” liczą cele w zasięgu.** Dawna reguła liczyła, ile potworów trafi jedno użycie, więc niektórych umiejętności bohater nigdy nie używał. Umiejętności obszarowe mają osobną regułę „Trafione cele”.
 
 **Mniejsze poprawki.**
-- „Sprzedaj zbędny sprzęt” sprzedaje też nadmiarowe sztuki sprzętu lepszego od założonego. Zostawia po jednej sztuce, a pierścienie po dwie.
-- Przygotowanie do polowania pokazuje każde ulepszenie, które bohaterowie założą, i podaje, z czyjej torby pochodzi.
-- Raport z polowania prowadzi do następnego łowiska, gdy wszyscy bohaterowie przekroczyli poziomy obecnego.
-- Gdy poluje jeden bohater, „Poluj znowu” używa paska akcji pasującego do broni, którą bohater ma teraz założoną.
-- Analiza polowania pokazuje XP drużyny na godzinę.
-- Ekwipunek mieści się na ekranie przy pomniejszonym widoku przeglądarki.
-- Czat informuje o utracie połączenia.
-- Suwaki i pola liczbowe wyglądają dobrze w Firefoksie i Safari.
+- W raporcie z polowania Rzadki przedmiot znika z rzędu Pieczęcie, gdy go założysz, sprzedasz, schowasz lub oddasz. Zachowany łup podaje, gdzie trafiła każda część.
+- Analiza polowania liczy złoto zdobyte w Płonącej Wieży.
+- Czat klanu podaje nazwę unikatu zdobytego przez bohatera.

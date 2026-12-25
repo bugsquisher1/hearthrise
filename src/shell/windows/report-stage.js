@@ -48,6 +48,8 @@ import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { actReportCache } from './report-cache.js';
 import { wearFind } from './report-wear.js';
+import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
+import { roomUnder } from './hunt-summary-iron.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
 import { allOwn, comingHome, counted, evenOf, readMates, toldOf } from './report-live.js';
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
@@ -78,7 +80,7 @@ const STAGES = new WeakMap(), DRAWN = new WeakSet();   // DRAWN: the open window
 const stageOf = (ctx) => {
   const key = ctx.account || ctx.character;
   let s = STAGES.get(key);
-  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, given: new Map(), lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
+  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, given: new Map(), lootLed: null, side: null, row: [], decided: new Set(), known: new Set(), shelf: false, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
   return s;
 };
 const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
@@ -100,7 +102,7 @@ export function stageHtml() {
 /* A NEW REPORT STARTS OVER: what was opened on another hunt's is in the Inventory (review 2026-12-23 H41: two minutes into a hunt that had found
    nothing, its report showed the last one's Rare as if it had just dropped; 2026-12-23: Loot Kept opened on the last hunt's Bones, two rows out of
    sight, and not on the Strongbox). */
-const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.hero = null; st.pick = undefined; st.opened = []; st.loot = null; st.side = null; } };
+const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.hero = null; st.pick = undefined; st.opened = []; st.loot = null; st.side = null; st.known = new Set(); st.shelf = false; } };
 
 /**
  * THE SHEET'S PICK on a first look, a new report, or a pick that is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare
@@ -108,6 +110,7 @@ const newReport = (st, card) => { if (card && st.card !== card) { st.card = card
  * earlier hunt led, ahead of this hunt's unopened Seal). The figures are nobody's pick, so the first find takes their place, and a window opened again
  * (`again`) keeps only what the player pressed (review 2026-12-23 H89: a report first opened on an empty hunt never showed a Seal's Break Seal), in
  * Loot Kept too (./report-side.js lootPick).
+ * A Rare that has left the row (stillToDecide) hands its place to the next one of the row as it stood (`st.row`), else the one before it, else a Seal.
  * `card`: the report's id, null for none. `fold`: nothing is picked for the player, only by them (a running hunt on a 1366x641 screen: the Seals took the
  * room of every hero's gains). Writes and returns st.pick. Pure but for `st`.
  */
@@ -118,11 +121,23 @@ export function stagePick(st, card, wait, finds, here, again = false, fold = fal
   if (again) { st.hero = null; st.suited = null; }   // the hero on screen is lit, never the one lit when it was last open
   const gone = (st.pick === SEAL && !wait.length) || (!!st.pick && st.pick !== SEAL && !finds.some((p) => p.id === st.pick));
   if (st.pick === undefined || st.pick === null || gone || ((again || fold) && st.pick === st.led)) {
-    st.pick = fold ? null : wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
+    const row = st.row || [], at = gone && st.pick !== SEAL ? row.indexOf(st.pick) : -1, next = at < 0 ? null : row.slice(at + 1).concat(row.slice(0, at).reverse()).find((id) => finds.some((p) => p.id === id));
+    st.pick = next ? next : fold ? null : wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
     st.led = st.pick;   // chosen for the player, not by them
     if (gone && st.side === 'none') st.side = null;
   }
   return st.pick;
+}
+
+/**
+ * THE ROW HOLDS WHAT IS STILL TO DECIDE (owner 2026-12-25: "if i equip them to a character, don't leave them in this menu it's super confusing"): of the
+ * opened Rares `list`, the ones no hero wears or has on the way (`going`, their ids), nothing holds for a sale and Storage does not. One that was worn or
+ * stored stays off the row once it is free again (`decided`, the ids; a reload forgets them, and the Inventory holds every piece); one that only waited, for a
+ * hunt to put it on or for a buyer, is back when that is called off. What was sold or given is in nobody's list. Pure but for `decided`.
+ */
+export function stillToDecide(list, going, decided) {
+  for (const p of list) if (p.worn || p.stored) decided.add(p.id);
+  return list.filter((p) => !decided.has(p.id) && !p.escrow && !going.has(p.id));
 }
 
 /** Whether a Rare was opened here, so the stage stands on with no hunt beside it. */
@@ -291,9 +306,11 @@ function patchInk(ink, ctx, p, fresh) {
 /* the stacks waiting: a rarity, how many, how many of them this hunt found (`now`: its sessions, ./report-cards.js sessionsOf) */
 const stacksOf = (wait, now) => KINDS.map((r) => { const of = wait.filter((p) => p.rarity === r); return { r, n: of.length, now: of.filter((p) => p.session && now.has(p.session.toLowerCase())).length }; }).filter((s) => s.n);
 /** How many Rares this hunt found: the ones it tells (`rares`, opened) and the ones of it still under a seal, each once (review 2026-12-23 H41: the
- *  count fell from 5 to 3 as they were opened). `now`: the hunt's sessions. Pure. */
-export function foundIn(wait, now, rares) {
-  return new Set(rares.map((x) => x.p.id).concat(wait.filter((p) => p.session && now.has(p.session.toLowerCase())).map((p) => p.id))).size;
+ *  count fell from 5 to 3 as they were opened). `now`: the hunt's sessions. `known`: the ids counted so far,
+ *  so one sold or given since is still one found. Pure but for `known`. */
+export function foundIn(wait, now, rares, known = new Set()) {
+  for (const id of rares.map((x) => x.p.id).concat(wait.filter((p) => p.session && now.has(p.session.toLowerCase())).map((p) => p.id))) known.add(id);
+  return known.size;
 }
 const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', no: 'no', same: 'none', worn: '' });
 
@@ -312,11 +329,12 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (wish !== null) st.wished = cur ? cur.id : null;
   const wait = end && end.kind === 'train' && st.wished !== cur.id ? [] : unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
-  const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
+  const shelf = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean);
+  const finds = stillToDecide(shelf, new Set(account.flatMap((o) => huntEquipOf(o).map((x) => x.piece))), st.decided).slice(0, SHELF_MAX);
   const now = sessionsOf(ctx, cur, cards), stacks = stacksOf(wait, now);
   if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; st.side = null; }
   st.fold = !!cur && !!cur.live && !!el.closest('.is-squat');
-  if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el), st.fold); DRAWN.add(el); }
+  if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el), st.fold); DRAWN.add(el); st.row = finds.map((p) => p.id); }
   if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[stacks.length - 1].r : null;   // the best that waits leads
     st.lay = layOf(stacks); }
   const sums = toldOf(ctx, cur, cards), haul = cur ? lootKept(cards, loot || [], sums.loot) : [], find = !busy && st.side === 'loot' ? haul.find((r) => r.it === st.loot) || null : null;
@@ -347,7 +365,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);
-  cls(el, 'is-put', !p && st.side === 'none' && !end && !on2.party);   // a pick put away: the window keeps the sheet's height, so the square under the hand stays there
+  cls(el, 'is-put', !p && (st.side === 'none' || (st.shelf && !st.fold && !wait.length && !finds.length)) && !end && !on2.party);   // a pick put away, or the last Rare put on: the window keeps the sheet's height, so the square under the hand stays there
   patchEnd(root, el, ctx, { end, cur, open: !p, newest });
   cls(root, 'is-way', on2.next || on2.party); cls(root, 'is-recruiting', on2.party);
   const on = (o) => o.slot === st.hero, act = ' data-hs-act="rare-hero"', comparing = inked && weighs && st.tab === 'gear';
@@ -362,14 +380,22 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
   /* ...and on a low window a hero's own name on two lines is one row more: with four changes under it the report needed 10 px it had not, and jumped between two heights */
   const most = lowOf(ctx) ? LINES[0] - (comparing && [...el.querySelectorAll('.rr-heroes b')].some(onTwo) ? 1 : 0) : LINES[1];
-  rows(el.querySelector('.rr-facts'), heroes, { key: (o) => String(o.slot),
+  const facts = el.querySelector('.rr-facts'), columns = (room) => rows(facts, heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b><em hidden></em></p></div>'
-      + '<div class="rr-cmp"><p class="rr-worn"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b></p></div><dl></dl><p class="rr-more" hidden></p></section>'),
+      + '<div class="rr-cmp"><p class="rr-worn" data-hs-act="rare-hero" data-slot="' + o.slot + '"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b>' + pairBtn({ slot: o.slot, x: '' }, 'is-link') + '</p></div><dl></dl><p class="rr-more" hidden></p></section>'),
     patch: (li, o) => {
       cls(li, 'is-sel', on(o));
       prop(li.querySelector('.rr-res'), 'hidden', comparing); prop(li.querySelector('.rr-cmp'), 'hidden', !comparing);
-      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), most - tall); else patchResult(li, ctx, o, cards, !cur || newest);
+      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), room - tall); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
+  const longest = () => Math.max(0, ...[...facts.querySelectorAll('dl')].map((d) => d.children.length + (d.nextElementSibling.hidden ? 0 : 1)));
+  if (!comparing || lowOf(ctx)) columns(most);
+  else {
+    /* the lines the World has room for, never one under the foot (owner 2026-12-25: a Trait's line was cut in two there): the rest is behind Compare */
+    columns(st.lines || most);
+    const line = facts.querySelector('dl > div'), left = line ? roomUnder(el) : null, fits = left === null ? most : Math.max(LINES[0], Math.min(most, longest() + tall + Math.floor(left / Math.max(1, line.offsetHeight))));
+    if (fits !== (st.lines || most)) columns(st.lines = fits);
+  }
   /* a short window: a hero's fourth line has the lines sit closer (report.css) */
   cls(el.querySelector('.rr-facts'), 'is-close', comparing && !tall && [...el.querySelectorAll('.rr-facts dl')].some((d) => d.children.length + (d.nextElementSibling.hidden ? 0 : 1) >= LINES[0]));
   /* the presses under the sheet, for the hero lit on the stone */
@@ -390,7 +416,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (shut) prop(store, 'disabled', true);
   attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
+  patchSide(root, ctx, { cur, cards, heroes, account, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares, st.known), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }
@@ -416,12 +442,18 @@ function patchGear(li, ctx, o, p, v, max) {
     sock.className = 'ik-sock is-eq' + (!worn ? ' is-empty' : typeof worn === 'string' ? '' : ' r-' + gemOf(worn.rarity));
   }
   const name = wornName(worn);
-  text(li.querySelector('.rr-worn b'), name); attr(li.querySelector('.rr-worn'), 'title', name);
+  text(li.querySelector('.rr-worn b'), name);
+  /* the two items side by side: the press, and the pointer over the worn one. A Trade-off is the press alone (owner 2026-12-25: "instead of Trade-off, hit "compare"") */
+  const press = li.querySelector('.rr-verdict > button'), pair = !!row && !mine && row.verdict !== 'worn', over = pairAttrs({ slot: o.slot, eq: pair ? row.slot || '' : '', x: p.plain ? p.base : p.id });
+  prop(press, 'hidden', !pair);
+  for (const [k, value] of Object.entries(over)) { attr(press, k, value); attr(li.querySelector('.rr-worn'), k, pair ? value : null); }
   prop(li.querySelector('.rr-worn small'), 'hidden', !worn); text(li.querySelector('.rr-worn small'), t(coming ? 'summary.rr_coming' : 'summary.rr_worn'));
   cls(sock, 'is-coming', !!coming);
   const line = li.querySelector('.rr-verdict'), mark = v ? MARKS[v.key] : '';
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
-  prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
+  prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v && row.verdict !== 'tradeoff' ? v.words : '');
+  cls(line, 'is-bare', !coming && !!row && row.verdict === 'tradeoff');
+  cls(line, 'is-long', pair && !coming && v.words.length > 9);   // four columns: a long word and Compare fill the line without its arrow
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
   const all = coming ? [] : swapFacts(o, p, row);
   /* a low window keeps to three where it can: the Item Level gives way first (four others sit closer: report.css, EI-23) */
@@ -453,8 +485,11 @@ function patchResult(li, ctx, o, cards, newest) {
   prop(li.querySelector('.rr-more'), 'hidden', true);
 }
 
+export const pairIn = actPair;
+
 /** A press on the report; true when it was the stage's. `pressed`: where across the page it landed, for the stack under it; `sc` the card's scratch, whose line stands in the foot. */
 export function actStage(ctx, el, action, target, repaint, pressed = null, sc = null) {
+  if (action === 'pair') return true;   // (../pair-view.js took it)
   if (!action.startsWith('rare-')) return false;
   const st = stageOf(ctx), cs = ctx.character, slot = Number(target.getAttribute('data-slot')), foot = sc || st;   // Loot Kept's presses answer in the foot: "Deposited Wheat" lay over the skill gains (review 2026-12-23 T114)
   /* where the Seals start folded (stagePick), the lit Seal pressed again folds them back; any other pick is put away by its own press (./report-find.js) */
@@ -531,8 +566,10 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (action === 'rare-wear') {
     const o = heroesOf(ctx).find((x) => x.slot === st.hero), p = pieceById(cs, st.pick);
     const v = o && p ? verdictsOf(heroesOf(ctx), p).get(o.slot) : null;
+    /* the item leaves the row, so the foot says where it went */
+    const tell = (word) => { if (foot !== st) foot.msg = word + ': ' + pieceName(p) + ' (' + nameOf(o) + ')'; return ''; };
     if (!v || v.key === 'no' || p.worn || st.pending || huntHold(v.row, p.base, p)) return true;
-    runIntent(st, repaint, () => putOn(ctx.account, o, p, v.row.slot), t('bag.equipping'), () => '', o);
+    runIntent(st, repaint, () => putOn(ctx.account, o, p, v.row.slot), t('bag.equipping'), () => tell(t(huntEquipOf(o).some((x) => x.piece === p.id) ? 'summary.rr_coming' : 'summary.rr_worn')), o);
     return true;
   }
   return false;

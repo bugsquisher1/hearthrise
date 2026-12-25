@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- 2981-party-clock.sql: A PARTY'S FIGURES ARE COUNTED OVER THE PARTY'S OWN TIME
 --
--- STAGED, NOT APPLIED. After 2127-party-totals.sql (hr_hunt_analyzer_of's last edit). Applied as ONE transaction by the apply tool; never begin/commit here.
+-- STAGED, NOT APPLIED. After 2960-climb-gold-live.sql (hr_hunt_analyzer_of's last edit; written again on its body). Applied as ONE transaction by the apply tool; never begin/commit here.
 -- PLAYED 2026-12-25: a hero died on Bold and rejoined its party's running hunt. An hour later its Party XP/h read 5,184,768 where the hero who had stayed
 --   read 1,111,949: the party's hunts were summed whole and divided by the time since THIS hero came back. A friend who joins a running hunt late the same.
 -- WHAT, one splice of hr_hunt_analyzer_of, md5 pinned before and after:
@@ -10,6 +10,7 @@
 --   `hunt_ms`           new: that same time up to the last save, as the hero's own `hunt_ms` beside it
 --   `room_kills`        new: the kills of the hero who was there for most of them. A kill counts for every hero present, so `kills` is a sum of heroes
 --   `heroes`            heroes, not hunts: one who came back is one hero
+--   `first_gold_h`      the party's Tower gold an hour (2960), over that same time; the hero's own stays over its own
 --   A party that began and stays together reads as before, and an ended hunt still counts only hunts that had ended by then (2127).
 -- EXPLOIT SURFACE: none: a read. No signature, grant, lock, price or refusal moves, no client value is read, and nothing is paid by these figures
 --   (a best is the hero's own: hr_hunt_best_on_end). COST: the same one statement, on the index of the room.
@@ -20,15 +21,15 @@
 do $splice$
 declare
   c_fn constant regprocedure := 'public.hr_hunt_analyzer_of(uuid,integer,uuid)'::regprocedure;
-  c_pre constant text := 'b834cb56187deafd6b1badec0f530adb'; c_post constant text := '152bb354ee15734d9d805aa41c212a2f';
+  c_pre constant text := '920e3ecdf217fe4e207d66affcc2e4c9'; c_post constant text := '6f3648c62dd333d6382643a8eba06570';
   v text := replace(pg_get_functiondef(c_fn), chr(13), ''); v_md5 text; e record;
 begin
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = c_fn;
   if v_md5 = c_post then return; end if;
-  if v_md5 is distinct from c_pre then raise exception 'party-clock §1: hr_hunt_analyzer_of is not the body this was written against (2127), md5 %: re-derive the splice', v_md5; end if;
+  if v_md5 is distinct from c_pre then raise exception 'party-clock §1: hr_hunt_analyzer_of is not the body this was written against (2960), md5 %: re-derive the splice', v_md5; end if;
   for e in select * from (values
     (E'  v_party uuid[];\n',
-     E'  v_party uuid[]; v_heroes int; v_from timestamptz; v_hunt_from timestamptz;\n'),
+     E'  v_party uuid[]; v_heroes int; v_from timestamptz; v_hunt_from timestamptz; v_party_h numeric;\n'),
     (E'  -- THE PARTY: every session of this instance whose hunt overlaps this one.\n  select array_agg(h.id order by h.id) into v_party from public.hunt_sessions h\n',
      E'  -- THE PARTY: every session of this instance since the longest hunt that overlaps this one began, and the time they span (2981-party-clock.sql).\n'
      '  select array_agg(h.id order by h.id), count(distinct (h.user_id, h.slot)), min(h.entered_at), min(h.hunt_from)\n'
@@ -36,15 +37,18 @@ begin
     (E'     and coalesce(h.ended_at, now()) >= v_s.entered_at;\n',
      E'     and coalesce(h.ended_at, now()) >= (select coalesce(min(o.entered_at), v_s.entered_at) from public.hunt_sessions o\n'
      '                                          where o.instance_id = v_s.instance_id and o.entered_at <= coalesce(v_s.ended_at, now())\n'
-     '                                            and (v_s.ended_at is null or o.ended_at <= v_s.ended_at) and coalesce(o.ended_at, now()) >= v_s.entered_at);\n'),
+     '                                            and (v_s.ended_at is null or o.ended_at <= v_s.ended_at) and coalesce(o.ended_at, now()) >= v_s.entered_at);\n'
+     '  v_party_h := v_wall_h + greatest(coalesce(extract(epoch from (v_s.entered_at - v_from)) / 3600.0, 0), 0);\n'),
+    (E'''first_gold_h'', case when v_wall_h * 60 >= 10 then round(q.party / v_wall_h) end)',
+     E'''first_gold_h'', case when v_party_h * 60 >= 10 then round(q.party / v_party_h) end)'),
     (E'    ''party'', public.hr_hunt_stats_of(coalesce(v_party, array[v_s.id]), v_wall_h, null, null)\n'
-     '             || jsonb_build_object(''heroes'', coalesce(array_length(v_party, 1), 1)),\n',
-     E'    ''party'', public.hr_hunt_stats_of(coalesce(v_party, array[v_s.id]), v_wall_h + greatest(extract(epoch from (v_s.entered_at - v_from)) / 3600.0, 0), null, null)\n'
+     '             || jsonb_build_object(''heroes'', coalesce(array_length(v_party, 1), 1)) || v_climbs,\n',
+     E'    ''party'', public.hr_hunt_stats_of(coalesce(v_party, array[v_s.id]), v_party_h, null, null)\n'
      '             || jsonb_build_object(''heroes'', greatest(v_heroes, 1),\n'
      '                  ''hunt_ms'', floor((v_hunt_h + greatest(extract(epoch from (v_s.hunt_from - v_hunt_from)) / 3600.0, 0)) * 3600000)::bigint,\n'
      '                  -- a kill counts for every hero there: the most any one hero counted is the party''s\n'
      '                  ''room_kills'', (select coalesce(max(k.n), 0) from (select sum(t.kills) as n from public.hunt_sessions h join public.hunt_session_tally t on t.session_id = h.id\n'
-     '                                    where h.id = any (v_party) group by h.user_id, h.slot) k)),\n')
+     '                                    where h.id = any (v_party) group by h.user_id, h.slot) k)) || v_climbs,\n')
   ) q(was, now) loop
     if length(v) - length(replace(v, e.was, '')) <> length(e.was) then raise exception 'party-clock §1: this line is not there exactly once: %', left(e.was, 90); end if;
     v := replace(v, e.was, e.now);
@@ -57,7 +61,8 @@ end $splice$;
 -- ── §4 SELF-CHECK, executed and rolled back ──
 -- Two heroes hunt one room for four hours. Hero 2's first hunt ended after two, and it came back an hour ago.
 -- (a) both read the same party: every hunt's coins, over four hours, two heroes; (b) hero 2's own figures are its own hour's; (c) with nobody gone and back
--- the party reads its own time as before; (d) hero 2's first hunt, ended, counts itself over its own two hours; (e) no client role executes it.
+-- the party reads its own time as before; (d) hero 2's first hunt, ended, counts itself over its own two hours; (e) no client role executes it;
+-- (f) on a Tower climb the party's floor gold an hour is over the party's four hours, the hero's own over its hour.
 do $chk$
 declare
   c_u constant uuid[] := array['000000c0-0000-4000-a000-000000298101', '000000c0-0000-4000-a000-000000298102']::uuid[];
@@ -103,6 +108,13 @@ begin
     -- (b)
     if (v_two->'hero'->>'coins')::int is distinct from 1000 or (v_two->'hero'->'per_hour'->>'gold')::int is distinct from 1000 or (v_two->>'hunt_ms')::bigint is distinct from 3600000 then
       raise exception 'party-clock §4(b): its own hour reads % over %', v_two->'hero', v_two->'hunt_ms'; end if;
+    -- (f)
+    insert into public.player_ledger (user_id, slot, kind, intent, gold, gold_in, session_id) values (c_u[1], 0, 'hunt', 'tower_first', 8000, 8000, v_s[1]), (c_u[2], 0, 'hunt', 'tower_first', 500, 500, v_s[3]);
+    insert into public.tower_runs (session_id, user_id, slot, instance_id, hunt_id, start_floor, started_at)
+      select h.id, h.user_id, h.slot, h.instance_id, r.hunt_id, 1, h.entered_at from public.hunt_sessions h, public.hr_tower_rules r where h.id in (v_s[1], v_s[3]) and r.id on conflict (session_id) do nothing;
+    v := public.hr_hunt_analyzer_of(c_u[2], 0, v_s[3]);
+    if (v->'party'->>'first_gold')::int is distinct from 8500 or (v->'party'->>'first_gold_h')::int is distinct from 2125 or (v->'hero'->>'first_gold_h')::int is distinct from 500 then
+      raise exception 'party-clock §4(f): the climb''s gold reads % and its party''s %', v->'hero', v->'party'; end if;
     -- (d)
     v := public.hr_hunt_analyzer_of(c_u[2], 0, v_s[2])->'party';
     if (v->>'coins')::int is distinct from 2000 or (v->'per_hour'->>'gold')::int is distinct from 1000 or (v->>'hunt_ms')::bigint is distinct from 7200000 then raise exception 'party-clock §4(d): the ended hunt reads %', v; end if;

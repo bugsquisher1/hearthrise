@@ -30,7 +30,7 @@ import { t } from '../render/player-text.js';
 
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
 /* The tests that mark a slot, and the glyph each marks it with. */
-const MARKS = Object.freeze({ enemies_in_aoe: 'uiTarget', allies_below: 'uiPeople' });
+const MARKS = Object.freeze({ enemies_in_range: 'uiTarget', enemies_in_aoe: 'uiTarget', allies_below: 'uiPeople' });
 
 /* The least an "at least" count test wants ("at or above 2" and "above 1" both want 2); null for any other test. */
 const atLeast = (c) => (c.op === 'gte' ? c.value : c.op === 'gt' ? c.value + 1 : null);
@@ -44,6 +44,7 @@ function topOf(c, slot, party) {
 function canHold(c, slot, party) {
   const m = METRIC.get(c.metric);
   if (m && m.value === 'pct') return !((c.op === 'lt' && c.value <= 0) || (c.op === 'gt' && c.value >= 100));
+  if (m && m.value === 'count' && c.op === 'lt' && c.value <= 0) return false;
   const top = topOf(c, slot, party), need = c.op === 'eq' ? c.value : atLeast(c);
   return top === null || need === null || need <= top;
 }
@@ -51,7 +52,7 @@ function canHold(c, slot, party) {
 /* The registry's own words for "under 80% health" (allies_below's subjects). */
 const HURT = /** @type {Record<string, string>} */ (/** @type {any} */ (METRIC.get('allies_below')).subject);
 const heroesWord = (c, n) => t('shell.under', { n: n === 1 ? t('shell.a_hero') : t('shell.or_more_heroes', { n }), hurt: HURT[c.subject || 'under_50'] });
-const monstersWord = (n) => t('shell.in_its_area', { n: n === 1 ? t('shell.a_monster') : t('shell.or_more_monsters', { n }) });
+const monstersWord = (c, n) => t(c.metric === 'enemies_in_range' ? 'shell.in_range' : 'shell.in_its_area', { n: n === 1 ? t('shell.a_monster') : t('shell.or_more_monsters', { n }) });
 
 function neverWords(c, slot, party) {
   const need = atLeast(c), top = topOf(c, slot, party);
@@ -79,7 +80,7 @@ export function waitReason(sl, party, test) {
   const c = failing.find((x) => MARKS[x.metric] && atLeast(x) !== null) || failing[0];
   if (!c) return null;
   if (MARKS[c.metric] && atLeast(c) !== null) {
-    const words = c.metric === 'allies_below' ? heroesWord(c, atLeast(c)) : monstersWord(atLeast(c));
+    const words = c.metric === 'allies_below' ? heroesWord(c, atLeast(c)) : monstersWord(c, atLeast(c));
     return mark('wait_' + c.metric, t('shell.waiting_needs_2', { words }), c);
   }
   return { code: 'wait_until', text: t('shell.waiting_until', { c: conditionWords(c) }), glyph: 'uiHourglass', strike: false, quiet: true, rest: true };
@@ -97,8 +98,8 @@ export function setupState(d, party, role) {
   if (alone) return { k: 'alone', text: alone };
   for (const c of d.conditions) {
     if (!canHold(c, d, party)) return { k: 'never', text: neverWords(c, d, party) };
-    const need = c.metric === 'enemies_in_aoe' ? atLeast(c) : null;
-    if (need >= 2) return { k: 'waits', need, text: need === 2 ? t('shell.waits_on_a_lone_monster') : t('shell.waits_under_monsters_in_its_area', { need }) };
+    const near = c.metric === 'enemies_in_range', need = near || c.metric === 'enemies_in_aoe' ? atLeast(c) : null;
+    if (need >= 2) return { k: 'waits', need, text: near ? t('shell.waits_under_monsters_in_range', { need }) : need === 2 ? t('shell.waits_on_a_lone_monster') : t('shell.waits_under_monsters_in_its_area', { need }) };
   }
   return { k: '', text: '' };
 }

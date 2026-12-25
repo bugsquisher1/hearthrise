@@ -147,7 +147,7 @@ async function pure(base) {
      "Barrow knights blade" with no kind line) */
   for (const id of sigIds) {
     if (B.itemName(id) !== SG.SIGNATURES[id].name) out.push('IS-2 the Signature ' + id + ' is named ' + JSON.stringify(B.itemName(id)) + ', not its own name');
-    if (!/^(Weapon|Armor|Jewelry), Signature$/.test(L.kindWords(id))) out.push('IS-2 the Signature ' + id + '\'s kind line is ' + JSON.stringify(L.kindWords(id)));
+    if (!/^(Weapon|Armor|Jewelry), (Tier \d, )?Signature$/.test(L.kindWords(id)) || /Tier/.test(L.kindWords(id)) !== !!(IT.ITEMS[id] && IT.ITEMS[id].tier)) out.push('IS-2 the Signature ' + id + '\'s kind line is ' + JSON.stringify(L.kindWords(id)));
     /* its tooltip names its rule, and its "Used for" is the slot it is worn in, never unsellable stock (visual read 2026-11-26) */
     const tip = TIP.tipHtml(id, {});
     const ruleEsc = SG.SIGNATURES[id].tip.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
@@ -190,7 +190,7 @@ async function pure(base) {
       coal_runners_bow: ['maple_bow', { ranged: ['flame_volley', 'rime_volley'] }], drovers_hat: ['mithril_helm', shells], floodwater_hatchets: ['practice_hatchets', { dual_axe: ['rend'] }],
       ledgehide_breeches: ['mithril_platelegs', { sword: ['parry'], javelin: ['shield_brace', 'hold_ground'] }], ossuary_helm: ['mithril_helm', { shield: ['frost_slam'] }], stable_trolls_maul: ['mithril_warhammer', { club: ['stagger'] }],
       teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike', 'shield_bash'], sword: ['lunge', 'press_on'], club: ['crack_plate'], javelin: ['finishing_throw'], scythe: ['long_cut', 'far_hook'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
-      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
+      klappas_club: ['klappas_club', { club: ['turning_cut'] }], troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
     };
     const named = Object.values(SG.SIGNATURES).filter((s) => s.move).map((s) => s.id).sort().join();
     if (named !== Object.keys(STARTS).sort().join()) out.push('IS-6 the table and the Signatures that name an ability differ: ' + named);

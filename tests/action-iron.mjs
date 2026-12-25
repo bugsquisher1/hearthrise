@@ -150,7 +150,7 @@ async function looks(open, shot, fails) {
     await look('an empty slot');
     await page.click(pick('gash')); await look('an ability with runes');
     await page.click(x('add')); await page.click(x('add')); if (await page.locator(x('add')).count()) await page.click(x('add'));
-    await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'effect_missing'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemies_in_aoe');
+    await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'effect_missing'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemies_in_range');
     await look('three conditions');
     /* five parts on a line: whole in English; a longer language reads the rest under the pointer (AC-12) */
     if (!lang) { await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'allies_below'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemy_casting'); await look('conditions of five parts'); }
@@ -476,7 +476,7 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
   await supply(page, 2);
   await page.fill(C + '[data-f="value"][data-i="0"]', '1'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   await says(C + '[data-tip="risk"]', /^Below Max Hit Taken/);
-  await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemies_in_aoe'); await settle(page);
+  await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemies_in_range'); await settle(page);
   await page.selectOption(C + '[data-f="op"][data-i="0"]', 'gte'); await page.fill(C + '[data-f="value"][data-i="0"]', '3'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   await says(C + '[data-tip="note"]', /\d/);
   await says(C + '[data-f="metric"][data-i="0"]', /^$/);

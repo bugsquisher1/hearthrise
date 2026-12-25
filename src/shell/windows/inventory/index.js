@@ -31,6 +31,7 @@ import { closeFloatMenu } from '../float-menu.js';
 import { stateOf, scratchOf } from './state.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { carryHtml, patchCacheLine } from './slot-doors.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
 import { dollHtml, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, fitDoll, dollLeast, pieceStripHtml, patchPieceStrip } from './doll.js';
 import { toolbarHtml, gridHtml, toolsHtml, patchToolbar, patchGrid, patchTools } from './grid.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
@@ -268,7 +269,7 @@ function backToLine(root, st) {
 /* the head while Carry over's page stands: its name, and Back to the bag (window-head.js paintHead) */
 const carrying = (ctx) => !!(ctx.character && scratchOf(ctx.character).carry);
 renderInventory.inner = (ctx) => (carrying(ctx) ? 'carry-back' : null);
-renderInventory.title = (ctx) => (carrying(ctx) ? t('bag.carry') : null);
+renderInventory.title = (ctx) => (carrying(ctx) ? t(upgrades(freePiecesOf(ctx.character).find((p) => p.id === scratchOf(ctx.character).carry)) ? 'bag.sig_upgrade' : 'bag.carry') : null);
 renderInventory.events = INVENTORY_EVENTS;
 renderInventory.act = function act(ctx, body, action, ev, el) {
   const repaint = () => renderInventory.patch(body, ctx);

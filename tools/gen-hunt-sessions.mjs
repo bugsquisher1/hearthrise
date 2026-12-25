@@ -490,7 +490,12 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 2751-imbuements-hunt-sessions-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 2622 is staged before it and this forward file
    carries it whole. Only the vendor's values move: the 25 made imbuements. ORDER: after 2750. EDGE-ORDER: either. */
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the kill bounds of his room's two rows, whole after 2751, which is STAGED before it. */
-export const OUT_NAME = '2811-open-hobbs-fell-hunt-sessions-catalogue.generated.sql';
+/* 2824-early-weapons-hunt-sessions-catalogue.generated.sql (claude/project-thread-pff25g, 2026-12-25): the file before it carried whole, with the first weapons of Meadowbrook Thicket and Wickstead (src/data/base-drops.js FIRST_WEAPONS). ORDER: any. EDGE: before the engine that drops them. */
+/* 2934-banded-kinds-hunt-sessions-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2824 is staged before it and this forward
+   file carries it whole. The Banded Scythe, Javelin and Grimoire gain their resale values and kinds; and Klappa's Klub, a Signature now
+   (2831), leaves the Gray Wolf Pup's kill bound (named as cut in the sidecar). ORDER: after 2930 (its rows name them). EDGE: after the engine, which
+   lands the plain Klub until then. */
+export const OUT_NAME = '2934-banded-kinds-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

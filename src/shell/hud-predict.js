@@ -54,21 +54,25 @@ export function carriedNow(cs, since = suppliesSince(cs)) {
   return bag && since ? bag.map((l) => ({ ...l, qty: stockNow(l.qty, since.used, l.id) })).filter((l) => l.qty > 0) : bag;
 }
 
+/* A view with the gold a running climb's first floors paid (hunt-sections.js viewOf climbGold) in its gold, its profit and their rates (none in the first ten minutes). */
+const climbed = (v) => (v?.climbGold ? { ...v, gold: v.gold + v.climbGold, balance: v.balance + v.climbGold,
+  perHour: v.climbGoldH ? { ...v.perHour, goldAndLoot: v.perHour.goldAndLoot + v.climbGoldH, balance: v.perHour.balance + v.climbGoldH } : v.perHour } : v);
+
 /** The analyzer's hero view `hero` with what was played since its save: the gains on the saved totals (hud-ledger.js gainedHero), and the
     supplies at the store's own prices (suppliedHero). A new object, or `hero` itself with no prediction. */
 export function heroNow(cs, hero) {
-  const f = huntGains(cs), since = suppliesSince(cs), h = hero && f ? f.gained(hero) : hero;
+  const f = huntGains(cs), since = suppliesSince(cs), h = climbed(hero && f ? f.gained(hero) : hero);
   return h && since ? since.supplied(h, pricesOf(cs).store) : h;
 }
 
 /** Another of the player's heroes in the same party, its saved view `hero` with what the kills since paid one hero (the hero on screen `cs`'s gains: a kill's
     coin and XP are split evenly between heroes at like Levels). `hero` itself with no prediction. */
-export const mateNow = (cs, hero) => (hero && huntGains(cs)?.gained(hero)) || hero;
+export const mateNow = (cs, hero) => climbed((hero && huntGains(cs)?.gained(hero)) || hero);
 
 /** The analyzer's party view `party` with what the whole party played since the save (hud-ledger.js crewOf), or `party` itself with no prediction. */
 export function partyNow(cs, party) {
   const g = cs?.liveLink?.engine.gainsSince?.(savedAt(cs));
-  return party && g?.crew ? g.crew.supplied(g.figures().crew.gained(party), pricesOf(cs).store) : party;
+  return climbed(party && g?.crew ? g.crew.supplied(g.figures().crew.gained(party), pricesOf(cs).store) : party);
 }
 
 /** The hub's vitals `v` with the XP ring filled by the gains (hud-ledger.js ringWith), or `v` itself with no prediction. */

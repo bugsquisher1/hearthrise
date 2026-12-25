@@ -19,7 +19,7 @@
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
 // A PIECE is { id, base, slot, rarity, traits: [{ id, rank }], signature, il, ground, depth, foundBy, session, atMs, worn: { slot,
-//   equipSlot } | null, escrow, stored, sell, give, given, forgeFee, forge: { offer, rank }, forgedBy }: `sell` is what the store pays for it now (the server's price, sent back as is by the Sell
+//   equipSlot } | null, escrow, stored, locked, sell, give, given, forgeFee, forge: { offer, rank }, forgedBy }: `sell` is what the store pays for it now (the server's price, sent back as is by the Sell
 //   press), null where it buys none. `give` (1267-piece-give.sql) { untilMs, to: [{ user, slot, name }] }: the friends' heroes that sat in
 //   the hunt it dropped in and may have it now, until untilMs; null when it can go to nobody. `given` { by, atMs }: a piece a friend gave
 //   this account (by: the giver's hero's name), else null. The shape src/shell/item-standing.js standingOf reads (base, rarity, traits,
@@ -70,7 +70,7 @@ function pieceOf(r) {
     signature: typeof r.signature === 'string' && NAME.test(r.signature) ? r.signature : null,
     il: whole(r.il) ? r.il : null, ground: typeof r.ground === 'string' ? r.ground : null, depth: whole(r.depth) ? r.depth : null,
     foundBy: Number.isInteger(r.found_by) ? r.found_by : null, session: typeof r.session === 'string' ? r.session : null,
-    atMs: whole(r.at_ms) ? r.at_ms : null, worn, escrow: typeof r.escrow === 'string' ? r.escrow : null, stored: r.stored === true, chest: r.stored === true && typeof r.chest === 'string' && NAME.test(r.chest) ? r.chest : null, sell: whole(r.sell) ? r.sell : null,
+    atMs: whole(r.at_ms) ? r.at_ms : null, worn, escrow: typeof r.escrow === 'string' ? r.escrow : null, stored: r.stored === true, locked: r.locked === true, chest: r.stored === true && typeof r.chest === 'string' && NAME.test(r.chest) ? r.chest : null, sell: whole(r.sell) ? r.sell : null,
     give: giveOf(r.give), given: givenOf(r.given), ...forgeOf(r),
   });
 }

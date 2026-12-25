@@ -192,6 +192,8 @@ export const BAG = {
   carry: 'Przenieś Cechy',
   carrying: 'Przenoszenie…',
   carried: 'Cechy przeniesione na: {name}',
+  sig_upgrade: 'Ulepsz unikat',
+  sig_upgrading: 'Ulepszanie…',
   slot_choice: 'Dostępny wybór sprzętu',
   choose_upgrade: 'Wybierz sprzęt',
   store_press: 'Kliknięcie',

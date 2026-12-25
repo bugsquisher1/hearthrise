@@ -35,6 +35,7 @@ import { giveTargets } from './menu.js';
 import { cookTarget } from './bury.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { carriesOver, rerolls } from './doll.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
 import { friendsOf } from './piece-give.js';
 import { huntHold, skillWord, wornName } from './item-facts.js';
 import { itemOf, ringsOf } from '../../item-verdicts.js';
@@ -86,7 +87,10 @@ export function actsHtml(st, ctx, sub, o) {
   if (!o.brief) {
     if (!sub.slot && !sub.piece) stackPresses(st, sub, o, { btn, rest, off, town, lead: !first.length, gave: !!other });
     else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length });
-    else if (rerolls(sub.piece)) btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : '');
+    else if (rerolls(sub.piece)) {
+      btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : sub.piece.locked ? off(t('bag.reroll'), t('details.why_locked')) : '');
+      if (sub.piece.locked) btn(rest, t('details.unlock'), 'm-lock', '');
+    }
   }
   /* a very short screen: Equip and Sell stay out, the rest waits behind More, so the heroes' comparison has the room (2026-12-23). A reason goes with its press */
   const fold = o.tiny && rest.length > 2, all = sc.itMore === sub.key;
@@ -145,16 +149,20 @@ function stackPresses(st, sub, o, k) {
 }
 
 function rarePresses(st, sub, o, k) {
-  const p = sub.piece, sec = piecesOf(st.cs), left = sec ? sec.giveLeft : 0;
-  if (st.away) k.off([t('controls.deposit'), breaks(p) && t('bag.iv_break'), rerolls(p) && t('bag.reroll'), carriesOver(p) && t('details.carry')].filter(Boolean).join(', '), k.town);
+  const p = sub.piece, sec = piecesOf(st.cs), left = sec ? sec.giveLeft : 0, held = p.locked ? t('details.why_locked') : '', shut = tradingShut(st.cs);
+  const makes = [breaks(p) && t('bag.iv_break'), rerolls(p) && t('bag.reroll'), carriesOver(p) && t('details.carry'), upgrades(p) && t('bag.sig_upgrade')];
+  /* locked (2950-rare-lock.sql): what would take or change it is off, one row says why, and Unlock Item stands with them */
+  if (held) k.off([t('controls.sell'), !shut && t('bag.iv_market'), ...makes].filter(Boolean).join(', '), held);
+  if (st.away) k.off(held ? t('controls.deposit') : [t('controls.deposit'), ...makes].filter(Boolean).join(', '), k.town);
   const away = st.away ? k.town : '';
-  sellPress(st, sub, o, k, false);
-  market(st, k, { 'data-piece': p.id }, false);
-  if (breaks(p)) k.btn(k.rest, t('bag.iv_break'), 'it-ask', away, { 'data-ask': 'break' });
+  sellPress(st, sub, o, k, p.locked);
+  market(st, k, { 'data-piece': p.id }, p.locked);
+  if (held) k.btn(k.rest, t('details.unlock'), 'm-lock', '');
+  if (breaks(p)) k.btn(k.rest, t('bag.iv_break'), 'it-ask', held || away, { 'data-ask': 'break' });
   k.btn(k.rest, sub.same.length > 1 ? t('details.deposit_all', { n: sub.same.length }) : t('controls.deposit'), 'it-store', away);
-  for (const x of friendSeats(st, p)) k.btn(k.rest, t('details.give_to', { hero: x.name }), 'it-ask', left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives')), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
-  if (rerolls(p)) k.btn(k.rest, t('bag.reroll'), 'it-reroll', away);
-  if (carriesOver(p)) k.btn(k.rest, t('details.carry'), 'it-carry', away);
+  for (const x of friendSeats(st, p)) k.btn(k.rest, t('details.give_to', { hero: x.name }), 'it-ask', held || (left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives'))), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
+  if (rerolls(p)) k.btn(k.rest, t('bag.reroll'), 'it-reroll', held || away);
+  if (carriesOver(p) || upgrades(p)) k.btn(k.rest, t(upgrades(p) ? 'bag.sig_upgrade' : 'details.carry'), 'it-carry', held || away);
 }
 const breaks = (p) => carriesOver(p) && !!breakParts(p);
 

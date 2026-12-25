@@ -1,0 +1,20 @@
+// src/data/text/pl-PL/gear.js — src/data/text/gear.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
+export const GEAR = {
+  upgrades: 'Ulepszenia',
+  others: 'Dla innych bohaterów',
+  compare: 'Alternatywy',
+  spare: 'Zbędny sprzęt',
+  supplies: 'Zapasy',
+  sell_all: 'Sprzedaj wszystko',
+  view: 'Zobacz ulepszenia',
+  upgrade_for: '{hero}: ulepszenie',
+  key_level: 'Poziom przedmiotu',
+  key_fine: 'Doskonałe: o 3 wyższy Poziom przedmiotu',
+  key_short: 'Za niski Poziom',
+  key_up: 'Ulepszenie dla tego bohatera',
+  key_who: 'Ulepszenie dla innego bohatera',
+  key_reinforced: 'Wzmocnione: więcej ochrony, mniej celności',
+  key_fitted: 'Dopasowane: więcej celności, mniej ochrony',
+  key_heavy: 'Ciężkie: więcej obrażeń, mniej celności',
+  key_true: 'Wyważone: więcej celności, mniej obrażeń',
+};

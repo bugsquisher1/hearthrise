@@ -886,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -3110,6 +3110,11 @@
      "file": "src/data/statuses.js",
      "text": "braced: Object.freeze({ id: 'braced', name: 'Braced', key: 'braced', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -500, once: true }),",
      "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "text": "grand_slam: Object.freeze({ id: 'grand_slam', name: 'Grand Slam', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,",
+     "binding": "STATUSES"
     }
    ],
    "definition": "status rows no move lands yet: a tick (blowPm of the source's blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster's defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled's key, 15 #20, lane/signatures-batch-3), each for durationMs",
@@ -3180,7 +3185,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/status-effects.mjs)",
-   "authored": "45118057dc30b2b2"
+   "authored": "8823e131d42c8386"
   },
   {
    "id": "spell.status-keys",
@@ -11282,8 +11287,8 @@
       "key",
       "trophy"
      ],
-     "rows": 525,
-     "distinct": 156,
+     "rows": 524,
+     "distinct": 165,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -12255,7 +12260,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12263,7 +12268,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12345,15 +12350,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
-      "carrying": 1264,
+      "rows": 1686,
+      "carrying": 1267,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -12444,7 +12449,7 @@
   {
    "id": "gear.cuts",
    "category": "equipment",
-   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops",
+   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops",
    "sites": [
     {
      "file": "src/data/gear-profiles.js",
@@ -12453,8 +12458,13 @@
     },
     {
      "file": "src/data/loot-bands.js",
-     "text": "export const OFF_WEIGHT_PM = 250;",
+     "text": "export const OFF_WEIGHT_PM = 150;",
      "binding": "OFF_WEIGHT_PM"
+    },
+    {
+     "file": "src/data/loot-bands.js",
+     "text": "export const OFF_WEAPON_PM = 200;",
+     "binding": "OFF_WEAPON_PM"
     },
     {
      "file": "src/data/gear-profiles.js",
@@ -12477,8 +12487,8 @@
      "binding": "GEAR_CUTS"
     }
    ],
-   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance (src/core/prize-fit.js lootShareOf)",
-   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8); the shapes of one kind summing under 1000",
+   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)",
+   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12); the shapes of one kind summing under 1000",
    "touches": "which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold",
    "outcomes": [
     "dps",
@@ -12517,6 +12527,7 @@
        "GEAR_CUTS",
        "FINE",
        "OFF_WEIGHT_PM",
+       "OFF_WEAPON_PM",
        "cutOfDrop"
       ]
      }
@@ -12531,7 +12542,7 @@
    },
    "flags": [],
    "evidence": "STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)",
-   "authored": "bf7a509160e7a367"
+   "authored": "1b055ff3a4c3be7e"
   },
   {
    "id": "gear.slot-weights",
@@ -12955,6 +12966,11 @@
      "binding": "EVERY_HOURS"
     },
     {
+     "file": "src/data/base-drops.js",
+     "text": "export const FIRST_WEAPONS = Object.freeze({ meadowbrook_thicket: 16, wickstead: 10 });",
+     "binding": "FIRST_WEAPONS"
+    },
+    {
      "file": "src/data/drop-hours.js",
      "text": "chDigits: 3,",
      "binding": "DROP_HOURS"
@@ -12975,6 +12991,11 @@
      "binding": "DROP_HOURS"
     },
     {
+     "file": "src/data/signatures.js",
+     "text": "klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),",
+     "binding": "SIGNATURE_DROPS"
+    },
+    {
      "file": "src/data/drop-hours.js",
      "text": "depthPm: Object.freeze([1000, 2000]),",
      "binding": "DROP_HOURS"
@@ -12990,7 +13011,7 @@
      "binding": "DROP_HOURS"
     }
    ],
-   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home; each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
+   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home (Klappa's Klub every 10, its own row's hours); each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
    "range": "each rung inside its band (rare 6 to 12, very rare 60 to 120, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)",
    "touches": "hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame's worth",
    "outcomes": [],
@@ -13021,7 +13042,7 @@
    },
    "flags": [],
    "evidence": "STATED (12-targets 8.14: a Very Rare every 80, the party reads simulated; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)",
-   "authored": "9481f0e1b948c73b"
+   "authored": "9c79673f8eeea574"
   },
   {
    "id": "gear.trait-trade",
@@ -14411,6 +14432,53 @@
    "authored": "2d9265bd1dc4df2f"
   },
   {
+   "id": "signature.upgrade",
+   "category": "economy",
+   "name": "A Signature weapon's upgrade: its price",
+   "sites": [
+    {
+     "file": "src/data/carry-ranks.js",
+     "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });",
+     "binding": "SIGNATURE_UPGRADE"
+    }
+   ],
+   "definition": "a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare's Trait at rank 3 is ten), with no parts and no work-hours",
+   "range": "steps 20 to 60",
+   "touches": "how long a Signature weapon stays in use, and where a full purse goes",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/signature-upgrade-db.mjs",
+      "what": "SU-1 the server asks this price, SU-2 never a richer sale",
+      "reads": [
+       "upgradeFee"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "a purse price: no measured hunt pays it",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)",
+   "authored": "1937140b3794ff15"
+  },
+  {
    "id": "reroll.price",
    "category": "economy",
    "name": "Trait reroll: the price of another Trait",
@@ -15234,7 +15302,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15242,7 +15310,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -18607,6 +18675,22 @@
    "why": "the background sound's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
   },
   {
+   "at": "src/data/sounds.js#MUSIC_VOLUME",
+   "why": "the music's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/music.js#FIRST_S",
+   "why": "seconds before the first song of a visit: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#REST_S",
+   "why": "the least and most seconds of quiet between songs, by place: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#MUSIC_GAIN",
+   "why": "the music's level under the other sounds: audio mix only, display, never a gameplay number"
+  },
+  {
    "at": "src/data/loot-bands.js#BAND_TARGETS",
    "why": "drop band TARGETS (hours a piece); the rows' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)"
   },
@@ -20982,7 +21066,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 147
+   "typed": 148
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21758,14 +21842,17 @@
    "pin": "count",
    "keys": [
     "banded_crossbow",
+    "banded_grimoire",
     "banded_hatchets",
+    "banded_javelin",
     "banded_longbow",
+    "banded_scythe",
     "banded_staff",
     "banded_sword",
     "banded_wand",
     "banded_warhammer"
    ],
-   "typed": 7
+   "typed": 10
   },
   "src/data/banded-armor.js#BOOK": {
    "pin": "count",
@@ -21879,6 +21966,13 @@
    ],
    "typed": 1
   },
+  "src/data/loot-bands.js#OFF_WEAPON_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
+  },
   "src/data/gear-profiles.js#GEAR_CUTS": {
    "pin": "count",
    "keys": [
@@ -21894,6 +21988,14 @@
    ],
    "typed": 1
   },
+  "src/data/base-drops.js#FIRST_WEAPONS": {
+   "pin": "count",
+   "keys": [
+    "meadowbrook_thicket",
+    "wickstead"
+   ],
+   "typed": 2
+  },
   "src/data/drop-hours.js#DROP_HOURS": {
    "pin": "count",
    "keys": [
@@ -21906,6 +22008,13 @@
     "valueHours"
    ],
    "typed": 15
+  },
+  "src/data/signatures.js#SIGNATURE_DROPS": {
+   "pin": "count",
+   "keys": [
+    "klappas_club"
+   ],
+   "typed": 1
   },
   "src/data/power-ledger.js#POWER_LEDGER": {
    "pin": "count",
@@ -22094,6 +22203,13 @@
    "pin": "count",
    "keys": [
     "hoursPm"
+   ],
+   "typed": 1
+  },
+  "src/data/carry-ranks.js#SIGNATURE_UPGRADE": {
+   "pin": "count",
+   "keys": [
+    "steps"
    ],
    "typed": 1
   },

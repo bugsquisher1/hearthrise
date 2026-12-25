@@ -527,7 +527,7 @@ const MUTANTS = [
   { name: 'the wear never marks the piece worn', fn: APPLY,
     find: 'update public.trait_pieces set worn_slot = v_slot, worn_equip_slot = k, worn_at = now() where id = v_put.id;', repl: 'perform 1;', want: /^PV-4/, test: bothPaths },
   { name: 'a wear mid-hunt is let through to the equip path', fn: WEAR,
-    find: "  if v_s.id is not null then\n    return public.hr_note_rejection('piece_wear', p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open'",
+    find: "  if public.hr_hunt_away(v_s.hunt_id) then\n    return public.hr_note_rejection('piece_wear', p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open'",
     repl: "  if false then\n    return public.hr_note_rejection('piece_wear', p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open'", want: /^PV-4/, test: bothPaths },
   { name: 'the sale skips the quote', fn: SELL, find: 'if v_bid <> p_gold then', repl: 'if false then', want: /^PV-3/, test: sale },
   { name: 'the sale keeps the row', fn: SELL, find: '    delete from public.trait_pieces where id = v_p.id;', repl: '    perform 1;', want: /^PV-3/, test: sale },

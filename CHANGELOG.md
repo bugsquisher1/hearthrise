@@ -31,6 +31,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Sliders and number boxes look right in Firefox and Safari.
 
 ## v0.3.49 — 2026-12-26 (Hobb's Fell)
+## v0.3.49 — 2026-12-25 (Hobb's Fell)
 
 **Hobb's Fell is open.** A new hunting ground for Levels 62 to 69, between the Muster Barrows and the Pyre Field, with its own monsters, goods and cache.
 
@@ -43,6 +44,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Combat skills matter more.** Ten levels in your combat skills are worth about as much as a tier of better gear. Weapon skills raise damage and healing, and Defense lowers damage taken.
 
 **The Tower, the Catacombs and Krell's Hall use the same combat rules as hunts.** Better gear counts for more in the Tower and the Catacombs.
+
+**Hunts start with the gear you're wearing.** A ground no longer puts back the loadout you used there last time.
 
 **Watch Replay.** After a hero dies on a hunt, the Hunt Report can play back up to the last 30 seconds before the death. A replay is kept for 7 days.
 

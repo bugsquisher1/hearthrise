@@ -268,7 +268,7 @@ const MUTANTS = [
   ['DS-MINE', "any of the player's heroes will do", U, 'and d.slot = p_slot', ''],
   ['DS-MINE', 'a scroll taken back still works', U, 'or s.taken_at is not null', ''],
   ['DS-BUSY', 'a hunting hero uses it', U, 'if v_no is not null then return v_no; end if;', ''],
-  ['DS-BUSY', 'a hero at an activity uses it', U, 'if public.hr_playing(v_uid, p_slot) then', 'if false then'],
+  ['DS-BUSY', 'a hero at an activity uses it', U, 'if public.hr_playing(v_uid, p_slot) and not public.hr_trains(v_uid, p_slot) then', 'if false then'],
   ['DS-BLESSED', 'the second Blessing is lost', U, 'used_at = case when v_blessed or not d.blessing then clock_timestamp() end', 'used_at = clock_timestamp()'],
   ['DS-BLESSED', 'a kept scroll gives its XP again', U, 'if s.xp_at is null then\n    update', 'if true then\n    update'],
   ['DS-MANY', 'the newest stand first, given or not', 'public.hr_gm_deaths(integer,boolean)', '(t.state = c_want) desc, ', ''],

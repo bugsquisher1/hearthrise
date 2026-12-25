@@ -80,15 +80,16 @@ export const ITEM_PICK_IDS_D25 = Object.freeze(`apprentice_staff archmage_boots 
   ember_javelin ember_platebody ember_platelegs ember_scythe ember_sword ember_warhammer emberfruit_cordial first_harvest_scythe firstfell_hatchets floodwater_hatchets
   fordmark_javelin gibbet_feather goldenroot_tea grave_guards_mail hall_fire_wand hearth_masons_cloak hodmans_boots imbue_life_leech iron_boots iron_hatchets iron_helm
   iron_javelin iron_platebody iron_platelegs iron_scythe iron_sword iron_warhammer juniper_grimoire juniper_staff kiln_door_hinge last_bearer_javelin lead_rein
-  leather_boots lychgate_leggings maple_grimoire maple_staff mithril_boots mithril_hatchets mithril_helm mithril_javelin mithril_platebody mithril_platelegs
-  mithril_scythe mithril_sword mithril_warhammer oak_grimoire oak_staff peat_brick pikemans_tabard plumb_line_javelin practice_grimoire practice_hatchets
-  practice_javelin practice_scythe provosts_longbow pumpkin_cider raftwright_hatchets ratcatchers_grimoire raw_bear_meat raw_wolf_meat roast_wolf rowan_grimoire
-  rowan_staff rune_boots rune_hatchets rune_helm rune_javelin rune_platebody rune_platelegs rune_scythe rune_sword rune_warhammer runewood_grimoire runewood_staff
-  sergeant_spur sewermans_boots sickle_ring slake_waders smolder_coal snakeskin_boots soot_knot sootbound_grimoire stable_trolls_maul steel_boots steel_hatchets
-  steel_helm steel_javelin steel_platebody steel_platelegs steel_scythe steel_warhammer studded_boots teamsters_mitts thatchers_scythe throwers_ring tomato_juice
-  turnip_juice vigil_bow void_chitin warlock_body warlock_boots warlock_gloves warlock_helmet warlock_pants watchknight_boots weir_scythe well_wardens_grimoire
-  westwood_hatchets willow_grimoire willow_staff wolfram_boots wolfram_hatchets wolfram_helm wolfram_javelin wolfram_ore wolfram_platebody wolfram_platelegs
-  wolfram_scythe wolfram_sword wolfram_warhammer wyvern_barb_crossbow wyvernhide_body wyvernhide_boots yew_bow yew_grimoire yew_staff`.split(/\s+/));
+  leather_boots lychgate_leggings maple_grimoire maple_staff mithril_belt mithril_boots mithril_gauntlets mithril_hatchets mithril_helm mithril_javelin
+  mithril_platebody mithril_platelegs mithril_scythe mithril_sword mithril_warhammer oak_grimoire oak_staff peat_brick pikemans_tabard plumb_line_javelin
+  practice_grimoire practice_hatchets practice_javelin practice_scythe provosts_longbow pumpkin_cider raftwright_hatchets ratcatchers_grimoire raw_bear_meat
+  raw_wolf_meat roast_wolf rowan_grimoire rowan_staff rune_boots rune_hatchets rune_helm rune_javelin rune_platebody rune_platelegs rune_scythe rune_sword
+  rune_warhammer runewood_grimoire runewood_staff sergeant_spur sewermans_boots sickle_ring slake_waders smolder_coal snakeskin_boots soot_knot sootbound_grimoire
+  stable_trolls_maul steel_boots steel_hatchets steel_helm steel_javelin steel_platebody steel_platelegs steel_scythe steel_warhammer studded_boots teamsters_mitts
+  thatchers_scythe throwers_ring tomato_juice turnip_juice vigil_bow void_chitin warlock_body warlock_boots warlock_gloves warlock_helmet warlock_pants
+  watchknight_boots weir_scythe well_wardens_grimoire westwood_hatchets willow_grimoire willow_staff wolfram_boots wolfram_hatchets wolfram_helm wolfram_javelin
+  wolfram_ore wolfram_platebody wolfram_platelegs wolfram_scythe wolfram_sword wolfram_warhammer wyvern_barb_crossbow wyvernhide_body wyvernhide_boots yew_bow
+  yew_grimoire yew_staff`.split(/\s+/));
 const D25 = new Set(ITEM_PICK_IDS_D25);
 /** The same batch's Shop supplies (salted food, thin drinks): not items, so they are written to the supplies folder. */
 export const SUPPLY_PICK_IDS = Object.freeze(['salted_shrimp', 'salted_trout', 'salted_lobster', 'salted_swordfish', 'salted_shark', 'thin_turnip_juice', 'thin_carrot_juice',

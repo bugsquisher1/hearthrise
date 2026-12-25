@@ -6,16 +6,18 @@
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): it moves no value, and it decides who is on the list of people a free copy is owed.
 -- ORDER: after 2242-discord-link.sql (hr_discord_roles_of, restated here and pinned by md5) and 2920-online-hours.sql.
 --
--- A BETA PLAYER (hr_beta_player) is an account made before hr_beta_rule.before, with a confirmed email, not banned, and not one of the makers' own: no Game
---   Master's account, and none whose address is a Game Master's with another +tag. While `before` is empty the beta is still on and every such account counts.
+-- A BETA PLAYER (hr_beta_player) is an account made and confirmed before hr_beta_rule.before, not banned, not set to be deleted, and not one of the makers'
+--   own: no Game Master's account, none of a Game Master's address (hr_beta_person), none hidden as a test. While `before` is empty the beta is still on.
 --   It is worked out from the day the account was made, which nobody can change, so there is no mark to lose or to fake. HOURS PLAY NO PART IN IT.
 --   An account deleted by its player is off the list, for nothing of it is kept.
--- THE LIST (hr_beta_list) is the owner's: one row a person. Accounts of one address with different +tags are one person. No email is in it. No request role
---   reads it; tools/beta-players.local.mjs prints it.
+-- THE LIST (hr_beta_list) is the owner's: one row a person, with every account of theirs named. Two addresses are one person by the ban rule's folding
+--   (1322 hr_ban_mark: no +tag, Gmail's dots and domain). A few mail hosts read a + as any letter, so a row of two accounts is looked at by hand before a
+--   key goes out, and one with a banned account says so. No email is in it. No request role reads it; tools/beta-players.local.mjs prints it.
 -- THE RANKS (hr_play_rank): 5, 25, 75, 200 and 500 hours of hr_online_time.ranked_min. A linked account wears the highest it reached (2242's rule: a
 --   hero that hides counts for nothing), beside what it earned before. Beta Tester needs no hero.
 -- HOW OFTEN. hr_bot_roles_take asks this of each LINKED account about every ten minutes, as before, and the bot is told only of a change. Two reads by key more.
--- EDGE: hr-accrue does not move. The bot (services/discord-bot) is deployed after, with --update, then --roles on makes the new roles. CLIENT: either order.
+-- EDGE: hr-accrue does not move. The bot (services/discord-bot) is deployed after, with --update; the new roles are made by --roles on, only once
+--   the privacy policy that names them is live and the players were told. CLIENT: either order.
 -- REVERSIBLE: re-run 2242's hr_discord_roles_of; drop hr_beta_list, hr_play_rank, hr_beta_player, hr_beta_person and table hr_beta_rule.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -31,7 +33,7 @@ end $mig$;
 -- ── §1 THE DAY THE BETA ENDS ─────────────────────────────────────────────────
 create table if not exists public.hr_beta_rule (
   id      boolean primary key default true check (id),
-  before  timestamptz
+  before  timestamptz check (before >= '2026-12-24T06:00:00Z')   -- never before the day the paid door's own date allows (2141 free_before)
 );
 alter table public.hr_beta_rule enable row level security;
 revoke all on public.hr_beta_rule from public, anon, authenticated, service_role;
@@ -40,10 +42,13 @@ comment on table public.hr_beta_rule is
   '2921-beta-players.sql: accounts made before this moment are beta players. Empty: the beta is still on. Set it once, to the same day as the paid door''s free_before.';
 
 -- ── §2 WHO IS A BETA PLAYER ──────────────────────────────────────────────────
--- one person's address: without its +tag. Two accounts of one address are one person
+-- one person's address, folded as hr_ban_mark folds it (1322-account-privacy.sql). One that starts with + is left whole. Null: no address
 create or replace function public.hr_beta_person(p_email text)
 returns text language sql immutable set search_path = public, pg_catalog as $fn$
-  select nullif(regexp_replace(lower(btrim(p_email)), '\+[^@]*@', '@'), '');
+  select case when position('@' in x.e) < 2 then null
+              when split_part(x.e, '@', 2) in ('gmail.com', 'googlemail.com') then replace(x.name, '.', '') || '@gmail.com'
+              else x.name || '@' || split_part(x.e, '@', 2) end
+    from (select lower(btrim(p_email)) as e, coalesce(nullif(split_part(split_part(lower(btrim(p_email)), '@', 1), '+', 1), ''), split_part(lower(btrim(p_email)), '@', 1)) as name) x;
 $fn$;
 
 create or replace function public.hr_beta_player(p_user uuid)
@@ -51,8 +56,10 @@ returns boolean language plpgsql stable security definer set search_path = publi
 declare v_u jsonb := (select to_jsonb(u) from auth.users u where u.id = p_user); v_before timestamptz := (select r.before from public.hr_beta_rule r where r.id);
 begin
   if v_u is null or v_u->>'email_confirmed_at' is null then return false; end if;
-  if v_before is not null and coalesce((v_u->>'created_at')::timestamptz >= v_before, true) then return false; end if;
+  if v_before is not null and coalesce(greatest((v_u->>'created_at')::timestamptz, (v_u->>'email_confirmed_at')::timestamptz) >= v_before, true) then return false; end if;
   return not exists (select 1 from public.hr_bans b where b.user_id = p_user)
+     and not exists (select 1 from public.hr_account_deletions d where d.user_id = p_user)
+     and not exists (select 1 from public.hr_lb_hidden h where h.user_id = p_user and h.slot is null and h.reason = 'test')
      and not exists (select 1 from public.hr_gm_accounts g join auth.users gu on gu.id = g.user_id
                       where g.user_id = p_user or public.hr_beta_person(gu.email) = public.hr_beta_person(v_u->>'email'));
 end $fn$;
@@ -67,19 +74,20 @@ $fn$;
 -- ── §4 THE OWNER'S LIST ──────────────────────────────────────────────────────
 -- the owner's list: one row a person, the account played most first
 create or replace function public.hr_beta_list()
-returns table (account uuid, joined timestamptz, heroes text, hours numeric, ranked_hours numeric, rank int, last_open timestamptz, discord_linked boolean, accounts int)
+returns table (account uuid, joined timestamptz, heroes text, hours numeric, ranked_hours numeric, rank int, last_open timestamptz, discord_linked boolean, accounts uuid[], banned boolean)
 language sql stable security definer set search_path = public, pg_catalog as $fn$
   with b as (
     select u.id, (to_jsonb(u)->>'created_at')::timestamptz as made, coalesce(public.hr_beta_person(u.email), u.id::text) as person, t.open_min, t.ranked_min
       from auth.users u left join public.hr_online_time t on t.user_id = u.id where public.hr_beta_player(u.id)),
   p as (
     select b.person, (array_agg(b.id order by coalesce(b.open_min, 0) desc, b.made, b.id))[1] as id, array_agg(b.id) as ids, min(b.made) as made,
-           coalesce(sum(b.open_min), 0) as open_min, coalesce(max(b.ranked_min), 0) as ranked_min, count(*)::int as n from b group by b.person)
+           coalesce(sum(b.open_min), 0) as open_min, coalesce(max(b.ranked_min), 0) as ranked_min from b group by b.person)
   select p.id, p.made,
          (select string_agg(public.hr_character_name(ps.user_id, ps.slot), ', ' order by ps.user_id = p.id desc, ps.user_id, ps.slot) from public.player_state ps where ps.user_id = any (p.ids)),
          round(p.open_min / 60.0, 1), round(p.ranked_min / 60.0, 1), public.hr_play_rank(p.ranked_min::bigint),
          (select max(sp.seen_at) from public.social_presence sp where sp.user_id = any (p.ids)),
-         exists (select 1 from public.hr_discord_link l where l.user_id = any (p.ids)), p.n
+         exists (select 1 from public.hr_discord_link l where l.user_id = any (p.ids)), p.ids,
+         exists (select 1 from public.hr_bans x join auth.users xu on xu.id = x.user_id where public.hr_beta_person(xu.email) = p.person)
     from p order by p.open_min desc, p.made;
 $fn$;
 
@@ -111,6 +119,8 @@ begin
   foreach v_sig in array array['public.hr_beta_person(text)', 'public.hr_beta_player(uuid)', 'public.hr_beta_list()', 'public.hr_play_rank(bigint)', 'public.hr_discord_roles_of(uuid)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
   end loop;
+  -- the owner's tool asks as this role, inside a read-only transaction
+  if exists (select 1 from pg_roles where rolname = 'supabase_read_only_user') then execute 'grant execute on function public.hr_beta_list() to supabase_read_only_user'; end if;
 end $grants$;
 
 -- ── SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ─────────────
@@ -125,7 +135,8 @@ begin
   end loop;
   if (select array_agg(public.hr_play_rank(m) order by m) from unnest(array[0, 299, 300, 1499, 1500, 4500, 12000, 29999, 30000, 900000]::bigint[]) m) is distinct from array[0, 0, 1, 1, 2, 3, 4, 4, 5, 5]
      or public.hr_play_rank(null) <> 0 then raise exception '2921: the marks are wrong'; end if;
-  if public.hr_beta_person(' Ann+two@Example.test') is distinct from 'ann@example.test' then raise exception '2921: a tagged address is another person'; end if;
+  if public.hr_beta_person(' Ann+two@Example.test') is distinct from 'ann@example.test' or public.hr_beta_person('A.n.n+x@googlemail.com') is distinct from 'ann@gmail.com'
+     or public.hr_beta_person('+a@example.test') is distinct from '+a@example.test' or public.hr_beta_person('') is not null then raise exception '2921: a tagged address is another person'; end if;
   begin
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
     if public.hr_beta_player(c_u) then raise exception '2921: an account with no confirmed email is a beta player'; end if;
@@ -133,6 +144,8 @@ begin
   exception when sqlstate 'HRC21' then null;
   end;
   if exists (select 1 from auth.users where id = c_u) then raise exception '2921: LEAKED a probe row'; end if;
+  if exists (select 1 from pg_roles where rolname = 'supabase_read_only_user') and not has_function_privilege('supabase_read_only_user', 'public.hr_beta_list()', 'execute') then
+    raise exception '2921 §4: the owner''s tool cannot run the list'; end if;
   perform public.hr_assert_grant_hygiene(true);
   raise notice '2921: beta players are the accounts made before the day; five ranks by hours';
 end $chk$;

@@ -586,6 +586,7 @@
    "hr-live-events-announce | * * * * * | select public.hr_live_events_announce()",
    "hr-market-expire | */5 * * * * | select public.hr_market_expire(200)",
    "hr-market-sales-prune | 45 3 * * * | select public.market_sales_prune()",
+   "hr-online-count | 3-58/5 * * * * | select public.hr_online_count()",
    "hr-ops-capacity | * * * * * | select hr_ops.capacity_sample()",
    "hr-party-reap | */10 * * * * | select public.hr_party_reap_stale(200)",
    "hr-player-reports-prune | 55 4 * * * | select public.hr_player_reports_prune()",
@@ -761,6 +762,7 @@
   "hr_faction_ledger",
   "hr_kill_credit_log",
   "hr_name_holds",
+  "hr_online_time",
   "hr_return_anchor",
   "hr_tower_first_paid",
   "hr_world_boss_accounts",
@@ -1394,7 +1396,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 352,
+   "replay": 353,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -1485,6 +1487,22 @@
    "class": "seeded",
    "replay": 17,
    "note": "Generated catalogue (1501-work-benches-catalogue.generated.sql, tools/gen-work-benches.mjs from src/data/trades.js WORK_BENCHES and the job recipes): each workbench tier, the trade Level it opens, its gold and its pace. Empty, no recipe has a bench gate and hr_bench_buy answers bad_trade. Rebuilt from repo, never restored."
+  },
+  "hr_beta_rule": {
+   "class": "operator_tunable",
+   "wiped_at_cutover": false,
+   "note": "2921-beta-players.sql: one row, the day the beta ended (null while it is on). A rebuild brings the row back with no date, and every account counts as a beta player until the date is set again. Server-only; no client grant.",
+   "replay": 1,
+   "live_value": {
+    "measured": "2026-12-25",
+    "value": [
+     {
+      "id": true,
+      "before": null
+     }
+    ],
+    "_source": "the AUTHORED DEFAULT, from the replay: the table is STAGED (2921-beta-players.sql) and not yet on production. Re-measure with --live-sql after the apply, and again when the day is set."
+   }
   },
   "hr_boss_calls": {
    "class": "seeded",
@@ -2549,6 +2567,11 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "MODERATION STATE - the fold keys of names a moderator took back (hr_mod_force_rename). One row per moderation. A rebuild returns it EMPTY, after which every moderated name (and its spacing/leet variants) becomes claimable again by anyone. Written only by hr_mod_force_rename; no client grant. Not gold, but a player-scoped row whose loss re-publishes abuse, so it is restored like player value."
+  },
+  "hr_online_time": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "2920-online-hours.sql: minutes each account had the game open, counted every five minutes. The Discord play time ranks and the beta players' list read it. The migration can rebuild only part of it, from sign-in renewals that still exist, so a restore must carry it. Server-only; no client grant."
   },
   "hr_outfit_dyes": {
    "class": "seeded",

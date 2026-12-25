@@ -213,7 +213,7 @@ export const SETWIN_TEXT = Object.freeze({
   row_dshow: 'Show in Discord',
   row_dshow_h: 'Lets the Discord bot show your heroes and post their biggest finds, kills and records.',
   row_dlink: 'Discord Account',
-  row_dlink_h: 'Earn Discord roles for hours played and progress. Everyone on the server can see them.',
+  row_dlink_h: 'Earn Discord roles for hours played and progress. Everyone there can see them.',
   row_dlink_go: 'Get Linking Code',
   row_dlink_end: 'Unlink',
   row_dcode: 'Linking Code',

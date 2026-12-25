@@ -28,7 +28,7 @@ If you are in the European Economic Area, we are the data controller for the inf
 
 ## 2. What we collect, and why
 
-**Your account.** When you create an account we receive your email address and your password. The password is handled by our sign-in service, Supabase, which keeps only a scrambled (hashed) form of it. We give your account a random ID. Your email address is used to sign you in, to send you the confirmation and password-reset messages you ask for, and to show you "Signed in as" on the characters screen. Other players never see it. The messages are sent through Resend, an email service, so Resend handles your email address and those messages. To keep you signed in, your browser stores a sign-in session on your device, along with a few small notes such as which heroes you had open in that tab; signing out removes them. The game does not set cookies.
+**Your account.** When you create an account we receive your email address and your password. The password is handled by our sign-in service, Supabase, which keeps only a scrambled (hashed) form of it. We give your account a random ID. Your email address is used to sign you in, to send you the confirmation and password-reset messages you ask for, and to show you "Signed in as" on the characters screen. We also compare addresses to tell when two accounts belong to one person. Other players never see it. The messages are sent through Resend, an email service, so Resend handles your email address and those messages. To keep you signed in, your browser stores a sign-in session on your device, along with a few small notes such as which heroes you had open in that tab; signing out removes them. The game does not set cookies.
 
 <!-- Verified in the repo: email and password through Supabase Auth (src/net/auth.js); mail host smtp.resend.com (docs/archive/design/signup-door-config-gates.md and .claude/coordination/DISCOVERIES.md, read from the live auth config on 2026-11-04). The session is kept in the device store (SESSION_CONFIG.authStore 'device') and removed on sign-out (tests/client-boot.mjs B-5). No cookie is set by our code (tests/platform-seam.mjs PS-1 forbids document.cookie) and PostHog is set to persistence 'memory'; a live browser's cookie jar was not inspected. Not in the repo: that Supabase stores a bcrypt hash. That is Supabase's documented behavior. -->
 
@@ -38,7 +38,7 @@ If you are in the European Economic Area, we are the data controller for the inf
 
 **What our Discord bot shows.** Nothing about a character by name, until you turn on **Show in Discord** in Settings, under Chat & Social. Once it is on, the bot in our Discord server can show anyone there your character's name, title, level, role, skills, outfit, worn equipment, deepest hunt and place on the leaderboards. It also posts big moments with the character's name: very rare finds and where they dropped, boss kills, depth records and level milestones. It never shows your email address or account ID. You can turn it off again at any time. A message already posted stays in Discord.
 
-**Your play time.** We count how long you have had the game open, in five-minute steps, as one total for your account. The total also covers time from before we started counting, worked out from how often your sign-in was renewed. If you link a Discord account, the total picks your play time role there. Everyone there sees the role, never the number.
+**Your play time.** We count how long you have had the game open, in five-minute steps, as totals for your account. They also cover time from before we started counting, worked out from how often your sign-in was renewed. If you link a Discord account, they pick your play time role there. Everyone there sees the role, never the number.
 
 **Linking your Discord account.** This is optional. If you link one, we store its Discord ID with your account and use it only to give you roles in our server. The roles show what your characters have done (the Level they reached, bosses beaten, a Signature found, or a record held), a rank for the hours you have had the game open, and that you played in the beta. Anyone in the server can see them, even with **Show in Discord** off. Other players in the game do not see the link. Unlink it in the same place, or with /unlink in Discord.
 
@@ -120,7 +120,7 @@ Our providers may process information in the United States and other countries. 
 * **A log of requests the server refused:** 180 days.
 * **Problem reports:** as long as needed to fix the problem.
 * **Session recordings:** deleted after 30 days.
-* **Play time:** the total, until the account is deleted.
+* **Play time:** the totals, until the account is deleted.
 * **Discord link:** until you unlink it or delete the account. If the bot still has roles to take off, the Discord ID is kept until that is done, 30 days at most.
 * **Error reports and analytics events:** kept by Sentry and PostHog under the limits we set with them.
 * **Your network address in scrambled form:** as long as your account exists.

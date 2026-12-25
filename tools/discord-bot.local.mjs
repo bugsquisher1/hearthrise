@@ -118,6 +118,9 @@ export const beyondJob = (held) => { const more = BigInt(held) & ~MAY; return mo
 /** The roles the bot could hand out (they stand under its own) that can do more than @everyone. */
 export const strongUnder = (all, top, everyone) => all.filter((r) => r.id !== everyone.id && r.position < top && BigInt(r.permissions) & ~BigInt(everyone.permissions)).map((r) => `"${r.name}"`);
 
+/** The channels where a role is let in by name: a role of the server's own that opens one is not the bot's to hand out. */
+export const opensDoor = (channels, role) => channels.filter((c) => (c.permission_overwrites || []).some((o) => o.id === role && BigInt(o.allow) !== 0n)).map((c) => `#${c.name}`);
+
 async function roles(on, go) {
   if (!go) { console.log((on ? ['the bot holds nothing beyond Manage Roles, reading and writing', `${ROLES.length} earned roles on the server, with no permissions`, 'their ids and the bot token to the function'] : ['the function forgets the bot token']).map((s, i) => `${i + 1}. ${s}`).join('\n') + '\nDry run. Add --go.'); return 0; }
   const db = 'Bearer ' + secret(join(homedir(), '.supabase-token'));
@@ -131,9 +134,12 @@ async function roles(on, go) {
   /* Manage Roles hands out any role under the bot's own, so one with powers there is a power the token has */
   const strong = strongUnder(all, top, everyone);
   if (strong.length) { console.error(`REFUSED: move the bot's role under ${strong.join(', ')}: whoever held the token could give those out`); return 2; }
+  const channels = await api('server channels', `${at}/channels`, 'GET', bot);
   for (const r of ROLES) {
     let had = all.find((x) => x.name === r.name);
     if (had && (had.permissions !== '0' || had.managed || had.position >= top)) { console.error(`REFUSED: the server's "${r.name}" role has permissions or stands above the bot`); return 2; }
+    const doors = had ? opensDoor(channels, had.id) : [];
+    if (doors.length) { console.error(`REFUSED: the server's "${r.name}" role opens ${doors.join(', ')}: whoever earns it would get in`); return 2; }
     if (!had) had = await api('role ' + r.name, `${at}/roles`, 'POST', bot, { name: r.name, color: r.color, permissions: '0', hoist: false, mentionable: false });
     ids[r.key] = had.id;
   }

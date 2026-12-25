@@ -21,7 +21,7 @@ export const ROLES = [
   { key: 'play_3', name: 'Regular', color: 0x7a9a4e },
   { key: 'play_2', name: 'Lodger', color: 0xa67c52 },
   { key: 'play_1', name: 'Passerby', color: 0x8f8a80 },
-  /* an account made before the beta ended (hr_beta_player) */
+  /* an account made and confirmed before the beta ended (hr_beta_player) */
   { key: 'beta_tester', name: 'Beta Tester', color: 0xd9a441 },
 ];
 const MOVES = 20, REFUSALS = 3;   // changes a call: Discord allows about this many in a few seconds

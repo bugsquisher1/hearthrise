@@ -12,11 +12,12 @@
 -- TWO TOTALS. open_min is everything. ranked_min is at most twelve hours a day (UTC), so a page left open all day counts no more than a long day's play.
 -- NOBODY WRITES IT but this job: no page sends a number, and no request role reads or writes the table.
 -- THE HOURS FROM BEFORE. Nothing counted them, but an open page renews its sign-in about once an hour and auth.refresh_tokens keeps every renewal. Two
---   renewals of one sign-in up to 66 minutes apart are time with the page open; the last one before a longer gap counts as half an hour. An account
---   that already has a row is left alone, so a second apply adds nothing.
+--   renewals of one sign-in up to 66 minutes apart are time with the page open; the last one before a longer gap counts as half an hour. Signing
+--   out drops a sign-in and its renewals with it, so this can only be too low: 0 here is not "never played". An account that already has a row is
+--   left alone, so a second apply adds nothing.
 -- COST. One statement every five minutes: a read of social_presence (a row an account) and one small row written for each account online.
 -- EDGE: hr-accrue does not move. CLIENT: either order.
--- REVERSIBLE: unschedule hr-online-count; drop function public.hr_online_count(); drop table public.hr_online_time; delete its hr_account_data_map row.
+-- REVERSIBLE: unschedule hr-online-count; drop function public.hr_online_count(uuid); drop table public.hr_online_time; delete its hr_account_data_map row.
 -- ════════════════════════════════════════════════════════════════════════
 
 do $mig$
@@ -40,8 +41,8 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('hr_online_time', 'user_id', 'fk', 'own', '{}', '{}', 'How long the player has had the game open. Goes with the account by its foreign key.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
--- five minutes to every account whose page said it is open in the last two; how many
-create or replace function public.hr_online_count()
+-- five minutes to every account whose page said it is open in the last two; how many. p_only: this account alone (the self-check's)
+create or replace function public.hr_online_count(p_only uuid default null)
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
   c_step constant int := 5; c_day constant int := 720;
@@ -49,6 +50,7 @@ declare
 begin
   insert into public.hr_online_time as t (user_id, open_min, ranked_min, day, day_min, counted_at)
     select sp.user_id, c_step, c_step, v_day, c_step, now() from public.social_presence sp where sp.seen_at > now() - interval '2 minutes' and sp.seen_at <= now() + interval '1 minute'
+       and (p_only is null or sp.user_id = p_only)
   on conflict (user_id) do update set
       open_min = t.open_min + c_step,
       ranked_min = t.ranked_min + least(c_step, greatest(0, c_day - case when t.day = excluded.day then t.day_min else 0 end)),
@@ -58,7 +60,7 @@ begin
   get diagnostics v_n = row_count;
   return v_n;
 end $fn$;
-revoke all on function public.hr_online_count() from public, anon, authenticated, service_role;
+revoke all on function public.hr_online_count(uuid) from public, anon, authenticated, service_role;
 
 -- ── the hours from before this file ──
 do $mig$
@@ -95,22 +97,22 @@ declare
   v_role text; t public.hr_online_time;
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
-    if has_table_privilege(v_role, 'public.hr_online_time', 'select, insert, update, delete') or has_function_privilege(v_role, 'public.hr_online_count()', 'execute') then
+    if has_table_privilege(v_role, 'public.hr_online_time', 'select, insert, update, delete') or has_function_privilege(v_role, 'public.hr_online_count(uuid)', 'execute') then
       raise exception '2920 §4: % reaches the hours', v_role; end if;
   end loop;
   begin
     insert into auth.users (id) values (c_on), (c_off) on conflict (id) do nothing;
     insert into public.social_presence (user_id, slot, seen_at) values (c_on, 0, now() - interval '55 seconds'), (c_off, 0, now() - interval '3 minutes');
-    perform public.hr_online_count(); perform public.hr_online_count();
+    perform public.hr_online_count(c_on); perform public.hr_online_count(c_on); perform public.hr_online_count(c_off);
     if exists (select 1 from public.hr_online_time where user_id = c_off) then raise exception '2920 §4: a closed page was counted'; end if;
     select * into t from public.hr_online_time where user_id = c_on;
     if (t.open_min, t.ranked_min) is distinct from (5::bigint, 5::bigint) then raise exception '2920 §4: two runs at once gave % minutes', t.open_min; end if;
     update public.hr_online_time set open_min = 1000, ranked_min = 718, day_min = 718, counted_at = now() - interval '5 minutes' where user_id = c_on;
-    perform public.hr_online_count();
+    perform public.hr_online_count(c_on);
     select * into t from public.hr_online_time where user_id = c_on;
     if (t.open_min, t.ranked_min, t.day_min) is distinct from (1005::bigint, 720::bigint, 723) then raise exception '2920 §4: past twelve hours the row reads %', to_jsonb(t); end if;
     update public.hr_online_time set day = day - 1, counted_at = now() - interval '5 minutes' where user_id = c_on;
-    perform public.hr_online_count();
+    perform public.hr_online_count(c_on);
     select * into t from public.hr_online_time where user_id = c_on;
     if (t.open_min, t.ranked_min, t.day_min) is distinct from (1010::bigint, 725::bigint, 5) then raise exception '2920 §4: a new day reads %', to_jsonb(t); end if;
     raise exception using errcode = 'HRC20', message = '2920 §4 complete - rolling back';

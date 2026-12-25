@@ -29,7 +29,7 @@
 //               tool refuses a bot that can do more than its job
 //   DB-HOURS    an account online counts five minutes a run, once however often it runs; twelve hours of a day count toward a rank; the renewals of a
 //               sign-in from before become hours, a closed night does not; a second apply adds nothing; the five marks each earn their one role
-//   DB-BETA     a beta player is an account with a confirmed email from before the day set: no banned one, no maker's, however many hours or none;
+//   DB-BETA     a beta player is an account with a confirmed email from before the day set: no banned one, none being deleted, no maker's, no test, however many hours or none;
 //               one person with two tagged addresses is one row of the list; no request role reads any of it
 //   DB-EVENTS   an event that is only for testers is never listed; one for everyone is
 //
@@ -46,7 +46,7 @@ import { bossIds, discordBook } from '../tools/lib/discord-book.mjs';
 import { OUTFITS, OUTFIT_VERSIONS, outfitSprite } from '../src/data/hunt-outfits.js';
 import { ROLES as BOT_ROLES } from '../services/discord-bot/roles.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
-import { beyondJob, bossSql, clean, feedOff, strongUnder, unpin } from '../tools/discord-bot.local.mjs';
+import { beyondJob, bossSql, clean, feedOff, opensDoor, strongUnder, unpin } from '../tools/discord-bot.local.mjs';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), BOT = join(ROOT, 'services', 'discord-bot');
@@ -216,6 +216,7 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
   if (beyondJob(0x10000000n) || !beyondJob(8n) || !beyondJob(0x20n) || !beyondJob(0x10000000n | 4n) || !beyondJob(1n << 40n)) fail('DB-ROLES the deploy tool lets a bot with other powers hand its token over');
   const everyone = { id: '0', name: '@everyone', position: 0, permissions: '1024' }, under = (position, permissions) => strongUnder([everyone, { id: '1', name: 'Mods', position, permissions }], 5, everyone).length;
   if (!under(3, '8') || under(3, '1024') || under(7, '8')) fail('DB-ROLES the deploy tool misses a strong role the bot could hand out');
+  if (js(opensDoor([{ name: 'staff', permission_overwrites: [{ id: '7', allow: '1024', deny: '0' }] }, { name: 'general', permission_overwrites: [{ id: '7', allow: '0', deny: '2048' }] }, { name: 'plain' }], '7')) !== js(['#staff'])) fail('DB-ROLES the deploy tool reuses a role that opens a private channel');
   for (const bad of ['a\nb', '', 'a b']) { let threw = false; try { clean(bad); } catch (e) { threw = !e.message.includes(bad || 'x\n'); } if (!threw) fail('DB-ROLES a broken secret file is used or quoted'); }
   if (clean(' ok.1-2_3\n') !== 'ok.1-2_3') fail('DB-ROLES a good secret file is refused');
   if (new Set(ROLES.map((x) => x.key)).size !== ROLES.length || ROLES.some((x) => !/^[a-z]+_[a-z0-9]+$/.test(x.key))) fail('DB-ROLES the list of roles');
@@ -494,14 +495,18 @@ async function linkRules(db, { one, as, fail }) {
 }
 
 async function betaRules(db, { one, as, fail, hoursText }) {
-  const id = (n) => `000000${n}-0000-4000-a000-000000002921`, [P, TWO, GM, MINE, LATE, RAW, BAD] = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(id);
+  const id = (n) => `000000${n}-0000-4000-a000-000000002921`, NAMES = ['P', 'TWO', 'GM', 'MINE', 'LATE', 'RAW', 'BAD', 'SLOW', 'GOING', 'TEST'], IDS = NAMES.map((_, i) => id('c' + i)), [P, TWO, GM, MINE, LATE, RAW, BAD, SLOW, GOING, TEST] = IDS;
   await db.exec(`alter table auth.users add column if not exists email_confirmed_at timestamptz; alter table auth.users add column if not exists created_at timestamptz;
     create table if not exists auth.refresh_tokens (id bigserial primary key, user_id varchar, session_id uuid, created_at timestamptz)`);
-  for (const [u, email, made, confirmed] of [[P, 'ann@example.test', '2026-12-01', true], [TWO, 'Ann+two@example.test', '2026-12-02', true], [GM, 'maker+gm@example.test', '2026-12-01', true],
-    [MINE, 'maker+qa@example.test', '2026-12-01', true], [LATE, 'late@example.test', '2027-02-10', true], [RAW, 'raw@example.test', '2026-12-01', false], [BAD, 'bad@example.test', '2026-12-01', true]])
-    await db.query('insert into auth.users (id, email, created_at, email_confirmed_at) values ($1, $2, $3, $4)', [u, email, made, confirmed ? made : null]);
+  for (const [u, email, made, confirmed] of [[P, 'ann@gmail.com', '2026-12-01', true], [TWO, 'A.nn+two@googlemail.com', '2026-12-02', true], [GM, 'maker+gm@example.test', '2026-12-01', true],
+    [MINE, 'maker+qa@example.test', '2026-12-01', true], [LATE, 'late@example.test', '2027-02-10', true], [RAW, 'raw@example.test', '2026-12-01', false], [BAD, 'bad@example.test', '2026-12-01', true],
+    [SLOW, 'slow@example.test', '2026-12-01', '2027-02-10'], [GOING, 'going@example.test', '2026-12-01', true], [TEST, 'test@example.test', '2026-12-01', true]])
+    await db.query('insert into auth.users (id, email, created_at, email_confirmed_at) values ($1, $2, $3, $4)', [u, email, made, confirmed === true ? made : confirmed || null]);
   await db.query("insert into public.hr_gm_accounts (user_id, note) values ($1, 'probe')", [GM]);
   await db.query('insert into public.hr_bans (user_id) values ($1)', [BAD]);
+
+  await db.query("insert into public.hr_account_deletions (user_id, stand_in, requested_at, purge_at) values ($1, gen_random_uuid(), now(), now() + interval '7 days')", [GOING]);
+  await db.query("insert into public.hr_lb_hidden (user_id, slot, reason, note) values ($1, null, 'test', 'probe')", [TEST]);
 
   /* ── the hours ── */
   const row = async (u) => (await db.query('select open_min::int as open, ranked_min::int as ranked, day_min as day from public.hr_online_time where user_id = $1', [u])).rows[0] || null;
@@ -528,15 +533,19 @@ async function betaRules(db, { one, as, fail, hoursText }) {
   if ((await row(P)).open !== 9999) fail('DB-HOURS a second apply wrote over the hours');
 
   /* ── who is a beta player ── */
-  const beta = async () => { const out = []; for (const [n, u] of Object.entries({ P, TWO, GM, MINE, LATE, RAW, BAD })) if (await one('select public.hr_beta_player($1)', [u])) out.push(n); return out.join(); };
-  if (await beta() !== 'P,TWO,LATE') fail('DB-BETA while the beta is on: ' + await beta());
+  const beta = async () => { const out = []; for (const [n, u] of NAMES.map((n, i) => [n, IDS[i]])) if (await one('select public.hr_beta_player($1)', [u])) out.push(n); return out.join(); };
+  if (await beta() !== 'P,TWO,LATE,SLOW') fail('DB-BETA while the beta is on: ' + await beta());
   await db.exec("update public.hr_beta_rule set before = '2027-01-28'");
   if (await beta() !== 'P,TWO') fail('DB-BETA once it is over: ' + await beta());
   await db.exec('delete from public.hr_online_time');
   if (await beta() !== 'P,TWO') fail('DB-BETA the hours decide it: ' + await beta());
   await db.query("insert into public.hr_online_time (user_id, open_min, ranked_min, day, day_min, counted_at) values ($1, 6000, 4500, current_date, 0, now()), ($2, 60, 60, current_date, 0, now())", [TWO, P]);
   const list = (await db.query('select * from public.hr_beta_list()')).rows.filter((r) => [P, TWO].includes(r.account));
-  if (list.length !== 1 || list[0].account !== TWO || list[0].accounts !== 2 || Number(list[0].hours) !== 101 || list[0].rank !== 3 || js(list).includes('@')) fail('DB-BETA one person with two accounts reads ' + js(list));
+  if (list.length !== 1 || list[0].account !== TWO || list[0].accounts.length !== 2 || list[0].banned || Number(list[0].hours) !== 101 || list[0].rank !== 3 || js(list).includes('@')) fail('DB-BETA one person with two accounts reads ' + js(list));
+  await db.query('insert into public.hr_bans (user_id) values ($1)', [TWO]);
+  const [left] = (await db.query('select * from public.hr_beta_list() where account = $1', [P])).rows;
+  if (!left || left.accounts.length !== 1 || left.banned !== true) fail('DB-BETA a banned player\'s other account reads ' + js(left));
+  await db.query('delete from public.hr_bans where user_id = $1', [TWO]);
   for (const role of ['anon', 'authenticated', 'service_role']) for (const sql of ['select count(*)::int from public.hr_beta_list()', `select public.hr_beta_player('${P}')`, 'select count(*)::int from public.hr_beta_rule'])
     if (!(await as(role, sql)).raised) fail(`DB-BETA ${role} may run ${sql}`);
 
@@ -635,10 +644,15 @@ const HOURLY = [
 const BETAS = [
   ['DB-BETA', "or v_u->>'email_confirmed_at' is null", ''],
   ['DB-BETA', '>= v_before, true)', '>= v_before, true) and false'],
+  ['DB-BETA', "greatest((v_u->>'created_at')::timestamptz, (v_u->>'email_confirmed_at')::timestamptz)", "(v_u->>'created_at')::timestamptz"],
+  ['DB-BETA', 'd.user_id = p_user)', 'false)'],
+  ['DB-BETA', "h.reason = 'test')", 'false)'],
+  ['DB-BETA', "replace(x.name, '.', '')", 'x.name'],
+  ['DB-BETA', 'where public.hr_beta_person(xu.email) = p.person)', 'where false)'],
   ['DB-BETA', 'where b.user_id = p_user)', 'where false)'],
   ['DB-BETA', "g.user_id = p_user or public.hr_beta_person(gu.email) = public.hr_beta_person(v_u->>'email')", 'g.user_id = p_user'],
   ['DB-BETA', 'coalesce(public.hr_beta_person(u.email), u.id::text)', 'u.id::text'],
-  ['DB-HOURS', 'array[5, 25, 75, 200, 500]::bigint[]);', 'array[5, 25, 75, 200, 499]::bigint[]);'],
+  ['DB-HOURS', 'array[5, 25, 75, 200, 500]::bigint[]), 0);', 'array[5, 25, 75, 200, 499]::bigint[]), 0);'],
   ['DB-HOURS', 'public.hr_play_rank((select t.ranked_min', 'public.hr_play_rank((select t.open_min'],
 ];
 

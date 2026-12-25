@@ -139,7 +139,7 @@ export const SETTINGS = {
   'Show in Discord': 'Pokazuj na Discordzie',
   'Lets the Discord bot show your heroes and post their biggest finds, kills and records.': 'Bot na Discordzie może pokazywać twoich bohaterów oraz ich najlepsze łupy, zabójstwa i rekordy.',
   'Discord Account': 'Konto Discord',
-  'Earn Discord roles for hours played and progress. Everyone on the server can see them.': 'Zdobywaj role na Discordzie za godziny gry i postępy. Widzą je wszyscy na serwerze.',
+  'Earn Discord roles for hours played and progress. Everyone there can see them.': 'Zdobywaj role na Discordzie za godziny gry i postępy. Widzą je wszyscy.',
   Controls: 'Sterowanie',
   'Keys.': 'Klawisze.',
   Account: 'Konto',

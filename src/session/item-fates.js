@@ -2,14 +2,14 @@
 // src/session/item-fates.js — WHERE THE LAST OF AN ITEM WENT, for the hunt report's Loot Kept (src/shell/windows/report-side.js; 2026-12-25: a hat sold
 // at the Shop still stood there like one in the bag).
 //
-// The account's intent ledger names every press and its answer. A stack that was in a hero's bag before one and is in it no more after it was sold, stored
-// or given by it, from whichever window. The hero holding one again forgets it. Kept in memory: after a reload the report says the item is in no bag.
+// The account's intent ledger names every press and its answer. A stack that was in a hero's bag before one and is in it no more after it was sold, stored,
+// given or listed by it, from whichever window. The hero holding one again forgets it. Kept in memory: after a reload the report says the item is in no bag.
 //   followFates(session)      hear one hero (src/app/game-half.js hands every new session here)
-//   fateOf(sessions, item)    { how: 'sold' | 'stored' | 'given', to: the slot it was given to or null }, the latest among them, or null
+//   fateOf(sessions, item)    { how: 'sold' | 'stored' | 'given' | 'listed', to: the slot it was given to or null }, the latest among them, or null
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf } from './item-sections.js';
 
-const HOW = Object.freeze({ vendor_sell_many: 'sold', bank_move: 'stored', bank_move_many: 'stored', item_give: 'given', item_give_many: 'given', loot_dispatch: 'stored' });
+const HOW = Object.freeze({ vendor_sell_many: 'sold', bank_move: 'stored', bank_move_many: 'stored', item_give: 'given', item_give_many: 'given', market_list: 'listed', loot_dispatch: 'stored' });
 const heard = new WeakMap(), fates = new WeakMap();
 let seq = 0;
 

@@ -223,6 +223,7 @@ export const SUMMARY = {
   rp_blessing_used: 'Usada, {xp} XP Preservado',
   rp_loot: 'Itens Guardados',
   rp_gone: 'Não está mais no inventário',
+  rp_listed: 'À Venda no Mercado',
   rp_held: 'Com {name}',
   rp_highlights: 'Destaques da Caçada',
   rp_first: 'Primeiro Abate',

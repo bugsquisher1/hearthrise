@@ -1203,10 +1203,10 @@ async function upgradeRule({ fails, open, shot }) {
 /* EI-28 WHAT BECAME OF A FIND (2026-12-25: gear stood in Loot Kept after it was sold). The hunt's record keeps it; the square and the line say where it went. */
 async function wentRule({ fails, open, shot }) {
   const base = homeReport(false, 15120000), act = HS + '.rp-act', at = (it) => HS + '.rp-loot [data-it="' + it + '"]', bag = { rat_tail: 38, bones: 4, bronze_helm: 1, leather_boots: 1 };
-  base.residue.huntSummaries[0].loot = Object.entries(bag).concat([['bronze_sword', 1]]);
+  base.residue.huntSummaries[0].loot = Object.entries(bag).concat([['bronze_sword', 1], ['shrimp', 2]]);
   const two = clone([TWO[0], TWO[1]]);
   base.mutateEnv(two[0]);
-  two.forEach((e, i) => { Object.assign(e, { name: ['Tyler', 'Jory'][i], hero_slots: [0, 1], equipment: { weapon: i ? 'bronze_dagger' : 'bronze_sword' }, inventory: i ? {} : Object.assign({}, bag) }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: ['Tyler', 'Jory'][k] })); });
+  two.forEach((e, i) => { Object.assign(e, { name: ['Tyler', 'Jory'][i], hero_slots: [0, 1], equipment: { weapon: i ? 'bronze_dagger' : 'bronze_sword' }, inventory: i ? { shrimp: 2 } : Object.assign({}, bag) }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: ['Tyler', 'Jory'][k] })); });
   two[0].client_state = clone(base.residue);
   const o = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(two) });
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bones'), 8000))) { fails.push('EI-28 CONTROL: the report keeps no bones'); await o.ctx.close(); return; }
@@ -1226,8 +1226,18 @@ async function wentRule({ fails, open, shot }) {
   await read('bones'); await o.page.click(act + ' [data-hs-act="rare-stow"]'); await o.page.waitForTimeout(700);
   await want('one taken out again', 'rat_tail', /^lit\|\|\|.*\|Deposit$/);
   if (o.errors.length) fails.push('EI-28 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  /* given in the Inventory to a hero who was not in this hunt (played on a local copy 2026-12-25: it read "No longer in the inventory"), and one held there after a reload */
+  await want('one only a hero who was not in the hunt holds', 'shrimp', /^dim\|\|\|Held by Jory\|$/);
+  press('hr_item_give', () => { delete two[0].inventory.leather_boots; two[1].inventory = { shrimp: 2, leather_boots: 1 }; });
+  const IV = '[data-hs-win="inventory"] ';
+  await o.page.keyboard.press('b'); await wait(o.page, (q) => !!document.querySelector(q), IV + '[data-item="leather_boots"]', 6000);
+  await o.page.waitForTimeout(600); await o.page.click(IV + '[data-item="leather_boots"]'); await o.page.waitForTimeout(500);
+  if (!(await o.page.$('[data-hs-act="m-give"]'))) await o.page.click('[data-hs-act="it-ask"][data-ask="give"]').catch(() => {});
+  await o.page.click('[data-hs-act="m-give"]', { timeout: 5000 }).catch(() => fails.push('EI-28 CONTROL: no Give in the Inventory')); await o.page.waitForTimeout(900);
+  if (!(await o.page.$(at('leather_boots')))) { await o.page.keyboard.press('Escape'); await o.page.waitForTimeout(400); await openReport(o); }
+  await want('one given to him in the Inventory', 'leather_boots', /^dim\|given\|mark\|Given to Jory\|$/);
   const got = await o.page.evaluate(fatesHeard);
-  if (got.join() !== 'sold,,given1,sold,stored,,') fails.push('EI-28 what other windows do is heard as ' + got.join());
+  if (got.join() !== 'sold,,given1,sold,stored,listed,,') fails.push('EI-28 what other windows do is heard as ' + got.join());
   await o.ctx.close();
 }
 
@@ -1244,8 +1254,9 @@ async function fatesHeard() {
   const ask = (verb, run, more) => ledger.track(verb, async () => { run(); return Object.assign({ ok: true }, more); });
   await ask('vendor_sell_many', () => a.land({ bone: 2, ore: 2, tail: 3, cap: 1 }));
   await ask('item_give', () => { a.land({ bone: 2, ore: 2, tail: 3 }); b.land({ cap: 1 }); });
-  await ask('loot_dispatch', () => a.land({ bone: 2 }), { dispatch: { sold: { items: { tail: 3 } } } });
-  const out = ['hat', 'bone', 'cap', 'tail', 'ore'].map(said);
+  await ask('loot_dispatch', () => a.land({ bone: 2, gem: 1 }), { dispatch: { sold: { items: { tail: 3 } } } });
+  await ask('market_list', () => a.land({ bone: 2 }));
+  const out = ['hat', 'bone', 'cap', 'tail', 'ore', 'gem'].map(said);
   await ask('eat', () => a.land({}));
   out.push(said('bone'));
   a.land({ hat: 1 });
@@ -1299,6 +1310,7 @@ const MUTANTS = [
   ['EI-26 no comparison under the pointer', 'src/shell/windows/hunt-summary.js', "renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);", 'renderHuntSummary.events = Object.freeze([]);'],
   ['EI-26 the comparison names no Trait\'s words', 'src/shell/pair-view.js', "traitRules(piece || id).map((r) => [r.head, r.text])", "traitRules(piece || id).map((r) => [r.head, ''])"],
   ['EI-26 Escape closes the report too', 'src/shell/pair-view.js', "if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } e.stopPropagation();", "if (e.key === 'Escape') shut();"],
+  ['EI-28 a hero who was not in the hunt is never named', 'src/shell/windows/report-stage.js', 'heroes, account, kept: haul', 'heroes, kept: haul'],
   ['EI-28 a deposited find stays lit', 'src/shell/windows/report-side.js', "cls(b, 'is-dep', !!gone);", "cls(b, 'is-dep', false);"],
   ['EI-28 Deposit stays on a find in Storage', 'src/shell/windows/report-side.js', '!!on || !!st.give || !!gone);', '!!on || !!st.give);'],
   ['EI-28 a find back in the bag stays marked', 'src/session/item-fates.js', 'mine.delete(id);', 'mine.has(id);'],

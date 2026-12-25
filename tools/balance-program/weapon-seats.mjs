@@ -3,7 +3,7 @@
 // tools/balance-program/weapon-seats.mjs — EVERY WEAPON TYPE IN THE SAME SEAT, ON THE REAL ENGINE (2026-12-25: "strengthen dual axes").
 //
 //   node tools/balance-program/weapon-seats.mjs --out /tmp/seats.jsonl [--ways axes,sword] [--comps solo,mage4,bow4] [--bars basic,all]
-//        [--roads first,none] [--gear mid] [--dice 0,1] [--hours 3] [--grounds muster_barrows:62,...] [--set '<json>'] [--workers <cpus>]
+//        [--roads first,none] [--gear mid] [--dice 0,1] [--hours 3] [--grounds muster_barrows:62,...] [--risk bold] [--depth 25] [--workers <cpus>]
 //   node tools/balance-program/weapon-seats.mjs --report /tmp/seats.jsonl [--against /tmp/changed.jsonl] [--by ground|comp]
 //
 // A CELL is one ground at a Level in the middle of its band and one party with one seat to fill: the seat's hero alone, or beside a Sword &
@@ -12,6 +12,8 @@
 //   bars    basic (what the Basic Setup button writes) · all (every ability the weapon holds at that skill, each on the trigger a new slot
 //           starts with) · basic+<ability> (one ability added)
 //   roads   first (auto-spend along the weapon's first Road, no Vow) · none · <road id> (that Road) · <road id>! (its Vow sworn too)
+//   risk    steady unless asked · depth: the Depth the hunt starts at, which is its Depth Limit too past 20 (none: where a hunt opens). Only Bold
+//           stands past Depth 20, and a party that can't hold a Depth falls back from it: the report shows the Depth held
 //   --out is resumed: a line already in it is not played again. To try another number, copy src, tools, tests, docs and supabase to another folder
 //           (never a link: node then reads the first tree), edit it there, run that copy's file, and hand its lines to --report as --against.
 // PAY is Level XP an hour over the hours table at the hero's Level (1.00: the pace the game is built on), read after the first 35% of the hunt
@@ -38,9 +40,9 @@ const COMPS = Object.freeze({ solo: [null], mage4: ['tank', null, 'mage', 'heale
 const GROUNDS = 'millrace_sewer:8,wickstead:15,quickthorn_maze:22,bellstone_cut:30,greenfire_smelter:41,hasks_ford:46,muster_barrows:62,hobbs_fell:66,pyre_field:80,krells_hold:95,lime_kilns:108,sallow_moss:122';
 
 async function builder() {
-  const [{ loadGridData, MAIN }, { loadKits }, R, RD, AB, DG, PL, BS, XP, SUP, SB, DH] = await Promise.all(['tools/balance-program/progression-grid.mjs',
+  const [{ loadGridData, MAIN }, { loadKits }, R, RD, AB, DG, PL, BS, XP, SUP, SB, DH, DS] = await Promise.all(['tools/balance-program/progression-grid.mjs',
     'tools/balance-program/grid-kit.mjs', 'src/core/roads.js', 'src/data/roads.js', 'src/data/abilities.js', 'src/data/danger.js', 'tools/balance-sim/played.mjs',
-    'src/shell/basic-setup.js', 'src/core/xp.js', 'src/data/supplies.js', 'src/data/supply-basics.js', 'src/core/hunt/danger.js'].map(imp));
+    'src/shell/basic-setup.js', 'src/core/xp.js', 'src/data/supplies.js', 'src/data/supply-basics.js', 'src/core/hunt/danger.js', 'src/session/danger-sections.js'].map(imp));
   const D = await loadGridData(ROOT), K = await loadKits(ROOT);
   const storeOf = (kind, cooked) => (SB.BASIC_SUPPLIES.find((b) => b.kind === kind && b.partner === cooked) || {}).id;
   const learnedOf = (weapon, road, L) => {
@@ -70,18 +72,26 @@ async function builder() {
     return { temper: plan.temperSteps, learned: learnedOf(weapon, own ? c.road : 'first', L), seat: { style, role, levelXp: XP.charXpForLevel(L), equipment: kit, bar, options: { ...PL.PLAYED_OPTIONS[role] },
       skills: Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, XP.skillXpForLevel(k, sk[k] || 1)])), bag: /^bronze_(arrows|bolts)$/.test(kit.ammo || '') ? { [kit.ammo]: { loaded: 1 } } : {} } };
   }
+  /* the first step the game's screen reads as Depth `d` on ground `g` (src/session/danger-sections.js depthOf); none asked for: where a hunt opens there */
+  const startOf = (c) => {
+    const g = DG.DANGER_GROUNDS[c.ground];
+    if (!c.depth) return DG.openStepOf(g);
+    for (let s = g.floorStep; s <= DG.DANGER.stepMax; s++) if (DS.depthOf(c.ground, s).depth >= c.depth) return s;
+    return g.topStep;
+  };
   const cellOf = (c) => {
     const at = COMPS[c.comp].indexOf(null), hs = COMPS[c.comp].map((s, i) => heroOf(s || c.way, i, c, i === at));
     return { id: c.key, ground: c.ground, seats: hs.map((h) => h.seat), profile: 'played', supply: 'store', deathRule: 'real', blessings: 1, holdLevel: true, personalLoot: true, trace: true,
-      options: { risk: 'steady', danger: DG.openStepOf(DG.DANGER_GROUNDS[c.ground]) }, hours: c.hours, seeds: 1, seedBase: 9000 + c.dice, learnedBySeat: hs.map((h) => h.learned), ...(hs[0].temper ? { temperSteps: hs[0].temper } : {}) };
+      options: { risk: c.risk || 'steady', danger: startOf(c), ...(c.depth ? { depthLimit: Math.max(DG.DEPTHS, c.depth) } : {}) }, hours: c.hours, seeds: 1, seedBase: 9000 + c.dice, learnedBySeat: hs.map((h) => h.learned), ...(hs[0].temper ? { temperSteps: hs[0].temper } : {}) };
   };
   const pace = (L) => (XP.charXpForLevel(L + 1) - XP.charXpForLevel(L)) / DH.hoursForLevel(L);
   const read = (c, res) => {
     const at = COMPS[c.comp].indexOf(null), from = c.hours * H * SETTLED;
     const pay = res.heroes.map((h) => { const t = h.xpTrace || [], a = t.filter((e) => e[0] <= from).pop() || [0, 0, 0], b = t[t.length - 1] || a; return b[2] - a[2] > 0.05 ? (b[1] - a[1]) / (b[2] - a[2]) / pace(h.level) : 0; });
+    const held = (res.party.danger || []).filter((e) => e[1] > from).map((e) => DS.depthOf(c.ground, e[2]).depth);   // each pull's Depth, as the screen shows it
     const h = res.heroes[at], dps = res.heroes.map((x) => x.dps);
     return { pay: pay.reduce((a, b) => a + b, 0) / pay.length, own: pay[at], dps: h.dps, partyDps: dps.reduce((a, b) => a + b, 0), taken: h.takenPerH, deaths: res.heroes.reduce((a, x) => a + x.deaths, 0), store: h.storePerH,
-      kills: res.party.killsPerH, by: h.dealtBy, casts: h.castsPerH, step: (res.party.danger || []).slice(-1).map((e) => e[3])[0] };
+      kills: res.party.killsPerH, by: h.dealtBy, casts: h.castsPerH, step: (res.party.danger || []).slice(-1).map((e) => e[3])[0], depth: held.length ? held.reduce((a, d) => a + d, 0) / held.length : null };
   };
   return { cellOf, read };
 }
@@ -101,6 +111,8 @@ async function main() {
   const list = (k, d) => arg(k, d).split(',').filter(Boolean), hours = Number(arg('hours', 2)), jobs = [];
   for (const dice of list('dice', '0,1')) for (const g of list('grounds', GROUNDS)) for (const comp of list('comps', 'mage4,bow4,solo')) for (const gear of list('gear', 'mid')) for (const bar of list('bars', 'basic')) for (const road of list('roads', 'first')) for (const way of list('ways', DAMAGE_WAYS.join(','))) {
     const [ground, level] = g.split(':'), c = { way, ground, level: Number(level), comp, gear, bar, road, dice: Number(dice), hours };
+    if (arg('risk')) c.risk = arg('risk');
+    if (arg('depth')) c.depth = Number(arg('depth'));
     jobs.push({ ...c, key: Object.values(c).join('|') });
   }
   const done = new Set(existsSync(out) ? readFileSync(out, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((l) => l.out).map((l) => l.key) : []);
@@ -128,7 +140,7 @@ const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 const se = (v) => { const m = mean(v); return v.length > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length - 1) / v.length) : NaN; };
 const pct = (x) => (x >= 0 ? '+' : '') + (100 * x).toFixed(1) + '%';
 const load = (f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((l) => l.out);
-const cellKey = (l) => [l.ground, l.level, l.comp, l.gear, l.dice, l.hours].join('|');
+const cellKey = (l) => [l.ground, l.level, l.comp, l.gear, l.dice, l.hours, l.risk, l.depth].join('|');
 function report(file, against) {
   const lines = load(file), base = new Map(), by = arg('by');
   /* the yardstick of a cell: the mean of every weapon on its Basic Setup and first Road there */
@@ -136,9 +148,9 @@ function report(file, against) {
   const whole = new Map([...base].filter(([, v]) => v.length === DAMAGE_WAYS.length).map(([k, v]) => [k, { pay: mean(v.map((l) => l.out.pay)), dps: mean(v.map((l) => l.out.dps)) }]));
   const show = (xs, title) => {
     const rows = new Map();
-    for (const l of xs) { const b = whole.get(cellKey(l)); if (!b) continue; const k = [l.way, l.bar, l.road, l.changed ? 'changed' : '', by ? l[by] : l.comp === 'solo' ? 'solo' : 'party'].join(' | '); (rows.get(k) || rows.set(k, []).get(k)).push({ pay: l.out.pay / b.pay - 1, dps: l.out.dps / b.dps - 1, d: l.out.deaths }); }
-    console.log('\n' + title + '\nweapon | bar | road | | where'.padEnd(66) + 'hunts   XP against the mean      own damage   deaths');
-    for (const [k, v] of [...rows].sort((a, b) => a[0].split(' | ').pop().localeCompare(b[0].split(' | ').pop()) || mean(b[1].map((x) => x.pay)) - mean(a[1].map((x) => x.pay)))) console.log(k.padEnd(65) + String(v.length).padStart(5) + pct(mean(v.map((x) => x.pay))).padStart(10) + (' ±' + (200 * se(v.map((x) => x.pay))).toFixed(1)).padEnd(9) + pct(mean(v.map((x) => x.dps))).padStart(12) + String(v.reduce((a, x) => a + x.d, 0)).padStart(8));
+    for (const l of xs) { const b = whole.get(cellKey(l)); if (!b) continue; const k = [l.way, l.bar, l.road, l.changed ? 'changed' : '', by ? l[by] : l.comp === 'solo' ? 'solo' : 'party'].join(' | '); (rows.get(k) || rows.set(k, []).get(k)).push({ pay: l.out.pay / b.pay - 1, dps: l.out.dps / b.dps - 1, d: l.out.deaths, at: l.out.depth }); }
+    console.log('\n' + title + '\nweapon | bar | road | | where'.padEnd(66) + 'hunts   XP against the mean      own damage   deaths   Depth');
+    for (const [k, v] of [...rows].sort((a, b) => a[0].split(' | ').pop().localeCompare(b[0].split(' | ').pop()) || mean(b[1].map((x) => x.pay)) - mean(a[1].map((x) => x.pay)))) console.log(k.padEnd(65) + String(v.length).padStart(5) + pct(mean(v.map((x) => x.pay))).padStart(10) + (' ±' + (200 * se(v.map((x) => x.pay))).toFixed(1)).padEnd(9) + pct(mean(v.map((x) => x.dps))).padStart(12) + String(v.reduce((a, x) => a + x.d, 0)).padStart(8) + (v.every((x) => x.at) ? mean(v.map((x) => x.at)).toFixed(1) : '').padStart(8));
   };
   show([...lines, ...(against ? load(against).map((l) => ({ ...l, changed: true })) : [])], whole.size + ' cells with every weapon played');
 }

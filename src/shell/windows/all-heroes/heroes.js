@@ -20,6 +20,7 @@ import { paintHead } from '../../hero-face.js';
 import { rowNeed } from '../../gear-gate.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { cellHtml, emptySlotHtml, spaces, slotLabel } from './cells.js';
+import { look, groups, bySlot, faces, slotOf } from './gear-look.js';
 import { WORN_ORDER, bagView, heroName } from './state.js';
 import { outHunting } from '../../training-words.js';
 import '../../../data/text/late/allheroes.js';
@@ -49,7 +50,7 @@ export function upgradesFor(cs) {
 
 const wornHtml = (ctx, sc, cs) => {
   const eq = equipmentOf(cs) || {}, rares = wornPiecesOf(cs);
-  return WORN_ORDER.map((k) => (eq[k] ? cellHtml(ctx.glyphs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k))).join('') + upHtml(sc, cs);
+  return WORN_ORDER.map((k) => (eq[k] ? cellHtml(ctx.glyphs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true, ctx, cs }) : emptySlotHtml(k))).join('') + upHtml(sc, cs);
 };
 /* Equip Upgrades stands at the end of the worn set, in the places left over there */
 function upHtml(sc, cs) {
@@ -59,7 +60,7 @@ function upHtml(sc, cs) {
 /* the Imbuements tab shows, in place of the worn set, what each slot that takes one holds: its item, the imbuement in words and the hunting left */
 function imbHtml(ctx, cs) {
   const s = imbueSectionOf(cs), worn = (s && s.worn) || {}, eq = equipmentOf(cs) || {}, rares = wornPiecesOf(cs);
-  return IMBUED.map((k) => '<li>' + (eq[k] ? cellHtml(ctx.glyphs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k)) + '<div><span>' + esc(slotLabel(k)) + '</span><b' + (worn[k] ? '>' + esc(worn[k].name) : ' class="is-none">' + esc(t('allheroes.imbue_none'))) + '</b></div>'
+  return IMBUED.map((k) => '<li>' + (eq[k] ? cellHtml(ctx.glyphs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true, ctx, cs }) : emptySlotHtml(k)) + '<div><span>' + esc(slotLabel(k)) + '</span><b' + (worn[k] ? '>' + esc(worn[k].name) : ' class="is-none">' + esc(t('allheroes.imbue_none'))) + '</b></div>'
     + (worn[k] ? '<u>' + esc(t('allheroes.imbue_left', { left: shortTime(worn[k].msLeft) })) + '</u>' : '') + '</li>').join('');
 }
 
@@ -86,6 +87,24 @@ export function patchHero(el, ctx, sc, cs) {
   cls(used, 'is-full', tight);
   text(el.querySelector('.ah-held'), out ? t('allheroes.held_hunt') : '');
   const all = sc.tab === 'all' && !sc.query;
-  markup(el.querySelector('.ah-bag > .ik-grid'), bag.list.map((r) => cellHtml(ctx.glyphs, { key: 'b:' + slot + ':' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id), need: rowNeed(cs, r.id) ? ITEMS[r.id].reqLv : '' })).join('') + (all ? spaces(free || 0) : ''));
+  const cell = (r) => cellHtml(ctx.glyphs, { key: 'b:' + slot + ':' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id), need: rowNeed(cs, r.id) ? ITEMS[r.id].reqLv : '', ctx, cs });
+  const lk = look(), box = el.querySelector('.ah-bag > .ik-grid'), end = all ? spaces(free || 0) : '';
+  cls(el, 'is-rack', lk === 'c');
+  if (lk === 'b') {
+    const [up, who, keep, spare, rest] = groups(ctx, cs, bag.list), h = (w, n, x = '') => '<p class="gl-h"><b>' + w + '</b><span>' + n + '</span>' + x + '</p>';
+    markup(box, (up.length ? h('Upgrades', up.length) + up.map(cell).join('') : '') + (who.length ? h('For Other Heroes', who.length) + who.map(cell).join('') : '') + (keep.length ? h('To Compare', keep.length) + keep.map(cell).join('') : '')
+      + (spare.length ? h('Spare Gear', spare.reduce((n, r) => n + r.qty, 0), '<button type="button" class="hh-tool gl-sell">Sell All</button>') + spare.map(cell).join('') : '') + (rest.length ? h('Supplies', rest.length) + rest.map(cell).join('') : '') + end);
+  } else if (lk === 'c') {
+    const eq = equipmentOf(cs) || {}, rares = wornPiecesOf(cs), left = new Set(bag.list), out = [];
+    for (const k of WORN_ORDER) {
+      if (k === 'ring2') continue;
+      const s0 = k.replace(/\d$/, ''), mine = bySlot(bag.list.filter((r) => (slotOf(r.id) || '').replace(/\d$/, '') === s0));
+      mine.forEach((r) => left.delete(r));
+      if (!mine.length && !eq[k]) continue;
+      out.push('<div class="gl-row">' + (eq[k] ? cellHtml(ctx.glyphs, { key: 'w:' + slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true, ctx, cs }) : emptySlotHtml(k)) + '<div class="gl-side">' + mine.map(cell).join('') + '</div></div>');
+    }
+    markup(box, out.join('') + [...left].map(cell).join(''));
+  } else markup(box, (lk === 'a' ? bySlot(bag.list) : bag.list).map(cell).join('') + end);
+  if (lk) faces(el, ctx);
   text(el.querySelector('.ah-none'), bag.list.length ? '' : t(bag.used ? 'allheroes.no_match' : 'allheroes.bag_empty'));
 }

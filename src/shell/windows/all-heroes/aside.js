@@ -31,6 +31,7 @@ import { fitsHtml, imbueAside, imbueRows } from './imbue.js';
 import { carryAside } from './carry.js';
 import { salesHtml } from './buyback.js';
 import { marketOff, priceOf, salePlan, sellOff } from './sell.js';
+import { look, keyHtml, faces } from './gear-look.js';
 import '../../../data/text/late/allheroes.js';
 
 const btn = (label, act, off, attrs = {}, primary = false) => IK.btn(label, { act, primary: primary && !off, off: !!off, attrs: Object.assign({ 'data-off-why': off || null, title: off || null }, attrs) });
@@ -134,12 +135,13 @@ function manyHtml(ctx, sc, xs) {
     + (stacks.length ? btn(t(locked === stacks.length ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', busy) : '') + btn(t('allheroes.clear'), 'ah-clear', '') + '</div></div>';
 }
 
-const hintHtml = (sc) => '<h3 class="ah-h">' + esc(t(sc.tab === 'imbue' ? 'allheroes.imbuements' : 'allheroes.hint_head')) + '</h3>' + (sc.tab === 'imbue' ? [t('allheroes.imbue_pick')] : [t('allheroes.hint_pick'), t('allheroes.hint_drag'), t('allheroes.hint_many')]).map((s) => '<p class="ah-hint">' + esc(s) + '</p>').join('');
+const hintHtml = (sc, ctx) => '<h3 class="ah-h">' + esc(t(sc.tab === 'imbue' ? 'allheroes.imbuements' : 'allheroes.hint_head')) + '</h3>' + (sc.tab === 'imbue' ? [t('allheroes.imbue_pick')] : [t('allheroes.hint_pick'), t('allheroes.hint_drag'), t('allheroes.hint_many')]).map((s) => '<p class="ah-hint">' + esc(s) + '</p>').join('');
 
 export function patchAside(el, ctx, sc, picked) {
   const x = sc.pick ? resolve(ctx, sc.pick) : null;
   if (sc.pick && !x && !sc.pending) { sc.pick = null; sc.view = null; }
-  markup(el, sc.tab === 'imbue' ? (sc.imPick ? imbueAside(ctx, sc, sc.imPick) : hintHtml(sc)) : sc.many || sc.sel.size > 1 ? manyHtml(ctx, sc, picked) : x ? oneHtml(ctx, sc, x) : hintHtml(sc) + salesHtml(ctx, sc));
+  markup(el, sc.tab === 'imbue' ? (sc.imPick ? imbueAside(ctx, sc, sc.imPick) : hintHtml(sc, ctx) + (look() && sc.tab !== 'imbue' ? keyHtml(ctx) : '')) : sc.many || sc.sel.size > 1 ? manyHtml(ctx, sc, picked) : x ? oneHtml(ctx, sc, x) : hintHtml(sc, ctx) + (look() && sc.tab !== 'imbue' ? keyHtml(ctx) : '') + salesHtml(ctx, sc));
+  if (look()) faces(el, ctx);
   /* the count is set apart from the markup, so typing one never writes the panel again under the hand */
   const n = el.querySelector('.ah-amt input');
   if (n && x) prop(n, 'value', sc.typed !== null && ctx.doc.activeElement === n ? sc.typed : String(amountOf(sc, x)));

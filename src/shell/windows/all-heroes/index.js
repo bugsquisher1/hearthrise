@@ -58,6 +58,7 @@ function openAll(ctx) {
 
 renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   const root = body.querySelector('.ah');
+  globalThis.__ctx = ctx;
   if (!root) return;
   openAll(ctx);
   if (!root.hasAttribute('data-sales')) { root.setAttribute('data-sales', ''); readSales(ctx, scratchOf(ctx), () => ctx.refresh('all-heroes')); }

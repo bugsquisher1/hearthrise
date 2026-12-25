@@ -13,15 +13,17 @@ import { t } from '../../../render/player-text.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { gemOf, pieceGem } from '../inventory/iron-item.js';
+import { look, marksHtml } from './gear-look.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 
 /** A filled square. x: { key, id, qty?, piece?, locked?, eq?, need? (the Level its hero is short of) } */
 export function cellHtml(glyphs, x) {
-  const name = x.piece ? pieceName(x.piece) : itemName(x.id), n = x.qty > 1 ? short(x.qty) : '';
-  return '<button type="button" draggable="true" class="ik-sock' + (x.eq ? ' is-eq' : '') + (x.piece ? ' ' + pieceGem(x.piece) : gemOf(x.id)) + '" data-hs-act="ah-cell" data-key="' + esc(x.key) + '" aria-pressed="false" aria-label="'
-    + esc(name + (x.qty > 1 ? ' ×' + x.qty : '') + (x.locked ? ', ' + t('details.why_locked') : '')) + '">' + itemIconHtml(glyphs, x.piece || x.id) + (n ? '<span class="ik-q">' + esc(n) + '</span>' : '')
-    + (x.need ? '<small class="hw-need">' + esc(x.need) + '</small>' : '') + (x.locked ? '<i class="ah-lock" aria-hidden="true"></i>' : '') + '</button>';
+  const g = x.ctx && look() ? marksHtml(x.ctx, x.cs || null, x) : null;
+  const name = x.piece ? pieceName(x.piece) : itemName(x.id), n = x.qty > 1 ? (g && g.r.il ? '×' : '') + short(x.qty) : '';
+  return '<button type="button" draggable="true" class="ik-sock' + (x.eq ? ' is-eq' : '') + (g && g.r.use ? ' is-gl-' + g.r.use : '') + (x.piece ? ' ' + pieceGem(x.piece) : gemOf(x.id)) + '" data-hs-act="ah-cell" data-key="' + esc(x.key) + '" aria-pressed="false" aria-label="'
+    + esc(name + (x.qty > 1 ? ' ×' + x.qty : '') + (x.locked ? ', ' + t('details.why_locked') : '')) + '">' + itemIconHtml(glyphs, x.piece || (g && g.base) || x.id) + (g ? g.html : '') + (n ? '<span class="ik-q">' + esc(n) + '</span>' : '')
+    + (x.need && !g ? '<small class="hw-need">' + esc(x.need) + '</small>' : '') + (x.locked ? '<i class="ah-lock" aria-hidden="true"></i>' : '') + '</button>';
 }
 const spaceHtml = '<span class="ik-sock is-empty" aria-hidden="true"></span>';
 /** `n` empty spaces. */

@@ -176,3 +176,20 @@
   :root[data-ui="iron"] .ah { --ah-aside: 520px; }
   :root[data-ui="iron"] .ah-well { height: 236px; }
 }
+/* PROTOTYPE gear-look */
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-il { position: absolute; left: calc(2 * var(--m-ap)); bottom: var(--m-ap); font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-head); pointer-events: none; text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-il.is-fine { color: var(--k-lamp-1); }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-il.is-short { color: var(--k-loss); }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-cut { position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; background-size: 64px 64px; background-position: -50px -50px; image-rendering: pixelated; pointer-events: none; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-up { position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; background: url('../../assets/ui/iron/shop/v-up.png') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-who { position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; image-rendering: pixelated; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-gain); pointer-events: none; }
+:root[data-ui="iron"] :is(.ah .is-gl-spare, .gl-on.is-gl-spare) > :is(.hh-icon, .hw-ico, .gl-cut) { opacity: .42; }
+:root[data-ui="iron"] :is(.ah .is-gl-spare, .gl-on.is-gl-spare) > .gl-il { opacity: .75; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-h { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin: 6px 0 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); border-bottom: 1px solid var(--k-rule-dark); padding-bottom: 3px; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-h:first-child { margin-top: 4px; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-h > span { font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-count); }
+:root[data-ui="iron"] .hs-win :is(.ah, .gl-on) .gl-h > .gl-sell.hh-tool { margin-left: auto; min-height: 24px; height: 24px; padding: 0 8px; font-size: var(--t-micro); }
+:root[data-ui="iron"] .ah .is-rack .ah-worn { display: none; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-row { grid-column: 1 / -1; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: start; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-side { display: flex; flex-wrap: wrap; gap: 4px; }
+:root[data-ui="iron"] :is(.ah, .gl-on) .gl-key { margin-top: 10px; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px 12px; align-items: center; }

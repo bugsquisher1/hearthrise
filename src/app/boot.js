@@ -39,7 +39,7 @@
 
 import { SUPABASE_CONFIG, createSupabaseClient, authLockFor } from '../net/supabase-bootstrap.js';
 import { createBootTiming } from '../net/boot-timing.js';
-import { createAuth, AUTH_COPY } from '../net/auth.js';
+import { createAuth, AUTH_COPY, DISCORD } from '../net/auth.js';
 import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
@@ -70,8 +70,6 @@ function createdAtOf(auth) {
 
 /* How long the roster's read may take before its line says the server is slow to answer. */
 const SLOW_LOAD_MS = 4000;
-
-const DISCORD = 'https://discord.gg/NH44eMUYDK';
 
 /* How long a stored login's renewal may run at boot before the page says it is reconnecting (supabase-js retries for about 50 s). */
 const RECONNECT_SHOW_MS = 4000;

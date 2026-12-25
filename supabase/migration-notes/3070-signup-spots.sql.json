@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-d2t8vn, 2026-12-25): 40 spots for new accounts from midnight Central on December 29 (hr_settings signup_spots, signup_spots_from), changed with hr_signup_spots_set(n) and read with hr_signup_spots(). hr_signup_gate and hr_beta_gate_on_auth_user each gain one block, spliced and md5-pinned. Owner's SQL only; no client role. Moves no player value. The held 2840 (sign-ups a day per connection) pins the older hook and must be re-derived after this. EDGE: none. EDGE-ORDER: either."
+}

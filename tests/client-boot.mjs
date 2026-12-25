@@ -346,6 +346,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (/coming soon|have an invite|opening date|\$\d/i.test(n.text)) fails.push('N-1 the front page says something untrue (coming soon, invites, a date or a price): ' + JSON.stringify(n.text.slice(0, 200)));
       const fp = await page.evaluate(() => ({ shot: (() => { const i = document.querySelector('img.front-shot'); return !!i && i.complete && i.naturalWidth > 0; })(),
         legal: ['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md'].every((h) => !!document.querySelector('a[href^="' + h + '"]')) }));
+      if (!/© \d{4} Hearthrise\. All rights reserved\./.test(n.text)) fails.push('N-1 the front page lost its rights line');
       if (!fp.shot) fails.push('N-1 the front page\'s screenshot of the game did not load');
       if (!fp.legal) fails.push('N-1 the front page has no Privacy Policy or Terms link');
       const nf = await page.request.get(base + '/404.html');

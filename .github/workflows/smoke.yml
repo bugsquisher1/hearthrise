@@ -2496,6 +2496,13 @@ jobs:
         run: |
           node tests/outfit-versions-db.mjs
           node tools/mutant-gate.mjs node tests/outfit-versions-db.mjs --mutate
+      # tests/signup-spots.mjs
+      - name: Sign-up spots - so many new accounts and no more, sign-in untouched, and the newcomers' report names nobody (3070, 3071)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/signup-spots.mjs
+          node tools/mutant-gate.mjs node tests/signup-spots.mjs --mutate
       # tests/weapon-glow-buy.mjs
       - name: Weapon glow - sold by the server only, a hero's gold tiers in order at its own Level, one shown (1100, 1101)
         if: ${{ !cancelled() }}

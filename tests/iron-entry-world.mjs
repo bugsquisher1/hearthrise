@@ -18,6 +18,7 @@
 //   EW-9  on a small laptop's page (1366x641, 1280x593) in the three languages, Sign In and Create Account stand whole under the tagline's two lines;
 //         with a refusal standing the two lines are whole or gone, never half behind the window
 //   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
+//   EW-11 with every spot for new players taken, Create Account says so in the three languages and links the Discord server in a new tab
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -25,6 +26,8 @@ import { join, resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { launchOptions } from './_chrome.mjs';
 import { ENTRY_TEXT as W } from '../src/data/text/entry.js';
+import { ENTRY as PT } from '../src/data/text/pt-BR/entry.js';
+import { ENTRY as PL } from '../src/data/text/pl-PL/entry.js';
 
 const args = process.argv.slice(2), shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
 if (shots) mkdirSync(shots, { recursive: true });
@@ -95,7 +98,7 @@ try {
   await form({ email: MAIL, password: PASSWORD, confirm: 'something-else-again' });
   const differ = await says();
   step('EW-2 two passwords that differ are caught', differ === W.msg_mismatch, differ);
-  const lost8 = [];
+  const lost8 = [], full11 = [], FULL_SAID = { en: W.msg_sign_up_full, 'pt-BR': PT.msg_sign_up_full, 'pl-PL': PL.msg_sign_up_full };
   for (const lang of ['pt-BR', 'pl-PL', 'en']) {
     await read(lang);
     await screen('sign-in');
@@ -108,7 +111,18 @@ try {
     await small(lang + ' refused', true);
     for (const c of await cut()) lost8.push(lang + ' account: ' + c);
     await shot('create-account-' + lang);
+    /* the server's answer once the last spot for new players is taken (3070) */
+    const FULL = 'All spots for new players are taken. Join the Discord to hear when more open.', door = /\/auth\/v1\/signup/;
+    await page.route(door, (r) => r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 403, error_code: 'unknown', msg: FULL }) }));
+    await form({ confirm: PASSWORD });
+    await page.waitForSelector('.id-msg a').catch(() => null);
+    const full = await page.evaluate(() => ({ said: document.querySelector('.id-msg').firstChild?.data, href: document.querySelector('.id-msg a')?.href, target: document.querySelector('.id-msg a')?.target }));
+    if (full.said !== FULL_SAID[lang] || !/^https:\/\/discord\.gg\//.test(full.href || '') || full.target !== '_blank') full11.push(lang + ' ' + JSON.stringify(full));
+    for (const c of await cut()) full11.push(lang + ': ' + c);
+    await shot('spots-full-' + lang);
+    await page.unroute(door);
   }
+  step('EW-11 every spot taken: said in the player\'s language, with the way to the Discord server in a new tab', !full11.length, full11.join(' | '));
   step('EW-9 the tagline is whole over the window on a small laptop', !short9.length, short9.join(' | '));
   await form({ confirm: PASSWORD });
   await page.waitForSelector('[data-id-resend]');

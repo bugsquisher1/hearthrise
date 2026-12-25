@@ -60,6 +60,8 @@ export const ENTRY_TEXT = Object.freeze({
   msg_email_refused: 'This email address cannot be used.',
   msg_email_limit: 'The confirmation email could not be sent. Try again in an hour.',
   msg_sign_up_limit: 'Too many accounts were created from this connection today. Try again tomorrow.',
+  msg_sign_up_full: 'All spots for new players are taken. New spots are announced on Discord.',
+  join_discord: 'Join the Discord',
   msg_sign_up_failed: 'The account could not be created. Try again.',
   msg_link_sent: 'A new link is on its way.',
 

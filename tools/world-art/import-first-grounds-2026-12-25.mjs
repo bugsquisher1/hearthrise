@@ -67,6 +67,12 @@ const turned = (img) => { const f = flipX(img), out = createImage(img.width, img
 
 const coloursOf = (img, into) => { for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] >= ALPHA_CUT) into.add('#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('')); };
 
+/** How far a frame must move, whole, to stand on contact row `ay`: up when a pixel is under it, down when its feet are more than HOP over it. */
+function toFloor(img, ay) {
+  const m = measureFrame(img), under = Math.max(countBelow(m.mask, img.width, img.height, ay) ? m.box.y1 - ay : 0, m.foot - ay);
+  return under > 0 ? -under : m.foot < ay - HOP ? Math.min(ay - HOP - m.foot, ay - m.box.y1) : 0;
+}
+
 /** One creature: its sheet, its sidecar, and what the reader should know about it. */
 export function importOne(id, row) {
   const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03;
@@ -87,8 +93,7 @@ export function importOne(id, row) {
     const put = (dy, h) => { const o = createImage(fw, h); blit(o, clean, 0, 0, clean.width, clean.height, seat[d][0], seat[d][1] + dy, true); return o; };
     let dy = 0;
     if (!row.hover || label.startsWith('death') || label.startsWith('corpse')) {
-      const m = measureFrame(put(0, fh + ROOM)), under = Math.max(countBelow(m.mask, fw, fh + ROOM, ay) ? m.box.y1 - ay : 0, m.foot - ay);
-      dy = under > 0 ? -under : m.foot < ay - HOP ? Math.min(ay - HOP - m.foot, ay - m.box.y1) : 0;
+      dy = toFloor(put(0, fh + ROOM), ay);
       if (dy) moved.push(`${label} ${dy}`);
     }
     const out = put(dy, fh);
@@ -106,7 +111,8 @@ export function importOne(id, row) {
       const src = raw(name, d);
       if (name === 'idle') {
         const still = laid(src[0], d, `idle ${d}`);
-        clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover ? null : ay, row.stir ?? undefined).frames;
+        clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir).frames;
+        if (row.spindly) clips.idle.frames[d] = clips.idle.frames[d].map((im) => { const dy = toFloor(im, ay), o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
         continue;
       }
       const lay = (def.by || {})[d] || def.lay;

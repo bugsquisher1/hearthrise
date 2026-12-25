@@ -6,7 +6,7 @@
 //
 // A Signature is a NAMED PIECE WITH ONE FIXED RULE nothing else gives: no roll, no ranks, one home. A hero plays ONE: the first it equipped
 // (the server's projection hands that one; a second worn Signature does nothing). Its size is 10 steps (half a gear tier) on the cell that
-// suits it best, inside the hero's gear slice with Traits (conditionalStepsMax 20), measured on the dominance check (29 section 3.8), never
+// suits it best, in the hero's gear slice beside its Traits, measured on the dominance check (29 section 3.8), never
 // typed as steps: a Signature's rule is a mechanic (a shield, a cooldown, a mark moved, a reset, a timed boon), and the Lab reads what it buys.
 //
 // A RULE IS REACTION ROWS, the engine pieces Signatures and Traits share (src/core/hunt/reactions.js; the vocabulary the tests hold
@@ -392,7 +392,7 @@ export const SIGNATURES = Object.freeze({
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
-    /* (the tip says 7%, not Emboldened's 10%: a hunt holds a bonus like it to 20 power steps, amount.js heldMorePct) */
+    /* (the tip says 7%, not Emboldened's 10%: a hunt holds ONE bonus like it to 20 power steps, amount.js heldMorePct, and adds several up) */
     tip: 'Casting Flame Strike, Rime Strike, Kindled Edge, Rimed Edge, Slow Rot, Kindling Page, Shackle or Tangle increases your party\'s damage by 7% for 4s',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }, { on: 'cast', of: 'slow_rot', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 },
       { on: 'cast', of: 'shackle', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),

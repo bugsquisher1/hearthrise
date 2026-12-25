@@ -15,6 +15,8 @@
 // Repeatable: --check exits 1 when a written file differs.
 // Then: build.mjs --set delvefolk, anim-audit --check, tests/world-assets.mjs, tests/pixel-icons.mjs.
 // ════════════════════════════════════════════════════════════════════════
+// A RECORD since 2026-12-25: the sewer kobold it re-pours was redrawn (art/world/sewerfolk), so the body it reads is out of the tree (git history has it) and
+// the Delver's written frames and head are the source now.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { decodePNG, encodePNG } from './png.mjs';
@@ -29,7 +31,7 @@ const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const PAL = PALETTE.map(hexRgb);
 
 const FROM = 'art/world/hunt/kobold_tosher', TO = 'art/world/delvefolk/kobold_delver';
-const HEAD_FROM = 'assets/icons-bundle/pixel/heads/kobold_tosher.png', HEAD_TO = 'assets/icons-bundle/pixel/heads/kobold_delver.png';
+const HEAD_FROM = 'art/world-src/gen-2026-11-12/heads-sample/picks/kobold_tosher.png', HEAD_TO = 'assets/icons-bundle/pixel/heads/kobold_delver.png';
 /* the scales (the designer's, read at x3): a grey-blue, the share of the way a warm pixel moves to it, and how warm counts as warm */
 export const SCALE = Object.freeze([92, 110, 138]), SHARE = 0.85, WARM = 18;
 /* the south-east idle, laid from the raw frames whose box holds (frame indices into the tosher's row) */

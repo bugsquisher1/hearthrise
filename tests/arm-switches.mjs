@@ -55,7 +55,12 @@ const LIVE_ARMS = ARMS.filter((a) => a !== 'AS-QUIET');
 const HERO = { level: 20, inv: { cooked_shrimp: 60 }, bag: [{ item: 'cooked_shrimp', qty: 50 }], gold: 1000000, realGround: true };
 const env = (db, uid) => one(db, 'select public.hr_state_of($1::uuid, 0) as s', [uid]);
 /* The catalogue's own row, its window moved to hold the server instant: the arm plays the calendar's event, never a probe of its own. */
-const holdNow = (db, eventId) => db.query(`update public.hr_live_events set first_at = date_trunc('second', now()) - interval '30 minutes' where event_id = $1`, [eventId]);
+/* Every other row goes 90 days off, so the arm reads one event whatever day it runs: only the largest XP bonus counts, and Christmas's +25% (December 25 to
+   January 1) stood in for the weekend's. */
+const holdNow = async (db, eventId) => {
+  await db.query(`update public.hr_live_events set first_at = date_trunc('second', now()) + interval '90 days' where event_id <> $1`, [eventId]);
+  await db.query(`update public.hr_live_events set first_at = date_trunc('second', now()) - interval '30 minutes' where event_id = $1`, [eventId]);
+};
 async function cuts(db, M, list) { for (const t of list) { const r = await H.settleTo(db, M, t); if (r && r.skipped === 'no_hunt') break; } }
 /* A CharacterSession as far as the client readers ask: the envelope's sections, the server's clock. */
 const csOf = (s, nowMs) => ({ slot: 0, status: 'ready', read: (k) => s[k], serverNow: () => nowMs });

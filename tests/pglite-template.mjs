@@ -841,6 +841,7 @@ if (isMain(import.meta.url)) {
 
     await verifyIncremental(ok);
     verifyClock(ok);
+    verifyAlarm(ok);
 
     console.log(`\n  ${fails.length ? `${fails.length} FAILED` : 'all checks green'}`);
     process.exit(fails.length ? 1 : 0);
@@ -848,6 +849,7 @@ if (isMain(import.meta.url)) {
   if (argv.includes('--probe')) probe(Number(argv[argv.indexOf('--probe') + 1]))
     .catch((e) => { console.error(e.stack || e.message); process.exit(2); });
   else if (argv.includes('--clock-probe')) clockProbe().catch((e) => { console.error(e.stack || e.message); process.exit(2); });
+  else if (argv.includes('--alarm-probe')) alarmProbe().catch((e) => { console.error(e.stack || e.message); process.exit(2); });
   else run().catch((e) => { console.error(e.stack || e.message); process.exit(2); });
 }
 
@@ -881,6 +883,32 @@ function verifyClock(ok) {
     const r = probeAt(m);
     ok(`MUTANT ${m} (${what}): the clock arm goes red`, !r.harness && r.problems.length > 0, r.harness || r.problems.join('; ') || 'it read microseconds');
   }
+}
+
+/* --alarm-probe: a short replay in a child whose database sets a 5 s alarm; it prints its last line and ends by itself, never by process.exit. */
+async function alarmProbe() {
+  const { bootReplay, chainFiles } = await import('./schema-replay.mjs');
+  const files = await chainFiles();
+  const r = await bootReplay({ upTo: files[2][0], raw: true });
+  await r.db.exec("set statement_timeout = '5s'; select 1");
+  const done = Date.now();
+  process.on('exit', () => console.log(`ALARM ${Date.now() - done}`));
+}
+
+/* 7. THE ALARM (2026-12-25): a guard that has printed its last line ends, whatever alarm its database left set. PGlite's own (HR_PGLITE_CLOCK_MUTANT=held) keeps the
+      process until it rings, and PostgreSQL's start-up alarm sets itself again for ever: db-replay-11 ran out of time in three of six release runs. */
+function verifyAlarm(ok) {
+  const strip = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'HR_PGLITE_CLOCK_MUTANT'));
+  const waited = (mutant) => {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--alarm-probe'],
+      { env: mutant ? { ...strip, HR_PGLITE_CLOCK_MUTANT: mutant } : strip, encoding: 'utf8', timeout: 120000 });
+    const m = /^ALARM (\d+)$/m.exec(String(r.stdout || ''));
+    return m ? { ms: Number(m[1]) } : { harness: `--alarm-probe${mutant ? ` (${mutant})` : ''} never said it ended (exit ${r.status}): ${String(r.stderr || '').slice(-300)}` };
+  };
+  console.log('\n  the database\'s alarm and its mutant');
+  const c = waited(''), h = waited('held');
+  ok('a guard ends after its last line with a 5 s alarm still set', !c.harness && c.ms < 2500, c.harness || `${c.ms} ms`);
+  ok('MUTANT held (the alarm left as PGlite made it): the process waits for it', !h.harness && h.ms >= 2500, h.harness || `${h.ms} ms`);
 }
 
 /* --probe <i>: one boot of the chain up to step i, in a child process, so every arm below starts

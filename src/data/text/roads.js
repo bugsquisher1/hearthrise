@@ -152,7 +152,7 @@ export const ROADS_TEXT = Object.freeze({
   do_loop_up: '{a} and {b} throw both axes at every enemy within {r} tiles. The axes hit again on the way back for {p} of the damage. Cooldown: {s}s.',
   do_rip_up: '{move}: the javelins stay in their targets, then tear loose and fly back, hitting each target again for {p} of the damage. Cooldown: {s}s.',
   do_wave_up: '{move} also sends out a wave once every {s}s. Enemies within {r} tiles take {p} of an Attack’s damage and are Stunned for 1s.',
-  do_fling_up: 'Once every {s}s, {move} launches the enemies it hits. The landing deals {p} of its damage and Stuns them for 1s.',
+  do_fling_up: '{move} bursts on its target and launches every enemy within {r} tiles of it. The landing deals {p} of the damage and Stuns for 1s. Cooldown: {s}s.',
   do_fuse_up: 'Once every {s}s, the arrows of {move} stay in their targets, then explode one after another for {p} of its damage.',
   do_dash_up: '{move} becomes a dash through up to 3 enemies within {r} tiles. The dash back hits each again for {p} of the damage. Cooldown: {s}s.',
   do_pages_up: 'When an enemy you cursed dies, your curses move to the nearest enemy within {r} tiles and deal {p} more damage. Once every {s}s.',

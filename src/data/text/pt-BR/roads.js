@@ -145,7 +145,7 @@ export const ROADS = {
   do_loop_up: '{a} e {b} arremessam os dois machados contra todos os inimigos a até {r} quadrados. Na volta, os machados acertam de novo com {p} do dano. Recarga: {s} s.',
   do_rip_up: '{move}: os dardos ficam cravados nos alvos, depois se soltam e voltam, acertando cada alvo de novo com {p} do dano. Recarga: {s} s.',
   do_wave_up: '{move} também lança uma onda a cada {s} s. Inimigos num raio de {r} quadrados sofrem {p} do dano de um Ataque e ficam Atordoados por 1 s.',
-  do_fling_up: 'Uma vez a cada {s} s, {move} arremessa os inimigos que acerta. Na queda, eles sofrem mais {p} do dano e ficam Atordoados por 1 s.',
+  do_fling_up: '{move} explode no alvo e arremessa todos os inimigos a até {r} quadrados dele. Na queda, eles sofrem mais {p} do dano e ficam Atordoados por 1 s. Recarga: {s} s.',
   do_fuse_up: 'Uma vez a cada {s} s, as flechas de {move} ficam cravadas nos alvos e depois explodem uma após a outra, causando mais {p} do dano.',
   do_dash_up: '{move} vira uma investida que atravessa até 3 inimigos num raio de {r} quadrados. Na volta, cada um é atingido de novo com {p} do dano. Recarga: {s} s.',
   do_pages_up: 'Quando um inimigo amaldiçoado por você morre, suas maldições passam para o inimigo mais próximo num raio de {r} quadrados e causam {p} mais dano. Uma vez a cada {s} s.',

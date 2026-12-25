@@ -29,6 +29,7 @@ export function markPulls(track, events, stood) {
     if (track.some((o, j) => j > i && o.pull && o.u === s.u && o.atMs === s.atMs)) track.splice(i, 1);
     else { s.pull = true; s.dur = PULL_SLIDE_MS; Object.assign(s, big.get(k)); }
   }
-  const at0 = (u) => { let j = track.length - 1; while (j >= 0 && track[j].u !== u) j--; return j >= 0 ? track[j] : stood && stood.get(u); };
+  /* where unit `u` stands at `atMs`: a batch runs on for seconds after a cast, and its last step is not where the cast found anyone */
+  const at0 = (u, atMs) => { let j = track.length - 1; while (j >= 0 && (track[j].u !== u || track[j].atMs > atMs)) j--; return j >= 0 ? track[j] : stood && stood.get(u); };
   holdBlows(events, at0);
 }

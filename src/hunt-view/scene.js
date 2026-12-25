@@ -71,7 +71,7 @@ import { createWardrobe } from './wardrobe.js';
 import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
-import { shellSeen, shellsAt } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf } from './big-moves.js';
+import { shellSeen, shellsAt } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, openOn } from './big-moves.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
@@ -244,7 +244,7 @@ export function createHuntScene(o) {
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
     };
-    hook.played(ev, start); reapFx(ev, start).concat(bigFx(ev, start, fixed)).forEach(push); for (const [u, h] of hopsOf(ev, start, fixed)) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
+    hook.played(ev, start); reapFx(ev, start).concat(bigFx(ev, start, fixed, openOn(read.huntId))).forEach(push); for (const [u, h] of hopsOf(ev, start, fixed, openOn(read.huntId))) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */

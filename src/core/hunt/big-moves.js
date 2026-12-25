@@ -13,8 +13,8 @@
 // "cooldowns that match the power"): '~r:<id>' on the wearer's cooldowns, from a cast that moved or lifted somebody. Until it ends the spell is an ordinary one.
 // A THROW (src/data/roads.js LOOP, the Axes' Let Fly): Harrow, or the Windrow in its place, strikes everything in sight within LOOP.r tiles, then what still
 // stands again for a share as the axes come back.
-// STRUCK TWICE (roads.js TWICE), the same way: the Volley's javelins torn back out (RIP), a Skewer that launches what it goes through and Stuns it until it is
-// down (FLING), a Raking Shot whose arrows go off (FUSE), a Cross Cut run past every foe in reach and back (DASH). Nobody changes its tile.
+// STRUCK TWICE (roads.js TWICE), the same way: the Volley's javelins torn back out (RIP), a Skewer that bursts, launches what stands round its target and Stuns it
+// until it is down (FLING), a Raking Shot whose arrows go off (FUSE), a Cross Cut run past every foe in reach and back (DASH). Nobody changes its tile.
 // PAGES (the Grimoire's Loose Binding): a foe that falls under a hero's curses gives them to the nearest other one, on a clock of their own ('~r:pages').
 // A WAVE (WAVE, the Staff's Breaking Wave): a Circle of Renewal, on its own clock ('~r:wave'), also strikes and Stuns what stands within WAVE.r tiles. The heal
 // never waits for anything: with the clock running, or a mate mid-move, the Circle is only a heal.

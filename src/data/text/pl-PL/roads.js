@@ -145,7 +145,7 @@ export const ROADS = {
   do_loop_up: '{a} i {b}: oba topory lecą we wszystkich wrogów w promieniu {r} pól, a wracając, trafiają ponownie za {p} obrażeń. Odnowienie: {s} s.',
   do_rip_up: '{move}: oszczepy pozostają wbite w cele, a potem wyrywają się i wracają, ponownie trafiając każdy cel i zadając {p} obrażeń. Odnowienie: {s} s.',
   do_wave_up: '{move} raz na {s} s wysyła też falę. Wrogowie w promieniu {r} pól otrzymują {p} obrażeń Ataku i zostają ogłuszeni na 1 s.',
-  do_fling_up: 'Raz na {s} s {move} wyrzuca trafionych wrogów w powietrze. Upadek zadaje im {p} obrażeń ciosu i ogłusza ich na 1 s.',
+  do_fling_up: '{move} wybucha na celu i wyrzuca w powietrze wszystkich wrogów w promieniu {r} pól od niego. Upadek zadaje im jeszcze {p} obrażeń i ogłusza ich na 1 s. Odnowienie: {s} s.',
   do_fuse_up: '{move}: raz na {s} s strzały pozostają wbite w cele, a potem wybuchają jedna po drugiej, zadając {p} obrażeń tej umiejętności.',
   do_dash_up: '{move} staje się szarżą przez maksymalnie 3 wrogów w promieniu {r} pól. W drodze powrotnej trafia każdego z nich ponownie, zadając {p} obrażeń. Odnowienie: {s} s.',
   do_pages_up: 'Gdy ginie wróg, na którego rzucono twoje klątwy, przechodzą one na najbliższego wroga w promieniu {r} pól i zadają o {p} więcej obrażeń. Raz na {s} s.',

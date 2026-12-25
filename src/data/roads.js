@@ -103,9 +103,9 @@ export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 52
 export const LOOP = Object.freeze({ of: 'harrow', r: 3, cdMs: 12000, ms: 1300 });
 /* THE JAVELINS TORN BACK (Tear Loose): the ability whose javelins stay in what they hit, then fly home; its cooldown, and its time on screen */
 export const RIP = Object.freeze({ of: 'spear_volley', cdMs: 12000, ms: 1400 });
-/* THE LAUNCH (Bowled Over): the bolt throws what it goes through down its own line, and the landing hits again; `ms` the time in the air. Skewer keeps its
-   own cooldown: `clockMs` is how often it launches (as FUSE's) */
-export const FLING = Object.freeze({ of: 'skewer', clockMs: 15000, ms: 620 });
+/* THE LAUNCH (Bowled Over): the bolt bursts on its target and throws everything within `near` tiles of it off its feet, and the landing hits again; `ms` the
+   time in the air. (2026-12-25: thrown down the bolt's own line it took one or two, and nobody could see it) */
+export const FLING = Object.freeze({ of: 'skewer', near: 2, cdMs: 20000, ms: 800 });
 /* THE FUSES (Short Fuse): the arrows stand in what they struck, then go off one after another */
 export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 });
 /* THE RUN (Through the Ranks): the swordsman runs past each foe in reach and back to its own spot; slow enough to follow (Tyler: "way to fast would give me
@@ -211,7 +211,7 @@ export const ROADS = Object.freeze([
     vow('slow_and_heavy', 'Slow and Heavy', [fx('type', 3000, 'primary')], [fx('basic', -800)]), [0, 0], ['crit', 'health', 'mana']),
   road('firing_line', 'crossbow', 'Firing Line', 'Area Damage', [fx('type', 120, 'area_rune')],
     [opt('through_and_through', 'Through and Through', [fx('type', 2800, 'area')]), opt('pitch_pots', 'Pitch Pots', [fx('type', 1000, 'rune')])],
-    [opt('steady_aim', 'Steady Aim', [fx('high', 400)]), opt('pinning_fire', 'Pinning Fire', [fx('foeDealt', -200)]), opt('bowled_over', 'Bowled Over', [fx('fling', 5000)])],
+    [opt('steady_aim', 'Steady Aim', [fx('high', 400)]), opt('pinning_fire', 'Pinning Fire', [fx('foeDealt', -200)]), opt('bowled_over', 'Bowled Over', [fx('fling', 2500)])],
     vow('field_of_fire', 'Field of Fire', [fx('type', 2500, 'rune')], [fx('mana', 2000)]), [0, 0], ['crit', 'mana', 'health']),
   road('long_watch', 'crossbow', 'Long Watch', 'Low Supply Cost', [fx('mana', -160)],
     [opt('spare_string', 'Spare String', [fx('mana', -1200)]), opt('packed_crates', 'Packed Crates', [fx('allyFood', 2000)])],

@@ -22,6 +22,7 @@ export const BIG_MOVE_LOOK = Object.freeze({
 /* hottest first */
 export const FIRE = Object.freeze(['flame-hot', 'ember', 'flame', 'flame-deep', 'flame-dark']);
 export const HAIL = Object.freeze(['steel-lit', 'frost', 'frost', 'steel', 'steel-dark']);
+export const GRIT = Object.freeze(['spark', 'dust', 'dust', 'dust-dark', 'steel-edge']);
 
 const { flat } = BIG_MOVE_LOOK;
 const TAU = Math.PI * 2;

@@ -13,7 +13,7 @@
 //   torn-back        Tear Loose (RIP): the Volley's javelins strike their own area as ever, then what still stands again at half; 12 seconds
 //   wave             Breaking Wave (WAVE): a Circle of Renewal also strikes and Stuns what is in sight within six tiles, once in 20 seconds; between waves,
 //                    and while a mate is mid-move, it heals the same and sends nothing; a Brute is struck and never Stunned
-//   launched         Bowled Over (FLING): a Skewer also lands its foes for half and Stuns them, once in 15 seconds, and is an ordinary Skewer between;
+//   launched         Bowled Over (FLING): a Skewer bursts on its target, strikes what stands within two tiles of it, and nothing farther, lands it for a quarter and Stuns it, every 20 seconds;
 //                    a Brute is struck twice and never Stunned
 //   fuses, dash      Short Fuse (FUSE): a Raking Shot strikes its line twice, once in 12 seconds; Through the Ranks (DASH): Cross Cut takes three foes within
 //                    three tiles, in sight, twice, and leaves the hero on its tile
@@ -193,14 +193,14 @@ const cases = {
     return lost(p.mons[0]) ? 'a wave without the Talent' : null;
   },
   launched: async (M) => {
-    const { FLING } = await of(M, 'src/data/roads.js'), line = [{ x: 14, y: 3 }, { x: 15, y: 3, kind: 'brute' }], x = await built(M, line, 'crossbow', { firing_line: 8 }, { 'firing_line.c1': 'through_and_through', 'firing_line.c2': 'bowled_over' }, 'skewer', { role: 'ranged', maxHit: 1000 }, 7);
-    const hits = (ev, m) => ev.filter((e) => e.type === 'dmg' && e.t === m.id).map((e) => e.amount), first = x.cast(), [out, down] = hits(first, x.mons[0]);
-    if (Math.abs(down - out / 2) > 1 || hits(first, x.mons[1]).length !== 2) return 'the bolt ' + out + ', the landing ' + down + ', the Brute ' + hits(first, x.mons[1]);
-    if (!holds(x.mons[0], 'stunned') || holds(x.mons[1], 'stunned')) return 'Stunned: ' + x.mons.map((m) => holds(m, 'stunned'));
-    if (first.find((e) => e.type === 'cast').how !== 'fling' || x.h.cds.skewer !== x.sc.atMs + 8000 || x.h.cds['~r:fling'] !== x.sc.atMs + FLING.clockMs) return 'its clocks are ' + JSON.stringify(x.h.cds);
-    x.run(8000); const plain = x.cast();
-    if (hits(plain, x.mons[0]).length !== 1 || plain.find((e) => e.type === 'cast').how) return 'it launches again inside its 15 seconds';
-    x.run(7000); return hits(x.cast(), x.mons[0]).length === 2 ? null : 'it never launches again';
+    const { FLING } = await of(M, 'src/data/roads.js'), near = [{ x: 14, y: 3 }, { x: 15, y: 3, kind: 'brute' }, { x: 15, y: 5 }, { x: 17, y: 3 }], x = await built(M, near, 'crossbow', { firing_line: 8 }, { 'firing_line.c1': 'through_and_through', 'firing_line.c2': 'bowled_over' }, 'skewer', { role: 'ranged', maxHit: 1000 }, 7);
+    const hits = (ev, m) => ev.filter((e) => e.type === 'dmg' && e.t === m.id).map((e) => e.amount), first = x.cast(), [out, down] = hits(first, x.mons[0]), n = x.mons.map((m) => hits(first, m).length).join();
+    if (n !== '2,2,2,0') return 'struck ' + n + ', not twice each within two tiles of the target';
+    if (Math.abs(down - out / 4) > 1) return 'the bolt ' + out + ', the landing ' + down;
+    if (!holds(x.mons[0], 'stunned') || holds(x.mons[1], 'stunned') || !holds(x.mons[2], 'stunned')) return 'Stunned: ' + x.mons.map((m) => holds(m, 'stunned'));
+    if (first.find((e) => e.type === 'cast').how !== 'fling' || x.h.cds.skewer !== x.sc.atMs + FLING.cdMs || FLING.cdMs !== 20000) return 'its clocks are ' + JSON.stringify(x.h.cds);
+    const p = await built(M, near, 'crossbow', { firing_line: 8 }, { 'firing_line.c1': 'through_and_through', 'firing_line.c2': 'steady_aim' }, 'skewer', { role: 'ranged', maxHit: 1000 }, 7), plain = p.cast();
+    return plain.find((e) => e.type === 'cast').how || hits(plain, p.mons[2]).length || p.h.cds.skewer !== p.sc.atMs + 8000 ? 'a launch without the Talent' : null;
   },
   fuses: async (M) => {
     const x = await built(M, [{ x: 13, y: 3 }, { x: 15, y: 3 }, { x: 15, y: 5 }], 'ranged', { arrow_storm: 8 }, { 'arrow_storm.c1': 'long_furrow', 'arrow_storm.c2': 'short_fuse' }, 'raking_shot', { role: 'ranged', maxHit: 1000, ammo: 'bronze_arrows' }, 7), ev = x.cast();
@@ -297,12 +297,13 @@ const mutants = [
   { name: 'the bar counts the plain swing', case: 'axes-out-and-back', edits: [['src/core/hunt/conditions.js', 'base && rowFor(cx.u, base.id)', 'base']] },
   { name: 'the throw keeps the plain cooldown', case: 'axes-out-and-back', edits: [['src/core/hunt/talent-rows.js', 'mod.loop.cdMs ? { cdMs: mod.loop.cdMs } : {}, ', '']] },
   { name: 'the javelins stay out', case: 'torn-back', edits: [['src/core/hunt/abilities.js', 'if (m.alive === true) { strike(m, loop.sharePm); if', 'if (m.alive === true) { if']] },
-  { name: 'the Volley throws round the hero', case: 'torn-back', edits: [['src/core/hunt/talent-rows.js', "mod.loop.r ? { target: 'ring', r: mod.loop.r } : {}", "{ target: 'ring', r: 3 }"]] },
-  { name: 'every Skewer launches', case: 'launched', edits: [[BM, "clock(u, '~r:' + row.loop.how, atMs + row.loop.clockMs)", '0']] },
+  { name: 'the Volley throws round the hero', case: 'torn-back', edits: [['src/core/hunt/talent-rows.js', "mod.loop.r ? { target: 'ring', r: mod.loop.r } :", "true ? { target: 'ring', r: 3 } :"]] },
+  { name: 'the launch stays in the bolt\'s line', case: 'launched', edits: [['src/core/hunt/talent-rows.js', "mod.loop.near ? { target: 'area'", "false ? { target: 'area'"]] },
+  { name: 'the launch keeps the Skewer\'s cooldown', case: 'launched', edits: [['src/data/roads.js', 'near: 2, cdMs: 20000', 'near: 2, cdMs: 8000']] },
   { name: 'a launch Stuns nobody', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && ", 'false && ']] },
   { name: 'a launch throws a Brute', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && movable(inst, m)", "loop.how === 'fling'"]] },
   { name: 'the fuses burn on the Skewer\'s clock', case: 'fuses', edits: [['src/data/roads.js', "of: 'raking_shot', clockMs: 12000", "of: 'raking_shot', clockMs: 15000"]] },
-  { name: 'the run stays beside the hero', case: 'dash', edits: [['src/core/hunt/talent-rows.js', "mod.loop.r ? { target: 'ring', r: mod.loop.r } : {}", '{}']] },
+  { name: 'the run stays beside the hero', case: 'dash', edits: [['src/core/hunt/talent-rows.js', "mod.loop.r ? { target: 'ring', r: mod.loop.r } :", 'false ? {} :']] },
   { name: 'the pages turn on every death', case: 'pages', edits: [[BM, 'clock(u, PAGES_KEY, sc.atMs + PAGES.clockMs);', '']] },
   { name: 'the pages carry anybody\'s curses', case: 'pages', edits: [[BM, 's.src === u.id && s.left > 0', 's.left > 0']] },
   { name: 'a curse dies with its foe', case: 'pages', edits: [['src/core/hunt/damage.js', ' turnPages(inst, sc, target);', '']] },

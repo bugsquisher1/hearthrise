@@ -13,7 +13,7 @@
 //   MEASURED  the hour: first-weeks.mjs hourOf (src/data/ground-pay.js through src/core/gold-estimate.js payPm: the given bar, Steady,
 //             from its hold, on the ground that pays the shape most at its Level), gross, the store's bill and net, each over the wage
 //   PRICED    every sink a policy buys at the server's own rule on the shipped rows: the House (first-weeks.mjs houseRows: deeds, Garden and
-//             Cellar rungs, depot chests, the house dummy), the bag's ten rungs and the Key Ring a hero (gold-ladders.js), the Level 15 rings and earrings (shops.js), the Workstations' tiers (trades.js WORK_BENCHES), bought hunting blocks
+//             Cellar rungs, depot chests, the house dummy), the farm's plot tiers (src/core/farm.js), the bag's ten rungs and the Key Ring a hero (gold-ladders.js), the Level 15 rings and earrings (shops.js), the Workstations' tiers (trades.js WORK_BENCHES), bought hunting blocks
 //             (src/core/wage.js blockPriceOf), Temper rank 1 on a whole kit (src/core/temper-steps.js rankQuote, the gold fee). --inventory
 //             adds what no policy buys (the glow, training, plots, looks, the 45+ gear fees) from their own rows
 //   ASSUMED   how a company spends (POLICIES below, each printed): a row is bought the day it is open and the purse keeps its reserve
@@ -23,7 +23,7 @@
 //             reaches TEMPER_STEPS.rankEvery
 //
 // THE BAND (12-targets 26, held by tests/econ-levers.mjs EL-STAGE): every shape, buying what its stage offers and taking the block card at
-// [Up to 1 a day], holds at most STAGE_IDLE_MAX days of its net pay with no goal open to it (no House row, rung, Workstation, ring or Temper rank it can buy,
+// [Up to 1 a day], holds at most STAGE_IDLE_MAX days of its net pay with no goal open to it (no House row, rung, Workstation, plot tier, ring or Temper rank it can buy,
 // the block card's daily blocks bought) on every day from Level STAGE_FROM to STAGE_TO. READ-ONLY: prints, writes nothing. Exit 0 when it
 // ran, 2 on a bad argument.
 // ═════════════════════════════════════════════════════════════════════════
@@ -43,7 +43,10 @@ const { TEMPER_STEPS } = await imp('src/data/temper.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
 const { rankQuote } = await imp('src/core/temper-steps.js');
 const { DANGER_GROUNDS } = await imp('src/data/danger.js');
+const { OPEN_HUNTS } = await imp('src/data/hunts.js');
+const { MONSTERS } = await imp('src/data/monsters.js');
 const { bankRungPrice, BANK_RUNGS, KEY_RING_GOLD } = await imp('src/data/gold-ladders.js');
+const { PLOT_TIER_PRICES } = await imp('src/core/farm.js');
 const { SHOP_OFFERS } = await imp('src/data/shops.js');
 const { PROPERTY_TIERS } = await imp('src/data/homestead-tiers.js');
 const { JOURNEYMAN, JOURNEYMAN_PIECES, JOURNEYMAN_ITEMS } = await imp('src/data/journeyman-pieces.js');
@@ -87,6 +90,26 @@ export function jewelryRows(offers = SHOP_OFFERS) {
   return Object.entries(slots).map(([slot, gold]) => ({ what: 'jewelry ' + slot, step: JOURNEYMAN.level, gold, needs: [] }));
 }
 
+/** The Level a House row can first be bought at. The server gates a deed or a rung by the row before it and its goods, never by a hero's Level
+    (the purchase RPC, 2027-01-10-house-from-storage.sql), so a row's `step` only prices it. What a Level does gate is the goods no trade makes: each opens with the first open ground
+    that drops it. A row that asks none waits for its trades' nights alone; a gold-alone row keeps its step (the dummy trains from there). */
+export function openLevelOf(row, offers = SHOP_OFFERS) {
+  const offer = /^deed /.test(row.what) && offers.find((o) => o.id === 'property.' + row.what.slice(5));
+  if (!offer) return row.step;
+  const items = offer.cost.filter((c) => c.kind === 'item').map((c) => c.id);
+  if (!items.length) return row.step;
+  const from = items.filter((id) => !Object.keys(tradesFor(id, {})).length).map((id) => Math.min(Infinity, ...OPEN_HUNTS
+    .filter((h) => h.spawns.some((s) => (MONSTERS[s.monster].drops || []).some((d) => d.id === id))).map((h) => h.band[0])));
+  return Math.min(row.step, Math.max(1, ...from));
+}
+
+/** The farm's land (src/core/farm.js PLOT_TIER_PRICES): the account's one plot tier, raised rung by rung for gold alone (hr_farm_upgrade_plot, every
+    bed at once) as Farming reaches each rung's Level, so a rung waits for Farming's nights. */
+export function plotRows() {
+  return Object.entries(PLOT_TIER_PRICES).map(([tier, p]) => ({ what: 'plots ' + tier, step: 1, gold: p.gold, goods: true, need: { farming: p.farming },
+    needs: tier > 2 ? ['plots ' + (tier - 1)] : [] }));
+}
+
 /** The Workstations (trades.js WORK_BENCHES, on sale since 2370): a company's tiers past the first, at the server's price. A tier is sold once its
     trade stands at the Level it opens recipes from, and takes its goods (bench-goods.js), so it waits for both trades' nights, never a hero's Level. */
 export function benchRows() {
@@ -112,11 +135,12 @@ export function shopTop() {
      bag     buys each hero's ten bag rungs and the Key Ring
      jewelry buys each hero the Level 15 rings and earrings (jewelryRows)
      bench   buys the Workstations' tiers (benchRows)
+     plots   raises the farm's plot tier (plotRows; counted with the House)
      blocks  the block card's answer: 0 Not now, 1 or 2 a day (from the morning after the card is offered)
      temper  buys Temper rank 1 on every slot the day a hero reaches rankEvery */
 export const POLICIES = Object.freeze({
-  'takes every goal, 1 block a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, blocks: 1, temper: true },
-  'takes every goal, 2 blocks a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, blocks: 2, temper: true },
+  'takes every goal, 1 block a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, plots: true, blocks: 1, temper: true },
+  'takes every goal, 2 blocks a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, plots: true, blocks: 2, temper: true },
   'the House and the dummy, Not now': { house: true, dummy: true, bag: true, jewelry: true, blocks: 0, temper: true },
   'the House, no dummy, 1 block a day': { house: true, dummy: false, bag: true, jewelry: true, blocks: 1, temper: true },
   'gold alone (runs no town job), 1 block a day': { house: true, goldOnly: true, dummy: true, bag: true, jewelry: true, blocks: 1, temper: true },
@@ -124,10 +148,10 @@ export const POLICIES = Object.freeze({
 });
 
 /** One account of `shape` under `policy` until its heroes pass Level `to`: a row a day. `prices` plants a defect (tests). */
-export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = houseRows(), jewelry = jewelryRows(), benches = benchRows(), offerDays = STANDING.offerDays, blockRow = TIME_BLOCKS.hunt, rankEvery = TEMPER_STEPS.rankEvery } = {}) {
+export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = houseRows(), jewelry = jewelryRows(), benches = benchRows(), plots = plotRows(), offerDays = STANDING.offerDays, blockRow = TIME_BLOCKS.hunt, rankEvery = TEMPER_STEPS.rankEvery } = {}) {
   const heroes = SHAPES[shape].size;
-  const house = [...rows.filter((r) => (policy.house || /^dummy /.test(r.what)) && (policy.dummy || !/^dummy /.test(r.what)) && (policy.house || policy.dummy) && !(policy.goldOnly && r.goods)), ...(policy.bench ? benches : [])]
-    .map((r) => ({ ...r, goodsDay: GOODS_FROM_DAY + goodsNights(r.need, heroes === 1) }));
+  const house = [...rows.filter((r) => (policy.house || /^dummy /.test(r.what)) && (policy.dummy || !/^dummy /.test(r.what)) && (policy.house || policy.dummy) && !(policy.goldOnly && r.goods)), ...(policy.bench ? benches : []), ...(policy.plots ? plots : [])]
+    .map((r) => ({ ...r, step: openLevelOf(r), goodsDay: GOODS_FROM_DAY + goodsNights(r.need, heroes === 1) }));
   const hero = [...(policy.bag ? heroRows() : []), ...(policy.jewelry ? jewelry : [])];
   const bought = new Set();
   const heroBought = new Set();

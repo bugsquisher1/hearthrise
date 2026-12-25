@@ -216,8 +216,9 @@ function mutate(report) {
     ['EL-WORK', 'every bench at three times its hours (the companies burn more than they keep)', () => ({ work: shippedReading({ benches: [30, 90, 225, 450] }) })],
     ['EL-SINK', 'the ledger reading another kept report', () => ({ ledgerReads: 'tools/balance-program/redesign/econ/after-muster-L60.json' })],
     /* (4.0, was 3.0: since the Level curve's four-from-ten re-cut and Wickstead's re-measured pay, 1224-1227, a lone mage covers a 3.0 block
-       in 9.3 h, inside its day; at 4.0 a lone mage needs 12.3 h, a tank 11.9 h and a healer 10.8 h) */
-    ['EL-FIRST', 'the hunting block at 4.0 hours of wage an hour (a lone mage covers its first block on day 2)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 4000 } }) })],
+       in 9.3 h, inside its day; at 4.0 a lone mage needs 12.3 h, a tank 11.9 h and a healer 10.8 h. 6.0 since one pay rule sets every ground,
+       src/data/ground-rates.js: a lone hero nets more at the first Levels) */
+    ['EL-FIRST', 'the hunting block at 6.0 hours of wage an hour (a lone mage covers its first block on day 2)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 6000 } }) })],
     ['EL-FIRST', 'the hunting block at 1.0 hour of wage an hour (a block that earns back what it costs)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 1000 } }) })],
     /* 12-targets 26: the stage band reads the House, the dummy and the bag as the goals of Levels 10 to 40. Both are its own catches: EL-WEEK
        stays green on each (the block card is offered inside week one, so its purse counts as saving) */

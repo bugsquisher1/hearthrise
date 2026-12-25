@@ -38,9 +38,9 @@ const LAST_POOL = new Set(['fleshers_strop', 'burnmasters_tally', 'sallows_wreat
 /** Batch 7's one (Quarry Chain, 2026-12-22): a pick drawn on lane/art-gen-2026-12-14, 32x32, binary alpha. */
 export const PICKS_GAPS = join(ROOT, 'art', 'world-src', 'gen-2026-12-14', 'items-gaps', 'picks');
 const GAPS = new Set(['quarry_chain']);
-/** The new weapons' (2026-12-25): picks drawn on claude/project-thread-7ik9ml 964f37ca2f, 32x32, binary alpha. */
+/** The new weapons' (2026-12-25): picks drawn on claude/project-thread-7ik9ml 964f37ca2f and 44a86c98b8, 32x32, binary alpha. */
 export const PICKS_NEW_WEAPONS = join(ROOT, 'art', 'world-src', 'gen-2026-12-25-icons', 'new-weapon-signatures');
-const NEW_WEAPONS = new Set(['sowers_regret', 'next_of_kin', 'hags_long_list']);
+const NEW_WEAPONS = new Set(['hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'next_of_kin', 'hags_long_list']);
 
 /** Every Signature's piece, in the data's order. */
 /* an id still drawn as a placeholder by last-pool-part-icons.mjs has no pick yet and stays out */

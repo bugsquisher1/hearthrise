@@ -511,7 +511,10 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('cook_first', t('coach.cook_first_title'), t('coach.cook_first'), 'crafting',
     { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, paced: true, inWindow: t('coach.cook_first_in'),
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }, { kind: 'carries', item: 'raw_rat_meat' }],
-      hooks: ['[data-hs-win="skills-trade"] .wk-job[data-id="rat_roast_b0"][aria-selected="false"]', '[data-hs-win="skills-trade"]:has(.wk-job[data-id="rat_roast_b0"][aria-selected="true"]) .wk-start:not([disabled])'] }),
+      hooks: ['[data-hs-win="skills-trade"] .wk-job[data-id="rat_roast_b0"][aria-selected="false"]', '[data-hs-win="skills-trade"]:has(.wk-job[data-id="rat_roast_b0"][aria-selected="true"]) .wk-start:not([disabled])',
+        /* a phone's Work list: its category, the job, its Start */
+        '[data-hs-win="skills-trade"] .hw-jobs-cat[aria-pressed="false"][data-jobs~="rat_roast_b0"]', '[data-hs-win="skills-trade"] .hw-jobs-line[data-id="rat_roast_b0"]:not(.is-picked)',
+        '[data-hs-win="skills-trade"] .hw-work-row[data-id="rat_roast_b0"] [data-hs-act="work-go"]:not([disabled])'] }),
   /* ...waited for beside the Work Time it uses, once the Rat King's task is taken: under a minute, and a hero at a job cannot hunt */
   step('roast_wait', t('coach.cook_first_title'), t('coach.roast_wait'), 'hud_vitals', orGotIt({ kind: 'job_idle' }),
     { gotIt: true, paced: true, hooks: ['.hi-stam.is-work:not([hidden])'],

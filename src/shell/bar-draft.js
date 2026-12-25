@@ -11,6 +11,7 @@
 // until the server has answered and the re-read envelope has replaced
 // hunt_settings (CLAUDE.md §6). A refusal names its slot and condition.
 // ════════════════════════════════════════════════════════════════════════
+import { CONSUMABLES } from '../data/consumables.js';
 import { METRICS, OPERATORS, VALUE_IDS } from '../data/condition-metrics.js';
 import { STATUSES } from '../data/statuses.js';
 import { BAR_SLOTS, BAR_ANSWER_MS } from '../data/hunt-hud.js';
@@ -405,6 +406,17 @@ export function withPick(bar, i, slot) {
   return out;
 }
 
+/** Own stock that restores more is used before own stock that restores less: the Roast Rat a player just cooked, not the last of the shrimp. Pure. */
+export function strongFirst(bar, id) {
+  const c = CONSUMABLES[id], own = (w) => !!w && w.action.type === 'consume' && !!CONSUMABLES[w.action.id] && CONSUMABLES[w.action.id].kind === c.kind && CONSUMABLES[w.action.id].source !== 'store';
+  const at = bar.map((w, i) => (own(w) ? i : -1)).filter((i) => i >= 0), mine = at.findIndex((i) => bar[i].action.id === id), to = at.findIndex((i) => CONSUMABLES[bar[i].action.id].amount < c.amount);
+  if (mine < 0 || to < 0 || to >= mine) return bar;
+  const order = at.map((i) => bar[i]), out = bar.slice();
+  order.splice(to, 0, order.splice(mine, 1)[0]);
+  at.forEach((i, k) => { out[i] = order[k]; });
+  return out;
+}
+
 /* A host's copy follows the pick as it changes: the rival a pick took out (`s.out`: { i, slot }) comes back once the pick is another's. */
 function rivalInHost(h, s, action) {
   if (s.out) { h.write(s.out.i, s.out.slot); s.out = null; }
@@ -466,7 +478,9 @@ export function saveOpen(cs, repaint, onOk) {
   if (HOST.has(cs)) { writeToHost(cs, slotForSave(s.draft), onOk); return; }
   const bar = serverBar(cs);
   if (!bar) return;
-  sendBar(cs, withPick(bar, s.open, slotForSave(s.draft)), repaint, () => { closeSlot(cs); if (onOk) onOk(); });
+  /* a food or drink put on an EMPTY slot takes its place among the hero's own, as in Supplies; one picked over another stands where the player put it */
+  const next = withPick(bar, s.open, slotForSave(s.draft)), a = s.draft.action;
+  sendBar(cs, !bar[s.open] && a && a.type === 'consume' && CONSUMABLES[a.id] && CONSUMABLES[a.id].source !== 'store' ? strongFirst(next, a.id) : next, repaint, () => { closeSlot(cs); if (onOk) onOk(); });
 }
 
 /** Empty the open slot on the server (one intent); the slot closes on ok. In a host's draft: emptied there, then the host saves the setup. */

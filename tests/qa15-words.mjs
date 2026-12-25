@@ -124,7 +124,7 @@ async function pure(base) {
     is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'You\'re 149 Cooked Shrimp short of what the last hunt used.', 'the short line');
     is('QW-AWAY', [PA.inviteeName({ ok: true, invited: 'Avalyn' }, 'avalyn'), PA.inviteeName({ ok: true }, 'avalyn')], ['Avalyn', 'avalyn'], 'the invite line\'s name');
     const lv = (...l) => l.map((level) => ({ level }));
-    is('QW-AWAY', [PR.partyOutgrew('mill_cellar', lv(6, 3)), PR.partyOutgrew('mill_cellar', lv(3, 4)), PR.partyOutgrew('mill_cellar', [])], [true, false, false], 'a party past the Cellar');
+    is('QW-AWAY', [PR.partyOutgrew('mill_cellar', lv(8, 3)), PR.partyOutgrew('mill_cellar', lv(3, 4)), PR.partyOutgrew('mill_cellar', [])], [true, false, false], 'a party past the Cellar (its own Level since the Gnawler waits for the recruits)');
   }
   return fails;
 }

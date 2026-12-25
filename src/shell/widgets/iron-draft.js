@@ -11,7 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { CONSUMABLES } from '../../data/consumables.js';
 import { settingsOf } from '../../session/hunt-sections.js';
-import { serverBar, sendBar, swapPlan, startConditions } from '../bar-draft.js';
+import { serverBar, sendBar, swapPlan, startConditions, strongFirst } from '../bar-draft.js';
 import { putOnBar } from '../bar-assign.js';
 import { belowOf } from '../bar-groups.js';
 
@@ -41,17 +41,6 @@ export function draftSet(cs, set) {
   if (!d) return set;
   const counts = new Map(set.slots.filter((s) => !s.empty && Number.isInteger(s.count)).map((s) => [s.action.id, s.count]));
   return { ...set, slots: d.bar.map((w) => (w ? { ...w, count: counts.get(w.action.id) } : { empty: true })) };
-}
-
-/* own stock that restores more is used before own stock that restores less: the Roast Rat a player just cooked, not the last of the shrimp */
-function strongFirst(bar, id) {
-  const c = CONSUMABLES[id], own = (w) => !!w && w.action.type === 'consume' && !!CONSUMABLES[w.action.id] && CONSUMABLES[w.action.id].kind === c.kind && CONSUMABLES[w.action.id].source !== 'store';
-  const at = bar.map((w, i) => (own(w) ? i : -1)).filter((i) => i >= 0), mine = at.findIndex((i) => bar[i].action.id === id), to = at.findIndex((i) => CONSUMABLES[bar[i].action.id].amount < c.amount);
-  if (mine < 0 || to < 0 || to >= mine) return bar;
-  const order = at.map((i) => bar[i]), out = bar.slice();
-  order.splice(to, 0, order.splice(mine, 1)[0]);
-  at.forEach((i, k) => { out[i] = order[k]; });
-  return out;
 }
 
 /** Put `id` where its kind's rules read it: own stock before the shop's (bar-assign.js), the stronger first, a shop food or drink after the kind's last rule. The new bar, or null when it is full. Pure. */

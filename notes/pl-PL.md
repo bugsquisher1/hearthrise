@@ -8,6 +8,16 @@
 
 **Więcej broni w Sklepie.** Okuta Kosa, Okuty Oszczep i Okuty Grymuar są dostępne na poziomie 20 za 22 000 gp. Żelazne Toporki, Dębowa Różdżka, Tarcza Okuta Żelazem i Dębowa Księga Zaklęć są na poziomie 10.
 
+**Sprzęt znaczy więcej.** Broń i pancerz liczą się na łowiskach mniej więcej dwa razy bardziej. Siła zmienia obrażenia, a trafienia krytyczne to teraz prawdziwe trafienia: większa złota liczba i 50% więcej obrażeń. Umiejętności bojowe powyżej Poziomu bohatera dodają mocy bez ograniczeń.
+
+**Limit Głębi do 35.** Na Śmiałym możesz podnieść Limit Głębi drużyny z 25 do 35. Poniżej Głębi 25 jest niebezpiecznie i bohaterowie mogą tam zginąć, a głębsze polowanie nie zawsze daje więcej. Limit wynosi 25, dopóki go nie podniesiesz.
+
+**Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty Drogi zwiększają obrażenia. Ich opisy podają, o ile.
+
+**Powyżej Poziomów łowiska.** Nagrody na łowisku spadają wolniej, gdy bohater przekroczy jego ostatni Poziom.
+
+**Toporki używają Rozpłatania.** Bohaterowie z toporkami na Podstawowym zestawie używają teraz Rozpłatania, które zużywa Runy Rozdarcia. Najpierw biorą własne runy, potem kupują Proste Runy Rozdarcia za około 440 gp na godzinę.
+
 **Potwory trzymają się tanka.** Wyzwanie odnawia teraz swój efekt na Strzelcach i Czarownikach, zanim się skończy, więc nie zwracają się już co kilka sekund przeciwko reszcie drużyny. Tropiciele nadal mogą się wyrwać.
 
 **Koniec z mijaniem pełnej grupy.** Pokonana grupa potworów wraca dopiero wtedy, gdy drużyna zaczyna następne okrążenie. Dzięki temu w Brodzie Haska, Lodowni i na innych terenach drużyna idzie do grupy, która tam jest.

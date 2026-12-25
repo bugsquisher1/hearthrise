@@ -72,6 +72,12 @@ export const COACH_TEXT = Object.freeze({
   cellar_gear_title: 'Better Gear Found',
   cellar_gear: 'Open Inventory and press Equip Upgrades to wear it.',
   cellar_gear_in: 'Press Equip Upgrades to wear it.',
+  cook_first_title: 'Cook a Meal',
+  cook_first: 'Each hero has 10 hours of Work Time a day for jobs in town. Open Work and cook 20 shrimp. Cooked food saves gold on the Shop\'s food.',
+  cook_first_in: 'Press 20, then Start Cooking. It takes about a minute.',
+  meal_stored_title: 'Meals in Storage',
+  meal_stored: 'Finished jobs go to Storage. Open Storage and withdraw the Cooked Shrimp to take it on a hunt.',
+  meal_stored_in: 'Pick Cooked Shrimp and withdraw it.',
   cellar_end_title: 'End of Hunt',
   cellar_end: 'The hunt ends when the Gnawler dies. Three recruits join in town at Level {end}.',
   /* HOME FROM THE CELLAR (hunt-tutorial.js add_skill, recruit_town, go_below) */

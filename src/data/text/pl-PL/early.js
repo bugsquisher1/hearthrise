@@ -182,7 +182,7 @@ export const EARLY = {
   gs_talents: 'Otwórz Talenty. Liczba na przycisku to punkty talentów do wydania.',
   gs_tree: 'Każdy Poziom od {level} do {to} daje punkt talentu. Wydawaj punkty, aby odblokować talenty i wzmocnić umiejętności.',
   gs_on: 'Dalej',
-  gs_auto: 'Włącz Automatyczny przydział punktów i wybierz Drogę. Dostępne punkty i te z kolejnych Poziomów trafiają najpierw na tę Drogę, potem na pozostałe. Resety są darmowe do Poziomu {level}.',
+  gs_auto: 'Wybierz Drogę, czyli styl walki, na który idą punkty, i kliknij podążanie Drogą. Każdy punkt talentu wyda się sam, teraz i na każdym nowym Poziomie. Resety są darmowe do Poziomu {level}.',
   gs_tasks: 'Otwórz Zadania i kliknij Tablicę zleceń.',
   gs_tank: 'Wyzwanie zmusza pobliskich wrogów do atakowania bohatera {name} zamiast reszty drużyny. Kliknij kartę tego bohatera na liście drużyny, aby zobaczyć Wyzwanie na pasku akcji.',
   gs_bars: 'Kliknij bohatera {name} na liście drużyny, aby ustawić jego pasek akcji i Zasady walki.',

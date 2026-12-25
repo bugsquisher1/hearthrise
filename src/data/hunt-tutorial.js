@@ -303,6 +303,7 @@ const NEXT_ACTION = Object.freeze({
   first_drink: t('coach.next_first_drink'),
   job_due: t('coach.next_job_due'),
   sewer_work: t('coach.next_sewer_work'),
+  cook_first: t('coach.cook_first_title'),
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
   great_hearth: t('coach.next_hearth'),
@@ -459,7 +460,7 @@ export const HUNT_TUTORIAL = Object.freeze([
       hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
   /* THE DANGER SCALE, ONCE (02 package 3; 12-targets 2.6: the player sees only "Depth N of 20"): the first hunt on a ground the scale opens on */
   step('depth', 'Depth', t('coach.depth'),
-    'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'on_scale' }] }),
+    'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'on_scale' }, { kind: 'not_in', hunt: CELLAR }] }),
   /* THE FIRST FALL BACK, EXPLAINED (20 section 3.1: "nothing explained the edge before"): the newest hunt's report holds one and no death */
   step('fell_back', t('coach.fell_back_title'), t('coach.fell_back'),
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [{ kind: 'fell_back' }] }),
@@ -495,6 +496,11 @@ export const HUNT_TUTORIAL = Object.freeze([
       inWindow: 'Press Bring all.', hooksFirst: true, hooks: ['[data-hs-win="hunts"] [data-hs-act="bring-all"]', '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="{other}"]'] }),
   /* A PARTY GOES BELOW BEFORE THE WOLVES, right after it is made (Tyler 2026-11-18 "Yes, open at 5"; 02-architecture 8b.1): a four there earns about 1.6x the same
      heroes alone in the Thicket. HER TASK BEFORE THE DOOR (playtest loop 4: a four went straight down and took nothing from her board mid-hunt) */
+  /* CHAPTER 2, THE FIRST MEAL (The First Adventure): Work Time shown on 20 Raw Shrimp, about a minute, while the player takes the Rat King's task */
+  step('cook_first', t('coach.cook_first_title'), t('coach.cook_first'), 'crafting',
+    { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, paced: true, inWindow: t('coach.cook_first_in'),
+      when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }, { kind: 'carries', item: 'shrimp', n: 20 }],
+      hooks: ['[data-hs-win="skills-trade"] .wk-presets [data-n="20"][aria-pressed="false"]:not([disabled])', '[data-hs-win="skills-trade"]:has(.wk-presets [data-n="20"][aria-pressed="true"]) .wk-start:not([disabled])'] }),
   step('sewer_task', 'Task: The Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
     'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
@@ -513,6 +519,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('job_due', t('coach.job_due_title'), t('coach.job_due'),
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
       inWindow: t('coach.job_due_in') }),
+  step('meal_stored', t('coach.meal_stored_title'), t('coach.meal_stored'), 'storage', READ,
+    { reactive: true, gotIt: true, inWindow: t('coach.meal_stored_in'), when: [IN_TOWN, { kind: 'stored_item', item: 'cooked_shrimp', n: 10 }, { kind: 'level_at', at: 5, below: 12 }] }),
   step('equip_upgrades', 'Upgrades Found',
     'Open Inventory and press Equip upgrades.',
     'inventory', { kind: 'upgrades_none' }, { reactive: true, when: [IN_TOWN, { kind: 'upgrades' }],

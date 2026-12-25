@@ -1,0 +1,3 @@
+#!/bin/bash
+# start LETTER : dev shortcut, a hero made and the Cellar entered
+cd /home/user/blind; B='--think x --because dev'; ./play $1 click 1193 108 $B >/dev/null; ./play $1 type Maro $B >/dev/null; [ -n "$2" ] && ./play $1 choose 1140 296 "$2" $B >/dev/null; ./play $1 click 1263 721 $B >/dev/null; sleep 4; ./play $1 key h $B>/dev/null; ./play $1 click 1097 738 $B >/dev/null

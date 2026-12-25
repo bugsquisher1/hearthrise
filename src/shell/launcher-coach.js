@@ -537,6 +537,7 @@ export function ringPlan(card, at) {
     case 'crafting':
       /* A JOB (09-crafting 4.17: the Work window's Jobs list is the town work): the card's job's Start while the server's quote opens it
          (once it runs, nothing: the card moves on), else its row, else the Jobs tab. `ring.job` names the job (src/data/trades.js). */
+      if (card.hooks && card.hooks.length) return card.hooks.slice().reverse();
       /* a finished job: its Collect (job_due) */
       if (g.collect === true) return [inWin('skills-trade', '[data-hs-act="tjob-collect"]:not([disabled])')];
       return typeof g.job !== 'string' ? [] : [inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"] [data-hs-act="work-go"]:not([disabled])'),

@@ -40,7 +40,7 @@ const KNOB_PLAN = Object.freeze({
 
 /* the number-picking helpers of a family: (line) -> [{ index, value }] of the numbers the family scales on that line */
 /* a weapon profile's line in src/data/gear-profiles.js (its numbers are permille of the offense budget; the formula sizes every tier) */
-const WEAPON_PROFILE = (l) => /^\s*(sword|warhammer|hatchets|fists|bow|crossbow|staff|wand|spellbook): Object\.freeze\(\{ curve: 'offense'/.test(l);
+const WEAPON_PROFILE = (l) => /^\s*(sword|warhammer|hatchets|scythe|fists|bow|crossbow|javelin|staff|wand|grimoire|spellbook): Object\.freeze\(\{ curve: 'offense'/.test(l);
 const after = (re) => (line) => [...line.matchAll(re)].map((m) => ({ index: m.index + m[0].length - m[1].length, value: m[1] }));
 const listAfter = (re) => (line) => {
   const m = re.exec(line);

@@ -2467,7 +2467,9 @@ const MUTANTS = [
     fn: 'public.hr_hero_ground_of(uuid,integer)',
     find: '        and not exists (select 1 from public.hr_training_grounds g where g.hunt_id = h.hunt_id)', replace: '        and true' },
   /* CO-APPLY: the replay a hand-kept list again (main 7489b59756's red: 1051 laid back, 1152 not) */
-  { name: 'the replay stops at the named owners (a later restater not laid again)', arm: 'apply', want: /^CO-APPLY the second apply moved a body.*hr_hero_ground_of/,
+  { name: 'the replay stops at the named owners (a later restater not laid again)', arm: 'apply',
+    /* (a later splicer that finds the older body under it refuses, before any body is compared: 2730-training-in-town.sql) */
+    want: /^CO-APPLY the second apply (moved a body.*hr_hero_ground_of|RAISED: .* is not the body this file edits)/,
     src: ['tests/carry-on.mjs', '\n  return [...owners, ...later.flatMap((f) => (Object.hasOwn(NEEDS_FIRST, f) ? [NEEDS_FIRST[f], f] : [f]))];\n}', '\n  void later; return [...owners];\n}'] },
   { name: 'the end card sends no slots (the whole account)', arm: 'viewed', want: /^CO-VIEWED the press sent/, src: ['src/shell/carry-on.js',
     'await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan), plan)', 'await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, null, jobs, wearFor(ctx, plan), plan)'] },
@@ -2519,7 +2521,7 @@ const MUTANTS = [
   { name: 'the plan\'s ground is never read', arm: 'one', want: /^CO-ONE/, fn: FN.plan,
     find: '    v_hunt := case when v_planned then v_st.plan_hunt else v_s.hunt_id end;', replace: '    v_hunt := v_s.hunt_id;' },
   { name: 'the door refuses a hunting hero again', arm: 'door', want: /^CO-DOOR the door/, fn: 'public.hr_party_seat_own(uuid,integer,integer)',
-    find: '  if v_them.id is not null or (v_pid is null and v_self.id is not null) then',
+    find: '  if public.hr_hunt_away(v_them.hunt_id) or (v_pid is null and public.hr_hunt_away(v_self.hunt_id)) then',
     replace: "  if v_them.id is not null then return jsonb_build_object('ok', false, 'error', 'member_hunting'); end if;\n  if false then" },
   { name: 'the planned seat is never taken', arm: 'door', want: /^CO-DOOR the next press/, fn: 'public.hr_company_seat_pending(uuid,integer)',
     find: '  perform public.hr_party_seat_into(v_target, p_uid, p_slot);', replace: "  return 'waits';" },
@@ -2528,7 +2530,7 @@ const MUTANTS = [
   { name: 'the Start hands over what a saved loadout wears', arm: 'dress', want: /^CO-DRESS a partner's loadout/, src: ['src/core/upgrade-pick.js',
     "(left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);", '(left.get(slot).get(id) || 0);'] },
   { name: 'the server puts nothing on', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, fn: FN.wear,
-    find: "    if v_kind = 'idle' and v_s.id is null then v_free := v_free || v_slot; end if;", replace: '    null;' },
+    find: "    if (v_kind = 'idle' and v_s.id is null) or (v_s.id is not null and not public.hr_hunt_away(v_s.hunt_id)) then v_free := v_free || v_slot; end if;", replace: '    null;' },
   { name: 'the press dresses with the line off', arm: 'dress', want: /^CO-DRESS with the line off/, src: ['src/shell/carry-on.js',
     "const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot) : null);",
     "const wearFor = (ctx, plan) => plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot);"] },

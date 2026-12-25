@@ -960,9 +960,9 @@ export const MONSTERS = {
     hp: 18, atk: 9, aim: 31, evasion: 10, def: 0, xp: 65, gp: [3, 10], formula: true, speed: 4600,
     /* the helmets .0231 to .0247 (lane/d-harder-monsters, 2026-11-19): with the formula's tenth more HP the floor hero met fewer wasps, a helmet every 1.55 h (the band is 0.75-1.5) */
     /* the hive's stinger and comb came here with the Cellar's wasps gone (2026-12-25) */
-    drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0557, band: 'uncommon' }, { id: 'hive_wasp_stinger', everyHours: 0.61, ch: 0.051, band: 'uncommon' }, { id: 'queens_comb', everyHours: 14.83, ch: 0.00209, band: 'rare' },
+    drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0557, band: 'uncommon' }, { id: 'hive_wasp_stinger', everyHours: 0.61, ch: 0.051, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 1.39, ch: 0.0223, band: 'scarce' }, { id: 'leather_helmet', everyHours: 1.39, ch: 0.0223, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 1.39, ch: 0.0223, band: 'scarce' },
-      { id: 'leather_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'wasp_sting', everyHours: 7, ch: 0.00442, band: 'rare' }] },
+      { id: 'queens_comb', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'leather_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'wasp_sting', everyHours: 7, ch: 0.00442, band: 'rare' }] },
   barn_spider: { name: 'Barn Spider', icon: '🕷️', tier: 2, level: 13, cls: 'vermin', family: 'Vermin',
     /* the tank: slow and webbed in; fire takes the web */
     elements: { ember: -15, poison: 50 },

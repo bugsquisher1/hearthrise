@@ -808,7 +808,7 @@ const dataMutants = [
   { name: 'one part on two monsters', case: 'four-slots', edit: (ms) => { ms.sump_slime.drops.find((d) => d.id === 'sump_membrane').id = 'rat_incisor'; } },
   { name: 'a part row at rare odds', case: 'four-slots', edit: (ms) => { ms.gray_wolf.drops.find((d) => d.id === 'gray_dewclaw').ch = 0.02; } },
   { name: 'a third Common (the old free-form list)', case: 'loot-structure', edit: (ms) => { ms.gray_wolf.drops.splice(1, 0, { id: 'wolf_pelt', ch: 0.3, band: 'common' }); } },
-  { name: 'the Slime\'s Sticky Core back at 2% (an hourly "Rare")', case: 'four-slots', edit: (ms) => { Object.assign(rowOf(ms, 'slime', 'sticky_core'), { ch: 0.02, band: 'rare' }); } },
+  { name: 'the Sump Slime\'s own part back at 2% (an hourly "Rare")', case: 'four-slots', edit: (ms) => { Object.assign(rowOf(ms, 'sump_slime', 'sump_membrane'), { ch: 0.02, band: 'rare' }); } },
   { name: 'a Common nobody wants back on a body', case: 'four-slots', edit: (ms) => { ms.drain_rat.drops.push({ id: 'rat_tail', ch: 0.891, band: 'common' }); } },
   { name: 'a second bones row on a body', case: 'four-slots', edit: (ms) => { ms.drain_rat.drops.push({ id: 'big_bones', ch: 0.3, band: 'common' }); } },
   { name: 'a part whose book value is not its dropper\'s Level', case: 'four-slots', edit: (ms) => { ms.rat_king.level = 30; } },

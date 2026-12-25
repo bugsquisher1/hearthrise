@@ -555,8 +555,8 @@ const mutants = [
   /* and a solo-built pack's is a lone tank's: Krell's Hold's commons a fifth leaner, under the Pyre Field at 85 */
   /* (two fifths, not the tenth the old line's margin needed: on the to-hit ratio, 2026-11-20, a lone tank at 85 out-levels the Pyre on the Hold by
      about a fifth, 597k against 501k an hour, so a tenth off two rows no longer brings it under) */
-  { name: "Krell's Hold's Farmhands and Grave Guards pay two fifths less XP (a lone tank levels faster on the Pyre at 85)", case: 'harder-pays-more',
-    edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 627,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 1133,']] },
+  { name: "Krell's Hold's Farmhands and Grave Guards pay half the XP (a lone tank levels faster on the Pyre at 85)", case: 'harder-pays-more',
+    edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 522,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 944,']] },
   /* and a ground that resists the sword is held by the three who carry none */
   { name: 'the Lime Kilns\' two commons pay half the XP (a lone ranger levels faster on the Tanyards)', case: 'harder-pays-more',
     edits: [['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1419,', 'def: 4, xp: 710,'], ['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1381,', 'def: 4, xp: 690,']] },

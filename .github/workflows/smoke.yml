@@ -3169,6 +3169,13 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/lang-toggle.mjs --selftest
           node tests/lang-toggle.mjs
+      # tests/live-login.mjs
+      - name: Live tools sign in with a kept login - renewed once a run, never lost, never printed
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/live-login.mjs
+          node tools/mutant-gate.mjs node tests/live-login.mjs --mutate
       # tests/lost-answers.mjs
       - name: Lost answers - one press is one key until the server says what it did, one charge, never "nothing changed" over a press that landed
         if: ${{ !cancelled() }}

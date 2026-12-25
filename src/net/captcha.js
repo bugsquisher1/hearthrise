@@ -11,7 +11,8 @@
 //   1. a Turnstile widget (Managed) for hearthrise.net and www.hearthrise.net; its Site Key is SUPABASE_CONFIG.captchaSiteKey (public by design)
 //   2. play.html's Content-Security-Policy: https://challenges.cloudflare.com in script-src, and in a frame-src of its own (tests/captcha.mjs CT-CSP)
 //   3. Cloudflare named in legal/PRIVACY_POLICY.md and its two translations
-//   4. that release live, then Supabase: Authentication, Bot and Abuse Protection, Turnstile, with the Secret Key (never in this repo)
+//   4. that release live, and `node tools/live-login.local.mjs` run once, so the live tools hold a login of their own
+//   5. Supabase: Authentication, Bot and Abuse Protection, Turnstile, with the Secret Key (never in this repo). Off again is the same switch
 // A login already held renews without the check. A page older than step 1 is told to reload.
 // ════════════════════════════════════════════════════════════════════════
 export const CAPTCHA_ORIGIN = 'https://challenges.cloudflare.com';

@@ -90,7 +90,7 @@ Zawieszenie może być krótkie lub stałe i nie jesteśmy ci nic winni za utrac
 
 ## 9. Testy i resety
 
-Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, **mogą zostać zresetowane w dowolnej chwili podczas prac nad grą**. Nie zdecydowaliśmy jeszcze, czy bohaterowie z bety w przeglądarce przejdą do wersji na Steam. Gdy to możliwe, najpierw ogłosimy to na naszym serwerze Discord. Nie licz na to, że postępy zostaną na stałe.
+Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, **mogą zostać zresetowane w dowolnej chwili podczas prac nad grą**. Gdy to możliwe, najpierw ogłosimy to na naszym serwerze Discord. Nie zdecydowaliśmy jeszcze, czy bohaterowie z bety w przeglądarce przejdą do wersji na Steam. Nie licz na to, że postępy zostaną na stałe.
 
 ## 10. Wyłączenie gwarancji
 

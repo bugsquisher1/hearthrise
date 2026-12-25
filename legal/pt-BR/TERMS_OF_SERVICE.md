@@ -90,7 +90,7 @@ Uma suspensão pode ser curta ou permanente, e não devemos nada a você por pro
 
 ## 9. Testes e reinícios
 
-Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, **podem ser reiniciados a qualquer momento durante o desenvolvimento**. Ainda não decidimos se os heróis do beta na web passam para o lançamento na Steam. Avisaremos antes no nosso servidor do Discord quando pudermos. Não jogue esperando que seu progresso dure.
+Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, **podem ser reiniciados a qualquer momento durante o desenvolvimento**. Avisaremos antes no nosso servidor do Discord quando pudermos. Ainda não decidimos se os heróis do beta na web passam para o lançamento na Steam. Não jogue esperando que seu progresso dure.
 
 ## 10. Isenção de garantias
 

@@ -98,7 +98,7 @@ A suspension can be short or permanent, and we do not owe you anything for lost 
 
 ## 9. Testing and resets
 
-Hearthrise is in testing. Your characters, and everything they own and have done, **may be reset at any time during development**. Whether heroes from the web beta carry over to the release on Steam isn't decided yet. We will say so in our Discord server first when we can. Please do not play expecting your progress to last.
+Hearthrise is in testing. Your characters, and everything they own and have done, **may be reset at any time during development**. We will say so in our Discord server first when we can. Whether heroes from the web beta carry over to the release on Steam isn't decided yet. Please do not play expecting your progress to last.
 
 <!-- The itch.io page says "Progress may be reset during development." (the owner, 2026-12-25). DECISION: whether web beta heroes carry over to the paid release. -->
 

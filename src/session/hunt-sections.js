@@ -498,10 +498,10 @@ export function huntTargetKindOf(cs) {
 
 /* THE PARTY'S VIEW. The server's figure sums its members' sessions, and every hero present is credited every kill
    (hunt-rewards.js payKill), so its `kills` counts each monster once per hero (blind playtest 2026-10-31: 1,710 for 855
-   kills; the sum is right for XP and gold, which each hero really earns). A monster dies once: this hero's own count. */
+   kills; the sum is right for XP and gold, which each hero really earns). A monster dies once: the server's `room_kills`, the most any one hero counted. `ms`: the party's own time. */
 function partyViewOf(v, hero, price) {
   const party = viewOf(v, price);
-  return party ? Object.assign(party, { kills: hero.kills }) : null;
+  return party ? Object.assign(party, { kills: num(v.room_kills) ?? hero.kills, ms: num(v.hunt_ms) }) : null;
 }
 
 /** `hunt_analyzer`: the server's session stats, hero and party. Null for a free character or no hunt. */

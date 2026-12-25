@@ -354,7 +354,7 @@ function patchNumbers(el, ctx) {
   text(panel.querySelector('.ha-then b'), then);
   const since = ctx.character.receivedAt;
   const live = !a.ended && Number.isFinite(since) ? Math.max(0, ctx.now() - since) : 0;
-  const sessionMs = sessionClockMs(a, serverNowOf(ctx.character));
+  const sessionMs = sessionClockMs(a, serverNowOf(ctx.character), scope === 'party');
   const iron = panel.classList.contains('hi-analyzer');
   /* ?ui=iron: lengths as the plate over it writes them (a clock of hours took the room of the hero's name beside it) */
   text(panel.querySelector('[data-clock="session"]'), iron ? lengthWords(sessionMs) : clock(sessionMs));

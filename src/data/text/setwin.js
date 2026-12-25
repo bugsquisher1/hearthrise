@@ -195,10 +195,10 @@ export const SETWIN_TEXT = Object.freeze({
   row_fx_marks_h: 'Opacity of ground markers for incoming monster spells. Minimum 50%.',
 
   /* Sound */
-  row_sfx: 'Sound Effects',
-  row_sfx_h: 'Plays sounds for hits, loot, level-ups and trading.',
+  row_sfx: 'Sound',
+  row_sfx_h: 'Turns all sound on or off.',
   row_vol: 'Sound Volume',
-  row_vol_h: 'Volume of all sound effects.',
+  row_vol_h: 'Volume of all sound.',
 
   /* Chat & Social */
   row_blocked: 'Blocked Players',
@@ -327,6 +327,12 @@ export const SETWIN_TEXT = Object.freeze({
   row_vloot_h: 'Loot, Rares and level-ups. Scales with Sound Volume.',
   row_vui: 'Interface Sounds',
   row_vui_h: 'Clicks, buying, selling and Work. Scales with Sound Volume.',
+  row_amb: 'Background Sound',
+  row_amb_h: 'Wind, fire, water and other sounds of each place.',
+  row_vamb: 'Background Sound Volume',
+  row_vamb_h: 'Scales with Sound Volume.',
+  row_vmus: 'Music Volume',
+  row_vmus_h: 'Calm music, played now and then. Scales with Sound Volume.',
   row_bg: 'Play Sound in Background',
   row_bg_h: 'Keeps playing sound while another window is in use.',
 

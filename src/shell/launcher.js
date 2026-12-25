@@ -23,6 +23,9 @@ import { whole } from '../render/format.js';
 import { ironHud } from './widgets/iron-door.js';
 import { outHunting } from './training-words.js';
 import { marksFor, readyWords } from './ready-marks.js';
+import { SOUND_ON } from '../data/sound-switches.js';
+import { setSwitch, switchOn } from '../session/player-switch.js';
+import { serverNowOf } from '../session/hunt-sections.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -124,6 +127,14 @@ function purseHtml(ctx) {
   return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b class="hs-purse-n">' + whole(g) + '</b></span>';
 }
 
+/* THE SPEAKER, always in the row (owner 2026-12-25: sound starts muted, so the way to it is on the main screen). One press turns every sound on or
+   off for every hero; the volumes are in Settings > Sound. */
+const heroesHeld = (ctx) => (ctx.peers ? ctx.peers() : [ctx.character]);
+function soundHtml(ctx) {
+  const on = switchOn(heroesHeld(ctx), SOUND_ON), word = esc(t(on ? 'hud.sound_on' : 'hud.sound_off'));
+  return '<button type="button" class="hs-sound" data-hs-act="sound" aria-pressed="' + on + '" title="' + word + '" aria-label="' + word + '"><i aria-hidden="true"></i></button>';
+}
+
 /** The `launchers` widget body: one button per window row that has a launcher, and one per group (its menu under it while open).
  *  The coach's ring is drawn here when the card's way starts at an icon (src/data/hunt-tutorial.js coachIcon): on the window's icon,
  *  or, for a grouped window, on its item while the menu is open and on the group's icon while it is shut, last of the button's
@@ -138,7 +149,7 @@ export function renderLaunchers(ctx) {
   const marks = marksFor(ctx), plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id, marks), group = (e) => groupHtml(ctx, e, open, ring, menu, too, marks);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
-  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + soundHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('') + soundHtml(ctx);
   return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 
@@ -149,6 +160,7 @@ renderLaunchers.act = function actLaunchers(ctx, el, action, ev, hit) {
   const menu = actMenu(ctx, el, action, ev, hit, renderLaunchers);
   if (menu !== undefined) return menu;
   if (action === 'tasks' && ev.type === 'click' && ironHud(ctx.doc)) { ironHud(ctx.doc).toggleTasks(ctx); return true; }   // ?ui=iron: the Tasks list (widgets/iron-tasks.js)
+  if (action === 'sound' && ev.type === 'click') { const hs = heroesHeld(ctx); setSwitch(hs, SOUND_ON, !switchOn(hs, SOUND_ON), serverNowOf(ctx.character)); return true; }
   if (ev.type === 'click') actCoach(ctx, el, action, ev);
   return false;
 };

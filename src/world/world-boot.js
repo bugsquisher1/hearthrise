@@ -385,7 +385,7 @@ export async function bootWorld(panel, opts) {
     f.units = worn.keep(f.units);
     worn.ride(f.hero);
     f.units.forEach(worn.ride);
-    if (map.kind === 'town') f.hour = townHour(serverNowOf(character));   // the sky every player in town stands under (core/town-hour.js)
+    if (map.kind === 'town') panel.toggleAttribute('data-night', (f.hour = townHour(serverNowOf(character))) >= 1.5);   // the sky every player in town stands under (core/town-hour.js)
     if (held && map.kind === 'town') {
       Object.assign(f, hearthState(map, f, now));
       /* THE HEARTH CHEST stands on the ledge only while the server sends the Burning Tower's section (src/data/world/town/sites.js AMBIENT) */

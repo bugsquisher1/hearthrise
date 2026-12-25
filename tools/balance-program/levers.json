@@ -18559,6 +18559,54 @@
    "why": "each sound's repeat spacing in ms and gain: audio mix only, display, never a gameplay number"
   },
   {
+   "at": "src/data/ambience.js#layer",
+   "why": "how far apart a background loop's two copies stand, left and right: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#LAYERS",
+   "why": "each background loop's length in seconds: audio only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#PLACES",
+   "why": "how loud each background loop plays in a hunting ground: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#TOWN",
+   "why": "the town's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#TOWN_NIGHT",
+   "why": "the town's background loops' loudness at night: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#HOME",
+   "why": "the home's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#TOWER",
+   "why": "the Burning Tower's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#HALL",
+   "why": "a boss hall's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#LOOP_LEAD_S",
+   "why": "the spare stretch at each end of a background loop's file: audio only, display"
+  },
+  {
+   "at": "src/data/ambience.js#AMBIENT_GAIN",
+   "why": "the background sound's loudness against the effects: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#FADE_S",
+   "why": "seconds one place's sound takes to give way to the next: audio only, display"
+  },
+  {
+   "at": "src/data/sounds.js#AMBIENT_VOLUME",
+   "why": "the background sound's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
+  },
+  {
    "at": "src/data/loot-bands.js#BAND_TARGETS",
    "why": "drop band TARGETS (hours a piece); the rows' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)"
   },

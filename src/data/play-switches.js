@@ -25,8 +25,8 @@ const share = (field) => Object.freeze({ field, min: 0, max: 100, step: 10, init
 export const SFX_FIGHT = share('sfxFight');
 export const SFX_LOOT = share('sfxLoot');
 export const SFX_UI = share('sfxUi');
-/** Sound while another window is in use. */
-export const SOUND_BACK = Object.freeze({ field: 'sfxBack', defaultOn: true });
+/** Sound while another window or tab is in use: silent then, unless the player asks for it. */
+export const SOUND_BACK = Object.freeze({ field: 'sfxBack', defaultOn: false });
 /** The size of Chat's lines, and whether its offensive words are hidden (src/shell/windows/chat-iron.js). */
 export const CHAT_SIZE = word('chatSize', ['normal', 'large']);
 export const CHAT_FILTER = Object.freeze({ field: 'chatClean', defaultOn: true });

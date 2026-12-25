@@ -2,7 +2,7 @@
 
 **Ostatnia aktualizacja:** 28 grudnia 2026
 
-**Obowiązuje:** od 4 listopada 2026, dla testów Hearthrise w przeglądarce dostępnych tylko z zaproszeniem. Nowa data pojawi się tutaj, gdy gra trafi na Steam.
+**Obowiązuje:** od 4 listopada 2026, dla otwartej bety Hearthrise w przeglądarce. Nowa data pojawi się tutaj, gdy gra trafi na Steam.
 
 Ten Regulamin określa zasady dostępu do Hearthrise i korzystania z tej gry. Hearthrise to gra wideo tworzona i prowadzona przez jej twórcę („Twórca”, „my”, „nas”). Zakładając konto lub grając w Hearthrise, akceptujesz ten Regulamin i naszą Politykę prywatności. Jeśli się na to nie zgadzasz, nie graj.
 
@@ -90,7 +90,7 @@ Zawieszenie może być krótkie lub stałe i nie jesteśmy ci nic winni za utrac
 
 ## 9. Testy i resety
 
-Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, mogą zostać usunięte w dowolnej chwili podczas testów i **zostaną usunięte, zanim Hearthrise trafi do Wczesnego Dostępu na Steam**. Wtedy wszyscy zaczynają od nowa i nic ze zdobytych rzeczy nie przechodzi dalej. Gdy to możliwe, najpierw ogłosimy to na naszym serwerze Discord. Nie licz na to, że postępy zostaną na stałe.
+Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, **mogą zostać zresetowane w dowolnej chwili podczas prac nad grą**. Nie zdecydowaliśmy jeszcze, czy bohaterowie z bety w przeglądarce przejdą do wersji na Steam. Gdy to możliwe, najpierw ogłosimy to na naszym serwerze Discord. Nie licz na to, że postępy zostaną na stałe.
 
 ## 10. Wyłączenie gwarancji
 

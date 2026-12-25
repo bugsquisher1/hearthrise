@@ -96,11 +96,11 @@ We may detect, block, suspend and roll back accounts that:
 
 A suspension can be short or permanent, and we do not owe you anything for lost progress, gold or items.
 
-## 9. Testing and wipes
+## 9. Testing and resets
 
-Hearthrise is in testing. Your characters, and everything they own and have done, may be erased at any time during testing, and **will be erased before Hearthrise opens on Steam Early Access**. When that happens, everyone starts over, and nothing you earned carries across. We will say so in our Discord server first when we can. Please do not play expecting your progress to last.
+Hearthrise is in testing. Your characters, and everything they own and have done, **may be reset at any time during development**. Whether heroes from the web beta carry over to the release on Steam isn't decided yet. We will say so in our Discord server first when we can. Please do not play expecting your progress to last.
 
-<!-- Verified: CLAUDE.md section 1 (progress is wiped at the Steam Early Access launch) and section 2 (every test phase is wiped). The wipe schedule itself is in Tyler's rulings, not in the repo. DECISION: whether accounts, friends lists or anything else survive a wipe; the text says only what is certain. -->
+<!-- The itch.io page says "Progress may be reset during development." (the owner, 2026-12-25). DECISION: whether web beta heroes carry over to the paid release. -->
 
 ## 10. Disclaimers
 

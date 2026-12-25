@@ -1,6 +1,6 @@
 # Polityka prywatności — Hearthrise
 
-**Ostatnia aktualizacja:** 24 grudnia 2026
+**Ostatnia aktualizacja:** 28 grudnia 2026
 
 **Obowiązuje:** od 4 listopada 2026, dla otwartych testów Hearthrise w przeglądarce. Nowa data pojawi się tutaj, gdy gra trafi na Steam.
 
@@ -15,7 +15,7 @@
 * Hearthrise działa tylko przez internet. Twoje postacie, przedmioty i złoto są na naszych serwerach, a nie na twoim urządzeniu.
 * Logujesz się adresem e-mail i hasłem.
 * Podczas gry zbieramy dane analityczne. Jeśli włączysz to w Ustawieniach, zbieramy też nagranie ekranu gry. **Nagrywanie jest domyślnie wyłączone.** Wpisywany tekst i czat są w nim ukryte.
-* Twoje postacie i postępy zostaną usunięte przed Wczesnym Dostępem na Steam i mogą zostać usunięte między etapami testów. Nie licz na to, że postępy zostaną na stałe.
+* Twoje postacie i postępy mogą zostać zresetowane podczas prac nad grą. Nie licz na to, że postępy zostaną na stałe.
 * Nie sprzedajemy twoich danych. Gra nie pokazuje reklam i nie wczytuje żadnego kodu reklamowego.
 
 ## 1. Kim jesteśmy
@@ -111,9 +111,9 @@ Nasi dostawcy mogą przetwarzać dane w Stanach Zjednoczonych i innych krajach. 
 * **Zapisy zachowane po usunięciu konta:** zobacz sekcję 9. Nie zawierają imienia, adresu e-mail ani identyfikatora konta.
 * **Wiadomości e-mail, które do nas wysyłasz:** tak długo, jak trzeba, aby ci odpowiedzieć.
 
-## 8. Resety: twoje postępy zostaną usunięte
+## 8. Resety: twoje postępy mogą zostać usunięte
 
-Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, mogą zostać usunięte w dowolnej chwili podczas testów i **zostaną usunięte, zanim Hearthrise trafi do Wczesnego Dostępu na Steam**. Przy resecie zapisane postępy tych postaci są kasowane i wszyscy zaczynają od nowa. Gdy to możliwe, najpierw ogłosimy to na naszym serwerze Discord. Nie licz na to, że zdobyte rzeczy zostaną na stałe, i nie wydawaj z tego powodu prawdziwych pieniędzy. W grze nie ma dziś zakupów za prawdziwe pieniądze.
+Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, **mogą zostać zresetowane w dowolnej chwili podczas prac nad grą**. Nie zdecydowaliśmy jeszcze, czy bohaterowie z bety w przeglądarce przejdą do wersji na Steam. Przy resecie zapisane postępy tych postaci są kasowane i wszyscy zaczynają od nowa. Gdy to możliwe, najpierw ogłosimy to na naszym serwerze Discord. Nie licz na to, że zdobyte rzeczy zostaną na stałe, i nie wydawaj z tego powodu prawdziwych pieniędzy. W grze nie ma dziś zakupów za prawdziwe pieniądze.
 
 ## 9. Twoje wybory i prawa
 

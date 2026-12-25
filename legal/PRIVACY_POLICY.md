@@ -1,6 +1,6 @@
 # Privacy Policy — Hearthrise
 
-**Last updated:** December 24, 2026
+**Last updated:** December 28, 2026
 
 **In effect:** from November 4, 2026, for the open test of Hearthrise on the web. A new date goes here when the Steam release opens.
 
@@ -13,7 +13,7 @@
 * Hearthrise is online only. Your characters, items and gold live on our servers, not on your device.
 * You sign in with an email address and a password.
 * While you play, we collect game analytics. If you turn it on in Settings, we also collect a recording of your game screen. **The recording is off by default.** Typed text and chat are hidden in it.
-* Your characters and progress will be wiped before Steam Early Access, and may be wiped between test phases. Do not play expecting progress to last.
+* Your characters and progress may be reset during development. Do not play expecting progress to last.
 * We do not sell your information. The game shows no ads and loads no advertising code.
 
 ## 1. Who we are
@@ -110,7 +110,7 @@ Our providers may process information in the United States and other countries. 
 
 ## 7. How long we keep it
 
-* **Your account and characters:** until the account is deleted, or until a wipe (section 8).
+* **Your account and characters:** until the account is deleted, or until a reset (section 8).
 * **Chat lines in public and party chat:** deleted after 60 days.
 * **Whispers:** deleted after 30 days.
 * **Hunt history:** each character keeps about its last 20 hunts.
@@ -127,9 +127,9 @@ Our providers may process information in the United States and other countries. 
 
 <!-- Verified in supabase/migrations: trim-chat-messages 60 days (2026-08-11-chat-name-authority.sql), trim-chat-whispers 30 days (2026-10-25-social.sql), SESSIONS_KEPT 20 (src/data/hunt-sessions.js), player_ledger 90 days then player_ledger_rollup per hero per month, never pruned (2026-08-11-player-state.sql), hr_rejections_prune 180 days. These are the repo's schedules; production was not read, and a schedule retuned by hand there would not show. NOT VERIFIED: Sentry's retention (set by its plan), PostHog analytics-event retention (the 30 days is the recording setting), Resend's own retention, Supabase's backups. If a number is unknown to Tyler, "as long as needed for the game" is the honest fallback. -->
 
-## 8. Wipes: your progress will be erased
+## 8. Resets: your progress may be erased
 
-Hearthrise is in testing. Your characters, and everything they own and have done, may be erased at any time during testing, and **will be erased before Hearthrise opens on Steam Early Access**. When a wipe happens, the stored progress for those characters is deleted and everyone starts over. We will say so in our Discord server first when we can. Please do not play expecting what you earn to last, and do not spend real money on anything because of it. The game has no real-money purchases today.
+Hearthrise is in testing. Your characters, and everything they own and have done, **may be reset at any time during development**. Whether heroes from the web beta carry over to the release on Steam isn't decided yet. When a reset happens, the stored progress for those characters is deleted and everyone starts over. We will say so in our Discord server first when we can. Please do not play expecting what you earn to last, and do not spend real money on anything because of it. The game has no real-money purchases today.
 
 ## 9. Your choices and rights
 

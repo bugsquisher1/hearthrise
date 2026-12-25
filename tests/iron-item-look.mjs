@@ -37,6 +37,7 @@
 //   IL-22 an item given to another hero shuts the window: the next item's Equip never stands where Give was (new-player review 2026-12-23)
 //   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list, its press free to use and naming no price (0 since 2026-12-23); with none held there is no Imbue.
 //         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
+//   IL-25 a locked Rare's padlock stands on its Item Level, never behind it (v0.3.52's play session, 2026-12-25: only the shackle showed)
 //   IL-23 a helm for an empty head says the basic attack it comes to, least to most with its change, under Attributes, and Compare All Stats says it for
 //         every hero (owner 2026-12-25: "min/max hits")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -159,6 +160,15 @@ async function checks(overrides, shots, opts) {
         if (!lore) fails.push('IL-5 CONTROL: no description on the stack ' + stack + at); else if (!/[^.][.!?]$/.test(lore)) fails.push('IL-5 the description ends without its period' + at + ': ' + lore);
       }
       if (errors.length) fails.push('IL-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('IL-25')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.pieces.pieces[0].locked = true; } });
+      const at = up && await openBag(page) ? await page.evaluate((b) => { const c = document.querySelector(b + '.hw-pocket[data-piece].is-locked'), k = c && c.querySelector('.hw-lock svg, .hw-lock .hs-glyph'), l = c && c.querySelector('.gm-il');
+        return k && l && k.getClientRects().length ? { lock: k.getBoundingClientRect().bottom, level: l.getBoundingClientRect().top } : null; }, B) : null;
+      if (!at) fails.push('IL-25 CONTROL: no locked Rare with its padlock and Item Level in the bag');
+      /* the number's own ink starts 3 px down its line */
+      else if (at.lock > at.level + 3) fails.push('IL-25 the padlock is ' + Math.round(at.lock - at.level) + ' px into its Item Level');
       await ctx.close();
     }
     if (runs('IL-7')) {
@@ -563,6 +573,7 @@ async function checks(overrides, shots, opts) {
 
 const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
+  ['IL-25 the padlock sits a text line lower', 'src/styles/iron.css', 'top: calc(9 * var(--m-ap)); line-height: 0; }', 'top: calc(9 * var(--m-ap)); }'],
   ['IL-24 the word Trade-off comes back', INV + 'iron-item.js', "const v = r.verdict, side = v === 'tradeoff'", 'const v = r.verdict, side = false'],
   ['IL-24 the worn slot shows only itself', INV + 'iron-item.js', 'attr(s, k, on ? v : null)', 'attr(s, k, null)'],
   ['IL-24 Escape reaches the window under it', 'src/shell/pair-view.js', "if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } e.stopPropagation();", "if (e.key === 'Escape') shut();"],

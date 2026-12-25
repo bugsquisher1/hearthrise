@@ -506,7 +506,7 @@
 :root[data-ui="iron"] .gm-cut.is-heavy { background-image: url('../../assets/icons-bundle/pixel/items/steel_sword_heavy.png'); }
 :root[data-ui="iron"] .gm-up { right: calc(1.5 * var(--m-ap)); width: 14px; height: 14px; background: url('../../assets/ui/iron/shop/v-up.png') 0 0 / 100% 100%; }
 :root[data-ui="iron"] .gm-who { right: calc(1.5 * var(--m-ap)); width: 16px; height: 16px; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-gain); }
-:root[data-ui="iron"] .hs-shell .has-gm :is(.ah-lock, .hw-lock, .sp-lk) { bottom: auto; top: calc(9 * var(--m-ap)); }   /* the Item Level has its corner */
+:root[data-ui="iron"] .hs-shell .has-gm :is(.ah-lock, .hw-lock, .sp-lk) { bottom: auto; top: calc(9 * var(--m-ap)); line-height: 0; }   /* the Item Level has its corner; a text line would push the padlock down under it */
 :root[data-ui="iron"] .hs-shell .ik-sock:not(.has-gm) > .hw-need { bottom: auto; top: calc(2 * var(--m-ap)); }   /* ammunition: its count fills the row below */
 :root[data-ui="iron"] .hs-shell .has-gm .hw-new { top: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .ik-sock.is-spare :is(.hh-icon, .gm-cut) { opacity: .42; }

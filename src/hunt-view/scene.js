@@ -200,9 +200,7 @@ export function createHuntScene(o) {
     const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
     const id = (ev.dot && HIT_FX.once.has(ev.ability) ? null : HIT_FX.ability[ev.ability]) || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
       || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
-    addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
-    /* a critical hit sparks over its ability's own hit too; a status tick shows it by its number alone */
-    if (ev.crit && !ev.dot && id !== HIT_FX.crit) addFx(HIT_FX.crit, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
+    for (const fx of new Set([id, ev.crit && !ev.dot ? HIT_FX.crit : null])) addFx(fx, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);   // (a tick's critical hit: its number alone)
     /* the viewed hero's target: a ring under the monster its blow lands on, once, when the hero turns to a NEW monster (TARGET_FX). It was set
        again every time it was half spent, so a red ring sat under every rat the hero fought (Tyler 2026-12-18: "kind of obnoxious"). Only its plain
        blow (damage.js: the one that lands on its chosen target; `follow` is a cleave) sets one: an area attack marks nothing, and no monster twice */

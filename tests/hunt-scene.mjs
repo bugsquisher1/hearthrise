@@ -1520,7 +1520,7 @@ const MUTANTS = [
   ['the World never kicks (SC-34)', 'src/hunt-view/combat-juice.js', 'if (a > best) { best = a; from = k.at; }', ''],
   ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', '!onHero ? ev.crit === true', '!onHero ? false'],
   ['a big blow prints as a critical hit (SC-30)', 'src/hunt-view/combat-juice.js', '!onHero ? ev.crit === true : ', ''],
-  ['a critical hit of an element draws no spark of its own (SC-30)', 'src/hunt-view/scene.js', 'if (ev.crit && !ev.dot && id !== HIT_FX.crit)', 'if (false)'],
+  ['a critical hit of an element draws no spark of its own (SC-30)', 'src/hunt-view/scene.js', 'new Set([id, ev.crit && !ev.dot ? HIT_FX.crit : null])', 'new Set([id])'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);', 'const age = now - e.start, alpha = 1;'],

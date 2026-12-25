@@ -406,8 +406,7 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The three Strengths count under their
-   own kind of weapon (src/core/strength-part.js); on ammo the number counts only against a called boss, and its row says so (ammo adds steps of its own). */
+/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The Strengths: src/core/strength-part.js. Ammo's counts against a called boss alone. */
 const STATS = Object.freeze([
   ['atkB', t('shell.melee_accuracy')], ['strB', t('bag.iv_strength')], ['defB', t('shell.defense')],
   ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('bag.iv_ranged_str')],

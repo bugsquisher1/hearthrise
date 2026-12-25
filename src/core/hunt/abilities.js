@@ -86,6 +86,7 @@ import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-ru
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
 import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { alsoOn, followDue, sendAfter } from './signature-moves.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
@@ -685,6 +686,14 @@ function effect(inst, u, row, t, sc, v) {
       }
       if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs, row.turns);
       if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }
+      /* (a worn Signature's: the same curse on somebody else as well, signature-moves.js; its events say whom it came `from`, for the screen) */
+      for (const o of typeof u.signature === 'string' ? alsoOn(u, row, t, engaged(inst, u)) : []) {
+        strike(o);
+        if (o.alive !== true) continue;
+        const emit = sc.emit;
+        sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: t.id }) : ev);
+        try { afflict(o); } finally { sc.emit = emit; }
+      }
       if (row.spreads) copyAfflictions(inst, t, engaged(inst, u).filter((o) => o !== t && o.alive && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= row.spreads).sort((a, b) => a.id - b.id), u.id, sc, row.spreadPm);
       answer(t);
       break;
@@ -849,12 +858,12 @@ export function fire(inst, u, pick, sc) {
   /* A ROW THAT STANDS IN FOR A STRIKE (`replaces`, clockOf) starts that strike's cooldown too, as its own cast would: the cast replaces
      one. The cast event names it (`took`), the clock the bar cools beside its own. */
   const took = clockOf(u, row, sc.atMs);
-  u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + row.cdMs }, took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});
+  if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + row.cdMs }, took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});
   /* (a FREE cast, a reaction's: Lifeline, takes no lane: the bar's next cast waits for nothing) */
   if (!pick.free) u.lanes = Object.assign({}, u.lanes || {}, { [row.lane]: sc.atMs + ABILITY_LANES[row.lane] });
   /* THE LAST MOVE (condition-metrics.js last_move: a rotation, "after Stagger"): the row cast last on its lane and on any lane,
      persisted with the world so a settle cut between two casts reads the same. */
-  u.lastMove = Object.assign({}, u.lastMove && typeof u.lastMove === 'object' ? u.lastMove : {}, { [row.lane]: row.id, any: row.id });
+  if (!pick.extra) u.lastMove = Object.assign({}, u.lastMove && typeof u.lastMove === 'object' ? u.lastMove : {}, { [row.lane]: row.id, any: row.id });
   /* The tally's supply split (§3.8): any store line makes the cast 'store'; `gold` is what it cost. A rune
      spell names the rune it spent (`supply`, the analyzer's supply count), the version it cast and its power
      (permille of the row's numbers: a store rune's basic version is under 1000). */
@@ -899,11 +908,12 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);
   castReturns(u, row, cast);
+  if (typeof u.signature === 'string' && !pick.extra) sendAfter(u, row, sc.atMs);
   if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed, was: tally.was });
   return true;
 }
@@ -1005,11 +1015,26 @@ function castOrder(inst) {
   return k ? [k, ...heroes.filter((u) => u !== k)] : heroes;
 }
 
+/* THE MOVE A WORN SIGNATURE SENDS AFTER ANOTHER (signature-moves.js `follows`): `move`, or the row the bar holds in its place, as hero `u` casts it: at the
+   version and strength its next own cast would have (the basic one with no rune for it), nothing paid, nobody's turn or cooldown taken. */
+function castExtra(inst, u, move, sc) {
+  const h = inst.heroes && inst.heroes[u.id], R = rowsFor(u);
+  if (!h || !h.hs) return false;
+  const slot = slotsFor(h, 'ability').map((r) => r.slot).find((s) => R[s.action.id] && isMove(s.action.id, move)), row = R[slot ? slot.action.id : move];
+  const t = targetFor(inst, u, h, row, sc, null);
+  if (!t) return false;
+  const s = slot ? suppliesFor(h, row, slot.action, null) : { why: 'no_slot' }, version = s.why ? 1 : s.version;
+  const pm = Math.floor((versionOf(row, version).outPm * (s.why ? (row.rune ? BASIC_PM : 1000) : s.pm)) / 1000);
+  return fire(inst, u, { row, target: t, lines: [], version, mana: 0, train: 0, pm, free: true, extra: true }, sc);
+}
+
 /** Attack hook: each hero fires its first usable ability; between pulls, its first usable heal or shield (`mends`). */
 export function castAbilities(inst, sc) {
   for (const u of castOrder(inst)) {
     if (!isHero(u) || !u.alive) continue;
     regenMana(u, sc.dtMs, sc.atMs, inst);
+    const after = typeof u.signature === 'string' ? followDue(u, sc.atMs) : null;
+    if (after) castExtra(inst, u, after, sc);
     const pick = firstUsable(inst, u, sc, engaged(inst, u).length ? null : mends);
     if (pick) fire(inst, u, pick, sc);
   }

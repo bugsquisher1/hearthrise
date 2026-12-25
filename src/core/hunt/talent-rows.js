@@ -27,6 +27,7 @@ import { LIMITS } from '../../data/roads.js';
 import { holderTank } from './targeting.js';
 import { rowOf as standsIn } from './monster-roles.js';
 import { isHero, isAlly, isMonster } from './sides.js';
+import { skewered } from './signature-moves.js';
 
 const STEP = HUNT_TUNING.stepMs;
 /* near fall-back: within this many permille of HP over the stance's fall-back line (15 points) */
@@ -62,7 +63,8 @@ export function moddedRow(row, mod) {
 const WIDE = new WeakMap();
 /** ROW `row` AS HERO UNIT `u` WOULD CAST IT AT `atMs`: a throw or a run (`loop.r`, roads.js LOOP, DASH) is a ring round the hero and a burst (`loop.near`, FLING) a
     square on its target while its own clock is up; the ordinary row until then. The bar's counts and the cast both ask here, so they never disagree. */
-export function shapeNow(u, row, atMs) {
+export function shapeNow(u, own, atMs) {
+  const row = skewered(u, own);   // (a worn Signature's: signature-moves.js)
   const loop = row ? row.loop : null;
   if (!loop || !(loop.r || loop.near) || (u.cds && u.cds['~r:' + loop.how] > atMs)) return row;
   let wide = WIDE.get(row);

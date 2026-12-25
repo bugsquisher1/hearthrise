@@ -190,7 +190,9 @@ async function pure(base) {
       coal_runners_bow: ['maple_bow', { ranged: ['flame_volley', 'rime_volley'] }], drovers_hat: ['mithril_helm', shells], floodwater_hatchets: ['practice_hatchets', { dual_axe: ['rend'] }],
       ledgehide_breeches: ['mithril_platelegs', { sword: ['parry'], javelin: ['shield_brace', 'hold_ground'] }], ossuary_helm: ['mithril_helm', { shield: ['frost_slam'] }], stable_trolls_maul: ['mithril_warhammer', { club: ['stagger'] }],
       teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike', 'shield_bash'], sword: ['lunge', 'press_on'], club: ['crack_plate'], javelin: ['finishing_throw'], scythe: ['long_cut', 'far_hook'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
-      klappas_club: ['klappas_club', { club: ['turning_cut'] }], bellowsmouth_wand: ['willow_wand', { destruction: ['fireball', 'hailfall'] }], troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
+      klappas_club: ['klappas_club', { club: ['turning_cut'] }], bellowsmouth_wand: ['willow_wand', { destruction: ['fireball', 'hailfall'] }],
+      hobbs_come_along: ['mithril_scythe', { scythe: ['reap'] }], sowers_regret: ['rune_scythe', { scythe: ['reap'] }], gatekeepers_answer: ['rune_javelin', { javelin: ['shield_brace', 'hold_ground'] }],
+      old_splinter: ['ember_javelin', { javelin: ['impale', 'barbed_spear'] }], next_of_kin: ['willow_grimoire', { grimoire: ['slow_rot', 'kindling_page'] }], hags_long_list: ['duskwood_grimoire', { grimoire: ['last_page'] }], troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
     };
     const named = Object.values(SG.SIGNATURES).filter((s) => s.move).map((s) => s.id).sort().join();
     if (named !== Object.keys(STARTS).sort().join()) out.push('IS-6 the table and the Signatures that name an ability differ: ' + named);

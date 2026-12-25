@@ -221,6 +221,11 @@ async function rules(M) {
       const run = move('dash', 1500), [, path] = M.BM.hopsOf(run[0], 0, spot)[0] || [0, { at: 0, ms: 1 }], pass = [2, 3].flatMap((t) => when(run, t).map((ms) => { const p = M.BM.heldAt(path, ms, 0, 0); return Math.hypot(p.x - feet[t].x, p.y - feet[t].y); })), steps = Array.from({ length: 95 }, (_, i) => M.BM.heldAt(path, i * 16, 0, 0));
       ok('TL-18', pass.every((d) => d < 0.05) && Math.hypot(steps[94].x, steps[94].y) < 0.1 && steps.every((p, i) => !i || Math.hypot(p.x - steps[i - 1].x, p.y - steps[i - 1].y) < 0.4) && inked(run[0], 500) > 60, 'the runner is on each foe as it strikes it, never jumps, and ends on its own tile, got ' + JSON.stringify(pass));
       ok('TL-18', inked({ type: 'status_on', atMs: at, u: 1, t: 3, from: 2, status: 'slow_rot' }, 400) > 100 && inked({ type: 'status_on', atMs: at, u: 1, t: 3, status: 'slow_rot' }, 400) === 0, 'pages fly from the fallen foe, and only then');
+      // HM-11, HM-12: one javelin goes through a line, each foe struck as the point reaches it; an answer is thrown from the hand to the attacker; a Last Page on many sends few pages to each
+      const spit = move('spit', 420).filter((e, i) => i !== 3 && i !== 4), [near, far] = [when(spit, 2)[0], when(spit, 3)[0]], back = M.BM.hopsOf(spit[0], 0, spot);
+      ok('TL-18', near > 60 && far > near + 40 && far <= 420 && back.length === 2 && back[0][1].push.x > 0.2 && inked(spit[0], near) > 20 && M.BM.bigFx(spit[0], 0, spot)[0].life > far, 'the javelin strikes the near foe first and flies on past the last, got ' + JSON.stringify([near, far, back]));
+      const threw = (ability, t) => inked({ type: 'dmg', atMs: at, u: 1, t: 2, amount: 4, ability }, t); ok('TL-18', threw('gatekeepers_answer', 150) > 20 && threw('gatekeepers_answer', 230) === 0 && threw('basic', 150) === 0, 'the answer is a javelin in flight, and a basic attack is not');
+      const pages = (status) => inked({ type: 'status_on', atMs: at, u: 1, t: 3, from: 2, status }, 420); ok('TL-18', pages('last_page') > 60 && pages('last_page') < pages('slow_rot') * 0.6, 'a Last Page that falls on many leaves them in view, got ' + pages('last_page') + ' of ' + pages('slow_rot'));
     }
     let played = []; tl.subscribe((e) => played.push(e.type)); tl.advance(c + boom - 1); const early = played.join(); tl.advance(c + boom + 1);
     ok('TL-18', early === 'dmg,cast,dmg' && played.join() === 'dmg,cast,dmg,status_on,dmg,kill,status_on', 'the blow plays at the blast, once: ' + early + ' then ' + played);
@@ -737,6 +742,8 @@ const MUTANTS = [
   ['the axes strike everything as they leave the hand (TL-18)', 'src/hunt-view/big-moves.js', 'atMs: e.atMs + wait, hitMs: e.atMs, burst: true });\n  }\n  events[i]', 'hitMs: e.atMs, burst: true });\n  }\n  events[i]'],
   ['the wave strikes everything at once (TL-18)', 'src/hunt-view/big-moves.js', 'const out = Math.round(reachMs(', 'const out = Math.round(0 * reachMs('],
   ['the wave throws whom it never Stunned (TL-18)', 'src/hunt-view/big-moves.js', 'tug || p.shoved', 'true'],
+  ['the javelin strikes the whole line at once (TL-18)', 'src/hunt-view/big-moves.js', 'Math.round(d * SPIT.eachMs)', 'Math.round(1 * SPIT.eachMs)'],
+  ['the answer is never drawn (TL-18)', 'src/hunt-view/big-moves.js', "ev.ability === 'gatekeepers_answer'", 'false'],
   ['a tugged foe never comes back (TL-18)', 'src/hunt-view/big-moves.js', '  if (t <= 0 || t >= hop.ms) return 0;', '  if (t <= 0) return 0; if (t >= hop.ms) return 1;'],
   ['the fuses all go off at once (TL-18)', 'src/hunt-view/big-moves.js', 'Math.round(ms - 620 + i * each)', 'Math.round(ms - 620)'],
   ['a launched foe never leaves the ground (TL-18)', 'src/hunt-view/big-moves.js', 'far: 2.4, up: 60', 'far: 2.4, up: 0'],

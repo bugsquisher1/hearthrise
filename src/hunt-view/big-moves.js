@@ -16,8 +16,13 @@
 //   HM-8 FUSES (Short Fuse): the arrows stand in what they struck and go off one after another, the nearest first (fuseOf).
 //   HM-9 A RUN (Through the Ranks): the hero runs past each foe and back to its own tile, striking as it passes; the camera stays where it is (dashOf).
 //   HM-10 PAGES (Loose Binding): the curses of a fallen foe fly to the one that takes them, out of its `status_on` (`from`).
+//   HM-11 A JAVELIN THROUGH A LINE (The Old Splinter, src/core/hunt/signature-moves.js): one javelin flies on from the hand past the last foe of the line, and each foe
+//        is struck, and knocked back a little, as the point goes through it (spitOf).
+//   HM-12 AN ANSWER (The Gatekeeper's Answer): the javelin thrown back at whoever struck, drawn at its full length for the bolt's flight. A Last Page that falls on many
+//        sends few pages to each, so the enemies stay in view.
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { GATHER_MOTION } from '../data/world/motion.js';
+import { PROJECTILE } from '../data/hunt-vfx.js';
 import { WAVE } from '../data/roads.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { walkable } from '../core/hunt/grid.js';
@@ -26,7 +31,7 @@ import { BIG_MOVE_LOOK, FIRE, GRIT, HAIL, axePixels, blastPixels, javelinPixels,
 const { flyMs, slideMs, riseMs, boomMs, outMs, up, wide, deep, turn } = GATHER_MOTION, HOP_PX = 34, TAU = Math.PI * 2;
 /* the javelins (HM-5): out and home, ms, the tug a foe takes; the wave (HM-6): how far and how high it throws a foe, tiles and art px, and out, down and back, ms */
 const RIP_LOOK = Object.freeze({ outMs: 260, eachMs: 45, homeMs: 380, tug: 0.5, tugMs: 380, up: 12 }), SHOVE = Object.freeze({ far: 1.3, up: 20, outMs: 340, stayMs: 260, backMs: 600 }),
-  FLUNG = Object.freeze({ boltMs: 45, eachMs: 40, far: 2.4, up: 60, wide: 0.55, stayMs: 380, backMs: 700 }), FUSED = Object.freeze({ outMs: 190, eachMs: 45, tug: 0.3, tugMs: 260, up: 10 }), PAGE = Object.freeze({ flyMs: 620, eachMs: 45, n: 8 });
+  FLUNG = Object.freeze({ boltMs: 45, eachMs: 40, far: 2.4, up: 60, wide: 0.55, stayMs: 380, backMs: 700 }), FUSED = Object.freeze({ outMs: 190, eachMs: 45, tug: 0.3, tugMs: 260, up: 10 }), SPIT = Object.freeze({ eachMs: 62, past: 1.4, tug: 0.35, tugMs: 260, up: 6 }), PAGE = Object.freeze({ flyMs: 620, eachMs: 45, n: 8, few: 3 }), ANSWER_MS = PROJECTILE.flightMs;
 
 /** How long the blow of cast event `ev` waits for its landing on screen, ms (0: it lands as it is cast). */
 export const holdMs = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap ? ev.leap : ev.loop ? ev.loop : ev.wave ? ev.wave : ev.gather ? boomMs : 0);
@@ -114,7 +119,8 @@ export function dashOf(foes, by, place, ms) {
   for (let at = by; left.length;) { left.sort((p, q) => Math.hypot(p.p.x - at.x, p.p.y - at.y) - Math.hypot(q.p.x - at.x, q.p.y - at.y) || p.t - q.t); const f = left.shift(); row.push(f); at = f.p; }
   return row.map(({ t }, i) => { const k = row.length > 1 ? i / (row.length - 1) : 0.5; return { t, side: 0, out: Math.round(ms * (0.16 + 0.28 * k)), back: Math.round(ms * (0.86 - 0.28 * k)) }; });
 }
-const PASS = { loop: throwOf, rip: ripOf, fling: flungOf, fuse: fuseOf, dash: dashOf };
+const spitOf = (foes, by, place) => rowOf(foes, by, place).map(({ t, d }) => { const out = Math.round(d * SPIT.eachMs); return { t, out, back: out }; });
+const PASS = { spit: spitOf, loop: throwOf, rip: ripOf, fling: flungOf, fuse: fuseOf, dash: dashOf };
 
 function throwBlows(events, i, placeAt) {
   const c = events[i], place = placeAt && ((u) => placeAt(u, c.atMs)), run = runOf(events, i), struck = (e) => e.type === 'dmg' || e.type === 'miss';
@@ -172,7 +178,7 @@ export function hopsOf(ev, start, spot, open) {
     });
   }
   if (ev.wave || ev.how) {
-    const by = spot(ev.u, start), tug = ev.how === 'rip' ? RIP_LOOK : ev.how === 'fuse' ? FUSED : null, { far, up: high, outMs: o, stayMs, backMs } = SHOVE;
+    const by = spot(ev.u, start), tug = ev.how === 'rip' ? RIP_LOOK : ev.how === 'fuse' ? FUSED : ev.how === 'spit' ? SPIT : null, { far, up: high, outMs: o, stayMs, backMs } = SHOVE;
     return !by || !ev.passes || ev.how === 'loop' ? [] : ev.passes.filter((p) => tug || p.shoved).flatMap((p) => {
       const from = p.back, at = spot(p.t, start + from), dx = at ? at.x - by.x : 0, dy = at ? at.y - by.y : 0, d = Math.hypot(dx, dy) || 1, k = !tug ? far : ev.how === 'rip' ? -Math.min(tug.tug, d - 1) : tug.tug;
       return at && (k > 0 || d > 1) ? [[p.t, { at: start + from, push: { x: (dx / d) * k, y: (dy / d) * k }, ...(tug ? { ms: tug.tugMs, up: tug.up } : { ms: o + stayMs + backMs, up: high, airMs: o, stayMs }) }]] : [];
@@ -217,11 +223,18 @@ export function hopOf(hop, now) {
 /** What a leap's or a gather's cast draws of its own; `spot(u, at)` is where unit `u` is drawn at client time `at`. */
 export function bigFx(ev, start, spot, open) {
   const wait = holdMs(ev), by = ev.u;
+  if (ev.type === 'dmg' && ev.ability === 'gatekeepers_answer') {
+    const a = spot(ev.u, start), b = spot(ev.t, start);
+    return a && b ? [{ start, life: ANSWER_MS, lift: 0.7, by, x: a.x, y: a.y, paint: (_, age, alpha, mid) => {
+      const k = age / ANSWER_MS, hand = mid(a.x, a.y), tip = mid(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k);
+      return javelinPixels(...tip, Math.atan2(b.y - a.y, b.x - a.x), -1, Math.hypot(tip[0] - hand[0], tip[1] - hand[1]) + 8, alpha);
+    } }] : [];
+  }
   if (ev.type === 'status_on' && Number.isInteger(ev.from)) {
-    const a = spot(ev.from, start), b = spot(ev.t, start);
-    return a && b ? [{ start, life: PAGE.flyMs + PAGE.n * PAGE.eachMs, lift: 0.7, by, x: a.x, y: a.y, paint: (_, age, alpha, mid) => {
+    const a = spot(ev.from, start), b = spot(ev.t, start), n = ev.status === 'last_page' ? PAGE.few : PAGE.n;
+    return a && b ? [{ start, life: PAGE.flyMs + n * PAGE.eachMs, lift: 0.7, by, x: a.x, y: a.y, paint: (_, age, alpha, mid) => {
       const to = spot(ev.t, start + age) || b;
-      return Array.from({ length: PAGE.n }, (_x, i) => {
+      return Array.from({ length: n }, (_x, i) => {
         const k = (age - i * PAGE.eachMs) / PAGE.flyMs, s = smooth(Math.max(0, Math.min(1, k))), w = Math.sin(s * Math.PI), turn = i * 2.4;
         return k <= 0 || k >= 1 ? [] : pagePixels(...mid(a.x + (to.x - a.x) * s + Math.cos(turn) * w * 0.8, a.y + (to.y - a.y) * s - w * (0.9 + 0.3 * Math.sin(turn))), age / 80 + i, alpha);
       }).flat();
@@ -258,6 +271,15 @@ export function bigFx(ev, start, spot, open) {
       return [{ start: start + p.out, life: p.back - p.out, lift: 0.7, by, follow: p.t, paint: ([x, y], age, alpha) => { const f = spot(p.t, start) || from; return javelinPixels(x, y, Math.atan2(f.y - from.y, f.x - from.x), 0, 26, alpha).concat(age % 160 < 90 ? pagePixels(x, y - 3, 0, alpha, true) : []); } },
         ...(at ? [{ start: start + p.back, life: BIG_MOVE_LOOK.blastMs, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, FIRE, alpha, 0.55) }] : [])];
     });
+  }
+  if (ev.how === 'spit') {
+    const from = spot(ev.u, start), last = from && ev.passes && ev.passes[ev.passes.length - 1], end = last ? spot(last.t, start + last.out) : null;
+    if (!end) return [];
+    const dx = end.x - from.x, dy = end.y - from.y, d = Math.hypot(dx, dy) || 1, far = d + SPIT.past, life = Math.round(far * SPIT.eachMs);
+    return [{ start, life, lift: 0.7, by, x: from.x, y: from.y, paint: (_, age, alpha, mid) => {
+      const k = age / SPIT.eachMs, tip = mid(from.x + (dx / d) * k, from.y + (dy / d) * k), hand = mid(from.x, from.y);
+      return k < 0.7 ? [] : javelinPixels(...tip, Math.atan2(dy, dx), -1, Math.hypot(tip[0] - hand[0], tip[1] - hand[1]) + 8, alpha * Math.min(1, (far - k) / 0.8));
+    } }];
   }
   if (ev.how === 'dash') {
     const from = spot(ev.u, start), over = from && ev.passes ? runOver(ev, from, (t, ms) => spot(t, start + ms)) : null;

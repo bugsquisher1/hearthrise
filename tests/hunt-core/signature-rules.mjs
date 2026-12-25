@@ -231,7 +231,7 @@ const cases = {
     /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
     const BATCH_7 = ['quarry_chain'], KLUB = ['klappas_club'];   // (Tyler's own, 2026-12-24)
     /* THE MOVES (2026-12-25): a Signature that changes how a move moves the pack */
-    const MOVES = ['bellowsmouth_wand'];
+    const MOVES = ['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list', 'bellowsmouth_wand'];
     const ids = Object.keys(M.SG.SIGNATURES);
     if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7, KLUB, MOVES).join()) return 'the Signatures are ' + ids + ', not the ruled sample, batches 2 to 7, the Klub and the moves';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
@@ -269,7 +269,12 @@ const cases = {
       /* (2026-12-25) a gather (big-moves.js gatherOf; what it does is tests/hunt-core/big-moves.mjs) */
       const g = s.gathers;
       if (g && !(Object.keys(g).sort().join() === 'clockMs,holdMs,of,r' && Number.isInteger(g.clockMs) && g.clockMs >= 10000 && Number.isInteger(g.holdMs) && g.holdMs >= 0 && g.holdMs <= 500 && M.AD.ABILITIES[g.of] && M.AD.ABILITIES[g.of].target === 'area' && Number.isInteger(g.r) && g.r >= 1 && g.r <= 6)) return id + ': gathers ' + JSON.stringify(g);
-      if (!s.reacts.length && !s.saves && !c && !a && !s.save && !rz && !g) return id + ': a Signature with no rule';
+      /* (2026-12-25) a swing sent after another move, a javelin through a line, a curse on more than its target (signature-moves.js; what they do is tests/hunt-core/signature-moves.mjs) */
+      const f = s.follows, sk = s.skewers, al = s.also, tiles = (n, most) => Number.isInteger(n) && n >= 1 && n <= most, wait = (n) => Number.isInteger(n) && n >= 100 && n <= 2000 && n % 20 === 0, areMoves = (of) => Array.isArray(of) && of.length > 0 && of.every((x) => M.AD.ABILITIES[x]);
+      if (f && !(Object.keys(f).sort().join() === 'move,ms,of' && M.AD.ABILITIES[f.of] && M.AD.ABILITIES[f.move] && f.of !== f.move && f.of === s.move && wait(f.ms))) return id + ': follows ' + JSON.stringify(f);
+      if (sk && !(Object.keys(sk).sort().join() === 'len,ms,of' && areMoves(sk.of) && sk.of.includes(s.move) && tiles(sk.len, 8) && wait(sk.ms))) return id + ': skewers ' + JSON.stringify(sk);
+      if (al && !(areMoves(al.of) && al.of.includes(s.move) && ((al.to === 'near' && Object.keys(al).sort().join() === 'of,r,to' && tiles(al.r, 8)) || (al.to === 'cursed' && Object.keys(al).sort().join() === 'of,to')))) return id + ': also ' + JSON.stringify(al);
+      if (!s.reacts.length && !s.saves && !c && !a && !s.save && !rz && !g && !f && !sk && !al) return id + ': a Signature with no rule';
     }
     const slots = new Set(Object.values(M.ITEMS).map((it) => it.slot).filter(Boolean)), kinds = new Set(Object.values(M.ITEMS).map((it) => it.weaponType).filter(Boolean));
     const keys = new Set(M.CH.HEARTH_CHEST_KEYS.map((k) => k.id));
@@ -2092,7 +2097,7 @@ const mutants = [
   { name: 'a Mark moves onto a marked monster', case: 'pass-on-death', edits: [[RX, '(o) => !(int(o.markUntil) > sc.atMs)', '() => true']] },
   { name: 'a passed Mark starts its time again', case: 'pass-on-death', edits: [[RX, 'm.markPm = ctx.markPm; m.markUntil = ctx.markUntil;', 'm.markPm = ctx.markPm; m.markUntil = ctx.markUntil + 1000;']] },
   { name: 'a passed status loses its scale', case: 'pass-on-death', edits: [[RX, 'st.left = was.left; st.scale = was.scale;', 'st.left = was.left;']] },
-  { name: 'has is never read', case: 'reset-from-move', edits: [[RQ, "(row.has === undefined || carries(ctx.t, row.has))", 'true']] },
+  { name: 'has is never read', case: 'reset-from-move', edits: [[RQ, "(row.mine ? laid(u, ctx.t, row.has) : carries(ctx.t, row.has))", 'true']] },
   { name: 'ready waits out the cooldown', case: 'reset-from-move', edits: [[RX, '  u.cds = Object.assign({}, u.cds, { [move]: atMs });', '  u.cds = Object.assign({}, u.cds, { [move]: readyAt(u.cds, move) });']] },
   { name: 'a cast heal queues no moment', case: 'heal-boon', edits: [[HRL, "  if (inst && row) queueOn(inst, u, 'heal', { t, ability: row.id, was, dmg: landed });\n", '']] },
   { name: 'a boon keeps the row\'s own time', case: 'heal-boon', edits: [[RX, '  if (row.ms) for (const s of t.statuses) if (s.s === st.id && s.src === u.id && s.left === st.durationMs) s.left = row.ms;\n  return true;\n}', '  return true;\n}']] },

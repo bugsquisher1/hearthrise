@@ -160,6 +160,7 @@ const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best
   ...(row.saves ? { saves: Object.freeze({ ...row.saves }) } : {}),
   ...(row.costs ? { costs: Object.freeze({ ...row.costs }) } : {}), ...(row.aura ? { aura: Object.freeze({ ...row.aura }) } : {}), ...(row.save ? { save: Object.freeze({ ...row.save }) } : {}),
   ...(row.gathers ? { gathers: Object.freeze({ ...row.gathers }) } : {}),
+  ...Object.fromEntries(['follows', 'skewers', 'also'].filter((k) => row[k]).map((k) => [k, Object.freeze({ ...row[k], ...(Array.isArray(row[k].of) ? { of: Object.freeze(row[k].of) } : {}) })])),
   ...(row.raise ? { raise: Object.freeze({ ...row.raise }) } : {}),
   reacts: Object.freeze(row.reacts.map((r) => Object.freeze({ ...r }))) });
 
@@ -414,6 +415,32 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'gray_whelp' }, best: { seat: 'melee_dps', ground: 'meadowbrook_thicket' },
     tip: 'Sweeping Blow hits 3 or more: your next Sunder Armor or Anvil Drop deals double damage',
     reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
+  /* THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S, two each (Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction is
+     src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas. */
+  hobbs_come_along: sig({ id: 'hobbs_come_along', n: 56, name: 'Hobb\'s Come-Along', slot: 'weapon', weapon: 'axe', move: 'reap',
+    home: { kind: 'monster', id: 'foreman_hobb' }, best: { seat: 'melee_dps', ground: 'hobbs_fell' },
+    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. It uses no rune and leaves its cooldown alone',
+    follows: { of: 'reap', move: 'full_circle', ms: 400 }, reacts: [] }),
+  gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
+    home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
+    tip: 'During Shield Brace or Hold Ground: every hit you take throws a free javelin at the attacker for 50% of a basic attack',
+    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held'], do: 'answer', pm: 500 }] }),
+  next_of_kin: sig({ id: 'next_of_kin', n: 58, name: 'Next of Kin', slot: 'weapon', weapon: 'magic', move: 'slow_rot',
+    home: { kind: 'monster', id: 'ledger_wight' }, best: { seat: 'mage', ground: 'hasks_ford' },
+    tip: 'Slow Rot or Kindling Page: also hits the nearest other enemy within 5 tiles',
+    also: { of: ['slow_rot', 'kindling_page'], to: 'near', r: 5 }, reacts: [] }),
+  sowers_regret: sig({ id: 'sowers_regret', n: 60, name: 'Sower\'s Regret', slot: 'weapon', weapon: 'axe', move: 'reap',
+    home: { kind: 'monster', id: 'ash_sower' }, best: { seat: 'melee_dps', ground: 'ash_gardens' },
+    tip: 'When an enemy dies within 6s of being pulled by you: Reap is ready again',
+    reacts: [{ on: 'death', has: 'pulled', mine: true, do: 'ready', move: 'reap' }] }),
+  old_splinter: sig({ id: 'old_splinter', n: 61, name: 'The Old Splinter', slot: 'weapon', weapon: 'ranged', move: 'impale',
+    home: { kind: 'monster', id: 'yard_bull' }, best: { seat: 'skirmisher', ground: 'the_tanyards' },
+    tip: 'Impale or Barbed Spear: goes through every enemy in a line 5 tiles long',
+    skewers: { of: ['impale', 'barbed_spear'], len: 5, ms: 420 }, reacts: [] }),
+  hags_long_list: sig({ id: 'hags_long_list', n: 62, name: 'The Hag\'s Long List', slot: 'weapon', weapon: 'magic', move: 'last_page',
+    home: { kind: 'monster', id: 'moss_hag' }, best: { seat: 'mage', ground: 'sallow_moss' },
+    tip: 'Last Page: also hits every enemy with your Slow Rot or Kindling Page',
+    also: { of: ['last_page'], to: 'cursed' }, reacts: [] }),
   /* THE FIRST THAT MOVES A MONSTER (Tyler, 2026-12-25: "yep fireball is sick"; #56 to #58 are kept for the Scythe, the Javelin and the Grimoire).
      The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */
   bellowsmouth_wand: sig({ id: 'bellowsmouth_wand', n: 59, name: 'Bellowsmouth Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
@@ -475,6 +502,13 @@ export const SIGNATURE_DROPS = Object.freeze({
   klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),
   /* the Greenfire Smelter, off the Old Furnace itself */
   bellowsmouth_wand: drop('greenfire_smelter', 'willow_wand'),
+  /* the Chain Scythe's, the Javelin's and the Grimoire's (Tyler, 2026-12-25), each at the tier its ground drops */
+  hobbs_come_along: drop('hobbs_fell', 'mithril_scythe'),
+  gatekeepers_answer: drop('krells_hold', 'rune_javelin'),
+  next_of_kin: drop('hasks_ford', 'willow_grimoire'),
+  sowers_regret: drop('ash_gardens', 'rune_scythe'),
+  old_splinter: drop('the_tanyards', 'ember_javelin'),
+  hags_long_list: drop('sallow_moss', 'duskwood_grimoire'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

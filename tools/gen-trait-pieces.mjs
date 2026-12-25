@@ -78,7 +78,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2830-klappas-klub-trait-pieces-catalogue.generated.sql (claude/project-thread-j8kh6k, 2026-12-24): the file before it carried whole. Klappa's Klub is a Signature: its row joins hr_piece_signatures. */
 /* 2991-bellowsmouth-trait-pieces-catalogue (claude/project-thread-f9bg8m, 2026-12-25): 2830 is staged before it and this forward file carries it whole. The Bellowsmouth
    Wand joins the Signatures a piece may name. ORDER: after 2836. EDGE: before the engine. */
-export const OUT_NAME = '2991-bellowsmouth-trait-pieces-catalogue.generated.sql';
+/* 3090-new-weapon-signatures-trait-pieces-catalogue (claude/project-thread-mvthgn, 2026-12-25): 2991 is staged before it and this forward file carries it whole. The Chain
+   Scythe's, the Javelin's and the Grimoire's six join the Signatures a piece may name. ORDER: after 2991. EDGE: before the engine. */
+export const OUT_NAME = '3090-new-weapon-signatures-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

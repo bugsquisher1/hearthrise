@@ -7,8 +7,8 @@
 //   node tests/signature-drop.mjs               the guard, then its planted mutants
 //   node tests/signature-drop.mjs --no-mutants  the guard alone
 //
-//   SD-1  THE DROPS: SIGNATURE_DROPS is exactly the 23 of 20 1.3 and the last-pool grounds' five (v0.3.18) and Bellstone Cut's one (v0.3.37), the Thicket's Klub and the Smelter's wand by number, each on the home 20 1.3 names (its ground, its monster, Captain
-//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 31 drop: 28 through the settle
+//   SD-1  THE DROPS: SIGNATURE_DROPS is exactly the 23 of 20 1.3 and the last-pool grounds' five (v0.3.18) and Bellstone Cut's one (v0.3.37), the Thicket's Klub, the Smelter's wand and the new weapons' six by number, each on the home 20 1.3 names (its ground, its monster, Captain
+//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 37 drop: 34 through the settle
 //         (homesOn) and the Chest's three on their locks (src/core/chest-signatures.js chestHomes, the server's hr_chest_open), none
 //         both; #30, #39, #40 and every row homed on a staged ground have no drop row and roll nowhere (homesOn of every staged ground and
 //         every other open ground is empty, no lock prices them); every monster home is killed on its ground (a share of its kills) or
@@ -37,7 +37,7 @@
 //         stack inside a sure thing; the Platinum and Silver locks price none
 //
 // mutant-anchors: src/core/signature-roll.js src/core/hunt-rewards.js src/core/combat-sim.js src/data/signatures.js supabase/functions/hr-accrue/hunt-settle.js src/core/action-rules.js src/core/chest-signatures.js
-// ci-step: in-page-9 | Signatures drop - the 31, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
+// ci-step: in-page-9 | Signatures drop - the 37, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
 // ci-run: node tools/gen-signature-drops.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
 // ci-run: node tests/signature-drop.mjs
@@ -64,6 +64,8 @@ async function load(root) {
   M.G = await imp('src/data/hunt-grounds.js');
   M.GS = await imp('src/data/gear-steps.js');
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
+  M.AB = await imp('src/data/abilities.js');
+  M.FAM = (await imp('src/data/gear-tiers.js')).WEAPON_FAMILIES;
   M.LADDERS = await imp('src/data/slot-ladders.js');
   M.SLOT = M.LADDERS.SLOT_ITEMS;
   M.ROLES = await imp('src/data/hunt-roles.js');
@@ -75,19 +77,21 @@ async function load(root) {
 
 /* 20-v030-the-roads.md 1.3, by home: the ground (a hunt id) each number drops on, or its Hearth Chest lock */
 const THE_DROPS = Object.freeze({
-  muster_barrows: [5, 6, 36, 38], hasks_ford: [1, 23, 27, 32], the_slake: [17, 20, 22, 34], pyre_field: [4, 9, 11, 24],
-  krells_hold: [3, 35, 44], krells_hold_hall: [13], 'chest:bronze': [16], 'chest:gold': [19, 37],
+  muster_barrows: [5, 6, 36, 38], hasks_ford: [1, 23, 27, 32, 58], the_slake: [17, 20, 22, 34], pyre_field: [4, 9, 11, 24],
+  krells_hold: [3, 35, 44, 57], krells_hold_hall: [13], 'chest:bronze': [16], 'chest:gold': [19, 37],
   /* the last-pool grounds (v0.3.18, 2026-12-17), one each */
-  the_tanyards: [49], lime_kilns: [50], sallow_moss: [51], cobalt_delvings: [52], gallowgate: [53],
+  the_tanyards: [49, 61], lime_kilns: [50], sallow_moss: [51, 62], cobalt_delvings: [52], gallowgate: [53],
   /* the first one under Level 40 (2026-12-22) */
   bellstone_cut: [54],
   /* Klappa's Klub (Tyler, 2026-12-24), its own item and its own hours */
   meadowbrook_thicket: [55],
-  /* the Bellowsmouth Wand (2026-12-25; 56 to 58 are kept for the scythe, javelin and grimoire) */
+  /* the Bellowsmouth Wand (2026-12-25) */
   greenfire_smelter: [59],
+  /* the Chain Scythe's two; the Javelin's (57, 61) and the Grimoire's (58, 62) join the grounds above (Tyler, 2026-12-25: "i kind of like all 6") */
+  hobbs_fell: [56], ash_gardens: [60],
 });
 const ALL_N = Object.values(THE_DROPS).flat().length, SETTLE_N = Object.entries(THE_DROPS).filter(([h]) => !h.startsWith('chest:')).flatMap(([, ns]) => ns).length;
-const OUT = Object.freeze([30, 39, 40]);
+const OUT = Object.freeze([30, 39, 40]), OWN_WEAPONS = new Set(['scythe', 'javelin', 'grimoire']);
 const FOUR = ['tank', 'ranger', 'mage', 'healer'];
 const SECRET = '-4611686018427387904';
 const sigOfN = (M, n) => Object.values(M.SG.SIGNATURES).find((s) => s.n === n) || null;
@@ -130,7 +134,7 @@ const cases = {
     const SD = M.SG.SIGNATURE_DROPS;
     const want = Object.values(THE_DROPS).flat().sort((a, b) => a - b);
     const have = Object.keys(SD).map((id) => (M.SG.SIGNATURES[id] || {}).n).sort((a, b) => a - b);
-    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five, Bellstone Cut\'s one, the Thicket\'s and the Smelter\'s';
+    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five, Bellstone Cut\'s one, the Thicket\'s, the Smelter\'s and the new weapons\' six';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && own(SD, s.id)) return '#' + n + ' ' + s.id + ' has a drop row (out of v0.3.0)'; }
     for (const [home, ns] of Object.entries(THE_DROPS)) {
       for (const n of ns) {
@@ -195,11 +199,15 @@ const cases = {
       }
       const list = (M.DR.traitBasesOf(M.G.OPEN_GROUNDS[gid], TS, gl)[M.DR.traitSlotOf(s.slot, TS)] || []);
       const seat = s.best.seat;
-      const kind = s.weapon === 'magic' ? 'weapon:magic:' + (seat === 'healer' ? 'restoration' : 'destruction')
-        : s.weapon ? 'weapon:' + s.weapon + ':' : s.slot === 'shield' ? 'offhand:shield:' : 'armor:' + weight[M.ROLES.WEIGHT_FOR_ROLE[seat]];
+      /* the scythe's, the javelin's and the grimoire's moves are taught by that weapon alone: the piece is one of it */
+      const taught = s.move && ((M.AB.ABILITIES[s.move] || {}).disciplines || [])[0];
+      const kind = s.weapon === 'magic' ? 'weapon:magic:' + (OWN_WEAPONS.has(taught) ? taught : seat === 'healer' ? 'restoration' : 'destruction')
+        : s.weapon ? 'weapon:' + s.weapon + ':' + (OWN_WEAPONS.has(taught) ? taught : '') : s.slot === 'shield' ? 'offhand:shield:' : 'armor:' + weight[M.ROLES.WEIGHT_FOR_ROLE[seat]];
       /* a Signature that is its own item (the Klub, whose look no plain weapon has) is that kind of weapon, at the item Level its ground names */
       if (d.base === id) { if (M.DR.kindOf(it) !== kind || it.iL !== (M.D.DANGER_GROUNDS[gid].named || {})[id]) return id + ': its own item is ' + M.DR.kindOf(it) + ' at ' + it.iL + ', not a ' + kind + ' at the Level its ground names'; continue; }
       const fit = list.filter((x) => M.DR.kindOf(M.ITEMS[x]) === kind);
+      /* a ground that drops none of the kind (the Ash Gardens' weapons hold no scythe): the kind's own rung at the ground's item Level */
+      if (!fit.length && OWN_WEAPONS.has(taught)) fit.push(...Object.keys(M.ITEMS).filter((x) => M.DR.kindOf(M.ITEMS[x]) === kind && M.ITEMS[x].iL === gl && M.FAM.some((f) => f.ids.includes(x))));
       if (fit.length !== 1 || fit[0] !== d.base) return id + ': the ' + seat + '\'s ' + kind + ' on ' + gid + ' at ' + gl + ' is ' + JSON.stringify(fit) + ', not ' + d.base;
     }
     if (read !== SETTLE_N) return 'CONTROL: ' + read + ' ground rows read';

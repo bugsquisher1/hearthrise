@@ -163,7 +163,7 @@ const MUTANTS = [
   { name: 'the press asks no owner', fn: STORE, find: 'from public.trait_pieces where user_id = v_uid and id = any', repl: 'from public.trait_pieces where id = any', want: /^RT-1 another/ },
   { name: 'a refused list keeps what it moved', fn: STORE, find: '    v_n := v_n + 1;', repl: '    v_n := v_n + 1; update public.trait_pieces set stored = p_stored where id = v_p.id and v_p.worn_slot is null;', want: /^RT-1 a refused/ },
   { name: 'the same press counts again', fn: STORE, find: ' and stored is distinct from p_stored', repl: '', want: /^RT-1 the same press/ },
-  { name: 'a hunting hero uses Storage', fn: STORE, find: 'if v_s.id is not null then', repl: 'if false then', want: /^RT-4 the hunting/ },
+  { name: 'a hunting hero uses Storage', fn: STORE, find: 'if public.hr_hunt_away(v_s.hunt_id) then', repl: 'if false then', want: /^RT-4 the hunting/ },
   { name: 'the section says nothing', fn: 'public.hr_trait_pieces_view(uuid,integer)', find: 'case when p.stored then', repl: 'case when false then', want: /^RT-1 the deposit answered/ },
   { name: 'the section offers its gift', fn: 'public.hr_trait_pieces_view(uuid,integer)', find: ' and not p.stored', repl: '', want: /^RT-2 the section/ },
   { name: 'the store buys it', ...NOT_STORED('public.hr_piece_sell(integer,uuid,bigint,uuid)'), want: /^RT-2 the store sale/ },

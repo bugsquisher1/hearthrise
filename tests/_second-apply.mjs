@@ -1,7 +1,7 @@
 // tests/_second-apply.mjs — THE SECOND APPLY OF A RUN OF FILES, COMPARED (tests/schema-drift.mjs on the staged tail; tests/whole-list.mjs WL-8 on planted ones).
 // mutant-anchors: none — a helper, no guard
 import { inventory, CATEGORIES } from './schema-replay.mjs';
-import { newerListHolds } from '../tools/lib/whole-list.mjs';
+import { guardedLists, newerListHolds } from '../tools/lib/whole-list.mjs';
 
 /* ONE CLASS OF COLUMN IS LEFT OUT, a write stamp: tests/schema-drift.mjs says why, above its own call */
 const invText = (inv) => CATEGORIES.map((c) => `${c}\n${inv[c].join('\n')}`).join('\n--\n');
@@ -52,6 +52,23 @@ async function apply(db, sql) {
   catch (e) { await db.exec('rollback').catch(() => {}); return String(e && e.message || e); }
 }
 
+const END = '-- WHOLE-LIST GUARD, the end:';
+/**
+ * What the whole-list guard answers when a file's OWN self-check speaks first (2750's, 2026-12-25: "11 grant-source row(s) name an item missing
+ * from hr_items", the items of a later list): the file's rows alone, then the guard's end, always rolled back. '' for a file with no guard, or
+ * one that erases nothing: its refusal is its own and stands.
+ */
+async function listRefusal(db, sql) {
+  const lists = guardedLists(sql);
+  if (!lists.length || !sql.includes(END)) return '';
+  const last = [...sql.matchAll(new RegExp(`^insert into public\\.(?:${lists.join('|')})\\b`, 'gim'))].pop();
+  if (!last) return '';
+  const stop = last.index + sql.slice(last.index).search(/;[ \t]*$/m) + 1;
+  try { await db.exec(`begin;\n${sql.slice(0, stop)}\n${sql.slice(sql.indexOf(END))}`); return ''; }
+  catch (e) { return String(e && e.message || e); }
+  finally { await db.exec('rollback').catch(() => {}); }
+}
+
 /**
  * Run `steps` ([{ file, sql }], in order) again over `db`, which already holds them once. Answers what is wrong, [] when nothing is.
  * `at(file)`: a database holding the chain up to and with that file, run once. An older whole list refused because a later file's list
@@ -63,7 +80,8 @@ export async function secondApply(db, steps, { at }) {
   for (const [i, { file, sql }] of steps.entries()) {
     const why = await apply(db, sql);
     if (!why) continue;
-    if (newerListHolds(why, steps.slice(i + 1).map((s) => s.sql))) excused.push({ file, sql });
+    const later = steps.slice(i + 1).map((s) => s.sql);
+    if (newerListHolds(why, later) || newerListHolds(await listRefusal(db, sql), later)) excused.push({ file, sql });
     else problems.push(`${file}: the second apply RAISED: ${why.split('\n')[0].slice(0, 240)}`);
   }
   problems.push(...moved(before, await stateDigest(db)));

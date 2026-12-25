@@ -44,13 +44,14 @@
 //         again it folds back; at 1366x768 the Seal leads as ever
 //   EI-24 upgrades on a return to a hunt still running: Equip Upgrades on the foot, nobody leaves; what the hunt refuses is named, and Equip and Go Back In asks first
 //   EI-25 a finished hunt's report keeps its best finds: a Very Rare is counted and stands on the shelf beside the Rare, and leads (playtest 2026-12-24)
+//   EI-28 Loot Kept keeps what was equipped, sold, stored or given, dimmed and marked, with no press left on it; found again, it is as it was (2026-12-25)
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js
+// mutant-anchors: src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -1199,6 +1200,58 @@ async function upgradeRule({ fails, open, shot }) {
   }
 }
 
+/* EI-28 WHAT BECAME OF A FIND (2026-12-25: gear stood in Loot Kept after it was sold). The hunt's record keeps it; the square and the line say where it went. */
+async function wentRule({ fails, open, shot }) {
+  const base = homeReport(false, 15120000), act = HS + '.rp-act', at = (it) => HS + '.rp-loot [data-it="' + it + '"]', bag = { rat_tail: 38, bones: 4, bronze_helm: 1, leather_boots: 1 };
+  base.residue.huntSummaries[0].loot = Object.entries(bag).concat([['bronze_sword', 1]]);
+  const two = clone([TWO[0], TWO[1]]);
+  base.mutateEnv(two[0]);
+  two.forEach((e, i) => { Object.assign(e, { name: ['Tyler', 'Jory'][i], hero_slots: [0, 1], equipment: { weapon: i ? 'bronze_dagger' : 'bronze_sword' }, inventory: i ? {} : Object.assign({}, bag) }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: ['Tyler', 'Jory'][k] })); });
+  two[0].client_state = clone(base.residue);
+  const o = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(two) });
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bones'), 8000))) { fails.push('EI-28 CONTROL: the report keeps no bones'); await o.ctx.close(); return; }
+  const read = async (it) => { await o.page.click(at(it)); await o.page.waitForTimeout(250); return o.page.evaluate(([b, a]) => { const s = document.querySelector(b), e = document.querySelector(a); return [s.classList.contains('is-dep') ? 'dim' : 'lit', s.dataset.went || '', s.querySelector('.rp-went svg') ? 'mark' : '', e.querySelector('small').textContent, [...e.querySelectorAll('button')].filter((x) => x.getClientRects().length).map((x) => x.textContent).join()].join('|'); }, [at(it), act]); };
+  const want = async (what, it, said) => { const got = await read(it); if (!said.test(got)) fails.push('EI-28 ' + what + ' reads ' + got); };
+  /* a press in any window, by the hero's own session, answered with the bag it leaves */
+  const press = (verb, after) => { o.s.answer = Object.assign({}, o.s.answer, { [verb]: () => { after(); return { ok: true, qty: 1, count: 1 }; } }); };
+  await want('one still carried', 'bones', /^lit\|\|\|.*\|Deposit$/);
+  await want('a sword a hero wears', 'bronze_sword', /^dim\|worn\|mark\|Equipped · Tyler\|$/);
+  press('hr_bank_move_many', () => { delete two[0].inventory.rat_tail; });
+  await read('rat_tail'); await o.page.click(act + ' [data-hs-act="rare-stow"]'); await o.page.waitForTimeout(700);
+  await want('one deposited', 'rat_tail', /^dim\|stored\|mark\|Sent to Storage\|$/);
+  await read('rat_tail');   // the second press put the pick away
+  await shot(o.page, 'early-went');
+  /* back in the bag, it is a find like any other */
+  press('hr_bank_move_many', () => { delete two[0].inventory.bones; two[0].inventory.rat_tail = 38; });
+  await read('bones'); await o.page.click(act + ' [data-hs-act="rare-stow"]'); await o.page.waitForTimeout(700);
+  await want('one taken out again', 'rat_tail', /^lit\|\|\|.*\|Deposit$/);
+  if (o.errors.length) fails.push('EI-28 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  const got = await o.page.evaluate(fatesHeard);
+  if (got.join() !== 'sold,,given1,sold,stored,,') fails.push('EI-28 what other windows do is heard as ' + got.join());
+  await o.ctx.close();
+}
+
+/* the same, for the presses other windows make, in the page's own modules: a hat sold at the Shop, some of the bones too, a cap given in the Inventory, Use Loot
+   Plan's sale and store; then the bones eaten, and a hat found again */
+async function fatesHeard() {
+  const { createIntentLedger } = await import('/src/session/intent-ledger.js'), { followFates, fateOf } = await import('/src/session/item-fates.js'), ledger = createIntentLedger();
+  const hero = (slot, inventory) => {
+    const subs = new Set(), h = { slot, status: 'live', intents: ledger, inventory, read: (k) => (k === 'inventory' ? h.inventory : undefined), subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); }, land: (inv) => { h.inventory = inv; for (const fn of subs) fn(); } };
+    followFates(h);
+    return h;
+  };
+  const a = hero(0, { hat: 1, bone: 5, ore: 2, tail: 3, cap: 1 }), b = hero(1, {}), said = (it) => { const f = fateOf([a, b], it); return f ? f.how + (f.to === null ? '' : f.to) : ''; };
+  const ask = (verb, run, more) => ledger.track(verb, async () => { run(); return Object.assign({ ok: true }, more); });
+  await ask('vendor_sell_many', () => a.land({ bone: 2, ore: 2, tail: 3, cap: 1 }));
+  await ask('item_give', () => { a.land({ bone: 2, ore: 2, tail: 3 }); b.land({ cap: 1 }); });
+  await ask('loot_dispatch', () => a.land({ bone: 2 }), { dispatch: { sold: { items: { tail: 3 } } } });
+  const out = ['hat', 'bone', 'cap', 'tail', 'ore'].map(said);
+  await ask('eat', () => a.land({}));
+  out.push(said('bone'));
+  a.land({ hat: 1 });
+  return out.concat(said('hat'));
+}
+
 /* EI-18 HUNT AGAIN WITH NOTHING TO EAT (hunting review 2026-12-23 H150): the own party's press is the server's Carry on plan, and it sent four heroes who were home
    ten seconds later, as often as it was pressed, while Start Hunt asked */
 async function dryRule({ fails, open, shot }) {
@@ -1237,7 +1290,7 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -1246,6 +1299,10 @@ const MUTANTS = [
   ['EI-26 no comparison under the pointer', 'src/shell/windows/hunt-summary.js', "renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);", 'renderHuntSummary.events = Object.freeze([]);'],
   ['EI-26 the comparison names no Trait\'s words', 'src/shell/pair-view.js', "traitRules(piece || id).map((r) => [r.head, r.text])", "traitRules(piece || id).map((r) => [r.head, ''])"],
   ['EI-26 Escape closes the report too', 'src/shell/pair-view.js', "if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } e.stopPropagation();", "if (e.key === 'Escape') shut();"],
+  ['EI-28 a deposited find stays lit', 'src/shell/windows/report-side.js', "cls(b, 'is-dep', !!gone);", "cls(b, 'is-dep', false);"],
+  ['EI-28 Deposit stays on a find in Storage', 'src/shell/windows/report-side.js', '!!on || !!st.give || !!gone);', '!!on || !!st.give);'],
+  ['EI-28 a find back in the bag stays marked', 'src/session/item-fates.js', 'mine.delete(id);', 'mine.has(id);'],
+  ['EI-28 what Use Loot Plan sold is said to be stored', 'src/session/item-fates.js', "item in soldBy(r) ? 'sold' : how", 'how'],
   ['EI-27 a Rare put on stays in the row', 'src/shell/windows/report-stage.js', 'if (p.worn || p.stored) decided.add(p.id);', ''],
   ['EI-27 one on its way is gone for good', 'src/shell/windows/report-stage.js', 'if (p.worn || p.stored) decided.add(p.id);', 'if (p.worn || p.stored || p.escrow || going.has(p.id)) decided.add(p.id);'],
   ['EI-27 what was sold leaves the count', 'src/shell/windows/report-stage.js', 'foundIn(wait, now, rares, st.known)', 'foundIn(wait, now, rares)'],
@@ -1274,7 +1331,7 @@ const MUTANTS = [
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-side.js', 'cur.live && pick ? giverOf(mine, heroes, pick.to) : null', 'cur.live && pick ? null : null'],
   ['EI-15 an upgrade given over is lost from the shelf', 'src/shell/windows/report-side.js', '[...r.slots, ...(st.given.get(r.it) || [])]', 'r.slots'],
-  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || !!st.give || (", "'hidden', !here || !!st.give || ("],
+  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || !!st.give || !!gone", "'hidden', !here || !!st.give || !!gone"],
   ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async () => { let r', 'runIntent(st, repaint, async () => { let r'],
   ['EI-18 Hunt History says a hunt twice (H162)', 'src/shell/windows/hunt-summary-iron.js', 'STAGE.body.historyOf(ctx, list, cur)', 'list.filter((s) => s !== cur)'],
   ['EI-15 a trade-off in its own words (H173)', 'src/shell/upgrade-plan.js', "own = ironStat('defB');", "own = null;"],

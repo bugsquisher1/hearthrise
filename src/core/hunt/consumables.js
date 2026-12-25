@@ -57,6 +57,7 @@ import { makeEvent } from './events.js';
 import { livingHeroesOf } from './unit-index.js';
 import { isHero } from './sides.js';
 import { healTaken } from './heal-cut.js';
+import { grantMeal } from './supply-perks.js';
 
 /* An over-time half is [left, nextTickAtMs, ticksLeft, itemId], or null. */
 export const PERSISTED = Object.freeze({
@@ -113,6 +114,7 @@ function use(inst, u, hero, kind, line, sc, d) {
   const now = Math.floor((amount * R.instantPct) / 100);
   const landed = raise(u, stat, now);
   noteFed(inst, u, landed);
+  grantMeal(inst, u, line, sc);
   const later = amount - now;
   const ticks = R.overTimeMs / R.overTimeTickMs;
   /* REPLACES the pool's running over-time half (never stacks with it). */

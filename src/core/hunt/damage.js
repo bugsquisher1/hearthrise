@@ -75,6 +75,11 @@ import { shotCredit, noteShot } from './signature-costs.js';
 import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
 import { roomSave, roomHurt } from './room-fall.js';
+import { strikes, grantShot, honeLine } from './supply-perks.js';
+
+/* what a meal takes off a blow with an element at its hero (statuses.js wardPm, under 0) */
+const wardPmOf = (t, element) => (element && element !== 'physical' && isHero(t) ? effectPm(t, 'wardPm') : 0);
+
 
 /* A store shot's share of its partner's ammo bonus, permille. */
 const BASIC_SHOT_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
@@ -294,7 +299,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
      markUntil, and a target under a status that moves what it takes (status-effects.js takenPm: Pestilence +, a hero's guard -)
      that much more or less, added together and folded into the one multiplier hurt applies (`ability.mult`). A DEALER under a status
      that moves what it deals (dealtPm: Weakened -, a boon +) moves it after, its own factor (never under 1 permille). */
-  const markPm = (Number.isInteger(target.markPm) && target.markPm > 0 && target.markUntil > sc.atMs ? target.markPm : 0) + takenPmOf(target, inst);
+  const markPm = wardPmOf(target, element) + (Number.isInteger(target.markPm) && target.markPm > 0 && target.markUntil > sc.atMs ? target.markPm : 0) + takenPmOf(target, inst);
   const dealtPm = source ? effectPm(source, 'dealtPm') : 0;
   const base = ability && Number.isInteger(ability.mult) ? ability.mult : 1000;
   let mult = markPm ? Math.floor((base * Math.max(1, 1000 + markPm)) / 1000) : base;
@@ -348,6 +353,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* (lane/signatures-batch-5) A ONE-BLOW CUT ON THE TARGET (statuses.js `once` on the taken side, Braced: Teamster's Mitts) held for this
      blow, shell or not, and is spent now; a tick is no blow. A GRUDGE (`gathers`) counts the same blow */
   if (isHero(target) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) { spendOnce(target, sc, 'takenPm'); gather(target, sc); }
+  /* A CRAFTED MEAL'S OR DRINK'S HITS (supply-perks.js): a blow or an ability of its hero's that took HP, never a tick or an extra piece */
+  if (plain && r.dmg > 0 && isMonster(target) && isHero(source) && !inst.reacting && Array.isArray(source.statuses) && source.statuses.length) strikes(inst, sc, source, target, r.dmg, piped ? PIPE_TOP : source.maxHit);
   /* A WOUND THIS HERO LAID deepens on each of its blows (statuses.js `deepens`) */
   if (isMonster(target) && u !== null && isHero(source) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) deepen(target, u, sc);
   /* A SHIELD THAT BROKE (it held before this blow and is spent now): `shield_break` names the hero who cast it (`by`) and the blow's
@@ -594,7 +601,9 @@ export function resolveAttacks(inst, sc) {
     }
     restart(u);
     let landed = false;
-    for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) landed = true;
+    /* (a crafted arrow, bolt or whetstone leaves its metal's own effect on each it lands on: supply-perks.js) */
+    const line = row.melee ? honeLine(h) : paid === true ? null : paid;
+    for (const m of hits) if (m.alive && landsOn(blow(inst, sc, u, h, m, shot.pick.price, sharePm))) { landed = true; if (line) grantShot(inst, u, m, line, stepsOn(inst) ? PIPE_TOP : u.maxHit, sc); }
     /* (the saved shot's count: a shot that spent the credit back to 0, a shot of an arrow that landed one more) */
     if (cost && cost.ammo && typeof u.signature === 'string') noteShot(u, paid !== true && 'saved' in paid && paid.saved === true, landed);
     if (landed && shot.pick.ammo !== null) spareShot(inst, sc, u, h, shot.pick, hits);
@@ -676,7 +685,7 @@ function pickShot(inst, u, h, t, sc) {
       if (row.basic) {
         const mana = manaOn(inst, u, row.basic.mana);
         /* (a Talent's share of the cost never moves what it trains: abilities.js fire) */
-        const full = u.roads && u.roads.mana ? manaOn(inst, u, row.basic.mana, undefined, true) : mana;
+        const full = manaOn(inst, u, row.basic.mana, undefined, true);
         return (Number(u.mana) || 0) >= mana ? { ammo: null, price: undefined, size: 1, aim: t, mana, xpMana: full !== mana ? full : undefined, magicXpMult: row.basic.magicXpMult } : { why: 'mana' };
       }
       const shoots = !!h && u.role === 'ranger';

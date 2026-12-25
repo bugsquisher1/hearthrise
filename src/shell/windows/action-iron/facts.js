@@ -8,6 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
+import '../../../data/text/late/perk.js';
 import { ABILITIES, abilitySkill, areaSpec, landsBlow, partyOnly, shells } from '../../../data/abilities.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { CONSUMABLE_RULES } from '../../../data/consumables.js';
@@ -23,6 +24,7 @@ import { abilitySub, hintHtml, saysHtml, statusRows } from '../../ability-says.j
 import { weaponsFor } from '../../action-facts.js';
 import { storeChoices } from '../../bar-draft.js';
 import { castOf } from '../../cast-facts.js';
+import { perkFacts } from '../../supply-says.js';
 import { runeTiers, withSupply } from '../../rune-supply.js';
 import { effectRows, landsWords } from '../../widgets/iron-slots.js';
 import { splitOf } from '../../widgets/iron-supplies.js';
@@ -70,6 +72,8 @@ function against(value, a, b, unit, moreIsBetter) {
   const d = b === null || b === undefined || a === null ? 0 : Math.round((a - b) * 10) / 10;
   return esc(value) + (d ? ' <i class="is-' + ((d > 0) === moreIsBetter ? 'gain' : 'loss') + '">' + (d > 0 ? '+' : MINUS) + esc(unit(Math.abs(d))) + '</i>' : '');
 }
+/* a crafted supply's own effect (../../supply-says.js); the Shop's has none */
+const perkHtml = (id) => perkFacts(id).map(([k, v]) => IK.row(k, v)).join('');
 /** `r`, `picked`: ../../action-table.js rows. `share`: the slot's own "Health below N%", or null; `max`: the hero's full Health or Mana. */
 function supplyRows(r, picked, share, max) {
   const food = r.kind === 'food', stat = t(food ? 'hud.hp' : 'hud.mana'), cmp = picked && picked !== r && picked.kind === r.kind ? picked : null, html = { html: true };
@@ -77,6 +81,7 @@ function supplyRows(r, picked, share, max) {
   return (cmp ? IK.sec(t('configure.compared_to', { name: cmp.name })) : '')
     + row('ironhud.restores', against(t('configure.of_stat', { n: r.amount === null ? '—' : whole(r.amount), what: stat }), r.amount, cmp && cmp.amount, whole, true), html)
     + (s ? row('ironhud.at_once', whole(s.now), { sub: true }) + IK.row(t('ironhud.over_time', { secs: secs(CONSUMABLE_RULES.overTimeMs) }), whole(s.rest), { sub: true }) : '')
+    + (r.store ? row('perk.effect', t('ironhud.none')) : perkHtml(r.action.id))
     + (r.price !== null ? row('ironhud.shop_price', against(t('ironhud.price_each', { price: gold(r.price) }), r.price, cmp && cmp.price, gold, false), html) : '')
     + (r.per !== null ? IK.row(t('ironhud.per_hundred', { what: stat }), against(t('configure.gp', { n: dec((r.per * 100).toFixed(1)) }), r.per * 100, cmp && cmp.per !== null ? cmp.per * 100 : null, (n) => t('configure.gp', { n: dec(n) }), false), html) : '')
     + (r.store ? '' : row('hud.ir_carried', whole(r.carry || 0), r.carry > 0 ? {} : { tone: 'loss' }))
@@ -87,7 +92,7 @@ function ammoRows(r, c) {
   if (Object.hasOwn(ATTACK_KINDS, r.action.id)) return (c.worn ? row('ironhud.worn', itemName(c.worn)) : row('ironhud.worn', t('ironhud.none'), { tone: 'loss' })) + row('configure.used', t('configure.used_last'));
   const shop = (c.store || []).find((x) => x.partner === r.action.id);
   return (r.need ? row('configure.requires', r.need, { tone: 'loss' }) : '')
-    + (r.amount ? row('ironhud.damage', '+' + r.amount) : '') + row('ironhud.spent', t(r.free ? 'ironhud.never_spent' : 'ironhud.per_shot'))
+    + (r.amount ? row('ironhud.damage', '+' + r.amount) : '') + perkHtml(r.action.id) + row('ironhud.spent', t(r.free ? 'ironhud.never_spent' : 'ironhud.per_shot'))
     + row('hud.ir_carried', r.carry > 0 ? whole(r.carry) : t('ironhud.none'))
     + (r.free ? '' : (shop ? row('ironhud.shop_price', t('ironhud.price_shots', { price: gold(shop.price), n: sheafOfStore(shop) })) : '') + row('ironhud.used_first', t('configure.own_then_shop')));
 }

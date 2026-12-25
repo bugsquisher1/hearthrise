@@ -71,7 +71,14 @@
 // A MODIFIER (no effect of its own):
 //   pulled        true on the mark a pull leaves (drag.js dragTo): it does nothing itself; status-effects.js wasPulled reads it, and a row's `vsStatus`
 //   affliction    true on a status that ticks its holder: Turn the Page copies it and Blood Ledger drinks from it
+// THE CRAFTED SUPPLIES' (src/data/supply-perks.js; each fixed, on the hero):
+//   speedPm      permille FASTER its unit walks (supply-perks.js paceOf)         coolPm    permille SHORTER a cooldown that starts under it (coolOf)
+//   healPm       permille MORE its hero's heals land (heal-rules.js landHeal)    gainPm    permille MORE every heal it takes lands (heal-cut.js healIn)
+//   costPm       permille LESS its abilities and mana attacks cost, under 0      wardPm    permille LESS a blow with an element does to it, under 0
+//   leechPm      its own hits give it back this share of the HP they took        mendsPm   the hit gives the most hurt hero this share of its max Health back
+//   onHit        a status id: each of its own hits leaves it on the monster (supply-perks.js strikes)
 // A MODIFIER (no effect of its own):
+//   supply        'meal' or 'drink': the one of its kind its hero carries at a time (supply-perks.js grantMeal)
 //   counter       the one ability id whose cast takes it off (src/data/foe-attacks.js, src/core/hunt/foe-attacks.js counterLands)
 //   once          true: what the row does holds for its unit's NEXT BLOW only, and the stack is spent once that blow has landed (status.js
 //                 spendOnce: damage.js resolveAttacks after a swing and its splash, monster-spells.js after a wind-up's landing). A tick
@@ -160,6 +167,25 @@ export const STATUS_KEYS = Object.freeze({
   mending: Object.freeze({ combine: 'add' }),          // a heal laid over time: each caster's its own stack
   echo: Object.freeze({ combine: 'add' }),             // a second hit a few seconds later
   frozen_ground: Object.freeze({ combine: 'strongest' }),
+  /* THE CRAFTED SUPPLIES' (src/data/supply-perks.js): one meal's and one drink's effect a hero (supply-perks.js grantMeal), so each kind is a
+     key of its own and the two add; what a crafted arrow, bolt or whetstone leaves; what a meal's or drink's own hits leave */
+  supply_speed: Object.freeze({ combine: 'strongest' }),
+  supply_quick: Object.freeze({ combine: 'strongest' }),
+  supply_deals: Object.freeze({ combine: 'strongest' }),
+  supply_takes: Object.freeze({ combine: 'strongest' }),
+  supply_heals: Object.freeze({ combine: 'strongest' }),
+  supply_gains: Object.freeze({ combine: 'strongest' }),
+  supply_cools: Object.freeze({ combine: 'strongest' }),
+  supply_costs: Object.freeze({ combine: 'strongest' }),
+  supply_wards: Object.freeze({ combine: 'strongest' }),
+  supply_thorns: Object.freeze({ combine: 'strongest' }),
+  supply_hits: Object.freeze({ combine: 'strongest' }),
+  supply_leech: Object.freeze({ combine: 'strongest' }),
+  charge_wound: Object.freeze({ combine: 'strongest' }),
+  charge_dull: Object.freeze({ combine: 'strongest' }),
+  charge_quick: Object.freeze({ combine: 'strongest' }),
+  charge_mark: Object.freeze({ combine: 'strongest' }),
+  charge_mend: Object.freeze({ combine: 'strongest' }),
   /* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js): what a monster lays on the party, and on itself */
   foe_poison: Object.freeze({ combine: 'strongest' }),
   hard_shell: Object.freeze({ combine: 'strongest' }),
@@ -177,6 +203,8 @@ export const HERO_CUT_CAP_PM = 500;
 const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);
 /* a monster casts no rune: its status has one tier */
 const ONE_TIER = Object.freeze([1000]);
+/* a crafted meal's or drink's effect on the hero (src/data/supply-perks.js): a drink's 10 s, a meal's a minute */
+const supply = (id, name, key, kind, fx) => Object.freeze({ id, name, key, hidden: true, supply: kind, durationMs: kind === 'drink' ? 10000 : 60000, maxStacks: 1, ...fx });
 
 /* The five rune tiers (src/data/runes.js): Rend's bleed lands +10% a tier above Chalked, the step every rune spell takes
    (runes.js RUNE_TIERS stepPm), so a Graven Rupture Rune's bleed ticks 1.4x a Chalked one's.
@@ -378,6 +406,41 @@ export const STATUSES = Object.freeze({
   hasks_price: Object.freeze({ id: 'hasks_price', name: "Hask's Price", key: 'foe_curse', hidden: true, counter: 'clear_spring', durationMs: 12000, maxStacks: 1,
     takenPm: 100, healCutPm: Object.freeze({ hero: 250, monster: 250 }) }),
   choking: Object.freeze({ id: 'choking', name: 'Choking', key: 'foe_choke', hidden: true, counter: 'siege_bolt', durationMs: 8000, maxStacks: 1, dealtPm: -350 }),
+  /* THE CRAFTED SUPPLIES (Tyler 2026-12-25; which item leaves which: src/data/supply-perks.js). Hidden: no bar condition reads one. PROVISIONAL
+     until Tyler picks the numbers. DRINKS, 10 s: */
+  quick_step: supply('quick_step', 'Quick Step', 'supply_speed', 'drink', { speedPm: 200 }),
+  limber: supply('limber', 'Limber', 'supply_quick', 'drink', { quickPm: 250 }),
+  high_color: supply('high_color', 'High Color', 'supply_deals', 'drink', { dealtPm: 50 }),
+  good_cheer: supply('good_cheer', 'Good Cheer', 'supply_heals', 'drink', { healPm: 100 }),
+  clear_head: supply('clear_head', 'Clear Head', 'supply_cools', 'drink', { coolPm: 150 }),
+  fire_in_hand: supply('fire_in_hand', 'Fire in Hand', 'supply_hits', 'drink', { onHit: 'cordial_burn' }),
+  /* MEALS, a minute: */
+  well_fed: supply('well_fed', 'Well Fed', 'supply_gains', 'meal', { gainPm: 100 }),
+  wolfish: supply('wolfish', 'Wolfish', 'supply_hits', 'meal', { onHit: 'wolf_bite' }),
+  light_supper: supply('light_supper', 'Light Supper', 'supply_quick', 'meal', { quickPm: 112 }),
+  thick_set: supply('thick_set', 'Thick Set', 'supply_takes', 'meal', { takenPm: -40 }),
+  bristle_bones: supply('bristle_bones', 'Fish Bones', 'supply_thorns', 'meal', { thorns: true, blowPm: 200, tierPermille: ONE_TIER, damageType: 'physical' }),
+  clear_broth: supply('clear_broth', 'Clear Broth', 'supply_costs', 'meal', { costPm: -100 }),
+  hard_shelled: supply('hard_shelled', 'Hard-Shelled', 'supply_takes', 'meal', { takenPm: -70 }),
+  sword_arm: supply('sword_arm', 'Sword Arm', 'supply_deals', 'meal', { dealtPm: 50 }),
+  cold_hands: supply('cold_hands', 'Cold Hands', 'supply_hits', 'meal', { onHit: 'frostfin_chill' }),
+  blood_up: supply('blood_up', 'Blood Up', 'supply_leech', 'meal', { leechPm: 50 }),
+  moonlit: supply('moonlit', 'Moonlit', 'supply_wards', 'meal', { wardPm: -150 }),
+  /* what they leave on a monster */
+  cordial_burn: Object.freeze({ id: 'cordial_burn', name: 'Burning', key: 'burning', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'ember' }),
+  wolf_bite: Object.freeze({ id: 'wolf_bite', name: 'Bitten', key: 'charge_wound', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 30, tierPermille: ONE_TIER, damageType: 'physical' }),
+  frostfin_chill: Object.freeze({ id: 'frostfin_chill', name: 'Slowed', key: 'chill', hidden: true, durationMs: 3000, maxStacks: 1, slowPm: 100 }),
+  /* CHARGES, by metal: each basic attack that lands leaves its own */
+  iron_barbs: Object.freeze({ id: 'iron_barbs', name: 'Iron Barbs', key: 'charge_wound', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'physical' }),
+  steel_edge: Object.freeze({ id: 'steel_edge', name: 'Winded', key: 'charge_dull', hidden: true, durationMs: 4000, maxStacks: 1, dealtPm: -40 }),
+  mithril_light: Object.freeze({ id: 'mithril_light', name: 'Light Hand', key: 'charge_quick', hidden: true, durationMs: 4000, maxStacks: 1, quickPm: 112 }),
+  rune_mark: Object.freeze({ id: 'rune_mark', name: 'Rune-Marked', key: 'charge_mark', hidden: true, durationMs: 4000, maxStacks: 1, takenPm: 40 }),
+  ember_heads: Object.freeze({ id: 'ember_heads', name: 'Ember Splinters', key: 'charge_wound', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 60, tierPermille: ONE_TIER, damageType: 'ember' }),
+  first_light: Object.freeze({ id: 'first_light', name: 'First Light', key: 'charge_mend', hidden: true, durationMs: 1000, maxStacks: 1, mendsPm: 10 }),
   colors_raised: Object.freeze({ id: 'colors_raised', name: 'Raise the Colors', key: 'foe_colors', hidden: true, counter: 'unwrite', durationMs: 12000, maxStacks: 1, dealtPm: 300 }),
 });
 
@@ -416,15 +479,17 @@ export const SWING_MAX = 5;
 const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 /* the Chain Scythe's (the header) */
 const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
+/* the crafted supplies' (the header) */
+const SUPPLIED = Object.freeze(['speedPm', 'healPm', 'gainPm', 'coolPm', 'costPm', 'wardPm', 'leechPm', 'mendsPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, mark, keepPm. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, 'mark']) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, ...SUPPLIED, 'onHit', 'mark']) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -457,6 +522,9 @@ export function validateStatus(row) {
   }
   if (row.slowPm !== undefined && (!Number.isInteger(row.slowPm) || row.slowPm <= 0 || row.slowPm > 1000)) out.push(at + 'slowPm must be an integer 1..1000');
   if (row.quickPm !== undefined && !(Number.isInteger(row.quickPm) && row.quickPm > 0 && row.quickPm <= 1000 && row.slowPm === undefined)) out.push(at + 'quickPm must be an integer 1..1000, never beside a slow');
+  for (const k of SUPPLIED) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] !== 0 && Math.abs(row[k]) <= 500 && (row[k] < 0) === (k === 'costPm' || k === 'wardPm'))) out.push(at + k + ' is a whole permille up to 500, a cost or a ward under 0 and the rest over it');
+  if (row.onHit !== undefined && !(typeof row.onHit === 'string' && ID.test(row.onHit) && row.onHit !== row.id)) out.push(at + 'onHit names the status its hero\'s hits leave');
+  if (row.supply !== undefined && row.supply !== 'meal' && row.supply !== 'drink') out.push(at + 'supply is meal or drink');
   if (row.silence !== undefined && row.silence !== true) out.push(at + 'silence is true or absent');
   if (row.stuns !== undefined && row.stuns !== true) out.push(at + 'stuns is true or absent');
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');

@@ -117,11 +117,16 @@ export function drawSweep(canvas, share) {
   }
 }
 
+const CAST_CD = new WeakMap();   // a bar's cast clocks -> ability -> { at, cdMs }
 /** The time since slot `sl`'s ability was last cast and the cooldown it runs, or null when it was not. */
 export function coolOf(cs, sl, casts, now) {
   const [id, at] = sl.empty || sl.action.type !== 'ability' ? [null, undefined] : lastCast(sl.action.id, casts.at), r = ABILITIES[id];
   if (!r || !Number.isFinite(at)) return null;
+  /* the length is the one its cast began with: a drink that ends while it cools (Goldenroot Tea) never lengthens it */
+  const held = CAST_CD.get(casts.at) || CAST_CD.set(casts.at, new Map()).get(casts.at), was = held.get(id);
+  if (was && was.at === at) return { since: Math.max(0, now - at), cdMs: was.cdMs };
   const h = huntOf(cs), live = h && !h.ended ? cooldownOf(cs.live, h.hero.unit, id) : null;
+  if (live) held.set(id, { at, cdMs: live });
   return { since: Math.max(0, now - at), cdMs: live || r.cdMs };
 }
 

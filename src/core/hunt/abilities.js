@@ -86,7 +86,7 @@ import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-ru
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
 import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
-import { hasEffect } from './status-effects.js';
+import { hasEffect, coolOf } from './status-effects.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -818,7 +818,7 @@ export function fire(inst, u, pick, sc) {
   /* A ROW THAT STANDS IN FOR A STRIKE (`replaces`, clockOf) starts that strike's cooldown too, as its own cast would: the cast replaces
      one. The cast event names it (`took`), the clock the bar cools beside its own. */
   const took = clockOf(u, row, sc.atMs);
-  u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + row.cdMs }, took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});
+  u.cds = Object.assign({}, u.cds || {}, { [row.id]: sc.atMs + coolOf(u, row.cdMs) }, took ? { [took]: sc.atMs + coolOf(u, ABILITIES[took].cdMs) } : {});
   /* (a FREE cast, a reaction's: Lifeline, takes no lane: the bar's next cast waits for nothing) */
   if (!pick.free) u.lanes = Object.assign({}, u.lanes || {}, { [row.lane]: sc.atMs + ABILITY_LANES[row.lane] });
   /* THE LAST MOVE (condition-metrics.js last_move: a rotation, "after Stagger"): the row cast last on its lane and on any lane,

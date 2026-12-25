@@ -20,6 +20,7 @@ import { whole, shortTime } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/details.js';
 import { freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
+import { perkFacts } from '../../supply-says.js';
 import { kindWords } from '../../item-lore.js';
 import { imbueOfItem, imbueEffect, imbueHours, imbueSlotOf } from '../../imbue-words.js';
 import { kindOf, statLines, namedFuelOf, isRemains, cookOf } from '../../bag-model.js';
@@ -113,6 +114,7 @@ export function effectsOf(id, level) {
   if (it.heals > 0) out.push([t('details.restores_health'), whole(it.heals)]);
   if (dr) out.push([t('details.restores_mana'), whole(dr.mana)]);
   if (it.buff && it.buff.magnitude) out.push([t('details.buff_' + it.buff.type), '+' + dec(it.buff.magnitude) + '%'], [t('details.buff_time'), shortTime(it.buff.durationMs)]);
+  out.push(...perkFacts(id));   // a crafted supply's own effect in a hunt (../../supply-says.js)
   if (imb) out.push([t('details.effect'), imbueEffect(imb, imbueBandOf(imb), level)], [t('details.imbue_slot'), EQUIP_SLOT_META[imbueSlotOf(imb)].label], [t('details.imbue_hours'), t('details.imbue_hours_v', { hours: imbueHours() })]);
   if (cacheGroundOf(id)) out.push([t('details.cache_shown'), whole(CACHE.offers)], [t('details.cache_kept'), '1']);
   return out.filter((r) => r[1]);

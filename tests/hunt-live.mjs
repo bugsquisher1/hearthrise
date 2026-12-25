@@ -53,6 +53,7 @@
 //   LV-KITE A KITER'S PULL IS FOUGHT (Tyler 10-17: kiters never kite outside the area): a lone bow at the Warrens, pull 8, runs
 //         round its pack to the area's edge and stays in it. Browser closed: no pack ever resets (seven in 120 s before, the
 //         first 15 s in, each healing the pack to full). Viewed: every commit matches.
+//   LV-PERK  CRAFTED SUPPLIES: what a crafted drink, meal, arrow or whetstone leaves lands with the browser closed, and the browser foresees it
 //   LV-H  THE LOOK-AHEAD (Tyler 2026-10-20): hunt_live sends liveSeeds (16) combat seeds,
 //         one constant (src/data/hunt-tuning.js) the edge reads (a leave lands in its exit window since
 //         1191-leave-one-hero.sql, no longer at the look-ahead's end).
@@ -523,6 +524,24 @@ function rules(M) {
     ok('LV-H', r.verdicts.length >= 9 && bad.length === 0, `${bad.length} of ${r.verdicts.length} commits did not match the prediction while a whetstone wore out`);
     const left = mis[0].huntSession.bag.steel_whetstone.left;
     ok('LV-H', left === 0, `the server left ${left} of 1 steel whetstone after 80 swings (one wears every fiftieth)`);
+  }
+
+  { // LV-PERK: CRAFTED SUPPLIES, both paths (Tyler 2026-12-25). A tank with a Steel Whetstone, Bear Steak and Turnip Juice beside a Ranger with
+    // Mithril Arrows and Carrot Juice: each one's effect lands on the server with the browser closed, and the browser foresaw every swing of it.
+    const slot = (type, id) => ({ action: { type, id }, conditions: [], join: 'and' }), stock = (o) => Object.fromEntries(Object.entries(o).map(([id, n]) => [id, { loaded: n, left: n }]));
+    const mis = [memberOf(M, 'a', 0, 'tank', 20), memberOf(M, 'b', 1, 'ranger', 40)];
+    Object.assign(mis[0], { equipment: { weapon: 'bronze_sword', shield: 'practice_shield', ammo: 'steel_whetstone' }, hp: 60 });
+    Object.assign(mis[1], { hp: 60 });
+    mis[0].huntSession.bag = stock({ steel_whetstone: 5, bear_steak: 40, turnip_juice: 40 });
+    mis[1].huntSession.bag = stock({ mithril_arrows: 900, carrot_juice: 40 });
+    mis[0].hero = M.SPAWN.heroSetup({ weaponType: 'shield', options: {}, partyRoles: ['tank', 'ranger'], bar: [slot('consume', 'bear_steak'), slot('consume', 'turnip_juice'), slot('ability', 'sunder_armor')] });
+    mis[1].hero = M.SPAWN.heroSetup({ weaponType: 'ranged', options: {}, partyRoles: ['tank', 'ranger'], bar: [slot('consume', 'carrot_juice'), slot('ability', 'precision_shot'), slot('attack_with_item', 'mithril_arrows')] });
+    const r = run(M, mis, 160000), bad = r.verdicts.filter((x) => x.v !== 'match');
+    const laid = (evs) => new Set(evs.filter((e) => e.type === 'status_on').map((e) => e.status));
+    const closed = laid(r.verdicts.flatMap((x) => x.tl.hunt_events)), viewed = laid(r.fed.events), want = ['thick_set', 'quick_step', 'limber', 'steel_edge', 'mithril_light'];
+    console.log('  LV-PERK: the server laid ' + [...closed].sort().join(', ') + '; ' + bad.length + ' of ' + r.verdicts.length + ' commits off');
+    for (const id of want) { ok('LV-PERK', closed.has(id), 'browser closed: ' + id + ' never landed'); ok('LV-PERK', viewed.has(id), 'viewed: ' + id + ' never landed'); }
+    ok('LV-PERK', r.verdicts.length >= 9 && bad.length === 0, bad.length + ' of ' + r.verdicts.length + ' commits did not match the prediction with crafted supplies in use');
   }
 
   { // LV-X: the assembled member carries relicMult (server-side drop input; 1 when absent)
@@ -2479,6 +2498,7 @@ function rules(M) {
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
 
 const MUTANTS = [
+  ['a crafted shot leaves nothing (LV-PERK)', 'src/core/hunt/damage.js', 'if (line) grantShot(', 'if (false) grantShot(', /^LV-PERK: browser closed: (steel_edge|mithril_light)/],
   /* LV-STEPS (lane/stage3-pipeline): the browser's peer fights on the pipeline's reads from its frozen row */
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
   ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'levelNow: lowest });', 'levelNow: endsAt === null ? null : charLevelFromXp(m.state.levelXp) });', /^LV-OUTGROWN-TWO: browser closed/],

@@ -30,7 +30,7 @@ import { walkable, astar, bfsTo, bfsWithin, cheb, dist2, stepCost, tileKey } fro
 import { leashAllows, inArea } from './leash.js';
 import { trackStep } from './events.js';
 import { isHero, isMonster } from './sides.js';
-import { hasEffect } from './status-effects.js';
+import { hasEffect, paceOf } from './status-effects.js';
 
 /* What this module keeps on the persisted world (world-state.js encodes it). */
 export const PERSISTED = Object.freeze({
@@ -189,7 +189,7 @@ function tryNextStep(inst, u, sc) {
 
 /** Spend one sub-step of `u`'s travel budget (MV-02). Answers whether it moved. */
 export function stepUnit(inst, u, sc) {
-  let budget = Math.floor((u.speed * sc.dtMs) / 1000);
+  let budget = Math.floor((paceOf(u) * sc.dtMs) / 1000);
   let moved = false;
   for (let guard = 0; guard < 4 && budget > 0; guard++) {
     if (!atRest(u)) {

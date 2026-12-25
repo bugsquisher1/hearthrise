@@ -40,6 +40,6 @@ export function healTaken(u, n) {
  */
 export function healIn(inst, u, n) {
   const cut = healTaken(u, n);
-  const pm = cut > 0 ? healInPm(inst, u) : 0;
+  const pm = cut > 0 ? healInPm(inst, u) + effectPm(u, 'gainPm') : 0;
   return pm ? Math.max(0, cut + Math.floor((cut * pm) / 1000)) : cut;
 }

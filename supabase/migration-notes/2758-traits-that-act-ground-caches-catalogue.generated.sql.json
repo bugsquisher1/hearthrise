@@ -1,5 +1,5 @@
 {
-  "note": "STAGED, NOT APPLIED (feat/traits-eight, 2026-12-24): the ground caches whole over 2626, with the 25 imbuements in the retired ones' places and the eight Traits of their grounds. After 2750 and 2756 (a cache offers only what a hunt can drop). EDGE-ORDER: either. Undo: 2626, applied again.",
+  "note": "APPLIED 2026-12-25 by the Coordinator (v0.3.49, 13:13 UTC, by the release tool; landed bodies read back). Was: STAGED, NOT APPLIED (feat/traits-eight, 2026-12-24): the ground caches whole over 2626, with the 25 imbuements in the retired ones' places and the eight Traits of their grounds. After 2750 and 2756 (a cache offers only what a hunt can drop). EDGE-ORDER: either. Undo: 2626, applied again.",
   "cuts": {
     "hr_cache_rows": [
       "cache_ash_gardens/imbue_brute_edge",

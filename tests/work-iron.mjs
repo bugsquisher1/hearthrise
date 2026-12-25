@@ -768,6 +768,10 @@ async function checks(overrides, shots, opts) {
       /* the amounts and the time stand on the board, over the foot: two long names once wrapped it a row taller and pushed them out (1366x768) */
       const amt = await page.evaluate((w) => { const n = document.querySelector(w + '.wk-num'), d = document.querySelector(w + '[data-f="takes"]'), b = n.getBoundingClientRect(), c = d.getBoundingClientRect(), o = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2), p = document.elementFromPoint(c.x + 8, c.y + c.height / 2); return [n === o || n.contains(o), !!p && d.contains(p)]; }, W);
       if (amt.join() !== 'true,true') fails.push('WK-21 the amount and the time in sight' + at + ': ' + amt.join());
+      /* the forge's name never runs into the goods beside it, and the plus button stands whole inside the board (both seen at 1920x1080) */
+      const fit = await page.evaluate((w) => { const box = (q) => document.querySelector(w + q).getBoundingClientRect(), wide = (q) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(w + q)); return g.getBoundingClientRect(); };
+        return [Math.round(box('.wk-out').left - wide('.wk-st-name').right), Math.round(box('.wk-conv').right - box('.wk-typed > button:last-child').right)]; }, W);
+      if (fit[0] < 0 || fit[1] < 0) fails.push('WK-21 the forge\'s name clears the goods and the plus button the edge' + at + ' by ' + fit.join(' and ') + ' px');
       await click(page, '.wk-start', 400);
       const sent = asked(s, 'hr_trade_order_start');
       if (sent.length !== 1 || sent[0].p_recipe !== 'finish_steel_sword_b2' || sent[0].p_amount !== 1) fails.push('WK-21 Start sent ' + JSON.stringify(sent) + at);
@@ -882,6 +886,7 @@ const MUTANTS = [
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
+    ['WK-21 the plus button hangs over the edge', 'src/styles/iron-work.css', '.wk .wk-amt .wk-typed > button.hh-tool { min-width: calc(18 * var(--m-ap));', '.wk .wk-amt .wk-typed > button.hh-tool { min-width: 72px;'],
     ['WK-21 two long names push the amounts out of sight', 'src/styles/iron-work.css', 'min-width: 90px; max-width: 116px;', 'min-width: 150px;'],
     ['WK-18 a drink leads the runes', 'src/shell/windows/work-iron/supplies.js', "Number(isRune(b.r)) - Number(isRune(a.r)) || ", ""],
     ['WK-18 a Shop rune out of reach is left to the Shop', 'src/shell/windows/work-iron/supplies.js', "if (!(n > 0) || open(r)) continue;", "continue;"],

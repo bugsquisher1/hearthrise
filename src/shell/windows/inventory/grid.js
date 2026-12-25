@@ -223,7 +223,7 @@ export function patchBagCells(root, st, ctx, list, o) {
       li.className += ' ik-sock' + (c.r ? o.gem(c.r.id) : '');
       return li;
     },
-    patch: (li, c) => { if (c.r) patchPocket(li, c.r, st); else if (c.p) o.patchPiece(li, c.p); },
+    patch: (li, c) => { if (c.r) { patchPocket(li, c.r, st); if (o.mark) { const said = o.mark(li, c.r); if (said) attr(li, 'aria-label', li.getAttribute('aria-label') + said); } } else if (c.p) o.patchPiece(li, c.p); },
   });
   patchElsewhere(pane, ctx, st.sc.query);
 }

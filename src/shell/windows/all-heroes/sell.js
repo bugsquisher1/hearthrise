@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
-import { shopOf } from '../../../session/item-sections.js';
+import { rulesOf, shopOf } from '../../../session/item-sections.js';
 import { sellPiece, storePieces } from '../../../session/piece-intents.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
 import { sellPlan, storeSpent } from '../../bag-model.js';
@@ -74,6 +74,22 @@ export function sellOne(ctx, sc, x, qty, repaint) {
   const go = () => (x.piece ? vendRare(ctx, cs, x.piece) : x.kind === 's' ? vendPart(cs, x.id, qty) : vend(cs, [{ item: x.id, qty }]));
   runIntent(sc, repaint, async () => { const r = await go(); if (r.ok) paid = r.gold; readSales(ctx, sc, repaint); return r; },
     t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), cs);
+}
+
+/** The spare gear of one hero as the Gear tab lists it, at the server's prices: { lines, total }. */
+export function spareSaleOf(cs, spare) {
+  const shop = shopOf(cs), rules = rulesOf(cs);
+  return !shop ? { lines: [], total: 0 } : sellPlan(spare.map((r) => ({ id: r.id, qty: r.qty })), spare.map((r) => r.id), { locked: rules ? rules.locked : new Set(), bids: shop.bids, store: shop.store });
+}
+/** What Sell All asked: this hero's sale at this price, so another sale is asked again. */
+export const spareAsk = (cs, sale) => 'spare:' + cs.slot + ':' + sale.lines.length + ':' + sale.total;
+/** Sell All under Spare Gear: asked first, then the lines it showed. */
+export function sellSpare(ctx, sc, cs, sale, repaint) {
+  if (sc.pending || !sale.lines.length || outHunting(cs)) return;
+  if (sc.ask !== spareAsk(cs, sale)) { sc.ask = spareAsk(cs, sale); sc.msg = ''; repaint(); return; }
+  let paid = 0;
+  sc.ask = null; sc.view = null; sc.undo = null;
+  runIntent(sc, repaint, async () => { const r = await vend(cs, sale.lines); if (r.ok) paid = r.gold; readSales(ctx, sc, repaint); return r; }, t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), cs);
 }
 
 /** The Market's Sell tab on it: the hero that holds it is the one shown. */

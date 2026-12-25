@@ -7,7 +7,7 @@
 //   heroUnit(hero)            the engine's own unit for it (core/member.js heroSnapshot, then trait-rules.js, imbue.js and road-rows.js as a hunt writes them)
 //   hitTable(hero, skillUp)   [{ id, kind: 'hit' | 'heal' | 'shield', min, max, avg, everyMs, perSec, tier, hits }], the basic attack ('basic') first, then
 //                             every ability the worn weapon has at its skill level; `skillUp` adds that many levels to the weapon's skill
-//   hitChange(now, then)      what a swap does: { basic: [least, most], basicPm, abilitiesPm, healsPm, hitPm }, each a change in thousandths, null where the two
+//   hitChange(now, then)      what a swap does: { was, basic: [least, most] before and after, hits: [the two Hit Chances], basicPm, abilitiesPm, healsPm, hitPm }, each Pm a change in thousandths, null where the two
 //                             weapons share no ability of that kind; `basicPm` is a blow that lands, `hitPm` the change in Hit Chance
 //   castAt(hero, id, ...)     what one cast lands with no hunt running, for the ability's card
 // THE TARGET is one creature of the hero's own Level with no armor, weakness or resistance: what the sheet's Damage row is read against. Both stand at
@@ -51,7 +51,7 @@ const LEAST = Object.freeze({ int: (lo) => lo }), MOST = Object.freeze({ int: (l
 const mapped = (o, f) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, f(v)]));
 
 /* Slot `k`'s Temper counts with item `id` on: seated now where the piece stays, else by its tier (data/temper.js SEATED ON A TIER) */
-const seats = (x, id, stays) => (stays ? x.seated : !!id && x.seatedTier !== null && Math.floor(itemLevelOf(ITEMS[id]) / GEAR_STEPS.tierSteps) <= x.seatedTier);
+export const seats = (x, id, stays) => (stays ? x.seated : !!id && x.seatedTier !== null && Math.floor(itemLevelOf(ITEMS[id]) / GEAR_STEPS.tierSteps) <= x.seatedTier);
 
 export function hitHeroOf(cs, swap = null) {
   const me = levelOf(cs), skills = skillLevelsOf(cs), worn = equipmentOf(cs), equipment = swap ? swap.eq : worn;
@@ -142,7 +142,7 @@ function sizes(hero) {
 export function hitChange(now, then) {
   const a = sizes(now), b = sizes(then), pm = (x, y) => Math.round((y / x - 1) * 1000);
   const mean = (kind) => { const l = [...a[kind]].filter(([id]) => b[kind].has(id)).map(([id, x]) => b[kind].get(id) / x); return l.length ? Math.round((l.reduce((n, x) => n + x, 0) / l.length - 1) * 1000) : null; };
-  return { basic: faceOff(then).basic(), basicPm: pm(a.basic, b.basic), abilitiesPm: mean('hit'), healsPm: mean('heal'), hitPm: Math.round((heroUnit(then).accuracy - heroUnit(now).accuracy) * 1000) };
+  return { was: faceOff(now).basic(), basic: faceOff(then).basic(), hits: [now, then].map((h) => Math.round(heroUnit(h).accuracy * 1000)), basicPm: pm(a.basic, b.basic), abilitiesPm: mean('hit'), healsPm: mean('heal'), hitPm: Math.round((heroUnit(then).accuracy - heroUnit(now).accuracy) * 1000) };
 }
 
 /** What one cast of `id` lands for `hero` with no hunt running, in the shape of a hunt's own reading (src/hunt-view/cast-view.js castView), `version` and

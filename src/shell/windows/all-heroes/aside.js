@@ -17,6 +17,7 @@ import { breakParts } from '../../../core/break-down.js';
 import { imbueOfItem } from '../../imbue-words.js';
 import { choicesFor } from '../../loot-dispatch.js';
 import { rowsFor } from '../../item-verdicts.js';
+import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { levelWords, traitRules } from '../../piece-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { shortName } from '../storage-iron/model.js';
@@ -32,6 +33,7 @@ import { holdWhy } from './moves.js';
 import { fitsHtml, imbueAside, imbueRows } from './imbue.js';
 import { carryAside } from './carry.js';
 import { salesHtml } from './buyback.js';
+import { keyHtml, paintFaces } from '../../widgets/gear-marks.js';
 import { marketOff, priceOf, salePlan, sellOff } from './sell.js';
 import '../../../data/text/late/allheroes.js';
 
@@ -54,8 +56,10 @@ function compareHtml(ctx, sc, x) {
   const rows = rowsFor(x.piece || x.id, heroesOf(ctx), x.kind === 'w' ? { hero: x.cs.slot, slot: x.slot } : null);
   return IK.sec(t('details.compare')) + '<ul class="ah-crs">' + rows.map((r) => {
     const cs = r.hero.cs, off = r.verdict === 'cannot' ? t('details.verdict_cannot') : holdWhy(ctx, x, { cs, wear: r.slot }), on = r.verdict === 'worn' || r.copy;
-    return '<li class="ah-cr">' + (r.worn ? '<span class="ik-sock is-eq ' + (r.worn.piece ? 'r-rare' : gemOf(r.worn.id)) + '" title="' + esc(itemName(r.worn.id)) + '">' + itemIconHtml(ctx.glyphs, r.worn.id) + '</span>' : emptySlotHtml(r.slot || 'weapon'))
-      + '<div class="ah-crw"><p class="ah-w">' + esc(r.hero.name) + ' <em class="v-' + VERDICT[r.verdict] + '">' + esc(t('details.verdict_' + r.verdict)) + '</em></p><p class="ah-d">' + rowHtml(r, 3, 2) + '</p></div>'
+    /* both items side by side, on the press and under the pointer over the worn one; a Trade-off is the press alone (owner 2026-12-25; ../../pair-view.js) */
+    const pair = { slot: cs.slot, eq: r.slot, x: x.piece ? x.piece.id : x.id }, over = on ? '' : ' data-hs-act="ah-worn" ' + Object.entries(pairAttrs(pair)).map(([k, v]) => k + '="' + esc(v) + '"').join(' ');
+    return '<li class="ah-cr">' + (r.worn ? '<span' + (over || ' title="' + esc(itemName(r.worn.id)) + '"') + ' class="ik-sock is-eq ' + (r.worn.piece ? 'r-rare' : gemOf(r.worn.id)) + '">' + itemIconHtml(ctx.glyphs, r.worn.id) + '</span>' : emptySlotHtml(r.slot || 'weapon'))
+      + '<div class="ah-crw"><p class="ah-w">' + esc(r.hero.name) + (r.verdict === 'tradeoff' ? '' : ' <em class="v-' + VERDICT[r.verdict] + '">' + esc(t('details.verdict_' + r.verdict)) + '</em>') + (on ? '' : pairBtn(pair, 'is-link')) + '</p><p class="ah-d">' + rowHtml(r, 3, 2) + '</p></div>'
       + (on ? '' : btn(t('controls.equip'), 'ah-equip', sc.pending ? t('allheroes.moving') : off, { 'data-slot': cs.slot, 'data-eq': r.slot }, r.verdict === 'best')) + '</li>';
   }).join('') + '</ul>';
 }
@@ -141,7 +145,8 @@ const hintHtml = (sc) => '<h3 class="ah-h">' + esc(t(sc.tab === 'imbue' ? 'allhe
 export function patchAside(el, ctx, sc, picked) {
   const x = sc.pick ? resolve(ctx, sc.pick) : null;
   if (sc.pick && !x && !sc.pending) { sc.pick = null; sc.view = null; }
-  markup(el, sc.tab === 'imbue' ? (sc.imPick ? imbueAside(ctx, sc, sc.imPick) : hintHtml(sc)) : sc.many || sc.sel.size > 1 ? manyHtml(ctx, sc, picked) : x ? oneHtml(ctx, sc, x) : hintHtml(sc) + salesHtml(ctx, sc));
+  markup(el, sc.tab === 'imbue' ? (sc.imPick ? imbueAside(ctx, sc, sc.imPick) : hintHtml(sc)) : sc.many || sc.sel.size > 1 ? manyHtml(ctx, sc, picked) : x ? oneHtml(ctx, sc, x) : hintHtml(sc) + (sc.tab === 'gear' ? keyHtml(ctx, (id) => itemIconHtml(ctx.glyphs, id)) : '') + salesHtml(ctx, sc));
+  paintFaces(el, ctx);
   /* the count is set apart from the markup, so typing one never writes the panel again under the hand */
   const n = el.querySelector('.ah-amt input');
   if (n && x) prop(n, 'value', sc.typed !== null && ctx.doc.activeElement === n ? sc.typed : String(amountOf(sc, x)));

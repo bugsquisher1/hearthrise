@@ -76,6 +76,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inventory/iron-item.js': 'Item Details: what the item asks is its own row, Required Level (headHtml details.need_level), red while short',
   'src/shell/windows/work-iron/body.js': 'the jobs in the rack: the picked one\'s board says what the made piece asks (work-iron/order.js withNeed)',
   'src/shell/windows/all-heroes/cells.js': 'a square of the All Heroes window: a piece its hero is short of carries the Level on the square (`need`, hw-need)',
+  'src/shell/pair-view.js': 'two items side by side: both Required Levels on a line of their own, red while the hero is short of it, and no press to equip',
   'src/shell/windows/all-heroes/aside.js': 'the item open in All Heroes: each hero short of it reads Cannot Equip in place of a verdict, its Equip off with that word (rowsFor, item-verdicts.js unmetOf)',
   'src/shell/windows/all-heroes/buyback.js': 'what the account sold to the Shop: buying it back into a bag asks nothing of the hero',
   'src/shell/windows/all-heroes/carry.js': 'the piece whose Traits move and the bases they can move to: no press here puts anything on',

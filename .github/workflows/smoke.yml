@@ -2992,6 +2992,13 @@ jobs:
         run: |
           node tests/fx-pixel-clean.mjs
           node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest
+      # tests/gear-use.mjs
+      - name: Gear groups - each piece is an upgrade, another hero's, a choice or spare, and Sell All sells what it shows
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gear-use.mjs
+          node tools/mutant-gate.mjs node tests/gear-use.mjs --selftest
       # tests/gm-events-page.mjs
       - name: The Events page - its asks, its words in three languages, the town's decorations, and no player's page loads it
         if: ${{ !cancelled() }}

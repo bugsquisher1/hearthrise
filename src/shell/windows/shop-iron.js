@@ -17,6 +17,7 @@ import { runIntent, sayOff } from '../intent-words.js';
 import { leaveAsks } from '../armed-ask.js';
 import { outfitHeroes, outfitPlan, outfitPress } from '../party-outfit.js';
 import { upgradeOf, equipUpgrades } from '../widgets/upgrade-line.js';
+import { actPair } from '../pair-view.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { showTip, hideTip } from './item-tip.js';
 import { bodyLoader } from '../body-loader.js';
@@ -135,6 +136,7 @@ function actBuy(ctx, st, sc, view, action, el, repaint) {
 /** Every event ./shop.js is asked about, while the Shop is drawn this way. */
 export function actIron(ctx, body, sc, action, ev, el, repaint) {
   const cs = ctx.character, view = viewOf(sc), fitting = sc.tab === 'wardrobe' && action !== 'tab' ? FITTING.body : null;
+  if (actPair(ctx, action, ev, el)) return false;   // both items side by side
   if (ev.type === 'mouseover') {
     if (fitting) return fitting.actFitting(ctx, sc, view, action, ev, el, repaint);
     const id = el.getAttribute('data-item'), key = el.getAttribute('data-good') || '';

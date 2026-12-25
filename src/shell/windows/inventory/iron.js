@@ -22,17 +22,18 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
-import { asks, COMPUTER_QUERY } from '../../../render/ui-skin.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
-import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
+import { piecesOf, freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
+import { heroesFit, markSquare, patchView, useWords } from '../../widgets/gear-marks.js';
+import { equipmentOf } from '../../../session/item-sections.js';
 import { takeAskedSlot } from '../../company-chores.js';
 import { DOLL, slotLineHtml, patchDoll, patchSlotLine, stackPieces } from './doll.js';
 import { huntPaneHtml, bulkHtml, selBarHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
@@ -64,8 +65,6 @@ import { outHunting } from '../../training-words.js';
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
 export const COLS = 8;
 const FOLDED_BELOW = 600;
-/** The width All Heroes needs for its columns (all-heroes.css). */
-const HEROES_FROM = 1240;
 const ROWS = Object.freeze({ full: 6, short: 4 });
 
 const CLOSE = (act, extra = '') => '<button type="button" class="ik-cell is-close" data-hs-act="' + act + '"' + extra + ' aria-label="' + t('controls.close') + '" title="' + t('controls.close') + '"></button>';
@@ -78,7 +77,7 @@ export function ironHtml(g) {
   const tabs = IK.tabs(IRON_CATS.map(([id, l]) => IK.tab(l, { act: 'cat', n: 0, attrs: { 'data-cat': id } })).join(''), { cls: 'iv-tabs' });
   return '<div class="iv-body"><section class="iv-left">' + IK.sec(t('bag.iv_equipment'))
     + '<div class="iv-set"><div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + standHtml() + DOLL.map(slot).join('') + '</div>'
-    + '<div class="iv-col">' + sumsHtml() + upgradeLineHtml() + '</div></div></section>'
+    + '<div class="iv-col">' + sumsHtml() + '<div class="iv-ups">' + IK.btn('', { cls: 'iv-view-up', attrs: { hidden: true } }) + upgradeLineHtml() + '</div>' + '</div></div></section>'
     + '<section class="iv-right">' + tabs + '<div class="iv-view"><div class="iv-page" hidden>' + IK.sec('')
     + '<button type="button" class="hh-tool is-link" data-hs-act="tab" data-tab="bag">' + t('bag.iv_back') + '</button></div><div class="iv-well">'
     + '<section class="hw-pane" data-pane="bag" data-hs-act="grid">' + huntSuppliesHtml() + '<div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml() + scrollSquareHtml() + moldSquaresHtml()
@@ -115,13 +114,14 @@ function patchCells(root, st, ctx, rare) {
   patchBagCells(root, st, ctx, list, {
     piece: (p) => element(ctx.doc, pieceCell(ctx.glyphs, p)),
     patchPiece: (li, p) => {
-      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + patchNeed(li, st.cs, p.base);
+      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + patchNeed(li, st.cs, p.base) + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
       text(li.querySelector('.hw-count'), n > 1 ? String(n) : '');
       attr(li, 'aria-label', words);
       cls(li, 'is-cur', st.sc.piece === p.id);
       attr(li, 'aria-selected', String(st.sc.sel.has(rareKey(p.id))));
     },
     gem: gemOf,
+    mark: (li, r) => useWords(markSquare(li, ctx, st.cs, r)),
   });
   const none = root.querySelector('.hw-none'), empty = st.loaded && !rare.list.length && !st.shown.length && !carried;
   const label = (IRON_CATS.find(([id]) => id === st.group) || IRON_CATS[0])[1];
@@ -173,6 +173,13 @@ function patchFoot(root, st, ctx, overWords, rares) {
   patchMore(root, st, outHunting(st.cs));
 }
 
+/* the worn squares say their Item Level and cut as the bag's do, and View Upgrades counts what waits on any hero (All Heroes' own room rule) */
+function patchWorn(root, st, ctx) {
+  const eq = equipmentOf(st.cs) || {};
+  for (const b of root.querySelectorAll('.hw-doll > .hw-slot')) { const k = b.getAttribute('data-slot'); markSquare(b, ctx, st.cs, { id: eq[k] || '', piece: (eq[k] && wornPieceOf(st.cs, k)) || null, eq: true }); }
+  patchView(root.querySelector('.iv-view-up'), ctx);
+}
+
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
 export function patchIronBag(root, st, ctx, overWords) {
   const doc = root.ownerDocument, held = root.contains(doc.activeElement);
@@ -191,11 +198,11 @@ function paintBag(root, st, ctx, overWords) {
   if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
   /* All Heroes is a mouse's screen: its button stands where a computer's window has the room */
-  const view = ctx.doc.defaultView;
-  cls(root, 'has-heroes', !!view && view.innerWidth >= HEROES_FROM && asks(view, COMPUTER_QUERY));
+  cls(root, 'has-heroes', heroesFit(ctx.doc.defaultView));
   cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);
   patchDoll(root, st, ctx);
+  patchWorn(root, st, ctx);
   patchStand(root, st.cs, ctx.doc);
   patchSums(root, st);
   if (sc.tab === 'bag') patchCells(root, st, ctx, rare); else patchGrid(root, st, ctx);

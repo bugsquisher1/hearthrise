@@ -19,7 +19,7 @@ export const COACH = {
   rats_count_title: 'Postęp zlecenia',
   rats_count: 'Zlecenie Tamsin: {label}, {count}. Zapłata po powrocie do miasta.',
   tower_title: 'Płonąca Wieża',
-  tower: 'Otwórz menu Miasto, wybierz Płonącą Wieżę i kliknij Wejdź.',
+  tower: 'Wspinaczka na czas z Opiekunem na co dziesiątym piętrze. Opiekunowie dają klucze do Skrzyni Paleniska, a porażka nie zabiera XP. Otwórz menu Miasto i wybierz Płonącą Wieżę.',
   hearth_title: 'Spal Kości, by zdobywać lepsze łupy',
   hearth: 'Otwórz menu Miasto, wybierz Palenisko i kliknij Spal wszystko. Gdy ogień płonie, wypada więcej rzadkich łupów.',
   hearth_in: 'Kliknij Spal wszystko, aby zwiększyć szansę na Rzadkie łupy.',

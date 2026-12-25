@@ -492,6 +492,10 @@ export const HUNT_TUTORIAL = Object.freeze([
     'crafting', orGotIt({ kind: 'job_open' }), { reactive: true, gotIt: true, paced: true, inWindow: t('coach.stamina_out_in'), when: [IN_TOWN, { kind: 'stamina_ended' }] }),
   step('stamina_buy', t('coach.stamina_buy_title'), t('coach.stamina_buy'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [IN_TOWN, { kind: 'stamina_low' }, { kind: 'card_read', card: 'stamina_out' }], hooks: ['[data-coach-hook="stamina-buy"]'] }),
+  /* ...and right after the first long hunt's lessons: three of three newcomers who climbed it called it the best of their second and third days (2026-12-25) */
+  step('burning_tower', t('coach.tower_title'), t('coach.tower'),
+    'tower', orGotIt({ kind: 'tower_climbed' }), { reactive: true, gotIt: true,
+      when: [IN_TOWN, { kind: 'level_at', at: TOWER_LEVEL }, { kind: 'tower_open' }] }),
   step('first_death', 'Get a Blessing',
     t('coach.bless'),
     'services', { kind: 'blessed' }, { reactive: true, when: [IN_TOWN, { kind: 'died' }, { kind: 'below_free' }],
@@ -545,7 +549,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
       inWindow: t('coach.job_due_in') }),
   step('meal_stored', t('coach.meal_stored_title'), t('coach.meal_stored'), 'storage', READ,
-    { reactive: true, gotIt: true, inWindow: t('coach.meal_stored_in'), when: [IN_TOWN, { kind: 'stored_item', item: 'cooked_shrimp', n: 10 }, { kind: 'level_at', at: 5, below: 26 }] }),
+    { reactive: true, gotIt: true, inWindow: t('coach.meal_stored_in'), when: [IN_TOWN, { kind: 'stored_item', item: 'cooked_shrimp', n: 10 }, { kind: 'food_short', n: 40 }, { kind: 'level_at', at: 5, below: 26 }] }),
   step('equip_upgrades', 'Upgrades Found',
     'Open Inventory and press Equip upgrades.',
     'inventory', { kind: 'upgrades_none' }, { reactive: true, when: [IN_TOWN, { kind: 'upgrades' }],
@@ -739,9 +743,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE BURNING TOWER (QA gate 2026-11-17: it opened only by clicking the Hearth): once, at TOWER_LEVEL, while the server offers it. Finished by
      its Got it or by a floor on the hero's record (the server's best). Once for the ACCOUNT (its taught list), never a `knowledge` card: a four
      levels together, so "another hero past Level 5" passed it by on every hero at 10 (QA pass 16 B, 12-targets 24.2). */
-  step('burning_tower', t('coach.tower_title'), t('coach.tower'),
-    'tower', orGotIt({ kind: 'tower_climbed' }), { reactive: true, gotIt: true,
-      when: [IN_TOWN, { kind: 'level_at', at: TOWER_LEVEL }, { kind: 'tower_open' }] }),
   /* ONE NEW THING A DAY PAST THE FIRST (blind newcomers, 2026-12-25: the third day told four of four nothing new). THE RAT KING CALLED OUT, the first boss a player
      picks a fight with: once his wins on the ground open it, from KING_CALL_LEVEL. */
   step('king_call', t('coach.king_call_title'), t('coach.king_call_title'),

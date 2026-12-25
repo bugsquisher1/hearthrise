@@ -18,7 +18,7 @@ export const COACH = {
   tamsins_task_party_in: 'Pressione Aceitar ao lado de {label}. Aceitar uma tarefa vale para o grupo todo.',
   rats_count_title: 'Progresso da Tarefa',
   tower_title: 'A Torre Ardente',
-  tower: 'Abra o menu Cidade, escolha Torre Ardente e pressione Entrar.',
+  tower: 'Uma subida contra o tempo com um Guardião a cada dez andares. Guardiões dão chaves do Baú da Fogueira, e nenhuma XP é perdida lá. Abra o menu Cidade e escolha Torre Ardente.',
   hearth_title: 'Queime Ossos por Mais Itens Raros',
   hearth: 'Abra o menu Cidade, escolha Fogueira e pressione Queimar Tudo. Com a Fogueira acesa, caem mais itens raros.',
   hearth_in: 'Pressione Queimar Tudo para aumentar a chance de Itens Raros.',

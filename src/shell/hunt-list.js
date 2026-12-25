@@ -388,15 +388,18 @@ export function nextGroundFrom(hunt, advice, rows = huntRows()) {
  * then Enter" over the Thicket, picked for a Level 4 hero minutes from Level 5). `level`: the hero's own Level, the server's: the advice counts a Level
  * minutes away as reached (adviceLevel), and the Cellar is open until it IS reached. After a death the window opens on the recommendation itself.
  * A ground never hunted (`rec.fresh`) goes before both: the window opens on it until the hero has hunted there once, but never over a hunt still open.
+ * `tasked`: a ground with an unfinished held task the hero's Level fits, or null: before the advice, which sent newcomers past the task they had just taken (2026-12-25).
  * `last`: { huntId, endReason } of the hero's latest hunt, or null. Null when there is no row at all.
  */
-export function openingPick(rec, list, last, coach = null, level = null) {
+export function openingPick(rec, list, last, coach = null, level = null, tasked = null) {
   const advised = rec && rec.row ? rec.row : list[0] || null;
   /* ...and only one the company can still enter (QA pass 15: Hunts opened on the outgrown Mill Cellar, its Enter off) */
   const top = rec && Array.isArray(rec.levels) && rec.levels.length ? Math.max(...rec.levels) : null;
   const open = (hunt, at = top) => list.find((r) => r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt));
   const named = coach ? open(coach, level) : null;
   if (named) return named;
+  const paid = tasked && !(last && last.endReason === 'died') ? open(tasked) : null;
+  if (paid) return paid;
   if (rec && rec.fresh && !(last && (last.endReason === null || last.endReason === 'died'))) return rec.fresh;
   const was = last && last.endReason !== 'died' ? open(last.huntId) : null;
   return was && advised && was.band[0] > advised.band[0] ? was : advised;

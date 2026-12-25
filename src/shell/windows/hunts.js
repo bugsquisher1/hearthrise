@@ -275,7 +275,10 @@ renderHunts.patch = function patchHunts(body, shown) {
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level).hunt; sc.auto = true; }
+  if ((!sc.pick || sc.auto) && list.length) {
+    const held = tallyOf(cs), task = list.find((r) => Number.isInteger(level) && r.band[0] <= level && level <= r.band[1] && heldOn(held, r.hunt).some((x) => !x.done));
+    sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level, task ? task.hunt : null).hunt; sc.auto = true;
+  }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;

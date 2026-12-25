@@ -33,7 +33,7 @@ export const COACH_TEXT = Object.freeze({
   rats_count: 'Tamsin pays for {count} {label} on the return to town.',
   /* THE BURNING TOWER, once at its Level while the server offers it (hunt-tutorial.js burning_tower) */
   tower_title: 'The Burning Tower',
-  tower: 'Open the Town menu, pick Burning Tower and press Enter.',
+  tower: 'A timed climb with a Keeper on every tenth floor. Keepers drop keys to the Hearth Chest, and no XP is lost there. Open the Town menu and pick Burning Tower.',
   /* THE GREAT HEARTH, once, with Remains in the bag and the fire out (hunt-tutorial.js great_hearth) */
   hearth_title: 'Burn Bones for Better Drops',
   hearth: 'Open the Town menu, pick Hearth and press Burn All. A lit fire gives more Rare drops.',

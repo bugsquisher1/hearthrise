@@ -164,9 +164,9 @@ export const GEAR_ECONOMY = [
     ev: 'STATED (15-signature-candidates.md starting values; the Lab sizes them)' }),
   L('gear.rarity-hours', 'equipment', 'global', 'The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece\'s roll', {
     at: [at('src/data/base-drops.js', 'export const EVERY_HOURS'), at('src/data/drop-hours.js', 'chDigits: 3,'), at('src/data/drop-hours.js', '    rare: Object.freeze({ everyHours: 8, valueHours: 20,'), at('src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 80'),
-      at('src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45'), at('src/data/drop-hours.js', 'depthPm: Object.freeze([1000, 2000]),'),
+      at('src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45'), at('src/data/signatures.js', "  klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),"), at('src/data/drop-hours.js', 'depthPm: Object.freeze([1000, 2000]),'),
       at('src/data/drop-hours.js', 'topRankPm: 500,'), at('src/data/drop-hours.js', 'topRankMaxPm: 800,')],
-    def: 'a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home; each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
+    def: 'a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home (Klappa\'s Klub every 10, its own row\'s hours); each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
     range: 'each rung inside its band (rare 6 to 12, very rare 60 to 120, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
     touches: 'hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame\'s worth', out: [], f: [],
     tests: [['tests/drop-formula.mjs', 'DF-3 the ladder, DF-4 the roller, DF-5 the settle']], testReads: ['DROP_HOURS'],
@@ -334,6 +334,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-5 carry-over'], ['tests/carry-over-db.mjs', 'CO-7, CO-8']], testReads: ['CARRY', 'CARRY_RANK_FROM'],
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
+  L('signature.upgrade', 'economy', 'global', 'A Signature weapon\'s upgrade: its price', {
+    at: [at('src/data/gear-steps.js', 'export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });')],
+    def: 'a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare\'s Trait at rank 3 is ten), with no parts and no work-hours',
+    range: 'steps 20 to 60',
+    touches: 'how long a Signature weapon stays in use, and where a full purse goes', out: GOLD, f: [],
+    tests: [['tests/signature-upgrade-db.mjs', 'SU-1 the server asks this price, SU-2 never a richer sale']], testReads: ['upgradeFee'],
+    perturb: NP('not-in-runs', 'a purse price: no measured hunt pays it'),
+    ev: 'STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)' }),
   L('reroll.price', 'economy', 'global', 'Trait reroll: the price of another Trait', {
     at: [at('src/data/group-sinks.js', '    Object.freeze({ from: 0, gold: Object.freeze([20000, 50000, 100000]) }),', { count: 4 }), at('src/data/group-sinks.js', '  offers: 2,'), at('src/data/group-sinks.js', '  dayMax: 60,')],
     def: 'a flat price in gold by the band of the piece\'s item Level and the Trait\'s rank, the same for every reroll; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse',

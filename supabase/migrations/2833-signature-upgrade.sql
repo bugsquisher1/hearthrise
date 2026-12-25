@@ -63,7 +63,7 @@ insert into public.hr_flags (key, enabled) values ('signature_upgrade', true) on
 create or replace function public.hr_signature_upgrade_fee(p_item_level int)
 returns bigint language sql stable set search_path = public, pg_catalog as $fn$
   -- SIGNATURE-UPGRADE (2833-signature-upgrade.sql; src/core/signature-upgrade.js upgradeFee is its twin): THE PRICE, the only place the server states it
-  select public.hr_carry_fee(10, p_item_level);
+  select public.hr_carry_fee(40, p_item_level);
 $fn$;
 
 create or replace function public.hr_signature_upgrade_refusal(p_piece public.trait_pieces)

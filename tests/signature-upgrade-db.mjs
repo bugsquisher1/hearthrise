@@ -61,7 +61,7 @@ async function guard({ sql, core = upgradeTo } = {}) {
   }
   const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
   const M = await H.loadEdge(H.ROOT);
-  const [a, b] = H.UIDS, GOLD = 1000000;
+  const [a, b] = H.UIDS, GOLD = 5000000;
   await db.query('begin');
   for (const uid of [a, b]) await H.character(db, M, uid, { level: 60, inv: {}, gold: GOLD });
   await db.query('commit');
@@ -166,7 +166,7 @@ async function guard({ sql, core = upgradeTo } = {}) {
 const VERB = 'public.hr_signature_upgrade(integer,uuid,text,bigint,uuid)', TARGET = 'public.hr_signature_upgrade_target(public.trait_pieces,text)';
 const REFUSAL = 'public.hr_signature_upgrade_refusal(public.trait_pieces)', FEE = 'public.hr_signature_upgrade_fee(integer)';
 const MUTANTS = [
-  ['SU-1', 'the server charges for nine steps', { sql: { fn: FEE, find: 'hr_carry_fee(10,', repl: 'hr_carry_fee(9,' } }],
+  ['SU-1', 'the server charges for ten steps', { sql: { fn: FEE, find: 'hr_carry_fee(40,', repl: 'hr_carry_fee(10,' } }],
   ['SU-1', 'the screen lets any weapon in', { core: (p, w) => { const x = upgradeTo(p, w); return x.error === 'wrong_kind' ? { ok: true, il: ITEMS[w].iL, fee: 1 } : x; } }],
   ['SU-1', 'the server takes a weapon no better', { sql: { fn: TARGET, find: 'v_il <= p_piece.item_level', repl: 'v_il < p_piece.item_level' } }],
   ['SU-3', 'the weapon is kept', { sql: { fn: VERB, find: 'v_take := public.hr_materials_take(v_uid, p_slot, jsonb_build_object(p_base, 1), true);', repl: "v_take := '{\"ok\": true}'::jsonb;" } }],

@@ -3110,6 +3110,11 @@
      "file": "src/data/statuses.js",
      "text": "braced: Object.freeze({ id: 'braced', name: 'Braced', key: 'braced', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -500, once: true }),",
      "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "text": "grand_slam: Object.freeze({ id: 'grand_slam', name: 'Grand Slam', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,",
+     "binding": "STATUSES"
     }
    ],
    "definition": "status rows no move lands yet: a tick (blowPm of the source's blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster's defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled's key, 15 #20, lane/signatures-batch-3), each for durationMs",
@@ -3180,7 +3185,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/status-effects.mjs)",
-   "authored": "45118057dc30b2b2"
+   "authored": "8823e131d42c8386"
   },
   {
    "id": "spell.status-keys",
@@ -11282,8 +11287,8 @@
       "key",
       "trophy"
      ],
-     "rows": 525,
-     "distinct": 156,
+     "rows": 524,
+     "distinct": 155,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -12975,6 +12980,11 @@
      "binding": "DROP_HOURS"
     },
     {
+     "file": "src/data/signatures.js",
+     "text": "klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),",
+     "binding": "SIGNATURE_DROPS"
+    },
+    {
      "file": "src/data/drop-hours.js",
      "text": "depthPm: Object.freeze([1000, 2000]),",
      "binding": "DROP_HOURS"
@@ -12990,7 +13000,7 @@
      "binding": "DROP_HOURS"
     }
    ],
-   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home; each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
+   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home (Klappa's Klub every 10, its own row's hours); each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
    "range": "each rung inside its band (rare 6 to 12, very rare 60 to 120, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)",
    "touches": "hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame's worth",
    "outcomes": [],
@@ -13021,7 +13031,7 @@
    },
    "flags": [],
    "evidence": "STATED (12-targets 8.14: a Very Rare every 80, the party reads simulated; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)",
-   "authored": "9481f0e1b948c73b"
+   "authored": "0136d4ffcdaad6a4"
   },
   {
    "id": "gear.trait-trade",
@@ -14409,6 +14419,53 @@
    "flags": [],
    "evidence": "STATED (21 section 2.3)",
    "authored": "2d9265bd1dc4df2f"
+  },
+  {
+   "id": "signature.upgrade",
+   "category": "economy",
+   "name": "A Signature weapon's upgrade: its price",
+   "sites": [
+    {
+     "file": "src/data/gear-steps.js",
+     "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });",
+     "binding": "SIGNATURE_UPGRADE"
+    }
+   ],
+   "definition": "a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare's Trait at rank 3 is ten), with no parts and no work-hours",
+   "range": "steps 20 to 60",
+   "touches": "how long a Signature weapon stays in use, and where a full purse goes",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/signature-upgrade-db.mjs",
+      "what": "SU-1 the server asks this price, SU-2 never a richer sale",
+      "reads": [
+       "upgradeFee"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "a purse price: no measured hunt pays it",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)",
+   "authored": "bee81211d52bf8e0"
   },
   {
    "id": "reroll.price",
@@ -20934,7 +20991,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 147
+   "typed": 148
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21859,6 +21916,13 @@
    ],
    "typed": 15
   },
+  "src/data/signatures.js#SIGNATURE_DROPS": {
+   "pin": "count",
+   "keys": [
+    "klappas_club"
+   ],
+   "typed": 1
+  },
   "src/data/power-ledger.js#POWER_LEDGER": {
    "pin": "count",
    "keys": [
@@ -22046,6 +22110,13 @@
    "pin": "count",
    "keys": [
     "hoursPm"
+   ],
+   "typed": 1
+  },
+  "src/data/gear-steps.js#SIGNATURE_UPGRADE": {
+   "pin": "count",
+   "keys": [
+    "steps"
    ],
    "typed": 1
   },

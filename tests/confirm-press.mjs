@@ -108,7 +108,7 @@ const HELD_BY = Object.freeze({
   /* lane/imbue-live: the slot line's replace question is asked on the Inventory's scratch */
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/state.js',
   /* Carry over's ask (1144-carry-over.sql) is armed on the Inventory's own scratch (st.sc) */
-  'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js',
+  'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/upgrade.js': 'src/shell/windows/inventory/state.js',
   /* the reroll's ask (1368-trait-reroll.sql) and the party guide's (1369-party-guide.sql), each on its window's scratch */
   'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/party-guide.js': 'src/shell/windows/party.js',
   /* the end card's Go Alone asks on the end card's own scratch (goAlone's `sc`) */

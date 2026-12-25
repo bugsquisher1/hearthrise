@@ -9,7 +9,7 @@ import { PALETTE, RAMPS } from '../../../tools/world-art/palette.mjs';
 const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync('picks.json', 'utf8'));
 const INTO = { shadow: 'stone', cloth: 'blood', water: 'frost' };
 // drawn too dark for a bag slot: lifted this many steps along their own ramps, with a rim light inside the outline
-const LIFT = { wolfram_hatchets: 2, wolfram_boots: 1, wolfram_scythe: 1, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1 };
+const LIFT = { wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1 };
 // the bronze bracer was drawn with red shadows: they move to the bronze ramp, dark to light
 const REDS = new Set(['blood', 'cloth'].flatMap((r) => RAMPS[r] || []));
 function toBronze(img) {

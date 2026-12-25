@@ -41,7 +41,7 @@ import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
 import { toolTip } from '../work-bench.js';
-import { partyUse, kitHead, yieldOf, matsFor } from './supplies.js';
+import { partyUse, runesFirst, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
 import { setJobThen } from '../../../session/job-then-intents.js';
@@ -235,10 +235,11 @@ function toolInHtml(g, st, trade, lenMs) {
 /* how long the goods keep the party hunting: the company's real use an hour when the read carries it, else the catalogue's one-hero estimate */
 function supplyOf(st, r, made) {
   /* only what a party eats or loads itself (a meal, a drink, a charge): ore or a bar is no hunting supply, however far down the chain it feeds one (town review) */
-  if (!(KINDS[r.kind] && ['meal', 'charge'].includes(KINDS[r.kind].line)) && !(partyUse(st.list.use, r.face) > 0)) return null;
+  const used = partyUse(runesFirst(st.list).use, r.face);
+  if (!(KINDS[r.kind] && ['meal', 'charge'].includes(KINDS[r.kind].line)) && !(used > 0)) return null;
   const est = hourGoodsOf(r.face);
   /* the store's version of a supply counts with it: a party on store drinks uses drinks */
-  const real = partyUse(st.list.use, r.face) || null, per = real || est;
+  const real = used || null, per = real || est;
   if (!(per > 0) || !(made > 0)) return null;
   const ms = Math.max(60000, Math.round((made / per) * 3600000 / 60000) * 60000), hours = span(ms);
   return { ms, hours, words: t(real ? 'bench.supply_real' : 'bench.supply_est', { hours }), tip: t(real ? 'bench.supply_real_tip' : 'bench.supply_est_tip', { n: whole(Math.round(per)), item: itemNameFor(r.face, Math.round(per)) }) };

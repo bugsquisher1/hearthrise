@@ -637,14 +637,16 @@ async function checks(overrides, shots, opts) {
           kit('drink_b1', 'Press Carrot Juice', 'cooking', 'drink', 1, 'carrot_juice', { quote: { ok: true, count: 4, fee: 0, ends_at: at }, order: order(800, 600, 1, 800, { turnip: 800 }, at, 30) }),
           /* a locked rune under the next unlock, with an open job in its trade: View Job must open it, never the open one */
           kit('rune_earth_b0', 'Cut Chalked Earth Runes', 'runecutting', 'rune', 0, 'chalked_earth_rune', { quote: { ok: true, count: 5, fee: 0, ends_at: at }, order: order(15000, 15000, 1, 15000, { turnip: 5 }, at, 2) }),
+          /* the Shop's Scored Ice Rune, whose own job is locked: a Chalked one of the company's lands more, so its use is counted there, and a rune leads a dearer drink */
+          kit('rune_ice_b0', 'Cut Chalked Ice Runes', 'runecutting', 'rune', 0, 'chalked_ice_rune', { quote: { ok: true, count: 5, fee: 0, ends_at: at }, order: order(15000, 15000, 1, 15000, { turnip: 5 }, at, 2) }),
           kit('rune_ice_b1', 'Cut Scored Ice Runes', 'runecutting', 'rune', 1, 'scored_ice_rune', { r_level: 11, quote: { ok: false, error: 'rung_locked', level: 1, need: 11 }, order: { ok: false, error: 'rung_locked', level: 1, need: 11, lot: 1, max: 0 } }),
           kit('rune_fire_b1', 'Cut Scored Fire Runes', 'runecutting', 'rune', 1, 'scored_fire_rune', { r_level: 21, quote: { ok: false, error: 'rung_locked', level: 1, need: 21 }, order: { ok: false, error: 'rung_locked', level: 1, need: 21, lot: 1, max: 0 } })]);
         /* turnip drinks: 200 bought at the store and 10 crafted; shrimp cooked; arrows stocked for the day; a rune whose job is locked; a good no job makes */
-        e.trade_jobs.use = { per_hour: { thin_turnip_juice: 200, turnip_juice: 10, cooked_shrimp: 106, carrot_juice: 45, steel_arrows: 300, chalked_earth_rune: 4000, plain_scored_fire_rune: 55.5, healing_moss: 9 } };
+        e.trade_jobs.use = { per_hour: { thin_turnip_juice: 200, turnip_juice: 10, cooked_shrimp: 106, carrot_juice: 45, steel_arrows: 300, chalked_earth_rune: 4000, plain_scored_fire_rune: 55.5, plain_scored_ice_rune: 90, healing_moss: 9 } };
       };
       const READ = (w) => { const p = document.querySelector(w + '.wk-kit'); return { open: !p.hidden, none: p.querySelector('.wk-kit-none').hidden ? null : p.querySelector('.wk-kit-none').textContent, note: p.querySelector('.wk-kit-note').textContent,
         rows: Array.from(p.querySelectorAll('.wk-kit-list > li')).map((li) => { const b = li.querySelector('button'); return [li.getAttribute('data-id'), ...['rate', 'owned', 'lasts', 'need'].map((c) => li.querySelector('[data-c="' + c + '"]').textContent), b.hidden ? '' : b.textContent, li.querySelector('.wk-job-line').textContent].join('|'); }) }; };
-      const WANT = ['rune_earth_b0|4,000|0|Out of Stock|40,000|Set Order|Work Time for 15,000', 'drink_b0|210|0|Out of Stock|2,100|Set Order|Cooking', 'drink_b1|45|0|Out of Stock|450|Set Order|Cooking', 'meal_b0|106|100|57m|960|Set Order|Materials for 438', 'rune_fire_b1|56|0|Out of Stock|555|View Job|Requires Runecutting 21, now 1', 'arrow_b2|300|9,000|30h|Stocked||Woodcrafting'];
+      const WANT = ['rune_earth_b0|4,000|0|Out of Stock|40,000|Set Order|Work Time for 15,000', 'rune_ice_b0|90|0|Out of Stock|900|Set Order|Replaces Scored Ice Rune', 'drink_b0|210|0|Out of Stock|2,100|Set Order|Cooking', 'drink_b1|45|0|Out of Stock|450|Set Order|Cooking', 'meal_b0|106|100|57m|960|Set Order|Materials for 438', 'rune_fire_b1|56|0|Out of Stock|555|View Job|Requires Runecutting 21, now 1', 'arrow_b2|300|9,000|30h|Stocked||Woodcrafting'];
       for (const [viewport, lang] of SIZES) {
         const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : ''), { ctx, page, s, up, errors } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: party });
         s.answer = { hr_trade_order_quote: (b) => ({ ok: true, at: s.env.now, recipe: b.p_recipe, order: order(b.p_amount, b.p_amount, 1, 5000, { turnip: b.p_amount }, s.env.now, 2, 25) }) };
@@ -654,7 +656,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'work-iron-supplies-' + viewport.width + 'x' + viewport.height + (lang ? '-' + lang : ''));
         const bad = await page.evaluate(WORDS_AT, W);
         if (bad.length) fails.push('WK-18 the panel' + at + ': ' + bad.slice(0, 4).join(' | '));
-        if (r.rows.length !== 6 || !r.open || r.none !== null || (!lang && (r.rows.join(' ') !== WANT.join(' ') || r.note !== 'Supplies for 10h of hunting, based on the last 7 days.'))) fails.push('WK-18 the panel' + at + ' reads ' + JSON.stringify(r));
+        if (r.rows.length !== 7 || !r.open || r.none !== null || (!lang && (r.rows.join(' ') !== WANT.join(' ') || r.note !== 'Supplies for 10h of hunting, based on the last 7 days.'))) fails.push('WK-18 the panel' + at + ' reads ' + JSON.stringify(r));
         await click(page, '.wk-kit-list [data-id="drink_b0"] button', 500);
         const b = await page.evaluate(LOOK, W), sent = asked(s, 'hr_trade_order_quote');
         await shot(page, 'work-iron-supplies-order-' + viewport.width + 'x' + viewport.height + (lang ? '-' + lang : ''));
@@ -854,6 +856,8 @@ const MUTANTS = [
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
+    ['WK-18 a drink leads the runes', 'src/shell/windows/work-iron/supplies.js', "Number(isRune(b.r)) - Number(isRune(a.r)) || ", ""],
+    ['WK-18 a Shop rune out of reach is left to the Shop', 'src/shell/windows/work-iron/supplies.js', "if (!(n > 0) || open(r)) continue;", "continue;"],
     ['WK-18 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],
     ['WK-17 a link opens under Party Supplies', 'src/shell/windows/work-iron/body.js', "view.tiers = false; view.kit = false; }\n  if (found || !find)", "view.tiers = false; }\n  if (found || !find)"],
     ['WK-18 View Job opens the trade\'s open job', 'src/shell/windows/work-iron/body.js', " || r.id === view.pick || (job", " || (job"],

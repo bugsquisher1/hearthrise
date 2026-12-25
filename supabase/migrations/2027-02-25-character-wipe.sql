@@ -16,7 +16,7 @@
 --   Then, 30 s later, read: select count(*) from public.player_state;   (players may have started again: heroes they made are theirs)
 --
 -- ── WHAT GOES, WHAT STAYS ────────────────────────────────────────────────────
---   GOES (c_wipe, 134 tables): heroes and every row keyed on one; the company's plans; the account's gold, Storage, house and land; names; parties;
+--   GOES (c_wipe, 203 tables): heroes and every row keyed on one; the company's plans; the account's gold, Storage, house and land; names; parties;
 --     hunts and their instances, worlds and leases; the ledger and its rollup; chat lines, whispers and world notices (a line names a
 --     hero); presence, town bodies and the play cap's claims; the rate counters, refusal aggregates and intent journal; the tick's
 --     per-character rows; clans; the town snapshot (its own 25 s cron rebuilds it); bought hero slots (flag rows in player_progress);
@@ -141,6 +141,11 @@ declare
     /* the world boss (1562-world-boss.sql): his windows' pools, an account's points in them, its marks and their damage buff, all earned by heroes the wipe clears;
        and the points each hunt in his room earned (1796-world-boss-hunt-points.sql), which go with the hunts */
     'hr_world_boss_windows', 'hr_world_boss_accounts', 'hr_world_boss_shares', 'hr_world_boss_hunts',
+    /* the Clan Boss (2785-clan-boss.sql): each clan's fights, who fought, the Spoils, the claims on them and the luck of who lost a roll, of clans and
+       heroes the wipe clears. They key on each other, on clans and on accounts, and no other table keys on them: one TRUNCATE takes them in any order */
+    'hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck',
+    /* the half minute before each death (2700-death-replay.sql): each row keys on a hunt the wipe clears */
+    'death_replays',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',
@@ -295,6 +300,8 @@ declare
     'hr_hearth_fire_rule',
     /* the world boss's numbers, marks and cloaks (1562-world-boss.sql) */
     'hr_world_boss_rule', 'hr_world_boss_marks', 'hr_world_boss_cloaks',
+    /* the Clan Boss's numbers and his attacks (2785-clan-boss.sql) */
+    'hr_clan_boss_rule', 'hr_clan_boss_attacks',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */
     'hr_temper_kits',
     /* the flame, Temper, imbuement, loot-pity and carry-over catalogues (1063-flame-temper-catalogue.generated.sql) */

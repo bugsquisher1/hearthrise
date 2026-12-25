@@ -186,8 +186,6 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
   text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : goesOn ? 'early.re_out' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
-  /* a reason longer than the line takes its own, so nothing divides it from the Depth */
-  prop(q('.rp-dot'), 'hidden', (q('.hsum-reason').textContent || '').length > 60);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
   text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),

@@ -26,13 +26,14 @@
 //   tierSteps 20        04 section 1's worked value: at powerStep 0.35% a tier is +7.2% of power; R9 is done when a tier moves the
 //                       held step by about 20 (11-build-audit R9)
 //   wearAhead 10        JUDGMENT: half a tier. Muster Barrows opens at Level 55 and drops item Level 60, worn from 50
-//   slotPm              JUDGMENT: the weapon a fifth, the body the largest armor share, jewelry small. Sums to 1000
+//   slotPm              the weapon over a third (owner 2026-12-25, "gear should matter a ton": a new weapon alone moved a party 1.5%), the rest as they
+//                       stood to each other: the body the largest armor share, jewelry small. Sums to 1000
 //   traitSteps 4/7/10   (shown as 1.5 / 2.5 / 3.5%, shownPct below) 04 section 10: rank 1 to rank 3 spans 6 steps, under a third of a tier, so which Trait matters more than how
 //                       high. A Trait's steps are steps of the hero's GEAR PART (the unit of a whole kit's item Level) and are NOT
 //                       weighted by slot, so a rank is worth the same on a ring as on a weapon (04 guard 1)
 //   conditionalStepsMax 20   every conditional step on one hero at once, at most one tier (04 guard 3, and the kit spread limit). So a
 //                       whole kit a tier up beats any kit a tier down, Traits and all: X + 20 + its Traits >= X + at most 20. One
-//                       piece is different on purpose: a rank 3 Trait outweighs its slot's next base (a weapon's tier is 20 x 20% = 4
+//                       piece is different on purpose: a rank 3 Trait outweighs its slot's next base (a weapon's tier is 20 x 36% = 7.2
 //                       gear steps), so a good Rare lives several tiers, and carry-over (02 package 2) moves its Trait to a new base
 //   traitAverageSharePm 500  a Trait's worth averaged over every ground is at most half its best case (04 guard 2)
 //   dominanceMaxPm 400       no Trait in the best kit on more than 40% of slot, seat and ground cells (04 guard 4)
@@ -56,8 +57,8 @@ export const GEAR_STEPS = Object.freeze({
   wearAhead: 10,
   /* permille of the gear part a slot carries at its item Level (src/data/gathering.js EQUIP_SLOTS, ammo excluded: ammo is a supply) */
   slotPm: Object.freeze({
-    weapon: 200, shield: 80, body: 120, pants: 90, helmet: 70, boots: 60, gloves: 60, belt: 50, cape: 60,
-    necklace: 70, ring1: 50, ring2: 50, earrings: 40,
+    weapon: 360, shield: 64, body: 96, pants: 72, helmet: 56, boots: 48, gloves: 48, belt: 40, cape: 48,
+    necklace: 56, ring1: 40, ring2: 40, earrings: 32,
   }),
   /* a two-handed weapon carries these slots' weights together */
   twoHand: Object.freeze(['weapon', 'shield']),
@@ -167,9 +168,6 @@ export const GEAR_STEPS = Object.freeze({
    can be carried to Level 160 and sold, and at 500 a Very Rare 1+1 did that for 17,060 gold over selling it as found (tests/carry-over-db.mjs
    CO-7, Security R-1). 650 holds every rarity and rank with margin (the edge is about 590), inside the band */
 export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });
-/* A SIGNATURE WEAPON'S UPGRADE (Tyler, 2026-12-24; src/core/signature-upgrade.js): it takes a better weapon's item Level and stats at Carry Over's gold for
-   this many Trait steps on that weapon, four times a rank III Trait's ten (his price the same day). Gold only, no parts and no Work time. */
-export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });
 
 /** The item Level of base tier `tier` (tier 0 is the starting kit). */
 export const tierLevel = (tier) => tier * GEAR_STEPS.tierSteps;

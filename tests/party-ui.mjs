@@ -508,7 +508,7 @@ async function pureRules(M, base) {
     restartHunt(session) { this.restarts.push(session); return Promise.resolve({ ok: true }); } });
     const press = async (heroes, viewed, alert) => {
       const went = [], gone = [];
-      const ctx = { character: heroes[viewed], account: { characters: () => heroes }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
+      const ctx = { character: heroes[viewed], account: { characters: () => heroes, character: (s) => heroes.find((h) => h.slot === s) }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
         alerts: { list: () => [alert], dismiss: (k) => gone.push(k), mark: () => {} } };
       const keep = M.WA.renderAlerts.patch;
       M.WA.renderAlerts.patch = () => {};   // the press's own repaint (this fake has no page)
@@ -535,7 +535,7 @@ async function pureRules(M, base) {
     const door = (heroes, a) => { const d = M.WA.alertDoor({ peers: () => heroes }, a, false); return d.words + (d.off ? ' (off)' : ''); };
     const press = async (heroes, alert) => {
       const went = [];
-      const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
+      const ctx = { character: heroes[0], account: { characters: () => heroes, character: (s) => heroes.find((h) => h.slot === s) }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
         alerts: { list: () => [alert], dismiss: () => {}, mark: () => {} } };
       const keep = M.WA.renderAlerts.patch;
       M.WA.renderAlerts.patch = () => {};
@@ -558,7 +558,7 @@ async function pureRules(M, base) {
     const other = { key: 'k-other', kind: 'work', action: 'bag', button: 'Open Inventory', slot: 1, session: null, text: 'Job done' };
     const press = async (act, viewed) => {
       const gone = [], tabs = [], went = [];
-      const ctx = { character: heroes[viewed], account: { characters: () => heroes }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
+      const ctx = { character: heroes[viewed], account: { characters: () => heroes, character: (s) => heroes.find((h) => h.slot === s) }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
         wm: { openTab: (w, tab) => tabs.push(w + ':' + tab) }, alerts: { list: () => titles.concat(other), dismiss: (k) => gone.push(k), mark: () => {} } };
       const keep = M.WA.renderAlerts.patch;
       M.WA.renderAlerts.patch = () => {};
@@ -2189,7 +2189,7 @@ async function pureRules(M, base) {
     if (!fell || fell[0]) return 'after a death took the party to Steady the line still stands: ' + JSON.stringify(fell);
     if (!still || !still[0]) return 'the line goes while the hunt is still on Bold';
     const opened = [], hero = { slot: 0, read: () => undefined };
-    const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero] }, peers: () => [hero], goTo: () => opened.push('goTo'),
+    const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero], character: (s) => [hero].find((h) => h.slot === s) }, peers: () => [hero], goTo: () => opened.push('goTo'),
       wm: { openTab: (w, tab) => opened.push(w + ':' + tab) }, alerts: { list: () => [Object.assign({}, bare, { key: 'k', slot: 0 })], dismiss: () => {}, mark: () => {} } };
     const keep = M.WA.renderAlerts.patch;
     M.WA.renderAlerts.patch = () => {};
@@ -2248,7 +2248,7 @@ async function pureRules(M, base) {
       const went = [], kid = {};
       const hero = { slot: 1, read: (k) => (k === 'hunt' ? hunt : undefined) };
       const alert = { key: 'k', kind: 'death', action: 'show', button: 'See the hunt', slot: 1, session: 's', text: 'x', glyph: 'uiSkull' };
-      const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero] }, peers: () => [hero], goTo: (slot, win) => went.push(slot + ':' + win), alerts: { list: () => [alert], dismiss: () => {}, mark: () => {} } };
+      const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero], character: (s) => [hero].find((h) => h.slot === s) }, peers: () => [hero], goTo: (slot, win) => went.push(slot + ':' + win), alerts: { list: () => [alert], dismiss: () => {}, mark: () => {} } };
       const keep = M.WA.renderAlerts.patch;
       M.WA.renderAlerts.patch = () => {};
       try { await M.WA.renderAlerts.act(ctx, kid, 'alert-do', { type: 'click' }, { getAttribute: () => 'k' }); } finally { M.WA.renderAlerts.patch = keep; }

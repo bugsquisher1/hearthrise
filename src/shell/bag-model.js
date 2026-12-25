@@ -309,7 +309,7 @@ export const storeSpent = (shop, id) => !!(shop && shop.store && shop.store.good
 /** The lines one sale may carry (edge-intents.js EDGE_LIMITS.sellLines, the engine's MAX_SELL_LINES); the summary's Sell step takes one sale's worth. */
 export const SELL_LINES_MAX = 64;
 /* Worth keeping against what is worn: an empty slot it could fill, or a higher tier than the piece there (an item with no tier: the safe side). */
-function aboveWorn(id, worn) {
+export function aboveWorn(id, worn) {
   const it = ITEMS[id];
   if (!Number.isInteger(it.tier)) return true;
   return expandItemSlot(it.slot).some((s) => { const w = worn && worn[s] ? ITEMS[worn[s]] : null; return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });
@@ -323,13 +323,13 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter
  * piece, a higher tier than the piece worn in that slot, the start kit, a chest's find (soldByHand), or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
- * bag (the server's inventory). `o.kit`: the start kit's gear goes too (Sell spare gear, from KIT_SPARE_LEVEL on). `worn`: equipmentOf. Ids, in the bag's order. Pure.
+ * bag (the server's inventory). `o.kit`: the start kit's gear goes too (from KIT_SPARE_LEVEL on). `o.over`: only copies over what is kept (loot-for.js spareOf), so an upgrade's extras go too. `worn`: equipmentOf. Ids, in the bag's order. Pure.
  */
 export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !rare(r.id) && ((!!o && !!o.over) || (!wanted.has(r.id) && !aboveWorn(r.id, worn)))
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 
@@ -406,19 +406,19 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The three damage numbers say where they count: on the open
-   grounds a weapon's blow comes from its item Level alone (src/core/hunt/amount.js; systems audit 2026-12-22, tests/item-truth.mjs). */
+/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The Strengths: src/core/strength-part.js. Ammo's counts against a called boss alone. */
 const STATS = Object.freeze([
-  ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
-  ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],
-  ['magicAtkB', t('shell.magic_accuracy')], ['magicStrB', t('shell.magic_damage')],
+  ['atkB', t('shell.melee_accuracy')], ['strB', t('bag.iv_strength')], ['defB', t('shell.defense')],
+  ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('bag.iv_ranged_str')],
+  ['magicAtkB', t('shell.magic_accuracy')], ['magicStrB', t('bag.iv_magic_str')],
   ['critB', t('shell.critical_chance'), 'pct'], ['mightPm', t('shell.damage_healing'), 'more'], ['steadyPm', t('shell.damage_taken'), 'cut'],
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's) */
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
 
 /* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Medium armor" on the plan). */
-const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
+const AMMO_STR = Object.freeze({ strB: t('shell.melee_damage'), rangeStrB: t('shell.ranged_damage'), magicStrB: t('shell.magic_damage') });
+const statLabel = (it, k, label) => { if (it.slot === 'ammo' && AMMO_STR[k]) return AMMO_STR[k]; const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the

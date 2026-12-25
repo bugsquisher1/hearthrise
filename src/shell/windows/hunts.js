@@ -76,7 +76,7 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
-import { scratchSlot, leadCtx, coachedTab } from './hunt-scratch.js';
+import { scratchSlot, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
@@ -275,7 +275,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level).hunt; sc.auto = true; }
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;

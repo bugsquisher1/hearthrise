@@ -174,3 +174,7 @@
   .hfx-side + .hfx-side { padding-left: 2px; margin-left: 0; border-left: 0; border-top: 2px solid var(--steel-sep); }
   .hfx-side .hh-tool, .hw-cs-faction .hh-tool { min-height: 44px; }
 }
+
+/* the Outfit tab's door to the Christmas gift, while the account may still pick (windows/gift.js) */
+.gf-door { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0 0 8px; padding: 6px 10px; border-block: 2px solid var(--dye-6); font: 600 var(--t-small)/1.3 var(--f-ui); }
+.gf-door[hidden] { display: none; }

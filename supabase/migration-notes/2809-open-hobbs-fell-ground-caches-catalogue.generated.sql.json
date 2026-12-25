@@ -5,5 +5,5 @@
       "cache_the_slake/early_start/spidersilk_choker"
     ]
   },
-  "note": "STAGED, NOT APPLIED (hobbs_fell opened, tools/open-ground.mjs): the whole ground caches catalogue with its rows. Apply in number order, after the hr-accrue deploy that carries the opening. EDGE-ORDER: after. To close it again: delete from public.hr_hunts where hunt_id = 'hobbs_fell'. Never apply an older list again: it drops the new goods from players' bags."
+  "note": "APPLIED 2026-12-25 by the Coordinator (v0.3.49, 13:15 UTC, by the release tool; landed bodies read back). Was: STAGED, NOT APPLIED (hobbs_fell opened, tools/open-ground.mjs): the whole ground caches catalogue with its rows. Apply in number order, after the hr-accrue deploy that carries the opening. EDGE-ORDER: after. To close it again: delete from public.hr_hunts where hunt_id = 'hobbs_fell'. Never apply an older list again: it drops the new goods from players' bags."
 }

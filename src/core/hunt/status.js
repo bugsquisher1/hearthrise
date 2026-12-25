@@ -58,6 +58,11 @@ export function statusRow(id) {
   return row;
 }
 
+/** The stacks of a STORED unit this build has a row for (world-state.js decode). One written by a newer build (an engine put back, a page
+    opened before an update) is left out, so its hunt goes on without it. Only a name nobody here knows: anything else wrong still throws. */
+export const knownStacks = (list) => (Array.isArray(list) && list.some(isUnknown) ? list.filter((st) => !isUnknown(st)) : list);
+const isUnknown = (st) => !!st && typeof st.s === 'string' && !Object.prototype.hasOwnProperty.call(STATUSES, st.s);
+
 /** The permille scale a stack of `row` lands with, from its source's largest blow (`maxHit`) and rune tier. Refuses, never clamps.
     A status with no scaled effect (takenPm, dealtPm, armorPm, silence) is 1000. A SLOWING one (slowPm) is scaled by its rune tier alone
     when its row carries `tierPermille` (statuses.js slowAt reads the stack's slow off it), else 1000. A HEAL-CUTTING one (healCutPm,

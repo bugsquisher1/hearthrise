@@ -318,7 +318,7 @@ const MUTANTS = [
   ['a cast on a friend swings (HC-3)', 'src/hunt-view/clip-hook.js', "if (ev.type === 'cast') return !ev.leap && foes(ev.u, ev.t) ? ev.u : null;", "if (ev.type === 'cast') return ev.u;"],
   ['a leap swings as it takes off (HC-12)', 'src/hunt-view/clip-hook.js', '!ev.leap && foes(ev.u, ev.t)', 'foes(ev.u, ev.t)'],
   ['a gather\'s blast swings the mage again (HC-12)', 'src/hunt-view/clip-hook.js', '|| ev.follow || ev.burst', '|| ev.follow'],
-  ['a gather flashes a burst on every monster (HC-12)', 'src/hunt-view/scene.js', 'if (!ev.burst) addFx(id,', 'addFx(id,'],
+  ['a gather flashes a burst on every monster (HC-12)', 'src/hunt-view/scene.js', 'if (!ev.burst) for (const fx of', 'for (const fx of'],
   ['a leaping hero stays on the ground (HC-12)', 'src/hunt-view/scene.js', 'if (up) out.hop = up;', ''],
   ['a swing counts its frames from the blow, not its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', 'const i = Math.floor(((now - act.w.start) * act.w.fps) / 1000);', 'const i = Math.max(0, Math.floor(((now - act.at) * act.w.fps) / 1000));'],
   ['the wind-up is drawn from nothing queued (HC-3)', 'src/hunt-view/clip-hook.js', 'for (const ev of tl.upcoming(now, CLIP_RULES.leadCapMs)) {', 'for (const ev of [{ type: \'miss\', u: 101, t: 1, atMs: now + 100 }]) {'],

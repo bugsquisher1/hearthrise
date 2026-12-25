@@ -82,7 +82,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
    and the Healer's Pestilence on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
-const BAR_MIGRATION = 'supabase/migrations/2630-javelin-bar.sql';   // the Off-Tank's six slots (2026-12-23)
+const BAR_MIGRATION = 'supabase/migrations/2860-axes-starting-bar.sql';   // Gash on the axes' (2026-12-25)
 
 async function load(root) {
   const M = await loadCore(root);
@@ -252,9 +252,6 @@ const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank'
 const OFF_THE_DEFAULT_BAR = Object.freeze({
   frost_slam: 'Tyler 2026-11-19: "Do not add rune spells or XP to the tank\'s default bar" (the tank rune spells, party only)',
   shelter: 'Tyler 2026-11-19: "Do not add rune spells or XP to the tank\'s default bar" (the tank rune spells, party only)',
-  /* the designer, lane/roads-wave3: wave 3's moves are the player's picks (rule-subjects.js ROLE_RULES), announced once by the new-spell
-     prompt at their unlock, whose Add to bar is the one decision; an unedited bar's gold and lanes do not move under them */
-  gash: 'the designer 2026-11-23 (lane/roads-wave3): a wave-3 pick, offered by the new-spell prompt at Melee 12',
 });
 /* A new hero on the real settle: an empty stored bar, the kit's bag. Each cast of its own ability, by the first pull's clock. */
 function newHeroCasts(M, worn, huntId, L, ground, spanMs, secret) {

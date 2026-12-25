@@ -131,6 +131,7 @@ export const SUMMARY = {
   crew_one: '{name}: {words}',
   equipping: 'Zakładanie…',
   equipped: 'Założono {count} [przedmiot|przedmioty|przedmiotów]',
+  equipped_named: 'Założono: {items}',
   rare_by: '{standing}, znalazca: {name}',
   end_spat: 'Powalenie, bez utraty XP',
   no_find: '{name}: nic nie znaleziono',

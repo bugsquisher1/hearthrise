@@ -151,5 +151,6 @@ export const BENCH = {
   kit_full: 'Abastecido',
   kit_order: 'Preparar Serviço',
   kit_view: 'Ver Serviço',
+  kit_for: 'Substitui {name}',
   kit_none: 'Nenhum suprimento usado nos últimos 7 dias.',
 };

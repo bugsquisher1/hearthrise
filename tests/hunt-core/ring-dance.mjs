@@ -107,14 +107,14 @@ const movesOf = (track) => {
 const blowsOf = (events) => events.filter((e) => BLOWS.has(e.type) || e.type === 'kill').map((e) => [e.type, e.atMs, e.u, e.t, e.amount].join('|')).join('\n');
 
 /* THE FIXTURE HALL, as boss-hall.mjs HL-NAMED plays it: its rows planted into every instance the engine and the settle read, the boss soft
-   on the hit and slow to fall, the four set to take the named add first. */
+   on the hit and slow to fall, the named add at one and a half times his health (or he falls before he reaches his ring), the four set to take the named add first. */
 async function hallFight(root, P, windowMs, healerAt) {
   const V = sourceQuery(root);
   const u = (p) => pathToFileURL(join(root, p)).href;
   const [{ pocket }, { BOSS_HALL_RULES }, plain, engine] = await Promise.all([import(u('src/data/grounds/shape.js')), import(u('src/data/boss-halls.js')),
     import(u('src/data/monsters.js')), import(u('src/data/monsters.js') + V)]);
   const insts = [engine.MONSTERS, plain.MONSTERS, P.MONSTERS];
-  for (const m of insts) for (const [id, r] of Object.entries(ROWS)) m[id] = { ...JSON.parse(JSON.stringify(r)), ...(id === BOSS ? { hp: 9000, atk: 1, aim: 1 } : {}) };
+  for (const m of insts) for (const [id, r] of Object.entries(ROWS)) m[id] = { ...JSON.parse(JSON.stringify(r)), ...(id === BOSS ? { hp: 9000, atk: 1, aim: 1 } : id === NAMED ? { hp: Math.round(r.hp * 1.5) } : {}) };
   try {
     const kit = { weapon: 'steel_warhammer', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' };
     const shielded = { ...kit, weapon: 'steel_sword', shield: 'coppercap_shield' };

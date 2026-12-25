@@ -85,7 +85,7 @@ import { offerShield, castShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
-import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
 import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
@@ -676,6 +676,8 @@ function effect(inst, u, row, t, sc, v) {
         strike(t);
         for (const m of near) landHit(inst, sc, u, m, dmg(), el, share, sg);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
+        /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; no Challenge takes it before that runs out) */
+        if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(inst, sc, u, t, row.leap.turnsMs + stunLeft(t), 1);
         break;
       }
       for (let i = 0; i < (row.hits || 1); i++) {

@@ -435,7 +435,8 @@ export function createLiveEngine(o) {
      */
     spellWait(kind, spell) {
       const u = st && st.world && !st.ended ? st.world.units.find((x) => x.side === 'mon' && x.alive && x.kind === kind) : null;
-      if (!u || !u.spellCds) return null;
+      /* (a hurt boss with no target keeps its interrupt count alone: monster-spells.js outWaits, no wait to read) */
+      if (!u || !u.spellCds || !(u.cast || isInt(u.target))) return null;
       return { leftMs: Math.max(0, Number(u.spellCds[spell]) || 0), casting: u.cast && u.cast.s === spell ? Math.max(0, u.cast.left) : null, atMs: st.next };
     },
     /**

@@ -51,8 +51,8 @@ import { ACCOUNT_GRACE_DAYS } from './account-rules.js';
 import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
-import { SOUND_ON } from './sounds.js';
-import { SOUND_VOLUME } from './sound-switches.js';
+import { AMBIENT_ON, MUSIC_VOLUME } from './sounds.js';
+import { SOUND_ON, SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
 import { LANGUAGES, LANGUAGE_PICK } from './lang.js';
 import { SHOW_EVERY_WINDOW, STACK_WINDOWS } from './the-path.js';
@@ -66,7 +66,7 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('interface', 'Interface', 'Which panels show and how windows behave.'),
   cat('combat_text', 'Combat text', 'What pops up over monsters and heroes.'),
   cat('effects', 'Effects', 'How strongly spells, hits and danger marks show in a hunt.'),
-  cat('sound', 'Sound', 'Sound effects and their volume.'),
+  cat('sound', 'Sound', 'Sound and its volume.'),
   cat('chat_social', 'Chat & Social', 'Privacy and Discord.'),
   cat('controls', 'Controls', 'Keys.'),
   cat('account', 'Account', 'Your data, and deleting your account.'),
@@ -121,7 +121,7 @@ const LOOK_ROWS = [row({
   id: 'ui.tips',
   category: 'interface',
   label: TIPS.label,
-  help: 'Shows coach cards under the icons and the criers\' calls in Local chat.',
+  help: 'Shows guide cards under the menu icons, and tips from townsfolk in Global chat.',
   type: 'toggle',
   default: TIPS.defaultOn,
   bind: Object.freeze({ store: 'switch', field: TIPS.field, sw: TIPS }),
@@ -199,16 +199,27 @@ const FX_ROWS = FX_ALPHA.map((f) => row({
 
 /* ── Sound (fit bar A4, owner 2026-12-12; src/data/sounds.js): the player's switch and volume, kept for every hero ── */
 const SOUND_ROWS = [row({
-  id: 'sound.on', category: 'sound', label: 'Sound effects',
-  help: 'Plays a sound for hits, loot, Level ups, buying and selling.',
+  id: 'sound.on', category: 'sound', label: 'Sound',
+  help: 'Turns all sound on or off.',
   type: 'toggle', default: SOUND_ON.defaultOn,
   bind: Object.freeze({ store: 'switch', field: SOUND_ON.field, sw: SOUND_ON }),
 }), row({
   id: 'sound.volume', category: 'sound', label: 'Sound volume',
-  help: 'How loud the sound effects play.',
+  help: 'Volume of all sound.',
   type: 'slider', default: SOUND_VOLUME.initial,
   options: Object.freeze({ min: SOUND_VOLUME.min, max: SOUND_VOLUME.max, step: SOUND_VOLUME.step, unit: '%' }),
   bind: Object.freeze({ store: 'switch', field: SOUND_VOLUME.field, sw: SOUND_VOLUME }),
+}), row({
+  id: 'sound.ambient', category: 'sound', label: 'Background Sound',
+  help: 'Wind, fire, water and other sounds of each place.',
+  type: 'toggle', default: AMBIENT_ON.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: AMBIENT_ON.field, sw: AMBIENT_ON }),
+}), row({
+  id: 'sound.music', category: 'sound', label: 'Music Volume',
+  help: 'Calm music, played now and then. Scales with Sound Volume.',
+  type: 'slider', default: MUSIC_VOLUME.initial,
+  options: Object.freeze({ min: MUSIC_VOLUME.min, max: MUSIC_VOLUME.max, step: MUSIC_VOLUME.step, unit: '%' }),
+  bind: Object.freeze({ store: 'switch', field: MUSIC_VOLUME.field, sw: MUSIC_VOLUME }),
 })];
 
 /* ── Interface: show or hide each HUD panel, then the HUD layout window (fade, put back a moved panel, reset) ── */

@@ -19,7 +19,8 @@
 //   IE-SAYS    every ability a hero can cast says what it does, and what it says is on its row: its shape, its element, what it lands
 //   IE-NAME    a name's fault is said before it is sent, by the server's rule
 //   IE-SERVERS nothing is claimed before an answer; maintenance is a length of time
-//   IE-NOTES   the notice board reads the newest release of the real CHANGELOG.md
+//   IE-NOTES   the notice board reads the newest release of the real CHANGELOG.md, in the player's language: notes/<language>.md holds that
+//              release, line for line
 //   IE-AWAY    a hero's gains are counted from the server's mark of the last look; a reload is no absence, and another hunt's kills are not claimed
 // Played in the real page by tests/iron-entry-world.mjs.
 // ════════════════════════════════════════════════════════════════════════
@@ -107,11 +108,18 @@ async function pure(base) {
   }
 
   { // IE-NOTES
-    const { notesOf } = await imp('src/app/iron/notices.js'), text = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'), n = notesOf(text);
+    const { notesOf, notesIn } = await imp('src/app/iron/notices.js'), text = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'), n = notesOf(text);
     is('IE-NOTES', n && n.version, (/^## v(\d+\.\d+\.\d+)/m.exec(text) || [])[1], 'the newest release');
     const two = notesOf('# x\n\n## v1.0.1 — 2026-12-22 (Two)\n\n**Bold.** Rest\nof it.\n\nPlain.\n\n## v1.0.0 — 2026-12-21 (One)\n\nOld.\n');
     is('IE-NOTES', two && [two.title, two.lines], ['Two', [['Bold.', 'Rest of it.'], ['', 'Plain.']]], 'one release alone');
     is('IE-NOTES', notesOf(''), null, 'no file');
+    is('IE-NOTES', notesOf('## v1.0.1 — 2026-12-22 (Two)\n\n**Fixes.**\n- One\n  more.\n- Two.\n').lines, [['Fixes.', ''], ['', '• One more.'], ['', '• Two.']], 'a list');
+    for (const { value } of (await imp('src/data/lang.js')).LANGUAGES.filter((l) => l.value !== 'en')) {
+      const own = notesOf(readFileSync(join(ROOT, 'notes', value + '.md'), 'utf8'));
+      is('IE-NOTES', own && [own.version, own.date, own.lines.map(([b]) => !!b)], [n.version, n.date, n.lines.map(([b]) => !!b)], value + ' holds the newest release, line for line');
+      is('IE-NOTES', notesIn(text, readFileSync(join(ROOT, 'notes', value + '.md'), 'utf8')), own, value + ' is read');
+    }
+    is('IE-NOTES', [notesIn(text, null), notesIn(text, two && '## v0.0.1 — 2026-12-22 (Old)\n\nOld.\n')], [n, n], 'English while their own is missing or an older release');
     is('IE-NOTES', notesOf(newestNotes(text)), n, 'the file as the site serves it');
   }
 
@@ -149,6 +157,8 @@ const MUTANTS = [
   ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
   ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],
   ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],
+  ['IE-NOTES an older release in the player\'s language stands', 'src/app/iron/notices.js', '(!n || own.version === n.version)', 'true'],
+  ['IE-NOTES a list runs together', 'src/app/iron/notices.js', '|\\n(?=- )', ''],
   ['IE-NOTES every release at once', 'src/app/iron/notices.js', 'end < 0 ? rest :', 'end !== -2 ? rest :'],
   ['IE-AWAY a reload is an absence', 'src/session/roster-visit.js', 'AWAY_FROM_MS = 10 * 60 * 1000', 'AWAY_FROM_MS = 1000'],
   ['IE-AWAY only the server\'s mark is read', 'src/session/roster-visit.js', 'const was = lastLookOf(cs, page)', 'const was = watchedOf(cs)'],

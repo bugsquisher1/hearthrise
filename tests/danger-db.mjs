@@ -387,7 +387,13 @@ async function openAtTheApply(boot) {
   const { db } = await boot();
   await prepare({ heroes: 1, windows: 1, hunt: MUSTER, door: 'fire', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: planWith('bold', [HELD]) });
   const limit = () => one(db, 'select depth_limit from public.hunt_instances where hunt_id = $1', [MUSTER]);
-  const apply = async (sql) => { if (sql) await db.query(sql); await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', LIMIT_FILE), 'utf8')); return limit(); };
+  const apply = async (sql) => { if (sql) await db.query(sql); 
+    /* (its own check was written when the deepest limit was the one a hero starts with, 25; 3040 lets a hero set 35, so the file is read on that day's bounds) */
+    const max = await one(db, 'select depth_limit_max from public.hr_danger_rules where id');
+    await db.exec('update public.hr_danger_rules set depth_limit_max = depth_limit_start where id');
+    await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', LIMIT_FILE), 'utf8'));
+    await db.query('update public.hr_danger_rules set depth_limit_max = $1 where id', [max]);
+    return limit(); };
   const froze = await limit(), kept = await apply(), old = await apply('update public.hunt_instances set depth_limit = null');
   if (froze !== DEPTH_LIMIT.start || kept !== froze) problems.push('DZ-9 a Bold hunt froze a limit of ' + froze + ' and the file left it at ' + kept + ', want ' + DEPTH_LIMIT.start + ' both times');
   if (old !== DEPTH_LIMIT.min) problems.push('DZ-9 a hunt open at the apply plays a limit of ' + old + ', want the top, ' + DEPTH_LIMIT.min);
@@ -423,9 +429,11 @@ async function depthAtTheEnd(boot) {
   const open = await play('fire', A);
   /* No armor on anyone and no Talents learned: with a Level 60 hero's own nobody falls back or dies here (2026-12-24, the new Talents and the heavier plate
      beside a shield). With a combat skill worth 2 steps a level (2026-12-24)
-     it falls back 11 s and 42 s in, and the first hero, whose hunt is viewed, dies 62 s in, inside the last window, 19 s before the next fall. */
+     and no soft cap over the usual one (2026-12-25; this four holds every skill at 60, Defense 39 over with no shield) it falls back 11 s in, and the
+     first hero, whose hunt is viewed, dies in the same window: the save before is 5 s in, ahead of both. With gear counted twice (2026-12-25) that is a fall 25 s in and the death at 44 from
+     a start at 690, and the three left fall again at 63, so the window ends at 55. The leaver's four falls back 16, 30 and 53 s in. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 215, DIES = { risk: 'bold', held: four(770), talents: false, gear: (i) => OURS[i], seq: [at(20), at(75)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(690), talents: false, gear: (i) => OURS[i], seq: [at(5), at(55)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });
@@ -433,7 +441,7 @@ async function depthAtTheEnd(boot) {
     if (!open.w || !last || last.to !== open.w.danger || !(last.at > ANCHOR + 180e3 && last.at < ANCHOR + END * 1000)) problems.push('DZ-10 CONTROL ' + name + ': the last fall ' + JSON.stringify(last) + ' is not one in the last window down to ' + (open.w && open.w.danger));
     for (const x of a.seats) { if (x.why !== 'stamina') problems.push('DZ-10 CONTROL ' + name + ': seat ' + x.seat + ' ended ' + x.why); kept(name + ', a fall right before the end', x, open.w.risk, open.w.danger, a.steps.at(-2)); }
     /* seat 3 leaves alone between two falls of one window (a longer one: the three who stay fall later) */
-    const b = await play(which, { ...A, seq: [at(180), at(420)], entered: leaves(3, LEAVE) });
+    const b = await play(which, { ...A, seq: [at(20), at(240)], entered: leaves(3, LEAVE) });
     const x = b.seats[3], before = (b.seats[0].falls || []).filter((f) => f.at < ANCHOR + LEAVE * 1000).at(-1);
     if (x.why !== 'left' || b.seats.slice(0, 3).some((s) => s.why)) problems.push('DZ-10 CONTROL ' + name + ': seat 3 was to leave alone, the four ended ' + JSON.stringify(b.seats.map((s) => s.why)));
     else {

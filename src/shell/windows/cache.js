@@ -20,7 +20,6 @@ import { ITEMS } from '../../data/items.js';
 import { TEMPER_KITS } from '../../data/temper.js';
 import { CACHE, cacheGroundOf } from '../../data/ground-caches.js';
 import { cacheRowsOf } from '../../core/ground-caches.js';
-import { imbueBandOf } from '../../data/imbue-rules.js';
 import { traitSeat } from '../../render/source-names.js';
 import { bagOf, goldOf, shopOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -30,7 +29,7 @@ import { askCaches, cachesOf, openCache, pickOffer } from '../../session/ground-
 import { holdAsks, armAsk, askStands, dropAsk } from '../armed-ask.js';
 import { runIntent } from '../intent-words.js';
 import { compare, statLines, equipSlotFor, equipOps, handsDropped } from '../bag-model.js';
-import { imbueOfItem, imbueSlotOf, imbueEffect, imbueHours } from '../imbue-words.js';
+import { imbueOfItem, imbueSlotOf, imbueEffect, imbueShort, imbueHours } from '../imbue-words.js';
 import { lootFor, lootForWords } from '../loot-for.js';
 import { traitRules, pieceLevel } from '../piece-words.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
@@ -112,8 +111,8 @@ function rewardOf(ctx, o, item, fee) {
   }
   const name = o.qty > 1 ? itemNameFor(o.item, o.qty) + ' ×' + whole(o.qty) : itemName(o.item), imbue = imbueOfItem(o.item), lv = levelOf(cs);
   if (imbue) {
-    const band = imbueBandOf(imbue), slot = imbueSlotOf(imbue);
-    return { kind: t('early.cb_imbue'), name, use: slot ? t('early.imb_' + slot) : '', line: lv ? imbueEffect(imbue, band, lv.level) : '', icon: o.item,
+    const slot = imbueSlotOf(imbue), short = imbueShort(imbue, lv && lv.level);
+    return { kind: t('early.cb_imbue'), name, use: slot ? t('early.imb_' + slot) : '', line: imbueEffect(imbue) + (short ? ' ' + short + '.' : ''), icon: o.item,
       facts: [{ label: t('early.cb_lasts'), value: t('early.cb_hours', { count: imbueHours() }) }].concat(worth) };
   }
   if (o.kind === 'parts') {

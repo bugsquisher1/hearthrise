@@ -12,7 +12,7 @@
 // PURE: no DOM, no window, no clock.
 // ════════════════════════════════════════════════════════════════════════
 import { CROPS } from '../data/gathering.js';
-import { FARM_PLOTS } from '../data/world/stations.js';
+import { FARM_PLOTS, STATION_BY_ID } from '../data/world/stations.js';
 import { WEST } from '../data/world/town/plan.js';
 
 const MEMO = new WeakMap();
@@ -48,3 +48,10 @@ export function farmCropProps(field) {
   MEMO.set(field, list);
   return list;
 }
+
+/** Is a crop ready to harvest, by the server's word? */
+export const farmRipe = (field) => { for (const p of field ? field.plots.values() : NONE) if (p.ready) return true; return false; };
+
+/** The mark over the farm's cabbage crate (stations.js `farm`), whose tap opens the Farm. */
+const [CRATE] = STATION_BY_ID.farm.props;
+export const FARM_MARK = Object.freeze({ text: '!', x: CRATE.x, y: CRATE.y });

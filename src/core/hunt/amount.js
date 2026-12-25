@@ -33,7 +33,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random, no Math.log or Math.pow: multiplications, one division and Math.round.
 // ============================================================
 
-import { DANGER, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
+import { DANGER, DANGER_GROUNDS, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
 import { runRulesOf } from '../../data/tower.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
@@ -47,6 +47,7 @@ import { auraRowsOn } from './auras.js';
 import { withTraits } from './trait-rules.js';
 import { familyOf } from './monster-roles.js';
 import { imbueRows, bellyPm } from '../imbue.js';
+import { COMBAT_BALANCE } from '../combat.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { isHero, isMonster } from './sides.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
@@ -109,13 +110,18 @@ export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(
 /** A hero's DEFENSE rating against a plain blow (its armor) or an elemental one (`ward`), with its Defense skill's part, thousandths of a Level. */
 export const defensePm = (u, ward) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(ward ? u.wardPm : u.armorGearPm), skillPm: int(u.skillDefPm) });
 
-/** THE GEAR PART, COUNTED AGAIN IN A RUN'S ROOMS (Tyler 2026-12-24; src/data/tower.js `gearPm`): the steps a hero's gear part (`gearPm`) adds to a
-    rating beyond the once every ground counts it. A floor grows by more than three steps, so a tier counted once moved a climb by about five
-    floors, inside one landing. 0 in every room that is no run. */
-const runGearSteps = (inst, u, gearPm) => {
-  const run = runRulesOf(inst.ground.id), L = 1000 * lvOf(u);
-  return run ? ((run.gearPm - 1000) / 1000) * (ratingPm({ levelPm: L, gearPm: int(gearPm) }) - L) / 1000 : 0;
-};
+/** THE GEAR PART, COUNTED AGAIN: the steps a hero's gear part (`gearPm`) adds beyond the once its rating counts it.
+    In a run's rooms (Tyler 2026-12-24; src/data/tower.js `gearPm`) against its own Level: a floor grows by more than three steps, so a tier counted once
+    moved a climb by about five floors, inside one landing. On a hunting ground (Tyler 2026-12-25; data/danger.js POWER groundGearPm) against the kit the
+    ground is built for, so a Level gained in the same gear never costs a hero anything. 0 everywhere else (an event's room, a hall). */
+export function gearAgainSteps(ground, u, gearPm) {
+  const run = runRulesOf(ground.id), L = 1000 * lvOf(u);
+  if (run) return ((run.gearPm - 1000) / 1000) * (ratingPm({ levelPm: L, gearPm: int(gearPm) }) - L) / 1000;
+  /* (a room that is no ground names its own kit: the Damage tab's, src/shell/hit-numbers.js) */
+  const row = own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : ground;
+  return Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) : 0;
+}
+const gearTwice = (gearPm, L) => ((POWER.groundGearPm - 1000) * (int(gearPm) - 1000 * L)) / 1000 / 1000;
 
 /* ── exact ratios ── */
 const RATIO = new Map();
@@ -167,16 +173,19 @@ const armorCutSteps = (it) => {
     cape's and a meal's cut, each as blowAmount counts it. Resistances to one element are their own lines on the piece. */
 export function protectionPct(snap, ward) {
   const u = { ...snap, heroLv: snap.level };
-  const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000;
+  const again = gearTwice(ward ? u.wardPm : u.armorGearPm, 0);
+  const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000 + again;
   const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
   return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
 /** ONE BASIC ATTACK, for the hero sheet, before the monster's armor: `ground` { min, max } on a hunting ground at a monster of the hero's Level,
-    as blowAmount counts it; `hall` on the old chain (a called boss), before a critical hit. Traits and Talents are not in either. */
-export function damageRange(snap, critMult) {
+    as blowAmount counts it; `hall` on the old chain (a called boss). Both before a critical hit (x COMBAT_BALANCE.critMult). Traits and Talents are not in either. */
+export function damageRange(snap) {
   const u = { ...snap, heroLv: snap.level }, L = u.heroLv, might = mightSteps(u);
   const base = 0.5005 * (topBpOf(u) / 10000) * refHealth(L);
-  const steps = (offensePm(u) - 1000 * L) / 1000 + clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;
+  /* (against its own Level, not that Level's tier of gear: the line never falls because a hero gained a Level) */
+  const again = gearTwice(u.gearPm, L);
+  const steps = (offensePm(u) - 1000 * L) / 1000 + again + clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + (u.ammoSt || 0) + might;
   const at = (pm) => Math.max(1, Math.round(base * (pm / 1000) * ratioAt(steps)));
   const top = Math.max(1, int(u.maxHit)) * ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might);
   return { ground: { min: at(1000 - AMOUNT.rollSpreadPm), max: at(1000 + AMOUNT.rollSpreadPm) }, hall: { min: 1, max: Math.ceil(top) } };
@@ -245,11 +254,12 @@ function heroRows(u, channel, c, inst, other) {
 /* THE WEAPON TYPE'S ANSWER (c.weaponPm, damage.js typePm), in steps, WHOLE both ways (owner 2026-12-23): held to the conditional ceiling, +20%
    and +60% landed the same +7%, on basic attacks alone, so which weapon a hunting ground asked for was never worth a change. */
 const weaponSteps = (c) => stepsOf(int(c.weaponPm || 1000) / 1000);
-/* CRIT, THE WEAPON'S ENCHANT AND BANE, each held to the conditional ceiling on its own, as a mark, a slow and an element's answer are (27 D-8).
-   They shared the gear slice with the worn Traits until 2026-12-22, and a crit build with the right weapon filled it alone, so every damage
-   Trait it wore added nothing. */
-const strikeSteps = (u, c) => held(stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1)))
-  + Math.max(0, held(stepsOf(int(c.answerPm || 1000) / 1000))) + Math.max(0, held(stepsOf(int(c.banePm || 1000) / 1000)));
+/** A HERO'S CHANCE OF A CRITICAL HIT, permille: its gear, set, ring and food (`critPm`), and its Talents' (hundredths of a percent), held to the
+    game's most (COMBAT_BALANCE.critCap). Every blow, ability and tick of the hero's at a monster rolls it (Tyler 2026-12-25): until then its
+    mean was folded into every blow and held to 20 steps, so no hit was ever critical and chance past 14% did nothing. */
+export const critChancePm = (u) => Math.min(Math.round(1000 * COMBAT_BALANCE.critCap), int(u.critPm) + (u.roads ? int(u.roads.crit) / 10 : 0));
+/* THE WEAPON'S ENCHANT AND BANE, each held to the conditional ceiling on its own, as a mark, a slow and an element's answer are (27 D-8). */
+const strikeSteps = (c) => Math.max(0, held(stepsOf(int(c.answerPm || 1000) / 1000))) + Math.max(0, held(stepsOf(int(c.banePm || 1000) / 1000)));
 
 /**
  * THE OLD CHAIN'S CONDITIONAL STEPS (damage.js hurt, abilities.js and status.js off the scale: Krell's Hall, the Catacombs, the Burning Tower).
@@ -280,7 +290,7 @@ const heldMult = (pm) => (pm ? ratioOf(held(stepsOf(Math.max(1, 1000 + pm) / 100
  * this blow), ward (the blow has an element: it reads ward), weaponPm (its weapon type's answer), answerPm (its weapon's enchant, permille), banePm (its bane), ammoSt (the steps
  * of the ammo this shot spent, else the worn one's: the unit's `ammoSt`), markPm (the
  * target's mark and marking statuses), slowPm (the source's slow), critMult, rng, trace?, tag? (the hit's tag: the move a worn Trait's `move`
- * reads), guardedPm (what the party's guards take off a blow at this hero, inside markPm already: road-rows.js) }. Answers the whole HP it lands (at least 1); the worn Traits that held on it are left on c.traits (trait-rules.js withTraits).
+ * reads), guardedPm (what the party's guards take off a blow at this hero, inside markPm already: road-rows.js) }. Answers the whole HP it lands (at least 1); the worn Traits that held on it are left on c.traits (trait-rules.js withTraits), and whether it was a critical hit on c.crit.
  */
 export function blowAmount(inst, c) {
   const { source, target } = c;
@@ -299,8 +309,8 @@ export function blowAmount(inst, c) {
       /* THE TALENTS (road-rows.js): plain shares, the same way */
       if (source.roads) base *= roadDealt(inst, source, target, c, heldMult(Math.max(0, int(c.dealerPm))));
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
-      gap += runGearSteps(inst, source, source.gearPm);
-      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c) + weaponSteps(c)
+      gap += gearAgainSteps(inst.ground, source, source.gearPm);
+      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(c) + weaponSteps(c)
         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);
     }
     /* the monster's element answer, a weakness or a resistance, whole (as the weapon type's) */
@@ -310,7 +320,7 @@ export function blowAmount(inst, c) {
     base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
     if (target.roads) base *= roadTaken(inst, target, { party: heldMult(int(c.guardedPm)), foes: heldMult(Math.min(0, int(c.dealerPm))) / heldMult(int(c.slowPm)) });
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
-    gap -= runGearSteps(inst, target, c.ward ? target.wardPm : target.armorGearPm);
+    gap -= gearAgainSteps(inst.ground, target, c.ward ? target.wardPm : target.armorGearPm);
     cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
     /* WHAT A CAPE AND BOOTS TAKE OFF EVERY HIT (`wornCutPm`) is the gear's own, whole: it used to share the meal's cap of 5 steps, so every
        cape from 3% to 31% took off the same 1.7% (owner 2026-12-22) */
@@ -327,8 +337,11 @@ export function blowAmount(inst, c) {
   const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;
   const roll = c.rng.int(1000 - sp, 1000 + sp);
-  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioAt(steps)));
-  if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioAt(steps), roll, n });
+  /* A CRITICAL HIT: its own draw, made only by a hero with a chance of one, after the blow's roll */
+  const chance = isMonster(target) && isHero(source) ? critChancePm(source) : 0;
+  c.crit = chance > 0 && c.rng.chance(chance / 1000);
+  const n = Math.max(1, Math.round(base * mult * (c.crit ? c.critMult : 1) * (roll / 1000) * ratioAt(steps)));
+  if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioAt(steps), roll, crit: c.crit, n });
   return n;
 }
 
@@ -340,7 +353,7 @@ export function blowAmount(inst, c) {
 export function healAmount(inst, u, mean, c) {
   const L = lvOf(u);
   const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) * (u.roads ? roadHeal(u, c) : 1);
-  const gap = runGearSteps(inst, u, u.gearPm) + (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
+  const gap = gearAgainSteps(inst.ground, u, u.gearPm) + (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)) + mightSteps(u);
   const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;

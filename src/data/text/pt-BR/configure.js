@@ -110,6 +110,7 @@ export const CONFIGURE = {
   own_then_shop: 'Levada, depois Loja',
   available: 'Disponível',
   runes_own: 'Runas Levadas',
+  over_shop: '+{pct}% {stat}',
   runes_out: 'Sem Runas',
   leave: 'Sair da Caçada',
   lv: 'Nv {n}',

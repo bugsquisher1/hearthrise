@@ -1,5 +1,5 @@
 {
-  "note": "STAGED, NOT APPLIED (the first nine imbuements, Tyler 2026-12-24; feat/imbuements-first-nine): the whole trade formulas catalogue with the 25 imbuement recipes, the ten retired left out. Apply in number order, EDGE-ORDER: either. Undo: 2390-early-goods-trade-formulas-catalogue, applied again.",
+  "note": "APPLIED 2026-12-25 by the Coordinator (v0.3.49, 13:12 UTC, by the release tool; landed bodies read back). Was: STAGED, NOT APPLIED (the first nine imbuements, Tyler 2026-12-24; feat/imbuements-first-nine): the whole trade formulas catalogue with the 25 imbuement recipes, the ten retired left out. Apply in number order, EDGE-ORDER: either. Undo: 2390-early-goods-trade-formulas-catalogue, applied again.",
   "cuts": {
     "hr_trade_recipes": [
       "imbuement_brute_edge",

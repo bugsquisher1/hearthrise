@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/app/iron/sound.js — NIGHT AT THE HEARTH, HEARD (?ui=iron): a low fire and its crackle, a little wind, crickets, made here from noise. Off until
+// src/app/iron/sound.js — NIGHT AT THE HEARTH, HEARD (?ui=iron): a low fire and its crackle, a little wind, made here from noise. Off until
 // the player asks for it, silent in a hidden page and once the first screens are gone.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../render/player-text.js';
@@ -41,22 +41,12 @@ function createNight(win, alive) {
       s.start(at);
     }
   }
-  function chirp() {
-    const from = x.currentTime + 0.05, f = 3900 + Math.random() * 250;
-    for (let i = 0; i < 3; i++) {
-      const w = x.createOscillator(), gain = x.createGain(), at = from + i * 0.062;
-      w.frequency.value = f;
-      gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(0.011, at + 0.012); gain.gain.linearRampToValueAtTime(0, at + 0.042);
-      w.connect(gain).connect(out);
-      w.start(at); w.stop(at + 0.05);
-    }
-  }
   let loud = 0;
   const heard = () => loud > 0 && !doc.hidden && alive();
   const level = () => out.gain.setTargetAtTime(heard() ? loud * 0.9 : 0, x.currentTime, 0.35);
   const beat = () => {
     if (!alive()) { x.close(); return; }
-    if (heard()) { if (Math.random() < 0.42) crack(); if (Math.random() < 0.05) chirp(); }
+    if (heard()) { if (Math.random() < 0.42) crack(); }
     win.setTimeout(beat, BEAT_MS);
   };
   const seen = () => { if (alive()) level(); else doc.removeEventListener('visibilitychange', seen); };

@@ -121,6 +121,7 @@ async function run({ patches, upTo } = {}) {
     gmUid = GM;
     const a0 = await fresh('Wren'), b0 = await fresh('Kell'), c0 = await fresh('Tamsa');
     await hero(A, 0, a0); await hero(B, 0, b0); await hero(C, 0, c0);
+    await q('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A, B, C]]);   // Global opens at Level 5 (3010)
     await q("insert into public.hr_gm_accounts (user_id, note) values ($1, 'player-reports probe')", [GM]);
     const say = async (u, body) => {
       const v = await call(u, 'hr_chat_send', "0,'global',$1,gen_random_uuid()", [body]);

@@ -335,7 +335,7 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
   L('signature.upgrade', 'economy', 'global', 'A Signature weapon\'s upgrade: its price', {
-    at: [at('src/data/gear-steps.js', 'export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });')],
+    at: [at('src/data/carry-ranks.js', 'export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });')],
     def: 'a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare\'s Trait at rank 3 is ten), with no parts and no work-hours',
     range: 'steps 20 to 60',
     touches: 'how long a Signature weapon stays in use, and where a full purse goes', out: GOLD, f: [],

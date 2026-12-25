@@ -174,6 +174,7 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   if (stepsOn(inst)) {
     const c = pipedBlow(inst, target, amount, source, element, ability, el, rng);
     const r = landOn(inst, target, source, blowAmount(inst, c));
+    if (c.crit) Object.assign(r, { crit: true });
     /* the worn Traits that held on it (src/core/hunt/trait-rules.js withTraits): its `dmg` event names them */
     return c.traits ? Object.assign(r, { traits: c.traits }) : r;
   }
@@ -245,7 +246,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null, weaponPm: typePm(inst, source, target),
     answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0, guardedPm: isHero(target) ? guardedPm(target, inst) : 0,
-    critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
+    critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined), crit: false };
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
 function landOn(inst, target, source, n, exact) {
@@ -305,8 +306,10 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* ON THE SCALE a mark and a dealer's status are conditional steps (src/core/hunt/amount.js), never a multiplier */
   const tag = piped ? (markPm || dealtPm ? Object.assign({}, ability, { markPm, dealerPm: dealtPm }) : ability)
     : markPm || dealtPm ? Object.assign({}, ability, { mult }) : ability;
-  /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[] }} */
+  /** @type {{ dmg: number, killed: boolean, felled?: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[], crit?: boolean }} */
   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
+  /* (on the scale the pipeline rolled it: amount.js critChancePm; a Surge, and the old chain's roll, come in as `crit`) */
+  if (r.crit) crit = true;
   roomSave(inst, target, r);
   /* (Careful and Steady: a hero never dies, it falls back at 1 HP. Before a worn save, whose clock it leaves alone) */
   stanceSave(inst, target, r);
@@ -414,16 +417,6 @@ function drinkBack(u, id, took, sc) {
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: st.s }));
 }
 
-/* A CRIT ON THE SCALE is averaged into every blow (amount.js), so no blow ever says it was one. A hero whose rows react to a crit counts
-   its chance up instead, on its cooldowns ('~n:crit', permille, persisted with them so a settle cut keeps it): every whole 1,000 is one
-   crit's moment. No dice, and a hero without such a row counts nothing, so every other hunt plays as it played. */
-function critDue(inst, u) {
-  if (!stepsOn(inst) || inst.reacting || !(u.critPm > 0) || !reactsOn(u, 'crit')) return false;
-  const at = u.cds && Number.isInteger(u.cds['~n:crit']) ? u.cds['~n:crit'] : 0, sum = at + Math.min(1000, u.critPm);
-  u.cds = Object.assign({}, u.cds || {}, { '~n:crit': sum % 1000 });
-  return sum >= 1000;
-}
-
 /* How many living monsters are on hero `t` as a hit lands on it (a `hit_taken` row's `min`: Quarry Chain's three). */
 const attackersOf = (inst, t) => inst.world.units.reduce((n, m) => n + (m.alive === true && isMonster(m) && m.target === t.id ? 1 : 0), 0);
 
@@ -437,7 +430,7 @@ function noteMoments(inst, source, target, before, r, ability, crit, brokeBy, sh
   const blow = !(ability && (ability.dot || ability.act));
   if (isHero(source)) {
     if (blow && r.dmg > 0) queueOn(inst, source, 'hit', { t: target, dmg: r.dmg, ability: id });
-    if (blow && r.dmg > 0 && (crit || critDue(inst, source))) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
+    if (blow && r.dmg > 0 && crit) queueOn(inst, source, 'crit', { t: target, dmg: r.dmg, ability: id });
     if ((r.killed || r.felled) && isMonster(target)) queueOn(inst, source, 'kill', { t: target, over: r.over || 0, ability: id });
   }
   /* (lane/signatures-batch-4) the breaking blow's dealer rides the moment (`src`): a status lands on the monster that broke it, Thrower's Ring */
@@ -489,7 +482,7 @@ function blowTag(weak, ammoSt) {
 /* The dice of one blow (a swing, or each target of an area shot), clock untouched. */
 function roll(inst, sc, u, t, accuracy, maxHit, critChance, weak, ammoSt, act) {
   /* ON THE SCALE (src/core/hunt/amount.js): the roll to hit only while AMOUNT.hitRoll holds (27 K-2), then the blow's MEAN to the pipeline,
-     which draws its one roll; a crit is steps there (the chance's mean), never a second draw; the weapon's answer to this monster (`weak`:
+     which draws its one roll; and a critical hit's (amount.js critChancePm); the weapon's answer to this monster (`weak`:
      its weakness and enchant, and its bane apart) and the steps of a shot's own ammo ride the tag. The follow-through lands the same mean. */
   if (stepsOn(inst)) {
     if (AMOUNT.hitRoll && !sc.rng.chance(accuracy)) { sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: t.id })); return null; }

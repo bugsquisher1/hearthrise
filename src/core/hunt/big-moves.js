@@ -4,6 +4,7 @@
 //
 // A LEAP (src/data/roads.js LEAP, the Hammer's Talent Hammerfall): Anvil Drop reaches as far as LEAP.reach, the hero lands on a free tile beside
 // its target, and every other monster in the fight within LEAP.r of where it lands takes a share of the blow. Whatever it lands near is Stunned.
+// A target that was on an ally who is no tank turns on the hero for LEAP.turnsMs after its Stun (Tyler, 2026-12-25: a leap that peels for the shooters).
 // As a hook (drag.js hookTo): a hero with Chase off holds its position, and one whose leader is still walking its pull in leaves nobody
 // behind, so either takes only what its weapon reaches.
 // A GATHER (src/data/signatures.js `gathers`, the Bellowsmouth Wand): the monsters near the middle of the wearer's Fireball are set down inside it before
@@ -93,6 +94,9 @@ export function stunFrom(inst, sc, u, m, landMs) {
   }
   return true;
 }
+
+/** How long monster `m` is still Stunned (0: it isn't, or its kind never is). */
+export const stunLeft = (m) => Math.max(0, ...(m.statuses || []).filter((st) => st.s === 'stunned').map((st) => st.left));
 
 /** Monster `dead` has just fallen: the curses each hero with the pages held on it move to the nearest other monster in the fight, a share stronger.
     (Its status events say whom they came `from`, for the screen.) */

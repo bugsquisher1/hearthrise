@@ -7,7 +7,7 @@ export const SHEET = {
   max_mana: 'Mana Máxima',
   equipping: 'Equipando…',
   damage: 'Dano',
-  damage_tip: 'Dano de um ataque básico contra um monstro do mesmo Nível nas áreas de caça, antes da armadura. A armadura do monstro pode reduzir esse dano em até 50%. O valor depende do tipo de arma, do Nível, do Nível de Item e da habilidade de combate, e já considera a média dos acertos críticos. Os bônus de Talentos e Traços não estão incluídos.',
+  damage_tip: 'Dano de um ataque básico sem acerto crítico contra um monstro do mesmo Nível nas áreas de caça, antes da armadura dele. Os bônus de Talentos e Traços não estão incluídos.',
   damage_halls: 'Dano (Chefes Invocados)',
   damage_halls_tip: 'Dano de um ataque básico contra um chefe invocado. A armadura do monstro reduz esse dano, e um crítico causa 50% a mais.',
   level_2: 'Nível {level}',

@@ -199,12 +199,12 @@ async function pure(base) {
   /* CONTROL: the plain steel body takes the Mithril one tier up (the pick sees the bag) */
   both('a plain steel body (CONTROL)', heroEnv({ mithril_platebody: 1 }, []), 'body', 'mithril_platebody');
   both('a Rare steel body (First Rank I) against a plain body one tier up', heroEnv({ mithril_platebody: 1 }, [['body', { traits: R1 }]]), 'body', null);
-  /* (a piece's rarity is item Levels, owner 2026-12-23: a Rare's 10 reach two tiers with a rank I Trait, three they do not) */
-  both('a Rare steel body (First Rank I) against a plain body two tiers up', heroEnv({ rune_platebody: 1 }, [['body', { traits: R1 }]]), 'body', null);
+  /* (a piece's rarity is item Levels, owner 2026-12-23: a Rare's 10 and a rank I Trait hold one tier, a rank III Trait two) */
+  both('a Rare steel body (First Rank I) against a plain body two tiers up (more steps: a hunt counts gear twice)', heroEnv({ rune_platebody: 1 }, [['body', { traits: R1 }]]), 'body', 'rune_platebody');
   both('a Rare iron body (First Rank I) against a plain body three tiers up (more steps)', heroEnv({ rune_platebody: 1 }, [['body', { base: 'iron_platebody', traits: R1 }]], { equipment: { body: 'iron_platebody' } }), 'body', 'rune_platebody');
   both('a Rare steel body (First Rank III) against a plain body two tiers up', heroEnv({ rune_platebody: 1 }, [['body', { traits: R3 }]]), 'body', null);
-  both('a Rare steel sword (File Breaker I) against a plain sword of exactly its steps (a tie keeps the Rare)',
-    heroEnv({ mithril_sword: 1 }, [['weapon', { traits: [{ id: 'file_breaker', rank: 1 }] }]]), 'weapon', null);
+  both('a Rare steel sword (File Breaker III) against a plain sword one tier up (fewer steps)',
+    heroEnv({ mithril_sword: 1 }, [['weapon', { traits: [{ id: 'file_breaker', rank: 3 }] }]]), 'weapon', null);
   both('a Signature steel body against a plain body two tiers up', heroEnv({ rune_platebody: 1 }, [['body', { rarity: 'signature', traits: [], signature: 'cairn_belt' }]]), 'body', null);
   both('a piece another hero wears (not this one\'s)', heroEnv({ mithril_platebody: 1 }, [['body', { traits: R1 }]], { slot: 1 }), 'body', 'mithril_platebody');
   /* a Rare taken off for a better plain piece is freed by the server, never a bag copy: the Start never hands its base to another hero */
@@ -213,13 +213,13 @@ async function pure(base) {
   if (two.some((l) => l.item === 'steel_platebody')) out.push('PC-5 the Start passed a freed Rare\'s base to a hero: ' + JSON.stringify(two));
 
   /* PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (lane/tower-weapon-keep): the Palisade Sword is the Iron Sword's numbers and
-     Pruning Cut II (7 steps: iron 20 x 200, the Tower's 20 item Levels x 200 and 7000 = 15000, between the Mithril Sword's 60 x 200 and the Rune one's 80 x 200; the Bronze key's
+     Pruning Cut II (a hunt counts gear twice, 2026-12-25, so a weapon's item Level is 720: iron 20 and the Tower's 20 make 28800, its Trait's 7 steps 35800, between the Steel Sword's 28800 and the Mithril one's 43200; the Bronze key's
      weapons roll rank II since lane/v0312-grounds-design, Security S-116), the Toll-Keeper's Sword the Mithril one's and Pruning Cut II. Rank II's
      7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Very Rare Iron Sword (the same 20 item Levels) with Pruning Cut II */
   const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
   tw('a worn Palisade Sword against a Steel Sword of fewer steps (its Trait outweighs better numbers)', { steel_sword: 1 }, 'palisade_sword', null);
   tw('a worn Palisade Sword against a Rune Sword of more steps (CONTROL)', { rune_sword: 1 }, 'palisade_sword', 'rune_sword');
-  tw('a worn Palisade Sword against a Mithril Sword of fewer steps', { mithril_sword: 1 }, 'palisade_sword', null);
+  tw('a worn Palisade Sword against a Mithril Sword of more steps (its weapon counted once kept the Palisade Sword on)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);
   tw('a worn Iron Sword against the Palisade Sword (its numbers and a Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword');
   tw('a Very Rare Iron Sword (Pruning Cut II) against the Palisade Sword (its numbers, its item Levels and the same Trait: a tie keeps the piece)', { palisade_sword: 1 }, 'iron_sword', null,
@@ -230,10 +230,10 @@ async function pure(base) {
   tw('a worn Steel Sword against the Palisade Sword (fewer numbers)', { palisade_sword: 1 }, 'steel_sword', null);
   tw('a worn Steel Sword with a Rune Sword and the Toll-Keeper\'s Sword in the bag (each better at something: the player\'s call)',
     { rune_sword: 1, tollkeepers_sword: 1 }, 'steel_sword', null);
-  /* a piece on a base that always carries a Trait plays both (hr_worn_traits_of, 1071-trait-pieces.sql): 40 x 200 + 7000 + 4000 = 19000,
-     over the Rune Sword's 16000, where the Palisade Sword alone (15000) goes for it (the CONTROL above) */
-  tw('a Rare Palisade Sword (File Breaker I) against a Rune Sword (both Traits outweigh its steps)', { rune_sword: 1 }, 'palisade_sword', null,
-    [['weapon', { base: 'palisade_sword', traits: [{ id: 'file_breaker', rank: 1 }] }]]);
+  /* a piece on a base that always carries a Trait plays both (hr_worn_traits_of, 1071-trait-pieces.sql): its two Traits' 17 steps put it over the
+     Mithril Sword's 43200, where the Palisade Sword alone goes for it (above) */
+  tw('a Rare Palisade Sword (File Breaker III) against a Mithril Sword (both Traits outweigh its steps)', { mithril_sword: 1 }, 'palisade_sword', null,
+    [['weapon', { base: 'palisade_sword', traits: [{ id: 'file_breaker', rank: 3 }] }]]);
   /* the line names the Trait a Tower weapon goes on for at its twin's numbers (upgrade-plan.js traitGains) */
   const UP = await u('src/shell/upgrade-plan.js');
   const twin = UP.upgradeWords(UL.upgradeOf(Object.assign(csOf(heroEnv({ palisade_sword: 1 }, [], { equipment: { weapon: 'iron_sword' } })), { slot: 0 })));

@@ -148,7 +148,7 @@ export const ROADS_TEXT = Object.freeze({
   do_resisting_up: 'Deals {p} more damage to enemies that resist the attack.',
   do_spread_up: 'Copied curses deal {p} more damage.',
   do_spread_up_of: 'Curses copied by {move} deal {p} more damage.',
-  do_leap_up: '{move} (Hammer {level}) leaps to a target up to {reach} tiles away. Enemies within {r} tiles of the landing are Stunned for 1s and take {p} of its damage.',
+  do_leap_up: '{move} (Hammer {level}) leaps to a target up to {reach} tiles away. Enemies within {r} tiles of the landing are Stunned for 1s and take {p} of its damage. A target attacking an ally other than a tank attacks you instead for {hold}s.',
   do_loop_up: 'Once every {s}s, {a} and {b} throw both axes at every enemy within {r} tiles. The axes hit again on the way back for {p} of the damage.',
   do_rip_up: '{move}: the javelins stay in their targets, then tear loose and fly back, hitting each target again for {p} of the damage. Cooldown: {s}s.',
   do_wave_up: '{move} also sends out a wave once every {s}s. Enemies within {r} tiles take {p} of an Attack’s damage and are Stunned for 1s.',

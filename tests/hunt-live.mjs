@@ -1867,6 +1867,12 @@ function rules(M) {
     ok('LV-WAITS', said.idle > 0, 'nothing engaged never read as nothing to judge (between pulls): ' + JSON.stringify(said));
     ok('LV-WAITS', r.verdicts.length > 0 && bad.length === 0, bad.length + ' commit(s) did not match with the slot asked every tick: asking moved the prediction');
     ok('LV-WAITS', r.E.slotTester(987654) === null, 'a unit nobody plays has a tester');
+    /* the boss bar's countdown: a wait in a fight, nothing for a monster with no target, its kept interrupt count or none */
+    const w = r.E.peek().st.world, u = w.units.find((x) => x.side === 'mon' && x.alive);
+    const waits = u ? [[1, { t_x: 3000, '*stopped': 2 }], [null, { '*stopped': -2 }], [null, null]].map(([target, spellCds]) => {
+      const was = w.units.slice(); w.units.splice(0, w.units.length, { ...u, target, spellCds, cast: null });
+      const g = r.E.spellWait(u.kind, 't_x'); w.units.splice(0, w.units.length, ...was); return g && g.leftMs; }) : null;
+    ok('LV-WAITS', JSON.stringify(waits) === '[3000,null,null]', 'the boss bar reads ' + JSON.stringify(waits) + ', want 3000 in the fight and nothing with no target');
   }
   { /* LV-CAST the bar's tooltip says what a cast does (owner 2026-12-22: "real calculated values throughout"): every blow the hunt lands is inside
        the range castView gave, and asking on every tick never moves the prediction */
@@ -2506,6 +2512,7 @@ const MUTANTS = [
   ['the tooltip forgets the monster\'s armor and the hero\'s stance (LV-CAST)', 'src/hunt-view/cast-view.js', '  return r.dmg + (r.absorbed || 0);', '  return 3 * r.dmg;', /^LV-CAST: a Sunder Armor landed outside/],
   ['the tooltip\'s blow lands on the real monster (LV-CAST)', 'src/hunt-view/cast-view.js', 'b = Object.assign(structuredClone(foe), { hp: 1e9, maxHp: 1e9 });', 'b = foe;', /^LV-CAST/],
   ['the tooltip\'s current value is a step off (LV-CAST)', 'src/hunt-view/cast-view.js', '  let [lo, hi] = range;', '  let [lo, hi] = [range[0], range[1] / 2];', /^LV-CAST: a slot's condition reads/],
+  ['a boss with no target reads as ready to cast (LV-WAITS)', 'src/hunt-view/live-engine.js', ' || !(u.cast || isInt(u.target))) return null;', ') return null;', /^LV-WAITS: the boss bar reads/],
   ['asking why a slot waits moves the prediction (LV-WAITS)', 'src/hunt-view/live-engine.js', '    const t = testSlot(inst, u, h, slot, atMs);\n', '    const t = testSlot(inst, u, h, slot, atMs);\n    u.mana -= 1;\n', /^LV-WAITS: \d+ commit/],
   ['the engine shoots ammo under its skill (LV-SHOT-SKILL)', 'src/core/hunt/abilities.js', "function shotLocked(h, id) {\n", "function shotLocked(h, id) {\n  if (h) return false;\n", /^LV-SHOT-SKILL: browser closed/],
   ["the peer's Level stays out of its frozen row, so the browser predicts the low seat a full share (LV-U)", 'src/core/member.js', 'armour: snap.armour || null, level: snap.level }', 'armour: snap.armour || null }', /^LV-U: the prediction/],

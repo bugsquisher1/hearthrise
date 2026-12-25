@@ -18,9 +18,10 @@ import { offWayFor } from '../core/prize-fit.js';
 import { kindOf as pieceKind } from '../core/drop-rate.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
+import { disciplineOf, roleKeyOf } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
-import { KIT_SPARE_LEVEL, spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
+import { KIT_SPARE_LEVEL, aboveWorn, isStartKit, spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
@@ -138,12 +139,14 @@ export function offWayKept(equipment, id) {
 /**
  * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale) over what
  * keepsOf leaves of each stack, never a Rare or a locked one. One sale's plan. `heroes`: the account's open heroes, `cs` among them (a hood
- * the mage would wear is no spare of the tank's: 2026-12-18). From KIT_SPARE_LEVEL on the practice gear goes too; what a loadout wears stays. A hero the page does not have open is not read.
+ * the mage would wear is no spare of the tank's: 2026-12-18). A piece Equip upgrades wants, or one of a higher tier than the one worn, leaves a copy for
+ * each place it fills, never the stack: a mage in a Rare Apprentice Robe Bottom kept 11 of one Scholar one, press after press (played 2026-12-25). From KIT_SPARE_LEVEL on the practice gear goes too; what a loadout wears stays. A hero the page does not have open is not read.
  */
 export function spareOf(cs, bag, rules, shop, heroes) {
-  const keeps = keepsOf(cs, bag, heroes);
-  const over = bag.map((r) => ({ id: r.id, qty: r.qty - (keeps.get(r.id) || 0) })).filter((r) => r.qty > 0);
-  return spareSale(over, equipmentOf(cs) || {}, rules, shop, { wanted: upgradeWanted(upgradeOf(cs)), isRare: isRareOnly, kit: ((heroLevelOf(cs) || {}).level || 0) >= KIT_SPARE_LEVEL });
+  const keeps = keepsOf(cs, bag, heroes), worn = equipmentOf(cs) || {}, wanted = upgradeWanted(upgradeOf(cs));
+  const one = (id) => (kindOf(id) === 'gear' && (wanted.has(id) || aboveWorn(id, worn)) ? expandItemSlot(ITEMS[id].slot).length : 0);
+  const over = bag.map((r) => ({ id: r.id, qty: r.qty - Math.max(keeps.get(r.id) || 0, one(r.id)) })).filter((r) => r.qty > 0);
+  return spareSale(over, worn, rules, shop, { over: true, isRare: isRareOnly, kit: ((heroLevelOf(cs) || {}).level || 0) >= KIT_SPARE_LEVEL });
 }
 
 /* Is a worn set with numbers `a` no better than one with `b` anywhere, and worse somewhere? Perks, banes and resistances count. */
@@ -155,6 +158,12 @@ function worse(a, b) {
     && Object.keys({ ...a.resist, ...b.resist }).every((k) => least(a.resist[k] || 0, b.resist[k] || 0)) && less;
 }
 
+/* What a weapon is to change to: { is: its discipline ("scythe"), skill: melee, ranged or magic }, or null for anything else. */
+function weaponKind(id) {
+  const it = ITEMS[id], is = it && it.type === 'weapon' ? disciplineOf(roleKeyOf(it, null)) : null;
+  return is ? { is, skill: it.weaponType === 'ranged' || it.weaponType === 'magic' ? it.weaponType : 'melee' } : null;
+}
+
 /**
  * HOW MANY OF EACH STACK THE COMPANY HAS A USE FOR: { item: copies }, all that Sell spare gear leaves of the plain gear a hero's tier has reached.
  * It kept the whole stack of every piece any hero could trade for, so a live four with 60 kinds of gear was offered none to sell (Tyler
@@ -163,8 +172,9 @@ function worse(a, b) {
  *   each hero         one of each piece it has a use for (two of a ring), the viewed hero first, a copy never counted for two heroes; never one
  *                     better pieces beat on every number and fill its places (a plain Iron Helm beside a True one). A sidegrade counts for the hero that
  *                     holds it alone: two tanks each kept the other's too, in both bags
- *   another weight    armor of the hero's item Level or over (offWayKept): the best one of a slot and weight
- *   another weapon    a plain weapon, shield or spellbook of another kind, of the worn weapon's item Level or over: the best one of a kind
+ *   another way       offWayKept: armor of another weight at the hero's item Level or over, a plain weapon, shield or spellbook of another kind at the worn
+ *                     weapon's or over: the best one of a slot and kind
+ *   another weapon    the best of each other kind the hero's own skill swings, of any Level
  */
 export function keepsOf(cs, bag, heroes) {
   const keeps = new Map(), left = new Map(bag.map((r) => [r.id, r.qty]));
@@ -186,6 +196,13 @@ export function keepsOf(cs, bag, heroes) {
     if (!offWayKept(equipmentOf(cs) || {}, id)) continue;
     const key = ITEMS[id].slot + ':' + pieceKind(ITEMS[id]), had = best.get(key);
     if (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had])) best.set(key, id);
+  }
+  /* ...and the best weapon of each other kind the hero's own skill swings (a hammer hero's scythe): the sale offered one just bought for 21,000 gp at 46 (played
+     2026-12-25). Another skill's weapon and the practice ones still go */
+  const now = weaponKind((equipmentOf(cs) || {}).weapon);
+  for (const { id } of bag) {
+    const k = isStartKit(id) ? null : weaponKind(id), key = k && now && k.skill === now.skill && k.is !== now.is ? 'weapon:' + k.is : null, had = best.get(key);
+    if (key && (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had]))) best.set(key, id);
   }
   for (const id of best.values()) if (!keeps.has(id)) claim(id, 1);
   return keeps;

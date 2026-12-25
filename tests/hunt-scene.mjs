@@ -1033,7 +1033,7 @@ async function rules(M) {
     const cs = session(M, clock, [e]);
     await cs.load();
     const v = viewer(M, cs);
-    const ms = 1000 / M.manifests.hunt.sprites.rat.anims.idle.fps;
+    const ms = 1000 / M.book.sprite(M.RAT).anims.idle.fps;
     const edge = Math.ceil(at(S0 - 500) / ms) * ms;
     clock.t = edge;
     const a = v.at(edge), mid = v.at(edge + ms / 2), next = v.at(edge + ms);
@@ -1044,7 +1044,7 @@ async function rules(M) {
     ok('SC-IDLE', rat.frame !== other.frame, 'two units stood on the same frame of the loop: a pack breathing in step (' + rat.frame + ')');
     const cells = new Set();
     for (let k = 0; k < 4; k++) { const d = unitOf(v.at(edge + ms * (1 + k)), 101); const f = M.book.frame(d.id, d.anim, d.dir, d.frame); cells.add(f.sx + ',' + f.sy); }
-    const loop = new Set(M.manifests.hunt.sprites.rat.anims.idle.dirs[rat.dir].map(String));
+    const loop = new Set(M.book.sprite(M.RAT).anims.idle.dirs[rat.dir].map(String));
     ok('SC-IDLE', cells.size === loop.size && loop.size >= 3, 'four turns must draw the whole loop, and a loop is at least three drawings: ' + cells.size + ' cells of ' + loop.size);
   }
 

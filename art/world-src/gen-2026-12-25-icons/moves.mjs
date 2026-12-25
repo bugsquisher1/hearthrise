@@ -23,6 +23,8 @@ const start = (c, f) => {
 // rot with a take: a new turn on a new seed; the turn before it is kept as rot.old<take>.
 const SEED = W.seed + (step === 'rot' ? 100 * (Number(take) || 0) : 0);
 if (step === 'rot' && take && note.rot && note.rot.seed !== SEED) { renameSync(`${D}/rot`, `${D}/rot.old${take}`); note['rot.old' + take] = note.rot; delete note.rot; keep(); }
+// Learned on the first ten: a strike likes to flash or spit light, and a death seen from behind likes to stay on its feet.
+const ALSO = { attack: ' It keeps its own colors in every frame and the air around it stays empty.', death: ' By the end its whole body has sunk to the ground and lies low and flat.' };
 const over = (j) => /completed|failed|error/i.test(j.status);
 const before = await balance();
 if (step === 'rot' && W.dir && (W.dir !== 'south' || process.env.TURN === 'v3')) {
@@ -55,7 +57,7 @@ if (step === 'rot' && W.dir && (W.dir !== 'south' || process.env.TURN === 'v3'))
     try {
       if (!note[key]) {
         const turn = /north/.test(f) ? ' Seen from behind the whole time, its face never shows.' : f === 'east' || f === 'west' ? ' Side-on in profile the whole time.' : '';
-        const r = await call('/animate-with-text-v3', { first_frame: start(c, f), action: (W.turned?.[clip]?.[f] || W.act?.[clip] || c.action) + turn + ' ' + M.keep, frame_count: c.n, no_background: true, seed: W.seed + 100 * (Number(take) || 0) }, 12);
+        const r = await call('/animate-with-text-v3', { first_frame: start(c, f), action: (W.turned?.[clip]?.[f] || W.act?.[clip] || c.action) + turn + (W.turned?.[clip]?.[f] ? '' : ALSO[clip] || '') + ' ' + M.keep, frame_count: c.n, no_background: true, seed: W.seed + 100 * (Number(take) || 0) }, 12);
         if (!r.ok) throw new Error(r.status + ' ' + r.error);
         note[key] = { job: r.res.background_job_id }; keep();
       }

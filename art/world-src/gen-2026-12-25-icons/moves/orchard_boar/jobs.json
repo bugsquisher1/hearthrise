@@ -5,5 +5,185 @@
   "words": "A heavy old wild boar, rust brown bristly coat, long curved white tusks, a few short apple tree twigs with red apples and green leaves tangled in the mane on its back.",
   "seed": 210,
   "usage": 1
+ },
+ "idle north-east": {
+  "job": "a3da99bb-3071-45a1-8311-5b1e11043fcd",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "48eb3645-4db2-46a0-b065-3ffd00879ed5",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "2c70e883-f549-43c8-8c90-630e9d32ed59",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "8ec94b7d-1923-4cd3-ac0a-0a41eade52e1",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "7023b5dc-aac4-40f3-9e12-8874f89adab1",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "a400c4b6-45a1-492c-8eb2-2dd54e798203",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "5ee078a6-c29b-4e41-be0c-cf36b2c56748",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "4749cab1-de5e-4e16-b400-7f0f2311a08a",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "0e662316-1214-40c2-91fe-7f2e17d06607",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "d216c21b-3025-4b58-a85e-b6d2c3a04777",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "7ece6460-f21e-4883-b5b4-39d24f6459b7",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "b0c6c9d4-0e57-48a0-ade8-5eb706f024cb",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "a8650e3a-3321-4174-a6c8-e8027e30862b",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "9c4259cb-1266-4a90-96ab-d8005d5c5e7d",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "197d92f7-2801-4ceb-a245-9e1bdf2daa6c",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "341249e7-3f7b-425c-a5f3-6a030ec2b37b",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "7575c8d0-5d0d-4c72-a4dd-b21ccf0f2419",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "2c54af70-0236-4392-b1fc-a301dc6628b3",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "c73101e0-69c3-4973-96fa-69da173c6098",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "4743ba8a-7720-4280-8792-3bcac20f8f42",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "edf885d9-490b-402e-8978-8c5afaa6275d",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "fbf2edc5-7179-41ec-930a-1f3197898dec",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "9f2b4471-53b9-467e-8d82-7513b7eaced4",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "86436ab7-039f-418f-9d18-043a70f1ea85",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "6062820d-5a73-443e-8b65-6ba5fa45312f",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "782fa547-ce6f-46f4-b2f3-5653e5384db6",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "ff39febd-70cf-41dc-a4cd-b061321fe3a4",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "22908f74-ec02-4c76-99f8-fa5a6a8646a1",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "fb6783fa-45b9-4320-aec2-e8a58c91712b",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "5105572e-9e0a-49f3-9319-cc70b38528be",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "2d8d9c18-4c82-4f34-889d-198bc8b9805f",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "c07d970e-cef4-4c28-8b9e-5837321241a1",
+  "usage": 1
+ },
+ "death south": {
+  "job": "29cdb9e8-62ee-4885-8ca6-2e073e38fdcd",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "9cef7d67-891e-40b1-a9ab-988c6b9b02c1",
+  "usage": 1
+ },
+ "death east": {
+  "job": "e2c0cf32-92bc-4f91-a8ac-8f87c5eb53a7",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "525e7904-2087-4831-8528-7c4423d019ad",
+  "usage": 1
+ },
+ "death north": {
+  "job": "94b689c4-496a-41bc-a070-36e794a0eda0",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "08e18c62-22df-4671-9e69-3ede21f749fb",
+  "usage": 1
+ },
+ "death west": {
+  "job": "17f0230d-b91e-4639-a902-2e2a4568b4a8",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "cdef3322-a28b-41b5-82c0-5fe48a2b4876",
+  "usage": 1
+ },
+ "attack.2 north-west": {
+  "job": "50d88e83-5620-4cc9-b364-6f98ae1d721d",
+  "usage": 1
+ },
+ "attack.2 north-east": {
+  "job": "f90c6b8d-4357-47f0-b4a5-c0813de930fc",
+  "usage": 1
+ },
+ "attack.2 south": {
+  "job": "2f3a34a9-e9de-453a-a66c-7fe180cc293c",
+  "usage": 1
+ },
+ "attack.2 north": {
+  "job": "eb4fa1c8-3c65-4fa3-a57b-72943bf338ad",
+  "usage": 1
+ },
+ "walk.2 north": {
+  "job": "1201597f-8fd5-4b0c-b237-63bc6491b46e",
+  "usage": 1
  }
 }

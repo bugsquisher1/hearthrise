@@ -5,5 +5,165 @@
   "words": "A dead garden visitor with pale blue grey skin, a tall black top hat and an old black tail coat with bare twigs growing through it, a small white paper ticket held out in one hand.",
   "seed": 400,
   "usage": 1
+ },
+ "idle north-west": {
+  "job": "f56a7b97-3aaf-4759-80dc-0b70096277f5",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "2042c130-cedc-4680-ab00-68882908f467",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "2dda7e3f-ebea-4a17-bcdf-c5b9d06ecbd1",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "61aef9a8-30a0-4ebc-8b8f-cf20674eb57d",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "07ff6476-6ef5-4c12-a766-238402ee353f",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "c3016e88-e9bb-4f40-9c90-f53930325ad5",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "49087ab2-fd7e-4f13-a5bc-947ee5e5d885",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "5421cbc1-4e44-44d0-b2a6-15f6d0a54003",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "edee5199-164f-40c2-b8bd-72afc534f313",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "7cdac410-e427-4ff6-b67c-2c691879cc18",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "df9eaac2-0a76-4b4e-ade6-f1fcb4b03406",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "55819e99-c195-4f1b-9fef-b08147725c3b",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "3a89b1da-fe76-4b95-a447-e12dbd914486",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "1a1a6f23-9d28-4e4f-9cfa-8a64d08f1336",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "826940a7-3f73-4633-b57e-dfcef12ac0eb",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "84e61890-65fb-4e47-a1c3-6eedf6cb5f85",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "7907f30a-a3e9-424d-8cfd-b92b872cfeaa",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "8edcfa83-c314-41cb-acf6-e4c2843d04f1",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "2452df4a-2d59-4d66-8200-0a3fee615690",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "740170f3-87ed-4e70-9f38-01ffae1ec57d",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "f761b3e2-ffbd-4d1c-a1dd-9c904ecbfe32",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "f52acb90-6654-45b5-998c-ae616780a020",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "503a61bb-ff90-477f-be08-c66b39602829",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "f64a1b07-e2f0-4bd4-a92d-5c5b93ab7b96",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "2b706785-3289-4cb1-95f9-5391691aa975",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "996f33ec-678b-4823-a69f-787065699268",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "6d9e97a2-fc51-4397-bdbf-6c7fc28f5674",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "cd7c99e3-7f46-40cc-8926-d980b263b795",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "6d0e2ee1-3b76-44f0-90fc-6ee1779f4699",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "709da499-7e70-4b1b-b765-3bb482752a1b",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "a0ecd7a0-f574-4fdd-b870-793d28de8087",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "89583686-25b9-43ca-8b73-72a2d5ce58cf",
+  "usage": 1
+ },
+ "death south": {
+  "job": "1704a6e6-c0a5-41fe-a264-a63aee321c7c",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "51c1cd8f-a956-411a-b3da-3a7cf072ed9b",
+  "usage": 1
+ },
+ "death east": {
+  "job": "65fb6059-699f-4e87-9cbd-5946751f1203",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "c216acdb-7cf1-4832-9490-a40e8f101f2b",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "982ebcb0-840f-4a5b-8b4c-205572609d19",
+  "usage": 1
+ },
+ "death north": {
+  "job": "71de01ce-a1e9-4525-9205-cf5df22be0f3",
+  "usage": 1
+ },
+ "death west": {
+  "job": "fca40546-09e7-4688-9895-613612e959c0",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "e0ba138b-e961-4c94-882e-11fac677d160",
+  "usage": 1
  }
 }

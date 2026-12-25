@@ -448,7 +448,7 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "dire_gray": {
+  "dire_gray": {"turned": {"death": {"south": "its front legs give way and its whole body sinks slowly straight down onto its belly, all four paws stay on the ground, its head drops onto its front paws, its eyes close and it lies flat and completely still."}, "attack": {"north-east": "crouches back in a clear windup, then lunges forward and snaps its jaws shut once, then steps back into its stance. Only the wolf moves, the air around it stays empty."}}, 
    "still": "thicket/wolves/c11.png",
    "dir": "south-east",
    "seed": 111,
@@ -462,7 +462,7 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "granary_rat": {
+  "granary_rat": {"turned": {"attack":{"south":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","south-east":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","east":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","south-west":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","north":"crouches low, then its whole body springs forward away from the viewer once, then it steps back into its stance. The back of its head stays plain brown fur the whole time."},"death":{"south":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","south-east":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","east":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","north-east":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","north":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","north-west":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","west":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","south-west":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground."}}, 
    "still": "thicket/farm/c01.png",
    "dir": "south-west",
    "seed": 201,
@@ -476,7 +476,7 @@
     "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
    }
   },
-  "barn_wasp": {
+  "barn_wasp": {"turned": {"attack":{"south-east":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","north-east":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","north":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","west":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","south-west":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty."},"death":{"north-east":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still.","north":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still.","north-west":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still."}}, 
    "still": "thicket/farm/c03.png",
    "dir": "south",
    "seed": 203,
@@ -490,7 +490,7 @@
     "death": "its wings stop, it drops out of the air onto its back, its legs curl up and it ends lying completely still on the ground."
    }
   },
-  "barn_spider": {
+  "barn_spider": {"turned": {"attack": {"north": "leans its round body back toward the viewer in a clear windup, then its legs push and the whole spider lunges away from the viewer and drops low, then steps back into its stance. Its round patterned back stays smooth and unchanged the whole time."}}, 
    "still": "thicket/farm/c06.png",
    "dir": "south",
    "seed": 206,
@@ -504,7 +504,7 @@
     "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
    }
   },
-  "orchard_boar": {
+  "orchard_boar": {"turned": {"attack":{"south":"lowers its head and sinks back in a clear windup, then charges forward once with its two tusks first, mouth closed, then steps back into its stance. The boar keeps its own brown colors and the air around it stays empty.","north-east":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are.","north":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are.","north-west":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are."},"walk":{"north":"walks steadily on the spot in a clean looping stride, legs stepping one after the other. Its brown back and the red apples on their branches stay the same the whole time and the air around it stays empty."}}, 
    "still": "thicket/farm/c10.png",
    "dir": "south-west",
    "seed": 210,
@@ -518,7 +518,8 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "turncoat": {
+  "turncoat_b": {"turned": {"attack":{"east":"lifts the javelin to his shoulder with its steel point toward the target on the right, leans back in a clear windup, then steps forward and stabs his arm out straight to the right so the javelin points at the target, then brings it back upright to his side."}}, "still":"thicket/farm/turncoat_b.png","dir":"south","seed":712,"canvas":80,"words":"A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one javelin held upright in his left hand at his side.","act":{"idle":"stands ready, breathing slowly, the javelin held upright in his hand, feet planted.","walk":"walks steadily on the spot in a clean looping stride, legs stepping one after the other, the javelin held upright in his hand the whole time.","attack":"lifts the javelin and pulls it far back beside his head in a clear windup, then throws his arm forward hard so the javelin points straight at the target, then brings it back upright to his side.","hit":"flinches from a blow: his shoulders jolt back and his head dips, then he settles back into his stance, still holding the javelin upright.","death":"drops to his knees, falls over onto his side and ends lying flat and completely still on the ground."}},
+"turncoat": {
    "still": "thicket/farm/c12.png",
    "dir": "south",
    "seed": 212,
@@ -546,7 +547,7 @@
     "death": "its wings fold, it drops out of the air onto its back with its feet curled up and ends lying completely still on the ground."
    }
   },
-  "glade_poacher": {
+  "glade_poacher": {"turned": {"attack":{"west":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty.","north-west":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty.","north":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty.","north-east":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty."},"walk":{"south-east":"walks steadily on the spot in a clean looping stride, the bow held upright in one hand and the wire snare hanging still from the other the whole time."}}, 
    "still": "mid/glade/c03.png",
    "dir": "south",
    "seed": 303,
@@ -560,7 +561,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "walking_vine": {
+  "walking_vine": {"turned": {"attack":{"south":"leans back with one long green vine drawn behind it in a clear windup, then whips that vine forward once at the target in front, then draws it back to its stance. Its flower keeps its blue petals and its round red mouth with white teeth, exactly the same in every frame, and the air around it stays empty.","south-east":"leans back with one long green vine drawn behind it in a clear windup, then whips that vine forward once at the target in front, then draws it back to its stance. Its flower keeps its blue petals and its round red mouth with white teeth, exactly the same in every frame, and the air around it stays empty.","south-west":"leans back with one long green vine drawn behind it in a clear windup, then whips that vine forward once at the target in front, then draws it back to its stance. Its flower keeps its blue petals and its round red mouth with white teeth, exactly the same in every frame, and the air around it stays empty."}}, 
    "still": "mid/glade/c05.png",
    "dir": "south",
    "seed": 305,
@@ -574,7 +575,7 @@
     "death": "its vines go limp, the flower head droops and falls, and it ends as a flat heap of vines lying completely still on the ground."
    }
   },
-  "goblin_sluicer": {
+  "goblin_sluicer": {"turned": {"attack":{"south":"swings the wide round wooden pan back over one shoulder in a clear windup, then swings it forward hard at the target, then holds it in front of his belly again. The wide round wooden pan stays the same flat round pan in both of his hands in every frame, and the air around him stays empty.","north-east":"swings the wide round wooden pan back over one shoulder in a clear windup, then swings it forward hard at the target, then holds it in front of his belly again. The wide round wooden pan stays the same flat round pan in both of his hands in every frame, and the air around him stays empty.","north":"leans his whole body back in a clear windup, then shoves forward away from the viewer with both arms, then steps back into his stance. The pan is hidden in front of his belly the whole time, only his green back, brown trousers and blue boots show, and his hands stay empty and close to his sides."},"walk":{"north":"walks steadily on the spot in a clean looping stride, legs stepping one after the other, elbows bent, both hands held in front of him. The pan is hidden in front of his belly the whole time, only his green back, brown trousers and blue boots show, and his hands stay empty and close to his sides."},"hit":{"north":"flinches from a blow: his shoulders jolt and his head dips, then he settles back into his stance. The pan is hidden in front of his belly the whole time, only his green back, brown trousers and blue boots show, and his hands stay empty and close to his sides."}}, 
    "still": "mid/glade/c09.png",
    "dir": "south",
    "seed": 309,
@@ -588,7 +589,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "brook_bear": {
+  "brook_bear": {"turned": {"walk":{"south":"walks steadily on the spot in a heavy clean looping stride, legs stepping one after the other, the fish held still in its mouth. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."},"attack":{"south":"sinks back in a clear windup, then swings one heavy front paw forward and down at the target, then steps back into its stance, the fish still in its mouth. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."},"hit":{"south":"flinches from a blow: its head dips and its shoulders jolt back, then it settles back into its stance. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."}}, 
    "still": "mid/glade/c10.png",
    "dir": "south-east",
    "seed": 310,
@@ -812,7 +813,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "rook_poacher": {
+  "rook_poacher": {"turned": {"hit":{"east":"flinches from a blow: his shoulders jolt back and his hat dips, then he settles back into his stance. The tall curved bow stays whole and upright in his hand in every frame.","west":"flinches from a blow: his shoulders jolt back and his hat dips, then he settles back into his stance. The tall curved bow stays whole and upright in his hand in every frame."}}, 
    "still": "bosses/rook_poacher-71.png",
    "dir": "south",
    "seed": 71,

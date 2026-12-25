@@ -27,18 +27,19 @@ import { hideTip } from '../item-tip.js';
 import { drawBook, turnLeaf } from './binding.js';
 import { setPictures } from './marks.js';
 import { ink, hover, tipCard, tipRow } from './bits.js';
-import { library, LISTS, SECTIONS, isDepthPage, recordOf, recordKey } from './model.js';
+import { library, LISTS, SECTIONS, TARGETS, isDepthPage, isGuidePage, recordOf, recordKey } from './model.js';
 import { want, headOf } from './pictures.js';
 import { contents, PAGE_NAME } from './contents.js';
 import { creaturePage } from './page-creature.js';
 import { groundPage } from './page-ground.js';
 import { depthPage, standing, standingKey } from './page-depth.js';
+import { targetsPage } from './page-targets.js';
 import { itemPage } from './page-item.js';
 import { storyPage, skillPage, wordsPage, traitsPage, ladderOf, armsOf, storyGround } from './page-reading.js';
 import { formulaPage } from './page-formula.js';
 import { whileOpen } from '../../while-open.js';
 
-const PAGES = Object.freeze({ bestiary: creaturePage, grounds: (k, L, R, o) => (isDepthPage(o.id) ? depthPage : groundPage)(k, L, R, o), items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
+const PAGES = Object.freeze({ bestiary: creaturePage, grounds: (k, L, R, o) => (o.id === TARGETS ? targetsPage : isDepthPage(o.id) ? depthPage : groundPage)(k, L, R, o), items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
 export const MARKS_MAX = 5;
 const NARROW = 1300, SHORT = 690;   // a book under this wide or this tall is set smaller (a 1366 x 768 World)
 const HALF = 1000, HALF_L = 0.46;   // a half-screen page: the spine stands where the index leaves the left page this share of the room for words, and lists run in one column
@@ -168,7 +169,7 @@ function lead(sc, rec) {
 /** The art the open page draws. @returns {{ ids?: readonly any[], hunt?: any, items?: readonly any[] }} */
 function artFor(sec, id) {
   if (sec === 'bestiary') return { ids: [id] };
-  if (sec === 'grounds' && isDepthPage(id)) return {};
+  if (sec === 'grounds' && isGuidePage(id)) return {};
   if (sec === 'grounds') return { ids: library().grounds.get(id).creatures, hunt: id };
   if (sec === 'chronicle') return library().creatures.has(id) ? { ids: [id] } : { hunt: storyGround(id) };
   return sec === 'skills' ? { ids: ladderOf(id), items: armsOf(id) } : {};

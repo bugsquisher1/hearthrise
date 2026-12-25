@@ -1,0 +1,29 @@
+{
+ "calls": {
+  "second_round": {
+   "slots_n": 64,
+   "job": "4791985c-b3fb-4b95-822b-bde3e89ae064",
+   "object": "d073315d-4066-466a-81ba-b6b943a9abcf",
+   "styles": [
+    "the_cold_candle",
+    "bannermans_pavise",
+    "grave_lantern",
+    "sallows_wreath"
+   ],
+   "ids": [
+    "hobbs_come_along_c",
+    "hobbs_come_along_d",
+    "hobbs_come_along_e",
+    "gatekeepers_answer_c",
+    "gatekeepers_answer_d",
+    "next_of_kin_c",
+    "next_of_kin_d",
+    "sowers_regret_c"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 9350,
+   "balance_after_submit": 9340,
+   "usd": 0
+  }
+ }
+}

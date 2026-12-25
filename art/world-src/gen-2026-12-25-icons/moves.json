@@ -1,5 +1,5 @@
 {
- "keep": "It keeps facing exactly the same direction the whole time and never turns. Same size, same colours, same outline in every frame. A plain body animation: no impact flash, no sparks, no glow, no motion lines, nothing new appears in the frame.",
+ "keep": "It keeps facing exactly the same direction the whole time and never turns. Same size, same colours, same dark outline in every frame. Only its own body moves; the background stays completely empty.",
  "clips": {
   "idle": {
    "n": 4,
@@ -31,9 +31,15 @@
    "act": {
     "idle": "breathes heavily in place, broad shoulders rising and sinking, the knot of tails behind him swaying a little, feet planted.",
     "walk": "stomps forward on the spot with heavy slow steps, the cloak and the knot of tails swaying, looping stride.",
-    "attack": "raises the long bone mace high over his head in a clear windup, then smashes it down hard on the target straight in front, then returns to his stance. The iron grate shield stays in the other claw.",
+    "attack": "lifts the long bone mace high over his head and holds it there for a moment, then swings it all the way down to the floor in front of him, then returns to his stance. The iron grate shield stays in the other claw.",
     "hit": "is rocked by a blow: the shoulders jolt back and the head dips, then he settles back into his stance, still holding the mace and the grate shield.",
-    "death": "drops to his knees, the crown slips, then he falls over heavily and ends lying flat and completely still on the ground."
+    "death": "drops to his knees, then falls over heavily with his crown still on his head, and ends lying flat and completely still on the ground."
+   },
+   "turned": {
+    "attack": {
+     "east": "brings up his long white bone mace, a thick straight bone with a round knobbed end, high over his head and holds it there for a moment, then swings the bone mace all the way down to the floor in front of him, then returns to his stance. The iron grate shield stays in the other claw.",
+     "north-east": "brings up his long white bone mace, a thick straight bone with a round knobbed end, high over his head and holds it there for a moment, then swings the bone mace all the way down to the floor in front of him, then returns to his stance. The iron grate shield stays in the other claw."
+    }
    }
   },
   "cellar_rat": {
@@ -59,7 +65,7 @@
    "act": {
     "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
     "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
-    "attack": "sinks back on its haunches in a clear windup with its mouth open, then lunges forward and bites hard with its long yellow teeth, then returns to its stance.",
+    "attack": "sinks back on its haunches in a clear windup with its mouth open, then lunges forward and bites with its long yellow teeth, then returns to its stance.",
     "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
     "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
    }
@@ -73,7 +79,7 @@
    "act": {
     "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
     "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
-    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites hard, then returns to its stance.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
     "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
     "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
    }
@@ -162,7 +168,7 @@
    "act": {
     "idle": "jiggles slowly in place, the ooze swelling and settling, its base spread on the floor.",
     "walk": "oozes forward on the spot in a loop, the body stretching up and squashing down again, its base stuck to the floor.",
-    "attack": "swells up tall in a clear windup, then slumps forward and slaps down hard with its whole body, then settles back into its heap.",
+    "attack": "swells up tall in a clear windup, then slumps forward and slaps down with its whole body, then settles back into its heap.",
     "hit": "ripples from a blow: the whole body dents and wobbles back, then settles into its heap again.",
     "death": "bursts and melts down into a wide flat puddle, its eyes sink away, and it ends as a still flat puddle with the grate and bones lying in it."
    }
@@ -190,7 +196,7 @@
    "act": {
     "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
     "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
-    "attack": "pulls its head back in a short windup, then snaps forward and bites hard with its two giant orange front teeth, then returns to its stance.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
     "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
     "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
     "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
@@ -220,7 +226,7 @@
    "act": {
     "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
     "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
-    "attack": "pulls its head back in a short windup, then snaps forward and bites hard with its two giant orange front teeth, then returns to its stance.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
     "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
     "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
     "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",

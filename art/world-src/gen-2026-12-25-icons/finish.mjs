@@ -1,4 +1,4 @@
-// node finish.mjs [outdir] : the picked candidates (picks.json: item id -> candidate file), centered on 32x32, snapped to the world palette, binary alpha.
+// node finish.mjs [outdir] [picks file] : the picked candidates (picks.json: item id -> candidate file), centered on 32x32, snapped to the world palette, binary alpha.
 // Writes <outdir>/<id>.png (default ./picks), which tools/world-art/import-item-icons-2026-12-05.mjs (ITEM_PICK_IDS_D25) puts in the game. A cut has no pick:
 // it follows its base (tools/world-art/cut-icons.mjs).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -6,10 +6,10 @@ import { decodePNG, encodePNG, createImage } from '../../../tools/world-art/png.
 import { snapTo, liftBody, rimLight } from '../../../tools/world-art/lock.mjs';
 import { metalDepth, metalOf } from '../../../tools/world-art/metal-depth.mjs';
 import { PALETTE, RAMPS } from '../../../tools/world-art/palette.mjs';
-const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync('picks.json', 'utf8'));
+const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync(process.argv[3] || 'picks.json', 'utf8'));
 const INTO = { shadow: 'stone', cloth: 'blood', water: 'frost' };
 // drawn too dark for a bag slot: lifted this many steps along their own ramps, with a rim light inside the outline
-const LIFT = { coal_runners_bow: 3, night_carters_boots: 2, bierguard_sword: 2, brannocks_hornbow: 1, old_ash_rake: 2, flue_watch_crossbow: 1, stokers_ring: 1, bargemans_pole: 1, vigil_bow: 1, colliers_hood: 1, smolders_poker: 2, shadowsilk_cape: 1, wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1 };
+const LIFT = { last_bearer_javelin: 1, night_carters_boots: 2, bierguard_sword: 2, brannocks_hornbow: 1, flue_watch_crossbow: 1, stokers_ring: 1, vigil_bow: 1, colliers_hood: 1, smolders_poker: 2, wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1 };
 // the bronze bracer was drawn with red shadows: they move to the bronze ramp, dark to light
 const REDS = new Set(['blood', 'cloth'].flatMap((r) => RAMPS[r] || []));
 function toBronze(img) {

@@ -16,14 +16,16 @@ import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG } from './png.mjs';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'icons-bundle', 'pixel', 'items');
+// the Stoker's Ring as it was before it got a picture no other ring shares (2026-12-25)
+const FIRST = join(DIR, '..', '..', '..', '..', 'art', 'world-src', 'gen-2026-12-25-icons', 'refs');
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const put = (img, x, y, h) => { const i = (y * img.width + x) * 4; [img.data[i], img.data[i + 1], img.data[i + 2]] = hex(h); img.data[i + 3] = 255; };
 const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 const at = (ramp, l) => ramp.find(([top]) => l < top)[1];
 
 /* Every lit pixel of `from` on `metal`, but the ones `stone` holds on `gem`; the near-black outline stays. */
-function recolour({ from, metal, gem, stone = () => false, touch = [] }) {
-  const img = decodePNG(readFileSync(join(DIR, from + '.png'))), d = img.data;
+function recolour({ from, dir = DIR, metal, gem, stone = () => false, touch = [] }) {
+  const img = decodePNG(readFileSync(join(dir, from + '.png'))), d = img.data;
   for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
     const i = (y * img.width + x) * 4, l = lum(d, i);
     if (!d[i + 3] || l < 13) continue;
@@ -61,7 +63,7 @@ export const DRAW = withoutPicks({
   /* a dark iron band with the old blade's bright edge round it */
   sickle_ring: () => recolour({ from: 'throwers_ring', metal: [[60, '#2c2e33'], [100, '#3a3a3e'], [256, '#4f4e52']], stone: brown, gem: [[60, '#8a9aa8'], [256, '#c4ccd2']] }),
   /* brass, the coals still showing through the folds */
-  bellows_ring: () => recolour({ from: 'stokers_ring', metal: BRASS, stone: (x, y, [r, g, b]) => r > 130 && r > b + 60 && !(r < 175 && g > 90), gem: [[90, '#8e1f1f'], [130, '#c23a2a'], [256, '#f2a03a']] }),
+  bellows_ring: () => recolour({ from: 'stokers_ring_first', dir: FIRST, metal: BRASS, stone: (x, y, [r, g, b]) => r > 130 && r > b + 60 && !(r < 175 && g > 90), gem: [[90, '#8e1f1f'], [130, '#c23a2a'], [256, '#f2a03a']] }),
   anvil_studs: anvils,
   /* blue glass in an iron frame */
   lantern_drops: () => recolour({ from: 'dawn_earrings', metal: IRON, stone: (x, y) => y >= 13 && y <= 23 && x >= 11 && x <= 18, gem: [[110, '#2b4a6a'], [175, '#4fa8e8'], [256, '#a8e4ff']] }),

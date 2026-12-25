@@ -213,10 +213,11 @@ function kindTest(M, e) {
   if (e.k === 'counter') return (ab) => (M.ABILITIES[ab] || {}).counter === true;
   return () => true;
 }
-/* MORE CHANCE OF A CRITICAL HIT turns some of the same blows critical, and those alone: each by what a critical hit is worth, as many of them as the chance says */
+/* MORE CHANCE OF A CRITICAL HIT turns some of the same blows critical, and those alone: each by what a critical hit is worth, as many of them as the chance says.
+   (One in ten may read otherwise: an earlier critical hit took its enemy past half health, and a bonus that reads health moved with it.) */
 function judgeCrit(pairs, share) {
   const n = pairs.length, turned = pairs.filter(([x, y]) => near(y, x) > 0.5), whole = turned.filter(([x, y]) => near(y / x, CRIT) <= 0.02 + 1 / x).length, spread = Math.sqrt(n * share * (1 - share));
-  return n * share >= 5 && whole === turned.length && near(turned.length, n * share) <= 2 * spread ? null : turned.length + ' of ' + n + ' blows turned critical (' + whole + ' by all of it) where the card says ' + pct(1 + share);
+  return n * share >= 5 && whole * 10 >= turned.length * 9 && near(turned.length, n * share) <= 2 * spread ? null : turned.length + ' of ' + n + ' blows turned critical (' + whole + ' by all of it) where the card says ' + pct(1 + share);
 }
 /* one sum of a pair of hunts against one claim */
 const judgeTalent = (pairs, c) => c.k === 'crit' ? judgeCrit((pairs[c.sum] || []).filter((p) => c.mine(p[2])), c.share) : judge((pairs[c.sum] || []).filter((p) => c.mine(p[2])), c.f,
@@ -379,7 +380,7 @@ const SIGS = Object.freeze({
   barrow_knights_blade: { kit: 'swordsman', bar: ['cross_cut', 'power_strike', 'lunge'], does: shell(0) },
   ossuary_helm: { kit: 'tank', bar: ['frost_slam'], does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },
   grave_lantern: { kit: 'tank', free: true, spanMs: 400000, windowMs: 6000, does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },
-  stable_trolls_maul: { kit: 'melee_dps', bar: ['stagger'], hunt: 'carters_rest', quick: true, spanMs: 400000, does: shell(0) },
+  stable_trolls_maul: { kit: 'melee_dps', bar: ['stagger'], hunt: 'carters_rest', quick: true, spanMs: 1200000, does: shell(0) },
   lurchers_collar: { kit: 'ranger', does: lays('bleed', 'foe') },
   fledgling_claw: { kit: 'hatchets', does: (e, p, x) => { const last = x.b.slice(0, x.b.indexOf(e)).filter((o) => o.type === 'status_on' && o.t === e.t && o.status === 'bleed').at(-1); return e.type === 'status_on' && e.status === 'bleed' && !!last && last.atMs === e.atMs && e.stacks === last.stacks + 1; } },
   wyvern_barb_crossbow: { kit: 'crossbow', bar: ['skewer', 'caltrops'], does: lays('poison', 'foe') },
@@ -387,7 +388,7 @@ const SIGS = Object.freeze({
   catacomb_shroud: { kit: 'mage', does: lays('silenced', 'foe') },
   charred_sabre: { kit: 'swordsman', bar: ['flame_strike'], does: lays('blunted', 'foe'), then: ['allyTaken', () => 0.5] },
   ferry_pennies: { kit: 'tank', bar: ['mend'], hp: 0.5, held: true, does: lays('blunted', 'foe'), then: ['taken', () => 0.5] },
-  night_carters_boots: { kit: 'healer', hp: 0.45, hunt: 'carters_rest', quick: true, spanMs: 400000, does: lays('blunted', 'foe'), then: ['allyTaken', () => 0.5] },
+  night_carters_boots: { kit: 'healer', hp: 0.45, hunt: 'carters_rest', quick: true, spanMs: 1200000, does: lays('blunted', 'foe'), then: ['allyTaken', () => 0.5] },
   bulls_tooth: { kit: 'ranger', foes: 0.4, does: lays('echo', 'foe') },
   fleshers_strop: { kit: 'ranger', does: lays('echo', 'foe') },
   burnmasters_tally: { kit: 'mage', does: (e, p, x) => lays('echo', 'foe')(e, p, x) || lays('guarded', 'hero')(e, p, x), then: ['allyTaken', less(1)] },

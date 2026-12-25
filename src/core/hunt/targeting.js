@@ -271,8 +271,10 @@ function inReachOf(inst, k) {
   const holds = holderTank(inst) === k;
   /* a non-holder takes only what is on a hero that is not a tank */
   const onNonTank = (m) => { const t = unitById(inst, m.target); return !!t && isAlly(k, t) && !isTank(t); };
-  /* the holding tank also takes one whose hold runs on a hero that is no tank: what a leap or a throw pulled off a shooter is waiting for it */
-  return engaged(inst, k).filter((m) => m.target !== k.id && (!(m.holdMs > 0) || (holds && onNonTank(m))) && cheb(m, k) <= CHALLENGE.radius && (holds || onNonTank(m)));
+  /* the holding tank also takes what a hero that is no tank holds: what a leap or Pinning Throw pulled off a shooter is waiting for it. (A Stalker that broke
+     off a Challenge halfway is held by nobody it is after: it has its time, as its role says.) */
+  const lent = (m) => holds && onNonTank(m) && heldThere(m, unitById(inst, m.target));
+  return engaged(inst, k).filter((m) => m.target !== k.id && (!(m.holdMs > 0) || lent(m)) && cheb(m, k) <= CHALLENGE.radius && (holds || onNonTank(m)));
 }
 
 /**
@@ -312,21 +314,23 @@ export function shedFrom(inst, sc, u) {
 
 /** Is monster `m` held where it is: its hold runs, and `on`, the hero it is after, is the one who holds it. A Stalker that broke off a Challenge halfway
     (monster-roles.js heldPm) is after somebody else with that hold still running, so it is loose. */
-export const heldThere = (m, on) => m.holdMs > 0 && !!on && (isTank(on) || on.role === 'skirmisher');
+export const heldThere = (m, on) => m.holdMs > 0 && !!on && (isTank(on) || on.role === 'skirmisher' || (m.statuses || []).some((st) => st.s === 'kept' && st.src === on.id && st.left > 0));
 
-/** Is monster `m` loose on an ally of hero `u` that is no tank (abilities.js `turnsMs`: what Pinning Throw takes first)? */
+/** Is monster `m` loose on an ally of hero `u` that is no tank (abilities.js `turnsMs`: what Pinning Throw and Shield Throw take first)? */
 export function looseOnAlly(inst, u, m) {
   const to = m.target === u.id ? null : unitById(inst, m.target), on = heldThere(m, to) ? null : to;
   return !!on && on.alive === true && isAlly(u, on) && !isTank(on);
 }
 
 /** PINNING THROW'S EFFECT (abilities.js `turnsMs`, `turns`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`;
-    so do the nearest loose ones within TURN_TILES of it, up to `n` in all. */
+    so do the nearest loose ones within TURN_TILES of it, up to `n` in all. Answers the ones that turned. */
 const TURN_TILES = 3;
 export function turnFrom(inst, sc, u, m, ms, n) {
   const loose = (o) => o.alive && looseOnAlly(inst, u, o);
   const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
-  for (const o of [...(loose(m) ? [m] : []), ...more].slice(0, n || 1)) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
+  const took = [...(loose(m) ? [m] : []), ...more].slice(0, n || 1);
+  for (const o of took) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
+  return took;
 }
 
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots

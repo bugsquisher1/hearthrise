@@ -18,7 +18,7 @@
 - Vender Equipamento de Sobra também vende cópias extras de uma peça melhor que a equipada e guarda as que um herói pode usar.
 - A Preparação da Caçada conta todas as melhorias que os heróis vão equipar e diz de qual bolsa cada uma vem.
 - O Relatório da Caçada leva à próxima área quando todos os heróis passaram dos níveis da atual.
-- O Analisador de Caçada mostra a XP por hora do grupo.
+- O Analisador de Caçada mostra o XP por hora do grupo.
 - O Inventário cabe na tela com o zoom do navegador reduzido.
 - O chat avisa quando perde a conexão.
 - Os controles deslizantes e as caixas de número aparecem certos no Firefox e no Safari.

@@ -18,7 +18,7 @@
 - „Sprzedaj zbędny sprzęt” sprzedaje też nadmiarowe sztuki sprzętu lepszego od założonego i zostawia te, których bohater może użyć.
 - Przygotowanie do polowania liczy każde ulepszenie, które bohaterowie założą, i podaje, z czyjej torby pochodzi.
 - Raport z polowania prowadzi do następnego łowiska, gdy wszyscy bohaterowie przekroczyli poziomy obecnego.
-- Analiza polowania pokazuje PD drużyny na godzinę.
+- Analiza polowania pokazuje XP drużyny na godzinę.
 - Ekwipunek mieści się na ekranie przy pomniejszonym widoku przeglądarki.
 - Czat informuje o utracie połączenia.
 - Suwaki i pola liczbowe wyglądają dobrze w Firefoksie i Safari.

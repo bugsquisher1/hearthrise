@@ -3704,7 +3704,7 @@ async function main() {
   const MINE = scopedMutants('tests/phone-touch.mjs', shard.list, { tag: shard.tag });
   if (!MINE.length) process.exit(0);
   const planted = oi > 0 ? MINE.filter(([name]) => name.split(' ')[0] === process.argv[oi + 1]) : MINE;
-  const clean = await cleanControl(() => rules(null, null, { blocks }), { argv: controlArgv() });
+  const clean = await cleanControl(() => rules(null, null, { blocks }), { argv: controlArgv(), samePlain: !blocks });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (PH-n); a plant that does not parse, a page step that throws, or a line with no rule id

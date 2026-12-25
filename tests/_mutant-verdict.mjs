@@ -31,9 +31,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const HARNESS = 'HARNESS';
 const firstLine = (e) => String(e && e.message !== undefined ? e.message : e).split('\n')[0];
@@ -198,8 +200,60 @@ export const missWhy = (why) => { const v = answerVerdict(why); return v.kind ==
    The nightly hands over no scope, so it still runs one per shard. Only a gated (HR_MUTANT_SCOPE) --shard run skips. */
 export const skipsShardControl = (env = process.env, argv = process.argv) => !!env.HR_MUTANT_SCOPE && argv.some((a) => a.startsWith('--shard='));
 
-/** A clean control: green, or the printed reason it is RED (1) / HARNESS (2). */
-export async function cleanControl(run, { env = process.env, argv = process.argv } = {}) {
+/* THE PLAIN RUN IS THIS JOB'S CLEAN CONTROL (2026-12-25). A job runs `node tests/x.mjs`, then `node tests/x.mjs --mutate`, whose clean
+   control is the same rules on the same tree on the same machine: 51 suites, each control its plain run again to the second (750 and 747 s,
+   329 and 329), 149 machine-minutes of v0.3.50's full run (51815862923). So a plain run that ends green on GitHub leaves a note, and a caller
+   that says `samePlain` (its control IS its plain run, the same call) takes that note for the control. The note answers only for the
+   same job and attempt, the same commit with the same edits on disk, the same switches and the same UTC day, for an hour; anything else, a
+   red plain run or a shard whose plain run is another job's, and the control runs as before. Off GitHub it always runs. */
+const NOTE_MS = 3600e3;
+/* the gate's own switches say which proofs run, never what a page does */
+const GATE_SWITCH = /^HR_(?:MUTANT_|GATE_|RELEASE_PROOFS|OWN_SWEEP|SLOT_)/;
+/** The commit and every edit on disk, as one line; null when git cannot say (then no note is left or read). */
+function treeOf() {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const h = createHash('sha256');
+  for (const args of [['rev-parse', 'HEAD'], ['diff', 'HEAD', '--no-ext-diff', '--binary'], ['ls-files', '--others', '--exclude-standard']]) {
+    const r = spawnSync('git', args, { cwd: root, maxBuffer: 1e9 });
+    if (r.status !== 0) return null;
+    h.update(r.stdout).update('\0');
+  }
+  return h.digest('hex');
+}
+/** Where this guard's note stands and what it must say, or null where there is no note to leave. */
+export function plainNote({ env = process.env, argv = process.argv, now = Date.now(), tree = treeOf } = {}) {
+  if (env.GITHUB_ACTIONS !== 'true' || !env.RUNNER_TEMP || !env.GITHUB_RUN_ID || !argv[1]) return null;
+  const at = tree();
+  if (!at) return null;
+  const said = Object.keys(env).filter((k) => (/^HR_/.test(k) && !GATE_SWITCH.test(k)) || k === 'TZ').sort().map((k) => k + '=' + env[k]);
+  const guard = basename(argv[1]);
+  const key = [guard, env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT, env.GITHUB_JOB, at, process.version, new Date(now).toISOString().slice(0, 10), ...said].join('\n');
+  return { file: join(env.RUNNER_TEMP, 'hr-plain-' + guard + '.json'), key };
+}
+/** Leaves the note when a plain run (no flag on its line) ends in exit 0. */
+export function leavePlainNote(code, o = {}) {
+  const { argv = process.argv, now = Date.now() } = o;
+  if (code !== 0 || argv.length > 2) return false;
+  const n = plainNote(o);
+  if (n) writeFileSync(n.file, JSON.stringify({ key: n.key, at: now }));
+  return !!n;
+}
+/** Seconds since this guard's plain run ended green here, on this very tree; null when no note says so. */
+export function plainGreenAgo(o = {}) {
+  const { now = Date.now() } = o;
+  const n = plainNote(o);
+  if (!n) return null;
+  try {
+    const { key, at } = JSON.parse(readFileSync(n.file, 'utf8'));
+    return key === n.key && now >= at && now - at < NOTE_MS ? Math.round((now - at) / 1000) : null;
+  } catch { return null; }
+}
+if (process.env.GITHUB_ACTIONS === 'true') process.on('exit', (code) => { try { leavePlainNote(code); } catch { /* no note: the control runs */ } });
+
+/** A clean control: green, or the printed reason it is RED (1) / HARNESS (2). `samePlain`: `run` is the caller's plain run, the same call. */
+export async function cleanControl(run, { env = process.env, argv = process.argv, samePlain = false, ago = plainGreenAgo } = {}) {
+  const s = samePlain ? ago() : null;
+  if (s !== null) return { code: 0, line: '  ✓ clean control green: the plain run of this job, ended ' + s + ' s ago on this same tree' };
   if (skipsShardControl(env, argv)) return { code: 0, line: '  clean control: the plain run in this workflow run is this shard\'s control (the nightly runs one per shard)' };
   let fails;
   try { fails = await run(); } catch (e) { return { code: 2, line: '  ✗ clean control HARNESS: ' + harnessFail('the run', e) }; }
@@ -335,6 +389,40 @@ async function caseSelftest(c = { caseVerdict, answerVerdict, caughtBy, missWhy 
     if (want === 'harness' && !/HARNESS, not a catch/.test(c.missWhy(why))) fails.push(`missWhy, ${label}: says ${JSON.stringify(c.missWhy(why))}, not HARNESS`);
   }
   return fails;
+}
+
+/* A plain run's note answers for one job, one tree and one hour, and for a caller that says its control is its plain run. */
+async function noteSelftest(n = { leavePlainNote, plainGreenAgo, cleanControl }) {
+  const dir = mkdtempSync(join(tmpdir(), 'hr-note-'));
+  try {
+    const env = { GITHUB_ACTIONS: 'true', RUNNER_TEMP: dir, GITHUB_RUN_ID: '1', GITHUB_RUN_ATTEMPT: '1', GITHUB_JOB: 'in-page-3' };
+    const plain = ['node', '/w/tests/x.mjs'], proof = [...plain, '--mutate', '--shard=1/3'], now = Date.UTC(2026, 11, 25, 12);
+    const o = (more) => ({ env, argv: proof, now: now + 5000, tree: () => 'a', ...more });
+    const wipe = () => rmSync(join(dir, 'hr-plain-x.mjs.json'), { force: true });
+    const out = [];
+    const want = (label, got, w) => { if (got !== w) out.push(`plain note, ${label}: ${got}, want ${w}`); };
+    n.leavePlainNote(1, { env, argv: plain, now, tree: () => 'a' });
+    want('after a red plain run', n.plainGreenAgo(o()), null);
+    n.leavePlainNote(0, { env, argv: [...plain, '--pure'], now, tree: () => 'a' });
+    want('after a run of part of the rules', n.plainGreenAgo(o()), null);
+    n.leavePlainNote(0, { env, argv: plain, now, tree: () => 'a' });
+    want('after a green one', n.plainGreenAgo(o()), 5);
+    want('under the gate\'s own switches', n.plainGreenAgo(o({ env: { ...env, HR_MUTANT_SCOPE: 'x', HR_OWN_SWEEP: '1' } })), 5);
+    want('on another tree', n.plainGreenAgo(o({ tree: () => 'b' })), null);
+    want('in another job', n.plainGreenAgo(o({ env: { ...env, GITHUB_JOB: 'in-page-4' } })), null);
+    want('in a later attempt', n.plainGreenAgo(o({ env: { ...env, GITHUB_RUN_ATTEMPT: '2' } })), null);
+    want('for another guard', n.plainGreenAgo(o({ argv: ['node', '/w/tests/y.mjs', '--mutate'] })), null);
+    want('in another interface', n.plainGreenAgo(o({ env: { ...env, HR_SITE_UI: 'iron' } })), null);
+    want('two hours on', n.plainGreenAgo(o({ now: now + 7200e3 })), null);
+    want('off GitHub', n.plainGreenAgo(o({ env: { ...env, GITHUB_ACTIONS: '' } })), null);
+    wipe();
+    want('with no note', n.plainGreenAgo(o()), null);
+    const red = miniChecks({ ruleFails: true }), code = async (x) => (await n.cleanControl(red, { env: {}, argv: [], ...x })).code;
+    want('a control that is its plain run', await code({ samePlain: true, ago: () => 5 }), 0);
+    want('a control that is its plain run, with no note', await code({ samePlain: true, ago: () => null }), 1);
+    want('a control that is not its plain run', await code({ ago: () => 5 }), 1);
+    return out;
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
 /* Many faults to one run: no two of a batch may answer for each other, and a fault whose own rule stayed green is never passed over. */
@@ -538,7 +626,16 @@ if (isMain(import.meta.url) && process.argv.includes('--selftest')) {
     ['any red line shows every fault of the run', { batchesOf, unshown: (b2, fails) => (fails.length ? [] : b2) }],
     ['a throw shows the fault its line names', { batchesOf, unshown: (b2, fails) => b2.filter(({ rules }) => !fails.some((f) => rules.includes(ruleOf(f)))) }],
   ]) { const f = batchSelftest(impl); console.log(f.length ? `  caught  planted: ${label}` : `  MISSED  planted: ${label}`); if (!f.length) batchMissed++; }
-  const bad = real.length + cases.length + caseMissed + batch.length + batchMissed + (old.length ? 0 : 1) + (always.length ? 0 : 1) + (never.length ? 0 : 1) + (nameless.length ? 0 : 1) + (unmeasured.length ? 0 : 1)
+  const notes = await noteSelftest();
+  for (const f of notes) console.log('  FAILED ' + f);
+  const N = { leavePlainNote, plainGreenAgo, cleanControl };
+  for (const [label, impl] of [
+    ['a red plain run leaves a note', { ...N, leavePlainNote: (c, o) => leavePlainNote(0, o) }],
+    ['a note answers for any tree', { ...N, plainGreenAgo: (o) => plainGreenAgo({ ...o, tree: () => 'a' }) }],
+    ['a note answers for any job', { ...N, plainGreenAgo: (o) => plainGreenAgo({ ...o, env: { ...o.env, GITHUB_JOB: 'in-page-3' } }) }],
+    ['every control takes the note', { ...N, cleanControl: (r, o) => cleanControl(r, { ...o, samePlain: true }) }],
+  ]) { const f = await noteSelftest(impl); console.log(f.length ? `  caught  planted: ${label}` : `  MISSED  planted: ${label}`); if (!f.length) batchMissed++; }
+  const bad = notes.length + real.length + cases.length + caseMissed + batch.length + batchMissed + (old.length ? 0 : 1) + (always.length ? 0 : 1) + (never.length ? 0 : 1) + (nameless.length ? 0 : 1) + (unmeasured.length ? 0 : 1)
     + plantFails.length + (plantBlind.length ? 0 : 1);
   console.log(bad ? `_mutant-verdict --selftest: ${bad} FAILED` : '_mutant-verdict --selftest: a throw before the rule, a thrown run, an unnamed fail and AW-x are HARNESS, each naming the guard line that threw; a named rule is a catch; the old any-fail rule is caught; a case runner\'s throwing mutant (a copy that cannot load, a case that throws) and its fixture line read NOT caught, and the old `!!why` score is caught');
   process.exit(bad ? 1 : 0);

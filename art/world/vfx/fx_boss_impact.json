@@ -2,16 +2,16 @@
   "id": "fx_boss_impact",
   "class": "vfx",
   "style": "s1",
-  "drawn": "tools/world-art/import-hit-fx-2026-12-07.mjs",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
   "material": "light",
   "source": "fx_boss_impact.png",
   "frame": [
-    48,
-    48
+    55,
+    57
   ],
   "anchor_px": [
-    24,
-    24
+    27,
+    28
   ],
   "footprint": [
     1,
@@ -21,12 +21,12 @@
   "anims": [
     {
       "name": "play",
-      "fps": 20,
+      "fps": 14,
       "loop": false,
       "dirs": {
-        "s": 4
+        "s": 7
       }
     }
   ],
-  "notes": "PixelLab vfx_workbench impact_burst, 48 px, torch ramp (effect 7ab93015). Imported by tools/world-art/import-hit-fx-2026-12-07.mjs: pixels unscaled."
+  "notes": "A boss's blow: three claw rips in a burst of splinters and stone. PixelLab, art/world-src/gen-2026-12-25-icons/fx/boss_blow-2, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

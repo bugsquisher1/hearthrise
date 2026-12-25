@@ -2,21 +2,22 @@
   "id": "fx_power_strike",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
   "material": "light",
   "source": "fx_power_strike.png",
   "frame": [
-    34,
-    31
+    38,
+    39
   ],
   "anchor_px": [
-    15,
+    19,
     19
   ],
   "footprint": [
     1,
     1
   ],
-  "blend": "add",
+  "blend": "over",
   "anims": [
     {
       "name": "play",
@@ -27,5 +28,5 @@
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/power_strike by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "A heavy chop landing in sparks. PixelLab, art/world-src/gen-2026-12-25-icons/fx/power_strike-2, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

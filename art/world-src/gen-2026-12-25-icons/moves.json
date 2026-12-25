@@ -811,6 +811,90 @@
     "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the glowing sledgehammer in both hands.",
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
+  },
+  "rook_poacher": {
+   "still": "bosses/rook_poacher-71.png",
+   "dir": "south",
+   "seed": 71,
+   "canvas": 112,
+   "words": "A tall gaunt poacher boss in a long ragged coat sewn from black rook feathers, a wide brimmed black hat, a bone white rook skull mask with a long beak, a tall dark longbow in one hand and a live black rook sitting on his other shoulder.",
+   "act": {
+    "idle": "stands ready, breathing slowly, the feather coat stirring a little, the rook on his shoulder turning its head, the longbow held at his side, feet planted.",
+    "walk": "stalks forward on the spot with long slow steps in a looping stride, the feather coat swaying, the longbow held at his side, the rook staying on his shoulder.",
+    "attack": "raises the longbow, draws the string all the way back and holds it for a moment, then lets the arrow fly at the target straight in front, then lowers the bow and returns to the same stance.",
+    "hit": "is rocked by a blow: the shoulders jolt back, the coat flares and the rook lifts its wings, then he settles back into the same stance.",
+    "death": "staggers, drops to his knees, falls over heavily onto one side with his bow beside him and ends lying flat and completely still on the ground."
+   }
+  },
+  "sir_yew": {
+   "still": "bosses/sir_yew-75.png",
+   "dir": "south",
+   "seed": 75,
+   "canvas": 128,
+   "words": "A huge armored knight grown out of a yew hedge: dark steel helmet with a black slit, a crown of bare twigs, shoulder plates and armor of dense clipped green leaves, a dark red cape, brown root legs and root hands, a giant two handed steel sword.",
+   "act": {
+    "idle": "stands tall with both root hands on the giant sword, breathing slowly, the leaves of his armor stirring and the cape swaying a little, feet planted.",
+    "walk": "strides forward on the spot with slow heavy steps on his root legs in a looping stride, both hands on the giant sword, the cape swaying.",
+    "attack": "lifts the giant sword high over his head with both hands and holds it there for a moment, then brings it all the way down to the ground in front of him, then returns to the same stance.",
+    "hit": "is rocked by a blow: the shoulders jolt back and a few leaves shake loose, then he settles back into the same stance with both hands on the sword.",
+    "death": "drops to his knees, the leaf armor sags and browns, he falls over heavily onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "sergeant_brill": {
+   "still": "bosses/sergeant_brill-77.png",
+   "dir": "south",
+   "seed": 77,
+   "canvas": 112,
+   "words": "A stocky veteran sergeant boss in heavy plate armor with a red and white striped tabard, a steel helmet with a tall red crest, a grey moustache, a bundle of captured swords on his back, a tall axe headed halberd in one hand.",
+   "act": {
+    "idle": "stands ready with the halberd upright beside him, breathing slowly, the red crest swaying a little, feet planted.",
+    "walk": "marches forward on the spot with heavy even steps in a looping stride, the halberd upright in one hand.",
+    "attack": "swings the halberd up high over his shoulder with both hands and holds it there for a moment, then chops it all the way down at the target straight in front, then returns to the same stance.",
+    "hit": "is rocked by a blow: the shoulders jolt back and the crested helmet dips, then he settles back into the same stance, still holding the halberd.",
+    "death": "staggers, drops to his knees, falls over heavily onto one side with his halberd beside him and ends lying flat and completely still on the ground."
+   }
+  },
+  "chief_coppercap": {
+   "still": "bosses/chief_coppercap-83.png",
+   "dir": "south",
+   "seed": 83,
+   "canvas": 128,
+   "words": "A huge fat goblin chief boss with an upturned copper cooking pot as a helmet, a grinning mouth of crooked teeth, a white fur collar, a necklace of copper lids, bare green belly, a long ladle full of molten copper in one hand and a big steel cleaver in the other.",
+   "act": {
+    "idle": "stands ready breathing heavily, his big belly rising and falling, the molten copper glowing in the ladle, feet planted.",
+    "walk": "waddles forward on the spot with heavy steps in a looping stride, belly swaying, the ladle in one hand and the cleaver in the other.",
+    "attack": "lifts the big cleaver high over his head and holds it there for a moment, then chops it hard down at the target straight in front, then returns to the same stance. The ladle stays in the other hand.",
+    "hit": "is rocked by a blow: the belly shakes, the shoulders jolt back and the copper pot slips over his eyes, then he settles back into the same stance.",
+    "death": "staggers, falls over heavily onto his back, the copper pot stays on his head, and he ends lying flat and completely still on the ground."
+   }
+  },
+  "the_old_furnace": {
+   "still": "bosses/the_old_furnace-85.png",
+   "dir": "south",
+   "seed": 85,
+   "canvas": 128,
+   "words": "A huge walking iron furnace boss: a round body of rusted riveted iron plates with a barred grate full of roaring orange fire, a bent iron chimney on top, thick stovepipe arms with big iron fists, heavy stone block feet.",
+   "act": {
+    "idle": "stands in place, the fire behind the grate flickering brighter and dimmer, a little smoke rising from the chimney, feet planted.",
+    "walk": "stomps forward on the spot with slow heavy steps in a looping stride, big iron fists swinging, the fire glowing behind the grate.",
+    "attack": "lifts both big iron fists high over its body and holds them there for a moment, then slams both down hard on the ground in front of it, then returns to the same stance.",
+    "hit": "is rocked by a blow: the whole iron body tilts back and sparks jump from the grate, then it settles upright.",
+    "death": "sinks down with a shudder, its arms fall off its sides, the fire goes dark, and it ends as a cold broken iron furnace lying completely still on the ground."
+   }
+  },
+  "hobgoblin_foreman": {
+   "still": "bosses/hobgoblin_foreman-88.png",
+   "dir": "south",
+   "seed": 88,
+   "canvas": 112,
+   "words": "A tall broad orange skinned hobgoblin foreman boss with small tusks, an iron collar, black iron shoulder guards, a long brown leather apron, a coiled whip in one hand and a big square iron hammer in the other.",
+   "act": {
+    "idle": "stands ready breathing slowly, the big hammer hanging in one hand and the coiled whip in the other, feet planted.",
+    "walk": "strides forward on the spot with heavy steps in a looping stride, the big hammer in one hand and the coiled whip in the other.",
+    "attack": "lifts the big iron hammer high over his head and holds it there for a moment, then smashes it all the way down at the target straight in front, then returns to the same stance. The coiled whip stays in the other hand.",
+    "hit": "is rocked by a blow: the shoulders jolt back and the head snaps aside, then he settles back into the same stance, still holding the hammer.",
+    "death": "staggers, drops to his knees, falls over heavily onto one side with his hammer beside him and ends lying flat and completely still on the ground."
+   }
   }
  }
 }

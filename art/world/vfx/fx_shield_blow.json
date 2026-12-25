@@ -1,0 +1,32 @@
+{
+  "id": "fx_shield_blow",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
+  "material": "light",
+  "source": "fx_shield_blow.png",
+  "frame": [
+    36,
+    32
+  ],
+  "anchor_px": [
+    18,
+    16
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "A shield's slam: a cracked shock of pale steel. PixelLab, art/world-src/gen-2026-12-25-icons/fx/shield_blow-1, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
+}

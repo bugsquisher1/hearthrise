@@ -59,30 +59,38 @@ function framesOf(r) {
   const sheet = decodePNG(readFileSync(join(SRC, r.file + '.png')));
   if (INK.has(r.file)) bloodied(sheet);
   const all = JSON.parse(readFileSync(join(SRC, r.file + '.json'), 'utf8')).frames.map((f) => f.frame);
-  const ims = r.frames.map((k) => crop(sheet, all[k].x, all[k].y, all[k].w, all[k].h)), last = ims[ims.length - 1];
-  for (let k = 1; k <= r.out; k++) {
-    const im = crop(last, 0, 0, last.width, last.height), left = 16 * (1 - k / (r.out + 1));
-    for (let i = 0; i < im.width * im.height; i++) if (ORDER[((i / im.width | 0) % 4) * 4 + (i % im.width) % 4] >= left) im.data.fill(0, i * 4, i * 4 + 4);
-    ims.push(im);
-  }
-  return ims;
+  return thinned(r.frames.map((k) => crop(sheet, all[k].x, all[k].y, all[k].w, all[k].h)), r.out);
 }
 
-/** One sprite's sheet and sidecar. */
-export function made(id, r) {
-  const ims = framesOf(r); let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+/** `ims` and `out` more frames that thin the last one away. */
+export function thinned(ims, out) {
+  const last = ims[ims.length - 1], all = ims.slice();
+  for (let k = 1; k <= out; k++) {
+    const im = crop(last, 0, 0, last.width, last.height), left = 16 * (1 - k / (out + 1));
+    for (let i = 0; i < im.width * im.height; i++) if (ORDER[((i / im.width | 0) % 4) * 4 + (i % im.width) % 4] >= left) im.data.fill(0, i * 4, i * 4 + 4);
+    all.push(im);
+  }
+  return all;
+}
+
+/** One sprite's sheet and sidecar, from its frames in order (`ims`), cut to the box they share. `o`: { sits, drawn, notes, fps, loop }. */
+export function packed(id, ims, o) {
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
   for (const im of ims) for (let i = 0; i < im.width * im.height; i++) if (solid(im, i)) { const x = i % im.width, y = (i / im.width) | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   if (x1 < 0) throw new Error(id + ': every frame is empty');
   const w = x1 - x0 + 1, h = y1 - y0 + 1, sheet = createImage(w * ims.length, h);
   ims.forEach((im, i) => blit(sheet, im, x0, y0, w, h, i * w, 0));
   const side = {
-    id, class: 'vfx', style: 's1', drawn: 'tools/world-art/import-weapon-fx-2026-12-24.mjs', material: 'light', source: id + '.png',
-    frame: [w, h], anchor_px: [Math.floor(w / 2), r.sits === 'foot' ? h - 1 : Math.floor(h / 2)], footprint: [1, 1], blend: 'over',
-    anims: [{ name: 'play', fps: FPS, loop: false, dirs: { s: ims.length } }],
-    notes: r.note + ' PixelLab, art/world-src/gen-2026-12-24-fx/raw/' + r.file + ', imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled.',
+    id, class: 'vfx', style: 's1', drawn: o.drawn, material: 'light', source: id + '.png',
+    frame: [w, h], anchor_px: [Math.floor(w / 2), o.sits === 'foot' ? h - 1 : Math.floor(h / 2)], footprint: [1, 1], blend: 'over',
+    anims: [{ name: 'play', fps: o.fps, loop: o.loop, dirs: { s: ims.length } }],
+    notes: o.notes,
   };
   return { png: encodePNG(sheet), json: JSON.stringify(side, null, 2) + '\n' };
 }
+
+export const made = (id, r) => packed(id, framesOf(r), { sits: r.sits, fps: FPS, loop: false, drawn: 'tools/world-art/import-weapon-fx-2026-12-24.mjs',
+  notes: r.note + ' PixelLab, art/world-src/gen-2026-12-24-fx/raw/' + r.file + ', imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled.' });
 
 if (isMain(import.meta.url)) {
   const check = process.argv.includes('--check'), drift = [];

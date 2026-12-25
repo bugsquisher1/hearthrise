@@ -75,6 +75,7 @@
 //         server's own tiles (marks.js markOfEvent on the ground's grid) and the mark fills in even steps over its windup, on the
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
+//   SC-43 A SHIELD THAT IS UP SHOWS ON EVERY HERO: its ring stands on each one who holds a shield now, a party mate as well as the viewed one
 //   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
@@ -1130,6 +1131,17 @@ async function rules(M) {
       'a shell with no end seen stops by its own length, and a corpse wears none');
   }
 
+  { // SC-43: a shield's ring stands on every hero that holds one, for as long as it holds, never on the viewed hero alone
+    const clock = { t: C0 }, cs = session(M, clock, [envelope(7, S0)]);
+    await cs.load();
+    let held = {};
+    cs.live = { gainsSince: () => ({ playedAt: () => ({ heroes: held }) }) };
+    const v = viewer(M, cs), rings = (ms, h) => { held = h; const f = v.at(at(S0 + ms)); return [1, 2].filter((u) => f.fx.some((x) => x.id === 'fx_arcane_barrier' && x.x === unitOf(f, u).x && x.y === unitOf(f, u).y)).join(); };
+    const got = [rings(100, { 1: { shield: 0 }, 2: { shield: 40 } }), rings(700, { 1: { shield: 9 }, 2: { shield: 31 } }), rings(1300, { 1: { shield: 9 }, 2: { shield: 0 } })];
+    ok('SC-43', JSON.stringify(got) === '["2","1,2","1"]', 'the ring is on the heroes who hold a shield now: ' + JSON.stringify(got));
+    ok('SC-43', M.SH.shieldsOn([{ unit: 2, id: 'x', x: 1, y: 1, under: true }], () => 5, 0, () => 1).length === 0, 'a fallen hero wears no ring');
+  }
+
   { // SC-30: COMBAT FEEDBACK (lane/hunt-atmosphere 12-06). The boss (103) targets the viewed tank (1), then the ranger (2): its aim
     // names the engine's hero; a blow taking a quarter of the rat's max HP prints heavy, a light one does not; a landed blow throws chips
     const clock = { t: C0 };
@@ -1507,7 +1519,8 @@ const MUTANTS = [
   ['a broken shell stays on the monster (SC-16)', 'src/hunt-view/shells.js', "  if (held) shells.set(ev.t, [held[0], Math.min(held[1], start)]);\n", ''],
   ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
   ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
-  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); break;\n", ''],
+  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "case 'spell_end': marks.close(ev.u); if", "case 'spell_end': if"],
+  ['a mate under a barrier looks bare (SC-43)', 'src/hunt-view/scene.js', ".concat(units.filter((d) => isHero(d.unit))), (u) => (read.play", ", (u) => (read.play"],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
   ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],
   ['a mark fills on a clock of its own (SC-16)', 'src/hunt-view/spell-marks.js', 'const f = Math.min(1, (now - m.start) / (m.lands - m.start));', 'const f = 1;'],

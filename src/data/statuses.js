@@ -204,7 +204,7 @@ const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);
 /* a monster casts no rune: its status has one tier */
 const ONE_TIER = Object.freeze([1000]);
 /* a crafted meal's or drink's effect on the hero (src/data/supply-perks.js): a drink's 10 s, a meal's a minute */
-const supply = (id, name, key, kind, fx) => Object.freeze({ id, name, key, hidden: true, supply: kind, durationMs: kind === 'drink' ? 10000 : 60000, maxStacks: 1, ...fx });
+const supply = (id, name, key, kind, fx) => Object.freeze({ id, name, key, hidden: true, supply: kind, durationMs: kind === 'drink' ? 20000 : 60000, maxStacks: 1, ...fx });
 
 /* The five rune tiers (src/data/runes.js): Rend's bleed lands +10% a tier above Chalked, the step every rune spell takes
    (runes.js RUNE_TIERS stepPm), so a Graven Rupture Rune's bleed ticks 1.4x a Chalked one's.
@@ -407,39 +407,39 @@ export const STATUSES = Object.freeze({
     takenPm: 100, healCutPm: Object.freeze({ hero: 250, monster: 250 }) }),
   choking: Object.freeze({ id: 'choking', name: 'Choking', key: 'foe_choke', hidden: true, counter: 'siege_bolt', durationMs: 8000, maxStacks: 1, dealtPm: -350 }),
   /* THE CRAFTED SUPPLIES (Tyler 2026-12-25; which item leaves which: src/data/supply-perks.js). Hidden: no bar condition reads one. PROVISIONAL
-     until Tyler picks the numbers. DRINKS, 10 s: */
-  quick_step: supply('quick_step', 'Quick Step', 'supply_speed', 'drink', { speedPm: 200 }),
-  limber: supply('limber', 'Limber', 'supply_quick', 'drink', { quickPm: 250 }),
-  high_color: supply('high_color', 'High Color', 'supply_deals', 'drink', { dealtPm: 50 }),
-  good_cheer: supply('good_cheer', 'Good Cheer', 'supply_heals', 'drink', { healPm: 100 }),
+     until Tyler picks the numbers. DRINKS, 20 s: */
+  quick_step: supply('quick_step', 'Quick Step', 'supply_speed', 'drink', { speedPm: 300 }),
+  limber: supply('limber', 'Limber', 'supply_quick', 'drink', { quickPm: 112 }),
+  high_color: supply('high_color', 'High Color', 'supply_deals', 'drink', { dealtPm: 80 }),
+  good_cheer: supply('good_cheer', 'Good Cheer', 'supply_heals', 'drink', { healPm: 150 }),
   clear_head: supply('clear_head', 'Clear Head', 'supply_cools', 'drink', { coolPm: 150 }),
   fire_in_hand: supply('fire_in_hand', 'Fire in Hand', 'supply_hits', 'drink', { onHit: 'cordial_burn' }),
   /* MEALS, a minute: */
-  well_fed: supply('well_fed', 'Well Fed', 'supply_gains', 'meal', { gainPm: 100 }),
+  well_fed: supply('well_fed', 'Well Fed', 'supply_gains', 'meal', { gainPm: 150 }),
   wolfish: supply('wolfish', 'Wolfish', 'supply_hits', 'meal', { onHit: 'wolf_bite' }),
   light_supper: supply('light_supper', 'Light Supper', 'supply_quick', 'meal', { quickPm: 112 }),
-  thick_set: supply('thick_set', 'Thickset', 'supply_takes', 'meal', { takenPm: -40 }),
+  thick_set: supply('thick_set', 'Thickset', 'supply_takes', 'meal', { takenPm: -60 }),
   bristle_bones: supply('bristle_bones', 'Fish Bones', 'supply_thorns', 'meal', { thorns: true, blowPm: 200, tierPermille: ONE_TIER, damageType: 'physical' }),
-  clear_broth: supply('clear_broth', 'Clear Broth', 'supply_costs', 'meal', { costPm: -100 }),
-  hard_shelled: supply('hard_shelled', 'Hard-Shelled', 'supply_takes', 'meal', { takenPm: -70 }),
-  sword_arm: supply('sword_arm', 'Sword Arm', 'supply_deals', 'meal', { dealtPm: 50 }),
+  clear_broth: supply('clear_broth', 'Clear Broth', 'supply_costs', 'meal', { costPm: -200 }),
+  hard_shelled: supply('hard_shelled', 'Hard-Shelled', 'supply_takes', 'meal', { takenPm: -100 }),
+  sword_arm: supply('sword_arm', 'Sword Arm', 'supply_deals', 'meal', { dealtPm: 80 }),
   cold_hands: supply('cold_hands', 'Cold Hands', 'supply_hits', 'meal', { onHit: 'frostfin_chill' }),
-  blood_up: supply('blood_up', 'Blood Up', 'supply_leech', 'meal', { leechPm: 50 }),
-  moonlit: supply('moonlit', 'Moonlit', 'supply_wards', 'meal', { wardPm: -150 }),
+  blood_up: supply('blood_up', 'Blood Up', 'supply_leech', 'meal', { leechPm: 50, dealtPm: 50 }),
+  moonlit: supply('moonlit', 'Moonlit', 'supply_wards', 'meal', { wardPm: -200 }),
   /* what they leave on a monster */
   cordial_burn: Object.freeze({ id: 'cordial_burn', name: 'Burning', key: 'burning', hidden: true,
-    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'ember' }),
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'ember' }),
   wolf_bite: Object.freeze({ id: 'wolf_bite', name: 'Bitten', key: 'charge_wound', hidden: true,
-    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 30, tierPermille: ONE_TIER, damageType: 'physical' }),
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 30, tierPermille: ONE_TIER, damageType: 'physical' }),
   frostfin_chill: Object.freeze({ id: 'frostfin_chill', name: 'Slowed', key: 'chill', hidden: true, durationMs: 3000, maxStacks: 1, slowPm: 100 }),
   /* CHARGES, by metal: each basic attack that lands leaves its own */
   iron_barbs: Object.freeze({ id: 'iron_barbs', name: 'Iron Barbs', key: 'charge_wound', hidden: true,
-    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'physical' }),
-  steel_edge: Object.freeze({ id: 'steel_edge', name: 'Winded', key: 'charge_dull', hidden: true, durationMs: 4000, maxStacks: 1, dealtPm: -40 }),
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'physical' }),
+  steel_edge: Object.freeze({ id: 'steel_edge', name: 'Winded', key: 'charge_dull', hidden: true, durationMs: 4000, maxStacks: 1, dealtPm: -70 }),
   mithril_light: Object.freeze({ id: 'mithril_light', name: 'Light Hand', key: 'charge_quick', hidden: true, durationMs: 4000, maxStacks: 1, quickPm: 112 }),
-  rune_mark: Object.freeze({ id: 'rune_mark', name: 'Rune-Marked', key: 'charge_mark', hidden: true, durationMs: 4000, maxStacks: 1, takenPm: 40 }),
+  rune_mark: Object.freeze({ id: 'rune_mark', name: 'Rune-Marked', key: 'charge_mark', hidden: true, durationMs: 4000, maxStacks: 1, takenPm: 70 }),
   ember_heads: Object.freeze({ id: 'ember_heads', name: 'Ember Splinters', key: 'charge_wound', hidden: true,
-    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 60, tierPermille: ONE_TIER, damageType: 'ember' }),
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 80, tierPermille: ONE_TIER, damageType: 'ember' }),
   first_light: Object.freeze({ id: 'first_light', name: 'First Light', key: 'charge_mend', hidden: true, durationMs: 1000, maxStacks: 1, mendsPm: 10 }),
   colors_raised: Object.freeze({ id: 'colors_raised', name: 'Raise the Colors', key: 'foe_colors', hidden: true, counter: 'unwrite', durationMs: 12000, maxStacks: 1, dealtPm: 300 }),
 });

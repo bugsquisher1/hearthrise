@@ -87,7 +87,7 @@ const cases = {
     if (SE.coolOf(T.h, 8000) !== 8000 || SE.paceOf(G.h) !== 3200) return 'an effect that is not worn moved a clock';
     const C = under(M, SP, 'carrot_juice');
     M.damage.restart(C.h, C.inst); M.damage.restart(T.h, T.inst);
-    return C.h.swingLeftMs === 1600 && T.h.swingLeftMs === 2000 ? null : 'Limber swings every ' + C.h.swingLeftMs + ' ms, a hero without it every ' + T.h.swingLeftMs;
+    return C.h.swingLeftMs === 1800 && T.h.swingLeftMs === 2000 ? null : 'Limber swings every ' + C.h.swingLeftMs + ' ms, a hero without it every ' + T.h.swingLeftMs;
   },
   'hits-harder-takes-less': async (M) => {
     const SP = await load(M, 'src/core/hunt/supply-perks.js'), S = M.ST.STATUSES;

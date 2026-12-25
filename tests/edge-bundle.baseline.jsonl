@@ -339,3 +339,4 @@
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
 {"id":"28a3b2bf","on":"2026-12-25","fn":"hr-accrue","bytes":11430,"why":"crafted drinks, meals, arrows, bolts and whetstones each have an effect of their own: 26 status rows, src/data/supply-perks.js and src/core/hunt/supply-perks.js, all read by the hunt engine"}
+{"id":"87869d4b","on":"2026-12-25","fn":"hr-accrue","bytes":13,"why":"Cooked Shark's effect carries two numbers (13 bytes): the strengths set on the real-party test"}

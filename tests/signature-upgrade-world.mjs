@@ -85,7 +85,7 @@ async function main() {
       { after, said: await words(page, INV + ' .hw-co') });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(600);
-    await page.click(INV + ' [data-piece="' + id + '"]').catch(() => {});
+    /* Esc leads back to the Item Details the page was opened from, so nothing is clicked again (a second click on the item would close them) */
     const still = await words(page, INV + ' .iv-item, ' + INV + ' .iv');
     await shot(page, 'klub-upgraded');
     step('UW-4 its details keep the name and the effect', /Klappa/.test(still) && /third|3 or more|Sweeping Blow/i.test(still), still.slice(0, 600));

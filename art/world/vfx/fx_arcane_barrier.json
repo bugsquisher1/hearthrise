@@ -6,12 +6,12 @@
   "material": "light",
   "source": "fx_arcane_barrier.png",
   "frame": [
-    45,
-    57
+    47,
+    18
   ],
   "anchor_px": [
-    22,
-    28
+    23,
+    9
   ],
   "footprint": [
     1,
@@ -28,5 +28,5 @@
       }
     }
   ],
-  "notes": "A shield that is up: a whole ring round the body for as long as it holds. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
+  "notes": "A shield that is up: four small wards circling the body for as long as it holds. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

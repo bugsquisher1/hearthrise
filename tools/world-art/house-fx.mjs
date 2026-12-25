@@ -3,7 +3,7 @@
 //
 //   fx_shield_blow              Shield Bash on its target: a steel shield face, then the burst in white, steel and muted gold (it was blue, and read as ice)
 //   fx_cast_knight_shield_bash  the same shield, raised by the tank who bashes (it was a white disc)
-//   fx_arcane_barrier           a shield that is UP: one whole bright ring round the body, six runes walking round it, for as long as it holds
+//   fx_arcane_barrier           a shield that is UP: four small blue wards circling the body for as long as it holds
 //   fx_hunters_mark             a bone and green sigil over the marked one. Red is kept for danger and for the target ring, so it holds none
 //
 // The shapes are the ability's own icon each time (assets/icons-bundle/pixel/abilities), so the bar and the field name one thing alike. The burst is
@@ -70,24 +70,25 @@ function shieldRaised() {
   });
 }
 
-/* a shield that is up: half its width and height, how many runes walk round it, frames in its loop */
-const RING = Object.freeze({ rx: 20, ry: 26, runes: 6, frames: 12 });
-/** The ring: one bright pixel line with a dark one outside it, never broken, a glass light fixed at its upper left, and its runes a sixth of the way on by the loop's end. */
+/* one ward of the barrier: a small blue shield, lit from the upper left; the far ones are smaller and darker */
+const WARD = Object.freeze(['.nnnnn.', 'nBwBbbn', 'nBBbbbn', 'nBbbbbn', '.nBbbn.', '..nbn..', '...n...']);
+const FAR_WARD = Object.freeze(['nnnnn', 'nbbbn', 'nbbbn', '.nbn.', '..n..']);
+/* the circle they walk: half its width and height, how many walk it, frames in its loop, half the body they pass behind */
+const ORBIT = Object.freeze({ rx: 20, ry: 6, wards: 4, frames: 12, body: 10 });
+/**
+ * A shield that is up: small wards circling the body at the chest, near ones over it, trailing light, and far ones behind it. A whole ring round the
+ * body was tried first and read as a selection box from an image editor (2026-12-25): a barrier is made of shields, never of an outline.
+ */
 function barrier() {
-  const { rx, ry, runes, frames } = RING, w = rx * 2 + 9, h = ry * 2 + 9, cx = w >> 1, cy = h >> 1, out = [];
-  const walk = 720;
-  const put = (img, r1, r2, ink, from = 0, to = 360) => { for (let k = 0; k <= walk; k++) { const t = ((from + ((to - from) * k) / walk) * Math.PI) / 180; dot(img, Math.round(cx + Math.cos(t) * r1), Math.round(cy + Math.sin(t) * r2), ink); } };
+  const { rx, ry, wards, frames, body } = ORBIT, w = rx * 2 + 9, h = ry * 2 + 11, cx = w >> 1, cy = h >> 1, out = [];
+  const at = (t) => [Math.round(cx + Math.cos(t) * rx), Math.round(cy + Math.sin(t) * ry), Math.sin(t) < -0.12];
+  const behind = (x, far) => far && Math.abs(x - cx) < body;   // the body stands before the far side of the circle
   for (let f = 0; f < frames; f++) {
-    const im = createImage(w, h);
-    put(im, rx + 1, ry + 1, 'n');
-    put(im, rx, ry, 'b');
-    put(im, rx, ry, 'B', 195, 262);
-    put(im, rx - 3, ry - 3, 'B', 208, 232);
-    put(im, rx - 3, ry - 3, 'b', 238, 246);
-    for (let r = 0; r < runes; r++) {
-      const t = ((r + f / frames) / runes) * 2 * Math.PI, x = Math.round(cx + Math.cos(t) * rx), y = Math.round(cy + Math.sin(t) * ry);
-      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.abs(a) + Math.abs(b) < 4) dot(im, x + a, y + b, 'n');
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) dot(im, x + a, y + b, a || b ? 'B' : 'b');
+    const im = createImage(w, h), angles = Array.from({ length: wards }, (_, r) => ((r + f / frames) / wards) * 2 * Math.PI).sort((a, b) => Math.sin(a) - Math.sin(b));
+    for (const t of angles) {
+      for (let q = 26; q >= 9; q--) { const [x, y, far] = at(t - q * 0.035); if (!far) dot(im, x, y, q > 20 ? 'n' : q > 14 ? 'b' : 'B'); }
+      const [x, y, far] = at(t), rows = far ? FAR_WARD : WARD, x0 = x - (rows[0].length >> 1), y0 = y - (rows.length >> 1);
+      rows.forEach((line, j) => [...line].forEach((c, i) => { if (c !== '.' && !behind(x0 + i, far)) dot(im, x0 + i, y0 + j, c); }));
     }
     out.push(im);
   }
@@ -105,7 +106,7 @@ const DRAWN = 'tools/world-art/house-fx.mjs';
 export const HOUSE_FX = Object.freeze({
   fx_shield_blow: { frames: shieldBlow, fps: 14, loop: false, sits: 'mid', notes: 'Shield Bash lands: a steel shield face, then white, steel and muted gold. Its burst is PixelLab, art/world-src/gen-2026-12-25-icons/fx/shield_blow-1, its cold colors turned to metal.' },
   fx_cast_knight_shield_bash: { frames: shieldRaised, fps: 16, loop: false, sits: 'mid', notes: 'The tank who bashes raises the shield of the ability\'s icon.' },
-  fx_arcane_barrier: { frames: barrier, fps: 8, loop: true, sits: 'mid', notes: 'A shield that is up: a whole ring round the body for as long as it holds.' },
+  fx_arcane_barrier: { frames: barrier, fps: 8, loop: true, sits: 'mid', notes: 'A shield that is up: four small wards circling the body for as long as it holds.' },
   fx_hunters_mark: { frames: sight, fps: 6, loop: true, sits: 'foot', gap: 9, notes: "Hunter's Mark: a bone and green sigil over the marked one, clear of the health bar and the target's caret. Red is kept for danger." },
 });
 

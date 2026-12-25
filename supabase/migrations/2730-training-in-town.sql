@@ -56,17 +56,20 @@
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §1 THE ONE QUESTION ──
+-- This and hr_hunt_away_of are plpgsql: every settle asks them, and PostgreSQL 17 plans a SQL body again on each call (tests/settle-budget.mjs SB-3).
 create or replace function public.hr_hunt_away(p_hunt text)
-returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
   -- Is a session on this ground a hunt, which takes its hero out of town? No session (null) or a training ground: no.
-  select p_hunt is not null and not exists (select 1 from public.hr_training_grounds g where g.hunt_id = p_hunt)
-$fn$;
+  return (select p_hunt is not null and not exists (select 1 from public.hr_training_grounds g where g.hunt_id = p_hunt));
+end $fn$;
 create or replace function public.hr_hunt_away_of(p_user uuid, p_slot integer)
-returns uuid language sql stable security definer set search_path = public, pg_catalog as $fn$
+returns uuid language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
   -- The hunt this hero is out on, or null: in town, at a job or in training.
-  select h.id from public.hunt_sessions h
-   where h.user_id = p_user and h.slot = p_slot and h.ended_at is null and public.hr_hunt_away(h.hunt_id) limit 1
-$fn$;
+  return (select h.id from public.hunt_sessions h
+   where h.user_id = p_user and h.slot = p_slot and h.ended_at is null and public.hr_hunt_away(h.hunt_id) limit 1);
+end $fn$;
 create or replace function public.hr_trains(p_user uuid, p_slot integer)
 returns boolean language sql stable set search_path = public, pg_catalog as $fn$
   select exists (select 1 from public.hunt_sessions h join public.hr_training_grounds g on g.hunt_id = h.hunt_id

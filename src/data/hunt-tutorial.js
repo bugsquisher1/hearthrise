@@ -1348,7 +1348,7 @@ const SAY = Object.freeze({
     return d ? { title: t('coach.depth_title', { depth: d.depth, of: d.of || DEPTHS }), text: t('coach.depth') } : null;
   },
   king_call: (f) => (f.kingCall ? { text: t('coach.king_call', { count: f.kingCall.need }), textIn: t('coach.king_call_in'), ring: { hunt: SEWER } } : null),
-  bold_choice: (f) => (f.floored && HUNT_INDEX[f.floored] ? { text: t('coach.bold_choice', { ground: HUNT_INDEX[f.floored].name }), textIn: t('coach.bold_choice_in') } : null),
+  bold_choice: (f) => (f.floored && HUNT_INDEX[f.floored] ? { text: t('coach.bold_choice'), textIn: t('coach.bold_choice_in') } : null),
   risk_pick: (f) => {
     const g = riskGround(f);
     return g ? { text: t('coach.risk_pick', { ground: g.name }), textIn: t('coach.risk_pick_in'), ring: { hunt: g.id } } : null;

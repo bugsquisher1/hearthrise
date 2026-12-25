@@ -56,7 +56,7 @@ insert into public.hr_titles (title_id, words, price, kills, monsters, ord, slay
   ('slayer_rat', 'the Giant Rat Slayer', 0, 10000, array['rat']::text[], 8, true),
   ('slayer_grain_beetle', 'the Grain Beetle Slayer', 0, 10000, array['grain_beetle']::text[], 9, true),
   ('slayer_cellar_spider', 'the Cellar Spider Slayer', 0, 10000, array['cellar_spider']::text[], 10, true),
-  ('slayer_gnawler', 'the The Gnawler Slayer', 0, 1000, array['gnawler']::text[], 11, true),
+  ('slayer_gnawler', 'the Gnawler Slayer', 0, 1000, array['gnawler']::text[], 11, true),
   ('slayer_drain_rat', 'the Drain Rat Slayer', 0, 10000, array['drain_rat']::text[], 12, true),
   ('slayer_sump_slime', 'the Sump Slime Slayer', 0, 10000, array['sump_slime']::text[], 13, true),
   ('slayer_culvert_bat', 'the Culvert Bat Slayer', 0, 10000, array['culvert_bat']::text[], 14, true),

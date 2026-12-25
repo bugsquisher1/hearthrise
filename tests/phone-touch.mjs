@@ -234,6 +234,8 @@ import { SHOP as SHOP_PL } from '../src/data/text/pl-PL/shop.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
+/* The Mill Cellar says nothing but at its two doors (Tyler 2026-12-25, tests/tutorial-once.mjs TO-15), so the rules about a card in a hunt read The Sewer's. */
+HUNT.hunt.hunt_id = 'millrace_sewer';
 const ALPHA = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* The scene plays huntPlaybackDelayMs behind the server (src/session/config.js), as tests/hunt-screen.mjs states it. */
 HUNT.hunt_server_now_ms += (await import(pathToFileURL(join(ROOT, 'src/session/config.js')).href)).SESSION_CONFIG.huntPlaybackDelayMs;

@@ -1089,4 +1089,5 @@ export const MORE_WORDS = {
   'Pulls monsters in and cuts them down up close': 'Puxa os monstros e os corta de perto',
   'Damage with swords, hatchets, hammers, clubs and scythes': 'Dano com espadas, machadinhas, martelos, clavas e foices',
   'the Keen-Eyed': 'Olhos de Águia',
+  'Gnawing Lunge': 'Bote Roedor',
 };

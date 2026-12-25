@@ -1,8 +1,6 @@
 // src/data/text/pl-PL/data/slayer-titles.js — the Bestiary's Slayer titles (src/data/slayer-titles.js), English: Polish (src/data/lang.js). Words: tools/lang/glossary.pl.json.
 export const SLAYER_TITLES = {
   'the Giant Rat Slayer': 'Pogromca Wielkich Szczurów',
-  'the Slime Slayer': 'Pogromca Śluzów',
-  'the Hive Wasp Slayer': 'Pogromca Os z Roju',
   'the Drain Rat Slayer': 'Pogromca Szczurów Ściekowych',
   'the Sump Slime Slayer': 'Pogromca Śluzów ze Studzienki',
   'the Culvert Bat Slayer': 'Pogromca Nietoperzy z Kanałów',
@@ -114,4 +112,8 @@ export const SLAYER_TITLES = {
   'the Ogre Hurler Slayer': 'Pogromca Ogrów Miotaczy',
   'the Pitch Pine Slayer': 'Pogromca Smolnych Sosen',
   'the Slayer of Hobb': 'Pogromca Hobba',
+  'the Rat Slayer': 'Pogromca Szczurów',
+  'the Grain Beetle Slayer': 'Pogromca Chrząszczy Zbożowych',
+  'the Cellar Spider Slayer': 'Pogromca Piwnicznych Pająków',
+  'the Gnawler Slayer': 'Pogromca Gryzonia',
 };

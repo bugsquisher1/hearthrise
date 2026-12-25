@@ -1099,4 +1099,5 @@ export const MORE_WORDS = {
   'Pulls monsters in and cuts them down up close': 'Przyciąga potwory i tnie je z bliska',
   'Damage with swords, hatchets, hammers, clubs and scythes': 'Obrażenia zadane mieczem, toporkami, młotem, maczugą lub kosą',
   'the Keen-Eyed': 'Sokole Oko',
+  'Gnawing Lunge': 'Gryzący Skok',
 };

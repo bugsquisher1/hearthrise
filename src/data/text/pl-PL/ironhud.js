@@ -16,7 +16,7 @@ export const IRONHUD = {
   add_ability: 'Dodaj zdolność',
   add_supply: 'Dodaj zapas',
   configure: 'Ustaw akcję',
-  change_ability: 'Zmień zdolność',
+  change_ability: 'Edytuj pole',
   enable: 'Włącz automatyzację',
   disable: 'Wyłącz automatyzację',
   clear: 'Wyczyść miejsce',

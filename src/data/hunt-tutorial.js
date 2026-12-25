@@ -496,9 +496,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Cook more food to save gold.',
     /* no FRESH: it speaks of what is left now, true after an absence too (round 0: 21 shrimp left and nothing said) */
     'action_bar', READ, { reactive: true, gotIt: true, paced: true, when: [HUNTING, { kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }] }),
-  step('first_drink', 'Brewing Drinks',
-    'Brew drinks in town to save gold.',
-    'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'drank' }] }),
+  step('first_drink', t('coach.first_drink_title'), t('coach.first_drink_store'),
+    'action_bar', READ, { reactive: true, gotIt: true, paced: true, when: [HUNTING, { kind: 'drank' }] }),
   /* Tyler 2026-10-25: the stance, chase and distance sit ON the bar's right side, never behind the sliders popup. */
   step('fight_settings', 'Heavy Damage Taken',
     'Set Fighting Style to Defensive.',
@@ -542,7 +541,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
       inWindow: t('coach.job_due_in') }),
   step('meal_stored', t('coach.meal_stored_title'), t('coach.meal_stored'), 'storage', READ,
-    { reactive: true, gotIt: true, inWindow: t('coach.meal_stored_in'), when: [IN_TOWN, { kind: 'stored_item', item: 'cooked_shrimp', n: 10 }, { kind: 'level_at', at: 5, below: 12 }] }),
+    { reactive: true, gotIt: true, inWindow: t('coach.meal_stored_in'), when: [IN_TOWN, { kind: 'stored_item', item: 'cooked_shrimp', n: 10 }, { kind: 'level_at', at: 5, below: 26 }] }),
   step('equip_upgrades', 'Upgrades Found',
     'Open Inventory and press Equip upgrades.',
     'inventory', { kind: 'upgrades_none' }, { reactive: true, when: [IN_TOWN, { kind: 'upgrades' }],

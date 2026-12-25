@@ -22,7 +22,7 @@ export const IRONHUD_TEXT = Object.freeze({
   add_ability: 'Add Ability',
   add_supply: 'Add Supply',
   configure: 'Configure Action',
-  change_ability: 'Change Ability',
+  change_ability: 'Edit Slot',
   enable: 'Turn Automation On',
   disable: 'Turn Automation Off',
   clear: 'Clear Slot',

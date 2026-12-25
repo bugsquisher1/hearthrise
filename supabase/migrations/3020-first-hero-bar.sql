@@ -6,8 +6,8 @@
 -- `start` ability alone (src/data/cellar-lessons.js WEAPON_LESSONS); the player adds the rest. A bar that holds one ability gets no default food
 -- (hr_hunt_place_bar), so nothing on it is there by itself.
 --   hr_first_hero_bar()     AFTER INSERT on character_names, slot 0 only, a hero with no Level XP and no stored bar.
---   hr_first_hero_supplies()  AFTER INSERT on account_kits 'recruits': a first hero who never added a food gets the start bar's food and drink
---     rules before its first party hunt.
+--   hr_first_hero_supplies()  AFTER INSERT on account_kits 'recruits': each of the start bar's food and drink rules the first hero's bar has
+--     not got is added before its first party hunt (a hero taught food in the Cellar has the food, never the Shop's food or a drink).
 -- Internal functions, no client grant; they write only the row's own player_action_sets. No gold, item or XP moves.
 -- REVERSIBLE: drop both triggers and both functions. Bars already stored are ordinary bars.
 -- ═════════════════════════════════════════════════════════════════════════
@@ -39,12 +39,13 @@ create or replace function public.hr_first_hero_supplies()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   if new.grant_key <> 'recruits' then return null; end if;
-  update public.player_action_sets a set updated_at = now(), slots = a.slots || '[
+  update public.player_action_sets a set updated_at = now(), slots = a.slots || coalesce((
+      select jsonb_agg(r.v order by r.n) from jsonb_array_elements('[
     {"id":"s_food","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"},
     {"id":"s_food_store","action":{"type":"consume","id":"salted_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"},
-    {"id":"s_drink","action":{"type":"consume","id":"thin_turnip_juice"},"conditions":[{"metric":"self_mana_pct","op":"lt","value":30}],"join":"and"}]'::jsonb
-   where a.user_id = new.user_id and a.slot = 0 and a.preset = 0 and jsonb_array_length(a.slots) <= 12
-     and not exists (select 1 from jsonb_array_elements(a.slots) x(s) where jsonb_typeof(x.s) = 'object' and x.s->'action'->>'type' = 'consume');
+    {"id":"s_drink","action":{"type":"consume","id":"thin_turnip_juice"},"conditions":[{"metric":"self_mana_pct","op":"lt","value":30}],"join":"and"}]'::jsonb) with ordinality r(v, n)
+       where not exists (select 1 from jsonb_array_elements(a.slots) x(s) where jsonb_typeof(x.s) = 'object' and x.s->'action'->>'id' = r.v->'action'->>'id')), '[]'::jsonb)
+   where a.user_id = new.user_id and a.slot = 0 and a.preset = 0 and jsonb_array_length(a.slots) <= 12;
   return null;
 end $fn$;
 
@@ -77,6 +78,8 @@ begin
       if jsonb_array_length(coalesce(v, '[]'::jsonb)) <> 1 then raise exception 'VERIFY: the % hero starts with %', v_set, v; end if;
       if coalesce((public.hr_hunt_bar_check(v)->>'ok')::boolean, false) is not true then
         raise exception 'VERIFY: the % hero''s first bar is not one the server takes: %', v_set, public.hr_hunt_bar_check(v); end if;
+      if v_n % 2 = 0 then update public.player_action_sets a set slots = a.slots || '[{"id":"mine","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}]'::jsonb
+        where a.user_id = v_u and a.slot = 0 and a.preset = 0; end if;   -- the hero who added its own food in the Cellar
       insert into public.account_kits (user_id, grant_key, slot, set_id) values (v_u, 'recruits', 1, null);
       select a.slots into v from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = 0;
       if jsonb_array_length(v) <> 4 or coalesce((public.hr_hunt_bar_check(v)->>'ok')::boolean, false) is not true then

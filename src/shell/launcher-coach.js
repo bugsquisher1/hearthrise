@@ -515,7 +515,7 @@ export function ringPlan(card, at) {
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {
       if (!Number.isInteger(card.barSlot)) return [];
-      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'].concat(drawnHud()?.barSays.ring(card) || []);
+      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hi-menu.is-open[data-slot="' + card.barSlot + '"] [data-x="edit"]', '[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'].concat(drawnHud()?.barSays.ring(card) || []);
       /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */

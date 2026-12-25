@@ -25,6 +25,8 @@ YOUR THREE DAYS. Play like a person with a job. Keep to this plan, the game show
   Day 3: morning session about 10 minutes, `leave 9`, evening session of 15 to 30 minutes. Then stop.
 Things happen while you think, so in the first ten minutes act at a natural pace: read, then act. Use `watch` to see fights and `wait` when you would simply let the game run while it's open. Before each leave, do whatever the game has taught you to do before leaving. Finish all three days even if you would have quit; write down the moment you would have quit and why.
 
+At the end of EVERY session, before you leave, write one `note` that starts with TOMORROW: what you want to do next time and why, whether the game gave you a reason to come back or you made it up, and how much you want to come back, from 0 (I'd forget it) to 10 (I'd think about it at work). Be honest, not kind.
+
 THE DIARY. Write a `note` at each of these moments, starting with the word in capitals: STUCK, GUESS, BORED, CONFUSED, QUIT (you would have closed the game for good here), FUN, LEARNED (say what, in your own words), UNTAUGHT (something the game seemed to expect or that you clearly needed, that nobody explained).
 
 At the end answer, as your final message, in plain words and under 900 words:
@@ -32,5 +34,5 @@ At the end answer, as your final message, in plain words and under 900 words:
   2. For each of these say what you learned and when, or "never taught": how fighting works; changing how your character fights; food and healing; better equipment; what the boss fight asked of you; crafting or cooking; the points you get when levelling; having more than one character; choosing where to hunt; how dangerous a hunt is and what dying costs; what happens while you are away; what to do when your energy for hunting runs out; selling things; storage; tasks; anything else you ran into.
   3. Every STUCK, CONFUSED, BORED and QUIT moment with the game's time and the picture file name.
   4. How many guesses you made, and on what.
-  5. What you were trying to do next when day 3 ended, or that you had no idea.
+  5. Your TOMORROW answers for every session, with the numbers, and what day 3 had that day 2 did not.
   6. Levels, gold and the hardest thing beaten at the end of day 1, 2 and 3.

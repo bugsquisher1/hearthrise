@@ -476,7 +476,7 @@ const NAMED = PICKED.filter((mu) => cases[mu.case]);
 const WHYS = await judgeMutants(NAMED, async (mu) => {
   const p = plant(mu.edits, [...PLAY_TREES, 'tests/hunt-core/fixtures']);
   const home = PLAY;
-  try { PLAY = await loadPlay(p.root); LINES = await linesAt(p.root); return cases[mu.case](await loadCellRunner(p.root)); } finally { PLAY = home; LINES = await linesAt(ROOT); p.done(); }
+  try { PLAY = await loadPlay(p.root); LINES = await linesAt(p.root); return await cases[mu.case](await loadCellRunner(p.root)); } finally { PLAY = home; LINES = await linesAt(ROOT); p.done(); }
 }, { per: 8 });
 NAMED.forEach((mu, i) => {
   const why = WHYS[i];

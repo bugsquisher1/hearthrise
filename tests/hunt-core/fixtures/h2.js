@@ -52,7 +52,7 @@ export async function suite(name, cases, mutants) {
     /* src/render too: src/data/hunt-tutorial.js reads its words through src/render/player-text.js, and a copy without it made every mutant
        here throw "Cannot find module", so each was "caught" by the missing file, never by its rule (lane/d-temper-uniques found it) */
     const p = plant(mu.edits, ['src/render']);
-    try { return cases[mu.case](await loadCore2(p.root)); } finally { p.done(); }
+    try { return await cases[mu.case](await loadCore2(p.root)); } finally { p.done(); }
   });
   named.forEach((mu, i) => {
     /* H2_WHY=1 prints what each mutant tripped, so a mutant caught only by a syntax error shows. */

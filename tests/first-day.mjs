@@ -7,6 +7,7 @@
 //              the tips off, not while it still offers recruits, not once the Sewer was hunted; the report then hides its own way to a ground
 //   FD-ROOMS   every weapon a hero can start with is asked, in the Cellar's fourth and fifth rooms, for an ability that weapon has at Level 1; the
 //              interrupt interrupts; the card names it, rings a slot, stands at its own door only, and goes once the bar answers
+//   FD-REST    a hero that stands at a lesson's door goes on with a full mana bar, however much it spent on the way (a Staff, on the real engine)
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
 //   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
@@ -92,6 +93,22 @@ export async function rules(base) {
     }
   }
 
+  /* FD-REST */
+  {
+    const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs'), play = await loadPlay(base);
+    const bar = [{ id: 's1', action: { type: 'ability', id: 'greater_mend' }, conditions: [{ metric: 'ally_hp_pct', op: 'lt', value: 95, subject: 'lowest' }], join: 'and' }];
+    let least = Infinity, doors = 0, low = false;
+    play.run('mill_cellar', 1, ['healer'], { spanMs: 120000, windowMs: 1000, equipment: { weapon: 'practice_staff' }, bar: () => structuredClone(bar), start: () => ({ levelXp: 0, skills: { melee: 0, ranged: 0, magic: 0, defense: 0 } }), dropEnded: true, plan: { risk: 'steady', danger: 0 }, gold: 3200,
+      onWindow: (x) => {
+        const w = typeof x.world === 'string' ? JSON.parse(x.world) : x.world, h = w && w.u.find((u) => u[1] === 'hero');
+        if (!h) return;
+        if (h[38] < h[39] / 2) low = true;
+        if (w.w[7] === 'regroup' && w.w[9] > 5000 && low) { doors += 1; least = Math.min(least, Math.round((100 * h[38]) / h[39])); }
+      } });
+    is('FD-REST', 'CONTROL: a healer low on mana stands at a door', low && doors > 0, true);
+    is('FD-REST', 'its mana there, percent', least, 100);
+  }
+
   /* FD-TASK */
   {
     const { taskGround } = await imp('src/session/tally-sections.js'), HL = await imp('src/shell/hunt-list.js');
@@ -157,6 +174,7 @@ const MUTANTS = [
   ['the scythe is asked for the club\'s Sweeping Blow', 'src/data/cellar-lessons.js', "scythe: row('reap', 'full_circle', 'long_cut')", "scythe: row('reap', 'turning_cut', 'long_cut')", 'FD-ROOMS'],
   ['the bow is told a shot interrupts that does not', 'src/data/cellar-lessons.js', "'flame_volley', 'precision_shot')", "'flame_volley', 'hunters_mark')", 'FD-ROOMS'],
   ['a room\'s card shows away from its door', 'src/data/hunt-tutorial.js', 'at_door: (p, f) => f.door === p.lesson,', 'at_door: () => true,', 'FD-ROOMS'],
+  ['a door leaves the hero its empty mana bar', 'src/core/hunt/pull-cycle.js', 'if (h.alive && h.maxMana > 0) h.mana = h.maxMana;', ';', 'FD-REST'],
   ['Hunts opens on a finished task\'s ground', 'src/session/tally-sections.js', 'heldOn(tally, r.hunt).some((x) => !x.done)', 'heldOn(tally, r.hunt).length > 0', 'FD-TASK'],
   ['a task sends a hero over its Level', 'src/session/tally-sections.js', 'r.band[0] <= level && level <= r.band[1] && heldOn', 'heldOn', 'FD-TASK'],
   ['a task sends the party back where it died', 'src/shell/hunt-list.js', "const paid = tasked && !(last && last.endReason === 'died') ?", 'const paid = tasked ?', 'FD-TASK'],
@@ -176,6 +194,7 @@ async function main() {
       const tmp = mkdtempSync(join(tmpdir(), 'first-day-'));
       try {
         cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true });
+        cpSync(join(ROOT, 'supabase/functions/hr-accrue'), join(tmp, 'supabase/functions/hr-accrue'), { recursive: true });
         const p = join(tmp, file), text = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
         if (text.split(find).length !== 2) throw new Error('anchor for "' + name + '" matches ' + (text.split(find).length - 1) + ' times');
         writeFileSync(p, text.replace(find, () => repl));

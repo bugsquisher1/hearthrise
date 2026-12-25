@@ -15,6 +15,8 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { exitLevel } from './hunt-list.js';
 
+const PARTY = 4;   // the hero and the three recruits, who come together
+
 export function lastRoomOf(ctx, cs, cur) {
   const g = cur && !cur.live && cur.hunt && cur.reason === 'outgrown' ? groundOfHunt(cur.hunt) : null;
   if (!g || !Number.isInteger(g.partyRoom)) return null;
@@ -25,7 +27,8 @@ export function lastRoomOf(ctx, cs, cur) {
   if (heroes.some((o) => o !== cs && summariesOf(o).some((s) => s.hunt === cur.hunt && s.at > cur.at - cur.ms))) return null;
   const at = { hunt: cur.hunt, boss }, offer = recruitsOf(cs), party = partyMembershipOf(cs), level = (levelOf(cs) || {}).level;
   if (offer && offer.ready) return { ...at, ready: false };
-  return party && party.seats.length > 1 && Number.isInteger(level) && level < exitLevel(g, true) ? { ...at, ready: true } : null;
+  /* the recruits take their seats one after another: the press waits for the last, or it sends the ones already seated (played 2026-12-25: two of four went) */
+  return party && party.seats.length >= PARTY && Number.isInteger(level) && level < exitLevel(g, true) ? { ...at, ready: true } : null;
 }
 
 /** The same for the newest trip, once the party stands: what the coach leads to (launcher-coach.js, iron-steps.js), or null. */

@@ -339,3 +339,4 @@
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
 {"id":"04a4f2b6","on":"2026-12-25","fn":"hr-accrue","bytes":9012,"why":"The First Adventure: the Mill Cellar's five rooms and their three lessons at the doors, four new creatures, Raw Rat Meat and Roast Rat with their recipe"}
+{"id":"b348014f","on":"2026-12-25","fn":"hr-accrue","bytes":154,"why":"The Mill Cellar's doors refill the heroes' mana (pull-cycle.js, one line), so a lesson's ability can be cast in its room."}

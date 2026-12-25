@@ -454,7 +454,7 @@ const drawn = (page, sel) => page.evaluate((q) => { const e = document.querySele
 /* a hunt the full bag ended, and the same with room made since: what stands in the foot, the main press marked */
 async function fullBagRule({ fails, open, shot }) {
   const KINDS = ['rat_tail', 'bones', 'slime_gel', 'wolf_pelt', 'copper_ore', 'tin_ore', 'iron_ore', 'oak_log', 'pine_log'];
-  for (const [name, cap, want] of [['full', KINDS.length, 'Hunt Again Open Inventory* Expand Bag Close'], ['room', 100, 'Return to Town Hunt Again']]) {
+  for (const [name, cap, want] of [['full', KINDS.length, 'Hunt Again Open Inventory* Expand Bag Close'], ['room', 100, 'Return to Town* Hunt Again']]) {
     const f = firstHunt({ card: { reason: 'bag_full', lvFrom: 21, lvTo: 21, ups: [] } });
     const o = await open({ ...VIEW, before: iron, oneHero: true, residue: f.residue, mutateEnv: (e) => {
       f.mutateEnv(e); e.recruits = null; e.level = Object.assign({}, e.level, { level: 21 }); e.inventory = Object.fromEntries(KINDS.map((k) => [k, 30]));
@@ -1021,12 +1021,12 @@ async function gearRule({ fails, open, shot }) {
     await reads('Welcome Back', 'Equip Upgrades | ' + no + ' | ');
     await shot(o.page, 'early-gear');
     await press();
-    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute.');
+    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
     const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
     if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-24 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
     Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'practice_bow', body: 'bronze_platebody', ring1: 'copper_ring' } });
     await pushEnvelope(o.page, o.s);
-    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute.');
+    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
     await o.page.waitForTimeout(500);
     await press();
     await reads('the way out', 'Confirm |  | Returning to the hunt can reduce its Depth.');
@@ -1073,8 +1073,9 @@ async function upgradeRule({ fails, open, shot }) {
     if (put.length !== 1 || !/"helmet":"bronze_helm"/.test(put[0])) fails.push('EI-15 Equip sent ' + put.join(' | '));
     Object.assign(o.s.env, { equipment: { weapon: 'bronze_sword', body: 'bronze_platebody', helmet: 'bronze_helm' }, inventory: { rat_tail: 38, bronze_platebody_reinforced: 1 } });
     await pushEnvelope(o.page, o.s);
-    await wait(o.page, (q) => /Equipped/.test(document.querySelector(q).innerText), act, 4000);
-    if (!/Equipped/.test(await text(o.page, act)) || (await does('rare-don'))) fails.push('EI-15 the helmet put on reads ' + (await text(o.page, act)));
+    /* worn, the next find that waits is picked by itself (2026-12-25) */
+    await wait(o.page, (q) => /Platebody/.test(document.querySelector(q).innerText), act, 4000);
+    if (!/Reinforced Bronze Platebody/.test(await text(o.page, act)) || (await does('rare-don'))) fails.push('EI-15 the helmet put on reads ' + (await text(o.page, act)));
     /* "Deposited Wheat" lay over the skill gains (review 2026-12-23 T114): Loot Kept's answers stand in the foot */
     await o.page.click(at('rat_tail'));
     await o.page.click(act + ' [data-hs-act="rare-stow"]');

@@ -182,3 +182,4 @@
   :root[data-ui="iron"] .ah { --ah-aside: 520px; }
   :root[data-ui="iron"] .ah-well { height: 236px; }
 }
+.ah-view-up[hidden] { display: none; }   /* a gold press shows itself hidden outside the new interface */

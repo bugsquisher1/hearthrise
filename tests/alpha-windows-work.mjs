@@ -615,7 +615,7 @@ async function checks(overrides, shots, opts) {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40 });
         e.bank = {};
-        e.inventory = { bone_chips: 12, rat_tail: 31, venom_sac: 3, chalked_fire_rune: 40, turnip_juice: 9, cooked_shrimp: 5, stone_maul: 1 };
+        e.inventory = { bone_chips: 12, rat_tail: 31, venom_sac: 3, chalked_fire_rune: 40, turnip_juice: 9, cooked_shrimp: 5, stone_maul: 2 };
         e.shop = Object.assign({}, e.shop, { bids: { bone_chips: 5, rat_tail: 6, venom_sac: 40, turnip_juice: 6, cooked_shrimp: 3, stone_maul: 20 } });
         /* the deed names Venom Sac, a Junk drop no recipe spends: only the House's own word keeps it from Sell all junk */
         e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
@@ -636,7 +636,7 @@ async function checks(overrides, shots, opts) {
         if ([gel, tail, sac].some((w) => !w || /kept|junk/i.test(w))) fails.push('AW-60 the Shop\'s rows read ' + JSON.stringify([gel, tail, sac]));
         if (!/ for 186 gp$/.test(await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]') || '')) fails.push('AW-60 Sell All junk is priced ' + await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]'));
         /* AW-60n the note under the two sales reads aloud as sentences (audit 2026-11-18 A14: "Keeps worn, higher-tier and Rare pieces Keeps 8 Material
-           stacks" ran on): an outgrown Stone Maul for Sell spare gear, the kept Materials for Sell All junk, each part closed by its own stop */
+           stacks" ran on): one of two outgrown Stone Mauls for Sell spare gear (one stays: the hero swings a hammer too), the kept Materials for Sell All junk, each part closed by its own stop */
         const note = await say('[data-hs-win="shop"] .hw-sell-note');
         const spareSay = await say('[data-hs-win="shop"] .hw-sell-spare-say');
         if (!/^Kept by Sell All Junk: \d+ Material stacks?$/.test(note || '') || !/^Kept: Equipped Gear, Upgrades, Rares$/.test(spareSay || '')) fails.push('AW-60n the Sell tab\'s notes read ' + JSON.stringify([spareSay, note]));

@@ -356,6 +356,11 @@ async function cut(boot) {
   const short = await door((await boot()).db, 'fire', { lit: CHAIN, windowMs: 45000, windows: 9 });
   for (const [name, r] of [['90 s', long], ['45 s', short]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-3 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
   const a = await stored(long.db), b = await stored(short.db);
+  /* a Remains burns at the instant it fell: onto a full fire it stays in the bag, a minute later the fire has room for it. Asked of the walk itself, since what the
+     rule still burns by default (Bone Chips) is too small for the hour to show in the two hunts above (2026-12-25) */
+  const at = async (ms) => Number(await one(long.db, "select public.hr_flame_walk(public.hr_flame_room_mpts(1), 0, 0, '[[\"a\",0,120000]]'::jsonb, jsonb_build_array(jsonb_build_array($1::int, 'a', 'bones', 1)), 1000, '{}'::jsonb)->>'units'", [ms]));
+  const early = await at(10000), late = await at(110000);
+  if (early !== 0 || late !== 1) problems.push('FS-3 onto a full fire at 10 s and at 110 s a Remains burned ' + early + ' and ' + late + ', want 0 and 1');
   const strip = (s) => ({ fires: s.fires, hunts: s.hunts.map((h) => ({ ...h })), bags: s.bags });
   EVIDENCE.push('FS-3 5 windows of 90 s and 10 of 45 s: ' + (canon(strip(a)) === canon(strip(b)) ? 'the same fires, burns and bags' : 'DIFFER'));
   if (canon(strip(a)) !== canon(strip(b))) problems.push('FS-3 the cut moved the fire:\n      90 s ' + canon(strip(a)).slice(0, 400) + '\n      45 s ' + canon(strip(b)).slice(0, 400));

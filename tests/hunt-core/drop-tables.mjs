@@ -515,7 +515,8 @@ function freshWeights(M, R, gid, x, rerun) {
 function revealSets(M, monsters, gid) {
   const reveal = new Set(), plain = new Set(), scarce = new Set();
   /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js landsAs, 30-gear-cuts.md): each is the row's */
-  for (const id of rosterOf(M.G.HUNT_GROUNDS[gid])) for (const d of monsters[id].drops || []) for (const x of M.GC.landsAs(d.id)) {
+  const g = M.G.HUNT_GROUNDS[gid];   // with the ground's own rows, which every creature on it carries (base-drops.js)
+  for (const d of rosterOf(g).flatMap((id) => monsters[id].drops || []).concat(g.drops || [])) for (const x of M.GC.landsAs(d.id)) {
     (M.LB.REVEAL_BANDS.includes(d.band) ? reveal : plain).add(x);
     if (d.band === 'scarce') scarce.add(x);
   }

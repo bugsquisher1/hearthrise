@@ -11283,7 +11283,7 @@
       "trophy"
      ],
      "rows": 525,
-     "distinct": 156,
+     "distinct": 166,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -12444,7 +12444,7 @@
   {
    "id": "gear.cuts",
    "category": "equipment",
-   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops",
+   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops",
    "sites": [
     {
      "file": "src/data/gear-profiles.js",
@@ -12453,8 +12453,13 @@
     },
     {
      "file": "src/data/loot-bands.js",
-     "text": "export const OFF_WEIGHT_PM = 250;",
+     "text": "export const OFF_WEIGHT_PM = 150;",
      "binding": "OFF_WEIGHT_PM"
+    },
+    {
+     "file": "src/data/loot-bands.js",
+     "text": "export const OFF_WEAPON_PM = 200;",
+     "binding": "OFF_WEAPON_PM"
     },
     {
      "file": "src/data/gear-profiles.js",
@@ -12477,8 +12482,8 @@
      "binding": "GEAR_CUTS"
     }
    ],
-   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance (src/core/prize-fit.js lootShareOf)",
-   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8); the shapes of one kind summing under 1000",
+   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)",
+   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12); the shapes of one kind summing under 1000",
    "touches": "which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold",
    "outcomes": [
     "dps",
@@ -12517,6 +12522,7 @@
        "GEAR_CUTS",
        "FINE",
        "OFF_WEIGHT_PM",
+       "OFF_WEAPON_PM",
        "cutOfDrop"
       ]
      }
@@ -12531,7 +12537,7 @@
    },
    "flags": [],
    "evidence": "STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)",
-   "authored": "bf7a509160e7a367"
+   "authored": "1b055ff3a4c3be7e"
   },
   {
    "id": "gear.slot-weights",
@@ -12955,6 +12961,11 @@
      "binding": "EVERY_HOURS"
     },
     {
+     "file": "src/data/base-drops.js",
+     "text": "export const FIRST_WEAPONS = Object.freeze({ meadowbrook_thicket: 16, wickstead: 10 });",
+     "binding": "FIRST_WEAPONS"
+    },
+    {
      "file": "src/data/drop-hours.js",
      "text": "chDigits: 3,",
      "binding": "DROP_HOURS"
@@ -13021,7 +13032,7 @@
    },
    "flags": [],
    "evidence": "STATED (12-targets 8.14: a Very Rare every 80, the party reads simulated; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)",
-   "authored": "9481f0e1b948c73b"
+   "authored": "e625916053361ac7"
   },
   {
    "id": "gear.trait-trade",
@@ -21831,6 +21842,13 @@
    ],
    "typed": 1
   },
+  "src/data/loot-bands.js#OFF_WEAPON_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
+  },
   "src/data/gear-profiles.js#GEAR_CUTS": {
    "pin": "count",
    "keys": [
@@ -21845,6 +21863,14 @@
     "·"
    ],
    "typed": 1
+  },
+  "src/data/base-drops.js#FIRST_WEAPONS": {
+   "pin": "count",
+   "keys": [
+    "meadowbrook_thicket",
+    "wickstead"
+   ],
+   "typed": 2
   },
   "src/data/drop-hours.js#DROP_HOURS": {
    "pin": "count",

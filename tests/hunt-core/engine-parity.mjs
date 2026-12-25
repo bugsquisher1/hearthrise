@@ -395,6 +395,8 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-24 (v0.3.44's set), RULES AND DATA MEANT TO MOVE THEM, every kill count held: muster-steps-4 (601cf116f2: heavy armor keeps
    more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
    rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
+/* RE-PINNED 2026-12-25 (claude/project-thread-pff25g, Tyler: every weapon lootable), DATA MEANT TO MOVE IT: warrens-4's TALLY only, kills, worlds and
+   timelines held: the Warrens' rare weapon rows moved, and a piece another way uses lands at its new share (loot-bands.js OFF_WEIGHT_PM, OFF_WEAPON_PM). */
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every

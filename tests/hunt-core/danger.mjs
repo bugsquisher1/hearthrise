@@ -88,6 +88,7 @@ const load = async (root) => {
   M.huntReport = await imp('src/data/hunt-report.js');
   M.ledger = await imp('src/core/power-ledger.js');
   M.ledgerData = await imp('src/data/power-ledger.js');
+  M.first = (await imp('src/data/base-drops.js')).FIRST_WEAPONS;
   M.grounds = await imp('src/data/hunt-grounds.js');
   M.worldBoss = await imp('src/data/world-boss.js');
   M.items = await imp('src/data/items.js');
@@ -534,7 +535,9 @@ const CASES = {
         /* NAMED (designer, 2026-11-29): a ground's named Scarce piece is a rung, its own item Level, above the base and at most 5 over it */
         const named = row.named && row.named[d.id];
         if (named !== undefined && (named !== it.iL || named <= row.gearLevel || named > row.gearLevel + 5 || d.band !== 'scarce')) return id + ' names ' + d.id + ' at ' + named + ', it reads item Level ' + it.iL + ' (a Scarce rung, at most 5 over the base ' + row.gearLevel + ')';
-        if (named === undefined && it.iL !== row.gearLevel) return id + ' drops ' + d.id + ' at item Level ' + it.iL + ', its ground\'s base is ' + row.gearLevel;
+        /* THE FIRST WEAPONS (Tyler, 2026-12-24): two grounds in starter gear drop the Iron rung's weapons, worn from Level 10 */
+        const first = M.first[id] && d.band === 'rare' && (g.drops || []).includes(d) && it.type !== 'armor' && it.iL === 20;
+        if (named === undefined && !first && it.iL !== row.gearLevel) return id + ' drops ' + d.id + ' at item Level ' + it.iL + ', its ground\'s base is ' + row.gearLevel;
       }
       if (!gear) return 'CONTROL: ' + id + ' drops no gear';
     }

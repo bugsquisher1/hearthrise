@@ -74,7 +74,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    eight Traits join the pools of six grounds, for the seats that can use them (traits.js `users`). */
 /* 2800-fuller-grounds-trait-pieces-catalogue (claude/project-thread-49qmae, 2026-12-24): the file before it is staged and this forward file carries it whole:
    sixteen Traits join the pools of the eight grounds from Level 70 that held two. */
-export const OUT_NAME = '2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql';
+/* 2822-early-weapons-trait-pieces-catalogue.generated.sql (claude/project-thread-pff25g, 2026-12-25): the file before it carried whole, with the first weapons of Meadowbrook Thicket and Wickstead (src/data/base-drops.js FIRST_WEAPONS). ORDER: any. EDGE: before the engine that drops them. */
+export const OUT_NAME = '2822-early-weapons-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

@@ -8,13 +8,14 @@
 //   upgrade    Equip upgrades would put it on that hero
 //   sidegrade  a cut that trades with the worn piece: the player's call, so a sale leaves one of it (keepsOf)
 //   later      a higher tier the hero does not meet yet
-// A piece no hero has one for is either FOR ANOTHER WEIGHT (plain armor of a weight its finder does not wear, core/prize-fit.js offWeightFor:
+// A piece no hero has one for is either FOR ANOTHER HERO'S KIT (plain armor of a weight its finder does not wear, or a plain weapon, shield or spellbook of another kind, core/prize-fit.js offWayFor:
 // every hero finds some, lane/hunt-drops 2026-12-20), which Sell spare gear leaves while it is of the finder's item Level or over, so it waits for a
 // player who wears it, or it is SPARE:
 // the Back in town Sell spare gear row (bag-model.js spareSale, over what keepsOf leaves). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
 // ════════════════════════════════════════════════════════════════════════
 import { DIMS, EPS, judgePiece, loadoutNeeds, perkOf, perksIn } from '../core/upgrade-pick.js';
-import { offWeightFor } from '../core/prize-fit.js';
+import { offWayFor } from '../core/prize-fit.js';
+import { kindOf as pieceKind } from '../core/drop-rate.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { ITEMS } from '../data/items.js';
@@ -70,6 +71,7 @@ function tradeWords(f) {
 export function lootForWords(f) {
   if (!f) return '';
   if (f.verdict === 'weight') return t('summary.for_weight');
+  if (f.verdict === 'kind') return t('summary.for_weapon');
   if (f.verdict === 'spare') return t('summary.for_spare');
   if (f.verdict === 'upgrade') return t('summary.for_upgrade', { name: f.name });
   if (f.verdict === 'later') return t('summary.for_later', { name: f.name });
@@ -77,10 +79,10 @@ export function lootForWords(f) {
   return trade ? t('summary.for_side_trade', { name: f.name, trade }) : t('summary.for_side', { name: f.name });
 }
 
-/* What a find no hero has a use for is: another weight's armor for its finder `cs`, else spare plain gear, else nothing to say */
+/* What a find no hero has a use for is: another weight's armor or another kind of weapon for its finder `cs`, else spare plain gear, else nothing to say */
 /** @returns {{verdict: string, name?: string} | null} */
 function noUse(cs, id) {
-  if (offWeightFor(equipmentOf(cs) || {}, id)) return { verdict: 'weight' };
+  if (offWayFor(equipmentOf(cs) || {}, id)) return { verdict: (ITEMS[id] || {}).type === 'armor' ? 'weight' : 'kind' };
   return Object.prototype.hasOwnProperty.call(CUT_IDS, baseOfCut(id)) ? { verdict: 'spare' } : null;
 }
 
@@ -88,7 +90,7 @@ const TOP_FINDS = 6;
 /**
  * TOP LOOT, AS THE END CARD LISTS IT: each find `[item, count]` of the card (its own order, best first: summary-model.js rankLoot) with who
  * it is for (lootFor, the viewed hero first in `heroes`; none on an older card), the finds a hero can use first (an upgrade, a sidegrade,
- * one it grows into), then another weight's armor, then the rest in the card's order (plain gear nobody wants says Spare), and Junk last, never at the head (blind playthrough 2026-12-13, C1-F17: a 7 gp
+ * one it grows into), then another weight's armor and another kind of weapon, then the rest in the card's order (plain gear nobody wants says Spare), and Junk last, never at the head (blind playthrough 2026-12-13, C1-F17: a 7 gp
  * Junk drop led Top loot; C2-F22: a sell-only drop sat above the Iron pieces). Stable. Pure over the sections.
  * A PARTY'S CARD TELLS EVERY OWN HERO'S FINDS (playtest 2026-12-20: only the hero on screen): `mates` [{ hero, name, loot }] (party-result.js
  * mateCardsOf) join this hero's (`self` its name), each row then saying who found it, "Found by Mirela", its `by`; another weight's armor is
@@ -116,20 +118,21 @@ export function topLoot(heroes, loot, mates = [], self = '', at = null) {
     const to = !sealed && f && f.name && holder && f.name !== holder && f.verdict in RANK ? f.name : '';
     const held = to && !by ? t('summary.for_held', { use: what, holder }) : what;
     return { it, n, by, what, to, use: [by ? t('summary.found_by', { name: by }) : '', held].filter(Boolean).join(' · '), i,
-      r: sealed ? -1 : at !== null && isRareOnly(it) ? -0.5 : f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
+      r: sealed ? -1 : at !== null && isRareOnly(it) ? -0.5 : f && f.verdict in RANK ? RANK[f.verdict] : f && (f.verdict === 'weight' || f.verdict === 'kind') ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
   });
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by, what, to }) => Object.assign({ it, n, use }, named ? { by, what } : to ? { what } : null, to ? { to } : null));
 }
 
-/* Another weight's armor worth its place in the bag: of the best armor `equipment` wears, or over. An older piece is nobody's find at that
+/* Another weight's armor worth its place in the bag: of the best armor `equipment` wears, or over; another kind of weapon, shield or spellbook: of the weapon worn, or over. An older piece is nobody's find at that
    hero's hunts, and every kind holds a bag space (the review, 2026-12-20: the bag filled with pieces no sale ever took). BY ITEM LEVEL, never by
    tier: the Shop's Banded pieces (30) share Iron's tier (20), so from Level 20 to 30 every Iron, Studded and Adept find stayed for good (played
    2026-12-23: 57 of the four bags' 400 spaces, after every Sell press). Each piece by its BASE: a True cut reads 3 Levels over it, and one True
    Mithril piece sold every plain Level 60 leather and cloth find (the safety review, 2026-12-23). */
 const levelOf = (id) => itemLevelOf(ITEMS[baseOfCut(id)]);
-export function offWeightKept(equipment, id) {
-  const worn = Object.values(equipment).filter((x) => (ITEMS[x] || {}).type === 'armor').map(levelOf);
-  return offWeightFor(equipment, id) && levelOf(id) >= Math.max(0, ...worn);
+export function offWayKept(equipment, id) {
+  const armor = (ITEMS[id] || {}).type === 'armor';
+  const worn = Object.values(equipment).filter((x) => (ITEMS[x] || {}).type === (armor ? 'armor' : 'weapon')).map(levelOf);
+  return offWayFor(equipment, id) && levelOf(id) >= Math.max(0, ...worn);
 }
 
 /**
@@ -160,7 +163,8 @@ function worse(a, b) {
  *   each hero         one of each piece it has a use for (two of a ring), the viewed hero first, a copy never counted for two heroes; never one
  *                     better pieces beat on every number and fill its places (a plain Iron Helm beside a True one). A sidegrade counts for the hero that
  *                     holds it alone: two tanks each kept the other's too, in both bags
- *   another weight    armor of the hero's item Level or over (offWeightKept): the best one of a slot and weight
+ *   another weight    armor of the hero's item Level or over (offWayKept): the best one of a slot and weight
+ *   another weapon    a plain weapon, shield or spellbook of another kind, of the worn weapon's item Level or over: the best one of a kind
  */
 export function keepsOf(cs, bag, heroes) {
   const keeps = new Map(), left = new Map(bag.map((r) => [r.id, r.qty]));
@@ -179,8 +183,8 @@ export function keepsOf(cs, bag, heroes) {
   }
   const best = new Map();
   for (const { id } of bag) {
-    if (!offWeightKept(equipmentOf(cs) || {}, id)) continue;
-    const key = ITEMS[id].slot + ':' + ITEMS[id].armourClass, had = best.get(key);
+    if (!offWayKept(equipmentOf(cs) || {}, id)) continue;
+    const key = ITEMS[id].slot + ':' + pieceKind(ITEMS[id]), had = best.get(key);
     if (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had])) best.set(key, id);
   }
   for (const id of best.values()) if (!keeps.has(id)) claim(id, 1);

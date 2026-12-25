@@ -354,3 +354,5 @@
 {"id":"54e93b7d","on":"2026-12-25","fn":"hr-accrue","bytes":960,"why":"the Bellowsmouth lift's own clock and the turn-taking of big moves (src/core/hunt/big-moves.js), 960 bytes"}
 {"id":"79324ac2","on":"2026-12-25","fn":"hr-accrue","bytes":18,"why":"the Bellowsmouth lift's clearer card line, 18 bytes"}
 {"id":"b480ebf0","on":"2026-12-25","fn":"hr-accrue","bytes":898,"why":"Let Fly: Harrow thrown out and back (roads.js LOOP, abilities.js, big-moves.js)"}
+{"id":"7411ab5e","on":"2026-12-25","fn":"hr-accrue","bytes":1771,"why":"the javelins torn back and the staff's wave (big-moves.js, road-rows.js, roads.js): two Talents' rules"}
+{"id":"0b5c6fbd","on":"2026-12-25","fn":"hr-accrue","bytes":2402,"why":"four Talents that change a move (Bowled Over, Short Fuse, Through the Ranks, Loose Binding) live in the engine: the second strike, the throw and the curses that jump on a death"}

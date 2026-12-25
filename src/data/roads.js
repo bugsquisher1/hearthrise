@@ -84,6 +84,14 @@ export const EFFECTS = Object.freeze({
   leap: eff('self', 1),
   /* both axes thrown (LOOP below): the share of the first hit that each lands again on its way back */
   loop: eff('self', 1),
+  /* thrown javelins torn back out (RIP below): the share of the first hit each lands again on its way home */
+  rip: eff('self', 1),
+  /* the crossbow's launch, the bow's fuses, the sword's run (FLING, FUSE, DASH below): the share of the first hit that lands again */
+  fling: eff('self', 1), fuse: eff('self', 1), dash: eff('self', 1),
+  /* the Grimoire's pages (PAGES below): how much stronger a curse is on the enemy it moves to */
+  pages: eff('self', 1),
+  /* the staff's wave (WAVE below): the share of the hero's Attack it strikes with */
+  wave: eff('self', 1),
 });
 
 /* THE LEAP (src/core/hunt/big-moves.js): the ability that leaps, how far, how wide the landing strikes, and how long the hero is in the air on screen
@@ -93,6 +101,23 @@ export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 52
 /* THE THROW (Tyler, 2026-12-25; the Axes' Let Fly): the ability whose axes leave the hand (Windrow in its place too), how far they reach round the hero,
    its cooldown, and how long they are gone on screen */
 export const LOOP = Object.freeze({ of: 'harrow', r: 3, cdMs: 12000, ms: 1300 });
+/* THE JAVELINS TORN BACK (Tear Loose): the ability whose javelins stay in what they hit, then fly home; its cooldown, and its time on screen */
+export const RIP = Object.freeze({ of: 'spear_volley', cdMs: 12000, ms: 1400 });
+/* THE LAUNCH (Bowled Over): the bolt throws what it goes through down its own line, and the landing hits again; `ms` the time in the air. Skewer keeps its
+   own cooldown: `clockMs` is how often it launches (as FUSE's) */
+export const FLING = Object.freeze({ of: 'skewer', clockMs: 15000, ms: 620 });
+/* THE FUSES (Short Fuse): the arrows stand in what they struck, then go off one after another */
+export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 });
+/* THE RUN (Through the Ranks): the swordsman runs past each foe in reach and back to its own spot; slow enough to follow (Tyler: "way to fast would give me
+   a headache") */
+export const DASH = Object.freeze({ of: 'cross_cut', r: 3, cdMs: 8000, ms: 1500 });
+/* THE PAGES (Loose Binding): a foe that falls under the hero's curses gives them to the nearest other foe within `r` tiles, at most every `clockMs` */
+export const PAGES = Object.freeze({ r: 5, clockMs: 6000 });
+/* the ones that strike twice, by the effect that turns each on (road-rows.js writes the ability's row, big-moves.js plays it) */
+export const TWICE = Object.freeze({ loop: LOOP, rip: RIP, fling: FLING, fuse: FUSE, dash: DASH });
+/* THE WAVE (Breaking Wave): the healing it rides on, which is cast and heals as ever, how far it reaches round the hero, how often it comes, and how long it
+   takes to reach its edge (its Stun runs that much longer) */
+export const WAVE = Object.freeze({ of: 'circle_of_renewal', r: 6, clockMs: 20000, ms: 700 });
 
 /* WHICH ABILITY TYPES AN EFFECT'S `type` READS, and the lasting damage that counts as its caster's type: a burn (the Sword's Kindled
    Edge) and a pot's fire (the Crossbow's Firepot) are the Rune Attack that lit them. */
@@ -134,7 +159,7 @@ export const ROADS = Object.freeze([
     vow('single_combat', 'Single Combat', [fx('type', 4500, 'primary')], [fx('type', -1500, 'area')]), [0, 0], ['crit', 'health', 'guard']),
   road('crosswind', 'sword', 'Crosswind', 'Area Damage', [fx('type', 200, 'area')],
     [opt('wide_stance', 'Wide Cut', [fx('type', 1600, 'area')]), opt('turning_step', 'Turning Step', [fx('taken', -500)])],
-    [opt('flat_of_the_blade', 'Flat of the Blade', [fx('foeDealt', -200)]), opt('back_cut', 'Back Cut', [fx('basic', 900)])],
+    [opt('flat_of_the_blade', 'Flat of the Blade', [fx('foeDealt', -200)]), opt('back_cut', 'Back Cut', [fx('basic', 900)]), opt('through_the_ranks', 'Through the Ranks', [fx('dash', 5000)])],
     vow('light_harness', 'Light Harness', [fx('dealt', 800)], [fx('hp', -1500)]), [0, 1], ['crit', 'guard', 'health']),
   road('blood_debt', 'sword', 'Blood Debt', 'Self-Healing', [fx('taken', -60), fx('recov', 200)],
     [opt('second_breath', 'Second Breath', [fx('recov', 2500)]), opt('turned_edge', 'Turned Edge', [fx('lowTaken', -1500)])],
@@ -173,7 +198,7 @@ export const ROADS = Object.freeze([
     vow('long_range', 'Long Range', [fx('dealt', 700)], [fx('mana', 3000)]), [1, 0], ['crit', 'provisions', 'health']),
   road('arrow_storm', 'ranged', 'Arrow Storm', 'Area Damage', [fx('type', 120, 'area_rune')],
     [opt('twin_quiver', 'Twin Quiver', [fx('type', 1200, 'rune')]), opt('long_furrow', 'Long Furrow', [fx('type', 1800, 'area')])],
-    [opt('light_quiver', 'Light Quiver', [fx('mana', -2000)]), opt('keen_eye', 'Keen Eye', [fx('counter', -2000)])],
+    [opt('light_quiver', 'Light Quiver', [fx('mana', -2000)]), opt('keen_eye', 'Keen Eye', [fx('counter', -2000)]), opt('short_fuse', 'Short Fuse', [fx('fuse', 5000)])],
     vow('hail_of_arrows', 'Hail of Arrows', [fx('type', 1800, 'area_rune')], [fx('type', -1500, 'primary')]), [0, 0], ['crit', 'mana', 'health']),
   road('pathfinder', 'ranged', 'Pathfinder', 'Party Damage', [fx('allyDealt', 25)],
     [opt('called_shot', 'Called Shot', [fx('allyExec', 500)]), opt('warning_cry', 'Warning Cry', [fx('allyTaken', -400)])],
@@ -186,7 +211,7 @@ export const ROADS = Object.freeze([
     vow('slow_and_heavy', 'Slow and Heavy', [fx('type', 3000, 'primary')], [fx('basic', -800)]), [0, 0], ['crit', 'health', 'mana']),
   road('firing_line', 'crossbow', 'Firing Line', 'Area Damage', [fx('type', 120, 'area_rune')],
     [opt('through_and_through', 'Through and Through', [fx('type', 2800, 'area')]), opt('pitch_pots', 'Pitch Pots', [fx('type', 1000, 'rune')])],
-    [opt('steady_aim', 'Steady Aim', [fx('high', 400)]), opt('pinning_fire', 'Pinning Fire', [fx('foeDealt', -200)])],
+    [opt('steady_aim', 'Steady Aim', [fx('high', 400)]), opt('pinning_fire', 'Pinning Fire', [fx('foeDealt', -200)]), opt('bowled_over', 'Bowled Over', [fx('fling', 5000)])],
     vow('field_of_fire', 'Field of Fire', [fx('type', 2500, 'rune')], [fx('mana', 2000)]), [0, 0], ['crit', 'mana', 'health']),
   road('long_watch', 'crossbow', 'Long Watch', 'Low Supply Cost', [fx('mana', -160)],
     [opt('spare_string', 'Spare String', [fx('mana', -1200)]), opt('packed_crates', 'Packed Crates', [fx('allyFood', 2000)])],
@@ -199,7 +224,7 @@ export const ROADS = Object.freeze([
     vow('slung_shield', 'Slung Shield', [fx('dealt', 800)], [fx('guard', -4000)]), [0, 0], ['crit', 'health', 'guard']),
   road('pinned_down', 'javelin', 'Pinned Down', 'Control', [fx('slowed', 60)],
     [opt('long_barb', 'Long Barb', [fx('control', 2000)]), opt('quick_throw', 'Quick Throw', [fx('counter', -2000)])],
-    [opt('weak_knees', 'Weak Knees', [fx('foeDealt', -200)]), opt('falling_spears', 'Falling Spears', [fx('type', 1600, 'area')])],
+    [opt('weak_knees', 'Weak Knees', [fx('foeDealt', -200)]), opt('falling_spears', 'Falling Spears', [fx('type', 1600, 'area')]), opt('tear_loose', 'Tear Loose', [fx('rip', 5000)])],
     vow('no_way_out', 'No Way Out', [fx('slowed', 1000)], [fx('mana', 2000)]), [0, 0], ['crit', 'guard', 'mana']),
   road('rear_guard', 'javelin', 'Rear Guard', 'Party Protection', [fx('guard', 200)],
     [opt('broad_rim', 'Broad Rim', [fx('guard', 2500)]), opt('firm_ground', 'Firm Ground', [fx('packTaken', -800)])],
@@ -221,7 +246,7 @@ export const ROADS = Object.freeze([
   /* ── Staff ── */
   road('hearthkeeper', 'restoration', 'Hearthkeeper', 'Healing', [fx('heal', 150)],
     [opt('close_call', 'Close Call', [fx('healLow', 1500)]), opt('kept_embers', 'Kept Embers', [fx('mana', -1500)])],
-    [opt('warm_hands', 'Warm Hands', [fx('allyHp', 500)]), opt('running_water', 'Running Water', [fx('counter', -2000)])],
+    [opt('warm_hands', 'Warm Hands', [fx('allyHp', 500)]), opt('running_water', 'Running Water', [fx('counter', -2000)]), opt('breaking_wave', 'Breaking Wave', [fx('wave', 5000)])],
     vow('watchful_healing', 'Watchful Healing', [fx('heal', 1500)], [fx('dealt', -300)]), [0, 0], ['healing', 'mana', 'health']),
   road('reckoning', 'restoration', 'Reckoning', 'Damage', [fx('dealt', 50)],
     [opt('heavy_staff', 'Heavy Staff', [fx('basic', 700)]), opt('kindled_anger', 'Kindled Anger', [fx('high', 500)])],
@@ -247,7 +272,7 @@ export const ROADS = Object.freeze([
   /* ── Grimoire ── */
   road('spreading_ink', 'grimoire', 'Spreading Ink', 'Curse Damage', [fx('affliction', 200)],
     [opt('heavy_ink', 'Heavy Ink', [fx('affliction', 1400)]), opt('loose_leaves', 'Loose Leaves', [fx('spread', 2500)])],
-    [opt('margin_notes', 'Margin Notes', [fx('crowd', 600)]), opt('quick_reader', 'Quick Reader', [fx('counter', -2000)])],
+    [opt('margin_notes', 'Margin Notes', [fx('crowd', 600)]), opt('quick_reader', 'Quick Reader', [fx('counter', -2000)]), opt('loose_binding', 'Loose Binding', [fx('pages', 2500)])],
     vow('running_ink', 'Running Ink', [fx('affliction', 2200)], [fx('type', -1500, 'primary')]), [0, 0], ['crit', 'mana', 'health']),
   road('broken_seals', 'grimoire', 'Broken Seals', 'Resistant Enemies', [fx('cursed', 50)],
     [opt('plain_reading', 'Plain Reading', [fx('resisting', 1000)]), opt('long_curse', 'Long Curse', [fx('control', 2500)])],

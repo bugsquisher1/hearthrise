@@ -5,12 +5,16 @@
 //   slam    where the hammer comes down: a ring of dust running out, cracks in the floor, chips of stone thrown up and falling
 //   orb     the Fireball on its way, then hanging: its arms turn slowly inward while the monsters slide in
 //   axe     a thrown axe, turning, with the streak it leaves
+//   javelin a javelin on its way, standing in what it hit, or torn out and flying home, with the streak behind it
+//   wave    water running out over the ground in one ring, its crest lit, and gone
+//   page    a leaf of the Grimoire turning over in the air, or a fuse's spark
+//   slash   the streak a running sword leaves
 //   blast   the Fireball going off: puffs thrown out and thinning, one ring
 // EASY ON THE EYES (Tyler, 2026-12-25: "would give me a headache"): nothing here fills the screen, blinks or shakes; each starts small and thins out.
 // A pixel is { x, y, tone, n }: art px, a --world-chip-* tone (tokens.css), n of 16 of the 4 x 4 order set (the owner's Effects slider and the fade).
 
 export const BIG_MOVE_LOOK = Object.freeze({
-  slamMs: 700, blastMs: 620,
+  slamMs: 700, blastMs: 620, waveOutMs: 220,
   flat: 0.62,        // how flat a circle lies on the ground
   orbUp: 16,         // art px the Fireball rises on its way
   gatherR: 62, blastR: 62,
@@ -41,12 +45,12 @@ export const shadePixels = (x, y, up, alpha) => sheet(alpha, (put) => {
 });
 
 /** The landing at `age` ms, round (x, y) on the ground. */
-export const slamPixels = (x, y, age, alpha) => sheet(alpha, (put) => {
+export const slamPixels = (x, y, age, alpha, size = 1) => sheet(alpha, (put) => {
   const k = age / BIG_MOVE_LOOK.slamMs;
   if (k < 0 || k >= 1) return;
-  const r = 12 + 44 * (1 - (1 - k) ** 3), thin = Math.round(16 * clamp((1 - k) * 1.6));
+  const r = (12 + 44 * (1 - (1 - k) ** 3)) * size, thin = Math.round(16 * clamp((1 - k) * 1.6));
   for (let i = 0; i < 9; i++) {   // the cracks, each its own crooked line
-    const a = i * 0.698 + 0.3, len = (24 + 14 * spot(i + 70)) * Math.min(1, age / 110);
+    const a = i * 0.698 + 0.3, len = size * (24 + 14 * spot(i + 70)) * Math.min(1, age / 110);
     for (let s = 4; s < len; s++) { const cx = x + Math.cos(a) * s + Math.sin(s * 0.5 + i * 2) * 2, cy = y + Math.sin(a) * s * flat; put(cx, cy, 'steel-edge', thin); if (s < len * 0.6) put(cx + 1, cy, 'dust-dark', thin); }
   }
   if (k < 0.75) { const n = Math.round(14 * (1 - k / 0.75)); ring(put, x, y, r, 4 * (1 - k) + 1, 'spark', n); ring(put, x, y, r * 0.82, 2, 'dust', n); }
@@ -70,6 +74,42 @@ export const axePixels = (trail, age, side, alpha) => sheet(alpha, (put) => {
   for (const [x, y, tone] of body.values()) put(x, y, tone);
 });
 
+/** A javelin, its point at (x, y), aimed along `a` radians; `way`: -1 flying out, 0 standing in its mark, 1 flying home point last (a streak behind it either way). `far`: art px from
+    the hand to its mark; one thrown at a neighbour is drawn shorter, so its butt never lies over the thrower. */
+export const javelinPixels = (x, y, a, way, far, alpha) => sheet(alpha, (put) => {
+  const c = Math.cos(a), s = Math.sin(a), LONG = Math.max(18, Math.min(38, far - 8));
+  if (way) for (let i = 0; i < 30; i++) { const d = way > 0 ? i : -LONG - i, w = 2 * (1 - i / 30); for (let j = -w; j <= w; j++) put(x + c * d - s * j, y + s * d + c * j, 'spark', Math.round(10 * (1 - i / 30))); }
+  for (const [thick, edge] of [[3, true], [1.5, false]]) for (let d = 0; d <= LONG; d += 0.5) for (let j = -thick; j <= thick; j += 0.5) {
+    const head = d < 10, wide = head ? (thick * Math.min(1, d / 4 + 0.2) * (d > 6 ? 1.4 : 1)) : thick * 0.8;
+    if (Math.abs(j) <= wide) put(x - c * d - s * j, y - s * d + c * j, edge ? 'steel-edge' : head ? (j < 0 ? 'steel-lit' : 'steel') : 'dust');
+  }
+});
+
+/** A leaf turning at (x, y), `a` radians into its turn; `spark`: a fuse's spark there instead. */
+export const pagePixels = (x, y, a, alpha, spark) => sheet(alpha, (put) => {
+  if (spark) { disc(put, x, y, 2.5, (d) => (d < 0.5 ? 'flame-hot' : 'ember')); return; }
+  const w = Math.max(1, Math.abs(Math.cos(a)) * 5), lean = 0.3 * Math.sin(a);
+  for (let u = -w - 1; u <= w + 1; u++) for (let v = -6; v <= 6; v++) { const edge = Math.abs(u) > w || Math.abs(v) > 5; put(x + u, y + v + u * lean, edge ? 'steel-edge' : v % 3 === 0 && Math.abs(u) < w - 1 ? 'venom' : 'spark'); }
+});
+
+/** The streak behind a runner: `trail` its spots, the newest first. */
+export const slashPixels = (trail, alpha) => sheet(alpha, (put) => {
+  for (let i = trail.length - 1; i > 0; i--) {
+    const [x0, y0] = trail[i], [x1, y1] = trail[i - 1], k = 1 - i / trail.length, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2);
+    for (let j = 0; j < n; j++) disc(put, x0 + ((x1 - x0) * j) / n, y0 + ((y1 - y0) * j) / n, 1 + 4 * k, (d) => (d < 0.45 ? 'steel-lit' : 'frost'), Math.round(11 * k));
+  }
+});
+
+/** The wave at `age` ms round (x, y), its crest `r` art px out; it thins once `ms` have run. */
+export const wavePixels = (x, y, r, age, ms, alpha) => sheet(alpha, (put) => {
+  if (age < 0) return;
+  const n = clamp(1 - (age - ms * 0.7) / (ms * 0.3 + BIG_MOVE_LOOK.waveOutMs)), N = Math.round(r * 5) + 20;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * TAU, lap = Math.sin(a * 9 + age / 130) * 2.5, high = 7 + 3 * Math.sin(a * 5 - age / 90);
+    for (let j = 0; j < 20; j += 1.2) { const R = r - j * 1.5 + lap; if (R > 6) put(x + Math.cos(a) * R, y + Math.sin(a) * R * flat - high * Math.max(0, 1 - j / 7), j < 2.4 ? 'steel-lit' : j < 6 ? 'frost' : 'steel', Math.round((j < 6 ? 15 : 10 * (1 - j / 20)) * n)); }
+  }
+});
+
 /** The Fireball at `age` ms: `flyMs` from the caster (hx, hy) to its middle (x, y), then `hangMs` over it while it draws the monsters in. */
 export const orbPixels = (hx, hy, x, y, age, flyMs, hangMs, tones, alpha) => sheet(alpha, (put) => {
   if (age < 0 || age >= flyMs + hangMs) return;
@@ -89,13 +129,13 @@ export const orbPixels = (hx, hy, x, y, age, flyMs, hangMs, tones, alpha) => she
 });
 
 /** The Fireball going off at `age` ms, round (x, y). */
-export const blastPixels = (x, y, age, tones, alpha) => sheet(alpha, (put) => {
+export const blastPixels = (x, y, age, tones, alpha, size = 1) => sheet(alpha, (put) => {
   const k = age / BIG_MOVE_LOOK.blastMs;
   if (k < 0 || k >= 1) return;
-  const r = 10 + (BIG_MOVE_LOOK.blastR - 10) * (1 - (1 - k) ** 3), n = k > 0.75 ? 6 : k > 0.5 ? 10 : 15;
+  const r = size * (10 + (BIG_MOVE_LOOK.blastR - 10) * (1 - (1 - k) ** 3)), n = k > 0.75 ? 6 : k > 0.5 ? 10 : 15;
   if (k < 0.7) ring(put, x, y, r, 3 * (1 - k) + 1, tones[2], Math.round(12 * (1 - k)));
   for (let i = 0; i < 26; i++) {
-    const a = spot(i) * TAU, far = r * (0.3 + 0.6 * spot(i + 40)), size = (10 - 8 * k) * (0.6 + 0.6 * spot(i + 11));
-    disc(put, x + Math.cos(a) * far, y + Math.sin(a) * far * flat - 18 * k * spot(i + 21), size, (d) => tones[k > 0.6 ? 4 : d < 0.4 - k * 0.5 ? 1 : d < 0.7 ? 2 : 3], n);
+    const a = spot(i) * TAU, far = r * (0.3 + 0.6 * spot(i + 40)), puff = Math.sqrt(size) * (10 - 8 * k) * (0.6 + 0.6 * spot(i + 11));
+    disc(put, x + Math.cos(a) * far, y + Math.sin(a) * far * flat - 18 * k * spot(i + 21), puff, (d) => tones[k > 0.6 ? 4 : d < 0.4 - k * 0.5 ? 1 : d < 0.7 ? 2 : 3], n);
   }
 });

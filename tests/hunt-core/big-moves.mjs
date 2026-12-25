@@ -10,6 +10,15 @@
 //   lift-clock       the wand lifts once in 15 seconds, the Fireballs between are ordinary ones; one that lifts nobody (a boss alone) starts no clock
 //   axes-out-and-back Let Fly (LOOP): Harrow, or the Windrow in its place, strikes everything in sight within three tiles, then what still stands again at
 //                    half; never through a wall, never a fourth tile, and the bar's own count of enemies reads the same three tiles
+//   torn-back        Tear Loose (RIP): the Volley's javelins strike their own area as ever, then what still stands again at half; 12 seconds
+//   wave             Breaking Wave (WAVE): a Circle of Renewal also strikes and Stuns what is in sight within six tiles, once in 20 seconds; between waves,
+//                    and while a mate is mid-move, it heals the same and sends nothing; a Brute is struck and never Stunned
+//   launched         Bowled Over (FLING): a Skewer also lands its foes for half and Stuns them, once in 15 seconds, and is an ordinary Skewer between;
+//                    a Brute is struck twice and never Stunned
+//   fuses, dash      Short Fuse (FUSE): a Raking Shot strikes its line twice, once in 12 seconds; Through the Ranks (DASH): Cross Cut takes three foes within
+//                    three tiles, in sight, twice, and leaves the hero on its tile
+//   pages            Loose Binding (PAGES): a fallen foe's curses move, stronger, to the nearest other one within five tiles, at most every 6 seconds; only the
+//                    curses of the hero that holds the Talent, and only on a death
 //   take-turns       a leap or a ready lift waits 1.2 seconds after a party mate's; an ordinary Fireball and a mate's ordinary cast hold nobody
 //   no-endless-stun  however many heroes take turns, a monster is Stunned by lifts and leaps about a quarter of the time; Far Hook's Stun always lands
 //   both-paths       the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both, and both happen
@@ -27,7 +36,7 @@ const at = (u) => u.x + ',' + u.y;
 const lost = (m) => BIG.hp - m.hp;
 /* a hero at (12, 3) facing `mons`, its rolls the highest they can be */
 const facing = (M, mons, over, range) => {
-  const x = oneHero(M, { maxHit: 100, ...over }, { range, hs: supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_earth_rune: { loaded: 50 } } }) }, mons.map((m) => ({ ...BIG, kind: 'swarm', ...m })));
+  const x = oneHero(M, { maxHit: 100, ...over }, { range, hs: supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_earth_rune: { loaded: 50 }, chalked_water_rune: { loaded: 50 } } }) }, mons.map((m) => ({ ...BIG, kind: 'swarm', ...m })));
   x.inst.monsters = KINDS; x.inst.ground = { ...x.inst.ground, tower: true };
   x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
   x.mons = x.w.units.filter((u) => u.side === 'mon');
@@ -43,6 +52,13 @@ const slide = async (M, mons, pick, over) => {
   x.row = TR.rowFor(x.h, 'anvil_drop');
   x.aim = () => { const t = M.abilities.targetFor(x.inst, x.h, x.inst.heroes[1], x.row, x.sc, null); return t ? x.mons.indexOf(t) : null; };
   x.cast = (i = 0) => { x.h.mana = x.h.maxMana; M.abilities.fire(x.inst, x.h, { row: x.row, target: x.mons[i], lines: [] }, x.sc); };
+  return x;
+};
+/* a hero with a walked Road of `weapon`: x.cast() plays `id` and answers its events */
+const built = async (M, mons, weapon, steps, picks, id, over, range) => {
+  const [RR, R, TR] = [await of(M, 'src/core/hunt/road-rows.js'), await of(M, 'src/core/roads.js'), await of(M, 'src/core/hunt/talent-rows.js')], x = facing(M, mons, over, range);
+  RR.syncRoads(x.h, RR.partyRoads([R.grantsOf(R.cleanBuild({ weapon, steps, picks }))])[0], x.h.maxHp); x.row = TR.rowFor(x.h, id);
+  x.cast = () => { const n = x.sc.events.length; x.h.mana = x.h.maxMana; M.abilities.fire(x.inst, x.h, { row: x.row, target: x.row.target === 'party' ? x.h : x.mons[0], lines: [] }, x.sc); return x.sc.events.slice(n); };
   return x;
 };
 const wand = async (M, mons, worn = 'bellowsmouth_wand') => {
@@ -153,6 +169,66 @@ const cases = {
     const count = (y) => M.conditions.evalSlot ? null : (y.inst.heroes[1].slots = M.conditions.heroSlots([{ action: { type: 'ability', id: 'harrow' }, conditions: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }], join: 'and' }], null), y.w.phase = 'fight', !!M.abilities.firstUsable(y.inst, y.h, y.sc));
     return count(axes(round, 'let_fly')) === true && count(axes(round, 'clean_stroke')) === false ? null : 'the bar counts the enemies of the plain Harrow';
   },
+  'torn-back': async (M) => {
+    const { RIP } = await of(M, 'src/data/roads.js'), throwing = (pick, mons) => built(M, mons, 'javelin', { pinned_down: 8 }, { 'pinned_down.c1': 'long_barb', 'pinned_down.c2': pick }, 'spear_volley', { role: 'ranged', maxHit: 1000 }, 5);
+    const pack = [{ x: 15, y: 3 }, { x: 16, y: 4 }, { x: 15, y: 4, hp: 1 }, { x: 18, y: 3 }], x = await throwing('tear_loose', pack), ev = x.cast();
+    const hits = (m) => ev.filter((e) => e.type === 'dmg' && e.t === m.id).map((e) => e.amount), cast = ev.find((e) => e.type === 'cast');
+    if (x.mons.map((m) => hits(m).length).join() !== '2,2,1,0') return 'the blows on each: ' + x.mons.map((m) => hits(m).length).join() + ', want 2,2 and one on what fell, none past the area';
+    const [out, back] = hits(x.mons[0]); if (Math.abs(back - out / 2) > 1) return 'out ' + out + ' and back ' + back + ', want half';
+    if (cast.loop !== RIP.ms || cast.how !== 'rip' || x.h.cds.spear_volley !== x.sc.atMs + 12000) return 'the cast says ' + JSON.stringify([cast.loop, cast.how]) + ', its cooldown ' + (x.h.cds.spear_volley - x.sc.atMs);
+    const p = await throwing('falling_spears', pack); p.cast();
+    return p.row === M.AD.ABILITIES.spear_volley ? null : 'the Volley changes without the Talent';
+  },
+  wave: async (M) => {
+    const { WAVE } = await of(M, 'src/data/roads.js'), healing = (pick, mons) => built(M, mons, 'restoration', { hearthkeeper: 8 }, { 'hearthkeeper.c1': 'close_call', 'hearthkeeper.c2': pick }, 'circle_of_renewal', { role: 'healer', hp: 100, maxHp: 5000 }, 7);
+    const near = [{ x: 14, y: 3 }, { x: 17, y: 4 }, { x: 15, y: 5, kind: 'brute' }, { x: 19, y: 3 }], x = await healing('breaking_wave', near), first = x.cast(), healed = x.h.hp;
+    if (x.mons.map((m) => +(lost(m) > 0)).join('') !== '1110' || x.mons.map((m) => +holds(m, 'stunned')).join('') !== '1100') return 'struck ' + x.mons.map(lost) + ', Stunned ' + x.mons.map((m) => holds(m, 'stunned'));
+    if (first.find((e) => e.type === 'cast').wave !== WAVE.ms || !(healed > 100)) return 'the cast says no wave, or healed nothing: ' + healed;
+    const again = (ms) => { x.run(ms); x.h.hp = 100; x.h.cds = { ...x.h.cds, circle_of_renewal: 0 }; const was = lost(x.mons[0]); return [x.cast().find((e) => e.type === 'cast').wave === WAVE.ms, lost(x.mons[0]) > was, x.h.hp > 100]; };
+    if (again(12000).join() !== 'false,false,true') return 'a wave inside its 20 seconds, or no heal';
+    if (again(8000).join() !== 'true,true,true') return 'no wave after 20 seconds';
+    const mate = hero(M, 2, 11, 3, { ...BIG, role: 'mage', cds: { '~big': x.sc.atMs + 21000 } }); x.w.units.push(mate);
+    if (again(20000).join() !== 'false,false,true') return 'the wave lands on a mate\'s move, or the heal waited';
+    const p = await healing('running_water', near); p.cast();
+    return lost(p.mons[0]) ? 'a wave without the Talent' : null;
+  },
+  launched: async (M) => {
+    const { FLING } = await of(M, 'src/data/roads.js'), line = [{ x: 14, y: 3 }, { x: 15, y: 3, kind: 'brute' }], x = await built(M, line, 'crossbow', { firing_line: 8 }, { 'firing_line.c1': 'through_and_through', 'firing_line.c2': 'bowled_over' }, 'skewer', { role: 'ranged', maxHit: 1000 }, 7);
+    const hits = (ev, m) => ev.filter((e) => e.type === 'dmg' && e.t === m.id).map((e) => e.amount), first = x.cast(), [out, down] = hits(first, x.mons[0]);
+    if (Math.abs(down - out / 2) > 1 || hits(first, x.mons[1]).length !== 2) return 'the bolt ' + out + ', the landing ' + down + ', the Brute ' + hits(first, x.mons[1]);
+    if (!holds(x.mons[0], 'stunned') || holds(x.mons[1], 'stunned')) return 'Stunned: ' + x.mons.map((m) => holds(m, 'stunned'));
+    if (first.find((e) => e.type === 'cast').how !== 'fling' || x.h.cds.skewer !== x.sc.atMs + 8000 || x.h.cds['~r:fling'] !== x.sc.atMs + FLING.clockMs) return 'its clocks are ' + JSON.stringify(x.h.cds);
+    x.run(8000); const plain = x.cast();
+    if (hits(plain, x.mons[0]).length !== 1 || plain.find((e) => e.type === 'cast').how) return 'it launches again inside its 15 seconds';
+    x.run(7000); return hits(x.cast(), x.mons[0]).length === 2 ? null : 'it never launches again';
+  },
+  fuses: async (M) => {
+    const x = await built(M, [{ x: 13, y: 3 }, { x: 15, y: 3 }, { x: 15, y: 5 }], 'ranged', { arrow_storm: 8 }, { 'arrow_storm.c1': 'long_furrow', 'arrow_storm.c2': 'short_fuse' }, 'raking_shot', { role: 'ranged', maxHit: 1000, ammo: 'bronze_arrows' }, 7), ev = x.cast();
+    const n = (e, m) => e.filter((q) => q.type === 'dmg' && q.t === m.id).length;
+    if (x.mons.map((m) => n(ev, m)).join() !== '2,2,0' || ev.find((e) => e.type === 'cast').how !== 'fuse') return 'the blows on each: ' + x.mons.map((m) => n(ev, m));
+    x.run(8000); if (n(x.cast(), x.mons[0]) !== 1) return 'the fuses are lit inside their 12 seconds';
+    x.run(4000); return n(x.cast(), x.mons[0]) === 2 ? null : 'they are never lit again';
+  },
+  dash: async (M) => {
+    const x = await built(M, [{ x: 13, y: 3 }, { x: 14, y: 5 }, { x: 15, y: 3 }, { x: 13, y: 4 }, { x: 16, y: 3 }], 'sword', { crosswind: 8 }, { 'crosswind.c1': 'wide_stance', 'crosswind.c2': 'through_the_ranks' }, 'cross_cut', { role: 'melee_dps', maxHit: 1000 }, 1), was = at(x.h), ev = x.cast();
+    const n = x.mons.map((m) => ev.filter((q) => q.type === 'dmg' && q.t === m.id).length);
+    if (n.join() !== '2,2,2,0,0') return 'the blows on each: ' + n;
+    if (at(x.h) !== was || ev.find((e) => e.type === 'cast').how !== 'dash') return 'the hero left its tile, or the cast does not say it runs';
+    return x.h.cds.cross_cut === x.sc.atMs + 8000 ? null : 'its cooldown is ' + (x.h.cds.cross_cut - x.sc.atMs);
+  },
+  pages: async (M) => {
+    const { turnPages } = await of(M, BM), field = [{ x: 14, y: 3 }, { x: 16, y: 3 }, { x: 15, y: 4 }, { x: 19, y: 3 }];
+    const x = await built(M, field, 'grimoire', { spreading_ink: 8 }, { 'spreading_ink.c1': 'heavy_ink', 'spreading_ink.c2': 'loose_binding' }, 'slow_rot', { role: 'mage', maxHit: 1000 }, 7), rot = M.status.statusRow('slow_rot');
+    const curse = (m, by = x.h.id) => M.status.applyStatus(x.inst, m, rot, { u: by, maxHit: 1000, runeTier: 1 }, x.sc), stack = (m) => (m.statuses || []).find((s) => s.s === 'slow_rot' && s.left > 0);
+    const fall = (m) => { const n = x.sc.events.length; m.hp = 1; M.damage.landHit(x.inst, x.sc, x.h, m, 500, null, { id: 'basic' }); return x.sc.events.slice(n); };
+    curse(x.mons[0]); const ev = fall(x.mons[0]);
+    if (x.mons[0].alive || !stack(x.mons[2]) || stack(x.mons[1]) || stack(x.mons[3])) return 'the curse is on ' + x.mons.map((m) => !!stack(m)) + ', want the nearest alone';
+    if (stack(x.mons[2]).pw !== 1250) return 'it lands at ' + stack(x.mons[2]).pw + ', want a quarter stronger';
+    if (!ev.some((e) => e.type === 'status_on' && e.t === x.mons[2].id && e.from === x.mons[0].id)) return 'nothing says where the pages came from';
+    fall(x.mons[2]); if (stack(x.mons[1])) return 'they move again inside 6 seconds';
+    x.sc.atMs += 6000; curse(x.mons[1], 99); turnPages(x.inst, x.sc, x.mons[1]);
+    return stack(x.mons[3]) || x.h.cds['~r:pages'] > x.sc.atMs ? 'another hero\'s curse moved, or spent the clock' : null;
+  },
   'take-turns': async (M) => {
     const x = await slide(M, [{ x: 16, y: 3 }], 'hammerfall'), mate = hero(M, 2, 11, 3, { ...BIG, role: 'mage' });
     x.w.units.push(mate);
@@ -216,10 +292,24 @@ const mutants = [
   { name: 'the fire lifts nobody', case: 'gather-pulls', edits: [[BM, '  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m) && stunFrom(inst, sc, u, m, holdMs)) took = true;\n', '']] },
   { name: 'the wand lifts on every Fireball', case: 'lift-clock', edits: [[BM, "clock(u, '~r:' + u.signature, sc.atMs + clockMs); ", '']] },
   { name: 'a boss alone starts the clock', case: 'lift-clock', edits: [[BM, '  if (took) { clock', '  { clock']] },
-  { name: 'the axes never come back', case: 'axes-out-and-back', edits: [['src/core/hunt/abilities.js', 'if (m.alive === true) strike(m, row.loop.sharePm);', ';']] },
-  { name: 'the way back hits as hard', case: 'axes-out-and-back', edits: [['src/core/hunt/abilities.js', 'strike(m, row.loop.sharePm)', 'strike(m)']] },
+  { name: 'the axes never come back', case: 'axes-out-and-back', edits: [['src/core/hunt/abilities.js', 'if (m.alive === true) { strike(m, loop.sharePm); if', 'if (m.alive === true) { if']] },
+  { name: 'the way back hits as hard', case: 'axes-out-and-back', edits: [['src/core/hunt/abilities.js', 'strike(m, loop.sharePm)', 'strike(m)']] },
   { name: 'the bar counts the plain swing', case: 'axes-out-and-back', edits: [['src/core/hunt/conditions.js', 'base && rowFor(cx.u, base.id)', 'base']] },
-  { name: 'the throw keeps the plain cooldown', case: 'axes-out-and-back', edits: [['src/core/hunt/talent-rows.js', ", cdMs: mod.loop.cdMs });", ' });']] },
+  { name: 'the throw keeps the plain cooldown', case: 'axes-out-and-back', edits: [['src/core/hunt/talent-rows.js', 'mod.loop.cdMs ? { cdMs: mod.loop.cdMs } : {}, ', '']] },
+  { name: 'the javelins stay out', case: 'torn-back', edits: [['src/core/hunt/abilities.js', 'if (m.alive === true) { strike(m, loop.sharePm); if', 'if (m.alive === true) { if']] },
+  { name: 'the Volley throws round the hero', case: 'torn-back', edits: [['src/core/hunt/talent-rows.js', "mod.loop.r ? { target: 'ring', r: mod.loop.r } : {}", "{ target: 'ring', r: 3 }"]] },
+  { name: 'every Skewer launches', case: 'launched', edits: [[BM, "clock(u, '~r:' + row.loop.how, atMs + row.loop.clockMs)", '0']] },
+  { name: 'a launch Stuns nobody', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && ", 'false && ']] },
+  { name: 'a launch throws a Brute', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && movable(inst, m)", "loop.how === 'fling'"]] },
+  { name: 'the fuses burn on the Skewer\'s clock', case: 'fuses', edits: [['src/data/roads.js', "of: 'raking_shot', clockMs: 12000", "of: 'raking_shot', clockMs: 15000"]] },
+  { name: 'the run stays beside the hero', case: 'dash', edits: [['src/core/hunt/talent-rows.js', "mod.loop.r ? { target: 'ring', r: mod.loop.r } : {}", '{}']] },
+  { name: 'the pages turn on every death', case: 'pages', edits: [[BM, 'clock(u, PAGES_KEY, sc.atMs + PAGES.clockMs);', '']] },
+  { name: 'the pages carry anybody\'s curses', case: 'pages', edits: [[BM, 's.src === u.id && s.left > 0', 's.left > 0']] },
+  { name: 'a curse dies with its foe', case: 'pages', edits: [['src/core/hunt/damage.js', ' turnPages(inst, sc, target);', '']] },
+  { name: 'every Circle is a wave', case: 'wave', edits: [[BM, 'clock(u, WAVE_KEY, sc.atMs + row.wave.clockMs); ', '']] },
+  { name: 'a wave waits for nobody', case: 'wave', edits: [[BM, ' || mateMoves(inst, u, atMs)) return [];', ') return [];']] },
+  { name: 'the wave throws a Brute', case: 'wave', edits: [[BM, 'if (movable(inst, m)) stunFrom(inst, sc, u, m, row.wave.ms);', 'stunFrom(inst, sc, u, m, row.wave.ms);']] },
+  { name: 'the wave runs on past its edge', case: 'wave', edits: [[BM, 'dist2(o, u) <= row.wave.r * row.wave.r && ', '']] },
   { name: 'a leap waits for nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '    if (!react && waitsTurn(', '    if (false && waitsTurn(']] },
   { name: 'a leap holds nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '        tookTurn(u, sc.atMs);\n', '']] },
   { name: 'the lift ends before the blast', case: 'gather-pulls', edits: [['src/data/signatures.js', 'holdMs: 200', 'holdMs: 0']] },

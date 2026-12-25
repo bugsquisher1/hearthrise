@@ -36,8 +36,8 @@ const CACHE = new WeakMap();
 
 /** Ability row `row` with modifier `mod` applied, frozen; the row itself for no modifier. `cdPm`: its cooldown, permille more or less; `statusMs`, `turnsMs`: how
     much longer its status and its hold run; `guardPm`, `coverPm`: its own status's strength, and the strength an ally gets it at; `spreadPm`: how strong an
-    Affliction it copies lands; `leap`: how far it leaps and what its landing strikes; `loop`: thrown, a ring that wide
-    round the hero, struck twice, on its own cooldown (road-rows.js). */
+    Affliction it copies lands; `leap`: how far it leaps and what its landing strikes; `loop`: thrown, struck twice on its own
+    cooldown, in a ring round the hero when it names how wide; `wave`: what a heal sends out besides (road-rows.js). */
 export function moddedRow(row, mod) {
   if (!row || !mod) return row;
   let byRow = CACHE.get(mod);
@@ -52,7 +52,8 @@ export function moddedRow(row, mod) {
   if (mod.coverPm) o.coverPm = mod.coverPm;
   if (mod.spreadPm) o.spreadPm = mod.spreadPm;
   if (mod.leap) o.leap = mod.leap;
-  if (mod.loop) Object.assign(o, { loop: mod.loop, target: 'ring', r: mod.loop.r, cdMs: mod.loop.cdMs });
+  if (mod.loop) Object.assign(o, { loop: mod.loop }, mod.loop.cdMs ? { cdMs: mod.loop.cdMs } : {}, mod.loop.r ? { target: 'ring', r: mod.loop.r } : {});
+  if (mod.wave) o.wave = mod.wave;
   const out = Object.freeze(o);
   byRow.set(row, out);
   return out;

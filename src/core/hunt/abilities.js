@@ -85,8 +85,8 @@ import { offerShield, castShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
-import { gather, gatherOf, leapTo, mayLeap, nearLanding, inThrow, stunFrom, tookTurn, waitsTurn } from './big-moves.js';
-import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
+import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
+import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
 export const PERSISTED = Object.freeze({
@@ -692,9 +692,9 @@ function effect(inst, u, row, t, sc, v) {
     case 'area': case 'line': case 'ring': {
       const s = place(areaSpec(row), u, t);
       /* A GATHER (a worn Signature's, big-moves.js): what stands near is inside the area before it lands */
-      const pulls = gatherOf(u, row, sc.atMs);
+      const pulls = gatherOf(u, row, sc.atMs), loop = twiceOf(u, row, sc.atMs);
       if (pulls) gather(inst, u, s, pulls, sc);
-      const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y) && (!row.loop || inThrow(inst, u, o))).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
+      const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y) && (!loop || !loop.r || inThrow(inst, u, o))).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
@@ -702,8 +702,8 @@ function effect(inst, u, row, t, sc, v) {
         if (landsBlow(row)) strike(m);
         afflict(m);
       }
-      /* (THROWN AXES come back through what still stands, for their share: big-moves.js) */
-      if (row.loop) { tookTurn(u, sc.atMs); for (const m of reached) if (m.alive === true) strike(m, row.loop.sharePm); }
+      /* (A MOVE THAT STRIKES TWICE hits what still stands again, for its share, and a launch Stuns it until it lands: big-moves.js) */
+      if (loop) { again(u, row, sc.atMs); for (const m of reached) if (m.alive === true) { strike(m, loop.sharePm); if (loop.how === 'fling' && movable(inst, m)) stunFrom(inst, sc, u, m, loop.ms); } }
       for (const m of reached) answer(m);
       /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast
          (a shape that lands only its status, Hush, strikes nothing and has no hit to share) */
@@ -757,6 +757,12 @@ function effect(inst, u, row, t, sc, v) {
         if (!shells(row)) continue;
         if (fx) { landShell(u, a, amount().shield, sc, row, cast); continue; }
         shell(a);
+      }
+      /* A WAVE (big-moves.js): the caster's own Attack, at its share, on everything it reaches */
+      if (v && v.wave && v.wave.length) {
+        const hit = { id: row.id, mult: row.wave.sharePm };
+        for (const m of v.wave) landHit(inst, sc, u, m, piped ? Math.floor(blow / 2) : sc.rng.int(0, blow), null, hit);
+        waved(inst, sc, u, row, v.wave);
       }
       break;
     default: break;
@@ -854,7 +860,7 @@ export function fire(inst, u, pick, sc) {
   const gold = pick.lines.reduce((a, l) => a + l.price, 0);
   const source = pick.lines.some((l) => l.source === 'store') ? 'store' : 'own';
   const rune = row.rune && !pick.saved && pick.lines.length ? pick.lines[0].id : null;
-  /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number }} */
+  /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number, wave?: any[] }} */
   const v = surged(u, row, sc) ? { version, pm: Math.floor((pm * SURGE_MULT_PM) / 1000), surge: true } : { version, pm };
   /* THE ALONE RULE (abilities.js aloneHitPm): on its hits only, never its status or `power` */
   if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));
@@ -870,7 +876,8 @@ export function fire(inst, u, pick, sc) {
      refund), and the held events follow it in the order they happened, the order every other cast's take. Every other row: the cast,
      then its effect, as always. */
   const held = row.manaPerHit || row.manaPerKill ? [] : null;
-  const lifts = gatherOf(u, row, sc.atMs);   // (read before the effect starts its clock)
+  const lifts = gatherOf(u, row, sc.atMs), wave = waveOf(inst, u, row, sc.atMs), twice = twiceOf(u, row, sc.atMs);   // (read before the effect starts their clocks)
+  if (wave.length) v.wave = wave;
   let back = 0, xpMana = plain;
   if (held) {
     const count = { hits: 0, kills: 0 };
@@ -891,7 +898,7 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : row.loop ? { loop: row.loop.ms } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);

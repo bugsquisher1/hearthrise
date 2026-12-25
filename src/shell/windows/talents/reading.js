@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES, pairedWith } from '../../../data/abilities.js';
 import { STATUSES } from '../../../data/statuses.js';
-import { EFFECTS, FAVORED, HEARTH, LEAP, LOOP, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
+import { EFFECTS, FAVORED, HEARTH, LEAP, LOOP, PAGES, TWICE, WAVE, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
 import { bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { hasText, t } from '../../../render/player-text.js';
@@ -193,7 +193,7 @@ function movesOf(weapon, key) {
 /** One effect as a sentence, naming the abilities it means on weapon type `weapon`. */
 export function fxSays(e, weapon) {
   const key = keyOf(e), says = spelled(key) + (e.bp > 0 ? '_up' : '_down'), moves = movesOf(weapon, key);
-  return moves.length && hasText('roads.do_' + says + '_of') ? t('roads.do_' + says + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t('roads.do_' + says, { p: amount(e.bp), ...(e.k === 'leap' ? { move: ABILITIES[LEAP.of].n, reach: LEAP.reach, r: LEAP.r, level: ABILITIES[LEAP.of].unlock } : e.k === 'loop' ? { a: ABILITIES[LOOP.of].n, b: ABILITIES[pairedWith(LOOP.of)].n, r: LOOP.r, s: LOOP.cdMs / 1000 } : {}) });
+  return moves.length && hasText('roads.do_' + says + '_of') ? t('roads.do_' + says + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t('roads.do_' + says, { p: amount(e.bp), ...(e.k === 'leap' ? { move: ABILITIES[LEAP.of].n, reach: LEAP.reach, r: LEAP.r, level: ABILITIES[LEAP.of].unlock } : e.k === 'loop' ? { a: ABILITIES[LOOP.of].n, b: ABILITIES[pairedWith(LOOP.of)].n, r: LOOP.r, s: LOOP.cdMs / 1000 } : TWICE[e.k] ? { move: ABILITIES[TWICE[e.k].of].n, r: TWICE[e.k].r || 0, s: (TWICE[e.k].clockMs || TWICE[e.k].cdMs) / 1000 } : e.k === 'pages' ? { r: PAGES.r, s: PAGES.clockMs / 1000 } : e.k === 'wave' ? { move: ABILITIES[WAVE.of].n, r: WAVE.r, s: WAVE.clockMs / 1000 } : {}) });
 }
 export const saysAll = (list, weapon) => list.map((e) => fxSays(e, weapon));
 export const eachRank = (list) => list.map((e) => fxName(keyOf(e)) + ' ' + signed(e.bp)).join(', ');

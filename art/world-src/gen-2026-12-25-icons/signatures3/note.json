@@ -23,7 +23,10 @@
    "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
    "balance_before": 9350,
    "balance_after_submit": 9340,
-   "usd": 0
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
   }
- }
+ },
+ "balance_after_all": 9193
 }

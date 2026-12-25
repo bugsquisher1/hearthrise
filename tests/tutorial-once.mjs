@@ -503,7 +503,7 @@ export async function rules(base) {
     const I = await imp('src/shell/iron-steps.js'), cs = hero(0, null), env = cs.record.data;
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 1, balance_h: 1 } } } };
     const cx = (...open) => ({ character: cs, wm: { openIds: () => [...open, 'chat'], rows: () => [{ id: 'chat', besideCoach: true }, { id: 'talents' }] } });
-    const card = (id) => { const c = T.HUNT_TUTORIAL.find((x) => x.id === id); return { id, title: c.title, text: c.text, anchor: c.anchor, done: c.done }; };
+    const card = (id) => { const c = T.HUNT_TUTORIAL.find((x) => x.id === id); return { id, title: c.title, text: c.text, anchor: c.anchor, done: c.done, start: c.start }; };
     const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('TO-20 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
     const say = (id, ...open) => { const c = I.stepCard(cx(...open), card(id)); return [c.title, c.text, c.shuts || null, (c.rings || []).length > 0]; };
     is('the open Hunt Report', [I.stepCard(cx('hunt-summary'), card('talent_point')).rings, I.reportStep(cx('hunt-summary'), card('talent_point'), true)],
@@ -519,6 +519,12 @@ export async function rules(base) {
     is('a phone\'s next step over the sheet left open', [['cook_first', 'talents'], ['sewer_task', 'skills-trade'], ['roast_wait', 'tally'], ['first_roast', 'tally'], ['go_below', 'tally']].map(([id, open]) => PL.phoneCard(sheet(open), card(id)).win),
       ['talents', 'skills-trade', 'tally', 'tally', 'tally']);
     is('a phone\'s Cellar lessons inside the sheet they are done in', [PL.phoneCard(sheet('talents'), card('cellar_talents')).win, PL.phoneCard(sheet('configure-action'), card('cellar_food')).win], ['talents', 'configure-action']);
+    /* played on a phone, 2026-12-25: the tip beside the Heroes sheet had no way on, and the report's tip marked a second Recruit Party under the fold */
+    { const g = PL.phoneCard(sheet('characters'), card('last_room')), html = L.windowCoachHtml(Object.assign(sheet('characters'), { isPhone: () => true, doc: null }), g);
+      is('the Gnawler\'s button beside the Heroes sheet', [g.win, g.startIn, /data-hs-act="coach-start"/.test(html)], ['characters', true, true]);
+      const CP = await imp('src/shell/coach-pages.js'), over = { ...sheet('skills-trade'), wm: { isOpen: (w) => w === 'skills-trade', openIds: () => ['skills-trade'], rows: () => [] } };
+      const pg = CP.pagedCard(over, PL.phoneCard(over, card('sewer_task'))); is('the Tasks page beside a sheet left open', [pg.page, pg.win], ['tasks', 'skills-trade']);
+      is('the report\'s own Recruit Party', /\[data-hs-act="next-ground"\]/.test(PL.phoneCard(sheet('hunt-summary'), card('recruit_town')).rings[0]), true); }
     is('the same with no sheet open', PL.phoneCard(sheet(''), card('first_roast')).win || null, null);
     env.party = hadParty;
     if (!/if \(!firstHourOf\(cs\) && !firstTownOf\(cs\) && [^\n]*\) markCoachQuiet\(cs, ctx\.account\);/.test(readFileSync(join(base, 'src/shell/launcher-coach.js'), 'utf8'))) fails.push('TO-13 past the first days a Got it no longer keeps the next card quiet');

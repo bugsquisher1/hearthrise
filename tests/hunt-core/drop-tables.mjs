@@ -93,6 +93,12 @@ const GEAR_TYPES = Object.freeze(['weapon', 'armor', 'offhand']);
 const HOUR_BANDS = Object.freeze(['scarce', 'rare', 'trophy']);
 /* The tutorial cellar teaches the pull with one slot: its Hive Wasp's helmets in three weights (build-coverage). */
 const TUTORIAL = Object.freeze({ ground: 'mill_cellar' });
+/* MOVED PARTS (2026-12-25): the Mill Cellar's slime and wasp left it for the tutorial's own five, and their two parts drop from the nearest kin on a ground people hunt,
+   beside that monster's own part: these two rows by name, and no other monster may carry a second. */
+const MOVED_PARTS = Object.freeze({ 'Sump Slime': 'sticky_core', 'Barn Wasp': 'hive_wasp_stinger' });
+const movedPart = (m) => (m.drops || []).find((d) => d.id === MOVED_PARTS[m.name]);
+/* ROOMS: a ground of rooms (hunt-grounds.js `rooms`: the Mill Cellar, Tyler 2026-12-25 "strictly for the tutorial") is one trip of about four minutes the server
+   shuts behind the party, so the rules of a ground somebody farms by the hour (a part a kind, one home a slot, a band's pace) say nothing about it. */
 /* NO TIER 8 (Tyler 2026-11-14: "after tier 7 we start getting unique with the itemization"; the board's "2026-11-14 The Morrow Hills"
    section 9). Dawnsteel is the last standard set: Krell's Hold drops tier 6 to its top, 110, and from there Carter's Rest's boots and
    legs (gloves and belts as Rares) and Lord Krell's bodies and helms finish tier 7 between them. A ground whose floor is 110 or more
@@ -229,6 +235,7 @@ function baseLevelOf(M, gid) {
 const cases = {
   'loot-structure'(M) {
     for (const [gid, ground] of Object.entries(M.G.HUNT_GROUNDS)) {
+      if (ground.rooms === true) continue;   // walked once, never farmed (ROOMS below)
       const band = M.HUNTS[ground.hunt].band;
       for (const id of rosterOf(ground)) {
         const m = M.MONSTERS[id], drops = m.drops || [], tag = gid + ': ' + id;
@@ -263,7 +270,7 @@ const cases = {
           if (M.LB.REVEAL_BANDS.includes(d.band)) { const why = revealWhy(M, tag, id, d, gid); if (why) return why; }
         }
         if (commons > 2 && !COMMONS_PENDING.includes(id)) return tag + ' has ' + commons + ' Common rows, the rule is at most 2';
-        if (uncommons !== 1) return tag + ' has ' + uncommons + ' Uncommon rows, the rule is one (its part)';
+        if (uncommons !== 1 + (movedPart(m) ? 1 : 0)) return tag + ' has ' + uncommons + ' Uncommon rows, the rule is one (its part)';
         if (trophies > 1) return tag + ' has ' + trophies + ' Trophy rows, the rule is one per boss';
         /* every slot a monster carries comes in heavy, medium AND light, once each (one slot where the kills allow it;
            a fast-dying swarm may carry two, a slow trio may share one, to hold the hourly pace: gear-pace) */
@@ -306,6 +313,7 @@ const cases = {
   'slot-homes'(M) {
     const groups = M.LB.LOOT_GROUPS, max = M.LB.SLOT_LIMITS;
     for (const [gid, ground] of Object.entries(M.G.HUNT_GROUNDS)) {
+      if (ground.rooms === true) continue;   // walked once, never farmed (ROOMS below)
       const homes = {}, named = (groups[gid] || []).map((g) => [...g.monsters].sort().join());
       for (const id of rosterOf(ground)) {
         const rows = (M.MONSTERS[id].drops || []).filter((d) => d.band === 'scarce');
@@ -352,9 +360,10 @@ const cases = {
     /* (a called boss is his ground boss again, stronger: his win drops that boss's own table, src/data/boss-calls.js, so he is not a second dropper) */
     for (const [mid, m] of Object.entries(M.MONSTERS)) if (m.called !== true) for (const d of m.drops || []) (droppers[d.id] = droppers[d.id] || new Set()).add(mid);
     for (const [gid, ground] of Object.entries(M.G.HUNT_GROUNDS)) {
+      if (ground.rooms === true) continue;   // walked once, never farmed (ROOMS below)
       for (const id of rosterOf(ground)) {
         const m = M.MONSTERS[id], drops = m.drops || [];
-        const parts = drops.filter((d) => M.ITEMS[d.id] && M.ITEMS[d.id].part === true);
+        const parts = drops.filter((d) => M.ITEMS[d.id] && M.ITEMS[d.id].part === true && d !== movedPart(m));
         if (parts.length !== 1) return gid + ': ' + id + ' has ' + parts.length + ' part rows, the ruling is one';
         const d = parts[0], it = M.ITEMS[d.id];
         if (it.v !== M.IMB.imbueValueFor(m.level) || it.raw !== true) return gid + ': ' + d.id + ' book value ' + it.v + ' (raw ' + it.raw + '), the rule is ' + M.IMB.imbueValueFor(m.level) + ', raw';
@@ -449,7 +458,7 @@ function bandRules(M, P, monsters, R, gid, x, n, today, label, bossKills, judge 
     for (const p of list.filter((q) => q.band === band)) {
       const h = 1 / p.perH;
       const line = rule + ': ' + at + ' ' + (p.pending ? 'pending ' : '') + band + ' ' + p.id + ' (' + p.from.join(', ') + ') every ' + h.toFixed(2) + ' h per hero, outside ' + lo + '-' + hi + ' h';
-      if (!judge || (ONE_HOLDER[gid] || {})[p.id]) continue;   // ONE_HOLDER: judged by holderPaces
+      if (!judge || M.G.HUNT_GROUNDS[gid].rooms === true || (ONE_HOLDER[gid] || {})[p.id]) continue;   // ONE_HOLDER: judged by holderPaces
       /* a shared body's row: the band's floor here, its top where it is farmed (sharedPaces) */
       if (bodies && !p.pending && p.from.every((m) => bodies.has(m))) { R.ok(h >= lo, line); (shared[band + ':' + p.id] = shared[band + ':' + p.id] || []).push({ gid, h, hi, line }); continue; }
       R.ok(h >= lo && h <= hi, line);

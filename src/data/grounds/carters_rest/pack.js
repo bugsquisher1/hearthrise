@@ -72,7 +72,7 @@ export default definePack({
       /* the glass: a lanky troll on the roof, throwing slates from 5 tiles at whoever stands farthest back (`range`) */
       range: 5,
       drops: [{ id: 'bones', everyHours: 0.06671, ch: 0.655, band: 'common' }, { id: 'troll_hide', everyHours: 0.111, ch: 0.394, band: 'common' }, { id: 'roof_slate', everyHours: 0.4167, ch: 0.105, band: 'uncommon' },
-        { id: 'ember_gauntlets', everyHours: 19, ch: 0.0023, band: 'rare' }, { id: 'dragonhide_gloves', everyHours: 19, ch: 0.0023, band: 'rare' }, { id: 'archmage_gloves', everyHours: 19, ch: 0.0023, band: 'rare' }],
+        { id: 'ember_gauntlets', everyHours: 19.34, ch: 0.00226, band: 'rare' }, { id: 'dragonhide_gloves', everyHours: 19.34, ch: 0.00226, band: 'rare' }, { id: 'archmage_gloves', everyHours: 19.34, ch: 0.00226, band: 'rare' }],
       hp: 154, atk: 142, aim: 150, evasion: 43, def: 5, xp: 1694, gp: [23, 68], formula: true },
     stable_troll: {
       name: 'Stable Troll', icon: '🧌', tier: 6, level: 117, cls: 'humanoid', family: 'Troll', speed: 2400,

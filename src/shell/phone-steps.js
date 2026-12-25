@@ -20,11 +20,13 @@ export function phoneCard(ctx, c) {
   if (c && ctx.wm && c.id === 'cellar_talents' && ctx.wm.isOpen('talents')) return { ...talentsCard(c), rings: FOLLOW, textIn: null };
   /* a phone's bar has no Supplies: food is picked in Configure Action, which covers the World and any card on it */
   if (c && ctx.wm && c.id === 'cellar_food' && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', textIn: t('coach.cellar_food_in') };
-  if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
+  if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
   if (c.id === 'talent_point' && ctx.wm.isOpen('talents')) return { ...c, rings: FOLLOW };
   const over = LEFT_OPEN.find((id) => ctx.wm.isOpen(id));
-  return over && coachWindow(c) !== over && !ctx.wm.isOpen(coachWindow(c)) ? { ...c, win: over, textIn: c.text } : c;
+  /* the Gnawler's own button comes along: his fight is started from the tip, never from Hunts */
+  if (over && c.id === 'last_room') return { ...c, win: over, startIn: true, said: true, whole: true, holdOpen: true, textIn: null, rings: [] };
+  return over && coachWindow(c) !== over && !ctx.wm.isOpen(coachWindow(c)) ? { ...c, win: over, beside: true, textIn: c.text } : c;
 }
 /* a new party, its first ground for four still ahead */
 const sewerAhead = (cs) => { const seen = groundsSeenOf(cs), p = partyMembershipOf(cs); return seen instanceof Set && !seen.has('millrace_sewer') && !!p && p.seats.length > 1; };

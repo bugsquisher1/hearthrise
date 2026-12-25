@@ -32,8 +32,9 @@ export function pagedCard(ctx, card) {
   const at = rows.find((p) => !isRead(ctx.character, p.id) && onScreen(ctx.doc, p.on));
   /* a page about the World waits for the window over it to close: the report's own card, or the last step's, sends the player there */
   const top = topOf(ctx.wm);
-  if (!at || (!at.win && top)) return begun(card);
-  return { ...card, page: at.id, part: 'pg_' + at.id, said: true, whole: true, holdOpen: true, win: at.win, near: !!at.win && !!at.hooks, textIn: null, start: null, also: null,
+  const win = at && (at.win || (card.beside ? top : null));   // (a phone always has a sheet open: its page stands beside it, phone-steps.js)
+  if (!at || (!win && top)) return begun(card);
+  return { ...card, page: at.id, part: 'pg_' + at.id, said: true, whole: true, holdOpen: true, win, near: !!at.win && !!at.hooks, textIn: null, start: null, also: null,
     title: t('coach.pg_' + at.id + '_t'), text: t('coach.pg_' + at.id, { skill: (ABILITIES[card.spell] || {}).n || '' }), rings: at.hooks ? [at.hooks] : [], got: t('coach.next_page') };
 }
 

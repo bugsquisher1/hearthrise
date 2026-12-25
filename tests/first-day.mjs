@@ -139,9 +139,9 @@ export async function rules(base) {
     is('FD-REPLAY', 'who is offered the tutorial again', [R.canReplay(ctx, { tutorial: true }, [{}]), R.canReplay(ctx, { tutorial: true }, []), R.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
     is('FD-REPLAY', 'a page before the press', R.replayCard(ctx), null);
     R.startReplay(ctx);
-    const read = [];
-    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.page); if (!c.text || /\{/.test(c.text)) fails.push('FD-REPLAY the page ' + c.page + ' reads ' + c.text); R.replayPress(ctx, 'coach-got'); }
-    is('FD-REPLAY', 'the pages, first to last, then none', [read, read.every((id) => said.includes(id)), open], [[...R.REPLAY], true, []]);
+    const read = [], ids = new Set();   // each page its own card: under one id the box kept the first page on screen (played 2026-12-25)
+    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.page); ids.add(c.id); if (!c.text || /\{/.test(c.text)) fails.push('FD-REPLAY the page ' + c.page + ' reads ' + c.text); R.replayPress(ctx, 'coach-got'); }
+    is('FD-REPLAY', 'the pages, first to last, then none', [read, read.every((id) => said.includes(id)), open, ids.size], [[...R.REPLAY], true, [], R.REPLAY.length]);
     R.startReplay(ctx); R.replayPress(ctx, 'coach-close');
     is('FD-REPLAY', 'End Tutorial', R.replayCard(ctx), null);
   }

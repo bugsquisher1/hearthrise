@@ -295,7 +295,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
   /* a door's card (hunt-tutorial.js `door`) has no foot: it goes when its press is made or the room begins */
-  const foot = card.page || (card.start && !inWin) ? stepFoot(card) : card.door ? ''
+  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door ? ''
     : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
     + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */

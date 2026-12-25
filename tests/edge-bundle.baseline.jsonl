@@ -343,3 +343,4 @@
 {"id":"03305960","on":"2026-12-25","fn":"hr-accrue","bytes":233,"why":"a lone hero's cleared last room stays empty until its hunt ends (pull-cycle.js loneEnd): one rule, 233 bytes"}
 {"id":"c00e4c6b","on":"2026-12-25","fn":"hr-accrue","bytes":318,"why":"The tutorial's Talents door (pull-cycle.js pointWaits): the hunt waits for the first Talent Point to be spent, so the engine reads the hero's build at a lesson"}
 {"id":"2f048bcd","on":"2026-12-25","fn":"hr-accrue","bytes":141,"why":"a hunt saved on a ground since rebuilt (the Mill Cellar's five rooms) starts over instead of stopping: 141 bytes in combat-sim.js"}
+{"id":"f1dc89a7","on":"2026-12-25","fn":"hr-accrue","bytes":17,"why":"the two parts and the comb that left the Mill Cellar drop from their nearest kin: 17 bytes of drop rows"}

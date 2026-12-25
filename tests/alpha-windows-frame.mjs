@@ -93,14 +93,20 @@ const FREED_ROOM = async (id) => {
   const F = await import(new URL('src/shell/window-fit.js' + new URL(boot.src).search, boot.src.replace(/src\/app\/boot\.js.*$/, '')).href);
   const r = Array.from(frame.querySelectorAll('*')).find((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1);
   if (!r) return null;
-  r.scrollTop = 0;   // Hunts opens at its picked ground, further down (2026-12-24)
-  const was = r.offsetHeight;
-  r.style.maxHeight = was - 100 + 'px';
-  r.setAttribute('data-hs-trim', '');
-  const small = r.offsetHeight;
-  r.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-  F.trimEnds(frame);
-  return { was, card: small, after: r.offsetHeight };
+  r.scrollTop = 0;
+  const press = () => {
+    const was = r.offsetHeight;
+    r.style.maxHeight = was - 100 + 'px';
+    r.setAttribute('data-hs-trim', '');
+    const small = r.offsetHeight;
+    r.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    F.trimEnds(frame);
+    return { was, card: small, after: r.offsetHeight };
+  };
+  /* Hunts opens at its picked ground, further down (2026-12-24), on that place's whole rows (405 px; its top's end at 371). The first press fits
+     the list at its top; the second is judged, against the height it stands at there. A list that takes nothing back fails either way */
+  press();
+  return press();
 };
 /* AW-93: the room a region gave up to end on a whole row comes back once it is scrolled, where no row moves for it (played at 844x390, 2026-12-23: the
    Hunt Summary was read over 80 px of nothing). Each trimmed region of the window (id): scrolled to its end at once it stays as it was fitted,

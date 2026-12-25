@@ -50,18 +50,20 @@ export function statParts(hero, sheet) {
   const worn = combatWorn(hero.equipment, ITEMS), { eq, setBonus, profile } = loadoutOf(worn, ITEMS), none = () => 0;
   const whole = (base, total, more) => (total !== null && total >= base ? { base, items: total - base, ...more } : null);
   const weights = armourWeights(hero.equipment, ITEMS);
+  /* the worn rings' marks, there only while one is worn (core/combat.js equipmentStats) */
+  const jewel = /** @type {{ keen?: number, steady?: number } | undefined} */ (/** @type {any} */ (eq).jewel);
   /* the same hero, its way to fight kept, with nothing on */
   const bare = { eq: { ...equipmentStats(null, ITEMS), weaponType: eq.weaponType }, equipment: {}, items: ITEMS, setBonus: null, profile, bonus: none };
   const foe = Object.freeze({ evasion: evasionFor(STAT_FORMULA.heroHit, hero.level) });
   const hitOf = (c) => tenth(playerCombatRolls(foe, { ...c, skills: hero.xp }).accuracy * 100), hit = hitOf(bare);
   const guards = pieces(worn, (it) => (ARMOUR_WEIGHT[it.armourClass] ? 0 : it.defB || 0) + (it[SKILL_PLUS_FIELDS.defense] || 0)), own = !Number.isInteger(sheet.defence) ? 0 : sheet.defence - guards.reduce((n, x) => n + x.n, 0);
-  const crit = { gear: tenth(eq.critB * 100), set: setBonus ? tenth(setBonus.critB * 100) : 0, ring: eq.jewel && eq.jewel.keen ? tenth(eq.jewel.keen / 10) : 0 };
+  const crit = { gear: tenth(eq.critB * 100), set: setBonus ? tenth(setBonus.critB * 100) : 0, ring: jewel && jewel.keen ? tenth(jewel.keen / 10) : 0 };
   const food = sheet.critPct === null ? -1 : tenth(sheet.critPct - crit.gear - crit.set - crit.ring);
   return {
     health: maxHpFor(hero.level, weights.heavy) === sheet.hpMax ? whole(maxHpFor(hero.level, 0), sheet.hpMax, { count: weights.heavy }) : null,
     mana: maxManaFor(hero.level, weights.light) === sheet.manaMax ? whole(maxManaFor(hero.level, 0), sheet.manaMax, { count: weights.light }) : null,
     defense: hero.defense === own ? whole(own, sheet.defence, { list: guards }) : null,
-    hit: hitOf({ eq, equipment: worn, items: ITEMS, setBonus, profile, bonus: none }) === sheet.accuracyPct && sheet.accuracyPct >= hit ? { base: hit, items: tenth(sheet.accuracyPct - hit), max: eq.jewel && eq.jewel.steady ? null : TO_HIT.max * 100 } : null,
+    hit: hitOf({ eq, equipment: worn, items: ITEMS, setBonus, profile, bonus: none }) === sheet.accuracyPct && sheet.accuracyPct >= hit ? { base: hit, items: tenth(sheet.accuracyPct - hit), max: jewel && jewel.steady ? null : TO_HIT.max * 100 } : null,
     crit: food === 0 || (food > 0 && hero.critFood) ? { ...crit, gear: tenth(crit.gear + crit.ring), food, max: COMBAT_BALANCE.critCap * 100 } : null,
     damage: sheet.damage && Number.isInteger(hero.levelXp) ? { base: damageRange(heroSnapshot({ skills: hero.xp, levelXp: hero.levelXp }, bare)).ground } : null,
   };

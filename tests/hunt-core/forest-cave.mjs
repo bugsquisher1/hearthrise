@@ -558,7 +558,7 @@ const mutants = [
   { name: 'the Lime Kilns\' two commons pay half the XP (a lone ranger levels faster on the Tanyards)', case: 'harder-pays-more',
     edits: [['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1419,', 'def: 4, xp: 710,'], ['src/data/grounds/lime_kilns/pack.js', 'def: 4, xp: 1381,', 'def: 4, xp: 690,']] },
   { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', '[[95,520,620,130,630,730,80,178]', '[[95,520,620,130,280,730,80,178]']] },
+    edits: [['src/data/ground-pay.js', '[[95,500,600,110,610,710,60,178]', '[[95,500,600,110,280,710,60,178]']] },
   { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
     edits: [['src/data/ground-pay.js', 'four: [[157,1110,1190,1030,1200,1410,1230,140]', 'four: [[157,1110,1190,1030,400,1410,1230,140]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',

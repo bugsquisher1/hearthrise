@@ -19,10 +19,12 @@
 //   LL-SHUT    the check on: the answer names --paste; no terminal: it says so and never waits
 //   LL-PASTE   the browser's entry or the bare token is taken, anything else is not
 //   LL-QUIET   no answer to the tool or the player carries a token or a password
+//   LL-SCREEN  a login of 2,000 characters and more, typed or pasted, puts nothing on the screen after its question; an email is shown
 //   LL-ONE     no tool signs in to live with a password of its own
 // ═════════════════════════════════════════════════════════════════════
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { PassThrough } from 'node:stream';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, runPureGuard } from './_pure-guard.mjs';
@@ -48,7 +50,7 @@ function server({ check = false, down = 0 } = {}) {
 async function pure(base) {
   const fails = [], dir = mkdtempSync(join(tmpdir(), 'hr-login-'));
   const is = (rule, got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(rule + ' ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
-  const { liveLogin, keptFrom } = await import(pathToFileURL(join(base, L)).href);
+  const { ask, liveLogin, keptFrom } = await import(pathToFileURL(join(base, L)).href);
   const file = join(dir, 'home', 'live-login.json'), says = [];
   let asked = 0;
   const run = async (s, o = {}) => {
@@ -87,6 +89,22 @@ async function pure(base) {
     is('LL-PASTE', !!(await run(b, { seed: given })).error, true, 'a handed-over login already spent');
     is('LL-PASTE', [keptFrom('  abcdefgh1234 '), keptFrom('{"access_token":"x"}'), keptFrom('{broken'), keptFrom('two words here'), keptFrom('')], ['abcdefgh1234', null, null, null, null], 'what a paste may be');
     is('LL-QUIET', says.filter((t) => /renewal-token|access-|hunter2|wrongwrong/.test(t)), [], 'a message that shows a login');
+    const token = 'renewal-token-long', long = JSON.stringify({ access_token: 'ey' + 'Ab3-'.repeat(700), refresh_token: token });
+    for (const [how, parts] of [['pasted at once', [long, '\r']], ['pasted in pieces', [...long.match(/.{1,64}/g), '\r']], ['typed', [...long, '\r']]]) {
+      const input = new PassThrough(), output = new PassThrough();
+      let screen = '';
+      output.columns = 80; output.on('data', (d) => { screen += d; });
+      const line = ask('value: ', { hidden: true, input, output });
+      for (const x of parts) { input.write(x); await new Promise(setImmediate); }
+      const got = await line;
+      is('LL-SCREEN', [long.length > 2000, got === long, screen], [true, true, 'value: \n'], 'a hidden login ' + how);
+    }
+    const input = new PassThrough(), output = new PassThrough();
+    let screen = '';
+    output.on('data', (d) => { screen += d; });
+    const line = ask('email: ', { input, output });
+    input.write('test@example.test\r');
+    is('LL-SCREEN', [await line, screen.includes('test@example.test')], ['test@example.test', true], 'an email');
   } catch (e) { fails.push('LL-ASK the login threw: ' + (e && e.message)); } finally { rmSync(dir, { recursive: true, force: true }); }
   /* tools/qa and tools/balance-program play the local world, which has no check */
   const own = readdirSync(join(ROOT, 'tools')).filter((f) => f.endsWith('.mjs')).filter((f) => /fetch\([^;]*grant_type=password/.test(readFileSync(join(ROOT, 'tools', f), 'utf8')));
@@ -103,6 +121,8 @@ const MUTANTS = [
   ['LL-SHUT the way back is not named', L, "said(r) === 'captcha_failed'", 'false'],
   ['LL-PASTE a page of text is taken for a token', L, "/^[A-Za-z0-9._-]{8,}$/.test(t) ? t : null", 't'],
   ['LL-QUIET the server\'s own words are shown', L, 'r.body.error_code || r.body.code ||', 'r.body.msg ||'],
+  ['LL-SCREEN readline prints what is pasted', L, 'output: hidden ? new Writable({ write(chunk, enc, done) { done(); } }) : output', 'output'],
+  ['LL-SCREEN stars for every key', L, 'write(chunk, enc, done) { done(); }', "write(chunk, enc, done) { output.write('*'); done(); }"],
   ['LL-QUIET anyone on the PC can read it', L, 'mode: 0o600', 'mode: 0o644'],
 ];
 

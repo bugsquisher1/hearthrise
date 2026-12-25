@@ -15,21 +15,17 @@ import fs from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import readline from 'node:readline';
+import { Writable } from 'node:stream';
 
 export const LOGIN_FILE = join(homedir(), '.hearthrise', 'live-login.json');
 
-/** One line from the terminal; `hidden` shows stars, so a password never stays on the screen. */
-export function ask(question, { hidden = false } = {}) {
+/** One line from the terminal. `hidden`: the question is printed and nothing else, however long the paste and however many lines it wraps to. */
+export function ask(question, { hidden = false, input = process.stdin, output = process.stdout } = {}) {
   return new Promise((resolve) => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    if (hidden) {
-      const onData = (char) => {
-        if (['\n', '\r', '\u0004'].includes(char.toString('utf8'))) process.stdin.removeListener('data', onData);
-        else process.stdout.write(`\x1b[2K\x1b[200D${question}${'*'.repeat(rl.line.length)}`);
-      };
-      process.stdin.on('data', onData);
-    }
-    rl.question(question, (answer) => { rl.close(); if (hidden) process.stdout.write('\n'); resolve(answer.trim()); });
+    /* readline echoes into its own output: a hidden one is given a stream that keeps nothing, so no key ever reaches the screen */
+    const rl = readline.createInterface({ input, output: hidden ? new Writable({ write(chunk, enc, done) { done(); } }) : output, terminal: true });
+    if (hidden) output.write(question);
+    rl.question(hidden ? '' : question, (answer) => { rl.close(); if (hidden) output.write('\n'); resolve(answer.trim()); });
   });
 }
 

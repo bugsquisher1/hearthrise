@@ -35,8 +35,8 @@ function offerOf(o) {
   return null;
 }
 
-/* the item ids an answer says went to Storage (2345-caches-to-storage.sql), [] with none */
-const storedOf = (b) => (isObj(b.stored) ? Object.keys(b.stored).filter(id) : []);
+/* the item ids an answer says went to Storage (2345-caches-to-storage.sql), [] with none: a pick's stand beside `took`, a planned stack's inside `opened` */
+const storedOf = (b) => { const s = isObj(b.opened) ? b.opened.stored : b.stored; return isObj(s) ? Object.keys(s).filter(id) : []; };
 
 /* The quote as the server sent it, or null for a body that is not one. */
 function parse(b) {

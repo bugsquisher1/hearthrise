@@ -83,6 +83,7 @@
 :root[data-ui="iron"] .mk-lr.is-sel .mk-nm > b { color: var(--k-map-wax); }
 :root[data-ui="iron"] .mk-nm.is-rare > b { color: var(--k-mk-rare); }
 :root[data-ui="iron"] .mk-nm.is-very_rare > b { color: var(--k-mk-very); }
+:root[data-ui="iron"] .mk-nm.is-hearthforged > b { color: var(--k-mk-forged); }
 :root[data-ui="iron"] .mk-nm.is-signature > b { color: var(--k-mk-sig); }
 :root[data-ui="iron"] .mk-lr.is-dim > * { color: var(--k-mk-ink-dim); }
 :root[data-ui="iron"] .mk-lr.is-dim .hh-icon { opacity: .6; }
@@ -157,6 +158,7 @@
 :root[data-ui="iron"] .mk-s { margin-left: auto; flex: none; color: var(--k-label); white-space: nowrap; }
 :root[data-ui="iron"] .mk-t[data-rarity="rare"] { color: var(--rar-rare); }
 :root[data-ui="iron"] .mk-t[data-rarity="very_rare"] { color: var(--rar-epic); }
+:root[data-ui="iron"] .mk-t[data-rarity="hearthforged"] { color: var(--rar-legendary); }
 :root[data-ui="iron"] .mk-t[data-rarity="signature"] { color: var(--rar-unique); }
 
 :root[data-ui="iron"] .mk-idle { margin: calc(20 * var(--m-ap)) auto 0; font: 700 var(--t-lead)/1.3 var(--f-display); color: var(--k-count); }

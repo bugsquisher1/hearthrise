@@ -665,7 +665,7 @@ const MUTANTS = [
   ['a found page in the list turns to nothing (WK-7)', 'src/shell/windows/wiki-body.js', "if (at) at.scrollIntoView({ block: 'start' });", 'if (at) void at;'],
   ['the grounds\' creatures are names, never figures (WK-8)', 'src/shell/windows/wiki-body.js', "cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));", "cls(li, 'is-drawn', false);"],
   ['the engine\'s hits grow with the wrong share of Health (WK-10)', 'src/shell/ground-fight.js', 'hit: refHealth(scaleRow(g).refLevel) *', 'hit: 1.2 * refHealth(scaleRow(g).refLevel) *'],
-  ['a ground\'s page forgets its elements (WK-10)', 'src/shell/ground-fight.js', 'if (s && s.hitPm > 0', 'if (false && s.hitPm > 0'],
+  ['a ground\'s page forgets its elements (WK-10)', 'src/shell/ground-fight.js', 'if (s && (s.hitPm > 0', 'if (false && (s.hitPm > 0'],
   ['an example\'s sentence drops its answer', 'src/shell/windows/wiki-body.js', "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };", "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: '?' }) };"],
 ];
 

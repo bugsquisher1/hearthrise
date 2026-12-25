@@ -22,6 +22,7 @@ import { BOSS_CALLS, BOSS_CALL_WORDS, isGuarded } from '../../data/boss-calls.js
 import { BOSS_HALL_WORDS, roomOfHunt, isNamedAdd } from '../../data/boss-halls.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { spellRow } from '../../data/monster-spells.js';
+import { hastenOf } from '../../data/foe-attacks.js';
 import { huntOf, analyzerOf } from '../../session/hunt-sections.js';
 import { itemNameFor } from './bits.js';
 import { callGateOf } from '../../session/gate-sections.js';
@@ -150,9 +151,9 @@ function namedAddOf(cs, h) {
   return null;
 }
 
-/* THE COUNTDOWN of the boss's hasted spell at the instant shown, or null: { name, s, casting, fill (permille of its wait gone) }. */
+/* THE COUNTDOWN of the boss's hasted spell at the instant shown, or null (his attacks with a Counter take that spell's place): { name, s, casting, fill (permille of its wait gone) }. */
 function flareOf(cs, monster, ph, raging) {
-  const h = ph && ph.hasten;
+  const h = hastenOf(monster, ph);
   const sp = h ? spellRow(h.spell) : null;
   const live = cs.live?.spellWait?.(monster, h ? h.spell : '');
   const shown = cs.timeline?.serverNowAt?.(cs.now());

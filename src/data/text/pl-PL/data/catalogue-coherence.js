@@ -1820,6 +1820,8 @@ export const CATALOGUE_COHERENCE = {
   'Packed for one afternoon in the maze. Nobody ever opened it': 'Spakowany na jedno popołudnie w labiryncie. Nikt go nie otworzył',
   'Smelter\'s Firebox': 'Popielnik Hutnika',
   'The coals on top are still green. Whatever is under them hasn\'t melted': 'Węgle na wierzchu wciąż są zielone. To, co leży pod nimi, się nie stopiło',
+  'Hobb\'s Pay Chest': 'Skrzynia Hobba na Wypłaty',
+  'Hobb pays his cutters out of it. He hasn\'t paid them in a while': 'Z niej Hobb płaci drwalom. Dawno nikt nie dostał wypłaty',
   'Miller\'s Savings Jar': 'Słój Oszczędności Młynarza',
   'Tosher\'s Strongbox': 'Kasetka Kanalarza',
   'Lost Traveler\'s Trunk': 'Kufer Zagubionego Wędrowca',

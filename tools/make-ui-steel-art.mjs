@@ -17,6 +17,7 @@
 //   std-frame-rare.png     7x7, slice 3: the Rare frame under an item's icon (frost and water; hunt.css .hh-std)
 //   (iron/map/paper.png is the drawn region maps' own sheet since 2026-12-22, painted with them and not by this file)
 //   std-frame-very-rare.png 9x9, slice 4: the Very Rare frame (arcane; two studs a corner, one a Trait)
+//   std-frame-hearthforged.png 9x9, slice 4: the Hearthforged frame (torch; three studs a corner, one a Trait)
 //   std-frame-signature.png 9x9, slice 4: the Signature frame (gold, bronze and a torch-lit corner point)
 //   iron/map/tack.png      6x6: the bronze tack in each corner of the map (?ui=iron)
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -81,6 +82,7 @@ function thin() {
 const STD = {
   rare: { lit: '#4fa8e8', shade: '#2b4a6a', hi: '#a8e4ff' },
   veryRare: { lit: '#9b72d0', shade: '#4a3370', hi: '#b8a0e2' },
+  hearthforged: { lit: '#f2a03a', shade: '#8e1f1f', hi: '#ffd36a' },
   signature: { lit: '#e8c547', shade: '#cfa25c', hi: '#ffd36a' },
 };
 function rareFrame() {
@@ -96,8 +98,8 @@ function rareFrame() {
 }
 /* 9x9, slice 4: the Rare's line in arcane (tokens.css --rar-epic, lit by --chat-role-mage's arcane 3), a 2x2 stud on the line in each corner
    and a second one art px further in. */
-function veryRareFrame() {
-  const S = 9, C = STD.veryRare, im = img(S);
+function veryRareFrame(C = STD.veryRare) {
+  const S = 9, im = img(S);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const d = ring(S, x, y), lit = litAt(S, x, y, d);
     im.put(x, y, d === 0 ? P.out : d === 1 ? (lit ? C.lit : C.shade) : null);
@@ -106,6 +108,12 @@ function veryRareFrame() {
     im.put(ox, oy, C.hi); im.put(ox + 1, oy, C.lit); im.put(ox, oy + 1, C.lit); im.put(ox + 1, oy + 1, C.shade);
     im.put(nx, ny, C.hi);
   }
+  return im;
+}
+/* 9x9, slice 4: the Very Rare's frame in torch over blood (tokens.css --rar-legendary), a third stud on the outline of each corner. */
+function hearthforgedFrame() {
+  const S = 9, C = STD.hearthforged, im = veryRareFrame(C);
+  for (const [x, y] of [[0, 0], [S - 1, 0], [0, S - 1], [S - 1, S - 1]]) im.put(x, y, C.lit);
   return im;
 }
 /* 9x9, slice 4: a DOUBLE gold rule (the ladder's double border for its top rung, §8): outline, the gold line lit up-left,
@@ -190,7 +198,8 @@ const ART = {
   'steel-arrow.png': arrow,
   'ground-shadow.png': groundShadow,
   'std-frame-rare.png': rareFrame,
-  'std-frame-very-rare.png': veryRareFrame,
+  'std-frame-very-rare.png': () => veryRareFrame(),
+  'std-frame-hearthforged.png': hearthforgedFrame,
   'std-frame-signature.png': signatureFrame,
   'iron/map/tack.png': tack,
 };

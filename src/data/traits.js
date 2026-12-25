@@ -58,7 +58,7 @@
 //            takes three of Muster Barrows' six, on the slots it drops: Last File (the shield; the deserters' last stand at the top of
 //            the cut), Banded Oath (a ring made with the Cut's parts; the company's ring) and Snuffed (a weapon; the pit's lamps went
 //            out when it flooded). Muster keeps File Breaker, Long Rite and Captain's Due, three seats
-//            HOBB'S FELL (the designer, 2026-12-14; moves when it opens): the mithril weapon ground at 62-70 takes Early Start from the
+//            HOBB'S FELL (the designer, 2026-12-14; moves when it opens): the mithril weapon ground at 62-69 takes Early Start from the
 //            Ox Road (a necklace made with the Fell's parts; the crew starts at first light) and Bailey Stand from Krell's Hold (the
 //            shield; the camp's stockade), two seats (melee and tank). The Ox Road keeps Banked Coals and Bolting Team (mage, melee),
 //            Krell's Hold Raised Colors and Lookout's Promise (melee, ranger)
@@ -117,7 +117,7 @@ export const TRAITS = Object.freeze({
   /* shield */
   last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', size: 'rarely', source: 'bellstone_cut', seat: 'tank',
     when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
-  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', movesTo: 'hobbs_fell', seat: 'tank',
+  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'hobbs_fell', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
   barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'coppercap_warrens', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_80'), tip: '−{pct}% damage taken while 2+ party members are below 80% health' }),
@@ -181,7 +181,7 @@ export const TRAITS = Object.freeze({
     when: on('sickness'), tip: '+{pct}% damage vs Sick targets' }),
   dunns_warning: T({ n: 31, name: 'Dunn\'s Warning', slot: 'necklace', raises: 'heal', key: 'forewarn', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting' }),
-  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'the_slake', movesTo: 'hobbs_fell', seat: 'melee_dps',
+  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'hobbs_fell', seat: 'melee_dps',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% damage vs targets above 70% health' }),
   /* ring */
   banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', size: 'synergyParty', scope: 'party', source: 'bellstone_cut', seat: 'tank',
@@ -351,6 +351,45 @@ export const TRAITS = Object.freeze({
     users: A('melee_dps', 'ranger', 'skirmisher'), does: 'linger', amounts: A(15, 20, 25), when: ALWAYS, tip: 'Bleeds, burns and poisons last {pct}% longer' }),
   reciprocity: T({ n: 100, name: 'Reciprocity', slot: 'necklace', raises: 'heal', key: 'give_back', source: 'lime_kilns', seat: 'healer',
     does: 'give_back', amounts: A(4, 5, 6), when: ALWAYS, tip: 'Healing or shielding another hero heals you for {pct}% of it' }),
+  /* SIXTEEN FOR THE EIGHT GROUNDS THAT STOPPED AT TWO (the designer, 2026-12-24): from the Pyre Field to Gallowgate a pool held two Traits, so a
+     cache or a night's Rares gave the same two over and over, and two of a four's heroes found nothing of their own. Two each, for the seats
+     each ground left out. No new condition: every rule is one an earlier Trait already taught, on a slot its seat could not chase before */
+  smoke_sight: T({ n: 101, name: 'Smoke Sight', slot: 'earrings', raises: 'offense', move: 'ranged', key: 'execute', source: 'pyre_field', seat: 'ranger',
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% ranged damage vs targets below 50% health' }),
+  ash_collar: T({ n: 102, name: 'Ash Collar', slot: 'necklace', raises: 'defense', key: 'retreat', source: 'pyre_field', seat: 'tank',
+    when: W('party_hp_pct', 'lt', 75), tip: '−{pct}% damage taken while the party\'s total health is below 75%' }),
+  fresh_ash: T({ n: 103, name: 'Fresh Ash', slot: 'boots', raises: 'offense', move: 'spell', key: 'fresh', source: 'ash_gardens', seat: 'mage',
+    when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% spell damage vs targets above 70% health' }),
+  watering_round: T({ n: 104, name: 'Watering Round', slot: 'ring', raises: 'heal', key: 'mass_heal', source: 'ash_gardens', seat: 'healer',
+    when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% healing while 2+ party members are below 70% health' }),
+  spent_liquor: T({ n: 105, name: 'Spent Liquor', slot: 'cape', raises: 'offense', move: 'spell', key: 'mana', source: 'the_tanyards', seat: 'mage',
+    when: W('self_mana_pct', 'lt', 50), tip: '+{pct}% spell damage below 50% mana' }),
+  stitched_hide: T({ n: 106, name: 'Stitched Hide', slot: 'belt', raises: 'heal', key: 'rescue', source: 'the_tanyards', seat: 'healer',
+    when: W('ally_hp_pct', 'lt', 65, 'tank'), tip: '+{pct}% healing on your tank below 65% health' }),
+  walled_in: T({ n: 107, name: 'Walled In', slot: 'shield', raises: 'defense', key: 'fresh', source: 'lime_kilns', seat: 'tank',
+    when: W('target_hp_pct', 'gt', 60), tip: '−{pct}% damage taken while your target is above 60% health' }),
+  chalk_line: T({ n: 108, name: 'Chalk Line', slot: 'belt', raises: 'offense', key: 'cover', source: 'lime_kilns', seat: 'ranger',
+    when: W('ally_hp_pct', 'lt', 70, 'tank'), tip: '+{pct}% damage while your tank is below 70% health' }),
+  going_under: T({ n: 109, name: 'Going Under', slot: 'ring', raises: 'offense', move: 'spell', key: 'execute', source: 'sallow_moss', seat: 'mage',
+    when: W('target_hp_pct', 'lt', 40), tip: '+{pct}% spell damage vs targets below 40% health' }),
+  throw_line: T({ n: 110, name: 'Throw Line', slot: 'boots', raises: 'heal', key: 'rescue', source: 'sallow_moss', seat: 'healer',
+    when: W('ally_hp_pct', 'lt', 65, 'lowest'), tip: '+{pct}% healing on targets below 65% health' }),
+  green_wood: T({ n: 111, name: 'Green Wood', slot: 'pants', raises: 'offense', move: 'spell', key: 'fresh', source: 'charwood', seat: 'mage',
+    when: W('target_hp_pct', 'gt', 60), tip: '+{pct}% spell damage vs targets above 60% health' }),
+  splitting_wedge: T({ n: 112, name: 'Splitting Wedge', slot: 'belt', raises: 'offense', key: 'execute', source: 'charwood', seat: 'melee_dps',
+    when: W('target_hp_pct', 'lt', 40), tip: '+{pct}% damage vs targets below 40% health' }),
+  timbered_back: T({ n: 113, name: 'Timbered Back', slot: 'cape', raises: 'defense', key: 'party_hurt', source: 'cobalt_delvings', seat: 'tank',
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health' }),
+  thin_seam: T({ n: 114, name: 'Thin Seam', slot: 'shield', raises: 'offense', move: 'spell', key: 'execute', source: 'cobalt_delvings', seat: 'mage',
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% spell damage vs targets below 50% health' }),
+  night_work: T({ n: 115, name: 'Night Work', slot: 'earrings', raises: 'offense', key: 'rally', source: 'gallowgate', seat: 'mage',
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '+{pct}% damage while any party member is below 70% health' }),
+  cut_down: T({ n: 116, name: 'Cut Down', slot: 'necklace', raises: 'heal', key: 'rescue', source: 'gallowgate', seat: 'healer',
+    when: W('ally_hp_pct', 'lt', 65, 'lowest'), tip: '+{pct}% healing on targets below 65% health' }),
+  last_muster: T({ n: 117, name: 'Last Muster', slot: 'necklace', raises: 'offense', move: 'ranged', key: 'execute', source: 'muster_barrows', seat: 'ranger',
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% ranged damage vs targets below 50% health' }),
+  burial_detail: T({ n: 118, name: 'Burial Detail', slot: 'gloves', raises: 'defense', key: 'last_blows', source: 'muster_barrows', seat: 'tank',
+    when: W('target_hp_pct', 'lt', 50), tip: '−{pct}% damage taken while your target is below 50% health' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

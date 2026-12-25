@@ -68,6 +68,7 @@ import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
 import { syncSignature } from './hunt/signature-rules.js';
 import { traitSwing } from './trait-roll.js';
+import { moldSwing } from './mold-roll.js';
 import { planOf, limitOf } from './hunt/fight-plan.js';
 
 /* The engine's front door: `combatSim`. */
@@ -264,7 +265,7 @@ function lootStreams(ctx, sw) {
  *        against that monster (a basic swing's accuracy and weapon weakness), shotRolls?(row, ammo) (the same with
  *        the item a shot spent in the ammo slot: damage.js blow), fx, buffsAt?(atMs) (re-measures the timed
  *        buff queue the member's bonus reads, at each of its boundaries) }
- * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, onSwing?: (at: { world: any, atMs: number, events: any[], ending: boolean }) => boolean | void, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
+ * @param {{toMs: number, tickMs?: number, broken?: any, moldDrops?: any, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, onSwing?: (at: { world: any, atMs: number, events: any[], ending: boolean }) => boolean | void, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
  *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId), dmgPmOf?(members, atMs) (a Tavern round's party damage, permille),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
@@ -273,6 +274,7 @@ function lootStreams(ctx, sw) {
  *        flameDrops? (the Inner Flame's note of every Remains a hero picks up and when, hunt-settle.js flameDropsOf: handed only when
  *        the server says the fire is lit; the server walks the fire from it, 1074-inner-flame-luck.sql; no die is drawn),
  *        sessionMode? (the instance's frozen mode id, src/data/session-modes.js; absent = the default, an unknown id throws), onSwing?({ world, atMs, events, ending }) (after each boundary, reads only; true ends the span there as a `toMs` there would: hunt-look.js),
+ *        broken? (the clan boss's attack ids the server says are Broken for this clan's fight, hr_hunt_instance_read `broken`: left out of his row),
  *        towerFloor? (the Burning Tower, src/core/hunt/tower.js: the floor whose room stands, or stands next, at this span's start: the
  *        server's read, hr_hunt_instance_read `tower_floor`; required on the Tower's ground, never read elsewhere) }
  * @returns { world, nextSwingAtMs, swings, track, events, kinds, members: { [key]: summary (on the Tower, `tower`: { floors: the floors
@@ -285,7 +287,7 @@ export function simulateHuntInstance(inst, ctx) {
   let world = inst.world || null;
   /* THE GROUND'S ROWS (huntPlayOf): a hall's table or the ground's own drop rows, the same for every swing of this span. */
   const play = huntPlayOf(ctx.ground.id);
-  const monsOf = (onScale) => swingRows(ctx.ground.id, play, onScale);
+  const monsOf = (onScale) => swingRows(ctx.ground.id, play, onScale, ctx.broken);   // `broken`: the clan boss's attacks the server says are Broken
   /* A TRAINING GROUND (src/core/hunt/training.js): its one dummy as built at any pick, the trained skill its only pay, and no stamina
      spent or proposed (the server's pool rests while the hero trains): the same for every member, from the ground, never stored. */
   const train = trainOf(ctx.ground);
@@ -517,11 +519,13 @@ export function simulateHuntInstance(inst, ctx) {
       for (const e of r.events) worldEvents.push(e);
       /* The rewards' own events (a party's rare roll) follow the swing's, on the server-only `r` stream. */
       /* A KEYED HALL'S BOSS pays his rows as the hall's DAILY PRIZE (boss-halls.js; hunt-rewards.js payPrize): the room names him. */
-      const deaths = rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: lootRowsOf(ctx.ground.id, play, ctx.monsters), tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
+      const deaths = rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: lootRowsOf(ctx.ground.id, play, ctx.monsters), fought: monsOf(!!scale), tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
         ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e), ...(ctx.signatureDrops && !train ? { signatureDrops: ctx.signatureDrops, sigStep: scale ? world.danger : null, sigStreamOf: (u) => createRng(seedOf(ctx, 'n:' + u, sw)), sigTables } : {}),
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
         ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw)), traitTables) } : {}),
+        /* THE HEARTH MOLD (src/core/mold-roll.js): the same rule on its own stream, seed domain m:<unit>, only when the server hands one (its hearth_molds switch) */
+        ...(ctx.moldDrops && scale && !train ? { moldDrops: moldSwing(ctx.moldDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 'm:' + u, sw))) } : {}),
         ...(typeof ctx.findMultOf === 'function' ? { findMultOf: ctx.findMultOf } : {}),   // A GROUND WEEKEND (live-events.js findMultFor): the server's windows
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */

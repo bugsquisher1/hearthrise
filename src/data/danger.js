@@ -356,7 +356,7 @@ const ROWS = {
      (tests/danger-band-pins.json); the limits: tests/ground-advice.mjs GA-SOLO and GA-STEP */
   /* refKillsHead 120 -> 126 (2026-12-22): C7 1.21 -> 1.15 with ammo in the hit; four more grounds with it, tests/danger-band-pins.json */
   bellstone_cut: ground({ refStep: 85, floorStep: 80, topStep: 190, refHeld: 175, hpPm: 1450, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
-  /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-70, between the Muster Barrows and the Pyre Field. Mithril (item
+  /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-69, between the Muster Barrows and the Pyre Field. Mithril (item
      Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band by tools/new-ground.mjs on
      the Steady four */
   /* refStep 670, refKillsHead 121 and coinPm 18300 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3), not new-ground's 680, 125
@@ -373,8 +373,9 @@ const ROWS = {
      (lane/v0313-depth, 2026-12-15): the middle is the depth four's MID hold (DEPTH_FOUR below, 716.7); its BIS four holds 768.7, so the hand
      top 770 stands.
      coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
-     1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
-  hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+     1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even).
+     topLevel 70 -> 69 (2026-12-24): at 70 a lone tank back at the hold still levelled 6% faster here than on the Pyre Field, which opens at 70 */
+  hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, fadeSteps: 32, topLevel: 69, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   /* entrySteps 7 (the designer, lane/small-company-pay 2026-12-18): a four moving up from the Cut at 35 lost a quarter of its hour at 36 (XP 1,170 and gold
      1,050 to 930 and 737), and the Cut paid more from 32. Under the Warrens' reference Level (41) each Level adds 7 steps of pay, not 2: at 36 the four's XP an
      hour now rises over the Cut's at 35 and its gold falls 16%, not 29%; from 41 up nothing moves. At 5 the hour still fell 14%; coinPm would have paid the whole
@@ -415,9 +416,9 @@ const ROWS = {
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */
-  carters_rest: ground({ refStep: 155, floorStep: 25, topStep: 250, refHeld: 205, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
+  carters_rest: ground({ refStep: 140, floorStep: 60, topStep: 230, refHeld: 195, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
   ox_road: ground({ refStep: 70, floorStep: 0, topStep: 175, refHeld: 100, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
-  wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refHeld: 100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
+  wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refHeld: 100, fadeSteps: 5, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 130, refLevel: 140, monsters: 'formula' }),
   /* SALLOW MOSS (the designer, 2026-12-15): the second Dawnsteel ground, 118-127, between the Ox Road and Wyvern Roost. Band, kill rate and
      coin level by tools/new-ground.mjs on the Steady four */
   sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refHeld: 145, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),
@@ -459,6 +460,9 @@ export const OPENING_MOVES = Object.freeze({});
    within 15 steps of the step its Level calls for, no death. */
 export const EVENT_GROUNDS = Object.freeze({
   mill_pond: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,
+    maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),
+  /* the clan boss's (src/data/clan-boss.js) */
+  great_drain: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 10, refLevel: 41, levelSteps: 1, refKillsHead: 9,
     maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),
 });
 /** The scale row of ground `id`: an open ground's or an event room's, or null off the scale. The ENGINE's one read of a row by id. */
@@ -547,7 +551,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
    led back to the edge that killed the first; under Bold's own thresholds a three without its front re-climbed and died, a wipe in 2 to 5
    of 8 days) */
 export const RISKS = Object.freeze({
-  careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
+  careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful', attackPm: 250 }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
   bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),
 });
@@ -567,6 +571,10 @@ export const RISKS = Object.freeze({
    the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
    Bold's `foeBlowPm` 1150 (monsters hit 15% harder at the same health and pay) is gone (owner 2026-12-23: Bold pays the same as Steady or more): Bold's price
    is the deeper fight and its deaths, not a tax that put it under Steady at every Depth. */
+/* Careful's `attackPm` 250 (2026-12-23): an attack with a Counter (src/data/foe-attacks.js) deals that share of its damage there, its hit and each
+   tick, read as it lands (core/hunt/monster-spells.js). Careful goes deeper only while every hero stays over 65%, so one attack left alone ended
+   the climb. MEASURED (the Sewer, Level 8, three parties on their starting bars, 8 to 14 seeds x 1.5 h, XP an hour against no attacks): 3 to 19%
+   less at 500, 2 to 10% at 250 (7% on average, Steady's is 5 to 6%). Tricks half as often there changed nothing. */
 
 /* THE HOLDER'S LINE (docs/design/redesign/23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while
    others fall back at 25%"): the hero holding the Challenge (the lap's holding tank, src/core/hunt/targeting.js holderTank) reads every

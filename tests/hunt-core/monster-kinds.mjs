@@ -496,7 +496,7 @@ const mutants = [
   /* piece 3: a monster that mends its pull */
   { name: 'a mend is priced as a blow', case: 'mend-rows', edits: [['src/core/hunt/pull-cycle.js', 'castsOf(row).filter((sid) => !mends(spellRow(sid))).map(', 'castsOf(row).map(']] },
   { name: 'a mend may carry an element', case: 'mend-rows', edits: [['src/data/checks/monster-spells.js', "    if (row.element !== null) out.push(at + 'a mend has no element (null), got ' + row.element);\n", '']] },
-  { name: 'a mend is marked', case: 'mend-rows', edits: [['src/data/monster-spells.js', "export const marked = (row) => !!row && row.shape !== 'group' && !mends(row);", "export const marked = (row) => !!row && row.shape !== 'group';"]] },
+  { name: 'a mend is marked', case: 'mend-rows', edits: [['src/data/monster-spells.js', "export const marked = (row) => !!row && row.shape !== 'group' && !UNPLACED.includes(row.shape);", "export const marked = (row) => !!row && row.shape !== 'group';"]] },
   { name: 'a mend takes the least hurt', case: 'mend-heals-the-most-hurt', edits: [[MS, 'if (!best || m.hp * best.maxHp < best.hp * m.maxHp ||', 'if (!best || m.hp * best.maxHp > best.hp * m.maxHp ||']] },
   { name: 'a mend may take its caster', case: 'mend-heals-the-most-hurt', edits: [[MS, "if (m === u || !isAlly(u, m)", "if (!isAlly(u, m)"]] },
   { name: 'a mend reaches another pack', case: 'mend-heals-the-most-hurt', edits: [[MS, ' || m.pocket !== u.pocket || !(m.hp < m.maxHp)) continue;', ' || !(m.hp < m.maxHp)) continue;']] },
@@ -519,7 +519,7 @@ const mutants = [
   { name: 'the kind outlives the setting', case: 'kind-from-settings', edits: [['src/core/combat-sim.js', ' else if (u.tkind !== undefined) delete u.tkind;', '']] },
   { name: 'a hero joins without its kind', case: 'kind-from-settings', edits: [['src/core/hunt-spawn.js', "  if (typeof tkind === 'string') Object.assign(u, { tkind });\n", '']] },
   /* both paths: a span cut anywhere */
-  { name: 'a mend\'s packmate is not persisted on the cast (a cut forgets whom it mends)', case: 'span-closed-kinds', edits: [[MS, ', ...(mends(sp) ? { t: t.id } : {}) };', ' };']] },
+  { name: 'a mend\'s packmate is not persisted on the cast (a cut forgets whom it mends)', case: 'span-closed-kinds', edits: [[MS, ', ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp)', ', ...(hasCounter(sp)']] },
 ];
 
 const R = makeReport('hunt-core/monster-kinds');

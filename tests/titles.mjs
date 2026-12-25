@@ -448,13 +448,16 @@ const ARMS = {
     if ((await section(db, 0, B)).rows.some((x) => x.id === wolf)) out.push('another account\'s hero is sent it');
     r = await wear(db, 0, wolf);
     if (!r || r.ok !== true || (await one(db, `select public.hr_title_of($1::uuid, 0)`, [A])) !== 'the Gray Wolf Slayer' || (await section(db, 0)).worn !== wolf) out.push('wearing it answered ' + JSON.stringify(r).slice(0, 300));
-    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section. The catalogue file empties the table
-       first, so 2075's own row goes with it and 2075 puts it back (its note says so; tests/gm-find.mjs) */
+    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section. The catalogue file leaves 2075's own
+       row be (since 2510: an opening's refill took the Game Master finder's title with it). The Slayer file is older than that row and refuses it,
+       so it is applied without it */
     const now = async () => JSON.stringify([await q(db, "select * from public.hr_titles where title_id <> 'keen_eyed' order by title_id"), await one(db, 'select md5(pg_get_functiondef($1::regprocedure))', [VIEW]), await q(db, 'select * from public.player_titles order by 1, 2, 3')]);
     const before = await now();
     await db.exec('savepoint slayer');
     try {
       await db.exec(MIG(CATALOGUE));
+      if (!(await one(db, "select count(*)::int from public.hr_titles where title_id = 'keen_eyed'"))) out.push('a second apply of the catalogue took the Game Master finder\'s title');
+      await db.exec("delete from public.hr_titles where title_id = 'keen_eyed'");
       await db.exec(mutant && mutant.sql ? plantSql(MIG(SLAYER_FILE), mutant.sql) : MIG(SLAYER_FILE));
       if (await now() !== before) out.push('a second apply of 1677 and 1678 moved something');
     } catch (e) { out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180)); await db.exec('rollback to savepoint slayer'); }

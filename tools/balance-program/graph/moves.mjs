@@ -140,6 +140,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.sale-rates': ['+sale.rate'],
   'econ.blessing-price': ['+blessing.price'],
   'econ.house': ['+sink.house', '~perk.permanent'],
+  'gear.hearth-molds': [['+sink.other', 'a dearer forging takes more gold and parts for each Trait added (hearth-molds.js MOLD.rerolls)']],
   'econ.training': ['+hero.skillXp', '+sink.other'],
   'econ.town-work': ['~town.skill', '~hero.skillXp'],
   'econ.jewelry-crafting': ['+sink.other', '~gear.perk'],
@@ -202,6 +203,7 @@ export const LEVER_MOVES = Object.freeze({
   /* (lane/monster-roles-ford-wings) the two bridges a formula ground can name beside its band */
   'danger.ground-rates': [['+kill.coin', 'each ground\'s coin level is solved so its hour pays the rule\'s share of the wage (danger.js coinLevelOf, on dangerDial coinPm)'], ['+kill.xp', 'and its kill rate, which the hours table is split over (danger.js refKillsOf)']],
   'event.world-boss-room': [['+mon.hp', 'hpPm raises Mossback\'s health over the boss role\'s (monster-formula.js)'], ['+mon.atk', 'bossBlowPm the same, his blows']],
+  'event.clan-boss': [['+mon.hp', 'hoursEach and pointsPartyHour raise the health a clan must take off him; his two creatures stand on the formula (monster-formula.js)']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
   'econ.store-kit': [['+shop.price', 'every store row\'s price is store-kit.js storePrice: its share of the wage at the row\'s step over the reference hour\'s use, floored by the crafted partner']],
   'econ.rune-ladder': [['+shop.price', 'the least a buy of a store rune costs, by grade (store-kit.js storeTerms `least`)']],

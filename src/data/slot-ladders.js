@@ -230,14 +230,14 @@ export function traitRungOf(slot, gearLevel, items) {
   return best;
 }
 
-/** THE HELD RUNGS: the eleven no ground lands a Trait on, open or staged (none of their tier is home to a Trait of their slot,
+/** THE HELD RUNGS: the eight no ground lands a Trait on, open or staged (none of their tier is home to a Trait of their slot,
     src/data/traits.js), each with the section of 09-crafting.md that keeps it. TYPED, never derived: a new tier's ring or cloak is NOT held
     until the designer rules it, so it needs a real door. tests/gear-stats.mjs GSF-9 reads the ruling in the named section;
     tests/catalogue-coherence.mjs C11 counts every row against its ceiling, and a row leaves the build its door opens. */
 export const TRAIT_BASE_HOLDS = Object.freeze({
-  wraithglass_drops: '4.21', rubyfire_studs: '4.21',
-  ember_earrings: '4.21', archmage_cloak: '4.21',
-  dawn_ring: '4.21', dawn_necklace: '4.21', duskweave_cloak: '4.21',
+  wraithglass_drops: '4.21',
+  ember_earrings: '4.21',
+  dawn_necklace: '4.21', duskweave_cloak: '4.21',
   cobalt_earrings: '4.21', cobalt_necklace: '4.21',
   wolfram_ring: '4.21', cerecloth_cloak: '4.21',
 });

@@ -55,6 +55,7 @@ export const HUNT_CHART = Object.freeze([
     { hunt: 'the_tanyards', x: 294, y: 176, art: [56, 165, 49, 36] },
     { hunt: 'lime_kilns', x: 470, y: 330, art: [168, 55, 53, 43] },
     { hunt: 'sallow_moss', x: 440, y: 380, art: [224, 110, 48, 43] },
+    { hunt: 'hobbs_fell', x: 48, y: 196, art: [56, 55, 54, 52] },
   ].map((p) => Object.freeze(p))), names: Object.freeze([
     { key: 'hasks_river', kind: 'water', path: [[218, 76], [226, 44], [236, 6]] },
     { key: 'from_havora', kind: 'way', path: [[-6, 132], [70, 128], [150, 124]], side: 'start' },

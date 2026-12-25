@@ -149,6 +149,7 @@ export const EARLY = {
   rd_last_at: '{name}, {pct}% zdrowia',
   rd_by: 'Przyczyna',
   rd_heal: 'Źródła leczenia',
+  rd_attacks: 'Skontrowane ataki',
   rd_dry: 'Koniec zapasu: {item}',
   rd_dry_at: '{name}, po {time}',
   rd_cost_at: 'Koszt zapasów/h na Głębi {depth}',

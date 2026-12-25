@@ -61,6 +61,7 @@ import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
+import { answers, counterLands, counterLifts } from './foe-attacks.js';
 import { rowsFor } from './talent-rows.js';
 import { reachOf, allyOrder, allyTargets, partyOf, onlyOne, tuneAfflict } from './cast-targets.js';
 import { levelOf } from '../xp.js';
@@ -136,6 +137,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
        healthiest in reach (a pull just begun), never one already marked */
     case 'mark': {
+      /* (a hiding monster its condition found, enemy_hiding: the Mark finds it, whatever mark it wears) */
+      if (cx && cx.foe && cx.foe.alive) return cx.foe;
       const own = near.find((m) => m.id === hero.target);
       if (own && !(own.markUntil > sc.atMs)) return own;
       const t = near.slice().sort((a, b) => (int(b.hp) - int(a.hp)) || (a.id - b.id))[0];
@@ -148,7 +151,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     case 'enemy': {
       /* (Turn the Page: only a monster that holds an Affliction of the caster's, so a cast never copies nothing) */
       if (row.spreads) { const b = cx && cx.aim && cx.aim.alive ? { aim: cx.aim } : spreadAim(inst, hero, h.range, row, cx && cx.slot); return b ? b.aim : null; }
-      /* A PULL (`drags`, drag.js): what it may take, first in its order; with nothing to pull it is not cast. A HOOK (`hooks`) has its own order */
+      /* A PULL (`drags`, drag.js): what it may take, first in its order; with nothing to pull it is not cast. Its slot may aim it at one foe (`cx.foe`, a Counter's). A HOOK (`hooks`) has its own order */
+      if (row.drags && cx && cx.foe && cx.foe.alive) return cx.foe;
       if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); return p[0] || null; }
       if (row.hooks) return hookAim(inst, hero, row, (m) => ignores(cx && cx.slot, m));
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
@@ -158,6 +162,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       /* (lane/signatures-batch-5) A REACTION'S MONSTER (castNow `foe`, `cx.guard`: Ledgehide Breeches' Parry at a monster winding up at an
          ally): the cast takes that monster, while it is in reach and fresh, else castNow casts nothing */
       if (cx && cx.guard && fresh.includes(cx.guard)) return cx.guard;
+      /* (the monster its condition found: enemy_in_shell, enemy_healing) */
+      if (cx && cx.foe && fresh.includes(cx.foe)) return cx.foe;
       if (Array.isArray(row.prefers)) {
         const picked = fresh.find((m) => { const r = monsterRoleOf(inst, m); return !!r && row.prefers.some((id) => MONSTER_ROLES[id] === r); });
         if (picked) return picked;
@@ -166,6 +172,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       return (row.turnsMs && fresh.find((m) => looseOnAlly(inst, hero, m))) || fresh[0] || null;
     }
     case 'area': {
+      if (cx && cx.foe && cx.foe.alive) return cx.foe;
       if (cx && cx.aim && cx.aim.alive) return cx.aim;
       const b = bestAim(inst, hero, h.range, areaSpec(row).n, cx && cx.slot);
       return b && b.count >= 1 ? b.aim : null;
@@ -179,7 +186,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
     /* A self-heal (Mend) and a self-shield (Arcane Barrier) need missing HP; a self-shield's standing shell must
        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
        what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
-       blow that covers the hero: that blow is what the stance is for. */
+       blow that covers the hero: that blow is what the stance is for, and it has to stand before it lands (foe-attacks.js bracedAgainst). */
     /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
     /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast, a quick hand or thorns: Grudge, Dug In, Bristle, the wager): never while one stands */
     case 'self': if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
@@ -401,7 +408,8 @@ const mends = (row) => !!row && MEND_TARGETS.includes(row.target);
    reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. */
 function tryCast(inst, hero, h, row, slot, cx, sc, react) {
     const gate = gateOf(hero, h, row, sc.atMs, inst);
-    const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : false;
+    /* (a Counter is always ready for the attack it stops: foe-attacks.js answers) */
+    const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : gate === 'cooldown' && answers(inst, hero, row, cx);
     if (!lifted && (gate === 'cooldown' || gate === 'mana')) return { why: gate };
     if (gate && !lifted) return null;
     /* AN ABILITY ITS HERO HAS NOT UNLOCKED (`unlock`, a level in the row's own skill): the slot is kept and waits
@@ -597,8 +605,10 @@ function effect(inst, u, row, t, sc, v) {
   const answer = (m) => {
     if (!m || m.alive !== true) return;
     const winding = !!m.cast;
-    if (row.interrupts === true) interrupt(m, sc);
-    if (hasEffect(m, 'stuns')) interrupt(m, sc);
+    if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);
+    if (hasEffect(m, 'stuns')) interrupt(inst, m, sc, u, row.id);
+    /* THE COUNTER of an attack (src/data/foe-attacks.js): its one ability ends it, or takes what it left off this monster */
+    counterLands(inst, sc, u, m, row.id);
     if (winding && !m.cast) ended++;
     if (row.pushMs > 0) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + Math.min(row.pushMs, ABILITY_RULES.pushMaxMs);
   };
@@ -624,13 +634,14 @@ function effect(inst, u, row, t, sc, v) {
       /* The marked target takes bonusPct more damage from every blow until markUntil (damage.landHit). */
       t.markPm = row.bonusPct * 10; t.markUntil = sc.atMs + row.durMs;
       sc.emit(makeEvent('mark', sc.atMs, { u: u.id, t: t.id }));
+      answer(t);
       break;
     /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP) */
     case 'enemy':
       /* A PULL: up to `drags` monsters, each hit and set down beside the hero; a readied Tangle holds each one's next swing */
       if (row.drags) {
         const pulls = pullable(inst, u, row, null);
-        if (pulls.length) {
+        if (pulls.includes(t)) {
           const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = takeReadied(u, 'stallsMs', sc);
           hitTag.area = got.length;
           for (const m of got) {
@@ -725,6 +736,8 @@ function effect(inst, u, row, t, sc, v) {
       break;
     default: break;
   }
+  /* (a Counter that heals: what an attack left on the party goes, foe-attacks.js counterLifts) */
+  if (row.target === 'self' || row.target === 'ally' || row.target === 'party') counterLifts(inst, sc, u, row.id);
   /* THE WIND-UPS THIS CAST ENDED (a reaction's `interrupt`, react-queue.js; lane/signatures-batch-5, Stable Troll's Maul), `n` how many */
   if (ended > 0) queueOn(inst, u, 'interrupt', { t, ability: row.id, n: ended });
 }

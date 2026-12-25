@@ -109,4 +109,9 @@ export const SLAYER_TITLES = {
   'the Crucible Slayer': 'Pogromca Tygli',
   'the Turncoat Smelter Slayer': 'Pogromca Hutników Renegatów',
   'the Slayer of the Old Furnace': 'Pogromca Starego Pieca',
+  'the Ogre Bucker Slayer': 'Pogromca Ogrów Drwali',
+  'the Camp Boar Slayer': 'Pogromca Dzików z Obozu',
+  'the Ogre Hurler Slayer': 'Pogromca Ogrów Miotaczy',
+  'the Pitch Pine Slayer': 'Pogromca Smolnych Sosen',
+  'the Slayer of Hobb': 'Pogromca Hobba',
 };

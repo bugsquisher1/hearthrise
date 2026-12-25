@@ -15,6 +15,7 @@
 // ============================================================
 
 import { leashMarginOf } from '../../data/hunt-grounds.js';
+import { CALLERS } from '../../data/foe-attacks.js';
 import { makeEvent } from './events.js';
 import { staleIndex } from './unit-index.js';
 import { isMonster } from './sides.js';
@@ -60,12 +61,12 @@ export function holderOutside(inst, pocket) {
 /**
  * AN ADD: a monster a boss's line brought into his pocket for the fight (pull-cycle.js spawnAdds, boss-phases.js), not one of
  * the pack it spawned with. It is placed with NO HOME, the tile a reset walks a monster back to: every monster spawnPack places
- * has one. Only a pocket that names `adds` (hunt-grounds.js) can hold one, so a world built without homes elsewhere is never
+ * has one. Only a pocket that names `adds` (hunt-grounds.js), or stands a monster whose attack calls (foe-attacks.js CALLERS), can hold one, so a world built without homes elsewhere is never
  * read as a wave. The engine's one test of an add: the guard reads it (boss-guard.js guardPmOf) and so does the reset below.
  */
 export function isAdd(inst, u) {
   const p = Number.isInteger(u.pocket) && inst.ground ? inst.ground.pockets[u.pocket] : null;
-  return isMonster(u) && !u.home && !!p && Array.isArray(p.adds) && p.adds.length > 0;
+  return isMonster(u) && !u.home && !!p && ((Array.isArray(p.adds) && p.adds.length > 0) || (p.spawns || []).some((s) => CALLERS.includes(s.monster)));
 }
 
 /**

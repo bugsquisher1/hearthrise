@@ -5,7 +5,7 @@
 --   LEVEL_HOURS. Any hand edit FAILS `node tools/gen-danger.mjs --check`.
 --
 -- WHAT (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 04 sections 5 and 7): the scale's numbers the server reads, so
--- no number is typed twice. hr_danger_rules (one row), hr_danger_stances (3 rows), hr_danger_grounds (23 rows), rewritten whole;
+-- no number is typed twice. hr_danger_rules (one row), hr_danger_stances (3 rows), hr_danger_grounds (24 rows), rewritten whole;
 -- hr_danger_hours_for(level) and hr_danger_level_xp_max(level), internal (no client grant), the twins of danger.js hoursForLevel and
 -- levelShareXp at the gap ceiling, pinned to the JS values at Levels 1, 4, 5, 6, 8, 9, 40, 60, 75, 300, 1000 (§3).
 -- READERS: 1056-danger-scale.sql's freeze (the stance and the start step a hunt opens at), its bound (a window on the scale) and the
@@ -14,7 +14,7 @@
 -- band (floor < reference < top, measured: tools/balance-program/redesign/r10). The engine climbs no step past a ground's top and pays no more
 -- there, so each coin ceiling below is read at min(gapMax, top - reference), and past it at the deepest Depth Limit a player may set on Bold. A staged ground (the Catacombs' two wings) is judged by the
 -- generator and left out of the rows until it opens.
--- ORDER: 2721 in its name: after 1055 (the first cut of this catalogue, which made the tables) and 1056/1057 (their
+-- ORDER: 2783 in its name: after 1055 (the first cut of this catalogue, which made the tables) and 1056/1057 (their
 -- readers). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply is
 -- byte-identical. No begin/commit (CLAUDE.md §2).
 -- THE WORLD BOSS'S ROOM (1560, 2026-12-22): mill_pond (danger.js EVENT_GROUNDS) and hr_danger_grounds.kill_xp_pm, both read by 1562-world-boss.sql.
@@ -120,11 +120,30 @@ alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
 revoke all on public.hr_danger_rules, public.hr_danger_stances, public.hr_danger_grounds from public, anon, authenticated, service_role;
-comment on table public.hr_danger_rules is '2721-one-pay-rule-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
-comment on table public.hr_danger_stances is '2721-one-pay-rule-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
-comment on table public.hr_danger_grounds is '2721-one-pay-rule-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
+comment on table public.hr_danger_rules is '2783-clan-boss-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
+comment on table public.hr_danger_stances is '2783-clan-boss-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
+comment on table public.hr_danger_grounds is '2783-clan-boss-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
+-- WHOLE-LIST GUARD: hr_danger_rules, hr_danger_stances, hr_danger_grounds
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_danger_rules', 'hr_danger_stances', 'hr_danger_grounds']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_danger_rules;
 insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_margin, climb_max, clean_run, regroup_ms, power_step_ppm, pay_step_xp_ppm,
   pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, hours_first_s, hours_pause_at, default_risk,
@@ -139,36 +158,37 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, kill_xp_pm, boss_xp_pm, top_step, deep_steps) values
-  ('ash_gardens', 80, 20, 1062, 6310, 1000, 1000, 135, 8),
-  ('bellstone_cut', 85, 80, 1062, 31434, 1000, 1000, 190, 8),
-  ('charwood', 90, 50, 1062, 4505, 1104, 7400, 150, 8),
-  ('cobalt_delvings', 150, 105, 1062, 8983, 1000, 1000, 240, 8),
-  ('coppercap_warrens', 80, 25, 1062, 15861, 1000, 8400, 190, 8),
-  ('gallowgate', 90, 55, 1062, 5167, 1000, 1000, 160, 8),
-  ('greenfire_smelter', 145, 130, 1062, 16299, 1070, 1000, 265, 8),
-  ('hasks_ford', 590, 555, 1426, 11628, 1000, 1000, 710, 8),
-  ('krells_hold', 40, 0, 1062, 9773, 1000, 1000, 160, 8),
-  ('lime_kilns', 130, 75, 1062, 5672, 1054, 1000, 205, 8),
-  ('meadowbrook_thicket', 110, 65, 1062, 64554, 1000, 1000, 210, 8),
-  ('mill_cellar', 120, 0, 1062, 215607, 1000, 1000, 170, 8),
+  ('ash_gardens', 80, 20, 1062, 6619, 1000, 1000, 135, 8),
+  ('bellstone_cut', 85, 80, 1062, 25661, 1000, 1000, 190, 8),
+  ('charwood', 90, 50, 1062, 4627, 1000, 7400, 150, 8),
+  ('cobalt_delvings', 150, 105, 1062, 7168, 1000, 1000, 240, 8),
+  ('coppercap_warrens', 80, 25, 1062, 9683, 1000, 8400, 190, 8),
+  ('gallowgate', 90, 55, 1062, 4608, 1000, 1000, 160, 8),
+  ('great_drain', 160, 60, 1001, 14979, 13334, 1000, 900, 0),
+  ('greenfire_smelter', 145, 130, 1062, 19876, 1000, 1000, 265, 8),
+  ('hasks_ford', 590, 555, 1426, 12975, 1000, 1000, 710, 8),
+  ('krells_hold', 40, 0, 1062, 9938, 1000, 1000, 160, 8),
+  ('lime_kilns', 130, 75, 1062, 7004, 1000, 1000, 205, 8),
+  ('meadowbrook_thicket', 110, 65, 1062, 62824, 1000, 1000, 210, 8),
+  ('mill_cellar', 120, 0, 1062, 222918, 1000, 1000, 170, 8),
   ('mill_pond', 160, 60, 1001, 14979, 13334, 1000, 900, 0),
-  ('millrace_sewer', 51, 0, 1062, 18802, 1000, 7100, 135, 8),
-  ('mosslight_glade', 60, 10, 1062, 23111, 1000, 1000, 160, 8),
-  ('muster_barrows', 610, 520, 1426, 9044, 1000, 7600, 730, 8),
-  ('pyre_field', 50, 0, 1062, 6841, 1000, 1000, 145, 8),
-  ('quickthorn_maze', 165, 150, 1062, 34938, 1150, 1000, 285, 8),
-  ('sallow_moss', 120, 65, 1062, 6094, 1000, 1000, 205, 8),
-  ('the_icehouse', 160, 125, 1062, 12500, 1150, 1000, 255, 8),
-  ('the_slake', 100, 45, 1062, 11281, 1000, 1000, 165, 8),
-  ('the_tanyards', 150, 95, 1062, 7989, 1000, 1000, 215, 8),
-  ('wickstead', 72, 30, 1062, 38933, 1000, 1000, 190, 8);
+  ('millrace_sewer', 51, 0, 1062, 15757, 1000, 7100, 135, 8),
+  ('mosslight_glade', 60, 10, 1062, 25645, 1000, 1000, 160, 8),
+  ('muster_barrows', 610, 520, 1426, 12299, 1000, 7600, 730, 8),
+  ('pyre_field', 50, 0, 1062, 8517, 1000, 1000, 145, 8),
+  ('quickthorn_maze', 165, 150, 1062, 38648, 1000, 1000, 285, 8),
+  ('sallow_moss', 120, 65, 1062, 6352, 1000, 1000, 205, 8),
+  ('the_icehouse', 160, 125, 1062, 16866, 1000, 1000, 255, 8),
+  ('the_slake', 100, 45, 1062, 11895, 1000, 1000, 165, 8),
+  ('the_tanyards', 150, 95, 1062, 8274, 1000, 1000, 215, 8),
+  ('wickstead', 72, 30, 1062, 41446, 1000, 1000, 190, 8);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)
 returns numeric language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l numeric := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (2721-one-pay-rule-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
+  -- DANGER-SCALE (2783-clan-boss-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
   -- Level 40 (RAMP_TOP) the smaller of that and the first Levels' doubling ramp, firstS x 2^(L-1) / 3600, the power L-2 from
   -- pauseAt on (the company's Level takes what the one before it took).
   select * into r from public.hr_danger_rules where id;
@@ -183,7 +203,7 @@ create or replace function public.hr_danger_level_xp_max(p_level int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l int := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (2721-one-pay-rule-danger-catalogue.generated.sql): ceil(danger.js mostKillXp): the most one kill alone pays a hero of Level p_level, at the gap
+  -- DANGER-SCALE (2783-clan-boss-danger-catalogue.generated.sql): ceil(danger.js mostKillXp): the most one kill alone pays a hero of Level p_level, at the gap
   -- ceiling and every deep step past it (Bold's Depths past 20; none in an older catalogue).
   select * into r from public.hr_danger_rules where id;
   if not found then return null; end if;
@@ -210,7 +230,7 @@ do $mig$
 declare v_r record;
 begin
   if (select count(*) from public.hr_danger_rules) <> 1 or (select count(*) from public.hr_danger_stances) <> 3
-     or (select count(*) from public.hr_danger_grounds) <> 23 then
+     or (select count(*) from public.hr_danger_grounds) <> 24 then
     raise exception 'VERIFY(a): the catalogue holds % rules, % stances, % grounds', (select count(*) from public.hr_danger_rules),
       (select count(*) from public.hr_danger_stances), (select count(*) from public.hr_danger_grounds); end if;
   if exists (select 1 from public.hr_danger_grounds d where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = d.hunt_id)) then
@@ -253,5 +273,25 @@ begin
     if abs(public.hr_danger_level_xp_max(v_r.l) - v_r.xp_max) > 1 then
       raise exception 'VERIFY(c): the most a kill pays Level % is % in SQL, % in the engine', v_r.l, public.hr_danger_level_xp_max(v_r.l), v_r.xp_max; end if;
   end loop;
-  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 23, 11;
+  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 24, 11;
 end $mig$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

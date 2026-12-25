@@ -458,7 +458,9 @@ cases['harder-pays-more'] = async (M) => {
      (src/data/ground-pay.js, whose cells tests/ground-advice.mjs plays again). */
   /* GALLOWGATE TOO, AND THE FOUR (the fight defaults, 2026-12-22): a lone tank's default stance is Defensive now, and in the half hour at no depth he
      levels 3% faster on Charwood. Where he hunts, Gallowgate pays 620 permille of the hours table to Charwood's 360, and a four 1050 to 550. */
-  const ON_DEPTHS = ['the_tanyards', 'gallowgate'];
+  /* THE PYRE FIELD (Hobb's Fell opened under it, 2026-12-24): with no depth a lone tank levels 18% faster on the Fell at 70. No player meets that
+     half hour: the Fell's Levels end at 69 and its fade is a Depth's, so the climb is read back at the hold too, the tank and the four. */
+  const ON_DEPTHS = ['the_tanyards', 'gallowgate', 'pyre_field'];
   const { payPm } = await imp('src/core/gold-estimate.js');
   /* A GROUND THAT RESISTS THE SWORD (owner 2026-12-23: a weapon type's answer counts whole, so the weapon a ground asks for matters). The lone
      tank carries a sword. Where over half a ground's monsters resist it he may level slower there, and then the three who carry no sword must
@@ -477,7 +479,7 @@ cases['harder-pays-more'] = async (M) => {
     if (ON_DEPTHS.includes(high)) {
       /* (the Tanyards' four is not held: at 95 alone, the Ash Gardens' last band Level, it reads 1139 there and 1100 here, and the Tanyards lead from 96
          on, as they did before the defaults moved: 1096 and 1070) */
-      for (const [size, who] of [[1, 'a lone tank'], ...(high === 'gallowgate' ? [[4, 'a party of 4']] : [])]) {
+      for (const [size, who] of [[1, 'a lone tank'], ...(high !== 'the_tanyards' ? [[4, 'a party of 4']] : [])]) {
         const [a, b] = [low, high].map((g) => payPm(g, { level: L, size, role: 'tank', own: 0, open: 4000 }));
         console.log('    ' + who + ' at L' + L + ' back at the hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
         if (!(a && b && b.xp > a.xp)) bad.push(who + ' at L' + L + ' at the hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');

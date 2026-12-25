@@ -844,6 +844,9 @@ async function shellGuard() {
     /* THE SIGNATURE ROLL (1157-signature-drops.sql): the instance read's `instance.signature_drops` (the server's `signatures` switch),
        built by hunt-settle.js signatureDropsOf into the found list the engine fills; never hr_state_of, never a client field. */
     'signatureDrops',
+    /* THE HEARTH MOLD (2672-hearth-molds.sql): the instance read's `instance.hearth_molds` (the server's switch) and each member's count,
+       built by hunt-settle.js moldDropsOf into the found list the engine fills; never hr_state_of, never a client field. */
+    'moldDrops',
     /* THE INNER FLAME (1074-inner-flame-luck.sql): the fire's fuel items, the instance read's `flame` (the server's hr_flame_fuel rows,
        only while the company's fire is lit), built by hunt-settle.js flameDropsOf into the note the engine fills; never hr_state_of,
        never a client field. */
@@ -852,6 +855,9 @@ async function shellGuard() {
        frozen by the server's trigger when the hunt began), handed over by hunt-settle.js proposeHuntSettle only when true; never
        hr_state_of, never a client field. */
     'personalLoot',
+    /* THE CLAN BOSS'S BROKEN ATTACKS (2785-clan-boss.sql): the instance read's `broken_attacks` (hr_clan_boss_broken: the fight row the
+       server's tick writes), handed over by hunt-settle.js brokenOf on his hunt only; never hr_state_of, never a client field. */
+    'broken',
     /* accrueHunt's world bound: HUNT_TUNING.worldMaxBytes. This key is a TEST seam that
        can only TIGHTEN it (hunt-settle.js passes o.worldMaxBytes, which production never sets). */
     'worldMaxBytes',

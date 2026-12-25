@@ -251,7 +251,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    crossbows' two_handed turns true and the new weapons' items are added. ORDER: after 2620-crossbow-shield-off, which takes a worn shield off beside one. EDGE: with the engine. */
 /* 2750-imbuements-items-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 2621 is staged before it and this forward file carries it
    whole. The 25 made imbuements are added; the ten retired stay, at their value. ORDER: before 2751 to 2755. */
-const OUT = join(ROOT, 'supabase', 'migrations', '2750-imbuements-items-catalogue.generated.sql');
+/* 2780-clan-boss-items-catalogue (owner 2026-12-24, src/data/clan-boss.js): 2750 is STAGED before it and this forward file carries it whole. The Clan Boss's
+   two rows join hr_activities and no other row moves: he ships after the weapons do, so 2750 stays without him. */
+const OUT = join(ROOT, 'supabase', 'migrations', '2808-open-hobbs-fell-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

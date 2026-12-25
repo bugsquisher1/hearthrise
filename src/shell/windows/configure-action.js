@@ -28,7 +28,7 @@
 import '../../data/text/late/ironhud.js';
 import { heroTitle } from '../hero-title.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { METRICS, MAX_CONDITIONS } from '../../data/condition-metrics.js';
+import { METRICS, MAX_CONDITIONS, offeredMetrics } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
 import { vitalsOf } from '../../session/party-sections.js';
 import { biggestBlowOn } from '../../core/hunt/pull-cycle.js';
@@ -76,7 +76,7 @@ function condHtml(i) {
   const b = (x, label, body) => '<button type="button" class="hh-seg ca-step" data-hs-act="cfg" data-x="' + x + '" data-i="' + i + '" aria-label="' + label + '">' + body + '</button>';
   const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="' + t('hunting.whose') + '"></select>';
   return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? t('hunting.and_word') : t('hunting.when_word')) + '</span> '
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '">' + options(METRICS.map((m) => [m.id, m.say])) + '</select>'
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '">' + options(offeredMetrics().map((m) => [m.id, m.say])) + '</select>'
     + whose('ca-whose')
     + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="' + t('hunting.comparison') + '"></select>'
     + '<span class="ca-num">' + b('dec', t('hunting.lower'), '−')

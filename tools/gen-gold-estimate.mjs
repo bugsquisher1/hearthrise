@@ -46,8 +46,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Display and the Recommended tag only: no settle, purse or bound reads it. */
 /* 1679-coin-by-depth-estimate (systems audit, 2026-12-23, S-222): 1608 ships with v0.3.38; every open ground whose coin moved with the Depth fix. */
 /* 1996-full-party-start (claude/party-start, 2026-12-24): 1944's rows as they stand, the opening step read from 1995's hr_danger_opens. */
-/* 2722-one-pay-rule-gold-estimate (claude/project-thread-66k4qs, 2026-12-24): every ground's gold by one rule, and the four measured again. */
-export const OUT_NAME = '2722-one-pay-rule-gold-estimate.generated.sql';
+/* one pay rule (claude/project-thread-66k4qs, 2026-12-24): every ground's gold by one rule, and the four measured again. */
+export const OUT_NAME = '2812-open-hobbs-fell-gold-estimate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

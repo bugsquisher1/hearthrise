@@ -6,7 +6,7 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 export const GROUND_RATES = Object.freeze({
-  muster_barrows: Object.freeze({ refKillsHead: 120, coinPm: 7280 }),
+  muster_barrows: Object.freeze({ refKillsHead: 120, coinPm: 6070, xpPm: 1150 }),
   hasks_ford: Object.freeze({ refKillsHead: 150, coinPm: 10530, xpPm: 1150 }),
   catacomb_bone_wing: Object.freeze({ refKillsHead: 180, coinPm: 4080 }),
   meadowbrook_thicket: Object.freeze({ refKillsHead: 125, coinPm: 31340 }),
@@ -16,10 +16,10 @@ export const GROUND_RATES = Object.freeze({
   mosslight_glade: Object.freeze({ refKillsHead: 151, coinPm: 7480, xpPm: 1150 }),
   quickthorn_maze: Object.freeze({ refKillsHead: 120, coinPm: 15820, xpPm: 1150 }),
   bellstone_cut: Object.freeze({ refKillsHead: 126, coinPm: 14700, xpPm: 850 }),
-  hobbs_fell: Object.freeze({ refKillsHead: 120, coinPm: 18400 }),
+  hobbs_fell: Object.freeze({ refKillsHead: 120, coinPm: 21290, xpPm: 850 }),
   coppercap_warrens: Object.freeze({ refKillsHead: 125, coinPm: 5160, xpPm: 850 }),
   greenfire_smelter: Object.freeze({ refKillsHead: 129, coinPm: 7380, xpPm: 1150 }),
-  the_slake: Object.freeze({ refKillsHead: 120, coinPm: 5140 }),
+  the_slake: Object.freeze({ refKillsHead: 120, coinPm: 4330, xpPm: 1150 }),
   the_saltings: Object.freeze({ refKillsHead: 156, coinPm: 3930 }),
   pyre_field: Object.freeze({ refKillsHead: 156, coinPm: 2490, xpPm: 1150 }),
   the_icehouse: Object.freeze({ refKillsHead: 120, coinPm: 6300, xpPm: 1150 }),
@@ -27,7 +27,7 @@ export const GROUND_RATES = Object.freeze({
   ash_gardens: Object.freeze({ refKillsHead: 155, coinPm: 2860 }),
   the_tanyards: Object.freeze({ refKillsHead: 120, coinPm: 5040 }),
   lime_kilns: Object.freeze({ refKillsHead: 131, coinPm: 3320, xpPm: 1150 }),
-  carters_rest: Object.freeze({ refKillsHead: 122, coinPm: 4190 }),
+  carters_rest: Object.freeze({ refKillsHead: 122, coinPm: 3710 }),
   ox_road: Object.freeze({ refKillsHead: 135, coinPm: 2350 }),
   wyvern_roost: Object.freeze({ refKillsHead: 150, coinPm: 1910 }),
   sallow_moss: Object.freeze({ refKillsHead: 137, coinPm: 3310 }),

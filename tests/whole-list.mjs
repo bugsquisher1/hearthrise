@@ -14,7 +14,7 @@
 // WL-3 the wrapper itself applies twice, and leaves nothing behind in the session (this file's own probe; the repo's files: tests/schema-drift.mjs)
 // WL-4 a key of two columns is told apart; a table without a primary key is refused; a table not made yet is no loss
 // WL-5 the sidecar's cuts name only lists the file writes
-// WL-6 a refusal is excused on a second pass only when a later file writes every list it names
+// WL-6 a refusal is excused on a second pass only when a later file writes, or adds rows to, every list it names
 // WL-7 every generated file numbered FROM or later that empties a table carries the wrapper for that table
 // WL-8 the second pass (tests/_second-apply.mjs) runs a file it excused twice at its own place: one that loses its own row, or adds a row to
 //      another table on every run, is still named; a sound older list is not
@@ -75,10 +75,14 @@ export async function check(patch = (s) => s, holds = newerListHolds, pass = sec
   try { guardLists(one([['oak', 1]]), FILE, { cuts: { zz_other: ['x'] } }); } catch { threw = true; }
   ok(threw, 'WL-5 a cut of a list the file does not write was taken');
 
-  const later = guardLists(one([['oak', 1]]), FILE);
+  const later = guardLists(one([['oak', 1], ['imbue_ash', 9]]), FILE);
   ok(holds(said, [later]), 'WL-6 a newer list that holds the rows does not excuse the older one');
   ok(!holds(said, [guardLists(two([['a', 'b']]), FILE)]) && !holds(said, []), 'WL-6 a refusal no later file answers was excused');
   ok(!holds(`${said} zz_bases: 1 row(s) (a/b)`, [later]), 'WL-6 a refusal half answered was excused');
+  ok(holds(said, [`insert into public.zz_items (item_id, value) values ('imbue_ash', 9);\n`]), 'WL-6 rows a later file adds do not excuse the older list');
+  ok(!holds(said, [guardLists(one([['oak', 1], ['imbue_elm', 9]]), FILE)]) && !holds(said, [`insert into public.zz_items (item_id, value) values ('imbue_elm', 9);\n`]), 'WL-6 a new row that is not the refused one excused the older list');
+  ok(!holds(said, [`insert into public.zz_other values ('imbue_ash');\n${one([['oak', 1]])}`]), 'WL-6 the row on another list excused the older one');
+  ok(holds(pair, [two([['fell', 'cape']])]) && !holds(pair, [two([['fell', 'ring']]) + two([['mill', 'cape']])]), 'WL-6 a key of two columns was not matched whole');
   ok(!holds('some other fault in zz_items: 1 row(s)', [later]), 'WL-6 another fault was excused');
 
   /** The older list, then a newer one that holds more, then both again: what the second pass says. */
@@ -129,11 +133,15 @@ if (isMain(import.meta.url)) {
     }
     const excuse = (await check((s) => s, () => true)).bad.filter((b) => b.startsWith('WL-6'));
     console.log(`${excuse.length ? '✓' : '✗'} every refusal is excused${excuse.length ? `: ${excuse[0]}` : ' was not caught'}`);
+    /* the excuse as the second security read found it: any new row on the same list */
+    const loose = (why, sqls) => newerListHolds(why, sqls) || (/^whole list/.test(why) && [...why.matchAll(/(\w+): \d+ row/g)].every(([, t]) => sqls.some((q) => q.includes(`insert into public.${t}`))) && sqls.length > 0);
+    const other = (await check((s) => s, loose)).bad.filter((b) => b.startsWith('WL-6'));
+    console.log(`${other.length ? '✓' : '✗'} another new row on the list excuses it${other.length ? `: ${other[0].slice(0, 90)}` : ' was not caught'}`);
     /* the pass as it stood before WL-8: an excused file, and nothing said of it at its own place */
     const blind = async (...a) => (await secondApply(...a)).filter((x) => !x.includes('at its own place'));
     const alone = (await check((s) => s, newerListHolds, blind)).bad.filter((b) => b.startsWith('WL-8'));
     console.log(`${alone.length === 2 ? '✓' : '✗'} an excused file is not run at its own place${alone.length === 2 ? `: ${alone[0].slice(0, 90)}` : `: ${alone.length} of 2 faults seen`}`);
-    process.exit(missed || !excuse.length || alone.length !== 2 ? 1 : 0);
+    process.exit(missed || !excuse.length || !other.length || alone.length !== 2 ? 1 : 0);
   }
   const { bad, seen } = await check();
   for (const b of bad) console.error(`✗ ${b}`);

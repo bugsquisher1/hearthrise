@@ -109,4 +109,9 @@ export const SLAYER_TITLES = {
   'the Crucible Slayer': 'Matador de Cadinhos',
   'the Turncoat Smelter Slayer': 'Matador de Fundidores Vira-casacas',
   'the Slayer of the Old Furnace': 'Matador da Velha Fornalha',
+  'the Ogre Bucker Slayer': 'Matador de Ogros Lenhadores',
+  'the Camp Boar Slayer': 'Matador de Javalis do Acampamento',
+  'the Ogre Hurler Slayer': 'Matador de Ogros Arremessadores',
+  'the Pitch Pine Slayer': 'Matador de Pinheiros de Piche',
+  'the Slayer of Hobb': 'Matador de Hobb',
 };

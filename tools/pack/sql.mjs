@@ -22,6 +22,9 @@ export const PACK_TABLES = Object.freeze({
   hr_hunt_kill_bounds: ['monster_id'],
   hr_hunt_roster: ['monster_id'],
   hr_hunt_travel: ['hunt_id'],
+  /* a pack's place on the Danger scale (tools/pack/ship.mjs dangerRowOf, 2026-12-24): without it a hunt made by hand between the pack and the
+     Danger catalogue opens off the scale */
+  hr_danger_grounds: ['hunt_id'],
   hr_hunt_vendor_value: ['item_id'],
   /* (hr_ground_tiers left with the tier rows: 1072-retire-tier-chain.sql drops it, lane/retire-tier-chain 2026-11-26) */
   /* a pack's keyed hall (its `hall`, src/data/boss-halls.js): the one row that says which room its key opens. Krell's Hold is the first */

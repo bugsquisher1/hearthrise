@@ -15,12 +15,14 @@ import { ITEMS as data_catalogue_coherence_ITEMS, MONSTERS as data_catalogue_coh
 import { CHAMPION_DESC as data_champions_CHAMPION_DESC, CHAMPION_ITEMS as data_champions_CHAMPION_ITEMS } from '../data/champions.js';
 import { CHAT_TABS as data_chat_channels_CHAT_TABS, COMMAND_WORDS as data_chat_channels_COMMAND_WORDS, CRIER as data_chat_channels_CRIER } from '../data/chat-channels.js';
 import { CATACOMB_KEYS as data_chests_CATACOMB_KEYS, CHESTS as data_chests_CHESTS, CHEST_ITEM_DESC as data_chests_CHEST_ITEM_DESC, CHEST_ITEM_ROWS as data_chests_CHEST_ITEM_ROWS, CHEST_KEYS as data_chests_CHEST_KEYS, CHEST_OUTFITS as data_chests_CHEST_OUTFITS, KEY_FAMILIES as data_chests_KEY_FAMILIES } from '../data/chests.js';
+import { CLAN_BOSS_HUNTS as data_clan_boss_CLAN_BOSS_HUNTS, CLAN_BOSS_MONSTERS as data_clan_boss_CLAN_BOSS_MONSTERS } from '../data/clan-boss.js';
 import { FLOAT_TYPES as data_combat_text_FLOAT_TYPES, LOG_TYPES as data_combat_text_LOG_TYPES } from '../data/combat-text.js';
 import { COMPANIONS as data_companions_COMPANIONS } from '../data/companions.js';
 import { ACTION_TYPES as data_condition_metrics_ACTION_TYPES, ATTACK_KINDS as data_condition_metrics_ATTACK_KINDS, METRICS as data_condition_metrics_METRICS, OPERATORS as data_condition_metrics_OPERATORS } from '../data/condition-metrics.js';
 import { TRAITS as data_danger_TRAITS } from '../data/danger.js';
 import { DRINK_DESC as data_drinks_DRINK_DESC, DRINK_ITEMS as data_drinks_DRINK_ITEMS } from '../data/drinks.js';
 import { FIST_ELEMENTS as data_fists_FIST_ELEMENTS, FIST_ITEMS as data_fists_FIST_ITEMS } from '../data/fists.js';
+import { FOE_ATTACKS as data_foe_attacks_FOE_ATTACKS, FOE_ATTACK_SPELLS as data_foe_attacks_FOE_ATTACK_SPELLS } from '../data/foe-attacks.js';
 import { FX_ALPHA as data_fx_alpha_FX_ALPHA } from '../data/fx-alpha.js';
 import { CROPS as data_gathering_CROPS, EQUIP_SLOT_META as data_gathering_EQUIP_SLOT_META } from '../data/gathering.js';
 import { CUT_WORDS as data_gear_cuts_CUT_WORDS } from '../data/gear-cuts.js';
@@ -76,6 +78,7 @@ import { default as data_grounds_unmarked_catacombs_pack_default } from '../data
 import { default as data_grounds_wyvern_roost_map_default } from '../data/grounds/wyvern_roost/map.js';
 import { default as data_grounds_wyvern_roost_pack_default } from '../data/grounds/wyvern_roost/pack.js';
 import { HALL_WORKS as data_hall_works_HALL_WORKS, WEAPON_GLOW as data_hall_works_WEAPON_GLOW } from '../data/hall-works.js';
+import { PART_TYPES as data_hearth_molds_PART_TYPES } from '../data/hearth-molds.js';
 import { FLAMES as data_hearth_FLAMES } from '../data/hearth.js';
 import { HEARTHFIND_SET_TITLE as data_hearthfind_HEARTHFIND_SET_TITLE, HEARTHFIND_TROPHIES as data_hearthfind_HEARTHFIND_TROPHIES } from '../data/hearthfind.js';
 import { FIRE_WORDS as data_hearthrise_FIRE_WORDS } from '../data/hearthrise.js';
@@ -184,12 +187,14 @@ export const WORD_TABLES = [
   data_champions_CHAMPION_DESC, data_champions_CHAMPION_ITEMS,
   data_chat_channels_CHAT_TABS, data_chat_channels_COMMAND_WORDS, data_chat_channels_CRIER,
   data_chests_CATACOMB_KEYS, data_chests_CHESTS, data_chests_CHEST_ITEM_DESC, data_chests_CHEST_ITEM_ROWS, data_chests_CHEST_KEYS, data_chests_CHEST_OUTFITS, data_chests_KEY_FAMILIES,
+  data_clan_boss_CLAN_BOSS_HUNTS, data_clan_boss_CLAN_BOSS_MONSTERS,
   data_combat_text_FLOAT_TYPES, data_combat_text_LOG_TYPES,
   data_companions_COMPANIONS,
   data_condition_metrics_ACTION_TYPES, data_condition_metrics_ATTACK_KINDS, data_condition_metrics_METRICS, data_condition_metrics_OPERATORS,
   data_danger_TRAITS,
   data_drinks_DRINK_DESC, data_drinks_DRINK_ITEMS,
   data_fists_FIST_ELEMENTS, data_fists_FIST_ITEMS,
+  data_foe_attacks_FOE_ATTACKS, data_foe_attacks_FOE_ATTACK_SPELLS,
   data_fx_alpha_FX_ALPHA,
   data_gathering_CROPS, data_gathering_EQUIP_SLOT_META,
   data_gear_cuts_CUT_WORDS,
@@ -245,6 +250,7 @@ export const WORD_TABLES = [
   data_grounds_wyvern_roost_map_default,
   data_grounds_wyvern_roost_pack_default,
   data_hall_works_HALL_WORKS, data_hall_works_WEAPON_GLOW,
+  data_hearth_molds_PART_TYPES,
   data_hearth_FLAMES,
   data_hearthfind_HEARTHFIND_SET_TITLE, data_hearthfind_HEARTHFIND_TROPHIES,
   data_hearthrise_FIRE_WORDS,

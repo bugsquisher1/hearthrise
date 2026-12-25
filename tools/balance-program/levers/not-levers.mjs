@@ -56,6 +56,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/monster-audit.js#TIERS', why: 'the art tiers 1..6: a shape' },
   { at: 'src/data/monster-audit.js#MIN_CLASSES_PER_TIER', why: 'a coverage rule of the class roster (eight classes a tier)' },
   { at: 'src/data/monster-classes.js#HALF_OF_EVERY', why: 'an audit rule of the class profiles' },
+  { at: 'src/data/monster-spells.js#ATTACK_BOUNDS', why: 'the valid range of the FOE_ATTACK_SPELLS rows (mon.foe-attacks field 3)' },
   { at: 'src/data/monster-spells.js#SPELL_BOUNDS', why: 'the valid range of the MONSTER_SPELLS rows (mon.spells field 3)' },
   { at: 'src/data/shape-kinds.js#SHAPE_BOUNDS', why: 'the valid range of an area shape\'s size' },
   { at: 'src/data/catalogue-coherence.js#UNREACHABLE_CEILING', why: 'a coherence guard\'s ceiling on unreachable items' },

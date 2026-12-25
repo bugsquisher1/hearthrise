@@ -109,4 +109,9 @@ export const FIELDNOTES = Object.freeze({
   note_turncoat_smelter: 'Ensinou os goblins a derreter cobre porque eles pagavam melhor que Wickstead. Não pergunta quem compra as barras.',
   note_crucible: 'Um pote de cobre derretido que aprendeu a andar nas três pernas. Só não aprendeu a parar de derramar.',
   note_the_old_furnace: 'A primeira fornalha que os goblins construíram. Nunca deixaram o fogo apagar, então ela saiu andando ainda acesa.',
+  note_ogre_bucker: 'Corta as toras no tamanho certo, mais ou menos. Não sabe contar, então corta até alguém mandar parar.',
+  note_pitch_pine: 'Tiraram piche dele até ele se cansar. Levantou, derrubou o balde e saiu andando.',
+  note_camp_boar: 'É dos ogros, mas ninguém contou isso a ele. Toda noite fuça o depósito de grãos.',
+  note_ogre_hurler: 'Sobe na pilha de toras e joga a pilha em você. Uma hora a pilha acaba.',
+  note_foreman_hobb: 'Krell paga a ele em sal, e ele paga à turma em promessas. A serra é dele, e ninguém pega emprestada.',
 });

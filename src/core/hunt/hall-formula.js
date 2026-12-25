@@ -26,6 +26,8 @@ import { HALL_GROUNDS } from '../../data/hunt-grounds.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { MONSTER_ROLES, formulaStats } from '../../data/balance-sheet.js';
 import { BOSS_KINDS, bossRole, bossKindOf } from '../../data/bosses.js';
+import { attacksOf } from '../../data/foe-attacks.js';
+import { marked, spellRow } from '../../data/monster-spells.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -69,11 +71,13 @@ const TABLES = new Map();
     switch is off, so every other hunt reads exactly what it always read. */
 export function hallTable(groundId, base) {
   if (!base || !hallFormulaOn(groundId)) return null;
-  const hit = TABLES.get(groundId);
+  const g = HALL_GROUNDS[groundId], boss = g.pockets[0].spawns[0].monster, attacks = attacksOf(boss).map((a) => a.id);
+  const key = groundId + attacks.length, hit = TABLES.get(key);
   if (hit && hit.base === base) return hit.table;
-  const g = HALL_GROUNDS[groundId];
   const table = Object.assign({}, base);
   for (const p of g.pockets) for (const s of [...p.spawns, ...(p.adds || [])]) { const d = hallRow(base[s.monster], groundId); if (d) table[s.monster] = d; }
-  if (TABLES.size < 64) TABLES.set(groundId, { base, table });
+  /* (his attacks with a Counter, foe-attacks.js, in place of his spells nobody can step out of: what he marks on the ground stays) */
+  if (attacks.length && table[boss]) table[boss] = Object.freeze({ ...table[boss], spells: table[boss].spells.filter((id) => marked(spellRow(id))).concat(attacks) });
+  if (TABLES.size < 64) TABLES.set(key, { base, table });
   return table;
 }

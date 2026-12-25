@@ -36,7 +36,7 @@ const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc
 /**
  * The tooltip's HTML for one item.
  * @param {string} id
- * @param {{qty?:number, bid?:number|null, worn?:string|null, free?:boolean, locked?:boolean, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:any, wornPiece?:any, equipment?:object|null, bar?:string[]|null,
+ * @param {{qty?:number, bid?:number|null, worn?:string|null, free?:boolean, locked?:boolean, partType?:any, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:any, wornPiece?:any, equipment?:object|null, bar?:string[]|null,
  *   temper?:{itemLevel?:number, rank:number, seated?:boolean}|null, imbue?:{name:string, msLeft:number}|null, want?:{each:number}|null, rows?:[string, string][]}} o
  *   rows: the window's own facts, label and value (the Storage chest it is in)
  *   want: another player's best Wanted for it ({ each }: src/shell/market-demand.js), said with the shop's price in the value line
@@ -123,6 +123,7 @@ export function tipHtml(id, o) {
   const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';
   const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
   if (src.length) h += '<p class="hw-tip-line"><small>' + t('panes.comes_from') + '</small>' + esc(src.join('. ')) + '</p>';
+  if (opt.partType) h += '<p class="hw-tip-line"><small>' + t('item.part_type') + '</small>' + esc(opt.partType) + '</p>';
   if (!worn) h += '<p class="hw-tip-line"><small>' + t('panes.used_for') + '</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an
      item the bag doesn't hold (a Buy row) just has no value line. A Trait piece is priced as ITSELF: the server's `sell`, what

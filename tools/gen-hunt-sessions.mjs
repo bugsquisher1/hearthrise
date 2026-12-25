@@ -489,7 +489,8 @@ export const WORLD_FIELDS_READ = Object.freeze({
    and the Staff, three each for the Axes, the Hammer and the Crossbow (each the later half of a pair, the new column `pair`: the engine plays the first on the bar), hr_hunt_action_ids their ids; the world shape moves with their statuses. EDGE: before the engine. */
 /* 2751-imbuements-hunt-sessions-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 2622 is staged before it and this forward file
    carries it whole. Only the vendor's values move: the 25 made imbuements. ORDER: after 2750. EDGE-ORDER: either. */
-export const OUT_NAME = '2751-imbuements-hunt-sessions-catalogue.generated.sql';
+/* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the kill bounds of his room's two rows, whole after 2751, which is STAGED before it. */
+export const OUT_NAME = '2811-open-hobbs-fell-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

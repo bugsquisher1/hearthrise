@@ -109,4 +109,9 @@ export const FIELDNOTES = Object.freeze({
   note_turncoat_smelter: 'Nauczył gobliny topić miedź, bo płaciły lepiej niż Wickstead. Nie pyta, kto kupuje sztaby.',
   note_crucible: 'Garniec roztopionej miedzi, który nauczył się chodzić na trzech nogach. Rozlewać nie przestał.',
   note_the_old_furnace: 'Pierwszy piec, jaki zbudowały gobliny. Nigdy nie dały mu zgasnąć, więc gdy odszedł, wciąż się palił.',
+  note_ogre_bucker: 'Tnie kłody na długość, mniej więcej. Nie umie liczyć, więc tnie, dopóki ktoś mu nie przerwie.',
+  note_pitch_pine: 'Spuszczano z niej smołę, aż miała dość. Wstała, strąciła wiadro i poszła.',
+  note_camp_boar: 'Należy do ogrów, ale nikt mu o tym nie powiedział. Co noc ryje w zapasach ziarna.',
+  note_ogre_hurler: 'Staje na stosie kłód i rzuca w ciebie stosem. Prędzej czy później stos się kończy.',
+  note_foreman_hobb: 'Krell płaci mu solą, a on swoim drwalom obietnicami. Piła jest jego i nikt jej nie pożycza.',
 });

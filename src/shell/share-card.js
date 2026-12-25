@@ -28,6 +28,7 @@ export const CARD = Object.freeze({ w: 420, h: 200, px: 2, icon: 32, iconScale: 
 const STD_FRAMES = Object.freeze({
   rare: { src: 'assets/ui/std-frame-rare.png', slice: 3, ink: '--rar-rare' },
   very_rare: { src: 'assets/ui/std-frame-very-rare.png', slice: 4, ink: '--rar-epic' },
+  hearthforged: { src: 'assets/ui/std-frame-hearthforged.png', slice: 4, ink: '--rar-legendary' },
   signature: { src: 'assets/ui/std-frame-signature.png', slice: 4, ink: '--rar-unique' },
 });
 const MONTHS = t('share.months').split(' ');

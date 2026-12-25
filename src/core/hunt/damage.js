@@ -53,7 +53,9 @@ import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
-import { effectPm, hasEffect } from './status-effects.js';
+import { effectPm, hasEffect, keptPmOf } from './status-effects.js';
+import { hiding } from './marks.js';
+import { thrownBack } from './foe-attacks.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { roadDealt, roadTaken, roadShare } from './road-rows.js';
 import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
@@ -187,6 +189,8 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   if (ability && Number.isInteger(ability.mult)) n = Math.floor((n * ability.mult) / 1000);
   /* A CALLED BOSS BEHIND HIS ADDS takes his guard's share of every blow (boss-phases.js); any other monster all of it. */
   if (isMonster(target)) n = Math.floor((n * guardPmOf(inst, target)) / 1000);
+  const kept = isMonster(target) ? keptPmOf(target) : 1000;
+  if (kept < 1000) n = Math.floor((n * kept) / 1000);
   n = Math.floor((n * stanceOf(source).dealt) / 1000);
   n = Math.floor((n * stanceOf(target).taken) / 1000);
   /* THE WORN TRAITS, IMBUEMENTS, TALENT ROWS AND TEMPER of the hero on either side (amount.js chainSteps), 0 for a hero with none */
@@ -230,6 +234,9 @@ const typePm = (inst, source, target) => (isHero(source) && isMonster(target) &&
 function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   let mult = ability && Number.isInteger(ability.mult) ? ability.mult : 1000;
   if (isMonster(target)) mult = (mult * guardPmOf(inst, target)) / 1000;
+  /* A HARD SHELL (statuses.js keepPm) keeps a share of the blow, as the guard does: a plain factor, never a capped step */
+  const kept = isMonster(target) ? keptPmOf(target) : 1000;
+  if (kept < 1000) mult = (mult * kept) / 1000;
   /* a formula monster's role armor (monsterArmorPm, Armor Break moving it: armorKept) is a share of the blow on the scale too: the monster
      formula wrote its health net of it, so secondsToKill holds and an answer that strips it is a real gain in kill time */
   const arm = isMonster(target) && !pierces(ability) ? armorKept(inst, target) : 0;
@@ -265,6 +272,13 @@ export const AGAIN = '~again:';
 export function landHit(inst, sc, source, target, amount, element, ability, crit) {
   /* (a boss room's party that fell back: no blow after it, room-fall.js) */
   if (!target || !target.alive || inst.fell) return { dmg: 0, absorbed: 0, killed: false };
+  /* A HIDING MONSTER can't be hit (marks.js hiding; src/data/foe-attacks.js `hides`): a blow at it is a miss that says so, a tick nothing.
+     Draws nothing. */
+  if (hiding(target)) {
+    if (!(ability && ability.dot)) sc.emit(makeEvent('miss', sc.atMs, { u: source ? source.id : null, t: target.id, hidden: true }));
+    return { dmg: 0, absorbed: 0, killed: false };
+  }
+  if (isMonster(target) && thrownBack(inst, sc, source, target, element, ability)) return { dmg: 0, absorbed: 0, killed: false };
   /* DODGE, the chain's first step (ruling K7): a BLOW at a hero wearing medium armour misses
      outright on its dodge chance — one draw on the `s` stream, made only when the chance is above
      zero, so a hero with no medium armour draws nothing. A status tick is not a blow (`dot`). */

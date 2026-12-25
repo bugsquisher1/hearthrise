@@ -29,7 +29,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-03-25: Tyler 11-09 renamed five titles (Wolfslayer, Warden, Crownbreaker, Sewerlord, Slagbreaker); ids unchanged, so holders keep them. */
 /* 2027-02-28 carries the sample of five. The two prizes of Call out (lane/c-boss-call) land in this forward file, the same full replace, whichever order the two lanes apply in. */
 /* 1677 (owner 2026-12-22): the Bestiary's Slayer titles join, and the table learns which they are. */
-export const OUT_FILE = '1908-open-quickthorn-maze-titles-catalogue.generated.sql';
+export const OUT_FILE = '2810-open-hobbs-fell-titles-catalogue.generated.sql';
 /* the catalogue in force before it: what a rollback re-applies */
 export const WAS_FILE = '2027-03-25-title-names-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
@@ -102,7 +102,8 @@ revoke all on table public.hr_titles from public, anon, authenticated, service_r
 comment on table public.hr_titles is
   '${OUT_FILE}: one row per title (src/data/titles.js, src/data/slayer-titles.js): the words beside a hero''s name, the gold to claim it, the kills it takes, the monsters they count and whether it is a Bestiary Slayer title. Read only by SECURITY DEFINER functions.';
 
-delete from public.hr_titles;
+-- the Game Master finder's title is 2075-gm-find.sql's own row: a refill leaves it be
+delete from public.hr_titles where title_id <> 'keen_eyed';
 insert into public.hr_titles (title_id, words, price, kills, monsters, ord, slayer) values
 ${rows.join(',\n')};
 

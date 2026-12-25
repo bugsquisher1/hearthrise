@@ -27,7 +27,7 @@ import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
 import { depthAt } from '../ground-fight.js';
 import { findsOn } from '../live-events-view.js';
-import { equipmentOf, skillLevelsOf, imbueSectionOf } from '../../session/item-sections.js';
+import { equipmentOf, imbueSectionOf, skillLevelsOf } from '../../session/item-sections.js';
 import { wornRarityOf } from '../../session/piece-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';

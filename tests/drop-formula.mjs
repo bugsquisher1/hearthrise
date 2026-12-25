@@ -290,7 +290,7 @@ const CASES = {
     /* (designer, lane/designer-pity) THE BASE FITS THE FINDER: a caster in a wand and cloth on Muster finds only wands and cloth there (a
        hero who wears nothing in a slot finds any of its bases: the weapon-cell check above), and the kind reads a caster's discipline */
     {
-      const worn = { weapon: 'maple_wand', body: 'warlock_body', belt: 'warlock_belt', shield: 'maple_spellbook' };
+      const worn = { weapon: 'maple_wand', body: 'warlock_body', belt: 'warlock_belt', gloves: 'warlock_gloves', shield: 'maple_spellbook' };
       const sm = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn });
       for (let i = 0; i < 3000; i++) sm.kill(1);
       const want = (slot) => M.DR.kindOf(M.ITEMS[worn[slot]]);
@@ -360,7 +360,8 @@ const CASES = {
         onHearthfind: (f) => { items[k]['find:' + f.id] = (items[k]['find:' + f.id] || 0) + 1; } });
       const ms = ['a', 'b'].map((k, i) => member(M, k, { seat: i, maxHp: 4000, hp: 4000, maxHit: 400, fx: fx(k) }));
       for (const m of ms) m.hero = { ...m.hero, risk: 'steady', danger: M.D.DANGER_GROUNDS.muster_barrows.refStep };
-      const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('df5', 3, d, i), monsters: M.MONSTERS, ground, grid, hearthfind: HF };
+      /* seed 4 since 2026-12-24: Muster's two new cells (a necklace always rolls) left seed 3's forgotten round with no repeat to show */
+      const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('df5', 4, d, i), monsters: M.MONSTERS, ground, grid, hearthfind: HF };
       const edges = [T0, ...cuts, T0 + SPAN];
       let w = null, next = T0, tr = roll ? { luckPm: { a: 0, b: 300 }, pity: {}, found: [], hours: { rare: 0.01, very_rare: 0.04 }, seen: { a: { n: 0, last: [] }, b: { n: 0, last: [] } } } : null;
       const events = [];
@@ -613,7 +614,10 @@ const MUTANTS = [
     ['src/data/traits.js', "key: 'mass_heal', size: 'synergy', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
     ['src/data/traits.js', "name: 'Reciprocity', slot: 'necklace'", "name: 'Reciprocity', slot: 'ring'"],
     ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"],
-    ['src/data/traits.js', "key: 'shielded', size: 'synergy7Late', source: 'hasks_ford'", "key: 'shielded', size: 'synergy7Late', source: 'catacomb_bone_wing'"]] },
+    ['src/data/traits.js', "key: 'shielded', size: 'synergy7Late', source: 'hasks_ford'", "key: 'shielded', size: 'synergy7Late', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'retreat', source: 'pyre_field'", "key: 'retreat', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'rescue', source: 'gallowgate'", "key: 'rescue', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'execute', source: 'muster_barrows'", "key: 'execute', source: 'catacomb_bone_wing'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */

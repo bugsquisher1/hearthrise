@@ -76,6 +76,7 @@ const NAMED_LINES = Object.freeze({
 /* Files that still write an item's art path themselves, and how many times, with why. A new one is red; a count that falls is a stale row. */
 const OWN_ART = Object.freeze({
   'src/shell/windows/inventory/scroll-door.js': [1, 'the Scroll of Wrongful Death: a server row, never an item, so it has no catalogue row to draw'],
+  'src/shell/windows/inventory/mold-door.js': [1, 'the Hearth Mold: a server row, never an item, so it has no catalogue row to draw'],
   'src/shell/widgets/bits.js': [1, 'the one item icon (itemIconHtml), the frame with it'],
   'src/shell/share-card.js': [1, 'a canvas: it draws the same frame PNG itself (STD_FRAMES), IS-2 holds it'],
   'src/shell/windows/tower-chest.js': [2, 'the key picks (a key is never gear) and the reveal sprite rising from the chest'],

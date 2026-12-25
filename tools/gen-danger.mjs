@@ -62,10 +62,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* BOLD PAST DEPTH 20 (owner 2026-12-23): 1661 is staged before it; the deep rows (danger.js DEEP) and each ground's top, whole. */
 /* 1937-weapon-abilities-danger-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1928 is STAGED before it and this forward file carries it whole: the kill
    bounds of Wickstead (refKillsHead 140 -> 143) and the Mill Cellar (120 -> 124), since each weapon type's own abilities kill faster. EDGE: before the engine. */
-/* 2721-one-pay-rule-danger-catalogue (claude/project-thread-66k4qs, 2026-12-24): every ground's coin by one rule (src/data/ground-rates.js). Some ceilings rise and some
-   fall, so it ships as a pair: RAISE_NAME lifts the ceilings before the engine that pays more, and this file, after it, sets every one to the data. */
-export const OUT_NAME = '2721-one-pay-rule-danger-catalogue.generated.sql';
-export const RAISE_NAME = '2720-one-pay-rule-coin-ceilings-up.generated.sql';
+/* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the Great Drain's row, whole after 1937, which is before it. */
+/* ONE PAY RULE (claude/project-thread-66k4qs, 2026-12-24): every ground's coin and Level XP by one rule (src/data/ground-rates.js). Some ceilings rise and some fall, so
+   RAISE_NAME lifts them before the engine that pays more, and OUT_NAME, after it, sets every one to the data. */
+export const OUT_NAME = '2804-open-hobbs-fell-danger-catalogue.generated.sql';
+export const RAISE_NAME = '2790-one-pay-rule-ceilings-up.generated.sql';
+/* the grounds OUT_NAME's release opens: no server row when RAISE_NAME runs */
+export const RAISE_OPENS = Object.freeze(['hobbs_fell']);
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -99,6 +102,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage, boss, monster
     if (st.lastPm !== undefined && !(st.breakOff === false && Number.isInteger(st.lastPm) && st.lastPm > 0 && st.lastPm < st.fallPm)) throw new Error('gen-danger: stance ' + id + ' last line ' + st.lastPm + ' is not a whole permille under its fall line ' + st.fallPm + ' on a stance that fights past it');
     /* what a stance pays past its lines (core/hunt-rewards.js riskFinds): whole permille, never a discount and never double */
     for (const k of ['findPm']) if (st[k] !== undefined && !(Number.isInteger(st[k]) && st[k] >= 1000 && st[k] <= 2000)) throw new Error('gen-danger: stance ' + id + ' ' + k + ' ' + st[k] + ' is not 1000 to 2000');
+    /* ...and the share an attack with a Counter deals on it (core/hunt/monster-spells.js): never more than its row's, never nothing */
+    if (st.attackPm !== undefined && !(Number.isInteger(st.attackPm) && st.attackPm >= 100 && st.attackPm <= 1000)) throw new Error('gen-danger: stance ' + id + ' attackPm ' + st.attackPm + ' is not 100 to 1000');
     /* safest first: each stance holds on longer (a lower trigger) than the one before */
     if (rank > 0 && !(st.fallPm < RISKS[ids[rank - 1]].fallPm)) throw new Error('gen-danger: stance ' + id + ' is not bolder than ' + ids[rank - 1]);
   });
@@ -451,7 +456,7 @@ end $mig$;
 }
 
 /** RAISE_NAME: the same rows' coin and Level XP ceilings, raised and never lowered, for the minutes between the two engines. */
-export function buildRaise(r) {
+export function buildRaise(r, opened = RAISE_OPENS) {
   const rows = r.ground.map((g) => `  ('${g.id}', ${g.coinPm}, ${g.killXpPm})`).join(',\n');
   return `-- Hearthrise — THE MOST COIN AND LEVEL XP A KILL PAYS, RAISED BEFORE THE ENGINE THAT PAYS IT  (GENERATED — DO NOT EDIT)
 --
@@ -459,6 +464,7 @@ export function buildRaise(r) {
 --
 -- WHAT: hr_danger_grounds.coin_pm_max and kill_xp_pm, the bounds a settled window's coin and Level XP are held to, take the higher of what they are and what the
 -- new engine may pay (a ground that leans to Level XP pays more of it a kill: src/data/ground-rates.js xpPm). No other column, no row added or taken. The old engine stays inside it, and so does the new one. ${OUT_NAME} sets every ceiling to the data after the engine.
+-- A ground this release opens has no row yet: ${OUT_NAME} brings it, ceiling and all, before anybody can start a hunt there. Any other ground with no row is refused.
 -- ORDER: before the engine. Idempotent (greatest). UNDO: the catalogue live before it, applied again.
 -- EXPLOIT SURFACE: none added: no function, no grant. A ceiling rises only to what the engine's own table pays.
 do $mig$
@@ -473,7 +479,7 @@ do $mig$
 declare v_bad text;
 begin
   select string_agg(v.id, ', ') into v_bad from (values
-${rows}) v(id, coin, xp) left join public.hr_danger_grounds g on g.hunt_id = v.id where g.hunt_id is null or g.coin_pm_max < v.coin or g.kill_xp_pm < v.xp;
+${rows}) v(id, coin, xp) left join public.hr_danger_grounds g on g.hunt_id = v.id where (g.hunt_id is null and not (v.id = any (array[${opened.map((g) => `'${g}'`).join(', ')}]::text[]))) or g.coin_pm_max < v.coin or g.kill_xp_pm < v.xp;
   if v_bad is not null then raise exception 'VERIFY: a ground has no row or a ceiling under what the engine pays: %', v_bad; end if;
 end $mig$;
 `;
@@ -492,6 +498,7 @@ async function selftest() {
   tryRows('stances out of order', (d) => ({ RISKS: { bold: d.RISKS.bold, steady: d.RISKS.steady, careful: d.RISKS.careful } }));
   tryRows('a trigger over its climb line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, fallPm: 500, cleanPm: 450 } } }));
   tryRows('a last line over its fall line', (d) => ({ RISKS: { ...d.RISKS, bold: { ...d.RISKS.bold, lastPm: d.RISKS.bold.fallPm } } }));
+  tryRows('a stance whose attacks deal nothing', (d) => ({ RISKS: { ...d.RISKS, careful: { ...d.RISKS.careful, attackPm: 0 } } }));
   tryRows('a stance that finds under the shipped odds', (d) => ({ RISKS: { ...d.RISKS, bold: { ...d.RISKS.bold, findPm: 900 } } }));
   tryRows('a last line on a stance that breaks off at its fall line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, lastPm: 100 } } }));
   tryRows('a party paid twice a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 2 } }));
@@ -512,9 +519,10 @@ async function selftest() {
   tryRows('an event room split over no kills', (d) => ({ EVENT_GROUNDS: { mill_pond: { ...d.EVENT_GROUNDS.mill_pond, refKillsHead: 0 } } }));
   tryRows('an event room that is no world boss\'s', (d) => ({ EVENT_GROUNDS: { ...d.EVENT_GROUNDS, nowhere: { ...d.EVENT_GROUNDS.mill_pond } } }));
   tryRows('an event room that is a hunting ground too', (d) => ({ EVENT_GROUNDS: { ...d.EVENT_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows } } }));
-  /* a hunting ground's kill pays inside the scale's own ceiling unless it leans to Level XP; the event room carries 120 / 9 of it */
+  /* a hunting ground's kill pays inside the scale's own ceiling unless it leans to Level XP; only the event rooms carry more, 120 / 9 of it */
   { const r = rowsOf(base).ground, over = r.filter((g) => g.killXpPm !== 1000 && !(base.data.DANGER_GROUNDS[g.id] && base.data.DANGER_GROUNDS[g.id].xpPm > 1000)).map((g) => g.id + ' ' + g.killXpPm).join();
-    if (over !== 'mill_pond ' + Math.ceil(1000 * base.data.PAY.refKillsHead / base.data.EVENT_GROUNDS.mill_pond.refKillsHead)) bites.push('the ceilings over the scale are [' + over + ']'); }
+    const ceil = (id) => id + ' ' + Math.ceil(1000 * base.data.PAY.refKillsHead / base.data.EVENT_GROUNDS[id].refKillsHead);
+    if (over !== Object.keys(base.data.EVENT_GROUNDS).sort().map(ceil).join()) bites.push('the ceilings over the scale are [' + over + ']'); }
   /* a staged ground is judged, never served: the wings are in the data and out of the rows */
   { const r = rowsOf(base); if (r.ground.some((g) => g.id.startsWith('catacomb_'))) bites.push('a staged ground was written to the catalogue'); }
   tryRows('a pay step no whole ppm', (d) => ({ PAY: { ...d.PAY, payStepXp: 0.0070001 } }));

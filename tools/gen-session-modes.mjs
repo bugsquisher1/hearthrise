@@ -37,6 +37,7 @@ import { wholeViewOrRerun } from './pack/whole.mjs';
 import { SESSION_MODES, DEFAULT_SESSION_MODE, validateSessionModes } from '../src/data/session-modes.js';
 import { OPEN_GROUNDS, CALLED_GROUNDS, OPEN_HALL_GROUNDS, TRAINING_GROUNDS, TOWER_GROUNDS } from '../src/data/hunt-grounds.js';
 import { WORLD_BOSS, WORLD_BOSS_GROUNDS } from '../src/data/world-boss.js';
+import { CLAN_BOSS } from '../src/data/clan-boss.js';
 import { TOWER_RULES, RUN_GROUNDS } from '../src/data/tower.js';
 import { guardLists } from './lib/whole-list.mjs';
 
@@ -50,7 +51,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    and the Unmarked Catacombs' two wings naming it. */
 /* 2027-05-08-catacombs-session-modes-catalogue is APPLIED history. 1559-world-boss-session-modes-catalogue (Mossback, 2026-12-22): the `world_boss`
    mode and his room naming it: a hunt in every way but the Bestiary and the counters. */
-export const OUT_NAME = '1559-world-boss-session-modes-catalogue.generated.sql';
+/* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the `clan_boss` mode and his room naming it, whole after 1559. */
+export const OUT_NAME = '2782-clan-boss-session-modes-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* Every ground a hunt can be entered on: the open grounds, the called rooms, the open keyed halls, the training grounds, the Tower and the world boss's room. */
@@ -91,7 +93,8 @@ function buildRaw(input) {
 --   Any hand edit FAILS \`node tools/gen-session-modes.mjs --check\`.
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json. A FORWARD FILE: 2027-05-08-catacombs-session-modes-catalogue (applied) whole, plus the
 --   \`world_boss\` mode (a hunt's death, stamina and XP; no coin, drops or Bestiary) and the Mill Pond naming it (src/data/world-boss.js).
---   ORDER: after 1558-world-boss-hunt-sessions-catalogue.generated.sql (the room must be served), before 1562-world-boss.sql (its door). No
+--   Plus \`clan_boss\` (a hunt's death and stamina, XP at 800, coin; no drops or Bestiary) and the Great Drain naming it (src/data/clan-boss.js).
+--   ORDER: after 1559 and 2781-clan-boss-hunt-sessions-catalogue.generated.sql (both rooms must be served), before 2785-clan-boss.sql (the Clan Boss's door). No
 --   function body; no instance plays the new mode until that door opens one, behind its switch.
 -- A row moves no value. hr_session_modes is upserted (an instance's frozen mode points at it: a mode in use refuses to go);
 -- hr_ground_session_modes is rewritten whole: one row for each open ground that names a mode, the Burning Tower's, the Catacombs' wings' and the world boss's room (every other
@@ -202,9 +205,9 @@ function selftest() {
   bites('a checkpoint spacing that is no whole number', 'checkpointEvery is not', { modes: { ...M, tower: { ...M.tower, checkpointEvery: -1 } } });
   /* PHASE 2: the Tower's ground names `tower`, from the data (tower.js, hunt-grounds.js TOWER_GROUNDS) */
   const served = catalogueRows().grounds;
-  const want = (hunt) => (hunt === WORLD_BOSS.hunt ? WORLD_BOSS.mode : hunt === TOWER_RULES.hunt ? 'tower' : RUN_GROUNDS[hunt] ? 'catacomb' : null);
-  const tw = served.length === Object.keys(RUN_GROUNDS).length + 1 && served.every((g) => g.mode === want(g.hunt));
-  console.log(`  ${tw ? 'CAUGHT' : 'MISSED'} the Burning Tower names the tower mode, each Catacomb wing the catacomb mode, the world boss's room its own, and no other ground names one`);
+  const want = (hunt) => (hunt === WORLD_BOSS.hunt ? WORLD_BOSS.mode : hunt === CLAN_BOSS.hunt ? CLAN_BOSS.mode : hunt === TOWER_RULES.hunt ? 'tower' : RUN_GROUNDS[hunt] ? 'catacomb' : null);
+  const tw = served.length === Object.keys(RUN_GROUNDS).length + 2 && served.every((g) => g.mode === want(g.hunt));
+  console.log(`  ${tw ? 'CAUGHT' : 'MISSED'} the Burning Tower names the tower mode, each Catacomb wing the catacomb mode, the world boss's and the clan boss's rooms their own, and no other ground names one`);
   if (!tw) bad++;
   /* a ground that names a mode becomes a row, one that names none does not: the rows say what the input says (a second mode that pays
      as a hunt does, for the proof: phase 1 serves no other kind) */

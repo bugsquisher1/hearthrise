@@ -28,6 +28,8 @@ export const FLOAT_TYPES = Object.freeze([
   Object.freeze({ id: 'supply', label: 'Food, drink and mana', on: on(true, true) }),
   Object.freeze({ id: 'loot', label: 'Loot', on: on(true, true) }),
   Object.freeze({ id: 'ability', label: 'Ability names', on: on(true, true) }),
+  /* an attack with a Counter starting over its monster, and what met it: Countered or No Effect (src/data/foe-attacks.js) */
+  Object.freeze({ id: 'counter', label: 'Attacks and Counters', on: on(true, true) }),
   Object.freeze({ id: 'bleed_badge', label: 'Bleed stack count', on: on(false, true) }),
 ]);
 
@@ -42,7 +44,7 @@ export const LOG_TYPES = Object.freeze([
   Object.freeze({ id: 'loot', label: 'Loot', events: Object.freeze(['kill', 'rare_drop']) }),
   Object.freeze({ id: 'supply', label: 'Supplies', events: Object.freeze(['eat', 'drink']) }),
   Object.freeze({ id: 'death', label: 'Deaths', events: Object.freeze(['fall', 'kill']) }),
-  Object.freeze({ id: 'status', label: 'Effects', events: Object.freeze(['status_on', 'status_off', 'boss_phase', 'spell']) }),
+  Object.freeze({ id: 'status', label: 'Effects', events: Object.freeze(['status_on', 'status_off', 'boss_phase', 'spell', 'counter']) }),
   /* Tamsin's tally done (the server's count reached its target in a settle: src/hunt-view/combat-log.js). */
   Object.freeze({ id: 'tally', label: 'Tally', events: Object.freeze(['tally_done']) }),
 ]);

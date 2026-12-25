@@ -8,6 +8,7 @@ export const SCENE_TIMING = Object.freeze({
   corpseFadeMs: 400,    // it fades out over its last moment
   corpseDim: 0.45,      // a fallen monster is dimmed by this much: dead at a glance, its blood and bones still seen
   heroCorpseMs: 10000,  // a fallen hero lies longer, at full colour
+  hideAlpha: 0.35,      // a monster that hides (src/data/foe-attacks.js `hides`) is still there to be found, faintly
   riseMs: 400,          // a unit a reconcile finds alive after its drawn death fades back in, never pops up
   staleMs: 1000,        // a scene not drawn for this long (another character viewed, a hidden tab) shows no one fall on its return
   floatMs: 1000,        // a floating number's life

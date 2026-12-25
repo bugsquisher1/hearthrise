@@ -88,7 +88,7 @@ export const MARKET_FIELDS = Object.freeze({
 });
 const MARKET_OPTIONAL = Object.freeze({ market_browse: true, market_pieces: true });
 /* The rarities a piece listing has (hr-accrue request.js PIECE_RARITIES, market_piece_listings.rarity's CHECK). */
-export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
+export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature', 'mold', 'hearthforged']);
 
 /* The engine's own bounds (request.js MAX_SELL_LINES, MAX_QTY, CATALOGUE_ID_RE, OFFER shape). */
 export const EDGE_LIMITS = Object.freeze({ sellLines: 64, qty: 1000, marketQty: 100000000, marketPrice: 1000000000, marketItems: 50, shown: 1000000000000 });

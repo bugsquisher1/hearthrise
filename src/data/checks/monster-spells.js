@@ -3,7 +3,8 @@
 import { HUNT_TUNING } from '../hunt-tuning.js';
 import { isElement } from '../elements.js';
 import { SHAPE_KINDS, shapeProblem } from '../shape-kinds.js';
-import { FAIR_WARNING, SPELL_SHAPES, mends, MAX_SPELLS, SPELL_BOUNDS, MONSTER_SPELLS, specOf } from '../monster-spells.js';
+import { FAIR_WARNING, SPELL_SHAPES, mends, MAX_SPELLS, MONSTER_SPELLS, UNPLACED, boundsOf, hasCounter, specOf } from '../monster-spells.js';
+import { FOE_ATTACKS } from '../foe-attacks.js';
 
 /** THE FAIR WARNING (a wiki formula): the least windup a spell row may have, with r its radius (1 for a cone, a line or
     a group spell):  minWindup = FAIR_WARNING.baseMs + FAIR_WARNING.perRadiusMs x (r - 1). */
@@ -28,13 +29,18 @@ export function validateSpell(row, id) {
     /* A mend lands on one packmate: no tiles, so no r or len, and it heals, so no element. */
     for (const p of ['r', 'len']) if (row[p] !== undefined) out.push(at + 'mend reads no ' + p);
     if (row.element !== null) out.push(at + 'a mend has no element (null), got ' + row.element);
+  } else if (UNPLACED.includes(row.shape)) {
+    for (const p of ['r', 'len']) if (row[p] !== undefined) out.push(at + row.shape + ' reads no ' + p);
+    if (!hasCounter(row)) out.push(at + row.shape + ' is an attack\'s shape: it needs a counter');
   } else {
     const bad = shapeProblem(specOf(row));
     if (bad) out.push(at + bad);
     /* The parameter its shape does not read is a typo, never ignored (`n` is the row's name: a monster casts no square). */
     for (const p of ['r', 'len']) if (p !== SHAPE_KINDS[row.shape].param && row[p] !== undefined) out.push(at + row.shape + ' reads no ' + p);
   }
-  for (const [k, [lo, hi]] of Object.entries(SPELL_BOUNDS)) {
+  for (const [k, [lo, hi]] of Object.entries(boundsOf(row))) {
+    /* (an attack that only lays a status, or calls others in, lands no hit of its own) */
+    if (k === 'hitPm' && (row.lays !== undefined || row.calls !== undefined) && row.hitPm === undefined) continue;
     if (!Number.isInteger(row[k]) || row[k] < lo || row[k] > hi) out.push(at + k + ' must be an integer ' + lo + '..' + hi + ', got ' + row[k]);
   }
   for (const k of ['windupMs', 'cdMs']) if (Number.isInteger(row[k]) && row[k] % HUNT_TUNING.stepMs) out.push(at + k + ' is not a whole number of ' + HUNT_TUNING.stepMs + ' ms sub-steps');
@@ -59,6 +65,7 @@ export function validate(monsters) {
     }
     for (const s of list) { if (!own(s)) out.push('monster ' + id + ' names spell ' + s + ', which no row holds'); else cast.add(s); }
   }
+  for (const list of Object.values(FOE_ATTACKS)) for (const a of list) cast.add(a.id);
   /* A row no monster casts is content nothing plays (every row has a use). */
   for (const key of Object.keys(MONSTER_SPELLS)) if (!cast.has(key)) out.push('spell ' + key + ' is cast by no monster');
   return out;

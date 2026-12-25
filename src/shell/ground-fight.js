@@ -78,7 +78,7 @@ export function damageTypesOn(g, ids) {
   const rows = fightersOn(g), hit = new Set();
   for (const id of ids) {
     const row = rows[id] || MONSTERS[id];
-    for (const c of castsOf(row)) { const s = spellOn(row, c); if (s && s.hitPm > 0 && s.shape !== 'mend' && s.element) hit.add(s.element); }
+    for (const c of castsOf(row)) { const s = spellOn(row, c); if (s && (s.hitPm > 0 || s.tickPm > 0) && s.shape !== 'mend' && s.element) hit.add(s.element); }
   }
   return [PHYSICAL, ...ELEMENTS.filter((e) => e !== PHYSICAL && hit.has(e))];
 }

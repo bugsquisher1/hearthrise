@@ -122,13 +122,22 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the power step (R9) reads it'),
     ev: 'STATED (JUDGMENT: the weapon a fifth, jewelry small)' }),
   L('gear.rarity-levels', 'equipment', 'global', 'Item Levels a rarity adds', {
-    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),')],
+    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),')],
     def: 'a worn piece counts as an item of its Level plus its rarity\'s, stats only (src/core/gear-level.js); ownLevels: the Tower\'s weapons, the Catacombs\' pieces and a named item that always carries a Trait, whose row is its rarity',
     range: 'rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good',
     touches: 'how much a rare find is worth beside the Shop\'s and the bench\'s gear, so every hunt\'s chase', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/amount.mjs', 'a worn piece counts at its rarity\'s Levels']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-in-runs', 'the matrix cells wear plain gear; a kit of each rarity was played by hand'),
     ev: 'STATED (owner 2026-12-23: rare more stats, very rare more, signature more still); MEASURED with the combined run of 2026-12-23' }),
+  L('gear.hearth-molds', 'equipment', 'global', 'Hearth Molds: how often one is found, its piles and its fee', {
+    at: [at('src/data/hearth-molds.js', 'export const MOLD = '), at('src/data/hearth-molds.js', 'export const MOLD_BANDS = ')],
+    rows: rows('MOLD (everyHours, offers, rerolls, namedHoursMax, valueHours) and the four Item Level bands (top, weight, piles)', [home('src/data/hearth-molds.js#MOLD', 'keys'), home('src/data/hearth-molds.js#MOLD_BANDS', 'keys')]),
+    def: 'a mold is found once in everyHours hunted hours a hero at Depth 1; filled with its piles, the Great Hearth adds one Trait to an item for `rerolls` rerolls of gold',
+    range: 'everyHours and the piles above 0, weight rising by band (tools/gen-hearth-molds.mjs writes the server\'s rows)',
+    touches: 'how fast a hero gets a second or third Trait, and the parts and gold that leave for it; stats never move (rarityLevels hearthforged is a Very Rare\'s)', out: [], f: [],
+    tests: [['tests/hearth-molds-db.mjs', 'the server\'s rows and the find']], testReads: ['MOLD'],
+    perturb: NP('not-in-runs', 'switched off; the matrix cells wear no forged gear'),
+    ev: 'STATED (src/data/hearth-molds.js: starting values, not rulings)' }),
   L('gear.trait-budget', 'equipment', 'global', 'Trait steps by rank and the Trait guards', {
     at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),'), at(GS, 'soloCellMax: 5'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
     def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there',

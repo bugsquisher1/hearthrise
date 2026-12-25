@@ -165,11 +165,11 @@ const cases = {
     }
     const lower = W([{ id: 'first_blast', rank: 2 }, { id: 'scatter_the_pack', rank: 2 }]);
     if (!lower || lower[0].id !== 'scatter_the_pack') return 'a tie of one scope kept ' + JSON.stringify(lower) + ', not the lower number';
-    /* ring Traits: two rings, two a piece = 4; a fifth is past the pieces */
+    /* ring Traits: two rings, three a Hearthforged piece = 6; a seventh is past the pieces */
     const rings = Object.keys(T).filter((id) => T[id].slot === 'ring').map((id) => ({ id, rank: 1 }));
-    if (rings.length < 5) return 'CONTROL: ' + rings.length + ' ring Traits';
+    if (rings.length < 7) return 'CONTROL: ' + rings.length + ' ring Traits';
     const r = W(rings);
-    if (!r || r.length !== 4) return 'five ring Traits kept ' + (r && r.length) + ', not the 4 two rings hold';
+    if (!r || r.length !== 6) return rings.length + ' ring Traits kept ' + (r && r.length) + ', not the 6 two Hearthforged rings hold';
     const hs = M.spawn.heroSetup({ weaponType: 'shield', options: {}, bar: null, wornTraits: [{ id: 'last_file', rank: 2 }, { id: 'x', rank: 1 }] });
     if (!hs || !hs.wornTraits || hs.wornTraits.length !== 1 || hs.wornTraits[0].id !== 'last_file') return 'heroSetup carried ' + JSON.stringify(hs && hs.wornTraits);
     if ('wornTraits' in M.spawn.heroSetup({ weaponType: 'shield', options: {}, bar: null })) return 'heroSetup wrote a worn list nobody handed';
@@ -519,7 +519,8 @@ const cases = {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
     for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down',
-      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through', 'soft_scale']) {
+      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through', 'soft_scale',
+      'ash_collar', 'fresh_ash', 'watering_round', 'chalk_line', 'timbered_back', 'stitched_hide']) {
       const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
       P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,
@@ -574,7 +575,7 @@ const mutants = [
   { name: 'a Lab theory wears a party-wide key twice', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', " || (isParty(id) && partyKeys.has(t.key))", '']] },
   { name: 'Last File back on 40%', case: 'wider-whens', edits: [[TD, "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 70)", "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 40)"]] },
   { name: 'Tarred Through needs two casters', case: 'wider-whens', edits: [[TD, "source: 'millrace_sewer', seat: 'melee_dps',\n    when: W('enemy_casting', 'gte', 1, 'any')", "source: 'millrace_sewer', seat: 'melee_dps',\n    when: W('enemy_casting', 'gte', 2, 'any')"]] },
-  { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
+  { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "source: 'hasks_ford', seat: 'healer',\n    when: W('party_hp_pct', 'lt', 75)", "source: 'hasks_ford', seat: 'healer',\n    when: W('party_hp_pct', 'lt', 85)"]] },
   { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party\\'s total health is below 80%'", "tip: '+{pct}% healing while the party\\'s total health is below 50%'"]] },
   { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 70)", "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 40)"]] },
   { name: 'Drowned Oath waits for half health again', case: 'home', edits: [[TD, "when: W('allies_below', 'gte', 1, 'under_65'), tip: '+{pct}% damage while any party member is below 65% health'", "when: W('allies_below', 'gte', 1, 'under_50'), tip: '+{pct}% damage while any party member is below 50% health'"]] },

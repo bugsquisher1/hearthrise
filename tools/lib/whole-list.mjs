@@ -36,16 +36,25 @@ export function guardedLists(sql) {
   return m ? m[1].split(', ') : [];
 }
 
+/** Does a file write this row? True when one insert into the list holds every value of the row's key on one line of it. */
+function writesRow(sql, list, key) {
+  const parts = key.split('/').map((p) => (/^-?\d+$/.test(p) ? new RegExp(`(^|[^\\w'.-])${p}(?![\\w'.])|${lit(p)}`) : { test: (l) => l.includes(lit(p)) }));
+  return [...sql.matchAll(new RegExp(`^insert into public\\.${list}\\b`, 'gim'))]
+    .some((m) => sql.slice(m.index).split(/;[ \t]*\r?$/m)[0].split('\n').some((l) => parts.every((p) => p.test(l))));
+}
+
 /**
- * Is this refusal the right answer to an older list run AGAIN after a newer one? True when every list it names is written
- * by a file that comes later: the newer list holds those rows, and the older one must not take them back out.
- * tests/schema-drift.mjs asks it on the second apply of the staged tail.
+ * Is this refusal the right answer to an older list run AGAIN after a newer one? True when every row it names is written by a file
+ * that comes later (a whole list, or a ground pack's own rows): the older list must not take it back out. A new row on the same list
+ * is not enough, the later file has to hold that row's key (second security read of S-361, 2026-12-24).
+ * A refusal names eight rows a list. For the rest tests/_second-apply.mjs runs the file twice at its own place, which passes only when
+ * the file holds every row that was there before it: what it would erase later came later.
  */
 export function newerListHolds(message, laterSqls) {
   const m = /whole list: this file would erase rows it does not know\.(.*)/s.exec(message);
-  const named = m ? [...m[1].matchAll(/(\w+): \d+ row\(s\)/g)].map((x) => x[1]) : [];
-  const later = new Set(laterSqls.flatMap(guardedLists));
-  return named.length > 0 && named.every((t) => later.has(t));
+  const named = m ? [...m[1].matchAll(/(\w+): \d+ row\(s\) \(([^)]*)\)/g)] : [];
+  return named.length > 0 && named.length === (m[1].match(/\w+: \d+ row\(s\)/g) || []).length
+    && named.every(([, list, keys]) => keys.split(', ').every((k) => laterSqls.some((sql) => writesRow(sql, list, k))));
 }
 
 export function guardLists(sql, file, { cuts = (readSidecar(ROOT, file) || {}).cuts || {}, from = FROM } = {}) {

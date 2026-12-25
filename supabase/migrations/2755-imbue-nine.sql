@@ -15,8 +15,9 @@
 -- hr_imbue_apply (RESTATED WHOLE, signature, grant, gates and their order unchanged): the hours of what it replaces go to company_imbue_hours in
 --   the same transaction; the same imbuement again ADDS its hours; Fine and Master ones go on, at 25 and 30 hours.
 -- hr_imbue_extend(p_slot, p_equip_slot, p_piece, p_idem) (NEW, the player's): extend_pieces of ONE boss's piece (hr_imbue_pieces), from the bag
---   then Storage, add extend_hours to the imbuement worn in that slot. In town, like the apply. Refusals: bad_slot, bad_piece, bad_idem,
---   not_open, rate_limited, no_character, hunt_open, no_imbue, insufficient_item.
+--   then Storage, add extend_hours to the imbuement worn in that slot, when its band is one the piece works on (band_from to band_to: a boss near
+--   the imbuement's own Level). In town or in training, like the apply. Refusals: bad_slot, bad_piece, bad_idem, not_open, rate_limited, no_character, hunt_open,
+--   no_imbue, piece_far, insufficient_item.
 -- hr_flame_temper_settle (the timer, RESTATED WHOLE) and hr_imbue_enter (NEW, AFTER INSERT ON hunt_sessions): a playing imbuement with less than
 --   ahead_hours (6, the longest window a settle plays: hr-accrue HUNT_MAX_WINDOW_MS) left takes its next hours from the account, so it never runs
 --   out inside a window while there is another. With none left it ends on its own instant, and the hunt's timeline says so (slot_dry). The hunt
@@ -40,7 +41,9 @@
 -- COST: a settle with a worn imbuement reads its rows as before and writes one update a row (three at most); a refill is one more delete and
 --   update about every 20 hunted hours a slot. A hunt's begin adds one read of hero_worn_imbue. Dark: the one hr_flag_on, as before.
 -- EDGE: this file BEFORE the engine that writes `imb` (an older report check refuses an unknown key). An older engine plays on unchanged.
--- REVERSIBLE: re-apply 1078-imbue-fee-timer.sql's §1 to §3, drop hr_imbue_extend, hr_imbue_restock, the trigger and hr_imbue_enter. Keep
+-- ORDER: after 2730-training-in-town.sql, whose rule all four bodies keep: a hero in training is in town, so it imbues and adds hours, its
+--   training uses up none and takes none out of Storage. A hero out hunting is refused.
+-- REVERSIBLE: re-apply 1078-imbue-fee-timer.sql's §1 to §3 and then 2730-training-in-town.sql, drop hr_imbue_extend, hr_imbue_restock, the trigger and hr_imbue_enter. Keep
 --   company_imbue_hours: its rows are players' hours.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -53,13 +56,14 @@ begin
   if to_regclass('public.company_stock') is null or to_regclass('public.account_bank') is null or to_regclass('public.hr_account_data_map') is null
      or to_regprocedure('public.hr_materials_take(uuid,integer,jsonb,boolean)') is null or to_regprocedure('public.hr_assert_grant_hygiene(boolean)') is null then
     raise exception 'PRECONDITION: a table or helper this file reads is missing'; end if;
+  if to_regprocedure('public.hr_hunt_away(text)') is null then raise exception 'PRECONDITION: 2730-training-in-town.sql first'; end if;
   for r in select * from (values
-    ('public.hr_imbue_apply(integer,text,text,bigint,uuid)', 'eaad476573de78d192782db8cfa4b673'),
+    ('public.hr_imbue_apply(integer,text,text,bigint,uuid)', '142beb10bc37d0e943868707360e2ec5'),
     ('public.hr_imbues_view(uuid,integer)', '80a77256884ee6bb6aaf7481a671413f'),
-    ('public.hr_flame_temper_settle()', 'ad575f90c84d0b52fa78c8311b455729')) x(sig, pin) loop
+    ('public.hr_flame_temper_settle()', 'f710407eaa0b2bddeedb0baa895cf44e')) x(sig, pin) loop
     select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure(r.sig);
     if v_src is null or (md5(v_src) <> r.pin and position('IMBUE-NINE (2755-imbue-nine.sql)' in v_src) = 0) then
-      raise exception 'PIN: % is neither the image this file restates (%, 1078-imbue-fee-timer.sql) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pin, md5(v_src); end if;
+      raise exception 'PIN: % is neither the image this file restates (%, 1078-imbue-fee-timer.sql, then 2730-training-in-town.sql) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pin, md5(v_src); end if;
   end loop;
 end $mig$;
 
@@ -149,7 +153,8 @@ begin
   if v_ver is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
   -- WORN-IMBUES (1077-worn-imbues.sql): IN TOWN. The settle plays a worn imbuement from its window's start and the timer takes the whole
   -- window off it, so one applied mid-hunt would fight before it was bought, and run out by another clock viewed than closed.
-  if v_s.id is not null then
+  -- IN-TOWN (2730-training-in-town.sql): a hero at the Training Yard or a house dummy is in town (hr_hunt_away)
+  if public.hr_hunt_away(v_s.hunt_id) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'session', v_s.id)); end if;
   v_il := public.hr_worn_level(v_uid, p_slot, p_equip_slot);
   if v_il is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_piece')); end if;
@@ -220,10 +225,13 @@ begin
   if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;
   select version into v_ver from public.player_state where user_id = v_uid and slot = p_slot;
   if v_ver is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
-  if v_s.id is not null then
+  -- IN-TOWN (2730-training-in-town.sql): a hero at the Training Yard or a house dummy is in town (hr_hunt_away)
+  if public.hr_hunt_away(v_s.hunt_id) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'session', v_s.id)); end if;
   select * into w from public.hero_worn_imbue where user_id = v_uid and slot = p_slot and equip_slot = p_equip_slot;
   if w.imbue_id is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_imbue')); end if;
+  if not exists (select 1 from public.hr_imbue_pieces where item_id = p_piece and w.band between band_from and band_to) then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'piece_far')); end if;
   select * into v from public.hr_imbue_levers where id = 1;
   v_add := v.extend_hours::bigint * 3600000;
   begin
@@ -314,6 +322,8 @@ begin
   -- IMBUE-NINE (2755-imbue-nine.sql): hr_imbue_run charges the window and takes the next hours.
   v_ms := floor(extract(epoch from (new.settled_to - old.settled_to)) * 1000)::bigint;
   if v_ms <= 0 then return null; end if;
+  -- IN-TOWN (2730-training-in-town.sql): training is no hunted time (its pay reads no imbuement), so an imbuement put on or taken off there neither runs nor saves an hour
+  if not public.hr_hunt_away(new.hunt_id) then return null; end if;
   if public.hr_flag_on('imbuements') then perform public.hr_imbue_run(new.user_id, new.slot, new.id, old.settled_to, v_ms); end if;
   return null;
 end $fn$;
@@ -322,6 +332,8 @@ create or replace function public.hr_imbue_enter()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   -- IMBUE-NINE (2755-imbue-nine.sql): a hunt begins: an imbuement short of a whole window takes its next hours before the first one plays.
+  -- Training is no hunt (hr_hunt_away, 2730-training-in-town.sql): it plays no imbuement, so its start takes nothing out of Storage.
+  if not public.hr_hunt_away(new.hunt_id) then return null; end if;
   if public.hr_flag_on('imbuements') then perform public.hr_imbue_run(new.user_id, new.slot, new.id, new.settled_to, 0); end if;
   return null;
 end $fn$;
@@ -595,6 +607,7 @@ on conflict (proname, identity_args, grantee) do update set note = excluded.note
 -- hours back, and going back takes them and no made one. (c) a Master one goes first, for its 30 hours. (d) a hunt that begins with an hour left
 -- takes the next from Storage, a window charges its own length and the last one's end is told. (e) a boss's pieces add hours, once a key, and one
 -- piece is not enough. (f) in a hunt both verbs refuse. (g) the report's key.
+-- (h) a hero in training: its start takes nothing out of Storage, an hour of it uses up nothing, and both verbs work.
 do $mig$
 declare v_u uuid := gen_random_uuid(); v jsonb; v_idem uuid := gen_random_uuid(); v_h bigint := 3600000; v_sid uuid; v_hunt text; v_ms bigint; v_t timestamptz; v_piece text;
 begin
@@ -643,8 +656,8 @@ begin
       raise exception 'imbue-nine §5(c): a Master one did not go on first for 30 hours'; end if;
     delete from public.company_stock where user_id = v_u;
     -- (e)
-    select item_id into v_piece from public.hr_imbue_pieces order by 1 limit 1;
-    insert into public.account_bank (user_id, item_id, qty) values (v_u, v_piece, 3);
+    select item_id into v_piece from public.hr_imbue_pieces where band_from = 1 order by 1 limit 1;
+    insert into public.account_bank (user_id, item_id, qty) values (v_u, v_piece, 3), (v_u, (select max(item_id) from public.hr_imbue_pieces where band_from > 1), 2);
     v_idem := gen_random_uuid();
     v := public.hr_imbue_extend(0, 'weapon', v_piece, v_idem);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'imbue-nine §5(e): the pieces answered %', left(v::text, 300); end if;
@@ -652,7 +665,22 @@ begin
     if (select ms_left from public.hero_worn_imbue where user_id = v_u) <> 80 * v_h or (select qty from public.account_bank where user_id = v_u and item_id = v_piece) <> 1 then
       raise exception 'imbue-nine §5(e): two pieces and a replay did not add ten hours once'; end if;
     if public.hr_imbue_extend(0, 'weapon', v_piece, gen_random_uuid())->>'error' is distinct from 'insufficient_item' or public.hr_imbue_extend(0, 'body', v_piece, gen_random_uuid())->>'error' is distinct from 'no_imbue'
-       or public.hr_imbue_extend(0, 'weapon', 'iron_bar', gen_random_uuid())->>'error' is distinct from 'bad_piece' then raise exception 'imbue-nine §5(e): a refusal is wrong'; end if;
+       or public.hr_imbue_extend(0, 'weapon', 'iron_bar', gen_random_uuid())->>'error' is distinct from 'bad_piece'
+       or public.hr_imbue_extend(0, 'weapon', (select max(item_id) from public.hr_imbue_pieces where band_from > 1), gen_random_uuid())->>'error' is distinct from 'piece_far' then raise exception 'imbue-nine §5(e): a refusal is wrong'; end if;
+    -- (h) one hour left, one in Storage, and the hero trains
+    update public.hero_worn_imbue set ms_left = v_h where user_id = v_u;
+    delete from public.hr_rate_counters where user_id = v_u;
+    v_sid := public.hr_hunt_new_session(v_u, 0, (select g.hunt_id from public.hr_training_grounds g order by 1 limit 1), null, 0, null);
+    update public.hunt_sessions set settled_to = settled_to + interval '1 hour' where id = v_sid;
+    if (select ms_left from public.hero_worn_imbue where user_id = v_u) <> v_h or (select qty from public.account_bank where user_id = v_u and item_id = 'imbue_might_1') is distinct from 1
+       or exists (select 1 from public.player_ledger where user_id = v_u and intent = 'imbue_refill') then raise exception 'imbue-nine §5(h): training moved an imbuement''s hours or Storage'; end if;
+    update public.account_bank set qty = qty + 2 where user_id = v_u and item_id = v_piece;
+    v := public.hr_imbue_extend(0, 'weapon', v_piece, gen_random_uuid());
+    if coalesce(v->>'ok', '') <> 'true' or (select ms_left from public.hero_worn_imbue where user_id = v_u) <> 11 * v_h then raise exception 'imbue-nine §5(h): a hero in training could not add hours: %', left(v::text, 300); end if;
+    v := public.hr_imbue_apply(0, 'weapon', 'might_1', public.hr_imbue_fee(1), gen_random_uuid());
+    if coalesce(v->>'ok', '') <> 'true' or (select ms_left from public.hero_worn_imbue where user_id = v_u) <> 31 * v_h then raise exception 'imbue-nine §5(h): a hero in training could not imbue: %', left(v::text, 300); end if;
+    insert into public.account_bank (user_id, item_id, qty) values (v_u, 'imbue_might_1', 1);
+    perform public.hr_hunt_close(v_sid, 'left', now(), true);
     -- (d) one hour left, one in Storage: the hunt's begin takes it
     update public.hero_worn_imbue set ms_left = v_h where user_id = v_u;
     select h.hunt_id into v_hunt from public.hr_danger_grounds h order by h.ref_step, h.hunt_id limit 1;

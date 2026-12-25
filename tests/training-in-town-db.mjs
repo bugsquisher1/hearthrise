@@ -54,6 +54,7 @@ async function as(db, sql, params = [], uid = UID) {
 const edge = async (name) => import(pathToFileURL(join(H.ROOT, 'supabase/functions/hr-accrue', name)).href);
 const put = (db, slot, item, qty) => db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, $4) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [UID, slot, item, qty]);
 
+const FITTING = 'select min(item_id) from public.hr_imbue_pieces where 40 between band_from and band_to';
 /** Two Level 40 heroes of one account, dressed, with a Rare, a setup, a chest key and everything the verbs below ask for; and a friend. */
 async function world(db, M) {
   await db.query("update public.hr_flags set enabled = true where key in ('trait_pieces', 'carry_over', 'trait_reroll', 'temper_steps', 'imbuements', 'inner_flame', 'hearth_molds')");
@@ -80,6 +81,9 @@ async function world(db, M) {
   /* an imbuement this Level 40 hero may wear: the shipped ones start at a higher Level */
   await db.query("update public.hr_imbue_rules set band = 40 where imbue_id = 'brute_edge'");
   await put(db, 0, await one(db, "select item_id from public.hr_imbue_rules where imbue_id = 'brute_edge'"), 1);
+  /* one worn already, and two of a boss's pieces that add hours to it */
+  await db.query("insert into public.hero_worn_imbue (user_id, slot, equip_slot, imbue_id, band, quality, ms_left) values ($1, 0, 'weapon', 'brute_edge', 40, 'plain', 7200000)", [UID]);
+  await db.query(`insert into public.account_bank (user_id, item_id, qty) values ($1, (${FITTING}), 2)`, [UID]);
   /* a stack sold to the shop, and what a Carry Over asks for: a better base and its home's parts */
   await put(db, 0, SOLD, 1);
   const ver = await one(db, 'select version from public.player_state where user_id = $1 and slot = 0', [UID]);
@@ -147,6 +151,8 @@ const imbue = async (db) => as(db, "select public.hr_imbue_apply(0, 'weapon', 'b
   [await one(db, "select public.hr_imbue_fee(band) from public.hr_imbue_rules where imbue_id = 'brute_edge'"), idem()]);
 /** A Scroll of Wrongful Death handed to the hero and used: its XP is the scroll's own, once. */
 const SCROLL = Object.freeze({ level: 700, melee: 500 });
+/** Two of a fitting boss's pieces onto the worn imbuement (hr_imbue_extend, 2755); the world holds both. */
+const extend = async (db) => as(db, "select public.hr_imbue_extend(0, 'weapon', $1, $2::uuid)", [await one(db, FITTING), idem()]);
 const scroll = async (db) => {
   const id = await one(db, "insert into public.hr_death_scrolls (user_id, slot, event_id, died_at, hunt_id, xp) values ($1::uuid, 0, -1, now(), 'mill_cellar', $2::jsonb) returning id", [UID, js(SCROLL)]);
   return as(db, 'select public.hr_scroll_use(0, $1::bigint)', [id]);
@@ -176,6 +182,7 @@ const VERBS = [
   ['hr_item_give_many', (db) => as(db, `select public.hr_item_give_many(0, 1, '[{"item": "iron_sword", "qty": 1}]', $1::uuid)`, [idem()])],
   ['hr_store_buyback', (db) => buyback(db), { lands: true }],
   ['hr_imbue_apply', (db) => imbue(db)],
+  ['hr_imbue_extend', (db) => extend(db), { lands: true }],
   ['hr_piece_wear', (db, w) => as(db, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [w.piece, idem()])],
   ['hr_chest_open', (db, w) => as(db, 'select public.hr_chest_open(0, (select min(chest_id) from public.hr_chests), $1, 1, 0, $2::uuid)', [w.key.key_id, idem()])],
   ['hr_loot_dispatch', (db) => as(db, 'select public.hr_loot_dispatch(0, $1::uuid)', [idem()]), { lands: true, plant: dispatchPlan }],
@@ -428,6 +435,8 @@ async function quietArm(db, M) {
   const setups = () => one(db, 'select jsonb_agg(jsonb_build_array(preset, gear, pieces) order by preset) from public.player_hunt_presets where user_id = $1 and slot = 0', [UID]).then(js);
   await db.query("insert into public.hero_worn_imbue (user_id, slot, equip_slot, imbue_id, band, quality, ms_left) values ($1, 0, 'weapon', 'brute_edge', 1, 'plain', 7200000) on conflict (user_id, slot, equip_slot) do update set ms_left = 7200000", [UID]);
   const left = () => one(db, "select ms_left from public.hero_worn_imbue where user_id = $1 and slot = 0 and equip_slot = 'weapon'", [UID]).then(Number);
+  /* the next one waits in Storage, and two hours is short of a whole window: a hunt's start takes it (2755), a training start does not */
+  await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, (select item_id from public.hr_imbue_rules where imbue_id = \'brute_edge\'), 1) on conflict (user_id, item_id) do update set qty = 1', [UID]);
   await db.query('savepoint quiet');
   const s0 = await stock(), p0 = await setups();
   const sid = await startYard(db);
@@ -447,7 +456,8 @@ async function quietArm(db, M) {
   if (await setups() === p0) bad.push('TT-QUIET CONTROL: the setup in use did not follow a hero who went hunting');
   await db.query('update public.hunt_sessions set settled_to = hunt_from where id = $1', [hid]);
   await db.query("update public.hunt_sessions set settled_to = hunt_from + interval '1 minute' where id = $1", [hid]);
-  if (await left() !== 7140000) bad.push(`TT-QUIET CONTROL: a hunted minute left the imbuement ${await left()} ms`);
+  const life = Number(await one(db, "select public.hr_imbue_life_ms('plain')"));
+  if (await left() !== 7140000 + life) bad.push(`TT-QUIET CONTROL: a hunt's start and a hunted minute left the imbuement ${await left()} ms, want the next one's ${life} on top of 7140000`);
   return bad;
 }
 
@@ -491,6 +501,10 @@ const MUTANTS = [
   { name: 'the item time is not proved again', fn: 'public.hr_training_window(uuid,integer,text,timestamp with time zone,timestamp with time zone,jsonb)', find: 'if v_claim > public.hr_training_gear_budget(p_user, p_slot, v_t.skill) then', repl: 'if false then', and: ['if not public.hr_training_gear_spend(p_user, p_slot, v_t.skill, v_claim) then', 'if false then'], arm: 'item', want: /TT-ITEM (given away|stored) between the read and the save/ },
   { name: 'a start packs the bag', fn: 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', find: 'if p_bag is null or not public.hr_hunt_away(p_hunt) then', repl: 'if p_bag is null then', arm: 'quiet', want: /TT-QUIET a training start moved/ },
   { name: 'an imbuement runs at the yard', fn: 'public.hr_flame_temper_settle()', find: 'if not public.hr_hunt_away(new.hunt_id) then return null; end if;', repl: '', arm: 'quiet', want: /TT-QUIET a minute at the yard/ },
+  { name: 'a training start takes the next imbuement out of Storage', fn: 'public.hr_imbue_enter()', find: 'if not public.hr_hunt_away(new.hunt_id) then return null; end if;', repl: '', arm: 'quiet', want: /TT-QUIET a training start moved/ },
+  { name: 'a training hero cannot imbue', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)', find: 'if public.hr_hunt_away(v_s.hunt_id) then', repl: 'if v_s.id is not null then', arm: 'verbs', want: /TT-VERBS hr_imbue_apply: at the yard/ },
+  { name: 'a training hero cannot add hours', fn: 'public.hr_imbue_extend(integer,text,text,uuid)', find: 'if public.hr_hunt_away(v_s.hunt_id) then', repl: 'if v_s.id is not null then', arm: 'verbs', want: /TT-VERBS hr_imbue_extend: at the yard/ },
+  { name: 'a hunting hero may add hours', fn: 'public.hr_imbue_extend(integer,text,text,uuid)', find: 'if public.hr_hunt_away(v_s.hunt_id) then', repl: 'if false then', arm: 'verbs', want: /TT-VERBS hr_imbue_extend: out hunting/ },
   { name: 'a setup follows a training hero', fn: 'public.hr_setup_gear_follow()', find: 'if not public.hr_hunt_away(new.hunt_id) then return null; end if;', repl: '', arm: 'quiet', want: /TT-QUIET what a training hero wore/ },
 ];
 

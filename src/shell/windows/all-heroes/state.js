@@ -28,7 +28,7 @@ export function scratchOf(ctx) {
   const at = ctx.account || ctx.character;
   let s = SCRATCH.get(at);
   if (!s) {
-    s = holdAsks('all-heroes', { tab: 'all', query: '', sort: 'type', chest: null, pick: null, amount: null, typed: null, sel: new Set(), many: false, anchor: null, drag: null, imSlot: 'all', imOwned: false, imSort: 'slot', imPick: null,
+    s = holdAsks('all-heroes', { tab: 'all', query: '', sort: 'type', chest: null, pick: null, amount: null, typed: null, sel: new Set(), many: false, anchor: null, drag: null, imSlot: 'all', imOwned: false, imAll: false, imSort: 'slot', imPick: null,
       carry: null, carryTo: null, pending: false, msg: '', undo: null, view: null, ask: null }, { ask: null });
     SCRATCH.set(at, s);
   }

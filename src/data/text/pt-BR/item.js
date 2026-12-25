@@ -109,6 +109,7 @@ export const ITEM = {
   tool_use: 'Dura {hours} de trabalho em serviços de {skill}',
   fit_use: 'Acessório de Ferramenta: {effect} por {hours} de trabalho',
   imbue_use: 'Imbui o espaço de {slot} por {hours} h de caça. Aplicado na cidade.',
+  imbue_more: 'Use {n} para adicionar {hours} h a uma imbuição de grau {tier}, como {name}, em um item equipado.',
   way_used_in: 'Usado em {place}',
   place_house: 'Casa',
   place_tempering: 'Têmpera',

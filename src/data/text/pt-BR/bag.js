@@ -180,6 +180,7 @@ export const BAG = {
   imbue_replaces: 'Dura {left}. O tempo que sobrou de {name} ({kept}) fica guardado.',
   imbue_saved: 'Tempo não usado: {left}',
   imbue_piece: '{n} × {item}',
+  imbue_more: 'Para adicionar {hours} h, use {n} unidades de um destes itens: {items}.',
   imbue_piece_note: 'Soma {hours} h a {name}. Você tem {count}.',
   imbue_add: 'Somar {hours} h',
   imbue_plain: 'Imbuir',

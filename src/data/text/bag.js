@@ -240,6 +240,7 @@ export const BAG_TEXT = Object.freeze({
   imbue_saved: 'Unused Time: {left}',
   imbue_piece: '{n} {item}',
   imbue_piece_note: 'Adds {hours}h to {name}. You have {count}.',
+  imbue_more: 'To add {hours}h, use {n} of one of these: {items}.',
   imbue_add: 'Add {hours}h',
   imbue_plain: 'Imbue',
   imbue_busy: 'Imbuing…',

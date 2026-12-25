@@ -185,6 +185,12 @@ try {
     await page.locator(W + '[data-tab="imbue"]').click();
     await page.waitForTimeout(400);
     await a.shot('imbuement-kept');
+    /* the best size of each a hero can wear and what the account has; every other one behind Show All */
+    const cards = () => page.locator(W + '.ah-iml .ah-im').count(), few = await cards();
+    await page.locator(W + '[data-hs-act="ah-im-all"]').click();
+    await page.waitForTimeout(300);
+    const every = await cards();
+    step('AH-10 the tab opens on the sizes worth a look, and Show All lists all 25', few >= 9 && few <= 15 && every >= 25 && await page.locator(W + '[data-hs-act="ah-im-all"]').count() === 0, few + ' then ' + every);
     const card = page.locator(W + '[data-im="swarm_edge"].ah-im');
     step('AH-10 ...and the list still shows the old one, with its unused time', await card.count() === 1 && /Unused Time/.test(await card.innerText()), await page.locator(W + '.ah-iml').innerText());
   });

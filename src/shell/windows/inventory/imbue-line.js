@@ -8,13 +8,15 @@
 //               next one, or None
 //   a row       each imbuement of this kind the account holds (the bag, then Storage, plain, Fine and Master, or hours saved from a replaced
 //               one): what it does for this hero, the hours the press gives, how many are held, and Imbue
-//   a row       each boss's piece held often enough: the hours it adds to the worn imbuement (IMBUE.extendPieces for extendHours)
+//   a line      whose pieces add hours to the worn one: the bosses near its own Level, by the piece's name
+//   a row       each such piece held often enough: the hours it adds to the worn imbuement (IMBUE.extendPieces for extendHours)
 // Nothing is lost by a press: a replaced imbuement's unused hours are saved by the server (`hours`) and the same one adds its hours, so
 // neither asks first. Off, with why beside it, while a press is out, the hero's hunt is open (the server answers hunt_open), the slot is bare
 // (no fee: no_piece) or the server says the band is past this hero's Level (`wearable`, band_locked). The slot shows the new imbuement and
 // its hours only from the answer's envelope.
 // ════════════════════════════════════════════════════════════════════════
-import { IMBUE, IMBUE_RULES, EXTEND_PIECES, imbueBandOf, imbueItemOf } from '../../../data/imbue-rules.js';
+import { IMBUE, IMBUE_RULES, imbueBandOf, imbueItemOf } from '../../../data/imbue-rules.js';
+import { EXTEND_TIERS, extendTierOf } from '../../../data/imbue-extend.js';
 import { REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
 import { lifeMs } from '../../../core/imbue.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
@@ -32,7 +34,7 @@ import { t } from '../../../render/player-text.js';
 
 /** The block's skeleton, inside the slot line (doll.js slotLineHtml). */
 export function imbueLineHtml() {
-  return '<div class="hw-imb"><p class="hw-imb-now"><small>' + esc(t('bag.imbue_head')) + '</small><span></span></p><p class="hw-imb-note hw-imb-next"></p><ul class="hw-fits hw-imb-fits"></ul></div>';
+  return '<div class="hw-imb"><p class="hw-imb-now"><small>' + esc(t('bag.imbue_head')) + '</small><span></span></p><p class="hw-imb-note hw-imb-next"></p><p class="hw-imb-note hw-imb-more"></p><ul class="hw-fits hw-imb-fits"></ul></div>';
 }
 
 const HOUR_MS = 3600000;
@@ -71,9 +73,10 @@ export function imbueLineOf(st) {
   }).filter((r) => r.held > 0 || r.saved > 0);
   if (!worn && !list.length) return null;
   const stored = worn ? inList(bankOf(st.cs), imbueItemOf(worn.id)) + (sec.made[worn.id] || [0, 0]).reduce((a, b) => a + b, 0) + (sec.hours[worn.id] || 0) : 0;
-  const more = !worn ? [] : EXTEND_PIECES.map((piece) => ({ piece, held: heldCount(st.cs, piece), why: hunting ? REFUSAL_VERB_WORDS.imbue_extend.hunt_open : '' }))
+  const fits = worn ? EXTEND_TIERS[extendTierOf(worn.band)] : [];   // the pieces of the bosses near its own Level; the server refuses any other
+  const more = fits.map((piece) => ({ piece, held: heldCount(st.cs, piece), why: hunting ? REFUSAL_VERB_WORDS.imbue_extend.hunt_open : '' }))
     .filter((r) => r.held >= IMBUE.extendPieces);
-  return { worn: worn ? { ...worn, effect: imbueEffect(worn.id, worn.band, level) } : null, next: stored > 0, list, more };
+  return { worn: worn ? { ...worn, effect: imbueEffect(worn.id, worn.band, level) } : null, next: stored > 0, list, more, fits };
 }
 
 /* a row's second line: the hours the press gives, and what becomes of the one it replaces */
@@ -89,6 +92,7 @@ export function patchImbueLine(line, st, ctx) {
   const sc = st.sc, w = v.worn;
   text(box.querySelector('.hw-imb-now span'), w ? t('bag.imbue_worn', { name: w.name, effect: w.effect, left: hoursWords(w.msLeft) }) : t('bag.imbue_none'));
   text(box.querySelector('.hw-imb-next'), w ? t(v.next ? 'bag.imbue_next' : 'bag.imbue_last') : '');
+  text(box.querySelector('.hw-imb-more'), w ? t('bag.imbue_more', { n: IMBUE.extendPieces, hours: IMBUE.extendHours, items: v.fits.map((id) => itemNameFor(id, 1)).join(', ') }) : '');
   const all = v.list.map((r) => ({ key: r.id, act: 'imbue', at: 'data-imbue', id: r.id, icon: imbueItemOf(r.id), name: r.name, effect: r.effect, note: noteOf(w, r), why: r.why, press: t('bag.imbue_plain') }))
     .concat(v.more.map((r) => ({ key: 'more:' + r.piece, act: 'imbue-more', at: 'data-piece', id: r.piece, icon: r.piece, effect: '', why: r.why, press: t('bag.imbue_add', { hours: IMBUE.extendHours }),
       name: t('bag.imbue_piece', { n: IMBUE.extendPieces, item: itemNameFor(r.piece, IMBUE.extendPieces) }), note: t('bag.imbue_piece_note', { hours: IMBUE.extendHours, name: w ? w.name : '', count: r.held }) })));

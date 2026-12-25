@@ -8,19 +8,6 @@
   "Two branches merge here by themselves (.gitattributes merge=union). If the merged list is not",
   "what the merged migrations build, the check says which object, and --write settles it."
  ],
- "generated": "2026-12-24",
- "digest": "ccfd23c1949f9ba771b35449b0c06e8deba1f1abf66b7507c0e8b05fa319ff2b",
- "counts": {
-  "relations": 516,
-  "functions": 1482,
-  "policies": 127,
-  "indexes": 755,
-  "triggers": 187,
-  "constraints": 2419,
-  "columns": 3090,
-  "rls": 468,
-  "event_triggers": 1
- },
  "known_production_delta": null,
  "inventory": {
   "relations": [
@@ -4380,6 +4367,8 @@
    "hr_imbue_levers :: hr_imbue_levers_life_rung_pm_check",
    "hr_imbue_levers :: hr_imbue_levers_pkey",
    "hr_imbue_levers :: hr_imbue_levers_ramp_level_check",
+   "hr_imbue_pieces :: hr_imbue_pieces_band_from_check",
+   "hr_imbue_pieces :: hr_imbue_pieces_check",
    "hr_imbue_pieces :: hr_imbue_pieces_pkey",
    "hr_imbue_rules :: hr_imbue_rules_band_check",
    "hr_imbue_rules :: hr_imbue_rules_item_id_key",
@@ -7210,6 +7199,8 @@
    "hr_imbue_levers.life_rung_pm integer NOT NULL",
    "hr_imbue_levers.qualities text[] NOT NULL",
    "hr_imbue_levers.ramp_level integer NOT NULL",
+   "hr_imbue_pieces.band_from integer NOT NULL",
+   "hr_imbue_pieces.band_to integer NOT NULL",
    "hr_imbue_pieces.item_id text NOT NULL",
    "hr_imbue_rules.band integer NOT NULL",
    "hr_imbue_rules.equip_slot text NOT NULL",

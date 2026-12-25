@@ -33,7 +33,8 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
-import { IMBUE, EXTEND_PIECES } from '../src/data/imbue-rules.js';
+import { IMBUE } from '../src/data/imbue-rules.js';
+import { EXTEND_PIECES, EXTEND_TIERS } from '../src/data/imbue-extend.js';
 
 const GROUND = 'hasks_ford';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
@@ -45,7 +46,7 @@ const HAMMER = Object.freeze({ weapon: 'mithril_warhammer', shield: null, body: 
 const gearOf = (i) => (i === 0 ? TANK : HAMMER);
 const EDGE = 'might_1', EDGE_ITEM = 'imbue_might_1';
 /* a retired one a player may still hold, and a boss's piece (IMBUE.extendPieces of it for IMBUE.extendHours) */
-const OLD = 'brute_edge', OLD_ITEM = 'imbue_brute_edge', PIECE = EXTEND_PIECES[0];
+const OLD = 'brute_edge', OLD_ITEM = 'imbue_brute_edge', PIECE = EXTEND_PIECES[0], FAR = EXTEND_TIERS[2][0];   // FAR: a Level 100 boss's, no use on a Might I
 /* the tank's hours when it hunts: two made ones and one pair of pieces; the hammer's is one made one */
 const LIFE = IMBUE.hours * 3600000, TANK_MS = 2 * LIFE + IMBUE.extendHours * 3600000, WORN_MS = [TANK_MS, LIFE];
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
@@ -97,7 +98,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   const life = C.IMB.lifeMs('plain');
   await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uids[0], EDGE_ITEM]);
   await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1) on conflict (user_id, item_id) do update set qty = excluded.qty', [uids[1], EDGE_ITEM]);
-  await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1), ($1, 0, $3, 2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uids[0], OLD_ITEM, PIECE]);
+  await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1), ($1, 0, $3, 2), ($1, 0, $4, 2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uids[0], OLD_ITEM, PIECE, FAR]);
   const tank = heroClient(C, db, uids[0], () => true);
   await tank.cs.load();
   const line = C.IL.imbueLineOf(tank.st);
@@ -124,6 +125,9 @@ async function townPresses(C, { db, uids }, out, ev) {
   await press('the saved one put back', EDGE, { id: EDGE, ms: 2 * life, bag: 1, saved: { [OLD]: life } });
   const v5 = C.IL.imbueLineOf(tank.st);
   if (v5.more.map((x) => x.piece + ':' + x.held).join() !== PIECE + ':2') out.push('IA-1 the boss pieces offered are ' + JSON.stringify(v5.more));
+  /* a boss far over it: the line names none of its pieces, and the server refuses two of them and takes nothing */
+  const far = await tank.as('select public.hr_imbue_extend(0, \'weapon\', $1, gen_random_uuid())', [FAR]);
+  if (v5.fits.includes(FAR) || !v5.fits.includes(PIECE) || far.error !== 'piece_far' || bagQty(C, tank.cs, FAR) !== 2) out.push('IA-1 a far boss\'s piece: ' + JSON.stringify({ fits: v5.fits, far }));
   await press('two of a boss\'s piece', PIECE, { sent: 'hr_imbue_extend', id: EDGE, ms: TANK_MS, bag: 1, saved: { [OLD]: life } },
     async () => { C.IL.actImbue({}, tank.st, 'imbue-more', { getAttribute: (k) => (k === 'data-piece' ? PIECE : null) }, () => {}); await settle(); });
   if (bagQty(C, tank.cs, PIECE) !== 0) out.push('IA-1 the boss\'s pieces were not spent: ' + bagQty(C, tank.cs, PIECE));
@@ -256,6 +260,8 @@ const MUTANTS = [
   { name: 'the press sends a price it never showed', edits: [['src/shell/windows/inventory/imbue-line.js', 'applyImbue(st.account, st.cs, r.id, slot, r.fee)', 'applyImbue(st.account, st.cs, r.id, slot, r.fee + 1)']], want: /^IA-1/, test: press },
   { name: 'a replaced imbuement\'s hours are lost', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)', find: 'if w.imbue_id is not null and not v_same then', repl: 'if false then', want: /^IA-1/, test: press },
   { name: 'the same one again starts over', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)', find: 'case when v_same then w.ms_left else 0 end', repl: '0', want: /^IA-1/, test: press },
+  { name: 'any boss\'s piece adds hours', fn: 'public.hr_imbue_extend(integer,text,text,uuid)', find: ' and w.band between band_from and band_to', repl: '', want: /^IA-1/, test: press },
+  { name: 'the line offers every boss\'s piece', edits: [['src/shell/windows/inventory/imbue-line.js', 'EXTEND_TIERS[extendTierOf(worn.band)] : []', 'EXTEND_TIERS.flat() : []']], want: /^IA-1/, test: press },
   { name: 'the line hides the hours saved', edits: [['src/session/item-sections.js', 'if (knownImbue(id) && count(ms)) hours[id] = ms;', '']], want: /^IA-1/, test: press },
   { name: 'the answer\'s envelope is dropped', edits: [['src/session/imbue-intents.js', 'await cs.load(isObj(b.envelope) ? b.envelope : null);', 'void 0;']], want: /^IA-1/, test: press },
   { name: 'the press goes to another slot', edits: [['src/shell/windows/inventory/imbue-line.js', 'applyImbue(st.account, st.cs, r.id, slot, r.fee)', "applyImbue(st.account, st.cs, r.id, 'helmet', r.fee)"]], want: /^IA-1/, test: press },

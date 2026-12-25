@@ -559,7 +559,7 @@ const WRITERS = [
                    died at 16:48. The engine now places the bar again at each boundary's Level (hunt-spawn.js heroAtLevel).
      sewer-2       a pair with spells, cooldowns and a heal: the world string's carry.
      glade-1-kite  a lone ranger buying store arrows by the sheaf: the session's carry.
-     warrens-1-poor  a lone mage on 100 gold: the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
+     warrens-1-poor  a lone Level 20 mage on 100 gold (26 until one rule set the pay, 2026-12-25: it now keeps itself there): the purse's carry. It runs dry inside the span (`ends`), at the same instant at every cut.
    The mutants below drop one carried thing each and must break a cut (`cut: true`). */
 const XPM = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const CUTS = Object.freeze([10000, 60000, 600000, 0]);
@@ -568,7 +568,7 @@ const CUT_SCENARIOS = Object.freeze({
     equipment: { weapon: 'iron_warhammer', body: 'iron_platebody', helmet: 'iron_helm' }, start: () => ({ levelXp: XPM.charXpForLevel(15) - 50 }) },
   'sewer-2': { hunt: 'millrace_sewer', L: 20, roles: ['melee_dps', 'healer'], spanMs: 1200000 },
   'glade-1-kite': { hunt: 'mosslight_glade', L: 26, roles: ['ranger'], fullSet: true, spanMs: 1200000 },
-  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 26, roles: ['mage'], spanMs: 1200000, gold: 100, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
+  'warrens-1-poor': { hunt: 'coppercap_warrens', L: 20, roles: ['mage'], spanMs: 1200000, gold: 100, plan: { risk: 'bold', danger: 20 }, ends: 'gold_out' },
 });
 const canonical = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 /** One scenario at one cut (0 = one window): what the cut played. */

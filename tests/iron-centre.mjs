@@ -286,11 +286,12 @@ async function nameClear({ fails, open, shot }) {
 }
 
 /* IC-14 A POPUP STANDS STILL. Rows are added to its page, then the alerts' widget changes size as it does when one comes and goes. */
-const STILL = async (id) => {
+const STILL = async ({ id, ends }) => {
   const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), list = document.createElement('ul'), by = document.querySelector('[data-hs-widget="alerts"]');
   const frame = () => new Promise((ok) => requestAnimationFrame(ok)), at = () => { const r = w.getBoundingClientRect(); return Math.round(r.top) + ' to ' + Math.round(r.bottom); };
-  const moved = []; let cut = 0;
-  list.style.cssText = 'margin:0;padding:0;list-style:none'; w.querySelector('.hs-win-body').append(list);
+  const moved = [], body = w.querySelector('.hs-win-body'); let cut = 0;
+  if (ends) body.hasAttribute = (n) => n !== 'data-hs-ends' && Element.prototype.hasAttribute.call(body, n);   // the report ends itself (its verdicts, EI-17): here the window ends it, as it does any other long page
+  list.style.cssText = 'margin:0;padding:0;list-style:none'; body.append(list);
   for (let n = 1; n <= 8; n++) {
     const row = document.createElement('li'), places = []; row.textContent = 'Row ' + n; row.style.height = '90px'; list.append(row);
     for (let k = 0; k < 6; k++) await frame();   // the longer page is measured in the frame after it is drawn
@@ -298,7 +299,7 @@ const STILL = async (id) => {
     if (w.querySelector('.hs-win-body').matches('[data-hs-trim]')) cut++;
     if (new Set(places).size < places.length) moved.push(n + ' rows: ' + places.join(' / '));   // a longer page may take a new place; back where it was is a bounce
   }
-  list.remove(); by.style.minHeight = '';
+  list.remove(); by.style.minHeight = ''; delete body.hasAttribute;
   return { moved, cut };
 };
 /* IC-15: the creature's frame, shown for the measuring, with the popup `id` open and closed */
@@ -324,8 +325,10 @@ async function standsStill({ fails, page, size, still }) {
     if (id === 'hunt-summary') await reportDrawn(page);
     await page.waitForSelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving) .hs-win-body > *', { timeout: 8000 }).catch(() => {});
     if (!(await still(id)).w) { fails.push('IC-14 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
-    const r = await page.evaluate(STILL, id); cut += r.cut;
-    if (r.moved.length) fails.push('IC-14 ' + id + ' jumps up and down' + size + ', from its top to its foot: ' + r.moved.join(' · '));
+    for (const ends of id === 'hunt-summary' ? [false, true] : [false]) {
+      const r = await page.evaluate(STILL, { id, ends }); cut += r.cut;
+      if (r.moved.length) fails.push('IC-14 ' + id + ' jumps up and down' + size + ', from its top to its foot: ' + r.moved.join(' · '));
+    }
   }
   if (!cut) fails.push('IC-14 CONTROL: no popup was long enough to end on a whole row' + size);
   await shut(page);

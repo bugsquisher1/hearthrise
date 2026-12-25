@@ -8,6 +8,7 @@
 //   GA-2  the token goes to the one host it is for, and is in no argument and no file
 //   GA-3  only on a runner, and only with a token: a PC's own sign-in is never touched, and settings already in the environment stay
 //   GA-4  both gate tools sign in before they do anything else, and no workflow runs a git fetch, clone or pull of its own
+//   GA-5  signing in twice sends one header, and no package's install script runs where the token is (.npmrc)
 //
 // ci-step: client-guards | Git signs in on a runner - a private repository's history can be read
 // ci-run: node tests/git-auth.mjs
@@ -37,8 +38,9 @@ function privateServer() {
   });
   return new Promise((done) => { server.listen(0, '127.0.0.1', () => done({ url: `http://127.0.0.1:${server.address().port}/`, heard, server })); });
 }
+// No sign-in helper: on Windows the one git installs opens a window at a refusal and waits for a person.
 const lsRemote = (url, env) => new Promise((done) => {
-  const p = spawn('git', ['ls-remote', url + 'x.git', 'refs/heads/main'], { cwd: tmpdir(), env: { ...env, GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', NO_PROXY: '127.0.0.1', no_proxy: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'ignore'] });
+  const p = spawn('git', ['-c', 'credential.helper=', 'ls-remote', url + 'x.git', 'refs/heads/main'], { cwd: tmpdir(), env: { ...env, GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', GCM_INTERACTIVE: 'never', NO_PROXY: '127.0.0.1', no_proxy: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'ignore'] });
   let out = ''; p.stdout.on('data', (d) => { out += d; }); p.on('close', (code) => done(code === 0 && out.startsWith(SHA)));
 });
 
@@ -46,7 +48,7 @@ const plainEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k
 const runner = (o = {}) => ({ ...plainEnv(), GITHUB_ACTIONS: 'true', HR_GATE_TOKEN: TOKEN, ...o });
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const flows = () => Object.fromEntries(readdirSync(join(ROOT, '.github', 'workflows')).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, read('.github/workflows/' + f)]));
-const real = () => ({ signIn: signInGit, gate: read('tools/mutant-gate.mjs'), proven: read('tools/release-proven.mjs'), flows: flows() });
+const real = () => ({ signIn: signInGit, npmrc: read('.npmrc'), gate: read('tools/mutant-gate.mjs'), proven: read('tools/release-proven.mjs'), flows: flows() });
 
 /** The rules `t` breaks: ['GA-1 ...']. */
 async function judge(t) {
@@ -65,6 +67,9 @@ async function judge(t) {
   }
   const two = runner({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.longpaths', GIT_CONFIG_VALUE_0: 'true' }); t.signIn(two);
   if (two.GIT_CONFIG_KEY_0 !== 'core.longpaths' || two.GIT_CONFIG_COUNT !== '2' || !two.GIT_CONFIG_KEY_1) bad.push('GA-3 a setting already there is lost');
+  const twice = runner(); t.signIn(twice); t.signIn(twice);
+  if (twice.GIT_CONFIG_COUNT !== '1') bad.push('GA-5 a tool started by a signed-in tool sends the header twice');
+  if (!/^ignore-scripts=true$/m.test(t.npmrc) || Object.entries(t.flows).some(([, x]) => /--ignore-scripts=false|npm rebuild/.test(x))) bad.push('GA-5 a package\'s install script can read the token');
   if (!/let code;\n {2}signInGit\(\);\n/.test(t.gate)) bad.push('GA-4 mutant-gate reads GitHub without signing git in');
   if (!/const env = process\.env;\n {2}signInGit\(env\);\n/.test(t.proven)) bad.push('GA-4 release-proven reads GitHub without signing git in');
   for (const [f, text] of Object.entries(t.flows)) {
@@ -82,6 +87,8 @@ const MUTANTS = [
   ['GA-4', 'mutant-gate forgets', (t) => ({ ...t, gate: t.gate.replace('  signInGit();\n', '') })],
   ['GA-4', 'release-proven forgets', (t) => ({ ...t, proven: t.proven.replace('  signInGit(env);\n', '') })],
   ['GA-4', 'a workflow fetches by itself again', (t) => ({ ...t, flows: { ...t.flows, 'lane-tests.yml': t.flows['lane-tests.yml'] + '\n          git fetch -q origin main\n' } })],
+  ['GA-5', 'the second sign-in adds a second header', (t) => ({ ...t, signIn: (e, h) => { const k = e.GIT_CONFIG_KEY_0; delete e.GIT_CONFIG_KEY_0; const r = signInGit(e, h); if (k) e.GIT_CONFIG_KEY_0 = k; return r; } })],
+  ['GA-5', 'install scripts run again', (t) => ({ ...t, npmrc: 'fund=false\n' })],
 ];
 
 const bad = await judge(real());

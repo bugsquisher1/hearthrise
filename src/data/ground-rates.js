@@ -27,7 +27,7 @@ export const GROUND_RATES = Object.freeze({
   ash_gardens: Object.freeze({ refKillsHead: 155, coinPm: 2860, fadeSteps: 6 }),
   the_tanyards: Object.freeze({ refKillsHead: 120, coinPm: 5040, fadeSteps: 6 }),
   lime_kilns: Object.freeze({ refKillsHead: 131, coinPm: 3320, xpPm: 1150, fadeSteps: 6 }),
-  carters_rest: Object.freeze({ refKillsHead: 122, coinPm: 3710 }),
+  carters_rest: Object.freeze({ refKillsHead: 157, coinPm: 3450 }),
   ox_road: Object.freeze({ refKillsHead: 135, coinPm: 2350, fadeSteps: 3 }),
   wyvern_roost: Object.freeze({ refKillsHead: 150, coinPm: 1910, fadeSteps: 5 }),
   sallow_moss: Object.freeze({ refKillsHead: 137, coinPm: 3310, fadeSteps: 6 }),

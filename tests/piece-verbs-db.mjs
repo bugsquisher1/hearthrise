@@ -535,7 +535,7 @@ const MUTANTS = [
   { name: 'the sale runs dark', fn: SELL,
     find: "if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;", repl: '', want: /^PV-1/, test: dark },
   { name: 'the section prices nothing', fn: 'public.hr_trait_pieces_view(uuid,integer)',
-    find: "'sell', public.hr_piece_store_bid(p.rarity", repl: "'sell', 0 * public.hr_piece_store_bid(p.rarity", want: /^PV-3/, test: sale },
+    find: "'sell', case when p.signature is null then public.hr_piece_store_bid(p.rarity", repl: "'sell', case when p.signature is null then 0 * public.hr_piece_store_bid(p.rarity", want: /^PV-3/, test: sale },
   /* 1074-setup-pieces.sql */
   { name: 'a setup asks for its piece\'s base, not the piece', fn: PRESET_APPLY,
     find: "case when jsonb_typeof(v_p.pieces->s.equip_slot) = 'string' then jsonb_build_object('piece', v_p.pieces->>s.equip_slot)",

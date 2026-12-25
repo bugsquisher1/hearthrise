@@ -48,7 +48,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2754-imbuements-flame-temper-catalogue (feat/imbuements-first-nine, 2026-12-24): 2625 is staged before it and this forward file carries it
    whole. The 25 imbuements of the first nine join hr_imbue_rules beside the ten retired; the levers gain the refill's and the boss pieces' hours, and
    hr_imbue_pieces lists the pieces. ORDER: after 2750 (the items). */
-/* 3041-stronger-gear-flame-temper-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2754 is APPLIED history and this forward file carries it whole.
+/* 2933-banded-kinds-flame-temper-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2754 is staged before it and this forward file carries it
+   whole. hr_item_levels gains the three at item Level 30; nothing else moves. ORDER: after 2930. */
+/* 3041-stronger-gear-flame-temper-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2933 is staged before it and this forward file carries it whole.
    hr_temper_slots only: a slot's share of a full Temper follows its share of the gear (gear-steps.js slotPm), the weapon's from 20% to 36%. */
 export const OUT_NAME = '3041-stronger-gear-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);

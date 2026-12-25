@@ -59,6 +59,7 @@ export const SUMMARY = {
   for_side_trade: 'Troca para {name}: {trade}',
   for_later: 'Melhoria futura para {name}',
   for_weight: 'Peso de Armadura Incompatível',
+  for_weapon: 'Tipo de Arma Incompatível',
   for_held: '{use}, com {holder}',
   for_spare: 'Sobra',
   cache_found: 'Abrir na Cidade: Escolha 1 de 3',

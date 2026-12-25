@@ -252,6 +252,9 @@ export const BAG_TEXT = Object.freeze({
   carry: 'Carry over',
   carrying: 'Carrying over…',
   carried: 'Carried over onto {name}',
+  /* a Signature weapon's upgrade (inventory/upgrade.js; 2833-signature-upgrade.sql) */
+  sig_upgrade: 'Upgrade Signature',
+  sig_upgrading: 'Upgrading…',
   /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */
   iv_equipment: 'Equipment',
   iv_combat: 'Gear Bonuses',

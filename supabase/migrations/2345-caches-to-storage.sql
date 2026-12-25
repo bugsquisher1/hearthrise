@@ -177,7 +177,8 @@ begin
     delete from public.account_bank where user_id = v_u and item_id = (select min(b.item_id) from public.account_bank b where b.user_id = v_u);
     v := public.hr_cache_open_many(0, v_c, v_fee, gen_random_uuid());
     if v->>'ok' is distinct from 'true' or (v #>> '{opened,left}')::int not in (0, 1) or public.hr_storage_room_used(v_u) > v_cap
-       or (select count(*) from public.player_inventory i where i.user_id = v_u) <> 1 then
+       -- one kind in the bag, or none when every find was a Trait piece, which takes no space (1 press in 225)
+       or (select count(*) from public.player_inventory i where i.user_id = v_u) <> (case when v #> '{opened,items}' = '{}' and (v #>> '{opened,left}')::int = 0 then 0 else 1 end) then
       raise exception 'CHECK: with one space in Storage a planned stack answered %', left(v::text, 300); end if;
     raise exception 'ROLLBACK-OK';
   exception when others then

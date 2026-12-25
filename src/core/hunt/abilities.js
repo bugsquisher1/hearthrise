@@ -85,6 +85,7 @@ import { offerShield, castShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
+import { gather, gatherOf, leapTo, mayLeap, nearLanding, stunFrom } from './big-moves.js';
 import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
@@ -156,7 +157,8 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); return p[0] || null; }
       if (row.hooks) return hookAim(inst, hero, row, (m) => ignores(cx && cx.slot, m));
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
-      const at = row.reach ? mons.filter((m) => inReach(inst, hero, row.reach, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero)) : near;
+      const arm = row.leap && mayLeap(inst, hero) ? row.leap.reach : row.reach;   // (a leap reaches farther too: big-moves.js)
+      const at = arm ? mons.filter((m) => inReach(inst, hero, arm, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero)) : near;
       if (row.links) return mons.some((m) => holds(m, row.status)) ? null : at.find((m) => secondOf(inst, hero, row, m)) || null;
       const fresh = landsBlow(row) || !row.status ? at : at.filter((m) => !holds(m, row.status));
       /* (lane/signatures-batch-5) A REACTION'S MONSTER (castNow `foe`, `cx.guard`: Ledgehide Breeches' Parry at a monster winding up at an
@@ -657,6 +659,16 @@ function effect(inst, u, row, t, sc, v) {
           break;
         }
       }
+      /* A LEAP (big-moves.js): the hero is there before the blow lands, everything round the landing takes its share, and what still stands is Stunned */
+      if (row.leap) {
+        leapTo(inst, u, t, sc);
+        u.swingLeftMs = Math.max(int(u.swingLeftMs), row.leap.landMs);
+        const near = nearLanding(inst, u, t, row.leap.r), share = Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * row.leap.sharePm) / 1000) });
+        strike(t);
+        for (const m of near) landHit(inst, sc, u, m, dmg(), el, share, sg);
+        for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
+        break;
+      }
       for (let i = 0; i < (row.hits || 1); i++) {
         if (landsBlow(row)) strike(t);
         /* (A HOOK takes the hero to what still stands, then its stun lands) */
@@ -672,6 +684,9 @@ function effect(inst, u, row, t, sc, v) {
        through it, a ring round the hero), in id order, up to its maxHits. */
     case 'area': case 'line': case 'ring': {
       const s = place(areaSpec(row), u, t);
+      /* A GATHER (a worn Signature's, big-moves.js): what stands near is inside the area before it lands */
+      const pulls = gatherOf(u, row);
+      if (pulls) gather(inst, u, s, pulls.r, sc);
       const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
@@ -866,6 +881,8 @@ export function fire(inst, u, pick, sc) {
     ...(xpMana !== undefined ? { xpMana } : {}),
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),
+    /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
+    ...(row.leap ? { leap: row.leap.landMs } : gatherOf(u, row) ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);

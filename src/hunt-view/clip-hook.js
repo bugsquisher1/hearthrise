@@ -31,6 +31,8 @@
 //      the guard stance follow the foe.
 //   H9 A STRIKE ON THE MOVE IS SHORT (2026-12-24): a walker plays its swing from the frame before the blow to the frame after it, and walks
 //      the rest of the way on its own feet. The whole clip on the move slid a hero up to 5 tiles in one held pose.
+//  H10 A PULL HOLDS ITS THROW (2026-12-25): a unit sliding on a chain (timeline.js T17) takes no steps. A hero on its own hook plays that throw
+//      to the end, whatever it strikes on the way, and holds the last frame until it lands; what is dragged flinches or stands.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
 import { isSkill } from '../session/hunt-sections.js';
@@ -43,21 +45,29 @@ export const CLIP_RULES = Object.freeze({
   aimMs: 4000,        // a standing unit faces the foe its next blow is queued at, this far ahead (two 2 s swings)
   recoilMs: 120,      // where no flinch can play: the struck sprite gives 1 art px for this long (ART_DIRECTION §11)
   moveFrames: [1, 2], // H9: the frames before and from the blow a walking unit shows of its swing
+  raised: 2,          // the frame of a swing its weapon is highest in
   hitFrame: 3,        // a swing's blow frame when its clip declares none (every attack is laid with its reach on index 3)
 });
 
 /** The unit whose OWN blow `ev` is (it swings at ev.t), or null: a status tick, a follow-through's second number and a cast on a friend are no swing. */
 export function swingerOf(ev, foes) {
   if (!ev || !Number.isInteger(ev.u) || !Number.isInteger(ev.t) || ev.u === ev.t) return null;
-  if (ev.type === 'dmg') return ev.dot || ev.follow ? null : ev.u;
-  if (ev.type === 'miss') return ev.u;
-  if (ev.type === 'cast') return foes(ev.u, ev.t) ? ev.u : null;
+  if (ev.type === 'dmg') return ev.dot || ev.follow || ev.burst ? null : ev.u;   // (a gather's blow comes from the fire, a leap's swing is the one it lands on: big-moves.js HM-3)
+  if (ev.type === 'miss') return ev.burst ? null : ev.u;
+  if (ev.type === 'cast') return !ev.leap && foes(ev.u, ev.t) ? ev.u : null;
   return null;
 }
 
 /** The unit a blow `ev` struck hard enough to flinch (a landed blow, never a status tick), or null. */
 export function struckBy(ev) {
   return ev && ev.type === 'dmg' && Number.isInteger(ev.t) && ev.amount > 0 && !ev.dot ? ev.t : null;
+}
+
+/** The pose of a hero in the air (big-moves.js): its weapon raised (CLIP_RULES.raised), until the swing `shot` it lands on (clipAt's answer, or null) comes down. */
+export function airPose(clip, shot, f) {
+  if (shot && shot.anim && shot.frame >= CLIP_RULES.raised) return shot;
+  const face = clip && clipFacing(clip.dirs, f.dir, f.diag, CLIP_RULES.reach, f.hx, f.hy);
+  return face ? Object.assign({ anim: 'attack', frame: CLIP_RULES.raised }, asDirDiag(face)) : shot;
 }
 
 /* How long a one-shot clip runs (ms) on its longest facing, and where its blow lands. */
@@ -79,6 +89,7 @@ export function createClipHook(o) {
   const { book } = o, tl = o.timeline;
   const swung = new Map();     // unit -> [{ t, at, seq }]: the blows of its last strike PLAYED (client ms of the blow; a ring's every foe)
   const faced = new Map();     // unit -> { t, at }: the last unit it acted on, a friend it healed too (what it faces)
+  const threw = new Map();     // unit -> the last blow it threw that has a clip of its own (H8), kept past its next blow (H10)
   const struck = new Map();    // unit -> { at, dx, dy }: the last blow that landed on it
   let ahead = new Map();       // unit -> [{ t, at }]: its blows still queued within leadCapMs (this frame's look)
   let aim = new Map();         // unit -> { t, at }: its NEXT blow queued within aimMs (this frame's look): the foe it is about to fight
@@ -121,6 +132,7 @@ export function createClipHook(o) {
       if (u === null) return;
       /* H7: the blows of one strike share its instant (a ring's every foe): all of them stay, so it plays the swing it wound up as */
       const s = swung.get(u), x = { t: ev.t, at, seq: seqOf(u, ev), clip: clipFor(ev) };
+      if (x.clip) threw.set(u, x);
       if (s && s[0].at === at) s.push(x); else swung.set(u, [x]);
     },
     /** A blow landed on `u` at client time `at`, coming from (dx, dy) (whole art px away from the blow). */
@@ -156,6 +168,11 @@ export function createClipHook(o) {
         if (w && now >= w.start && now < w.end && (!best || w.start < best.w.start)) best = { t: x.t, at: x.at, w };
       }
       return best;
+    },
+    /** H10: the throw that unit `u` (drawn as sprite `id`), caught at client time `caught`, slides on (swingAt's answer), or null: it was dragged. */
+    throwAt(u, id, caught) {
+      const x = threw.get(u), w = x && Math.abs(x.at - caught) < 1 ? windowOf(id, x) : null;
+      return w ? { t: x.t, at: x.at, w } : null;
     },
     /**
      * H7: the client instant the one-shot unit `u` (drawn as sprite `id`) plays at `now` reads its facing at, or null when
@@ -223,7 +240,7 @@ export function createClipHook(o) {
       return Object.assign({ anim: 'death', frame: Math.min(i, n - 1) }, asDirDiag(face));
     },
     /** Drop a unit's state (its track is gone). */
-    forget(u) { swung.delete(u); faced.delete(u); struck.delete(u); },
+    forget(u) { swung.delete(u); threw.delete(u); faced.delete(u); struck.delete(u); },
     /** A unit the server holds alive again (a restart): its flinch is not replayed. */
     stand(u) { struck.delete(u); },
     /** Per-unit entries held (scene.js S4 bounds them with its own maps). */

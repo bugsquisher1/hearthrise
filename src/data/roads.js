@@ -80,7 +80,13 @@ export const EFFECTS = Object.freeze({
   allyLowTaken: eff('allies', -1, { as: 'lowTaken' }), allyHealIn: eff('allies', 1, { as: 'healIn' }), allyExec: eff('allies', 1, { as: 'exec' }),
   allyFresh: eff('allies', 1, { as: 'fresh' }), allyFood: eff('allies', 1, { as: 'food' }), allyHp: eff('allies', 1, { as: 'hp' }),
   foeDealt: eff('foes', -1),
+  /* a leap (LEAP below): the share of Anvil Drop's hit that the other monsters round the landing take */
+  leap: eff('self', 1),
 });
+
+/* THE LEAP (src/core/hunt/big-moves.js): the ability that leaps, how far, how wide the landing strikes, and how long the hero is in the air on screen
+   (src/hunt-view reads it; its Stun runs that much longer, so the player sees all of it) */
+export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520 });
 
 /* WHICH ABILITY TYPES AN EFFECT'S `type` READS, and the lasting damage that counts as its caster's type: a burn (the Sword's Kindled
    Edge) and a pot's fire (the Crossbow's Firepot) are the Rune Attack that lit them. */
@@ -135,7 +141,7 @@ export const ROADS = Object.freeze([
     vow('heavy_hand', 'Heavy Hand', [fx('dealt', 700)], [fx('taken', 2000)]), [0, 0], ['crit', 'health', 'guard']),
   road('landslide', 'club', 'Landslide', 'Area Damage', [fx('type', 200, 'area')],
     [opt('loose_stone', 'Loose Stone', [fx('foeDealt', -200)]), opt('falling_rock', 'Falling Rock', [fx('type', 1400, 'area')])],
-    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('ready_swing', 'Ready Swing', [fx('counter', -2000)])],
+    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('ready_swing', 'Ready Swing', [fx('counter', -2000)]), opt('hammerfall', 'Hammerfall', [fx('leap', 2500)])],
     vow('quake', 'Quake', [fx('foeDealt', -400)], [fx('basic', -400)]), [1, 1], ['crit', 'guard', 'mana']),
   road('anvil', 'club', 'Anvil', 'Staying Power', [fx('taken', -100)],
     [opt('gritted_teeth', 'Gritted Teeth', [fx('lowTaken', -1500)]), opt('deep_breath', 'Deep Breath', [fx('healIn', 1500)])],

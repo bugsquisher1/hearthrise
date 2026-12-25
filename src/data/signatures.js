@@ -159,6 +159,7 @@
 const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best: Object.freeze(row.best),
   ...(row.saves ? { saves: Object.freeze({ ...row.saves }) } : {}),
   ...(row.costs ? { costs: Object.freeze({ ...row.costs }) } : {}), ...(row.aura ? { aura: Object.freeze({ ...row.aura }) } : {}), ...(row.save ? { save: Object.freeze({ ...row.save }) } : {}),
+  ...(row.gathers ? { gathers: Object.freeze({ ...row.gathers }) } : {}),
   ...(row.raise ? { raise: Object.freeze({ ...row.raise }) } : {}),
   reacts: Object.freeze(row.reacts.map((r) => Object.freeze({ ...r }))) });
 
@@ -413,6 +414,12 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'gray_whelp' }, best: { seat: 'melee_dps', ground: 'meadowbrook_thicket' },
     tip: 'Sweeping Blow hits 3 or more: your next Sunder Armor or Anvil Drop deals double damage',
     reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
+  /* THE FIRST THAT MOVES A MONSTER (Tyler, 2026-12-25: "yep fireball is sick"; #56 to #58 are kept for the Scythe, the Javelin and the Grimoire).
+     The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */
+  bellowsmouth_wand: sig({ id: 'bellowsmouth_wand', n: 59, name: 'Bellowsmouth Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
+    home: { kind: 'monster', id: 'the_old_furnace' }, best: { seat: 'mage', ground: 'greenfire_smelter' },
+    tip: 'Fireball or Hailfall: pulls enemies within 4 tiles into the blast. Bosses, Brutes and Warders are not pulled',
+    gathers: { of: 'fireball', r: 4 }, reacts: [] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
@@ -466,6 +473,8 @@ export const SIGNATURE_DROPS = Object.freeze({
   quarry_chain: drop('bellstone_cut', 'iron_belt'),
   /* 10 hours a hero (Tyler, 2026-12-24), so a party of four finds one in its first evenings there: a drop no new player meets is wasted on the Thicket */
   klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),
+  /* the Greenfire Smelter, off the Old Furnace itself */
+  bellowsmouth_wand: drop('greenfire_smelter', 'willow_wand'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

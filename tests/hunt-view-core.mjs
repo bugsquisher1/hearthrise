@@ -67,6 +67,9 @@ async function load(base) {
     T: await u('src/hunt-view/timeline.js'),
     P: await u('src/hunt-view/pulls.js'),
     RM: await u('src/render/reap-marks.js'),
+    BM: await u('src/hunt-view/big-moves.js'),
+    BR: await u('src/render/big-move-marks.js'),
+    MO: await u('src/data/world/motion.js'),
     FX: await u('src/hunt-view/scene-fx.js'),
     C: await u('src/session/character-session.js'),
     H: await u('src/session/hunt-sections.js'),
@@ -132,10 +135,59 @@ async function rules(M) {
     const ms = M.RM.REAP_LOOK.slideMs, p = (k) => tl.positionAt(2, 50000 + ms * k);
     const [q, h, end] = [p(0.25), p(0.5), p(1)];
     ok('TL-17', q && h && end && q.x > 0 && q.x < 1.2 && Math.abs(h.x - 2.5) < 0.1 && end.x === 5 && !end.moving && h.fade === undefined, 'a pull must be a quick eased slide, got ' + JSON.stringify([q, h, end]));
+    /* CAUGHT MID-STEP, AND WALKING ON BEFORE IT HAS LANDED (Tyler 2026-12-25, "a bit janky at times"): no frame jumps, on any refresh rate */
+    for (const [why, rows] of [['caught halfway through a step', [[0, 0, 9000, 300], [1, 0, 9850, 300], [5, 0, 10000, ms, true]]],
+      ['walking on 0.1 s after it is caught', [[0, 0, 9000, 300], [4, 0, 10000, ms, true], [5, 0, 10100, 300], [6, 0, 10400, 300]]]]) {
+      for (const fps of [30, 60, 144]) {
+        const live = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
+        live.ingest({ serverNowMs: 10000, track: rows.map(([x, y, atMs, dur, pull]) => ({ u: 1, x, y, atMs, dur, pull })) }, 50000);
+        let most = 0, was = null;
+        for (let t = 49800; t <= 50800; t += 1000 / fps) { const at = live.positionAt(1, t); if (was) most = Math.max(most, Math.hypot(at.x - was.x, at.y - was.y)); was = at; }
+        /* five tiles over the slide, at the eased middle's 1.5 x its mean pace, and a walk's own pace on top */
+        const cap = (5 * 1.5 / ms + 1 / 300) * (1000 / fps);
+        ok('TL-17', most <= cap && was.x === rows[rows.length - 1][0], `${why}, ${fps} fps: a frame moved it ${most.toFixed(2)} tiles (want ${cap.toFixed(2)} at most), and it stands at ${was.x}`);
+      }
+    }
+    const near = [{ u: 1, x: 1, y: 0, atMs: 500 }];
+    M.P.markPulls(near, [{ ...cast(500), t: 2 }], new Map([[1, { x: 0, y: 0 }], [2, { x: 2, y: 0 }]]));
+    ok('TL-17', near[0].pull === true, 'a hook of one tile is a slide too, got ' + JSON.stringify(near));
     const kinds = (ev) => M.FX.reapFx({ atMs: 1, u: 1, t: 2, ...ev }, 0).map((e) => (e.sweep ? 'sweep' : 'chain')).join();
     ok('TL-17', kinds({ type: 'dmg', ability: 'reap' }) === 'chain' && kinds({ type: 'cast', ability: 'full_circle' }) === 'sweep' && kinds({ type: 'dmg', ability: 'long_cut' }) === '' && kinds({ type: 'cast', ability: 'reap' }) === '', 'the chain is the hook\'s, the sweep the circle\'s');
     const away = (list) => Math.max(...list.map((c) => c.x)), L = M.RM.REAP_LOOK;
     ok('TL-17', away(M.RM.chainPixels(0, 0, 90, 0, 10, 1)) >= 90 && !M.RM.chainPixels(0, 0, 90, 0, L.chainMs, 1).length && !M.RM.chainPixels(0, 0, 90, 0, 10, 0).length && away(M.RM.sweepPixels(0, 0, L.sweepMs / 2, 1)) >= L.sweepR && !M.RM.sweepPixels(0, 0, L.sweepMs, 1).length, 'the chain reaches the monster, both end, and a slider at 0 draws neither');
+  }
+
+  { // TL-18 A HELD BLOW (big-moves.js HM-1, HM-2): a leap's or a gather's blow lands on screen when the body or the fire does; until then the bar is
+    // full and the monster stands, even across a save that already has it dead; another hero's blow in the same instant is not held
+    const boom = M.MO.GATHER_MOTION.boomMs, land = 520, at = 10000;
+    const events = [{ type: 'dmg', atMs: at, u: 9, t: 2, amount: 5, ability: 'basic' }, { type: 'cast', atMs: at, u: 1, t: 2, ability: 'fireball', gather: { x: 4, y: 0 } },
+      { type: 'status_on', atMs: at, u: 1, t: 2, status: 'pulled' }, { type: 'dmg', atMs: at, u: 1, t: 2, amount: 95, ability: 'fireball' }, { type: 'kill', atMs: at, u: 1, t: 2 },
+      { type: 'dmg', atMs: at, u: 9, t: 3, amount: 7, ability: 'basic' }].map((e, i) => ({ id: at + '.' + i, ...e }));
+    const track = [{ u: 2, x: 0, y: 0, atMs: 9000 }, { u: 2, x: 4, y: 0, atMs: at }];
+    M.P.markPulls(track, events);
+    ok('TL-18', events.map((e) => e.atMs - at).join() === [0, 0, boom, boom, boom, 0].join() && events[3].hitMs === at && events[3].burst === true, 'only what the gather did waits for the blast, got ' + JSON.stringify(events));
+    const tl = M.T.createTimeline({ delayMs: 0, tileMs: 300 }), c = 50000;
+    tl.ingest({ serverNowMs: at, track, events, units: { 2: ['rat', 100, 100] }, fromMs: 9000, endUnits: { 2: ['rat', 100, 0] }, toMs: at + 200 }, c);
+    const hp = (ms) => tl.hpAt(2, c + ms).hp, x = (ms) => tl.positionAt(2, c + ms).x;
+    ok('TL-18', hp(-1) === 100 && hp(100) >= 90 && hp(boom - 1) >= 90 && hp(boom + 1) === 0 && tl.heldAt(2, c + 100) && !tl.heldAt(2, c + boom + 1), 'the bar must hold until the blast, got ' + [hp(-1), hp(100), hp(boom - 1), hp(boom + 1)]);
+    ok('TL-18', x(M.MO.GATHER_MOTION.flyMs) === 0 && x(M.MO.GATHER_MOTION.flyMs + 260) > 1 && x(boom - 1) === 4, 'a gathered monster waits for the fire, then slides in before it goes off, got ' + [x(M.MO.GATHER_MOTION.flyMs), x(710), x(boom - 1)]);
+    let played = []; tl.subscribe((e) => played.push(e.type)); tl.advance(c + boom - 1); const early = played.join(); tl.advance(c + boom + 1);
+    ok('TL-18', early === 'dmg,cast,dmg' && played.join() === 'dmg,cast,dmg,status_on,dmg,kill', 'the blow plays at the blast, once: ' + early + ' then ' + played);
+    const back = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
+    back.ingest({ serverNowMs: at, track, events, units: { 2: ['rat', 100, 100] }, fromMs: 9000 }, c); back.rebase(at + 100, new Map());
+    played = []; back.subscribe((e) => played.push(e.type)); back.advance(c + boom + 1);
+    ok('TL-18', played.includes('kill'), 'a correction after the blow was settled must not lose it, got ' + played);
+    back.ingest({ serverNowMs: at + 5000, events: [{ id: 'z.1', type: 'kill', atMs: at + 6000 + boom, hitMs: at + 6000, u: 1, t: 2 }] }, c + 5000); back.rebase(at + 5900, new Map());
+    played = []; back.advance(c + 9000); ok('TL-18', played.length === 0, 'a blow settled after the correction goes with it, got ' + played);
+    const hop = [{ u: 1, x: 5, y: 0, atMs: at }], down = [{ type: 'cast', atMs: at, u: 1, t: 2, ability: 'anvil_drop', leap: land }, { type: 'dmg', atMs: at, u: 1, t: 2, amount: 9, ability: 'anvil_drop' }];
+    M.P.markPulls(hop, down, new Map([[1, { x: 0, y: 0 }]]));
+    ok('TL-18', hop[0].pull === true && hop[0].dur === land && down[1].atMs === at + land && !down[1].burst, 'a leap flies its whole time and its blow lands with it, got ' + JSON.stringify([hop, down]));
+    ok('TL-18', M.BM.hopOf({ at: 0, ms: land }, land / 2) > 20 && M.BM.hopOf({ at: 0, ms: land }, 0) === 0 && M.BM.hopOf({ at: 0, ms: land }, land) === 0 && M.BM.hopOf(undefined, 5) === 0, 'a leap goes up and comes down');
+    /* EASY ON THE EYES (Tyler 2026-12-25): each mark stays round its spot, starts small, and is gone at its end */
+    const K = M.BR, wide = (l) => Math.max(0, ...l.map((q) => Math.hypot(q.x, q.y)));
+    const marks = [(t) => K.slamPixels(0, 0, t, 1), (t) => K.blastPixels(0, 0, t, K.FIRE, 1)], ends = [K.BIG_MOVE_LOOK.slamMs, K.BIG_MOVE_LOOK.blastMs];
+    marks.forEach((m, i) => { ok('TL-18', wide(m(16)) < 32 && m(16).length > 0 && [0.25, 0.5, 0.75].every((k) => wide(m(ends[i] * k)) < 90) && !m(ends[i]).length, 'mark ' + i + ' fills the screen or stays: ' + [16, ends[i] / 2].map((t) => wide(m(t)))); });
+    ok('TL-18', !K.blastPixels(0, 0, 50, K.FIRE, 0).length && K.orbPixels(-90, 0, 0, 0, 700, 450, 610, K.FIRE, 1).length > 50 && !K.orbPixels(-90, 0, 0, 0, 1060, 450, 610, K.FIRE, 1).length, 'the owner\'s Effects slider off draws nothing, and the hanging fire ends as it goes off');
   }
 
   { // TL-7 A CLOCK THAT STOOD (timeline.js T3c, QA pass 11): the client's clock stops while the server's runs on 10 minutes (a laptop asleep).
@@ -608,9 +660,19 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['a leap\'s and a gather\'s blow lands as it is cast (TL-18)', 'src/hunt-view/pulls.js', '  holdBlows(events);\n', ''],
+  ['another hero\'s blow waits for the fire too (TL-18)', 'src/hunt-view/big-moves.js', "&& e.u !== c.u)) break;", '&& false)) break;'],
+  ['the bar drops before the blast (TL-18)', 'src/hunt-view/timeline.js', 'for (const h of held) hp += h[2];', ''],
+  ['a save with the monster dead lays it down before the blast (TL-18)', 'src/hunt-view/timeline.js', 'held.length > 0 || (', '('],
+  ['a correction loses a blow already settled (TL-18)', 'src/hunt-view/timeline.js', '(queue[i].hitMs ?? queue[i].atMs) > atMs', 'queue[i].atMs > atMs'],
+  ['a gathered monster slides before the fire is there (TL-18)', 'src/hunt-view/timeline.js', '- s.atMs - s.wait) / s.dur', '- s.atMs) / s.dur'],
+  ['a leap is over in a pull\'s time (TL-18)', 'src/hunt-view/pulls.js', ' Object.assign(s, big.get(k));', ''],
   ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
-  ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = cur.pull ? k * k * (3 - 2 * k) : k;', 'f = k;'],
+  ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = k * k * (3 - 2 * k);', 'f = k;'],
+  ['a pull starts from the tile, not from where the unit is drawn (TL-17)', 'src/hunt-view/timeline.js', 'from = placeAt(a, s.atMs, j - 1)', 'from = a[j - 1]'],
+  ['the next step cuts a pull short (TL-17)', 'src/hunt-view/timeline.js', 'let j = i;', 'let j = a[i].pull ? i : 0;'],
+  ['a hook of one tile is walked (TL-17)', 'src/hunt-view/pulls.js', 'off(was, foe) > 1 && off(s, foe) <= 1', 'false'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
   ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
   ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],

@@ -54,6 +54,7 @@ export const ROADS = {
   'Falling Rock': 'Spadająca Skała',
   'In the Thick': 'W Wirze Walki',
   'Ready Swing': 'Gotowy Zamach',
+  Hammerfall: 'Spadający Młot',
   Anvil: 'Kowadło',
   Braced: 'Zaparcie',
   'Gritted Teeth': 'Zaciśnięte Zęby',

@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES } from '../../../data/abilities.js';
 import { STATUSES } from '../../../data/statuses.js';
-import { EFFECTS, FAVORED, HEARTH, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
+import { EFFECTS, FAVORED, HEARTH, LEAP, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
 import { bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { hasText, t } from '../../../render/player-text.js';
@@ -82,6 +82,8 @@ export function reachRank(v, id, to) {
 export function reachBonus(v, id) {
   return { n: 1, build: cleanBuild({ ...v.b, bonus: { ...v.b.bonus, [id]: (v.b.bonus[id] || 0) + 1 } }), block: bonusBlock(v.b, id, v.level) };
 }
+/** What a pick says once it keeps every Talent it offers. */
+export const keptWords = (id, c) => t(roadOf(id)[c].length > 2 ? 'roads.all_talents' : 'roads.both');
 /** The build with the other Talent at a pick, and with both. */
 export const switched = (b, id, c, pick) => cleanBuild({ ...b, picks: { ...b.picks, [id + '.' + c]: pick } });
 export const withBoth = (b, id, c) => cleanBuild({ ...b, both: b.both.concat(id + '.' + c) });
@@ -191,7 +193,7 @@ function movesOf(weapon, key) {
 /** One effect as a sentence, naming the abilities it means on weapon type `weapon`. */
 export function fxSays(e, weapon) {
   const key = keyOf(e), says = spelled(key) + (e.bp > 0 ? '_up' : '_down'), moves = movesOf(weapon, key);
-  return moves.length && hasText('roads.do_' + says + '_of') ? t('roads.do_' + says + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t('roads.do_' + says, { p: amount(e.bp) });
+  return moves.length && hasText('roads.do_' + says + '_of') ? t('roads.do_' + says + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t('roads.do_' + says, { p: amount(e.bp), ...(e.k === 'leap' ? { move: ABILITIES[LEAP.of].n, reach: LEAP.reach, r: LEAP.r, level: ABILITIES[LEAP.of].unlock } : {}) });
 }
 export const saysAll = (list, weapon) => list.map((e) => fxSays(e, weapon));
 export const eachRank = (list) => list.map((e) => fxName(keyOf(e)) + ' ' + signed(e.bp)).join(', ');

@@ -1,0 +1,83 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/core/hunt/big-moves.js — THE LEAP AND THE GATHER: a Talent and a Signature that move someone (Tyler, 2026-12-25: "more sick skills
+// like this chain pull").
+//
+// A LEAP (src/data/roads.js LEAP, the Hammer's Talent Hammerfall): Anvil Drop reaches as far as LEAP.reach, the hero lands on a free tile beside
+// its target, and every other monster in the fight within LEAP.r of where it lands takes a share of the blow. Whatever it lands near is Stunned.
+// As a hook (drag.js hookTo): a hero with Chase off holds its position, and one whose leader is still walking its pull in leaves nobody
+// behind, so either takes only what its weapon reaches.
+// A GATHER (src/data/signatures.js `gathers`, the Bellowsmouth Wand): the monsters near the middle of the wearer's Fireball are set down inside it before
+// it lands. It takes what a pull may (drag.js): never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line.
+//
+// PURE ESM, dual-runtime. No DOM, no clock, no Math.random: nothing here draws a die.
+// ════════════════════════════════════════════════════════════════════════
+import { isMove } from '../../data/abilities.js';
+import { SIGNATURES } from '../../data/signatures.js';
+import { trackStep } from './events.js';
+import { cheb, dist2, los, tileKey } from './grid.js';
+import { movable } from './drag.js';
+import { landable, occupancy, setDown, standable, unitById } from './movement.js';
+import { covers } from './shapes.js';
+import { applyStatus, statusRow, stretchStatus } from './status.js';
+import { engaged } from './targeting.js';
+
+/** May hero `u` leap away from where it stands (Chase on, and its leader not still walking a pull in)? */
+export function mayLeap(inst, u) {
+  const lead = unitById(inst, inst.world.leader);
+  return u.chase === true && !(lead && lead !== u && lead.alive === true && lead.path.length > 0);
+}
+
+/** Hero `u` onto the free tile beside monster `m` nearest to it; a hero already beside it, or with no free tile, stays where it is. */
+export function leapTo(inst, u, m, sc) {
+  u.target = m.id;
+  if (cheb(u, m) <= 1) return;
+  occupancy(inst);
+  let best = null;
+  for (let y = m.y - 1; y <= m.y + 1; y++) for (let x = m.x - 1; x <= m.x + 1; x++) {
+    if (!standable(inst, u, m.pocket, x, y) || !los(inst.grid, { x, y }, m)) continue;
+    const d = dist2({ x, y }, u);
+    if (!best || d < best.d) best = { x, y, d };
+  }
+  if (!best) return;
+  setDown(inst, u, best.x, best.y);
+  sc.track(trackStep(u.id, u.x, u.y, sc.atMs));
+}
+
+/** The other monsters a leap on `m` strikes, from where `u` landed, in id order. */
+export const nearLanding = (inst, u, m, r) => engaged(inst, u).filter((o) => o !== m && o.alive && cheb(o, u) <= r && los(inst.grid, u, o)).sort((a, b) => a.id - b.id);
+
+/** A landed leap's Stun on `m`: it runs from the landing, so the leap's own time is on top. */
+export function stunFrom(inst, sc, u, m, landMs) {
+  if (m.alive !== true) return;
+  applyStatus(inst, m, statusRow('stunned'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+  stretchStatus(m, 'stunned', u.id, landMs);
+}
+
+/** What hero `u`'s worn Signature gathers on its cast of `row`: { of, r }, or null. */
+export function gatherOf(u, row) {
+  const s = typeof u.signature === 'string' && Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature].gathers : null;
+  return s && isMove(row.id, s.of) ? s : null;
+}
+
+/** GATHER into the placed area `s` every monster of the fight within `r` tiles of its middle that stands outside it, the nearest first, each onto the free
+    tile inside the area nearest to it. One with no free tile stays. */
+export function gather(inst, u, s, r, sc) {
+  const c = { x: s.ox, y: s.oy };
+  const far = engaged(inst, u).filter((m) => m.alive && !covers(s, m.x, m.y) && dist2(m, c) <= r * r && movable(inst, m) && los(inst.grid, c, m))
+    .sort((a, b) => (dist2(a, c) - dist2(b, c)) || (a.id - b.id));
+  for (const m of far) {
+    const { mon, hero } = occupancy(inst);
+    let best = null;
+    for (let y = c.y - r; y <= c.y + r; y++) for (let x = c.x - r; x <= c.x + r; x++) {
+      if (!covers(s, x, y) || !landable(inst, m, x, y) || !los(inst.grid, c, { x, y })) continue;
+      const k = tileKey(inst.grid, x, y);
+      if ((mon.get(k) && mon.get(k) !== m) || (hero.get(k) || 0) > 0) continue;
+      const d = dist2({ x, y }, m);
+      if (!best || d < best.d) best = { x, y, d };
+    }
+    if (!best) continue;
+    setDown(inst, m, best.x, best.y); m.queued = false;
+    applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+    sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
+  }
+}

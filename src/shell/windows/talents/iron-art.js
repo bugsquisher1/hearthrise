@@ -16,13 +16,13 @@ import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
 import { rng } from '../market/iron-art.js';
 
 const MARKS = Object.freeze(['mana', 'time', 'power', 'echo', 'guard', 'crack', 'sick', 'weak', 'chill', 'mute', 'area', 'single', 'heal', 'heart', 'skull', 'blood', 'fireland', 'iceland', 'range', 'two', 'more', 'bubble', 'rally', 'calm', 'people', 'shout', 'ring', 'clean', 'hand']);
-/* HOW A ROAD LOOKS: the ability (or the weapon) in its pictures, its own mark, then the marks of its first pair, its second pair and its Vow */
+/* HOW A ROAD LOOKS: the ability (or the weapon) in its pictures, its own mark, then the marks of its first pick, its second pick and its Vow */
 const LOOK = Object.freeze({
   gatehouse: ['shelter', 'guard', 'people+heart', 'heal+bubble', 'hand'],
   vanguard: ['power_strike', 'power', 'echo+fireland', 'calm+blood', 'skull'],
   shieldwall: ['challenge', 'people', 'people+time', 'rally+heal', 'guard'],
   siege: ['warhammer', 'power', 'single+echo', 'skull+rally', 'power'],
-  landslide: ['turning_cut', 'area', 'weak+area', 'people+time', 'crack'],
+  landslide: ['turning_cut', 'area', 'weak+area', 'people+time+ring', 'crack'],
   anvil: ['stagger', 'guard', 'heart+heal', 'heal+blood', 'guard'],
   long_shot: ['precision_shot', 'single', 'calm+skull', 'echo+single', 'range'],
   arrow_storm: ['flame_volley', 'area', 'two+range', 'mana+time', 'two'],
@@ -132,7 +132,7 @@ export const typeIcon = (doc, weapon) => pictureOf(doc, TYPE_LOOK[weapon]);
 /** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type]. */
 export const iconOf = (doc, [kind, id, at, i]) => (kind === 'road' ? roadIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
 
-/** The icon of a Talent of Road `id`: the `i`th of the pair `at`, or its Vow. */
+/** The icon of a Talent of Road `id`: the `i`th of the pick `at`, or its Vow. */
 export function talentIcon(doc, id, at, i = 0) {
   const look = LOOK[id], vow = at === 'vow', mark = MARKS.indexOf(vow ? look[4] : look[at === 'c1' ? 2 : 3].split('+')[i]);
   if (!SHEET || mark < 0) return '';   // (no such mark: no picture, which tests/talents-iron.mjs TI-0 sees)

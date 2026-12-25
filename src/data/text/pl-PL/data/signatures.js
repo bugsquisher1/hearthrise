@@ -105,4 +105,6 @@ export const SIGNATURES = {
   'Quarry Chain': 'Łańcuch z Kamieniołomu',
   'When hit while # or more monsters attack you: take #% less damage for #s (once every #s). Casting Reap also does this': 'Po otrzymaniu ciosu przy co najmniej # atakujących potworach: −#% otrzymywanych obrażeń przez # s (raz na # s). Użycie zdolności Żniwo też to daje',
   'Sweeping Blow hits # or more: your next Sunder Armor or Anvil Drop deals double damage': 'Zamaszysty Cios trafia co najmniej # cele: następne Rozbicie Pancerza lub Upadek Kowadła zadaje podwójne obrażenia',
+  'Bellowsmouth Wand': 'Różdżka Paszczy Miecha',
+  'Fireball or Hailfall: pulls enemies within # tiles into the blast. Bosses, Brutes and Warders are not pulled': 'Kula Ognia lub Gradobicie: wciąga w wybuch wrogów w promieniu # pól. Bossowie, Osiłki i Osłaniacze nie są przyciągani',
 };

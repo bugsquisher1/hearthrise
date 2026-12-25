@@ -75,4 +75,6 @@ export const ITEM_ART_AHEAD = Object.freeze([
   /* batch 6, the last-pool grounds' five (re-dyed placeholders: tools/world-art/last-pool-part-icons.mjs) */
   'fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern',
   /* batch 7, Bellstone Cut's */
-  'quarry_chain']);
+  'quarry_chain',
+  /* the Greenfire Smelter's (tools/world-art/bellowsmouth-icon.mjs) */
+  'bellowsmouth_wand']);

@@ -105,4 +105,6 @@ export const SIGNATURES = {
   'Quarry Chain': 'Corrente da Pedreira',
   'When hit while # or more monsters attack you: take #% less damage for #s (once every #s). Casting Reap also does this': 'Ao ser atingido enquanto # ou mais monstros atacam o herói: recebe #% menos dano por # s (uma vez a cada # s). Usar Ceifar também faz isso',
   'Sweeping Blow hits # or more: your next Sunder Armor or Anvil Drop deals double damage': 'Golpe Varredor atinge # ou mais: seu próximo Romper Armadura ou Queda da Bigorna causa o dobro do dano',
+  'Bellowsmouth Wand': 'Varinha Boca de Fole',
+  'Fireball or Hailfall: pulls enemies within # tiles into the blast. Bosses, Brutes and Warders are not pulled': 'Bola de Fogo ou Granizo: puxa para a explosão os inimigos a até # quadrados. Chefes, Brutamontes e Protetores não são puxados',
 };

@@ -230,8 +230,10 @@ const cases = {
     const BATCH_6 = ['fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern'];
     /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
     const BATCH_7 = ['quarry_chain'], KLUB = ['klappas_club'];   // (Tyler's own, 2026-12-24)
+    /* THE MOVES (2026-12-25): a Signature that changes how a move moves the pack */
+    const MOVES = ['bellowsmouth_wand'];
     const ids = Object.keys(M.SG.SIGNATURES);
-    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7, KLUB).join()) return 'the Signatures are ' + ids + ', not the ruled sample, batches 2 to 7 and the Klub';
+    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7, KLUB, MOVES).join()) return 'the Signatures are ' + ids + ', not the ruled sample, batches 2 to 7, the Klub and the moves';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
     if (BATCH_4.length + 5 > 20) return 'batch 4 is ' + (BATCH_4.length + 5) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
     if (BATCH_5.length + 7 > 20) return 'batch 5 is ' + (BATCH_5.length + 7) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
@@ -264,7 +266,10 @@ const cases = {
         && (a.to === undefined || (a.to === 'party' && a.with === undefined && a.r === undefined) || (a.to === 'with' && a.with !== undefined && a.r === undefined)) && (a.with === undefined || (M.SG.SIGNATURES[a.with] && a.with !== id))
         && (a.belowPm === undefined || (Number.isInteger(a.belowPm) && a.belowPm > 0 && a.belowPm < 1000)))) return id + ': aura ' + JSON.stringify(a);
       if (s.save && !(Object.keys(s.save).join() === 'clockMs' && Number.isInteger(s.save.clockMs) && s.save.clockMs >= 60000 && s.save.clockMs % 100 === 0)) return id + ': save ' + JSON.stringify(s.save);
-      if (!s.reacts.length && !s.saves && !c && !a && !s.save && !rz) return id + ': a Signature with no rule';
+      /* (2026-12-25) a gather (big-moves.js gatherOf; what it does is tests/hunt-core/big-moves.mjs) */
+      const g = s.gathers;
+      if (g && !(Object.keys(g).sort().join() === 'of,r' && M.AD.ABILITIES[g.of] && M.AD.ABILITIES[g.of].target === 'area' && Number.isInteger(g.r) && g.r >= 1 && g.r <= 6)) return id + ': gathers ' + JSON.stringify(g);
+      if (!s.reacts.length && !s.saves && !c && !a && !s.save && !rz && !g) return id + ': a Signature with no rule';
     }
     const slots = new Set(Object.values(M.ITEMS).map((it) => it.slot).filter(Boolean)), kinds = new Set(Object.values(M.ITEMS).map((it) => it.weaponType).filter(Boolean));
     const keys = new Set(M.CH.HEARTH_CHEST_KEYS.map((k) => k.id));

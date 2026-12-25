@@ -115,10 +115,10 @@ export function timeSteps(steps, speedOf, memo) {
     if (m.x === s.x && m.y === s.y) continue;   // an anchor on the tile it is rolling to or holds
     const budget = Math.floor((Number(speedOf(s.u)) * sub) / 1000);   // movement.js stepUnit's budget
     const adjacent = Math.max(Math.abs(s.x - m.x), Math.abs(s.y - m.y)) === 1;
-    if (!adjacent || s.pull || !(budget > 0)) { memo.set(s.u, { x: s.x, y: s.y, end: s.atMs + (s.pull ? s.dur : 0), first: null }); continue; }
+    if (!adjacent || s.pull || !(budget > 0)) { memo.set(s.u, { x: s.x, y: s.y, end: s.atMs + (s.pull ? s.dur + (s.wait || 0) : 0), first: null }); continue; }
     const start = Number.isFinite(m.end) && m.end >= s.atMs && m.end < s.atMs + sub ? m.end : s.atMs;
     const end = start + (stepCost(m.x, m.y, s.x, s.y) * sub) / budget;
-    const at = Math.round(start);
+    const at = Math.min(Math.round(start), s.atMs + sub - 1);   // never the next sub-step's instant: a pull there would be dropped for it (timeline.js T2)
     if (m.first && m.first.atMs >= at) m.first.atMs = at - 1;
     s.stampMs = s.atMs;   // the engine's own sub-step stamp (tests/hunt-live.mjs LV-D judges the swings on it)
     s.atMs = at;

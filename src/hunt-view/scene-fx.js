@@ -54,6 +54,7 @@ export function effectsAt(fx, now, o) {
       if (p && h) out.push({ x: p.x, y: p.y, age, lift: e.lift, alpha, pixels: (mid) => (e.sweep ? sweepPixels(...mid(p.x, p.y), age, alpha) : chainPixels(...mid(h.x, h.y), ...mid(p.x, p.y), age, alpha)) });
       continue;
     }
+    if (e.paint) { const p = placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ x: p.x, y: p.y, age, lift: e.lift, alpha, pixels: (mid) => e.paint(mid(p.x, p.y), age, alpha, mid) }); continue; }   // big-moves.js
     if (e.tx !== undefined) {
       const k = Math.min(1, age / e.life);
       out.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha });

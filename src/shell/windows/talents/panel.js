@@ -21,7 +21,7 @@ import { traitSentence } from '../../../render/trait-lines.js';
 import { whole } from '../../../render/format.js';
 import { dec } from '../../../data/lang.js';
 import { nameOf as heroName } from '../../../session/item-sections.js';
-import { bothLeft, changesOf, commits, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
+import { bothLeft, changesOf, commits, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, keptWords, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
   reachBonus, reachRank, roadOf, roadsOf, roadsOpen, saysAll, share, signed, stateOf, stepName, stepsOn, switched, toneOf, totalsOf, VOW, whyWords, withBoth } from './reading.js';
 
 const MAX = ROAD_RULES.hearthMax;
@@ -103,8 +103,8 @@ const stepState = (v, id, k) => [stateOf(v, id, k), toneOf(v, id, k)];
 const removeAct = (v, on) => (v.plan && on ? [act(t('roads.remove_plan'), { act: 'tl-drop', off: v.busy })] : []);
 const learnedOf = (r, v, c) => {
   const k = STEPS.indexOf(c), names = r[c].map((o) => o.n);
-  if (stepsOn(v.b, r.id) <= k) return row(pickName(r.id, c), t('roads.either', { a: names[0], b: names[1] }), { tone: 'mut' });
-  return row(pickName(r.id, c), keepsBoth(v.b, r.id, c) ? t('roads.both') : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n);
+  if (stepsOn(v.b, r.id) <= k) return row(pickName(r.id, c), t(names.length > 2 ? 'roads.any_of' : 'roads.either', { a: names[0], b: names[1], c: names[2] }), { tone: 'mut' });
+  return row(pickName(r.id, c), keepsBoth(v.b, r.id, c) ? keptWords(r.id, c) : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n);
 };
 
 /* what learning a step gives and its press, under the step's own head or the Road's */
@@ -135,8 +135,8 @@ function pickPanel(v, sc, p, r, k) {
   const out = /** @type {any[]} */ ([head(at < 0 ? ['road', r.id] : ['talent', r.id, c, at], pickName(r.id, c), t('roads.choose_of', { road: r.n }), ...stepState(v, r.id, k)), ...pickParts(v, sc, p, r, k), ...removeAct(v, got)]);
   if (got && !both) {
     const left = bothLeft(v);
-    if (left > 0) out.push(townAct(v, t('roads.learn_both'), 'tl-both', t('roads.n_available', { n: left })));
-    else { let L = v.now; while (bothAt(L) <= v.b.both.length && L < 1000) L += 100 - (L % 100); if (bothAt(L) > v.b.both.length) out.push(gap, row(t('roads.learn_both_talents'), t('roads.level', { level: L }))); }
+    if (left > 0) out.push(townAct(v, t(r[c].length > 2 ? 'roads.learn_all' : 'roads.learn_both'), 'tl-both', t('roads.n_available', { n: left })));
+    else { let L = v.now; while (bothAt(L) <= v.b.both.length && L < 1000) L += 100 - (L % 100); if (bothAt(L) > v.b.both.length) out.push(gap, row(t(r[c].length > 2 ? 'roads.learn_all_talents' : 'roads.learn_both_talents'), t('roads.level', { level: L }))); }
   }
   return out;
 }

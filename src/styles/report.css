@@ -361,6 +361,8 @@
   /* a fourth line under a hero sits closer, so the report is as tall as with three and no square moves (EI-23) */
   :root[data-ui="iron"] .rr-facts.is-close :is(dl, .rr-more) { margin-top: 0; line-height: 1; }
   :root[data-ui="iron"] .rr-verdict { min-height: 18px; }
+  /* with an ordinary find on the sheet, the share of the party's waits: under a long number it took a line, and the squares moved (EI-23) */
+  :root[data-ui="iron"] .rr .is-inked ~ .rr-row .rr-lead em { display: none; }
   :root[data-ui="iron"] .rr-facts.is-tall .rr-worn small { display: none; }   /* a name on three lines takes the label's: the tab over the heroes says Equipment */
   :root[data-ui="iron"] .rr-sheet:not(.is-inked) ~ .rr-row { margin-top: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .rr .rr-sheet:not(.is-inked) ~ .rr-row { --rr-floor: calc(69 * var(--m-ap)); }

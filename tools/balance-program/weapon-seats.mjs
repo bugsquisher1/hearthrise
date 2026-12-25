@@ -10,7 +10,7 @@
 // Shield, a Healer and a Mage or a Bow. Only the seat's weapon changes, on the same dice, so a weapon reads against the others and not against
 // its luck. The hunt is tools/balance-sim/cell.mjs's (the settle the world runs); every hero wears grid-kit.mjs's kit for its Level.
 //   bars    basic (what the Basic Setup button writes) · all (every ability the weapon holds at that skill, each on the trigger a new slot
-//           starts with) · basic+<ability> (one ability added)
+//           starts with) · basic+<ability> (one ability added) · basic-<ability> (one left out)
 //   roads   first (auto-spend along the weapon's first Road, no Vow) · none · <road id> (that Road) · <road id>! (its Vow sworn too)
 //   risk    steady unless asked · depth: the Depth the hunt starts at, which is its Depth Limit too past 20 (none: where a hunt opens). Only Bold
 //           stands past Depth 20, and a party that can't hold a Depth falls back from it: the report shows the Depth held
@@ -39,7 +39,7 @@ export const DAMAGE_WAYS = Object.freeze(['sword', 'hammer', 'axes', 'scythe', '
 const COMPS = Object.freeze({ solo: [null], mage4: ['tank', null, 'mage', 'healer'], bow4: ['tank', null, 'bow', 'healer'] });
 const GROUNDS = 'millrace_sewer:8,wickstead:15,quickthorn_maze:22,bellstone_cut:30,greenfire_smelter:41,hasks_ford:46,muster_barrows:62,hobbs_fell:66,pyre_field:80,krells_hold:95,lime_kilns:108,sallow_moss:122';
 
-async function builder() {
+export async function builder() {
   const [{ loadGridData, MAIN }, { loadKits }, R, RD, AB, DG, PL, BS, XP, SUP, SB, DH, DS] = await Promise.all(['tools/balance-program/progression-grid.mjs',
     'tools/balance-program/grid-kit.mjs', 'src/core/roads.js', 'src/data/roads.js', 'src/data/abilities.js', 'src/data/danger.js', 'tools/balance-sim/played.mjs',
     'src/shell/basic-setup.js', 'src/core/xp.js', 'src/data/supplies.js', 'src/data/supply-basics.js', 'src/core/hunt/danger.js', 'src/session/danger-sections.js'].map(imp));
@@ -53,9 +53,9 @@ async function builder() {
     return { auto: false, weapons: { [weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus, follow: id } }, hearth: b.hearth, favored: null };
   };
   const movesOf = (weapon, bar, lv) => {
-    const basic = BS.basicMoves(weapon, lv), ready = (id) => BS.moveReady(id, weapon, lv), [base, ...more] = bar.split('+');
+    const basic = BS.basicMoves(weapon, lv), ready = (id) => BS.moveReady(id, weapon, lv), [rest, ...more] = bar.split('+'), [base, ...less] = rest.split('-');
     if (base === 'all') return AB.disciplineAbilities(weapon).map((a) => (typeof a === 'string' ? a : a.id)).filter(ready);
-    return [...basic, ...more.filter((id) => ready(id) && !basic.includes(id))];
+    return [...basic.filter((id) => !less.includes(id)), ...more.filter((id) => ready(id) && !basic.includes(id))];
   };
   /* the seat's bar and Road are the cell's; every other hero plays the Basic Setup on its first Road */
   function heroOf(style, seat, c, own) {
@@ -93,7 +93,7 @@ async function builder() {
     return { pay: pay.reduce((a, b) => a + b, 0) / pay.length, own: pay[at], dps: h.dps, partyDps: dps.reduce((a, b) => a + b, 0), taken: h.takenPerH, deaths: res.heroes.reduce((a, x) => a + x.deaths, 0), store: h.storePerH,
       kills: res.party.killsPerH, by: h.dealtBy, casts: h.castsPerH, step: (res.party.danger || []).slice(-1).map((e) => e[3])[0], depth: held.length ? held.reduce((a, d) => a + d, 0) / held.length : null };
   };
-  return { cellOf, read };
+  return { cellOf, read, heroOf };
 }
 
 async function worker() {

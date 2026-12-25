@@ -4,6 +4,7 @@
 //
 // The sockets and the hero are built once and patched; the facts beside them are redrawn only when their words change (iron-parts.js draw).
 // ════════════════════════════════════════════════════════════════════════
+import { COMBAT_BALANCE } from '../../../core/combat.js';
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { roleName } from '../../role-name.js';
@@ -105,6 +106,8 @@ export function heroRows(cs, book, only) {
   return only.map((k) => all[k]()).join('');
 }
 
+/* the engine's sheet has no Talents in it; the fight adds theirs and holds the two to its most */
+const critShown = (gear, talents) => Math.min(COMBAT_BALANCE.critCap * 100, Math.round((gear + (talents || 0)) * 10) / 10);
 const dealt = (r) => r.min + '–' + r.max;
 
 /** The engine's numbers; while its sheet is on the way, what the wait says (with Retry once an ask was lost). */
@@ -117,8 +120,8 @@ export function combatRows(cs, book, sc, only) {
       rows: (p.damage ? [[t('character.no_items_food'), dealt(p.damage.base)]] : []).concat(c.damageHalls ? [[t('character.damage_halls'), dealt(c.damageHalls)]] : []) }, book) : ''),
     hit: (mark) => (c.accuracyPct === null ? '' : split(t('sheet.hit_chance'), percent(c.accuracyPct), percent, p.hit, { lines: mark ? CARDS.hit.lines.concat(note.lines) : CARDS.hit.lines,
       rows: p.hit ? [[t('character.no_items'), percent(p.hit.base)], [t('character.equipment'), added(percent(p.hit.items))]].concat(p.hit.max ? [[t('character.maximum'), percent(p.hit.max)]] : []) : [] }, book, { mark })),
-    crit: () => (c.critPct === null ? '' : fact(t('sheet.critical_chance'), percent(c.critPct), { ...CARDS.crit, rows: p.crit ? [[t('character.equipment'), added(percent(p.crit.gear))], [t('character.set_bonus'), added(percent(p.crit.set))]]
-      .concat(p.crit.food ? [[t('sheet.food_and_drink'), added(percent(p.crit.food))]] : [], [[t('character.maximum'), percent(p.crit.max)]]) : [] }, book)),
+    crit: () => (c.critPct === null ? '' : fact(t('sheet.critical_chance'), percent(critShown(c.critPct, c.critTalents)), { ...CARDS.crit, rows: p.crit ? [[t('character.equipment'), added(percent(p.crit.gear))], [t('character.set_bonus'), added(percent(p.crit.set))]]
+      .concat(p.crit.food ? [[t('sheet.food_and_drink'), added(percent(p.crit.food))]] : [], c.critTalents ? [[t('glossary.word_roads'), added(percent(c.critTalents))]] : [], [[t('character.maximum'), percent(p.crit.max)]]) : [] }, book)),
     defense: () => (c.defence === null ? '' : split(t('sheet.defense'), whole(c.defence), whole, p.defense, { ...CARDS.defense,
       rows: p.defense ? [[t('character.defense_skill'), whole(p.defense.base)]].concat(p.defense.list.map((x) => [pieceNameIn(cs, x), added(whole(x.n))])) : [] }, book)),
     physical: () => (c.physicalPct === null ? '' : fact(t('character.physical'), percent(c.physicalPct), CARDS.physical, book)),

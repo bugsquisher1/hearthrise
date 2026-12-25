@@ -37,7 +37,7 @@
 //              lowers it (max HP is derived from Level and armour, src/core/vitals.js).
 //   WEAKNESS   a basic swing is priced against its monster: the weapon type it is weak to
 //              and a bane on its class hit harder, and one that dodges better is missed more.
-//   CRIT       crit is gear and buffs: crit blows land and journal the lifetime `crits`.
+//   CRIT       crit is gear and buffs: critical hits land, at their chance's rate and half again as hard, and write no ledger row of their own.
 //   EVENT-IDS  every playback event has a stable id (<atMs>.<k>) and its server
 //              instant, identical however the windows are cut.
 //   BUFF       a hunt READS the timed buff queue (fires none): a live buff pays,
@@ -882,9 +882,8 @@ const ENGINE_ARMS = {
     return problems;
   },
 
-  /* CRIT: crit is gear and buffs (playerCombatRolls critChance): a hero with a
-     crit buff lands crit blows (above its max hit) and the window journals them
-     as the lifetime `crits` stat; a hero with none draws no crit. */
+  /* CRIT: crit is gear and buffs (playerCombatRolls critChance): a hero with a crit buff lands critical hits, a hero with none draws none,
+     and neither journals a count of them (nothing reads one, and a settle writes no row nobody reads). */
   CRIT: async (M) => {
     const problems = [];
     const iso = (ms) => new Date(ms).toISOString();
@@ -895,8 +894,8 @@ const ENGINE_ARMS = {
       .reduce((s, p) => s + p.add, 0)), 0);
     const flagged = (o) => o.outs.reduce((a, x) => a + x.events.filter((e) => e.type === 'dmg' && e.crit === true).length, 0);
     if (!(flagged(crit) > 5)) problems.push(`a +50% crit buff landed ${flagged(crit)} crit blows in ten minutes`);
-    if (statOf(crit) !== flagged(crit)) problems.push(`the window journalled ${statOf(crit)} crits for ${flagged(crit)} crit blows`);
-    if (flagged(none) !== 0 || statOf(none) !== 0) problems.push(`a hero with no crit chance critted ${flagged(none)} times`);
+    if (statOf(crit) !== 0) problems.push(`the window journalled ${statOf(crit)} critical hits: a ledger row nobody reads`);
+    if (flagged(none) !== 0) problems.push(`a hero with no crit chance critted ${flagged(none)} times`);
     return problems;
   },
 
@@ -7379,8 +7378,8 @@ const MUTANTS = [
     from: 'isMonster(target) && source.weaponType ? bared(target, typePmOf(rowOf(inst, target.kind), source.weaponType)) : 1000);', to: 'isMonster(target) && source.weaponType ? 1000 : 1000);' },
   { arm: 'CRIT', name: 'a hero blow never crits', file: 'src/core/hunt/damage.js',
     from: '    vs ? Number(vs.critChance) || 0 : 0, undefined, undefined, act);', to: '    0, undefined, undefined, act);' },
-  { arm: 'CRIT', name: 'a crit is not journalled as the lifetime stat', file: join(FN, 'accrue-hunt.js'),
-    from: "  stat('crits', stats.crits);\n", to: '' },
+  { arm: 'CRIT', name: 'critical hits are journalled again', file: join(FN, 'accrue-hunt.js'),
+    from: "  stat('deaths', stats.deaths);\n", to: "  stat('deaths', stats.deaths);\n  stat('crits', 7);\n" },
   { arm: 'EVENT-IDS', name: 'an event id counts across the whole window', file: 'src/core/hunt-track.js',
     from: '    const k = seen.get(at) || 0;', to: '    const k = seen.size;' },
   { arm: 'STAMINA-RULE', name: 'a swing does not drain the pool', file: 'src/core/action-rules.js',

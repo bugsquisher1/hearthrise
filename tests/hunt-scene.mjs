@@ -491,14 +491,14 @@ async function rules(M) {
     }
   }
 
-  { // SC-34 (lane/visual-alive-1211, visual program #3 impact): a heavy blow on or by the viewed hero kicks the World whole art
+  { // SC-34 (lane/visual-alive-1211, visual program #3 impact): a critical hit by the viewed hero, or a heavy blow on it, kicks the World whole art
     // px and the kick dies out; a light blow kicks nothing
     const body = envelope(7, S0);
     body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 106, side: 'monster', kind: 'rat', x: 8, y: 11, hp: 30, hp_max: 30 }]);
     body.hunt_track = body.hunt_track.concat([{ u: 106, x: 8, y: 11, atMs: S0 - 1000 }]);
     body.hunt_events = body.hunt_events.concat([
       { id: 'q:1', type: 'dmg', atMs: S0 + 1000, u: 1, t: 106, amount: 2, ability: 'basic', element: null },
-      { id: 'q:2', type: 'dmg', atMs: S0 + 3000, u: 1, t: 106, amount: 12, ability: 'basic', element: null }]);
+      { id: 'q:2', type: 'dmg', atMs: S0 + 3000, u: 1, t: 106, amount: 12, ability: 'basic', element: null, crit: true }]);
     const cs = session(M, { t: C0 }, [body]);
     await cs.load();
     const v = viewer(M, cs);
@@ -1129,12 +1129,13 @@ async function rules(M) {
   }
 
   { // SC-30: COMBAT FEEDBACK (lane/hunt-atmosphere 12-06). The boss (103) targets the viewed tank (1), then the ranger (2): its aim
-    // names the engine's hero; a blow taking a quarter of the rat's max HP prints heavy, a light one does not; a landed blow throws chips
+    // names the engine's hero; the engine's critical hit prints heavy, with its own spark over its element's and the server's number, and a bigger blow that was none prints plain; a landed blow throws chips
     const clock = { t: C0 };
     const e = envelope(7, S0);
     e.hunt_events.push({ id: 'k:t1', type: 'target', atMs: S0 + 50, u: 103, t: 1 }, { id: 'k:t2', type: 'target', atMs: S0 + 800, u: 103, t: 2 },
       { id: 'k:h1', type: 'dmg', atMs: S0 + 300, u: 1, t: 101, amount: 1, ability: 'basic', element: null },
-      { id: 'k:h2', type: 'dmg', atMs: S0 + 600, u: 1, t: 101, amount: 999, ability: 'basic', element: 'frost' });
+      { id: 'k:h2', type: 'dmg', atMs: S0 + 600, u: 1, t: 101, amount: 40, ability: 'basic', element: 'frost', crit: true },
+      { id: 'k:h3', type: 'dmg', atMs: S0 + 620, u: 1, t: 101, amount: 999, ability: 'basic', element: null });
     const cs = session(M, clock, [e]);
     await cs.load();
     const v = viewer(M, cs);
@@ -1148,7 +1149,8 @@ async function rules(M) {
       'when the engine turns the boss on the ranger, its aim follows, marked as another hero: ' + JSON.stringify(boss2 && boss2.aim));
     ok('SC-30', !(f.hero && f.hero.aim) && !(ranger && ranger.aim), 'a hero carries no aim');
     const nums = f.floats.filter((x) => (x.unit === 101 || x.unit === 102) && x.kind === 'hit');
-    ok('SC-30', nums.some((x) => x.text === '999' && x.heavy) && nums.some((x) => x.text === '1' && !x.heavy), 'a heavy blow must print heavy and a light one plain: ' + JSON.stringify(nums));
+    ok('SC-30', nums.some((x) => x.text === '40' && x.heavy) && nums.some((x) => x.text === '999' && !x.heavy) && nums.some((x) => x.text === '1' && !x.heavy), 'a critical hit must print heavy and every other hit plain: ' + JSON.stringify(nums));
+    ok('SC-30', f.fx.some((x) => x.fx === M.X.HIT_FX.crit) || f.fx.some((x) => x.id === M.X.HIT_FX.crit), 'a frost critical hit must draw the crit spark over the frost one: ' + JSON.stringify(f.fx.map((x) => x.fx || x.id)));
     const chips = f.fx.filter((x) => x.chip);
     ok('SC-30', chips.some((x) => x.chip.tone === M.X.IMPACT_CHIPS.element.frost), 'a frost blow must throw frost chips: ' + JSON.stringify(chips));
     const list = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 650), roofAlpha: {} }, f), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32);
@@ -1516,7 +1518,9 @@ const MUTANTS = [
   ['a spear flies unturned (SC-30)', 'src/hunt-view/combat-juice.js', 'return h === null ? 0 : angle - h;', 'return angle;'],
   ['a death burst ignores the family (SC-30)', 'src/hunt-view/combat-juice.js', '|| (row && DEATH_FX.family[row.family])', ''],
   ['the World never kicks (SC-34)', 'src/hunt-view/combat-juice.js', 'if (a > best) { best = a; from = k.at; }', ''],
-  ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', 'amount >= HIT_WEIGHT.heavyShare * hpMax', 'false'],
+  ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', '!onHero ? ev.crit === true', '!onHero ? false'],
+  ['a big blow prints as a critical hit (SC-30)', 'src/hunt-view/combat-juice.js', '!onHero ? ev.crit === true : ', ''],
+  ['a critical hit of an element draws no spark of its own (SC-30)', 'src/hunt-view/scene.js', 'new Set([id, ev.crit && !ev.dot ? HIT_FX.crit : null])', 'new Set([id])'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);', 'const age = now - e.start, alpha = 1;'],

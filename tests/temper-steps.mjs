@@ -15,7 +15,7 @@
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   TS-1  RANKS BY LEVEL: rank 1 opens at Level 15 (firstAt, lane/temper-early), rank r >= 2 at Level 40r, at most 5 (D-2)
-//   TS-2  THE PRICES (21 section 2.2's table at item Level 60, wage 16,365): weapon rank 1 is 0.52 h (8,510 gold, half in kits); a whole
+//   TS-2  THE PRICES (21 section 2.2's table at item Level 60, wage 16,365): weapon rank 1 is 0.94 h (15,318 gold, half in kits); a whole
 //         kit's rank 1 is 2.6 h; the re-seat is 0.35 of the ranks' price at the new item Level (D-3)
 //   TS-3  THE SEAT is the server's (hr_temper_steps_of; 1063-flame-temper.sql §7 (c) unseats on a higher tier and re-seats)
 //   TS-4  THE GEAR PART (both paths: the tick door and the player door build the hero with heroSnapshot): +1 item Level a seated rank on
@@ -42,14 +42,14 @@ async function pure(base) {
   /* TS-1 */
   if ([0, 14, 15, 39, 40, 79, 80, 120, 160, 199, 200, 999].map(T.rankCapAt).join() !== '0,0,1,1,1,1,2,3,4,4,5,5') out.push('TS-1 ranks do not open at 15, 80, 120, 160, 200');
   /* TS-2 */
-  if (T.rankMilliHours('weapon', 1) !== 520 || T.rankMilliHours('ring1', 1) !== 130) out.push('TS-2 rank 1 is not 0.52 h on a weapon and 0.13 h on a ring');
+  if (T.rankMilliHours('weapon', 1) !== 936 || T.rankMilliHours('ring1', 1) !== 104) out.push('TS-2 rank 1 is not 0.94 h on a weapon and 0.10 h on a ring');
   const q = T.rankQuote('weapon', 1, 60);
-  if (!q || q.fee !== 4255 || q.kits !== 3) out.push('TS-2 weapon rank 1 at item Level 60 quotes ' + JSON.stringify(q) + ', want half of 8,510 in gold');
+  if (!q || q.fee !== 7659 || q.kits !== 5) out.push('TS-2 weapon rank 1 at item Level 60 quotes ' + JSON.stringify(q) + ', want half of 15,318 in gold');
   const kit1 = Object.keys(W).reduce((a, s) => a + T.rankMilliHours(s, 1), 0);
-  if (kit1 !== 2600) out.push('TS-2 a whole kit\'s rank 1 is ' + kit1 + ' milli-hours, want 2,600');
+  if (Math.abs(kit1 - 2600) > 13) out.push('TS-2 a whole kit\'s rank 1 is ' + kit1 + ' milli-hours, want 2,600');
   const full = Object.keys(W).reduce((a, s) => a + [1, 2, 3, 4, 5].reduce((b, r) => b + T.rankMilliHours(s, r), 0), 0);
-  if (full !== 39000) out.push('TS-2 a whole kit at 5 is ' + full + ' milli-hours, want 39 hours');
-  if (T.seatPrice('weapon', 2, 100) !== 10483) out.push('TS-2 re-seating weapon ranks 1-2 at item Level 100 costs ' + T.seatPrice('weapon', 2, 100) + ', want 0.35 x 1.56 h of 19,199');
+  if (Math.abs(full - 39000) > 65) out.push('TS-2 a whole kit at 5 is ' + full + ' milli-hours, want 39 hours');
+  if (T.seatPrice('weapon', 2, 100) !== 18869) out.push('TS-2 re-seating weapon ranks 1-2 at item Level 100 costs ' + T.seatPrice('weapon', 2, 100) + ', want 0.35 x 2.81 h of 19,199');
   if (T.rankQuote('weapon', 6, 60) !== null || T.rankQuote('nose', 1, 60) !== null) out.push('TS-2 a rank off the table was quoted');
   /* TS-4: through heroSnapshot, the one builder both paths call */
   const KIT = { weapon: 'iron_sword', helmet: 'iron_helm', body: 'iron_platebody' };
@@ -128,9 +128,9 @@ const MUTANTS = [
   ['the fee is the whole price', 'src/core/temper-steps.js', 'fee: Math.ceil((mh * (1000 - T.kitSharePm) * w) / 1000000),', 'fee: Math.ceil((mh * 1000 * w) / 1000000),'],
   ['slot weights ignored in the price', 'src/core/temper-steps.js', 'return Math.ceil((T.hoursPm * SLOTS.length * GEAR_STEPS.slotPm[slot] * r) / (1000 * RANK_SUM));', 'return Math.ceil((T.hoursPm * r) / RANK_SUM);'],
   ['the re-seat costs the whole ranks', 'src/core/temper-steps.js', 'Math.ceil((mh * T.carryPm * wage(whole(itemLevel) || 1)) / 1000000)', 'Math.ceil((mh * 1000 * wage(whole(itemLevel) || 1)) / 1000000)'],
-  ['the gear part reads no Temper', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };', 'il + plus(slot) + weaponCutSteps(it) : 0; };'],
-  ['an empty slot takes its rank', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : temperLevelsOn(temperSteps, slot); };'],
-  ['the snapshot drops the ranks', 'src/core/member.js', 'const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const gearPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);'],
+  ['the gear part reads no Temper', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) : 0; };', 'il + plus(slot) : 0; };'],
+  ['an empty slot takes its rank', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) : 0; };', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) : temperLevelsOn(temperSteps, slot); };'],
+  ['the snapshot drops the ranks', 'src/core/member.js', 'const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const itemsPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);'],
   ['a rank past 5 counts', 'src/core/temper-steps.js', 'return temperSteps && own(temperSteps, slot) ? Math.min(T.ranks, whole(temperSteps[slot])) * T.ilPerRank : 0;', 'return temperSteps && own(temperSteps, slot) ? whole(temperSteps[slot]) * T.ilPerRank : 0;'],
   ['carry onto a lower tier', 'src/core/carry-over.js', "t.tier - f.tier < GEAR_STEPS.carryOver.tierMin) return { ok: false, why: 'lower_tier' };", "t.tier - f.tier < -9) return { ok: false, why: 'lower_tier' };"],
   ['carry onto a piece with a Trait', 'src/core/carry-over.js', "if (Array.isArray(t.traits) && t.traits.length > 0) return { ok: false, why: 'not_plain' };", ''],

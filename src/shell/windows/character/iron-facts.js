@@ -16,7 +16,7 @@ import { MATERIAL_TIERS } from '../../../data/gear-tiers.js';
 import { ROAD_RULES } from '../../../data/roads.js';
 import { signatureRuleOf } from '../../item-lore.js';
 import { huntRows } from '../../hunt-list.js';
-import { nextTalent, talentsOf } from '../../../session/talent-sections.js';
+import { nextTalent, talentsOf, talentCritPct } from '../../../session/talent-sections.js';
 import { characterSheetOf, heroVitalsOf, levelOf, runFallsOf } from '../../../session/character-sections.js';
 import { buffsOf, skillLevelsOf, equipmentOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
@@ -41,7 +41,8 @@ export function combatFacts(cs) {
   const s = characterSheetOf(cs);
   if (!s || !s.combat) return null;
   const sent = (cs.read('character_sheet') || {}).combat || {}, pct = (v) => (Number.isFinite(v) && v >= 0 ? v : null);
-  return { ...s.combat, physicalPct: pct(sent.physical_pct), elementalPct: pct(sent.elemental_pct) };
+  const crit = s.combat.critPct, talents = crit === null || crit === undefined ? 0 : talentCritPct(cs, (levelOf(cs) || {}).level || 1);
+  return { ...s.combat, critTalents: talents, physicalPct: pct(sent.physical_pct), elementalPct: pct(sent.elemental_pct) };
 }
 
 /** The four combat skills in the sheet's order: [{ id, name, level, frac, left, parts, unlock, worth }]; `left` null once mastered, `parts` the +skill

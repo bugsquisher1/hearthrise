@@ -523,7 +523,7 @@ const cases = {
       'ash_collar', 'fresh_ash', 'watering_round', 'chalk_line', 'timbered_back', 'stitched_hide']) {
       const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
-      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,
+      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(),
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
         onWindow: (out) => {
           for (const m of out.members) unit[m.hunt.unit_id] = m.key.split(':')[1];

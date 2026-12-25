@@ -42,7 +42,7 @@ export function formulaPage(k, L, R, o) {
     rating() {
       head('book.formula_rating'); rule(t('book.rule_rating')); head('book.item_level'); row(t('book.each_il_over'), '+' + dec(T.over)); row(t('book.each_il_under'), '−' + dec(T.under));
       head('book.expected_skill'); row(t('book.weapon_skill'), t('book.of_level', { pct: pct(T.usual.weapon) })); row(t('book.weapon_skill_shield'), t('book.of_level', { pct: pct(T.usual.shield) })); row(t('book.defense_level'), t('book.of_level', { pct: pct(T.usual.defense) })); row(t('book.defense_shield'), t('book.of_level', { pct: pct(T.usual.guard) }));
-      head('book.skill_difference'); row(t('book.each_skill_first', { n: T.full }), '±' + dec(T.skill)); row(t('book.each_skill_past', { n: T.full }), '±' + dec(T.past)); row(t('book.each_skill_gear'), '+' + dec(T.skill)); head('book.armor'); row(t('book.heavy'), t('book.heavy_does')); row(t('book.light'), t('book.light_does'));
+      head('book.skill_difference'); row(t('book.each_skill_over'), '+' + dec(T.skill)); row(t('book.each_skill_first', { n: T.full }), '−' + dec(T.skill)); row(t('book.each_skill_past'), '−' + dec(T.past)); row(t('book.each_skill_gear'), '+' + dec(T.skill)); head('book.armor'); row(t('book.heavy'), t('book.heavy_does')); row(t('book.light'), t('book.light_does'));
       example([[t('book.level'), whole(x.level)], [t('book.item_level'), whole(x.il)], [t('book.weapon_skill'), whole(x.skill)]], t('book.formula_rating'), dec(made));
     },
     blow() {

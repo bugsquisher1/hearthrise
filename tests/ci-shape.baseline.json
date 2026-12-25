@@ -444,6 +444,7 @@
     "node tests/rare-storage-db.mjs": "db-replay-17",
     "node tests/read-receipts.mjs": "client-guards",
     "node tests/readonly-rpc.mjs": "db-replay-2",
+    "node tests/real-parties.mjs": "economy-selftests-5",
     "node tests/realtime-cost.mjs": "db-replay-3",
     "node tests/recovery-relief-guard.mjs": "client-guards",
     "node tests/recruit-company.mjs": "db-replay",

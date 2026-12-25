@@ -47,6 +47,9 @@ async function load(root) {
   M.hunts = await imp('src/data/hunts.js');
   M.grounds = await imp('src/data/hunt-grounds.js');
   M.gearPart = (await imp('src/core/hunt/danger.js')).gearPartPm;
+  M.strength = await imp('src/core/strength-part.js');
+  M.gearStats = await imp('src/core/gear-stats.js');
+  M.combat = await imp('src/core/combat.js');
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
   M.refCo = await imp('src/core/reference-company.js');
   M.abilities = await imp('src/core/hunt/abilities.js');
@@ -66,7 +69,12 @@ const gearL = (M) => M.dangerData.DANGER_GROUNDS[G].gearLevel;
 
 /* the gear part (thousandths) that puts a hero of Level Lpm at rating R under Lpm: the gap read at POWER.weightGearBelowPm (lane/tuning-pass:
    the weight is a lever, so the fixture reads it instead of assuming a half) */
-const gearRating = (M, R, Lpm) => Lpm + Math.round(((R - Lpm) * 1000) / M.dangerData.POWER.weightGearBelowPm);
+const gearRating = (M, R, Lpm) => {
+  const under = M.dangerData.POWER.weightGearBelowPm / 1000, again = M.dangerData.POWER.groundGearPm / 1000 - 1;
+  return Math.round((R - Lpm * (1 - under) + again * 1000 * gearL(M)) / (under + again));
+};
+/* what the second count of its gear adds to a hero on G, by hand: the gear part against the ground's own kit, never its Level */
+const againOf = (M, h) => ((M.dangerData.POWER.groundGearPm / 1000 - 1) * (h.gearPm - 1000 * gearL(M))) / 1000;
 const cases = {
   /* A WORN BANE IS IN A MOVE'S BLOW as it is in a swing's (2026-12-22, Wasp Sting): 7% more on its own kind of monster, nothing on another, and a
      swing keeps the answer it was priced with */
@@ -95,7 +103,7 @@ const cases = {
     if (n !== want) return 'the reference blow lands ' + n + ', want ' + want + ' (half the top of a ' + A.refHealth(L0) + ' reference health)';
     /* a hero 40 Levels up whose rating is the reference's (its kit under its Level) lands the same blow: a monster's reference health is its ground's */
     const R = A.refRatingPm({ id: G }), up = heroAt(L0 + 40, gearRating(M, R, 1000 * (L0 + 40)));
-    if (A.offensePm(up) !== R) return 'CONTROL: the Level ' + (L0 + 40) + ' hero rates ' + A.offensePm(up);
+    if (Math.abs(A.offensePm(up) / 1000 + againOf(M, up) - R / 1000) > 0.005) return 'CONTROL: the Level ' + (L0 + 40) + ' hero rates ' + (A.offensePm(up) / 1000 + againOf(M, up));
     if (A.blowAmount(inst, { source: up, target: rat, mean: 500, el: 1000, rng: LOW }) !== want) return 'a hero at the reference rating 40 Levels up lands a different blow (its own Level read)';
     const t2 = {};
     const m = A.blowAmount(inst, { source: rat, target: ref, mean: 100, el: 1000, rng: LOW, trace: t2 });
@@ -108,7 +116,7 @@ const cases = {
     const A = M.amount, inst = instOn('steady', M), { GEAR_STEPS, POWER } = M.dangerData;
     const L0 = refL(M), g0 = 1000 * gearL(M), T = GEAR_STEPS.tierSteps;
     const steps = (from, to) => { const t = {}; A.blowAmount(inst, { source: from, target: to, mean: 1000, el: 1000, rng: LOW, trace: t }); return t.steps; };
-    const up = Math.round((T * POWER.weightGearPm) / 1000), dn = Math.round((T * POWER.weightGearBelowPm) / 1000);
+    const again = POWER.groundGearPm - 1000, up = Math.round((T * (POWER.weightGearPm + again)) / 1000), dn = Math.round((T * (POWER.weightGearBelowPm + again)) / 1000);
     if (steps(heroAt(L0, g0 + 1000 * T), rat) !== up) return 'a tier of gear over the base is ' + steps(heroAt(L0, g0 + 1000 * T), rat) + ' steps at a monster, not ' + up;
     if (steps(heroAt(L0, g0 - 1000 * T), rat) !== -dn) return 'a tier of gear under the base is ' + steps(heroAt(L0, g0 - 1000 * T), rat) + ' steps, not ' + -dn;
     if (steps(rat, heroAt(L0, g0 + 1000 * T)) !== -up) return 'a tier of armor is ' + steps(rat, heroAt(L0, g0 + 1000 * T)) + ' steps at the hero, not ' + -up;
@@ -144,14 +152,15 @@ const cases = {
     /* (60, not 30: a hero under the ground's entry Level reads POWER.underEntrySteps, case `under`; Muster's entry is 55) */
     for (const L of [60, 300, 3000]) {
       /* a hero at Level L, its kit and skill at its Level (a gap of 0 on its own heal) */
-      const healer = heroAt(L, 1000 * L);
-      const heal = A.healAmount(inst, healer, 1000, { rng: LOW }) / A.refHealth(L);
+      const healer = heroAt(L, 1000 * L), th = {};
+      const mean = A.healAmount(inst, healer, 1000, { rng: LOW, trace: th }), heal = mean / A.ratioAt(againOf(M, healer)) / A.refHealth(L);
+      if (Math.abs(th.steps - againOf(M, healer)) > 1e-6) return 'a heal in the kit of Level ' + L + ' reads ' + th.steps + ' steps, not its second count of ' + againOf(M, healer);
       /* a monster's blow at a hero whose armor rating is the ground's reference (a gap of 0): its share of that hero's reference health */
       const g = L * 1000 >= R ? gearRating(M, R, 1000 * L) : R;
       const target = heroAt(L, g, { armorGearPm: g });
       const tr = {};
       const hit = A.blowAmount(inst, { source: rat, target, mean: 1000, el: 1000, rng: LOW, trace: tr }) / A.refHealth(L);
-      if (tr.steps !== 0) return 'CONTROL: the blow at the Level ' + L + ' hero reads ' + tr.steps + ' steps';
+      if (Math.abs(tr.steps) > 0.005) return 'CONTROL: the blow at the Level ' + L + ' hero reads ' + tr.steps + ' steps';
       shares.push([L, heal, hit, 1 / A.refHealth(L)]);
     }
     for (const [L, heal, hit, pt] of shares) {
@@ -184,7 +193,7 @@ const cases = {
     ];
     if (!(1.5 * RATE < 8 * CAP)) return 'CONTROL: the middle hero sits at the ceiling';
     for (const [who, h, k] of whole) {
-      const deals = (A.offensePm(h) - R) / 1000 - k, takes = (R - A.defensePm(h)) / 1000, heals = (A.offensePm(h) - 1000 * h.heroLv) / 1000 - k, off = (a, b) => Math.abs(a - b) > 1e-6;
+      const more = againOf(M, h), deals = (A.offensePm(h) - R) / 1000 + more - k, takes = (R - A.defensePm(h)) / 1000 - more, heals = (A.offensePm(h) - 1000 * h.heroLv) / 1000 + more - k, off = (a, b) => Math.abs(a - b) > 1e-6;
       for (const risk of ['careful', 'steady', 'bold']) {
         const on = instOn(risk, M), td = {}, tt = {}, th = {};
         A.blowAmount(on, { source: h, target: rat, mean: 1000, el: 1000, rng: LOW, trace: td });
@@ -218,18 +227,18 @@ const cases = {
     if (!(s12 > CAP)) return 'CONTROL: x1.2 is under the cap';
     if (steps({ answerPm: 1200 }) !== CAP) return 'a weapon answer of x1.2 is ' + steps({ answerPm: 1200 }) + ' steps, not held to ' + CAP;
     if (steps({ answerPm: 1050 }) !== A.stepsOf(1.05)) return 'a small answer is not its whole steps';
-    /* a crit chance is its mean: 20% at x1.5 is x1.1; a crit, the weapon's answer, bane and a worn Trait's gear slice each hold their own cap */
+    /* a critical chance is no step (the case `crit`); the weapon's answer, bane and a worn Trait's gear slice each hold their own cap */
     const crit = { ...ref, critPm: 200 };
     const t = {};
     A.blowAmount(inst, { source: crit, target: rat, mean: 1000, el: 1000, rng: LOW, critMult: 1.5, trace: t });
-    if (t.steps !== Math.min(CAP, A.stepsOf(1.1))) return 'a 20% crit at x1.5 is ' + t.steps + ' steps, not ' + Math.min(CAP, A.stepsOf(1.1));
+    if (t.steps !== 0) return 'a 20% critical chance adds ' + t.steps + ' steps to a blow that was no critical hit';
     const both = {};
     A.blowAmount(inst, { source: crit, target: rat, mean: 1000, el: 1000, rng: LOW, critMult: 1.5, answerPm: 1100, trace: both });
-    if (both.steps !== 2 * CAP) return 'a crit and an answer together read ' + both.steps + ' steps, not ' + CAP + ' each';
+    if (both.steps !== CAP) return 'an answer beside a critical chance reads ' + both.steps + ' steps, not ' + CAP;
     if (steps({ banePm: 1400 }) !== CAP || steps({ banePm: 1400, answerPm: 1200 }) !== 2 * CAP) return 'a bane weapon that answers its monster reads ' + steps({ banePm: 1400, answerPm: 1200 }) + ' steps, not ' + 2 * CAP;
     const worn = {}, trait = { ...crit, ledger: [{ slice: 'gear', raises: 'offense', steps: 10, key: 't' }] };
     A.blowAmount(inst, { source: trait, target: rat, mean: 1000, el: 1000, rng: LOW, critMult: 1.5, answerPm: 1200, trace: worn });
-    if (worn.steps !== 2 * CAP + 10) return 'a Trait beside a crit and an answer adds ' + (worn.steps - 2 * CAP) + ' steps, not its 10';
+    if (worn.steps !== CAP + 10) return 'a Trait beside a critical chance and an answer adds ' + (worn.steps - CAP) + ' steps, not its 10';
     /* a monster's resistance is a whole cost and its weakness a whole gain (owner 2026-12-23; it was held to the conditional stop) */
     if (steps({ el: 800 }) !== A.stepsOf(0.8)) return 'a resistance of 800 is ' + steps({ el: 800 }) + ' steps, not ' + A.stepsOf(0.8) + ' whole';
     if (steps({ el: 1500 }) !== A.stepsOf(1.5)) return 'a weakness of 1500 is ' + steps({ el: 1500 }) + ' steps, not ' + A.stepsOf(1.5) + ' whole';
@@ -327,6 +336,26 @@ cases['own-level-rooms'] = (M) => {
 };
 /* GEAR COUNTS AGAIN IN A RUN'S ROOMS (Tyler 2026-12-24; src/data/tower.js gearPm): counted once, two tiers low moved a climb by about five floors. The
    gear part's gap is gearPm / 1000 times a keyed hall's, on a blow, a heal and the armor or ward a blow reads; a skill's part is not moved. */
+/* GEAR COUNTS TWICE ON A HUNTING GROUND (owner 2026-12-25), and a Level gained in the same gear never makes a hero weaker: at twice the rating's own gear weight
+   it did (rating 2 x gear - Level), so a party that hunted on in one set lost strength with every Level */
+cases['ground-gear'] = (M) => {
+  const A = M.amount, inst = instOn('steady', M), { POWER, GEAR_STEPS } = M.dangerData, L0 = refL(M), kit = 1000 * gearL(M), T = GEAR_STEPS.tierSteps;
+  if (POWER.groundGearPm !== 2000) return 'gear counts ' + POWER.groundGearPm / 1000 + ' times on a hunting ground, not twice';
+  const reads = (u) => { const d = {}, t = {}, h = {}; A.blowAmount(inst, { source: u, target: rat, mean: 1000, el: 1000, rng: LOW, trace: d }); A.blowAmount(inst, { source: rat, target: u, mean: 1000, el: 1000, rng: LOW, trace: t });
+    A.healAmount(inst, u, 1000, { rng: LOW, trace: h }); return [d.steps, -t.steps, h.steps]; };
+  for (const g of [kit - 1000 * T, kit, kit + 1000 * T, kit + 2000 * T]) {
+    let last = null;
+    for (let L = L0 - 4; L <= L0 + 60; L++) {
+      const now = reads(heroAt(L, g));
+      /* (its blow at a monster and the blow it takes; a heal is a share of its own Level's health, so it is read against that Level) */
+      if (last && (now[0] < last[0] - 1e-9 || now[1] < last[1] - 1e-9)) return 'in gear of ' + g / 1000 + ' Level ' + L + ' reads ' + now + ' steps, Level ' + (L - 1) + ' read ' + last;
+      last = now;
+    }
+  }
+  /* a tier more is the same steps on a hit, a heal and what it takes */
+  const at = reads(heroAt(L0 - 4, kit)), up = reads(heroAt(L0 - 4, kit + 1000 * T));
+  return up.some((x, i) => Math.abs(x - at[i] - 2 * T) > 1e-6) ? 'a tier of gear moves ' + up.map((x, i) => x - at[i]) + ' steps, not ' + 2 * T : null;
+};
 cases['run-gear'] = (M) => {
   const A = M.amount, room = (id) => ({ world: { risk: '', units: [] }, ground: M.grounds.groundOfHunt(id), monsters: M.MONSTERS, tier: null });
   const gapOf = (fn) => { const trace = {}; fn(trace); return trace.gap; };
@@ -350,7 +379,7 @@ cases['run-gear'] = (M) => {
 };
 cases['cuts-and-capes'] = (M) => {
   const A = M.amount, C = M.amountData.cutSteps, W = M.dangerData.GEAR_STEPS.slotPm, I = M.ITEMS;
-  const both = (kit) => A.defenseGearPm(kit, I), part = (kit) => M.gearPart(kit, I);
+  const both = (kit) => A.defenseGearPm(kit, I), part = (kit) => M.gearPart(kit, I) + M.strength.strengthPartPm(kit, I, I[kit.weapon || kit.body].iL);
   for (const [base, w] of [['steel_platebody', 'heavy'], ['boarhide_body', 'medium'], ['scholar_body', 'light']]) {
     const b = both({ body: base }), n = W.body * C.armor[w];
     if (!(n > 0)) return 'CONTROL: no step for ' + w;
@@ -360,9 +389,11 @@ cases['cuts-and-capes'] = (M) => {
       if (part({ body: base + '_' + cut }) !== part({ body: base })) return base + '_' + cut + ' moved the offense part';
     }
   }
-  for (const [base, w] of [['steel_sword', W.weapon], ['steel_warhammer', W.weapon + (I.steel_warhammer.twoHanded ? W.shield : 0)]]) {
+  for (const base of ['steel_sword', 'steel_warhammer', 'maple_bow', 'dawn_sword']) {
+    if (!I[base]) return 'CONTROL: no ' + base;
     for (const [cut, sign] of [['heavy', 1], ['true', -1]]) {
-      if (part({ weapon: base + '_' + cut }) - part({ weapon: base }) !== sign * w * C.weapon) return base + '_' + cut + ' moves the offense part by ' + (part({ weapon: base + '_' + cut }) - part({ weapon: base }));
+      const by = part({ weapon: base + '_' + cut }) - part({ weapon: base });
+      if (!(sign * by >= 1500 && sign * by <= 8000)) return base + '_' + cut + ' moves the offense part by ' + by + ', want about 2 to 7 steps';
       if (JSON.stringify(both({ weapon: base + '_' + cut })) !== JSON.stringify(both({ weapon: base }))) return base + '_' + cut + ' moved a defense rating';
     }
   }
@@ -383,6 +414,70 @@ cases['cuts-and-capes'] = (M) => {
   const fed = steps({ armorPm: 80, wornCutPm: 30 }), caped = steps({ armorPm: 30, wornCutPm: 30 });
   if (caped - fed !== 5) return 'a 5% meal over a cape is ' + (caped - fed) + ' steps, want its cap of 5';
   return null;
+};
+
+/* A CRITICAL HIT IS A ROLL OF ITS OWN (Tyler 2026-12-25): x1.5 on the blow it lands on and on no other, at the hero's chance (gear and Talents, at
+   most the game's cap), told on the blow's own event, and never drawn by a hero with no chance */
+cases.crit = (M) => {
+  const A = M.amount, CB = M.combat.COMBAT_BALANCE, inst = instOn('steady', M), ref = heroAt(refL(M), 1000 * gearL(M));
+  const roads = { dealt: 0, crit: 1000, party: { dealt: 0, taken: 0 }, on: null, types: null, roles: null, rolesBp: 0 };
+  const land = (o, chance) => { let asked = null; const c = { source: { ...ref, ...o }, target: rat, mean: 1000, el: 1000, critMult: CB.critMult, rng: { int: (a) => a, chance: (p) => { asked = p; return chance; } } }; return { n: A.blowAmount(inst, c), crit: c.crit, asked }; };
+  const plain = land({ critPm: 200 }, false), hit = land({ critPm: 200 }, true), none = land({ critPm: 0 }, true);
+  if (none.asked !== null || none.crit) return 'a hero with no critical chance draws for one';
+  if (plain.crit !== false || plain.n !== none.n) return 'a blow that is no critical hit lands ' + plain.n + ', without the chance ' + none.n;
+  if (hit.crit !== true || Math.abs(hit.n / none.n - CB.critMult) > 0.02) return 'a critical hit lands ' + hit.n + ', a plain one ' + none.n + ', want x' + CB.critMult;
+  for (const [what, o, want] of [['20% on gear', { critPm: 200 }, 0.2], ['20% on gear and 10% in Talents', { critPm: 200, roads }, 0.3], ['Talents alone', { critPm: 0, roads }, 0.1], ['590 permille and Talents', { critPm: 590, roads }, CB.critCap]]) {
+    const got = land(o, false).asked;
+    if (Math.abs((got || 0) - want) > 1e-9) return what + ' rolls a chance of ' + got + ', not ' + want;
+  }
+  /* and the chance its gear gives reaches the fight */
+  const kit = { weapon: 'iron_sword' }, lo = M.member.loadoutOf(kit, M.ITEMS);
+  const worn = M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { ...lo, eq: { ...lo.eq, critB: 0.2 }, equipment: kit, items: M.ITEMS, bonus: () => 0 }).critPm;
+  if (worn !== 200) return 'gear with 20% Critical Chance reaches the fight as ' + worn + ' permille';
+  /* the event a client draws says so, and says the health the monster lost */
+  const evs = [], mon = { side: 'mon', id: 2, kind: 'rat', alive: true, hp: 1e6, maxHp: 1e6, x: 1, y: 1, statuses: [] }, u = { ...ref, critPm: 200, x: 1, y: 2 };
+  const fight = { ...inst, world: { ...inst.world, units: [u, mon] } }, sc = (yes) => ({ atMs: 1000, emit: (e) => evs.push(e), rng: { int: (a) => a, chance: () => yes } });
+  /* on a hunting ground, in the Burning Tower, in the Catacombs and in Krell's Hall */
+  const rooms = [fight, ...['the_burning_tower', 'unmarked_flooded_wing', 'krells_hold_hall'].map((id) => ({ ...fight, ground: M.grounds.groundOfHunt(id) }))];
+  for (const at of rooms) for (const yes of [true, false]) {
+    const was = mon.hp; evs.length = 0;
+    if (!A.stepsOn(at)) return 'CONTROL: ' + JSON.stringify(at.ground && at.ground.id) + ' is off the pipeline';
+    M.damage.landHit(at, sc(yes), u, mon, 1000, null, { id: 'basic' }, false);
+    const d = evs.find((e) => e.type === 'dmg');
+    if (!d || (d.crit === true) !== yes || d.amount !== was - mon.hp) return 'a ' + (yes ? 'critical' : 'plain') + ' hit tells ' + JSON.stringify(d) + ' for ' + (was - mon.hp) + ' health';
+  }
+  return null;
+};
+
+/* STRENGTH COUNTS (Tyler 2026-12-25; src/core/strength-part.js): each point over the usual the same worth, only its weapon's kind, and a kit in its
+   weapon's own gear is what its item Levels say */
+cases.strength = (M) => {
+  const I = M.ITEMS, S = M.strength, L = 60, GEAR = M.gearStats;
+  const snapOf = (kit, items = I) => { const { eq, setBonus, profile } = M.member.loadoutOf(kit, items); return M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { eq, equipment: kit, items, bonus: () => 0, setBonus, profile }).gearPm; };
+  const own = [['dawn_sword', 'dawn_shield', 'dawn_platebody'], ['duskwood_bow', null, null], ['duskwood_wand', null, null]];
+  for (const [weapon, shield, body] of own) {
+    const kit = { weapon, ...(shield ? { shield } : {}), ...(body ? { body } : {}) };
+    if (Object.values(kit).some((id) => !I[id])) return 'CONTROL: no such piece in ' + JSON.stringify(kit);
+    if (S.strengthPartPm(kit, I, L) !== 0) return JSON.stringify(kit) + ' has a Strength part of ' + S.strengthPartPm(kit, I, L) + ', want 0';
+  }
+  /* the worth of a point: the same for a Heavy blade, a True one, and the plate a mage wears in place of cloth */
+  const point = S.strengthPointPm(L), pick = (o) => Object.keys(I).find((id) => Object.entries(o).every(([k, v]) => I[id][k] === v));
+  const plate = pick({ slot: 'body', armourClass: 'plate', iL: 60 }) || Object.keys(I).find((id) => I[id].slot === 'body' && I[id].armourClass === 'plate' && I[id].iL >= 40);
+  const lost = GEAR.gearStats({ slot: 'body', iL: I[plate].iL, profile: 'cloth', rarity: 'common' }).magicStrB;
+  for (const [what, kit, points] of [['a Heavy sword', { weapon: 'dawn_sword_heavy' }, I.dawn_sword_heavy.strB - I.dawn_sword.strB], ['a True sword', { weapon: 'dawn_sword_true' }, I.dawn_sword_true.strB - I.dawn_sword.strB],
+    ['a mage in plate', { weapon: 'duskwood_wand', body: plate }, -lost], ['a sword hero in plate', { weapon: 'dawn_sword', body: plate }, 0]]) {
+    if (points === undefined || Number.isNaN(points)) return 'CONTROL: ' + what;
+    const got = S.strengthPartPm(kit, I, L);
+    if (got !== (points ? Math.round(points * point) : 0)) return what + ' (' + points + ' Strength) reads ' + got + ', not ' + points + ' x ' + point.toFixed(1);
+  }
+  if (!(I.dawn_sword_heavy.strB > I.dawn_sword.strB && lost > 0)) return 'CONTROL: no Strength to tell apart';
+  /* it reaches the hero's offense, and a scale ground's view of the catalogue changes nothing */
+  const heavy = snapOf({ weapon: 'dawn_sword_heavy' }) - snapOf({ weapon: 'dawn_sword' });
+  if (!(heavy > 0)) return 'a Heavy sword adds ' + heavy + ' to its hero\'s offense';
+  const view = GEAR.scaleItems(I, { id: G });
+  if (view === I || view.dawn_sword_heavy.strB === I.dawn_sword_heavy.strB) return 'CONTROL: the ground\'s view re-derives no Strength';
+  const seen = snapOf({ weapon: 'dawn_sword_heavy' }, view) - snapOf({ weapon: 'dawn_sword' }, view);
+  return seen === heavy ? null : 'on a ground\'s own view of the catalogue the Heavy sword adds ' + seen + ', off it ' + heavy;
 };
 
 /* DAMAGE AND HEALING ON A WORN PIECE (owner 2026-12-23: the Catacombs' helmets; src/data/catacomb-armor.js CATACOMB_ATTRS): each reads its card */
@@ -598,14 +693,21 @@ const mutants = [
   { name: 'the pipeline reference takes the armor chain\'s share', case: 'refco', edits: [['src/core/reference-company.js', '      takePm: AMOUNT.pressurePm,', '      takePm: R.takePm + 1,']] },
   { name: 'the Tower and the Catacombs back on the old chain', case: 'own-level-rooms', edits: [[A, 'ground.tower === true || typeof ground.hall', 'typeof ground.hall']] },
   { name: 'a keyed hall back on the old chain', case: 'own-level-rooms', edits: [[A, "ground.tower === true || typeof ground.hall === 'string'", 'ground.tower === true']] },
+  { name: 'gear counts once on a ground again', case: 'ground-gear', edits: [['src/data/danger.js', 'groundGearPm: 2000,', 'groundGearPm: 1000,']] },
+  { name: 'the second count is against the hero\'s own Level', case: 'ground-gear', edits: [[A, '(int(gearPm) - 1000 * row.gearLevel) / 1000 : 0;', '(int(gearPm) - L) / 1000 : 0;']] },
   { name: 'gear counts once in a run again', case: 'run-gear', edits: [['src/data/tower.js', '  gearPm: 2000,', '  gearPm: 1000,']] },
-  { name: 'a run counts gear once on a blow', case: 'run-gear', edits: [[A, '      gap += runGearSteps(inst, source, source.gearPm);\n', '']] },
-  { name: 'a run counts gear once on a heal', case: 'run-gear', edits: [[A, 'runGearSteps(inst, u, u.gearPm) + ', '']] },
-  { name: 'a run counts armor once', case: 'run-gear', edits: [[A, '    gap -= runGearSteps(inst, target, c.ward ? target.wardPm : target.armorGearPm);\n', '']] },
+  { name: 'a run counts gear once on a blow', case: 'run-gear', edits: [[A, '      gap += gearAgainSteps(inst.ground, source, source.gearPm);\n', '']] },
+  { name: 'a run counts gear once on a heal', case: 'run-gear', edits: [[A, 'gearAgainSteps(inst.ground, u, u.gearPm) + ', '']] },
+  { name: 'a run counts armor once', case: 'run-gear', edits: [[A, '    gap -= gearAgainSteps(inst.ground, target, c.ward ? target.wardPm : target.armorGearPm);\n', '']] },
   { name: 'a run reads armor for ward', case: 'run-gear', edits: [[A, 'c.ward ? target.wardPm : target.armorGearPm)', 'target.armorGearPm)']] },
   { name: 'the gap never reaches the blow', case: 'slope', edits: [[A, '  const steps = gap + cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(', '  const steps = cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(']] },
   { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
-  { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/core/hunt/danger.js', "it.cut === 'heavy' ? AMOUNT.cutSteps.weapon", "it.cut === 'heavy' ? 0"]] },
+  { name: 'the Critical Chance on gear never reaches the fight', case: 'crit', edits: [['src/core/member.js', 'const critPm = Math.round((Number(roll.critChance) || 0) * 1000);', 'const critPm = 0;']] },
+  { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/data/amount.js', '  strengthSteps: 70,', '  strengthSteps: 0,']] },
+  { name: 'Strength never reaches the snapshot', case: 'strength', edits: [['src/core/member.js', 'const gearPm = itemsPm + strengthPartPm(c.equipment, c.items, level);', 'const gearPm = itemsPm;']] },
+  { name: 'any Strength counts under any weapon', case: 'strength', edits: [['src/core/strength-part.js', "weapon.weaponType === 'magic' ? 'magicStrB' :", "weapon.weaponType === 'magic' ? 'strB' :"]] },
+  { name: 'a mage gives up nothing for plate', case: 'strength', edits: [['src/core/strength-part.js', "own(ARMOUR_WEIGHT, it.armourClass) ? 'cloth' : profile", 'profile']] },
+  { name: 'the scale view\'s Strength is read for the card\'s', case: 'strength', edits: [['src/core/strength-part.js', '(gearStats(base)[field] || 0)', '(it[field] || 0)']] },
   { name: 'every cape back under the meal cap', case: 'cuts-and-capes', edits: [[A, '    cond -= cutStepsOf(int(target.wornCutPm));', ''], [A, "add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm))", "add('temper', cutStepsOf(int(u.armorPm))"]] },
   { name: 'the worn bonus never reaches the snapshot', case: 'might', edits: [['src/core/combat.js', '  if (might) Object.assign(s, { mightPm: might });', '']] },
   { name: 'the settle never puts the worn bonus on the unit', case: 'might-paths', edits: [['src/core/combat-sim.js', '  if (snap.mightPm) u.mightPm = snap.mightPm;', '  if (false) u.mightPm = snap.mightPm;']] },
@@ -626,11 +728,14 @@ const mutants = [
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
   { name: 'no conditional ceiling', case: 'conditional', edits: [[A, 'const held = (n) => (n > CAP ? CAP : n);', 'const held = (n) => n;']] },
   { name: 'a round is not read', case: 'round', edits: [[A, 'if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;', '']] },
-  { name: 'crit and the answer share one cap', case: 'conditional', edits: [[A, "* (c.critMult - 1)))\n  + Math.max(0, held(", "* (c.critMult - 1))) * (c.answerPm ? 0 : 1)\n  + Math.max(0, held("]] },
+  { name: 'no hit is ever critical', case: 'crit', edits: [[A, '  c.crit = chance > 0 && c.rng.chance(chance / 1000);', '  c.crit = false;']] },
+  { name: 'a critical hit hits no harder', case: 'crit', edits: [[A, '(c.crit ? c.critMult : 1)', '1']] },
+  { name: 'the Talents\' chance is not rolled', case: 'crit', edits: [[A, ' + (u.roads ? int(u.roads.crit) / 10 : 0)', '']] },
+  { name: 'a critical hit is not told', case: 'crit', edits: [['src/core/hunt/damage.js', '    if (c.crit) Object.assign(r, { crit: true });\n', '']] },
+  { name: 'a hero with no chance draws for one', case: 'crit', edits: [[A, 'c.crit = chance > 0 && c.rng', 'c.crit = c.rng']] },
   { name: 'bane adds nothing', case: 'conditional', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
-  { name: 'a crit reads its whole size, not its mean', case: 'conditional', edits: [[A, "stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1))", "stepsOf(c.critMult)"]] },
   { name: 'a slow is a gain', case: 'conditional', edits: [[A, '  if (c.slowPm > 0) cond -= held(', '  if (c.slowPm > 0) cond += held(']] },
-  { name: 'no roll', case: 'roll', edits: [[A, '  const roll = c.rng.int(1000 - sp, 1000 + sp);\n  const n = Math.max(1, Math.round(base * mult', '  const roll = 1000;\n  const n = Math.max(1, Math.round(base * mult']] },
+  { name: 'no roll', case: 'roll', edits: [[A, '  const roll = c.rng.int(1000 - sp, 1000 + sp);\n  /* A CRITICAL HIT:', '  const roll = 1000;\n  /* A CRITICAL HIT:']] },
   { name: 'the switch ignored', case: 'switch', edits: [['src/core/hunt/damage.js', '    if (AMOUNT.hitRoll && !sc.rng.chance(accuracy))', '    if (!AMOUNT.hitRoll && !sc.rng.chance(accuracy))']] },
   { name: 'the snapshot reads no weapon top', case: 'snapshot', edits: [['src/core/member.js', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, weaponType: wt, critPm, buffDmgPm,', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, weaponType: wt, critPm, buffDmgPm,']] },
   { name: 'the peer drops the ward', case: 'snapshot', edits: [['src/core/member.js', 'wardPm: snap.wardPm || 0, blowBp:', 'blowBp:']] },

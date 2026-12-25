@@ -20,6 +20,7 @@
 //   ID-6  every line is written in three languages, and Strength of each kind says where it counts (G9)
 //   ID-7  a piece put on is never swapped for its neighbor in the bag: the window follows it to its slot once it is there, and shuts while it is
 //         on its way in a hunt or on another hero; a piece sold still hands over to the next one
+//   ID-9  a damage or defense meal says what a hunt really gives for it (amount.js mealPct), a defense meal as less Damage Taken
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Item Details - its verdicts, its place and its words
 // ci-run: node tests/item-details.mjs
@@ -32,6 +33,7 @@ import * as Place from '../src/shell/windows/inventory/item-place.js';
 import * as Facts from '../src/shell/windows/inventory/item-facts.js';
 import { roleOfSet, statLines } from '../src/shell/bag-model.js';
 import { ITEMS } from '../src/data/items.js';
+import { mealPct } from '../src/core/hunt/amount.js';
 import { TRAITS } from '../src/data/traits.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { DETAILS_TEXT } from '../src/data/text/details.js';
@@ -150,6 +152,14 @@ export function checks(o = {}) {
   const mates = V.stackMates('stand_between'), fresh = V.stackMates('full_wick');
   must('ID-8', mates.includes('banded_oath') && !mates.includes('stand_between') && mates.every((id) => TRAITS[id].key === TRAITS.stand_between.key), 'Stand Between names ' + mates);
   must('ID-8', fresh.includes('low_lamp') && Object.keys(TRAITS).some((id) => TRAITS[id].key === TRAITS.full_wick.key && !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)) && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Full Wick (which needs a Trait of its key on a ground not open yet) names ' + fresh.join());
+  /* ID-9 */
+  const meals = Object.keys(ITEMS).filter((id) => ITEMS[id].buff && ['damage', 'defense'].includes(ITEMS[id].buff.type));
+  must('ID-9', meals.length >= 3, 'only ' + meals.length + ' damage and defense meals to read');
+  for (const id of meals) {
+    const b = ITEMS[id].buff, cut = b.type === 'defense', row = (o.effectsOf || Facts.effectsOf)(id, 40).find((x) => x[0] === DETAILS_TEXT['buff_' + b.type]);
+    const shown = row ? row[1] : 'nothing', real = mealPct(b.type, b.magnitude), n = Number(shown.replace(/[^\d.]/g, ''));
+    must('ID-9', Math.abs(n - real) <= 0.051 && /^\+/.test(shown) !== cut, id + ' says ' + shown + ', a hunt gives ' + (cut ? '-' : '+') + real.toFixed(2) + '%');
+  }
   return bad;
 }
 
@@ -177,6 +187,7 @@ const MUTANTS = [
   ['ID-8', 'Traits nobody can find are named', { stackMates: (id) => Object.keys(TRAITS).filter((x) => x !== id && TRAITS[x].key === TRAITS[id].key) }],
   ['ID-7', 'the neighbor takes the place of a piece put on (H79)', { afterIt: (st, sub) => Facts.afterIt(st, sub) }],
   ['ID-7', 'the piece still worn is read as the new one', { settleNext: (st) => { const n = st.sc.itNext; Facts.settleNext(st); if (n.worn && st.eq[n.worn]) st.sc.worn = n.worn; } }],
+  ['ID-9', 'a meal says the number on its row', { effectsOf: (id, lv) => Facts.effectsOf(id, lv).map(([k, v]) => [k, [DETAILS_TEXT.buff_damage, DETAILS_TEXT.buff_defense].includes(k) ? '+' + ITEMS[id].buff.magnitude + '%' : v]) }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],
 ];
 

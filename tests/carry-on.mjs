@@ -1154,6 +1154,14 @@ async function setupArm(db, M) {
     if (!v || v.went !== 1 || !open[0] || open[0].preset !== 1 || inUse !== 1) bad.push('CO-SETUP the press answered ' + JSON.stringify(v && v.heroes) + ', session Setup ' + (open[0] || {}).preset + ', in use ' + inUse);
     r = await as(db, A, 'select public.hr_ground_setup_set(0, $1, 4, $2::uuid)', [CELLAR, idem()]);
     if (!r || r.error !== 'unknown_preset') bad.push('CO-SETUP a pointer to no Setup answered ' + JSON.stringify(r));
+    /* THE HERO GOES AS IT STANDS (Tyler 2026-12-25: every Start put the last hunt's hammer back over a scythe): the ground still names Setup 1 and the
+       player has gone back to 0 since, so the page's press goes on 0 */
+    await homeAll(db, A);
+    r = await as(db, A, 'select public.hr_hunt_preset_apply(0, 0, $1::uuid)', [idem()]);
+    if (!r || r.ok !== true) return bad.concat('CO-SETUP HARNESS: Setup 0 again answered ' + JSON.stringify(r));
+    const I = await imp('src/session/carry-on-intents.js'), { list, account } = await clientOf(db, A, [0]), read = await I.carryOnPlan(account, list[0], null);
+    const mine = await I.carryOn(account, list[0], read.ok ? read.plan.gold : 0, null, [], null, read.plan), now = await openOf(db, A), use = Number(await one(db, 'select public.hr_hunt_active_set($1::uuid, 0)', [A]));
+    if (!mine.ok || !now[0] || now[0].preset !== 0 || use !== 0) bad.push('CO-SETUP the page\'s press took off what the hero wore: ' + (mine.error || 'ok') + ', session Setup ' + (now[0] || {}).preset + ', in use ' + use);
     /* a ground with no pointer goes on the first Setup */
     await homeAll(db, A);
     await db.query('delete from public.hunt_density where user_id = $1 and hunt_id = $2', [A, THICKET]);
@@ -1481,7 +1489,6 @@ async function controlsArm(db, M) {
     const bad = [];
     const C = await imp('src/session/company-intents.js');
     const CS = await imp('src/session/company-sections.js');
-    const P = await imp('src/shell/windows/company-pane.js');
     await heroes(db, M, A, 2);
     let r = await as(db, A, `select public.hr_hunt_preset_save(0, 1, 'Cellar kit', $1::uuid)`, [idem()]);
     if (!r || r.ok !== true) return ['CO-CONTROLS HARNESS: the Setup answered ' + JSON.stringify(r)];
@@ -1516,7 +1523,7 @@ async function controlsArm(db, M) {
     /* THE GROUND'S SETUP: Go as starts on it; a Setup the hero never saved is refused and nothing moves */
     l0 = loads();
     r = await C.setGroundSetup(account, list[0], CELLAR, 1);
-    if (!r.ok || CS.groundSetupOf(list[0], CELLAR) !== 1 || P.goAsOf(list[0], CELLAR) !== 1 || loads() !== l0) bad.push('CO-CONTROLS the ground\'s Setup: ' + JSON.stringify([r, CS.groundSetupOf(list[0], CELLAR)]));
+    if (!r.ok || CS.groundSetupOf(list[0], CELLAR) !== 1 || loads() !== l0) bad.push('CO-CONTROLS the ground\'s Setup: ' + JSON.stringify([r, CS.groundSetupOf(list[0], CELLAR)]));
     r = await C.setGroundSetup(account, list[0], CELLAR, 4);
     if (r.ok || r.error !== 'unknown_preset' || CS.groundSetupOf(list[0], CELLAR) !== 1) bad.push('CO-CONTROLS a pointer to no Setup answered ' + JSON.stringify(r));
     /* THE LEADER: hero 0 a blade alone, hero 1 the shield; pinned, unpinned; a forged slot never goes out */
@@ -2525,6 +2532,8 @@ const MUTANTS = [
     find: '  perform public.hr_party_seat_into(v_target, p_uid, p_slot);', replace: "  return 'waits';" },
   { name: 'the ground\'s Setup is not read', arm: 'setup', want: /^CO-SETUP the (plan|press)/, fn: FN.plan,
     find: '    v_preset := coalesce(public.hr_ground_setup_of(p_uid, v_st.slot, v_hunt), 0);', replace: '    v_preset := 0;' },
+  { name: 'Hunt Again puts the last hunt\'s loadout back on', arm: 'setup', want: /^CO-SETUP the page's press took off/, src: ['src/session/carry-on-intents.js',
+    '  await goAsWorn(account, shown);\n', ''] },
   { name: 'the Start hands over what a saved loadout wears', arm: 'dress', want: /^CO-DRESS a partner's loadout/, src: ['src/core/upgrade-pick.js',
     "(left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);", '(left.get(slot).get(id) || 0);'] },
   { name: 'the server puts nothing on', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, fn: FN.wear,

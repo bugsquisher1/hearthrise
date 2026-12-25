@@ -3232,6 +3232,13 @@ jobs:
         run: |
           node tests/open-ground-flinches.mjs
           node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      # tests/other-browsers.mjs
+      - name: Firefox and Safari's engine - sliders dressed for both, no arrows in number fields, no picture that needs a blend
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/other-browsers.mjs
+          node tools/mutant-gate.mjs node tests/other-browsers.mjs --mutate
       # tests/outage-watch.mjs
       - name: The hourly outside check pages when the site, the sign-in server or the database is shut
         if: ${{ !cancelled() }}
@@ -4173,18 +4180,28 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 3 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 1 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 4 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 2 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended

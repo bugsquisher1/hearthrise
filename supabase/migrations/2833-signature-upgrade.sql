@@ -27,7 +27,7 @@
 -- hr_signature_upgrade(p_slot int, p_piece uuid, p_base text, p_fee bigint, p_idem uuid) -> jsonb   authenticated, BURNS GOLD AND A WEAPON.
 --   Refusals: not_signed_in · pieces_dark · not_open · bad_slot · bad_idem · bad_piece · bad_base · bad_quote · rate_limited · intent_in_flight /
 --   intent_mismatch · no_character · hunt_open · unknown_piece · not_signature · not_weapon · piece_worn · piece_stored · piece_escrowed ·
---   unknown_item · wrong_kind · not_plain · no_item_level · not_higher · item_locked { item } ·
+--   unknown_item · wrong_kind · not_plain · no_item_level · not_higher · item_locked { item } (the weapon) or { item_id, piece } (the Signature) ·
 --   no_base · quote_changed { fee } · hr_apply's own (insufficient_gold).
 --   Ok: hr_apply's envelope (rule 11); a replay answers the envelope and moves nothing.
 -- JOURNAL: one player_ledger row through hr_apply, kind shop, intent signature_upgrade:<piece>:<base>, meta { reason, piece, signature, from, to,
@@ -78,6 +78,9 @@ begin
     return jsonb_build_object('ok', false, 'error', 'piece_worn', 'worn', jsonb_build_object('slot', p_piece.worn_slot, 'equip_slot', p_piece.worn_equip_slot)); end if;
   if p_piece.stored then return jsonb_build_object('ok', false, 'error', 'piece_stored'); end if;
   if p_piece.escrow is not null then return jsonb_build_object('ok', false, 'error', 'piece_escrowed'); end if;
+  -- A LOCKED SIGNATURE IS NOT CHANGED. The mark is a column 2950-rare-lock.sql adds later, so it is read through the row's json: no column, no lock
+  if (to_jsonb(p_piece)->>'locked')::boolean then
+    return jsonb_build_object('ok', false, 'error', 'item_locked', 'item_id', p_piece.base, 'piece', p_piece.id); end if;
   return null;
 end $fn$;
 

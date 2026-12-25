@@ -1469,7 +1469,7 @@ casesDone(R);
 /* a batch of mutants a process (fixtures/h1.js judgeMutants): one process held every planted copy, 1,035 MB at exit */
 const whys = await judgeMutants(MUTANTS, async (mu) => {
   const p = plant(mu.edits);
-  try { return CASES[mu.case](await load(p.root)); } finally { p.done(); }
+  try { return await CASES[mu.case](await load(p.root)); } finally { p.done(); }
 });
 MUTANTS.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(CASES).length + ' cases, ' + MUTANTS.length + ' mutants caught');

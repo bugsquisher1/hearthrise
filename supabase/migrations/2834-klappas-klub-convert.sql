@@ -3,8 +3,8 @@
 --   Tyler the same day; 13-security-list.md S-375).
 --
 -- STATUS: supabase/migration-notes/2834-klappas-klub-convert.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 2830 and after the hr-accrue deploy that stops dropping the plain one, so none is left behind. Applied as ONE transaction by the
---   apply tool; never begin/commit here. Ends with its §4 self-check.
+-- ORDER: after 2830 and after the hr-accrue deploy that stops dropping the plain one, and ONCE MORE after 2934, so none is left
+--   behind. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- WHAT. The Klub was a plain weapon of the Thicket until this release and is a Signature from it, so a player who has one keeps it as that:
 --   each in a bag or in Storage becomes one Signature piece where it lies, and one in a hero's hand stays in that hand. A hero plays the first

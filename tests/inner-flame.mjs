@@ -54,7 +54,7 @@ const BURN = 'public.hr_hearth_burn(integer,text,uuid)';
    edited. Each names the arm that must go red. */
 export const MUTANTS = {
   burn_while_hunting: { arm: 'IF-2', why: 'a named fuel burns while the hero is out hunting',
-    db: [BURN, '  if v_hunt is not null then', '  if false then'] },
+    db: [BURN, '  if public.hr_hunt_away(v_hunt) then', '  if false then'] },
   burn_any_item: { arm: 'IF-2', why: 'any item the catalogue does not name burns as a named fuel',
     db: [BURN, '  select * into v_fuel from public.hr_hearth_named where item_id = p_item;\n  if not found then',
       '  select * into v_fuel from public.hr_hearth_named limit 1;\n  if not found then'] },

@@ -580,6 +580,17 @@ async function rules(M) {
     cs.liveLink.engine.gainsSince = (at) => M.HL.hudGainsSince(led, at);
     ok('HUD-2', M.HP.partyNow(cs, pw) === pw, 'a ledger with no party record moved the party\'s figures');
     ok('HUD-2', a.lootValue === held.lootValue && a.balance === held.balance + 2, 'between saves the loot reads ' + JSON.stringify([a.lootValue, a.balance]) + ' over a list of ' + held.lootValue + ', want the save\'s ' + JSON.stringify([held.lootValue, held.balance + 2]));
+    /* A RUNNING CLIMB (2960-climb-gold-live.sql): what its first floors paid is in the gold, the profit and their rates, never in the card's own coins */
+    {
+      const v = { ...held, climbGold: 10400, climbGoldH: 20800, perHour: { ...held.perHour, goldAndLoot: 100, balance: 40 } };
+      for (const [what, x] of [['hero', M.HP.heroNow(cs, v)], ['mate', M.HP.mateNow(cs, v)], ['party', M.HP.partyNow(cs, v)]]) {
+        const rose = what === 'party' ? 0 : 2;
+        ok('HUD-2', x.gold === held.gold + rose + 10400 && x.balance === held.balance + rose + 10400 && x.perHour.goldAndLoot === 20900 && x.perHour.balance === 20840, 'the ' + what + ' of a climb paid 10,400 reads ' + JSON.stringify([x.gold, x.balance, x.perHour]) + ' over ' + held.gold);
+      }
+      const sent = clone(body); Object.assign(sent.hunt_analyzer.hero, { first_gold: 10400, first_gold_h: null });
+      const read = M.H.analyzerFrom(cs, sent.hunt_analyzer).hero;
+      ok('HUD-2', read.climbGold === 10400 && read.climbGoldH === null && read.gold === held.gold && held.climbGold === null, 'the server\'s climb gold is read as ' + JSON.stringify([read.climbGold, read.climbGoldH, read.gold]));
+    }
     /* THE PREDICTION RAN AHEAD: the save at the last swing credits 20 where it showed 70: the HUD falls to the save, nothing kept */
     saved(T + 4000, 5420, 165);
     await cs.load();
@@ -686,6 +697,7 @@ const MUTANTS = [
   ['two heroes\' one burst is drawn twice (TL-18)', 'src/hunt-view/scene-fx.js', 'const SAME_MS = 120', 'const SAME_MS = 0'],
   ['a fire turns over a pack nobody lifted (TL-18)', 'src/hunt-view/big-moves.js', 'if (c.gather && !lifts.length', 'if (false && !lifts.length'],
   ['a leap is over in a pull\'s time (TL-18)', 'src/hunt-view/pulls.js', ' Object.assign(s, big.get(k));', ''],
+  ['a running climb\'s gold is not in the hero\'s (HUD-2)', 'src/shell/hud-predict.js', 'h = climbed(hero && f ? f.gained(hero) : hero);', 'h = hero && f ? f.gained(hero) : hero;'],
   ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
   ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = k * k * (3 - 2 * k);', 'f = k;'],
@@ -735,7 +747,7 @@ const MUTANTS = [
   ['the XP ring fills a Level the save has not', 'src/hunt-view/hud-ledger.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
-  ['the Party press stands on the last save (HUD-2)', 'src/shell/hud-predict.js', 'return party && g?.crew ?', 'return party && g?.nobody ?'],
+  ['the Party press stands on the last save (HUD-2)', 'src/shell/hud-predict.js', 'climbed(party && g?.crew ?', 'climbed(party && g?.nobody ?'],
   ['the party\'s record is the viewer\'s alone (HUD-4)', 'src/hunt-view/hud-ledger.js', 'for (const x of s.sides) {', 'for (const x of s.sides.filter((y) => y.mi && y.mi.self)) {'],
   ['the party\'s XP is one hero\'s share (HUD-4)', 'src/hunt-view/hud-ledger.js', 'else mates += ev.amount;', 'else mates += 0;'],
   ['the party\'s XP forgets the kills before (HUD-4)', 'src/hunt-view/hud-ledger.js', 'const mates = last.crew ? last.crew.lx - last.lx : 0;', 'const mates = 0;'],

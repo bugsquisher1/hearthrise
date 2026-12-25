@@ -45,7 +45,8 @@ const SEED = '-4611686018427387904';
    every positioning path (tank hold and open ground, melee walk, ranged spot, kite), the bar, the supplies, the rewards. */
 /* RE-PINNED 2026-12-25 (claude/project-thread-f9bg8m, EVERY WEAPON INTERRUPTS): worlds, timelines, tallies and kills moved where a hero casts
    Power Strike, Precision Shot, Frost Lance or Pestilence at a monster winding up, which now lands nothing (src/data/abilities.js `interrupts`).
-   Proof: an archive of 3b08b83d8d, the commit before the change, holds every pin here (red on index-writers alone, the leap's line below). */
+   Proof: an archive of 3b08b83d8d, the commit before the change, holds every pin here (red on index-writers alone, the leap's line below).
+   Written again on the join with 9788230f02 (Hask's Ford, below): every kill count is the interrupts' own, worlds and timelines hold both rules. */
 /* RE-PINNED 2026-11-12 (lane/d-solo-fifteen), DATA ONLY, THE ENGINE UNCHANGED. The pins were stamped on d86e0ac4f (lane/r-engine-profile, 2026-11-10). Proof, by
    laying files into an archive of that commit and running this test there: the CURRENT src/core and supabase/functions/hr-accrue over the pin's data hold
    every pin (the engine profile lane's byte-identity, played); the current src/data moves them. One current data file at a time into the pin's tree:
@@ -404,6 +405,9 @@ const SEED = '-4611686018427387904';
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
    combat skill at their Level, so those with no shield stand over the usual Defense and the tank over the usual Melee (src/core/bands.js skillPartPm). */
+/* RE-PINNED 2026-12-25 (Tyler, Hask's Ford: "this just gets skipped over"), A RULE CHANGE MEANT TO MOVE THEM, every kill count held: a cleared pack
+   stays down until its lap ends (pull-cycle.js doneThisLap), so every stored world and timeline holds fewer standing monsters. The tallies of
+   warrens-4, glade-4 and glade-1-kite did not move at all; sewer-2's and muster-steps-4's did. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

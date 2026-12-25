@@ -725,7 +725,7 @@ const named = picked.filter((mu) => cases[mu.case]);
 /* a batch of mutants a process (tests/_mutant-batch.mjs): one process held every planted copy, 853 MB on GitHub's Node 20 */
 const whys = await judgeMutants(named, async (mu) => {
   const p = plant(mu.edits);
-  try { return cases[mu.case](await load(p.root)); } finally { p.done(); }
+  try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
 });
 named.forEach((mu, i) => {
   if (process.env.H2_WHY) console.log('  mutant "' + mu.name + '" -> ' + whys[i]);

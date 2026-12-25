@@ -416,6 +416,9 @@ function viewOf(v, price) {
     /* the Level XP a live event added: the session's (analyzerFrom sets the hero's), 0 for a view that has none */
     eventXp: 0,
     waste: num(v.waste), balance: num(v.balance),
+    /* A RUNNING CLIMB'S FIRST FLOORS (2960-climb-gold-live.sql): the gold they paid and that an hour, beside `coins`, never in it. The server sends them
+       only while the climb runs; the live figures add them (../shell/hud-predict.js climbed), the end report adds its own. */
+    climbGold: num(v.first_gold), climbGoldH: num(v.first_gold_h),
     trainingXp: isObj(v.xp) ? total(Object.fromEntries(train)) : null,
     /* Each combat skill trained this session, most first: its XP and (the hero's, rated) its XP an hour and the
        time to its next level (the server's eta_h, hours; 0 = maxed and absent = unrated or the party's: null). */

@@ -2718,7 +2718,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 113,
+   "replay": 117,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_signature_chest_drops": {
@@ -2730,6 +2730,11 @@
    "class": "seeded",
    "replay": 28,
    "note": "Generated catalogue (1156-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
+  },
+  "hr_signature_names": {
+   "class": "seeded",
+   "replay": 54,
+   "note": "Catalogue (2961-signature-names.sql, src/data/signatures.js SIGNATURES): each Signature's name, for the lines the server writes. Empty, the clan's chat names a won Signature by its base item. Rebuilt from repo, never restored."
   },
   "hr_signature_rules": {
    "class": "seeded",

@@ -358,6 +358,8 @@ const RPC_OK = Object.fromEntries(['call', 'enter', 'claim', 'collect'].map((v) 
 async function bossRules(open, fails, shot) {
   const at = async (stand, o = {}, more = {}) => {
     const r = await up(open, fails, 'SO-13', 'clan', S.clanBoss(stand, more), { rpc: RPC_OK, ...o });
+    /* his attacks ship switched off (foe-attacks.js ATTACK_SWITCH); off, tests/other-browsers.mjs OB-4 holds the page */
+    if (r.ok) await r.page.evaluate(() => { const v = (performance.getEntriesByType('resource').find((e) => /foe-attacks\.js/.test(e.name)) || {}).name; return import(v).then((m) => { m.ATTACK_SWITCH.live = true; }); });
     if (r.ok && o.iron !== false) await r.click('[data-tab="boss"]');
     return r;
   };
@@ -651,6 +653,9 @@ async function leadRule(base) {
     if (!iron || iron.text !== 'Not enough gold. Party formed.' || iron.action !== 'hunts' || iron.button !== 'Open Hunts' || iron.go !== lead) fails.push('SO-10 the party stands in town and the notice is ' + JSON.stringify(iron));
     if (!live || live.action || live.button || !/Enter with Party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
   }
+  /* another player's hero wears an outfit drawn without a scythe, a javelin or a grimoire: the party shows the weapon it holds, never its way's usual one */
+  const guest = (weapon) => { const h = hero(0, 0), p = h.read('party'); Object.assign(p.members[2], { weapon, outfit: 'grave_warden' }); return P.campOf({ account: { characters: () => [h] } }, h).seats[2].look.sprite; };
+  for (const [weapon, sprite] of [['scythe', 'outfit_reaper'], ['javelin', 'outfit_javelin'], ['grimoire', 'outfit_grimoire']]) if (guest(weapon) !== sprite) fails.push('SO-10 a friend\'s hero holding a ' + weapon + ' is drawn as ' + guest(weapon));
   return fails;
 }
 /* a planted src judged by that rule alone, in a copy of its own */
@@ -718,6 +723,7 @@ const MUTANTS = [
   ['SO-2 the lead is given on one press', 'src/shell/windows/party-iron.js', "if (action === 'lead-give') {", "if (action === 'lead-gave') {"],
   ['SO-10 the party waits for the account\'s own hero', 'src/shell/windows/party-iron.js', 'c.r.isLeader || c.own.has(c.r.leaderSeat)', 'c.r.isLeader'],
   ['SO-10 the notice names a press that isn\'t there', 'src/shell/own-party.js', "t(iron ? 'party.split_formed' : 'party.split_home')", "t('party.split_home')"],
+  ['SO-10 a friend\'s hero is drawn with another weapon', 'src/shell/windows/party-iron.js', 'weapon: (worn.get(m.seat) || {}).weapon, ', ''],
   ['SO-10 the notice leads nowhere', 'src/shell/own-party.js', "hunts = !!s && iron &&", 'hunts = false &&'],
   ['SO-11 an invitation this account can\'t take back has the press', 'src/shell/windows/party-iron.js', 'x.name === name && x.can)', 'x.name === name)'],
   ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],

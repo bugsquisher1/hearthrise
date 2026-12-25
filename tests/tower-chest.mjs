@@ -10,7 +10,7 @@
 //   node tests/tower-chest.mjs --arm=odds   one arm
 //   node tests/tower-chest.mjs --mutate     every planted defect must turn its arm red (--mutant=<part of a name>)
 //
-// mutant-anchors: src/data/tower.js, supabase/migrations/1591-tower-first-gold-account.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js supabase/migrations/2343-chests-to-storage.sql
+// mutant-anchors: supabase/migrations/2960-climb-gold-live.sql, src/data/tower.js, supabase/migrations/1591-tower-first-gold-account.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js supabase/migrations/2343-chests-to-storage.sql
 //
 //   TCH-DATA    the table is the formulas' (first landings 40 / 70 / 120 / 130: where the floor's Level reaches the weapons' item Level, Silver's and Platinum's one landing sooner, owner 2026-12-23, odds 16 / 8 / 4 / 2%
 //               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +175% of base a dry key to 50x at 28: lane/tower-pays);
@@ -373,7 +373,14 @@ async function firstArm(db, M) {
       await db.exec('set constraints public.hr_tower_first_pay immediate');
       const after = Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID]));
       const best = Number(await one(db, "select best_landing from public.tower_progress where user_id = $1 and hunt_id = 'the_burning_tower'", [UID]));
-      return { before, held, mid, after, best, rows: await paid() };
+      /* THE HUNT ANALYZER (2960-climb-gold-live.sql): while the climb runs its gold is what the landings paid; ended, the report's own line says it */
+      const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1', [UID]);
+      const live = async (open) => {
+        await db.query(open ? 'update public.hunt_sessions set ended_at = null, end_reason = null where id = $1' : "update public.hunt_sessions set ended_at = coalesce(ended_at, now()), end_reason = coalesce(end_reason, 'left') where id = $1", [sid]);
+        const a = await one(db, 'select public.hr_hunt_analyzer_of($1, 0, $2)', [UID, sid]);
+        return [a.hero.first_gold ?? null, a.party.first_gold ?? null];
+      };
+      return { before, held, mid, after, best, rows: await paid(), live: await live(true), over: await live(false) };
     });
     const tag = `TCH-FIRST the ${door === 'closed' ? 'browser closed' : 'hunt viewed'}:`;
     if (r.err) { bad.push(`${tag} ${r.err}`); continue; }
@@ -381,6 +388,8 @@ async function firstArm(db, M) {
     if (!want.length) { bad.push(`${tag} CONTROL: the climb cleared no landing (best ${r.best})`); continue; }
     if (r.held) bad.push(`${tag} ${r.held} landing(s) paid before the commit, inside the settle`);
     if (JSON.stringify(r.rows.map((x) => [x.l, x.g])) !== JSON.stringify(want.map((x) => [x.landing, x.gold]))) bad.push(`${tag} to landing ${r.best} paid ${JSON.stringify(r.rows)}`);
+    const all = want.reduce((n, x) => n + x.gold, 0);
+    if (JSON.stringify([r.live, r.over]) !== JSON.stringify([[all, all], [null, null]])) bad.push(`${tag} the Hunt Analyzer says ${JSON.stringify(r.live)} while the climb runs and ${JSON.stringify(r.over)} after it, want ${all} and nothing`);
     if (r.after - r.mid !== want.reduce((n, x) => n + x.gold, 0)) bad.push(`${tag} the purse moved ${r.after - r.mid} at commit`);
   }
   /* the record is the claim: the same landings again pay nothing, the next one its own, and the last climb says what it paid */
@@ -1124,6 +1133,8 @@ const ARMS = { data: dataArm, odds: oddsArm, mint: mintArm, first: firstArm, hel
   selfcheck: selfcheckArm };
 const CHEST_SQL = 'supabase/migrations/2027-04-27-tower-chest.sql';
 const MUTANTS = [
+  { name: 'the Hunt Analyzer reads no gold in a climb', arm: 'first', want: /^TCH-FIRST the .* the Hunt Analyzer says/, fn: 'public.hr_hunt_analyzer_of(uuid,integer,uuid)',
+    find: 'if v_s.ended_at is null and exists', replace: 'if false and exists' },
   { name: 'a landing pays every climb', arm: 'first', want: /^TCH-FIRST three climbs/, fn: 'public.hr_tower_first_pay()',
     find: '  select f.landing into v_from from public.hr_tower_first_paid f where f.user_id = new.user_id for update;', replace: '  v_from := 0;' },
   { name: 'every hero of a party is paid', arm: 'first', want: /^TCH-FIRST a party of four/, fn: 'public.hr_tower_first_pay()',
@@ -1198,7 +1209,7 @@ const MUTANTS = [
   { name: 'a weapon leaves the Hearth warm', arm: 'open', want: /^TCH-OPEN (a weapon left|key \d+ opened)/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '      v_dry := case when v_weapon is null and v_armor is null then v_dry + 1 else 0 end;', replace: '      v_dry := v_dry + 1;' },
   { name: 'a hero in a hunt opens the chest', arm: 'forged', want: /^TCH-FORGED a hero on a climb/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
-    find: "  if v_s.id is not null then return", replace: "  if false then return" },
+    find: "  if public.hr_hunt_away(v_s.hunt_id) then return", replace: "  if false then return" },
   { name: 'a key with no weapons opens', arm: 'forged', want: /^TCH-FORGED a key with no weapons/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '  if cardinality(v_fams) <> (select count(*) from public.hr_chest_families) then', replace: '  if cardinality(v_fams) = 0 and false then' },
   { name: 'the room is checked after the roll', arm: 'outfit', want: /^TCH-OUTFIT the bag's worst case/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',

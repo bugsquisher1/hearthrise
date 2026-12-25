@@ -201,8 +201,9 @@ async function engineArm(db, M) {
   const four = [1, 2, 3, 4].map((id) => ({ ...hero, id, heroLv: 74, role: ['tank', 'healer', 'ranger', 'mage'][id - 1] }));
   const paid4 = kill(four, 99, 1000);
   if (paid4.length !== 4 || !paid4.every((a) => a === want(74, 99, 4))) bad.push(`TC-ENGINE a four paid ${paid4} a head on floor 99, not the even split ${want(74, 99, 4)}`);
-  /* FEWER THAN SPLITMIN (Tyler's half of a hunting hour): one hero, two or three are each paid a four's share, never a four's pay between them */
-  for (const n of [1, 2, 3]) { const got = kill(four.slice(0, n), 99, 1000); if (R.pay.splitMin !== 4 || got.length !== n || !got.every((a) => a === paid4[0])) bad.push(`TC-ENGINE a party of ${n} paid ${got} a head on floor 99, not a four's ${paid4[0]}`); }
+  /* FEWER THAN SPLITMIN (Tyler's half of a hunting hour): one hero alone is paid a pair's share, never the whole kill */
+  const pair = kill(four.slice(0, 2), 99, 1000), lone = kill(four.slice(0, 1), 99, 1000);
+  if (R.pay.splitMin !== 2 || lone.length !== 1 || lone[0] !== pair[0] || !(pair[0] > paid4[0])) bad.push(`TC-ENGINE a party of 1 paid ${lone} on floor 99, not a pair's share ${pair[0]} (a four's ${paid4[0]})`);
   const gained = {};
   M.HR.rewardSwing(new Map([[1, { state: { skills: {} }, hs: { tally: { kills: 0 } }, family: 'sword', armoured: false,
     fx: { addXp: (k, n) => { gained[k] = (gained[k] || 0) + n; } } }]]), [{ type: 'dmg', u: 1, t: 2, amount: 100, atMs: 0 }],

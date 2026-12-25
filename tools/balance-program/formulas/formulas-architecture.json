@@ -726,7 +726,7 @@
     "progression"
    ],
    "owner": null,
-   "what": "Run ground pay: a Tower kill pays each hero the hours table's share of its own Level over refKillsHead x the depth ratio at the floor's gap x payPm x the room's share, split evenly among splitMin (4) heroes at the least (lane/tower-boss-formula)",
+   "what": "Run ground pay: a Tower kill pays each hero the hours table's share of its own Level over refKillsHead x the depth ratio at the floor's gap x payPm x the room's share, split evenly among splitMin (2) heroes at the least (lane/tower-boss-formula)",
    "where": "src/core/hunt/tower.js#towerShareXp",
    "state": "live"
   },

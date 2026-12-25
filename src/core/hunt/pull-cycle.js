@@ -523,7 +523,8 @@ export function runPhase(inst, sc) {
   if (w.phase === PHASE.REGROUP) {
     w.phaseMs = Math.max(0, w.phaseMs - sc.dtMs);
     /* a lesson's door is a rest: the hero goes on with a full mana bar, so the ability it just added can be used (a Staff walked to the spiders at 10 of 126 and never cast it, 2026-12-25) */
-    if (inst.ground.rooms === true && w.phaseMs > HUNT_TUNING.regroupMs) for (const h of heroes(inst)) if (h.alive && h.maxMana > 0) h.mana = h.maxMana;
+    /* (a door's wait is no quiet hunt: at ten minutes the hero went home from it, action-rules.js no_fight) */
+    if (inst.ground.rooms === true && w.phaseMs > HUNT_TUNING.regroupMs) { w.fightAt = sc.atMs; for (const h of heroes(inst)) if (h.alive && h.maxMana > 0) h.mana = h.maxMana; }
     if (w.phaseMs > HUNT_TUNING.regroupMs && lessonAnswered(inst, k)) w.phaseMs = HUNT_TUNING.regroupMs;
     const together = heroes(inst).every((h) => h.alive && cheb(h, k) <= HUNT_TUNING.regroupRadius);
     /* PULLS ON READINESS (danger.js readyToPull): on the Danger scale the next pull waits for the party's HP; off it, always ready */

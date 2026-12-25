@@ -118,7 +118,7 @@ function expected(id, hunt) {
     /* a walking boss pays by his Health on the four grounds whose row says so (danger.js bossXpPm, restXpPm), read off the row here */
     xp: whole(Math.floor(levelShareXp(level, step, ground) * wholePullPay(ground, step, 1) * ((row.boss ? scale.bossXpPm : scale.restXpPm) || 1000) / 1000 + 1e-9)),
     gold: gp[0] === gp[1] ? t('monster.gold_one', { lo: whole(gp[0]) }) : t('monster.gold_value', { lo: whole(gp[0]), hi: whole(gp[1]) }),
-    drops: pays.drops.filter((d) => WAY(d) > 0).map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band), chance(WAY(d) * (d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1) * (dial.dropPm / 1000))))].join(' / ')),
+    drops: pays.drops.filter((d) => WAY(d) > 0).map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band) + (ITEMS[d.id].reqLv > level && (!ITEMS[d.id].reqSkill || ITEMS[d.id].reqSkill === 'level') ? ' · Requires Level ' + ITEMS[d.id].reqLv : ''), chance(WAY(d) * (d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1) * (dial.dropPm / 1000))))].join(' / ')),
     home: HUNT_INDEX[hunt].name,
   };
 }

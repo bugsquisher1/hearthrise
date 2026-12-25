@@ -232,10 +232,11 @@ const ARMS = {
     if (!pre) throw harness(`no hr_outfit_owned body in ${PRE_FILE}`);
     await db.query('savepoint fo_pre');
     await db.exec(pre[0].replace('public.hr_outfit_owned(', 'public.hrfo_owned_pre('));
-    const rows = await q(db, 'select outfit_id, pieces from public.hr_outfits order by sort');
+    /* a gift row (2970) is no hero's here: the replay's accounts carry no making date (its own arms: tests/gift-looks-db.mjs) */
+    const rows = await q(db, 'select outfit_id, pieces, gift_before from public.hr_outfits order by sort');
     for (const u of [A, B, C]) {
       const before = (await one(db, 'select public.hrfo_owned_pre($1::uuid, 0)', [u])) || [];
-      const want = rows.filter((r) => (r.pieces ? r.pieces.every((p) => held[u].includes(p)) : before.includes(r.outfit_id))).map((r) => r.outfit_id);
+      const want = rows.filter((r) => !r.gift_before && (r.pieces ? r.pieces.every((p) => held[u].includes(p)) : before.includes(r.outfit_id))).map((r) => r.outfit_id);
       const got = await owned(db, u);
       if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`FO-DOORS ${u.slice(-1)} owns ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
     }

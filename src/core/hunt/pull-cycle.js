@@ -308,17 +308,18 @@ export function lessonDoor(ground, world) {
   const room = roomAhead(/** @type {any} */ ({ ground, world }));
   return (room && room.lesson) || null;
 }
-/* a lone hero's last room, cleared: its hunt ends here at the next save, so the room stays empty until then (played 2026-12-25: spiders came back as the report opened) */
-const LONE_END_MS = 12000;
-const loneEnd = (inst) => inst.ground.rooms === true && inst.world.regroupNext && inst.world.routeIdx === inst.ground.partyRoom - 1;
-const restMs = (inst) => (loneEnd(inst) ? LONE_END_MS : inst.world.regroupNext ? roomRestMs(roomAhead(inst)) : HUNT_TUNING.regroupMs);
+/* the last room of these heroes' walk, cleared: the lap counts at the kill, so the next save ends the hunt, and the room stays empty until then
+   (played 2026-12-25: spiders, then a second Gnawler, stood up before the way home) */
+const END_REST_MS = 40000;
+const lastCleared = (inst) => inst.ground.rooms === true && inst.world.regroupNext && inst.world.routeIdx === lastStep(inst);
+const restMs = (inst) => (lastCleared(inst) ? END_REST_MS : inst.world.regroupNext ? roomRestMs(roomAhead(inst)) : HUNT_TUNING.regroupMs);
 /* the first Talent lesson: a hero that never spent a Road Point holds one, and no Road is followed (one followed spends it by itself) */
 const pointWaits = (h, k) => !!h && !!h.build && !h.build.follow && spentRoad(h.build) === 0 && pointsAt(k.heroLv).road > 0;
 /* the bar a room asks is the party leader's own hero's, never the tank's that pulls */
 function lessonAnswered(inst, k) {
   const room = roomAhead(inst), all = inst.heroes || {}, h = Object.values(all).find((x) => x && x.lead === true) || all[k.id];
   if (room && room.lesson === 'talents') return !pointWaits(h, k);
-  return (!room && !loneEnd(inst)) || (!!room && !room.lesson) || (!!room && !!h && lessonMet(room.lesson, (h.slots || []).map((r) => r.slot), HEALS));
+  return (!room && !lastCleared(inst)) || (!!room && !room.lesson) || (!!room && !!h && lessonMet(room.lesson, (h.slots || []).map((r) => r.slot), HEALS));
 }
 
 function nextPocket(inst, k, sc) {
@@ -513,6 +514,7 @@ export function runPhase(inst, sc) {
       w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst);
       /* (a pack cleared on the way leaves the route where it was: the party walks on to the pocket it was bound for) */
       w.phase = PHASE.REGROUP; w.regroupNext = p === pocketNow(inst); w.phaseMs = restMs(inst);
+      if (lastCleared(inst)) w.runs += 1;
     } else if (!w.packs[p].aggro) {
       /* (a pull the leash took home ends too: its margin is read like any pull's) */
       pullEnds(inst, sc);

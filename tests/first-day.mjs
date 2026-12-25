@@ -167,7 +167,15 @@ export async function rules(base) {
     let rest = 0;
     play.run('mill_cellar', 1, ['melee_dps'], { spanMs: 90000, windowMs: 1000, equipment: { weapon: 'practice_club' }, bar: () => structuredClone(bar), start: () => ({ levelXp: 0, skills: { melee: 0, ranged: 0, magic: 0, defense: 0 } }), dropEnded: true, plan: { risk: 'steady', danger: 0 }, gold: 0,
       onWindow: (x) => { const w = typeof x.world === 'string' ? JSON.parse(x.world) : x.world; if (w && w.w[7] === 'regroup' && w.w[8] === last) rest = Math.max(rest, w.w[9]); } });
-    is('FD-LONE', 'the last room rests ten seconds once cleared (' + rest + ' ms)', rest >= 10000, true);
+    is('FD-LONE', 'the last room rests half a minute once cleared (' + rest + ' ms)', rest >= 30000, true);
+    /* a party's one Gnawler, watched (a save each 10 s) and with the browser closed: the hunt ends on the kill's own save, no second one stands up */
+    const stops = [act('crack_plate'), act('stagger', [{ metric: 'target_winding_up', op: 'eq', value: true }]), act('cooked_shrimp', [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], 'consume')];
+    for (const windowMs of [10000, 30000]) {
+      let fell = 0;
+      const r = play.run('mill_cellar', 5, ['tank', 'melee_dps', 'healer', 'ranger'], { spanMs: 300000, windowMs, equipment: { weapon: 'practice_club' }, bar: () => structuredClone(stops), dropEnded: true, plan: { risk: 'steady', danger: 0 }, gold: 1000,
+        onWindow: (x) => { const w = typeof x.world === 'string' ? JSON.parse(x.world) : x.world; if (w && w.w[7] === 'regroup' && w.w[8] === last + 1 && w.w[10]) fell++; } });
+      is('FD-LONE', 'a party\'s hunt with a save each ' + windowMs / 1000 + ' s: Gnawlers killed, saves with him down before the way home', [r.killsBy.gnawler, fell <= 1, r.totals.ended.length], [1, true, 4]);
+    }
   }
 
   /* FD-TASK */
@@ -240,7 +248,8 @@ const MUTANTS = [
   ['the scythe is asked for the club\'s Sweeping Blow', 'src/data/cellar-lessons.js', "scythe: row('reap', 'full_circle', 'long_cut')", "scythe: row('reap', 'turning_cut', 'long_cut')", 'FD-ROOMS'],
   ['the bow is told a shot interrupts that does not', 'src/data/cellar-lessons.js', "'flame_volley', 'precision_shot')", "'flame_volley', 'hunters_mark')", 'FD-ROOMS'],
   ['a room\'s card shows away from its door', 'src/data/hunt-tutorial.js', 'at_door: (p, f) => f.door === p.lesson,', 'at_door: () => true,', 'FD-ROOMS'],
-  ['the spiders come back as the hunt ends', 'src/core/hunt/pull-cycle.js', '(loneEnd(inst) ? LONE_END_MS : inst', '(false ? LONE_END_MS : inst', 'FD-LONE'],
+  ['a cleared last room is no finished hunt', 'src/core/hunt/pull-cycle.js', 'if (lastCleared(inst)) w.runs += 1;', '', 'FD-LONE'],
+  ['the spiders come back as the hunt ends', 'src/core/hunt/pull-cycle.js', '(lastCleared(inst) ? END_REST_MS : inst', '(false ? END_REST_MS : inst', 'FD-LONE'],
   ['a door leaves the hero its empty mana bar', 'src/core/hunt/pull-cycle.js', 'if (h.alive && h.maxMana > 0) h.mana = h.maxMana;', ';', 'FD-REST'],
   ['Hunts opens on a finished task\'s ground', 'src/session/tally-sections.js', 'heldOn(tally, r.hunt).some((x) => !x.done)', 'heldOn(tally, r.hunt).length > 0', 'FD-TASK'],
   ['a task sends a hero over its Level', 'src/session/tally-sections.js', 'r.band[0] <= level && level <= r.band[1] && heldOn', 'heldOn', 'FD-TASK'],

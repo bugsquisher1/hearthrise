@@ -341,3 +341,4 @@
 {"id":"04a4f2b6","on":"2026-12-25","fn":"hr-accrue","bytes":9012,"why":"The First Adventure: the Mill Cellar's five rooms and their three lessons at the doors, four new creatures, Raw Rat Meat and Roast Rat with their recipe"}
 {"id":"b348014f","on":"2026-12-25","fn":"hr-accrue","bytes":154,"why":"The Mill Cellar's doors refill the heroes' mana (pull-cycle.js, one line), so a lesson's ability can be cast in its room."}
 {"id":"03305960","on":"2026-12-25","fn":"hr-accrue","bytes":233,"why":"a lone hero's cleared last room stays empty until its hunt ends (pull-cycle.js loneEnd): one rule, 233 bytes"}
+{"id":"c00e4c6b","on":"2026-12-25","fn":"hr-accrue","bytes":318,"why":"The tutorial's Talents door (pull-cycle.js pointWaits): the hunt waits for the first Talent Point to be spent, so the engine reads the hero's build at a lesson"}

@@ -24,6 +24,8 @@ const STEPS = Object.freeze({
   talent_point: { win: 'talents', after: [REPORT], next: 'early.gs_next_talents', report: 'early.gs_report_talents' },
   cook_first: { win: 'skills-trade', after: [REPORT, 'talents'], next: 'coach.cook_first_title', report: 'early.gs_report_cook' },
   sewer_task: { win: 'tally', after: [REPORT, 'talents', 'skills-trade'], next: 'early.gs_next_tasks', report: 'early.gs_report_tasks' },
+  roast_wait: { after: ['tally'], next: 'coach.cook_first_title' },
+  first_roast: { after: ['tally', 'skills-trade'], next: 'coach.first_roast_title' },
   go_below: { win: 'hunts', after: ['tally', 'talents', 'skills-trade'], next: 'early.gs_next_hunt' },
 });
 const CLOSE = Object.freeze({ talents: 'early.gs_close_talents', tally: 'early.gs_close_tally', 'skills-trade': 'early.gs_close_work' });

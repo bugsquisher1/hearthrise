@@ -2321,7 +2321,7 @@ First hours: the mixed four at the reference Level, 6 seeds x 2 h from the floor
 
 ## 43. The first armor set and the first Talents are felt (2026-12-25; owner: early gear, Talents and party each worth about 10 to 15%)
 
-**SIZES ARE PROVISIONAL.** They were set on test heroes on Steady. They are settled only on the shared test (real players' parties, Bold, Depth 25), together with the other balance changes. Owed with the final sizes: the Sewer's and Cellar's rows of `src/data/ground-pay.js` and their gold estimate file; until then `tests/ground-advice.mjs` GA-NEW is red on the Sewer at Level 15 (it tells about 18% too little).
+**SIZES ARE PROVISIONAL.** They were set on test heroes on Steady. They are settled only on the shared test (real players' parties, Bold, Depth 25), together with the other balance changes. Owed with the final sizes: the Sewer's and Cellar's rows of `src/data/ground-pay.js` and their gold estimate file, and the Cellar's KILLS_TO_EXIT (`tests/tally-first-task-fits.mjs` TF-2, red until then). Until then `tests/ground-advice.mjs` GA-NEW is red on the Sewer at Level 15 (it tells about 18% too little).
 
 **Why they were not.** XP an hour follows damage about one for one in the Sewer, and taking less damage earns nothing there. The first set is item Level 0, as an empty slot is, so it added no steps. Six Talent points added 2 to 3% damage.
 

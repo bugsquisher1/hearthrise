@@ -281,12 +281,13 @@ returns bigint language sql stable set search_path = public, pg_catalog as $fn$
 $fn$;
 
 create or replace function public.hr_mold_drops_on(p_hunt text)
-returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin   -- plpgsql: every settle asks, and PostgreSQL 17 plans a SQL body again on each call (tests/settle-budget.mjs SB-3)
   -- whether a hunt on p_hunt rolls molds: the switch, and a ground hr_mold_land can land one on. Anywhere else (a hall, the Tower, a ground whose rows are not in the
   -- catalogue yet) the engine is told no, so a roll the server would refuse, with the whole settle, is never made
-  select public.hr_flag_on('hearth_molds') and exists (select 1 from public.hr_hunt_grounds hg join public.hr_mold_grounds m on m.hunt_id = hg.ground_id
-           join public.hr_piece_grounds g on g.hunt_id = hg.ground_id where hg.hunt_id = p_hunt and g.gear_level is not null);
-$fn$;
+  return (select public.hr_flag_on('hearth_molds') and exists (select 1 from public.hr_hunt_grounds hg join public.hr_mold_grounds m on m.hunt_id = hg.ground_id
+           join public.hr_piece_grounds g on g.hunt_id = hg.ground_id where hg.hunt_id = p_hunt and g.gear_level is not null));
+end $fn$;
 
 create or replace function public.hr_mold_facts(p_piece public.trait_pieces)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$

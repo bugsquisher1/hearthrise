@@ -103,8 +103,15 @@ const cases = {
     };
     if (LEAP.turnsMs !== 2000) return 'the hold is ' + LEAP.turnsMs;
     const got = [await on('ranger'), await on('healer'), await on('tank'), await on('ranger', { holdMs: 3000 }), await on('ranger', { kind: 'boss' })];
-    const want = ['1:2000 2:0', '1:2000 2:0', '2:0 2:0', '2:3000 2:3000', '1:2000 2:0'];
-    return got.join() === want.join() ? null : 'on a ranger, a healer, a tank, one held already, a boss: ' + got.join(' | ');
+    const want = ['1:3520 2:0', '1:3520 2:0', '2:0 2:0', '2:3000 2:3000', '1:2000 2:0'];
+    if (got.join() !== want.join()) return 'on a ranger, a healer, a tank, one held already, a boss: ' + got.join(' | ');
+    /* the card's two seconds are ones it can attack in: played on, how long it is held once the Stun is over */
+    const T = await of(M, 'src/core/hunt/targeting.js'), x = await slide(M, [{ x: 17, y: 4 }], 'hammerfall'), m = x.mons[0];
+    x.w.units.push(hero(M, 2, 20, 4, { ...BIG, role: 'ranger' })); x.w.leader = 2; m.target = 2;
+    x.cast(0);
+    let free = 0;
+    for (let i = 0; i < 60; i++) { x.run(100); T.chooseTargets(x.inst, x.sc); if (m.holdMs > 0 && m.target === 1 && !holds(m, 'stunned')) free += 100; }
+    return free >= 1900 && free <= 2100 ? null : 'held for ' + free + ' ms after its Stun';
   },
   'leap-stays': async (M) => {
     const far = [{ x: 16, y: 3 }];
@@ -350,6 +357,7 @@ const mutants = [
   { name: 'the landing deals the whole hit to all', case: 'leap-lands', edits: [['src/core/hunt/abilities.js', '* row.leap.sharePm) / 1000)', '* 1000) / 1000)']] },
   { name: 'the Stun runs out in the air', case: 'leap-lands', edits: [[BM, '    stretchStatus(m, id, u.id, landMs);\n', '']] },
   { name: 'the leap peels nobody', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(', 'if (false) turnFrom(']] },
+  { name: 'the Stun eats the hold', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'row.leap.turnsMs + stunLeft(t)', 'row.leap.turnsMs']] },
   { name: 'the leap takes one off the tank', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(', 'if (t.alive === true) turnFrom('], ['src/core/hunt/targeting.js', 'isAlly(u, on) && !isTank(on)', 'isAlly(u, on)']] },
   { name: 'a hero with Chase off leaps', case: 'leap-stays', edits: [[BM, 'u.chase === true && !(lead', '!(lead']] },
   { name: 'it leaps ahead of the pull', case: 'leap-stays', edits: [[BM, 'lead.path.length > 0);', 'false);']] },

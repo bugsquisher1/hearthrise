@@ -186,15 +186,15 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['CG-1 the popup opens on every sign-in', 'src/shell/gift-due.js', '(!coach.read.has(GIFT_SEEN) || LEFT.has(ctx.account)) && ', ''],
+  ['CG-1 the popup opens on every sign-in', 'src/shell/gift-due.js', '(!coach.read.has(GIFT_SEEN) || GIFT_LEFT.has(ctx.account)) && ', ''],
   ['CG-1 closed, the gift is lost', 'src/shell/windows/character/outfit.js', "prop(door, 'hidden', !n);", "prop(door, 'hidden', true);"],
-  ['CG-1 a hero switch loses the popup', 'src/shell/windows/gift.js', 'giftLeft(ctx, true);', ''],
-  ['CG-1 Decide Later does not end it after a switch', 'src/shell/windows/gift.js', 'giftLeft(ctx, false);', ''],
+  ['CG-1 a hero switch loses the popup', 'src/shell/windows/gift.js', 'GIFT_LEFT.add(ctx.account);', ''],
+  ['CG-1 Decide Later does not end it after a switch', 'src/shell/windows/gift.js', 'GIFT_LEFT.delete(ctx.account);', ''],
   ['CG-2 Choose sends at once', 'src/shell/windows/gift.js', "if (!sc.ask) { sc.ask = true;", "if (false) { sc.ask = true;"],
   ['CG-2 Equip sends another pick', 'src/shell/windows/gift.js', "() => cs.saveOutfit(sc.kept)", "() => pickGiftLook(ctx.account, cs, sc.kept)"],
   ['CG-3 it opens over a hunt', 'src/shell/gift-due.js', '(!h || h.ended) && ', ''],
-  ['CG-3 it opens on a new player', 'src/shell/gift-due.js', 'top >= FROM_LEVEL', 'top >= 5'],
-  ['CG-3 it asks the hero shown alone', 'src/shell/gift-due.js', '[cs, ...(ctx.peers ? ctx.peers() : [])].map((c)', '[cs].map((c)'],
+  ['CG-3 it opens on a new player', 'src/shell/gift-due.js', '.level >= FROM_LEVEL', '.level >= 5'],
+  ['CG-3 it asks the hero shown alone', 'src/shell/gift-due.js', 'ctx.peers().some(', '[cs].some('],
   ['CG-3 a hero read later is not heard', 'src/shell/gift-due.js', "if (why === 'opened') fn();", ''],
   ['CG-3 it opens over a window', 'src/shell/gift-due.js', "!ctx.wm.openIds().some((id) => id !== 'chat') && ", ''],
   ['CG-4 a refused pick reads as kept', 'src/shell/windows/gift.js', "() => pickGiftLook(ctx.account, cs, look),", "() => pickGiftLook(ctx.account, cs, look).then(() => ({ ok: true })),"],

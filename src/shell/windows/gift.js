@@ -23,7 +23,7 @@ import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { runIntent } from '../intent-words.js';
-import { giftDue, giftsOpen, giftLeft, onHeroOpened, GIFT_SEEN } from '../gift-due.js';
+import { giftDue, giftsOpen, GIFT_LEFT, onHeroOpened, GIFT_SEEN } from '../gift-due.js';
 import { giftScene } from './gift-scene.js';
 
 /* what is tried on, per account: the skin picked, the one asked about, the one kept, the hero shown. Display only */
@@ -121,7 +121,7 @@ renderGift.follow = function followGift(ctx) {
     if (!timer && giftDue(ctx)) timer = setTimeout(open, WAIT_MS);
   };
   /* never on a guess: the account's marks are read first, and one that can't be read opens nothing (the Outfit tab has its door) */
-  const open = () => { Promise.resolve(coachOf(cs) && coachOf(cs).load()).then((ok) => { timer = 0; if (ok && !over && giftDue(ctx)) { coachOf(cs).mark('read', [GIFT_SEEN]); giftLeft(ctx, false); ctx.wm.open('gift'); } }); };
+  const open = () => { Promise.resolve(coachOf(cs) && coachOf(cs).load()).then((ok) => { timer = 0; if (ok && !over && giftDue(ctx)) { coachOf(cs).mark('read', [GIFT_SEEN]); GIFT_LEFT.delete(ctx.account); ctx.wm.open('gift'); } }); };
   const offWm = ctx.wm.subscribe(() => { if (!ctx.wm.isOpen('gift')) { const s = scratchOf(ctx); if (!s.pending) Object.assign(s, { look: null, ask: false, kept: null, msg: '' }); } check(); });
   const offCs = cs && typeof cs.subscribe === 'function' ? cs.subscribe((s, why) => { if (why !== 'closed') check(); }) : () => {};
   const offHeroes = onHeroOpened(ctx, check);
@@ -129,7 +129,7 @@ renderGift.follow = function followGift(ctx) {
   return () => {
     over = true; clearTimeout(timer); offWm(); offCs(); offHeroes();
     /* the shell goes with a switch of hero: the popup under it comes again on the hero switched to */
-    if (ctx.wm.isOpen('gift') && giftsOpen(ctx).length) { giftLeft(ctx, true); Object.assign(scratchOf(ctx), { slot: null, ask: false, msg: '' }); }
+    if (ctx.wm.isOpen('gift') && giftsOpen(ctx).length) { GIFT_LEFT.add(ctx.account); Object.assign(scratchOf(ctx), { slot: null, ask: false, msg: '' }); }
   };
 };
 const WAIT_MS = 1500;

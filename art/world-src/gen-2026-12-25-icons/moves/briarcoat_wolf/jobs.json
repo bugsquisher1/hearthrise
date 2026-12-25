@@ -139,7 +139,8 @@
   "usage": 1
  },
  "death south-east": {
-  "job": "fff99f83-82da-4919-9e76-b7f0a019b5d6"
+  "job": "fff99f83-82da-4919-9e76-b7f0a019b5d6",
+  "usage": 1
  },
  "death east": {
   "job": "3bee9fff-4d01-466b-b658-1b25ede44aa6",
@@ -154,12 +155,15 @@
   "usage": 1
  },
  "death north-west": {
-  "job": "8c533a65-acb4-4c85-b88e-59f9fdaefbab"
+  "job": "8c533a65-acb4-4c85-b88e-59f9fdaefbab",
+  "usage": 1
  },
  "death west": {
-  "job": "b2848eba-e921-4ce4-9ab5-1a211f3e9e18"
+  "job": "b2848eba-e921-4ce4-9ab5-1a211f3e9e18",
+  "usage": 1
  },
  "death south-west": {
-  "job": "1a6812ab-d721-4b8d-b08e-972140b72aac"
+  "job": "1a6812ab-d721-4b8d-b08e-972140b72aac",
+  "usage": 1
  }
 }

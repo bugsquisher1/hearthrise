@@ -57,7 +57,7 @@ import { killShares } from '../core/drop-rate.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { dangerDial } from '../core/hunt/danger.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
-import { lootFitOf } from '../core/prize-fit.js';
+import { lootFitOf, lootShareOf } from '../core/prize-fit.js';
 import { weaknessInfo } from '../core/combat.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { armourLineWord } from '../data/gear-tiers.js';
@@ -232,6 +232,8 @@ export { wornWeightOf };
    the bonus out, so the Cellar's Slime read its Slime Gel 13% under what the server rolls). */
 /* The rows of a drop table this hero can land (lootFitOf over its worn set; every row with no way known). */
 const fitRows = (equipment) => { const fit = lootFitOf(equipment); return fit ? (d) => fit(d) === true : () => true; };
+/* The share of a row's chance this hero lands (lootShareOf, the roller's own): 1 for its way's, part of it for another weight's plain armor or another kind of plain weapon, 0 for the rest. */
+const shareRows = (equipment) => lootShareOf(equipment) || (() => 1);
 const rowChance = (g, monster, d, at) => effectiveDropChance(d, at ? dropMods(g, monster, at) : { dropMult: weaknessInfo(MONSTERS[monster], null).dropMult });
 /* That one kill of `monster` drops ANY of `rows` (every row rolls on its own: drops.js rollDropTable). */
 const anyOf = (g, monster, rows, at) => 1 - rows.reduce((p, d) => p * (1 - rowChance(g, monster, d, at)), 1);
@@ -284,31 +286,31 @@ export function scarceSetOf(hunt, worn, equipment, at = null) {
  * Silk Thread had no page to be found on): [{ id, name, carriers: [names], chance }], likeliest first, `chance` that one kill here,
  * drops it, for any party size (the same mix and roller as the gear's). A Rare row stays on the Rare list. [] for a ground with none.
  */
-export function materialsOf(hunt, equipment, at = null) { const fits = fitRows(equipment); return dropTally(hunt, (d) => fits(d) && isSpentMaterial(d.id), at); }
+export function materialsOf(hunt, equipment, at = null) { const share = shareRows(equipment); return dropTally(hunt, (d) => (isSpentMaterial(d.id) ? share(d) : 0), at); }
 
 /**
  * EVERY OTHER DROP TOO (QA audit 2026-11-18 N9: the Mill Cellar's card left out Rat Tail, Venom Sac, Stinger, Hide and Sticky Core, most of what
  * ten minutes there dropped): every row a kill here can roll that is not gear (the Drops list) or a Rare, materials and sell loot alike, in
  * materialsOf's shape and order. The engine's own rows and roller, never a list typed here.
  */
-export function lootOf(hunt, equipment, at = null) { return dropTally(hunt, fitRows(equipment), at); }
+export function lootOf(hunt, equipment, at = null) { return dropTally(hunt, shareRows(equipment), at); }
 
 /** THE GEAR A KILL HERE CAN DROP, one row an item (the new Hunts page's Equipment; scarceSetOf says the same rows a line a tier), in materialsOf's
-    shape and order: the pieces this hero's way wears. */
-export function gearOf(hunt, equipment, at = null) { return dropTally(hunt, fitRows(equipment), at, true); }
+    shape and order: the pieces this hero can find, each at the share it lands. */
+export function gearOf(hunt, equipment, at = null) { return dropTally(hunt, shareRows(equipment), at, true); }
 
-/* A ground's kill-mix drop rows that `keep` takes, past Rares (their own list), tallied per item, likeliest first: the gear (`gear`), or all but the gear. */
-function dropTally(hunt, keep, at, gear = false) {
+/* A ground's kill-mix drop rows at the share `landed` says of each (0 leaves it out), past Rares (their own list), tallied per item, likeliest first: the gear (`gear`), or all but the gear. */
+function dropTally(hunt, landed, at, gear = false) {
   const g = groundOf(hunt);
   if (!g) return [];
   const mix = killMixOf(g), found = new Map(), pays = rowsOn(g);
   for (const [id, share] of mix) {
     for (const d of (pays[id] || {}).drops || []) {
-      if (!d || !d.id || (d.band === 'scarce') !== gear || d.lucky === true || d.salvage === true || isRare(d) || !keep(d)) continue;
+      if (!d || !d.id || (d.band === 'scarce') !== gear || d.lucky === true || d.salvage === true || isRare(d) || !(landed(d) > 0)) continue;
       if (!found.has(d.id)) found.set(d.id, { id: d.id, name: nameOf(d.id), carriers: [], chance: 0 });
       const e = found.get(d.id);
       e.carriers.push(MONSTERS[id].name);
-      e.chance += share * rowChance(g, id, d, at);
+      e.chance += share * rowChance(g, id, d, at) * landed(d);
     }
   }
   return [...found.values()].filter((e) => e.chance > 0).sort((a, b) => b.chance - a.chance || (a.name < b.name ? -1 : 1));
@@ -316,19 +318,19 @@ function dropTally(hunt, keep, at, gear = false) {
 
 /**
  * Every Rare and Trophy item here and its carrier, Rares first, then the Signatures whose home is a creature here (signature-roll.js), then Trophies:
- * [{ id, name, trophy, signature, carrier: { id, name }, chance }], `chance` per kill of the carrier. `equipment`: only the ones its way
- * wears (lootFitOf); a Signature by the piece it is made on.
+ * [{ id, name, trophy, signature, carrier: { id, name }, chance }], `chance` per kill of the carrier. `equipment`: only the ones this
+ * hero can find, at the share it lands (lootShareOf); a Signature by the piece it is made on, its own way's alone.
  */
 export function raresOf(hunt, equipment, at = null) {
-  const g = groundOf(hunt), out = [], fits = fitRows(equipment), pays = rowsOn(g);
+  const g = groundOf(hunt), out = [], share = shareRows(equipment), pays = rowsOn(g);
   /* A creature only a bigger pull brings carries its Rares too (the Brook Bear's Claw). */
   for (const r of [...residentsOf(hunt), ...bigPullOf(hunt)]) {
-    for (const d of ((pays[r.id] || {}).drops || []).filter((d) => isRare(d) && fits(d))) {
+    for (const d of ((pays[r.id] || {}).drops || []).filter((d) => isRare(d) && share(d) > 0)) {
       if (!out.some((x) => x.id === d.id && x.carrier.id === r.id)) {
-        out.push({ id: d.id, name: nameOf(d.id), trophy: bandOf(d) === 'trophy', signature: false, carrier: { id: r.id, name: r.name }, chance: rowChance(g, r.id, d, at) });
+        out.push({ id: d.id, name: nameOf(d.id), trophy: bandOf(d) === 'trophy', signature: false, carrier: { id: r.id, name: r.name }, chance: rowChance(g, r.id, d, at) * share(d) });
       }
     }
-    for (const s of signaturesOn(g, r.id, at)) if (fits({ id: s.base })) out.push({ id: s.id, name: s.name, trophy: false, signature: true, carrier: { id: r.id, name: r.name }, chance: s.chance });
+    for (const s of signaturesOn(g, r.id, at)) if (share({ id: s.base }) === 1) out.push({ id: s.id, name: s.name, trophy: false, signature: true, carrier: { id: r.id, name: r.name }, chance: s.chance });
   }
   const rank = (x) => (x.signature ? 1 : x.trophy ? 2 : 0);
   return out.sort((a, b) => rank(a) - rank(b));

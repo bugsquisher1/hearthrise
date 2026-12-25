@@ -72,7 +72,8 @@ function creatureFrames(doc, art, id) {
   return trimmed(doc, at.map(([x, y]) => { const c = canvasOf(doc, w, h); c.getContext('2d').drawImage(hit.image, x, y, w, h, 0, 0, w, h); return c; }));
 }
 
-const lookOf = (h) => (h.cs ? { sprite: heroSprite(h.cs), dye: heroDye(h.cs) } : { sprite: outfitSprite(h.look && h.look.outfit, h.look && h.look.role), dye: (h.look && h.look.dye) || null });
+/** The sprite and colors a seat is drawn with: its own session's, or the ones the server names for a party member, its weapon read first. Pure. */
+export const lookOf = (h) => (h.cs ? { sprite: heroSprite(h.cs), dye: heroDye(h.cs) } : { sprite: outfitSprite(h.look && h.look.outfit, h.look && h.look.role, h.look && h.look.weapon), dye: (h.look && h.look.dye) || null });
 
 /* a hero's idle frames facing the boss, in its own colors */
 async function heroFrames(doc, look) {

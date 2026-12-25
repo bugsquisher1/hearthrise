@@ -167,6 +167,9 @@ export const GEAR_STEPS = Object.freeze({
    can be carried to Level 160 and sold, and at 500 a Very Rare 1+1 did that for 17,060 gold over selling it as found (tests/carry-over-db.mjs
    CO-7, Security R-1). 650 holds every rarity and rank with margin (the edge is about 590), inside the band */
 export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });
+/* A SIGNATURE WEAPON'S UPGRADE (Tyler, 2026-12-24; src/core/signature-upgrade.js): it takes a better weapon's item Level and stats at Carry Over's gold for
+   this many Trait steps on that weapon, four times a rank III Trait's ten (his price the same day). Gold only, no parts and no Work time. */
+export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });
 
 /** The item Level of base tier `tier` (tier 0 is the starting kit). */
 export const tierLevel = (tier) => tier * GEAR_STEPS.tierSteps;

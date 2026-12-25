@@ -59,6 +59,7 @@ export const SUMMARY = {
   for_side_trade: '{name}: kompromis ({trade})',
   for_later: '{name}: przyszłe ulepszenie',
   for_weight: 'Niewłaściwy typ zbroi',
+  for_weapon: 'Niewłaściwy typ broni',
   for_held: '{use}, w torbie: {holder}',
   for_spare: 'Zbędne',
   cache_found: 'Otwórz w mieście: wybierz 1 z 3',

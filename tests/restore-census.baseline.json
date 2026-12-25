@@ -1574,7 +1574,7 @@
   "hr_cache_rows": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): every find a cache may offer (gear, parts, bench bundles) by ground, kind and seat. Empty, an opened cache draws nothing and hr_cache_open refuses; rebuilt from repo, never restored.",
-   "replay": 733
+   "replay": 753
   },
   "hr_cache_terms": {
    "class": "seeded",
@@ -1719,7 +1719,7 @@
   },
   "hr_chest_weapon_families": {
    "class": "seeded",
-   "replay": 404,
+   "replay": 408,
    "note": "Generated catalogue (2027-04-27-tower-chest-catalogue.generated.sql, tools/gen-chests.mjs from src/data/chests.js): every weapon item's family, read for the family the hero wears. Empty, every weapon rolls even over its key's families (the worn family loses its half). Rebuilt from repo, never restored."
   },
   "hr_chest_weapons": {
@@ -1964,7 +1964,7 @@
   },
   "hr_flags": {
    "class": "operator_tunable",
-   "replay": 20,
+   "replay": 21,
    "wiped_at_cutover": false,
    "note": "THE SERVER FEATURE FLAGS (created 2026-09-13-town-presence.sql; the chain had no flag table before it — every arm switch was a `constant boolean := true` inside a function body, i.e. a migration and an apply window to change). One row per flag: key, enabled, note, updated_at. PUBLIC READ, no write policy and no write grant to any role including service_role, so the only writer is the owner. A rebuild seeds every flag at its SHIPPED DEFAULT, which for town_presence is OFF — fail-safe by construction: a restore-free rebuild closes a live surface rather than opening one. What is lost is the OPERATOR'S CURRENT CHOICE (a feature an operator had switched on comes back off) and the `note`/`updated_at` audit of when it was flipped. Cheap to re-assert: one UPDATE per flag. operator_tunable rather than seeded because the row's VALUE is an operations decision, not content. ⚠ live_value RECORDS town_presence = FALSE, AND THAT IS THE LIVE TRUTH TODAY (Security F2, 2026-09-13): production has the flag OFF, because 2026-09-13-town-presence-on.sql is STAGED. An earlier revision of this entry recorded TRUE - the state the apply will land in - which is the same class of mistake apply-order-honesty exists to catch: a deployment record that describes a future. A CHAIN REBUILD does produce TRUE (the ON file is in `order`), so the repo and production diverge on this one row until the Coordinator applies it - that is a KNOWN, NAMED window, not drift, and `expected_after` records what to move it to and how. Re-measure with `node tests/restore-census.mjs --live-sql` + --live-compare per lane C after the flip, and again if an operator ever uses the one-statement kill switch (2026-09-13-town-presence-off.sql). Only `key` and `enabled` are compared - the projection is built from the keys recorded here - so `note` and `updated_at` drift freely and cannot make this check permanently red.",
    "live_value": {
@@ -2107,7 +2107,7 @@
   },
   "hr_gm_wall_allow": {
    "class": "seeded",
-   "replay": 147,
+   "replay": 148,
    "note": "The RPCs a walled account may reach (2027-03-13-gm-tools.sql): a default-deny list, seeded whole by that file. A rebuild restores it exactly. 90 IN THE REPLAY SINCE 2027-03-26-signout-presence.sql listed hr_presence_leave (its own presence; an upsert, so a re-apply cannot double it). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it. 126 IN THE REPLAY SINCE 2181-bug-digest.sql listed its three Game Master calls. STAGED, NOT APPLIED."
   },
   "hr_ground_session_modes": {
@@ -2344,7 +2344,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1569,
+   "replay": 1572,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2354,7 +2354,7 @@
   },
   "hr_hunt_weapons": {
    "class": "seeded",
-   "replay": 405,
+   "replay": 408,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): weapon item -> weapon type, the role a hero plays (hr_hunt_weapon_of). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_world_shape": {
@@ -2400,17 +2400,17 @@
   },
   "hr_item_levels": {
    "class": "seeded",
-   "replay": 1206,
+   "replay": 1209,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs from src/data/items.js): each gear row's item Level (a scale drop's iL, else its Level requirement), which prices Temper and imbuement fees and seats Temper. Empty, every piece reads as no piece (no_piece); rebuilt from repo, never restored."
   },
   "hr_item_slots": {
    "class": "seeded",
-   "replay": 1272,
+   "replay": 1275,
    "note": "Generated catalogue — which items may occupy which equipment slot. 222 rows on 2026-08-15, 275 now. Rebuilt from repo, never restored."
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1650,
+   "replay": 1653,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2569,7 +2569,7 @@
   },
   "hr_piece_bases": {
    "class": "seeded",
-   "replay": 615,
+   "replay": 639,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the bases a ground drops in each Trait slot at its base item Level. Empty, every found piece is refused (piece_base). Rebuilt from repo, never restored."
   },
   "hr_piece_depths": {
@@ -2594,7 +2594,7 @@
   },
   "hr_piece_signatures": {
    "class": "seeded",
-   "replay": 52,
+   "replay": 53,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): every Signature's equip slot. Rebuilt from repo, never restored."
   },
   "hr_piece_traits": {
@@ -2725,7 +2725,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 110,
+   "replay": 117,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_signature_chest_drops": {
@@ -2735,7 +2735,7 @@
   },
   "hr_signature_drops": {
    "class": "seeded",
-   "replay": 26,
+   "replay": 27,
    "note": "Generated catalogue (1156-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
   },
   "hr_signature_rules": {

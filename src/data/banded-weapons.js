@@ -19,6 +19,10 @@ const ROWS = Object.freeze({
   banded_crossbow: ['Banded Crossbow', 'oak_crossbow', 300, 'An oak crossbow with a banded steel bow. It takes a strong arm to load'],
   banded_staff: ['Banded Staff', 'oak_staff', 300, 'An oak staff bound in steel bands, steady enough for stronger healing spells'],
   banded_wand: ['Banded Wand', 'oak_wand', 270, 'An oak wand with fine steel bands down its length, so a stronger spell can\'t split it'],
+  /* the three newest kinds (Tyler 2026-12-25: "i bet you didn't add them to the shop") */
+  banded_scythe: ['Banded Scythe', 'iron_scythe', 315, 'An iron scythe with brass bands along the blade. The extra weight carries each swing through'],
+  banded_javelin: ['Banded Javelin', 'iron_javelin', 285, 'An iron javelin with brass bands down the shaft. It flies straight and doesn\'t split when it lands'],
+  banded_grimoire: ['Banded Grimoire', 'oak_grimoire', 300, 'An oak-covered grimoire with steel bands at the corners and the spine. The bands keep it shut between fights'],
 });
 export const BANDED_WEAPONS = Object.freeze(Object.keys(ROWS));
 export const BANDED_DESC = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, [, , , line]]) => [id, line])));

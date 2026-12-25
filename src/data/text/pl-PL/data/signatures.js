@@ -104,4 +104,5 @@ export const SIGNATURES = {
   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Gdy grupa rusza na twoją drużynę: tarcza o wartości #% twojego maks. zdrowia za każdego jej potwora, najwyżej #%',
   'Quarry Chain': 'Łańcuch z Kamieniołomu',
   'When hit while # or more monsters attack you: take #% less damage for #s (once every #s). Casting Reap also does this': 'Po otrzymaniu ciosu przy co najmniej # atakujących potworach: −#% otrzymywanych obrażeń przez # s (raz na # s). Użycie zdolności Żniwo też to daje',
+  'Sweeping Blow hits # or more: your next Sunder Armor or Anvil Drop deals double damage': 'Zamaszysty Cios trafia co najmniej # cele: następne Rozbicie Pancerza lub Upadek Kowadła zadaje podwójne obrażenia',
 };

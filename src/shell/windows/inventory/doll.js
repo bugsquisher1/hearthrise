@@ -51,6 +51,7 @@ import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over page and a Rare's Give load when a line can show them (slot-doors.js) */
 import { linkHtml, targetOf } from '../../goto.js';
 import { SHELL_WINDOWS } from '../../../data/shell-windows.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
 import { patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
@@ -376,7 +377,8 @@ export function pieceFitHtml(glyphs, p) {
 }
 /* the presses only a piece out of Storage has */
 function freeActsHtml(p) {
-  return (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+  return (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>'
+    : upgrades(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.sig_upgrade') + '</button>' : '')
     + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="break-piece" data-piece="' + esc(p.id) + '" hidden></button>' : '')
     /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1271-market-pieces.sql): another player may pay more than the store */

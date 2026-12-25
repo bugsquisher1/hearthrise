@@ -476,6 +476,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/carry.js': [
     { cond: "sc.pending || !!off || (!done && !row)", words: 'esc(said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal, or that no piece fits; data-off-why says it on a press' },
   ],
+  'src/shell/windows/inventory/upgrade.js': [
+    { cond: 'sc.pending || !!off || (!done && !row)', words: 'text(why, done ? off : said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal; with no weapon that fits, the page says so and the foot is hidden; data-off-why says it on a press' },
+  ],
   'src/shell/windows/party-guide.js': [
     { cond: 'sc.pending || !!x.off', words: "q.state === 'out' ? '' : x.off)", where: 'the guide\'s row: its need line; while the guide is out the press is hidden' },
   ],

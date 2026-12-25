@@ -17665,7 +17665,8 @@
         "1107-start-packs-the-bag.sql",
         "1912-party-told-before-bold.sql",
         "2026-10-25-party-invites.sql",
-        "2026-10-27-core-bodies.sql"
+        "2026-10-27-core-bodies.sql",
+        "2980-hunt-again-worn-bar.sql"
       ],
       "live": {
         "md5": "e6b067c879b7e8ddc5c68a1f76d360e5",
@@ -17674,11 +17675,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e6b067c879b7e8ddc5c68a1f76d360e5",
-        "norm_len": 3727,
+        "md5": "628fa4b82edc6a72ec291c9b33beb62f",
+        "norm_len": 3824,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED: 2980-hunt-again-worn-bar.sql (v0.3.50) splices one argument, the loadout in use, and one comment line into the body production carries (1912); it goes on with v0.3.50."
     },
     {
       "sig": "hr_hunt_restock(p_slot integer, p_item text, p_qty bigint, p_idem uuid)",

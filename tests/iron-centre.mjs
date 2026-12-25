@@ -272,6 +272,14 @@ async function nameClear({ fails, open, shot }) {
     const r = await at();
     if (!r) fails.push('IC-13 CONTROL: the name, Tasks or the analyzer is not drawn');
     else if (r.plate[1] > r.tasks) fails.push('IC-13 Tasks lies over the hunting ground\'s name: ' + JSON.stringify(r));
+    /* a name over twenty letters starts at the slat's left, and slides only from there: it lay on Party Settings in Portuguese (play session 2026-12-25) */
+    await page.evaluate(() => { const n = document.querySelector('.ht-bar.is-iron .ht-name'), g = n.closest('.ht-ground'), hold = () => { if (n.textContent !== 'Tocas do Testa-de-Cobre') n.textContent = 'Tocas do Testa-de-Cobre'; g.classList.add('is-long'); };
+      new MutationObserver(hold).observe(g, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] }); hold(); });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const l = await page.waitForFunction(() => new Promise((res) => setTimeout(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), e = document.querySelector('.ht-bar.is-iron > .ht-ground');
+      res({ long: e.classList.contains('is-long'), plate: [b('.ht-bar.is-iron > .ht-ground').left, b('.ht-bar.is-iron > .ht-ground').right], party: b('[data-hs-widget="party"]').right, tasks: b('.hs-widget.is-launchers').left }); }, 600))).then((h) => h.jsonValue());
+    if (!l.long || !(l.party > 0)) fails.push('IC-13 CONTROL: no long name beside the party ' + JSON.stringify(l));
+    else if (l.plate[0] < l.party || l.plate[1] > l.tasks) fails.push('IC-13 a long name lies on the party or under Tasks: ' + JSON.stringify(l));
   }
   if (errors.length) fails.push('IC-13 console errors: ' + errors.slice(0, 2).join(' | '));
   await ctx.close();
@@ -456,6 +464,7 @@ const MUTANTS = [
   ['IC-5 a raised report steps to the middle', 'src/shell/iron-sizes.js', "(m.size === 'r' ? placed : placed.slice(i + 1))", 'placed.slice(i + 1)'],
   ['IC-5 a popup goes behind the window it came from', 'src/shell/window-manager.js', 'const up = [id, ...popupsOf(id)]', 'const up = [id]'],
   ['IC-5 a popup outlives the window it came from', 'src/shell/window-manager.js', 'for (const x of popupsOf(id)) if', 'for (const x of []) if'],
+  ['IC-13 a long name slides twice', 'src/shell/iron-place.js', 'left: at.left + plate.offsetLeft, width', 'left: at.left + (at.width - plate.offsetWidth) / 2, width'],
   ['IC-13 the name stays under Tasks', 'src/styles/iron-hud.css', ' translate: var(--ht-px, 0);', ''],
   ['IC-6 half of Leave Hunt lies under the gold', 'src/styles/iron-hud.css', '{ translate: var(--ht-dx, 0); }', '{ }'],
   ['IC-6 the slid bar lies on the party\'s cards', 'src/shell/iron-place.js', 'party && bar.left + by < party.left + party.width + gap ? null : by', 'by'],

@@ -592,7 +592,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IY-14')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
       /* a rich hero at 1440 × 900: the foot's line ran 17 px past the bag and its search read "Searc"; in Polish All Heroes left the screen (play session 2026-12-25) */
-      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang), shippedFonts: true, mutateEnv: (e) => { town(e); e.gold = 1215107; e.gold_v = 1; } });
+      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang), shippedFonts: true, mutateEnv: (e) => { town(e); Object.assign(e.state, { gold: 1215107, gold_v: 9 }); } });
       if (!up || !(await openBag(page))) fails.push('IY-14 CONTROL: the Inventory did not open for the foot in ' + lang);
       else {
         const r = await page.evaluate((b) => { const f = document.querySelector(b + '.iv-foot'), q = f.querySelector('.ik-search > input'), last = f.querySelector('.iv-heroes'), c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(q).font;

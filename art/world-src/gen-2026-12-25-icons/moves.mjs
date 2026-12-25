@@ -22,7 +22,19 @@ const start = (c, f) => {
 };
 const over = (j) => /completed|failed|error/i.test(j.status);
 const before = await balance();
-if (step === 'rot') {
+if (step === 'rot' && W.dir && W.dir !== 'south') {
+  // create-object-pro-flash takes only a picture that faces south (422 otherwise). A picture drawn at an angle goes to generate-8-rotations-v3, whose eight frames start
+  // at `dir` and run on in FACE's order.
+  if (!note.rot) {
+    const r = await call('/generate-8-rotations-v3', { first_frame: img(W.still), first_frame_direction: W.dir, description: W.words, no_background: true, seed: W.seed }, 20);
+    if (!r.ok) throw new Error(r.status + ' ' + r.error);
+    note.rot = { job: r.res.background_job_id, dir: W.dir, words: W.words, seed: W.seed }; keep();
+  }
+  const j = await poll('/background-jobs/' + note.rot.job, over), ims = j.last_response?.images || [];
+  note.rot.usage = j.usage?.generations; keep();
+  if (ims.length !== 8) throw new Error(`${j.status}, ${ims.length} facings`);
+  ims.forEach((im, i) => save(`${D}/rot/${FACE[(FACE.indexOf(W.dir) + i) % 8]}.png`, Buffer.from(im.base64.replace(/^data:[^,]*,/, ''), 'base64')));
+} else if (step === 'rot') {
   if (!note.rot) {
     const r = await call('/create-object-pro-flash', { first_frame: img(W.still), description: W.words, name: `${who} dec25`, view: 'high top-down', first_frame_direction: W.dir || 'south', seed: W.seed, target_palette: { colors: pal.colors, name: pal.id }, n_directions: 8 }, 20);
     if (!r.ok) throw new Error(r.status + ' ' + r.error);

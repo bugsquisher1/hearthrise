@@ -185,5 +185,13 @@
  "death.2 north-west": {
   "job": "8055e5eb-97b1-4c6c-aef4-6c8fe2d445f3",
   "usage": 1
+ },
+ "death.4 west": {
+  "job": "1f09168d-66e4-4f96-a3aa-c70b22738b3f",
+  "usage": 1
+ },
+ "death.4 south-west": {
+  "job": "3fc5a7b3-dfba-4abb-a363-4eb8a5a7b6ef",
+  "usage": 1
  }
 }

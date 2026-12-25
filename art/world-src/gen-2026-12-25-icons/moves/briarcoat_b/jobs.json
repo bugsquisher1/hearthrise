@@ -1,11 +1,4 @@
 {
- "rot": {
-  "job": "64bec395-6b74-44d8-a650-dabe1318107e",
-  "dir": "south-west",
-  "words": "A reddish brown wolf on four legs with a clean uncovered face and ears, a few pale thorns and thin brown briar stems snagged in the fur along its spine, ribs and hips, bushy tail hanging low.",
-  "seed": 903,
-  "usage": 1
- },
  "idle south-east": {
   "job": "81ade336-801f-41e8-975a-629a2dae92d2",
   "usage": 1
@@ -164,6 +157,40 @@
  },
  "death south-west": {
   "job": "ab097661-405e-45a1-a885-d0c6d928439c",
+  "usage": 1
+ },
+ "rot.old2": {
+  "job": "64bec395-6b74-44d8-a650-dabe1318107e",
+  "dir": "south-west",
+  "words": "A reddish brown wolf on four legs with a clean uncovered face and ears, a few pale thorns and thin brown briar stems snagged in the fur along its spine, ribs and hips, bushy tail hanging low.",
+  "seed": 903,
+  "usage": 1
+ },
+ "rot": {
+  "job": "1eddf855-3a15-4522-9ec8-338a56626d23",
+  "dir": "south-west",
+  "words": "A reddish brown wolf on four legs with a clean uncovered face and ears, a few pale thorns and thin brown briar stems snagged in the fur along its spine, ribs and hips, bushy tail hanging low.",
+  "seed": 1103,
+  "usage": 1
+ },
+ "hit.2 north": {
+  "job": "cfcd6ee1-e98b-4541-8a59-31d9989441c7",
+  "usage": 1
+ },
+ "attack.2 north": {
+  "job": "5cfdb16b-1a13-4ff2-9fb4-f1badc24dd69",
+  "usage": 1
+ },
+ "idle.2 north": {
+  "job": "9ef8b826-8c2f-463d-ba45-12ac3f5d3fdc",
+  "usage": 1
+ },
+ "walk.2 north": {
+  "job": "c5babe64-5634-4b9f-8563-f67ea9f7ae16",
+  "usage": 1
+ },
+ "death.2 north": {
+  "job": "ca1cd0cd-23ee-431e-aea7-936e26685b13",
   "usage": 1
  }
 }

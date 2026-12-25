@@ -11,6 +11,7 @@ function fileFor(id) { return String(id) + '.png'; }
 export const HEAD_DIR = 'assets/icons-bundle/pixel/heads/';
 /** The 30 live creatures. */
 export const HEAD_ART = Object.freeze([
+  'cellar_rat', 'grain_beetle', 'cellar_spider', 'gnawler',
   'rat', 'gray_wolf', 'brook_bear', 'kobold_tosher', 'culvert_bat', 'barn_spider', 'barn_wasp', 'briarcoat_wolf', 'carrion_crow', 'cistern_spider',
   'dire_gray', 'drain_rat', 'granary_rat', 'gray_whelp', 'grayjaw', 'hive_wasp', 'orchard_boar', 'rat_king', 'chief_coppercap', 'glade_poacher',
   'goblin_digger', 'goblin_scavenger', 'goblin_skulker', 'goblin_sluicer', 'hobgoblin_foreman', 'rook_poacher', 'slime', 'sump_slime', 'turncoat', 'walking_vine']);
@@ -60,11 +61,14 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Greenfire Smelter's five, re-poured (greenfire-smelter-2026-12-23.mjs), staged with the ground */
   'slagling', 'goblin_coaler', 'turncoat_smelter', 'crucible', 'the_old_furnace']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
-/** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
-    (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */
+/** The head's path for a creature id, or null when the set has none (the caller draws nothing). Its own head first; a called or a clan's boss is
+    that creature; and one drawn as another (HUNT_ART_ALIAS below: a pack body that wears a kit body) wears that one's head. The drawing's name comes
+    LAST: the Sewer's five were redrawn under new names on 2026-12-25 and every one lost its face while it came first. */
 export function headPathFor(id) {
+  const own = String(id).replace(/_(called|clan)$/, '');
   const worn = Object.prototype.hasOwnProperty.call(HUNT_ART_ALIAS, id) ? HUNT_ART_ALIAS[id] : id;
-  return HEAD_SET.has(worn) ? HEAD_DIR + fileFor(worn) : null;
+  const head = [id, own, worn].find((x) => HEAD_SET.has(x));
+  return head ? HEAD_DIR + fileFor(head) : null;
 }
 
 /* THE HUNT WALK ART (2026-10-18): which PixelLab style-1 unit each hunt-ground monster

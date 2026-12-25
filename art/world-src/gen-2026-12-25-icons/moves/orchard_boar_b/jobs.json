@@ -5,5 +5,165 @@
   "words": "A big wild boar on four short strong legs, coarse brown fur, a bristling dark mane along its spine, two curved ivory tusks, a dark red juice stained muzzle, a small thin tail.",
   "seed": 905,
   "usage": 1
+ },
+ "idle north-west": {
+  "job": "feaab551-2e65-483d-bc1f-94c1ccd4d898",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "88fd6b1f-4526-42dc-88a8-99ffecc59bdd",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "8c6645e5-31e6-4035-b400-0ff93a80cb4f",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "542b6ad4-c257-4b19-9f51-4634b504de9b",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "0c98ee0b-a3d5-48cc-9fb6-b58bcd0e0fd6",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "1ee30744-ab8b-4c26-92d1-95281851e3cd",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "36222ee8-7a2b-4ad8-9ceb-b472ad42cb44",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "620053b7-ed4d-45f1-8bc1-19ae64140a1e",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "de7363c6-410a-40bd-9858-783d0e26ec76",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "08c61426-89e4-4f80-8b3d-c3772a7d5513",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "a9529e74-a95c-4600-b5f6-47493dd8822c",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "459655e2-ee29-4688-af07-1a91a5ac1568",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "21a5367a-fa65-4e8f-abab-eb7280869625",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "30769406-e5e6-47bf-a1a8-849ee2bb281d",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "ebe45380-4804-4d04-9ac7-a38702d631f3",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "708369fc-87a2-4918-a2bb-1357b91d2a14",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "77a86318-b3eb-4e78-ad74-86aca5fecb8f",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "4c2d2a5e-03ff-46a9-b6b1-5c3961cb1450",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "3472c240-2833-4f94-89f6-2a3a34e8e897",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "dfba43ad-30f0-4781-bd46-835b10a82752",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "5a310f11-81d6-406f-a262-151d857b2217",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "01805e93-885a-41aa-92c0-a5d745651a81",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "436fd2ae-35f3-43a5-a293-97cb5454d634",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "73cc137a-27ca-4b50-be80-74d4b3976d58",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "e9a18fbe-6ab4-41c4-a3d6-5c8e1116f3d7",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "f6ebbb50-7d5e-43a4-9d07-09af6b70186a",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "a5d46b58-2065-47dd-bf0b-85d2848a65ec",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "c24daf10-36fc-4ac3-b639-f283f7ae7201",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "ea944ba1-74b5-45df-be0d-b1b2f578f77a",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "6a0a0a9c-b237-43c0-a4a7-9e8e5ccc05fa",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "7ac49f34-b632-44d5-89d8-a5e3d17a22c3",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "94935884-d58b-417f-bec8-235218552279",
+  "usage": 1
+ },
+ "death south": {
+  "job": "fe6d94e5-e1ed-456d-970b-0fa6c2004503",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "c468a33c-88d8-4655-b5a5-474e07f22415",
+  "usage": 1
+ },
+ "death east": {
+  "job": "ea3133ae-a897-4358-9d3b-02e29a09e2cc",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "8cef677c-1331-4928-9de3-6ace7d322958",
+  "usage": 1
+ },
+ "death north": {
+  "job": "5e33573b-18e4-478f-967e-bd27b03e0239",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "8ea2a28c-3a70-4139-929b-a63fe07bfa7d",
+  "usage": 1
+ },
+ "death west": {
+  "job": "cc277973-6255-4eab-a1e3-c54c3e99e166",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "5a531257-6e84-49cb-971d-f3f510203e5c",
+  "usage": 1
  }
 }

@@ -1,0 +1,40 @@
+{
+ "calls": {
+  "relicround2": {
+   "slots_n": 64,
+   "job": "30ef38e1-0bd8-4227-ba4b-2ca6a5268e6d",
+   "object": "7fd643ed-b99b-4d53-b0e9-25fc583fe790",
+   "styles": [
+    "refs/barrow_knights_blade.png",
+    "refs/heartgarnet_maul.png",
+    "refs/first_harvest_scythe.png",
+    "refs/hearth_masons_maul.png"
+   ],
+   "ids": [
+    "floodwater_hatchets",
+    "marls_billhooks",
+    "raftwright_hatchets",
+    "cordwood_hatchets",
+    "coal_runners_bow",
+    "steeplejacks_bow",
+    "ferrymans_bow",
+    "bargemans_pole",
+    "old_ash_rake",
+    "dunns_mallet",
+    "last_bearer_javelin",
+    "churchyard_scythe",
+    "tollkeepers_sword",
+    "watchmans_sword",
+    "sowers_regret",
+    "hearth_masons_cloak"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 7897,
+   "balance_after_submit": 7897,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 7814
+}

@@ -46,6 +46,10 @@
 
 **As atualizações carregam sozinhas.** Deixe o jogo aberto durante uma atualização e a nova versão carrega quando você voltar. Suas caçadas continuam. Se você deixou uma janela aberta, aperte Recarregar no topo da tela.
 
+**Novos monstros no Esgoto.** Os monstros do Esgoto e o Rei dos Ratos têm novos desenhos e animações, e o Rato do Porão do Moinho também. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
+
+**Novos ícones de itens.** Centenas de armas, armaduras, itens Raros e Exclusivos têm novos ícones, para você reconhecer cada um sem passar o mouse por cima.
+
 **A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.
 
 **Correções menores.**

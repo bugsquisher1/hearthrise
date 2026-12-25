@@ -46,6 +46,10 @@
 
 **Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.
 
+**Nowe potwory w Kanałach.** Potwory w Kanałach i Król Szczurów mają nowy wygląd i animacje, podobnie jak Szczur w Piwnicy Młyna. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
+
+**Nowe ikony przedmiotów.** Setki broni, części pancerza oraz przedmiotów Rzadkich i Unikatowych mają nowe ikony, więc rozpoznasz każdy z nich bez najeżdżania kursorem.
+
 **Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
 
 **Mniejsze poprawki.**

@@ -1,0 +1,102 @@
+{
+ "idle north-west": {
+  "job": "3a7f1b8a-980b-4c58-a1e0-0ebb57c760be",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "20b85332-8a07-4378-8ba7-dd40b38ce54c",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "1ba5c0ac-af72-40c8-b58a-48a6b6286975",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "cc7d81a4-be8d-4383-8f35-32858fb09064",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "079d210e-f6e8-419f-8288-783f9e696a25",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "5c673060-ec02-4446-9152-1faaad53f7a4",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "3e35f647-dc6f-4397-8db3-a281a103b88b",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "d395a76d-7d10-4e9f-8f44-2a77d441bf84",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "eb307d7e-b70e-4c3a-b646-e6059452c621",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "56047ba8-e3f9-4534-b095-04c8ef0be611",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "734035b5-c2aa-485d-ac14-cf410ad7c193",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "24b0a414-3cfe-4428-9726-5da444f1624d",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "1a97d4c2-e814-4713-8fc7-db8e5d09ea17",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "8b66acd4-310f-4344-8084-ee811727c8d9",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "9f714bad-4202-4b85-b8e8-a5224b917a5d",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "51a462bf-15a7-47a8-acf6-fd60c0354b4a",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "85e0285c-bfaf-47e5-a9c5-7db85c834e8f",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "d9ebc191-8354-4097-9ad0-1ff5714f32d8",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "9c99eead-f86c-48dc-a7fc-73c29e2576ca",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "59665c8d-5781-4e9e-b0f8-f1a5ea7cd861",
+  "usage": 1
+ },
+ "death south": {
+  "job": "b8115f20-66d3-43f9-83ff-c2a05f25e79b",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "6ca9ccd4-6335-4f6b-bd4e-486eaf384f19",
+  "usage": 1
+ },
+ "death west": {
+  "job": "361a2252-6d55-458d-9bff-7988548cc89c",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "e6c7605e-80d6-415c-b4c8-9788ea7cdc74",
+  "usage": 1
+ },
+ "death north": {
+  "job": "ec3129cf-b11e-472f-a49c-867cd01bbe4b",
+  "usage": 1
+ }
+}

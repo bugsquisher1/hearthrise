@@ -1,0 +1,47 @@
+{
+ "description": "a single legendary one-of-a-kind item icon for an inventory bag, 32 px pixel art, one bold unforgettable silhouette unlike any ordinary weapon or garment, fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "signatures": {
+   "styles": [
+    "the_cold_candle",
+    "bannermans_pavise",
+    "grave_lantern",
+    "sallows_wreath"
+   ],
+   "items": {
+    "barrow_knights_blade_a": "a huge ancient greatsword whose guard is a stone burial arch with a small skull inside it, the broad blade cracked and filled with pale blue light",
+    "barrow_knights_blade_b": "a sword drawn from a grave, wide leaf shaped blade with a round hole through it holding a pale blue ghost flame, a bone crown for a guard",
+    "charred_sabre_a": "a burnt curved saber broken into three floating pieces held together by glowing orange fire between them",
+    "charred_sabre_b": "a black charcoal saber with a deep hook at the tip, the whole cutting edge burning like a coal",
+    "floodwater_hatchets_a": "a pair of drowned axes, blades eaten into holes by green rust, long dripping river weed and a fish skeleton tangled around the handles",
+    "floodwater_hatchets_b": "two green corroded axes with blades shaped like curling waves, water dripping off them",
+    "coal_runners_bow_a": "a bow made from bent railway iron with a small burning coal basket hanging at each tip",
+    "coal_runners_bow_b": "a black iron bow with glowing coals set along both limbs and smoke trailing from the tips",
+    "provosts_longbow_a": "a tall judge's bow whose limbs are two red and white banded gallows arms, a small golden set of scales hanging from the grip",
+    "provosts_longbow_b": "a tall red and cream bow with gold axe blades at both tips and a gold seal at the grip",
+    "wyvern_barb_crossbow_a": "a crossbow whose arms are two green dragon wings spread wide, a dripping green stinger as the bolt",
+    "wyvern_barb_crossbow_b": "a crossbow built from a wyvern's skull, open jaws at the front, wings as the bow arms, a green barbed tail as the bolt",
+    "hall_fire_wand_a": "a short thick wand topped with a little stone fireplace holding a roaring fire",
+    "hall_fire_wand_b": "a wand shaped like an iron fire poker holding a miniature burning castle tower at the tip",
+    "stable_trolls_maul_a": "a giant crude maul made from a whole barrel hoop bound tree stump with four horseshoes nailed on it",
+    "stable_trolls_maul_b": "a monstrous hammer whose head is a stone water trough strapped to a tree trunk, a horseshoe on the front",
+    "grave_guards_mail_a": "a chest armour made of white ribs closed like a cage over dark chainmail, a small pale blue light inside",
+    "grave_guards_mail_b": "a suit of chainmail with a carved gravestone as its breastplate, a cross on it",
+    "drovers_hat_a": "a very wide battered brown hat with a huge curled ox horn on each side and a cow bell on the brim",
+    "drovers_hat_b": "a tall crooked drover's hat with an arrow through it, a big feather and a bell",
+    "slake_waders_a": "a tall pair of swamp boots made from leech skin with round sucker mouths full of teeth at the tops",
+    "slake_waders_b": "a pair of dark green wading boots wrapped in tentacles, a glowing red leech on each",
+    "teamsters_mitts_a": "a giant pair of fur lined mitts wrapped in heavy wagon chain, one closed fist holding a short whip",
+    "teamsters_mitts_b": "two huge padded leather fists with iron wagon wheel hubs on the knuckles",
+    "lychgate_leggings_a": "leg armour with a small roofed iron cemetery gate across the front, a lantern hanging from the belt",
+    "lychgate_leggings_b": "a pair of leg plates shaped like two cemetery gate doors with spear tips on top",
+    "hearth_masons_cloak_a": "a heavy cloak whose shoulders are a stone fireplace arch with a warm fire glowing in the middle",
+    "hearth_masons_cloak_b": "a grey cloak made of overlapping stone bricks with fire light shining through the gaps",
+    "throwers_ring_a": "a massive stone ring with a boulder instead of a gem, held by a carved troll fist",
+    "throwers_ring_b": "a thick ring shaped like a stone fist gripping a round rock",
+    "lead_rein_a": "a leather belt coiled like a snake with a big iron horse bit buckle and a brass bell",
+    "lead_rein_b": "a thick braided rope belt with a horse head shaped golden buckle"
+   }
+  }
+ }
+}

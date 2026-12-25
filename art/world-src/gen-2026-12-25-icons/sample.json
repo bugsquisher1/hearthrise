@@ -1,0 +1,60 @@
+{
+ "description": "a single game item icon for an inventory bag, 32 px pixel art, one big simple shape that fills the icon, bold dark outline, few flat colours with strong light and dark, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "food-sea": {
+   "styles": [
+    "lobster",
+    "pumpkin",
+    "tomato",
+    "goldenroot_tea"
+   ],
+   "items": {
+    "cooked_shrimp": "three plump pink-orange cooked shrimps threaded on one wooden skewer, the skewer running corner to corner",
+    "cooked_trout": "a round black iron frying pan seen from above with one golden brown fried trout lying in it, the handle toward the lower right",
+    "cooked_lobster": "a bright red boiled lobster seen from above, two huge open claws raised at the top, a short fat body and fan tail",
+    "cooked_shark": "the thick tail half of a roasted shark standing upright, a tall dark crescent tail fin at the top, a round cut of pale meat at the bottom",
+    "cooked_pikeperch": "a whole grilled fish speared upright on a wooden stick, head at the top, golden skin with three thick black grill stripes"
+   }
+  },
+  "food-meat": {
+   "styles": [
+    "lobster",
+    "pumpkin",
+    "tomato",
+    "goldenroot_tea"
+   ],
+   "items": {
+    "roast_wolf": "a big glossy brown roasted leg of meat on the bone, fat round meat at the upper left, a white bone end sticking out at the lower right",
+    "bear_steak": "a thick grilled T-bone steak seen from above, dark brown with three black grill stripes, a cream fat rim and a white T shaped bone",
+    "raw_wolf_meat": "a raw red leg of meat on the bone, fat round red meat at the upper left with a white fat streak, a white bone end sticking out at the lower right",
+    "raw_bear_meat": "a thick raw red T-bone steak seen from above, a wide white fat rim and a white T shaped bone"
+   }
+  },
+  "iron-body": {
+   "styles": [
+    "dawn_helm",
+    "coppercap_shield",
+    "watchknight_body",
+    "coffer_guards_helm"
+   ],
+   "items": {
+    "iron_platebody": "a plain dark grey iron breastplate with no sleeves and no shoulder plates, one smooth rounded chest, two brown leather straps over the shoulders and a brown belt",
+    "iron_platebody_reinforced": "a massive wide dark grey iron chest armour with two huge square shoulder plates, a tall neck guard and big round rivets, heavy and blocky",
+    "iron_platebody_fitted": "a slim narrow-waisted dark grey iron breastplate with pointed bottom edge, over a sleeveless chainmail shirt with a short mail skirt, light and lean",
+    "iron_platebody_fine": "a handsome polished iron chest armour with round shoulder plates, thick gold trim along every edge and a gold star on the chest"
+   }
+  },
+  "next-body": {
+   "styles": [
+    "dawn_helm",
+    "coppercap_shield",
+    "watchknight_body",
+    "coffer_guards_helm"
+   ],
+   "items": {
+    "banded_platebody": "a chest armour made of five wide curved horizontal bands stacked like a barrel, dark iron bands with bright yellow brass edges, layered band shoulders",
+    "steel_platebody": "a bright pale blue-white polished steel full chest armour, wide flared winged shoulder plates, a sharp ridge down the middle, a blue cloth collar"
+   }
+  }
+ }
+}

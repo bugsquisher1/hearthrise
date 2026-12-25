@@ -1,0 +1,110 @@
+{
+ "calls": {
+  "boldarmor": {
+   "slots_n": 64,
+   "job": "171ed400-62f5-4d62-a0b9-879e46e4a721",
+   "object": "be837966-0ddd-4ac8-9a95-d89746dcd5e0",
+   "styles": [
+    "refs/dawn_helm.png",
+    "refs/wolfram_helm.png",
+    "refs/ember_platebody.png",
+    "refs/grave_guards_mail.png"
+   ],
+   "ids": [
+    "brewers_apron",
+    "catacomb_shroud",
+    "lamplighters_robe",
+    "gatekeepers_plate",
+    "night_carters_boots",
+    "slake_waders",
+    "teamsters_mitts",
+    "greened_bracers",
+    "hearth_masons_cloak",
+    "sergeants_sash",
+    "drovers_hat",
+    "sallows_wreath",
+    "ledgehide_breeches",
+    "lychgate_leggings",
+    "cairn_belt",
+    "grave_lantern"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 7535,
+   "balance_after_submit": 7535,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "boldjewels": {
+   "slots_n": 64,
+   "job": "162b4201-241c-446e-a96a-a3f4e7d7c473",
+   "object": "d6457cf1-1aba-414f-8eee-3002f6eb6321",
+   "styles": [
+    "refs/dawn_helm.png",
+    "refs/ember_helm.png",
+    "refs/packlord_band.png",
+    "refs/dawnbound_amulet.png"
+   ],
+   "ids": [
+    "burnmasters_tally",
+    "lead_rein",
+    "bulls_tooth",
+    "convoy_bell",
+    "lock_keepers_chain",
+    "lurchers_collar",
+    "the_cellar_key",
+    "throwers_ring",
+    "vault_leech_ring",
+    "drowned_signet",
+    "ferry_pennies",
+    "fledgling_claw",
+    "kobold_idol",
+    "ledger_ring",
+    "stokers_ring",
+    "the_cold_candle"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 7535,
+   "balance_after_submit": 7528,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "boldweapons": {
+   "slots_n": 64,
+   "job": "61b7ff56-2c79-42c2-b394-9125b26f659d",
+   "object": "0b7376bc-da93-4265-ade1-1be4775c89d1",
+   "styles": [
+    "refs/dawn_sword.png",
+    "refs/cobalt_sword.png",
+    "refs/churchyard_scythe.png",
+    "refs/wolfram_hatchets.png"
+   ],
+   "ids": [
+    "riverstone_earrings",
+    "fleshers_strop",
+    "quarry_chain",
+    "troll_pickers_hooks",
+    "stable_trolls_maul",
+    "bargemans_pole",
+    "coal_runners_bow",
+    "floodwater_hatchets",
+    "hall_fire_wand",
+    "provosts_longbow",
+    "nibbs_pickblade",
+    "crales_drop",
+    "first_keepers_staff",
+    "sir_yews_sword",
+    "the_wood_book",
+    "old_ash_rake"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 7528,
+   "balance_after_submit": 7527,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 7375
+}

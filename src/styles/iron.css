@@ -511,7 +511,6 @@
 :root[data-ui="iron"] .hs-shell .has-gm .hw-new { top: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .ik-sock.is-spare :is(.hh-icon, .gm-cut) { opacity: .42; }
 :root[data-ui="iron"] .ik-sock.is-spare .gm-il { opacity: .75; }
-:root[data-ui="iron"] .ik-sock.has-gm > :is(.ik-q, .hw-count):not(:empty)::before { content: '\d7 '; }   /* ×: a count beside a Level says it is one */
 :root[data-ui="iron"] .gm-key { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .gm-key > li { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); gap: 12px; align-items: center; }
 :root[data-ui="iron"] .gm-key > .is-cut { grid-template-columns: 14px minmax(0, 1fr); }

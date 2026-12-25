@@ -1,0 +1,31 @@
+{
+  "id": "fx_wind_broken",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/broken-fx.mjs",
+  "material": "light",
+  "source": "fx_wind_broken.png",
+  "frame": [
+    65,
+    65
+  ],
+  "anchor_px": [
+    32,
+    32
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "A wind-up a hero ended. Drawn by tools/world-art/broken-fx.mjs: hard pixels, palette colours, no generation."
+}

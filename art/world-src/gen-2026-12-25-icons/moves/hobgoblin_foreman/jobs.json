@@ -5,5 +5,165 @@
   "words": "A tall broad orange skinned hobgoblin foreman boss with small tusks, an iron collar, black iron shoulder guards, a long brown leather apron, a coiled whip in one hand and a big square iron hammer in the other.",
   "seed": 88,
   "usage": 1
+ },
+ "idle north-east": {
+  "job": "b2c01de3-12d8-4ec0-a51f-41d0f22e3ad9",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "7681c704-65e6-415f-a06b-393f1ebccd02",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "98f368c9-d381-409b-bde2-7975de24a3f9",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "684af0fe-714e-408c-a92b-9c39845e8f49",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "c3dc0ac2-959d-4a6b-b5a8-cf9245cf27e0",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "3723d1a1-6ecb-43af-a9ee-0a0c1b69f354",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "53afa414-fc96-4922-b082-dc7bd2f4c480",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "6d45d874-016d-4002-8fb9-820884be7d63",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "6c8b73ff-1f35-4384-b20a-9444cde02f80",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "a99a0cda-54b3-40f8-9d5a-f6a41457eb1c",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "9307fae3-127e-431e-abb6-c3a232678a64",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "a7a59ee5-9060-401b-b5c4-bb0e39eba795",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "1e6e4181-a6a9-41ee-a006-ddfdaa3c6bd6",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "74e288e0-42ad-4cb6-ad3a-d5d126dd5234",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "dc3549e0-87cb-43a6-b7c7-b1a3ff57e822",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "927552a0-ccf4-4707-b06c-ede9d2047eb7",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "02b9355e-880b-4904-b97e-8a1e1dfda828",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "159d0f1c-e96e-4657-9852-93934900de7c",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "2242bcd3-b6ba-4110-b3ec-9f31e1c50015",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "e94e4ea9-a6c8-4356-89b5-9aba4f5a0692",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "6e143082-70ca-48fe-8408-168f59912f3c",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "87b4ca51-c187-4306-932d-87ed836642bc",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "5e29b24f-543c-46a5-9cea-832d62e1b895",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "36c25045-2479-47b1-bc1a-398c5431d557",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "28903d96-8cdb-4c70-9f49-40ea6e1e7272",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "5e2088ed-3036-4579-95a5-229b02f06509",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "1a8730b7-9e61-4acf-b604-c1f0fb11f419",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "c1472731-1010-4146-94e4-0d584c78435a",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "ae62378f-2e81-45b7-8dc0-8e9ca6c322d9",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "792def9b-acc2-41ab-9146-3356e4e14b33",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "d8de5543-f491-4007-aadf-6f420594381b",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "fae26ba4-9212-4c59-8ce8-db62c87675c2",
+  "usage": 2
+ },
+ "death south": {
+  "job": "ab571516-d8fd-4d1d-8988-02cf84b06a12",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "de8795db-567f-4b41-b3a2-3628c8ff8b52",
+  "usage": 2
+ },
+ "death east": {
+  "job": "776e45d9-0638-4332-8876-242c047ddcf3",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "2515f46d-34ed-4255-bb06-4d20ae4c0477",
+  "usage": 2
+ },
+ "death north": {
+  "job": "df0cd7e8-e872-4f17-90a3-5272f5e1d8ac",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "b169479f-36e6-4e8d-964d-c066ab4cdee7",
+  "usage": 2
+ },
+ "death west": {
+  "job": "d48e7be3-c6cd-4b6b-8c70-5ddb8968e054",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "6595362d-c532-4dee-b33d-f89c4d7f2e9d",
+  "usage": 2
  }
 }

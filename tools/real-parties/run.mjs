@@ -6,6 +6,7 @@
 //   node tools/real-parties/run.mjs --root /path/to/other/copy --against base.json      another copy of the code
 //   node tools/real-parties/run.mjs --quick                              one hour, four seeds, about a minute a stance on four cores
 //   node tools/real-parties/run.mjs --hold                               Levels and skills stay as copied, for long hunts
+//   node tools/real-parties/run.mjs --limit 35 --root COPY                a deeper Depth Limit on Bold, on a copy whose danger.js DEEP rows allow it
 //   options: --only P3,P7  --stance bold|steady  --start deep|one  --hours 4  --seeds 6  --jobs 4
 //
 // THE PARTIES (parties.json) are the server's own reads of hunts real players had open (hr_hunt_instance_read and hr_perks_of, SELECT only): what each
@@ -13,8 +14,8 @@
 // are taken out (copy.mjs). They go through the edge's own readHuntSettle and accrueHunt, so nothing about a hero is worked out twice.
 //
 // WHAT IT HOLDS STILL, and why: stamina never runs out and a load of supplies never empties (each window opens on the load the player packed), so a
-// reading is what the party does an hour, not how long its bag lasts. Nobody stops at an hour, a Level or a full bag. A party that loses a hero is
-// counted, then starts again whole, as a player who comes back does. Levels and skills grow as they do on live.
+// reading is what the party does an hour, not how long its bag lasts. Nobody stops at an hour, a Level or a full bag. A hero that dies goes home
+// and the rest hunt on, one stance safer, as the game has it; only a party with nobody left starts again. Levels and skills grow as they do on live.
 //
 // A CHANGE is a module: `export default { member(m, { ITEMS, seat, party }) {}, setup({ root, load }) {} }`. `setup` runs once and may alter a data
 // row (`await load('src/data/items.js')`); `member` may alter one hero's engine input before it is built (m.equipment, m.skills, m._wornTraits,
@@ -49,17 +50,19 @@ export function depthOf(row, s) {
 
 /** ONE HUNT: `party` (a parties.json row) for `hours` from a fresh walk in. `exact` { from }: the world, secret and supplies of the read itself, for the
     check against the live journal (copy.mjs --check). Answers totals an hour and the journal of its windows. */
-export async function play(G, party, { stance = 'bold', start = 'deep', hours = 4, seed = 1, change = null, exact = false, hold = false } = {}) {
+export async function play(G, party, { stance = 'bold', start = 'deep', hours = 4, seed = 1, change = null, exact = false, hold = false, limit = 25 } = {}) {
   const { S, AC, XP, D, ITEMS, MONSTERS } = G;
   const read = structuredClone(party.read), inst = read.instance, row = D.DANGER_GROUNDS[inst.hunt];
-  const deepest = stance === 'bold' ? row.topStep + (25 - D.DEPTHS) * D.DEEP.stepsPerDepth : row.topStep;
+  const deepest = stance === 'bold' ? row.topStep + (limit - D.DEPTHS) * D.DEEP.stepsPerDepth : row.topStep;
+  /* past Depth 25 a party climbs to its limit, as it would on live: it opens where it stands today */
+  const opens = Math.min(deepest, row.topStep + (25 - D.DEPTHS) * D.DEEP.stepsPerDepth);
   const t0 = Number(inst.settled_to_ms);
   if (!exact) {
     inst.world = null; inst.secret = String(BigInt('0x' + createHash('sha256').update('real-parties-' + seed).digest('hex').slice(0, 15)));
     for (const m of read.members) {
       m.unit_id = null;
       Object.assign(m.session, { stamina_ms: 1000 * H, stamina_max_ms: 1000 * H, hours_limit: null, stop_level: null, leave_at_ms: null, change_at_ms: null, carry: {}, hunt_from_ms: t0, swing_index: 0 });
-      m.session.options = { ...m.session.options, risk: stance, danger: start === 'deep' ? deepest : row.floorStep, depth_limit: 25, stop_rules: [] };
+      m.session.options = { ...m.session.options, risk: stance, danger: start === 'deep' ? opens : row.floorStep, depth_limit: limit, stop_rules: [] };
       for (const l of Object.values(m.session.bag)) l.left = l.loaded;
       m.state.state.gold = Math.max(Number(m.state.state.gold) || 0, 50000000);
     }
@@ -76,7 +79,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
   });
   const T = Object.fromEntries(MEASURES.map((k) => [k, 0])), log = [];
   const fresh = () => { for (const m of members) { m.unitId = null; m.gone = false; m.why = null; m.hp = m.packedHp; } return null; };
-  let world = exact ? inst.world : null, worldSwing = exact ? Number(inst.world_swing) || 0 : 0, next = Number(inst.next_swing_at_ms), step = null, weighed = 0, watched = 0;
+  let world = exact ? inst.world : null, worldSwing = exact ? Number(inst.world_swing) || 0 : 0, next = Number(inst.next_swing_at_ms), step = null, weighed = 0, watched = 0, first = null;
   for (let at = t0; at < t0 + hours * H;) {
     const playing = members.filter((m) => !m.gone);
     for (const m of playing) { m._readAtMs = at; m.hero = S.heroOf(m); if (!exact) for (const [id, l] of Object.entries(packed.get(m.key))) if (m.huntSession.bag[id]) m.huntSession.bag[id].left = l.left; }
@@ -84,7 +87,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
     const out = AC.accrueHunt({ instance: { id: String(inst.id), nextSwingAtMs: next, world, worldSwing }, window: { fromMs: at, toMs: Math.min(t0 + hours * H, at + WINDOW) }, secret: String(inst.secret),
       ground: where.ground, grid: where.grid, items: ITEMS, monsters: MONSTERS, members: playing, sessionMode: inst.session_mode, ...(drops ? { traitDrops: drops } : {}), ...(inst.personal_loot === true ? { personalLoot: true } : {}) });
     if (!out.accrued) { at += WINDOW; continue; }
-    const kills = out.members[0].delta.journal.meta.kills;
+    const kills = Math.max(...out.members.map((p) => p.delta.journal.meta.kills || 0));
     T.kills += kills; let lx = 0;
     for (const e of out.events) if (e.type === 'danger') {
       const d = depthOf(row, e.step), ms = Math.max(0, e.atMs - (weighed || at)); T.depth += d * ms; watched += ms; if (e.step >= deepest) T.atLimit += ms; weighed = e.atMs; step = e.to;
@@ -111,14 +114,18 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
     if (members.some((m) => m.gone)) {
       if (exact) break;
       if (!members.some((m) => m.why === 'died')) throw new Error(party.id + ': the hunt ended by itself: ' + members.map((m) => m.why).filter(Boolean));
-      world = fresh(); worldSwing = 0; weighed = 0;
-      for (const m of members) m.huntSession = { ...m.huntSession, carry: {}, huntFromMs: at, swingIndex: 0 };
+      if (first === null) first = (at - t0) / H;
+      /* the heroes left hunt on, on the safer stance, as the game has it (danger.js afterDeath); with nobody left the party starts again */
+      if (members.every((m) => m.gone)) {
+        world = fresh(); worldSwing = 0; weighed = 0;
+        for (const m of members) m.huntSession = { ...m.huntSession, carry: {}, huntFromMs: at, swingIndex: 0 };
+      }
     }
   }
   const span = Math.max(1, watched);
   T.depth = T.depth / span; T.atLimit = T.atLimit / span;
   for (const k of ['kills', 'levelXp', 'skillXp', 'gold', 'supplies', 'rares', 'deaths', 'falls']) T[k] /= hours;
-  return { ...T, end: step === null ? null : depthOf(row, step), log };
+  return { ...T, first, end: step === null ? null : depthOf(row, step), log };
 }
 
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
@@ -141,7 +148,7 @@ function print(all, was) {
   const label = { kills: 'kills', levelXp: 'Level XP', skillXp: 'skill XP', gold: 'gold found', supplies: 'supply gold', rares: 'Rares', deaths: 'deaths', falls: 'fall backs' };
   for (const [key, runs] of Object.entries(all)) {
     const col = (k) => runs.map((r) => r[k]);
-    console.log('\n' + key + '  (' + runs.length + ' hunts)  Depth held ' + mean(col('depth')).toFixed(1) + ', ' + Math.round(100 * mean(col('atLimit'))) + '% of the time at the limit');
+    console.log('\n' + key + '  (' + runs.length + ' hunts)  Depth held ' + mean(col('depth')).toFixed(1) + ', ' + Math.round(100 * mean(col('atLimit'))) + '% of the time at the limit, ' + runs.filter((r) => r.first !== null).length + ' of ' + runs.length + ' hunts had a death');
     for (const k of Object.keys(label)) {
       const [m, w] = interval(col(k)), small = ['rares', 'deaths', 'falls'].includes(k);
       let line = '  ' + (label[k] + ' an hour').padEnd(22) + (small ? m.toFixed(2) : n0(m)).padStart(12) + '  +-' + (small ? w.toFixed(2) : n0(w));
@@ -174,7 +181,7 @@ async function main() {
   for (const stance of stances) for (const p of parties) {
     const key = p.id + ' ' + p.hunt + ' (Levels ' + p.levels.join(', ') + ') ' + stance;
     all[key] = [];
-    for (let seed = 1; seed <= seeds; seed++) jobs.push({ hold: process.argv.includes('--hold'), id: p.id, stance, start, hours, seed, key });
+    for (let seed = 1; seed <= seeds; seed++) jobs.push({ limit: Number(arg('limit', 25)), hold: process.argv.includes('--hold'), id: p.id, stance, start, hours, seed, key });
   }
   await new Promise((done, fail) => {
     let left = jobs.length;

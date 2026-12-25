@@ -26,7 +26,7 @@ import { ironOn, tw } from './inventory/iron-words.js';
 import { ITEMS } from '../../data/items.js';
 import { JEWEL_PERKS } from '../../data/jewelry.js';
 import { perkRows } from '../perk-rows.js';
-import { imbueOfItem, imbueEffect, imbueWornFrom } from '../imbue-words.js';
+import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { imbueBandOf } from '../../data/imbue-rules.js';
 import { demandWords } from '../market-demand.js';
 
@@ -70,11 +70,8 @@ export function tipHtml(id, o) {
   for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
   /* a made imbuement: what it does for THIS hero, its card's {pct} at its band (shell/imbue-words.js, 21 11.6.3) */
   const imb = imbueOfItem(id);
-  /* over the hero's Level it still says what it does, then the Level it asks (a player, 2026-12-25: "to see what they do") */
-  const from = imb && Number.isInteger(opt.level) ? imbueWornFrom(imb) : null, early = from !== null && opt.level < from;
-  const eff = imb ? imbueEffect(imb, imbueBandOf(imb), early ? from : opt.level) : '';
+  const eff = imb ? imbueEffect(imb, imbueBandOf(imb), opt.level) : '';
   if (eff) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.imbue_effect')) + '</small>' + esc(eff) + '</p>';
-  if (early) h += '<p class="hw-tip-need is-short">' + esc(t('bag.imbue_needs_level', { level: from })) + '</p>';
   /* WHAT THE SMITH AND THE IMBUE GAVE (fast-forward playtest 2026-12-06 B: paid, then shown nowhere): a piece's item Level, a worn slot's
      with its seated Temper ranks (src/data/temper.js: +ilPerRank a rank on what the slot wears), the slot's Temper and its imbuement's hunted
      time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them).

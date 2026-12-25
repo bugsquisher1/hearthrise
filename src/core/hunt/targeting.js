@@ -31,7 +31,7 @@ import { makeEvent } from './events.js';
 import { engagedFoesOf, engagedMonstersOf, livingMonstersOf, livingHeroesOf, heroUnitsOf, staleIndex } from './unit-index.js';
 import { sideOf, isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
-import { reaimOf } from './monster-roles.js';
+import { reaimOf, wanders } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
 import { hasEffect, isBare } from './status-effects.js';
 import { guardPmOf } from './boss-guard.js';
@@ -258,6 +258,11 @@ export function holderTank(inst) {
 export function challengeable(inst, k) {
   return inReachOf(inst, k);
 }
+/** THE CHALLENGE HOLDS ON: the monsters already held on tank `k` in its reach whose hold runs out before its next Challenge could land, and that would
+    turn away then (monster-roles.js wanders: a Shooter, a Caster). The tank's Challenge renews them, so what it holds never leaves it for a moment
+    and comes back. Until 2026-12-25 each hold ran out first: one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway. */
+export const renewable = (inst, k) => (!isTank(k) || !k.alive ? []
+  : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && cheb(m, k) <= CHALLENGE.radius && wanders(inst, m)));
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {
   if (!isTank(k) || !k.alive) return [];
@@ -277,6 +282,7 @@ export function challengeFrom(inst, sc, k) {
   const took = challengeable(inst, k);
   const hold = CHALLENGE.holdMs;
   for (const m of took) { retarget(inst, m, k.id, sc); m.queued = false; m.holdMs = hold; }
+  for (const m of renewable(inst, k)) m.holdMs = hold;
   if (took.length) sc.emit(makeEvent('challenge', sc.atMs, { u: k.id }));
   if (took.length) queueOn(inst, k, 'taunt', { n: took.length, list: took });
   return took.length;
@@ -313,7 +319,9 @@ const TURN_TILES = 3;
 export function turnFrom(inst, sc, u, m, ms, n) {
   const loose = (o) => o.alive && looseOnAlly(inst, u, o);
   const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
-  for (const o of [...(loose(m) ? [m] : []), ...more].slice(0, n || 1)) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
+  const took = [...(loose(m) ? [m] : []), ...more].slice(0, n || 1);
+  for (const o of took) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
+  return took;
 }
 
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots

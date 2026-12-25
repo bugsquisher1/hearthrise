@@ -114,6 +114,10 @@ export const METRICS = Object.freeze([
      "the pack has at least 1 monster casting at you" */
   Object.freeze({ id: 'enemy_casting', say: 'the pack has', unit: noun('monster casting at', 'monsters casting at'), subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 8]),
     subject: loc(Object.freeze({ self: 'you', any: 'anyone' })) }),
+  /* WHOM A MONSTER IS AFTER (Tyler, 2026-12-25: "if enemy is attacking x character, use hammer leap"): holds while one in the ability's reach attacks that hero, and
+     the cast goes to that monster (conditions.js foeWhere). A role, never a name: a mate who leaves or dies takes no rule with them. */
+  Object.freeze({ id: 'enemy_attacking', say: 'an enemy is attacking', tip: 'Enemy attacking', subjectAfter: true, value: 'bool', ops: Object.freeze(['eq']), slotOnly: true,
+    subject: loc(Object.freeze(Object.assign({ ranged: 'a ranged hero', self: 'this hero' }, Object.fromEntries(Object.entries(HUNT_ROLES).map(([id, r]) => [id, 'the ' + r.label]))))) }),
   Object.freeze({ id: 'in_fight', say: 'the fight is on', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the slot's own element against its aim (else my target): it takes more from it, or less */
   Object.freeze({ id: 'target_weak', say: 'your target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),

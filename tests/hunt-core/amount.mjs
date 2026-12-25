@@ -694,7 +694,7 @@ const mutants = [
   { name: 'the Tower and the Catacombs back on the old chain', case: 'own-level-rooms', edits: [[A, 'ground.tower === true || typeof ground.hall', 'typeof ground.hall']] },
   { name: 'a keyed hall back on the old chain', case: 'own-level-rooms', edits: [[A, "ground.tower === true || typeof ground.hall === 'string'", 'ground.tower === true']] },
   { name: 'gear counts once on a ground again', case: 'ground-gear', edits: [['src/data/danger.js', 'groundGearPm: 2000,', 'groundGearPm: 1000,']] },
-  { name: 'the second count is against the hero\'s own Level', case: 'ground-gear', edits: [[A, '(int(gearPm) - 1000 * row.gearLevel) / 1000 : 0;', '(int(gearPm) - L) / 1000 : 0;']] },
+  { name: 'the second count is against the hero\'s own Level', case: 'ground-gear', edits: [[A, 'gearTwice(gearPm, row.gearLevel) : 0;', 'gearTwice(gearPm, L / 1000) : 0;']] },
   { name: 'gear counts once in a run again', case: 'run-gear', edits: [['src/data/tower.js', '  gearPm: 2000,', '  gearPm: 1000,']] },
   { name: 'a run counts gear once on a blow', case: 'run-gear', edits: [[A, '      gap += gearAgainSteps(inst.ground, source, source.gearPm);\n', '']] },
   { name: 'a run counts gear once on a heal', case: 'run-gear', edits: [[A, 'gearAgainSteps(inst.ground, u, u.gearPm) + ', '']] },

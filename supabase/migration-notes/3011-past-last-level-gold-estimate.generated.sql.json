@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (2026-12-25, the drop in pay past a hunting ground's last Level): the whole gold estimate with the rows past each ground's last Level played again. The pay itself is the engine's (src/data/ground-rates.js fadeSteps); this is what the Hunts window tells. Apply in number order, after 2812 and after the hr-accrue deploy that carries it. EDGE-ORDER: after. Off: apply the 2812 file's functions again."
+  "note": "STAGED, NOT APPLIED (2026-12-25, the drop in pay past a hunting ground's last Level): the whole gold estimate with the rows past each ground's last Level played again. The pay itself is the engine's (src/data/ground-rates.js fadeSteps); this is what the Hunts window tells. Apply in number order, after 2812. It is only what the window tells, so before the hr-accrue deploy that carries the pay it tells it a few minutes early. EDGE-ORDER: either. Off: apply the 2812 file's functions again."
 }

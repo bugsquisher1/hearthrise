@@ -11201,7 +11201,7 @@
       "uncommon"
      ],
      "rows": 369,
-     "distinct": 164,
+     "distinct": 165,
      "low": 0.0556,
      "high": 1
     }
@@ -22903,7 +22903,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 39
+   "typed": 41
   },
   "src/data/companions.js#COMPANIONS": {
    "pin": "count",

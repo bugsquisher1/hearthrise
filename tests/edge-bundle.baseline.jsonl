@@ -353,3 +353,6 @@
 {"id":"d92c249f","on":"2026-12-25","fn":"hr-accrue","bytes":78,"why":"The Shop's Level 10 shelf lists the Iron Hatchets, Oak Wand, Ironbound Shield and Oak Spellbook (four ids in supply-basics.js)."}
 {"id":"f9396fb7","on":"2026-12-25","fn":"hr-accrue","bytes":357,"why":"a cleared pack stays down until its lap ends (pull-cycle.js doneThisLap)"}
 {"id":"6c307ed3","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"Gash on the axes' starting bar: one slot in ROLE_RULES (15 bytes)"}
+{"id":"e1397087","on":"2026-12-25","fn":"hr-accrue","bytes":112,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 112 bytes"}
+{"id":"1439f02e","on":"2026-12-25","fn":"hr-accrue","bytes":8,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 120 bytes in all"}
+{"id":"ae227927","on":"2026-12-25","fn":"hr-accrue","bytes":38,"why":"Equip Upgrades counts gear as often as a hunt does (upgrade-pick.js, PC-5, PC-12)"}

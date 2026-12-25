@@ -143,7 +143,7 @@ async function run(base) {
   const drawCut = new Function(fn + '; return drawCut;')();
   drawCut({ drawImage: (img, ...n) => calls.push(n) }, 'I', 10, 20, { x: 5, y: 6, w: 64, h: 64, cut: [50, 4] }, { ox: 1, oy: 2 });
   ok('MD-CUT', JSON.stringify(calls) === '[[10,20,64,50,4,4,64,50],[10,74,64,10,4,54,64,10]]', 'a cut frame is drawn as ' + JSON.stringify(calls));
-  ok('MD-CUT', (src.match(/[^n] drawCut\(g, (s\.img|r), /g) || []).length === 2, 'the frame and its glow ring are not both drawn by drawCut');
+  ok('MD-CUT', (src.match(/[^n] drawCut\(g, (s\.img|r), /g) || []).length === 3, 'the frame, its glow ring and the hero cut out of a drop\'s light are not all drawn by drawCut');
   return bad;
 }
 

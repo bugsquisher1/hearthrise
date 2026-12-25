@@ -1,0 +1,17 @@
+{
+ "cooked_shrimp": "sample/food-sea/c00.png",
+ "cooked_lobster": "sample/food-sea/c02.png",
+ "cooked_pikeperch": "sample/food-sea/c19.png",
+ "roast_wolf": "sample/food-meat/c04.png",
+ "bear_steak": "sample/food-meat/c17.png",
+ "raw_wolf_meat": "sample/food-meat/c06.png",
+ "raw_bear_meat": "sample/food-meat/c19.png",
+ "iron_platebody_fine": "sample2/iron-2/c07.png",
+ "banded_platebody": "sample/next-body/c00.png",
+ "cooked_trout": "sample2/food-2/c04.png",
+ "cooked_shark": "sample2/food-2/c02.png",
+ "iron_platebody": "sample2/iron-2/c01.png",
+ "iron_platebody_reinforced": "sample2/iron-2/c03.png",
+ "iron_platebody_fitted": "sample2/iron-2/c06.png",
+ "steel_platebody": "sample2/iron-2/c08.png"
+}

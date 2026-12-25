@@ -542,7 +542,7 @@ export function createHuntScene(o) {
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
     const aims = aimsOf((hero ? [hero] : []).concat(units), (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, read.viewed);   // combat-juice.js
     for (const d of units) if (aims.has(d.unit)) d.aim = aims.get(d.unit);
-    /* VW-06: a shield's ring round each hero that holds one now. */
+    /* VW-06: a shield's wards round each hero that holds one now. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's
     const shields = shieldsOn((hero ? [hero] : []).concat(units.filter((d) => isHero(d.unit))), (u) => (read.play?.[u] ? read.play[u].shield : u === read.viewed ? read.viewedShield : 0), now, alphaOf);
     fx = fx.filter((e) => now - e.start < e.life);

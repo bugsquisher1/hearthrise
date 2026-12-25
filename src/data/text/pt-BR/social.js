@@ -36,6 +36,8 @@ export const SOCIAL = {
   no_clan_messages: 'Nenhuma mensagem do clã ainda.',
   whispers: 'Sussurros',
   whispers_hidden: 'Os sussurros ficam ocultos no Modo Streamer.',
+  chat_level: 'Global e Comércio exigem o Nível {need}. Herói de maior nível: Nível {level}.',
+  whisper_level: 'Sussurros para jogadores que não são amigos nem membros do clã ou do grupo exigem o Nível {need}. Herói de maior nível: Nível {level}.',
   s_player: 'jogador de {name}',
   hunting_in: 'caçando em {hunt}',
   doing_by: '{doing} ({name})',

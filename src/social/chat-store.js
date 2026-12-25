@@ -28,7 +28,7 @@
 // alerts (src/shell/alerts.js: rare drops, knock-outs, low supplies, ended hunts).
 // ════════════════════════════════════════════════════════════════════════
 import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
-import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel, clockOf } from './chat-lines.js';
+import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel, clockOf, levelsOf } from './chat-lines.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
 import { FIND_HOLD, createFindQueue, findKeyOf } from '../session/find-hold.js';
 import { askVia } from '../session/intent-ledger.js';
@@ -392,7 +392,7 @@ export class ChatStore {
          reload): the tabs follow the server's channels again, so the tab goes with its answer */
       if (error === 'not_in_clan' || error === 'not_in_party') this.refresh();
       /* Global's slow mode (31-1) says how long this account waits, in the server's whole seconds */
-      return { ok: false, error, waitS: b && Number.isSafeInteger(b.wait_s) ? b.wait_s : null };
+      return { ok: false, error, waitS: b && Number.isSafeInteger(b.wait_s) ? b.wait_s : null, ...levelsOf(b) };
     }
     this.spent(text, links);
     if (this._take(b.line, false)) this._changed();

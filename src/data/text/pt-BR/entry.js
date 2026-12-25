@@ -54,6 +54,7 @@ export const ENTRY = {
   msg_sign_up_limit: 'Contas demais foram criadas nesta conexão hoje. Tente de novo amanhã.',
   msg_sign_up_failed: 'Não foi possível criar a conta. Tente de novo.',
   msg_link_sent: 'Um novo link está a caminho.',
+  msg_captcha: 'A verificação de segurança não foi concluída. Recarregue a página e tente de novo.',
   entering_title: 'Entrando',
   entering: 'Entrando no Hearthrise',
   still_entering: 'A entrada está demorando mais que o normal.',

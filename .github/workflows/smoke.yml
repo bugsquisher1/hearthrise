@@ -2884,6 +2884,13 @@ jobs:
         run: |
           node tests/button-system.mjs
           node tools/mutant-gate.mjs node tests/button-system.mjs --selftest
+      # tests/captcha.mjs
+      - name: Security check at sign-in - one pass a press, off without a key, never a locked door
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/captcha.mjs
+          node tools/mutant-gate.mjs node tests/captcha.mjs --mutate
       # tests/carry-over-client.mjs
       - name: Carry-over in the browser - the read, the press, every Carry over off until the server confirms
         if: ${{ !cancelled() }}
@@ -9178,6 +9185,13 @@ jobs:
         uses: ./.github/actions/db-cache
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chat-level.mjs
+      - name: Chat Level - Global, Trade and whispers to strangers open at Level 5 (3010)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/chat-level.mjs
+          node tools/mutant-gate.mjs node tests/chat-level.mjs --mutate
       # tests/contact-picks-db.mjs
       - name: Contact picks - who may whisper to a player and invite them, asked at every door (1682, 1683, 1684)
         if: ${{ !cancelled() }}

@@ -26,7 +26,7 @@ export const rememberHere = (win) => win.HearthriseStorage.set(EYE_KEY, '1');
 
 /* auth.js answers in its own words; the same answer here is said in this screen's */
 const SAID = Object.freeze(['badEmail', 'signInFailed', 'notConfirmed', 'rateLimited', 'network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'mismatch',
-  'signUpsClosed', 'emailRefused', 'emailLimit', 'signUpLimit', 'signUpFailed', 'linkSent']);
+  'signUpsClosed', 'emailRefused', 'emailLimit', 'signUpLimit', 'signUpFailed', 'linkSent', 'captcha']);
 /** auth.js's answer as this screen says it; one it has no line for stays as it came. Pure. */
 export function wordsFor(message) {
   if (!message) return '';
@@ -153,7 +153,7 @@ export function accountScreen(S, mode) {
   const press = /** @type {any} */ (mail && body.querySelector('[data-id-resend]'));
   return { key: 'account:' + mode, door: true, title: f ? f.title : m.title, width: 430, body,
     /* once it is on the page: the first empty field is ready to type in, and the email's pause counts down */
-    shown() { if (form) focusOffTouch(Array.from(form.querySelectorAll('input')).find((i) => !i.value) || form.querySelector('input')); else if (press) cool(win, press, S.typed.wait || EMAIL_WAIT_S); } };
+    shown() { if (auth.warm) auth.warm(); if (form) focusOffTouch(Array.from(form.querySelectorAll('input')).find((i) => !i.value) || form.querySelector('input')); else if (press) cool(win, press, S.typed.wait || EMAIL_WAIT_S); } };
 }
 
 /** The Privacy Policy, the Terms or the Credits (../legal-reader.js) in this interface's own frame. */

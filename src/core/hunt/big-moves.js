@@ -4,7 +4,7 @@
 //
 // A LEAP (src/data/roads.js LEAP, the Hammer's Talent Hammerfall): Anvil Drop reaches as far as LEAP.reach, the hero lands on a free tile beside
 // its target, and every other monster in the fight within LEAP.r of where it lands takes a share of the blow. Whatever it lands near is Stunned.
-// A target that was on an ally who is no tank turns on the hero for LEAP.holdMs (Tyler, 2026-12-25: a leap that peels for the shooters).
+// A target that was on an ally who is no tank turns on the hero for LEAP.turnsMs (Tyler, 2026-12-25: a leap that peels for the shooters).
 // As a hook (drag.js hookTo): a hero with Chase off holds its position, and one whose leader is still walking its pull in leaves nobody
 // behind, so either takes only what its weapon reaches.
 // A GATHER (src/data/signatures.js `gathers`, the Bellowsmouth Wand): the monsters near the middle of the wearer's Fireball are set down inside it before

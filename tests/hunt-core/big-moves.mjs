@@ -2,7 +2,7 @@
 //
 //   leap-lands       Hammerfall (src/data/roads.js LEAP): Anvil Drop takes a target six tiles off, the hero lands beside it, the target takes the whole
 //                    hit, the rest within two tiles a quarter, all of them Stunned from the landing; a boss is hit, never Stunned
-//   leap-peels       its target, on an ally that is no tank and held by nobody, turns on the hero for LEAP.holdMs; one on a tank stays
+//   leap-peels       its target, on an ally that is no tank and held by nobody, turns on the hero for LEAP.turnsMs; one on a tank stays
 //   leap-stays       with Chase off, or the leader still walking its pull in, it takes only what the weapon reaches; beside its target nothing moves;
 //                    without the Talent Anvil Drop is as it was
 //   gather-pulls     the wand (src/data/signatures.js `gathers`): the monsters within four tiles are inside the Fireball when it lands, each on its own tile;
@@ -101,7 +101,7 @@ const cases = {
       x.cast(0);
       return x.mons.map((m) => m.target + ':' + m.holdMs).join(' ');
     };
-    if (LEAP.holdMs !== 2000) return 'the hold is ' + LEAP.holdMs;
+    if (LEAP.turnsMs !== 2000) return 'the hold is ' + LEAP.turnsMs;
     const got = [await on('ranger'), await on('healer'), await on('tank'), await on('ranger', { holdMs: 3000 }), await on('ranger', { kind: 'boss' })];
     const want = ['1:2000 2:0', '1:2000 2:0', '2:0 2:0', '2:3000 2:3000', '1:2000 2:0'];
     return got.join() === want.join() ? null : 'on a ranger, a healer, a tank, one held already, a boss: ' + got.join(' | ');

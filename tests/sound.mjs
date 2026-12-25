@@ -85,9 +85,11 @@ const r = { viewed: 1, weapon: 'sword', isHero: (u) => (units.get(u) || {}).side
 const cases = [
   [{ type: 'dmg', u: 1, t: 10, amount: 5 }, 'hit_blade'],
   [{ type: 'dmg', u: 1, t: 10, amount: 5, element: 'frost' }, 'hit_frost'],
-  [{ type: 'dmg', u: 1, t: 10, amount: 60 }, 'crit'],
+  [{ type: 'dmg', u: 1, t: 10, amount: 60 }, 'hit_blade'],
+  [{ type: 'dmg', u: 1, t: 10, amount: 6, crit: true }, 'crit'],
+  [{ type: 'dmg', u: 1, t: 10, amount: 6, crit: true, dot: true }, null],
   [{ type: 'dmg', u: 10, t: 1, amount: 5 }, 'hurt'],
-  [{ type: 'dmg', u: 2, t: 10, amount: 60 }, null],
+  [{ type: 'dmg', u: 2, t: 10, amount: 60, crit: true }, null],
   [{ type: 'dmg', u: 1, t: 10, amount: 5, dot: true }, null],
   [{ type: 'dmg', u: 10, t: 1, amount: 0 }, null],
   [{ type: 'kill', u: 1, t: 10 }, 'kill'],
@@ -100,7 +102,7 @@ const cases = [
   [{ type: 'rare_drop', item: 'x' }, 'rare'],
   [{ type: 'miss', u: 1, t: 10 }, null],
 ];
-const rOf = (ev) => Object.assign({}, r, { heavy: weightOf(ev.amount, r.hpMaxOf(ev.t)) });
+const rOf = (ev) => Object.assign({}, r, { heavy: weightOf(ev, r.isHero(ev.t), r.hpMaxOf(ev.t)) });
 for (const [ev, want] of cases) ok(huntSoundOf(ev, rOf(ev)) === want, `SND-2 ${JSON.stringify(ev)} -> ${huntSoundOf(ev, rOf(ev))}, want ${want}`);
 ok(huntSoundOf({ type: 'dmg', u: 1, t: 10, amount: 5 }, Object.assign({}, r, { viewed: null })) === null, 'SND-2 no viewed hero: silent');
 
@@ -115,12 +117,12 @@ ok(!cueDue(1000 - LATE_MS - 1, 1000, 990), 'SND-3 a catch-up replay of an old bl
   class CE { constructor(type, o) { this.type = type; this.detail = o.detail; } }
   const pg = { CustomEvent: CE, dispatchEvent: (e) => raised.push(e) };
   const at = { start: 1000, now: 1000, drawnAt: 990, read: { viewed: 1, units }, isHero: r.isHero, isBoss: r.isBoss };
-  const d = huntCue({ type: 'dmg', u: 1, t: 10, amount: 60 }, at, pg);
+  const d = huntCue({ type: 'dmg', u: 1, t: 10, amount: 6, crit: true }, at, pg);
   ok(raised.length === 1 && raised[0].type === SOUND_CUE && raised[0].detail === d, 'SND-3 the scene raises one SOUND_CUE event per new event');
-  ok(d.heavy === true && cueSoundOf(d) === 'crit', 'SND-3 a heavy blow by the viewed hero (read on the target) cues crit: ' + cueSoundOf(d));
-  ok(cueSoundOf(huntCue({ type: 'dmg', u: 1, t: 10, amount: 5 }, at, pg)) === 'hit', 'SND-3 a light blow by a weapon the page does not know cues hit');
-  const armed = huntCue({ type: 'dmg', u: 1, t: 10, amount: 60 }, Object.assign({}, at, { read: { viewed: 1, units, worn: { weapon: 'hammer' } } }), pg);
-  ok(cueSoundOf(armed) === 'crit' && edgeOf(armed, 'crit') === 'hit_blunt' && edgeOf(armed, 'kill') === null, 'SND-3 a heavy blow sounds its weapon too');
+  ok(d.heavy === true && cueSoundOf(d) === 'crit', 'SND-3 a critical hit by the viewed hero cues crit: ' + cueSoundOf(d));
+  ok(cueSoundOf(huntCue({ type: 'dmg', u: 1, t: 10, amount: 60 }, at, pg)) === 'hit', 'SND-3 a hit that is not critical, however big, by a weapon the page does not know cues hit');
+  const armed = huntCue({ type: 'dmg', u: 1, t: 10, amount: 6, crit: true }, Object.assign({}, at, { read: { viewed: 1, units, worn: { weapon: 'hammer' } } }), pg);
+  ok(cueSoundOf(armed) === 'crit' && edgeOf(armed, 'crit') === 'hit_blunt' && edgeOf(armed, 'kill') === null, 'SND-3 a critical hit sounds its weapon too');
   for (const w of new Set(Object.values(ITEMS).filter((i) => i.type === 'weapon' && i.weaponType).map((i) => i.weaponType))) ok(blowSoundOf(null, w) !== 'hit', 'SND-3 weapon type ' + w + ' has no sound of its own');
   ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, Object.assign({}, at, { drawnAt: 1000 - ON_SCREEN_MS - 1 }), pg)) === null, 'SND-3 a cue from a scene off screen is silent');
   ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, Object.assign({}, at, { start: 1000 - LATE_MS - 1 }), pg)) === null, 'SND-3 a catch-up cue is silent');

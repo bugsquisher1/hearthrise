@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { escapeHtml as esc } from '../utils/dom.js';
-import { AUTH_COPY, EMAIL_WAIT_S } from '../net/auth.js';
+import { AUTH_COPY, DISCORD, EMAIL_WAIT_S } from '../net/auth.js';
 import { PASSWORD_MIN_LENGTH } from '../data/account-rules.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { streamerOn } from '../render/streamer.js';
@@ -69,6 +69,7 @@ const SCREENS = Object.freeze({
  */
 export function renderAuthScreen(box, auth, mode, on, email) {
   const s = SCREENS[mode] || SCREENS['sign-in'];
+  if (auth.warm) auth.warm();
   /* no switch over a password reset: the link works once, and the reload would open the game with the old password */
   box.innerHTML = (mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND).replace('</header>', (LEGAL_LINE[mode] || '') + '</header>') + '<form class="auth-card" data-auth="' + esc(mode) + '" novalidate>'
     + '<h1 class="auth-title">' + esc(s.title) + '</h1>'
@@ -136,6 +137,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     else r = await auth.signIn(val('email'), val('password'));
     btn.disabled = false;
     tell(r.message, r.ok);
+    if (r.message === AUTH_COPY.signUpFull) msg.insertAdjacentHTML('beforeend', ' <a class="auth-link" href="' + esc(DISCORD) + '" target="_blank" rel="noopener noreferrer">' + say('Join the Discord') + '</a>');
     const sent = mode === 'create' && !!r.ok && !r.signedIn;
     const again = offerResend(!!r.unconfirmed || sent);
     if (sent && again) cool(again, EMAIL_WAIT_S);

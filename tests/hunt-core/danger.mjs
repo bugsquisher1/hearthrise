@@ -473,7 +473,7 @@ const CASES = {
     if (M.danger.levelShareXp(60, row.topStep, g) !== M.danger.levelShareXp(60, payRef + ceiling, g)) return 'a kill at the top pays past the gap ceiling';
     if (M.danger.levelShareXp(60, last + 40, g) !== M.danger.levelShareXp(60, last, g)) return 'a kill past the deepest Depth pays more than at it';
     /* the engine opens a start held from past the top AT the top (combat-sim.js: the plan's step through the dial) */
-    const r = play(M, { risk: 'steady', danger: DANGER.stepMax }, 3 * 60000, [], g);
+    const r = play(M, { risk: 'steady', danger: DANGER.stepMax }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
     if (!r.danger.length) return 'CONTROL: no pull ended on the scale from a start past the top';
     if (r.danger[0].step !== row.topStep) return 'a start held past the top made its first pull at step ' + r.danger[0].step + ', not the top ' + row.topStep;
     return null;
@@ -505,7 +505,7 @@ const CASES = {
     for (const [gid, r] of Object.entries(EVENT_GROUNDS)) if (D.deepestStep({ id: gid }, 'bold', 25) !== r.topStep) return gid + ' has Depths past its top';
     /* a start held from past the top opens there on Bold and at the top on Steady, and a played hunt keeps the plan's limit */
     for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 21, at(21)], ['steady', 25, row.topStep]]) {
-      const run = play(M, { risk, danger: at(25), depthLimit: limit }, 3 * 60000, [], g);
+      const run = play(M, { risk, danger: at(25), depthLimit: limit }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
       if (!run.danger.length) return 'CONTROL: no pull ended on ' + risk + ' from past the top';
       if (run.danger[0].step !== want || run.danger.some((e) => e.to > want)) return 'a played ' + risk + ' hunt limited to ' + limit + ' stood at ' + run.danger.map((e) => e.step + '>' + e.to).slice(0, 4) + ', its deepest is ' + want;
     }
@@ -856,7 +856,8 @@ const CASES = {
     if (M.danger.gearPartPm({ weapon: two }, M.ITEMS) !== carried) return 'a two-handed weapon carries ' + M.danger.gearPartPm({ weapon: two }, M.ITEMS) + ', not the off-hand\'s weight too (' + carried + ')';
     /* the blow, through hurt: on the scale THE AMOUNT PIPELINE (src/core/hunt/amount.js, lane/stage3-pipeline) reads the gear part in the
        hero's rating, the reference company's (the ground's gear Level at its refLevel) a gap of 0; off the scale the old chain never reads it */
-    const tier = GEAR_STEPS.tierSteps, steps = Math.round((tier * POWER.weightGearPm) / 1000), ratio = Math.pow(1 + DANGER.powerStep, steps);
+    const tier = GEAR_STEPS.tierSteps, again = (POWER.groundGearPm - 1000) / 1000, steps = Math.round(tier * (POWER.weightGearPm / 1000 + again)), ratio = Math.pow(1 + DANGER.powerStep, steps);
+    /* (a hunting ground counts the gear part once more, against its own kit: amount.js gearAgainSteps) */
     if (steps < 10) return 'CONTROL: a tier is ' + steps + ' power steps';
     const ref = 1000 * gl, up1 = 1000 * (gl + tier), dn1 = 1000 * (gl - tier), L0 = DANGER_GROUNDS.muster_barrows.refLevel;
     const rng = { chance: () => false, int: (a) => a };
@@ -874,7 +875,7 @@ const CASES = {
     if (Math.abs(up - ratio) > 6e-4) return 'a tier of gear on the scale moved the blow x' + up + ', not x' + ratio;
     const back = blow(instOn('steady', 'muster_barrows'), heroAt(dn1), rat, N) / base;
     /* ONE-SIDED (lane/econ-levers): under the hero's Level a gear step counts weightGearBelowPm (src/core/bands.js ratingPm) */
-    const below = Math.pow(1 + DANGER.powerStep, Math.round((tier * POWER.weightGearBelowPm) / 1000));
+    const below = Math.pow(1 + DANGER.powerStep, Math.round(tier * (POWER.weightGearBelowPm / 1000 + again)));
     if (!(POWER.weightGearBelowPm > 0 && POWER.weightGearBelowPm < POWER.weightGearPm)) return 'CONTROL: the weight under the base is ' + POWER.weightGearBelowPm + ', not under the weight over it';
     if (Math.abs(back - 1 / below) > 6e-4) return 'a tier back moved the blow x' + back + ', not x' + 1 / below + ' (weightGearBelowPm)';
     /* at the hero, with no cap: a Tempering cut on the hero and a tier of armor, each its own steps */
@@ -910,8 +911,8 @@ const CASES = {
     if (snapAt(line[1]).skillGapPm !== 0) return 'a hero on its career line carries a skill gap of ' + snapAt(line[1]).skillGapPm;
     const behind = snapAt(line[1] - 6), want = B.skillLevelPm('melee', line[1] - 6) - 1000 * L;
     if (!(want < 0) || behind.skillGapPm !== want) return 'a hero 6 skill under its line carries ' + behind.skillGapPm + ', the line says ' + want;
-    /* THE SKILL PARTS (owner 2026-12-24, "as strong as a gear tier"), by hand from the snapshot: 2 steps a level for the first ten either way of the
-       usual skill, a quarter step past them, worn +skill whole on top. The usual one: all of the Level for a weapon and 35% of it for Defense, 75%
+    /* THE SKILL PARTS (owner 2026-12-24, "as strong as a gear tier"), by hand from the snapshot: 2 steps a level over the usual skill,
+       with no end (owner 2026-12-25), and under it for the first ten, a quarter step past them; worn +skill whole on top. The usual one: all of the Level for a weapon and 35% of it for Defense, 75%
        and all of it behind a shield; a spellbook is no shield */
     const heroWith = (worn, skills) => {
       const o = M.member.loadoutOf(worn, M.ITEMS);
@@ -926,14 +927,15 @@ const CASES = {
       ['a sword 10 up, Defense 10 up', IRON, { melee: 70, defense: 31 }, 20000, 20000],
       ['a sword 4 down', IRON, { melee: 56, defense: 21 }, -8000, 0],
       ['a tank 5 up, Defense 5 down', TANK, { melee: 50, defense: 55 }, 10000, -10000],
-      ['a sword 30 up', IRON, { melee: 90, defense: 21 }, 25000, 0],
+      ['a sword 30 up', IRON, { melee: 90, defense: 21 }, 60000, 0],
+      ['a sword, Defense 30 up', IRON, { melee: 60, defense: 51 }, 0, 60000],
       ['a style switcher, Melee 1', IRON, { melee: 1, defense: 21 }, -32250, 0]]) {
       const s = heroWith(worn, skills);
       if (s.skillOffPm !== off || s.skillDefPm !== def) return who + ' carries skill parts ' + s.skillOffPm + ' and ' + s.skillDefPm + ', want ' + off + ' and ' + def;
     }
     const towerId = Object.keys(M.ITEMS).find((k) => M.ITEMS[k].towerKey && M.ITEMS[k].magicPlus === 4);
     if (!towerId) return 'CONTROL: no Tower weapon gives + 4 Magic';
-    if (heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm !== 21250 + 8000) return 'a worn + 4 Magic past the ten is not whole: ' + heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm;
+    if (heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm !== 30000 + 8000) return 'a worn + 4 Magic on 15 levels over is not whole: ' + heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm;
     /* the blow, through hurt, at the ground's gear Level so only the skill parts move it: the weapon's on what the hero lands, Defense on what it takes */
     const gl = DANGER_GROUNDS.muster_barrows.gearLevel, gap = -20000, ratio = Math.pow(1 + DANGER.powerStep, gap / 1000);
     const rng = { chance: () => false, int: (a) => a };
@@ -1296,7 +1298,8 @@ const MUTANTS = [
   { name: 'a hero behind a shield is held to the whole Level', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded)', 'usualSkillPm(kind, level, false)']] },
   { name: 'a spellbook counts as a shield', case: 'skill', edits: [['src/core/member.js', 'const shielded = holdsShield(c.equipment, c.items);', 'const shielded = !!(c.equipment && c.equipment.shield);']] },
   { name: 'worn +skill never reaches the rating', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded), skillPlusOf(c.eq, skill))', 'usualSkillPm(kind, level, shielded), 0)']] },
-  { name: 'training past ten levels counts whole', case: 'skill', edits: [['src/core/bands.js', '(far - full) * POWER.weightSkillPastPm', '(far - full) * POWER.weightSkillPm']] },
+  { name: 'training past ten levels over the usual counts a quarter', case: 'skill', edits: [['src/core/bands.js', 'far = Math.max(0, -gap - 1000 * POWER.skillFullLevels);', 'far = Math.sign(-gap) * Math.max(0, Math.abs(gap) - 1000 * POWER.skillFullLevels);']] },
+  { name: 'a skill far under the usual counts whole', case: 'skill', edits: [['src/core/bands.js', 'far * POWER.weightSkillPastPm', 'far * POWER.weightSkillPm']] },
   { name: 'the unit never carries the skill parts', case: 'skill', edits: [['src/core/combat-sim.js', " u.skillOffPm = pipeOf(snap, 'skillOffPm'); u.skillDefPm = pipeOf(snap, 'skillDefPm');", '']] },
   { name: 'the browser\'s peer fights with no skill part', case: 'skill', edits: [['src/core/member.js', ' skillOffPm: snap.skillOffPm || 0, skillDefPm: snap.skillDefPm || 0,\n', '\n']] },
   { name: 'loot does not follow depth', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP);', 'const dropPmAt = (ground) => 1000;']] },

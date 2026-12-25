@@ -16,6 +16,8 @@
 import '../../../data/text/late/details.js';
 import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
+import { AMOUNT } from '../../../data/amount.js';
+import { HUNT_INDEX } from '../../../data/hunts.js';
 import { dec } from '../../../data/lang.js';
 import { pieceVital } from '../../../data/armour-weights.js';
 import { JEWEL_PERKS } from '../../../data/jewelry.js';
@@ -123,6 +125,9 @@ function factsHtml(st, sub, mine, rowsOf = []) {
   const hits = slot || !mine ? null : hitsAfter(mine, itemOf(piece || id));
   if (hits && mine.role === 'healer' && hits.healsPm) rows.push(IK.row(t('details.hits_heals'), changePct(hits.healsPm), { tone: hits.healsPm > 0 ? 'gain' : 'loss' }));
   else if (hits && (hits.basicPm || hits.hitPm)) rows.push(IK.row(t('details.hits_basic'), hitWords(hits), { html: true }));
+  /* a first helmet, legs or boots: what filling the slot adds on the two starting grounds (src/data/amount.js firstBonus), said at their Levels while it is empty */
+  const first = !slot && mine && mine.slot && !worn && st.level <= HUNT_INDEX.millrace_sewer.band[1] ? AMOUNT.firstBonus.slots[it.slot] || 0 : 0;
+  if (first) rows.push(IK.row(t('details.first_damage'), statText('damage', first / 1e4), { tone: 'gain', cls: 'is-wide' }));
   /* what an armor's weight gives its hero, as the hover card says it: a share of the hero's own Health or Mana */
   const gives = pieceVital(id), had = worn ? pieceVital(worn.id) : null;
   for (const pool of ['hp', 'mana']) {

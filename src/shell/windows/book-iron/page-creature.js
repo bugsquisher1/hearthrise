@@ -18,7 +18,7 @@ import { SLAYER_TITLES, slayerTitleId, titleName } from '../../../data/slayer-ti
 import { MASTERY, masteryKills } from '../../../data/mastery.js';
 import { elementName } from '../../widgets/bits.js';
 import { hover, tipCard, tipRow, tipLine, span, oddsWords, rankName } from './bits.js';
-import { isRareBand, groupBy } from './model.js';
+import { isRareBand, groupBy, TARGETS } from './model.js';
 import { medal, killBar, swash, stamp, tracks, goldInitial } from './marks.js';
 import { illustration, leastHeight, poses, bones } from './journal.js';
 import { copyOf } from './inks.js';
@@ -67,8 +67,9 @@ function nameRow(k, c, o, gilt) {
 }
 
 function kindRow(k, c) {
-  const role = c.role && hasText('book.role_' + c.role) ? t('book.role_' + c.role) : null, kind = k.el('span', '', [c.family, role, c.boss && t('book.boss')].filter(Boolean).join(', '));
-  if (role) hover(kind, () => tipCard(role, t('book.role'), tipLine(t('book.role_' + c.role + '_tip'))));
+  const role = c.role && hasText('book.role_' + c.role) ? t('book.role_' + c.role) : null, link = role && k.link(role, 'grounds', TARGETS);
+  const kind = k.el('span', '', ...[c.family, link, c.boss && t('book.boss')].filter(Boolean).flatMap((x, i) => (i ? [', ', x] : [x])));
+  if (link) hover(link, () => tipCard(role, t('book.role'), tipLine(t('book.role_' + c.role + '_tip'))));
   return k.el('div', 'bk-sub', kind, k.el('span', '', t('book.level_n', { level: whole(c.level) })));
 }
 

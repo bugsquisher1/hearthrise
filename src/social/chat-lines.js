@@ -120,6 +120,8 @@ function standingInked(parts) {
 const linkMarker = (id) => '[[item:' + id + ']]';
 
 /** The words an item link shows in the input box: its catalogue name in brackets. */
+/** The two Levels in a refusal that asks for one (3010): the Level it opens at, the account's highest hero. */
+export const levelsOf = (b) => (b && Number.isSafeInteger(b.need) && Number.isSafeInteger(b.level) ? { need: b.need, level: b.level } : {});
 export const linkLabel = (id) => '[' + ((ITEMS[id] && ITEMS[id].n) || String(id).replace(/_/g, ' ')) + ']';
 
 /**

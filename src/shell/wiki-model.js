@@ -34,7 +34,7 @@ import { COMBAT_BALANCE, WEAKNESS_BONUS, playerCombatRolls, monsterAccuracy, mon
 import { TO_HIT } from '../data/to-hit.js';
 import { levelDeathLoss } from '../core/action-rules.js';
 import { fightersOn, damageTypesOn, heroHitOf, monsterHitOf } from './ground-fight.js';
-import { refRatingPm } from '../core/hunt/amount.js';
+import { refRatingPm, offensePm } from '../core/hunt/amount.js';
 import { AMOUNT } from '../data/amount.js';
 import { VITALS } from '../data/core-model.js';
 import { residentsOf, raresOf, materialsOf, dropHuntsOf } from './hunt-ground-facts.js';
@@ -110,14 +110,14 @@ function groundsInOrder() {
 /* The Book's chance is one kill's for the whole party, at the ground's opening depth (ground-fight.js readAt). */
 const PARTY_KILL = Object.freeze({ share: 1 });
 
-/** The Hunting grounds section: [{ id, name, theme, band, rating (null off the scale), deals: [element ids], monsters: [{ id, name, level, boss }], drops: [{ id, name, from, chance }] }].
+/** The Hunting grounds section: [{ id, name, theme, band, rating and itemLevel (null off the scale), deals: [element ids], monsters: [{ id, name, level, boss }], drops: [{ id, name, from, chance }] }].
     `equipment` (the server's worn set): the drops this hero's way can land (hunt-ground-facts.js, prize-fit.js lootFitOf). */
 export function groundPages(equipment) {
   return groundsInOrder().map(({ g, row }) => {
     const rares = raresOf(g.hunt, equipment, PARTY_KILL).map((r) => ({ id: r.id, name: r.name, from: r.carrier.name, chance: r.chance }));
     const mats = materialsOf(g.hunt, equipment, PARTY_KILL).slice(0, MATERIALS_SHOWN).map((m) => ({ id: m.id, name: m.name, from: null, chance: m.chance }));
     return { id: g.hunt, name: huntName(g.hunt), theme: row.theme || '', band: shownBand(g.hunt),
-      rating: DANGER_GROUNDS[g.hunt] ? refRatingPm(g) / 1000 : null, deals: damageTypesOn(g, residentsOf(g.hunt).map((m) => m.id)),
+      rating: DANGER_GROUNDS[g.hunt] ? refRatingPm(g) / 1000 : null, itemLevel: DANGER_GROUNDS[g.hunt] ? DANGER_GROUNDS[g.hunt].gearLevel : null, deals: damageTypesOn(g, residentsOf(g.hunt).map((m) => m.id)),
       monsters: residentsOf(g.hunt).map((m) => ({ id: m.id, name: m.name, level: m.level, boss: m.boss })),
       drops: rares.concat(mats) };
   });
@@ -189,7 +189,7 @@ export function formulaPages(heroLevel = null) {
   const scale = B.monsterDamageScaleByTier[boss.tier] || B.monsterAttackDamageScale;
   const me = { heroLv: L, gearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillOffPm: 0 }, mine = heroHitOf(mon.ground, 'sword', me);
   const its = monsterHitOf(mon.ground, mon.id, { heroLv: L, armorGearPm: 1000 * EXAMPLE_ITEM_LEVEL, skillDefPm: 0 });
-  const health = { hp: VITALS.hpBase, per: VITALS.hpPerLevel }, rating = { over: POWER.weightGearPm / 1000, under: POWER.weightGearBelowPm / 1000, skill: POWER.weightSkillPm / 1000, past: POWER.weightSkillPastPm / 1000, full: POWER.skillFullLevels,
+  const health = { hp: VITALS.hpBase, per: VITALS.hpPerLevel }, rating = { over: POWER.weightGearPm / 1000, under: POWER.weightGearBelowPm / 1000, again: POWER.groundGearPm / 1000 - 1, skill: POWER.weightSkillPm / 1000, past: POWER.weightSkillPastPm / 1000, full: POWER.skillFullLevels,
     usual: { weapon: USUAL_SKILL.weapon.none / 1000, shield: USUAL_SKILL.weapon.shield / 1000, defense: USUAL_SKILL.defense.none / 1000, guard: USUAL_SKILL.defense.shield / 1000 } };
   const swings = Object.fromEntries(Object.keys(AMOUNT.blowTopBp).filter((k) => k !== 'neutral').map((k) => [k, heroHitOf(mon.ground, k, me).share]));
   const deathXp = charXpForLevel(DEATH_EXAMPLE_LEVEL);
@@ -205,7 +205,7 @@ export function formulaPages(heroLevel = null) {
       terms: { ...health, swings, step: 1 + DANGER.powerStep, weak: Math.round((WEAKNESS_BONUS.damage - 1) * 100), resist: Math.round((1 - WEAKNESS_BONUS.resist) * 100), spread: AMOUNT.rollSpreadPm / 1000 },
       example: { inputs: { rating: mine.rating, ground: mine.ground, level: DANGER_GROUNDS[mon.ground.hunt].refLevel, name: huntName(mon.ground.hunt) }, result: Math.round(mine.hit) } },
     { id: 'rating', terms: rating,
-      example: { inputs: { level: L, il: EXAMPLE_ITEM_LEVEL, skill: L }, result: mine.rating } },
+      example: { inputs: { level: L, il: EXAMPLE_ITEM_LEVEL, skill: L }, result: offensePm(me) / 1000 } },
     { id: 'max',
       terms: { lvl: B.strengthLevelScale, str: B.strengthBonusScale, flat: B.playerBaseMaxHit, cut: B.monsterDefenseDamageReduction, weak: WEAKNESS_BONUS.damage, resist: WEAKNESS_BONUS.resist },
       example: { inputs: { level: HALL_LEVEL, strength: 0, defScore: boss.def || 0, weak: hall.weak.matched, monster: boss.name }, result: hall.maxHit } },

@@ -2318,3 +2318,26 @@ Measured with the weapon types' own abilities, the new Talents' instrument (none
 **The Charwood again (the review, the same day).** Coin 2800 to 3030, top step 145 to 150. Same dice, first 2 h at Level 142, income over the wage: v0.3.43 paid the mixed four 1.37 and the four with a shield 1.18; the cut above left 0.98 and 0.87; now 1.04 and 0.92 (NG-12 allows 1.05). Moving the pay reference (90 to 70 or 60) did not help the shield four: it climbs past the steps that gained, and the mixed four read 1.23 of the hours table (C7). The Cobalt Delvings pay the shield four 1.19: its sword meets elementals at the Charwood, which resist it, so evening the pair is a monster change, not a pay number.
 
 First hours: the mixed four at the reference Level, 6 seeds x 2 h from the floor, income before supplies over the wage (`tests/danger-band-pins.json` `firstHours`).
+
+## 43. The first armor set and the first Talents are felt (2026-12-25; owner: early gear, Talents and party each worth about 10 to 15%)
+
+**Why they were not.** XP an hour follows damage about one for one in the Sewer, and taking less damage earns nothing there. The first set is item Level 0, as an empty slot is, so it added no steps, and gear counting twice (`POWER.groundGearPm`) adds nothing to it. Six Talent points added 2 to 3% damage.
+
+**The rule.** In the Mill Cellar and the Sewer only, a filled helmet, legs or boots slot adds 1.6, 2.1 and 1.1% damage (`src/data/amount.js` `firstBonus`), and each of the first three Road Talents on the weapon in hand 1.5% (`src/data/roads.js` `firstStepBp`). It is a bonus and never a cost: a hero with neither hits as before on every ground, and nothing changes past the Sewer, where changing weapon or leaving a slot empty costs what it always did. (The first build of 2026-12-25 took damage from empty slots and lightened the two grounds' monsters. It left some heroes below where they were, so it was replaced.)
+
+**The sizes.** Settled on top of stronger gear and Bold to Depth 35 (950d8be512), on the party real players bring: 20 of the first 25 heroes live hunted the Sewer in a four on Steady, climbing. No live party of Levels 5 to 9 could be copied (one such hero), so the four is a made one. Sewer, 6 seeds x 2 h, XP an hour over the same four in starter gear with no Talents, as set / Talents / both:
+
+| Four | Without this change | Half (chosen) | Twice that |
+|---|---|---|---|
+| Steady, climbing, Level 6 | 3 / 2 / 4% | 9 / 8 / 13% | 15 / 14 / 26% |
+| Steady, climbing, Level 8 | 2 / 4 / 5% | 5 / 8 / 14% | 14 / 16 / 27% |
+| Bold, climbing, Level 6 | 5 / 6 / 8% | 9 / 10 / 17% | |
+| Bold, climbing, Level 8 | 6 / 9 / 10% | 11 / 16 / 21% | |
+| Bold at Depth 25, Level 6 | 11 / 8 / 14% | 14 / 8 / 24% | 32 / 31 / 45% |
+| Bold at Depth 25, Level 8 | 12 / 19 / 20% | 21 / 24 / 31% | 21 / 25 / 36% |
+
+Played on the same seeds with and without the bonus, a hero in starter gear with no Talents has identical XP, gold and kills in the Sewer and the Mill Cellar, and so have starter and dressed companies in the Thicket, Mosslight Glade and Muster Barrows. A dressed four earns about 8% more in the Sewer than without it, inside the pay rule's 10%; only the Sewer's rows past Level 9, already behind, move with it (x 1.08, told by 3011).
+
+**A lone hero in the Sewer.** On the bar it is given, a lone hammer nets 1.8 to 2.1 times the wage at Levels 5 to 9 (1.85 to 1.88 on the live rules, without this change), a mage 1.5 to 1.7, a bow 0.9, a four 1.3 to 1.4 a head; on a recorded player's bar the hammer nets 1.0 to 1.1 (4 seeds each). The stored rows told the hammer a quarter less and the bow up to a third more, so every lone role's rows from Level 5 to 60 were played again. (At 85 and past, a lone hammer really makes about 1.1 to 1.8 times its row there, but the other grounds' lone rows that far past their bands are as old: correcting the Sewer's alone would send a Level 125 back to it. They wait for one replay of every ground.) At Levels 10 and 11 a lone hammer is kept in the Sewer, and it does earn more there: 1.4 of the hours table and 1.9 net at its hold, 1.3 and 1.5 in the Thicket at its hold, 1.05 and 1.1 on arriving there. The pay stays: it is about an hour of a hero's life, some 5,000 gold once, and the small-company share would cut the bow too. GA-SOLO holds the Sewer at 2.2 of the wage and 1.8 of a four's head, judged on hours really played (it held 1.6 and 1.4 against the wrong rows).
+
+**The party already pays.** Each hero of a four earns 1.5 to 2.2 times what it earns alone, a tank and healer 1.2 and 1.4, so nothing was added there.

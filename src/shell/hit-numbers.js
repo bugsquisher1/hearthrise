@@ -13,8 +13,9 @@
 //   castAt(hero, id, ...)     what one cast lands with no hunt running, for the ability's card
 // THE TARGET is one creature of the hero's own Level with no armor, weakness or resistance: what the sheet's Damage row is read against. Both stand at
 // full Health with no status and no other hero, so a Trait or a Talent that waits on anything else is not counted.
-// Every amount is the engine's (core/hunt/amount.js blowAmount, healAmount) asked for its least and its most roll, never a second copy of the rule. A
-// critical hit is averaged into every blow there, so there is no critical number of its own. `perSec` is an ability used each time it is ready.
+// Every amount is the engine's (core/hunt/amount.js blowAmount, healAmount) asked for its least and its most roll, never a second copy of the rule. The
+// least and the most are a blow that is not a critical hit; `avg`, `perSec` and a swap's change count the hero's chance of one. `perSec` is an ability used each time it is ready.
+// Gear counts twice, as on a hunting ground built for the hero's own Level (data/danger.js POWER groundGearPm).
 // Display only, nothing here is a gate (tests/hit-numbers.mjs holds it to a fight the engine plays).
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
@@ -28,7 +29,7 @@ import { skillXpForLevel } from '../core/xp.js';
 import { COMBAT_BALANCE, equipmentStats, playerCombatRolls } from '../core/combat.js';
 import { combatWorn, heroSnapshot, loadoutOf } from '../core/member.js';
 import { vitalsOf } from '../core/vitals.js';
-import { blowAmount, healAmount, manaOn } from '../core/hunt/amount.js';
+import { blowAmount, critChancePm, healAmount, manaOn } from '../core/hunt/amount.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { SIDE } from '../core/hunt/sides.js';
 import { rowFor } from '../core/hunt/talent-rows.js';
@@ -48,7 +49,9 @@ import { buildOf, talentsOf } from '../session/talent-sections.js';
 
 const TOP = 1000;   // a hero's top blow on the scale, in thousandths (core/hunt/damage.js PIPE_TOP)
 /* the engine's one draw, asked for its least and its most */
-const LEAST = Object.freeze({ int: (lo) => lo }), MOST = Object.freeze({ int: (lo, hi) => hi });
+const never = () => false, LEAST = Object.freeze({ int: (lo) => lo, chance: never }), MOST = Object.freeze({ int: (lo, hi) => hi, chance: never });
+/** What a hero's critical hits add to a blow on average: x 1 + its chance of the critical part. */
+const critMean = (u) => 1 + (critChancePm(u) / 1000) * (COMBAT_BALANCE.critMult - 1);
 const mapped = (o, f) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, f(v)]));
 
 /* Slot `k`'s Temper counts with item `id` on: seated now where the piece stays, else by its tier (data/temper.js SEATED ON A TIER) */
@@ -104,7 +107,7 @@ function faceOff(hero, skillUp = 0, bare = false) {
   const now = heroUnit(hero, bare), level = { ...hero.levels, [now.skill]: (hero.levels[now.skill] || 1) + skillUp };
   const u = skillUp ? heroUnit({ ...hero, xp: { ...hero.xp, [now.skill]: skillXpForLevel(now.skill, level[now.skill]) } }) : now;
   const foe = { id: 2, side: SIDE.ground, alive: true, heroLv: hero.level, hp: 1e6, maxHp: 1e6, target: 1, statuses: [] };
-  const inst = { ground: { id: '', hall: 'own_level' }, world: { units: [u, foe], risk: 'steady' }, monsters: {}, atMs: 0 };
+  const inst = { ground: { id: '', hall: 'own_level', gearLevel: hero.level }, world: { units: [u, foe], risk: 'steady' }, monsters: {}, atMs: 0 };
   const style = Number.isInteger(hero.dealtPm) ? hero.dealtPm : 1000;   // (hits alone, as damage.js pipedBlow takes it: no heal and no shield)
   /* `k`: the same blow or heal `k` times as large, for a change too small to move a whole number (hitChange) */
   const blow = (mean, pm, tag, k = 1) => ends((rng) => blowAmount(inst, { source: u, target: foe, mean: mean * k, mult: (pm * style) / 1000, el: 1000, critMult: COMBAT_BALANCE.critMult, rng, tag }));
@@ -126,7 +129,10 @@ export function basicHit(hero, bare = false) {
 
 export function hitTable(hero, skillUp = 0) {
   const { u, level, cast, basic } = faceOff(hero, skillUp), d = disciplineOf(wornRoleKey(hero.equipment, ITEMS));
-  const row = (id, kind, [min, max], everyMs, times, more) => ({ id, kind, min, max, avg: (min + max) / 2, everyMs, perSec: ((min + max) / 2) * times * (1000 / everyMs), tier: 0, hits: 1, ...more });
+  const row = (id, kind, [min, max], everyMs, times, more) => {
+    const avg = ((min + max) / 2) * (kind === 'hit' ? critMean(u) : 1);
+    return { id, kind, min, max, avg, everyMs, perSec: avg * times * (1000 / everyMs), tier: 0, hits: 1, ...more };
+  };
   const out = [row('basic', 'hit', basic(), COMBAT_BALANCE.tickMs, u.accuracy)];
   for (const base of Object.values(ABILITIES)) {
     const at = level[abilitySkill(base)] || 1;
@@ -140,10 +146,10 @@ export function hitTable(hero, skillUp = 0) {
 const FINE = 1000, mid = ([a, b]) => a + b;
 /* every ability of `hero` as its one unrounded size, by kind: { basic, hit: Map, heal: Map } */
 function sizes(hero) {
-  const { u, cast, basic } = faceOff(hero), out = { basic: mid(basic(FINE)), hit: new Map(), heal: new Map() };
+  const { u, cast, basic } = faceOff(hero), crit = critMean(u), out = { basic: mid(basic(FINE)) * crit, hit: new Map(), heal: new Map() };
   for (const x of hitTable(hero).slice(1)) {
     const r = rowFor(u, x.id);
-    out[x.kind === 'hit' ? 'hit' : 'heal'].set(x.id, mid(cast(r, versionOf(r, x.tier || 1).outPm, FINE).span));
+    out[x.kind === 'hit' ? 'hit' : 'heal'].set(x.id, mid(cast(r, versionOf(r, x.tier || 1).outPm, FINE).span) * (x.kind === 'hit' ? crit : 1));
   }
   return out;
 }

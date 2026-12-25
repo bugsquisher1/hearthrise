@@ -1,4 +1,16 @@
-## v0.3.52 — 2026-12-27 (Equipamento Mais Claro)
+## v0.3.52 — 2026-12-26 (Toda Arma Cai)
+
+**Toda arma pode cair para todo herói.** As caçadas agora dão armas comuns, escudos e grimórios de todos os tipos, não só do tipo que seus heróis usam. Os outros tipos são mais raros, com cerca de um quinto da chance normal. O Matagal de Meadowbrook e Wickstead dão todas as dez armas de Ferro.
+
+**A Klava do Klappa é uma arma Exclusiva.** Os Filhotes de Lobo Cinzento do Matagal de Meadowbrook carregam a arma. Quando Golpe Varredor acerta 3 ou mais, o próximo Romper Armadura ou Queda da Bigorna causa o dobro de dano. Uma Klava que você já tem vira a Exclusiva.
+
+**Melhore suas armas Exclusivas.** Melhorar Arma Exclusiva, no Inventário, consome uma arma comum do mesmo tipo com Nível de Item maior. A Exclusiva recebe o nível e os atributos dela e mantém o próprio nome, visual e efeito. Custa ouro, a partir de 362.700 gp no Nível de Item 20.
+
+**Mais armas na Loja.** Foice Reforçada, Dardo Reforçado e Tomo Reforçado estão no nível 20 por 22.000 gp. Machadinhas de Ferro, Varinha de Carvalho, Escudo Reforçado com Ferro e Grimório de Capa de Carvalho estão no nível 10.
+
+**Os monstros ficam no tanque.** Desafio agora renova o efeito em Atiradores e Conjuradores antes de acabar, então eles não se viram mais para o resto do grupo a cada poucos segundos. Os Espreitadores ainda podem escapar.
+
+**Chega de passar reto por um grupo cheio.** Um grupo de monstros que você venceu só volta quando seu grupo começa a próxima volta. Assim, no Vau do Hask, na Casa do Gelo e em outras áreas, o grupo vai até os monstros que estão lá.
 
 **Equipamento separado por uso.** A aba Equipamento, em Todos os Heróis, tem os grupos Melhorias, Para Outros Heróis, Alternativas, Equipamento de Sobra e Suprimentos. Ver Melhorias, no Inventário, abre essa aba.
 
@@ -10,9 +22,27 @@
 
 **Alvos ao Alcance conta quem está ao alcance.** A regra antiga contava quantos monstros um uso atingiria, e por isso algumas habilidades nunca eram usadas. Habilidades de área têm uma regra separada, Alvos Atingidos.
 
+**A recomendação segue as suas caçadas.** Quando seu grupo já caçou em mais de uma área, a lista de Caçadas recomenda a que rendeu mais. Um ícone no canto da área mostra se ela é ótima para XP ou para ouro.
+
+**Aprenda qualquer um dos dois Talentos.** Ao escolher entre dois Talentos, cada um agora tem o próprio botão Aprender Talento.
+
+**Detalhes dos itens no Trabalho.** Passe o mouse sobre qualquer item da janela Trabalho para ver o que ele faz.
+
+**O chat público abre no Nível 5.** Global, Comércio e sussurros para jogadores fora da sua lista de amigos, do clã e do grupo exigem um herói no Nível 5. O chat de amigos, clã e grupo fica aberto desde o início.
+
+**Silencie o Pregoeiro.** Clique em Pregoeiro no chat ou desative nas Configurações do chat.
+
+**Saia de Transferir quando quiser.** A seta de voltar e o botão de fechar a janela sempre levam de volta ao Inventário, e o botão avisa quando falta ouro.
+
+**As atualizações carregam sozinhas.** Deixe o jogo aberto durante uma atualização e a nova versão carrega quando você voltar. Suas caçadas continuam. Se você deixou uma janela aberta, aperte Recarregar no topo da tela.
+
+**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.
+
 **Correções menores.**
 - No Relatório da Caçada, um item Raro sai da linha Lacres quando você equipa, vende, guarda ou dá o item. Itens Guardados diz para onde foi cada peça.
 - O Analisador de Caçada conta o ouro ganho na Torre Ardente.
 - O XP/h do Grupo está certo para um herói que entra ou volta a uma caçada em andamento.
 - O chat do clã diz o nome da arma ou peça Exclusiva que um herói ganhou.
 - Equipar Melhorias e Detalhes do Item seguem a função do herói, então o Tanque não recebe mais a sugestão de trocar perneiras de placas por uma túnica.
+- O cartão de um item Raro e todas as comparações contam a Defesa extra da raridade.
+- O Dano na Visão Geral mostra o mesmo Ataque Básico da aba Dano.

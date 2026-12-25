@@ -102,16 +102,16 @@ async function run({ patches, upTo } = {}) {
     await hero(C, 0, c0, 'club'); await hero(C, 1, c1, 'ranger');
     await q('update public.profiles set display_name = $2 where id = $1', [A, a0]);
     await q('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid,$2::uuid), greatest($1::uuid,$2::uuid))', [A, B]);
-    let v = await call(A, "select public.hr_chat_send(0,'global','hello from the cellar',gen_random_uuid()) v");
+    let v = await call(A, "select public.hr_hunt_enter(0,'mill_cellar','[]'::jsonb,0,null,gen_random_uuid()) v");
+    if (!v || v.ok !== true) throw harness('A\'s hunt answered ' + JSON.stringify(v));
+    /* on the boards (a Level 1 hero ranks on none, and Global opens at Level 5: 3010) */
+    await q('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A, B, C]]);
+    v = await call(A, "select public.hr_chat_send(0,'global','hello from the cellar',gen_random_uuid()) v");
     if (!v || v.ok !== true) throw harness('A\'s chat line answered ' + JSON.stringify(v));
     v = await call(A, "select public.hr_whisper_send(0,$1,'psst',gen_random_uuid()) v", [b0]);
     if (!v || v.ok !== true) throw harness('A\'s whisper answered ' + JSON.stringify(v));
     v = await call(B, "select public.hr_whisper_send(0,$1,'hey you',gen_random_uuid()) v", [a0]);
     if (!v || v.ok !== true) throw harness('B\'s whisper answered ' + JSON.stringify(v));
-    v = await call(A, "select public.hr_hunt_enter(0,'mill_cellar','[]'::jsonb,0,null,gen_random_uuid()) v");
-    if (!v || v.ok !== true) throw harness('A\'s hunt answered ' + JSON.stringify(v));
-    /* on the boards (a Level 1 hero ranks on none) */
-    await q('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A, B, C]]);
 
     // THE MODERATOR'S CALL: every hero of A (the two-argument form, as tools/moderate-name.mjs sent it before this file).
     let r;

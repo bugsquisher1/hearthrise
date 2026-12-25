@@ -62,6 +62,7 @@ const PLATFORM = new Set([
   'BroadcastChannel', 'CompressionStream', 'TextEncoder', 'TextDecoder', 'structuredClone', 'isSecureContext', 'origin',
   'Deno', 'process', 'globalThis', 'open', 'close', 'focus', 'print', 'name',
   'AudioContext', 'webkitAudioContext', 'Audio',   // Web Audio (src/render/sound.js; webkitAudioContext: older Safari) and the music's player (src/render/music.js)
+  'turnstile',   // Cloudflare's own sign-up check, set by the script src/net/captcha.js loads (off until it has a key)
 ]);
 /* Globals a <script> in src/vendor/** publishes (UMD builds; their minified
    assignment shapes are not worth parsing). Each is loaded by a root page. */

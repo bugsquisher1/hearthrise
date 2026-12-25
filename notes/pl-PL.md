@@ -1,4 +1,16 @@
-## v0.3.52 — 2026-12-27 (Przejrzysty sprzęt)
+## v0.3.52 — 2026-12-26 (Wypada każda broń)
+
+**Każda broń może wypaść każdemu bohaterowi.** Na polowaniach wypadają teraz zwykłe bronie, tarcze i księgi zaklęć każdego rodzaju, nie tylko tego, którego używają bohaterowie. Inne rodzaje są rzadsze, mają około jednej piątej zwykłej szansy. W Gąszczu Meadowbrook i w Wickstead wypada wszystkie dziesięć żelaznych broni.
+
+**Maczuga Klappy to unikatowa broń.** Noszą ją Szczenięta Szarego Wilka w Gąszczu Meadowbrook. Gdy Zamaszysty Cios trafi co najmniej 3 cele, następne Rozbicie Pancerza lub Upadek Kowadła zadaje podwójne obrażenia. Maczuga Klappy, którą już masz, staje się unikatowa.
+
+**Ulepszaj unikatową broń.** Przycisk Ulepsz unikat w Ekwipunku zużywa zwykłą broń tego samego typu o wyższym Poziomie przedmiotu. Unikat przejmuje jej poziom i statystyki, a zachowuje własną nazwę, wygląd i efekt. Kosztuje to złoto, od 362 700 gp przy Poziomie przedmiotu 20.
+
+**Więcej broni w Sklepie.** Okuta Kosa, Okuty Oszczep i Okuty Grymuar są dostępne na poziomie 20 za 22 000 gp. Żelazne Toporki, Dębowa Różdżka, Tarcza Okuta Żelazem i Dębowa Księga Zaklęć są na poziomie 10.
+
+**Potwory trzymają się tanka.** Wyzwanie odnawia teraz swój efekt na Strzelcach i Czarownikach, zanim się skończy, więc nie zwracają się już co kilka sekund przeciwko reszcie drużyny. Tropiciele nadal mogą się wyrwać.
+
+**Koniec z mijaniem pełnej grupy.** Pokonana grupa potworów wraca dopiero wtedy, gdy drużyna zaczyna następne okrążenie. Dzięki temu w Brodzie Haska, Lodowni i na innych terenach drużyna idzie do grupy, która tam jest.
 
 **Sprzęt podzielony według użycia.** Karta Sprzęt w oknie Wszyscy bohaterowie ma grupy: Ulepszenia, Dla innych bohaterów, Alternatywy, Zbędny sprzęt i Zapasy. Otwiera ją przycisk Zobacz ulepszenia w Ekwipunku.
 
@@ -10,9 +22,27 @@
 
 **„Cele w zasięgu” liczą cele w zasięgu.** Dawna reguła liczyła, ile potworów trafi jedno użycie, więc niektórych umiejętności bohater nigdy nie używał. Umiejętności obszarowe mają osobną regułę „Trafione cele”.
 
+**Zalecane według twoich polowań.** Gdy drużyna polowała już na więcej niż jednym łowisku, lista Polowań zaleca to, które dało jej najwięcej. Ikona w rogu łowiska pokazuje, czy świetnie nadaje się do zdobywania XP, czy złota.
+
+**Poznaj dowolny z dwóch talentów.** Przy wyborze między dwoma talentami każdy ma teraz własny przycisk Poznaj talent.
+
+**Opisy przedmiotów w Pracy.** Najedź na dowolny przedmiot w oknie Praca, aby zobaczyć, co robi.
+
+**Czat publiczny otwiera się na Poziomie 5.** Czat Globalny, Handel i szepty do graczy spoza listy znajomych, klanu i drużyny wymagają bohatera na Poziomie 5. Czat znajomych, klanu i drużyny jest otwarty od początku.
+
+**Wycisz Herolda.** Naciśnij Herold na czacie albo wyłącz go w ustawieniach czatu.
+
+**Wyjście z okna Przenieś Cechy.** Strzałka wstecz i zamknięcie okna zawsze prowadzą z powrotem do Ekwipunku, a przycisk mówi, kiedy brakuje złota.
+
+**Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.
+
+**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
+
 **Mniejsze poprawki.**
 - W raporcie z polowania Rzadki przedmiot znika z rzędu Pieczęcie, gdy go założysz, sprzedasz, schowasz lub oddasz. Zachowany łup podaje, gdzie trafiła każda część.
 - Analiza polowania liczy złoto zdobyte w Płonącej Wieży.
 - XP/h drużyny jest poprawne dla bohatera, który dołącza lub wraca do trwającego polowania.
 - Czat klanu podaje nazwę unikatu zdobytego przez bohatera.
 - Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
+- Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
+- Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.

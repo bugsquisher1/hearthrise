@@ -13,7 +13,7 @@
 //          LEVEL, and nothing else (Level comes from kills only)
 //   dmg    a hero's blow on a monster: Melee or Ranged XP (the weapon family's
 //          skill, src/data/skills.js FAMILY_SKILL) per HP removed; a magic
-//          weapon pays nothing here. The lifetime crit count for a crit blow.
+//          weapon pays nothing here.
 //   dmg / miss  a monster's blow at an ARMOURED hero: Defense XP scaled by the
 //          attacker's level (MONSTERS[*].level), a blow a shield turns aside
 //          (a miss on a shield-holder) paying COMBAT_XP.blockMult times more; a
@@ -380,7 +380,6 @@ export function rewardSwing(members, events, world, ctx) {
           const skill = hitSkillOf(m.family, ev.ability);
           if (skill) call(m.fx, 'addXp', skill, share(ev.amount * COMBAT_XP.hitXpPerDamage));
         }
-        if (m && ev.crit === true) { m.state.stats = m.state.stats || {}; m.state.stats.crits = (m.state.stats.crits || 0) + 1; }
         /* A status tick (`dot`: poison, burn, bleed) is not a blow: it trains no Defense (Tyler 2026-10-22). */
         const hit = ev.dot === true ? null : members.get(ev.t);
         const d = hit ? defenseXp(hit, unitOf(ev.u), false, ctx) : 0;

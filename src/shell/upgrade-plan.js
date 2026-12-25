@@ -88,6 +88,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
+import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
 import { pickUpgrades, banePctOf, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
@@ -97,7 +98,7 @@ import { MINUS } from '../render/format.js';
 import { baneKindName, isStartKit } from './bag-model.js';
 import { ITEMS } from '../data/items.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
-import { ironStat, plusOf } from './iron-stats.js';
+import { defenseOf, ironStat, plusOf } from './iron-stats.js';
 import { dec, joinWords } from '../data/lang.js';
 
 export { meets, offWeight, weightFits, preferredWeight, dressWeight, threatsAt } from '../core/upgrade-pick.js';
@@ -123,6 +124,12 @@ function defGains(before, after, cost) {
     out.push({ label, text: (cost ? MINUS : '+') + Math.round(d) + (k === 'guard' ? ' ' + t('shell.defense') : ' ' + t('shell.armor_2', { label })) });
   }
   return out;
+}
+
+/** A set's numbers (core/upgrade-pick.js numbersOf reads catalogue rows) with the Defense the rarity of its piece `id`, worn as `piece`, adds: what Item Details says of it. */
+export function asRare(n, id, piece) {
+  const more = n && id && ITEMS[id] ? defenseOf(id, piece) - num(ITEMS[id].defB) : 0, w = more && ARMOUR_WEIGHT[ITEMS[id].armourClass];
+  return w ? { ...n, def: n.def + more, armor: { ...n.armor, [w]: num(n.armor && n.armor[w]) + more } } : n;
 }
 
 /* What one pick adds, in words, in reading order: [{ label, text }]. `cost`: what it takes away instead, the numbers only (a move to the chosen
@@ -181,19 +188,20 @@ function pastPractice(o) {
  *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
 export function upgradePlan(o) {
-  const p = pickUpgrades(pastPractice(o));
+  const p = pickUpgrades({ ...pastPractice(o), asRare });
   /* a free Rare the pick puts on (its `piece`): named as itself, "Rare Oak Staff", its Traits the gain at its base's numbers */
   const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);
   const plusGain = (id, pc, slot, was) => { const n = plusOf(id, pc) - (was ? plusOf(was, (o && o.pieces && o.pieces[slot]) || null) : 0); return n > 0 ? [{ label: 'rarity', text: t('item.rarity_bonus_of', { n }) }] : []; };
+  const wornRare = (slot) => (o && o.pieces && o.pieces[slot]) || null;
   const pieceGains = (pc) => (traitWords(pc) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: traitWords(pc) }) }] : []);
   return {
     ops: p.ops,
     picks: p.picks.map((k) => {
-      const pc = k.piece ? freeOf(k.piece) : null;
-      return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces), plusGain(k.id, pc, k.slot, k.replaces)),
+      const pc = k.piece ? freeOf(k.piece) : null, before = asRare(k.before, k.replaces, wornRare(k.slot)), after = pc ? k.after : asRare(k.after, k.id, null);
+      return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(before, after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces), plusGain(k.id, pc, k.slot, k.replaces)),
         ...(k.piece ? { piece: k.piece, name: pc ? (standingWord(pc) + ' ' + pieceName(pc)).trim() : itemName(k.id) } : {}),
         ...(k.byHand ? { byHand: true } : {}),
-        ...(k.moved ? { costs: gainsOf(k.before, k.after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
+        ...(k.moved ? { costs: gainsOf(before, after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
     }),
     /* the free Rares it puts on, each its own hr_piece_wear (upgrade-line.js wearPlan): never part of `ops` */
     wear: p.picks.filter((k) => k.piece).map((k) => ({ slot: k.slot, piece: k.piece })),

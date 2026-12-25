@@ -102,7 +102,7 @@ if (!inMutantBatch()) {
 casesDone(R);
 const whys = await judgeMutants(mutants, async (mu) => {
   const p = plant(mu.edits);
-  try { return cases[mu.case](await load(p.root)); } finally { p.done(); }
+  try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
 }, { per: 1 });
 mutants.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + mutants.length + ' mutants caught (one process each)');

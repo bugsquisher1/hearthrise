@@ -916,7 +916,7 @@
    "sites": [
     {
      "file": "src/data/statuses.js",
-     "line": "healCutPm: Object.freeze({ hero: ",
+     "line": "monster: 500 }), guard: 'necrotic'",
      "count": 1,
      "nums": [
       "hero: "

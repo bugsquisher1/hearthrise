@@ -16,6 +16,7 @@ import { OUTFITS, outfitSprite } from '../../data/hunt-outfits.js';
 import { outfitOf } from '../../session/character-sections.js';
 import { nameOf, roleOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { pickGiftLook } from '../../session/gift-look.js';
 import { coachOf } from '../../session/account-coach.js';
 import { outfitArt } from '../../render/outfit-sprite.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
@@ -100,7 +101,7 @@ renderGift.act = function actGift(ctx, body, action, ev, el) {
   if (!sc.ask) { sc.ask = true; sc.msg = ''; repaint(); return true; }
   const look = sc.look;
   sc.ask = false;
-  runIntent(sc, repaint, () => cs.pickGift(look), t('gift.choosing'), () => {
+  runIntent(sc, repaint, () => pickGiftLook(ctx.account, cs, look), t('gift.choosing'), () => {
     sc.kept = look;
     /* the pick is every hero's: the others are read again, once, so none still offers it */
     for (const h of heroesOf(ctx)) if (h !== cs) h.load().catch(() => {});

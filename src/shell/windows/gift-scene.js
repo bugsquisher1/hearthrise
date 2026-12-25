@@ -6,6 +6,7 @@
 // stands still for a player who asked for less motion. It stops by itself once its canvas is gone.
 //   giftScene(canvas, { art, sprites, lit, rest })   lit: the picked skin's place (-1: none); rest 'hidden': only that one is still drawn
 // ════════════════════════════════════════════════════════════════════════
+import { motionReduced } from '../../render/motion.js';
 import { drawOutfit } from '../../render/outfit-sprite.js';
 
 const H = 84, GROUND = 58, FEET = 74, FRAME = 64, ANCHOR = [32, 58], FRAME_MS = 130, FLAKES = 70;
@@ -99,7 +100,7 @@ export function giftScene(canvas, o) {
   let s = SCENES.get(canvas);
   if (s) { s.o = o; if (s.still) draw(s, 0); return; }
   const doc = canvas.ownerDocument, win = doc.defaultView;
-  s = { canvas, o, hero: doc.createElement('canvas'), back: null, ink: null, still: !!win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches };
+  s = { canvas, o, hero: doc.createElement('canvas'), back: null, ink: null, still: motionReduced(win) };
   SCENES.set(canvas, s);
   if (s.still) { draw(s, 0); return; }
   let last = -Infinity;

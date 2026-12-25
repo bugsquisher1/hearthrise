@@ -132,6 +132,22 @@ async function rules(M) {
     const ms = M.RM.REAP_LOOK.slideMs, p = (k) => tl.positionAt(2, 50000 + ms * k);
     const [q, h, end] = [p(0.25), p(0.5), p(1)];
     ok('TL-17', q && h && end && q.x > 0 && q.x < 1.2 && Math.abs(h.x - 2.5) < 0.1 && end.x === 5 && !end.moving && h.fade === undefined, 'a pull must be a quick eased slide, got ' + JSON.stringify([q, h, end]));
+    /* CAUGHT MID-STEP, AND WALKING ON BEFORE IT HAS LANDED (Tyler 2026-12-25, "a bit janky at times"): no frame jumps, on any refresh rate */
+    for (const [why, rows] of [['caught halfway through a step', [[0, 0, 9000, 300], [1, 0, 9850, 300], [5, 0, 10000, ms, true]]],
+      ['walking on 0.1 s after it is caught', [[0, 0, 9000, 300], [4, 0, 10000, ms, true], [5, 0, 10100, 300], [6, 0, 10400, 300]]]]) {
+      for (const fps of [30, 60, 144]) {
+        const live = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
+        live.ingest({ serverNowMs: 10000, track: rows.map(([x, y, atMs, dur, pull]) => ({ u: 1, x, y, atMs, dur, pull })) }, 50000);
+        let most = 0, was = null;
+        for (let t = 49800; t <= 50800; t += 1000 / fps) { const at = live.positionAt(1, t); if (was) most = Math.max(most, Math.hypot(at.x - was.x, at.y - was.y)); was = at; }
+        /* five tiles over the slide, at the eased middle's 1.5 x its mean pace, and a walk's own pace on top */
+        const cap = (5 * 1.5 / ms + 1 / 300) * (1000 / fps);
+        ok('TL-17', most <= cap && was.x === rows[rows.length - 1][0], `${why}, ${fps} fps: a frame moved it ${most.toFixed(2)} tiles (want ${cap.toFixed(2)} at most), and it stands at ${was.x}`);
+      }
+    }
+    const near = [{ u: 1, x: 1, y: 0, atMs: 500 }];
+    M.P.markPulls(near, [{ ...cast(500), t: 2 }], new Map([[1, { x: 0, y: 0 }], [2, { x: 2, y: 0 }]]));
+    ok('TL-17', near[0].pull === true, 'a hook of one tile is a slide too, got ' + JSON.stringify(near));
     const kinds = (ev) => M.FX.reapFx({ atMs: 1, u: 1, t: 2, ...ev }, 0).map((e) => (e.sweep ? 'sweep' : 'chain')).join();
     ok('TL-17', kinds({ type: 'dmg', ability: 'reap' }) === 'chain' && kinds({ type: 'cast', ability: 'full_circle' }) === 'sweep' && kinds({ type: 'dmg', ability: 'long_cut' }) === '' && kinds({ type: 'cast', ability: 'reap' }) === '', 'the chain is the hook\'s, the sweep the circle\'s');
     const away = (list) => Math.max(...list.map((c) => c.x)), L = M.RM.REAP_LOOK;
@@ -610,7 +626,10 @@ async function rules(M) {
 const MUTANTS = [
   ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
-  ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = cur.pull ? k * k * (3 - 2 * k) : k;', 'f = k;'],
+  ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = k * k * (3 - 2 * k);', 'f = k;'],
+  ['a pull starts from the tile, not from where the unit is drawn (TL-17)', 'src/hunt-view/timeline.js', 'from = placeAt(a, s.atMs, j - 1)', 'from = a[j - 1]'],
+  ['the next step cuts a pull short (TL-17)', 'src/hunt-view/timeline.js', 'let j = i;', 'let j = a[i].pull ? i : 0;'],
+  ['a hook of one tile is walked (TL-17)', 'src/hunt-view/pulls.js', 'off(was, foe) > 1 && off(s, foe) <= 1', 'false'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
   ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
   ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],

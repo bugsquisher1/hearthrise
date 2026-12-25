@@ -165,5 +165,57 @@
  "death south-west": {
   "job": "3fa4167c-da98-475d-b31a-b0b830dc3adb",
   "usage": 1
+ },
+ "attack.2 south-east": {
+  "job": "664e964b-702d-488e-80a5-7fba6995765b",
+  "usage": 1
+ },
+ "attack.2 north": {
+  "job": "32a4e55f-a716-43d6-bb56-56ec016e35eb",
+  "usage": 1
+ },
+ "attack.2 south-west": {
+  "job": "6e485336-4f00-424b-ace6-53fdadb15209",
+  "usage": 1
+ },
+ "attack.2 east": {
+  "job": "d315a079-342d-4d6a-88ee-b9b57a467edb",
+  "usage": 1
+ },
+ "attack.2 south": {
+  "job": "10ca0881-6bad-4854-b7de-bc74aa394fb8",
+  "usage": 1
+ },
+ "death.2 north": {
+  "job": "39fc4768-1e45-4d7a-95c3-7f726a650c3a",
+  "usage": 1
+ },
+ "death.2 east": {
+  "job": "ce0c98da-2556-4feb-b1cd-87ec7f1bbc6d",
+  "usage": 1
+ },
+ "death.2 south": {
+  "job": "55da380c-a0da-4967-8862-2070a98b582d",
+  "usage": 1
+ },
+ "death.2 north-west": {
+  "job": "19a34817-07b8-4fa0-acba-55f1cf7f15ed",
+  "usage": 1
+ },
+ "death.2 north-east": {
+  "job": "0907f0f0-7c37-484b-bcb1-9143ced99b15",
+  "usage": 1
+ },
+ "death.2 south-east": {
+  "job": "f8179b6a-60c5-4397-aa0f-4a739bd77543",
+  "usage": 1
+ },
+ "death.2 west": {
+  "job": "9a925ea5-75a4-4705-9366-afc243e28aac",
+  "usage": 1
+ },
+ "death.2 south-west": {
+  "job": "704573e7-8206-47a7-a991-e30a069b8854",
+  "usage": 1
  }
 }

@@ -25,6 +25,7 @@ export const BATTLE = {
   dies: '{b} morre.',
   defeats: '{a} derrota {b}.',
   boss_falls: 'Chefe derrotado: {name}.',
+  interrupted: 'Interrompido',
   countered: 'Neutralizado',
   no_effect: 'Sem Efeito',
   dropped: '{b} deixou cair {x}.',

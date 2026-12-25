@@ -1,0 +1,6 @@
+#!/bin/bash
+# tohome LETTER : from the Gnawler's report to town, helmets on
+cd /home/user/blind; for i in 1 2 3 4 5 6 7; do o=$(./play $1 look); if grep -q '^\[press\] Give ' <<<"$o"; then ./press $1 Give >/dev/null; elif grep -q '^\[press\] Equip ' <<<"$o"; then ./press $1 Equip >/dev/null; else break; fi; sleep 2; done; ./press $1 "Return to Town"
+sleep 3; ./play $1 click 1392 675 --think x --because dev >/dev/null; ./press $1 "Follow Road"; sleep 2; ./press $1 Close; ./play $1 click 1392 733 --think x --because dev | grep Picture; ./play $1 look | grep -E "Picture|Rat|Start"
+./press $1 "Start Cooking"; sleep 2; ./play $1 look | grep -E "Picture|Close|continue"; ./press $1 Close; ./play $1 look | grep -E "Picture|Task"
+./play $1 click 1199 32 --think x --because dev >/dev/null; ./press $1 "Task Board"; ./play $1 look | grep -E "Picture|Take"

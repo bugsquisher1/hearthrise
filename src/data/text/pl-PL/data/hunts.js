@@ -7,7 +7,7 @@ export const HUNTS = {
   'Chief Coppercap\'s Hall': 'Sala Wodza Miedzianego Łba',
   'Chief Coppercap sent his crew away so he can fight you himself.': 'Wódz Miedziany Łeb odesłał swoją bandę, żeby walczyć z tobą osobiście.',
   'Mill Cellar': 'Piwnica Młyna',
-  'Rats, slimes and wasps live in the damp cellar under the mill.': 'W wilgotnej piwnicy pod młynem żyją szczury, śluzy i osy.',
+  'Rats, beetles and spiders fill the grain cellar under the mill. The Gnawler rules them.': 'Szczury, chrząszcze i pająki opanowały piwnicę ze zbożem pod młynem. Rządzi nimi Gryzoń.',
   'Bramble Edge': 'Skraj Cierni',
   'Wolf cubs, boars and mandrakes live where the fields meet the brambles.': 'Na styku pól i cierni żyją młode wilki, dziki i mandragory.',
   'Goblin Warren': 'Nora Goblinów',

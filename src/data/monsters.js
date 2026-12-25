@@ -117,7 +117,7 @@ export const MONSTERS = {
     elements: { ember: 50, frost: 50, poison: 50 },
     dropBonus: 1.15,
     role: 'brute',
-    hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,
+    hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 3], speed: 2400,
     /* no skeleton, so no bones: its family's Hearth fuel (Tyler 2026-10-25, src/data/hearth.js) */
     drops: [{ id: 'sticky_core', everyHours: 0.494, ch: 0.09, band: 'uncommon' }] },
   /* FOLD-02 / FOLD-31 (combat-screen-rework.md §7): `barn_rat` merged INTO this
@@ -128,15 +128,37 @@ export const MONSTERS = {
      `barn_rat`'s better drop line (wheat, the granary flavour) is absorbed here
      so nothing the merged monster offered is lost. */
   rat: { name: 'Giant Rat', icon: '🐀', tier: 1, level: 2, cls: 'vermin', family: 'Vermin',
-    role: 'swarm',
+    role: 'swarm', roomPm: { hp: 1000, atk: 750 },
     hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,
-    drops: [{ id: 'wheat', everyHours: 0.06, ch: 0.202, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 0.236, band: 'common' },
-      { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.09, band: 'uncommon' }] },
+    drops: [{ id: 'raw_rat_meat', ch: 1, band: 'common' }, { id: 'wheat', everyHours: 0.06, ch: 0.88, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 1, band: 'common' },
+      { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.392, band: 'uncommon' }] },
+  /* THE MILL CELLAR'S ROOMS (The First Adventure, Tyler 2026-12-25): the small Rat, the armored beetle, the spiders that swarm and the
+     miniboss. `roomPm`: this row's own share of its role's health and blow on a formula ground (monster-formula.js derivedRow) */
+  cellar_rat: { name: 'Rat', icon: '🐀', tier: 1, level: 1, cls: 'vermin', family: 'Vermin',
+    role: 'swarm', roomPm: { hp: 600, atk: 500 },
+    hp: 5, atk: 2, aim: 13, evasion: 6, def: 0, xp: 10, gp: [1, 1], formula: true, speed: 3600,
+    drops: [{ id: 'bones', everyHours: 0.0513, ch: 1, band: 'common' }, { id: 'raw_rat_meat', ch: 1, band: 'common' }] },
+  grain_beetle: { name: 'Grain Beetle', icon: '🪲', tier: 1, level: 3, cls: 'vermin', family: 'Vermin',
+    role: 'swarm', roomPm: { hp: 900, atk: 800 },
+    hp: 8, atk: 3, aim: 14, evasion: 6, def: 1, xp: 18, gp: [1, 1], formula: true, speed: 2400,
+    drops: [{ id: 'wheat', everyHours: 0.06, ch: 0.66, band: 'common' },
+      { id: 'bronze_helm', everyHours: 4.94, ch: 0.00801, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.00801, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.00801, band: 'scarce' }] },
+  cellar_spider: { name: 'Cellar Spider', icon: '🕷️', tier: 1, level: 4, cls: 'vermin', family: 'Vermin',
+    role: 'swarm', roomPm: { hp: 560, atk: 500 },
+    hp: 7, atk: 3, aim: 15, evasion: 8, def: 0, xp: 16, gp: [1, 1], formula: true, speed: 3600,
+    drops: [{ id: 'silk_thread', everyHours: 0.159, ch: 0.124, band: 'common' },
+      { id: 'bronze_helm', everyHours: 4.94, ch: 0.00401, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.00401, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.00401, band: 'scarce' }] },
+  gnawler: { name: 'The Gnawler', icon: '🐀', tier: 1, level: 5, cls: 'vermin', family: 'Vermin', boss: true,
+    role: 'brute', roomPm: { hp: 1300, atk: 1500, windup: 6000 },
+    hp: 60, atk: 5, aim: 18, evasion: 8, def: 1, xp: 120, gp: [10, 20], formula: true, speed: 3000,
+    spells: ['gnawing_lunge'], phases: { addsPm: 500, enragePm: 100, enrageAtkPm: 1050 },
+    /* a new party's first prize (OSRS and AFK Arena both hand an early boss's killer something to wear): a helmet of each weight, every time */
+    drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'raw_rat_meat', ch: 1, band: 'common' }, { id: 'bronze_helm', ch: 1, band: 'common' }, { id: 'leather_helmet', ch: 1, band: 'common' }, { id: 'apprentice_helmet', ch: 1, band: 'common' }] },
   hive_wasp: { name: 'Hive Wasp', icon: '🐝', tier: 1, level: 4, cls: 'vermin', family: 'Vermin',
     /* one override (weapon): it flies, so the T1 bow finally has a target. */
     weaponWeak: 'ranged', weaponResist: [],
     role: 'stalker',
-    hp: 9, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2], formula: true,
+    hp: 9, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 3],
     /* the loot bands (batch 1): the tutorial's first helmet in all three weights, each about hourly at the floor */
     /* the Hearth (Tyler 2026-10-25): the hive's heart holds the Queen's Comb, a named fuel (src/data/hearth.js). Its Dry
        Husk waits: its two Commons are full (the loot bands' 1-2), and its Silk Thread is Crafting 1-9's only early source */
@@ -711,7 +733,8 @@ export const MONSTERS = {
     elements: { ember: 50, frost: 50, poison: 50 },
     role: 'brute',
     hp: 56, atk: 6, aim: 9, evasion: 15, def: 2, xp: 107, gp: [7, 22], formula: true, speed: 2400,
-    drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
+    /* the Sticky Core came here with the Cellar's slime gone (2026-12-25) */
+    drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' }, { id: 'sticky_core', everyHours: 2.5, ch: 0.02, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.05, band: 'scarce' }] },
   culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, shownLevel: 7, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'stalker', keepsTarget: true,   // seven bats that broke off a Challenge every 5 seconds ran the back row about (Tyler 2026-12-23: "just the bats")
@@ -936,7 +959,8 @@ export const MONSTERS = {
     role: 'stalker',
     hp: 18, atk: 9, aim: 31, evasion: 10, def: 0, xp: 65, gp: [3, 10], formula: true, speed: 4600,
     /* the helmets .0231 to .0247 (lane/d-harder-monsters, 2026-11-19): with the formula's tenth more HP the floor hero met fewer wasps, a helmet every 1.55 h (the band is 0.75-1.5) */
-    drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0557, band: 'uncommon' },
+    /* the hive's stinger and comb came here with the Cellar's wasps gone (2026-12-25) */
+    drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0557, band: 'uncommon' }, { id: 'hive_wasp_stinger', everyHours: 1.55, ch: 0.02, band: 'uncommon' }, { id: 'queens_comb', everyHours: 76, ch: 0.000407, band: 'rare' },
       { id: 'bronze_helm', everyHours: 1.39, ch: 0.0223, band: 'scarce' }, { id: 'leather_helmet', everyHours: 1.39, ch: 0.0223, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 1.39, ch: 0.0223, band: 'scarce' },
       { id: 'leather_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'wasp_sting', everyHours: 7, ch: 0.00442, band: 'rare' }] },
   barn_spider: { name: 'Barn Spider', icon: '🕷️', tier: 2, level: 13, cls: 'vermin', family: 'Vermin',

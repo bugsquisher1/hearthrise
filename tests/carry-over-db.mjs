@@ -563,7 +563,7 @@ const MUTANTS = [
     find: 'if exists (select 1 from public.hr_piece_signatures s where s.signature_id = p_base) or exists (select 1 from public.hr_piece_fixed f where f.item_id = p_base)\n',
     repl: 'if false\n', want: /^CO-3 want not_plain/, test: refusals },
   { name: 'a carry mid-hunt is let through', fn: OVER, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;', want: /^CO-5 a carry mid-hunt/, test: bothPaths },
-  { name: 'a busy hero carries', fn: OVER, find: "if v_st.active_kind <> 'idle' or exists", repl: 'if false and exists', want: /^CO-3 want busy/, test: refusals },
+  { name: 'a busy hero carries', fn: OVER, find: "if (v_st.active_kind <> 'idle' and not public.hr_trains(v_uid, p_slot)) or exists", repl: 'if false and exists', want: /^CO-3 want busy/, test: refusals },
   { name: 'the base is not taken', fn: OVER, find: " || jsonb_build_object(p_base, coalesce((v_q->'take'->>p_base)::bigint, 0) + 1)", repl: '', want: /^CO-2 the base was not taken/, test: played },
   { name: 'the piece keeps its old item Level', fn: OVER, find: "set base = p_base, item_level = (v_q->>'il')::int", repl: 'set base = p_base', want: /^CO-2 the piece reads/, test: played },
   { name: 'the town day is not spent', fn: OVER, find: '(case when work_day = v_day then work_ms else 0 end) + v_need_ms', repl: '(case when work_day = v_day then work_ms else 0 end)', want: /^CO-2 the town day/, test: played },

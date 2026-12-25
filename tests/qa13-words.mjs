@@ -165,7 +165,7 @@ async function pure(base) {
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
-    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Gold Reserve Reached'], ['outgrown', 'You\'ve outgrown this hunting ground.'], ['heals_out', 'Out of supplies']]) {
+    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Gold Reserve Reached'], ['outgrown', 'Ready for the next hunting ground.'], ['heals_out', 'Out of supplies']]) {
       const r = await run({ viewed: 0, order: [1], why, solo: true });
       const end = said.endsWith('.') ? said : said + '.';   /* a reason that is its own sentence keeps one period */
       is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + end], ['Sol’s hunt in Mill Cellar ended. ' + end]], 'a hero off screen whose hunt ended ' + why);
@@ -248,9 +248,9 @@ const MUTANTS = [
   ['QX-END a line in System counts on the badge', 'src/shell/alerts.js', 'alerts.filter((a) => a.slot === slot && !a.log).length', 'alerts.filter((a) => a.slot === slot).length'],
   ['QX-WHY an end off screen says no reason', 'src/data/text/summary.js', "ended. {why}'", "ended.'"],
   ['QX-WHY a ground outgrown reads Came home', 'src/shell/party-end-lines.js', "return w === t('party.seat_home') ? endWords(", "return false ? endWords("],
-  ['QX-ROOM a winner with no find says nothing', 'src/shell/windows/hunt-summary.js', "return cur.loot.length ? mates : [t('summary.no_find'", "return true ? mates : [t('summary.no_find'"],
-  ['QX-ROOM an older win\'s finds are this one\'s', 'src/shell/windows/hunt-summary.js', ' && Math.abs(s.at - cur.at) < 60000', ''],
-  ['QX-ROOM a lost fight reads no find', 'src/shell/windows/hunt-summary.js', "cur.reason !== 'boss_felled' || ", ''],
+  ['QX-ROOM a winner with no find says nothing', 'src/shell/room-finds.js', "return cur.loot.length ? mates : [t('summary.no_find'", "return true ? mates : [t('summary.no_find'"],
+  ['QX-ROOM an older win\'s finds are this one\'s', 'src/shell/room-finds.js', ' && Math.abs(s.at - cur.at) < 60000', ''],
+  ['QX-ROOM a lost fight reads no find', 'src/shell/room-finds.js', "cur.reason !== 'boss_felled' || ", ''],
   ['QX-POPUP the popup opens over the card that tells it', 'src/shell/death-popup.js', 'if (!d || told ||', 'if (!d ||'],
   ['QX-POPUP any away card silences a death', 'src/shell/death-popup.js', ' && a.facts.deathSession === d.session)', ')'],
   ['QX-REGEAR no countdown', 'src/shell/needs-you/press.js', "s ? t('away.regear_in', { s })", "false ? t('away.regear_in', { s })"],

@@ -91,9 +91,9 @@ function columns(root, ctx) {
 
 /** The two columns, the result's head and the stage, painted under the switch; nothing runs with it off.
  * @param {Element} root @param {any} ctx
- * @param {{ cur: any, climb?: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any, sc?: any, risk?: string|null }} v  `cur` null: no card, and the stage
+ * @param {{ cur: any, climb?: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any, sc?: any, risk?: string|null, room?: any }} v  `cur` null: no card, and the stage
  *   then stands only while a Rare waits or was just opened. `climb`: what a climb came to (../tower-words.js climbEnd). @returns {boolean} whether the stage stands */
-export function patchIronReport(root, ctx, { cur, climb, name, rares, mates, loot, newest, town, sc, risk, first }) {
+export function patchIronReport(root, ctx, { cur, climb, room = null, name, rares, mates, loot, newest, town, sc, risk, first }) {
   if (!ironOn(ctx)) return false;
   const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
   prop(stage, 'hidden', !on);
@@ -106,7 +106,7 @@ export function patchIronReport(root, ctx, { cur, climb, name, rares, mates, loo
   if (on && !STAGE.body) { text(stage.firstElementChild, STAGE.words()); STAGE.load(() => ctx.refresh('hunt-summary')); }
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
-    STAGE.body.patchStage(root, stage, ctx, { cur, climb, rares: rares || [], mates, loot, newest, town, sc, risk, first });
+    STAGE.body.patchStage(root, stage, ctx, { cur, climb, room, rares: rares || [], mates, loot, newest, town, sc, risk, first });
     growLeft(cols);
   }
   return on;

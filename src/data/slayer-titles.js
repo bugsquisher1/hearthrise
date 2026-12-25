@@ -21,7 +21,7 @@ const ONE = Object.freeze({
   sir_yew: 'Sir Yew', the_old_furnace: 'the Old Furnace', foreman_hobb: 'Hobb', pan_priest_ancel: 'Ancel',
 });
 /* a name that doesn't stand before "Slayer" as it is written */
-const SAID = Object.freeze({ the_burnmaster: 'Burnmaster', hasks_lookout: 'Lookout', the_landlord: 'Landlord' });
+const SAID = Object.freeze({ gnawler: 'Gnawler', the_burnmaster: 'Burnmaster', hasks_lookout: 'Lookout', the_landlord: 'Landlord' });
 
 export const slayerTitleId = (monster) => 'slayer_' + monster;
 /** A title by itself, as a heading or a row says it: "Gray Wolf Slayer". */

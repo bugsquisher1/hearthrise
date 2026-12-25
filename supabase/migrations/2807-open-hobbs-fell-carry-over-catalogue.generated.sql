@@ -125,20 +125,20 @@ delete from public.hr_carry_parts p where (p.hunt_id, p.item_id) not in (values
   ('krells_hold', 'farmhands_tag'), ('krells_hold', 'gatekeepers_chain'), ('krells_hold', 'lookouts_whistle'), ('krells_hold', 'priests_cord'),
   ('lime_kilns', 'burners_rake_tine'), ('lime_kilns', 'chalk_heart'), ('lime_kilns', 'kiln_door_hinge'), ('lime_kilns', 'lime_shroud'),
   ('lime_kilns', 'slag_core'), ('meadowbrook_thicket', 'briar_burr'), ('meadowbrook_thicket', 'dire_hackle'), ('meadowbrook_thicket', 'gray_dewclaw'),
-  ('meadowbrook_thicket', 'whelp_milk_tooth'), ('mill_cellar', 'giant_rat_hide'), ('mill_cellar', 'hive_wasp_stinger'), ('mill_cellar', 'sticky_core'),
-  ('millrace_sewer', 'cistern_venom_gland'), ('millrace_sewer', 'culvert_bat_fang'), ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'),
-  ('millrace_sewer', 'sump_membrane'), ('mosslight_glade', 'brook_bear_tooth'), ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'),
-  ('mosslight_glade', 'sluice_crust'), ('mosslight_glade', 'snare_wire'), ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'),
-  ('muster_barrows', 'sergeant_spur'), ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'),
-  ('ox_road', 'runners_tin'), ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'),
-  ('pyre_field', 'pike_ferrule'), ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'),
-  ('quickthorn_maze', 'boxwood_horn'), ('quickthorn_maze', 'hawthorn_sprig'), ('quickthorn_maze', 'maze_ticket'), ('quickthorn_maze', 'split_rosehip'),
-  ('quickthorn_maze', 'yew_plume'), ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'), ('sallow_moss', 'peat_brick'),
-  ('sallow_moss', 'sallows_cotton'), ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'), ('the_icehouse', 'coldwell_key'),
-  ('the_icehouse', 'cutters_tongs'), ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'), ('the_icehouse', 'sleet_ball'),
-  ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'),
-  ('the_tanyards', 'brannocks_tallow'), ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'), ('the_tanyards', 'nose_ring'),
-  ('the_tanyards', 'pit_rat_tail'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'loft_web'),
+  ('meadowbrook_thicket', 'whelp_milk_tooth'), ('mill_cellar', 'giant_rat_hide'), ('millrace_sewer', 'cistern_venom_gland'), ('millrace_sewer', 'culvert_bat_fang'),
+  ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'), ('millrace_sewer', 'sticky_core'), ('millrace_sewer', 'sump_membrane'),
+  ('mosslight_glade', 'brook_bear_tooth'), ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'), ('mosslight_glade', 'sluice_crust'),
+  ('mosslight_glade', 'snare_wire'), ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'),
+  ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'),
+  ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'),
+  ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'), ('quickthorn_maze', 'boxwood_horn'),
+  ('quickthorn_maze', 'hawthorn_sprig'), ('quickthorn_maze', 'maze_ticket'), ('quickthorn_maze', 'split_rosehip'), ('quickthorn_maze', 'yew_plume'),
+  ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'), ('sallow_moss', 'peat_brick'), ('sallow_moss', 'sallows_cotton'),
+  ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'), ('the_icehouse', 'coldwell_key'), ('the_icehouse', 'cutters_tongs'),
+  ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'), ('the_icehouse', 'sleet_ball'), ('the_slake', 'barge_nail'),
+  ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'), ('the_tanyards', 'brannocks_tallow'),
+  ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'), ('the_tanyards', 'nose_ring'), ('the_tanyards', 'pit_rat_tail'),
+  ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'hive_wasp_stinger'), ('wickstead', 'loft_web'),
   ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'), ('wyvern_roost', 'fire_gland'),
   ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur'));
 insert into public.hr_carry_parts (hunt_id, item_id) values
@@ -160,20 +160,20 @@ insert into public.hr_carry_parts (hunt_id, item_id) values
   ('krells_hold', 'farmhands_tag'), ('krells_hold', 'gatekeepers_chain'), ('krells_hold', 'lookouts_whistle'), ('krells_hold', 'priests_cord'),
   ('lime_kilns', 'burners_rake_tine'), ('lime_kilns', 'chalk_heart'), ('lime_kilns', 'kiln_door_hinge'), ('lime_kilns', 'lime_shroud'),
   ('lime_kilns', 'slag_core'), ('meadowbrook_thicket', 'briar_burr'), ('meadowbrook_thicket', 'dire_hackle'), ('meadowbrook_thicket', 'gray_dewclaw'),
-  ('meadowbrook_thicket', 'whelp_milk_tooth'), ('mill_cellar', 'giant_rat_hide'), ('mill_cellar', 'hive_wasp_stinger'), ('mill_cellar', 'sticky_core'),
-  ('millrace_sewer', 'cistern_venom_gland'), ('millrace_sewer', 'culvert_bat_fang'), ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'),
-  ('millrace_sewer', 'sump_membrane'), ('mosslight_glade', 'brook_bear_tooth'), ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'),
-  ('mosslight_glade', 'sluice_crust'), ('mosslight_glade', 'snare_wire'), ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'),
-  ('muster_barrows', 'sergeant_spur'), ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'),
-  ('ox_road', 'runners_tin'), ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'),
-  ('pyre_field', 'pike_ferrule'), ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'),
-  ('quickthorn_maze', 'boxwood_horn'), ('quickthorn_maze', 'hawthorn_sprig'), ('quickthorn_maze', 'maze_ticket'), ('quickthorn_maze', 'split_rosehip'),
-  ('quickthorn_maze', 'yew_plume'), ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'), ('sallow_moss', 'peat_brick'),
-  ('sallow_moss', 'sallows_cotton'), ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'), ('the_icehouse', 'coldwell_key'),
-  ('the_icehouse', 'cutters_tongs'), ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'), ('the_icehouse', 'sleet_ball'),
-  ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'),
-  ('the_tanyards', 'brannocks_tallow'), ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'), ('the_tanyards', 'nose_ring'),
-  ('the_tanyards', 'pit_rat_tail'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'loft_web'),
+  ('meadowbrook_thicket', 'whelp_milk_tooth'), ('mill_cellar', 'giant_rat_hide'), ('millrace_sewer', 'cistern_venom_gland'), ('millrace_sewer', 'culvert_bat_fang'),
+  ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'), ('millrace_sewer', 'sticky_core'), ('millrace_sewer', 'sump_membrane'),
+  ('mosslight_glade', 'brook_bear_tooth'), ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'), ('mosslight_glade', 'sluice_crust'),
+  ('mosslight_glade', 'snare_wire'), ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'),
+  ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'),
+  ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'),
+  ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'), ('quickthorn_maze', 'boxwood_horn'),
+  ('quickthorn_maze', 'hawthorn_sprig'), ('quickthorn_maze', 'maze_ticket'), ('quickthorn_maze', 'split_rosehip'), ('quickthorn_maze', 'yew_plume'),
+  ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'), ('sallow_moss', 'peat_brick'), ('sallow_moss', 'sallows_cotton'),
+  ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'), ('the_icehouse', 'coldwell_key'), ('the_icehouse', 'cutters_tongs'),
+  ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'), ('the_icehouse', 'sleet_ball'), ('the_slake', 'barge_nail'),
+  ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'), ('the_tanyards', 'brannocks_tallow'),
+  ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'), ('the_tanyards', 'nose_ring'), ('the_tanyards', 'pit_rat_tail'),
+  ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'hive_wasp_stinger'), ('wickstead', 'loft_web'),
   ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'), ('wyvern_roost', 'fire_gland'),
   ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur')
 on conflict (hunt_id, item_id) do nothing;
@@ -530,7 +530,7 @@ begin
   for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_carry_parts', 'mill_cellar/hive_wasp_stinger'), ('hr_carry_parts', 'mill_cellar/sticky_core')$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;

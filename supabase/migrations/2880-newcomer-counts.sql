@@ -19,7 +19,7 @@
 --
 -- WHO: the owner's SQL only. No client role reaches a table or a function. MOVES NO PLAYER VALUE.
 -- COST: nothing on any player's call. Once an hour, one read of 31 days of newcomers by primary key.
--- REVERSIBLE: unschedule hr-newcomers; drop the four functions, the two tables and their three data-map rows.
+-- REVERSIBLE: unschedule hr-newcomers; drop the four functions, the two tables and the one data-map row.
 -- ════════════════════════════════════════════════════════════════════════
 
 do $$

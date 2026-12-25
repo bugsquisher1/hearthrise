@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/platform/came-from.js — WHICH SITE SENT THIS VISITOR, AS ONE WORD FROM A SHORT LIST.
 //
-// Worked out on the front page and handed to the game's page in the Play link (?from=reddit), so that page carries no file for it: sign-up sends
-// the word in its address (src/net/auth.js sentBy), and a visit that opened the game's page directly counts as direct. The server counts by it
+// Worked out on the front page and handed to the game's page in the Play link (?from=reddit), so that page carries no file for it: that page
+// takes the word out of its address and sends it with a sign-up (src/net/auth.js takeFrom); opened directly, it counts as direct. The server counts by it
 // (supabase/migrations/2880-newcomer-counts.sql, whose list is this one: tests/came-from.mjs). The word is all that leaves the page: never the
 // address of the other site's page, never a search. NOTHING IS KEPT ON THE DEVICE. A link posted somewhere can
 // carry its own word (hearthrise.net/?from=reddit).
@@ -46,5 +46,7 @@ export function cameFrom(loc, referrer) {
 /** The front page's Play link carries the word on, so the game's page knows it with nothing stored. */
 export function markPlayLink(doc, loc) {
   const play = doc.querySelector('.front-page a.notice-play'), word = play && cameFrom(loc, doc.referrer);
-  if (word) play.setAttribute('href', 'play.html?from=' + word);
+  if (!word) return;
+  play.setAttribute('href', 'play.html?from=' + word);
+  play.setAttribute('referrerpolicy', 'origin');   // this page's own ?from= stays here
 }

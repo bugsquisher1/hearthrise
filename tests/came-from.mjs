@@ -7,7 +7,9 @@
 //
 //   CF-WORD    the site a visitor came from is one word of the list; no address, search or unknown word gets through; ?noanalytics=1 says nothing
 //   CF-LINK    the front page's Play link carries the word, and a visitor who typed the address gets the plain link
-//   CF-SIGNUP  a sign-up sends the word beside the language, and nothing at all when there is neither
+//   CF-SIGNUP  a sign-up sends the word beside the language, nothing when there is neither, and never a word off the list; the address loses the
+//              word and keeps the rest
+//   CF-CLEAR   that happens before the bug reports' and the recorder's code starts
 //   CF-LIST    the server's list is the page's
 //   CF-KEEPS   nothing is kept on the device: the module names no storage and no cookie
 //   CF-DAYS    a player's return on day 1 and day 7 is counted, a hunt with the page closed is not, a day not over yet is in no share
@@ -18,17 +20,21 @@
 // ci-step: db-replay-4 | Where new players come from and who comes back - one word from a list, nothing on the device, counts only after 31 days
 // ci-run: node tests/came-from.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/came-from.mjs --mutate
-// mutant-anchors: src/platform/came-from.js supabase/migrations/2880-newcomer-counts.sql supabase/migrations/2881-export-came-from.sql
+// mutant-anchors: src/platform/came-from.js src/net/auth.js supabase/migrations/2880-newcomer-counts.sql supabase/migrations/2881-export-came-from.sql
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { bootReplay, ROOT } from './schema-replay.mjs';
-import { createAuth } from '../src/net/auth.js';
+import * as REAL from '../src/net/auth.js';
 import { setLang } from '../src/data/lang.js';
 
 const MIG = '2880-newcomer-counts.sql', EXPORT = '2881-export-came-from.sql', read = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-const PAGE = read('src/platform/came-from.js'), SQL = read('supabase/migrations/' + MIG), EXPORT_SQL = read('supabase/migrations/' + EXPORT);
+const PAGE = read('src/platform/came-from.js'), SQL = read('supabase/migrations/' + MIG), EXPORT_SQL = read('supabase/migrations/' + EXPORT), AUTH = read('src/net/auth.js');
 const js = JSON.stringify, load = (src) => import('data:text/javascript,' + encodeURIComponent(src));
+
+/* src/net/auth.js with a planted fault, its imports the real ones */
+const auth = (src) => load(src.replace(/from '(\.\.?\/[^']+)'/g, (_, p) => "from '" + new URL(p, pathToFileURL(join(ROOT, 'src/net/auth.js'))).href + "'"));
 
 async function pageArms(src) {
   const bad = [], want = (id, why, got, exp) => { if (js(got) !== js(exp)) bad.push(id + ' ' + why + ': ' + js(got)); };
@@ -42,9 +48,9 @@ async function pageArms(src) {
   want('CF-WORD', 'a built-in name is no word', m.cameFrom(at('?from=constructor'), ''), 'other');
   want('CF-WORD', 'a friend\'s link', m.cameFrom(at('?friend=abcdefghij'), 'https://discord.com/'), 'friend');
   want('CF-WORD', 'a visit with analytics off', m.cameFrom(at('?noanalytics=1&from=reddit'), 'https://discord.com/'), null);
-  const link = (search, referrer) => { let href = 'play.html'; m.markPlayLink({ referrer, querySelector: () => ({ setAttribute: (_, v) => { href = v; } }) }, at(search)); return href; };
-  want('CF-LINK', 'from Discord', link('', 'https://discord.com/'), 'play.html?from=discord');
-  want('CF-LINK', 'typed in', link('', ''), 'play.html');
+  const link = (search, referrer) => { let href = 'play.html', policy = ''; m.markPlayLink({ referrer, querySelector: () => ({ setAttribute: (k, v) => { if (k === 'href') href = v; else policy = v; } }) }, at(search)); return href + ' ' + policy; };
+  want('CF-LINK', 'from Discord', link('', 'https://discord.com/'), 'play.html?from=discord origin');
+  want('CF-LINK', 'typed in', link('', ''), 'play.html ');
   const front = read('index.html');
   want('CF-LINK', 'the front page runs it', [/class="notice-page front-page"/.test(front), /<a class="notice-play" href="play\.html"/.test(front), /type="module" src="src\/platform\/front-from\.js/.test(front)], [true, true, true]);
   want('CF-KEEPS', 'storage', /Storage|cookie|indexedDB/.test(src), false);
@@ -53,23 +59,30 @@ async function pageArms(src) {
   return bad;
 }
 
-async function signUpArms() {
+async function signUpArms(src = AUTH) {
+  const { createAuth, takeFrom } = src === AUTH ? REAL : await auth(src);
   const bad = [], store = () => ({ get: () => null, set: () => true, remove() {}, keys: () => [] });
-  const send = async (lang, search, referrer) => {
+  const send = async (lang, search) => {
     let sent;
     setLang(lang);
-    const doc = { referrer, visibilityState: 'visible', addEventListener() {}, defaultView: { location: { search, hostname: 'hearthrise.net' }, addEventListener() {} } };
-    const auth = { signUp: async (a) => { sent = a.options.data; return { data: {}, error: null }; }, getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) };
-    await createAuth({ client: { auth }, device: store(), tab: store(), redirectTo: 'https://x/', doc }).signUp('a@b.co', 'abcdefghij', 'abcdefghij');
-    return sent;
+    let left = 'https://hearthrise.net/play.html' + search + '#t=1';
+    const from = takeFrom({ location: { href: left }, history: { replaceState: (a, b, to) => { left = to; } } });
+    const door = { signUp: async (a) => { sent = a.options.data; return { data: {}, error: null }; }, getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) };
+    await createAuth({ client: { auth: door }, device: store(), tab: store(), redirectTo: 'https://x/', from }).signUp('a@b.co', 'abcdefghij', 'abcdefghij');
+    return [sent, left.slice(32)];
   };
   try {
-    for (const [args, exp] of [[['en', '?from=itch', ''], { came_from: 'itch' }], [['pt-BR', '?from=discord', ''], { language: 'pt-BR', came_from: 'discord' }],
-      [['en', '?friend=abcdefghij', ''], { came_from: 'friend' }], [['en', '?from=bob@example.org', ''], {}], [['en', '?from=itch&noanalytics=1', ''], {}], [['en', '', ''], {}]]) {
+    for (const [args, exp] of [[['en', '?from=itch'], [{ came_from: 'itch' }, '#t=1']], [['pt-BR', '?from=discord&a=b'], [{ language: 'pt-BR', came_from: 'discord' }, '?a=b#t=1']],
+      [['en', '?friend=abcdefghij'], [{ came_from: 'friend' }, '?friend=abcdefghij#t=1']], [['en', '?from=bobsmith'], [{ came_from: 'other' }, '#t=1']], [['en', '?from=bob@example.org'], [{ came_from: 'other' }, '#t=1']],
+      [['en', '?from=itch&noanalytics=1'], [{}, '?noanalytics=1#t=1']], [['en', ''], [{}, '#t=1']]]) {
       const got = await send(...args);
       if (js(got) !== js(exp)) bad.push('CF-SIGNUP ' + js(args) + ': ' + js(got));
     }
   } finally { setLang('en'); }
+  const listed = /const SENT_BY = \/\^\(([a-z|]+)\)\$\/;/.exec(src)[1].split('|');
+  if (js(listed.sort()) !== js(Object.keys((await load(PAGE)).CAME_FROM).sort())) bad.push('CF-LIST the sign-up page\'s words: ' + js(listed));
+  const boot = read('src/app/boot.js'), at = boot.indexOf('= takeFrom(win)');
+  if (!(at > 0 && at < boot.indexOf('= startDiagnostics(win)') && at < boot.indexOf('= startObservability(win)'))) bad.push('CF-CLEAR the address is read before the word is out of it');
   return bad;
 }
 
@@ -128,6 +141,8 @@ const MUTANTS = [
   ['CF-WORD', 'any site named like it counts', PAGE, "host === s || host.endsWith('.' + s)", 'host.endsWith(s)'],
   ['CF-WORD', 'a word off the list goes through', PAGE, "return listed(said) || 'other';", 'return said;'],
   ['CF-WORD', 'the switch for no analytics is not read', PAGE, "if (q.get('noanalytics') === '1') return null;", ''],
+  ['CF-SIGNUP', 'a word off the list is sent', AUTH, "(SENT_BY.test(word) ? word : 'other')", 'word'],
+  ['CF-SIGNUP', 'the word stays in the address', AUTH, "q.delete('from'); win", 'win'],
   ['CF-LINK', 'the Play link drops the word', PAGE, "'play.html?from=' + word", "'play.html'"],
   ['CF-LIST', 'a place the server has not heard of', PAGE, '  friend: [],', '  friend: [], mastodon: [],'],
   ['CF-DAYS', 'a day not over yet counts against the share', SQL, "count(*) filter (where l.age >= interval '2 days') as day_1_of", 'count(*) as day_1_of'],
@@ -146,7 +161,7 @@ async function main() {
   for (const [arm, why, src, a, b] of MUTANTS) {
     if (src.split(a).length !== 2) { console.error('came-from: HARNESS, anchor not found once: ' + a); process.exit(2); }
     let bad;
-    try { bad = src === PAGE ? await pageArms(process.env.HR_MUTANT_CONTROL ? src : src.replace(a, b)) : await dbArms(process.env.HR_MUTANT_CONTROL ? null : { file: src === SQL ? MIG : EXPORT, list: [[a, b]] }); } catch (e) {
+    try { bad = src === PAGE ? await pageArms(process.env.HR_MUTANT_CONTROL ? src : src.replace(a, b)) : src === AUTH ? await signUpArms(process.env.HR_MUTANT_CONTROL ? src : src.replace(a, b)) : await dbArms(process.env.HR_MUTANT_CONTROL ? null : { file: src === SQL ? MIG : EXPORT, list: [[a, b]] }); } catch (e) {
       if (!/VERIFY\(/.test(String(e.message))) { console.error('came-from: HARNESS, ' + why + ': ' + e.message); process.exit(2); }
       bad = [arm + ' refused by the file\'s own self-check'];
     }

@@ -237,7 +237,7 @@ async function selftest() {
     ['LT-2', 'the older pick wins', all(edit('pick', 'if (held && held.at > page.at)', 'if (held && held.at < page.at)'))],
     ['LT-2', 'every open reloads', all(edit('pick', 'reload: held.v !== page.code', 'reload: true'))],
     ['LT-2', 'a pick made signed out is not told', all(edit('pick', 'if (page.at > 1 && read.some((cs) => lacks(cs, page.at)))', 'if (false)'))],
-    ['LT-3', 'the sign-up says nothing', authWith("...(mailWord() && { language: mailWord() }), ...(from", '...(from').then((m) => all(SOURCES, m))],
+    ['LT-3', 'the sign-up says nothing', authWith("...(mailWord() && { language: mailWord() }), ...(o.from", '...(o.from').then((m) => all(SOURCES, m))],
     ['LT-3', 'the account is told on every sign-in', authWith("this.mailLanguage() === want", "this.mailLanguage() === 'x'").then((m) => all(SOURCES, m))],
     ['LT-4', 'the English is dropped', all(edit('mail', 'OPEN + POLISH + pl + MID + pt + END + MID + english + END', 'OPEN + POLISH + pl + MID + pt + END + MID + END'))],
     ['LT-4', 'Polish accounts are sent Portuguese', all(edit('mail', "pl = inLanguage('pl-PL'", "pl = inLanguage('pt-BR'"))],

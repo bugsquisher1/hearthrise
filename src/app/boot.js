@@ -39,7 +39,7 @@
 
 import { SUPABASE_CONFIG, createSupabaseClient, authLockFor } from '../net/supabase-bootstrap.js';
 import { createBootTiming } from '../net/boot-timing.js';
-import { createAuth, AUTH_COPY } from '../net/auth.js';
+import { createAuth, takeFrom, AUTH_COPY } from '../net/auth.js';
 import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
@@ -106,7 +106,7 @@ function startApp(win, site) {
   /* What this load saw go wrong (src/net/diagnostics.js), on every host: a player's report attaches it.
      First, so its console copy sits under Sentry's. Then errors and replays (src/net/observability.js):
      telemetry only, nothing sent off hearthrise.net. */
-  const diag = startDiagnostics(win);
+  const from = takeFrom(win), diag = startDiagnostics(win);   // the word first
   const obs = startObservability(win);
   const doc = win.document;
   const root = doc.getElementById('app');
@@ -135,7 +135,7 @@ function startApp(win, site) {
   const client = createSupabaseClient(win.supabase, store, SESSION_CONFIG.authKey, authLock.lock);
   /* A page opened by a friend's link keeps its code through the sign-up email (GR-72, src/social/friend-link.js). */
   const friendBack = /[?&]friend=[a-z0-9]{10}(?:&|$)/i.test(win.location.search) ? win.location.search : '';
-  const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc });
+  const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc, from });
   const timing = createBootTiming(win, { lockStats: authLock.stats, perf: diag.perf });
   const gameHalf = loadGameHalf(doc);
   /* a failure is answered where the half is awaited (startAccount) */

@@ -187,19 +187,24 @@ const copyFor = (error, says, other) => { const key = authErrorCopy(error); retu
  * @param {object} [o.doc]       the document, to check the token when a hidden tab wakes
  * @param {() => number} [o.now] the clock, for tests
  * @param {object} [o.store]     the store supabase-js keeps the session in (default: config authStore's)
+ * @param {?string} [o.from] takeFrom's
  * @param {object} [o.lock]      supabase-js's lock (src/net/auth-lock.js), told of a forced refresh
  */
-/* THE EMAILS SPEAK THE PLAYER'S LANGUAGE: the auth server's letters (confirm, reset) read the account's user_metadata.language
-   (tools/lang/mail.mjs), written only when it is not English. came_from is the address's word. */
+/* THE EMAILS SPEAK THE PLAYER'S LANGUAGE: they read user_metadata.language (tools/lang/mail.mjs), written only when not English. */
 const mailWord = () => (pageLang() === 'en' ? null : pageLang());
-/* The front page's word for the site that sent the player (src/platform/came-from.js), or a friend's link: letters only, else nothing. */
-const sentBy = (at) => (/noanalytics=1/.test(at) ? null : (/[?&]from=([a-z]{1,8})(?:&|$)/.exec(at) || /[?&](friend)=/.exec(at) || [])[1]);
+const SENT_BY = /^(steam|itch|reddit|discord|youtube|twitch|x|tiktok|facebook|search|friend|other)$/;
+/** Which site sent the player (platform/came-from.js's words), taken out of the address; or null. */
+export function takeFrom(win) {
+  const at = new URL(win.location.href), q = at.searchParams, word = q.get('from');
+  if (word !== null) { q.delete('from'); win.history.replaceState(null, '', at.href); }
+  if (q.get('noanalytics') === '1') return null;
+  return word ? (SENT_BY.test(word) ? word : 'other') : q.has('friend') ? 'friend' : null;
+}
 
 export function createAuth(o) {
   const cfg = o.config || SESSION_CONFIG;
   const auth = o.client.auth;
   const now = o.now || (() => Date.now());
-  const from = sentBy(o.doc && o.doc.defaultView && o.doc.defaultView.location.search);   // read now: a friend's code leaves the address later
   let session = null;
   let renewing = null;
   const forcedRefresh = (fn) => (o.lock ? o.lock.refreshing(fn) : fn());
@@ -355,7 +360,7 @@ export function createAuth(o) {
       if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
       if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
-        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, data: { ...(mailWord() && { language: mailWord() }), ...(from && { came_from: from }) } } });
+        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, data: { ...(mailWord() && { language: mailWord() }), ...(o.from && { came_from: o.from }) } } });
         /* A session in the answer means the auth server confirms no email: the player is signed in, so no "check your email"
            (playtest 2026-12-01). No session: the link is on its way. */
         if (!error && data && data.session) {

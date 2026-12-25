@@ -13,4 +13,5 @@
 **Mniejsze poprawki.**
 - W raporcie z polowania Rzadki przedmiot znika z rzędu Pieczęcie, gdy go założysz, sprzedasz, schowasz lub oddasz. Zachowany łup podaje, gdzie trafiła każda część.
 - Analiza polowania liczy złoto zdobyte w Płonącej Wieży.
+- XP/h drużyny jest poprawne dla bohatera, który dołącza lub wraca do trwającego polowania.
 - Czat klanu podaje nazwę unikatu zdobytego przez bohatera.

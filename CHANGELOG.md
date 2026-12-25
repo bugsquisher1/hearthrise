@@ -20,6 +20,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Smaller fixes.**
 - In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.
 - The Hunt Analyzer counts gold earned in the Burning Tower.
+- Party XP/h is right for a hero who joins or rejoins a hunt already running.
 - Clan chat names the Signature a hero won.
 
 ## v0.3.51 — 2026-12-27 (Every Weapon Drops)

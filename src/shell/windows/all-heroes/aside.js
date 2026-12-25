@@ -80,14 +80,15 @@ function placesHtml(ctx, sc, xs) {
 }
 
 function pressesHtml(ctx, sc, x) {
-  const p = x.piece, out = [], held = p && x.kind === 'p' ? p : null, busy = sc.pending ? t('allheroes.moving') : '', town = held && held.stored ? t('allheroes.to_rares') : '';
-  if (x.kind === 'w') return btn(t('controls.unequip'), 'ah-unequip', busy || holdWhy(ctx, x, p ? { rares: true } : { cs: x.cs }));
-  if (held && carriesOver(held)) out.push(btn(t('bag.carry'), 'ah-view', busy || (town && t('details.why_town') && holdWhy(ctx, x, { rares: true })), { 'data-view': 'carry' }));
+  const p = x.piece, out = [], held = p && x.kind === 'p' ? p : null, busy = sc.pending ? t('allheroes.moving') : '', town = held && held.stored ? t('allheroes.to_rares') : '', kept = x.locked ? t('details.why_locked') : '';
+  const lock = btn(t(x.locked ? 'details.unlock' : 'details.lock'), 'ah-lock', busy);
+  if (x.kind === 'w') return btn(t('controls.unequip'), 'ah-unequip', busy || holdWhy(ctx, x, p ? { rares: true } : { cs: x.cs })) + (p ? lock : '');
+  if (held && carriesOver(held)) out.push(btn(t('bag.carry'), 'ah-view', busy || kept || (town && t('details.why_town') && holdWhy(ctx, x, { rares: true })), { 'data-view': 'carry' }));
   const sell = sellOff(ctx, x), market = marketOff(ctx, x);
   out.push(btn(t('controls.sell'), 'ah-view', busy || (sell && market ? sell : ''), { 'data-view': 'sell' }));
-  if (held && breakParts(held)) out.push(btn(t('bag.break_down'), 'ah-view', busy, { 'data-view': 'break' }));
-  if (held && friendSeats({ account: ctx.account }, held).length) out.push(btn(t('allheroes.give_friend'), 'ah-view', busy, { 'data-view': 'friend' }));
-  if (!p) out.push(btn(t(x.locked ? 'details.unlock' : 'details.lock'), 'ah-lock', busy));
+  if (held && breakParts(held)) out.push(btn(t('bag.break_down'), 'ah-view', busy || kept, { 'data-view': 'break' }));
+  if (held && friendSeats({ account: ctx.account }, held).length) out.push(btn(t('allheroes.give_friend'), 'ah-view', busy || kept, { 'data-view': 'friend' }));
+  out.push(lock);
   if (!p && rulesOf(x.cs || ctx.character)) out.push(btn(t('allheroes.loot_rule'), 'ah-view', busy, { 'data-view': 'rule' }));
   return out.join('');
 }
@@ -126,7 +127,7 @@ function oneHtml(ctx, sc, x) {
 
 function manyHtml(ctx, sc, xs) {
   if (!xs.length) return '<h3 class="ah-h">' + esc(t('allheroes.select')) + '</h3><p class="ah-hint">' + esc(t('allheroes.picked_none')) + '</p>';
-  const sale = salePlan(ctx, xs), stacks = xs.filter((x) => !x.piece && x.kind !== 'w'), locked = stacks.filter((x) => x.locked).length, busy = sc.pending ? t('allheroes.moving') : '';
+  const sale = salePlan(ctx, xs), stacks = xs.filter((x) => x.piece || x.kind !== 'w'), locked = stacks.filter((x) => x.locked).length, busy = sc.pending ? t('allheroes.moving') : '';
   const head = '<h3 class="ah-h">' + esc(t('allheroes.picked', { count: xs.length })) + '</h3><div class="ah-picked ik-grid">' + xs.slice(0, 40).map((x) => '<span class="ik-sock ' + (x.piece ? pieceGem(x.piece) : gemOf(x.id)) + '" title="' + esc(nameIt(x)) + '">' + itemIconHtml(ctx.glyphs, x.piece || x.id) + '</span>').join('') + '</div>'
     + (sale.n ? IK.row(t('allheroes.worth'), gold(sale.total), { tone: 'gold' }) : '') + (locked ? '<p class="ah-hint">' + esc(t('allheroes.locked_stay', { count: locked })) + '</p>' : '');
   if (sc.view === 'sell' && sale.n) return backHtml(t('allheroes.sell_ask', { count: sale.n, gold: gold(sale.total) })) + head + '<div class="ah-col">' + btn(t('allheroes.sell_now_for', { gold: gold(sale.total) }), 'ah-sell', busy, {}, true) + '</div>';

@@ -821,6 +821,8 @@ export const UNREAD_PATCHERS = {
     'hr_flame_stoke_set', 'hr_hearth_burn', 'hr_company_wear_apply', 'hr_companion_equip', 'hr_carry_over', 'hr_town_sinks_view',
     'hr_hunt_open_refusal', 'hr_setup_gear_follow', 'hr_flame_temper_settle', 'hr_hunt_enter_for', 'hr_town_show', 'hr_scroll_use'],
     why: 'the same loop as 1705, over 31 bodies, md5-pinned before and after; its other functions are plain create or replace' },
+  '2950-rare-lock.sql': { patches: ['hr_piece_sell', 'hr_piece_give', 'hr_carry_piece_refusal', 'hr_reroll_refusal', 'hr_market_piece_list', 'hr_trait_pieces_view'],
+    why: 'the same loop as 1705, over the six bodies its edit list names, each md5-pinned before; its two new functions are plain create or replace' },
   '2392-early-goods-orders.sql': { patches: ['hr_hunt_after_trade_start'],
     why: 'one body read by a signature constant (c_fn) and written back with one comment line and its lines added before c_was; hr_bench_buy_shown is a plain create or replace' },
 };

@@ -111,6 +111,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   piece_open: RARE_OPEN_WORDS,
   piece_auto_open: RARE_OPEN_WORDS,
   piece_store: RARE_STORE_WORDS,
+  piece_lock: (({ unknown_piece, piece_escrowed, piece_sealed }) => Object.freeze({ unknown_piece, piece_escrowed, piece_sealed }))(RARE_STORE_WORDS),   // 2950-rare-lock.sql
   storage_chest_put: CHEST_WORDS,
   storage_chest_name: CHEST_WORDS,
   market_list: MARKET_WORDS,

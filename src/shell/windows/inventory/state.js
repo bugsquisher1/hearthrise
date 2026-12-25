@@ -211,10 +211,11 @@ export function confirmWords(st, c) {
   const p = c.plan, day = st.shop && st.shop.store;
   const n = p.lines.length, picked = c.rares || { list: [], unpriced: 0, over: 0 };
   const lines = [];
-  if (c.empty) lines.push(p.kept.length ? t('satchel.all_selected_are_locked_nothing_sold') : p.short.length ? storeWords(day) : picked.over ? REFUSAL_WORDS.sell_day_cap : t('satchel.no_shop_price_yet'));
+  if (c.empty) lines.push(p.kept.length || (picked.locked || []).length ? t('satchel.all_selected_are_locked_nothing_sold') : p.short.length ? storeWords(day) : picked.over ? REFUSAL_WORDS.sell_day_cap : t('satchel.no_shop_price_yet'));
   else if (picked.list.length) lines.push(t('satchel.sell', { itemName: pickWords(n, picked.list) }));
   else lines.push(t('satchel.sell', { itemName: n === 1 ? itemName(p.lines[0].item) + ' ×' + p.lines[0].qty : t('satchel.stacks', { n }) }));
   if (p.kept.length) lines.push(t('satchel.locked_stacks_are_kept', { count: p.kept.length, kept: p.kept.length }));
+  if (!c.empty && picked.locked && picked.locked.length) lines.push(REFUSAL_WORDS.item_locked + ': ' + pickWords(0, picked.locked));
   if (p.unpriced.length) lines.push(t('satchel.stacks_have_no_shop_price_and_stays', { count: p.unpriced.length, unpriced: p.unpriced.length }));
   if (picked.unpriced) lines.push(t('bag.rares_unpriced', { count: picked.unpriced }));
   if (!c.empty && picked.over) lines.push(REFUSAL_WORDS.sell_day_cap);

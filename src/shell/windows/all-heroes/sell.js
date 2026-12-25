@@ -86,7 +86,7 @@ export function listIt(ctx, x) {
 /* ── several at once ── */
 /** The sale of the things picked: { total, n, plans, rares, stored, locked }. Locked ones stay; what has no price stays. */
 export function salePlan(ctx, xs) {
-  const plans = [], rares = xs.filter((x) => x.piece && x.kind === 'p' && x.piece.sell !== null), stored = xs.filter((x) => x.kind === 's' && !x.locked && priceOf(ctx, x) !== null);
+  const plans = [], rares = xs.filter((x) => x.piece && x.kind === 'p' && !x.locked && x.piece.sell !== null), stored = xs.filter((x) => x.kind === 's' && !x.locked && priceOf(ctx, x) !== null);
   for (const cs of heroesOf(ctx)) {
     const mine = xs.filter((x) => x.kind === 'b' && x.cs === cs), shop = shopOf(cs);
     if (mine.length && shop) { const p = sellPlan(mine.map((x) => ({ id: x.id, qty: x.qty })), mine.map((x) => x.id), { locked: { has: (id) => lockedBy(cs, id) }, bids: shop.bids, store: shop.store }); if (p.lines.length) plans.push({ cs, ...p }); }

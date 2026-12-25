@@ -21,6 +21,7 @@ import { ITEMS } from '../data/items.js';
 import { EQUIP_SLOTS, EQUIP_SLOT_META, expandItemSlot } from '../data/gathering.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { REFUSAL_WORDS } from '../data/refusal-words.js';
 import { kindOf } from './bag-model.js';
 import { traitWords, whereWords, levelWords } from './piece-words.js';
 import { PIECE_RARITIES } from '../session/edge-intents.js';
@@ -97,7 +98,7 @@ export function pieceAskStep(held, row) {
  */
 export function pieceSheet({ rules, piece, ask, ceiling, purse }) {
   const floor = piece && Number.isSafeInteger(piece.sell) ? piece.sell : null;
-  const why = !piece ? '' : floor === null ? t('shop.offer_not_tradeable')
+  const why = !piece ? '' : piece.locked ? REFUSAL_WORDS.item_locked : floor === null ? t('shop.offer_not_tradeable')
     : !ask ? t('shop.set_price')
     : ask < floor ? t('shop.piece_min', { floor: whole(floor) })
     : ceiling !== null && ceiling !== undefined && ask > ceiling ? t('shop.piece_max', { ceiling: whole(ceiling) })

@@ -47,7 +47,7 @@ import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
 import { ironOn, tw } from './iron-words.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
-import { pickedRares, planStands } from './rare-picks.js';
+import { allLocked, pickedRares, planStands } from './rare-picks.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
@@ -298,9 +298,8 @@ export function patchTools(root, st, ctx) {
   prop(dep, 'disabled', sc.pending || !!depWhy);
   attr(dep, 'data-off-why', depWhy || null);
   const lb = root.querySelector('[data-hs-act="lock-sel"]');
-  text(lb, lockLabel(selIds, st.rules ? st.rules.locked : null));
+  text(lb, rares.cells ? t(allLocked(st, selIds, rares.pieces) ? 'controls.unlock' : 'controls.lock') : lockLabel(selIds, st.rules ? st.rules.locked : null));
   prop(lb, 'disabled', sc.pending);
-  prop(lb, 'hidden', !selIds.length && rares.cells > 0);   // a Rare has no lock
   prop(root.querySelector('[data-hs-act="clear-sel"]'), 'disabled', sc.pending);
   const tools = root.querySelector('.hw-tools');
   cls(tools, 'is-off', !onBag);

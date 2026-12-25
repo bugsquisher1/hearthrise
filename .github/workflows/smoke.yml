@@ -3363,6 +3363,13 @@ jobs:
         run: |
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      # tests/rare-lock-client.mjs
+      - name: Rare lock - Lock Item on a Rare, what is off while it is locked, and no sale or deposit of several takes it
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/rare-lock-client.mjs
+          node tools/mutant-gate.mjs node tests/rare-lock-client.mjs --mutate
       # tests/rare-open-client.mjs
       - name: unopened Rares in the browser - a sealed one is a rarity and a count, never among what can be worn or sold, one ask a press
         if: ${{ !cancelled() }}
@@ -9257,6 +9264,13 @@ jobs:
         run: |
           node tests/prelaunch-server.mjs
           node tools/mutant-gate.mjs node tests/prelaunch-server.mjs --mutate
+      # tests/rare-lock-db.mjs
+      - name: Rare lock - a locked Rare is never sold, listed, given, broken down, carried over, forged or rerolled (2950)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/rare-lock-db.mjs
+          node tools/mutant-gate.mjs node tests/rare-lock-db.mjs --mutate
       # tests/rare-storage-db.mjs
       - name: Rare storage - a Rare goes into Storage and comes out the same piece, once, and nothing takes it from there (1512)
         if: ${{ !cancelled() }}

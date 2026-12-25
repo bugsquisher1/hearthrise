@@ -14,7 +14,7 @@ import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { goldOf } from '../../../session/item-sections.js';
-import { breakPiece, givePiece } from '../../../session/piece-intents.js';
+import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
@@ -115,11 +115,11 @@ function pressCell(root, sc, ev, el) {
 }
 
 function lockPress(ctx, sc, xs, repaint) {
-  /* a lock is the hero's own rule; Storage's stacks take the viewed hero's */
-  const list = xs.filter((x) => !x.piece && x.kind !== 'w'), on = !list.every((x) => x.locked), by = new Map();
-  for (const x of list.filter((y) => y.locked !== on)) { const cs = x.cs || ctx.character; by.set(cs, (by.get(cs) || []).concat(x.id)); }
-  if (!by.size) return;
-  runIntent(sc, repaint, async () => { let r = /** @type {any} */ ({ ok: false, error: 'bad_intent' }); for (const [cs, ids] of by) { r = await lockItems(ctx.account, cs, ids, on); if (!r.ok) return r; } return r; }, t('allheroes.moving'), () => t(on ? 'allheroes.locked' : 'allheroes.unlocked'), ctx.character);
+  /* a stack's lock is the hero's own rule, Storage's stacks take the viewed hero's; a Rare's is its own, worn or not (2950-rare-lock.sql) */
+  const list = xs.filter((x) => x.piece || x.kind !== 'w'), on = !list.every((x) => x.locked), by = new Map(), todo = list.filter((y) => y.locked !== on), rares = todo.filter((x) => x.piece).map((x) => x.piece);
+  for (const x of todo.filter((y) => !y.piece)) { const cs = x.cs || ctx.character; by.set(cs, (by.get(cs) || []).concat(x.id)); }
+  if (!todo.length) return;
+  runIntent(sc, repaint, async () => { let r = /** @type {any} */ ({ ok: false, error: 'bad_intent' }); for (const [cs, ids] of by) { r = await lockItems(ctx.account, cs, ids, on); if (!r.ok) return r; } return rares.length ? lockPieces(ctx.account, ctx.character, rares, on) : r; }, t('allheroes.moving'), () => t(on ? 'allheroes.locked' : 'allheroes.unlocked'), ctx.character);
 }
 
 function placeFrom(ctx, to) {

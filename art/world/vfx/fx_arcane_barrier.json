@@ -2,15 +2,15 @@
   "id": "fx_arcane_barrier",
   "class": "vfx",
   "style": "s1",
-  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
+  "drawn": "tools/world-art/house-fx.mjs",
   "material": "light",
   "source": "fx_arcane_barrier.png",
   "frame": [
-    46,
-    56
+    45,
+    57
   ],
   "anchor_px": [
-    23,
+    22,
     28
   ],
   "footprint": [
@@ -24,9 +24,9 @@
       "fps": 8,
       "loop": true,
       "dirs": {
-        "s": 9
+        "s": 12
       }
     }
   ],
-  "notes": "A shield up: shards of blue glass round the hero. PixelLab, art/world-src/gen-2026-12-25-icons/fx/arcane_barrier-1, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
+  "notes": "A shield that is up: a whole ring round the body for as long as it holds. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

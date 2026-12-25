@@ -2,16 +2,16 @@
   "id": "fx_hunters_mark",
   "class": "vfx",
   "style": "s1",
-  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
+  "drawn": "tools/world-art/house-fx.mjs",
   "material": "light",
   "source": "fx_hunters_mark.png",
   "frame": [
-    11,
-    31
+    15,
+    24
   ],
   "anchor_px": [
-    5,
-    30
+    7,
+    23
   ],
   "footprint": [
     1,
@@ -28,5 +28,5 @@
       }
     }
   ],
-  "notes": "Hunter's Mark: a red arrowhead over the marked one. PixelLab, art/world-src/gen-2026-12-25-icons/fx/hunters_mark-3, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
+  "notes": "Hunter's Mark: a bone and green sigil over the marked one, clear of the health bar and the target's caret. Red is kept for danger. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

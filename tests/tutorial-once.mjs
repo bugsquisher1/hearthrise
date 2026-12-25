@@ -339,7 +339,7 @@ export async function rules(base) {
     if (press.side !== 'right' || press.x + 250 > 332 || press.y > 473 || press.y + 90 < 473) fails.push('TO-15 the card beside Add Supply stands at ' + JSON.stringify(press));
     /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the food door's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */
     const doorHooks = (id) => T.HUNT_TUTORIAL.find((x) => x.id === id).hooks.join(' > ');
-    if (!/hb-slot\.is-empty.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="cooked_shrimp"\].*data-x="save"/.test(doorHooks('cellar_food'))) fails.push('TO-15 on a phone the food door rings ' + doorHooks('cellar_food'));
+    if (!/hb-slot\.is-next.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="cooked_shrimp"\].*data-x="save"/.test(doorHooks('cellar_food'))) fails.push('TO-15 on a phone the food door rings ' + doorHooks('cellar_food'));
     /* the meal saved in a slot (a phone has no Supplies): on an empty one it goes ahead of the weaker shrimp, on a filled one it stays where it was put */
     const { saveOpen, openSlot, draftOf } = await imp('src/shell/bar-draft.js'), eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }], join: 'and' });
     const eaten = async (slots, open) => {
@@ -510,6 +510,13 @@ export async function rules(base) {
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
     is('a report that still offers recruits', I.reportStep(cx('hunt-summary'), card('talent_point'), true), null);
     delete env.recruits;
+    /* ON A PHONE one sheet stands at a time and hides the world's tips: each first step a new party has left stands beside the sheet the last one left open */
+    const PL = await imp('src/shell/launcher-coach.js'), hadParty = env.party, sheet = (id) => ({ character: cs, wm: { isOpen: (w) => w === id } });
+    env.party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 1, members: [1, 2].map((seat) => ({ seat, name: 'Hero' + seat, level: 5, slot: seat - 1 })) };
+    is('a phone\'s next step over the sheet left open', [['cook_first', 'talents'], ['sewer_task', 'skills-trade'], ['roast_wait', 'tally'], ['first_roast', 'tally'], ['go_below', 'tally']].map(([id, open]) => PL.phoneCard(sheet(open), card(id)).win),
+      ['talents', 'skills-trade', 'tally', 'tally', 'tally']);
+    is('the same with no sheet open', PL.phoneCard(sheet(''), card('first_roast')).win || null, null);
+    env.party = hadParty;
     is('Talents', say('talent_point').slice(0, 2), ['Talents', 'Open Talents to spend the first points.']);
     /* ONE TIP, BESIDE FOLLOW ROAD (Tyler 2026-12-25: "the placement of the explanations suck"): how points are earned is no card of its own any more */
     const auto = I.stepCard(cx('talents'), card('talent_point'));
@@ -684,6 +691,7 @@ const MUTANTS = [
   ['Challenge is taught with no tank (TO-10)', 'src/data/hunt-tutorial.js', '    if (!tank) return null;\n', "    if (!tank) return { text: t('coach.sewer_challenge_any') };\n", 'TO-10'],
   ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && isFirst(ctx.character)) {', 'if (false) {', 'TO-20'],
   ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
+  ['on a phone the task taken, the meal is never asked for (TO-20)', 'src/shell/launcher-coach.js', "'roast_wait', 'first_roast', ", '', 'TO-20'],
   ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', "return top === 'talents' ? talentsCard(card) :", "return top === 'talents' ? card :", 'TO-20'],
   ['the report leads away from its recruits (TO-20)', 'src/shell/iron-steps.js', 'return !(offer && offer.ready); };', 'return true; };', 'TO-20'],
   ['Distance never names Combat Rules (TO-20)', 'src/shell/iron-steps.js', "text: card.text + ' ' + t('early.gs_rules', { setting: t(SETTING[id]) })", 'text: card.text', 'TO-20'],

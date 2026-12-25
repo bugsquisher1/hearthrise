@@ -240,7 +240,7 @@ const SUPPLY_WIN = '.hi-supwin.is-open ';
 /* A PHONE'S BAR HAS NO SUPPLIES (played on a phone, 2026-12-25: the food card rang nothing): its first empty slot, Configure Action's Food & Drink tab,
    the meal's row, then Save once that row is the one picked */
 const CFG_WIN = '[data-hs-win="configure-action"]';
-const slotFood = (id) => ['.hb-grid .hb-slot.is-empty', CFG_WIN + ' [data-x="tab"][data-tab="food"][aria-selected="false"]', CFG_WIN + ' .ca-row[data-id="' + id + '"]',
+const slotFood = (id) => ['.hb-grid .hb-slot.is-next', CFG_WIN + ' [data-x="tab"][data-tab="food"][aria-selected="false"]', CFG_WIN + ' .ca-row[data-id="' + id + '"]',
   CFG_WIN + ':has(.ca-row[data-id="' + id + '"][aria-selected="true"]) [data-x="save"]:not([disabled], [data-idle])'];
 const SUPPLY_HOOKS = Object.freeze([...slotFood('cooked_shrimp'), '.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
 /* ...and the first meal cooked, on a bar that has a food already */

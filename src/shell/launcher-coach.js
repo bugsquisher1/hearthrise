@@ -245,9 +245,9 @@ export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud
 /* ON A PHONE A SHEET HIDES THE TIP FOR THE NEXT STEP (played on one, 2026-12-25): after the recruits joined the Heroes sheet said nothing, and the Gnawler's
    report offered The Sewer past the meal, the Talents and the task. A new party's next step stands beside the sheet the last one left open, its ring on the
    next icon (a phone's sheets take each other's place), and Talents open rings Follow Road. */
-const FIRST_STEPS = new Set(['last_room', 'talent_point', 'cook_first', 'sewer_task', 'go_below']), LEFT_OPEN = ['hunt-summary', 'characters', 'talents', 'skills-trade', 'tally'];
+const FIRST_STEPS = new Set(['last_room', 'talent_point', 'cook_first', 'sewer_task', 'roast_wait', 'first_roast', 'go_below']), LEFT_OPEN = ['hunt-summary', 'characters', 'talents', 'skills-trade', 'tally'];
 const FOLLOW = ['[data-hs-act="tl-auto-on"]', '[data-pop="auto"][aria-expanded="false"]'].map((q) => '[data-hs-win="talents"] ' + q);
-function phoneCard(ctx, c) {
+export function phoneCard(ctx, c) {
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
   if (c.id === 'talent_point' && ctx.wm.isOpen('talents')) return { ...c, rings: FOLLOW };
   const over = LEFT_OPEN.find((id) => ctx.wm.isOpen(id));

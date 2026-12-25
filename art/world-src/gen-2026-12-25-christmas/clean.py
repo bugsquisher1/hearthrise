@@ -31,4 +31,13 @@ if who == 'santa':
         for y in range(y0, 58):
             for x in range(x0, 27):
                 if not (chain and pale(q[x, y]) and y < 50): q[x, y] = s[x, y]
+if who == 'krampus': # the old axe's handle under the sword hand goes; the bow gets its whole string
+    q = out['sword'].load()
+    for y in range(42, 58):
+        for x in range(20, 26 if y > 44 else 25): q[x, y] = INK if y == 42 and x < 25 else (0, 0, 0, 0)
+    q = out['bow'].load(); S = rgb('#c9bfa0') + (255,)
+    for x in range(20, 26):
+        for y in range(48, 57):
+            if x > 22: q[x, y] = (0, 0, 0, 0)
+    for y in range(13, 57): q[21 if y < 35 else 22, y] = S
 for v, im in out.items(): im.save(os.path.join(H, f'south/{who}-{v}.png'))

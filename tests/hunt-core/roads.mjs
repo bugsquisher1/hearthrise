@@ -1,6 +1,6 @@
 // tests/hunt-core/roads.mjs — THE TALENTS OF 2026-12-23: the rows (src/data/roads.js), the rules (src/core/roads.js) and what they do to a blow,
-// a heal and a cost (src/core/hunt/road-rows.js). Run by run-all.mjs. DARK until ROAD_RULES.live: the last case holds that a hunt whose heroes
-// were handed an empty build plays the hunt of heroes who were handed none, hit for hit.
+// a heal and a cost (src/core/hunt/road-rows.js). Run by run-all.mjs. DARK until ROAD_RULES.live. A hunt whose heroes
+// were handed an empty build lacks the first steps' damage (ROAD_RULES.firstSteps), and only that.
 //
 // mutant-anchors: src/data/roads.js src/core/roads.js src/core/hunt/road-rows.js src/core/hunt/amount.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/combat-sim.js src/core/hunt/talent-rows.js
 import { pathToFileURL } from 'node:url';
@@ -236,6 +236,16 @@ const cases = {
   },
 
   /* HEALS, SHIELDS, MANA, FOOD AND DRINK, on the scale and off it */
+  /* THE FIRST ROAD STEPS (owner 2026-12-25; roads.js firstSteps): each gives firstStepBp of damage beside its own row, spread over the Roads or not;
+     from the third on nothing is missing, and a hero handed no build or with no Roads to walk lacks nothing */
+  'the-first-steps': (M) => {
+    const { firstSteps: N, firstStepBp: B } = M.D.ROAD_RULES, [r, r2] = M.D.roadsOf('sword'), of = (steps) => { const b = build(M, 'sword', steps), g = M.R.grantsOf(b); return rows(M, [b])[0].dealt - ((g.self.dealt || 0) + Math.round((g.self.crit || 0) * 0.5)); };
+    if (N * B < 700 || N * B > 1200) return 'the first Talents are worth ' + (N * B) / 100 + '%, not about a tenth';
+    for (let n = 0; n <= N + 2; n++) if (of({ [r.id]: n }) !== -B * Math.max(0, N - n)) return n + ' steps lack ' + of({ [r.id]: n });
+    if (of({ [r.id]: 1, [r2.id]: 2 }) !== 0) return 'three steps over two Roads still lack ' + of({ [r.id]: 1, [r2.id]: 2 });
+    const none = rows(M, [M.R.cleanBuild({ weapon: 'neutral' }), build(M, 'sword', { [r.id]: 3 })])[0].dealt;
+    return none === 0 ? null : 'a hero with no Roads to walk lacks ' + none;
+  },
   'heals-and-costs': (M) => {
     const rec = (self) => M.RR.partyRoads([{ self, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }])[0];
     for (const scale of [true, false]) {
@@ -297,7 +307,7 @@ const cases = {
     return Math.abs(d - wd) > 1e-3 ? 'a blow lands x' + d + ', not x' + wd : Math.abs(t - wt) > 1e-3 ? 'a blow at the hero lands x' + t + ', not x' + wt : null;
   },
 
-  /* A WHOLE HUNT through the real settle: an empty build plays the hunt of no build, hit for hit; a real one plays the same hunt in ten-minute
+  /* A WHOLE HUNT through the real settle: an empty build wins less than no build (the first steps); a real one plays the same hunt in ten-minute
      windows and in 100-second ones (watched and closed), and wins more XP */
   'a-real-hunt-both-ways': async (M) => {
     const P = await loadPlay(M.root), roles = ['tank', 'melee_dps', 'ranger', 'healer'];
@@ -306,7 +316,9 @@ const cases = {
     const play = (o) => { const seen = []; const r = P.run('coppercap_warrens', 34, roles, { spanMs: 600000, fullSet: true, secret: '77', plan: { risk: 'steady', danger: 20 }, onWindow: (x) => { for (const e of x.events || []) if (e.type === 'dmg' || e.type === 'heal') seen.push([e.atMs, e.type, e.u, e.t, e.amount]); }, ...o }); return { xp: r.levelXp, seen }; };
     const none = play({}), empty = play({ learned: () => ({ weapons: {}, hearth: {} }) });
     if (none.seen.length < 200) return 'the hunt landed ' + none.seen.length + ' hits and heals';
-    if (JSON.stringify(none.seen) !== JSON.stringify(empty.seen)) return 'an empty build changed the hunt';
+    /* (an empty build lacks the first steps' damage, the-first-steps above, and nothing else: the three steps learned make it up) */
+    const hits = (h) => h.seen.filter((e) => e[1] === 'dmg').length;
+    if (!(empty.xp < none.xp) || !(hits(empty) > 200)) return 'an empty build won ' + empty.xp + ' XP, no build ' + none.xp + ': the first steps cost it nothing';
     const long = play({ learned }), short = play({ learned, windowMs: 100000 });
     if (JSON.stringify(long.seen) !== JSON.stringify(short.seen)) { const i = long.seen.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(short.seen[k])); return 'ten minutes and 100 seconds a window play two hunts, from ' + JSON.stringify(long.seen[i]) + ' against ' + JSON.stringify(short.seen[i]); }
     return long.xp > none.xp * 1.05 ? null : 'three damage builds won ' + long.xp + ' XP, none ' + none.xp;
@@ -327,6 +339,7 @@ const mutants = [
   { name: 'a hero\'s own cut with no limit', case: 'cuts-and-their-limits', edits: [[C, 'Math.max(-LIMITS[k], bp)', 'bp']] },
   { name: 'a hero shields itself with its party cut', case: 'the-party-shares', edits: [[RR, 'if (!x || j === i) return;', 'if (!x) return;']] },
   { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: heldMult(int(c.guardedPm))', 'party: 1']] },
+  { name: 'the first steps count as any other', case: 'the-first-steps', edits: [[RR, '- (g ? firstStepsShort(g) : 0)', '']] },
   { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, 'if (r.counter && a.counter) o.cdPm', 'if (r.counter) o.cdPm']] },
   { name: 'a Vow that costs Health costs none', case: 'counters-and-health', edits: [[RR, 'u.maxHp = r.hp > 0 ? Math.max(u.maxHp, max) : max;', 'u.maxHp = Math.max(u.maxHp, max);']] },

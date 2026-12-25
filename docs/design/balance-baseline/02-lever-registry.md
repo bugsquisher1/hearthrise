@@ -20,7 +20,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:COUNTS (tools/balance-program/levers.mjs --write) -->
 | Category | Levers | Global | Archetype | Content | Exception | On a knob | Not playable | A test asserts it |
 |---|---|---|---|---|---|---|---|---|
-| Base damage coefficients | 16 | 15 | 1 | 0 | 0 | 4 | 10 | 7 |
+| Base damage coefficients | 17 | 16 | 1 | 0 | 0 | 4 | 11 | 8 |
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
 | Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
@@ -40,7 +40,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
-| **All** | **291** | 160 | 30 | 73 | 28 | 25 | 162 | 182 |
+| **All** | **292** | 161 | 30 | 73 | 28 | 25 | 163 | 183 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -252,6 +252,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `temper.steps` Temper on steps: ranks by Level, price in hours of wage, the re-seat | Equipment stats and progression | the switch temper_steps is off and the Temper Kit is not an item. T1 measured with tools/balance-program/candidates/temper-5.json |
 | not-built | `traits.acts` What the six Traits that do something are worth | Equipment stats and progression | the test hunts at Levels 97 to 200 are owed (2026-12-24) |
 | not-in-runs | `amount.ammo-steps` What arrows, bolts and whetstones add on a scaled ground | Base damage coefficients | the matrix kits carry the free ammo |
+| not-in-runs | `amount.bare-slots` What an empty helmet, legs or boots slot costs a hero's blows | Base damage coefficients | every matrix kit wears all three pieces |
 | not-in-runs | `amount.blow-top` A hero's blow at a gap of 0, by weapon type | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
 | not-in-runs | `amount.cut-steps` What a gear cut moves on a scaled ground | Armor and mitigation | the matrix kits wear standard pieces, never a cut |
 | not-in-runs | `amount.defense-split` Armor and ward by armor weight | Armor and mitigation | played by the V1 probe. No matrix run plans a stance |

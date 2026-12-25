@@ -175,7 +175,7 @@ export function protectionPct(snap, ward) {
     as blowAmount counts it; `hall` on the old chain (a called boss), before a critical hit. Traits and Talents are not in either. */
 export function damageRange(snap, critMult) {
   const u = { ...snap, heroLv: snap.level }, L = u.heroLv, might = mightSteps(u);
-  const base = 0.5005 * (topBpOf(u) / 10000) * refHealth(L);
+  const base = 0.5005 * (topBpOf(u) / 10000) * refHealth(L) * bareShare(u);
   const steps = (offensePm(u) - 1000 * L) / 1000 + clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;
   const at = (pm) => Math.max(1, Math.round(base * (pm / 1000) * ratioAt(steps)));
   const top = Math.max(1, int(u.maxHit)) * ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might);
@@ -218,6 +218,11 @@ export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) 
 
 /** A hero's TOP SHARE of a basic blow, hundredths of a percent of a reference health (data/amount.js blowTopBp by its weapon type). */
 export const topBpOf = (u) => (u && Number.isInteger(u.blowBp) && u.blowBp > 0 ? u.blowBp : AMOUNT.blowTopBp.neutral);
+
+/** WHAT A HERO'S EMPTY ARMOR SLOTS COST ITS BLOWS (data/amount.js bareBp), hundredths of a percent, and the share of a blow left: a first helmet,
+    legs or boots fill the slot whatever their item Level. Any hero with all three on is at 0, so nothing past the first set moves. */
+export const bareBpOf = (equipment) => Object.keys(AMOUNT.bareBp).reduce((a, slot) => a + (equipment && equipment[slot] ? 0 : AMOUNT.bareBp[slot]), 0);
+const bareShare = (u) => (u.bareBp > 0 ? (10000 - u.bareBp) / 10000 : 1);
 
 /** THE STEPS THE AMMO `id` ADDS to its hero's attacks and abilities (data/amount.js ammoSteps; a store shot's share `sharePm`): 0 for the free
     rungs and for no ammo. */
@@ -294,6 +299,7 @@ export function blowAmount(inst, c) {
     /* a hero's blow at a monster (a source that has left: the reference) */
     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
     if (isHero(source)) {
+      base *= bareShare(source);
       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       /* THE TALENTS (road-rows.js): plain shares, the same way */

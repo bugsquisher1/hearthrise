@@ -202,6 +202,7 @@ export const ROADS = {
   second_road: 'Druga Droga',
   rank_of: '{name}: Ranga {n}',
   each_rank: 'Każda ranga',
+  first_steps: 'Każdy z pierwszych {n} talentów Drogi',
   talents: 'Talenty',
   vow: 'Przysięga',
   both: 'Oba talenty',

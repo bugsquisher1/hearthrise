@@ -412,6 +412,28 @@ cases.might = (M) => {
   return peer.mightPm === I[ids[0]].mightPm ? null : 'the browser\'s peer carries ' + peer.mightPm;
 };
 
+/* THE FIRST ARMOR SET (owner 2026-12-25; data/amount.js bareBp): an empty helmet, legs or boots slot costs its share of every blow, any piece in it
+   gives it back, and a hero with all three on plays as it always did; never a heal or a blow taken */
+cases.bare = (M) => {
+  const A = M.amount, I = M.ITEMS, inst = instOn('steady', M), L0 = refL(M), R = 1000 * gearL(M), W = M.amountData.bareBp, all = Object.values(W).reduce((a, n) => a + n, 0);
+  const set = { helmet: 'leather_helmet', pants: 'leather_pants', boots: 'leather_boots' };
+  const snapOf = (kit) => { const { eq, setBonus, profile } = M.member.loadoutOf(kit, I); return M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { eq, equipment: kit, items: I, bonus: () => 0, setBonus, profile }); };
+  if (all < 800 || all > 1200) return 'the three slots are worth ' + all / 100 + '%, not about a tenth';
+  if (snapOf(set).bareBp !== undefined) return 'a dressed hero still lacks ' + snapOf(set).bareBp;
+  if (snapOf({}).bareBp !== all) return 'a bare hero lacks ' + snapOf({}).bareBp + ', not ' + all;
+  for (const slot of Object.keys(W)) if (snapOf({ ...set, [slot]: undefined }).bareBp !== W[slot]) return 'an empty ' + slot + ' slot costs ' + snapOf({ ...set, [slot]: undefined }).bareBp;
+  const hit = (o) => A.blowAmount(inst, { source: heroAt(L0, R, o), target: rat, mean: 1e7, el: 1000, critMult: 1.5, rng: LOW });
+  const heal = (o) => A.healAmount(inst, heroAt(L0, R, o), 1e7, { rng: LOW });
+  const taken = (o) => A.blowAmount(inst, { source: rat, target: heroAt(L0, R, o), mean: 1e5, el: 1000, rng: LOW });
+  if (Math.abs(hit({ bareBp: all }) / hit({}) - (1 - all / 1e4)) > 1e-3) return 'a bare hero\'s blow is ' + hit({ bareBp: all }) / hit({}) + ' of a dressed one\'s';
+  if (heal({ bareBp: all }) !== heal({}) || taken({ bareBp: all }) !== taken({})) return 'an empty slot moved a heal or a blow taken';
+  const sheet = (kit) => A.damageRange({ ...snapOf({ weapon: 'iron_sword', ...kit }), level: 60 }, 1.5).ground.max;
+  if (!(sheet(set) > sheet({}))) return 'the hero sheet\'s Damage does not move with the first set';
+  const side = M.member.memberSide({ key: 'a', seat: 0, equipment: {}, skills: {}, levelXp: 0, hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [] } }, { items: I });
+  const peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: M.member.frozenOf(side, [], 0, M.MONSTERS) }).member.snapshot();
+  return peer.bareBp === all ? null : 'the browser\'s peer carries ' + peer.bareBp;
+};
+
 const A = 'src/core/hunt/amount.js';
 cases.refco = (M) => {
   const A = M.amount, D = M.amountData, R = M.refCo.refCompany;
@@ -613,6 +635,8 @@ const mutants = [
   { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
   { name: 'the worn bonus does nothing against a called boss', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
   { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
+  { name: 'an empty slot costs nothing', case: 'bare', edits: [[A, '      base *= bareShare(source);\n', '']] },
+  { name: 'the peer forgets its empty slots', case: 'bare', edits: [['src/core/member.js', ' ...(snap.bareBp ? { bareBp: snap.bareBp } : {}),', '']] },
   { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
   { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15,', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0,']] },

@@ -5881,6 +5881,66 @@
    "authored": "48e091f1d70e1f8c"
   },
   {
+   "id": "amount.bare-slots",
+   "category": "base-damage",
+   "name": "What an empty helmet, legs or boots slot costs a hero's blows",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "text": "bareBp: Object.freeze({ helmet: 300, pants: 350, boots: 250 }),",
+     "binding": "AMOUNT"
+    },
+    {
+     "file": "src/core/hunt/amount.js",
+     "text": "const bareShare = (u) => (u.bareBp > 0 ? (10000 - u.bareBp) / 10000 : 1);",
+     "binding": "bareShare"
+    }
+   ],
+   "definition": "every blow of a hero x (1 - the sum of its empty slots' bareBp / 10000); any piece in the slot, whatever its item Level, gives it back; heals and blows taken never read it",
+   "range": "hundredths of a percent, 700 to 1200 together: the first armor set is worth 10 to 15% XP an hour (owner 2026-12-25). DANGER_GROUNDS hpPm of the Mill Cellar and the Sewer carries it with ROAD_RULES.firstStepBp, so a new hero kills as fast as before",
+   "touches": "a hero's first hours, and nobody who wears all three",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-HERO-POWER"
+   ],
+   "reach": {
+    "feeds": 6,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "mixed: data and code",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "bare: an empty slot costs its share, a dressed hero nothing",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "every matrix kit wears all three pieces",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-25, 36 Sewer cells at Level 7, 4 seeds x 2 h: the set adds 9 to 14% alone, 10 to 13% in twos and fours; axes 4%, a lone healer 19%)",
+   "authored": "fdee8d9f05b72958"
+  },
+  {
    "id": "amount.pressure",
    "category": "monster-stats",
    "name": "What a monster's row blow lands at a gap of 0",
@@ -8531,12 +8591,12 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, fadeSteps: 6, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
+     "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, hpPm: 835, refHeld: 55, fadeSteps: 6, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, hpPm: 390, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
+     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, hpPm: 325, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -13637,12 +13697,17 @@
      "binding": "ROAD_RULES"
     },
     {
+     "file": "src/data/roads.js",
+     "text": "firstStepBp: 280,",
+     "binding": "ROAD_RULES"
+    },
+    {
      "file": "src/core/roads.js",
      "text": "road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),",
      "binding": "pointsAt"
     }
    ],
-   "definition": "one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; an unspent point costs nothing but itself",
+   "definition": "one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; each of the first firstSteps Road steps on the weapon in hand gives firstStepBp of damage beside its row, so an unspent point costs nothing but itself from the fourth on",
    "range": "Level 61: 26 Road and 30 Hearth Points; Level 1000: 57 and 60. Bonus Ranks never past 5 ranks a line (endless ones broke 8 of 24 Roads). First Vow 30, second Vow 200, both Talents from 300, at most 5",
    "touches": "how many Talents a hero holds at a Level and what the late Levels still add",
    "outcomes": [
@@ -13701,13 +13766,14 @@
      "src/data/roads.js: roadPoints: 26,",
      "src/data/roads.js: bonusTop: 5,",
      "src/data/roads.js: bothFrom: 300,",
+     "src/data/roads.js: firstStepBp: 280,",
      "src/core/roads.js: road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),"
     ],
     "existingPatches": []
    },
    "flags": [],
    "evidence": "MEASURED (2026-12-23, 72 four-hero hunts at Levels 22 to 200)",
-   "authored": "efafced8dec10e86"
+   "authored": "a3be0f0a8d17e2b8"
   },
   {
    "id": "roads.nodes",
@@ -21100,6 +21166,7 @@
    "keys": [
     "armorSteps",
     "axe",
+    "boots",
     "dawn_whetstone",
     "dawnpoint_arrows",
     "dawnpoint_bolts",
@@ -21110,6 +21177,7 @@
     "grimoire",
     "hammer",
     "heavy",
+    "helmet",
     "iron_arrows",
     "iron_bolts",
     "iron_whetstone",
@@ -21120,6 +21188,7 @@
     "mithril_bolts",
     "mithril_whetstone",
     "neutral",
+    "pants",
     "pressurePm",
     "ranged",
     "rollSpreadPm",
@@ -21135,7 +21204,14 @@
     "wardSteps",
     "weapon"
    ],
-   "typed": 38
+   "typed": 41
+  },
+  "src/core/hunt/amount.js#bareShare": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 2
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {
    "pin": "count",
@@ -21890,6 +21966,8 @@
     "bothFrom",
     "bothMax",
     "favoredLevel",
+    "firstStepBp",
+    "firstSteps",
     "half",
     "hearthMax",
     "hearthPoints",
@@ -21903,7 +21981,7 @@
     "steadyTo",
     "vowLevel"
    ],
-   "typed": 22
+   "typed": 24
   },
   "src/core/roads.js#pointsAt": {
    "pin": "count",

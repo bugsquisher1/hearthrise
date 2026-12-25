@@ -147,6 +147,7 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
   if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) delete u.mightPm;   // damage and healing on worn gear, the same (amount.js mightSteps)
+  if (snap.bareBp) u.bareBp = snap.bareBp; else if (u.bareBp) delete u.bareBp;       // what its empty armor slots cost its blows, the same (amount.js bareShare)
   syncTraits(u, m.hero);                // THE TRAITS it wears, the same (trait-rules.js syncTraits): none while Traits are dark
   /* THE IMBUEMENTS it wears, the same (imbue.js imbuesAt: each to its run-out instant; amount.js consumable rows): none while dark */
   const imb = imbuesAt(m.hero.wornImbues, atMs);

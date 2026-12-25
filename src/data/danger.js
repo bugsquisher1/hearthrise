@@ -321,7 +321,7 @@ const ROWS = {
   /* refKillsHead 140 -> 155 (2026-12-23): each weapon type has its own abilities and its Counter on the starting bar, so the hammer four kills faster. Set
      on eleven grounds once the abilities sat on release 1's fights: C7 read 1.20x to 1.31x the hours table, 1.14x to 1.16x now; tests/danger-band-pins.json */
   wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refHeld: 120, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, fadeSteps: 6, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
+  millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, hpPm: 835, refHeld: 55, fadeSteps: 6, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
   /* (hpPm 380 -> 390, 2026-12-23: with each weapon type's own abilities a full four earned 2.6x the hours table here, C7's most is 2.5x its Levels; 2.49x at
      390, and the first hero alone, who gained nothing at these Levels, is Level 5 at 0.083 h. A slower refKillsHead held C7 too and put Level 5 at 0.089 h)
      (hpPm 400 -> 380, 2026-12-22: the new company's first hero is a tank and starts on Defensive now, so Level 5 came at 0.087 h, over its 0.085; 0.082 at 380)
@@ -331,7 +331,7 @@ const ROWS = {
      MID 118.7 at 995 kills an hour, LOW 81, BIS 171). A new hero opens at openStep and is paid from it (PAY.openGap). EP-1..6 pin the pace.
      refKillsHead 250 -> 120, PAY's floor (Tyler 2026-12-19, "3-5 minutes ish"): Level 5 in 3.1 to 5.0 min over the six start sets, 6.5 to 10.7 before.
      hpPm is read only by src/core/hunt/monster-formula.js derivedRow */
-  mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, hpPm: 390, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
+  mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, hpPm: 325, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
   /* THE SECOND PAIR (lane/scale-grounds-2; 27 stage 6): the Glade on iron (item Level 20, ladder tier 2), the Warrens on steel (40, ladder
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,

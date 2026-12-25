@@ -19,7 +19,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { LIMITS, LINES, EFFECTS, LASTING_TYPE, ARMORED_ROLES } from '../../data/roads.js';
+import { ROAD_RULES, LIMITS, LINES, EFFECTS, LASTING_TYPE, ARMORED_ROLES } from '../../data/roads.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { COMBAT_BALANCE } from '../combat.js';
@@ -39,6 +39,10 @@ const ON_BLOW = Object.keys(EFFECTS).filter((k) => EFFECTS[k].to === 'self' && E
 /** The grants of member hero `hero` at `level`, or null for one that was handed no build (hunt-spawn.js heroSetup `roads`). */
 export const roadGrants = (hero, level) => (hero && hero.roads ? grantsOf(standingBuild(hero.roads, level)) : null);
 
+/* THE FIRST ROAD STEPS (src/data/roads.js firstSteps): what a hero with Roads to walk still lacks of its damage, by how many of them it has
+   learned on the weapon in its hands. 0 from the third on, so every later hero plays its Talents' own numbers. */
+const firstStepsShort = (g) => (!Number.isInteger(g.walked) ? 0 : ROAD_RULES.firstStepBp * Math.max(0, ROAD_RULES.firstSteps - g.walked));
+
 /**
  * WHAT EVERY HERO OF A PARTY PLAYS WITH: `list`, one grant (or null) a hero; answers one frozen record a hero, or null when no hero of the
  * party has a build:
@@ -56,7 +60,7 @@ export function partyRoads(list) {
         else self[EFFECTS[k].as] = n(self[EFFECTS[k].as]) + bp;
       }
     });
-    const o = { dealt: n(self.dealt) + Math.round(n(self.crit) * (COMBAT_BALANCE.critMult - 1)), taken: n(self.taken), party: Object.freeze(party), foes,
+    const o = { dealt: n(self.dealt) - (g ? firstStepsShort(g) : 0) + Math.round(n(self.crit) * (COMBAT_BALANCE.critMult - 1)), taken: n(self.taken), party: Object.freeze(party), foes,
       mana: n(self.mana), counter: n(self.counter), lowTaken: n(self.lowTaken), packTaken: n(self.packTaken) };
     for (const k of PLAIN) o[k] = n(self[k]);
     const on = {};

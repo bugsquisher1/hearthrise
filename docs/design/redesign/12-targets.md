@@ -2318,3 +2318,30 @@ Measured with the weapon types' own abilities, the new Talents' instrument (none
 **The Charwood again (the review, the same day).** Coin 2800 to 3030, top step 145 to 150. Same dice, first 2 h at Level 142, income over the wage: v0.3.43 paid the mixed four 1.37 and the four with a shield 1.18; the cut above left 0.98 and 0.87; now 1.04 and 0.92 (NG-12 allows 1.05). Moving the pay reference (90 to 70 or 60) did not help the shield four: it climbs past the steps that gained, and the mixed four read 1.23 of the hours table (C7). The Cobalt Delvings pay the shield four 1.19: its sword meets elementals at the Charwood, which resist it, so evening the pair is a monster change, not a pay number.
 
 First hours: the mixed four at the reference Level, 6 seeds x 2 h from the floor, income before supplies over the wage (`tests/danger-band-pins.json` `firstHours`).
+
+## 43. The first armor set and the first Talents are felt (2026-12-25; owner: early gear, Talents and party each worth about 10 to 15%)
+
+**SIZES ARE PROVISIONAL.** They were set on test heroes on Steady. They are settled only on the shared test (real players' parties, Bold, Depth 25), together with the other balance changes. Owed with the final sizes: the Sewer's and Cellar's rows of `src/data/ground-pay.js` and their gold estimate file; until then `tests/ground-advice.mjs` GA-NEW is red on the Sewer at Level 15 (it tells about 18% too little).
+
+**Why they were not.** XP an hour follows damage about one for one in the Sewer, and taking less damage earns nothing there. The first set is item Level 0, as an empty slot is, so it added no steps. Six Talent points added 2 to 3% damage.
+
+**The rule.** An empty helmet, legs or boots slot costs a hero 3, 3.5 and 2.5% of its damage (`src/data/amount.js` `bareBp`). Each of the first three Road Talents on the weapon in hand gives 2.8% damage beside its own number (`src/data/roads.js` `firstStepBp`). Monsters of the two starting grounds have a sixth less health (`hpPm`: Mill Cellar 390 to 325, Sewer 1000 to 835), so a new hero earns what it did and a prepared one more. A hero with all three pieces and three Road Talents plays as before: the Thicket, Wickstead and the Glade read the same to the last XP.
+
+**Measured.** Sewer, Level 7 held, Steady, 4 seeds x 2 h, XP an hour a hero over the same party in starter gear with no Talents:
+
+| Party | Set, before | Set, now | Talents, before | Talents, now | Both, now |
+|---|---|---|---|---|---|
+| Tank | +1% | +14% | 0% | +12% | +22% |
+| Hammer | +1% | +12% | +2% | +10% | +22% |
+| Dual axes | 0% | +4% | 0% | +6% | +11% |
+| Bow | 0% | +9% | +1% | +8% | +18% |
+| Mage | 0% | +11% | +3% | +11% | +22% |
+| Healer | +8% | +19% | 0% | +15% | +32% |
+| Tank and healer | +1% | +10% | 0% | +9% | +21% |
+| Four | +3% | +13% | +3% | +13% | +26% |
+
+No deaths on Steady. On Bold at Level 6 a starter four lost 1 hero in 8 hours (2 before), a prepared four none. C7 reads the Sewer at 1.03 and 1.10 of its target (0.85 and 0.90 before) and the Mill Cellar at 1.09 and 1.07 (0.88 and 0.87). Level 5 comes at 0.077 h (0.083).
+
+**The party already pays.** Each hero of a four earns 1.5 to 2.2 times what it earns alone, a tank and healer 1.2 and 1.4, so nothing was added there.
+
+**What it costs.** A hero who goes to the Thicket with those three slots empty earns 7 to 8% less than before until they are filled.

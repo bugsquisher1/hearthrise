@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/gift.js — src/data/text/gift.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const GIFT = {
-  note: 'Dziękuję za grę w Hearthrise, to dla mnie wiele znaczy. Wybierz skórkę, ja stawiam. Zostaje na zawsze, a dostaną ją tylko osoby grające w te święta.',
+  note: 'Dziękuję za grę w Hearthrise, to dla mnie wiele znaczy. Wybierz skórkę, ja stawiam. Będzie twoja na zawsze, a po tych świętach nikt więcej już jej nie dostanie.',
   skins: 'Świąteczne skórki',
   preview_on: 'Podgląd',
   limit: 'Jedna skórka na konto',
@@ -8,7 +8,7 @@ export const GIFT = {
   choose: 'Wybierz: {skin}',
   choose_one: 'Wybierz skórkę',
   confirm: 'Wybrać: {skin}? Później nie można tego zmienić.',
-  keep: 'Zatrzymaj: {skin}',
+  keep: 'Potwierdź: {skin}',
   choosing: 'Odblokowywanie…',
   unlocked: 'Odblokowano: {skin}',
   equip_on: 'Załóż: {name}',

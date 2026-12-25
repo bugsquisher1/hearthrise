@@ -51,7 +51,7 @@ export const SHARE = {
   news_beta_lead: 'Wszyscy zaczynają od Poziomu 1 i piwnicy pełnej szczurów. Szczurów nikt nie usunął.',
   news_beta_languages: 'Języki: English, Português i Polski',
   news_beta_bugs: 'Błędy: zgłoś je w Ustawieniach, w zakładce Pomoc',
-  news_xmas_lead: 'Wesołych Świąt! Wybierz jedną darmową skórkę dla swojego konta, Świętego Mikołaja, Krampusa lub Bałwana.',
+  news_xmas_lead: 'Wesołych Świąt! Wybierz jedną darmową skórkę na konto. Do wyboru są Święty Mikołaj, Krampus i Bałwan.',
   news_xmas_who: 'Odblokowana dla: wszystkich bohaterów na koncie, na zawsze',
   news_xmas_weapons: 'Broń: każda skórka pasuje do każdego rodzaju broni',
   news_xmas_where: 'Wybór: w mieście albo w oknie Postać, zakładka Strój',

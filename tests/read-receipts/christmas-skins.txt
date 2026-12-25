@@ -1,3 +1,6 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
-3m--ysGM 46vJ6Jld 57Af_kpR CCIHvj_w Dd_zNxX3 H0kShmtS V6nFz8NQ ZDQIJo7P aG6STrv_ bInkNU42 bhUagopA d9Xv_mtS dPR51f1M f2javVUf jor--kGP lzIo2LP4
-oy7LE5Nr qnjWxCe0 t6aFMaop u_Dk9Rf2 ydnbwca_
+-gtC_e4D 0yRydpDu 2JbqH70V 3iHe0PLL 3m--ysGM 46vJ6Jld 57Af_kpR 5hQHs_vW 7eopKOp- 7gXAv8Yu 7rXKxONY 92FJbOna A4s6B3Nf BtrddqpD CCIHvj_w D1H5eQpL
+Dd_zNxX3 DnIl-HaB EUWM41XA F7Frfpev FLF8Hftw H0kShmtS I-O4cvbL I6leSowz MyO3InSK Nqj8MmeX Nro5ErL4 OXrZfj5c QxfVPsor RK6QKq-j S1BKIKaU TWIx9-SC
+TsXNW40W V6nFz8NQ WkiCf-UL Xm7ycKeR Xzh9Vq0T ZDQIJo7P Za_pZQqw ZciRkncG ZsaIxCEu aG6STrv_ aHF5OAll aMtmaExy axwFQUf7 bInkNU42 bhUagopA d9Xv_mtS
+dHHLxCGd dPR51f1M f2javVUf fIii7Xuj h2VlOqEZ hCSU4AeV hHLud4US hoIL54wF jor--kGP lJV4apZo lM7wZGYl lascRX2O lzIo2LP4 obAqN9pl of-kxSzQ oy7LE5Nr
+psbCdh2B qnjWxCe0 rtV4fm0z rxxEkQMR s97WMz1h sOI8Jwdg t6aFMaop ttl8eCSY u_Dk9Rf2 vAXduMUM vseiWGne wE6C_RNt wrcPIwu5 xHBGhNhW ydnbwca_ zajlDFRn

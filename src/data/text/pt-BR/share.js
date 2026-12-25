@@ -51,7 +51,7 @@ export const SHARE = {
   news_beta_lead: 'Todo mundo começa no Nível 1 com um porão cheio de ratos. Os ratos ninguém apagou.',
   news_beta_languages: 'Idiomas: English, Português e Polski',
   news_beta_bugs: 'Erros: relate em Ajustes, na aba Ajuda',
-  news_xmas_lead: 'Feliz Natal! Escolha um visual gratuito para a sua conta, Papai Noel, Krampus ou Boneco de Neve.',
+  news_xmas_lead: 'Feliz Natal! Escolha Papai Noel, Krampus ou Boneco de Neve como visual gratuito da sua conta.',
   news_xmas_who: 'Liberado para: todos os heróis da sua conta, para sempre',
   news_xmas_weapons: 'Armas: cada visual funciona com todos os tipos de arma',
   news_xmas_where: 'Escolher: na cidade, ou em Personagem, na aba Traje',

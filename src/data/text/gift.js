@@ -3,14 +3,14 @@
 
 export const GIFT_TEXT = Object.freeze({
   note: 'Thanks for playing Hearthrise, it means a lot. Pick a skin, it\'s on me. It\'s yours for good, and only people playing this Christmas will ever have one.',
-  skins: 'Christmas skins',
+  skins: 'Christmas Skins',
   preview_on: 'Preview On',
   limit: 'One per account',
   worn_by: 'All heroes can wear it',
   choose: 'Choose {skin}',
   choose_one: 'Choose a Skin',
   confirm: 'Choose {skin}? You can\'t change it later.',
-  keep: 'Keep {skin}',
+  keep: 'Confirm {skin}',
   choosing: 'Unlocking…',
   unlocked: '{skin} Unlocked',
   equip_on: 'Equip on {name}',

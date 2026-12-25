@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .rc-does { min-height: 2.5em; margin: 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .rc-weapon { display: flex; justify-content: space-between; margin: 0 0 calc(1.5 * var(--m-ap)); color: var(--k-label); }
 :root[data-ui="iron"] .rc-weapon b { color: var(--k-value); }
-:root[data-ui="iron"] .rc-ways { display: flex; justify-content: space-between; gap: 2px; margin-bottom: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .rc-ways { display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px; margin-bottom: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .rc-ways > .ik-sock { flex: none; padding: 0; cursor: pointer; }
 :root[data-ui="iron"] .rc-ways > .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
 :root[data-ui="iron"] .rc-ways > .ik-sock:not(.is-sel, :hover, :focus-visible) > .hh-icon { filter: brightness(.78); }

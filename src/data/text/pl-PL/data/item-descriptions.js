@@ -541,7 +541,7 @@ export const ITEM_DESCRIPTIONS = {
   'Hold it with the Practice Spellbook and you\'re a mage, casting spells from a distance. It\'s plain birch': 'Trzymaj ją razem z Ćwiczebną Księgą Zaklęć, a będziesz magiem, który rzuca zaklęcia z daleka. To zwykła brzoza',
   'Carry it next to a wand. It has the first spells every mage learns': 'Noś ją razem z różdżką. Są w niej pierwsze zaklęcia, których uczy się każdy mag',
   'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff': 'Używaj go, aby walczyć jako uzdrowiciel i utrzymać drużynę przy życiu. To prosty leszczynowy kostur',
-  'A Practice Club banded in bronze and set with rat teeth. Klappa broke every club in the drill yard finding this one': 'Maczuga Ćwiczebna okuta brązem i wysadzana szczurzymi zębami. Klappa połamał wszystkie maczugi na placu, zanim znalazł tę',
+  'It went into the Hearth twice. It came back out twice': 'Dwa razy wpadła do Paleniska. Dwa razy z niego wyszła',
   'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing': 'Dębowy miecz ćwiczebny owinięty skórą. Jest do nauki zamachu, nie do zabijania',
   'A sturdy oak staff that makes a newer healer\'s heals a bit stronger': 'Mocny dębowy kostur, który trochę wzmacnia leczenie nowszego uzdrowiciela',
   'Nasty fluid drained from a sick creature. It burns your skin if you touch it': 'Paskudny płyn z chorego stworzenia. Parzy skórę przy dotknięciu',

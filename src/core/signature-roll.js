@@ -126,7 +126,7 @@ export function rollSignatures(seats, kill, atMs, whole = 1, eventOf = null) {
     if (!m || traitKeys.has(m.key)) continue;
     const rng = sg.rngOf(id), chance = eventOf ? p * eventOf(id) : p;
     for (const h of sg.homes[kind]) {
-      if (!(rng.next() < chance)) continue;
+      if (!(rng.next() < chance * h.often)) continue;
       const piece = { key: m.key, unit: id, rarity: 'signature', signature: h.id, slot: h.slot, base: h.base, ground: sg.ground, mon: kind,
         step: sg.step, depth: sg.depth, iL: h.iL, ...(Number.isInteger(kill) ? { kill } : {}), ...(Number.isFinite(atMs) ? { atMs } : {}) };
       sg.found.push(piece);

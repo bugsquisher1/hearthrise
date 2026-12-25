@@ -749,7 +749,7 @@ export const MONSTERS = {
   gray_whelp: { name: 'Gray Wolf Pup', icon: '🐺', tier: 1, level: 5, cls: 'mammal', family: 'Mammal',
     role: 'swarm',
     hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4], formula: true, speed: 3800,
-    drops: [{ id: 'raw_wolf_meat', everyHours: 0.0733, ch: 0.262, band: 'common' }, { id: 'bones', everyHours: 0.064, ch: 0.3, band: 'common' }, { id: 'whelp_milk_tooth', everyHours: 0.32, ch: 0.06, band: 'uncommon' }, { id: 'klappas_club', everyHours: 2.5, ch: 0.00768, band: 'scarce' },
+    drops: [{ id: 'raw_wolf_meat', everyHours: 0.0733, ch: 0.262, band: 'common' }, { id: 'bones', everyHours: 0.064, ch: 0.3, band: 'common' }, { id: 'whelp_milk_tooth', everyHours: 0.32, ch: 0.06, band: 'uncommon' },
       { id: 'bronze_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }, { id: 'leather_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }] },
   /* gp [2, 5] -> [3, 5] (lane b-supplies-bury; designer 2026-10-21, c-loot-loop: KEPT). Eating at 60% (Tyler 10-21) doubles a fresh
      Thicket hero's Salted Shrimp; with only the four-slot pelts (Grayjaw always, Briarcoat 30%) the Thicket nets 1,714 g/h vs the

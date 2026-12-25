@@ -53,5 +53,5 @@ export function sealOf(hunt, n, rarity = 'rare') {
 export function signaturesOn(hunt) {
   const g = HUNT_GROUNDS[hunt];
   return g ? Object.entries(homesOn(hunt)).flatMap(([monster, list]) => list.map((x) => ({ id: x.id, name: SIGNATURES[x.id].name, slot: x.slot, rule: SIGNATURES[x.id].tip,
-    monster: (MONSTERS[monster] || {}).name || monster, chance: killChance(g, monster) }))).filter((x) => x.chance > 0) : [];
+    monster: (MONSTERS[monster] || {}).name || monster, chance: killChance(g, monster) * x.often }))).filter((x) => x.chance > 0) : [];
 }

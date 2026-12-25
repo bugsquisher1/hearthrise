@@ -17,8 +17,8 @@
 //   (SG-4, SG-5 and SG-6 RETIRED WITH THE BENCH, lane/bench-cut-data 2026-11-28, 09-crafting.md 4.13: their subject was the reforge rows,
 //         Klappa's Klub's and the Steelgrate's. No bench reforges anything now: both drop, and a drop's sale is the loot band's, held by
 //         tests/hunt-core/drop-tables.mjs.)
-//   SG-7  Klappa's Klub (Tyler 2026-11-03, the tribute to Andy): the club hero's rung between the kit and the Iron Warhammer, a Scarce drop of
-//         the Thicket's Gray Whelps (the bench cut), so a club hero has it from the second ground (the Thicket, from 8 since
+//   SG-7  Klappa's Klub (Tyler 2026-11-03, the tribute to Andy): the club hero's rung between the kit and the Iron Warhammer, a Signature of
+//         the Thicket's Gray Whelps since 2026-12-24 (Tyler), so a club hero has it from the second ground (the Thicket, from 8 since
 //         the early grounds' Levels, Tyler 2026-12-22: the Sewer first), three Levels after it can wear it; PLAYED: its blow and a real
 //         Thicket hunt on the settle
 //   SG-8  cloth's damage is a premium, not the hit (designer 2026-11-15, lane/d-mage-110): from tier 2 up, every tier of the ladder (the
@@ -47,6 +47,7 @@
 import { fileURLToPath } from 'node:url';
 import { isMain as isEntryModule } from './_is-main.mjs';
 import { STYLE_LADDER, CLOTH_LADDER } from '../src/data/style-gear.js';
+import { SIGNATURE_DROPS } from '../src/data/signatures.js';
 import { START_EQUIPMENT, START_INVENTORY } from '../src/data/start-kit.js';
 /* ITEMS and MONSTERS are the SAME identities reachableSources reads (its re-export), so a plant reaches it. */
 import { reachableSources, ITEMS, MONSTERS } from '../src/data/catalogue-coherence.js';
@@ -153,11 +154,12 @@ export function check() {
   return fails;
 }
 
-/* A drop of a body placed on an open ground whose band opens at or under `level` (the Thicket opens at 8). */
+/* The Klub is a Signature (Tyler, 2026-12-24): its Signature row's ground is open and opens at or under `level` (the Thicket opens at 8). */
 const KLUB_WAIT = 3;
+let SIG_DROPS_PLANT = null;
 function firstHuntDoor(id, level) {
-  return Object.values(OPEN_GROUNDS).some((g) => Number(((HUNT_INDEX[g.hunt] || {}).band || [Infinity])[0]) <= level
-    && (g.pockets || []).flatMap((p) => (p.pack || []).concat(p.spawns || [], p.adds || [])).some((s) => ((MONSTERS[s.monster] || {}).drops || []).some((d) => d.id === id)));
+  const d = (SIG_DROPS_PLANT || SIGNATURE_DROPS)[id], g = d && OPEN_GROUNDS[d.ground];
+  return !!g && d.base === id && Number(((HUNT_INDEX[g.hunt] || {}).band || [Infinity])[0]) <= level;
 }
 
 /* SG-7, played: what it does in a fight. Answers failures. */
@@ -237,7 +239,7 @@ function mutate() {
   run('Klappa\'s Club no harder than the Practice Club', 'SG-7', () => setField('klappas_club', 'strB', 6));
   run('Klappa\'s Club borrows the Iron Warhammer\'s numbers again', 'SG-7', () => setField('klappas_club', 'statsAs', 'iron_warhammer'));
   /* (re-aimed by the bench cut: its door is the Gray Whelp's drop row, not the Cellar rats' fangs for a reforge) */
-  run('Klappa\'s Klub loses its Gray Whelp drop', 'SG-7', () => undrop('gray_whelp', 'klappas_club'));
+  run('Klappa\'s Klub loses its Signature drop', 'SG-7', () => { const { klappas_club: _was, ...rest } = SIGNATURE_DROPS; SIG_DROPS_PLANT = rest; return () => { SIG_DROPS_PLANT = null; }; });
 
   let bad = 0;
   for (const [name, hit] of results) { console.log(`  ${hit ? 'CAUGHT ' : 'MISSED '} ${name}`); if (!hit) bad++; }

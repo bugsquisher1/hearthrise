@@ -39,6 +39,7 @@ import { SHOP_OFFERS } from './shops.js';
 import { SHOP_LISTED_OFFER_IDS } from './supply-basics.js';
 import { START_INVENTORY, START_EQUIPMENT } from './start-kit.js';
 import { PREMIUM_LOGIN_REWARD } from './premium.js';
+import { SIGNATURE_DROPS } from './signatures.js';
 import { HEARTHFIND_ITEMS, HEARTHFIND_TABLE } from './hearthfind.js';
 import { EFFECT_KINDS } from './item-effects.js';
 import { MONSTERS } from './monsters.js';
@@ -68,6 +69,10 @@ import {
    names the door for every rung; reachableSources opens it for the rung a ground's gear Level reaches in a slot the ground is home to a
    Trait of, and over every ground and slot only with the planned door (C11: the held rungs, TRAIT_BASE_HOLDS, typed). */
 export const TRAIT_FIND_DOOR = 'a Rare';
+/* THE SIGNATURES THAT ARE THEIR OWN BASE (Klappa's Klub, 2026-12-24): the item drops from no body, only as its Signature on its ground. Every other
+   Signature wears a base some body drops, and that base has its own door. */
+const OWN_BASE_SIGNATURES = Object.freeze(Object.keys(SIGNATURE_DROPS).filter((id) => SIGNATURE_DROPS[id].base === id && SIGNATURE_DROPS[id].ground));
+export const SIGNATURE_DOOR = 'a Signature';
 /* THE GATHERING TROPHIES' DOOR (the bench cut): what a gathering job's roll could pay, every Hearthfind trophy no HEARTHFIND_TABLE row does.
    Only the door is derived: the three trophies it may hold are typed in UNREACHABLE.jobFind, so a new trophy with no source is C11a's. */
 const JOB_FIND_TROPHIES = Object.freeze(HEARTHFIND_ITEMS.filter((id) => !HEARTHFIND_TABLE.some((t) => t.item === id)));
@@ -385,6 +390,7 @@ export function reachableSources(opts = {}) {
   for (const id of met) for (const d of (MONSTERS[id] && MONSTERS[id].drops) || []) put(d.id, 'drops from ' + id);
   /* a ground's own drop rows (every kill there rolls them: the Catacomb wings' named armor, a step tier's base on its homes, base-drops.js) */
   for (const g of Object.values(grounds)) for (const d of g.drops || []) put(d.id, 'drops on ' + g.id);
+  for (const id of OWN_BASE_SIGNATURES) if (grounds[SIGNATURE_DROPS[id].ground]) put(id, SIGNATURE_DOOR + ' on ' + SIGNATURE_DROPS[id].ground);
   for (const o of SHOP_OFFERS) if (o && SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g && g.kind === 'item') put(g.id, 'shop ' + o.id);
   for (const id of Object.keys(START_INVENTORY)) put(id, 'start kit');
   for (const id of Object.values(START_EQUIPMENT)) put(id, 'start kit');
@@ -467,6 +473,7 @@ export function itemSources() {
   const m = new Map();
   addSet(m, new Set(Object.values(CROPS).filter((c) => !('retired' in c)).map((c) => c.prod)), 'harvested');
   addSet(m, combatDropIds(), 'monster drop');
+  addSet(m, OWN_BASE_SIGNATURES, SIGNATURE_DOOR);
   /* (no bench row makes anything: the Great Hearth's fuel runs, the last artisan rows, retired with the old Inner Flame skill, 2026-12-05) */
   /* the capes and jewelry a Rare lands on (slot-ladders.js TRAIT_LADDER): a door on paper for the rungs no ground reaches (UNREACHABLE.traitBase) */
   addSet(m, Object.values(TRAIT_LADDER).flat(), TRAIT_FIND_DOOR);

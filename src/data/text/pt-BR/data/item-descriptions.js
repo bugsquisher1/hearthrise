@@ -541,7 +541,7 @@ export const ITEM_DESCRIPTIONS = {
   'Hold it with the Practice Spellbook and you\'re a mage, casting spells from a distance. It\'s plain birch': 'Segure com o Grimório de Treino e você é um mago, que conjura feitiços de longe. É de bétula simples',
   'Carry it next to a wand. It has the first spells every mage learns': 'Leve junto com uma varinha. Tem os primeiros feitiços que todo mago aprende',
   'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff': 'Use para lutar como curandeiro e manter seu grupo vivo. É um cajado reto de aveleira',
-  'A Practice Club banded in bronze and set with rat teeth. Klappa broke every club in the drill yard finding this one': 'Uma Clava de Treino com cintas de bronze e dentes de rato. O Klappa quebrou todas as clavas do pátio até achar esta',
+  'It went into the Hearth twice. It came back out twice': 'Entrou na Fogueira duas vezes. Saiu duas vezes',
   'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing': 'Uma espada de treino de carvalho enrolada em couro. Serve para aprender a golpear, não para matar',
   'A sturdy oak staff that makes a newer healer\'s heals a bit stronger': 'Um cajado firme de carvalho que deixa as curas de um curandeiro novo um pouco mais fortes',
   'Nasty fluid drained from a sick creature. It burns your skin if you touch it': 'Um fluido nojento tirado de uma criatura doente. Queima a pele de quem toca',

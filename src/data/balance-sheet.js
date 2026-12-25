@@ -224,8 +224,7 @@ export const ROLE_IDS = Object.freeze(Object.keys(MONSTER_ROLES));
 const BASE_ROSTER = Object.freeze({
   mill_cellar: Object.freeze({
     rat: 'swarm',             // the tutorial's first kills
-    slime: 'heavy',           // slow (2400), a blob
-    hive_wasp: 'glass',       // a flier
+    cellar_rat: 'swarm', grain_beetle: 'heavy', cellar_spider: 'glass', gnawler: 'boss',
   }),
   meadowbrook_thicket: Object.freeze({
     gray_whelp: 'swarm',      // the common majority

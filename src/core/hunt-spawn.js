@@ -184,7 +184,7 @@ export function newHuntWorld(ground, grid, party, o) {
   /* THE BURNING TOWER: the floor is a working value of the span (never encoded); the room's start is the pocket's persisted respawn instant. */
   if (o && o.tower) /** @type {any} */ (world).towerFloor = o.tower.floor;
   const inst = { world, ground, grid, occ: null, tier: (o && o.tier) || null, makeUnit, monsters: (o && o.monsters) || MONSTERS };
-  for (let p = 0; p < ground.pockets.length; p++) spawnPack(inst, p, null);
+  for (let p = 0; p < ground.pockets.length; p++) if (ground.rooms !== true || p === ground.route[0]) spawnPack(inst, p, null); else world.packs[p].alive = false;
   if (o && o.tower) /** @type {any} */ (world).packs[0].respawnAtMs = o.tower.atMs;
   return world;
 }

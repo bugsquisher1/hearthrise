@@ -6,10 +6,10 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: 3c58f7fe7847f155a1825151b61b8b8fa419a766688668f56870c4fa7dae4996
+--   catalogue digest: a3a5ac5922e62ca192b07e6278dad9983305edc2bf48b727e5e0ca8c511265bd
 --   rows: 1650 items (27 untradeable) ·
 --         1272 item-slot pairs · 14 equip slots ·
---         4 skills · 9 crops · 231 activities ·
+--         4 skills · 9 crops · 235 activities ·
 --         0 runes · 726 cuts (hr_item_cuts)
 --
 -- APPLY ORDER: 2026-08-11-player-state.sql → THIS FILE → 2026-08-11-apply-engine.sql
@@ -3837,6 +3837,8 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','carrion_crow',null,null,33,false,16),
   ('combat','carrion_swarm',null,null,198,false,90),
   ('combat','cave_wyrm',null,null,158,false,60),
+  ('combat','cellar_rat',null,null,5,false,1),
+  ('combat','cellar_spider',null,null,7,false,4),
   ('combat','centipede',null,null,60,false,35),
   ('combat','chained_demon',null,null,240,false,90),
   ('combat','chalk_golem',null,null,238,false,110),
@@ -3888,6 +3890,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','giant_spider',null,null,118,false,60),
   ('combat','gibbet_crow',null,null,228,false,159),
   ('combat','glade_poacher',null,null,29,false,19),
+  ('combat','gnawler',null,null,60,true,5),
   ('combat','gnoll',null,null,31,false,15),
   ('combat','gnoll_packlord',null,null,62,false,15),
   ('combat','goblin',null,null,15,false,5),
@@ -3898,6 +3901,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','goblin_skulker',null,null,135,false,38),
   ('combat','goblin_sluicer',null,null,81,false,26),
   ('combat','goblin_warlord',null,null,125,false,60),
+  ('combat','grain_beetle',null,null,8,false,3),
   ('combat','granary_rat',null,null,17,false,9),
   ('combat','grave_banshee',null,null,194,false,90),
   ('combat','grave_guard',null,null,200,false,92),
@@ -4817,7 +4821,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, '3c58f7fe7847f155a1825151b61b8b8fa419a766688668f56870c4fa7dae4996', now())
+  values (true, 'a3a5ac5922e62ca192b07e6278dad9983305edc2bf48b727e5e0ca8c511265bd', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4864,7 +4868,7 @@ begin
     raise exception 'untradeable count is %, generator emitted 27', v_n;
   end if;
   select count(*) into v_n from public.hr_activities;
-  if v_n <> 231 then raise exception 'hr_activities has % rows, expected 231', v_n; end if;
+  if v_n <> 235 then raise exception 'hr_activities has % rows, expected 235', v_n; end if;
 
   -- MONSTER HP. The count is asserted for the same reason auto_eatable's is: a
   -- re-apply against a database that created hr_activities before the column
@@ -4872,8 +4876,8 @@ begin
   -- does not fail — it makes hr_apply's carried-fight clamp ADMIT ANYTHING,
   -- which is the "assertion that asserts nothing" family in SQL form.
   select count(*) into v_n from public.hr_activities where kind = 'combat' and max_hp is not null;
-  if v_n <> 231 then
-    raise exception 'combat activities with a max_hp: %, generator emitted 231 — '
+  if v_n <> 235 then
+    raise exception 'combat activities with a max_hp: %, generator emitted 235 — '
       'hr_apply''s carried-fight clamp would be vacuous for the rest', v_n;
   end if;
   -- ...and the converse, so a non-combat row can never acquire a fight ceiling
@@ -4885,8 +4889,8 @@ begin
   -- a database that created hr_activities before is_boss existed must not leave
   -- every combat row FALSE, which would silently zero the renown bossKill term.
   select count(*) into v_n from public.hr_activities where kind = 'combat' and is_boss;
-  if v_n <> 22 then
-    raise exception 'combat activities flagged is_boss: %, generator emitted 22 — '
+  if v_n <> 23 then
+    raise exception 'combat activities flagged is_boss: %, generator emitted 23 — '
       'the renown bossKill term would be mis-scored', v_n;
   end if;
   -- ...and no non-combat row may be a boss (a gather node flagged boss would
@@ -5065,7 +5069,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 3c58f7fe7847f155a1825151b61b8b8fa419a766688668f56870c4fa7dae4996',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest a3a5ac5922e62ca192b07e6278dad9983305edc2bf48b727e5e0ca8c511265bd',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

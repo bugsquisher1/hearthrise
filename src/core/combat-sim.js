@@ -374,7 +374,8 @@ export function simulateHuntInstance(inst, ctx) {
   const boundaryReads = () => {
     for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;
     for (const m of members) m.hs.killAtMs = world && m.unitId !== null && !train ? world.killAt : null;
-    readLevels(members, endsAt);
+    /* (a ground of `rooms` ends once its last room is down: hunt-grounds.js mill_cellar) */
+    readLevels(members, ctx.ground && ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt);
     if (tw) for (const m of members) m.hs.floorEndsAtMs = world && m.unitId !== null ? towerEndsAt(world, tw) : null;
     if (train) trainingReads(members, train);
   };

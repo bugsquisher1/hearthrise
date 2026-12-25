@@ -43,6 +43,9 @@ import { aimOf } from './shooters.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
 import { healTaken } from './heal-cut.js';
 import { dangerOn, pullBegins, pullEnds, readyToPull, respawnMsOf, breaksOff, packDown, packWhole } from './danger.js';
+import { LESSON_WAIT_MS, lessonMet } from '../../data/cellar-lessons.js';
+import { SUPPLIES } from '../../data/supplies.js';
+import { BASIC_INDEX } from '../../data/supply-basics.js';
 import { SIDE, sideOf, isHero, isMonster } from './sides.js';
 import { queueOn, reactorsOf } from './react-queue.js';
 
@@ -206,7 +209,8 @@ function heroAtPack(inst, p) {
 
 /** Respawn hook: a cleared pack whose timer ran out comes back, never mid-fight (PC-09). */
 export function respawnPacks(inst, sc) {
-  if (!cycling(inst)) return;
+  /* (ROOMS IN ORDER, hunt-grounds.js `rooms`: a pack stands up only when the hero reaches it, nextPocket) */
+  if (!cycling(inst) || inst.ground.rooms === true) return;
   const w = inst.world;
   for (let p = 0; p < w.packs.length; p++) {
     const pack = w.packs[p];
@@ -284,12 +288,28 @@ export function pullLeader(inst) {
   return holderTank(inst).id;
 }
 
-function nextPocket(inst, k) {
+/* THE ROOM'S LESSON (hunt-grounds.js `rooms`, src/data/cellar-lessons.js): the wait before the next room, LESSON_WAIT_MS at most, over as soon
+   as the leader's bar answers it. phaseMs carries it (a rest longer than regroupMs), so the world holds no new field. */
+const HEALS = (id) => (!!SUPPLIES[id] && SUPPLIES[id].kind === 'heal') || (!!BASIC_INDEX[id] && BASIC_INDEX[id].kind === 'heal');
+function lessonNext(inst) {
+  if (inst.ground.rooms !== true || !inst.world.regroupNext) return null;
+  const r = routeOf(inst), next = inst.ground.pockets[r[inst.world.routeIdx + 1]];
+  return (next && next.lesson) || null;
+}
+const restMs = (inst) => HUNT_TUNING.regroupMs + (lessonNext(inst) ? LESSON_WAIT_MS : 0);
+function lessonAnswered(inst, k) {
+  const id = lessonNext(inst), h = inst.heroes && inst.heroes[k.id];
+  return !id || (!!h && lessonMet(id, (h.slots || []).map((r) => r.slot), HEALS));
+}
+
+function nextPocket(inst, k, sc) {
   const w = inst.world;
   w.routeIdx += 1;
   /* THE LAP BOUNDARY: the laps run move on, the leader's pending hold pick (targeting.js `holdNext`) takes force,
      and the lap's holder takes the pull (pullLeader) */
   if (w.routeIdx >= routeOf(inst).length) { w.routeIdx = 0; w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }
+  /* (a lap done with the ground's exit Level not reached: its last room again) */
+  if (inst.ground.rooms === true) { if (w.routeIdx === 0) w.routeIdx = routeOf(inst).length - 1; if (!w.packs[pocketNow(inst)].alive) spawnPack(inst, pocketNow(inst), sc); }
   w.phase = PHASE.TRAVEL;
   if (k) clearGoal(k);
 }
@@ -304,7 +324,7 @@ function nextPocket(inst, k) {
  * pocket it was bound for. Answers that pocket, or -1. (Not in the Burning Tower, whose floors are one room each.)
  */
 function packOnTheWay(inst, k, p) {
-  if (towerOf(inst.ground)) return -1;
+  if (towerOf(inst.ground) || inst.ground.rooms === true) return -1;
   const w = inst.world;
   const route = routeOf(inst);
   /* only a pocket whose turn in this lap is still ahead: one the lap has already pulled stands up again behind the party (on the Danger
@@ -330,7 +350,7 @@ function travel(inst, sc, k) {
     /* A PACK EMPTIED OUTSIDE A PULL (a hurt monster walking home after a fall back dies of a bleed, NK-1; a wave leaves with a heal and none
        of its pack stands): the route clears it here, as a pull's last kill does, so it stands up again (else the route passed it forever) */
     if (w.packs[p].alive && !w.packs[p].aggro) { w.packs[p].alive = false; w.packs[p].woundsUntil = 0; w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst); }
-    if (w.packs.some((pk) => pk.alive)) nextPocket(inst, k);
+    if (inst.ground.rooms === true || w.packs.some((pk) => pk.alive)) nextPocket(inst, k, sc);
     else awaitPack(inst, k, p);
     return;
   }
@@ -473,7 +493,7 @@ export function runPhase(inst, sc) {
       pullEnds(inst, sc, true);
       w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst);
       /* (a pack cleared on the way leaves the route where it was: the party walks on to the pocket it was bound for) */
-      w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = p === pocketNow(inst);
+      w.phase = PHASE.REGROUP; w.regroupNext = p === pocketNow(inst); w.phaseMs = restMs(inst);
     } else if (!w.packs[p].aggro) {
       /* (a pull the leash took home ends too: its margin is read like any pull's) */
       pullEnds(inst, sc);
@@ -483,10 +503,11 @@ export function runPhase(inst, sc) {
   }
   if (w.phase === PHASE.REGROUP) {
     w.phaseMs = Math.max(0, w.phaseMs - sc.dtMs);
+    if (w.phaseMs > HUNT_TUNING.regroupMs && lessonAnswered(inst, k)) w.phaseMs = HUNT_TUNING.regroupMs;
     const together = heroes(inst).every((h) => h.alive && cheb(h, k) <= HUNT_TUNING.regroupRadius);
     /* PULLS ON READINESS (danger.js readyToPull): on the Danger scale the next pull waits for the party's HP; off it, always ready */
     if (w.phaseMs === 0 && together && readyToPull(inst, heroes(inst))) {
-      if (w.regroupNext) nextPocket(inst, k); else w.phase = PHASE.TRAVEL;
+      if (w.regroupNext) nextPocket(inst, k, sc); else w.phase = PHASE.TRAVEL;
     }
   }
 }

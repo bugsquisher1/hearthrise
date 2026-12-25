@@ -80,7 +80,7 @@ insert into public.hr_mold_bands (band, from_level, top_level, weight, main, sec
   (0, 0, 39, 1, 550, 350, 100), (1, 40, 79, 2, 1150, 750, 100),
   (2, 80, 119, 3, 1750, 1150, 100), (3, 120, null, 4, 2350, 1550, 100)
 on conflict (band) do update set from_level = excluded.from_level, top_level = excluded.top_level, weight = excluded.weight, main = excluded.main, second = excluded.second, named = excluded.named;
-delete from public.hr_mold_parts where item_id <> all (array['barge_nail', 'barn_wasp_sting', 'barrow_nail', 'beetle_shell', 'bog_oak_root', 'bowmans_fletching', 'boxwood_horn', 'brannocks_tallow', 'briar_burr', 'briar_hook', 'brills_tally', 'brook_bear_tooth', 'buckers_wedge', 'burners_rake_tine', 'camp_boar_tusk', 'candle_cap', 'carrier_strap', 'chalk_heart', 'char_oak_knot', 'cistern_venom_gland', 'coalers_scarf', 'coffin_nail', 'coldwell_key', 'collier_rake_tine', 'color_cord', 'coppercaps_tallow', 'crales_noose', 'crossbow_bolt_bundle', 'crow_quill', 'crucible_handle', 'culvert_bat_fang', 'cutters_tongs', 'dented_copper_pot', 'deserters_buckle', 'dire_hackle', 'farmhands_tag', 'flesher_blade', 'ford_weed', 'foremans_lash', 'furnace_hinge', 'gatekeepers_chain', 'giant_rat_hide', 'gibbet_feather', 'glowing_copper_fleck', 'granary_whisker', 'gray_dewclaw', 'grayjaw_whisker', 'green_rivet', 'hag_spade_head', 'hasks_coin', 'hawthorn_sprig', 'hive_wasp_stinger', 'hobbs_salt', 'hurlers_splinter', 'ice_shard', 'jackdaw_hoard', 'kennel_tag', 'kiln_door_hinge', 'knotted_tails', 'kobold_scale', 'lamp_oil_flask', 'ledger_leaf', 'lime_ball', 'lime_shroud', 'loft_web', 'lookouts_whistle', 'marls_thorn_crown', 'maze_ticket', 'mosslight_tendril', 'mudlark_hook', 'nibbs_ore', 'nose_ring', 'oilskin_scarf', 'orchard_boar_tusk', 'ox_yoke_pin', 'peat_brick', 'pike_band', 'pike_ferrule', 'pikemans_tabard', 'pit_rat_tail', 'pit_silt', 'pitch_knot', 'priests_cord', 'prop_root', 'rake_tine', 'rat_incisor', 'reek_jar', 'rooks_moss_charm', 'sallows_cotton', 'sergeant_spur', 'shroud_pin', 'skulkers_shiv', 'slag_core', 'slag_glass', 'sleet_ball', 'sluice_crust', 'smelters_tongs', 'smolder_coal', 'snare_wire', 'soldiers_badge', 'soot_knot', 'sowers_bag', 'spitter_seed', 'split_rosehip', 'spore_sac', 'sticky_core', 'sump_membrane', 'toll_token', 'torn_company_badge', 'urn_shard', 'warrant_seal', 'whelp_milk_tooth', 'wisp_glass', 'yew_plume']);
+delete from public.hr_mold_parts where item_id <> all (array['barge_nail', 'barn_wasp_sting', 'barrow_nail', 'beetle_shell', 'bog_oak_root', 'bowmans_fletching', 'boxwood_horn', 'brannocks_tallow', 'briar_burr', 'briar_hook', 'brills_tally', 'brook_bear_tooth', 'buckers_wedge', 'burners_rake_tine', 'camp_boar_tusk', 'candle_cap', 'carrier_strap', 'chalk_heart', 'char_oak_knot', 'cistern_venom_gland', 'coalers_scarf', 'coffin_nail', 'coldwell_key', 'collier_rake_tine', 'color_cord', 'coppercaps_tallow', 'crales_noose', 'crossbow_bolt_bundle', 'crow_quill', 'crucible_handle', 'culvert_bat_fang', 'cutters_tongs', 'dented_copper_pot', 'deserters_buckle', 'dire_hackle', 'farmhands_tag', 'flesher_blade', 'ford_weed', 'foremans_lash', 'furnace_hinge', 'gatekeepers_chain', 'giant_rat_hide', 'gibbet_feather', 'glowing_copper_fleck', 'granary_whisker', 'gray_dewclaw', 'grayjaw_whisker', 'green_rivet', 'hag_spade_head', 'hasks_coin', 'hawthorn_sprig', 'hobbs_salt', 'hurlers_splinter', 'ice_shard', 'jackdaw_hoard', 'kennel_tag', 'kiln_door_hinge', 'knotted_tails', 'kobold_scale', 'lamp_oil_flask', 'ledger_leaf', 'lime_ball', 'lime_shroud', 'loft_web', 'lookouts_whistle', 'marls_thorn_crown', 'maze_ticket', 'mosslight_tendril', 'mudlark_hook', 'nibbs_ore', 'nose_ring', 'oilskin_scarf', 'orchard_boar_tusk', 'ox_yoke_pin', 'peat_brick', 'pike_band', 'pike_ferrule', 'pikemans_tabard', 'pit_rat_tail', 'pit_silt', 'pitch_knot', 'priests_cord', 'prop_root', 'rake_tine', 'rat_incisor', 'reek_jar', 'rooks_moss_charm', 'sallows_cotton', 'sergeant_spur', 'shroud_pin', 'skulkers_shiv', 'slag_core', 'slag_glass', 'sleet_ball', 'sluice_crust', 'smelters_tongs', 'smolder_coal', 'snare_wire', 'soldiers_badge', 'soot_knot', 'sowers_bag', 'spitter_seed', 'split_rosehip', 'spore_sac', 'sump_membrane', 'toll_token', 'torn_company_badge', 'urn_shard', 'warrant_seal', 'whelp_milk_tooth', 'wisp_glass', 'yew_plume']);
 insert into public.hr_mold_parts (item_id, type, band, hunt_id, named) values
   ('barge_nail', 'undead', 1, 'the_slake', true), ('barn_wasp_sting', 'vermin', 0, 'wickstead', true), ('barrow_nail', 'undead', 2, 'krells_hold', false),
   ('beetle_shell', 'vermin', 3, 'cobalt_delvings', true), ('bog_oak_root', 'elemental', 3, 'sallow_moss', false), ('bowmans_fletching', 'raider', 0, 'bellstone_cut', true),
@@ -99,27 +99,27 @@ insert into public.hr_mold_parts (item_id, type, band, hunt_id, named) values
   ('gibbet_feather', 'vermin', 3, 'gallowgate', true), ('glowing_copper_fleck', 'raider', 1, 'coppercap_warrens', true), ('granary_whisker', 'vermin', 0, 'wickstead', true),
   ('gray_dewclaw', 'beast', 0, 'meadowbrook_thicket', true), ('grayjaw_whisker', 'beast', 0, 'meadowbrook_thicket', false), ('green_rivet', 'undead', 1, 'the_slake', true),
   ('hag_spade_head', 'elemental', 3, 'sallow_moss', true), ('hasks_coin', 'undead', 1, 'muster_barrows', false), ('hawthorn_sprig', 'plant', 0, 'quickthorn_maze', true),
-  ('hive_wasp_stinger', 'vermin', 0, 'mill_cellar', false), ('hobbs_salt', 'raider', 1, 'hobbs_fell', false), ('hurlers_splinter', 'raider', 1, 'hobbs_fell', true),
-  ('ice_shard', 'elemental', 1, 'the_icehouse', false), ('jackdaw_hoard', 'vermin', 0, 'bellstone_cut', true), ('kennel_tag', 'beast', 2, 'pyre_field', true),
-  ('kiln_door_hinge', 'undead', 2, 'lime_kilns', false), ('knotted_tails', 'vermin', 0, 'millrace_sewer', false), ('kobold_scale', 'raider', 0, 'millrace_sewer', true),
-  ('lamp_oil_flask', 'raider', 3, 'cobalt_delvings', true), ('ledger_leaf', 'undead', 1, 'hasks_ford', true), ('lime_ball', 'raider', 2, 'the_tanyards', true),
-  ('lime_shroud', 'undead', 2, 'lime_kilns', true), ('loft_web', 'vermin', 0, 'wickstead', false), ('lookouts_whistle', 'raider', 2, 'krells_hold', true),
-  ('marls_thorn_crown', 'plant', 2, 'ash_gardens', false), ('maze_ticket', 'undead', 0, 'quickthorn_maze', true), ('mosslight_tendril', 'plant', 0, 'mosslight_glade', true),
-  ('mudlark_hook', 'undead', 1, 'the_slake', true), ('nibbs_ore', 'raider', 3, 'cobalt_delvings', false), ('nose_ring', 'beast', 2, 'the_tanyards', false),
-  ('oilskin_scarf', 'raider', 3, 'gallowgate', true), ('orchard_boar_tusk', 'beast', 0, 'wickstead', false), ('ox_yoke_pin', 'beast', 3, 'gallowgate', false),
-  ('peat_brick', 'elemental', 3, 'sallow_moss', true), ('pike_band', 'undead', 1, 'hasks_ford', false), ('pike_ferrule', 'undead', 2, 'pyre_field', true),
-  ('pikemans_tabard', 'undead', 1, 'the_icehouse', true), ('pit_rat_tail', 'vermin', 2, 'the_tanyards', false), ('pit_silt', 'undead', 0, 'bellstone_cut', true),
-  ('pitch_knot', 'plant', 1, 'hobbs_fell', false), ('priests_cord', 'raider', 2, 'krells_hold', false), ('prop_root', 'plant', 3, 'cobalt_delvings', false),
-  ('rake_tine', 'undead', 2, 'pyre_field', true), ('rat_incisor', 'vermin', 0, 'millrace_sewer', true), ('reek_jar', 'elemental', 3, 'charwood', true),
-  ('rooks_moss_charm', 'raider', 0, 'mosslight_glade', false), ('sallows_cotton', 'elemental', 3, 'sallow_moss', false), ('sergeant_spur', 'undead', 1, 'muster_barrows', true),
-  ('shroud_pin', 'undead', 2, 'pyre_field', false), ('skulkers_shiv', 'raider', 1, 'coppercap_warrens', true), ('slag_core', 'elemental', 2, 'lime_kilns', true),
-  ('slag_glass', 'elemental', 1, 'greenfire_smelter', true), ('sleet_ball', 'elemental', 1, 'the_icehouse', true), ('sluice_crust', 'raider', 0, 'mosslight_glade', false),
-  ('smelters_tongs', 'raider', 1, 'greenfire_smelter', false), ('smolder_coal', 'elemental', 3, 'charwood', false), ('snare_wire', 'raider', 0, 'mosslight_glade', true),
-  ('soldiers_badge', 'undead', 3, 'sallow_moss', true), ('soot_knot', 'elemental', 3, 'charwood', true), ('sowers_bag', 'raider', 2, 'ash_gardens', true),
-  ('spitter_seed', 'plant', 2, 'ash_gardens', true), ('split_rosehip', 'plant', 0, 'quickthorn_maze', true), ('spore_sac', 'plant', 3, 'cobalt_delvings', true),
-  ('sticky_core', 'vermin', 0, 'mill_cellar', true), ('sump_membrane', 'vermin', 0, 'millrace_sewer', true), ('toll_token', 'undead', 1, 'hasks_ford', false),
-  ('torn_company_badge', 'raider', 0, 'wickstead', false), ('urn_shard', 'undead', 1, 'muster_barrows', true), ('warrant_seal', 'undead', 2, 'pyre_field', false),
-  ('whelp_milk_tooth', 'beast', 0, 'meadowbrook_thicket', true), ('wisp_glass', 'elemental', 3, 'sallow_moss', true), ('yew_plume', 'plant', 0, 'quickthorn_maze', false)
+  ('hobbs_salt', 'raider', 1, 'hobbs_fell', false), ('hurlers_splinter', 'raider', 1, 'hobbs_fell', true), ('ice_shard', 'elemental', 1, 'the_icehouse', false),
+  ('jackdaw_hoard', 'vermin', 0, 'bellstone_cut', true), ('kennel_tag', 'beast', 2, 'pyre_field', true), ('kiln_door_hinge', 'undead', 2, 'lime_kilns', false),
+  ('knotted_tails', 'vermin', 0, 'millrace_sewer', false), ('kobold_scale', 'raider', 0, 'millrace_sewer', true), ('lamp_oil_flask', 'raider', 3, 'cobalt_delvings', true),
+  ('ledger_leaf', 'undead', 1, 'hasks_ford', true), ('lime_ball', 'raider', 2, 'the_tanyards', true), ('lime_shroud', 'undead', 2, 'lime_kilns', true),
+  ('loft_web', 'vermin', 0, 'wickstead', false), ('lookouts_whistle', 'raider', 2, 'krells_hold', true), ('marls_thorn_crown', 'plant', 2, 'ash_gardens', false),
+  ('maze_ticket', 'undead', 0, 'quickthorn_maze', true), ('mosslight_tendril', 'plant', 0, 'mosslight_glade', true), ('mudlark_hook', 'undead', 1, 'the_slake', true),
+  ('nibbs_ore', 'raider', 3, 'cobalt_delvings', false), ('nose_ring', 'beast', 2, 'the_tanyards', false), ('oilskin_scarf', 'raider', 3, 'gallowgate', true),
+  ('orchard_boar_tusk', 'beast', 0, 'wickstead', false), ('ox_yoke_pin', 'beast', 3, 'gallowgate', false), ('peat_brick', 'elemental', 3, 'sallow_moss', true),
+  ('pike_band', 'undead', 1, 'hasks_ford', false), ('pike_ferrule', 'undead', 2, 'pyre_field', true), ('pikemans_tabard', 'undead', 1, 'the_icehouse', true),
+  ('pit_rat_tail', 'vermin', 2, 'the_tanyards', false), ('pit_silt', 'undead', 0, 'bellstone_cut', true), ('pitch_knot', 'plant', 1, 'hobbs_fell', false),
+  ('priests_cord', 'raider', 2, 'krells_hold', false), ('prop_root', 'plant', 3, 'cobalt_delvings', false), ('rake_tine', 'undead', 2, 'pyre_field', true),
+  ('rat_incisor', 'vermin', 0, 'millrace_sewer', true), ('reek_jar', 'elemental', 3, 'charwood', true), ('rooks_moss_charm', 'raider', 0, 'mosslight_glade', false),
+  ('sallows_cotton', 'elemental', 3, 'sallow_moss', false), ('sergeant_spur', 'undead', 1, 'muster_barrows', true), ('shroud_pin', 'undead', 2, 'pyre_field', false),
+  ('skulkers_shiv', 'raider', 1, 'coppercap_warrens', true), ('slag_core', 'elemental', 2, 'lime_kilns', true), ('slag_glass', 'elemental', 1, 'greenfire_smelter', true),
+  ('sleet_ball', 'elemental', 1, 'the_icehouse', true), ('sluice_crust', 'raider', 0, 'mosslight_glade', false), ('smelters_tongs', 'raider', 1, 'greenfire_smelter', false),
+  ('smolder_coal', 'elemental', 3, 'charwood', false), ('snare_wire', 'raider', 0, 'mosslight_glade', true), ('soldiers_badge', 'undead', 3, 'sallow_moss', true),
+  ('soot_knot', 'elemental', 3, 'charwood', true), ('sowers_bag', 'raider', 2, 'ash_gardens', true), ('spitter_seed', 'plant', 2, 'ash_gardens', true),
+  ('split_rosehip', 'plant', 0, 'quickthorn_maze', true), ('spore_sac', 'plant', 3, 'cobalt_delvings', true), ('sump_membrane', 'vermin', 0, 'millrace_sewer', true),
+  ('toll_token', 'undead', 1, 'hasks_ford', false), ('torn_company_badge', 'raider', 0, 'wickstead', false), ('urn_shard', 'undead', 1, 'muster_barrows', true),
+  ('warrant_seal', 'undead', 2, 'pyre_field', false), ('whelp_milk_tooth', 'beast', 0, 'meadowbrook_thicket', true), ('wisp_glass', 'elemental', 3, 'sallow_moss', true),
+  ('yew_plume', 'plant', 0, 'quickthorn_maze', false)
 on conflict (item_id) do update set type = excluded.type, band = excluded.band, hunt_id = excluded.hunt_id, named = excluded.named;
 delete from public.hr_mold_grounds where hunt_id <> all (array['ash_gardens', 'bellstone_cut', 'charwood', 'cobalt_delvings', 'coppercap_warrens', 'gallowgate', 'greenfire_smelter', 'hasks_ford', 'hobbs_fell', 'krells_hold', 'lime_kilns', 'meadowbrook_thicket', 'mill_cellar', 'millrace_sewer', 'mosslight_glade', 'muster_barrows', 'pyre_field', 'quickthorn_maze', 'sallow_moss', 'the_icehouse', 'the_slake', 'the_tanyards', 'wickstead']);
 insert into public.hr_mold_grounds (hunt_id, band, pity_step) values
@@ -140,7 +140,7 @@ on conflict (rarity) do update set hours_pm = excluded.hours_pm;
 -- ── §4 SELF-CHECK (CLAUDE.md §4) ─────────────────────────────────────────────
 do $mig$
 begin
-  if (select count(*) from public.hr_mold_rules) <> 1 or (select count(*) from public.hr_mold_bands) <> 4 or (select count(*) from public.hr_mold_parts) <> 114
+  if (select count(*) from public.hr_mold_rules) <> 1 or (select count(*) from public.hr_mold_bands) <> 4 or (select count(*) from public.hr_mold_parts) <> 112
      or (select count(*) from public.hr_mold_grounds) <> 23 then raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   if exists (select 1 from public.hr_mold_parts p where not exists (select 1 from public.hr_items i where i.item_id = p.item_id)) then
     raise exception 'VERIFY(b): a part that is no item'; end if;
@@ -151,7 +151,7 @@ begin
     raise exception 'VERIFY(d): a client role reads the catalogue'; end if;
   if (select count(*) from public.hr_piece_value_hours h where h.rarity in ('mold', 'hearthforged')) <> 2 or public.hr_piece_store_bid('hearthforged', 20, 1) is null then
     raise exception 'VERIFY(e): a mold or a Hearthforged item has no price'; end if;
-  raise notice 'gen-hearth-molds: % parts on % grounds; all green', 114, 23;
+  raise notice 'gen-hearth-molds: % parts on % grounds; all green', 112, 23;
 end $mig$;
 
 -- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.

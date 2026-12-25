@@ -1217,8 +1217,8 @@ const MUTANTS = [
   ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
   ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],
-  ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'go = hunt || !lastCam || insetFresh || now !== stood;', 'go = true;'],
-  ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', 'go = hunt || !lastCam || insetFresh || now !== stood;', 'go = hunt || !lastCam || insetFresh;'],
+  ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
+  ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', '(hunt || fresh || was !== stood)', '(hunt || fresh)'],
   ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
 

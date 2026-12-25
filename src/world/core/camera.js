@@ -101,8 +101,6 @@ export function sameInset(a, b) {
    inset, is eased: the framing rules (centre, follow, keep the hero, no void) are not linear in the
    inset, so an eased inset still jumps where a rule switches over. */
 export const INSET_EASE_MS = 200;
-/* ...and in town, where a new inset waits for the hero's next step (canvas-backend.js frameBy), over this long, so it is lost in the walk. */
-export const WALK_EASE_MS = 600;
 
 /**
  * The camera `ms` after an inset change moved it from `from` toward `to` (art px): an ease-out

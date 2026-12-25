@@ -110,7 +110,7 @@ const learnedOf = (r, v, c) => {
 /* what learning a step gives and its press, under the step's own head or the Road's */
 function rankParts(v, p, r) {
   const after = changesFor(v, p, 'roads.after'), each = [sec(t('roads.each_rank')), ...fx(saysAll(r.rank, v.weapon))];
-  const first = p && firstLeft(v.b) ? [gap, sec(t('roads.first_steps', { n: ROAD_RULES.firstSteps })), ...fx(saysAll([FIRST_FX], v.weapon))] : [];
+  const first = p && firstLeft(v) ? [gap, sec(t('roads.first_steps', { n: ROAD_RULES.firstSteps })), ...fx(saysAll([FIRST_FX], v.weapon))] : [];
   return [...(after.length ? [more(each)] : each), ...first, ...after, ...(p ? [takeAct(v, p, t('roads.learn_ranks', { count: p.n }))] : [])];
 }
 const vowSays = (v, r) => [sec(t('roads.benefit')), ...fx(saysAll(r.vow.fx, v.weapon)), gap, sec(t('roads.drawback')), ...fx(saysAll(r.vow.cost, v.weapon), true)];

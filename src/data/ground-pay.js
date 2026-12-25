@@ -45,7 +45,7 @@
 // Level XP and holds unchanged. Then the four's rows, every open ground, measured again on seed 0 with heroes at live combat skills, which hold deeper.
 // PAST THE LAST LEVEL (2026-12-25; ground-rates.js fadeSteps, solved): every row past a ground's band played again on its new steps, every shape (--past, seed 1),
 // on the grounds whose steps moved; the Sewer, the Glade, the Warrens, the Smelter, Hask's Ford, the Slake and the Pyre Field kept theirs. Inside a band nothing moved.
-// THE SEWER PAST LEVEL 9 AFTER THE FIRST ARMOR SET (2026-12-25; amount.js bareBp, danger.js hpPm): every shape's Level XP and gold times 1.08, what the lighter monsters
+// THE SEWER PAST LEVEL 9 AFTER THE FIRST ARMOR SET (2026-12-25; amount.js firstBonus): every shape's Level XP and gold times 1.08, what the first pieces and Talents
 // give a dressed company there (three shapes, both bars, the same seed with and without them). To Level 9, and in the Mill Cellar, the change reads inside the rule's band: those rows stand.
 // PURE ESM. Data only.
 // THE EARLY ORDER PAYS (the designer, 2026-12-22; src/data/danger.js): Wickstead on its raised pay, the Sewer on its first Levels', and the Thicket

@@ -30,10 +30,9 @@ export const ROAD_RULES = Object.freeze({
   secondRoadLevel: 100,   // a second Road past `half`, and
   secondVowLevel: 200,    // its Vow
   /* THE FIRST STEPS COUNT MORE (owner 2026-12-25: early Talents worth 10 to 15%): each of the first `firstSteps` a hero learns on the weapon in its
-     hands gives back `firstStepBp` of its damage beside its own row, hundredths of a percent (road-rows.js firstStepsShort). All of them are in by
-     Level 6, so no later hero's numbers move */
+     hands adds `firstStepBp` to its damage on the two starting grounds beside its own row, hundredths of a percent (src/data/amount.js firstBonus) */
   firstSteps: 3,
-  firstStepBp: 140,
+  firstStepBp: 150,
   half: 7,                // steps every Road may be walked; past them is a hero's main Road
   /* the points of the first sixty Levels: a Road Point every even one, a Hearth Point every odd one from 3 */
   roadPoints: 26,

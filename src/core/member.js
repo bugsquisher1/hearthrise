@@ -33,7 +33,7 @@ import { BASIC_EFFECT_SHARE } from '../data/supply-basics.js';
 import { LANE_OF } from './hunt/conditions.js';
 import { gearPartPm } from './hunt/danger.js';
 import { strengthPartPm } from './strength-part.js';
-import { defenseGearPm, ammoStepsOf, bareBpOf } from './hunt/amount.js';
+import { defenseGearPm, ammoStepsOf, emptyBpOf } from './hunt/amount.js';
 import { AMOUNT } from '../data/amount.js';
 import { skillLevelPm, usualSkillPm, skillPartPm } from './bands.js';
 import { resistProfile } from './elements.js';
@@ -168,8 +168,8 @@ export function heroSnapshot(state, c) {
   /* (ammo the worn weapon has no use for, a whetstone on a bow, adds nothing, as its typed bonus does not) */
   const ammoSt = ammoRow && ammoStrength(ammoRow, c.equipment, c.items, c.profile || DEFAULT_PROFILE) > 0 ? ammoStepsOf(ammo) : 0;
   const bare = defenseGearPm(c.equipment, c.items, null, false);
-  /* WHAT ITS EMPTY ARMOR SLOTS COST ITS BLOWS (data/amount.js bareBp), only on a hero with one empty */
-  const bareBp = bareBpOf(c.equipment);
+  /* WHAT ITS EMPTY FIRST SLOTS LEAVE OF THE STARTING GROUNDS' BONUS (amount.js firstBonus), only on a hero with one empty */
+  const emptyBp = emptyBpOf(c.equipment);
   const temperPm = { offense: itemsPm - gearPartPm(c.equipment, c.items, null, false), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm };
   const wt = (c.eq && c.eq.weaponType) || 'neutral';
   /* a grimoire is a magic weapon with a smaller blow of its own (its curses are the rest of its damage); a scythe an axe with a heavier one */
@@ -185,7 +185,7 @@ export function heroSnapshot(state, c) {
     ...(ammoSt ? { ammoSt } : {}), ...(temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
     /* THE BANE (src/core/bane.js baneIndex), the same: what its moves read (damage.js moveBanePm; a swing's is in its rolls), only on a hero that wears one */
     ...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),
-    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(bareBp ? { bareBp } : {}) };
+    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(emptyBp ? { emptyBp } : {}) };
 }
 
 /* THE SET A FIGHT IS PRICED BY (Tyler 2026-10-23: runes fuel SPELLS only, caster basics cost mana): the
@@ -570,7 +570,7 @@ function shotItemsOf(hero) {
 
 /* A peer's jewelry perks, as numbers like its rungs (combat-sim.js syncUnit), so the browser lands its blows and casts as the server does;
    its own heal (selfHealPm), so its HP climbs in the browser as on the server, and what its gear adds to every blow and heal (mightPm). */
-const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}), ...(snap.bareBp ? { bareBp: snap.bareBp } : {}),
+const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}), ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}),
   ...(snap.followPm ? { followPm: snap.followPm } : {}), ...(snap.surgePm ? { surgePm: snap.surgePm } : {}), ...(snap.focusPm ? { focusPm: snap.focusPm } : {}),
   ...(snap.resistPm ? { resistPm: snap.resistPm } : {}), ...(snap.skillPlus ? { skillPlus: snap.skillPlus } : {}) });
 

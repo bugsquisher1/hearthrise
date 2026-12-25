@@ -170,7 +170,7 @@ async function rules(root) {
     const B = await imp('src/core/buffs.js'), live = B.buffQueueFromServer([meal], Date.now());
     const ranks = Object.fromEntries(['weapon', 'helmet', 'body', 'pants', 'boots', 'gloves', 'shield'].map((k) => [k, 5]));
     const more = { 'a whole armor set': [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets', belt: 'dawn_belt' }], jewelry: [{ ...base, earrings: 'dawn_earrings', necklace: 'dawn_necklace', ring1: 'dawn_ring', ring2: 'dawn_ring' }],
-      Temper: [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets' }, { temper: ranks }], 'a Catacombs helmet': [{ ...base, helmet: helm }], 'a whetstone': [{ ...base, ammo: 'dawn_whetstone' }], 'a damage meal': [base, { buffs: [meal], live }] };
+      Temper: [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs' }, { temper: ranks }], 'a Catacombs helmet': [{ ...base, helmet: helm }], 'a whetstone': [{ ...base, ammo: 'dawn_whetstone' }], 'a damage meal': [base, { buffs: [meal], live }] };
     for (const [what, [eq, o]] of Object.entries(more)) {
       if (Object.values(eq).some((id) => !ITEMS[id])) { fails.push('CS-G1 fixture: no such item in ' + JSON.stringify(eq)); continue; }
       const r = check('a hero with ' + what, at(eq, o)).s, was = o && o.temper ? at(eq).s : one;

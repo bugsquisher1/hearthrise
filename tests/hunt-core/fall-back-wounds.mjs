@@ -35,7 +35,7 @@ const impBare = (root, p) => import(pathToFileURL(join(root, p)).href);
 const { PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 
 /* the designer's acceptance lines (12-targets.md section 10 NK-1) */
-const SEWER_MIN = 80;   // (60 -> 80, 2026-12-25: with the Sewer's lighter monsters a healed-at-once pack still gave 44 to 67 kills, the shipped rule 106)
+const SEWER_MIN = 60;
 const HASK_MAX_MIN = 20;
 
 const load = async (root) => {
@@ -192,9 +192,7 @@ function haskFights(P, G, DG, windowMs) {
   const start = DG.DANGER_GROUNDS[id].floorStep - DG.DANGER.startMargin;
   const fights = []; let open = null;
   /* (Balanced: on a tank's default, Defensive since 2026-12-22, he holds every fight and nothing breaks off) */
-  /* (the fixture's Level 55 tank with legs on, item Level 0: an empty slot costs its blows, data/amount.js bareBp) */
-  const equipment = { weapon: 'mithril_sword', shield: 'coppercap_shield', body: 'mithril_platebody', helmet: 'steel_helm', pants: 'apprentice_pants' };
-  P.run(id, 55, ['tank'], { spanMs: 3 * 3600000, windowMs, equipment, options: () => ({ stance: 'balanced' }), plan: { risk: 'steady', danger: start }, bag: () => ({ cooked_shrimp: { loaded: 5000 } }),
+  P.run(id, 55, ['tank'], { spanMs: 3 * 3600000, windowMs, options: () => ({ stance: 'balanced' }), plan: { risk: 'steady', danger: start }, bag: () => ({ cooked_shrimp: { loaded: 5000 } }),
     onWindow: (out) => { for (const e of out.events || []) {
       const b = out.units && out.units[e.t];
       /* a fall back while he stands hurt (danger.js: a pull's end read under the stance's line), whatever it does to his barrow */

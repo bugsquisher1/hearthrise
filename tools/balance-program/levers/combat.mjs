@@ -806,14 +806,14 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'reference: the reference company at a gap of 0'], ['tests/hunt-core/amount.mjs', 'snapshot: a hero carries its weapon\'s top']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),
     ev: 'MEASURED (the fit: .scratch ref-blows on set/v0.2.144 + foundations; the reference Muster four held 608 +- 17 on it, 2 seeds x 4 h)' }),
-  L('amount.bare-slots', 'base-damage', 'global', 'What an empty helmet, legs or boots slot costs a hero\'s blows', {
-    at: [at('src/data/amount.js', 'bareBp: Object.freeze({ helmet: 300, pants: 350, boots: 250 }),'), at('src/core/hunt/amount.js', 'const bareShare = (u) => (u.bareBp > 0 ? (10000 - u.bareBp) / 10000 : 1);')],
-    def: 'every blow of a hero x (1 - the sum of its empty slots\' bareBp / 10000); any piece in the slot, whatever its item Level, gives it back; heals and blows taken never read it',
-    range: 'hundredths of a percent, 700 to 1200 together: the first armor set is worth 10 to 15% XP an hour (owner 2026-12-25). DANGER_GROUNDS hpPm of the Mill Cellar and the Sewer carries it with ROAD_RULES.firstStepBp, so a new hero kills as fast as before',
-    touches: 'a hero\'s first hours, and nobody who wears all three', out: KILL, f: ['C-HERO-POWER'],
-    tests: [['tests/hunt-core/amount.mjs', 'bare: an empty slot costs its share, a dressed hero nothing']], testReads: ['AMOUNT'],
+  L('amount.first-bonus', 'base-damage', 'global', 'What the first helmet, legs and boots add to a hero\'s blows on the two starting grounds', {
+    at: [at('src/data/amount.js', 'firstBonus: Object.freeze({'), at('src/core/hunt/amount.js', 'export const firstBonus = (g, u) =>')],
+    def: 'on the Mill Cellar and the Sewer every blow of a hero x (1 + (its filled slots\' shares + its first Road Talents\' firstStepBp) / 10000); never under 1, and 1 on every other ground; heals and blows taken never read it',
+    range: 'hundredths of a percent, 350 to 600 together: with the first Talents about 10 to 15% XP an hour for a party that hunts the Sewer (owner 2026-12-25)',
+    touches: 'a hero\'s first hours', out: KILL, f: ['C-HERO-POWER'],
+    tests: [['tests/hunt-core/amount.mjs', 'first: a filled slot adds its share there, an empty one takes nothing anywhere']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'every matrix kit wears all three pieces'),
-    ev: 'MEASURED (2026-12-25, 36 Sewer cells at Level 7, 4 seeds x 2 h: the set adds 9 to 14% alone, 10 to 13% in twos and fours; axes 4%, a lone healer 19%)' }),
+    ev: 'MEASURED (2026-12-25; docs/design/redesign/12-targets.md section 43)' }),
   L('amount.pressure', 'monster-stats', 'global', 'What a monster\'s row blow lands at a gap of 0', {
     at: [at('src/data/amount.js', 'pressurePm: 450,')],
     def: 'on the scale a monster\'s blow is its row\'s blow at the step x pressurePm / 1000 x refHealth(hero Level) / refHealth(ground refLevel) x (1 + powerStep) ^ (the ground\'s reference rating - the hero\'s armor or ward rating): the armor chain (dodge, absorb, ward, the 60% cap) is gone on the scale, and this one number stands where it took 40 to 50% of a blow at the reference company',

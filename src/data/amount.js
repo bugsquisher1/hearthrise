@@ -34,10 +34,10 @@
 //                  it was. A move's own share (abilities.js hitRange, healPm) multiplies it. The item Level moves it only through the rating
 //   fitLevel       the Level blowTopBp was fitted at (Muster Barrows' reference company): the pipeline's reference output reads the measured
 //                  table there and holds that share of a reference health at every Level (src/core/reference-company.js 'steps')
-//   bareBp         THE FIRST ARMOR SET (owner 2026-12-25: early gear worth 10 to 15%). Its pieces are item Level 0, as an empty slot is, so a whole
-//                  set added no power to a hunt. An empty helmet, legs or boots slot takes this much off every blow, hundredths of a percent;
-//                  filled, by any piece, none. The body and weapon are the hero's own from the start. The two starting grounds' monsters are
-//                  that much lighter (danger.js hpPm), so a new hero kills as fast as before and a dressed one faster
+//   firstBonus     THE FIRST ARMOR SET AND TALENTS (owner 2026-12-25: early gear and Talents worth 10 to 15%). The set is item Level 0, as an empty
+//                  slot is, so it added no power to a hunt. On the two starting grounds a filled helmet, legs or boots slot adds this much to
+//                  every blow, hundredths of a percent, and the first Road Talents their own (roads.js firstStepBp). A bonus only: nobody hits
+//                  softer for an empty slot, and on every other ground nothing moves
 //   pressurePm     D-3, THE MONSTER SIDE'S CALIBRATION: what share of its row's blow a monster lands at a gap of 0. Today's armor chain took
 //                  40 to 50% of a blow at the reference company (mitigation.js: a heavy front's absorb at its 60% cap, a medium back's 50%
 //                  dodge, a light back's ward under the cap); the chain is gone on the scale, and this one number puts the reference
@@ -77,7 +77,7 @@ export const AMOUNT = Object.freeze({
   rollSpreadPm: 200,
   fitLevel: 60,
   blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, neutral: 580 }),
-  bareBp: Object.freeze({ helmet: 150, pants: 200, boots: 100 }),
+  firstBonus: Object.freeze({ grounds: Object.freeze(['mill_cellar', 'millrace_sewer']), slots: Object.freeze({ helmet: 160, pants: 210, boots: 110 }) }),
   pressurePm: 450,
   defenseSplit: Object.freeze({
     heavy: Object.freeze({ armorSteps: 15, wardSteps: -15, shieldArmorSteps: 52 }),

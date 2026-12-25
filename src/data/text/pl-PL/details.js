@@ -106,6 +106,7 @@ export const DETAILS = {
   ranged_strength_tip: 'Zwiększa obrażenia zadawane bronią dystansową.',
   magic_strength_tip: 'Zwiększa obrażenia i leczenie przy użyciu broni magicznej.',
   plus_dealt: '{pct} obrażeń i leczenia za każdy poziom umiejętności.',
+  first_damage: 'Obrażenia w Piwnicy Młyna i Kanałach',
   plus_taken: '{pct} otrzymywanych obrażeń za każdy poziom umiejętności.',
   equip_on: 'Załóż na postać {hero}',
   replace: 'Zastąp: {item}',

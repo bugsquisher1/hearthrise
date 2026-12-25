@@ -2323,23 +2323,19 @@ First hours: the mixed four at the reference Level, 6 seeds x 2 h from the floor
 
 **Why they were not.** XP an hour follows damage about one for one in the Sewer, and taking less damage earns nothing there. The first set is item Level 0, as an empty slot is, so it added no steps, and gear counting twice (`POWER.groundGearPm`) adds nothing to it. Six Talent points added 2 to 3% damage.
 
-**The rule.** An empty helmet, legs or boots slot costs a hero 1.5, 2 and 1% of its damage (`src/data/amount.js` `bareBp`). Each of the first three Road Talents on the weapon in hand gives 1.4% damage beside its own number (`src/data/roads.js` `firstStepBp`). Monsters of the two starting grounds have 8.5% less health (`hpPm`: Mill Cellar 390 to 357, Sewer 1000 to 915), so a new hero earns what it did and a prepared one more. A hero with all three pieces and three Road Talents plays as before everywhere else.
+**The rule.** In the Mill Cellar and the Sewer only, a filled helmet, legs or boots slot adds 1.6, 2.1 and 1.1% damage (`src/data/amount.js` `firstBonus`), and each of the first three Road Talents on the weapon in hand 1.5% (`src/data/roads.js` `firstStepBp`). It is a bonus and never a cost: a hero with neither hits as before on every ground, and nothing changes past the Sewer, where changing weapon or leaving a slot empty costs what it always did. (The first build of 2026-12-25 took damage from empty slots and lightened the two grounds' monsters. It left some heroes below where they were, so it was replaced.)
 
 **The sizes.** Settled on top of stronger gear and Bold to Depth 35 (950d8be512), on the party real players bring: 20 of the first 25 heroes live hunted the Sewer in a four on Steady, climbing. No live party of Levels 5 to 9 could be copied (one such hero), so the four is a made one. Sewer, 6 seeds x 2 h, XP an hour over the same four in starter gear with no Talents, as set / Talents / both:
 
 | Four | Without this change | Half (chosen) | Twice that |
 |---|---|---|---|
-| Steady, climbing, Level 6 | 3 / 2 / 4% | 9 / 9 / 14% | 15 / 14 / 26% |
+| Steady, climbing, Level 6 | 3 / 2 / 4% | 9 / 8 / 13% | 15 / 14 / 26% |
 | Steady, climbing, Level 8 | 2 / 4 / 5% | 5 / 8 / 14% | 14 / 16 / 27% |
-| Bold, climbing, Level 6 | 5 / 6 / 8% | 10 / 9 / 16% | |
-| Bold, climbing, Level 8 | 6 / 9 / 10% | 8 / 12 / 18% | |
-| Bold at Depth 25, Level 6 | 11 / 8 / 14% | 18 / 16 / 26% | 32 / 31 / 45% |
-| Bold at Depth 25, Level 8 | 12 / 19 / 20% | 19 / 22 / 29% | 21 / 25 / 36% |
+| Bold, climbing, Level 6 | 5 / 6 / 8% | 9 / 10 / 17% | |
+| Bold, climbing, Level 8 | 6 / 9 / 10% | 11 / 16 / 21% | |
+| Bold at Depth 25, Level 6 | 11 / 8 / 14% | 14 / 8 / 24% | 32 / 31 / 45% |
+| Bold at Depth 25, Level 8 | 12 / 19 / 20% | 21 / 24 / 31% | 21 / 25 / 36% |
 
-The starter four earned within 2% of what it did, and deaths were no higher. The way out of the Mill Cellar is still 18 kills for each of the six start sets. The Hunts window: a dressed four earns about 8% more in the Sewer than without this change, inside the pay rule's 10%; only the Sewer's rows past Level 9, already behind, move with it (x 1.08, told by 3011).
-
-**Found, not caused by it.** On the joined gear and Strength a lone hammer nets about 2.0 times the wage in the Sewer (2.1 with this change), past the 1.6 that `tests/ground-advice.mjs` GA-SOLO allows; that test reads the stored rows, which still say 1.58.
+Played on the same seeds with and without the bonus, a hero in starter gear with no Talents has identical XP, gold and kills in the Sewer and the Mill Cellar, and so have starter and dressed companies in the Thicket, Mosslight Glade and Muster Barrows. A dressed four earns about 8% more in the Sewer than without it, inside the pay rule's 10%; only the Sewer's rows past Level 9, already behind, move with it (x 1.08, told by 3011).
 
 **The party already pays.** Each hero of a four earns 1.5 to 2.2 times what it earns alone, a tank and healer 1.2 and 1.4, so nothing was added there.
-
-**What it costs.** A hero who goes to the Thicket with those three slots empty hits 4.5% softer than before until they are filled.

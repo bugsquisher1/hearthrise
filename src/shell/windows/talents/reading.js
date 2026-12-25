@@ -20,6 +20,7 @@ import { hasText, t } from '../../../render/player-text.js';
 import '../../../data/text/late/roads.js';
 import { MINUS } from '../../../render/format.js';
 import { dec, joinWords } from '../../../data/lang.js';
+import { HUNT_INDEX } from '../../../data/hunts.js';
 import { huntOpenIn } from '../../../session/roster-read.js';
 import { buildOf, talentsOf } from '../../../session/talent-sections.js';
 
@@ -144,10 +145,8 @@ export const limitOf = (key) => LIMITS[key] || 0;
 /** Does a total stand at its limit? A limit holds what helps, never a drawback. */
 export const atLimit = (key, bp) => goodOf(key, bp) > 0 && !!limitOf(key) && Math.abs(bp) >= limitOf(key);
 
-const walkedOf = (b) => Object.values(b.steps).reduce((a, n) => a + n, 0);
-const firstBp = (b) => ROAD_RULES.firstStepBp * Math.min(ROAD_RULES.firstSteps, walkedOf(b));
-/** Is the next Road step of build `b` one of the first few that add damage of their own? */
-export const firstLeft = (b) => walkedOf(b) < ROAD_RULES.firstSteps;
+/** Does the next Road step of build `b` add damage of its own on the two starting grounds (src/data/amount.js firstBonus), at their Levels? */
+export const firstLeft = (v) => v.now <= HUNT_INDEX.millrace_sewer.band[1] && Object.values(v.b.steps).reduce((a, n) => a + n, 0) < ROAD_RULES.firstSteps;
 export const FIRST_FX = Object.freeze({ k: 'dealt', bp: ROAD_RULES.firstStepBp });
 
 /** Every number build `b` adds up to, by its key: { key, bp (held to the hero's own limit), src: [[the row's name, bp]] }. */
@@ -159,9 +158,6 @@ export function totalsOf(b) {
     x.src.push([sourceName(b, e.from), e.bp, e.from]);
     out.set(key, x);
   }
-  /* the first Road steps' own damage (road-rows.js firstStepsShort), beside what each of them gives */
-  const first = firstBp(b);
-  if (first) { const x = out.get('dealt') || { key: 'dealt', bp: 0, src: [] }; x.bp += first; x.src.push([t('roads.first_steps', { n: ROAD_RULES.firstSteps }), first, 'first:road']); out.set('dealt', x); }
   for (const x of out.values()) { x.bp = heldAt(x.key, Math.round(x.bp)); if (!x.bp) out.delete(x.key); }
   return out;
 }

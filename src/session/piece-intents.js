@@ -14,6 +14,7 @@
 //   givePiece(account, cs, piece, to)          hr_piece_give (1267-piece-give.sql) to `to`, one of the heroes the section names under the
 //                                              piece's `give` ({ user, slot }); the server re-proves the seat, the friendship, the 48 h, once ever
 //                                              and the day's three, and the answer is the giver's envelope
+//   lockPieces(account, cs, pieces, locked)   hr_piece_lock (2950-rare-lock.sql): the account's pieces locked or unlocked, any time
 //   storePieces(account, cs, pieces, stored)   hr_piece_store (1512-rare-storage.sql): free pieces into Storage (true) or stored ones out of it, in town only
 //                                              (1627-rare-storage-town.sql)
 // ════════════════════════════════════════════════════════════════════════
@@ -71,10 +72,20 @@ export function givePiece(account, cs, piece, to) {
   return ask(account, cs, 'piece_give', (server) => server.rpc('hr_piece_give', { p_slot: cs.slot, p_piece: piece.id, p_to_user: to.user, p_to_slot: to.slot, p_idem: newIdem() }));
 }
 
+const idsOf = (pieces) => (Array.isArray(pieces) ? pieces.map((p) => String(p && p.id)) : []);
+const goodIds = (ids) => ids.length > 0 && ids.length <= 200 && ids.every((id) => ID.test(id)) && new Set(ids).size === ids.length;
+/** Lock pieces, or unlock them (2950-rare-lock.sql): all of them or none, and again is no change, so no key. */
+export function lockPieces(account, cs, pieces, locked) {
+  const ids = idsOf(pieces);
+  if (!goodIds(ids)) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return ask(account, cs, 'piece_lock', (server) => server.rpc('hr_piece_lock', { p_slot: cs.slot, p_pieces: ids, p_locked: locked === true }))
+    .then((r) => (r.ok ? r : Object.assign(r, { verb: 'piece_lock' })));
+}
+
 /** Put the account's free pieces in Storage, or take them out (1512-rare-storage.sql): all of them or none, and again is no change, so no key. */
 export function storePieces(account, cs, pieces, stored) {
-  const ids = Array.isArray(pieces) ? pieces.map((p) => String(p && p.id)) : [];
-  if (!ids.length || ids.length > 200 || !ids.every((id) => ID.test(id)) || new Set(ids).size !== ids.length) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  const ids = idsOf(pieces);
+  if (!goodIds(ids)) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return ask(account, cs, 'piece_store', (server) => server.rpc('hr_piece_store', { p_slot: cs.slot, p_pieces: ids, p_stored: stored === true }))
     .then((r) => (r.ok ? r : Object.assign(r, { verb: 'piece_store' })));
 }

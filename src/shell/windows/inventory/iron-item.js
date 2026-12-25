@@ -59,8 +59,8 @@ export function itemHtml() {
 const sec = (title, side = '') => '<div class="it-sec">' + IK.sec(title) + (side ? '<span class="it-side">' + side + '</span>' : '') + '</div>';
 
 /* ── the head: the picture, the name, what it is, and the numbers asked for first ── */
-function headHtml(st, ctx, sub, price, sold) {
-  const { id, piece } = sub, it = ITEMS[id] || {}, locked = !!(st.rules && st.rules.locked.has(id)), out = [];
+export function headHtml(st, ctx, sub, price, sold) {
+  const { id, piece } = sub, it = ITEMS[id] || {}, locked = piece ? piece.locked : !!(st.rules && st.rules.locked.has(id)), out = [];
   const small = (act, glyph, label, on, off) => '<button type="button" class="hh-tool is-link it-small' + (on ? ' is-lit' : '') + '" data-hs-act="' + act + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (off ? ' disabled' : '') + '>'
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
   const il = piece ? pieceLevel(piece) : sub.itemLevel;
@@ -76,7 +76,7 @@ function headHtml(st, ctx, sub, price, sold) {
   else if (price === null && !sub.slot && st.shop) out.push(IK.row(t('details.shop_value'), t('details.no_value')));
   if (price !== null && sub.qty > 1 && !sold) out.push(IK.row(t('details.stack_value'), gold(price * sub.qty), { tone: 'gold' }));
   const link = ctx.account && ctx.account.social && !piece ? small('m-link', 'uiChat', t('details.link'), false) : '';
-  const lock = piece || sub.slot ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, !st.rules || st.sc.pending);
+  const lock = sub.slot && !piece ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, (!piece && !st.rules) || st.sc.pending);   // a Rare's is its own row's, worn or not (2950)
   return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'
     + '<div class="it-name"><b class="it-title ' + (piece ? pieceGem(piece) : '') + '">' + esc(piece ? pieceName(piece) : itemName(id)) + '</b>'
     + '<small>' + (piece ? '<i class="' + pieceGem(piece) + '">' + esc(standingWord(piece)) + '</i> ' : '') + esc(typeWords(id, piece)) + '</small>'

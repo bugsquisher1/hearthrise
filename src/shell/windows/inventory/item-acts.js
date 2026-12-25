@@ -12,7 +12,7 @@ import { ITEMS } from '../../../data/items.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { nameOf } from '../../../session/item-sections.js';
-import { sellPiece, breakPiece, givePiece } from '../../../session/piece-intents.js';
+import { sellPiece, breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lateImport } from '../../../utils/late-import.js';
 import { breakParts } from '../../../core/break-down.js';
 import { runIntent, refusalText } from '../../intent-words.js';
@@ -89,6 +89,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   if (action === 'it-close') { open(sc, {}); repaint(); return true; }
   const sub = subjectOf(st);
   if (!sub || el.disabled) return false;
+  if (action === 'm-lock' && sub.piece) { lockRare(st, sub, repaint); return true; }
   if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub, action === 'm-give' ? HANDED : null); sc.ask = null; } return false; }
   if (sc.pending) return true;
   const D = itemDoors, send = (fn, busy, done, at) => speak(st, repaint, fn, busy, done, at);
@@ -115,6 +116,14 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-rule': sc.ask = null; D.doRule(st, sub.id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }
+}
+
+/* a cell of identical Rares locks whole, as a stack does (2950-rare-lock.sql); the lock on the cell and the lit press are the answer */
+function lockRare(st, sub, repaint) {
+  if (st.sc.pending) return;
+  const on = !sub.piece.locked;
+  st.sc.ask = null;
+  speak(st, repaint, () => lockPieces(st.account, st.cs, sub.same || [sub.piece], on), t(on ? 'satchel.locking' : 'satchel.unlocking'), null, 'item');
 }
 
 /* one subject at a time; the slot's list and an old answer leave with the last one */

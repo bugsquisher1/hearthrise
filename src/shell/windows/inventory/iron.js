@@ -28,7 +28,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
 import { piecesOf, freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
-import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { glyphSvg, itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
@@ -97,7 +97,7 @@ export function ironHtml(g) {
 }
 
 const pieceCell = (g, p) => '<li class="hw-pocket ik-sock ' + pieceGem(p) + '" role="option" tabindex="0" draggable="true" data-hs-act="piece-open" data-item="' + esc(p.base)
-  + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(g, p) + '</span><b class="hw-count"></b><small class="hw-barkey hw-need"></small></li>';
+  + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(g, p) + '</span><b class="hw-count"></b><span class="hw-lock">' + glyphSvg(g, 'uiLock') + '</span><small class="hw-barkey hw-need"></small></li>';
 
 /* The sockets with nothing in them: every space the server's cap leaves on All (grid.js freeSpaces), else enough to finish the view. */
 function empties(st, filled, form, over) {
@@ -114,9 +114,10 @@ function patchCells(root, st, ctx, rare) {
   patchBagCells(root, st, ctx, list, {
     piece: (p) => element(ctx.doc, pieceCell(ctx.glyphs, p)),
     patchPiece: (li, p) => {
-      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + patchNeed(li, st.cs, p.base) + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
+      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + (p.locked ? t('satchel.locked') : '') + patchNeed(li, st.cs, p.base) + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
       text(li.querySelector('.hw-count'), n > 1 ? String(n) : '');
       attr(li, 'aria-label', words);
+      cls(li, 'is-locked', p.locked);
       cls(li, 'is-cur', st.sc.piece === p.id);
       attr(li, 'aria-selected', String(st.sc.sel.has(rareKey(p.id))));
     },

@@ -38,13 +38,13 @@ export function patchShelf(el, ctx, sc) {
   /* one chest needs no tabs */
   markup(store.querySelector('.ah-chests'), s.chests.length < 2 ? '' : IK.tabs(IK.tab(t('allheroes.all_chests'), { on: !s.at, act: 'ah-chest', attrs: { 'data-chest': '' } })
     + s.chests.map((c) => IK.tab(shortName(c), { on: s.at === c.id, act: 'ah-chest', attrs: { 'data-chest': c.id, 'data-drop': 'store' } })).join('')));
-  markup(store.querySelector('.ik-grid'), s.rares.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p })).join('')
+  markup(store.querySelector('.ik-grid'), s.rares.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p, locked: p.locked })).join('')
     + stacks.map((r) => cellHtml(ctx, null, { key: 's:' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id) })).join(''));
   text(store.querySelector('.ah-none'), s.list.length || s.rares.length ? '' : t(s.used ? 'allheroes.no_match' : 'allheroes.storage_none'));
   const rares = el.querySelector('.ah-rares'), list = raresView(ctx, sc), seals = unopenedOf(ctx.character).length, b = rares.querySelector('.ah-seals');
   prop(b, 'hidden', !seals);
   text(b, seals ? t('allheroes.sealed', { count: seals }) : '');
-  markup(rares.querySelector('.ik-grid'), list.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p })).join(''));
+  markup(rares.querySelector('.ik-grid'), list.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p, locked: p.locked })).join(''));
   text(rares.querySelector('.ah-none'), list.length || seals ? '' : t(sc.query || sc.tab !== 'all' ? 'allheroes.no_match' : 'allheroes.rares_none'));
   paintFaces(el, ctx);
 }

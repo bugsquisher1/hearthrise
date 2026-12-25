@@ -16,7 +16,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { heroTitle } from '../../hero-title.js';
 import { bagOf } from '../../../session/item-sections.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
-import { sellPiece } from '../../../session/piece-intents.js';
+import { sellPiece, lockPieces } from '../../../session/piece-intents.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { kindOf, lootSale, saleMoved, saleTerms, sellPlan, upgradeNeeds } from '../../bag-model.js';
@@ -53,7 +53,7 @@ const socket = (ctx, item, given) => {
 /** The tray: { groups: [head, html], picked } of what the hero holds. */
 function trayHtml(ctx, st, view, sales) {
   const bids = st.shop ? st.shop.bids : new Map();
-  const rares = sales.pieces.map((s) => socket(ctx, s.piece, { key: 'piece:' + s.piece.id, id: s.piece.base, on: view.good === 'piece:' + s.piece.id, q: 1, off: s.price === null, name: pieceName(s.piece), tag: s.price === null ? t('stall.no_price') : gold(s.price) }));
+  const rares = sales.pieces.map((s) => socket(ctx, s.piece, { key: 'piece:' + s.piece.id, id: s.piece.base, on: view.good === 'piece:' + s.piece.id, q: 1, locked: s.piece.locked, off: s.piece.locked || s.price === null, name: pieceName(s.piece), tag: s.piece.locked ? t('stall.locked') : s.price === null ? t('stall.no_price') : gold(s.price) }));
   const lots = SELL_GROUPS.map(([g, head]) => [t(head), st.items.filter((r) => groupOf(r.id) === g).map((r) => {
     const locked = isLocked(st, r.id), pays = bids.has(r.id);
     return socket(ctx, r.id, { key: 'item:' + r.id, id: r.id, on: view.good === 'item:' + r.id, q: r.qty, locked, off: locked || !pays, name: itemName(r.id), tag: locked ? t('stall.locked') : pays ? gold(bids.get(r.id) * r.qty) : t('stall.no_price') });
@@ -101,8 +101,9 @@ function stackHtml(ctx, st, sc, view, r) {
 function rareHtml(ctx, st, sc, s, sales) {
   const p = s.piece, pan = headHtml(pieceName(p), standingWord(p) + ' ' + typeWords(p.base) + (levelWords(p) ? ' · ' + levelWords(p) : ''), t('stall.sec_spare'), ' is-' + p.rarity)
     + statsHtml(p.base) + (traitWords(p) ? '<p class="sp-desc">' + esc(traitWords(p)) + '</p>' : '');
-  const foot = IK.sec(t('stall.sec_sale')) + pairsHtml([[t('stall.shop_pays'), s.price === null ? t('stall.nothing') : gold(s.price), { tone: s.price === null ? '' : 'gold' }], [t('stall.rares_left'), whole(sales.left)]])
-    + '<div class="sp-acts">' + IK.btn(s.why ? t('stall.sell') : t('stall.sell_for', { price: gold(s.price) }), { act: 'sell-piece', primary: !s.why, off: sc.pending || !!s.why, cls: 'is-wide', attrs: { 'data-piece': p.id, 'data-off-why': s.why } }) + '</div>' + saidHtml(sc.msg || s.why);
+  const foot = IK.sec(t('stall.sec_sale')) + pairsHtml([[t('stall.shop_pays'), p.locked ? t('stall.unlock_first') : s.price === null ? t('stall.nothing') : gold(s.price), { tone: p.locked || s.price === null ? '' : 'gold' }], [t('stall.rares_left'), whole(sales.left)]])
+    + '<div class="sp-acts">' + IK.btn(s.why ? t('stall.sell') : t('stall.sell_for', { price: gold(s.price) }), { act: 'sell-piece', primary: !s.why, off: sc.pending || !!s.why, attrs: { 'data-piece': p.id, 'data-off-why': s.why } })
+    + IK.btn(t(p.locked ? 'stall.unlock' : 'stall.lock'), { act: 'lock', off: sc.pending, attrs: { 'data-piece': p.id } }) + '</div>' + saidHtml(sc.msg || (p.locked ? '' : s.why));
   return { item: p, pan, foot };
 }
 
@@ -166,6 +167,11 @@ export function actSell(ctx, st, sc, view, action, el, repaint) {
     const s = pieceSales(cs).pieces.find((x) => x.piece.id === el.getAttribute('data-piece'));
     sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;
     repaint();
+    return true;
+  }
+  if (action === 'lock' && el.hasAttribute('data-piece')) {
+    const s = pieceSales(cs).pieces.find((x) => x.piece.id === el.getAttribute('data-piece')), on = !!s && !s.piece.locked;
+    if (s) runIntent(sc, repaint, () => lockPieces(ctx.account, cs, [s.piece], on), t(on ? 'stall.locking' : 'stall.unlocking'), () => t(on ? 'stall.locked_done' : 'stall.unlocked_done', { item: pieceName(s.piece) }), cs);
     return true;
   }
   if (action === 'lock') {

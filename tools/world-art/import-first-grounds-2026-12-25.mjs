@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tools/world-art/import-first-grounds-2026-12-25.mjs — THE MILL CELLAR'S AND THE SEWER'S NEW CREATURES → art/world/<set>/<id>.{png,json}
+//
+//   node tools/world-art/import-first-grounds-2026-12-25.mjs [--id <id>] [--report]
+//
+// The first creatures a new player meets, drawn again for The First Adventure (the owner, 2026-12-25). Every source is a raw clip under
+// art/world-src/gen-2026-12-25-icons/moves/<who>/<clip>[.<take>]/<facing>/<i>.png, frame 0 the creature's own still on one canvas a creature, so
+// ONE whole-pixel shift a facing seats a whole creature: its still's feet on the class anchor, its body's middle on the anchor's column.
+// Then, a frame at a time and never by hand:
+//   specks     a loose crumb the model drew beside the body is dropped (`crumb`, a share of the body)
+//   colours    snapped to the colours the creature's eight stills wear (plus its row's `also`), so a clip can't shimmer or turn a mace to an axe
+//   the floor  no pixel under the contact row, no foot more than HOP over it: the frame moves up or down whole, never redrawn
+//   the idle   idle-clip.mjs idleFrames, as every creature's
+// Repeatable: every file is a function of art/world-src and PICKS. Then: build.mjs --set <set>, tests/world-assets.mjs.
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { decodePNG, encodePNG, createImage, blit, crop } from './png.mjs';
+import { ROOT, ART_DIR } from './build.mjs';
+import { lock, snapTo } from './lock.mjs';
+import { measureFrame, countBelow } from './measure.mjs';
+import { idleFrames } from './idle-clip.mjs';
+import { holdLegs } from './idle-legs.mjs';
+import { PICKS } from './first-grounds-picks-2026-12-25.mjs';
+import { CLASSES, FACINGS } from '../../src/data/world/art-budget.js';
+import { ALPHA_CUT } from '../../src/data/world/palette.js';
+import { isMain } from '../../tests/_is-main.mjs';
+
+const MOVES = 'art/world-src/gen-2026-12-25-icons/moves';
+const NAME = Object.freeze({ s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' });
+const HOP = 4;   // validate.mjs [feet]: how far a moving foot may leave the contact row
+const ROOM = 40; // rows a frame is measured with past its own bottom edge
+/* a clip's default: which raw frames it lays, its speed, its blow frame */
+const CLIPS = Object.freeze({
+  idle: { fps: 5, loop: true },
+  walk: { lay: [1, 2, 3, 4, 5, 6, 7, 8], fps: 10, loop: true },
+  attack: { lay: [1, 2, 3, 5, 6, 8], fps: 10, loop: false, hit: 3 },
+  death: { lay: [1, 2, 3, 4, 5, 6, 7], fps: 10, loop: false },
+  hit: { lay: [1, 2, 3, 4, 5], fps: 12, loop: false },
+  windup: { lay: [1, 2, 3, 4, 5, 6, 7, 8], fps: 14, loop: false },
+  lunge: { lay: [1, 2, 3, 4, 5, 6, 7, 8], fps: 12, loop: false, hit: 2 },
+  stagger: { lay: [1, 2, 3, 4, 5, 6, 7, 8], fps: 9, loop: false },
+  corpse: { fps: 0, loop: false },
+});
+
+const on = (im, i) => im.data[i * 4 + 3] >= ALPHA_CUT;
+
+/** The frame without its loose crumbs: every piece apart from the body (eight ways) smaller than `share` of the largest one. */
+function swept(img, share) {
+  const { width: w, height: h } = img, of = new Int32Array(w * h).fill(-1), sizes = [];
+  for (let i = 0; i < w * h; i++) {
+    if (!on(img, i) || of[i] >= 0) continue;
+    const n = sizes.length, stack = [i]; of[i] = n; sizes.push(0);
+    while (stack.length) {
+      const k = stack.pop(), x = k % w, y = (k / w) | 0; sizes[n]++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, j = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && on(img, j) && of[j] < 0) { of[j] = n; stack.push(j); } }
+    }
+  }
+  const least = share * Math.max(0, ...sizes), out = createImage(w, h);
+  for (let i = 0; i < w * h; i++) if (of[i] >= 0 && sizes[of[i]] >= least) out.data.set(img.data.subarray(i * 4, i * 4 + 4), i * 4);
+  return out;
+}
+
+const coloursOf = (img, into) => { for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] >= ALPHA_CUT) into.add('#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('')); };
+
+/** One creature: its sheet, its sidecar, and what the reader should know about it. */
+export function importOne(id, row) {
+  const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03;
+  const dirOf = (clip, d) => { const take = ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all; return join(ROOT, MOVES, row.from, clip + (take ? '.' + take : ''), NAME[d]); };
+  const raw = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f))));
+  const stills = Object.fromEntries(FACINGS.map((d) => [d, lock(swept(raw('idle', d)[0], share), 'native')]));
+  const worn = new Set(row.also || []);
+  for (const d of FACINGS) coloursOf(stills[d], worn);
+  const colours = [...worn].sort(), lost = [], moved = [];
+  const seat = {};
+  for (const d of FACINGS) { const m = measureFrame(stills[d]); seat[d] = [ax - Math.round((m.mass.x0 + m.mass.x1) / 2) + ((row.nudge || {})[d] || 0), floor - (row.hover ? m.box.y1 : m.foot)]; }
+  /** `img` on the class frame, seated by its facing's one shift, then held to the floor. */
+  const laid = (img, d, label) => {
+    const clean = snapTo(swept(img, share), colours), all = clean.data.reduce((n, v, i) => n + (i % 4 === 3 && v ? 1 : 0), 0);
+    /* measured with room under the frame, so what the frame's own edge would cut still counts against the floor */
+    const put = (dy, h) => { const o = createImage(fw, h); blit(o, clean, 0, 0, clean.width, clean.height, seat[d][0], seat[d][1] + dy, true); return o; };
+    let dy = 0;
+    if (!row.hover || label.startsWith('death') || label.startsWith('corpse')) {
+      const m = measureFrame(put(0, fh + ROOM)), under = Math.max(countBelow(m.mask, fw, fh + ROOM, ay) ? m.box.y1 - ay : 0, m.foot - ay);
+      dy = under > 0 ? -under : m.foot < ay - HOP ? Math.min(ay - HOP - m.foot, ay - m.box.y1) : 0;
+      if (dy) moved.push(`${label} ${dy}`);
+    }
+    const out = put(dy, fh);
+    const kept = out.data.reduce((n, v, i) => n + (i % 4 === 3 && v ? 1 : 0), 0);
+    if (kept < all) lost.push(`${label} ${all - kept}px`);
+    return out;
+  };
+  const clips = {};
+  for (const name of ['idle', 'walk', 'attack', 'death', 'hit', ...(row.extra || [])]) {
+    const def = { ...CLIPS[name], ...((row.clips || {})[name] || {}) };
+    clips[name] = { ...def, frames: {} };
+    for (const d of FACINGS) {
+      const src = raw(name, d);
+      if (name === 'idle') {
+        const still = laid(src[0], d, `idle ${d}`);
+        clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover ? null : ay, row.stir ?? undefined).frames;
+        continue;
+      }
+      const lay = (def.by || {})[d] || def.lay;
+      clips[name].frames[d] = lay.map((i) => laid(i ? src[Math.min(i, src.length - 1)] : raw('idle', d)[0], d, `${name} ${d} ${i}`));
+      if (name === 'death') { clips.corpse ||= { ...CLIPS.corpse, frames: {} }; clips.corpse.frames[d] = [laid(src[src.length - 1], d, `corpse ${d}`)]; }
+    }
+  }
+  const order = ['idle', 'walk', 'attack', 'death', 'hit', 'corpse', ...(row.extra || [])];
+  const cols = Math.max(...order.map((n) => Math.max(...FACINGS.map((d) => clips[n].frames[d].length))));
+  const sheet = createImage(cols * fw, order.length * FACINGS.length * fh);
+  order.forEach((n, a) => FACINGS.forEach((d, r) => clips[n].frames[d].forEach((im, c) => blit(sheet, im, 0, 0, fw, fh, c * fw, (a * FACINGS.length + r) * fh, true))));
+  const sidecar = {
+    id, class: row.cls, style: 's1', material: 'native', source: id + '.png', anchor_px: [ax, ay], footprint: [1, 1], ...(row.hover ? { hover_px: row.hover } : {}),
+    anims: order.map((n) => ({ name: n, fps: clips[n].fps, loop: clips[n].loop, ...(clips[n].hit !== undefined ? { hit: clips[n].hit } : {}), dirs: Object.fromEntries(FACINGS.map((d) => [d, clips[n].frames[d].length])) })),
+    notes: `Drawn 2026-12-25 for the first hunting grounds (${MOVES}/${row.from}); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn.`,
+  };
+  /* a body that marches on the spot at rest keeps its still's legs (validate.mjs [step]) */
+  if (row.holdLegs) holdLegs(sheet, sidecar, fw, fh);
+  const dir = join(ART_DIR, row.set);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, id + '.png'), encodePNG(sheet));
+  writeFileSync(join(dir, id + '.json'), JSON.stringify(sidecar, null, 2) + '\n');
+  return { id, colours: colours.length, size: `${sheet.width}x${sheet.height}`, body: FACINGS.map((d) => { const m = measureFrame(crop(sheet, 0, FACINGS.indexOf(d) * fh, fw, fh)); return m.mass.w + 'x' + m.mass.h; }).join(' '), lost, moved };
+}
+
+if (isMain(import.meta.url)) {
+  const arg = (n) => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; };
+  for (const [id, row] of Object.entries(PICKS)) {
+    if (arg('--id') ? arg('--id') !== id : !existsSync(join(ROOT, MOVES, row.from, 'death', 'south', '0.png'))) continue;
+    const r = importOne(id, row);
+    console.log(`  ✓ ${row.set}/${id} ${r.size}, ${r.colours} colours, bodies ${r.body}` + (r.lost.length ? `\n    CUT AT THE FRAME: ${r.lost.join(', ')}` : '') + (process.argv.includes('--report') && r.moved.length ? `\n    moved to the floor: ${r.moved.join(', ')}` : ''));
+  }
+}

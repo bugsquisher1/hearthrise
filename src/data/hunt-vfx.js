@@ -68,6 +68,9 @@ export const EVENT_FX = Object.freeze({
                     fresh hero and most an overlevelled one, and 2.5 a second stays under the 3 flashes that read as flicker */
 export const GLANCE_FX = row({ hero: 'fx_glance_spark', monster: 'fx_glance_scuff', lift: CHEST, reach: 0.3, gapMs: 400 });
 
+/* A WIND-UP A HERO ENDED (`spell_end` with one of these whys): a gold ring that closes on the monster and breaks (tools/world-art/broken-fx.mjs), under the word that says it. */
+export const BROKEN_FX = row({ fx: 'fx_wind_broken', lift: CHEST, why: Object.freeze(['interrupted', 'countered']) });
+
 /* The twinkle a kill that dropped loot leaves on the body (FX-06). */
 export const LOOT_FX = row({ fx: 'fx_loot_sparkle', at: 't', lift: 0.15 });
 

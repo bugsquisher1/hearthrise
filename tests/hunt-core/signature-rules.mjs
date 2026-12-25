@@ -104,6 +104,7 @@
 //   interrupt-shield  #8 Stable Troll's Maul (`interrupt`): a Stagger that ends a wind-up shields 10% for each one it ended
 //   guard-parry       Ledgehide Breeches (a cast on `windup`, `within`, castNow's `foe`): a monster beside the wearer winding up at an ally
 //                     within 1 tile is Parried at once; not one at an ally 2 tiles off, nor by a monster out of reach
+//   cast-hit-count    a planted row (Klappa's Klub's Grand Slam to come): a Sweeping Blow, which lays no status, counts the monsters it hit; 3 meet `min` 3, 2 don't
 //   gash-whetted      Troll Picker's Hooks (`min`, Whetted): a Gash that Bleeds 3 Whets the wearer's next Rend +40%; 2 nothing
 //   power-braced      #33 Teamster's Mitts (Braced, a hero's `once` on the taken side): Power Strike Braces, the next blow at half, spent
 //   earth-shell-raise #26 Thrower's Ring (`raise`): Earth rune shells twice as strong; a Water heal and an Earth strike as written
@@ -1570,6 +1571,24 @@ const cases = {
     if (w3.spent) return 'Whetted was not spent on the Rend';
     return null;
   },
+  'cast-hit-count': (M) => {
+    /* `min` on a move that lays no status reads the monsters it HIT (abilities.js tally): a planted row on Sweeping Blow */
+    const play = (n) => {
+      const u = H(M, 1, 12, 3, 'melee_dps', { hp: 1000, maxHp: 1000, mana: 900, maxMana: 900, maxHit: 40 });
+      const ring = [[13, 3], [11, 3], [12, 4], [12, 2]].slice(0, n).map(([x, y], i) => E(M, 10 + i, 0, x, y, 1, { hp: 90000, maxHp: 90000 }));
+      const inst = fight(M, [u, ...ring]);
+      inst.heroes = { 1: entry(M, ['turning_cut'], 1) };
+      u.target = 10;
+      u.reacts = [{ kind: 'react', id: 'slam_test', on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'whetted' }];
+      const sc = sc2(M, 103);
+      M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
+      return { cast: sc.events.some((e) => e.type === 'cast' && e.ability === 'turning_cut'), got: stacksOf(u, 'whetted').length };
+    };
+    const four = play(4), three = play(3), two = play(2);
+    if (!four.cast || !three.cast || !two.cast) return 'CONTROL: no Sweeping Blow was cast ' + JSON.stringify([four, three, two]);
+    if (four.got !== 1 || three.got !== 1 || two.got) return 'a Sweeping Blow on 4, 3 and 2 met `min` 3: ' + [four.got, three.got, two.got] + ' (want 1, 1, 0)';
+    return null;
+  },
   'power-braced': (M) => {
     /* #33 Teamster's Mitts (re-specced: Braced, a hero-side Blunted): a Power Strike cast Braces its caster; the next blow at it lands at
        half and spends it, a tick spends nothing, the blow after lands whole; a plain sword's Power Strike, or another move, Braces nothing */
@@ -2181,6 +2200,7 @@ const mutants = [
   { name: 'a cast reaction names no monster', case: 'guard-parry', edits: [[RX, "{ target: ctx.t || null, foe: monsterOf(ctx), free: row.free === true }", "{ target: ctx.t || null, free: row.free === true }"]] },
   { name: 'within is never read', case: 'guard-parry', edits: [[RX, '  if (row.within !== undefined && !(ctx.t && cheb(u, ctx.t) <= row.within)) return;\n', '']] },
   { name: 'the Breeches guard 2 tiles', case: 'guard-parry', edits: [[SG, "{ on: 'windup', within: 1, do: 'cast', move: 'parry' }", "{ on: 'windup', within: 2, do: 'cast', move: 'parry' }"]] },
+  { name: 'a move with no status counts no monster', case: 'cast-hit-count', edits: [[AB, 'if (tally && !row.status && r.dmg > 0) tally.n.add(m.id);', '']] },
   { name: 'min is never read', case: 'gash-whetted', edits: [[RX, '  if (row.min !== undefined && !(int(ctx.n) >= row.min)) return;\n', '']] },
   { name: 'Whetted at 30%', case: 'gash-whetted', edits: [[STD, "castPm: 400,\n    castOf: Object.freeze(['rend'])", "castPm: 300,\n    castOf: Object.freeze(['rend'])"]] },
   { name: 'the Hooks Whet on any Gash', case: 'gash-whetted', edits: [[SG, "{ on: 'cast', of: 'gash', itself: true, min: 3, do: 'boon'", "{ on: 'cast', of: 'gash', itself: true, do: 'boon'"]] },

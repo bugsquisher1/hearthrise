@@ -153,7 +153,7 @@ export const KEY_SETS = Object.freeze({ ...MASK_SETS, ...WEAPON_SETS });
 /* THE HERO SETS: every set a worn outfit's sheet (src/data/hunt-outfits.js OUTFITS) may be in, in the order the Character window, the
    roster and creation load them (src/render/outfit-sprite.js outfitArt). `heroes` is full at ATLAS_MAX (law, never raised), so the
    faction looks are in `factionwear` (lane/c-faction-outfit-path 2026-11-18), a worn set: loaded only for a sprite drawn from it
-   (heroSetsFor). Each has its mask set above (the dyes); the World finds a hero's set from its sprite id (src/world/scene-sets.js).
+   (heroSetsFor). Each has its mask set above (the dyes), but a set of looks that keep their drawn colors; the World finds a hero's set from its sprite id (src/world/scene-sets.js).
    tests/world-assets.mjs holds every OUTFITS sprite to one of these. */
 export const HERO_SETS = Object.freeze(['heroes', 'farheroes', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'wardrobe10', 'wardrobe11', 'wardrobe12', 'wardrobe13', 'wardrobe14', 'wardrobe15', 'wardrobe16', 'wardrobe17']);
 /* The sprites of a hero set that is neither `heroes` nor worn, held to its built manifest by tests/world-assets.mjs (hero-set). */

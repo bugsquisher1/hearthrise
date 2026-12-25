@@ -6,6 +6,7 @@
 //   turn    { clip: { facing: facing } }, another facing's drawing as it is · melt  a body of ooze that sinks in these steps in place of a drawn death
 //   lift    whole value steps up its ramps, for a body that sinks into its dark floor (build.mjs lockOf)
 //   stir    how few pixels of its idle may move (idle-clip.mjs MIN_MOTION asks 12) · spindly  legs too thin to be read as feet: how far their tips may reach under the contact row
+//   mark    [dx, dy]: the creature was drawn without its mark; moves/<from>/mark.json holds it on the still, whose corner sits here on the clips' canvas
 //   also    palette colours its stills don't wear and its clips may (the inside of a mouth) · crumb  the smallest loose piece kept, a share of the body
 
 /* a wide body fighting up and across turns its side to the fight, so its face and teeth show: from behind he was a brown back over the heroes */
@@ -41,5 +42,8 @@ export const PICKS = Object.freeze({
     mirror: { idle: { sw: 'se' }, walk: { sw: 'se' }, attack: { w: 'e' }, hit: { sw: 'se' } }, clips: { attack: { by: { nw: [1, 2, 2, 6, 7, 8] } }, hit: { by: { s: [4, 4, 5, 6, 0] } } } },
   /* three facings lost the lantern or the pole: each lays its other side's */
   sewer_kobold: { from: 'sewer_kobold', set: 'sewerfolk', cls: 'poled', mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { sw: 'se', e: 'w', ...(c === 'attack' ? {} : { ne: 'nw' }) }])),
-    turn: { attack: { nw: 'w', ne: 'e' } }, clips: { attack: { by: { se: [1, 2, 4, 5, 7, 8], w: [1, 2, 3, 6, 7, 8] } } } },
+    turn: { attack: { nw: 'w', ne: 'e' } }, clips: { attack: { by: { n: [1, 2, 4, 8, 8, 0], se: [1, 2, 2, 5, 5, 8], w: [1, 2, 3, 6, 7, 8] } } } },
+  /* drawn without the green glass on its back, which no clip could hold still, and marked again here; a flash burst from its flinch, so it ducks as its bite starts */
+  sewer_spider: { from: 'cistern_plain', set: 'sewerfolk', cls: 'hound', spindly: 6, mark: [8, 12], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { se: 'sw', e: 'w', ne: 'nw' }])),
+    swap: { hit: { s: 'attack' } }, clips: { walk: { by: { s: [1, 2, 3, 4, 3, 2], sw: [0, 4, 5, 6, 7, 8] } }, attack: { by: { w: [1, 2, 3, 5, 7, 8], sw: [1, 3, 4, 5, 5, 8] } }, hit: { by: { s: [1, 2, 2, 1, 0], sw: [1, 2, 2, 1, 0] } } } },
 });

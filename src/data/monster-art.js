@@ -91,6 +91,6 @@ export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king_clan', 
   /* The Cellar's second room and every rat poured from it (art/world/cellarfolk). */
   rat: 'giant_rat',
   /* The Sewer's, drawn again at the new size (art/world/sewerfolk), and its king in the drawing the Clan Boss wears: he is the same rat. */
-  drain_rat: 'sewer_rat', culvert_bat: 'sewer_bat', sump_slime: 'sewer_slime', kobold_tosher: 'sewer_kobold', rat_king: 'rat_king_clan',
+  drain_rat: 'sewer_rat', culvert_bat: 'sewer_bat', sump_slime: 'sewer_slime', kobold_tosher: 'sewer_kobold', cistern_spider: 'sewer_spider', rat_king: 'rat_king_clan',
   /* The world boss wears the Brook Bear until his own art lands (src/data/world-boss.js), his poachers the Glade's. */
   mossback: 'brook_bear', mossback_poacher: 'glade_poacher', drain_rat_clan: 'sewer_rat' });

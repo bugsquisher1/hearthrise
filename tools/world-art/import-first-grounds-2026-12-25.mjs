@@ -30,6 +30,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 const MOVES = 'art/world-src/gen-2026-12-25-icons/moves';
 const NAME = Object.freeze({ s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' });
 const HOP = 4;   // validate.mjs [feet]: how far a moving foot may leave the contact row
+const REACH = 14; // px a mark's body may have moved from its still
 const ROOM = 40; // rows a frame is measured with past its own bottom edge
 /* a clip's default: which raw frames it lays, its speed, its blow frame */
 const CLIPS = Object.freeze({
@@ -75,6 +76,32 @@ function melted(img, k) {
   return out;
 }
 
+/**
+ * A creature's mark, drawn off its stills so no clip could smear it, put back on one frame: the still's own patch around the mark (`at`, its
+ * pixels on the raw canvas) is found in the frame, and the mark goes on whole there, over the body only, never over its outline.
+ */
+function marked(img, still, at) {
+  const xs = at.map((p) => p[0]), ys = at.map((p) => p[1]), x0 = Math.min(...xs) - 5, x1 = Math.max(...xs) + 5, y0 = Math.min(...ys) - 5, y1 = Math.max(...ys) + 5, w = img.width, h = img.height;
+  const px = (im, x, y) => (x >= 0 && y >= 0 && x < w && y < h && on(im, y * w + x) ? (y * w + x) * 4 : -1);
+  let best = Infinity, ox = 0, oy = 0;
+  for (let dy = -REACH; dy <= REACH; dy++) for (let dx = -REACH; dx <= REACH; dx++) {
+    let cost = (Math.abs(dx) + Math.abs(dy)) * 12;
+    for (let y = y0; y <= y1 && cost < best; y++) for (let x = x0; x <= x1; x++) {
+      const a = px(still, x, y), b = px(img, x + dx, y + dy);
+      if (a < 0 && b < 0) continue;
+      cost += a < 0 || b < 0 ? 200 : Math.abs(still.data[a] - img.data[b]) + Math.abs(still.data[a + 1] - img.data[b + 1]) + Math.abs(still.data[a + 2] - img.data[b + 2]);
+    }
+    if (cost < best) { best = cost; ox = dx; oy = dy; }
+  }
+  const out = { ...img, data: img.data.slice() };
+  for (const [x, y, hex] of at) {
+    const i = px(img, x + ox, y + oy);
+    if (i < 0 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => px(img, x + ox + a, y + oy + b) < 0)) continue;
+    for (let k = 0; k < 3; k++) out.data[i + k] = parseInt(hex.slice(1 + k * 2, 3 + k * 2), 16);
+  }
+  return out;
+}
+
 const coloursOf = (img, into) => { for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] >= ALPHA_CUT) into.add('#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('')); };
 
 /** How far a frame must move, whole, to stand on contact row `ay`: up when a pixel is more than `tips` under it, down when its feet are more than `hop` over it. */
@@ -90,15 +117,19 @@ export function importOne(id, row) {
   /* `swap` { clip: { facing: other clip } }: a facing whose own drawing went wrong takes another clip's */
   const raw = (clip, d) => read(((row.swap || {})[clip] || {})[d] || clip, d);
   const read = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f))));
-  const stills = Object.fromEntries(FACINGS.map((d) => [d, lock(swept(raw('idle', d)[0], share), 'native')]));
+  /* a facing never drawn (a creature the same on both sides) stands as its twin's still, turned over */
+  const first = (d) => (existsSync(dirOf('idle', d)) ? raw('idle', d)[0] : flipX(raw('idle', row.mirror.idle[d])[0]));
+  const stills = Object.fromEntries(FACINGS.map((d) => [d, lock(swept(first(d), share), 'native')]));
+  const marks = row.mark && JSON.parse(readFileSync(join(ROOT, MOVES, row.from, 'mark.json'), 'utf8'));
+  const markAt = (d) => (marks && marks[NAME[d]] || []).map(([x, y, hex]) => [x + row.mark[0], y + row.mark[1], hex]);
   const worn = new Set(row.also || []);
   for (const d of FACINGS) coloursOf(stills[d], worn);
   const colours = [...worn].sort(), lost = [], moved = [];
   const seat = {};
   for (const d of FACINGS) { const m = measureFrame(stills[d]); seat[d] = [ax - Math.round((m.mass.x0 + m.mass.x1) / 2) + ((row.nudge || {})[d] || 0), floor - (row.hover ? m.box.y1 : m.foot)]; }
   /** `img` on the class frame, seated by its facing's one shift, then held to the floor. */
-  const laid = (img, d, label) => {
-    const clean = snapTo(swept(img, share), colours), all = clean.data.reduce((n, v, i) => n + (i % 4 === 3 && v ? 1 : 0), 0);
+  const laid = (img, d, label, at = markAt(d)) => {
+    const bare = snapTo(swept(img, share), colours), clean = at.length ? marked(bare, stills[d], at) : bare, all = clean.data.reduce((n, v, i) => n + (i % 4 === 3 && v ? 1 : 0), 0);
     /* measured with room under the frame, so what the frame's own edge would cut still counts against the floor */
     const put = (dy, h) => { const o = createImage(fw, h); blit(o, clean, 0, 0, clean.width, clean.height, seat[d][0], seat[d][1] + dy, true); return o; };
     let dy = 0;
@@ -120,8 +151,8 @@ export function importOne(id, row) {
     for (const d of FACINGS.filter((f) => !twin[f] && !side[f])) {
       const src = raw(name, d);
       if (name === 'idle') {
-        const still = laid(src[0], d, `idle ${d}`);
-        clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir).frames;
+        const still = laid(src[0], d, `idle ${d}`, []), at = markAt(d).map(([x, y, hex]) => [x + seat[d][0], y + seat[d][1], hex]);
+        clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir).frames.map((f) => (at.length ? marked(f, still, at) : f));
         if (row.spindly) clips.idle.frames[d] = clips.idle.frames[d].map((im, i) => { const dy = toFloor(im, ay, tips, i ? HOP : 1), o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
         continue;
       }

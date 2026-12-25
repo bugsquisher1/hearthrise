@@ -268,5 +268,13 @@
  "walk.2 south-west": {
   "job": "bd5cd541-bfcb-4469-b90a-a495f0937d48",
   "usage": 2
+ },
+ "hit.2 north-west": {
+  "job": "43ee139e-533d-4331-83b1-5f33ab0df1d8",
+  "usage": 2
+ },
+ "hit.2 east": {
+  "job": "b2e1c242-57cf-413e-9b05-b800daaec3ae",
+  "usage": 2
  }
 }

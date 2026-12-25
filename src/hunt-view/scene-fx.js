@@ -25,6 +25,9 @@ export function reapFx(ev, start) {
   return ev.type === 'cast' && SWEEPS.has(ev.ability) ? [{ ...own, sweep: true, follow: ev.u, life: REAP_LOOK.sweepMs }] : [];
 }
 
+/* two of one burst begun this close together (ms) are one to the eye */
+const SAME_MS = 120;
+
 /** Where effect `e` stands at `now`: a free one at its own spot; one that follows a unit, at that unit as DRAWN this frame (`drawn`: unit ->
     its draw record, so scene.js S12's shift and a corpse where it fell carry it), else at its track's place (`tl.positionAt`), else nowhere. */
 function placeOfFx(e, drawn, tl, now) {
@@ -38,11 +41,12 @@ function placeOfFx(e, drawn, tl, now) {
 /**
  * The effects to draw at `now`, after `first` (the shield): each live one past its start at its owner's opacity (`alphaOf(by)`, fx-prefs.js;
  * none at 0), as a chip spray while it shows, a bolt along its flight turned to its heading, or a sprite where it stands (placeOfFx).
- * Two shapes, as the backend draws them apart.
+ * Two shapes, as the backend draws them apart. Several heroes' same burst on one spot at one moment is drawn once: laid over each other the
+ * bright ones add up to a white flash.
  * @param {any[]} fx  @param {number} now  @param {{ first: any[], drawn: Map<number, any>, tl: any, alphaOf: (by: any) => number, soft?: boolean }} o
  */
 export function effectsAt(fx, now, o) {
-  const out = o.first.slice();
+  const out = o.first.slice(), seen = new Map();
   for (const e of fx) {
     if (now < e.start) continue;
     const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);
@@ -61,7 +65,10 @@ export function effectsAt(fx, now, o) {
       continue;
     }
     const p = placeOfFx(e, o.drawn, o.tl, now);
-    if (p) out.push({ id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha });
+    if (!p) continue;
+    const at = { id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha }, key = [at.id, at.x.toFixed(1), at.y.toFixed(1), at.lift].join(), was = seen.get(key);
+    if (was && Math.abs(was.age - age) < SAME_MS) { was.alpha = Math.max(was.alpha, alpha); continue; }
+    seen.set(key, at); out.push(at);
   }
   return out;
 }

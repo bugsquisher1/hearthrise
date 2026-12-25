@@ -13,19 +13,25 @@ import { BIG_MOVE_LOOK, FIRE, HAIL, blastPixels, orbPixels, shadePixels, slamPix
 const { flyMs, slideMs, riseMs, boomMs, outMs, up, wide, deep, turn } = GATHER_MOTION, HOP_PX = 34, TAU = Math.PI * 2;
 
 /** How long the blow of cast event `ev` waits for its landing on screen, ms (0: it lands as it is cast). */
-export const holdMs = (ev) => (ev.type !== 'cast' ? 0 : ev.leap ? ev.leap : ev.gather ? boomMs : 0);
+export const holdMs = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap ? ev.leap : ev.gather ? boomMs : 0);
 
 /** HM-1: each event a leap or a gather in `events` caused, moved in place to the instant it lands on screen: the run of events after the cast at its
-    own instant, up to the next unit's act. */
+    own instant, up to the next unit's act. A gather that lifts nobody (a boss alone, a pack another fire has just thrown) is `plain`: the ordinary
+    Fireball, at once, with no fire turning over monsters that stand still. */
 export function holdBlows(events) {
   for (let i = 0; i < events.length; i++) {
-    const c = events[i], wait = holdMs(c), lifts = [];
+    const c = events[i], wait = holdMs(c), lifts = [], held = [];
     if (!wait) continue;
     for (let j = i + 1; j < events.length; j++) {
       const e = events[j];
       if (e.atMs !== c.atMs || e.type === 'cast' || ((e.type === 'dmg' || e.type === 'miss' || e.type === 'eat' || e.type === 'drink' || e.type === 'target' || e.type === 'spell') && e.u !== c.u)) break;
       if (c.gather && e.type === 'status_on' && e.status === 'stunned') lifts.push(e.t);
-      if (e.hitMs === undefined) events[j] = Object.assign({}, e, { atMs: e.atMs + wait, hitMs: e.atMs }, c.gather ? { burst: true } : null);
+      if (e.hitMs === undefined) held.push(j);
+    }
+    if (c.gather && !lifts.length && !c.lifts && held.length) { events[i] = Object.assign({}, c, { plain: true }); continue; }   // (a cast already timed has no run left at its instant)
+    for (const j of held) {
+      const e = events[j];
+      events[j] = Object.assign({}, e, { atMs: e.atMs + wait, hitMs: e.atMs }, c.gather ? { burst: true } : null);
     }
     if (lifts.length && !c.lifts) events[i] = Object.assign({}, c, { lifts });
   }
@@ -33,7 +39,8 @@ export function holdBlows(events) {
 
 /** HM-2: how the steps of this batch's casts are drawn, 'unit:instant' -> { dur, wait? }: a leaping hero's flight, a gathered monster's slide. */
 export function bigSteps(events) {
-  const out = new Map(), gathers = new Set(events.filter((e) => e.type === 'cast' && e.gather).map((e) => e.u + ':' + e.atMs));
+  const out = new Map(), lifted = new Set(events.filter((e) => e.type === 'status_on' && e.status === 'stunned').map((e) => e.u + ':' + e.atMs));
+  const gathers = new Set(events.filter((e) => e.type === 'cast' && e.gather).map((e) => e.u + ':' + e.atMs).filter((k) => lifted.has(k)));
   for (const e of events) {
     if (e.type === 'cast' && e.leap) out.set(e.u + ':' + e.atMs, { dur: e.leap });
     if (e.type === 'status_on' && e.status === 'pulled' && gathers.has(e.u + ':' + e.atMs)) out.set(e.t + ':' + e.atMs, { dur: slideMs, wait: flyMs });

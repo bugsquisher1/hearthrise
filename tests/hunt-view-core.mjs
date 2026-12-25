@@ -70,7 +70,6 @@ async function load(base) {
     BM: await u('src/hunt-view/big-moves.js'),
     BR: await u('src/render/big-move-marks.js'),
     MO: await u('src/data/world/motion.js'),
-    BM: await u('src/hunt-view/big-moves.js'),
     FX: await u('src/hunt-view/scene-fx.js'),
     C: await u('src/session/character-session.js'),
     H: await u('src/session/hunt-sections.js'),
@@ -162,11 +161,11 @@ async function rules(M) {
     // full and the monster stands, even across a save that already has it dead; another hero's blow in the same instant is not held
     const boom = M.MO.GATHER_MOTION.boomMs, land = 520, at = 10000;
     const events = [{ type: 'dmg', atMs: at, u: 9, t: 2, amount: 5, ability: 'basic' }, { type: 'cast', atMs: at, u: 1, t: 2, ability: 'fireball', gather: { x: 4, y: 0 } },
-      { type: 'status_on', atMs: at, u: 1, t: 2, status: 'pulled' }, { type: 'dmg', atMs: at, u: 1, t: 2, amount: 95, ability: 'fireball' }, { type: 'kill', atMs: at, u: 1, t: 2 },
+      { type: 'status_on', atMs: at, u: 1, t: 2, status: 'pulled' }, { type: 'dmg', atMs: at, u: 1, t: 2, amount: 95, ability: 'fireball' }, { type: 'kill', atMs: at, u: 1, t: 2 }, { type: 'status_on', atMs: at, u: 1, t: 2, status: 'stunned' },
       { type: 'dmg', atMs: at, u: 9, t: 3, amount: 7, ability: 'basic' }].map((e, i) => ({ id: at + '.' + i, ...e }));
     const track = [{ u: 2, x: 0, y: 0, atMs: 9000 }, { u: 2, x: 4, y: 0, atMs: at }];
     M.P.markPulls(track, events);
-    ok('TL-18', events.map((e) => e.atMs - at).join() === [0, 0, boom, boom, boom, 0].join() && events[3].hitMs === at && events[3].burst === true, 'only what the gather did waits for the blast, got ' + JSON.stringify(events));
+    ok('TL-18', events.map((e) => e.atMs - at).join() === [0, 0, boom, boom, boom, boom, 0].join() && events[3].hitMs === at && events[3].burst === true, 'only what the gather did waits for the blast, got ' + JSON.stringify(events));
     const tl = M.T.createTimeline({ delayMs: 0, tileMs: 300 }), c = 50000;
     tl.ingest({ serverNowMs: at, track, events, units: { 2: ['rat', 100, 100] }, fromMs: 9000, endUnits: { 2: ['rat', 100, 0] }, toMs: at + 200 }, c);
     const hp = (ms) => tl.hpAt(2, c + ms).hp, x = (ms) => tl.positionAt(2, c + ms).x;
@@ -180,9 +179,11 @@ async function rules(M) {
       ok('TL-18', [G.flyMs, past].every((ms) => pose(3, ms).up === 0 && pose(3, ms).x === 4 && pose(3, ms).y === 1), 'before the fire is there and once thrown out it stands on its tile, got ' + JSON.stringify([pose(3, G.flyMs), pose(3, past)]));
       const casts = [{ id: 'c', type: 'cast', atMs: 0, u: 1, t: 2, ability: 'fireball', gather: by }, { id: 's', type: 'status_on', atMs: 0, u: 1, t: 2, status: 'stunned' }]; M.P.markPulls([], casts);
       ok('TL-18', String(casts[0].lifts) === '2', 'the cast names whom it lifts, got ' + casts[0].lifts);
+      const calm = [{ id: 'c', type: 'cast', atMs: 0, u: 1, t: 2, ability: 'fireball', gather: by }, { id: 'p', type: 'status_on', atMs: 0, u: 1, t: 2, status: 'pulled' }, { id: 'd', type: 'dmg', atMs: 0, u: 1, t: 2, amount: 9, ability: 'fireball' }]; M.P.markPulls([], calm); M.P.markPulls([], casts); M.P.markPulls([], casts);
+      ok('TL-18', calm[2].atMs === 0 && !calm[2].burst && M.BM.bigSteps(calm).size === 0 && M.BM.bigFx(calm[0], 0, () => by).length === 0 && !casts[0].plain, 'a gather that lifts nobody is the ordinary Fireball, at once, got ' + JSON.stringify(calm));
     }
     let played = []; tl.subscribe((e) => played.push(e.type)); tl.advance(c + boom - 1); const early = played.join(); tl.advance(c + boom + 1);
-    ok('TL-18', early === 'dmg,cast,dmg' && played.join() === 'dmg,cast,dmg,status_on,dmg,kill', 'the blow plays at the blast, once: ' + early + ' then ' + played);
+    ok('TL-18', early === 'dmg,cast,dmg' && played.join() === 'dmg,cast,dmg,status_on,dmg,kill,status_on', 'the blow plays at the blast, once: ' + early + ' then ' + played);
     const back = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
     back.ingest({ serverNowMs: at, track, events, units: { 2: ['rat', 100, 100] }, fromMs: 9000 }, c); back.rebase(at + 100, new Map());
     played = []; back.subscribe((e) => played.push(e.type)); back.advance(c + boom + 1);
@@ -193,6 +194,11 @@ async function rules(M) {
     M.P.markPulls(hop, down, new Map([[1, { x: 0, y: 0 }]]));
     ok('TL-18', hop[0].pull === true && hop[0].dur === land && down[1].atMs === at + land && !down[1].burst, 'a leap flies its whole time and its blow lands with it, got ' + JSON.stringify([hop, down]));
     ok('TL-18', M.BM.hopOf({ at: 0, ms: land }, land / 2) > 20 && M.BM.hopOf({ at: 0, ms: land }, 0) === 0 && M.BM.hopOf({ at: 0, ms: land }, land) === 0 && M.BM.hopOf(undefined, 5) === 0, 'a leap goes up and comes down');
+    { // several heroes' same burst on one spot is drawn once, at the strongest opacity; one begun later, or elsewhere, is drawn too
+      const fx = [[0, 1, 4], [40, 2, 4], [500, 1, 4], [0, 1, 6]].map(([start, by, x]) => ({ id: 'vfx_burst', start, life: 900, lift: 0, by, x, y: 0 }));
+      const got = M.FX.effectsAt(fx, 600, { first: [], drawn: new Map(), tl: null, alphaOf: (by) => by / 2 });
+      ok('TL-18', got.length === 3 && got[0].alpha === 1, 'one burst from two heroes must not add up to a flash, got ' + JSON.stringify(got));
+    }
     /* EASY ON THE EYES (Tyler 2026-12-25): each mark stays round its spot, starts small, and is gone at its end */
     const K = M.BR, wide = (l) => Math.max(0, ...l.map((q) => Math.hypot(q.x, q.y)));
     const marks = [(t) => K.slamPixels(0, 0, t, 1), (t) => K.blastPixels(0, 0, t, K.FIRE, 1)], ends = [K.BIG_MOVE_LOOK.slamMs, K.BIG_MOVE_LOOK.blastMs];
@@ -677,6 +683,8 @@ const MUTANTS = [
   ['a correction loses a blow already settled (TL-18)', 'src/hunt-view/timeline.js', '(queue[i].hitMs ?? queue[i].atMs) > atMs', 'queue[i].atMs > atMs'],
   ['a held monster stays on its own tile (TL-18)', 'src/hunt-view/big-moves.js', 'if (!k) return { x, y };', 'if (k < 9) return { x, y };'],
   ['a gathered monster slides before the fire is there (TL-18)', 'src/hunt-view/timeline.js', '- s.atMs - s.wait) / s.dur', '- s.atMs) / s.dur'],
+  ['two heroes\' one burst is drawn twice (TL-18)', 'src/hunt-view/scene-fx.js', 'const SAME_MS = 120', 'const SAME_MS = 0'],
+  ['a fire turns over a pack nobody lifted (TL-18)', 'src/hunt-view/big-moves.js', 'if (c.gather && !lifts.length', 'if (false && !lifts.length'],
   ['a leap is over in a pull\'s time (TL-18)', 'src/hunt-view/pulls.js', ' Object.assign(s, big.get(k));', ''],
   ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],

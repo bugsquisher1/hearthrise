@@ -1533,9 +1533,15 @@ const MUTANTS = [
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];
 
+/* Two layers keep the longest name off the gold on a laptop: its own row's start (hunt-topbar.js is-long) and the slide clear of Tasks (iron-place.js
+   slideBar, proven alone by tests/iron-centre.mjs IC-13). Either alone holds it, so the planted fault takes both. */
+const COMPANION = {
+  'IT-29 the longest name runs under the gold on a laptop (T169)': ['src/styles/iron-hud.css', ' translate: var(--ht-px, 0);', ''],
+};
+
 async function main() {
   const g = { guard: 'tests/iron-top.mjs', green: 'heroes, place, Tasks, Heroes and gold in three pieces over a World that fills the screen; small beside the Analyzer in a hunt; the Analyzer see-through with its five tabs; the switch off as it was',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+    pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

@@ -99,6 +99,8 @@ async function checks(overrides, shots, opts = {}) {
     /* what no window drew, from its own markup, on a window's plate (a Game Master's, a piece's, a rune's) */
     const drawn = (f) => [...seen.values()].some((r) => f.cls && f.cls.split(/\s+/).every((c) => (' ' + r.cls + ' ').includes(' ' + c + ' ')));
     const rest = written().filter((f) => !drawn(f));
+    /* the Game Master window's own sheet comes with the window, so it is asked for here as the window asks for it */
+    await page.addStyleTag({ url: '/src/styles/game-master.css' });
     take(await page.evaluate(([list, fn]) => {
       const host = document.createElement('div');
       host.className = 'hs-win';

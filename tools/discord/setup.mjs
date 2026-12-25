@@ -16,13 +16,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROLES, CATEGORIES, POSTS, FILTER, EMOJI, ONBOARDING, P, bits } from './layout.mjs';
+import { ROLES, CATEGORIES, POSTS, PROPOSALS, VOTES, FILTER, EMOJI, ONBOARDING, P, bits } from './layout.mjs';
+import { vote } from './votes.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const API = process.env.DISCORD_API || 'https://discord.com/api/v10';
 const HOME = process.env.DISCORD_HOME || os.homedir();
 const TOKEN_FILES = [path.join(HOME, '.hearthrise', 'discord-bot-token'), path.join(HOME, 'Documents', 'discord-bot-token.txt')];
-const TEXT = 0, VOICE = 2, CATEGORY = 4, NEWS = 5;
+const TEXT = 0, VOICE = 2, CATEGORY = 4, NEWS = 5, FORUM = 15, PINNED = 2;
 const TYPE = { 0: 'text', 2: 'voice', 4: 'category', 5: 'news', 13: 'stage', 15: 'forum', 16: 'media' };
 
 const [mode, ...rest] = process.argv.slice(2);
@@ -84,6 +85,8 @@ async function world() {
 }
 
 const sorted = (cs) => [...cs].sort((a, b) => a.position - b.position || (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+// Newest talk on top, as a list, ✅ ready to press, and a week before a quiet post folds away.
+const FORUM_LOOK = { default_reaction_emoji: { emoji_id: null, emoji_name: VOTES[0] }, default_sort_order: 0, default_forum_layout: 1, default_auto_archive_duration: 10080 };
 const hidden = (c, g) => (BigInt(c.permission_overwrites?.find((o) => o.id === g.id)?.deny || 0) & bits('VIEW')) !== 0n;
 const bare = (name) => name.replace(/^[^\p{L}\p{N}]+/u, '');   // the name without the little picture in front
 const called = (x) => (x.mark ? `${x.mark}${x.type === VOICE ? ' ' : '・'}${x.name}` : x.name);
@@ -174,6 +177,17 @@ async function stepwise(channel, name, have, want) {
   }
 }
 
+// Every post in a forum, the ones that folded away too.
+async function posts(guild, forum) {
+  const open = (await get(`/guilds/${guild}/threads/active`)).threads.filter((t) => t.parent_id === forum), old = [];
+  for (let more = true, before = ''; more;) {
+    const page = await get(`/channels/${forum}/threads/archived/public?limit=100${before}`);
+    old.push(...page.threads); more = page.has_more && page.threads.length > 0;
+    if (more) before = `&before=${encodeURIComponent(page.threads.at(-1).thread_metadata.archive_timestamp)}`;
+  }
+  return [...open, ...old];
+}
+
 async function plan() {
   const w = await world(), { want, at } = placing(w), hunt = w.channels.find((c) => c.id === huntera);
   console.log(hunt ? `LEFT ALONE  #${hunt.name} (Huntera guild chat)` : 'LEFT ALONE  the Huntera guild chat, which is private and out of the bot\'s reach');
@@ -181,8 +195,10 @@ async function plan() {
     const c = at.get(key), pad = x.cat ? '    ' : '';
     if (c) console.log(`${pad}keep   ${plain(c.name) === plain(called(x)) ? called(x) : `${c.name} -> ${called(x)}`}${x.staff && !hidden(c, w.guild) ? '  BECOMES PRIVATE' : ''}`);
     else if (x.optional && !(want.has(key) && [...want].some(([k, y]) => y.cat === key && at.has(k)))) continue;
-    else console.log(`${pad}new    ${called(x)}${x.soon ? '  (hidden for now)' : ''}`);
+    else console.log(`${pad}new    ${called(x)}${x.type === FORUM ? '  (forum)' : ''}${x.soon ? '  (hidden for now)' : ''}`);
   }
+  const said = at.has('proposals') ? await posts(w.guild.id, at.get('proposals').id) : [];
+  for (const p of PROPOSALS) console.log(`${said.some((t) => t.name === p.title) ? 'there' : 'post '}  #proposals "${p.title}"${p.pinned ? ', pinned' : `, votes ${VOTES.join(' ')}`}${p.pictures ? `, ${p.pictures.length} pictures` : ''}`);
   // What posts into the channels already there, by looking at who sent the latest messages. Never the Huntera channel.
   for (const c of w.channels.filter((x) => (x.type === TEXT || x.type === NEWS) && x.id !== huntera)) {
     try {
@@ -190,6 +206,18 @@ async function plan() {
       console.log(`#${c.name}: ${ms.length >= 50 ? '50+' : ms.length} messages by ${new Set(ms.filter((m) => !m.webhook_id && !m.author.bot).map((m) => m.author.id)).size} people, last ${ms[0]?.timestamp.slice(0, 10) || 'never'}${hooks.length ? `, webhook ${hooks.join(' and ')}` : ''}`);
     } catch (e) { console.log(`#${c.name}: ${/50001/.test(e.message) ? 'the bot cannot see it' : e.message}`); }
   }
+}
+
+// The channels everybody gets on joining. The questions and their answers go back exactly as they are, so nobody is asked again.
+async function defaults(w, ids) {
+  if (!w.community) return;
+  try {
+    const have = await get(`/guilds/${w.guild.id}/onboarding`), now = ONBOARDING.defaults.map((k) => ids[k]);
+    if (!have.enabled || now.some((x) => !x) || JSON.stringify([...have.default_channel_ids].sort()) === JSON.stringify([...now].sort())) return;
+    const prompts = have.prompts.map((p) => ({ ...p, options: p.options.map(({ emoji, ...o }) => ({ ...o, emoji_id: emoji?.id ?? null, emoji_name: emoji?.name ?? null, emoji_animated: !!emoji?.animated })) }));
+    await send('PUT', `/guilds/${w.guild.id}/onboarding`, { enabled: true, mode: have.mode, default_channel_ids: now, prompts });
+    console.log('channels for new members updated');
+  } catch (e) { console.log(`channels for new members, BY HAND: ${e.message}`); }
 }
 
 async function apply() {
@@ -223,8 +251,11 @@ async function apply() {
     }
   }
 
+  // The Archive goes last, once the join questions no longer open any channel that is about to be hidden.
   const news = g.features.includes('NEWS'), ids = {};
+  let asked = false;
   for (const [key, x] of want) {
+    if (key === 'archive' && !asked) { asked = true; await defaults(w, ids); }
     const c = at.get(key);
     if (c && c.id === held && x.staff) { console.log(`left ${c.name} (${c.id}): Community still uses it`); continue; }
     if (!c && x.optional && ![...want].some(([k, y]) => y.cat === key && at.has(k))) continue;
@@ -234,6 +265,7 @@ async function apply() {
       const body = { name: called(x), type, permission_overwrites: perms, parent_id: parent };
       if (x.topic) body.topic = x.topic;
       if (x.limit) body.user_limit = x.limit;
+      if (type === FORUM) Object.assign(body, FORUM_LOOK);
       const made = await send('POST', `/guilds/${g.id}/channels`, body).catch((e) => { if (!/50013/.test(e.message)) throw e; return null; });
       if (made) { ids[key] = made.id; console.log(`new  ${x.name}`); continue; }
       if (!x.staff && !x.soon) { console.log(`NOT MADE ${x.name}: Discord refused its permissions`); continue; }
@@ -251,6 +283,7 @@ async function apply() {
     if (x.topic && c.topic !== x.topic) edit.topic = x.topic;
     if (x.cat && c.parent_id !== parent) edit.parent_id = parent;
     if (c.type !== type && type === NEWS) edit.type = NEWS;
+    if (type === FORUM && c.default_reaction_emoji?.emoji_name !== VOTES[0]) edit.default_reaction_emoji = FORUM_LOOK.default_reaction_emoji;
     if (!same(perms, c.permission_overwrites)) edit.permission_overwrites = perms;
     if (edit.permission_overwrites) {
       const ok = await send('PATCH', `/channels/${c.id}`, { permission_overwrites: perms }).catch((e) => { if (!/50013/.test(e.message)) throw e; return null; });
@@ -289,6 +322,24 @@ async function apply() {
       if (mine[i] && said(mine[i].components) === said(components)) continue;
       const body = { components, flags: 32768 | (mine[i] ? 0 : 4096), allowed_mentions: { parse: [] }, attachments: files ? [{ id: 0, filename: p.picture }] : [], ...(mine[i] ? { content: null, embeds: [] } : {}) };
       await send(mine[i] ? 'PATCH' : 'POST', `/channels/${ids[key]}/messages${mine[i] ? `/${mine[i].id}` : ''}`, body, files); console.log(`post ${key}${mine[i] ? ' updated' : ''}`);
+    }
+  }
+
+  if (ids.proposals) {
+    const there = await posts(g.id, ids.proposals);
+    for (const p of PROPOSALS) {
+      let t = there.find((x) => x.name === p.title);
+      if (!t) {
+        const files = (p.pictures || []).map((f) => path.join(HERE, 'art', 'proposals', f));
+        t = await send('POST', `/channels/${ids.proposals}/threads`, { name: p.title, auto_archive_duration: 10080,
+          message: { content: fill(p.text), flags: 4096, allowed_mentions: { parse: [] }, attachments: files.map((f, i) => ({ id: i, filename: path.basename(f) })) } }, files.length ? files : undefined);
+        console.log(`post proposals: ${p.title}`);
+      }
+      if (!p.pinned) { if (!t.thread_metadata?.archived) await vote(send, t.id); continue; }
+      if ((t.flags & PINNED) && t.thread_metadata?.locked) continue;
+      try { await send('PATCH', `/channels/${t.id}`, { flags: (t.flags || 0) | PINNED, locked: true }); console.log(`pinned: ${p.title}`); } catch (e) {
+        if (!/50013|50001/.test(e.message)) throw e; console.log(`BY HAND: pin and lock the post "${p.title}" in #proposals`);
+      }
     }
   }
 

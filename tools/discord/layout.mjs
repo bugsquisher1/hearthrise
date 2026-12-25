@@ -37,7 +37,8 @@ export const CATEGORIES = [
   { key: 'feedback', name: 'Help and Feedback', channels: [
     { key: 'help', name: 'help', mark: '❓', topic: 'Stuck? Ask anything about the game.' },
     { key: 'bug-reports', name: 'bug-reports', mark: '🐛', topic: 'Say what you did, what happened, and add a screenshot if you can. Reports sent from inside the game land here too. Exploits go to Tyler by private message, not here.' },
-    { key: 'suggestions', name: 'suggestions', mark: '💡', topic: 'One idea per message. React to the ones you want.' },
+    // A forum: every idea is its own post, with its votes and replies. The topic shows as "Post Guidelines" while somebody writes one.
+    { key: 'proposals', name: 'proposals', mark: '💡', type: 15, topic: 'One idea per post. Tell me what bugs you now and what you\'d do instead.\n\n✅ if you want it, ❌ if you don\'t. Broken stuff goes in bug-reports.' },
   ] },
   { key: 'languages', name: 'Languages', channels: [
     { key: 'portugues', name: 'português', mark: '🇧🇷', topic: 'Hearthrise em português.' },
@@ -56,6 +57,7 @@ export const CATEGORIES = [
     { key: 'clan-leaders', name: 'clan-leaders', optional: true },
     { key: 'clan-recruitment', name: 'clan-recruitment', optional: true },
     { key: 'hall-of-fame', name: 'hall-of-fame', optional: true },
+    { key: 'suggestions', name: 'suggestions', optional: true },   // ideas go in #proposals now
     { key: 'rules-spare', name: 'rules-spare', optional: true },   // the second #rules Discord's Community setup made
   ] },
 ];
@@ -79,7 +81,7 @@ It's free while it's in beta.`,
 {:chest} {#screenshots} for drops, builds and wipes
 {:lantern} {#help} if you're stuck
 {:rat} {#bug-reports} when something's broken
-{:mend} {#suggestions} when you've got an idea
+{:mend} {#proposals} for ideas, yours and mine. Vote on them
 {:pumpkin} {#portugues} and {#polski} if English isn't your thing`,
     'line',
 `{:ratspin} There's a pile of emojis in here from the game, use them. Bring a friend too: ${RULES_AND_LINKS.invite}
@@ -102,6 +104,47 @@ It's free while it's in beta.`,
   portugues: [{ color: 0x5f8f5a, card: [`Esse canal é pra falar de Hearthrise em português. O jogo também tem português do Brasil, em Menu, Settings. Se achar uma tradução estranha, me avisa aqui. (Eu uso tradutor, então pega leve comigo.)`] }],
   polski: [{ color: 0xa84a4a, card: [`Tu gadamy o Hearthrise po polsku. Gra też ma polską wersję, w Menu, Settings. Jeśli jakieś tłumaczenie brzmi dziwnie, napisz tutaj. (Używam tłumacza, więc wybaczcie błędy.)`] }],
 };
+
+// The two votes on every post in #proposals. Discord puts the first there by itself, votes.mjs adds the second.
+export const VOTES = ['✅', '❌'];
+
+// Posts in #proposals, oldest first. Each is made once and never rewritten, so a title changed here would post it again.
+// pinned: stays on top, closed to replies and without votes.
+export const PROPOSALS = [
+  { title: 'How this works', pinned: true, text:
+`Got an idea for the game? Make a post, one idea each. Tell me what bugs you now and what you'd do instead.
+
+✅ if you want it, ❌ if you don't. Reply if there's more to say, especially if you voted ❌.
+
+I'll put my own ideas in here too, before I build them. Lots of ✅ isn't a promise, but I do look.
+
+Broken stuff goes in {#bug-reports}. Any language is fine, I use a translator.` },
+  { title: 'Simpler gear, and one armor bonus you pick', pictures: ['gear-1-bag.png', 'gear-2-armor.png', 'gear-3-rare.png'], text:
+`some of you said early gear is a lot to sort through. here's an idea, nothing is built yet so tell me if it sucks
+
+1. Fine, Fitted, Reinforced, Heavy and True stop dropping. an Iron Platebody is just an Iron Platebody, so they stack. first pic is the same bag before and after, 84 slots down to 59
+
+2. instead you pick one bonus for your whole hero in Talents: 8% less damage taken, 8% chance to dodge, or +5% crit chance. it's free and you can swap it in town. it starts on one that fits your weapon, so you can ignore it if you want. second pic
+
+3. every Rare gets the Fine bonus built in, so you don't have to choose between better stats and a Trait anymore. third pic
+
+in my tests at Depth 25 on Bold, crit was about 2-3% more kills. defense and dodge were about 3-10% less spent on supplies
+
+✅ or ❌, and tell me: would you actually swap between those three, or pick one and forget it? would you miss finding Fitted or Reinforced stuff?` },
+  { title: 'Open all your caches in one go', pictures: ['caches-1-before.png', 'caches-2-after.png'], text:
+`caches land on every hero and take way too many clicks. I counted, 8 caches on four heroes is 52 clicks. this gets it down to 11
+
+- one window with the whole party's caches, no switching heroes
+- Open All opens one, you pick your reward, then the next one opens
+- clicking a reward keeps it, no Keep button after
+- gear says who it's an upgrade for, and you can equip it right there
+
+what's inside, the prices and the odds stay the same. you'd still have to be in town to open them, and phones keep the old screen for now
+
+one thing I'm not sure about: Open wouldn't ask you to confirm anymore, the price is just on the button. good or bad?
+
+✅ or ❌` },
+];
 
 // Discord's own filter. The Huntera channel is left out of every rule.
 export const FILTER = [
@@ -135,7 +178,7 @@ export const EMOJI = {
 };
 
 export const ONBOARDING = {
-  defaults: ['welcome', 'rules', 'announcements', 'patch-notes', 'general', 'find-a-party', 'screenshots', 'bot-commands', 'help', 'bug-reports', 'suggestions'],
+  defaults: ['welcome', 'rules', 'announcements', 'patch-notes', 'general', 'find-a-party', 'screenshots', 'bot-commands', 'help', 'bug-reports', 'proposals'],
   prompts: [
     { title: 'What should I ping you about?', options: [
       { title: 'Patch Notes', description: 'Every new version', emoji: '📜', role: 'patch' },

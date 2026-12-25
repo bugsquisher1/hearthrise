@@ -53,7 +53,7 @@ const kills = (rows) => `${KILLS}delete from public.hr_hunt_kill_bounds;
 insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) values
 ${rows.map(([m, ...items]) => `  ('${m}', 4, 35, '${JSON.stringify(Object.fromEntries(items.map((i) => [i, 1])))}'::jsonb)`).join(',\n')};
 `;
-/** The newest hunt sessions list of the repo, its kill bounds alone: what 2832 did wrong, on the rows the game ships. */
+/** The newest hunt sessions list of the repo, its kill bounds alone: the fault as it was found, on the rows the game ships. */
 function shippedKills() {
   const f = readdirSync(join(ROOT, MIG_DIR)).filter((n) => /hunt-sessions-catalogue\.generated\.sql$/.test(n) && (seqOfName(n) || 0) >= FROM).sort((a, b) => seqOfName(a) - seqOfName(b)).pop();
   const m = /^insert into public\.hr_hunt_kill_bounds [^;]*;/m.exec(readFileSync(join(ROOT, MIG_DIR, f), 'utf8').replace(/\r/g, ''));

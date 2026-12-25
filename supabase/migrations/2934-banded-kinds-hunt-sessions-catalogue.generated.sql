@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: e247093176af8d29b235336bafef62564e6de0403af3e6cb04a454c7d96fabb4
+--   digest: 11636a54452178f35da9d1b4af8831105deb78e76819e678a6299058eb173930
 --   68 supplies, 243 hunts (named + training), 46 limits, 23 end reasons,
---   1569 vendor values, 53 store supplies paid per use, 5 target modes,
+--   1572 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 39 hunt grounds
 --
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
@@ -1626,8 +1626,11 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('apprentice_staff', 'staff'),
   ('apprentice_wand', 'wand'),
   ('banded_crossbow', 'crossbow'),
+  ('banded_grimoire', 'grimoire'),
   ('banded_hatchets', 'axe'),
+  ('banded_javelin', 'javelin'),
   ('banded_longbow', 'ranged'),
+  ('banded_scythe', 'scythe'),
   ('banded_staff', 'staff'),
   ('banded_sword', 'sword'),
   ('banded_wand', 'wand'),
@@ -2500,8 +2503,10 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('banded_boots', 48),
   ('banded_crossbow', 150),
   ('banded_gauntlets', 67),
+  ('banded_grimoire', 150),
   ('banded_hatchets', 150),
   ('banded_helm', 67),
+  ('banded_javelin', 142),
   ('banded_leather_belt', 57),
   ('banded_leather_body', 124),
   ('banded_leather_boots', 34),
@@ -2518,6 +2523,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('banded_robe_gloves', 50),
   ('banded_robe_helmet', 49),
   ('banded_robe_pants', 90),
+  ('banded_scythe', 157),
   ('banded_signet', 130),
   ('banded_staff', 150),
   ('banded_sword', 150),
@@ -4049,7 +4055,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 243
      or (select count(*) from public.hr_hunt_limits) <> 46
      or (select count(*) from public.hr_hunt_end_reasons) <> 23
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1569
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1572
      or (select count(*) from public.hr_hunt_basic_supplies) <> 53
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
@@ -4067,7 +4073,7 @@ begin
      or (select count(*) from public.hr_hunt_roster) <> 121
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
-     or (select count(*) from public.hr_hunt_weapons) <> 405
+     or (select count(*) from public.hr_hunt_weapons) <> 408
      or (select count(*) from public.hr_hunt_weapon_roles) <> 15
      or (select count(*) from public.hr_hunt_roles) <> 0
      or (select count(*) from public.hr_hunt_shields) <> 14

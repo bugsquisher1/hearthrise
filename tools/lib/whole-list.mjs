@@ -13,8 +13,8 @@
 //   "cuts": { "hr_piece_bases": ["hobbs_fell/ring/silver_ring"] }      (the primary key's values, joined by "/")
 //
 // SOME ROWS HOLD A LIST THEMSELVES (INSIDE): hr_hunt_kill_bounds.drops, the items a kill may land. The row's key stays while an item leaves
-// it, and then every hunt that finds the item is refused when it saves (security read of S-376, 2026-12-25: 2832 written before 2824 was
-// known took twelve first weapons back off ten creatures). Those are watched item by item, under a list named "table.column":
+// it, and then every hunt that finds the item is refused when it saves (security read of S-376, 2026-12-25: a list written before 2824 was
+// known would have taken twelve first weapons back off ten creatures). Those are watched item by item, under a list named "table.column":
 //
 //   "cuts": { "hr_hunt_kill_bounds.drops": ["gray_whelp/klappas_club"] }       (the row's key, then the item)
 //

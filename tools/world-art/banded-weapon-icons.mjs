@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/world-art/banded-weapon-icons.mjs — THE SEVEN BANDED WEAPONS (src/data/banded-weapons.js, playtest loop 2026-12-20).
+// tools/world-art/banded-weapon-icons.mjs — THE BANDED WEAPONS (src/data/banded-weapons.js, playtest loop 2026-12-20).
 //
 // Each is its Iron weapon's shipped icon with its wood stained red, its iron blackened and bright bands laid across it: brass on the metal
 // ones, steel on the wooden ones, so the band reads against what it binds. Only the piece's own lit pixels are re-coloured (its dark outline stays), each to
@@ -25,8 +25,8 @@ const BRASS = ['#a88457', '#e8c547', '#ffd36a'].map(hex), STEEL = ['#5c6c7a', '#
 const BLACKED = [[70, '#2f2723'], [105, '#3a3a3e'], [140, '#4f4e52'], [180, '#6a6865'], [256, '#8a867d']].map(([l, c]) => [l, hex(c)]);
 const STAINED = [[62, '#3e1216'], [92, '#5e1a1f'], [135, '#8e1f1f'], [256, '#c23a2a']].map(([l, c]) => [l, hex(c)]);
 const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-/* where a band lies: `up` along a weapon lying corner to corner (x - y), `down` the other way (x + y), `row` straight across (y) */
-const AT = { up: (x, y) => x - y, down: (x, y) => x + y, row: (x, y) => y };
+/* where a band lies: `up` along a weapon lying corner to corner (x - y), `down` the other way (x + y), `row` straight across (y), `col` straight down (x) */
+const AT = { up: (x, y) => x - y, down: (x, y) => x + y, row: (x, y) => y, col: (x) => x };
 
 /* id -> [the band's metal, [way, first line, last line, the box it keeps to]...] */
 const ROWS = Object.freeze({
@@ -37,6 +37,9 @@ const ROWS = Object.freeze({
   banded_crossbow: [STEEL, ['row', 22, 23], ['row', 26, 27]],
   banded_staff: [STEEL, ['up', -19, -17], ['up', -11, -9], ['up', -3, -1]],
   banded_wand: [STEEL, ['up', -15, -13], ['up', -5, -3], ['up', 5, 7]],
+  banded_scythe: [BRASS, ['row', 11, 12, [0, 0, 8, 20]], ['col', 11, 12, [0, 0, 20, 9]], ['up', -17, -15, [0, 9, 20, 31]], ['up', -8, -6, [0, 9, 20, 31]]],
+  banded_javelin: [BRASS, ['up', -15, -13], ['up', -5, -3], ['up', 5, 7]],
+  banded_grimoire: [STEEL, ['col', 2, 3], ['col', 28, 29], ['col', 15, 16]],
 });
 
 function band(id) {
@@ -50,7 +53,7 @@ function band(id) {
     const c = on ? metal[l < 85 ? 0 : l < 150 ? 1 : 2] : wood ? STAINED.find(([top]) => l < top)[1] : ore ? BLACKED.find(([top]) => l < top)[1] : null;
     if (c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
   }
-  return id === 'banded_longbow' ? flipX(img) : img;   // a bow is mostly air: turned round too, so the shelf shows two bows
+  return ['banded_longbow', 'banded_javelin'].includes(id) ? flipX(img) : img;   // a bow and a javelin are mostly air: turned round too, so the shelf shows two
 }
 /** id -> () => the icon. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.keys(ROWS).map((id) => [id, () => band(id)])));

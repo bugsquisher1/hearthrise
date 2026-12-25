@@ -118,5 +118,77 @@
  "staff_bolt-3": {
   "still": "4f3321a2-e91f-4a69-a532-3fe7d1fefa2a",
   "clip": "92dfa775-e223-404e-ad60-ef699ee87308"
+ },
+ "hunters_mark-1": {
+  "still": "e94278dd-2dea-4050-a17d-5920060961c5",
+  "clip": "2cf38b31-af4a-481e-9789-3c6e267b5e58"
+ },
+ "hunters_mark-2": {
+  "still": "e2fbdac0-ee04-4a61-bb69-31e6e49c9a05",
+  "clip": "a68e064d-8c79-4581-8716-83de8916a2a1"
+ },
+ "hunters_mark-3": {
+  "still": "1c90994b-2e09-4cf1-b00c-af14e0acc6de",
+  "clip": "f50761c6-fd25-458d-bab7-cfcfae6df518"
+ },
+ "arcane_barrier-1": {
+  "still": "3e3d7844-db29-460b-a8be-aed04c1f03bf",
+  "clip": "dd444240-6b16-418a-af8f-fcdaf93ac459"
+ },
+ "arcane_barrier-2": {
+  "still": "dd0e339b-0b26-4547-9d39-e0ee2369c619",
+  "clip": "3b4625d2-ce97-410d-9885-c412ede4f958"
+ },
+ "arcane_barrier-3": {
+  "still": "2cca5e53-0299-4cf4-9259-37de9769c6ca",
+  "clip": "20b5fd33-f1f7-4ff8-a72a-063348c7faf3"
+ },
+ "arcane_hit-1": {
+  "still": "0cb05dc9-8270-46bf-a9f5-5970db77622f",
+  "clip": "36fa6437-1bb6-4346-abf4-8265cd45a45a"
+ },
+ "arcane_hit-2": {
+  "still": "ecd2290f-abf9-4935-96b3-8931a14fb39f",
+  "clip": "7cfaaaf5-fe86-44f0-851f-660ae9591b55"
+ },
+ "arcane_hit-3": {
+  "still": "86ee8a29-a47f-442f-9035-d9f3834b47f6",
+  "clip": "3d14f256-dfc6-4db2-8164-9ed59445ba16"
+ },
+ "healer_cast-1": {
+  "still": "94712ab1-977f-4cc6-bf9b-45efc4737b2d",
+  "clip": "d7f172f8-c1ee-4d5c-9b70-6d61f159dae6"
+ },
+ "healer_cast-2": {
+  "still": "67904060-28db-4904-ad87-ca91f052e709",
+  "clip": "c0fc4b00-75fc-466d-b085-10e4ca77e189"
+ },
+ "healer_cast-3": {
+  "still": "96ce5231-4dcd-43fc-90c0-36032daac166",
+  "clip": "dd714261-a701-45ab-a2e7-f34d728e855c"
+ },
+ "knight_cast-1": {
+  "still": "dbfffed0-0d0d-4582-9622-fd956e094819",
+  "clip": "e81e273f-0f2c-4bbc-b15b-003208028b7f"
+ },
+ "knight_cast-2": {
+  "still": "24f7924b-d0ef-4d09-aaa8-ad0bc1e13afd",
+  "clip": "9fa51556-8c50-4781-931f-ea32fcf399cb"
+ },
+ "knight_cast-3": {
+  "still": "4e27b23a-2cbc-416f-80cf-e1a332303080",
+  "clip": "638a3b00-5872-4364-9d6e-ab60d60742cf"
+ },
+ "loot_glint-1": {
+  "still": "394c065a-a846-4baa-be99-b24cc65c7734",
+  "clip": "caffc0e2-d094-4666-9f69-057ecbf6a7f1"
+ },
+ "loot_glint-2": {
+  "still": "a34407b9-286f-4ea9-8242-282108b23347",
+  "clip": "3286b205-ce00-49b1-92e4-202154c9af21"
+ },
+ "loot_glint-3": {
+  "still": "35595c6d-b215-4425-b8ad-5cd1565076e9",
+  "clip": "5ea2db2c-f965-483c-9c9e-6a863c116c00"
  }
 }

@@ -129,13 +129,14 @@ export function combatRows(cs, book, sc, only) {
 function skillsHtml(cs, book) {
   const list = skillFacts(cs), plus = list.some((s) => s.parts.plus > 0);
   return list.map((s) => {
-    const n = s.parts.plus, rows = n ? [[t('character.level'), whole(s.level)], ...s.parts.items.map((x) => [pieceNameIn(cs, x), added(whole(x.n))]), [t('character.total'), whole(s.level + n)]]
-      : [[t('character.level'), whole(s.level)], [t('character.equipment'), added(whole(0))]];
-    if (s.left !== null) rows.push([t('character.progress'), Math.floor(s.frac * 100) + '%'], [t('character.skill_need', { level: whole(s.level + 1) }), whole(s.left)]);
-    if (s.unlock) rows.push([t('character.skill_unlock', { level: whole(s.unlock.level) }), s.unlock.name]);
-    /* on a hunt: the skill expected of this Level, and what being over or under it (with the +skill worn) does */
-    if (s.worth) rows.push([t('character.skill_expected', { level: whole(levelOf(cs).level) }), whole(s.worth.expected)], s.worth.taken === undefined ? [t('character.skill_dealt'), signedShare(s.worth.dealt)] : [t('character.skill_taken'), signedShare(s.worth.taken)], [t('character.skill_full'), whole(s.worth.fullTo)]);
-    return '<div class="ic-skill' + (plus ? ' is-plus' : '') + '" data-ic-tip="' + book.add('skill:' + s.id, { name: s.name, sub: t('character.skill_kind'), lines: n && s.unlock ? [t('character.tip_unlock')] : [], rows })['data-ic-tip'] + '"><i data-skill="' + s.id + '" aria-hidden="true"></i><span>' + esc(s.name) + '</span><b>' + whole(s.level) + '</b>' + (plus ? '<em>' + (n ? added(whole(n)) : '') + '</em>' : '')
+    /* the card (owner 2026-12-25: "I don't really understand what this is trying to tell me"): the total in its name, then only what a player acts on.
+       An unlock says "train", because worn +skill never counts toward one (stat-parts.js) */
+    const n = s.parts.plus, rows = n ? [[t('character.trained'), whole(s.level)], ...s.parts.items.map((x) => [pieceNameIn(cs, x), added(whole(x.n))])] : [];
+    if (s.left !== null) rows.push([t('character.skill_need', { skill: s.name, level: whole(s.level + 1) }), whole(s.left)]);
+    if (s.unlock) rows.push([t('character.skill_unlock', { level: whole(s.unlock.level) }), s.unlock.runeTier ? t('character.runes_' + s.unlock.runeTier) : s.unlock.name]);
+    /* on a hunt: what being over or under the skill expected of this Level (with the +skill worn) does */
+    if (s.worth) rows.push(s.worth.taken === undefined ? [t('character.skill_dealt'), signedShare(s.worth.dealt)] : [t('character.skill_taken'), signedShare(s.worth.taken)]);
+    return '<div class="ic-skill' + (plus ? ' is-plus' : '') + '" data-ic-tip="' + book.add('skill:' + s.id, { name: s.name + ' ' + whole(s.level + n), sub: t('character.skill_kind'), rows })['data-ic-tip'] + '"><i data-skill="' + s.id + '" aria-hidden="true"></i><span>' + esc(s.name) + '</span><b>' + whole(s.level) + '</b>' + (plus ? '<em>' + (n ? added(whole(n)) : '') + '</em>' : '')
       + IK.bar('xp', s.frac, '') + '</div>';
   }).join('');
 }

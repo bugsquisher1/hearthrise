@@ -2,7 +2,7 @@
 // src/shell/stat-parts.js — WHERE A HERO'S NUMBERS COME FROM: the hero's own part, and what each worn item adds (a player, 2026-12-24: "base + items
 // on stats so we can see if we are close to some breakpoint"). Read by the Character window (windows/character/iron-overview.js).
 //   skillParts(skill, equipment)     { plus, items: [{ slot, item, n }] }: the +skill worn, piece by piece
-//   nextSkillUnlock(skill, level, equipment)   { level, name }: the next ability, rune tier or ammunition this skill level opens for the worn weapon, or null
+//   nextSkillUnlock(skill, level, equipment)   { level, name }: the next ability, rune tier ({ level, runeTier }: every family's at once) or ammunition this skill level opens for the worn weapon, or null
 //   statParts(hero, sheet)           { health, mana, defense, hit, crit, damage }, each { base, items, ... } or null
 // `hero` is { level, levelXp, xp, defense, equipment, critFood } (xp: every skill's, by id; critFood: a food's critical chance runs), `sheet` the server's own totals (iron-facts.js combatFacts, with hpMax and manaMax).
 //
@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
 import { ABILITIES, abilitySkill, moveName } from '../data/abilities.js';
-import { RUNE_TIERS, isRune, runeName, versionLevel } from '../data/runes.js';
+import { RUNE_TIERS, isRune, versionLevel } from '../data/runes.js';
 import { STAT_FORMULA } from '../data/balance-sheet.js';
 import { TO_HIT, evasionFor } from '../data/to-hit.js';
 import { ARMOUR_WEIGHT, SKILL_PLUS_FIELDS } from '../data/core-model.js';
@@ -39,7 +39,7 @@ export function nextSkillUnlock(skill, level, equipment) {
   const rows = Object.values(ABILITIES).filter((r) => r.active && r.disciplines.includes(discipline) && abilitySkill(r) === skill);
   for (const r of rows) if (r.unlock > level) out.push({ level: r.unlock, name: moveName(r.id) });
   const cast = rows.find((r) => r.versions && r.rune && !(r.unlock > level)), tier = cast && RUNE_TIERS.find((x) => versionLevel(x.tier, skill) > level);
-  if (tier) out.push({ level: versionLevel(tier.tier, skill), name: runeName(ITEMS[cast.rune].family, tier.tier) });
+  if (tier) out.push({ level: versionLevel(tier.tier, skill), name: '', runeTier: tier.tier });
   const shot = profile.damageSkill === skill && nextUnlocks(skill, level, (id) => !isRune(ITEMS[id]) && ammoStrength(ITEMS[id], equipment, ITEMS, profile) > 0
     && (!ITEMS[id].firedBy || ITEMS[id].firedBy === shotArmOf(ITEMS[equipment.weapon])));
   if (shot) out.push({ level: shot.level, name: shot.all[0].name });

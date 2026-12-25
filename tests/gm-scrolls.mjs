@@ -23,7 +23,7 @@
 //   DS-REAL    ★ a death priced by the shipped settle's own Blessing rule is given back to the same totals
 //
 // Exit: 0 green · 1 red · 2 harness.
-// mutant-anchors: supabase/migrations/2380-death-scrolls.sql
+// mutant-anchors: supabase/migrations/2730-training-in-town.sql supabase/migrations/2380-death-scrolls.sql
 // ci-step: db-replay-11 | Scroll of Wrongful Death - Game Master only, from a recorded death, used once by the hero that died
 // ci-run: node tests/gm-scrolls.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-scrolls.mjs --mutate

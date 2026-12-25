@@ -489,7 +489,7 @@ const PLANTS = [
   { side: 'apply', name: 'hr_piece_auto_open also turns Keep Going on (1510: its rows name user_id and rares_auto_open alone)', fn: 'public.hr_piece_auto_open(integer,boolean)',
     find: 'do update set rares_auto_open = excluded.rares_auto_open,', replace: 'do update set rares_auto_open = excluded.rares_auto_open, keep_going = true,' },
   { name: 'hr_piece_store marks a Rare mid-hunt again (1627-rare-storage-town.sql: Storage is in town, its hunt_open refusal gone)', fn: 'public.hr_piece_store(integer,uuid[],boolean)',
-    find: "  if public.hr_hunt_away(v_s.hunt_id) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'hunt', v_s.hunt_id)); end if;\n", replace: '' },
+    find: "'error', 'hunt_open', 'hunt', v_s.hunt_id", replace: "'error', 'busy', 'hunt', v_s.hunt_id" },
   { name: 'a Tavern round\'s hours count from now in a hunt (1629-round-bonus.sql: hr_town_show loses its seed-horizon hold)', fn: 'public.hr_town_show(integer,text,bigint,uuid)',
     find: 'greatest(now(), coalesce(max(h.until_at), now()),\n                                (select max(public.hr_hunt_seed_horizon(o.id)) from public.hunt_sessions o where o.user_id = v_uid and o.ended_at is null)) as at',
     replace: 'greatest(now(), coalesce(max(h.until_at), now())) as at' },

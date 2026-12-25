@@ -55,6 +55,7 @@ const KEYLESS = Object.freeze({
   hr_scroll_use: 'one scroll, once (2380-death-scrolls.sql): used again it answers the hero as it stands and gives nothing (gm-scrolls DS-USE)',
   hr_scroll_seen: 'closes the caller\'s own line about new scrolls (2380-death-scrolls.sql): the same again is the same',
   hr_return_seen: 'closes the caller\'s own line about a returned item (2073-gm-return.sql): the same again is the same',
+  hr_gift_look_pick: 'one Christmas look an account, for good (2970-gift-looks.sql): the same pick again answers the hero as it stands, and it costs nothing (gift-looks-db GL-ONCE)',
   hr_friend_mark: 'sets the caller\'s own favorite and note (1650-friend-marks.sql): the same again is the same',
   /* a pure quote (1128-job-amount.sql): its only writes are its own trade_quotes rate counter and, past the limit, a sampled refusal note,
      as hr_trade_job_quotes; every helper it reads (hr_trade_quotes_of, hr_trade_job_quote, hr_trade_job_bound, hr_trade_work_stop) is

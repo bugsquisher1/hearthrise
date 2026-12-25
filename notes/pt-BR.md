@@ -46,3 +46,4 @@
 - Equipar Melhorias e Detalhes do Item seguem a função do herói, então o Tanque não recebe mais a sugestão de trocar perneiras de placas por uma túnica.
 - O cartão de um item Raro e todas as comparações contam a Defesa extra da raridade.
 - O Dano na Visão Geral mostra o mesmo Ataque Básico da aba Dano.
+- O Livro explica qual herói cada criatura ataca e quando ela troca de alvo, em Áreas de Caça.

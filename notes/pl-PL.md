@@ -46,3 +46,4 @@
 - Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
 - Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
 - Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.
+- Księga wyjaśnia w dziale Łowiska, którego bohatera atakuje każde stworzenie i kiedy zmienia cel.

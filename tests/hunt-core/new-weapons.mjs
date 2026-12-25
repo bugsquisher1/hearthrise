@@ -281,7 +281,7 @@ const mutants = [
   { name: 'the ledger feeds nothing', case: 'blood-ledger', edits: [['src/core/hunt/damage.js', 'drinkBack(source, ability.id, r.dmg, sc);', ';']] },
   { name: 'the last page reaches the whole field', case: 'last-page', edits: [['src/core/hunt/damage.js', 'cheb(o, dead) <= BURST_TILES', 'true']] },
   { name: 'the last page is blank', case: 'last-page', edits: [['src/core/hunt/damage.js', 'burstOf(inst, sc, target);', ';']] },
-  { name: 'the second loose monster stays', case: 'pinning-throw', edits: [['src/data/abilities.js', 'turns: 2 }),', 'turns: 1 }),']] },
+  { name: 'the second loose monster stays', case: 'pinning-throw', edits: [['src/data/abilities.js', 'turns: 2, interrupts: true }),', 'turns: 1, interrupts: true }),']] },
   { name: 'Reap takes a Brute', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', ' && !is(inst, m, HEAVY)', '']] },
   { name: 'Reap takes a boss', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', '!isBoss(inst, m) && ', '']] },
   { name: 'Reap pulls through a wall', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', 'cheb(u, m) > 1 && dist2(u, m) <= row.reach * row.reach && los(inst.grid, u, m))', 'cheb(u, m) > 1 && dist2(u, m) <= row.reach * row.reach)']] },

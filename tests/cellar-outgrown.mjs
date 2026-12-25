@@ -249,7 +249,7 @@ const MUTANTS = [
   { name: 'the first friend to the exit ends the hunt for both', arm: 'engine', want: /^CO-FRIENDS two friends/, src: [['src/core/combat-sim.js',
     'levelNow: lowest });', 'levelNow: lowest === null ? null : charLevelFromXp(m.state.levelXp) });']] },
   { name: 'the engine reads the Level only once a window (a cut moves the end)', arm: 'engine', want: /^CO-ENGINE (the end moved with the cut|a tank)/, src: [['src/core/combat-sim.js',
-    '    readLevels(members, endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs', '    if (atMs === startMs) readLevels(members, endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs']] },
+    '    readLevels(members, ctx.ground && ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs', '    if (atMs === startMs) readLevels(members, ctx.ground && ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs']] },
 ];
 
 async function runArm(db, M, name) {

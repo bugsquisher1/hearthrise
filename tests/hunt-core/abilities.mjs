@@ -1585,9 +1585,9 @@ const mutants = [
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte'), ids", '  const any = false, ids']] },
   { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
-    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600"]] },
   { name: '[turning cut] the tank\'s too', case: 'turning-blow-is-the-hammers',
-    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600"]] },
   /* THE TANK RUNE SPELLS (board 2026-11-19 section 6) */
   { name: '[tank runes] a party row with no heal passes validate', case: 'rows-validate',
     edits: [['src/data/checks/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r) && !r.allyStatus) bad(", "if (false) bad("]] },

@@ -245,10 +245,11 @@ const cellarLesson = (id) => {
   return { done: READ, more: { lesson: 'cellar', gotIt: true, paced: true, holdOpen: true,
     when: [{ kind: 'lesson_open', hunt: CELLAR, min: CELLAR_LESSONS_FROM * 1000, ...(i ? { after: CELLAR_LESSONS[i - 1] } : {}) }] } };
 };
-/* a lesson a room of the Cellar asks for (`after`: the card before it) */
+/* a lesson a room of the Cellar asks for (`after`: the card before it), for a hero alone there, once the first tip is read: never before the hunt's first seconds, never a party's */
+const IN_CELLAR = Object.freeze({ kind: 'lesson_open', hunt: CELLAR, min: 0, after: 'cellar_bar' });
 const roomStep = (lesson, after, anchor, more) => step('cellar_' + lesson, t('coach.cellar_' + lesson + '_title'), t('coach.cellar_' + lesson + '_title'), anchor,
   { kind: 'any', asks: true, of: [{ kind: 'read' }, { kind: 'bar_answers', lesson }] },
-  { gotIt: true, paced: true, holdOpen: true, when: [{ kind: 'in_hunt', hunt: CELLAR }, after === 'cellar_bar' ? { kind: 'card_read', card: after } : { kind: 'lesson_past', card: after, lesson: after.slice(7) }], ...more });
+  { gotIt: true, paced: true, holdOpen: true, when: [IN_CELLAR, ...(after === 'cellar_bar' ? [] : [{ kind: 'lesson_past', card: after, lesson: after.slice(7) }])], ...more });
 const SUPPLY_WIN = '.hi-supwin.is-open ';
 const SUPPLY_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
 const ABILITY_HOOKS = Object.freeze(['[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]']);
@@ -315,12 +316,13 @@ const NEXT_ACTION = Object.freeze({
   job_due: t('coach.next_job_due'),
   sewer_work: t('coach.next_sewer_work'),
   cook_first: t('coach.cook_first_title'),
-  party_outfit: t('coach.party_outfit_title'),
+  meal_stored: t('coach.next_meal_stored'),
+  party_outfit: t('coach.next_party_outfit'),
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
   great_hearth: t('coach.next_hearth'),
   king_call: t('coach.king_call_title'),
-  bold_choice: t('coach.bold_choice_title'),
+  bold_choice: t('coach.next_bold_choice'),
   burning_tower: t('coach.next_enter', { ground: t('coach.tower_title') }),
   storage: t('coach.next_storage'),
   no_defense: t('coach.next_no_defense'),
@@ -388,9 +390,9 @@ export const HUNT_TUTORIAL = Object.freeze([
   roomStep('crowd', 'cellar_food', 'action_bar', { hooks: ABILITY_HOOKS }),
   roomStep('interrupt', 'cellar_crowd', 'action_bar', { hooks: ABILITY_HOOKS }),
   step('cellar_gear', t('coach.cellar_gear_title'), t('coach.cellar_gear'), 'inventory', orGotIt({ kind: 'upgrades_none' }),
-    { gotIt: true, paced: true, inWindow: t('coach.cellar_gear_in'), when: [{ kind: 'in_hunt', hunt: CELLAR }, { kind: 'upgrades' }, { kind: 'lesson_past', card: 'cellar_interrupt', lesson: 'interrupt' }],
+    { gotIt: true, paced: true, inWindow: t('coach.cellar_gear_in'), when: [IN_CELLAR, { kind: 'upgrades' }, { kind: 'lesson_past', card: 'cellar_interrupt', lesson: 'interrupt' }],
       hooks: ['[data-hs-win="inventory"] [data-hs-act="equip-upgrades"]:not([disabled])'] }),
-  lessonStep('cellar_end', t('coach.cellar_end_title'), t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }), 'hud_vitals', { when: [{ kind: 'in_hunt', hunt: CELLAR }, { kind: 'lesson_past', card: 'cellar_interrupt', lesson: 'interrupt' }] }),
+  lessonStep('cellar_end', t('coach.cellar_end_title'), t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }), 'hud_vitals', { when: [IN_CELLAR, { kind: 'lesson_past', card: 'cellar_interrupt', lesson: 'interrupt' }] }),
   /* Shown from the first kill until Level 2 lands, so it never names the Level (playtest 2026-10-29: "Level 2" sat
      over a bar that read Lv 1). */
   step('first_level', 'Leveling',

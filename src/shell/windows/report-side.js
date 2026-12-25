@@ -45,6 +45,8 @@ import '../../data/text/late/boss.js';
 import '../../data/text/late/farm.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6, FIRST_SEALS = 3;
+/** Is what a Seal is still to be said: Seals wait, and the hero has opened three at most. Pure. */
+export const sealsSaid = (waits, sec) => waits > 0 && !!sec && sec.pieces.length <= FIRST_SEALS;
 const ON = Object.freeze({ train: 'hud.an_tab_training', climb: 'summary.party_climbing', descent: 'summary.party_descending' });   // one still on, where "Hunting Now" is not its name
 const DONE = Object.freeze({ train: 'early.re_done_train', climb: 'early.re_done_climb', descent: 'early.re_done_descent' });   // a card that is no hunt (./report-ends.js)
 const fin = Number.isFinite;
@@ -227,7 +229,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
   factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [found || !end ? [t('summary.rp_found_now'), whole(found)] : null, waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
   /* what a Seal is, until the first few have been opened (blind newcomers, 2026-12-25: three of three pressed Open All without knowing) */
   const what = seals.querySelector('.rp-seals-what');
-  prop(what, 'hidden', !waits || !sec || sec.pieces.length > FIRST_SEALS); text(what, t('summary.rp_seals_what'));
+  prop(what, 'hidden', !sealsSaid(waits, sec)); text(what, t('summary.rp_seals_what'));
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');
   prop(deaths, 'hidden', !falls.length);

@@ -62,6 +62,55 @@
     63
    ],
    "description": "Old Grayjaw, the mother of a wolf den, a giant old she-wolf, facing the viewer, seen slightly from above, full body on four legs, three times the size of a common wolf. Silver gray and white shaggy fur, a heavy matted mane full of small bones and burrs, a long scarred gray jaw with one broken fang and one very long yellow fang, one ear gone, pale yellow eyes, a broken hunter's spear stuck in her shoulder, huge front paws with black claws spread wide."
+  },
+  "rook_poacher": {
+   "size": 80,
+   "seeds": [
+    71,
+    72
+   ],
+   "description": "Rook the Poacher, a tall gaunt man in a long coat made of black crow feathers, a wide brimmed black hat with a crow skull on the band, a bone whistle on a cord at his lips, a great dark bow in one hand, one live crow perched on his shoulder with its wings half open. Facing the viewer, seen slightly from above, full body."
+  },
+  "sir_yew": {
+   "size": 96,
+   "seeds": [
+    74,
+    75
+   ],
+   "description": "Sir Yew, a towering knight clipped out of a dark green yew hedge, dense leafy armor cut into square plates, bare brown branches showing at the joints, a rusted real iron helmet sitting on his head with two red berry eyes glowing inside, an enormous real steel greatsword held point down in both branch hands, a torn red cloth cloak, roots for feet. Facing the viewer, seen slightly from above, full body."
+  },
+  "sergeant_brill": {
+   "size": 80,
+   "seeds": [
+    77,
+    78
+   ],
+   "description": "Sergeant Brill, a huge hard old war sergeant with a thick grey moustache, dented steel plate armor over a red and white striped tabard, a tall red horsehair crest on his helmet, a long heavy halberd in one hand, a great fan of stolen swords and spears strapped across his back. Facing the viewer, seen slightly from above, full body."
+  },
+  "chief_coppercap": {
+   "size": 96,
+   "seeds": [
+    81,
+    82,
+    83
+   ],
+   "description": "Chief Coppercap, an enormously fat goblin chief, green warty skin, a huge dented copper soup cauldron worn upside down on his head as a crown, a thick white fur mantle, necklaces of copper pots and spoons, a giant wooden ladle full of glowing hot slag in one hand and a meat cleaver in the other, wide mouth of broken teeth. Facing the viewer, seen slightly from above, full body."
+  },
+  "the_old_furnace": {
+   "size": 96,
+   "seeds": [
+    85,
+    86
+   ],
+   "description": "The Old Furnace, a giant walking furnace, a round body of old red clay brick held together by green copper bands and rivets, a wide iron grate mouth full of roaring orange fire, thick stone block legs, two huge arms of iron pipe ending in brick fists, a crooked smoking chimney rising from its shoulder. Facing the viewer, seen slightly from above, full body."
+  },
+  "hobgoblin_foreman": {
+   "size": 80,
+   "seeds": [
+    88,
+    89
+   ],
+   "description": "The Hobgoblin Foreman, a hulking hobgoblin overseer, dark orange brown skin covered in old burn scars, tusks, one white blind eye, a thick iron collar, a leather apron over a bare chest, a long coiled whip in one fist and a heavy iron hammer in the other. Facing the viewer, seen slightly from above, full body."
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

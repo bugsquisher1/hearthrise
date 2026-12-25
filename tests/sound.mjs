@@ -21,6 +21,10 @@
 //
 //   SND-9  a big find: the alert centre raises SOUND_CUE with the line's `cue` as the line comes up (a Very Rare or a Signature,
 //          src/shell/piece-words.js), once, and never for a line the player switched off
+//   SND-10 every hunting ground has its background sound: a mix of loops that exist, each file long enough to join its own start, under 128 KB
+//          and named in CREDITS.md; the called, hall, Tower, catacomb and practice grounds resolve too; the town changes with its hour
+//   SND-11 the background sound: nothing is fetched before the first press or before the effects' files; then only the place's own loops, looped
+//          over whole laps; a new place fades the old one out; off, Sound off, volume 0, a hidden page: no source runs
 //   SND-8  a chime (boss, Level, rare, buy, sell) that played leaves one line in the chat's System tab, and nothing else does
 //
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
@@ -30,9 +34,9 @@ import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAlertCenter } from '../src/shell/alerts.js';
-import { SOUNDS, SOUND_DIR, SOUND_ON, ASK_LATE_MS } from '../src/data/sounds.js';
+import { SOUNDS, SOUND_DIR, SOUND_ON, AMBIENT_ON, AMBIENT_VOLUME, ASK_LATE_MS, blowSoundOf } from '../src/data/sounds.js';
 import { SOUND_VOLUME } from '../src/data/sound-switches.js';
-import { huntSoundOf, cueDue, cueSoundOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
+import { huntSoundOf, cueDue, cueSoundOf, edgeOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
 import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
@@ -41,6 +45,10 @@ import { cueLine, askLine, createBlessedNote, createLevelNote } from '../src/she
 import { ChatStore } from '../src/social/chat-store.js';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
+import { mixOf, ambientGain, createAmbience } from '../src/render/ambience.js';
+import { AMBIENCE_DIR, HOME, LAYERS, LOOP_LEAD_S, PLACES, TOWN, TOWN_NIGHT } from '../src/data/ambience.js';
+import { HUNT_INDEX, HUNTS } from '../src/data/hunts.js';
+import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { SETTINGS } from '../src/data/settings.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
@@ -63,11 +71,12 @@ for (const [id, file] of Object.entries(SOUNDS).flatMap(([id, r]) => [r.file, ..
 
 /* SND-2 */
 const units = new Map([[1, { side: 'hero' }], [2, { side: 'hero' }], [10, { hpMax: 100 }], [11, { hpMax: 1000, boss: true }]]);
-const r = { viewed: 1, isHero: (u) => (units.get(u) || {}).side === 'hero', isBoss: (u) => !!(units.get(u) || {}).boss, hpMaxOf: (u) => (units.get(u) || {}).hpMax };
+const r = { viewed: 1, weapon: 'sword', isHero: (u) => (units.get(u) || {}).side === 'hero', isBoss: (u) => !!(units.get(u) || {}).boss, hpMaxOf: (u) => (units.get(u) || {}).hpMax };
 const cases = [
-  [{ type: 'dmg', u: 1, t: 10, amount: 5 }, 'hit'],
+  [{ type: 'dmg', u: 1, t: 10, amount: 5 }, 'hit_blade'],
+  [{ type: 'dmg', u: 1, t: 10, amount: 5, element: 'frost' }, 'hit_frost'],
   [{ type: 'dmg', u: 1, t: 10, amount: 60 }, 'crit'],
-  [{ type: 'dmg', u: 10, t: 1, amount: 5 }, 'hit'],
+  [{ type: 'dmg', u: 10, t: 1, amount: 5 }, 'hurt'],
   [{ type: 'dmg', u: 2, t: 10, amount: 60 }, null],
   [{ type: 'dmg', u: 1, t: 10, amount: 5, dot: true }, null],
   [{ type: 'dmg', u: 10, t: 1, amount: 0 }, null],
@@ -99,7 +108,10 @@ ok(!cueDue(1000 - LATE_MS - 1, 1000, 990), 'SND-3 a catch-up replay of an old bl
   const d = huntCue({ type: 'dmg', u: 1, t: 10, amount: 60 }, at, pg);
   ok(raised.length === 1 && raised[0].type === SOUND_CUE && raised[0].detail === d, 'SND-3 the scene raises one SOUND_CUE event per new event');
   ok(d.heavy === true && cueSoundOf(d) === 'crit', 'SND-3 a heavy blow by the viewed hero (read on the target) cues crit: ' + cueSoundOf(d));
-  ok(cueSoundOf(huntCue({ type: 'dmg', u: 1, t: 10, amount: 5 }, at, pg)) === 'hit', 'SND-3 a light blow cues hit');
+  ok(cueSoundOf(huntCue({ type: 'dmg', u: 1, t: 10, amount: 5 }, at, pg)) === 'hit', 'SND-3 a light blow by a weapon the page does not know cues hit');
+  const armed = huntCue({ type: 'dmg', u: 1, t: 10, amount: 60 }, Object.assign({}, at, { read: { viewed: 1, units, worn: { weapon: 'hammer' } } }), pg);
+  ok(cueSoundOf(armed) === 'crit' && edgeOf(armed, 'crit') === 'hit_blunt' && edgeOf(armed, 'kill') === null, 'SND-3 a heavy blow sounds its weapon too');
+  for (const w of new Set(Object.values(ITEMS).filter((i) => i.type === 'weapon' && i.weaponType).map((i) => i.weaponType))) ok(blowSoundOf(null, w) !== 'hit', 'SND-3 weapon type ' + w + ' has no sound of its own');
   ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, Object.assign({}, at, { drawnAt: 1000 - ON_SCREEN_MS - 1 }), pg)) === null, 'SND-3 a cue from a scene off screen is silent');
   ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, Object.assign({}, at, { start: 1000 - LATE_MS - 1 }), pg)) === null, 'SND-3 a catch-up cue is silent');
   ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, at, {})) === 'boss', 'SND-3 a page with no events: no throw');
@@ -122,7 +134,7 @@ const hero = (res) => ({ record: { residue: res } });
 ok(JSON.stringify(soundLevelOf([])) === JSON.stringify({ on: true, volume: 60 }), 'SND-5 defaults: on, 60%');
 const lv = soundLevelOf([hero({ sfxVol: { v: 30, at: 5 }, sfxOn: { on: true, at: 9 } }), hero({ sfxVol: { v: 80, at: 7 }, sfxOn: { on: false, at: 3 } })]);
 ok(lv.volume === 80 && lv.on === true, 'SND-5 the newest pick of each switch wins: ' + JSON.stringify(lv));
-ok(RESIDUE_FIELDS.includes(SOUND_ON.field) && RESIDUE_FIELDS.includes(SOUND_VOLUME.field), 'SND-5 both switches are allowlisted residue');
+ok(RESIDUE_FIELDS.includes(SOUND_ON.field) && RESIDUE_FIELDS.includes(SOUND_VOLUME.field) && RESIDUE_FIELDS.includes(AMBIENT_ON.field) && RESIDUE_FIELDS.includes(AMBIENT_VOLUME.field), 'SND-5 the switches are allowlisted residue');
 
 /* SND-6: a fake Web Audio page */
 function fakePage() {
@@ -179,6 +191,61 @@ ok(!mayPlay(P, 'nope', Date.now()), 'SND-6 an unknown row: silent');
 }
 ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === false, 'SND-6 no Web Audio at all: silence, no throw');
 
+
+/* SND-10 */
+for (const id of Object.keys(HUNT_INDEX)) {
+  const m = mixOf({ scene: 'hunt', huntId: id });
+  ok(m && Object.keys(m).length > 0 && Object.keys(m).every((l) => LAYERS[l]), 'SND-10 ' + id + ' has no background sound (src/data/ambience.js PLACES)');
+}
+for (const h of Object.values(HUNTS)) ok(PLACES[h.id], 'SND-10 the hunting ground ' + h.id + ' has no row of its own');
+ok(mixOf({ scene: 'hunt', huntId: 'millrace_sewer_called' }) === PLACES.millrace_sewer && mixOf({ scene: 'home' }) === HOME && mixOf({ scene: null }) === null, 'SND-10 a called ground, home, nowhere');
+ok(mixOf({ scene: 'town' }) === TOWN && mixOf({ scene: 'town', night: true }) === TOWN_NIGHT, 'SND-10 crickets sing at night');
+for (const [id, l] of Object.entries(LAYERS)) {
+  const p = join(ROOT, AMBIENCE_DIR, l.file), size = existsSync(p) ? statSync(p).size : 0;
+  ok(size > 0 && size < 128 * 1024, `SND-10 ${id}: ${size} bytes`);
+  ok(size / 4000 >= l.sec + LOOP_LEAD_S, `SND-10 ${id}: ${(size / 4000).toFixed(1)} s of sound at 32 kbps, a lap of ${l.sec} s needs its lead`);
+  ok(credits.includes(l.file.replace('.mp3', '')), `SND-10 ${l.file}: not named in assets/audio/CREDITS.md`);
+}
+
+/* SND-11 */
+{
+  const lvl = { on: true, volume: 100, ambientOn: true, ambient: 100 };
+  ok(ambientGain(lvl) > ambientGain({ ...lvl, ambient: 50 }) && ambientGain({ ...lvl, ambient: 50 }) > 0, 'SND-11 the slider turns it down');
+  ok([{ on: false }, { ambientOn: false }, { volume: 0 }, { ambient: 0 }, { ambientOn: undefined }].every((o) => ambientGain({ ...lvl, ...o }) === 0), 'SND-11 off is off');
+  const asked = [], live = new Set();
+  const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime(v) { this.value = v; } });
+  const ctx = { state: 'running', currentTime: 0, decodeAudioData: (d, okFn) => okFn({}), createGain: () => ({ gain: param(), connect() {} }), createStereoPanner: () => ({ pan: { value: 0 }, connect() {} }),
+    createBufferSource: () => { const s = { connect() {}, start() { live.add(s); }, stop() { live.delete(s); } }; return s; } };
+  let P2 = null, at = { scene: 'hunt', huntId: 'the_icehouse' }, l = lvl, filesIn = null;
+  const doc = { hidden: false, hasFocus: () => true };
+  const win = { document: doc, location: { href: 'https://x.test/play.html' }, fetch: async (u) => { asked.push(u.match(/ambience\/(.+)\.mp3/)[1]); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; } };
+  const air = createAmbience({ win, sound: () => P2, level: () => l, place: () => at });
+  const settle = () => new Promise((r) => setTimeout(r, 15));
+  air.tick(); await settle();
+  ok(!asked.length, 'SND-11 nothing is fetched before the first press');
+  P2 = { ctx, out: {}, loading: new Promise((r) => { filesIn = r; }) };
+  air.tick(); await settle();
+  ok(!asked.length, 'SND-11 the sound effects\' files come first');
+  filesIn(); await settle();
+  ok(asked.join() === 'hollow,ice' && live.size === 4, 'SND-11 only the place\'s own loops, each on two sides: ' + asked + ' ' + live.size);
+  ok([...live].every((s) => s.loop && [17, 23].includes(+(s.loopEnd - s.loopStart).toFixed(6))), 'SND-11 a loop is one whole lap');
+  air.tick(); await settle();
+  ok(live.size === 4 && asked.length === 2, 'SND-11 the same place: nothing starts again');
+  at = { scene: 'town' }; const old = [...live];
+  air.tick(); await settle();
+  ok(old.every((s) => !live.has(s)) && live.size === 6, 'SND-11 a new place takes over: ' + live.size);
+  for (const [why, off, on] of [['a hidden page', () => { doc.hidden = true; }, () => { doc.hidden = false; }], ['Background Sound off', () => { l = { ...lvl, ambientOn: false }; }, () => { l = lvl; }],
+    ['Sound off', () => { l = { ...lvl, on: false }; }, () => { l = lvl; }], ['another window in use, sound in background off', () => { l = { ...lvl, back: false }; doc.hasFocus = () => false; }, () => { l = lvl; doc.hasFocus = () => true; }]]) {
+    off(); air.tick(); await settle();
+    ok(live.size === 0 && air.playing === 0, 'SND-11 ' + why + ': no source runs');
+    on(); air.tick(); await settle();
+    ok(live.size === 6, 'SND-11 ' + why + ', then back: it plays');
+  }
+  at = { scene: 'hunt', huntId: 'the_icehouse' }; air.tick(); at = { scene: 'home' }; air.tick(); await settle();
+  ok(air.playing === 2 && live.size === 2, 'SND-11 a place left before its loops land never plays over the next: ' + live.size);
+  air.stop();
+  ok(live.size === 0, 'SND-11 stop ends every source');
+}
 
 /* SND-4b: the watch on a fake page with a fake ledger */
 {
@@ -311,7 +378,8 @@ ok('src/shell/sound-watch.js' in RUNTIME_MODULES, 'SND-7 the site build bundles 
 const cueSrc = readFileSync(join(ROOT, 'src/hunt-view/sound-cues.js'), 'utf8');
 ok(!importsOf(cueSrc).some((f) => /render\/sound|sound-watch|hunt-sounds|data\/sounds\.js/.test(f)), 'SND-7 the scene\'s cue imports nothing that loads behind the door');
 ok(SETTINGS.some((s) => s.id === 'sound.on' && s.category === 'sound') && SETTINGS.some((s) => s.id === 'sound.volume' && s.type === 'slider'), 'SND-7 Settings lists Sound effects and Sound volume');
+ok(/toggleAttribute\('data-night'/.test(readFileSync(join(ROOT, 'src/world/world-boot.js'), 'utf8')), 'SND-7 the World pane says when it is night in town');
 ok(statSync(join(ROOT, 'tools/audio/make-sfx.mjs')).size > 0, 'SND-7 the recipe ships beside the files');
 
 if (fails) { console.log(`sound: ${fails} failed`); process.exit(1); }
-console.log('✓ sound: SND-1..8 green');
+console.log('✓ sound: SND-1..11 green');

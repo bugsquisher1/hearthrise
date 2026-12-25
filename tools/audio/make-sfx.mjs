@@ -7,6 +7,7 @@ import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { wav } from './wav.mjs';
 
 const SR = 44100;
 const args = process.argv.slice(2);
@@ -59,7 +60,17 @@ function level(x, db) {
   for (let i = 0; i < x.length; i++) x[i] *= g; return x;
 }
 // Per-sound loudness: frequent sounds sit low, rare big moments sit high.
-const LEVEL = { click: -20, hit: -16, crit: -15, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -19, rare: -12, find: -12, levelup: -12, boss: -11, death: -16 };
+const LEVEL = { click: -20, hit: -16, crit: -15, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -19, rare: -12, find: -12, levelup: -12, boss: -11, death: -12 };
+const levelOf = (name) => LEVEL[name] ?? -20;
+/* The weapons' blows are levelled TO THE EAR, which hears a hiss far louder than a thud: the energy left past a 500 Hz high-pass, one number for them all
+   (a blow taken a step under), so a frost bolt is no louder than a club. */
+const isBlow = (name) => /^(hit-|hurt)/.test(name);
+function earLevel(x, db) {
+  const low = lowpass(Float32Array.from(x), 500); let sum = 0, m = 0;
+  for (let i = 0; i < x.length; i++) { sum += (x[i] - low[i]) ** 2; m = Math.max(m, Math.abs(x[i])); }
+  const g = Math.min(10 ** (db / 20) / Math.sqrt(sum / (0.1 * SR)), 0.8 / m);
+  return x.map((v) => v * g);
+}
 function trim(x) { let e = x.length; while (e > 1 && Math.abs(x[e - 1]) < 1e-4) e--; const y = x.slice(0, e); const f = Math.min(y.length, Math.floor(0.004 * SR)); for (let i = 0; i < f; i++) y[y.length - 1 - i] *= i / f; return y; }
 
 // A body dropping: a low knock, a short scuff, a smaller second knock. `p` scales its pitch.
@@ -70,6 +81,45 @@ function thud(p) {
   voice(o, { at: 0.09, dur: 0.06, f0: 165 * p, f1: 85 * p, wave: 'tri', vol: 0.2, a: 0.004, d: 0.06, s: 0, r: 0.05 });
   return lowpass(lowpass(o, 1100), 1800);
 }
+
+/* A struck thing rings at tones that share no scale: [Hz, loudness, seconds to fade], never long enough to be a note. */
+function struck(o, at, tones, p = 1) {
+  const s = Math.floor(at * SR);
+  for (const [f, v, d] of tones) for (let i = 0, n = Math.floor(d * 7 * SR); i < n && s + i < o.length; i++) { const t = i / SR; o[s + i] += Math.sin(2 * Math.PI * f * p * t) * v * Math.min(1, t / 0.0008) * Math.exp(-t / d); }
+}
+/* A breath of noise between two pitches (a two-pole band sliding from f0 to f1), swelling to `peak` of its length and away. */
+function rush(o, at, len, f0, f1, v, peak = 0.3, q = 1.6) {
+  const s = Math.floor(at * SR), n = Math.floor(len * SR); let lo = 0, bp = 0;
+  for (let i = 0; i < n && s + i < o.length; i++) {
+    const k = i / n, f = 2 * Math.sin(Math.PI * Math.min(f0 * (f1 / f0) ** k, SR / 7) / SR);
+    lo += f * bp; bp += f * (rnd() - lo - bp / q);
+    o[s + i] += 2.6 * bp * v * (k < peak ? (k / peak) ** 2 : ((1 - k) / (1 - peak)) ** 2);
+  }
+}
+const thump = (o, at, f0, f1, v, d) => voice(o, { at, dur: d, f0, f1, wave: 'tri', vol: v, a: 0.002, d, s: 0, r: 0.03 });
+/* THE WEAPONS' BLOWS. Each lands within a hundredth of a second (the number shows on that frame), is over in a third, and comes in three turns of `p`. */
+const BLOWS = {
+  /* a sword: the edge's hiss, a bite, a short thin ring of steel */
+  blade: (p) => { const o = buf(0.3); rush(o, 0, 0.09, 5200 * p, 1700 * p, 0.42, 0.1); thump(o, 0.004, 230 * p, 100, 0.42, 0.05); struck(o, 0.003, [[2870, 0.16, 0.034], [4130, 0.12, 0.026], [6310, 0.07, 0.016]], p); return lowpass(o, 7000); },
+  /* an axe: a chop, wood-dull and wide, with a wet split after it */
+  axe: (p) => { const o = buf(0.3); thump(o, 0, 260 * p, 80, 0.6, 0.06); rush(o, 0, 0.05, 2600 * p, 900, 1, 0.05, 1); rush(o, 0.03, 0.08, 1500 * p, 600, 0.6, 0.2, 1.2); struck(o, 0, [[930, 0.14, 0.014], [1710, 0.08, 0.012]], p); return lowpass(o, 4200); },
+  /* a hammer: weight first, then the knock */
+  blunt: (p) => { const o = buf(0.32); thump(o, 0, 170 * p, 48, 0.9, 0.11); rush(o, 0, 0.03, 1600, 500, 0.9, 0.05, 0.8); struck(o, 0, [[330, 0.25, 0.025], [570, 0.14, 0.016]], p); return lowpass(o, 1900); },
+  /* bare hands: a short slap of a knock */
+  fist: (p) => { const o = buf(0.2); thump(o, 0, 240 * p, 110, 0.55, 0.04); rush(o, 0, 0.035, 2100 * p, 800, 0.8, 0.05, 0.9); return lowpass(o, 2600); },
+  /* an arrow, a bolt, a javelin: a quick whip of air into a tight knock, and the shaft's shiver */
+  arrow: (p) => { const o = buf(0.3); rush(o, 0, 0.03, 4600 * p, 2800, 0.3, 0.5, 2.5); struck(o, 0.012, [[760, 0.4, 0.013], [1390, 0.22, 0.01], [2450, 0.1, 0.007]], p); thump(o, 0.012, 190 * p, 100, 0.35, 0.035); for (let k = 0; k < 6; k++) struck(o, 0.03 + k * 0.021, [[520 + 20 * k, 0.07 * 0.72 ** k, 0.007]], p); return lowpass(o, 5200); },
+  /* magic with no element: a soft burst of air that closes on itself */
+  magic: (p) => { const o = buf(0.36); rush(o, 0, 0.2, 900 * p, 2700 * p, 0.8, 0.08, 2.6); thump(o, 0, 300 * p, 130, 0.35, 0.07); rush(o, 0.02, 0.24, 3400 * p, 1500 * p, 0.35, 0.2, 4); return lowpass(o, 4200); },
+  fire: (p) => { const o = buf(0.45); rush(o, 0, 0.3, 1700 * p, 320, 1.1, 0.08, 0.8); thump(o, 0, 150 * p, 60, 0.45, 0.1); for (let k = 0; k < 9; k++) { const at = 0.05 + 0.27 * Math.abs(rnd()); struck(o, at, [[1500 + 1200 * Math.abs(rnd()), 0.4 * (1 - at * 2), 0.003]]); } return lowpass(o, 3600); },
+  frost: (p) => { const o = buf(0.4); rush(o, 0, 0.05, 6000, 3000, 0.28, 0.05, 1.2); for (let k = 0; k < 8; k++) struck(o, 0.004 + 0.018 * k + 0.008 * Math.abs(rnd()), [[2300 + 2700 * Math.abs(rnd()), 0.34 * 0.82 ** k, 0.013]], p); thump(o, 0, 260 * p, 140, 0.35, 0.04); return lowpass(o, 7500); },
+  /* poison: a wet slap and two small bubbles */
+  poison: (p) => { const o = buf(0.36); rush(o, 0, 0.07, 1500 * p, 500, 1, 0.08, 1); thump(o, 0, 220 * p, 90, 0.4, 0.06); voice(o, { at: 0.07, dur: 0.05, f0: 260 * p, f1: 620 * p, wave: 'sine', vol: 0.3, a: 0.008, d: 0.05, s: 0, r: 0.01 }); voice(o, { at: 0.15, dur: 0.045, f0: 340 * p, f1: 800 * p, wave: 'sine', vol: 0.2, a: 0.008, d: 0.045, s: 0, r: 0.01 }); return lowpass(o, 3000); },
+  /* a blow taken: dull, close, leather over a chest */
+  hurt: (p) => { const o = buf(0.26); thump(o, 0, 145 * p, 62, 0.8, 0.08); rush(o, 0, 0.05, 900 * p, 350, 0.9, 0.08, 0.8); return lowpass(lowpass(o, 1300), 2200); },
+};
+const PITCH = [1, 0.92, 1.08];
+const blows = Object.fromEntries(Object.entries(BLOWS).flatMap(([id, make]) => PITCH.map((p, k) => [(id === 'hurt' ? id : 'hit-' + id) + (k ? '-' + (k + 1) : ''), () => make(p)])));
 
 const SOUNDS = {
   // Soft wooden tick for buttons and tabs.
@@ -92,32 +142,33 @@ const SOUNDS = {
   crit: () => { const o = buf(0.3); voice(o, { dur: 0.12, f0: 240, f1: 60, wave: 'tri', vol: 0.6, d: 0.12, s: 0, r: 0.06 }); voice(o, { dur: 0.05, f0: 9000, f1: 2000, wave: 'noise', vol: 0.4, d: 0.05, s: 0, r: 0.03 }); return lowpass(o, 2800); },
   // A creature falls: a soft body drop, low and short, under the fight's blows. Three versions, so a pack never repeats itself.
   kill: () => thud(1), 'kill-2': () => thud(0.9), 'kill-3': () => thud(1.1),
-  // A hero dies: a heavier drop with one low tone that fades (owner 2026-12-19: the old two-second tune grated).
-  death: () => { const o = buf(1.3); voice(o, { dur: 0.22, f0: 190, f1: 75, wave: 'tri', vol: 0.6, a: 0.004, d: 0.22, s: 0, r: 0.1 }); voice(o, { dur: 0.08, f0: 2000, f1: 500, wave: 'noise', vol: 0.2, d: 0.08, s: 0, r: 0.04 }); voice(o, { at: 0.1, dur: 0.2, f0: note(50), wave: 'tri', vol: 0.26, a: 0.03, d: 0.2, s: 0.5, r: 0.8 }); voice(o, { at: 0.1, dur: 0.2, f0: note(57), wave: 'sine', vol: 0.14, a: 0.03, d: 0.2, s: 0.5, r: 0.7 }); return lowpass(o, 1400); },
+  // A hero dies: the knees, the body and the armor come down, over a low drum and a dark tone that sinks (owner 2026-12-25: stronger; 2026-12-19: no tune).
+  death: () => {
+    const o = buf(2.3), dark = buf(2.3);
+    thump(o, 0, 170, 52, 0.55, 0.1); rush(o, 0, 0.06, 1500, 400, 0.6, 0.08, 0.8);
+    thump(o, 0.24, 150, 40, 1, 0.2); rush(o, 0.24, 0.12, 1300, 260, 1, 0.05, 0.8);
+    for (const [at, v, p] of [[0.25, 1, 1], [0.31, 0.6, 1.13], [0.4, 0.45, 0.9], [0.53, 0.25, 1.07]]) struck(o, at, [[812, 0.2 * v, 0.055], [1377, 0.17 * v, 0.045], [2214, 0.12 * v, 0.03], [3390, 0.06 * v, 0.02]], p);
+    for (const [f, v] of [[98, 0.26], [147, 0.24], [196, 0.17], [233, 0.12]]) voice(dark, { at: 0.26, dur: 1, f0: f, f1: f * 0.89, wave: 'tri', vol: v, a: 0.05, d: 0.9, s: 0.4, r: 0.9 });
+    lowpass(dark, 1100); lowpass(o, 3800);
+    for (let i = 0; i < o.length; i++) o[i] += dark[i];
+    return echo(o, 0.13, 0.3, 0.3);
+  },
   // A boss falls: drum roll into a big chord.
   boss: () => { const o = buf(2.2); for (let i = 0; i < 6; i++) voice(o, { at: i * 0.06, dur: 0.04, f0: 4000, wave: 'noise', vol: 0.12 + i * 0.03, d: 0.04, s: 0, r: 0.03 }); voice(o, { at: 0.36, dur: 0.15, f0: 120, f1: 45, wave: 'sine', vol: 0.7, d: 0.15, s: 0, r: 0.1 }); [[67, 0.36], [72, 0.48], [76, 0.6], [79, 0.72]].forEach(([n, at]) => voice(o, { at, dur: 0.9 - (at - 0.36), f0: note(n), duty: 0.5, vol: 0.14, d: 0.3, s: 0.5, r: 0.5, vib: 0.008 })); voice(o, { at: 0.72, dur: 0.6, f0: note(84), duty: 0.25, vol: 0.1, d: 0.3, s: 0.5, r: 0.5, vib: 0.01 }); voice(o, { at: 0.36, dur: 0.9, f0: note(43), wave: 'tri', vol: 0.35, s: 0.8, r: 0.4 }); return echo(lowpass(o, 6000), 0.16, 0.3, 0.3); },
   // Town work starts: two dull hammer knocks on wood.
   work: () => { const o = buf(0.5); [[0, 1], [0.17, 0.85]].forEach(([at, v]) => { voice(o, { at, dur: 0.05, f0: 330, f1: 210, wave: 'tri', vol: 0.5 * v, a: 0.002, d: 0.05, s: 0, r: 0.04 }); voice(o, { at, dur: 0.02, f0: 5000, f1: 2000, wave: 'noise', vol: 0.25 * v, d: 0.02, s: 0, r: 0.01 }); }); return lowpass(o, 1800); },
   // Server said no: low double buzz.
   refuse: () => { const o = buf(0.3); voice(o, { dur: 0.07, f0: 160, duty: 0.5, vol: 0.18, s: 0.8, r: 0.02 }); voice(o, { at: 0.1, dur: 0.1, f0: 120, duty: 0.5, vol: 0.18, s: 0.8, r: 0.04 }); return lowpass(o, 1800); },
+  ...blows,
 };
-
-function wav(x) {
-  const b = Buffer.alloc(44 + x.length * 2);
-  b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12);
-  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
-  b.write('data', 36); b.writeUInt32LE(x.length * 2, 40);
-  for (let i = 0; i < x.length; i++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))), 44 + i * 2);
-  return b;
-}
 
 mkdirSync(OUT, { recursive: true });
 const tmp = join(tmpdir(), 'hr-sfx'); mkdirSync(tmp, { recursive: true });
 const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--out');
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (only.length && !only.includes(name)) continue;
-  const x = trim(level(make(), LEVEL[name] ?? -20));
-  const w = wav(WAV_ONLY ? Float32Array.from([...x, ...buf(0.1)]) : x);   // a quiet tail: Windows' encoder drops the last frames
+  const x = trim(isBlow(name) ? earLevel(make(), name.startsWith('hurt') ? -27 : -23) : level(make(), levelOf(name)));
+  const w = wav(WAV_ONLY ? Float32Array.from([...x, ...buf(0.1)]) : x, SR);   // a quiet tail: Windows' encoder drops the last frames
   const wp = join(KEEP_WAV ? OUT : tmp, `${name}.wav`);
   writeFileSync(wp, w);
   if (WAV_ONLY) { console.log(`${name}.wav`); continue; }

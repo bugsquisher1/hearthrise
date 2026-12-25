@@ -387,6 +387,8 @@ const SANITIZERS = Object.freeze({
   sfxFight: valuePick(SFX_FIGHT),   // display preference: the fight sounds' share of the volume, one for every hero (src/shell/sound-watch.js); gates and spends nothing
   sfxLoot: valuePick(SFX_LOOT),     // display preference: the loot sounds' share of the volume, the same way
   sfxUi: valuePick(SFX_UI),         // display preference: the interface sounds' share of the volume, the same way
+  ambOn: sanitizeSwitch,   // display preference: whether each place's background sound plays, one for every hero (src/render/ambience.js); gates and spends nothing
+  ambVol: valuePick(SFX_UI),        // display preference: the background sound's share of the volume, the other shares' range (AMBIENT_VOLUME in src/data/sounds.js)
   sfxBack: sanitizeSwitch,          // display preference: whether sound plays while another window is in use, one for every hero; gates and spends nothing
   chatSize: wordPick(CHAT_SIZE),    // display preference: the size of Chat's lines, one for every hero (src/shell/windows/chat-iron.js); gates and spends nothing
   chatClean: sanitizeSwitch,        // display preference: whether Chat hides offensive words, one for every hero (the same file); gates and spends nothing

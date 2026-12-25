@@ -4,6 +4,7 @@
 //   mountSoundPlayer(win, level)   makes the page's player once (src/app/boot.js); `level()` answers
 //                                  { on, volume } (volume 0..100) from the player's switches, read at every play
 //   playSound(id, delayMs?)        plays one row, now or `delayMs` later (a hunt blow lands on its own instant)
+//   soundPage()                    the page's player, or null: the background sound (./ambience.js) plays through its AudioContext
 //
 // THE BROWSER'S RULES: no AudioContext exists until the player touches, clicks or presses a key (autoplay policy;
 // iOS Safari needs it made and resumed inside that gesture), so nothing sounds on a page nobody has used. The
@@ -23,6 +24,7 @@ const MAX_DELAY_MS = 3000;
 const GESTURES = ['pointerdown', 'keydown', 'touchend'];
 
 let P = null;   // the page's player
+export const soundPage = () => P;
 
 /** The page's player, made once. `level()` -> { on: boolean, volume: 0..100, shares?: { fight, loot, ui: 0..100 }, back?: boolean }. Returns the player (tests drive its parts). */
 export function mountSoundPlayer(win, level) {

@@ -9,7 +9,7 @@ import { PALETTE, RAMPS } from '../../../tools/world-art/palette.mjs';
 const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync(process.argv[3] || 'picks.json', 'utf8'));
 const INTO = { shadow: 'stone', cloth: 'blood', water: 'frost' };
 // drawn too dark for a bag slot: lifted this many steps along their own ramps, with a rim light inside the outline
-const LIFT = { vault_leech_ring: 2, last_bearer_javelin: 1, night_carters_boots: 2, bierguard_sword: 2, brannocks_hornbow: 1, vigil_bow: 1, colliers_hood: 1, smolders_poker: 2, wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1 };
+const LIFT = { vault_leech_ring: 2, last_bearer_javelin: 1, night_carters_boots: 2, bierguard_sword: 2, brannocks_hornbow: 1, vigil_bow: 1, colliers_hood: 1, smolders_poker: 2, wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1, smelters_tongs: 2, warlords_torc: 1 };
 // the bronze bracer was drawn with red shadows: they move to the bronze ramp, dark to light
 const REDS = new Set(['blood', 'cloth'].flatMap((r) => RAMPS[r] || []));
 function toBronze(img) {
@@ -52,6 +52,26 @@ function unloose(img) {
   for (let x = 5; x < 20; x++) put(x, x + 7, string);
   return img;
 }
+// a second rock from the mithril one: its crystals burn from red to pale gold, as the Dawn gear does
+const DAWN = { [RAMPS.mithril[0]]: RAMPS.blood[0], [RAMPS.mithril[1]]: RAMPS.blood[1], [RAMPS.mithril[2]]: RAMPS.torch[0], [RAMPS.mithril[3]]: RAMPS.torch[1] };
+// Pit Silt is black: what fills the bowl goes dark, the bones and the wood stay
+const SILT = { [RAMPS.earth[0]]: RAMPS.shadow[0], [RAMPS.earth[1]]: RAMPS.shadow[1], [RAMPS.earth[2]]: RAMPS.shadow[2], [RAMPS.earth[3]]: RAMPS.stone[0], [RAMPS.earth[4]]: RAMPS.stone[1] };
+const inBowl = (x, y) => ((x - 15.5) / 11.5) ** 2 + ((y - 12) / 4.6) ** 2 < 1;
+function swap(img, to, where = () => true) {
+  for (let i = 0; i < 1024; i++) {
+    const c = to['#' + [0, 1, 2].map((k) => img.data[i * 4 + k].toString(16).padStart(2, '0')).join('')];
+    if (c && img.data[i * 4 + 3] && where(i % 32, i >> 5)) img.data.set([1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)), i * 4);
+  }
+  return img;
+}
+// the cord was drawn as black as its own outline: it turns to brown leather, and the outline goes around it again
+function leatherCord(img) {
+  const at = (x, y) => (y * 32 + x) * 4, hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)), solid = [];
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 32; x++) if (img.data[at(x, y) + 3]) solid.push([x, y]);
+  for (const [x, y] of solid) img.data.set(hex(RAMPS.earth[(x + y) % 3 ? 3 : 4]), at(x, y));
+  for (const [x, y] of solid) for (const [i, j] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) if (i >= 0 && i < 32 && j >= 0 && !img.data[at(i, j) + 3]) img.data.set([...hex(RAMPS.shadow[0]), 255], at(i, j));
+  return img;
+}
 mkdirSync(out, { recursive: true });
 for (const [id, file] of Object.entries(picks)) {
   const src = decodePNG(readFileSync(file)), img = createImage(32, 32);
@@ -65,9 +85,12 @@ for (const [id, file] of Object.entries(picks)) {
   }
   let own = snapTo(img, PALETTE);
   if (id === 'bronze_gauntlets') own = toBronze(own);
+  if (id === 'dawnstone_ore') own = swap(own, DAWN);
+  if (id === 'pit_silt') own = swap(own, SILT, inBowl);
   if (LIFT[id]) own = rimLight(liftBody(own, LIFT[id], INTO), { steps: 1, into: INTO });
   if (id === 'coal_runners_bow') own = unloose(own);
   if (PAIR.has(id)) own = pair(own);
+  if (id === 'hunter_necklace') own = leatherCord(own);
   if (TURN.has(id)) own = halfTurn(own);
   if (metalOf(id)) own = metalDepth(own, metalOf(id));
   writeFileSync(`${out}/${id}.png`, encodePNG(own));

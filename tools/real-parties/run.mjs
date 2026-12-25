@@ -74,7 +74,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
     m.packedHp = m.hp;
   });
   const T = Object.fromEntries(MEASURES.map((k) => [k, 0])), log = [];
-  const fresh = () => { for (const m of members) { m.unitId = null; m.gone = false; m.hp = m.packedHp; } return null; };
+  const fresh = () => { for (const m of members) { m.unitId = null; m.gone = false; m.why = null; m.hp = m.packedHp; } return null; };
   let world = exact ? inst.world : null, worldSwing = exact ? Number(inst.world_swing) || 0 : 0, next = Number(inst.next_swing_at_ms), step = null, weighed = 0;
   for (let at = t0; at < t0 + hours * H;) {
     const playing = members.filter((m) => !m.gone);
@@ -109,7 +109,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
     world = out.world; worldSwing = out.worldSwingTo; at = out.settledTo; next = at;
     if (members.some((m) => m.gone)) {
       if (exact) break;
-      if (members.some((m) => m.gone && m.why !== 'death')) throw new Error(party.id + ': the hunt ended by itself: ' + members.map((m) => m.why).filter(Boolean));
+      if (!members.some((m) => m.why === 'died')) throw new Error(party.id + ': the hunt ended by itself: ' + members.map((m) => m.why).filter(Boolean));
       world = fresh(); worldSwing = 0; weighed = 0;
       for (const m of members) m.huntSession = { ...m.huntSession, carry: {}, huntFromMs: at, swingIndex: 0 };
     }
@@ -179,6 +179,7 @@ async function main() {
     let left = jobs.length;
     for (let i = 0; i < Math.min(Number(arg('jobs', availableParallelism())), jobs.length); i++) {
       const w = fork(fileURLToPath(import.meta.url), ['--worker', ...process.argv.slice(2)]);
+      w.on('error', () => {});
       const feed = () => { const j = jobs.shift(); if (j) w.send(j); else w.disconnect(); };
       w.on('message', (m) => {
         if (m.error) return fail(new Error(m.error));

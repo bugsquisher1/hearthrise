@@ -236,7 +236,7 @@ begin
     -- (c) B is signed in: no date, then the very instant
     if v_dated then execute 'update auth.users set created_at = null where id = $1' using c_b; end if;
     v := public.hr_gift_look_pick(0, 'zz_gift_one');
-    if v->>'error' is distinct from 'gift_closed' or v->'state'->'outfit'->'gifts' <> '[]'::jsonb then raise exception '2970 §7(c): an account with no date: %', v->>'error'; end if;
+    if v->>'error' is distinct from 'gift_closed' or v->'outfit'->'gifts' is distinct from '[]'::jsonb then raise exception '2970 §7(c): an account with no date: %', v->>'error'; end if;
     if v_dated then
       execute 'update auth.users set created_at = $2 where id = $1' using c_b, c_day;
       v := public.hr_gift_look_pick(0, 'zz_gift_one');
@@ -254,8 +254,8 @@ begin
       if v->>'error' is distinct from 'unknown_outfit' then raise exception '2970 §7(b): a look that is no gift: %', v->>'error'; end if;
       foreach v_sig in array array['the pick', 'the same press again'] loop
         v := public.hr_gift_look_pick(0, 'zz_gift_two');
-        if coalesce(v->>'ok', '') <> 'true' or not v->'state'->'outfit'->'owned' ? 'zz_gift_two' or v->'state'->'outfit'->'gifts' <> '[]'::jsonb then
-          raise exception '2970 §7(b): %: % %', v_sig, v->>'error', v->'state'->'outfit'; end if;
+        if coalesce(v->>'ok', '') <> 'true' or not coalesce(v->'outfit'->'owned' ? 'zz_gift_two', false) or v->'outfit'->'gifts' is distinct from '[]'::jsonb then
+          raise exception '2970 §7(b): %: % %', v_sig, v->>'error', v->'outfit'; end if;
       end loop;
       v := public.hr_gift_look_pick(0, 'zz_gift_one');
       if v->>'error' is distinct from 'gift_taken' then raise exception '2970 §7(b): a second look: %', v->>'error'; end if;

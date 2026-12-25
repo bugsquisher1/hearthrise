@@ -13,7 +13,7 @@
 //         the door is gone, and the skins not picked are on no list
 //   CG-3  it stays away: on a hunt, under Level 5, with nothing to pick, beside another window
 //   CG-4  picked on another device a moment before: the server's refusal is said, the popup offers nothing more
-//   CG-5  at 1440x900, 1366x641, 1280x720 and a phone's 922x423, under both interfaces: the note, every skin and both presses are in view
+//   CG-5  at 1440x900, 1366x641, 1280x720 and a phone's 922x423, under both interfaces and in the game's own fonts: the note, every skin and both presses are in view
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (each page picks its interface by itself)
 // ci-step: in-page-73 | The Christmas gift - opens once in town, one pick asked about first, never on a hunt
@@ -140,7 +140,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('CG-5')) {
       for (const [w, h, skin] of [[1440, 900, 'iron'], [1366, 641, 'iron'], [1280, 720, 'today'], [922, 423, 'today']]) {
-        const { ctx, page } = await open({ mutateEnv: town(), names, each, viewport: { width: w, height: h }, before: skin === 'iron' ? iron : undefined });
+        const { ctx, page } = await open({ mutateEnv: town(), names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined });
         const at = w + 'x' + h + ' ' + skin;
         if (await opens(page)) {
           await wait(page, (q) => document.querySelectorAll(q + ' .gf-heroes button').length === 4, W);

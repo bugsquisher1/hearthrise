@@ -700,6 +700,7 @@
   "account_farm_plots",
   "account_hall_works",
   "account_house_dummy",
+  "account_gift_look",
   "account_kits",
   "account_looks",
   "account_mounts",
@@ -951,7 +952,9 @@
    "replay": 0
   },
   "account_gift_look": {
-   "class": "UNCLASSIFIED — decide and edit",
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE (2970-gift-looks.sql): the one Christmas skin an account picked, promised to it for good, one row an account, written only by hr_gift_look_pick (SECURITY DEFINER), RLS on, no client grant. A rebuild returns it EMPTY and the picking days are past, so only a backup gives a player their skin back.",
    "replay": 0
   },
   "account_gold_given": {

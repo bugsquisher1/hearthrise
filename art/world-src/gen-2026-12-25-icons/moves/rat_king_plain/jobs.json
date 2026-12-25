@@ -172,5 +172,101 @@
  "death south-west": {
   "job": "ca024cb6-fdb5-42c0-bff7-9559ddc8ef35",
   "usage": 2
+ },
+ "attack.2 south": {
+  "job": "5a282bad-4249-4311-a0fb-49ee4ab45c0e",
+  "usage": 2
+ },
+ "attack.2 east": {
+  "job": "d8c3e7d9-77fd-4f6e-83fd-aa369a9d3fd8",
+  "usage": 2
+ },
+ "attack.2 south-east": {
+  "job": "a8188006-79aa-46e2-97d9-6c164193233e",
+  "usage": 2
+ },
+ "attack.2 north-west": {
+  "job": "ecb2619e-a47c-4685-bd7c-3248af88e381",
+  "usage": 2
+ },
+ "attack.2 north": {
+  "job": "4ccaf3ea-d9cf-4868-ab73-61c4df7b4464",
+  "usage": 2
+ },
+ "attack.2 north-east": {
+  "job": "274fbd00-7d78-4048-89c3-bac35cec0289",
+  "usage": 2
+ },
+ "attack.2 west": {
+  "job": "97fe0d21-14fb-499e-804e-72ba2af1c1c1",
+  "usage": 2
+ },
+ "attack.2 south-west": {
+  "job": "6bb022c3-52cc-4ad8-aace-ae00d2c8eeae",
+  "usage": 2
+ },
+ "death.2 south-east": {
+  "job": "d76f114e-6983-4e8a-9e04-732c9924e6d1",
+  "usage": 2
+ },
+ "death.2 south": {
+  "job": "38cd85ae-f3b4-4118-80c4-e7714e91799c",
+  "usage": 2
+ },
+ "death.2 north-east": {
+  "job": "b05277c9-a9cd-4960-b53d-536dba894102",
+  "usage": 2
+ },
+ "death.2 east": {
+  "job": "d7a60e37-16e8-4dce-925f-4ef716d0b39f",
+  "usage": 2
+ },
+ "death.2 north": {
+  "job": "54718cb8-6454-4e3b-95fa-54d939c3301e",
+  "usage": 2
+ },
+ "death.2 north-west": {
+  "job": "f7a4a7fc-cc23-40b3-8f6e-517ae508763f",
+  "usage": 2
+ },
+ "death.2 west": {
+  "job": "e2fe9955-1b1a-4b07-8ffb-4d1382f80608",
+  "usage": 2
+ },
+ "death.2 south-west": {
+  "job": "2e8f9953-398b-42ff-9a92-20482888e0e1",
+  "usage": 2
+ },
+ "walk.2 north": {
+  "job": "1f421da0-2be0-4ab8-831d-e47eded94fd8",
+  "usage": 2
+ },
+ "walk.2 north-east": {
+  "job": "b49147ec-0159-476c-b516-f2b22f0e2934",
+  "usage": 2
+ },
+ "walk.2 north-west": {
+  "job": "e01704aa-7b5f-47ef-81d1-81c545639dd6",
+  "usage": 2
+ },
+ "walk.2 south-east": {
+  "job": "62b5d40d-375b-4048-bf9b-38ae9ab74c9f",
+  "usage": 2
+ },
+ "walk.2 east": {
+  "job": "d5eb425f-ab5b-45c1-97f4-468182daee77",
+  "usage": 2
+ },
+ "walk.2 south": {
+  "job": "d484ec34-036e-49ad-8399-10bcc33bb5be",
+  "usage": 2
+ },
+ "walk.2 west": {
+  "job": "e725f949-5fb5-4f8c-abaf-40078993f88b",
+  "usage": 2
+ },
+ "walk.2 south-west": {
+  "job": "bd5cd541-bfcb-4469-b90a-a495f0937d48",
+  "usage": 2
  }
 }

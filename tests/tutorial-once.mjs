@@ -327,6 +327,9 @@ export async function rules(base) {
     /* an interrupt that waits for nothing is no answer; picked at the door it takes the wind-up rule by itself, and nowhere else */
     const half = lesson(200, { door: 'interrupt', slots: [strike, food, own('turning_cut'), own('stagger')], inParty: true });
     if (!half || half.id !== 'cellar_interrupt' || !/Target Is Winding Up/.test(half.textIn || '')) fails.push('TO-15 an interrupt that waits for nothing is taken as the answer: ' + JSON.stringify(half && [half.id, half.textIn]));
+    /* opened for its rule, the ring goes to the condition at once, not back to the ability already picked */
+    const inEdit = (c, tests, edited = false) => L.ringPlan(c, { open: () => true, configuring: c.barSlot, edited, cond0: null, tests }).join();
+    if (half && (!/data-cond="0"/.test(inEdit(half, ['enemies_in_aoe'])) || !/ca-add/.test(inEdit(half, [])) || !/save/.test(inEdit(half, ['target_winding_up'], true)))) fails.push('TO-15 an interrupt opened for its rule rings ' + inEdit(half, ['enemies_in_aoe']) + ' | ' + inEdit(half, []));
     const { doorRule } = await imp('src/shell/bar-draft.js');
     if (JSON.stringify(doorRule('interrupt', { type: 'ability', id: 'parry' })) !== JSON.stringify([wind]) || doorRule(null, { type: 'ability', id: 'parry' }) || doorRule('interrupt', { type: 'ability', id: 'cross_cut' })) fails.push('TO-15 a pick at the Gnawler\'s door does not take the wind-up rule, or one elsewhere does');
     /* beside its press: over a bar slot and clear of the loot list, level with a press inside a panel on the nearer side */

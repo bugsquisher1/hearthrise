@@ -1426,7 +1426,7 @@ function roomWords(f, what) {
   const key = 'coach.cellar_' + (what === 'crowd' ? 'crowd' : 'interrupt'), v = { skill: a.n };
   /* at the door the pick takes the wind-up rule by itself (bar-draft.js doorRule); one put on the bar before needs it set, and alone: conditions must all be true at once */
   const clear = what === 'stop' && held >= 0 && (f.slots[held].conditions || []).length > 0;
-  return { text: t(key + (held >= 0 ? '_held' : ''), v), textIn: t(key + (held < 0 ? '_in' : clear ? '_rule_clear' : '_rule'), v), barSlot: at, spell: a.id, ...(what === 'stop' ? { needs: 'target_winding_up' } : {}) };
+  return { text: t(key + (held >= 0 ? '_held' : ''), v), textIn: t(key + (held < 0 ? '_in' : clear ? '_rule_clear' : '_rule'), v), barSlot: at, spell: a.id, ...(what === 'stop' ? { needs: 'target_winding_up', held: held >= 0 } : {}) };
 }
 /* The card as stated from the facts ({ text, barSlot?, store?, other?, who? }), or null when it cannot be stated truly. */
 function stated(card, facts) {
@@ -1456,7 +1456,7 @@ export function cardFor(card, facts) {
     .replace('{slot}', barSlot === null ? '' : String(barSlot)).replace('{spell}', said.spell || '').replace('{shot}', said.shot || ''));
   const textIn = said.textIn || card.inWindow || null;
   /* `said.anchor`: the words moved on to another surface (Klappa's Klub: from the bench to the bag), so the ring goes with them */
-  return Object.freeze({ ...card, ...(said.title ? { title: said.title } : {}), ...(said.who ? { who: said.who } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.needs ? { needs: said.needs } : {}), ...(said.spell ? { spell: said.spell } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });
+  return Object.freeze({ ...card, ...(said.title ? { title: said.title } : {}), ...(said.who ? { who: said.who } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.needs ? { needs: said.needs, held: said.held === true } : {}), ...(said.spell ? { spell: said.spell } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });
 }
 
 /* ── AFTER THE GUIDE: NEXT STEPS ──────────────────────────────────────────

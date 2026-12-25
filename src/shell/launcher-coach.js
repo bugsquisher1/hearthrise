@@ -499,7 +499,7 @@ export function ringPlan(card, at) {
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */
       /* a rule the words ask for and the slot has not (the Gnawler's wind-up): Add Condition, then the condition's own list */
-      if (card.needs && at.edited && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '.ca-add')];
+      if (card.needs && (at.edited || card.held) && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '.ca-add')];
       /* ...and alone: any other condition would have to be true in the same moment */
       if (card.needs && at.edited && at.tests.length > 1) return [inWin('configure-action', '[data-x="drop"][data-i="' + (at.tests[at.tests.length - 1] === card.needs ? 0 : at.tests.length - 1) + '"]')];
       const save = inWin('configure-action', '[data-x="save"]:not([disabled], [data-idle])');

@@ -24,8 +24,9 @@ export function placeInWindows(ctx, card, layer) {
 /* A DOOR'S CARD NAMES ONE PRESS AT A TIME: over the bar its own words, and inside the panel that opened, the ringed control's name ("Press Add Supply."). */
 export function doorWords(roots, card, ring) {
   for (const r of roots) for (const el of r.querySelectorAll('.hs-pointer.is-door > .hs-coach-text')) {
-    const b = ring && ring.closest('.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.trim() : '';
-    const words = press ? t('coach.cellar_press', { press }) : card.text;
+    /* ...and inside Configure Action the button that is next (Add Condition, Save), or what to pick there: never the words that led in (played with a Staff, 2026-12-25) */
+    const win = !!el.closest('[data-hs-win]'), b = ring && ring.closest(win ? '.ca-add, [data-x="save"]' : '.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.replace(/^[+\s]+/, '').trim() : '';
+    const words = press ? t('coach.cellar_press', { press }) : (win && card.textIn) || card.text;
     if (el.textContent !== words) el.textContent = words;
   }
 }

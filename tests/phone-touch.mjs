@@ -1025,7 +1025,7 @@ async function coachSheet(page, tag, fails) {
   if (f.over > 0.5) fails.push('PH-18 [' + tag + '] the card in Hunts lies ' + Math.round(f.over) + ' px over the sheet, not beside it');
   if (!f.cardOn) fails.push('PH-18 [' + tag + '] the card beside the sheet runs off the screen');
   if (!f.on) fails.push('PH-18 [' + tag + '] the ground the card names (' + f.name + ') is covered or off screen');
-  await page.click('.hw-hunt', { timeout: 2500 }).catch(() => null);
+  await page.click('.hw-hunt[data-hunt="millrace_sewer"]', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(300);
   const g = await page.evaluate(() => ({ body: window.__r('[data-hs-win="hunts"] .hs-win-body').height, enter: (() => { const b = document.querySelector('.hw-hunt-enter'); return !!b && window.__onScreen(window.__r(b)) && window.__hits(b); })() }));
   if (g.body < 165 || !g.enter) fails.push('PH-18 [' + tag + '] a ground\'s page gets ' + Math.round(g.body) + ' px beside its card, Enter ' + g.enter);
@@ -1221,7 +1221,7 @@ async function groundPage(page, tag, fails, floor) {
   const head = await page.evaluate(() => { const x = document.querySelector('[data-hs-win="hunts"] .hs-close'), h = window.__r('[data-hs-win="hunts"]'), row = window.__r('.hs-launchers'); return { close: window.__onScreen(window.__r(x)) && window.__hits(x), gap: h.top - row.bottom }; });
   if (!head.close) fails.push('PH-25 [' + tag + '] the sheet\'s close is cut off or covered');
   if (head.gap > 8) fails.push('PH-25 [' + tag + '] the sheet starts ' + Math.round(head.gap) + ' px below the icon row');
-  await page.click('.hw-hunt', { timeout: 2500 }).catch(() => null);
+  await page.click('.hw-hunt[data-hunt="mill_cellar"]', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(300);
   /* The page ends on a whole row (src/shell/window-fit.js trimEnds): the part of a row it gives up at its foot is room it had. More than one row of the page (24 px) is not. */
   const facts = () => page.evaluate(() => { const s = document.querySelector('.hw-hd-page'), e = document.querySelector('.hw-hunt-enter'), b = document.querySelector('[data-hs-win="hunts"] .hs-win-head .hs-back');
@@ -1345,7 +1345,7 @@ async function huntsWholeRows(page, tag, fails) {
 async function hallDoor(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('.hw-hunt b'), null, 4000))) { fails.push('PH-32 [' + tag + '] CONTROL: no list in Hunts'); return; }
-  await page.click('.hw-hunt', { timeout: 2500 }).catch(() => null);
+  await page.click('.hw-hunt[data-hunt="pyre_field"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => { const h = document.querySelector('.hw-hd-hall'), f = h && h.querySelector('.hw-hall-food'), b = h && h.querySelector('.hw-call-press');
     return !!h && !h.hidden && !!f && !f.hidden && !!b && !b.disabled; }, null, 4000))) { fails.push('PH-32 [' + tag + '] CONTROL: no hall door with its red food line and an open press'); return; }
   const at = async (where) => {
@@ -1369,7 +1369,7 @@ async function hallDoor(page, tag, fails) {
 async function groundBackHunting(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('.hw-hunt b'), null, 4000))) { fails.push('PH-25 [' + tag + '] CONTROL: no list mid-hunt'); return; }
-  await page.click('.hw-hunt', { timeout: 2500 }).catch(() => null);
+  await page.click('.hw-hunt[data-hunt="millrace_sewer"]', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(250);
   const off = await page.evaluate(() => ({ enter: document.querySelector('.hw-hunt-enter').disabled, back: (() => { const b = document.querySelector('[data-hs-win="hunts"] .hs-win-head .hs-back'); return !b || b.hidden || b.disabled; })() }));
   if (!off.enter) fails.push('PH-25 [' + tag + '] CONTROL: Enter is on mid-hunt');
@@ -2329,7 +2329,7 @@ async function thumbTown(page, tag, fails) {
   const cut = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-trades .hw-skill-one')).filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
   if (cut.length) fails.push('PH-52 [' + tag + '] a next unlock is cut: ' + JSON.stringify(cut));
   if (!(await openKey(page, 'h', 'hunts'))) { fails.push('PH-52 [' + tag + '] CONTROL: Hunts did not open'); return; }
-  await page.click('.hw-hunt', { timeout: 4000 }).catch(() => null);
+  await page.click('.hw-hunt[data-hunt="millrace_sewer"]', { timeout: 4000 }).catch(() => null);
   await wait(page, () => document.querySelector('.hw-hd-lineup .hw-hd-mon.is-drawn'), null, 5000);
   const f = await page.evaluate(() => ['.hw-plan-here', '.hw-hunt-enter', '.hw-hd-foot .hw-tiers'].map((q) => window.__r('[data-hs-win="hunts"] ' + q)).map((q) => q && [Math.round(q.top + q.height / 2), Math.round(q.left), Math.round(q.right)]));
   if (f.some((q) => !q) || Math.max(...f.map((q) => q[0])) - Math.min(...f.map((q) => q[0])) > 4) fails.push('PH-52 [' + tag + '] Set as next hunt, the Risk and Enter are not on one row: ' + JSON.stringify(f));

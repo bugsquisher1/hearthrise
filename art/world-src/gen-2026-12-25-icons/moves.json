@@ -420,7 +420,8 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "gray_wolf": {
+  "grayjaw": {"still":"bosses/grayjaw_s-67.png","dir":"south","seed":867,"canvas":112,"words":"Old Grayjaw, a giant old she-wolf on four legs, shaggy silver gray and white fur, a heavy matted mane with small bones in it, a scarred gray jaw with one very long yellow fang, one ear gone, pale yellow eyes, a broken hunter spear stuck in her shoulder, huge front paws with black claws.","act":{"idle":"stands on all fours breathing slowly and heavily, her mane rising and falling, the broken spear still in her shoulder, paws planted.","walk":"prowls slowly and heavily on the spot in a clean looping stride, legs stepping one after the other, head low, the broken spear still in her shoulder.","attack":"rears back on her haunches in a clear windup with her teeth bared, then lunges forward and bites, then returns to her stance, the broken spear still in her shoulder.","hit":"flinches from a blow: her head dips and her shoulders jolt back, then she settles back into her stance.","death":"is struck down: her legs give way, she falls heavily onto her side and ends lying flat on her side and completely still on the ground."}},
+"gray_wolf": {
    "still": "thicket/wolves/c03.png",
    "dir": "south-west",
    "seed": 103,
@@ -729,7 +730,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "goblin_skulker": {
+  "goblin_skulker": {"turned": {"attack":{"south":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty.","south-east":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty.","south-west":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty."},"walk":{"south":"sneaks forward on the spot in a clean looping stride, crouched low, feet stepping one after the other. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty."},"hit":{"east":"flinches from a blow: his shoulders jolt and his hooded head dips, then he settles back into his stance, the knife low at his side. He keeps his own dark green colors in every frame and the air around him stays empty.","west":"flinches from a blow: his shoulders jolt and his hooded head dips, then he settles back into his stance, the knife low at his side. He keeps his own dark green colors in every frame and the air around him stays empty."}}, 
    "still": "mid/warrens/c03.png",
    "dir": "south",
    "seed": 603,

@@ -168,5 +168,41 @@
  "walk.2 south-east": {
   "job": "fbc794ae-4576-46d6-8efd-e880891356b9",
   "usage": 2
+ },
+ "walk.2 north": {
+  "job": "875de4f6-9c89-4b8e-895b-d549965db422",
+  "usage": 2
+ },
+ "walk.2 north-east": {
+  "job": "d87834fe-d305-4fc4-9a9e-86007b53c50f",
+  "usage": 2
+ },
+ "idle.2 north": {
+  "job": "48b0bb09-7dd1-46af-adde-ec7c7767974f",
+  "usage": 1
+ },
+ "idle.2 north-east": {
+  "job": "18fb8dec-92f0-4b7f-bea3-0a25270f2808",
+  "usage": 1
+ },
+ "walk.2 north-west": {
+  "job": "e6fec342-0079-4d5b-a43f-c8c738753da3",
+  "usage": 2
+ },
+ "idle.2 north-west": {
+  "job": "1a7c6f13-968e-4cc5-a742-b94677e6295c",
+  "usage": 1
+ },
+ "hit.2 north-east": {
+  "job": "ff1784dd-1abb-40be-9ecf-6e41b7cbdb3f",
+  "usage": 2
+ },
+ "hit.2 north-west": {
+  "job": "b9d71ea6-f2fb-416a-be38-1c3714b565cc",
+  "usage": 2
+ },
+ "hit.2 north": {
+  "job": "ba58afa3-afb0-4b60-a566-70051df75329",
+  "usage": 2
  }
 }

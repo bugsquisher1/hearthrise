@@ -15,9 +15,10 @@
 **Kosa na Łańcuchu przyciąga płynnie.** Przyciągane potwory suną bez przeskoków.
 
 **Mniejsze poprawki.**
-- „Sprzedaj zbędny sprzęt” sprzedaje też nadmiarowe sztuki sprzętu lepszego od założonego i zostawia te, których bohater może użyć.
-- Przygotowanie do polowania liczy każde ulepszenie, które bohaterowie założą, i podaje, z czyjej torby pochodzi.
+- „Sprzedaj zbędny sprzęt” sprzedaje też nadmiarowe sztuki sprzętu lepszego od założonego. Zostawia po jednej sztuce, a pierścienie po dwie.
+- Przygotowanie do polowania pokazuje każde ulepszenie, które bohaterowie założą, i podaje, z czyjej torby pochodzi.
 - Raport z polowania prowadzi do następnego łowiska, gdy wszyscy bohaterowie przekroczyli poziomy obecnego.
+- Gdy poluje jeden bohater, „Poluj znowu” używa paska akcji pasującego do broni, którą bohater ma teraz założoną.
 - Analiza polowania pokazuje XP drużyny na godzinę.
 - Ekwipunek mieści się na ekranie przy pomniejszonym widoku przeglądarki.
 - Czat informuje o utracie połączenia.

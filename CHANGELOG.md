@@ -22,9 +22,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **The Chain Scythe pulls smoothly.** Pulled monsters slide in without jumping.
 
 **Smaller fixes.**
-- Sell Spare Gear also sells extra copies of a piece that is better than the one worn, and keeps the ones a hero can use.
-- Hunt Preparation counts every upgrade the heroes will equip, and says whose bag it comes from.
+- Sell Spare Gear also sells extra copies of gear that is better than what is worn. It keeps one of each, or two of a ring.
+- Hunt Preparation lists every upgrade the heroes will equip and whose bag it comes from.
 - The Hunt Report leads to the next hunting ground when every hero is above this one's Levels.
+- With one hero on a hunt, Hunt Again uses the action bar that fits the weapon the hero is wearing now.
 - The Hunt Analyzer shows the party's XP per hour.
 - Inventory fits the screen when the browser is zoomed out.
 - Chat says when its connection is lost.
